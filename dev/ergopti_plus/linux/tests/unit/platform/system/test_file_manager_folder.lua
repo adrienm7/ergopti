@@ -58,12 +58,12 @@ local function scripted(states, overrides)
 	Folder._set_deps({
 		exec = function(command)
 			calls[#calls + 1] = command
-			if command:find("^xdotool getactivewindow") then
+			if command:find("^/usr/bin/xdotool getactivewindow") then
 				reads = reads + 1
 				return state().xid and (state().xid .. "\n") or nil
 			end
-			if command:find("^xprop ") then return state().props end
-			if command:find("^gdbus call ") then return state().locations end
+			if command:find("^/usr/bin/xprop ") then return state().props end
+			if command:find("^/usr/bin/gdbus call ") then return state().locations end
 			error("unexpected command " .. command)
 		end,
 		has_command = function() return true end,
@@ -113,7 +113,7 @@ helpers.describe("Linux file manager folder owner", function()
 		helpers.assert_eq(folder.window_path, "/org/gnome/Nautilus/window/1")
 		local queried = 0
 		for _, command in ipairs(calls) do
-			if command:find("^gdbus call ") then
+			if command:find("^/usr/bin/gdbus call ") then
 				queried = queried + 1
 				helpers.assert_true(command:find("--dest ':1.9'", 1, true) ~= nil, command)
 				helpers.assert_true(command:find("--dest org.freedesktop.FileManager1", 1, true) == nil, command)
@@ -201,7 +201,7 @@ helpers.describe("Linux file manager folder owner", function()
 
 	helpers.it("reveals through the same Nautilus process with an escaped file URI", function()
 		local command = Folder.reveal_command({ bus = ":1.9" }, "/home/ana/l'été/New text file.txt")
-		helpers.assert_eq(command, "gdbus call --session --timeout 2 --dest ':1.9'"
+		helpers.assert_eq(command, "/usr/bin/gdbus call --session --timeout 2 --dest ':1.9'"
 			.. " --object-path /org/freedesktop/FileManager1 --method org.freedesktop.FileManager1.ShowItems"
 			.. " '['\\''file:///home/ana/l%27%C3%A9t%C3%A9/New%20text%20file.txt'\\'']' ''")
 	end)

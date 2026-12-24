@@ -117,10 +117,20 @@ _SCSM_SwitchCase(StartOn) {
 		AssertEqual(StartOn, ScriptShortcutSlotRunsAction(_SCSM_SLOTS[1], false), "the chord starts as the switch says")
 		ReloadsBefore := _SCSM_ReloadCount()
 		Rendered := _SC_ScriptControlSubmenu(Fixture.options)
+		Logged := []
+		LoggerSetTestSink((Line) => Logged.Push(Line))
 		try {
 			ItemId := DllCall("GetMenuItemID", "ptr", Rendered.Handle, "int", 0, "uint")
 			AssertTrue((_MenuDispatchCallbacks[ItemId])(), "the switch row must write and apply")
-		} finally Rendered.Delete()
+		} finally {
+			LoggerClearTestSink()
+			Rendered.Delete()
+		}
+		Joined := ""
+		for Line in Logged
+			Joined .= Line . "`n"
+		AssertContains(Joined, "Feature toggled from the menu: '" . t("notify.script_control") . "' " . Chr(0x2192)
+			. (StartOn ? " disabled." : " enabled."), "the switch is announced")
 		AssertEqual(ReloadsBefore, _SCSM_ReloadCount(), "the switch applies live, without a reload")
 		AssertEqual(!StartOn, ScriptShortcutChordsAreOn(), "the switch is live right after the click")
 		AssertEqual(!StartOn, ScriptShortcutSlotRunsAction(_SCSM_SLOTS[1], false),

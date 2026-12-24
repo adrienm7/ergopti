@@ -42,6 +42,19 @@ local Timings = require("core.timing.engine.timings")
 
 local LOG = "diagnostics.adapters.runtime_capture_port"
 
+--- The identity refusals start() names, in the owner's own words (runtime owner REASON).
+local OwnerReason = require("keyboard.adapters.runtime.owner").REASON
+M.REFUSAL = {
+	-- The installed runtime failed its proof: its reinstall replaces it.
+	RUNTIME_IDENTITY = OwnerReason.IDENTITY_REFUSED,
+	-- This copy of the app failed its own proof: only an app reinstall mends it.
+	APP_IDENTITY = OwnerReason.APP_IDENTITY_REFUSED,
+}
+
+--- The native module's name of the installed runtime's identity proof; every
+--- other proof it names belongs to the app bundle or its running process.
+M.RUNTIME_PROOF = require("keyboard.engine.runtime_install_names").IDENTITY_PROOF.RUNTIME
+
 --- The fields a pinned capture declaration must carry.
 M.PIN_FIELDS = { "requirement", "batch_limit", "frame_limit", "history_capacity" }
 
@@ -194,7 +207,7 @@ function M.new(dependencies)
 	--- Prepares and starts the managed session from the pinned declaration.
 	--- @param pin table { requirement, batch_limit, frame_limit, history_capacity }.
 	--- @return boolean accepted
-	--- @return string|nil refusal The owner's reason capture_identity_refused when the native identity proof refused.
+	--- @return string|nil refusal One of M.REFUSAL when the native identity proof refused.
 	function port.start(pin)
 		local valid, why = validate_pin(pin)
 		if not valid then
@@ -221,16 +234,24 @@ function M.new(dependencies)
 		end
 		-- Nothing was prepared yet: a new attempt may report its own loss.
 		lost_reported = false
-		local held, why, transient, code = source.acquire()
+		local held, why, transient, code, proof = source.acquire()
 		if held == true then return open_session(pin, launcher) end
 		if transient ~= true then
 			-- `identity`, a key of Source.ACQUIRE_REASONS: the native identity proof refused.
 			if code == "identity" then
+				-- Only the runtime proof is the installed runtime's (field report 2026-12-16): a bundle proof
+				-- (app_signature, embedded_signature, module_signature, process_signature, launcher_image...)
+				-- is this copy of the app, which a runtime reinstall cannot mend. A module that names no proof
+				-- keeps the runtime's reinstall, the one fix it offered before.
+				if proof ~= nil and proof ~= M.RUNTIME_PROOF then
+					Logger.warn(LOG, "Physical capture not started: %s; reinstalling the application is named.", tostring(why))
+					return false, M.REFUSAL.APP_IDENTITY
+				end
 				-- A state the user can fix: the owner offers the runtime's reinstall.
 				Logger.warn(LOG, "Physical capture not started: %s; the remapping engine is offered for reinstallation.",
 					tostring(why))
 				-- Named in the owner's own words: one of its USER_BLOCKS reasons.
-				return false, "capture_identity_refused"
+				return false, M.REFUSAL.RUNTIME_IDENTITY
 			end
 			Logger.error(LOG, "Physical capture not started: %s.", tostring(why))
 			return false

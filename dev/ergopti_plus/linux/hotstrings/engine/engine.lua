@@ -48,6 +48,7 @@ end
 -- which the other drivers load, carries no Linux-only instrumentation.
 local Shared = require("hotstrings.engine.matcher")
 local Perf = require("core.logger.engine.perf_counters")
+local TypedWord = require("hotstrings.engine.catalogue.typed_word")
 
 local M = setmetatable({}, { __index = Shared })
 
@@ -61,6 +62,7 @@ function M.new(...)
 	local shared_apply_expansion = engine.apply_expansion
 	local shared_reset = engine.reset
 	local shared_restore = engine.restore
+	local shared_reset_after_pause = engine.reset_after_pause
 	-- The AI typing context (ai/engine/api/context.lua), nil on an engine whose
 	-- owner has none: the hotstring matcher itself never depends on it.
 	local ai_context = nil
@@ -68,6 +70,24 @@ function M.new(...)
 	-- descends from a secret. Nothing here is ever logged; nil once the buffer is
 	-- dropped. Typing after it leaves it a prefix of nothing newer.
 	local private_ancestry = nil
+
+	-- The last word typed, kept when the buffer empties (typed_word.lua), nil on
+	-- an engine whose owner proposes none; and whether the buffer holds text of
+	-- a field nobody could classify, or of an application whose typing is not kept.
+	local typed_word = nil
+	local withheld = false
+	-- When the buffer's last character was typed.
+	local last_typed_ms = nil
+	-- What reset_after_pause() tells the reset it runs: the caret has not moved.
+	local pausing = false
+
+	--- What the last word may be read from: the buffer without its private part.
+	--- @return string text
+	--- @return boolean cut Whether something left out touches its start.
+	local function public_text()
+		if withheld then return "", true end
+		return TypedWord.public_part(engine:current_buffer(), private_ancestry, false)
+	end
 
 	--- Whether text derived from the buffer once `erased` trailing codepoints are
 	--- removed descends from a private expansion the matcher kept: a character
@@ -99,6 +119,7 @@ function M.new(...)
 	function engine:on_char(ch, opts)
 		local started = Perf.clock()
 		local result = shared_on_char(self, ch, opts)
+		last_typed_ms = opts and opts.typed_at_ms
 		Perf.span("hotstring.match", started)
 		if result then Perf.count("hotstring.matches") end
 		-- Every character is typed text, a match included: the expansion that
@@ -108,6 +129,7 @@ function M.new(...)
 	end
 
 	function engine:backspace()
+		if typed_word and self:buffer_length() == 0 then typed_word:backspace() end
 		shared_backspace(self)
 		if ai_context then ai_context:backspaced() end
 	end
@@ -132,9 +154,22 @@ function M.new(...)
 	---   expansion already mirrored by apply_expansion or replaced(), an accepted
 	---   prediction), "navigation" when the reset is a caret move the AI context
 	---   treats by `llm.generation.reset_on_nav`; omitted forgets it.
-	function engine:reset(at_boundary, at_line_start, ai_effect)
+	--- @param caret string|nil What the reset means for the last word typed: "here",
+	---   "elsewhere" or "unsure" (the default) as for typed_word.lua, "word_deleted"
+	---   for Ctrl+Backspace, "gone" when the buffer no longer reads what is on screen.
+	function engine:reset(at_boundary, at_line_start, ai_effect, caret)
+		if typed_word then
+			caret = caret or (pausing and "here") or "unsure"
+			if caret == "gone" then
+				typed_word:leave("", true, "unsure", nil)
+			else
+				local text, cut = public_text()
+				if caret == "word_deleted" then typed_word:delete_word(text, cut, last_typed_ms)
+				else typed_word:leave(text, cut, caret, last_typed_ms) end
+			end
+		end
 		shared_reset(self, at_boundary, at_line_start)
-		private_ancestry = nil
+		private_ancestry, withheld = nil, false
 		if not ai_context then return end
 		if ai_effect == "navigation" then
 			ai_context:navigated()
@@ -143,8 +178,50 @@ function M.new(...)
 		end
 	end
 
-	-- reset_after_pause() resets through engine.reset, so a pause forgets the AI
-	-- context too, as it does on macOS.
+	-- The shared reset_after_pause() resets through engine.reset, so a pause
+	-- forgets the AI context too, as it does on macOS.
+	function engine:reset_after_pause()
+		pausing = true
+		local reset = shared_reset_after_pause(self)
+		pausing = false
+		return reset
+	end
+
+	--- Empties the buffer after text the driver typed outside the matcher (a
+	--- dynamic hotstring, an accepted prediction): the last word is read from it.
+	--- The AI context is told apart (replaced()).
+	--- @param deletes integer Codepoints erased.
+	--- @param text string What the application received instead.
+	--- @param is_private boolean|nil True when the text is a secret.
+	function engine:reset_after_text(deletes, text, is_private)
+		shared_apply_expansion(self, { backspace_count = deletes, replacement = text })
+		if is_private then private_ancestry = self:current_buffer() end
+		self:reset(nil, nil, "keep", "here")
+	end
+
+	--- Attaches the memory of the last word typed.
+	--- @param memory table typed_word.lua's.
+	function engine:attach_typed_word(memory)
+		if typed_word ~= nil then error("a typed-word memory is already attached to this engine", 2) end
+		if type(memory) ~= "table" then error("the typed-word memory must be a table", 2) end
+		typed_word = memory
+	end
+
+	--- The last word typed, as it reads on screen.
+	--- @return string|nil word
+	function engine:typed_word()
+		if not typed_word then return nil end
+		local text, cut = public_text()
+		return typed_word:find(text, cut, last_typed_ms)
+	end
+
+	--- Leaves the text of the buffer out of the last word typed, until it empties.
+	function engine:withhold_typed_word() withheld = true end
+
+	--- Forgets the last word typed: the session locks or sleeps.
+	function engine.forget_typed_word()
+		if typed_word then typed_word:forget() end
+	end
 
 	--- Gives the word buffer the text a Backspace undo typed back (the shared
 	--- engine's restore). The AI context no longer describes the field, as after
@@ -154,6 +231,8 @@ function M.new(...)
 	--- @param typed_at_ms number|false As for the shared engine.
 	function engine:restore(text, at_boundary, typed_at_ms)
 		shared_restore(self, text, at_boundary, typed_at_ms)
+		last_typed_ms = typed_at_ms
+		if typed_word then typed_word:restored() end
 		private_ancestry = nil
 		if ai_context then ai_context:reset() end
 	end
@@ -177,6 +256,7 @@ function M.new(...)
 	--- Reports a navigation key, a click or a shortcut that leaves the word buffer
 	--- alone to the AI context, whatever the hotstring word-reset options decide.
 	function engine:navigated()
+		self:forget_hand_typed()
 		if ai_context then ai_context:navigated() end
 	end
 

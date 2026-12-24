@@ -125,14 +125,14 @@ _CRC_ConcurrentRace() {
 			AssertTrue(Text == "restored bytes`n" || Text == "current bytes`n", "foreign bytes never become the destination")
 		}
 		_CRC_Write(Stop, "")
-		AssertTrue(ProcessWaitClose(Attacker, 10) == 0, "the attacker stops on its stop file")
+		AssertTrue(ProcessWaitClose(Attacker, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) == 0, "the attacker stops on its stop file")
 		AssertTrue(InStr(_CRC_Read(Receipt), "attempts=") == 1, "the attacker reports its attempts")
 		AssertFalse(RegExMatch(_CRC_Read(Receipt), "attempts=0\b"), "the attacker really raced")
 		FileAppend("# restore-race restored=" . Restored . " of 60`n", "*")
 	} finally {
 		if !FileExist(Stop)
 			_CRC_Write(Stop, "")
-		ProcessWaitClose(Attacker ?? 0, 10)
+		ProcessWaitClose(Attacker ?? 0, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
 		DirDelete(Root, true)
 	}
 }

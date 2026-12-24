@@ -74,7 +74,7 @@ helpers.describe("actions_aux_owner runs a user's child privately and bounded (m
 	helpers.it("spawns a payload-free task under the caller's own deadline", function()
 		with_aux(function(Aux, world)
 			local result
-			helpers.assert_eq(Aux.run_private("/bin/sh", { "-l", "-c", "true" }, "run_command",
+			helpers.assert_eq(Aux.run_private("/bin/sh", { "-c", "true" }, "run_command",
 				function(value) result = value end, "gestures", 7, 100), true)
 			local task = world.spawned[1]
 			helpers.assert_eq(task.private, true)
@@ -89,7 +89,7 @@ helpers.describe("actions_aux_owner runs a user's child privately and bounded (m
 	helpers.it("stops a child whose output passes the bound and reports the overflow", function()
 		with_aux(function(Aux, world)
 			local result
-			Aux.run_private("/bin/sh", { "-l", "-c", "yes" }, "run_command", function(value) result = value end,
+			Aux.run_private("/bin/sh", { "-c", "yes" }, "run_command", function(value) result = value end,
 				"gestures", 7, 10)
 			local task = world.spawned[1]
 			helpers.assert_eq(task.on_chunk(nil, "12345", ""), true)
@@ -103,7 +103,7 @@ helpers.describe("actions_aux_owner runs a user's child privately and bounded (m
 	helpers.it("reports the deadline as false", function()
 		with_aux(function(Aux, world)
 			local result = "unset"
-			Aux.run_private("/bin/sh", { "-l", "-c", "sleep 99" }, "run_command", function(value) result = value end,
+			Aux.run_private("/bin/sh", { "-c", "sleep 99" }, "run_command", function(value) result = value end,
 				"gestures", 7, 10)
 			world.timers[#world.timers].fn()
 			helpers.assert_eq(result, false)
@@ -275,9 +275,12 @@ helpers.describe("the field run checks the Apple Shortcuts action (macOS)", func
 		return steps, ran
 	end
 
-	helpers.it("runs the shortcut named Ergopti Field Test", function()
-		local steps, ran = run_check({ { id = SHORTCUT_ID, name = "Ergopti Field Test" } }, { true, "completed" })
-		helpers.assert_eq(ran, { id = SHORTCUT_ID, name = "Ergopti Field Test", input = "none", output = "none" })
+	-- The field check's texts name the shortcut after the app ({@app} Field Test).
+	local FIELD_TEST = require("core.text.engine.identifiers").product_names.app .. " Field Test"
+
+	helpers.it("runs the shortcut named after the app's Field Test", function()
+		local steps, ran = run_check({ { id = SHORTCUT_ID, name = FIELD_TEST } }, { true, "completed" })
+		helpers.assert_eq(ran, { id = SHORTCUT_ID, name = FIELD_TEST, input = "none", output = "none" })
 		helpers.assert_eq(steps, { { "shortcuts_listed", "pass", 1 }, { "field_test_shortcut", "info", "present" },
 			{ "field_test_run", "pass", "completed" } })
 	end)

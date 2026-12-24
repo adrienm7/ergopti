@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/desktop/run_update_restart_watcher.sh
+# apps/ergoptia/src/linux/tests/hardware/desktop/run_update_restart_watcher.sh
 #
 # The update restart watcher of updater/engine/restarter.lua, end to end, under
 # a REAL systemd user manager and from a terminal (the detached relay). Each
@@ -55,7 +55,8 @@ mkdir -p /run/systemd/system
 S="$(mktemp -d)"
 export HOME="${S}/home" XDG_RUNTIME_DIR="${S}/runtime" TMPDIR="${S}/tmp"
 # The daemon's configuration folder exists in any install: the relay's cancellation marker lives there.
-mkdir -p "${HOME}/.config/ergopti" "${HOME}/.config/systemd/user" "${XDG_RUNTIME_DIR}" "${TMPDIR}" "${S}/opt"
+APP_FOLDER="$(cd "${DRIVER}" && luajit -e 'package.path = "../_shared/?.lua;" .. package.path; io.write(require("core.fs.engine.app_dirs").linux.folder_name)')" || exit 2
+mkdir -p "${HOME}/.config/${APP_FOLDER}" "${HOME}/.config/systemd/user" "${XDG_RUNTIME_DIR}" "${TMPDIR}" "${S}/opt"
 chmod 700 "${XDG_RUNTIME_DIR}"
 ROOT="${S}/opt/ergopti"
 RUNS="${S}/runs"

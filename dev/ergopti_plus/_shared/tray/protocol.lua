@@ -31,11 +31,12 @@ local M = {}
 -- =======================================
 -- =======================================
 
---- The bundled icons, relative to the shared tree. Byte copies of
---- static/img/logo/logo_simple{,_disabled}.png — the logo macOS draws in its
---- menu bar and Windows in its tray — held in _shared because every Linux
---- package format ships that tree and none ships static/img. The copies are
---- pinned to their originals by tools/test/test-linux-tray-icon-assets.cjs.
+--- The bundled icons, relative to the shared tree. Byte copies of the site's
+--- logo_simple{,_disabled}.png (the manifest's site_img folder) — the logo
+--- macOS draws in its menu bar and Windows in its tray — held in _shared because
+--- every Linux package format and the macOS app ship that tree and none ships
+--- the site's images. The copies are pinned to their originals by
+--- tools/test/test-linux-tray-icon-assets.cjs.
 local ICONS = {
 	active = "/tray/data/ergopti_tray.png",
 	paused = "/tray/data/ergopti_tray_paused.png",

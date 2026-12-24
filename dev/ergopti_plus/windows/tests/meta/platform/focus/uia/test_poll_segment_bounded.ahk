@@ -165,3 +165,6 @@ Test("meta uia-poll: timeout retires the old selection snapshot (uia-worker-dead
 	_UPB_TimeoutFallsToNoSelection)
 Test("meta uia-poll: unchanged focus/input context is not re-probed",
 	_UPB_UnchangedInputsAreNotReprobed)
+
+; The poll never creates the UIA worker inline (uia-spawn-quiet): a structural
+; fact pinned by the JS keyboard hook guard source contract.

@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ReleaseArchiveStagingTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ReleaseArchiveStagingTests.swift
 //
 // Executes the Versions installer's extraction owner with real macOS archive,
 // digest, plist and signature tools. Only the download is replaced by a private
@@ -29,7 +29,7 @@ final class ReleaseArchiveStagingTests: XCTestCase {
 
 	private static var repositoryURL: URL {
 		var url = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { url.deleteLastPathComponent() }
+		for _ in 0..<8 { url.deleteLastPathComponent() }
 		return url
 	}
 
@@ -161,7 +161,7 @@ final class ReleaseArchiveStagingTests: XCTestCase {
 	/// The archive bounds updater/engine/release_installer.lua passes to the
 	/// staging script, read from their one declaration in the shared updater defaults.
 	private static func archiveBounds() throws -> (absoluteMs: Int, idleMs: Int) {
-		let defaults = repositoryURL.appendingPathComponent("static/ergopti_plus/_shared/updater/data/defaults.json")
+		let defaults = repositoryURL.appendingPathComponent("apps/ergoptia/src/_shared/updater/data/defaults.json")
 		let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: defaults)) as? [String: Any])
 		let transfer = try XCTUnwrap(object["archive_transfer"] as? [String: Any])
 		let phases = try XCTUnwrap(transfer["phase_timeout_ms"] as? [String: Any])
@@ -191,7 +191,7 @@ final class ReleaseArchiveStagingTests: XCTestCase {
 		/bin/cp \(quote(payload.path)) "${16}"
 		""".write(to: copier, atomically: true, encoding: .utf8)
 		try manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: copier.path)
-		let owner = Self.repositoryURL.appendingPathComponent("static/ergopti_plus/macos/updater/adapters/release_stage.sh")
+		let owner = Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/macos/updater/adapters/release_stage.sh")
 		let original = try String(contentsOf: owner, encoding: .utf8)
 		XCTAssertEqual(original.components(separatedBy: "/usr/bin/curl").count, 2, "Only the owned network call is replaced")
 		let script = original.replacingOccurrences(of: "/usr/bin/curl", with: quote(copier.path))

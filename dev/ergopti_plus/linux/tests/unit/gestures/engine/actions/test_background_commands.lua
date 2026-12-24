@@ -26,7 +26,7 @@ end
 --- @param runner table
 local function settle(runner)
 	local uv = require("luv")
-	local deadline = uv.hrtime() + 2e9
+	local deadline = uv.hrtime() + 60e9
 	while runner.pending_count() > 0 and uv.hrtime() < deadline do
 		runner._collect_now()
 		if runner.pending_count() > 0 then uv.sleep(20) end
@@ -68,7 +68,7 @@ helpers.describe("Observed background commands (background-child-lds-001)", func
 		local runner, errors = fresh_runner()
 		local uv = require("luv")
 		local started = uv.hrtime()
-		helpers.assert_true(runner.run("sleep 1; exit 3", "sleep_displays"))
+		helpers.assert_true(runner.run("/bin/sleep 1; exit 3", "sleep_displays"))
 		helpers.assert_true(uv.hrtime() - started < 5e8, "the daemon must not wait for the command")
 		helpers.assert_eq(runner.pending_count(), 1)
 		settle(runner)

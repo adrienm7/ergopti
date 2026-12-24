@@ -111,23 +111,40 @@ helpers.describe("updater (linux): the check falls back on the public feed", fun
 	local FEED_DOWN = { ok = false, status = 0, body = "", error = "feed refused" }
 	for _, case in ipairs({
 		{ id = "an exhausted rate limit", api = { ok = false, status = 403, body = "", error = "HTTP 403",
-			rate_limit = { remaining = "0", reset = "86400" } }, expect = "update_check.error_rate_limited" },
+			rate_limit = { remaining = "0", reset = "86400" } }, expect = "update_check.error_rate_limited",
+			state = "unavailable" },
 		{ id = "a proxy that asks for authentication", api = { ok = false, status = 0, body = "", error = "proxy",
 			failure_receipt = { stage = "proxy_connect", backend = "curl", failure_provenance = "verified",
 				proxy_connect_status = 407, curl_exit = 56, tls_verification = "enforced" } },
-			expect = "network.failure.proxy" },
+			expect = "network.failure.proxy", state = "offline" },
 		{ id = "a refused certificate", api = { ok = false, status = 0, body = "", error = "tls",
 			failure_receipt = { stage = "tls", backend = "curl", failure_provenance = "verified", curl_exit = 60,
-				tls_verification = "enforced" } }, expect = "network.failure.certificate" },
+				tls_verification = "enforced" } }, expect = "network.failure.certificate", state = "error" },
 		{ id = "an unproven cause", api = { ok = false, status = 0, body = "", error = "connect",
 			failure_receipt = { stage = "connect", backend = "curl", failure_provenance = "unavailable", curl_exit = 7 } },
-			expect = "updater.no_connection" },
+			expect = "updater.no_connection", state = "error" },
+		-- Maintainer report 2026-12-18: an offline PC is a calm notice, a
+		-- failing GitHub an unavailable service; neither is the app's error
+		{ id = "a DNS failure (offline)", api = { ok = false, status = 0, body = "", error = "curl exited with code 6",
+			failure_receipt = { stage = "connect", backend = "curl", failure_provenance = "verified", curl_exit = 6,
+				http_status = 0, proxy_mode = "direct", tls_verification = "enforced" } },
+			expect = "update_check.offline", state = "offline" },
+		{ id = "a refused connection (offline)", api = { ok = false, status = 0, body = "", error = "curl exited with code 7",
+			failure_receipt = { stage = "connect", backend = "curl", failure_provenance = "verified", curl_exit = 7,
+				http_status = 0, proxy_mode = "direct", tls_verification = "enforced" } },
+			expect = "update_check.offline", state = "offline" },
+		{ id = "an HTTP 503 (unavailable)", api = { ok = false, status = 503, body = "", error = "HTTP 503" },
+			expect = "update_check.unavailable", state = "unavailable" },
+		{ id = "a timeout (unavailable)", api = { ok = false, status = 0, body = "", error = "curl exited with code 28",
+			failure_receipt = { stage = "connect", backend = "curl", failure_provenance = "verified", curl_exit = 28,
+				http_status = 0, proxy_mode = "direct", tls_verification = "enforced" } },
+			expect = "update_check.unavailable", state = "unavailable" },
 	}) do
 		helpers.it("upd-06: names " .. case.id .. " once the feed failed too", function()
 			local manager = boot("2.3.0")
 			script(manager, case.api, FEED_DOWN)
 			local answer = check(manager)
-			helpers.assert_eq(answer.result.state, "error")
+			helpers.assert_eq(answer.result.state, case.state, "offline-update-check: the phase")
 			helpers.assert_eq(answer.result.reason_key, case.expect)
 			local I18n = require("core.i18n.engine.i18n")
 			helpers.assert_true(I18n.get(case.expect) ~= case.expect, case.expect .. " is localized")

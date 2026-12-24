@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/platform/focus/test_window_utils.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/platform/focus/test_window_utils.ahk
 
 ; ==============================================================================
 ; MODULE: Window Utilities Tests
@@ -69,3 +69,30 @@ _WU_SystemClassMembershipExcludesDesktop() {
 	AssertFalse(IsSystem("CabinetWClass"), "real Explorer window must NOT be excluded")
 }
 Test("window_utils: system window class blacklist works with || membership", _WU_SystemClassMembershipExcludesDesktop)
+
+; The password gate runs on every recorded character and used to resolve the
+; window in front three times. It must still name the window AutoHotkey's own
+; lookups name, or a verdict would be read for another control.
+_TWU_PasswordGateNamesTheFocusedControl() {
+	Lookup() {
+		Hwnd := 0
+		try Hwnd := ControlGetHwnd(ControlGetFocus("A"), "A")
+		if !Hwnd
+			try Hwnd := WinGetID("A")
+		return Hwnd
+	}
+	; The answers are of one moment only when the focus did not move meanwhile.
+	Started := A_TickCount
+	loop {
+		Expected := Lookup()
+		Metrics := KL_FocusedHostHwnd(), Ai := SFD_FocusedHwnd(), Token := WIGetFocusedControlToken()
+		Settled := Lookup() == Expected
+	} until Settled || TickElapsed(Started) >= TEST_NATIVE_SETTLE_TIMEOUT_MS
+	AssertTrue(Settled, "the focus of the desktop never stayed still for one comparison")
+	; A desktop with no window in front has nothing to compare: both answer 0.
+	AssertEqual(Expected, Metrics, "the metrics gate judges the focused control")
+	AssertEqual(Expected, Ai, "the AI gate judges the same control")
+	AssertEqual(Token, Metrics, "the gate and the context its worker answers for share one identity")
+}
+Test("focus: both password gates name the focused control (password-gate-focus)",
+	_TWU_PasswordGateNamesTheFocusedControl)

@@ -38,7 +38,19 @@ helpers.describe("root boot: Accessibility before input owners (accessibility-be
 		helpers.assert_true(body:sub(wait_at):find("\n\treturn\nend", 1, true) ~= nil,
 			"an untrusted boot must stop instead of falling through to the eventtaps")
 		helpers.assert_true(body:find('"startup.accessibility_required")', 1, true) ~= nil,
-			"a failed query or an expired wait must name the permission to the user")
+			"a failed query must name the permission to the user")
+	end)
+
+	helpers.it("shows the wait's own menu and never ends it (accessibility-wait-no-deadline)", function()
+		local body = boot_body()
+		local wait_at = body:find("AccessibilityWait.start({", 1, true)
+		helpers.assert_true(body:find("WaitMenu.show(WaitMenu.production_deps({", wait_at, true) ~= nil,
+			"a waiting boot must show its menu-bar item")
+		helpers.assert_true(body:find("on_timeout", 1, true) == nil, "the wait must have no end of its own")
+		local trusted_at = body:find("on_trusted = function()", 1, true)
+		local starting_at = body:find('accessibility_menu").starting(', trusted_at, true)
+		helpers.assert_true(starting_at ~= nil and starting_at < body:find("xpcall(finish_boot_after_onboarding",
+			trusted_at, true), "the waiting rows must be gone before the rest of the boot runs")
 	end)
 
 	helpers.it("resumes the whole boot once trusted instead of exiting (accessibility-wait-resumes)", function()
@@ -54,5 +66,24 @@ helpers.describe("root boot: Accessibility before input owners (accessibility-be
 		helpers.assert_true(body:find('Boot.stage_once("Accessibility permission")', 1, true) ~= nil
 			and body:find('Boot.stage("Accessibility permission")', 1, true) == nil,
 			"the boot that resumes inside the Accessibility stage must resume it, not open it again")
+	end)
+
+	-- Field report 2026-12-18: the user's 220 s grant was judged as boot time,
+	-- and the resumed boot ran inside the poll timer's callback (1185 ms hold).
+	helpers.it("leaves the user's wait out of the boot time and resumes outside the poll", function()
+		local body = boot_body()
+		local wait_at = body:find("AccessibilityWait.start({", 1, true)
+		local pause_at = body:find('Boot.pause_for_user("Accessibility permission")', 1, true)
+		helpers.assert_true(pause_at ~= nil and wait_at < pause_at,
+			"the boot clock must pause once the wait has started")
+		local trusted_at = body:find("on_trusted = function()", 1, true)
+		local resume_at = body:find("Boot.resume_after_user()", trusted_at, true)
+		local finish_at = body:find("xpcall(finish_boot_after_onboarding, debug.traceback)", trusted_at, true)
+		helpers.assert_true(resume_at ~= nil and resume_at < finish_at,
+			"the clock must resume before the rest of the boot runs")
+		local defer_at = body:find("defer = function(fn)", wait_at, true)
+		helpers.assert_true(defer_at ~= nil and defer_at < trusted_at
+			and body:find('deferred_work").after(0, fn,', defer_at, true) ~= nil,
+			"the wait must hand the boot continuation to the deferred work queue")
 	end)
 end)

@@ -14,27 +14,29 @@
 
 class Identifiers {
 	class App {
-		static NAME := "ErgoptiPlus"
+		static NAME := "Ergoptia"
 		static AHK := "Ergoptia.ahk"
 		static EXE := "Ergoptia.exe"
-		static BUNDLE := "ErgoptiPlus.app"
+		static BUNDLE := "Ergoptia.app"
 		static DISPLAY_NAME := "Ergoptia"
+		static ENGINE_BUNDLE := "Hammerspoon.app"
+		static ENGINE_EXECUTABLE := "Hammerspoon"
 	}
 	class BundleIds {
-		static LAUNCHER := "com.ergoptiplus.app"
-		static HAMMERSPOON := "com.ergoptiplus.app.hammerspoon"
+		static LAUNCHER := "fr.ergopti.ergoptia"
+		static HAMMERSPOON := "fr.ergopti.ergoptia.hammerspoon"
 	}
 	class SigningIds {
-		static RUNTIME_INSTALLER := "com.ergoptiplus.app.runtime-installer"
-		static INSTALLED_PHYSICAL_SOURCE := "com.ergoptiplus.app.installed-physical-source"
-		static REMAP_CORE := "com.ergoptiplus.remap.core"
-		static REMAP_CONSOLE := "com.ergoptiplus.remap.console"
-		static REMAP_CLI := "com.ergoptiplus.remap.cli"
+		static RUNTIME_INSTALLER := "fr.ergopti.ergoptia.runtime-installer"
+		static INSTALLED_PHYSICAL_SOURCE := "fr.ergopti.ergoptia.installed-physical-source"
+		static REMAP_CORE := "fr.ergopti.ergoptia.remap.core"
+		static REMAP_CONSOLE := "fr.ergopti.ergoptia.remap.console"
+		static REMAP_CLI := "fr.ergopti.ergoptia.remap.cli"
 	}
 	class ServiceLabels {
-		static MACOS_CORE := "com.ergoptiplus.runtime.core"
-		static MACOS_REMAP_GUARDIAN := "com.ergoptiplus.remap-guardian"
-		static MACOS_VIRTUAL_HID := "com.ergoptiplus.runtime.vhid"
+		static MACOS_CORE := "fr.ergopti.ergoptia.runtime.core"
+		static MACOS_REMAP_GUARDIAN := "fr.ergopti.ergoptia.remap-guardian"
+		static MACOS_VIRTUAL_HID := "fr.ergopti.ergoptia.runtime.vhid"
 	}
 	class Hosts {
 		static GITHUB := "github.com"
@@ -57,11 +59,26 @@ class Identifiers {
 		static COUNTERS_FILE := "template_counters.json"
 		static BORROWER := "hotstring_template"
 	}
+	class HotstringImport {
+		static REQUEST_KEY := "onboarding_import_request"
+		static SOURCES_FILE := "hotstrings/data/import_sources.json"
+	}
 	class Locales {
 		static SYSTEM_FALLBACK := "en"
 	}
 	class WindowsVendor {
 		static LUA_EXPORT_EXE := "ergopti_lua_export.exe"
 		static LUA_EXPORT_IDENTITY := "ergopti_lua_export.json"
+	}
+	; The product names of the user texts, by {@name} placeholder.
+	class ProductNames {
+		static ByName := Map(
+			"app", "Ergoptia",
+			"app_file", "Ergoptia",
+			"layout", "Ergopti",
+			"layout_plus", "Ergopti+",
+			"lab", "Ergopti Lab",
+			"trainer", "Ergotype"
+		)
 	}
 }

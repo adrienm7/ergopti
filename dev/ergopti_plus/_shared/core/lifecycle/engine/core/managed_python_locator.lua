@@ -4,6 +4,6 @@
 --- These pinned namespace hints never authorize an executable or its native architecture.
 
 return {
-	arm64 = "cpython-3.11.16-macos-aarch64-none/bin/python3.11",
-	x86_64 = "cpython-3.11.16-macos-x86_64-none/bin/python3.11",
+	arm64 = "cpython-3.11.18-macos-aarch64-none/bin/python3.11",
+	x86_64 = "cpython-3.11.18-macos-x86_64-none/bin/python3.11",
 }

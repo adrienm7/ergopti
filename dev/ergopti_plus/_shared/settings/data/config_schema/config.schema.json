@@ -114,8 +114,20 @@
 					"enum": ["default", "wide"],
 					"description": "The text spacing of the app's windows (Configuration menu)."
 				},
+				"confirm_quit": {
+					"type": "boolean",
+					"description": "Whether the menu's Quit row asks for confirmation (Configuration menu)."
+				},
+				"dock_icon_with_windows": {
+					"type": "boolean",
+					"description": "Whether macOS shows a Dock icon while a window of the app is open (Configuration menu)."
+				},
 				"alt_gr_is_kana_remap": {
 					"oneOf": [{ "type": "boolean" }, { "const": "auto" }]
+				},
+				"prepared_reload": {
+					"type": "boolean",
+					"description": "Windows: whether a reload prepares the next driver beside the running one, so the keys stay served."
 				}
 			}
 		},
@@ -137,6 +149,7 @@
 				"backspace_restore_window_ms": { "type": "integer", "minimum": 50, "maximum": 10000 },
 				"idle_reset_seconds": { "type": "number", "minimum": 0, "maximum": 3600 },
 				"cascade_max_arrows": { "type": "integer", "minimum": 1, "maximum": 10 },
+				"reminder_mode": { "type": "string", "enum": ["off", "reminder", "strict"] },
 				"click_resets_word": { "type": "boolean" },
 				"arrow_resets_word": { "type": "boolean" },
 				"shortcut_resets_word": { "type": "boolean" },
@@ -156,6 +169,11 @@
 					}
 				},
 				"disabled_apps": {
+					"type": "array",
+					"uniqueItems": true,
+					"items": { "type": "string", "minLength": 1 }
+				},
+				"personal_only_apps": {
 					"type": "array",
 					"uniqueItems": true,
 					"items": { "type": "string", "minLength": 1 }
@@ -180,6 +198,44 @@
 							"type": "array",
 							"uniqueItems": true,
 							"items": { "type": "string", "minLength": 1 }
+						}
+					}
+				},
+				"typography": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"active": { "type": "boolean" },
+						"apostrophe": { "type": "boolean" },
+						"quotes": { "type": "boolean" },
+						"spaces": { "type": "boolean" },
+						"ellipsis": { "type": "boolean" },
+						"dashes": { "type": "boolean" },
+						"language": {
+							"type": "string",
+							"enum": [
+								"da",
+								"de",
+								"en",
+								"es",
+								"fr",
+								"it",
+								"nl",
+								"no",
+								"pl",
+								"pt",
+								"sv",
+								"tr",
+								"cs",
+								"ru",
+								"uk",
+								"he",
+								"ar",
+								"hi",
+								"zh",
+								"ja",
+								"ko"
+							]
 						}
 					}
 				},
@@ -385,6 +441,45 @@
 						"backspace": { "type": "string" },
 						"escape": { "type": "string" },
 						"return_key": { "type": "string" }
+					}
+				},
+				"sequences": {
+					"description": "Double-tap, chord-sequence and released-together shortcuts (ADR 013): trigger id (_shared/shortcuts/data/shortcut_sequences.json) -> action id, or an inline table for a swallowed first press or a per-application scope.",
+					"type": "object",
+					"propertyNames": { "pattern": "^(double|tap[1-9][0-9]*|seq|release)-[a-z0-9_-]+$" },
+					"additionalProperties": {
+						"oneOf": [
+							{ "type": "string", "minLength": 1 },
+							{
+								"type": "object",
+								"required": ["action"],
+								"additionalProperties": false,
+								"properties": {
+									"action": { "type": "string", "minLength": 1 },
+									"swallow": { "type": "boolean" },
+									"scope": { "enum": ["all", "only", "except"] },
+									"apps": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+								}
+							}
+						]
+					}
+				},
+				"sequence_groups": {
+					"description": "The name the which-key list gives a group of sequences, keyed by the group's prefix trigger (seq-leader-w).",
+					"type": "object",
+					"propertyNames": { "pattern": "^seq-[a-z0-9_-]+$" },
+					"additionalProperties": { "type": "string", "minLength": 1 }
+				},
+				"sequence_settings": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"double_tap_window_ms": { "type": "integer", "minimum": 50, "maximum": 2000 },
+						"next_key_timeout_ms": { "type": "integer", "minimum": 100, "maximum": 60000 },
+						"leader": { "type": "string" },
+						"unknown_continuation": { "enum": ["pass", "report"] },
+						"show_hints": { "type": "boolean" },
+						"hint_delay_ms": { "type": "integer", "minimum": 0, "maximum": 10000 }
 					}
 				}
 			}

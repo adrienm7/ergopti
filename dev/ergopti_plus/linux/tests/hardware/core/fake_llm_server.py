@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/fake_llm_server.py
+# apps/ergoptia/src/linux/tests/hardware/core/fake_llm_server.py
 #
 # A stand-in for a hosted, OpenAI-compatible completion API (Cerebras speaks
 # this dialect), so the live daemon test can prove a prediction end to end

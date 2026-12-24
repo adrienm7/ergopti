@@ -17,7 +17,8 @@ _IPR_ChildSource() {
 	Body := FileRead(Owner, "UTF-8")
 	; Only native emission call tokens are redirected to transparent observers;
 	; every observer delegates identical arguments to the unchanged built-in.
-	Body := RegExReplace(Body, "\bSendInput\(", "_IPR_SendInput(", &InputCalls)
+	; The probe's Input-mode sends go through TextSender_SendBatch.
+	Body := RegExReplace(Body, "\bTextSender_SendBatch\(", "_IPR_SendInput(", &InputCalls)
 	Body := RegExReplace(Body, "\bSendEvent\(", "_IPR_SendEvent(", &EventCalls)
 	AssertEqual(3, InputCalls, "All current native SendInput call sites must be explicit")
 	AssertEqual(4, EventCalls, "All current native SendEvent call sites must be explicit")
@@ -73,7 +74,7 @@ _IPR_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _IPR_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -123,4 +124,5 @@ _IPR_Case(Mode) {
 
 
 Test("Input probe rival: current owned repetition emits its actual native rival (input-probe-rival-owner)", _IPR_Case.Bind("current"))
+Test("Input probe rival: a text that arrives late is waited for, not judged garbled (input-probe-rival-late)", _IPR_Case.Bind("late"))
 Test("Input probe rival: native pause after target admission refuses rival emission (input-probe-rival-owner)", _IPR_Case.Bind("pause"))

@@ -46,7 +46,9 @@ end
 --- @return table|nil
 local function find(rows, title)
 	for _, entry in ipairs(rows) do
-		if entry.title == title then return entry end
+		-- A modifier group's title ends with its count: « Raccourcis Ctrl (n) ».
+		if entry.title == title or (type(entry.title) == "string"
+			and entry.title:sub(1, #title + 2) == title .. " (") then return entry end
 	end
 	return nil
 end
@@ -108,9 +110,20 @@ helpers.describe("the Shortcuts submenu has one group per modifier", function()
 		helpers.assert_true(wrap ~= nil, "the wrap-text toggle must be drawn with its title")
 		helpers.assert_true(type(wrap.fn) == "function", "the wrap-text toggle must be clickable")
 		-- A section header is drawn with its dash decoration around the label.
+		-- The « Actions et automatisations » section follows the first group
+		-- (2026-12-20); the tap keys come after it, behind a separator.
 		helpers.assert_true(type(rows[5].title) == "string"
-			and rows[5].title:find("menu.shortcuts.header_tap_keys", 1, true) ~= nil,
-			"the tap keys follow the first group under their header")
+			and rows[5].title:find("menu.shortcuts.header_actions", 1, true) ~= nil,
+			"the actions section follows the first group under its header")
+		local tap_header = nil
+		for index, entry in ipairs(rows) do
+			if type(entry.title) == "string" and entry.title:find("menu.shortcuts.header_tap_keys", 1, true) then
+				tap_header = index
+				break
+			end
+		end
+		helpers.assert_true(tap_header ~= nil and tap_header > 6 and rows[tap_header - 1].title == "-",
+			"the tap keys follow the actions section under their header")
 	end)
 
 	-- The maintainer's request of 2026-09-30: the wrap-text toggle reads as its
@@ -123,7 +136,7 @@ helpers.describe("the Shortcuts submenu has one group per modifier", function()
 			if entry.title == "Wrap" then at = index end
 		end
 		helpers.assert_true(at ~= nil, "the wrap-text toggle is labelled by its behaviour alone")
-		helpers.assert_eq(rows[at + 1].title, "menu.shortcuts.wrap_symbols",
+		helpers.assert_true(tostring(rows[at + 1].title):find("Wrapping symbols (", 1, true) == 1,
 			"the wrapping symbols follow the toggle with no separator between them")
 		for _, entry in ipairs(rows) do
 			helpers.assert_true(type(entry.title) ~= "string" or not entry.title:find("altgr", 1, true),

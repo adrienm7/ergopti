@@ -9,7 +9,7 @@ one OS to another works as it did, Cmd versus Ctrl aside.
 
 | Home            | What it holds                                                                                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tap_hold.toml` | `[_meta]`, `[tap_hold]` `inherit_defaults` and the global delay, `[tap_hold.keys.<key id>]`, macOS `[karabiner]`                                                                      |
+| `tap_hold.toml` | `[_meta]`, `[tap_hold]` `inherit_defaults` and the global delay, `[tap_hold.keys.<key id>]`, `[keyboards.<keyboard>]`, macOS `[karabiner]`                                            |
 | `config.toml`   | every `[[features.*]]` row: `[tap_holds]` `enabled`, `lone_modifier_tap_max_ms`, `sticky_timeout_ms`; the whole `[mod_combos]`; `[category_enabled]`; `[shortcuts.key_combination_*]` |
 
 | Driver  | File                                 | Reader and writer                                                                                                     |
@@ -74,10 +74,64 @@ schema v22 is warned once as outdated and never read.
 | `time_activation_seconds` | number  | The key's own delay, in seconds. Absent: the global delay.                                                                  |
 | `enabled`                 | boolean | `false` switches the key off on every driver; a driver that rebinds the key removes it.                                     |
 
+The tap-dance fields (every driver; the machine is
+`_shared/tap_hold/engine/tap_dance.lua`). `{n}` is a number of taps, and the
+most a dance counts is `max_tap_count` in `shared_file.toml` `[tap_dance]`, the
+one place it is written:
+
+| Field                 | Type   | Meaning                                                                                                                          |
+| --------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `tap_action_{n}`      | string | The action of `{n}` quick taps, from 2 to the maximum: what `tap_action` takes. Absent: the single tap, that many times.         |
+| `hold_after_taps_{n}` | string | The hold after `{n}` taps, from 1 to one less than the maximum: a hold-picker id (`ctrl+shift`, `nav`) or a tap action run once. |
+
+A field with a number outside its range is refused when the file is read: the
+log and a notice name the key, the field and the maximum, and the rest of the
+key applies.
+
+The key's threshold is the term of every count: a press longer than it is a
+hold, a gap longer than it ends the dance. A key with none of these fields
+never waits for a second tap; one with them waits only while a later count
+has an action, and not even then when every later count supersedes the tap
+(`[tap_dance.superseded_by]`: Copy, then Cut). Another key struck in the gap fires the counted taps first;
+struck under the key it takes the hold, except on the typing keys of
+`[tap_hold.rollover]`, where it types the tap.
+
 A hold is one of `hold_modifier`, `hold_layer`, `hold_action`; writing one
 removes the other two. `cmd` and `fn` are macOS modifiers: Windows and Linux
 warn once and hold nothing on a key that holds them, and keep its tap.
 `alt_gr` is written for the macOS AltGr hold (`altgr`).
+
+### `[keyboards.<keyboard>]`
+
+The keyboards whose keys do something else than on the other keyboards. Linux
+runs it (macOS next); Windows names a key's keyboard only once the key is
+delivered, so it cannot, and leaves the table as it is.
+
+| Field    | Type   | Meaning                                                                                                            |
+| -------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| `name`   | string | What the menu calls the keyboard.                                                                                  |
+| `keys`   | table  | `[keyboards.<keyboard>.keys.<key>]`: the fields of `[tap_hold.keys.<key id>]`.                                     |
+| `chords` | table  | `<modifiers>_<key> = "<action>"`: `ctrl`, `alt`, `shift`, `super` in this order, then the key (`ctrl_shift_KeyA`). |
+
+- `<keyboard>` is the model, `<vendor id>_<product id>` in lowercase
+  hexadecimal (`046d_c31c`), or `built_in` for the computer's own keyboard. Two
+  keyboards of one model share the entry. No serial number and no address is
+  stored.
+- `<key>` is the physical key's W3C `KeyboardEvent.code` (`CapsLock`, `KeyA`),
+  never a catalogue id: the entry is of one physical keyboard, whose keys keep
+  their code on every OS, where catalogue ids follow positions. A key without a
+  code is its HID usage: `usage_0007_006a`.
+- A key named here is the whole key on that keyboard. Nothing of the general
+  key or of the recommendation is laid under it; `enabled = false` gives the key
+  back to the keyboard.
+- Combinations and the navigation layer are common to every keyboard.
+- An action runs under the binding `tap_hold__<keyboard>__<key>`, so its
+  parameter is that keyboard's own.
+- The table needs no new file version: a build that does not know it keeps it
+  through its own writes. Linux runs the keys of the tap-hold catalogue; it
+  leaves the other keys and the chords in the file and says so in the log.
+
+`_shared/tap_hold/engine/keyboards.lua` owns these names.
 
 ## The config.toml rows
 
@@ -136,6 +190,14 @@ The old homes move once:
   `tap_hold.pre-v22-<stamp>.toml` beside it. The config.toml stamp makes it
   run once.
 - Windows kept these rows in `config.toml` already: nothing moves.
+- macOS `[mod_combos.config.<key>_then_caps_lock] tap`: step `v30_to_v31` (op
+  `set_if_absent_when`) writes `caps_word` once for a pair without a value
+  whose first key holds the navigation layer or AltGr here, or is right Option
+  without a tap-hold. Those keys started CapsWord by a fixed rule; the pair's
+  own setting decides now, so « none », chosen later, stays. The step reads
+  tap_hold.toml and leaves it unchanged: an absent or malformed file holds
+  nothing, as for the driver. A `config.toml` written by hand without a
+  `schema_version` counts as current and is not migrated.
 
 ## Cross-driver corpus
 

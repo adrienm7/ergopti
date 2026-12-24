@@ -10,12 +10,12 @@ cleanup() {
 	rm -rf "$dir"
 }
 trap cleanup EXIT
-mkdir -p "$dir/ergopti/control"
+mkdir -p "$dir/ergoptia/control"
 sh -c 'trap "" USR1; : > "$1"; while :; do sleep 1; done' sh "$dir/ready" &
 daemon=$!
 while [ ! -e "$dir/ready" ]; do kill -0 "$daemon"; done
 token=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-folder="$dir/ergopti/control"
+folder="$dir/ergoptia/control"
 printf '{"pid":%s,"token":"%s","driver":"linux"}\n' "$daemon" "$token" > "$folder/session.json"
 XDG_RUNTIME_DIR="$dir" sh "$tool" 10 > "$dir/first.out" 2>&1 &
 first=$!

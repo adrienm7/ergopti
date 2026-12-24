@@ -275,12 +275,10 @@ _TQA_ToggleSites() {
 	Body := _DriverFuncBody("ToggleFeatureV2")
 	Live := InStr(Body, "NotifyFeature(")
 	Assert(Live > 0 && InStr(Body, "NotifyFeature(", , Live + 1) > 0, "a feature row notifies on both of its paths")
-	Assert(InStr(_DriverFuncBody("ToggleGesturesEnabled"), "NotifyFeature(") > 0, "the gestures switch notifies")
-	Assert(InStr(_DriverFuncBody("SetScriptShortcutChordsOn"), "NotifyFeature(") > 0, "the script chords switch notifies")
-	Assert(InStr(_DriverFuncBody("ToggleHotstringsPreviewSwitch"), "NotifyFeature(") > 0, "a preview switch notifies")
+	; The gestures, script chords and preview switches are driven and their
+	; notices read in test_live_apply, test_script_control_submenu and
+	; test_switches.
 	Assert(InStr(_DriverFuncBody("_HS_CategorySelectionApply"), "NotifyFeature(") > 0, "a category selection notifies")
-	AssertEqual(0, InStr(_DriverFuncBody("ToggleGesturesEnabled"), "ReloadPreservingSuspend("),
-		"the gestures switch applies live, so its notice is never torn down by a reload")
 }
 Test("feature notices: the toggles of the Lua menus notify on Windows (PAR-45)", _TQA_ToggleSites)
 
@@ -338,9 +336,11 @@ _TQA_ExitOverFlush(Scenario) {
 		for Name in ["Ergopti_OnShutdown", "_LifecycleRefuseShutdown", "LifecycleShutdownVetoHonored",
 				"_LifecycleArmFlushExitRetry", "_LifecycleUpdaterRetriesExit", "_LifecycleRetryExitNow",
 				"_LifecycleAbandonExitRetry", "_LifecycleReloadRetry", "_LifecycleRetrySupersededExit", "_LifecycleAnswerVetoedQuit",
+				"_SuspendStateWatchdog",
 				"ActivateExitApp", "_LifecycleQuitFacts", "_LifecycleQuitSchedule", "_LifecycleQuitRetryOwned",
 				"LifecycleNoteExitRequester", "_LifecycleExitRequesterText", "_LifecycleLogExitRequest",
-				"KL_AwaitFlushHandoff", "KL_FlushHandoffSettled", "LoggerShutdownRefusalSettles"] {
+				"KL_AwaitFlushHandoff", "KL_FlushHandoffSettled", "KL_FlushRefusalSettles",
+				"LoggerShutdownRefusalSettles"] {
 			Body := _DriverFuncBody(Name)
 			Assert(Body != "", "the production function is extracted: " . Name)
 			Source .= Body . "`n"
@@ -355,7 +355,7 @@ _TQA_ExitOverFlush(Scenario) {
 				'_LifecycleAiShutdownAttempt := 0', '_LifecycleReloadExitRetrying := false',
 				'_LifecycleExitRetryReason := ""', '_LifecycleExitRetryStarted := 0', '_LifecycleExitRequester := ""',
 				'_LifecycleFlushExitRetryArmed := false', '_UpdaterRecoveryExitInvocation := 0',
-				'_EOF_State := Map()', '_EOF_Scenario := ""', '_EOF_Held := false', '_EOF_ReadBusy := false',
+				'_LastSuspendState := 0', '_EOF_State := Map()', '_EOF_Scenario := ""', '_EOF_Held := false', '_EOF_ReadBusy := false',
 				'_EOF_ReceiptPath := ""']
 			Source .= "global " . Line . "`n"
 		Source .= "#Include " . _DriverDir . "\core\lifecycle\engine\shutdown\quit_admission.ahk`n"
@@ -369,7 +369,7 @@ _TQA_ExitOverFlush(Scenario) {
 		try {
 			AssertEqual(1, Handle.start(), "the child starts")
 			Started := A_TickCount
-			while !State["done"] && TickElapsed(Started) < 8000 {
+			while !State["done"] && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 				_SR_TreePoll()
 				Sleep(10)
 			}
@@ -392,6 +392,8 @@ _TQA_QuitOverLogFlush() {
 	AssertContains(Receipt, "exited=1 reason=Exit vetoes=1 armed=0 errors=0 notices=0",
 		"one Quit is enough and tells nobody of a flush it interrupted")
 	AssertContains(Receipt, "quit_layout=1", "the retried Quit is still the user's quit")
+	AssertContains(Receipt, "hooks_gone=3 hooks_back=1",
+		"each attempt lets the keys through, the refused one serves them again, the exit ends without a hook")
 	AssertContains(Receipt, "Shutdown deferred while the log flush it interrupted settles", "the deferral is logged")
 }
 Test("quit: a Quit that interrupted a log flush retries itself, with no error (quit-over-log-flush)",
@@ -410,6 +412,16 @@ _TQA_ExitRetiresFocusHook() {
 }
 Test("quit: the accepted exit retires the metrics focus hook before AutoHotkey frees its statics (issue-114-quit-static-owner)",
 	_TQA_ExitRetiresFocusHook)
+
+; An accepted exit suspends the hotkeys to let the keys through. The watchdog took it for
+; a pause: the driver that ended opened an error window and rebuilt its menu, for 3 to
+; 8 s without a served key (hosted Windows, 2026-12-23).
+_TQA_ExitIsNoPause() {
+	Receipt := _TQA_ExitOverFlush("quit")
+	AssertContains(Receipt, "exited=1", "the exit is accepted, its hotkeys suspended")
+	AssertContains(Receipt, "pauses=0", "the suspension of an exit starts no pause")
+}
+Test("quit: the watchdog does not pause a driver that ends (exit-taken-for-a-pause)", _TQA_ExitIsNoPause)
 
 ; A silent quit on 2026-11-01 left a clean teardown and nothing saying what asked for it.
 _TQA_EveryExitSaysWhoAsked() {
@@ -440,6 +452,15 @@ _TQA_ReadOverQuit() {
 		"an interrupted file read settles like a flush")
 }
 Test("quit: a Quit that interrupted a file read retries itself (quit-over-log-flush)", _TQA_ReadOverQuit)
+
+_TQA_QuitOverSqlAppend() {
+	Receipt := _TQA_ExitOverFlush("append")
+	AssertContains(Receipt, "exited=1 reason=Exit vetoes=1 armed=0 errors=0 notices=0",
+		"one Quit is enough while the statistics are being written")
+	AssertContains(Receipt, "Shutdown deferred while a keystats flush settles (sql_append_in_progress)",
+		"the deferral names what it waits for")
+}
+Test("quit: a Quit that interrupted a statistics append retries itself (quit-over-sql-append)", _TQA_QuitOverSqlAppend)
 
 _TQA_SinkStillRefuses() {
 	Receipt := _TQA_ExitOverFlush("sink")

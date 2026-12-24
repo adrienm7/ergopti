@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/distro/e2e_install.sh
+# apps/ergoptia/src/linux/tests/distro/e2e_install.sh
 #
 # A first-run install on one distribution, inside a throwaway container.
 #
@@ -165,15 +165,26 @@ echo "${E2E_USER} ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/${E2E_USER}"
 chmod 0440 "/etc/sudoers.d/${E2E_USER}"
 E2E_HOME="$(getent passwd "${E2E_USER}" | cut -d: -f6)"
 # Only what the installer reads from a checkout: the product tree, the XKB
-# helpers it stages beside the driver (install/xkb_helpers.sh), the layout
-# registry it installs beside the driver and the version source. The whole
+# helpers it stages beside the driver (install/xkb_helpers.sh, with the
+# generated paths.env that names their folder), the layout registry it
+# installs beside the driver and the version source. The whole
 # repository would drag node_modules along.
 rm -rf "${E2E_HOME}/ergopti"
-mkdir -p "${E2E_HOME}/ergopti/static/layouts" "${E2E_HOME}/ergopti/static/ergopti/linux"
-cp -r "${SRC}/static/ergopti_plus" "${E2E_HOME}/ergopti/static/"
-cp -r "${SRC}/static/ergopti/linux/xkb_generation" "${SRC}/static/ergopti/linux/xkb_installation" \
-	"${E2E_HOME}/ergopti/static/ergopti/linux/"
-cp -r "${SRC}/static/layouts/registry" "${E2E_HOME}/ergopti/static/layouts/"
+# shellcheck source=/dev/null
+. "${SRC}/tools/lib/_generated/paths.env"
+LINUX_REL="${P_ERGOPTIA_LINUX}"
+# The folder that holds the driver, the shared tree and the extensions side by side.
+TREES_REL="${LINUX_REL%/*}"
+mkdir -p "${E2E_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX%/*}" \
+	"${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX_XKB_GENERATION%/*}" \
+	"${E2E_HOME}/ergopti/${TREES_REL%/*}" "${E2E_HOME}/ergopti/${P_TOOLS_LIB}/_generated"
+cp -r "${SRC}/${TREES_REL}" "${E2E_HOME}/ergopti/${TREES_REL%/*}/"
+# The XKB installer ships inside the app folder copied above; the version
+# folders and the conversion data each have their own place.
+cp -r "${SRC}/${P_ERGOPTI_LINUX}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX%/*}/"
+cp -r "${SRC}/${P_ERGOPTI_LINUX_XKB_GENERATION}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX_XKB_GENERATION%/*}/"
+cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env" "${E2E_HOME}/ergopti/${P_TOOLS_LIB}/_generated/"
+cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${E2E_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${E2E_HOME}/ergopti/"
 # Source installs require the reviewed canonical builder, not a host binary.
 # Its explicit source/output arguments need no other tools-tree files.
@@ -190,10 +201,13 @@ as_user() {
 
 section "Installer"
 INSTALL_LOG="$(mktemp)"
-if as_user "bash ~/ergopti/static/ergopti_plus/linux/install.sh" >"${INSTALL_LOG}" 2>&1; then
+# An install takes about a minute. One that waits on a dead mirror is stopped
+# here: the workflow's own limit ends the container, and the log with it.
+INSTALL_LIMIT_SECONDS=900
+if as_user "timeout ${INSTALL_LIMIT_SECONDS} bash ~/ergopti/${LINUX_REL}/install.sh" >"${INSTALL_LOG}" 2>&1; then
 	ok "install.sh exited 0 with dependencies"
 else
-	fail "install.sh failed — last lines:"
+	fail "install.sh failed or passed ${INSTALL_LIMIT_SECONDS} s — last lines:"
 	tail -40 "${INSTALL_LOG}" | sed 's/^/       /'
 fi
 grep -E '✔|✗|⚠|→' "${INSTALL_LOG}" | sed 's/^/       /'
@@ -309,12 +323,12 @@ export DBUS_SESSION_BUS_ADDRESS
 Xvfb :77 -screen 0 1024x768x24 >/dev/null 2>&1 &
 XVFB=\$!
 export DISPLAY=:77
-python3 '${SRC}/static/ergopti_plus/linux/tests/hardware/menu/sni_host.py' --ready-file '${READY}' \
+python3 '${SRC}/${LINUX_REL}/tests/hardware/menu/sni_host.py' --ready-file '${READY}' \
 	--timeout 30 --expect-label 'Ergoptia tray probe' --expect-icon-file > '${SNI_REPORT}' &
 HOST=\$!
 for _ in \$(seq 1 60); do [ -f '${READY}' ] && break; sleep 0.25; done
 cd '${LIB_ROOT}/linux'
-luajit '${SRC}/static/ergopti_plus/linux/tests/hardware/menu/run_tray_icon.lua' 10
+luajit '${SRC}/${LINUX_REL}/tests/hardware/menu/run_tray_icon.lua' 10
 PROBE=\$?
 wait \$HOST; STATUS=\$?
 kill \$XVFB 2>/dev/null

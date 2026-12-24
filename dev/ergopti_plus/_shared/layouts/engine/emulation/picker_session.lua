@@ -25,8 +25,9 @@ Session.__index = Session
 local _serial = 0
 
 --- Opens one session.
---- @param opts table { choices = function() -> array of { id, label, current },
----   choose = function(id) -> boolean committed }
+--- @param opts table { choices = function() -> array of { id, label, current,
+---   disabled?, reason? } (read at each « ready », so a layout saved since the
+---   last opening is listed), choose = function(id) -> boolean committed }
 --- @return table session
 function M.new(opts)
 	if type(opts) ~= "table" or type(opts.choices) ~= "function" or type(opts.choose) ~= "function" then
@@ -63,8 +64,9 @@ function Session:handle(payload)
 	if payload.action ~= "choose" or payload.session ~= self.token or type(self.offered) ~= "table" then
 		return nil, false
 	end
+	-- A greyed choice (a saved layout this driver cannot emulate) is shown, never chosen.
 	local offered = false
-	for _, choice in ipairs(self.offered) do offered = offered or choice.id == payload.id end
+	for _, choice in ipairs(self.offered) do offered = offered or (choice.id == payload.id and choice.disabled ~= true) end
 	if not offered then return nil, false end
 	self.busy = true
 	local called, committed = pcall(self.choose, payload.id)

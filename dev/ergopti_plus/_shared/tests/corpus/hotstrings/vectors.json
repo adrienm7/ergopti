@@ -253,6 +253,36 @@
 			}
 		},
 		{
+			"id": "utf8_trigger_with_a_character_outside_the_bmp",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): 🙂 is one codepoint but two UTF-16 units: the expansion replaces two characters, not three.",
+			"trigger": "x🙂",
+			"replacement": "smile",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "ab x🙂",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "smile",
+				"backspace_count": 2
+			}
+		},
+		{
+			"id": "utf8_trigger_after_a_character_outside_the_bmp",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): A character outside the BMP just before the trigger stays whole.",
+			"trigger": "btw",
+			"replacement": "smile",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "🙂btw",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "smile",
+				"backspace_count": 3
+			}
+		},
+		{
 			"id": "word_boundary_after_newline",
 			"description": "is_word trigger fires when preceded by a newline (\\n is a word boundary). Declares is_case_sensitive because its replacement is not lower-case: the cased FAMILY conforms the output to the typed trigger, and the lower variant is the LOWER-CASED replacement on Windows — so a family registration would silently discard the casing this vector is written with. Literal registration is what a real entry with an upper-case output uses, and it keeps the vector about the rule it names.",
 			"trigger": "the",
@@ -713,6 +743,514 @@
 			"expected": {
 				"matched": true,
 				"replacement": " =>",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "case_conform_one_letter_capital_is_title",
+			"description": "Research 2026-12-21 (edge-cases.md): A one-letter trigger typed as a capital has one form for Title and UPPER; like AutoHotkey's case-conforming hotstrings, it capitalises only the first letter of the replacement.",
+			"trigger": "a",
+			"replacement": "alpha",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "A",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "Alpha",
+				"backspace_count": 1
+			}
+		},
+		{
+			"id": "case_conform_title_capitalises_an_accented_first_letter",
+			"description": "Research 2026-12-21 (edge-cases.md): The Title form upper-cases an accented first letter (é to É), which an ASCII-only toupper misses.",
+			"trigger": "ecole",
+			"replacement": "école",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "Ecole",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "École",
+				"backspace_count": 5
+			}
+		},
+		{
+			"id": "case_conform_upper_uppercases_accented_letters",
+			"description": "Research 2026-12-21 (edge-cases.md): The UPPER form upper-cases accented letters too.",
+			"trigger": "ecole",
+			"replacement": "école",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "ECOLE",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "ÉCOLE",
+				"backspace_count": 5
+			}
+		},
+		{
+			"id": "case_conform_title_leaves_a_leading_symbol",
+			"description": "Research 2026-12-21 (edge-cases.md): The Title form upper-cases the first character only: a replacement opening with a bracket is typed unchanged, as AutoHotkey and Espanso's capitalize style do.",
+			"trigger": "btw",
+			"replacement": "(by the way)",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "Btw",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "(by the way)",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "case_conform_upper_with_a_leading_digit",
+			"description": "Research 2026-12-21 (edge-cases.md): A trigger starting with a digit has an UPPER form: its letters are the ones that change case.",
+			"trigger": "2nd",
+			"replacement": "second",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "2ND",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "SECOND",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "case_conform_digit_led_trigger_has_no_title_form",
+			"description": "Research 2026-12-21 (edge-cases.md): The Title form capitalises the first character; for a digit that is the trigger itself, so 2Nd is a mixed casing that fires nothing.",
+			"trigger": "2nd",
+			"replacement": "second",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "2Nd",
+			"terminator": " ",
+			"expected": {
+				"matched": false
+			}
+		},
+		{
+			"id": "case_conform_upper_keeps_sharp_s",
+			"description": "Research 2026-12-21 (edge-cases.md): The UPPER form keeps ß: the drivers upper-case one codepoint into one codepoint, never ß into SS, so the erase count stays the trigger length.",
+			"trigger": "strasse",
+			"replacement": "straße",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "STRASSE",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "STRAßE",
+				"backspace_count": 7
+			}
+		},
+		{
+			"id": "case_conform_upper_uppercases_digits_untouched",
+			"description": "Research 2026-12-21 (edge-cases.md): Digits and spaces of the replacement survive the UPPER form.",
+			"trigger": "fyi",
+			"replacement": "for your info 2",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "FYI",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "FOR YOUR INFO 2",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "mid_word_trigger_fires_without_word_start",
+			"description": "Research 2026-12-21 (edge-cases.md): Without is_word (the AutoHotkey ? option), a trigger fires at the end of a longer word.",
+			"trigger": "ion",
+			"replacement": "ION",
+			"is_word": false,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "nation",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "ION",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_straight_apostrophe",
+			"description": "Research 2026-12-21 (edge-cases.md): A French elision: the ASCII apostrophe opens a word, so l'the fires the word-start trigger.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "l'the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_typographic_apostrophe",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): the typographic apostrophe opens a word on every OS, as the straight one does, whether or not its delimiter is enabled.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "l’the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_typographic_apostrophe_french",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): a French elision before a corrected word: d’oeuf becomes d’œuf.",
+			"trigger": "oeuf",
+			"replacement": "œuf",
+			"is_word": true,
+			"auto_expand": true,
+			"buffer": "d’oeuf",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "œuf",
+				"backspace_count": 4
+			}
+		},
+		{
+			"id": "word_boundary_after_left_single_quote",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): the English single opening quote opens a word.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "‘the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_single_low_quote",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): the German single opening quote opens a word.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "‚the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_double_low_quote",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): the German and Polish opening quote opens a word.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "„the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_single_left_angle_quote",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): the single opening guillemet opens a word.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "‹the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_left_corner_bracket",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): the Japanese opening quote opens a word.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "「the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_left_white_corner_bracket",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): the Japanese inner opening quote opens a word.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "『the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_blocked_after_digit",
+			"description": "Research 2026-12-21 (edge-cases.md): A digit is a word character: 2the does not fire a word-start trigger.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "2the",
+			"terminator": " ",
+			"expected": {
+				"matched": false
+			}
+		},
+		{
+			"id": "word_boundary_after_hyphen",
+			"description": "Research 2026-12-21 (edge-cases.md): A hyphen opens a word.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "-the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_blocked_after_underscore",
+			"description": "Research 2026-12-21 (edge-cases.md): An underscore is a word character (identifiers), as in AutoHotkey: _the does not fire.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "_the",
+			"terminator": " ",
+			"expected": {
+				"matched": false
+			}
+		},
+		{
+			"id": "word_boundary_blocked_after_accented_letter",
+			"description": "Research 2026-12-21 (edge-cases.md): An accented letter is a word character: éthe does not fire.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "éthe",
+			"terminator": " ",
+			"expected": {
+				"matched": false
+			}
+		},
+		{
+			"id": "word_boundary_after_narrow_no_break_space",
+			"description": "Decided by the maintainer on 2026-12-21 (decision-guillemet-and-no-break-space-open-a-word): U+202F opens a word on every OS, as a space does, whether or not the nnbsp delimiter is enabled.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "a the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_no_break_space",
+			"description": "Decided by the maintainer on 2026-12-21 (decision-guillemet-and-no-break-space-open-a-word): U+00A0 opens a word on every OS, as a space does.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "a the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_guillemet",
+			"description": "Decided by the maintainer on 2026-12-21 (decision-guillemet-and-no-break-space-open-a-word): the French opening guillemet opens a word, as the curly quotes do, so «the fires.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "«the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_guillemet_and_narrow_no_break_space",
+			"description": "Decided by the maintainer on 2026-12-21 (decision-guillemet-and-no-break-space-open-a-word): French typography, a no-break space after the guillemet: « coeur becomes « cœur.",
+			"trigger": "coeur",
+			"replacement": "cœur",
+			"is_word": true,
+			"auto_expand": true,
+			"buffer": "« coeur",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "cœur",
+				"backspace_count": 5
+			}
+		},
+		{
+			"id": "word_boundary_after_right_guillemet",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): » opens a quotation in Danish and in some German books, so »the fires.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "»the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_right_single_guillemet",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): › opens a word, as » does.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "›the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_blocked_after_closing_corner_bracket",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): a closing quote that opens no quotation stays a word character, so 」the does not fire.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "」the",
+			"terminator": " ",
+			"expected": {
+				"matched": false
+			}
+		},
+		{
+			"id": "word_boundary_after_ascii_double_quote",
+			"description": "Research 2026-12-21 (edge-cases.md): An ASCII double quote opens a word.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "\"the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_curly_opening_quote",
+			"description": "Research 2026-12-21 (edge-cases.md): A curly opening quote opens a word on every OS (Windows HOTSTRINGS_QUOTE_WORD_BOUNDARIES, Lua HOTSTRING_QUOTE_WORD_BOUNDARIES). macOS and Linux refused it before 2026-12-21.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "“the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_curly_closing_quote",
+			"description": "Research 2026-12-21 (edge-cases.md): The curly closing quote is in the same set: it opens a word too.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "”the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_parenthesis",
+			"description": "Research 2026-12-21 (edge-cases.md): An opening parenthesis opens a word.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "(the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
 				"backspace_count": 3
 			}
 		}

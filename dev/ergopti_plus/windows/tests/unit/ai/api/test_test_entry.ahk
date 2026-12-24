@@ -274,6 +274,53 @@ _LAT_FailureServerMessageNotifies() {
 Test("llm api test: failure verdict carries the server message (api-test-entry-server-message)",
 	_LAT_FailureServerMessageNotifies)
 
+; Maintainer report 2026-12-18: an offline PC got the error MsgBox, the managed
+; failure page and an ERROR line for an API test although nothing had failed.
+; The verdict now follows the canonical report's kind: offline is a calm notice.
+_LAT_OfflineVerdictIsCalm() {
+	global _ManagedNetworkWindowsContract, _ManagedNetworkWindowsPorts, _ManagedNetworkWindowsInitializing
+	SavedNetwork := {Contract: _ManagedNetworkWindowsContract, Ports: _ManagedNetworkWindowsPorts,
+		Initializing: _ManagedNetworkWindowsInitializing}
+	SavedMenu := _LAT_FixtureMenu()
+	Notices := []
+	Lines := []
+	NotifyFn := (Ok, Tip) => Notices.Push(Map("ok", Ok, "tip", Tip))
+	SavedOwners := _LAT_ResetOwners()
+	_ManagedNetworkWindowsContract := 0, _ManagedNetworkWindowsPorts := 0, _ManagedNetworkWindowsInitializing := false
+	try {
+		AssertTrue(ManagedNetworkFailureWindows_Init(), "the canonical managed-network policy loads")
+		; WinHTTP's own receipt for an unresolved host on a direct route
+		Receipt := Map("backend", "winhttp", "stage", "connect", "failure_provenance", "verified",
+			"tls_verification", "enforced", "proxy_mode", "direct", "http_response_source", "unavailable",
+			"native_errno_domain", "win32", "native_errno", "12007")
+		Report := ManagedNetworkFailureWindows_Contract().Classify(Receipt, Map())
+		Safe := JsonParse(ManagedNetworkFailureWindows_ReportJson(Report))
+		Safe["kind"] := Report["kind"]
+		AssertTrue(_LLM_Menu_ApiTestOffline(Map("network_report", Safe)), "an unresolved host proves the PC offline")
+		AssertFalse(_LLM_Menu_ApiTestOffline(Map("reason", "no_completion")), "no report proves nothing")
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		AssertTrue(_LLM_Menu_OnApiTestDone(false, "", "prod", "Prod",
+			A_TickCount - 40, _LAT_TestOwner(), NotifyFn, Map("reason", "transport", "network_report", Safe)),
+			"an offline verdict still publishes")
+		LoggerClearTestSink()
+		AssertEqual(1, Notices.Length)
+		AssertFalse(Notices[1]["ok"])
+		AssertContains(Notices[1]["tip"]["body"], t(Safe["message_key"]))
+		AssertFalse(ManagedNetworkTerminalFailure.Owners.Has("api_test"), "no managed failure page for an offline PC")
+		for Line in Lines
+			AssertFalse(InStr(Line, "[ERROR]") || InStr(Line, "[WARNING]"), "an offline PC is no fault: " . Line)
+	} finally {
+		LoggerClearTestSink()
+		_LAT_RestoreOwners(SavedOwners)
+		_LAT_RestoreMenu(SavedMenu)
+		_ManagedNetworkWindowsContract := SavedNetwork.Contract
+		_ManagedNetworkWindowsPorts := SavedNetwork.Ports
+		_ManagedNetworkWindowsInitializing := SavedNetwork.Initializing
+	}
+}
+Test("llm api test: an offline PC gets a calm verdict without the managed page (offline-api-test)",
+	_LAT_OfflineVerdictIsCalm)
+
 ; Contract: every remote on_fail hand-off carries a failure Info map, and
 ; both user-facing closures accept it (optional, so zero-arg callers keep
 ; working). Scanned comment-stripped so prose can never satisfy it.
@@ -510,7 +557,7 @@ _LAT_ProgressCloseDuringShow(Receipt, Showing, Param, Message, Hwnd) {
 	Receipt.Hwnd := Hwnd
 	DllCall("PostMessageW", "Ptr", Hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Int")
 	Started := A_TickCount
-	while _LLM_Menu_ApiTestProgress.Has("entry") && A_TickCount - Started < 2000
+	while _LLM_Menu_ApiTestProgress.Has("entry") && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(1)
 }
 
@@ -550,7 +597,7 @@ _LAT_ProgressNativeCancellation(Event) {
 			"Ptr", Event == "Close" ? 0 : 0x1B, "Ptr", 0, "Int"),
 			"the private progress window must receive its cancellation message")
 		Started := A_TickCount
-		while (!Receipt.Delivered || LLM_AuxIsCurrent(Owner)) && A_TickCount - Started < 2000
+		while (!Receipt.Delivered || LLM_AuxIsCurrent(Owner)) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertTrue(Receipt.Delivered, "the native cancellation event must really run")
 		AssertFalse(LLM_AuxIsCurrent(Owner), "closing progress must retire the probe instead of leaving hidden work")
@@ -806,7 +853,7 @@ _LATRT_StopPeer(State) {
     if !IsObject(State.Peer)
         return true
     _LATRT_Control(State, "stop")
-    _LATRT_Wait(() => State.PeerCalls > 0, 5000)
+    _LATRT_Wait(() => State.PeerCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS)
     Started := A_TickCount
     loop {
         Ack := State.Peer.terminate()
@@ -854,7 +901,7 @@ _LATRT_Retire(State) {
     }
     try {
         _LATRT_CancelRequests(State)
-        if !_LATRT_Wait(() => _LATRT_RequestsGone(State), 10000) {
+        if !_LATRT_Wait(() => _LATRT_RequestsGone(State), TEST_NATIVE_SETTLE_TIMEOUT_MS) {
             State.CleanupIssues.Push("requests:pending")
             Complete := false
         }
@@ -985,7 +1032,7 @@ _LATRT_Case(Cancel, AliasMode := "") {
         State.PeerPid := State.Peer.processId()
         AssertTrue(State.PeerPid is Integer && State.PeerPid > 0)
         AssertTrue(_LATRT_Wait(() => FSStrictExists(State.Directory . "\ready.json")
-            || State.PeerCalls > 0, 30000), "the private listener must publish")
+            || State.PeerCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS), "the private listener must publish")
         AssertTrue(FSStrictExists(State.Directory . "\ready.json"), State.PeerOutput . State.PeerErrors)
         Ready := JsonParse(FSReadUtf8Exact(State.Directory . "\ready.json"))
         AssertEqual(Nonce, Ready["nonce"])
@@ -1013,14 +1060,14 @@ _LATRT_Case(Cancel, AliasMode := "") {
         State.OriginalEntry := _LLM_Remote_Async[State.OriginalId]
         AssertTrue(LLM_AuxIsCurrent(State.Owner))
         AssertEqual(1, _LATRT_Control(State, "release"))
-        AssertTrue(_LATRT_Wait(() => State.AfterCutpoint || IsObject(State.Failure), 30000),
+        AssertTrue(_LATRT_Wait(() => State.AfterCutpoint || IsObject(State.Failure), TEST_NATIVE_SETTLE_TIMEOUT_MS),
             "the genuine HTTP 400 must reach the actual thinking-refusal logger")
         if IsObject(State.Failure)
             throw State.Failure
         AssertTrue(State.Cutpoint && State.OriginalGone && State.OwnerCurrentAtCutpoint)
         _LATRT_HoldRetry(State)
         if AliasMode != "" {
-            AssertTrue(_LATRT_Wait(() => _LATRA_RetryHeld(State), 30000),
+            AssertTrue(_LATRT_Wait(() => _LATRA_RetryHeld(State), TEST_NATIVE_SETTLE_TIMEOUT_MS),
                 "the alias must name an actual managed child while its owned peer withholds response two")
             Waiting := JsonParse(FSReadUtf8Exact(State.Directory . "\retry_waiting.json"))
             AssertEqual(Nonce, Waiting["nonce"])
@@ -1036,12 +1083,12 @@ _LATRT_Case(Cancel, AliasMode := "") {
             } else
                 AssertEqual(1, _LATRT_Control(State, "finish-retry"))
         }
-        AssertTrue(_LATRT_Wait(() => _LATRT_RequestsGone(State), 30000),
+        AssertTrue(_LATRT_Wait(() => _LATRT_RequestsGone(State), TEST_NATIVE_SETTLE_TIMEOUT_MS),
             "every published original/retry must deliver genuine managed completion")
 
         ; Before checking the repaired outcome, obtain independent HTTP evidence.
         AssertEqual(1, _LATRT_Control(State, "stop"))
-        AssertTrue(_LATRT_Wait(() => State.PeerCalls > 0, 10000), "the peer must exit and publish its exact receipt")
+        AssertTrue(_LATRT_Wait(() => State.PeerCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS), "the peer must exit and publish its exact receipt")
         AssertEqual(1, State.PeerCalls)
         AssertEqual(0, State.PeerCode, State.PeerOutput . State.PeerErrors)
         AssertEqual("", State.PeerErrors)
@@ -1075,7 +1122,7 @@ _LATRT_Case(Cancel, AliasMode := "") {
             AssertTrue(Notices[1]["ok"], "second response must complete through the genuine Menu callback")
         }
         if AliasMode != "" {
-            AssertTrue(_LATRT_Wait(() => _LATRA_ChildSettled(State), 10000),
+            AssertTrue(_LATRT_Wait(() => _LATRA_ChildSettled(State), TEST_NATIVE_SETTLE_TIMEOUT_MS),
                 "native child completion/abort and its exact artifact custody must settle")
             AssertFalse(_LLM_Remote_RetryOf.Has(State.OriginalId),
                 "a physically retired retry must retire its original cancellation alias")
@@ -1234,7 +1281,7 @@ _LATHTTP_Case(Status) {
         AssertEqual(1, State.Peer.start())
         State.PeerPid := State.Peer.processId()
         AssertTrue(State.PeerPid is Integer && State.PeerPid > 0)
-        AssertTrue(_LATRT_Wait(() => FSStrictExists(State.Directory . "\ready.json") || State.PeerCalls > 0, 30000))
+        AssertTrue(_LATRT_Wait(() => FSStrictExists(State.Directory . "\ready.json") || State.PeerCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS))
         Ready := JsonParse(FSReadUtf8Exact(State.Directory . "\ready.json"))
         AssertEqual(Nonce, Ready["nonce"])
         AssertEqual(Mode, Ready["case"])
@@ -1251,10 +1298,10 @@ _LATHTTP_Case(Status) {
         AssertTrue(_LLM_Remote_Async.Has(Id))
         State.OriginalEntry := _LLM_Remote_Async[Id]
         AssertEqual(1, _LATRT_Control(State, "release"))
-        AssertTrue(_LATRT_Wait(() => Heard.Length > 0, 30000), "genuine terminal must invoke the neutral callback")
-        AssertTrue(_LATRT_Wait(() => _LATRT_RequestsGone(State), 10000))
+        AssertTrue(_LATRT_Wait(() => Heard.Length > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS), "genuine terminal must invoke the neutral callback")
+        AssertTrue(_LATRT_Wait(() => _LATRT_RequestsGone(State), TEST_NATIVE_SETTLE_TIMEOUT_MS))
         AssertEqual(1, _LATRT_Control(State, "stop"))
-        AssertTrue(_LATRT_Wait(() => State.PeerCalls > 0, 10000))
+        AssertTrue(_LATRT_Wait(() => State.PeerCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS))
         AssertEqual(1, State.PeerCalls)
         AssertEqual(0, State.PeerCode, State.PeerOutput . State.PeerErrors)
         Receipt := JsonParse(FSReadUtf8Exact(State.Directory . "\receipt.json"))

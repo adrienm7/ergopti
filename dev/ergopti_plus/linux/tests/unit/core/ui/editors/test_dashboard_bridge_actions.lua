@@ -306,21 +306,19 @@ helpers.describe("metrics apps bridge: every reply is dashboard data", function(
 		helpers.assert_true(reply.metrics_manifest ~= nil)
 	end)
 
-	helpers.it("answers a category edit, the picker and a pause with the manifest", function()
+	helpers.it("answers a category edit and the picker with the manifest", function()
 		local Bridge = helpers.load_module("metrics.ui.metrics_apps.bridge")
 		Bridge._category_prompt = function(_, _, initial) return initial end
 		local state = { keystats = require("tests.fakes.metrics_keystats").synchronous({
 			get_dashboard_payload = function() return { metrics_manifest = { ["2026-09-24"] = {} } } end,
 			capture_app_category_edit = function() return {} end,
 			set_app_category = function() return true end,
-			suppress = function() end,
 		}) }
 		-- The page applies each reply as the dashboard; one without the manifest
 		-- emptied it until the next poll.
 		for _, message in ipairs({
 			{ action = "edit", app = "firefox", cat = "web" },
 			{ action = "pick" },
-			{ action = "pause" },
 		}) do
 			local reply = Bridge.on_message(message, state)
 			helpers.assert_true(type(reply) == "table" and reply.metrics_manifest ~= nil,

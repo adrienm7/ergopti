@@ -17,10 +17,6 @@
 
 _LBMD_ModelDisplayText() {
 	global _LLM_Menu, LLM_API_PROVIDERS
-	Assert(_DriverFuncBody("_LLM_Menu_ModelDisplayText") != "",
-		"_LLM_Menu_ModelDisplayText must exist in menu_models.ahk")
-	Assert(_DriverFuncBody("_LLM_Menu_ApiEntryDisplayName") != "",
-		"_LLM_Menu_ApiEntryDisplayName must exist in menu_models.ahk")
 	SavedMenu := _LLM_Menu
 	try {
 		_LLM_Menu := Map("backend", "api", "model", "stale-ollama-tag",
@@ -316,6 +312,79 @@ _LBMD_PullPercentWiring() {
 Test("model-selector-progress: a menu pull's percentage reaches the page row of its tag",
 	_LBMD_PullPercentWiring)
 
+; Field report 2026-12-16: a pull from the missing-model offer or a repair ran
+; with nothing on screen when the model page was closed, since only that page
+; heard the percentage. The progress window now shows it, and its end.
+class _LBMD_MenuWindowProbe extends OllamaManagedBootstrap {
+	__New() {
+		this.Seen := []
+		this.Port := 0, this.UiShown := false, this.Ready := true
+		this.PullTask := 0, this.MenuPull := 0, this.Plan := Map("pull_deadline_ms", 60000)
+	}
+
+	_MenuPullWindow(Action, Operation, Value := "") {
+		this.Seen.Push(Action . (Value == "" ? "" : ":" . Value))
+		return true
+	}
+
+	_Current() => true
+	RuntimeIdentityReady() => true
+	_Now() => 1
+	_Consent(*) => true
+	_MenuPullCurrent(Operation) => this.MenuPull == Operation && !Operation["failed"]
+	_Ui(*) => 0
+	Cancel(*) => 0
+
+	_MenuPullDispatch(Operation) {
+		this.Seen.Push("dispatch")
+		return true
+	}
+}
+
+_LBMD_MenuPullWindow() {
+	global LLM_PULL_PERCENT_LISTENER
+	Saved := LLM_PULL_PERCENT_LISTENER
+	try {
+		Probe := _LBMD_MenuWindowProbe()
+		LLM_PULL_PERCENT_LISTENER := (Tag, Percent) => 0
+		Shown := Map("tag", "qwen3:4b")
+		AssertFalse(Probe._MenuPullWindowOpen(Shown), "the open page shows the pull itself")
+		AssertEqual(0, Probe.Seen.Length)
+		LLM_PULL_PERCENT_LISTENER := 0
+		Operation := Map("tag", "qwen3:4b")
+		AssertTrue(Probe._MenuPullWindowOpen(Operation), "with the page closed the window shows the pull")
+		Frames := ["pulling 6a07:  12% x", "pulling 6a07:  40% x", "pulling 966d:   0% x"]
+		Task := { outputTail: (Self, MaxBytes) => Frames.RemoveAt(1) }
+		PullOwner := Map("task", Task)
+		Probe.MenuPull := Operation, Probe.PullTask := PullOwner
+		Last := -1
+		loop 3 {
+			Probe._PollMenuPullPercent(Operation, PullOwner, Last)
+			Last := InStr(Probe.Seen[Probe.Seen.Length], "progress:") ? Integer(SubStr(Probe.Seen[Probe.Seen.Length], 10)) : Last
+		}
+		AssertEqual("open,progress:12,progress:40", _LBMD_Join(Probe.Seen), "the window's bar follows the pull")
+		Probe.MenuPull := 0
+	} finally LLM_PULL_PERCENT_LISTENER := Saved
+	; Driven end to end: the window opens before the pull starts, and its end shows.
+	LLM_PULL_PERCENT_LISTENER := 0
+	try {
+		Started := _LBMD_MenuWindowProbe()
+		AssertTrue(Started.PullModel("qwen3:4b"), "the menu pull starts")
+		AssertEqual("open,dispatch", _LBMD_Join(Started.Seen), "the window opens before the pull starts")
+		Heard := Map("done", false)
+		Started.MenuPull["callback"] := (*) => Heard["done"] := true
+		Started._MenuPullModels(Started.MenuPull, Map("ok", true, "names", Map("qwen3:4b", true)))
+		AssertEqual("open,dispatch,done", _LBMD_Join(Started.Seen), "the window shows the success")
+		AssertTrue(Heard["done"], "the caller still hears the success")
+		Failing := _LBMD_MenuWindowProbe()
+		Failing.PullModel("qwen3:4b")
+		Failing._MenuPullFail(Failing.MenuPull)
+		AssertEqual("fail:", SubStr(Failing.Seen[Failing.Seen.Length], 1, 5), "the window shows the failure")
+	} finally LLM_PULL_PERCENT_LISTENER := Saved
+}
+Test("menu-pull-window: a pull with the model page closed shows its progress and its end",
+	_LBMD_MenuPullWindow)
+
 ; The first-use pull runs under the bootstrap window, whose bar stayed empty for
 ; the whole download: only a menu pull read the percentage, for the page alone.
 class _LBMD_BootstrapPullProbe extends OllamaManagedBootstrap {
@@ -434,17 +503,12 @@ _LBMD_Join(Items) {
 ; model-selector-single-json-encoder: a rename of the page's string helper
 ; turned it into a second JsonStringLiteral definition, which AutoHotkey
 ; refuses at load ("This function declaration conflicts with an existing
-; Func"), so the driver and the page harness could not start. One definition,
-; the shared encoder in core/text/engine/json.ahk.
+; Func"), so the suite itself cannot start with two. The one the page calls
+; must be the shared encoder, which neutralises the HTML delimiters.
 _LBMD_OneJsonStringEncoder() {
-	Source := _DriverSourceNoComments()
-	Count := 0, Pos := 1
-	while (Pos := RegExMatch(Source, "m)^JsonStringLiteral\(", &Match, Pos)) {
-		Count += 1
-		Pos += Match.Len
-	}
-	AssertEqual(1, Count, "the driver defines JsonStringLiteral exactly once (core/text/engine/json.ahk)")
-	AssertContains(_DriverFuncBody("JsonStringLiteral"), "escapeHtml", "that one is the shared encoder")
+	AssertEqual('"\u003ca\u0026\"b\"\u003e"', JsonStringLiteral('<a&"b">', true),
+		"the page's encoder escapes quotes and the HTML delimiters")
+	AssertEqual('"<a&>"', JsonStringLiteral("<a&>"), "HTML escaping is opt-in")
 }
 Test("model-selector-single-json-encoder: the driver defines one JSON string encoder",
 	_LBMD_OneJsonStringEncoder)

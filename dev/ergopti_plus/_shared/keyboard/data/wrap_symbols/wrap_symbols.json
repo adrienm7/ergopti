@@ -1,9 +1,10 @@
 {
 	"_comment": "Single source of truth for the built-in wrap-selection symbol catalogue, shared by the AHK tray menu (lib/wrap_symbols_config.ahk) and the macOS menubar (shortcuts/engine/actions/text.lua). Do NOT hardcode this list, its order, or its grouping in driver code — edit it here only.",
-	"_comment_format": "'groups' is an ordered array of groups. Each group has an 'i18n' key (resolved to a localised label via the locale JSON; both menus render the group as a NAMED nested sub-submenu) and a 'pairs' array of {left, right}. 'left' is the opening character and the canonical key for the per-symbol enabled/disabled state; 'right' is the closing character (equal to 'left' for symmetric symbols). Asymmetric pairs register both characters so typing either one wraps the selection.",
+	"_comment_format": "'groups' is an ordered array of groups. Each group has an 'i18n' key (its short name, resolved via the locale JSON; every menu renders the group as a NAMED nested sub-submenu titled with that name followed by sample symbols generated from the group's own pairs), a 'default_enabled' boolean and a 'pairs' array of {left, right}. 'default_enabled' is the whole default-enabled policy: a pair wraps by default only in a group that declares it true; « restore » returns every pair to it, and a user's explicit choice, keyed by 'left', wins over it. 'left' is the opening character and the canonical key for the per-symbol enabled/disabled state; 'right' is the closing character (equal to 'left' for symmetric symbols). Asymmetric pairs register both characters so typing either one wraps the selection. 'show_codepoint': true appends the code point to the menu label (‑  U+2011): the dashes look alike, and a row titled \"-\" alone is a menu separator. Two pairs may share a typed key (the German „“ and ‚‘ close with the English openers): the pair later in the catalogue wins it, so the English “” and ‘’ come after the German ones.",
 	"groups": [
 		{
-			"i18n": "menu.shortcuts.wrap_group_brackets",
+			"i18n": "menu.shortcuts.wrap_group_delimiters",
+			"default_enabled": true,
 			"pairs": [
 				{ "left": "(", "right": ")" },
 				{ "left": "[", "right": "]" },
@@ -13,18 +14,47 @@
 		},
 		{
 			"i18n": "menu.shortcuts.wrap_group_quotes",
+			"default_enabled": true,
 			"pairs": [
 				{ "left": "\"", "right": "\"" },
 				{ "left": "'", "right": "'" },
-				{ "left": "`", "right": "`" },
-				{ "left": "‘", "right": "’" },
-				{ "left": "“", "right": "”" },
+				{ "left": "« ", "right": " »" },
 				{ "left": "„", "right": "“" },
-				{ "left": "« ", "right": " »" }
+				{ "left": "‚", "right": "‘" },
+				{ "left": "“", "right": "”" },
+				{ "left": "‘", "right": "’" },
+				{ "left": "‹", "right": "›" },
+				{ "left": "「", "right": "」" },
+				{ "left": "『", "right": "』" }
 			]
 		},
 		{
-			"i18n": "menu.shortcuts.wrap_group_angle",
+			"i18n": "menu.shortcuts.wrap_group_formatting",
+			"default_enabled": true,
+			"pairs": [
+				{ "left": "*", "right": "*" },
+				{ "left": "_", "right": "_" },
+				{ "left": "~", "right": "~" },
+				{ "left": "`", "right": "`" }
+			]
+		},
+		{
+			"i18n": "menu.shortcuts.wrap_group_dashes",
+			"default_enabled": false,
+			"pairs": [
+				{ "left": "-", "right": "-", "show_codepoint": true },
+				{ "left": "−", "right": "−", "show_codepoint": true },
+				{ "left": "–", "right": "–", "show_codepoint": true },
+				{ "left": "—", "right": "—", "show_codepoint": true },
+				{ "left": "‒", "right": "‒", "show_codepoint": true },
+				{ "left": "―", "right": "―", "show_codepoint": true },
+				{ "left": "‑", "right": "‑", "show_codepoint": true },
+				{ "left": "‐", "right": "‐", "show_codepoint": true }
+			]
+		},
+		{
+			"i18n": "menu.shortcuts.wrap_group_decorative",
+			"default_enabled": false,
 			"pairs": [
 				{ "left": "〈", "right": "〉" },
 				{ "left": "❬", "right": "❭" },
@@ -32,52 +62,50 @@
 				{ "left": "❲", "right": "❳" },
 				{ "left": "❴", "right": "❵" },
 				{ "left": "⟦", "right": "⟧" },
-				{ "left": "⟪", "right": "⟫" }
-			]
-		},
-		{
-			"i18n": "menu.shortcuts.wrap_group_cjk",
-			"pairs": [
-				{ "left": "「", "right": "」" },
+				{ "left": "⟪", "right": "⟫" },
 				{ "left": "【", "right": "】" },
 				{ "left": "〖", "right": "〗" },
 				{ "left": "《", "right": "》" },
 				{ "left": "〘", "right": "〙" },
-				{ "left": "〚", "right": "〛" }
-			]
-		},
-		{
-			"i18n": "menu.shortcuts.wrap_group_braces",
-			"pairs": [
+				{ "left": "〚", "right": "〛" },
 				{ "left": "⎴", "right": "⎵" },
 				{ "left": "⏞", "right": "⏟" }
 			]
 		},
 		{
-			"i18n": "menu.shortcuts.wrap_group_markdown",
+			"i18n": "menu.shortcuts.wrap_group_punctuation",
+			"default_enabled": false,
 			"pairs": [
-				{ "left": "*", "right": "*" },
-				{ "left": "_", "right": "_" },
-				{ "left": "~", "right": "~" },
-				{ "left": "|", "right": "|" },
-				{ "left": "/", "right": "/" },
-				{ "left": "\\", "right": "\\" }
+				{ "left": "!", "right": "!" },
+				{ "left": "?", "right": "?" },
+				{ "left": ".", "right": "." },
+				{ "left": ",", "right": "," },
+				{ "left": ";", "right": ";" },
+				{ "left": ":", "right": ":" }
 			]
 		},
 		{
-			"i18n": "menu.shortcuts.wrap_group_other",
+			"i18n": "menu.shortcuts.wrap_group_operators",
+			"default_enabled": false,
+			"pairs": [
+				{ "left": "|", "right": "|" },
+				{ "left": "/", "right": "/" },
+				{ "left": "\\", "right": "\\" },
+				{ "left": "+", "right": "+" },
+				{ "left": "=", "right": "=" },
+				{ "left": "^", "right": "^" },
+				{ "left": "%", "right": "%" }
+			]
+		},
+		{
+			"i18n": "menu.shortcuts.wrap_group_signs",
+			"default_enabled": false,
 			"pairs": [
 				{ "left": "@", "right": "@" },
 				{ "left": "#", "right": "#" },
-				{ "left": "%", "right": "%" },
 				{ "left": "$", "right": "$" },
 				{ "left": "&", "right": "&" },
-				{ "left": "!", "right": "!" },
-				{ "left": "?", "right": "?" },
-				{ "left": "+", "right": "+" },
-				{ "left": "=", "right": "=" },
-				{ "left": ";", "right": ";" },
-				{ "left": ":", "right": ":" }
+				{ "left": "°", "right": "°" }
 			]
 		}
 	]

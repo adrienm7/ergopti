@@ -51,7 +51,7 @@ helpers.describe("installed source role: one spelling in three languages", funct
 	end)
 
 	helpers.it("is the role the native module starts the launcher with", function()
-		local file = assert(io.open(helpers.driver_root() .. "/../../../tools/build/owned-runtime-native/installed_physical_source.mm", "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools.build", "owned-runtime-native/installed_physical_source.mm"), "rb"))
 		local native = file:read("*a")
 		file:close()
 		helpers.assert_true(native:find('@"' .. ROLE .. '"', 1, true) ~= nil)

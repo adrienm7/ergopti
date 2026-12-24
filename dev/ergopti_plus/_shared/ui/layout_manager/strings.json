@@ -53,6 +53,25 @@
 		"layout_manager.failure_installer",
 		"layout_manager.failure_other",
 		"layouts.linux_xorg_session",
-		"layouts.linux_needs_python"
+		"layouts.linux_needs_python",
+		"layout_manager.btn_install_system",
+		"layout_manager.btn_add_source",
+		"layout_manager.result_install_system",
+		"layout_manager.result_source_added",
+		"layout_manager.result_source_added_pending_logout",
+		"layout_manager.failure_add_source",
+		"layout_manager.failure_elevation",
+		"layout_manager.failure_foreign_layout",
+		"layout_manager.failure_profile_not_added",
+		"layout_manager.failure_system_install",
+		"layout_manager.failure_compile",
+		"layout_manager.failure_pkexec_missing",
+		"layout_manager.failure_auth_cancelled",
+		"layout_manager.reason_system_install_macos",
+		"layout_manager.reason_system_install_linux",
+		"layout_manager.reason_system_install_linux_sandbox",
+		"layout_manager.reason_system_install_windows",
+		"layout_manager.reason_add_source_linux",
+		"layout_manager.reason_add_source_windows"
 	]
 }

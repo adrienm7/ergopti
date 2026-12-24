@@ -1,0 +1,1 @@
+import{H as e,W as t}from"./CghdLerU.js";import"./BI_Mk-T4.js";var n=t(`<span class="name-ergopti"><span class="namecolor">Ergoptia</span></span>`);function r(t){var r=n();e(t,r)}export{r as t};

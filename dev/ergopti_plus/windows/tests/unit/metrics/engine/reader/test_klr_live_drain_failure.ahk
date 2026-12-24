@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/reader/test_klr_live_drain_failure.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/reader/test_klr_live_drain_failure.ahk
 
 ; ==============================================================================
 ; MODULE: Reader Live Drain Failure Tests

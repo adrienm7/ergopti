@@ -184,6 +184,29 @@ helpers.describe("benchmark runner — one pair at a time, report in the logs fo
 		helpers.assert_eq(unloads, 2, "both Ollama pairs were stopped")
 		helpers.assert_eq(Runner.is_running(), false)
 		helpers.assert_true(#progress > 0, "progress was reported")
+		-- TODO 2026-12-16: the banner read « 3w sequential », « start » and « stop » in every language.
+		local I18n = require("core.i18n.engine.i18n")
+		local ollama_index, total
+		for index, pair in ipairs(Runner.plan()) do
+			if pair.label == "ollama · Qwen3.5-4B" then ollama_index = index end
+			total = index
+		end
+		local function has(text)
+			for _, line in ipairs(progress) do if line == text then return true end end
+			return false
+		end
+		helpers.assert_true(has(I18n.format("ai_benchmark.progress_start", ollama_index, total, "ollama · Qwen3.5-4B")),
+			"the start line is localized")
+		helpers.assert_true(has(I18n.format("ai_benchmark.progress_stop", ollama_index, total, "ollama · Qwen3.5-4B")),
+			"the stop line is localized")
+		local samples = 0
+		for _, line in ipairs(progress) do
+			helpers.assert_nil(line:find("%dw ", 1), "no English word count: " .. line)
+			helpers.assert_nil(line:find(" sequential", 1, true), "no raw strategy token: " .. line)
+			if line:find(I18n.get("ai_benchmark.strategy_sequential"), 1, true) then samples = samples + 1 end
+		end
+		helpers.assert_true(samples > 0, "the sequential cells are named in the user's words")
+		helpers.assert_true(I18n.get("ai_benchmark.strategy_sequential") ~= "sequential", "a real sentence, not the token")
 	end)
 
 	helpers.it("skips a pair whose model needs more memory than the plan allows", function()

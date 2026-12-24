@@ -23,23 +23,11 @@
 
 ; ===================================================
 ; ===================================================
-; ======= 1/ Source scan helper =====================
-; ===================================================
-; ===================================================
-
-_HLTSG_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Guard assertion ========================
+; ======= 1/ Guard assertion ========================
 ; ===================================================
 ; ===================================================
 
 _HLTSG_HalflifeTickHasSuspendGuard() {
-	Src := _HLTSG_ReadSource("trigger_roi.ahk")
 	Seg := _DriverFuncBody("KL_Roi_HalflifeTick")
 	Assert(Seg != "", "KL_Roi_HalflifeTick must exist in keystats_trigger_roi.ahk")
 	Assert(InStr(Seg, "A_IsSuspended") > 0,

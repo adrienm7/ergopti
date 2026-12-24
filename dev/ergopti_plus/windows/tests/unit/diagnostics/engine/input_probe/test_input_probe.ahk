@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/diagnostics/engine/input_probe/test_input_probe.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/diagnostics/engine/input_probe/test_input_probe.ahk
 
 ; ==============================================================================
 ; MODULE: Input Probe Tests
@@ -187,7 +187,7 @@ Test("input probe: no logger call carries the typed text", _IPT_LogCallsCarryNoC
 ; ===========================================
 
 _IPT_EnglishStrings() {
-	return JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\en.json", "UTF-8"))
+	return JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\en.json", "UTF-8")))
 }
 
 _IPT_MenuRows() {

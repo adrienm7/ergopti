@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/settings/engine/persistence/test_shortcuts_types.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/settings/engine/persistence/test_shortcuts_types.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Config Type Boundary Tests

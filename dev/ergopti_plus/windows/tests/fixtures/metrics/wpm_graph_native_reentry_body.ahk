@@ -59,6 +59,10 @@ _WPMG_Main() {
 			"the real boot must admit complete configuration state")
 		if !IsSet(STORAGE_REG_BASE)
 			STORAGE_REG_BASE := "fixture-not-used"
+		; The edit bounds have no placeholder: placing the pill reads the canon,
+		; which the parent staged with the timing registry under the private root.
+		TimingsLoadShared()
+		_WPMG_Require(WPMWidget_LoadSharedConst(), "the WPM canon must load")
 		WPMWidgetConst.STORE_PAIR := "fixture-pair"
 		WPMWidget.show_graph := false, WPMWidget.visible := false, WPMWidget.pos_x := 200, WPMWidget.pos_y := 300
 		State.Old := WPMWidget_BuildCompact(), State.OldHwnd := State.Old.Hwnd

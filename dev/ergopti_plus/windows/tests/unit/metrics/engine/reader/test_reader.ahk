@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/reader/test_reader.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/reader/test_reader.ahk
 
 ; ==============================================================================
 ; MODULE: Keystats Reader Tests

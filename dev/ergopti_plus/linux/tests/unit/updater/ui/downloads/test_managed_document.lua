@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/updater/ui/downloads/test_managed_document.lua
+--- apps/ergoptia/src/linux/tests/unit/updater/ui/downloads/test_managed_document.lua
 
 --- Actual Linux manager/Versions caller over controlled native hooks.
 --- No real LGI, WebKit, Crypto, desktop notification or timer ACK qualification.

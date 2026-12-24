@@ -1,4 +1,4 @@
-# static/layouts/registry/ergol/manifest.toml
+# packages/layout/layouts/catalog/common/ergol/manifest.toml
 
 [extension]
 id = "ergol"

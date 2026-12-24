@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/actions/test_rewrite.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/actions/test_rewrite.ahk
 
 ; ==============================================================================
 ; MODULE: Rewrite Request Helpers (Windows)

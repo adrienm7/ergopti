@@ -106,7 +106,7 @@ _APRC_CloseBoundary(Controller) {
 	_APRC.Timer := _APRC_Reopen
 	SetTimer(_APRC.Timer, -1)
 	Started := A_TickCount
-	while _APRC.Delivered == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < 3000
+	while _APRC.Delivered == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_APRC_Require(_APRC.Delivered == 1, "A native timer must deliver the real public reopen while controller Close is pumping.")
 }

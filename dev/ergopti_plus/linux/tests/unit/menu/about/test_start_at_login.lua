@@ -27,6 +27,77 @@ helpers.describe("login startup", function()
 		helpers.assert_eq(enabled, false)
 		helpers.assert_eq(changes, 2)
 	end)
+	helpers.it("tells both confirmed directions, never a refused change (start-at-login-notice)", function()
+		local enabled = false
+		local told = {}
+		local function notice(state) told[#told + 1] = state end
+		local function run(command)
+			if command:match(" status$") then return true, enabled and "enabled\n" or "disabled\n" end
+			enabled = command:match(" enable$") ~= nil
+			return true, ""
+		end
+		helpers.assert_true(Startup.toggle(run, notice))
+		helpers.assert_true(Startup.toggle(run, notice))
+		helpers.assert_eq(told, { true, false })
+		helpers.assert_eq(Startup.toggle(function() return true, "disabled\n" end, notice), false)
+		helpers.assert_eq(told, { true, false }, "an unconfirmed change tells nothing")
+	end)
+	helpers.it("the default notice reaches the notifier with the localized text (start-at-login-notice)", function()
+		local previous = package.loaded["platform.system.notifier"]
+		local sent = {}
+		package.loaded["platform.system.notifier"] = { send = function(text, opts)
+			sent[#sent + 1] = { text = text, level = opts.level }
+			return true
+		end }
+		local okay, detail = pcall(function()
+			local enabled = true
+			helpers.assert_true(Startup.toggle(function(command)
+				if command:match(" status$") then return true, enabled and "enabled\n" or "disabled\n" end
+				enabled = command:match(" enable$") ~= nil
+				return true, ""
+			end))
+		end)
+		package.loaded["platform.system.notifier"] = previous
+		assert(okay, detail)
+		local i18n = require("core.i18n.engine.i18n")
+		helpers.assert_eq(sent, { { text = i18n.get("notify.start_at_login.disabled"), level = "error" } })
+		helpers.assert_true(sent[1].text ~= "notify.start_at_login.disabled", "the key is translated")
+	end)
+	helpers.it("a watched menu never waits for the helper, reads again at each build and redraws on a change (menu-build-no-fork)", function()
+		local shell = require("core.process.adapters.shell_runner")
+		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
+		local pending, waited, redraws = {}, 0, 0
+		shell._set_runner(function() waited = waited + 1; return "enabled\n" end)
+		shell._set_async_runner(function(executable, args, options, callback)
+			helpers.assert_eq({ executable, args[1], options.timeout_ms > 0 }, { "/bin/sh", "-c", true })
+			helpers.assert_contains(args[2], "start_at_login.sh")
+			pending[#pending + 1] = callback
+			return {}
+		end)
+		local called, failure = pcall(function()
+			menu.watch(function() redraws = redraws + 1 end)
+			helpers.assert_eq(menu.snapshot(), {}, "not read yet: neither on, nor another installation's")
+			helpers.assert_eq(#pending, 1, "one read at a time")
+			pending[1]({ ok = true, stdout = "enabled\n" })
+			helpers.assert_eq(redraws, 1)
+			helpers.assert_eq(menu.snapshot(), { enabled = true, command_available = true })
+			helpers.assert_eq(#pending, 2, "each build reads the entry again")
+			pending[2]({ ok = true, stdout = "enabled\n" })
+			helpers.assert_eq(redraws, 1, "an unchanged answer redraws nothing")
+			-- Changed outside the menu.
+			menu.snapshot(); pending[3]({ ok = true, stdout = "disabled\n" })
+			helpers.assert_eq({ redraws, menu.snapshot().enabled }, { 2, false })
+			helpers.assert_eq(waited, 0)
+			-- A click reads for itself; the older background answer must not undo it.
+			helpers.assert_eq(menu.enabled(), true)
+			pending[4]({ ok = true, stdout = "disabled\n" })
+			helpers.assert_eq({ redraws, menu.snapshot().enabled }, { 2, true })
+			pending[5]({ ok = false, error = "timeout" })
+			helpers.assert_eq({ redraws, menu.snapshot().enabled }, { 3, nil }, "a failed read is unknown, never the old answer")
+		end)
+		shell._reset_runner(); shell._reset_async_runner()
+		if not called then error(failure, 0) end
+	end)
 	helpers.it("refuses failed queries, failed mutations and unconfirmed changes (login-startup)", function()
 		helpers.assert_eq(Startup.toggle(function() return false, "" end), false)
 		helpers.assert_eq(Startup.toggle(function(command)
@@ -152,7 +223,7 @@ exit 24
 		if saved[key] == nil then assert(uv.os_unsetenv(key)) else assert(uv.os_setenv(key, saved[key])) end
 	end
 	for _, name in ipairs(loaded) do package.loaded[name] = previous[name] end
-	if Shell then assert(Shell.run("rm -rf -- " .. Shell.quote(root))) else assert(uv.fs_rmdir(root)) end
+	if Shell then assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(root))) else assert(uv.fs_rmdir(root)) end
 	if not okay then error(detail, 0) end
 end
 
@@ -203,7 +274,7 @@ local function with_source_startup(body)
 	local Shell
 	local source_root, original_root = Paths.driver_root(), Paths.driver_root
 	local root = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-source-login-XXXXXX"))
-	local driver = root .. "/clone d'été/static/ergopti_plus/linux"
+	local driver = root .. "/clone d'été/apps/ergoptia/src/linux"
 	local environment = { PATH = root .. "/commands:" .. assert(os.getenv("PATH")), XDG_CONFIG_HOME = root .. "/config" }
 	local saved = {}
 	for key in pairs(environment) do saved[key] = os.getenv(key) end
@@ -213,7 +284,7 @@ local function with_source_startup(body)
 	local okay, detail = xpcall(function()
 		Shell = helpers.load_module("core.process.adapters.shell_runner")
 		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
-		assert(Shell.run("mkdir -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
+		assert(Shell.run(helpers.program("mkdir") .. " -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
 			.. " " .. Shell.quote(driver .. "/../_shared/core/i18n/data/locales") .. " " .. Shell.quote(root .. "/commands")))
 		for _, name in ipairs({ "start_at_login.sh", "desktop_entry.sh", "config_home.sh" }) do
 			local file = assert(io.open(source_root .. "/install/" .. name, "rb"))
@@ -235,7 +306,7 @@ local function with_source_startup(body)
 		if saved[key] == nil then assert(uv.os_unsetenv(key)) else assert(uv.os_setenv(key, saved[key])) end
 	end
 	for _, name in ipairs(loaded) do package.loaded[name] = previous[name] end
-	if Shell then assert(Shell.run("rm -rf -- " .. Shell.quote(root))) end
+	if Shell then assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(root))) end
 	if not okay then error(detail, 0) end
 end
 
@@ -264,10 +335,10 @@ helpers.describe("login startup on a source run (SAD-1)", function()
 	end)
 	helpers.it("(login-source-run) reports an entry whose launcher is gone and rewrites it on enable", function()
 		with_source_startup(function(menu, launcher, desktop, write)
-			assert(require("core.process.adapters.shell_runner").run("mkdir -p -- "
+			assert(require("core.process.adapters.shell_runner").run(helpers.program("mkdir") .. " -p -- "
 				.. require("core.process.adapters.shell_runner").quote(desktop:match("^(.*)/[^/]+$"))))
 			write(desktop, '[Desktop Entry]\nType=Application\nName=Ergopti\n'
-				.. 'Exec=/bin/bash "/moved/clone/static/ergopti_plus/linux/install/ergopti-hotstrings" --tray\n'
+				.. 'Exec=/bin/bash "/moved/clone/apps/ergoptia/src/linux/install/ergopti-hotstrings" --tray\n'
 				.. 'Terminal=false\nHidden=false\nX-Ergopti-Startup=true\n')
 			local previous_logger = package.loaded["core.logger.engine.shim"]
 			local logs = {}
@@ -293,7 +364,7 @@ helpers.describe("login startup on a source run (SAD-1)", function()
 	end)
 	helpers.it("(login-source-run) keeps a live foreign entry as another command", function()
 		with_source_startup(function(menu, _, desktop, write)
-			assert(require("core.process.adapters.shell_runner").run("mkdir -p -- "
+			assert(require("core.process.adapters.shell_runner").run(helpers.program("mkdir") .. " -p -- "
 				.. require("core.process.adapters.shell_runner").quote(desktop:match("^(.*)/[^/]+$"))))
 			write(desktop, '[Desktop Entry]\nType=Application\nExec=/bin/bash "/bin/sh" --tray\n'
 				.. 'X-Ergopti-Startup=true\n')
@@ -329,7 +400,7 @@ local function with_appimage_startup(body)
 		Shell = helpers.load_module("core.process.adapters.shell_runner")
 		helpers.load_module("updater.engine.installer")
 		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
-		assert(Shell.run("mkdir -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
+		assert(Shell.run(helpers.program("mkdir") .. " -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
 			.. " " .. Shell.quote(image:match("^(.*)/[^/]+$")) .. " " .. Shell.quote(root .. "/commands")))
 		for _, name in ipairs({ "start_at_login.sh", "desktop_entry.sh", "config_home.sh" }) do
 			local file = assert(io.open(source_root .. "/install/" .. name, "rb"))
@@ -351,7 +422,7 @@ local function with_appimage_startup(body)
 		if saved[key] == nil then assert(uv.os_unsetenv(key)) else assert(uv.os_setenv(key, saved[key])) end
 	end
 	for _, name in ipairs(loaded) do package.loaded[name] = previous[name] end
-	if Shell then assert(Shell.run("rm -rf -- " .. Shell.quote(root))) end
+	if Shell then assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(root))) end
 	if not okay then error(detail, 0) end
 end
 

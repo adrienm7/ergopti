@@ -18,11 +18,16 @@ local Interpreter = require("core.process.interpreter")
 local NativeIdentity = require("platform.focus.atspi_native_identity")
 local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
+local CaretText = require("platform.focus.atspi_caret_text")
+local SelectionAnswer = require("platform.focus.atspi_selection_answer")
 local ProcessLimits = require("ai.engine.policy.process_limits")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "platform.focus.atspi_focus"
 local STATE_ACTIVE = 1
 local STATE_FOCUSED = 12
+-- AtspiCoordType: coordinates relative to the screen.
+local ATSPI_COORD_TYPE_SCREEN = 0
 local MAX_DEPTH = 64
 local MAX_NODES = 4096
 
@@ -60,8 +65,9 @@ local function load_native_backend()
 			AtspiAccessible *obj, int child_index, void **error);
 		AtspiStateSet *atspi_accessible_get_state_set(AtspiAccessible *obj);
 		int atspi_state_set_contains(AtspiStateSet *set, int state);
+		typedef struct { void *type; unsigned int references; void *data;
+			AtspiAccessible *accessible; int64_t states; } ErgoptiAtspiStateSet;
 		unsigned int atspi_accessible_get_role(AtspiAccessible *obj, void **error);
-		char *atspi_accessible_get_name(AtspiAccessible *obj, void **error);
 		unsigned int atspi_accessible_get_process_id(AtspiAccessible *obj, void **error);
 		GHashTable *atspi_accessible_get_attributes(AtspiAccessible *obj, void **error);
 		void *g_hash_table_lookup(GHashTable *hash_table, const void *key);
@@ -74,8 +80,11 @@ local function load_native_backend()
 		void *atspi_accessible_get_text_iface(AtspiAccessible *object);
 		int atspi_text_get_n_selections(void *object, void **error);
 		int atspi_text_get_caret_offset(void *object, void **error);
+		int atspi_text_get_character_count(void *object, void **error);
 		ErgoptiAtspiSelectionRange *atspi_text_get_selection(void *object, int index, void **error);
 		char *atspi_text_get_text(void *object, int start_offset, int end_offset, void **error);
+		typedef struct { int x; int y; int width; int height; } ErgoptiAtspiRect;
+		ErgoptiAtspiRect *atspi_text_get_character_extents(void *object, int offset, int coord_type, void **error);
 		void g_error_free(void *error);
 	]])
 	if not ok_cdef then return nil end
@@ -106,19 +115,29 @@ local function load_native_backend()
 	function backend.release(node)
 		if node ~= nil then gobject.g_object_unref(node) end
 	end
-	function backend.focused(node)
+	--- Whether the application answers that a node has a state now, read from the
+	--- set's public fields (atspi-stateset.h): atspi_state_set_contains() asks for
+	--- the states just given once more. The set names the node it describes, so
+	--- any other layout fails that check and asks again.
+	--- @return boolean|nil nil when the application gave no answer.
+	local function has_state(node, state)
 		local states = atspi.atspi_accessible_get_state_set(node)
 		if states == nil then return nil end
-		local focused = atspi.atspi_state_set_contains(states, STATE_FOCUSED) ~= 0
+		local answered = ffi.cast("ErgoptiAtspiStateSet *", states)
+		local present
+		if answered.accessible == node then
+			present = tonumber(answered.states % 2 ^ (state + 1)) >= 2 ^ state
+		else
+			present = atspi.atspi_state_set_contains(states, state) ~= 0
+		end
 		gobject.g_object_unref(states)
-		return focused
+		return present
 	end
-	function backend.active(node)
-		local states = atspi.atspi_accessible_get_state_set(node)
-		if states == nil then return nil end
-		local active = atspi.atspi_state_set_contains(states, STATE_ACTIVE) ~= 0
-		gobject.g_object_unref(states)
-		return active
+	function backend.focused(node) return has_state(node, STATE_FOCUSED) end
+	function backend.active(node) return has_state(node, STATE_ACTIVE) end
+	function backend.field_state(field, window)
+		return require("platform.focus.atspi.field_state").of_nodes(field, window,
+			require("core.timing.engine.timings").ms("privacy", "atspi_probe_timeout_ms"))
 	end
 	function backend.role(node)
 		local error_slot = ffi.new("void *[1]")
@@ -139,13 +158,8 @@ local function load_native_backend()
 			identity.native_bus_name = native.native_bus_name
 			identity.native_object_path = native.native_object_path
 		end
-		local name_error = ffi.new("void *[1]")
-		local name = atspi.atspi_accessible_get_name(node, name_error)
-		if release_error(name_error) then return nil end
-		if name ~= nil then
-			identity.name = ffi.string(name)
-			glib.g_free(name)
-		end
+		identity.name = require("platform.focus.atspi.object_name").read(node)
+		if identity.name == nil then return nil end
 
 		local attrs_error = ffi.new("void *[1]")
 		local attrs = atspi.atspi_accessible_get_attributes(node, attrs_error)
@@ -177,7 +191,8 @@ local function load_native_backend()
 			if native == nil then return nil end
 			local first, last = tonumber(native.start_offset), tonumber(native.end_offset)
 			glib.g_free(native)
-			if failed or first < 0 or last <= first or last - first > ProcessLimits.defaults().max_output_bytes then return nil end
+			if failed or first < 0 or last <= first then return nil end
+			if last - first > ProcessLimits.defaults().max_output_bytes then return nil, "too_long" end
 			return { first = first, last = last }
 		end
 		local called, selected, reason = pcall(function()
@@ -198,6 +213,10 @@ local function load_native_backend()
 		if called and selected then return selected end
 		return nil, called and reason or "selection_unavailable"
 	end
+	-- Only for an explicit action whose field holds no selection.
+	function backend.caret_context(node, limit)
+		return CaretText.read({ atspi = atspi, ffi = ffi, glib = glib, gobject = gobject, release_error = release_error }, node, limit)
+	end
 	-- Offsets only, never text: the resident privacy worker may ask it.
 	function backend.selection_length(node)
 		local text_object = atspi.atspi_accessible_get_text_iface(node)
@@ -217,6 +236,31 @@ local function load_native_backend()
 		end)
 		gobject.g_object_unref(text_object)
 		return called and length or nil
+	end
+	-- Geometry only, never text: the boxes of the characters after and before
+	-- the caret, in screen coordinates (ATSPI_COORD_TYPE_SCREEN).
+	function backend.caret_boxes(node)
+		local text_object = atspi.atspi_accessible_get_text_iface(node)
+		if text_object == nil then return nil end
+		local called, after, before = pcall(function()
+			local slot = ffi.new("void *[1]")
+			local offset = tonumber(atspi.atspi_text_get_caret_offset(text_object, slot))
+			if release_error(slot) or offset == nil or offset < 0 then return nil end
+			local function box(at)
+				if at < 0 then return nil end
+				local native = atspi.atspi_text_get_character_extents(text_object, at, ATSPI_COORD_TYPE_SCREEN, slot)
+				local failed = release_error(slot)
+				if native == nil then return nil end
+				local rect = { x = tonumber(native.x), y = tonumber(native.y), w = tonumber(native.width), h = tonumber(native.height) }
+				glib.g_free(native)
+				if failed then return nil end
+				return rect
+			end
+			return box(offset), box(offset - 1)
+		end)
+		gobject.g_object_unref(text_object)
+		if not called then return nil end
+		return after, before
 	end
 	function backend.children(node)
 		local error_slot = ffi.new("void *[1]")
@@ -425,10 +469,12 @@ end
 --- Native text is never read by the resident privacy worker.
 --- @param expected table Original exact native field receipt.
 --- @param span table|nil Immutable inserted span with a collapsed expected caret.
+--- @param context_chars number|nil How much text to read around the caret when nothing is selected.
 --- @return table|nil snapshot Exact field, offsets and selected text.
 --- @return boolean conclusive
 --- @return string|nil reason
-function M._get_native_selection_snapshot(expected, span)
+--- @return table|nil around The text at the caret (caret_word.lua), when asked for.
+function M._get_native_selection_snapshot(expected, span, context_chars)
 	if type(expected) ~= "table" then return nil, false end
 	if span and (type(span) ~= "table" or type(span.first) ~= "number" or span.first < 0 or span.first % 1 ~= 0
 		or type(span.last) ~= "number" or span.last <= span.first or span.last % 1 ~= 0
@@ -440,17 +486,18 @@ function M._get_native_selection_snapshot(expected, span)
 		M._release_native_watch_focus(handles)
 		return nil, false
 	end
-	local called, selection, reason = pcall(function()
+	local called, selection, reason, around = pcall(function()
 		local selected, why = backend.selection(handles.focus, span)
+		local context = why == "no_selection" and context_chars and backend.caret_context(handles.focus, context_chars) or nil
 		backend.clear(handles.focus)
 		backend.clear(handles.window)
 		if backend.focused(handles.focus) ~= true or backend.active(handles.window) ~= true or backend.role(handles.focus) ~= role then return nil end
-		if not selected then return nil, why end
+		if not selected then return nil, why, context end
 		return { role = role, bus = identity.native_bus_name, path = identity.native_object_path,
 			first = selected.first, last = selected.last, text = selected.text }
 	end)
 	M._release_native_watch_focus(handles)
-	return called and selection or nil, called, called and reason or "selection_unavailable"
+	return called and selection or nil, called, called and reason or "selection_unavailable", called and around or nil
 end
 
 --- Retains exact native control/frame references for one resident worker.
@@ -488,10 +535,14 @@ end
 function M._check_native_watch_focus(handles)
 	if not handles or not handles.focus or not handles.window then return nil, false end
 	local backend = handles.backend
-	backend.clear(handles.focus)
-	backend.clear(handles.window)
-	if backend.focused(handles.focus) ~= true or backend.active(handles.window) ~= true then return nil, false end
-	local role = backend.role(handles.focus)
+	local answer = backend.field_state and backend.field_state(handles.focus, handles.window)
+	if not answer then
+		backend.clear(handles.focus)
+		backend.clear(handles.window)
+		answer = { focused = backend.focused(handles.focus), active = backend.active(handles.window) }
+	end
+	if answer.focused ~= true or answer.active ~= true then return nil, false end
+	local role = answer.role or backend.role(handles.focus)
 	if type(role) ~= "number" then return nil, false end
 	return { role = role, active_scope = true, native_bus_name = handles.snapshot.native_bus_name,
 		native_object_path = handles.snapshot.native_object_path }, true
@@ -555,10 +606,12 @@ local function read_snapshot(include_context)
 	local query = include_context and "_get_native_context_snapshot" or "_get_native_snapshot"
 	local child_code = "local d=os.getenv('ERGOPTI_LITERAL_DRIVER_ROOT'); "
 		.. "if d and d~='' then assert(loadfile(d..'/core/lifecycle/engine/literal_module_loader.lua'))().install(d,assert(os.getenv('ERGOPTI_LITERAL_SHARED_ROOT')),os.getenv('ERGOPTI_RUNTIME_PREFIX'),os.getenv('ERGOPTI_LITERAL_DIRECT')=='1' and 'child-direct' or (os.getenv('ERGOPTI_LITERAL_DAEMON')=='1' and 'daemon' or nil)) end; "
+		-- The child is a process of its own: it owns its trusted command resolver.
+		.. "local c=require('core.process.engine.system_commands'); c.init(c.production_deps()); "
 		.. "local m=require('platform.focus.atspi_focus'); local j=require('core.text.engine.json'); "
 		.. "local s,ok=m." .. query .. "(); if ok then io.write('FOCUS:'..j.encode(s)) else os.exit(2) end"
-	local command = string.format("env LUA_PATH=%s timeout -s KILL %ds %s -e %s 2>/dev/null",
-		ShellRunner.quote(package.path), timeout_seconds,
+	local command = string.format("%s LUA_PATH=%s %s -s KILL %ds %s -e %s 2>/dev/null",
+		SystemCommands.path("env"), ShellRunner.quote(package.path), SystemCommands.path("timeout"), timeout_seconds,
 		ShellRunner.quote(executable), ShellRunner.quote(child_code))
 	local runner = _command_runner_for_test or ShellRunner.exec_checked
 	local ok, output = runner(command)
@@ -667,7 +720,9 @@ end
 --- Starts an explicit selection observation with the existing cold RPC deadline.
 --- @param field table Original native field identity.
 --- @param options table Exact owned lifetime and admission callback.
---- @param callback function Receives a snapshot only after native settlement.
+--- @param callback function Receives a snapshot only after native settlement, or
+---   nil and, when the field itself answered, "no_selection" or "too_long", then
+---   the text at the caret when options.context_chars asked for it.
 --- @return table|nil operation
 function M.start_selection_capture(field, options, callback)
 	if type(field) ~= "table" or type(field.bus) ~= "string" or not field.bus:match("^:%d+%.%d+$")
@@ -681,9 +736,7 @@ function M.start_selection_capture(field, options, callback)
 	-- integer. Rounding down never grants time beyond the original deadline.
 	timeout = math.floor(timeout)
 	local span = options.span
-	if span and (type(span) ~= "table" or type(span.first) ~= "number" or span.first < 0 or span.first % 1 ~= 0
-		or type(span.last) ~= "number" or span.last <= span.first or span.last % 1 ~= 0
-		or span.last - span.first > ProcessLimits.defaults().max_output_bytes) then return nil end
+	if span and not SelectionAnswer.is_span(span, ProcessLimits.defaults().max_output_bytes) then return nil end
 	local loaded, native = pcall(require, "luv")
 	if not loaded or type(native.exepath) ~= "function" then return nil end
 	local executable = native.exepath()
@@ -692,7 +745,8 @@ function M.start_selection_capture(field, options, callback)
 	local chunks, invalid = {}, false
 	local argv = { Paths.driver_root() .. "/platform/focus/atspi_context_worker.lua",
 		expected.bus, expected.path, tostring(expected.role), Paths.shared_root(), tostring(native.os_getpid()), span and "span" or "selection" }
-	if span then argv[#argv + 1], argv[#argv + 2] = string.format("%.0f", span.first), string.format("%.0f", span.last) end
+	if span then argv[#argv + 1], argv[#argv + 2] = string.format("%.0f", span.first), string.format("%.0f", span.last)
+	elseif options.context_chars then argv[#argv + 1] = string.format("%.0f", options.context_chars) end
 	local operation = OwnedProcess.start(executable, argv, {
 		owner = options.owner, authorized = options.authorized,
 		timeout_ms = timeout,
@@ -705,18 +759,7 @@ function M.start_selection_capture(field, options, callback)
 	}, function(result)
 		local body = table.concat(chunks)
 		chunks = {}
-		local encoded = not invalid and result.ok == true and body:match("^SELECTION:(.*)$") or nil
-		local decoded, frame = pcall(function() return encoded and require("core.text.engine.json").decode(encoded) end)
-		local held = decoded and type(frame) == "table" and frame.field or nil
-		local selection = decoded and type(frame) == "table" and frame.selection or nil
-		if type(held) ~= "table" or held.bus ~= expected.bus or held.path ~= expected.path or held.role ~= expected.role
-			or type(selection) ~= "table" or selection.bus ~= expected.bus or selection.path ~= expected.path or selection.role ~= expected.role
-			or type(selection.first) ~= "number" or selection.first < 0 or selection.first % 1 ~= 0
-			or type(selection.last) ~= "number" or selection.last <= selection.first or selection.last % 1 ~= 0
-			or span and (selection.first ~= span.first or selection.last ~= span.last)
-			or type(selection.text) ~= "string" or selection.text == "" then callback(nil); return end
-		callback({ bus = selection.bus, path = selection.path, role = selection.role,
-			first = selection.first, last = selection.last, text = selection.text })
+		callback(SelectionAnswer.admit(not invalid and result.ok == true and body or "", expected, span))
 	end)
 	operation:on_settled(function() chunks = {} end)
 	return operation

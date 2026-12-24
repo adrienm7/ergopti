@@ -1188,7 +1188,8 @@ end
 --- Starts a keyDown eventtap that wraps the current text selection with the typed symbol.
 --- When no text is selected (or the focused app hides its selection), the key event
 --- is passed through unchanged so the symbol is never swallowed.
---- @param get_wrap_pairs function|nil Callback returning the live {[char]={left,right}} table.
+--- @param get_wrap_pairs function|nil Callback returning the live {[char]={left,right}} table
+---   for the typed character it is given.
 ---   When nil, falls back to text_acts.WRAP_PAIRS (the full built-in catalogue).
 --- @return table Fake-hotkey object with :delete().
 function M.bind_wrap_text_if_selected(get_wrap_pairs, admission_guard)
@@ -1219,7 +1220,7 @@ function M.bind_wrap_text_if_selected(get_wrap_pairs, admission_guard)
 
 		-- Resolve the live symbol table on every keystroke so menu changes take effect immediately
 		local ok_pairs, pairs_tbl = pcall(function()
-			return type(get_wrap_pairs) == "function" and get_wrap_pairs() or text_acts.WRAP_PAIRS
+			return type(get_wrap_pairs) == "function" and get_wrap_pairs(ch) or text_acts.DEFAULT_WRAP_PAIRS
 		end)
 		if not ok_pairs or type(pairs_tbl) ~= "table" then
 			if not ok_pairs then

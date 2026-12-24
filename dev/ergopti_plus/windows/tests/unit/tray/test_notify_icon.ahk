@@ -68,7 +68,7 @@ Test("notify icon: a painted number yields an icon at the small-icon size (wpm-t
 
 ; Waits until the worker has settled Count requests, published or refused.
 _NIT_WaitSettled(Count) {
-	Deadline := A_TickCount + 5000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	loop {
 		Stats := NotifyIcon_WorkerStats()
 		if Stats.published + Stats.superseded + Stats.failures >= Count

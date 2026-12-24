@@ -59,7 +59,7 @@ _PBAT_ContextResetSitesUseOneOwner() {
 		"synthetic", Synthetic, "rebuild", Rebuild)
 		Assert(Body != "", Name . " buffer-transition body must be source-visible")
 
-	Assert(InStr(Mouse, "_PrefixInvalidateInputContext(0, HSE_ClickResetsWordCurrent())") > 0
+	Assert(InStr(Mouse, '_PrefixInvalidateInputContext(0, HSE_ClickResetsWordCurrent(), , "elsewhere")') > 0
 		and InStr(Mouse, "HSE_FeedReset") == 0,
 		"mouse reset must not restore the split engine-then-preview publication")
 	Assert(InStr(Wrap, "_PrefixInvalidateInputContext(") > 0
@@ -69,10 +69,10 @@ _PBAT_ContextResetSitesUseOneOwner() {
 		"physical context resets must not bypass the paired helper at sibling keydown sites")
 
 	EnterCritical := InStr(Pair, 'Critical("On")')
-	CommitCall := InStr(Pair, "_PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart)", true, EnterCritical)
+	CommitCall := InStr(Pair, "_PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart, WordCaret)", true, EnterCritical)
 	LeaveCritical := InStr(Pair, "Critical(PreviousCritical)", true, CommitCall)
 	Effects := InStr(Pair, "_PrefixFinishInputContext(Commit)", true, LeaveCritical)
-	Engine := InStr(Commit, "HSE_FeedReset(KnownBoundary, true, AtLineStart)")
+	Engine := InStr(Commit, "HSE_FeedReset(KnownBoundary, true, AtLineStart, WordCaret)")
 	Preview := InStr(Commit, '_PrefixSetBuffer("")', true, Engine)
 	Assert(EnterCritical > 0 and CommitCall > EnterCritical and LeaveCritical > CommitCall
 		and Effects > LeaveCritical and Engine > 0 and Preview > Engine,
@@ -81,7 +81,7 @@ _PBAT_ContextResetSitesUseOneOwner() {
 		"the effects phase must retain the pre-clear buffer for dismissal/near-miss work")
 
 	Assert(InStr(Synthetic, "if IsSet(_PrefixCommitInputContext)") > 0
-		and InStr(Synthetic, "_PrefixCommitInputContext(0, KnownBoundary)") > 0,
+		and InStr(Synthetic, "_PrefixCommitInputContext(0, KnownBoundary, , WordCaret)") > 0,
 		"synthetic caret movement must use the same paired in-memory commit")
 	Assert(InStr(Rebuild, "_PrefixInvalidateInputContext(0, false)") > 0
 		and InStr(Rebuild, "HSE_HardReset") == 0
@@ -90,12 +90,11 @@ _PBAT_ContextResetSitesUseOneOwner() {
 }
 
 _PBAT_BackspaceHasOneAtomicDecrement() {
-	KeyDown := _DriverFuncBody("_OnPrefixKeyDown")
 	Pair := _DriverFuncBody("_PrefixFeedBackspace")
 	Commit := _DriverFuncBody("_PrefixCommitBackspace")
 	Finish := _DriverFuncBody("_PrefixFinishBackspace")
 	Synthetic := _DriverFuncBody("HS_CommitSyntheticEffect")
-	Assert(KeyDown != "" and Pair != "" and Commit != "" and Finish != "" and Synthetic != "",
+	Assert(Pair != "" and Commit != "" and Finish != "" and Synthetic != "",
 		"backspace transition bodies must be source-visible")
 
 	After := _PBAT_Key(0x08, 0x0E, "abc", "abc")
@@ -131,7 +130,7 @@ _PBAT_SpaceKeepsEngineLeftContext() {
 
 _PBAT_SyntheticDeclarationsCannotEscapeTheSendOwner() {
 	Src := _DriverSourceNoComments()
-	Funnel := _DriverFuncBody("_TextSenderSendInput")
+	Funnel := _DriverFuncBody("_TextSenderSendBatch")
 	Final := _DriverFuncBody("SendFinalResult")
 	Owner := _DriverFuncBody("HS_RunSyntheticInputTransaction")
 	Assert(Src != "" and Funnel != "" and Final != "" and Owner != "",

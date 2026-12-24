@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/ai/servers/test_remote_curl_forwards_usage_meta.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/ai/servers/test_remote_curl_forwards_usage_meta.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — the curl transport must forward the provider usage block

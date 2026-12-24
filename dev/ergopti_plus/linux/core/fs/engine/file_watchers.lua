@@ -36,9 +36,12 @@ local Logger = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local reload_gate = require("core.lifecycle.engine.reload.gate")
 local FileSystem = require("core.fs.adapters.file_system")
+local NativeDirectory = require("core.fs.engine.native_directory")
+local SourceTree = require("core.fs.engine.source_tree")
 local RuntimeLog = require("diagnostics.engine.runtime_log")
 local Shell = require("core.process.adapters.shell_runner")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 local LOG = "file_watchers"
 
 
@@ -102,6 +105,15 @@ local _on_reload = nil
 -- clock: on Linux that barely advances in an I/O-bound daemon, so a deadline
 -- derived from it never lines up with real elapsed time.
 local _now_ms = Monotonic.now_ms
+
+-- Whether the keyboard is quiet. The identity check, the coverage retry and the
+-- mtime poll stat the configuration folder from the daemon's tick, which shares
+-- its thread with the keyboard: on a network share each stat held the next key
+-- for a round trip. They wait for a pause; a reload already due still runs.
+local function _default_input_quiet()
+	return require("core.events.input_activity").config_folder_quiet()
+end
+local _input_quiet = _default_input_quiet
 
 -- Debounce deadline: monotonic wall-clock time (ms) after which the reload
 -- fires. Set by _schedule_reload(); cleared after the callback fires.
@@ -180,7 +192,7 @@ local function _mtime(path)
 	-- `stat -c %Y` only has whole-second resolution, so two writes within the
 	-- same wall-clock second are indistinguishable and a real edit can be
 	-- missed entirely (file-watcher-mtime-subsecond-collision).
-	local fh = io.popen("date -r " .. TextUtils.shell_quote(path) .. " +%s.%N 2>/dev/null", "r")
+	local fh = io.popen(SystemCommands.path("date") .. " -r " .. TextUtils.shell_quote(path) .. " +%s.%N 2>/dev/null", "r")
 	if fh then
 		local out = fh:read("*a")
 		fh:close()
@@ -191,7 +203,7 @@ local function _mtime(path)
 end
 
 --- Lists directory entries, skipping . and ..
---- Prefers posix.dir() when available (no shell spawn); falls back to ls.
+--- Prefers posix.dir(), then libuv (no shell spawn either); falls back to ls.
 --- @param dir string Directory path.
 --- @return table List of entry names.
 local function _list_dir(dir)
@@ -207,9 +219,10 @@ local function _list_dir(dir)
 			return result
 		end
 	end
-	-- Fallback: ls -1 (POSIX).
+	if luv and luv.fs_opendir then return NativeDirectory.visible_names(dir) end
 	local entries = {}
-	local ok, fh = pcall(io.popen, "ls -1 " .. TextUtils.shell_quote(dir) .. " 2>/dev/null", "r")
+	-- Fallback: ls -1 (POSIX).
+	local ok, fh = pcall(io.popen, SystemCommands.path("ls") .. " -1 " .. TextUtils.shell_quote(dir) .. " 2>/dev/null", "r")
 	if ok and fh then
 		for line in fh:lines() do
 			if line ~= "" then entries[#entries + 1] = line end
@@ -219,15 +232,21 @@ local function _list_dir(dir)
 	return entries
 end
 
+--- stat(2) of a path through libuv, which `test -d` runs in a process of its own.
+--- @param path string
+--- @param read function luv.fs_stat, or luv.fs_lstat to refuse a symbolic link.
+--- @return boolean
+local function _stat_is_dir(path, read)
+	local ok, stat = pcall(read, path)
+	return ok and type(stat) == "table" and stat.type == "directory"
+end
+
 --- Checks if a path is a directory.
 --- @param path string
 --- @param nofollow boolean|nil Refuse a symbolic link to a directory.
 --- @return boolean
 local function _is_dir(path, nofollow)
-	if nofollow and luv and type(luv.fs_lstat) == "function" then
-		local ok, stat = pcall(luv.fs_lstat, path)
-		return ok and type(stat) == "table" and stat.type == "directory"
-	end
+	if nofollow and luv and luv.fs_lstat then return _stat_is_dir(path, luv.fs_lstat) end
 	if posix and posix.stat then
 		local ok, st = pcall(posix.stat, path)
 		if ok and st and st.type then
@@ -236,6 +255,8 @@ local function _is_dir(path, nofollow)
 			return st.mode == "directory"
 		end
 	end
+	-- luaposix is optional, and rarely installed.
+	if not nofollow and luv and luv.fs_stat then return _stat_is_dir(path, luv.fs_stat) end
 	-- Fallback.
 	local quoted = TextUtils.shell_quote(path)
 	local link_guard = nofollow and (" && test ! -L " .. quoted) or ""
@@ -468,34 +489,6 @@ end
 -- =========================================
 -- =========================================
 
---- Lists the folders and .lua files of a developer source tree, without test
---- folders and hidden folders, with one find(1) per kind: a stat per entry would
---- spawn a process for each of the tree's files when posix is absent.
---- @param root string Absolute source tree.
---- @param kind string "d" for folders, "f" for .lua files.
---- @return table paths Absolute paths.
-local function _source_tree(root, kind)
-	local quoted = TextUtils.shell_quote(root)
-	local predicate = kind == "d" and "-type d -print0" or "-type f -name '*.lua' -print0"
-	local command = "find " .. quoted .. " -mindepth 1 -type d \\( -name tests -o -name '.*' \\) -prune -o "
-		.. predicate .. " 2>/dev/null"
-	local paths = kind == "d" and { root } or {}
-	-- LF is valid filename data, including in a checkout's absolute root.
-	-- A failed or truncated walk cannot establish complete reload coverage.
-	local completed, output, detail = Shell.exec_checked(command)
-	if completed ~= true or type(output) ~= "string" then
-		error("Developer source enumeration failed: " .. tostring(detail), 0)
-	end
-	if output ~= "" and output:sub(-1) ~= "\0" then
-		error("Developer source enumeration has incomplete NUL framing", 0)
-	end
-	for path in output:gmatch("([^%z]*)%z") do
-		if path == "" then error("Developer source enumeration returned an empty path", 0) end
-		paths[#paths + 1] = path
-	end
-	return paths
-end
-
 --- Registers a pump-mode entry.
 --- @param path string Absolute path to watch.
 --- @param filter_fn function(fname, is_dir) → bool
@@ -603,7 +596,7 @@ _personal_metadata = function(path)
 		return { dev = attributes.dev, ino = attributes.ino, kind = attributes.type }
 	end
 	local follow = selected_root and "-L " or ""
-	local content, detail = _personal_command("LC_ALL=C stat " .. follow .. "-c '%d:%i:%F' -- " .. Shell.quote(path) .. " 2>/dev/null")
+	local content, detail = _personal_command("LC_ALL=C " .. SystemCommands.path("stat") .. " " .. follow .. "-c '%d:%i:%F' -- " .. Shell.quote(path) .. " 2>/dev/null")
 	if not content then return nil, detail end
 	local device, inode, kind = content:match("^(%d+):(%d+):([^\r\n]+)\n$")
 	if not device then return nil, "personal filesystem metadata is malformed: " .. path end
@@ -618,7 +611,7 @@ local function _personal_list(path)
 		if not called or type(result) ~= "table" then return nil, "personal directory enumeration refused: " .. path end
 		entries = result
 	else
-		local content, detail = _personal_command("ls -1A --zero -- " .. Shell.quote(path) .. " 2>/dev/null")
+		local content, detail = _personal_command(SystemCommands.path("ls") .. " -1A --zero -- " .. Shell.quote(path) .. " 2>/dev/null")
 		if not content then return nil, detail end
 		if content ~= "" and content:sub(-1) ~= "\0" then return nil, "personal directory enumeration has incomplete NUL framing" end
 		entries = {}
@@ -944,6 +937,8 @@ end
 ---   .source_dirs     table|nil   Developer run only: source trees watched recursively for .lua.
 ---   .on_source_change function|nil Called instead of on_reload when a settled change holds one of their .lua files.
 ---   .now_ms          function() → number  Optional wall-clock source (ms) for tests.
+---   .input_quiet     function() → boolean  Optional keyboard-quiet predicate for tests
+---                    (core/events/input_activity.lua by default).
 function M.start(opts)
 	opts = type(opts) == "table" and opts or {}
 	local hotstrings_dir = opts.hotstrings_dir
@@ -953,6 +948,10 @@ function M.start(opts)
 	_on_reload           = opts.on_reload
 	_base_dir            = base_dir
 	if type(opts.now_ms) == "function" then _now_ms = opts.now_ms end
+	if opts.input_quiet ~= nil then
+		assert(type(opts.input_quiet) == "function", "file_watchers.start: input_quiet must be a function")
+		_input_quiet = opts.input_quiet
+	end
 
 	if not hotstrings_dir and not base_dir and personal_dir == "" then
 		Logger.warn(LOG, "start() called with no directories to watch — no-op.")
@@ -1067,14 +1066,14 @@ function M.start(opts)
 		for _, root in ipairs(opts.source_dirs) do
 			assert(type(root) == "string" and _is_dir(root), "Developer source tree is not a folder: " .. tostring(root))
 			_source_dirs[#_source_dirs + 1] = root
-			local dirs = _source_tree(root, "d")
+			local dirs = SourceTree.list(root, "d")
 			if luv then
 				for _, dir in ipairs(dirs) do
 					_arm_luv_watcher(dir, function(fname) return _is_watched_lua(dir .. "/" .. fname) end)
 				end
 			else
 				for _, dir in ipairs(dirs) do _add_pump_entry(dir, nil, true) end
-				for _, file in ipairs(_source_tree(root, "f")) do
+				for _, file in ipairs(SourceTree.list(root, "f")) do
 					_add_pump_entry(file, function() return true end, false)
 				end
 			end
@@ -1097,6 +1096,7 @@ function M.pump()
 	_retry_personal_retirement()
 	-- Always check the debounce deadline (both backends).
 	_check_deadline()
+	if not _input_quiet() then return end
 	_retry_personal_coverage()
 	_verify_personal_file()
 
@@ -1140,6 +1140,7 @@ function M.stop()
 	_source_dirs, _on_source_change = {}, nil
 
 	_on_reload = nil
+	_input_quiet = _default_input_quiet
 	local retired = next(_personal_retiring) == nil and next(_legacy_retiring) == nil
 	Logger.debug(LOG, retired and "All file watchers stopped." or "File watchers deactivated; native retirement remains owned.")
 	return retired

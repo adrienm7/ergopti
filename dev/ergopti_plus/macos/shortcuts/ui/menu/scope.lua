@@ -8,13 +8,16 @@ local Scope = require("settings.engine.scope.preferences_scope")
 local MOD_COMBOS = require("settings.engine.keys").KEY.MOD_COMBOS
 local COMBINATIONS_MASTER = require("settings.engine.keys").KEY.CATEGORY_ENABLED_KEY_COMBINATIONS
 
-local STATE_FIELDS = { "shortcuts", require("settings.engine.keys").LEAF.CHATGPT_URL, "shortcut_keys", "script_control_enabled", "script_control_shortcuts" }
+local STATE_FIELDS = { "shortcuts", require("settings.engine.keys").LEAF.CHATGPT_URL, "shortcut_keys", "script_control_enabled", "script_control_shortcuts",
+	-- The switches of the personal file's registered parts (personal_features.lua).
+	"personal_shortcuts" }
 
--- [shortcuts.caps_word] and its pointer kinds belong to their settings owner,
+-- [shortcuts.caps_word], its pointer kinds and its key kinds belong to their settings owner,
 -- which names their state keys; the scope applies them through it.
 local CapsWordAutoOff = require("keyboard.engine.capsword_auto_off")
 local TableUtil = require("core.text.engine.table_util")
-for _, key in ipairs({ CapsWordAutoOff.IDLE_KEY, CapsWordAutoOff.TERMINATORS_KEY, CapsWordAutoOff.POINTER_KEY }) do
+for _, key in ipairs({ CapsWordAutoOff.IDLE_KEY, CapsWordAutoOff.TERMINATORS_KEY,
+	CapsWordAutoOff.POINTER_KEY, CapsWordAutoOff.KEYS_KEY }) do
 	STATE_FIELDS[#STATE_FIELDS + 1] = key
 end
 
@@ -111,7 +114,16 @@ function M.new(options)
 
 	ports.transaction_factory = function(config)
 		config.gestures = gestures
-		config.owned_paths = keyboard.get_owned_config_paths
+		-- The registered personal parts join the inventory, as Windows'
+		-- PersonalShortcutScopePaths does; none before the personal file runs.
+		config.owned_paths = function()
+			local paths = clone(keyboard.get_owned_config_paths())
+			local Personal = require("shortcuts.engine.personal_features")
+			if Personal.is_initialised() then
+				for _, path in ipairs(Personal.scope_paths()) do paths[#paths + 1] = path end
+			end
+			return paths
+		end
 		-- Ordinary resets preserve obsolete assignment parents until explicit
 		-- cleanup; the script chords' submenu writes only its own leaves.
 		local containers = config.select == nil and Preferences.SHORTCUT_CONTAINERS or nil
@@ -165,8 +177,10 @@ function M.new(options)
 		end,
 		apply = function(_, updates)
 			local native, desired = clone(captured.native), clone(captured.state)
+			local reload_sequences = false
 			desired.shortcut_keys = desired.shortcut_keys or {}
 			desired.script_control_shortcuts = desired.script_control_shortcuts or {}
+			desired.personal_shortcuts = desired.personal_shortcuts or {}
 			for _, row in ipairs(updates) do
 				if row.section ~= require("settings.engine.keys").KEY.GESTURES_ACTION_PARAMETERS then
 					local value = row.value
@@ -190,8 +204,18 @@ function M.new(options)
 						else desired.script_control_shortcuts[row.key] = value end
 					elseif row.section == "shortcuts" and row.key == "enabled" then native.master, desired.shortcuts = value, value
 					elseif row.section == "shortcuts" and row.key == require("settings.engine.keys").LEAF.CHATGPT_URL then native.url, desired.chatgpt_url = value, value
+					elseif row.section == require("shortcuts.engine.personal_features").PATH_PREFIX then
+						-- A part's switch is read when it runs: the state is its owner.
+						desired.personal_shortcuts[row.key] = value
 					elseif row.section == "shortcuts.caps_word.pointer" then
 						desired[CapsWordAutoOff.POINTER_KEY][row.key] = value
+					elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCE_SETTINGS
+						or row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCES then
+						-- config.toml is the store of these rows: the sequence adapter reads
+						-- them again once the scope has written it.
+						reload_sequences = true
+					elseif row.section == "shortcuts.caps_word.keys" then
+						desired[CapsWordAutoOff.KEYS_KEY][row.key] = value
 					elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD then
 						local flat = Preferences.flat_key_for(row.section .. "." .. row.key)
 						assert(flat ~= nil, "CapsWord scope row has no settings owner: " .. row.key)
@@ -219,6 +243,11 @@ function M.new(options)
 				return false
 			end
 			set_state(desired)
+			if reload_sequences then
+				require("core.timing.engine.deferred_work").after(0, function()
+					require("shortcuts.engine.sequences").reload()
+				end, "shortcut scope sequences")
+			end
 			return true
 		end,
 		restore = function(snapshot)

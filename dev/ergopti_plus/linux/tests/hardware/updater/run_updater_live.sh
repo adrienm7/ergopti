@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/updater/run_updater_live.sh
+# apps/ergoptia/src/linux/tests/hardware/updater/run_updater_live.sh
 #
 # The updater a user runs, run: this tree is built as an old release
 # (0.0.0-dev.1), installed with its own install.sh into a throwaway home, and
@@ -54,7 +54,7 @@ finish() {
 }
 trap finish EXIT
 DRIVER="$(cd "$(dirname "$0")/../../.." && pwd -P)" || exit 2
-REPO="$(cd "${DRIVER}/../../.." && pwd -P)" || exit 2
+REPO="$(cd "${DRIVER}/../../../.." && pwd -P)" || exit 2
 for tool in luajit curl sha256sum; do
 	command -v "${tool}" >/dev/null 2>&1 || { CAUSE_STATUS=$?; echo "ENVIRONMENT: ${tool} is missing" >&2; exit 2; }
 done

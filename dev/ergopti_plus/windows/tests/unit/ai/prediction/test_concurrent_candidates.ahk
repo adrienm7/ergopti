@@ -13,7 +13,7 @@
 ; ROOT CAUSE ENCODED:
 ; Every candidate waited for the previous one: three full latencies before the
 ; last candidate, although Ollama decodes parallel requests together on the
-; shared cached prompt prefix (docs/design/ai-prediction-latency.md, item 3).
+; shared cached prompt prefix (packages/services/ai/docs/ai-prediction-latency.md, item 3).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

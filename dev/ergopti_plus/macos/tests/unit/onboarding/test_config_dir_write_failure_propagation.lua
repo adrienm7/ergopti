@@ -71,7 +71,7 @@ local function load_refusing_editor()
 			end,
 		},
 	})
-	helpers.assert_true(MenuPaths.init("/Applications/ErgoptiPlus.app/", function()
+	helpers.assert_true(MenuPaths.init("/Applications/Ergoptia.app/", function()
 		calls.reloads = calls.reloads + 1
 	end))
 	helpers.assert_true(MenuPaths.open_editor())

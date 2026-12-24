@@ -4,7 +4,7 @@
 ; MODULE: TextSender Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the TextSender port contract defined in
-; static/ergopti_plus/_shared/core/ports/TextSender.spec.js. Wraps AHK's SendText,
+; apps/ergoptia/src/_shared/core/ports/TextSender.spec.js. Wraps AHK's SendText,
 ; SendInput, and the Clipboard port (clipboard/adapters/clipboard.ahk) behind the three
 ; canonical functions (TextSend, TextEraseChars, TextPressKey) so domain modules
 ; can inject text and keystrokes without coupling to AHK-specific send APIs.
@@ -147,9 +147,30 @@ global TEXT_SENDER_SEND_LEVEL := 0
 ; The test runner replaces these globals with no-op lambdas so no keystroke
 ; ever reaches the OS during a dry run (mirrors the _SendHook pattern).
 global _AHK_SendText  := (Text) => SendText(Text)
-global _AHK_SendInput := (Keys) => SendInput(Keys)
+global _AHK_SendBatch := (Keys) => TextSender_SendBatch(Keys)
 global _AHK_SendEvent := (Keys) => SendEvent(Keys)
 global _AHK_InputHookFactory := (Options) => InputHook(Options)
+
+/**
+ * Sends Keys as one batch: Send in AutoHotkey's Input mode, the Win32 call that
+ * queues the whole string before any of it reaches a window, so a physical key
+ * cannot land inside it. The driver's default mode stays Event (entry script):
+ * the gestures hold buttons with Click, and the Input mode would lift the mouse
+ * hook around them. So the mode changes for this send only, and the thread
+ * gets its own back even when the send throws. Every batch send of the driver
+ * goes through here, which keeps the input injection name out of the compiled
+ * script (the antivirus surface ledger).
+ * @param {String} Keys Send syntax.
+ * @param {Func} SendFn The Send built-in; a stand-in for tests.
+ */
+TextSender_SendBatch(Keys, SendFn := Send) {
+	PreviousMode := A_SendMode
+	SendMode("Input")
+	try
+		SendFn.Call(Keys)
+	finally
+		SendMode(PreviousMode)
+}
 
 
 
@@ -173,7 +194,7 @@ _TextSenderModifierPrefix(ModName) {
 }
 
 ; Whether key Name is logically down. A global holding a function, as
-; _AHK_SendInput is, so tests can stand in for the keyboard state.
+; _AHK_SendBatch is, so tests can stand in for the keyboard state.
 global _TextSenderKeyIsDown := (Name) => GetKeyState(Name)
 
 ; Send string for one keystroke of Key under the modifier names Mods. AltGr
@@ -510,8 +531,8 @@ _TextSenderAtSendLevel(SendFn) {
 ; process-wide clipboard FIFO permanently busy; in a hold path it can also
 ; strand a partially applied modifier transaction.
 ; @param ViaEvent {Boolean} Send with SendEvent (_TextSenderSustainedViaEvent).
-_TextSenderSendInput(Keys, Operation := "SendInput", LogFailure := true, ViaEvent := false) {
-	global _AHK_SendInput, _AHK_SendEvent
+_TextSenderSendBatch(Keys, Operation := "batch send", LogFailure := true, ViaEvent := false) {
+	global _AHK_SendBatch, _AHK_SendEvent
 
 	; Every TextPressKey emission funnels through here at SendLevel 0, and the
 	; prefix watcher's InputHook is armed "V L0 I1" — so it filters these out by
@@ -542,11 +563,14 @@ _TextSenderSendInput(Keys, Operation := "SendInput", LogFailure := true, ViaEven
 		if ((Operation == "key press" or Operation == "modified key press")
 			and IsSet(HS_RunSyntheticInputTransaction)) {
 			_TextSenderAtSendLevel(
-				() => HS_RunSyntheticInputTransaction(Keys, _AHK_SendInput.Bind(Keys)))
+				() => HS_RunSyntheticInputTransaction(Keys, _AHK_SendBatch.Bind(Keys)))
+			; The same filter hides the keystroke from CapsWord's own watcher.
+			if IsSet(CapsWordAutoOffObserveKeystroke)
+				CapsWordAutoOffObserveKeystroke(Keys)
 		} else if ViaEvent {
 			_TextSenderAtSendLevel(_AHK_SendEvent.Bind(Keys))
 		} else {
-			_TextSenderAtSendLevel(_AHK_SendInput.Bind(Keys))
+			_TextSenderAtSendLevel(_AHK_SendBatch.Bind(Keys))
 		}
 		return true
 	} catch as Err {
@@ -576,7 +600,7 @@ _TextSenderSendInput(Keys, Operation := "SendInput", LogFailure := true, ViaEven
 ; @param Callback {Func|0}             Optional zero-arity completion callback.
 _TextSendClipboard(Text, Saved, Callback := 0, Opts := 0) {
 	global TEXT_CLIPBOARD_RESTORE_DELAY_MS, TEXT_CLIPBOARD_WAIT_TIMEOUT_SEC, _TEXT_CLIPBOARD_GENERATION
-	global _AHK_SendInput
+	global _AHK_SendBatch
 
 	; This whole round-trip runs on a SetTimer callback, which native Suspend()
 	; never disarms — a pause toggled between TextSend's scheduling and this
@@ -661,7 +685,7 @@ _TextSendClipboard(Text, Saved, Callback := 0, Opts := 0) {
 	CompletionError := ""
 	if _TextSenderHasAtomicHooks(Opts) {
 		Result := _TextSenderRunAtomicOutput(
-			_AHK_SendInput.Bind(_TextSenderErasePrefix(Opts) . "^v"), Opts, "clipboard paste")
+			_AHK_SendBatch.Bind(_TextSenderErasePrefix(Opts) . "^v"), Opts, "clipboard paste")
 		if !Result.Ok {
 			_TextSenderTryClipboardDiagnostic("send-refused", StrLen(Text), EraseCount,
 				Generation, OwnedSequence, false)
@@ -670,7 +694,7 @@ _TextSendClipboard(Text, Saved, Callback := 0, Opts := 0) {
 			return
 		}
 		CompletionError := Result.ErrorMessage
-	} else if !_TextSenderSendInput("^v", "clipboard paste") {
+	} else if !_TextSenderSendBatch("^v", "clipboard paste") {
 		_TextSenderTryClipboardDiagnostic("send-refused", StrLen(Text), EraseCount,
 			Generation, OwnedSequence, false)
 		_TextSendRestoreClipboard(Saved, Generation, OwnedSequence)
@@ -834,6 +858,24 @@ _TextSenderHostTakesTextByPaste() {
 	return OutputHostTakesTextByPaste(OutputHostResolve())
 }
 
+; Whether "auto" pastes Text: past the port's threshold, or because the insertion
+; policy of the foreground application pastes it (its length there, or a line break
+; that would press Enter and send the message). IsSet-guarded as above.
+; @param Text {String}
+; @return {Boolean}
+_TextSenderPastesText(Text) {
+	global TEXT_CLIPBOARD_THRESHOLD
+	if (StrLen(Text) > TEXT_CLIPBOARD_THRESHOLD)
+		return true
+	if !IsSet(OutputHostResolve) or !IsSet(InsertionPolicyPlanText)
+		return false
+	Host := OutputHostResolve()
+	if !Host["Valid"]
+		return false
+	Steps := InsertionPolicyPlanText(InsertionPolicyRule(Host["Exe"]), Text)
+	return (Steps is Array) and Steps.Length == 1 and Steps[1].Get("route", "") == "paste"
+}
+
 ; TextSender emits at SendLevel 0 (or through SendInput or a paste), which the
 ; CapsWord auto-off InputHook never sees: a checked delimiter in text it types
 ; or has queued to type ends CapsWord as if typed.
@@ -885,9 +927,13 @@ TextSend(Text, Opts, Callback) {
 	}
 
 	; Notepad uses its verified editor worker; other long payloads use the paste FIFO.
-	if Mode = "auto"
+	if Mode = "auto" {
 		Mode := _TextSenderHostTakesTextByPaste() ? "native"
-			: (StrLen(Text) > TEXT_CLIPBOARD_THRESHOLD ? "clipboard" : "direct")
+			: (_TextSenderPastesText(Text) ? "clipboard" : "direct")
+		; Windows text holds a line break as two characters.
+		if (Mode = "clipboard")
+			Text := StrReplace(StrReplace(Text, "`r`n", "`n"), "`n", "`r`n")
+	}
 
 	if Mode = "native" {
 		if _TextSenderQueueNative(Text, Opts, Callback)
@@ -920,11 +966,11 @@ TextSend(Text, Opts, Callback) {
 			AtomicInput := (Opts is Map) ? Opts.Get("atomic_input", false) : false
 			if !(AtomicInput is Integer) or AtomicInput != true {
 				_TextSenderInvokeCallback(Callback, false,
-					"atomic direct output requires SendInput text mode")
+					"atomic direct output requires the batch text mode")
 				return
 			}
 			Result := _TextSenderRunAtomicOutput(
-				_AHK_SendInput.Bind(ErasePrefix . "{Text}" . Text), Opts, "direct-mode SendInput text")
+				_AHK_SendBatch.Bind(ErasePrefix . "{Text}" . Text), Opts, "direct-mode batch text")
 			if Result.Ok
 				_TextSenderReportOutput(Text)
 			_TextSenderInvokeCallback(Callback, Result.Ok, Result.ErrorMessage)
@@ -954,7 +1000,7 @@ TextEraseChars(Count) {
 	if Count < 1
 		return true
 	loop Count
-		if !_TextSenderSendInput("{Backspace}", "erase character")
+		if !_TextSenderSendBatch("{Backspace}", "erase character")
 			return false
 	return true
 }
@@ -970,7 +1016,7 @@ TextSelectBack(Count) {
 		throw ValueError("TextSelectBack expects a non-negative integer count.")
 	if (Count == 0)
 		return true
-	return _TextSenderSendInput("+{Left " . Count . "}", "modified key press")
+	return _TextSenderSendBatch("+{Left " . Count . "}", "modified key press")
 }
 
 ; Sends the menu mask key (A_MenuMaskKey) without releasing held modifiers. A
@@ -980,7 +1026,7 @@ TextSelectBack(Count) {
 ; Alt and Win hotkeys. {Blind} keeps the held modifier down around the mask.
 ; @return {Boolean} True when the mask was sent.
 TextSendMenuMask() {
-	return _TextSenderSendInput("{Blind}{" . A_MenuMaskKey . "}", "menu mask", false)
+	return _TextSenderSendBatch("{Blind}{" . A_MenuMaskKey . "}", "menu mask", false)
 }
 
 ; Emits a keystroke with optional modifiers, or a key-down/key-up event.
@@ -1030,7 +1076,7 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 				if (Payload == "" and LogFailure)
 					LoggerError("TextSender", "TextPressKey: the layout's AltGr key has no virtual key to send; '{1}' {2} was not sent.", ModKey, Modifiers)
 				ViaEvent := _TextSenderSustainedViaEvent(ModKey)
-				if (Payload == "" or !_TextSenderSendInput(Payload, "modifier " . Modifiers, LogFailure, ViaEvent)) {
+				if (Payload == "" or !_TextSenderSendBatch(Payload, "modifier " . Modifiers, LogFailure, ViaEvent)) {
 					; A failed multi-key Down must not leave the keys already sent
 					; logically held by the driver.  Release them in reverse order;
 					; each release is guarded/logged independently because the
@@ -1040,7 +1086,7 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 							SentKey := SentKeys[SentKeys.Length - A_Index + 1]
 							Rollback := _TextSenderSustainedKey(SentKey, "Up")
 							ViaEvent := _TextSenderSustainedViaEvent(SentKey)
-							if (Rollback == "" or !_TextSenderSendInput(Rollback, "modifier rollback", LogFailure, ViaEvent))
+							if (Rollback == "" or !_TextSenderSendBatch(Rollback, "modifier rollback", LogFailure, ViaEvent))
 								RollbackFailedKeys.Push(SentKey)
 						}
 					}
@@ -1071,7 +1117,7 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 			return false
 		}
 		ViaEvent := _TextSenderSustainedViaEvent(Key)
-		return _TextSenderSendInput(Payload, "sustained key " . Modifiers, LogFailure, ViaEvent)
+		return _TextSenderSendBatch(Payload, "sustained key " . Modifiers, LogFailure, ViaEvent)
 	}
 	if (Modifiers is Array) {
 		Mods := []
@@ -1090,13 +1136,13 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 			; had all its tokens fail normalization, the case this guard was written for.
 			if (Modifiers.Length > 0)
 				LoggerWarn("TextSender", "TextPressKey: modifier array for key '{1}' is empty after normalization.", Key)
-			return _TextSenderSendInput("{" . Key . "}", "key press")
+			return _TextSenderSendBatch("{" . Key . "}", "key press")
 		}
 		; A one-modifier array is still a regular shortcut.  `{Ctrl c}` is
 		; parsed as a single brace token by AHK rather than as Ctrl+C; use the
 		; same prefix form as multi-modifier arrays (`^+{Tab}`) for every size.
 		Stroke := _TextSenderKeystroke(Mods, Key)
-		return (Stroke == "") ? false : _TextSenderSendInput(Stroke, "modified key press")
+		return (Stroke == "") ? false : _TextSenderSendBatch(Stroke, "modified key press")
 	}
 	Words := []
 	Blind := false
@@ -1107,7 +1153,27 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 		Words := _TextSenderModifierWords(Modifiers, &Blind)
 	}
 	Stroke := _TextSenderKeystroke(Words, Key, Blind)
-	return (Stroke == "") ? false : _TextSenderSendInput(Stroke, "key press")
+	return (Stroke == "") ? false : _TextSenderSendBatch(Stroke, "key press")
+}
+
+; Presses a chord with its own modifiers only, whatever holds another one: the
+; program must not read Ctrl+Shift+Insert for Ctrl+Insert. A plain Send lifts the
+; modifiers a hand holds, never the ones AutoHotkey pressed itself, such as a
+; tap-hold's Shift; {Blind} followed by symbols lifts those too, and puts them all
+; back after the chord.
+; @param Key {String} AHK key name.
+; @param Mods {Array} The chord's modifiers ("Ctrl", "Shift", "Alt", "Win").
+; @return {Boolean} The sender's verdict.
+TextPressChordAlone(Key, Mods) {
+	Stroke := _TextSenderKeystroke(Mods, Key)
+	if (Stroke == "")
+		return false
+	Lifted := ""
+	for _, Symbol in ["^", "+", "!", "#"] {
+		if !InStr(SubStr(Stroke, 1, InStr(Stroke, "{")), Symbol)
+			Lifted .= Symbol
+	}
+	return _TextSenderSendBatch("{Blind" . Lifted . "}" . Stroke, "modified key press")
 }
 
 ; Emits one plain key press that the CALLER feeds to the hotstring engine itself,
@@ -1119,7 +1185,7 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 ; @return {Boolean} True when the keystroke was sent.
 TextPressKeyFed(Key) {
 	Stroke := _TextSenderKeystroke([], Key)
-	return (Stroke == "") ? false : _TextSenderSendInput(Stroke, "fed key press")
+	return (Stroke == "") ? false : _TextSenderSendBatch(Stroke, "fed key press")
 }
 
 ; Machine-readable contract map - consumed by the generic adapter compliance test

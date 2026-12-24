@@ -95,7 +95,7 @@ end
 
 --- Registers the vector replay.
 --- @param helpers table Driver assertions and case registration.
---- @param shared_root string Path of static/ergopti_plus/_shared.
+--- @param shared_root string Path of apps/ergoptia/src/_shared.
 function M.run(helpers, shared_root)
 	local corpus = Json.decode(read(shared_root .. "/tests/corpus/paths/legacy_folder_migration_vectors.json"))
 
@@ -300,6 +300,29 @@ function M.run(helpers, shared_root)
 				"a backed-up entry is a warning naming its backup")
 			helpers.assert_true(lines[3]:find("a backup already exists", 1, true) ~= nil, "a kept entry says why")
 		end)
+
+		helpers.it("names a refused move as a failure, a taken backup as a warning (legacy-folder-migration-fail-fast)",
+			function()
+				local report = { moved = {}, backed_up = {}, removed = {}, aliased = {}, kept = {
+					{ from = "/a", to = "/b", reason = "rename_failed", detail = "busy" },
+					{ from = "/c", to = "/bak/c", reason = "backup_exists" },
+					{ from = "/d", to = "/d", reason = "remove_failed" },
+					{ from = "/e", to = "/f", reason = "parent_unavailable" },
+					{ from = "/g", to = "/h", reason = "list_failed" },
+					{ from = "/i", to = "/j", reason = "restore_failed" },
+					{ from = "/k", to = "/l", reason = "refused" },
+				} }
+				local failures = Migration.failures(report)
+				local froms = {}
+				for _, row in ipairs(failures) do froms[#froms + 1] = row.from end
+				helpers.assert_eq(table.concat(froms, ","), "/a,/e,/g,/i,/k", "only refused moves stop the boot")
+				helpers.assert_eq(#Migration.failures({ kept = {} }), 0, "a clean report has no failure")
+				-- A real refused rename reaches the failures through apply.
+				local ports = M.memory_ports({ "/h/old/x" })
+				ports.rename = function() return nil, "refused by the test" end
+				local applied = Migration.apply({ { from = "/h/old/x", to = "/h/new/x", backup = "/h/new/bak/x" } }, ports)
+				helpers.assert_eq(#Migration.failures(applied), 1, "a refused rename is a failure")
+			end)
 	end)
 end
 

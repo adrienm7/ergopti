@@ -4,7 +4,7 @@
 ; MODULE: Wrap-Symbols Shared Catalogue Test
 ; DESCRIPTION:
 ; Validates the shared single source of truth for the wrap-selection catalogue
-; (static/ergopti_plus/_shared/wrap_symbols.json), which both the AHK tray menu
+; (apps/ergoptia/src/_shared/wrap_symbols.json), which both the AHK tray menu
 ; and the macOS menubar load instead of hardcoding the symbol list.
 ;
 ; ROOT CAUSE ENCODED:

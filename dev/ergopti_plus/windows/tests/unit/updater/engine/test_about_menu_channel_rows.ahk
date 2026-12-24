@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_about_menu_channel_rows.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_about_menu_channel_rows.ahk
 
 ; ==============================================================================
 ; MODULE: About Menu Channel Rows Tests
@@ -73,9 +73,14 @@ _AMCR_ChannelPickerFollowsTheRegistry() {
 			Check := Rows[_AMCR_PICKER_AT + 1]
 			AssertEqual(Updater_GetUpdateMenuLabel(), Check["label"],
 				"the check row comes right after the channel picker")
-			Frequency := Rows[_AMCR_PICKER_AT + 2]
-			AssertTrue(Frequency.Has("items"), "the check-frequency picker follows the check row")
-			AssertEqual(_AMCR_PICKER_AT + 2, Rows.Length, "nothing else belongs to the updater block")
+			AssertEqual(2, Rows[_AMCR_PICKER_AT + 2]["items"].Length, "the two update modes follow the check row")
+			Frequency := Rows[_AMCR_PICKER_AT + 3]
+			AssertTrue(Frequency.Has("items"), "the check-frequency picker follows the update mode")
+			LastCheck := Rows[_AMCR_PICKER_AT + 4]
+			AssertEqual(Updater_LastCheckRowLabel(_Updater_CheckState()), LastCheck["label"],
+				"the last automatic check closes the updater block, whatever its outcome (last-check-row)")
+			AssertTrue(LastCheck["disabled"] && !LastCheck.Has("action"), "it informs and runs nothing")
+			AssertEqual(_AMCR_PICKER_AT + 4, Rows.Length, "nothing else belongs to the updater block")
 		}
 	} finally {
 		UPDATER_CHANNEL := SavedChannel
@@ -139,8 +144,8 @@ _AMCR_FrequencyPickerReadsTheSharedPresets() {
 		for _, Pair in [[86400, "1d"], [600, "5m"], [0, "never"]] {
 			UPDATER_CHECK_INTERVAL := Pair[1]
 			Rows := _MI_AboutUpdateRows(false, _AMCR_RecordChannel.Bind({ Calls: [] }))
-			Frequency := Rows[Rows.Length]
-			AssertTrue(Frequency.Has("items"), "the frequency picker closes the updater block")
+			Frequency := Rows[Rows.Length - 1]
+			AssertTrue(Frequency.Has("items"), "the frequency picker comes before the last-check row")
 			AssertEqual(LabelValue(t("menu.about.frequency_menu"), t("menu.about.frequency." . Pair[2])),
 				Frequency["label"], "the parent row reads the translated preset for " . Pair[1] . " s")
 			Items := Frequency["items"]
@@ -176,15 +181,17 @@ _AMCR_LocalCheckoutGreysTheUpdateRows() {
 		AssertTrue(Rows[1].Has("disabled") && Rows[1]["disabled"], "a local checkout's version is a label")
 		Channel := Rows[_AMCR_PICKER_AT]
 		AssertTrue(Channel.Has("label") && Channel["label"] != "", "the channel picker stays, by name")
-		AssertEqual(_AMCR_PICKER_AT + 2, Rows.Length,
-			"a local checkout draws the check row and the frequency row after the channel picker")
+		AssertEqual(_AMCR_PICKER_AT + 4, Rows.Length,
+			"a local checkout draws the check, mode, frequency and last-check rows after the channel picker")
+		AssertEqual(t("menu.about.last_check_never"), Rows[_AMCR_PICKER_AT + 4]["label"], "it runs no automatic check")
 		Check := Rows[_AMCR_PICKER_AT + 1]
-		Frequency := Rows[_AMCR_PICKER_AT + 2]
+		Mode := Rows[_AMCR_PICKER_AT + 2]
+		Frequency := Rows[_AMCR_PICKER_AT + 3]
 		AssertEqual(t("menu.about.check_for_updates"), Check["label"])
 		AssertEqual(LabelValue(t("menu.about.frequency_menu"), t("menu.about.frequency.1d")), Frequency["label"],
 			"the frequency row still names the preset in force")
 		; A local version installs nothing, so no channel can be chosen either.
-		for _, Row in [Channel, Check, Frequency] {
+		for _, Row in [Channel, Check, Mode, Frequency] {
 			AssertTrue(Row.Has("disabled") && Row["disabled"], Row["label"] . " is greyed on a local version")
 			AssertEqual("menu.about.source_run_reason", Row.Get("disabled_reason_key", ""),
 				Row["label"] . " says why it is greyed")
@@ -371,7 +378,7 @@ _AMCR_FrequencyIndependentProjection() {
 			UPDATER_CHECK_INTERVAL := Expected["stored"]
 			State := Map("calls", [], "acknowledged", true)
 			Rows := _AMCR_FrequencyRows(State)
-			Frequency := Rows[Rows.Length]
+			Frequency := Rows[Rows.Length - 1]
 			AssertEqual(LabelValue(t(Corpus["i18n"]), t("menu.about.frequency." . Expected["code"])), Frequency["label"])
 			AssertEqual(10, Frequency["items"].Length)
 			AssertEqual(Expected["stored"], UPDATER_CHECK_INTERVAL, "rendering must not rewrite historical stored seconds")
@@ -389,6 +396,27 @@ _AMCR_FrequencyIndependentProjection() {
 Test("About menu: shared frequency goldens keep numeric values labels and snapped current captions",
 	_AMCR_FrequencyIndependentProjection)
 
+_AMCR_UpdateModeFollowsTheInterval() {
+	global UPDATER_CHECK_INTERVAL
+	SavedInterval := UPDATER_CHECK_INTERVAL
+	try {
+		for Vector in [[604800, "notify", 604800], [0, "off", 86400]] {
+			UPDATER_CHECK_INTERVAL := Vector[1]
+			State := Map("calls", [], "acknowledged", true)
+			Rows := _AMCR_FrequencyRows(State)
+			Mode := Rows[Rows.Length - 2]
+			AssertEqual(LabelValue(t("menu.about.update_mode_menu"), t("menu.about.update_mode." . Vector[2])), Mode["label"])
+			AssertEqual(2, Mode["items"].Length, "a notice or no check: no automatic installation is offered")
+			AssertTrue(Mode["items"][1]["action"].Call())
+			AssertEqual(Vector[3], State["calls"][1], "notify keeps the frequency, or starts at the default")
+			AssertTrue(Mode["items"][2]["action"].Call())
+			AssertEqual(0, State["calls"][2], "off stores never")
+		}
+	} finally UPDATER_CHECK_INTERVAL := SavedInterval
+}
+Test("About menu: the update mode shows and sets the interval the frequency reads (update-mode)",
+	_AMCR_UpdateModeFollowsTheInterval)
+
 _AMCR_FrequencyHeldRefusal() {
 	global UPDATER_CHECK_INTERVAL
 	SavedInterval := UPDATER_CHECK_INTERVAL
@@ -396,7 +424,7 @@ _AMCR_FrequencyHeldRefusal() {
 		UPDATER_CHECK_INTERVAL := 3600
 		State := Map("calls", [], "acknowledged", false)
 		Rows := _AMCR_FrequencyRows(State)
-		Callback := Rows[Rows.Length]["items"][1]["action"]
+		Callback := Rows[Rows.Length - 1]["items"][1]["action"]
 		AssertFalse(Callback.Call())
 		AssertEqual(3600, UPDATER_CHECK_INTERVAL, "a refused native owner cannot publish the selected cadence")
 		AssertEqual(1, State["calls"].Length)
@@ -432,7 +460,7 @@ _AMCR_FrequencyPublishedOrder() {
 		UPDATER_CHECK_INTERVAL := 3600
 		State := Map("calls", [], "acknowledged", true)
 		Rows := _AMCR_FrequencyRows(State)
-		Frequency := Rows[Rows.Length]
+		Frequency := Rows[Rows.Length - 1]
 		AssertEqual(10, Frequency["items"].Length)
 		for Index, Choice in Choices {
 			Row := Frequency["items"][Index]

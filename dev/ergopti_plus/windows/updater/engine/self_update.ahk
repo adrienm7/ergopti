@@ -141,6 +141,23 @@ _Updater_CheckStateWrite(Key, Value) {
 	return ST_Set(Key, Value)
 }
 
+; @returns {String} The About row that says when the automatic check last ran.
+Updater_MenuLastCheckLabel() {
+	return Updater_LastCheckRowLabel(_Updater_CheckState())
+}
+
+/**
+ * When a check last succeeded, and whether a week of failures may point at a
+ * firewall (UpdateSchedule_CheckHealth), for the update window. It reads the
+ * schedule's record and never decides or starts a check.
+ * @returns {Object|String} { Stale, LastSuccessAt }, or "" when the record cannot be read.
+ */
+Updater_CheckHealth() {
+	global UPDATER_CHECK_INTERVAL
+	Record := _Updater_CheckState()
+	return Record is Map ? UpdateSchedule_CheckHealth(Record, _Updater_EpochNow(), UPDATER_CHECK_INTERVAL) : ""
+}
+
 ; Returns the persisted check record, loading it once. An invalid field is
 ; dropped with a warning; a missing install seed is created and saved. The last
 ; notified release is restored so a restart does not announce it again.
@@ -1420,6 +1437,7 @@ Updater_ShowUpdatePrompt(Release, Request := unset) {
 	BtnInstall := G.Add("Button", "xm y+12 Default", t("updater.update_dialog_install"))
 	BtnOpen    := G.Add("Button", "x+8 yp",          t("updater.update_dialog_open"))
 	BtnLater   := G.Add("Button", "x+8 yp",          t("updater.update_dialog_later"))
+	WebView_DressWindow(G)
 
 	BtnInstall.OnEvent("Click", (*) => _Updater_InstallPromptRelease(G, Release))
 	BtnOpen.OnEvent("Click",    (*) => _Updater_OpenPromptReleaseUrl(Release))

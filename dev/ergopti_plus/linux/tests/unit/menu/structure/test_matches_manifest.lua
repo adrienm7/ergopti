@@ -414,6 +414,11 @@ local function full_context()
 			-- The shared builder, so every hold picker holds at least « none ».
 			hold_options  = function() return require("tap_hold.engine.hold_options").build({}) end,
 			tap_actions   = function() return {} end,
+			tap_dance_fields = function() return require("tap_hold.engine.loader").tap_dance_fields() end,
+			-- Without the delays every key's submenu was refused, and nothing here
+			-- looked at the rows inside one.
+			global_seconds = function() return 0 end,
+			has_own_delay = function() return false end,
 			-- The shipped catalogue, so both hand lists have their rows.
 			key_catalog   = function()
 				return require("tap_hold.engine.key_catalog").load(
@@ -555,7 +560,18 @@ helpers.describe("menu certification: published available component rows are ren
 	helpers.before_each(function()
 		if built then return end
 		built = with_agent_declaration(true, function()
-			return build_full_menu(full_context())
+			local context = full_context()
+			-- The About submenu draws its version, channel, mode and frequency rows
+			-- from the updater owner; without one they are absent.
+			context.updater = {
+				TIMING = require("updater.engine.manager").TIMING,
+				get_channel = function() return "stable" end,
+				get_check_interval = function() return 0 end,
+				get_cached_release = function() return nil end,
+				get_menu_label = function() return i18n.get("menu.about.check_for_updates") end,
+				get_state = function() return "idle" end,
+			}
+			return build_full_menu(context)
 		end)
 		titles = {}
 		for _, title in ipairs(all_titles(built)) do titles[title] = true end
@@ -617,7 +633,15 @@ helpers.describe("menu certification: published available component rows are ren
 								label = caption .. row.caption_joiner .. label
 							else label = string.format(label, caption) end
 						end
-						if not titles[label] then
+						local shown = titles[label] == true
+						if not shown and row.caption_count_policy ~= nil then
+							-- « Raccourcis personnels (n) »: the renderer appends the
+							-- count its policy reads, so the title starts with the label.
+							for title in pairs(titles) do
+								if title:sub(1, #label + 2) == label .. " (" then shown = true; break end
+							end
+						end
+						if not shown then
 							missing[#missing + 1] = menu_key .. "/" .. (row.id or row.i18n)
 						end
 					end
@@ -634,6 +658,49 @@ helpers.describe("menu certification: published available component rows are ren
 				.. table.concat(missing, ", ")
 				.. ". A row that is declared, handled and invisible passes every gate "
 				.. "that reads only the manifest and the source.")
+	end)
+
+	helpers.it("(menu-item-ref) tags every bindable row it draws, each runnable or greyed", function()
+		local Ref = require("menu.engine.item_ref")
+		local root = ManifestMenu.get_root()
+		local handle = assert(io.open(require("core.fs.engine.paths").shared(
+			"tests/corpus/menu/menu_item_ref_untagged.json"), "rb"))
+		local untagged = {}
+		for _, key in ipairs(assert(require("core.text.engine.json").decode(handle:read("*a"))).linux) do
+			untagged[key] = true
+		end
+		handle:close()
+		local found = {}
+		local function walk(rows)
+			for _, row in ipairs(rows or {}) do
+				local tag = ManifestMenu.row_ref(row)
+				if tag then
+					local base = tag:gsub("=.*$", "")
+					found[base] = true
+					-- A greyed row without a reason (the « native » value a platform
+					-- cannot leave) refuses with the shared « greyed » reason.
+					helpers.assert_true(type(row.fn) == "function" or type(row.menu) == "table" or row.disabled == true,
+						tag .. " runs, opens its values, or is greyed")
+				end
+				walk(row.menu)
+			end
+		end
+		walk(built)
+		local drawn, missing = 0, {}
+		for _, entry in ipairs(Ref.bindable_rows(root)) do
+			if Ref.for_platform(entry.item, PLATFORM) or entry.item.unavailable == "grey" then
+				local key = entry.menu_key .. "/" .. entry.row
+				if untagged[key] then
+					helpers.assert_true(not found[key], key .. " is tagged now: remove it from menu_item_ref_untagged.json")
+				elseif found[key] then
+					drawn = drawn + 1
+				else
+					missing[#missing + 1] = key
+				end
+			end
+		end
+		helpers.assert_true(#missing == 0, "drawn without their reference tag: " .. table.concat(missing, " "))
+		helpers.assert_true(drawn > 150, "the tray draws its bindable rows (" .. drawn .. ")")
 	end)
 
 	helpers.it("does not advertise per-application settings without a profile model", function()
@@ -1771,24 +1838,44 @@ helpers.describe("Gestures Infos row opens the explanation in a dialog", functio
 
 		-- build_fixture_menu restores the global i18n_safe the builder defines once
 		-- the tray is built; a click runs later, as in production, so it needs one.
-		local commands = {}
-		local real_execute, real_i18n_safe = os.execute, rawget(_G, "i18n_safe")
+		-- The dialog answers OK (exit 1, the default) first, then its settings
+		-- button (exit 0), which runs the system gesture settings row's command.
+		local commands, opened = {}, 0
+		local conflicts = require("gestures.ui.conflicts")
+		local real_execute, real_i18n_safe, real_open = os.execute, rawget(_G, "i18n_safe"), conflicts.open_settings
+		local answer = nil
 		os.execute = function(command)
 			commands[#commands + 1] = command
+			if answer == "ok" then return nil, "exit", 1 end
 			return true
 		end
+		conflicts.open_settings = function() opened = opened + 1; return true end
 		rawset(_G, "i18n_safe", function(key) return i18n.get(key) end)
+		answer = "ok"
 		local ok, err = pcall(info.fn)
+		local after_ok = opened
+		answer = "settings"
+		local ok_settings, err_settings = pcall(info.fn)
 		os.execute = real_execute
+		conflicts.open_settings = real_open
 		rawset(_G, "i18n_safe", real_i18n_safe)
 		helpers.assert_true(ok, tostring(err))
-		helpers.assert_eq(#commands, 1, "one click opens one dialog")
-		helpers.assert_true(commands[1]:find("dialog_host.lua' --info", 1, true) ~= nil, "the existing info dialog: " .. commands[1])
+		helpers.assert_true(ok_settings, tostring(err_settings))
+		helpers.assert_eq(#commands, 2, "each click opens one dialog")
+		helpers.assert_eq(after_ok, 0, "OK opens nothing")
+		helpers.assert_eq(opened, 1, "the settings button opens the desktop's touchpad settings, as its row does")
+		helpers.assert_true(commands[1]:find("dialog_host.lua' --question", 1, true) ~= nil, "a question with two buttons: " .. commands[1])
 		-- shell_quote closes and reopens the quotes around an apostrophe.
 		local unquoted = commands[1]:gsub("'\\''", "'")
-		for _, expected in ipairs({ note, reason, i18n.get("menu.gestures.notify_title") }) do
+		-- Titled after the Linux gestures, behind the product name, not the
+		-- « Gestes » notification title; the shared note is split into paragraphs.
+		local title = require("core.ui.engine.window_titles").compose(i18n.get("menu.gestures.info_title_linux"))
+		for _, expected in ipairs({ note, reason, "--title='" .. title .. "'",
+			"--ok-label='" .. i18n.get("menu.gestures.system_settings") .. "'",
+			"--cancel-label='" .. i18n.get("button.ok") .. "'", "--default-cancel" }) do
 			helpers.assert_true(unquoted:find(expected, 1, true) ~= nil, "the dialog shows: " .. expected)
 		end
+		helpers.assert_true(note:find("\n\n", 1, true) ~= nil, "the shared note is split into paragraphs")
 	end)
 end)
 

@@ -1,7 +1,7 @@
 # Hammerspoon Driver — Test Suite
 
 Comprehensive Lua unit, meta, and integration tests for the code under
-`static/ergopti_plus/macos/`. The suite is **runnable on Linux, macOS and
+`apps/ergoptia/src/macos/`. The suite is **runnable on Linux, macOS and
 Windows** under plain Lua 5.4 — no external dependencies required.
 
 ## Layout
@@ -46,7 +46,7 @@ each part loads it fresh so no state leaks between files.
 brew install lua             # macOS
 sudo apt install lua5.4      # Debian/Ubuntu
 
-cd static/ergopti_plus/macos
+cd apps/ergoptia/src/macos
 lua tests/run.lua
 ```
 
@@ -63,7 +63,7 @@ choco install lua
 Then:
 
 ```powershell
-cd static\ergopti_plus\macos
+cd apps\ergoptia\src\macos
 lua tests\run.lua
 ```
 

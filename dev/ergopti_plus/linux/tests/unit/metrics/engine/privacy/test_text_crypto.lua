@@ -192,15 +192,15 @@ end)
 -- =========================================
 
 helpers.describe("text_crypto — the commands", function()
-	helpers.it("never re-derives the key on a per-value command", function()
-		-- THE performance trap. -pbkdf2 at 600 000 iterations costs about half a
-		-- second; on the per-value path that is the difference between a working
-		-- keystats and an unusable one.
-		for _, cmd in ipairs({ TextCrypto.encrypt_command(KEY, IV), TextCrypto.decrypt_command(KEY, IV) }) do
-			helpers.assert_true(cmd:find("pbkdf2", 1, true) == nil,
-				"per-value commands must use the cached key, never re-derive it")
-			helpers.assert_contains(cmd, "-K " .. KEY, "the cached key must be passed directly")
+	helpers.it("composes no command that would carry the derived key", function()
+		-- openssl takes a raw key only as its -K argument, which any process of the
+		-- user reads in the process table: each driver ciphers in its own process.
+		local names = {}
+		for name, member in pairs(TextCrypto) do
+			if type(member) == "function" and name:find("command", 1, true) then names[#names + 1] = name end
 		end
+		helpers.assert_eq(table.concat(names, ","), "derive_key_command")
+		helpers.assert_nil(TextCrypto.derive_key_command("stdin"):find("-K ", 1, true))
 	end)
 
 	helpers.it("derives with a high iteration count exactly where it is affordable", function()
@@ -214,13 +214,6 @@ helpers.describe("text_crypto — the commands", function()
 		local cmd, reason = TextCrypto.derive_key_command("pass:hunter2")
 		helpers.assert_nil(cmd, "-pass pass:<secret> publishes the key to every local account")
 		helpers.assert_type(reason, "string")
-	end)
-
-	helpers.it("refuses a malformed key or IV instead of encrypting with it", function()
-		helpers.assert_nil((TextCrypto.encrypt_command("tooshort", IV)))
-		helpers.assert_nil((TextCrypto.encrypt_command(KEY, "tooshort")))
-		helpers.assert_nil((TextCrypto.encrypt_command(string.rep("zz", 32), IV)), "z is not hex")
-		helpers.assert_nil((TextCrypto.decrypt_command(nil, IV)))
 	end)
 
 	helpers.it("parses the derived key and rejects junk", function()
@@ -251,7 +244,7 @@ helpers.it("text cipher refuses a FIFO machine identity without blocking", funct
 	local made = os.execute("mkfifo '" .. path .. "'"); assert(made == 0 or made == true)
 	cipher._set_machine_id_path(path)
 	local exited, process = false, nil
-	process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; printf synthetic-machine-id > "$1"', "fixture", path } }, function()
+	process = assert(uv.spawn("sh", { args = { "-c", helpers.program("sleep") .. ' 1; printf synthetic-machine-id > "$1"', "fixture", path } }, function()
 		exited = true; process:close()
 	end))
 	local called, available = pcall(cipher.is_available)
@@ -449,14 +442,14 @@ helpers.describe("text_cipher — the payload reaches openssl unchanged", functi
 		-- framing normalises the payload's own trailing newlines away and openssl
 		-- encrypts a value the user never typed. Truncating the stream to the
 		-- payload's real byte length undoes both halves of that.
-		local cmd = Heredoc.with_exact_stdin("openssl enc", "abc")
-		helpers.assert_contains(cmd, "head -c 3 ", "the byte count must be the payload's own length")
+		local cmd = Heredoc.with_exact_stdin("openssl enc", "abc", nil, "/usr/bin/head -c")
+		helpers.assert_contains(cmd, "/usr/bin/head -c 3 ", "the byte count must be the payload's own length")
 		helpers.assert_contains(cmd, "| openssl enc", "the truncation must feed the real command")
 	end)
 
 	helpers.it("writes the payload's own trailing newlines into the body", function()
-		local cmd = Heredoc.with_exact_stdin("cat", "abc\n\n")
-		helpers.assert_contains(cmd, "head -c 5 ")
+		local cmd = Heredoc.with_exact_stdin("cat", "abc\n\n", nil, "/usr/bin/head -c")
+		helpers.assert_contains(cmd, "/usr/bin/head -c 5 ")
 		helpers.assert_true(cmd:find("abc\n\n\n", 1, true) ~= nil,
 			"the body must be written unchanged; only the truncation removes the framing newline")
 	end)
@@ -464,7 +457,7 @@ helpers.describe("text_cipher — the payload reaches openssl unchanged", functi
 	helpers.it("counts bytes, not characters", function()
 		-- "é" is two bytes in UTF-8, and the keystats stores whatever was typed.
 		-- Counting characters would cut a multi-byte sequence in half.
-		helpers.assert_contains(Heredoc.with_exact_stdin("cat", "é"), "head -c 2 ")
+		helpers.assert_contains(Heredoc.with_exact_stdin("cat", "é", nil, "/usr/bin/head -c"), "/usr/bin/head -c 2 ")
 	end)
 
 	helpers.it("encrypts trailing newlines and decrypts canonical binary bytes without shell framing", function()
@@ -506,20 +499,22 @@ helpers.describe("text_cipher — failure never falls back to plaintext", functi
 	for index, input in ipairs({ "", "a\n\n", "ERGOPTI_STDIN\nERGOPTI_STDIN_X\n$(false)\n", string.rep("'a", 22000) }) do
 		helpers.it("supervises the entire exact-stdin pipeline without interpreting its bytes " .. index .. " (openssl-stdin-producer)", function()
 			local shell, captured = Shell(), nil
+			-- Every tool the probes ask for is present for the trusted resolver.
+			require("core.process.engine.system_commands")._set_available(function() return true end)
 			shell._set_runner(function(command)
-				if command:find("command -v", 1, true) then return true end
 				captured = command
 				return native_receipt(command, "Synthetic output", 0)
 			end)
 			local ok, result = pcall(require("core.network.engine.openssl_command").exec, "openssl fixture", input)
 			shell._reset_runner()
+			require("core.process.engine.system_commands")._set_available(nil)
 			helpers.assert_true(ok)
 			helpers.assert_eq(result, "Synthetic output")
-			local outer = captured and captured:match("^bash %-o pipefail /dev/fd/3 <<'([%w_]+)'")
+			local outer = captured and captured:match("^" .. helpers.program("bash") .. " %-o pipefail /dev/fd/3 <<'([%w_]+)'")
 			helpers.assert_not_nil(outer, "the supervisor must own the producer as well as its consumer")
 			local script, data_body = captured:match("\n(.-)\n" .. outer .. "\n(.*)$")
 			helpers.assert_not_nil(script)
-			local count = script:match("^head %-c (%d+) | openssl fixture\n")
+			local count = script:match("^/usr/bin/head %-c (%d+) | openssl fixture\n")
 			helpers.assert_eq(tonumber(count), #input)
 			local header = captured:match("^([^\n]*)")
 			local token = header:match(" 3<&0 4<<'([%w_]+)' 0<&4 4<&%-$")

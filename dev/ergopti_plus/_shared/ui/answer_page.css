@@ -1,0 +1,815 @@
+/* _shared/ui/answer_page.css */
+
+/* =========================================================================== */
+/* The frame of the windows that answer a question per tab: the tabs, the      */
+/* filter bar, the search field, the coloured answer block that opens each     */
+/* view, and the white cards below it. Shared by the dashboards and the        */
+/* analyser. A view wears one hue, through the subject-* class of              */
+/* _generated/subject_hues.css; nothing here names a colour of its own.        */
+/*                                                                             */
+/* Runs on WebView2 87 and macOS 11: no layer, no :has(), no color-mix().      */
+/* =========================================================================== */
+
+/* ===================== */
+/* ===================== */
+/* ======= 1/ Frame ==== */
+/* ===================== */
+/* ===================== */
+
+.page-top {
+	align-items: center;
+	background: var(--scale-card);
+	border-bottom: 0.0625rem solid var(--scale-card-edge);
+	display: flex;
+	flex-shrink: 0;
+	flex-wrap: wrap;
+	gap: 0 1.5rem;
+	padding: 0 1.25rem;
+	z-index: 100;
+}
+
+.page-top h1 {
+	font-size: 1.1875rem;
+	margin: 0;
+}
+
+.page-tabs {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.page-tabs ul,
+.page-steps ul,
+.page-actions {
+	display: flex;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.page-tabs ul {
+	flex-wrap: wrap;
+}
+
+.page-tabs button {
+	align-items: center;
+	background: none;
+	border: 0;
+	color: var(--scale-muted);
+	cursor: pointer;
+	display: flex;
+	font: inherit;
+	gap: 0.45rem;
+	hyphens: auto;
+	min-height: 3.5rem;
+	overflow-wrap: anywhere;
+	padding: 0 0.75rem;
+}
+
+/* The hue of a tab sits beside its name, never instead of it. */
+.page-tabs button::before {
+	background: var(--subject-block);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 50%;
+	content: '';
+	flex: none;
+	height: 0.625rem;
+	width: 0.625rem;
+}
+
+.page-tabs button:hover {
+	color: var(--scale-text);
+}
+
+.page-tabs button[aria-current] {
+	background: var(--subject-tint);
+	box-shadow: inset 0 -0.1875rem 0 var(--subject-accent);
+	color: var(--scale-text);
+	font-weight: 600;
+}
+
+.page-steps ul,
+.page-actions {
+	flex-wrap: wrap;
+	gap: 0.375rem;
+}
+
+.page-steps button {
+	background: none;
+	border: 0;
+	border-radius: 2rem;
+	color: var(--scale-text);
+	cursor: pointer;
+	font: inherit;
+	min-height: 2.75rem;
+	padding: 0 1rem;
+}
+
+.page-steps button:hover {
+	background: var(--scale-card);
+}
+
+.page-steps button[aria-current] {
+	background: var(--scale-card);
+	box-shadow: inset 0 0 0 0.125rem var(--subject-accent);
+	font-weight: 600;
+}
+
+/* ===================================== */
+/* ===================================== */
+/* ======= 2/ Search and filters ======= */
+/* ===================================== */
+/* ===================================== */
+
+/* A search field: its magnifier, its label and what is typed, in one box. */
+.search-field {
+	align-items: center;
+	background: var(--scale-page);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.75rem;
+	box-sizing: border-box;
+	display: flex;
+	gap: 0.5rem;
+	margin: 0;
+	min-width: 0;
+	padding-inline-start: 0.75rem;
+}
+
+.search-field::before {
+	background: var(--scale-text);
+	content: '';
+	flex: none;
+	height: 1.125rem;
+	-webkit-mask: var(--search-glyph) center / contain no-repeat;
+	mask: var(--search-glyph) center / contain no-repeat;
+	width: 1.125rem;
+	--search-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15.5 15.5 6 6'/%3E%3C/svg%3E");
+}
+
+.page-search {
+	flex: 0 1 22rem;
+	position: relative;
+}
+
+.search-field label {
+	color: var(--scale-muted);
+	font-size: 0.875rem;
+}
+
+.search-field input {
+	background: none;
+	border: 0;
+	border-radius: 0.75rem;
+	color: var(--scale-text);
+	flex: 1;
+	font: inherit;
+	min-height: 2.75rem;
+	min-width: 0;
+	padding: 0 0.75rem;
+}
+
+.page-search ul {
+	background: var(--scale-card);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.875rem;
+	box-shadow: 0 1rem 2.5rem rgba(var(--scale-shadow-rgb), 0.25);
+	inset-inline-end: 0;
+	list-style: none;
+	margin: 0.375rem 0 0;
+	max-height: 60vh;
+	max-width: calc(100vw - 2rem);
+	overflow-y: auto;
+	padding: 0.25rem 0;
+	position: absolute;
+	top: 100%;
+	width: 26rem;
+	z-index: 1;
+}
+
+.page-search li button {
+	background: none;
+	border: 0;
+	color: var(--scale-text);
+	cursor: pointer;
+	display: block;
+	font: inherit;
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	text-align: start;
+	width: 100%;
+}
+
+.page-search li button:where(:hover, :focus-visible) {
+	background: var(--scale-head);
+}
+
+.page-search small,
+.page-help {
+	color: var(--scale-muted);
+	display: block;
+	font-size: 0.875rem;
+}
+
+.page-filters {
+	align-items: center;
+	border-top: 0.0625rem solid var(--scale-card-edge);
+	display: flex;
+	flex: 1 0 100%;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	padding: 0.5rem 0;
+}
+
+/* Shown on a narrow window only, where the filters wait behind it. */
+.page-filters-toggle {
+	background: none;
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.625rem;
+	color: var(--scale-text);
+	cursor: pointer;
+	display: none;
+	font: inherit;
+	min-height: 2.75rem;
+	padding: 0 1rem;
+}
+
+.page-filters-toggle::after {
+	content: ' ▾';
+}
+
+.page-filters-toggle[aria-expanded='true']::after {
+	content: ' ▴';
+}
+
+.page-filters .filter-field {
+	align-items: center;
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.625rem;
+	display: flex;
+	gap: 0.25rem;
+	margin: 0;
+	padding-inline-start: 0.5rem;
+}
+
+.page-filters label {
+	color: var(--scale-muted);
+	font-size: 0.8125rem;
+}
+
+.page-filters .filter-field input,
+.page-filters .filter-field select {
+	background: none;
+	border: 0;
+	border-radius: 0.625rem;
+	color: var(--scale-text);
+	font: inherit;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	min-height: 2.75rem;
+	padding: 0 0.375rem;
+}
+
+/* The one list whose choices are longer than its label. */
+.page-filters .filter-field:where(:nth-of-type(3)) select {
+	max-width: 6.5rem;
+	text-overflow: ellipsis;
+}
+
+/* A filter that is on says it with a mark, not by its colour alone. */
+.page-filters .filter-btn {
+	background: none;
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.625rem;
+	color: var(--scale-text);
+	font: inherit;
+	font-size: 0.8125rem;
+	min-height: 2.75rem;
+	padding: 0 0.5rem;
+}
+
+.page-filters .filter-btn:where(:hover) {
+	background: var(--scale-head);
+}
+
+.page-filters .active:where(:not([aria-haspopup])) {
+	font-weight: 600;
+}
+
+.page-filters .active:where(:not([aria-haspopup]))::before {
+	content: '✓ ';
+}
+
+/* The list a select opens is drawn by the system on its own ground. */
+.page-filters option {
+	background: var(--scale-card);
+	color: var(--scale-text);
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 3/ Views, cards ======= */
+/* =============================== */
+/* =============================== */
+
+.page-main {
+	background: var(--scale-page);
+	flex-grow: 1;
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding: 1rem 1.25rem 2rem;
+}
+
+.page-view {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+}
+
+.page-steps,
+.answer,
+.page-view {
+	margin: 0 auto 1rem;
+	max-width: 78rem;
+}
+
+.page-view[hidden] {
+	display: none;
+}
+
+.page-card {
+	background: var(--scale-card);
+	border-radius: 1.125rem;
+	padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.page-card h2 {
+	font-size: 1.1875rem;
+	margin: 0 0 0.5rem;
+}
+
+.page-actions {
+	margin: 1rem 0;
+}
+
+/* ================================== */
+/* ================================== */
+/* ======= 4/ The answer block ====== */
+/* ================================== */
+/* ================================== */
+
+.answer {
+	background: var(--subject-block);
+	border-radius: 1.125rem;
+	box-sizing: border-box;
+	color: var(--subject-block-ink);
+	display: grid;
+	gap: 0.25rem 2.5rem;
+	grid-template-columns: minmax(0, 1fr) auto;
+	padding: 1.5rem;
+}
+
+.answer-title {
+	font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
+	font-weight: 650;
+	hyphens: auto;
+	letter-spacing: -0.018em;
+	line-height: 1.15;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.answer-note {
+	grid-column: 1;
+}
+
+.answer-note,
+.answer-figure {
+	color: var(--subject-block-muted);
+	margin: 0;
+	max-width: 58ch;
+}
+
+.answer-note:empty,
+.answer-figure[hidden],
+.answer-drawing:empty {
+	display: none;
+}
+
+.answer-figure {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	max-width: 19rem;
+}
+
+.answer-figure small {
+	font-size: 1rem;
+}
+
+.answer-figure strong {
+	color: var(--subject-block-ink);
+	display: block;
+	font-size: clamp(2rem, min(0.75rem + 7vw, 2rem + 2vw), 3.75rem);
+	font-weight: 650;
+	letter-spacing: -0.035em;
+	line-height: 1;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.answer-drawing {
+	grid-column: 1 / -1;
+	margin: 0.75rem 0 0;
+	min-width: 0;
+}
+
+.answer-drawing > svg {
+	display: block;
+	overflow: visible;
+	width: 100%;
+}
+
+.answer-drawing text {
+	fill: var(--subject-block-muted);
+	font-size: 0.875rem;
+}
+
+.answer-drawing .strong {
+	fill: var(--subject-block-ink);
+	font-weight: 600;
+}
+
+/* The ground of a written value: no line of the grid crosses the figure. */
+.answer-drawing .ground {
+	fill: var(--subject-block);
+}
+
+.answer-drawing line {
+	stroke: var(--subject-block-line);
+}
+
+.answer-drawing .mark,
+.answer-drawing .part {
+	fill: var(--subject-block-mark);
+}
+
+.answer-drawing .day {
+	fill: var(--subject-block-edge);
+}
+
+.answer-drawing .trend {
+	fill: none;
+	stroke: var(--subject-block-mark);
+	stroke-linejoin: round;
+	stroke-width: 2.5;
+}
+
+.answer-drawing .target {
+	stroke: var(--subject-block-ink);
+	stroke-width: 2.5;
+}
+
+.answer-drawing details {
+	margin-top: 0.5rem;
+}
+
+/* Its target is taller than its words. */
+.answer-drawing details:not([open]) {
+	margin-bottom: -1rem;
+}
+
+.answer-drawing summary {
+	align-items: center;
+	color: var(--subject-block-mark);
+	cursor: pointer;
+	display: flex;
+	font-size: 0.9375rem;
+	min-height: 2.75rem;
+	text-decoration: underline;
+	text-underline-offset: 0.22em;
+	width: -moz-fit-content;
+	width: fit-content;
+}
+
+.answer-drawing table {
+	border-collapse: collapse;
+}
+
+.answer-drawing th,
+.answer-drawing td {
+	background: none;
+	border: 0;
+	border-bottom: 0.0625rem solid var(--subject-block-edge);
+	color: inherit;
+	cursor: auto;
+	font-size: 0.9375rem;
+	padding: 0.375rem 1.5rem 0.375rem 0;
+	text-align: start;
+	text-transform: none;
+}
+
+.answer-drawing td {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
+.answer-drawing > svg.is-donut {
+	float: inline-start;
+	margin-inline-end: 1.75rem;
+	width: 13rem;
+}
+
+.answer-drawing > details {
+	clear: both;
+}
+
+/* A ground too light for white text at 7:1 carries only large text, at 4.5:1
+   (WCAG 1.4.6): bold and at least 1.17rem, the drawing's words included. */
+.answer.subject-orange :where(*:not(.answer-title, strong)) {
+	font-size: 1.17rem;
+	font-weight: 700;
+}
+
+/* The keyboard's focus on the block's own ground. */
+.answer :focus-visible {
+	outline: 0.1875rem solid var(--subject-block-ink);
+	outline-offset: 0.125rem;
+}
+
+.is-drawing {
+	margin: 0;
+	overflow-x: auto;
+}
+
+.is-drawing figcaption {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	inset-inline-start: 0;
+	justify-content: space-between;
+	margin-bottom: 0.75rem;
+	position: sticky;
+}
+
+.is-drawing h3 {
+	color: var(--subject-accent);
+	font-size: 1.1875rem;
+	margin: 0;
+}
+
+.is-drawing h3 small,
+.is-drawing figcaption p {
+	color: var(--scale-muted);
+	font-size: 0.875rem;
+	font-weight: 400;
+	margin: 0;
+}
+
+.is-drawing text {
+	fill: var(--scale-muted);
+	font-size: 0.625rem;
+}
+
+.is-drawing svg {
+	display: block;
+	height: auto;
+	min-width: 40rem;
+	width: 100%;
+}
+
+.heat-none {
+	fill: var(--scale-head);
+}
+.heat-1 {
+	fill: var(--subject-heat-1);
+}
+.heat-2 {
+	fill: var(--subject-heat-2);
+}
+.heat-3 {
+	fill: var(--subject-heat-3);
+}
+.heat-4 {
+	fill: var(--subject-heat-5);
+}
+.heat-5 {
+	fill: var(--subject-second);
+}
+.heat-6 {
+	fill: var(--subject-accent);
+}
+
+/* The summaries that lead to another tab: white, their one mark in its hue. */
+.page-leads {
+	display: grid;
+	gap: 1rem;
+	grid-column: 1 / -1;
+	grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.page-leads button {
+	background: var(--scale-card);
+	border: 0;
+	border-radius: 1.125rem;
+	box-shadow: inset 0.25rem 0 0 var(--subject-mark);
+	color: var(--scale-text);
+	cursor: pointer;
+	display: block;
+	font: inherit;
+	height: 100%;
+	padding: 1.25rem 1.5rem;
+	text-align: start;
+	width: 100%;
+}
+
+.page-leads button:hover {
+	background: var(--subject-tint);
+}
+
+.page-leads strong {
+	color: var(--subject-accent);
+	display: block;
+	font-size: 2rem;
+	letter-spacing: -0.03em;
+	line-height: 1.2;
+}
+
+.page-leads small {
+	color: var(--scale-muted);
+	display: block;
+	font-size: 0.875rem;
+	margin-top: 0.375rem;
+}
+
+/* Two cards side by side where both have room for their text; a card alone on
+   its line, or with a wide table, keeps the whole width. */
+.page-card:where(:not(.is-half)),
+.page-wide {
+	grid-column: 1 / -1;
+}
+
+/* ================================ */
+/* ================================ */
+/* ======= 5/ The help marks ====== */
+/* ================================ */
+/* ================================ */
+
+/* A mark drawn as its text: none of the button's own look. */
+button.tooltip {
+	background: none;
+	border: 0;
+	font: inherit;
+	margin: 0;
+	padding: 0;
+	text-align: inherit;
+	text-transform: inherit;
+}
+
+.info-icon {
+	margin-inline-end: 0.25rem;
+	opacity: 0.7;
+	vertical-align: text-bottom;
+}
+
+.tooltip {
+	align-items: center;
+	color: var(--accent);
+	cursor: help;
+	display: inline-flex;
+	font-style: normal;
+	justify-content: center;
+	position: relative;
+}
+
+.tooltip .tooltiptext {
+	background-color: var(--scale-night);
+	border-radius: 0.375rem;
+	bottom: 150%;
+	box-shadow: 0 0.25rem 0.375rem rgba(var(--scale-shadow-rgb), 0.4);
+	color: var(--scale-on-accent-fill);
+	font-size: 0.75rem;
+	font-weight: normal;
+	left: 0;
+	max-width: 18.75rem;
+	opacity: 0;
+	padding: 0.5rem 0.625rem;
+	pointer-events: none;
+	position: absolute;
+	text-align: start;
+	transform: none;
+	transition: opacity 0.2s;
+	/* Hidden by its opacity: the text stays the name of the mark that holds it. */
+	white-space: normal;
+	width: max-content;
+	/* Above the sticky top bar (z-index 100) and any other overlay */
+	z-index: 10000;
+}
+
+th .tooltip .tooltiptext {
+	bottom: auto;
+	top: 150%;
+}
+
+/* Held inside the right edge. */
+.tooltip:where(.tooltip-left) .tooltiptext {
+	left: auto;
+	right: 0;
+}
+
+/* Shown on hover and on keyboard focus alike, and dismissed by Escape until
+   the pointer or the focus leaves it (WCAG 1.4.13). */
+.tooltip:where(:hover, :focus-visible) .tooltiptext {
+	opacity: 1;
+}
+
+.tooltip:where(.tooltip-dismissed) .tooltiptext {
+	opacity: 0;
+}
+
+.stat-inline-tooltip .info-icon {
+	margin-inline-end: 0;
+	opacity: 0.8;
+}
+
+/* An information mark takes the colour of the title or value it sits in. */
+.stat-inline-tooltip {
+	color: inherit;
+}
+
+h2 > .stat-inline-tooltip {
+	margin-inline-start: auto;
+}
+
+/* ============================ */
+/* ============================ */
+/* ======= 6/ Small windows === */
+/* ============================ */
+/* ============================ */
+
+@media (max-width: 52em) {
+	.page-search {
+		flex: 1 0 100%;
+		order: 1;
+	}
+
+	.page-tabs {
+		flex: 1 0 100%;
+		order: 2;
+	}
+
+	.page-filters {
+		order: 3;
+	}
+}
+
+@media (max-width: 40em) {
+	.page-top {
+		padding: 0.75rem 1rem 0;
+		row-gap: 0.5rem;
+	}
+
+	/* Nothing slides sideways (WCAG 1.4.10): the tabs wrap, and the filters
+	   fold so that the answer stays on the first screen. */
+	.page-tabs button {
+		min-height: 2.75rem;
+		padding: 0 0.375rem;
+	}
+
+	.page-filters-toggle {
+		display: block;
+		margin-bottom: 0.75rem;
+		order: 3;
+	}
+
+	:where(.page-filters-toggle[aria-expanded='false']) + .page-filters {
+		display: none;
+	}
+
+	.page-main {
+		overflow-y: visible;
+		padding: 1rem;
+	}
+}
+
+/* Set by answer_page.js: a large text narrows it too. */
+.answer.is-narrow {
+	display: block;
+}
+
+.is-narrow > .answer-figure {
+	container-type: inline-size;
+	margin-top: 0.75rem;
+}
+
+/* A doubled text on a phone: the number keeps to its card. */
+.is-narrow > .answer-figure strong {
+	font-size: min(2rem, 20cqi);
+}
+
+.is-narrow svg.is-donut {
+	float: none;
+	margin: 0 auto;
+}

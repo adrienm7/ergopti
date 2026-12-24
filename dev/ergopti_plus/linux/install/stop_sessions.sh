@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install/stop_sessions.sh
+# apps/ergoptia/src/linux/install/stop_sessions.sh
 #
 # Package removal stops only the package-owned user unit through its real bus.
 # A user override pointing at another installation remains that user's state.

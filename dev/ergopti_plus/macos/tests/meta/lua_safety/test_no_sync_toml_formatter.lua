@@ -6,7 +6,7 @@
 --- Class-wide guard asserting that NO driver source shells out to the Python TOML
 --- formatter on a save path, and that no source still builds a repo-root path from
 --- the "static/drivers/" layout that this tree has not used since the move to
---- static/ergopti_plus/.
+--- apps/ergoptia/.
 ---
 --- ROOT CAUSE ENCODED:
 --- Two defects always travelled together, because the second was copy-pasted from

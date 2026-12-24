@@ -527,6 +527,31 @@ function M.is_letter_char(c)
 	return string.upper(c) ~= string.lower(c)
 end
 
+--- The non-ASCII characters that open a word without ending a trigger: the curly
+--- quotes, the typographic apostrophe among them ("l’ia" is corrected as "l'ia"),
+--- the French opening guillemet and the two no-break spaces French typography puts
+--- after it, and the opening quotes of the other languages, » and › among them
+--- (Danish and German open a quotation with them). The ASCII quote and
+--- apostrophe need no entry, being no word characters already.
+--- Windows spells the same set as HOTSTRINGS_QUOTE_WORD_BOUNDARIES (engine_main.ahk);
+--- test-hotstring-quote-word-boundaries-single-source.cjs pins the two.
+M.HOTSTRING_QUOTE_WORD_BOUNDARIES = {
+	["\226\128\156"] = true, -- U+201C left double quotation mark
+	["\226\128\157"] = true, -- U+201D right double quotation mark
+	["\194\171"] = true, -- U+00AB left-pointing double angle quotation mark
+	["\194\160"] = true, -- U+00A0 no-break space
+	["\226\128\175"] = true, -- U+202F narrow no-break space
+	["\226\128\152"] = true, -- U+2018 left single quotation mark
+	["\226\128\153"] = true, -- U+2019 right single quotation mark, the apostrophe
+	["\226\128\154"] = true, -- U+201A single low-9 quotation mark
+	["\226\128\158"] = true, -- U+201E double low-9 quotation mark
+	["\226\128\185"] = true, -- U+2039 single left-pointing angle quotation mark
+	["\227\128\140"] = true, -- U+300C left corner bracket
+	["\227\128\142"] = true, -- U+300E left white corner bracket
+	["\194\187"] = true, -- U+00BB right-pointing double angle quotation mark
+	["\226\128\186"] = true, -- U+203A single right-pointing angle quotation mark
+}
+
 --- Word character, for the hotstring word-boundary rule ONLY.
 ---
 --- An `is_word` trigger fires only when the character in front of it is not one
@@ -541,6 +566,10 @@ end
 --- @return boolean True when `ch` is part of a word.
 function M.is_hotstring_word_char(ch)
 	if type(ch) ~= "string" or ch == "" then return false end
+	-- These open a word without ending a trigger, as Windows
+	-- HOTSTRINGS_QUOTE_WORD_BOUNDARIES says: "“coeur", "« coeur" and "d’oeuf"
+	-- are corrected. Checked before the non-ASCII rule, which claims them.
+	if M.HOTSTRING_QUOTE_WORD_BOUNDARIES[ch] then return false end
 	-- Every non-ASCII codepoint counts, deliberately: accented letters must behave
 	-- like letters and there is no Unicode category table here. The magic key
 	-- inherits it, which is why a word-boundary trigger typed straight after ★ does

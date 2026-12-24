@@ -21,6 +21,7 @@ local Files = require("core.fs.adapters.file_system")
 local Paths = require("settings.engine.paths")
 local i18n = require("core.i18n.engine.i18n")
 local TextUtils = require("core.text.engine.utils_core")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "shortcuts.engine.take_note"
 
@@ -36,14 +37,14 @@ end
 --- @return boolean started
 function M.open(launch)
 	assert(type(launch) == "function", "daily notes need a background launcher")
-	local ok, answer = Shell.exec_checked("xdg-mime query default text/plain")
+	local ok, answer = Shell.exec_checked(SystemCommands.fill("@{xdg-mime} query default text/plain"))
 	local handler = ok and type(answer) == "string" and TextUtils.trim(answer) or ""
 	if not require("apps.engine.parameter").is_valid(handler) then
 		Logger.warn(LOG, "Daily note refused: the desktop has no registered text/plain handler.")
 		return refuse("notify.take_note_no_text_handler")
 	end
 	local folder = Paths.data("notes")
-	if not Shell.run("mkdir -p -- " .. Shell.quote(folder)) then
+	if not Shell.run(SystemCommands.path("mkdir") .. " -p -- " .. Shell.quote(folder)) then
 		Logger.error(LOG, "Daily note refused: its data directory could not be created.")
 		return refuse("notify.take_note_failed")
 	end
@@ -54,7 +55,7 @@ function M.open(launch)
 		Logger.error(LOG, "Daily note refused: today's note could not be created as a regular file.")
 		return refuse("notify.take_note_failed")
 	end
-	if launch("gtk-launch -- " .. Shell.quote(handler) .. " " .. Shell.quote(path)) ~= true then
+	if launch(SystemCommands.path("gtk-launch") .. " -- " .. Shell.quote(handler) .. " " .. Shell.quote(path)) ~= true then
 		Logger.error(LOG, "Daily note refused: the desktop text editor could not be launched.")
 		return refuse("notify.take_note_failed")
 	end

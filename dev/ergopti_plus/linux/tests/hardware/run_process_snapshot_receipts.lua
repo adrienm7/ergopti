@@ -13,6 +13,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Life = require("core.process.adapters.lifecycle")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-process-snapshot-XXXXXX"))
 local marker_a, marker_b = "epA" .. root:sub(-6), "epB" .. root:sub(-6)
@@ -38,7 +40,7 @@ local function read(path)
 end
 
 local function pump_until(predicate)
-	local deadline = uv.hrtime() + 2000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat uv.run("nowait"); uv.sleep(1) until predicate() or uv.hrtime() >= deadline
 	assert(predicate(), "owned native process did not acknowledge its transition")
 end

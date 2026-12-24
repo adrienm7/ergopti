@@ -25,11 +25,14 @@
 local hs = hs
 
 local Logger         = require("core.logger.engine.logger")
+local ModalJavascript = require("core.ui.adapters.modal_javascript")
 local ShellRunner    = require("core.process.adapters.shell_runner")
 local TimerScheduler = require("core.events.timer_scheduler")
 local RunningApplication = require("platform.focus.running_application")
 local text_utils     = require("core.text.engine.utils")
 local WindowTitles   = require("core.ui.engine.window_titles")
+local JsonCodec      = require("core.fs.adapters.json_codec")
+local WrapSymbolInput = require("keyboard.engine.wrap_symbol_input")
 
 -- Absolute path: this process does not inherit the login shell's PATH.
 local OPEN_BIN = "/usr/bin/open"
@@ -170,6 +173,104 @@ end
 function M.text_prompt(...)
 	focus_hammerspoon()
 	return Logger.run_modal(hs.dialog.textPrompt, ...)
+end
+
+-- An NSAlert whose OK button follows its text field: a JavaScript for
+-- Automation script run in process, like the AppleScript panels above. The
+-- field's NSControlTextDidChangeNotification re-runs the shared character rule
+-- on every edit; the observer is removed before the script returns, so no
+-- callback outlives its script. ergoptiCountCharacters is the caret-step rule
+-- of _shared/keyboard/engine/wrap_symbol_input.lua, which hands it its ranges;
+-- the test-wrap-symbol-input JS gate replays the shared corpus through it.
+M.SYMBOL_PROMPT_JS = [==[
+ObjC.import('Cocoa');
+function ergoptiCountCharacters(text, ranges) {
+	var count = 0, previous = -1, regionalOpen = false, afterJoiner = false;
+	for (var character of text) {
+		var code = character.codePointAt(0);
+		var regional = code >= 0x1f1e6 && code <= 0x1f1ff;
+		var extendsCluster = code === 0x200d || ranges.some(function (range) { return code >= range[0] && code <= range[1]; });
+		var joins = previous >= 0 && (extendsCluster || afterJoiner
+			|| (previous === 0x0d && code === 0x0a) || (regional && regionalOpen));
+		if (!joins) count += 1;
+		regionalOpen = regional && !(joins && regionalOpen);
+		afterJoiner = code === 0x200d;
+		previous = code;
+	}
+	return count;
+}
+function ergoptiAcceptsSymbol(text, options) {
+	if (options.allowEmpty && text === '') return true;
+	if (/[\u0000-\u001f\u007f-\u009f]/.test(text)) return false;
+	return ergoptiCountCharacters(text, options.ranges) === 1;
+}
+function ergoptiSymbolPrompt(options) {
+	var alert = $.NSAlert.alloc.init;
+	alert.messageText = $(options.title);
+	alert.informativeText = $(options.message);
+	var okButton = alert.addButtonWithTitle($(options.ok));
+	alert.addButtonWithTitle($(options.cancel));
+	var field = $.NSTextField.alloc.initWithFrame($.NSMakeRect(0, 0, 260, 24));
+	alert.accessoryView = field;
+	var refresh = function () { okButton.enabled = ergoptiAcceptsSymbol(field.stringValue.js, options); };
+	var center = $.NSNotificationCenter.defaultCenter;
+	var observer = center.addObserverForNameObjectQueueUsingBlock(
+		$('NSControlTextDidChangeNotification'), field, $.NSOperationQueue.mainQueue, function () { refresh(); });
+	try {
+		refresh();
+		alert.layout;
+		alert.window.initialFirstResponder = field;
+		var response = alert.runModal;
+		if (response !== 1000) return JSON.stringify({ button: 'cancel' });
+		return JSON.stringify({ button: 'ok', value: field.stringValue.js });
+	} finally {
+		center.removeObserver(observer);
+	}
+}
+]==]
+
+--- Builds the in-process script of the live-validated symbol prompt.
+--- @param title string Translated, brandless title.
+--- @param message string Translated question.
+--- @param allow_empty boolean Whether an empty answer is accepted.
+--- @param ok_label string Label of the OK button.
+--- @param cancel_label string Label of the cancel button.
+--- @return string script
+function M.symbol_prompt_script(title, message, allow_empty, ok_label, cancel_label)
+	local options = JsonCodec.encode({
+		title = WindowTitles.compose(title), message = message, ok = ok_label, cancel = cancel_label,
+		allowEmpty = allow_empty == true, ranges = WrapSymbolInput.CLUSTER_EXTENDERS,
+	})
+	assert(type(options) == "string", "the symbol prompt options must encode")
+	return M.SYMBOL_PROMPT_JS .. "\nergoptiSymbolPrompt(" .. options .. ");\n"
+end
+
+--- Focus-aware wrap-symbol prompt: OK stays disabled until the field holds an
+--- answer the shared rule accepts (one user-perceived character, or nothing
+--- when allow_empty). Modal, like text_prompt, and returns the same pair.
+--- @param title string Translated, brandless title.
+--- @param message string Translated question.
+--- @param allow_empty boolean Whether an empty answer is accepted.
+--- @param ok_label string Label of the OK button.
+--- @param cancel_label string Label of the cancel button.
+--- @return string button The label of the button that closed the dialog.
+--- @return string text The text typed ("" when cancelled).
+function M.symbol_prompt(title, message, allow_empty, ok_label, cancel_label)
+	focus_hammerspoon()
+	local ok, result = ModalJavascript.run(
+		M.symbol_prompt_script(title, message, allow_empty, ok_label, cancel_label))
+	if ok ~= true or type(result) ~= "string" then
+		error("dialog_util.symbol_prompt: the native symbol prompt failed", 2)
+	end
+	local answer, decode_error = JsonCodec.decode(result)
+	if decode_error or type(answer) ~= "table" then
+		error("dialog_util.symbol_prompt: the native symbol prompt answered no JSON object", 2)
+	end
+	if answer.button ~= "ok" then return cancel_label, "" end
+	if type(answer.value) ~= "string" then
+		error("dialog_util.symbol_prompt: the native symbol prompt answered OK without text", 2)
+	end
+	return ok_label, answer.value
 end
 
 -- An AppleScript alert holds three buttons: the cancel one and two choices

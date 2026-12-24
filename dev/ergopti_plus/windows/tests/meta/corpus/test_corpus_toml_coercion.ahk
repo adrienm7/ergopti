@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/corpus/test_corpus_toml_coercion.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/corpus/test_corpus_toml_coercion.ahk
 
 ; ==============================================================================
 ; CORPUS CONSUMER: TOML Scalar Coercion — AHK

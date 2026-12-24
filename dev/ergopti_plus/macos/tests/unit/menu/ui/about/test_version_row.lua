@@ -23,10 +23,10 @@ local Snapshot = require("diagnostics.engine.snapshot")
 local SHA = "c3005e0b9aaaabbbbccccddddeeeeffff0000111"
 local SHORT = "c3005e0b9"
 local REPO = "/Users/dev/ergopti"
-local SOURCE_DIR = REPO .. "/static/ergopti_plus/macos/updater/engine"
-local SHARED = REPO .. "/static/ergopti_plus/_shared"
-local APP_SHARED = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/_shared"
-local APP_SOURCE = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos/updater/engine"
+local SOURCE_DIR = REPO .. "/apps/ergoptia/src/macos/updater/engine"
+local SHARED = REPO .. "/apps/ergoptia/src/_shared"
+local APP_SHARED = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/_shared"
+local APP_SOURCE = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos/updater/engine"
 
 -- The modules a case replaces or reloads; restored after each case.
 local FIXTURE_MODULES = {
@@ -105,7 +105,10 @@ end
 --- @return table Updater, table warnings, table errors
 local function load_updater(is_local, version)
 	local logger = helpers.make_logger_stub()
-	local warnings, errors = {}, {}
+	local warnings, errors, infos = {}, {}, {}
+	logger.info = function(tag, fmt, ...)
+		infos[#infos + 1] = tostring(tag) .. ": " .. string.format(fmt, ...)
+	end
 	logger.warn = function(tag, fmt, ...)
 		warnings[#warnings + 1] = tostring(tag) .. ": " .. string.format(fmt, ...)
 	end
@@ -119,23 +122,26 @@ local function load_updater(is_local, version)
 	local Updater = require("updater.engine")
 	Updater.is_local_source = function() return is_local end
 	Updater.current_version = function() return version end
-	return Updater, warnings, errors
+	return Updater, warnings, errors, infos
 end
 
 --- The first row of the About submenu for an identity, in French.
 --- @param Updater table The facade whose identity the menu reads.
 --- @return string title
-local function version_row(Updater)
+--- @return table row The rendered row.
+--- @param checks table|nil The automatic-check owner of the menu context.
+--- @return string title, table row, table rows The version row, then every row.
+local function version_row(Updater, checks)
 	package.loaded["updater.ui.menu_about"] = nil
 	local About = helpers.load_with_stubs("updater.ui.menu_about")
 	local catalogue = french()
 	require("core.i18n.engine.i18n").get = function(key) return catalogue[key] or key end
 	local owner = { get = function() return "dev" end, set = function() end }
-	local rows = About.build({ channel_owner = owner }, {
+	local rows = About.build({ channel_owner = owner, update_checks = checks }, {
 		start_at_login = function() error("Building About must not change startup.") end,
 		uninstall = function() error("Building About must not uninstall the application.") end,
 	}).submenu
-	return rows[1].title
+	return rows[1].title, rows[1], rows
 end
 
 
@@ -150,12 +156,16 @@ end
 helpers.describe("menu_about: the version row names the build and its commit", function()
 	helpers.it("a packaged release shows its version and its stamped commit", function()
 		helpers.with_stub_scope(FIXTURE_MODULES, function()
-			local Updater, warnings = load_updater(false, "0.0.0-dev.144")
+			local Updater, warnings, _, infos = load_updater(false, "0.0.0-dev.144")
 			local identity = Updater.resolve_build_identity({
 				fs = fixture_fs({ [APP_SHARED .. "/" .. Snapshot.BUILD_STAMP_FILE] = "commit=" .. SHA .. "\n" }),
 				shared_root = APP_SHARED, source_dir = APP_SOURCE,
 			})
 			helpers.assert_eq(identity, { kind = "release", version = "0.0.0-dev.144", commit = SHORT })
+			-- Field report 2026-12-18: « (source build) » read as a developer build on a CI release.
+			local logged = table.concat(infos, "\n")
+			helpers.assert_contains(logged, "(commit read from: build)")
+			helpers.assert_true(logged:find("source build", 1, true) == nil, logged)
 			Updater.build_identity = function() return identity end
 			helpers.assert_eq(version_row(Updater), "Version 0.0.0-dev.144 (" .. SHORT .. ")")
 			helpers.assert_eq(#warnings, 0, "a stamped commit logs no warning")
@@ -207,6 +217,47 @@ helpers.describe("menu_about: the version row names the build and its commit", f
 				if line:find("stamp read exploded", 1, true) then raised[#raised + 1] = line end
 			end
 			helpers.assert_eq(#raised, 1, "the raise is logged once as an error: " .. table.concat(errors, " | "))
+		end)
+	end)
+
+	-- Circut-inspired: the version names a build, and a click opens its notes.
+	helpers.it("the version row opens the release notes instead of being greyed", function()
+		helpers.with_stub_scope(FIXTURE_MODULES, function()
+			local Updater = load_updater(false, "1.2.3")
+			Updater.build_identity = function() return { kind = "release", version = "1.2.3", commit = SHORT } end
+			local _, row = version_row(Updater)
+			helpers.assert_true(row.disabled ~= true, "the version row is not greyed")
+			helpers.assert_eq(type(row.fn), "function", "a click on the version row does something")
+		end)
+	end)
+
+	helpers.it("(last-check-row) names the found release and says when the last automatic check ran", function()
+		helpers.with_stub_scope(FIXTURE_MODULES, function()
+			local Updater = load_updater(false, "1.2.3")
+			Updater.build_identity = function() return { kind = "release", version = "1.2.3", commit = SHORT } end
+			local at = os.time({ year = 2026, month = 12, day = 22, hour = 9, min = 5, sec = 0 })
+			local record = { last_check_at = at, last_success_at = at }
+			local found = { tag = "v1.2.4", channel = "dev" }
+			local checks = {
+				latest = function() return found end, check_record = function() return record end,
+				interval = function() return 3600 end, interval_code = function() return "1h" end,
+			}
+			local function last_check(rows)
+				for _, row in ipairs(rows) do
+					if type(row.title) == "string" and row.title:find("Dernière vérification automatique", 1, true) then return row end
+				end
+			end
+			local title, _, rows = version_row(Updater, checks)
+			helpers.assert_eq(title, "Version 1.2.3 (" .. SHORT .. ") — v1.2.4 disponible")
+			local row = last_check(rows)
+			helpers.assert_eq(row.title, "Dernière vérification automatique : 22/12/2026 à 09:05")
+			helpers.assert_true(row.disabled == true and row.fn == nil, "it informs and runs nothing")
+			record, found = { last_check_at = at, failures = 1 }, nil
+			title, _, rows = version_row(Updater, checks)
+			helpers.assert_eq(title, "Version 1.2.3 (" .. SHORT .. ")")
+			helpers.assert_eq(last_check(rows).title, "Dernière vérification automatique : 22/12/2026 à 09:05 (échec)")
+			_, _, rows = version_row(Updater, nil)
+			helpers.assert_eq(last_check(rows).title, "Dernière vérification automatique : aucune pour l’instant")
 		end)
 	end)
 

@@ -13,6 +13,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local Timings = require("core.timing.engine.timings")
 local ShellRunner = require("core.process.adapters.shell_runner")
+local SystemCommands = require("core.process.engine.system_commands")
 local LibuvExit = require("core.lifecycle.engine.shutdown.libuv_exit")
 local NativeTimer = require("core.timing.engine.native_timer")
 local NumberPolicy = require("core.text.engine.number_policy")
@@ -230,7 +231,7 @@ function M.sha256(path, options, callback)
 		return false
 	end
 
-	local spawn_ok, process, pid, spawn_error = pcall(luv.spawn, "sha256sum", {
+	local spawn_ok, process, pid, spawn_error = pcall(luv.spawn, (SystemCommands.resolve("sha256sum")), {
 		args = argv,
 		stdio = { nil, request.stdout, request.stderr },
 		detached = true,

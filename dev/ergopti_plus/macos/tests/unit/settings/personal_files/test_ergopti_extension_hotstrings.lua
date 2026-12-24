@@ -17,10 +17,19 @@ local Packs     = require("hotstrings.engine.catalogue.extension_packs")
 local TomlCodec = require("core.text.engine.toml_codec.codec")
 local Json = require("core.text.engine.json")
 
---- The repository's static folder, from this driver's shared tree.
+--- The app folder, parent of this driver's tree.
 --- @return string
-local function static_dir()
-	return helpers.driver_root() .. "../.."
+local function app_dir()
+	return helpers.driver_root() .. ".."
+end
+
+--- The layout registry folder the app ships, from the paths manifest.
+local REGISTRY = require("core.text.engine.repo_paths").ids["layouts.registry"]
+
+--- The registry folder, absolute, with a trailing slash.
+--- @return string
+local function registry_dir()
+	return helpers.driver_root() .. require("core.text.engine.repo_root").from_tree(REGISTRY) .. "/"
 end
 
 --- Real-filesystem scanner collaborators: sorted children of one kind.
@@ -51,13 +60,12 @@ end
 --- @param with_ergopti boolean
 --- @return table
 local function roots(with_ergopti)
-	local static = static_dir()
-	local out = { static .. "/ergopti_plus/extensions" }
+	local out = { app_dir() .. "/extensions" }
 	if with_ergopti then
 		local LayoutRegistry = require("layouts.engine.registry.registry")
 		out[#out + 1] = LayoutRegistry.shipped_extension_root({
 			settings = { ergopti_family = "ergopti" },
-			bundled_dir = static .. "/layouts/registry/",
+			bundled_dir = registry_dir(),
 			exists = function(path)
 				local fh = io.open(path, "r")
 				if fh then fh:close() end
@@ -72,7 +80,7 @@ end
 --- its file rather than through the discovery the tests compare them with.
 --- @return table counts all, whole (no section list) and per category.
 local function manifest_bindings()
-	local fh = assert(io.open(static_dir() .. "/layouts/registry/ergopti/manifest.toml", "r"))
+	local fh = assert(io.open(registry_dir() .. "ergopti/manifest.toml", "r"))
 	local document = TomlCodec.decode(fh:read("*a"))
 	fh:close()
 	local bindings = document.extension and document.extension.hotstring_bindings
@@ -114,8 +122,8 @@ helpers.describe("Ergopti extension hotstrings: shipped with the app", function(
 		helpers.assert_eq(#ergopti.toml_files, 0, "none of its files becomes an ext: category")
 		local sfbs = Packs.route("sfbsreduction", nil)
 		local rolls = Packs.route("rolls", nil)
-		helpers.assert_true(sfbs:find("/layouts/registry/ergopti/hotstrings/sfbsreduction.toml", 1, true) ~= nil, sfbs)
-		helpers.assert_true(rolls:find("/layouts/registry/ergopti/hotstrings/rolls.toml", 1, true) ~= nil, rolls)
+		helpers.assert_true(sfbs:find("/" .. REGISTRY .. "/ergopti/hotstrings/sfbsreduction.toml", 1, true) ~= nil, sfbs)
+		helpers.assert_true(rolls:find("/" .. REGISTRY .. "/ergopti/hotstrings/rolls.toml", 1, true) ~= nil, rolls)
 		local magickey, sources = Packs.route("magickey", "/bundled/magickey.toml")
 		helpers.assert_eq(magickey, "/bundled/magickey.toml", "the magic key keeps its bundled file")
 		helpers.assert_eq(#sources, bindings.category.magickey)
@@ -168,7 +176,7 @@ helpers.describe("Ergopti extension hotstrings: shipped with the app", function(
 		helpers.assert_eq(without_fixes, others)
 		helpers.assert_eq(#sources, 1, "the extension supplies the repeat corrections a user's copy lacks")
 		helpers.assert_eq(sources[1].sections, { "repeat_corrections" })
-		helpers.assert_true(shipped:find("/layouts/registry/ergopti/hotstrings/rolls.toml", 1, true) ~= nil,
+		helpers.assert_true(shipped:find("/" .. REGISTRY .. "/ergopti/hotstrings/rolls.toml", 1, true) ~= nil,
 			"the driver's own file still yields to the extension")
 
 		-- The boot hands every file of the configured folder over as the user's copy.
@@ -183,7 +191,7 @@ helpers.describe("Ergopti extension hotstrings: shipped with the app", function(
 	helpers.it("(ergopti-hotstrings-ext) keeps the repeat corrections row in the settings window", function()
 		Packs._reset()
 		Packs.discover(roots(true), real_io())
-		local magickey = static_dir() .. "/ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml"
+		local magickey = app_dir() .. "/_shared/hotstrings/data/catalogue/magickey.toml"
 		package.loaded["core.fs.adapters.file_system"] = require("tests.support.file_system_write_stub")
 		local function sections_of(with_resolver)
 			package.loaded["hotstrings.engine.catalogue.config"] = nil
@@ -211,13 +219,15 @@ helpers.describe("Ergopti extension hotstrings: shipped with the app", function(
 		Packs._reset()
 
 		helpers.assert_eq(names, { "repeat_corrections", "text_expansion_brands", "text_expansion_git",
-			"text_expansion_symbols", "text_expansion_symbols_typst" },
+			"text_expansion_symbols", "text_expansion_symbols_typst", "text_expansion_emoji_shortcodes",
+			"text_expansion_superscripts" },
 			"the section the extension binds keeps the place the magic key's order gives it")
 		helpers.assert_eq(type(descriptions.repeat_corrections), "table",
 			"with the localized description of the extension's file, not its raw id")
 		helpers.assert_true(tostring(descriptions.repeat_corrections.en):find("(ê→u)", 1, true) ~= nil)
 		helpers.assert_eq(without, { "text_expansion_brands", "text_expansion_git", "text_expansion_symbols",
-			"text_expansion_symbols_typst" },
+			"text_expansion_symbols_typst", "text_expansion_emoji_shortcodes",
+			"text_expansion_superscripts" },
 			"the magic key's own file no longer carries it")
 
 		local boot = helpers.read_driver_source("local function is_user_hotstrings_copy(path)")
@@ -240,7 +250,7 @@ end)
 --- The independent pre-move reference shared by all three native suites.
 --- @return table
 local function distance_reference()
-	local path = static_dir() .. "/ergopti_plus/_shared/tests/corpus/hotstrings/distance_reduction_entries.json"
+	local path = app_dir() .. "/_shared/tests/corpus/hotstrings/distance_reduction_entries.json"
 	local fh = assert(io.open(path, "r"))
 	local reference = Json.decode(fh:read("*a"))
 	fh:close()
@@ -253,7 +263,7 @@ helpers.describe("Ergopti extension distance reduction", function()
 		Packs.discover(roots(true), real_io())
 		local path = Packs.route("distancesreduction", nil)
 		helpers.assert_true(type(path) == "string", "Ergopti owns the historical category")
-		helpers.assert_true(path:find("/layouts/registry/ergopti/hotstrings/distancesreduction.toml", 1, true) ~= nil)
+		helpers.assert_true(path:find("/" .. REGISTRY .. "/ergopti/hotstrings/distancesreduction.toml", 1, true) ~= nil)
 		local reference = distance_reference()
 		helpers.assert_eq(#reference.entries, 102)
 		local document = TomlCodec.decode(assert(real_io().read_file(path)))
@@ -274,7 +284,7 @@ helpers.describe("Ergopti extension distance reduction", function()
 			helpers.assert_eq(found.is_case_sensitive_strict == true, row.is_case_sensitive_strict == true,
 				row.trigger .. "/is_case_sensitive_strict")
 		end
-		helpers.assert_nil(real_io().read_file(static_dir() .. "/ergopti_plus/_shared/hotstrings/data/catalogue/distancesreduction.toml"))
+		helpers.assert_nil(real_io().read_file(app_dir() .. "/_shared/hotstrings/data/catalogue/distancesreduction.toml"))
 		local user = os.tmpname()
 		local fh = assert(io.open(user, "w"))
 		fh:write('[[mine]]\n"qa" = { output = "user" }\n')
@@ -399,7 +409,7 @@ helpers.describe("Ergopti suffix and native-feature relocation", function()
 			helpers.assert_true(Storage.set(require("hotstrings.engine.expander.section_keys").current("french_distancesreduction", "suffixes_a"), false))
 			helpers.assert_true(Registry.reload_toml("french_distancesreduction", path))
 			for _, mapping in ipairs(state.mappings) do helpers.assert_true(mapping.group ~= "french_distancesreduction") end
-			local common = static_dir() .. "/ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml"
+			local common = app_dir() .. "/_shared/hotstrings/data/catalogue/magickey.toml"
 			local _, sources = Packs.route("magickey", common)
 			helpers.assert_eq(#sources, 1, "no replacement source is bound any more")
 			helpers.assert_eq(sources[1].sections, { "repeat_corrections" })

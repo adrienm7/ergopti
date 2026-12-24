@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/corpus/test_corpus_keystats_aggregation.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/corpus/test_corpus_keystats_aggregation.ahk
 
 ; ==============================================================================
 ; MODULE: Keystats Aggregation Corpus Consumer (AHK)

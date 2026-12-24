@@ -55,13 +55,17 @@ local Migration = require("tap_hold.engine.migration")
 local ConfigKeys = require("settings.engine.keys")
 local LoneTap = require("tap_hold.engine.lone_tap")
 local ValueCheck = require("settings.engine.value_check")
+local DanceConfig = require("tap_hold.engine.dance_config")
+local KeyboardsApart = require("tap_hold.engine.keyboards_apart")
+
+local function translate(key) return require("core.i18n.engine.i18n").get(key) end
 
 -- The shared value schema declarations of the global and per-key delays.
 local GLOBAL_DELAY_KEY = ValueCheck.KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS
 local KEY_DELAY_KEY = ValueCheck.KEY.TAP_HOLD_KEYS_ANY_TIME_ACTIVATION_SECONDS
 
 local LOG = "tap_hold.engine.loader"
-local TIME_FIELD = require("settings.engine.keys").LEAF.TIME_ACTIVATION_SECONDS
+local TIME_FIELD = ConfigKeys.LEAF.TIME_ACTIVATION_SECONDS
 
 -- The global default: the timing registry's. The bounds of
 -- time_activation_seconds are the shared value schema's, pinned to the
@@ -95,7 +99,8 @@ local STRING_FIELDS = { "tap_action", "hold_modifier", "hold_layer" }
 -- delay of the key's own is checked apart: the global delay is no key's setting.
 local BEHAVIOUR_FIELDS = { "tap_action", "hold_modifier", "hold_layer" }
 
--- Every field a tap-hold key has (the writer's OWNED_KEY_FIELDS).
+-- Every field a tap-hold key has (the writer's OWNED_KEY_FIELDS); the tap-dance
+-- fields join them in M.tap_dance_fields().
 local KEY_FIELDS = {
 	tap_action = true, hold_modifier = true, hold_layer = true, enabled = true, time_activation_seconds = true,
 }
@@ -110,19 +115,52 @@ local CONFIG_OWNED_FIELDS = { "enabled", LONE_TAP_FIELD, ONE_SHOT_TIMEOUT_FIELD 
 -- key on the PC key at its position (maintainer decision TCL-004).
 local shared_spec = nil
 
+--- Reads one shipped file whole; path is relative to the shared root.
+local function read_shared(path)
+	local text, status = Writer.read_classified(require("core.fs.engine.paths").shared(path))
+	return status == "ok" and type(text) == "string" and text or error("shared tap-hold file unreadable: " .. path, 0)
+end
+
 --- The shared file's spec (_shared/tap_hold/data/shared_file.toml).
 --- @return table See tap_hold.shared_file.parse_spec.
 local function shared_file_spec()
-	if shared_spec == nil then
-		local path = require("core.fs.engine.paths").shared("tap_hold/data/shared_file.toml")
-		local text, status = Writer.read_classified(path)
-		if status ~= "ok" or type(text) ~= "string" then
-			error("the shared tap-hold file spec is unreadable: " .. tostring(path), 0)
-		end
-		shared_spec = require("tap_hold.engine.shared_file").parse_spec(TomlCodec.decode(text))
-	end
+	shared_spec = shared_spec
+		or require("tap_hold.engine.shared_file").parse_spec(TomlCodec.decode(read_shared("tap_hold/data/shared_file.toml")))
 	return shared_spec
 end
+
+-- The tap-dance field lists, read once from the shared spec.
+local dance_fields = nil
+
+--- The tap-dance fields of a key, derived from the shared maximum
+--- (tap_dance_fields.lua): `taps[n]` and `holds[n]` name the fields of count n,
+--- `all` lists them. The first call also admits them as key fields and
+--- behaviour fields.
+--- @return table See tap_hold.engine.tap_dance_fields M.parse.
+function M.tap_dance_fields()
+	if dance_fields == nil then
+		dance_fields = shared_file_spec().tap_dance
+		for _, field in ipairs(dance_fields.all) do
+			KEY_FIELDS[field] = true
+			BEHAVIOUR_FIELDS[#BEHAVIOUR_FIELDS + 1] = field
+		end
+	end
+	return dance_fields
+end
+
+--- Tells the user that a hold_modifier of their file names no modifier. The
+--- outdated-entry warning reached only the log: a tester who wrote the menu's
+--- French label ("Maj") for AltGr's hold saw it do nothing and no reason
+--- anywhere (field report 2026-12-15). The Windows loader tells the same notice
+--- (_TapHoldReportUnknownHold). Replaced in tests.
+--- @param key_id string Tap-hold key id, e.g. "alt_gr".
+--- @param value string The refused value, as written.
+function M.notify_unknown_hold(key_id, value)
+	require("tap_hold.engine.unknown_hold_notice").notify(key_id, value, "linux", { level = "warning" }, Logger, LOG)
+end
+
+-- The key and value pairs already told, so a reload does not tell them again.
+local told_unknown_holds = {}
 
 --- Reads and decodes one TOML file.
 --- @param path string
@@ -154,19 +192,20 @@ local HOLD_FIELDS = {
 --- warned once, naming the file, never an ERROR. The same value in the shipped
 --- defaults is a shipped-data bug, and stays an ERROR.
 --- @param key_id string
+--- @param key_path table Where the user's file keeps the key.
 --- @param fields table
 --- @param hold_picker table|nil The shared `[tap_hold.hold_picker]` catalogue.
 --- @param origin function origin(field) -> the file the field's value came
 ---   from, and whether that file is the user's.
 --- @param global_seconds number The delay of a key that has none of its own.
 --- @return table
-local function validated(key_id, fields, hold_picker, origin, global_seconds)
+local function validated(key_id, key_path, fields, hold_picker, origin, global_seconds)
 	local key = {}
 	for field, value in pairs(fields) do key[field] = value end
 	local function outdated(field, detail)
 		local file, from_user = origin(field)
 		if from_user then
-			Outdated.report_in_file(file, { "tap_hold", "keys", key_id, field }, detail)
+			Outdated.report_in_file(file, KeyboardsApart.path_to(key_path, field), detail)
 		else
 			Logger.error(LOG, "Shipped tap-hold defaults '%s': [tap_hold.keys.%s] %s — %s.", file, key_id, field, detail)
 		end
@@ -194,10 +233,18 @@ local function validated(key_id, fields, hold_picker, origin, global_seconds)
 				-- (_TapHold_ParseFileInto): the key keeps its tap, so a
 				-- CapsLock with a mistyped hold still types Enter.
 				outdated(field, string.format("'%s': %s; the key keeps its tap and holds nothing", key[field], err))
+				local _, from_user = origin(field)
+				local told = key_id .. "|" .. key[field]
+				if field == "hold_modifier" and from_user and not told_unknown_holds[told]
+						and not HoldOptions.holds_mac_modifier(shared_file_spec(), key[field], hold_picker) then
+					told_unknown_holds[told] = true
+					M.notify_unknown_hold(key_id, key[field])
+				end
 				key[field] = nil
 			end
 		end
 	end
+	DanceConfig.validate(key, M.tap_dance_fields(), hold_picker, outdated)
 	if key.enabled ~= nil and type(key.enabled) ~= "boolean" then
 		outdated("enabled", "it must be true or false; the key is disabled")
 		key.enabled = false
@@ -305,6 +352,7 @@ end
 --- @return table Same shape as M.load(), plus `user_fields`: key id -> the
 ---   fields the user file sets.
 function M.load_document(defaults_path, user, user_err, user_path, shapes, config, config_path)
+	M.tap_dance_fields()
 	assert(shapes == nil or (type(shapes) == "table" and type(shapes.arrays) == "table"
 		and shapes.document == user), "tap-hold shape receipt belongs to another document")
 	local defaults = read_defaults(defaults_path)
@@ -442,6 +490,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 			user_fields[key_id] = {}
 			-- A modifier hold and a layer hold exclude each other: the user's
 			-- choice of one drops the default's other.
+			DanceConfig.drop_inherited(merged, override, M.tap_dance_fields(), STRING_FIELDS)
 			if override.hold_modifier ~= nil then merged.hold_layer = nil end
 			if override.hold_layer ~= nil then merged.hold_modifier = nil end
 			for field, value in pairs(override) do
@@ -452,6 +501,8 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 					-- The shared file's macOS-only hold (_shared/tap_hold/data/SCHEMA.md).
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, field },
 						"a macOS hold action; the key keeps its tap and holds nothing here")
+				elseif DanceConfig.refuses(user_file, key_id, field, M.tap_dance_fields(), translate) then
+					-- Told: a count no dance has.
 				else
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, tostring(field) },
 						"no tap-hold key has this field")
@@ -476,13 +527,16 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 	end
 	for key_id, fields in pairs(keys) do
 		local set_by_user = user_fields[key_id] or {}
-		keys[key_id] = validated(key_id, fields, hold_picker, function(field)
+		keys[key_id] = validated(key_id, { "tap_hold", "keys", key_id }, fields, hold_picker, function(field)
 			if set_by_user[field] then return user_file, true end
 			return defaults_path, false
 		end, global_seconds)
+		DanceConfig.warn_if_risky(user_file, key_id, keys[key_id], M.tap_dance_fields(), translate)
 	end
 
 	return {
+		keyboards = KeyboardsApart.read(user, shapes, user_file, { fields = KEY_FIELDS, validated = validated,
+			hold_picker = hold_picker, global_seconds = global_seconds, dance_fields = dance_fields, translate = translate, read_shared = read_shared }),
 		enabled = global.enabled == true or (global.enabled == nil and Manifest.default_for(ConfigKeys.KEY.TAP_HOLDS_ENABLED)),
 		keys = keys,
 		global_seconds = global_seconds,
@@ -495,6 +549,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 		hold_picker = hold_picker,
 		roll_keys = roll_keys,
 		catalog = catalog,
+		tap_dance_fields = M.tap_dance_fields(),
 	}
 end
 

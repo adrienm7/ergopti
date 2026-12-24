@@ -37,14 +37,11 @@ _KSD_ChildSource(Network := false) {
 	Flush := _DriverFuncBody("KL_FlushBuffer")
 	AssertTrue(RegExMatch(Flush, "^KL_FlushBuffer\(") > 0)
 	Source .= RegExReplace(Flush, "^KL_FlushBuffer", "_KSD_NativeFlush") . "`n"
-	; KL_AppendLog and the hook sources ask the capture gate (Suspend or the
-	; metrics pause) that the collection module owns.
-	GateOwner := _DriverProductionFileForSymbol("KL_CaptureHeld", _DriverDir)
-	AssertTrue(RegExMatch(FileRead(GateOwner, "UTF-8"), "ms)^class KLCollection \{.*?^\}", &GateClass) > 0,
-		"The child must use the actual capture gate class KLCollection")
-	Source .= GateClass[0] . "`n" . _DriverFuncBody("KL_CaptureHeld") . "`n"
+	; KL_AppendLog and the hook sources ask the capture gate (Suspend) that the
+	; collection module owns.
+	Source .= _DriverFuncBody("KL_CaptureHeld") . "`n"
 	if Network {
-		for Symbol in ["CryptoSha256", "NI_GetWifiSnapshot"] {
+		for Symbol in ["CryptoSha256", "NI_GetWifiSnapshot", "NI_CollectWifiSnapshot"] {
 			Owner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 			AssertTrue(Owner != "")
 			Source .= "#Include " . Owner . "`n"
@@ -87,7 +84,7 @@ _KSD_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

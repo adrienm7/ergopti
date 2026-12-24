@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/desktop/run_take_note.sh
+# apps/ergoptia/src/linux/tests/hardware/desktop/run_take_note.sh
 #
 # Container proof of TODO « Daily notes » on Linux: the catalogue action
 # `take_note` runs through the gesture manager's executor with the real
@@ -34,7 +34,9 @@ mkdir -p "${XDG_DATA_DIRS}/applications" "${XDG_CONFIG_DIRS}"
 FAILURES=0
 NOTICES="${DESKTOP_HOME}/notifications.jsonl"
 EDITOR_LOG="${DESKTOP_HOME}/editor.log"
-NOTE="${XDG_DATA_HOME}/ergopti/notes/Notes_$(date +%d_%m_%Y).txt"
+# The application folder under XDG_DATA_HOME, from the generated app_dirs table.
+APP_FOLDER="$(luajit -e 'package.path = "../_shared/?.lua;" .. package.path; io.write(require("core.fs.engine.app_dirs").linux.folder_name)')"
+NOTE="${XDG_DATA_HOME}/${APP_FOLDER}/notes/Notes_$(date +%d_%m_%Y).txt"
 
 check() {
 	if [ "$1" = 0 ]; then echo "  PASS $2"; else echo "  FAIL $2"; FAILURES=$((FAILURES + 1)); fi

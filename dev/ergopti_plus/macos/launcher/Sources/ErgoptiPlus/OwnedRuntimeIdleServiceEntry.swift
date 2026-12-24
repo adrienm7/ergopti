@@ -23,7 +23,7 @@ enum OwnedRuntimeIdleServiceEntry {
 		guard let publication = OwnedRuntimeFirstInstallOwner.acquire() else { return .refused }
 		let done = DispatchSemaphore(value: 0)
 		var result: Result = .cleanupPending
-		DispatchQueue(label: "com.ergoptiplus.runtime.idle-service-install", qos: .userInitiated).async {
+		DispatchQueue(label: Identifiers.ServiceLabels.macosCore + ".idle-service-install", qos: .userInitiated).async {
 			defer { done.signal() }
 			var step = "publish"
 			do {

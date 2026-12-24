@@ -133,7 +133,7 @@ Test("screen vision: the queue is polled only while a call waits (screen-vision-
 
 ; Every capture of a session stayed in the queue, and the queue folder itself
 ; outlived the driver: a long anti-sleep workflow left 314,702 files (16.2 GB)
-; under %LOCALAPPDATA%\Ergopti (issue #112).
+; under %LOCALAPPDATA%\<app folder> (issue #112).
 _TSV_CapturesAreBounded() {
 	Queue := _TSV_Start()
 	try {

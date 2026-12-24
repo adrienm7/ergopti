@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_changelog_subscribe_channel.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_changelog_subscribe_channel.ahk
 
 ; ==============================================================================
 ; MODULE: Changelog Subscription Bridge Tests

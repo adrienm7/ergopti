@@ -4,10 +4,12 @@
 --- MODULE: Legacy Folder Migration (Linux)
 --- DESCRIPTION:
 --- Replays the shared migration contract, then runs the Linux plan over an
---- in-memory home: the config, state and data folders of the old name merge
---- into the ergopti folder of the same XDG base, a clashing entry goes to the
---- backup folder of that base, the cache folder is created and the daemon runs
---- it before its logger.
+--- in-memory home, every old name taken from the generated former names
+--- (products.json app.former, newest first): the folders of an old name merge
+--- into the application folder of the same XDG base, a clashing entry goes to
+--- the backup folder of that base (the newer old folder winning), a refused
+--- move is a failure, a custom logs folder is kept, the cache folder is created
+--- and the daemon runs it before its logger.
 --- Nothing here touches a real user folder.
 --- ==============================================================================
 
@@ -18,7 +20,9 @@ local AppDirs = require("core.fs.engine.app_dirs")
 
 Contract.run(helpers, helpers.driver_root() .. "/../_shared")
 
-local LEGACY = AppDirs.migration.linux.legacy_folder
+-- The oldest and the newest former folder names (products.json app.former).
+local FORMER = AppDirs.migration.former_linux
+local LEGACY, NEWEST = FORMER[#FORMER], FORMER[1]
 local NAME = AppDirs.linux.folder_name
 
 --- Config paths over a fixed fake home.
@@ -26,6 +30,7 @@ local fake_paths = {
 	config_home = function() return "/home/u/.config" end,
 	state_home = function() return "/home/u/.local/state" end,
 	data_home = function() return "/home/u/.local/share" end,
+	cache_home = function() return "/home/u/.cache" end,
 	cache = function() return "/home/u/.cache/" .. NAME end,
 }
 
@@ -54,7 +59,7 @@ local function write(path, text)
 end
 
 helpers.describe("Linux legacy folder migration", function()
-	helpers.it("merges each XDG base's old folder into its ergopti folder (legacy-folder-migration-linux)", function()
+	helpers.it("merges each XDG base's old folder into its application folder (legacy-folder-migration-linux)", function()
 		local ports, snapshot = Contract.memory_ports({
 			"/home/u/.config/" .. LEGACY .. "/",
 			"/home/u/.local/state/" .. LEGACY .. "/",
@@ -197,6 +202,7 @@ helpers.describe("Linux legacy folder migration", function()
 				config_home = function() return base end,
 				state_home = function() return dir .. "/state" end,
 				data_home = function() return dir .. "/data" end,
+				cache_home = function() return dir .. "/cache" end,
 				cache = function() return dir .. "/cache/" .. NAME end,
 			}
 			for _ = 1, 2 do
@@ -245,49 +251,162 @@ helpers.describe("Linux legacy folder migration", function()
 		helpers.assert_true(logged:find("paths.toml", 1, true) == nil, "naming the Linux locator, not paths.toml")
 	end)
 
-	helpers.it("renames a custom logs folder named like the old folder and moves its logs (legacy-folder-migration-linux-custom-logs)",
+	-- Decided by the agent, 2026-12-16 (coordinator): a logs setting outside the
+	-- old folders is the user's even when its last name is an old folder name;
+	-- the resolver uses it as it is, with no application folder inside it.
+	helpers.it("keeps a custom logs folder named like an old folder (legacy-folder-migration-linux-custom-logs)",
 		function()
-		local function storage(values, accepts)
-			return {
+		for _, old in ipairs(AppDirs.migration.former_linux) do
+			local values = { [AppDirs.linux_storage_key] = "/data/" .. old }
+			local ports, snapshot = Contract.memory_ports({ "/data/" .. old .. "/a.log" })
+			local report = Migration.run({ config_paths = fake_paths, ports = ports, storage = {
 				get = function(key, default) local value = values[key]; if value == nil then return default end; return value end,
-				set = function(key, value) if not accepts then return false end; values[key] = value; return true end,
-			}
+				set = function() error("a custom logs folder must not be stored") end,
+			} })
+			helpers.assert_eq(values[AppDirs.linux_storage_key], "/data/" .. old, old)
+			helpers.assert_true(table.concat(snapshot(), " "):find("/data/" .. old .. "/a.log", 1, true) ~= nil,
+				"its logs stay: " .. old)
+			helpers.assert_eq(#report.relocated + #report.moved, 0, old)
+			helpers.assert_eq(require("settings.engine.paths").normalize_logs_dir("/data/" .. old), "/data/" .. old,
+				"the resolver uses it as it is: " .. old)
 		end
-		for _, value in ipairs({ "/data/" .. LEGACY, "/data/" .. LEGACY .. "/" .. NAME, "/data/" .. LEGACY .. "/" }) do
-			local values = { [AppDirs.linux_storage_key] = value }
-			local ports, snapshot = Contract.memory_ports({
-				"/data/" .. LEGACY .. "/" .. NAME .. "/Ergoptia_2026-11-05.log",
-				"/data/" .. LEGACY .. "/notes.txt",
-			})
-			local report = Migration.run({ config_paths = fake_paths, ports = ports, storage = storage(values, true) })
-			local after = " " .. table.concat(snapshot(), " ") .. " "
-			helpers.assert_eq(values[AppDirs.linux_storage_key], "/data/" .. NAME, value)
-			helpers.assert_true(after:find(" /data/" .. NAME .. "/Ergoptia_2026-11-05.log ", 1, true) ~= nil,
-				"the logs follow: " .. after)
-			helpers.assert_true(after:find(" /data/" .. LEGACY .. "/notes.txt ", 1, true) ~= nil, "the user's files stay")
-			helpers.assert_eq(#report.relocated, 1)
-		end
-		-- A refused setting moves nothing.
-		local values = { [AppDirs.linux_storage_key] = "/data/" .. LEGACY }
-		local ports, snapshot = Contract.memory_ports({ "/data/" .. LEGACY .. "/" .. NAME .. "/a.log" })
-		local report = Migration.run({ config_paths = fake_paths, ports = ports, storage = storage(values, false) })
-		helpers.assert_eq(values[AppDirs.linux_storage_key], "/data/" .. LEGACY)
-		helpers.assert_true(table.concat(snapshot(), " "):find("/data/" .. LEGACY .. "/" .. NAME .. "/a.log", 1, true) ~= nil)
-		helpers.assert_eq(report.kept[#report.kept].reason, "refused")
+		helpers.assert_eq(require("settings.engine.paths").normalize_logs_dir("/data/logs"), "/data/logs/" .. NAME,
+			"any other folder still gets the application folder")
 	end)
 
-	helpers.it("keeps any other custom logs folder (legacy-folder-migration-linux-custom-kept)", function()
-		for _, value in ipairs({ "/data/logs", "/data/logs/" .. NAME, "/data/" .. LEGACY .. "_old", "/data/" .. LEGACY .. "/sub",
-			LEGACY, "" }) do
-			helpers.assert_nil(Migration.custom_legacy_logs(value), value)
+	-- Maintainer decision 2026-12-16: the newer old folder wins over an older one.
+	helpers.it("merges the newer old folder first, the older clash to the backup (legacy-folder-migration-linux-newest-wins)",
+		function()
+		local ports, snapshot = Contract.memory_ports({
+			"/home/u/.config/" .. NEWEST .. "/storage.json",
+			"/home/u/.config/" .. LEGACY .. "/storage.json",
+			"/home/u/.config/" .. LEGACY .. "/api_keys.json",
+		})
+		local report = Migration.run({ config_paths = fake_paths, ports = ports,
+			storage = { get = function(_, default) return default end, set = function() return true end } })
+		local after = " " .. table.concat(snapshot(), " ") .. " "
+		helpers.assert_eq(report.moved[1].from, "/home/u/.config/" .. NEWEST .. "/storage.json", "the newer moves first")
+		helpers.assert_true(after:find(" /home/u/.config/" .. NAME .. "/" .. AppDirs.migration.backup_folder .. "/"
+			.. LEGACY .. "/storage.json ", 1, true) ~= nil, "the older clash is in the backup: " .. after)
+		helpers.assert_true(after:find(" /home/u/.config/" .. NAME .. "/api_keys.json ", 1, true) ~= nil,
+			"a free older entry moves")
+		helpers.assert_eq(#report.failures, 0, "a clash is no failure")
+	end)
+
+	--- Memory ports that also hold file contents, moved with their folder.
+	local function ports_with_files(tree, files)
+		local ports, snapshot = Contract.memory_ports(tree)
+		ports.read = function(path) return files[path] end
+		ports.write = function(path, text)
+			if ports.refuse_write and ports.refuse_write(path) then return false end
+			files[path] = text
+			return true
 		end
-		local values = { [AppDirs.linux_storage_key] = "/data/logs/" .. NAME }
-		local ports = Contract.memory_ports({ "/data/logs/" .. NAME .. "/a.log" })
-		Migration.run({ config_paths = fake_paths, ports = ports, storage = {
-			get = function(key, default) return values[key] or default end,
-			set = function() error("an unrelated custom folder must not be stored") end,
-		} })
-		helpers.assert_eq(values[AppDirs.linux_storage_key], "/data/logs/" .. NAME)
+		local rename = ports.rename
+		ports.rename = function(from, to)
+			local ok, why = rename(from, to)
+			if ok then
+				local moved = {}
+				for path, text in pairs(files) do
+					if path == from or path:sub(1, #from + 1) == from .. "/" then moved[path] = text end
+				end
+				for path, text in pairs(moved) do
+					files[path] = nil
+					files[to .. path:sub(#from + 1)] = text
+				end
+			end
+			return ok, why
+		end
+		return ports, snapshot
+	end
+
+	local CATALOGUE = { profile_folder = "clones", window_class_prefix = "app-clone-" }
+	local DATA = "/home/u/.local/share"
+	local APPS = DATA .. "/applications"
+
+	--- One clone of an old data folder: its launcher and its desktop entry.
+	local function clone_files(legacy, id, files, tree)
+		local root = DATA .. "/" .. legacy .. "/" .. CATALOGUE.profile_folder .. "/" .. id
+		tree[#tree + 1] = root .. "/launch.sh"
+		tree[#tree + 1] = root .. "/profile/state"
+		tree[#tree + 1] = APPS .. "/" .. CATALOGUE.window_class_prefix .. id .. ".desktop"
+		files[root .. "/launch.sh"] = "#!/bin/sh\nexec 'browser' '--user-data-dir=" .. root .. "/profile' \"$@\"\n"
+		files[APPS .. "/" .. CATALOGUE.window_class_prefix .. id .. ".desktop"] =
+			"[Desktop Entry]\nExec=\"/bin/sh\" \"" .. root .. "/launch.sh\" %U\n"
+		return root
+	end
+
+	local STORAGE = { get = function(_, default) return default end, set = function() return true end }
+
+	-- Maintainer decision 2026-12-17: the clones move with their shortcuts.
+	helpers.it("moves App Cloner clones and points their shortcuts at them (legacy-folder-migration-linux-cloner)",
+		function()
+		local files, tree = {}, { DATA .. "/" .. NEWEST .. "/metrics/day.bin" }
+		local old = clone_files(NEWEST, "chat", files, tree)
+		local ports, snapshot = ports_with_files(tree, files)
+		local report = Migration.run({ config_paths = fake_paths, ports = ports, storage = STORAGE,
+			cloner_catalogue = CATALOGUE })
+		local new = DATA .. "/" .. NAME .. "/" .. CATALOGUE.profile_folder .. "/chat"
+		local after = " " .. table.concat(snapshot(), " ") .. " "
+		helpers.assert_true(after:find(" " .. new .. "/profile/state ", 1, true) ~= nil, "the profile moved: " .. after)
+		helpers.assert_true(after:find(" " .. DATA .. "/" .. NEWEST .. "/", 1, true) == nil, "no old folder is left")
+		helpers.assert_true(files[new .. "/launch.sh"]:find(new .. "/profile", 1, true) ~= nil, "the launcher follows")
+		helpers.assert_true(files[new .. "/launch.sh"]:find(old, 1, true) == nil, "and names the old folder no more")
+		local entry = files[APPS .. "/" .. CATALOGUE.window_class_prefix .. "chat.desktop"]
+		helpers.assert_true(entry:find(new .. "/launch.sh", 1, true) ~= nil, "the desktop entry follows: " .. entry)
+		helpers.assert_eq(#report.clones_kept, 0)
+		helpers.assert_eq(#report.failures, 0)
+	end)
+
+	helpers.it("leaves a clone whose shortcut cannot be rewritten, with a localized warning (legacy-folder-migration-linux-cloner-kept)",
+		function()
+		local files, tree = {}, {}
+		local old = clone_files(NEWEST, "mail", files, tree)
+		local ports, snapshot = ports_with_files(tree, files)
+		ports.refuse_write = function(path) return path:find("%.desktop$") ~= nil end
+		local report = Migration.run({ config_paths = fake_paths, ports = ports, storage = STORAGE,
+			cloner_catalogue = CATALOGUE })
+		local after = " " .. table.concat(snapshot(), " ") .. " "
+		helpers.assert_true(after:find(" " .. old .. "/profile/state ", 1, true) ~= nil, "the clone stays where its shortcut points")
+		helpers.assert_true(files[old .. "/launch.sh"]:find(old .. "/profile", 1, true) ~= nil, "its launcher is restored")
+		helpers.assert_eq(#report.clones_kept, 1)
+		helpers.assert_eq(#report.failures, 0, "a kept clone does not stop the daemon")
+		local sent = {}
+		Migration.notify_clones_kept(report, function(text) sent[#sent + 1] = text end)
+		helpers.assert_eq(#sent, 1)
+		helpers.assert_true(sent[1]:find(old, 1, true) ~= nil and sent[1]:find("apps.cloner", 1, true) == nil,
+			"the warning is translated and names the clone: " .. sent[1])
+	end)
+
+	helpers.it("keeps the newer clone when two former folders hold the same one (legacy-folder-migration-linux-cloner-newest)",
+		function()
+		local files, tree = {}, {}
+		clone_files(NEWEST, "work", files, tree)
+		local older = DATA .. "/" .. LEGACY .. "/" .. CATALOGUE.profile_folder .. "/work"
+		tree[#tree + 1] = older .. "/launch.sh"
+		files[older .. "/launch.sh"] = "#!/bin/sh\nexec 'old'\n"
+		local ports, snapshot = ports_with_files(tree, files)
+		local report = Migration.run({ config_paths = fake_paths, ports = ports, storage = STORAGE,
+			cloner_catalogue = CATALOGUE })
+		local new = DATA .. "/" .. NAME .. "/" .. CATALOGUE.profile_folder .. "/work"
+		helpers.assert_true(files[new .. "/launch.sh"]:find("user-data-dir", 1, true) ~= nil, "the newer clone wins")
+		local after = " " .. table.concat(snapshot(), " ") .. " "
+		helpers.assert_true(after:find("/" .. AppDirs.migration.backup_folder .. "/" .. LEGACY .. "/"
+			.. CATALOGUE.profile_folder .. "/work/launch.sh ", 1, true) ~= nil, "the older one is in the backup: " .. after)
+		helpers.assert_eq(#report.failures, 0)
+	end)
+
+	helpers.it("names a refused move as a failure that stops the daemon (legacy-folder-migration-linux-fail-fast)",
+		function()
+		local ports = Contract.memory_ports({ "/home/u/.local/state/" .. NEWEST .. "/logs/a.log" })
+		ports.rename = function() return nil, "Device or resource busy" end
+		local report = Migration.run({ config_paths = fake_paths, ports = ports,
+			storage = { get = function(_, default) return default end, set = function() return true end } })
+		helpers.assert_eq(#report.failures, 1, "the refused rename is a failure")
+		helpers.assert_eq(report.failures[1].from, "/home/u/.local/state/" .. NEWEST .. "/logs")
+		local source = read(helpers.driver_root() .. "/ergopti_hotstrings.lua")
+		helpers.assert_true(source:find("legacy_folder_report.failures", 1, true) ~= nil,
+			"the daemon reads the failures before it starts")
 	end)
 
 	helpers.it("logs every move, backup and kept entry", function()
@@ -308,6 +427,29 @@ helpers.describe("Linux legacy folder migration", function()
 		helpers.assert_true(lines[1]:find("^INFO Moved legacy folder entry /a to /b") ~= nil, lines[1])
 		helpers.assert_true(lines[2]:find("^WARN Moved legacy folder entry /e to the backup /bak/e") ~= nil, lines[2])
 		helpers.assert_true(lines[3]:find("^WARN Kept legacy folder entry /c") ~= nil, lines[3])
+	end)
+
+	helpers.it("answers for a present, absent or dangling entry, and keeps a present folder, without a process (boot-probe-no-fork)", function()
+		local dir = scratch()
+		write(dir .. "/file", "x")
+		assert(require("luv").fs_symlink(dir .. "/nowhere", dir .. "/dangling"))
+		local execute, popen, started = os.execute, io.popen, 0
+		os.execute = function(...) started = started + 1; return execute(...) end
+		io.popen = function(...) started = started + 1; return popen(...) end
+		local ports = Migration.native_ports()
+		local called, answers = pcall(function()
+			return { ports.exists(dir), ports.exists(dir .. "/file"), ports.exists(dir .. "/dangling"),
+				ports.exists(dir .. "/absent"), ports.exists(dir .. "/file/below"), ports.make_dir(dir) }
+		end)
+		local before_create = started
+		local created = ports.make_dir(dir .. "/new/nested")
+		os.execute, io.popen = execute, popen
+		local exists = ports.exists(dir .. "/new/nested")
+		drop(dir)
+		assert(called, answers)
+		helpers.assert_eq(answers, { true, true, true, false, false, true })
+		helpers.assert_eq(before_create, 0, "every start asks this for each former folder before the first key is served")
+		helpers.assert_eq({ created, exists }, { true, true }, "a missing folder is still created with its parents")
 	end)
 
 	helpers.it("runs before the logger sink and the bootstrap storage (legacy-folder-migration-boot-order)", function()

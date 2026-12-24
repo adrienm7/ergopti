@@ -1,0 +1,10 @@
+{
+	"circuts": [
+		{ "id": "1", "trigger": ";addr", "keywords": ["address"], "expandedText": "12 Main Street {{flat}}", "autoExpand": true, "isEnabled": true, "isDraft": false, "caseMode": 0 },
+		{ "id": "2", "trigger": ";in3", "keywords": [], "expandedText": "On {date+3d:EEEE d MMMM} at {time:HH:mm}{cursor}", "autoExpand": true, "isEnabled": true, "isDraft": false },
+		{ "id": "3", "trigger": ";pw", "keywords": [], "expandedText": "{password:32}", "autoExpand": true, "isEnabled": true, "isDraft": false },
+		{ "id": "4", "trigger": ";up", "keywords": [], "expandedText": "{clipboard:upper} {random:1-6} {uuid}", "autoExpand": false, "isEnabled": true, "isDraft": false },
+		{ "id": "5", "trigger": ";draft", "keywords": [], "expandedText": "wip", "autoExpand": true, "isEnabled": true, "isDraft": true }
+	],
+	"settings": {}
+}

@@ -1,0 +1,46 @@
+{
+	"_description": "How every driver cuts the typing ledger into events_typing rows and what each keystroke's metadata may hold. Windows, macOS and Linux read this one rule, so a day of typing makes rows of the same shape on the three systems. A row closes after a boundary marker, when it holds max_events keystrokes, when the typing context changes (application, window, layout, day), and before a keystroke that follows idle_cut_ms or more of silence; a row holding no keystroke closes idle_cut_ms after it opened. A row is dated by its first keystroke, never by the moment it is written; a row holding no keystroke is dated when it opened. Change this file, then run npm run gen; bump format_version when a written row would read differently.",
+	"format_version": 2,
+	"idle_cut_ms": 5000,
+	"max_events": 256,
+	"boundary_markers": [
+		"[TAB]",
+		"[ENTER]",
+		"[ESC]",
+		"[LEFT]",
+		"[RIGHT]",
+		"[UP]",
+		"[DOWN]",
+		"[DELETE]",
+		"[HOME]",
+		"[END]",
+		"[PAGEUP]",
+		"[PAGEDOWN]",
+		"[F1]",
+		"[F2]",
+		"[F3]",
+		"[F4]",
+		"[F5]",
+		"[F6]",
+		"[F7]",
+		"[F8]",
+		"[F9]",
+		"[F10]",
+		"[F11]",
+		"[F12]"
+	],
+	"control_tokens": {
+		"\n": "[ENTER]",
+		"\r": "[ENTER]",
+		"\r\n": "[ENTER]",
+		"\t": "[TAB]"
+	},
+	"meta_keys": {
+		"s": "1 on a synthetic keystroke (a hotstring, a completion, a model's text); absent on a typed one",
+		"st": "the synthetic source type; present only with s",
+		"kc": "the operating system's virtual key code of the physical key, an integer",
+		"sk": "the hardware scan code of the physical key, an integer",
+		"erase": "0 on a Backspace that removed no recorded character; absent otherwise"
+	},
+	"max_events_json_bytes_per_keystroke": 30
+}

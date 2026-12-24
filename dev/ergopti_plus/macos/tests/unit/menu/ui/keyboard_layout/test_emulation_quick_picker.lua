@@ -15,6 +15,7 @@ local Json = require("core.text.engine.json")
 local Paths = require("core.fs.engine.paths")
 local Recents = require("layouts.engine.emulation.recents")
 local EmulationRows = require("layouts.engine.emulation.menu")
+local SessionWindow = require("tests.support.session_window_fixture")
 
 local KEY = require("settings.engine.keys").KEY
 local MODULES = { "layouts.engine.registry.emulation_preferences", "settings.engine.preferences.preferences",
@@ -51,7 +52,7 @@ end
 --- @return table row
 local function choice_row(writer, state, opened)
 	return EmulationRows.choice_rows({
-		t = function(key) return key end,
+		t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" },
 		settings = writer.settings(state),
 		snapshot = { index = INDEX },
 		fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared),
@@ -129,57 +130,14 @@ end)
 --- Runs `run` with the macOS picker window over stubbed native owners.
 --- @param run function Receives the window module and the recorded context.
 local function with_window(run)
-	local context = { views = {}, callbacks = {}, scripts = {} }
-	local current_hs = _G.hs
-	local logger = {}
-	for _, name in ipairs({ "start", "success", "info", "warn", "error" }) do logger[name] = function() end end
-	local stubs = {
-		["core.logger.engine.logger"] = logger,
-		["core.ui.ui.builder"] = {
-			get_app_geometry = function(app_id) context.geometry = app_id; return { width = 440, height = 520 } end,
-			force_focus = function() context.focused = true; return true end,
-			get_centered_frame = function(width, height)
-				context.frame = { width, height }
-				return { x = 0, y = 0, w = width, h = height }
-			end,
-			show_webview = function(options)
-				context.options = options
-				local view = { deleted = 0 }
-				function view:delete() self.deleted = self.deleted + 1; return true end
-				function view:evaluateJavaScript(script) context.scripts[#context.scripts + 1] = script; return self end
-				context.views[#context.views + 1] = view
-				options.on_webview_created(view)
-				return view
-			end,
-		},
-	}
-	_G.hs = {
-		json = { encode = Json.encode },
-		screen = { mainScreen = function()
-			return { frame = function() return { x = 0, y = 0, w = 1440, h = 900 } end }
-		end },
-		webview = { windowMasks = { titled = 1, closable = 2, resizable = 8 }, usercontent = { new = function(name)
-			context.bridge = name
-			return { setCallback = function(self, callback)
-				if callback then context.callbacks[#context.callbacks + 1] = callback end
-				return self
-			end }
-		end } },
-	}
-	local saved, names = {}, { "layouts.ui.emulation_picker" }
-	for name in pairs(stubs) do names[#names + 1] = name end
-	for _, name in ipairs(names) do saved[name] = { package.loaded[name] }; package.loaded[name] = stubs[name] end
-	local ok, detail = xpcall(function() run(require("layouts.ui.emulation_picker"), context) end, debug.traceback)
-	for _, name in ipairs(names) do package.loaded[name] = saved[name][1] end
-	_G.hs = current_hs
-	if not ok then error(detail, 0) end
+	SessionWindow.with_window("layouts.ui.emulation_picker", { size = { width = 440, height = 520 } }, {}, run)
 end
 
 helpers.describe("emulation picker window (macOS, emulation-quick-picker)", function()
 	helpers.it("offers every layout, applies an offered choice and closes", function()
 		with_window(function(window, context)
 			local chosen = {}
-			local choices = EmulationRows.picker_choices({ t = function(key) return key end,
+			local choices = EmulationRows.picker_choices({ t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" },
 				settings = { id = "bepo", recents = {} }, snapshot = { index = INDEX },
 					fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared) })
 			helpers.assert_eq(window.open({ choices = function() return choices end,
@@ -190,7 +148,7 @@ helpers.describe("emulation picker window (macOS, emulation-quick-picker)", func
 			helpers.assert_eq(context.frame, { 440, 520 }, "the window is centred at the manifest's size")
 			context.callbacks[1]({ body = "ready" })
 			helpers.assert_eq(#context.scripts, 1)
-			local state = Json.decode(context.scripts[1]:match("receiveEmulationPicker%((.*)%)$"))
+			local state = SessionWindow.last_state(context, "receiveEmulationPicker")
 			local current = nil
 			for _, choice in ipairs(state.choices) do
 				helpers.assert_true(choice.id ~= "none", "None stays the menu's first row")
@@ -211,7 +169,7 @@ helpers.describe("emulation picker window (macOS, emulation-quick-picker)", func
 			window.open({ choices = function() return { { id = "ergol", label = "Ergo-L", current = false } } end,
 				choose = function() return false end })
 			context.callbacks[1]({ body = "ready" })
-			local state = Json.decode(context.scripts[1]:match("receiveEmulationPicker%((.*)%)$"))
+			local state = SessionWindow.last_state(context, "receiveEmulationPicker")
 			context.callbacks[1]({ body = { action = "choose", session = state.session, id = "ergol" } })
 			helpers.assert_eq(context.views[1].deleted, 0, "a refused choice leaves the window open")
 			helpers.assert_contains(context.scripts[2], '"refused":true')

@@ -49,7 +49,7 @@ class _MWP_Proxy {
 			ObjBindMethod(this, "OnDone"), , , 8192)
 		AssertTrue(this.Handle.start(), "the owned proxy Job must start")
 		Started := A_TickCount
-		while !TickExpired64(Started, 30000) {
+		while !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			if this.Read() && this.State.Get("state", "") == "ready"
 				return
@@ -67,7 +67,7 @@ class _MWP_Proxy {
 		if this.Event
 			DllCall("Kernel32\SetEvent", "Ptr", this.Event, "Int")
 		Started := A_TickCount
-		while this.Results.Length == 0 && IsObject(this.Handle) && !TickExpired64(Started, 15000) {
+		while this.Results.Length == 0 && IsObject(this.Handle) && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -103,7 +103,7 @@ _MWP_Get(Settings) {
 	Request.Open("GET", "http://origin.invalid/proxied", true)
 	AssertTrue(Request.Send(), "the managed request must dispatch")
 	Begin := A_TickCount
-	while !Request.WaitForResponse(0) && TickElapsed(Begin) < 45000 {
+	while !Request.WaitForResponse(0) && TickElapsed(Begin) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 		_SR_TreePoll()
 		Sleep(10)
 	}

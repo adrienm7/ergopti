@@ -1,5 +1,5 @@
 [_meta]
-schema_version = 28
+schema_version = 31
 
 [shortcuts.keyboard]
 primary_a = "copy"

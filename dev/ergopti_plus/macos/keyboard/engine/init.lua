@@ -29,6 +29,7 @@ local M = {}
 local hs          = hs
 local Logger      = require("core.logger.engine.logger")
 local Defaults    = require("keyboard.engine.runtime.defaults")
+local RecommendedKeys = require("keyboard.engine.runtime.recommended_keys")
 local Config      = require("keyboard.engine.runtime.config")
 local Generator   = require("keyboard.engine.runtime.generator")
 local NavLayer    = require("keyboard.engine.layers.nav_layer")
@@ -4940,6 +4941,24 @@ function M.get_tap_action(key_id)
 	return cfg and cfg.tap or "none"
 end
 
+--- Whether a tap of a key is a tap-hold rule's to run: the key has a tap action
+--- or a tap-dance slot. Nothing else may read such a tap (a double-tap shortcut
+--- on the same modifier), or one gesture would act twice.
+--- @param key_id string Key id as defined in tap_hold_keys.json.
+--- @return boolean
+function M.claims_tap(key_id)
+	if not require_state("claims_tap") then return false end
+	return require("keyboard.engine.runtime.key_binding").claims_tap(_state.tap_hold_config[key_id])
+end
+
+--- What the navigation layer of the last build puts on each key, as the
+--- user's file writes it, for the keyboard map window.
+--- @return table written key code -> binding value.
+function M.get_nav_layer()
+	if not require_state("get_nav_layer") then return {} end
+	return _state.nav_layer and _state.nav_layer.written or {}
+end
+
 --- Returns the current hold action id for a key.
 --- @param key_id string Key id as defined in tap_hold_keys.json.
 --- @return string action_id
@@ -4956,12 +4975,8 @@ end
 function M.set_tap_action(key_id, action_id)
 	if not require_state("set_tap_action") then return false end
 	local committed = commit_state_mutation(function(candidate)
-		local cfg = candidate.tap_hold_config[key_id] or {}
-		candidate.tap_hold_config[key_id] = {
-			tap = action_id,
-			hold = cfg.hold or "none",
-			timeout_ms = cfg.timeout_ms,
-		}
+		candidate.tap_hold_config[key_id] =
+			require("keyboard.engine.runtime.key_binding").with(key_id, candidate.tap_hold_config[key_id], "tap", action_id)
 	end, nil, "tap_holds.config." .. key_id)
 	if committed then Logger.debug(LOG, "Key '%s' tap → '%s'.", key_id, action_id) end
 	return committed
@@ -4977,15 +4992,51 @@ function M.set_hold_action(key_id, action_id)
 	if not require_state("set_hold_action") then return false end
 	local committed = NavLayer.commit_hold("Key hold", action_id, function()
 		return commit_state_mutation(function(candidate)
-			local cfg = candidate.tap_hold_config[key_id] or {}
-			candidate.tap_hold_config[key_id] = {
-				tap = cfg.tap or "none",
-				hold = action_id,
-				timeout_ms = cfg.timeout_ms,
-			}
+			candidate.tap_hold_config[key_id] =
+				require("keyboard.engine.runtime.key_binding").with(key_id, candidate.tap_hold_config[key_id], "hold", action_id)
 		end, nil, "tap_holds.config." .. key_id)
 	end)
 	if committed then Logger.debug(LOG, "Key '%s' hold → '%s'.", key_id, action_id) end
+	return committed
+end
+
+--- Returns the action of one tap-dance slot of a key.
+--- @param key_id string Key id as defined in tap_hold_keys.json.
+--- @param field string A field of shared_file.toml [tap_dance].
+--- @return string action_id "none" for an empty slot.
+function M.get_dance_slot(key_id, field)
+	if not require_state("get_dance_slot") then return "none" end
+	return require("keyboard.engine.runtime.key_binding").action(_state.tap_hold_config[key_id], field)
+end
+
+--- Whether a key has a tap dance. Its tap may still be "none", so a caller that
+--- reads the key's own lone taps asks this as well as M.get_tap_action.
+--- @param key_id string Key id.
+--- @return boolean
+function M.has_tap_dance(key_id)
+	if not require_state("has_tap_dance") then return false end
+	return require("keyboard.engine.runtime.key_binding").has_dance(_state.tap_hold_config[key_id])
+end
+
+--- Sets or clears one tap-dance slot of a key and saves the user config, as
+--- M.set_tap_action and M.set_hold_action do. Does NOT regenerate.
+--- @param key_id string Key id.
+--- @param field string A field of shared_file.toml [tap_dance].
+--- @param action_id string Action id from actions.json, "none" to clear the slot.
+--- @return boolean committed
+function M.set_dance_slot(key_id, field, action_id)
+	if not require_state("set_dance_slot") then return false end
+	local Binding = require("keyboard.engine.runtime.key_binding")
+	if not Binding.is_dance_field(field) then
+		Logger.error(LOG, "set_dance_slot: '%s' is no tap-dance slot — ignoring.", tostring(field))
+		return false
+	end
+	local committed = NavLayer.commit_hold("Key hold", action_id, function()
+		return commit_state_mutation(function(candidate)
+			candidate.tap_hold_config[key_id] = Binding.with(key_id, candidate.tap_hold_config[key_id], field, action_id)
+		end, nil, "tap_holds.config." .. key_id)
+	end)
+	if committed then Logger.debug(LOG, "Key '%s' %s → '%s'.", key_id, field, action_id) end
 	return committed
 end
 
@@ -5024,12 +5075,8 @@ function M.set_tap_timeout(key_id, ms)
 	end
 	if value ~= nil and value <= 0 then value = nil end -- inherit the global timeout
 	local committed = commit_state_mutation(function(candidate)
-		local cfg = candidate.tap_hold_config[key_id] or {}
-		candidate.tap_hold_config[key_id] = {
-			tap = cfg.tap or "none",
-			hold = cfg.hold or "none",
-			timeout_ms = value,
-		}
+		candidate.tap_hold_config[key_id] =
+			require("keyboard.engine.runtime.key_binding").with(key_id, candidate.tap_hold_config[key_id], "timeout_ms", value)
 	end, nil, "tap_holds.config." .. key_id)
 	if committed then
 		Logger.debug(LOG, "Key '%s' tap/hold timeout override → %s.",
@@ -5360,8 +5407,8 @@ M.OWNED_REPAIR_REASONS = {
 }
 
 --- Installs Ergopti's own Karabiner runtime after the user confirmed it. The
---- caller reloads after telling the user, so the next owner admits it or names
---- the System Settings approval macOS may still wait for
+--- caller then admits it again in place (M.readmit_owned_runtime), so the owner
+--- admits it or names the System Settings approval macOS may still wait for
 --- (ai/ui/owned_runtime_install.lua).
 --- @param on_done function fn(ok, reason|nil, detail|nil) called once.
 --- @return boolean started False when the owned runtime is not blocked by a missing install.
@@ -5374,6 +5421,30 @@ function M.install_owned_runtime(on_done)
 	end
 	require("diagnostics.adapters.runtime_owner_ports").install_runtime(on_done)
 	return true
+end
+
+--- The journal of confirmed install attempts, which breaks an install loop
+--- (ai/ui/owned_runtime_install.lua, field report 2026-12-18).
+--- @return table journal { read, write, clear }.
+function M.owned_install_journal()
+	return require("diagnostics.adapters.runtime_owner_ports").install_journal()
+end
+
+--- Admits the owned runtime again in place after its install or service
+--- repair. Most installs are offered while the owner is blocked before any
+--- capture, so this launch's single-use capture is still unspent and the
+--- activation rule starts the owner again without a reload; it reloads by
+--- itself when a capture was spent, as after an older runtime refused it
+--- (field report 2026-12-18: the reload after every install restarted the app
+--- and offered the install again).
+--- @return boolean applied False when the owner could not be bound.
+function M.readmit_owned_runtime()
+	if not M._owned.selected() then
+		Logger.error(LOG, "Owned runtime readmission refused: the owned runtime is not selected.")
+		return false
+	end
+	Logger.info(LOG, "Admitting the owned runtime again after its install, without a restart…")
+	return M._owned.reconcile() == true
 end
 
 --- Restarts the services of the installed owned runtime after the user
@@ -5484,68 +5555,6 @@ function M.has_pending_settings_save()
 	return _bulk_settings_transaction ~= nil or _enabled_transition ~= nil or _enabled_preflight ~= nil
 end
 
---- A key's binding as the first-run wizard sees it: nil when it holds nothing,
---- "recommended" when it is exactly the shipped preset (with no per-key delay,
---- as the preset has none), "customised" for any other setting.
---- @param key_id string Key id of tap_hold_keys.json.
---- @param cfg table|nil The key's { tap, hold, timeout_ms }.
---- @return string|nil state
-local function binding_state(key_id, cfg)
-	local tap = type(cfg) == "table" and cfg.tap or "none"
-	local hold = type(cfg) == "table" and cfg.hold or "none"
-	local timeout_ms = type(cfg) == "table" and cfg.timeout_ms or nil
-	if tap == "none" and hold == "none" and timeout_ms == nil then return nil end
-	local preset = Defaults.tap_hold[key_id]
-	if type(preset) == "table" and tap == preset[1] and hold == preset[2] and timeout_ms == nil then
-		return "recommended"
-	end
-	return "customised"
-end
-
---- The shipped recommendation of each key the first-run wizard imports. The
---- wizard only adds keys: one holding the user's own setting refuses the whole
---- import, whatever the page sent.
---- @param key_ids any The wizard's key ids.
---- @param key_defs table Available key definitions (tap_hold_keys.json).
---- @param config table The settings' tap_hold_config the import would change.
---- @return table|nil bindings key id -> { tap, hold }.
---- @return string|nil err Why the keys were refused.
-local function recommended_bindings(key_ids, key_defs, config)
-	if type(key_ids) ~= "table" or #key_ids == 0 then return nil, "no key to import" end
-	local known = {}
-	for _, key_def in ipairs(key_defs or {}) do known[key_def.id] = true end
-	local bindings = {}
-	for _, key_id in ipairs(key_ids) do
-		if type(key_id) ~= "string" or not known[key_id] then
-			return nil, "unknown tap-hold key '" .. tostring(key_id) .. "'"
-		end
-		if bindings[key_id] then return nil, "'" .. key_id .. "' is imported twice" end
-		local preset = Defaults.tap_hold[key_id]
-		local tap = type(preset) == "table" and preset[1] or "none"
-		local hold = type(preset) == "table" and preset[2] or "none"
-		if tap == "none" and hold == "none" then
-			return nil, "the shipped defaults recommend nothing for '" .. key_id .. "'"
-		end
-		if binding_state(key_id, config[key_id]) == "customised" then
-			return nil, "'" .. key_id .. "' holds the user's own setting"
-		end
-		bindings[key_id] = { tap = tap, hold = hold }
-	end
-	return bindings
-end
-
---- Writes the imported keys into a detached settings candidate: each key
---- becomes exactly its recommendation and the Tap-Holds switch turns on; every
---- other key keeps its binding.
---- @param candidate table Detached settings state.
---- @param bindings table From recommended_bindings().
-local function apply_recommended_bindings(candidate, bindings)
-	candidate.tap_holds_enabled = true
-	for key_id, binding in pairs(bindings) do
-		candidate.tap_hold_config[key_id] = { tap = binding.tap, hold = binding.hold }
-	end
-end
-
 --- The first-run wizard's view of a tap_hold.toml: the Tap-Holds switch
 --- in force and each key it configures, as the recommendation or as the user's
 --- own setting. A key it leaves unbound is absent, so the wizard may import it;
@@ -5562,7 +5571,7 @@ function M.recommended_key_report(path)
 	if type(state) ~= "table" or status == "error" then return nil, "'" .. path .. "' is unsafe" end
 	local keys = {}
 	for _, key_def in ipairs(key_defs) do
-		keys[key_def.id] = binding_state(key_def.id, state.tap_hold_config[key_def.id])
+		keys[key_def.id] = RecommendedKeys.state(key_def.id, state.tap_hold_config[key_def.id])
 	end
 	return { enabled = state.tap_holds_enabled == true, keys = keys }
 end
@@ -5582,7 +5591,7 @@ function M.import_recommended_keys(request, on_done)
 		return false
 	end
 	local keys = type(request) == "table" and request.keys or nil
-	local bindings, refusal = recommended_bindings(keys, M.TAP_HOLD_KEYS, _state.tap_hold_config)
+	local bindings, refusal = RecommendedKeys.bindings(keys, M.TAP_HOLD_KEYS, _state.tap_hold_config)
 	if bindings and (type(request.backup_path) ~= "string" or request.backup_path == "") then
 		bindings, refusal = nil, "no backup path"
 	end
@@ -5593,7 +5602,7 @@ function M.import_recommended_keys(request, on_done)
 	end
 	Logger.debug(LOG, "%s transaction requested for %d key(s).", label, #keys)
 	return apply_bulk_settings_transaction(label, function(candidate)
-		apply_recommended_bindings(candidate, bindings)
+		RecommendedKeys.apply(candidate, bindings)
 		return #keys
 	end, on_done, nil, request.backup_path)
 end
@@ -5634,7 +5643,7 @@ function M.save_recommended_keys(request)
 		Logger.error(LOG, "%s refused: '%s' is unsafe.", label, path)
 		return false, "'" .. path .. "' is unsafe"
 	end
-	local bindings, refusal = recommended_bindings(request.keys, key_defs, state.tap_hold_config)
+	local bindings, refusal = RecommendedKeys.bindings(request.keys, key_defs, state.tap_hold_config)
 	if not bindings then
 		Logger.error(LOG, "%s refused: %s.", label, tostring(refusal))
 		return false, refusal
@@ -5649,7 +5658,7 @@ function M.save_recommended_keys(request)
 		Logger.error(LOG, "%s refused before any write: %s.", label, tostring(backup_detail))
 		return false, backup_detail
 	end
-	apply_recommended_bindings(state, bindings)
+	RecommendedKeys.apply(state, bindings)
 	-- A settings-only save carries no integration decision.
 	state.enabled = nil
 	local saved, _, file = Config.save_user_config(state, path, nil, expected)
@@ -5722,7 +5731,9 @@ end
 				if type(id) ~= "string" or type(cfg) ~= "table" or getmetatable(cfg) ~= nil then return nil end
 				local row = {}
 				for key, value in pairs(cfg) do
-					if (key == "tap" or key == "hold" or key == "combo") and type(value) == "string" then row[key] = value
+					if (key == "tap" or key == "hold" or key == "combo"
+						or require("keyboard.engine.runtime.key_binding").is_dance_field(key))
+						and type(value) == "string" then row[key] = value
 					elseif key == "timeout_ms" and type(value) == "number" and value == value
 						and value > 0 and value % 1 == 0 then row[key] = value
 					else return nil end
@@ -5956,8 +5967,12 @@ end
 			for _, definition in ipairs(metadata.taps) do
 				local cfg = baseline.tap_hold_config[definition.id] or {}
 				-- Right Command stays generated for Script-Control with Tap-Holds off.
-				if (baseline.tap_holds_enabled or definition.from and definition.from.key_code == "right_command")
-					and (metadata.activators[cfg.tap or "none"] == true or metadata.activators[cfg.hold or "none"] == true) then enters = true end
+				if baseline.tap_holds_enabled or definition.from and definition.from.key_code == "right_command" then
+					local Binding = require("keyboard.engine.runtime.key_binding")
+					for _, field in ipairs(Binding.action_fields()) do
+						if metadata.activators[Binding.action(cfg, field)] == true then enters = true end
+					end
+				end
 			end
 			if baseline.key_combinations_enabled then
 				for _, definition in ipairs(metadata.combos) do
@@ -6052,15 +6067,10 @@ end
 function M.clear_tap_hold_binding(key_id, on_done)
 	Logger.debug(LOG, "Clear tap/hold binding transaction requested: %s.", tostring(key_id))
 	return apply_bulk_settings_transaction("Clear tap/hold binding", function(candidate)
-		local cfg = candidate.tap_hold_config[key_id] or {}
-		local tap = cfg.tap or "none"
-		local hold = cfg.hold or "none"
-		candidate.tap_hold_config[key_id] = {
-			tap = "none",
-			hold = "none",
-			timeout_ms = cfg.timeout_ms,
-		}
-		return (tap ~= "none" or hold ~= "none") and 1 or 0
+		local Binding = require("keyboard.engine.runtime.key_binding")
+		local cfg = candidate.tap_hold_config[key_id]
+		candidate.tap_hold_config[key_id] = Binding.cleared(cfg)
+		return Binding.is_bound(cfg) and 1 or 0
 	end, on_done)
 end
 
@@ -6114,15 +6124,10 @@ function M.clear_all_bindings(on_done, scope)
 	return apply_bulk_settings_transaction("Clear-all bindings", function(candidate)
 		local changed = 0
 		for _, key_def in ipairs(M.TAP_HOLD_KEYS) do
-			local cfg = candidate.tap_hold_config[key_def.id] or {}
-			local tap = cfg.tap or "none"
-			local hold = cfg.hold or "none"
-			if tap ~= "none" or hold ~= "none" then changed = changed + 1 end
-			candidate.tap_hold_config[key_def.id] = {
-				tap = "none",
-				hold = "none",
-				timeout_ms = cfg.timeout_ms,
-			}
+			local Binding = require("keyboard.engine.runtime.key_binding")
+			local cfg = candidate.tap_hold_config[key_def.id]
+			if Binding.is_bound(cfg) then changed = changed + 1 end
+			candidate.tap_hold_config[key_def.id] = Binding.cleared(cfg)
 		end
 		if not includes_combos then return changed end
 		for _, combo_def in ipairs(M.MOD_COMBOS) do
@@ -6596,6 +6601,10 @@ function M.regenerate(
 		end
 		_state.caps_lock_level = level
 	end
+	-- A key pressed under the one it is bound with runs no tap (left Shift and
+	-- left Ctrl released together are one shortcut).
+	local sequences = package.loaded["shortcuts.engine.sequences"]
+	_state.release_pairs = sequences and sequences.pairs_for_rules() or {}
 
 	Phases.stop("karabiner.inputs", stage_started)
 	stage_started = Phases.now()
@@ -6662,7 +6671,7 @@ function M.regenerate(
 		-- the boot regeneration).
 		local ok_mode, mode = pcall(hs.fs.attributes, kc_parent, "mode")
 		if not (ok_mode and mode == "directory") then
-			pcall(hs.execute, "mkdir -p " .. require("core.text.engine.utils_core").shell_quote(kc_parent))
+			pcall(hs.execute, "/bin/mkdir -p " .. require("core.text.engine.utils_core").shell_quote(kc_parent))
 		end
 		_kc_parent_ensured = true
 	end
@@ -7122,6 +7131,11 @@ function M._owned.bind()
 		return nil
 	end
 	M._owned.owner = Owner
+	-- Every step of the engine's install reaches a window and the menu bar (field report 2026-12-16).
+	local attached, attach_error = pcall(require("keyboard.ui.runtime_install_progress").attach)
+	if not attached then
+		Logger.error(LOG, "The remap engine install progress could not be attached: %s.", tostring(attach_error))
+	end
 	-- A second capture cannot start in this Lua VM, so a resume reloads the driver.
 	M._owned.activation = require("keyboard.adapters.runtime.activation").new(OwnerPorts.activation(Owner,
 		function() return _state ~= nil and _state.close_other_instances == true end,

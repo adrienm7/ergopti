@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/ui/windows/test_title_captions.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/ui/windows/test_title_captions.ahk
 
 ; ==============================================================================
 ; MODULE: Window Title Caption Corpus Consumer (AHK)

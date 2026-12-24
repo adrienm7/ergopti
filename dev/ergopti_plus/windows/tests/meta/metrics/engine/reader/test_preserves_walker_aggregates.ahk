@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/metrics/engine/reader/test_preserves_walker_aggregates.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/metrics/engine/reader/test_preserves_walker_aggregates.ahk
 
 #Requires AutoHotkey v2.0
 

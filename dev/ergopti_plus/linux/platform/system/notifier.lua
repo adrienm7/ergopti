@@ -119,12 +119,13 @@ end
 --- Displays a system notification.
 ---
 --- @param message string Body text.
---- @param opts table|nil { title?, level?, persistent?, onClick? }
+--- @param opts table|nil { title?, level?, persistent?, transient?, onClick? }
 ---        level is one of "info", "success", "warning", "error" (default "info").
 ---        persistent = true keeps the notice up until the user closes it (an
 ---        expiry of 0), for a problem that stays until fixed: on KDE Plasma 6
 ---        a timed notice vanished without reaching the history. The urgency is
 ---        still the level's, never "critical".
+---        transient = true asks the desktop to keep the notice out of its history.
 ---        onClick is accepted and ignored: `notify-send` returns as soon as the
 ---        notification is posted and cannot report a click without holding the
 ---        process open, which this daemon will not do on a keystroke path.
@@ -182,7 +183,9 @@ local function send(message, opts, caption, native_admit)
 	-- the child's group, so an exit leaves at most one bounded notify-send behind.
 	local expire_ms = options.persistent == true and 0 or TIMEOUT_MS
 	local argv = { "--app-name=" .. DEFAULT_TITLE, "--urgency=" .. urgency,
-		"--expire-time=" .. string.format("%d", expire_ms), "--", title, message }
+		"--expire-time=" .. string.format("%d", expire_ms) }
+	if options.transient == true then argv[#argv + 1] = "--hint=int:transient:1" end
+	for _, argument in ipairs({ "--", title, message }) do argv[#argv + 1] = argument end
 	local handle, refusal = Shell.run_async("notify-send", argv, { timeout_ms = SEND_TIMEOUT_MS }, function(result)
 		if result.ok == true then return end
 		local detail = tostring(result.error or ("exit code " .. tostring(result.code)))

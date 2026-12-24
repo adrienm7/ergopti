@@ -44,9 +44,20 @@ helpers.describe("field report: the macOS row", function()
 	end)
 end)
 
---- A session double that records the observer.
+--- A session double that records the observer; its folder holds the files a
+--- real session writes for the run, in memory.
 local function fake_session(answer)
-	local session = { cancelled = 0 }
+	local dir = "/Users/u/fr/results/app-1/"
+	local files = {
+		[dir .. "accepted.json"] = '{"schema":1,"started_at":"x","steps":["field_lease","key_accounting"]}',
+		[dir .. "01_field_lease.json"] = '{"schema":1,"step":"field_lease","verdict":"pass","codes":[]}',
+		[dir .. "02_key_accounting.json"] = '{"schema":1,"step":"key_accounting","verdict":"fail","codes":["fail_x"]}',
+		[dir .. "done.json"] = '{"schema":1,"interrupted":false,"finished_at":"y"}',
+	}
+	local session = { cancelled = 0, files = files,
+		spec = { files = { accepted = "accepted.json", done = "done.json" } },
+		ports = { read = function(path) return files[path] end,
+			write = function(path, text) files[path] = text; return true end } }
 	function session:cancel_in_app()
 		self.cancelled = self.cancelled + 1
 		return true
@@ -69,6 +80,8 @@ local function with_report(session, body)
 	helpers.with_stub_scope(MODULES, function()
 		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 		package.loaded["core.i18n.engine.i18n"] = {
+			-- The fake catalogue holds every key: get spells each one.
+			has = function() return true end,
 			get = function(key)
 				if key == "common.label_value" then return "{1} : {2}" end
 				if key == "field_check.all.saved_in" then return "saved {1}" end
@@ -101,7 +114,7 @@ local function with_report(session, body)
 				return true
 			end,
 			effects = {
-				open_folder = function(dir, done) world.folder = dir; done(true) end,
+				open_folder = function(dir, done, file) world.folder, world.file = dir, file; done(true) end,
 				copy = function(text) table.insert(world.copies, text); return true end,
 				issue = function(line, text, done) world.issue = { line = line, text = text }; done(true) end,
 			},
@@ -144,6 +157,8 @@ helpers.describe("field report: the macOS run", function()
 			helpers.assert_eq(done.type, "done")
 			helpers.assert_eq(done.passed, false)
 			helpers.assert_eq(done.folder, "/Users/u/fr/results/app-1")
+			helpers.assert_eq(done.report_file, "/Users/u/fr/results/app-1/report.json", "the window names the aggregate")
+			helpers.assert_eq(done.details.key_accounting, { "❌ [field_check.step.x]" }, "and says why a step failed")
 			world.owner.on_action("copy")
 			local text = world.copies[1]
 			helpers.assert_contains(text, "[field_check.all.verdict_fail]")
@@ -153,8 +168,14 @@ helpers.describe("field report: the macOS run", function()
 			-- The key accounting row's own check needs a person; the run's typing self-test does not replace the row
 			helpers.assert_contains(text, "[field_check.all.separate_header]\n➖ [menu.debug.field_check_key_accounting]")
 			helpers.assert_contains(text, "saved /Users/u/fr/results/app-1")
+			helpers.assert_eq(session.files["/Users/u/fr/results/app-1/report.txt"], text .. "\n",
+				"the copied text is the one saved as report.txt")
+			local aggregate = require("core.text.engine.json").decode(session.files["/Users/u/fr/results/app-1/report.json"])
+			helpers.assert_eq(aggregate.driver, "macos")
+			helpers.assert_eq(aggregate.steps[2].result.codes, { "fail_x" }, "beside every result document")
 			world.owner.on_action("open_folder")
 			helpers.assert_eq(world.folder, "/Users/u/fr/results/app-1")
+			helpers.assert_eq(world.file, "/Users/u/fr/results/app-1/report.json", "the Finder selects report.json")
 			world.owner.on_action("issue")
 			helpers.assert_eq(world.issue.text, text)
 			helpers.assert_contains(world.issue.line, "check=field_report verdict=fail request=app-1")

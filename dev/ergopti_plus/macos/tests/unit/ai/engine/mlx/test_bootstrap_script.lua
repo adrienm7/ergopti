@@ -18,6 +18,8 @@
 --- 5. The script and the Lua import probe import the same packages.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 -- The script is macOS bash: it runs on any POSIX host with bash, and a host
@@ -155,7 +157,7 @@ local function new_fixture()
 	helpers.assert_eq(made, 0, "the fixture project must be created")
 	write(home .. "/.local/bin/uv", FAKE_UV)
 	run("chmod +x " .. sh_quote(home .. "/.local/bin/uv"))
-	local app_support = home .. "/Library/Application Support/Ergopti"
+	local app_support = home .. "/Library/Application Support/" .. APP_FOLDER
 	return {
 		root = root,
 		home = home,
@@ -173,7 +175,7 @@ end
 local function bootstrap(fixture, extra)
 	return run("cd " .. sh_quote(fixture.root) .. " && FIXTURE_ROOT=" .. sh_quote(fixture.root)
 		.. " HOME=" .. sh_quote(fixture.home)
-		.. " ERGOPTI_CONFIG_DIR=/Applications/ErgoptiPlus.app/Contents/Resources/static "
+		.. " ERGOPTI_CONFIG_DIR=/Applications/Ergoptia.app/Contents/Resources/apps "
 		-- The fixture supplies its own network inputs; inherited host lowercase
 		-- routes/CA variables cannot masquerade as the caller's explicit values.
 		.. "HTTPS_PROXY=http://fixture.invalid:3128 https_proxy= HTTP_PROXY= http_proxy= ALL_PROXY= all_proxy= "

@@ -25,7 +25,7 @@
 ; ==========================
 ; ==========================
 
-_LCT_RegistryDir() => _StaticDir . "\layouts\registry\"
+_LCT_RegistryDir() => RepoPaths.Abs("layouts.registry") . "\"
 
 _LCT_Read(Path) => FileRead(Path, "UTF-8-RAW")
 
@@ -214,7 +214,7 @@ Test("layout catalogue: a refresh caches the index with its ETag and sends it ba
 	_LCT_RefreshCase)
 
 Test("layout catalogue: a source checkout refreshes locally without HTTP or cache writes (layout-catalogue-local)",
-	_LCT_WithRegistryChanges.Bind(" M static/layouts/registry/index.json", "", _LCT_LocalRefreshCase))
+	_LCT_WithRegistryChanges.Bind(" M packages/layout/layouts/catalog/common/index.json", "", _LCT_LocalRefreshCase))
 Test("layout catalogue: a git that cannot answer shows the clone's folder and says so",
 	_LCT_WithRegistryChanges.Bind("", "git status exited with 128", _LCT_GitFailureCase))
 Test("layout catalogue: an unmodified clone makes the release's one index request",
@@ -259,7 +259,7 @@ _LCT_UnmodifiedCloneCase() {
 _LCT_RealGitCase() {
 	Answers := []
 	_LayoutCatalogueRegistryChanges((Changes, GitError) => Answers.Push(Map("changes", Changes, "error", GitError)))
-	Deadline := A_TickCount + 30000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while Answers.Length == 0 && A_TickCount < Deadline
 		Sleep(10)
 	AssertEqual(1, Answers.Length, "git answered exactly once")
@@ -648,6 +648,25 @@ _LCT_OfflineCase() {
 		AssertFalse(Result[1], "offline without a shipped copy nothing can be installed")
 		AssertEqual(LAYOUT_CATALOGUE_FAILURE_DOWNLOAD, Result[2])
 	} finally DirDelete(Dir, true)
+}
+
+Test("layout catalogue: a layout listed with no shipped file is downloaded (download-only-layouts)",
+	_LCT_DownloadOnlyCase)
+
+_LCT_DownloadOnlyCase() {
+	Dir := _LCT_TempDir()
+	Shipped := _LCT_TempDir()
+	try {
+		Result := _LCT_Install("ergol", Dir, _LCT_Transport(_LCT_Served(_LCT_LayoutText("ergol")), []), _LCT_Index(),
+			Shipped)
+		AssertTrue(Result[1], "the registry serves what the installer leaves out: "
+			. (Result[2] is String ? Result[3] : ""))
+		AssertEqual("network", Result[2]["source"])
+		AssertEqual(_LCT_LayoutText("ergol"), LayoutRegistry_ReadLocal("ergol", Dir)["Text"])
+	} finally {
+		DirDelete(Dir, true)
+		DirDelete(Shipped, true)
+	}
 }
 
 Test("layout catalogue: uninstalling removes the copy and the record (layout-catalogue)",
@@ -1219,3 +1238,100 @@ _LCT_RemoteStageSharing() {
 }
 Test("remote layout stage: native worker sharing preserves the creation pin (layout-remote-stage-sharing)",
 	_LCT_RemoteStageSharing)
+
+; Maintainer report 2026-12-18: an offline PC logged a WARNING for the catalogue
+; refresh although nothing had failed; the page already names it. Only the
+; request's managed-network report proves the network missing, never status 0.
+_LCT_OfflineRefreshIsInfo() {
+	global _LayoutCatalogueLast, _LOGGER_REPEAT_ENABLED, LAYOUT_CATALOGUE_ERROR_OFFLINE, LAYOUT_CATALOGUE_ERROR_HTTP
+	SavedLast := _LayoutCatalogueLast, PreviousRepeat := _LOGGER_REPEAT_ENABLED
+	_LOGGER_REPEAT_ENABLED := false
+	for Row in [Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "kind", "offline", "level", "[INFO]"),
+			Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "kind", "", "level", "[WARNING]"),
+			Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "kind", "error", "level", "[WARNING]"),
+			Map("code", LAYOUT_CATALOGUE_ERROR_HTTP, "kind", "", "level", "[WARNING]")] {
+		Captured := [], Done := 0
+		Failure := Map("code", Row["code"], "detail", "fixture")
+		if (Row["kind"] != "")
+			Failure["kind"] := Row["kind"]
+		LoggerSetTestSink((Line) => Captured.Push(Line))
+		try {
+			_LayoutCatalogueFinishRefresh(Map("source", "bundled", "error", Failure), (*) => Done += 1)
+		} finally {
+			LoggerClearTestSink()
+			_LayoutCatalogueLast := SavedLast
+		}
+		AssertEqual(1, Done, "the refresh still completes")
+		Found := false
+		for Line in Captured
+			if InStr(Line, "The layout catalogue shows the", true) {
+				Found := true
+				AssertTrue(InStr(Line, Row["level"], true) > 0, Row["code"] . "/" . Row["kind"] . " is logged at " . Row["level"] . ": " . Line)
+			}
+		AssertTrue(Found, "the outcome is logged")
+	}
+	_LOGGER_REPEAT_ENABLED := PreviousRepeat
+}
+Test("layout catalogue: a refresh proven offline is logged at INFO, any other failure warns (offline-layout-catalogue)",
+	_LCT_OfflineRefreshIsInfo)
+
+; The unanswered managed request the transport leaves on its download owner,
+; with the native fields a failed curl or WinHTTP transfer records.
+_LCT_UnansweredOwner(Fields) {
+	Req := CurlAsyncRequest()
+	Req.ManagedTransport := true
+	Req.NativeReceipt := Fields
+	return {UnansweredRequest: Req}
+}
+
+; Same report as above: the install after that refresh still wrote an ERROR for
+; an offline PC. The layout and its extension each hand their own receipt over.
+_LCT_OfflineInstallIsInfo(*) {
+	global _LOGGER_REPEAT_ENABLED
+	PreviousRepeat := _LOGGER_REPEAT_ENABLED
+	_LOGGER_REPEAT_ENABLED := false
+	Unreachable := Map("backend", "curl", "stage", "connect", "failure_provenance", "verified", "curl_exit", 6)
+	Certificate := Map("backend", "winhttp", "stage", "tls", "failure_provenance", "verified",
+		"tls_verification", "enforced", "tls_status", "hostname_mismatch")
+	try {
+		for Part in ["index", "layout", "extension"] {
+			for Row in [Map("name", "offline", "fields", Unreachable, "level", "[INFO]"),
+					Map("name", "a refused certificate", "fields", Certificate, "level", "[ERROR]"),
+					Map("name", "no receipt", "fields", 0, "level", "[ERROR]")] {
+				; Its own text per case: the logger folds identical errors
+				Label := Part . ", " . Row["name"]
+				Captured := [], Results := []
+				Finish := _LayoutCatalogueFinishInstall.Bind("ergol", (Args*) => Results.Push(Args))
+				Owner := Row["fields"] is Map ? _LCT_UnansweredOwner(Row["fields"]) : 0
+				LoggerSetTestSink((Line) => Captured.Push(Line))
+				try {
+					if (Part == "index") {
+						Failure := Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "detail", Label)
+						Kind := LayoutRegistry_NetworkKind(Owner, () => true)
+						if (Kind != "")
+							Failure["kind"] := Kind
+						_LayoutCatalogueOnInstallIndex("ergol", "", 0, 0, "", Finish, Map("index", 0, "error", Failure))
+					} else if (Part == "layout")
+						_LayoutCatalogueOnLayout("ergol", "", Map(), "https://example.invalid", Finish, 0, "", 0, "", Label, Owner)
+					else {
+						State := Map("finished", false, "position", 1,
+							"done", _LayoutCatalogueOnExtension.Bind("ergol", "", Map(), "", "network", Finish))
+						_LayoutExtensionDownloaded(State, Map("path", "manifest.toml"), 1, 0, "", Label, Owner)
+					}
+				} finally LoggerClearTestSink()
+				AssertEqual(1, Results.Length, Label . ": the caller is told once")
+				AssertFalse(Results[1][1], Label)
+				AssertEqual(LAYOUT_CATALOGUE_FAILURE_DOWNLOAD, Results[1][2], Label . ": the page still explains the failed download")
+				Found := false
+				for Line in Captured
+					if InStr(Line, "layout was not installed", true) {
+						Found := true
+						AssertTrue(InStr(Line, Row["level"], true) > 0, Label . " is logged at " . Row["level"] . ": " . Line)
+					}
+				AssertTrue(Found, Label . ": the outcome is logged")
+			}
+		}
+	} finally _LOGGER_REPEAT_ENABLED := PreviousRepeat
+}
+Test("layout catalogue: an install proven offline is logged at INFO, any other failure is an error (offline-layout-install)",
+	(*) => _MNW_Scope(_LCT_OfflineInstallIsInfo))

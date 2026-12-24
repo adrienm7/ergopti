@@ -39,6 +39,8 @@ local PAGES = {
 		window = "editor_window", close = "close_editor" },
 	hotstrings_config_window = { module = "hotstrings.ui.hotstrings_config_window", open = "open" },
 	layout_manager           = { module = "layouts.ui.layout_manager", open = "open" },
+	typing_trainer           = { module = "layouts.ui.ergotype", open = "open" },
+	keyboard_map             = { module = "keyboard.ui.keyboard_map", open = "open" },
 	-- Ergopti Studio opened on the source's navigation layer (open_layer_editor).
 	studio_nav               = { module = "layouts.ui.layout_manager", window = "editor_window", close = "close_editor" },
 	model_browser            = { module = "ai.ui.model_browser" },
@@ -49,6 +51,9 @@ M.PAGES = PAGES
 
 -- Openers registered by the owner of their session context, by page id.
 local _openers = {}
+
+-- What a page's shortcut does beyond toggling it, by page id.
+local _shortcuts = {}
 
 -- The presentation port, replaced only by tests.
 local function default_ui_builder() return require("core.ui.ui.builder") end
@@ -72,6 +77,31 @@ function M.set_opener(page, open_fn)
 	if type(open_fn) ~= "function" then error("window_toggle.set_opener: opener must be a function", 2) end
 	_openers[page] = open_fn
 	Logger.debug(LOG, "Opener registered for page '%s'.", page)
+end
+
+--- Registers what the shortcut of a page does: it receives the toggle and
+--- decides when to run it.
+--- @param page string A PAGES id.
+--- @param shortcut_fn function fn(toggle) -> boolean accepted.
+function M.set_shortcut(page, shortcut_fn)
+	if PAGES[page] == nil then error("window_toggle.set_shortcut: unknown page '" .. tostring(page) .. "'", 2) end
+	if type(shortcut_fn) ~= "function" then error("window_toggle.set_shortcut: shortcut must be a function", 2) end
+	_shortcuts[page] = shortcut_fn
+	Logger.debug(LOG, "Shortcut registered for page '%s'.", page)
+end
+
+--- Runs the shortcut of a page: its own one when registered, else the toggle. A
+--- shortcut that raises still toggles the window.
+--- @param page string A PAGES id.
+--- @return boolean accepted
+function M.press(page)
+	local function toggle() return M.toggle(page) end
+	local shortcut = _shortcuts[page]
+	if shortcut == nil then return toggle() end
+	local ok, result = xpcall(shortcut, debug.traceback, toggle)
+	if ok then return result ~= false end
+	Logger.error(LOG, "Page '%s' shortcut raised: %s; toggling it.", page, tostring(result))
+	return toggle()
 end
 
 --- Calls one named hook of a page module.
@@ -113,6 +143,15 @@ local function open_page(page, spec, mod)
 		return false
 	end
 	return result ~= false
+end
+
+--- Opens a page, or brings the open one to the front: what a menu row does,
+--- which never closes a window.
+--- @param page string A PAGES id whose module opens and presents itself.
+--- @return boolean opened
+function M.show(page)
+	local spec = PAGES[page] or error("window_toggle.show: unknown page '" .. tostring(page) .. "'", 2)
+	return open_page(page, spec, require(spec.module))
 end
 
 --- Toggles one page: closed opens it, hidden or covered presents it,
@@ -157,7 +196,7 @@ end
 
 --- Forgets every registered opener (tests only).
 function M._reset_openers()
-	_openers = {}
+	_openers, _shortcuts = {}, {}
 end
 
 return M

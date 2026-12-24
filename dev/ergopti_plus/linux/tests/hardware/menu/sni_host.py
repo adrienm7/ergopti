@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/menu/sni_host.py
+# apps/ergoptia/src/linux/tests/hardware/menu/sni_host.py
 #
 # A minimal StatusNotifierWatcher + host: the part of a desktop panel that
 # decides whether a tray icon exists.

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/test_dynamic_hotstrings_module.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/test_dynamic_hotstrings_module.ahk
 
 ; ==============================================================================
 ; MODULE: Dynamic Hotstrings Module Tests

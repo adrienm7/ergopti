@@ -8,7 +8,8 @@
 --- the languages in which a word fires it (tools/build/tag-hotstring-conflicts.cjs).
 --- The user lists the languages they also type (hotstrings.typed_languages),
 --- globally and per application (hotstrings.typed_languages_apps), and an entry
---- whose tag meets the list in force never fires nor previews. Single entries
+--- whose tag meets the list in force never fires nor previews, unless the words
+--- before it show another language (matcher/sentence_language.lua). Single entries
 --- the user turned off (hotstrings.disabled_entries, "<group>/<section>/<trigger>")
 --- are not loaded at all.
 --- macOS and Linux run this module; Windows runs its twin in
@@ -181,14 +182,25 @@ function M.resolve(config, default_for, report)
 
 	local apps = section[LEAF.TYPED_LANGUAGES_APPS]
 	if apps ~= nil then
-		local valid = type(apps) == "table"
+		local valid, unquoted = type(apps) == "table", false
 		if valid then
 			for app, list in pairs(apps) do
-				if type(app) ~= "string" or app == "" or not M.valid_languages(list) then valid = false end
+				if type(app) ~= "string" or app == "" or not M.valid_languages(list) then
+					valid = false
+					-- macOS 1.1.3 and earlier wrote each bundle identifier bare: `com.apple.Safari = ["en"]` is a
+					-- dotted key, read back as nested tables (fixed in 1.1.4, field log 2026-12-16 on 1.2.0).
+					if type(list) == "table" and #list == 0 and next(list) ~= nil then unquoted = true end
+				end
 			end
 		end
 		if not valid then
-			if report then report({ "hotstrings", LEAF.TYPED_LANGUAGES_APPS }, "the table holds something other than an application and its languages") end
+			if report then
+				report({ "hotstrings", LEAF.TYPED_LANGUAGES_APPS }, unquoted
+					and ("an application identifier was saved without quotes by version 1.1.3 or earlier, so it reads as"
+						.. " nested tables; accept the cleanup, then choose each application's languages again in the"
+						.. " Hotstrings menu")
+					or "the table holds something other than an application and its languages")
+			end
 			apps = nil
 		end
 	end

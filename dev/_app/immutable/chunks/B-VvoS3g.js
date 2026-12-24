@@ -1,0 +1,1 @@
+var e=new URL(`../assets/instrument-serif-latin-400-normal.DnYpCC2O.woff2`,import.meta.url).href;export{e as t};

@@ -207,7 +207,9 @@ _LSS_DownloadRefusalsCase() {
 	AssertContains(Result["detail"], "every name for mine.zip is taken")
 	Message := ""
 	Defaults := Map("source", Map("folder", "f", "last_file", "l", "nav_file", "n", "max_file_bytes", 1,
-		"max_name_length", 1, "max_export_suffix", 2, "export_extensions", ["ZIP"], "failures", Map("invalid", "a", "write", "b")))
+		"max_name_length", 1, "max_export_suffix", 2, "compiled_suffix", ".compiled.json",
+		"compiled_format", "compiled-layout-source", "compiled_version", 1, "export_extensions", ["ZIP"],
+		"failures", Map("invalid", "a", "write", "b")))
 	try SourceStore_Settings(Defaults)
 	catch as Err
 		Message := Err.Message
@@ -380,3 +382,75 @@ _LSS_StudioDocumentBound() {
 	AssertEqual(Text, Loaded["profile"])
 }
 Test("Studio layout store: reads back a document full of quotes up to its bound (studio-document-bound)", _LSS_StudioDocumentBound)
+
+; (saved-layout-picker) 2026-12-21: « Ma disposition (d'après Ergopti) », saved
+; from the layout editor, was missing from the « Layout to emulate » picker. A
+; source keeps what the page compiled from it beside it, and the picker reads
+; every saved source by title, as the Lua store does
+; (_shared/tests/lua/layouts/composer_contract.lua, saved layout sources).
+_LSS_SavedDisk(Disk) {
+	Ports := _LSS_Ports(Disk)
+	Ports["delete"] := (Path) => (Disk.Delete(Path), true)
+	Ports["list"] := (Folder) => _LSS_ListNames(Disk, Folder)
+	return Ports
+}
+
+_LSS_ListNames(Disk, Folder) {
+	Names := []
+	for Path in Disk
+		if SubStr(Path, 1, StrLen(Folder)) == Folder && !InStr(SubStr(Path, StrLen(Folder) + 1), "\")
+				&& RegExMatch(Path, "\.toml$")
+			Names.Push(SubStr(Path, StrLen(Folder) + 1))
+	return Names
+}
+
+_LSS_SavedSources() {
+	Settings := SourceStore_SharedSettings()
+	Disk := Map()
+	Ports := _LSS_SavedDisk(Disk)
+	Folder := "C:\config\layout_sources\"
+	Source := 'format = "ergopti-layout"`nversion = 1`n`n[layout]`nid = "ergopti_custom"`nname = "Ma disposition (d’après Ergopti)"`n'
+	Compiled := Map("keylayout", '<?xml version="1.0"?><keyboard/>', "emulation", '{"layout":"ergopti_custom"}')
+	loop 2 {
+		Result := SourceStore_Save(Settings, "C:\config\", Map("filename", "ergopti_custom.toml", "text", Source,
+			"compiled", Compiled), Ports)
+		AssertTrue(Result["ok"], Result["detail"])
+	}
+	AssertTrue(Disk.Has(Folder . "ergopti_custom.compiled.json"), "the compiled form is kept beside the source")
+	Entries := SourceStore_Saved(Settings, "C:\config\", "", Ports)
+	AssertEqual(1, Entries.Length, "saving twice under one title lists it once")
+	AssertEqual("Ma disposition (d’après Ergopti)", Entries[1]["name"], "named by its title, not its file")
+	AssertTrue(Entries[1]["emulable"])
+	AssertFalse(Entries[1]["composed"])
+	AssertTrue(SourceStore_Saved(Settings, "C:\config\", Source, Ports)[1]["composed"],
+		"the source in the composer's slot is the one in force")
+	Payload := SourceStore_SavedPayload(Settings, "C:\config\", "ergopti_custom.toml", Ports)
+	AssertEqual(Source, Payload["source"])
+	AssertEqual(Compiled["keylayout"], Payload["keylayout"])
+	AssertEqual(Compiled["emulation"], Payload["emulation"], "the composer receives what the page compiled")
+	; A save Windows cannot emulate, then one without the compiled form: listed greyed, never left out.
+	AssertTrue(SourceStore_Save(Settings, "C:\config\", Map("filename", "ergopti_custom.toml", "text", Source,
+		"compiled", Map("refused", 1)), Ports)["ok"])
+	AssertEqual("refused", SourceStore_Saved(Settings, "C:\config\", "", Ports)[1]["reason"])
+	Raised := false
+	try SourceStore_SavedPayload(Settings, "C:\config\", "ergopti_custom.toml", Ports)
+	catch
+		Raised := true
+	AssertTrue(Raised, "a refused source is never emulated")
+	AssertTrue(SourceStore_Save(Settings, "C:\config\", Map("filename", "ergopti_custom.toml", "text", Source), Ports)["ok"])
+	AssertFalse(Disk.Has(Folder . "ergopti_custom.compiled.json"), "the stale compiled form is removed")
+	AssertEqual("not_compiled", SourceStore_Saved(Settings, "C:\config\", "", Ports)[1]["reason"])
+	Disk[Folder . "broken.toml"] := "format = "
+	Reasons := Map()
+	for Entry in SourceStore_Saved(Settings, "C:\config\", "", Ports)
+		Reasons[Entry["file"]] := Entry["reason"]
+	AssertEqual("unreadable", Reasons["broken.toml"], "an unreadable source is listed too")
+	; The compiled form is refused alone or text alone, and only beside a source.
+	for Refused in [Map("refused", 1, "keylayout", "x"), Map("keylayout", ""), Map("refused", 0)]
+		AssertFalse(SourceStore_Save(Settings, "C:\config\", Map("filename", "ergopti_custom.toml", "text", Source,
+			"compiled", Refused), Ports)["ok"])
+	AssertFalse(SourceStore_Save(Settings, "C:\config\", Map("filename", "layers.toml", "text", "[_meta]`n",
+		"compiled", Map("refused", 1)), Ports)["ok"], "only a layout source carries a compiled form")
+}
+Test("layout source store: lists the saved sources by title for the emulation picker (saved-layout-picker)",
+	_LSS_SavedSources)

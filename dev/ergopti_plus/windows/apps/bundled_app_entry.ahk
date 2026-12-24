@@ -19,12 +19,14 @@
 LoggerError(Args*) => ""
 LoggerWarn(Args*) => ""
 
+#Include %A_ScriptDir%\..\_generated\app_dirs.ahk
 #Include %A_ScriptDir%\..\_generated\window_titles.ahk
 #Include %A_ScriptDir%\..\core\ui\engine\native_dialogs.ahk
 #Include %A_ScriptDir%\..\core\text\engine\json.ahk
 #Include %A_ScriptDir%\..\core\crypto\crypto.ahk
 #Include %A_ScriptDir%\..\core\process\adapters\system_programs.ahk
 #Include %A_ScriptDir%\adapters\bundled_apps_native.ahk
+#Include %A_ScriptDir%\..\core\i18n\engine\product_names.ahk
 #Include %A_ScriptDir%\strings.ahk
 #Include %A_ScriptDir%\encryptor_core.ahk
 #Include %A_ScriptDir%\cloner_core.ahk

@@ -7,7 +7,8 @@
 --- one ticked, a choice switching the desktop, the declared status line on a
 --- desktop with no backend and the settings row on an empty list. The manifest
 --- now declares the list for every driver, and the layout menu owner provides it;
---- the install rows stay macOS-only with a reason naming the other routes.
+--- the per-platform install rows are gone, the layout manager window installs
+--- every layout on every system (maintainer decision, 2026-12-20).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -82,8 +83,8 @@ helpers.describe("active layout rows", function()
 		state.code = require("layouts.adapters.input_source_switch").GNOME_EXTENSION_MISSING
 		rows[1].action()
 		helpers.assert_eq(state.errors[1], "menu.layout.select_failed_gnome_extension")
-		local en = require("core.text.engine.json").decode(read(helpers.driver_root()
-			.. "/../_shared/core/i18n/data/locales/en.json"))
+		local en = require("core.i18n.engine.product_names").fill_catalogue(require("core.text.engine.json").decode(read(helpers.driver_root()
+			.. "/../_shared/core/i18n/data/locales/en.json")))
 		helpers.assert_true(type(en["menu.layout.select_failed_gnome_extension"]) == "string", "the key is localized")
 	end)
 
@@ -118,27 +119,16 @@ helpers.describe("active layout rows", function()
 		end
 		helpers.assert_eq(type(found), "table", "the list is declared")
 		helpers.assert_eq(found.platforms, nil, "the list is no longer macOS-only")
-		-- The .bundle rows stay macOS-only and the Windows install row Windows-only;
-		-- each reason says where the other systems install from.
-		local bundle, system
+		-- The window replaced the macOS .bundle, Linux user layout and Windows
+		-- system layout rows: none may come back beside its command.
+		local manager
 		for _, row in ipairs(manifest.layout_menu) do
-			if row.id == "layout_bundle" then bundle = row end
-			if row.id == "layout_system_install" then system = row end
+			helpers.assert_true(row.id ~= "layout_bundle" and row.id ~= "layout_user_install"
+				and row.id ~= "layout_system_install", "a removed install row is declared again: " .. tostring(row.id))
+			if row.id == "layout_manager" then manager = row end
 		end
-		helpers.assert_eq(bundle.reason_key, "platform_reason.layout_install_is_the_macos_bundle")
-		helpers.assert_eq(type(system), "table", "Windows declares its install row")
-		helpers.assert_eq(system.platforms[1], "ahk")
-		helpers.assert_eq(#system.platforms, 1, "the Windows install row is Windows-only")
-		local english = Json.decode(read(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/en.json"))
-		local reason = english[bundle.reason_key]
-		-- The Windows row's label without its parenthetical and ellipsis.
-		local windows_row = english["menu.layout.system_layout_install"]:match("^(.-) %(")
-		helpers.assert_true(type(windows_row) == "string" and windows_row:find("Download", 1, true) == 1,
-			"the Windows row downloads the layout installer")
-		helpers.assert_true(type(reason) == "string" and reason:find("« " .. windows_row .. " »", 1, true) ~= nil
-			and reason:find(english["menu.layout.manage"], 1, true) ~= nil, "the reason names both install routes")
-		helpers.assert_true(english[system.reason_key]:find(english["menu.layout.manage"], 1, true) ~= nil,
-			"the Windows row tells Linux where to install from")
+		helpers.assert_eq(type(manager), "table", "the layout manager command installs the layouts")
+		helpers.assert_eq(manager.platforms, nil, "every driver opens the layout manager")
 		local owner = assert(helpers.read_module_source("layouts.ui.menu.layouts"))
 		helpers.assert_true(owner:find('providers["active_layouts"]', 1, true) ~= nil, "the provider exists")
 		helpers.assert_true(owner:find('require("layouts.ui.menu.active_layout_rows").rows(', 1, true) ~= nil)

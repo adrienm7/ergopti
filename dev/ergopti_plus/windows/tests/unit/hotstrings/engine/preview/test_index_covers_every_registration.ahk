@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/preview/test_index_covers_every_registration.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/preview/test_index_covers_every_registration.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — extension packs are previewable

@@ -106,7 +106,7 @@ struct OwnedSuspendedImageRequest {
 		let outgoingInode: UInt64
 		let outgoingSHA256: String?
 		if fields["outgoing_worker"] != nil {
-			guard let selected = fields["outgoing_worker"] as? String, validPath(selected), selected.hasSuffix("/Contents/MacOS/ErgoptiPlus"),
+			guard let selected = fields["outgoing_worker"] as? String, validPath(selected), selected.hasSuffix("/Contents/MacOS/Ergoptia"),
 				let device = decimal(fields["outgoing_device"]), device <= UInt64(UInt32.max),
 				let inode = decimal(fields["outgoing_inode"]), inode > 0,
 				let digest = fields["outgoing_sha256"] as? String, digest.utf8.count == 64,
@@ -464,7 +464,7 @@ enum OwnedSuspendedImageGuardian {
 				&& (empty ? held.st_size == 0 : held.st_size > 0 && held.st_size <= ManagedNetworkBootstrapPolicy.maximumMetadataBytes)
 		}
 		guard bootstrapAdmitted(empty: true) else { _ = send("V1 REFUSED \(ESTALE)"); return 0 }
-		// The sign-in relay is the daemon's sibling (docs/design/proxy-auth-relay.md,
+		// The sign-in relay is the daemon's sibling ({ergoptia.docs}/design/proxy-auth-relay.md,
 		// "macOS managed daemon"); it holds the log capture's stderr writer, so it
 		// stops before the capture can settle.
 		var relay: SuspendedImageProxyRelay?

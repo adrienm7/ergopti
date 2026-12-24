@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/helpers.lua
+--- apps/ergoptia/src/linux/tests/helpers.lua
 
 --- ==============================================================================
 --- MODULE: Test Helpers (Linux driver)
@@ -26,6 +26,126 @@ local M = {}
 -- first: isolating here keeps its logs and config away from the account's own
 -- home. Idempotent, the runner already isolated.
 require("tests.lua.core.runner_home").isolate()
+-- Production code names programs through the trusted resolver. Here a double
+-- answers path() with /usr/bin/<name> wherever the host has that file, or has
+-- no such program, so command texts are the same on every glibc distribution;
+-- a host that keeps the program elsewhere (Alpine's /bin/mktemp, NixOS) gets
+-- its own trusted answer, since a fixture's command actually runs it. has()
+-- asks the host's own trusted lookup; M.with_available_programs declares
+-- which programs a fixture has.
+-- Its init accepts the daemon entry's own call, which the boot tests run
+-- in-process. The real lookup is covered by
+-- tests/unit/core/process/test_system_commands.lua.
+local system_commands_double = package.preload["core.process.engine.system_commands"]
+	and package.preload["core.process.engine.system_commands"]()
+-- A private reload of these helpers keeps the double already installed: a
+-- second table would read as a double the reloading module left behind.
+system_commands_double = system_commands_double or (function()
+	-- Which names a fixture reports present; nil means the host's own answer.
+	local available = nil
+	-- Name -> the test-owned program the host answer gives instead: the
+	-- notify-send sentinel, which lives outside the trusted folders, so no host
+	-- lookup could ever find it while a host notify-send would be the real one.
+	local substitutes = {}
+	-- A real resolver over the host's file system, for has(): a fixture that
+	-- runs sqlite3 or python3 needs to know whether the host has it, as the
+	-- daemon would, and for path() where the host has no /usr/bin/<name>.
+	-- Built once, with its own copies of the native functions, so a fixture
+	-- that replaces luv's file calls cannot answer or refuse for the host.
+	local host_stat = nil
+	local host = assert(loadfile(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/tests/helpers%.lua$")
+		.. "/core/process/engine/system_commands.lua"))()
+	do
+		local luv = require("luv")
+		local fs_realpath, fs_stat = luv.fs_realpath, luv.fs_stat
+		local deps = host.production_deps()
+		deps.realpath = function(path) return (fs_realpath(path)) end
+		deps.stat = function(path)
+			local stat = fs_stat(path)
+			if type(stat) ~= "table" then return nil end
+			return { type = stat.type, uid = stat.uid, mode = stat.mode }
+		end
+		host_stat = deps.stat
+		host.init(deps)
+	end
+	local function host_has(name) return host.has(name) end
+	-- name -> the text path() answers, fixed at its first request.
+	local answers = {}
+	local function answer(name)
+		if answers[name] == nil then
+			local usr_bin = "/usr/bin/" .. name
+			local stat = host_stat(usr_bin)
+			local executable = type(stat) == "table" and stat.type == "file" and stat.mode % 2 == 1
+			answers[name] = (not executable and name:match("^[%w][%w._+%-]*$") and host.resolve(name)) or usr_bin
+		end
+		return answers[name]
+	end
+	local ABSENT_DIR = "/nonexistent"
+	-- has() needs a fixture's explicit true; path() and resolve() refuse only
+	-- its explicit false, so the commands a fixture never mentions keep their
+	-- /usr/bin texts.
+	local function present(name)
+		if available == nil then return substitutes[name] ~= nil or host_has(name) end
+		return available(name, "has") == true
+	end
+	local function declared_absent(name) return available ~= nil and available(name, "path") == false end
+	return {
+		init = function(deps)
+			if type(deps) ~= "table" then error("system_commands.init: deps must be a table", 2) end
+		end,
+		production_deps = function() return {} end,
+		resolve = function(name)
+			if type(name) ~= "string" or not name:match("^[%w][%w._+%-]*$") then
+				error("system_commands.resolve: invalid program name " .. tostring(name), 2)
+			end
+			if declared_absent(name) then return nil, "absent in this fixture" end
+			return substitutes[name] or answer(name)
+		end,
+		has = function(name) return present(name) end,
+		path = function(name)
+			if declared_absent(name) then error("system_commands: no trusted " .. tostring(name) .. ": absent in this fixture", 2) end
+			return substitutes[name] or answer(name)
+		end,
+		-- The shipped rule over this double's answers: a program a fixture declares
+		-- absent is named in the folder that never exists.
+		ABSENT_DIR = ABSENT_DIR,
+		fill = function(text)
+			local command = text:gsub("@{([%w][%w._+%-]*)}", function(name)
+				if declared_absent(name) then return ABSENT_DIR .. "/" .. name end
+				return substitutes[name] or answer(name)
+			end)
+			if command:find("@{", 1, true) then error("system_commands.fill: malformed program marker in " .. text, 2) end
+			return command
+		end,
+		_reset = function() end,
+		--- Test seam: the host's own path of a program, whatever a fixture declares.
+		--- @param name string Program name.
+		--- @return string path
+		_host_path = function(name) return answer(name) end,
+		--- Test seam: whether a fixture's availability is still set.
+		--- @return boolean
+		_availability_set = function() return available ~= nil end,
+		--- Test seam: which names are present; nil restores the host's answer.
+		--- @param predicate function|nil (name, question) -> true (present), false (absent) or nil
+		---   (unstated); question is "has" for a probe, "path" for a command being built.
+		_set_available = function(predicate) available = predicate end,
+		--- Test seam: answers a program with a test-owned file wherever the host
+		--- answer would apply, so a guard sentinel is what a case runs.
+		--- @param name string Program name.
+		--- @param path string Absolute path of the substitute.
+		_substitute = function(name, path)
+			if type(name) ~= "string" or type(path) ~= "string" or path:sub(1, 1) ~= "/" then
+				error("system_commands double: a substitute needs a name and an absolute path", 2)
+			end
+			substitutes[name] = path
+		end,
+	}
+end)()
+-- Loaded and preloaded: the runner purges driver modules between test files,
+-- and a purged name must come back as this double, never the uninitialised
+-- module.
+package.loaded["core.process.engine.system_commands"] = system_commands_double
+package.preload["core.process.engine.system_commands"] = function() return system_commands_double end
 -- The fixtures read the French catalogue whatever the session language says
 -- (tests/support/core/session_language.lua); helpers load once per test process.
 require("tests.support.core.session_language").install()
@@ -34,7 +154,11 @@ require("tests.support.core.session_language").install()
 -- still reaches notify-send hits a sentinel that fails the run
 -- (tests/support/notify_send_guard.lua).
 local NotifySendGuard = require("tests.support.notify_send_guard")
-NotifySendGuard.install()
+if NotifySendGuard.install() then
+	-- The resolver never reads PATH, so the sentinel first on PATH is only what
+	-- children run once the resolver itself answers notify-send with it.
+	system_commands_double._substitute("notify-send", NotifySendGuard.dir() .. "/notify-send")
+end
 -- No fixture may open a real dialog either: a dialog host started from a test
 -- records its case and exits without a window, which fails the run
 -- (tests/support/dialog_host_guard.lua).
@@ -620,6 +744,15 @@ function M.measure_module(name, callback)
 	local ok, result = _timing.measure("module", name, callback, name)
 	_current_module = previous
 	fail_leaked_doubles(name, before)
+	-- A fixture that failed before clearing the resolver's availability would
+	-- answer every later module's probes with its own tools.
+	if system_commands_double._availability_set() then
+		system_commands_double._set_available(nil)
+		local err = "left the trusted resolver's program availability set; clear it before the module ends"
+		_suite_results.failed = _suite_results.failed + 1
+		_suite_results.failures[#_suite_results.failures + 1] = { name = name, err = err, kind = "module", module = name }
+		print("  FAIL " .. name .. " — " .. err)
+	end
 	fail_stale_tray_root(name, before)
 	return ok, result
 end
@@ -716,6 +849,7 @@ local MODULE_FAMILIES = {
 		"metrics.engine.ledger",
 		"metrics.engine.pointer_metrics",
 		"metrics.engine.privacy.roi_policy",
+		"metrics.engine.journal.device_ledger",
 		"metrics.engine.journal.sqlite_child",
 		"metrics.engine.journal.sqlite_command",
 		"metrics.engine.reader.sqlite_reader",
@@ -723,10 +857,12 @@ local MODULE_FAMILIES = {
 		"metrics.engine.studio_snapshot",
 		"metrics.engine.system.network_metrics",
 		"metrics.engine.system.metrics",
+		"metrics.engine.system.proc_load",
 		"metrics.engine.system.topology_metrics",
 		"metrics.engine.tap_click_sources",
 		"metrics.engine.privacy.text_cipher",
 		"metrics.engine.privacy.text_migration",
+		"metrics.engine.privacy.vault_pass",
 	},
 	["modules.shortcuts"] = {
 		"shortcuts.engine.accented_shortcuts",
@@ -769,5 +905,31 @@ function M.in_module_family(name, family, members_only)
 	return name:sub(1, #stem) == stem
 end
 
+
+--- The path this host has a program at: what a fixture runs by itself, and what
+--- a test expects production's resolver to have named. Alpine keeps mkdir, rm,
+--- sleep and the other core tools in /bin, where /usr/bin/<name> does not exist.
+--- @param name string Program name, such as "mkdir".
+--- @return string path Absolute path.
+function M.program(name)
+	return system_commands_double._host_path(name)
+end
+
+--- Runs fn while the trusted resolver's double reports only some programs
+--- present, the way a host without those tools answers path() and has().
+--- @param available table|function name -> true (present) or false (absent), or a predicate
+---   answering the same; an unstated name is absent for has() and keeps its path().
+--- @param fn function
+--- @return any ... Every value fn returned.
+function M.with_available_programs(available, fn)
+	local predicate = type(available) == "function" and available
+		or function(name) return available[name] end
+	system_commands_double._set_available(predicate)
+	-- LuaJIT has neither table.pack nor table.unpack.
+	local results = (function(...) return { n = select("#", ...), ... } end)(pcall(fn))
+	system_commands_double._set_available(nil)
+	if not results[1] then error(results[2], 0) end
+	return (table.unpack or unpack)(results, 2, results.n)
+end
 
 return M

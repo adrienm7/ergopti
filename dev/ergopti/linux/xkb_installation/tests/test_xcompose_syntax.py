@@ -8,11 +8,9 @@ check runs over every installable file the repository ships.
 """
 
 import re
-import sys
 import unittest
-from pathlib import Path
 
-LAYOUT_DIR = Path(__file__).resolve().parents[2]
+from checkout_paths import LAYOUT_DIR
 
 
 class XComposeSyntaxGuard(unittest.TestCase):

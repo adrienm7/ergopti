@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeFixtureChildEnvironmentTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeFixtureChildEnvironmentTests.swift
 //
 // Owns the environment of native XCTest children, without changing the parent.
 

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/prediction/test_engine.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_engine.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Prediction Engine Tests

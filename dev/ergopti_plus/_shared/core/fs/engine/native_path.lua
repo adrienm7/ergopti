@@ -19,6 +19,10 @@
 
 local M = {}
 
+--- Room for any path or link text the Linux kernel accepts, terminator
+--- included (PATH_MAX), for the native calls that fill a caller's buffer.
+M.LINUX_PATH_MAX = 4096
+
 --- Returns the separator class of the host, as a Lua pattern class body.
 --- @return string "/" on POSIX, "/\\" on a Windows host.
 function M.separators()

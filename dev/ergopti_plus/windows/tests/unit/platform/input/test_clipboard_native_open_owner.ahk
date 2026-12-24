@@ -51,7 +51,7 @@ _CNOT_Case(Mode) {
 		AssertTrue(Roles[1].Pid > 0 && Roles[2].Pid > 0 && Roles[1].Pid != Roles[2].Pid,
 			"The observer must be a genuinely different process")
 		Started := A_TickCount
-		while (Roles[1].Calls == 0 || Roles[2].Calls == 0) && TickElapsed64(Started) < 15000 {
+		while (Roles[1].Calls == 0 || Roles[2].Calls == 0) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

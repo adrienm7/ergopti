@@ -20,7 +20,7 @@ Initialize-OllamaManagedNative
 $FixtureRoot = Assert-OllamaLocalPath $FixtureRoot
 $Base = [Environment]::GetFolderPath('LocalApplicationData')
 # The managed owner admits one root folder inside a direct LocalApplicationData
-# child, as production's %LOCALAPPDATA%\Ergopti\ollama: the nonce names that
+# child, as production's %LOCALAPPDATA%\<app folder>\ollama: the nonce names that
 # child and the root is its single 'ollama' folder.
 $FixtureParent = [IO.Path]::GetDirectoryName($FixtureRoot)
 if ($null -eq $FixtureParent -or

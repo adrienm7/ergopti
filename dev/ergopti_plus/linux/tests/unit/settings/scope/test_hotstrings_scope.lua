@@ -211,7 +211,8 @@ helpers.describe("hotstrings scope: restore recommended", function()
 			helpers.assert_eq(config.hotstrings.unknown, "kept")
 			helpers.assert_eq(config.other.value, 1)
 			helpers.assert_eq(config.hotstrings.dynamic.enabled, true)
-			helpers.assert_nil(config.hotstrings.dynamic.date.enabled, "a family recommended off is removed")
+			-- The date families are recommended on (maintainer, 2026-12-21).
+			helpers.assert_eq(config.hotstrings.dynamic.date.enabled, true, "a date family is restored on")
 			helpers.assert_eq(config.hotstrings.repeat_key_enabled, true)
 			-- The recommended preview is its neutral default, so a restore stores it as absence.
 			helpers.assert_nil(config.hotstrings.preview_star_enabled)

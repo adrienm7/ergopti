@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_left_alone_elsewhere/case.toml
+
+[case]
+description = "Windows and Linux never had the fixed rule: only the stamp moves."
+drivers = ["ahk", "linux"]
+outcome = "migrated"
+from_version = 30
+to_version = 31

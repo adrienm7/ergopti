@@ -30,7 +30,7 @@ _OSRA_ChildSource() {
 		AssertTrue(Owner != "", "the real admission dependency must have one owner: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
 	}
-	for Name in ["OneShotShift", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable", "TapHoldOneShotResult", "TapHoldOneShotEndKeys",
+	for Name in ["OneShotShift", "OneShotShiftRestart", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable", "TapHoldOneShotResult", "TapHoldOneShotEndKeys",
 		"TapHoldNewOwner", "TapHoldOwnerCurrent", "TapHoldDispatchTap", "HotstringEndCharOfTap", "TapHoldTapInDispatch", "TapHoldShouldCancelTap", "_TH_TakePressTakenByCombination",
 		"TapHoldReleaseSyntheticKeys", "_TH_KeysIncludeAltGr", "TapCopyCheckStop", "_TH_MaskMenuModifierRelease", "_TH_SyntheticKeyList",
 		"_TH_SyntheticReleaseStaysWithUser", "_TH_ForgetSyntheticKeyForUser", "_TH_MarkSyntheticKeyReleasePending",
@@ -67,7 +67,7 @@ _OSRA_Case(Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, _SharedDir], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "the genuine one-shot admission child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 10000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -159,7 +159,7 @@ _BRPT_Case(KeyId, Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, _SharedDir, KeyId], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact private repeat owner must start")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 6000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -203,7 +203,7 @@ _RMPT_ChildSource(KeyId := "right_ctrl") {
 	AssertTrue(Owner != "", "The real synthetic transaction must have an owner")
 	Code .= "#Include " . Owner . "`n"
 	for Name in ["TextPressKey", "_TextSenderNormalizeModifierKey", "_TextSenderModifierPrefix", "_TextSenderKeystroke",
-		"_TextSenderModifierWords", "_TextSenderSustainedKey", "_TextSenderSendInput", "_TextSenderAtSendLevel",
+		"_TextSenderModifierWords", "_TextSenderSustainedKey", "_TextSenderSendBatch", "_TextSenderAtSendLevel",
 		"_SendVerdictSucceeded", "HSE_WordResetFlagCurrent"] {
 		Body := _DriverFuncBody(Name)
 		AssertTrue(Body != "", "The actual unchanged sender dependency must exist: " . Name)
@@ -233,7 +233,7 @@ _RMPT_Case(Mode, KeyId := "right_ctrl") {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, _SharedDir, KeyId], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact private modified-key owner must start")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 8000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

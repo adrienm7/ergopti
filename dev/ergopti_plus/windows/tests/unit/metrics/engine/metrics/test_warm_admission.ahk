@@ -133,7 +133,7 @@ _MWA_Case(Mode) {
 			Extra[Name] := %Name%
 		Saved := {Windows: KLWV.windows, Jobs: KLPFWorker.jobs, Generation: KLPFWorker.generation,
 			Spawn: KLPFWorker.spawn_fn, Publish: KLPFWorker.publish_fn, WarmDir: KLWV.warm_metrics_dir,
-			WarmTimer: KLWV.warm_timer, WarmFn: KLWV.warm_timer_fn, Push: KLWV.first_paint_push_fn,
+			WarmTimer: KLWV.warm_timer, WarmFn: KLWV.warm_timer_fn, MemoryFn: KLWV.memory_load_fn, Push: KLWV.first_paint_push_fn,
 			HadJson: IsSet(KLPF_LAST_JSON), Suspended: A_IsSuspended}
 		Saved.Json := Saved.HadJson ? KLPF_LAST_JSON : 0
 		Root := A_Temp . "\ergopti_warm_admission_" . A_ScriptHwnd . "_" . ++Serial
@@ -159,6 +159,8 @@ _MWA_Case(Mode) {
 			KLPFWorker.spawn_fn := _MWA_Spawn.Bind(World), KLPFWorker.publish_fn := 0
 			KLWV.warm_metrics_dir := World.OldRoot, KLWV.warm_timer := 0
 			KLWV.warm_timer_fn := (*) => true
+			; The host's memory must not decide this case (the warm-up memory gate).
+			KLWV.memory_load_fn := () => 0
 			KLWV.first_paint_push_fn := 0
 			LoggerSetTestSink(_MWA_Log.Bind(World))
 			Started := KLWV_WarmRun(KLWV.WARM_ORDER.Length)
@@ -187,7 +189,7 @@ _MWA_Case(Mode) {
 				KLWV.windows := Saved.Windows, KLPFWorker.jobs := Saved.Jobs, KLPFWorker.generation := Saved.Generation
 				KLPFWorker.spawn_fn := Saved.Spawn, KLPFWorker.publish_fn := Saved.Publish
 				KLWV.warm_metrics_dir := Saved.WarmDir, KLWV.warm_timer := Saved.WarmTimer
-				KLWV.warm_timer_fn := Saved.WarmFn, KLWV.first_paint_push_fn := Saved.Push
+				KLWV.warm_timer_fn := Saved.WarmFn, KLWV.memory_load_fn := Saved.MemoryFn, KLWV.first_paint_push_fn := Saved.Push
 				KLPF_LAST_JSON := Saved.HadJson ? Saved.Json : unset
 				_TLOG_RestoreLoggerState(SavedLogger)
 				for Name, Value in Extra

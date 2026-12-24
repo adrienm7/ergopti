@@ -1,0 +1,191 @@
+{
+	"version": 1,
+	"description": "Cross-driver vectors of the release chord (ADR 013): two modifier keys pressed together and let go with nothing in between. An event is [at_ms, \"down\"|\"up\", key] or [at_ms, \"spoil\"] (any other key, a button or the wheel); an \"up\" that completes a bound pair names it in fourth place. The Lua recognizer of macOS and Linux (_shared/shortcuts/engine/sequences/release_chord.lua) and its AutoHotkey port replay every vector.",
+	"press_max_ms": 500,
+	"vectors": [
+		{
+			"id": "Shift then Ctrl, let go in the order pressed",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_shift"],
+				[40, "down", "left_ctrl"],
+				[120, "up", "left_shift"],
+				[150, "up", "left_ctrl", ["left_ctrl", "left_shift"]]
+			]
+		},
+		{
+			"id": "Ctrl then Shift, the last pressed let go first",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_ctrl"],
+				[40, "down", "left_shift"],
+				[120, "up", "left_shift"],
+				[150, "up", "left_ctrl", ["left_ctrl", "left_shift"]]
+			]
+		},
+		{
+			"id": "a letter under both is a chord of its own",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_ctrl"],
+				[20, "down", "left_shift"],
+				[60, "spoil"],
+				[100, "up", "left_shift"],
+				[120, "up", "left_ctrl"]
+			]
+		},
+		{
+			"id": "a letter once the first key is up spoils it too",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_ctrl"],
+				[20, "down", "left_shift"],
+				[80, "up", "left_shift"],
+				[90, "spoil"],
+				[120, "up", "left_ctrl"]
+			]
+		},
+		{
+			"id": "one key held longer than a tap",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_ctrl"],
+				[400, "down", "left_shift"],
+				[480, "up", "left_shift"],
+				[501, "up", "left_ctrl"]
+			]
+		},
+		{
+			"id": "exactly the longest tap still counts",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_ctrl"],
+				[10, "down", "left_shift"],
+				[400, "up", "left_shift"],
+				[500, "up", "left_ctrl", ["left_ctrl", "left_shift"]]
+			]
+		},
+		{
+			"id": "one after the other is no chord",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_ctrl"],
+				[80, "up", "left_ctrl"],
+				[100, "down", "left_shift"],
+				[180, "up", "left_shift"]
+			]
+		},
+		{
+			"id": "a third modifier makes it another chord",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_alt"],
+				[20, "down", "left_ctrl"],
+				[40, "down", "left_shift"],
+				[100, "up", "left_shift"],
+				[110, "up", "left_ctrl"],
+				[120, "up", "left_alt"]
+			]
+		},
+		{
+			"id": "the other side is not bound",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_ctrl"],
+				[20, "down", "right_shift"],
+				[100, "up", "right_shift"],
+				[120, "up", "left_ctrl"]
+			]
+		},
+		{
+			"id": "a key pressed twice under the other is no chord",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_ctrl"],
+				[20, "down", "left_shift"],
+				[60, "up", "left_shift"],
+				[90, "down", "left_shift"],
+				[130, "up", "left_shift"],
+				[150, "up", "left_ctrl"]
+			]
+		},
+		{
+			"id": "a gesture after a spoiled one starts clean",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_ctrl"],
+				[20, "spoil"],
+				[60, "up", "left_ctrl"],
+				[500, "down", "left_ctrl"],
+				[520, "down", "left_shift"],
+				[600, "up", "left_ctrl"],
+				[620, "up", "left_shift", ["left_ctrl", "left_shift"]]
+			]
+		},
+		{
+			"id": "keys struck between two gestures change nothing",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "spoil"],
+				[10, "down", "left_shift"],
+				[20, "down", "left_ctrl"],
+				[90, "up", "left_ctrl"],
+				[95, "up", "left_shift", ["left_ctrl", "left_shift"]],
+				[96, "spoil"]
+			]
+		},
+		{
+			"id": "a release with no press is ignored",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "up", "left_shift"],
+				[10, "down", "left_ctrl"],
+				[20, "down", "left_shift"],
+				[70, "up", "left_shift"],
+				[80, "up", "left_ctrl", ["left_ctrl", "left_shift"]]
+			]
+		},
+		{
+			"id": "a lost release heals when its key is used again",
+			"pairs": [["left_ctrl", "left_shift"]],
+			"events": [
+				[0, "down", "left_shift"],
+				[5000, "down", "left_shift"],
+				[5010, "down", "left_ctrl"],
+				[5060, "up", "left_ctrl"],
+				[5070, "up", "left_shift"],
+				[6000, "down", "left_shift"],
+				[6010, "down", "left_ctrl"],
+				[6060, "up", "left_ctrl"],
+				[6070, "up", "left_shift", ["left_ctrl", "left_shift"]]
+			]
+		},
+		{
+			"id": "two pairs are told apart",
+			"pairs": [
+				["left_ctrl", "left_shift"],
+				["left_shift", "right_shift"]
+			],
+			"events": [
+				[0, "down", "left_shift"],
+				[10, "down", "right_shift"],
+				[70, "up", "left_shift"],
+				[80, "up", "right_shift", ["left_shift", "right_shift"]],
+				[200, "down", "left_shift"],
+				[210, "down", "left_ctrl"],
+				[270, "up", "left_shift"],
+				[280, "up", "left_ctrl", ["left_ctrl", "left_shift"]]
+			]
+		},
+		{
+			"id": "no pair bound",
+			"pairs": [],
+			"events": [
+				[0, "down", "left_ctrl"],
+				[10, "down", "left_shift"],
+				[70, "up", "left_shift"],
+				[80, "up", "left_ctrl"]
+			]
+		}
+	]
+}

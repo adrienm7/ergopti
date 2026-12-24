@@ -40,5 +40,6 @@
 #Include engine/workflows/screen.ahk
 #Include engine/workflows/effects.ahk
 #Include engine/workflows/editor_host.ahk
+#Include engine/capsword_touch.ahk
 #Include engine/capsword_auto_off.ahk
 #Include engine/capsword.ahk

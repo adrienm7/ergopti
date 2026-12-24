@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/menu/test_manifest_menu_declarations_are_read.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/menu/test_manifest_menu_declarations_are_read.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — manifest declarations that nothing read
@@ -83,9 +83,10 @@ Test("manifest_menu: the key-combinations group opens with its own switch", () =
 ))
 
 ; Maintainer decision of 2026-11-03: the layout menu keeps its two axes apart.
-; The emulated layers open the layout tuning section (maintainer, 2026-11-19,
-; whose header replaced « Couches émulées »), the row switches sit in a
-; submenu; flat, the second block read as a copy of the first.
+; The emulated layers follow the emulated layout under the emulation header
+; (maintainer, 2026-12-19; they opened the tuning section from 2026-11-19),
+; the row switches sit in a submenu; flat, the second block read as a copy of
+; the first. The tuning header follows them, for the settings of every layout.
 _MM_LayoutAxesAreApart() {
 	Sequence := ""
 	for Row in _MR_GetMenuDef("layout_menu") {
@@ -94,12 +95,13 @@ _MM_LayoutAxesAreApart() {
 		Type := _MR_Get(Row, "type")
 		Name := Type == "section_header" ? _MR_Get(Row, "i18n") : _MR_Get(Row, Type == "feature" ? "path" : "id")
 		if InStr(Name, "layout_features_") || InStr(Name, "header_tuning") || InStr(Name, "emulated_rows")
-			|| InStr(Name, "emulate_")
+			|| InStr(Name, "emulate_") || InStr(Name, "header_emulation") || Name == "layout_emulation"
 			Sequence .= (Sequence == "" ? "" : ",") . Type . ":" . Name
 	}
-	AssertEqual("section_header:menu.layout.header_tuning,list:layout_features_base,list:layout_features_altgr,"
-		. "group:layout_emulated_rows", Sequence,
-		"the tuning header, the two layer rows, then the one row-switch submenu; no row switch left inline")
+	AssertEqual("section_header:menu.layout.header_emulation,list:layout_emulation,list:layout_features_base,"
+		. "list:layout_features_altgr,group:layout_emulated_rows,section_header:menu.layout.header_tuning", Sequence,
+		"the emulation header, the emulated layout, the two layer rows, then the one row-switch submenu before "
+		. "the tuning header; no row switch left inline")
 	AssertEqual("layout.emulate_number_row,layout.emulate_top_row,layout.emulate_home_row,layout.emulate_bottom_row",
 		_MM_AhkRowIds("layout_emulated_rows_group", "feature"), "the submenu holds the four row switches in order")
 }
@@ -333,23 +335,24 @@ _MM_WithCaptionLayout(Body) {
 _MM_HardwareLocaleState() {
 	global _I18nLocale, _I18nCache, _I18nCacheLoaded, _I18nActiveCacheIdentity, _I18nMissWarned
 	global _I18nCacheEn, _I18nCacheEnLoaded, _I18nCacheFr, _I18nCacheFrLoaded
-	global _I18nFallbacksWarmed, _I18nFlagExistsCache
+	global _I18nFallbacksWarmed, _I18nFlagExistsCache, _I18nConfiguredLocale
 	return [_I18nLocale, _I18nCache, _I18nCacheLoaded, _I18nActiveCacheIdentity, _I18nMissWarned,
 		_I18nCacheEn, _I18nCacheEnLoaded, _I18nCacheFr, _I18nCacheFrLoaded,
-		_I18nFallbacksWarmed, _I18nFlagExistsCache]
+		_I18nFallbacksWarmed, _I18nFlagExistsCache, _I18nConfiguredLocale]
 }
 
 /** Restores the exact translation objects and flags retained before the fixture. */
 _MM_RestoreHardwareLocale(State) {
 	global _I18nLocale, _I18nCache, _I18nCacheLoaded, _I18nActiveCacheIdentity, _I18nMissWarned
 	global _I18nCacheEn, _I18nCacheEnLoaded, _I18nCacheFr, _I18nCacheFrLoaded
-	global _I18nFallbacksWarmed, _I18nFlagExistsCache
+	global _I18nFallbacksWarmed, _I18nFlagExistsCache, _I18nConfiguredLocale
 	_I18nLocale := State[1]
 	_I18nCache := State[2], _I18nCacheLoaded := State[3], _I18nActiveCacheIdentity := State[4]
 	_I18nMissWarned := State[5]
 	_I18nCacheEn := State[6], _I18nCacheEnLoaded := State[7]
 	_I18nCacheFr := State[8], _I18nCacheFrLoaded := State[9]
 	_I18nFallbacksWarmed := State[10], _I18nFlagExistsCache := State[11]
+	_I18nConfiguredLocale := State[12]
 }
 
 /**
@@ -377,6 +380,18 @@ _MM_WithHardwareLocale(Code, Body) {
 		_MM_RestoreHardwareLocale(Saved)
 	}
 }
+
+; I18nInit also records the configured locale. Left behind, it made every full
+; save of a later test write locale = "fr": nine snapshot tests failed once the
+; two files ran in one process (found under Wine; the CI splits them).
+_MM_HardwareLocaleLeavesNoChoice() {
+	Before := I18nConfiguredLocale()
+	Other := Before == "fr" ? "en" : "fr"
+	_MM_WithHardwareLocale(Other, () => AssertEqual(Other, I18nConfiguredLocale(), "the fixture configures its locale"))
+	AssertEqual(Before, I18nConfiguredLocale(), "the fixture restores the configured locale it found")
+}
+Test("inert caption layout: the locale fixture restores the configured locale (fixture-configured-locale)",
+	_MM_HardwareLocaleLeavesNoChoice)
 
 _MM_CaptionLayoutRows() {
 	for Code in ["en", "fr"]
@@ -446,11 +461,18 @@ _MM_AppendTemplateAdmitsWholeTreeBeforeDrawing() {
 	Callback := (*) => Calls["actions"] += 1
 	First := Map("label", "Hand original child", "action", Callback, "checked", true)
 	Children := [First]
+	; A separator then one group, the shape of the retired personal frame: the
+	; probe is declared for this test alone and removed after it.
+	Root := _MM_GetManifestRoot()
+	Assert(!Root.Has("probe_append_frame"), "the probe template is this test's own")
+	Root["probe_append_frame"] := [Map("type", "---", "platforms", ["ahk"], "unavailable", "hide"),
+		Map("type", "group", "id", "probe_append_group", "i18n", "menu.shortcuts.personal",
+			"platforms", ["ahk"], "unavailable", "hide")]
 	try {
 		OriginalHandle := Native.Handle
 		AssertEqual(1, RegisterMenuItem(Native, "Existing owned destination", Callback))
-		AssertEqual(1, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", Children)))
+		AssertEqual(1, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", Children)))
 		AssertEqual(OriginalHandle, Native.Handle, "the declared append keeps the exact native object")
 		AssertEqual(3, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"))
 		AssertEqual("Existing owned destination", _MUR_LabelAt(Native, 0))
@@ -464,34 +486,35 @@ _MM_AppendTemplateAdmitsWholeTreeBeforeDrawing() {
 		Assert((ChildState & 0x8) != 0, "the exact supplied checked state reaches the native child")
 		AssertEqual(0, Calls["actions"], "admission and drawing do not execute child commands")
 		Before := DllCall("GetMenuItemCount", "ptr", Native.Handle, "int")
-		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", [First, false])), "later malformed child cannot publish earlier siblings")
+		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", [First, false])), "later malformed child cannot publish earlier siblings")
 		AssertEqual(Before, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"))
 		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "missing_shortcut_template", Map(), Map(), Map()))
 		AssertEqual(Before, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"))
 		Cyclic := [], Nested := Map("label", "Cyclic", "items", Cyclic)
 		Cyclic.Push(Nested)
-		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", Cyclic)))
+		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", Cyclic)))
 		AssertEqual(Before, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"))
 		NamedChildren := [First]
 		NamedChildren.DefineProp("Length", {Get: _MM_ForeignTemplateRead.Bind(Calls)})
-		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", NamedChildren)))
+		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", NamedChildren)))
 		NamedRow := Map("label", "Unadmitted row")
 		NamedRow.DefineProp("Has", {Get: _MM_ForeignTemplateRead.Bind(Calls)})
-		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", [NamedRow])))
+		AssertEqual(0, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", [NamedRow])))
 		AssertEqual(0, Calls["foreign"], "intrinsic admission never invokes foreign container hooks")
 		AssertEqual(Before, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"))
 		AssertEqual(0, Calls["actions"])
-		AssertEqual(1, MenuRenderer_AppendTemplate(Native, "personal_shortcuts_frame", Map(), Map(),
-			Map("personal_shortcuts_registered", Children)), "same current declared data repairs the refusal")
+		AssertEqual(1, MenuRenderer_AppendTemplate(Native, "probe_append_frame", Map(), Map(),
+			Map("probe_append_group", Children)), "same current declared data repairs the refusal")
 		AssertEqual(Before + 1, DllCall("GetMenuItemCount", "ptr", Native.Handle, "int"),
 			"the original native duplicate-label update replaces the group while adding its separator")
 		_MenuDispatchCallbacks[ChildId].Call()
 		AssertEqual(1, Calls["actions"], "the genuine retained dispatcher invokes only the original child callback")
 	} finally {
+		Root.Delete("probe_append_frame")
 		if FirstChild is Menu
 			_CTC_ReleaseMenu(FirstChild, Released)
 		_CTC_ReleaseMenu(Native, Released)

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_history_seed.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_history_seed.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics History Seed Tests

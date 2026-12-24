@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/api/test_temperature_boundary.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/api/test_temperature_boundary.ahk
 
 _LTB_CanonicalDecimalValuesNormalizeExactly() {
 	Cases := [

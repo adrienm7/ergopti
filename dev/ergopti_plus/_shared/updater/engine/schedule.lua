@@ -104,6 +104,9 @@ function M.validate_timing(timing)
 	if not is_count(timing.reevaluate_sec) or timing.reevaluate_sec == 0 then
 		return nil, "reevaluate_sec must be positive"
 	end
+	if not is_count(timing.stale_success_sec) or timing.stale_success_sec == 0 then
+		return nil, "stale_success_sec must be positive"
+	end
 	return true, nil
 end
 
@@ -282,6 +285,65 @@ end
 --- @return number seconds
 function M.delay_until(due_at, now, timing)
 	return math.max(0, math.min(due_at - now, timing.reevaluate_sec))
+end
+
+
+
+
+-- ===========================
+-- ===========================
+-- ======= 5/ Health =========
+-- ===========================
+-- ===========================
+
+--- Whether update checks have kept failing long enough to tell the user: the
+--- last check failed and none succeeded for stale_success_sec past the check
+--- interval, or ever. The interval is added so a monthly schedule is not
+--- called stale after one missed check; with automatic checks off (interval 0)
+--- a week without a successful manual check is enough.
+--- @param state table Sanitized record.
+--- @param now number Wall clock (epoch seconds).
+--- @param interval number Automatic check interval in seconds (0 = never).
+--- @param timing table defaults.json timing.
+--- @return table health { stale = boolean, last_success_at = number|nil }
+function M.check_health(state, now, interval, timing)
+	local last_success = state.last_success_at
+	local health = { stale = false, last_success_at = last_success }
+	if (state.failures or 0) == 0 then return health end
+	if last_success == nil then
+		health.stale = true
+	elseif now >= last_success then
+		health.stale = now - last_success >= timing.stale_success_sec + interval
+	end
+	return health
+end
+
+
+
+
+-- =============================
+-- =============================
+-- ======= 6/ Mode =============
+-- =============================
+-- =============================
+
+--- The « New versions » choice a stored interval stands for. The mode is no
+--- second setting: « off » is the interval 0, « notify » any other, so the two
+--- menu rows cannot disagree. No mode installs a release by itself.
+--- @param interval number Stored interval in seconds (0 = never).
+--- @param timing table defaults.json timing.
+--- @return number choice 0 for off, the default interval for notify.
+function M.mode_choice(interval, timing)
+	return interval == 0 and 0 or timing.default_check_interval_sec
+end
+
+--- The interval a click on a « New versions » choice stores: notify keeps the
+--- frequency in force and starts at the default when checks were off.
+--- @param choice number A mode_choice value.
+--- @param interval number Stored interval in seconds.
+--- @return number seconds
+function M.interval_for_mode(choice, interval)
+	return (choice == 0 or interval == 0) and choice or interval
 end
 
 return M

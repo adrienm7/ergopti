@@ -37,15 +37,16 @@ class WorkflowEditorHost {
 	/**
 	 * @param {Map} Ports "owner" (WorkflowOwner), "push" (FunctionName, Json)
 	 *   calling window[FunctionName] in the page, "strings" () -> Map,
-	 *   "actions" () -> Array of Map("id", "label"), "catalogue_json" () and
+	 *   "actions" () -> Array of Map("id", "label"), "menu_items" () -> Array of
+	 *   Map("value", "label", "type") (the tray rows, MenuItemRef_TrayChoices), "catalogue_json" () and
 	 *   "vocabulary_json" () -> the shared files' text, "pick_save_file"
 	 *   (DefaultName) and "pick_open_file" (Kind "workflows" or "png") -> a path the
 	 *   user picked or "", "read_text" (Path) -> String or 0, "read_bytes"
 	 *   (Path) -> Buffer or 0, "write_text" (Path, Text) -> Boolean, "close" ().
 	 */
 	__New(Ports) {
-		_WorkflowRequirePorts(Ports, ["push", "strings", "actions", "catalogue_json", "vocabulary_json", "pick_save_file",
-			"pick_open_file", "read_text", "read_bytes", "write_text", "close"], "A workflow editor host")
+		_WorkflowRequirePorts(Ports, ["push", "strings", "actions", "menu_items", "catalogue_json", "vocabulary_json",
+			"pick_save_file", "pick_open_file", "read_text", "read_bytes", "write_text", "close"], "A workflow editor host")
 		if !(Ports.Get("owner", 0) is WorkflowOwner)
 			throw TypeError("A workflow editor host needs the workflow owner.", -1)
 		this.Ports := Ports
@@ -95,6 +96,7 @@ class WorkflowEditorHost {
 		} else
 			Approved := this.ApprovedMap(Doc)
 		this.Push("initData", "{" . JsonStringLiteral("actions") . ":" . WorkflowJsonEncode(this.Ports["actions"].Call())
+			. "," . JsonStringLiteral("menu_items") . ":" . WorkflowJsonEncode(this.Ports["menu_items"].Call())
 			. "," . JsonStringLiteral("approved") . ":" . WorkflowJsonEncode(Approved)
 			. "," . JsonStringLiteral("catalogue") . ":" . this.Ports["catalogue_json"].Call()
 			. "," . JsonStringLiteral("doc") . ":" . WorkflowJsonEncode(Doc)
@@ -113,6 +115,7 @@ class WorkflowEditorHost {
 		}
 		LoggerInfo(WORKFLOW_LOG, "Saved {1} workflow(s) from the editor.", Doc["workflows"].Length)
 		this.Push("onSaved", Map("ok", JSON_TRUE, "approved", this.ApprovedMap(Doc)))
+		WorkflowEditorSettleCreation(Doc)
 	}
 
 	TestRun(Doc, Id) {
@@ -264,6 +267,14 @@ _WorkflowEditorActions() {
 	return Choices
 }
 
+; The tray rows a « menu command » step offers, by menu path in tray order.
+_WorkflowEditorMenuItems() {
+	Rows := []
+	for Choice in MenuItemRef_TrayChoices()
+		Rows.Push(Map("value", Choice["value"], "label", Choice["label"], "type", Choice["type"]))
+	return Rows
+}
+
 _WorkflowEditorPickPath(Save, Kind) {
 	Filter := Kind == "png" ? "PNG (*.png)" : "JSON (*.json)"
 	Title := t(Save ? "workflows.editor.export" : Kind == "png" ? "workflows.editor.add_image" : "workflows.editor.import")
@@ -295,6 +306,7 @@ _WorkflowEditorPorts(Window) {
 	return Map("owner", WorkflowsInit(),
 		"push", (Name, Json) => Window.Call().Eval("if(window." . Name . ") window." . Name . "(" . Json . ")"),
 		"strings", _WorkflowEditorStrings, "actions", _WorkflowEditorActions,
+		"menu_items", _WorkflowEditorMenuItems,
 		"catalogue_json", () => FSReadStrict(_SharedDir . "\" . WorkflowCataloguePath()),
 		"vocabulary_json", SendKeysVocabularyJson,
 		"pick_save_file", (Name) => _WorkflowEditorPickPath(true, Name),
@@ -308,6 +320,66 @@ _WorkflowEditorPorts(Window) {
  * configuration, so it works while paused, as from the menu.
  * @returns {Boolean} Whether a window is open.
  */
+; A binding waiting for the workflow the user creates (the action picker's
+; « New workflow… »): {Known: Map of the ids at the request, Callback}, or 0.
+_WorkflowEditorCreationSlot() {
+	static Slot := {Pending: 0}
+	return Slot
+}
+
+/**
+ * Waits for the next workflow the user creates in the editor, to bind it where
+ * the action picker's « New workflow… » was chosen. A second wait replaces the
+ * first: the latest binding asked last.
+ * @param {Func} Callback (Id), called once after the save that adds it.
+ * @param {WorkflowStore} Store The store whose ids are known now.
+ */
+WorkflowEditorWatchCreation(Callback, Store) {
+	global WORKFLOW_LOG
+	Slot := _WorkflowEditorCreationSlot()
+	if !HasMethod(Callback, "Call")
+		throw TypeError("A creation watch needs its callback.", -1)
+	Known := Map()
+	Doc := Store.Load()
+	if IsObject(Doc)
+		for Workflow in Doc["workflows"]
+			Known[Workflow["id"]] := true
+	if IsObject(Slot.Pending)
+		LoggerInfo(WORKFLOW_LOG, "A newer « New workflow » request replaces the waiting one.")
+	Slot.Pending := {Known: Known, Callback: Callback}
+}
+
+/**
+ * Hands the first workflow a save adds to the binding that waits for it, once.
+ * @param {Map} Doc The saved document.
+ */
+WorkflowEditorSettleCreation(Doc) {
+	global WORKFLOW_LOG
+	Slot := _WorkflowEditorCreationSlot()
+	if !IsObject(Slot.Pending)
+		return
+	for Workflow in Doc["workflows"] {
+		if Slot.Pending.Known.Has(Workflow["id"])
+			continue
+		Callback := Slot.Pending.Callback
+		Slot.Pending := 0
+		LoggerInfo(WORKFLOW_LOG, "The new workflow {1} is bound where it was asked for.", Workflow["id"])
+		Callback.Call(Workflow["id"])
+		return
+	}
+}
+
+/**
+ * Opens the editor for the action picker's « New workflow… »: the workflow the
+ * user saves there is handed to OnCreated, once.
+ * @param {Func} OnCreated (Id).
+ * @returns {Boolean} Whether a window is open.
+ */
+WorkflowsEditorOpenForBinding(OnCreated) {
+	WorkflowEditorWatchCreation(OnCreated, WorkflowsInit().Store)
+	return WorkflowsEditorOpen()
+}
+
 WorkflowsEditorOpen(*) {
 	global WORKFLOW_LOG
 	Window := { Host: 0 }

@@ -8,7 +8,7 @@ time_activation_seconds = 0.25
 hold_modifier = "ctrl"
 tap_action = "backspace"
 [tap_hold.keys.left_shift]
-time_activation_seconds = 0.29999999999999999
+time_activation_seconds = 0.3
 hold_modifier = "shift"
 tap_action = "copy"
 [tap_hold.keys.tab]

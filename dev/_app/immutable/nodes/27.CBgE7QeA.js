@@ -1,0 +1,1 @@
+import{H as e,T as t,Tt as n,U as r,k as i,pt as a,wt as o}from"../chunks/CghdLerU.js";import{t as s}from"../chunks/n2GxZOFP.js";function c(c,l){n(l,!0),t(`13bvb5k`,t=>{var n=r(),o=a(n);i(o,()=>l.data.head),e(t,n)}),s(c,{get page(){return l.data.page}}),o()}export{c as component};

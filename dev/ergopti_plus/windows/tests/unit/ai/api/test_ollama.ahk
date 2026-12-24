@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/api/test_ollama.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/api/test_ollama.ahk
 
 ; ==============================================================================
 ; MODULE: LLM API Ollama Tests

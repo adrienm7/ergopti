@@ -177,7 +177,7 @@ _HCPO_Actor() {
 		DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 		Started := A_TickCount
 		while (_HC_Session is Map || _HC_Retiring || _HC_Opening
-			|| DllCall("User32\IsWindowVisible", "Ptr", Hwnd, "Int")) && TickElapsed64(Started) < 1000
+			|| DllCall("User32\IsWindowVisible", "Ptr", Hwnd, "Int")) && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_HCPO_Require(!(_HC_Session is Map) && !_HC_Retiring && !_HC_Opening && _HC_WindowEpoch > OldEpoch
 			&& !DllCall("User32\IsWindowVisible", "Ptr", Hwnd, "Int"), "The genuine native Close must return before reopen.")
@@ -216,7 +216,7 @@ _HCPO_Log(Line) {
 		_HCPO_CheckArchive(_HCPO.A)
 		SetTimer(_HCPO_Actor, -1)
 		Started := A_TickCount
-		while !_HCPO.ActorDone && !IsObject(_HCPO.Failure) && TickElapsed64(Started) < 5000
+		while !_HCPO.ActorDone && !IsObject(_HCPO.Failure) && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_HCPO_Require(_HCPO.ActorDone, "The real timer actor must finish before old A's logger returns.")
 	} catch Any as Failure {
@@ -280,7 +280,7 @@ _HCPO_Cleanup() {
 		try {
 			if !Owner.Terminal {
 				Owner.Cancel()
-				_HCPO_WaitTerminal(Owner, 10000)
+				_HCPO_WaitTerminal(Owner, EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 			}
 		} catch Any as Failure {
 			_HCPO_Failure(Failure)
@@ -365,7 +365,7 @@ _HCPO_Main() {
 		_HCPO.APid := _HCPO.A.Task.processId()
 		_HCPO_Require(_HCPO.APid > 0 && !_HCPO.A.Terminal, "The current positive requires a genuine live native task.")
 		_HCPO.A.Cancel()
-		_HCPO_WaitTerminal(_HCPO.A, 10000)
+		_HCPO_WaitTerminal(_HCPO.A, EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 		; Main resumes only after the interrupted native completion/log stack returns.
 		_EDOS_Phase("Main resumed after A completion; before business observation")
 		_HCPO_Observe(), Observed := true

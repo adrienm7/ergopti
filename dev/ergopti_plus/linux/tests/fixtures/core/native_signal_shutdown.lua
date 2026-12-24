@@ -11,19 +11,25 @@ local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local root = assert(source:match("^(.*)/tests/fixtures/core/native_signal_shutdown%.lua$"))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+
+-- The help child runs the actual entry, which owns the trusted command
+-- resolver there, without luv: it must stay unloaded until the entry runs.
+if arg[1] == "child" and arg[2] == "help" then
+	package.loaded["luv"] = nil
+	package.preload["luv"] = function() error("fixture intentionally has no luv for CLI help") end
+	package.loaded["posix.signal"] = nil
+	package.preload["posix.signal"] = function() error("fixture intentionally has no posix.signal") end
+	assert(require("core.lifecycle.engine.shutdown.signal_handlers").is_settled(), "pure signal module load acquired native state")
+	arg[0], arg[1], arg[2] = root .. "/ergopti_hotstrings.lua", "--help", nil
+	dofile(root .. "/ergopti_hotstrings.lua")
+	error("actual CLI help did not exit")
+end
+
+-- Every other process here owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local uv = require("luv")
 
 if arg[1] == "child" then
-	if arg[2] == "help" then
-		package.loaded["luv"] = nil
-		package.preload["luv"] = function() error("fixture intentionally has no luv for CLI help") end
-		package.loaded["posix.signal"] = nil
-		package.preload["posix.signal"] = function() error("fixture intentionally has no posix.signal") end
-		assert(require("core.lifecycle.engine.shutdown.signal_handlers").is_settled(), "pure signal module load acquired native state")
-		arg[0], arg[1], arg[2] = root .. "/ergopti_hotstrings.lua", "--help", nil
-		dofile(root .. "/ergopti_hotstrings.lua")
-		error("actual CLI help did not exit")
-	end
 	local file = assert(io.open(root .. "/ergopti_hotstrings.lua", "r"))
 	local text = file:read("*a"); file:close()
 	local installer = assert(text:match("(local function install_signal_handlers%(%).-)%s*%-%- ========================================="))

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/api/test_keep_alive_from_shared_defaults.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/api/test_keep_alive_from_shared_defaults.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — llm_ollama_keep_alive must come from the shared JSON

@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/meta/corpus/test_corpus_cross_driver.lua
+--- apps/ergoptia/src/linux/tests/meta/corpus/test_corpus_cross_driver.lua
 
 --- ==============================================================================
 --- MODULE: Cross-Driver Corpus Consumer (Linux)

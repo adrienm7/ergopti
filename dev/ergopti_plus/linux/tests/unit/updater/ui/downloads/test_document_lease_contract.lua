@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/updater/ui/downloads/test_document_lease_contract.lua
+--- apps/ergoptia/src/linux/tests/unit/updater/ui/downloads/test_document_lease_contract.lua
 
 --- Shared document ledger and actual Linux network-progress caller controls.
 --- Controlled ports do not prove GTK/WebKit or physical native cleanup.

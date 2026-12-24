@@ -233,10 +233,18 @@ local function notify_probe_verdict(ok, label, reply, ms, detail)
 				{ label, tostring(ms), excerpt_reply(reply) }),
 			"success")
 	else
+		-- An offline Mac is no fault (maintainer report 2026-12-18): the probe's
+		-- managed-network report (its worker receipt) names the network calmly,
+		-- as Windows and Linux do for the same report kind
+		local report = type(detail) == "table" and detail.network_report or nil
+		local offline = type(report) == "table" and report.kind == "offline" and type(report.message_key) == "string"
+		if offline then
+			Logger.info(LOG, "API test of '%s' found no network (cause %s).", tostring(label), tostring(report.cause))
+		end
 		pcall_log("notify(api_test_fail)", notifications.notify,
 			i18n.get("menu.llm.api_unreachable_title"),
-			probe_fail_body(label, detail),
-			"error")
+			probe_fail_body(label, detail) .. (offline and ("\n" .. i18n.get(report.message_key)) or ""),
+			offline and "info" or "error")
 	end
 end
 

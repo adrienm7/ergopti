@@ -159,7 +159,9 @@ _THAM_SpaceStaysItselfUnderAnotherLayerHolder() {
 				or InStr(Variant.HotIf, "#HotIf CapsWordEnabled and CapsWordAutoOffEndsOnNativeKey(") == 1
 				; A key combination that ends on Space is the user's own binding:
 				; it takes Space only while its first key is held and a slot is set.
-				or Variant.HotIf == "#HotIf IsSet(Features) && KeyCombinationOwnsHotkey()")
+				or Variant.HotIf == "#HotIf IsSet(Features) && KeyCombinationOwnsHotkey()"
+				; A function, called under another key's layer in test_tap_dance.ahk.
+				or Variant.HotIf == '#HotIf TapDanceKeyEligible("space")')
 			continue
 		Eligible .= (Eligible = "" ? "" : " | ") . Variant.Label . " under " . Variant.HotIf
 	}
@@ -222,7 +224,7 @@ _THAM_EveryTapHoldKeySwallowsItsOwnedRepeat() {
 			. " hotkey under " . Gate . ", or the repeat reaches the application or the navigation layer")
 		Checked++
 	}
-	AssertEqual(14, Checked, "every tap-hold key must be checked")
+	AssertEqual(16, Checked, "every tap-hold key must be checked")
 }
 Test("tap-hold admission: every tap-hold key's owned press swallows its own auto-repeat (owned-press-repeat-all-2026-09-25)",
 	_THAM_EveryTapHoldKeySwallowsItsOwnedRepeat)

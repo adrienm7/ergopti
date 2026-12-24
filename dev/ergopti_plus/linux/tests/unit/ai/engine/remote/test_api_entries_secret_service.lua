@@ -41,7 +41,7 @@ end
 --- @param keep boolean|nil Keep the file from the previous load.
 --- @return table
 local function fresh(keep)
-	if not keep then os.execute("rm -rf '" .. DIR .. "'") end
+	if not keep then os.execute(helpers.program("rm") .. " -rf '" .. DIR .. "'") end
 	local entries = helpers.load_module("ai.engine.settings.api_entries")
 	entries._set_path_for_test(PATH)
 	if WinCompat.is_windows() then entries._set_private_create_for_test(create_without_mode) end
@@ -61,7 +61,7 @@ end
 --- Writes the file as an earlier build left it.
 --- @param text string
 local function write_file(text)
-	os.execute("rm -rf '" .. DIR .. "' && mkdir -p '" .. DIR .. "'")
+	os.execute(helpers.program("rm") .. " -rf '" .. DIR .. "' && " .. helpers.program("mkdir") .. " -p '" .. DIR .. "'")
 	local fh = assert(io.open(PATH, "wb"))
 	fh:write(text)
 	fh:close()
@@ -296,11 +296,11 @@ helpers.describe("api_token_store: the secret-tool calls", function()
 	end)
 
 	helpers.it("linux-secret-tool-input-limit: an oversized token cannot publish a truncated key", function()
-		local dir = os.tmpname(); os.remove(dir); assert(os.execute("mkdir -p '" .. dir .. "'"))
+		local dir = os.tmpname(); os.remove(dir); assert(os.execute(helpers.program("mkdir") .. " -p '" .. dir .. "'"))
 		local tool = dir .. "/secret-tool"
 		local script = assert(io.open(tool, "w"))
 		script:write("#!/bin/sh\ndd bs=8192 count=1 of='" .. dir .. "/stored' 2>/dev/null\nexit 0\n")
-		script:close(); os.execute("chmod +x '" .. tool .. "'")
+		script:close(); os.execute(helpers.program("chmod") .. " +x '" .. tool .. "'")
 		local Store = helpers.load_module("ai.engine.settings.api_token_store")
 		Store._set_backend_for_test(nil)
 		Store._set_tool_for_test(tool)
@@ -315,7 +315,7 @@ helpers.describe("api_token_store: the secret-tool calls", function()
 		end)
 		Store._set_tool_for_test(nil)
 		Fake.uninstall()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		assert(ok, err)
 	end)
 
@@ -325,13 +325,13 @@ helpers.describe("api_token_store: the secret-tool calls", function()
 	local function stand_in(body)
 		local dir = os.tmpname()
 		os.remove(dir)
-		os.execute("mkdir -p '" .. dir .. "'")
+		os.execute(helpers.program("mkdir") .. " -p '" .. dir .. "'")
 		local tool = dir .. "/secret-tool"
 		local fh = assert(io.open(tool, "w"))
 		fh:write("#!/bin/sh\nprintf '%s\\n' \"$@\" > '" .. dir .. "/args'\n"
-			.. "[ \"$1\" = store ] && cat > '" .. dir .. "/stdin'\n" .. body .. "\n")
+			.. "[ \"$1\" = store ] && " .. helpers.program("cat") .. " > '" .. dir .. "/stdin'\n" .. body .. "\n")
 		fh:close()
-		os.execute("chmod +x '" .. tool .. "'")
+		os.execute(helpers.program("chmod") .. " +x '" .. tool .. "'")
 		return tool, dir
 	end
 
@@ -345,7 +345,7 @@ helpers.describe("api_token_store: the secret-tool calls", function()
 	end
 
 	local function substituted_diagnostic(replacement, expected_type)
-		local tool, dir = stand_in('path=$(readlink /proc/self/fd/2)\nrm -- "$path"\n'
+		local tool, dir = stand_in('path=$(/usr/bin/readlink /proc/self/fd/2)\n' .. helpers.program("rm") .. ' -- "$path"\n'
 			.. replacement .. '\nprintf "%s" "$path" > "$(dirname "$0")/fifo-path"\nexit 1')
 		local uv = require("luv")
 		local code = string.format([[package.path = %q
@@ -372,7 +372,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 			os.remove(fifo)
 			uv.fs_rmdir(require("core.fs.engine.native_path").dirname(fifo))
 		end
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		helpers.assert_eq(expired, false, "secret-tool diagnostics must not block on a FIFO")
 		helpers.assert_eq(status, 0)
 		helpers.assert_eq(signal, 0)
@@ -388,9 +388,9 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 	end)
 
 	helpers.it("uses a private result directory and retires it after secret-tool finishes", function()
-		local tool, dir = stand_in('path=$(readlink /proc/self/fd/2)\n'
-			.. 'printf "%s" "$path" > "$(dirname "$0")/result-path"\n'
-			.. 'stat -c %a "$(dirname "$path")" > "$(dirname "$0")/result-mode"\nexit 0')
+		local tool, dir = stand_in('path=$(/usr/bin/readlink /proc/self/fd/2)\n'
+			.. 'printf "%s" "$path" > "$(/usr/bin/dirname "$0")/result-path"\n'
+			.. helpers.program("stat") .. ' -c %a "$(/usr/bin/dirname "$path")" > "$(/usr/bin/dirname "$0")/result-mode"\nexit 0')
 		local Store = helpers.load_module("ai.engine.settings.api_token_store")
 		Store._set_backend_for_test(nil)
 		Store._set_tool_for_test(tool)
@@ -402,7 +402,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		local result_dir = result_path and require("core.fs.engine.native_path").dirname(result_path)
 		local file_left = result_path and uv.fs_lstat(result_path)
 		local dir_left = result_dir and uv.fs_lstat(result_dir)
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		helpers.assert_true(reference ~= nil)
 		helpers.assert_eq(mode, "700\n")
 		helpers.assert_nil(file_left)
@@ -433,7 +433,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		if result_dir and uv.fs_lstat(result_dir) then
 			os.remove(result_dir .. "/stderr"); os.remove(result_dir .. "/status"); uv.fs_rmdir(result_dir)
 		end
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(err, 0) end
 	end)
 
@@ -468,7 +468,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		end)
 		io.popen = popen
 		Store._set_tool_for_test(nil)
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		assert(ok, err)
 	end)
 
@@ -485,7 +485,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		helpers.assert_true(args:find("application\nErgoptiPlus\napi_key\n" .. reference:sub(16), 1, true) ~= nil, args)
 		Store._set_tool_for_test(nil)
 		Fake.uninstall()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 	end)
 
 	helpers.it("keeps the stored items' application value across a product rename (linux-api-key-secret-service)", function()
@@ -507,7 +507,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		end)
 		Identifiers.app.name = product
 		Fake.uninstall()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		assert(ok, err)
 	end)
 
@@ -521,7 +521,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		helpers.assert_eq(reason, "secret-tool: Cannot autolaunch D-Bus")
 		Store._set_tool_for_test(nil)
 		Fake.uninstall()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 
 		tool, dir = stand_in("exit 1")
 		Store._set_tool_for_test(tool)
@@ -530,7 +530,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		helpers.assert_eq(Store.clear("secret-service:cerebras-1#1-1"), true, "an absent key is already deleted")
 		Store._set_tool_for_test(nil)
 		Fake.uninstall()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 	end)
 
 	helpers.it("reads a key exactly as the service prints it (linux-api-key-secret-service)", function()
@@ -542,7 +542,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		helpers.assert_eq(tokens["secret-service:cerebras-1#1-1"], "csk-VALUE")
 		Store._set_tool_for_test(nil)
 		Fake.uninstall()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 	end)
 
 	helpers.it("refuses with the reason when secret-tool is not installed (linux-api-key-secret-service)", function()
@@ -562,14 +562,14 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 	-- removes nothing. `search` without --unlock prompts for nothing and still
 	-- lists a locked item, so it tells the cases apart.
 	helpers.it("secret-tool-locked-keyring: a locked item is neither absent nor cleared", function()
-		local dir = os.tmpname(); os.remove(dir); assert(os.execute("mkdir -p '" .. dir .. "'"))
+		local dir = os.tmpname(); os.remove(dir); assert(os.execute(helpers.program("mkdir") .. " -p '" .. dir .. "'"))
 		local tool = dir .. "/secret-tool"
 		local script = assert(io.open(tool, "w"))
 		script:write("#!/bin/sh\ncase \"$1\" in\n"
 			.. "  lookup|clear) exit 1 ;;\n"
 			.. "  search) [ \"$5\" = present#r ] && printf '[/1]\\nlabel = key\\n'; exit 0 ;;\n"
 			.. "esac\nexit 2\n")
-		script:close(); os.execute("chmod +x '" .. tool .. "'")
+		script:close(); os.execute(helpers.program("chmod") .. " +x '" .. tool .. "'")
 		local Store = helpers.load_module("ai.engine.settings.api_token_store")
 		Store._set_backend_for_test(nil)
 		Store._set_tool_for_test(tool)
@@ -587,7 +587,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		end)
 		Store._set_tool_for_test(nil)
 		Fake.uninstall()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		assert(ok, err)
 	end)
 end)

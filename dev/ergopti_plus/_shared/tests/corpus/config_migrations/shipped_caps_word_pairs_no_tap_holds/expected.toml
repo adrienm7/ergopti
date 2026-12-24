@@ -1,0 +1,10 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_no_tap_holds/expected.toml
+
+[_meta]
+schema_version = 31
+
+[script]
+locale = "fr"
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "caps_word"

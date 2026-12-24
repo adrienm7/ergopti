@@ -4,7 +4,7 @@
 --- MODULE: FileSystem Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the FileSystem port contract defined in
---- static/ergopti_plus/_shared/core/ports/FileSystem.spec.js. Wraps Lua's io.open and
+--- apps/ergoptia/src/_shared/core/ports/FileSystem.spec.js. Wraps Lua's io.open and
 --- hs.fs behind the five canonical methods (read, write, append, exists, delete)
 --- so domain modules perform file I/O without coupling to OS-specific APIs.
 ---
@@ -392,6 +392,15 @@ local function parent_listing_proves_absence(path, known_parent, known_basename)
 	local parent = known_parent or parent_dir(path)
 	if parent == nil then parent = path:sub(1, 1) == "/" and "/" or "." end
 	if parent:match("^%a:$") then parent = parent .. "/" end
+
+	-- A parent that is itself proven absent proves the child absent: listing a
+	-- missing parent would only fail and log an ERROR for a folder that is simply
+	-- not created yet (field report 2026-12-18: RemapRuntime/<version> before its
+	-- first download). An existing but unlistable parent still fails below.
+	if parent ~= path and parent ~= "/" and parent ~= "." and not parent:match("^%a:/$") then
+		local parent_attributes = symlink_attributes(parent)
+		if parent_attributes == nil and parent_listing_proves_absence(parent) then return true end
+	end
 
 	local entries, listed, list_err = FsDir.try_entries(parent)
 	if listed ~= true or type(entries) ~= "table" then

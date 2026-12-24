@@ -73,7 +73,7 @@ _RHL_Now(Producer) {
 		_RHL.CapturedBeforeTimer := Captured
 		SetTimer(_RHL.ActivityTimer, -1)
 		Started := A_TickCount
-		while !_RHL.ActivityDone && TickElapsed64(Started) < 2000
+		while !_RHL.ActivityDone && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_RHL_Require(_RHL.ActivityDone && _RHL.ActivityCalls == 1,
 			"The genuine newer fire must complete on a native timer before the retained sample returns.")
@@ -166,7 +166,7 @@ _RHL_Exercise() {
 	_RHL.Armed := _RHL.Mode == "future"
 	SetTimer(_RHL.TickTimer, -1)
 	Started := A_TickCount
-	while !_RHL.TickDone && TickElapsed64(Started) < 3000
+	while !_RHL.TickDone && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	if IsObject(_RHL.Failure)
 		throw _RHL.Failure

@@ -19,13 +19,13 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 -- The displayed editor model carries explicit matching flags for every entry.
 local function editor_entry(trigger, output)
 	return { trigger = trigger, output = output, is_word = false, auto_expand = true,
 		is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }
 end
-
 
 --- The existing persistence action now starts from a manager-owned displayed model.
 --- @param handler table Actual personal editor bridge.
@@ -73,6 +73,8 @@ local function with_writer_spy(module_name, invoke)
 	}
 	local saved = package.loaded["core.text.engine.toml_codec.writer"]
 	local previous_manager = package.loaded["core.ui.ui.webview_manager"]
+	local loaded_before = {}
+	for name in pairs(package.loaded) do loaded_before[name] = true end
 	if module_name == "hotstrings.ui.hotstring_editor.bridge" then
 		package.loaded["core.ui.ui.webview_manager"] = { current_epoch = function() return 73 end, eval_js = function() return true end }
 	end
@@ -81,7 +83,8 @@ local function with_writer_spy(module_name, invoke)
 		local handler = helpers.load_module(module_name)
 		invoke(handler)
 	end)
-	-- Restore the real cache before asserting so a failure cannot leak the fake.
+	-- Restore the real cache before asserting: a failure leaks neither the fake nor a module that holds it.
+	for name in pairs(package.loaded) do if not loaded_before[name] then package.loaded[name] = nil end end
 	package.loaded["core.text.engine.toml_codec.writer"] = saved
 	package.loaded["core.ui.ui.webview_manager"] = previous_manager
 	if not ok then error(err, 0) end
@@ -166,7 +169,7 @@ helpers.describe("bridge handler TOML persistence", function()
 	-- shared settings window has never sent that action, so it asserted a write
 	-- path nothing could reach. Writing hotstrings is the editor's job, below.
 	helpers.it("hotstring_editor_bridge.save writes the personal file, named by its stem", function()
-		local state = { config = { get_config_dir = function() return "/home/user/.config/ergopti/hotstrings" end } }
+		local state = { config = { get_config_dir = function() return "/home/user/.config/" .. APP_FOLDER .. "/hotstrings" end } }
 		local captured = with_writer_spy(
 			"hotstrings.ui.hotstring_editor.bridge",
 			function(handler)
@@ -187,7 +190,7 @@ helpers.describe("bridge handler TOML persistence", function()
 		-- filename decides which category these entries join; writing english.toml
 		-- would invent a category the menu, the priority table and the settings
 		-- window all know nothing about.
-		helpers.assert_eq(captured.path, "/home/user/.config/ergopti/hotstrings/personal.toml")
+		helpers.assert_eq(captured.path, "/home/user/.config/" .. APP_FOLDER .. "/hotstrings/personal.toml")
 		helpers.assert_eq(captured.data.sections_order, { "english" })
 		local entry = captured.data.sections.english.entries[1]
     helpers.assert_eq(entry.trigger, "btw")

@@ -313,7 +313,7 @@ helpers.describe("agent learning quarantine ownership", function()
 				if occupied == "file" then
 					local file = assert(io.open(path .. ".corrupt", "wb"))
 					assert(file:write("previous recovery")); assert(file:close())
-				else assert(Shell.run("mkdir -- " .. Shell.quote(path .. ".corrupt"))) end
+				else assert(Shell.run(helpers.program("mkdir") .. " -- " .. Shell.quote(path .. ".corrupt"))) end
 				helpers.assert_eq(Learning.threshold(config, "Mail", "calendar"), config.system1.threshold)
 				local learned = Learning.record(config, "Mail", "calendar", true)
 				helpers.assert_true(Learning.flush())
@@ -381,13 +381,13 @@ helpers.describe("agent learning native source admission", function()
 			local Shell = require("core.process.adapters.shell_runner")
 			local folder = os.tmpname()
 			assert(os.remove(folder))
-			assert(Shell.run("mkdir -m 700 -- " .. Shell.quote(folder)))
+			assert(Shell.run(helpers.program("mkdir") .. " -m 700 -- " .. Shell.quote(folder)))
 			local okay, detail = xpcall(function()
 				local executable = assert(arg and arg[-1], "running Lua interpreter must be identifiable")
 				local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_agent_learning_source.lua"
 				-- A regression waits in open(2). timeout owns and reaps this worker;
 				-- the caller owns its directory even when that deadline expires.
-				local completed = Shell.run("timeout --kill-after=2 5 " .. Shell.quote(executable)
+				local completed = Shell.run("/usr/bin/timeout --kill-after=2 5 " .. Shell.quote(executable)
 					.. " " .. Shell.quote(fixture) .. " " .. Shell.quote(folder)
 					.. " " .. Shell.quote(candidate.kind) .. " " .. Shell.quote(candidate.mode))
 				helpers.assert_true(completed, "native source worker must return without waiting for a FIFO peer")

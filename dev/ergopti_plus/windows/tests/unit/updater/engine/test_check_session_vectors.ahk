@@ -22,17 +22,31 @@ _TUSV_Answer(Corpus, Id, CheckOnly := false) {
 		Answer["release"] := { Tag: Answer["latest"], RawJson: "{}", Body: Answer["body"] }
 	if CheckOnly
 		Answer["check_only"] := true
+	; A failure reaches the host as its reason and evidence; the host names
+	; its phase (UpdateCheck_ClassifyFailure)
+	if (Id == "offline" || Id == "unavailable") {
+		Answer["state"] := "error"
+		if Answer.Has("report")
+			Answer["network_report"] := Answer["report"]
+	}
 	return Answer
 }
 
 ; Runs a scenario with the window captured and a manual check showing one phase.
+; The genuine canonical managed-network contract classifies the offline
+; answer's report, as at boot.
 _TUSV_InPhase(Corpus, Phase, Scenario) {
 	global _UC_PresentFn, _UC_RequestId, _UC_State, _UC_Release, UPDATER_REQUEST_ORIGIN_MANUAL
+	global _ManagedNetworkWindowsContract, _ManagedNetworkWindowsPorts, _ManagedNetworkWindowsInitializing
 	Saved := _UpdaterTest_SaveRequestState()
+	SavedNetwork := {Contract: _ManagedNetworkWindowsContract, Ports: _ManagedNetworkWindowsPorts,
+		Initializing: _ManagedNetworkWindowsInitializing}
 	SavedPresent := _UC_PresentFn
 	Shown := []
 	_UC_PresentFn := (State) => (Shown.Push(State), true)
+	_ManagedNetworkWindowsContract := 0, _ManagedNetworkWindowsPorts := 0, _ManagedNetworkWindowsInitializing := false
 	try {
+		AssertTrue(ManagedNetworkFailureWindows_Init(), "the canonical managed-network policy loads")
 		_UpdaterTest_ResetRequestState()
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false, "dev")
 		UpdateCheck_Begin(Request, "v0.0.0-dev.144")
@@ -43,6 +57,9 @@ _TUSV_InPhase(Corpus, Phase, Scenario) {
 		_UC_PresentFn := SavedPresent
 		_UC_RequestId := 0, _UC_State := 0, _UC_Release := 0
 		_UpdaterTest_RestoreRequestState(Saved)
+		_ManagedNetworkWindowsContract := SavedNetwork.Contract
+		_ManagedNetworkWindowsPorts := SavedNetwork.Ports
+		_ManagedNetworkWindowsInitializing := SavedNetwork.Initializing
 	}
 }
 
@@ -54,7 +71,7 @@ _TUSV_Actions() {
 		Allowed := Map()
 		for Phase in Rule["phases"]
 			Allowed[Phase] := true
-		for Phase in ["checking", "up_to_date", "available", "no_release", "error"]
+		for Phase in ["checking", "up_to_date", "available", "no_release", "error", "offline", "unavailable"]
 			_TUSV_InPhase(Corpus, Phase, _TUSV_ActionCase.Bind(Corpus, Rule["action"], Phase, Allowed.Has(Phase)))
 	}
 }
@@ -115,8 +132,11 @@ _TUSV_FailureReasons() {
 		AssertTrue(ManagedNetworkFailureWindows_Init(), "the canonical managed-network policy loads")
 		for Vector in Corpus["failure_reasons"] {
 			Report := Vector.Has("report") ? Vector["report"] : 0
-			AssertEqual(Vector["expect"], UpdateCheck_FailureKey(Vector["reason"], Vector.Get("rate_limited", false) == true,
-				Report), Vector["id"])
+			Failure := UpdateCheck_ClassifyFailure(Vector["reason"], Vector.Get("rate_limited", false) == true,
+				Vector.Get("server_unavailable", false) == true, Report)
+			AssertEqual(Vector["expect"], Failure["key"], Vector["id"])
+			; A missing network or an unavailable service is not the app's error
+			AssertEqual(Vector["expect_state"], Failure["state"], Vector["id"] . " phase")
 		}
 	} finally {
 		_ManagedNetworkWindowsContract := Saved.Contract
@@ -137,7 +157,9 @@ _TUSV_RateLimitedCase(Request, Shown) {
 	Assert(Request.HasOwnProp("RateLimited") && Request.RateLimited, "the exhausted limit is recorded on its check")
 	_Updater_OneClickUpdateCallback("", "v0.0.0-dev.144", Request, 0, true)
 	Message := JsonParse(_UpdateCheck_StateJson(Shown[Shown.Length]))
-	AssertEqual("error", Message["state"])
+	; An exhausted limit is the service refusing, not the app failing: no Report
+	AssertEqual("unavailable", Message["state"])
+	AssertFalse(Message.Has("log_path"), "an unavailable service offers no log")
 	AssertEqual("update_check.error_rate_limited", Message["reason_key"], "upd-06: the window names the rate limit")
 	Assert(t("update_check.error_rate_limited") != "update_check.error_rate_limited", "the rate limit is localized")
 }

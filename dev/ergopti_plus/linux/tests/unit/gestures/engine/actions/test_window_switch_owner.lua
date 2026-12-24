@@ -375,7 +375,7 @@ helpers.describe("GNU timeout capability admission", function()
 			Shell.has_command = function() return true end
 			Shell.run = function(command)
 				probes = probes + 1
-				helpers.assert_eq(command, "timeout --foreground 1 sh -c ':' >/dev/null 2>&1")
+				helpers.assert_eq(command, "/usr/bin/timeout --foreground 1 /bin/sh -c ':' >/dev/null 2>&1")
 				if receipt == "throw" then error("controlled capability refusal") end
 				if receipt == "supported" then return true, "" end
 				if receipt == "refused" then return false, "" end

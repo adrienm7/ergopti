@@ -22,7 +22,7 @@
 ;    fetches it however it must, then HsTplRender runs synchronously on the
 ;    fetched values (HsTplValuesProvider).
 ;
-; Contract: docs/design/hotstring-templates.md. The driver's providers and its
+; Contract: packages/features/hotstrings/docs/hotstring-templates.md. The driver's providers and its
 ; executor are not here.
 ; Depends on JsonParse (core/text/engine/json.ahk), FSReadStrict
 ; (core/fs/adapters/file_system.ahk) and _SharedDir.
@@ -65,12 +65,14 @@ _HsTplIndexById(List, What) {
 
 ; Indexes a decoded registry; fails fast on a malformed one.
 ; @param {Map} Data The decoded template_variables.json.
-; @returns {Object} { Data, Limits, Var, Filter, Key, PiField, ParseRefusal, RenderRefusal, ProviderReason }
+; @returns {Object} { Data, Limits, Var, Filter, Key, PiField, ParseRefusal, RenderRefusal, ProviderReason, HtmlBreak }
 HsTplRegistry(Data) {
 	static Lists := ["variables", "filters", "keys", "date_tokens", "offset_units", "lorem_words", "pi_fields",
-		"provider_reasons", "parse_refusals", "render_refusals", "modifier_order"]
-	static Tables := ["limits", "modifiers", "chord_modifiers", "key_aliases", "default_formats", "english_names",
-		"slug_fold"]
+		"provider_reasons", "parse_refusals", "render_refusals", "draw_refusals", "modifier_order", "twelve_hour_tokens",
+		"offset_weekdays", "word_separators", "number_marks"]
+	static Tables := ["limits", "modifiers", "chord_modifiers", "key_aliases", "default_formats", "slug_fold",
+		"date_styles", "quote_styles", "french_spaces", "alphabets", "html_entities", "html_breaks",
+		"number_words", "number_words_variants", "locales"]
 	if (!(Data is Map) || Data.Get("version", "") !== HSTPL_REGISTRY_VERSION)
 		throw ValueError("template registry: version " . HSTPL_REGISTRY_VERSION . " expected")
 	for ListName in Lists {
@@ -80,6 +82,11 @@ HsTplRegistry(Data) {
 	for TableName in Tables {
 		if !(Data.Get(TableName, "") is Map)
 			throw ValueError("template registry: table " . TableName . " is missing")
+	}
+	HtmlBreak := Map()
+	for Kind, Elements in Data["html_breaks"] {
+		for Element in Elements
+			HtmlBreak[Element] := Kind
 	}
 	return {
 		Data: Data,
@@ -91,6 +98,7 @@ HsTplRegistry(Data) {
 		ParseRefusal: _HsTplSetOf(Data["parse_refusals"]),
 		RenderRefusal: _HsTplSetOf(Data["render_refusals"]),
 		ProviderReason: _HsTplSetOf(Data["provider_reasons"]),
+		HtmlBreak: HtmlBreak,
 		Fold: ""
 	}
 }
@@ -134,7 +142,23 @@ HsTplCompile(Registry, Template, Os := "") {
 ; @param {Boolean} Acts Set to true when the template presses keys or touches the desktop.
 ; @returns {Array} Maps { name, argument } in first-use order.
 HsTplRequirements(Compiled, &Acts := false) {
-	return HsTplRequirementsOf(Compiled["nodes"], &Acts)
+	return HsTplRequirementsOf("", Compiled["nodes"], &Acts)
+}
+
+; The provider calls a preview needs: only values already in memory.
+; @param {Object} Registry From HsTplRegistry.
+; @param {Map} Compiled A successful HsTplCompile result.
+; @returns {Array} Maps { name, argument }.
+HsTplPreviewRequirements(Registry, Compiled) {
+	return HsTplRequirementsOf(Registry, Compiled["nodes"], , true)
+}
+
+; Whether a template draws a secret (a password): the driver then keeps its text
+; out of the statistics and the histories.
+; @param {Map} Compiled A successful HsTplCompile result.
+; @returns {Boolean}
+HsTplIsSecret(Compiled) {
+	return Compiled["secret"] ? true : false
 }
 
 ; Renders a compiled template.

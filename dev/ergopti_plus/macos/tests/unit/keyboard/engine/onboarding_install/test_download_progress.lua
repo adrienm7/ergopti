@@ -64,12 +64,14 @@ helpers.describe("Karabiner DMG download progress (karabiner-download-progress)"
 		end)
 	end)
 
-	helpers.it("a failed download reaches the window with its cause", function()
+	-- curl's English cause stays in the log: the window shows one sentence in
+	-- the user's language (i18n-raw-reason-2026-12-16).
+	helpers.it("a failed download reaches the window as a localized sentence, its cause in the log", function()
 		with_window(function(onboarding, calls, window)
 			local download = Scenario.advance_to_stage(onboarding, calls, "download")
 			download:complete(22, "", "HTTP 404")
-			helpers.assert_true(window.events[#window.events]:find("^error karabiner.download_failed") ~= nil,
-				"the failure is shown, not a window left counting: " .. window.events[#window.events])
+			helpers.assert_eq(window.events[#window.events], "error karabiner.download_window_failed",
+				"the failure is shown, not a window left counting")
 		end)
 	end)
 end)

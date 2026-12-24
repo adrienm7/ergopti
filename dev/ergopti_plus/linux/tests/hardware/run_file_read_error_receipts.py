@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_file_read_error_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_file_read_error_receipts.py
 #
 # Native files, Lua/libc streams and production read ports execute under strace.
 # EIO is deliberately injected at the owned stream's read/close syscall: these

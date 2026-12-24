@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_tap_holds_off/case.toml
+
+[case]
+description = "With the Tap-Holds off the holds of tap_hold.toml hold nothing: right Option alone is AltGr."
+drivers = ["hs"]
+outcome = "migrated"
+from_version = 30
+to_version = 31

@@ -8,7 +8,7 @@
 --- so that every later start uses that same copy without the network. It never
 --- writes to /Applications or to the user's Karabiner folders, and it installs
 --- nothing privileged: the verified payload is the signed privileged helper
---- `ErgoptiPlus-Runtime-Installer.app`, with the runtime products sealed in its
+--- `Ergoptia-Runtime-Installer.app`, with the runtime products sealed in its
 --- `Contents/Resources/OwnedRuntime/`. The launcher stages that helper for the
 --- administrator install (OwnedRuntimeDownloadedHelper.swift), and only once
 --- the receipt below names the pinned digest.
@@ -26,6 +26,10 @@
 --- 4. One Fetch At A Time: callers that ask while a fetch runs wait for it.
 --- 5. Ports Only: every effect goes through the ports given to `new`, so the
 ---    whole sequence is tested with fakes.
+--- 6. Visible Download: a fetch that downloads tells the optional `progress`
+---    port its download (with the file and size to measure) and its checks,
+---    then releases the session for the install offer, or names the failure
+---    (field report 2026-12-16). A kept payload reports nothing: no step runs.
 --- ==============================================================================
 
 local M = {}
@@ -42,18 +46,28 @@ M.DOWNLOAD_TIMEOUT_SEC = 600
 M.STEP_TIMEOUT_SEC = 60
 
 --- The one top-level member of the artifact: the signed privileged helper.
-M.HELPER = "ErgoptiPlus-Runtime-Installer.app"
+M.HELPER = "Ergoptia-Runtime-Installer.app"
 local SEALED = M.HELPER .. "/Contents/Resources/OwnedRuntime/"
+
+-- The three runtime products the helper seals.
+local CORE = SEALED .. "Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core"
+local CONSOLE = SEALED .. "Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console"
+local CLI = SEALED .. "bin/ergoptia_remap_cli"
 
 --- The products a payload must hold, relative to the payload root: the
 --- helper's executable and the three runtime products it seals
---- (tools/build/remap_runtime_publish.py REQUIRED_MEMBERS).
-M.PRODUCTS = {
-	M.HELPER .. "/Contents/MacOS/ErgoptiPlus-Runtime-Installer",
-	SEALED .. "ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",
-	SEALED .. "ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console",
-	SEALED .. "bin/ergoptiplus_remap_cli",
+--- ({tools}/build/remap_runtime_publish.py REQUIRED_MEMBERS).
+M.PRODUCTS = { M.HELPER .. "/Contents/MacOS/Ergoptia-Runtime-Installer", CORE, CONSOLE, CLI }
+
+--- Each sealed product with the installed copy the helper publishes it to.
+local INSTALLED_COPIES = {
+	{ CORE, KePaths.OWNED.CORE_SERVICE },
+	{ CONSOLE, KePaths.OWNED.CONSOLE },
+	{ CLI, KePaths.OWNED.CLI },
 }
+
+--- cmp's exit statuses: every other one means a file could not be read.
+local CMP_SAME, CMP_DIFFERENT = 0, 1
 
 --- Stable reasons of a refused fetch.
 M.REASON = {
@@ -92,6 +106,27 @@ function M.home_for(version)
 	return KePaths.OWNED.ARTIFACT_HOME .. "/" .. version
 end
 
+--- Whether the installed runtime is the one a verified payload holds, by the
+--- bytes of its products. The answer only chooses what the user is offered:
+--- the kept payload is user-writable, so it never admits or trusts a runtime.
+--- @param payload string Absolute payload root of the pinned artifact.
+--- @param exec function exec(executable, args, timeout, fn(code|nil, stdout, stderr)).
+--- @param callback function fn(matches) called once: true, false, or nil when a copy could not be compared.
+function M.installed_matches(payload, exec, callback)
+	local function compare(index)
+		local pair = INSTALLED_COPIES[index]
+		if not pair then return callback(true) end
+		exec("/usr/bin/cmp", { "-s", payload .. "/" .. pair[1], pair[2] }, M.STEP_TIMEOUT_SEC, function(code)
+			if code == CMP_SAME then return compare(index + 1) end
+			if code == CMP_DIFFERENT then return callback(false) end
+			Logger.warn(LOG, "The installed %s could not be compared with the pinned runtime (cmp status %s).",
+				NativePath.basename(pair[2]), tostring(code))
+			callback(nil)
+		end)
+	end
+	compare(1)
+end
+
 --- Judges a `tar -tvzf` listing and its `tar -tzf` names.
 --- @param verbose string Verbose listing.
 --- @param names string Name listing.
@@ -125,14 +160,17 @@ end
 ---   network_command(curl_args) -> executable, args, describe(code, stderr) | nil, err
 ---     wraps the download behind the system network route (NET-001);
 ---   exists(path) -> boolean; read(path) -> string|nil; write(path, content) -> boolean;
----   expand(path) -> absolute path.
---- @param ports table exec, exists, read, write, expand.
+---   expand(path) -> absolute path;
+---   progress (optional) a reporter of keyboard/engine/runtime/install_progress.lua.
+--- @param ports table exec, exists, read, write, expand, progress.
 --- @return table fetcher { ensure, payload_for }.
 function M.new(ports)
 	assert(type(ports) == "table", "Missing artifact fetch ports")
 	for _, name in ipairs({ "exec", "network_command", "exists", "read", "write", "expand" }) do
 		assert(type(ports[name]) == "function", "Missing artifact fetch port: " .. name)
 	end
+	require("keyboard.engine.runtime.install_progress").check_reporter(ports.progress, "artifact fetch")
+	local progress = ports.progress
 	local fetcher = {}
 	local waiters
 	local active_pin
@@ -144,11 +182,14 @@ function M.new(ports)
 		active_pin = nil
 		if ok then
 			Logger.success(LOG, "Owned runtime artifact ready at %s.", tostring(value))
+			if progress then progress.released() end
 		elseif value == REASON.DOWNLOAD then
 			-- No network is a state of the Mac, not a defect; the Tap-Holds row says so.
 			Logger.warn(LOG, "Owned runtime artifact not downloaded (%s): %s", tostring(value), tostring(detail))
+			if progress then progress.failed(value, detail) end
 		else
 			Logger.error(LOG, "Owned runtime artifact refused (%s): %s", tostring(value), tostring(detail))
+			if progress then progress.failed(value, detail) end
 		end
 		for _, waiter in ipairs(pending or {}) do
 			local called, failure = pcall(waiter, ok, value, detail)
@@ -232,6 +273,7 @@ function M.new(ports)
 		local partial = home .. "/." .. pin.file_name .. ".partial"
 		local staging = home .. "/.payload-staging"
 		Logger.start(LOG, "Fetching the owned runtime artifact %s…", pin.version)
+		if progress then progress.step("download", { path = partial, bytes = pin.size }) end
 		step("/bin/rm", { "-rf", partial, staging, home .. "/payload", home .. "/receipt" }, M.STEP_TIMEOUT_SEC,
 			REASON.STORE, "the artifact folder could not be cleared", function()
 		step("/bin/mkdir", { "-p", staging }, M.STEP_TIMEOUT_SEC, REASON.STORE,
@@ -245,6 +287,7 @@ function M.new(ports)
 		step(download, download_args,
 			M.DOWNLOAD_TIMEOUT_SEC, REASON.DOWNLOAD, "the artifact could not be downloaded from " .. pin.source_url,
 			function()
+		if progress then progress.step("verify") end
 		step("/usr/bin/stat", { "-f", "%z", partial }, M.STEP_TIMEOUT_SEC, REASON.SIZE,
 			"the download size could not be read", function(size)
 			if tonumber(size:match("%d+")) ~= pin.size then

@@ -4,7 +4,7 @@
 ; MODULE: System Programs
 ; DESCRIPTION:
 ; The absolute paths of the programs Windows ships (PowerShell, Notepad,
-; Explorer, cmd), and the Explorer launch that opens a folder. Kept apart from the ShellRunner adapter because separate
+; Explorer, cmd), and the Explorer launches that open a folder or select a file. Kept apart from the ShellRunner adapter because separate
 ; processes with a small include graph (the bundled App Cloner and Encryptor
 ; entry point) start these programs too and must not load the whole adapter.
 ; ==============================================================================
@@ -61,4 +61,15 @@ ShellRunner_OpenFolder(Dir) {
 	if !(Dir is String) || Dir == ""
 		throw ValueError("A folder to open is a nonempty path.", -1, Dir is String ? Dir : Type(Dir))
 	Run(ShellRunner_SystemProgramCommand("explorer.exe", '"' . Dir . '"'))
+}
+
+/**
+ * Shows a file selected in its folder's Explorer window.
+ * @param {String} Path The absolute path of the file to select.
+ * @throws {Error} When Explorer cannot be started.
+ */
+ShellRunner_RevealFile(Path) {
+	if !(Path is String) || Path == ""
+		throw ValueError("A file to show is a nonempty path.", -1, Path is String ? Path : Type(Path))
+	Run(ShellRunner_SystemProgramCommand("explorer.exe", '/select,"' . Path . '"'))
 }

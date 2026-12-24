@@ -26,8 +26,9 @@
 ; watchdog clock in ms, "input_idle" the idle time of any input, "timeout" the
 ; registry value, "culprit" the profiler's slow segment, "modal" the time a
 ; native menu held since the last tick, "pump" the longest stretch the message
-; pump went without a pass, "pump_period" the heartbeat armed (0 when none) and
-; "work" the logger lifecycle to name. "timers" maps each scheduled callback to
+; pump went without a pass, "pump_period" the heartbeat armed (0 when none),
+; "work" the logger lifecycle to name and "work_max" the longest one the
+; watchdog accepted. "timers" maps each scheduled callback to
 ; its period.
 _KHGT_Port(State) {
 	Install() {
@@ -57,9 +58,15 @@ _KHGT_Port(State) {
 		State["pump"] := 0
 		return Taken
 	}
-	Lifecycle(NowMs, WindowMs) {
+	Lifecycle(NowMs, WindowMs, MaxMs := 0) {
 		Taken := State["work"]
 		State["work"] := 0
+		State["work_max"] := MaxMs
+		return (IsObject(Taken) && MaxMs && (Taken.Ms > MaxMs)) ? 0 : Taken
+	}
+	WinEvents() {
+		Taken := State["win_events"]
+		State["win_events"] := 0
 		return Taken
 	}
 	return Map("idle", () => State["idle"], "busy", () => State["busy"],
@@ -67,16 +74,17 @@ _KHGT_Port(State) {
 		"now_ms", () => State["now"], "input_idle", () => State["input_idle"],
 		"hook_timeout", () => State["timeout"], "culprit", Culprit, "modal_ms", Modal,
 		"pump_arm", (PeriodMs) => (State["pump_period"] := PeriodMs, true), "pump_hold", PumpHold,
-		"lifecycle", Lifecycle, "counters", () => State["counters"].Clone(), "memory", () => State["memory"])
+		"lifecycle", Lifecycle, "counters", () => State["counters"].Clone(), "memory", () => State["memory"],
+		"win_events", WinEvents)
 }
 
 _KHGT_State() {
 	return Map("idle", 60000, "busy", false, "fail", false, "installs", 0, "timers", Map(),
 		"now", 1000.0, "input_idle", 60000, "timeout", "", "culprit", 0, "modal", 0,
-		"pump", 0, "pump_period", 0, "work", 0,
+		"pump", 0, "pump_period", 0, "work", 0, "work_max", 0,
 		; ProcessProbeCounters' shape: cycles, kernel and user 100 ns, page faults,
 		; reads, read bytes, other I/O.
-		"counters", [0, 0, 0, 0, 0, 0, 0], "memory", { load_pct: 50, avail_mb: 4096 })
+		"counters", [0, 0, 0, 0, 0, 0, 0], "memory", { load_pct: 50, avail_mb: 4096 }, "win_events", 0)
 }
 
 ; The running guard's reinstall tick.
@@ -375,7 +383,7 @@ _KHGT_StallCarriesItsEvidence() {
 			"the deltas are this gap's only: " . Line)
 		AssertEqual(0, InStr(Line, "mostly waited"), "a busy thread computed: " . Line)
 	} finally KeyboardHookGuard_Stop()
-	Status := _KeyboardHookGuardMemoryStatus()
+	Status := SystemMemoryStatus()
 	Assert(Status.load_pct >= 0 && Status.load_pct <= 100 && Status.avail_mb > 0, "the live memory port reads the system")
 	Sample := ProcessProbeCounters()
 	AssertEqual(7, Sample.Length, "the live counters port has ProcessProbeCounters' shape")
@@ -626,3 +634,219 @@ Test("keyboard hook guard: timers late behind a pumping thread are a wait, not a
 Test("keyboard hook guard: the message-pump heartbeat accounting", _KHGT_PumpAccounting)
 Test("keyboard hook guard: a Critical loop pumps, a native call does not", _KHGT_RealHeartbeat)
 Test("keyboard hook guard: the logger times lifecycles for the culprit", _KHGT_LoggerLifecycles)
+
+; (stall-attribution-2026-12-17) The field log named « KL.AVVolume (8.7 ms own) »
+; and « WPM.TrayReadout (still running) (1.8 ms own) » as the culprits of holds
+; of 740-840 ms and 442-542 ms: a segment that covers a sliver of the hold is not
+; what held it. And nothing told a backlog of window events from a native call.
+_KHGT_SmallSegmentIsNotTheCulprit() {
+	State := _KHGT_State()
+	State["timeout"] := 300
+	State["input_idle"] := 5000
+	KeyboardHookGuard_Start(_KHGT_Port(State))
+	try {
+		Watch := _KHGT_Watch()
+		State["culprit"] := { Segment: "KL.AVVolume", OwnMs: 8.7, TotalMs: 8.7, Parent: "timer" }
+		State["now"] += 840
+		State["pump"] := 840
+		State["win_events"] := 37
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "Culprit: no [HotPath] segment explains it: the slowest timed one, KL.AVVolume (8.7 ms own") > 0,
+			"an 8.7 ms segment is not the culprit of a 740-840 ms hold: " . Line)
+		Assert(InStr(Line, "the rest is a #HotIf criterion, a native call outside the profiler or a backlog of window events") > 0,
+			"and the rest is said to be outside the profiler: " . Line)
+		Assert(InStr(Line, "37 window event callback(s) dispatched") > 0,
+			"the window events dispatched over the gap are counted: " . Line)
+		Assert(InStr(Line, "the main thread was held 740-840 ms") > 0,
+			"the field-report parsers' prefix and range are unchanged: " . Line)
+		; A segment covering at least half of the hold is still its culprit.
+		State["culprit"] := { Segment: "UIA.WorkerSpawn", OwnMs: 655.5, TotalMs: 655.5, Parent: "none" }
+		State["now"] += 700
+		State["pump"] := 700
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "Culprit: UIA.WorkerSpawn (655.5 ms own") > 0, "a segment that explains the hold is named: " . Line)
+		Assert(InStr(Line, "0 window event callback(s)") > 0, "the count is this gap's only: " . Line)
+		; A logged lifecycle that overlapped the hold beats a sliver of a segment.
+		State["culprit"] := { Segment: "WPM.TrayReadout (still running)", OwnMs: 1.8, TotalMs: 1.8, Parent: "timer" }
+		State["work"] := { Tag: "Healthcheck", Msg: "Collecting the diagnostics…", Ms: 480.0, Running: false }
+		State["now"] += 540
+		State["pump"] := 540
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "Culprit: [Healthcheck] 'Collecting the diagnostics…' (480 ms)") > 0,
+			"the lifecycle that overlapped the hold is named rather than a 1.8 ms span: " . Line)
+	} finally KeyboardHookGuard_Stop()
+	; The live counter: every window event procedure notes itself.
+	HotPath_TakeWinEvents()
+	HotPath_NoteWinEvent()
+	HotPath_NoteWinEvent()
+	AssertEqual(2, HotPath_TakeWinEvents(), "the live window event counter")
+	AssertEqual(0, HotPath_TakeWinEvents(), "handed over once")
+}
+
+; Every window event procedure counting itself is a structural fact of the
+; driver, pinned by the JS keyboard hook guard source contract.
+
+Test("keyboard hook guard: a sliver of a segment is not the culprit, window events are counted (stall-attribution-2026-12-17)",
+	_KHGT_SmallSegmentIsNotTheCulprit)
+
+; (menu-stall-2026-12-21) The maintainer's log: « Keyboard hook stall: the main
+; thread was held 553-653 ms ... Culprit: [TrayMenu] 'Native menu navigation
+; started; AHK timers are blocked.' (20303 ms) » over a 20394 ms gap. The menu's
+; own navigation pumped all along and was no culprit; the hold fell in a
+; popup's preparation (the Hotstrings submenu, built in 160 ms, was the slowest
+; timed part of it).
+_KHGT_MenuPopupHoldIsNamed() {
+	State := _KHGT_State()
+	State["timeout"] := 300
+	State["input_idle"] := 5
+	KeyboardHookGuard_Start(_KHGT_Port(State))
+	try {
+		Watch := _KHGT_Watch()
+		State["culprit"] := { Segment: "Menu.deferred_build", OwnMs: 160.04, TotalMs: 160.04, Parent: "none" }
+		State["work"] := { Tag: "TrayMenu", Msg: "Native menu navigation started; AHK timers are blocked.",
+			Ms: 20303.0, Running: false }
+		State["now"] += 20394
+		State["modal"] := 20303.0
+		State["pump"] := 653.0
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "the main thread was held 553-653 ms") > 0, "the hold is still reported: " . Line)
+		AssertEqual(2 * 653.0, State["work_max"], "a lifecycle is accepted only when the hold covers half of it")
+		AssertEqual(0, InStr(Line, "[TrayMenu]"), "the menu's navigation is not the culprit: " . Line)
+		Assert(InStr(Line, "the slowest timed one, Menu.deferred_build (160.0 ms own") > 0,
+			"the submenu build is named as the slowest timed part: " . Line)
+		Assert(InStr(Line, "A native menu was open for 20303 ms of the 20394 ms gap") > 0
+			&& InStr(Line, "the hold fell in a popup's preparation") > 0,
+			"the hold is placed inside the menu's popup preparation: " . Line)
+		; Outside a menu, or with room outside it for the hold, nothing is said of one.
+		State["now"] += 2000
+		State["modal"] := 1000.0
+		State["pump"] := 700.0
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		AssertEqual(0, InStr(Line, "A native menu was open"), "a hold that fits outside the menu is not placed in it: " . Line)
+	} finally KeyboardHookGuard_Stop()
+	; The live logger: a lifecycle much longer than the hold yields to a shorter one.
+	MsPerTick := 1000.0 / PerfClockFrequency()
+	Captured := []
+	LoggerSetTestSink((Line) => Captured.Push(Line))
+	try {
+		LoggerTakeLongestLifecycle(PerfClockTicks() * MsPerTick, 0)
+		LoggerStart("KhgtLong", "Navigating…")
+		LoggerStart("KhgtShort", "Building…")
+		Deadline := PerfClockTicks() + 40 / MsPerTick
+		while (PerfClockTicks() < Deadline)
+			continue
+		LoggerSuccess("KhgtShort", "Built.")
+		Deadline := PerfClockTicks() + 200 / MsPerTick
+		while (PerfClockTicks() < Deadline)
+			continue
+		LoggerSuccess("KhgtLong", "Navigated.")
+		Work := LoggerTakeLongestLifecycle(PerfClockTicks() * MsPerTick, 5000, 120)
+		Assert(IsObject(Work) && Work.Tag == "KhgtShort", "the longest lifecycle within the bound is named")
+		AssertEqual(0, LoggerTakeLongestLifecycle(PerfClockTicks() * MsPerTick, 5000), "the closed ones are handed over once")
+	} finally LoggerClearTestSink()
+}
+
+; (menu-stall-2026-12-21) The renderer answers the keyboard hook between its
+; rows: a serve delivers the sent messages, at most once per registry interval,
+; counts as a pass of the pump, and does nothing while no guard runs.
+_KHGT_ServeHookBetweenRows() {
+	global _KeyboardHookGuardPump, _KeyboardHookGuardServe
+	SavedPump := _KeyboardHookGuardPump, SavedServe := _KeyboardHookGuardServe
+	_KeyboardHookGuardPump := { last_ms: 0.0, max_ms: 0.0, callback: 0 }
+	_KeyboardHookGuardServe := { last_ms: 0.0, interval_ms: 0 }
+	Peeks := { Count: 0 }
+	Peek := () => Peeks.Count += 1
+	try {
+		AssertFalse(KeyboardHookGuard_ServeHook(1000, Peek), "no guard runs: nothing is served")
+		AssertEqual(0, Peeks.Count)
+		State := _KHGT_State()
+		KeyboardHookGuard_Start(_KHGT_Port(State))
+		try {
+			IntervalMs := TimingsGet("adapters", "keyboard_hook_serve_interval_ms")
+			Assert(IntervalMs > 0 && IntervalMs * 3 < 300, "a serve interval far under the default hook timeout")
+			KeyboardHookGuard_NotePumpBeat(1000)
+			AssertTrue(KeyboardHookGuard_ServeHook(1000 + IntervalMs, Peek), "a due serve peeks")
+			AssertFalse(KeyboardHookGuard_ServeHook(1000 + IntervalMs + IntervalMs - 1, Peek), "then waits its interval")
+			AssertEqual(1, Peeks.Count, "one peek per interval")
+			; A 300 ms build whose rows take 10 ms each.
+			Served := [1000 + IntervalMs]
+			Now := 1000 + 2 * IntervalMs
+			loop 30 {
+				Now += 10
+				if KeyboardHookGuard_ServeHook(Now, Peek)
+					Served.Push(Now)
+			}
+			AssertEqual(Served.Length, Peeks.Count, "each serve peeks once")
+			loop Served.Length - 1
+				Assert(Served[A_Index + 1] - Served[A_Index] <= IntervalMs + 10,
+					"the hook waits no more than one interval and one row: " . (Served[A_Index + 1] - Served[A_Index]) . " ms")
+			Assert(KeyboardHookGuard_TakePumpHoldMs(Now) <= IntervalMs + 10, "each serve is a pass of the pump")
+			; The live peek returns at once with nothing to deliver.
+			AssertTrue(KeyboardHookGuard_ServeHook(Now + IntervalMs), "the native peek serves")
+		} finally KeyboardHookGuard_Stop()
+		AssertFalse(KeyboardHookGuard_ServeHook(100000, Peek), "a stopped guard serves nothing")
+	} finally {
+		_KeyboardHookGuardPump := SavedPump
+		_KeyboardHookGuardServe := SavedServe
+	}
+	; The renderer makes the installed call before each row it draws.
+	Installed := MenuRenderer_BetweenRows()
+	Calls := { Count: 0 }
+	MenuRenderer_BetweenRows(() => Calls.Count += 1)
+	try {
+		Drawn := _MR_RenderRows(Menu(), [Map("label", "One"), Map("label", "Two"), Map("label", "Three")], "khgt_rows", 1)
+		AssertEqual(3, Drawn, "the rows are drawn")
+		AssertEqual(3, Calls.Count, "the hook is served before each row")
+	} finally MenuRenderer_BetweenRows(Installed)
+	AssertThrows(() => MenuRenderer_BetweenRows("KeyboardHookGuard_ServeHook"), "only a callable or 0 is installed")
+}
+
+Test("keyboard hook guard: a hold inside a menu names its popup, not the menu (menu-stall-2026-12-21)",
+	_KHGT_MenuPopupHoldIsNamed)
+Test("keyboard hook guard: a long build serves the hook between its rows (menu-stall-2026-12-21)",
+	_KHGT_ServeHookBetweenRows)
+
+; What removing the hooks asks of AutoHotkey, in order, when it gives up GaveUp times.
+_KHGR_Steps(GaveUp) {
+	Steps := "", Now := 0, Left := GaveUp
+	Remove() {
+		Steps .= "keyboard-off "
+		Now += Left-- > 0 ? 500 : 1
+	}
+	Ended := KeyboardHookGuard_RemoveHooks(Remove,
+		(Install, Force) => Steps .= "keyboard-new ", () => Now,
+		(Install, Force := false) => Steps .= Install ? "mouse-on " : "mouse-off ")
+	return Steps . (Ended ? "ended" : "left")
+}
+
+_KHGR_KeyboardGoesFirst() {
+	AssertEqual("mouse-on keyboard-off mouse-off ended", _KHGR_Steps(0),
+		"the mouse hook stays until the keyboard's is gone: AutoHotkey then answers the key it holds")
+	AssertEqual("mouse-on keyboard-off keyboard-new keyboard-off mouse-off ended", _KHGR_Steps(1),
+		"a thread AutoHotkey gave up on is replaced, then ended")
+	AssertEqual("mouse-on keyboard-off keyboard-new keyboard-off keyboard-new keyboard-off keyboard-new mouse-off left",
+		_KHGR_Steps(9), "a hook that never goes is said")
+	Restored := []
+	KeyboardHookGuard_RestoreHooks((Install) => Restored.Push(Install))
+	AssertEqual(1, Restored.Length)
+	AssertEqual(0, Restored[1], "AutoHotkey is asked for the hooks it needs, and none is forced")
+}
+Test("keyboard hook guard: the keyboard hook goes before the mouse's (exit-key-release)", _KHGR_KeyboardGoesFirst)
+
+_KHGR_SeesAQueuedHotkey() {
+	static AHK_HOTSTRING := 0x401, PM_REMOVE := 1, Msg := Buffer(A_PtrSize == 8 ? 48 : 28, 0)
+	PreviousCritical := Critical("On")
+	try {
+		AssertFalse(KeyboardHookGuard_KeysQueued(), "no hotkey is queued")
+		; To the thread, with no window: nothing can dispatch it.
+		DllCall("User32\PostThreadMessageW", "UInt", DllCall("Kernel32\GetCurrentThreadId", "UInt"),
+			"UInt", AHK_HOTSTRING, "Ptr", 0, "Ptr", 0)
+		AssertTrue(KeyboardHookGuard_KeysQueued(), "a queued one is seen")
+		AssertTrue(KeyboardHookGuard_KeysQueued(), "and stays queued")
+	} finally {
+		DllCall("User32\PeekMessageW", "Ptr", Msg, "Ptr", -1, "UInt", AHK_HOTSTRING,
+			"UInt", AHK_HOTSTRING, "UInt", PM_REMOVE, "Int")
+		Critical(PreviousCritical)
+	}
+}
+Test("keyboard hook guard: a hotkey the hook posted is seen in the queue (exit-key-release)", _KHGR_SeesAQueuedHotkey)

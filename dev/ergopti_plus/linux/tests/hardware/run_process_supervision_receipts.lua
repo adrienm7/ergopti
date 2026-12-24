@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Runner = require("core.process.adapters.runner")
 local checks, failures = 0, 0
 
@@ -59,7 +61,7 @@ for _, operation in ipairs({ "timer", "stdout", "stderr" }) do
 		end
 		assert(dispatched == false and callbacks == 0,
 			"ProcessRunner admitted dispatch or published before native cleanup ACK")
-		local deadline = uv.hrtime() + 1000000000
+		local deadline = uv.hrtime() + 60e9
 		repeat
 			uv.run("nowait")
 			if not uv.loop_alive() then break end

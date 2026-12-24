@@ -76,7 +76,7 @@ _LCPC_Case(Client, Mode) {
 			_LCPC_Done.Bind(State))
 		AssertEqual(1, Handle.start(), "the private suspend composition must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

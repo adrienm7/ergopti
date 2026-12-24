@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/ai/tooltip/test_loading_tooltip_no_safety_deadline.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/ai/tooltip/test_loading_tooltip_no_safety_deadline.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Loading Spinner Safety-Deadline Meta Test

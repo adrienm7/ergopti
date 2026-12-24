@@ -115,7 +115,7 @@ local function with_persistence_fixture(options, body)
 	}
 	package.loaded["core.fs.engine.paths"] = {
 		shared = function(relative)
-			return "static/ergopti_plus/_shared/" .. relative
+			return "apps/ergoptia/src/_shared/" .. relative
 		end,
 	}
 	package.loaded["core.events.timer_scheduler"] = {

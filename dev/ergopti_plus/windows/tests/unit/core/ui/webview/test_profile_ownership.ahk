@@ -94,7 +94,7 @@ _WPO_ReceiptRecovery() {
 }
 
 _WPO_WaitRemoved(Path) {
-	Deadline := A_TickCount + 5000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while DirExist(Path) && A_TickCount < Deadline
 		Sleep(10)
 	AssertFalse(DirExist(Path), "confirmed retired profile must be removed")

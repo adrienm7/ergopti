@@ -114,7 +114,7 @@ _KRCTX_ChildSource() {
 	PruneOwner := _DriverProductionFileForSymbol("KL_Roi_IncrementWordCount", _DriverDir)
 	AssertTrue(PruneOwner != "")
 	Source .= "#Include " . PruneOwner . "`n"
-	for Symbol in ["KL_Roi_TextAllowed", "KL_Enc_IsEnabled", "_KL_JournalPendingEntries", "KLW_PopLast"] {
+	for Symbol in ["KL_Roi_TextAllowed", "KL_Enc_IsEnabled", "KL_Vault_IsEnvelope", "_KL_JournalPendingEntries", "KLW_PopLast"] {
 		PolicyOwner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(PolicyOwner != "", "The real ROI text policy dependency must resolve.")
 		Source .= "#Include " . PolicyOwner . "`n"
@@ -145,7 +145,7 @@ _KRCTX_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

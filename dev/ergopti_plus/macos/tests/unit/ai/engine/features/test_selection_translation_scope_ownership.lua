@@ -21,6 +21,7 @@ require("ai.engine.api.access_tokens") -- stateless: each remote backend builds 
 require("ai.engine.api.base_url") -- pure: the remote backend normalizes a provider's base URL with it
 require("core.lifecycle.engine.init_guard") -- pure: owners refuse a call made before their init with it
 require("core.process.engine.spawn_args") -- pure: the process runner validates its argument vector with it
+require("core.process.engine.relaunch_breaker") -- pure: the prediction engine bounds its daemon restarts with it
 require("ai.engine.policy.failure_class") -- pure: every LLM backend asks it whether a refused key failed the call
 require("ai.engine.settings.request_settings") -- pure: the prediction engine compares a request's settings with it
 require("core.logger.engine.perf_budget") -- pure: the remote backend judges its request time with it
@@ -30,6 +31,7 @@ require("ai.engine.local_servers.fingerprint") -- pure: the local server rows id
 require("ai.engine.local_servers.menu") -- pure: the remote backend names the local server rows with it
 require("platform.input.keycodes.key_names") -- pure, with its data: the gesture actions name their chord keys with it
 require("shortcuts.engine.actions.sticky_label") -- pure: the gesture actions name their sticky holds with it
+require("core.ui.engine.window_opener") -- stateless: the gesture actions open their windows with it
 require("gestures.engine.incremental") -- pure: the gesture geometry steps an incremental swipe with it
 require("gestures.engine.contact_join") -- pure: the gesture geometry judges a third contact with it
 require("metrics.engine.view.private_window") -- pure: the hotstrings' window mode refuses a private window with it

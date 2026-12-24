@@ -70,18 +70,18 @@ _SIA_Join(Items) {
 ; received, each payload suffixed with "|critical" when it was sent inside the
 ; synthetic transaction.
 _SIA_FireKey(Action, Value) {
-	global GestureActionParameters, _AHK_SendInput
+	global GestureActionParameters, _AHK_SendBatch
 	Binding := GestureBindingId("tap_key", "number_row_right_2")
 	SavedParameters := GestureActionParameters
-	SavedSend := _AHK_SendInput
+	SavedSend := _AHK_SendBatch
 	Sent := []
 	try {
 		GestureActionParameters := Map(GestureActionParameterKey(Binding, Action), Value)
-		_AHK_SendInput := (Keys) => (Sent.Push(Keys . (A_IsCritical ? "|critical" : "")), 0)
+		_AHK_SendBatch := (Keys) => (Sent.Push(Keys . (A_IsCritical ? "|critical" : "")), 0)
 		GestureInvokeAction(Action, Binding)
 	} finally {
 		GestureActionParameters := SavedParameters
-		_AHK_SendInput := SavedSend
+		_AHK_SendBatch := SavedSend
 	}
 	return _SIA_Join(Sent)
 }
@@ -159,13 +159,14 @@ _SNK_ChildSource() {
 	global _DriverDir
 	Code := "#Requires AutoHotkey v2.0`n#SingleInstance Off`n#NoTrayIcon`n#Warn VarUnset, Off`n"
 	Code .= "#Include " . _DriverDir . "\_generated\config_keys.ahk`n"
-	for Symbol in ["SendKeysParse", "JsonParse", "HS_RunSyntheticInputTransaction", "_TextCompleteTailScalar"] {
+	for Symbol in ["SendKeysParse", "JsonParse", "HS_RunSyntheticInputTransaction", "_TextCompleteTailScalar",
+		"TypedWord_Leave"] {
 		Owner := _DriverProductionFileForSymbol(Symbol)
 		AssertTrue(Owner != "", "The actual scalar producer must have a canonical owner: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
 	}
 	for Name in ["TextPressKey", "_TextSenderNormalizeModifierKey", "_TextSenderModifierPrefix", "_TextSenderKeystroke",
-		"_TextSenderModifierWords", "_TextSenderSustainedKey", "_TextSenderSendInput", "_TextSenderAtSendLevel",
+		"_TextSenderModifierWords", "_TextSenderSustainedKey", "_TextSenderSendBatch", "_TextSenderAtSendLevel",
 		"_SendVerdictSucceeded", "HSE_WordResetFlagCurrent", "HSE_FeedReset", "_PrefixHasIncompleteFragment",
 		"_PrefixCommitInputContext", "_PrefixSetBuffer", "_PrefixCaptureTooltipOwner", "_PrefixFinishInputContext",
 		"_PrefixInputCommitStillCurrent", "_PrefixTooltipOwnerStillCurrent", "_ResetPrefixBuffer", "_NotifySuggestionDismissed",
@@ -191,7 +192,7 @@ _SNK_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-edit-send-key", Mode, _SharedDir], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native scalar child must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

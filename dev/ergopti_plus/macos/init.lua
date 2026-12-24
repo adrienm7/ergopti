@@ -87,6 +87,10 @@ end
 -- skips Hammerspoon's wrapper, which costs 300 us per call on the main thread.
 local direct_require_installed = require("core.lifecycle.engine.direct_require").install(_G)
 
+-- Before the catalogue and the modules fill the heap: Lua's default pacing holds
+-- a few key presses for most of each collection cycle.
+require("core.lifecycle.engine.collector_pacing").apply()
+
 
 
 
@@ -189,7 +193,15 @@ end
 -- configuration folder elsewhere; they move once, here: after the instance
 -- admission, so a refused process leaves every folder as it found it, and
 -- before the breadcrumb, the logs and config_paths read them.
-require("core.fs.adapters.legacy_folder_migration").run(Logger)
+-- A refused move stops the boot with a message in the user's language: the
+-- driver must never start on the new, empty folders (fail fast, 2026-12-16).
+do
+	local LegacyFolderMigration = require("core.fs.adapters.legacy_folder_migration")
+	if LegacyFolderMigration.stop_on_failure(LegacyFolderMigration.run(Logger)) then
+		Logger.error("init", "Boot stopped: a legacy folder could not be moved; the next start retries.")
+		return
+	end
+end
 local TimerScheduler     = require("core.events.timer_scheduler")
 if Storage.migrate_legacy_namespace() ~= true then
 	Logger.error("init", "Legacy settings namespace migration did not commit; only namespaced values will be used.")
@@ -420,6 +432,7 @@ i18n.adopt_saved_locale()
 -- Configuration consumers may perform reads during require; path ownership comes first.
 local gestures           = require("gestures.engine")
 local keymap             = require("hotstrings.engine.expander")
+require("hotstrings.engine.template.runtime").set_palette(function() return require("hotstrings.ui.hotstring_palette") end)
 local ManifestReader     = require("menu.engine.manifest_reader")
 -- Wire keymap → locale so every ★ of a translated string shows the live magic
 -- key as « ★ (ù) », the shared display rule (hotstrings/engine/magic_key_display.lua).
@@ -445,7 +458,7 @@ Boot.mark("Path: config dir + paths.toml (config_paths.init)")
 Boot.stage("Path: log file open (retention purge deferred)")
 
 -- Re-point the logger to the logs folder (LogsDirPath, or
--- ~/Library/Logs/Ergopti/) now that paths.toml is read. Earlier boot lines
+-- ~/Library/Logs/<app folder>/) now that paths.toml is read. Earlier boot lines
 -- went to the fallback file in the default folder.
 -- (The old-log retention purge is scheduled off the boot path inside this call.)
 do
@@ -499,6 +512,14 @@ boot_note("Native logger handshake committed: the launcher worker owns %s.", Log
 -- outcome is logged before onboarding can defer boot, so an install location
 -- that breaks the exact-path proof (a translocated or symlinked application
 -- folder) is named at the first launch instead of at the first lease.
+-- The launcher moved the app to ~/Applications and only an administrator can remove the copy it left: say so
+-- once, as soon as the locale is loaded (updater/engine/relocation_leftover.lua).
+require("updater.engine.relocation_leftover").announce({
+	getenv = os.getenv,
+	notify = function(title, body, kind) return require("core.ui.engine.notifications").notify(title, body, kind) end,
+	i18n = i18n,
+})
+
 do
 	local helper_path, helper_error = require("keyboard.adapters.karabiner.lease_helper").resolve()
 	if helper_path then
@@ -1051,6 +1072,14 @@ local function teardown_all_resources(termination_kind, on_teardown_ready)
 		end
 	end
 	steps[#steps + 1] = {
+		name = "report-shortcut",
+		run = function()
+			local module = package.loaded["diagnostics.ui.report_shortcut"]
+			if module == nil then return true end
+			return module.stop()
+		end,
+	}
+	steps[#steps + 1] = {
 		name = "driver-control",
 		run = function()
 			local module = package.loaded["core.lifecycle.engine.driver_control"]
@@ -1572,7 +1601,24 @@ end
 -- exists for the entire remainder of a slow boot, instead of only after MLX
 -- cleanup, LLM bootstrap, TOML loading and the keymap engine startup have all
 -- completed (F-MED-19).
+-- Set when the renamed app's notice showed in this launch: the permissions
+-- assistant then opens as soon as the process is trusted, whatever it read before.
+local permissions_assistant_forced = false
 local function finish_boot_after_onboarding()
+-- The first start after the rename to Ergoptia (1.1.x to 1.2.0) explains, once,
+-- why macOS asks for the permissions again before the wait below asks for them.
+do
+	local Notice = require("onboarding.engine.former_identity_notice")
+	local noticed, notice_result = xpcall(Notice.run, debug.traceback, Notice.production_deps())
+	if not noticed then Logger.error(LOG, "The renamed app's permission notice failed: %s", tostring(notice_result))
+	elseif notice_result == true then permissions_assistant_forced = true end
+	local told, told_result = xpcall(Notice.run_rename_failure, debug.traceback, Notice.production_deps())
+	if not told then Logger.error(LOG, "The rename failure notice failed: %s", tostring(told_result)) end
+	-- An update that renamed the embedded engine opens the assistant the same way.
+	local engine_noticed, engine_result = xpcall(Notice.run_engine_rename, debug.traceback, Notice.production_deps())
+	if not engine_noticed then Logger.error(LOG, "The renamed engine's permission notice failed: %s", tostring(engine_result))
+	elseif engine_result == true then permissions_assistant_forced = true end
+end
 -- stage_once: when the wait below grants trust, this function runs again from
 -- inside this very stage, which must resume rather than open twice.
 Boot.stage_once("Accessibility permission")
@@ -1585,7 +1631,7 @@ Boot.stage_once("Accessibility permission")
 -- stuck. The wait clears that stale entry once per install, unless another copy
 -- signed differently can hold the switch (it then names that copy), shows
 -- macOS's own prompt, opens the pane, shows the steps that add and turn on
--- ErgoptiPlus.app, and runs this boot again once macOS trusts the process.
+-- Ergoptia.app, and runs this boot again once macOS trusts the process.
 local accessibility_trusted, accessibility_err = AccessibilityPermission.is_trusted()
 if accessibility_trusted == nil then
 	emergency_exit_after_runtime_failure("accessibility",
@@ -1605,10 +1651,26 @@ if accessibility_trusted ~= true then
 		permission = AccessibilityPermission,
 		every = TimerScheduler.every,
 		cancel = TimerScheduler.cancel,
+		-- The rest of the boot runs after the poll callback returns, never inside it.
+		defer = function(fn)
+			return require("core.timing.engine.deferred_work").after(0, fn, "accessibility_wait.resume_boot")
+		end,
 		watch_reopen = watch_launcher_reopen,
 		-- The steps name the app to add with + at its install path; another copy
 		-- signed differently can hold the one switch, so its paths are named too.
+		-- A lone copy gets the permissions assistant, floating and unfocused, whose
+		-- panel holds the app icon to drag into the list; it stays open after the
+		-- grant to walk the next permissions. Other copies keep the steps naming them.
 		show_guide = function(copies)
+			if #copies == 0 then
+				local Assistant = require("onboarding.ui.permission_dialog.assistant")
+				if Assistant.open({ focus = "accessibility", start = "guide", floating = true }) then
+					return function()
+						if AccessibilityPermission.is_trusted() ~= true then Assistant.close() end
+					end
+				end
+				Logger.error(LOG, "The permissions assistant did not open; showing the Accessibility steps instead.")
+			end
 			return require("onboarding.ui.permission_dialog").guide_accessibility(AccessibilityPermission, copies)
 		end,
 		install_identity = install_identity,
@@ -1618,15 +1680,12 @@ if accessibility_trusted ~= true then
 		},
 		-- Same guard as the first run below: a raise ends in the named exit.
 		on_trusted = function()
+			Boot.resume_after_user()
+			require("onboarding.ui.accessibility_menu").starting(i18n.get)
 			local resumed_ok, resumed_error = xpcall(finish_boot_after_onboarding, debug.traceback)
 			if resumed_ok ~= true then
 				emergency_exit_after_runtime_failure("boot", resumed_error)
 			end
-		end,
-		on_timeout = function(elapsed)
-			emergency_exit_after_runtime_failure("accessibility",
-				"Accessibility permission was not granted within " .. tostring(elapsed) .. " s",
-				"startup.accessibility_required")
 		end,
 	})
 	if not waiting then
@@ -1635,6 +1694,16 @@ if accessibility_trusted ~= true then
 			"startup.accessibility_required")
 		return
 	end
+	-- The wait lasts as long as the user needs, so it has a menu-bar item of its own.
+	local WaitMenu = require("onboarding.ui.accessibility_menu")
+	WaitMenu.show(WaitMenu.production_deps({
+		open_settings = AccessibilityPermission.open_settings,
+		show_steps = AccessibilityWait.ask_again,
+		quit = function() return TerminationCoordinator.request_user_exit("menu_quit") end,
+	}))
+	-- The time the user takes to grant Accessibility is not boot time (field
+	-- report 2026-12-18: « Over budget: boot took 221745 ms »).
+	Boot.pause_for_user("Accessibility permission")
 	-- A new signature waits for the user's grant: a release swap keeps this build.
 	require("updater.engine.boot_ready").report("waiting for Accessibility")
 	return
@@ -1648,6 +1717,17 @@ if ax_bounded ~= true then
 		tostring(ax_bound_err))
 end
 Boot.mark("Accessibility permission")
+-- A required permission still missing (a first install, the renamed app, a grant
+-- macOS dropped) opens the permissions assistant once per install, instead of a
+-- feature failing later with a pointer to the documentation.
+do
+	local identity = accessibility_install_identity()
+	local offered, offer_err = xpcall(require("onboarding.ui.permission_dialog.assistant").offer_once, debug.traceback, {
+		install_identity = identity,
+		force = permissions_assistant_forced,
+	})
+	if not offered then Logger.error(LOG, "The permissions check could not run: %s", tostring(offer_err)) end
+end
 Boot.stage("Shortcuts pre-start")
 
 local prestart_committed = StartupTransaction.run({
@@ -2137,6 +2217,7 @@ if keymap.set_language_settings({
 	typed_languages_apps = boot_saved_prefs.typed_languages_apps,
 	disabled_entries = boot_saved_prefs.disabled_entries,
 	disabled_apps = boot_saved_prefs.hotstrings_disabled_apps,
+	personal_only_apps = boot_saved_prefs.hotstrings_personal_only_apps,
 }) ~= true then
 	error("the typed-language settings did not commit before the hotstring groups load")
 end
@@ -2349,11 +2430,6 @@ local _sort_t0 = hs.timer.secondsSinceEpoch()
 keymap.flush_sort()
 Logger.info(LOG, string.format("Final mapping sort completed in %.1fms.",
 	(hs.timer.secondsSinceEpoch() - _sort_t0) * 1000))
--- One line names the triggers the loaded sources resolve against each other.
-do
-	local collision_line = keymap.collision_report()
-	if collision_line then Logger.info(LOG, "%s", collision_line) end
-end
 Boot.mark("Final mapping sort + tail-index rebuild")
 Boot.stage("Keymap engine started")
 
@@ -2386,6 +2462,8 @@ if keymap.set_dictionary_settings({
 }) ~= true then
 	error("the dictionary settings did not commit before the keymap ran")
 end
+-- Typography reads its rules now only when its switch is on; a refusal leaves it off.
+keymap.set_typography_settings(require("hotstrings.engine.dynamic.typography.typography_settings").of_state(boot_saved_prefs))
 Boot.mark("Keymap engine started")
 Boot.stage("UI: karabiner.init")
 
@@ -2484,6 +2562,17 @@ end
 Boot.mark("UI: karabiner.init")
 Boot.stage("UI: menu.start (menubar + state sync + engines + LLM handler)")
 
+-- Once per boot, over the final remap facade: every feature the manifest marks
+-- `requires = ["remap_runtime"]` greys while this probe answers false
+-- (_shared/menu/engine/capabilities.lua). A facade that failed to load is nil,
+-- which the probe answers as a missing engine.
+require("tap_hold.ui.tap_holds_status").register_capability(karabiner)
+
+-- The text selected at the press starts a new hotstring. Registered here: the
+-- reader reaches the actions, which reach the menu session.
+require("core.ui.ui.window_toggle").set_shortcut("hotstring_editor",
+	require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut)
+
 Logger.debug(LOG, "Starting user interface components…")
 local menubar = menu.start(
 	base_dir, hotfiles, gestures,
@@ -2515,6 +2604,11 @@ Boot.stage("File watchers armed")
 -- ========================================
 -- ===== 6.1) Post-reload UI Restore =====
 -- ========================================
+
+-- Cmd+Shift+R in the application's own windows opens the bug report.
+require("diagnostics.ui.report_shortcut").start(function()
+	return require("diagnostics.ui.healthcheck.report").report_bug({})
+end)
 
 -- Reopen any UIs that were open before the last file-watcher-triggered reload
 ui_restore.restore()
@@ -2599,23 +2693,62 @@ end
 Boot.stage("Boot complete (post-init deferrals scheduled)")
 
 
+--- Schedules one post-boot deferral through the owning scheduler. A raw
+--- hs.timer.doAfter whose handle nobody keeps is finalized by Hammerspoon's
+--- garbage collector before it fires: the callback silently never runs (field
+--- report 2026-12-20: the probe cleanup never logged a line in three builds).
+--- @param label string What the deferral does, for the refusal log.
+--- @param delay_sec number Delay in seconds, read from the timings.
+--- @param callback function Zero-arity work.
+local function schedule_boot_deferral(label, delay_sec, callback)
+	local _, armed = TimerScheduler.after(delay_sec, callback)
+	if armed ~= true then
+		Logger.error(LOG, "The post-boot %s could not be scheduled.", label)
+	end
+end
+
 -- Warm up macOS WebKit in the background so the first dashboard open is
 -- not penalised by the framework load (~1-2 s).  Deferred so it never
 -- blocks the boot critical path.
-hs.timer.doAfter(require("core.timing.engine.timings").sec("ui", "webkit_warmup_delay_ms"), function()
+schedule_boot_deferral("WebKit warm-up", require("core.timing.engine.timings").sec("ui", "webkit_warmup_delay_ms"), function()
 	pcall(function() require("core.ui.ui.builder").warmup_webkit() end)
+end)
+
+-- A reload closed every window but kept the process and its Dock icon.
+require("core.ui.engine.dock_icon").start()
+
+-- The setup wizard's last answer: the import dialog it asked for before the
+-- reload that applied its answers, once the menu and its editor are up.
+schedule_boot_deferral("setup wizard import", 0, function()
+	require("onboarding.engine.import_request").open_pending(Storage,
+		function() return require("hotstrings.ui.hotstring_editor").open("import") == true end,
+		function()
+			require("core.ui.engine.notifications").notify(i18n.get("common.error_title"),
+				i18n.get("import.onboarding.open_failed"), "error")
+		end)
 end)
 
 -- Name once each config.toml entry no reader of this build uses, as the
 -- Windows loader does at startup: the warning behind what « Nettoyer
 -- config.toml » offers. Off the boot critical path; a failure is logged with
 -- its traceback, never lost in the timer's dispatch.
-hs.timer.doAfter(require("core.timing.engine.timings").sec("ui", "unused_keys_warning_delay_ms"), function()
+schedule_boot_deferral("unused configuration check", require("core.timing.engine.timings").sec("ui", "unused_keys_warning_delay_ms"), function()
 	local listed, list_err = xpcall(function()
 		require("settings.ui.menu.unused_keys_cleanup").warn_unused(config_paths.get("ConfigTomlPath"))
 	end, debug.traceback)
 	if not listed then
 		Logger.error(LOG, "Unused configuration entries could not be listed: %s", tostring(list_err))
+	end
+end)
+
+-- One line names the triggers the loaded sources resolve against each other. It
+-- compares the whole catalogue and only the log reads it: no key waits for it.
+schedule_boot_deferral("hotstring collision report", require("core.timing.engine.timings").sec("ui", "collision_report_delay_ms"), function()
+	local reported, line = xpcall(keymap.collision_report, debug.traceback)
+	if not reported then
+		Logger.error(LOG, "The hotstring collisions could not be listed: %s", tostring(line))
+	elseif line then
+		Logger.info(LOG, "%s", line)
 	end
 end)
 
@@ -2625,14 +2758,25 @@ end)
 -- asked to use it) or logged as still off.
 local PendingLayoutActivation = require("layouts.engine.pending_layout_activation")
 PendingLayoutActivation.init(PendingLayoutActivation.production_deps())
-hs.timer.doAfter(require("core.timing.engine.timings").sec("ui", "pending_layout_activation_delay_ms"), function()
+-- The input-source field probe's leftover EPProbe* layouts are removed first:
+-- the enabled-list edit takes one change at a time, so the resume follows it.
+local ProbeLeftovers = require("layouts.engine.probe_leftovers")
+ProbeLeftovers.init(ProbeLeftovers.production_deps())
+schedule_boot_deferral("keyboard layout checks", require("core.timing.engine.timings").sec("ui", "pending_layout_activation_delay_ms"), function()
 	local reported, report_err = xpcall(require("layouts.engine.registry.install").report_duplicate_bundles, debug.traceback)
 	if not reported then
 		Logger.error(LOG, "The duplicate keyboard-layout bundles could not be listed: %s", tostring(report_err))
 	end
-	local resumed, resume_err = xpcall(PendingLayoutActivation.resume, debug.traceback)
-	if not resumed then
-		Logger.error(LOG, "The pending keyboard layouts could not be checked: %s", tostring(resume_err))
+	local function resume_pending()
+		local resumed, resume_err = xpcall(PendingLayoutActivation.resume, debug.traceback)
+		if not resumed then
+			Logger.error(LOG, "The pending keyboard layouts could not be checked: %s", tostring(resume_err))
+		end
+	end
+	local cleaned, clean_err = xpcall(ProbeLeftovers.run, debug.traceback, resume_pending)
+	if not cleaned then
+		Logger.error(LOG, "The input-source probe leftovers could not be removed: %s", tostring(clean_err))
+		resume_pending()
 	end
 end)
 

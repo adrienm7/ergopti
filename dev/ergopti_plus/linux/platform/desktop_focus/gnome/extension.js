@@ -164,7 +164,7 @@ export default class ErgoptiFocusExtension extends Extension {
 					connection.call_finish(result);
 				} catch (error) {
 					// A daemon stopping mid-call is ordinary; it re-reads on its next start.
-					console.debug(`Ergopti focus: ${method} not delivered (${error.message})`);
+					console.debug(`${this.metadata.name}: ${method} not delivered (${error.message})`);
 				}
 			}
 		);

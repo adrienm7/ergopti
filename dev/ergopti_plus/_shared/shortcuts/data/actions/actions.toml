@@ -445,6 +445,19 @@ emit_hs_key = "forwarddelete"
 emit_hs_mods = []
 emit_linux = "Delete"
 
+# Ctrl+K deletes to the line end in macOS text fields (and in terminals and
+# Electron editors there); at the line end it joins the next line. Windows and
+# Linux text fields have no single key for it, so they select to the line end
+# and erase the selection, which joins the next line the same way when the
+# selection is empty. Linux presses the two keys through its shortcuts module
+# (linux/shortcuts/engine/manager.lua). cmd_delete_fwd keeps the macOS
+# Cmd+Forward Delete chord for the bindings that already name it.
+[sg_actions.delete_line_end]
+platform = "all"
+emit_ahk = "+{End}{Delete}"
+emit_hs_key = "k"
+emit_hs_mods = ["ctrl"]
+
 # The binding's own text, key or shortcut, typed or pressed through each
 # driver's synthetic-input choke point. The vocabulary (named keys, modifiers
 # with the portable "primary", the text limit) is send_keys.json; the grammar is
@@ -923,6 +936,18 @@ emit_ahk_key = "n"
 emit_ahk_mods = ["super"]
 emit_linux = "super+v"
 
+# The Copilot key's own keystrokes: its firmware sends LWin, LShift and F23
+# (Windows memory: project-copilot-key-is-a-firmware-chord), and
+# Windows opens what its « Copilot key » setting names (Copilot, Search or a
+# chosen app). On a Windows without Copilot the chord does nothing, as the
+# key would. macOS and Linux have no Copilot.
+[sg_actions.copilot]
+platform = "ahk"
+reason_hs = "platform_reason.action_copilot_is_windows"
+reason_linux = "platform_reason.action_copilot_is_windows"
+emit_ahk_key = "F23"
+emit_ahk_mods = ["super", "shift"]
+
 # --- System actions (D5) ---
 # Each runs one native command, asynchronously, never on the keyboard hook:
 # macOS gestures/engine/system_actions.lua, Linux
@@ -991,6 +1016,17 @@ parameter = "command"
 # AutoHotkey port of the same model (windows/shortcuts/engine/workflows/).
 platform = "all"
 parameter = "workflow"
+
+[sg_actions.menu_command]
+# One row of the tray menu, named by its reference in menu_manifest.json
+# (« <menu_key>/<row> », plus « :on|off|toggle » for a check, toggle or feature
+# row, « =<value> » for a choice: _shared/menu/engine/item_ref.lua). It
+# runs through the row the tray built, so it does exactly what a click does,
+# through the same handler; a greyed row refuses with its tray reason, and a
+# reference the manifest does not hold is refused where the binding is loaded.
+# Windows finds the row by its replay identity (menu/engine/reload_replay.ahk).
+platform = "all"
+parameter = "menu_item"
 
 [sg_actions.open_path]
 # A file or folder opened with its default application (macOS `open`, Linux
@@ -1142,7 +1178,13 @@ platform = "all"
 [sg_actions.open_layout_manager]
 platform = "all"
 
+[sg_actions.open_typing_trainer]
+platform = "all"
+
 [sg_actions.open_layer_editor]
+platform = "all"
+
+[sg_actions.open_keyboard_map]
 platform = "all"
 
 [sg_actions.open_model_browser]
@@ -1263,6 +1305,11 @@ platform = "all"
 # panel (GNOME), Smile.
 platform = "all"
 emit_ahk = "#."
+
+[sg_actions.hotstring_palette]
+# The quick search over the hotstrings (_shared/ui/hotstring_palette), which
+# types the chosen one where the user was typing.
+platform = "all"
 
 [sg_actions.take_note]
 platform = "ahk,linux"
@@ -1636,10 +1683,16 @@ equivalent_linux = ["ctrl_delete"]
 emit_hs_key = "forwarddelete"
 emit_hs_mods = ["alt"]
 
+# Delete to the line start. The id keeps its macOS chord name for the bindings
+# that already name it. Windows and Linux text fields have no single key for
+# it, so they select to the line start and erase the selection with BackSpace:
+# at the line start the selection is empty and BackSpace then joins the
+# previous line, as Cmd+Delete does, where Delete would erase the next
+# character. Linux presses the two keys through its shortcuts module
+# (linux/shortcuts/engine/manager.lua).
 [sg_actions.cmd_backspace]
-platform = "hs"
-reason_ahk = "platform_reason.action_line_deletion_is_macos"
-reason_linux = "platform_reason.action_line_deletion_is_macos"
+platform = "all"
+emit_ahk = "+{Home}{BackSpace}"
 emit_hs_key = "delete"
 emit_hs_mods = ["cmd"]
 
@@ -1900,10 +1953,6 @@ items = [
     "select_all",
     "find",
     "save",
-    "opt_backspace",
-    "opt_delete_fwd",
-    "cmd_backspace",
-    "cmd_delete_fwd",
     "--",
     "##keys",
     "enter",
@@ -1911,6 +1960,13 @@ items = [
     "escape",
     "backspace",
     "delete",
+    "opt_backspace",
+    "ctrl_backspace",
+    "opt_delete_fwd",
+    "ctrl_delete",
+    "cmd_backspace",
+    "delete_line_end",
+    "cmd_delete_fwd",
     "send_key",
     "send_shortcut",
     "send_text",
@@ -2048,6 +2104,7 @@ items = [
     "##system",
     "lock_screen",
     "notification_center",
+    "copilot",
     "spotlight",
     "show_desktop",
     "sleep_displays",
@@ -2060,6 +2117,7 @@ items = [
     "run_program",
     "run_command",
     "run_workflow",
+    "menu_command",
     "run_apple_shortcut",
     "quit_frontmost_app",
     "force_quit_frontmost",
@@ -2085,6 +2143,7 @@ items = [
     "open_system_settings",
     "pick_color",
     "open_emoji_picker",
+    "hotstring_palette",
     "take_note",
     "activity_simulation",
     "display_mirror_toggle",
@@ -2097,8 +2156,6 @@ items = [
     "##tapholds",
     "one_shot_shift",
     "caps_word",
-    "ctrl_backspace",
-    "ctrl_delete",
     "space",
     "caps_lock",
     "layer_on",
@@ -2130,7 +2187,9 @@ items = [
     "open_paths_editor",
     "open_hotstrings_settings",
     "open_layout_manager",
+    "open_typing_trainer",
     "open_layer_editor",
+    "open_keyboard_map",
     "open_model_browser",
     "open_changelog",
     "open_healthcheck",

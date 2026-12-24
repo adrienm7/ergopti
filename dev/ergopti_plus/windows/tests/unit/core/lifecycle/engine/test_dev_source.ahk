@@ -16,7 +16,7 @@
 
 global _DST_Reloads := 0
 global _DST_Arms := []
-global _DST_Driver := "C:\clone\static\ergopti_plus\windows"
+global _DST_Driver := "C:\clone\apps\ergoptia\src\windows"
 global _DST_Clock := 1000
 
 _DST_Now() {
@@ -67,7 +67,7 @@ _DST_Inactive() {
 Test("dev source: inactive without a root or in an installed build (windows-dev-mode)", _DST_Inactive)
 
 _DST_ExactRoot() {
-	AssertEqual("C:\clone", DevSource_ResolveRoot("C:/clone", "c:\CLONE\static\ergopti_plus\windows", 1))
+	AssertEqual("C:\clone", DevSource_ResolveRoot("C:/clone", "c:\CLONE\apps\ergoptia\src\windows", 1))
 	AssertThrows(() => DevSource_ResolveRoot("clone", _DST_Driver, 1), "a relative root")
 	AssertThrows(() => DevSource_ResolveRoot("C:\clone\", _DST_Driver, 1), "a trailing separator")
 	AssertThrows(() => DevSource_ResolveRoot("C:\other", _DST_Driver, 1), "another clone")
@@ -78,11 +78,11 @@ Test("dev source: accepts only the clone the script runs from (windows-dev-mode)
 ; told otherwise, a .git folder ("file" makes it a linked worktree's .git file).
 _DST_Clone(GitKind := "dir") {
 	Root := A_Temp . "\ergopti_dev_clone_" . A_TickCount . "_" . Random(1, 1000000)
-	Identifiers := Root . "\static\ergopti_plus\_shared\core\text\data\identifiers.json"
+	Identifiers := Root . "\apps\ergoptia\src\_shared\core\text\data\identifiers.json"
 	; The identifiers' own folder, wherever the shared tree keeps them.
 	SplitPath(Identifiers, , &IdentifiersDir)
 	DirCreate(IdentifiersDir)
-	DirCreate(Root . "\static\ergopti_plus\windows")
+	DirCreate(Root . "\apps\ergoptia\src\windows")
 	FileAppend("{}", Identifiers, "UTF-8")
 	if (GitKind == "dir")
 		DirCreate(Root . "\.git")
@@ -95,10 +95,10 @@ _DST_DerivedRoot() {
 	Root := _DST_Clone()
 	Worktree := _DST_Clone("file")
 	try {
-		Driver := Root . "\static\ergopti_plus\windows"
+		Driver := Root . "\apps\ergoptia\src\windows"
 		AssertEqual(Root, DevSource_ResolveRoot("", Driver, 1), "a double-click in a clone")
 		AssertEqual(Root, DevSource_ResolveRoot("", StrReplace(Driver, "\", "/"), 1), "forward slashes")
-		AssertEqual(Worktree, DevSource_ResolveRoot("", Worktree . "\static\ergopti_plus\windows", 1),
+		AssertEqual(Worktree, DevSource_ResolveRoot("", Worktree . "\apps\ergoptia\src\windows", 1),
 			"a linked worktree's .git file")
 		AssertEqual("the script location", DevSource_RootOrigin(Root, ""))
 		AssertEqual("the developer variable", DevSource_RootOrigin(Root, Root))
@@ -114,12 +114,12 @@ _DST_DerivedRefused() {
 	NoGit := _DST_Clone("none")
 	NoTree := _DST_Clone()
 	try {
-		AssertEqual("", DevSource_ResolveRoot("", NoGit . "\static\ergopti_plus\windows", 1),
+		AssertEqual("", DevSource_ResolveRoot("", NoGit . "\apps\ergoptia\src\windows", 1),
 			"a source tree without .git is a plain source run")
-		FileDelete(NoTree . "\static\ergopti_plus\_shared\core\text\data\identifiers.json")
-		AssertEqual("", DevSource_ResolveRoot("", NoTree . "\static\ergopti_plus\windows", 1),
+		FileDelete(NoTree . "\apps\ergoptia\src\_shared\core\text\data\identifiers.json")
+		AssertEqual("", DevSource_ResolveRoot("", NoTree . "\apps\ergoptia\src\windows", 1),
 			"a checkout without this repository's tree")
-		AssertEqual("", DevSource_ResolveRoot("", NoTree . "\static\ergopti_plus", 1),
+		AssertEqual("", DevSource_ResolveRoot("", NoTree . "\apps\ergoptia", 1),
 			"a folder that is not the Windows driver")
 	} finally {
 		DirDelete(NoGit, true)
@@ -133,9 +133,9 @@ _DST_VariableWins() {
 	Clone := _DST_Clone()
 	NoGit := _DST_Clone("none")
 	try {
-		AssertThrows(() => DevSource_ResolveRoot("C:\other", Clone . "\static\ergopti_plus\windows", 1),
+		AssertThrows(() => DevSource_ResolveRoot("C:\other", Clone . "\apps\ergoptia\src\windows", 1),
 			"a variable naming another clone still raises inside a clone")
-		AssertEqual(NoGit, DevSource_ResolveRoot(NoGit, NoGit . "\static\ergopti_plus\windows", 1),
+		AssertEqual(NoGit, DevSource_ResolveRoot(NoGit, NoGit . "\apps\ergoptia\src\windows", 1),
 			"the launcher's variable needs no .git")
 	} finally {
 		DirDelete(Clone, true)
@@ -146,7 +146,7 @@ Test("dev source: the developer variable wins over the derived root (windows-dev
 
 _DST_DerivedCompiled() {
 	Clone := _DST_Clone()
-	try AssertEqual("", DevSource_ResolveRoot("", Clone . "\static\ergopti_plus\windows", 0),
+	try AssertEqual("", DevSource_ResolveRoot("", Clone . "\apps\ergoptia\src\windows", 0),
 		"a compiled build never derives a root")
 	finally DirDelete(Clone, true)
 	Body := _DriverFuncBody("DevSource_Resolution")
@@ -353,7 +353,7 @@ Test("dev source: a developer run uses the installed paths.toml and the Reload p
 ; native success receipt requires all real PowerShell 5.1 entry controls.
 _DST_NativeInterpreterPolicy() {
 	global _DriverDir, _SR_TreeOwnedTasks, _SR_TreeCaptureDebts
-	Repo := FSResolveDirectoryPath(_DriverDir . "\..\..\..")
+	Repo := RepoPaths.RepoRoot()
 	Script := Repo . "\tools\test\test-windows-dev-script.cjs"
 	AssertTrue(FileExist(Script), "the registered actual developer launcher CLI must exist")
 	Observed := {Calls: 0, Code: -1, Output: ""}
@@ -379,7 +379,7 @@ _DST_NativeInterpreterPolicy() {
 					&& !FileExist(Claim["TmpFile"]) && !DirExist(Claim["CaptureDir"])
 					break
 			}
-			if TickExpired64(Started, 45000)
+			if TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 				break
 			Sleep(10)
 		}

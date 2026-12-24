@@ -1,0 +1,1 @@
+HOTSTRING_IMPORT.registerAdvisor((planned,data,words,settings)=>[...HOTSTRING_IMPORT_PARTS.adviseTexts(planned,data),...HOTSTRING_IMPORT_PARTS.adviseTriggers(planned,words,settings),...HOTSTRING_IMPORT_PARTS.adviseLosses(planned,data)]);

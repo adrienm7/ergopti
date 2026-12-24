@@ -25,6 +25,7 @@ local M = {}
 local CrashReport = require("diagnostics.engine.reports.crash_report")
 
 local Logger = require("core.logger.engine.shim")
+local SystemCommands = require("core.process.engine.system_commands")
 local LOG = "diagnostics.crash_reporter"
 
 -- =========================================
@@ -60,7 +61,7 @@ end
 
 --- Ensures the crash directory exists.
 local function _ensure_dir(directory)
-	return os.execute("mkdir -p " .. require("core.text.engine.utils_core").shell_quote(directory) .. " 2>/dev/null")
+	return os.execute(SystemCommands.path("mkdir") .. " -p " .. require("core.text.engine.utils_core").shell_quote(directory) .. " 2>/dev/null")
 end
 
 --- Deletes the reports beyond the shared cap, oldest first.

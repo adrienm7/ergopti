@@ -4,7 +4,7 @@
 --- MODULE: Hotstring TOML Loader (Linux)
 --- DESCRIPTION:
 --- Loads hotstring definitions from TOML files that follow the schema defined
---- in static/ergopti_plus/_shared/hotstrings/data/catalogue/schema.md. Delegates all
+--- in apps/ergoptia/src/_shared/hotstrings/data/catalogue/schema.md. Delegates all
 --- TOML parsing to the shared toml_codec.reader module so the two
 --- implementations cannot diverge.
 ---
@@ -14,7 +14,7 @@
 --- 2. The category is the FILE STEM, not the parent directory. This is the fix
 ---    for a defect that made the whole category menu wrong: the five shared packs
 ---    live flat in _shared/hotstrings/data/catalogue/ and install.sh copies them flat
----    into ~/.config/ergopti/hotstrings/, so deriving the group from the
+---    into ~/.config/<app folder>/hotstrings/, so deriving the group from the
 ---    directory collapsed magickey, autocorrection, rolls, sfbsreduction and
 ---    distancesreduction into ONE group literally named "hotstrings". Nothing
 ---    could match the manifest's category ids, so the menu rendered three
@@ -76,7 +76,7 @@ local _source_snapshots = {}
 local _source_receipts = setmetatable({}, { __mode = "k" })
 
 --- Whether this driver executes the operation list of a template entry
---- (hotstrings/engine/template/runner.lua, docs/design/hotstring-templates.md).
+--- (hotstrings/engine/template/runner.lua, packages/features/hotstrings/docs/hotstring-templates.md).
 --- Off, a `template = true` entry is refused at load rather than typed with its
 --- braces.
 local LINUX_TEMPLATE_EXECUTOR = true
@@ -344,7 +344,12 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 							admitted, template_refusal = TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared), entry,
 								{ os = "linux", executor = LINUX_TEMPLATE_EXECUTOR })
 						end
-						if action_refusal then
+						-- Turned off in the editor (`enabled = false`): kept in the file,
+						-- never registered, and not counted as a loaded entry.
+						if entry.enabled == false then
+							Logger.debug(LOG, "A hotstring of section '%s' (entry %d) is turned off.",
+								tostring(sec_name), index)
+						elseif action_refusal then
 							Logger.warn(LOG, "A hotstring of section '%s' was skipped: its action fields are invalid (%s).",
 								tostring(sec_name), action_refusal)
 						elseif template_refusal then
@@ -404,7 +409,7 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 								-- The compiled output template of a `template = true` entry.
 								template          = admitted.template,
 								-- The languages in which a word fires it, checked against the
-								-- shipped ones (matcher.language_blocked reads it), and the
+								-- shipped ones (matcher/app_gate.lua reads it), and the
 								-- trigger as written, which a disabled entry's key names.
 								conflicts         = checked_conflicts(entry.conflicts, group, sec_name),
 								source_trigger    = entry.trigger,
@@ -484,7 +489,7 @@ local function report_unlistable(path, message, code)
 end
 
 --- Scans a directory tree and returns every hotstring pack in it.
---- Useful for pointing the loader at ~/.config/ergopti/hotstrings/.
+--- Useful for pointing the loader at ~/.config/<app folder>/hotstrings/.
 ---
 --- The walk is `find <dir> [-maxdepth N] -type f -name '*.toml'`, kept to the
 --- byte and the order (core/fs/engine/native_directory.lua), run in this process: a

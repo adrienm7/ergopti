@@ -12,42 +12,12 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fakes = helpers.load_module("tests.fakes")
+local Recorder = require("tests.support.metrics.keystats_recorder")
 
 --- Runs the real recorder against a fake writer and returns its window rows.
 --- @param script function Receives the keystats module.
 --- @return table rows Window-switch rows the flush wrote.
-local function recorded(script)
-	local fake_writer = setmetatable({
-		open_db = function() return true end,
-		ensure_token_encoding = function() return true end,
-		ensure_awake_definition = function() return true end,
-		register_device = function() return true end,
-		read_open_walk = function() return nil, true end,
-		upsert_open_walk = function() return true end,
-		is_available = function() return true end,
-		bump_rev = function() return true end,
-	}, { __index = Fakes.sqlite_writer() })
-	require("tests.support.core.sqlite_flush_fake").attach(fake_writer)
-	local writer_name, keystats_name = "metrics.engine.journal.sqlite_writer", "metrics.engine.keystats"
-	local previous_writer, previous_keystats = package.loaded[writer_name], package.loaded[keystats_name]
-	package.loaded[writer_name], package.loaded[keystats_name] = fake_writer, nil
-	local rows = {}
-	local ok, err = pcall(function()
-		local keystats = require(keystats_name)
-		keystats.init({ sqlite_path = "/tmp/ergopti_keystats_windows_mock.sqlite" })
-		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
-		script(keystats)
-		keystats.flush()
-		for _, entry in ipairs(fake_writer.window_switches) do rows[#rows + 1] = entry.row end
-		keystats.flush()
-		helpers.assert_eq(#fake_writer.window_switches, #rows, "a second flush must not replay the switches")
-	end)
-	package.loaded[writer_name], package.loaded[keystats_name] = previous_writer, previous_keystats
-	if not ok then error(err, 0) end
-	return rows
-end
+local function recorded(script) return Recorder.record(script).window_switches end
 
 helpers.describe("keystats window switches: the recorder", function()
 	helpers.it("writes each title change with the outgoing title's time", function()

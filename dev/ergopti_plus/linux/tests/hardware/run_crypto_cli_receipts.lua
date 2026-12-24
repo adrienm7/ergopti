@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Shell = require("core.process.adapters.shell_runner")
 assert(uv.getuid() ~= 0, "native CLI tests require an ordinary user")
 assert(not require("core.network.engine.openssl_digest").available, "run this actual fallback fixture with lua5.4, without FFI")
@@ -106,7 +108,7 @@ end
 
 check("healthy fallback retains repeated quotes without requoting the stdin body", function()
 	local data = string.rep("'a", 22000)
-	local command = require("core.process.shell_heredoc").with_exact_stdin(Shell.quote(real) .. " dgst -sha256 -hex", data)
+	local command = require("core.process.shell_heredoc").with_exact_stdin(Shell.quote(real) .. " dgst -sha256 -hex", data, nil, require("core.process.engine.system_commands").path("head") .. " -c")
 	local expected = assert(Shell.exec_line(command)):match("[0-9a-f]+$")
 	assert(expected and #expected == 64)
 	assert(Crypto.sha256(data) == expected, "supervision must not expand the data argument beyond its original byte budget")

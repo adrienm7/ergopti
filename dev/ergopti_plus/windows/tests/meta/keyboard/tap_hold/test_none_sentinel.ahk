@@ -19,9 +19,9 @@
 ; This test asserts:
 ;   1. _TH_HoldOptions contains a sentinel entry with id="" and kind="none".
 ;   2. TapHoldTapAction returns "" for a key absent from TapHold["keys"].
-;   3. _TH_TapNoneI18n is declared as a global constant.
+;   3. A key with no tap action is labelled through _TH_TapNoneI18n.
 ;
-; SCOPE: source introspection of tap_hold/engine/writer.ahk.
+; SCOPE: the real hold-option builder, tap accessor and tap label.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -29,39 +29,29 @@
 
 
 
-; ====================================================
-; ====================================================
-; ======= 1/ Source scan helpers =====================
-; ====================================================
-; ====================================================
+; ===================================================
+; ===================================================
+; ======= 1/ Test implementations ===================
+; ===================================================
+; ===================================================
 
-_THNS_ReadSource() {
-	return _DriverDirsConcat("tap_hold/engine", "keyboard/engine")
+; The none sentinel, if any, among the built hold options.
+_THNS_NoneOption() {
+	Found := ""
+	for Option in _TH_BuildHoldOptions() {
+		if Option["kind"] == "none" {
+			Assert(Found == "", "the hold options must hold one none sentinel")
+			Found := Option
+		}
+	}
+	return Found
 }
-
-; The hold options are built by one function. Scanning its body, not the whole
-; tap_hold/engine folder, keeps another module's own "kind", "none" Map (the
-; layer loader has one) from being taken for the hold sentinel.
-_THNS_ReadHoldOptionsBuilder() {
-	return _DriverFuncBody("_TH_BuildHoldOptions")
-}
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Test implementations ===================
-; ===================================================
-; ===================================================
 
 _THNS_HoldOptionsHasNoneSentinel() {
-	Src := _THNS_ReadHoldOptionsBuilder()
-	Assert(Src != "", "_TH_BuildHoldOptions must be readable")
-
-	Q := Chr(34)
-	; _TH_HoldOptions must contain an entry with id="" and kind="none"
-	; The literal form expected in the source is Map("id", "", "kind", "none", ...)
-	Assert(InStr(Src, Q . "kind" . Q . ", " . Q . "none" . Q) > 0,
-		"_TH_HoldOptions must contain an entry with kind=" . Q . "none" . Q . " — this is the sentinel for tap-only keys that have no hold modifier assigned")
+	Options := _TH_BuildHoldOptions()
+	Assert(Options.Length > 1, "the hold options must list the modifiers and layers besides the sentinel")
+	Assert(IsObject(_THNS_NoneOption()),
+		"the hold options must contain a kind=none entry — the sentinel for tap-only keys that have no hold modifier assigned")
 }
 
 Test("tap_hold_writer: _TH_HoldOptions contains a none-sentinel entry (tap-hold-none-sentinel)",
@@ -69,32 +59,28 @@ Test("tap_hold_writer: _TH_HoldOptions contains a none-sentinel entry (tap-hold-
 
 
 _THNS_NoneHoldIdIsEmptyString() {
-	Src := _THNS_ReadHoldOptionsBuilder()
-	Assert(Src != "", "_TH_BuildHoldOptions must be readable")
-
-	; The sentinel is Map("id", "", "kind", "none", ...) — id must be the empty string
-	; that the TOML serialiser writes as hold_modifier = ""
-	Q := Chr(34)
-	HoldSentinelPos := InStr(Src, Q . "kind" . Q . ", " . Q . "none" . Q)
-	Assert(HoldSentinelPos > 0, "none sentinel must be present — prerequisite for this test")
-	; The "id", "" pair must appear within 80 chars before the sentinel entry
-	Nearby := SubStr(Src, Max(1, HoldSentinelPos - 80), 180)
-	Assert(InStr(Nearby, Q . "id" . Q . ", " . Q . Q) > 0,
-		"The none-sentinel hold option must have id=" . Q . Q . " (empty string) — this is the canonical TOML value for 'no hold modifier'")
+	None := _THNS_NoneOption()
+	Assert(IsObject(None), "none sentinel must be present — prerequisite for this test")
+	AssertEqual("", None["id"],
+		"the none-sentinel hold option must have an empty id — the canonical TOML value for 'no hold modifier'")
 }
 
 Test("tap_hold_writer: none-sentinel hold entry has empty-string id (tap-hold-none-sentinel)",
 	_THNS_NoneHoldIdIsEmptyString)
 
 
+; A key with no tap action is labelled with the tap-none string the action
+; picker displays, resolved through the locale rather than shown as a raw key.
 _THNS_TapNoneI18nDeclared() {
-	Src := _THNS_ReadSource()
-	Assert(Src != "", "tap_hold/engine/ source must be readable")
-
-	Assert(InStr(Src, "_TH_TapNoneI18n") > 0,
-		"_TH_TapNoneI18n must be declared as a global constant in tap_hold_writer.ahk — it is the single source of truth for the i18n key that the action picker displays when a key has no tap action")
-	Assert(InStr(Src, "tap_hold.tap.none") > 0,
-		"_TH_TapNoneI18n must be assigned the i18n key 'tap_hold.tap.none' — other modules depend on this exact key being present in the locale JSON")
+	global TapHold
+	Saved := TapHold
+	TapHold := Map("keys", Map())
+	try {
+		Label := TapHoldCurrentTapLabel("SC010")
+		AssertEqual(t("tap_hold.tap.none"), Label, "an unconfigured key must show the tap-none label")
+		Assert(Label != "" && Label != "tap_hold.tap.none", "the tap-none key must resolve in the locale")
+	} finally
+		TapHold := Saved
 }
 
 Test("tap_hold_writer: _TH_TapNoneI18n is declared (tap-hold-none-sentinel)",
@@ -102,19 +88,14 @@ Test("tap_hold_writer: _TH_TapNoneI18n is declared (tap-hold-none-sentinel)",
 
 
 _THNS_TapHoldTapActionReturnsSentinel() {
-	Src := _THNS_ReadSource()
-	Assert(Src != "", "tap_hold/engine/ source must be readable")
-
-	Body := _DriverFuncBody("TapHoldConfiguredTapAction")
-	Assert(Body != "", "TapHoldConfiguredTapAction must be defined in tap_hold/engine/loader.ahk or tap_hold_writer.ahk")
-
-	; The function must check Has() before indexing to avoid a missing-key throw
-	Assert(InStr(Body, ".Has(") > 0,
-		"TapHoldTapAction must use .Has() to guard Map access — a missing 'keys' or missing key_id entry must return the none sentinel (''), not throw a missing-key error")
-	; On the absent path it must return "" (the none sentinel)
-	Q := Chr(34)
-	Assert(InStr(Body, "return " . Q . Q) > 0,
-		"TapHoldTapAction must return an empty string when the key is absent — this is the tap-none sentinel that TapHoldCurrentTapLabel maps to the i18n label via _TH_TapNoneI18n")
+	AssertEqual("", TapHoldConfiguredTapAction(Map(), "SC010"),
+		"a tap-hold Map without keys must yield the tap-none sentinel, not throw")
+	AssertEqual("", TapHoldConfiguredTapAction(Map("keys", Map()), "SC010"),
+		"a key absent from the keys Map must yield the tap-none sentinel, not throw")
+	AssertEqual("", TapHoldConfiguredTapAction(Map("keys", Map("SC010", Map("hold_modifier", "shift"))), "SC010"),
+		"a key with a hold but no tap action must yield the tap-none sentinel")
+	AssertEqual("SC010", TapHoldConfiguredTapAction(Map("keys", Map("SC010", Map("tap_action", "SC010"))), "SC010"),
+		"a configured tap action is still returned, so the refusals above are not vacuous")
 }
 
 Test("tap_hold_writer: TapHoldTapAction returns empty-string for absent key (tap-hold-none-sentinel)",

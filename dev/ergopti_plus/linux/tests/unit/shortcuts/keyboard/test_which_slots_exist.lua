@@ -179,6 +179,13 @@ helpers.describe("keyboard shortcuts: what is stored", function()
 			helpers.assert_eq(loaded, false)
 			helpers.assert_true(tostring(failure):find("malformed configuration", 1, true) ~= nil)
 			Sandbox.write_bytes(config.path, "[shortcuts.keyboard]\nprimary_j = \"select_line\"\n")
+			-- A key never reads the file again (a round trip per press on a
+			-- network share); the tick's due retry does, while the keyboard is quiet.
+			helpers.assert_eq(pcall(shortcuts.get_action, "primary_j"), false, "a key does not read the repaired source")
+			local Timings = require("core.timing.engine.timings")
+			local due = require("core.logger.engine.monotonic").now_ms() + Timings.ms("debounce", "config_read_retry_ms")
+				+ Timings.ms("debounce", "config_folder_idle_ms")
+			helpers.assert_eq(shortcuts.retry_failed_load(due), true, "the due retry reads the repaired source")
 			helpers.assert_eq(shortcuts.get_action("primary_j"), "select_line", "a repaired source is read without resetting the owner")
 			Sandbox.write_bytes(config.path, "[shortcuts.keyboard\n")
 			helpers.assert_eq(shortcuts.set_action("primary_j", "enter"), false)

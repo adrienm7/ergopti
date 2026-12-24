@@ -406,7 +406,10 @@ class WorkflowOwner {
 	}
 
 	TellInvalid(Refusal) {
-		this.Tell("workflows.notice.file_invalid", [Refusal["reason"], Refusal["path"] == "" ? "/" : Refusal["path"]])
+		; The refusal code is a shared identifier; the notice names it in the
+		; user's language, as the editor does (workflows.refusal.<code>).
+		this.Tell("workflows.notice.file_invalid", [this.Ports["translate"].Call("workflows.refusal." . Refusal["reason"]),
+			Refusal["path"] == "" ? "/" : Refusal["path"]])
 	}
 
 	OnStep(Workflow, Effect) {

@@ -91,11 +91,11 @@ Test("language conflicts: the shared vectors (language-conflicts)", TestLanguage
 
 ; Types Text then a space into a clean engine holding Rules, with Mask in force.
 _LCT_Replay(Rules, Text, Mask) {
-	global HSE_CascadeMaxArrows, _AHK_SendInput, _SendHook, _HotstringRegistrar, _HFR_Screen
+	global HSE_CascadeMaxArrows, _AHK_SendBatch, _SendHook, _HotstringRegistrar, _HFR_Screen
 	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
 	global _OUTPUT_HOST_CACHE, _OUTPUT_HOST_IDENTITY_PROBE, _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE
 	State := LanguageConflicts_MatchState()
-	Saved := [_AHK_SendInput, _SendHook, _HotstringRegistrar, HSE_CascadeMaxArrows,
+	Saved := [_AHK_SendBatch, _SendHook, _HotstringRegistrar, HSE_CascadeMaxArrows,
 		HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS, State.resolve]
 	SavedHost := [_OUTPUT_HOST_CACHE, _OUTPUT_HOST_IDENTITY_PROBE, _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE]
 	; A plain editor stands in front: the window really in front (a terminal, a
@@ -103,7 +103,7 @@ _LCT_Replay(Rules, Text, Mask) {
 	OutputHostResolverConfigure((*) => Map("Hwnd", 4242, "Pid", 4243),
 		(*) => Map("Exe", "Code.exe", "Class", "Chrome_WidgetWin_1"),
 		(*) => Map("Ok", true, "Title", "language conflicts fixture", "TimedOut", false))
-	_HFR_Screen := "", _SendHook := 0, _HotstringRegistrar := 0, _AHK_SendInput := _HFR_SendInput
+	_HFR_Screen := "", _SendHook := 0, _HotstringRegistrar := 0, _AHK_SendBatch := _HFR_SendInput
 	HSE_CascadeMaxArrows := 1, HSE_WORD_TERMINATORS := " `t`n", HSE_CONSUMED_DELIMITERS := ""
 	State.resolve := Mask ? ((Hwnd) => Mask) : 0, State.hwnd := -1
 	HSE_RegistryClear()
@@ -128,7 +128,7 @@ _LCT_Replay(Rules, Text, Mask) {
 		}
 		return _HFR_Screen
 	} finally {
-		_AHK_SendInput := Saved[1], _SendHook := Saved[2], _HotstringRegistrar := Saved[3]
+		_AHK_SendBatch := Saved[1], _SendHook := Saved[2], _HotstringRegistrar := Saved[3]
 		HSE_CascadeMaxArrows := Saved[4], HSE_WORD_TERMINATORS := Saved[5], HSE_CONSUMED_DELIMITERS := Saved[6]
 		State.resolve := Saved[7], State.hwnd := -1
 		OutputHostResolverConfigure(SavedHost[2], SavedHost[3], SavedHost[4])

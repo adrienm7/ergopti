@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/UpdateChannelFeedTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdateChannelFeedTests.swift
 
 import Foundation
 import XCTest

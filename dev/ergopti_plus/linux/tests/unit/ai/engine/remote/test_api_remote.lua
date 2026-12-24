@@ -286,6 +286,43 @@ helpers.describe("api_remote: replies, refusals and cancellation", function()
 		helpers.assert_eq(got_err, "HTTP 401: Wrong API Key")
 	end)
 
+	-- Maintainer report 2026-12-18: an offline PC logged an ERROR (curl) and a
+	-- WARNING for every remote request although nothing had failed. curl now
+	-- leaves connectivity to the caller, which names the cause from the receipt.
+	for _, case in ipairs({
+		{ name = "an unresolved host", exit = 6, stage = "connect", offline = true },
+		{ name = "a refused certificate", exit = 60, stage = "tls", offline = false },
+	}) do
+		helpers.it("offline-api-test: " .. case.name .. " is logged at " .. (case.offline and "INFO" or "WARNING"), function()
+			local real = package.loaded["core.logger.engine.shim"] or require("core.logger.engine.shim")
+			local lines = { info = {}, warn = {} }
+			package.loaded["core.logger.engine.shim"] = setmetatable({
+				info = function(_, fmt, ...) lines.info[#lines.info + 1] = string.format(fmt, ...) end,
+				warn = function(_, fmt, ...) lines.warn[#lines.warn + 1] = string.format(fmt, ...) end,
+			}, { __index = real })
+			local ok, err = pcall(function()
+				local remote, calls = load_remote()
+				local receipt
+				remote.chat({ provider = "cerebras", token = "k" }, nil, MESSAGES, {}, nil, function(_, _, third)
+					receipt = third
+				end)
+				helpers.assert_eq(calls[1].options.failure_log_level, "info", "curl leaves connectivity to the caller")
+				calls[1].callback({ ok = false, status = 0, error = "curl exit " .. case.exit, failure_receipt = {
+					stage = case.stage, backend = "curl", failure_provenance = "verified", curl_exit = case.exit,
+					http_status = 0, proxy_mode = "direct", tls_verification = "enforced" } })
+				helpers.assert_eq(type(receipt), "table", "the receipt still reaches the caller")
+			end)
+			package.loaded["core.logger.engine.shim"] = real
+			unload()
+			if not ok then error(err, 0) end
+			local calm, warned = false, false
+			for _, line in ipairs(lines.info) do if line:find("found no network", 1, true) then calm = true end end
+			for _, line in ipairs(lines.warn) do if line:find("Remote request failed", 1, true) then warned = true end end
+			helpers.assert_eq(calm, case.offline)
+			helpers.assert_eq(warned, not case.offline)
+		end)
+	end
+
 	helpers.it("a cancelled request never calls back", function()
 		local remote, calls = load_remote()
 		local called = false

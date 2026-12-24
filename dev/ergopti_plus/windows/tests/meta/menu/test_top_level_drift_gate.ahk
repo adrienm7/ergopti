@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/menu/test_top_level_drift_gate.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/menu/test_top_level_drift_gate.ahk
 
 ; ==============================================================================
 ; MODULE: Menu Top-Level Drift Gate (AHK)
@@ -188,6 +188,8 @@ global _DG_BUILDER_TITLES := Map(
 	"keyboard_core_status", 'MenuRenderer_CommandRow("top_level", "keyboard_core_status"',
 	"keyboard_layout", 'MenuRenderer_GroupReceiver("top_level", "keyboard_layout")',
 	"ergopti_studio",  'MenuRenderer_CommandRow("top_level", "ergopti_studio"',
+	"typing_trainer",  'MenuRenderer_CommandRow("top_level", "typing_trainer"',
+	"keyboard_map",    'MenuRenderer_CommandRow("top_level", "keyboard_map"',
 	"hotstrings",      'MenuRenderer_GroupReceiver("top_level", "hotstrings")',
 	"llm",             'LLM_Menu_TrayTitle()',
 	"agent",           't("menu.agent.title")',
@@ -370,7 +372,6 @@ _DG_DeclaredBuilderExpected(Id) {
 			'"layout_features_altgr",  (*) => _LAY_LayoutFeatureAltGrRows(),',
 			'"layout_switching",       (*) => PauseLayoutSwitch_MenuRows(),',
 			'"active_layouts",         (*) => _LAY_ActiveLayoutRows(),',
-			'"layout_system_install",  (*) => SystemLayout_MenuRows(),',
 			')',
 			'LayoutGroupBuilders := Map("layout_emulated_rows", () => MenuRenderer_Build("layout_emulated_rows_group", "Layout",',
 			'"", "", "", _LAY_ScopeCommands(), Map("layout_enabled", () => IsCategoryGated("Layout"))))',
@@ -396,6 +397,7 @@ _DG_DeclaredBuilderExpected(Id) {
 			'"idle_reset", (Seconds) => SetHotstringsIdleResetSeconds(Seconds),',
 			'"idle_reset_custom", (*) => PromptHotstringsIdleResetSeconds(),',
 			'"cascade_max_arrows", (Arrows) => SetHotstringsCascadeMaxArrows(Arrows),',
+			'"reminder_mode", (Mode) => SetHotstringsReminderMode(Mode),',
 			'"click_resets_word", (*) => ToggleHotstringsClickResetsWord(),',
 			'"arrow_resets_word", (*) => ToggleHotstringsWordResetFlag("arrow_resets_word"),',
 			'"shortcut_resets_word", (*) => ToggleHotstringsWordResetFlag("shortcut_resets_word"),',
@@ -407,6 +409,7 @@ _DG_DeclaredBuilderExpected(Id) {
 			'"hotstrings.backspace_restore_window_ms", () => HSE_BackspaceRestoreWindowMsCurrent(),',
 			'"hotstrings.idle_reset_seconds", () => HSE_IdleResetSecondsCurrent(),',
 			'"hotstrings.cascade_max_arrows", () => HSE_CascadeMaxArrowsCurrent(),',
+			'"hotstrings.reminder_mode", () => HSE_ReminderModeCurrent(),',
 			'"hotstrings_click_resets_word", () => HSE_ClickResetsWordCurrent(),',
 			'"hotstrings_arrow_resets_word", () => HSE_WordResetFlagCurrent("arrow_resets_word"),',
 			'"hotstrings_shortcut_resets_word", () => HSE_WordResetFlagCurrent("shortcut_resets_word"),',
@@ -420,7 +423,9 @@ _DG_DeclaredBuilderExpected(Id) {
 			'"hotstring_typed_languages",     (*) => _HS_TypedLanguageRows(),',
 			'"hotstring_disabled_entries",    (*) => _HS_DisabledEntryRows(),',
 			'"hotstring_disabled_apps",       (*) => _HS_DisabledAppRows(),',
+			'"hotstring_personal_only_apps",  (*) => _HS_PersonalOnlyAppRows(),',
 			'"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),',
+			'"hotstring_typography_language", (*) => TypographyMenuRows(),',
 			'"hotstring_categories_standard", (*) => _HS_CategoryRowsStandard(),',
 			'"hotstring_categories_dynamic",  (*) => _HS_CategoryRowsDynamic(),',
 			'"hotstring_languages",           (*) => _HS_LanguageRows(),',
@@ -429,12 +434,14 @@ _DG_DeclaredBuilderExpected(Id) {
 			')',
 			'_HotCommands := _HS_ScopeCommands()',
 			'_HotCommands["hotstrings_toggle"] := MenuRenderer_CategoryGateCommand("Hotstrings")',
+			'_HotCommands["hotstring_palette_open"] := (*) => HotstringPalette_Open()',
 			'_HotGetters := Map(',
 			'"hotstrings_enabled", () => IsCategoryGated("Hotstrings"),',
 			')',
 			'_HotGroupBuilders := Map(',
 			'"hotstrings_params", (*) => MenuRenderer_Build("hotstrings_params_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders, _HotParamCommands, _HotParamGetters),',
 			'"hotstrings_dictionary", (*) => MenuRenderer_Build("hotstrings_dictionary_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),',
+			'"hotstrings_typography", (*) => MenuRenderer_Build("hotstrings_typography_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),',
 			')',
 			'BootProfile_Mark("MENU/initMenu: pre-hotstrings render")',
 			'HotstringsMenu := MenuDeferOrBuild((Target) => MenuRenderer_Build("hotstrings_menu", "Hotstrings", _HotDynHandlers, _HotGroupBuilders, _HotListProviders, _HotCommands, _HotGetters, Target), "hotstrings_menu")',
@@ -648,7 +655,7 @@ _DG_DeclaredStageOriginalCaptions() {
 	Languages := 0
 	try {
 		for Code, Expected in Corpus["captions"] {
-			_I18nCache := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\" . Code . ".json", "UTF-8"))
+			_I18nCache := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . Code . ".json", "UTF-8")))
 			_I18nCacheLoaded := true
 			_DG_CheckDeclaredStageLocale(Expected, Corpus)
 			Languages += 1

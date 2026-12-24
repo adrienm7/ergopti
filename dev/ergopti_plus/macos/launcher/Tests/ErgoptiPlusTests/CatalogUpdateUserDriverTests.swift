@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/CatalogUpdateUserDriverTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/CatalogUpdateUserDriverTests.swift
 //
 // The in-app updater used Sparkle's standard interface: English windows, and
 // the "has been downloaded, install it?" prompt the user reported. These tests
@@ -44,7 +44,7 @@ final class CatalogUpdateUserDriverTests: XCTestCase {
 		}
 	}
 
-	/// static/ergopti_plus/_shared/core/i18n/data/locales, found from this file.
+	/// {i18n}/data/locales, found from this file.
 	private static let localesDirectory: String = {
 		var url = URL(fileURLWithPath: #filePath)
 		for _ in 0..<5 {
@@ -151,19 +151,113 @@ final class CatalogUpdateUserDriverTests: XCTestCase {
 		XCTAssertTrue(presenter.prompts[0].activate, "a check the user asked for comes to the front")
 	}
 
-	func testStagedUpdateOffersRestartOrInstallOnQuit() throws {
+	/// Field report 2026-12-20 (v1.2.1-dev.7): « Mettre à jour vers vX » in
+	/// the About menu opened Sparkle's « Installer / Plus tard / Ignorer »
+	/// prompt. The menu click is the decision: the exact chosen version
+	/// installs; anything else is still offered.
+	func testInstallConsentAcceptsOnlyTheChosenVersion() {
+		XCTAssertEqual(UpdateInstallConsent.decide(
+			consentedVersion: "1.2.1-dev.7", offeredVersion: "1.2.1-dev.7", informationOnly: false), .install)
+		XCTAssertEqual(UpdateInstallConsent.decide(
+			consentedVersion: nil, offeredVersion: "1.2.1-dev.7", informationOnly: false), .prompt(reason: nil),
+			"a plain check keeps its prompt")
+		guard case .prompt(let other?) = UpdateInstallConsent.decide(
+			consentedVersion: "1.2.1-dev.7", offeredVersion: "1.2.1-dev.8", informationOnly: false) else {
+			XCTFail("another version than the chosen one must be offered, with a logged reason")
+			return
+		}
+		XCTAssertTrue(other.contains("1.2.1-dev.8") && other.contains("1.2.1-dev.7"), other)
+		guard case .prompt(let informational?) = UpdateInstallConsent.decide(
+			consentedVersion: "1.2.1-dev.7", offeredVersion: "1.2.1-dev.7", informationOnly: true) else {
+			XCTFail("an information-only item has nothing to install")
+			return
+		}
+		XCTAssertFalse(informational.isEmpty)
+	}
+
+	func testChosenVersionInstallsWithoutAPromptOnceOnly() throws {
 		let presenter = RecordingPresenter()
-		let (driver, catalog) = try makeDriver("ja", presenter: presenter)
+		let (driver, _) = try makeDriver("fr", presenter: presenter)
+		var replies: [SPUUserUpdateChoice] = []
+
+		driver.consentToInstall(version: "1.2.1-dev.7")
+		driver.presentUpdateFound(version: "1.2.1-dev.7", stage: .notDownloaded, userInitiated: true,
+								  informationOnly: false) { replies.append($0) }
+		XCTAssertTrue(presenter.prompts.isEmpty, "the menu click was the decision: no second prompt")
+		XCTAssertEqual(replies, [.install])
+
+		// The consent belonged to that check: the next one asks again.
+		driver.presentUpdateFound(version: "1.2.1-dev.7", stage: .notDownloaded, userInitiated: true,
+								  informationOnly: false) { replies.append($0) }
+		XCTAssertEqual(presenter.prompts.count, 1)
+		XCTAssertEqual(replies, [.install])
+	}
+
+	func testAnotherVersionThanTheChosenOneIsOffered() throws {
+		let presenter = RecordingPresenter()
+		var logged: [String] = []
+		let catalog = try Self.localization("fr")
+		let driver = CatalogUpdateUserDriver(
+			textsProvider: { UpdatePromptTexts(localization: catalog) },
+			presenter: presenter,
+			currentVersion: { "1.2.1-dev.6" },
+			log: { logged.append($0) })
+		var replies: [SPUUserUpdateChoice] = []
+
+		driver.consentToInstall(version: "1.2.1-dev.7")
+		driver.presentUpdateFound(version: "1.2.1-dev.8", stage: .notDownloaded, userInitiated: true,
+								  informationOnly: false) { replies.append($0) }
+		XCTAssertEqual(presenter.prompts.count, 1, "a release the user did not choose is offered")
+		XCTAssertTrue(replies.isEmpty)
+		XCTAssertTrue(logged.contains { $0.contains("1.2.1-dev.8") && $0.contains("1.2.1-dev.7") },
+			"the log says why the prompt came back")
+	}
+
+	/// Maintainer report 2026-12-18: after Install, a second prompt still asked
+	/// « Install and relaunch » or « Install on quit ». A staged update was
+	/// already chosen: it installs and relaunches at once (install-without-reprompt).
+	func testStagedUpdateInstallsWithoutAskingAgain() throws {
+		let presenter = RecordingPresenter()
+		let (driver, _) = try makeDriver("ja", presenter: presenter)
 		var replies: [SPUUserUpdateChoice] = []
 		driver.presentUpdateFound(version: "3", stage: .installing, userInitiated: true, informationOnly: false) {
 			replies.append($0)
 		}
-		XCTAssertEqual(presenter.prompts[0].prompt.buttons, [
-			try XCTUnwrap(catalog.text("updater.install_and_restart")),
-			try XCTUnwrap(catalog.text("updater.install_on_quit")),
-		])
-		presenter.choiceHandlers[0](1)
-		XCTAssertEqual(replies, [.dismiss], "install-on-quit keeps the staged update without relaunching")
+		XCTAssertTrue(presenter.prompts.isEmpty, "install-without-reprompt: a staged update asks nothing")
+		XCTAssertEqual(replies, [.install], "the staged update installs and relaunches")
+	}
+
+	/// The downloaded update installs and relaunches with no ready-to-install
+	/// prompt; the installing window shows while Sparkle quits the app.
+	func testReadyToInstallRelaunchesWithoutAPrompt() throws {
+		let presenter = RecordingPresenter()
+		let (driver, catalog) = try makeDriver("fr", presenter: presenter)
+		let box = ChoiceBox()
+		driver.showDownloadInitiated {}
+		driver.showReady(toInstallAndRelaunch: { box.choices.append($0) })
+		XCTAssertTrue(presenter.prompts.isEmpty, "install-without-reprompt: no « Install on quit » choice")
+		XCTAssertEqual(box.choices, [.install], "the update installs and the app relaunches")
+		let texts = try XCTUnwrap(UpdatePromptTexts(localization: catalog))
+		XCTAssertEqual(presenter.progress.last, texts.installing(), "the installing window replaces the download")
+		XCTAssertNil(presenter.progress.last?.cancelTitle, "installing cannot be cancelled")
+	}
+
+	/// The ready-to-install step needs no catalog: an unreadable one must not
+	/// keep the chosen update waiting for the next quit.
+	func testReadyToInstallInstallsEvenWithoutCatalog() {
+		let presenter = RecordingPresenter()
+		let driver = CatalogUpdateUserDriver(
+			textsProvider: { nil }, presenter: presenter,
+			currentVersion: { "1" }, log: { _ in })
+		let box = ChoiceBox()
+		driver.showReady(toInstallAndRelaunch: { box.choices.append($0) })
+		XCTAssertEqual(box.choices, [.install])
+		XCTAssertTrue(presenter.prompts.isEmpty)
+	}
+
+	/// Holds the choices a @Sendable reply records, which cannot mutate a local.
+	private final class ChoiceBox: @unchecked Sendable {
+		var choices: [SPUUserUpdateChoice] = []
 	}
 
 	func testDismissDropsPendingRepliesWithoutAnswering() throws {
@@ -186,11 +280,36 @@ final class CatalogUpdateUserDriverTests: XCTestCase {
 		driver.showUpdateNotFoundWithError(NSError(domain: SUSparkleErrorDomain, code: Int(SUError.noUpdateError.rawValue))) {
 			acknowledgements += 1
 		}
-		XCTAssertEqual(presenter.prompts[0].prompt.message, catalog.text("updater.up_to_date", ["0.0.0-dev.7"]))
+		XCTAssertEqual(presenter.prompts[0].prompt.message,
+			catalog.text("updater.install_error_no_macos_archive", ["0.0.0-dev.7"]))
 		XCTAssertEqual(acknowledgements, 0,
 			"acknowledging ends Sparkle's session, which would close the notice at once")
 		presenter.choiceHandlers[0](nil)
 		XCTAssertEqual(acknowledgements, 1)
+	}
+
+	/// v1.1.5 offered v1.1.6-dev.3, published with Windows files only; Install
+	/// handed it to Sparkle, whose feed held nothing newer, and the user read
+	/// the up-to-date notice (no-platform-file-install).
+	func testAnInstallSparkleCannotFindIsAnErrorNotUpToDate() throws {
+		let presenter = RecordingPresenter()
+		let catalog = try Self.localization("fr")
+		var lines: [String] = []
+		let driver = CatalogUpdateUserDriver(
+			textsProvider: { UpdatePromptTexts(localization: catalog) },
+			presenter: presenter,
+			currentVersion: { "1.1.5" },
+			log: { lines.append($0) })
+		// Reason 1 is SPUNoUpdateFoundReasonOnLatestVersion: the feed's newest item is the installed one
+		let error = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.noUpdateError.rawValue),
+			userInfo: [SPUNoUpdateFoundReasonKey: NSNumber(value: 1)])
+		driver.showUpdateNotFoundWithError(error) {}
+		let shown = try XCTUnwrap(presenter.prompts.first).prompt
+		XCTAssertEqual(shown.message, catalog.text("updater.install_error_no_macos_archive", ["1.1.5"]))
+		XCTAssertNotEqual(shown.message, catalog.text("updater.up_to_date", ["1.1.5"]),
+			"an install that found no macOS archive must never read as up to date")
+		XCTAssertTrue(lines.contains { $0.hasPrefix("ERROR:") && $0.contains("no macOS archive") && $0.contains("reason 1") },
+			"the refused install is logged as an error")
 	}
 
 	func testErrorsNeverShowSparkleText() throws {
@@ -338,7 +457,7 @@ final class CatalogUpdateUserDriverTests: XCTestCase {
 		for code in try Self.localeCodes() {
 			let catalog = try Self.localization(code)
 			let texts = try XCTUnwrap(UpdatePromptTexts(localization: catalog))
-			let offer = texts.updateFound(version: "2", stage: .notDownloaded, informationOnly: false)
+			let offer = texts.updateFound(version: "2", informationOnly: false)
 			let bareOffer = try XCTUnwrap(catalog.text("updater.available_window_title"))
 			XCTAssertEqual(offer.prompt.title, bareOffer, "\(code) exposes a brandless heading")
 			var previous = Set(NSApplication.shared.windows.map { ObjectIdentifier($0) })

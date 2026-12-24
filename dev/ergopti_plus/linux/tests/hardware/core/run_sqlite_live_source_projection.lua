@@ -4,6 +4,8 @@
 
 -- Owned public live synthetic-source projection; real SQLite/software input.
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local Json = require("core.text.engine.json")
 local owned = assert(uv.fs_mkdtemp("/tmp/ergopti-live-extra-source-XXXXXX"))
@@ -11,8 +13,9 @@ for _, name in ipairs({"CONFIG", "DATA", "CACHE", "STATE"}) do
  assert(uv.os_setenv("XDG_" .. name .. "_HOME", owned .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(owned .. "/config", 448))
-assert(uv.fs_mkdir(owned .. "/config/ergopti", 448))
-local config = assert(io.open(owned .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(owned .. "/config/" .. APP_FOLDER, 448))
+local config = assert(io.open(owned .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local K = require("metrics.engine.keystats")
 local W = require("metrics.engine.journal.sqlite_writer")
@@ -73,7 +76,7 @@ check("projections never flush pending software rows",function()
  assert(W.query_rows("SELECT SUM(c) FROM ngram_chars WHERE app='owned-flushed' AND token='a';")[1]=="2")
 end)
 assert(checks==15,"native live source subject floor15")
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove(path)
  local stat=assert(uv.fs_lstat(path))
  if stat.type=="directory" then

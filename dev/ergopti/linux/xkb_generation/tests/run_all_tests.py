@@ -2,7 +2,7 @@
 
 Usage (from anywhere):
 
-    python static/ergopti/linux/xkb_generation/tests/run_all_tests.py
+    python packages/layout/generator/src/linux/xkb_generation/tests/run_all_tests.py
 """
 
 import sys

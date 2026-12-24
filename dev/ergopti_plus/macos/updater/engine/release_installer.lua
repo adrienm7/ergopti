@@ -22,11 +22,11 @@
 ---    checks run in one child shell through the ShellRunner adapter.
 --- 3. Replaced only after the app quits: a detached child waits for the
 ---    launcher to exit, moves the installed app aside (kept as
----    ErgoptiPlus.app.previous), moves the verified one in and opens it; when
+---    Ergoptia.app.previous), moves the verified one in and opens it; when
 ---    the move fails the previous app is put back and opened. Once the new app
 ---    reports a healthy start the previous one is a superseded download and is
 ---    deleted, as the Windows swap deletes its backup. A build that does not
----    start is kept as ErgoptiPlus.app.failed-<pid>, the latest one only.
+---    start is kept as Ergoptia.app.failed-<pid>, the latest one only.
 --- 4. No shell interpolation of release data: every value reaches the scripts
 ---    as an argument, never inside the script text.
 --- ==============================================================================
@@ -51,7 +51,7 @@ local RENAME_FLAG = "--release-rename"
 local stage_sequence = 0
 
 -- The executable inside the app bundle the launcher runs from.
-local EXECUTABLE_SUFFIX = "/Contents/MacOS/ErgoptiPlus"
+local EXECUTABLE_SUFFIX = "/Contents/MacOS/Ergoptia"
 -- The app folder name inside the release archive.
 local APP_NAME = Identifiers.app.bundle
 
@@ -181,8 +181,10 @@ M.SWAP_SCRIPT = table.concat({
 	'# Successor boot-ready receiving ends',
 	'if "$launcher" "$rename_flag" move "$staged" "$app"; then',
 	'	echo "Installed."',
-	'	# A build carrying its boot reporter (updater/engine/boot_ready.lua) is checked; an older one is only opened',
-	'	if [ ! -f "$app/Contents/Resources/static/ergopti_plus/macos/updater/engine/boot_ready.lua" ]; then',
+	'	# A build carrying its boot reporter is checked; an older one is only opened. Every build keeps it at the',
+	'	# first path (add-macos-published-update-probes.sh); v1.0.10 to v1.1.5 had the second one',
+	'	published="$app/Contents/Resources/static/ergopti_plus/macos"',
+	'	if [ ! -f "$published/updater/engine/boot_ready.lua" ] && [ ! -f "$published/infra/updater_boot_ready.lua" ]; then',
 	'		/usr/bin/open -- "$app" || { echo "The installed app could not be opened."; exit 7; }',
 	'		exit 0',
 	'	fi',
@@ -301,6 +303,19 @@ function M.app_bundle()
 	return app
 end
 
+--- Whether this account can replace the app bundle where it is, as the
+--- launcher read it with Sparkle's rule (UserOwnedLocationRelocation.swift):
+--- the chosen release is staged and swapped beside the bundle, which fails
+--- with « Permission denied » in a folder such as a root-owned /Applications.
+--- @return boolean|nil updatable Nil when the launcher did not say (a source
+---   run, or a launcher older than this export).
+function M.app_folder_updatable()
+	local value = M._getenv("ERGOPTI_LAUNCHER_BUNDLE_UPDATABLE")
+	if value == "1" then return true end
+	if value == "0" then return false end
+	return nil
+end
+
 --- The launcher's process id, or nil outside a packaged launch.
 --- @return string|nil pid
 function M.launcher_pid()
@@ -331,30 +346,20 @@ M.SWAP_WAIT_SECONDS = M.SWAP_WAIT_TICKS / 10
 M.SWAP_READY_TICKS = tonumber(M.SWAP_SCRIPT:match('%[ "%$ready_ticks" %-gt (%d+) %]'))
 assert(M.SWAP_READY_TICKS, "The release swap script names no boot-ready wait")
 -- The file a build carries when it reports its boot, read from the script.
-M.BOOT_READY_CAPABILITY = M.SWAP_SCRIPT:match('%[ ! %-f "%$app(/Contents/Resources/[^"]+)" %]')
-assert(M.BOOT_READY_CAPABILITY, "The release swap script names no boot-ready capability")
-
--- The curl exit codes whose stage is proven (proxy name resolution, peer
--- certificate), as the Linux curl receipts read them.
-local CURL_STAGES = { [5] = "proxy_resolve", [60] = "tls" }
+local published = M.SWAP_SCRIPT:match('published="%$app(/Contents/Resources/[^"]+)"')
+local reporter = M.SWAP_SCRIPT:match('%[ ! %-f "%$published(/[^"]+)" %]')
+assert(published and reporter, "The release swap script names no boot-ready capability")
+M.BOOT_READY_CAPABILITY = published .. reporter
 
 --- The failure receipt of the staging script's output: the closed fact it
 --- printed, or an empty receipt (an unknown cause) when it printed none.
+--- « FAILED native:<reason> » carries a ManagedBootstrapDownload reason and
+--- « FAILED curl:<n> » a curl status; the worker protocol owns what each proves.
 --- @param stdout string|nil The script's standard output.
 --- @return table receipt Fields of _shared/core/network/data/managed_network.json.
 function M.failure_receipt(stdout)
 	local fact = type(stdout) == "string" and stdout:match("^FAILED ([%w_:]+)\n$") or nil
-	-- « FAILED native:<reason> » carries a ManagedBootstrapDownload reason; the
-	-- worker protocol owns what each one proves, and an unnamed one proves nothing
-	local reason = fact and fact:match("^native:([%w_]+)$")
-	if reason then return WorkerProtocol.failure_receipt(reason) end
-	local exit_code = fact and tonumber(fact:match("^curl:(%d+)$"))
-	if exit_code then
-		local stage = CURL_STAGES[exit_code]
-		return { backend = "curl", stage = stage or "connect", failure_provenance = stage and "verified" or "unknown",
-			curl_exit = exit_code, tls_verification = "enforced" }
-	end
-	return {}
+	return WorkerProtocol.fact_receipt(fact)
 end
 
 --- Downloads and verifies one release into a fresh staging folder; the

@@ -6,6 +6,7 @@
 		"Documents lists the keys each file carries; a driver may add keys, never drop one. A refusal carries request_id only when the request had a valid one (optional_keys). The guard kind is the configuration guard a driver runs after the last step (macOS and Linux config_guard); it is never a declared step. Every value a driver writes is a closed code, a count, a duration or a time: no typed text, path, URL or user name.",
 		"A guided step (macOS only, diagnostics/engine/field_run/guided.lua) is the one exception to running with no person: it publishes one gesture in its driver's prompt file, the collector prints it and may write the person's answer, and the step records what it observed or was answered; no gesture within its bound is needs_person.",
 		"An in-app run (Débogage « Lancer le field report », no collector) takes a request id starting with in_app_prefix; _shared/diagnostics/engine/field_run/in_app.lua M.PREFIX (macOS, Linux) is pinned equal to it by tools/test/test-field-run-protocol.cjs and field_run.ahk reads it.",
+		"An in-app run ends with one aggregate beside its result files (report): report.json holds the run (verdict, counts, start and end, the cause of an interrupted run), every result document in order with its title, field points and report lines, the accepted steps without a result, the steps not run with their reason, and the Tests rows run separately; report.txt is the localized report the window copies. It is built from the files above by _shared/diagnostics/engine/field_check/field_report.lua (macOS, Linux; the field run protocol gate pins its M.AGGREGATE equal to report) and diagnostics/ui/field_check/field_report.ahk (Windows, which reads report here). It stays on the machine: it may carry the folder in its text and is never a closed-code document.",
 		"A reload step (macOS, Linux and Windows driver_reload) writes the resume document before it asks for the reload; the reloaded driver (on Linux the successor daemon) reads it once, records the reload step and runs the next one (on Windows the successor instance, after its boot completes). A run whose reload leaves no usable resume document is closed with an interrupted done marker."
 	],
 	"schema": 1,
@@ -34,15 +35,15 @@
 		"clone": "build/field-run",
 		"macos": {
 			"base": "HOME",
-			"segments": ["Library", "Application Support", "Ergopti", "field-run"]
+			"segments": ["Library", "Application Support", "Ergoptia", "field-run"]
 		},
-		"linux": { "base": "XDG_RUNTIME_DIR", "segments": ["ergopti", "field-run"] },
-		"windows": { "base": "LOCALAPPDATA", "segments": ["Ergopti", "field-run"] }
+		"linux": { "base": "XDG_RUNTIME_DIR", "segments": ["ergoptia", "field-run"] },
+		"windows": { "base": "LOCALAPPDATA", "segments": ["Ergoptia", "field-run"] }
 	},
 	"steps_file": {
-		"macos": "static/ergopti_plus/macos/diagnostics/data/field_run.json",
-		"linux": "static/ergopti_plus/linux/diagnostics/data/field_run_steps.json",
-		"windows": "static/ergopti_plus/windows/diagnostics/data/field_run_steps.json"
+		"macos": "apps/ergoptia/src/macos/diagnostics/data/field_run.json",
+		"linux": "apps/ergoptia/src/linux/diagnostics/data/field_run_steps.json",
+		"windows": "apps/ergoptia/src/windows/diagnostics/data/field_run_steps.json"
 	},
 	"documents": {
 		"ready": ["schema", "driver", "pid", "steps"],
@@ -78,5 +79,28 @@
 		]
 	},
 	"optional_keys": { "refused": ["request_id"] },
+	"report": {
+		"json": "report.json",
+		"text": "report.txt",
+		"schema": 1,
+		"keys": [
+			"schema",
+			"request_id",
+			"driver",
+			"verdict",
+			"interrupted",
+			"started_at",
+			"finished_at",
+			"counts",
+			"steps",
+			"unfinished",
+			"not_run",
+			"separate",
+			"text_file"
+		],
+		"optional_keys": ["cause"],
+		"step_keys": ["file", "title", "points", "details", "result"],
+		"not_run_keys": ["step", "title", "reason", "points"]
+	},
 	"drivers": ["macos", "linux", "windows"]
 }

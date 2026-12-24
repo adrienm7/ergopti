@@ -25,7 +25,7 @@ local function load_owner(packaged)
 	package.loaded["updater.engine"] = nil
 	package.loaded["updater.engine.channel"] = nil
 	helpers.load_with_stubs("updater.engine", {
-		processInfo = { bundleID = packaged and "com.ergoptiplus.app.hammerspoon" or "org.hammerspoon.Hammerspoon" },
+		processInfo = { bundleID = packaged and "fr.ergopti.ergoptia.hammerspoon" or "org.hammerspoon.Hammerspoon" },
 	})
 	local Owner = require("updater.engine.channel")
 	package.loaded["updater.adapters.update_launcher"] = previous_launcher

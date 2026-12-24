@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/run_container_proofs.sh
+# apps/ergoptia/src/linux/tests/hardware/run_container_proofs.sh
 #
 # The Linux "To confirm on Linux" checks a container can close (maintainer
 # decision of 2026-11-10): the real daemon over the kernel model

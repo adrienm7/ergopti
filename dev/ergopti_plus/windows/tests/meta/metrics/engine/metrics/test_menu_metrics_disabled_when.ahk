@@ -37,6 +37,7 @@ _MMDW_Canonical() {
 		"wpm_widget",        ["keystats_enabled"],
 		"widget_colors",      ["keystats_enabled", "wpm_widget_visible"],
 		"include_realtime",   ["keystats_enabled", "wpm_widget_visible"],
+		"edit_wpm_widget",    ["keystats_enabled", "wpm_widget_visible"],
 		"reset_wpm_position", ["keystats_enabled", "wpm_widget_visible"],
 		"filter_private",     ["keystats_enabled"],
 		"filter_secure",      ["keystats_enabled"],

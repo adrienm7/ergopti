@@ -11,6 +11,8 @@ local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local root = assert(source:match("^(.*)/tests/fixtures/core/native_layout_registry_record%.lua$"))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local folder, kind = assert(arg[1]), assert(arg[2])
 for _, key in ipairs({ "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR" }) do
@@ -36,7 +38,7 @@ end
 local function read(candidate)
 	local file = assert(open(candidate, "rb")); local bytes = assert(file:read("*a")); assert(file:close()); return bytes
 end
-local index = assert(Json.decode_lossless(read(root .. "/../../layouts/registry/index.json")))
+local index = assert(Json.decode_lossless(read(root .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/index.json")))
 local first, remaining = assert(index.layouts[1]), assert(index.layouts[2])
 assert(first.id ~= remaining.id)
 local before = assert(Json.encode({ schema_version = 1, layouts = { [first.id] = first, [remaining.id] = remaining },

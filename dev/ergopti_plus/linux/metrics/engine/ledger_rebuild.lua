@@ -171,7 +171,7 @@ function M.walk_device(opts)
 		SqliteCommand.escape_literal(device_id)))
 	if os_rows == nil or #os_rows ~= 1 then error("cannot read the imported device's OS", 0) end
 	local legacy_utc = unhex(os_rows[1]) == "linux"
-	local current_offset, legacy_rows = LocalTime.offset_at(os.time()), 0
+	local current_offset, legacy_rows = LocalTime.offset_at(os.time(), require("core.timing.host_zone")), 0
 	--- The local time a row's user lived (keystats.local_time).
 	local function lived(row)
 		local offset = row.utc_offset_min ~= "" and tonumber(row.utc_offset_min) or nil

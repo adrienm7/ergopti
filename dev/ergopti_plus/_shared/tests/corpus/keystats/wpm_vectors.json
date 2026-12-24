@@ -1,0 +1,14 @@
+{
+	"_comment": "The words-per-minute canon every surface computes the same way: metrics.lua compute_wpm_from_events (the Lua drivers) and metrics_wpm.js computeWpmFromEvents (the shared web pages, the typing trainer). A word is chars_per_word characters; no time or no character gives 0. The Lua contract (wpm_canon_contract.lua of the shared Lua tests) and the JS gate (test-metrics-wpm-canon.cjs) replay this file.",
+	"chars_per_word": 5,
+	"vectors": [
+		{ "id": "one_minute_fifty_chars", "chars": 50, "ms": 60000, "wpm": 10 },
+		{ "id": "half_minute_fifty_chars", "chars": 50, "ms": 30000, "wpm": 20 },
+		{ "id": "three_hundred_in_ninety_seconds", "chars": 300, "ms": 90000, "wpm": 40 },
+		{ "id": "fraction", "chars": 7, "ms": 6000, "wpm": 14 },
+		{ "id": "no_time", "chars": 50, "ms": 0, "wpm": 0 },
+		{ "id": "no_characters", "chars": 0, "ms": 60000, "wpm": 0 },
+		{ "id": "negative_time", "chars": 10, "ms": -5, "wpm": 0 },
+		{ "id": "custom_word_length", "chars": 60, "ms": 60000, "chars_per_word": 6, "wpm": 10 }
+	]
+}

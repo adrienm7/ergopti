@@ -67,9 +67,12 @@ local function validate(policy)
 			assert(capabilities[capability], "action needs an undeclared capability")
 		end
 	end
+	assert(nonempty_array(policy.kinds), "managed network policy needs its presentation kinds")
+	for _, kind in ipairs(policy.kinds) do assert(type(kind) == "string" and kind ~= "", "invalid failure kind") end
 	for id, cause in pairs(policy.causes) do
 		assert(type(id) == "string" and type(cause) == "table" and type(cause.message_key) == "string"
-			and cause.message_key ~= "" and nonempty_array(cause.actions), "invalid managed network cause")
+			and cause.message_key ~= "" and nonempty_array(cause.actions)
+			and contains(policy.kinds, cause.kind), "invalid managed network cause")
 		for _, action in ipairs(cause.actions) do assert(policy.actions[action], "cause has an undeclared action") end
 	end
 	for _, rule in ipairs(policy.rules) do
@@ -108,11 +111,22 @@ function M.new(policy)
 		return actions
 	end
 
+	--- The presentation kind of a cause: "offline" (the network or route is
+	--- missing, a calm notice), "unavailable" (the server is late or refusing,
+	--- try later) or "error" (the existing error path). Callers that show a
+	--- failure pick their surface from it, never from the cause name.
+	--- @param cause string A cause of the policy.
+	--- @return string kind
+	function contract.kind(cause)
+		assert(type(cause) == "string" and policy.causes[cause], "unknown managed network cause")
+		return policy.causes[cause].kind
+	end
+
 	--- Classifies typed native evidence without guessing from generic failures.
 	--- Unknown metadata is discarded; malformed declared metadata fails closed.
 	--- @param receipt table Native receipt. No stderr interpretation or secrets.
 	--- @param capabilities table Fresh host capabilities, not UI input.
-	--- @return table report Cause, message_key, evidence rule id and actions.
+	--- @return table report Cause, message_key, kind, evidence rule id and actions.
 	function contract.classify(receipt, capabilities)
 		assert(type(receipt) == "table", "managed network receipt must be a table")
 		local cause, evidence, valid = policy.default_cause, "insufficient_evidence", true
@@ -130,8 +144,8 @@ function M.new(policy)
 		else
 			evidence = "invalid_receipt"
 		end
-		return { cause = cause, message_key = policy.causes[cause].message_key, evidence = evidence,
-			actions = contract.actions(cause, capabilities) }
+		return { cause = cause, message_key = policy.causes[cause].message_key, kind = policy.causes[cause].kind,
+			evidence = evidence, actions = contract.actions(cause, capabilities) }
 	end
 
 	return contract
@@ -152,6 +166,26 @@ function M.canonical_loader(resolve, read)
 		contract = M.new(require("core.text.engine.json").decode(raw))
 		return contract
 	end
+end
+
+--- The managed-network report of one failed transfer's native receipt. A
+--- transfer without a receipt proves no cause, and a receipt the contract
+--- refuses is logged and proves none either: the caller then keeps its own
+--- error path. The receipt stays private; only its report leaves.
+--- @param contract function A canonical_loader() result.
+--- @param receipt any The transport's failure receipt.
+--- @param logger table The driver's logger.
+--- @param tag string The caller's log tag.
+--- @param owner string Whose receipt it is, as the log names it (« registry »).
+--- @return table|nil report { cause, message_key, kind, evidence, actions }
+function M.report(contract, receipt, logger, tag, owner)
+	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
+	local ok, report = pcall(function() return contract().classify(receipt, {}) end)
+	if not ok then
+		logger.error(tag, "The %s failure receipt could not be classified: %s.", owner, tostring(report))
+		return nil
+	end
+	return report
 end
 
 return M

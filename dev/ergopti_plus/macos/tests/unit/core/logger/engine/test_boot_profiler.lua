@@ -471,6 +471,52 @@ helpers.describe("core.logger.engine.boot_profiler sub-stages and require trace"
 	end)
 end)
 
+helpers.describe("core.logger.engine.boot_profiler leaves the user's wait out", function()
+	-- Field report 2026-12-18: a boot that waited 220 s for the Accessibility
+	-- grant was judged « Over budget: boot took 221745 ms (budget 2500 ms) ».
+	helpers.it("counts no stage, total or budget time while the boot waits for the user", function()
+		configure_journal()
+		local lines = {}
+		package.loaded["core.logger.engine.logger"].evidence = function(_, fmt, ...)
+			lines[#lines + 1] = string.format(fmt, ...)
+			return true
+		end
+		boot.use_cpu_clock(function() return 0 end)
+		CLOCK_NS = 120e9
+		boot._reset_for_test()
+		boot.begin()
+		boot.stage("Accessibility permission")
+		CLOCK_NS = CLOCK_NS + 10e6
+		boot.pause_for_user("Accessibility permission")
+		CLOCK_NS = CLOCK_NS + 220e9
+		local waited = boot.resume_after_user()
+		helpers.assert_true(math.abs(waited - 220000) < 0.01, tostring(waited))
+		CLOCK_NS = CLOCK_NS + 5e6
+		boot.mark("Accessibility permission")
+		CLOCK_NS = CLOCK_NS + 5e6
+		helpers.assert_true(math.abs(boot.elapsed_ms() - 20) < 0.01, tostring(boot.elapsed_ms()))
+		boot.complete()
+		local summary
+		for _, line in ipairs(lines) do
+			if line:find("Boot summary: ", 1, true) == 1 then summary = line end
+		end
+		helpers.assert_true(summary ~= nil and summary:find("total=20ms", 1, true) ~= nil
+			and summary:find("Accessibility permission=15ms", 1, true) ~= nil, tostring(summary))
+		helpers.assert_true(math.abs(boot.user_wait_ms() - 220000) < 0.01)
+		boot.use_cpu_clock(nil)
+		package.loaded["core.logger.engine.logger"].evidence = nil
+	end)
+
+	helpers.it("refuses a second pause and a resume with no pause", function()
+		boot._reset_for_test()
+		boot.begin()
+		boot.pause_for_user("first")
+		helpers.assert_eq((pcall(boot.pause_for_user, "second")), false)
+		boot.resume_after_user()
+		helpers.assert_eq((pcall(boot.resume_after_user)), false)
+	end)
+end)
+
 -- Restore the real stub clocks, journal and logger so later test files are
 -- unaffected; drop the adapters so they re-capture the real logger on next load.
 BootJournal.configure_for_tests(nil)

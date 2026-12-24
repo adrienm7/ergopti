@@ -232,6 +232,29 @@ _CMJ_PreparationRunsNoMigration() {
 }
 Test("config journal: read-only preparation retains actual later default boot completion", _CMJ_PreparationRunsNoMigration)
 
+; The journal, the migration and its variant check each read the file for real, and
+; each parsed the same text again: three parses of config.toml before the boot's own.
+_CMJ_UnchangedTextIsParsedOnce() {
+	global _TOML_DocumentParses
+	Dir := _CMG_NewDir(), Path := Dir . "\config.toml"
+	try {
+		AssertTrue(FSWriteDurable(Path, _CMJ_CurrentSource() . "# parsed once " . A_TickCount . "`n"))
+		Before := _TOML_DocumentParses
+		AssertEqual("current", ConfigSchemaPrepareSource(Path)["status"])
+		AssertEqual("current", ConfigMigrateBoot(Path)["status"])
+		AssertEqual(Before + 1, _TOML_DocumentParses, "one parse serves every reader of the unchanged text")
+		; A file rewritten between the two is another text: it is parsed, never assumed.
+		Other := Dir . "\other.toml"
+		AssertTrue(FSWriteDurable(Other, _CMJ_CurrentSource() . "# before " . A_TickCount . "`n"))
+		ConfigSchemaPrepareSource(Other)
+		AssertTrue(FSWriteDurable(Other, StrReplace(_CMJ_CurrentSource(), "schema_version = "
+			. ConfigMigrateCurrentVersion(), "schema_version = " . (ConfigMigrateCurrentVersion() + 1))))
+		AssertEqual("newer", ConfigMigrateBoot(Other)["status"], "the changed text decides")
+	} finally _CMJ_Cleanup(Dir, Path)
+}
+Test("config journal: an unchanged configuration is parsed once by the boot migration (config-parsed-once)",
+	_CMJ_UnchangedTextIsParsedOnce)
+
 _CMJ_FreshCandidateProof() {
 	Dir := _CMG_NewDir(), Path := Dir . "\config.toml"
 	try {
@@ -899,10 +922,10 @@ _CMJ_PostBootDirectPublication(Metadata, Refuse) {
 	PreviousPath := HadPath ? ConfigurationFile : ""
 	Coordinator := _ConfigFullSaveCoordinator()
 	Dir := _CMG_NewDir(), Path := Dir . "\config.toml"
-	Original := '[_meta]`nschema_version = 28`n[llm]`nmodel = "user-model"`n'
+	Original := '[_meta]`nschema_version = 31`n[llm]`nmodel = "user-model"`n'
 	Successor := Metadata . '`n[llm]`nmodel = "user-model"`n[future]`nkeep = [false, 1, "1"]`n'
 	try {
-		AssertEqual(28, ConfigMigrateCurrentVersion(), "the authored current source owns the actual v28 registry contract")
+		AssertEqual(31, ConfigMigrateCurrentVersion(), "the authored current source owns the actual v31 registry contract")
 		ConfigurationFile := Path
 		AssertTrue(FSWriteDurable(Path, Original))
 		AssertEqual("current", ConfigMigrateBoot(Path)["status"])
@@ -936,7 +959,7 @@ _CMJ_PostBootDirectPublication(Metadata, Refuse) {
 	}
 }
 Test("config journal: post-boot direct current14 no-op and writer keep genuine admission",
-	_CMJ_PostBootDirectPublication.Bind('[_meta]`nschema_version = 28', false))
+	_CMJ_PostBootDirectPublication.Bind('[_meta]`nschema_version = 31', false))
 Test("config journal: post-boot direct future99 no-op and writer refuse without borrowing boot",
 	_CMJ_PostBootDirectPublication.Bind('[_meta]`nschema_version = 99', true))
 Test("config journal: post-boot direct nonversion no-op and writer refuse without borrowing boot",

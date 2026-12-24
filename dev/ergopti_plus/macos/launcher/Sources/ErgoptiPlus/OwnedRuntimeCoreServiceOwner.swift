@@ -19,9 +19,9 @@ final class OwnedRuntimeCoreServiceOwner {
 	private static let helperIdentifier = "\(Identifiers.BundleIds.launcher).runtime-installer"
 	private static let label = Identifiers.ServiceLabels.macosCore
 	private static let target = "system/" + label
-	private static let runtime = "/Library/Application Support/ErgoptiPlus/Runtime"
-	private static let core = runtime + "/ErgoptiPlus-Remap-Core.app"
-	private static let executable = core + "/Contents/MacOS/ErgoptiPlus-Remap-Core"
+	private static let runtime = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime"
+	private static let core = runtime + "/Ergoptia-Remap-Core.app"
+	private static let executable = core + "/Contents/MacOS/Ergoptia-Remap-Core"
 	private static let plist = "/Library/LaunchDaemons/" + label + ".plist"
 	private let lock = NSRecursiveLock()
 	private let publisher: OwnedRuntimePublisherIdentity
@@ -221,7 +221,7 @@ private final class OwnedRuntimeCoreServicePlist {
 	let bytes: Data
 	#if ERGOPTI_GUARDIAN_TEST_SUPPORT
 	private final class InitializerRetirementObservation { var result: Bool? }
-	private static let initializerObservationKey = "com.ergoptiplus.tests.core-service-plist-initializer-retirement"
+	private static let initializerObservationKey = "fr.ergopti.tests.core-service-plist-initializer-retirement"
 	private var initializerRetirementObservation: InitializerRetirementObservation?
 	#endif
 	convenience init(path: String) throws {

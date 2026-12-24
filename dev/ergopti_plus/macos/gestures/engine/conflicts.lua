@@ -11,11 +11,17 @@
 ---    finger macOS gesture is on, the Ergopti slots it covers are "taken"
 ---    (slot_system_state): the menu greys them and the engine does not fire
 ---    them. The preferences are only read, never written.
---- 2. Two-finger touches (scroll, secondary click) never block a slot: they are
----    the pointer itself, and the engine already leaves those axes to macOS.
---- 3. The snapshot is re-read by a cheap timer (recheck), off the touch path, so
----    turning a macOS gesture back on greys and suspends its slot, and turning it
----    off brings the slot back, without a reload.
+--- 2. Two-finger gestures are macOS's too (maintainer, 2026-12-19, reversing
+---    the 2026-11-03 exception): a pair moving in any direction, diagonals
+---    included, is the native scroll, which macOS cannot turn off and which the
+---    engine never swallows for two fingers, so every two-finger swipe slot is
+---    always taken; the two-finger tap is taken while it is the secondary click
+---    (« Click or tap with two fingers » with « Tap to click »).
+--- 3. The snapshot is re-read off the touch path (start_watch), so turning a
+---    macOS gesture back on greys and suspends its slot, and turning it off
+---    brings the slot back, without a reload. A read starts one program per
+---    domain, so an idle Mac reads again only after System Settings was in
+---    front, plus a slow read for a change made anywhere else.
 --- ==============================================================================
 
 local M = {}
@@ -64,18 +70,20 @@ local boot_notified = false
 -- Last logged posture per system group ("conflict" or "disabled"). Every menu
 -- rebuild asks for the active conflicts, so only a change is worth a line.
 local logged_posture = {}
+local SYSTEM_SETTINGS = require("core.text.engine.identifiers").macos_host.system_settings_bundle_id
 local SETTINGS_URL = "x-apple.systempreferences:com.apple.Trackpad-Settings.extension"
 local THREE_FINGER_DRAG_KEYS = { "TrackpadThreeFingerDrag", "com.apple.trackpad.threeFingerDragGesture" }
+-- A two-finger tap is a click only under « Tap to click »: the Trackpad domains
+-- store it as Clicking, the current-host global domain as tapBehavior.
+local TAP_TO_CLICK_KEYS = { "Clicking", "com.apple.mouse.tapBehavior" }
 
 local MACOS_PREFERENCE_KEYS = {
 	"TrackpadRightClick",
+	"Clicking",
+	"com.apple.mouse.tapBehavior",
 	"TrackpadThreeFingerDrag",
 	"com.apple.trackpad.threeFingerDragGesture",
 	"TrackpadPinch",
-	"TrackpadScroll",
-	"AppleEnableSwipeNavigateWithScrolls",
-	"TrackpadTwoFingerFromRightEdgeSwipeGesture",
-	"com.apple.trackpad.twoFingerFromRightEdgeSwipeGesture",
 	"TrackpadThreeFingerTapGesture",
 	"com.apple.trackpad.threeFingerTapGesture",
 	"TrackpadThreeFingerHorizSwipeGesture",
@@ -95,30 +103,34 @@ local MACOS_PREFERENCE_KEYS = {
 -- `blocks` marks the groups whose slots are taken while the macOS gesture is
 -- on; `absent_on` is what an unwritten preference means, the macOS default
 -- (three-finger swipes are off in a default install, four-finger ones on);
--- `dock` is the Dock switch the vertical swipes also need, with its default.
+-- `gate` is a second switch the gesture also needs, with its default (the Dock
+-- switch of a vertical swipe, Tap to click for the two-finger tap); `always`
+-- marks a gesture no preference turns off.
 local MACOS_GESTURE_GROUPS = {
 	{
-		key = "tap_2_conflict", slots = { "tap_2" },
-		description = i18n.get("gesture.slots.tap_2"),
-		hint = i18n.get("menu.gestures.open_settings"),
+		key          = "tap_2_conflict",
+		slots        = { "tap_2" },
+		description  = i18n.get("gestures.conflict_desc_tap_2"),
+		hint         = i18n.get("gestures.conflict_hint_tap_2"),
 		settings_url = SETTINGS_URL,
-		preferences = { "TrackpadRightClick" },
+		preferences  = { "TrackpadRightClick" },
+		gate         = { keys = TAP_TO_CLICK_KEYS, absent_on = false },
+		blocks       = true, absent_on = true,
 	},
+	-- Two-finger motion is scrolling on both axes, and horizontally also the
+	-- swipe between pages: no Trackpad switch frees these slots (field report
+	-- 2026-12-19, every row was editable and both actions ran).
 	{
 		key          = "swipe_2_conflict",
-		slots        = { 
+		slots        = {
 			"swipe_2_left", "swipe_2_right", "swipe_2_up", "swipe_2_down",
 			"swipe_2_left_up", "swipe_2_right_up", "swipe_2_left_down", "swipe_2_right_down"
 		},
 		description  = i18n.get("gestures.conflict_desc_swipe_2"),
-		hint         = i18n.get("gestures.conflict_hint_swipe_2"),
+		hint         = i18n.get("gestures.conflict_hint_swipe_2_scroll"),
 		settings_url = SETTINGS_URL,
-		preferences  = {
-			"TrackpadScroll",
-			"AppleEnableSwipeNavigateWithScrolls",
-			"TrackpadTwoFingerFromRightEdgeSwipeGesture",
-			"com.apple.trackpad.twoFingerFromRightEdgeSwipeGesture",
-		},
+		preferences  = {},
+		blocks       = true, always = true,
 	},
 	{
 		key          = "tap_3_conflict",
@@ -170,7 +182,7 @@ local MACOS_GESTURE_GROUPS = {
 		hint         = i18n.get("gestures.conflict_hint_swipe_4_vert"),
 		settings_url = SETTINGS_URL,
 		preferences  = { "TrackpadFourFingerVertSwipeGesture", "com.apple.trackpad.fourFingerVertSwipeGesture" },
-		dock         = { key = "showMissionControlGestureEnabled", absent_on = true },
+		gate         = { keys = { "showMissionControlGestureEnabled" }, absent_on = true },
 		blocks       = true, absent_on = true,
 	},
 	{
@@ -183,7 +195,7 @@ local MACOS_GESTURE_GROUPS = {
 		hint         = i18n.get("gestures.conflict_hint_swipe_4_vert"),
 		settings_url = SETTINGS_URL,
 		preferences  = { "TrackpadFourFingerVertSwipeGesture", "com.apple.trackpad.fourFingerVertSwipeGesture" },
-		dock         = { key = "showAppExposeGestureEnabled", absent_on = false },
+		gate         = { keys = { "showAppExposeGestureEnabled" }, absent_on = false },
 		blocks       = true, absent_on = true,
 	},
 }
@@ -425,12 +437,14 @@ local function preference_on(keys, preferences, absent_on)
 end
 
 --- Native dragging and swiping are independent policies, not aliases of each
---- other. A vertical swipe whose Dock switch is off does nothing in macOS.
+--- other. A gesture whose gate is off (a vertical swipe's Dock switch, Tap to
+--- click for the two-finger tap) does nothing in macOS.
 --- @param grp table Gesture conflict group.
 --- @param preferences table Cached native values.
 --- @return boolean disabled
 local function macos_gesture_is_disabled(grp, preferences)
-	if grp.dock and not preference_on({ grp.dock.key }, preferences, grp.dock.absent_on) then
+	if grp.always then return false end
+	if grp.gate and not preference_on(grp.gate.keys, preferences, grp.gate.absent_on) then
 		return true
 	end
 	return preference_is_disabled(grp.preferences, preferences)
@@ -444,10 +458,11 @@ end
 --- @param preferences table Cached native values.
 --- @return boolean on
 local function system_gesture_on(grp, preferences)
+	if grp.always then return true end
 	if grp.drag_preferences and preference_on(grp.drag_preferences, preferences, false) then
 		return true
 	end
-	if grp.dock and not preference_on({ grp.dock.key }, preferences, grp.dock.absent_on) then
+	if grp.gate and not preference_on(grp.gate.keys, preferences, grp.gate.absent_on) then
 		return false
 	end
 	return preference_on(grp.preferences, preferences, grp.absent_on == true)
@@ -471,7 +486,11 @@ function M.on_action_changed(slot, new_action)
 	if not action_is_active(new_action) then return nil end
 	local grp = SLOT_TO_GROUP[slot]
 	if not grp then return nil end
-	if not snapshot_incomplete and macos_gesture_is_disabled(grp, cached_preferences) then
+	-- Only a complete read may call a gesture off: an unwritten gate means its
+	-- macOS default only once the preferences were actually read.
+	local snapshot_known = snapshot_ready and not snapshot_incomplete
+		and (next(cached_preferences) ~= nil or snapshot_all_absent)
+	if snapshot_known and macos_gesture_is_disabled(grp, cached_preferences) then
 		if logged_posture[grp.key] ~= "disabled" then
 			logged_posture[grp.key] = "disabled"
 			Logger.debug(LOG, "Native macOS gesture '%s' is disabled — conflict warning suppressed.", grp.key)
@@ -551,12 +570,14 @@ end
 --- "taken": the macOS gesture is on, so the slot is greyed and never fired;
 --- "unverified": the read completed but returned nothing, so it is held too;
 --- "free": no blocking macOS gesture, or nothing read yet (the boot read).
+--- A gesture no preference turns off is taken before any read.
 --- @param slot string Gesture slot identifier.
 --- @return string state "free", "taken" or "unverified".
 function M.slot_system_state(slot)
-	if not snapshot_ready then return "free" end
 	local grp = SLOT_TO_GROUP[slot]
 	if not grp or grp.blocks ~= true then return "free" end
+	if grp.always then return "taken" end
+	if not snapshot_ready then return "free" end
 	if next(cached_preferences) == nil and not snapshot_all_absent then return "unverified" end
 	if system_gesture_on(grp, cached_preferences) then return "taken" end
 	if grp.drag_preferences then
@@ -624,18 +645,52 @@ function M.set_state_listener(listener)
 	state_listener = type(listener) == "function" and listener or nil
 end
 
---- Re-reads the preferences on a slow timer, off the touch path: a `defaults
---- read` per domain, never a watcher on the hot path.
+--- Follows System Settings coming to the front, so the timer knows when the
+--- gesture preferences can have changed.
+--- @param watch table The recheck watch.
+--- @param front table FrontApplication-like { watch } port.
+local function follow_settings(watch, front)
+	local ok, activations = pcall(front.watch, function(bundle_id)
+		watch.settings_in_front = bundle_id == SYSTEM_SETTINGS
+		if watch.settings_in_front then watch.settings_visited = true end
+	end)
+	if ok and activations then watch.activations = activations; return end
+	Logger.warn(LOG, "Application activations are unavailable; the gesture settings are read on every recheck.")
+end
+
+--- Whether this tick must read the preferences: System Settings was in front
+--- since the last read, an earlier read left a slot unverified, activations
+--- cannot be followed, or the slow recheck of every other change is due.
+--- @param watch table The recheck watch.
+--- @return boolean
+local function recheck_is_due(watch)
+	watch.since_read_sec = watch.since_read_sec + watch.interval_sec
+	local due = watch.activations == nil or watch.settings_visited or snapshot_incomplete or not snapshot_ready
+		or watch.since_read_sec >= Timings.sec("gestures", "system_prefs_idle_recheck_ms")
+	if due then
+		watch.since_read_sec = 0
+		-- Still in front: the next tick reads again.
+		watch.settings_visited = watch.settings_in_front
+	end
+	return due
+end
+
+--- Re-reads the preferences from a slow timer, off the touch path, when they
+--- can have changed: a `defaults read` per domain, never on the hot path.
 --- @param scheduler table|nil TimerScheduler-like { every, cancel } (tests).
+--- @param front table|nil FrontApplication-like { watch } (tests).
 --- @return boolean started
-function M.start_watch(scheduler)
+function M.start_watch(scheduler, front)
 	if watch_handle and watch_handle.active then return true end
 	if watch_handle and M.stop_watch() ~= true then return false end
 	local timers = scheduler or require("core.events.timer_scheduler")
-	local watch = { timers = timers, active = false, starting = true }
+	local watch = { timers = timers, active = false, starting = true, since_read_sec = 0,
+		interval_sec = Timings.sec("gestures", "system_prefs_recheck_ms"),
+		settings_visited = false, settings_in_front = false }
 	watch_handle = watch
-	local ok, handle, committed = pcall(timers.every, Timings.sec("gestures", "system_prefs_recheck_ms"),
-		function() if watch_handle == watch and watch.active then M.recheck() end end)
+	local ok, handle, committed = pcall(timers.every, watch.interval_sec, function()
+		if watch_handle == watch and watch.active and recheck_is_due(watch) then M.recheck() end
+	end)
 	watch.starting = false
 	if not ok or not handle or committed ~= true then
 		if type(handle) == "table" and handle.timer ~= nil then
@@ -652,6 +707,7 @@ function M.start_watch(scheduler)
 		return false
 	end
 	watch.handle, watch.active = handle, true
+	follow_settings(watch, front or require("hotstrings.adapters.front_application"))
 	Logger.debug(LOG, "System gesture settings recheck armed.")
 	return true
 end
@@ -663,6 +719,14 @@ function M.stop_watch()
 	watch.active = false
 	watch.cancelled = true
 	if watch.starting then return false end
+	if watch.activations then
+		local stopped, stop_error = pcall(watch.activations.stop, watch.activations)
+		if not stopped then
+			Logger.error(LOG, "The System Settings watcher remains pending cleanup: %s.", tostring(stop_error))
+			return false
+		end
+		watch.activations = nil
+	end
 	local ok, cancelled = pcall(watch.timers.cancel, watch.handle)
 	if not ok or cancelled ~= true then
 		Logger.error(LOG, "The system gesture settings recheck remains pending cleanup.")

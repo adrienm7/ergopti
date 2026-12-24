@@ -36,14 +36,15 @@ LoggerInfo(Source, Message, Values*) {
 
 ; The entire real flush runs unchanged. Its empty-buffer fast path is observed,
 ; not replaced; a hidden try in the real hook cannot swallow a fixture failure.
-KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false) {
+KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false,
+		&Dropped := false) {
 	global _KSD
 	_KSD.FlushCalls += 1
 	try {
 		_KSD_Require(Keystats.initialized && Keystats.buffer_events.Length == 0
 			&& Keystats._retry_snapshots.Length == 0 && Keystats.session_clicks == 0 && Keystats.session_scrolls == 0,
 			"Every observed real flush must use its genuine empty-buffer path.")
-		return _KSD_NativeFlush(PublishGuard?, &DeferredByActiveFlush)
+		return _KSD_NativeFlush(PublishGuard?, &DeferredByActiveFlush, ClosedOnly, &Dropped)
 	} catch Any as Failure {
 		if !IsObject(_KSD.Failure)
 			_KSD.Failure := Failure
@@ -116,7 +117,7 @@ _KSD_CapturedSnapshot() {
 	_KSD.BeforeTimer := true
 	SetTimer(_KSD.Timer, -1)
 	Started := A_TickCount
-	while !_KSD.Done && TickElapsed64(Started) < 2000
+	while !_KSD.Done && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	if IsObject(_KSD.Failure)
 		throw _KSD.Failure

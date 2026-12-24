@@ -34,6 +34,7 @@ local Logger = require("core.logger.engine.shim")
 local Paths = require("core.fs.engine.paths")
 local TomlCodec = require("core.text.engine.toml_codec")
 local Answers = require("onboarding.engine.answers")
+local ImportRequest = require("onboarding.engine.import_request")
 local ConfigDirPicker = require("settings.ui.dir_picker")
 local LOG = "bridge.onboarding"
 local APP_NAME = "onboarding"
@@ -114,19 +115,8 @@ local function read_shared(relative)
 	return require("core.fs.engine.regular_file_reader").read_source(path)
 end
 
-local function locale_strings(code)
-	local raw = read_shared("core/i18n/data/locales/" .. tostring(code) .. ".json")
-	if not raw then
-		Logger.error(LOG, "Onboarding locale '%s' is unreadable.", tostring(code))
-		return nil
-	end
-	local ok, strings = pcall(Json.decode, raw)
-	if not ok or type(strings) ~= "table" then
-		Logger.error(LOG, "Onboarding locale '%s' is invalid.", tostring(code))
-		return nil
-	end
-	return strings
-end
+--- The complete string table of a locale, filled, or nil (logged).
+local locale_strings = require("onboarding.engine.locale_strings").reader(read_shared, LOG)
 
 --- The wizard catalogue of this driver, read once from the generated file.
 --- Raises when it is missing or malformed: nothing can be asked or validated.
@@ -248,10 +238,10 @@ local function build_init_data(state)
 		magic_key_default = require("hotstrings.engine.magic_key").default(),
 		locales = require("_generated.locale_table"),
 		current = values,
+		-- The tools the import step names: existence checks only.
+		import_detected = require("hotstrings.engine.catalogue.import_sources").detected(),
 	}
 end
-
-local normalize_config_dir = ConfigDirPicker.normalize
 
 --- Translates a host string in the language chosen in the wizard, else in the
 --- running one.
@@ -451,10 +441,11 @@ local function finish_owned(state, answers)
 	end
 	local rows, refusal, reason_key = Answers.rows(index, answers.operations, authorities.manifest)
 	local tap_hold_keys = rows and Answers.tap_hold_keys(index, answers.operations, authorities.manifest)
-	local target_dir = normalize_config_dir(authorities.config_paths, answers.config_dir)
-	if not rows or not locale_available(authorities.i18n, answers.locale) or not target_dir then
+	local target_dir = ConfigDirPicker.normalize(authorities.config_paths, answers.config_dir)
+	local import_now, import_refusal = ImportRequest.wanted(answers)
+	if not rows or import_now == nil or not locale_available(authorities.i18n, answers.locale) or not target_dir then
 		Logger.error(LOG, "Onboarding finish refused — %s.",
-			tostring(refusal or "the language or the configuration folder is invalid"))
+			tostring(refusal or import_refusal or "the language or the configuration folder is invalid"))
 		report_failure(state, reason_key or "onboarding.error.invalid_answers")
 		return { done = false }
 	end
@@ -524,6 +515,11 @@ local function finish_owned(state, answers)
 		if #tap_hold_keys > 0 and import_tap_holds(state, target_dir, tap_hold_keys) then
 			import_nav_layer(state, target_dir, tap_hold_keys)
 		end
+		-- The restarted daemon opens the import dialog: this process ends below. An
+		-- answer that cannot be stored never holds the finished setup back.
+		local storage = dependency(state, "storage", "core.fs.adapters.storage")
+		if storage then ImportRequest.record(storage, import_now)
+		else Logger.error(LOG, "The import answer was not stored: the storage adapter is unavailable.") end
 
 		local manager = webview(state)
 		if manager and type(manager.hide) == "function" then pcall(manager.hide, APP_NAME) end
@@ -538,6 +534,11 @@ local function finish_owned(state, answers)
 			Logger.error(LOG, "The daemon could not restart on the new configuration; it applies at the next start.")
 			if type(state.notify_restart_required) == "function" then
 				pcall(state.notify_restart_required)
+			end
+			-- No restart follows to check the new folder at its start.
+			local volume = dependency(state, "folder_volume", "settings.engine.folder_volume")
+			if volume then
+				volume.check(target_dir, { notifier = dependency(state, "notifier", "platform.focus.application_notifier") })
 			end
 		end
 		return { done = true, restarted = restarted }
@@ -672,7 +673,7 @@ function M.on_message(payload, state, context)
 		-- The pages restart from the chosen folder's config.toml: its values when
 		-- it exists, the neutral ones when it does not.
 		local config_paths = dependency(state, "config_paths", "settings.engine.paths")
-		local chosen = config_paths and normalize_config_dir(config_paths, payload.config_dir) or nil
+		local chosen = config_paths and ConfigDirPicker.normalize(config_paths, payload.config_dir) or nil
 		if not chosen or type(payload.request) ~= "number" then
 			Logger.error(LOG, "loadExistingConfig refused — folder or request number invalid.")
 			return { loaded = false }

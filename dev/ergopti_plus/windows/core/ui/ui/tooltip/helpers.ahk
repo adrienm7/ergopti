@@ -170,9 +170,15 @@ _TooltipClampRect(X, Y, W, H, L, Top, R, B, Margin) {
 		}
 }
 
-; Physical pixels per layout unit. Tooltip sizes are layout units (the Gui is
-; DPI-scaled) while caret, UIA, window and monitor coordinates are physical, so
-; every size or offset crossing that boundary goes through this one factor.
+; Driver pixels per layout unit. Tooltip sizes are layout units (the Gui is
+; DPI-scaled) while window and monitor coordinates are this process's pixels, so
+; every size or offset crossing that boundary goes through this one factor. It is
+; the same on every monitor: AutoHotkey is system DPI aware, so on a monitor of
+; another scale Windows gives scaled coordinates and scales the drawn window
+; back. The size on the glass therefore already follows the monitor that holds
+; the caret, and that monitor's own DPI here would count its scale twice. What
+; crosses the two spaces is the caret, read in physical pixels by the worker:
+; see CaretGeomToDriver.
 _TooltipDpiScale() {
 		return A_ScreenDPI / 96
 }
@@ -217,6 +223,10 @@ _TooltipPlaceAnchor(Anchor, W, H, L, Top, R, B, Opts) {
 				if (Anchor.Type = "caret") {
 						X := Anchor.X + Opts.CaretOffsetX
 						Y := Anchor.Y + Anchor.H + Opts.CaretOffsetY
+						; Flip above the caret's line when it does not fit below: the
+						; clamp alone would push the tooltip back over the typed line.
+						if (Y + H > B - Opts.Margin)
+								Y := Anchor.Y - H - Opts.CaretOffsetY
 				} else {
 						X := Anchor.X - W / 2
 						Y := Anchor.Y + Opts.WindowOffsetY
@@ -706,10 +716,11 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 						}
 
 						_hpRetire := HotPath_Now()
+						AlreadyRevealed := false
 						if IsObject(Reuse) && !Parked {
 							; Redraw the visible windows, then move their ownership to the
 							; candidate: the retired record keeps no window to hide or free.
-							_TooltipApplyPlanInPlace(Row, Reuse.Border, Pos.X, Pos.Y)
+							AlreadyRevealed := _TooltipApplyPlanInPlace(Row, Reuse.Border, Pos.X, Pos.Y)
 							PreparedSurface.Rows := [Row]
 							PreparedSurface.Border := Reuse.Border
 							PreparedSurface.ContentHwnds := Reuse.ContentHwnds
@@ -793,7 +804,8 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 						}
 
 						_hpReveal := HotPath_Now()
-						_TooltipRevealPreparedSurfaces(PreparedSurface, _TooltipRevealNative, Breakdown)
+						if !AlreadyRevealed
+							_TooltipRevealPreparedSurfaces(PreparedSurface, _TooltipRevealNative, Breakdown)
 						; This total contains the preceding three reveal_* children.
 						HotPath_BreakdownMark("reveal_total", _hpReveal, Breakdown)
 
@@ -1423,6 +1435,8 @@ _TooltipReuseRow(Surface, Plan) {
 ; @param Border {Gui} The surface's layered border.
 ; @param X {Integer} Physical screen X.
 ; @param Y {Integer} Physical screen Y.
+; @returns {Boolean} True when only the place changed: both windows are then
+;   already where the reveal would put them, on top and painted.
 _TooltipApplyPlanInPlace(Row, Border, X, Y) {
 		Plan := Row.Plan
 		Ctls := Row.Controls
@@ -1468,6 +1482,14 @@ _TooltipApplyPlanInPlace(Row, Border, X, Y) {
 						TooltipRWindowSetRedraw(G.Hwnd, true)
 				}
 		}
+		; The usual key inside one suggestion only moves the caret. Nothing is drawn, so
+		; one call per window moves it and keeps it on top, the border last.
+		if (!Changed && IsObject(Border) && Border._TooltipPoolKey == _TooltipBorderPoolKey(
+				Geometry.W, Geometry.H, Geometry.Diam, Round(_TOOLTIP_BORDER_ALPHA * 255))) {
+				if !TooltipRWindowMoveOnTop(G.Hwnd, X, Y) || !TooltipRWindowMoveOnTop(Border.Hwnd, X, Y)
+						throw OSError(A_LastError, "SetWindowPos (tooltip caret move)")
+				return true
+		}
 		; NOACTIVATE | NOZORDER, plus NOSIZE when the size is unchanged.
 		Flags := 0x0014 | (Resized ? 0 : 0x0001)
 		if !TooltipRWindowPlace(G.Hwnd, X, Y, Geometry.W, Geometry.H, Flags)
@@ -1475,6 +1497,7 @@ _TooltipApplyPlanInPlace(Row, Border, X, Y) {
 		if Changed && Visible
 				TooltipRWindowRedrawNow(G.Hwnd)
 		_TooltipBuildBorder(X, Y, Plan.W, Plan.H, Border)
+		return false
 }
 
 ; Cache of measurement HFONTs keyed by family, device-pixel height and weight.
@@ -2212,13 +2235,54 @@ _TooltipCurrentUiaContext() {
 				"Control", Control,
 				"InputEpoch", KS_GetPhysicalInputEpoch(),
 				"ProcName", ProcName,
+				"CaretHint", _TooltipCaretSourceMemory().Learned(ProcName),
 				"Environment", _TooltipReadPositionReceipt(TopHwnd))
+}
+
+; The caret source that last answered for each process ([tooltip]
+; caret_layer_memory_ms): the UIA worker asks it first, so an Electron app does
+; not pay for the sources it never answers.
+; The TTL is an early registry read: the headless runner and the native test
+; children that load these helpers load no timing registry.
+_TooltipCaretSourceMemory() {
+		static Memory := CaretGeomMemory(RegistryEarlyGet("tooltip", "caret_layer_memory_ms"),
+				() => A_TickCount)
+		return Memory
+}
+
+; Records which source located the caret, and makes the coarse fallback
+; visible: a process whose caret no source answered is logged once, so a
+; tooltip placed at the focused element is never a silent wrong placement.
+; @param Context {Map}  The request context (ProcName).
+; @param Rect {Object}  The parsed worker rectangle (Source).
+_TooltipNoteCaretSource(Context, Rect) {
+		static Logged := Map()
+		ProcName := Context.Get("ProcName", "")
+		if (Rect.Source != "element") {
+				_TooltipCaretSourceMemory().Remember(ProcName, Rect.Source)
+				return
+		}
+		_TooltipCaretSourceMemory().Forget(ProcName)
+		if (ProcName == "" || Logged.Has(ProcName))
+				return
+		Logged[ProcName] := true
+		try LoggerInfo("Tooltip", "No caret source answered for {1}; the tooltip follows the focused element's bounds.",
+				ProcName)
 }
 
 _TooltipParseUiaBounds(Status, Result) {
 		if (Status != "ok" || !(Result is Map))
 				return 0
 		Parts := StrSplit(Result.Get("Text", ""), "`n", "`r")
+		; Four coordinates, then the source that answered (uia_worker.ahk
+		; UIASW_WorkerCaretBounds). A payload without one is an element rectangle.
+		Source := "element"
+		if (Parts.Length = 5) {
+				Source := Parts.Pop()
+				if !(Source = "element" || Source = "msaa_caret" || Source = "uia_caret"
+						|| Source = "uia_selection" || Source = "gui_caret")
+						return 0
+		}
 		if (Parts.Length != 4)
 				return 0
 		Values := []
@@ -2232,21 +2296,31 @@ _TooltipParseUiaBounds(Status, Result) {
 		}
 		if (Values[3] <= Values[1] || Values[4] <= Values[2])
 				return 0
-		return { l: Values[1], t: Values[2], r: Values[3], b: Values[4] }
+		return { l: Values[1], t: Values[2], r: Values[3], b: Values[4], Source: Source }
 }
 
-_TooltipPositionFromUiaBounds(Rect) {
-		global _TOOLTIP_OFFSET_BELOW, _TOOLTIP_OFFSET_RIGHT
+; The anchor of one worker rectangle, in this process's coordinates.
+; @param Rect {Object} As _TooltipParseUiaBounds, physical pixels.
+; @returns {Object} { Type, X, Y, H, Source }.
+_TooltipAnchorFromUiaBounds(Rect) {
 		global _TOOLTIP_MAX_CARET_HEIGHT_PX
-		W := Rect.r - Rect.l
-		H := Rect.b - Rect.t
-		; UIA rects are physical pixels; the shared threshold is layout units.
-		if (H < _TOOLTIP_MAX_CARET_HEIGHT_PX * _TooltipDpiScale()) {
-				_TooltipCountResolveExit("uia_caret")
-				return { Type: "caret", X: Rect.l, Y: Rect.t, H: H }
-		}
-		_TooltipCountResolveExit("uia_box")
-		return { Type: "input_box", X: Rect.l + W // 2, Y: Rect.b, H: 0 }
+		Source := Rect.HasOwnProp("Source") ? Rect.Source : "element"
+		Box := CaretGeomToDriver({ X: Rect.l, Y: Rect.t, W: Rect.r - Rect.l, H: Rect.b - Rect.t },
+				_TooltipMonitorSpaces())
+		; The shared threshold is layout units. A caret source taller than a caret
+		; is the field, so it falls to the box.
+		if (Box.H < _TOOLTIP_MAX_CARET_HEIGHT_PX * _TooltipDpiScale())
+				return { Type: "caret", X: Box.X, Y: Box.Y, H: Box.H, Source: Source }
+		return { Type: "input_box", X: Box.X + Box.W / 2, Y: Box.Y + Box.H, H: 0, Source: Source }
+}
+
+; The same for one answered probe, counted under the exit of its source.
+_TooltipPositionFromUiaBounds(Rect) {
+		static Exits := Map("msaa_caret", "msaa_caret", "uia_caret", "uia_caret_range",
+				"uia_selection", "uia_selection", "gui_caret", "caret", "element", "uia_caret")
+		Anchor := _TooltipAnchorFromUiaBounds(Rect)
+		_TooltipCountResolveExit(Anchor.Type = "caret" ? Exits[Anchor.Source] : "uia_box")
+		return Anchor
 }
 
 _TooltipOnUiaBoundsTerminal(Status, Context, Result,
@@ -2263,6 +2337,7 @@ _TooltipOnUiaBoundsTerminal(Status, Context, Result,
 						_TooltipMarkUiaHostile(Context.Get("ProcName", ""))
 				return false
 		}
+		_TooltipNoteCaretSource(Context, Rect)
 		Live := ContextFn.Call()
 		if !(Live is Map) || !UIASW_ContextMatches(Context, Result, Live)
 				|| !Context.Has("Environment") || !Live.Has("Environment")
@@ -2349,7 +2424,8 @@ _TooltipResolvePosition(DeferUia := false) {
 		CachedPosition := _TooltipPositionCache
 		CacheNowTick := A_TickCount
 		if _TooltipPositionCacheCanReuse(CachedPosition, ActiveHwnd,
-				CurrentEnvironment, CacheNowTick, TOOLTIP_POSITION_CACHE_MS,
+				CurrentEnvironment, CacheNowTick,
+				_TooltipPositionLifetime(CachedPosition, ActiveHwnd, TOOLTIP_POSITION_CACHE_MS),
 				WIGetFocusedControlToken()) {
 				_TooltipCountResolveExit("cache")
 				return { Type: CachedPosition["type"],
@@ -2433,7 +2509,11 @@ _TooltipCachePosition(Hwnd, Pos, Context := 0) {
 				"h", Pos.H,
 				"tick", A_TickCount,
 				"environment", Context is Map ? Context["Environment"]
-					: _TooltipReadPositionReceipt(Hwnd)
+					: _TooltipReadPositionReceipt(Hwnd),
+				; Which caret feed wrote it, and where the window was then
+				; (_TooltipPositionLifetime); empty for a sampled position.
+				"feed", Context is Map ? Context.Get("Feed", "") : "",
+				"origin", Context is Map ? Context.Get("Origin", "") : ""
 		)
 		return Pos
 }

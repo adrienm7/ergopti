@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/core/run_desktop_actions_live.sh
+# apps/ergoptia/src/linux/tests/hardware/core/run_desktop_actions_live.sh
 #
 # A desktop for run_desktop_actions_live.lua: an X server with a window manager
 # (the confirmation question is a window), a private session bus with GVfs (the
-# trash), GSettings on its keyfile backend, and a throwaway HOME.
+# trash), GSettings on its keyfile backend, and a throwaway HOME. The previews'
+# accessibility settings are proven after it, on a session of their own, then the
+# windows' light or dark appearance (desktop/run_system_appearance.sh).
 #
 # Needs Xvfb, openbox, dbus-run-session, gio with GVfs, gsettings with the
 # GNOME desktop schemas, xdotool, xrandr, luajit with luv and lgi (the dialog
-# host).
+# host), and what desktop/run_system_appearance.sh names.
 # Exit 0 = every check held; 1 = a failure; 2 = no environment.
 
 set -u
@@ -44,7 +46,21 @@ if [ "${1:-}" != "--inside" ]; then
 		XDG_CONFIG_HOME="${WORK}/.config" XDG_RUNTIME_DIR="${WORK}/run" GSETTINGS_BACKEND=keyfile \
 		dbus-run-session -- bash "$SELF" --inside
 	STATUS=$?
+	# The settings the previews follow, read without starting gsettings. On dconf,
+	# the desktop's own backend: the keyfile one tells of a change through a GLib
+	# main loop, which the daemon does not run.
+	if [ "${STATUS}" -eq 0 ]; then
+		mkdir -p "${WORK}/settings"
+		HOME="${WORK}/settings" XDG_RUNTIME_DIR="${WORK}/run" \
+			dbus-run-session -- luajit tests/hardware/core/run_accessibility_settings.lua
+		STATUS=$?
+	fi
 	kill "${XVFB}" 2>/dev/null
+	# The pages in the desktop's light or dark appearance, on a desktop of its own.
+	if [ "${STATUS}" -eq 0 ]; then
+		bash tests/hardware/desktop/run_system_appearance.sh
+		STATUS=$?
+	fi
 	exit "${STATUS}"
 fi
 openbox >/dev/null 2>&1 &

@@ -510,6 +510,9 @@ local function build_hotstrings_rows(ctx, menu_mods)
 			end
 			return toggle_hotstrings_master()
 		end,
+		-- The quick search over the hotstrings: a search window, so it opens
+		-- while paused, as the editor does (EDD-1).
+		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"),
 	}
 	-- « Restore recommended » and « Clear » run the Hotstrings scope owner, which
 	-- asks first and changes config.toml and the override file as one
@@ -560,8 +563,10 @@ local function build_hotstrings_rows(ctx, menu_mods)
 		-- « Je tape aussi en » and « Ne plus jamais corriger » (_shared/hotstrings/engine/language_menu.lua)
 		["hotstring_typed_languages"]     = function() return require("hotstrings.ui.menu.language_rows").typed_languages(ctx) end,
 		["hotstring_disabled_entries"]    = function() return require("hotstrings.ui.menu.language_rows").disabled_entries(ctx) end,
-		-- « Applications sans hotstrings » (hotstrings.disabled_apps)
+		-- « Applications sans hotstrings » (hotstrings.disabled_apps) and
+		-- « Applications limitées aux hotstrings personnels » (hotstrings.personal_only_apps)
 		["hotstring_disabled_apps"]       = function() return require("hotstrings.ui.menu.language_rows").disabled_apps(ctx) end,
+		["hotstring_personal_only_apps"]  = function() return require("hotstrings.ui.menu.language_rows").personal_only_apps(ctx) end,
 		-- « Langues du dictionnaire » and « Désactiver dans … » (_shared/dictionary/engine/menu_rows.lua)
 		["hotstring_dictionary_languages"] = function() return require("dictionary.menu_rows").languages(ctx) end,
 		["hotstring_categories_standard"] = function() return std_groups end,
@@ -582,6 +587,9 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	local group_builders = {
 		-- « Dictionnaire »: its two switches and its list row (dictionary/menu_rows.lua)
 		["hotstrings_dictionary"] = function() return require("dictionary.menu_rows").group(ctx, ManifestMenu) end,
+		["hotstrings_typography"] = function()
+			return require("hotstrings.ui.menu.typography_rows").group(ctx, ManifestMenu)
+		end,
 		["hotstrings_params"] = function(c)
 			local built = type(menu_mods.hotstrings.build_management) == "function"
 				and Logger.build(LOG, "hotstrings.build_management", menu_mods.hotstrings.build_management, c)
@@ -746,8 +754,18 @@ function M.generate(ctx, menu_mods, actions)
 		-- The shortcuts submodule surfaces the edit-shortcuts callback, so it gets
 		-- the actions on top of the context.
 		["shortcuts"]       = function()
-			return module_rows("shortcuts", setmetatable({ actions = actions }, { __index = ctx }))
+			-- The « Anti-veille » rows are the keep-awake module's, unchanged; the
+			-- Shortcuts menu hangs them in its keep_awake group since 2026-12-20
+			-- (maintainer). No rows, no submenu.
+			local function keep_awake_rows()
+				local rows = module_rows("keep_awake")
+				return #rows > 0 and rows or nil
+			end
+			return module_rows("shortcuts", setmetatable({ actions = actions, keep_awake_rows = keep_awake_rows },
+				{ __index = ctx }))
 		end,
+		-- What every key does now, drawn: its own window, from what the engines hold.
+		[require("settings.engine.keys").COMMAND.KEYBOARD_MAP] = function() return require("menu.ui.keyboard_map").rows() end,
 		["tap_holds"]       = function() return module_rows("tap_holds") end,
 		["gestures"]        = function() return module_rows("gestures") end,
 		-- Ergopti Studio opens the layout editor window, the same one as the
@@ -757,6 +775,15 @@ function M.generate(ctx, menu_mods, actions)
 			local row = ManifestMenu.command_row("top_level", command, {
 				-- Required on click: the window module is not loaded to draw the tray.
 				[command] = function() return require("layouts.ui.layout_manager").editor_menu_command()() end,
+			})
+			return row and { row } or {}
+		end,
+		-- The typing trainer opens its own window on the layout the app emulates.
+		[require("settings.engine.keys").COMMAND.TYPING_TRAINER] = function()
+			local command = require("settings.engine.keys").COMMAND.TYPING_TRAINER
+			local row = ManifestMenu.command_row("top_level", command, {
+				-- Required on click: the window module is not loaded to draw the tray.
+				[command] = function() return require("layouts.ui.ergotype").menu_command()() end,
 			})
 			return row and { row } or {}
 		end,
@@ -781,8 +808,24 @@ function M.generate(ctx, menu_mods, actions)
 				[require("settings.engine.keys").COMMAND.SETUP_WIZARD]        = actions.show_setup_wizard,
 				-- Self-contained: the shared edit flow reads and writes its own setting.
 				[require("settings.engine.keys").COMMAND.PROXY_OVERRIDE]      = function() require("core.network.proxy_override").run() end,
+				[require("settings.engine.keys").COMMAND.NETWORK_CONNECTIONS] = function()
+					return require("updater.adapters.update_launcher").open_page(require("updater.engine").network_document_url())
+				end,
+				[require("settings.engine.keys").LEAF.CONFIRM_QUIT]           = actions.toggle_confirm_quit,
+				[require("settings.engine.keys").LEAF.DOCK_ICON_WITH_WINDOWS] = actions.toggle_dock_icon,
 			}
-			cfg_ctx.state_getters = {}
+			-- Each macOS privacy grant with its live status and the drag panel.
+			cfg_ctx.commands[require("settings.engine.keys").COMMAND.PERMISSIONS_ASSISTANT] = function()
+				return require("onboarding.ui.permission_dialog.assistant").open()
+			end
+			cfg_ctx.state_getters = {
+				confirm_quit_enabled = function()
+					return require("core.lifecycle.engine.shutdown.quit_confirmation").get()
+				end,
+				dock_icon_with_windows_enabled = function()
+					return require("core.ui.engine.dock_icon").get()
+				end,
+			}
 			for key, value in pairs(ctx.state_getters or {}) do cfg_ctx.state_getters[key] = value end
 			-- The reading choices of the windows: each row's command and its tick
 			-- come from the choice's shared owner (core/ui/engine/webview/reading_preferences.lua).
@@ -794,15 +837,9 @@ function M.generate(ctx, menu_mods, actions)
 			-- A pause stops typing, not configuration (EDD-1, maintainer decision
 			-- 2026-11-12): every row stays live while paused, the restore, the
 			-- clear and the unused-key clean included.
-			-- The « Anti-veille » submenu hangs here since 2026-11-26 (maintainer);
-			-- its rows are the keep-awake module's, unchanged. No rows, no submenu.
-			local configuration_groups = {
-				keep_awake = function()
-					local keep_awake_rows = module_rows("keep_awake")
-					return #keep_awake_rows > 0 and keep_awake_rows or nil
-				end,
-			}
-			local rows = ManifestMenu.build("configuration_menu", "Configuration", nil, configuration_groups, cfg_ctx)
+			-- Configuration has no group: the « Anti-veille » submenu moved to the
+			-- Shortcuts menu on 2026-12-20 (maintainer).
+			local rows = ManifestMenu.build("configuration_menu", "Configuration", nil, nil, cfg_ctx)
 			if not configuration_dense(rows, true) then return {} end
 			local current_root, current_top, current_section, current_parent = configuration_source(ManifestMenu, "hs")
 			if not rawequal(root, current_root) or not rawequal(top, current_top)
@@ -1023,7 +1060,7 @@ function M.generate(ctx, menu_mods, actions)
 	-- Canonical completed-row composition then owns badge/boundary/body order.
 	-- The pill measures the rows as drawn: the hints come after the badge (the
 	-- compositions admit string titles only), so it measures their preview.
-	local ok_preview, drawn_titles = pcall(ShortcutHint.preview, rendered, ctx.script_control)
+	local ok_preview, drawn_titles = pcall(ShortcutHint.preview, rendered, ctx.script_control, reading_font)
 	if not ok_preview then
 		Logger.error(LOG, string.format("Error previewing the tray shortcut hints: %s.", tostring(drawn_titles)))
 		drawn_titles = nil
@@ -1038,8 +1075,11 @@ function M.generate(ctx, menu_mods, actions)
 		Logger.error(LOG, string.format("Error building canvas badge: %s.", tostring(badge_err)))
 	end
 
-	-- After the root compositions above, which admit string titles only.
-	ShortcutHint.decorate(rendered, ctx.script_control, ctx.updateMenu)
+	-- After the root compositions above, which admit string titles only. The
+	-- hints end on the pill's image, the title column, when it was published:
+	-- a badge that did not raise returns that width (badge_err holds it then).
+	ShortcutHint.decorate(rendered, ctx.script_control, { font = reading_font,
+		column = ok_badge and type(badge_err) == "number" and badge_err or nil })
 
 	-- Last: every title, a hint row's styled one included, takes the face.
 	if reading_font ~= nil then

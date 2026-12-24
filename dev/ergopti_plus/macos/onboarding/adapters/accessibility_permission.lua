@@ -12,7 +12,7 @@
 ---    which surfaced as a generic post-onboarding failure instead of the one
 ---    thing the user must do.
 --- 2. Distinct identity: the packaged runtime is its own application
----    (com.ergoptiplus.app.hammerspoon). A user whose onboarding was skipped
+---    (fr.ergopti.ergoptia.hammerspoon). A user whose onboarding was skipped
 ---    because config.toml already existed, e.g. from a source Hammerspoon run
 ---    that holds its own grant, was never asked for it.
 --- 3. Prompt once per refusal: requesting trust makes macOS add the entry and
@@ -192,7 +192,7 @@ function M.bundle_id()
 end
 
 --- Returns the path of the running runtime bundle. Packaged, it is the
---- Hammerspoon.app nested in ErgoptiPlus.app, which macOS lists as
+--- Hammerspoon.app nested in Ergoptia.app, which macOS lists as
 --- "Hammerspoon".
 --- @return string|nil path Nil when the running process reports none.
 --- @return string|nil detail Exact reason when path is nil.
@@ -206,10 +206,10 @@ function M.bundle_path()
 end
 
 --- Returns the app the user turns on in the Accessibility list, and adds with
---- + when it is missing. Packaged, it is ErgoptiPlus.app, the launcher that
+--- + when it is missing. Packaged, it is Ergoptia.app, the launcher that
 --- starts the runtime from inside its own bundle: a first install's grant to
 --- the "Hammerspoon" entry alone left the driver untrusted, and it started
---- once ErgoptiPlus.app was added and turned on (field report 2026-11-23).
+--- once Ergoptia.app was added and turned on (field report 2026-11-23).
 --- @return string|nil path Nil when the running process reports none.
 --- @return string|nil detail Exact reason when path is nil.
 function M.grant_app_path()

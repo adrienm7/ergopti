@@ -31,6 +31,7 @@ local M = {}
 
 local Json = require("core.text.engine.json")
 local TextUtils = require("core.text.engine.utils_core")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local quote = TextUtils.shell_quote
 
@@ -230,22 +231,22 @@ local function hmac(context, key, producer)
 		return table.concat(bytes)
 	end
 	write_bytes(pad_path, pad(0x36))
-	local inner = digest("cat " .. quote(pad_path) .. " && " .. producer)
+	local inner = digest(SystemCommands.path("cat") .. " " .. quote(pad_path) .. " && " .. producer)
 	if not inner then return nil end
 	write_bytes(pad_path, pad(0x5c) .. inner)
-	return digest("cat " .. quote(pad_path))
+	return digest(SystemCommands.path("cat") .. " " .. quote(pad_path))
 end
 
 --- The tag key: HKDF-Expand-SHA256 of key || iv with the format's info.
 local function mac_key(context, format, secret)
 	local info_path = context.private .. "/info"
 	write_bytes(info_path, format.mac_key_info .. "\1")
-	return hmac(context, secret, "cat " .. quote(info_path))
+	return hmac(context, secret, SystemCommands.path("cat") .. " " .. quote(info_path))
 end
 
 --- The HMAC of a file's first `count` bytes.
 local function tag_of(context, key, path, count)
-	return hmac(context, key, "head -c " .. string.format("%d", count) .. " " .. quote(path))
+	return hmac(context, key, SystemCommands.path("head") .. " -c " .. string.format("%d", count) .. " " .. quote(path))
 end
 
 --- Encrypts input into stage: the header, OpenSSL's envelope, then the tag.
@@ -264,7 +265,7 @@ local function seal(context, format, input, stage, envelope)
 	if not key then return "command_exited_nonzero" end
 	local header = context.private .. "/header"
 	write_bytes(header, M.header(format))
-	if not succeeded("cat " .. quote(header) .. " " .. quote(envelope) .. " > " .. quote(stage)) then
+	if not succeeded(SystemCommands.path("cat") .. " " .. quote(header) .. " " .. quote(envelope) .. " > " .. quote(stage)) then
 		return "open_failed"
 	end
 	local _, signed = read_bytes(stage, 0, 0)
@@ -290,7 +291,7 @@ local function unseal(context, format, input, stage, kind)
 		local body = size - header_bytes - format.mac_bytes
 		local cipher_bytes = body - #format.envelope_magic - format.salt_bytes
 		if cipher_bytes < format.iv_bytes or cipher_bytes % format.iv_bytes ~= 0 then return "command_exited_nonzero" end
-		line = "tail -c +" .. string.format("%d", header_bytes + 1) .. " " .. quote(input) .. " | head -c "
+		line = SystemCommands.path("tail") .. " -c +" .. string.format("%d", header_bytes + 1) .. " " .. quote(input) .. " | " .. SystemCommands.path("head") .. " -c "
 			.. string.format("%d", body) .. " | " .. quote(context.openssl)
 		for _, word in ipairs(M.openssl_words(format, "decrypt", nil, stage, context.password_file)) do
 			line = line .. " " .. quote(word)
@@ -332,7 +333,7 @@ function M.convert(format, mode, input, output, password, openssl)
 	-- OpenSSL's -pass file: reads the first line only; a line break would make
 	-- the key differ from the Windows driver's, which reads the whole password.
 	if password:find("[\r\n]") then return false, "password_line_break" end
-	local private = read_line("umask 077; mktemp -d 2>/dev/null")
+	local private = read_line("umask 077; " .. SystemCommands.path("mktemp") .. " -d 2>/dev/null")
 	if not private or private:sub(1, 1) ~= "/" then return false, "private_folder_not_created" end
 	local context = { openssl = openssl, private = private, password_file = private .. "/password" }
 	local ok, reason = false, nil
@@ -353,10 +354,10 @@ function M.convert(format, mode, input, output, password, openssl)
 		local folder = output:match("^(.*)/[^/]*$") or "."
 		local base = output:match("([^/]*)$")
 		local template = quote((folder == "" and "/" or folder) .. "/." .. base .. ".XXXXXX")
-		stage = read_line("mktemp " .. template .. " 2>/dev/null")
+		stage = read_line(SystemCommands.path("mktemp") .. " " .. template .. " 2>/dev/null")
 		if not stage or stage == "" then stage = nil reason = "open_failed" return end
 		if mode == "encrypt" then
-			envelope = read_line("mktemp " .. template .. " 2>/dev/null")
+			envelope = read_line(SystemCommands.path("mktemp") .. " " .. template .. " 2>/dev/null")
 			if not envelope or envelope == "" then envelope = nil reason = "open_failed" return end
 			reason = seal(context, format, input, stage, envelope)
 		else
@@ -374,8 +375,8 @@ function M.convert(format, mode, input, output, password, openssl)
 		end
 		-- Checked again right before the move: nothing proves a former container's password.
 		if kind == "legacy" and succeeded("test -e " .. quote(output)) then reason = "legacy_keeps_destination" return end
-		if not succeeded("chmod " .. string.format("%o", bits) .. " " .. quote(stage))
-			or not succeeded("mv -f " .. quote(stage) .. " " .. quote(output)) then
+		if not succeeded(SystemCommands.path("chmod") .. " " .. string.format("%o", bits) .. " " .. quote(stage))
+			or not succeeded(SystemCommands.path("mv") .. " -f " .. quote(stage) .. " " .. quote(output)) then
 			reason = "rename_failed"
 			return
 		end

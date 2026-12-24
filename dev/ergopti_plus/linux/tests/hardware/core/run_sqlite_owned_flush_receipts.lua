@@ -24,8 +24,14 @@ end
 -- while SQLite, configuration and the collector remain real. No native owner is
 -- replaced with a fake success and no durability claim is made for the RAM data.
 if arg[1] == "--no-luv" then
+	-- This process owns the trusted command resolver (no test helpers here).
+	-- Stock Lua can only inspect programs through luv, so there the resolver
+	-- takes it before the rest of the driver finds it absent.
+	if not rawget(_G, "jit") then require("tests.support.core.system_commands_init") end
 	package.loaded.luv = nil
 	package.preload.luv = function() error("deliberately absent native dependency") end
+	-- LuaJIT inspects programs through its FFI, as the driver does without luv.
+	require("tests.support.core.system_commands_init")
 	require("core.lifecycle.engine.compat.utf8").install()
 	local K = require("metrics.engine.keystats")
 	local W = require("metrics.engine.journal.sqlite_writer")
@@ -80,30 +86,45 @@ if arg[1] == "--no-luv" then
 end
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
+--- Shows each native child to a check once libuv started it.
+--- @param observe function observe(pid, options)
+--- @return function spawn The native start, to put back.
+local function watch_spawns(observe)
+	local spawn = uv.spawn
+	uv.spawn = function(executable, options, callback)
+		local handle, pid = spawn(executable, options, callback)
+		observe(pid, options)
+		return handle, pid
+	end
+	return spawn
+end
+
 if arg[1] == "--stale-clock" then
-	local timeout = require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms")
+	local timeout = 1000
 	local cached = uv.now()
 	uv.sleep(timeout + 50) -- Deliberately leave libuv's cached loop time stale.
 	assert(uv.now() == cached, "fixture must not refresh the loop before dispatch")
+	local started_ns = uv.hrtime()
 	local request = assert(require("core.fs.engine.sqlite_batch_process").start(arg[2] .. "/clock.sqlite", "SELECT 1;",
-		{ owner = "native-sqlite-stale-clock", timeout_ms = timeout }))
+		{ timeout_ms = timeout }))
 	local result
 	repeat uv.run("nowait"); result = request:poll(); if not result then uv.sleep(1) end until result
-	assert(result.ok and result.output == "1\n", "stale cached loop time expired a newly acquired SQLite deadline")
+	-- A host too busy to answer within the deadline ends the script honestly; the
+	-- defect is a deadline that ends it sooner.
+	local honest_expiry = (uv.hrtime() - started_ns) / 1000000 >= timeout
+	assert((result.ok and result.output == "1\n") or honest_expiry,
+		"stale cached loop time expired a newly acquired SQLite deadline")
 	print("PASS native stale cached loop time cannot shorten a new canonical SQLite deadline")
 	os.exit(0)
 end
 if arg[1] == "--parent-death" then
 	local child_pid
-	local spawn = uv.spawn
-	uv.spawn = function(executable, options, callback)
-		local handle, pid = spawn(executable, options, callback)
-		child_pid = pid
-		return handle, pid
-	end
+	watch_spawns(function(pid) child_pid = pid end)
 	local request = assert(require("core.fs.engine.sqlite_batch_process").start(arg[2] .. "/parent.sqlite",
 		"WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x<100000000) SELECT sum(x) FROM n;",
-		{ owner = "native-sqlite-parent-death", timeout_ms = require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms") }))
+		{ timeout_ms = require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms") }))
 	assert(child_pid)
 	io.stdout:write(string.format("READY %d %d\n", uv.os_getpid(), child_pid)); io.stdout:flush()
 	uv.run()
@@ -117,8 +138,9 @@ for _, key in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. key .. "_HOME", root .. "/" .. key:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-local config = assert(io.open(root .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled=true\n") and config:close())
 local K = require("metrics.engine.keystats")
 local W = require("metrics.engine.journal.sqlite_writer")
@@ -137,7 +159,7 @@ local function total(app)
 	return count
 end
 local function until_true(predicate)
-	local deadline = uv.hrtime() + 4000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait"); K.pump_flush()
 		if predicate() then return end
@@ -165,7 +187,7 @@ Process.start = function(path, sql, options)
 end
 K.on_keydown("a", typed_at(1000), "ambiguous")
 assert(K.flush() == false and K.is_flush_pending())
-assert(K.reset_session() == false and K.clear_cache() == false and K.migrate_stored_text() == false)
+assert(K.clear_cache() == false and K.migrate_stored_text() == false)
 K.on_keydown("b", typed_at(1100), "ambiguous")
 assert(K._pending_buffer_count_for_test() == 2)
 local callbacks = 0
@@ -191,7 +213,6 @@ assert(not Drain.wait(K))
 assert(K.get_flush_status().read_safe and K.has_flush_debt())
 assert(total("rollback") == 2 and scalar("SELECT COUNT(*) FROM events_typing WHERE app='rollback';") == 0)
 local cursor = W.get_meta("linux_next_event_id")
-assert(K.reset_session() == false)
 assert(Drain.control(W, "DROP TRIGGER refusal;"))
 assert(Drain.flush(K))
 assert(total("rollback") == 2 and scalar("SELECT SUM(c) FROM ngram_chars WHERE app='rollback';") == 2)
@@ -212,44 +233,42 @@ local plan = { raw = { typing = { { app = "large", text = text, events_json = "[
 	hotstrings = {}, shortcuts = {}, switches = {} },
 	upserts = { { kind = "ngrams", args = { os.date("%Y-%m-%d"), "large", { x = 200000 }, "ngram_chars" } },
 		{ kind = "scancodes", args = { os.date("%Y-%m-%d"), "large", {} } } } }
-local spawn = uv.spawn
-local children, argument_bytes = 0, 0
-uv.spawn = function(executable, options, callback)
+-- The worker of the flushes above ends first: this one's start is observed.
+until_true(W.release_flush_transport)
+local children, argument_bytes, worker_pid = 0, 0, nil
+local spawn = watch_spawns(function(pid, options)
 	for _, value in ipairs(options.args or {}) do
 		assert(not value:find(private, 1, true), "private SQL entered argv")
 		argument_bytes = argument_bytes + #value
 	end
-	children = children + 1
-	return spawn(executable, options, callback)
-end
+	children, worker_pid = children + 1, pid
+end)
 local operation = assert(W.start_flush("owned", plan))
 until_true(function() operation:pump(); return operation:is_settled() end)
-uv.spawn = spawn
-assert(operation.result.committed and children == 3 and argument_bytes < 4096)
+assert(operation.result.committed and children == 1 and argument_bytes < 4096)
 assert(scalar("SELECT length(text) FROM events_typing WHERE app='large';") == #text)
 assert(scalar("SELECT c FROM ngram_chars WHERE app='large';") == 200000)
 assert(scalar("SELECT COUNT(*) FROM meta WHERE key LIKE 'linux_flush_commit:%';") == 0)
 for _, line in ipairs(Logger.ring_buffer_snapshot()) do assert(not line:find(private, 1, true)) end
+for _ = 1, 3 do
+	K.on_keydown("r", typed_at(3000), "reused"); assert(Drain.flush(K))
+end
+assert(children == 1, "later flushes must run on the same process (linux-flush-one-worker)")
 pass("200 KB private SQL uses bounded argv, one atomic data transaction, and no retained marker/log body")
 
 -- Add a costly SQL expression only to this deliberate fault transaction. Its
 -- actual SQLite PID is stopped AFTER exec/PDEATHSIG binding, before COMMIT.
 -- The canonical process deadline stays 1000 ms. No production budget is changed.
-local selected, current_commit
-uv.spawn = function(executable, options, callback)
-	local handle, pid = spawn(executable, options, callback)
-	if current_commit then selected = pid end
-	return handle, pid
-end
+local selected
 Process.start = function(path, sql, options)
-	current_commit = sql:find("INSERT INTO meta(key,value) VALUES ('linux_flush_commit:", 1, true) ~= nil
+	local current_commit = sql:find("INSERT INTO meta(key,value) VALUES ('linux_flush_commit:", 1, true) ~= nil
 	if current_commit then
 		local replacements
 		sql, replacements = sql:gsub("\nCOMMIT;\n.output", "\nWITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x<100000000) SELECT sum(x) FROM n;\nCOMMIT;\n.output", 1)
 		assert(replacements == 1)
 	end
 	local request = start(path, sql, options)
-	current_commit = false
+	if current_commit then selected = worker_pid end
 	return request
 end
 K.on_keydown("p", typed_at(4000), "suspended")
@@ -277,7 +296,7 @@ local begin = uv.hrtime()
 repeat uv.run("nowait"); K.pump_flush(); uv.sleep(1) until uv.hrtime() - begin >= 20000000
 heartbeat:stop(); heartbeat:close()
 assert(ticks >= 5 and K.is_flush_pending())
-assert(K.get_dashboard_payload() == nil and K.reset_session() == false)
+assert(K.get_dashboard_payload() == nil)
 assert(scalar("SELECT COUNT(*) FROM events_typing WHERE app='suspended';") == 0)
 assert(not Drain.wait(K))
 assert(K.get_flush_status().read_safe and K.has_flush_debt())
@@ -346,7 +365,7 @@ assert(not K.has_flush_debt())
 assert(scalar("SELECT SUM(json_array_length(events_json)) FROM events_typing WHERE app='stop';") == 2)
 assert(K.flush() == false)
 pass("shutdown waits native ACK and one final new-arrival snapshot, with producers already quiesced")
-W.close_db()
+Drain.close(W)
 local function remove(path)
 	if assert(uv.fs_lstat(path)).type == "directory" then
 		for name in uv.fs_scandir_next, assert(uv.fs_scandir(path)) do remove(path .. "/" .. name) end

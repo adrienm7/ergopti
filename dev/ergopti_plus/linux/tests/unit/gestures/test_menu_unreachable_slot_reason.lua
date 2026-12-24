@@ -61,3 +61,33 @@ helpers.describe("gesture slot the touchpad cannot express (gesture-row-short-re
 		helpers.assert_eq(greyed.tooltip, reason, "the whole reason stays reachable")
 	end)
 end)
+
+-- Field report 2026-12-19: every two-finger row was editable while the desktop
+-- scrolled or right-clicked on the same touches.
+helpers.describe("a two-finger gesture row the desktop owns (two-finger-held)", function()
+	helpers.it("is greyed with its reason and still shows the stored binding", function()
+		local i18n = require("core.i18n.engine.i18n")
+		local reason = i18n.get("platform_reason.linux_desktop_owns_two_finger_gestures")
+		local head = reason:match("^([^:：]+)[:：]")
+		helpers.assert_type(head, "string", "the reason opens with a head before its colon")
+		head = head:gsub("%s+$", "")
+		local gestures = fake_gestures()
+		gestures.DEFAULT_GESTURES = { tap_2 = "none", swipe_2_up = "none", tap_3 = "none" }
+		gestures.touchpad = function() return { max_fingers = 5 } end
+		gestures.get_action = function(slot) return slot == "swipe_2_up" and "tab_next" or "none" end
+		gestures.get_action_label = function(action) return "action " .. action end
+		local built = require("gestures.ui.menu.gestures").build({ gestures = gestures, state_getters = {} })
+		helpers.assert_type(built, "table", "the Gestures menu builds")
+		local rows = {}
+		for _, row in ipairs(flatten(built.submenu, {})) do
+			if type(row.title) == "string" then rows[row.title] = row end
+		end
+		for _, title in ipairs({ "slot swipe_2_up → action tab_next — " .. head, "slot tap_2 → action none — " .. head }) do
+			helpers.assert_type(rows[title], "table", title)
+			helpers.assert_true(rows[title].disabled == true, "greyed: " .. title)
+			helpers.assert_eq(rows[title].tooltip, reason, "the whole reason stays reachable")
+		end
+		helpers.assert_type(rows["slot tap_3 → action none"], "table", "a three-finger row stays editable")
+		helpers.assert_true(rows["slot tap_3 → action none"].disabled ~= true)
+	end)
+end)

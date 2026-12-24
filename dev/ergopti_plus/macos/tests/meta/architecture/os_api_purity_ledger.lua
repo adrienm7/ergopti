@@ -55,17 +55,17 @@ return {
 			["layouts/engine/input_sources.lua"] = 13,
 			["layouts/engine/layout.lua"] = 2,
 			["layouts/engine/registry/emulation.lua"] = 4,
-			["layouts/engine/registry/install.lua"] = 6,
+			["layouts/engine/registry/install.lua"] = 4,
 			["layouts/engine/registry/sources_cache.lua"] = 1,
 			["metrics/engine/aggregator/sql.lua"] = 2,
-			["metrics/engine/context_tracker.lua"] = 25,
+			["metrics/engine/context_tracker.lua"] = 23,
 			["metrics/engine/reader/export.lua"] = 4,
 			["metrics/engine/init.lua"] = 37,
 			["metrics/engine/journal/log_manager.lua"] = 12,
 			["metrics/engine/journal/rotation.lua"] = 2,
 			["metrics/engine/reader/sqlite_reader.lua"] = 2,
 			["metrics/engine/journal/sqlite_writer.lua"] = 3,
-			["metrics/engine/system/watchers.lua"] = 29,
+			["metrics/engine/system/watchers.lua"] = 28,
 			["shortcuts/engine/actions/apps.lua"] = 7,
 			["shortcuts/engine/actions/screenshot_save.lua"] = 3,
 			["shortcuts/engine/actions/system.lua"] = 24,
@@ -115,7 +115,6 @@ return {
 			["ai/engine/local_servers/mlx_deps_checker.lua"] = 1,
 			["ai/engine/ollama/install_error_messages.lua"] = 1,
 			["core/i18n/engine/locale.lua"] = 1,
-			["core/lifecycle/engine/driver_control.lua"] = 1,
 			["core/logger/engine/logger.lua"] = 2,
 			["core/network/engine/vscode_bridge.lua"] = 3,
 			["hotstrings/engine/catalogue/personal_hotstrings.lua"] = 1,
@@ -156,7 +155,7 @@ return {
 			["core/ui/ui/builder.lua"] = 19,
 			["core/ui/ui/tooltip/hotstring.lua"] = 7,
 			["core/ui/ui/tooltip/llm.lua"] = 26,
-			["core/ui/ui/tooltip/renderer.lua"] = 15,
+			["core/ui/ui/tooltip/renderer.lua"] = 14,
 			["diagnostics/ui/console_window.lua"] = 2,
 			["diagnostics/ui/error_dialog.lua"] = 6,
 			["diagnostics/ui/field_check/init.lua"] = 1,
@@ -189,6 +188,8 @@ return {
 			["metrics/ui/metrics_typing/init.lua"] = 5,
 			["onboarding/ui/init.lua"] = 5,
 			["onboarding/ui/permission_dialog/init.lua"] = 3,
+			-- The assistant's script bridge, as the dialog beside it.
+			["onboarding/ui/permission_dialog/assistant.lua"] = 1,
 			["updater/ui/update_check.lua"] = 2,
 			["keyboard/ui/virtual_hid_update.lua"] = 1,
 			["metrics/ui/wpm/shared.lua"] = 1,
@@ -214,9 +215,10 @@ return {
 		},
 	},
 	["init.lua"] = {
-		-- 28 line(s) in 1 file(s) on 2026-11-22.
+		-- 25 line(s) in 1 file(s) on 2026-12-20: the boot deferrals moved to
+		-- TimerScheduler.after.
 		hs = {
-			["init.lua"] = 28,
+			["init.lua"] = 25,
 		},
 		-- 1 line(s) in 1 file(s) on 2026-11-22.
 		io_os = {

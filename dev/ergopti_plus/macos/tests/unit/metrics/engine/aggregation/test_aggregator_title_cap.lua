@@ -3,7 +3,7 @@
 --- Title cap is enforced after all new window durations are credited.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/static/ergopti_plus/macos', root .. '/static/ergopti_plus/_shared'
+ local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/_shared'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
@@ -80,7 +80,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-title-cap-') as tmp:
 print('PASS: title cap follows insertion')
 ]]
   local lua = os.getenv('LUA') or arg[-1]
-  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. '../../..') .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' ' .. quote(case) .. ' 2>&1'
+  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' ' .. quote(case) .. ' 2>&1'
   local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
   helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS: title cap follows insertion\n')
  end)

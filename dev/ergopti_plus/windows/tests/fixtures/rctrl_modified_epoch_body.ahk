@@ -9,7 +9,7 @@ global TEXT_SENDER_SEND_LEVEL := 0
 global HSE_ArrowResetsWord := true, HSE_ShortcutResetsWord := true, HSE_TapHoldResetsWord := true
 global _RMP := {Mode: A_Args[1], Key: A_Args[3], Window: 0, Edit: 0, Payloads: [], Finishes: [], Interrupts: 0,
 	Done: false, InterruptDone: false, Failure: 0, InitialEpoch: _TH_SyntheticEpoch, RetiredEpoch: -1}
-global _AHK_SendInput := _RMP_Send
+global _AHK_SendBatch := _RMP_Send
 _RMP_Require(Condition, Message) {
 	if !Condition
 		throw Error(Message)
@@ -33,7 +33,7 @@ LoggerDebug(Tag, Message, Args*) {
 	_RMP_Require(!A_IsCritical, "The native lifecycle timer must interrupt only the actual post-send finish boundary")
 	SetTimer(_RMP_Interrupt, -1)
 	Started := A_TickCount
-	while !_RMP.InterruptDone && A_TickCount - Started < 2000
+	while !_RMP.InterruptDone && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	_RMP_Require(_RMP.InterruptDone, "The reached logger callout must settle its independent native lifecycle timer")
 }
@@ -89,13 +89,13 @@ _RMP_Main() {
 	try {
 		_RMP.Window.Show()
 		WinActivate("ahk_id " . _RMP.Window.Hwnd)
-		_RMP_Require(WinWaitActive("ahk_id " . _RMP.Window.Hwnd, , 2), "The exact private native receiver must become foreground")
+		_RMP_Require(WinWaitActive("ahk_id " . _RMP.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact private native receiver must become foreground")
 		_RMP.Edit.Focus()
 		SendMessage(0xB1, 0, 0, _RMP.Edit.Hwnd)
 		_RMP_Target()
 		SetTimer(_RMP_RunProducer, -1)
 		Started := A_TickCount
-		while !_RMP.Done && A_TickCount - Started < 4000
+		while !_RMP.Done && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		if IsObject(_RMP.Failure)
 			throw _RMP.Failure

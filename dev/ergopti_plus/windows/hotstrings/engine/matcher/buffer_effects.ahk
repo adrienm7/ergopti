@@ -51,10 +51,10 @@ global HS_BUFFER_NEUTRAL_PAYLOAD := "i)^\{(?:Volume_Up|Volume_Down|Volume_Mute)(
 ; instead of being mistaken for a plain deletion.
 global HS_BUFFER_BACKSPACE_PAYLOAD := "i)^\{BackSpace(?:\s+(\d+))?\}$"
 
-; One keystroke as TextPressKey and ActionLayer spell it: an optional {Blind},
-; an optional AltGr prefix (<^>!), the modifier symbols, then one braced key
+; One keystroke as TextPressKey and ActionLayer spell it: an optional {Blind}
+; (with the modifiers it lifts), an optional AltGr prefix (<^>!), the modifier symbols, then one braced key
 ; with an optional count. Captures: 1 the AltGr prefix, 2 the modifiers, 3 the key.
-global HS_BUFFER_KEYSTROKE_PAYLOAD := "i)^(?:\{Blind\})?(<\^>!)?([\^!+#]*)\{(\w+)(?:\s+\d+)?\}$"
+global HS_BUFFER_KEYSTROKE_PAYLOAD := "i)^(?:\{Blind[\^!+#]*\})?(<\^>!)?([\^!+#]*)\{(\w+)(?:\s+\d+)?\}$"
 
 
 
@@ -131,6 +131,8 @@ HS_ApplyEventWordReset(Key, Reason, AtLineStart := false) {
 	if IsSet(_PrefixRevokeIncompleteFragments)
 		_PrefixRevokeIncompleteFragments()
 	if !HSE_WordResetFlagCurrent(Key) {
+		if IsSet(HotstringReminder_CaretMoved)
+			HotstringReminder_CaretMoved()
 		if LoggerIsDebugEnabled()
 			LoggerDebug("HotstringBuffers", "{1}: hotstrings.{2} is off — the word stays open.", Reason, Key)
 		return false
@@ -224,14 +226,16 @@ HS_CommitSyntheticEffect(Payload, SendFailed := false) {
 	; the word without promising where the next one begins.
 	KnownBoundary := !SendFailed && !IncompleteContext
 		&& !HS_SyntheticBackspaceLeavesBoundaryUnknown(Payload)
+	WordCaret := SendFailed ? "gone" : !InStr(Payload, "{BackSpace") && !InStr(Payload, "{BS") ? "unsure"
+		: KnownBoundary ? "word_deleted" : "gone"
 	if IsSet(_PrefixCommitInputContext) {
-		PrefixCommit := _PrefixCommitInputContext(0, KnownBoundary)
+		PrefixCommit := _PrefixCommitInputContext(0, KnownBoundary, , WordCaret)
 		NeedsLegacyPrefixReset := false
 	} else {
 		; Engine-only/unit harness fallback. Production always has the paired
 		; commit above, so no user-reachable path publishes one buffer first.
 		if IsSet(HSE_FeedReset)
-			HSE_FeedReset(KnownBoundary, true)
+			HSE_FeedReset(KnownBoundary, true, , WordCaret)
 		PrefixCommit := 0
 		NeedsLegacyPrefixReset := IsSet(_ResetPrefixBuffer)
 	}

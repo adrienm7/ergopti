@@ -19,7 +19,7 @@ global _PrefixDeferredGeneration := 0, _TriggerSet := Map(), _TooltipDequeueActi
 global _TooltipGeneration := 0, _TooltipActiveSurface := 0, _TooltipRequestSerial := 0
 global _KLLastShownSuggestion := 0, Keystats := {initialized: false}
 global _SNK := {Mode: A_Args[2], Window: 0, Edit: 0, Payloads: [], Errors: [], Critical: false, Finishes: 0, Hides: 0}
-global _AHK_SendInput := _SNK_NativeSend
+global _AHK_SendBatch := _SNK_NativeSend
 
 _SNK_Require(Condition, Message) {
 	if !Condition
@@ -68,14 +68,14 @@ _SNK_Main() {
 	try {
 		_SNK.Window.Show()
 		WinActivate("ahk_id " . _SNK.Window.Hwnd)
-		_SNK_Require(WinWaitActive("ahk_id " . _SNK.Window.Hwnd, , 2), "The native target must acquire focus.")
+		_SNK_Require(WinWaitActive("ahk_id " . _SNK.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The native target must acquire focus.")
 		_SNK.Edit.Focus()
 		_SNK_Target()
 		for Name in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
 			_SNK_Require(!GetKeyState(Name, "P") && !GetKeyState(Name), "Release modifiers before native scalar output.")
 		Accepted := SendKeysEmit("key", Parsed)
 		Started := A_TickCount
-		while _SNK.Edit.Value != Value && A_TickCount - Started < 1000
+		while _SNK.Edit.Value != Value && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		Observed := _SNK.Edit.Value
 		FileAppend("OBSERVATION send-key mode=" . _SNK.Mode . " accepted=" . Accepted

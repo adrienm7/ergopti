@@ -8,7 +8,7 @@
 --- to provide a single config surface for the daemon and the menu.
 ---
 --- WHAT CHANGED AND WHY:
---- The two sources used to be mutually exclusive: if ~/.config/ergopti/hotstrings
+--- The two sources used to be mutually exclusive: if ~/.config/<app folder>/hotstrings
 --- existed, the bundled packs were never read at all — so creating a single
 --- personal file HID all five shared categories. They are merged now, with the
 --- user's copy of a category replacing the bundled one by file stem, which is
@@ -48,6 +48,7 @@ local Languages = require("hotstrings.engine.languages")
 local BulkScope = require("hotstrings.engine.bulk_scope")
 local ChoiceCatalogue = require("hotstrings.engine.choice_catalogue")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
+local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 local PersonalAdoption = require("settings.engine.preferences.personal_file_adoption")
 local ManifestReader = require("menu.engine.manifest_reader")
 local Preferences = require("hotstrings.engine.matcher.preferences")
@@ -55,6 +56,7 @@ local KEY = require("settings.engine.keys").KEY
 local NativePath = require("core.fs.engine.native_path")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigKeys = require("settings.engine.keys")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.catalogue.config"
 local _personal_sources = {}
@@ -570,7 +572,7 @@ local function save_overrides(overrides, previous, current)
 	-- creating an empty override file. Preparation already checked its source.
 	if #rows == 0 and source.status == "absent" then return true end
 	local config_dir = override_config_dir()
-	if not Shell.run("mkdir -p " .. Shell.quote(config_dir) .. " 2>/dev/null") then
+	if not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(config_dir) .. " 2>/dev/null") then
 		Logger.error(LOG, "Cannot create '%s' — overrides were not changed.", config_dir)
 		return false
 	end
@@ -1883,7 +1885,7 @@ local function commit_choices(changes, label)
 			end
 		end
 		local directory = NativePath.dirname(config_file())
-		if source.status == "absent" and not Shell.run("mkdir -p " .. Shell.quote(directory) .. " 2>/dev/null") then
+		if source.status == "absent" and not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(directory) .. " 2>/dev/null") then
 			return false, "the configuration folder cannot be created"
 		end
 		_choices = candidate
@@ -2725,6 +2727,26 @@ end
 -- ======= 7/ Queries ======================
 -- =========================================
 -- =========================================
+
+--- The live hotstrings as the palette lists them (_shared/hotstrings/engine/
+--- palette/catalogue.lua): only the enabled ones, each with what it types.
+--- @return table Array of { trigger, output, group, section, is_private, personal, kind, record }.
+function M.palette_mappings()
+	local list = {}
+	for _, mapping in ipairs(_live_mappings) do
+		local kind = "text"
+		if mapping.action ~= nil or mapping.workflow ~= nil then kind = "action"
+		elseif mapping.template == true then kind = "template"
+		elseif mapping.has_key_tokens == true then kind = "keys" end
+		list[#list + 1] = {
+			trigger = mapping.trigger, output = mapping.replacement, group = mapping.group,
+			section = mapping.section, is_private = mapping.is_private == true,
+			personal = mapping.group == PERSONAL_CATEGORY or mapping.personal_source ~= nil,
+			kind = kind, record = mapping,
+		}
+	end
+	return list
+end
 
 function M.mapping_count() return #_mappings end
 function M.parse_error_count() return _parse_errors end

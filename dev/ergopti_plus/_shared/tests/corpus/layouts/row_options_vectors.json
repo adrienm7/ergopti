@@ -1,5 +1,5 @@
 {
-	"_comment": "Number-row option outcomes in Windows terms: a press is the scan code of a key with the modifiers down; types is what it types. Written by hand from the Windows behaviour (docs/design/layout-option-emulation.md, section 1): base and Shift of keys SC002-SC00B (and SC029, SC00C, SC00D with the edges option) trade places, AltGr and the shortcut maps stay the layout's own, a refused choice changes nothing.",
+	"_comment": "Number-row option outcomes in Windows terms: a press is the scan code of a key with the modifiers down; types is what it types. Written by hand from the Windows behaviour (packages/layout/editor/docs/layout-option-emulation.md, section 1): base and Shift of keys SC002-SC00B (and SC029, SC00C, SC00D with the edges option) trade places, AltGr and the shortcut maps stay the layout's own, a refused choice changes nothing.",
 	"cases": [
 		{
 			"id": "azerty_native",
@@ -47,7 +47,7 @@
 				["shift SC003", "é"],
 				["SC00B", "0"],
 				["shift SC00B", "à"],
-				["altgr SC003", "~"],
+				["altgr SC003,SC039", "~"],
 				["SC029", "²"]
 			],
 			"sends": [

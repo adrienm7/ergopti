@@ -14,7 +14,7 @@ import uuid
 
 
 HARDWARE = Path(__file__).resolve().parent.parent
-ROOT = HARDWARE.parents[4]
+ROOT = HARDWARE.parents[5]
 CASES = ["property-created", "property-modified", "property-deleted"]
 FAMILY_SHA = "dd865765ac403f7b1522b3ad7b2b54a92b3c2d243b86e50945c5c18038048562"
 FAMILY = HARDWARE / "core/native_fixture_family.py"

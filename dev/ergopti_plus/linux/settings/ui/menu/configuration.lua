@@ -16,8 +16,6 @@ local ParentSource = require("menu.engine.frames.parent_source")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
-local _build_keep_awake = require("menu.ui.builder.keep_awake").build
-
 local _fill = require("menu.ui.builder.dialogs")._fill
 local show_error = require("menu.ui.builder.dialogs").show_error
 
@@ -129,9 +127,29 @@ local function _build_configuration(ctx)
 		[require("settings.engine.keys").COMMAND.SETUP_WIZARD] = call_ctx("on_show_setup_wizard"),
 		-- Self-contained: the shared edit flow reads and writes its own setting.
 		[require("settings.engine.keys").COMMAND.PROXY_OVERRIDE] = function() require("core.network.proxy_override").run() end,
+		[require("settings.engine.keys").COMMAND.NETWORK_CONNECTIONS] = function()
+			local url = require("updater.engine.manager").network_document_url()
+			local Shell = require("core.process.adapters.shell_runner")
+			if not Shell.has_command("xdg-open") then
+				Logger.error(LOG, "No xdg-open: the list of network connections is at %s.", url)
+				show_error(url, i18n_safe("menu.configuration.network_connections"))
+				return
+			end
+			Logger.info(LOG, "Opening the list of network connections: %s", url)
+			local SystemCommands = require("core.process.engine.system_commands")
+			if Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(url) .. " >/dev/null 2>&1 &") ~= true then
+				Logger.error(LOG, "xdg-open could not be started for %s.", url)
+				show_error(url, i18n_safe("menu.configuration.network_connections"))
+			end
+		end,
+		[require("settings.engine.keys").LEAF.CONFIRM_QUIT] = call_ctx("on_toggle_confirm_quit"),
 	}
 
-	render_ctx.state_getters = {}
+	render_ctx.state_getters = {
+		confirm_quit_enabled = function()
+			return require("core.lifecycle.engine.shutdown.quit_confirmation").get()
+		end,
+	}
 	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end
 	-- The reading choices of the windows: each row's command and its tick come
 	-- from the choice's shared owner (core/ui/engine/webview/reading_preferences.lua).
@@ -152,10 +170,9 @@ local function _build_configuration(ctx)
 		end
 		render_ctx.state_getters[preference.path] = function() return require(preference.module).get() end
 	end
-	-- The « Anti-veille » submenu hangs here since 2026-11-26 (maintainer);
-	-- its rows are the keep-awake part's, unchanged.
-	local configuration_groups = { keep_awake = function() return _build_keep_awake() end }
-	local rows = ManifestMenu.build("configuration_menu", "Configuration", nil, configuration_groups, render_ctx)
+	-- Configuration has no group: the « Anti-veille » submenu moved to the
+	-- Shortcuts menu on 2026-12-20 (maintainer).
+	local rows = ManifestMenu.build("configuration_menu", "Configuration", nil, nil, render_ctx)
 	if not configuration_dense(rows, true) then return nil end
 	local current_root, current_top, current_section, current_parent = configuration_source(ManifestMenu, "linux")
 	if not rawequal(root, current_root) or not rawequal(top, current_top)

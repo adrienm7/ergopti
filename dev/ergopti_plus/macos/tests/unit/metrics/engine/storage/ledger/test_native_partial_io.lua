@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 if arg and arg[0] and arg[0]:match("test_native_partial_io%.lua$") then
-	local driver = assert(arg[3]) .. "/static/ergopti_plus/macos"
+	local driver = assert(arg[3]) .. "/apps/ergoptia/src/macos"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. package.path
 	require("tests.support.keystats.ledger_native_process")(); return
 end
@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-ledger-partial-") as temporary:
     (device/"device.json").write_text(json.dumps({"device_id":"device","host_signature":"fixture-host-identity"}))
     with sqlite3.connect(database) as db:
         for name in ("schema.sql","media_schema.sql"):
-            db.executescript((root/"static/ergopti_plus/_shared/metrics/data/db"/name).read_text())
+            db.executescript((root/"apps/ergoptia/src/_shared/metrics/data/db"/name).read_text())
         db.execute("INSERT OR REPLACE INTO meta VALUES('local_data_sql_outbox',?)",(batch,))
     def run(phase):
         os.environ["ERGOPTI_LEDGER_IO_PHASE"]=phase
@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-ledger-partial-") as temporary:
     if case=="cache_loss":
         assert result["events"]==101 and result["cursor"]==123 and result["timers"]==1,result
     with sqlite3.connect(":memory:") as db:
-        db.executescript((root/"static/ergopti_plus/_shared/metrics/data/db/schema.sql").read_text())
+        db.executescript((root/"apps/ergoptia/src/_shared/metrics/data/db/schema.sql").read_text())
         db.executescript(ledger.read_text())
         assert db.execute("SELECT COUNT(*) FROM events_system").fetchone()[0]==101
     assert resource.getrlimit(resource.RLIMIT_FSIZE)==limits,"parent limits changed"
@@ -77,7 +77,7 @@ print("PASS: actual ledger short write "+case)
 	local executable = os.getenv("LUA") or arg[-1]
 	assert(type(executable) == "string" and executable ~= "", "actual suite Lua executable required")
 	local case = cache_loss and "cache_loss" or "retry"
-	local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. "../../..")
+	local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP)
 		.. " " .. quote(executable) .. " " .. quote(source) .. " " .. quote(case) .. " 2>&1"
 	local pipe = assert(io.popen(command, "r"))
 	local output = assert(pipe:read("*a"))

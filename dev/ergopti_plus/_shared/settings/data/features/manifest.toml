@@ -58,7 +58,7 @@
 #                               Karabiner generator's state fields and remap
 #                               facade callers, and the source signatures of
 #                               requirements.toml) and fails on any difference;
-#                               docs/design/feature-requirements.md is the
+#                               {ergoptia.docs}/design/feature-requirements.md is the
 #                               generated table.
 #       family                  Required. "feature" changes the keyboard or the
 #                               behaviour: its default is neutral (false, "none",
@@ -168,7 +168,7 @@ platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.magic_key"
 platforms = ["ahk", "hs", "linux"]
 
-# Ergopti extension: static/layouts/registry/ergopti/hotstrings/suffixes_a.toml.
+# Ergopti extension: packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml.
 [sections.hotstrings.french_distancesreduction]
 description_key = "menu.hotstrings.distances_reduction"
 platforms = ["ahk", "hs", "linux"]
@@ -191,9 +191,14 @@ platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.personal"
 platforms = ["ahk", "hs", "linux"]
 
-# The offline dictionary layer: docs/design/dictionary-autocorrect.md.
+# The offline dictionary layer: {ergoptia.docs}/design/dictionary-autocorrect.md.
 [sections.hotstrings.dictionary]
 description_key = "menu.hotstrings.dictionary"
+platforms = ["ahk", "hs", "linux"]
+
+# Typography while typing: design page typography.md.
+[sections.hotstrings.typography]
+description_key = "menu.hotstrings.typography"
 platforms = ["ahk", "hs", "linux"]
 
 
@@ -295,10 +300,10 @@ description_key = "menu.shortcuts.keyboard"
 platforms = ["ahk"]
 reason_key = "platform_reason.shortcut_settings_are_stored_per_driver"
 
+# One switch per part the personal file registers, on the three drivers since
+# 2026-12-20 (Windows' RegisterPersonalFeature, shortcuts/engine/personal_features.lua).
 [sections.shortcuts.personal]
 description_key = "menu.shortcuts.personal"
-platforms = ["ahk"]
-reason_key = "platform_reason.personal_shortcut_switches_are_windows"
 
 [sections.shortcuts.script_control]
 description_key = "menu.shortcuts.script_control"
@@ -318,7 +323,11 @@ platforms = ["ahk", "hs", "linux"]
 [sections.shortcuts.caps_word]
 description_key = "menu.caps_word.auto_off"
 platforms = ["ahk", "hs", "linux"]
-subsections = ["pointer"]
+subsections = ["keys", "pointer"]
+
+[sections.shortcuts.caps_word.keys]
+description_key = "menu.caps_word.keys_header"
+platforms = ["ahk", "hs", "linux"]
 
 [sections.shortcuts.caps_word.pointer]
 description_key = "menu.caps_word.pointer_header"
@@ -440,6 +449,34 @@ enum_values = ["default", "wide"]
 description_key = "menu.configuration.reading_spacing"
 platforms = ["ahk", "hs", "linux"]
 
+# Whether the menu's Quit row asks first (Configuration menu). Off by default: a
+# row that names its action is the decision (maintainer, 2026-12-20), and the
+# next start undoes a quit. Only that row asks: the shortcut and gesture action,
+# a logoff, a shutdown, an update, a reload and a second launch never do.
+[[features.script]]
+id = "confirm_quit"
+requires = { macos = [], linux = [], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.configuration.confirm_quit"
+platforms = ["ahk", "hs", "linux"]
+
+# Whether the app has a Dock icon while one of its windows is open (Configuration
+# menu). Off by default: the app lives in the menu bar. macOS only, to be tried
+# on a real Mac before it is recommended.
+[[features.script]]
+id = "dock_icon_with_windows"
+requires = { macos = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.configuration.dock_icon_with_windows"
+platforms = ["hs"]
+reason_key = "platform_reason.dock_icon_is_macos"
+
 # "auto" reads the AltGr family from the layout; true and false force it when
 # that probe is wrong. It is a parameter, not an activation: it tells the driver
 # which key the layout's AltGr is and changes no input by itself, so an empty
@@ -462,6 +499,22 @@ requires = { windows = [] }
 # réassignent AltGr à une autre touche virtuelle — une notion de pilote clavier
 # Windows (HKL, MapVirtualKeyExW, VK_RMENU) sans équivalent ailleurs.
 reason_key = "platform_reason.alt_gr_is_kana_remap"
+
+# A reload prepares the next driver beside the running one, which serves the keys
+# meanwhile (the reload hand-over's design note). No menu row: off until the
+# reports of a real PC show no lost save, no stuck key and no second hook, then on
+# for everybody. macOS reloads inside one process and Linux grabs the keyboard for
+# one daemon, so neither has a second driver to prepare.
+[[features.script]]
+id = "prepared_reload"
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.script.prepared_reload"
+platforms = ["ahk"]
+requires = { windows = [] }
+reason_key = "platform_reason.prepared_reload_is_windows"
 
 
 
@@ -668,6 +721,25 @@ type = "number"
 preset_values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 description_key = "menu.hotstrings.cascade_max_arrows"
 
+# What happens when the user types by hand a text an active hotstring produces
+# (« c'était » although « ct★ » exists): nothing, a bubble that names the
+# trigger, or the bubble and the text erased so that the trigger has to be
+# typed. Judged in memory when a white space ends the word; nothing typed is
+# stored. Off by default: it is a learning aid the user asks for. The rule is
+# _shared/hotstrings/engine/matcher/opportunity.lua and reminder.lua, and their
+# Windows twin hotstrings/engine/expander/opportunity.ahk, held together by
+# _shared/tests/corpus/hotstrings/opportunity_vectors.json.
+[[features.hotstrings]]
+id = "reminder_mode"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "off"
+recommended = "off"
+family = "setting"
+type = "enum"
+enum_values = ["off", "reminder", "strict"]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.reminder_mode"
+
 # « Je tape aussi en » (maintainer decision of 2026-12-04): the languages the
 # user also types. A bundled entry whose `conflicts` tag (the languages in which
 # a word fires it, written by tools/build/tag-hotstring-conflicts.cjs) meets
@@ -683,8 +755,9 @@ description_key = "menu.hotstrings.cascade_max_arrows"
 id = "typed_languages"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = []
-recommended = []
+recommended = ["en"]
 family = "setting"
+rule_exception = "Maintainer decision of 2026-12-23: the recommended corrections change sixteen common English words (theatre, naive), so English is protected with them, at the cost of « même » or « théâtre » until it is unticked."
 type = "array"
 enum_values = ["de", "en", "es", "fr", "it"]
 description_key = "menu.hotstrings.typed_languages"
@@ -730,6 +803,18 @@ family = "setting"
 type = "array"
 description_key = "menu.hotstrings.disabled_apps"
 
+# Applications where only the user's own hotstrings fire: every pack, the dates
+# and the repeat key stay quiet (_shared/hotstrings/engine/catalogue/app_scope.lua). Same
+# identities as disabled_apps; an application in both lists runs nothing.
+[[features.hotstrings]]
+id = "personal_only_apps"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+description_key = "menu.hotstrings.personal_only_apps"
+
 [[features.hotstrings]]
 id = "expansion_delay"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
@@ -746,7 +831,7 @@ description_key = "menu.hotstrings.expansion_delay"
 # explicitly (cleared).
 [[features.hotstrings]]
 id = "preview_ai_enabled"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -756,7 +841,7 @@ description_key = "menu.hotstrings.preview_ai_enabled"
 
 [[features.hotstrings]]
 id = "preview_autocorrect_enabled"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -766,7 +851,7 @@ description_key = "menu.hotstrings.preview_autocorrect_enabled"
 
 [[features.hotstrings]]
 id = "preview_colored_tooltips"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -780,7 +865,7 @@ description_key = "menu.hotstrings.preview_colored_tooltips"
 # and answers a contrast need the tint alone cannot.
 [[features.hotstrings]]
 id = "preview_category_glyphs"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -794,7 +879,7 @@ description_key = "menu.hotstrings.preview_category_glyphs"
 # who finds the notices noisy turns them off here.
 [[features.hotstrings]]
 id = "preview_announcements"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -804,7 +889,7 @@ description_key = "menu.hotstrings.preview_announcements"
 
 [[features.hotstrings]]
 id = "preview_star_enabled"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -1151,6 +1236,17 @@ family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.rolls.english_negation"
 
+# The English words the rolls would change (ship's, Qatar), left as typed:
+# generated entries, see the header of the rolls catalogue's section.
+[[features.hotstrings.rolls]]
+id = "english_words"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false }
+recommended = { enabled = true }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.rolls.english_words"
+
 [[features.hotstrings.rolls]]
 id = "equal_string"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
@@ -1274,6 +1370,24 @@ family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.magic_key.text_expansion_symbols_typst"
 
+[[features.hotstrings.magic_key]]
+id = "text_expansion_emoji_shortcodes"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = true, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.magic_key.text_expansion_emoji_shortcodes"
+
+[[features.hotstrings.magic_key]]
+id = "text_expansion_superscripts"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.magic_key.text_expansion_superscripts"
+
 
 
 # ========================================================
@@ -1303,6 +1417,24 @@ recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.french_autocorrection.circumflex"
+
+[[features.hotstrings.french_autocorrection]]
+id = "forgotten_accents"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.forgotten_accents"
+
+[[features.hotstrings.french_autocorrection]]
+id = "forgotten_accents_shared"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.forgotten_accents_shared"
 
 [[features.hotstrings.french_autocorrection]]
 id = "diaeresis"
@@ -1473,6 +1605,15 @@ type = "feature"
 description_key = "menu.hotstrings.french_magickey.abbreviations_tech"
 
 [[features.hotstrings.french_magickey]]
+id = "polite_formulas"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_magickey.polite_formulas"
+
+[[features.hotstrings.french_magickey]]
 id = "ordinals"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 2.0 }
@@ -1514,6 +1655,15 @@ family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.english_autocorrection.contractions"
 
+[[features.hotstrings.english_autocorrection]]
+id = "misspellings"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.english_autocorrection.misspellings"
+
 
 
 # ===============================================
@@ -1539,7 +1689,7 @@ description_key = "menu.hotstrings.english_magickey.abbreviations"
 id = "date"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false }
-recommended = { enabled = false }
+recommended = { enabled = true }
 family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.dynamic.date"
@@ -1548,7 +1698,7 @@ description_key = "menu.hotstrings.dynamic.date"
 id = "date_fr"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false }
-recommended = { enabled = false }
+recommended = { enabled = true }
 family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.dynamic.date_fr"
@@ -1557,7 +1707,7 @@ description_key = "menu.hotstrings.dynamic.date_fr"
 id = "date_long_fr"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false }
-recommended = { enabled = false }
+recommended = { enabled = true }
 family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.dynamic.date_long_fr"
@@ -1665,7 +1815,7 @@ description_key = "menu.hotstrings.personal.test"
 # ===== 3.2.8 hotstrings.dictionary =====
 # =======================================
 
-# The offline, deterministic dictionary layer (docs/design/dictionary-autocorrect.md),
+# The offline, deterministic dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md),
 # under the hotstrings and the AI: a hotstring, its preview and an AI prediction
 # always win. Both switches start off (maintainer request of 2026-12-06). The
 # engine is _shared/dictionary/engine/ (macOS, Linux) and its Windows port
@@ -1714,6 +1864,83 @@ recommended = []
 family = "setting"
 type = "array"
 description_key = "menu.hotstrings.dictionary.disabled_apps"
+
+
+# =======================================
+# ===== 3.2.9 hotstrings.typography =====
+# =======================================
+
+# Typography while typing (design page typography.md): apostrophes, quotes,
+# no-break spaces, the ellipsis and dashes, corrected as they are typed. The one
+# switch starts off until the maintainer decides its default (asked on
+# 2026-12-22); the kinds under it are on, so it is enough. The rules are
+# hotstrings/engine/dynamic/typography.lua (macOS, Linux) and its Windows and browser
+# ports, held together by typography_vectors.json. The switch is not named
+# `enabled`: Windows reads a section with that leaf as one feature.
+[[features.hotstrings.typography]]
+id = "active"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "feature"
+type = "boolean"
+description_key = "menu.hotstrings.typography.active"
+
+[[features.hotstrings.typography]]
+id = "apostrophe"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.apostrophe"
+
+[[features.hotstrings.typography]]
+id = "quotes"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.quotes"
+
+[[features.hotstrings.typography]]
+id = "spaces"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.spaces"
+
+[[features.hotstrings.typography]]
+id = "ellipsis"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.ellipsis"
+
+[[features.hotstrings.typography]]
+id = "dashes"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typography.dashes"
+
+# Whose rules apply: the quotes, and whether a sign takes a no-break space.
+[[features.hotstrings.typography]]
+id = "language"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "fr"
+recommended = "fr"
+family = "setting"
+type = "string"
+enum_values = ["da", "de", "en", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr", "cs", "ru", "uk", "he", "ar", "hi", "zh", "ja", "ko"]
+description_key = "menu.hotstrings.typography.language"
 
 
 # ===================
@@ -1811,7 +2038,7 @@ description_key = "menu.agent.disabled_apps"
 
 [[features.llm.display]]
 id = "pred_indent"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 # -3: every line starts at the same column and only the selection mark moves
 # (maintainer, 2026-11-02).
 default = -3
@@ -1823,7 +2050,7 @@ description_key = "menu.llm.display.pred_indent"
 
 [[features.llm.display]]
 id = "show_info_bar"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 default = true
 recommended = true
 family = "setting"
@@ -1832,7 +2059,7 @@ description_key = "menu.llm.display.show_info_bar"
 
 [[features.llm.display]]
 id = "streaming"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 default = true
 recommended = true
 family = "setting"
@@ -1841,7 +2068,7 @@ description_key = "menu.llm.display.streaming"
 
 [[features.llm.display]]
 id = "streaming_multi"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 default = true
 recommended = true
 family = "setting"
@@ -3089,6 +3316,118 @@ description_key = "menu.shortcuts.keyboard.super_space"
 
 
 
+# ==============================================
+# ===== 3.5.7b shortcuts.sequence_settings =====
+# ==============================================
+
+# The double-tap and chord-sequence shortcuts (ADR 013): the bindings are the
+# free [shortcuts.sequences] table (trigger id -> action id or inline table),
+# whose rows here are the triggers bound out of the box; the sequence_settings
+# rows say how they are decided. The timings' values when absent are the
+# timing registry's [shortcut_sequences] entries, pinned equal by the
+# shortcut sequences corpus gate.
+[sections.shortcuts.sequences]
+description_key = "menu.shortcuts.sequences"
+platforms = ["ahk", "hs", "linux"]
+
+# Left Ctrl and left Shift pressed together and let go search the hotstrings, out
+# of the box (maintainer decision of 2026-12-22, unlike a feature's usual neutral
+# default). "none" switches it off. The user's own bindings are checked first, so
+# this row never displaces one of them. Neither key's own tap runs with it, and a
+# chord that goes on (Ctrl+Shift+T) is what it was.
+[[features.shortcuts.sequences]]
+id = "release-left_ctrl-left_shift"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "hotstring_palette"
+recommended = "hotstring_palette"
+family = "feature"
+active_by_default = true
+rule_exception = "Maintainer decision of 2026-12-22, for the three drivers: left Ctrl and left Shift let go together open the hotstring search from a fresh install; the two keys reach the application as before, it types nothing, and \"none\" switches it off."
+cleared = "none"
+type = "action"
+description_key = "menu.shortcuts.sequences.release_ctrl_shift"
+
+[sections.shortcuts.sequence_settings]
+description_key = "menu.shortcuts.sequences"
+platforms = ["ahk", "hs", "linux"]
+
+# How quickly the second press of a double tap must follow the first.
+[[features.shortcuts.sequence_settings]]
+id = "double_tap_window_ms"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = 300
+recommended = 300
+family = "setting"
+type = "number"
+preset_values = [200, 300, 400, 500]
+description_key = "menu.shortcuts.sequences.double_tap_window"
+
+# How long a waiting sequence waits for each of its next steps.
+[[features.shortcuts.sequence_settings]]
+id = "next_key_timeout_ms"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = 1500
+recommended = 1500
+family = "setting"
+type = "number"
+preset_values = [1000, 1500, 2000, 3000, 5000]
+description_key = "menu.shortcuts.sequences.step_timeout"
+
+# The leader key of the leader sequences (seq-leader-...): a neutral slot
+# (alt_space) or a lone modifier role (shift); "" is no leader, and a leader
+# sequence then reports no_leader instead of firing.
+[[features.shortcuts.sequence_settings]]
+id = "leader"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = ""
+recommended = ""
+family = "setting"
+type = "string"
+description_key = "menu.shortcuts.sequences.leader"
+
+# What a waiting sequence does with a step it does not know: let it through
+# to the application (pass), or swallow it and say so (report, VS Code's way).
+[[features.shortcuts.sequence_settings]]
+id = "unknown_continuation"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "pass"
+recommended = "pass"
+family = "setting"
+type = "enum"
+enum_values = ["pass", "report"]
+description_key = "menu.shortcuts.sequences.unknown_continuation"
+
+# Whether a waiting sequence lists its possible continuations (which-key).
+[[features.shortcuts.sequence_settings]]
+id = "show_hints"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.shortcuts.sequences.show_hints"
+
+# How long a sequence waits before it lists its continuations, so a quick
+# sequence never flashes the list.
+[[features.shortcuts.sequence_settings]]
+id = "hint_delay_ms"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = 400
+recommended = 400
+family = "setting"
+type = "number"
+preset_values = [0, 200, 400, 800]
+description_key = "menu.shortcuts.sequences.hint_delay"
+
+
+
 # ====================================
 # ===== 3.5.8 shortcuts.tap_keys =====
 # ====================================
@@ -3184,20 +3523,81 @@ description_key = "menu.caps_word.terminators_header"
 
 
 
+# ===========================================
+# ===== 3.5.10 shortcuts.caps_word.keys =====
+# ===========================================
+
+# The kinds of key that end CapsWord, judged by the key that comes out: a
+# tap-hold, a layer key or a remap follows the box of what it produces. The
+# rule and the list of kinds (KEY_KINDS) are the shared policy's. Deletions
+# correct the word, so they keep CapsWord unless checked, whatever their
+# modifiers (maintainer, 2026-12-23). A modifier alone decides nothing.
+[[features.shortcuts.caps_word.keys]]
+id = "navigation"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.caps_word.keys.navigation"
+
+[[features.shortcuts.caps_word.keys]]
+id = "shortcut"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.caps_word.keys.shortcut"
+
+[[features.shortcuts.caps_word.keys]]
+id = "tap_action"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.caps_word.keys.tap_action"
+
+[[features.shortcuts.caps_word.keys]]
+id = "other_key"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.caps_word.keys.other_key"
+
+[[features.shortcuts.caps_word.keys]]
+id = "deletion"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.caps_word.keys.deletion"
+
+
+
 # ==============================================
-# ===== 3.5.10 shortcuts.caps_word.pointer =====
+# ===== 3.5.11 shortcuts.caps_word.pointer =====
 # ==============================================
 
 # The pointer actions that end CapsWord: the hand has left the keyboard. One
 # entry per kind; this section is the list every driver maps its native events
-# to. All are on by default: macOS ended CapsWord on any of them, Windows on a
-# left or a right click. Windows never sees a touchpad gesture (the system
-# keeps it and sends at most the scrolling it produces), hence the platforms.
+# to. All are on by default (maintainer, 2026-12-23: any contact with a pointing
+# device ends CapsWord). "gesture" is a finger or a pen landing on a touchpad or
+# a touch screen, whether or not it clicks, moves or swipes, and whether or not
+# the gestures feature is on.
 [[features.shortcuts.caps_word.pointer]]
 id = "gesture"
-platforms = ["hs", "linux"]
-requires = { macos = ["karabiner"], linux = ["evdev", "uinput"] }
-reason_key = "platform_reason.caps_word_gestures_stay_with_windows"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -4728,7 +5128,7 @@ family = "setting"
 type = "boolean"
 description_key = "menu.layout.emulate_bottom_row"
 
-# The registry layout (static/layouts/registry, _shared/layouts/data) the
+# The registry layout (packages/layout/layouts/catalog/common, _shared/layouts/data) the
 # three drivers emulate by reading its .keylayout over whatever system layout is
 # installed, "" for none. While set it supersedes the Ergopti emulation above. A
 # choice, not a switch: no toggle row lists it. Installing a layout as a system
@@ -5175,7 +5575,7 @@ restore_exclude = []
 clear_exclude = ["gestures.enabled"]
 
 # Config only on Linux for now: the rows are not applied yet and number-row
-# emulation is planned (docs/design/linux-number-row-runtime.md). The Linux
+# emulation is planned ({ergoptia.docs}/design/linux-number-row-runtime.md). The Linux
 # owner (layouts/engine/keyboard_layout_scope.lua) restores or clears these rows in
 # config.toml. macOS applies the same rows to its menu state.
 [scopes.keyboard_layout]
@@ -5255,7 +5655,15 @@ restore_exclude = []
 # recommendation through its own tap-hold writer. A checklist's pre-selection is
 # the manifest `recommended` value, and every question starts at No.
 [onboarding]
-order = ["tap_holds", "shortcuts", "gestures", "keyboard_layout", "hotstrings", "llm", "metrics"]
+order = ["tap_holds", "shortcuts", "gestures", "keyboard_layout", "hotstrings", "typography", "llm", "metrics"]
+
+# The step that closes the wizard: the user types one shipped hotstring in the
+# window and sees it expand (maintainer, 2026-12-22). It is offered when the
+# answers turn that hotstring on, and never asks for anything. A brand name, so
+# it reads the same in every language; its output comes from the hotstring file.
+[onboarding.practice]
+path = { ahk = "hotstrings.magic_key.text_expansion_brands.enabled", hs = "hotstrings.modules.magickey.text_expansion_brands", linux = "hotstrings.modules.magickey.text_expansion_brands" }
+trigger = "gg★"
 
 [onboarding.pages.tap_holds]
 title_key = "menu.tapholds.title"
@@ -5373,6 +5781,13 @@ neutral_label_key = "onboarding.hotstrings.all_languages"
 # wizard has no preview setting to offer: a setting that recommends its neutral
 # default is refused by the onboarding generator.
 
+# Someone who types two languages says so here, before a correction made for one
+# changes a word of the other (theatre, naive). It ticks one member of the list
+# and keeps the others; its default follows the setting's own recommendation.
+[onboarding.pages.hotstrings.members."hotstrings.typed_languages"]
+member = "en"
+label_key = "onboarding.hotstrings.typed_english"
+
 [onboarding.pages.hotstrings.magic_key]
 path = "hotstrings.trigger_char"
 # Every OS accepts any one character (maintainer's decision of 2026-11-21:
@@ -5387,6 +5802,27 @@ custom_label_key = "onboarding.magic_key.option_custom"
 # custom trigger would be saved, then stop the Windows driver at every start.
 max_characters = 1
 options = [{ value = "★", label_key = "onboarding.magic_key.option_blackstar" }, { value = "ù", label_key = "onboarding.magic_key.option_ugrave" }, { value = ";", label_key = "onboarding.magic_key.option_semicolon" }]
+
+# Typography while typing: off by default, offered in one click with an example
+# (maintainer, 2026-12-22). One question of the hotstrings scope, not a scope.
+[onboarding.pages.typography]
+scope = "hotstrings"
+title_key = "menu.hotstrings.typography"
+question_key = "onboarding.typography.question"
+description_key = "onboarding.page.typography.description"
+master = { ahk = "hotstrings.typography.active", hs = "hotstrings.typography.active", linux = "hotstrings.typography.active" }
+checklist = "none"
+# The hotstrings switch gates the typing engine that corrects.
+hotstrings_off_key = "onboarding.typography.hotstrings_off"
+
+# Until a language is configured, the rules follow the wizard's language: each
+# interface language has its own.
+[[onboarding.pages.typography.controls]]
+id = "typography_language"
+label_key = "menu.hotstrings.typography.language"
+path = "hotstrings.typography.language"
+language_names = true
+examples = { data = "hotstrings/data/typography.json", typed_key = "onboarding.typography.typed", shown_key = "onboarding.typography.shown" }
 
 [onboarding.pages.llm]
 title_key = "menu.llm.title"

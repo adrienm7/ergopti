@@ -224,6 +224,8 @@ _THSB_EverySyntheticDownCallerConsumesTheVerdict() {
 			continue
 		if RegExMatch(Line, "^\s*KeyDownFn\s*:=\s*\(Key\)\s*=>\s*TapHoldSyntheticKeyDown\(Key, Owner\)")
 			continue ; The unchanged verdict is consumed by the common owner below.
+		if RegExMatch(Line, "^\s*global _TapDancePressKeys\s*:=\s*\(Keys, Owner\)\s*=>\s*TapHoldSyntheticKeyDown\(Keys, Owner\)")
+			continue ; test_tap_dance.ahk refuses this verdict and sees nothing owned.
 		CallCount++
 		Assert(RegExMatch(Line, "i)^\s*if\b[^`r`n]*!\s*TapHoldSyntheticKeyDown\("),
 			"every synthetic Down caller must stop when ownership is not proven: " . Line)

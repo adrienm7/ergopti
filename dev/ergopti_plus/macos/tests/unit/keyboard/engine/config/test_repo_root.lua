@@ -5,7 +5,7 @@
 ---
 --- Former bug (karabiner-gen-1): save_user_config built the repo-root path
 --- with the pattern "static/drivers/..." which never matched the real layout
---- "static/ergopti_plus/macos/...". The gsub returned the unchanged script
+--- "apps/ergoptia/src/macos/...". The gsub returned the unchanged script
 --- dir, so the format script path pointed nowhere.
 ---
 --- Former bug (karabiner-gen-2): save_user_config called os.execute("python3

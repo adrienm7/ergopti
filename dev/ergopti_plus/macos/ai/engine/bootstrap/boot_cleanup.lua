@@ -51,21 +51,21 @@ function M.run_selective_cleanup(on_done)
 		-- each SO_REUSEPORT socket separately, so this is the reliable "how many
 		-- servers are bound" signal (a bare lsof would also count transient
 		-- ESTABLISHED connections and the probe below).
-		"LISTEN_PIDS=$(lsof -nP -iTCP:" .. P .. " -sTCP:LISTEN -t 2>/dev/null | sort -u); " ..
-		"NLISTEN=$(printf '%s\\n' \"$LISTEN_PIDS\" | grep -c . || true); " ..
+		"LISTEN_PIDS=$(/usr/sbin/lsof -nP -iTCP:" .. P .. " -sTCP:LISTEN -t 2>/dev/null | /usr/bin/sort -u); " ..
+		"NLISTEN=$(printf '%s\\n' \"$LISTEN_PIDS\" | /usr/bin/grep -c . || true); " ..
 		-- Probe /v1/models on a fresh connection (no keep-alive to a dead socket)
 		-- and extract the served model id.
-		"MODEL_ID=$(curl -s --max-time 1 --no-keepalive -H 'Connection: close' http://127.0.0.1:" .. P .. "/v1/models 2>/dev/null | sed -n 's/.*\"id\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p' | head -1); " ..
+		"MODEL_ID=$(/usr/bin/curl -s --max-time 1 --no-keepalive -H 'Connection: close' http://127.0.0.1:" .. P .. "/v1/models 2>/dev/null | /usr/bin/sed -n 's/.*\"id\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p' | /usr/bin/head -1); " ..
 		"if [ \"$NLISTEN\" = \"1\" ] && [ -n \"$MODEL_ID\" ]; then " ..
 		"  echo \"[BOOT] single healthy MLX server on :" .. P .. " (pid $LISTEN_PIDS) serving '$MODEL_ID' — sparing it so start_server can adopt it (no cold restart).\"; " ..
 		"else " ..
 		-- Match the executable identity before inspecting argv. A pgrep -f pattern
 		-- also sees this entire /bin/sh -c script and can therefore select the shell
 		-- that is running the cleanup, killing it before the diagnostics below.
-		"  PIDS=$(ps -axo pid=,ucomm=,args= 2>/dev/null | awk '$2 ~ /^[Pp]ython/ && /mlx_lm/ {print $1}'); " ..
-		"  if [ -n \"$PIDS\" ]; then echo \"[BOOT] no single healthy server on :" .. P .. " (listeners=$NLISTEN, model_id='$MODEL_ID') — terminating leftover MLX Python process(es): $PIDS\"; echo \"$PIDS\" | xargs kill -9 2>/dev/null; sleep 0.3; else echo \"[BOOT] no MLX Python processes and no server on :" .. P .. " — clean slate.\"; fi; " ..
+		"  PIDS=$(/bin/ps -axo pid=,ucomm=,args= 2>/dev/null | /usr/bin/awk '$2 ~ /^[Pp]ython/ && /mlx_lm/ {print $1}'); " ..
+		"  if [ -n \"$PIDS\" ]; then echo \"[BOOT] no single healthy server on :" .. P .. " (listeners=$NLISTEN, model_id='$MODEL_ID') — terminating leftover MLX Python process(es): $PIDS\"; echo \"$PIDS\" | /usr/bin/xargs /bin/kill -9 2>/dev/null; /bin/sleep 0.3; else echo \"[BOOT] no MLX Python processes and no server on :" .. P .. " — clean slate.\"; fi; " ..
 		"fi; " ..
-		"echo \"[BOOT-DIAG] port " .. P .. " state:\"; lsof -nP -iTCP:" .. P .. " 2>/dev/null || echo \"  (port " .. P .. " is FREE)\""
+		"echo \"[BOOT-DIAG] port " .. P .. " state:\"; /usr/sbin/lsof -nP -iTCP:" .. P .. " 2>/dev/null || echo \"  (port " .. P .. " is FREE)\""
 	local settled = false
 	local function settle(success)
 		if settled then

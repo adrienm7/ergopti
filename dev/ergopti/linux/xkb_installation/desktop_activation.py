@@ -1,3 +1,4 @@
+# layouts/adapters/xkb_installation/desktop_activation.py
 """Desktop-session activation shared by both Ergopti XKB installers.
 
 Activation is the step that tells the running desktop to *use* the layout the
@@ -650,6 +651,9 @@ def _gnome_set(key: str, pairs: list[tuple[str, str]], label: str) -> bool:
 
 def _gnome_schema_status() -> CommandCaptureStatus:
     """Distinguish no schemas at all from a failed schema-registry query."""
+    # A gsettings that cannot be found cannot answer: the query failed.
+    if shutil.which("gsettings") is None:
+        return CommandCaptureStatus.FAILED
     try:
         result = subprocess.run(
             ["gsettings", "list-schemas"],
@@ -1371,7 +1375,7 @@ def read_desktop_selection(desktop: str, slots: tuple[str, str]) -> DesktopSelec
 
 
 # The Ergopti GNOME Shell extension's layout switch
-# (static/ergopti_plus/linux/platform/desktop_focus/gnome/extension.js, which
+# (apps/ergoptia/src/linux/platform/desktop_focus/gnome/extension.js, which
 # tests/test_desktop_activation.py pins against these).
 GNOME_SWITCH_PATH = "/fr/ergopti/InputSource"
 GNOME_SWITCH_INTERFACE = "fr.ergopti.InputSource1"
@@ -1393,6 +1397,9 @@ def gnome_extension_activate(source_id: str) -> str:
     A running GNOME Shell keeps its input sources in memory and ignores
     runtime writes of ``current`` and ``mru-sources``: only code inside the
     Shell switches it reliably. Returns one of the GNOME_SWITCH_* states."""
+    # Without gdbus the Shell cannot be asked: the switch failed.
+    if shutil.which("gdbus") is None:
+        return GNOME_SWITCH_FAILED
     try:
         result = subprocess.run(
             [

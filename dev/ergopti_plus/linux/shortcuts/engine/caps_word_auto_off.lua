@@ -6,8 +6,8 @@
 --- Owns the config.toml leaves that decide what ends CapsWord on its own:
 --- `shortcuts.caps_word.idle_timeout_seconds` (a delay without a keystroke,
 --- 0 = never), `shortcuts.caps_word.terminators` (word delimiters of the
---- hotstring catalogue) and `[shortcuts.caps_word.pointer]` (one switch per
---- pointer kind). The rule itself is the shared policy
+--- hotstring catalogue), `[shortcuts.caps_word.keys]` (one switch per kind of
+--- key) and `[shortcuts.caps_word.pointer]` (one per pointer kind). The rule itself is the shared policy
 --- (_shared/keyboard/engine/caps_word_auto_off.lua); this module reads and writes the
 --- settings and names the pointer kind of a native evdev event.
 ---
@@ -42,6 +42,7 @@ local LOG = "shortcuts.engine.caps_word_auto_off"
 
 local SECTION = ConfigKeys.KEY.SHORTCUTS_CAPS_WORD
 local POINTER_SECTION = "shortcuts.caps_word.pointer"
+local KEYS_SECTION = SECTION .. ".keys"
 local IDLE_PATH = SECTION .. ".idle_timeout_seconds"
 local TERMINATORS_PATH = SECTION .. ".terminators"
 
@@ -124,6 +125,28 @@ function M.pointer_kind_rows()
 	return rows
 end
 
+--- The kinds of key the shared policy tells apart, in its order.
+--- @return table Dense array of kind ids (a copy).
+function M.key_kinds()
+	return TableUtil.shallow_copy(Policy.KEY_KINDS)
+end
+
+--- The key-kind rows of the menu, in manifest order.
+--- @return table Dense array of { kind, label_key }.
+function M.key_kind_rows()
+	local rows = {}
+	for _, entry in ipairs(Manifest.features()) do
+		if entry.section == KEYS_SECTION then rows[#rows + 1] = { kind = entry.id, label_key = entry.description_key } end
+	end
+	return rows
+end
+
+--- The pointer kind of a finger or a pen that lands.
+--- @return string kind
+function M.pointer_kind_of_contact()
+	return CONTACT_KIND
+end
+
 --- The pointer kind of an evdev EV_KEY press from an observed pointer.
 --- @param code integer evdev code.
 --- @return string|nil kind nil for a code that is no pointer button or contact.
@@ -152,7 +175,8 @@ end
 -- ===============================
 
 local function copy_settings(settings)
-	local copy = { idle_timeout_seconds = settings.idle_timeout_seconds, terminators = {}, pointer = {} }
+	local copy = { idle_timeout_seconds = settings.idle_timeout_seconds, terminators = {}, pointer = {},
+		key_kinds = TableUtil.shallow_copy(settings.key_kinds) }
 	for index, key in ipairs(settings.terminators) do copy.terminators[index] = key end
 	for kind, enabled in pairs(settings.pointer) do copy.pointer[kind] = enabled end
 	return copy
@@ -161,7 +185,8 @@ end
 --- The manifest defaults of every leaf.
 --- @return table settings
 local function default_settings()
-	local defaults = { idle_timeout_seconds = Manifest.default_for(IDLE_PATH), terminators = {}, pointer = {} }
+	local defaults = { idle_timeout_seconds = Manifest.default_for(IDLE_PATH), terminators = {}, pointer = {}, key_kinds = {} }
+	for _, kind in ipairs(Policy.KEY_KINDS) do defaults.key_kinds[kind] = Manifest.default_for(KEYS_SECTION .. "." .. kind) end
 	for index, key in ipairs(Manifest.default_for(TERMINATORS_PATH)) do defaults.terminators[index] = key end
 	for _, kind in ipairs(M.pointer_kinds()) do
 		defaults.pointer[kind] = Manifest.default_for(POINTER_SECTION .. "." .. kind)
@@ -200,7 +225,7 @@ end
 --- Resolves exactly the leaves consumed here.
 --- @param document table Decoded canonical configuration.
 --- @param mark function|nil Cleanup ownership visitor.
---- @return table settings `{ idle_timeout_seconds, terminators, pointer }`.
+--- @return table settings `{ idle_timeout_seconds, terminators, key_kinds, pointer }`.
 local function resolve_settings(document, mark)
 	local shortcuts = ConfigOutdated.settings_table(document.shortcuts, { "shortcuts" }, Logger)
 	local section = ConfigOutdated.settings_table(shortcuts and shortcuts.caps_word, { "shortcuts", "caps_word" }, Logger)
@@ -219,16 +244,17 @@ local function resolve_settings(document, mark)
 	local list = resolve_terminators(section and section.terminators, mark)
 	if list then settings.terminators = list end
 
-	local pointer = ConfigOutdated.settings_table(section and section.pointer,
-		{ "shortcuts", "caps_word", "pointer" }, Logger)
-	if pointer then
-		local kept = ConfigOutdated.partition({ "shortcuts", "caps_word", "pointer" }, pointer,
-			function(kind, value)
-				if settings.pointer[kind] == nil then return false, "no pointer kind has this name" end
+	for name, target in pairs({ pointer = settings.pointer, keys = settings.key_kinds }) do
+		local path = { "shortcuts", "caps_word", name }
+		local switches = ConfigOutdated.settings_table(section and section[name], path, Logger)
+		if switches then
+			local kept = ConfigOutdated.partition(path, switches, function(kind, value)
+				if target[kind] == nil then return false, "no CapsWord kind has this name" end
 				if type(value) ~= "boolean" then return false, "the value is not a boolean" end
 				return true
 			end, mark)
-		for kind, enabled in pairs(kept) do settings.pointer[kind] = enabled end
+			for kind, enabled in pairs(kept) do target[kind] = enabled end
+		end
 	end
 	return settings
 end
@@ -277,6 +303,18 @@ function M.settings()
 		publish(default_settings())
 	end
 	return copy_settings(_settings)
+end
+
+--- How many rows of the CapsWord submenu are ticked, counted in its « (n) »
+--- title: the delimiters, the key kinds and the pointer kinds that end CapsWord now. The cached
+--- settings hold only known delimiters and this driver's own kinds. The delay
+--- is not counted.
+--- @return number count
+function M.enabled_count()
+	local settings = M.settings()
+	local function ticked(enabled) return enabled == true end
+	return #settings.terminators + TableUtil.count_where(settings.key_kinds, ticked)
+		+ TableUtil.count_where(settings.pointer, ticked)
 end
 
 --- The compiled policy of the cached settings.
@@ -376,9 +414,41 @@ function M.set_pointer(kind, enabled)
 	return persist(POINTER_SECTION .. "." .. kind, enabled, function(settings) settings.pointer[kind] = enabled end)
 end
 
+--- Switches one kind of key.
+--- @param kind string One of the shared policy's KEY_KINDS.
+--- @param enabled boolean Wanted state.
+--- @return boolean committed
+function M.set_key_kind(kind, enabled)
+	if type(enabled) ~= "boolean" or M.settings().key_kinds[kind] == nil then
+		Logger.warn(LOG, "CapsWord key change '%s' = '%s' refused.", tostring(kind), tostring(enabled))
+		return false
+	end
+	return persist(KEYS_SECTION .. "." .. kind, enabled, function(settings) settings.key_kinds[kind] = enabled end)
+end
+
 --- Forgets the cache (tests and a restarted session).
 function M.reset_for_tests()
 	_settings, _policy, _kinds = nil, nil, nil
+end
+
+--- Tells the running CapsWord session which action a tap or a sequence runs: the
+--- action's keys never reach the hook, so the session cannot see them.
+--- @param action string A catalogue action id.
+function M.tell_action(action)
+	local shortcuts = package.loaded["shortcuts.engine.manager"]
+	if type(shortcuts) == "table" and type(shortcuts.caps_word_observe_action) == "function" then
+		shortcuts.caps_word_observe_action(action)
+	end
+end
+
+--- Tells it a chord the daemon posts for a sequence that had swallowed it.
+--- @param modifiers table The native modifier ids of slot_roles.json.
+function M.tell_chord(modifiers)
+	local shortcuts = package.loaded["shortcuts.engine.manager"]
+	if type(shortcuts) ~= "table" or type(shortcuts.caps_word_observe_control) ~= "function" then return end
+	local held = {}
+	for _, name in ipairs(modifiers) do held[name == "super" and "meta" or name] = true end
+	shortcuts.caps_word_observe_control("shortcut", { mods = held })
 end
 
 return M

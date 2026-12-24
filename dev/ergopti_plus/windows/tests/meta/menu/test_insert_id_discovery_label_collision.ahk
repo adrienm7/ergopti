@@ -31,27 +31,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_IIDLC_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Position-first discovery assertions ===
+; ======= 1/ Position-first discovery assertions ===
 ; ==================================================
 ; ==================================================
 
 _IIDLC_InsertResolvesByPositionFirst() {
-	Src := _IIDLC_ReadSource("dispatcher.ahk")
 	Seg := _DriverFuncBody("RegisterMenuItemInsert")
 	Assert(Seg != "", "RegisterMenuItemInsert must exist in menu_dispatcher.ahk")
 	Assert(InStr(Seg, "_ParseInsertPosition(BeforeItem)") > 0,
@@ -63,7 +47,6 @@ Test("menu_dispatcher: RegisterMenuItemInsert resolves ID by position first (ins
 
 
 _IIDLC_NameFallbackIsUniquenessChecked() {
-	Src := _IIDLC_ReadSource("dispatcher.ahk")
 	Seg := _DriverFuncBody("RegisterMenuItemInsert")
 	Assert(InStr(Seg, "_FindUniqueMenuItemIdByName(") > 0,
 		"RegisterMenuItemInsert text fallback must use _FindUniqueMenuItemIdByName so a duplicate label degrades to native dispatch instead of binding the wrong ID")
@@ -74,7 +57,6 @@ Test("menu_dispatcher: RegisterMenuItemInsert name fallback is uniqueness-checke
 
 
 _IIDLC_UniqueFinderRejectsCollisions() {
-	Src := _IIDLC_ReadSource("dispatcher.ahk")
 	Seg := _DriverFuncBody("_FindUniqueMenuItemIdByName")
 	Assert(Seg != "", "_FindUniqueMenuItemIdByName must be defined in menu_dispatcher.ahk")
 	; The finder must count matches and only return when exactly one was found,

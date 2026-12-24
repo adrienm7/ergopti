@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_prefetch_history_presence.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_prefetch_history_presence.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Prefetch History Presence Tests

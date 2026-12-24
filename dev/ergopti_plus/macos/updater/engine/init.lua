@@ -20,9 +20,11 @@ local Logger     = require("core.logger.engine.logger")
 local Paths      = require("core.fs.engine.paths")
 local FileSystem = require("core.fs.adapters.file_system")
 local JsonCodec  = require("core.fs.adapters.json_codec")
+local HostSystem = require("updater.adapters.host_system")
 local Channels   = require("updater.engine.channels")
 local Archives   = require("updater.engine.release_assets")
 local Parser     = require("updater.engine.release_parser")
+local MinimumSystem = require("updater.engine.minimum_system")
 local VersionLabel = require("updater.engine.version_label")
 local Snapshot   = require("diagnostics.engine.snapshot")
 local DevSource  = require("core.lifecycle.engine.dev_source")
@@ -133,6 +135,19 @@ function M.release_carries_platform(chunk)
 	return false
 end
 
+--- The running macOS version, or nil when the host does not tell it.
+--- @return string|nil version E.g. "12.3.1".
+function M.system_version()
+	return HostSystem.version()
+end
+
+--- Why this Mac cannot run a release, from the minimum system its notes state.
+--- @param notes any The release's notes.
+--- @return table|nil refusal updater.engine.minimum_system refusal(), or nil.
+function M.system_refusal(notes)
+	return MinimumSystem.refusal(notes, MinimumSystem.MACOS, M.system_version())
+end
+
 --- Returns the channel of the running build: the registry channel that owns
 --- the launcher version, or the unreleased-build channel for a source run.
 --- @return string channel Registry channel id.
@@ -169,7 +184,9 @@ function M.resolve_build_identity(commit_opts)
 		commit, source = "", Snapshot.COMMIT_SOURCE_UNKNOWN
 	end
 	if source == Snapshot.COMMIT_SOURCE_UNKNOWN then commit = "" end
-	Logger.info(LOG, "Build identity: %s build %s, commit %s (source %s).", kind,
+	-- Names where the commit was read from: « (source build) » read as a
+	-- developer build on a CI release (field report 2026-12-18).
+	Logger.info(LOG, "Build identity: %s build %s, commit %s (commit read from: %s).", kind,
 		is_local and "from source" or version, commit ~= "" and commit or Snapshot.UNKNOWN, source)
 	return { kind = kind, version = is_local and "" or version, commit = commit }
 end
@@ -183,6 +200,13 @@ local _build_identity = nil
 function M.build_identity()
 	if _build_identity == nil then _build_identity = M.resolve_build_identity() end
 	return _build_identity
+end
+
+--- The document that lists every host the application contacts.
+--- @return string url As the installed version shipped it.
+function M.network_document_url()
+	local RepositoryUrl = require("updater.engine.repository_url")
+	return RepositoryUrl.document_url(M.GH_OWNER, M.GH_REPO, M.build_identity(), RepositoryUrl.NETWORK_DOCUMENT)
 end
 
 return M

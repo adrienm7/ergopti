@@ -33,12 +33,12 @@ body {
 }
 
 body {
-	background: var(--theme-grey-242426);
-	color: var(--theme-grey-e8e8ea);
+	background: var(--scale-canvas);
+	color: var(--scale-text);
 	font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
 	height: 100vh;
 	overflow: hidden;
-	padding: 18px 20px;
+	padding: 1.125rem 1.25rem;
 	user-select: none;
 	-webkit-app-region: drag;
 	display: flex;
@@ -47,35 +47,35 @@ body {
 }
 
 h1 {
-	color: var(--theme-white);
-	font-size: 14px;
+	color: var(--scale-strong);
+	font-size: 0.875rem;
 	font-weight: 600;
-	margin-bottom: 4px;
+	margin-bottom: 0.25rem;
 }
 
-#model {
-	color: var(--theme-hue-c8c8cc);
+.model {
+	color: var(--scale-muted);
 	font-family: 'SF Mono', monospace;
-	font-size: 11px;
+	font-size: 0.6875rem;
 	word-break: break-all;
 }
 
-#subtitle {
-	color: var(--theme-grey-ccc);
-	font-size: 12px;
-	margin-top: 2px;
+.subtitle {
+	color: var(--scale-muted);
+	font-size: 0.75rem;
+	margin-top: 0.125rem;
 }
 
-#ui-controls {
+.ui-controls {
 	display: flex;
 	flex-direction: column;
 	flex-shrink: 0; /* Garantit que l'UI ne s'écrase jamais face au terminal */
-	gap: 20px; /* Crée un espacement parfait et identique entre les 3 blocs */
+	gap: 1.25rem; /* Crée un espacement parfait et identique entre les 3 blocs */
 }
 
 .header-group,
 .progress-group,
-#bootstrap-group {
+.bootstrap-group {
 	display: flex;
 	flex-direction: column;
 }
@@ -86,12 +86,12 @@ h1 {
 
 /* The subtitle is redundant with the step-line in bootstrap mode and unused
    in download mode (which has its own progress text), so hide it globally. */
-#subtitle {
+.subtitle {
 	display: none;
 }
 
 /* In download mode: hide the bootstrap-only block. */
-body.mode-download #bootstrap-group {
+body.mode-download .bootstrap-group {
 	display: none;
 }
 
@@ -99,18 +99,18 @@ body.mode-download #bootstrap-group {
 body.mode-bootstrap .progress-group {
 	display: none;
 }
-body.mode-bootstrap #model {
+body.mode-bootstrap .model {
 	display: none;
 }
 /* The terminal log is just as important during MLX install (uv sync,
    downloads, wheel builds) as it is during a model download — keep it
    visible so the user sees real progress, not a static 0 % bar. */
-body.mode-bootstrap #log-area {
+body.mode-bootstrap .log-area {
 	display: block;
 }
-body.mode-bootstrap #btn-cancel,
-body.mode-bootstrap #btn-term,
-body.mode-bootstrap #btn-retry {
+body.mode-bootstrap .btn-cancel,
+body.mode-bootstrap .btn-term,
+body.mode-bootstrap .btn-retry {
 	display: none !important;
 }
 body.mode-bootstrap .btn-row {
@@ -123,105 +123,109 @@ body.mode-bootstrap .btn-row {
 /* ======================================= */
 /* ======================================= */
 
-/* A progress element drawn as the track and its gradient fill; the
+/* A progress element drawn as the track and its fill; the
    WebKit and Chromium engines of the three hosts style its two parts. */
-#bar-fill {
+.bar-fill {
 	appearance: none;
-	background: var(--theme-gray4-dark);
+	background: var(--scale-card-edge);
 	border: 0;
-	border-radius: 4px;
+	border-radius: 0.25rem;
 	display: block;
 	flex-shrink: 0; /* Prevent the progress bar from shrinking when logs fill up */
-	height: 12px;
-	margin-bottom: 14px;
+	height: 0.75rem;
+	margin-bottom: 0.875rem;
 	overflow: hidden;
 	width: 100%;
 }
 
-#bar-fill::-webkit-progress-bar {
-	background: var(--theme-gray4-dark);
-	border-radius: 4px;
+.bar-fill::-webkit-progress-bar {
+	background: var(--scale-card-edge);
+	border-radius: 0.25rem;
 }
 
-#bar-fill::-webkit-progress-value {
-	background: linear-gradient(90deg, var(--theme-green-dark), var(--theme-green));
-	border-radius: 4px;
+.bar-fill::-webkit-progress-value {
+	background: var(--scale-green-title);
+	border-radius: 0.25rem;
 	transition: width 0.35s ease;
 }
 
-#bar-fill.error::-webkit-progress-value {
-	background: linear-gradient(90deg, var(--theme-red-dark), var(--theme-hue-ff6b5f));
+.bar-fill.error::-webkit-progress-value {
+	background: var(--scale-red-title);
 }
 
-#status-line {
+.status-line {
 	align-items: center; /* Align vertically % text with the file count text */
 	display: flex;
-	margin-bottom: 8px;
+	margin-bottom: 0.5rem;
 	width: 100%;
 }
 
-#pct {
-	color: var(--theme-green-dark);
-	font-size: 30px;
+.pct {
+	color: var(--scale-green-title);
+	font-size: 1.875rem;
 	font-weight: 700;
-	letter-spacing: -1px;
+	letter-spacing: -0.0625rem;
 	line-height: 1;
 	margin-bottom: 0;
 }
 
-#file-count {
-	color: var(--theme-hue-ccdddd);
+.pct.error {
+	color: var(--scale-red-ink);
+}
+
+.file-count {
+	color: var(--scale-muted);
 	font-family: 'SF Mono', monospace;
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 600;
 	margin-inline-start: auto; /* Pushed to the end of the line */
 }
 
-#stats {
-	/* A light grey holds 7:1 on the window (WCAG 1.4.6). */
-	color: var(--theme-hue-c8c8cc);
-	font-size: 12px;
+.stats {
+	/* The muted grey holds 7:1 on the window (WCAG 1.4.6). */
+	color: var(--scale-muted);
+	font-size: 0.75rem;
 	line-height: 1.8;
 	list-style: none;
-	min-height: 44px;
+	min-height: 2.75rem;
 }
 
-#stats b {
-	color: var(--theme-grey-ccc);
+.stats b {
+	color: var(--scale-muted);
 	font-weight: 600;
 }
 
-#eta-container {
-	font-size: 13px;
+.eta-container {
+	font-size: 0.8125rem;
 }
 
-#eta {
-	color: var(--theme-white);
-	font-size: 16px;
+.eta {
+	color: var(--scale-strong);
+	font-size: 1rem;
 }
 
 /* ============================================== */
 /* ===== 3.1) Bootstrap step / detail / bar ===== */
 /* ============================================== */
 
-#step-line {
-	color: var(--theme-hue-ebebee);
-	font-size: 13px;
+.bootstrap-step {
+	color: var(--scale-text);
+	font-size: 0.8125rem;
 	font-weight: 500;
-	margin-bottom: 6px;
+	margin-bottom: 0.375rem;
 }
 
-body.is-error #step-line {
-	color: var(--theme-hue-ffc4bf);
+body.is-error .bootstrap-step {
+	color: var(--scale-red-ink);
 }
 
-#detail-line {
-	color: var(--theme-hue-c8c8cc);
+.detail-line {
+	color: var(--scale-muted);
 	direction: rtl; /* Truncate from the LEFT so the trailing actionable info stays visible */
 	font-family: 'SF Mono', monospace;
-	font-size: 11px;
-	margin-bottom: 10px;
-	min-height: 14px;
+	font-size: 0.6875rem;
+	margin-bottom: 0.625rem;
+	min-height: 0.875rem;
 	overflow: hidden;
 	text-align: start;
 	text-overflow: ellipsis;
@@ -229,44 +233,41 @@ body.is-error #step-line {
 }
 
 /* The bootstrap progress element, a thin track and a fill coloured by kind. */
-#bootstrap-bar-fill {
+.bootstrap-bar-fill {
 	appearance: none;
-	background: var(--theme-gray4-dark);
+	background: var(--scale-card-edge);
 	border: 0;
-	border-radius: 2px;
+	border-radius: 0.125rem;
 	display: block;
-	height: 4px;
+	height: 0.25rem;
 	overflow: hidden;
 	width: 100%;
 }
 
-#bootstrap-bar-fill::-webkit-progress-bar {
-	background: var(--theme-gray4-dark);
-	border-radius: 2px;
+.bootstrap-bar-fill::-webkit-progress-bar {
+	background: var(--scale-card-edge);
+	border-radius: 0.125rem;
 }
 
-#bootstrap-bar-fill::-webkit-progress-value {
-	background: var(--theme-hue-4da6ff);
-	border-radius: 2px;
+.bootstrap-bar-fill::-webkit-progress-value {
+	background: var(--scale-blue-title);
+	border-radius: 0.125rem;
 	transition:
 		width 0.35s ease,
 		background 0.25s ease;
 }
 
-body.kind-mlx_install #bootstrap-bar-fill::-webkit-progress-value {
-	background: var(--theme-hue-4da6ff);
+.kind-ollama_install .bootstrap-bar-fill::-webkit-progress-value {
+	background: var(--scale-green-title);
 }
-body.kind-ollama_install #bootstrap-bar-fill::-webkit-progress-value {
-	background: var(--theme-hue-73d98c);
+.kind-mlx_model .bootstrap-bar-fill::-webkit-progress-value {
+	background: var(--scale-purple-title);
 }
-body.kind-mlx_model #bootstrap-bar-fill::-webkit-progress-value {
-	background: var(--theme-hue-9973f2);
+.kind-ollama_model .bootstrap-bar-fill::-webkit-progress-value {
+	background: var(--scale-amber-title);
 }
-body.kind-ollama_model #bootstrap-bar-fill::-webkit-progress-value {
-	background: var(--theme-hue-f2bf4d);
-}
-body.is-error #bootstrap-bar-fill::-webkit-progress-value {
-	background: var(--theme-red-dark);
+.is-error .bootstrap-bar-fill::-webkit-progress-value {
+	background: var(--scale-red-title);
 }
 
 /* ===================================== */
@@ -280,54 +281,53 @@ body.is-error #bootstrap-bar-fill::-webkit-progress-value {
 	/* A window narrowed or zoomed to 320 CSS px puts the buttons on more rows
 	   rather than cutting them at its hidden edge (WCAG 1.4.10). */
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 	-webkit-app-region: no-drag;
 }
 
 button {
-	border: 1px solid;
-	border-radius: 8px;
+	background: var(--scale-head);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.5rem;
+	color: var(--scale-text);
 	cursor: pointer;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 6px 14px;
+	padding: 0.375rem 0.875rem;
 }
 
-#btn-cancel {
-	background: rgba(255, 59, 48, 0.12);
-	border-color: rgba(255, 59, 48, 0.45);
-	/* The system red was 4.1:1 on its own wash. */
-	color: var(--theme-hue-ffc4bf);
+.btn-cancel {
+	background: rgba(var(--scale-red-series-rgb), 0.12);
+	border-color: rgba(var(--scale-red-series-rgb), 0.45);
+	color: var(--scale-red-ink);
 }
 
-#btn-cancel:hover {
-	background: rgba(255, 59, 48, 0.22);
+.btn-cancel:hover {
+	background: rgba(var(--scale-red-series-rgb), 0.22);
 }
 
-#btn-cancel:disabled {
+.btn-cancel:disabled {
 	cursor: default;
 	opacity: 0.35;
 }
 
-#btn-term {
-	background: rgba(100, 100, 100, 0.15);
-	border-color: rgba(150, 150, 150, 0.35);
-	color: var(--theme-grey-ccc);
+.btn-term {
+	color: var(--scale-muted);
 	margin-inline-start: auto; /* Pushed to the end of the line */
 }
 
-#btn-term:hover {
-	background: rgba(100, 100, 100, 0.28);
+.btn-term:hover {
+	background: var(--scale-head-hover);
 }
 
-#btn-retry {
-	background: rgba(48, 209, 88, 0.12);
-	border-color: rgba(48, 209, 88, 0.45);
-	color: var(--theme-green-dark);
+.btn-retry {
+	background: rgba(var(--scale-green-series-rgb), 0.12);
+	border-color: rgba(var(--scale-green-series-rgb), 0.45);
+	color: var(--scale-green-ink);
 }
 
-#btn-retry:hover {
-	background: rgba(48, 209, 88, 0.22);
+.btn-retry:hover {
+	background: rgba(var(--scale-green-series-rgb), 0.22);
 }
 
 /* ================================== */
@@ -338,56 +338,78 @@ button {
 
 /* Rendered while empty, so its first text is announced: a status shown
    together with that text is not (NVDA, Orca). Empty, it takes no room. */
-#done-msg {
-	font-size: 13px;
+.done-msg {
+	font-size: 0.8125rem;
 	font-weight: 600;
-	margin-inline-start: 12px;
+	margin-inline-start: 0.75rem;
 	margin-top: 0;
 }
 
-#done-msg:empty {
+.done-msg:empty {
 	margin: 0;
 }
 
-#done-msg.ok {
-	color: var(--theme-green-dark);
+.done-msg.ok {
+	color: var(--scale-green-ink);
 }
 
-#done-msg.error {
-	color: var(--theme-hue-ff9d9d);
+.done-msg.error {
+	color: var(--scale-red-ink);
 }
 
-#log-area {
-	background: var(--theme-hue-1a1a1c);
-	border-radius: 6px;
-	color: var(--theme-hue-c8c8cc);
+.log-area {
+	background: var(--scale-surface);
+	border-radius: 0.375rem;
+	color: var(--scale-muted);
 	display: none; /* Hidden by default; bootstrap mode overrides via CSS */
 	flex: 1 1 auto;
 	font-family: 'SF Mono', monospace;
-	font-size: 10px;
+	font-size: 0.625rem;
 	line-height: 1.2;
-	margin-top: 20px;
+	margin-top: 1.25rem;
 	min-height: 0;
 	overflow-wrap: anywhere;
 	overflow-y: auto;
-	padding: 8px;
-	scrollbar-color: var(--theme-grey-444) transparent;
+	padding: 0.5rem;
+	scrollbar-color: var(--scale-card-edge) transparent;
 	scrollbar-width: thin;
 	white-space: pre-wrap;
 	word-break: break-word;
 }
 
-#log-area::-webkit-scrollbar {
-	width: 4px;
+.log-area::-webkit-scrollbar {
+	width: 0.25rem;
 }
 
-#log-area::-webkit-scrollbar-track {
+/* The remap engine install's live step log: the current action stands out,
+   a failed one is red, finished ones recede. */
+.log-area .step-line {
+	display: block;
+	padding: 0.0625rem 0;
+}
+
+.log-area .step-done,
+.log-area .step-cancelled {
+	color: var(--scale-muted);
+}
+
+.log-area .step-running {
+	color: var(--scale-strong);
+	font-weight: 600;
+}
+
+.log-area .step-failed {
+	color: var(--scale-red-ink);
+	font-weight: 600;
+}
+
+.log-area::-webkit-scrollbar-track {
 	background: transparent;
 }
 
-#log-area::-webkit-scrollbar-thumb {
-	background: var(--theme-grey-444);
-	border-radius: 2px;
+.log-area::-webkit-scrollbar-thumb {
+	background: var(--scale-card-edge);
+	border-radius: 0.125rem;
 }
 
 /* =============================== */
@@ -400,7 +422,7 @@ button {
    every size the app opens it at, cannot hold its fixed panes: the document grows with its content and scrolls,
    rather than cutting what passes the window's hidden edge
    (tools/test/browser/app-windows-zoom). */
-@media (max-width: 400px), (max-height: 300px) {
+@media (max-width: 25em), (max-height: 18.75em) {
 	html,
 	body {
 		height: auto;

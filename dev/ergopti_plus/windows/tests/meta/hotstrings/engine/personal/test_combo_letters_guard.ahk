@@ -5,55 +5,86 @@
 ; DESCRIPTION:
 ; The [letters] section of personal_info.toml is user-editable, and so is the
 ; field list it points into. Indexing either one raw throws UnsetItemError, and
-; the combo path runs on the boot-critical registration thread where the
-; fatal-before-ready error net escalates that to ExitApp(1) — a persistent boot
-; brick from deleting one line of one's own config.
+; the combo path runs on the keystroke thread, inside the InputHook callback.
 ;
 ; WHY IT NO LONGER NAMES CreateHotstringComboAuto:
 ; that function was a hand-written list of thirty-one combos and is gone; every
 ; multi-letter combo is now resolved at fire time. The failure mode did not go
-; with it — it MOVED, from the boot thread to the keystroke thread, where an
-; UnsetItemError is thrown inside the InputHook callback. So the guard follows
-; the code rather than being deleted with the function it used to name.
+; with it — it MOVED, from the boot thread to the keystroke thread. So the guard
+; follows the code rather than being deleted with the function it used to name.
 ;
-; Behavioural coverage of the same contract (an unknown letter or a blank field
-; declines the combo instead of throwing) lives in
-; tests/unit/hotstrings/engine/personal/test_info_combo_resolver.ahk. What this file adds is that
-; the guard cannot be removed while the tests keep passing on fixtures that
-; happen to be complete.
+; Both cases are driven through the real letters resolver and the real fire-time
+; resolver, with letter and field Maps that are deliberately incomplete: the
+; fixtures in tests/unit/hotstrings/engine/personal/test_info_combo_resolver.ahk
+; leave no letter pointing at an absent field.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
+; Runs Callback with the personal-info globals swapped for Info and Letters and
+; the resolver's gates open, restoring every one afterwards.
+_PCLG_With(Info, Letters, Callback) {
+	global PersonalInformation, PersonalInformationLetters, HSE_Buffer
+	global HSE_PersonalInfoCombosEnabled, HSE_Suppressed, HSE_RebuildInProgress
+	InfoWasSet := IsSet(PersonalInformation)
+	LettersWereSet := IsSet(PersonalInformationLetters)
+	PrevInfo := InfoWasSet ? PersonalInformation : 0
+	PrevLetters := LettersWereSet ? PersonalInformationLetters : 0
+	Prev := [HSE_Buffer, HSE_PersonalInfoCombosEnabled, HSE_Suppressed, HSE_RebuildInProgress]
+	PersonalInformation := Info
+	PersonalInformationLetters := Letters
+	HSE_PersonalInfoCombosEnabled := true, HSE_Suppressed := false, HSE_RebuildInProgress := false
+	try
+		Callback.Call()
+	finally {
+		HSE_Buffer := Prev[1], HSE_PersonalInfoCombosEnabled := Prev[2]
+		HSE_Suppressed := Prev[3], HSE_RebuildInProgress := Prev[4]
+		if InfoWasSet
+			PersonalInformation := PrevInfo
+		else
+			PersonalInformation := unset
+		if LettersWereSet
+			PersonalInformationLetters := PrevLetters
+		else
+			PersonalInformationLetters := unset
+	}
+}
+
 ; The letters→fields resolver, shared by the bubble and the expansion.
 _PCLG_TagResolverGuardsMissingLetter() {
-	Body := _DriverFuncBody("_PIPreviewFieldsForTag")
-	Assert(Body != "",
-		"hotstrings/engine/catalogue/personal_info_preview.ahk must define _PIPreviewFieldsForTag(Tag) — it is what turns @<letters> into a field list for BOTH the bubble and the fire-time resolver")
-	HasGuard := InStr(Body, "PersonalInformationLetters.Has(")
-	FirstIndex := InStr(Body, "PersonalInformationLetters[")
-	Assert(HasGuard > 0,
-		"_PIPreviewFieldsForTag must guard the user-editable letters Map with .Has() before indexing it")
-	Assert(FirstIndex > 0,
-		"and must still index it to build the field list")
-	Assert(HasGuard < FirstIndex,
-		"the .Has() guard must precede the first raw PersonalInformationLetters[...] index")
+	_PCLG_With(Map("last_name", "Dupont", "first_name", "Marie"), Map("n", "last_name", "p", "first_name"),
+		_PCLG_MissingLetterBody)
+}
+
+_PCLG_MissingLetterBody() {
+	Fields := _PIPreviewFieldsForTag("np")
+	AssertEqual(2, Fields.Length, "the known letters resolve, so the refusal below is not vacuous")
+	AssertEqual("first_name", Fields[2], "each letter names its field in order")
+	AssertEqual(0, _PIPreviewFieldsForTag("npz").Length,
+		"a letter the user removed from [letters] must yield no field list, never an UnsetItemError")
+	AssertEqual(0, _PIPreviewFieldsForTag("z").Length, "a lone unknown letter is not a combo")
 }
 Test("personal-info combos: the letters Map is guarded before it is indexed", _PCLG_TagResolverGuardsMissingLetter)
 
 
 ; The fields Map, on the path that now runs per keystroke rather than at boot.
 _PCLG_ResolverGuardsMissingField() {
-	Body := _DriverFuncBody("HSE_TryPersonalInfoCombo")
-	Assert(Body != "",
-		"hotstrings/engine/matcher/engine_main.ahk must define HSE_TryPersonalInfoCombo(MagicKey)")
-	HasGuard := InStr(Body, "PersonalInformation.Has(")
-	FirstIndex := InStr(Body, "PersonalInformation[")
-	Assert(HasGuard > 0,
-		"HSE_TryPersonalInfoCombo must guard PersonalInformation with .Has() before indexing: a letter can alias a field the user has not filled in, and this runs inside the InputHook callback where the throw is not merely a failed expansion")
-	Assert(FirstIndex > 0,
-		"and must still index it to build the replacement")
-	Assert(HasGuard < FirstIndex,
-		"the .Has() guard must precede the first raw PersonalInformation[...] index")
+	; "t" aliases a field the user's personal_info has no entry for at all.
+	_PCLG_With(Map("last_name", "Dupont"), Map("n", "last_name", "t", "phone_number"),
+		_PCLG_MissingFieldBody)
+}
+
+_PCLG_MissingFieldBody() {
+	global HSE_Buffer
+	MagicKey := Chr(0x2605)
+	HSE_Buffer := "@n" . MagicKey
+	Spec := HSE_TryPersonalInfoCombo(MagicKey)
+	AssertTrue(IsObject(Spec), "the filled-in field resolves, so the refusal below is not vacuous")
+	AssertEqual("Dupont", Spec.Replacement, "the filled-in field types its value")
+	HSE_Buffer := "@nt" . MagicKey
+	AssertEqual("", HSE_TryPersonalInfoCombo(MagicKey),
+		"a letter aliasing an absent field must decline the whole combo inside the InputHook callback, never throw")
+	HSE_Buffer := "@t" . MagicKey
+	AssertEqual("", HSE_TryPersonalInfoCombo(MagicKey), "and so must the absent field alone")
 }
 Test("personal-info combos: the fields Map is guarded on the keystroke path", _PCLG_ResolverGuardsMissingField)

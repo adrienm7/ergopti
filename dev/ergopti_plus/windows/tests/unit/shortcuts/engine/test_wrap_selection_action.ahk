@@ -122,7 +122,7 @@ _WRCF_ChildSource() {
 	AssertEqual(1, Timers, "The real timer registration must delegate unchanged and retain its exact callback for owned teardown")
 	Masked := _DriverMaskNonCode(&Body)
 	Position := 1, Overlaid := "", Count := 0
-	while RegExMatch(Masked, "\bSendInput(?=[ `t]*\()", &Site, Position) {
+	while RegExMatch(Masked, "\bTextSender_SendBatch(?=[ `t]*\()", &Site, Position) {
 		Overlaid .= SubStr(Body, Position, Site.Pos - Position) . "_WRF_NativeSend"
 		Position := Site.Pos + Site.Len
 		Count += 1
@@ -133,16 +133,28 @@ _WRCF_ChildSource() {
 	return Code . FSReadStrict(_DriverDir . "\tests\fixtures\keyboard\wrap_clipboard_render_focus_body.ahk")
 }
 
-; WrapTextIfSelected asks the saved custom pairs which delimiters a key owns.
-; The child receives that real lookup with the owner's own empty default, so
-; the built-in delimiters stay the ones wrapped.
+; WrapTextIfSelected asks the saved custom pairs which delimiters a key owns,
+; and WrapSymbols_IsEnabled asks the user's overrides and the catalogue's
+; default-off symbols whether a symbol wraps. The child receives those real
+; lookups with the owner's own empty defaults, so the built-in delimiters stay
+; the ones wrapped. Since the default-off symbols (2026-12-20) the enabled
+; lookup reads _WS_StateEnabled: a child without it stopped on « This local
+; variable has not been assigned a value » before it wrapped anything.
 _WRCF_CustomPairSource() {
-	Definition := _DriverFuncBody("WrapSymbols_CustomPairFor")
-	AssertTrue(Definition != "", "The real custom-pair lookup must exist")
 	Source := FSReadStrict(_DriverProductionFileForSymbol("WrapSymbols_CustomPairFor"))
-	AssertTrue(RegExMatch(Source, "m)^global _WS_Custom := \[\][ `t]*$", &Default),
-		"The custom-pair owner must declare its empty default list")
-	return Default[0] . "`n" . Definition . "`n"
+	Code := ""
+	for Name in ["_WS_Custom", "_WS_Disabled", "_WS_DEFAULT_OFF"] {
+		Pattern := "m)^global " . Name . "[ `t]*:= (?:\[\]|Map\(\))[ `t]*$"
+		AssertTrue(RegExMatch(Source, Pattern, &Default),
+			"The wrap symbol owner must declare the empty default of " . Name)
+		Code .= Default[0] . "`n"
+	}
+	for Name in ["WrapSymbols_CustomPairFor", "_WS_StateEnabled"] {
+		Definition := _DriverFuncBody(Name)
+		AssertTrue(Definition != "", "The real wrap symbol lookup must exist: " . Name)
+		Code .= Definition . "`n"
+	}
+	return Code
 }
 
 _WRCF_Complete(State, Code, Output, ErrorText) {
@@ -173,7 +185,7 @@ _WRCF_Case(Mode) {
 				String(SEND_INSTANT_PASTE_DELAY_MS), String(MaxAge)], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native clipboard/render subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 12000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -245,7 +257,7 @@ _WTE_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-wrap-trigger", Mode], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start())
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -332,7 +344,7 @@ _GTRF_Case(Mode) {
 				String(SEND_INSTANT_PASTE_DELAY_MS), String(MaxAge)], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native clipboard/render subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 12000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -415,7 +427,7 @@ _SCCF_Case(Mode) {
 				String(SEND_INSTANT_PASTE_DELAY_MS), String(MaxAge)], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native clipboard/render subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 12000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -488,7 +500,7 @@ _GTTL_Case(Mode) {
 				String(SEND_INSTANT_PASTE_DELAY_MS), String(MaxAge)], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native clipboard/render subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 12000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -556,7 +568,7 @@ _WFC_Case(Mode) {
 				String(SEND_INSTANT_PASTE_DELAY_MS), String(MaxAge)], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native clipboard/render subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 12000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

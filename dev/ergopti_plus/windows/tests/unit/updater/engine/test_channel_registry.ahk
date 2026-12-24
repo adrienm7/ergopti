@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_channel_registry.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_channel_registry.ahk
 
 ; ==============================================================================
 ; MODULE: Update Channel Registry Tests
@@ -129,3 +129,31 @@ _UpdChanTest_NewerElsewhereVectors() {
 	}
 }
 Test("Update channels: other channels newer than the installed build are listed (shared vectors)", _UpdChanTest_NewerElsewhereVectors)
+
+; A macOS v1.1.5 was told dev had v1.1.6-dev.3, a Windows-only release, in the
+; update-check window's other-channel list (newer-elsewhere-platform).
+_UpdChanTest_PlatformNewerElsewhereVectors() {
+	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\updater\platform_pick_vectors.json"
+	AssertTrue(FileExist(Path) != "", "platform pick vectors must exist at: " . Path)
+	Vectors := JsonParse(FileRead(Path, "UTF-8"))["newer_elsewhere"]
+	AssertTrue(Vectors.Length >= 4, "platform newer_elsewhere vectors: >=4 expected, got " . Vectors.Length)
+	for _, V in Vectors {
+		Releases := V["releases"]
+		Carries := (Position) => (Releases[Position]["carries"] ? true : false)
+		Found := UpdateChannels_NewerElsewhere(Releases, V["selected"], V["installed"], Carries)
+		Expected := V["expect"]
+		AssertEqual(Expected.Length, Found.Length, "platform newer_elsewhere vector " . V["id"] . ": entry count")
+		for Index, Entry in Expected {
+			if (Index > Found.Length)
+				break
+			AssertEqual(Entry["channel"], Found[Index]["channel"], "platform newer_elsewhere vector " . V["id"] . ": channel #" . Index)
+			AssertEqual(Entry["tag"], Found[Index]["tag"], "platform newer_elsewhere vector " . V["id"] . ": tag #" . Index)
+		}
+	}
+	Refused := false
+	try UpdateChannels_NewerElsewhere([], "main", "v1.1.5", "carries")
+	catch ValueError
+		Refused := true
+	AssertTrue(Refused, "a Carries that is no predicate must be refused")
+}
+Test("Update channels: other channels are listed by the releases carrying this platform's files (newer-elsewhere-platform)", _UpdChanTest_PlatformNewerElsewhereVectors)

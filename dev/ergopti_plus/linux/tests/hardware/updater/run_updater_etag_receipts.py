@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/updater/run_updater_etag_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/updater/run_updater_etag_receipts.py
 #
 # Production release-page fetching uses real curl/libuv, certificate-verifying
 # TLS, JSON parsing and ETag files. Origin/home providers route requests into
@@ -19,11 +19,22 @@ import urllib.parse
 
 # The driver's cache folder under XDG_CACHE_HOME, read from the one declaration;
 # boot creates it and the updater only sends conditional requests when it exists.
-FOLDER = tomllib.loads(
+_APP_DIRS = tomllib.loads(
     (
         pathlib.Path(__file__).resolve().parents[4] / "_shared/core/fs/data/paths/app_dirs.toml"
     ).read_text(encoding="utf-8")
-)["app"]["linux_folder_name"]
+)
+# The folder is the application name of manifest/products.json, the field [app] names.
+FOLDER = json.loads(
+    (
+        next(
+            p
+            for p in pathlib.Path(__file__).resolve().parents
+            if (p / "manifest/products.json").is_file()
+        )
+        / "manifest/products.json"
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"][_APP_DIRS["app"]["xdg_folder_name_field"]]
 
 
 WORKER = r"""
@@ -172,6 +183,7 @@ def main():
 
         server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(cert, key)
         server.socket = context.wrap_socket(server.socket, server_side=True)
         thread = threading.Thread(target=server.serve_forever, daemon=True)

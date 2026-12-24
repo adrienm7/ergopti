@@ -22,7 +22,18 @@ local function with_recorded_shell(body, answer)
 		if answer then return answer(tostring(cmd)) end
 		return true
 	end
+	-- A probe asks the trusted resolver: it is recorded as the `command -v`
+	-- line it stands for, and `answer` decides it as it decides a command.
+	local SystemCommands = require("core.process.engine.system_commands")
+	SystemCommands._set_available(function(name, question)
+		if question ~= "has" then return nil end
+		local probe = "command -v '" .. name .. "'"
+		commands[#commands + 1] = probe
+		if answer then return answer(probe) == true end
+		return true
+	end)
 	local ok, err = pcall(body, commands)
+	SystemCommands._set_available(nil)
 	os.execute = real
 	if not ok then error(err, 0) end
 end

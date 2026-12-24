@@ -10,7 +10,7 @@ _CRAW_Restore(Mode, Path) {
 	BackupLevel := LOGGER_DEFAULT_LEVEL == "DEBUG" ? "INFO" : "DEBUG"
 	RuntimeLevel := LOGGER_DEFAULT_LEVEL
 	Eval := _CLW_Eval, Scheduler := TimerArmOneShotMs, Restore := ConfigBackup_Restore
-	Scripts := [], Scheduled := [], RestoreResult := 0, Bundle := 0, Generation := 0
+	Scripts := [], Scheduled := [], RestoreResult := 0, Bundle := 0, Generation := 0, MayTransition := false
 	RecordEval(Self, Js, Context := 0, NotifyFn := 0) {
 		Scripts.Push(Js)
 		return true
@@ -31,6 +31,7 @@ _CRAW_Restore(Mode, Path) {
 	try {
 		AssertFalse(ReleaseInstall_Busy(), "the actual installer must admit this restore click")
 		AssertFalse(_ConfigWriteTerminalIsActive(), "the fixture cannot borrow an older transition")
+		MayTransition := true
 		_ConfigDir := Cfg
 		LOGGER_MIN_LEVEL := BackupLevel
 		AssertEqual(CONFIG_SAVE_OK, SaveFullConfig(0, _CFGFS_Timer), "the genuine default writer records the selected backup's semantic logger level")
@@ -79,6 +80,10 @@ _CRAW_Restore(Mode, Path) {
 		for Observer in [Eval, Scheduler, Restore]
 			if Observer.HasOwnProp("Call")
 				Observer.DeleteProp("Call")
+		; The restore click takes the barrier long before the case reads it: a
+		; failure in between left it held, and every later writer was refused.
+		if MayTransition && !(Bundle is Object)
+			Bundle := _ConfigWriteLeaseState().terminal
 		if Bundle is Object
 			_ConfigWriteTerminalRelease(Bundle)
 		if Generation > 0
@@ -120,7 +125,7 @@ _CRAW_AssertLoggerLevel(Path, ExpectedLevel) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, ExpectedLevel], _CRAW_LoggerDone.Bind(State))
 		AssertTrue(Handle.start(), "the actual isolated logger component starts")
 		Started := A_TickCount
-		while State.calls == 0 && TickElapsed64(Started) < 15000 {
+		while State.calls == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -143,11 +148,15 @@ _CRAW_AssertLoggerLevel(Path, ExpectedLevel) {
 }
 
 _CRAW_LifecycleSource(Root) {
-	global _DriverDir
+	global _DriverDir, _EDOT_NEVER_RELOADS
 	Source := _EDOT_Source(Root)
 	Footer := "#Include " . _DriverDir . "\tests\fixtures\error_dialog_startup_owner_body.ahk`n"
 	AssertTrue(SubStr(Source, StrLen(Source) - StrLen(Footer) + 1) == Footer)
 	Source := SubStr(Source, 1, StrLen(Source) - StrLen(Footer))
+	; This child does reload: it takes the genuine owner below, not the stub.
+	Stub := _EDOT_NEVER_RELOADS . "`n"
+	AssertTrue(InStr(Source, Stub) > 0, "the error child names its reload stub")
+	Source := StrReplace(Source, Stub, "")
 	Source := StrReplace(Source, "OnError(_EDOS_BootError)", "OnError(_CRAWC_Error)")
 	Source := RegExReplace(Source, "m)^_EDOS_Phase\([^\r\n]*\)\r?\n", "")
 	for Symbol in ["ConfigBackup_Restore", "ReleaseInstall_Busy", "_ConfigFullSaveSettleTerminal", "TimerArmOneShotMs", "ProgramActions_Stop", "ReloadPreservingSuspend", "NotifierSend", "_CLW_RestoreBackup"] {
@@ -173,7 +182,7 @@ _CRAW_LifecycleComponent() {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script], _CRAW_LoggerDone.Bind(State))
 		AssertTrue(Handle.start(), "the genuine reload lifecycle component starts")
 		Started := A_TickCount
-		while State.calls == 0 && TickElapsed64(Started) < 15000 {
+		while State.calls == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/keyboard/engine/key_combinations/test_key_combinations.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/keyboard/engine/key_combinations/test_key_combinations.ahk
 
 ; ==============================================================================
 ; MODULE: Key Combinations
@@ -496,6 +496,39 @@ _KCT_ActionsRunThroughTheCatalogue() {
 Test("key combinations: a pair's action runs through the catalogue (key-combinations-2026-10-01)",
 	_KCT_ActionsRunThroughTheCatalogue)
 
+; A pair set to « none » does nothing, CapsWord included: the keys keep their own
+; roles (capsword-pair-none; the Mac turned CapsWord on whatever the pair said).
+_KCT_PairOnNoneRunsNothing() {
+	Presses(Tap) {
+		Events := []
+		Press() {
+			KeyCombinationsReadConfig(Map("shortcuts.key_combination_taps", Map("left_alt_then_caps_lock", Tap)))
+			Owned := KeyCombinationOwns("caps_lock", _KCT_Keys(["left_alt"]))
+			AssertEqual(Tap != "none", Owned ? true : false, "a pair set to " . Tap . " owns the press or leaves it")
+			if Owned
+				KeyCombinationFire("caps_lock", _KCT_Ports(Events))
+		}
+		_KCT_With(Map(), Map(), Press)
+		return Events.Length
+	}
+	AssertEqual(2, Presses("caps_word"), "control: the pair set to CapsWord runs it")
+	AssertEqual(0, Presses("none"), "the pair set to none runs nothing")
+}
+Test("key combinations: a pair set to none runs nothing (capsword-pair-none)", _KCT_PairOnNoneRunsNothing)
+
+; What a pair runs ends CapsWord or keeps it, as the action does
+; (capsword-pair-actions).
+_KCT_PairJudgesItsAction() {
+	for Action, Keeps in Map("ctrl_backspace", true, "ctrl_delete", true, "enter", false, "escape", false) {
+		try {
+			_CWAO_ArmWith(["enter"])
+			_KeyCombinationRunTap("left_alt", "caps_lock", Action)
+			AssertEqual(Keeps, CapsWordEnabled ? true : false, "the pair that runs " . Action)
+		} finally _CWAO_Reset()
+	}
+}
+Test("key combinations: a pair ends CapsWord by its action (capsword-pair-actions)", _KCT_PairJudgesItsAction)
+
 ; A pair's tap under the navigation layer lifts the layer for the action and
 ; gives it back to the key that still holds it, as the Linux engine does
 ; (maintainer decision THD-1 of 2026-11-21). The old code turned the layer off
@@ -671,9 +704,14 @@ _KCT_MenuListsEveryOrderedPair() {
 	Body() {
 		Left := KeyCombinationRows("left")
 		Right := KeyCombinationRows("right")
-		LeftDefs := TapHoldKeyDefsOfHand("left")
-		RightDefs := TapHoldKeyDefsOfHand("right")
-		All := TapHoldKeyDefs()
+		; The keys the catalogue keeps out of the pairs (Copilot, Menu) have no
+		; group and are no second key (copilot-key-row).
+		LeftDefs := KeyCombinationKeyDefs("left")
+		RightDefs := KeyCombinationKeyDefs("right")
+		All := KeyCombinationKeyDefs()
+		AssertEqual(TapHoldKeyDefs().Length - 2, All.Length, "the Copilot and Menu keys make no pair")
+		for _, KeyDef in All
+			Assert(KeyDef["id"] != "copilot" && KeyDef["id"] != "context_menu", "no pair of '" . KeyDef["id"] . "'")
 		AssertEqual(All.Length, LeftDefs.Length + RightDefs.Length, "every key belongs to a hand")
 		AssertEqual(LeftDefs.Length, Left.Length, "one group per left-hand first key")
 		AssertEqual(RightDefs.Length, Right.Length, "one group per right-hand first key")
@@ -833,9 +871,9 @@ _KCT_EveryKeyHasItsPairHotkeys() {
 		if !RegExMatch(A_LoopField, "^#Include \S*/(\w+)\.ahk$", &Found)
 			continue
 		Other := Found[1]
-		; The tap-hold loader and roll come first: the pair hotkeys read them.
+		; The tap-hold loader, roll and tap-dance logic come first: the pair hotkeys read them.
 		if (Other == "constants" || Other == "combination_keys"
-			|| RegExMatch(A_LoopField, "/tap_hold/engine/(loader|roll)\.ahk$"))
+			|| RegExMatch(A_LoopField, "/tap_hold/engine/(loader|roll|tap_dance)\.ahk$"))
 			continue
 		Assert(InStr(Remap, A_LoopField) > Mine, Other . ".ahk declares hotkeys and must come after the pair hotkeys")
 		Later += 1
@@ -995,16 +1033,16 @@ Test("key combinations: native AltGr prefix does not supply an admitted first ke
 	_KCT_AltGrSuffixRejectsFakeFirst)
 
 _KCT_AltGrSuffixReleaseDebt(Passthrough) {
-	global _AHK_SendInput, _TapHoldKeyIsDown, _TH_SyntheticHeldKeys
+	global _AHK_SendBatch, _TapHoldKeyIsDown, _TH_SyntheticHeldKeys
 	global _TH_SyntheticReleasePendingKeys, _TH_SyntheticUserHeldKeys
 	global _TH_OwnedModifiers, _TH_RetractedOwners, _TH_AltGrLCtrlOwners, _TH_AltGrPresses
-	Saved := { Send: _AHK_SendInput, Probe: _TapHoldKeyIsDown,
+	Saved := { Send: _AHK_SendBatch, Probe: _TapHoldKeyIsDown,
 		Held: _TH_SyntheticHeldKeys, Pending: _TH_SyntheticReleasePendingKeys,
 		User: _TH_SyntheticUserHeldKeys, Owned: _TH_OwnedModifiers,
 		Retracted: _TH_RetractedOwners, Ctrl: _TH_AltGrLCtrlOwners, Presses: _TH_AltGrPresses,
 		Family: _TestSetAltGrFamily(false, true) }
 	Wire := []
-	_AHK_SendInput := (Keys) => Wire.Push(Keys)
+	_AHK_SendBatch := (Keys) => Wire.Push(Keys)
 	_TapHoldKeyIsDown := (Name, Mode) => Name == "SC01D" && Mode == "P"
 	_TH_SyntheticHeldKeys := Map()
 	_TH_SyntheticReleasePendingKeys := Map()
@@ -1016,7 +1054,7 @@ _KCT_AltGrSuffixReleaseDebt(Passthrough) {
 	try _KCT_With(Map("left_alt_then_alt_gr", "caps_word"),
 		Passthrough ? Map("left_alt_then_alt_gr", "alt_gr") : Map(), Run)
 	finally {
-		_AHK_SendInput := Saved.Send
+		_AHK_SendBatch := Saved.Send
 		_TapHoldKeyIsDown := Saved.Probe
 		_TH_SyntheticHeldKeys := Saved.Held
 		_TH_SyntheticReleasePendingKeys := Saved.Pending
@@ -1131,7 +1169,7 @@ _KCT_AltGrNativePriority() {
 				ChildPid := Handle.processId()
 				Assert(ChildPid > 0, "the actual adopted native child identity must be captured before finalization")
 				Started := A_TickCount
-				while Capture["count"] == 0 && TickElapsed(Started) < 7000 {
+				while Capture["count"] == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 					_SR_TreePoll()
 					Sleep(10)
 				}

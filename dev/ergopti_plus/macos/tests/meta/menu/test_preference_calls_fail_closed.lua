@@ -285,7 +285,13 @@ local function assert_guards(source, helper_source, native_source, programmable_
 	-- with it: one call less. The « Dictionnaire » rows (switches, languages,
 	-- disabled applications) share one publisher in dictionary/menu_rows that
 	-- restores the previous value on a refused save: one call more.
-	helpers.assert_eq(calls, 59 + 3 - 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 - 2 + 1 - 1 + 1,
+	-- The personal parts' switches (menu/ui/init.lua, the persist port of
+	-- shortcuts/engine/personal_features.lua) restore the previous switch on a
+	-- refused save (2026-12-20): one call more.
+	-- The typography rows (switches, language) share one publisher in
+	-- hotstrings/ui/menu/typography_rows that restores the previous value on a
+	-- refused save (2026-12-22): one call more.
+	helpers.assert_eq(calls, 59 + 3 - 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 - 2 + 1 - 1 + 1 + 1 + 1,
 		"the reviewed post-retirement census must enumerate every remaining save call")
 	helpers.assert_eq(guarded, calls,
 		"every menu preference writer must stop success-only effects on false, nil, or throw; unguarded: "

@@ -8,9 +8,9 @@
 ; holds nav): when the layer maps K, the layer's mapping applies; when it does
 ; not, K is a plain key, whose tap types it and whose hold auto-repeats
 ; (layer-key-under-another-holder-2026-09-27). Windows is the reference since
-; 765f8ae4a: every tap-hold variant is off while the layer is on, the layer
-; maps two tap-hold keys (CapsLock is BackSpace, AltGr is Escape), and each
-; key's repeat swallower takes only the press its own owner claimed. The Linux
+; 765f8ae4a: every tap-hold variant is off while the layer is on, the
+; recommended layer maps one tap-hold key (AltGr is Escape), and each key's
+; repeat swallower takes only the press its own owner claimed. The Linux
 ; and macOS drivers pin the same rule in their suites.
 ; The layer swallows one key instead: LAlt tapping BackSpace with the layer on
 ; hold (nav_layer.ahk, "Fix when LAlt triggers the layer"). Passed through, it
@@ -37,7 +37,7 @@ _LKAH_Keys() {
 	return Map("SC001", "escape", "SC00F", "tab", "SC03A", "caps_lock", "SC01D", "left_ctrl",
 		"SC02A", "left_shift", "SC15B", "win", "SC038", "left_alt", "SC039", "space",
 		"SC138", "alt_gr", "SC11D", "right_ctrl", "SC036", "right_shift", "SC01C", "enter",
-		"SC00E", "backspace", "SC153", "delete")
+		"SC00E", "backspace", "SC153", "delete", "SC06E", "copilot", "SC15D", "context_menu")
 }
 
 ; Every hotkey of a bare tap-hold key (no modifier symbol: a key alone, or the
@@ -110,6 +110,8 @@ _LKAH_EveryVariantStandsDownOnTheLayer() {
 			continue ; the key's own claimed press, never one made on another key's layer
 		if _LKAH_IsAltGrOwnerCriterion(C)
 			continue ; called below
+		if RegExMatch(C, '^TapDanceKeyEligible\("' . Keys[Hotkey.Key] . '"(, true)?\)$')
+			continue ; a function, called under another key's layer in test_tap_dance.ahk
 		if (InStr(C, "CapsWordEnabled and CapsWordAutoOffEndsOnNativeKey(") == 1)
 			continue ; CapsWord's own Space and Enter, a separate mode
 		; A key combination the user bound, held first key and all. The parse-time
@@ -136,10 +138,8 @@ _LKAH_EveryVariantStandsDownOnTheLayer() {
 	AssertTrue(Resolved["ok"], "the recommended layer must resolve")
 	AltGrLabels := Map()
 	for Row in NavLayer_BuildTable(Resolved["layers"]["nav"], Ctx) {
-		; CapsLock's mapping is the layer's own too, since LAlt then CapsLock
-		; became a key combination and left its static label on the layer.
-		if (Row["code"] == "CapsLock")
-			LayerMapped["caps_lock"] := true
+		; The recommended pair LAlt then CapsLock (CapsWord) would hide a mapping here.
+		AssertTrue(Row["code"] != "CapsLock", "the recommended layer leaves CapsLock free")
 		if (Row["code"] != "AltRight")
 			continue
 		AssertEqual(NAV_LAYER_CRITERION_LAYER, Row["criterion"], "AltGr must only map while the layer is active")
@@ -149,14 +149,14 @@ _LKAH_EveryVariantStandsDownOnTheLayer() {
 	AssertTrue(AltGrLabels.Count == 2 && AltGrLabels.Has("~SC01D & ~SC138") && AltGrLabels.Has("*SC138"),
 		"both physical AltGr spellings must be registered by the layer")
 	LayerMapped["alt_gr"] := true
-	AssertTrue(LayerMapped.Count == 2 && LayerMapped.Has("alt_gr") && LayerMapped.Has("caps_lock"),
-		"the navigation layer maps AltGr (Escape) and CapsLock (BackSpace) among the tap-hold keys; every other one"
+	AssertTrue(LayerMapped.Count == 1 && LayerMapped.Has("alt_gr"),
+		"the navigation layer maps AltGr (Escape) alone among the tap-hold keys; every other one"
 		. " is a plain key on a layer another key holds: its tap types it, its hold auto-repeats")
 	AssertTrue(Swallowed.Count == 1 and Swallowed.Has("left_alt"),
 		"the navigation layer swallows LAlt tapping BackSpace with the layer on hold, and no other tap-hold key:"
 		. " passed through, it is an Alt under every chord of the layer")
 }
-Test("layer key under another holder: every tap-hold variant stands down, the layer maps only AltGr and CapsLock and swallows LAlt (layer-key-under-another-holder-2026-09-27)",
+Test("layer key under another holder: every tap-hold variant stands down, the layer maps only AltGr and swallows LAlt (layer-key-under-another-holder-2026-09-27)",
 	_LKAH_EveryVariantStandsDownOnTheLayer)
 
 ; The AltGr owners, the one family of criteria written as functions: whatever

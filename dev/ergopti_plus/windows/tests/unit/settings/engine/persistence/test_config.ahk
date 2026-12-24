@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/settings/engine/persistence/test_config.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/settings/engine/persistence/test_config.ahk
 
 ; ==============================================================================
 ; MODULE: Configuration Helpers Tests

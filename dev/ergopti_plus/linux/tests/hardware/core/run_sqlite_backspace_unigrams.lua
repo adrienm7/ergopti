@@ -7,12 +7,15 @@
 --- markers retain canonical source counts without claiming physical input.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
 local uv=require('luv'); local Clock=require('core.logger.engine.monotonic'); local J=require('core.text.engine.json')
 local profile=assert(uv.fs_mkdtemp('/tmp/ergopti-backspace-native-XXXXXX'))
 for _,name in ipairs({'CONFIG','DATA','CACHE','STATE'}) do local dir=profile..'/'..name:lower(); assert(uv.fs_mkdir(dir,448)); assert(uv.os_setenv('XDG_'..name..'_HOME',dir)) end
-assert(uv.fs_mkdir(profile..'/config/ergopti',448))
-local cf=assert(io.open(profile..'/config/ergopti/config.toml','wb')); assert(cf:write('[metrics]\nenabled = true\n')); assert(cf:close())
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(profile..'/config/' .. APP_FOLDER,448))
+local cf=assert(io.open(profile..'/config/' .. APP_FOLDER .. '/config.toml','wb')); assert(cf:write('[metrics]\nenabled = true\n')); assert(cf:close())
 local K=require('metrics.engine.keystats'); local W=require('metrics.engine.journal.sqlite_writer'); local R=require('metrics.engine.reader.sqlite_reader'); local db=profile..'/metrics.sqlite'
 K.init({sqlite_path=db,log_dir=profile..'/logs'}); assert(K.is_enabled() and W.is_available())
 local day=os.date('%Y-%m-%d'); local at=math.floor(Clock.now_ms()); K.on_keydown('x',at,'manual')
@@ -67,4 +70,4 @@ check('second empty flush is idempotent for stored markers and raw event groups'
 end)
 assert(W.exec_sql("VACUUM INTO '"..profile.."/readonly.sqlite';"))
 local f=assert(io.open(profile..'/observation.json','wb')); assert(f:write(J.encode({day=day,manual_delay=manual_delay,before=before,after=after}))); assert(f:close())
-W.close_db(); assert(checks==14,'mandatory14 native subjects'); print('PROFILE '..profile); print('RUNTIME '.._VERSION..'; '..tostring(jit and jit.version or 'stock')..'; luv '..uv.version_string()..'; Clock '..Clock.backend()); print(string.format('Native canonical backspace unigram retention: %d checks, %d failures',checks,failures)); os.exit(failures==0 and 0 or 1)
+require("tests.support.core.sqlite_flush_native").close(W); assert(checks==14,'mandatory14 native subjects'); print('PROFILE '..profile); print('RUNTIME '.._VERSION..'; '..tostring(jit and jit.version or 'stock')..'; luv '..uv.version_string()..'; Clock '..Clock.backend()); print(string.format('Native canonical backspace unigram retention: %d checks, %d failures',checks,failures)); os.exit(failures==0 and 0 or 1)

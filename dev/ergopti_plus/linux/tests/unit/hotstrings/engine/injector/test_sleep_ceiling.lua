@@ -69,7 +69,7 @@ helpers.describe("injector: the no-FFI pause keeps the timer ceiling (L105)", fu
 			helpers.assert_true(not ok, "an over-ceiling pause must be refused")
 			helpers.assert_eq(#commands, 0, "no sleep command runs for a refused wait")
 			sleep_ms(5)
-			helpers.assert_eq(commands, { "sleep 0.005" }, "an ordinary pause still forks the fallback")
+			helpers.assert_eq(commands, { helpers.program("sleep") .. " 0.005" }, "an ordinary pause still forks the fallback")
 		end)
 		injector._set_nanosleep_for_test(nil)
 	end)

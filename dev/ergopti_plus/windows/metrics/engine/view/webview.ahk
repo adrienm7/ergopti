@@ -27,10 +27,13 @@
 
 #Include %A_LineFile%\..\..\..\..\core\ui\engine\webview\availability.ahk
 #Include %A_LineFile%\..\..\..\..\core\ui\engine\webview\reading_preferences.ahk
+; KLWV's warm-up memory bound is read before the boot loads the timing registry.
+#Include %A_LineFile%\..\..\..\..\_generated\registry_limits.ahk
 
 #Requires Autohotkey v2.0+
 #Include webview_range_script.ahk
 #Include webview_range_mount.ahk
+#Include hotstring_usage.ahk
 #Include ../journal/maintenance.ahk
 #Include ../apps/editor.ahk
 
@@ -96,6 +99,14 @@ class KLWV {
 		static WARM_START_DELAY_MS := 20000
 		static WARM_IDLE_DELAY_MS := 60000
 		static WARM_ORDER := ["typing", "apps"]
+		; A warm-up is speculative: no window waits for it, and the typing
+		; projection of a large store maps its whole reader image (1.1 GB of
+		; working set on the maintainer's PC, field log of 2026-12-17, started at
+		; 18:59:20 with 92-98 % of memory in use). At or above this system memory
+		; load a chain does not start; it retries after WARM_IDLE_DELAY_MS.
+		static WARM_MAX_MEMORY_LOAD_PCT := RegistryEarlyGet("keystats", "warm_max_memory_load_pct")
+		; Test seam: () => system memory load in percent; 0 reads the system.
+		static memory_load_fn := 0
 		static warm_metrics_dir := ""
 		static warm_timer := 0
 		; Test seam; production arms the warm-up with SetTimer.
@@ -244,6 +255,7 @@ KLWV_Open(which, metrics_dir) {
 			title := (which = "typing") ? t("keystats_ui.typing_metrics") : t("metrics_apps.window_title")
 			g := Cached ? Cached["gui"] : Gui_Create("+Resize +MinSize800x600", title)
 			KLWV.opening[which] := g
+			WebView_DressWindow(g)
 			g.MarginX := 0
 			g.MarginY := 0
 
@@ -666,7 +678,7 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 		; inert while paused. A range request is the exception only long enough to
 		; capture its request id and queue a canceled terminal for resume; it must
 		; never start the detached projection while suspended.
-		if A_IsSuspended && (action != "range") && (action != "range_consumed") {
+		if A_IsSuspended && (action != "range") && (action != "range_consumed") && (action != "hotstring_usage") {
 				NotifyPausedRefusal("A metrics page action")
 				; The page holds its range for a Reset until it hears the outcome.
 				if (action == "clear_cache") && RegExMatch(msg, '"reset_id"\s*:\s*(\d{1,15})\b', &paused)
@@ -723,6 +735,16 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 			}
 			KLPF_RequestRange(which, entry["metrics_dir"], query, Epoch,
 				KLWV_OnRangeBuildTerminal.Bind(which, Epoch, request_id))
+		case "hotstring_usage":
+			; The page asks by itself: a paused driver answers without a notice.
+			Normalized := KLWV_NormalizeRangeRequest(msg)
+			if !Normalized["request_id"]
+				return
+			Terminal := KLWV_OnHotstringUsageTerminal.Bind(which, Epoch, Normalized["request_id"])
+			if A_IsSuspended || !(Normalized["query"] is Map)
+				Terminal.Call("failed")
+			else
+				KLPF_RequestHotstringUsage(entry["metrics_dir"], Normalized["query"], Terminal)
 		case "clear_cache":
 						; The page waits for this Reset's outcome before it asks for a range.
 						if !RegExMatch(msg, '"reset_id"\s*:\s*(\d{1,15})\b', &rid) {
@@ -966,6 +988,30 @@ KLWV_RunMaintenance(which, Epoch, Kind, MaintenanceId, MetricsDir) {
 		try entry["webview"].PostWebMessageAsString(KLWV_PageMessage(entry, msg))
 		catch as err {
 				try LoggerError("Keystats", "KLWV_RunMaintenance: the outcome could not reach '{1}': {2}", which, err.Message)
+				return false
+		}
+		return true
+}
+
+; Hands the hotstrings used in a range to the page that asked. The stage is small,
+; one row per distinct hotstring, so the driver reads it itself: the page could not
+; open the triggers a vault seals.
+KLWV_OnHotstringUsageTerminal(which, Epoch, RequestId, Status, Stage := "") {
+		if !KLWV_IsCurrent(which, Epoch)
+				return false
+		entry := KLWV.windows[which]
+		Usage := "null"
+		if Status = "ok" {
+				try Usage := KLR_OpenHotstringUsage(FSReadStrict(Stage))
+				catch as err {
+						; The message may quote the stage, which names hotstrings
+						LoggerError("Keystats", "The hotstring usage could not be opened ({1} at line {2}).", Type(err), err.Line)
+				}
+		}
+		msg := '{"type":"hotstring_usage","request_id":' . RequestId . ',"usage":' . Usage . '}'
+		try entry["webview"].PostWebMessageAsString(KLWV_PageMessage(entry, msg))
+		catch as err {
+				LoggerError("Keystats", "The hotstring usage could not reach '{1}': {2}", which, err.Message)
 				return false
 		}
 		return true
@@ -2048,6 +2094,17 @@ KLWV_WarmRun(Index := 1, ExpectedStore := "", *) {
 	MetricsDir := KLWV.warm_metrics_dir
 	if (MetricsDir = "") || (ExpectedStore != "" && !KLWV_WarmSameStore(MetricsDir, ExpectedStore))
 		return false
+	; Only a new chain is gated: a chain already running finishes its keys.
+	if (Index = 1) {
+		LoadFn := KLWV.memory_load_fn
+		LoadPct := IsObject(LoadFn) ? LoadFn.Call() : SystemMemoryStatus().load_pct
+		if (LoadPct >= KLWV.WARM_MAX_MEMORY_LOAD_PCT) {
+			try LoggerInfo("Keystats", "Metrics sidecar warm-up deferred: system memory is {1}% in use (limit {2}%); it retries in {3} ms.",
+				LoadPct, KLWV.WARM_MAX_MEMORY_LOAD_PCT, KLWV.WARM_IDLE_DELAY_MS)
+			KLWV_WarmSchedule(MetricsDir, KLWV.WARM_IDLE_DELAY_MS)
+			return false
+		}
+	}
 	while (Index <= KLWV.WARM_ORDER.Length) {
 		if !KLWV_WarmLaunchCurrent(MetricsDir)
 			return false

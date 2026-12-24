@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/ergopti_hotstrings.lua
+--- apps/ergoptia/src/linux/ergopti_hotstrings.lua
 
 --- ==============================================================================
 --- MODULE: Ergopti Hotstrings Daemon (Linux)
@@ -15,7 +15,7 @@
 ---
 ---   --config  <path>   Path to a TOML config file or directory containing
 ---                       TOML hotstring files. Defaults to
----                       ~/.config/ergopti/hotstrings/ if that directory exists.
+---                       ~/.config/<app folder>/hotstrings/ if that directory exists.
 ---   --device  <path>   Evdev device to listen on (e.g. /dev/input/event3).
 ---                       When omitted, device_finder auto-selects the keyboard.
 ---   --pointer <path>   Evdev pointer to watch even when it is virtual (a
@@ -94,8 +94,17 @@ do
 	local entry = assert(debug.getinfo(1, "S").source:match("^@(.+)$"), "the entry point has no file")
 	local EntryGuard = assert(loadfile(shared_tree_of(SCRIPT_DIR) .. "/core/lifecycle/engine/entry_guard.lua"))()
 	if not EntryGuard.is_guarded(boot_guard) then
+		-- LuaJIT drops all compiled code once 1,000 traces or 512 KB of it exist.
+		-- The daemon holds about 4,500: a menu rebuild overflowed the cache twice,
+		-- and each time the next keys ran interpreted while it compiled again.
+		if jit then jit.opt.start("maxtrace=8000", "maxmcode=16384") end
+		-- Loading the modules makes about 24 MB, most of it kept: collecting eight
+		-- times on the way found little to free. main() turns the collector on
+		-- again; the boot after it leaves garbage that would stay as memory.
+		collectgarbage("stop")
 		-- getfenv: the guarded run keeps the globals this run was given.
 		local booted, failure, traceback = EntryGuard.run(entry, nil, getfenv and getfenv(1) or _ENV)
+		collectgarbage("restart")
 		if booted then return end
 		local Sink = package.loaded["core.logger.engine.sink"]
 		local BootLogger = package.loaded["core.logger.engine.shim"]
@@ -230,6 +239,13 @@ local function print_usage()
 	print("  --help              Show this message.")
 end
 
+-- Every external program resolves once in root-owned system folders (and the
+-- Nix store on NixOS), never through the user's PATH: an alias or a replacement
+-- named ls, rm or mkdir must not change what the daemon runs. Before the first
+-- child below (decision-absolute-command-paths).
+local SystemCommands = require("core.process.engine.system_commands")
+SystemCommands.init(SystemCommands.production_deps())
+
 -- Retain the launcher's lock here, while preventing any later external process
 -- from holding it after this daemon stops or crashes.
 -- The fatal outcomes that precede the logger sink leave one closed-vocabulary
@@ -294,6 +310,12 @@ if not privacy_admitted or privacy_refusal then
 	os.exit(1)
 end
 LegacyFolderMigration.log(Logger, legacy_folder_report)
+-- A refused move stops the daemon with a message in the user's language: it
+-- must never start on the new, empty folders (fail fast, 2026-12-16).
+if #(legacy_folder_report.failures or {}) > 0 then
+	LegacyFolderMigration.stop_on_failure(legacy_folder_report, nil, Logger)
+	os.exit(1)
+end
 
 -- Single source of the driver version (never a re-typed literal).
 local Version = require("updater.engine.version")
@@ -415,6 +437,9 @@ local TimerScheduler = require("core.events.timer_scheduler")
 local ShutdownCoordinator = require("core.lifecycle.engine.shutdown.coordinator")
 local shutdown_runtime = prediction_engine and prediction_engine.shutdown_runtime
 local shutdown_webviews = webview_manager and webview_manager.shutdown
+if webview_manager then
+	webview_manager.own_window_key = function(event) return require("diagnostics.ui.report_shortcut").on_key_press(event) end
+end
 local runtime_shutdown_ack = not prediction_engine
 local shutdown = ShutdownCoordinator.new({
 	pre_wait = {
@@ -626,8 +651,7 @@ local shutdown = ShutdownCoordinator.new({
 			name = "accessible focus watch",
 			wait_for_ack = true,
 			stop = function()
-				if privacy_owners.watch then return privacy_owners.watch.stop() == true end
-				return true
+				return not privacy_owners.watch or privacy_owners.watch.stop() == true
 			end,
 		},
 		{
@@ -657,6 +681,11 @@ local shutdown = ShutdownCoordinator.new({
 				if counter then counter.stop() end
 			end,
 		},
+		-- Before the hook goes: a waiting sequence ends and its timers go stale.
+		{ name = "shortcut sequences", stop = function()
+			local sequences = package.loaded["shortcuts.engine.sequences"]
+			return sequences == nil or sequences.stop() ~= false
+		end },
 		{
 			name = "process lifecycle",
 			stop = function()
@@ -678,8 +707,7 @@ local shutdown = ShutdownCoordinator.new({
 			name = "gesture reader",
 			wait_for_ack = true,
 			stop = function()
-				if gestures and type(gestures.stop_reading) == "function" then return gestures.stop_reading() == true end
-				return true
+				return not (gestures and type(gestures.stop_reading) == "function") or gestures.stop_reading() == true
 			end,
 		},
 		{
@@ -918,6 +946,7 @@ local perform_reload, reload_in_flight, abandon_reload = require("core.lifecycle
 	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end,
 	announce = announce_reload })
 privacy_owners.reload_in_flight = reload_in_flight
+if ErrorDialog then ErrorDialog.shutdown_requested = shutdown.is_requested end
 
 
 --- Emits facts prepared before capture only after actual driver readiness.
@@ -1029,6 +1058,8 @@ end
 -- =========================================
 
 local function main()
+	-- Stopped by the boot guard while the modules loaded.
+	collectgarbage("restart")
 	-- Keep main within older LuaJIT's 60-upvalue budget; these dependencies remain mandatory.
 	local UserHotstringRuntime = require("hotstrings.engine.user_hotstring_runtime")
 	local PreviewSettings = require("hotstrings.engine.preview_settings")
@@ -1142,6 +1173,8 @@ local function main()
 
 	-- 8.1) Initialise the hotstring engine.
 	local engine = engine_mod.new()
+	-- The last word typed starts a new hotstring when nothing else does.
+	require("hotstrings.ui.hotstring_editor.opening").init(engine)
 	-- The AI's own typing context, fed by this engine's edits and read by the
 	-- prediction engine; it outlives the word buffer's resets (ai/engine/api/context.lua).
 	engine:attach_ai_context(require("ai.engine.api.context").new({
@@ -1162,6 +1195,7 @@ local function main()
 		-- A catalogue reload follows a configuration change: the dictionary layer
 		-- reads its switches and languages again.
 		require("dictionary.engine.dictionary_layer").on_config_changed("hotstring catalogue reload")
+		require("hotstrings.engine.dynamic.typography.typography_settings").refresh("hotstring catalogue reload")
 		if rebuild_tray_menu then rebuild_tray_menu() end
 	end)
 	-- The delays of earlier builds are absolute; the file now stores them as offsets
@@ -1328,6 +1362,9 @@ local function main()
 	require("tap_hold.engine.writer").migrate_file(
 		require("settings.engine.paths").config(require("tap_hold.engine.writer").FILE_NAME))
 	local TapHold = require("tap_hold.engine.manager")
+	-- Every feature the menu marks `requires = ["remap_runtime"]` greys while the
+	-- capture cannot remap (tap_hold/ui/remap_capability.lua).
+	require("tap_hold.ui.remap_capability").register(keyboard_hook)
 	-- When the buffer forgets the current word: after a pause and on a click.
 	-- Required here for the same upvalue budget as TapHold.
 	local WordReset = require("hotstrings.engine.word_reset")
@@ -1335,6 +1372,10 @@ local function main()
 	-- or an application nobody could name (the focus is unknown).
 	injector.set_erase_pacing(function()
 		return _cached_app_id == nil or WordReset.is_terminal_app(_cached_app_id)
+	end)
+	-- Typed, paced or pasted, per application and per text (insertion_policy.lua).
+	injector.set_insertion_rule(function()
+		return require("hotstrings.engine.matcher.insertion_policy").shipped("linux").rule(_cached_app_id)
 	end)
 	-- A browser's address bar selects its inline completion after the caret;
 	-- the focus worker counts it (offsets, never text) only when a replacement
@@ -1350,6 +1391,7 @@ local function main()
 	privacy_owners.tap_hold_called, privacy_owners.tap_hold_initialized = pcall(function() return TapHold.init({
 		keyboard_hook = keyboard_hook,
 		dry_run = opts.dry_run,
+		copies_once = function() return WordReset.is_terminal_app(_cached_app_id) end,
 		capture_copy_owner = function()
 			local guard = privacy_owners.context
 			if not guard or type(guard.capture_text_owner) ~= "function" then return nil end
@@ -1379,7 +1421,7 @@ local function main()
 		-- which the engine never sees: its buffer no longer describes the line.
 		on_text_injected = function()
 			_undoable = nil
-			engine:reset(false)
+			engine:reset(false, nil, nil, "gone")
 		end,
 		defaults_path = require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml"),
 		user_path = require("settings.engine.paths").config(require("tap_hold.engine.writer").FILE_NAME),
@@ -1404,6 +1446,7 @@ local function main()
 	-- hotstrings.arrow_resets_word and the AI navigation preference, and an
 	-- Enter or Tab ends CapsWord when it is a checked delimiter.
 	if action_catalogue then
+		require("gestures.engine.terminal_chords").watch(function() return _cached_app_id end, WordReset.is_terminal_app)
 		action_catalogue.set_effect_observer(function(_, combo)
 			if WordReset.apply_emitted_combo(engine, combo) == "word_start" then _undoable = nil end
 			local delimiter = WordReset.delimiter_key(combo)
@@ -1412,20 +1455,7 @@ local function main()
 			end
 		end)
 	end
-	-- The tray's tap-hold rows write the user's file through this and reload
-	-- the engine live. A hold that enters the recommended layer creates the
-	-- configuration folder's layers.toml when it has none.
-	require("tap_hold.engine.writer").init({
-		path = TapHold.user_path(),
-		config_path = TapHold.config_path(),
-		reload = TapHold.reload,
-		is_tap_action = TapHold.is_tap_action,
-		canonical_hold = TapHold.canonical_hold,
-		layers = {
-			shared_root = require("core.fs.engine.paths").shared_root(),
-			config_dir = require("settings.engine.paths").get_config_dir(),
-		},
-	})
+	require("tap_hold.engine.writer_start")(TapHold)
 
 	-- The desktop layout a pause, a resume and a quit switch to (Layout menu).
 	do
@@ -1462,6 +1492,8 @@ local function main()
 		-- The tray greys every feature row while paused and its title row
 		-- resumes; without a rebuild here the menu kept showing the old state.
 		on_pause_change = function(paused)
+			-- A pause or resume by hand ends a running timed pause's claim on it.
+			require("shortcuts.engine.timed_pause_owner").changed(paused == true)
 			if privacy_owners.end_wrap_selection then privacy_owners.end_wrap_selection() end
 			if paused then keystats.cancel_hold_intervals() end
 			keystats.discard_roi()
@@ -1501,6 +1533,8 @@ local function main()
 	})
 	-- Every Reload trigger restarts with this live pause (perform_reload).
 	privacy_owners.script_actions = script_actions
+	-- « pause 15 » in the hotstring palette ends its pause through this owner.
+	require("shortcuts.engine.timed_pause_owner").install(script_actions)
 
 	local pause_restored, pause_detail = require("core.lifecycle.engine.reload.restart_pause").restore(script_actions)
 	if not pause_restored then
@@ -1516,7 +1550,7 @@ local function main()
 	-- Says why text automation is open or withheld: the log, the diagnostics
 	-- page and a red tray row of a lasting condition.
 	local TextAutomationStatus = require("platform.focus.text_automation_status")
-	privacy_owners.watch = require("platform.focus.atspi_focus_watch").new()
+	privacy_owners.watch = require("platform.focus.atspi_focus_watch").new({ on_session_left = engine.forget_typed_word })
 	local secure_focus_guard = FocusGuard.new({
 		watch      = privacy_owners.watch,
 		detector   = secure_field_detector,
@@ -1542,7 +1576,7 @@ local function main()
 			_last_offered = nil
 			if tooltip_preview then tooltip_preview.hide() end
 			if llm_overlay then llm_overlay.hide() end
-			engine:reset(false)
+			engine:reset(false, nil, nil, "elsewhere")
 		end,
 		-- Without a field verdict, the password-app list and the private-window
 		-- filter still judge the window the compositor names; a session that
@@ -1583,10 +1617,9 @@ local function main()
 	end
 	-- Close the input path before the hook starts, then publish a conclusive
 	-- initial answer if the accessibility service is already usable.
-	if not privacy_owners.watch.start() or not privacy_owners.watch.wait_ready() then
-		Logger.warn(LOG, "Native accessibility focus watcher unavailable; text automation and metrics stay closed.")
-	end
-	if secure_focus_guard.prime() then publish_admitted_focus() end
+	-- The worker only starts here: it loads while the tray and the services do,
+	-- and its first answer is read below, before anything polls the focus.
+	local focus_watch_started = privacy_owners.watch.start()
 	local physical_privacy_admission = nil
 	if input_capture_gate ~= nil then error("input capture gate already initialised") end
 	input_capture_gate = InputCaptureGate.new({
@@ -1698,8 +1731,9 @@ local function main()
 		-- The window mode admits the expansion, never the metrics of its text.
 		if not _metrics_admitted then keystats.discard_roi() end
 
-		-- Retain this field before preview, metrics or prediction callbacks yield.
-		local destination = secure_focus_guard.capture_text_owner()
+		-- Retain this field before preview, metrics or prediction callbacks yield,
+		-- from the receipt this key's admission proved: a key never waits.
+		local destination = secure_focus_guard.capture_text_owner(nil, true)
 
 		-- The preview describes the buffer as it was; the character being typed
 		-- now changes it. It is not hidden here: the request below replaces or
@@ -1733,7 +1767,9 @@ local function main()
 		-- line a terminal Enter left (reset_after_pause).
 		if WordReset.observe_key(now_ms) then
 			_last_offered = nil
+			local text_before_pause = engine:current_buffer()
 			if engine:reset_after_pause() then
+				require("hotstrings.engine.dynamic.typography.layer").hold(text_before_pause)
 				Logger.debug(LOG, "Idle pause — the next key starts a new word.")
 			end
 		end
@@ -1746,11 +1782,10 @@ local function main()
 		local app_id = _cached_app_id or "Unknown"
 
 		-- Check password suppression.
-		if keystats.is_unrecorded_app(app_id) then
-			keystats.suppress()
-		else
-			keystats.unsuppress()
-		end
+		local unrecorded = keystats.is_unrecorded_app(app_id)
+		if unrecorded then keystats.suppress() else keystats.unsuppress() end
+		-- A field nobody could classify may be a password: its text is no last word.
+		if unrecorded or not _metrics_admitted then engine:withhold_typed_word() end
 
 		if _metrics_admitted then
 			keystats.on_keydown(ch, now_ms, app_id, scancode)
@@ -1821,8 +1856,9 @@ local function main()
 		-- match always wins, which is why this is tested against `result` being nil
 		-- rather than run before the engine.
 		-- A dynamic rule the magic key completes (« dt★ », « @p★ ») is a match the
-		-- dynamic engine owns below: the repeat must not claim it first.
-		if not result and hotstrings_on and RepeatKey.is_enabled() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
+		-- dynamic engine owns below: the repeat, never the user's own, must not claim it.
+		if not result and hotstrings_on and RepeatKey.is_enabled()
+			and not require("hotstrings.engine.catalogue.language_settings").personal_only() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
 			and dyn_hotstrings.claims(engine:current_buffer(), engine:buffer_starts_at_word_boundary())) then
 			local repeated = RepeatKey.resolve(engine:current_buffer(), MagicKey.get(), engine:buffer_starts_at_word_boundary())
 			-- The repeat answers the magic key within its category's window, the
@@ -1849,6 +1885,11 @@ local function main()
 			end
 		end
 
+		-- hotstrings.reminder_mode shows the text: only in a field whose verdict is known.
+		if not result and hotstrings_on and _metrics_admitted then
+			result = require("hotstrings.engine.expander.reminder").on_char(ch, _cached_app_id)
+		end
+
 		-- The dictionary layer when nothing else matched: the word this end
 		-- character finished is corrected as an autocorrection hotstring (same
 		-- burst, Backspace undo and ledger below). A dynamic rule claiming the
@@ -1862,6 +1903,13 @@ local function main()
 				terminator = ch, app_id = _cached_app_id, is_terminator = terminators_mod.is_terminator,
 				preview_showing = preview_was_showing, blocked = secure_focus_guard.blocks_text(),
 			})
+		end
+
+		-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
+		-- dashes (design page typography.md), never in a field nobody could read.
+		if not result and hotstrings_on then
+			result = require("hotstrings.engine.dynamic.typography.typography_result").of(ch, engine, _cached_app_id,
+				_metrics_admitted and not secure_focus_guard.blocks_text())
 		end
 
 		-- Ordinary and single-field dynamic expansions share the admitted field.
@@ -1893,14 +1941,18 @@ local function main()
 				-- providers, the secure-field gate and the operation transaction.
 				-- A refusal types nothing and leaves the trigger as it is.
 				injector._begin_injection()
-				local ok_run, outcome = pcall(require("hotstrings.engine.template.runner").fire, result, destination)
+				-- A text chosen in a window lands later: the line is then unknown.
+				local ok_run, outcome = pcall(require("hotstrings.engine.template.runner").fire, result, destination,
+					{ palette = function() return require("hotstrings.ui.hotstring_palette") end,
+						place = function(size) return require("core.ui.ui.tooltip.placement").at_caret(size) end,
+						landed = function() _undoable = nil; engine:reset(false, nil, nil, "gone") end })
 				queued_input = injector._end_injection()
 				expansion_committed = ok_run and outcome.ok == true
 				if not ok_run then
 					Logger.error(LOG, "A template expansion raised: %s.", tostring(outcome))
 				end
 				if not expansion_committed then _undoable = nil end
-				if not expansion_committed and not (ok_run and outcome.refused) then engine:reset(false) end
+				if not expansion_committed and not (ok_run and outcome.refused) then engine:reset(false, nil, nil, "gone") end
 			elseif not opts.dry_run then
 				injector._begin_injection()
 				local replay_terminator = result.replay_terminator
@@ -1928,7 +1980,7 @@ local function main()
 					-- Logical telemetry and undo are commit records: publishing either
 					-- before the last checked SYN_REPORT invents an expansion the target
 					-- application may never have received.
-					if _metrics_admitted then
+					if _metrics_admitted and not result.erased then
 						keystats.record_hotstring(app_id, result.trigger,
 							parsed_output and parsed_output.text or result.replacement,
 							now_ms, result.group, result.backspace_count, result.is_private, replay_terminator)
@@ -1945,11 +1997,13 @@ local function main()
 					end
 					local buffer_before = table.concat(buffer_cps, "", 1,
 						math.max(0, #buffer_cps - (tonumber(result.backspace_count) or 0)))
-					_undoable = not parsed_output and WordReset.backspace_restore_enabled() and {
+					_undoable = not parsed_output and not result.no_undo and WordReset.backspace_restore_enabled() and {
 						-- What the user typed, casing included, not the stored trigger.
 						trigger     = result.typed_trigger,
 						replacement = result.replacement,
 						is_private  = result.is_private,
+						-- A strict-mode erase: its undo gives the typed text back.
+						erased      = result.erased,
 						destination = destination,
 						-- The terminator typed back AFTER the replacement: it is the
 						-- character an immediate Backspace actually removes.
@@ -1970,7 +2024,7 @@ local function main()
 					-- An uncommitted output leaves the line in an unknown state: the
 					-- next key must not borrow a word start it cannot prove.
 					_undoable = nil
-					engine:reset(false)
+					engine:reset(false, nil, nil, "gone")
 					local report = ok_delivery and type(delivery) == "table" and delivery.cleanup_ok == true
 						and delivery_error == require("diagnostics.engine.adapter_errors").PROGRAMMABLE_PUBLICATION_STALE and Logger.warn or Logger.error
 					report(LOG, "Expansion output did not commit — logical state invalidated: %s.",
@@ -2002,7 +2056,8 @@ local function main()
 		if tooltip_preview and result then tooltip_preview.hide() end
 		if tooltip_preview and not result then
 			local ok_preview, err_preview = pcall(function()
-				local candidates = engine:candidates(PREVIEW_MAX_CANDIDATES)
+				-- Nothing is offered where nothing fires (hotstrings.disabled_apps).
+				local candidates = hotstrings_on and engine:candidates(PREVIEW_MAX_CANDIDATES) or {}
 				-- The @-family's SECOND candidate source. `engine:candidates()` reads
 				-- the static matcher's buckets, and no @-tag has ever been in them:
 				-- the single-letter tags live in the dynamic engine and the
@@ -2013,7 +2068,7 @@ local function main()
 				-- Prepended, not appended: this row is the one the magic key will
 				-- actually deliver (the static matcher has nothing for "@…"), and the
 				-- bubble renders the first row undimmed.
-				if dyn_hotstrings and type(dyn_hotstrings.preview_candidates) == "function" then
+				if hotstrings_on and dyn_hotstrings and type(dyn_hotstrings.preview_candidates) == "function" then
 					local extra = dyn_hotstrings.preview_candidates(engine:current_buffer(),
 						engine:buffer_starts_at_word_boundary())
 					for index = #extra, 1, -1 do
@@ -2122,12 +2177,13 @@ local function main()
 					-- The AI context mirrors what the application received instead
 					-- (forgotten when it is private or has no logical text).
 					if not dynamic_event or not dynamic_event.pending_user then
-						engine:reset(nil, nil, "keep")
 						if dynamic_event and type(dynamic_event.replacement) == "string"
 							and type(dynamic_event.backspace_count) == "number" then
-							engine:replaced(dynamic_event.backspace_count, dynamic_event.replacement,
-								dynamic_event.is_private)
+							local deletes, text, is_private = dynamic_event.backspace_count, dynamic_event.replacement, dynamic_event.is_private
+							engine:reset_after_text(deletes, text, is_private)
+							engine:replaced(deletes, text, is_private)
 						else
+							engine:reset(nil, nil, "keep", "gone")
 							engine:forget_ai_context()
 						end
 					end
@@ -2233,8 +2289,14 @@ local function main()
 		-- Game mode and chat mode follow every physical press and release, a
 		-- capture's included: the chat opens whatever the gate admits.
 		local guarded_physical = on_physical
+		-- Every press, a capture's included, delays the tick's work in the
+		-- configuration folder until the keyboard is quiet again.
+		local InputActivity = require("core.events.input_activity")
 		on_physical = function(scancode, key_name, char, value, source)
+			if value ~= InputEvent.VALUE_UP then InputActivity.note_press() end
+			if value == InputEvent.VALUE_DOWN then require("clipboard.adapters.owed_restore").before_press(scancode) end
 			require("layouts.engine.game_keys_focus").on_physical(scancode, value)
+			require("shortcuts.engine.sequences").on_physical(scancode, value)
 			return guarded_physical(scancode, key_name, char, value, source)
 		end
 	end
@@ -2248,6 +2310,7 @@ local function main()
 			-- Selection reads and writes share the daemon's exact field identity.
 			privacy_guard = secure_focus_guard.blocks_text,
 		})
+		require("hotstrings.adapters.editor_selection").start(privacy_owners, secure_focus_guard)
 		prediction_engine.init({
 			engine        = engine,
 			context       = engine:ai_context(),
@@ -2401,6 +2464,8 @@ local function main()
 	-- 8.6a) Initialise dynamic hotstrings (@-tag expansions).
 	-- 8.7) Define the control-key callback.
 	local function handle_control(key_name, detail)
+		-- Read first: a chord that starts CapsWord must not end it.
+		local caps_word_running = shortcuts and shortcuts.is_enabled() and shortcuts.is_caps_word_active()
 		-- Escape stops every running user workflow at once, paused or not; the
 		-- key still reaches the application.
 		if key_name == "escape" then require("shortcuts.engine.workflows").on_escape() end
@@ -2439,6 +2504,10 @@ local function main()
 			-- Readline caret and text edits also invalidate a terminal's old completion.
 			-- Conservatively retire terminal Alt word commands too; combined chords
 			-- and AltGr text retain their existing handling.
+			-- The application's own undo brings an erased text back: the user keeps it.
+			if _undoable and _undoable.erased and key == "z" and mods.ctrl then
+				require("hotstrings.engine.expander.reminder").declined(_undoable)
+			end
 			-- Withdraw before dispatch so a bound action can start its own request.
 			if prediction_engine and ((mods.ctrl and not (mods.alt or mods.meta or mods.altgr)
 				and (key == "v" or key == "z" or (not mods.shift and (key == "x" or key == "y" or key == "a"
@@ -2474,11 +2543,9 @@ local function main()
 			if edits_text then engine:forget_ai_context() end
 		end
 		if script_actions.is_paused() then return end
-		-- A modified Tab or Enter reaches here, not the text callback: it ends
-		-- CapsWord when its delimiter is checked; any control key keeps it awake.
-		if shortcuts and shortcuts.is_enabled() and shortcuts.is_caps_word_active() then
-			shortcuts.caps_word_observe_control(key_name)
-		end
+		-- A key that types nothing or a shortcut ends CapsWord as its checkbox
+		-- says; any of them keeps it awake.
+		if caps_word_running then shortcuts.caps_word_observe_control(key_name, detail) end
 		-- A control key is a keystroke too: the idle pause is measured from it.
 		-- Whatever it does to the buffer follows, so its verdict is not needed.
 		WordReset.observe_key(math.floor(Monotonic.now_ms()))
@@ -2496,13 +2563,17 @@ local function main()
 		-- own privacy verdict, or the current one for an auto-repeat, which
 		-- publishes no physical transition. Recorded before the undo below, which
 		-- returns: the press deleted a character whatever the daemon does next.
+		-- Escape, the arrows, the navigation and function keys go the same way:
+		-- each is a marker of the typing ledger and closes its row, as on
+		-- Windows and macOS (keystats.row_marker).
 		-- The code table is required here, not at file scope: main() and this
 		-- callback sit near LuaJIT's 60-upvalue limit.
-		if key_name == "backspace" then
+		local marker = keystats.row_marker(key_name, detail)
+		if key_name == "backspace" or marker then
 			local admission = physical_privacy_admission
 			physical_privacy_admission = nil
 			local admitted
-			if admission and admission.code == require("platform.input.evdev_codes").KEY_BACKSPACE then
+			if admission and require("platform.input.evdev_codes").CONTROL_NAME_OF[admission.code] == key_name then
 				admitted = admission.allowed
 			else
 				admitted = not secure_focus_guard.blocks_text()
@@ -2514,7 +2585,11 @@ local function main()
 				else
 					keystats.unsuppress()
 				end
-				keystats.record_correction(app_id, math.floor(Monotonic.now_ms()))
+				if marker then
+					keystats.record_marker(app_id, marker, math.floor(Monotonic.now_ms()), admission and admission.code)
+				else
+					keystats.record_correction(app_id, math.floor(Monotonic.now_ms()))
+				end
 			end
 		end
 
@@ -2550,9 +2625,10 @@ local function main()
 		-- hotstrings.backspace_restore_window_ms after the commit, inclusive; a
 		-- later Backspace is an ordinary one and edits the buffer below.
 		local BackspaceRestore = require("hotstrings.engine.backspace_restore")
+		local Reminder = _undoable and _undoable.erased and require("hotstrings.engine.expander.reminder")
 		if one_character and _undoable and not opts.dry_run
 			and BackspaceRestore.within_window(_undoable.committed_ms, Monotonic.now_ms(),
-				WordReset.backspace_restore_window_ms()) then
+				Reminder and Reminder.DISPLAY_MS or WordReset.backspace_restore_window_ms()) then
 			-- The original expansion owns both the field and its privacy policy.
 			-- Focus/log/clipboard callbacks can retire the global Undo while this
 			-- operation is in progress, so read only this captured commit record.
@@ -2560,6 +2636,7 @@ local function main()
 			_undoable = nil
 			local restored = BackspaceRestore.restored_text(undo.trigger, undo.magic_key, undo.replayed)
 			local remaining = injector.caret_steps(undo.replacement .. (undo.replayed or ""))
+			if undo.erased then restored, remaining = Reminder.undo(undo) end
 			if restored == "" then
 				-- The repeat key's lone magic key: the Backspace already removed the
 				-- repeated character and nothing else comes back ("po★" -> "poo" ->
@@ -2591,8 +2668,9 @@ local function main()
 				if restored_ok then
 					engine:restore(undo.buffer_before .. restored, undo.boundary_before,
 						math.floor(Monotonic.now_ms()))
+					require("hotstrings.engine.dynamic.typography.layer").undone(restored)
 				else
-					engine:reset(false)
+					engine:reset(false, nil, nil, "gone")
 				end
 				if not restored_ok then
 					Logger.error(LOG, "Undo: the trigger was not restored: %s.",
@@ -2794,6 +2872,7 @@ local function main()
 		if gestures and InputEvent.is_pointer_button(code) then gestures.release_clicks_on_activity() end
 		keystats.discard_roi()
 		TapHold.observe_copy_activity()
+		require("shortcuts.engine.sequences").on_pointer()
 		-- PRIMARY's baseline belongs to the pre-navigation selection. Its reader
 		-- checks fresh privacy first; actual wrapping remains gated after settle.
 		wrap_on_type.on_pointer_down()
@@ -2810,21 +2889,21 @@ local function main()
 		local at_word_start = WordReset.click_resets_word()
 		_navigation.last = at_word_start
 		-- A click is a navigation for the AI context, whatever the word option says.
-		engine:reset(at_word_start, nil, "navigation")
+		engine:reset(at_word_start, nil, "navigation", "elsewhere")
 		Logger.debug(LOG, "Pointer click — text privacy state invalidated, buffer reset (word start: %s).",
 			tostring(at_word_start))
 	end
 
 	-- A pointer event of a checked kind ends CapsWord: the hand has left the
-	-- keyboard. The hook reports every press of an observed pointer (a button or
-	-- a touchpad contact), every EV_REL report (a movement or a wheel turn) and
-	-- each report's closing frame, so this returns at once while CapsWord is off.
+	-- keyboard. The hook reports every press of an observed pointer, every touch
+	-- report, every EV_REL report (a movement or a wheel turn) and each report's
+	-- closing frame, so this returns at once while CapsWord is off.
 	-- The metrics count clicks, wheel turns and distance from the same stream.
-	-- The manager names the event's pointer kind: main() is at LuaJIT's
-	-- 60-upvalue limit.
+	-- The manager names the pointer kind: main() is at LuaJIT's 60-upvalue limit.
 	local function on_pointer_event(kind_of_event, code, value, source, at_us)
-		-- A touch report only feeds the tap-to-click count; its coordinate
-		-- change also arrives as absolute_motion.
+		-- A touch report ends CapsWord when a finger landed, and feeds the
+		-- tap-to-click count; its coordinate change also arrives as absolute_motion.
+		if shortcuts then shortcuts.caps_word_observe_touch(kind_of_event, code, value, source) end
 		if kind_of_event == "contact" then keystats.record_pointer(kind_of_event, code, value, source); return end
 		if wpm_widget then wpm_widget.observe_pointer(kind_of_event, value, Monotonic.now_ms() / 1000) end
 		-- An absolute coordinate is no distance in the relative units the metrics count.
@@ -2967,6 +3046,11 @@ local function main()
 		Logger.warn(LOG, "Layout unresolved — read again before the keyboard is grabbed.")
 	end
 	if not privacy_owners.startup_checkpoint() then return end
+	require("shortcuts.engine.sequences_start").start({
+		defer = event_loop.defer, gestures = gestures, app = function() return _cached_app_id end,
+		dry_run = opts.dry_run, paused = script_actions.is_paused, blocks_text = input_capture_gate.blocks_text,
+		enabled = function() return shortcuts ~= nil and shortcuts.is_enabled() == true end,
+	})
 	-- A chord bound to a keyboard slot is claimed here, before the hook forwards
 	-- it, so the application never sees a chord Ergopti runs. An offered
 	-- prediction's own digit chord is contextual and outranks a binding; both run
@@ -3013,6 +3097,8 @@ local function main()
 		-- A game in game mode gets its keys as they are: no shortcut, tap key,
 		-- AI chord or emulation of Ergopti reads them.
 		if require("layouts.engine.game_keys_focus").gaming(detail.code) then return false end
+		-- A double tap or a chord sequence (ADR 013) claims its steps before any other shortcut.
+		if require("shortcuts.engine.sequences").on_key(detail) then return true end
 		-- Ctrl+é as Ctrl+C on a layout whose accents are not shortcut letters,
 		-- under the Shortcuts master like the keyboard slots, on the keys whose
 		-- chords no emulated layout decides, as on Windows.
@@ -3191,7 +3277,7 @@ local function main()
 			--- @return boolean started
 			local function xdg_open_log_target(target)
 				Logger.info(LOG, "Opening %s", target)
-				local started = os.execute(string.format("xdg-open %s 2>/dev/null &",
+				local started = os.execute(string.format("%s %s 2>/dev/null &", require("core.process.engine.system_commands").path("xdg-open"),
 					require("core.text.engine.utils_core").shell_quote(target)))
 				return started == true or started == 0
 			end
@@ -3339,7 +3425,7 @@ local function main()
 				-- The shared quote closes, escapes and reopens an apostrophe: a pack
 				-- under "/home/me/l'ergopti" once reached xdg-open as two broken
 				-- words and silently opened nothing.
-				os.execute(string.format("xdg-open %s 2>/dev/null &", require("core.text.engine.utils_core").shell_quote(path)))
+				os.execute(string.format("%s %s 2>/dev/null &", require("core.process.engine.system_commands").path("xdg-open"), require("core.text.engine.utils_core").shell_quote(path)))
 			end,
 			-- The three log rows open through ui/log_openers, shared with the
 			-- gesture actions: every path comes from the sink that writes it, and
@@ -3381,6 +3467,9 @@ local function main()
 				if rebuild_tray_menu then rebuild_tray_menu() end
 				return true
 			end,
+			on_toggle_confirm_quit = function()
+				return require("core.lifecycle.engine.shutdown.quit_confirmation").toggle(rebuild_tray_menu)
+			end,
 			on_toggle_error_dialog = function()
 				if not ErrorDialog then
 					Logger.error(LOG, "The error window did not load; its setting cannot change.")
@@ -3408,13 +3497,18 @@ local function main()
 				publish = publish,
 				appearance = type(set_paused) == "function" and function(paused) return set_paused(paused) end or nil,
 				on_error = function(reason) Logger.error(LOG, "Tray menu refresh refused: %s.", reason) end,
+				carry_ref = require("menu.engine.manifest_menu").carry_row_ref,
 			})
 		end)(menu_builder, tray_menu, _build_menu_ctx)
+		require("menu.ui.command").set_tree_source(privacy_owners.menu_rebuild.published_tree)
 		rebuild_tray_menu = privacy_owners.menu_rebuild.request
 		-- A preset edit or an automatic click changes the « Anti-veille » rows.
 		require("shortcuts.engine.actions.auto_click").on_change(function() rebuild_tray_menu() end)
+		-- Read ahead, in the background: a build no longer waits for bash and systemctl.
+		require("onboarding.ui.menu_start_at_login").watch(function() rebuild_tray_menu() end)
+		-- Drawn by the loop's first turn. Drawn here, before the keyboard is captured,
+		-- the menu greyed every remap row and that turn built it all again.
 		rebuild_tray_menu()
-		privacy_owners.menu_rebuild.pump()
 
 		if not privacy_owners.startup_checkpoint() then return end
 		else
@@ -3452,7 +3546,7 @@ local function main()
 		-- looks identical in the log to one where the adapter failed to load.
 		Logger.info(LOG, "Tray icon disabled (no --tray) — running headless.")
 	end
-	BootProfiler.stage_done("tray", (opts.tray and tray_menu) and "tray icon shown" or "headless")
+	BootProfiler.stage_done("tray", (opts.tray and tray_menu) and "tray loaded" or "headless")
 	if not privacy_owners.startup_checkpoint() then return end
 
 	BootProfiler.stage("services")
@@ -3605,6 +3699,8 @@ local function main()
 		gestures.init({
 			persist = true,
 			action_handlers = ActionHandlers.compose(script_actions.handlers, shortcuts, prediction_engine),
+			-- The text selected at the press starts a new hotstring.
+			window_shortcuts = { hotstring_editor = require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut },
 			is_paused = function() return opts.dry_run or script_actions.is_paused() end,
 		})
 		Logger.info(LOG, "Gestures manager initialised.")
@@ -3615,6 +3711,17 @@ local function main()
 	if shortcuts then
 		shortcuts.init({ persist = true, capture_text_owner = secure_focus_guard.capture_text_owner })
 		Logger.info(LOG, "Shortcuts manager initialised.")
+		-- The named parts the personal file registers (Windows'
+		-- RegisterPersonalFeature): their switches live in the manager's
+		-- [shortcuts.personal], and a registration or a toggle redraws the tray.
+		require("shortcuts.engine.personal_features").init({
+			owner = "linux.daemon",
+			saved = shortcuts.personal_switches,
+			persist = shortcuts.set_personal_switch,
+			category_on = shortcuts.is_enabled,
+			default_for = require("menu.engine.manifest_reader").default_for,
+			on_changed = function() if rebuild_tray_menu then rebuild_tray_menu() end end,
+		})
 	end
 
 	if not privacy_owners.startup_checkpoint() then return end
@@ -3640,6 +3747,7 @@ local function main()
 			reload_layout_extensions = function() return reload_hotstrings("the layout manager") == true end,
 			on_config_changed = function()
 				require("dictionary.engine.dictionary_layer").on_config_changed("a settings window")
+				require("hotstrings.engine.dynamic.typography.typography_settings").refresh("a settings window")
 				if rebuild_tray_menu then rebuild_tray_menu() end
 			end,
 			-- A release chosen in the Versions window is installed: the daemon
@@ -3687,6 +3795,18 @@ local function main()
 			end
 		end,
 	})
+	-- The wizard's last answer: the import dialog it asked for before this restart.
+	if webview_manager and opts.tray == true and not opts.dry_run then
+		require("onboarding.engine.import_request").open_pending(require("core.fs.adapters.storage"),
+			function() return require("hotstrings.ui.hotstring_editor.bridge").open_import(webview_manager) == true end,
+			function()
+				if notifier and ok_i18n and i18n_mod then
+					notifier.send(i18n_mod.get("import.onboarding.open_failed"), {
+						title = i18n_mod.get("common.error_title"), level = "error",
+					})
+				end
+			end)
+	end
 
 	if not privacy_owners.startup_checkpoint() then return end
 	if updater then
@@ -3720,7 +3840,8 @@ local function main()
 		end
 		-- A paused driver dispatches no automatic check (the record is kept, so
 		-- the check runs at the first evaluation after resuming).
-		updater.init({ on_available = on_available, is_paused = script_actions.is_paused })
+		updater.init({ on_available = on_available, is_paused = script_actions.is_paused,
+			on_checked = function() if rebuild_tray_menu then rebuild_tray_menu() end end })
 	end
 	-- The user's programmable personal source runs last among the services,
 	-- once everything it may require is initialised (Windows includes its
@@ -3730,6 +3851,10 @@ local function main()
 	if not privacy_owners.startup_checkpoint() then return end
 	-- The snapshot, the watchers and the loop's setup, unattributed before.
 	BootProfiler.stage("watchers")
+	if not focus_watch_started or not privacy_owners.watch.wait_ready() then
+		Logger.warn(LOG, "Native accessibility focus watcher unavailable; text automation and metrics stay closed.")
+	end
+	if secure_focus_guard.prime() then publish_admitted_focus() end
 
 	-- Discover environment facts while the desktop still owns the keyboard.
 	-- Only cached metadata formatting/logging may follow the ready announcement.
@@ -3796,14 +3921,11 @@ local function main()
 			keystats.set_private_window(keystats.is_private_window(windowTitle))
 			-- A focus change moves the caret to a different text context. The matcher
 			-- and its aligned timing history must cross that boundary together.
-			-- After another window the next run starts a word, as on Windows (a new
-			-- focused control) and macOS (invalidate_window_context): an unknown
-			-- start let a mid-word rule beat the word-start mask that guards it, so
-			-- « arrête » typed after a window change became « arrute ». A title-only
-			-- change of an admitted, unprotected field keeps the word and the field
-			-- verdict (word_reset.focus_change_effect): a browser retitles while its
-			-- address bar is typed in. The field's own focus watch still revokes the
-			-- verdict when the focused element changes.
+			-- After another window the next run starts a word, as on Windows and macOS
+			-- (invalidate_window_context): an unknown start made « arrute » of
+			-- « arrête » typed after a window change. A title-only
+			-- change of an admitted field keeps the word and the field verdict (a browser
+			-- retitles while its address bar is typed in); the field's watch revokes it.
 			local focus_effect = require("hotstrings.engine.word_reset").focus_change_effect({
 				moved = moved == true, navigated = _navigation.last == true,
 				protected = function() return keystats.is_context_protected(appName, windowTitle) end,
@@ -3811,9 +3933,10 @@ local function main()
 			})
 			local field_kept = focus_effect == "kept"
 			_undoable = nil
-			if tooltip_preview then tooltip_preview.hide() end
-			if llm_overlay then llm_overlay.hide() end
-			if not field_kept then engine:reset(focus_effect == "word_start") end
+			-- A kept field also keeps the preview and the prediction offered for it.
+			if tooltip_preview and not field_kept then tooltip_preview.hide() end
+			if llm_overlay and not field_kept then llm_overlay.hide() end
+			if not field_kept then engine:reset(focus_effect == "word_start", nil, nil, "elsewhere") end
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil
 			require("layouts.engine.game_keys_focus").follow_focus(_cached_app_id)
@@ -3930,6 +4053,15 @@ local function main()
 		-- The per-device ledger follows the committed store one bounded slice
 		-- at a time, so the other drivers can import this device's metrics.
 		RuntimeGuard.call("keystats ledger pump", keystats.pump_ledger)
+		-- A shortcut owner whose config.toml read failed reads it again here,
+		-- when due and while the keyboard is quiet, never on a key.
+		RuntimeGuard.call("shortcut configuration retry", function()
+			for _, name in ipairs({ "shortcuts.engine.tap_keys", "shortcuts.engine.script_chords",
+				"shortcuts.engine.keyboard_shortcuts" }) do
+				local owner = package.loaded[name]
+				if type(owner) == "table" then owner.retry_failed_load() end
+			end
+		end)
 
 		-- Persist. Until now the ONLY two flush() call sites were the SIGTERM
 		-- handler and the clean exit after the loop returns — so a SIGKILL, an OOM
@@ -3943,7 +4075,7 @@ local function main()
 		-- measured against a clock, because the periodic callback's own period is
 		-- the only interval this loop can be sure of.
 		if tick_count % FLUSH_EVERY_TICKS == 0 then
-			RuntimeGuard.call("keystats periodic flush", keystats.flush)
+			RuntimeGuard.call("keystats periodic flush", keystats.flush_periodic)
 		end
 
 		-- The machine's own state. The sampler decides for itself whether enough
@@ -3953,7 +4085,7 @@ local function main()
 		if system_metrics and not script_actions.is_paused() then
 			local owner = system_metrics
 			RuntimeGuard.call("system metrics sampler", function()
-				owner.sample()
+				owner.tick(function() return not script_actions.is_paused() end)
 				-- A desktop change is an instant, not a state: it is read on every
 				-- tick, where a sample interval would miss most of them.
 				owner.observe_desktop()
@@ -3963,7 +4095,7 @@ local function main()
 		-- module owns its sampler (this loop is at LuaJIT's upvalue limit) and
 		-- decides which probe is due; reachability answers later through libuv.
 		RuntimeGuard.call("network metrics sampler", function()
-			require("metrics.engine.system.network_metrics").daemon_tick(keystats.record_network_event)
+			require("metrics.engine.system.network_metrics").daemon_tick(keystats.record_network_event, keystats.is_collecting())
 		end)
 		-- Window moves, resizes and monitor changes (X11, in process) and the
 		-- capture-program presence (procfs); the module paces both readings.
@@ -4079,7 +4211,7 @@ local function main()
 			if tooltip_preview then tooltip_preview.hide() end
 			if prediction_engine then prediction_engine.cancel() end
 			-- Lost input means the text around the caret is a guess.
-			engine:reset(false)
+			engine:reset(false, nil, nil, "gone")
 		end,
 		-- How long each key was held. The release is seen only inside the hook,
 		-- which is why the measurement lives there and the accounting here.
@@ -4196,55 +4328,33 @@ local function main()
 	privacy_owners.finish_startup()
 	if not privacy_owners.startup_checkpoint() then return end
 	if event_loop.run ~= privacy_owners.startup.await_retirement then error("Startup event-loop ownership changed", 0) end
-	-- The first key used to load the shortcut assignments (a config read and a
-	-- TOML decode, about 8 ms in a measured X11 session) inside its own
-	-- dispatch. They load once per process either way; the loop's first idle
-	-- tick takes them now, after the ready announcement.
+	event_loop.defer(function() require("shortcuts.engine.keyboard_shortcuts").load_ahead() end)
+	-- The first preview's fonts and window, before the user is in a word.
+	if tooltip_preview then
+		event_loop.defer(function() RuntimeGuard.call("preview prewarm", tooltip_preview.prewarm) end)
+	end
 	event_loop.defer(function()
-		local loaded, failure = pcall(require("shortcuts.engine.keyboard_shortcuts").get_assignments)
-		if not loaded then
-			Logger.error(LOG, "Shortcut assignments could not be loaded before the first key: %s.", tostring(failure))
-		end
+		RuntimeGuard.call("configuration folder volume check", function()
+			require("settings.engine.folder_volume").check_at_start(notifier)
+		end)
 	end)
+	-- Typography reads its rules after « ready », only when its switch is on.
+	event_loop.defer(function() require("hotstrings.engine.dynamic.typography.typography_settings").start_or_report() end)
 	-- The dictionary layer starts after « ready » and reads its dictionaries on a
 	-- later turn of its own, only when a switch is on: the boot never waits for
-	-- them (docs/design/dictionary-autocorrect.md). A refusal leaves it off.
-	event_loop.defer(function()
-		local started, failure = pcall(function()
-			local Layer = require("dictionary.engine.dictionary_layer")
-			local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
-			local Conflicts = require("hotstrings.engine.language_conflicts")
-			Layer.init({
-				data_dir = require("core.fs.engine.paths").shared("dictionary/data"),
-				dictionary = require("dictionary.engine"),
-				decode_toml = require("core.text.engine.toml_codec.codec").decode,
-				settings = require("dictionary.engine.dictionary_settings"),
-				typed_languages = function(app) return (Conflicts.languages_for(LanguageSettings.current(), "linux", app)) end,
-				typed_language_lists = function()
-					local typed = LanguageSettings.current()
-					local lists = { typed.languages }
-					for _, list in pairs(typed.apps) do lists[#lists + 1] = list end
-					return lists
-				end,
-				defer = event_loop.defer,
-				overlay = llm_overlay,
-				prediction = prediction_engine,
-				translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
-				capture_text_owner = function() return secure_focus_guard.capture_text_owner() end,
-				blocks_text = function() return secure_focus_guard.blocks_text() == true end,
-				inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
-				-- An accepted completion joins the typing ledger as the corrections do.
-				record_completion = function(typed, output, erase, category)
-					keystats.record_hotstring(_cached_app_id or "Unknown", typed, output, math.floor(Monotonic.now_ms()),
-						category, erase, false)
-				end,
-				engine = engine,
-				dry_run = opts.dry_run == true,
-			})
-			Layer.apply_settings("startup")
-		end)
-		if not started then Logger.error(LOG, "The dictionary layer was not started: %s.", tostring(failure)) end
-	end)
+	-- them ({ergoptia.docs}/design/dictionary-autocorrect.md). A refusal leaves it off.
+	require("dictionary.engine.daemon_start").start({
+		engine = engine, defer = event_loop.defer, overlay = llm_overlay, prediction = prediction_engine,
+		focus_guard = secure_focus_guard, dry_run = opts.dry_run == true,
+		inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
+		-- An accepted completion joins the typing ledger as the corrections do.
+		record_completion = function(typed, output, erase, category)
+			keystats.record_hotstring(_cached_app_id or "Unknown", typed, output, math.floor(Monotonic.now_ms()),
+				category, erase, false)
+		end,
+	})
+
+	require("hotstrings.engine.expander.reminder").start({ engine = engine, defer = event_loop.defer, caret_steps = injector.caret_steps, notifier = notifier })
 
 	-- The idle wait's companions, refilled on every wait: one array, so a wait
 	-- allocates nothing.
@@ -4264,6 +4374,8 @@ local function main()
 					return
 				end
 			end
+			-- A capture that stops or comes back greys or restores the remap features.
+			require("tap_hold.ui.remap_capability").poll(rebuild_tray_menu)
 			-- The tray keeps running while a restart waits, so Quit still answers.
 			if tray_menu then
 				local owner = tray_menu
@@ -4274,7 +4386,8 @@ local function main()
 			end
 			-- The floating WPM widget owns its window's event delivery; it must not
 			-- depend on the tray having been started.
-			RuntimeGuard.call("WPM surface pump", require("metrics.adapters.wpm_surface").pump)
+			local wpm_surface = require("metrics.adapters.wpm_surface")
+			RuntimeGuard.call("WPM surface pump", wpm_surface.pump)
 			privacy_owners.watch.pump()
 			RuntimeGuard.call("metrics SQLite flush acknowledgement", keystats.pump_flush)
 			-- Consume owned results promptly; fresh dispatch/retry stays periodic.
@@ -4294,10 +4407,17 @@ local function main()
 				local owner = gestures
 				RuntimeGuard.call("gesture pump", owner.pump, owner.stop_reading)
 			end
+			-- After the keys of this tick: a visible tooltip follows the caret.
+			if privacy_owners.watch.take_caret_move() then
+				RuntimeGuard.call("tooltip caret follow", require("core.ui.ui.tooltip.preview").follow_caret)
+			end
 			if privacy_owners.menu_rebuild then
 				local owner = privacy_owners.menu_rebuild
 				RuntimeGuard.call("tray menu rebuild", owner.pump, owner.stop)
 			end
+			-- Without the tray no GTK descriptor is polled: a widget on screen
+			-- is dragged and redrawn by these ticks alone.
+			return tray_menu == nil and wpm_surface.is_visible()
 		end,
 		onPeriodic = on_periodic,
 		periodSec = 0.25,

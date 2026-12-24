@@ -8,6 +8,60 @@
 	},
 	"points": [
 		{
+			"id": "offline_update_check",
+			"title": "Offline update check is a calm notice",
+			"checks": [],
+			"not_testable": "Needs the network cut by hand on a real machine and the window read by a person; the classification, the page phases and the log levels are unit-tested (check_session_contract offline vectors, test_offline_update_check, test_update_auto_check offline-update-check, test_only_fallback offline-update-check)."
+		},
+		{
+			"id": "install_without_reprompt",
+			"title": "No Install on quit prompt after Install",
+			"checks": [],
+			"not_testable": "Needs a real Sparkle install and relaunch of the installed app; the user driver replies are unit-tested (CatalogUpdateUserDriverTests install-without-reprompt)."
+		},
+		{
+			"id": "owned_runtime_reinstall_upgrade",
+			"title": "Owned runtime reinstall over a complete install",
+			"checks": [],
+			"not_testable": "Needs a Mac whose installed runtime the identity proof refuses and the administrator prompt answered by hand, which no run drives: follow the steps; the stale step's job retirement, the relayed helper trail, the named proof and the localized reasons are unit-tested (OwnedRuntimeServiceRepairTests, test_runtime_install, test_installed_physical_source)."
+		},
+		{
+			"id": "rename_ergoptia_upgrade",
+			"title": "Upgrade of an installed 1.1.x to the renamed 1.2.0",
+			"checks": [],
+			"not_testable": "Needs a Mac with a 1.1.x install, its owned runtime and its grants, updated by Sparkle and by brew upgrade, then the administrator prompt and the System Settings grants given by hand, which no run drives: follow the steps; the bundle rename, the preference copy, the former runtime retirement, the notice and the cask renames are unit-tested (FormerIdentityMigrationTests, UninstallWorkerTests, test_former_identity_notice, test-homebrew-cask)."
+		},
+		{
+			"id": "permissions_assistant_rename_flow",
+			"title": "Sparkle update to the new app name, then the permissions assistant",
+			"checks": [],
+			"not_testable": "Needs an install under the former bundle name updated by Sparkle, then macOS's prompts, the switches and the icon drag done by hand, which no run drives: follow the steps; the rename plans, the refusal notice, the request before the pane, the ready handshake, the check deadline, the row actions and the green contrast are unit-tested (FormerIdentityMigrationTests, PermissionAssistantNativeTests, test_permissions, test_permission_assistant_delivery)."
+		},
+		{
+			"id": "remap_install_progress",
+			"title": "Visible progress of the remap engine install",
+			"checks": [],
+			"not_testable": "Needs a Mac without the owned runtime, the administrator prompt answered by hand and the driver allowed in System Settings, which no run drives (a field run installs without any dialog): follow the steps; the steps, the failures, the window, the menu bar and the retry are unit-tested (test_install_progress)."
+		},
+		{
+			"id": "remap_install_no_loop",
+			"title": "Remap engine install without a reload or install loop",
+			"checks": [],
+			"not_testable": "Needs a Mac without a working owned runtime, the administrator prompt answered by hand and a quit during the install, which no run drives (a field run installs without any dialog): follow the steps; the spent-capture rule, the in-place admission, the attempt journal and the step log are unit-tested (test_runtime_activation, test_lifecycle, test_runtime_install, test_runtime_owner_ports, test_install_step_log)."
+		},
+		{
+			"id": "start_at_login_after_update",
+			"title": "Start at login after an in-place update",
+			"checks": [],
+			"not_testable": "Needs the login item registration of an updated bundle, which System Settings shows and no run can toggle safely: follow the steps; the status mapping and the unavailable answer are unit-tested (LoginStartupWorkerTests, test_start_at_login)."
+		},
+		{
+			"id": "managed_http_stage_named",
+			"title": "Update check names its slow stage",
+			"checks": [],
+			"not_testable": "Depends on the network of the Mac that failed (its proxy and auto-discovery), which no run reproduces: send the log line; the deadline margin and the stage trail are unit-tested (ManagedHTTPDeadlineMarginTests, test_managed_http_worker)."
+		},
+		{
 			"id": "game_chat_vision",
 			"title": "Chat detection on screen in a listed game",
 			"checks": [],
@@ -111,15 +165,15 @@
 		},
 		{
 			"id": "log_export_zip",
-			"title": "\u00ab Export the logs (zip) \u00bb writes one scrubbed archive",
+			"title": "« Export the logs (zip) » writes one scrubbed archive",
 			"checks": [],
 			"not_testable": "The archive is written to ~/Downloads and selected in Finder, which no run captures: click the row and inspect the zip; the selection, the scrub and the archive are unit-tested (test_log_export_vectors, test_log_export)."
 		},
 		{
 			"id": "debug_logs_rows",
-			"title": "D\u00e9bogage logs rows and the detailed log switch",
+			"title": "Débogage logs rows and the detailed log switch",
 			"checks": [],
-			"not_testable": "The rows are read and clicked in the open menu-bar menu, which no run captures: open D\u00e9bogage; the order, the switch and the report line are unit-tested (test_menu, report_vectors.json)."
+			"not_testable": "The rows are read and clicked in the open menu-bar menu, which no run captures: open Débogage; the order, the switch and the report line are unit-tested (test_menu, report_vectors.json)."
 		},
 		{
 			"id": "tray_reading_font",
@@ -339,6 +393,20 @@
 			]
 		},
 		{
+			"id": "mlx_http_stack",
+			"title": "MLX runtime on transformers 5.25 (httpx2, huggingface-hub 2)",
+			"checks": [
+				{
+					"step": "mlx_runtime"
+				},
+				{
+					"step": "mlx_model"
+				}
+			],
+			"condition": "An Apple silicon Mac and a connection that does not count.",
+			"remainder": "The update of an installed runtime, an MTPLX prediction, a proxy, an inspecting relay, a cancelled download, offline use and a model behind an account need a person."
+		},
+		{
 			"id": "test_models",
 			"title": "Test models",
 			"checks": [
@@ -534,7 +602,7 @@
 					"report": ["field_test_run"]
 				}
 			],
-			"condition": "A no-op shortcut named Ergopti Field Test in Shortcuts (created once)."
+			"condition": "A no-op shortcut named {@app} Field Test in Shortcuts (created once)."
 		},
 		{
 			"id": "pac_unusable",
@@ -1232,6 +1300,12 @@
 			"not_testable": "Runs for many minutes over installed runtimes and models behind its own consent dialog, which the field run does not start. The sweep is unit-tested (test_benchmark)."
 		},
 		{
+			"id": "typography_while_typing",
+			"title": "Typography while typing in real applications",
+			"checks": [],
+			"not_testable": "A person types and reads the marks in real applications, and the log withholds typed text; the keymap wiring and the shared rules are unit-tested (test_typography_keymap, test_typography_contract)."
+		},
+		{
 			"id": "dictionary_layer",
 			"title": "Dictionary correction and completion typed on a Mac",
 			"checks": [],
@@ -1251,7 +1325,7 @@
 		},
 		{
 			"id": "accessibility_guidance_app",
-			"title": "Accessibility guidance names ErgoptiPlus.app",
+			"title": "Accessibility guidance names Ergoptia.app",
 			"checks": [],
 			"not_testable": "Needs Accessibility withdrawn in System Settings and the wait read on screen; a field run needs Accessibility to run at all. The wait and its steps are unit-tested (test_accessibility_wait, test_permission_dialog)."
 		},
@@ -1305,6 +1379,78 @@
 			"title": "A title change keeps the word being typed",
 			"checks": [],
 			"not_testable": "A person types in a real browser address bar while it retitles; the retitle decision is unit-tested (test_focus_moved_since, test_word_reset_policy)."
+		},
+		{
+			"id": "tcc_allow_attribution",
+			"title": "Allow's request lands under the app",
+			"checks": [],
+			"not_testable": "macOS files the privacy request itself; a person reads the Input Monitoring list after the prompt."
+		},
+		{
+			"id": "runtime_custody_line",
+			"title": "The custody line of a runtime identity refusal",
+			"checks": [],
+			"not_testable": "Needs the stale runtime left by 1.2.0 on the maintainer's Mac; the custody diagnostic is unit-tested and its line is read from the log."
+		},
+		{
+			"id": "karabiner_ledger_network_share",
+			"title": "Key ledger with the configuration on a network share",
+			"checks": [],
+			"not_testable": "Needs an SMB or NFS share holding the configuration folder and a person typing."
+		},
+		{
+			"id": "recording_field_karabiner",
+			"title": "Recording fields raw under a Karabiner layout",
+			"checks": [],
+			"not_testable": "Needs a Karabiner-driven layout and a person typing in the hotstring editor's trigger field."
+		},
+		{
+			"id": "karabiner_variants_signed",
+			"title": "The eight Karabiner variants on a Developer ID build",
+			"checks": [],
+			"not_testable": "Needs a Developer ID signed build, which only the release signs."
+		},
+		{
+			"id": "config_folder_dot_config",
+			"title": "Config folder moved under ~/.config",
+			"checks": [],
+			"not_testable": "Needs a Mac with the old folder and a compiled launcher; the move happens once at boot, before any field run."
+		},
+		{
+			"id": "game_keys_letters",
+			"title": "Game keys rewrite a keyCode game's bindings",
+			"checks": [],
+			"not_testable": "Needs a real SDL or GameController game and a person playing it."
+		},
+		{
+			"id": "repeat_magic_emulation",
+			"title": "Repeat and magic keys of a real layout",
+			"checks": [],
+			"not_testable": "Needs a layout with a repeat and a magic key and a person typing."
+		},
+		{
+			"id": "repeat_magic_text_bound",
+			"title": "A 256-character repeat or magic rule through the event tap",
+			"checks": [],
+			"not_testable": "Needs a composed layout with a 256-character rule typed by a person; the bound itself is unit-tested."
+		},
+		{
+			"id": "diagnostics_without_window",
+			"title": "Diagnostics answered without their window",
+			"checks": [],
+			"not_testable": "Needs hs.webview to refuse the window on a real Mac, which no field run step can force; the fallback is unit-tested (test_windowless_delivery)."
+		},
+		{
+			"id": "embedded_runtime_rename_regrant",
+			"title": "Embedded runtime renamed after the app, grants carried over",
+			"checks": [],
+			"not_testable": "Needs the renaming build installed over a Mac with its grants given, and a person reading the privacy lists and Activity Monitor."
+		},
+		{
+			"id": "optimot_download",
+			"title": "Optimot downloaded, then typed",
+			"checks": [],
+			"not_testable": "A person installs the layout from the layout manager and types its dead keys, installed as an input source too; the greyed row and the download are unit-tested."
 		}
 	]
 }

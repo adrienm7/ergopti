@@ -23,9 +23,9 @@
 
 local helpers = require("tests.helpers")
 
-local LAUNCHER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local LAUNCHER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
-local PIN = { requirement = "identifier \"com.ergoptiplus.app\"", batch_limit = 64, frame_limit = 65536,
+local PIN = { requirement = "identifier \"fr.ergopti.ergoptia\"", batch_limit = 64, frame_limit = 65536,
 	history_capacity = 4096 }
 
 --- Copies the pin with overrides.
@@ -72,7 +72,7 @@ local function load_port(tweak)
 			world.acquisitions = world.acquisitions + 1
 			local result = table.remove(world.acquire_results, 1)
 			if result == nil or result == true then return true end
-			if type(result) == "table" then return false, result[1], result[2], result[3] end
+			if type(result) == "table" then return false, result[1], result[2], result[3], result[4] end
 			return false, result, result == "the capture of an earlier reload of this process is still ending"
 		end,
 		shutdown = function() world.shutdowns = world.shutdowns + 1 end,
@@ -390,6 +390,33 @@ helpers.describe("runtime capture port: native owner acquisition", function()
 		local other_accepted, other_refusal = other.start(PIN)
 		helpers.assert_eq(other_accepted, false)
 		helpers.assert_nil(other_refusal, "only the identity refusal offers the reinstall")
+	end)
+
+	-- TODO 2026-12-16 left (1): every identity refusal offered the runtime reinstall, although only the `runtime`
+	-- proof is the installed runtime's; a broken seal of the app itself failed the same proof after any reinstall.
+	helpers.it("names the app's reinstall for a bundle proof and the runtime's only for the runtime proof", function()
+		local identity = "the signed app, its installed runtime or this running process failed the identity proof"
+		local Owner = require("keyboard.adapters.runtime.owner")
+		local cases = {
+			{ "runtime", Owner.REASON.IDENTITY_REFUSED },
+			{ nil, Owner.REASON.IDENTITY_REFUSED },
+			{ "app_signature", Owner.REASON.APP_IDENTITY_REFUSED },
+			{ "embedded_signature", Owner.REASON.APP_IDENTITY_REFUSED },
+			{ "module_signature", Owner.REASON.APP_IDENTITY_REFUSED },
+			{ "process_signature", Owner.REASON.APP_IDENTITY_REFUSED },
+			{ "launcher_image", Owner.REASON.APP_IDENTITY_REFUSED },
+		}
+		for _, case in ipairs(cases) do
+			local port, world = load_port(function(w) w.acquire_results = { { identity, false, "identity", case[1] } } end)
+			local accepted, refusal = port.start(PIN)
+			helpers.assert_eq(accepted, false)
+			helpers.assert_eq(refusal, case[2], tostring(case[1]))
+			helpers.assert_eq(Owner.USER_BLOCKS[refusal], true, "both refusals are user blocks")
+			helpers.assert_eq(#world.timers, 0)
+		end
+		local install = require("keyboard.engine").OWNED_INSTALL_REASONS
+		helpers.assert_eq(install[Owner.REASON.IDENTITY_REFUSED], true)
+		helpers.assert_nil(install[Owner.REASON.APP_IDENTITY_REFUSED], "a runtime install cannot mend the app")
 	end)
 
 	helpers.it("refuses the start when the retry cannot be scheduled", function()

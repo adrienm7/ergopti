@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/corpus/test_corpus_prompt_builder.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/corpus/test_corpus_prompt_builder.ahk
 
 ; ==============================================================================
 ; MODULE: PromptBuilder Corpus Consumer (AHK)

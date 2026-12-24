@@ -4,7 +4,7 @@
 --- MODULE: KeyboardHook Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the KeyboardHook port contract defined in
---- static/ergopti_plus/_shared/core/ports/KeyboardHook.spec.js. Turns the kernel
+--- apps/ergoptia/src/_shared/core/ports/KeyboardHook.spec.js. Turns the kernel
 --- event streams from the owned /dev/input/eventN devices into the domain-level
 --- on_char / on_key / on_physical callbacks.
 ---
@@ -1162,7 +1162,7 @@ local function _resynchronise(source, snapshot, cohort)
 		if _release_remapped() == false then return false, "combination key retirement refused" end
 		if _remapper.activate and _remapper:activate() ~= true then return false, "combination activation refused" end
 		for key, current in pairs(pressed) do
-			if _remapper:handles(current.code) and not (_source_recovery.native_handoff and _source_recovery.native_handoff[key]) then
+			if _remapper:handles(current.code, current.source) and not (_source_recovery.native_handoff and _source_recovery.native_handoff[key]) then
 				_remap_orphans[key] = true
 				pressed[key] = nil
 			end
@@ -2112,7 +2112,8 @@ local function _dispatch_post_remap(ev, source)
 			-- `tap_hold` says a held Ctrl, Alt or Super (or the key) came from a
 			-- tap-hold, which decides the option that owns the word reset.
 			_call_callback("control-key callback", _on_key, control,
-				{ mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev) })
+				{ mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev),
+					repeated = ev.value == InputEvent.VALUE_REPEAT or nil })
 		end
 		return
 	end
@@ -2134,7 +2135,8 @@ local function _dispatch_post_remap(ev, source)
 		-- without any of them changing.
 		if _on_key then
 			_call_callback("shortcut callback", _on_key,
-				"shortcut", { key = identity or char, mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev) })
+				"shortcut", { key = identity or char, mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev),
+					repeated = ev.value == InputEvent.VALUE_REPEAT or nil })
 		end
 		return
 	end
@@ -2613,6 +2615,17 @@ local function _dispatch_event(ev, source)
 				_armed_input.delivery_batch = input_batch
 			end
 			for index, remapped in ipairs(out) do
+				-- An action in its place among the keys (a tap dance's): it runs
+				-- before the key that follows it is sent.
+				if remapped.tap ~= nil then
+					if _on_tap then _call_callback("tap action callback", _on_tap, remapped.tap, remapped.binding) end
+					if input_batch then input_batch.next_index = index + 1 end
+					if not _running or _remapper ~= exact or _remapper_generation ~= original_generation then
+						if delivery then exact:end_delivery(delivery) end
+						return
+					end
+					goto next_row
+				end
 				if _armed_input and (_remapper ~= exact or _remapper_generation ~= original_generation
 					or _broker ~= original_output or remapped.value ~= InputEvent.VALUE_UP and not _input_guard_current(_armed_input)) then
 					if delivery then
@@ -2638,6 +2651,7 @@ local function _dispatch_event(ev, source)
 					if delivery then exact:end_delivery(delivery) end
 					return
 				end
+				::next_row::
 			end
 			if delivery and exact:end_delivery(delivery) ~= true then return end
 			if consuming and _armed_input == consuming and _input_ports.input_owner_state(consuming.issuer) == nil then
@@ -2677,6 +2691,13 @@ _dispatch_owned_rows = function(rows, source, exact, frame)
 			or row.value ~= InputEvent.VALUE_UP and not _input_guard_current(armed)) then
 			_withdraw_input_arm(armed); return false
 		end
+		-- A tap dance's action a pair interrupted: it runs in its place, before
+		-- the pair's own rows and action.
+		if row.tap ~= nil then
+			if _on_tap then _call_callback("tap action callback", _on_tap, row.tap, row.binding) end
+			if not _running or _remapper ~= exact or _remapper_generation ~= generation or not buffered_current() then return false end
+			goto next_row
+		end
 		local prior = _owned_row_receipt
 		local receipt = { code = row.code, value = row.value, count = 0, accepted = false }
 		_owned_row_receipt = receipt
@@ -2688,6 +2709,7 @@ _dispatch_owned_rows = function(rows, source, exact, frame)
 			or not fresh() or not buffered_current() then return false end
 		if armed and (_remapper ~= exact or _remapper_generation ~= generation or _broker ~= output
 			or not _input_guard_current(armed)) then _withdraw_input_arm(armed); return false end
+		::next_row::
 	end
 	return true
 end
@@ -3301,9 +3323,10 @@ end
 --- @return boolean|nil ready True when a source can be read now, false after a
 ---   quiet wait, nil when no wait is possible (hook stopped or reacquiring,
 ---   no open source): the loop then yields a fixed millisecond.
+--- @return boolean|nil input False when only a companion ended the wait.
 function M.idle_wait(timeout_ms, companions)
 	if not _running or _reacquiring or _source_reconciliation then return nil end
-	if next(_pending_events) ~= nil then return true end
+	if next(_pending_events) ~= nil then return true, true end
 	return EvdevReader.wait_any_readable(timeout_ms, companions)
 end
 
@@ -3551,9 +3574,10 @@ function M.physical_source_receipt()
 	local ok, Finder = pcall(require, "hotstrings.engine.device_finder")
 	local sources = ok and type(Finder.physical_sources) == "function" and Finder.physical_sources(_devices) or {}
 	local ready = _running and _intercept and #_devices > 0 and #sources == #_devices
-	local signature, physical = { tostring(ready) }, {}
+	local signature, physical, keyboards = { tostring(ready) }, {}, {}
 	for _, source in ipairs(sources) do
 		physical[source.path] = source.physical == true
+		keyboards[source.path] = source.keyboard
 		ready = ready and source.physical == true
 		for _, value in ipairs({ source.path, source.sysfs, source.name, tostring(source.physical) }) do
 			signature[#signature + 1] = #value .. ":" .. value
@@ -3562,8 +3586,19 @@ function M.physical_source_receipt()
 	local encoded = table.concat(signature, ";")
 	if _origin_signature ~= encoded then _origin_signature, _origin_generation = encoded, _origin_generation + 1 end
 	_physical_sources = physical
+	_source_recovery.keyboards = keyboards
 	_origin_ready = ready == true
 	return { generation = _origin_generation, ready = ready == true }
+end
+
+--- The keyboard a source belongs to, as tap_hold.toml `[keyboards]` names it.
+--- Read from the snapshot the last published device set was checked against,
+--- so it costs one table read on the keystroke path.
+--- @param source string An open /dev/input/eventN path.
+--- @return string|nil id
+function M.keyboard_of(source)
+	local keyboards = _source_recovery.keyboards
+	return keyboards and keyboards[source] or nil
 end
 
 --- Resolves every device the daemon should be reading right now.

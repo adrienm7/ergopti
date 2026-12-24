@@ -8,12 +8,16 @@
 --- animations and the text scale.
 ---
 --- FEATURES & RATIONALE:
---- 1. Never on the keystroke path: a preview is drawn on a keystroke, and a
----    gsettings child costs milliseconds. The values are answered from a cache
----    refreshed in the background (libuv children), at most every few seconds;
----    the first answer is « all off » until the first refresh lands.
---- 2. No libuv, no gsettings, or a desktop without the schemas: every setting
----    reads as off, reported once. The previews still draw.
+--- 1. In process, never through gsettings: GIO answers from dconf's mapped file
+---    in hundredths of a millisecond, while starting one gsettings child held
+---    the keyboard for 4 to 6 ms, four times every few seconds. The surfaces
+---    that need these settings have GTK bound already, so GIO is loaded.
+--- 2. Off the draw: a preview is drawn on a keystroke, so the values come from
+---    a cache refreshed on a later turn of the loop, at most every few seconds;
+---    the first answer is « all off » until the first refresh lands. Without
+---    GIO, or on a desktop without the schemas, a setting reads as off,
+---    reported once: GIO aborts the process on an unknown schema or key, so
+---    both are looked up first.
 --- 3. The screen-reader setting gates the previews' announcement (decided
 ---    2026-11-17, no setting of its own): with it on, the preview window is an
 ---    AT-SPI notification Orca speaks when it appears; off, it stays a tooltip.
@@ -28,23 +32,21 @@
 
 local M = {}
 
+local EventLoop   = require("core.events.loop")
 local Logger      = require("core.logger.engine.shim")
-local ShellRunner = require("core.process.adapters.shell_runner")
 local Timings     = require("core.timing.engine.timings")
 
 local LOG = "core.ui.adapters.system_accessibility"
 
--- How long an answer stays fresh, and how long a gsettings read may take
--- before it is abandoned (the previous answer stays).
+-- How long an answer stays fresh.
 local REFRESH_SECONDS = Timings.sec("tooltip", "accessibility_settings_refresh_ms")
-local READ_TIMEOUT_MS = Timings.ms("tooltip", "accessibility_settings_read_timeout_ms")
 
 --- The settings read, each { schema, key, field, on = the value meaning true },
 --- or { schema, key, field, scale = true } for the text scale.
 M.KEYS = {
-	{ schema = "org.gnome.desktop.a11y.applications", key = "screen-reader-enabled", field = "screen_reader", on = "true" },
-	{ schema = "org.gnome.desktop.a11y.interface", key = "high-contrast", field = "high_contrast", on = "true" },
-	{ schema = "org.gnome.desktop.interface", key = "enable-animations", field = "reduce_motion", on = "false" },
+	{ schema = "org.gnome.desktop.a11y.applications", key = "screen-reader-enabled", field = "screen_reader", on = true },
+	{ schema = "org.gnome.desktop.a11y.interface", key = "high-contrast", field = "high_contrast", on = true },
+	{ schema = "org.gnome.desktop.interface", key = "enable-animations", field = "reduce_motion", on = false },
 	{ schema = "org.gnome.desktop.interface", key = "text-scaling-factor", field = "text_scale", scale = true },
 }
 
@@ -53,10 +55,14 @@ local TEXT_SCALE_MIN, TEXT_SCALE_MAX = 0.5, 3.0
 
 local _settings = { screen_reader = false, high_contrast = false, reduce_motion = false, text_scale = 1 }
 local _refreshed_at = nil
-local _pending = 0
+-- Whether a refresh is queued.
+local _refreshing = false
 local _refusal_reported = false
 local _started = false
-local _available = true
+-- The reader (schema, key) -> value|nil: GIO's, or a test's. Nil until the start,
+-- false when GIO cannot be bound.
+local _read = nil
+local _bind_override = nil
 
 
 
@@ -67,25 +73,42 @@ local _available = true
 -- ==================================
 -- ==================================
 
---- Reads one gsettings answer: "true", "false" or nil when it says neither.
---- @param stdout string|nil
---- @return string|nil
-function M.parse_boolean(stdout)
-	if type(stdout) ~= "string" then return nil end
-	local value = stdout:match("^%s*(%a+)%s*$")
-	if value == "true" or value == "false" then return value end
-	return nil
+--- Binds GIO's settings reader.
+--- @return function|nil read (schema, key) -> the value, or nil when the desktop
+---   has no such setting.
+--- @return string|nil refusal
+local function bind_gio()
+	local bound, source_or_error, Gio = pcall(function()
+		local gio = require("lgi").require("Gio")
+		return gio.SettingsSchemaSource.get_default(), gio
+	end)
+	if not bound then return nil, tostring(source_or_error) end
+	if not source_or_error then return nil, "no GSettings schema is installed" end
+	local opened = {}
+	return function(schema_id, key)
+		local entry = opened[schema_id]
+		if not entry then
+			local schema = source_or_error:lookup(schema_id, true)
+			if not schema then return nil end
+			entry = { schema = schema, settings = Gio.Settings.new_full(schema, nil, nil) }
+			opened[schema_id] = entry
+		end
+		if not entry.schema:has_key(key) then return nil end
+		return entry.settings:get_value(key).value
+	end
 end
 
---- Reads a gsettings text-scaling-factor answer: a number GNOME accepts, or
---- nil when it says anything else.
---- @param stdout string|nil
---- @return number|nil
-function M.parse_scale(stdout)
-	if type(stdout) ~= "string" then return nil end
-	local value = tonumber(stdout:match("^%s*([%d%.]+)%s*$"))
-	if not value or value < TEXT_SCALE_MIN or value > TEXT_SCALE_MAX then return nil end
-	return value
+--- What one setting means here, or nil when the desktop's value is no answer.
+--- @param entry table One of M.KEYS.
+--- @param value any What the reader returned.
+--- @return boolean|number|nil
+function M.interpret(entry, value)
+	if entry.scale then
+		if type(value) ~= "number" or not (value >= TEXT_SCALE_MIN and value <= TEXT_SCALE_MAX) then return nil end
+		return value
+	end
+	if type(value) ~= "boolean" then return nil end
+	return value == entry.on
 end
 
 --- Reports a refused read once.
@@ -96,36 +119,31 @@ local function report_refusal(why)
 	Logger.info(LOG, "A desktop accessibility setting is unread (%s) — it reads as off.", tostring(why))
 end
 
---- Starts a background refresh of every setting.
-local function refresh()
-	if _pending > 0 then return end
+--- Reads every setting; one that gives no answer keeps its previous value.
+local function read_all()
+	_refreshing = false
 	for _, entry in ipairs(M.KEYS) do
-		local handle, refusal = ShellRunner.run_async("gsettings", { "get", entry.schema, entry.key },
-			{ timeout_ms = READ_TIMEOUT_MS }, function(result)
-				_pending = _pending - 1
-				local parse = entry.scale and M.parse_scale or M.parse_boolean
-				local value = result and result.ok and parse(result.stdout) or nil
-				if value == nil then
-					report_refusal("gsettings get " .. entry.schema .. " " .. entry.key)
-					return
-				end
-				if not entry.scale then value = value == entry.on end
-				if _settings[entry.field] ~= value then
-					_settings[entry.field] = value
-					Logger.debug(LOG, "Desktop setting %s is now %s.", entry.field, tostring(value))
-				end
-			end)
-		if handle then
-			_pending = _pending + 1
-		else
-			report_refusal(refusal or "gsettings could not start")
+		local ok, value = pcall(_read, entry.schema, entry.key)
+		if ok then value = M.interpret(entry, value) else value = nil end
+		if value == nil then
+			report_refusal(entry.schema .. " " .. entry.key)
+		elseif _settings[entry.field] ~= value then
+			_settings[entry.field] = value
+			Logger.debug(LOG, "Desktop setting %s is now %s.", entry.field, tostring(value))
 		end
 	end
 end
 
+--- Refreshes every setting on a later turn of the loop, never inside the draw
+--- that found the cache stale.
+local function refresh()
+	if _refreshing then return end
+	_refreshing = EventLoop.defer(read_all)
+end
+
 --- Starts reading the desktop's settings. Before it, and in a process that
---- never calls it (a test), every setting reads as off and no child is
---- started. The drawn surfaces go through ensure_started.
+--- never calls it (a test), every setting reads as off and GIO is not
+--- bound. The drawn surfaces go through ensure_started.
 --- @param now number|nil Test seam, see settings.
 --- @return boolean started False when already started.
 function M.start(now)
@@ -134,14 +152,14 @@ function M.start(now)
 		return false
 	end
 	_started = true
-	-- gsettings ships with GLib's tools, which a minimal image may lack: then
-	-- every setting reads as off, said once, and no child is ever started.
-	if ShellRunner.has_command("gsettings", true) ~= true then
-		_available = false
-		report_refusal("gsettings is not installed")
+	local refusal
+	_read, refusal = (_bind_override or bind_gio)()
+	if not _read then
+		_read = false
+		report_refusal(refusal)
 		return true
 	end
-	Logger.debug(LOG, "Desktop accessibility settings: reading in the background.")
+	Logger.debug(LOG, "Desktop accessibility settings: read in process.")
 	M.settings(now)
 	return true
 end
@@ -163,7 +181,7 @@ end
 ---   text_scale, the text-scaling-factor (1 until read).
 function M.settings(now)
 	now = now or os.time()
-	if not _started or not _available then return _settings end
+	if not _started or not _read then return _settings end
 	if _refreshed_at == nil or now - _refreshed_at >= REFRESH_SECONDS then
 		_refreshed_at = now
 		refresh()
@@ -200,6 +218,12 @@ function M.name_window(window, atk, role, name)
 		return false
 	end
 	return true
+end
+
+--- Test seam: binds this reader instead of GIO's.
+--- @param bind function|nil Returns read (schema, key) -> value|nil, or nil and why.
+function M._set_binding_for_test(bind)
+	_bind_override = bind
 end
 
 return M

@@ -110,6 +110,7 @@ local KEY_MAP = {
 	expansion_delay                      = { sec = "hotstrings"                                        },
 	idle_reset_seconds                   = { sec = "hotstrings"                                        },
 	cascade_max_arrows                   = { sec = "hotstrings"                                        },
+	reminder_mode                        = { sec = "hotstrings"                                        },
 	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot »
 	-- (hotstrings/engine/expander/language_filter.lua).
 	typed_languages                      = { sec = "hotstrings", key = LEAF.TYPED_LANGUAGES           },
@@ -117,12 +118,21 @@ local KEY_MAP = {
 	disabled_entries                     = { sec = "hotstrings", key = LEAF.DISABLED_ENTRIES          },
 	-- « Applications sans hotstrings » (language_filter.lua).
 	hotstrings_disabled_apps             = { sec = "hotstrings", key = LEAF.DISABLED_APPS             },
+	hotstrings_personal_only_apps        = { sec = "hotstrings", key = LEAF.PERSONAL_ONLY_APPS        },
 	click_resets_word                    = { sec = "hotstrings"                                        },
 	-- The dictionary layer (dictionary/engine/dictionary_layer.lua).
 	dictionary_autocorrect               = { sec = "hotstrings", path = "dictionary", key = LEAF.AUTOCORRECT   },
 	dictionary_completion                = { sec = "hotstrings", path = "dictionary", key = LEAF.COMPLETION    },
 	dictionary_languages                 = { sec = "hotstrings", path = "dictionary", key = "languages"        },
 	dictionary_disabled_apps             = { sec = "hotstrings", path = "dictionary", key = LEAF.DISABLED_APPS },
+	-- Typography while typing (hotstrings/engine/dynamic/typography/typography_settings.lua).
+	typography_active                    = { sec = "hotstrings", path = "typography", key = "active"           },
+	typography_apostrophe                = { sec = "hotstrings", path = "typography", key = LEAF.APOSTROPHE   },
+	typography_quotes                    = { sec = "hotstrings", path = "typography", key = "quotes"           },
+	typography_spaces                    = { sec = "hotstrings", path = "typography", key = "spaces"           },
+	typography_ellipsis                  = { sec = "hotstrings", path = "typography", key = LEAF.ELLIPSIS     },
+	typography_dashes                    = { sec = "hotstrings", path = "typography", key = "dashes"           },
+	typography_language                  = { sec = "hotstrings", path = "typography", key = "language"         },
 	backspace_restore_enabled            = { sec = "hotstrings"                                        },
 	backspace_restore_window_ms          = { sec = "hotstrings"                                        },
 	arrow_resets_word                    = { sec = "hotstrings"                                        },
@@ -292,8 +302,13 @@ local NESTED_KEY_MAP = {
 	-- Shortcuts nested tables
 	shortcut_keys            = { sec = "shortcuts",  key = "keys"                       },
 	script_control_shortcuts = { sec = "shortcuts",  key = ConfigKeys.LEAF.SCRIPT_CONTROL             },
+	-- The switches of the parts personal_shortcuts.lua registers, one boolean
+	-- per name (shortcuts/engine/personal_features.lua, as on Windows).
+	personal_shortcuts       = { sec = "shortcuts",  key = ConfigKeys.LEAF.PERSONAL                   },
 	-- One boolean per manifest pointer kind (infra/capsword_auto_off).
 	caps_word_pointer        = { sec = "shortcuts",  key = "caps_word.pointer"          },
+	-- And one per key kind.
+	caps_word_keys           = { sec = "shortcuts",  key = "caps_word.keys"             },
 	wrap_symbol_states       = WrapPreferences.locations.wrap_symbol_states,
 	custom_wrap_symbols      = WrapPreferences.locations.custom_wrap_symbols,
 }
@@ -307,6 +322,7 @@ local MANIFEST_CHILD_TABLES = {
 	shortcut_keys            = true,
 	script_control_shortcuts = true,
 	caps_word_pointer        = true,
+	caps_word_keys           = true,
 	gesture_modes            = true,
 	gesture_sensitivities    = true,
 }
@@ -2398,7 +2414,7 @@ function M.merge_saved_data(state, saved)
 		section_states = true, gesture_actions = true, 
 		gesture_modes = true, gesture_sensitivities = true, gesture_action_parameters = true,
 		shortcut_keys = true, hotstrings = true, script_control_shortcuts = true,
-		caps_word_pointer = true,
+		caps_word_pointer = true, caps_word_keys = true,
 	}
 
 	for k, v in pairs(saved) do
@@ -2429,14 +2445,14 @@ function M.merge_saved_data(state, saved)
 		state.terminator_consume = saved.terminator_consume
 	end
 
-	-- A stored pointer kind overlays its default; an absent one keeps it.
-	if type(saved.caps_word_pointer) == "table" then
-		local merged = {}
-		for kind, enabled in pairs(type(state.caps_word_pointer) == "table" and state.caps_word_pointer or {}) do
-			merged[kind] = enabled
+	-- A stored CapsWord kind overlays its default; an absent one keeps it.
+	for _, key in ipairs({ "caps_word_pointer", "caps_word_keys" }) do
+		if type(saved[key]) == "table" then
+			local merged = {}
+			for kind, enabled in pairs(type(state[key]) == "table" and state[key] or {}) do merged[kind] = enabled end
+			for kind, enabled in pairs(saved[key]) do merged[kind] = enabled end
+			state[key] = merged
 		end
-		for kind, enabled in pairs(saved.caps_word_pointer) do merged[kind] = enabled end
-		state.caps_word_pointer = merged
 	end
 end
 

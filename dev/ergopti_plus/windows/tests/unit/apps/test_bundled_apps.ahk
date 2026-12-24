@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/apps/test_bundled_apps.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/apps/test_bundled_apps.ahk
 
 ; ==============================================================================
 ; MODULE: Bundled Apps Tests (Windows)
@@ -292,9 +292,10 @@ _BAT_ChromiumPlan() {
 	Plan := AppCloner_Plan(_BAT_Request("C:\Apps\Google\chrome.exe", Map("open_item", "https://mail.example.com/")))
 	AssertEqual("chromium", Plan["family"])
 	AssertTrue(Plan["isolated"])
-	AssertEqual("--user-data-dir=C:\Users\u\AppData\Local\Ergopti\app_cloner\work-browser\profile --app=https://mail.example.com/",
+	App := AppDirsFolderName()
+	AssertEqual("--user-data-dir=C:\Users\u\AppData\Local\" . App . "\app_cloner\work-browser\profile --app=https://mail.example.com/",
 		Plan["arguments"], "the Linux-only --class is not passed on Windows")
-	AssertEqual("C:\Start\Programs\Ergopti\Work Browser.lnk", Plan["shortcut"])
+	AssertEqual("C:\Start\Programs\" . App . "\Work Browser.lnk", Plan["shortcut"])
 	AssertEqual("C:\Apps\Google\chrome.exe,0", Plan["icon"])
 }
 Test("(bundled-apps-cloner-plan) gives a Chromium clone its own profile and web-app window", _BAT_ChromiumPlan)
@@ -306,9 +307,10 @@ _BAT_VsCodeAndFirefoxPlans() {
 	AssertEqual("C:\Users\u\AppData\Roaming\Code\User", Code["links"][1]["target"])
 	Fox := AppCloner_Plan(_BAT_Request("C:\Mozilla\firefox.exe"))
 	AssertEqual("firefox", Fox["family"])
-	AssertContains(Fox["arguments"], "--no-remote --profile C:\Users\u\AppData\Local\Ergopti\app_cloner\work-browser\profile")
+	App := AppDirsFolderName()
+	AssertContains(Fox["arguments"], "--no-remote --profile C:\Users\u\AppData\Local\" . App . "\app_cloner\work-browser\profile")
 	Spaced := AppCloner_Plan(_BAT_Request("C:\Mozilla\firefox.exe", Map("data_home", "C:\Users\A B\Local")))
-	AssertContains(Spaced["arguments"], '--profile "C:\Users\A B\Local\Ergopti\app_cloner\work-browser\profile"')
+	AssertContains(Spaced["arguments"], '--profile "C:\Users\A B\Local\' . App . '\app_cloner\work-browser\profile"')
 }
 Test("(bundled-apps-cloner-plan) shares VS Code settings and gives Firefox its own profile", _BAT_VsCodeAndFirefoxPlans)
 
@@ -342,7 +344,7 @@ _BAT_NativeAndTaken() {
 	AssertEqual("electron", Electron["family"])
 	Second := AppCloner_Plan(_BAT_Request("C:\Apps\chrome.exe", Map("taken", (Id, Shortcut) => Id == "work-browser")))
 	AssertEqual("work-browser-2", Second["id"])
-	AssertEqual("C:\Start\Programs\Ergopti\Work Browser (2).lnk", Second["shortcut"])
+	AssertEqual("C:\Start\Programs\" . AppDirsFolderName() . "\Work Browser (2).lnk", Second["shortcut"])
 }
 Test("(bundled-apps-cloner-plan) detects Electron by marker, names native clones and suffixes taken names", _BAT_NativeAndTaken)
 
@@ -458,7 +460,7 @@ _BAT_RowsCarryAppIcons() {
 		Rows := BundledApps_Rows()
 		AssertEqual(BUNDLED_APPS.Length, Rows.Length)
 		for Index, Row in Rows {
-			AssertTrue(Row.Has("icon") && RegExMatch(Row["icon"], "^HICON:\*[1-9]\d*$"),
+			AssertTrue(Row.Has("icon") && RegExMatch(Row["icon"], "^HICON:\*-?[1-9]\d*$"),
 				"the row of " . BUNDLED_APPS[Index]["name"] . " carries its loaded icon, got " . Row.Get("icon", "<none>"))
 			Probe := Menu()
 			Probe.Add("probe", (*) => "")

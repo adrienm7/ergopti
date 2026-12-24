@@ -1,4 +1,4 @@
---- static/ergopti_plus/macos/tests/unit/platform/input/keyboard/test_capslock_set_contract.lua
+--- apps/ergoptia/src/macos/tests/unit/platform/input/keyboard/test_capslock_set_contract.lua
 --- Verifies that HID's returned state matches the requested Caps Lock state.
 local helpers = require("tests.helpers")
 

@@ -8,7 +8,7 @@
 ---
 --- ROOT CAUSE ENCODED:
 --- The packaged launcher points MJConfigFile at
---- ErgoptiPlus.app/Contents/Resources/.../init.lua. ConfigPaths historically
+--- Ergoptia.app/Contents/Resources/.../init.lua. ConfigPaths historically
 --- derived paths.toml from that source directory, so first boot and every path
 --- editor save attempted to write inside the installed application bundle.
 --- io.open then failed under a normal /Applications install, while the in-memory
@@ -24,7 +24,7 @@ local helpers = require("tests.helpers")
 local AppDirs = require("core.fs.engine.app_dirs")
 
 local MANAGED_FILE = "/Users/test/" .. AppDirs.config.macos_paths_file
-local BUNDLE_DIR = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos/"
+local BUNDLE_DIR = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos/"
 local CUSTOM_DIR = "/Volumes/User Config/"
 
 --- Loads ConfigPaths with the exact environment exported by the packaged

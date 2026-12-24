@@ -8,8 +8,8 @@
 --- approvals in the config folder (atomic FileSystem writes), keys and text
 --- through the gesture registry's synthetic input, `open` for an app, a URL
 --- or a file, the clipboard adapter, the pointer adapter, the gesture
---- registry for Ergopti actions, the notification owner and a login /bin/sh
---- for a shell step.
+--- registry for Ergopti actions, the notification owner and a plain /bin/sh
+--- (never a login shell) for a shell step.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One owner per driver, built on first use; a second init with other
@@ -21,7 +21,7 @@
 ---    vision service, started by its session (platform/system/vision/session.lua):
 ---    captures, embedded images written as private template files and the
 ---    drawn region's file all live in its cache folder.
---- 4. A shell step runs `/usr/bin/env ERGOPTI_VAR_x=… /bin/sh -l -c <command>`:
+--- 4. A shell step runs `/usr/bin/env ERGOPTI_VAR_x=… /bin/sh -c <command>`:
 ---    the variables are argv entries, never shell text.
 --- ==============================================================================
 
@@ -103,11 +103,13 @@ local function effect_ports(deps)
 			end
 			done(actions.execute_single(action, "workflow_step") ~= false)
 		end,
+		-- The tray row, run and refused exactly as the menu_command action does.
+		menu_command = function(reference, done) done(deps.actions().run_menu_command(reference) == true) end,
 		notify = function(text, done) done(deps.notifications.notify(text) == true) end,
 		shell = function(command, env, _, done)
 			local args = {}
 			for _, name in ipairs(require("core.text.engine.table_util").sorted_keys(env)) do args[#args + 1] = name .. "=" .. env[name] end
-			for _, part in ipairs({ "/bin/sh", "-l", "-c", command }) do args[#args + 1] = part end
+			for _, part in ipairs({ "/bin/sh", "-c", command }) do args[#args + 1] = part end
 			return run(deps, "/usr/bin/env", args, function(ok, out) done(ok, ok and (out or "") or out) end)
 		end,
 		app_front = function(app, done)

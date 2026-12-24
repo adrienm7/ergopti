@@ -3,7 +3,7 @@
 --- A repeated intent and a distinct same-day intent have different owners.
 local function child()
 	local root, temporary = assert(arg[3]), assert(arg[2])
-	local driver, shared = root .. "/static/ergopti_plus/macos", root .. "/static/ergopti_plus/_shared"
+	local driver, shared = root .. "/apps/ergoptia/src/macos", root .. "/apps/ergoptia/src/_shared"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;"
 		.. shared .. "/?/init.lua;" .. package.path
 	local json = require("core.text.engine.json")
@@ -91,7 +91,7 @@ helpers.describe("rollover settlement exact identity", function()
 import importlib.util,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-spec=importlib.util.spec_from_file_location('bridge',root/'static/ergopti_plus/macos/tests/support/keystats/rebuild_sqlite_bridge.py')
+spec=importlib.util.spec_from_file_location('bridge',root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py')
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 with tempfile.TemporaryDirectory(prefix='ergopti-settle-identity-') as tmp:
  result=bridge.run_fixture(sys.argv[2],Path(sys.argv[3]).resolve(),root,tmp)
@@ -102,7 +102,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-settle-identity-') as tmp:
 print('PASS: exact settlement identity')
 ]]
 		local executable = os.getenv("LUA") or arg[-1]
-		local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. "../../..")
+		local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP)
 			.. " " .. quote(executable) .. " " .. quote(source) .. " 2>&1"
 		local pipe = assert(io.popen(command, "r"))
 		local output = assert(pipe:read("*a"))

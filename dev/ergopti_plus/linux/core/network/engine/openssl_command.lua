@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local Heredoc = require("core.process.shell_heredoc")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local M = {}
 local next_id = 0
@@ -42,18 +43,18 @@ function M.exec(command, input, options)
 		-- Let Bash own head and every consumer. Feed the small script through
 		-- fd 3 and the original data through stdin; Bash never interprets data
 		-- as script or creates its own large plaintext heredoc temporary file.
-		local script = "head -c " .. #input .. " | " .. command .. "\n" .. receipt .. "\n"
-		local program = Heredoc.with_stdin("bash -o pipefail /dev/fd/3", script)
+		local script = SystemCommands.path("head") .. " -c " .. #input .. " | " .. command .. "\n" .. receipt .. "\n"
+		local program = Heredoc.with_stdin(SystemCommands.path("bash") .. " -o pipefail /dev/fd/3", script)
 		local header, program_body = program:match("^([^\n]*)\n(.*)$")
 		-- Reuse the shared exact body and collision policy, relocating only its
 		-- native fd redirection. No quoting or normalization touches caller bytes.
-		local data = Heredoc.with_exact_stdin("", input)
+		local data = Heredoc.with_exact_stdin("", input, nil, SystemCommands.path("head") .. " -c")
 		local data_header, data_body = data:match("^([^\n]*)\n(.*)$")
 		local token = data_header:match("<<'([%w_]+)'")
 		framed = header .. " 3<&0 4<<'" .. token .. "' 0<&4 4<&-\n" .. program_body .. data_body
 	elseif options and options.pipefail then
 		if not Shell.has_command("bash") then return nil, "missing OpenSSL pipeline supervisor" end
-		framed = Heredoc.with_stdin("bash -o pipefail", command .. "; " .. receipt)
+		framed = Heredoc.with_stdin(SystemCommands.path("bash") .. " -o pipefail", command .. "; " .. receipt)
 	else
 		framed = command .. "; " .. receipt
 	end

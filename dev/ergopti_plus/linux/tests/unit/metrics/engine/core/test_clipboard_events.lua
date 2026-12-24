@@ -11,7 +11,6 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fakes = helpers.load_module("tests.fakes")
 local quote = require("core.text.engine.utils_core").shell_quote
 
 require("tests.lua.clipboard_events_contract").register(helpers)
@@ -24,17 +23,7 @@ end)()
 --- Runs a keystats instance over the flush double and hands it to the body.
 --- @param body fun(keystats, fake_writer)
 local function with_keystats(body)
-	local fake_writer = setmetatable({
-		open_db = function() return true end,
-		ensure_token_encoding = function() return true end,
-		ensure_awake_definition = function() return true end,
-		register_device = function() return true end,
-		read_open_walk = function() return nil, true end,
-		upsert_open_walk = function() return true end,
-		is_available = function() return true end,
-		bump_rev = function() return true end,
-	}, { __index = Fakes.sqlite_writer() })
-	require("tests.support.core.sqlite_flush_fake").attach(fake_writer)
+	local fake_writer = require("tests.support.metrics.keystats_recorder").writer()
 	local writer_name, keystats_name = "metrics.engine.journal.sqlite_writer", "metrics.engine.keystats"
 	local previous_writer, previous_keystats = package.loaded[writer_name], package.loaded[keystats_name]
 	package.loaded[writer_name], package.loaded[keystats_name] = fake_writer, nil
@@ -42,7 +31,6 @@ local function with_keystats(body)
 		local keystats = require(keystats_name)
 		keystats.init({ sqlite_path = "/tmp/ergopti_keystats_clipboard_mock.sqlite" })
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 		body(keystats, fake_writer)
 	end)
 	package.loaded[writer_name], package.loaded[keystats_name] = previous_writer, previous_keystats
@@ -80,10 +68,10 @@ helpers.describe("Linux clipboard copy/paste bursts", function()
 	helpers.it("linux-clipboard-pause: a paused or excluded chord records nothing and drops the copy's provenance", function()
 		with_keystats(function(keystats, fake_writer)
 			keystats.record_clipboard_chord("org.kde.kate", "copy", 1000)
-			keystats.suspend_collection()
+			keystats.set_script_paused(true)
 			keystats.record_clipboard_chord("org.kde.kate", "copy", 2000)
 			keystats.record_clipboard_chord("org.kde.kate", "paste", 2500)
-			keystats.resume_collection()
+			keystats.set_script_paused(false)
 			keystats.record_clipboard_chord("org.kde.kate", "paste", 3000)
 			keystats.record_clipboard_chord("org.kde.kate", "copy", 4000)
 			keystats.record_clipboard_chord("org.kde.kate", "copy", 5000, true)

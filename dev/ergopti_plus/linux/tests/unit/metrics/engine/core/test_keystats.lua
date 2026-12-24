@@ -61,8 +61,11 @@ helpers.describe("keystats", function()
     it("exports is_password_app", function()
       helpers.assert_true(type(keystats.is_password_app) == "function")
     end)
-    it("exports reset_session + app metrics helpers", function()
-      helpers.assert_true(type(keystats.reset_session) == "function")
+    it("exports the app metrics helpers and no user pause or session reset", function()
+      helpers.assert_eq(keystats.reset_session, nil, "the Metrics menu's session reset was removed")
+      helpers.assert_eq(keystats.request_session_reset, nil, "the Metrics menu's session reset was removed")
+      helpers.assert_eq(keystats.suspend_collection, nil, "the Metrics menu's collection pause was removed")
+      helpers.assert_eq(keystats.is_collection_suspended, nil, "the Metrics menu's collection pause was removed")
       helpers.assert_true(type(keystats.get_app_stats) == "function")
       helpers.assert_true(type(keystats.record_app_key) == "function")
 	  helpers.assert_true(type(keystats.record_hotstring) == "function")
@@ -372,7 +375,6 @@ helpers.describe("keystats", function()
         local isolated = require(logger_name)
         isolated.init({ sqlite_path = Home.fresh_db() })
         require("tests.support.metrics.consent_fixture").enable(isolated)
-        isolated.reset_session()
         isolated.on_app_focus("org.mozilla.firefox", 1000)
 		isolated.record_physical_key("org.mozilla.firefox", 30, 1100)
         isolated.on_keydown("a", 1100, "org.mozilla.firefox", 30)
@@ -418,18 +420,6 @@ helpers.describe("keystats", function()
   -- ==========================================================================
 
   helpers.describe("session lifecycle", function()
-    it("reset_session clears data", function()
-      keystats.init({ sqlite_path = fresh_db() })
-      require("tests.support.metrics.consent_fixture").enable(keystats)
-      keystats.on_keydown("r", 100, "test")
-      NativeFixture.reset(keystats)
-      helpers.assert_eq(keystats.get_session_stats().keystrokes, 0)
-      local writer = require("metrics.engine.journal.sqlite_writer")
-      helpers.assert_eq(writer.query_rows("SELECT COUNT(*) FROM events_typing;"), { "1" },
-        "resetting live figures must retain the typed row in the real database")
-      helpers.assert_eq(writer.query_rows("SELECT kind FROM events_session ORDER BY id;"),
-        { "session_start", "session_end" }, "the native reset transaction must close its session")
-    end)
     it("full lifecycle does not crash", function()
       keystats.init({ sqlite_path = fresh_db(), log_dir = Home.path("logs") })
       require("tests.support.metrics.consent_fixture").enable(keystats)
@@ -440,7 +430,6 @@ helpers.describe("keystats", function()
       keystats.unsuppress()
       local json = keystats.export_json()
       keystats.flush()
-      keystats.reset_session()
       helpers.assert_true(type(json) == "string")
     end)
   end)
@@ -465,14 +454,12 @@ helpers.describe("keystats", function()
     it("get_app_stats returns table when empty", function()
       keystats.init({ sqlite_path = fresh_db() })
       require("tests.support.metrics.consent_fixture").enable(keystats)
-      keystats.reset_session()
       helpers.assert_true(type(keystats.get_app_stats()) == "table")
     end)
 
     it("credits a completed foreground interval without requiring a keystroke", function()
       keystats.init({ sqlite_path = fresh_db() })
       require("tests.support.metrics.consent_fixture").enable(keystats)
-      keystats.reset_session()
       keystats.on_app_focus("firefox", 1000)
       keystats.on_app_focus("code", 5000)
 
@@ -484,7 +471,6 @@ helpers.describe("keystats", function()
     it("projects per-app foreground and typing time in the shared dashboard contract", function()
       keystats.init({ sqlite_path = fresh_db() })
       require("tests.support.metrics.consent_fixture").enable(keystats)
-      keystats.reset_session()
       keystats.on_app_focus("firefox", 1000)
       keystats.record_app_key("firefox", "a", 1100)
       keystats.record_app_key("firefox", "b", 1300)
@@ -516,7 +502,6 @@ helpers.describe("keystats", function()
     it("records hotstring output and its physical trigger separately", function()
       keystats.init({ sqlite_path = fresh_db() })
       require("tests.support.metrics.consent_fixture").enable(keystats)
-      keystats.reset_session()
       keystats.record_hotstring("firefox", "btw", "by the way", 1000)
 
       local app = keystats.get_app_stats().firefox
@@ -528,7 +513,6 @@ helpers.describe("keystats", function()
 	it("projects physical scancodes and generated output into separate UI fields", function()
 		keystats.init({ sqlite_path = fresh_db() })
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 		keystats.record_physical_key("firefox", 30, 1000)
 		keystats.on_keydown("a", 1000, "firefox", 30)
 		keystats.record_hotstring("firefox", "btw", "by", 1100, "test", 3)
@@ -545,7 +529,6 @@ helpers.describe("keystats", function()
     it("counts Unicode hotstrings by character rather than UTF-8 byte", function()
       keystats.init({ sqlite_path = fresh_db() })
       require("tests.support.metrics.consent_fixture").enable(keystats)
-      keystats.reset_session()
       keystats.record_hotstring("firefox", "é", "éclair", 1000)
 
       local app = keystats.get_app_stats().firefox
@@ -557,7 +540,6 @@ helpers.describe("keystats", function()
     it("does not retain hotstring contents while password suppression is active", function()
       keystats.init({ sqlite_path = fresh_db() })
       require("tests.support.metrics.consent_fixture").enable(keystats)
-      keystats.reset_session()
       keystats.suppress()
       keystats.record_hotstring("firefox", "secret", "sensitive replacement", 1000)
       keystats.unsuppress()
@@ -664,15 +646,18 @@ helpers.describe("keystats events_json controls are escaped (json-controls)", fu
       kl.flush()
       helpers.assert_true(#captured >= 1 and #(captured[1] or {}) >= 1,
         "the typed events must reach the writer")
-      local payload = captured[1][1].events_json
-      helpers.assert_true(type(payload) == "string" and #payload > 0,
+      -- The Tab closes its row (the shared row rule), so the stream spans rows.
+      local parts = {}
+      for _, row in ipairs(captured[1]) do parts[#parts + 1] = row.events_json end
+      local payload = table.concat(parts)
+      helpers.assert_true(#captured[1] == 2 and #payload > 0,
         "each row must carry its encoded keystroke stream")
       helpers.assert_true(payload:find("\t", 1, true) == nil,
         "no raw tab may reach the persisted stream")
       helpers.assert_true(payload:find("\r", 1, true) == nil,
         "no raw carriage return may reach the persisted stream")
-      helpers.assert_true(payload:find("\\t", 1, true) ~= nil,
-        "a tab must travel as an escape")
+      helpers.assert_true(payload:find('"[TAB]"', 1, true) ~= nil,
+        "a tab must travel as the shared [TAB] marker")
       helpers.assert_true(payload:find("\\r", 1, true) ~= nil,
         "a carriage return must travel as an escape")
     end)
@@ -779,13 +764,13 @@ helpers.describe("physical-backspace-corrections", function()
     keystats = helpers.load_module("metrics.engine.keystats")
     if not ok then error(err, 0) end
   end)
+
   it("physical-backspace-corrections: corrections leave the live speed unchanged", function()
     local function live_wpm(stream)
       require("metrics.engine.journal.sqlite_writer").close_db()
       keystats = helpers.load_module("metrics.engine.keystats")
       keystats.init({ sqlite_path = fresh_db() })
       require("tests.support.metrics.consent_fixture").enable(keystats)
-      keystats.reset_session()
       for _, key in ipairs(stream) do keystats.on_keydown(key[1], key[2], "owned-speed") end
       return keystats.get_live_stats(2000).wpm
     end
@@ -821,7 +806,6 @@ helpers.describe("physical-backspace-corrections", function()
         keystats = helpers.load_module("metrics.engine.keystats")
         keystats.init({ sqlite_path = fresh_db() })
         require("tests.support.metrics.consent_fixture").enable(keystats)
-        keystats.reset_session()
         for _, step in ipairs(case.steps) do
           if step.typed then
             keystats.on_keydown("a", base + step.at, "owned-produced")
@@ -837,7 +821,6 @@ helpers.describe("physical-backspace-corrections", function()
   it("physical-backspace-corrections: corrections leave the session speed and n-grams unchanged", function()
     keystats.init({ sqlite_path = fresh_db() })
     require("tests.support.metrics.consent_fixture").enable(keystats)
-    keystats.reset_session()
     local before = keystats.get_session_stats().keystrokes
     helpers.assert_true(type(before) == "number", "the session collector reports a keystroke count")
     keystats.on_keydown("a", 1000, "owned-session")
@@ -1005,7 +988,6 @@ helpers.describe("live-source-projection", function()
 		keystats = helpers.load_module("metrics.engine.keystats")
 		keystats.init({ sqlite_path = fresh_db() })
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 	end
 	local function assert_tuple(payload, app, count, hs, llm, other)
 		local item = payload.today[app].c.a
@@ -1096,7 +1078,6 @@ local function with_replayed_hotstring(options, callback)
     local collector = require("metrics.engine.keystats")
     assert(collector.init({ sqlite_path = "/controlled/replayed-hotstring.sqlite" }) ~= false)
     require("tests.support.metrics.consent_fixture").enable(collector)
-    collector.reset_session()
     package.loaded["platform.input.keyboard_hook"] = { get_layout = function() return "qwerty" end,
       held_text_modifier_codes = function() return {} end,
       held_shortcut_modifier_codes = function() return {} end, held_forwarded_keys = function() return {} end,
@@ -1173,7 +1154,7 @@ helpers.describe("hotstring journal retains the replayed terminator", function()
         helpers.assert_eq(world.document, "ADN" .. tail .. "ami ", "the actual Injector must deliver both phases")
         local manual, synthetic, erased = 0, 0, 0
         for _, event in ipairs(world.events) do
-          if event[1] == tail then
+          if event[1] == require("metrics.engine.journal.row_format").canonical_token(tail) then
             if event[3] and event[3].s then synthetic = synthetic + 1 else manual = manual + 1 end
           end
           if event[1] == "[BS]" then
@@ -1233,7 +1214,7 @@ helpers.describe("hotstring journal retains the replayed terminator", function()
         local events = require("core.text.engine.json").decode(world.typing[#world.typing].events_json)
         helpers.assert_eq(#events, tail and 7 or 6)
         if tail then
-          helpers.assert_eq(events[#events][1], tail)
+          helpers.assert_eq(events[#events][1], require("metrics.engine.journal.row_format").canonical_token(tail))
           helpers.assert_eq(events[#events][3], { s = 1, st = "hotstring" })
         end
         helpers.assert_eq(world.hotstrings[#world.hotstrings].replacement, "ADN")
@@ -1243,4 +1224,51 @@ helpers.describe("hotstring journal retains the replayed terminator", function()
       end)
     end)
   end
+end)
+
+helpers.describe("keystats cuts rows by the shared row rule (ledger-row-format)", function()
+  it("the periodic flush keeps an open row and writes it once closed or idle", function()
+    local RowFormat = require("metrics.engine.journal.row_format")
+    local Monotonic = require("core.logger.engine.monotonic")
+    local previous_writer = package.loaded["metrics.engine.journal.sqlite_writer"]
+    local previous_now = Monotonic.now_ms
+    local rows = {}
+    package.loaded["metrics.engine.journal.sqlite_writer"] = setmetatable({
+      insert_typing_events = function(_, events)
+        for _, row in ipairs(events) do rows[#rows + 1] = row end
+        return true
+      end,
+    }, { __index = function() return function() return true end end })
+    require("tests.support.core.sqlite_flush_fake").attach(package.loaded["metrics.engine.journal.sqlite_writer"])
+    local now = 1000
+    Monotonic.now_ms = function() return now end
+    local ok, err = pcall(function()
+      package.loaded["core.fs.adapters.storage"] = Fakes.storage()
+      package.loaded["metrics.engine.keystats"] = nil
+      local kl = require("metrics.engine.keystats")
+      kl.init({})
+      require("tests.support.metrics.consent_fixture").enable(kl)
+      kl.on_keydown("a", 1000, "code")
+      kl.on_keydown("b", 1100, "code")
+      now = 1200
+      kl.flush_periodic()
+      helpers.assert_eq(#rows, 0, "the 5 s tick must not cut the open row")
+      kl.on_keydown("\n", 1300, "code")
+      now = 1400
+      kl.flush_periodic()
+      helpers.assert_eq(#rows, 1, "Enter closes the row")
+      helpers.assert_true(rows[1].events_json:find('"[ENTER]"', 1, true) ~= nil, "Enter is the shared marker")
+      helpers.assert_eq(select(2, rows[1].events_json:gsub("%],", "")) + 1, 3, "the row holds the three keys")
+      kl.on_keydown("c", 1500, "code")
+      now = 1500 + RowFormat.IDLE_CUT_MS
+      kl.flush_periodic()
+      helpers.assert_eq(#rows, 2, "a row idle for the cut is written")
+      kl.on_keydown("d", now + 10, "code")
+      kl.flush()
+      helpers.assert_eq(#rows, 3, "an explicit flush writes the open row")
+    end)
+    Monotonic.now_ms = previous_now
+    package.loaded["metrics.engine.journal.sqlite_writer"] = previous_writer
+    if not ok then error(err, 0) end
+  end)
 end)

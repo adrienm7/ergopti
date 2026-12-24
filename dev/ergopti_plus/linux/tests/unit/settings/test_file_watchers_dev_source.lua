@@ -19,7 +19,7 @@ local helpers, CAN_STAT = Fixture.helpers, Fixture.CAN_STAT
 local function source_tree()
 	local root = Fixture.make_non_tmp_dir()
 	for _, folder in ipairs({ "/infra", "/modules/deep", "/tests/unit" }) do
-		assert(os.execute("mkdir -p '" .. root .. folder .. "'"))
+		assert(os.execute(helpers.program("mkdir") .. " -p '" .. root .. folder .. "'"))
 	end
 	for _, file in ipairs({ "/infra/a.lua", "/modules/deep/b.lua", "/tests/unit/c.lua", "/data.toml" }) do
 		Fixture.write_file(root .. file, "return {}\n")
@@ -101,24 +101,54 @@ helpers.describe("file_watchers developer source trees", function()
 		end
 	end
 
+	helpers.it("(linux-dev-start-no-fork) lists the source trees without starting a process", function()
+		local root = source_tree()
+		local shell = require("core.process.adapters.shell_runner")
+		local commands = {}
+		local controlled = setmetatable({ exec_checked = function(command, ...)
+			commands[#commands + 1] = command
+			return shell.exec_checked(command, ...)
+		end }, { __index = shell })
+		local popen = io.popen
+		io.popen = function(command, ...) commands[#commands + 1] = command; return popen(command, ...) end
+		local watcher = helpers.load_module_with_dependency("core.fs.engine.file_watchers", "core.process.adapters.shell_runner", controlled)
+		local ok, err = pcall(watcher.start, { hotstrings_dir = root, base_dir = root, source_dirs = { root },
+			on_reload = function() end, on_source_change = function() end })
+		io.popen = popen
+		watcher.stop()
+		Fixture.native_luv.run("nowait")
+		watcher.stop()
+		Fixture.rm_dir(root)
+		assert(ok, err)
+		helpers.assert_eq(commands, {}, "each of these ran before the first key was served")
+	end)
+
 	for _, refusal in ipairs({
-		{ name = "failed walk with partial output", completed = false, output = "/partial\0", detail = "command exited with status 1", reason = "enumeration failed" },
-		{ name = "truncated record", completed = true, output = "/partial", reason = "incomplete NUL framing" },
-		{ name = "empty record", completed = true, output = "\0", reason = "empty path" },
+		{ name = "a refused root", reason = "enumeration failed",
+			entries = function() return nil, "EACCES: permission denied", "EACCES" end },
+		{ name = "a refused nested folder after a partial walk", reason = "enumeration failed",
+			entries = function(path, original)
+				if path:match("/modules$") then return nil, "EACCES: permission denied", "EACCES" end
+				return original(path)
+			end },
+		{ name = "an invalid entry name", reason = "invalid entry name",
+			entries = function() error("native_directory: the native listing returned an invalid entry name", 0) end },
 	}) do
 		helpers.it("(source-watch-path-framing) refuses " .. refusal.name .. " and retires prior watches", function()
 			local root = source_tree()
-			local shell = require("core.process.adapters.shell_runner")
-			local query_count = 0
-			local controlled = setmetatable({ exec_checked = function(command, ...)
-				if command:sub(1, 5) == "find " then
-					query_count = query_count + 1
-					return refusal.completed, refusal.output, refusal.detail
-				end
-				return shell.exec_checked(command, ...)
-			end }, { __index = shell })
-			local watcher = helpers.load_module_with_dependency("core.fs.engine.file_watchers", "core.process.adapters.shell_runner", controlled)
-			local ok, err = pcall(watcher.start, { hotstrings_dir = root, source_dirs = { root },
+			local native = require("core.fs.engine.native_directory")
+			local refused, later = false, 0
+			local controlled = setmetatable({ entries = function(path)
+				if refused then later = later + 1 end
+				refused = true
+				local entries, message, code = refusal.entries(path, native.entries)
+				refused = entries == nil
+				return entries, message, code
+			end }, { __index = native })
+			local watcher = helpers.load_module_with_dependency("core.fs.engine.file_watchers", "core.fs.engine.source_tree",
+				helpers.load_module_with_dependency("core.fs.engine.source_tree", "core.fs.engine.native_directory", controlled))
+			package.loaded["core.fs.engine.source_tree"] = nil
+			local ok, err = pcall(watcher.start, { hotstrings_dir = root .. "/infra", source_dirs = { root },
 				on_source_change = function() error("a refused census cannot reload") end })
 			watcher.stop()
 			assert(Fixture.native_ok and type(Fixture.native_luv.run) == "function", "native watcher retirement requires luv")
@@ -126,7 +156,7 @@ helpers.describe("file_watchers developer source trees", function()
 			local retired = watcher.stop()
 			Fixture.rm_dir(root)
 			helpers.assert_eq(ok, false, "an incomplete source census cannot be advertised as armed")
-			helpers.assert_eq(query_count, 1, "refusal stops the census immediately")
+			helpers.assert_eq({ refused, later }, { true, 0 }, "refusal stops the census immediately")
 			helpers.assert_contains(tostring(err), refusal.reason)
 			helpers.assert_eq(retired, true, "watchers armed before the refusal keep their close ownership")
 		end)

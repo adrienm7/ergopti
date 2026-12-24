@@ -326,13 +326,13 @@ _NEC_NulPayload(Position, FromJson) {
 _NEC_NulCannotAcquireOutput(Mode, Field, Position, FromJson, WithCallback := true) {
 	global _TEXT_NATIVE_OWNER, _TEXT_NATIVE_SERIAL, _LLM_NavEventOwnerModule
 	global _TEXT_CLIPBOARD_QUEUE, _TEXT_CLIPBOARD_BUSY, _TextSenderNativeTestPort
-	global _AHK_SendText, _AHK_SendInput
+	global _AHK_SendText, _AHK_SendBatch
 	AssertFalse(IsObject(_TEXT_NATIVE_OWNER), "the NUL fixture requires an idle native owner")
 	AssertEqual(0, _TEXT_CLIPBOARD_QUEUE.Length, "the NUL fixture requires an idle clipboard queue")
 	AssertFalse(_TEXT_CLIPBOARD_BUSY, "the NUL fixture cannot borrow a live clipboard owner")
 	Saved := { Owner: _TEXT_NATIVE_OWNER, Serial: _TEXT_NATIVE_SERIAL, Module: _LLM_NavEventOwnerModule,
 		Queue: _TEXT_CLIPBOARD_QUEUE, Busy: _TEXT_CLIPBOARD_BUSY, Port: _TextSenderNativeTestPort,
-		SendText: _AHK_SendText, SendInput: _AHK_SendInput,
+		SendText: _AHK_SendText, SendInput: _AHK_SendBatch,
 		WarnCall: LoggerWarn.HasOwnProp("Call") ? LoggerWarn.GetOwnPropDesc("Call") : 0 }
 	State := _NEC_Fixture()
 	State.Logs := []
@@ -348,7 +348,7 @@ _NEC_NulCannotAcquireOutput(Mode, Field, Position, FromJson, WithCallback := tru
 		_TEXT_CLIPBOARD_BUSY := true
 		_TextSenderNativeTestPort := State.Opts["native_port"]
 		_AHK_SendText := (*) => (State.Primitives += 1)
-		_AHK_SendInput := (*) => (State.Primitives += 1)
+		_AHK_SendBatch := (*) => (State.Primitives += 1)
 		Payload := _NEC_NulPayload(Position, FromJson)
 		AssertTrue(RegExMatch(Payload, "\x00") > 0, "the actual public request must still contain its embedded NUL")
 		Text := Field == "text" ? Payload : "accepted"
@@ -388,7 +388,7 @@ _NEC_NulCannotAcquireOutput(Mode, Field, Position, FromJson, WithCallback := tru
 		_TEXT_CLIPBOARD_BUSY := Saved.Busy
 		_TextSenderNativeTestPort := Saved.Port
 		_AHK_SendText := Saved.SendText
-		_AHK_SendInput := Saved.SendInput
+		_AHK_SendBatch := Saved.SendInput
 		if IsObject(Saved.WarnCall)
 			LoggerWarn.DefineProp("Call", Saved.WarnCall)
 		else
@@ -472,7 +472,8 @@ _NEC_CapsWordAdmission(Mode) {
 		for Kind in CapsWordAutoOffPointerKinds()
 			Pointer[Kind] := 0
 		Policy := CapsWordAutoOffCompile(Map("idle_timeout_seconds", 0,
-			"terminators", ["space"], "pointer", Pointer), CapsWordAutoOffPointerKinds(), &Reason)
+			"terminators", ["space"], "pointer", Pointer,
+			"key_kinds", CapsWordAutoOffReadValues(Map())["key_kinds"]), CapsWordAutoOffPointerKinds(), &Reason)
 		AssertTrue(Policy is Map, "The actual CapsWord policy must compile: " . Reason)
 		CapsWordAutoOff.Configured := Policy
 		CapsWordEnabled := true
@@ -592,14 +593,12 @@ _NECP_Exports() {
 	return Exports
 }
 
-_NECP_WaitFile(State, Path, Boundary) {
-	Started := A_TickCount
-	while !FileExist(Path) && State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
-		_SR_TreePoll()
-		Sleep(10)
-	}
-	AssertTrue(FileExist(Path) != "", Boundary . ": exact receiver receipt missing: "
+; @returns {String} The receipt, read whole: its name exists before the child lets go of it.
+_NECP_AwaitReceipt(State, Path, Boundary) {
+	Receipt := TestAwaitChildReceiptUtf8(Path, () => State.Calls > 0)
+	AssertTrue(Receipt is String, Boundary . ": exact receiver receipt missing: "
 		. State.Output . State.ErrorText)
+	return Receipt
 }
 
 _NECP_Phase(Exports, Token, Minimum) {
@@ -610,7 +609,7 @@ _NECP_Phase(Exports, Token, Minimum) {
 			"UInt*", &Phase, "UInt*", &NativeError, "Int"), "BUSINESS: actual native phase receipt")
 		if Phase >= Minimum
 			return {Phase: Phase, NativeError: NativeError}
-		AssertTrue(TickElapsed(Started) < 5000, "BUSINESS: actual native worker phase timed out")
+		AssertTrue(TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS, "BUSINESS: actual native worker phase timed out")
 		_SR_TreePoll()
 		Sleep(10)
 	}
@@ -681,8 +680,7 @@ _NECP_Run(Delayed) {
 				Root, Delayed ? "delay" : "positive", BaseName, String(ProcessExist())],
 			_NECP_Done.Bind(State), , _NECP_Adopt.Bind(State))
 		AssertTrue(Task.start(), "SETUP: start the exact owned receiver process")
-		_NECP_WaitFile(State, Root . "\ready", "SETUP")
-		Ready := StrSplit(FSReadUtf8Exact(Root . "\ready"), "|")
+		Ready := StrSplit(_NECP_AwaitReceipt(State, Root . "\ready", "SETUP"), "|")
 		AssertEqual(3, Ready.Length, "SETUP: complete receiver identity receipt")
 		AssertEqual(State.Pid, Integer(Ready[1]), "SETUP: native launch and receiver PID agree")
 		AssertTrue(State.Pid != ProcessExist(), "SETUP: the production ABI requires another process")
@@ -695,7 +693,7 @@ _NECP_Run(Delayed) {
 		AssertEqual("Edit", WinGetClass("ahk_id " . Control), "SETUP: a genuine native Edit class")
 		AssertEqual("left " . Chr(0x1F600) . " tail", ControlGetText(Control), "SETUP: actual receiver seed")
 		WinActivate("ahk_id " . Window)
-		AssertTrue(WinWaitActive("ahk_id " . Window, , 3), "SETUP: the exact receiver becomes foreground")
+		AssertTrue(WinWaitActive("ahk_id " . Window, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "SETUP: the exact receiver becomes foreground")
 		ControlFocus(Control)
 		Focus := _TextSenderNativeFocus()
 		AssertEqual(Window, Focus["hwnd"], "SETUP: production foreground witness")
@@ -736,8 +734,7 @@ _NECP_Run(Delayed) {
 			AssertFalse(FileExist(Root . "\settled"), "BUSINESS: receiver has not consumed replacement before release")
 			AssertTrue(DllCall("Kernel32\SetEvent", "Ptr", Events[2], "Int"), "BUSINESS: release the exact blocked receiver")
 		}
-		_NECP_WaitFile(State, Root . "\settled", "BUSINESS")
-		AssertEqual("1|8|8", FSReadUtf8Exact(Root . "\settled"), "BUSINESS: one replacement and exact DWORD caret receipt")
+		AssertEqual("1|8|8", _NECP_AwaitReceipt(State, Root . "\settled", "BUSINESS"), "BUSINESS: one replacement and exact DWORD caret receipt")
 		AssertEqual("left " . Inserted . " tail", FSReadUtf8Exact(Root . "\text"), "BUSINESS: independent receiver text is complete")
 		Passed := true
 	} catch Any as Err {

@@ -57,7 +57,7 @@ _MBSW_Withdraw(Boundary) {
 	_MBSW.Fired := true
 	DllCall("User32\PostMessageW", "Ptr", _MBSW.Windows[1].Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Int")
 	Started := A_TickCount
-	while _MBSW.CloseEvents == 0 && A_TickCount - Started < 1000
+	while _MBSW.CloseEvents == 0 && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(1)
 	if _MBSW.CloseEvents != 1
 		throw Error("Unqualified: boundary must pump genuine native Close")
@@ -306,7 +306,7 @@ _MBSW_RetryNativeClose(Index, RequireDestroyed) {
 	DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 	Started := A_TickCount
 	while (_LLM_MBW_SessionEpoch == Epoch || (RequireDestroyed && DllCall("User32\IsWindow", "Ptr", Hwnd, "Int")))
-		&& A_TickCount - Started < 1500
+		&& A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	if _LLM_MBW_SessionEpoch == Epoch || (RequireDestroyed && DllCall("User32\IsWindow", "Ptr", Hwnd, "Int"))
 		throw Error("Unqualified: genuine native Close must revoke its epoch and complete requested destruction")

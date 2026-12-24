@@ -1,8 +1,8 @@
-﻿; static/ergopti_plus/windows/_generated/prompt_builder.ahk
+﻿; apps/ergoptia/src/windows/_generated/prompt_builder.ahk
 
 ; ==========================================
 ; AUTO-GENERATED — do not edit manually
-; Source: static/ergopti_plus/_shared/ai/engine/prediction/prompt_builder_core.lua
+; Source: apps/ergoptia/src/_shared/ai/engine/prediction/prompt_builder_core.lua
 ; Run: npm run codegen:prompt-builder:ahk
 ; ==========================================
 
@@ -14,8 +14,8 @@
 ; from the current typing buffer and a configuration Map.
 ;
 ; This module is the AHK counterpart of:
-;   static/ergopti_plus/_shared/ai/engine/prediction/prompt_builder_core.lua
-;   static/ergopti_plus/_shared/core/text/data/domain/PromptBuilder.js
+;   apps/ergoptia/src/_shared/ai/engine/prediction/prompt_builder_core.lua
+;   apps/ergoptia/src/_shared/core/text/data/domain/PromptBuilder.js
 ; All constants and algorithms MUST stay in sync with those references.
 ;
 ; CONSTANTS (canonical — all drivers MUST use these exact values):

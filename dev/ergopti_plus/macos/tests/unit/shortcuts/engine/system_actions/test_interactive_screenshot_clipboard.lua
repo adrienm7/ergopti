@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Ctrl+H interactive screenshot reaches the clipboard
 --- DESCRIPTION:
---- In the packaged ErgoptiPlus.app, Ctrl+H showed the macOS selector and then
+--- In the packaged Ergoptia.app, Ctrl+H showed the macOS selector and then
 --- left nothing on the clipboard. The action ran `screencapture -i -c` without
 --- checking Screen Recording (the packaged runtime has its own identity, so a
 --- stock Hammerspoon grant does not apply), logged every non-zero exit as a

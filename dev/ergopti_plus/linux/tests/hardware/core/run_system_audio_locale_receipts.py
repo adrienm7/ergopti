@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/run_system_audio_locale_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/core/run_system_audio_locale_receipts.py
 #
 # A private native PulseAudio null sink supplies actual localized pactl output.
 # Production sampler, processes, gettext catalogs and Unix sockets execute for
@@ -14,6 +14,8 @@ import time
 
 
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Calendar = require("metrics.engine.calendar")
 local Metrics = require("metrics.engine.system.metrics")
 local interval = Metrics._sample_interval_ms()

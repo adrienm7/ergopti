@@ -36,7 +36,7 @@ local OWNED = {
 }
 
 local PARENT = "shortcut_bindings"
-local OWN_BUNDLE = "com.ergoptiplus.app"
+local OWN_BUNDLE = "fr.ergopti.ergoptia"
 
 --- Loads the module over recording doubles and hands both to `body`.
 --- @param body function fn(System, record)

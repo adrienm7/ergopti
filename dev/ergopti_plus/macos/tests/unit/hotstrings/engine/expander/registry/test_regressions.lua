@@ -1,4 +1,4 @@
---- static/ergopti_plus/macos/tests/unit/hotstrings/engine/expander/registry/test_regressions.lua
+--- apps/ergoptia/src/macos/tests/unit/hotstrings/engine/expander/registry/test_regressions.lua
 ---
 --- DESCRIPTION:
 --- Regression tests for registry counting and loading bugs fixed during the session.
@@ -282,7 +282,7 @@ helpers.describe("Registry -- shifted-comma case variants (':D' emoji safety)", 
 			local R = require("hotstrings.engine.expander.registry")
 			local state = State.new({ trigger_char = "★", expansion_delay = 0.4 }, { sfbsreduction = 0.3 })
 			helpers.assert_eq(R.init(state), true)
-			-- Same flags as static/ergopti_plus/_shared/hotstrings/data/catalogue/sfbsreduction.toml:
+			-- Same flags as apps/ergoptia/src/_shared/hotstrings/data/catalogue/sfbsreduction.toml:
 			-- auto_expand=true (star), is_word=false (in-word), is_case_sensitive=false.
 			R.add(",d", "ds", { auto_expand = true, is_word = false, is_case_sensitive = false })
 			return state

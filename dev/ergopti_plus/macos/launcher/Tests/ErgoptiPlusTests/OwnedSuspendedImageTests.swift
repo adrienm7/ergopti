@@ -40,13 +40,13 @@ private final class SuspendedImageNativeSession {
 		directory = temporary.appendingPathComponent("ergopti-image-\(UUID().uuidString)")
 		try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false,
 			attributes: [.posixPermissions: 0o700])
-		let runtime = directory.appendingPathComponent("Library/Application Support/Ergopti/ollama-native-http")
+		let runtime = directory.appendingPathComponent("\(kMacOSSupportHomeRelativePath)/ollama-native-http")
 		try FileManager.default.createDirectory(at: runtime, withIntermediateDirectories: true,
 			attributes: [.posixPermissions: 0o700])
 		alias = runtime.appendingPathComponent(".ergopti-image-0123456789abcdef0123456789abcdef")
 		try FileManager.default.copyItem(at: URL(fileURLWithPath: loggedFixture ? "/bin/sh" : "/usr/bin/true"), to: alias)
 		try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: alias.path)
-		let sessions = directory.appendingPathComponent("Library/Application Support/Ergopti/ollama-native-sessions")
+		let sessions = directory.appendingPathComponent("\(kMacOSSupportHomeRelativePath)/ollama-native-sessions")
 		try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: false,
 			attributes: [.posixPermissions: 0o700])
 		session = sessions.appendingPathComponent("daemon-0123456789abcdef0123456789abcdef.json")
@@ -58,7 +58,7 @@ private final class SuspendedImageNativeSession {
 		guard lstat(alias.path, &image) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
 		// The test bundle's actual compiled SwiftPM product supplies the source
 		// context. Caller-selected bytes cannot bypass this original copy fence.
-		let worker = directory.appendingPathComponent("OwnedOutgoingHTTP.app/Contents/MacOS/ErgoptiPlus")
+		let worker = directory.appendingPathComponent("OwnedOutgoingHTTP.app/Contents/MacOS/Ergoptia")
 		try FileManager.default.createDirectory(at: worker.deletingLastPathComponent(), withIntermediateDirectories: true,
 			attributes: [.posixPermissions: 0o700])
 		let compiledBytes = try Data(contentsOf: launcher)
@@ -233,9 +233,9 @@ final class OwnedSuspendedImageTests: XCTestCase {
 	func testCanonicalIntegerIdentityAndPublicOnlyEnvironmentCannotBeRoundedOrExtended() throws {
 		let home = "/private/tmp/ergopti-image-request-test"
 		let request: [String: Any] = [
-			"version": 1, "executable": home + "/Library/Application Support/Ergopti/ollama-native-http/.ergopti-image-0123456789abcdef0123456789abcdef",
+			"version": 1, "executable": home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-http/.ergopti-image-0123456789abcdef0123456789abcdef",
 			"arguments": ["serve"], "device": "1", "inode": "18446744073709551615",
-			"session_path": home + "/Library/Application Support/Ergopti/ollama-native-sessions/daemon-0123456789abcdef0123456789abcdef.json",
+			"session_path": home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-sessions/daemon-0123456789abcdef0123456789abcdef.json",
 			"remaining_ms": 1000, "home": home, "models_path": "", "network_policy": home + "/policy.json",
 			"host": "127.0.0.1:11434", "proxy_url": "",
 		]
@@ -313,7 +313,7 @@ final class OwnedSuspendedImageTests: XCTestCase {
 		XCTAssertFalse(fixture.markers.contains(where: { $0.hasPrefix("V1 LISTENER_BOUND ") }))
 		XCTAssertEqual(fixture.markers.last, "V1 RETIRED 137 1 1 0 0 0 0")
 	}
-	// The macOS managed daemon's sibling sign-in relay (docs/design/proxy-auth-relay.md).
+	// The macOS managed daemon's sibling sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md).
 	private static let relayToken = String(repeating: "0123456789abcdef", count: 4)
 	private func relayScript(pidFile: URL) -> String {
 		"#!/bin/sh\n[ \"$1\" = listen ] || exit 2\necho $$ > '\(pidFile.path)'\n"
@@ -329,9 +329,9 @@ final class OwnedSuspendedImageTests: XCTestCase {
 	}
 	func testRelayRequestNeedsTheBootstrapAndAPlainProxy() throws {
 		let home = "/private/tmp/ergopti-image-request-test"
-		let sessions = home + "/Library/Application Support/Ergopti/ollama-native-sessions/"
+		let sessions = home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-sessions/"
 		let request: [String: Any] = [
-			"version": 1, "executable": home + "/Library/Application Support/Ergopti/ollama-native-http/.ergopti-image-0123456789abcdef0123456789abcdef",
+			"version": 1, "executable": home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-http/.ergopti-image-0123456789abcdef0123456789abcdef",
 			"arguments": ["serve"], "device": "1", "inode": "2",
 			"session_path": sessions + "daemon-0123456789abcdef0123456789abcdef.json",
 			"remaining_ms": 1000, "home": home, "models_path": "", "network_policy": home + "/policy.json",
@@ -370,9 +370,9 @@ final class OwnedSuspendedImageTests: XCTestCase {
 	}
 	func testRelayRequestCarriesOnlyTheKerberosVariables() throws {
 		let home = "/private/tmp/ergopti-image-request-test"
-		let sessions = home + "/Library/Application Support/Ergopti/ollama-native-sessions/"
+		let sessions = home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-sessions/"
 		let request: [String: Any] = [
-			"version": 1, "executable": home + "/Library/Application Support/Ergopti/ollama-native-http/.ergopti-image-0123456789abcdef0123456789abcdef",
+			"version": 1, "executable": home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-http/.ergopti-image-0123456789abcdef0123456789abcdef",
 			"arguments": ["serve"], "device": "1", "inode": "2",
 			"session_path": sessions + "daemon-0123456789abcdef0123456789abcdef.json",
 			"remaining_ms": 1000, "home": home, "models_path": "", "network_policy": home + "/policy.json",

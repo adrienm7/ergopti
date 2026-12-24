@@ -1,0 +1,17 @@
+# _shared/tests/corpus/config_migrations/op_rebuild_map_members/migrations.toml
+
+[registry]
+current_version = 2
+unstamped_version = 1
+
+[steps.v1_to_v2]
+from = 1
+to = 2
+drivers = ["ahk", "hs", "linux"]
+reason = "Corpus: maps of tables split into nested tables are rebuilt from their fields."
+ops = [
+	{ op = "rebuild_map", section = "layout", key = "game_chat_vision", member_fields = ["image", "x", "y", "width", "height", "threshold", "detector"] },
+	{ op = "rebuild_map", section = "layout", key = "foreign_refs", member_fields = ["image", "x"] },
+	{ op = "rebuild_map", section = "layout", key = "rooted_refs", member_fields = ["image", "x"] },
+	{ op = "rebuild_map", section = "never", key = "written", member_fields = ["image"] },
+]

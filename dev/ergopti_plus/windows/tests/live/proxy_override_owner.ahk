@@ -11,7 +11,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. The logger is not included: its file sink would write the maintainer's
-;    %LOCALAPPDATA%\Ergopti logs, which a test must never touch.
+;    %LOCALAPPDATA%\<app folder> logs, which a test must never touch.
 ; 2. The texts are the shipped English locale, so "refused in words" is asserted
 ;    on what a user would read.
 ; ==============================================================================
@@ -54,6 +54,8 @@ ConfigCommitUpdates(Path, Updates, Context, WriterFn := 0, NotifyFn := 0, Publis
 #Include ..\..\core\process\adapters\shell_runner.ahk
 #Include ..\..\core\network\adapters\http_client.ahk
 #Include ..\..\core\network\proxy_override.ahk
+; The owner fills the product names of the locale it reads (4a927c93b7).
+#Include ..\..\core\i18n\engine\product_names.ahk
 
 _OwnerMain(A_Args[1])
 
@@ -72,7 +74,7 @@ _OwnerMain(PlanPath) {
 	Plan := JsonParse(FileRead(PlanPath, "UTF-8"))
 	_SharedDir := Plan["shared"]
 	_VendorDir := Plan["vendor"]
-	_OwnerTexts := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\en.json", "UTF-8"))
+	_OwnerTexts := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\en.json", "UTF-8")))
 	Declaration := ProxyOverride_Declaration()
 	Features := Map(Declaration["section"], Map(Declaration["key"], Plan["stored"] is String ? Plan["stored"] : ""))
 	Result := Map("published", ProxyOverride_Publish(Plan["stored"]))
@@ -97,7 +99,7 @@ _OwnerMain(PlanPath) {
 	Http.SetManagedRouting(() => Settings, () => true)
 	Http.SetDeadline(A_TickCount, 45000)
 	Started := Http.Send("")
-	Deadline := A_TickCount + 50000
+	Deadline := A_TickCount + 50000  ; host-bound: the owner is started by hand and reports a late answer
 	while Started && !Http.WaitForResponse(0) && A_TickCount < Deadline
 		Sleep(20)
 	Result["request_started"] := Started ? true : false
@@ -109,7 +111,7 @@ _OwnerMain(PlanPath) {
 	Result["for_url"] := _OwnerForUrl(Plan["url"], Reader)
 	Answer := 0
 	SystemProxy_ResolveAsync([Plan["url"]], (Resolved) => (Answer := Resolved), Reader)
-	Deadline := A_TickCount + 30000
+	Deadline := A_TickCount + 30000  ; host-bound: the owner is started by hand and reports a late answer
 	while !IsObject(Answer) && A_TickCount < Deadline
 		Sleep(20)
 	Result["async_resolved"] := IsObject(Answer) && Answer["_proxy_resolved"] ? true : false
@@ -139,7 +141,7 @@ _OwnerChildren(Plan, Result) {
 		(Code, Stdout, *) => (Answer := Map("code", Code, "stdout", Stdout)))
 	if !Task.start()
 		throw Error("The worker probe did not start.")
-	Deadline := A_TickCount + 30000
+	Deadline := A_TickCount + 30000  ; host-bound: the owner is started by hand and reports a late answer
 	while !IsObject(Answer) && A_TickCount < Deadline
 		Sleep(20)
 	Result["worker"] := IsObject(Answer) ? Answer : Map("code", -1, "stdout", "")
@@ -152,7 +154,7 @@ _OwnerChildren(Plan, Result) {
 _OwnerCurlRoute(Url, Reader) {
 	Route := 0
 	SystemProxy_ResolveCurlAsync(Url, (Selection) => (Route := Selection), Reader)
-	Deadline := A_TickCount + 30000
+	Deadline := A_TickCount + 30000  ; host-bound: the owner is started by hand and reports a late answer
 	while !IsObject(Route) && A_TickCount < Deadline
 		Sleep(20)
 	if !IsObject(Route)

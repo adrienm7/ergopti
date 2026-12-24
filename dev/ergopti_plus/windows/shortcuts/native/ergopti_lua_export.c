@@ -1,4 +1,4 @@
-/* static/ergopti_plus/windows/native/ergopti_lua_export.c
+/* apps/ergoptia/windows/native/ergopti_lua_export.c
  *
  * The Windows driver's Lua export step: one bounded process that runs the shared
  * _shared/layouts/engine/composer/export_step.lua for the layout editor window,

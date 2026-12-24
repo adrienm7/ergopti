@@ -33,7 +33,7 @@ _LOB_Notify(*) {
 	_LOB.Notices += 1
 	return true
 }
-_LOB_Open() {
+_LOB_Open(FlushPorts := 0) {
 	global _LOB
 	if InStr(_LOB.Mode, "daylog") == 1 {
 		; The real diagnostic attachment reader shares this native logger.
@@ -51,7 +51,8 @@ _LOB_Open() {
 		_LOB.Launches += 1
 		return true
 	}
-	return _LOB.Errors ? LogOpeners_OpenTodayErrors(_LOB_Launch, _LOB_Notify) : LogOpeners_OpenTodayLog(_LOB_Launch)
+	return _LOB.Errors ? LogOpeners_OpenTodayErrors(_LOB_Launch, _LOB_Notify, FlushPorts)
+		: LogOpeners_OpenTodayLog(_LOB_Launch, FlushPorts)
 }
 _LOB_Exercise() {
 	global _LOB, _LOGGER_PENDING_ERRORS, _LOGGER_PENDING, _LOGGER_FLUSH_ACTIVE
@@ -75,7 +76,7 @@ _LOB_Exercise() {
 			"The genuine warning must be buffered in both queues with its ordinary periodic flush disarmed.")
 		if FileExist(_LOB.Path)
 			_LOB_Require(!InStr(FileRead(_LOB.Path, "UTF-8"), _LOB.Message), "The warning must not already be on disk before the action.")
-		if InStr(_LOB.Mode, "-busy") {
+		if InStr(_LOB.Mode, "-busy") && InStr(_LOB.Mode, "daylog") == 1 {
 			; This explicitly controls the ownership observation, not native I/O.
 			_LOGGER_FLUSH_ACTIVE := true
 			try _LOB_Require(!_LOB_Open(), "An interrupted flush owner must refuse a synchronous read without waiting.")
@@ -83,6 +84,27 @@ _LOB_Exercise() {
 			_LOB_Require(_LOB.Launches == 0 && _LOB.Notices == 0
 				&& _LOGGER_PENDING_ERRORS.Length == 1 && _LOGGER_PENDING.Length == 1,
 				"An unsettled owner must retain both queues without opening or announcing no errors.")
+		} else if InStr(_LOB.Mode, "-busy") {
+			; This explicitly controls the ownership observation, not native I/O.
+			; The owner is a thread the click interrupted: it resumes only once the
+			; click returns, so the read is scheduled again rather than waited for
+			; or refused (« Export the logs » refused, maintainer's log 2026-12-21).
+			Retries := []
+			Ports := Map("schedule", (Fn, DelayMs) => Retries.Push(Fn), "attempts", 3, "retry_ms", 1)
+			_LOGGER_FLUSH_ACTIVE := true
+			try _LOB_Require(_LOB_Open(Ports), "An interrupted flush owner must reschedule the read without waiting.")
+			finally _LOGGER_FLUSH_ACTIVE := false
+			_LOB_Require(Retries.Length == 1, "The read must be scheduled again exactly once.")
+			_LOB_Require(_LOB.Launches == 0 && _LOB.Notices == 0
+				&& _LOGGER_PENDING_ERRORS.Length == 1,
+				"An unsettled owner must retain the warning without opening or announcing no errors.")
+			_LOB_Require(Retries[1].Call(), "The rescheduled read must open the log once the owner finished.")
+			_LOB_Require(Retries.Length == 1 && _LOB.Launches == 1 && _LOB.Notices == 0
+				&& _LOGGER_PENDING_ERRORS.Length == 0 && _LOGGER_PENDING.Length == 0,
+				"The rescheduled read must launch once, after writing the warning.")
+			FileAppend("RECEIPT log-openers-buffered mode=" . _LOB.Mode . " launches=" . _LOB.Launches
+				. " notices=" . _LOB.Notices . "`n", "*", "UTF-8-RAW")
+			return
 		} else if IsObject(Lock) {
 			_LOB_Require(!_LOB_Open(), "A refused native append must refuse the action even though the flush completed.")
 			_LOB_Require(_LOB.Launches == 0 && _LOB.Notices == 0,

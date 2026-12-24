@@ -133,6 +133,7 @@ end
 
 -- webkit_host provides HTML building and bridge name registry.
 local webkit_host = require("core.ui.ui.webkit_host")
+local SystemAppearance = require("core.ui.adapters.system_appearance")
 
 -- The shared JSON codec for page messages, replies and the geometry manifest.
 -- This used dkjson, loaded optionally, which is neither shipped nor installed:
@@ -300,6 +301,10 @@ local function _probe_gtk()
 		Logger.debug(LOG, "lgi.WebKit2 not available — webview rendering disabled.")
 		return false
 	end
+	if require("core.ui.engine.gui_stack").display_absent(lgi) then
+		Logger.debug(LOG, "GTK has no display to draw on — webview rendering disabled.")
+		return false
+	end
 	_lgi = lgi
 	Logger.success(LOG, "GTK/WebKit2GTK available via lgi — webview rendering enabled.")
 	return true, type(native) == "table" or type(native) == "userdata"
@@ -353,23 +358,24 @@ end
 --- those four (`dl`, `token`, `hotstrings_config`) were names with a working
 --- bridge and no page, and the one that was actually called opened the hotstring
 --- delays-and-colours window as "Error: app 'hotstrings_config' not found".
----
 local BRIDGE_MODULES = {
 	config_cleanup        = "settings.ui.cleanup",
 	action_picker         = "shortcuts.ui.action_picker.bridge",
 	changelog             = "updater.ui.changelog.bridge",
 	download_window       = "updater.ui.download_window.bridge",
 	emulation_picker      = "layouts.ui.emulation_picker",
+	ergotype              = "layouts.ui.ergotype",
+	keyboard_map          = "keyboard.ui.keyboard_map",
 	error_dialog          = "diagnostics.ui.error_dialog",
 	field_report          = "diagnostics.ui.field_check.field_report",
 	healthcheck           = "diagnostics.ui.healthcheck.bridge",
 	hotstring_editor      = "hotstrings.ui.hotstring_editor.bridge",
+	hotstring_palette     = "hotstrings.ui.hotstring_palette",
 	-- Keyed by the DIRECTORY name. It read "hotstrings_config" until 2026-08-05,
 	-- which gave that name a working bridge and no page: resolve_app_dir() looks
 	-- for _shared/ui/<name>/index.html and there is no _shared/ui/hotstrings_config,
 	-- so every caller using it got a window rendering "Error: app not found" while
-	-- the bridge behind it was perfectly healthy. A half-registered name is worse
-	-- than an unregistered one — it looks supported at the only place anyone checks.
+	-- the bridge behind it was healthy. A half-registered name is worse than none.
 	hotstrings_config_window = "hotstrings.ui.hotstrings_config_window.bridge",
 	metrics_apps          = "metrics.ui.metrics_apps.bridge",
 	metrics_typing        = "metrics.ui.metrics_typing.bridge",
@@ -381,6 +387,7 @@ local BRIDGE_MODULES = {
 	personal_info_editor  = "hotstrings.ui.personal_info_editor.bridge",
 	numeric_prompt        = "core.ui.ui.numeric_prompt",
 	prompt_editor         = "ai.ui.prompt_editor.bridge",
+	shortcut_sequences_editor = "shortcuts.ui.sequences_editor",
 	user_workflows        = "shortcuts.ui.user_workflows_bridge",
 	keep_awake_library    = "core.ui.ui.keep_awake_library_bridge",
 	update_check          = "updater.ui.update_check",
@@ -402,6 +409,16 @@ local function _load_handler(app_name)
 	end
 	Logger.warn(LOG, "Bridge handler not found or invalid: %s", module_name)
 	return nil
+end
+
+--- Opens an app through its bridge, which prepares the session its page asks
+--- for: how an engine opens a window without naming the UI module behind it.
+--- @param app_name string The shared-UI app directory name.
+--- @param options table|nil What the bridge's open() takes.
+--- @return boolean opened
+function M.open_app(app_name, options)
+	local handler = _load_handler(app_name)
+	return type(handler) == "table" and type(handler.open) == "function" and handler.open(options) == true
 end
 
 --- Names the bridge module an app loads, so a test can stand in for it
@@ -489,19 +506,7 @@ local UNAVAILABLE_REASON_KEYS = {
 --- The page each tray command opens, by manifest command id. A row whose page
 --- cannot open is drawn greyed with the missing component's reason; the
 --- webview manager tests hold every page here to a registered one.
-M.TRAY_COMMAND_PAGES = {
-	about_changelog = "changelog",
-	config_folder = "paths_editor",
-	edit_nav_layer = "layout_editor_window",
-	ergopti_studio = "layout_editor_window",
-	hotstrings_config_window = "hotstrings_config_window", -- config-key-literal-ok: the page directory, named like its row
-	layout_manager = "layout_manager", -- config-key-literal-ok: the page directory, named like its row
-	llm_model_selector = "model_browser",
-	personal_hotstring_open_editor = "hotstring_editor",
-	setup_wizard = "onboarding",
-	show_apps = "metrics_apps",
-	show_typing = "metrics_typing",
-}
+M.TRAY_COMMAND_PAGES = require("core.ui.ui.tray_command_pages")
 
 --- Why a page cannot open now: nil while windows can open, or when its bridge
 --- delivers it without one (on_window_unavailable: the diagnostics, the layout
@@ -1161,6 +1166,15 @@ local function _send_response_to_js(webview, bridge_name, value, app_name, docum
 	end
 end
 
+-- Where the next window of an app opens (`M.set_placement`).
+local _placements = {}
+
+--- Opens the next window of an app at its smallest size where `place` says, instead of
+--- centred at its usual size. Nil gives the app its usual opening back.
+--- @param app_name string
+--- @param place function|nil ({ w, h }) -> { x, y }|nil
+function M.set_placement(app_name, place) _placements[app_name] = place end
+
 --- Reads per-app geometry from _shared/ui/apps.manifest.json.
 --- @param app_name string The app directory name.
 --- @return table { width, height, min_width, min_height, maximized }
@@ -1261,8 +1275,14 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		local WebKit2 = _lgi.WebKit2
 		local GLib    = _lgi.GLib
 
+		SystemAppearance.poll()
 		-- Read geometry from the single-source manifest.
 		local geometry = _read_app_geometry(app_name)
+		local place, position = _placements[app_name], nil
+		if place then
+			geometry.width, geometry.height = geometry.min_width, geometry.min_height
+			position = place({ w = geometry.width, h = geometry.height })
+		end
 
 		if not contextual_title_live(app_name, contextual_receipt) then return false, "page title admission refused" end
 
@@ -1275,7 +1295,7 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 			title            = caption,
 			default_width    = geometry.width,
 			default_height   = geometry.height,
-			window_position  = Gtk.WindowPosition.CENTER,
+			window_position  = position and Gtk.WindowPosition.NONE or Gtk.WindowPosition.CENTER,
 			type             = Gtk.WindowType.TOPLEVEL,
 			-- A window that can appear while the user types must not take the keyboard
 			focus_on_map     = not UNFOCUSED_APPS[app_name],
@@ -1284,6 +1304,19 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		attempt.window = window
 		if window == nil or window == false or attempt.cancelled
 			or not contextual_title_live(app_name, contextual_receipt) then return false, "native acquisition revoked" end
+
+		if position then window:move(math.floor(position.x), math.floor(position.y)) end
+
+		-- Ctrl+Shift+R opens the bug report from any of our windows: the daemon
+		-- installs the handler, which itself opens a window here.
+		local ok_keys, keys_err = pcall(function()
+			window.on_key_press_event = function(_, event)
+				return M.own_window_key ~= nil and M.own_window_key(event)
+			end
+		end)
+		if not ok_keys then
+			Logger.warn(LOG, "The bug report shortcut is unavailable in '%s': %s.", app_name, tostring(keys_err))
+		end
 
 		-- Set minimum size if supported.
 		local ok_size, size_err = pcall(function()
@@ -1354,9 +1387,9 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 
 		attempt.webview = webview
 		if webview == nil or webview == false then return false, "native acquisition revoked" end
+		SystemAppearance.paint_canvas(_lgi, webview)
 		if observe_child(attempt, app_name, window_epoch) ~= true then return false, "native child observer refused" end
 		if attempt.cancelled then return false, "native acquisition revoked" end
-
 
 		local document_entry = nil
 		if DOCUMENT_APPS[app_name] then
@@ -1424,7 +1457,6 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 				return false, "document admission unavailable"
 			end
 		end
-
 
 		-- Load the inline HTML with an explicit base URI.
 		--
@@ -1533,10 +1565,14 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 				assert(type(event_loop.add_idle_handler) == "function", "GTK event pump unavailable")
 				local accepted = event_loop.add_idle_handler(function()
 					poll_documents()
-					if next(_gtk_windows) ~= nil then
-						local ctx = GLib.MainContext.default()
-						if ctx then ctx:iteration(false) end
+					SystemAppearance.poll()
+					-- An open window paints and answers on this cadence; without
+					-- one the loop may sleep longer.
+					if next(_gtk_windows) == nil then
+						return next(_document_windows) ~= nil or next(_document_debts) ~= nil
 					end
+					local ctx = GLib.MainContext.default()
+					if ctx then ctx:iteration(false) end
 				end)
 				assert(accepted ~= false, "GTK event pump refused")
 			end)
@@ -1670,6 +1706,9 @@ function M.init()
 	local native_probe_ready
 	_gtk_available, native_probe_ready = _probe_gtk()
 	Logger.info(LOG, "WebView manager initialised (GTK available: %s).", tostring(_gtk_available))
+	if _gtk_available then
+		SystemAppearance.ensure_started(_lgi, require("core.events.loop"), require("core.timing.engine.timings"))
+	end
 	if _native_query_generation == query_generation then _native_ready = _gtk_available == true and native_probe_ready == true end
 end
 

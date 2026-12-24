@@ -46,36 +46,59 @@ BuildGesturesMenu(Options := unset) {
  * The category switch is the manifest's `gestures_toggle` row. Its command is
  * the dedicated writer (gestures.enabled + reload) rather than the generic
  * CategoryEnabled flip the master-gated menus register.
- * « Infos… » only opens a message box, so it is a startup UI command: a click
+ * « Infos… » only opens a dialog, so it is a startup UI command: a click
  * right after a (re)load opens it at once instead of waiting about five
  * seconds for input initialization like a command that changes state.
  * @param {Map} ScopeOptions Options of the scope restore and clear.
  * @returns {Map} Command id => callback.
  */
 _GES_MenuCommands(ScopeOptions) {
+	; The « Infos… » dialog offers the two setup rows as buttons: the same
+	; callbacks, so a button runs exactly what its menu row runs.
+	AutoConfigure := (*) => GestureAutoConfigureAction()
+	ManualTutorial := (*) => GestureShowManualTutorialDialog()
 	return Map(
 		MenuCommand.GESTURES_TOGGLE, (*) => ToggleGesturesEnabled(),
 		MenuCommand.SCOPE_RESTORE, (*) => _GES_ApplyScope("recommended", ScopeOptions),
 		MenuCommand.SCOPE_CLEAR, (*) => _GES_ApplyScope("clear", ScopeOptions),
-		MenuCommand.AUTO_CONFIGURE, (*) => GestureAutoConfigureAction(),
-		MenuCommand.MANUAL_TUTORIAL, (*) => GestureShowManualTutorialDialog(),
+		MenuCommand.AUTO_CONFIGURE, AutoConfigure,
+		MenuCommand.MANUAL_TUTORIAL, ManualTutorial,
 		MenuCommand.GESTURE_RECOMMENDED_INFO,
-			MenuStartupUiCommand((*) => GestureShowRecommendedInfo(), MenuStartupDiagnosticsReady),
+			MenuStartupUiCommand((*) => GestureShowRecommendedInfo(AutoConfigure, ManualTutorial, ChoiceQuestion_AskAmong),
+				MenuStartupDiagnosticsReady),
 	)
 }
 
 /**
  * Shows why a gesture is offered or greyed out, behind the menu's « Infos… » row.
  * It reads no registry and rebuilds nothing: the text is static apart from
- * the cached availability, so the click path stays a single message box.
+ * the cached availability, so the click path stays a single dialog.
  * The text is several sentences long, and AutoHotkey refuses a menu item name
  * over 260 UTF-16 units. On Windows the driver takes the system's own
  * assignment over itself, so the shared "remove the system assignment first"
  * note does not apply and only the Windows reason is shown.
- * @returns {String} The native button the user pressed.
+ * The text tells to assign the shortcuts automatically or by hand, so the
+ * dialog offers both beside OK, the default (Enter and Escape only close it).
+ * A message box cannot label its buttons, hence the choice question.
+ * @param {Func} AutoConfigure The auto-configure row's command.
+ * @param {Func} ManualTutorial The manual setup tutorial row's command.
+ * @param {Func} Ask (Title, Text, Labels, Done) shows the dialog: ChoiceQuestion_AskAmong.
+ * @returns {Any} What Ask returns: the open dialog.
  */
-GestureShowRecommendedInfo() {
-	return Ui_MsgBox(GestureRecommendedInfoText(), t("menu.gestures.notify_title"), "Iconi")
+GestureShowRecommendedInfo(AutoConfigure, ManualTutorial, Ask) {
+	Auto := t("menu.gestures.auto_configure")
+	Manual := t("menu.gestures.manual_tutorial")
+	Actions := Map(Auto, AutoConfigure, Manual, ManualTutorial)
+	return Ask(t("menu.gestures.info_title_windows"), GestureRecommendedInfoText(), [t("button.ok"), Auto, Manual],
+		_GES_RecommendedInfoAnswer.Bind(Actions))
+}
+
+; Runs the row command of the clicked setup button through the menu dispatcher,
+; which holds it until startup or a reload lets it run, as a click on its row;
+; OK and Escape run nothing.
+_GES_RecommendedInfoAnswer(Actions, Label) {
+	if Actions.Has(Label)
+		MenuCommandRun(Actions[Label], [])
 }
 
 /**
@@ -223,6 +246,16 @@ _GES_PushStatusRows(Rows, Status) {
 	return true
 }
 
+; Opens the action picker of one gesture slot, on its assignment of now.
+; @param Slot {String}
+; @returns {Any} What the picker returns.
+GestureSlotOpenPicker(Slot) {
+	global GestureAssignments
+	return ShowActionPicker(t("gesture.slots." . Slot),
+		GestureAssignments.Has(Slot) ? GestureAssignments[Slot] : "none",
+		(Id) => SetGestureSlotAction(Slot, Id), false, GestureBindingId("gesture", Slot))
+}
+
 ; One slot row: the slot, the action bound to it, and its availability. A
 ; swipe slot with a mode opens the shared swipe template (change action, mode,
 ; step), as on macOS; a tap slot opens its action picker directly.
@@ -236,9 +269,7 @@ _GES_SlotRow(Slot) {
 		? GestureActionDisplayLabel(CurrentAction, GestureBindingId("gesture", Slot))
 		: t("dialog.action_picker.disabled")
 	ReasonKey := GestureSystemUnavailableReasonKey(Slot)
-	PickAction := ((_s, _l) => (*) => ShowActionPicker(_l,
-		GestureAssignments.Has(_s) ? GestureAssignments[_s] : "none",
-		(Id) => SetGestureSlotAction(_s, Id), false, GestureBindingId("gesture", _s)))(Slot, SlotLabel)
+	PickAction := (*) => GestureSlotOpenPicker(Slot)
 	Row := Map(
 		"label",    LabelValue(SlotLabel, CurrentLabel),
 		"disabled", !GestEnabled || ReasonKey != "")

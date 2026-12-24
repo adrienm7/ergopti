@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/actions/test_translate.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/actions/test_translate.ahk
 
 ; ==============================================================================
 ; MODULE: Translating the Selection (Windows)

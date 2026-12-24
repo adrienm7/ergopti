@@ -529,7 +529,7 @@ _WSGT20260813_WithControlCatalogue(TestFn, Path) {
 	try {
 		_WS_LoadBuiltinCatalogue()
 		Corpus := _WSGT20260813_WrapControlsCorpus()
-		AssertEqual(7, Corpus["catalogue_groups"].Length, "the independent corpus describes all seven native groups")
+		AssertEqual(8, Corpus["catalogue_groups"].Length, "the independent corpus describes all eight native groups")
 		AssertEqual(Corpus["catalogue_groups"].Length, _WS_BUILTIN_GROUPS.Length,
 			"the actual production loader must admit the complete shared catalogue")
 		_WS_ACTIVE_PAIRS := _WS_BuildActivePairs(_WS_Disabled, _WS_Custom)
@@ -559,19 +559,39 @@ _WSGT20260813_ControlLabelAt(MenuObj, Position) {
 	return StrGet(Label, "UTF-16")
 }
 
+; The caption of one catalogue group: its name with the count of its symbols
+; switched on (maintainer, 2026-12-21), then its sample symbols.
+_WSGT20260813_GroupCaption(Index, Expected) {
+	global _WS_BUILTIN_GROUPS
+	On := 0
+	for Pair in _WS_BUILTIN_GROUPS[Index]["pairs"]
+		On += WrapSymbols_IsEnabled(Pair["left"]) ? 1 : 0
+	return WrapSymbols_GroupLabel(t(Expected["i18n"]) . " (" . FmtCount(On) . ")", _WS_BUILTIN_GROUPS[Index]["pairs"])
+}
+
 _WSGT20260813_ControlDeclarationAndDrawing(Path) {
 	global _WS_BUILTIN_GROUPS, _WS_Custom
 	Corpus := _WSGT20260813_WrapControlsCorpus()
 	Rows := _WS_BuildSymbolRows()
-	AssertEqual(4 + Corpus["catalogue_groups"].Length + 1 + _WS_Custom.Length + 2,
-		Rows.Length, "complete fixed head, catalogue groups, custom data and tail")
+	Groups := Corpus["catalogue_groups"].Length
+	; The head, the groups, the custom section (separator and title), the custom
+	; rows, then the add row directly under them (wrap-custom-section-2026-12-20).
+	AssertEqual(4 + Groups + 2 + _WS_Custom.Length + 1,
+		Rows.Length, "complete fixed head, catalogue groups, custom section and tail")
 	AssertEqual(t("menu.shortcuts.wrap_symbols_check_all"), Rows[1]["label"])
 	AssertEqual(t("menu.shortcuts.wrap_symbols_uncheck_all"), Rows[2]["label"])
 	AssertEqual(t("common.restore_recommended"), Rows[3]["label"])
 	AssertTrue(Rows[4]["separator"])
 	for Index, Expected in Corpus["catalogue_groups"] {
 		Group := Rows[Index + 4]
-		AssertEqual(t(Expected["i18n"]), Group["label"])
+		; The name with its count, then sample symbols generated from the group's
+		; own pairs; the count is the symbol rows the group ticks.
+		AssertEqual(_WSGT20260813_GroupCaption(Index, Expected), Group["label"])
+		Ticked := 0
+		for ItemIndex, Item in Group["items"]
+			Ticked += (ItemIndex > 3 && Item.Get("checked", false)) ? 1 : 0
+		AssertTrue(InStr(Group["label"], t(Expected["i18n"]) . " (" . FmtCount(Ticked) . ")") == 1,
+			"the group counts the symbols it ticks: " . Group["label"])
 		AssertEqual(t("menu.shortcuts.wrap_symbols_check_all"), Group["items"][1]["label"])
 		AssertEqual(t("menu.shortcuts.wrap_symbols_uncheck_all"), Group["items"][2]["label"])
 		AssertTrue(Group["items"][3]["separator"])
@@ -579,22 +599,26 @@ _WSGT20260813_ControlDeclarationAndDrawing(Path) {
 		for PairIndex, Left in Expected["lefts"]
 			AssertEqual(Left, _WS_BUILTIN_GROUPS[Index]["pairs"][PairIndex]["left"], "original shared symbol order")
 	}
-	AssertTrue(Rows[12]["separator"])
-	AssertEqual(t("button.delete"), Rows[13]["items"][1]["label"], "custom delete consumes its declaration")
-	AssertTrue(Rows[Rows.Length - 1]["separator"])
+	AssertTrue(Rows[Groups + 5]["separator"])
+	AssertTrue(InStr(Rows[Groups + 6]["label"], t("menu.shortcuts.wrap_symbols_custom_header")) > 0,
+		"the custom section carries its title")
+	AssertEqual(t("button.delete"), Rows[Groups + 7]["items"][1]["label"], "custom delete consumes its declaration")
 	AssertEqual(t("menu.shortcuts.wrap_symbols_add_custom"), Rows[Rows.Length]["label"])
+	AssertFalse(Rows[Rows.Length - 1].Get("separator", false), "no separator before the add row")
 	Rendered := Menu()
 	try {
 		; Renderer receipts count labelled rows; native separators remain real items.
-		AssertEqual(Rows.Length - 3, _MR_RenderRows(Rendered, Rows, "wrap_controls_native_test", 1),
+		AssertEqual(Rows.Length - 2, _MR_RenderRows(Rendered, Rows, "wrap_controls_native_test", 1),
 			"actual native owner acknowledges every labelled row")
 		AssertEqual(Rows.Length, DllCall("GetMenuItemCount", "ptr", Rendered.Handle, "int"),
-			"actual Win32 item count retains all fifteen rows including three separators")
+			"actual Win32 item count retains every row including the two separators")
+		; The renderer doubles each « & » so Win32 draws it instead of underlining
+		; the next letter (« Signes  @ # $ & ° »): the native text holds « && ».
 		for Index, Expected in Corpus["catalogue_groups"]
-			AssertEqual(t(Expected["i18n"]), _WSGT20260813_ControlLabelAt(Rendered, Index + 3),
+			AssertEqual(StrReplace(_WSGT20260813_GroupCaption(Index, Expected), "&", "&&"),
+				_WSGT20260813_ControlLabelAt(Rendered, Index + 3),
 				"every actual native catalogue group keeps its independent caption and position")
-		AssertTrue(TrayMenuIsSeparatorAt(Rendered, 11), "the native custom separator remains in position")
-		AssertTrue(TrayMenuIsSeparatorAt(Rendered, Rows.Length - 2), "the native add-control separator remains in position")
+		AssertTrue(TrayMenuIsSeparatorAt(Rendered, Groups + 4), "the native custom separator remains in position")
 		AssertEqual(Rows[1]["label"], _WSGT20260813_ControlLabelAt(Rendered, 0))
 		AssertTrue(TrayMenuIsSeparatorAt(Rendered, 3))
 		AssertEqual(Rows[Rows.Length]["label"], _WSGT20260813_ControlLabelAt(Rendered, Rows.Length - 1))
@@ -650,7 +674,9 @@ _WSGT20260813_ControlNativeRefusal(Path) {
 			_WSGT20260813_AssertRefused(Rows[Index]["action"].Call("discarded menu arg", 99), "actual global control")
 		for Index in [1, 2]
 			_WSGT20260813_AssertRefused(Rows[5]["items"][Index]["action"].Call("discarded menu arg", 99), "captured group control")
-		_WSGT20260813_AssertRefused(Rows[13]["items"][1]["action"].Call("discarded menu arg", 99), "captured custom delete")
+		; The first custom row: after the head, every group, the separator and the title.
+		CustomRow := Rows[_WSGT20260813_WrapControlsCorpus()["catalogue_groups"].Length + 7]
+		_WSGT20260813_AssertRefused(CustomRow["items"][1]["action"].Call("discarded menu arg", 99), "captured custom delete")
 		_WSGT20260813_AssertNoPublication(Before, "actual provider callbacks under terminal admission refusal")
 		AssertEqual(SeedBytes, FSReadStrict(Path), "no record can be written by a refused native owner")
 		AssertEqual(0, _WSGT20260813_WriterCalls + _WSGT20260813_ReplaceCalls + _WSGT20260813_RebuildCalls)
@@ -661,20 +687,27 @@ Test("wrap symbols: actual declared callbacks retain native admission refusal an
 
 _WSGT20260813_ControlMissingOwnership(Path) {
 	Corpus := _WSGT20260813_WrapControlsCorpus()
+	; A section may open with a row that names no command (the custom
+	; separator, the custom section title before the add row): its type is
+	; broken, and the section's first command loses its native owner.
 	for Section in Corpus["sections"] {
 		Definition := _MR_GetMenuDef(Section["section"])
-		if Definition[1]["type"] == "---" {
+		if !Definition[1].Has("id") {
 			OriginalType := Definition[1]["type"]
 			try {
 				Definition[1]["type"] := "unowned_fixed_control"
 				AssertEqual(0, _WS_BuildSymbolRows().Length, "a broken declared section cannot return a partial picker")
 			} finally Definition[1]["type"] := OriginalType
-		} else {
-			OriginalId := Definition[1]["id"]
+		}
+		for Entry in Definition {
+			if !Entry.Has("id")
+				continue
+			OriginalId := Entry["id"]
 			try {
-				Definition[1]["id"] := "unowned_wrap_command"
+				Entry["id"] := "unowned_wrap_command"
 				AssertEqual(0, _WS_BuildSymbolRows().Length, "a missing native command refuses the complete picker")
-			} finally Definition[1]["id"] := OriginalId
+			} finally Entry["id"] := OriginalId
+			break
 		}
 	}
 }
@@ -1397,18 +1430,16 @@ _WSSA_Case(Kind) {
 		_TestPrint("# wrap-scalar kind=" . Kind . " result=" . Result . " parsed=" . Parsed
 			. " same-projection=" . SameProjection . " reloaded=" . Reloaded . " latched=" . _WS_LoadFailed
 			. " before-bytes=" . Before.Size . " after-bytes=" . After.Size)
-		if Kind != "control" {
-			AssertFalse(Result, "public wrap mutations must refuse a scalar their canonical reader cannot represent")
-			AssertTrue(SameProjection, "a refused scalar must not publish a replacement live owner")
-			AssertEqual(Before.Size, After.Size)
-			AssertEqual(Before.Size, DllCall("ntdll\RtlCompareMemory", "Ptr", Before,
-				"Ptr", After, "UPtr", Before.Size, "UPtr"), "the original complete durable source must remain exact")
-		} else {
-			AssertTrue(Result, "a non-NUL escaped control remains a representable one-unit symbol")
-			AssertTrue(Parsed)
-			AssertTrue(_WSIC_HasPair(Disk["custom"], Left, Right))
-			AssertTrue(_WSIC_HasPair(_WS_Custom, Left, Right))
-		}
+		; A NUL cannot be represented, and since the one-character rule
+		; (wrap-symbol-grapheme, 2026-12-20) every C0 or C1 control is refused
+		; too, as on macOS and Linux: no symbol is drawn for it in the menu.
+		AssertFalse(Result, "public wrap mutations must refuse a NUL or another control character")
+		AssertTrue(SameProjection, "a refused scalar must not publish a replacement live owner")
+		AssertTrue(Parsed)
+		AssertFalse(_WSIC_HasPair(Disk["custom"], Left, Right), "the refused pair never reaches the file")
+		AssertEqual(Before.Size, After.Size)
+		AssertEqual(Before.Size, DllCall("ntdll\RtlCompareMemory", "Ptr", Before,
+			"Ptr", After, "UPtr", Before.Size, "UPtr"), "the original complete durable source must remain exact")
 		AssertTrue(Reloaded)
 		AssertFalse(_WS_LoadFailed, "the actual acknowledged/refused native file must remain reloadable")
 		AssertTrue(_WSIC_HasPair(_WS_Custom, "a", "b"))

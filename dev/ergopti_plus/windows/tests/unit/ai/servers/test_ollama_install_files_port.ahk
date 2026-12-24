@@ -450,7 +450,7 @@ _AP70_Launch(Scope, Args) {
 	AssertTrue(Task == State["task"], "the actual file bridge must adopt its exact native owner before start")
 	AssertTrue(Task.start())
 	Started := A_TickCount
-	while !State["done"] && !TickExpired64(Started, 30000)
+	while !State["done"] && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 		Sleep(10)
 	AssertTrue(State["done"], "the real CLI and canonical ShellRunner owner must finish within the fixture bound")
 	AssertEqual(0, State["code"], "the native file operation must succeed before comparing its receipt"
@@ -510,7 +510,7 @@ _AP70_ManagedUnicodeReceipt(Unicode) {
 	Failure := 0, ManagedRoot := "", RootParent := "", Birth := 0, Nonce := ""
 	try {
 		; The managed owner deliberately requires one root folder inside a direct
-		; LocalApplicationData child, as %LOCALAPPDATA%\Ergopti\ollama: the
+		; LocalApplicationData child, as %LOCALAPPDATA%\<app folder>\ollama: the
 		; nonce names the child. Resolve the input before launch to avoid the
 		; former 8.3 oracle.
 		Base := FSResolveDirectoryPath(EnvGet("LOCALAPPDATA"))

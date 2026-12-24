@@ -23,8 +23,8 @@ body {
 }
 
 body {
-	background: var(--theme-gray6-dark);
-	color: var(--theme-grey-e8e8ea);
+	background: var(--scale-canvas);
+	color: var(--scale-text);
 	display: flex;
 	flex-direction: row;
 	font-family: -apple-system, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', sans-serif;
@@ -37,41 +37,41 @@ body {
 /* ========================================= */
 /* ========================================= */
 
-#sidebar {
-	background: var(--theme-hue-111113);
-	border-inline-end: 1px solid var(--theme-gray5-dark);
+.sidebar {
+	background: var(--scale-surface);
+	border-inline-end: 0.0625rem solid var(--scale-separator);
 	display: flex;
 	flex-direction: column;
 	flex-shrink: 0;
-	min-width: 180px;
+	min-width: 11.25rem;
 	overflow: hidden;
-	width: 220px;
+	width: 13.75rem;
 }
 
-#sidebar-header {
-	border-bottom: 1px solid var(--theme-gray5-dark);
+.sidebar-header {
+	border-bottom: 0.0625rem solid var(--scale-separator);
 	flex-shrink: 0;
-	padding: 14px 12px 10px;
+	padding: 0.875rem 0.75rem 0.625rem;
 }
 
-#channel-toggle {
+.channel-toggle {
 	display: flex;
 	/* The channels wrap rather than overflow the sidebar under a larger text
 	   or a wider spacing (WCAG 1.4.12). */
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 .channel-btn {
-	background: var(--theme-gray5-dark);
-	border: 1px solid var(--theme-gray4-dark);
-	border-radius: 6px;
-	color: var(--theme-grey-ccc);
+	background: var(--scale-head);
+	border: 0.0625rem solid var(--scale-card-edge);
+	border-radius: 0.375rem;
+	color: var(--scale-muted);
 	cursor: pointer;
 	flex: 1;
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 500;
-	padding: 5px 8px;
+	padding: 0.3125rem 0.5rem;
 	transition:
 		background 0.15s,
 		color 0.15s,
@@ -79,43 +79,49 @@ body {
 }
 
 .channel-btn:hover {
-	background: var(--theme-gray4-dark);
-	color: var(--theme-grey-ccc);
+	background: var(--scale-card-edge);
+	color: var(--scale-muted);
 }
 
 .channel-btn.active {
-	background: rgba(10, 132, 255, 0.18);
-	border-color: rgba(10, 132, 255, 0.55);
-	color: var(--theme-hue-a8d8ff);
+	background: rgba(var(--scale-blue-series-rgb), 0.18);
+	border-color: rgba(var(--scale-blue-series-rgb), 0.55);
+	color: var(--scale-blue-ink);
 }
 
-#release-list {
+.release-list {
 	flex: 1;
 	list-style: none;
 	overflow-y: auto;
-	padding: 6px 0;
-	scrollbar-color: var(--theme-gray4-dark) transparent;
+	padding: 0.375rem 0;
+	scrollbar-color: var(--scale-card-edge) transparent;
 	scrollbar-width: thin;
 }
 
-#release-list::-webkit-scrollbar {
-	width: 4px;
+.release-list::-webkit-scrollbar {
+	width: 0.25rem;
 }
-#release-list::-webkit-scrollbar-thumb {
-	background: var(--theme-gray4-dark);
-	border-radius: 2px;
+.release-list::-webkit-scrollbar-thumb {
+	background: var(--scale-card-edge);
+	border-radius: 0.125rem;
+}
+
+.release-list-empty {
+	color: var(--scale-muted);
+	font-size: 0.75rem;
+	padding: 1rem 0.875rem;
 }
 
 /* A button drawn as a full-width row of the list. */
 .release-item {
 	background: transparent;
 	border: 0;
-	border-inline-start: 3px solid transparent;
+	border-inline-start: 0.1875rem solid transparent;
 	color: inherit;
 	cursor: pointer;
 	display: block;
 	font: inherit;
-	padding: 9px 14px;
+	padding: 0.5625rem 0.875rem;
 	text-align: start;
 	transition: background 0.1s;
 	width: 100%;
@@ -123,71 +129,71 @@ body {
 
 /* Drawn inside: the scrolling list would clip a ring outside the row. */
 .release-item:focus-visible {
-	outline-offset: -2px;
+	outline-offset: -0.125rem;
 }
 
 .release-item:hover {
-	background: var(--theme-hue-1e1e20);
+	background: var(--scale-panel);
 }
 
 .release-item.selected {
-	background: var(--theme-hue-1e2a38);
-	border-inline-start-color: var(--theme-hue-4da6ff);
+	background: var(--scale-accent-soft);
+	border-inline-start-color: var(--scale-blue-title);
 }
 
 .release-item.prerelease .release-item-tag {
-	color: var(--theme-hue-d9b3f7);
+	color: var(--scale-purple-ink);
 }
 
 .release-item-tag {
-	color: var(--theme-grey-e8e8ea);
+	color: var(--scale-text);
 	display: block;
 	font-family: 'SF Mono', 'Fira Mono', monospace;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 600;
 }
 
-/* A light grey: 7:1 on the dark sidebar (WCAG 1.4.6). */
+/* The muted grey holds 7:1 on the sidebar (WCAG 1.4.6). */
 .release-item-date {
-	color: var(--theme-hue-c8c8cc);
+	color: var(--scale-muted);
 	display: block;
-	font-size: 11px;
-	margin-top: 2px;
+	font-size: 0.6875rem;
+	margin-top: 0.125rem;
 }
 
 .release-item-badge {
-	border-radius: 3px;
+	border-radius: 0.1875rem;
 	display: inline-block;
-	font-size: 9px;
+	font-size: 0.5625rem;
 	font-weight: 700;
 	letter-spacing: 0.03em;
-	margin-top: 3px;
-	padding: 1px 5px;
+	margin-top: 0.1875rem;
+	padding: 0.0625rem 0.3125rem;
 	text-transform: uppercase;
 }
 
 .badge-prerelease {
-	background: rgba(10, 132, 255, 0.18);
-	border: 1px solid rgba(10, 132, 255, 0.35);
-	color: var(--theme-hue-a8d8ff);
+	background: rgba(var(--scale-blue-series-rgb), 0.1);
+	border: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.35);
+	color: var(--scale-blue-ink);
 }
 
 .badge-latest {
-	background: rgba(48, 209, 88, 0.15);
-	border: 1px solid rgba(48, 209, 88, 0.35);
-	color: var(--theme-hue-9ae6ac);
+	background: rgba(var(--scale-green-series-rgb), 0.1);
+	border: 0.0625rem solid rgba(var(--scale-green-series-rgb), 0.35);
+	color: var(--scale-green-ink);
 }
 
 /* The build that runs: the row is marked and has no install button. */
 .badge-installed {
-	background: rgba(255, 214, 10, 0.12);
-	border: 1px solid rgba(255, 214, 10, 0.4);
-	color: var(--theme-yellow-dark);
-	margin-inline-start: 4px;
+	background: rgba(var(--scale-yellow-series-rgb), 0.1);
+	border: 0.0625rem solid rgba(var(--scale-yellow-series-rgb), 0.4);
+	color: var(--scale-yellow-ink);
+	margin-inline-start: 0.25rem;
 }
 
 .release-item.installed .release-item-tag {
-	color: var(--theme-yellow-dark);
+	color: var(--scale-yellow-ink);
 }
 
 /* ============================================= */
@@ -196,7 +202,7 @@ body {
 /* ============================================= */
 /* ============================================= */
 
-#content {
+.content {
 	display: flex;
 	flex: 1;
 	flex-direction: column;
@@ -205,209 +211,209 @@ body {
 }
 
 /* Shown while the page lists a channel the user does not receive updates from. */
-#subscribe-banner {
+.subscribe-banner {
 	align-items: center;
-	background: rgba(10, 132, 255, 0.08);
-	border-bottom: 1px solid rgba(10, 132, 255, 0.3);
-	color: var(--theme-hue-c8c8cc);
+	background: rgba(var(--scale-blue-series-rgb), 0.08);
+	border-bottom: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.3);
+	color: var(--scale-muted);
 	flex-shrink: 0;
 	flex-wrap: wrap;
-	font-size: 12px;
-	gap: 10px;
-	padding: 8px 20px;
+	font-size: 0.75rem;
+	gap: 0.625rem;
+	padding: 0.5rem 1.25rem;
 }
 
-#subscribe-text,
-#subscribe-confirm-text {
+.subscribe-text,
+.subscribe-confirm-text {
 	flex: 1;
 	min-width: 0;
 }
 
-#subscribe-confirm {
+.subscribe-confirm {
 	align-items: center;
 	flex-basis: 100%;
-	gap: 8px;
+	gap: 0.5rem;
 }
 
-#subscribe-banner button {
-	background: rgba(10, 132, 255, 0.18);
-	border: 1px solid rgba(10, 132, 255, 0.55);
-	border-radius: 6px;
-	color: var(--theme-hue-a8d8ff);
+.subscribe-banner button {
+	background: rgba(var(--scale-blue-series-rgb), 0.12);
+	border: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.55);
+	border-radius: 0.375rem;
+	color: var(--scale-blue-ink);
 	cursor: pointer;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 4px 10px;
+	padding: 0.25rem 0.625rem;
 	white-space: nowrap;
 }
 
-#subscribe-banner button:hover {
-	background: rgba(10, 132, 255, 0.28);
+.subscribe-banner button:hover {
+	background: rgba(var(--scale-blue-series-rgb), 0.18);
 }
 
-#subscribe-banner button:disabled {
+.subscribe-banner button:disabled {
 	cursor: default;
 	opacity: 0.5;
 }
 
-#content-header {
+.content-header {
 	align-items: center;
-	background: var(--theme-gray6-dark);
-	border-bottom: 1px solid var(--theme-gray5-dark);
+	background: var(--scale-canvas);
+	border-bottom: 0.0625rem solid var(--scale-separator);
 	display: flex;
 	flex-shrink: 0;
 	/* The release's name, date and buttons wrap rather than being cut by the
 	   content's edge under a larger text (WCAG 1.4.10, 1.4.12). */
 	flex-wrap: wrap;
-	gap: 10px;
-	padding: 12px 20px;
+	gap: 0.625rem;
+	padding: 0.75rem 1.25rem;
 }
 
-#release-tag {
-	color: var(--theme-white);
+.release-tag {
+	color: var(--scale-strong);
 	flex: 1;
 	font-family: 'SF Mono', 'Fira Mono', monospace;
-	font-size: 16px;
+	font-size: 1rem;
 	font-weight: 700;
 }
 
-#release-meta {
-	color: var(--theme-hue-c8c8cc);
-	font-size: 12px;
+.release-meta {
+	color: var(--scale-muted);
+	font-size: 0.75rem;
 }
 
-#btn-github {
-	background: rgba(48, 209, 88, 0.1);
-	border: 1px solid rgba(48, 209, 88, 0.4);
-	border-radius: 7px;
-	color: var(--theme-hue-9ae6ac);
+.btn-github {
+	background: rgba(var(--scale-green-series-rgb), 0.1);
+	border: 0.0625rem solid rgba(var(--scale-green-series-rgb), 0.4);
+	border-radius: 0.4375rem;
+	color: var(--scale-green-ink);
 	cursor: pointer;
 	display: none;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 5px 12px;
+	padding: 0.3125rem 0.75rem;
 	transition: background 0.15s;
 	white-space: nowrap;
 	-webkit-app-region: no-drag;
 }
 
-#btn-github:hover {
-	background: rgba(48, 209, 88, 0.2);
+.btn-github:hover {
+	background: rgba(var(--scale-green-series-rgb), 0.2);
 }
 
 /* Installs the selected release in one click; the host backs up first. */
-#btn-install {
-	background: rgba(10, 132, 255, 0.14);
-	border: 1px solid rgba(10, 132, 255, 0.5);
-	border-radius: 7px;
-	color: var(--theme-hue-a8d8ff);
+.btn-install {
+	background: rgba(var(--scale-blue-series-rgb), 0.14);
+	border: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.5);
+	border-radius: 0.4375rem;
+	color: var(--scale-blue-ink);
 	cursor: pointer;
 	display: none;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 5px 12px;
+	padding: 0.3125rem 0.75rem;
 	transition: background 0.15s;
 	white-space: nowrap;
 	-webkit-app-region: no-drag;
 }
 
-#btn-install:hover {
-	background: rgba(10, 132, 255, 0.24);
+.btn-install:hover {
+	background: rgba(var(--scale-blue-series-rgb), 0.22);
 }
 
-#btn-install:disabled {
+.btn-install:disabled {
 	cursor: default;
 	opacity: 0.45;
 }
 
-#install-note {
-	background: var(--theme-gray6-dark);
-	border-bottom: 1px solid var(--theme-gray5-dark);
-	color: var(--theme-gray);
+.install-note {
+	background: var(--scale-canvas);
+	border-bottom: 0.0625rem solid var(--scale-separator);
+	color: var(--scale-muted);
 	flex-shrink: 0;
-	font-size: 12px;
-	padding: 6px 20px;
+	font-size: 0.75rem;
+	padding: 0.375rem 1.25rem;
 }
 
-#install-panel,
-#restore-banner {
+.install-panel,
+.restore-banner {
 	align-items: center;
-	background: rgba(10, 132, 255, 0.08);
-	border-bottom: 1px solid rgba(10, 132, 255, 0.3);
-	color: var(--theme-hue-c8c8cc);
+	background: rgba(var(--scale-blue-series-rgb), 0.08);
+	border-bottom: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.3);
+	color: var(--scale-muted);
 	flex-shrink: 0;
 	flex-wrap: wrap;
-	font-size: 12px;
-	gap: 10px;
-	padding: 8px 20px;
+	font-size: 0.75rem;
+	gap: 0.625rem;
+	padding: 0.5rem 1.25rem;
 }
 
-#install-panel.failed,
-#restore-banner.failed {
-	background: rgba(255, 69, 58, 0.08);
-	border-bottom-color: rgba(255, 69, 58, 0.4);
+.install-panel.failed,
+.restore-banner.failed {
+	background: rgba(var(--scale-red-series-rgb), 0.08);
+	border-bottom-color: rgba(var(--scale-red-series-rgb), 0.4);
 }
 
-#install-text,
-#restore-text {
+.install-text,
+.restore-text {
 	flex: 1;
 	min-width: 0;
 	white-space: pre-line;
 }
 
 /* The install download's bar takes its own line under the status text. */
-#install-bar {
+.install-bar {
 	flex-basis: 100%;
-	height: 6px;
+	height: 0.375rem;
 }
 
-#install-bar[hidden] {
+.install-bar[hidden] {
 	display: none;
 }
 
-#install-failure-actions button,
-#btn-install-retry,
-#btn-install-restart,
-#btn-restore {
-	background: rgba(10, 132, 255, 0.18);
-	border: 1px solid rgba(10, 132, 255, 0.55);
-	border-radius: 6px;
-	color: var(--theme-hue-a8d8ff);
+.install-failure-actions button,
+.btn-install-retry,
+.btn-install-restart,
+.btn-restore {
+	background: rgba(var(--scale-blue-series-rgb), 0.12);
+	border: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.55);
+	border-radius: 0.375rem;
+	color: var(--scale-blue-ink);
 	cursor: pointer;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 4px 10px;
+	padding: 0.25rem 0.625rem;
 	white-space: nowrap;
 }
 
-#install-failure-actions button:hover,
-#btn-install-retry:hover,
-#btn-install-restart:hover,
-#btn-restore:hover {
-	background: rgba(10, 132, 255, 0.28);
+.install-failure-actions button:hover,
+.btn-install-retry:hover,
+.btn-install-restart:hover,
+.btn-restore:hover {
+	background: rgba(var(--scale-blue-series-rgb), 0.18);
 }
 
-#btn-install-restart:disabled,
-#btn-restore:disabled {
+.btn-install-restart:disabled,
+.btn-restore:disabled {
 	cursor: default;
 	opacity: 0.5;
 }
 
-#release-body {
+.release-body {
 	flex: 1;
 	overflow-wrap: anywhere;
 	overflow-y: auto;
-	padding: 24px 28px;
-	scrollbar-color: var(--theme-gray4-dark) transparent;
+	padding: 1.5rem 1.75rem;
+	scrollbar-color: var(--scale-card-edge) transparent;
 	scrollbar-width: thin;
 }
 
-#release-body::-webkit-scrollbar {
-	width: 5px;
+.release-body::-webkit-scrollbar {
+	width: 0.3125rem;
 }
-#release-body::-webkit-scrollbar-thumb {
-	background: var(--theme-gray4-dark);
-	border-radius: 3px;
+.release-body::-webkit-scrollbar-thumb {
+	background: var(--scale-card-edge);
+	border-radius: 0.1875rem;
 }
 
 /* ================================= */
@@ -416,212 +422,208 @@ body {
 
 /* A rendered heading's tag is the level it is read at (markdown.js, topLevel);
    its class md-h1 to md-h6 is its Markdown level, which its look follows. */
-#release-body .md-h1,
-#release-body .md-h2,
-#release-body .md-h3,
-#release-body .md-h4,
-#release-body .md-h5,
-#release-body .md-h6 {
-	color: var(--theme-white);
+.release-body .md-h1,
+.release-body .md-h2,
+.release-body .md-h3,
+.release-body .md-h4,
+.release-body .md-h5,
+.release-body .md-h6 {
+	color: var(--scale-strong);
 	font-weight: 600;
 	line-height: 1.3;
-	margin: 20px 0 8px;
+	margin: 1.25rem 0 0.5rem;
 }
 
-#release-body .md-h1 {
-	font-size: 20px;
+.release-body .md-h1 {
+	font-size: 1.25rem;
 	margin-top: 0;
 }
-#release-body .md-h2 {
-	border-bottom: 1px solid var(--theme-gray5-dark);
-	font-size: 16px;
-	padding-bottom: 6px;
+.release-body .md-h2 {
+	border-bottom: 0.0625rem solid var(--scale-separator);
+	font-size: 1rem;
+	padding-bottom: 0.375rem;
 }
-#release-body .md-h3 {
-	color: var(--theme-hue-d0d0d4);
-	font-size: 14px;
+.release-body .md-h3 {
+	color: var(--scale-text);
+	font-size: 0.875rem;
 }
-#release-body .md-h4,
-#release-body .md-h5,
-#release-body .md-h6 {
-	color: var(--theme-grey-ccc);
-	font-size: 13px;
+.release-body .md-h4,
+.release-body .md-h5,
+.release-body .md-h6 {
+	color: var(--scale-muted);
+	font-size: 0.8125rem;
 }
 
-#release-body p {
-	color: var(--theme-hue-c8c8cc);
-	font-size: 13px;
+.release-body p {
+	color: var(--scale-muted);
+	font-size: 0.8125rem;
 	line-height: 1.7;
-	margin-bottom: 10px;
+	margin-bottom: 0.625rem;
 }
 
-#release-body ul,
-#release-body ol {
-	color: var(--theme-hue-c8c8cc);
-	font-size: 13px;
+.release-body ul,
+.release-body ol {
+	color: var(--scale-muted);
+	font-size: 0.8125rem;
 	line-height: 1.7;
-	margin: 6px 0 12px 20px;
+	margin: 0.375rem 0 0.75rem 1.25rem;
 }
 
-#release-body li {
-	margin-bottom: 4px;
+.release-body li {
+	margin-bottom: 0.25rem;
 }
 
-#release-body code {
-	background: var(--theme-gray5-dark);
-	border-radius: 4px;
-	color: var(--theme-hue-d9b3f7);
+.release-body code {
+	background: var(--scale-head);
+	border-radius: 0.25rem;
+	color: var(--scale-purple-ink);
 	font-family: 'SF Mono', 'Fira Mono', monospace;
-	font-size: 12px;
-	padding: 1px 5px;
+	font-size: 0.75rem;
+	padding: 0.0625rem 0.3125rem;
 }
 
-#release-body pre {
-	background: var(--theme-hue-111113);
-	border: 1px solid var(--theme-gray5-dark);
-	border-radius: 8px;
-	margin: 12px 0;
+.release-body pre {
+	background: var(--scale-surface);
+	border: 0.0625rem solid var(--scale-separator);
+	border-radius: 0.5rem;
+	margin: 0.75rem 0;
 	overflow-x: auto;
-	padding: 14px 16px;
+	padding: 0.875rem 1rem;
 }
 
-#release-body pre code {
+.release-body pre code {
 	background: none;
-	color: var(--theme-hue-c8c8cc);
-	font-size: 12px;
+	color: var(--scale-muted);
+	font-size: 0.75rem;
 	padding: 0;
 }
 
-#release-body blockquote {
-	border-inline-start: 3px solid var(--theme-hue-4da6ff);
-	color: var(--theme-grey-888);
-	font-size: 13px;
+.release-body blockquote {
+	border-inline-start: 0.1875rem solid var(--scale-blue-title);
+	color: var(--scale-muted);
+	font-size: 0.8125rem;
 	font-style: italic;
-	margin: 12px 0;
-	padding: 6px 14px;
+	margin: 0.75rem 0;
+	padding: 0.375rem 0.875rem;
 }
 
-#release-body hr {
+.release-body hr {
 	border: none;
-	border-top: 1px solid var(--theme-gray5-dark);
-	margin: 18px 0;
+	border-top: 0.0625rem solid var(--scale-separator);
+	margin: 1.125rem 0;
 }
 
 /* Underlined at rest: a link inside a sentence must not differ from the text
    by its colour alone (WCAG 1.4.1). */
-#release-body a {
-	color: var(--theme-hue-a8d8ff);
+.release-body a {
+	color: var(--scale-accent);
 	cursor: pointer;
 	text-decoration: underline;
 }
 
-#release-body li > ul,
-#release-body li > ol {
-	margin-bottom: 4px;
-	margin-top: 4px;
+.release-body li > ul,
+.release-body li > ol {
+	margin-bottom: 0.25rem;
+	margin-top: 0.25rem;
 }
 
-#release-body .task-list-item {
+.release-body .task-list-item {
 	list-style: none;
 }
 
-#release-body del {
-	color: var(--theme-grey-888);
+.release-body del {
+	color: var(--scale-muted);
 }
 
-#release-body a:hover {
-	text-decoration-thickness: 2px;
+.release-body a:hover {
+	text-decoration-thickness: 0.125rem;
 }
 
-#release-body strong {
-	color: var(--theme-grey-e8e8ea);
+.release-body strong {
+	color: var(--scale-text);
 	font-weight: 600;
 }
 
-#release-body em {
-	color: var(--theme-grey-bbb);
+.release-body em {
+	color: var(--scale-muted);
 }
 
-#release-body table {
+.release-body table {
 	border-collapse: collapse;
-	font-size: 13px;
-	margin: 12px 0;
+	font-size: 0.8125rem;
+	margin: 0.75rem 0;
 	width: 100%;
 }
 
-#release-body th,
-#release-body td {
-	border: 1px solid var(--theme-gray5-dark);
-	padding: 7px 12px;
+.release-body th,
+.release-body td {
+	border: 0.0625rem solid var(--scale-separator);
+	padding: 0.4375rem 0.75rem;
 	text-align: start;
 }
 
 /* A link alone in its cell (a download) is no link inside a sentence: it
    takes the 44 px target of theme.css, its text centred in it. */
-#release-body td > a:only-child {
+td > a:only-child {
 	align-items: center;
 	display: inline-flex;
 }
 
-#release-body th {
-	background: var(--theme-hue-111113);
-	color: var(--theme-grey-ccc);
+.release-body th {
+	background: var(--scale-surface);
+	color: var(--scale-muted);
 	font-weight: 600;
 }
 
-#release-body td {
-	color: var(--theme-hue-c8c8cc);
+.release-body td {
+	color: var(--scale-muted);
 }
 
 .empty-notes {
-	color: var(--theme-grey-555);
-	font-size: 13px;
+	color: var(--scale-muted);
+	font-size: 0.8125rem;
 	font-style: italic;
-	margin-top: 8px;
+	margin-top: 0.5rem;
 }
 
 /* ================================= */
 /* ===== 3.2) Release Sections ====== */
 /* ================================= */
 
-#release-body .release-section {
-	margin-bottom: 18px;
+.release-body .release-section {
+	margin-bottom: 1.125rem;
 }
 
-#release-body .release-section > summary {
-	border-bottom: 1px solid var(--theme-gray5-dark);
-	color: var(--theme-white);
+.release-body .release-section > summary {
+	border-bottom: 0.0625rem solid var(--scale-separator);
+	color: var(--scale-strong);
 	cursor: pointer;
-	font-size: 16px;
+	font-size: 1rem;
 	font-weight: 600;
-	margin-bottom: 12px;
-	padding-bottom: 6px;
+	margin-bottom: 0.75rem;
+	padding-bottom: 0.375rem;
 }
 
-#release-body .release-section-body > :first-child {
+.release-section-body > :first-child {
 	margin-top: 0;
 }
 
-#release-body .release-footer {
-	color: var(--theme-grey-666);
-	font-size: 12px;
+.release-body .release-footer,
+.release-body .release-footer p {
+	color: var(--scale-muted);
+	font-size: 0.75rem;
 }
 
-#release-body .release-footer p {
-	color: var(--theme-grey-666);
-	font-size: 12px;
+.release-body details:not(.release-section) {
+	margin: 0.625rem 0;
 }
 
-#release-body details:not(.release-section) {
-	margin: 10px 0;
-}
-
-#release-body details:not(.release-section) > summary {
-	color: var(--theme-hue-d0d0d4);
+.release-body details > summary {
+	color: var(--scale-text);
 	cursor: pointer;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 600;
-	margin-bottom: 6px;
+	margin-bottom: 0.375rem;
 }
 
 /* ========================================= */
@@ -630,14 +632,14 @@ body {
 /* ========================================= */
 /* ========================================= */
 
-#loading-overlay,
-#error-overlay {
+.loading-overlay,
+.error-overlay {
 	align-items: center;
-	background: var(--theme-gray6-dark);
+	background: var(--scale-canvas);
 	bottom: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: 0.875rem;
 	justify-content: center;
 	left: 0;
 	position: absolute;
@@ -646,27 +648,27 @@ body {
 	z-index: 100;
 }
 
-#loading-overlay {
+.loading-overlay {
 	display: flex;
 }
-#error-overlay {
+.error-overlay {
 	display: none;
 }
 
 /* An indeterminate progress element drawn as a spinning ring. */
-#loading-spinner {
+.loading-spinner {
 	animation: spin 0.9s linear infinite;
 	appearance: none;
 	background: transparent;
-	border: 3px solid var(--theme-gray5-dark);
+	border: 0.1875rem solid var(--scale-separator);
 	border-radius: 50%;
-	border-top-color: var(--theme-hue-4da6ff);
-	height: 32px;
-	width: 32px;
+	border-top-color: var(--scale-blue-title);
+	height: 2rem;
+	width: 2rem;
 }
 
-#loading-spinner::-webkit-progress-bar,
-#loading-spinner::-webkit-progress-value {
+.loading-spinner::-webkit-progress-bar,
+.loading-spinner::-webkit-progress-value {
 	background: transparent;
 }
 
@@ -676,50 +678,50 @@ body {
 	}
 }
 
-#loading-text {
-	color: var(--theme-grey-666);
-	font-size: 13px;
+.loading-text {
+	color: var(--scale-muted);
+	font-size: 0.8125rem;
 }
 
-#error-icon {
-	font-size: 32px;
+.error-icon {
+	font-size: 2rem;
 }
 
-#error-text {
-	color: var(--theme-grey-ccc);
-	font-size: 13px;
+.error-text {
+	color: var(--scale-muted);
+	font-size: 0.8125rem;
 	line-height: 1.6;
-	max-width: 360px;
+	max-width: 22.5rem;
 	text-align: center;
 	white-space: pre-line;
 }
 
-#error-actions {
+.error-actions {
 	display: flex;
-	gap: 10px;
+	gap: 0.625rem;
 }
 
-#btn-retry,
-#btn-releases-page {
-	background: rgba(10, 132, 255, 0.12);
-	border: 1px solid rgba(10, 132, 255, 0.45);
-	border-radius: 7px;
-	color: var(--theme-hue-a8d8ff);
+.btn-retry,
+.btn-releases-page {
+	background: rgba(var(--scale-blue-series-rgb), 0.12);
+	border: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.45);
+	border-radius: 0.4375rem;
+	color: var(--scale-blue-ink);
 	cursor: pointer;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	padding: 6px 16px;
+	padding: 0.375rem 1rem;
 }
 
-#btn-retry:hover,
-#btn-releases-page:hover {
-	background: rgba(10, 132, 255, 0.22);
+.btn-retry:hover,
+.btn-releases-page:hover {
+	background: rgba(var(--scale-blue-series-rgb), 0.22);
 }
 
-#install-failure-actions {
+.install-failure-actions {
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 }
 
 /* ================================ */
@@ -733,7 +735,7 @@ body {
    list goes above them, the document grows with its content and scrolls, and
    the release's name and the buttons wrap instead of passing the content's
    hidden edge (tools/test/browser/app-windows-zoom). */
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
 	html,
 	body {
 		height: auto;
@@ -745,34 +747,34 @@ body {
 		flex-direction: column;
 	}
 
-	#sidebar {
-		border-block-end: 1px solid var(--theme-gray5-dark);
+	.sidebar {
+		border-block-end: 0.0625rem solid var(--scale-separator);
 		border-inline-end: none;
 		max-height: 35vh;
 		min-width: 0;
 		width: auto;
 	}
 
-	#content {
+	.content {
 		overflow: visible;
 	}
 
-	#release-tag,
-	#install-text,
-	#restore-text {
+	.release-tag,
+	.install-text,
+	.restore-text {
 		overflow-wrap: anywhere;
 	}
 
 	/* The page now scrolls: the overlays cover the window, not the page. */
-	#loading-overlay,
-	#error-overlay {
+	.loading-overlay,
+	.error-overlay {
 		position: fixed;
 	}
 
-	#content-header button,
-	#restore-banner button,
-	#subscribe-banner button,
-	#install-panel button {
+	.content-header button,
+	.restore-banner button,
+	.subscribe-banner button,
+	.install-panel button {
 		white-space: normal;
 	}
 }

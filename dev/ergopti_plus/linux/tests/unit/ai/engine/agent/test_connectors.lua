@@ -16,8 +16,9 @@
 local helpers = require("tests.helpers")
 local Agent = require("ai.engine.agent.agent")
 local Json = require("core.text.engine.json")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
-local TOOLS_DIR = "/home/user/.config/ergopti/agent_tools"
+local TOOLS_DIR = "/home/user/.config/" .. APP_FOLDER .. "/agent_tools"
 local PRIVATE_DIR = "/run/user/1000/ergopti-agent.TEST"
 
 --- @return table config Decoded agent.json.

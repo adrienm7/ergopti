@@ -519,6 +519,60 @@ helpers.describe("prediction_engine - Ollama daemon recovery", function()
 	end
 end)
 
+helpers.describe("prediction_engine - Ollama restart bound (helper-exit-loop-breaker)", function()
+	helpers.it("a daemon that exits right after each restart is restarted a bounded number of times", function()
+		local core = package.loaded["ai.engine"]
+		local scheduler = require("core.events.timer_scheduler")
+		local original_backend = core.get_backend
+		local original_after = scheduler.after
+		local original_notifications = package.loaded["core.ui.engine.notifications"]
+		local notices = {}
+		package.loaded["core.ui.engine.notifications"] = {
+			notify = function(title, body, kind) notices[#notices + 1] = { title, body, kind }; return true end,
+		}
+		local retries = {}
+		scheduler.after = function(_, callback)
+			local handle = { timer = {} }
+			retries[#retries + 1] = function()
+				if handle.timer == nil then return end
+				handle.timer = nil
+				callback()
+			end
+			return handle, true
+		end
+		local ok, err = xpcall(function()
+			core.get_backend = function() return "ollama" end
+			helpers.assert_true(PE.set_llm_enabled(true))
+			ollama_daemon_starts = 0
+			ollama_start_requests = {}
+			-- An hour of a daemon that is published, then exits by itself at once, every time.
+			for _ = 1, 200 do
+				PE.on_ollama_daemon_exit()
+				local request = ollama_start_requests[#ollama_start_requests]
+				if request ~= nil and not request.settled then
+					request.settled = true
+					request.on_settled(true, "published")
+				end
+				for _, retry in ipairs(retries) do retry() end
+				retries = {}
+			end
+			local bound = require("core.timing.engine.timings").count("llm", "ollama_daemon_restart_attempts")
+			helpers.assert_eq(ollama_daemon_starts, bound, "the restarts stop at the bound")
+			helpers.assert_eq(#notices, 1, "the user is told once")
+			helpers.assert_eq(notices[1][3], "error")
+			helpers.assert_true(PE.set_llm_enabled(false))
+			helpers.assert_true(PE.set_llm_enabled(true))
+			PE.on_ollama_daemon_exit()
+			helpers.assert_eq(ollama_daemon_starts, bound + 1, "turning the AI off and on again allows a fresh restart")
+		end, debug.traceback)
+		core.get_backend = original_backend
+		scheduler.after = original_after
+		package.loaded["core.ui.engine.notifications"] = original_notifications
+		PE.set_llm_enabled(false)
+		if not ok then error(err, 0) end
+	end)
+end)
+
 
 
 

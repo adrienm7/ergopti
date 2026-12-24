@@ -4,7 +4,8 @@
 ; MODULE: Tap-Holds, One-Shot Shift and Navigation Layer
 ; DESCRIPTION:
 ; Implements tap-hold behaviours for CapsLock, LShift, LCtrl, LAlt, Space,
-; AltGr, RCtrl, RShift, Tab, Enter, Backspace, Escape, Delete and Win keys.
+; AltGr, RCtrl, RShift, Tab, Enter, Backspace, Escape, Delete, Win, Copilot
+; and Menu keys.
 ; Also contains the One-Shot Shift mechanism and the full navigation layer
 ; (arrows, window management, volume...).
 ;
@@ -32,9 +33,12 @@
 
 #Include ../engine/keys/constants.ahk
 #Include ../../tap_hold/engine/roll.ahk
+#Include ../../tap_hold/engine/tap_dance.ahk
 ; The second key of a key combination, before every other hotkey of a
 ; tap-hold key: the earliest-created eligible variant fires.
 #Include ../engine/keys/combination_keys.ahk
+; A key with a tap-dance slot, before its own key file and the roll block.
+#Include tap_dance_keys.ahk
 #Include ../../tap_hold/engine/roll_keys.ahk
 #Include ../engine/one_shot_shift.ahk
 #Include ../engine/keys/capslock.ahk
@@ -51,6 +55,9 @@
 #Include ../engine/keys/escape.ahk
 #Include ../engine/keys/delete.ahk
 #Include ../engine/keys/win.ahk
+#Include ../engine/keys/copilot/copilot_chord.ahk
+#Include ../engine/keys/copilot/copilot.ahk
+#Include ../engine/keys/context_menu.ahk
 ; The navigation layer is data: layers_loader reads layers.toml, nav_layer_table
 ; turns it into hotkeys, and nav_layer registers them at its include position.
 #Include ../engine/layers/loader.ahk

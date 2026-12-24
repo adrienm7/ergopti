@@ -127,6 +127,8 @@ M.EXPORT_FILE_NAME = "workflows.json"
 ---   push = function(fn_name, payload): calls window[fn_name](payload) in the page,
 ---   translate = function(key) -> string: the active locale,
 ---   action_ids = function() -> array of the parameterless action ids the « Ergopti action » step offers,
+---   menu_items = function() -> array of { value, label, type }: the tray rows a « menu command » step
+---     offers, by menu path (menu/engine/item_ref.lua flatten),
 ---   save_path = function(default_name) -> string|nil: a file the user picks to write,
 ---   open_path = function(kind) -> string|nil: a file the user picks to read,
 ---     kind "workflows" (a JSON export) or "png" (an image for a screen step),
@@ -136,7 +138,8 @@ M.EXPORT_FILE_NAME = "workflows.json"
 function M.new(ports)
 	assert(type(ports) == "table" and type(ports.workflows) == "table" and type(ports.push) == "function",
 		"a workflow editor host needs the workflow module and a push port")
-	for _, name in ipairs({ "translate", "action_ids", "save_path", "open_path", "read_file", "write_file", "close" }) do
+	for _, name in ipairs({ "translate", "action_ids", "menu_items", "save_path", "open_path", "read_file", "write_file",
+		"close" }) do
 		assert(type(ports[name]) == "function", "a workflow editor host needs the port " .. name)
 	end
 	local host = {}
@@ -189,10 +192,30 @@ function M.new(ports)
 		ports.push("initData", {
 			strings = strings(catalogue), catalogue = catalogue, vocabulary = owner.context().vocabulary,
 			timings = { wait_max_ms = runner_timeouts.wait_max_ms }, actions = action_choices(),
+			menu_items = Json.array(ports.menu_items()),
 			doc = doc or { schema_version = catalogue.schema_version, workflows = Json.array({}) },
 			approved = doc and approved_map(doc) or {},
 		})
 		if refusal then ports.push("onSaved", { ok = false, reason = refusal.reason, path = refusal.path }) end
+	end
+
+	-- A binding waiting for the workflow the user creates (the action picker's
+	-- « New workflow… »): the ids known when it started waiting, and its callback.
+	local creation = nil
+
+	--- Hands the first workflow a save adds to the binding that waits for it, once.
+	--- @param doc table The saved document.
+	local function settle_creation(doc)
+		if creation == nil then return end
+		for _, workflow in ipairs(doc.workflows or {}) do
+			if not creation.known[workflow.id] then
+				local callback = creation.callback
+				creation = nil
+				Logger.info(LOG, "The new workflow %s is bound where it was asked for.", workflow.id)
+				callback(workflow.id)
+				return
+			end
+		end
 	end
 
 	local function save(doc)
@@ -203,6 +226,7 @@ function M.new(ports)
 		end
 		Logger.info(LOG, "Saved %d workflow(s) from the editor.", #doc.workflows)
 		ports.push("onSaved", { ok = true, approved = approved_map(doc) })
+		settle_creation(doc)
 	end
 
 	local function test_run(doc, id)
@@ -272,6 +296,19 @@ function M.new(ports)
 		end
 		local name = (NativePath.basename(path) or "image"):gsub("%.[Pp][Nn][Gg]$", "")
 		ports.push("onImagePicked", { ok = true, name = name, data = encoded })
+	end
+
+	--- Waits for the next workflow the user creates in this window, to bind it
+	--- where the action picker's « New workflow… » was chosen. A second wait
+	--- replaces the first: the latest binding asked last.
+	--- @param callback function (id) called once, after the save that adds it.
+	function host.watch_creation(callback)
+		assert(type(callback) == "function", "a creation watch needs its callback")
+		local known = {}
+		local doc = store.load()
+		for _, workflow in ipairs(doc and doc.workflows or {}) do known[workflow.id] = true end
+		if creation ~= nil then Logger.info(LOG, "A newer « New workflow » request replaces the waiting one.") end
+		creation = { known = known, callback = callback }
 	end
 
 	--- Handles one message of the page.

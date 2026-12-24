@@ -239,7 +239,7 @@
 		"profile_shortcut_dialog": {
 			"kind": "dialog",
 			"platform": "hs",
-			"source": "static/ergopti_plus/macos/ai/ui/menu/profiles_manager.lua",
+			"source": "apps/ergoptia/src/macos/ai/ui/menu/profiles_manager.lua",
 			"title_key": "menu.profiles.shortcut_title"
 		}
 	},

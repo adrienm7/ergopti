@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/process/shell_runner/test_legacy_state_machine.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/process/shell_runner/test_legacy_state_machine.ahk
 
 ; ==============================================================================
 ; MODULE: Legacy ShellRunner State-Machine Regression Tests

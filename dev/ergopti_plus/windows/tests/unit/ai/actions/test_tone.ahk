@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/actions/test_tone.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/actions/test_tone.ahk
 
 ; ==============================================================================
 ; MODULE: Tone Ladder Actions (Windows)

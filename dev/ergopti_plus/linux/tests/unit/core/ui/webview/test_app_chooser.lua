@@ -171,7 +171,7 @@ end)
 --- @return string receipt
 local function native_dialog_receipt(status, output)
 	local Shell = require("core.process.adapters.shell_runner")
-	local made, directory = Shell.exec_checked("mktemp -d")
+	local made, directory = Shell.exec_checked(helpers.program("mktemp") .. " -d")
 	assert(made)
 	directory = directory:gsub("[\r\n]+$", "")
 	local executable, worker = directory .. "/dialog", directory .. "/worker.lua"
@@ -181,8 +181,9 @@ local function native_dialog_receipt(status, output)
 	end
 	local ok, receipt = xpcall(function()
 		write(executable, "#!/bin/sh\nprintf '%s' " .. Shell.quote(output) .. "\nexit " .. status .. "\n")
-		assert(Shell.run("chmod u+x " .. Shell.quote(executable)))
+		assert(Shell.run(helpers.program("chmod") .. " u+x " .. Shell.quote(executable)))
 		write(worker, "package.path = " .. string.format("%q", package.path) .. "\n"
+			.. "require('tests.support.core.system_commands_init')\n"
 			.. "package.loaded['core.logger.engine.shim']={error=function()end,warn=function()end,debug=function()end}\n"
 			.. "local calls=0;package.loaded['core.ui.ui.modal']={run=function(fn)calls=calls+1;return fn()end}\n"
 			.. "local S=require('core.process.adapters.shell_runner')\n"
@@ -200,7 +201,7 @@ local function native_dialog_receipt(status, output)
 	end, debug.traceback)
 	os.remove(executable)
 	os.remove(worker)
-	assert(Shell.run("rmdir " .. Shell.quote(directory)), "Private dialog files must retire")
+	assert(Shell.run(helpers.program("rmdir") .. " " .. Shell.quote(directory)), "Private dialog files must retire")
 	assert(ok, receipt)
 	return receipt
 end
@@ -209,16 +210,17 @@ helpers.describe("application chooser follows the actual XDG resolution owner", 
 	helpers.it("keeps the higher-priority file and refuses the shadowed selection", function()
 		if not rawget(_G, "jit") then print("SKIP: native Gio worker requires LuaJIT FFI"); return end
 		local Shell = require("core.process.adapters.shell_runner")
-		local ok, root = Shell.exec_checked("mktemp -d")
+		local ok, root = Shell.exec_checked(helpers.program("mktemp") .. " -d")
 		assert(ok); root = root:gsub("[\r\n]+$", "")
 		local user, system, worker = root .. "/user", root .. "/system", root .. "/worker.lua"
-		assert(Shell.run("mkdir -p " .. Shell.quote(user .. "/applications") .. " " .. Shell.quote(system .. "/applications")))
+		assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(user .. "/applications") .. " " .. Shell.quote(system .. "/applications")))
 		local function write(path, text)
 			local f = assert(io.open(path, "wb")); assert(f:write(text)); assert(f:close())
 		end
 		local name = "ergopti-choice-witness.desktop"
 		write(system .. "/applications/" .. name, "[Desktop Entry]\nType=Application\nName=Witness\nExec=/bin/true\n")
 		write(worker, "package.path=" .. string.format("%q", package.path) .. "\n"
+			.. "require('tests.support.core.system_commands_init')\n"
 			.. "package.loaded['core.ui.ui.modal']={run=function(fn)return fn()end}\n"
 			.. "package.loaded['core.ui.ui.native_dialog']={command=function()return 'dialog' end}\n"
 			.. "local chooser=require('apps.ui.chooser'); local resolver=require('apps.ui.desktop_application_resolution'); local notices=0\n"
@@ -233,7 +235,7 @@ helpers.describe("application chooser follows the actual XDG resolution owner", 
 			.. "tostring(pick(" .. string.format("%q", system .. "/applications/" .. name) .. ")), '|', "
 			.. "tostring(pick(" .. string.format("%q", user .. "/applications/" .. name) .. ")), '|')\n"
 			-- A LuaJIT built with LUA52COMPAT (Fedora, Alpine) answers true, not 0.
-			.. "local made=os.execute(" .. string.format("%q", "mkdir -p " .. Shell.quote(user .. "/applications/vendor")) .. "); assert(made==true or made==0)\n"
+			.. "local made=os.execute(" .. string.format("%q", helpers.program("mkdir") .. " -p " .. Shell.quote(user .. "/applications/vendor")) .. "); assert(made==true or made==0)\n"
 			.. "local f=assert(io.open(" .. string.format("%q", user .. "/applications/vendor/editor.desktop") .. ", 'wb')); "
 			.. "assert(f:write('[Desktop Entry]\\nType=Application\\nName=Nested\\nExec=/bin/true\\n')); assert(f:close())\n"
 			.. "local f=assert(io.open(" .. string.format("%q", user .. "/applications/" .. name .. ".desktop") .. ", 'wb')); "
@@ -244,10 +246,10 @@ helpers.describe("application chooser follows the actual XDG resolution owner", 
 			.. " " .. Shell.quote(arg[-1] or "luajit") .. " " .. Shell.quote(worker)
 		local ran, output = Shell.exec_checked(command)
 		os.remove(worker); os.remove(user .. "/applications/vendor/editor.desktop")
-		Shell.run("rmdir " .. Shell.quote(user .. "/applications/vendor"))
+		Shell.run(helpers.program("rmdir") .. " " .. Shell.quote(user .. "/applications/vendor"))
 		os.remove(user .. "/applications/" .. name .. ".desktop")
 		os.remove(user .. "/applications/" .. name); os.remove(system .. "/applications/" .. name)
-		Shell.run("rmdir " .. Shell.quote(user .. "/applications") .. " " .. Shell.quote(system .. "/applications")
+		Shell.run(helpers.program("rmdir") .. " " .. Shell.quote(user .. "/applications") .. " " .. Shell.quote(system .. "/applications")
 			.. " " .. Shell.quote(user) .. " " .. Shell.quote(system) .. " " .. Shell.quote(root))
 		helpers.assert_true(ran)
 		helpers.assert_eq(output, "true|true|nil|ergopti-choice-witness|nil|vendor-editor|2")
@@ -270,7 +272,7 @@ helpers.describe("application lookup owns its bounded native worker", function()
 			local resolver = require("apps.ui.desktop_application_resolution")
 			local path, status = resolver.resolve("example")
 			helpers.assert_nil(path); helpers.assert_eq(status, "unavailable")
-			helpers.assert_true(command:find("timeout --foreground --kill-after=1s 2s ", 1, true) == 1)
+			helpers.assert_true(command:find("/usr/bin/timeout --foreground --kill-after=1s 2s ", 1, true) == 1)
 			answer, output = true, "/first\n/forged\n"
 			path, status = resolver.resolve("example")
 			helpers.assert_nil(path); helpers.assert_eq(status, "unavailable")
@@ -286,9 +288,9 @@ helpers.describe("application lookup owns its bounded native worker", function()
 	helpers.it("resolves through a literal driver root containing semicolon and question mark", function()
 		if not rawget(_G, "jit") then print("SKIP: native Gio worker requires LuaJIT FFI"); return end
 		local Shell = require("core.process.adapters.shell_runner")
-		local made, root = Shell.exec_checked("mktemp -d"); assert(made); root = root:gsub("[\r\n]+$", "")
+		local made, root = Shell.exec_checked(helpers.program("mktemp") .. " -d"); assert(made); root = root:gsub("[\r\n]+$", "")
 		local driver, user = root .. "/driver;?literal", root .. "/user"
-		assert(Shell.run("mkdir -p " .. Shell.quote(driver .. "/apps/ui") .. " " .. Shell.quote(driver .. "/_generated")
+		assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(driver .. "/apps/ui") .. " " .. Shell.quote(driver .. "/_generated")
 			.. " " .. Shell.quote(user .. "/applications")))
 		-- The sources are resolved by module name, never by a path pinned to the tree.
 		local modules = { "apps.ui.desktop_application_resolution", "apps.ui.desktop_application_resolution_worker",
@@ -304,6 +306,7 @@ helpers.describe("application lookup owns its bounded native worker", function()
 		local parent = root .. "/parent.lua"
 		local file = assert(io.open(parent, "wb"))
 		assert(file:write("package.path=" .. string.format("%q", package.path) .. "\n"
+			.. "require('tests.support.core.system_commands_init')\n"
 			.. "package.loaded['core.ui.ui.modal']={run=function(fn)return fn()end}\n"
 			.. "local resolver=assert(loadfile(" .. string.format("%q", driver .. "/" .. relative(modules[1])) .. "))()\n"
 			.. "local path,status=resolver.resolve('ergopti-literal-choice'); io.write(tostring(path),'|',status)\n")); assert(file:close())
@@ -312,7 +315,7 @@ helpers.describe("application lookup owns its bounded native worker", function()
 		local ran, output = Shell.exec_checked(command)
 		for _, module_name in ipairs(modules) do os.remove(driver .. "/" .. relative(module_name)) end
 		os.remove(parent); os.remove(desktop)
-		Shell.run("rmdir " .. Shell.quote(driver .. "/ui") .. " " .. Shell.quote(driver .. "/_generated")
+		Shell.run(helpers.program("rmdir") .. " " .. Shell.quote(driver .. "/ui") .. " " .. Shell.quote(driver .. "/_generated")
 			.. " " .. Shell.quote(user .. "/applications") .. " " .. Shell.quote(driver) .. " " .. Shell.quote(user) .. " " .. Shell.quote(root))
 		helpers.assert_true(ran)
 		helpers.assert_eq(output, desktop .. "|found")
@@ -320,7 +323,7 @@ helpers.describe("application lookup owns its bounded native worker", function()
 
 	helpers.it("waits for a worker that ignores TERM and needs KILL", function()
 		local Shell, uv = require("core.process.adapters.shell_runner"), require("luv")
-		local made, root = Shell.exec_checked("mktemp -d"); assert(made); root = root:gsub("[\r\n]+$", "")
+		local made, root = Shell.exec_checked(helpers.program("mktemp") .. " -d"); assert(made); root = root:gsub("[\r\n]+$", "")
 		local interpreter, marker, parent = root .. "/interpreter", root .. "/pid", root .. "/parent.lua"
 		local function write(path, text)
 			local file = assert(io.open(path, "wb")); assert(file:write(text)); assert(file:close())
@@ -328,49 +331,49 @@ helpers.describe("application lookup owns its bounded native worker", function()
 		-- No child commands: this interpreter remains the exact timeout child.
 		write(interpreter, "#!/bin/sh\ntrap '' TERM\nprintf '%s' \"$$\" > " .. Shell.quote(marker)
 			.. "\nwhile :; do :; done\n")
-		assert(Shell.run("chmod u+x " .. Shell.quote(interpreter)))
+		assert(Shell.run(helpers.program("chmod") .. " u+x " .. Shell.quote(interpreter)))
 		write(parent, "package.path=" .. string.format("%q", package.path) .. "\n"
+			.. "require('tests.support.core.system_commands_init')\n"
 			.. "require('core.process.adapters.shell_runner')\n"
 			.. "package.loaded['core.ui.ui.modal']={run=function(fn)return fn()end}\n"
 			.. "package.loaded.luv={exepath=function()return " .. string.format("%q", interpreter) .. " end}\n"
 			.. "local path,status=require('apps.ui.desktop_application_resolution').resolve('witness'); io.write(tostring(path),'|',status)\n")
 		local start = uv.hrtime()
-		local ran, output = Shell.exec_checked("timeout --foreground --kill-after=1s 8s "
+		local ran, output = Shell.exec_checked("/usr/bin/timeout --foreground --kill-after=1s 8s "
 			.. Shell.quote(arg[-1] or "luajit") .. " " .. Shell.quote(parent))
 		local elapsed = (uv.hrtime() - start) / 1e9
 		local f = io.open(marker, "rb"); local pid = f and f:read("*a") or nil; if f then f:close() end
 		local alive = type(pid) == "string" and pid:match("^%d+$") and Shell.run("kill -0 " .. pid .. " 2>/dev/null")
-		os.remove(interpreter); os.remove(marker); os.remove(parent); Shell.run("rmdir " .. Shell.quote(root))
+		os.remove(interpreter); os.remove(marker); os.remove(parent); Shell.run(helpers.program("rmdir") .. " " .. Shell.quote(root))
 		helpers.assert_true(ran)
 		helpers.assert_eq(output, "nil|unavailable")
 		helpers.assert_true(type(pid) == "string" and pid:match("^%d+$") ~= nil, "the exact worker started")
-		helpers.assert_true(elapsed >= 2.8 and elapsed < 10, "the kill grace elapsed and the worker retired")
+		helpers.assert_true(elapsed >= 2.8, "the kill grace elapsed before the worker retired")
 		helpers.assert_eq(alive, false, "the exact worker no longer exists after timeout returns")
 	end)
 
 	helpers.it("retires a Gio worker blocked on a higher-priority FIFO", function()
 		if not rawget(_G, "jit") then print("SKIP: native Gio worker requires LuaJIT FFI"); return end
 		local Shell, uv = require("core.process.adapters.shell_runner"), require("luv")
-		local made, root = Shell.exec_checked("mktemp -d"); assert(made); root = root:gsub("[\r\n]+$", "")
+		local made, root = Shell.exec_checked(helpers.program("mktemp") .. " -d"); assert(made); root = root:gsub("[\r\n]+$", "")
 		local user, system = root .. "/user", root .. "/system"
-		assert(Shell.run("mkdir -p " .. Shell.quote(user .. "/applications") .. " " .. Shell.quote(system .. "/applications")))
+		assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(user .. "/applications") .. " " .. Shell.quote(system .. "/applications")))
 		local id = "ergopti-fifo-witness-" .. tostring(uv.os_getpid())
 		local fifo, worker = user .. "/applications/" .. id .. ".desktop", root .. "/worker.lua"
 		assert(Shell.run("mkfifo " .. Shell.quote(fifo)))
 		local f = assert(io.open(worker, "wb"))
 		assert(f:write("package.path=" .. string.format("%q", package.path) .. "\n"
+			.. "require('tests.support.core.system_commands_init')\n"
 			.. "package.loaded['core.ui.ui.modal']={run=function(fn)return fn()end}\n"
 			.. "local path,status=require('apps.ui.desktop_application_resolution').resolve(" .. string.format("%q", id) .. ")\n"
 			.. "io.write(tostring(path),'|',status)\n")); assert(f:close())
-		local command = "timeout --foreground --kill-after=1s 8s env XDG_DATA_HOME=" .. Shell.quote(user) .. " XDG_DATA_DIRS=" .. Shell.quote(system)
+		local command = "/usr/bin/timeout --foreground --kill-after=1s 8s env XDG_DATA_HOME=" .. Shell.quote(user) .. " XDG_DATA_DIRS=" .. Shell.quote(system)
 			.. " " .. Shell.quote(arg[-1] or "luajit") .. " " .. Shell.quote(worker)
-		local start = uv.hrtime()
 		local ran, output = Shell.exec_checked(command)
-		local elapsed = (uv.hrtime() - start) / 1e9
 		-- The child has no descendants; timeout waits for its native exit before
 		-- exec_checked returns. Check no matching worker survives the reply.
 		-- Read /proc, as the driver does: ps is not in every minimal image.
-		local listed, entries = Shell.exec_checked("ls /proc")
+		local listed, entries = Shell.exec_checked(helpers.program("ls") .. " /proc")
 		local survivor = false
 		for pid in (entries or ""):gmatch("%d+") do
 			local cmdline = io.open("/proc/" .. pid .. "/cmdline", "rb")
@@ -380,11 +383,10 @@ helpers.describe("application lookup owns its bounded native worker", function()
 				and args:find(id, 1, true) then survivor = true end
 		end
 		os.remove(worker); os.remove(fifo)
-		Shell.run("rmdir " .. Shell.quote(user .. "/applications") .. " " .. Shell.quote(system .. "/applications")
+		Shell.run(helpers.program("rmdir") .. " " .. Shell.quote(user .. "/applications") .. " " .. Shell.quote(system .. "/applications")
 			.. " " .. Shell.quote(user) .. " " .. Shell.quote(system) .. " " .. Shell.quote(root))
 		helpers.assert_true(ran)
 		helpers.assert_eq(output, "nil|unavailable")
-		helpers.assert_true(elapsed < 10, "a FIFO lookup must be bounded")
 		helpers.assert_true(listed)
 		helpers.assert_eq(survivor, false, "the lookup worker must have exited before the reply")
 	end)

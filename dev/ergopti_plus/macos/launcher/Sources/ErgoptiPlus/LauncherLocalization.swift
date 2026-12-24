@@ -15,6 +15,10 @@
  3. The launcher alert is the only UI left when the driver could not start. If
     the bundled catalog itself is unreadable, the caller shows its English
     developer diagnostic — the documented pre-i18n fatal-modal exception.
+ 4. Product names: a value's {@app}, {@layout}... placeholders are filled from
+    the generated Identifiers.ProductNames, as the Lua drivers fill theirs
+    (_shared/core/i18n/engine/product_names.lua). A catalog naming an unknown
+    product is unreadable like an undecodable one.
  ==============================================================================
  */
 
@@ -36,7 +40,7 @@ struct LauncherLocalization {
 	/// - Returns: The catalog, or nil when no candidate file can be parsed.
 	static func load(
 		localesDirectory: String = Bundle.main.bundlePath
-			+ "/Contents/Resources/static/ergopti_plus/_shared/core/i18n/data/locales",
+			+ "/Contents/Resources/apps/ergoptia/src/_shared/core/i18n/data/locales",
 		storedLocale: String? = storedDriverLocale(),
 		preferredLanguages: [String] = Locale.preferredLanguages
 	) -> LauncherLocalization? {
@@ -52,11 +56,29 @@ struct LauncherLocalization {
 			let path = "\(localesDirectory)/\(code).json"
 			guard let data = FileManager.default.contents(atPath: path),
 				let object = try? JSONSerialization.jsonObject(with: data),
-				let strings = object as? [String: String]
+				let raw = object as? [String: String],
+				let strings = fillProductNames(raw)
 			else { continue }
 			return LauncherLocalization(localeCode: code, strings: strings)
 		}
 		return nil
+	}
+
+	/// Fills every {@name} product placeholder of a catalog, or nil when one
+	/// names a product the generated table does not define.
+	static func fillProductNames(_ strings: [String: String]) -> [String: String]? {
+		var filled: [String: String] = [:]
+		for (key, value) in strings {
+			var text = value
+			if text.contains("{@") {
+				for (name, product) in Identifiers.ProductNames.byName {
+					text = text.replacingOccurrences(of: "{@\(name)}", with: product)
+				}
+				if text.contains("{@") { return nil }
+			}
+			filled[key] = text
+		}
+		return filled
 	}
 
 	/// Reads the locale the driver persisted under its own preferences domain.

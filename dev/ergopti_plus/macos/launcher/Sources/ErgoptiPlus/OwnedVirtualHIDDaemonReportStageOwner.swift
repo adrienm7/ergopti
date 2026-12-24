@@ -103,7 +103,7 @@ final class OwnedVirtualHIDDaemonReportStageOwner {
 		// Retain the actual descriptor BEFORE capture/protection/hash can fail.
 		nodes.append(Node(held: held, parent: parent, name: name, identity: named, directory: directory, digest: nil, ancestors: ancestors))
 		guard held.capture(), let observed = held.identity, same(named, observed, directory: directory), protected(held, observed) else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
-		if relative == "Helper.app/Contents/MacOS/ErgoptiPlus-Runtime-Installer" {
+		if relative == "Helper.app/Contents/MacOS/Ergoptia-Runtime-Installer" {
 			guard imageWitness == nil, held.current() else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			let raw = fcntl(held.number, F_DUPFD_CLOEXEC, 0); guard raw >= 0 else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			let witness = OwnedVHDReportDescriptor(raw); imageWitness = witness

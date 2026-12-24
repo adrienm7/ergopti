@@ -126,7 +126,11 @@ helpers.describe("real script-action catalogue projection", function()
 				return assert(Json.decode(bytes))
 			end
 			local expected = read("tests/corpus/menus/script_action_original_catalogue_projection.json").locales[language].rows
-			local dictionary = read("core/i18n/data/locales/" .. language .. ".json")
+			-- The projection keeps product names as placeholders, as the catalogue does.
+			local ProductNames = require("core.i18n.engine.product_names")
+			for _, row in ipairs(expected) do row[2] = ProductNames.fill(row[2]) end
+			-- The real translator fills the product names at load: so does this one.
+			local dictionary = require("core.i18n.engine.product_names").fill_catalogue(read("core/i18n/data/locales/" .. language .. ".json"))
 			local translator = package.loaded["core.i18n.engine.i18n"]
 			translator.get = function(key) return dictionary[key] or key end
 			translator.format = function(key, ...)
@@ -139,7 +143,7 @@ helpers.describe("real script-action catalogue projection", function()
 			local actions = require("gestures.engine.actions")
 			local script = require("shortcuts.engine.script_control")
 			helpers.assert_eq(script.ACTIONS, actions.SG_NAMES)
-			helpers.assert_eq(#script.ACTIONS, 844)
+			helpers.assert_eq(#script.ACTIONS, 849)
 			for index, row in ipairs(expected) do
 				helpers.assert_eq(script.ACTIONS[index], row[1], "genuine catalogue order " .. index)
 				helpers.assert_true(row[1] ~= "-" and row[1] ~= "--", "original catalogue has no retired token")
@@ -178,12 +182,12 @@ helpers.describe("real script-action catalogue projection", function()
 				return context.save_prefs()
 			end
 			-- The slot row opens the shared picker, as on Windows: the catalogue
-			-- reaches the picker, not 844 inline rows per slot (menu-script-slots-picker).
+			-- reaches the picker, not 847 inline rows per slot (menu-script-slots-picker).
 			local opened = {}
 			package.loaded["shortcuts.ui.action_picker"] = {
 				open = function(options, on_pick) opened[#opened + 1] = { options = options, on_pick = on_pick } end,
 			}
-			package.loaded["shortcuts.ui.menu.shortcuts"] = nil
+			package.loaded["shortcuts.ui.menu.shortcuts"], package.loaded["shortcuts.ui.script_action_picker"] = nil, nil
 			local owner = require("shortcuts.ui.menu.shortcuts")
 			for _, paused in ipairs({ false, true }) do
 				context.paused = paused

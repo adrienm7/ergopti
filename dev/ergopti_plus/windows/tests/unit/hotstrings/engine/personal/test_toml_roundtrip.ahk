@@ -225,9 +225,9 @@ _PTIO_PersoSource(Rows) {
 ; Loads the [[perso]] section of Path the way boot and every live rebuild do,
 ; types Typed and returns the bursts it sent.
 _PTIO_LoadAndType(Path, Typed) {
-	global _PTIO_LoadBursts, _AHK_SendInput
+	global _PTIO_LoadBursts, _AHK_SendBatch
 	_PersonalTomlInvalidateCaches(Path)
-	_AHK_SendInput := _PTIO_LoadRecord
+	_AHK_SendBatch := _PTIO_LoadRecord
 	_PTIO_LoadBursts := []
 	HSE_RegistryClear()
 	HSE_HardReset()

@@ -29,26 +29,13 @@
 
 
 
-; ====================================================
-; ====================================================
-; ======= 1/ Source scan helpers =====================
-; ====================================================
-; ====================================================
-
-_WBDR_ReadSource() {
-	return _DriverDirConcat("metrics/engine")
-}
-
-
 ; ===================================================
 ; ===================================================
-; ======= 2/ Test implementations ===================
+; ======= 1/ Test implementations ===================
 ; ===================================================
 ; ===================================================
 
 _WBDR_BuildBatchSqlCallsResetBatch() {
-	Src := _WBDR_ReadSource()
-	Assert(Src != "", "metrics/engine/ source must be readable")
 
 	Body := _DriverFuncBody("KLW_BuildBatchSql")
 	Assert(Body != "", "KLW_BuildBatchSql must be defined in keystats_walker.ahk")
@@ -62,8 +49,6 @@ Test("walker: KLW_BuildBatchSql resets the batch after emitting SQL (walker-batc
 
 
 _WBDR_DayRolloverCallsResetBatch() {
-	Src := _WBDR_ReadSource()
-	Assert(Src != "", "metrics/engine/ source must be readable")
 
 	Body := _DriverFuncBody("KLW_DayRolloverReset")
 	Assert(Body != "", "KLW_DayRolloverReset must be defined in keystats_walker.ahk")

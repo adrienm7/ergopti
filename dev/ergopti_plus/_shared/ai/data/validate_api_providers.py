@@ -77,7 +77,7 @@ def main() -> int:
                 if not isinstance(val, (int, float)) or val < 0:
                     errors.append(f"model_prices.{model}.{key} must be a non-negative number")
 
-    root = CATALOG.parent.parent.parent  # static/ergopti_plus
+    root = CATALOG.parent.parent.parent  # apps/ergoptia
     ahk = root / "windows" / "ai" / "engine" / "api" / "remote.ahk"
     lua = root / "macos" / "ai" / "engine" / "api" / "remote.lua"
     for path, label in ((ahk, "AHK"), (lua, "HS")):

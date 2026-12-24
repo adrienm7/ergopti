@@ -8,6 +8,8 @@
 
 -- Genuine public software metrics ingestion; native SQLite, no clock/provider doubles.
 local uv=require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local Json=require("core.text.engine.json")
 local root=assert(os.getenv("OWN_METRICS_UNICODE_ROOT"))
@@ -15,8 +17,9 @@ assert(uv.fs_mkdir(root,448))
 for _,name in ipairs({"CONFIG","DATA","CACHE","STATE"}) do
  assert(uv.os_setenv("XDG_"..name.."_HOME",root.."/"..name:lower()))
 end
-assert(uv.fs_mkdir(root.."/config",448));assert(uv.fs_mkdir(root.."/config/ergopti",448))
-local cfg=assert(io.open(root.."/config/ergopti/config.toml","w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root.."/config",448));assert(uv.fs_mkdir(root.."/config/" .. APP_FOLDER,448))
+local cfg=assert(io.open(root.."/config/" .. APP_FOLDER .. "/config.toml","w"))
 assert(cfg:write("[metrics]\nenabled = true\n") and cfg:close())
 local K=require("metrics.engine.keystats")
 local W=require("metrics.engine.journal.sqlite_writer")
@@ -38,6 +41,6 @@ local manifest,complete=R.read_manifest(root.."/metrics.sqlite")
 assert(complete==true)
 local payload=K.get_dashboard_payload({include_prefetch=false})
 assert(W.exec_sql("VACUUM INTO '"..root.."/accepted.sqlite';"))
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 print(Json.encode({root=root,manifest=manifest,public_manifest=payload.metrics_manifest,
  runtime=_VERSION,libuv=uv.version_string()}))

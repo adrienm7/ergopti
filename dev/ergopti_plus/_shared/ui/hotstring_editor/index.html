@@ -6,8 +6,11 @@
 		<script src="../a11y_prefs.js"></script>
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=11" />
+		<link rel="stylesheet" href="style.css?v=20" />
+		<link rel="stylesheet" href="../hotstring_import/wizard.css" />
+		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
 		<script src="../host_bridge.js"></script>
 		<script src="../dom_utils.js"></script>
@@ -19,13 +22,51 @@
 		<main id="app" style="display: none">
 			<header id="hdr">
 				<h1 data-i18n="editor.hotstrings.page_title"></h1>
+				<!-- The hotstrings opened before (places.js). -->
+				<button
+					id="nav-back"
+					class="btn btn-sm btn-s"
+					type="button"
+					data-i18n-title="editor.hotstrings.nav_back"
+					aria-keyshortcuts="Alt+ArrowLeft Meta+["
+					disabled
+				>
+					←
+				</button>
+				<button
+					id="nav-forward"
+					class="btn btn-sm btn-s"
+					type="button"
+					data-i18n-title="editor.hotstrings.nav_forward"
+					aria-keyshortcuts="Alt+ArrowRight Meta+]"
+					disabled
+				>
+					→
+				</button>
 				<button id="compact-btn" class="btn btn-sm btn-s" onclick="toggleCompact()"></button>
+				<button
+					id="import-btn"
+					class="btn btn-sm btn-s"
+					type="button"
+					onclick="HotstringImportWizard.open()"
+					data-i18n="import.button"
+				></button>
+				<button
+					id="backup-btn"
+					class="btn btn-sm btn-s backup-btn"
+					type="button"
+					data-i18n="editor.hotstrings.backup_now"
+					data-i18n-title="editor.hotstrings.backup_title"
+				></button>
 				<button
 					class="btn btn-sm btn-p"
 					onclick="showAddSec()"
 					data-i18n="editor.hotstrings.btn_add_section"
 				></button>
 			</header>
+			<!-- Says how a backup ended (backup.js). Always rendered, as the export's
+			     line is. -->
+			<p id="backup-note" class="hint page-note" role="status"></p>
 			<search id="search-bar" aria-labelledby="search-label">
 				<!-- A shown label names the field: a placeholder vanishes as one
 				     types (WCAG 3.3.2, 2.5.3). -->
@@ -52,8 +93,24 @@
 					onclick="clearSearch()"
 					style="display: none"
 				></button>
+				<!-- Shown only while some rows can never fire (trigger_insight.js). -->
+				<button
+					id="conflicts-filter"
+					class="btn btn-sm btn-s conflicts-filter"
+					type="button"
+					aria-pressed="false"
+					hidden
+				></button>
+				<p id="list-count" class="list-count" role="status"></p>
+				<!-- One chip per category, which narrows the list to it (places.js). -->
+				<ul id="category-chips" class="category-chips" hidden></ul>
 			</search>
 			<div id="content">
+				<!-- Replacements without a trigger yet, which no engine sees (editor_store.js). -->
+				<section id="drafts" class="drafts" aria-labelledby="drafts-title" hidden>
+					<p class="hint" data-i18n="editor.hotstrings.drafts_hint"></p>
+					<ul id="drafts-list"></ul>
+				</section>
 				<!-- The sections in their order, which the user changes. -->
 				<ol id="secs-container"></ol>
 				<p
@@ -68,7 +125,12 @@
 					style="display: none"
 					data-i18n="editor.hotstrings.no_results"
 				></p>
+				<p class="hint list-hint" data-i18n="editor.hotstrings.list_keys_hint"></p>
 			</div>
+			<!-- Says where an export was saved, or why not (library_export.js).
+			     Always rendered: a region shown together with its text is not announced
+			     (NVDA, Orca). -->
+			<p id="export-note" class="hint page-note" role="status"></p>
 			<!-- Says where a section moved by the keyboard now stands. -->
 			<p id="move-status" class="theme-sr-only" role="status"></p>
 			<!-- Says how many entries are selected. The bar below is not rendered
@@ -96,6 +158,12 @@
 			>
 				<option value="" data-i18n="editor.hotstrings.bulk_move_placeholder"></option>
 			</select>
+			<button
+				id="bulk-export"
+				class="btn btn-sm btn-s"
+				type="button"
+				data-i18n="editor.hotstrings.export"
+			></button>
 			<button
 				class="btn btn-sm btn-bulk-del"
 				onclick="bulkDel()"
@@ -138,6 +206,9 @@
 				<p id="confirm-text" class="confirm-text"></p>
 				<footer class="modal-foot">
 					<button class="btn btn-s" id="confirm-cancel" data-i18n="common.cancel"></button>
+					<!-- Other ways out of a conflict (save turned off, turn the other off). -->
+					<button class="btn btn-s" id="confirm-alt-1" type="button" hidden></button>
+					<button class="btn btn-s" id="confirm-alt-2" type="button" hidden></button>
 					<button class="btn btn-p" id="confirm-ok" data-i18n="common.ok"></button>
 				</footer>
 			</section>
@@ -189,6 +260,8 @@
 		<div class="overlay" id="entry-modal">
 			<section class="modal" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
 				<h2 id="entry-modal-title" data-i18n="editor.hotstrings.entry_modal_title_new"></h2>
+				<!-- Says what changes in the open form (sayInForm). -->
+				<p id="form-status" class="theme-sr-only" role="status"></p>
 				<div class="fg">
 					<label id="e-trig-label"><span data-i18n="editor.hotstrings.trigger_label"></span></label>
 					<div class="trig-row">
@@ -198,12 +271,28 @@
 							contenteditable="true"
 							role="textbox"
 							aria-labelledby="e-trig-label"
+							aria-describedby="trig-verdict"
 							spellcheck="false"
 							data-i18n-placeholder="editor.hotstrings.trigger_placeholder"
 						></div>
 						<button class="magic-btn" id="magic-btn" onclick="insertMagicKey()"></button>
 					</div>
 					<output class="field-error-msg" id="trig-err" for="e-trig"></output>
+					<!-- Free, taken or shadowed: the field's description when the form opens,
+					     said by #form-status as the trigger is typed. -->
+					<p id="trig-verdict" class="trig-verdict"></p>
+					<p
+						id="trig-suggestions-label"
+						class="hint"
+						data-i18n="editor.hotstrings.suggestions_label"
+						hidden
+					></p>
+					<ul
+						id="trig-suggestions"
+						class="trig-suggestions"
+						aria-labelledby="trig-suggestions-label"
+						hidden
+					></ul>
 				</div>
 				<div class="fg">
 					<label id="e-out-label" data-i18n="editor.hotstrings.replacement_label"></label>
@@ -223,17 +312,67 @@
 							role="textbox"
 							aria-multiline="true"
 							aria-labelledby="e-out-label"
+							aria-describedby="clip-source"
 							aria-controls="ac-popup"
 							aria-autocomplete="list"
 						></div>
 					</div>
 					<output class="field-error-msg" id="out-err" for="e-out"></output>
+					<!-- A new hotstring starts with the selected text (selected_text.js) or the
+					     clipboard text (clipboard_prefill.js). -->
+					<p class="hint clip-note" id="clip-note" hidden>
+						<small id="clip-source"></small>
+						<button
+							id="clip-clear"
+							class="btn btn-sm btn-s"
+							type="button"
+							data-i18n="editor.hotstrings.clipboard_clear"
+						></button>
+					</p>
 					<!-- The rendered sample of a template, announced as it changes. -->
 					<p class="tpl-preview" id="tpl-preview" role="status" hidden>
 						<strong data-i18n="hotstring_template.preview_label"></strong>
 						<code id="tpl-preview-text"></code>
 					</p>
 				</div>
+				<!-- Fires the hotstring as the form stands, before saving (test_zone.js). -->
+				<details class="test-zone" id="test-zone">
+					<summary data-i18n="editor.hotstrings.test_zone_summary"></summary>
+					<p class="hint" id="test-hint" data-i18n="editor.hotstrings.test_zone_hint"></p>
+					<label for="test-input" data-i18n="editor.hotstrings.test_zone_label"></label>
+					<textarea
+						id="test-input"
+						class="test-input"
+						rows="2"
+						spellcheck="false"
+						autocomplete="off"
+						aria-describedby="test-hint"
+					></textarea>
+					<p id="test-status" class="theme-sr-only" role="status"></p>
+				</details>
+				<!-- The other texts of the trigger (results_form.js). -->
+				<fieldset class="results-box" id="results-box">
+					<legend data-i18n="editor.hotstrings.results.legend"></legend>
+					<p class="hint" data-i18n="editor.hotstrings.results.hint"></p>
+					<ol class="results-list" id="results-list"></ol>
+					<button
+						type="button"
+						class="btn btn-s btn-sm"
+						id="results-add"
+						data-i18n="editor.hotstrings.results.add"
+					></button>
+					<fieldset class="results-pick" id="results-pick" hidden>
+						<legend data-i18n="editor.hotstrings.results.pick"></legend>
+						<p>
+							<input type="radio" name="results-pick" id="pick-choose" checked />
+							<label for="pick-choose" data-i18n="editor.hotstrings.results.pick_choose"></label>
+						</p>
+						<p>
+							<input type="radio" name="results-pick" id="pick-random" />
+							<label for="pick-random" data-i18n="editor.hotstrings.results.pick_random"></label>
+						</p>
+					</fieldset>
+				</fieldset>
 				<!-- Every variable, filter and action of the template language, built from
 				     the registry (hotstring_template_picker.js): nothing is listed here. -->
 				<p class="tpl-pending hint" id="tpl-pending" role="note" hidden></p>
@@ -292,9 +431,22 @@
 				</details>
 				<details class="cmd-help" id="cmd-help">
 					<summary data-i18n="editor.hotstrings.special_cmds_summary"></summary>
+					<p class="hint" id="new-entry-text"></p>
+					<p class="hint" id="new-entry-word"></p>
 					<section class="cmd-block" id="cmd-block"></section>
 				</details>
 				<ul class="cbs">
+					<li>
+						<label class="cb-item">
+							<span class="cb-row"
+								><input type="checkbox" id="cb-enabled" checked /><span
+									class="cb-label"
+									data-i18n="editor.hotstrings.cb_enabled"
+								></span
+							></span>
+							<small class="cb-desc" data-i18n="editor.hotstrings.cb_enabled_desc"></small>
+						</label>
+					</li>
 					<li>
 						<label class="cb-item">
 							<span class="cb-row"
@@ -384,6 +536,10 @@
 						autocomplete="off"
 					/>
 				</p>
+				<details id="versions" class="versions" hidden>
+					<summary id="versions-title"></summary>
+					<ul id="versions-list"></ul>
+				</details>
 				<footer class="modal-foot">
 					<p class="foot-kbd" data-i18n="editor.hotstrings.kbd_help"></p>
 					<menu class="foot-btns">
@@ -394,6 +550,15 @@
 								data-i18n="common.cancel"
 							></button>
 						</li>
+						<!-- Shown while the form has a text and no trigger. -->
+						<li id="save-draft-item" hidden>
+							<button
+								id="save-draft"
+								class="btn btn-s"
+								type="button"
+								data-i18n="editor.hotstrings.btn_save_draft"
+							></button>
+						</li>
 						<li>
 							<button class="btn btn-p" onclick="saveEntry(false)" data-i18n="common.save"></button>
 						</li>
@@ -402,9 +567,131 @@
 			</section>
 		</div>
 
+		<!-- The import readers load in the order of the Node loader hotstring-import.cjs,
+		     which runs the same scripts for npm run migrate (test-hotstring-import). -->
+		<script src="../vendor/js-yaml.min.js"></script>
+		<script src="../vendor/fflate.umd.js"></script>
 		<script src="../_generated/hotstring_template_registry.js"></script>
+		<script src="../hotstring_template_text.js"></script>
+		<script src="../hotstring_template_numbers.js"></script>
+		<script src="../hotstring_template_dates.js"></script>
+		<script src="../hotstring_template_results.js"></script>
 		<script src="../hotstring_template.js"></script>
+		<script src="../page_turn.js"></script>
 		<script src="../hotstring_template_picker.js"></script>
-		<script src="script.js?v=5"></script>
+		<script src="../_generated/terminators.js"></script>
+		<script src="../hotstring_trigger_conflicts.js"></script>
+		<script src="../hotstring_template_transform.js"></script>
+		<script src="results_form.js"></script>
+		<script src="template_tools.js"></script>
+		<script src="../_generated/hotstring_import_sources.js"></script>
+		<script src="../hotstring_import/core/vocabulary.js"></script>
+		<script src="../hotstring_import/core/dependencies.js"></script>
+		<script src="../hotstring_import/core/registry.js"></script>
+		<script src="../hotstring_import/core/advisor.js"></script>
+		<script src="../hotstring_import/readers/bytes.js"></script>
+		<script src="../hotstring_import/readers/files.js"></script>
+		<script src="../hotstring_import/readers/delimited.js"></script>
+		<script src="../hotstring_import/readers/spreadsheet.js"></script>
+		<script src="../hotstring_import/readers/entities.js"></script>
+		<script src="../hotstring_import/readers/html.js"></script>
+		<script src="../hotstring_import/readers/plist_scanner.js"></script>
+		<script src="../hotstring_import/readers/plist.js"></script>
+		<script src="../hotstring_import/readers/rtf.js"></script>
+		<script src="../hotstring_import/readers/table_row.js"></script>
+		<script src="../hotstring_import/readers/table.js"></script>
+		<script src="../hotstring_import/readers/date_dialects.js"></script>
+		<script src="../hotstring_import/readers/dates.js"></script>
+		<script src="../hotstring_import/core/output_text.js"></script>
+		<script src="../hotstring_import/core/output.js"></script>
+		<script src="../hotstring_import/core/collector.js"></script>
+		<script src="../hotstring_import/core/translate.js"></script>
+		<script src="../hotstring_import/core/structure.js"></script>
+		<script src="../hotstring_import/core/diagnose.js"></script>
+		<script src="../hotstring_import/core/parsing.js"></script>
+		<script src="../hotstring_import/plan/names.js"></script>
+		<script src="../hotstring_import/plan/plan.js"></script>
+		<script src="../hotstring_import/plan/import_model.js"></script>
+		<script src="../hotstring_import/plan/apply.js"></script>
+		<script src="../hotstring_import/plan/revert.js"></script>
+		<script src="../hotstring_import/plan/toml.js"></script>
+		<script src="../hotstring_import/core.js"></script>
+		<script src="../hotstring_import/adapters/parts/autohotkey_script.js"></script>
+		<script src="../hotstring_import/adapters/parts/autohotkey_send.js"></script>
+		<script src="../hotstring_import/adapters/parts/espanso_match.js"></script>
+		<script src="../hotstring_import/adapters/parts/espanso_variables.js"></script>
+		<script src="../hotstring_import/adapters/parts/textexpander_macros.js"></script>
+		<script src="../hotstring_import/adapters/alfred.js"></script>
+		<script src="../hotstring_import/adapters/atext.js"></script>
+		<script src="../hotstring_import/adapters/autocorrect.js"></script>
+		<script src="../hotstring_import/adapters/autohotkey.js"></script>
+		<script src="../hotstring_import/adapters/autokey.js"></script>
+		<script src="../hotstring_import/adapters/beeftext.js"></script>
+		<script src="../hotstring_import/adapters/breevy.js"></script>
+		<script src="../hotstring_import/adapters/circut.js"></script>
+		<script src="../hotstring_import/adapters/csv.js"></script>
+		<script src="../hotstring_import/adapters/espanso.js"></script>
+		<script src="../hotstring_import/adapters/macos_text_replacements.js"></script>
+		<script src="../hotstring_import/adapters/own_export.js"></script>
+		<script src="../hotstring_import/adapters/phraseexpress.js"></script>
+		<script src="../hotstring_import/adapters/raycast.js"></script>
+		<script src="../hotstring_import/adapters/rockettypist.js"></script>
+		<script src="../hotstring_import/adapters/textblaze.js"></script>
+		<script src="../hotstring_import/adapters/textexpander.js"></script>
+		<script src="../hotstring_import/adapters/typinator.js"></script>
+		<script src="../_generated/hotstring_import_words.js"></script>
+		<script src="../hotstring_import/plan/advise_texts.js"></script>
+		<script src="../hotstring_import/plan/advise_triggers.js"></script>
+		<script src="../hotstring_import/plan/advise_losses.js"></script>
+		<script src="../hotstring_import/advice.js"></script>
+		<script src="../_generated/remap_import_catalog.js"></script>
+		<script src="../remap_import/core/vocabulary.js"></script>
+		<script src="../remap_import/core/sexp.js"></script>
+		<script src="../remap_import/core/settings.js"></script>
+		<script src="../remap_import/core/judge.js"></script>
+		<script src="../remap_import/core/parsing.js"></script>
+		<script src="../remap_import/core/report.js"></script>
+		<script src="../remap_import/core.js"></script>
+		<script src="../remap_import/adapters/autohotkey_remaps.js"></script>
+		<script src="../remap_import/adapters/kanata.js"></script>
+		<script src="../remap_import/adapters/karabiner.js"></script>
+		<script src="../remap_import/adapters/keyd.js"></script>
+		<script src="../remap_import/adapters/powertoys.js"></script>
+		<script src="../remap_import/adapters/qmk.js"></script>
+		<script src="../remap_import/adapters/xremap.js"></script>
+		<script src="../remap_import/adapters/zmk.js"></script>
+		<script src="../hotstring_import/wizard/page.js"></script>
+		<script src="../hotstring_import/wizard/found.js"></script>
+		<script src="../hotstring_import/wizard/entries.js"></script>
+		<script src="../hotstring_import/wizard/sources.js"></script>
+		<script src="../hotstring_import/wizard/reading.js"></script>
+		<script src="../hotstring_import/wizard/planning.js"></script>
+		<script src="../hotstring_import/wizard/ways_in.js"></script>
+		<script src="../hotstring_import/wizard/dialog.js"></script>
+		<script src="../hotstring_import/wizard/table.js"></script>
+		<script src="../hotstring_import/wizard/rows.js"></script>
+		<script src="../hotstring_import/wizard/group_parts.js"></script>
+		<script src="../hotstring_import/wizard/group.js"></script>
+		<script src="../hotstring_import/wizard/advice_actions.js"></script>
+		<script src="../hotstring_import/wizard/advice.js"></script>
+		<script src="../hotstring_import/wizard/remaps.js"></script>
+		<script src="../hotstring_import/wizard/preview.js"></script>
+		<script src="../hotstring_import/wizard/finish.js"></script>
+		<script src="../hotstring_import/wizard.js"></script>
+		<script src="trigger_insight.js?v=2"></script>
+		<script src="space_marks.js?v=1"></script>
+		<script src="test_zone.js?v=1"></script>
+		<script src="list_keys.js?v=2"></script>
+		<script src="clipboard_prefill.js?v=1"></script>
+		<script src="selected_text.js?v=1"></script>
+		<script src="library_export.js?v=1"></script>
+		<script src="backup.js?v=1"></script>
+		<script src="entry_row.js?v=1"></script>
+		<script src="entry_form.js?v=1"></script>
+		<script src="editor_store.js?v=1"></script>
+		<script src="places.js?v=1"></script>
+		<script src="../edit_history.js"></script>
+		<script src="library_history.js?v=1"></script>
+		<script src="script.js?v=13"></script>
 	</body>
 </html>

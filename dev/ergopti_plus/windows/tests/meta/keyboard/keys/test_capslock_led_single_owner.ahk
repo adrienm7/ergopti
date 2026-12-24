@@ -21,36 +21,19 @@
 
 
 
-; ======================================
-; ======================================
-; ======= 1/ Source scan helpers =======
-; ======================================
-; ======================================
-
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_CLSO_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-
 ; ===================================================
 ; ===================================================
-; ======= 2/ Single-owner contract assertions =======
+; ======= 1/ Single-owner contract assertions =======
 ; ===================================================
 ; ===================================================
 
 ; The LED condition (CapsWord or genuine CapsLock intent, never the nav layer, never
 ; a read-back of the bit it writes) is pinned by behaviour in
-; unit/shortcuts/engine/test_capsword_state.ahk and by the native probe below.
+; unit/shortcuts/engine/capsword/test_capsword_state.ahk and by the native probe below.
 
 ; ToggleCapsLock must delegate the LED to the single owner instead of driving it
 ; directly, so it can never leave the LED disagreeing with CapsWord/layer state.
 _CLSO_ToggleRoutesThroughLed() {
-	Src := _CLSO_ReadSource("one_shot_shift.ahk")
 	Seg := _DriverFuncBody("ToggleCapsLock")
 	Assert(Seg != "", "ToggleCapsLock() declaration must exist in one_shot_shift.ahk")
 	Assert(InStr(Seg, "UpdateCapsLockLED()") > 0,

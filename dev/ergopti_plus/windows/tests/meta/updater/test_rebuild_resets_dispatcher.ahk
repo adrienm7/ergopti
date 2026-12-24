@@ -52,11 +52,8 @@ _URRD_ReadSource() {
 ; ===================================================
 
 _URRD_RebuildMenuWrapperDefined() {
-	Src := _URRD_ReadSource()
-	Assert(Src != "", "updater/engine/ source must be readable")
 
-	Body := _DriverFuncBody("_Updater_RebuildMenu")
-	Assert(Body != "", "_Updater_RebuildMenu must be defined in updater/engine/ — the wrapper is the single point that all updater-originated tray rebuilds must go through (AHK-15)")
+	AssertTrue(IsSet(_Updater_RebuildMenu), "_Updater_RebuildMenu must be defined in updater/engine/ — the wrapper is the single point that all updater-originated tray rebuilds must go through (AHK-15)")
 }
 
 Test("updater: _Updater_RebuildMenu wrapper is defined (updater-rebuild-resets-dispatcher)",

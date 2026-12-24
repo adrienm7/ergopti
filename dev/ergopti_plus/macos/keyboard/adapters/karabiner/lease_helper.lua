@@ -12,7 +12,7 @@
 ---    same regular file as the helper derived independently from this bundled
 ---    Lua tree, proved by file identity rather than by spelling (MLC-005).
 --- 2. Bundle Derivation: direct launches of the embedded Hammerspoon still find
----    Contents/MacOS/ErgoptiPlus from the bundled Lua source path. A developer
+---    Contents/MacOS/Ergoptia from the bundled Lua source path. A developer
 ---    app runs a clone, so its helper is derived from the runtime's own bundle.
 --- 3. Alias Rejection: symlinks, renamed wrappers, developer build artifacts and
 ---    stock Karabiner executables are never treated as process identity.
@@ -28,8 +28,8 @@ local DevSource = require("core.lifecycle.engine.dev_source")
 local HELPER_ENV = "ERGOPTI_LAUNCHER_EXECUTABLE"
 local HELPER_DEVICE_ENV = "ERGOPTI_LAUNCHER_DEVICE"
 local HELPER_INODE_ENV = "ERGOPTI_LAUNCHER_INODE"
-local BUNDLE_CONFIG_SUFFIX = "/Contents/Resources/static/ergopti_plus/macos"
-local HELPER_BASENAME = "ErgoptiPlus"
+local BUNDLE_CONFIG_SUFFIX = "/Contents/Resources/apps/ergoptia/src/macos"
+local HELPER_BASENAME = "Ergoptia"
 local MAX_EXACT_FLOAT_INTEGER = 9007199254740991
 
 local function source_driver_root()
@@ -125,7 +125,7 @@ local function bundle_candidate(driver_root)
 	if driver_root:sub(-#BUNDLE_CONFIG_SUFFIX) ~= BUNDLE_CONFIG_SUFFIX then return nil end
 	local bundle_root = driver_root:sub(1, #driver_root - #BUNDLE_CONFIG_SUFFIX)
 	if not bundle_root:match("%.app$") then return nil end
-	return bundle_root .. "/Contents/MacOS/ErgoptiPlus"
+	return bundle_root .. "/Contents/MacOS/Ergoptia"
 end
 
 --- Resolves one executable helper path without starting a process.

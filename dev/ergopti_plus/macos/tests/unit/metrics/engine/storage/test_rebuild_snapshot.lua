@@ -3,8 +3,8 @@
 --- Exercises source witnesses, native-owner cleanup and day-by-day publication on real SQLite.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver = root .. '/static/ergopti_plus/macos'
- package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. root .. '/static/ergopti_plus/_shared/?.lua;' .. root .. '/static/ergopti_plus/_shared/?/init.lua;' .. package.path
+ local driver = root .. '/apps/ergoptia/src/macos'
+ package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. root .. '/apps/ergoptia/src/_shared/?.lua;' .. root .. '/apps/ergoptia/src/_shared/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
   message.kind = 'request'; assert(io.stdout:write(json.encode(message) .. '\n')); assert(io.stdout:flush())
@@ -28,7 +28,7 @@ local function child()
   local invoked = false
   local result = Snapshot.open(owner, sqlite, {'d'}, writer.get_db, function()
    invoked = true; assert(writer.quarantine_db(owner) == false and writer.get_db() == nil)
-   assert(writer.apply_typing_updates('d', {}) == false)
+   assert(writer.apply_sealed_updates('d', {}) == false)
    local live; for row in owner:nrows("SELECT n FROM d WHERE device_id='d' AND date='2026-11-01'") do live = row.n end
    assert(live == 9, 'source must remain open until backup finish')
   end, clock, nil, { acquire=writer.acquire_backup_source, release=writer.release_backup_source })
@@ -97,7 +97,7 @@ helpers.describe('SQLite rebuild snapshot', function()
 import importlib.util,os,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/'static/ergopti_plus/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 os.environ['ERGOPTI_SNAPSHOT_CASE']=sys.argv[4]
@@ -116,7 +116,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-staged-snapshot-') as tmp:
 print('PASS: snapshot ownership')
 ]]
    local lua = os.getenv('LUA') or arg[-1]
-   local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. '../../..') .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' ' .. quote(case) .. ' 2>&1'
+   local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' ' .. quote(case) .. ' 2>&1'
    local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
    helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS: snapshot ownership\n')
   end)

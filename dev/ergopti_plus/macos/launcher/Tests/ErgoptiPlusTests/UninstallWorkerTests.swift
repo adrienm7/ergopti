@@ -7,6 +7,7 @@
 // ownership validation. All capabilities are inert closures, including Trash.
 // ==============================================================================
 
+import Security
 import XCTest
 @testable import ErgoptiPlus
 
@@ -26,7 +27,7 @@ final class UninstallWorkerTests: XCTestCase {
 		defer { try? FileManager.default.removeItem(at: temporary) }
 		let root = temporary.resolvingSymlinksInPath()
 		let bundle = root.appendingPathComponent(Identifiers.App.bundle)
-		let executable = bundle.appendingPathComponent("Contents/MacOS/ErgoptiPlus")
+		let executable = bundle.appendingPathComponent("Contents/MacOS/\(Identifiers.App.name)")
 		try FileManager.default.createDirectory(at: executable.deletingLastPathComponent(),
 			withIntermediateDirectories: true)
 		try Data("owned executable".utf8).write(to: executable)
@@ -60,7 +61,7 @@ final class UninstallWorkerTests: XCTestCase {
 		try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
 		defer { try? FileManager.default.removeItem(at: home) }
 		let plist = agents.appendingPathComponent(kRemapGuardianPlistName)
-		let executable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus"
+		let executable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/\(Identifiers.App.name)"
 		let runner = UninstallLaunchctlStub()
 		try Data("foreign agent".utf8).write(to: plist)
 		XCTAssertFalse(removeLegacyRemapGuardian(
@@ -191,7 +192,7 @@ final class UninstallWorkerTests: XCTestCase {
 		XCTAssertTrue(script.hasPrefix("set -e; "), "the first failure must stop the script")
 		XCTAssertTrue(script.contains("launchctl bootout system/\(Identifiers.ServiceLabels.macosCore)"))
 		XCTAssertTrue(script.contains("launchctl bootout system/\(Identifiers.ServiceLabels.macosVirtualHid)"))
-		XCTAssertTrue(script.contains("/bin/rm -rf '/Library/Application Support/ErgoptiPlus/Runtime'"))
+		XCTAssertTrue(script.contains("/bin/rm -rf '/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime'"))
 		XCTAssertTrue(script.contains("/bin/rm -f /Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosCore).plist"))
 		XCTAssertFalse(script.contains("org.pqrs"), "the official Karabiner is never touched")
 		XCTAssertFalse(script.contains("||"), "no failure is swallowed")
@@ -202,6 +203,47 @@ final class UninstallWorkerTests: XCTestCase {
 		)
 	}
 
+	/// 1.1.x (and the 16.3.0-ergopti.8 dev builds) to the application-named runtime: the first install must retire
+	/// every former runtime, under its former labels and system folders, before the helper publishes the new one.
+	func testTheFirstInstallRetiresTheFormerRuntimesBeforeTheHelper() {
+		let former = OwnedRuntimeUninstall.formerRuntimeProgram()
+		let folders = kMacOSFormerOwnedRuntimeSystemFolderNames.map { "/Library/Application Support/" + $0 }
+		XCTAssertEqual(OwnedRuntimeUninstall.formerFolders, folders)
+		XCTAssertFalse(kMacOSFormerOwnedRuntimeSystemFolderNames.isEmpty, "every former application folder is retired")
+		XCTAssertFalse(folders.contains(OwnedRuntimeUninstall.ownedFolder), "the current folder is never retired")
+		let labels = [Identifiers.MacosFormer.coreLabel, Identifiers.MacosFormer.virtualHidLabel,
+			Identifiers.MacosFormer.interimCoreLabel, Identifiers.MacosFormer.interimVirtualHidLabel]
+		for label in labels {
+			XCTAssertFalse([Identifiers.ServiceLabels.macosCore, Identifiers.ServiceLabels.macosVirtualHid].contains(label), label)
+			XCTAssertTrue(former.contains("if /bin/launchctl print system/\(label) >/dev/null 2>&1; then /bin/launchctl bootout system/\(label); fi; "), label)
+			XCTAssertTrue(former.contains("/bin/rm -f /Library/LaunchDaemons/\(label).plist; "), label)
+		}
+		for folder in folders {
+			XCTAssertTrue(former.contains("if [ -L '\(folder)' ]; then exit 77; fi; /bin/rm -rf '\(folder)'; "), folder)
+		}
+		let stale = OwnedRuntimeUninstall.staleRuntimeProgram()
+		// The busy check stays first (OwnedRuntimeServiceRepairTests): a live install refuses before anything,
+		// the former runtime included, is stopped. The former runtime goes next, before the current one.
+		guard let busy = stale.range(of: "/usr/sbin/lsof"), let formerStep = stale.range(of: former),
+			let current = stale.range(of: "task_step=stale_runtime; ") else {
+			return XCTFail(stale)
+		}
+		XCTAssertTrue(stale.hasPrefix("task_step=" + OwnedRuntimeUninstall.busyStep + "; "), stale)
+		XCTAssertLessThan(busy.lowerBound, formerStep.lowerBound, "the busy check comes before the former runtime")
+		XCTAssertLessThan(formerStep.lowerBound, current.lowerBound, "the former runtime goes in the same administrator shell")
+		XCTAssertTrue(OwnedRuntimeUninstall.script().hasSuffix(former), "the uninstall retires them too")
+	}
+
+	func testAFormerRuntimeAloneCountsAsInstalled() {
+		for job in OwnedRuntimeUninstall.formerJobs {
+			XCTAssertTrue(OwnedRuntimeUninstall.installed(exists: { $0 == job.plist }), job.label)
+		}
+		for folder in OwnedRuntimeUninstall.formerFolders {
+			XCTAssertTrue(OwnedRuntimeUninstall.installed(exists: { $0 == folder }), folder)
+		}
+		XCTAssertFalse(OwnedRuntimeUninstall.installed(exists: { _ in false }))
+	}
+
 	func testEveryBootoutIsGuardedByALoadedCheck() {
 		for job in OwnedRuntimeUninstall.jobs {
 			let print = "if /bin/launchctl print system/\(job.label) >/dev/null 2>&1; then /bin/launchctl bootout system/\(job.label); fi"
@@ -209,4 +251,71 @@ final class UninstallWorkerTests: XCTestCase {
 		}
 	}
 
+	// (uninstall-erase-data) The erase-everything choice runs after the bundle is trashed, never before.
+	func testDataErasureFollowsTheTrashedBundle() throws {
+		var calls: [String] = []
+		try performConfirmedUninstall(
+			validate: { calls.append("validate") },
+			authorize: { true },
+			waitForCleanExit: { true },
+			unregister: { calls.append("unregister") },
+			trash: { calls.append("trash") },
+			eraseData: { calls.append("erase") }
+		)
+		XCTAssertEqual(calls.suffix(2), ["trash", "erase"])
+		calls = []
+		XCTAssertThrowsError(try performConfirmedUninstall(
+			validate: {}, authorize: { true }, waitForCleanExit: { true },
+			unregister: {}, trash: { throw UninstallFailure.invalidBundle },
+			eraseData: { calls.append("erase") }
+		))
+		XCTAssertEqual(calls, [], "a bundle that stays keeps every data folder")
+	}
+
+	func testDataErasureRemovesOnlyOwnedFoldersAndReportsTheRest() {
+		let home = "/Users/tester"
+		let owned = "\(home)/.config/\(kAppFolderName.lowercased())", logs = "\(home)/Library/Logs/\(kAppFolderName)"
+		let foreign = "\(home)/Documents", link = "\(home)/Linked/\(kAppFolderName)"
+		let outside = "/Volumes/Data/\(kAppFolderName)", relative = "\(home)/x/../\(kAppFolderName)"
+		var removed: [String] = []
+		XCTAssertThrowsError(try UninstallDataErasure.erase(
+			folders: [owned, logs, foreign, link, outside, relative, "\(home)/Absent/\(kAppFolderName)"],
+			home: home,
+			inspect: { path in
+				if path == link { return (false, true) }
+				if path.hasSuffix("Absent/\(kAppFolderName)") || path.contains("/Library/Preferences/") { return nil }
+				return (true, true)
+			},
+			remove: { removed.append($0) },
+			deleteCredentials: { true }
+		)) { error in
+			XCTAssertEqual((error as? UninstallDataRemaining)?.paths, [foreign, link, outside, relative])
+		}
+		XCTAssertEqual(Array(removed.prefix(2)), [owned, logs])
+		XCTAssertFalse(removed.contains(foreign), "a folder of another name is never emptied")
+		XCTAssertTrue(removed.contains("\(home)/Library/Caches/\(kErgoptiBundleId)"))
+	}
+
+	func testFailedKeychainDeletionIsReported() {
+		XCTAssertThrowsError(try UninstallDataErasure.erase(
+			folders: [], home: "/Users/tester", inspect: { _ in nil }, remove: { _ in },
+			deleteCredentials: { false }
+		)) { error in
+			XCTAssertEqual((error as? UninstallDataRemaining)?.paths, [kKeychainTokenService])
+		}
+		var statuses: [OSStatus] = [errSecSuccess, errSecSuccess, errSecItemNotFound]
+		XCTAssertTrue(UninstallDataErasure.deleteKeychainItems(delete: { statuses.removeFirst() }))
+		XCTAssertFalse(UninstallDataErasure.deleteKeychainItems(delete: { errSecAuthFailed }))
+	}
+
+	func testUninstallArgumentsSelectKeepOrErase() {
+		XCTAssertEqual(UninstallWorker.parse(arguments: ["app", "--uninstall", "T", "F"])?.erase, false)
+		XCTAssertNil(UninstallWorker.parse(arguments: ["app", "--uninstall", "T", "F", "/x"]))
+		XCTAssertNil(UninstallWorker.parse(arguments: ["app", "--uninstall-erase-all", "T", "F", "I"]))
+		let erase = UninstallWorker.parse(arguments: ["app", "--uninstall-erase-all", "T", "F", "I", "/a", "/b"])
+		XCTAssertEqual(erase?.erase, true)
+		XCTAssertEqual(erase?.incomplete, "I")
+		XCTAssertEqual(erase?.folders, ["/a", "/b"])
+		XCTAssertTrue(UninstallWorker.handles(arguments: ["app", "--uninstall-erase-all"]))
+	}
 }

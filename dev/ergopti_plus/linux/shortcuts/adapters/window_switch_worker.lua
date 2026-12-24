@@ -11,6 +11,10 @@ end
 -- The parent supplies the authoritative driver/shared search path as literal argv.
 require("core.lifecycle.engine.compat.utf8").install()
 local Shell = require("core.process.adapters.shell_runner")
+-- A child process owns its resolver: every program resolves in the trusted
+-- system folders, never through the PATH it inherited.
+local SystemCommands = require("core.process.engine.system_commands")
+SystemCommands.init(SystemCommands.production_deps())
 local Policy = require("core.ui.engine.cursor_window_policy")
 local LIMIT = 65536
 local SLEEP_MS = require("core.timing.engine.timings").ms("adapters", "window_switch_worker_sleep_ms")
@@ -18,16 +22,16 @@ local Native = require("luv")
 local Constants = Native.constants
 local files, directory = {}, nil
 local SNAPSHOT = [=[set -eu
-root=$(xwininfo -root -int | sed -n 's/^xwininfo: Window id: \([0-9][0-9]*\) .*/\1/p')
+root=$("$tool_xwininfo" -root -int | "$tool_sed" -n 's/^xwininfo: Window id: \([0-9][0-9]*\) .*/\1/p')
 case "$root" in ''|*[!0-9]*) exit 1;; esac
 printf 'source\nROOT=%s\npointer\n' "$root"
-xdotool getmouselocation --shell
+"$tool_xdotool" getmouselocation --shell
 printf 'monitors\n'
-xrandr --listmonitors
+"$tool_xrandr" --listmonitors
 printf 'active\n'
-xdotool getactivewindow
+"$tool_xdotool" getactivewindow
 printf 'focus\n'
-focus=$(xdotool getwindowfocus -f)
+focus=$("$tool_xdotool" getwindowfocus -f)
 depth=0
 while :; do
     case "$focus" in ''|*[!0-9]*) exit 1;; esac
@@ -35,13 +39,13 @@ while :; do
     [ "$focus" != "$root" ] || break
     depth=$((depth + 1))
     [ "$depth" -le 64 ] || exit 1
-    focus=$(xwininfo -int -tree -id "$focus" | sed -n 's/^[[:space:]]*Parent window id: \([0-9][0-9]*\) .*/\1/p')
+    focus=$("$tool_xwininfo" -int -tree -id "$focus" | "$tool_sed" -n 's/^[[:space:]]*Parent window id: \([0-9][0-9]*\) .*/\1/p')
 done
 printf 'end_focus\n'
 printf 'desktop\n'
-xdotool get_desktop
+"$tool_xdotool" get_desktop
 printf 'stacking\n'
-stacking=$(xprop -root _NET_CLIENT_LIST_STACKING)
+stacking=$("$tool_xprop" -root _NET_CLIENT_LIST_STACKING)
 case "$stacking" in '_NET_CLIENT_LIST_STACKING(WINDOW): window id # '*) ;; *) exit 1;; esac
 ids=${stacking#*# }
 printf '%s\n' "$ids"
@@ -52,10 +56,10 @@ for id in $ids; do
     case "$id:$digits" in 0x*:*) ;; *) exit 1;; esac
     case "$digits" in ''|*[!0-9a-fA-F]*) exit 1;; esac
     printf 'window %s\n' "$id"
-    if geometry=$(xdotool getwindowgeometry --shell "$id" 2>/dev/null) &&
-       desktop=$(xdotool get_desktop_for_window "$id" 2>/dev/null) &&
-       props=$(xprop -id "$id" WM_STATE _NET_WM_STATE _NET_WM_WINDOW_TYPE 2>/dev/null) &&
-       title=$(xdotool getwindowname "$id" 2>/dev/null); then
+    if geometry=$("$tool_xdotool" getwindowgeometry --shell "$id" 2>/dev/null) &&
+       desktop=$("$tool_xdotool" get_desktop_for_window "$id" 2>/dev/null) &&
+       props=$("$tool_xprop" -id "$id" WM_STATE _NET_WM_STATE _NET_WM_WINDOW_TYPE 2>/dev/null) &&
+       title=$("$tool_xdotool" getwindowname "$id" 2>/dev/null); then
         printf '%s\nDESKTOP=%s\n' "$geometry" "$desktop"
         eligible=0
         case "$props" in *'window state: Normal'*) eligible=1;; esac
@@ -70,8 +74,21 @@ done
 IFS=$old_ifs
 printf 'end_snapshot\n']=]
 
+-- The programs SNAPSHOT runs, each named by its trusted path in a preamble.
+local SNAPSHOT_TOOLS = { "xwininfo", "sed", "xdotool", "xrandr", "xprop" }
+
+--- SNAPSHOT with its tool variables set to the trusted programs.
+--- @return string script
+local function snapshot_script()
+	local lines = {}
+	for _, name in ipairs(SNAPSHOT_TOOLS) do
+		lines[#lines + 1] = "tool_" .. name .. "=" .. Shell.quote(SystemCommands.path(name))
+	end
+	return table.concat(lines, "\n") .. "\n" .. SNAPSHOT
+end
+
 local function query()
-	local accepted, packet = Shell.exec_checked("timeout --foreground 1 sh -c " .. Shell.quote(SNAPSHOT) .. " 2>/dev/null")
+	local accepted, packet = Shell.exec_checked(SystemCommands.path("timeout") .. " --foreground 1 /bin/sh -c " .. Shell.quote(snapshot_script()) .. " 2>/dev/null")
 	if accepted ~= true or #packet > LIMIT then return nil end
 	local parsed = Policy.parse_snapshot(packet)
 	if not parsed or not parsed.root then return nil end
@@ -145,7 +162,7 @@ end
 
 local function canonical_digest(path)
 	if path == "" then return "NONE\n" end
-	local accepted, packet = Shell.exec_checked("timeout --foreground 1 sh -c " .. Shell.quote('sha256sum < "$1"')
+	local accepted, packet = Shell.exec_checked(SystemCommands.path("timeout") .. " --foreground 1 /bin/sh -c " .. Shell.quote(SystemCommands.path("sha256sum") .. ' < "$1"')
 		.. " sh " .. Shell.quote(path) .. " 2>/dev/null")
 	local digest = accepted == true and packet:match("^([%da-f]+)  %-\n$") or nil
 	return digest and #digest == 64 and digest .. "\n" or nil
@@ -191,7 +208,7 @@ local function run()
 	-- Filesystem, evdev and X11 offer no joint atomic transaction. These fresh
 	-- receipts authorize this dispatch; pause/revocation kills the exact group
 	-- and withdraws the permit. Independent final input-focus ACK is still required.
-	local accepted = Shell.exec_checked("timeout --foreground 1 xdotool windowactivate --sync " .. tostring(target) .. " >/dev/null 2>&1")
+	local accepted = Shell.exec_checked(SystemCommands.path("timeout") .. " --foreground 1 " .. SystemCommands.path("xdotool") .. " windowactivate --sync " .. tostring(target) .. " >/dev/null 2>&1")
 	if accepted ~= true then return false end
 	local final, packet = query()
 	return os.getenv("DISPLAY") == source and Policy.acknowledged(first, final, target) and write(output, packet)

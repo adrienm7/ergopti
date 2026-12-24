@@ -27,8 +27,8 @@ local function complete()
 			upstream_repository = "pqrs-org/Karabiner-Elements",
 			upstream_revision = string.rep("1a", 20),
 			version = "16.3.0-ergopti.1",
-			file_name = "ErgoptiPlus-Remap-Runtime.tar.gz",
-			source_url = "https://github.com/adrienm7/ergopti/releases/download/runtime-1/ErgoptiPlus-Remap-Runtime.tar.gz",
+			file_name = "Ergoptia-Remap-Runtime.tar.gz",
+			source_url = "https://github.com/adrienm7/ergopti/releases/download/runtime-1/Ergoptia-Remap-Runtime.tar.gz",
 			sha256 = DIGEST,
 			size = 123456,
 		},
@@ -41,7 +41,7 @@ local function complete()
 			sha256 = string.rep("cd", 32),
 			size = 2089117,
 		},
-		capture = { requirement = 'identifier "com.ergoptiplus.app"', batch_limit = 64, frame_limit = 65536,
+		capture = { requirement = 'identifier "fr.ergopti.ergoptia"', batch_limit = 64, frame_limit = 65536,
 			history_capacity = 4096 },
 	}
 end
@@ -88,17 +88,17 @@ helpers.describe("owned runtime manifest: what ships", function()
 
 	helpers.it("pins the artifact of the green hosted build, under its release tag", function()
 		local runtime = shipped().runtime
-		helpers.assert_eq(runtime.version, "16.3.0-ergopti.7")
-		helpers.assert_eq(runtime.file_name, "ErgoptiPlus-Remap-Runtime-16.3.0-ergopti.7.tar.gz")
+		helpers.assert_eq(runtime.version, "16.3.0-ergoptia.9")
+		helpers.assert_eq(runtime.file_name, "Ergoptia-Remap-Runtime-16.3.0-ergoptia.9.tar.gz")
 		helpers.assert_eq(runtime.source_url, "https://github.com/adrienm7/ergopti/releases/download/"
-			.. "remap-runtime-v16.3.0-ergopti.7/ErgoptiPlus-Remap-Runtime-16.3.0-ergopti.7.tar.gz")
-		helpers.assert_eq(runtime.sha256, "a5933fb503f7f2639956bdcbe9245b4f922bc69dd6895d4afb24f2295a822ef2")
-		helpers.assert_eq(runtime.size, 12409097)
+			.. "remap-runtime-v16.3.0-ergoptia.9/Ergoptia-Remap-Runtime-16.3.0-ergoptia.9.tar.gz")
+		helpers.assert_eq(runtime.sha256, "2a04e9859d725b7e8ea6f64e41f08a0a7a66ffb0661a57e290a65f79e8fe17cc")
+		helpers.assert_eq(runtime.size, 12415117)
 	end)
 
 	helpers.it("pins the capture to the launcher signed by the stable identity", function()
 		helpers.assert_eq(shipped().capture.requirement,
-			'identifier "com.ergoptiplus.app" and certificate leaf = H"759d8aae58886bac8886d834f9eeae52274051bc"')
+			'identifier "fr.ergopti.ergoptia" and certificate leaf = H"759d8aae58886bac8886d834f9eeae52274051bc"')
 	end)
 
 	-- pqrs' package 8.5.0 installs driver extension 1.8.0, and `systemextensionsctl list`
@@ -149,7 +149,7 @@ helpers.describe("owned runtime manifest: a complete pin", function()
 		helpers.assert_nil(reason)
 		helpers.assert_eq(pinned, {
 			virtual_hid_version = "1.8.0",
-			capture = { requirement = 'identifier "com.ergoptiplus.app"', batch_limit = 64, frame_limit = 65536,
+			capture = { requirement = 'identifier "fr.ergopti.ergoptia"', batch_limit = 64, frame_limit = 65536,
 				history_capacity = 4096 },
 		})
 	end)
@@ -219,12 +219,12 @@ helpers.describe("owned runtime manifest: a complete pin", function()
 		local Manifest = load_module()
 		local base = "https://example.test/dl/"
 		local cases = {
-			"http://example.test/dl/ErgoptiPlus-Remap-Runtime.tar.gz",
-			"https://user:pass@example.test/dl/ErgoptiPlus-Remap-Runtime.tar.gz",
-			base .. "ErgoptiPlus-Remap-Runtime.tar.gz#fragment",
+			"http://example.test/dl/Ergoptia-Remap-Runtime.tar.gz",
+			"https://user:pass@example.test/dl/Ergoptia-Remap-Runtime.tar.gz",
+			base .. "Ergoptia-Remap-Runtime.tar.gz#fragment",
 			base .. "Other-Runtime.tar.gz",
-			base .. "ErgoptiPlus-Remap-Runtime.tar.gz ",
-			"file:///tmp/ErgoptiPlus-Remap-Runtime.tar.gz",
+			base .. "Ergoptia-Remap-Runtime.tar.gz ",
+			"file:///tmp/Ergoptia-Remap-Runtime.tar.gz",
 			"",
 		}
 		for _, url in ipairs(cases) do
@@ -233,7 +233,7 @@ helpers.describe("owned runtime manifest: a complete pin", function()
 			helpers.assert_eq(Manifest.unpinned(manifest), { "runtime.source_url" }, url)
 		end
 		local good = complete()
-		good.runtime.source_url = base .. "ErgoptiPlus-Remap-Runtime.tar.gz"
+		good.runtime.source_url = base .. "Ergoptia-Remap-Runtime.tar.gz"
 		helpers.assert_eq(Manifest.unpinned(good), {})
 	end)
 

@@ -226,7 +226,7 @@ helpers.describe("network field check: the Linux ports", function()
 		helpers.assert_true(not tostring(mixed.route_plan.value):find("secret", 1, true), "no relay address in the report")
 	end)
 
-	-- docs/design/proxy-auth-relay.md: the step names what the daemon's start does.
+	-- {ergoptia.docs}/design/proxy-auth-relay.md: the step names what the daemon's start does.
 	helpers.it("(proxy-auth-relay) the proxy_relay step reports the sign-in the selected relay demands", function()
 		local function through(proxy, answer)
 			local collaborators, calls = deps({ lookup = function(url, _, callback)
@@ -370,7 +370,7 @@ end)
 --- @param body function(Window, world)
 local function with_window(ports, body)
 	local saved = {}
-	for _, name in ipairs({ "core.logger.engine.shim", "diagnostics.ui.field_check.network_check", "diagnostics.ui.field_check.window" }) do saved[name] = package.loaded[name] end
+	for _, name in ipairs({ "core.logger.engine.shim", "diagnostics.ui.field_check.network_check", "diagnostics.ui.field_check.window" }) do saved[name] = package.loaded[name] or false end
 	local world = { evidence = {}, errors = {}, notes = {}, dialogs = {}, copies = {}, deferred = {}, click = "close" }
 	local logger = helpers.make_logger_stub()
 	logger.evidence = function(_, message, ...) world.evidence[#world.evidence + 1] = string.format(message, ...) end
@@ -403,7 +403,7 @@ local function with_window(ports, body)
 		end
 		body(Window, world)
 	end, debug.traceback)
-	for name, module in pairs(saved) do package.loaded[name] = module end
+	for name, module in pairs(saved) do package.loaded[name] = module or nil end
 	if not ok then error(err, 0) end
 end
 

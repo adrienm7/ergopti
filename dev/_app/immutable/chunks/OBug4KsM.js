@@ -1,0 +1,1 @@
+var e=`ergopti.studio.theme`,t=Object.freeze([`system`,`light`,`dark`]);function n(e){return t.includes(e)?e:t[0]}function r(e,n){if(!t.includes(n))throw Error(`frame theme: unknown theme ${n}`);e.contentWindow&&e.contentWindow.postMessage({type:`ergopti-theme`,theme:n},location.origin)}export{r as i,e as n,n as r,t};

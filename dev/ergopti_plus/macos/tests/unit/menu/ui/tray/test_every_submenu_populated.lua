@@ -19,6 +19,7 @@
 
 local helpers = require("tests.helpers")
 local CaptionFixture = require("tests.support.hotstrings.parent_caption_fixture")
+local EngineDoubles = require("tests.support.menu.tray_engine_doubles")
 local LayoutFixture = require("tests.support.layouts.legacy_caption_fixture")
 
 -- The menu modules menu/ui/init.lua loads, under the keys Builder.generate reads.
@@ -56,13 +57,10 @@ local LOSS_MARKERS = {
 	"carries both an `action`", "category switch",
 }
 
---- A platform.remap double: every getter answers, every engine call raises.
+--- The remap double with a held modifier and a chord to draw.
 --- @return table
 local function remap_double()
-	return {
-		DEFAULT_TAP_HOLD_TIMEOUT_MS = 200,
-		DEFAULT_STICKY_TIMEOUT_MS = 1000,
-		DEFAULT_SIMULTANEOUS_THRESHOLD_MS = 50,
+	return EngineDoubles.remap({
 		AVAILABLE_ACTIONS = {
 			{ id = "none", label = "None", category = "Special", holdable = true, tappable = true },
 			{ id = "ctrl", label = "Ctrl", category = "Modifiers", holdable = true, tappable = false },
@@ -70,45 +68,8 @@ local function remap_double()
 		TAP_HOLD_KEYS = { { id = "left_shift", label = "Left Shift" }, { id = "return_or_enter", label = "Enter" } },
 		MOD_COMBOS = { { id = "shift_pair", label = "Shift pair", group = "Shift",
 			from = { simultaneous = { { key_code = "left_shift" }, { key_code = "right_shift" } } } } },
-		NON_CANONICAL_COMBOS = {},
-		get_enabled = function() return true end,
-		get_combo_symmetric = function() return false end,
-		get_tap_action = function() return "none" end,
 		get_hold_action = function() return "ctrl" end,
-		get_tap_timeout = function() return nil end,
-		get_combo_combo_action = function() return "none" end,
-		get_combo_tap_action = function() return "none" end,
-		get_combo_hold_action = function() return "none" end,
-		get_tap_hold_timeout = function() return 200 end,
-		get_sticky_timeout = function() return 1000 end,
-		get_lone_modifier_tap_max_ms = function() return 1000 end,
-		get_simultaneous_threshold = function() return 50 end,
-		regenerate = function() error("building the tray must not regenerate") end,
-	}
-end
-
---- The gesture engine surface menu_gestures reads while building.
---- @return table
-local function gestures_double()
-	return {
-		get_sg_names = function() return {} end,
-		get_action = function() return "none" end,
-		get_action_label = function() return "none" end,
-		get_action_parameter = function() return nil end,
-		get_mode = function() return "single" end,
-		get_sensitivity = function() return 1 end,
-	}
-end
-
---- The shortcut engine surface menu_shortcuts reads while building.
---- @return table
-local function shortcuts_double()
-	return {
-		list_shortcuts = function() return {} end,
-		is_enabled = function() return true end,
-		set_wrap_pairs_getter = function() end,
-		is_paused = function() return false end,
-	}
+	})
 end
 
 --- Builds the real tray and records every WARNING/ERROR the build logs.
@@ -152,6 +113,9 @@ local function build_tray(observe_layout, catalogue)
 		end
 		if type(key) == "string" and key:find("^platform_reason%.") then return "Reason for " .. key end
 		if key == "menu.global.config_folder" then return CONFIG_FOLDER end
+		-- An unresolved caption prefix refuses its row, and the whole Personal
+		-- submenu with it: the import row went undrawn here unnoticed.
+		if key == "menu.hotstrings.default_category_prefix" then return "Default category: " end
 		return echo(key)
 	end
 	if catalogue then
@@ -179,8 +143,8 @@ local function build_tray(observe_layout, catalogue)
 		notify_feature = function() end,
 		applyTriggerChar = function(text) return text end,
 		karabiner  = remap_double(),
-		gestures   = gestures_double(),
-		shortcuts  = shortcuts_double(),
+		gestures   = EngineDoubles.gestures(),
+		shortcuts  = EngineDoubles.shortcuts(),
 		-- The delimiter catalogue always ships, and the consumption submenu lists it.
 		keymap     = {
 			get_terminator_defs = function() return { { key = "space", label_key = "menu.hotstrings.consumed" } } end,
@@ -294,6 +258,45 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 		helpers.assert_eq(#empty, 0, "empty submenus: " .. table.concat(empty, ", "))
 	end)
 
+	helpers.it("(menu-item-ref) tags every bindable row it draws, each runnable or greyed", function()
+		local Ref = require("menu.engine.item_ref")
+		local ManifestMenu = require("menu.engine.manifest_menu")
+		local decode = require("core.text.engine.json").decode
+		local function read(path)
+			local handle = assert(io.open(SHARED_ROOT .. "/" .. path, "rb"))
+			local decoded = assert(decode(handle:read("*a")))
+			handle:close()
+			return decoded
+		end
+		local untagged = {}
+		for _, key in ipairs(read("tests/corpus/menu/menu_item_ref_untagged.json").hs) do untagged[key] = true end
+		local found = {}
+		walk(MENU, function(row)
+			local tag = ManifestMenu.row_ref(row)
+			if tag then
+				found[(tag:gsub("=.*$", ""))] = true
+				-- A greyed row without a reason refuses with the shared « greyed » reason.
+				helpers.assert_true(type(row.fn) == "function" or type(row.menu) == "table" or row.disabled == true,
+					tag .. " runs, opens its values, or is greyed")
+			end
+		end)
+		local drawn, missing = 0, {}
+		for _, entry in ipairs(Ref.bindable_rows(read("menu/data/menu_manifest.json"))) do
+			if Ref.for_platform(entry.item, "hs") or entry.item.unavailable == "grey" then
+				local key = entry.menu_key .. "/" .. entry.row
+				if untagged[key] then
+					helpers.assert_true(not found[key], key .. " is tagged now: remove it from menu_item_ref_untagged.json")
+				elseif found[key] then
+					drawn = drawn + 1
+				else
+					missing[#missing + 1] = key
+				end
+			end
+		end
+		helpers.assert_true(#missing == 0, "drawn without their reference tag: " .. table.concat(missing, " "))
+		helpers.assert_true(drawn > 120, "the tray draws its bindable rows (" .. drawn .. ")")
+	end)
+
 	helpers.it("the renderer lost no row while building", function()
 		local lost = {}
 		for _, line in ipairs(LINES) do
@@ -403,35 +406,71 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 			i18n.get("menu.global.clean_unused_keys"),
 			CONFIG_FOLDER,
 			i18n.get("menu.global.setup_wizard"),
+			i18n.get("menu.global.permissions_assistant"),
 			"-",
 			header("menu.configuration.header_network"),
 			i18n.get("menu.debug.proxy_override"),
+			i18n.get("menu.configuration.network_connections"),
 			"-",
 			header("menu.configuration.header_accessibility"),
 		}
 		helpers.assert_eq(table.concat(drawn, " | ", 1, #expected), table.concat(expected, " | "))
-		-- The windows' reading choices close the submenu, each captioned with its
-		-- current value after its own label.
+		-- Then the reading choices, captioned with their value, the Dock row and the Quit group.
 		local reading = { "menu.configuration.reading_font", "menu.configuration.reading_spacing" }
-		-- Then the « Anti-veille » submenu under its own header (moved from the
-		-- top level on 2026-11-26).
-		local sleep = { "-", header("menu.configuration.header_sleep"), i18n.get("menu.keep_awake.title") }
-		helpers.assert_eq(#drawn, #expected + #reading + #sleep,
-			"only the reading choices and the « Anti-veille » group follow the proxy row")
+		local closing = { i18n.get("menu.configuration.dock_icon_with_windows"), "-", header("menu.configuration.header_quit"), i18n.get("menu.configuration.confirm_quit") }
+		helpers.assert_eq(#drawn, #expected + #reading + #closing, "nothing else follows the network rows")
+		helpers.assert_eq(table.concat(drawn, " | ", #drawn - #closing + 1), table.concat(closing, " | "))
 		for offset, key in ipairs(reading) do
 			local title = drawn[#expected + offset]
-			local label = i18n.get(key)
-			helpers.assert_eq(title:sub(1, #label), label, "row " .. offset .. " of the reading choices is " .. key)
+			helpers.assert_eq(title:sub(1, #i18n.get(key)), i18n.get(key), "row " .. offset .. " of the reading choices is " .. key)
 		end
-		helpers.assert_eq(table.concat(drawn, " | ", #expected + #reading + 1), table.concat(sleep, " | "))
-		helpers.assert_true(type(rows[#rows].menu) == "table" and #rows[#rows].menu > 0,
-			"the « Anti-veille » row opens its submenu")
 	end)
 
 	-- Uninstall moved from the bottom of Configuration to the bottom of the
 	-- Version / Updates submenu, after a separator. On a source run, which is
 	-- what the suite is unless it stubs the updater, the row stays there greyed
 	-- and names why: « label — head of the reason ».
+	helpers.it("(menu-actions-section) shortcuts: the actions section follows the first group", function()
+		-- Maintainer, 2026-12-20: right after the switch, the restore and the
+		-- clear, « — Actions et automatisations — » holds the workflows editor
+		-- « Anti-veille » (moved from Configuration) and « Caps Word », then a
+		-- separator.
+		local rows = top_submenu("menu.shortcuts.title")
+		helpers.assert_true(type(rows) == "table", "the tray must carry the Shortcuts submenu")
+		local i18n = require("core.i18n.engine.i18n")
+		local drawn = {}
+		for index = 1, 9 do drawn[index] = rows[index] and rows[index].title or "nil" end
+		-- « Anti-veille » and « Caps Word » count their entries in their title
+		-- (maintainer, 2026-12-21): the count is read here, then set aside.
+		for _, index in ipairs({ 7, 8 }) do
+			local caption, count = drawn[index]:match("^(.-) %(([%d ]+)%)$")
+			helpers.assert_true(caption ~= nil, "row " .. index .. " carries its count: " .. drawn[index])
+			drawn[index] = caption
+		end
+		helpers.assert_eq(table.concat(drawn, " | "), table.concat({
+			i18n.get("menu.shortcuts.enable"),
+			i18n.get("common.restore_recommended"),
+			i18n.get("common.clear_to_system"),
+			"-",
+			"— " .. i18n.get("menu.shortcuts.header_actions") .. " —",
+			i18n.get("menu.shortcuts.user_workflows"),
+			i18n.get("menu.keep_awake.title"),
+			i18n.get("menu.caps_word.title"),
+			"-",
+		}, " | "))
+		helpers.assert_true(rows[5].disabled == true, "the section title is inert")
+		helpers.assert_true(type(rows[7].menu) == "table" and #rows[7].menu > 0,
+			"« Anti-veille » opens its keep-awake rows")
+		helpers.assert_eq(rows[7].menu[1].title, "— " .. i18n.get("menu.keep_awake.header_presets") .. " —",
+			"the keep-awake submenu keeps its contents")
+		helpers.assert_true(type(rows[8].menu) == "table" and #rows[8].menu > 0,
+			"« Caps Word » opens its auto-off settings")
+		for _, row in ipairs(top_submenu("menu.configuration.title") or {}) do
+			helpers.assert_true(tostring(row.title):find(i18n.get("menu.keep_awake.title"), 1, true) ~= 1,
+				"no Anti-veille row in Configuration")
+		end
+	end)
+
 	helpers.it("about: Uninstall closes the submenu, after a separator", function()
 		local rows = top_submenu("menu.about.title")
 		helpers.assert_true(type(rows) == "table" and #rows >= 2, "the tray must carry the About submenu")
@@ -621,7 +660,9 @@ helpers.describe("the real macOS tray: a toggle rebuilds its own branch alone", 
 			local menu = builder.generate(ctx, mods, actions)
 			local found = {}
 			for _, row in ipairs(menu) do
-				if type(row.title) == "string" then found[row.title] = rows.branch_of(row.title) end
+				if type(row.title) == "string" then -- the Tap-Holds title may end with a status dot
+					found[row.title:match("^%S+") or row.title] = rows.branch_of(row.title)
+				end
 			end
 			helpers.assert_eq(found["menu.tapholds.title"], "tap_holds")
 			helpers.assert_eq(found["menu.gestures.title"], "gestures")

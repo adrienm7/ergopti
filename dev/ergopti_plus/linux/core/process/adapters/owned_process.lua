@@ -13,8 +13,10 @@ local Errors = require("diagnostics.engine.adapter_errors")
 local Logger = require("core.logger.engine.shim")
 local Exit = require("core.lifecycle.engine.shutdown.libuv_exit")
 local Group = require("core.lifecycle.engine.libuv_process_group")
+local Admission = require("core.process.engine.owned_process_admission")
 local NativeTimer = require("core.timing.engine.native_timer")
 local Defaults = require("ai.engine.policy.process_limits").defaults()
+local SystemCommands = require("core.process.engine.system_commands")
 local available, native = pcall(require, "luv")
 if not available then native = nil end
 
@@ -33,34 +35,10 @@ local owners = {}
 -- ======================================
 -- ======================================
 
---- Admits a native operation's success return without accepting an error.
---- @param fn function
---- @param ... any
---- @return boolean
-local function accepted(fn, ...)
-	local ok, result, err = pcall(fn, ...)
-	return ok and (result == 0 or result == true) and err == nil
-end
-
---- Requires optional originating-source admission to acknowledge literal true.
---- @param request table
---- @return boolean
-local function authorized(request)
-	if request.cancelled or request.terminal then return false end
-	if request.options.authorized == nil then return true end
-	local ok, value = pcall(request.options.authorized)
-	return ok and value == true
-end
+local accepted, authorized, stdin_settled = Admission.accepted, Admission.authorized, Admission.stdin_settled
 
 --- Publishes the result only after every physically owned resource settles.
 --- @param request table
-local function stdin_settled(request)
-	local input = request.stdin_owner
-	if not input then return true end
-	local called, ack = pcall(input.is_settled, input.source)
-	return called and ack == true and request.stdin_owner == input
-end
-
 local function settle(request)
 	if request.settled or not request.terminal or request.dispatching then return end
 	if request.spawned and (not request.exited or not request.group_absent) then return end
@@ -285,10 +263,20 @@ end
 -- ======================================
 -- ======================================
 
+--- The file to start: libuv would search the user's PATH for a bare name.
+--- @param executable string An admitted program name or path.
+--- @return string|nil path Nil when no trusted copy of the program exists.
+local function trusted_program(executable)
+	if executable:find("/", 1, true) then return executable end
+	local resolved, path = pcall(SystemCommands.resolve, executable)
+	return resolved and path or nil
+end
+
 --- Starts a referenced native child and retains its exact cleanup operation.
 --- A missing timeout explicitly permits a long-lived child. Group absence can
 --- remain pending for unreaped descendant zombies; those remain honest debt.
---- @param executable string
+--- @param executable string An absolute path, or a program name: the trusted
+---   resolver finds it, never PATH, and a name it cannot find is ENOENT.
 --- @param args table Pure string argument vector.
 --- @param options table { owner, timeout_ms?, max_output_bytes?, capture_tail?, capture_output?, authorized?, on_output?, env?, cwd? }.
 --- @param callback function Called after physical settlement unless cancelled/stale.
@@ -430,7 +418,12 @@ function M.start(executable, args, options, callback)
 	end
 	if request.terminal then return refuse(Errors.PROCESS_DEADLINE_EXCEEDED) end
 	if not authorized(request) then return refuse(Errors.PROCESS_SOURCE_ADMISSION_REFUSED) end
-	local spawned, process, pid, spawn_code = pcall(native.spawn, executable, {
+	local program = trusted_program(executable)
+	if not program then
+		operation.not_found, operation.spawn_error_code = true, "ENOENT"
+		return refuse(Errors.PROCESS_DISPATCH_FAILED)
+	end
+	local spawned, process, pid, spawn_code = pcall(native.spawn, program, {
 		args = args, stdio = { request.stdin, request.stdout, request.stderr },
 		detached = true, env = options.env, cwd = options.cwd,
 	}, function(code, signal)

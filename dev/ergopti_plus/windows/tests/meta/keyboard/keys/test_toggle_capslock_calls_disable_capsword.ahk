@@ -26,26 +26,13 @@
 
 
 
-; =================================================
-; =================================================
-; ======= 1/ Source scan helpers ==================
-; =================================================
-; =================================================
-
-_TCDCW_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
 ; ===================================================
 ; ===================================================
-; ======= 2/ Test implementations ===================
+; ======= 1/ Test implementations ===================
 ; ===================================================
 ; ===================================================
 
 _TCDCW_CheckCallsDisableCapsWord() {
-	Src := _TCDCW_ReadSource("one_shot_shift.ahk")
-	Assert(Src != "", "keyboard/engine/one_shot_shift.ahk must be readable")
 
 	Body := _DriverFuncBody("ToggleCapsLock")
 	Assert(Body != "", "ToggleCapsLock must be present in one_shot_shift.ahk")
@@ -55,8 +42,6 @@ _TCDCW_CheckCallsDisableCapsWord() {
 }
 
 _TCDCW_CheckNoDirectFalseAssign() {
-	Src := _TCDCW_ReadSource("one_shot_shift.ahk")
-	Assert(Src != "", "keyboard/engine/one_shot_shift.ahk must be readable")
 
 	Body := _DriverFuncBody("ToggleCapsLock")
 	Assert(Body != "", "ToggleCapsLock must be present in one_shot_shift.ahk")

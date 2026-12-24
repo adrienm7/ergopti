@@ -127,14 +127,14 @@ _TSCS_ResetAtomic() {
 }
 
 _TSCS_AtomicDirectUsesInputAndCommitsBeforeReopening() {
-	global _AHK_SendText, _AHK_SendInput, _TSCS_Trace
+	global _AHK_SendText, _AHK_SendBatch, _TSCS_Trace
 	global _TSCS_AtomicOk, _TSCS_AtomicError
 	PreviousText := _AHK_SendText
-	PreviousInput := _AHK_SendInput
+	PreviousInput := _AHK_SendBatch
 	try {
 		_TSCS_ResetAtomic()
 		_AHK_SendText := _TSCS_FailingDirectSend
-		_AHK_SendInput := _TSCS_InputSend
+		_AHK_SendBatch := _TSCS_InputSend
 		TextSend("prediction", Map(
 			"mode", "direct",
 			"atomic_input", true,
@@ -150,7 +150,7 @@ _TSCS_AtomicDirectUsesInputAndCommitsBeforeReopening() {
 			"yielding preparation must stay open; admission, SendInput, journal and RAM commit must be adjacent under Critical; effects and callback must run after it")
 	} finally {
 		_AHK_SendText := PreviousText
-		_AHK_SendInput := PreviousInput
+		_AHK_SendBatch := PreviousInput
 	}
 }
 
@@ -165,13 +165,13 @@ Test("TextSender: atomic direct LLM output uses one SendInput transaction (llm-o
 	_TSCS_AtomicDirectUsesInputAndCommitsBeforeReopening)
 
 _TSCS_StaleAdmissionEmitsAndCommitsNothing() {
-	global _AHK_SendInput, _TSCS_Trace, _TSCS_AdmissionResult
+	global _AHK_SendBatch, _TSCS_Trace, _TSCS_AdmissionResult
 	global _TSCS_AtomicOk, _TSCS_AtomicError
-	PreviousInput := _AHK_SendInput
+	PreviousInput := _AHK_SendBatch
 	try {
 		_TSCS_ResetAtomic()
 		_TSCS_AdmissionResult := false
-		_AHK_SendInput := _TSCS_InputSend
+		_AHK_SendBatch := _TSCS_InputSend
 		TextSend("stale", Map(
 			"mode", "direct",
 			"atomic_input", true,
@@ -186,7 +186,7 @@ _TSCS_StaleAdmissionEmitsAndCommitsNothing() {
 		AssertEqual("prepare:open|admit:critical|callback:open", _TSCS_Join(_TSCS_Trace),
 			"a stale ticket may prepare fail-closed telemetry but must run neither OS output, journal publication nor state commit")
 	} finally {
-		_AHK_SendInput := PreviousInput
+		_AHK_SendBatch := PreviousInput
 	}
 }
 
@@ -194,11 +194,11 @@ Test("TextSender: stale atomic admission emits no output and no state (llm-outpu
 	_TSCS_StaleAdmissionEmitsAndCommitsNothing)
 
 _TSCS_PostEmitCommitFailureCannotBecomeRetryable() {
-	global _AHK_SendInput, _TSCS_Trace, _TSCS_AtomicOk, _TSCS_AtomicError
-	PreviousInput := _AHK_SendInput
+	global _AHK_SendBatch, _TSCS_Trace, _TSCS_AtomicOk, _TSCS_AtomicError
+	PreviousInput := _AHK_SendBatch
 	try {
 		_TSCS_ResetAtomic()
-		_AHK_SendInput := _TSCS_InputSend
+		_AHK_SendBatch := _TSCS_InputSend
 		TextSend("visible", Map(
 			"mode", "direct",
 			"atomic_input", true,
@@ -216,7 +216,7 @@ _TSCS_PostEmitCommitFailureCannotBecomeRetryable() {
 			_TSCS_Join(_TSCS_Trace),
 			"the durable journal must survive later mirror damage; RAM recovery closes the transaction before physical input resumes and completion remains non-retryable")
 	} finally {
-		_AHK_SendInput := PreviousInput
+		_AHK_SendBatch := PreviousInput
 	}
 }
 
@@ -224,11 +224,11 @@ Test("TextSender: post-emit commit failure is terminal, never retryable (llm-out
 	_TSCS_PostEmitCommitFailureCannotBecomeRetryable)
 
 _TSCS_PostEmitJournalFailureStillCommitsState() {
-	global _AHK_SendInput, _TSCS_Trace, _TSCS_AtomicOk, _TSCS_AtomicError
-	PreviousInput := _AHK_SendInput
+	global _AHK_SendBatch, _TSCS_Trace, _TSCS_AtomicOk, _TSCS_AtomicError
+	PreviousInput := _AHK_SendBatch
 	try {
 		_TSCS_ResetAtomic()
-		_AHK_SendInput := _TSCS_InputSend
+		_AHK_SendBatch := _TSCS_InputSend
 		TextSend("visible", Map(
 			"mode", "direct",
 			"atomic_input", true,
@@ -245,7 +245,7 @@ _TSCS_PostEmitJournalFailureStillCommitsState() {
 			_TSCS_Join(_TSCS_Trace),
 			"journal failure must not skip the independent RAM mirror commit")
 	} finally {
-		_AHK_SendInput := PreviousInput
+		_AHK_SendBatch := PreviousInput
 	}
 }
 
@@ -253,11 +253,11 @@ Test("TextSender: post-emit journal failure remains non-retryable and commits mi
 	_TSCS_PostEmitJournalFailureStillCommitsState)
 
 _TSCS_AtomicInputFlagIsStrictlyTyped() {
-	global _AHK_SendInput, _TSCS_Trace, _TSCS_AtomicOk, _TSCS_AtomicError
-	PreviousInput := _AHK_SendInput
+	global _AHK_SendBatch, _TSCS_Trace, _TSCS_AtomicOk, _TSCS_AtomicError
+	PreviousInput := _AHK_SendBatch
 	try {
 		_TSCS_ResetAtomic()
-		_AHK_SendInput := _TSCS_InputSend
+		_AHK_SendBatch := _TSCS_InputSend
 		TextSend("unsafe", Map(
 			"mode", "direct",
 			"atomic_input", "1",
@@ -266,12 +266,12 @@ _TSCS_AtomicInputFlagIsStrictlyTyped() {
 		), _TSCS_Complete)
 		AssertFalse(_TSCS_AtomicOk,
 			"a numeric-looking string must not enable the private atomic SendInput path")
-		Assert(InStr(_TSCS_AtomicError, "requires SendInput") > 0,
+		Assert(InStr(_TSCS_AtomicError, "requires the batch text mode") > 0,
 			"the malformed private option must fail closed with an actionable error")
 		AssertEqual("callback:open", _TSCS_Join(_TSCS_Trace),
 			"invalid atomic_input must reach neither admission, OS output nor RAM commit")
 	} finally {
-		_AHK_SendInput := PreviousInput
+		_AHK_SendBatch := PreviousInput
 	}
 }
 

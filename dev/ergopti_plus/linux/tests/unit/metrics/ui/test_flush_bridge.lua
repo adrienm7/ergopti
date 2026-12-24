@@ -44,27 +44,6 @@ local function fixture(app)
 		return not debt and not pending and not stopping
 	end
 	K.clear_cache = K.set_app_category
-	K.reset_session = function()
-		counts.writes = counts.writes + 1
-		if debt or pending or stopping then return false end
-		generation = generation + 1
-		return true
-	end
-	local reset_receipts = {}
-	K.request_session_reset = function(complete)
-		if debt or pending or stopping then return false end
-		local origin = generation
-		local success = K.reset_session()
-		local receipt = {}
-		reset_receipts[receipt] = { origin = origin, generation = generation, success = success }
-		complete(success, receipt)
-		return true
-	end
-	K.reset_receipt_generation = function(receipt, origin)
-		local record = reset_receipts[receipt]
-		if not record or record.origin ~= origin or record.generation ~= generation then return nil end
-		return record.generation, record.success
-	end
 
 	local state = { keystats = K, webview_manager = {
 		page_current = function(name, owner) return name == app and owner == epoch end,
@@ -183,67 +162,6 @@ H.describe("metrics flush bridge", function()
 		H.assert_eq(result, nil)
 		H.assert_eq(#messages, 1)
 		H.assert_eq(messages[1]:find("private-application-name", 1, true), nil)
-	end)
-	H.it("(metrics-callback-error) reset refusal does not log private collector errors", function()
-		local F = fixture("metrics_apps")
-		F.read_safe()
-		F.K.request_session_reset = function() error("private-reset-application") end
-		local logger = require("core.logger.engine.shim")
-		local original, messages = logger.error, {}
-		logger.error = function(_, format, ...) messages[#messages + 1] = string.format(format, ...) end
-		local ok, result = pcall(F.B.on_message, { action = "reset" }, F.state, F.context)
-		logger.error = original
-		H.assert_true(ok)
-		H.assert_eq(result.reset, false)
-		H.assert_eq(#messages, 1)
-		H.assert_eq(messages[1]:find("private-reset-application", 1, true), nil)
-	end)
-	H.it("(metrics-pause-privacy) a dashboard resume cannot clear secure-field suppression", function()
-		local F = fixture("metrics_apps")
-		F.read_safe()
-		local secure, paused = true, false
-		F.K.suppress = function() secure = true end
-		F.K.unsuppress = function() secure = false end
-		F.K.is_suppressed = function() return secure end
-		F.K.suspend_collection = function() paused = true end
-		F.K.resume_collection = function() paused = false end
-		F.K.is_collection_suspended = function() return paused end
-		local pause = F.B.on_message({ action = "pause" }, F.state, F.context)
-		H.assert_eq(paused, true, "pause owns the user pause instead of the secure-field flag")
-		H.assert_eq(pause.suspended, true)
-		H.assert_eq(secure, true)
-		local resume = F.B.on_message({ action = "resume" }, F.state, F.context)
-		H.assert_eq(resume.suspended, false)
-		H.assert_eq(resume.suppressed, true)
-		H.assert_eq(secure, true, "secure focus continues to block capture")
-	end)
-	H.it("(metrics-pause-privacy) resume alone preserves an active secure-field guard", function()
-		local F = fixture("metrics_apps")
-		F.read_safe()
-		local secure = true
-		F.K.unsuppress = function() secure = false end
-		F.K.is_suppressed = function() return secure end
-		F.K.resume_collection = function() end
-		F.K.is_collection_suspended = function() return false end
-		F.B.on_message({ action = "resume" }, F.state, F.context)
-		H.assert_eq(secure, true, "resuming user collection must not disarm secure input")
-	end)
-	H.it("(metrics-pause-privacy) refuses to claim a pause without its owner", function()
-		local F = fixture("metrics_apps")
-		F.read_safe()
-		local result = F.B.on_message({ action = "pause" }, F.state, F.context)
-		H.assert_eq(result.supported, false)
-		H.assert_nil(result.suppressed)
-	end)
-	H.it("(metrics-pause-privacy) reports an explicit owner refusal", function()
-		local F = fixture("metrics_apps")
-		F.read_safe()
-		F.K.suspend_collection = function() return false end
-		F.K.is_collection_suspended = function() return true end
-		F.K.is_suppressed = function() return false end
-		local result = F.B.on_message({ action = "pause" }, F.state, F.context)
-		H.assert_eq(result.supported, false)
-		H.assert_nil(result.suppressed)
 	end)
 	for _, app in ipairs({ "metrics_apps", "metrics_typing" }) do
 		H.it(app .. " defers ready without reading then pushes complete data", function()
@@ -429,14 +347,6 @@ H.describe("metrics flush bridge", function()
 		H.assert_eq(#F.pushed, 1, "the page hears its Reset instead of waiting for its watchdog")
 		H.assert_contains(F.pushed[1], "window.complete_cache_reset.apply(null,[12,true])")
 	end)
-	H.it("apps reset waits then accepts only its acknowledged generation increment", function()
-		local F = fixture("metrics_apps")
-		F.B.on_message({ action = "reset" }, F.state, F.context)
-		H.assert_eq(F.c.writes, 0)
-		F.settle()
-		H.assert_eq(F.c.writes, 1)
-		H.assert_eq(#F.pushed, 1)
-	end)
 	for _, invalid in ipairs({ "invalid", {}, math.huge, 3 }) do
 		H.it("(metrics-edit-score) rejects invalid score " .. type(invalid), function()
 			local F = fixture("metrics_apps")
@@ -537,13 +447,6 @@ H.describe("metrics flush bridge", function()
 			H.assert_nil(F.B.on_message("ready", F.state, F.context))
 			H.assert_eq(F.c.reads, 0)
 		end
-	end)
-	H.it("a reset refusal is explicit and keeps the full rollback projection", function()
-		local F = fixture("metrics_apps")
-		F.read_safe(true)
-		local reply = F.B.on_message({ action = "reset" }, F.state, F.context)
-		H.assert_eq(reply.reset, false)
-		H.assert_eq(reply.metrics_manifest.day.app.chars, 17)
 	end)
 	H.it("typing cached refresh cannot enter the replacement page or cache", function()
 		local F = fixture("metrics_typing")

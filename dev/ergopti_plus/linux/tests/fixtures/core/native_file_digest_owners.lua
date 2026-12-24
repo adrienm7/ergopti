@@ -12,6 +12,8 @@ local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local root = assert(source:match("^(.*)/tests/fixtures/core/native_file_digest_owners%.lua$"))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local uv, ffi = require("luv"), require("ffi")
 ffi.cdef("int mkfifo(const char *pathname, unsigned int mode);")
 local Digest = require("core.fs.adapters.file_digest")
@@ -22,7 +24,7 @@ local ABC_SHA256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f200
 local checks, failures, paths, processes, writer_failures = 0, 0, {}, {}, 0
 
 local function await(predicate)
-	local deadline = uv.hrtime() + 3000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if predicate() then return true end

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/plasma_panel.py
+# apps/ergoptia/src/linux/tests/hardware/plasma_panel.py
 #
 # A StatusNotifierWatcher whose menu client caches the dbusmenu layout the way
 # KDE Plasma's importer (plasma-workspace libdbusmenuqt, DBusMenuImporter) does,

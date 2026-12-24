@@ -23,8 +23,8 @@ local Snapshot = require("diagnostics.engine.snapshot")
 local SHA = "c3005e0b9aaaabbbbccccddddeeeeffff0000111"
 local SHORT = "c3005e0b9"
 local REPO = "/home/dev/ergopti"
-local SOURCE_DIR = REPO .. "/static/ergopti_plus/linux"
-local SHARED = REPO .. "/static/ergopti_plus/_shared"
+local SOURCE_DIR = REPO .. "/apps/ergoptia/src/linux"
+local SHARED = REPO .. "/apps/ergoptia/src/_shared"
 local PACKAGE_SHARED = "/usr/lib/ergopti/_shared"
 
 

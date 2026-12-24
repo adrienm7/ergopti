@@ -39,6 +39,10 @@
 # `group` files the action under one of [editor].groups, the headings the
 # layer editor (_shared/ui/layer_editor) lists the vocabulary under, in order.
 #
+# A key of a drawn keyboard shows an action's sign over the short words of
+# layer_short.<action id>. `sign` replaces the sign its label starts with, where
+# that one is an emoji: a drawn key has one ink, and an emoji its own colours.
+#
 # `repeatable = true` means the repeat count set by repeat_count:<N> applies:
 # the LAST chord of the resolution is sent N times. `catalogue = true` means the
 # id is the same action as [sg_actions.<id>] in _shared/shortcuts/data/actions/
@@ -388,6 +392,7 @@ all = "none"
 # does not send the catalogue's Win+Up there.
 [actions.maximize]
 group = "window"
+sign = "▣"
 catalogue = true
 catalogue_divergence = ["windows"]
 repeatable = false
@@ -411,12 +416,14 @@ macos = "keystroke:ctrl+fn+ArrowRight"
 
 [actions.window_to_monitor_left]
 group = "window"
+sign = "⧈←"
 repeatable = false
 all = "keystroke:shift+meta+ArrowLeft"
 macos = "keystroke:ctrl+alt+meta+ArrowLeft"
 
 [actions.window_to_monitor_right]
 group = "window"
+sign = "⧈→"
 repeatable = false
 all = "keystroke:shift+meta+ArrowRight"
 macos = "keystroke:ctrl+alt+meta+ArrowRight"
@@ -433,30 +440,35 @@ macos = "keystroke:ctrl+alt+meta+ArrowRight"
 
 [actions.brightness_up]
 group = "media"
+sign = "☼+"
 catalogue = true
 repeatable = false
 all = "call:brightness_up"
 
 [actions.brightness_down]
 group = "media"
+sign = "☼−"
 catalogue = true
 repeatable = false
 all = "call:brightness_down"
 
 [actions.vol_up]
 group = "media"
+sign = "♪+"
 catalogue = true
 repeatable = true
 all = "keystroke:AudioVolumeUp"
 
 [actions.vol_down]
 group = "media"
+sign = "♪−"
 catalogue = true
 repeatable = true
 all = "keystroke:AudioVolumeDown"
 
 [actions.mute]
 group = "media"
+sign = "♪×"
 catalogue = true
 repeatable = false
 all = "keystroke:AudioVolumeMute"
@@ -475,6 +487,7 @@ all = "keystroke:AudioVolumeMute"
 # their desktop's own search chord as a keystroke.
 [actions.spotlight]
 group = "system"
+sign = "⌕"
 catalogue = true
 repeatable = false
 macos = "keystroke:meta+Space"

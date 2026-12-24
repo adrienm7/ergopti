@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: IsCategoryAllEnabled Full-Loop Guard
 ; DESCRIPTION:
-; Static source guard for the IsCategoryAllEnabled loop fix in Ergoptia.ahk.
+; Behaviour guard for the IsCategoryAllEnabled loop fix.
 ;
 ; ROOT CAUSE ENCODED:
 ; The original implementation only checked Categories[1], so when multiple
@@ -12,26 +12,14 @@
 ; enabling hotstrings that should have been blocked.
 ;
 ; The fix iterates over ALL categories with "for Cat in Categories" and returns
-; false as soon as any category is not gated (not enabled). This test checks that
-; the source contains "for Cat in Categories" rather than indexing with [1].
+; false as soon as any category is not gated (not enabled). This test asks it
+; about groups whose disabled category is not the first one.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
-_TICALE_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path, "UTF-8")
-}
 
-_TICALE_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
+
 
 
 ; =================================================================
@@ -41,18 +29,16 @@ _TICALE_StripLineComments(Src) {
 ; =================================================================
 
 _TICALE_LoopsAllCategories() {
-	Src := _TICALE_StripLineComments(_DriverSourceConcat())
-	Assert(Src != "", "Ergoptia.ahk must be readable")
-
-	Body := _DriverFuncBody("IsCategoryAllEnabled")
-	Assert(Body != "", "IsCategoryAllEnabled must be defined in Ergoptia.ahk")
-
-	; Must iterate ALL categories, not just index [1]
-	Assert(InStr(Body, "for Cat in Categories") > 0,
-		"IsCategoryAllEnabled must use 'for Cat in Categories' to loop over all categories, not index [1]")
-
-	; Must NOT check only the first element
-	Assert(InStr(Body, "Categories[1]") = 0,
-		"IsCategoryAllEnabled must NOT access Categories[1] — it must loop over all entries")
+	global CategoryEnabled
+	Saved := CategoryEnabled
+	CategoryEnabled := Map("Shortcuts", true, "Gestures", false, "Keystats", true)
+	try {
+		AssertTrue(IsCategoryAllEnabled(["Shortcuts", "Keystats"]), "a group of enabled categories is enabled")
+		AssertFalse(IsCategoryAllEnabled(["Shortcuts", "Gestures"]),
+			"a disabled second category must disable the group — checking only Categories[1] enabled hotstrings that should have been blocked")
+		AssertFalse(IsCategoryAllEnabled(["Shortcuts", "Keystats", "Gestures"]), "and so must a disabled last one")
+		AssertFalse(IsCategoryAllEnabled(["Gestures", "Shortcuts"]), "and a disabled first one")
+	} finally
+		CategoryEnabled := Saved
 }
 Test("ErgoptiPlus: IsCategoryAllEnabled loops over all categories (not just [1])", _TICALE_LoopsAllCategories)

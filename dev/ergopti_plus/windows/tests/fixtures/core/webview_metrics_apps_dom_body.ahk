@@ -295,7 +295,8 @@ _MAD_Eval(Script) {
 
 _MAD_Row() {
 	global _MAD
-	return _MAD_Eval('(function(){const r=[...document.querySelectorAll("#apps-tbody tr")].find(x=>x.querySelector(".app-name-cell .app-name-btn")?.textContent==='
+	; The table of the applications is drawn once its tab is open.
+	return _MAD_Eval('(function(){document.querySelector("[data-tab-of=apps]").click();const r=[...document.querySelectorAll("#apps-tbody tr")].find(x=>x.querySelector(".app-name-cell .app-name-btn")?.textContent==='
 		. JsonStringLiteral(_MAD.App) . ');return r?{name:r.querySelector(".app-name-cell").textContent,category:r.querySelector(".app-cat-cell").textContent}:null})()')
 }
 
@@ -305,7 +306,7 @@ _MAD_WaitRow(Expected := "") {
 		Row := _MAD_Row()
 		if Row is Map && (Expected == "" || InStr(Row["category"], Expected, true))
 			return Row
-		_MVSP_Require(TickElapsed(Started) < 15000, "The actual Apps document did not render its fresh expected category.")
+		_MVSP_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The actual Apps document did not render its fresh expected category.")
 		Sleep(20)
 	}
 }
@@ -325,7 +326,7 @@ _MAD_WaitWorkers(ExpectedCount) {
 		_MAD.LastWait["elapsed_ms"] := TickElapsed(Started)
 		if Count == ExpectedCount && !KLPFWorker.jobs.Has("apps")
 			return
-		_MVSP_Require(TickElapsed(Started) < 15000, "The actual detached projection did not settle with its native worker receipt.")
+		_MVSP_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The actual detached projection did not settle with its native worker receipt.")
 		Sleep(10)
 	}
 }
@@ -389,14 +390,14 @@ _MAD_RunDom(Action) {
 		_MVSP_Require(_MAD_Eval('(function(){const b=document.getElementById("btn-add-app");if(!b||!b.getClientRects().length)return false;b.click();return true})()'),
 			"The actual visible Apps button must be clicked through the DOM.")
 	} else {
-		_MVSP_Require(_MAD_Eval('(function(){document.querySelector("[data-tab-target=apps]").click();const r=[...document.querySelectorAll("#apps-tbody tr")].find(x=>x.querySelector(".app-name-cell .app-name-btn")?.textContent==='
+		_MVSP_Require(_MAD_Eval('(function(){document.querySelector("[data-tab-of=apps]").click();const r=[...document.querySelectorAll("#apps-tbody tr")].find(x=>x.querySelector(".app-name-cell .app-name-btn")?.textContent==='
 			. JsonStringLiteral(_MAD.App) . ');const c=r?.querySelector(".app-cat-cell .app-cat-btn");if(!c)return false;c.scrollIntoView({block:"center",inline:"center"});const b=c.getBoundingClientRect();if(b.width<=0||b.height<=0||b.top<0||b.bottom>innerHeight)return false;c.click();return true})()'),
 			"The actual visible category cell must emit its own edit action.")
 	}
 	Started := A_TickCount
 	while _MAD.Inputs < Before + 2 || _MAD.Entry.Has("apps_editor_request") {
 		_MAD_Check()
-		_MVSP_Require(TickElapsed(Started) < 15000, "The actual DOM action did not complete its two real owned prompts.")
+		_MVSP_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The actual DOM action did not complete its two real owned prompts.")
 		Sleep(10)
 	}
 	_MVSP_Require(_MAD.Inputs == Before + 2, "Each real action must confirm category and score exactly once.")

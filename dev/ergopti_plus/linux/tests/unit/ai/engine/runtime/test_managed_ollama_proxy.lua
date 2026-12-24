@@ -423,7 +423,7 @@ it("no origin URL and no proxy ever reach the log", function()
 	end
 end)
 
--- ========== Sign-in relay (docs/design/proxy-auth-relay.md) ==========
+-- ========== Sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md) ==========
 
 local REGISTRY_AUTHORITY = ORIGINS[1]:gsub("^https://", "") .. ":443"
 
@@ -794,7 +794,7 @@ it("retires real native handles when both observers and diagnostics throw (pac-o
 			return close
 		end
 		local function pump(done)
-			local until_ns = uv.hrtime() + 2000000000
+			local until_ns = uv.hrtime() + 60e9
 			while not done() and uv.hrtime() < until_ns do uv.run("once") end
 			assert(done(), "native close did not retire")
 		end

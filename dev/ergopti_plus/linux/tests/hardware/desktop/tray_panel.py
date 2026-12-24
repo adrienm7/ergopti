@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/desktop/tray_panel.py
+# apps/ergoptia/src/linux/tests/hardware/desktop/tray_panel.py
 #
 # A StatusNotifierWatcher that walks the tray menu the way a person does: it
 # opens each submenu of a label path (dbusmenu "opened" then AboutToShow, as

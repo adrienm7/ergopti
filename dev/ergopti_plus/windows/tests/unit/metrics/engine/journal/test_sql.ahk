@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/journal/test_sql.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/journal/test_sql.ahk
 
 ; ==============================================================================
 ; MODULE: Keystats SQL Builder Tests

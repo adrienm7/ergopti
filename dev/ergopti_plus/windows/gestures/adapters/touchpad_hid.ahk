@@ -33,7 +33,7 @@
 ; HID usage pages and usages read from a Precision Touchpad (HID Usage
 ; Tables: Generic Desktop 0x01, Digitizer 0x0D), in one table.
 global TOUCHPAD_HID := {page_desktop: 0x01, page_digitizer: 0x0D, touch_pad: 0x05,
-	x: 0x30, y: 0x31, tip_switch: 0x42, contact_id: 0x51, contact_count: 0x54}
+	x: 0x30, y: 0x31, tip_switch: 0x42, confidence: 0x47, contact_id: 0x51, contact_count: 0x54}
 
 ; The stride of HidP_GetValueCaps' array: HIDP_VALUE_CAPS is 72 bytes on both
 ; pointer sizes.
@@ -181,7 +181,7 @@ TouchpadHidReadReport(Layout, Reader, Wanted := -1) {
 		if (X = "" || Y = "")
 			continue
 		Id := Reader.Value(TOUCHPAD_HID.page_digitizer, TOUCHPAD_HID.contact_id, Link)
-		Contacts.Push({id: Id = "" ? Link : Id, x: X, y: Y, tip: Reader.Tip(Link) ? true : false})
+		Contacts.Push({id: Id = "" ? Link : Id, link: Link, x: X, y: Y, tip: Reader.Tip(Link) ? true : false})
 	}
 	return {count: Count = "" ? 0 : Count, contacts: Contacts}
 }

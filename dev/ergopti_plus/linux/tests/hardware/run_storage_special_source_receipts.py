@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_storage_special_source_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_storage_special_source_receipts.py
 #
 # Real filesystem endpoints must never block JSON Storage or be replaced on read
 # failure. Native FIFOs, symlinks, directories and Unix sockets are owned by this
 # fixture; regular-file and symlink-to-file controls use the production adapter.
 # No filesystem, storage or configuration adapter is mocked; no TOML is changed.
 
+import json
 import itertools
 import os
 import pathlib
@@ -17,7 +18,18 @@ import tomllib
 
 # The application folder under every XDG base, read from the one declaration.
 APP_DIRS = pathlib.Path(__file__).resolve().parents[3] / "_shared/core/fs/data/paths/app_dirs.toml"
-FOLDER = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))["app"]["linux_folder_name"]
+_APP_DIRS = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))
+# The folder is the application name of manifest/products.json, the field [app] names.
+FOLDER = json.loads(
+    (
+        next(
+            p
+            for p in pathlib.Path(__file__).resolve().parents
+            if (p / "manifest/products.json").is_file()
+        )
+        / "manifest/products.json"
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"][_APP_DIRS["app"]["xdg_folder_name_field"]]
 
 
 ORIGINAL = '{"preserve":"original"}'

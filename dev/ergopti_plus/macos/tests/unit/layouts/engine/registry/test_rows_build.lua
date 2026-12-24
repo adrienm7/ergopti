@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Layout Rows Build (macOS live replace)
 --- DESCRIPTION:
---- Replays the live replacement of docs/design/layout-option-emulation.md,
+--- Replays the live replacement of packages/layout/editor/docs/layout-option-emulation.md,
 --- section 3.1, against in-memory collaborators: each build is a new loose
 --- layout, accepted only once a fresh process sees it selected and the keyboard
 --- probe types its cells, after which the previous build is retired; a build
@@ -15,7 +15,7 @@ local Json = require("core.text.engine.json")
 local Build = require("layouts.engine.registry.rows_build")
 local Rows = require("layouts.engine.composer.keylayout_rows")
 
-local REGISTRY_DIR = helpers.driver_root() .. "/../../layouts/registry/"
+local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 
 local function read(path)
 	local handle = assert(io.open(path, "rb"))

@@ -51,6 +51,8 @@ package.path = driver_root .. "/?.lua;" .. driver_root .. "/?/init.lua;" .. driv
 for _, tool in ipairs({ "xdotool", "openssl" }) do
 	if os.execute("command -v " .. tool .. " >/dev/null 2>&1") ~= 0 then abort(tool .. " is missing.") end
 end
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local uv = require("luv")
 local quote = require("core.text.engine.utils_core").shell_quote
@@ -136,7 +138,8 @@ local function run()
 	check(row.action() == true, "the row starts the Encryptor child")
 	local data_home = require("settings.engine.paths").data_home()
 	local entry = read_file(data_home .. "/applications/ergopti-encryptor.desktop") or ""
-	local launcher = data_home .. "/ergopti/apps/ergopti-encryptor.sh"
+	local launcher = data_home .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+		.. "/apps/ergopti-encryptor.sh"
 	check(entry:find("MimeType=application/octet-stream;", 1, true) ~= nil
 		and entry:find(launcher, 1, true) ~= nil, "the desktop entry is written and runs the launcher")
 

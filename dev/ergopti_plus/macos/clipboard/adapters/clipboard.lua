@@ -4,7 +4,7 @@
 --- MODULE: Clipboard Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the Clipboard port contract defined in
---- static/ergopti_plus/_shared/core/ports/Clipboard.spec.js. Wraps hs.pasteboard behind
+--- apps/ergoptia/src/_shared/core/ports/Clipboard.spec.js. Wraps hs.pasteboard behind
 --- four canonical methods (read, write, save, restore) so domain modules can
 --- interact with the system clipboard without coupling to hs APIs.
 ---
@@ -116,7 +116,9 @@ end
 -- Paste) read to leave an item out of their history: transient, since the
 -- driver restores the user's clipboard right after the paste, and concealed,
 -- since an expansion or an LLM answer may hold private text.
-M.TRANSIENT_TYPES = { "org.nspasteboard.TransientType", "org.nspasteboard.ConcealedType" }
+-- The marker a password manager (1Password, Bitwarden, KeePassXC) puts on a copied secret.
+local CONCEALED_TYPE = "org.nspasteboard.ConcealedType"
+local TRANSIENT_TYPES = { "org.nspasteboard.TransientType", CONCEALED_TYPE }
 
 --- Adds the transient markers to the payload the caller has just written. The
 --- add form keeps the payload and the change count; NSPasteboard refuses it
@@ -124,7 +126,7 @@ M.TRANSIENT_TYPES = { "org.nspasteboard.TransientType", "org.nspasteboard.Concea
 --- a user's copy. A refusal leaves the paste valid, only visible to managers.
 --- @return boolean marked True when every marker was added.
 function M.mark_transient()
-	for _, uti in ipairs(M.TRANSIENT_TYPES) do
+	for _, uti in ipairs(TRANSIENT_TYPES) do
 		local ok, added = pcall(hs.pasteboard.writeDataForUTI, uti, "", true)
 		if not ok or added ~= true then
 			Logger.warn(LOG, "Transient pasteboard marker %s was not added (%s).", uti, tostring(added))
@@ -142,6 +144,37 @@ function M.write_transient(text, receipt)
 	local written, returned = M.write(text, receipt)
 	if written == true then M.mark_transient() end
 	return written, returned
+end
+
+--- Whether the pasteboard carries one of the nspasteboard.org markers.
+--- @return boolean|nil concealed Nil when its types cannot be read.
+local function concealed()
+	-- One type list per pasteboard item.
+	local ok, items = pcall(function() return hs.pasteboard.allContentTypes() end)
+	if not ok or type(items) ~= "table" then return nil end
+	for _, types in ipairs(items) do
+		for _, uti in ipairs(types) do
+			for _, marker in ipairs(TRANSIENT_TYPES) do
+				if uti == marker then return true end
+			end
+		end
+	end
+	return false
+end
+
+--- Reads the clipboard to show it to the user, never a password manager's.
+--- The types are checked before the text, so a secret is never read, and again
+--- after it, since another application may have copied in between.
+--- @return string|nil text
+--- @return string|nil reason "empty", "concealed" or "unreadable".
+function M.read_for_display()
+	local before = concealed()
+	if before ~= false then return nil, before and "concealed" or "unreadable" end
+	local text = M.read()
+	local after = concealed()
+	if after ~= false then return nil, after and "concealed" or "unreadable" end
+	if text == nil or text == "" then return nil, "empty" end
+	return text
 end
 
 --- Saves ALL current clipboard data (all pasteboard types: text, images, files, etc.).

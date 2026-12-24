@@ -11,8 +11,11 @@
 ; State is saved to ``wrap_symbols.toml`` in the shared config directory
 ; (_ConfigDir). Format:
 ;
-;   [disabled]
-;   chars = "(,*,[,..."     ; comma-separated opening symbols that are off
+;   [[disabled]]
+;   char = "("               ; one opening symbol the user switched off
+;
+;   [[enabled]]
+;   char = "-"               ; one symbol the catalogue ships off, switched on
 ;
 ;   [[custom]]
 ;   left  = "«"
@@ -29,7 +32,7 @@
 
 ; ----------------------------- Built-in catalogue ----------------------------
 ; The canonical catalogue + its grouping live in the SHARED single source of
-; truth: ``static/ergopti_plus/_shared/wrap_symbols.json`` (the same file the
+; truth: ``apps/ergoptia/src/_shared/wrap_symbols.json`` (the same file the
 ; macOS driver reads). It is loaded once by _WS_LoadBuiltinCatalogue() into the
 ; two globals below — NEVER hardcode the list or its order here.
 ;   _WS_BUILTIN_PAIRS  — flat array of Map("left", …, "right", …), used to build
@@ -38,15 +41,25 @@
 ;                        tray menu renders each group as a NAMED nested sub-submenu.
 global _WS_BUILTIN_PAIRS  := []
 global _WS_BUILTIN_GROUPS := []
+; Opening symbol -> true for every catalogue pair of a group whose
+; "default_enabled" is not true: it wraps only once the user checks it.
+global _WS_DEFAULT_OFF    := Map()
+; Opening symbol -> true for every catalogue pair whose menu label carries its
+; code point ("show_codepoint": true): the dashes look alike.
+global _WS_SHOW_CODEPOINT := Map()
+; The most symbols a group title samples, and what separates them from the
+; group name; the macOS and Linux rule is WrapPair.group_sample.
+global _WS_GROUP_SAMPLE_SYMBOLS := 8
+global _WS_GROUP_SAMPLE_SEPARATOR := "  "
 
 ; Emergency-only fallback used when the shared JSON cannot be read/parsed. Kept
 ; intentionally minimal (the ASCII brackets + straight quotes) so a transient
 ; I/O failure still leaves basic wrapping usable; the real catalogue is the JSON.
 global _WS_FALLBACK_GROUPS := [
-		Map("i18n", "menu.shortcuts.wrap_group_brackets", "pairs",
+		Map("i18n", "menu.shortcuts.wrap_group_delimiters", "default_enabled", 1, "pairs",
 				[ Map("left", "(", "right", ")"), Map("left", "[", "right", "]"),
 					Map("left", "{", "right", "}"), Map("left", "<", "right", ">") ]),
-		Map("i18n", "menu.shortcuts.wrap_group_quotes", "pairs",
+		Map("i18n", "menu.shortcuts.wrap_group_quotes", "default_enabled", 1, "pairs",
 				[ Map("left", Chr(0x22), "right", Chr(0x22)), Map("left", "'", "right", "'") ]),
 ]
 
@@ -55,7 +68,9 @@ global _WS_FALLBACK_GROUPS := [
 ; Absolute path of the TOML persistence file (set by WrapSymbols_Init).
 global _WS_Config_Path := ""
 
-; Map of opening-symbol -> true for every symbol the user has disabled.
+; Map of opening-symbol -> the user's override of the catalogue default: true
+; for a symbol switched off, false for a default-off symbol switched on. A
+; symbol absent from the map follows the catalogue (_WS_DEFAULT_OFF).
 global _WS_Disabled := Map()
 
 ; Array of Map("left", …, "right", …) for user-added custom pairs.
@@ -119,7 +134,7 @@ WrapSymbols_Init(ConfigDir) {
 		_WS_ACTIVE_PAIRS := CandidateActive
 		_WS_StateEpoch += 1
 	} finally Critical(PreviousCritical)
-	try LoggerInfo("WrapSymbols", "Initialized ({1} active pair(s), {2} built-in group(s), {3} disabled).",
+	try LoggerInfo("WrapSymbols", "Initialized ({1} active pair(s), {2} built-in group(s), {3} override(s)).",
 		_WS_ACTIVE_PAIRS.Count, _WS_BUILTIN_GROUPS.Length, _WS_Disabled.Count)
 	return 1
 }
@@ -129,9 +144,11 @@ WrapSymbols_Init(ConfigDir) {
 ; and the flattened _WS_BUILTIN_PAIRS. Falls back to _WS_FALLBACK_GROUPS on any
 ; read/parse failure so wrapping degrades gracefully rather than vanishing.
 _WS_LoadBuiltinCatalogue() {
-		global _SharedDir, _WS_BUILTIN_PAIRS, _WS_BUILTIN_GROUPS, _WS_FALLBACK_GROUPS
+		global _SharedDir, _WS_BUILTIN_PAIRS, _WS_BUILTIN_GROUPS, _WS_FALLBACK_GROUPS, _WS_DEFAULT_OFF, _WS_SHOW_CODEPOINT
 		_WS_BUILTIN_PAIRS  := []
 		_WS_BUILTIN_GROUPS := []
+		_WS_DEFAULT_OFF    := Map()
+		_WS_SHOW_CODEPOINT := Map()
 
 		FilePath := _SharedDir . "\keyboard\data\wrap_symbols\wrap_symbols.json"
 		Groups := ""
@@ -157,6 +174,8 @@ _WS_LoadBuiltinCatalogue() {
 		; A catastrophic parse that yielded nothing must still leave wrapping usable.
 		if (_WS_BUILTIN_PAIRS.Length == 0) {
 				_WS_BUILTIN_GROUPS := []
+				_WS_DEFAULT_OFF := Map()
+				_WS_SHOW_CODEPOINT := Map()
 				_WS_IngestGroups(_WS_FALLBACK_GROUPS)
 		}
 		try LoggerDebug("WrapSymbols", "Built-in catalogue loaded ({1} pair(s) in {2} group(s)).",
@@ -167,11 +186,15 @@ _WS_LoadBuiltinCatalogue() {
 ; Map("i18n", key, "pairs", [Map("left", …, "right", …), …])) into the runtime
 ; _WS_BUILTIN_GROUPS / _WS_BUILTIN_PAIRS structures. Skips malformed entries.
 _WS_IngestGroups(Groups) {
-		global _WS_BUILTIN_PAIRS, _WS_BUILTIN_GROUPS
+		global _WS_BUILTIN_PAIRS, _WS_BUILTIN_GROUPS, _WS_DEFAULT_OFF, _WS_SHOW_CODEPOINT
 		for Group in Groups {
 				if !(Group is Map) or !Group.Has("pairs") or !(Group["pairs"] is Array)
 						continue
 				I18nKey := (Group.Has("i18n") and Group["i18n"] is String) ? Group["i18n"] : ""
+				; The catalogue declares the default once per group: only true (JsonParse
+				; decodes it to 1) switches its pairs on by default.
+				DefaultOn := Group.Has("default_enabled") && (Group["default_enabled"] is Integer)
+						&& Group["default_enabled"] == 1
 				GroupPairs := []
 				for P in Group["pairs"] {
 						if !(P is Map) or !P.Has("left") or !P.Has("right")
@@ -179,6 +202,11 @@ _WS_IngestGroups(Groups) {
 						Pair := Map("left", P["left"], "right", P["right"])
 						GroupPairs.Push(Pair)
 						_WS_BUILTIN_PAIRS.Push(Pair)
+						if !DefaultOn
+							_WS_DEFAULT_OFF[P["left"]] := true
+						if P.Has("show_codepoint") && (P["show_codepoint"] is Integer)
+								&& P["show_codepoint"] == 1
+							_WS_SHOW_CODEPOINT[P["left"]] := true
 				}
 				if (GroupPairs.Length > 0)
 						_WS_BUILTIN_GROUPS.Push(Map("i18n", I18nKey, "pairs", GroupPairs))
@@ -256,13 +284,27 @@ WrapSymbols_Reset(WriterFn := 0, ReplaceFn := 0, DeleteFn := 0) {
 		WriterFn, ReplaceFn, DeleteFn)
 }
 
-; Whether a custom wrap symbol is exactly one Unicode scalar. A supplementary
-; scalar is two UTF-16 units, so StrLen would refuse the emoji and math
-; letters macOS and Linux accept; an orphan surrogate is still refused.
+; Whether a custom wrap symbol is exactly one user-perceived character, as on
+; macOS and Linux (_shared/keyboard/engine/wrap_symbol_input.lua): an emoji with
+; its skin tone, a flag or a letter with combining accents is one, counted by
+; the shared caret-step rule (_TextCaretSteps). An orphan surrogate and a
+; control character are refused.
 ; @param Text any The candidate symbol.
 ; @return bool
 WrapSymbols_IsSingleSymbol(Text) {
-	return Text is String && _TextCodepointLength(Text) == 1 && Text == _TextCompleteTailScalar(Text)
+	return Text is String && Text != "" && NativeTextIsWellFormedUtf16(StrPtr(Text), StrLen(Text))
+		&& !RegExMatch(Text, "[\x{0}-\x{1F}\x{7F}-\x{9F}]") && _TextCaretSteps(Text) == 1
+}
+
+; Whether a wrap-symbol dialog may accept its field: one symbol, or nothing
+; when the dialog asks for the optional closing symbol (empty is symmetric).
+; @param Text any The field's text.
+; @param AllowEmpty bool Whether an empty field is accepted.
+; @return bool
+WrapSymbols_AcceptsInput(Text, AllowEmpty) {
+	if AllowEmpty && Text == ""
+		return true
+	return WrapSymbols_IsSingleSymbol(Text)
 }
 
 ; Add a custom symbol pair, then persist + rebuild.
@@ -290,10 +332,79 @@ WrapSymbols_RemoveCustom(Idx, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0) {
 		WriterFn, ReplaceFn, DeleteFn)
 }
 
-; Returns true if the given opening symbol is currently enabled (not disabled).
+; Returns true if the given opening symbol currently wraps: the user's choice,
+; else the catalogue default. A symbol outside the catalogue is never
+; configurable here, so it stays enabled.
 WrapSymbols_IsEnabled(OpenChar) {
 		global _WS_Disabled
-		return !_WS_Disabled.Has(OpenChar)
+		return _WS_StateEnabled(_WS_Disabled, OpenChar)
+}
+
+; How many symbols wrap a selection now: the catalogue symbols switched on plus
+; every user-added custom pair (a custom pair has no off state). It is the
+; count « ↳ Symboles encadrant la sélection (n) » shows, so it ticks exactly
+; what the wrap-symbol submenu ticks.
+; @return Integer
+WrapSymbols_EnabledCount() {
+	global _WS_BUILTIN_GROUPS, _WS_Custom
+	Count := 0
+	for _, Group in _WS_BUILTIN_GROUPS {
+		for _, Pair in Group["pairs"] {
+			if WrapSymbols_IsEnabled(Pair["left"])
+				Count += 1
+		}
+	}
+	return Count + _WS_Custom.Length
+}
+
+; The menu title of a catalogue group: its translated name, then sample symbols
+; generated from its own pairs (whole pairs in catalogue order, each delimiter
+; trimmed, a symmetric pair shown once, up to _WS_GROUP_SAMPLE_SYMBOLS).
+; @param Name string The translated group name.
+; @param Pairs Array The group's pair Maps.
+; @return string
+WrapSymbols_GroupLabel(Name, Pairs) {
+	global _WS_GROUP_SAMPLE_SYMBOLS, _WS_GROUP_SAMPLE_SEPARATOR
+	Symbols := []
+	for Pair in Pairs {
+		Left := Trim(Pair["left"], " `t`r`n"), Right := Trim(Pair["right"], " `t`r`n")
+		PairSymbols := (Left == Right) ? [Left] : [Left, Right]
+		if (Symbols.Length + PairSymbols.Length > _WS_GROUP_SAMPLE_SYMBOLS)
+			break
+		for Symbol in PairSymbols
+			Symbols.Push(Symbol)
+	}
+	if (Symbols.Length == 0)
+		return Name
+	Sample := ""
+	for Index, Symbol in Symbols
+		Sample .= (Index > 1 ? " " : "") . Symbol
+	return Name . _WS_GROUP_SAMPLE_SEPARATOR . Sample
+}
+
+; Whether the menu label of a catalogue symbol carries its code point.
+WrapSymbols_ShowsCodepoint(OpenChar) {
+	global _WS_SHOW_CODEPOINT
+	return _WS_SHOW_CODEPOINT.Has(OpenChar)
+}
+
+; Whether OpenChar wraps under one (live or detached) override map.
+_WS_StateEnabled(Disabled, OpenChar) {
+	global _WS_DEFAULT_OFF
+	if Disabled.Has(OpenChar)
+		return !Disabled[OpenChar]
+	return !_WS_DEFAULT_OFF.Has(OpenChar)
+}
+
+; Record a wanted posture in one detached override map. A posture equal to the
+; catalogue default drops the override, so « restore » leaves nothing behind.
+_WS_SetEnabled(Disabled, OpenChar, Enable) {
+	global _WS_DEFAULT_OFF
+	if (Enable == !_WS_DEFAULT_OFF.Has(OpenChar)) {
+		if Disabled.Has(OpenChar)
+			Disabled.Delete(OpenChar)
+	} else
+		Disabled[OpenChar] := !Enable
 }
 
 ; Build an unpublished active-pairs projection from detached candidates.
@@ -324,7 +435,7 @@ _WS_BuildActivePairs(Disabled, Custom) {
 		R := Pair["right"]
 		if !(L is String) || !(R is String)
 			return false
-		if !Disabled.Has(L) {
+		if _WS_StateEnabled(Disabled, L) {
 			Active[L] := Pair
 			if (R != L)
 				Active[R] := Pair
@@ -362,36 +473,32 @@ _WS_CloneCustom(Custom) {
 }
 
 _WS_BuildToggleCandidate(OpenChar, Disabled, Custom) {
-	if Disabled.Has(OpenChar)
-		Disabled.Delete(OpenChar)
-	else
-		Disabled[OpenChar] := true
+	_WS_SetEnabled(Disabled, OpenChar, !_WS_StateEnabled(Disabled, OpenChar))
 	return 1
 }
 
 _WS_BuildManyCandidate(OpenChars, Enable, Disabled, Custom) {
-	for Ch in OpenChars {
-		if Enable {
-			if Disabled.Has(Ch)
-				Disabled.Delete(Ch)
-		} else
-			Disabled[Ch] := true
-	}
+	for Ch in OpenChars
+		_WS_SetEnabled(Disabled, Ch, Enable)
 	return 1
 }
 
 _WS_BuildEnableAllCandidate(Disabled, Custom) {
-	Disabled.Clear()
-	return 1
+	return _WS_BuildEveryCandidate(true, Disabled)
 }
 
 _WS_BuildDisableAllCandidate(Disabled, Custom) {
+	return _WS_BuildEveryCandidate(false, Disabled)
+}
+
+; Give every built-in symbol one posture, default-off pairs included.
+_WS_BuildEveryCandidate(Enable, Disabled) {
 	global _WS_BUILTIN_PAIRS
 	Disabled.Clear()
 	for Pair in _WS_BUILTIN_PAIRS {
 		if !(Pair is Map) || !Pair.Has("left")
 			return false
-		Disabled[Pair["left"]] := true
+		_WS_SetEnabled(Disabled, Pair["left"], Enable)
 	}
 	return 1
 }
@@ -501,10 +608,10 @@ _WS_SerializeCandidate(Disabled, Custom) {
 	if !(Disabled is Map) || !(Custom is Array)
 		return false
 	Lines := "; wrap_symbols.toml — auto-generated by Ergoptia`n"
-	for Ch in Disabled {
-		if !(Ch is String) || Ch == ""
+	for Ch, Off in Disabled {
+		if !(Ch is String) || Ch == "" || !(Off is Integer)
 			return false
-		Lines .= "`n[[disabled]]`n"
+		Lines .= Off ? "`n[[disabled]]`n" : "`n[[enabled]]`n"
 		Lines .= "char = `"" . _WS_EscapeToml(Ch) . "`"`n"
 	}
 	for Pair in Custom {
@@ -630,6 +737,18 @@ _WS_ProjectDisabled(Entry, Disabled) {
 	}
 }
 
+_WS_ProjectEnabled(Entry, Disabled) {
+	if !(Entry is Map) || !Entry.Has("char")
+		throw ValueError("An enabled wrap-symbol entry must be a table with a char.")
+	Character := Entry["char"]
+	if !(Character is String) || Character == ""
+		throw ValueError("An enabled wrap symbol must be nonempty text.")
+	; A symbol both disabled and enabled is contradictory source, never a guess.
+	if Disabled.Has(Character)
+		throw ValueError("A wrap symbol is listed both disabled and enabled.")
+	Disabled[Character] := false
+}
+
 _WS_ProjectCustom(Entry, Custom) {
 	if !(Entry is Map)
 		throw ValueError("A custom wrap-symbol entry must be a table.")
@@ -719,6 +838,14 @@ _WS_Load() {
 			} else
 				throw ValueError("The disabled wrap-symbol source has an unsupported shape.")
 		}
+		; Older builds ignore this root: a default-off symbol switched on there
+		; simply follows its default again.
+		if Document.Has("enabled") {
+			if !(Document["enabled"] is Array)
+				throw ValueError("Enabled wrap symbols require a table array.")
+			for Entry in Document["enabled"]
+				_WS_ProjectEnabled(Entry, Disabled)
+		}
 		if Document.Has("custom") {
 			if !(Document["custom"] is Array)
 				throw ValueError("Custom wrap symbols require a table array.")
@@ -727,7 +854,7 @@ _WS_Load() {
 		}
 		_WS_Disabled := Disabled, _WS_Custom := Custom
 		_WS_BindSourceReceipt(Custom, Disabled, _WS_Config_Path, Source)
-		try LoggerDebug("WrapSymbols", "Loaded: {1} disabled, {2} custom.", _WS_Disabled.Count, _WS_Custom.Length)
+		try LoggerDebug("WrapSymbols", "Loaded: {1} override(s), {2} custom.", _WS_Disabled.Count, _WS_Custom.Length)
 	} catch as Err {
 		; Only Init may clear this latch. Never serialize an incomplete view.
 		_WS_LoadFailed := true

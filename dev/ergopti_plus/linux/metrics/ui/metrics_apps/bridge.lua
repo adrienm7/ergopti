@@ -88,22 +88,12 @@ local function handle(payload, state, request)
 		return _build_initial_payload(state, action == "ready")
 	end
 
-	-- These four are not sent by the shared page today. They are kept because
-	-- each calls a keystats function that exists and does what its name says,
-	-- and because the bridge is also the daemon's programmatic entry point —
-	-- unlike `app_detail`, which was removed: it called `get_app_detail`, a
+	-- Not sent by the shared page today. Kept because the bridge is also the
+	-- daemon's programmatic entry point and export_json does what its name says
+	-- — unlike `app_detail`, which was removed: it called `get_app_detail`, a
 	-- function that has never existed on this driver, behind a
 	-- `type(…) == "function"` guard that turned the missing function into a
-	-- silent nil. The guard read as defensive while making the branch
-	-- permanently unreachable and wrong.
-	if action == "reset" then
-		return request.reset_session(function(success)
-			local reply = _build_initial_payload(state, true)
-			if reply then reply.reset = success end
-			return reply
-		end)
-	end
-
+	-- silent nil.
 	if action == "export" then
 		if state.keystats and type(state.keystats.export_json) == "function" then
 			local ok, json = pcall(state.keystats.export_json)
@@ -111,20 +101,6 @@ local function handle(payload, state, request)
 			return with_payload({ exported = exported, json = exported and json or nil })
 		end
 		return with_payload({ exported = false })
-	end
-
-	if action == "pause" or action == "resume" then
-		local stats = state.keystats
-		local operation = stats and (action == "pause" and stats.suspend_collection or stats.resume_collection)
-		if type(operation) ~= "function" or type(stats.is_collection_suspended) ~= "function"
-			or type(stats.is_suppressed) ~= "function" then return with_payload({ supported = false }) end
-		local called, accepted = pcall(operation)
-		if not called or accepted == false or not request.valid() then return with_payload({ supported = false }) end
-		local read_pause, suspended = pcall(stats.is_collection_suspended)
-		local read_secure, secure = pcall(stats.is_suppressed)
-		if not read_pause or not read_secure or type(suspended) ~= "boolean" or type(secure) ~= "boolean"
-			or suspended ~= (action == "pause") then return with_payload({ supported = false }) end
-		return with_payload({ suspended = suspended, suppressed = suspended or secure })
 	end
 
 	-- The category editor. This is the one control on the page that writes
@@ -198,8 +174,8 @@ function M.on_message(payload, state, context)
 		payload = { action = payload.action, app = payload.app, cat = payload.cat, score = payload.score }
 	end
 	local action = type(payload) == "table" and payload.action or payload
-	if action ~= "ready" and action ~= "refresh" and action ~= "reset" and action ~= "export"
-		and action ~= "pause" and action ~= "resume" and action ~= "edit" and action ~= "pick" then return nil end
+	if action ~= "ready" and action ~= "refresh" and action ~= "export"
+		and action ~= "edit" and action ~= "pick" then return nil end
 	local read = action == "ready" or action == "refresh" or action == "pick" or action == "export"
 	return Requests.run(state, context, function(request) return handle(payload, state, request) end, not read)
 end

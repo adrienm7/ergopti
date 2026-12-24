@@ -28,17 +28,23 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local Renderer = require("core.ui.adapters.graphics_renderer")
 local Scheduler = require("core.events.timer_scheduler")
-local Shell = require("core.process.adapters.shell_runner")
+local PlacementFrames = require("core.ui.ui.tooltip.placement_frames")
+local Prewarm = require("core.ui.ui.tooltip.prewarm")
 local DisplayServer = require("core.ui.engine.display_server")
 local HexColor = require("core.ui.engine.color_hex")
 local Timings = require("core.timing.engine.timings")
+local Caret = require("core.ui.engine.tooltip.caret")
+local DrawThrottle = require("core.ui.engine.tooltip.draw_throttle")
+local Monotonic = require("core.logger.engine.monotonic")
+local AtspiFocus = require("platform.focus.atspi_focus")
+local AtspiCaret = require("platform.focus.atspi_caret")
 
 local LOG = "core.ui.ui.tooltip.preview"
 
--- The preview draws at most once per this window while typing, as on Windows
--- and macOS. Drawing on every character ran the anchor lookup (xdotool, gdbus:
--- child processes) and the cairo draw inside the keystroke's own handling.
-local RENDER_THROTTLE_SEC = Timings.ms("tooltip", "preview_render_throttle_ms") / 1000
+-- The first preview is drawn at once, then at most one per this window while
+-- typing, as on Windows and macOS (core/ui/engine/tooltip/draw_throttle.lua).
+-- Never inside the keystroke's own handling: an anchor lookup and a cairo draw.
+local RENDER_THROTTLE_MS = Timings.ms("tooltip", "preview_render_throttle_ms")
 
 -- How many candidates a preview shows. Beyond this the panel is taller than it
 -- is useful and covers the text it annotates.
@@ -100,10 +106,12 @@ local _showing_opts = nil
 -- it can be drawn again alone.
 local _on_hidden = nil
 local _on_render_failed = nil
--- The newest requested preview and the armed throttle window that will draw
--- it. A request inside the window replaces the pending one; the timer stays.
+-- The newest requested preview and the armed timer that will draw it. A request
+-- while it is armed replaces the pending one; the timer stays.
 local _pending = nil
 local _pending_timer = nil
+-- When the preview was last drawn: the throttle window runs from there.
+local _last_draw_ms = nil
 local _enabled = {
 	star = true,
 	autocorrect = true,
@@ -159,26 +167,66 @@ end
 
 --- The screen geometry to clamp inside.
 ---
---- xdotool under X11; under Wayland there is no portable way to ask, so the
---- fallback is used and stated rather than guessed at per compositor.
+--- Under Wayland there is no portable way to ask, so the fallback is used and
+--- stated rather than guessed at per compositor.
 --- @return table { x, y, w, h }
 function M.screen_frame()
-	if DisplayServer.is_x11() then
-		local out = Shell.exec_line("xdotool getdisplaygeometry 2>/dev/null")
-		local w, h = tostring(out or ""):match("^(%d+)%s+(%d+)$")
-		if w and h then
-			return { x = 0, y = 0, w = tonumber(w), h = tonumber(h) }
-		end
+	return PlacementFrames.screen() or FALLBACK_SCREEN
+end
+
+-- The rung the last anchor came from, so a fall from the caret to a coarser
+-- rung is logged once when it happens rather than on every render.
+local _anchor_rung = nil
+
+--- Logs the rung that placed the preview when it changes.
+--- @param rung string "caret", "window" or "screen".
+local function note_anchor_rung(rung)
+	if rung == _anchor_rung then return end
+	_anchor_rung = rung
+	if rung == "caret" then
+		Logger.debug(LOG, "Preview placed at the focused field's caret (AT-SPI).")
+	else
+		Logger.info(LOG, "No caret rectangle for the focused field; the preview is placed by the %s.", rung)
 	end
-	return FALLBACK_SCREEN
+end
+
+--- The caret rung: the focused field's caret as the resident AT-SPI worker last
+--- read it, from memory. X11 only: Wayland gives an application no coordinates
+--- outside its own window, so a toolkit's "screen" extents are window-relative.
+--- @return table|nil anchor
+local function caret_anchor()
+	if not DisplayServer.is_x11() then return nil end
+	local caret = AtspiCaret.cached(AtspiFocus.cached_snapshot())
+	local max_height = _style and _style.positioning.max_caret_height or nil
+	if caret and max_height and Caret.is_plausible(caret, nil, max_height) then
+		return { type = "caret", x = caret.x, y = caret.y, h = caret.h }
+	end
+	return nil
+end
+
+--- Moves the bubble on screen, the hotstring rows or the AI ones, to the caret
+--- once it moved. Called by the event loop after its keys, never by a key.
+--- @return boolean moved
+function M.follow_caret()
+	if not M.render_ready() or not Renderer.is_visible() then return false end
+	local anchor = caret_anchor()
+	if not anchor then return false end
+	if Renderer.move(anchor) ~= true then return false end
+	note_anchor_rung("caret")
+	-- A redraw of these rows alone (M.redraw) keeps the followed place.
+	if _showing_opts then _showing_opts.anchor = anchor end
+	return true
 end
 
 --- Resolves where the caret is, as well as this session can.
 ---
 --- A cascade, and every rung is weaker than the one above:
----   1. AT-SPI2 — the accessibility bus. The only interface that reports a real
----      caret position, and it is off by default on several desktops, so it is
----      tried and not relied on.
+---   1. the caret — the AT-SPI focus worker reads the focused field's caret
+---      rectangle on each "object:text-caret-moved" event, so this rung costs no
+---      D-Bus call on the render path and follows the caret as it moves. X11
+---      only: under Wayland a toolkit does not know where its window is, so its
+---      "screen" extents are window-relative and would place the tooltip in the
+---      wrong place.
 ---   2. the focused window's frame — no caret, but the right window. The
 ---      tooltip goes at the bottom of it, inset, which is where a status line
 ---      would be.
@@ -188,39 +236,27 @@ end
 --- window geometry to another process, by design.
 --- @return table|nil anchor
 function M.resolve_anchor()
-	-- 1. AT-SPI2. GetTextAtOffset on the focused accessible would give the caret
-	-- rectangle; asking costs a D-Bus round trip, so it is only attempted when
-	-- the bus is actually there.
-	if Shell.has_command("gdbus") then
-		local out = Shell.exec_line(
-			"gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus "
-			.. "--method org.a11y.Bus.GetAddress 2>/dev/null")
-		if out and out ~= "" and not out:find("Error", 1, true) then
-			-- The bus exists. A full caret query needs an AT-SPI client binding
-			-- rather than a one-shot call, so this rung reports only that the
-			-- capability is present; the window rung below still runs.
-			Logger.debug(LOG, "AT-SPI2 bus present; caret geometry not queried through gdbus alone.")
-		end
+	-- 1. The focused field's caret, as the resident AT-SPI worker last read it.
+	local caret = caret_anchor()
+	if caret then
+		note_anchor_rung("caret")
+		return caret
 	end
 
 	-- 2. The focused window's frame, X11 only.
-	if DisplayServer.is_x11() then
-		local geometry = Shell.exec("xdotool getactivewindow getwindowgeometry --shell 2>/dev/null")
-		local x = tonumber(geometry:match("X=(%-?%d+)"))
-		local y = tonumber(geometry:match("Y=(%-?%d+)"))
-		local w = tonumber(geometry:match("WIDTH=(%d+)"))
-		local h = tonumber(geometry:match("HEIGHT=(%d+)"))
-		if x and y and w and h then
-			return {
-				type = "window",
-				x = x + w / 2,
-				y = y + h - (_style and _style.positioning.window_bottom_inset or 0),
-				h = 0,
-			}
-		end
+	local frame = PlacementFrames.focused_window()
+	if frame then
+		note_anchor_rung("window")
+		return {
+			type = "window",
+			x = frame.x + frame.w / 2,
+			y = frame.y + frame.h - (_style and _style.positioning.window_bottom_inset or 0),
+			h = 0,
+		}
 	end
 
 	-- 3. Nothing. The layout module centres on the screen for a nil anchor.
+	note_anchor_rung("screen")
 	return nil
 end
 
@@ -606,12 +642,13 @@ function M.show(candidates, kind)
 	return drawn
 end
 
---- Draws the newest requested preview once its throttle window closes.
+--- Draws the newest requested preview, now that its timer fired.
 local function flush_pending()
 	_pending_timer = nil
 	local request = _pending
 	_pending = nil
 	if not request then return end
+	_last_draw_ms = Monotonic.now_ms()
 	if M.show(request.candidates, request.kind) ~= true then return end
 	if request.on_drawn then
 		local ok, err = pcall(request.on_drawn, request.candidates)
@@ -619,9 +656,9 @@ local function flush_pending()
 	end
 end
 
---- Requests a preview from the keyboard path. The first request arms one draw
---- [tooltip] preview_render_throttle_ms later; a request inside that window
---- only replaces what it draws. The rows on screen stay until that draw
+--- Requests a preview from the keyboard path. It is drawn on the loop's next
+--- turn, or [tooltip] preview_render_throttle_ms after the last draw when that is
+--- later; a request made meanwhile only replaces what that draw shows. The rows on screen stay until that draw
 --- replaces them, so a word being typed never hides and re-shows the bubble.
 --- A request with nothing to show hides the preview at once.
 --- @param candidates table Array of { trigger, replacement, group, fires }.
@@ -637,7 +674,8 @@ function M.request(candidates, kind, on_drawn)
 	end
 	_pending = { candidates = candidates, kind = kind, on_drawn = on_drawn }
 	if _pending_timer then return true end
-	local called, handle = pcall(Scheduler.after, RENDER_THROTTLE_SEC, flush_pending)
+	local called, handle = pcall(Scheduler.after,
+		DrawThrottle.wait_ms(Monotonic.now_ms(), _last_draw_ms, RENDER_THROTTLE_MS) / 1000, flush_pending)
 	if not called or type(handle) ~= "table" or handle.armed ~= true then
 		Logger.error(LOG, "Preview draw could not be scheduled: %s", tostring(handle))
 		_pending = nil
@@ -645,6 +683,18 @@ function M.request(candidates, kind, on_drawn)
 		return false
 	end
 	_pending_timer = handle
+	return true
+end
+
+--- Does the first preview's one-time work while nobody types (tooltip/prewarm.lua).
+--- @return boolean started False with every preview off or nothing to draw with.
+function M.prewarm()
+	if not _style or not (_enabled.star or _enabled.autocorrect or _enabled.ai) then return false end
+	if not Renderer.is_available() then return false end
+	Prewarm.start({
+		function() Renderer.paint_offscreen(Prewarm.ROWS, { style = _style }) end,
+		Renderer.realize_window,
+	})
 	return true
 end
 

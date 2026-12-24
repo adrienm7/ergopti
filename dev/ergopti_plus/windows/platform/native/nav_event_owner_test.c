@@ -1,4 +1,4 @@
-// static/ergopti_plus/windows/platform/native/nav_event_owner_test.c
+// apps/ergoptia/src/windows/platform/native/nav_event_owner_test.c
 /**
  * @file nav_event_owner_test.c
  * @brief Deterministic regression tests for the native navigation owner.

@@ -4,9 +4,9 @@
 --- MODULE: Storage Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the Storage port contract defined in
---- static/ergopti_plus/_shared/core/ports/Storage.spec.js. Provides a key-value
+--- apps/ergoptia/src/_shared/core/ports/Storage.spec.js. Provides a key-value
 --- persistent store backed by a JSON file under XDG_CONFIG_HOME
---- (~/.config/ergopti/storage.json) so settings survive daemon restarts
+--- (~/.config/<app folder>/storage.json) so settings survive daemon restarts
 --- and reboots without depending on D-Bus or gconf.
 ---
 --- FEATURES & RATIONALE:
@@ -117,6 +117,7 @@ local function owned_logical_key(key) return type(key) == "string" and key ~= ""
 local Owned = require("core.fs.engine.storage_owned")
 local NativePath = require("core.fs.engine.native_path")
 local TableUtil = require("core.text.engine.table_util")
+local SystemCommands = require("core.process.engine.system_commands")
 local _owned = Owned.new({
 	name = "core.fs.adapters.storage", module = M, logical_key = owned_logical_key, logger = Logger, log = LOG,
 	-- An ordinary commit in flight, or its unsettled debt, refuses owned work;
@@ -268,7 +269,7 @@ end
 --- @param directory string Captured destination's parent directory.
 --- @return boolean prepared
 local function prepare_config_dir(directory)
-	return Shell.run(string.format("mkdir -p -m 700 %s 2>/dev/null", Shell.quote(directory))) == true
+	return Shell.run(string.format(SystemCommands.path("mkdir") .. " -p -m 700 %s 2>/dev/null", Shell.quote(directory))) == true
 end
 
 --- Persists a staged cache to disk atomically.

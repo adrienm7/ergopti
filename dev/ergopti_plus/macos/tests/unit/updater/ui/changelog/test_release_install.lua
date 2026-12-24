@@ -13,12 +13,14 @@
 
 local helpers = require("tests.helpers")
 local with_changelog = require("tests.support.changelog_fixture").with_changelog
+local MinimumSystem = require("updater.engine.minimum_system")
 
 local LIST_BODY = '[{"tag_name":"v0.0.0-dev.139"}]'
 
 --- The decoded GitHub API list the stubbed decoder returns.
 local function releases()
 	return {
+		{ tag_name = "v0.0.0-dev.142", prerelease = true, assets = {}, body = "Minimum system: macOS 12.3" },
 		{ tag_name = "v0.0.0-dev.141", prerelease = true, assets = {} },
 		{ tag_name = "v0.0.0-dev.140", prerelease = true, assets = {} },
 		{ tag_name = "v0.0.0-dev.139", prerelease = true, assets = {} },
@@ -37,6 +39,8 @@ local function owners(opts)
 		updater = {
 			is_local_source = function() return opts.source == true end,
 			current_version = function() return opts.source and "local" or "0.0.0-dev.140" end,
+			system_version = function() return "11.7.10" end,
+			system_refusal = function(notes) return MinimumSystem.refusal(notes, MinimumSystem.MACOS, "11.7.10") end,
 		},
 		backup = {
 			owner = function()
@@ -63,9 +67,10 @@ local function owners(opts)
 				return { tag = release.tag_name, url = "u", digest = "d", version = "v" }
 			end,
 			SWAP_WAIT_SECONDS = 120,
+			app_folder_updatable = function() return opts.updatable end,
 			stage = function(_, done)
 				event("stage")
-				local result = opts.stage or { path = "/tmp/stage/app/ErgoptiPlus.app" }
+				local result = opts.stage or { path = "/tmp/stage/app/Ergoptia.app" }
 				done(result.path, result.stage, "detail")
 				return true
 			end,
@@ -194,6 +199,20 @@ helpers.describe("Changelog one-click release install (macOS)", function()
 		end)
 	end)
 
+	helpers.it("greys an app whose folder this account cannot write, before any download", function()
+		with_changelog(function(changelog, state)
+			changelog._deps = owners({ updatable = false })
+			helpers.assert_true(changelog.open({ channel = "dev" }))
+			helpers.assert_true(state.view.options.html_string:find(
+				'window.__install_blocked_key="changelog_window.install_blocked_app_folder"', 1, true) ~= nil)
+		end)
+		with_changelog(function(changelog, state)
+			changelog._deps = owners({ updatable = true })
+			helpers.assert_true(changelog.open({ channel = "dev" }))
+			helpers.assert_true(state.view.options.html_string:find('window.__install_blocked_key=""', 1, true) ~= nil)
+		end)
+	end)
+
 	helpers.it("backs up first, stages and verifies, arms the replacement, then quits", function()
 		with_changelog(function(changelog, state, post)
 			local deps, events = owners()
@@ -201,7 +220,7 @@ helpers.describe("Changelog one-click release install (macOS)", function()
 			post({ action = "install_release", tag = "v0.0.0-dev.139", channel = "dev" })
 			helpers.assert_eq(table.concat(events, ","), table.concat({
 				"backup:pre_install:v0.0.0-dev.139", "asset:v0.0.0-dev.139", "stage",
-				"arm:/tmp/stage/app/ErgoptiPlus.app", "exit:release_install" }, ","))
+				"arm:/tmp/stage/app/Ergoptia.app", "exit:release_install" }, ","))
 			helpers.assert_eq(phases(state), "backing_up,downloading,installing,restarting")
 			helpers.assert_true(last_install_message(state):find('"backup_path":"/cfg/backups/pre-install-x"', 1, true) ~= nil)
 		end)
@@ -214,7 +233,7 @@ helpers.describe("Changelog one-click release install (macOS)", function()
 			open_listed(changelog, state, post, deps)
 			post({ action = "install_release", tag = "v0.0.0-dev.139", channel = "dev" })
 			helpers.assert_eq(phases(state), "backing_up,downloading,installing")
-			helpers.assert_eq(events[#events], "arm:/tmp/stage/app/ErgoptiPlus.app")
+			helpers.assert_eq(events[#events], "arm:/tmp/stage/app/Ergoptia.app")
 			helpers.assert_eq(type(options.arm_done), "function")
 			options.arm_done(true)
 			helpers.assert_eq(events[#events], "exit:release_install")
@@ -282,7 +301,7 @@ helpers.describe("Changelog one-click release install (macOS)", function()
 			helpers.assert_eq(phases(state), "backing_up,downloading,installing")
 			options.arm_done(false, "log open refused")
 			helpers.assert_eq(phases(state), "backing_up,downloading,installing,failed")
-			helpers.assert_eq(events[#events], "arm:/tmp/stage/app/ErgoptiPlus.app")
+			helpers.assert_eq(events[#events], "arm:/tmp/stage/app/Ergoptia.app")
 			options.arm_done(true)
 			helpers.assert_eq(phases(state), "backing_up,downloading,installing,failed")
 		end)
@@ -334,6 +353,17 @@ helpers.describe("Changelog one-click release install (macOS)", function()
 			post({ action = "install_release", tag = "v0.0.0-dev.99", channel = "dev" })
 			helpers.assert_eq(#events, 0)
 			helpers.assert_true(last_install_message(state):find("install_error_unknown_release", 1, true) ~= nil)
+		end)
+	end)
+
+	-- Without the check a Mac below the floor installed an app macOS refuses to open
+	helpers.it("refuses a release this Mac cannot run, without a backup (minimum-system)", function()
+		with_changelog(function(changelog, state, post)
+			local deps, events = owners()
+			open_listed(changelog, state, post, deps)
+			post({ action = "install_release", tag = "v0.0.0-dev.142", channel = "dev" })
+			helpers.assert_eq(#events, 0)
+			helpers.assert_true(last_install_message(state):find("install_error_system", 1, true) ~= nil)
 		end)
 	end)
 

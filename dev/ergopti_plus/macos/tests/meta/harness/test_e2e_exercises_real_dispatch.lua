@@ -41,7 +41,7 @@ local helpers = require("tests.helpers")
 -- Climb from macos/ root up to repo root, same pattern as
 -- tests/meta/architecture/test_port_adapter_coverage.lua's REPO_ROOT derivation.
 local DRIVER_ROOT = helpers.driver_root()
-local REPO_ROOT   = DRIVER_ROOT:gsub("[/\\]static[/\\]ergopti_plus[/\\]macos[/\\]?$", "")
+local REPO_ROOT   = require("core.text.engine.repo_root").above(DRIVER_ROOT, "ergoptia.macos")
 
 local PIPELINE  = ".github/workflows/ci.yml"
 local MACOS_BOX = ".github/workflows/ci-macos.yml"

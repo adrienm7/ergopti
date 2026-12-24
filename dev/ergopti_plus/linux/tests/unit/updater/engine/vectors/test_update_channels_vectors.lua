@@ -115,6 +115,24 @@ helpers.describe("updater.engine.channels — shared vectors (Linux)", function(
 		end
 	end)
 
+	-- A macOS v1.1.5 was told dev had v1.1.6-dev.3, a Windows-only release, in
+	-- the update-check window's other-channel list (newer-elsewhere-platform)
+	helpers.it("lists other channels by the releases carrying this platform's files (newer-elsewhere-platform)", function()
+		local handle = assert(io.open(PLATFORM_VECTORS, "rb"))
+		local platform = assert(Json.decode(handle:read("*a")), "platform_pick_vectors.json must decode")
+		handle:close()
+		helpers.assert_true(#platform.newer_elsewhere >= 4, "the platform newer_elsewhere vectors must be present")
+		for _, v in ipairs(platform.newer_elsewhere) do
+			local found = registry.newer_elsewhere(v.releases, v.selected, v.installed, function(position)
+				return v.releases[position].carries
+			end)
+			helpers.assert_eq(found, v.expect, "platform newer_elsewhere vector " .. v.id)
+		end
+		-- The predicate is a function or nothing: a typo must not list every release
+		local refused = pcall(registry.newer_elsewhere, {}, "main", "v1.1.5", true)
+		helpers.assert_eq(refused, false, "a carries that is not a function must be refused")
+	end)
+
 	helpers.it("lists the other channels published after the installed build", function()
 		helpers.assert_true(#vectors.newer_elsewhere >= 10, "the newer_elsewhere vectors must be present")
 		for _, v in ipairs(vectors.newer_elsewhere) do

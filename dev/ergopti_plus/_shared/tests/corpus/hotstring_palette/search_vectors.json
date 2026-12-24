@@ -1,0 +1,137 @@
+{
+	"description": "Golden vectors for the hotstring palette search (_shared/ui/hotstring_palette/search.js), the one search the three hosts show. Replayed by the hotstring palette search test.",
+	"rule": "A query is split on blanks; a word starting with # filters by category id or label from its start, every other word must be found, folded (case, accents, ligatures), in the trigger, the trigger's word (its letters and digits), the output, the category label or a keyword. A query whose single word is the trigger or its word lists that entry first; every other match keeps the host's order. An empty query lists the personal entries first.",
+	"entries": [
+		{
+			"id": "a",
+			"trigger": "ae★",
+			"output": "æ",
+			"category": "symbols",
+			"category_label": "Symboles"
+		},
+		{
+			"id": "b",
+			"trigger": ",sig",
+			"output": "Cordialement, Adrien",
+			"category": "personal",
+			"category_label": "Personnel",
+			"personal": true
+		},
+		{
+			"id": "c",
+			"trigger": "eme★",
+			"output": "ème",
+			"category": "ordinals",
+			"category_label": "Ordinaux"
+		},
+		{
+			"id": "d",
+			"trigger": "cv★",
+			"output": "ça va",
+			"category": "magickey",
+			"category_label": "Touche ★",
+			"keywords": ["greeting"]
+		},
+		{
+			"id": "e",
+			"trigger": "sigle★",
+			"output": "sigle",
+			"category": "magickey",
+			"category_label": "Touche ★"
+		},
+		{
+			"id": "f",
+			"trigger": "@mail",
+			"output": "adrien@example.org",
+			"category": "personal",
+			"category_label": "Personnel",
+			"personal": true
+		},
+		{
+			"id": "g",
+			"trigger": "coeur★",
+			"output": "cœur",
+			"category": "magickey",
+			"category_label": "Touche ★"
+		},
+		{
+			"id": "h",
+			"trigger": "ca★",
+			"output": "ça",
+			"category": "magickey",
+			"category_label": "Touche ★"
+		}
+	],
+	"vectors": [
+		{
+			"id": "empty_query_lists_personal_first",
+			"query": "",
+			"ids": ["b", "f", "a", "c", "d", "e", "g", "h"]
+		},
+		{
+			"id": "blank_query_is_empty",
+			"query": "   ",
+			"ids": ["b", "f", "a", "c", "d", "e", "g", "h"]
+		},
+		{ "id": "unaccented_letter_finds_accented_output", "query": "eme", "ids": ["c", "b"] },
+		{ "id": "cedilla_folds", "query": "ca va", "ids": ["d"] },
+		{ "id": "ligature_folds", "query": "cœur", "ids": ["g"] },
+		{ "id": "oe_finds_the_ligature", "query": "oe", "ids": ["g"] },
+		{ "id": "trigger_word_without_punctuation", "query": "sig", "ids": ["b", "e"] },
+		{ "id": "exact_trigger_word_comes_first", "query": "sigle", "ids": ["e"] },
+		{ "id": "exact_trigger_comes_first_over_host_order", "query": "cv", "ids": ["d"] },
+		{ "id": "exact_trigger_with_its_punctuation", "query": ",sig", "ids": ["b", "e"] },
+		{ "id": "exact_trigger_moves_before_earlier_rows", "query": "ca", "ids": ["h", "d"] },
+		{ "id": "case_is_ignored", "query": "CORDIALEMENT", "ids": ["b"] },
+		{ "id": "keyword_matches", "query": "greet", "ids": ["d"] },
+		{ "id": "category_filter_by_id", "query": "#personal", "ids": ["b", "f"] },
+		{ "id": "category_filter_by_label_folded", "query": "#ordin", "ids": ["c"] },
+		{ "id": "category_filter_with_a_word", "query": "#magickey coeur", "ids": ["g"] },
+		{
+			"id": "lone_hash_filters_nothing",
+			"query": "#",
+			"ids": ["b", "f", "a", "c", "d", "e", "g", "h"]
+		},
+		{ "id": "every_word_must_match", "query": "sig adrien", "ids": ["b"] },
+		{ "id": "no_match", "query": "zzz", "ids": [] },
+		{ "id": "trigger_word_after_a_symbol", "query": "mail", "ids": ["f"] }
+	],
+	"pause": [
+		{ "id": "minutes", "query": "pause 15", "minutes": 15 },
+		{ "id": "minutes_suffix", "query": "pause 5min", "minutes": 5 },
+		{ "id": "hours", "query": "pause 1h", "minutes": 60 },
+		{ "id": "case_and_blanks", "query": "  PAUSE   30 ", "minutes": 30 },
+		{ "id": "localized_word", "query": "pausa 10", "minutes": 10 },
+		{ "id": "zero_refused", "query": "pause 0", "minutes": null },
+		{ "id": "over_a_day_refused", "query": "pause 25h", "minutes": null },
+		{ "id": "no_number", "query": "pause", "minutes": null },
+		{ "id": "not_a_number", "query": "pause abc", "minutes": null },
+		{ "id": "other_word", "query": "stop 15", "minutes": null }
+	],
+	"categories": {
+		"list": [
+			{ "id": "magickey", "label": "Touche ★" },
+			{ "id": "ordinals", "label": "Ordinaux" },
+			{ "id": "personal", "label": "Personnel" }
+		],
+		"vectors": [
+			{
+				"id": "hash_offers_every_category",
+				"query": "#",
+				"ids": ["magickey", "ordinals", "personal"]
+			},
+			{ "id": "prefix_by_label", "query": "#tou", "ids": ["magickey"] },
+			{ "id": "prefix_by_id", "query": "cv #pe", "ids": ["personal"] },
+			{ "id": "finished_word_offers_nothing", "query": "#personal ", "ids": [] },
+			{ "id": "no_hash_offers_nothing", "query": "per", "ids": [] }
+		],
+		"accept": [
+			{
+				"id": "accept_replaces_the_word",
+				"query": "cv #pe",
+				"category": "personal",
+				"result": "cv #personal "
+			}
+		]
+	}
+}

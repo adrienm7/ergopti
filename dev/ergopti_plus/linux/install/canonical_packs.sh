@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install/canonical_packs.sh
+# apps/ergoptia/src/linux/install/canonical_packs.sh
 
 # Migrates the standalone installer's legacy canonical-pack seeds before the
 # installed shared tree is replaced. The old installed bundle is the only

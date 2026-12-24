@@ -12,7 +12,7 @@
 
 local helpers = require("tests.helpers")
 
-local BUNDLE_ID = "com.ergoptiplus.app.hammerspoon"
+local BUNDLE_ID = "fr.ergopti.ergoptia.hammerspoon"
 
 local SUBJECT_MODULES = {
 	"platform.system.screen_capture",
@@ -20,6 +20,7 @@ local SUBJECT_MODULES = {
 	"core.i18n.engine.i18n",
 	"core.logger.engine.logger",
 	"shortcuts.engine.actions.screen_capture_flow",
+	"onboarding.ui.permission_dialog.assistant",
 }
 
 --- Runs one scenario against the real gate and a scripted adapter.
@@ -55,6 +56,9 @@ local function with_gate(options, scenario)
 					on_click = on_click }
 				return true
 			end,
+		}
+		package.loaded["onboarding.ui.permission_dialog.assistant"] = {
+			open = function(o) event("assistant:" .. o.focus .. ":" .. o.start); return true end,
 		}
 		package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
 		local logger = helpers.make_logger_stub()
@@ -99,6 +103,20 @@ helpers.describe("Screen Recording gate: stale entry reset (screen-recording-sta
 			helpers.assert_true(prompt_at < settings_at, table.concat(f.events, ","))
 			helpers.assert_eq(f.notifications[1].title, "shortcuts.screen_recording_required_title")
 			helpers.assert_eq(f.notifications[1].kind, "error")
+		end)
+	end)
+
+	helpers.it("hands the refusal to the permissions assistant after the pane (permissions-assistant-drag)", function()
+		with_gate({ granted = false }, function(flow, f)
+			flow.ensure_permission("Interactive screenshot")
+			f.resets[1](true)
+			local settings_at = f.index("settings")
+			local assistant_at = f.index("assistant:screen_recording:guide")
+			helpers.assert_true(assistant_at ~= nil, table.concat(f.events, ","))
+			helpers.assert_true(settings_at < assistant_at, "the drag panel follows the opened pane")
+			flow.ensure_permission("Saved screenshot")
+			f.notifications[#f.notifications].on_click()
+			helpers.assert_eq(f.count("assistant:screen_recording:guide"), 2, "a clicked notice reopens it too")
 		end)
 	end)
 

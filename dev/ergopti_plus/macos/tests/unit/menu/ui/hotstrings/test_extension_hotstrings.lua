@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local CaptionFixture = require("tests.support.hotstrings.parent_caption_fixture")
 local ExtensionTranslator = require("core.i18n.engine.i18n")
 local shipped = require("core.text.engine.toml_codec.codec").decode(require("tests.support.source_file").read(
-	helpers.driver_root() .. "../../layouts/registry/ergopti/manifest.toml")).extension
+	helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/ergopti/manifest.toml")).extension
 
 local ERGOPTI = {
 	id = shipped.id, name = shipped.name, toml_files = {},

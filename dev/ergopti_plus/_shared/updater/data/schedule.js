@@ -61,12 +61,10 @@ function isCount(value) {
 // ==========================================
 
 /**
- * Validates the timing section of defaults.json.
+ * Validates the check intervals and the default one.
  * @param {Object} timing - defaults.json timing.
- * @return {boolean} true; throws an Error naming the first problem otherwise.
  */
-function validateTiming(timing) {
-	if (!timing || typeof timing !== 'object') throw new Error('timing must be an object');
+function validatePresets(timing) {
 	const presets = timing.check_interval_presets;
 	if (!Array.isArray(presets) || presets.length < 2)
 		throw new Error('check_interval_presets needs at least two presets');
@@ -93,6 +91,16 @@ function validateTiming(timing) {
 	if (!presets.some((preset) => preset.seconds === timing.default_check_interval_sec)) {
 		throw new Error('default_check_interval_sec must be one of the presets');
 	}
+}
+
+/**
+ * Validates the timing section of defaults.json.
+ * @param {Object} timing - defaults.json timing.
+ * @return {boolean} true; throws an Error naming the first problem otherwise.
+ */
+function validateTiming(timing) {
+	if (!timing || typeof timing !== 'object') throw new Error('timing must be an object');
+	validatePresets(timing);
 	if (!isCount(timing.boot_check_delay_sec))
 		throw new Error('boot_check_delay_sec must be a whole number of seconds');
 	if (!isCount(timing.jitter_percent) || timing.jitter_percent > 100)
@@ -109,6 +117,8 @@ function validateTiming(timing) {
 	}
 	if (!isCount(timing.reevaluate_sec) || timing.reevaluate_sec === 0)
 		throw new Error('reevaluate_sec must be positive');
+	if (!isCount(timing.stale_success_sec) || timing.stale_success_sec === 0)
+		throw new Error('stale_success_sec must be positive');
 	return true;
 }
 
@@ -270,6 +280,63 @@ function delayUntil(dueAt, now, timing) {
 	return Math.max(0, Math.min(dueAt - now, timing.reevaluate_sec));
 }
 
+// ==========================================
+// ==========================================
+// ======= 5/ Health ========================
+// ==========================================
+// ==========================================
+
+/**
+ * Whether update checks have kept failing long enough to tell the user: the
+ * last check failed and none succeeded for stale_success_sec past the check
+ * interval, or ever. The interval is added so a monthly schedule is not called
+ * stale after one missed check; with automatic checks off (interval 0) a week
+ * without a successful manual check is enough.
+ * @param {Object} state - Sanitized record.
+ * @param {number} now - Wall clock (epoch seconds).
+ * @param {number} interval - Automatic check interval in seconds (0 = never).
+ * @param {Object} timing - defaults.json timing.
+ * @return {{stale: boolean, lastSuccessAt: (number|undefined)}}
+ */
+function checkHealth(state, now, interval, timing) {
+	const lastSuccessAt = state.last_success_at;
+	const health = { stale: false, lastSuccessAt };
+	if (!state.failures) return health;
+	if (lastSuccessAt === undefined) health.stale = true;
+	else if (now >= lastSuccessAt)
+		health.stale = now - lastSuccessAt >= timing.stale_success_sec + interval;
+	return health;
+}
+
+// ==========================================
+// ==========================================
+// ======= 6/ Mode ==========================
+// ==========================================
+// ==========================================
+
+/**
+ * The « New versions » choice a stored interval stands for. The mode is no
+ * second setting: « off » is the interval 0, « notify » any other, so the two
+ * menu rows cannot disagree. No mode installs a release by itself.
+ * @param {number} interval - Stored interval in seconds (0 = never).
+ * @param {Object} timing - defaults.json timing.
+ * @return {number} 0 for off, the default interval for notify.
+ */
+function modeChoice(interval, timing) {
+	return interval === 0 ? 0 : timing.default_check_interval_sec;
+}
+
+/**
+ * The interval a click on a « New versions » choice stores: notify keeps the
+ * frequency in force and starts at the default when checks were off.
+ * @param {number} choice - A modeChoice value.
+ * @param {number} interval - Stored interval in seconds.
+ * @return {number}
+ */
+function intervalForMode(choice, interval) {
+	return choice === 0 || interval === 0 ? choice : interval;
+}
+
 export {
 	validateTiming,
 	snapInterval,
@@ -277,5 +344,8 @@ export {
 	recordCheck,
 	jitterSeconds,
 	nextDue,
-	delayUntil
+	delayUntil,
+	checkHealth,
+	modeChoice,
+	intervalForMode
 };

@@ -1,0 +1,34 @@
+# _shared/tests/corpus/config_migrations/op_rebuild_map_members/input.toml
+
+[layout]
+game_keys = "physical"
+
+# A game's chat reference a 1.1.3 save wrote as its own table, the bundle
+# identifier bare, beside one without a dot.
+[layout.game_chat_vision.com.mojang.minecraft]
+image = "com.mojang.minecraft.png"
+x = 0.05
+y = 0.9
+width = 0.4
+height = 0.05
+
+[layout.game_chat_vision.steam]
+image = "steam.png"
+x = 0.1
+y = 0.8
+width = 0.3
+height = 0.1
+threshold = 0.9
+detector = "template"
+
+# A field outside the list: the whole map stays.
+[layout.foreign_refs.com.example]
+image = "a.png"
+colour = "red"
+
+# A key right under the map is no member: the whole map stays.
+[layout.rooted_refs]
+stray = 1
+
+[layout.rooted_refs.com.example]
+image = "b.png"

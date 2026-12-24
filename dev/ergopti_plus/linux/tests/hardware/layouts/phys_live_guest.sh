@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/layouts/phys_live_guest.sh
+# apps/ergoptia/src/linux/tests/hardware/layouts/phys_live_guest.sh
 #
 # The recovery audit's live daemon scenarios ([PHYS-L]) on a real Linux host:
 # a real kernel with /dev/uinput, systemd as PID 1 and a lingering user
@@ -63,7 +63,7 @@ need systemctl
 need loginctl
 need apt-get
 [ -c /dev/uinput ] || environment "/dev/uinput is absent (modprobe uinput)"
-[ -f "${SRC}/static/ergopti_plus/linux/install.sh" ] || environment "no checkout subset at ${SRC}"
+[ -f "${SRC}/apps/ergoptia/src/linux/install.sh" ] || environment "no checkout subset at ${SRC}"
 
 section "Host"
 say "  ..   kernel $(uname -r); systemd $(systemctl --version | head -1 | cut -d' ' -f2)"
@@ -106,13 +106,17 @@ user_systemctl "stop ergopti-hotstrings.service" 2>/dev/null || true
 rm -rf "${PHYS_HOME}/.local/lib/ergopti" "${PHYS_HOME}/.local/lib/ergopti.old" "${PHYS_HOME}/.local/bin/ergopti-hotstrings" \
 	"${PHYS_HOME}/.config/systemd/user/ergopti-hotstrings.service.d"
 rm -rf "${PHYS_HOME}/ergopti"
-mkdir -p "${PHYS_HOME}/ergopti/static/layouts" "${PHYS_HOME}/ergopti/tools/build"
-cp -r "${SRC}/static/ergopti_plus" "${PHYS_HOME}/ergopti/static/"
-cp -r "${SRC}/static/layouts/registry" "${PHYS_HOME}/ergopti/static/layouts/"
+# shellcheck source=/dev/null
+. "${SRC}/tools/lib/_generated/paths.env"
+# The folder that holds the driver, the shared tree and the extensions side by side.
+TREES="${P_ERGOPTIA_LINUX%/*}"
+mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"
+cp -r "${SRC}/${TREES}" "${PHYS_HOME}/ergopti/${TREES%/*}/"
+cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${PHYS_HOME}/ergopti/"
 cp "${SRC}/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
 chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"
-if as_user "bash ~/ergopti/static/ergopti_plus/linux/install.sh" > "${RECEIPTS}/install.log" 2>&1; then
+if as_user "bash ~/ergopti/${P_ERGOPTIA_LINUX}/install.sh" > "${RECEIPTS}/install.log" 2>&1; then
 	ok "install.sh exited 0 with a reachable user manager"
 else
 	fail "install.sh failed"
@@ -134,7 +138,7 @@ FIFO="$(mktemp -u /tmp/ergopti-phys-ctl.XXXXXX)"
 mkfifo -m 600 "${FIFO}"
 NODE_FILE="$(mktemp /tmp/ergopti-phys-node.XXXXXX)"
 PROBES="$(mktemp -d /tmp/ergopti-phys-probes.XXXXXX)"
-DRIVER="${SRC}/static/ergopti_plus/linux"
+DRIVER="${SRC}/apps/ergoptia/src/linux"
 (cd "${DRIVER}" && LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' \
 	exec luajit tests/hardware/layouts/phys_keyboard.lua "${NODE_FILE}" "${FIFO}" "${PROBES}") \
 	> "${RECEIPTS}/keyboard.log" 2>&1 &
@@ -207,7 +211,7 @@ cp "${DRIVER}/tests/hardware/layouts/phys_smoke_deadline.lua" /tmp/ergopti-phys-
 chmod 644 /tmp/ergopti-phys-smoke.lua
 probe during_smoke 300 20
 as_user "LUA_PATH='${INSTALLED_LUA_PATH}' LUA_CPATH='${INSTALLED_LUA_CPATH}' \
-	luajit /tmp/ergopti-phys-smoke.lua '${LIB_ROOT}' ~/ergopti/static/ergopti_plus/linux/install.sh \
+	luajit /tmp/ergopti-phys-smoke.lua '${LIB_ROOT}' ~/ergopti/apps/ergoptia/src/linux/install.sh \
 	\"\$(mktemp -d)/smoke\"" > "${RECEIPTS}/smoke-deadline.log" 2>&1
 SMOKE_STATUS=$?
 sed 's/^/     /' "${RECEIPTS}/smoke-deadline.log" | tee -a "${SUMMARY}" >/dev/null

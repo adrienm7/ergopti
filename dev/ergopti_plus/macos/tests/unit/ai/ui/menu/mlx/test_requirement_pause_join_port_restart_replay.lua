@@ -20,6 +20,8 @@
 ---    opaque capability even when all three real ScriptControl owners coexist.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 package.loaded["tests.support.ai.ui.mlx_requirement_pause_join_fixture"] = nil
 local Fixture = require("tests.support.ai.ui.mlx_requirement_pause_join_fixture")
@@ -525,7 +527,7 @@ helpers.describe("A partial MLX venv is detected from its probe's own error (mlx
 	end)
 
 	helpers.it("names a permission refusal on a library of the venv", function()
-		local library = "/Users/fixture/Library/Application Support/Ergopti/mlx-venv/lib/python3.11/site-packages/mlx/core.cpython-311-darwin.so"
+		local library = "/Users/fixture/Library/Application Support/" .. APP_FOLDER .. "/mlx-venv/lib/python3.11/site-packages/mlx/core.cpython-311-darwin.so"
 		local record = probe_installed("ImportError: dlopen(" .. library
 			.. ", 0x0002): Operation not permitted\n")
 		helpers.assert_eq(record.causes[1].kind, "permission")

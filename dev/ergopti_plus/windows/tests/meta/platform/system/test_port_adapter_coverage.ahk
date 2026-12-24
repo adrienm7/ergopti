@@ -65,9 +65,9 @@ _MetaRunAdapterPresenceTests() {
 	RepoRoot := StrReplace(A_ScriptDir, "\", "/")
 	; A_ScriptDir is always the main script's dir (tests/) regardless of which
 	; #Include'd file is executing — strip everything from /static/... onward.
-	RepoRoot := RegExReplace(RepoRoot, "/static/ergopti_plus/windows/tests(/meta)?$", "")
+	RepoRoot := RegExReplace(RepoRoot, "/apps/ergoptia/src/windows/tests(/meta)?$", "")
 
-	SharedPorts := RepoRoot . "/static/ergopti_plus/_shared/core/ports"
+	SharedPorts := RepoRoot . "/apps/ergoptia/src/_shared/core/ports"
 	; Where each adapter lives, by repository path: the structure plan moves
 	; adapters into the features they serve, often renamed, so one table
 	; (shared with the JS matrix and the macOS coverage test) follows each move.
@@ -155,11 +155,11 @@ _MetaRunDomainCoverageTests() {
 	RepoRoot := StrReplace(A_ScriptDir, "\", "/")
 	; A_ScriptDir is always the main script's dir (tests/) regardless of which
 	; #Include'd file is executing — strip everything from /static/... onward.
-	RepoRoot := RegExReplace(RepoRoot, "/static/ergopti_plus/windows/tests(/meta)?$", "")
+	RepoRoot := RegExReplace(RepoRoot, "/apps/ergoptia/src/windows/tests(/meta)?$", "")
 
-	DomainDir  := RepoRoot . "/static/ergopti_plus/_shared/core/text/data/domain"
-	AhkTests   := RepoRoot . "/static/ergopti_plus/windows/tests"
-	HsTests    := RepoRoot . "/static/ergopti_plus/macos/tests"
+	DomainDir  := RepoRoot . "/apps/ergoptia/src/_shared/core/text/data/domain"
+	AhkTests   := RepoRoot . "/apps/ergoptia/src/windows/tests"
+	HsTests    := RepoRoot . "/apps/ergoptia/src/macos/tests"
 
 	DomainSpecs  := _MetaPACListFiles(DomainDir, "js")
 	AllAhkTests  := _MetaPACListFiles(AhkTests,  "ahk")
@@ -224,8 +224,8 @@ _MetaCheckSharedPurity(SharedDir := unset) {
 	if !IsSet(SharedDir) {
 		RepoRoot := StrReplace(A_ScriptDir, "\", "/")
 		; A_ScriptDir remains the main runner directory through includes.
-		RepoRoot := RegExReplace(RepoRoot, "/static/ergopti_plus/windows/tests(/meta)?$", "")
-		SharedDir := RepoRoot . "/static/ergopti_plus/_shared"
+		RepoRoot := RegExReplace(RepoRoot, "/apps/ergoptia/src/windows/tests(/meta)?$", "")
+		SharedDir := RepoRoot . "/apps/ergoptia/src/_shared"
 	}
 	if !(SharedDir is String) || SharedDir == "" || !DirExist(SharedDir)
 		throw ValueError("The shared purity census requires an existing directory.")

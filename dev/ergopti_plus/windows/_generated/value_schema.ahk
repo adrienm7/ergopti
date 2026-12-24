@@ -194,6 +194,24 @@ ValueSchemaData() {
 			"file", "config.toml",
 			"type", "url",
 			"max_length", 2048),
+		"shortcuts.sequence_settings.double_tap_window_ms", Map(
+			"file", "config.toml",
+			"type", "integer",
+			"unit", "ms",
+			"min", 50,
+			"max", 2000),
+		"shortcuts.sequence_settings.hint_delay_ms", Map(
+			"file", "config.toml",
+			"type", "integer",
+			"unit", "ms",
+			"min", 0,
+			"max", 10000),
+		"shortcuts.sequence_settings.next_key_timeout_ms", Map(
+			"file", "config.toml",
+			"type", "integer",
+			"unit", "ms",
+			"min", 100,
+			"max", 60000),
 		"tap_hold.keys.*.time_activation_seconds", Map(
 			"file", "tap_hold.toml",
 			"type", "decimal",

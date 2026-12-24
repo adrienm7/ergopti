@@ -187,6 +187,9 @@ local function _build_layouts(ctx)
 			fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read,
 				require("core.fs.engine.paths").shared),
 			choose = choose_emulation,
+			-- The layouts saved from the layout editor, read at each opening of the
+			-- picker; one is emulated through the composer's slot, then chosen.
+			saved = require("layouts.engine.emulation.saved_port").new(Registry, choose_emulation),
 			-- « Others… »: every layout, searchable, in the shared picker window.
 			open_picker = require("layouts.ui.emulation_picker").open,
 			others_rows = function(open)
@@ -329,11 +332,6 @@ local function _build_layouts(ctx)
 			preferences = require("layouts.engine.emulation.pause_layout_preferences"),
 			switch = ctx.pause_layout,
 		})
-	end
-	-- Install and activate Ergopti, or activate or uninstall it, without the
-	-- layout manager window, whose toolkit a system can lack.
-	providers["layout_user_install"] = function()
-		return require("layouts.ui.layout_manager.tray_actions").rows()
 	end
 	-- How far GTK 3 applications compose the installed layouts' sequences.
 	providers["compose_input_method"] = function()

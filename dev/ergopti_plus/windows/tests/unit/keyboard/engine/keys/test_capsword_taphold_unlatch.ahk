@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/keyboard/engine/keys/test_capsword_taphold_unlatch.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/keyboard/engine/keys/test_capsword_taphold_unlatch.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — a tap-hold Space or Enter still ends CapsWord
@@ -72,7 +72,11 @@ _CTU_TapJudgesTheEmittedKey() {
 	R := _CTU_DispatchWith("space", ["space"], "enter")
 	Assert(R.StillLatched, "a Space that types Enter must keep CapsWord when only Space is checked")
 	R := _CTU_DispatchWith("caps_lock", ["enter"], "paste")
-	Assert(R.StillLatched, "a command tap types no delimiter")
+	Assert(!R.StillLatched, "a command tap ends CapsWord (capsword-key-kinds)")
+	for Action in ["ctrl_backspace", "delete", "one_shot_shift", "caps_word", "none"] {
+		R := _CTU_DispatchWith("enter", ["enter"], Action)
+		Assert(R.StillLatched, "an Enter key that runs " . Action . " keeps CapsWord")
+	}
 }
 
 ; Unchecked, Space no longer ends CapsWord from its tap either; a checked Tab
@@ -104,14 +108,14 @@ _CTU_EnterTapUnlatchesCapsWord() {
 }
 
 ; The rule must stay narrow. CapsWord exists to capitalise a whole word, so a
-; tap that is NOT a word terminator has to leave it latched; unlatching on every
-; tap-hold tap would quietly destroy the feature instead of fixing it.
+; tap that deletes, or that is a modifier or CapsLock alone, leaves it latched.
 _CTU_NonTerminatorTapKeepsCapsWord() {
-	for KeyId in ["backspace", "escape", "delete", "caps_lock"] {
+	for KeyId in ["backspace", "delete", "caps_lock", "left_shift", "right_ctrl", "left_alt", "alt_gr"] {
 		R := _CTU_DispatchWith(KeyId)
-		Assert(R.StillLatched,
-			"a tap-hold " . KeyId . " is not a word terminator and must leave CapsWord latched — unlatching on every tap would make CapsWord unusable for its one purpose")
+		Assert(R.StillLatched, "a tap-hold " . KeyId . " must leave CapsWord latched")
 	}
+	R := _CTU_DispatchWith("escape")
+	Assert(!R.StillLatched, "a tap-hold Escape ends CapsWord as the plain key does")
 	global CapsWordEnabled := false
 }
 

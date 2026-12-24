@@ -33,8 +33,22 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 INSTALLER_DIR=$(dirname "$SCRIPT_DIR")
-LINUX_DIR=$(dirname "$INSTALLER_DIR")
-REPO_ROOT=$(cd -- "$LINUX_DIR/../../.." && pwd)
+# The checkout root is the folder holding the generated paths manifest, which
+# names the layout's version folders (P_ERGOPTI_LINUX) and the installer's
+# folder (P_ERGOPTI_LINUX_XKB_INSTALLATION), the URL the curl run fetches.
+PATHS_ENV_REL=$(sed -n 's/^PATHS_ENV_REL="\(.*\)"$/\1/p' "$INSTALLER_DIR/install.sh")
+[ -n "$PATHS_ENV_REL" ] || { echo "install.sh names no PATHS_ENV_REL" >&2; exit 1; }
+# The repository install.sh clones, which the test redirects to a local one.
+REPO_URL=$(sed -n 's/^REPO_URL="\(.*\)"$/\1/p' "$INSTALLER_DIR/install.sh")
+[ -n "$REPO_URL" ] || { echo "install.sh names no REPO_URL" >&2; exit 1; }
+REPO_ROOT="$INSTALLER_DIR"
+while [ "$REPO_ROOT" != "/" ] && [ ! -f "$REPO_ROOT/$PATHS_ENV_REL" ]; do
+    REPO_ROOT=$(dirname "$REPO_ROOT")
+done
+[ -f "$REPO_ROOT/$PATHS_ENV_REL" ] || { echo "no $PATHS_ENV_REL above $INSTALLER_DIR" >&2; exit 1; }
+# shellcheck source=/dev/null
+. "$REPO_ROOT/$PATHS_ENV_REL"
+LINUX_DIR="$REPO_ROOT/${P_ERGOPTI_LINUX:?}"
 
 VERSION="v2_2_1"
 LEGACY_VARIANT="Ergopti_v2_2_1"
@@ -171,7 +185,7 @@ chown -R "$USER_NAME" "$BARE_REPO"
 # network round trip.
 {
     printf '[url "file://%s"]\n' "$BARE_REPO"
-    printf '\tinsteadOf = https://github.com/adrienm7/ergopti.git\n'
+    printf '\tinsteadOf = %s\n' "$REPO_URL"
 } > "$USER_HOME/.gitconfig"
 chown "$USER_NAME" "$USER_HOME/.gitconfig"
 GIT_REDIRECT=(GIT_ALLOW_PROTOCOL=file)
@@ -186,8 +200,10 @@ run_as_user() {
     shift
     if have runuser; then
         runuser -u "$USER_NAME" -- env HOME="$USER_HOME" PYTHON="$PYTHON_BIN" "${assignments[@]}" "$@"
-    else
+    elif have su; then
         su "$USER_NAME" -c "$(printf '%q ' env HOME="$USER_HOME" PYTHON="$PYTHON_BIN" "${assignments[@]}" "$@")"
+    else
+        die "neither runuser nor su can run a step as $USER_NAME"
     fi
 }
 
@@ -409,7 +425,7 @@ if [ "$USE_FISH" = true ]; then
     "$PYTHON_BIN" -m http.server --bind 127.0.0.1 --directory "$REPO_ROOT" "$HTTP_PORT" > "$WORK/http.log" 2>&1 &
     HTTP_PID=$!
     sleep 2
-    command="curl -fsSL \"http://127.0.0.1:$HTTP_PORT/static/ergopti/linux/xkb_installation/install.sh\" | env BRANCH=\"dev\" bash -s -- --yes --version $VERSION --variant ergopti"
+    command="curl -fsSL \"http://127.0.0.1:$HTTP_PORT/${P_ERGOPTI_LINUX_XKB_INSTALLATION:?}/install.sh\" | env BRANCH=\"dev\" bash -s -- --yes --version $VERSION --variant ergopti"
     printf '   fish -c %s\n' "$command"
     run_as_user "${GIT_REDIRECT[@]}" XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Hyprland SHELL=/usr/bin/fish \
         ERGOPTI_INSTALL_LOG="$USER_HOME/ergopti-fish.log" -- fish -c "$command" > "$WORK/first.log" 2>&1 \

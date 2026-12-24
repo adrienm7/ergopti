@@ -4,8 +4,8 @@
 # ==============================================================================
 # SCRIPT: Ensure MTPLX Python Dependencies
 # DESCRIPTION:
-# Provisions the MTPLX virtualenv (static/ergopti_plus/macos/.venv-mtplx in a
-# checkout, Application Support/Ergopti/mtplx-venv under the launcher) from
+# Provisions the MTPLX virtualenv (apps/ergoptia/src/macos/.venv-mtplx in a
+# checkout, Application Support/Ergoptia/mtplx-venv under the launcher) from
 # the pinned project ai/engine/runtimes/mtplx_python (pyproject.toml and its
 # hashed uv.lock). ai/engine/runtimes/mtplx.lua runs it when the user presses
 # "Install MTPLX" on the model page, never at startup.
@@ -80,7 +80,7 @@ fi
 # The launcher's bundle is read-only: the venv lives in Application Support,
 # beside the MLX one, and uv reads the committed lock without rewriting it.
 if [ -n "${ERGOPTI_CONFIG_DIR:-}" ]; then
-	APP_SUPPORT_DIR="$HOME/Library/Application Support/Ergopti"
+	APP_SUPPORT_DIR="$HOME/Library/Application Support/Ergoptia"
 	mkdir -p "$APP_SUPPORT_DIR"
 	VENV_DIR="$APP_SUPPORT_DIR/mtplx-venv"
 	UV_SYNC_FROZEN_FLAG="--frozen"

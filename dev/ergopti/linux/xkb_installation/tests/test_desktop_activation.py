@@ -958,7 +958,7 @@ class DeactivationTests(unittest.TestCase):
         self.assertIs(status, activation.CleanupStatus.ABSENT)
 
     def test_an_installed_gsettings_without_the_gnome_schema_is_absent(self):
-        status, calls = self.run_deactivate("NO_SCHEMA", None, which=())
+        status, calls = self.run_deactivate("NO_SCHEMA", None, which=("gsettings",))
         self.assertIs(status, activation.CleanupStatus.ABSENT)
         self.assertIn(["gsettings", "list-schemas"], calls)
         self.assertFalse(any(call[1] == "set" for call in calls))
@@ -999,6 +999,8 @@ class DeactivationTests(unittest.TestCase):
             (2, "", "No schemas installed\n", activation.CommandCaptureStatus.FAILED),
         ):
             with self.subTest(code=code, output=output, error=error), mock.patch.object(
+                activation.shutil, "which", return_value="/usr/bin/gsettings"
+            ), mock.patch.object(
                 activation.subprocess,
                 "run",
                 return_value=SimpleNamespace(returncode=code, stdout=output, stderr=error),
@@ -1014,9 +1016,25 @@ class DeactivationTests(unittest.TestCase):
             (subprocess.TimeoutExpired(["gsettings"], 15), activation.CommandCaptureStatus.FAILED),
         ):
             with self.subTest(error=type(error)), mock.patch.object(
-                activation.subprocess, "run", side_effect=error
-            ):
+                activation.shutil, "which", return_value="/usr/bin/gsettings"
+            ), mock.patch.object(activation.subprocess, "run", side_effect=error):
                 self.assertIs(activation._gnome_schema_status(), expected)
+
+    def test_schema_probe_without_gsettings_fails_without_running_it(self):
+        with mock.patch.object(activation.shutil, "which", return_value=None), mock.patch.object(
+            activation.subprocess, "run"
+        ) as run:
+            self.assertIs(activation._gnome_schema_status(), activation.CommandCaptureStatus.FAILED)
+        run.assert_not_called()
+
+    def test_shell_switch_without_gdbus_fails_without_running_it(self):
+        with mock.patch.object(activation.shutil, "which", return_value=None), mock.patch.object(
+            activation.subprocess, "run"
+        ) as run:
+            self.assertEqual(
+                activation.gnome_extension_activate("xkb:ergopti"), activation.GNOME_SWITCH_FAILED
+            )
+        run.assert_not_called()
 
     def test_unpersisted_desktop_removal_is_a_failure(self):
         for desktop in ("gnome", "kde"):
@@ -1292,8 +1310,12 @@ class EntrypointWiringTests(unittest.TestCase):
         self.assertEqual(self.script.count('as_root "$PYTHON_BIN"'), 3)
 
     def test_activation_runs_outside_privileges_for_both_methods(self):
+        # The Python installer's own --activate-only, not install.sh's option of
+        # the same name (the pkexec split's second, unprivileged run).
         activation_lines = [
-            line.strip() for line in self.script.splitlines() if "--activate-only" in line
+            line.strip()
+            for line in self.script.splitlines()
+            if "--activate-only" in line and '"$INSTALLER_FULL_PATH"' in line
         ]
         self.assertEqual(len(activation_lines), 2, activation_lines)
         for line in activation_lines:

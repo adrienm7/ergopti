@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Menu Manifest Loader
 ; DESCRIPTION:
-; Reads ``static/ergopti_plus/_shared/menu_manifest.json`` at boot and exposes
+; Reads ``apps/ergoptia/src/_shared/menu_manifest.json`` at boot and exposes
 ; ordered menu structures so the rest of the driver never hard-codes menu layout.
 ;
 ; FEATURES & RATIONALE:
@@ -144,7 +144,7 @@ MenuManifest_InvalidateCache() {
 	_MM_DEBUG_MENU_CACHE       := false
 }
 
-; Loads ``static/ergopti_plus/_shared/menu_manifest.json`` and converts the hotstring group id lists
+; Loads ``apps/ergoptia/src/_shared/menu_manifest.json`` and converts the hotstring group id lists
 ; into arrays of AHK Features keys using ``hotstring_category_keys``.
 ;
 ; Returns an object with three properties:
@@ -279,22 +279,26 @@ MenuManifest_LoadDebugMenu() {
 ; Hard-coded fallback — mirrors the canonical order defined in menu_manifest.json.
 _MM_DebugFallback() {
 	return [
-		Map("id", MenuCommand.WINDOW_SPY),
-		Map("id", MenuCommand.LIST_VARS),
-		Map("id", MenuCommand.KEY_HISTORY),
+		Map("id", MenuCommand.REPORT_BUG),
+		Map("id", MenuCommand.SUGGEST_FEATURE),
 		Map("id", "---"),
 		Map("id", MenuCommand.DETAILED_LOG),
-		Map("id", MenuCommand.OPEN_LOGS),
+		Map("id", MenuCommand.SHOW_ERROR_DIALOG),
+		Map("id", "---"),
 		Map("id", MenuCommand.OPEN_TODAY_LOG),
 		Map("id", MenuCommand.OPEN_ERROR_LOG),
+		Map("id", MenuCommand.OPEN_LOGS),
 		Map("id", MenuCommand.EXPORT_LOGS),
 		Map("id", "---"),
-		Map("id", "healthcheck"),
+		Map("id", MenuCommand.HEALTHCHECK),
+		Map("id", MenuCommand.FIELD_REPORT),
 		Map("id", MenuCommand.SEND_PROBE),
 		Map("id", MenuCommand.HOOK_PROBE),
 		Map("id", MenuCommand.COMPOSER_CHECK),
-		Map("id", MenuCommand.REPORT_BUG),
-		Map("id", MenuCommand.SUGGEST_FEATURE),
+		Map("id", "---"),
+		Map("id", MenuCommand.WINDOW_SPY),
+		Map("id", MenuCommand.LIST_VARS),
+		Map("id", MenuCommand.KEY_HISTORY),
 	]
 }
 

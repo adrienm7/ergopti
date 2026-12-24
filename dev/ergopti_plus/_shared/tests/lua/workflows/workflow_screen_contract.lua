@@ -214,7 +214,7 @@ function M.register(helpers, shared_path)
 			local seen
 			local ports = { screen = { visible = function(_, done, wf) seen = wf; done({ ok = true, value = true }) end } }
 			for _, name in ipairs({ "send_shortcut", "type_text", "after", "open", "focus_app", "clipboard_get",
-				"clipboard_set", "mouse_move", "mouse_click", "run_action", "notify", "shell", "app_front" }) do
+				"clipboard_set", "mouse_move", "mouse_click", "run_action", "menu_command", "notify", "shell", "app_front" }) do
 				ports[name] = function() end
 			end
 			local effects = Effects.new(ports)

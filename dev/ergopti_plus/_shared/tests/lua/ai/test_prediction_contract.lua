@@ -21,7 +21,8 @@ return function(helpers)
 					["llm.test_prediction.result"] = "RESULT {1} ({2})",
 					["llm.test_prediction.duration_ms"] = "{1} ms",
 					["llm.test_prediction.duration_s"] = "{1}.{2} s",
-					["llm.test_prediction.failed"] = "FAILED {1}",
+					["llm.test_prediction.failed"] = "FAILED",
+					["llm.test_prediction.empty"] = "EMPTY",
 				})[key] or key
 			end,
 			refusal = function() return fx.refusal end,
@@ -85,23 +86,25 @@ return function(helpers)
 		helpers.assert_eq(fx.last(), "RESULT {2} {1} (0 ms)")
 	end)
 
-	helpers.it("a failure says why, a blank answer is one", function()
+	-- The backend's reason is English detail: it goes to the log, never into
+	-- the localized notice (i18n-raw-reason-2026-12-16).
+	helpers.it("a failure is told in the user's language, a blank answer is its own sentence", function()
 		local fx = fixture()
 		fx.owner.run()
 		fx.sent[1].on_fail("quota exceeded")
-		helpers.assert_eq(fx.last(), "FAILED quota exceeded")
+		helpers.assert_eq(fx.last(), "FAILED")
 		fx.owner.run()
 		fx.sent[2].on_fail({ reason = "no model" })
-		helpers.assert_eq(fx.last(), "FAILED no model")
+		helpers.assert_eq(fx.last(), "FAILED")
 		fx.owner.run()
 		fx.sent[3].on_text("   ")
-		helpers.assert_eq(fx.last(), "FAILED " .. TestPrediction.EMPTY_ANSWER_REASON)
+		helpers.assert_eq(fx.last(), "EMPTY")
 		fx.owner.run()
 		fx.sent[4].on_fail(nil)
-		helpers.assert_eq(fx.last(), "FAILED " .. TestPrediction.UNKNOWN_FAILURE_REASON)
+		helpers.assert_eq(fx.last(), "FAILED")
 		fx.raises = "refused dispatch"
 		helpers.assert_eq(fx.owner.run(), false, "a refused dispatch reports")
-		helpers.assert_eq(fx.last(), "FAILED refused dispatch")
+		helpers.assert_eq(fx.last(), "FAILED")
 	end)
 
 	helpers.it("a newer test, a pause or the switch-off withdraws the one in flight", function()

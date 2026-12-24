@@ -1,9 +1,9 @@
 """Regenerate the shipped Ergopti XKB files from the macOS bundles.
 
-Each ``static/ergopti/macos/bundles/Ergopti_vX.Y.Z.bundle`` holds the Ergopti
+Each ``Ergopti_vX.Y.Z.bundle`` of the layouts package's macOS bundles holds the Ergopti
 .keylayout files of one version; this script converts every one of them with
 the generic converter (keylayout_to_xkb.py) into
-``static/ergopti/linux/vX_Y_Z/`` (symbols, XCompose and the key types file).
+``packages/layout/layouts/catalog/platforms/linux/vX_Y_Z/`` (symbols, XCompose and the key types file).
 
 Ergopti++ (the "_plus_plus" files) is skipped: the installer stopped offering
 it because its roll sequences saturate XCompose, and its committed files are
@@ -35,11 +35,20 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 import keylayout_to_xkb  # noqa: E402
 
-LINUX_DIR = SCRIPT_DIR.parent
-BUNDLES_DIR = LINUX_DIR.parent / "macos" / "bundles"
-STATIC_DIR = LINUX_DIR.parent.parent
-KEYCODES_PATH = STATIC_DIR / "ergopti_plus" / "_shared" / "layouts" / "data" / "mac_keycodes.json"
-REGISTRY_INDEX_PATH = STATIC_DIR / "layouts" / "registry" / "index.json"
+# The repository path resolver, imported from the root that holds the paths
+# manifest: the bundles live in the layouts package, and the layout's version
+# folders this script writes in its Linux folder there.
+REPO_ROOT = next(
+    parent for parent in SCRIPT_DIR.parents if (parent / "manifest" / "paths.json").is_file()
+)
+sys.path.insert(0, str(REPO_ROOT))
+from tools.lib.paths import repo  # noqa: E402
+
+LINUX_DIR = repo("ergopti.linux")
+
+BUNDLES_DIR = repo("layouts.macos_bundles")
+KEYCODES_PATH = repo("ergoptia.shared", "layouts", "data", "mac_keycodes.json")
+REGISTRY_INDEX_PATH = repo("layouts.registry", "index.json")
 
 # Registry entry whose keysym choices every Ergopti file uses.
 ERGOPTI_REGISTRY_ID = "ergopti"

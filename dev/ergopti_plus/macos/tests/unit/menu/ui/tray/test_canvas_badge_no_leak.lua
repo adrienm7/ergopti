@@ -221,6 +221,27 @@ helpers.describe("canvas_badge: prepend_to deletes every canvas it creates", fun
 		end
 	end)
 
+	helpers.it("(menu-pill-centre-2026-12-19) centres the pill on the measured menu, not on the estimate", function()
+		-- Field photo of v1.2.1-dev.3 (macOS 26.7): menu 1075 px at about 3.45 px
+		-- a point, pill centre 46 px left of the middle. The estimate (widest
+		-- row 217 points) fell about 27 points short of the column AppKit drew.
+		local M = helpers.load_with_stubs("menu.ui.builder.canvas_badge", {
+			canvas = make_canvas_stub(), drawing = make_drawing_stub(),
+		})
+		local menu_w = 1075 / 3.45
+		local left = M.menu_columns().left
+		local estimate = M.layout(217, true, 58)
+		local estimated_offset = left + estimate.pill_x + estimate.pill_w / 2 - menu_w / 2
+		helpers.assert_true(estimated_offset < -12, "the estimate alone reproduces the photo's offset")
+		local measured = M.layout(217, true, 58, menu_w)
+		helpers.assert_eq(measured.canvas_w, estimate.canvas_w, "the image keeps the width the menu was measured with")
+		helpers.assert_eq(measured.placed_from, menu_w)
+		local offset = left + measured.pill_x + measured.pill_w / 2 - menu_w / 2
+		helpers.assert_true(math.abs(offset) <= 1, "the pill stands " .. tostring(offset) .. " points from the middle")
+		helpers.assert_true(measured.pill_x >= 0 and measured.pill_x + measured.pill_w <= measured.canvas_w,
+			"the pill stays inside its image")
+	end)
+
 	helpers.it("centres the caption inside the pill", function()
 		local canvas, counters = make_canvas_stub()
 		local M = helpers.load_with_stubs("menu.ui.builder.canvas_badge", { canvas = canvas, drawing = make_drawing_stub() })
@@ -387,7 +408,8 @@ helpers.describe("canvas badge consumes declared captions and boundary before na
 		helpers.it("preserves the independently frozen active and paused canvas captions: " .. locale, function()
 			with_badge_frame(function(module, effects, _, i18n)
 				local prior = badge_json("tests/corpus/menus/macos_canvas_badge_captions.json").captions[locale]
-				local strings = badge_json("core/i18n/data/locales/" .. locale .. ".json")
+				-- The real translator fills the product names at load: so does this one.
+				local strings = require("core.i18n.engine.product_names").fill_catalogue(badge_json("core/i18n/data/locales/" .. locale .. ".json"))
 				i18n.get = function(key) return strings[key] or key end
 				for _, state in ipairs({ { paused = false, caption = "active" }, { paused = true, caption = "paused" } }) do
 					local body = { title = "Independent native root row" }

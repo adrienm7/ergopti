@@ -1,0 +1,1 @@
+import{H as e,T as t,Tt as n,U as r,k as i,pt as a,wt as o}from"../chunks/CghdLerU.js";import{t as s}from"../chunks/BqvsZ4IY.js";function c(c,l){n(l,!0),t(`k9fks0`,t=>{var n=r(),o=a(n);i(o,()=>l.data.head),e(t,n)}),s(c,{id:`trainers`,get features(){return l.data.features},get entries(){return l.data.entries}}),o()}export{c as component};

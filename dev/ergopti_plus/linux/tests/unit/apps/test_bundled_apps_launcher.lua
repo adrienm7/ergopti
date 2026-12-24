@@ -12,6 +12,7 @@
 local helpers = require("tests.helpers")
 local Apps = require("apps.ui.bundled_apps")
 local quote = require("core.text.engine.utils_core").shell_quote
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local function fake_deps(overrides)
 	local state = { spawned = {}, files = {} }
@@ -83,7 +84,7 @@ helpers.describe("Linux bundled apps launcher", function()
 		helpers.assert_eq(environment.LUA_PATH, package.path)
 		helpers.assert_eq(environment.LUA_CPATH, package.cpath)
 		helpers.assert_eq(environment.ERGOPTI_RUNTIME_PREFIX, "/opt/runtime")
-		local launcher = state.files["/home/u/.local/share/ergopti/apps/ergopti-encryptor.sh"]
+		local launcher = state.files["/home/u/.local/share/" .. APP_FOLDER .. "/apps/ergopti-encryptor.sh"]
 		helpers.assert_contains(launcher, "export LUA_PATH=" .. quote(package.path) .. "\n")
 	end)
 
@@ -104,7 +105,9 @@ helpers.describe("Linux bundled apps launcher", function()
 
 	helpers.it("(bap-008-encryptor-entries) opens .enc by default and keeps « Open with » for any file", function()
 		local deps, state = fake_deps()
-		helpers.assert_true(Apps.launch(Apps.APPS[2], deps))
+		-- Both registration tools are present on this desktop.
+		helpers.assert_true(helpers.with_available_programs({ ["update-mime-database"] = true, ["xdg-mime"] = true },
+			function() return Apps.launch(Apps.APPS[2], deps) end))
 		local visible = state.files["/home/u/.local/share/applications/ergopti-encryptor.desktop"]
 		helpers.assert_contains(visible, "MimeType=application/x-ergopti-encrypted;\n")
 		helpers.assert_true(not visible:find("octet%-stream"), "the visible entry is no opener of any file")
@@ -118,8 +121,8 @@ helpers.describe("Linux bundled apps launcher", function()
 		-- Only the .enc type is given a default opener.
 		local register = state.spawned[1]
 		helpers.assert_eq(register[1], "/bin/sh")
-		helpers.assert_contains(register[2][2], "xdg-mime default 'ergopti-encryptor.desktop' 'application/x-ergopti-encrypted'")
-		helpers.assert_contains(register[2][2], "update-mime-database '/home/u/.local/share/mime'")
+		helpers.assert_contains(register[2][2], "/usr/bin/xdg-mime default 'ergopti-encryptor.desktop' 'application/x-ergopti-encrypted'")
+		helpers.assert_contains(register[2][2], "/usr/bin/update-mime-database '/home/u/.local/share/mime'")
 		helpers.assert_true(not register[2][2]:find("octet"), "no default for any file")
 		helpers.assert_eq(state.spawned[2][1], "/opt/runtime/bin/luajit", "then the app starts")
 	end)
@@ -128,9 +131,9 @@ helpers.describe("Linux bundled apps launcher", function()
 		local deps, state = fake_deps()
 		helpers.assert_true(Apps.launch(Apps.APPS[2], deps))
 		local entry = state.files["/home/u/.local/share/applications/ergopti-encryptor.desktop"]
-		helpers.assert_contains(entry, 'Exec="/bin/sh" "/home/u/.local/share/ergopti/apps/ergopti-encryptor.sh" %F\n')
+		helpers.assert_contains(entry, 'Exec="/bin/sh" "/home/u/.local/share/' .. APP_FOLDER .. '/apps/ergopti-encryptor.sh" %F\n')
 		helpers.assert_contains(entry, "Comment=[menu.apps.encrypt_desc]\n")
-		local launcher = state.files["/home/u/.local/share/ergopti/apps/ergopti-encryptor.sh"]
+		local launcher = state.files["/home/u/.local/share/" .. APP_FOLDER .. "/apps/ergopti-encryptor.sh"]
 		helpers.assert_contains(launcher, "export ERGOPTI_RUNTIME_PREFIX='/opt/runtime'\n")
 		helpers.assert_contains(launcher, "exec '/opt/runtime/bin/luajit' '/opt/ergopti/linux/apps/encryptor.lua'"
 			.. " '--locales-dir' '/opt/ergopti/_shared/core/i18n/data/locales' '--locale' 'fr' -- \"$@\"\n")

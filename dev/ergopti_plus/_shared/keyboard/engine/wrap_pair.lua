@@ -21,6 +21,7 @@ local M = {}
 M.SEPARATOR = "|"
 
 local trim = require("core.text.engine.utils_core").trim
+local Utf8 = require("core.lifecycle.engine.compat.utf8")
 
 --- Space characters a layout may emit in place of the catalogue's ASCII space
 --- (U+00A0 and U+202F, UTF-8 encoded): the shipped Ergopti layouts type
@@ -62,6 +63,82 @@ function M.register(lookup, pair)
 	for _, delimiter in ipairs({ pair.left, pair.right }) do
 		for _, key in ipairs(M.trigger_keys(delimiter)) do lookup[key] = entry end
 	end
+end
+
+--- Whether a catalogue pair wraps under the user's choices. A choice the user
+--- made wins; otherwise the pair's group default decides (a pair built outside
+--- the catalogue loaders, with no flag, is on), so a dash or a full stop typed over a selection keeps replacing it
+--- until the user checks that symbol.
+--- @param pair table Catalogue pair { left, right, enabled_by_default }, the
+---   default derived from its group (M.group_default) by the loader.
+--- @param states table|nil Map opening symbol -> boolean chosen by the user.
+--- @return boolean
+function M.is_enabled(pair, states)
+	if type(states) == "table" and type(states[pair.left]) == "boolean" then return states[pair.left] end
+	return pair.enabled_by_default ~= false
+end
+
+--- Records the user's choice for one catalogue pair, as an explicit boolean:
+--- « restore » is what returns every pair to the catalogue default.
+--- @param states table Map opening symbol -> boolean; mutated.
+--- @param pair table Catalogue pair { left, right, enabled_by_default? }.
+--- @param enabled boolean The wanted posture.
+function M.set_enabled(states, pair, enabled)
+	assert(type(states) == "table" and type(enabled) == "boolean", "a wrap choice needs its states and a boolean")
+	states[pair.left] = enabled
+end
+
+--- The menu label of a catalogue pair: the symbol, or "left … right" for an
+--- asymmetric pair, then its code point when the catalogue asks for it. The
+--- dashes look alike, and a row titled "-" alone is read as a menu separator.
+--- @param pair table Catalogue pair { left, right, show_codepoint? }.
+--- @return string
+function M.label(pair)
+	local text = pair.left == pair.right and pair.left or (pair.left .. " … " .. pair.right)
+	if pair.show_codepoint == true then
+		text = string.format("%s  U+%04X", text, Utf8.codepoint(pair.left))
+	end
+	return text
+end
+
+--- The most symbols a group title samples: whole pairs, up to this many.
+M.GROUP_SAMPLE_SYMBOLS = 8
+
+--- What separates a group's name from its sample symbols.
+M.GROUP_SAMPLE_SEPARATOR = "  "
+
+--- The sample symbols of a group, generated from its own pairs so they never
+--- drift from the catalogue: whole pairs in catalogue order, each delimiter
+--- trimmed, a symmetric pair shown once, up to GROUP_SAMPLE_SYMBOLS symbols.
+--- @param pairs_list table The group's pairs.
+--- @return string
+function M.group_sample(pairs_list)
+	local symbols = {}
+	for _, pair in ipairs(pairs_list or {}) do
+		local left, right = trim(pair.left), trim(pair.right)
+		local pair_symbols = left == right and { left } or { left, right }
+		if #symbols + #pair_symbols > M.GROUP_SAMPLE_SYMBOLS then break end
+		for _, symbol in ipairs(pair_symbols) do symbols[#symbols + 1] = symbol end
+	end
+	return table.concat(symbols, " ")
+end
+
+--- The menu title of a catalogue group: its translated name, then its sample.
+--- @param name string The translated group name.
+--- @param pairs_list table The group's pairs.
+--- @return string
+function M.group_label(name, pairs_list)
+	local sample = M.group_sample(pairs_list)
+	if sample == "" then return name end
+	return name .. M.GROUP_SAMPLE_SEPARATOR .. sample
+end
+
+--- The catalogue default of a group: only an explicit true switches its pairs
+--- on by default (_shared/keyboard/data/wrap_symbols/wrap_symbols.json).
+--- @param group table A raw catalogue group.
+--- @return boolean
+function M.group_default(group)
+	return type(group) == "table" and group.default_enabled == true
 end
 
 --- Resolves a stored parameter value.

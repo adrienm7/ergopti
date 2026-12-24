@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Shell = require("core.process.adapters.shell_runner")
 assert(uv.getuid() ~= 0, "native shell byte checks require an ordinary user")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-shell-command-nul-XXXXXX"))

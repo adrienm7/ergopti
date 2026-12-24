@@ -528,7 +528,7 @@ _LNCW_ForwardedCaretInput(Key, ShouldReset, Route) {
 				PreviousCritical := Critical("Off")
 				try {
 					StartedAt := A_TickCount
-					while !Request.Aborted && A_TickCount - StartedAt < 2000
+					while !Request.Aborted && A_TickCount - StartedAt < TEST_NATIVE_SETTLE_TIMEOUT_MS
 						Sleep(10)
 				} finally Critical(PreviousCritical)
 				AssertTrue(Request.Aborted, "the deferred native owner must abort the exact canceled request")
@@ -624,5 +624,5 @@ _LNCW_IdleCaretContext(ResetOnNav, Entry) {
 for _LNCW_IdleEntry in ["reset", "forwarded", "pointer"] {
 	for _LNCW_ResetPolicy in [true, false]
 		Test("LLM navigation: idle " . _LNCW_IdleEntry . " context reset=" . _LNCW_ResetPolicy . " (idle-caret-context)",
-			_LNCW_IdleCaretContext.Bind(_LNCW_ResetPolicy, _LNCW_IdleEntry))
+			TestWithFixedFocus.Bind(_LNCW_IdleCaretContext.Bind(_LNCW_ResetPolicy, _LNCW_IdleEntry)))
 }

@@ -41,6 +41,7 @@ KeyNamesData() {
 			"arrow_left", "key_name.arrow_left",
 			"arrow_right", "key_name.arrow_right",
 			"context_menu", "key_name.context_menu",
+			"copilot", "key_name.copilot",
 			"num_lock", "key_name.num_lock",
 			"muhenkan", "key_name.muhenkan",
 			"henkan", "key_name.henkan",

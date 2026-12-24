@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_file_write_special_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_file_write_special_receipts.py
 #
 # Real filesystem endpoints exercise the production write/append ports under a
 # child watchdog. The rename hook simulates a competing path edit at stream-open

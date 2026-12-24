@@ -143,16 +143,19 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 	}
 	Others := _Updater_RequestOtherChannels(Request)
 	if _Updater_JsonPayloadIsFailure(Json) {
-		try LoggerWarn("Updater", "One-click check: network unreachable.")
+		RateLimited := Request.HasOwnProp("RateLimited") && Request.RateLimited == true
+		ServerUnavailable := Request.HasOwnProp("ServerUnavailable") && Request.ServerUnavailable == true
+		Report := Request.HasOwnProp("NetworkFailureReport") ? Request.NetworkFailureReport : 0
+		_Updater_LogUnreachedCheck(RateLimited, ServerUnavailable, Report)
 		try LoggerDone("Updater", "One-click update check finished without a network response.")
 		_Updater_ScheduleMenuRebuildForRequest(Request)
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
-		; The API's exhausted rate limit, when it answered one, names the failure (UPD-06)
+		; The API's exhausted rate limit, an HTTP 5xx or the network cause the
+		; evidence proves names the failure (UPD-06)
 		UpdateCheck_ShowResult(Request, Map("state", "error", "current", Current,
 			"reason", "no_connection", "detail", "GitHub could not be reached",
-			"rate_limited", Request.HasOwnProp("RateLimited") && Request.RateLimited == true,
-			"network_report", Request.HasOwnProp("NetworkFailureReport") ? Request.NetworkFailureReport : 0))
+			"rate_limited", RateLimited, "server_unavailable", ServerUnavailable, "network_report", Report))
 		return
 	}
 	if _Updater_JsonIsNoChannelRelease(Json) {
@@ -160,7 +163,8 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 		_Updater_ScheduleMenuRebuildForRequest(Request)
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
-		UpdateCheck_ShowResult(Request, Map("state", "no_release", "current", Current, "others", Others))
+		UpdateCheck_ShowResult(Request, Map("state", "no_release", "current", Current, "others", Others,
+			"withheld", _Updater_RequestWithheld(Request)))
 		return
 	}
 	Latest := Updater_ParseTagName(Json)
@@ -181,7 +185,7 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
 		UpdateCheck_ShowResult(Request, Map("state", "up_to_date", "current", Current,
-			"latest", Latest, "others", Others))
+			"latest", Latest, "others", Others, "withheld", _Updater_RequestWithheld(Request)))
 		return
 	}
 
@@ -200,11 +204,31 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
 		UpdateCheck_ShowResult(Request, Map("state", "available", "current", Current, "latest", Latest,
-			"others", Others, "release", Release, "check_only", true))
+			"others", Others, "release", Release, "check_only", true,
+			"withheld", _Updater_RequestWithheld(Request)))
 		return
 	}
 	if !_Updater_PublishOneClickRelease(Release, Request)
 		try LoggerDone("Updater", "One-click update check completed without offering the release.")
+}
+
+; Logs a manual check that reached no release list at the level its phase
+; deserves: an offline PC is no fault (INFO, nothing in the errors file), an
+; unavailable service or an unproven failure is a WARNING. The line names the
+; technical cause the evidence proves.
+; @param RateLimited {Boolean}
+; @param ServerUnavailable {Boolean}
+; @param Report {Map|Integer} The canonical managed-network report, or 0.
+_Updater_LogUnreachedCheck(RateLimited, ServerUnavailable, Report) {
+	Failure := UpdateCheck_ClassifyFailure("no_connection", RateLimited, ServerUnavailable, Report)
+	Cause := Report is Map ? Report.Get("cause", "unnamed") . " (" . Report.Get("evidence", "no evidence") . ")" : "no report"
+	; Braces: a bare try would take the else as its own clause
+	if (Failure["state"] == "offline") {
+		try LoggerInfo("Updater", "One-click check: offline, GitHub unreachable (network cause {1}).", Cause)
+	} else {
+		try LoggerWarn("Updater", "One-click check: no release list ({1}; rate limited {2}, HTTP 5xx {3}, network cause {4}).",
+			Failure["state"], RateLimited ? "yes" : "no", ServerUnavailable ? "yes" : "no", Cause)
+	}
 }
 
 ; Publish a release that a "Check for updates" click found and offer it in the

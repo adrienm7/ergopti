@@ -4,7 +4,7 @@
 --- MODULE: Crypto Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the Crypto port contract defined in
---- static/ergopti_plus/_shared/core/ports/Crypto.spec.js. Provides a SHA-256 digest
+--- apps/ergoptia/src/_shared/core/ports/Crypto.spec.js. Provides a SHA-256 digest
 --- function backed by OpenSSL's native SHA256 byte API. Explicit byte lengths
 --- preserve NUL and large strings without the Linux exec argument-size limit.
 --- The existing CLI path remains available when the native binding is absent;

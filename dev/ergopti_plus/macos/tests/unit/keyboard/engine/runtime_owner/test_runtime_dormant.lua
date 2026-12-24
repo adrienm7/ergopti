@@ -55,9 +55,13 @@ helpers.describe("runtime-selected Karabiner paths", function()
 		local paths = fresh_paths()
 		helpers.assert_true(paths.select_runtime("owned"))
 		helpers.assert_eq(paths.CLI, paths.OWNED.CLI)
-		helpers.assert_eq(paths.CLI, "/Library/Application Support/ErgoptiPlus/Runtime/bin/ergoptiplus_remap_cli")
-		helpers.assert_eq(paths.config_file_for("owned"),
-			"~/Library/Application Support/ErgoptiPlus/karabiner/karabiner.json")
+		-- The folder names come from the generated app_dirs data, the runtime's
+		-- single source: typed copies kept the names the runtime rename replaced.
+		local owned = require("core.fs.engine.app_dirs").owned_runtime
+		helpers.assert_eq(paths.CLI, "/Library/Application Support/" .. owned.macos_system_folder_name
+			.. "/Runtime/bin/ergoptia_remap_cli")
+		helpers.assert_eq(paths.config_file_for("owned"), "~/Library/Application Support/"
+			.. owned.macos_folder_name .. "/" .. owned.macos_user_config_folder .. "/karabiner.json")
 		helpers.assert_eq(paths.cli_for("shared"), SHARED_CLI)
 	end)
 

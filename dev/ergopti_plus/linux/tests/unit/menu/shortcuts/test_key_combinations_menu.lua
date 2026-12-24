@@ -43,7 +43,8 @@ local function with_menu(body)
 				state.prompts=state.prompts+1;state.hold={label=label,current=current,items=items,confirm=callback}
 				return true
 			end,open_picker=function(_,_,_,callback) state.pickers=state.pickers+1;state.confirm=callback;return true end})
-		state.keys,state.holds,state.owner,state.translate=keys,holds,owner,t
+		-- The keys that join the pairs: the catalogue keeps the Menu key out.
+		state.keys,state.all_keys,state.holds,state.owner,state.translate=KeyCatalog.combination_keys(keys),keys,holds,owner,t
 		local function walk(rows,visit)
 			for _,row in ipairs(rows or {}) do visit(row);walk(row.items or row.submenu or row.menu,visit) end
 		end
@@ -60,12 +61,31 @@ local function with_menu(body)
 	if not ok then error(err,0) end
 end
 helpers.describe("bounded actual ordered-pair menu",function()
+	helpers.it("counts the pairs with a slot set, as the ticked pair rows (shortcut-group-counts)",function()
+		with_menu(function(state)
+			local ticked=0;state.walk(state.rows,function(row)
+				if row.checked and (row.menu or row.submenu) and tostring(row.label or row.title or ""):find(" + ",1,true) then ticked=ticked+1 end
+			end)
+			local Menu=require("keyboard.ui.menu_key_combinations")
+			local ctx={tap_holds={key_catalog=function() return state.keys end}}
+			helpers.assert_eq(Menu.assigned_count(ctx),ticked,"the count is the ticked pair rows")
+			local Pair=require("shortcuts.engine.key_combinations")
+			local chosen,original=Shared.pair(state.keys[1].id,state.keys[2].id),Pair.get_action
+			Pair.get_action=function(pair) if pair==chosen then return "copy" end return original(pair) end
+			local ok,err=pcall(function() helpers.assert_eq(Menu.assigned_count(ctx),ticked+1,"a pair with a tap set counts") end)
+			Pair.get_action=original
+			if not ok then error(err,0) end
+			helpers.assert_eq(Menu.assigned_count({}),0,"no tap-hold owner sets no pair")
+		end)
+	end)
 	helpers.it("retains every ordered pair and no eager hold-choice subtree",function()
 		with_menu(function(state)
 			local total,pairs=0,0;state.walk(state.rows,function(row)
 				total=total+1;if (row.menu or row.submenu) and tostring(row.label or row.title or ""):find(" + ",1,true) then pairs=pairs+1 end
 			end)
 			helpers.assert_eq(#state.keys,14);helpers.assert_eq(pairs,182)
+			for _,key in ipairs(state.keys) do helpers.assert_true(key.id~="context_menu","the Menu key joins no pair") end
+			helpers.assert_eq(#state.all_keys,15,"the Menu key is still a Linux tap-hold key")
 			helpers.assert_true(total<1200,"ordered pairs must fit the unchanged whole-tray ceiling")
 			helpers.assert_eq(state.prompts,0);helpers.assert_eq(state.pickers,0)
 		end)

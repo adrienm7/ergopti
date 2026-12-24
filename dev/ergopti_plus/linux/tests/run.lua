@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/run.lua
+--- apps/ergoptia/src/linux/tests/run.lua
 
 --- ==============================================================================
 --- MODULE: Test Runner Entry Point (Linux driver)
@@ -12,6 +12,7 @@
 ---     luajit tests/run.lua          # Run from the linux driver root
 ---     lua    tests/run.lua          # Works with plain Lua 5.4 as well
 ---     luajit tests/run.lua --module=infra   # One CI shard (tests/support/module_groups.lua)
+---     luajit tests/run.lua --files=list.txt # The listed test files (verify-change feature tests)
 ---
 --- The runner exits non-zero when at least one assertion fails so it can be
 --- wired into CI without further glue.
@@ -23,7 +24,7 @@ local tests_dir = assert(self_path:match("^(.*)[/\\]run%.lua$"), "the unit runne
 local driver_root = assert(loadfile(tests_dir .. "/runner_root.lua"))()
 
 -- The _shared/ Lua libraries live one level above the linux driver root
--- (i.e. in static/ergopti_plus/_shared/).
+-- (i.e. in apps/ergoptia/src/_shared/).
 local drivers_root = driver_root:match("^(.*)/[^/]+$") or driver_root
 local shared_lua   = drivers_root .. "/_shared"
 
@@ -59,6 +60,22 @@ end
 -- real HOME is replaced by a scratch directory for this process (see
 -- _shared/tests/lua/core/runner_home.lua). Done before any module resolves a path.
 require("tests.lua.core.runner_home").isolate()
+-- LuaJIT draws the same numbers in every process, so two suites running side by
+-- side would build the same « random » scratch names and share those files.
+do
+	local entropy = assert(io.open("/dev/urandom", "rb"))
+	local a, b, c, d = assert(entropy:read(4)):byte(1, 4)
+	entropy:close()
+	math.randomseed(((a % 128) * 256 + b) * 65536 + c * 256 + d)
+end
+-- Production spawns run with poisoned fakes first on PATH: a command that
+-- names a program without its absolute path fails the run
+-- (_shared/tests/lua/core/runner_poisoned_path.lua).
+require("tests.lua.core.runner_poisoned_path").install(drivers_root)
+-- Real SQLite children get time to finish on a busy host, here and in every Lua
+-- process a test starts (tests/support/core/native_patience.lua). Before the
+-- first load of the timings reader.
+require("tests.support.core.native_patience").export(driver_root .. "/tests/support/core/native_patience.lua")
 -- Nor the developer's keyring: the API key store gets an in-memory secret
 -- service on every load (tests/support/secret_service_fake.lua).
 require("tests.support.secret_service_fake").isolate()
@@ -87,16 +104,35 @@ helpers.initialize_timing()
 local RunnerContract = require("tests.runner_contract")
 local TEST_MANIFEST = require("tests.test_manifest")
 local ModuleGroups = require("tests.support.module_groups")
+local RunnerFiles = require("tests.lua.core.runner_files")
+local RunnerRedFile = require("tests.lua.core.runner_red_file")
 
 -- --only <substr> / --only=<substr>: run only test cases whose name contains the
 -- substring, so a single behaviour can be re-run in isolation.
 -- --module <group> / --module=<group>: run one domain group of the manifest, so
 -- CI can shard the suite. The groups partition the manifest exactly.
+-- --files=<list>: run the listed test files (paths relative to the driver root),
+-- the tests of the features a change touches (or ERGOPTI_TEST_FILES, below).
+-- --red-file=<path>: write which modules are red (runner_red_file.lua).
+-- --shuffle=<seed>: run the modules in the order of a seed (runner_files.lua).
 local only_filter = nil
 local module_group = nil
+local files_list = nil
+local red_file = nil
+local shuffle_seed = nil
 if arg then
 	for i = 1, #arg do
-		if arg[i] == "--module" or (type(arg[i]) == "string" and arg[i]:match("^%-%-module=")) then
+		if type(arg[i]) == "string" and arg[i]:match("^%-%-files=") then
+			files_list = arg[i]:gsub("^%-%-files=", "")
+			if files_list == "" then
+				io.stderr:write("tests/run.lua: --files requires a list file\n")
+				os.exit(2)
+			end
+		elseif type(arg[i]) == "string" and arg[i]:match("^%-%-red%-file=.") then
+			red_file = arg[i]:gsub("^%-%-red%-file=", "")
+		elseif type(arg[i]) == "string" and arg[i]:match("^%-%-shuffle=") then
+			shuffle_seed = arg[i]:gsub("^%-%-shuffle=", "")
+		elseif arg[i] == "--module" or (type(arg[i]) == "string" and arg[i]:match("^%-%-module=")) then
 			if arg[i] == "--module" then
 				module_group = arg[i + 1]
 			else
@@ -120,6 +156,13 @@ if arg then
 			end
 		end
 	end
+end
+-- ERGOPTI_TEST_FILES names the same list as --files: CI passes the Unit rows
+-- the change impact plan scoped this way, so the qualified command stays one
+-- reviewed line. An argument wins; an empty value means the whole group.
+if files_list == nil then
+	local listed = os.getenv("ERGOPTI_TEST_FILES")
+	if listed ~= nil and listed ~= "" then files_list = listed end
 end
 if only_filter and only_filter ~= "" then
 	helpers.set_only_filter(only_filter)
@@ -202,8 +245,30 @@ if module_group then
 	modules_to_run = selected
 	print(string.format("Module group %q: %d of %d module(s)", module_group, #modules_to_run, #TEST_MANIFEST))
 end
+if files_list then
+	local ok_files, selected = pcall(RunnerFiles.select, modules_to_run, files_list)
+	if not ok_files then
+		io.stderr:write("tests/run.lua: " .. tostring(selected) .. "\n")
+		os.exit(2)
+	end
+	print(string.format("--files: %d of %d module(s)", #selected, #modules_to_run))
+	modules_to_run = selected
+end
+if shuffle_seed then
+	local ok_shuffle, shuffled = pcall(RunnerFiles.shuffle, modules_to_run, shuffle_seed)
+	if not ok_shuffle then
+		io.stderr:write("tests/run.lua: " .. tostring(shuffled) .. "\n")
+		os.exit(2)
+	end
+	print("--shuffle=" .. shuffle_seed)
+	modules_to_run = shuffled
+end
 
+require("tests.support.core.luv_owners").bind()
+-- What is loaded here is what every test file finds, in any order.
+local restore_modules = require("tests.lua.core_lifecycle.module_isolation").capture(driver_root, shared_lua)
 local total_modules, load_errors = RunnerContract.load_modules(modules_to_run, function(mod_name)
+	restore_modules()
 	print(string.format("\n>>> Loading %s", mod_name))
 	local ok, load_error = helpers.measure_module(mod_name, function() require(mod_name) end)
 	if not ok then error(load_error, 0) end
@@ -247,6 +312,9 @@ end)
 local dialogs_escaped = require("tests.support.dialog_host_guard").report(function(line)
 	io.stderr:write("tests/run.lua: " .. line)
 end)
+
+RunnerRedFile.publish(red_file, total_modules, r,
+	notices_escaped or dialogs_escaped or helpers.timing_failed())
 
 if r.failed > 0 then
 	for _, f in ipairs(r.failures) do

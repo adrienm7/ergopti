@@ -39,6 +39,7 @@ local Timings = require("core.timing.engine.timings")
 local TimerScheduler = require("core.events.timer_scheduler")
 local Library = require("shortcuts.engine.keep_awake.library")
 local Session = require("shortcuts.engine.keep_awake.auto_click_session")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "shortcuts.engine.actions.auto_click"
 
@@ -79,7 +80,7 @@ local function library()
 		exists = FileSystem.exists,
 		read = FileSystem.read,
 		ensure_dirs = function(folder, images)
-			return ShellRunner.run("mkdir -p -m 700 " .. ShellRunner.quote(folder) .. " " .. ShellRunner.quote(images))
+			return ShellRunner.run(SystemCommands.path("mkdir") .. " -p -m 700 " .. ShellRunner.quote(folder) .. " " .. ShellRunner.quote(images))
 		end,
 		write_atomic = function(path, text)
 			local partial = path .. ".partial"
@@ -160,8 +161,9 @@ end
 local function probe_lock()
 	if _lock_probe then return end
 	_lock_probe = true
-	local handle = ShellRunner.run_async("sh", { "-c",
-		"loginctl show-session \"$(loginctl show-user \"$USER\" -p Display --value)\" -p LockedHint --value" },
+	local loginctl = SystemCommands.path("loginctl")
+	local handle = ShellRunner.run_async("/bin/sh", { "-c",
+		loginctl .. " show-session \"$(" .. loginctl .. " show-user \"$USER\" -p Display --value)\" -p LockedHint --value" },
 		{ timeout_ms = Timings.ms("keep_awake", "auto_click_tick_ms") }, function(result)
 			_lock_probe = false
 			local answer = result.ok and (result.stdout or ""):gsub("%s+", "") or ""
@@ -221,7 +223,7 @@ local function default_ports()
 			Vision.scan_window(window, request, callback)
 		end,
 		click = function(x, y)
-			return ShellRunner.run_async("xdotool", { "mousemove", tostring(x), tostring(y), "click", "1",
+			return ShellRunner.run_async(SystemCommands.path("xdotool"), { "mousemove", tostring(x), tostring(y), "click", "1",
 				"mousemove", "restore" }, { timeout_ms = Timings.ms("keep_awake", "auto_click_tick_ms") },
 				function(result)
 					if not result.ok then Logger.warn(LOG, "xdotool click failed: %s.", tostring(result.error)) end

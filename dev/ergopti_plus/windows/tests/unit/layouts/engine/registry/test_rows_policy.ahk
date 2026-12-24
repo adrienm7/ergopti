@@ -77,6 +77,38 @@ _LRP_WindowsRows() {
 Test("layout rows: the Windows rows are read from the shared registry (layout-row-scopes)", _LRP_WindowsRows)
 
 /**
+ * The criterion the hook waits for reads the switch of the pressed key's own row,
+ * never the three others (layout-row-own-switch).
+ */
+_LRP_KeyFollowsItsOwnRow() {
+	global Features, LAYOUT_ROWS_POLICY_IDS
+	Saved := Features
+	try {
+		for Off in LAYOUT_ROWS_POLICY_IDS {
+			Layout := Map()
+			for Row in LAYOUT_ROWS_POLICY_IDS
+				Layout["emulate_" . Row] := Row != Off
+			Features := Map("layout", Layout)
+			AssertEqual(LAYOUT_ROWS_POLICY_IDS.Length, LayoutRowSwitches().Count, "without a row, every switch is read")
+			for Row, Keys in LayoutEmulationRows()
+				for Key in Keys {
+					AssertEqual(Row != Off, LayoutRowIsEmulated(Key), Off . " off: " . Key)
+					AssertEqual(Row != Off, LayoutRowIsEmulatedHotkey("SC138 & " . Key), Off . " off: AltGr + " . Key)
+				}
+			AssertTrue(LayoutRowIsEmulated("SC039"), Off . " off: the space bar sits in no row")
+		}
+		; A switch the file does not hold keeps its manifest default.
+		Features := Map("layout", Map())
+		for Row, Keys in LayoutEmulationRows()
+			AssertEqual(ManifestDefaultFor("layout.emulate_" . Row), LayoutRowIsEmulated(Keys[1]), Row . " at its default")
+		; Another row's unreadable switch cannot take this key down.
+		Features := Map("layout", Map("emulate_top_row", true, "emulate_home_row", "broken"))
+		AssertTrue(LayoutRowIsEmulated("SC010"), "a broken home-row switch leaves the top row typed")
+	} finally Features := Saved
+}
+Test("layout rows: a key follows the switch of its own row (layout-row-own-switch)", _LRP_KeyFollowsItsOwnRow)
+
+/**
  * A registry layout with its number row switched off: the ordering, its
  * availability and « symbols first » are the OS layout's row, typed by the
  * driver's own hotkeys, since the registry layout's action machine stands down
@@ -137,8 +169,7 @@ _LRPS_ChildSource(BodyName := "fixtures\layouts\row_passthrough_body.ahk", Extra
 	GameKeysOwner := _DriverProductionFileForSymbol("GameKeys_PassThrough")
 	AssertTrue(GameKeysOwner != "", "the genuine game keys must have one production owner")
 	Code .= "#Include " . GameKeysOwner . "`n"
-	for Name in ["LayoutEmulationRows", "LayoutRowOf", "LayoutRowSwitches",
-		"LayoutRowsAllEmulated", "LayoutRowIsEmulated"] {
+	for Name in ["LayoutEmulationRows", "LayoutRowOf", "LayoutRowSwitches", "LayoutRowIsEmulated"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "the real row policy helper must exist: " . Name)
 		Code .= Definition . "`n"
@@ -178,7 +209,7 @@ _LRPS_LevelCustody(CallerLevel, Throws, SourceFn := _LRPS_ChildSource, ExtraArgs
 			_LRPS_Completion.Bind(State))
 		AssertTrue(Handle.start(), "the exact production row sender child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 10000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -380,7 +411,7 @@ for _LRPN_Scan in ["SC002", "SC029", "SC00C", "SC00D"]
 			Test("built-in number row: " . _LRPN_Scan . " " . (_LRPN_Emulated ? "emulated" : "native")
 				. " row caps " . (_LRPN_Caps ? "on" : "off") . " types its own row, never the magic key (builtin-number-row-owner)",
 				_LRPS_LevelCustody.Bind(0, false, _LRPN_ChildSource,
-					[_LRPN_Scan, _LRPN_Emulated ? "on" : "off", _LRPN_Caps ? "on" : "off", _StaticDir, _DriverDir],
+					[_LRPN_Scan, _LRPN_Emulated ? "on" : "off", _LRPN_Caps ? "on" : "off", _StaticDir, _DriverDir, RepoPaths.Abs("layouts.registry")],
 					"PASS builtin-number-row-owner"))
 
 
@@ -409,6 +440,11 @@ _LRCC_ChildSource(BodyName := "fixtures\layouts\row_control_body.ahk", Additiona
 	for Item in Plan
 		Items .= (Items == "" ? "" : ",") . Item
 	Extra .= "_LRCC_Plan() => [" . Items . "]`n"
+	; The remap asks this owner before it sends a chord: the whole file, so the
+	; chord it compares with is the driver's own.
+	ReportOwner := _DriverProductionFileForSymbol("ReportShortcut_Claims")
+	AssertTrue(ReportOwner != "", "the bug report shortcut must have one production owner")
+	Extra .= "#Include " . ReportOwner . "`n"
 	for Name in ["_RemapEmit", "LayoutRowIsEmulatedHotkey"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "the actual control-layer dependency must exist: " . Name)
@@ -502,7 +538,7 @@ _LRNX_Case(Mode) {
 		Record["edit"] := Record["window"].AddEdit("w320 r3")
 		Record["window"].Show()
 		WinActivate("ahk_id " . Record["window"].Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Record["window"].Hwnd, , 2), "the parent-owned external receiver must acquire focus")
+		AssertTrue(WinWaitActive("ahk_id " . Record["window"].Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the parent-owned external receiver must acquire focus")
 		Record["edit"].Focus()
 		for Name in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
 			AssertTrue(!GetKeyState(Name, "P") && !GetKeyState(Name), "release modifiers before native external row input")
@@ -516,7 +552,7 @@ _LRNX_Case(Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, Args, _LRPS_Completion.Bind(State))
 		AssertTrue(Handle.start(), "the exact owned sender process must start separately from its receiving parent")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 10000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

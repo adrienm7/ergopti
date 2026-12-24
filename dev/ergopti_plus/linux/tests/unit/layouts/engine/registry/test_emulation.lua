@@ -22,7 +22,7 @@ end
 
 local KEYCODES = Json.decode(read_all(Paths.shared("layouts/data/mac_keycodes.json")))
 local REGISTRY = Json.decode_lossless(read_all(Paths.shared("layouts/data/keycodes/physical_keys.json")))
-local INDEX = Json.decode(read_all(Paths.shared("../../layouts/registry/index.json")))
+local INDEX = Json.decode(read_all(Paths.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/index.json")))
 
 -- evdev codes of the keys the cases press (input-event-codes.h).
 local KEY_Q, KEY_D, KEY_C, KEY_BACKSLASH, KEY_BACKSPACE, KEY_F1 = 16, 32, 46, 43, 14, 59
@@ -38,7 +38,7 @@ local function fixture(layout, overrides)
 		source = function(id)
 			for _, entry in ipairs(INDEX.layouts) do
 				if entry.id == id then
-					return { id = id, text = read_all(Paths.shared("../../layouts/registry/" .. entry.file)),
+					return { id = id, text = read_all(Paths.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/" .. entry.file)),
 						convention = entry.keycode_convention, composer = false }
 				end
 			end
@@ -184,7 +184,7 @@ helpers.describe("layout emulation (Linux consumption)", function()
 		local function family_source(id)
 			for _, entry in ipairs(INDEX.layouts) do
 				if entry.id == id then
-					return { id = id, text = read_all(Paths.shared("../../layouts/registry/" .. entry.file)),
+					return { id = id, text = read_all(Paths.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/" .. entry.file)),
 						convention = entry.keycode_convention, composer = false, family = entry.family }
 				end
 			end

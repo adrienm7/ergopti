@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/win_compat.lua
+--- apps/ergoptia/src/linux/tests/win_compat.lua
 
 --- ==============================================================================
 --- MODULE: Windows Test Mode (Linux driver)

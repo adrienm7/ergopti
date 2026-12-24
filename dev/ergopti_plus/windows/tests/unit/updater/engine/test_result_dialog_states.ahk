@@ -433,6 +433,34 @@ _TUCD_OtherChannelsCase() {
 Test("update check: a manual check keeps the other channels with a newer release (update-check-window)",
 	_TUCD_OtherChannelsOnManualChecks)
 
+; The other-channel list named dev's newest release even when it held another
+; OS's files only, inviting a switch to a release the updater cannot install
+; (newer-elsewhere-platform).
+_TUCD_OtherChannelsCarryTheExe() {
+	_TUCD_Run(_TUCD_OtherChannelsCarryTheExeCase)
+}
+_TUCD_OtherChannelsCarryTheExeCase() {
+	global UPDATER_REQUEST_ORIGIN_MANUAL
+	Exe := '"assets":[{"name":"' . _Updater_ReleaseAssetName() . '"}]'
+	Foreign := '"assets":[{"name":"macos-only.app.tar.xz"}]'
+	List := '[{"tag_name":"v1.0.2-dev.160","published_at":"2026-09-04T00:00:00Z","prerelease":true,' . Foreign . '},'
+		. '{"tag_name":"v1.0.1-dev.150","published_at":"2026-09-03T00:00:00Z","prerelease":true,' . Exe . '},'
+		. '{"tag_name":"v1.0.0","published_at":"2026-09-02T00:00:00Z","prerelease":false,' . Exe . '}]'
+	Manual := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false, "main")
+	_Updater_InterpretResponse(200, List, "", "main", "https://example.invalid/releases", Manual)
+	Others := _Updater_RequestOtherChannels(Manual)
+	AssertEqual(1, Others.Length, "dev is listed by a release carrying the executable")
+	AssertEqual("dev", Others[1]["channel"])
+	AssertEqual("v1.0.1-dev.150", Others[1]["tag"], "the release for another OS only is not named")
+	Lone := '[{"tag_name":"v1.0.2-dev.160","published_at":"2026-09-04T00:00:00Z","prerelease":true,' . Foreign . '},'
+		. '{"tag_name":"v1.0.0","published_at":"2026-09-02T00:00:00Z","prerelease":false,' . Exe . '}]'
+	Alone := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false, "main")
+	_Updater_InterpretResponse(200, Lone, "", "main", "https://example.invalid/releases", Alone)
+	AssertEqual(0, _Updater_RequestOtherChannels(Alone).Length, "no dev release carries the executable")
+}
+Test("update check: the other channels name a release carrying the executable (newer-elsewhere-platform)",
+	_TUCD_OtherChannelsCarryTheExe)
+
 #Include test_update_check_geometry_startup.ahk
 
 

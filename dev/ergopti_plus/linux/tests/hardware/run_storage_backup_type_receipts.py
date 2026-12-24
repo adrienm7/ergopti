@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_storage_backup_type_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_storage_backup_type_receipts.py
 #
 # Corrupt JSON recovery must inspect occupied backup paths without opening FIFO
 # endpoints or following dangling/foreign symlinks. Actual files, socket nodes,
 # permissions and named pipes exercise the production recovery path. No file,
 # shell or process adapter is mocked; TOML is outside this fixture.
 
+import json
 import os
 import pathlib
 import socket
@@ -15,10 +16,23 @@ import tomllib
 
 # The application folder under every XDG base, read from the one declaration.
 APP_DIRS = pathlib.Path(__file__).resolve().parents[3] / "_shared/core/fs/data/paths/app_dirs.toml"
-FOLDER = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))["app"]["linux_folder_name"]
+_APP_DIRS = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))
+# The folder is the application name of manifest/products.json, the field [app] names.
+FOLDER = json.loads(
+    (
+        next(
+            p
+            for p in pathlib.Path(__file__).resolve().parents
+            if (p / "manifest/products.json").is_file()
+        )
+        / "manifest/products.json"
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"][_APP_DIRS["app"]["xdg_folder_name_field"]]
 
 
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Storage = require("core.fs.adapters.storage")
 assert(Storage.get("value", "default") == "default")
 local recovery = assert(Storage.recovery_status())

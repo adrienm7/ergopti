@@ -1,6 +1,6 @@
 {
 	"metrics_manifest": {
-		"2026-04-24": {
+		"2026-09-25": {
 			"Visual Studio Code": {
 				"app_time_ms": 5386384,
 				"time": 1391262,
@@ -64,9 +64,9 @@
 				"layouts_seen": { "Ergopti": 4665 },
 				"switches_to": { "Firefox": 15, "Terminal": 7 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 7, "ms": 1778100 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 1640361 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 1993427 }
+					"ergopti — data.js": { "c": 2280, "ms": 1778100 },
+					"ergopti — keystats.ahk": { "c": 1277, "ms": 1640361 },
+					"gen-demo-metrics.cjs": { "c": 1138, "ms": 1993427 }
 				}
 			},
 			"Firefox": {
@@ -127,9 +127,9 @@
 				"layouts_seen": { "Ergopti": 1400 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1815798 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 1811556 },
-					"MDN Web Docs": { "c": 6, "ms": 1682863 }
+					"Recherche — Mozilla Firefox": { "c": 484, "ms": 1815798 },
+					"GitHub — Mozilla Firefox": { "c": 417, "ms": 1811556 },
+					"MDN Web Docs": { "c": 636, "ms": 1682863 }
 				}
 			},
 			"Slack": {
@@ -186,8 +186,8 @@
 				"layouts_seen": { "Ergopti": 1463 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 818561 },
-					"#général — Slack": { "c": 4, "ms": 757277 }
+					"#dev-ergopti — Slack": { "c": 435, "ms": 818561 },
+					"#général — Slack": { "c": 421, "ms": 757277 }
 				}
 			},
 			"Terminal": {
@@ -316,7 +316,7 @@
 				"wifi": { "Livebox-A7F2": 10, "eduroam": 1 }
 			}
 		},
-		"2026-04-25": {
+		"2026-09-26": {
 			"Firefox": {
 				"app_time_ms": 1684225,
 				"time": 191871,
@@ -375,9 +375,9 @@
 				"layouts_seen": { "Ergopti": 770 },
 				"switches_to": {},
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 400656 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 383693 },
-					"MDN Web Docs": { "c": 3, "ms": 362454 }
+					"Recherche — Mozilla Firefox": { "c": 198, "ms": 400656 },
+					"GitHub — Mozilla Firefox": { "c": 292, "ms": 383693 },
+					"MDN Web Docs": { "c": 316, "ms": 362454 }
 				}
 			},
 			"Obsidian": {
@@ -503,7 +503,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-04-27": {
+		"2026-09-28": {
 			"Visual Studio Code": {
 				"app_time_ms": 4658385,
 				"time": 970849,
@@ -567,9 +567,9 @@
 				"layouts_seen": { "Ergopti": 3336 },
 				"switches_to": { "Firefox": 9, "Terminal": 4 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 7, "ms": 2000795 },
-					"ergopti — keystats.ahk": { "c": 7, "ms": 982137 },
-					"gen-demo-metrics.cjs": { "c": 9, "ms": 1236225 }
+					"ergopti — data.js": { "c": 1233, "ms": 2000795 },
+					"ergopti — keystats.ahk": { "c": 1130, "ms": 982137 },
+					"gen-demo-metrics.cjs": { "c": 1420, "ms": 1236225 }
 				}
 			},
 			"Firefox": {
@@ -639,9 +639,9 @@
 				"layouts_seen": { "Ergopti": 2696 },
 				"switches_to": { "Visual Studio Code": 8, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 9, "ms": 2552133 },
-					"GitHub — Mozilla Firefox": { "c": 8, "ms": 3185158 },
-					"MDN Web Docs": { "c": 10, "ms": 2146286 }
+					"Recherche — Mozilla Firefox": { "c": 1150, "ms": 2552133 },
+					"GitHub — Mozilla Firefox": { "c": 1123, "ms": 3185158 },
+					"MDN Web Docs": { "c": 1329, "ms": 2146286 }
 				}
 			},
 			"Slack": {
@@ -698,8 +698,8 @@
 				"layouts_seen": { "Ergopti": 1515 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 745916 },
-					"#général — Slack": { "c": 5, "ms": 657395 }
+					"#dev-ergopti — Slack": { "c": 450, "ms": 745916 },
+					"#général — Slack": { "c": 545, "ms": 657395 }
 				}
 			},
 			"Terminal": {
@@ -930,7 +930,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 1 }
 			}
 		},
-		"2026-04-28": {
+		"2026-09-29": {
 			"Visual Studio Code": {
 				"app_time_ms": 4519192,
 				"time": 1145101,
@@ -995,9 +995,9 @@
 				"layouts_seen": { "Ergopti": 3911 },
 				"switches_to": { "Firefox": 14, "Terminal": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 5, "ms": 2240001 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 1481262 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 998634 }
+					"ergopti — data.js": { "c": 1388, "ms": 2240001 },
+					"ergopti — keystats.ahk": { "c": 1393, "ms": 1481262 },
+					"gen-demo-metrics.cjs": { "c": 812, "ms": 998634 }
 				}
 			},
 			"Firefox": {
@@ -1058,9 +1058,9 @@
 				"layouts_seen": { "Ergopti": 1775 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 2115382 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 1877717 },
-					"MDN Web Docs": { "c": 2, "ms": 1949066 }
+					"Recherche — Mozilla Firefox": { "c": 709, "ms": 2115382 },
+					"GitHub — Mozilla Firefox": { "c": 605, "ms": 1877717 },
+					"MDN Web Docs": { "c": 415, "ms": 1949066 }
 				}
 			},
 			"Slack": {
@@ -1117,8 +1117,8 @@
 				"layouts_seen": { "Ergopti": 1595 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 1067439 },
-					"#général — Slack": { "c": 5, "ms": 1210674 }
+					"#dev-ergopti — Slack": { "c": 463, "ms": 1067439 },
+					"#général — Slack": { "c": 442, "ms": 1210674 }
 				}
 			},
 			"Terminal": {
@@ -1306,7 +1306,7 @@
 				"wifi": { "Livebox-A7F2": 5, "eduroam": 2 }
 			}
 		},
-		"2026-04-29": {
+		"2026-09-30": {
 			"Visual Studio Code": {
 				"app_time_ms": 2994931,
 				"time": 669880,
@@ -1362,9 +1362,9 @@
 				"layouts_seen": { "Ergopti": 2424 },
 				"switches_to": { "Firefox": 9, "Terminal": 4 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 7, "ms": 1211784 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 1309491 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 1332153 }
+					"ergopti — data.js": { "c": 1125, "ms": 1211784 },
+					"ergopti — keystats.ahk": { "c": 691, "ms": 1309491 },
+					"gen-demo-metrics.cjs": { "c": 718, "ms": 1332153 }
 				}
 			},
 			"Firefox": {
@@ -1425,9 +1425,9 @@
 				"layouts_seen": { "Ergopti": 1764 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 1767519 },
-					"GitHub — Mozilla Firefox": { "c": 8, "ms": 1578767 },
-					"MDN Web Docs": { "c": 3, "ms": 1128720 }
+					"Recherche — Mozilla Firefox": { "c": 409, "ms": 1767519 },
+					"GitHub — Mozilla Firefox": { "c": 860, "ms": 1578767 },
+					"MDN Web Docs": { "c": 419, "ms": 1128720 }
 				}
 			},
 			"Slack": {
@@ -1484,8 +1484,8 @@
 				"layouts_seen": { "Ergopti": 1749 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 6, "ms": 584956 },
-					"#général — Slack": { "c": 6, "ms": 617874 }
+					"#dev-ergopti — Slack": { "c": 708, "ms": 584956 },
+					"#général — Slack": { "c": 751, "ms": 617874 }
 				}
 			},
 			"Terminal": {
@@ -1711,7 +1711,7 @@
 			},
 			"_sys": { "unlock": 8, "spaces": 18, "sleep": 3, "wifi": { "Livebox-A7F2": 9, "eduroam": 1 } }
 		},
-		"2026-04-30": {
+		"2026-10-01": {
 			"Visual Studio Code": {
 				"app_time_ms": 2371758,
 				"time": 521482,
@@ -1767,9 +1767,9 @@
 				"layouts_seen": { "Ergopti": 1867 },
 				"switches_to": { "Firefox": 5, "Terminal": 4 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 567019 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 602111 },
-					"gen-demo-metrics.cjs": { "c": 7, "ms": 479179 }
+					"ergopti — data.js": { "c": 478, "ms": 567019 },
+					"ergopti — keystats.ahk": { "c": 650, "ms": 602111 },
+					"gen-demo-metrics.cjs": { "c": 858, "ms": 479179 }
 				}
 			},
 			"Firefox": {
@@ -1830,9 +1830,9 @@
 				"layouts_seen": { "Ergopti": 854 },
 				"switches_to": { "Visual Studio Code": 2, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 779628 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 798190 },
-					"MDN Web Docs": { "c": 3, "ms": 651883 }
+					"Recherche — Mozilla Firefox": { "c": 184, "ms": 779628 },
+					"GitHub — Mozilla Firefox": { "c": 311, "ms": 798190 },
+					"MDN Web Docs": { "c": 284, "ms": 651883 }
 				}
 			},
 			"Slack": {
@@ -1889,8 +1889,8 @@
 				"layouts_seen": { "Ergopti": 1157 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 469151 },
-					"#général — Slack": { "c": 7, "ms": 583512 }
+					"#dev-ergopti — Slack": { "c": 435, "ms": 469151 },
+					"#général — Slack": { "c": 571, "ms": 583512 }
 				}
 			},
 			"Terminal": {
@@ -2090,7 +2090,7 @@
 				"wifi": { "Livebox-A7F2": 5, "eduroam": 1 }
 			}
 		},
-		"2026-05-01": {
+		"2026-10-02": {
 			"Visual Studio Code": {
 				"app_time_ms": 2507253,
 				"time": 622447,
@@ -2155,9 +2155,9 @@
 				"layouts_seen": { "Ergopti": 2165 },
 				"switches_to": { "Firefox": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 5, "ms": 1029522 },
-					"ergopti — keystats.ahk": { "c": 8, "ms": 517482 },
-					"gen-demo-metrics.cjs": { "c": 7, "ms": 760549 }
+					"ergopti — data.js": { "c": 684, "ms": 1029522 },
+					"ergopti — keystats.ahk": { "c": 985, "ms": 517482 },
+					"gen-demo-metrics.cjs": { "c": 818, "ms": 760549 }
 				}
 			},
 			"Firefox": {
@@ -2218,9 +2218,9 @@
 				"layouts_seen": { "Ergopti": 1702 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1084457 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 1436602 },
-					"MDN Web Docs": { "c": 5, "ms": 1695143 }
+					"Recherche — Mozilla Firefox": { "c": 781, "ms": 1084457 },
+					"GitHub — Mozilla Firefox": { "c": 508, "ms": 1436602 },
+					"MDN Web Docs": { "c": 841, "ms": 1695143 }
 				}
 			},
 			"Slack": {
@@ -2277,8 +2277,8 @@
 				"layouts_seen": { "Ergopti": 843 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 9, "ms": 450148 },
-					"#général — Slack": { "c": 5, "ms": 561452 }
+					"#dev-ergopti — Slack": { "c": 421, "ms": 450148 },
+					"#général — Slack": { "c": 257, "ms": 561452 }
 				}
 			},
 			"Mail": {
@@ -2456,7 +2456,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 3 }
 			}
 		},
-		"2026-05-03": {
+		"2026-10-04": {
 			"Firefox": {
 				"app_time_ms": 3419392,
 				"time": 408010,
@@ -2515,9 +2515,9 @@
 				"layouts_seen": { "Ergopti": 1774 },
 				"switches_to": {},
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 7, "ms": 1664827 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 1546292 },
-					"MDN Web Docs": { "c": 3, "ms": 1447070 }
+					"Recherche — Mozilla Firefox": { "c": 792, "ms": 1664827 },
+					"GitHub — Mozilla Firefox": { "c": 503, "ms": 1546292 },
+					"MDN Web Docs": { "c": 397, "ms": 1447070 }
 				}
 			},
 			"Obsidian": {
@@ -2643,7 +2643,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-05-04": {
+		"2026-10-05": {
 			"Visual Studio Code": {
 				"app_time_ms": 3652881,
 				"time": 964355,
@@ -2708,9 +2708,9 @@
 				"layouts_seen": { "Ergopti": 3456 },
 				"switches_to": { "Firefox": 9, "Terminal": 8 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 7, "ms": 1469992 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 858377 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 1230537 }
+					"ergopti — data.js": { "c": 1397, "ms": 1469992 },
+					"ergopti — keystats.ahk": { "c": 826, "ms": 858377 },
+					"gen-demo-metrics.cjs": { "c": 849, "ms": 1230537 }
 				}
 			},
 			"Firefox": {
@@ -2781,9 +2781,9 @@
 				"layouts_seen": { "Ergopti": 1612 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 1202323 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 1399801 },
-					"MDN Web Docs": { "c": 4, "ms": 793163 }
+					"Recherche — Mozilla Firefox": { "c": 543, "ms": 1202323 },
+					"GitHub — Mozilla Firefox": { "c": 542, "ms": 1399801 },
+					"MDN Web Docs": { "c": 792, "ms": 793163 }
 				}
 			},
 			"Slack": {
@@ -2840,8 +2840,8 @@
 				"layouts_seen": { "Ergopti": 1402 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 2, "ms": 333853 },
-					"#général — Slack": { "c": 4, "ms": 480488 }
+					"#dev-ergopti — Slack": { "c": 283, "ms": 333853 },
+					"#général — Slack": { "c": 484, "ms": 480488 }
 				}
 			},
 			"Terminal": {
@@ -2970,7 +2970,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 2 }
 			}
 		},
-		"2026-05-05": {
+		"2026-10-06": {
 			"Visual Studio Code": {
 				"app_time_ms": 4787365,
 				"time": 1003749,
@@ -3035,9 +3035,9 @@
 				"layouts_seen": { "Ergopti": 3498 },
 				"switches_to": { "Firefox": 14, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 1939843 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 998905 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 1105693 }
+					"ergopti — data.js": { "c": 1519, "ms": 1939843 },
+					"ergopti — keystats.ahk": { "c": 1425, "ms": 998905 },
+					"gen-demo-metrics.cjs": { "c": 1514, "ms": 1105693 }
 				}
 			},
 			"Firefox": {
@@ -3098,9 +3098,9 @@
 				"layouts_seen": { "Ergopti": 1751 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 1374094 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 1673732 },
-					"MDN Web Docs": { "c": 4, "ms": 1305464 }
+					"Recherche — Mozilla Firefox": { "c": 451, "ms": 1374094 },
+					"GitHub — Mozilla Firefox": { "c": 715, "ms": 1673732 },
+					"MDN Web Docs": { "c": 702, "ms": 1305464 }
 				}
 			},
 			"Slack": {
@@ -3157,8 +3157,8 @@
 				"layouts_seen": { "Ergopti": 1122 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 717512 },
-					"#général — Slack": { "c": 4, "ms": 736006 }
+					"#dev-ergopti — Slack": { "c": 325, "ms": 717512 },
+					"#général — Slack": { "c": 425, "ms": 736006 }
 				}
 			},
 			"Terminal": {
@@ -3389,7 +3389,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 1 }
 			}
 		},
-		"2026-05-06": {
+		"2026-10-07": {
 			"Visual Studio Code": {
 				"app_time_ms": 4096683,
 				"time": 898624,
@@ -3453,9 +3453,9 @@
 				"layouts_seen": { "Ergopti": 3165 },
 				"switches_to": { "Firefox": 10 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 8, "ms": 1041125 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 1963269 },
-					"gen-demo-metrics.cjs": { "c": 9, "ms": 1968973 }
+					"ergopti — data.js": { "c": 1338, "ms": 1041125 },
+					"ergopti — keystats.ahk": { "c": 844, "ms": 1963269 },
+					"gen-demo-metrics.cjs": { "c": 1552, "ms": 1968973 }
 				}
 			},
 			"Firefox": {
@@ -3525,9 +3525,9 @@
 				"layouts_seen": { "Ergopti": 2361 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1663972 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 1753051 },
-					"MDN Web Docs": { "c": 3, "ms": 1441586 }
+					"Recherche — Mozilla Firefox": { "c": 1150, "ms": 1663972 },
+					"GitHub — Mozilla Firefox": { "c": 1018, "ms": 1753051 },
+					"MDN Web Docs": { "c": 761, "ms": 1441586 }
 				}
 			},
 			"Slack": {
@@ -3584,8 +3584,8 @@
 				"layouts_seen": { "Ergopti": 1847 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 966274 },
-					"#général — Slack": { "c": 4, "ms": 1011723 }
+					"#dev-ergopti — Slack": { "c": 400, "ms": 966274 },
+					"#général — Slack": { "c": 446, "ms": 1011723 }
 				}
 			},
 			"Mail": {
@@ -3763,7 +3763,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-05-07": {
+		"2026-10-08": {
 			"Visual Studio Code": {
 				"app_time_ms": 3033924,
 				"time": 805405,
@@ -3827,9 +3827,9 @@
 				"layouts_seen": { "Ergopti": 3013 },
 				"switches_to": { "Firefox": 12, "Terminal": 7 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 8, "ms": 756126 },
-					"ergopti — keystats.ahk": { "c": 8, "ms": 785357 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 810900 }
+					"ergopti — data.js": { "c": 1205, "ms": 756126 },
+					"ergopti — keystats.ahk": { "c": 1186, "ms": 785357 },
+					"gen-demo-metrics.cjs": { "c": 612, "ms": 810900 }
 				}
 			},
 			"Firefox": {
@@ -3890,9 +3890,9 @@
 				"layouts_seen": { "Ergopti": 1503 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 1325932 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 787077 },
-					"MDN Web Docs": { "c": 3, "ms": 1295465 }
+					"Recherche — Mozilla Firefox": { "c": 440, "ms": 1325932 },
+					"GitHub — Mozilla Firefox": { "c": 401, "ms": 787077 },
+					"MDN Web Docs": { "c": 465, "ms": 1295465 }
 				}
 			},
 			"Slack": {
@@ -3949,8 +3949,8 @@
 				"layouts_seen": { "Ergopti": 1152 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 255167 },
-					"#général — Slack": { "c": 2, "ms": 305727 }
+					"#dev-ergopti — Slack": { "c": 330, "ms": 255167 },
+					"#général — Slack": { "c": 284, "ms": 305727 }
 				}
 			},
 			"Terminal": {
@@ -4185,7 +4185,7 @@
 			},
 			"_sys": { "unlock": 7, "spaces": 26, "sleep": 4, "wifi": { "Livebox-A7F2": 5, "eduroam": 3 } }
 		},
-		"2026-05-08": {
+		"2026-10-09": {
 			"Visual Studio Code": {
 				"app_time_ms": 3853333,
 				"time": 1154656,
@@ -4250,9 +4250,9 @@
 				"layouts_seen": { "Ergopti": 4353 },
 				"switches_to": { "Firefox": 16, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 1886077 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 1094669 },
-					"gen-demo-metrics.cjs": { "c": 1, "ms": 919659 }
+					"ergopti — data.js": { "c": 2008, "ms": 1886077 },
+					"ergopti — keystats.ahk": { "c": 1753, "ms": 1094669 },
+					"gen-demo-metrics.cjs": { "c": 1034, "ms": 919659 }
 				}
 			},
 			"Firefox": {
@@ -4322,9 +4322,9 @@
 				"layouts_seen": { "Ergopti": 2054 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 1793878 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 1649031 },
-					"MDN Web Docs": { "c": 1, "ms": 1774967 }
+					"Recherche — Mozilla Firefox": { "c": 855, "ms": 1793878 },
+					"GitHub — Mozilla Firefox": { "c": 953, "ms": 1649031 },
+					"MDN Web Docs": { "c": 551, "ms": 1774967 }
 				}
 			},
 			"Slack": {
@@ -4390,8 +4390,8 @@
 				"layouts_seen": { "Ergopti": 1808 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 438468 },
-					"#général — Slack": { "c": 4, "ms": 793207 }
+					"#dev-ergopti — Slack": { "c": 651, "ms": 438468 },
+					"#général — Slack": { "c": 469, "ms": 793207 }
 				}
 			},
 			"Terminal": {
@@ -4515,7 +4515,7 @@
 			},
 			"_sys": { "unlock": 8, "spaces": 28, "sleep": 1, "wifi": { "Livebox-A7F2": 5, "eduroam": 2 } }
 		},
-		"2026-05-09": {
+		"2026-10-10": {
 			"Firefox": {
 				"app_time_ms": 3520427,
 				"time": 386353,
@@ -4574,9 +4574,9 @@
 				"layouts_seen": { "Ergopti": 1677 },
 				"switches_to": { "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1728978 },
-					"GitHub — Mozilla Firefox": { "c": 7, "ms": 814408 },
-					"MDN Web Docs": { "c": 7, "ms": 789907 }
+					"Recherche — Mozilla Firefox": { "c": 604, "ms": 1728978 },
+					"GitHub — Mozilla Firefox": { "c": 728, "ms": 814408 },
+					"MDN Web Docs": { "c": 767, "ms": 789907 }
 				}
 			},
 			"Slack": {
@@ -4633,8 +4633,8 @@
 				"layouts_seen": { "Ergopti": 1033 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 1, "ms": 412269 },
-					"#général — Slack": { "c": 4, "ms": 659057 }
+					"#dev-ergopti — Slack": { "c": 208, "ms": 412269 },
+					"#général — Slack": { "c": 502, "ms": 659057 }
 				}
 			},
 			"_system": {
@@ -4653,7 +4653,7 @@
 			},
 			"_sys": { "unlock": 7, "spaces": 39, "sleep": 2, "wifi": { "Livebox-A7F2": 9, "eduroam": 3 } }
 		},
-		"2026-05-10": {
+		"2026-10-11": {
 			"Visual Studio Code": {
 				"app_time_ms": 1108768,
 				"time": 329904,
@@ -4718,9 +4718,9 @@
 				"layouts_seen": { "Ergopti": 1262 },
 				"switches_to": { "Firefox": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 526472 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 294325 },
-					"gen-demo-metrics.cjs": { "c": 7, "ms": 494412 }
+					"ergopti — data.js": { "c": 310, "ms": 526472 },
+					"ergopti — keystats.ahk": { "c": 282, "ms": 294325 },
+					"gen-demo-metrics.cjs": { "c": 604, "ms": 494412 }
 				}
 			},
 			"Firefox": {
@@ -4781,9 +4781,9 @@
 				"layouts_seen": { "Ergopti": 530 },
 				"switches_to": { "Visual Studio Code": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 6, "ms": 289955 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 452701 },
-					"MDN Web Docs": { "c": 4, "ms": 274572 }
+					"Recherche — Mozilla Firefox": { "c": 235, "ms": 289955 },
+					"GitHub — Mozilla Firefox": { "c": 183, "ms": 452701 },
+					"MDN Web Docs": { "c": 174, "ms": 274572 }
 				}
 			},
 			"Mail": {
@@ -4956,7 +4956,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 23, "sleep": 3, "wifi": { "Livebox-A7F2": 9, "eduroam": 2 } }
 		},
-		"2026-05-11": {
+		"2026-10-12": {
 			"Visual Studio Code": {
 				"app_time_ms": 3114500,
 				"time": 694953,
@@ -5022,9 +5022,9 @@
 				"layouts_seen": { "Ergopti": 2617 },
 				"switches_to": { "Firefox": 10, "Terminal": 3 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 6, "ms": 663055 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 914759 },
-					"gen-demo-metrics.cjs": { "c": 6, "ms": 644915 }
+					"ergopti — data.js": { "c": 1149, "ms": 663055 },
+					"ergopti — keystats.ahk": { "c": 729, "ms": 914759 },
+					"gen-demo-metrics.cjs": { "c": 1120, "ms": 644915 }
 				}
 			},
 			"Firefox": {
@@ -5085,9 +5085,9 @@
 				"layouts_seen": { "Ergopti": 1917 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 1656682 },
-					"GitHub — Mozilla Firefox": { "c": 6, "ms": 1735683 },
-					"MDN Web Docs": { "c": 6, "ms": 1413582 }
+					"Recherche — Mozilla Firefox": { "c": 553, "ms": 1656682 },
+					"GitHub — Mozilla Firefox": { "c": 828, "ms": 1735683 },
+					"MDN Web Docs": { "c": 926, "ms": 1413582 }
 				}
 			},
 			"Slack": {
@@ -5144,8 +5144,8 @@
 				"layouts_seen": { "Ergopti": 1618 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 1043354 },
-					"#général — Slack": { "c": 6, "ms": 731161 }
+					"#dev-ergopti — Slack": { "c": 413, "ms": 1043354 },
+					"#général — Slack": { "c": 476, "ms": 731161 }
 				}
 			},
 			"Terminal": {
@@ -5376,7 +5376,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-05-12": {
+		"2026-10-13": {
 			"Visual Studio Code": {
 				"app_time_ms": 4658920,
 				"time": 1101513,
@@ -5441,9 +5441,9 @@
 				"layouts_seen": { "Ergopti": 4206 },
 				"switches_to": { "Firefox": 14, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 2, "ms": 1639329 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 1571771 },
-					"gen-demo-metrics.cjs": { "c": 6, "ms": 1846663 }
+					"ergopti — data.js": { "c": 913, "ms": 1639329 },
+					"ergopti — keystats.ahk": { "c": 1789, "ms": 1571771 },
+					"gen-demo-metrics.cjs": { "c": 1997, "ms": 1846663 }
 				}
 			},
 			"Firefox": {
@@ -5512,9 +5512,9 @@
 				"layouts_seen": { "Ergopti": 2320 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 2165484 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 2942452 },
-					"MDN Web Docs": { "c": 6, "ms": 1567108 }
+					"Recherche — Mozilla Firefox": { "c": 507, "ms": 2165484 },
+					"GitHub — Mozilla Firefox": { "c": 641, "ms": 2942452 },
+					"MDN Web Docs": { "c": 991, "ms": 1567108 }
 				}
 			},
 			"Slack": {
@@ -5571,8 +5571,8 @@
 				"layouts_seen": { "Ergopti": 1427 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 987563 },
-					"#général — Slack": { "c": 4, "ms": 747480 }
+					"#dev-ergopti — Slack": { "c": 467, "ms": 987563 },
+					"#général — Slack": { "c": 639, "ms": 747480 }
 				}
 			},
 			"Terminal": {
@@ -5763,7 +5763,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 1 }
 			}
 		},
-		"2026-05-13": {
+		"2026-10-14": {
 			"Visual Studio Code": {
 				"app_time_ms": 2397336,
 				"time": 635665,
@@ -5827,9 +5827,9 @@
 				"layouts_seen": { "Ergopti": 2339 },
 				"switches_to": { "Firefox": 6, "Terminal": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 840786 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 846586 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 593431 }
+					"ergopti — data.js": { "c": 1083, "ms": 840786 },
+					"ergopti — keystats.ahk": { "c": 817, "ms": 846586 },
+					"gen-demo-metrics.cjs": { "c": 792, "ms": 593431 }
 				}
 			},
 			"Firefox": {
@@ -5890,9 +5890,9 @@
 				"layouts_seen": { "Ergopti": 1206 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 1, "ms": 1428540 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 842696 },
-					"MDN Web Docs": { "c": 3, "ms": 794303 }
+					"Recherche — Mozilla Firefox": { "c": 286, "ms": 1428540 },
+					"GitHub — Mozilla Firefox": { "c": 517, "ms": 842696 },
+					"MDN Web Docs": { "c": 593, "ms": 794303 }
 				}
 			},
 			"Slack": {
@@ -5949,8 +5949,8 @@
 				"layouts_seen": { "Ergopti": 968 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 512605 },
-					"#général — Slack": { "c": 3, "ms": 417816 }
+					"#dev-ergopti — Slack": { "c": 475, "ms": 512605 },
+					"#général — Slack": { "c": 467, "ms": 417816 }
 				}
 			},
 			"Terminal": {
@@ -6080,7 +6080,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-05-14": {
+		"2026-10-15": {
 			"Visual Studio Code": {
 				"app_time_ms": 2487374,
 				"time": 648657,
@@ -6145,9 +6145,9 @@
 				"layouts_seen": { "Ergopti": 2457 },
 				"switches_to": { "Firefox": 9, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 8, "ms": 1029941 },
-					"ergopti — keystats.ahk": { "c": 7, "ms": 750392 },
-					"gen-demo-metrics.cjs": { "c": 5, "ms": 561213 }
+					"ergopti — data.js": { "c": 1164, "ms": 1029941 },
+					"ergopti — keystats.ahk": { "c": 1030, "ms": 750392 },
+					"gen-demo-metrics.cjs": { "c": 762, "ms": 561213 }
 				}
 			},
 			"Firefox": {
@@ -6208,9 +6208,9 @@
 				"layouts_seen": { "Ergopti": 1702 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1651685 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 1487580 },
-					"MDN Web Docs": { "c": 3, "ms": 1578686 }
+					"Recherche — Mozilla Firefox": { "c": 804, "ms": 1651685 },
+					"GitHub — Mozilla Firefox": { "c": 671, "ms": 1487580 },
+					"MDN Web Docs": { "c": 470, "ms": 1578686 }
 				}
 			},
 			"Slack": {
@@ -6267,8 +6267,8 @@
 				"layouts_seen": { "Ergopti": 1259 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 6, "ms": 426380 },
-					"#général — Slack": { "c": 6, "ms": 626158 }
+					"#dev-ergopti — Slack": { "c": 427, "ms": 426380 },
+					"#général — Slack": { "c": 451, "ms": 626158 }
 				}
 			},
 			"Terminal": {
@@ -6398,7 +6398,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 1 }
 			}
 		},
-		"2026-05-15": {
+		"2026-10-16": {
 			"Visual Studio Code": {
 				"app_time_ms": 3395685,
 				"time": 896427,
@@ -6463,9 +6463,9 @@
 				"layouts_seen": { "Ergopti": 3420 },
 				"switches_to": { "Firefox": 12, "Terminal": 8 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 964622 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 1695828 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 916442 }
+					"ergopti — data.js": { "c": 1496, "ms": 964622 },
+					"ergopti — keystats.ahk": { "c": 1059, "ms": 1695828 },
+					"gen-demo-metrics.cjs": { "c": 1664, "ms": 916442 }
 				}
 			},
 			"Firefox": {
@@ -6526,9 +6526,9 @@
 				"layouts_seen": { "Ergopti": 1931 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 2192928 },
-					"GitHub — Mozilla Firefox": { "c": 8, "ms": 1392965 },
-					"MDN Web Docs": { "c": 6, "ms": 1797651 }
+					"Recherche — Mozilla Firefox": { "c": 388, "ms": 2192928 },
+					"GitHub — Mozilla Firefox": { "c": 856, "ms": 1392965 },
+					"MDN Web Docs": { "c": 664, "ms": 1797651 }
 				}
 			},
 			"Slack": {
@@ -6594,8 +6594,8 @@
 				"layouts_seen": { "Ergopti": 1809 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 890008 },
-					"#général — Slack": { "c": 5, "ms": 450780 }
+					"#dev-ergopti — Slack": { "c": 534, "ms": 890008 },
+					"#général — Slack": { "c": 862, "ms": 450780 }
 				}
 			},
 			"Terminal": {
@@ -6826,7 +6826,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 2 }
 			}
 		},
-		"2026-05-16": {
+		"2026-10-17": {
 			"Firefox": {
 				"app_time_ms": 1863107,
 				"time": 172633,
@@ -6885,9 +6885,9 @@
 				"layouts_seen": { "Ergopti": 823 },
 				"switches_to": {},
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 543531 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 539337 },
-					"MDN Web Docs": { "c": 3, "ms": 917970 }
+					"Recherche — Mozilla Firefox": { "c": 346, "ms": 543531 },
+					"GitHub — Mozilla Firefox": { "c": 220, "ms": 539337 },
+					"MDN Web Docs": { "c": 349, "ms": 917970 }
 				}
 			},
 			"Mail": {
@@ -6963,7 +6963,7 @@
 				"wifi": { "Livebox-A7F2": 3, "eduroam": 1 }
 			}
 		},
-		"2026-05-17": {
+		"2026-10-18": {
 			"Visual Studio Code": {
 				"app_time_ms": 951337,
 				"time": 211563,
@@ -7019,9 +7019,9 @@
 				"layouts_seen": { "Ergopti": 821 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 5, "ms": 435875 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 229611 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 413876 }
+					"ergopti — data.js": { "c": 197, "ms": 435875 },
+					"ergopti — keystats.ahk": { "c": 185, "ms": 229611 },
+					"gen-demo-metrics.cjs": { "c": 191, "ms": 413876 }
 				}
 			},
 			"Firefox": {
@@ -7082,9 +7082,9 @@
 				"layouts_seen": { "Ergopti": 428 },
 				"switches_to": { "Visual Studio Code": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 370531 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 508494 },
-					"MDN Web Docs": { "c": 2, "ms": 286422 }
+					"Recherche — Mozilla Firefox": { "c": 133, "ms": 370531 },
+					"GitHub — Mozilla Firefox": { "c": 189, "ms": 508494 },
+					"MDN Web Docs": { "c": 122, "ms": 286422 }
 				}
 			},
 			"Obsidian": {
@@ -7219,7 +7219,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 1 }
 			}
 		},
-		"2026-05-18": {
+		"2026-10-19": {
 			"Visual Studio Code": {
 				"app_time_ms": 3031784,
 				"time": 688703,
@@ -7283,9 +7283,9 @@
 				"layouts_seen": { "Ergopti": 2630 },
 				"switches_to": { "Firefox": 10, "Terminal": 4 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 8, "ms": 798182 },
-					"ergopti — keystats.ahk": { "c": 6, "ms": 1188066 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 769726 }
+					"ergopti — data.js": { "c": 1016, "ms": 798182 },
+					"ergopti — keystats.ahk": { "c": 785, "ms": 1188066 },
+					"gen-demo-metrics.cjs": { "c": 591, "ms": 769726 }
 				}
 			},
 			"Firefox": {
@@ -7346,9 +7346,9 @@
 				"layouts_seen": { "Ergopti": 1444 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 840995 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 1090519 },
-					"MDN Web Docs": { "c": 2, "ms": 1173625 }
+					"Recherche — Mozilla Firefox": { "c": 667, "ms": 840995 },
+					"GitHub — Mozilla Firefox": { "c": 412, "ms": 1090519 },
+					"MDN Web Docs": { "c": 327, "ms": 1173625 }
 				}
 			},
 			"Slack": {
@@ -7405,8 +7405,8 @@
 				"layouts_seen": { "Ergopti": 1405 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 2, "ms": 366323 },
-					"#général — Slack": { "c": 3, "ms": 567259 }
+					"#dev-ergopti — Slack": { "c": 285, "ms": 366323 },
+					"#général — Slack": { "c": 376, "ms": 567259 }
 				}
 			},
 			"Terminal": {
@@ -7646,7 +7646,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 1 }
 			}
 		},
-		"2026-05-19": {
+		"2026-10-20": {
 			"Visual Studio Code": {
 				"app_time_ms": 2866900,
 				"time": 813879,
@@ -7711,9 +7711,9 @@
 				"layouts_seen": { "Ergopti": 3238 },
 				"switches_to": { "Firefox": 12, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 1017305 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 714990 },
-					"gen-demo-metrics.cjs": { "c": 6, "ms": 1297411 }
+					"ergopti — data.js": { "c": 928, "ms": 1017305 },
+					"ergopti — keystats.ahk": { "c": 1072, "ms": 714990 },
+					"gen-demo-metrics.cjs": { "c": 1293, "ms": 1297411 }
 				}
 			},
 			"Firefox": {
@@ -7774,9 +7774,9 @@
 				"layouts_seen": { "Ergopti": 1908 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1860574 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 1687141 },
-					"MDN Web Docs": { "c": 7, "ms": 1585205 }
+					"Recherche — Mozilla Firefox": { "c": 628, "ms": 1860574 },
+					"GitHub — Mozilla Firefox": { "c": 466, "ms": 1687141 },
+					"MDN Web Docs": { "c": 845, "ms": 1585205 }
 				}
 			},
 			"Slack": {
@@ -7833,8 +7833,8 @@
 				"layouts_seen": { "Ergopti": 940 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 1, "ms": 299820 },
-					"#général — Slack": { "c": 1, "ms": 307923 }
+					"#dev-ergopti — Slack": { "c": 284, "ms": 299820 },
+					"#général — Slack": { "c": 263, "ms": 307923 }
 				}
 			},
 			"Terminal": {
@@ -8026,7 +8026,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-05-20": {
+		"2026-10-21": {
 			"Visual Studio Code": {
 				"app_time_ms": 3314193,
 				"time": 799350,
@@ -8091,9 +8091,9 @@
 				"layouts_seen": { "Ergopti": 3291 },
 				"switches_to": { "Firefox": 13, "Terminal": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 722305 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 1449688 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 1348615 }
+					"ergopti — data.js": { "c": 828, "ms": 722305 },
+					"ergopti — keystats.ahk": { "c": 764, "ms": 1449688 },
+					"gen-demo-metrics.cjs": { "c": 879, "ms": 1348615 }
 				}
 			},
 			"Firefox": {
@@ -8163,9 +8163,9 @@
 				"layouts_seen": { "Ergopti": 1819 },
 				"switches_to": { "Visual Studio Code": 7, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 1109821 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 802853 },
-					"MDN Web Docs": { "c": 3, "ms": 677322 }
+					"Recherche — Mozilla Firefox": { "c": 819, "ms": 1109821 },
+					"GitHub — Mozilla Firefox": { "c": 862, "ms": 802853 },
+					"MDN Web Docs": { "c": 881, "ms": 677322 }
 				}
 			},
 			"Slack": {
@@ -8231,8 +8231,8 @@
 				"layouts_seen": { "Ergopti": 1430 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 525310 },
-					"#général — Slack": { "c": 3, "ms": 707677 }
+					"#dev-ergopti — Slack": { "c": 707, "ms": 525310 },
+					"#général — Slack": { "c": 618, "ms": 707677 }
 				}
 			},
 			"Terminal": {
@@ -8414,7 +8414,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-05-21": {
+		"2026-10-22": {
 			"Visual Studio Code": {
 				"app_time_ms": 1654650,
 				"time": 406002,
@@ -8470,9 +8470,9 @@
 				"layouts_seen": { "Ergopti": 1672 },
 				"switches_to": { "Firefox": 6, "Terminal": 3 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 594690 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 384936 },
-					"gen-demo-metrics.cjs": { "c": 5, "ms": 542070 }
+					"ergopti — data.js": { "c": 471, "ms": 594690 },
+					"ergopti — keystats.ahk": { "c": 741, "ms": 384936 },
+					"gen-demo-metrics.cjs": { "c": 657, "ms": 542070 }
 				}
 			},
 			"Firefox": {
@@ -8533,9 +8533,9 @@
 				"layouts_seen": { "Ergopti": 1439 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 611852 },
-					"GitHub — Mozilla Firefox": { "c": 5, "ms": 881989 },
-					"MDN Web Docs": { "c": 4, "ms": 655546 }
+					"Recherche — Mozilla Firefox": { "c": 518, "ms": 611852 },
+					"GitHub — Mozilla Firefox": { "c": 471, "ms": 881989 },
+					"MDN Web Docs": { "c": 398, "ms": 655546 }
 				}
 			},
 			"Slack": {
@@ -8592,8 +8592,8 @@
 				"layouts_seen": { "Ergopti": 1056 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 653068 },
-					"#général — Slack": { "c": 3, "ms": 433045 }
+					"#dev-ergopti — Slack": { "c": 298, "ms": 653068 },
+					"#général — Slack": { "c": 286, "ms": 433045 }
 				}
 			},
 			"Terminal": {
@@ -8824,7 +8824,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-05-22": {
+		"2026-10-23": {
 			"Visual Studio Code": {
 				"app_time_ms": 3857353,
 				"time": 1008707,
@@ -8889,9 +8889,9 @@
 				"layouts_seen": { "Ergopti": 3960 },
 				"switches_to": { "Firefox": 10, "Terminal": 8 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 1410243 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 831481 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 1710193 }
+					"ergopti — data.js": { "c": 1491, "ms": 1410243 },
+					"ergopti — keystats.ahk": { "c": 1818, "ms": 831481 },
+					"gen-demo-metrics.cjs": { "c": 1335, "ms": 1710193 }
 				}
 			},
 			"Firefox": {
@@ -8961,9 +8961,9 @@
 				"layouts_seen": { "Ergopti": 1944 },
 				"switches_to": { "Visual Studio Code": 7, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 1542509 },
-					"GitHub — Mozilla Firefox": { "c": 6, "ms": 2235206 },
-					"MDN Web Docs": { "c": 6, "ms": 2011285 }
+					"Recherche — Mozilla Firefox": { "c": 406, "ms": 1542509 },
+					"GitHub — Mozilla Firefox": { "c": 781, "ms": 2235206 },
+					"MDN Web Docs": { "c": 816, "ms": 2011285 }
 				}
 			},
 			"Slack": {
@@ -9020,8 +9020,8 @@
 				"layouts_seen": { "Ergopti": 920 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 9, "ms": 382995 },
-					"#général — Slack": { "c": 4, "ms": 284834 }
+					"#dev-ergopti — Slack": { "c": 383, "ms": 382995 },
+					"#général — Slack": { "c": 212, "ms": 284834 }
 				}
 			},
 			"Terminal": {
@@ -9252,7 +9252,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-05-23": {
+		"2026-10-24": {
 			"Firefox": {
 				"app_time_ms": 3281990,
 				"time": 335011,
@@ -9311,9 +9311,9 @@
 				"layouts_seen": { "Ergopti": 1590 },
 				"switches_to": {},
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1052121 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 1268726 },
-					"MDN Web Docs": { "c": 4, "ms": 726864 }
+					"Recherche — Mozilla Firefox": { "c": 782, "ms": 1052121 },
+					"GitHub — Mozilla Firefox": { "c": 453, "ms": 1268726 },
+					"MDN Web Docs": { "c": 661, "ms": 726864 }
 				}
 			},
 			"Obsidian": {
@@ -9390,7 +9390,7 @@
 				"wifi": { "Livebox-A7F2": 5, "eduroam": 2 }
 			}
 		},
-		"2026-05-25": {
+		"2026-10-26": {
 			"Visual Studio Code": {
 				"app_time_ms": 2419569,
 				"time": 657517,
@@ -9454,9 +9454,9 @@
 				"layouts_seen": { "Ergopti": 2724 },
 				"switches_to": { "Firefox": 11, "Terminal": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 947296 },
-					"ergopti — keystats.ahk": { "c": 7, "ms": 791543 },
-					"gen-demo-metrics.cjs": { "c": 5, "ms": 1004577 }
+					"ergopti — data.js": { "c": 825, "ms": 947296 },
+					"ergopti — keystats.ahk": { "c": 1354, "ms": 791543 },
+					"gen-demo-metrics.cjs": { "c": 1035, "ms": 1004577 }
 				}
 			},
 			"Firefox": {
@@ -9526,9 +9526,9 @@
 				"layouts_seen": { "Ergopti": 2292 },
 				"switches_to": { "Visual Studio Code": 5 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 6, "ms": 2323277 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 2182964 },
-					"MDN Web Docs": { "c": 6, "ms": 2025511 }
+					"Recherche — Mozilla Firefox": { "c": 936, "ms": 2323277 },
+					"GitHub — Mozilla Firefox": { "c": 657, "ms": 2182964 },
+					"MDN Web Docs": { "c": 916, "ms": 2025511 }
 				}
 			},
 			"Terminal": {
@@ -9768,7 +9768,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-05-26": {
+		"2026-10-27": {
 			"Visual Studio Code": {
 				"app_time_ms": 1738878,
 				"time": 488691,
@@ -9824,9 +9824,9 @@
 				"layouts_seen": { "Ergopti": 2075 },
 				"switches_to": { "Firefox": 8, "Terminal": 3 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 5, "ms": 817004 },
-					"ergopti — keystats.ahk": { "c": 8, "ms": 808152 },
-					"gen-demo-metrics.cjs": { "c": 7, "ms": 522101 }
+					"ergopti — data.js": { "c": 542, "ms": 817004 },
+					"ergopti — keystats.ahk": { "c": 919, "ms": 808152 },
+					"gen-demo-metrics.cjs": { "c": 769, "ms": 522101 }
 				}
 			},
 			"Firefox": {
@@ -9887,9 +9887,9 @@
 				"layouts_seen": { "Ergopti": 1371 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 10, "ms": 728381 },
-					"GitHub — Mozilla Firefox": { "c": 5, "ms": 652491 },
-					"MDN Web Docs": { "c": 7, "ms": 1254089 }
+					"Recherche — Mozilla Firefox": { "c": 612, "ms": 728381 },
+					"GitHub — Mozilla Firefox": { "c": 368, "ms": 652491 },
+					"MDN Web Docs": { "c": 466, "ms": 1254089 }
 				}
 			},
 			"Slack": {
@@ -9955,8 +9955,8 @@
 				"layouts_seen": { "Ergopti": 1091 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 433982 },
-					"#général — Slack": { "c": 4, "ms": 342175 }
+					"#dev-ergopti — Slack": { "c": 302, "ms": 433982 },
+					"#général — Slack": { "c": 416, "ms": 342175 }
 				}
 			},
 			"Terminal": {
@@ -10147,7 +10147,7 @@
 				"wifi": { "Livebox-A7F2": 3, "eduroam": 3 }
 			}
 		},
-		"2026-05-27": {
+		"2026-10-28": {
 			"Visual Studio Code": {
 				"app_time_ms": 4051822,
 				"time": 844246,
@@ -10213,9 +10213,9 @@
 				"layouts_seen": { "Ergopti": 3635 },
 				"switches_to": { "Firefox": 15 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 2, "ms": 940158 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 1374286 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 1012899 }
+					"ergopti — data.js": { "c": 1134, "ms": 940158 },
+					"ergopti — keystats.ahk": { "c": 1081, "ms": 1374286 },
+					"gen-demo-metrics.cjs": { "c": 1077, "ms": 1012899 }
 				}
 			},
 			"Firefox": {
@@ -10276,9 +10276,9 @@
 				"layouts_seen": { "Ergopti": 1019 },
 				"switches_to": { "Visual Studio Code": 2, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 542975 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 737301 },
-					"MDN Web Docs": { "c": 2, "ms": 727801 }
+					"Recherche — Mozilla Firefox": { "c": 319, "ms": 542975 },
+					"GitHub — Mozilla Firefox": { "c": 323, "ms": 737301 },
+					"MDN Web Docs": { "c": 345, "ms": 727801 }
 				}
 			},
 			"Slack": {
@@ -10335,8 +10335,8 @@
 				"layouts_seen": { "Ergopti": 1484 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 662371 },
-					"#général — Slack": { "c": 4, "ms": 356368 }
+					"#dev-ergopti — Slack": { "c": 404, "ms": 662371 },
+					"#général — Slack": { "c": 423, "ms": 356368 }
 				}
 			},
 			"Mail": {
@@ -10509,7 +10509,7 @@
 			},
 			"_sys": { "unlock": 7, "spaces": 29, "sleep": 4, "wifi": { "Livebox-A7F2": 6, "eduroam": 1 } }
 		},
-		"2026-05-28": {
+		"2026-10-29": {
 			"Visual Studio Code": {
 				"app_time_ms": 2018795,
 				"time": 491955,
@@ -10565,9 +10565,9 @@
 				"layouts_seen": { "Ergopti": 2138 },
 				"switches_to": { "Firefox": 8, "Terminal": 3 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 2, "ms": 444102 },
-					"ergopti — keystats.ahk": { "c": 6, "ms": 936545 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 959636 }
+					"ergopti — data.js": { "c": 453, "ms": 444102 },
+					"ergopti — keystats.ahk": { "c": 1003, "ms": 936545 },
+					"gen-demo-metrics.cjs": { "c": 683, "ms": 959636 }
 				}
 			},
 			"Firefox": {
@@ -10628,9 +10628,9 @@
 				"layouts_seen": { "Ergopti": 1204 },
 				"switches_to": { "Visual Studio Code": 3, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 1, "ms": 1124425 },
-					"GitHub — Mozilla Firefox": { "c": 1, "ms": 1054162 },
-					"MDN Web Docs": { "c": 2, "ms": 553072 }
+					"Recherche — Mozilla Firefox": { "c": 319, "ms": 1124425 },
+					"GitHub — Mozilla Firefox": { "c": 292, "ms": 1054162 },
+					"MDN Web Docs": { "c": 381, "ms": 553072 }
 				}
 			},
 			"Slack": {
@@ -10687,8 +10687,8 @@
 				"layouts_seen": { "Ergopti": 1006 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 375266 },
-					"#général — Slack": { "c": 2, "ms": 362004 }
+					"#dev-ergopti — Slack": { "c": 289, "ms": 375266 },
+					"#général — Slack": { "c": 255, "ms": 362004 }
 				}
 			},
 			"Terminal": {
@@ -10870,7 +10870,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-05-29": {
+		"2026-10-30": {
 			"Visual Studio Code": {
 				"app_time_ms": 1919529,
 				"time": 430457,
@@ -10935,9 +10935,9 @@
 				"layouts_seen": { "Ergopti": 1861 },
 				"switches_to": { "Firefox": 8, "Terminal": 4 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 9, "ms": 427310 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 598152 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 648222 }
+					"ergopti — data.js": { "c": 922, "ms": 427310 },
+					"ergopti — keystats.ahk": { "c": 478, "ms": 598152 },
+					"gen-demo-metrics.cjs": { "c": 429, "ms": 648222 }
 				}
 			},
 			"Firefox": {
@@ -10998,9 +10998,9 @@
 				"layouts_seen": { "Ergopti": 1183 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 996240 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 989622 },
-					"MDN Web Docs": { "c": 3, "ms": 915799 }
+					"Recherche — Mozilla Firefox": { "c": 327, "ms": 996240 },
+					"GitHub — Mozilla Firefox": { "c": 518, "ms": 989622 },
+					"MDN Web Docs": { "c": 513, "ms": 915799 }
 				}
 			},
 			"Slack": {
@@ -11057,8 +11057,8 @@
 				"layouts_seen": { "Ergopti": 817 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 380406 },
-					"#général — Slack": { "c": 1, "ms": 204978 }
+					"#dev-ergopti — Slack": { "c": 377, "ms": 380406 },
+					"#général — Slack": { "c": 173, "ms": 204978 }
 				}
 			},
 			"Terminal": {
@@ -11289,7 +11289,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-05-30": {
+		"2026-10-31": {
 			"Firefox": {
 				"app_time_ms": 1613551,
 				"time": 190712,
@@ -11348,9 +11348,9 @@
 				"layouts_seen": { "Ergopti": 962 },
 				"switches_to": {},
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 1, "ms": 408404 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 678552 },
-					"MDN Web Docs": { "c": 1, "ms": 509710 }
+					"Recherche — Mozilla Firefox": { "c": 203, "ms": 408404 },
+					"GitHub — Mozilla Firefox": { "c": 236, "ms": 678552 },
+					"MDN Web Docs": { "c": 208, "ms": 509710 }
 				}
 			},
 			"Terminal": {
@@ -11529,7 +11529,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 1 }
 			}
 		},
-		"2026-05-31": {
+		"2026-11-01": {
 			"Visual Studio Code": {
 				"app_time_ms": 1069116,
 				"time": 239341,
@@ -11585,9 +11585,9 @@
 				"layouts_seen": { "Ergopti": 1003 },
 				"switches_to": { "Firefox": 4, "Terminal": 1 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 2, "ms": 298886 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 407786 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 462921 }
+					"ergopti — data.js": { "c": 298, "ms": 298886 },
+					"ergopti — keystats.ahk": { "c": 212, "ms": 407786 },
+					"gen-demo-metrics.cjs": { "c": 301, "ms": 462921 }
 				}
 			},
 			"Firefox": {
@@ -11648,9 +11648,9 @@
 				"layouts_seen": { "Ergopti": 561 },
 				"switches_to": { "Visual Studio Code": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 6, "ms": 222425 },
-					"GitHub — Mozilla Firefox": { "c": 6, "ms": 215457 },
-					"MDN Web Docs": { "c": 4, "ms": 293109 }
+					"Recherche — Mozilla Firefox": { "c": 266, "ms": 222425 },
+					"GitHub — Mozilla Firefox": { "c": 268, "ms": 215457 },
+					"MDN Web Docs": { "c": 199, "ms": 293109 }
 				}
 			},
 			"Slack": {
@@ -11707,8 +11707,8 @@
 				"layouts_seen": { "Ergopti": 713 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 1, "ms": 237715 },
-					"#général — Slack": { "c": 2, "ms": 271459 }
+					"#dev-ergopti — Slack": { "c": 190, "ms": 237715 },
+					"#général — Slack": { "c": 276, "ms": 271459 }
 				}
 			},
 			"Terminal": {
@@ -11834,7 +11834,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 3 }
 			}
 		},
-		"2026-06-01": {
+		"2026-11-02": {
 			"Visual Studio Code": {
 				"app_time_ms": 3702029,
 				"time": 832798,
@@ -11899,9 +11899,9 @@
 				"layouts_seen": { "Ergopti": 3477 },
 				"switches_to": { "Firefox": 9, "Terminal": 8 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 754244 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 1456620 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 1140836 }
+					"ergopti — data.js": { "c": 1414, "ms": 754244 },
+					"ergopti — keystats.ahk": { "c": 1467, "ms": 1456620 },
+					"gen-demo-metrics.cjs": { "c": 1328, "ms": 1140836 }
 				}
 			},
 			"Firefox": {
@@ -11962,9 +11962,9 @@
 				"layouts_seen": { "Ergopti": 1306 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 6, "ms": 991259 },
-					"GitHub — Mozilla Firefox": { "c": 7, "ms": 1112933 },
-					"MDN Web Docs": { "c": 6, "ms": 1187239 }
+					"Recherche — Mozilla Firefox": { "c": 432, "ms": 991259 },
+					"GitHub — Mozilla Firefox": { "c": 482, "ms": 1112933 },
+					"MDN Web Docs": { "c": 431, "ms": 1187239 }
 				}
 			},
 			"Slack": {
@@ -12021,8 +12021,8 @@
 				"layouts_seen": { "Ergopti": 1433 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 7, "ms": 338008 },
-					"#général — Slack": { "c": 4, "ms": 625494 }
+					"#dev-ergopti — Slack": { "c": 603, "ms": 338008 },
+					"#général — Slack": { "c": 351, "ms": 625494 }
 				}
 			},
 			"Terminal": {
@@ -12262,7 +12262,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 2 }
 			}
 		},
-		"2026-06-02": {
+		"2026-11-03": {
 			"Visual Studio Code": {
 				"app_time_ms": 4047979,
 				"time": 912952,
@@ -12327,9 +12327,9 @@
 				"layouts_seen": { "Ergopti": 3943 },
 				"switches_to": { "Firefox": 11, "Terminal": 9 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 1, "ms": 1534439 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 1531925 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 832031 }
+					"ergopti — data.js": { "c": 830, "ms": 1534439 },
+					"ergopti — keystats.ahk": { "c": 1051, "ms": 1531925 },
+					"gen-demo-metrics.cjs": { "c": 837, "ms": 832031 }
 				}
 			},
 			"Firefox": {
@@ -12390,9 +12390,9 @@
 				"layouts_seen": { "Ergopti": 1641 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1464645 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 1042180 },
-					"MDN Web Docs": { "c": 5, "ms": 1870515 }
+					"Recherche — Mozilla Firefox": { "c": 735, "ms": 1464645 },
+					"GitHub — Mozilla Firefox": { "c": 630, "ms": 1042180 },
+					"MDN Web Docs": { "c": 703, "ms": 1870515 }
 				}
 			},
 			"Slack": {
@@ -12449,8 +12449,8 @@
 				"layouts_seen": { "Ergopti": 1914 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 8, "ms": 820362 },
-					"#général — Slack": { "c": 8, "ms": 750272 }
+					"#dev-ergopti — Slack": { "c": 735, "ms": 820362 },
+					"#général — Slack": { "c": 767, "ms": 750272 }
 				}
 			},
 			"Terminal": {
@@ -12598,7 +12598,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 2 }
 			}
 		},
-		"2026-06-03": {
+		"2026-11-04": {
 			"Visual Studio Code": {
 				"app_time_ms": 1780240,
 				"time": 485914,
@@ -12654,9 +12654,9 @@
 				"layouts_seen": { "Ergopti": 2052 },
 				"switches_to": { "Firefox": 6, "Terminal": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 403615 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 750135 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 386160 }
+					"ergopti — data.js": { "c": 854, "ms": 403615 },
+					"ergopti — keystats.ahk": { "c": 635, "ms": 750135 },
+					"gen-demo-metrics.cjs": { "c": 562, "ms": 386160 }
 				}
 			},
 			"Firefox": {
@@ -12717,9 +12717,9 @@
 				"layouts_seen": { "Ergopti": 1083 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 405998 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 864243 },
-					"MDN Web Docs": { "c": 4, "ms": 391165 }
+					"Recherche — Mozilla Firefox": { "c": 455, "ms": 405998 },
+					"GitHub — Mozilla Firefox": { "c": 285, "ms": 864243 },
+					"MDN Web Docs": { "c": 524, "ms": 391165 }
 				}
 			},
 			"Slack": {
@@ -12776,8 +12776,8 @@
 				"layouts_seen": { "Ergopti": 1510 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 404134 },
-					"#général — Slack": { "c": 3, "ms": 383400 }
+					"#dev-ergopti — Slack": { "c": 502, "ms": 404134 },
+					"#général — Slack": { "c": 437, "ms": 383400 }
 				}
 			},
 			"Terminal": {
@@ -12954,7 +12954,7 @@
 			},
 			"_sys": { "unlock": 8, "spaces": 35, "sleep": 4, "wifi": { "Livebox-A7F2": 9, "eduroam": 1 } }
 		},
-		"2026-06-04": {
+		"2026-11-05": {
 			"Visual Studio Code": {
 				"app_time_ms": 1641679,
 				"time": 440991,
@@ -13010,9 +13010,9 @@
 				"layouts_seen": { "Ergopti": 1953 },
 				"switches_to": { "Firefox": 5, "Terminal": 4 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 651030 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 736368 },
-					"gen-demo-metrics.cjs": { "c": 5, "ms": 735849 }
+					"ergopti — data.js": { "c": 660, "ms": 651030 },
+					"ergopti — keystats.ahk": { "c": 769, "ms": 736368 },
+					"gen-demo-metrics.cjs": { "c": 822, "ms": 735849 }
 				}
 			},
 			"Firefox": {
@@ -13073,9 +13073,9 @@
 				"layouts_seen": { "Ergopti": 1007 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 9, "ms": 1134817 },
-					"GitHub — Mozilla Firefox": { "c": 8, "ms": 659162 },
-					"MDN Web Docs": { "c": 4, "ms": 934153 }
+					"Recherche — Mozilla Firefox": { "c": 446, "ms": 1134817 },
+					"GitHub — Mozilla Firefox": { "c": 406, "ms": 659162 },
+					"MDN Web Docs": { "c": 206, "ms": 934153 }
 				}
 			},
 			"Slack": {
@@ -13141,8 +13141,8 @@
 				"layouts_seen": { "Ergopti": 1126 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 558348 },
-					"#général — Slack": { "c": 3, "ms": 344870 }
+					"#dev-ergopti — Slack": { "c": 317, "ms": 558348 },
+					"#général — Slack": { "c": 230, "ms": 344870 }
 				}
 			},
 			"Terminal": {
@@ -13377,7 +13377,7 @@
 			},
 			"_sys": { "unlock": 6, "spaces": 35, "sleep": 2, "wifi": { "Livebox-A7F2": 9, "eduroam": 1 } }
 		},
-		"2026-06-05": {
+		"2026-11-06": {
 			"Visual Studio Code": {
 				"app_time_ms": 2324910,
 				"time": 633462,
@@ -13441,9 +13441,9 @@
 				"layouts_seen": { "Ergopti": 2818 },
 				"switches_to": { "Firefox": 8, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 5, "ms": 636788 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 769385 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 645411 }
+					"ergopti — data.js": { "c": 1140, "ms": 636788 },
+					"ergopti — keystats.ahk": { "c": 1233, "ms": 769385 },
+					"gen-demo-metrics.cjs": { "c": 580, "ms": 645411 }
 				}
 			},
 			"Firefox": {
@@ -13504,9 +13504,9 @@
 				"layouts_seen": { "Ergopti": 951 },
 				"switches_to": { "Visual Studio Code": 3, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 8, "ms": 345779 },
-					"GitHub — Mozilla Firefox": { "c": 9, "ms": 522491 },
-					"MDN Web Docs": { "c": 8, "ms": 327615 }
+					"Recherche — Mozilla Firefox": { "c": 380, "ms": 345779 },
+					"GitHub — Mozilla Firefox": { "c": 422, "ms": 522491 },
+					"MDN Web Docs": { "c": 368, "ms": 327615 }
 				}
 			},
 			"Slack": {
@@ -13563,8 +13563,8 @@
 				"layouts_seen": { "Ergopti": 790 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 8, "ms": 205806 },
-					"#général — Slack": { "c": 8, "ms": 295455 }
+					"#dev-ergopti — Slack": { "c": 353, "ms": 205806 },
+					"#général — Slack": { "c": 359, "ms": 295455 }
 				}
 			},
 			"Terminal": {
@@ -13795,7 +13795,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 2 }
 			}
 		},
-		"2026-06-06": {
+		"2026-11-07": {
 			"Visual Studio Code": {
 				"app_time_ms": 593785,
 				"time": 149113,
@@ -13851,9 +13851,9 @@
 				"layouts_seen": { "Ergopti": 652 },
 				"switches_to": { "Firefox": 2, "Terminal": 1 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 185435 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 202953 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 184038 }
+					"ergopti — data.js": { "c": 243, "ms": 185435 },
+					"ergopti — keystats.ahk": { "c": 266, "ms": 202953 },
+					"gen-demo-metrics.cjs": { "c": 224, "ms": 184038 }
 				}
 			},
 			"Firefox": {
@@ -13914,9 +13914,9 @@
 				"layouts_seen": { "Ergopti": 436 },
 				"switches_to": { "Visual Studio Code": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 237578 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 374615 },
-					"MDN Web Docs": { "c": 2, "ms": 275426 }
+					"Recherche — Mozilla Firefox": { "c": 97, "ms": 237578 },
+					"GitHub — Mozilla Firefox": { "c": 124, "ms": 374615 },
+					"MDN Web Docs": { "c": 96, "ms": 275426 }
 				}
 			},
 			"Slack": {
@@ -13973,8 +13973,8 @@
 				"layouts_seen": { "Ergopti": 269 },
 				"switches_to": {},
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 8, "ms": 118415 },
-					"#général — Slack": { "c": 4, "ms": 56255 }
+					"#dev-ergopti — Slack": { "c": 117, "ms": 118415 },
+					"#général — Slack": { "c": 65, "ms": 56255 }
 				}
 			},
 			"Terminal": {
@@ -14200,7 +14200,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 26, "sleep": 1, "wifi": { "Livebox-A7F2": 7, "eduroam": 1 } }
 		},
-		"2026-06-07": {
+		"2026-11-08": {
 			"Visual Studio Code": {
 				"app_time_ms": 841518,
 				"time": 180972,
@@ -14256,9 +14256,9 @@
 				"layouts_seen": { "Ergopti": 800 },
 				"switches_to": { "Firefox": 3 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 5, "ms": 203027 },
-					"ergopti — keystats.ahk": { "c": 7, "ms": 356740 },
-					"gen-demo-metrics.cjs": { "c": 6, "ms": 286183 }
+					"ergopti — data.js": { "c": 265, "ms": 203027 },
+					"ergopti — keystats.ahk": { "c": 347, "ms": 356740 },
+					"gen-demo-metrics.cjs": { "c": 305, "ms": 286183 }
 				}
 			},
 			"Firefox": {
@@ -14319,9 +14319,9 @@
 				"layouts_seen": { "Ergopti": 475 },
 				"switches_to": { "Visual Studio Code": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 353064 },
-					"GitHub — Mozilla Firefox": { "c": 7, "ms": 229801 },
-					"MDN Web Docs": { "c": 5, "ms": 294042 }
+					"Recherche — Mozilla Firefox": { "c": 106, "ms": 353064 },
+					"GitHub — Mozilla Firefox": { "c": 229, "ms": 229801 },
+					"MDN Web Docs": { "c": 175, "ms": 294042 }
 				}
 			},
 			"Mail": {
@@ -14445,7 +14445,7 @@
 			},
 			"_sys": { "unlock": 10, "spaces": 38, "sleep": 3, "wifi": { "Livebox-A7F2": 3 } }
 		},
-		"2026-06-08": {
+		"2026-11-09": {
 			"Visual Studio Code": {
 				"app_time_ms": 3393687,
 				"time": 964461,
@@ -14510,9 +14510,9 @@
 				"layouts_seen": { "Ergopti": 4251 },
 				"switches_to": { "Firefox": 16, "Terminal": 7 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 756277 },
-					"ergopti — keystats.ahk": { "c": 6, "ms": 1400679 },
-					"gen-demo-metrics.cjs": { "c": 7, "ms": 779597 }
+					"ergopti — data.js": { "c": 1218, "ms": 756277 },
+					"ergopti — keystats.ahk": { "c": 1900, "ms": 1400679 },
+					"gen-demo-metrics.cjs": { "c": 2041, "ms": 779597 }
 				}
 			},
 			"Firefox": {
@@ -14573,9 +14573,9 @@
 				"layouts_seen": { "Ergopti": 2181 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 1, "ms": 1416382 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 1224345 },
-					"MDN Web Docs": { "c": 1, "ms": 1563895 }
+					"Recherche — Mozilla Firefox": { "c": 495, "ms": 1416382 },
+					"GitHub — Mozilla Firefox": { "c": 819, "ms": 1224345 },
+					"MDN Web Docs": { "c": 494, "ms": 1563895 }
 				}
 			},
 			"Slack": {
@@ -14632,8 +14632,8 @@
 				"layouts_seen": { "Ergopti": 1224 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 455577 },
-					"#général — Slack": { "c": 2, "ms": 368594 }
+					"#dev-ergopti — Slack": { "c": 446, "ms": 455577 },
+					"#général — Slack": { "c": 361, "ms": 368594 }
 				}
 			},
 			"Terminal": {
@@ -14859,7 +14859,7 @@
 			},
 			"_sys": { "unlock": 7, "spaces": 23, "sleep": 5, "wifi": { "Livebox-A7F2": 7, "eduroam": 3 } }
 		},
-		"2026-06-09": {
+		"2026-11-10": {
 			"Visual Studio Code": {
 				"app_time_ms": 1918031,
 				"time": 583531,
@@ -14924,9 +14924,9 @@
 				"layouts_seen": { "Ergopti": 2600 },
 				"switches_to": { "Firefox": 7, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 6, "ms": 819948 },
-					"ergopti — keystats.ahk": { "c": 6, "ms": 443683 },
-					"gen-demo-metrics.cjs": { "c": 11, "ms": 926156 }
+					"ergopti — data.js": { "c": 833, "ms": 819948 },
+					"ergopti — keystats.ahk": { "c": 823, "ms": 443683 },
+					"gen-demo-metrics.cjs": { "c": 1276, "ms": 926156 }
 				}
 			},
 			"Firefox": {
@@ -14987,9 +14987,9 @@
 				"layouts_seen": { "Ergopti": 1750 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 1222924 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 1211828 },
-					"MDN Web Docs": { "c": 2, "ms": 715622 }
+					"Recherche — Mozilla Firefox": { "c": 727, "ms": 1222924 },
+					"GitHub — Mozilla Firefox": { "c": 868, "ms": 1211828 },
+					"MDN Web Docs": { "c": 488, "ms": 715622 }
 				}
 			},
 			"Slack": {
@@ -15046,8 +15046,8 @@
 				"layouts_seen": { "Ergopti": 1334 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 767323 },
-					"#général — Slack": { "c": 4, "ms": 818792 }
+					"#dev-ergopti — Slack": { "c": 377, "ms": 767323 },
+					"#général — Slack": { "c": 458, "ms": 818792 }
 				}
 			},
 			"Terminal": {
@@ -15278,7 +15278,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-06-10": {
+		"2026-11-11": {
 			"Visual Studio Code": {
 				"app_time_ms": 2012830,
 				"time": 581330,
@@ -15342,9 +15342,9 @@
 				"layouts_seen": { "Ergopti": 2579 },
 				"switches_to": { "Firefox": 9, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 741030 },
-					"ergopti — keystats.ahk": { "c": 10, "ms": 521682 },
-					"gen-demo-metrics.cjs": { "c": 9, "ms": 632783 }
+					"ergopti — data.js": { "c": 613, "ms": 741030 },
+					"ergopti — keystats.ahk": { "c": 1236, "ms": 521682 },
+					"gen-demo-metrics.cjs": { "c": 1200, "ms": 632783 }
 				}
 			},
 			"Firefox": {
@@ -15405,9 +15405,9 @@
 				"layouts_seen": { "Ergopti": 1336 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 1, "ms": 844695 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 669849 },
-					"MDN Web Docs": { "c": 2, "ms": 724589 }
+					"Recherche — Mozilla Firefox": { "c": 291, "ms": 844695 },
+					"GitHub — Mozilla Firefox": { "c": 651, "ms": 669849 },
+					"MDN Web Docs": { "c": 483, "ms": 724589 }
 				}
 			},
 			"Slack": {
@@ -15464,8 +15464,8 @@
 				"layouts_seen": { "Ergopti": 918 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 408591 },
-					"#général — Slack": { "c": 6, "ms": 192180 }
+					"#dev-ergopti — Slack": { "c": 291, "ms": 408591 },
+					"#général — Slack": { "c": 361, "ms": 192180 }
 				}
 			},
 			"Terminal": {
@@ -15647,7 +15647,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 2 }
 			}
 		},
-		"2026-06-11": {
+		"2026-11-12": {
 			"Visual Studio Code": {
 				"app_time_ms": 2419303,
 				"time": 722034,
@@ -15711,9 +15711,9 @@
 				"layouts_seen": { "Ergopti": 3183 },
 				"switches_to": { "Firefox": 11, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 2, "ms": 510859 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 574471 },
-					"gen-demo-metrics.cjs": { "c": 5, "ms": 1035010 }
+					"ergopti — data.js": { "c": 792, "ms": 510859 },
+					"ergopti — keystats.ahk": { "c": 1355, "ms": 574471 },
+					"gen-demo-metrics.cjs": { "c": 1535, "ms": 1035010 }
 				}
 			},
 			"Firefox": {
@@ -15782,9 +15782,9 @@
 				"layouts_seen": { "Ergopti": 2754 },
 				"switches_to": { "Visual Studio Code": 10, "Slack": 3 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1155321 },
-					"GitHub — Mozilla Firefox": { "c": 5, "ms": 2242225 },
-					"MDN Web Docs": { "c": 4, "ms": 1852947 }
+					"Recherche — Mozilla Firefox": { "c": 1261, "ms": 1155321 },
+					"GitHub — Mozilla Firefox": { "c": 1376, "ms": 2242225 },
+					"MDN Web Docs": { "c": 1035, "ms": 1852947 }
 				}
 			},
 			"Slack": {
@@ -15841,8 +15841,8 @@
 				"layouts_seen": { "Ergopti": 1732 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 2, "ms": 376584 },
-					"#général — Slack": { "c": 1, "ms": 855664 }
+					"#dev-ergopti — Slack": { "c": 800, "ms": 376584 },
+					"#général — Slack": { "c": 518, "ms": 855664 }
 				}
 			},
 			"Terminal": {
@@ -15971,7 +15971,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-06-12": {
+		"2026-11-13": {
 			"Visual Studio Code": {
 				"app_time_ms": 2209006,
 				"time": 531671,
@@ -16027,9 +16027,9 @@
 				"layouts_seen": { "Ergopti": 2406 },
 				"switches_to": { "Firefox": 8, "Terminal": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 5, "ms": 806989 },
-					"ergopti — keystats.ahk": { "c": 7, "ms": 481256 },
-					"gen-demo-metrics.cjs": { "c": 7, "ms": 447570 }
+					"ergopti — data.js": { "c": 652, "ms": 806989 },
+					"ergopti — keystats.ahk": { "c": 914, "ms": 481256 },
+					"gen-demo-metrics.cjs": { "c": 929, "ms": 447570 }
 				}
 			},
 			"Firefox": {
@@ -16090,9 +16090,9 @@
 				"layouts_seen": { "Ergopti": 2181 },
 				"switches_to": { "Visual Studio Code": 7, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 6, "ms": 1529645 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 1775469 },
-					"MDN Web Docs": { "c": 4, "ms": 1199831 }
+					"Recherche — Mozilla Firefox": { "c": 928, "ms": 1529645 },
+					"GitHub — Mozilla Firefox": { "c": 515, "ms": 1775469 },
+					"MDN Web Docs": { "c": 682, "ms": 1199831 }
 				}
 			},
 			"Slack": {
@@ -16149,8 +16149,8 @@
 				"layouts_seen": { "Ergopti": 1034 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 465333 },
-					"#général — Slack": { "c": 3, "ms": 216604 }
+					"#dev-ergopti — Slack": { "c": 404, "ms": 465333 },
+					"#général — Slack": { "c": 237, "ms": 216604 }
 				}
 			},
 			"Terminal": {
@@ -16381,7 +16381,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 2 }
 			}
 		},
-		"2026-06-13": {
+		"2026-11-14": {
 			"Firefox": {
 				"app_time_ms": 3619940,
 				"time": 372698,
@@ -16440,9 +16440,9 @@
 				"layouts_seen": { "Ergopti": 2009 },
 				"switches_to": {},
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 1385208 },
-					"GitHub — Mozilla Firefox": { "c": 1, "ms": 855691 },
-					"MDN Web Docs": { "c": 2, "ms": 746269 }
+					"Recherche — Mozilla Firefox": { "c": 850, "ms": 1385208 },
+					"GitHub — Mozilla Firefox": { "c": 466, "ms": 855691 },
+					"MDN Web Docs": { "c": 877, "ms": 746269 }
 				}
 			},
 			"Terminal": {
@@ -16514,7 +16514,7 @@
 			},
 			"_sys": { "unlock": 8, "spaces": 29, "sleep": 1, "wifi": { "Livebox-A7F2": 5, "eduroam": 2 } }
 		},
-		"2026-06-14": {
+		"2026-11-15": {
 			"Firefox": {
 				"app_time_ms": 1854269,
 				"time": 207597,
@@ -16573,9 +16573,9 @@
 				"layouts_seen": { "Ergopti": 1124 },
 				"switches_to": {},
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 6, "ms": 741411 },
-					"GitHub — Mozilla Firefox": { "c": 6, "ms": 689119 },
-					"MDN Web Docs": { "c": 4, "ms": 486630 }
+					"Recherche — Mozilla Firefox": { "c": 526, "ms": 741411 },
+					"GitHub — Mozilla Firefox": { "c": 526, "ms": 689119 },
+					"MDN Web Docs": { "c": 409, "ms": 486630 }
 				}
 			},
 			"Obsidian": {
@@ -16701,7 +16701,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 1 }
 			}
 		},
-		"2026-06-15": {
+		"2026-11-16": {
 			"Visual Studio Code": {
 				"app_time_ms": 2550124,
 				"time": 544571,
@@ -16765,9 +16765,9 @@
 				"layouts_seen": { "Ergopti": 2575 },
 				"switches_to": { "Firefox": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 6, "ms": 1250135 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 1235446 },
-					"gen-demo-metrics.cjs": { "c": 8, "ms": 712363 }
+					"ergopti — data.js": { "c": 852, "ms": 1250135 },
+					"ergopti — keystats.ahk": { "c": 658, "ms": 1235446 },
+					"gen-demo-metrics.cjs": { "c": 1200, "ms": 712363 }
 				}
 			},
 			"Firefox": {
@@ -16828,9 +16828,9 @@
 				"layouts_seen": { "Ergopti": 1124 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 597718 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 491642 },
-					"MDN Web Docs": { "c": 4, "ms": 452456 }
+					"Recherche — Mozilla Firefox": { "c": 253, "ms": 597718 },
+					"GitHub — Mozilla Firefox": { "c": 417, "ms": 491642 },
+					"MDN Web Docs": { "c": 469, "ms": 452456 }
 				}
 			},
 			"Slack": {
@@ -16887,8 +16887,8 @@
 				"layouts_seen": { "Ergopti": 1016 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 256465 },
-					"#général — Slack": { "c": 8, "ms": 314950 }
+					"#dev-ergopti — Slack": { "c": 255, "ms": 256465 },
+					"#général — Slack": { "c": 495, "ms": 314950 }
 				}
 			},
 			"Mail": {
@@ -17017,7 +17017,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 1 }
 			}
 		},
-		"2026-06-16": {
+		"2026-11-17": {
 			"Visual Studio Code": {
 				"app_time_ms": 2710487,
 				"time": 636615,
@@ -17082,9 +17082,9 @@
 				"layouts_seen": { "Ergopti": 2970 },
 				"switches_to": { "Firefox": 12, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 937020 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 851410 },
-					"gen-demo-metrics.cjs": { "c": 5, "ms": 667672 }
+					"ergopti — data.js": { "c": 770, "ms": 937020 },
+					"ergopti — keystats.ahk": { "c": 679, "ms": 851410 },
+					"gen-demo-metrics.cjs": { "c": 948, "ms": 667672 }
 				}
 			},
 			"Firefox": {
@@ -17145,9 +17145,9 @@
 				"layouts_seen": { "Ergopti": 2234 },
 				"switches_to": { "Visual Studio Code": 8, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 6, "ms": 1986489 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 2073752 },
-					"MDN Web Docs": { "c": 4, "ms": 946549 }
+					"Recherche — Mozilla Firefox": { "c": 784, "ms": 1986489 },
+					"GitHub — Mozilla Firefox": { "c": 598, "ms": 2073752 },
+					"MDN Web Docs": { "c": 550, "ms": 946549 }
 				}
 			},
 			"Slack": {
@@ -17204,8 +17204,8 @@
 				"layouts_seen": { "Ergopti": 1441 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 1, "ms": 705120 },
-					"#général — Slack": { "c": 2, "ms": 815121 }
+					"#dev-ergopti — Slack": { "c": 310, "ms": 705120 },
+					"#général — Slack": { "c": 628, "ms": 815121 }
 				}
 			},
 			"Terminal": {
@@ -17387,7 +17387,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 2 }
 			}
 		},
-		"2026-06-17": {
+		"2026-11-18": {
 			"Visual Studio Code": {
 				"app_time_ms": 2722534,
 				"time": 827827,
@@ -17452,9 +17452,9 @@
 				"layouts_seen": { "Ergopti": 3886 },
 				"switches_to": { "Firefox": 15, "Terminal": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 6, "ms": 726259 },
-					"ergopti — keystats.ahk": { "c": 6, "ms": 742025 },
-					"gen-demo-metrics.cjs": { "c": 7, "ms": 1189657 }
+					"ergopti — data.js": { "c": 1474, "ms": 726259 },
+					"ergopti — keystats.ahk": { "c": 1433, "ms": 742025 },
+					"gen-demo-metrics.cjs": { "c": 1696, "ms": 1189657 }
 				}
 			},
 			"Firefox": {
@@ -17524,9 +17524,9 @@
 				"layouts_seen": { "Ergopti": 1845 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1577369 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 634168 },
-					"MDN Web Docs": { "c": 5, "ms": 816246 }
+					"Recherche — Mozilla Firefox": { "c": 635, "ms": 1577369 },
+					"GitHub — Mozilla Firefox": { "c": 466, "ms": 634168 },
+					"MDN Web Docs": { "c": 615, "ms": 816246 }
 				}
 			},
 			"Slack": {
@@ -17583,8 +17583,8 @@
 				"layouts_seen": { "Ergopti": 2319 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 939396 },
-					"#général — Slack": { "c": 5, "ms": 969944 }
+					"#dev-ergopti — Slack": { "c": 686, "ms": 939396 },
+					"#général — Slack": { "c": 1126, "ms": 969944 }
 				}
 			},
 			"Terminal": {
@@ -17708,7 +17708,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 23, "sleep": 2, "wifi": { "Livebox-A7F2": 4 } }
 		},
-		"2026-06-18": {
+		"2026-11-19": {
 			"Visual Studio Code": {
 				"app_time_ms": 1997459,
 				"time": 582659,
@@ -17773,9 +17773,9 @@
 				"layouts_seen": { "Ergopti": 2757 },
 				"switches_to": { "Firefox": 9, "Terminal": 4 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 826496 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 654854 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 817876 }
+					"ergopti — data.js": { "c": 664, "ms": 826496 },
+					"ergopti — keystats.ahk": { "c": 991, "ms": 654854 },
+					"gen-demo-metrics.cjs": { "c": 752, "ms": 817876 }
 				}
 			},
 			"Firefox": {
@@ -17836,9 +17836,9 @@
 				"layouts_seen": { "Ergopti": 1282 },
 				"switches_to": { "Visual Studio Code": 3, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 4, "ms": 775253 },
-					"GitHub — Mozilla Firefox": { "c": 6, "ms": 603697 },
-					"MDN Web Docs": { "c": 3, "ms": 1229859 }
+					"Recherche — Mozilla Firefox": { "c": 454, "ms": 775253 },
+					"GitHub — Mozilla Firefox": { "c": 627, "ms": 603697 },
+					"MDN Web Docs": { "c": 312, "ms": 1229859 }
 				}
 			},
 			"Slack": {
@@ -17895,8 +17895,8 @@
 				"layouts_seen": { "Ergopti": 849 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 216808 },
-					"#général — Slack": { "c": 6, "ms": 316081 }
+					"#dev-ergopti — Slack": { "c": 243, "ms": 216808 },
+					"#général — Slack": { "c": 322, "ms": 316081 }
 				}
 			},
 			"Terminal": {
@@ -18127,7 +18127,7 @@
 				"wifi": { "Livebox-A7F2": 10, "eduroam": 1 }
 			}
 		},
-		"2026-06-19": {
+		"2026-11-20": {
 			"Visual Studio Code": {
 				"app_time_ms": 1982565,
 				"time": 577674,
@@ -18192,9 +18192,9 @@
 				"layouts_seen": { "Ergopti": 2788 },
 				"switches_to": { "Firefox": 8, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 1, "ms": 756495 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 660258 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 541603 }
+					"ergopti — data.js": { "c": 569, "ms": 756495 },
+					"ergopti — keystats.ahk": { "c": 932, "ms": 660258 },
+					"gen-demo-metrics.cjs": { "c": 1195, "ms": 541603 }
 				}
 			},
 			"Firefox": {
@@ -18264,9 +18264,9 @@
 				"layouts_seen": { "Ergopti": 2149 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 7, "ms": 994612 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 1646162 },
-					"MDN Web Docs": { "c": 4, "ms": 2179694 }
+					"Recherche — Mozilla Firefox": { "c": 924, "ms": 994612 },
+					"GitHub — Mozilla Firefox": { "c": 469, "ms": 1646162 },
+					"MDN Web Docs": { "c": 593, "ms": 2179694 }
 				}
 			},
 			"Slack": {
@@ -18323,8 +18323,8 @@
 				"layouts_seen": { "Ergopti": 1022 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 371024 },
-					"#général — Slack": { "c": 4, "ms": 235711 }
+					"#dev-ergopti — Slack": { "c": 311, "ms": 371024 },
+					"#général — Slack": { "c": 304, "ms": 235711 }
 				}
 			},
 			"Terminal": {
@@ -18503,7 +18503,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 3 }
 			}
 		},
-		"2026-06-21": {
+		"2026-11-22": {
 			"Firefox": {
 				"app_time_ms": 2981308,
 				"time": 250085,
@@ -18562,9 +18562,9 @@
 				"layouts_seen": { "Ergopti": 1409 },
 				"switches_to": {},
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 6, "ms": 1203870 },
-					"GitHub — Mozilla Firefox": { "c": 10, "ms": 1263939 },
-					"MDN Web Docs": { "c": 9, "ms": 694727 }
+					"Recherche — Mozilla Firefox": { "c": 455, "ms": 1203870 },
+					"GitHub — Mozilla Firefox": { "c": 693, "ms": 1263939 },
+					"MDN Web Docs": { "c": 653, "ms": 694727 }
 				}
 			},
 			"Terminal": {
@@ -18694,7 +18694,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-06-22": {
+		"2026-11-23": {
 			"Visual Studio Code": {
 				"app_time_ms": 3982514,
 				"time": 844302,
@@ -18759,9 +18759,9 @@
 				"layouts_seen": { "Ergopti": 4124 },
 				"switches_to": { "Firefox": 16, "Terminal": 8 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 2, "ms": 1146418 },
-					"ergopti — keystats.ahk": { "c": 1, "ms": 1018094 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 1817562 }
+					"ergopti — data.js": { "c": 1352, "ms": 1146418 },
+					"ergopti — keystats.ahk": { "c": 1066, "ms": 1018094 },
+					"gen-demo-metrics.cjs": { "c": 1990, "ms": 1817562 }
 				}
 			},
 			"Firefox": {
@@ -18831,9 +18831,9 @@
 				"layouts_seen": { "Ergopti": 2321 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 3 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 4, "ms": 1595463 },
-					"GitHub — Mozilla Firefox": { "c": 8, "ms": 1994487 },
-					"MDN Web Docs": { "c": 10, "ms": 2171141 }
+					"Recherche — Mozilla Firefox": { "c": 551, "ms": 1595463 },
+					"GitHub — Mozilla Firefox": { "c": 957, "ms": 1994487 },
+					"MDN Web Docs": { "c": 1158, "ms": 2171141 }
 				}
 			},
 			"Slack": {
@@ -18890,8 +18890,8 @@
 				"layouts_seen": { "Ergopti": 1065 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 2, "ms": 265660 },
-					"#général — Slack": { "c": 3, "ms": 220450 }
+					"#dev-ergopti — Slack": { "c": 277, "ms": 265660 },
+					"#général — Slack": { "c": 353, "ms": 220450 }
 				}
 			},
 			"Terminal": {
@@ -19131,7 +19131,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-06-23": {
+		"2026-11-24": {
 			"Visual Studio Code": {
 				"app_time_ms": 2367335,
 				"time": 673022,
@@ -19196,9 +19196,9 @@
 				"layouts_seen": { "Ergopti": 3180 },
 				"switches_to": { "Firefox": 8, "Terminal": 7 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 593480 },
-					"ergopti — keystats.ahk": { "c": 1, "ms": 570477 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 1036355 }
+					"ergopti — data.js": { "c": 1568, "ms": 593480 },
+					"ergopti — keystats.ahk": { "c": 860, "ms": 570477 },
+					"gen-demo-metrics.cjs": { "c": 1342, "ms": 1036355 }
 				}
 			},
 			"Firefox": {
@@ -19268,9 +19268,9 @@
 				"layouts_seen": { "Ergopti": 1632 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 4, "ms": 851367 },
-					"GitHub — Mozilla Firefox": { "c": 7, "ms": 1027238 },
-					"MDN Web Docs": { "c": 7, "ms": 1115321 }
+					"Recherche — Mozilla Firefox": { "c": 378, "ms": 851367 },
+					"GitHub — Mozilla Firefox": { "c": 621, "ms": 1027238 },
+					"MDN Web Docs": { "c": 644, "ms": 1115321 }
 				}
 			},
 			"Slack": {
@@ -19327,8 +19327,8 @@
 				"layouts_seen": { "Ergopti": 697 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 155127 },
-					"#général — Slack": { "c": 5, "ms": 134056 }
+					"#dev-ergopti — Slack": { "c": 151, "ms": 155127 },
+					"#général — Slack": { "c": 187, "ms": 134056 }
 				}
 			},
 			"Terminal": {
@@ -19452,7 +19452,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 16, "sleep": 2, "wifi": { "Livebox-A7F2": 8, "eduroam": 1 } }
 		},
-		"2026-06-24": {
+		"2026-11-25": {
 			"Visual Studio Code": {
 				"app_time_ms": 2323222,
 				"time": 488545,
@@ -19508,9 +19508,9 @@
 				"layouts_seen": { "Ergopti": 2452 },
 				"switches_to": { "Firefox": 7, "Terminal": 3 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 5, "ms": 870459 },
-					"ergopti — keystats.ahk": { "c": 8, "ms": 947070 },
-					"gen-demo-metrics.cjs": { "c": 9, "ms": 512912 }
+					"ergopti — data.js": { "c": 695, "ms": 870459 },
+					"ergopti — keystats.ahk": { "c": 1028, "ms": 947070 },
+					"gen-demo-metrics.cjs": { "c": 1203, "ms": 512912 }
 				}
 			},
 			"Firefox": {
@@ -19571,9 +19571,9 @@
 				"layouts_seen": { "Ergopti": 1428 },
 				"switches_to": { "Visual Studio Code": 5 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 4, "ms": 890942 },
-					"GitHub — Mozilla Firefox": { "c": 5, "ms": 1241794 },
-					"MDN Web Docs": { "c": 4, "ms": 838018 }
+					"Recherche — Mozilla Firefox": { "c": 412, "ms": 890942 },
+					"GitHub — Mozilla Firefox": { "c": 479, "ms": 1241794 },
+					"MDN Web Docs": { "c": 394, "ms": 838018 }
 				}
 			},
 			"Terminal": {
@@ -19813,7 +19813,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-06-25": {
+		"2026-11-26": {
 			"Visual Studio Code": {
 				"app_time_ms": 2255401,
 				"time": 698507,
@@ -19878,9 +19878,9 @@
 				"layouts_seen": { "Ergopti": 3330 },
 				"switches_to": { "Firefox": 9, "Terminal": 7 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 7, "ms": 786515 },
-					"ergopti — keystats.ahk": { "c": 7, "ms": 896710 },
-					"gen-demo-metrics.cjs": { "c": 10, "ms": 1015135 }
+					"ergopti — data.js": { "c": 1103, "ms": 786515 },
+					"ergopti — keystats.ahk": { "c": 1071, "ms": 896710 },
+					"gen-demo-metrics.cjs": { "c": 1538, "ms": 1015135 }
 				}
 			},
 			"Firefox": {
@@ -19941,9 +19941,9 @@
 				"layouts_seen": { "Ergopti": 1678 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 1558996 },
-					"GitHub — Mozilla Firefox": { "c": 6, "ms": 1608321 },
-					"MDN Web Docs": { "c": 4, "ms": 968262 }
+					"Recherche — Mozilla Firefox": { "c": 352, "ms": 1558996 },
+					"GitHub — Mozilla Firefox": { "c": 789, "ms": 1608321 },
+					"MDN Web Docs": { "c": 537, "ms": 968262 }
 				}
 			},
 			"Slack": {
@@ -20000,8 +20000,8 @@
 				"layouts_seen": { "Ergopti": 838 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 7, "ms": 179635 },
-					"#général — Slack": { "c": 5, "ms": 302128 }
+					"#dev-ergopti — Slack": { "c": 326, "ms": 179635 },
+					"#général — Slack": { "c": 237, "ms": 302128 }
 				}
 			},
 			"Terminal": {
@@ -20175,7 +20175,7 @@
 			},
 			"_sys": { "unlock": 6, "spaces": 15, "sleep": 5, "wifi": { "Livebox-A7F2": 6, "eduroam": 2 } }
 		},
-		"2026-06-26": {
+		"2026-11-27": {
 			"Visual Studio Code": {
 				"app_time_ms": 2857402,
 				"time": 828921,
@@ -20240,9 +20240,9 @@
 				"layouts_seen": { "Ergopti": 4157 },
 				"switches_to": { "Firefox": 11, "Terminal": 9 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 1, "ms": 867151 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 1322394 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 790330 }
+					"ergopti — data.js": { "c": 861, "ms": 867151 },
+					"ergopti — keystats.ahk": { "c": 1794, "ms": 1322394 },
+					"gen-demo-metrics.cjs": { "c": 1609, "ms": 790330 }
 				}
 			},
 			"Firefox": {
@@ -20303,9 +20303,9 @@
 				"layouts_seen": { "Ergopti": 2100 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 6, "ms": 633413 },
-					"GitHub — Mozilla Firefox": { "c": 6, "ms": 825067 },
-					"MDN Web Docs": { "c": 5, "ms": 1121935 }
+					"Recherche — Mozilla Firefox": { "c": 832, "ms": 633413 },
+					"GitHub — Mozilla Firefox": { "c": 833, "ms": 825067 },
+					"MDN Web Docs": { "c": 663, "ms": 1121935 }
 				}
 			},
 			"Slack": {
@@ -20362,8 +20362,8 @@
 				"layouts_seen": { "Ergopti": 1463 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 579827 },
-					"#général — Slack": { "c": 7, "ms": 720231 }
+					"#dev-ergopti — Slack": { "c": 384, "ms": 579827 },
+					"#général — Slack": { "c": 481, "ms": 720231 }
 				}
 			},
 			"Terminal": {
@@ -20496,7 +20496,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 14, "sleep": 1, "wifi": { "Livebox-A7F2": 6, "eduroam": 1 } }
 		},
-		"2026-06-29": {
+		"2026-11-30": {
 			"Visual Studio Code": {
 				"app_time_ms": 1842797,
 				"time": 523752,
@@ -20560,9 +20560,9 @@
 				"layouts_seen": { "Ergopti": 2663 },
 				"switches_to": { "Firefox": 7, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 1, "ms": 423217 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 399432 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 834449 }
+					"ergopti — data.js": { "c": 582, "ms": 423217 },
+					"ergopti — keystats.ahk": { "c": 1112, "ms": 399432 },
+					"gen-demo-metrics.cjs": { "c": 828, "ms": 834449 }
 				}
 			},
 			"Firefox": {
@@ -20623,9 +20623,9 @@
 				"layouts_seen": { "Ergopti": 1282 },
 				"switches_to": { "Visual Studio Code": 3 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 9, "ms": 903629 },
-					"GitHub — Mozilla Firefox": { "c": 5, "ms": 755775 },
-					"MDN Web Docs": { "c": 9, "ms": 699499 }
+					"Recherche — Mozilla Firefox": { "c": 567, "ms": 903629 },
+					"GitHub — Mozilla Firefox": { "c": 326, "ms": 755775 },
+					"MDN Web Docs": { "c": 590, "ms": 699499 }
 				}
 			},
 			"Terminal": {
@@ -20802,7 +20802,7 @@
 			},
 			"_sys": { "unlock": 7, "spaces": 18, "sleep": 3, "wifi": { "Livebox-A7F2": 5, "eduroam": 1 } }
 		},
-		"2026-06-30": {
+		"2026-12-01": {
 			"Visual Studio Code": {
 				"app_time_ms": 2483527,
 				"time": 686172,
@@ -20868,9 +20868,9 @@
 				"layouts_seen": { "Ergopti": 3431 },
 				"switches_to": { "Firefox": 10, "Terminal": 7 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 1, "ms": 632760 },
-					"ergopti — keystats.ahk": { "c": 1, "ms": 633646 },
-					"gen-demo-metrics.cjs": { "c": 1, "ms": 1183002 }
+					"ergopti — data.js": { "c": 1113, "ms": 632760 },
+					"ergopti — keystats.ahk": { "c": 948, "ms": 633646 },
+					"gen-demo-metrics.cjs": { "c": 984, "ms": 1183002 }
 				}
 			},
 			"Firefox": {
@@ -20940,9 +20940,9 @@
 				"layouts_seen": { "Ergopti": 1914 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 1362164 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 1379297 },
-					"MDN Web Docs": { "c": 3, "ms": 852482 }
+					"Recherche — Mozilla Firefox": { "c": 673, "ms": 1362164 },
+					"GitHub — Mozilla Firefox": { "c": 530, "ms": 1379297 },
+					"MDN Web Docs": { "c": 854, "ms": 852482 }
 				}
 			},
 			"Slack": {
@@ -20999,8 +20999,8 @@
 				"layouts_seen": { "Ergopti": 1124 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 1, "ms": 392231 },
-					"#général — Slack": { "c": 1, "ms": 436407 }
+					"#dev-ergopti — Slack": { "c": 231, "ms": 392231 },
+					"#général — Slack": { "c": 256, "ms": 436407 }
 				}
 			},
 			"Terminal": {
@@ -21139,7 +21139,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 2 }
 			}
 		},
-		"2026-07-01": {
+		"2026-12-02": {
 			"Visual Studio Code": {
 				"app_time_ms": 2086584,
 				"time": 520935,
@@ -21203,9 +21203,9 @@
 				"layouts_seen": { "Ergopti": 2680 },
 				"switches_to": { "Firefox": 9, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 2, "ms": 490526 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 677679 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 837496 }
+					"ergopti — data.js": { "c": 789, "ms": 490526 },
+					"ergopti — keystats.ahk": { "c": 1007, "ms": 677679 },
+					"gen-demo-metrics.cjs": { "c": 1339, "ms": 837496 }
 				}
 			},
 			"Firefox": {
@@ -21275,9 +21275,9 @@
 				"layouts_seen": { "Ergopti": 1608 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 741992 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 812743 },
-					"MDN Web Docs": { "c": 2, "ms": 893513 }
+					"Recherche — Mozilla Firefox": { "c": 648, "ms": 741992 },
+					"GitHub — Mozilla Firefox": { "c": 525, "ms": 812743 },
+					"MDN Web Docs": { "c": 580, "ms": 893513 }
 				}
 			},
 			"Slack": {
@@ -21334,8 +21334,8 @@
 				"layouts_seen": { "Ergopti": 1114 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 469296 },
-					"#général — Slack": { "c": 4, "ms": 526759 }
+					"#dev-ergopti — Slack": { "c": 413, "ms": 469296 },
+					"#général — Slack": { "c": 444, "ms": 526759 }
 				}
 			},
 			"Terminal": {
@@ -21517,7 +21517,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 1 }
 			}
 		},
-		"2026-07-02": {
+		"2026-12-03": {
 			"Visual Studio Code": {
 				"app_time_ms": 1789582,
 				"time": 478995,
@@ -21582,9 +21582,9 @@
 				"layouts_seen": { "Ergopti": 2390 },
 				"switches_to": { "Firefox": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 860276 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 870711 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 560170 }
+					"ergopti — data.js": { "c": 1044, "ms": 860276 },
+					"ergopti — keystats.ahk": { "c": 1127, "ms": 870711 },
+					"gen-demo-metrics.cjs": { "c": 572, "ms": 560170 }
 				}
 			},
 			"Firefox": {
@@ -21645,9 +21645,9 @@
 				"layouts_seen": { "Ergopti": 1589 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1507811 },
-					"GitHub — Mozilla Firefox": { "c": 5, "ms": 895180 },
-					"MDN Web Docs": { "c": 3, "ms": 1240180 }
+					"Recherche — Mozilla Firefox": { "c": 779, "ms": 1507811 },
+					"GitHub — Mozilla Firefox": { "c": 791, "ms": 895180 },
+					"MDN Web Docs": { "c": 537, "ms": 1240180 }
 				}
 			},
 			"Slack": {
@@ -21704,8 +21704,8 @@
 				"layouts_seen": { "Ergopti": 1307 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 2, "ms": 324929 },
-					"#général — Slack": { "c": 2, "ms": 287713 }
+					"#dev-ergopti — Slack": { "c": 342, "ms": 324929 },
+					"#général — Slack": { "c": 377, "ms": 287713 }
 				}
 			},
 			"Mail": {
@@ -21892,7 +21892,7 @@
 				"wifi": { "Livebox-A7F2": 5, "eduroam": 2 }
 			}
 		},
-		"2026-07-03": {
+		"2026-12-04": {
 			"Visual Studio Code": {
 				"app_time_ms": 1888834,
 				"time": 441511,
@@ -21948,9 +21948,9 @@
 				"layouts_seen": { "Ergopti": 2206 },
 				"switches_to": { "Firefox": 7, "Terminal": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 2, "ms": 399217 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 853848 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 507759 }
+					"ergopti — data.js": { "c": 668, "ms": 399217 },
+					"ergopti — keystats.ahk": { "c": 916, "ms": 853848 },
+					"gen-demo-metrics.cjs": { "c": 961, "ms": 507759 }
 				}
 			},
 			"Firefox": {
@@ -22011,9 +22011,9 @@
 				"layouts_seen": { "Ergopti": 1504 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 4, "ms": 476444 },
-					"GitHub — Mozilla Firefox": { "c": 5, "ms": 848275 },
-					"MDN Web Docs": { "c": 4, "ms": 573221 }
+					"Recherche — Mozilla Firefox": { "c": 482, "ms": 476444 },
+					"GitHub — Mozilla Firefox": { "c": 589, "ms": 848275 },
+					"MDN Web Docs": { "c": 453, "ms": 573221 }
 				}
 			},
 			"Slack": {
@@ -22070,8 +22070,8 @@
 				"layouts_seen": { "Ergopti": 751 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 268148 },
-					"#général — Slack": { "c": 5, "ms": 203442 }
+					"#dev-ergopti — Slack": { "c": 245, "ms": 268148 },
+					"#général — Slack": { "c": 236, "ms": 203442 }
 				}
 			},
 			"Terminal": {
@@ -22210,7 +22210,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-07-04": {
+		"2026-12-05": {
 			"Visual Studio Code": {
 				"app_time_ms": 964410,
 				"time": 283862,
@@ -22266,9 +22266,9 @@
 				"layouts_seen": { "Ergopti": 1461 },
 				"switches_to": { "Firefox": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 292500 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 201280 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 451495 }
+					"ergopti — data.js": { "c": 584, "ms": 292500 },
+					"ergopti — keystats.ahk": { "c": 482, "ms": 201280 },
+					"gen-demo-metrics.cjs": { "c": 665, "ms": 451495 }
 				}
 			},
 			"Firefox": {
@@ -22329,9 +22329,9 @@
 				"layouts_seen": { "Ergopti": 748 },
 				"switches_to": { "Visual Studio Code": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 1, "ms": 609820 },
-					"GitHub — Mozilla Firefox": { "c": 1, "ms": 293313 },
-					"MDN Web Docs": { "c": 2, "ms": 472977 }
+					"Recherche — Mozilla Firefox": { "c": 197, "ms": 609820 },
+					"GitHub — Mozilla Firefox": { "c": 177, "ms": 293313 },
+					"MDN Web Docs": { "c": 268, "ms": 472977 }
 				}
 			},
 			"Obsidian": {
@@ -22408,7 +22408,7 @@
 				"wifi": { "Livebox-A7F2": 3, "eduroam": 2 }
 			}
 		},
-		"2026-07-06": {
+		"2026-12-07": {
 			"Visual Studio Code": {
 				"app_time_ms": 2985513,
 				"time": 682159,
@@ -22474,9 +22474,9 @@
 				"layouts_seen": { "Ergopti": 3575 },
 				"switches_to": { "Firefox": 8, "Terminal": 8 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 815903 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 1106501 },
-					"gen-demo-metrics.cjs": { "c": 4, "ms": 1099350 }
+					"ergopti — data.js": { "c": 1260, "ms": 815903 },
+					"ergopti — keystats.ahk": { "c": 1685, "ms": 1106501 },
+					"gen-demo-metrics.cjs": { "c": 1669, "ms": 1099350 }
 				}
 			},
 			"Firefox": {
@@ -22537,9 +22537,9 @@
 				"layouts_seen": { "Ergopti": 1185 },
 				"switches_to": { "Visual Studio Code": 3, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 513842 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 531889 },
-					"MDN Web Docs": { "c": 4, "ms": 718758 }
+					"Recherche — Mozilla Firefox": { "c": 263, "ms": 513842 },
+					"GitHub — Mozilla Firefox": { "c": 250, "ms": 531889 },
+					"MDN Web Docs": { "c": 398, "ms": 718758 }
 				}
 			},
 			"Slack": {
@@ -22596,8 +22596,8 @@
 				"layouts_seen": { "Ergopti": 1042 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 308589 },
-					"#général — Slack": { "c": 6, "ms": 511153 }
+					"#dev-ergopti — Slack": { "c": 406, "ms": 308589 },
+					"#général — Slack": { "c": 447, "ms": 511153 }
 				}
 			},
 			"Terminal": {
@@ -22837,7 +22837,7 @@
 				"wifi": { "Livebox-A7F2": 10, "eduroam": 3 }
 			}
 		},
-		"2026-07-07": {
+		"2026-12-08": {
 			"Visual Studio Code": {
 				"app_time_ms": 1924277,
 				"time": 508408,
@@ -22901,9 +22901,9 @@
 				"layouts_seen": { "Ergopti": 2702 },
 				"switches_to": { "Firefox": 9, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 7, "ms": 788604 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 436231 },
-					"gen-demo-metrics.cjs": { "c": 5, "ms": 938577 }
+					"ergopti — data.js": { "c": 1334, "ms": 788604 },
+					"ergopti — keystats.ahk": { "c": 768, "ms": 436231 },
+					"gen-demo-metrics.cjs": { "c": 1007, "ms": 938577 }
 				}
 			},
 			"Firefox": {
@@ -22964,9 +22964,9 @@
 				"layouts_seen": { "Ergopti": 960 },
 				"switches_to": { "Visual Studio Code": 3, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 7, "ms": 490215 },
-					"GitHub — Mozilla Firefox": { "c": 9, "ms": 688265 },
-					"MDN Web Docs": { "c": 8, "ms": 636869 }
+					"Recherche — Mozilla Firefox": { "c": 343, "ms": 490215 },
+					"GitHub — Mozilla Firefox": { "c": 412, "ms": 688265 },
+					"MDN Web Docs": { "c": 379, "ms": 636869 }
 				}
 			},
 			"Slack": {
@@ -23023,8 +23023,8 @@
 				"layouts_seen": { "Ergopti": 788 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 8, "ms": 276192 },
-					"#général — Slack": { "c": 5, "ms": 314174 }
+					"#dev-ergopti — Slack": { "c": 351, "ms": 276192 },
+					"#général — Slack": { "c": 251, "ms": 314174 }
 				}
 			},
 			"Terminal": {
@@ -23206,7 +23206,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-07-08": {
+		"2026-12-09": {
 			"Visual Studio Code": {
 				"app_time_ms": 2515644,
 				"time": 677165,
@@ -23270,9 +23270,9 @@
 				"layouts_seen": { "Ergopti": 3585 },
 				"switches_to": { "Firefox": 9, "Terminal": 7 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 7, "ms": 973583 },
-					"ergopti — keystats.ahk": { "c": 9, "ms": 1186257 },
-					"gen-demo-metrics.cjs": { "c": 5, "ms": 1035622 }
+					"ergopti — data.js": { "c": 1209, "ms": 973583 },
+					"ergopti — keystats.ahk": { "c": 1464, "ms": 1186257 },
+					"gen-demo-metrics.cjs": { "c": 999, "ms": 1035622 }
 				}
 			},
 			"Firefox": {
@@ -23342,9 +23342,9 @@
 				"layouts_seen": { "Ergopti": 1621 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 902237 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 554819 },
-					"MDN Web Docs": { "c": 3, "ms": 1106866 }
+					"Recherche — Mozilla Firefox": { "c": 446, "ms": 902237 },
+					"GitHub — Mozilla Firefox": { "c": 377, "ms": 554819 },
+					"MDN Web Docs": { "c": 538, "ms": 1106866 }
 				}
 			},
 			"Slack": {
@@ -23410,8 +23410,8 @@
 				"layouts_seen": { "Ergopti": 2152 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 888194 },
-					"#général — Slack": { "c": 4, "ms": 844069 }
+					"#dev-ergopti — Slack": { "c": 564, "ms": 888194 },
+					"#général — Slack": { "c": 537, "ms": 844069 }
 				}
 			},
 			"Terminal": {
@@ -23637,7 +23637,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 13, "sleep": 2, "wifi": { "Livebox-A7F2": 9, "eduroam": 3 } }
 		},
-		"2026-07-09": {
+		"2026-12-10": {
 			"Visual Studio Code": {
 				"app_time_ms": 2331619,
 				"time": 652323,
@@ -23702,9 +23702,9 @@
 				"layouts_seen": { "Ergopti": 3391 },
 				"switches_to": { "Firefox": 11 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 1, "ms": 601333 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 1007630 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 1092532 }
+					"ergopti — data.js": { "c": 710, "ms": 601333 },
+					"ergopti — keystats.ahk": { "c": 1529, "ms": 1007630 },
+					"gen-demo-metrics.cjs": { "c": 1508, "ms": 1092532 }
 				}
 			},
 			"Firefox": {
@@ -23774,9 +23774,9 @@
 				"layouts_seen": { "Ergopti": 1574 },
 				"switches_to": { "Visual Studio Code": 3, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 1, "ms": 1333833 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 1024811 },
-					"MDN Web Docs": { "c": 3, "ms": 596874 }
+					"Recherche — Mozilla Firefox": { "c": 373, "ms": 1333833 },
+					"GitHub — Mozilla Firefox": { "c": 726, "ms": 1024811 },
+					"MDN Web Docs": { "c": 697, "ms": 596874 }
 				}
 			},
 			"Slack": {
@@ -23833,8 +23833,8 @@
 				"layouts_seen": { "Ergopti": 1726 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 593232 },
-					"#général — Slack": { "c": 5, "ms": 426923 }
+					"#dev-ergopti — Slack": { "c": 564, "ms": 593232 },
+					"#général — Slack": { "c": 851, "ms": 426923 }
 				}
 			},
 			"Mail": {
@@ -23963,7 +23963,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 2 }
 			}
 		},
-		"2026-07-10": {
+		"2026-12-11": {
 			"Visual Studio Code": {
 				"app_time_ms": 3651142,
 				"time": 810462,
@@ -24028,9 +24028,9 @@
 				"layouts_seen": { "Ergopti": 4247 },
 				"switches_to": { "Firefox": 12, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 7, "ms": 1427531 },
-					"ergopti — keystats.ahk": { "c": 8, "ms": 1595581 },
-					"gen-demo-metrics.cjs": { "c": 7, "ms": 734097 }
+					"ergopti — data.js": { "c": 1923, "ms": 1427531 },
+					"ergopti — keystats.ahk": { "c": 2058, "ms": 1595581 },
+					"gen-demo-metrics.cjs": { "c": 1816, "ms": 734097 }
 				}
 			},
 			"Firefox": {
@@ -24100,9 +24100,9 @@
 				"layouts_seen": { "Ergopti": 1320 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 483019 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 975010 },
-					"MDN Web Docs": { "c": 1, "ms": 778429 }
+					"Recherche — Mozilla Firefox": { "c": 474, "ms": 483019 },
+					"GitHub — Mozilla Firefox": { "c": 403, "ms": 975010 },
+					"MDN Web Docs": { "c": 317, "ms": 778429 }
 				}
 			},
 			"Slack": {
@@ -24168,8 +24168,8 @@
 				"layouts_seen": { "Ergopti": 1684 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 503348 },
-					"#général — Slack": { "c": 3, "ms": 461576 }
+					"#dev-ergopti — Slack": { "c": 548, "ms": 503348 },
+					"#général — Slack": { "c": 564, "ms": 461576 }
 				}
 			},
 			"Terminal": {
@@ -24409,7 +24409,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-07-11": {
+		"2026-12-12": {
 			"Firefox": {
 				"app_time_ms": 2043615,
 				"time": 251487,
@@ -24468,9 +24468,9 @@
 				"layouts_seen": { "Ergopti": 1611 },
 				"switches_to": {},
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 9, "ms": 791011 },
-					"GitHub — Mozilla Firefox": { "c": 6, "ms": 446932 },
-					"MDN Web Docs": { "c": 4, "ms": 584554 }
+					"Recherche — Mozilla Firefox": { "c": 752, "ms": 791011 },
+					"GitHub — Mozilla Firefox": { "c": 528, "ms": 446932 },
+					"MDN Web Docs": { "c": 366, "ms": 584554 }
 				}
 			},
 			"Obsidian": {
@@ -24551,7 +24551,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 26, "sleep": 4, "wifi": { "Livebox-A7F2": 4, "eduroam": 2 } }
 		},
-		"2026-07-12": {
+		"2026-12-13": {
 			"Visual Studio Code": {
 				"app_time_ms": 700794,
 				"time": 194147,
@@ -24607,9 +24607,9 @@
 				"layouts_seen": { "Ergopti": 1023 },
 				"switches_to": { "Firefox": 3, "Terminal": 2 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 10, "ms": 309028 },
-					"ergopti — keystats.ahk": { "c": 9, "ms": 292600 },
-					"gen-demo-metrics.cjs": { "c": 9, "ms": 345757 }
+					"ergopti — data.js": { "c": 501, "ms": 309028 },
+					"ergopti — keystats.ahk": { "c": 458, "ms": 292600 },
+					"gen-demo-metrics.cjs": { "c": 461, "ms": 345757 }
 				}
 			},
 			"Firefox": {
@@ -24670,9 +24670,9 @@
 				"layouts_seen": { "Ergopti": 386 },
 				"switches_to": { "Visual Studio Code": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 9, "ms": 227237 },
-					"GitHub — Mozilla Firefox": { "c": 6, "ms": 165595 },
-					"MDN Web Docs": { "c": 5, "ms": 211787 }
+					"Recherche — Mozilla Firefox": { "c": 168, "ms": 227237 },
+					"GitHub — Mozilla Firefox": { "c": 127, "ms": 165595 },
+					"MDN Web Docs": { "c": 105, "ms": 211787 }
 				}
 			},
 			"Slack": {
@@ -24729,8 +24729,8 @@
 				"layouts_seen": { "Ergopti": 224 },
 				"switches_to": {},
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 70198 },
-					"#général — Slack": { "c": 4, "ms": 74706 }
+					"#dev-ergopti — Slack": { "c": 79, "ms": 70198 },
+					"#général — Slack": { "c": 92, "ms": 74706 }
 				}
 			},
 			"Terminal": {
@@ -24909,7 +24909,7 @@
 				"wifi": { "Livebox-A7F2": 3, "eduroam": 2 }
 			}
 		},
-		"2026-07-13": {
+		"2026-12-14": {
 			"Visual Studio Code": {
 				"app_time_ms": 2048562,
 				"time": 499555,
@@ -24975,9 +24975,9 @@
 				"layouts_seen": { "Ergopti": 2673 },
 				"switches_to": { "Firefox": 10, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 532179 },
-					"ergopti — keystats.ahk": { "c": 6, "ms": 910175 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 859781 }
+					"ergopti — data.js": { "c": 653, "ms": 532179 },
+					"ergopti — keystats.ahk": { "c": 1088, "ms": 910175 },
+					"gen-demo-metrics.cjs": { "c": 643, "ms": 859781 }
 				}
 			},
 			"Firefox": {
@@ -25038,9 +25038,9 @@
 				"layouts_seen": { "Ergopti": 1115 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 975984 },
-					"GitHub — Mozilla Firefox": { "c": 3, "ms": 599756 },
-					"MDN Web Docs": { "c": 2, "ms": 550458 }
+					"Recherche — Mozilla Firefox": { "c": 517, "ms": 975984 },
+					"GitHub — Mozilla Firefox": { "c": 488, "ms": 599756 },
+					"MDN Web Docs": { "c": 382, "ms": 550458 }
 				}
 			},
 			"Slack": {
@@ -25097,8 +25097,8 @@
 				"layouts_seen": { "Ergopti": 1368 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 5, "ms": 315408 },
-					"#général — Slack": { "c": 3, "ms": 294488 }
+					"#dev-ergopti — Slack": { "c": 583, "ms": 315408 },
+					"#général — Slack": { "c": 355, "ms": 294488 }
 				}
 			},
 			"Terminal": {
@@ -25329,7 +25329,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-07-14": {
+		"2026-12-15": {
 			"Visual Studio Code": {
 				"app_time_ms": 2130632,
 				"time": 510969,
@@ -25394,9 +25394,9 @@
 				"layouts_seen": { "Ergopti": 2697 },
 				"switches_to": { "Firefox": 11, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 6, "ms": 642638 },
-					"ergopti — keystats.ahk": { "c": 7, "ms": 949518 },
-					"gen-demo-metrics.cjs": { "c": 3, "ms": 779772 }
+					"ergopti — data.js": { "c": 1141, "ms": 642638 },
+					"ergopti — keystats.ahk": { "c": 1237, "ms": 949518 },
+					"gen-demo-metrics.cjs": { "c": 589, "ms": 779772 }
 				}
 			},
 			"Firefox": {
@@ -25465,9 +25465,9 @@
 				"layouts_seen": { "Ergopti": 2488 },
 				"switches_to": { "Visual Studio Code": 5, "Slack": 3 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 4, "ms": 1066159 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 1535744 },
-					"MDN Web Docs": { "c": 6, "ms": 956012 }
+					"Recherche — Mozilla Firefox": { "c": 903, "ms": 1066159 },
+					"GitHub — Mozilla Firefox": { "c": 787, "ms": 1535744 },
+					"MDN Web Docs": { "c": 1185, "ms": 956012 }
 				}
 			},
 			"Slack": {
@@ -25533,8 +25533,8 @@
 				"layouts_seen": { "Ergopti": 1781 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 4, "ms": 328177 },
-					"#général — Slack": { "c": 4, "ms": 473813 }
+					"#dev-ergopti — Slack": { "c": 498, "ms": 328177 },
+					"#général — Slack": { "c": 499, "ms": 473813 }
 				}
 			},
 			"Terminal": {
@@ -25725,7 +25725,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-07-15": {
+		"2026-12-16": {
 			"Visual Studio Code": {
 				"app_time_ms": 3044519,
 				"time": 685540,
@@ -25790,9 +25790,9 @@
 				"layouts_seen": { "Ergopti": 3651 },
 				"switches_to": { "Firefox": 10, "Terminal": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 1205147 },
-					"ergopti — keystats.ahk": { "c": 5, "ms": 991508 },
-					"gen-demo-metrics.cjs": { "c": 6, "ms": 717992 }
+					"ergopti — data.js": { "c": 1084, "ms": 1205147 },
+					"ergopti — keystats.ahk": { "c": 1312, "ms": 991508 },
+					"gen-demo-metrics.cjs": { "c": 1511, "ms": 717992 }
 				}
 			},
 			"Firefox": {
@@ -25862,9 +25862,9 @@
 				"layouts_seen": { "Ergopti": 1162 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 7, "ms": 359488 },
-					"GitHub — Mozilla Firefox": { "c": 4, "ms": 617550 },
-					"MDN Web Docs": { "c": 9, "ms": 750093 }
+					"Recherche — Mozilla Firefox": { "c": 407, "ms": 359488 },
+					"GitHub — Mozilla Firefox": { "c": 275, "ms": 617550 },
+					"MDN Web Docs": { "c": 543, "ms": 750093 }
 				}
 			},
 			"Slack": {
@@ -25921,8 +25921,8 @@
 				"layouts_seen": { "Ergopti": 916 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 2, "ms": 444917 },
-					"#général — Slack": { "c": 2, "ms": 374477 }
+					"#dev-ergopti — Slack": { "c": 448, "ms": 444917 },
+					"#général — Slack": { "c": 380, "ms": 374477 }
 				}
 			},
 			"Terminal": {
@@ -26153,7 +26153,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 2 }
 			}
 		},
-		"2026-07-16": {
+		"2026-12-17": {
 			"Visual Studio Code": {
 				"app_time_ms": 2023842,
 				"time": 598931,
@@ -26217,9 +26217,9 @@
 				"layouts_seen": { "Ergopti": 3332 },
 				"switches_to": { "Firefox": 8, "Terminal": 7 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 5, "ms": 610848 },
-					"ergopti — keystats.ahk": { "c": 4, "ms": 924947 },
-					"gen-demo-metrics.cjs": { "c": 5, "ms": 776633 }
+					"ergopti — data.js": { "c": 1464, "ms": 610848 },
+					"ergopti — keystats.ahk": { "c": 1054, "ms": 924947 },
+					"gen-demo-metrics.cjs": { "c": 1511, "ms": 776633 }
 				}
 			},
 			"Firefox": {
@@ -26289,9 +26289,9 @@
 				"layouts_seen": { "Ergopti": 2117 },
 				"switches_to": { "Visual Studio Code": 6, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 5, "ms": 1232301 },
-					"GitHub — Mozilla Firefox": { "c": 8, "ms": 1120889 },
-					"MDN Web Docs": { "c": 5, "ms": 1574603 }
+					"Recherche — Mozilla Firefox": { "c": 595, "ms": 1232301 },
+					"GitHub — Mozilla Firefox": { "c": 890, "ms": 1120889 },
+					"MDN Web Docs": { "c": 552, "ms": 1574603 }
 				}
 			},
 			"Slack": {
@@ -26348,8 +26348,8 @@
 				"layouts_seen": { "Ergopti": 1282 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 2, "ms": 424300 },
-					"#général — Slack": { "c": 2, "ms": 480842 }
+					"#dev-ergopti — Slack": { "c": 312, "ms": 424300 },
+					"#général — Slack": { "c": 343, "ms": 480842 }
 				}
 			},
 			"Terminal": {
@@ -26589,7 +26589,7 @@
 				"wifi": { "Livebox-A7F2": 5, "eduroam": 1 }
 			}
 		},
-		"2026-07-17": {
+		"2026-12-18": {
 			"Visual Studio Code": {
 				"app_time_ms": 3094208,
 				"time": 933727,
@@ -26653,9 +26653,9 @@
 				"layouts_seen": { "Ergopti": 4996 },
 				"switches_to": { "Firefox": 14 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 3, "ms": 1342050 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 805064 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 1146800 }
+					"ergopti — data.js": { "c": 1433, "ms": 1342050 },
+					"ergopti — keystats.ahk": { "c": 1536, "ms": 805064 },
+					"gen-demo-metrics.cjs": { "c": 1006, "ms": 1146800 }
 				}
 			},
 			"Firefox": {
@@ -26725,9 +26725,9 @@
 				"layouts_seen": { "Ergopti": 1458 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 2 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 741014 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 744062 },
-					"MDN Web Docs": { "c": 2, "ms": 750501 }
+					"Recherche — Mozilla Firefox": { "c": 451, "ms": 741014 },
+					"GitHub — Mozilla Firefox": { "c": 310, "ms": 744062 },
+					"MDN Web Docs": { "c": 294, "ms": 750501 }
 				}
 			},
 			"Slack": {
@@ -26784,8 +26784,8 @@
 				"layouts_seen": { "Ergopti": 1862 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 2, "ms": 629377 },
-					"#général — Slack": { "c": 5, "ms": 481873 }
+					"#dev-ergopti — Slack": { "c": 432, "ms": 629377 },
+					"#général — Slack": { "c": 907, "ms": 481873 }
 				}
 			},
 			"Mail": {
@@ -26963,7 +26963,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 1 }
 			}
 		},
-		"2026-07-18": {
+		"2026-12-19": {
 			"Firefox": {
 				"app_time_ms": 1244546,
 				"time": 147867,
@@ -27022,9 +27022,9 @@
 				"layouts_seen": { "Ergopti": 965 },
 				"switches_to": {},
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 392784 },
-					"GitHub — Mozilla Firefox": { "c": 1, "ms": 581821 },
-					"MDN Web Docs": { "c": 3, "ms": 419400 }
+					"Recherche — Mozilla Firefox": { "c": 365, "ms": 392784 },
+					"GitHub — Mozilla Firefox": { "c": 202, "ms": 581821 },
+					"MDN Web Docs": { "c": 334, "ms": 419400 }
 				}
 			},
 			"Obsidian": {
@@ -27096,7 +27096,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 35, "sleep": 2, "wifi": { "Livebox-A7F2": 3, "eduroam": 2 } }
 		},
-		"2026-07-20": {
+		"2026-12-21": {
 			"Visual Studio Code": {
 				"app_time_ms": 2075123,
 				"time": 471961,
@@ -27160,9 +27160,9 @@
 				"layouts_seen": { "Ergopti": 2621 },
 				"switches_to": { "Firefox": 10, "Terminal": 4 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 5, "ms": 566845 },
-					"ergopti — keystats.ahk": { "c": 3, "ms": 998056 },
-					"gen-demo-metrics.cjs": { "c": 8, "ms": 571141 }
+					"ergopti — data.js": { "c": 832, "ms": 566845 },
+					"ergopti — keystats.ahk": { "c": 539, "ms": 998056 },
+					"gen-demo-metrics.cjs": { "c": 1127, "ms": 571141 }
 				}
 			},
 			"Firefox": {
@@ -27223,9 +27223,9 @@
 				"layouts_seen": { "Ergopti": 1326 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 7, "ms": 958888 },
-					"GitHub — Mozilla Firefox": { "c": 7, "ms": 861000 },
-					"MDN Web Docs": { "c": 6, "ms": 622039 }
+					"Recherche — Mozilla Firefox": { "c": 451, "ms": 958888 },
+					"GitHub — Mozilla Firefox": { "c": 440, "ms": 861000 },
+					"MDN Web Docs": { "c": 380, "ms": 622039 }
 				}
 			},
 			"Slack": {
@@ -27282,8 +27282,8 @@
 				"layouts_seen": { "Ergopti": 985 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 294836 },
-					"#général — Slack": { "c": 4, "ms": 188141 }
+					"#dev-ergopti — Slack": { "c": 203, "ms": 294836 },
+					"#général — Slack": { "c": 241, "ms": 188141 }
 				}
 			},
 			"Terminal": {
@@ -27523,7 +27523,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 1 }
 			}
 		},
-		"2026-07-21": {
+		"2026-12-22": {
 			"Visual Studio Code": {
 				"app_time_ms": 2760570,
 				"time": 674431,
@@ -27588,9 +27588,9 @@
 				"layouts_seen": { "Ergopti": 3800 },
 				"switches_to": { "Firefox": 15, "Terminal": 6 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 4, "ms": 605977 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 1160095 },
-					"gen-demo-metrics.cjs": { "c": 2, "ms": 762157 }
+					"ergopti — data.js": { "c": 1873, "ms": 605977 },
+					"ergopti — keystats.ahk": { "c": 882, "ms": 1160095 },
+					"gen-demo-metrics.cjs": { "c": 972, "ms": 762157 }
 				}
 			},
 			"Firefox": {
@@ -27651,9 +27651,9 @@
 				"layouts_seen": { "Ergopti": 1507 },
 				"switches_to": { "Visual Studio Code": 4, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 3, "ms": 638008 },
-					"GitHub — Mozilla Firefox": { "c": 2, "ms": 424864 },
-					"MDN Web Docs": { "c": 3, "ms": 490431 }
+					"Recherche — Mozilla Firefox": { "c": 701, "ms": 638008 },
+					"GitHub — Mozilla Firefox": { "c": 438, "ms": 424864 },
+					"MDN Web Docs": { "c": 673, "ms": 490431 }
 				}
 			},
 			"Slack": {
@@ -27710,8 +27710,8 @@
 				"layouts_seen": { "Ergopti": 1796 },
 				"switches_to": { "Firefox": 2 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 3, "ms": 314814 },
-					"#général — Slack": { "c": 3, "ms": 262612 }
+					"#dev-ergopti — Slack": { "c": 372, "ms": 314814 },
+					"#général — Slack": { "c": 476, "ms": 262612 }
 				}
 			},
 			"Terminal": {
@@ -27946,7 +27946,7 @@
 			},
 			"_sys": { "unlock": 8, "spaces": 12, "sleep": 4, "wifi": { "Livebox-A7F2": 7, "eduroam": 2 } }
 		},
-		"2026-07-22": {
+		"2026-12-23": {
 			"Visual Studio Code": {
 				"app_time_ms": 901619,
 				"time": 269686,
@@ -28011,9 +28011,9 @@
 				"layouts_seen": { "Ergopti": 1526 },
 				"switches_to": { "Firefox": 5 },
 				"win_titles": {
-					"ergopti — data.js": { "c": 2, "ms": 358877 },
-					"ergopti — keystats.ahk": { "c": 2, "ms": 296945 },
-					"gen-demo-metrics.cjs": { "c": 1, "ms": 184442 }
+					"ergopti — data.js": { "c": 692, "ms": 358877 },
+					"ergopti — keystats.ahk": { "c": 699, "ms": 296945 },
+					"gen-demo-metrics.cjs": { "c": 315, "ms": 184442 }
 				}
 			},
 			"Firefox": {
@@ -28074,9 +28074,9 @@
 				"layouts_seen": { "Ergopti": 881 },
 				"switches_to": { "Visual Studio Code": 2, "Slack": 1 },
 				"win_titles": {
-					"Recherche — Mozilla Firefox": { "c": 2, "ms": 319445 },
-					"GitHub — Mozilla Firefox": { "c": 1, "ms": 323127 },
-					"MDN Web Docs": { "c": 2, "ms": 523211 }
+					"Recherche — Mozilla Firefox": { "c": 326, "ms": 319445 },
+					"GitHub — Mozilla Firefox": { "c": 254, "ms": 323127 },
+					"MDN Web Docs": { "c": 421, "ms": 523211 }
 				}
 			},
 			"Slack": {
@@ -28133,8 +28133,8 @@
 				"layouts_seen": { "Ergopti": 587 },
 				"switches_to": { "Firefox": 1 },
 				"win_titles": {
-					"#dev-ergopti — Slack": { "c": 2, "ms": 190131 },
-					"#général — Slack": { "c": 2, "ms": 236833 }
+					"#dev-ergopti — Slack": { "c": 204, "ms": 190131 },
+					"#général — Slack": { "c": 247, "ms": 236833 }
 				}
 			},
 			"Obsidian": {

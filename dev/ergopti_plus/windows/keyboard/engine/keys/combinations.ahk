@@ -95,11 +95,25 @@ KeyCombinationPairId(First, Second) {
 	return First . KEY_COMBINATION_PAIR_SEPARATOR . Second
 }
 
+; The tap-hold keys a pair is made of, in catalogue order: every key but those
+; the catalogue keeps out (`combinations = false`, the Copilot and Menu keys),
+; for which no pair hotkey exists in combination_keys.ahk.
+; @param Hand {String} "left" or "right" for one hand's keys, "" for both.
+; @returns {Array} Key definitions (TapHoldKeyDefs entries).
+KeyCombinationKeyDefs(Hand := "") {
+	Defs := []
+	for _, KeyDef in TapHoldKeyDefs() {
+		if KeyDef.Get("combinations", true) && (Hand == "" || KeyDef["hand"] == Hand)
+			Defs.Push(KeyDef)
+	}
+	return Defs
+}
+
 ; The tap-hold key ids a pair is made of, in catalogue order.
 ; @returns {Array}
 KeyCombinationKeyIds() {
 	Ids := []
-	for _, KeyDef in TapHoldKeyDefs()
+	for _, KeyDef in KeyCombinationKeyDefs()
 		Ids.Push(KeyDef["id"])
 	return Ids
 }
@@ -642,7 +656,9 @@ KeyCombinationFire(Second, Ports := 0) {
 }
 
 ; Makes the first key's press a hold: its own tap must not follow on its
-; release, and a typing key still undecided between tap and hold is a hold.
+; release, and a typing key still undecided between tap and hold is a hold. A
+; tap dance is told at once: the pair's hotkey hides the second key from the
+; activity tracker, and the taps counted before must run before the pair.
 ; @param First {String} Tap-hold key id of the key held first.
 ; @param Second {String} Tap-hold key id of the key struck under it, whose own
 ;        tap the pair may still run.
@@ -651,6 +667,8 @@ _KeyCombinationTakeFirstKey(First, Second) {
 	TapHoldMarkPressTakenByCombination(First)
 	TapHoldTrackActivityCancel(Second, TAPHOLD_CANCEL_BY_OTHER_KEY)
 	_TapHoldRollResolve("hold", First)
+	if IsSet(TapDanceInterrupt)
+		TapDanceInterrupt()
 }
 
 ; Runs a pair's action as the key combination alone: without the modifier the
@@ -672,7 +690,10 @@ _KeyCombinationRunTap(First, Second, ActionId) {
 		OneShotShiftFix()
 	RunAction := GestureInvokeAction.Bind(ActionId, KeyCombinationBindingId(KeyCombinationPairId(First, Second)))
 	Held := _TH_OwnedModifiers.Has(First) ? _TH_SyntheticKeyList(_TH_OwnedModifiers[First]) : []
-	return _KeyCombinationRunOutOfLayer(_KeyCombinationRunWithKeysUp.Bind(Held, 1, RunAction))
+	if IsSet(TapDanceHeldKeys)
+		Held.Push(TapDanceHeldKeys(First)*)
+	return CapsWordAutoOffRunAction(ActionId,
+		_KeyCombinationRunOutOfLayer.Bind(_KeyCombinationRunWithKeysUp.Bind(Held, 1, RunAction)))
 }
 
 ; Runs RunFn with the navigation layer lifted, then gives the layer back to
@@ -957,10 +978,10 @@ KeyCombinationRows(Hand) {
 	if (Hand != "left" && Hand != "right")
 		throw ValueError("A key combination list is one hand's.", -1, Hand)
 	Rows := []
-	for _, First in TapHoldKeyDefsOfHand(Hand) {
+	for _, First in KeyCombinationKeyDefs(Hand) {
 		Items := []
 		AnySet := false
-		for _, Second in TapHoldKeyDefs() {
+		for _, Second in KeyCombinationKeyDefs() {
 			if (Second["id"] == First["id"])
 				continue
 			Pair := _KeyCombinationPairRow(First, Second)
@@ -972,14 +993,42 @@ KeyCombinationRows(Hand) {
 	return Rows
 }
 
+/**
+ * How many pairs of the two lists have a tap, a hold or a chord set: the ticked
+ * pair rows, counted in the « Combinaisons de touches (n) » title.
+ * @returns {Integer}
+ */
+KeyCombinationAssignedCount() {
+	Count := 0
+	for _, Hand in ["left", "right"] {
+		for _, First in TapHoldKeyDefsOfHand(Hand) {
+			for _, Second in TapHoldKeyDefs() {
+				if (Second["id"] != First["id"]) && KeyCombinationPairAssigned(KeyCombinationPairId(First["id"], Second["id"]))
+					Count += 1
+			}
+		}
+	}
+	return Count
+}
+
+/**
+ * Whether one pair has a tap, a hold or a chord set: its row is ticked.
+ * @param {String} PairId A pair id.
+ * @returns {Boolean}
+ */
+KeyCombinationPairAssigned(PairId) {
+	global KEY_COMBINATION_NONE
+	return KeyCombinationTapOf(PairId) != KEY_COMBINATION_NONE
+		|| KeyCombinationHoldOf(PairId) != KEY_COMBINATION_NONE
+		|| KeyCombinationChordOf(PairId) != KEY_COMBINATION_NONE
+}
+
 ; Every pair names its current action before the user opens its picker.
 _KeyCombinationPairRow(First, Second) {
 	global KEY_COMBINATION_NONE
 	PairId := KeyCombinationPairId(First["id"], Second["id"])
 	PairLabel := t(First["i18n"]) . " + " . t(Second["i18n"])
-	IsAssigned := KeyCombinationTapOf(PairId) != KEY_COMBINATION_NONE
-		|| KeyCombinationHoldOf(PairId) != KEY_COMBINATION_NONE
-		|| KeyCombinationChordOf(PairId) != KEY_COMBINATION_NONE
+	IsAssigned := KeyCombinationPairAssigned(PairId)
 	TapLabel := KeyCombinationTapOf(PairId) == KEY_COMBINATION_NONE ? "" : _KeyCombinationTapLabel(PairId)
 	HoldLabel := KeyCombinationHoldOf(PairId) == KEY_COMBINATION_NONE ? "" : _KeyCombinationHoldLabel(PairId)
 	ChordLabel := KeyCombinationChordOf(PairId) == KEY_COMBINATION_NONE ? "" : _KeyCombinationChordLabel(PairId)
@@ -1028,6 +1077,26 @@ KeyCombinationShowPairMenu(PairId, PairLabel, ShowFn := 0) {
 	PairMenu.Show()
 }
 
+; Opens the shared action picker of one slot of a pair, on what it holds now.
+; @param PairId {String} A pair id.
+; @param PairLabel {String} « First + Second », in the picker's title.
+; @param Slot {String} "tap", "hold" or "chord".
+; @returns {Any} What the picker returns.
+KeyCombinationOpenPicker(PairId, PairLabel, Slot) {
+	switch Slot {
+		case "tap":
+			return ShowActionPicker(PairLabel, KeyCombinationTapOf(PairId),
+				(ActionName) => SetKeyCombinationTap(PairId, ActionName), false, KeyCombinationBindingId(PairId))
+		case "hold":
+			return KeyCombinationShowHoldPicker(PairId, PairLabel)
+		case "chord":
+			return ShowActionPicker(t("menu.shortcuts.key_combinations_chord_title_prefix") . PairLabel,
+				KeyCombinationChordOf(PairId), (ActionName) => SetKeyCombinationChord(PairId, ActionName),
+				false, KeyCombinationBindingId(KeyCombinationChordOwnerPair(PairId)), 0, KeyCombinationChordPickerItems())
+	}
+	throw ValueError("A key pair has no such slot.", -1, Slot)
+}
+
 ; The list provider of the manifest's "key_combination_slots" entry: the tap
 ; slot and the hold slot, which both open the shared action picker, the hold
 ; on the shared hold options (the maintainer's decision of 2026-10-22).
@@ -1035,18 +1104,15 @@ KeyCombinationShowPairMenu(PairId, PairLabel, ShowFn := 0) {
 ; @param PairLabel {String} « First + Second », the title of the action picker.
 ; @returns {Array} Two rows.
 KeyCombinationSlotRows(PairId, PairLabel) {
-	TapRow := Map("action", (*) => ShowActionPicker(PairLabel, KeyCombinationTapOf(PairId),
-		(ActionName) => SetKeyCombinationTap(PairId, ActionName), false, KeyCombinationBindingId(PairId)))
+	TapRow := Map("action", (*) => KeyCombinationOpenPicker(PairId, PairLabel, "tap"))
 	TapRow["label"] := StrReplace(t("menu.shortcuts.key_combinations_hold_tap"), "%s", _KeyCombinationTapLabel(PairId))
-	HoldRow := Map("action", (*) => KeyCombinationShowHoldPicker(PairId, PairLabel))
+	HoldRow := Map("action", (*) => KeyCombinationOpenPicker(PairId, PairLabel, "hold"))
 	HoldRow["label"] := StrReplace(t("menu.shortcuts.key_combinations_hold_hold"), "%s", _KeyCombinationHoldLabel(PairId))
 	; AltGr cannot be part of a chord (section 6, point 5): its row says so.
 	if !KeyCombinationChordPairIsAllowed(PairId)
 		return [TapRow, HoldRow, Map("label", StrReplace(t("menu.shortcuts.key_combinations_chord"), "%s", t("dialog.action_picker.disabled")),
 			"disabled", true, "disabled_reason_key", "menu.shortcuts.key_combinations_chord_no_altgr")]
-	ChordRow := Map("action", (*) => ShowActionPicker(t("menu.shortcuts.key_combinations_chord_title_prefix") . PairLabel,
-		KeyCombinationChordOf(PairId), (ActionName) => SetKeyCombinationChord(PairId, ActionName),
-		false, KeyCombinationBindingId(KeyCombinationChordOwnerPair(PairId)), 0, KeyCombinationChordPickerItems()))
+	ChordRow := Map("action", (*) => KeyCombinationOpenPicker(PairId, PairLabel, "chord"))
 	ChordRow["label"] := StrReplace(t("menu.shortcuts.key_combinations_chord"), "%s", _KeyCombinationChordLabel(PairId))
 	return [TapRow, HoldRow, ChordRow]
 }

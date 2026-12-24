@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/desktop/run_linux_dev_mode.sh
+# apps/ergoptia/src/linux/tests/hardware/desktop/run_linux_dev_mode.sh
 #
 # Developer mode with the package installed, through the real
 # tools/dev/run-linux-dev.sh and the real daemon it starts:
@@ -24,7 +24,7 @@
 
 set -u
 DRIVER="$(cd "$(dirname "$0")/../../.." && pwd -P)" || exit 2
-REPO="$(cd "${DRIVER}/../../.." && pwd -P)"
+REPO="$(cd "${DRIVER}/../../../.." && pwd -P)"
 SELF="${DRIVER}/tests/hardware/desktop/run_linux_dev_mode.sh"
 UNIT=ergopti-hotstrings.service
 PY=python3.12

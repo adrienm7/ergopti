@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_file_read_special_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_file_read_special_receipts.py
 #
 # Real endpoints exercise the generic native file adapter and the updater's
 # production read port. No update transaction, TOML writer or adapter is mocked.

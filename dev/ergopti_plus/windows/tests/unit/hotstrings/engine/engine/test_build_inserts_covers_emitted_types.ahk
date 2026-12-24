@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/engine/test_build_inserts_covers_emitted_types.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/engine/test_build_inserts_covers_emitted_types.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — every emitted metrics event must survive ingest

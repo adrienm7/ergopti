@@ -5,9 +5,11 @@
 --- DESCRIPTION:
 --- Reads the text of a built-in corpus for the Studio page's « Typed with the
 --- Ergopti+ shortcuts » (LAYOUT_ANALYSIS_HOST.loadCorpusText). The app ships the
---- corpus tables but no text (27 MB, docs/design/layout-analysis.md, « Built-in
---- texts in the app »), so the host downloads the text from this repository's
---- static folder into its cache folder, once, and hands the page its bytes; the
+--- corpus tables but no text (27 MB, packages/analysis/analyzer/docs/layout-analysis.md, « Built-in
+--- texts in the app »), so the host downloads the text from this repository
+--- (the parent of the paths manifest's corpus folder, which holds it at its
+--- public URL corpus/<file>) into its cache folder, once, and hands the page its
+--- bytes; the
 --- page checks them against the size and SHA-256 the codegen pinned. Shared by
 --- the macOS and Linux drivers through their layout registries; Windows'
 --- editor_window.ahk applies the same rules.
@@ -29,6 +31,8 @@
 --- ==============================================================================
 
 local M = {}
+
+local RepoPaths = require("core.text.engine.repo_paths")
 
 -- The extensions a built-in corpus text has (tools/codegen/codegen-layout-analysis-data-js.cjs).
 local EXTENSIONS = { txt = true, tsv = true }
@@ -55,12 +59,14 @@ local _waiting = {}
 function M.settings(layout_defaults)
 	local studio = type(layout_defaults) == "table" and layout_defaults.studio or nil
 	if type(studio) ~= "table" then return nil, "the layout defaults have no studio table" end
-	for _, field in ipairs({ "corpus_text_folder", "corpus_text_cache_folder" }) do
-		local value = studio[field]
-		if type(value) ~= "string" or not value:match("^[a-z0-9_]+$") then
-			return nil, "the studio " .. field .. " is not a plain name"
-		end
+	local cache_folder = studio.corpus_text_cache_folder
+	if type(cache_folder) ~= "string" or not cache_folder:match("^[a-z0-9_]+$") then
+		return nil, "the studio corpus_text_cache_folder is not a plain name"
 	end
+	-- A text's path is its public URL, corpus/<file>: the repository folder it
+	-- is downloaded from is the parent of the manifest's corpus folder.
+	local folder = type(RepoPaths.ids.corpus) == "string" and RepoPaths.ids.corpus:match("^(.+)/corpus$") or nil
+	if not folder then return nil, "the paths manifest's corpus folder is not named corpus" end
 	local max_bytes = studio.max_corpus_text_bytes
 	if type(max_bytes) ~= "number" or max_bytes <= 0 or max_bytes % 1 ~= 0 then
 		return nil, "the studio max_corpus_text_bytes is not a positive integer"
@@ -71,8 +77,8 @@ function M.settings(layout_defaults)
 		return nil, "the studio failures name no corpus_text code"
 	end
 	return {
-		folder = studio.corpus_text_folder,
-		cache_folder = studio.corpus_text_cache_folder,
+		folder = folder,
+		cache_folder = cache_folder,
 		max_bytes = max_bytes,
 		failure = failure,
 	}, nil
@@ -120,7 +126,8 @@ end
 ---   size(path) -> bytes|nil (nil when absent), read_bounded(path, max_bytes)
 ---   -> bytes|nil, status, detail, ensure_dir(dir) -> ok, err,
 ---   delete(path) -> ok, rename(from, to) -> ok, err (to is absent),
----   download(url, path, max_bytes, done(ok, detail)) writes the response to path,
+---   download(url, path, max_bytes, done(ok, detail, report)) writes the response to
+---   path, report being the managed-network report of an unanswered request,
 ---   log(level, message, ...).
 --- @param env table
 --- @return table { read(payload, on_done), path(request) }
@@ -164,9 +171,12 @@ function M.new(env)
 	local function download(file, request)
 		local url = env.url(request.path)
 		local temp = file .. ".download"
-		local function fail(detail)
+		local function fail(detail, report)
 			env.delete(temp)
-			env.log("error", "The built-in corpus text %s was not downloaded: %s.", request.path, detail)
+			-- A missing network is no fault (maintainer report 2026-12-18): the page
+			-- says so, and INFO keeps the errors file for real failures.
+			local offline = type(report) == "table" and report.kind == "offline"
+			env.log(offline and "info" or "error", "The built-in corpus text %s was not downloaded: %s.", request.path, detail)
 			settle(file, false, detail)
 		end
 		env.log("start", "Downloading the built-in corpus text %s.", request.path)
@@ -175,8 +185,8 @@ function M.new(env)
 		if not env.delete(temp) or not env.delete(file) then
 			return fail("cannot clear the previous copy of " .. file)
 		end
-		env.download(url, temp, request.bytes, function(ok, detail)
-			if not ok then return fail(tostring(detail or "the download failed") .. " (" .. url .. ")") end
+		env.download(url, temp, request.bytes, function(ok, detail, report)
+			if not ok then return fail(tostring(detail or "the download failed") .. " (" .. url .. ")", report) end
 			local size = env.size(temp)
 			if size ~= request.bytes then
 				return fail(string.format("%s has %s bytes instead of %d", url, tostring(size), request.bytes))

@@ -59,8 +59,6 @@ _SDPS_CheckDigitSCsMapExists() {
 }
 
 _SDPS_CheckRegisterShiftHasSkipGuard() {
-	Src := _SDPS_ReadSource("shift_caps.ahk")
-	Assert(Src != "", "layouts/engine/registry/shift_caps.ahk must be readable")
 
 	Body := _DriverFuncBody("RegisterShiftLayer")
 	Assert(Body != "", "RegisterShiftLayer must be present in layout_shift_caps.ahk")
@@ -73,8 +71,6 @@ _SDPS_CheckRegisterShiftHasSkipGuard() {
 }
 
 _SDPS_CheckSkipUsedInsideLoop() {
-	Src := _SDPS_ReadSource("shift_caps.ahk")
-	Assert(Src != "", "layouts/engine/registry/shift_caps.ahk must be readable")
 
 	Body := _DriverFuncBody("RegisterShiftLayer")
 	Assert(Body != "", "RegisterShiftLayer must be present in layout_shift_caps.ahk")
@@ -110,8 +106,6 @@ Test("meta shift-digit-passthrough: digit-row skip applied inside SHIFTED_LETTER
 ; digit boxes specifically on the CapsLock layer.
 
 _SDPS_CheckRegisterCapsLockHasSkipGuard() {
-	Src := _SDPS_ReadSource("shift_caps.ahk")
-	Assert(Src != "", "layouts/engine/registry/shift_caps.ahk must be readable")
 
 	Body := _DriverFuncBody("RegisterCapsLockLayer")
 	Assert(Body != "", "RegisterCapsLockLayer must be present in layout_shift_caps.ahk")

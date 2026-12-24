@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/menu/test_category_off_rule.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/menu/test_category_off_rule.ahk
 
 ; ==============================================================================
 ; MODULE: The Category-Off Rule on Built Windows Menus
@@ -155,10 +155,10 @@ _MCO_RealMetricsMenu() {
 		MetricsShortcuts.enabled := true
 		Found := false
 		for Row in _MCO_Rows(BuildMetricsMenu()) {
-			if Row["label"] == t("menu.metrics.reset_session")
+			if _MCO_StartsWithAny(Row["label"], [t("menu.metrics.filter_private")])
 				Found := !Row["greyed"]
 		}
-		Assert(Found, "the session reset is back with metrics on")
+		Assert(Found, "the private-browsing filter is back with metrics on")
 	} finally {
 		MetricsShortcuts.enabled := Saved
 	}

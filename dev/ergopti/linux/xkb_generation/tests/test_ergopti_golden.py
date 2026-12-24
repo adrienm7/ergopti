@@ -1,6 +1,6 @@
 """Golden test: the generic converter reproduces the shipped Ergopti files.
 
-static/ergopti/linux/vX_Y_Z/ holds the XKB symbols and XCompose files users
+packages/layout/layouts/catalog/platforms/linux/vX_Y_Z/ holds the XKB symbols and XCompose files users
 install. They were produced by an Ergopti-only generator; the generic converter
 replaced it, so every installable file must come out byte-for-byte identical,
 or the replacement changed what Ergopti users type.

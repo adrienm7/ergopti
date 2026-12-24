@@ -31,7 +31,7 @@ helpers.describe("Ergopti extension hotstrings: shipped with the driver", functi
 
 		local sfbs, rolls = catalogue.categories.sfbsreduction, catalogue.categories.rolls
 		helpers.assert_true(sfbs ~= nil and rolls ~= nil, "SFB reduction and rolls keep their category ids")
-		helpers.assert_true(sfbs.path:find("layouts/registry/ergopti/hotstrings/sfbsreduction.toml", 1, true) ~= nil,
+		helpers.assert_true(sfbs.path:find("layout/layouts/catalog/common/ergopti/hotstrings/sfbsreduction.toml", 1, true) ~= nil,
 			sfbs.path)
 		helpers.assert_eq(sfbs.extension, { id = "ergopti", name = "Ergopti+" }, "the menu files it under Ergopti+")
 		helpers.assert_eq(rolls.extension, { id = "ergopti", name = "Ergopti+" })
@@ -84,7 +84,7 @@ helpers.describe("Ergopti extension distance reduction", function()
 		local category = catalogue.categories.distancesreduction
 		helpers.assert_true(category ~= nil)
 		helpers.assert_eq(category.extension, { id = "ergopti", name = "Ergopti+" })
-		helpers.assert_true(category.path:find("layouts/registry/ergopti/hotstrings/distancesreduction.toml", 1, true) ~= nil)
+		helpers.assert_true(category.path:find("layout/layouts/catalog/common/ergopti/hotstrings/distancesreduction.toml", 1, true) ~= nil)
 		helpers.assert_eq(category.count, #reference.entries)
 		helpers.assert_eq(category.delay, reference.meta.delay)
 		helpers.assert_eq(category.description, reference.meta.description)
@@ -281,8 +281,12 @@ helpers.describe("Ergopti extension hotstrings: no-follow user source discovery"
 				helpers.assert_true(Config.init(engine, dir))
 				local _, accepted = Config.load_all(); helpers.assert_true(accepted)
 				local category = Config.get_categories().rolls
-				helpers.assert_true(category.path:find("/layouts/registry/ergopti/hotstrings/rolls.toml", 1, true) ~= nil)
-				helpers.assert_eq(category.count, 33)
+				helpers.assert_true(category.path:find("/layout/layouts/catalog/common/ergopti/hotstrings/rolls.toml", 1, true) ~= nil)
+				-- The generated masks follow the word lists, so only the written rules are counted.
+				local handle = assert(io.open(category.path, "r"))
+				local _, masks = (handle:read("*a"):match("%[%[english_words%]%](\n.-)\n\n")):gsub("\n", "")
+				handle:close()
+				helpers.assert_eq(category.count - masks, 34)
 				helpers.assert_eq(Config.personal_file_sources(), {}, "native no-follow discovery grants no descriptor for the link")
 				engine:reset(); engine:on_char("h")
 				local shipped = engine:on_char("c")

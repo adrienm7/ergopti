@@ -276,7 +276,7 @@ local function observe_compound_action(action, change)
 			package.loaded["platform.focus.window_info"] = { focused_app_id = function()
 				retire("metrics"); return "owned-editor"
 			end }
-			local first_navigation = action == "select_word" and 106 or 102
+			local first_navigation = action == "select_word" and 106 or action == "delete_line_end" and 107 or 102
 			local data_count = 0
 			local writer = {
 				is_open = function() return change ~= "closed" end,
@@ -331,7 +331,7 @@ local function observe_compound_action(action, change)
 end
 
 helpers.describe("compound actions retain one originating text destination", function()
-	for _, action in ipairs({ "surround_parens", "select_word", "select_line" }) do
+	for _, action in ipairs({ "surround_parens", "select_word", "select_line", "cmd_backspace", "delete_line_end" }) do
 		local vectors = { "stable", "after-navigation", "aba", "password", "absent", "metrics", "during-down", "closed", "native-refused" }
 		if action == "surround_parens" then vectors[#vectors + 1] = "after-opening" end
 		for _, change in ipairs(vectors) do
@@ -346,8 +346,12 @@ helpers.describe("compound actions retain one originating text destination", fun
 						helpers.assert_eq(event.target, "/field/original")
 						if event.code ~= 29 and event.code ~= 42 then actual[#actual + 1] = event.code end
 					end
+					-- Shift+Home then BackSpace, and Shift+End then Delete: the keys the
+					-- Windows rows of the shared catalogue send for the same actions.
 					local expected = action == "surround_parens" and { 102, 10, 107, 11, 102 }
-						or action == "select_word" and { 106, 105 } or { 102, 107 }
+						or action == "select_word" and { 106, 105 }
+						or action == "cmd_backspace" and { 102, 14 }
+						or action == "delete_line_end" and { 107, 111 } or { 102, 107 }
 					helpers.assert_eq(actual, expected, "stable operation retains the intended exact sequence")
 				elseif change == "closed" or change == "native-refused" then
 					helpers.assert_eq(observation.action_result, false)

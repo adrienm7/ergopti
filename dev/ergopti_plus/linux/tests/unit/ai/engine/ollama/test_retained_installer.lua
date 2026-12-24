@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/ai/engine/ollama/test_retained_installer.lua
+--- apps/ergoptia/src/linux/tests/unit/ai/engine/ollama/test_retained_installer.lua
 --- Receives the actual live retained installer; original path fixtures stay exact.
 local helpers = require("tests.helpers")
 local fixture = require("tests.support.ai.ollama_retained_fixture")

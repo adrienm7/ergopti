@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/api/test_remote_formats.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/api/test_remote_formats.ahk
 
 ; ==============================================================================
 ; MODULE: Remote API Formats and Providers (Windows)

@@ -21,7 +21,7 @@ local Share = require("diagnostics.engine.healthcheck.share")
 local HOME = "/Users/jdoe"
 local LOGS = HOME .. "/" .. AppDirs.macos.relative
 local NAME = "ergopti-diagnostics-macos-2026-09-24T10_00_00Z.md"
-local REPORT = "# ErgoptiPlus diagnostics\n\nconfig_dir: /Users/jdoe/" .. AppDirs.config.macos_relative .. " (jdoe)\n"
+local REPORT = "# Ergoptia diagnostics\n\nconfig_dir: /Users/jdoe/" .. AppDirs.config.macos_relative .. " (jdoe)\n"
 
 --- Reads a shared JSON document.
 --- @param rel string Path under _shared/.
@@ -37,7 +37,8 @@ end
 --- @return table
 local function documents()
 	local schema = shared_json("diagnostics/data/schema.json")
-	schema.export_strings = shared_json("core/i18n/data/locales/en.json")
+	-- The host fills the product names when it loads the export strings (snapshot.load_config).
+	schema.export_strings = require("core.i18n.engine.product_names").fill_catalogue(shared_json("core/i18n/data/locales/en.json"))
 	return {
 		schema     = schema,
 		templates  = shared_json("diagnostics/data/issue_templates.json"),
@@ -444,7 +445,7 @@ helpers.describe("healthcheck page actions (report-bug-flow)", function()
 		local prefilled = query_value(url, "diagnostics")
 		helpers.assert_eq(prefilled, Share.document(host_snapshot(false), documents().schema, "").fields.diagnostics,
 			"the form receives the compact report, which fits the budget")
-		helpers.assert_true(prefilled:find("# ErgoptiPlus diagnostics", 1, true) == 1, "it is the report")
+		helpers.assert_true(prefilled:find("# Ergoptia diagnostics", 1, true) == 1, "it is the report")
 		helpers.assert_true(not prefilled:find("```json", 1, true), "the JSON block stays out of the URL")
 		helpers.assert_eq(query_value(url, "driver"), "macOS", "the Driver dropdown option")
 		helpers.assert_true(not url:find("jdoe", 1, true), "the URL carries no account name: " .. url)
@@ -473,7 +474,7 @@ helpers.describe("healthcheck page actions (report-bug-flow)", function()
 		helpers.assert_eq(query_value(url, "version"), "2.4.0", "only validated host identity is prefilled")
 		local prefilled = query_value(url, "diagnostics")
 		local note = documents().schema.export_strings[documents().schema.share_policy.truncated_note_key]
-		helpers.assert_true(prefilled ~= nil and prefilled:find("# ErgoptiPlus diagnostics", 1, true) == 1, "the compact report prefills the form")
+		helpers.assert_true(prefilled ~= nil and prefilled:find("# Ergoptia diagnostics", 1, true) == 1, "the compact report prefills the form")
 		helpers.assert_true(prefilled:sub(-#(documents().templates.truncation_marker .. "\n\n" .. note)) == documents().templates.truncation_marker .. "\n\n" .. note,
 			"a cut report ends with the marker and the note saying where the complete report is")
 		helpers.assert_true(not prefilled:find("```json", 1, true), "the JSON block stays out of the URL")

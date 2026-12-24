@@ -16,10 +16,10 @@
 
 ; Folder named after the application on Windows (and macOS).
 AppDirsFolderName() {
-	return "Ergopti"
+	return "Ergoptia"
 }
 
-; Protected managed Windows runtime folder inside the Ergopti root.
+; Protected managed Windows runtime folder inside the application root.
 AppDirsWindowsManagedOllamaFolderName() {
 	return "ollama"
 }
@@ -71,17 +71,17 @@ AppDirsWindowsLogsBaseEnv() {
 
 ; Default logs folder, relative to that root.
 AppDirsWindowsLogsRelative() {
-	return "Ergopti\logs"
+	return "Ergoptia\logs"
 }
 
-; Environment variable holding the Ergopti root.
+; Environment variable holding the application root.
 AppDirsWindowsSupportBaseEnv() {
 	return "LOCALAPPDATA"
 }
 
-; The Ergopti root, relative to that variable.
+; The application root, relative to that variable.
 AppDirsWindowsSupportRelative() {
-	return "Ergopti"
+	return "Ergoptia"
 }
 
 ; Environment variable holding the default configuration folder.
@@ -91,12 +91,12 @@ AppDirsWindowsConfigBaseEnv() {
 
 ; Default configuration folder, relative to that variable.
 AppDirsWindowsConfigRelative() {
-	return "Ergopti\config"
+	return "Ergoptia\config"
 }
 
 ; The installed paths.toml, relative to the configuration variable.
 AppDirsWindowsPathsFileRelative() {
-	return "Ergopti\paths.toml"
+	return "Ergoptia\paths.toml"
 }
 
 ; Environment variable holding the cache folder.
@@ -106,7 +106,7 @@ AppDirsWindowsCacheBaseEnv() {
 
 ; Cache folder, relative to that variable.
 AppDirsWindowsCacheRelative() {
-	return "Ergopti\cache"
+	return "Ergoptia\cache"
 }
 
 ; Suffix of the copy the legacy folder migration keeps of a rewritten paths.toml.
@@ -119,33 +119,29 @@ AppDirsMigrationBackupFolder() {
 	return "before-folder-migration"
 }
 
-; Environment variable holding the paths.toml of the builds before the single folder.
+; Environment variable holding the Roaming <old name>\paths.toml of the first builds.
 AppDirsMigrationWindowsLegacyPathsFileBaseEnv() {
 	return "APPDATA"
 }
 
-; That legacy paths.toml, relative to its variable.
-AppDirsMigrationWindowsLegacyPathsFileRelative() {
-	return "Ergopti\paths.toml"
-}
-
-; Environment variable holding the legacy default configuration folder.
+; Environment variable holding the <parent>\<old folder> configuration of the first builds.
 AppDirsMigrationWindowsLegacyConfigBaseEnv() {
 	return "USERPROFILE"
 }
 
-; That legacy configuration folder, relative to its variable.
-AppDirsMigrationWindowsLegacyConfigRelative() {
-	return ".config\ergopti_plus"
+; Folder of that variable holding the old configuration folders.
+AppDirsMigrationWindowsLegacyConfigParent() {
+	return ".config"
 }
 
-; Legacy LocalApplicationData folder whose entries move into the root.
-AppDirsMigrationWindowsLegacyLocalFolder() {
-	return "ergopti_plus"
+; Every former folder name, newest first (products.json app.former): each
+; LocalApplicationData folder of that name merges into the root.
+AppDirsMigrationFormerFolderNames() {
+	return ["Ergopti", "ergopti", "ErgoptiPlus", "ergopti_plus"]
 }
 
 ; Legacy managed Ollama folders, LocalApplicationData children moved in order
 ; into the managed runtime folder.
 AppDirsMigrationWindowsLegacyOllamaFolders() {
-	return ["ergopti_plus_ollama", "Ergopti-ollama"]
+	return ["ergopti_ollama", "Ergopti-ollama", "ergopti_plus_ollama", "ErgoptiPlus-ollama"]
 }

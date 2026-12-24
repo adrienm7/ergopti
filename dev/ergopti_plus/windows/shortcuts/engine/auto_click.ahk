@@ -198,7 +198,7 @@ AutoClickStatusRows() {
 }
 
 ; Builds the « Anti-veille » submenu from the manifest's keep_awake_menu; the
-; Configuration menu hangs it in its keep_awake group. The rows stay live while
+; Shortcuts menu hangs it in its keep_awake group. The rows stay live while
 ; paused: choosing a preset changes no input.
 _MI_BuildKeepAwakeMenu() {
 	; Windows can always click: the auto-click row is never greyed here.

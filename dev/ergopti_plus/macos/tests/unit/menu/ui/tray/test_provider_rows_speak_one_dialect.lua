@@ -37,7 +37,11 @@ local function with_declared_about_provider(offer, body)
 			releases_page_url = function() return "https://example.invalid/releases" end,
 		}
 		package.loaded["updater.adapters.update_launcher"] = {
-			request_check = function(channel) session.requests[#session.requests + 1] = channel; return true end,
+			request_check = function(channel) session.requests[#session.requests + 1] = "check:" .. channel; return true end,
+			request_install = function(channel, tag)
+				session.requests[#session.requests + 1] = "install:" .. channel .. ":" .. tag
+				return true
+			end,
 		}
 		package.loaded["updater.ui.update_check"] = {open = function(opts) session.opens[#session.opens + 1] = opts; return true end}
 		package.loaded["onboarding.ui.menu_start_at_login"] = {enabled = function() return false end}
@@ -89,11 +93,11 @@ local function declared_about_check_is_visible()
 		end
 		helpers.assert_not_nil(offered, "the actual offered-release row remains visible")
 		helpers.assert_eq(offered.fn(), true)
-		helpers.assert_eq(session.requests, {"dev"})
+		helpers.assert_eq(session.requests, {"install:dev:v0.0.0-dev.150"})
 		helpers.assert_eq(#session.opens, 1)
 		session.offer = nil
 		helpers.assert_eq(offered.fn(), false, "the same visible row retains the native stale-offer refusal")
-		helpers.assert_eq(session.requests, {"dev"})
+		helpers.assert_eq(session.requests, {"install:dev:v0.0.0-dev.150"})
 	end)
 	return visible
 end
@@ -290,13 +294,13 @@ helpers.describe("provider rows speak the provider dialect (a driver-dialect row
 			"the Sparkle command must remain a visible provider row")
 		helpers.assert_true(src:find('require("updater.ui.update_check").open(', 1, true) ~= nil,
 			"the visible check row must open the update-check window")
-		helpers.assert_true(src:find("UpdateLauncher.request_check(offered_channel) == true", 1, true) ~= nil,
-			"a row naming a found release must retain its native Sparkle action")
+		helpers.assert_true(src:find("UpdateLauncher.request_install(offered_channel, offered_tag) == true", 1, true) ~= nil,
+			"a row naming a found release must install it natively, with no second prompt")
 
 		local detached = src:find("local offered_tag, offered_channel = latest.tag, latest.channel", 1, true)
 		local current = src:find("local current_channel, current_offer = owner.get(), checks.latest()", 1, true)
 		local refused = src:find("current_offer.tag ~= offered_tag or current_offer.channel ~= offered_channel then return false end", 1, true)
-		local native = src:find("return UpdateLauncher.request_check(offered_channel) == true", 1, true)
+		local native = src:find("return UpdateLauncher.request_install(offered_channel, offered_tag) == true", 1, true)
 		helpers.assert_true(detached ~= nil and current ~= nil and refused ~= nil and native ~= nil
 			and detached < current and current < refused and refused < native,
 			"the native release action must follow detached consent and fresh offer validation")

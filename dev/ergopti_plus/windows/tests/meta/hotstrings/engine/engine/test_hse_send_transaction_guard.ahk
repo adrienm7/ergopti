@@ -183,7 +183,7 @@ _AHK04M_SendInstantPreparesCleanupBeforeInjection() {
 	Body := _StripFullLineComments(_DriverFuncBody("SendInstant"))
 	Assert(Body != "", "SendInstant must exist in the driver source")
 	Arm := InStr(Body, "SetTimer(RestoreCallback, -SEND_INSTANT_PASTE_DELAY_MS)")
-	Inject := InStr(Body, 'SendInput(Prefix . "^v")')
+	Inject := InStr(Body, 'TextSender_SendBatch(Prefix . "^v")')
 	Cancel := InStr(Body, "SetTimer(RestoreCallback, 0)")
 	Assert(Arm > 0 and Inject > Arm,
 		"SendInstant must arm clipboard cleanup before its irreversible erase/paste injection")
@@ -194,9 +194,9 @@ _AHK04M_SendInstantPreparesCleanupBeforeInjection() {
 _AHK04M_RawCallbackClassDeclaresAStatus() {
 	Src := _DriverSourceNoComments()
 	Assert(Src != "", "driver source must be readable for the raw-callback class guard")
-	; One builder definition plus the deadkey and ellipsis registrations. A new raw
+	; One builder definition plus the deadkey registration. A new raw
 	; callback changes this count and must declare the same {Ok, Bs, Ins} contract.
-	AssertEqual(3, _AHK04M_Count(Src, "CreateRawCallbackHotstring("),
+	AssertEqual(2, _AHK04M_Count(Src, "CreateRawCallbackHotstring("),
 		"every raw callback registration must join the explicit transaction contract")
 
 	; The callbacks and their publication are driven in test_hse_dispatch_behaviour.ahk,

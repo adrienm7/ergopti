@@ -52,7 +52,7 @@ else
 	# Reuse the launcher's existing bundle/path/device/inode admission. These
 	# observations refuse a visible replacement; they do not close an ABA race.
 	launcher_current() {
-		[ "$launcher" = "$running/Contents/MacOS/ErgoptiPlus" ] || return 1
+		[ "$launcher" = "$running/Contents/MacOS/Ergoptia" ] || return 1
 		[ -f "$launcher" ] && [ -x "$launcher" ] && [ ! -L "$launcher" ] || return 1
 		identity=$(/usr/bin/stat -f '%d:%i' "$launcher" 2>/dev/null) || return 1
 		[ "$identity" = "$expected" ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/hotstrings/run_user_hotstring_destination.py
+# apps/ergoptia/src/linux/tests/hardware/hotstrings/run_user_hotstring_destination.py
 #
 # Qualify native accessible bus/object receipts on a real GTK accessibility bus.
 # Owns a virtual Xvfb/openbox session; this does not claim physical keyboard input.
@@ -17,6 +17,8 @@ import time
 
 WORKER = r"""
 package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Atspi = require("platform.focus.atspi_focus")
 local Destination = require("hotstrings.adapters.user_hotstring_destination")
 local direct, ok = Atspi._get_native_snapshot()

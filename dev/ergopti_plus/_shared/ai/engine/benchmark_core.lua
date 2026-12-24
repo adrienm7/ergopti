@@ -207,7 +207,8 @@ end
 --- @param ports table { post = function(url, body, on_result(status, body, elapsed_ms)), now_ms = function() }.
 --- @param session table { openai_base_url, model_id }.
 --- @param data table Shared data (as build_request) plus benchmark = benchmark.json.
---- @param hooks table { progress = function(done, total, text), cancelled = function() -> boolean }.
+--- @param hooks table { progress = function(done, total, cell), cancelled = function() -> boolean }; the
+---        cell { words, strategy } is the driver's to word in the user's language, never English text.
 --- @param on_done function Receives (cells, cancelled): cells = { { words, strategy, samples } },
 ---        sample = { first_ms, all_ms, tokens, error }.
 function M.run_sweep(ports, session, data, hooks, on_done)
@@ -291,7 +292,7 @@ function M.run_sweep(ports, session, data, hooks, on_done)
 			step()
 			return
 		end
-		hooks.progress(done_count, total, string.format("%dw %s", job.cell.words, job.cell.strategy))
+		hooks.progress(done_count, total, { words = job.cell.words, strategy = job.cell.strategy })
 		measure(job, sample)
 	end
 	step()
@@ -404,11 +405,14 @@ end
 --- @param run table As report_markdown.
 --- @param t function Locale lookup.
 --- @param words number The continuation length to quote.
+--- @param reason_text function Localized sentence of a runner reason: the
+---   reason itself is a code or a runtime's English detail, never user text.
 --- @return string summary
-function M.summary(run, t, words)
+function M.summary(run, t, words, reason_text)
+	assert(type(reason_text) == "function", "the benchmark summary needs the localized reason sentences")
 	local lines = {}
 	for _, pair in ipairs(run.pairs) do
-		local text = t(STATUS_KEYS[pair.status]) .. (pair.reason and (" (" .. pair.reason .. ")") or "")
+		local text = t(STATUS_KEYS[pair.status]) .. (pair.reason and (" (" .. reason_text(pair.reason) .. ")") or "")
 		for _, cell in ipairs(pair.cells or {}) do
 			if cell.words == words and cell.strategy == "sequential" then
 				local s = M.cell_stats(cell)

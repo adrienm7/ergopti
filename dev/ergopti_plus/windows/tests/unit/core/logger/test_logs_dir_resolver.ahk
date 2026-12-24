@@ -10,7 +10,7 @@
 ;
 ; ROOT CAUSES ENCODED (logs-dir-resolver):
 ; 1. The folder was <ConfigDir>\autohotkey\logs\, re-derived in four places;
-;    it is now %LOCALAPPDATA%\Ergopti\logs\, or the LogsDirPath override.
+;    it is now %LOCALAPPDATA%\<app folder>\logs\, or the LogsDirPath override.
 ; 2. An override naming a folder the user merely picked gets an Ergopti
 ;    subfolder (AppDirsFolderName), so retention never deletes in the user's
 ;    own folder. The fixtures below spell that name through the generated
@@ -35,12 +35,12 @@
 ; ======================================
 
 _LDIR_DefaultIsLocalAppData() {
-	Expected := EnvGet("LOCALAPPDATA") . "\Ergopti\logs\"
+	Expected := EnvGet("LOCALAPPDATA") . "\" . AppDirsFolderName() . "\logs\"
 	Assert(EnvGet("LOCALAPPDATA") != "", "the test host must define LOCALAPPDATA")
 	AssertEqual(Expected, LoggerDefaultLogsDir(),
 		"the default logs folder is local machine state, never the roaming profile")
 }
-Test("logs folder: the default is %LOCALAPPDATA%\Ergopti\logs (logs-dir-resolver)",
+Test("logs folder: the default is %LOCALAPPDATA%\<app folder>\logs (logs-dir-resolver)",
 	_LDIR_DefaultIsLocalAppData)
 
 _LDIR_OverrideIsNormalizedIntoAnOwnedFolder() {
@@ -60,6 +60,27 @@ _LDIR_OverrideIsNormalizedIntoAnOwnedFolder() {
 }
 Test("logs folder: LogsDirPath resolves to a folder the application owns (logs-dir-resolver)",
 	_LDIR_OverrideIsNormalizedIntoAnOwnedFolder)
+
+; Decided by the agent, 2026-12-16: a LogsDirPath saved as <chosen>\<former
+; name> (the logs owner saved the application-named subfolder under the old
+; name) stays the user's folder; nesting the new name inside it would split the
+; logs across two folders.
+_LDIR_FormerNamedFolderIsUsedAsIs() {
+	App := AppDirsFolderName()
+	Default := "C:\Default\" . App . "\logs\"
+	Formers := AppDirsMigrationFormerFolderNames()
+	AssertTrue(Formers.Length > 0, "the products manifest names at least one former folder")
+	for Former in Formers {
+		AssertEqual("D:\Sync\" . Former . "\", LoggerResolveLogsDir("D:\Sync\" . Former, Default),
+			"a folder named after a former name is used as is: " . Former)
+		AssertEqual("D:\Sync\" . StrUpper(Former) . "\", LoggerResolveLogsDir("D:/Sync/" . StrUpper(Former) . "/", Default),
+			"the comparison ignores case, as Windows names do: " . Former)
+	}
+	AssertEqual("D:\Sync\" . Formers[1] . "x\" . App . "\", LoggerResolveLogsDir("D:\Sync\" . Formers[1] . "x", Default),
+		"a longer name is not a former folder and gets the application subfolder")
+}
+Test("logs folder: a LogsDirPath ending in a former folder name is used as is (logs-dir-resolver-former)",
+	_LDIR_FormerNamedFolderIsUsedAsIs)
 
 _LDIR_EveryArtifactFollowsTheFolder() {
 	global _LogsDir

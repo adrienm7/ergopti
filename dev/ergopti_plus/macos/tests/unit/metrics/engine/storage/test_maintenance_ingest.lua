@@ -6,7 +6,7 @@
 --- real SQLite through the Python bridge.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/static/ergopti_plus/macos', root .. '/static/ergopti_plus/_shared'
+ local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/_shared'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
@@ -35,7 +35,8 @@ local function child()
  local typing = { type = 'typing', timestamp = '2026-11-06 09:00:00.000', app = 'Editor', text = 'a', events = { { 'a', 100, {} } } }
  -- The tombstone's UTC instant is its local time's, as metrics_maintenance renders it (KMD-1).
  local tombstone = { type = 'system_event', action = 'metrics_purge', timestamp = '2026-11-06 10:00:00.000',
-  utc = (require('metrics.engine.local_time').from_local('2026-11-06 10:00:00.000')) }
+  utc = (require('metrics.engine.local_time').from_local('2026-11-06 10:00:00.000',
+   require('core.timing.host_zone'))) }
  local batches, offset = { { { entry = typing } }, { { entry = tombstone } } }, 0
  package.loaded['metrics.engine.journal.rotation'] = { get_date = function() return '2026-11-06' end,
   get_offset = function() return offset end, set_offset = function(n) offset = n end,
@@ -89,7 +90,7 @@ helpers.describe('dashboard export and purge through the macOS ingest', function
 import importlib.util,os,sys,tempfile,re
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/'static/ergopti_plus/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 with tempfile.TemporaryDirectory(prefix='ergopti-maintenance-') as tmp:
@@ -104,7 +105,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-maintenance-') as tmp:
 print('PASS: maintenance settles through the ingest')
 ]=]
   local lua = os.getenv('LUA') or arg[-1]
-  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. '../../..') .. ' ' .. quote(lua)
+  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. ' ' .. quote(lua)
    .. ' ' .. quote(source) .. ' 2>&1'
   local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
   helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS: maintenance settles through the ingest\n')

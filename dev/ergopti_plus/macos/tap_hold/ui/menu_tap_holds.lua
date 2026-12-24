@@ -36,6 +36,7 @@ local LabelValue  = require("core.i18n.engine.label_value")
 local ManifestMenu = require("menu.engine.manifest_menu")
 local Paths       = require("core.fs.engine.paths")
 local KeyCatalog  = require("tap_hold.engine.key_catalog")
+local DanceRows   = require("tap_hold.ui.dance_rows")
 local CombinationLabels = require("tap_hold.engine.combination_labels")
 local LoneTap     = require("tap_hold.engine.lone_tap")
 local Manifest    = require("menu.engine.manifest_reader")
@@ -50,6 +51,8 @@ local ValueCheck = require("settings.engine.value_check")
 local TitleStatus = require("menu.ui.title_status")
 local TapHoldsStatus = require("tap_hold.ui.tap_holds_status")
 local Timings = require("core.timing.engine.timings")
+local SettingEditors = require("keyboard.engine.setting_editors")
+local SlotPicker = require("tap_hold.ui.slot_picker")
 
 -- The title's status dot outlives the build that painted it: the runtime turns
 -- ready or fails later, so the shared watch repaints it (menu/ui/title_status.lua).
@@ -361,6 +364,14 @@ local function short_action_label(action_index, action_id)
 	return def.short_label or def.label
 end
 
+--- The label of an action a key's tap runs, for a window that names it.
+--- @param karabiner table The keyboard module.
+--- @param action_id string
+--- @return string
+function M.action_label(karabiner, action_id)
+	return short_action_label(build_action_index(karabiner), action_id)
+end
+
 --- Formats a timeout value in ms as a human-readable string.
 --- @param ms number Milliseconds.
 --- @return string e.g. "500 ms" or "1 s" or "1,5 s".
@@ -384,84 +395,17 @@ end
 -- =========================================
 -- =========================================
 
--- The id of the remap catalogue's "no action" entry. The shared picker draws
--- its own row for it, so the catalogue's entry is not listed twice.
-local NONE_ACTION_ID = "none"
+local NONE_ACTION_ID = SlotPicker.NONE_ACTION_ID
 
---- Whether one catalogue action may fill a slot.
----   "tap"   — excludes actions with tappable == false (modifiers, combos, layer-hold).
----   "hold"  — only actions with holdable == true (modifiers, combos, layer-hold).
----   "combo" — every action but those no chord runs on any OS (the one-shot
----             Shift, maintainer decision of 2026-11-06), as Windows and Linux.
---- @param action table Catalogue entry.
---- @param slot string "tap", "hold" or "combo".
---- @return boolean
-local function slot_accepts(action, slot)
-	if slot == "hold" then return action.holdable == true end
-	if slot == "tap" then return action.tappable ~= false end
-	return require("tap_hold.engine.key_combinations").CHORD_REFUSED_EVERYWHERE[action.id] ~= true
-end
-
---- Builds the shared picker's items for one slot: the remap catalogue in its
---- order, one heading per category, and the set of ids the slot accepts.
+--- Opens a slot's picker; a pick is saved, then deployed.
 --- @param karabiner table Remap facade.
---- @param slot string "tap", "hold" or "combo".
---- @return table items, table admitted id → true, "none" included.
-local function slot_picker_items(karabiner, slot)
-	local items, admitted = {}, { [NONE_ACTION_ID] = true }
-	local category = nil
-	for _, action in ipairs(karabiner.AVAILABLE_ACTIONS or {}) do
-		if action.id ~= NONE_ACTION_ID and slot_accepts(action, slot) then
-			if action.category ~= category then
-				category = action.category
-				if type(category) == "string" and category ~= "" then
-					items[#items + 1] = { type = "heading", level = 1, text = category }
-				end
-			end
-			items[#items + 1] = { type = "action", id = action.id, label = action.label }
-			admitted[action.id] = true
-		end
-	end
-	return items, admitted
-end
-
---- Opens the shared action picker, the window gestures and keyboard shortcuts
---- use, for one remap slot: a key's tap or hold, or one of a key pair's three
---- slots. A pick goes through the slot's own setter, then the exact
---- regeneration and the menu refresh; an id the slot does not offer, or a
---- refused setter, keeps the picker open.
---- @param karabiner table Remap facade.
---- @param target table { slot = "tap"|"hold"|"combo", id = remap key or pair id,
----   presentation_id, suffix = translated title suffix, getter, setter = facade
----   method names }.
+--- @param target table The slot, as SlotPicker.open() takes it.
 --- @param update_menu function|nil Menu refresh callback.
 --- @return boolean opened
 local function open_slot_picker(karabiner, target, update_menu)
-	local read_ok, current = pcall(karabiner[target.getter], target.id)
-	if not read_ok or type(current) ~= "string" then current = NONE_ACTION_ID end
-	local items, admitted = slot_picker_items(karabiner, target.slot)
-	Logger.debug(LOG, "Opening the %s action picker for '%s' (current='%s').",
-		target.setter, target.id, current)
-	local opened = require("shortcuts.ui.action_picker").open({
-		presentation_id     = target.presentation_id,
-		presentation_suffix = target.suffix,
-		current             = current,
-		items               = items,
-	}, function(action_id)
-		if type(action_id) ~= "string" or not admitted[action_id] then
-			Logger.error(LOG, "The %s slot of '%s' does not offer the picked action '%s'.",
-				target.slot, target.id, tostring(action_id))
-			return false
-		end
-		return commit_menu_setting(karabiner, "Action picker (" .. target.setter .. ")", function()
-			return karabiner[target.setter](target.id, action_id)
-		end, update_menu)
+	return SlotPicker.open(karabiner, target, function(mutate)
+		return commit_menu_setting(karabiner, "Action picker (" .. target.setter .. ")", mutate, update_menu)
 	end)
-	if opened ~= true then
-		Logger.error(LOG, "The %s action picker of '%s' did not open.", target.setter, target.id)
-		return false
-	end
-	return true
 end
 
 
@@ -513,7 +457,8 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 
 	local tap_slbl  = short_action_label(action_index, current_tap)
 	local hold_slbl = short_action_label(action_index, current_hold)
-	local is_active = (current_tap ~= "none" or current_hold ~= "none")
+	local is_bare   = current_tap == "none" and current_hold == "none"
+	local is_active = not is_bare or DanceRows.any_set(karabiner, kid)
 
 	-- Per-key tap/hold threshold: the key's own override when it has one, otherwise
 	-- the global delay (no key ships a delay of its own), so no literal is
@@ -524,19 +469,21 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 	local effective_ms = per_key_ms or global_ms
 
 	-- Show "—" when nothing is configured on this key
-	local combo_label = (current_tap == "none" and current_hold == "none")
-		and NONE_DISPLAY
-		or  (tap_slbl .. "  /  " .. hold_slbl)
+	local combo_label = is_bare and NONE_DISPLAY or (tap_slbl .. "  /  " .. hold_slbl)
 
+	local function pick_tap()
+		return open_slot_picker(karabiner, { slot = "tap", id = kid, presentation_id = "tap_hold_action",
+			suffix = key_label, getter = "get_tap_action", setter = "set_tap_action" }, update_menu)
+	end
+	local function pick_hold()
+		return open_slot_picker(karabiner, { slot = "hold", id = kid, presentation_id = "tap_hold_hold_action",
+			suffix = key_label, getter = "get_hold_action", setter = "set_hold_action" }, update_menu)
+	end
+	SettingEditors.offer({ family = "tap_hold", key = kid, slot = "tap" }, pick_tap)
+	SettingEditors.offer({ family = "tap_hold", key = kid, slot = "hold" }, pick_hold)
 	local key_submenu = ManifestMenu.template_rows("tap_hold_key_rows", {
-		[ConfigKeys.COMMAND.TAP_HOLD_KEY_TAP] = function()
-			return open_slot_picker(karabiner, { slot = "tap", id = kid, presentation_id = "tap_hold_action",
-				suffix = key_label, getter = "get_tap_action", setter = "set_tap_action" }, update_menu)
-		end,
-		[ConfigKeys.COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function()
-			return open_slot_picker(karabiner, { slot = "hold", id = kid, presentation_id = "tap_hold_hold_action",
-				suffix = key_label, getter = "get_hold_action", setter = "set_hold_action" }, update_menu)
-		end,
+		[ConfigKeys.COMMAND.TAP_HOLD_KEY_TAP] = function() return pick_tap() end,
+		[ConfigKeys.COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return pick_hold() end,
 		-- The delay row opens the native dialog itself; persistence keeps its owner.
 		[ConfigKeys.COMMAND.TAP_HOLD_KEY_DELAY] = function()
 			hs.focus()
@@ -590,6 +537,17 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 		["tap_hold_key_global_delay_caption"] = function() return fmt_delay(global_ms) end,
 		["tap_hold_key_delay_is_global"] = function() return per_key_ms == nil end,
 		["tap_hold_key_delay_has_override"] = function() return per_key_ms ~= nil end,
+		-- Karabiner reads every key it remaps as one key.
+		["tap_hold_key_takes_dance"] = function() return true end,
+		["tap_hold_key_lacks_dance"] = function() return false end,
+		["tap_hold_key_dance_is_risky"] = function() return DanceRows.is_risky(kid) end,
+	}, {
+		["tap_hold_key_dance_slots"] = function()
+			return DanceRows.build(karabiner, kid, function(id) return short_action_label(action_index, id) end, function(slot)
+				slot.id, slot.suffix = kid, key_label
+				return open_slot_picker(karabiner, slot, update_menu)
+			end)
+		end,
 	})
 	if not key_submenu then return nil end
 
@@ -720,13 +678,13 @@ local function build_one_combo_item(karabiner, action_index, update_menu, combo_
 	local slots = {}
 	for _, slot in ipairs(CombinationLabels.SLOT_ORDER) do
 		local spec = slot_rows[slot]
-		slots[#slots + 1] = {
-			label  = string.format(i18n.get(spec.caption), labels[slot]),
-			action = function()
-				return open_slot_picker(karabiner, { slot = spec.slot, id = spec.id, presentation_id = spec.presentation_id,
-					suffix = pair_label, getter = spec.getter, setter = spec.setter }, update_menu)
-			end,
-		}
+		local function pick()
+			return open_slot_picker(karabiner, { slot = spec.slot, id = spec.id, presentation_id = spec.presentation_id,
+				suffix = pair_label, getter = spec.getter, setter = spec.setter }, update_menu)
+		end
+		local keys = combo_def.from.simultaneous
+		SettingEditors.offer({ family = "pair", first = keys[1].key_code, second = keys[2].key_code, slot = slot }, pick)
+		slots[#slots + 1] = { label = string.format(i18n.get(spec.caption), labels[slot]), action = pick }
 	end
 
 	local render_ctx = {
@@ -1029,14 +987,15 @@ local function picker_fingerprint(karabiner, enabled)
 	-- global change must invalidate the cached picker trees as well.
 	local ok_g, g = pcall(karabiner.get_tap_hold_timeout)
 	parts[#parts + 1] = (ok_g and g ~= nil) and tostring(g) or "none"
-	local function add(getter, id)
-		local ok, v = pcall(getter, id)
+	local function add(getter, id, field)
+		local ok, v = pcall(getter, id, field)
 		parts[#parts + 1] = (ok and v ~= nil) and tostring(v) or "none"
 	end
 	for _, kd in ipairs(karabiner.TAP_HOLD_KEYS or {}) do
 		add(karabiner.get_tap_action,  kd.id)
 		add(karabiner.get_hold_action, kd.id)
 		add(karabiner.get_tap_timeout, kd.id)  -- per-key delay shows in the submenu label
+		for _, field in ipairs(DanceRows.fields()) do add(karabiner.get_dance_slot, kd.id, field) end
 	end
 	for _, cd in ipairs(karabiner.MOD_COMBOS or {}) do
 		add(karabiner.get_combo_combo_action, cd.id)
@@ -1225,6 +1184,8 @@ end
 local NOT_INSTALLED = function() return ManifestMenu.template_rows("tap_hold_owned_not_installed_rows", {}) end
 -- An installed runtime the capture's identity proof refused: the install retires and replaces it.
 local IDENTITY_REFUSED = function() return ManifestMenu.template_rows("tap_hold_owned_identity_refused_rows", {}) end
+-- This copy of the app failed the same proof: a runtime reinstall cannot mend it, the row names the app's.
+local APP_IDENTITY_REFUSED = function() return ManifestMenu.template_rows("tap_hold_owned_app_identity_refused_rows", {}) end
 local SERVICE_STOPPED = function() return ManifestMenu.template_rows("tap_hold_owned_service_stopped_rows", {}) end
 local CLOSE_FAILED = function() return ManifestMenu.template_rows("tap_hold_owned_close_failed_rows", {}) end
 local BLOCK_ROWS = {
@@ -1240,6 +1201,7 @@ local BLOCK_ROWS = {
 	artifact_fetch_failed = function() return ManifestMenu.template_rows("tap_hold_owned_fetch_failed_rows", {}) end,
 	capture_start_refused = function() return ManifestMenu.template_rows("tap_hold_owned_capture_refused_rows", {}) end,
 	capture_identity_refused = IDENTITY_REFUSED,
+	capture_app_identity_refused = APP_IDENTITY_REFUSED,
 }
 
 --- The reasons this menu explains, so a test can hold them to the owner's
@@ -1251,97 +1213,144 @@ function M._explained_owned_reasons()
 	return reasons
 end
 
+--- Shows a confirmation the owned runtime's fix opens, never the fix itself.
+--- @param label string What is shown, for the log.
+--- @param open function Opens the confirmation; returns true when shown.
+--- @return boolean shown
+local function show_fix(label, open)
+	Logger.info(LOG, "Showing the %s from the Tap-Holds menu.", label)
+	local shown_ok, shown = xpcall(open, debug.traceback)
+	if not shown_ok then
+		Logger.error(LOG, "The %s could not be shown: %s.", label, tostring(shown))
+		return false
+	end
+	return shown == true
+end
+
+--- The fix rows this menu can offer, by kind. Each row declares `fixes =
+--- ["remap_runtime"]`, so the renderer keeps it live while the capability
+--- greys the rest of the submenu. A kind whose facade is absent offers none.
+local FIX_ROWS = {
+	-- ADR 011's driver-only update: the row opens a confirmation.
+	vhid_update = function(karabiner)
+		if type(karabiner.update_virtual_hid_driver) ~= "function" then return {} end
+		return ManifestMenu.template_rows("tap_hold_vhid_update_rows", {
+			[ConfigKeys.COMMAND.TAP_HOLD_VHID_UPDATE] = function()
+				return show_fix("VirtualHIDDevice driver update", function()
+					return require("keyboard.ui.virtual_hid_update").open(karabiner)
+				end)
+			end,
+		}) or {}
+	end,
+	-- WP8's first install, the only door to it (maintainer, 2026-12-19): an
+	-- earlier attempt that did not end is explained, with « Retry » and the log path.
+	install = function(karabiner)
+		if type(karabiner.install_owned_runtime) ~= "function" then return {} end
+		return ManifestMenu.template_rows("tap_hold_owned_install_rows", {
+			[ConfigKeys.COMMAND.TAP_HOLD_OWNED_INSTALL] = function()
+				return show_fix("owned runtime install", function()
+					local Dialog = require("ai.ui.owned_runtime_install")
+					local journal = type(karabiner.owned_install_journal) == "function"
+						and karabiner.owned_install_journal() or nil
+					local attempt = journal and journal.read() or nil
+					if Dialog.attempt_text(attempt) then return Dialog.open_after_attempt(karabiner, attempt, nil, journal) end
+					return Dialog.open(karabiner, nil, journal)
+				end)
+			end,
+		}) or {}
+	end,
+	-- « Réparer le service » (MRT-004).
+	repair = function(karabiner)
+		if type(karabiner.repair_owned_runtime) ~= "function" then return {} end
+		return ManifestMenu.template_rows("tap_hold_owned_repair_rows", {
+			[ConfigKeys.COMMAND.TAP_HOLD_OWNED_REPAIR] = function()
+				return show_fix("owned runtime service repair", function()
+					return require("ai.ui.owned_runtime_install").open_repair(karabiner)
+				end)
+			end,
+		}) or {}
+	end,
+}
+
+--- The fix of every owned-runtime block the Tap-Holds title shows red, as
+--- data (maintainer, 2026-12-20: a greyed menu always keeps a way out). The
+--- install, the repair and the driver update each resolve only the blocks
+--- their facade admits (keyboard/engine/init.lua OWNED_INSTALL_REASONS,
+--- OWNED_REPAIR_REASONS, the incompatible driver). Every other red block is
+--- resolved by the launch it calls for: a capture refused (a second capture of
+--- this Lua VM, or a build without its module, which the update a launch
+--- checks for brings), lost or timed out, a download that failed, a probe that
+--- could not read the system, a Karabiner that could not be closed. Those take
+--- the tray's own Reload, offered here. test_owned_runtime holds this table to
+--- every red reason of tap_holds_status.
+local BLOCK_FIXES = {
+	runtime_not_installed = "install",
+	virtual_hid_absent = "install",
+	capture_identity_refused = "install",
+	-- Only a reinstall of the app mends it, which no row can run: the tray's Reload keeps the way out.
+	capture_app_identity_refused = "reload",
+	runtime_job_not_loaded = "repair",
+	virtual_hid_incompatible = "vhid_update",
+	artifact_unpinned = "reload",
+	capture_unpinned = "reload",
+	launchd_unreadable = "reload",
+	system_extension_listing_failed = "reload",
+	close_other_unsupported = "reload",
+	close_other_failed = "reload",
+	other_karabiner_still_running = "reload",
+	coexistence_probe_failed = "reload",
+	owned_configuration_missing = "reload",
+	artifact_fetch_failed = "reload",
+	capture_start_refused = "reload",
+	capture_lost = "reload",
+	capture_start_timeout = "reload",
+	readiness_timer_refused = "reload",
+	virtual_hid_unreadable = "reload",
+}
+
+--- The block-to-fix table, for the test that holds it to the red reasons.
+--- @return table fixes Reason -> fix kind.
+function M._block_fixes()
+	local fixes = {}
+	for reason, kind in pairs(BLOCK_FIXES) do fixes[reason] = kind end
+	return fixes
+end
+
+--- The tray's Reload, as the fix of a block a launch resolves.
+--- @param reload function|nil The tray's reload action (menu builder actions).
+--- @return table rows Empty without the action.
+local function reload_rows(reload)
+	if type(reload) ~= "function" then return {} end
+	local rows = ManifestMenu.template_rows("tap_hold_runtime_reload_rows", {
+		[ConfigKeys.COMMAND.TAP_HOLD_RUNTIME_RELOAD] = function()
+			Logger.info(LOG, "Reloading from the Tap-Holds menu to start the remap runtime again.")
+			return reload()
+		end,
+	}) or {}
+	-- Read by ui.menu.click_gate: a click during a reload joins it, as the tray's own row does.
+	for _, row in ipairs(rows) do row.joins_reload = true end
+	return rows
+end
+
 --- The disabled row that explains why the owned runtime does not run, then
---- the one row that fixes it when this menu holds that fix: the install, the
---- service repair or the driver update.
+--- the fix BLOCK_FIXES names for it; when that fix's facade is absent, the
+--- tray's Reload instead, so a greyed submenu always keeps one live row.
 --- @param karabiner table Remap facade.
---- @return table rows Empty unless the owner reports a block the user can act on.
---- @return boolean offers_fix True when a fix row follows the explanation.
-local function owned_runtime_block_rows(karabiner)
-	if type(karabiner.owned_runtime_status) ~= "function" then return {}, false end
+--- @param reload function|nil The tray's reload action.
+--- @return table rows Empty unless the owner reports a block.
+local function owned_runtime_block_rows(karabiner, reload)
+	if type(karabiner.owned_runtime_status) ~= "function" then return {} end
 	local ok, status = pcall(karabiner.owned_runtime_status)
 	-- A refused quit of the user's Karabiner settles as failed, the other blocks as unavailable.
 	if not ok or type(status) ~= "table" or (status.state ~= "unavailable" and status.state ~= "failed") then
-		return {}, false
+		return {}
 	end
-	local rows_fn = BLOCK_ROWS[status.reason]
-	if not rows_fn then return {}, false end
-	local rows = rows_fn() or {}
-	local explanation_count = #rows
-	if status.reason == require("keyboard.adapters.runtime.vhid").REASON_INCOMPATIBLE
-		and type(karabiner.update_virtual_hid_driver) == "function" then
-		-- ADR 011's driver-only update: the row opens a confirmation, never the update itself.
-		for _, row in ipairs(ManifestMenu.template_rows("tap_hold_vhid_update_rows", {
-			[ConfigKeys.COMMAND.TAP_HOLD_VHID_UPDATE] = function()
-				Logger.info(LOG, "Showing the VirtualHIDDevice driver update from the Tap-Holds menu.")
-				local shown_ok, shown = xpcall(function()
-					return require("keyboard.ui.virtual_hid_update").open(karabiner)
-				end, debug.traceback)
-				if not shown_ok then
-					Logger.error(LOG, "The VirtualHIDDevice driver update could not be shown: %s.", tostring(shown))
-					return false
-				end
-				return shown == true
-			end,
-		}) or {}) do rows[#rows + 1] = row end
-	end
-	if (rows_fn == NOT_INSTALLED or rows_fn == IDENTITY_REFUSED) and type(karabiner.install_owned_runtime) == "function" then
-		-- WP8's first install: the row opens a confirmation, never the install itself.
-		for _, row in ipairs(ManifestMenu.template_rows("tap_hold_owned_install_rows", {
-			[ConfigKeys.COMMAND.TAP_HOLD_OWNED_INSTALL] = function()
-				Logger.info(LOG, "Showing the owned runtime install from the Tap-Holds menu.")
-				local shown_ok, shown = xpcall(function()
-					return require("ai.ui.owned_runtime_install").open(karabiner)
-				end, debug.traceback)
-				if not shown_ok then
-					Logger.error(LOG, "The owned runtime install could not be shown: %s.", tostring(shown))
-					return false
-				end
-				return shown == true
-			end,
-		}) or {}) do rows[#rows + 1] = row end
-	end
-	if rows_fn == SERVICE_STOPPED and type(karabiner.repair_owned_runtime) == "function" then
-		-- « Réparer le service » (MRT-004): the row opens a confirmation, never the repair itself.
-		for _, row in ipairs(ManifestMenu.template_rows("tap_hold_owned_repair_rows", {
-			[ConfigKeys.COMMAND.TAP_HOLD_OWNED_REPAIR] = function()
-				Logger.info(LOG, "Showing the owned runtime service repair from the Tap-Holds menu.")
-				local shown_ok, shown = xpcall(function()
-					return require("ai.ui.owned_runtime_install").open_repair(karabiner)
-				end, debug.traceback)
-				if not shown_ok then
-					Logger.error(LOG, "The owned runtime service repair could not be shown: %s.", tostring(shown))
-					return false
-				end
-				return shown == true
-			end,
-		}) or {}) do rows[#rows + 1] = row end
-	end
-	return rows, #rows > explanation_count
-end
-
---- Greys every row of a finished Tap-Holds submenu but the block and its fix,
---- without its tick, its click or its submenu: while the owned runtime waits
---- for that fix no setting here can take effect, and a ticked switch or a live
---- key row read as tap-holds that work (maintainer, 2026-11-23). The block
---- explanation says why, as the karabiner_off_hint row leads the key rows
---- greyed with « Ergopti uses Karabiner » off. The finished rows are only
---- read: the shared renderer draws each greyed row from row data.
---- @param block_rows table Row data of the block and its fix.
---- @param children table Finished submenu rows, left untouched.
---- @return table rows The gated submenu.
-local function grey_all_but_runtime_fix(block_rows, children)
-	local kept = {}
-	for _, row in ipairs(block_rows) do kept[row.label] = true end
-	local rows = {}
-	for _, child in ipairs(children) do
-		if child.title == "-" or kept[child.title] then
-			rows[#rows + 1] = child
-		elseif type(child.title) == "string" then
-			rows[#rows + 1] = ManifestMenu.render_rows({ { label = child.title, disabled = true } },
-				"tap_hold_owned_block")[1]
-		end
-	end
+	local rows_fn, fix = BLOCK_ROWS[status.reason], BLOCK_FIXES[status.reason]
+	local rows = rows_fn and rows_fn() or {}
+	if fix == nil then return rows end
+	local fixes = FIX_ROWS[fix] and FIX_ROWS[fix](karabiner) or {}
+	if #fixes == 0 then fixes = reload_rows(reload) end
+	for _, row in ipairs(fixes) do rows[#rows + 1] = row end
 	return rows
 end
 
@@ -1357,10 +1366,11 @@ end
 --- never touches the remap engine itself, which the driver keeps running on
 --- its own: off only stops generating the per-key rules, like a pause.
 ---
---- While Ergopti's own runtime waits for a fix this menu offers (install it,
---- repair its service, update its driver), that block and its fix row are the
---- only live rows: every other row is greyed and unticked, the parent row
---- included, since nothing else can work until then.
+--- While Ergopti's own runtime is missing (a block its title shows red), the
+--- manifest's `requires = ["remap_runtime"]` greys every row but the fix this
+--- menu offers (install it, repair its service, update its driver), through
+--- the shared renderer; the parent row is unticked here, since nothing set
+--- under it can work until then.
 --- @param ctx table Global UI context (must contain ctx.karabiner).
 --- @return table|nil A provider row carrying the rendered submenu, or nil.
 function M.build(ctx)
@@ -1377,8 +1387,11 @@ function M.build(ctx)
 	local enabled = karabiner.get_enabled()
 	local tap_holds_on = type(karabiner.get_tap_holds_enabled) == "function"
 		and karabiner.get_tap_holds_enabled() == true
-	-- Read once: the gate and the rows it keeps live must name the same block.
-	local block_rows, blocked_on_fix = owned_runtime_block_rows(karabiner)
+	-- The tray's Reload (menu/ui/init.lua reload_from_menu), refusal notice included.
+	local reload = ctx.reload_from_menu
+	local block_rows = owned_runtime_block_rows(karabiner, reload)
+	-- The renderer greys the submenu from the same probe (menu/engine/capabilities.lua).
+	local remap_missing = require("menu.engine.capabilities").read("remap_runtime") == false
 
 	-- The key lists build their trees on demand, inside the renderer's isolated
 	-- provider call: an unreadable key catalogue then costs the key rows and is
@@ -1434,18 +1447,14 @@ function M.build(ctx)
 	render_ctx.commands = commands
 	render_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end
-	-- Behind a block with its fix the switch reads on for the renderer: its
-	-- category-off rule would otherwise tell the user to tick the first row,
-	-- which the gate greys, and grey the fix row. The gate unticks it below.
-	render_ctx.state_getters["tapholds_enabled"] = function() return tap_holds_on or blocked_on_fix end
+	render_ctx.state_getters["tapholds_enabled"] = function() return tap_holds_on end
 
 	-- `submenu`, not `items`: ManifestMenu.build returns rows it has ALREADY
 	-- materialised. Handed over as `items`, the tray render dropped every one of
 	-- them and the submenu opened empty on the real menu bar.
 	local children = ManifestMenu.build("tap_holds_menu", "TapHolds", nil, nil, render_ctx, providers)
-	if blocked_on_fix then children = grey_all_but_runtime_fix(block_rows, children) end
 	local row = receive(children, {
-		tapholds_enabled = function() return (tap_holds_on and not blocked_on_fix) or nil end,
+		tapholds_enabled = function() return (tap_holds_on and not remap_missing) or nil end,
 	})
 
 	-- The AI title's dot (maintainer, 2026-11-23), read again live by the watch:
@@ -1459,7 +1468,12 @@ function M.build(ctx)
 	end
 	local status = read_status()
 	if row then TitleStatus.decorate(row, status) end
-	if type(update_menu) == "function" then _status_watch.watch(status, read_status, update_menu) end
+	-- The watch also follows the capability, so a runtime that comes back or goes
+	-- away while paused, when the title has no dot, still rebuilds the greying.
+	local function read_watched()
+		return tostring(read_status()) .. "|" .. tostring(require("menu.engine.capabilities").read("remap_runtime"))
+	end
+	if type(update_menu) == "function" then _status_watch.watch(read_watched(), read_watched, update_menu) end
 	return row
 end
 

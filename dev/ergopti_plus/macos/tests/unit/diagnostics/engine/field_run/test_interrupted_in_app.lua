@@ -15,12 +15,14 @@
 --- 4. telling it marks its done file reported, so it is told once.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
 local MODULES = { "core.logger.engine.logger", "diagnostics.engine.field_run.field_run",
 	"core.lifecycle.engine.shutdown.termination_coordinator", "core.lifecycle.engine.shutdown.emergency_exit" }
-local FOLDER = "/Users/u/Library/Application Support/Ergopti/field-run"
+local FOLDER = "/Users/u/Library/Application Support/" .. APP_FOLDER .. "/field-run"
 local RESULTS = FOLDER .. "/results"
 
 local function read(path)

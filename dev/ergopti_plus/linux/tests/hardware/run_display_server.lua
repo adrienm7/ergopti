@@ -37,6 +37,8 @@
 --- Exit 0 = every assertion held. 1 = a failure. 2 = no display server at all.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local DisplayServer = require("core.ui.engine.display_server")
 
 local _failures = 0

@@ -3,7 +3,7 @@
 --- Real action, preference and native task owners with explicit test-owned tasks.
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local HELPER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local HELPER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 local DIGEST = string.rep("a", 64)
 
 local function with_program(callback, program_admission)
@@ -548,9 +548,9 @@ local function native_query_fixture(native)
 	local attributes = { mode = "file", permissions = "rwxr-xr-x", dev = 42, ino = 73,
 		uid = 0, gid = 0, size = 100, modification = 1, change = 1 }
 	local stat, lstat, absolute = native.fs.attributes, native.fs.symlinkAttributes, native.fs.pathToAbsolute
-	native.fs.attributes = function(path) if (path == "/usr/bin/shortcuts" or path == HELPER:gsub("ErgoptiPlus$", "ErgoptiAutomationQuery")) then return attributes end; return stat(path) end
-	native.fs.symlinkAttributes = function(path) if (path == "/usr/bin/shortcuts" or path == HELPER:gsub("ErgoptiPlus$", "ErgoptiAutomationQuery")) then return attributes end; return lstat(path) end
-	native.fs.pathToAbsolute = function(path) if (path == "/usr/bin/shortcuts" or path == HELPER:gsub("ErgoptiPlus$", "ErgoptiAutomationQuery")) then return path end; return absolute(path) end
+	native.fs.attributes = function(path) if (path == "/usr/bin/shortcuts" or path == HELPER:gsub("Ergoptia$", "ErgoptiAutomationQuery")) then return attributes end; return stat(path) end
+	native.fs.symlinkAttributes = function(path) if (path == "/usr/bin/shortcuts" or path == HELPER:gsub("Ergoptia$", "ErgoptiAutomationQuery")) then return attributes end; return lstat(path) end
+	native.fs.pathToAbsolute = function(path) if (path == "/usr/bin/shortcuts" or path == HELPER:gsub("Ergoptia$", "ErgoptiAutomationQuery")) then return path end; return absolute(path) end
 	native.base64 = { decode = function(value)
 		helpers.assert_eq(value, "FIXED_QUERY_BYTES")
 		return '{"version":1,"nonce":1,"operation":"revalidate","status":"observed","rows":[{"id":"11111111-1111-1111-1111-111111111111","name":"日本 é","accepts_input":false}],"truncated":false}'
@@ -586,7 +586,7 @@ helpers.describe("private persisted chosen-ID native action chain", function()
 			helpers.assert_eq(actions.execute_single("run_program", "tap_3"), true, "dispatcher acknowledges the event, not service invocation")
 			helpers.assert_eq(#tasks, 1)
 			helpers.assert_eq(tasks[1].arguments, { "--automation-query-worker", "revalidate", "1", "11111111-1111-1111-1111-111111111111" })
-			helpers.assert_eq(tasks[1].executable, HELPER:gsub("ErgoptiPlus$", "ErgoptiAutomationQuery"))
+			helpers.assert_eq(tasks[1].executable, HELPER:gsub("Ergoptia$", "ErgoptiAutomationQuery"))
 			tasks[1]:emit("Q1 HELD\n")
 			helpers.assert_eq(tasks[1].inputs, { "ACTIVATE\n" })
 			tasks[1]:emit("Q1 DATA FIXED_QUERY_BYTES\n")

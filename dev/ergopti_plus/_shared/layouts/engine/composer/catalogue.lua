@@ -139,12 +139,16 @@ function M.request_headers(etag)
 end
 
 --- Chooses the index the catalogue shows after one refresh response.
---- @param response table { status, body, err, headers } of the index request.
+--- @param response table { status, body, err, headers, report } of the index request:
+---   report is the managed-network report the driver's transport classified
+---   from an unanswered request's native receipt, or nil without one.
 --- @param cached table|nil { index, etag } decoded from the local cache.
 --- @param bundled table|nil Index shipped with the app, decoded.
 --- @param decode_json function
 --- @param max_bytes number
---- @return table outcome { index, source, etag, store, text, error = nil|{ code, detail } }
+--- @return table outcome { index, source, etag, store, text, error = nil|{ code, detail, kind? } }
+---   where kind is the report's presentation kind ("offline", "unavailable"
+---   or "error") of an unanswered request: only "offline" proves the network missing.
 function M.resolve_index(response, cached, bundled, decode_json, max_bytes)
 	local status = tonumber(response and response.status) or 0
 	local failure
@@ -170,7 +174,9 @@ function M.resolve_index(response, cached, bundled, decode_json, max_bytes)
 	elseif status == 0 then
 		local reason = type(response and response.err) == "string" and response.err ~= "" and response.err
 			or "no HTTP response (network, proxy or timeout)"
-		failure = { code = M.ERROR_OFFLINE, detail = reason }
+		local report = response and response.report
+		failure = { code = M.ERROR_OFFLINE, detail = reason,
+			kind = type(report) == "table" and type(report.kind) == "string" and report.kind or nil }
 	else
 		failure = { code = M.ERROR_HTTP, detail = "HTTP " .. tostring(status) }
 	end
@@ -224,8 +230,9 @@ end
 --- deps.bundled_index is the decoded index shipped with the app (or nil);
 --- deps.clone_registry selects the clone's registry without remote cache or
 --- HTTP (see M.registry_source).
---- deps.transport.get(url, headers, timeout_ms, callback(status, body, err, headers))
---- must call back exactly once; deps.decode_json decodes.
+--- deps.transport.get(url, headers, timeout_ms, callback(status, body, err, headers, report))
+--- must call back exactly once, report being the managed-network report of an
+--- unanswered request (nil without a native receipt); deps.decode_json decodes.
 --- on_done(outcome) is called exactly once (see M.resolve_index); a cached
 --- index that could not be used is set aside and named in
 --- outcome.cache_warning, never dropped without a word.
@@ -254,7 +261,7 @@ function M.refresh(settings, deps, on_done)
 	local url = Registry.raw_url(settings, settings.index_file)
 	local finished = false
 	local function request(headers, retried)
-		deps.transport.get(url, headers, settings.timeout_ms, function(status, body, err, response_headers)
+		deps.transport.get(url, headers, settings.timeout_ms, function(status, body, err, response_headers, report)
 			if finished then return end
 			-- A 304 with no index to reuse (a cache between here and the registry
 			-- that answered for another client) is asked once more without any
@@ -264,7 +271,8 @@ function M.refresh(settings, deps, on_done)
 				return
 			end
 			finished = true
-			local outcome = M.resolve_index({ status = status, body = body, err = err, headers = response_headers },
+			local outcome = M.resolve_index({ status = status, body = body, err = err, headers = response_headers,
+				report = report },
 				cached, deps.bundled_index, deps.decode_json, settings.max_file_bytes)
 			outcome.cache_warning = cache_warning
 			if outcome.store then
@@ -415,7 +423,7 @@ local INSTALLED_ENTRY_FIELDS = {
 	licence = true, homepage = true, author = true,
 	languages = true, variants = true, platforms = true,
 	keycode_convention = true, source_url = true, extension = true,
-	source_sha256 = true, licence_file = true, xkb = true,
+	source_sha256 = true, licence_file = true, xkb = true, distribution = true,
 }
 
 local function overlay_verified_entry(installed, entry)
@@ -505,20 +513,21 @@ end
 --- Obtains the verified bytes of one layout: from the copy shipped with the
 --- app when it is the described file, from the registry otherwise.
 --- deps.bundled_index, deps.read_bundled(relative_path) -> text|nil, deps.transport
---- ({ get, sha256 }). on_done(true, { text, source }) or on_done(false, reason)
---- is called exactly once.
+--- ({ get, sha256 }). on_done(true, { text, source }) or on_done(false, reason,
+--- report) is called exactly once, report being the managed-network report of
+--- an unanswered download (nil otherwise).
 --- @param settings table
 --- @param entry table
 --- @param deps table
 --- @param on_done function
 function M.acquire(settings, entry, deps, on_done)
 	local finished = false
-	local function finish(ok, detail)
+	local function finish(ok, detail, report)
 		if finished then return end
 		finished = true
-		if not ok or entry.extension == nil then on_done(ok, detail) return end
-		Extension.acquire(settings, entry, deps, function(complete, content)
-			if not complete then on_done(false, content) return end
+		if not ok or entry.extension == nil then on_done(ok, detail, report) return end
+		Extension.acquire(settings, entry, deps, function(complete, content, extension_report)
+			if not complete then on_done(false, content, extension_report) return end
 			detail.content = content
 			on_done(true, detail)
 		end)
@@ -544,9 +553,9 @@ function M.acquire(settings, entry, deps, on_done)
 			return
 		end
 	end
-	Registry.fetch_layout(settings, entry, deps.transport, function(ok, detail)
+	Registry.fetch_layout(settings, entry, deps.transport, function(ok, detail, report)
 		if not ok then
-			finish(false, detail)
+			finish(false, detail, report)
 			return
 		end
 		finish(true, { text = detail, source = M.SOURCE_NETWORK })

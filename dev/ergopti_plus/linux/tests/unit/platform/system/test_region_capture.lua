@@ -13,6 +13,8 @@
 
 local helpers = require("tests.helpers")
 local Region = helpers.load_module("platform.system.region_capture")
+local ProgramBox = require("tests.support.core.program_box")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local uv = require("luv")
 
@@ -23,7 +25,7 @@ local function scripted(answers)
 		destination = "/tmp/ergopti-ocr.x/capture.png",
 		run = function(script, _, callback)
 			for _, step in ipairs(Region.STEPS) do
-				if step.script == script then ran[#ran + 1] = step.name end
+				if SystemCommands.fill(step.script) == script then ran[#ran + 1] = step.name end
 			end
 			callback(answers[ran[#ran]] or { ok = false, code = Region.EXIT_ABSENT })
 		end,
@@ -72,7 +74,7 @@ local function shell_ports(box, env, wayland)
 	return {
 		wayland = wayland, destination = box.out,
 		run = function(script, file, callback)
-			local command = "PATH='" .. box.bin .. "' " .. env .. " sh -c '" .. script:gsub("'", "'\\''")
+			local command = "PATH='" .. box.bin .. "' " .. env .. " sh -c '" .. ProgramBox.move(script, box.bin, true):gsub("'", "'\\''")
 				.. "' ergopti-region '" .. file .. "' >/dev/null 2>&1 </dev/null"
 			local ok, kind, code = os.execute(command)
 			if ok == true or ok == 0 then return callback({ ok = true, code = 0 }) end
@@ -164,7 +166,7 @@ helpers.describe("platform.system.region_capture: the region cascade", function(
 		helpers.assert_eq(assert(io.open(box.out, "rb")):read("*a"), "PNGDATA")
 		helpers.assert_eq(exists(picture), false, "the portal's own copy is removed")
 		helpers.assert_eq(exists(box.root .. "/slurp_ran"), false, "slurp never ran")
-		os.execute("rm -rf '" .. box.root .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. box.root .. "'")
 	end)
 
 	helpers.it("(region-capture-shell) Escape in the portal never opens slurp", function()
@@ -175,7 +177,7 @@ helpers.describe("platform.system.region_capture: the region cascade", function(
 		helpers.assert_eq(reason, "cancelled")
 		helpers.assert_eq(exists(box.root .. "/portal_called"), true, "the portal was asked")
 		helpers.assert_eq(exists(box.root .. "/slurp_ran"), false, "slurp never ran")
-		os.execute("rm -rf '" .. box.root .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. box.root .. "'")
 	end)
 
 	helpers.it("(region-capture-shell) without a portal client, grim and slurp capture the region", function()
@@ -186,7 +188,7 @@ helpers.describe("platform.system.region_capture: the region cascade", function(
 		local path, reason = select(shell_ports(box, "WAYLAND_DISPLAY=wayland-0", true))
 		helpers.assert_eq(path, box.out, tostring(reason))
 		helpers.assert_eq(assert(io.open(box.out, "rb")):read("*a"), "png")
-		os.execute("rm -rf '" .. box.root .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. box.root .. "'")
 	end)
 
 	helpers.it("(region-capture-shell) a slurp Escape is a cancel, not a failure", function()
@@ -195,18 +197,18 @@ helpers.describe("platform.system.region_capture: the region cascade", function(
 		helpers.assert_nil(path)
 		helpers.assert_eq(reason, "cancelled")
 		helpers.assert_eq(exists(box.root .. "/gnome_ran"), false, "no second selector opens")
-		os.execute("rm -rf '" .. box.root .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. box.root .. "'")
 	end)
 
 	helpers.it("(region-capture-shell) X11: maim's cancel is a cancel, its capture a capture", function()
 		local box = sandbox({ maim = 'echo "Selection was cancelled by keystroke or right-click." >&2; exit 1' })
 		local _, reason = select(shell_ports(box, "DISPLAY=:0 WAYLAND_DISPLAY=", false))
 		helpers.assert_eq(reason, "cancelled")
-		os.execute("rm -rf '" .. box.root .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. box.root .. "'")
 		local drawn = sandbox({ maim = 'for last; do :; done; printf png > "$last"' })
 		local path = select(shell_ports(drawn, "DISPLAY=:0 WAYLAND_DISPLAY=", false))
 		helpers.assert_eq(path, drawn.out)
-		os.execute("rm -rf '" .. drawn.root .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. drawn.root .. "'")
 	end)
 
 	helpers.it("(region-capture-shell) a session with no tool says so", function()
@@ -214,6 +216,6 @@ helpers.describe("platform.system.region_capture: the region cascade", function(
 		local path, reason = select(shell_ports(box, "WAYLAND_DISPLAY=wayland-0", true))
 		helpers.assert_nil(path)
 		helpers.assert_eq(reason, "capture_tool_missing")
-		os.execute("rm -rf '" .. box.root .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. box.root .. "'")
 	end)
 end)

@@ -84,7 +84,7 @@ _THHS_KeyIdRows(Hand, Action) {
 _THHS_CatalogueSplitsTheHands() {
 	LeftKeys := TapHoldKeyDefsOfHand("left")
 	RightKeys := TapHoldKeyDefsOfHand("right")
-	AssertEqual(14, TapHoldKeyDefs().Length, "the Windows column of [tap_hold.catalog]")
+	AssertEqual(16, TapHoldKeyDefs().Length, "the Windows column of [tap_hold.catalog]")
 	AssertEqual(TapHoldKeyDefs().Length, LeftKeys.Length + RightKeys.Length, "every key has a hand")
 	AssertEqual("space", LeftKeys[LeftKeys.Length]["id"], "Space ends the left hand")
 	AssertEqual("alt_gr", RightKeys[1]["id"], "AltGr opens the right hand")
@@ -116,6 +116,46 @@ _THHS_MenuSeparatesTheHands() {
 }
 Test("tap-holds: the submenu separates the left-hand keys from the right-hand keys (tap-hold-hand-sections)",
 	_THHS_MenuSeparatesTheHands)
+
+; Maintainer, 2026-12-21: the Copilot key is a key of the right hand, listed
+; right after Right Ctrl (the place it takes on the keyboard, often replacing
+; Right Ctrl), then the Menu key a keyboard without one has there. The Copilot
+; key's submenu ends with why its hold may not be read (some keyboards release
+; it at once), and the right hand no longer ends with a « not a key » reason
+; (copilot-key-row).
+_THHS_MenuListsTheCopilotKey() {
+	_THHS_WithNativeFixture(_THHS_CopilotRowsBody)
+}
+_THHS_CopilotRowsBody(*) {
+	Right := TapHoldKeyDefsOfHand("right")
+	Ids := []
+	for _, KeyDef in Right
+		Ids.Push(KeyDef["id"])
+	RCtrlAt := 0
+	for Index, Id in Ids
+		RCtrlAt := (Id == "right_ctrl") ? Index : RCtrlAt
+	Assert(RCtrlAt > 0, "Right Ctrl is a right-hand key")
+	AssertEqual("copilot", Ids[RCtrlAt + 1], "the Copilot key follows Right Ctrl")
+	AssertEqual("context_menu", Ids[RCtrlAt + 2], "then the Menu key")
+	Rows := _TH_KeyRows("right")
+	AssertEqual(Right.Length, Rows.Length, "one row per right-hand key, and nothing after them")
+	Copilot := Rows[RCtrlAt + 1]
+	AssertEqual(1, InStr(Copilot["label"], t("key_name.copilot") . "  :"), "the Copilot row is named by its key")
+	Items := Copilot["items"]
+	Last := Items[Items.Length]
+	AssertEqual(t("menu.tapholds.copilot_key_release_hint"), Last["label"], "its submenu ends with the release reason")
+	Assert(_MR_Get(Last, "disabled", false), "the reason is an inert row")
+	for Index, Row in Rows {
+		if (Index == RCtrlAt + 1)
+			continue
+		for _, Item in Row["items"]
+			Assert(Item.Get("label", "") != Last["label"], "only the Copilot key carries the reason")
+	}
+	for _, Row in _TH_KeyRows("left")
+		Assert(InStr(Row["label"], t("key_name.copilot")) != 1, "the Copilot key is no left-hand key")
+}
+Test("tap-holds: the Copilot and Menu keys follow Right Ctrl, the Copilot one says when it cannot hold (copilot-key-row)",
+	_THHS_MenuListsTheCopilotKey)
 
 ; Actual provider rows must read their caption from the shared declaration.
 _THHS_WithNativeFixture(TestFn) {
@@ -189,9 +229,13 @@ _THHS_KeyChildren(KeyId) {
 	throw Error("Missing actual key template: " . KeyId)
 }
 
+; The rows the tap dance draws below: one per slot, after a separator and a header.
+_THHS_DanceSlotCount() => TapDanceTapFields().Length + TapDanceHoldFields().Length
+_THHS_DanceRowCount() => 2 + _THHS_DanceSlotCount()
+
 _THHS_KeyHeadRows(KeyId, ExpectedHeadCount := 4) {
 	Rows := _THHS_KeyChildren(KeyId)
-	Assert(Rows.Length == ExpectedHeadCount + 3
+	Assert(Rows.Length == ExpectedHeadCount + 3 + _THHS_DanceRowCount()
 		&& Rows[ExpectedHeadCount + 1].Get("separator", false)
 		&& !Rows[ExpectedHeadCount + 2].Has("items")
 		&& HasMethod(Rows[ExpectedHeadCount + 2].Get("action", 0), "Call")
@@ -337,6 +381,59 @@ _THHS_HoldOpensSharedPicker(TargetPath) {
 Test("tap-holds: a key's hold opens the shared action picker on the hold options (tap-hold-hold-action-picker)",
 	() => _THHS_WithNativeFixture(_THHS_HoldOpensSharedPicker))
 
+; Field report of 2026-12-15 on v1.1.5: « on Right Ctrl I get the hold choices
+; but not the tap; on AltGr I can set holds but not Shift ». The checks above
+; read the left-hand CapsLock only. Every key of BOTH hands opens a tap command
+; and a hold command, and each hold picker offers every modifier of
+; [tap_hold.hold_picker], Shift included: there is no per-key filter
+; (right-hand-rows-complete).
+_THHS_EveryKeyOffersTapAndEveryHold(TargetPath) {
+	Modifiers := _TH_ReadHoldPickerArray("modifiers")
+	Assert(Modifiers.Length >= 5, "the shared hold picker declares its modifiers")
+	HasShift := false
+	for Modifier in Modifiers
+		HasShift := HasShift || Modifier == "shift"
+	AssertTrue(HasShift, "Shift is a holdable modifier")
+	Slots := []
+	Capture(Title, Current, OnConfirm, ShowNative, BindingId, Slot) {
+		Slots.Push(Slot)
+		return true
+	}
+	Checked := 0
+	for Hand in ["left", "right"] {
+		Rows := _TH_KeyRows(Hand)
+		for _, KeyDef in TapHoldKeyDefsOfHand(Hand) {
+			KeyId := KeyDef["id"]
+			Children := 0
+			for Row in Rows {
+				if InStr(Row["label"], t(KeyDef["i18n"]) . "  :") == 1
+					Children := Row["items"]
+			}
+			Assert(Children is Array, "key '" . KeyId . "' has its row")
+			TapLabel := StrReplace(t("tap_hold.picker.tap"), "%s", TapHoldCurrentTapLabel(KeyId))
+			HoldLabel := StrReplace(t("tap_hold.picker.hold"), "%s", TapHoldCurrentHoldLabel(KeyId))
+			Found := Map()
+			for Child in Children {
+				if (Child.Get("label", "") == TapLabel || Child.Get("label", "") == HoldLabel)
+						&& HasMethod(Child.Get("action", 0), "Call") && !_MR_Get(Child, "disabled", false)
+					Found[Child["label"]] := true
+			}
+			AssertTrue(Found.Has(TapLabel), "key '" . KeyId . "' opens its tap picker")
+			AssertTrue(Found.Has(HoldLabel), "key '" . KeyId . "' opens its hold picker")
+			_TH_OpenHoldPicker(KeyId, t(KeyDef["i18n"]), Capture, (*) => 1, (*) => 1)
+			Offered := Map()
+			for Item in Slots[Slots.Length]["items"]
+				Offered[Item.Id] := true
+			for Modifier in Modifiers
+				AssertTrue(Offered.Has(Modifier), "the hold of '" . KeyId . "' offers '" . Modifier . "'")
+			Checked += 1
+		}
+	}
+	AssertEqual(TapHoldKeyDefs().Length, Checked, "every catalogue key was checked")
+}
+Test("tap-holds: every key of both hands offers its tap and every holdable modifier (right-hand-rows-complete)",
+	() => _THHS_WithNativeFixture(_THHS_EveryKeyOffersTapAndEveryHold))
+
 _THHS_KeyHeadRefusesBrokenData() {
 	Definition := _MR_GetMenuDef("tap_hold_key_head")
 	PreviousInclude := Definition[1]["section"]
@@ -382,7 +479,8 @@ _THHS_KeyDelayVisible(TargetPath) {
 	global TapHold
 	TapHold["keys"]["caps_lock"]["time_activation_seconds"] := 0.35
 	Rows := _THHS_KeyChildren("caps_lock")
-	AssertEqual(7, Rows.Length, "Windows exposes the complete head, the genuine per-key delay and its reset")
+	AssertEqual(7 + _THHS_DanceRowCount(), Rows.Length,
+		"Windows exposes the complete head, the genuine per-key delay, its reset and the tap dance")
 	AssertEqual(StrReplace(t("menu.tapholds.key_tap_delay"), "%s", "350 ms"),
 		Rows[6]["label"], "caption reads the key's own duration once it has one")
 	; The delay row opens the prompt itself: the one-row submenu is retired (2026-10-22).
@@ -392,11 +490,11 @@ _THHS_KeyDelayVisible(TargetPath) {
 		"a key with its own delay offers the reset to the global delay")
 	Rendered := Menu()
 	try {
-		AssertEqual(5, _MR_RenderRows(Rendered, Rows, "tap_hold_key_delay_test", 1),
-			"the complete receipt counts five labelled rows and excludes its two separators")
-		AssertEqual(7, DllCall("GetMenuItemCount", "ptr", Rendered.Handle, "int"),
-			"the actual native menu retains all seven physical positions")
-		AssertEqual(Rows[7]["label"], _THHS_LabelAt(Rendered, 6), "the reset to the global delay is last")
+		AssertEqual(4 + _THHS_DanceRowCount(), _MR_RenderRows(Rendered, Rows, "tap_hold_key_delay_test", 1),
+			"the complete receipt counts the labelled rows and excludes the three separators")
+		AssertEqual(7 + _THHS_DanceRowCount(), DllCall("GetMenuItemCount", "ptr", Rendered.Handle, "int"),
+			"the actual native menu retains every physical position")
+		AssertEqual(Rows[7]["label"], _THHS_LabelAt(Rendered, 6), "the reset to the global delay ends the delay rows")
 		AssertEqual(Rows[6]["label"], _THHS_LabelAt(Rendered, 5), "the genuine delay precedes it")
 		Assert(TrayMenuIsSeparatorAt(Rendered, 1), "the original separator remains second")
 		Assert(TrayMenuIsSeparatorAt(Rendered, 4), "the delay tail separator remains fifth")
@@ -482,7 +580,8 @@ _THHS_CorpusKeyChild(TargetPath) {
 	TapHold := Map("keys", Map("caps_lock", Map("tap_action", "copy", "hold_modifier", "ctrl")), "inherit_defaults", false)
 	Rows := _THHS_KeyChildren("caps_lock")
 	Spec := Delay["platforms"]["ahk"]
-	AssertEqual(Spec["key_rows"], Rows.Length, "the Windows key child row count")
+	; The corpus counts the declared rows; the tap dance draws its slots after them.
+	AssertEqual(Spec["key_rows"] + _THHS_DanceSlotCount(), Rows.Length, "the Windows key child row count")
 	AssertEqual(t(Variant["label_key"]), Rows[1]["label"], "the native command opens the child")
 	AssertTrue(Rows[2].Get("separator", false), "the head separator follows it")
 	AssertEqual(StrReplace(t(Expected["tap_label"]), "%s", TapHoldCurrentTapLabel("caps_lock")), Rows[3]["label"])

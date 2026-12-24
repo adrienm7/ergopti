@@ -37,7 +37,7 @@
 ---    lines in between into its first occurrence plus one timed summary.
 --- 6. Unified rotating file sink: the acknowledged native worker writes one file
 ---    per calendar day in the logs folder (LogsDirPath in paths.toml, or
----    ~/Library/Logs/Ergopti/), named Ergoptia_YYYY-MM-DD.log. This
+---    ~/Library/Logs/<app folder>/), named Ergoptia_YYYY-MM-DD.log. This
 ---    module is the one resolver of that folder and of today's file names.
 ---    Files older than max_age_days are purged automatically on init and after
 ---    the first successful write of each new calendar day.
@@ -540,7 +540,7 @@ local function _dated_log_paths(log_dir, date)
 end
 
 --- Points the sink at the logs folder resolved by infra/config_paths
---- (LogsDirPath, or ~/Library/Logs/Ergopti/) with daily rotation and
+--- (LogsDirPath, or ~/Library/Logs/<app folder>/) with daily rotation and
 --- purges files older than max_age_days. Best-effort: an I/O failure cannot
 --- block init, but every rejected or throwing asynchronous purge boundary is
 --- logged explicitly.
@@ -1589,7 +1589,7 @@ local _repeat_tick = nil
 --- Arms repeat collapsing (spec § 4.2) and commits its periodic flush tick.
 --- Boot calls this once the native sink owns the file: a summary emitted by the
 --- tick is an ordinary line and needs that destination. The tick runs at the
---- registry's logger flush interval on the TimerScheduler, never on the HID path.
+--- registry's repeat sweep interval on the TimerScheduler, never on the HID path.
 --- @param scheduler table TimerScheduler-shaped adapter (every / cancel).
 --- @return boolean armed True when collapsing and its tick are both committed.
 --- @return string|nil error_message Exact refusal reason.
@@ -1602,7 +1602,7 @@ function M.enable_repeat_collapsing(scheduler)
 		return false, "repeat collapsing needs a scheduler with every() and cancel()"
 	end
 	-- Required here, not at load: infra.timings itself requires this module.
-	local interval_sec = require("core.timing.engine.timings").sec("logger", "flush_interval_ms")
+	local interval_sec = require("core.timing.engine.timings").sec("logger", "repeat_sweep_ms")
 	Core.enable_repeat_collapsing()
 	local ok, handle_or_err, committed = pcall(scheduler.every, interval_sec, function()
 		Core.flush_repeats(false)

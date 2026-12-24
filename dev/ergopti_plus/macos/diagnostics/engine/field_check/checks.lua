@@ -37,6 +37,7 @@ local MainThreadHold = require("core.lifecycle.engine.main_thread_hold")
 local KePaths = require("keyboard.adapters.karabiner.ke_paths")
 local LeaseMemorySnapshot = require("keyboard.adapters.karabiner.lease_memory_snapshot")
 local RuntimeVhid = require("keyboard.adapters.runtime.vhid")
+local Custody = require("keyboard.adapters.runtime.custody_diagnostic")
 local TextUtils = require("core.text.engine.utils_core")
 
 local M = {}
@@ -285,19 +286,29 @@ function M.owned_runtime(ports, report, finish)
 			report.step("driver_state", STATE.info, driver_state)
 			ports.exec("/usr/bin/pgrep", { "-f", "org.pqrs/Karabiner" }, COMMAND_TIMEOUT, function(stock_code, stock_out)
 				report.step("stock_running", STATE.info, stock_code == nil and "timeout" or count_lines(stock_out))
-				ports.exec("/usr/bin/pgrep", { "-f", "ErgoptiPlus/Runtime" }, COMMAND_TIMEOUT, function(own_code, own_out)
+				ports.exec("/usr/bin/pgrep", { "-f", require("core.fs.engine.app_dirs").owned_runtime.macos_system_folder_name .. "/Runtime" }, COMMAND_TIMEOUT, function(own_code, own_out)
 					report.step("owned_running", STATE.info, own_code == nil and "timeout" or count_lines(own_out))
+					-- The capture refuses a runtime tree that breaks custody (root owner, no group or other write, no ACL)
+					-- without naming the node: list it here, so the report says which (field report 2026-12-19).
+					local function with_custody(next_step)
+						if not ports.path_exists(OWNED_RUNTIME_DIR) then return next_step(nil) end
+						Custody.diagnose(ports.exec, OWNED_RUNTIME_DIR, function(result) next_step(Custody.verdict(result)) end)
+					end
+					with_custody(function(custody)
 					ports.owned_readiness(function(facts)
 						local unpinned = facts.unpinned
 						report.step("artifact_pin", STATE.info,
 							unpinned == nil and "unreadable" or (unpinned == 0 and "pinned" or ("unpinned_" .. unpinned)))
 						report.step("driver_verdict", STATE.info, M.driver_verdict(driver, ext_code, facts.virtual_hid_version))
 						report.step("installed_source", STATE.info, facts.source and "reachable" or "unavailable")
+						report.step("runtime_custody", STATE.info, custody or "not_installed")
 						report.step("other_karabiner_helper", STATE.info, yes_no(facts.helper_present))
 						report.step("other_karabiner_active", STATE.info, facts.active == nil and "unknown" or facts.active)
 						report.step("artifact_receipt", STATE.info, facts.artifact or "unknown")
 						report.step("install_launcher", STATE.info, M.install_launcher(facts.launcher_identity))
+						report.step("launcher_probe", STATE.info, facts.launcher_probe or "no_launcher")
 						finish()
+					end)
 					end)
 				end)
 			end)

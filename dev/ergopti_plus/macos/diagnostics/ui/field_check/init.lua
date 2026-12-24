@@ -36,6 +36,11 @@ local I18n = require("core.i18n.engine.i18n")
 local text_utils = require("core.text.engine.utils")
 local Engine = require("diagnostics.engine.field_check.field_check")
 local FieldReport = require("diagnostics.engine.field_check.field_report")
+
+--- The report's translate: a value token may be an open code, probed without a missing-translation warning.
+local function report_translate()
+	return require("diagnostics.engine.field_check.report").translator(I18n.get, I18n.has)
+end
 local FieldReportProgress = require("diagnostics.ui.field_check.field_report_progress")
 
 local LOG = "diagnostics.ui.field_check"
@@ -114,8 +119,10 @@ local function native()
 		interrupted_run = function() return require("diagnostics.engine.field_run.field_run").take_interrupted_in_app() end,
 		bring_to_front = function() return require("diagnostics.ui.field_check.field_report_window").bring_to_front() end,
 		effects = {
-			open_folder = function(dir, done)
-				require("core.process.adapters.shell_runner").open(dir, done)
+			-- The run's report.json selected in the Finder, else its folder
+			open_folder = function(dir, done, file)
+				local Shell = require("core.process.adapters.shell_runner")
+				if file then Shell.reveal(file, done) else Shell.open(dir, done) end
 			end,
 			copy = function(text) return require("clipboard.adapters.clipboard").write(text) == true end,
 			issue = function(line, text, done)
@@ -188,7 +195,7 @@ function M.run(row_id, services)
 	local stop_progress = plan and start_progress(env, ports, plan) or nil
 	local started = Engine.run(row.check, ports, function(result)
 		if stop_progress then stop_progress() end
-		show_report(env, row.title, Engine.format_text(result, I18n.get))
+		show_report(env, row.title, Engine.format_text(result, report_translate()))
 	end)
 	if not started and stop_progress then stop_progress() end
 	return started
@@ -301,8 +308,11 @@ function M.run_field_report(services)
 			Logger.evidence(LOG, "Field report result: %s", FieldReport.format_log_line(summary))
 			Logger.success(LOG, "In-app field report finished: %s.",
 				summary.interrupted and "interrupted" or summary.passed and "pass" or "fail")
-			local text = FieldReport.format_text(summary, I18n.get, function(step) return title_of(step) end)
-			window.finished(summary, text)
+			local translate = report_translate()
+			local text = FieldReport.format_text(summary, translate, title_of)
+			local details, file = FieldReport.save_run({ driver = "macos", session = session, summary = summary,
+				text = text, dir = dir, translate = translate, title_of = title_of, logger = Logger, log = LOG })
+			window.finished(summary, text, details, file)
 			if not windowed then
 				Logger.warn(LOG, "The field report window is not open; the report opens in a dialog.")
 				show_report(env, M.FIELD_REPORT_TITLE, text)

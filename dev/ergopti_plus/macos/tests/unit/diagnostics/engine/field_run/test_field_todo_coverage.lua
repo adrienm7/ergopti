@@ -16,7 +16,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
 local DRIVER = helpers.driver_root()
-local REPO = DRIVER .. "../../../"
+local RepoRoot = require("core.text.engine.repo_root")
 
 local function read(path)
 	local file = assert(io.open(path, "rb"), "cannot read " .. path)
@@ -33,7 +33,7 @@ for _, step in ipairs(SPEC.steps) do STEPS[step.id] = step end
 --- The TODO section's lines, from its heading to the next one.
 local function section_lines()
 	local lines, inside = {}, false
-	for line in (read(REPO .. COVERAGE.todo.file) .. "\n"):gmatch("([^\n]*)\n") do
+	for line in (read(DRIVER .. RepoRoot.from_tree(COVERAGE.todo.file)) .. "\n"):gmatch("([^\n]*)\n") do
 		if line == COVERAGE.todo.section then
 			inside = true
 		elseif inside and line:match("^## ") then
@@ -103,7 +103,7 @@ helpers.describe("field report TODO coverage: TODO-tests-macos.md « To confirm 
 	end)
 
 	helpers.it("names only declared steps, written report steps and collector steps", function()
-		local collector = read(REPO .. "tools/dev/collect-macos-field-report.sh")
+		local collector = read(DRIVER .. RepoRoot.id_from_tree("tools", "dev/collect-macos-field-report.sh"))
 		for _, point in ipairs(COVERAGE.points) do
 			helpers.assert_true(type(point.title) == "string" and point.title ~= "", point.id .. " has no title")
 			helpers.assert_type(point.checks, "table", point.id)

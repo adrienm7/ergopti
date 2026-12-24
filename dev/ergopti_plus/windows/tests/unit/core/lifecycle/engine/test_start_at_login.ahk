@@ -17,6 +17,11 @@ _TestStartupShortcutOwnership(Alias := false) {
 		AssertFalse(StartupShortcutOwned(Link, Target))
 		AssertTrue(SetStartupShortcut(true, Link, Target))
 		AssertTrue(StartupShortcutOwned(Link, Target))
+		; startup-shortcut-product-name: the description is the product name of
+		; manifest/products.json, never a typed literal.
+		FileGetShortcut(Link, , , , &Description)
+		AssertEqual(Identifiers.ProductNames.ByName["app"], Description,
+			"the shortcut describes itself by the application's product name")
 		AssertTrue(SetStartupShortcut(false, Link, Target))
 		AssertFalse(FileExist(Link))
 		FileCreateShortcut(Target, Link, Directory, "--foreign")
@@ -480,6 +485,13 @@ _TestStartupFolderReceipt(Folder) {
 	return Receipt
 }
 
+; Records one confirmed-state notice as "level text" and accepts it, as the
+; desktop would.
+_TestStartupRecordNotice(Sent, Text, Opts) {
+	Sent.Push(Opts["level"] . " " . Text)
+	return true
+}
+
 ; Regression (2026-11-11): APPDATA is not redirected for an isolated driver (a
 ; startup smoke or a live check, ERGOPTI_STARTUP_SMOKE_DIR), so its « Lancer au
 ; démarrage » toggle added or removed the user's own login shortcut in
@@ -509,12 +521,17 @@ _TestStartupIsolatedProfile() {
 		AssertFalse(StartAtLoginEnabled(), "a fresh isolated profile starts at no login")
 		AssertTrue(StartAtLoginCommandAvailable(), "and has no conflicting command")
 		AssertFalse(DirExist(Private), "a read creates no folder")
-		Rebuilt := [], Notices := []
+		Rebuilt := [], Notices := [], Sent := []
 		Rebuild := () => Rebuilt.Push(1)
 		Notice := (*) => Notices.Push(1)
-		AssertTrue(StartAtLoginToggle(Rebuild, Notice), "an isolated toggle turns login startup on")
+		; A Startup-folder shortcut makes Windows say nothing: each confirmed
+		; direction is told (start-at-login-notice, field report 2026-12-19).
+		Send := _TestStartupRecordNotice.Bind(Sent)
+		AssertTrue(StartAtLoginToggle(Rebuild, Notice, Send), "an isolated toggle turns login startup on")
 		AssertEqual(0, Notices.Length, "without a failure dialog")
 		AssertEqual(1, Rebuilt.Length, "and rebuilds the menu once")
+		AssertEqual(1, Sent.Length, "the confirmed enable is told once")
+		AssertEqual("success " . t("notify.start_at_login.enabled"), Sent[1], "as a success")
 		AssertTrue(StartAtLoginEnabled(), "the isolated profile now starts at login")
 		Command := StartupLaunchCommand(Updater_IsLocalSource(), A_ScriptFullPath, A_AhkPath)
 		Owned := StartupOwnedShortcuts(Private, Command)
@@ -522,8 +539,10 @@ _TestStartupIsolatedProfile() {
 		AssertEqual("Ergoptia.lnk", Owned[1]["name"], "under the canonical name")
 		AssertEqual(RealBefore, _TestStartupFolderReceipt(A_Startup), "the user's Startup folder is untouched")
 
-		AssertTrue(StartAtLoginToggle(Rebuild, Notice), "an isolated toggle turns login startup off")
+		AssertTrue(StartAtLoginToggle(Rebuild, Notice, Send), "an isolated toggle turns login startup off")
 		AssertEqual(0, Notices.Length, "without a failure dialog")
+		AssertEqual(2, Sent.Length, "the confirmed disable is told too")
+		AssertEqual("error " . t("notify.start_at_login.disabled"), Sent[2], "at a disabled feature's level")
 		AssertFalse(StartAtLoginEnabled(), "the isolated profile no longer starts at login")
 		AssertEqual(0, StartupOwnedShortcuts(Private, Command).Length, "its private shortcut is removed")
 	} finally {

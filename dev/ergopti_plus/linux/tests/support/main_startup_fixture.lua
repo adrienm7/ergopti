@@ -10,6 +10,7 @@ local helpers = require("tests.helpers")
 local Coordinator = require("core.lifecycle.engine.shutdown.coordinator")
 local Gate = require("platform.input.capture_gate")
 local Onboarding = require("onboarding.ui.startup")
+local ImportRequest = require("onboarding.engine.import_request")
 
 --- Runs actual Main startup statements through its first real idle callback.
 --- @param options table|nil Controlled refusal and synchronous native callback.
@@ -97,7 +98,10 @@ function M.run(options)
 		return assert(load(body, "actual Main startup sequence", "t", env))
 	end
 	local noop = function() end
-	env.privacy_owners = { watch = { pump = noop } }
+	-- The worker was started above this slice; its first answer is read inside it.
+	env.focus_watch_started = true
+	env.privacy_owners = { watch = { pump = noop, take_caret_move = function() return false end,
+		wait_ready = function() record("focus.ready"); return options.focus_unready ~= true end } }
 	env.shutdown = Coordinator.new({
 		pre_wait = { { name = "prepared services", wait_for_ack = true, stop = function()
 			record("services.stop")
@@ -170,10 +174,12 @@ function M.run(options)
 		bind_pointer_position = function() record("metrics.pointer_bound") end,
 		load_media_policy = function() record("typing.media_policy") end,
 		get_categories = function() return {} end,
-		get_session_stats = function() return { keystrokes = 0, words = 0, duration_ms = 0 } end }
+		get_session_stats = function() return { keystrokes = 0, words = 0, duration_ms = 0 } end,
+		is_collecting = function() return false end }
 	env.capture_owned_scancodes = {}
 	env.script_actions = { is_paused = function() return false end }
-	env.secure_focus_guard = { has_context_operation = function() return false end, blocks_text = function() return false end }
+	env.secure_focus_guard = { has_context_operation = function() return false end, blocks_text = function() return false end,
+		prime = function() record("focus.prime"); return false end }
 	env.engine = { reset = function() observed.automation = observed.automation + 1 end }
 	env.perform_reload = function() return true end
 	env.DiagnosticSnapshot = { prepare = function()
@@ -222,6 +228,11 @@ function M.run(options)
 			return { probe = function() return nil, "controlled session" end }
 		elseif name == "core.timing.engine.timings" or name == "platform.input.hook_supervisor" then
 			return require(name)
+		elseif name == "tap_hold.ui.remap_capability" then
+			-- The idle loop's greying follow-up: nothing registers it in this
+			-- sequence, so its poll answers no change (its own cases:
+			-- tests/unit/keyboard/tap_hold/test_capability.lua).
+			return require(name)
 		elseif name == "core.lifecycle.engine.driver_control" then
 			-- The local reload control starts once the daemon is ready.
 			return { start = function(control_options)
@@ -264,6 +275,15 @@ function M.run(options)
 		elseif name == "shortcuts.engine.personal_shortcuts" then
 			-- The user's personal source runs once, at the end of the services.
 			return { load = function() record("personal_shortcuts"); return true end }
+		elseif name == "shortcuts.engine.sequences" then
+			-- The double taps and chord sequences start with the keyboard slots
+			-- (their own cases: tests/unit/shortcuts/sequences).
+			return { start = noop, stop = noop, on_physical = noop, on_key = function() return false end }
+		elseif name == "shortcuts.engine.sequences_start" then
+			return { start = noop }
+		elseif name == "shortcuts.engine.timed_pause_owner" then
+			-- The hotstring search's timed pause binds to the script actions.
+			return { install = noop, changed = noop }
 		elseif name == "gestures.adapters.workspace_switcher" then
 			-- No X11 desktop in the fixture: the Wayland workspace reader is asked,
 			-- and this session has none (its own cases: test_workspace_switcher).
@@ -284,7 +304,7 @@ function M.run(options)
 		elseif name == "core.lifecycle.engine.dev_source" then
 			-- An installed daemon: no developer root, no source watchers.
 			return { root = function() return nil end, is_active = function() return false end,
-				source_dirs = function() return nil end, DRIVER_SUBPATH = "/static/ergopti_plus/linux" }
+				source_dirs = function() return nil end, DRIVER_SUBPATH = "/apps/ergoptia/src/linux" }
 		elseif name == "core.ui.engine.display_server" then
 			-- A Wayland session unless the case asks for X11.
 			return { is_wayland = function() return options.display ~= "x11" end }
@@ -294,11 +314,21 @@ function M.run(options)
 			-- The typing path's settings are read once before the hook starts,
 			-- not on the first key (its own case: tests/e2e first-key reads).
 			return { current = function() record("typing.settings"); return {} end }
+		elseif name == "hotstrings.engine.expander.reminder" or name == "dictionary.engine.daemon_start" then
+			-- Their work is deferred past this slice.
+			return { start = noop }
 		elseif name == "onboarding.ui.startup" then
 			return { run = function(opts)
 				opts.open = function() return nil, "controlled missing config", 2 end
 				return Onboarding.run(opts)
 			end }
+		elseif name == "core.fs.adapters.storage" then
+			-- An empty store: the wizard asked for no import before this start.
+			return { get = function(_, default) return default end,
+				delete = function() error("nothing pending may be deleted", 0) end }
+		elseif name == "onboarding.engine.import_request" then
+			-- The real request over that store (its own cases: test_import_request).
+			return ImportRequest
 		end
 		error("Unexpected startup dependency: " .. tostring(name), 0)
 	end

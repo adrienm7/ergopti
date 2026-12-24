@@ -1,3 +1,4 @@
+# layouts/adapters/xkb_installation/xkb_files_installer_clean.py
 """Clean-method installer for the Ergopti XKB layout.
 
 Implements the libxkbcommon >= 1.13 "XKB extensions directories" contract:

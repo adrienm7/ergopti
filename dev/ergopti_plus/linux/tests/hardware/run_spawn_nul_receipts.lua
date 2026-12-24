@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Shell = require("core.process.adapters.shell_runner")
 local Process = require("core.process.adapters.runner")
 local Digest = require("core.fs.adapters.file_digest")
@@ -36,7 +38,7 @@ local function close(handle)
 end
 
 local function wait_for(predicate)
-	local deadline = uv.hrtime() + 3000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if predicate() then return end

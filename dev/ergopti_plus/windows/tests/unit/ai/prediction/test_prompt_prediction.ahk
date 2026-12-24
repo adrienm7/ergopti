@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/prediction/test_prompt_prediction.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_prompt_prediction.ahk
 
 ; ==============================================================================
 ; MODULE: AI Prediction With a Chosen Prompt, and the Rewrite Prompt (Windows)
@@ -202,12 +202,12 @@ _LPP_LinesWith(Lines, Level, Needle) {
 ; Runs Body with the keyboard boundary replaced by a recorder, and with every
 ; mirror an accepted output commits restored afterwards.
 _LPP_WithKeyboard(Body) {
-	global _AHK_SendInput, HSE_Buffer, HSE_StartIsWordBoundary
+	global _AHK_SendBatch, HSE_Buffer, HSE_StartIsWordBoundary
 	global _PrefixBuffer, _PrefixFocusedControlToken
 	global _PrefixContentGeneration, _PrefixInputContextGeneration
 	global _LSC_RING, _LSC_CURSOR, _LSC_LEN
 	Saved := {
-		Send: _AHK_SendInput, Hse: HSE_Buffer, HseBoundary: HSE_StartIsWordBoundary,
+		Send: _AHK_SendBatch, Hse: HSE_Buffer, HseBoundary: HSE_StartIsWordBoundary,
 		Prefix: _PrefixBuffer, PrefixControl: _PrefixFocusedControlToken,
 		PrefixGeneration: _PrefixContentGeneration,
 		ContextGeneration: _PrefixInputContextGeneration,
@@ -215,10 +215,10 @@ _LPP_WithKeyboard(Body) {
 	}
 	Sent := []
 	try {
-		_AHK_SendInput := (Keys) => Sent.Push(Keys)
+		_AHK_SendBatch := (Keys) => Sent.Push(Keys)
 		Body(Sent)
 	} finally {
-		_AHK_SendInput := Saved.Send
+		_AHK_SendBatch := Saved.Send
 		HSE_Buffer := Saved.Hse
 		HSE_StartIsWordBoundary := Saved.HseBoundary
 		_PrefixBuffer := Saved.Prefix

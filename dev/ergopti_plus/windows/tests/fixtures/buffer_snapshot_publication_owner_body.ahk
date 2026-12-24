@@ -53,16 +53,17 @@ KL_NowTimestamp() {
 	global _KBSP
 	Stamp := _KFPO_NativeTimestamp()
 	_KBSP.TimeCalls += 1
-	if _KBSP.Armed && _KBSP.Mode != "current" && _KBSP.Mode != "privacy-resumed"
-		_KBSP_Cutpoint()
 	return Stamp
 }
 
 MF_ShouldFilter() {
 	global _KBSP
 	Filtered := _KBSP_NativeFilter()
-	if _KBSP.Armed && _KBSP.Mode == "privacy-resumed" {
-		try _KBSP_Require(Filtered, "The private positive must retain a genuine terminal privacy decision.")
+	; A row carries the time it opened, so its append reads no clock: the
+	; classification is the interruptible step before canonical publication.
+	if _KBSP.Armed && _KBSP.Mode != "current" {
+		try _KBSP_Require(Filtered == (_KBSP.Mode == "privacy-resumed"),
+			"Only the private positive retains a genuine terminal privacy decision.")
 		catch Any as Failure
 			_KBSP.Failure := Failure
 		_KBSP_Cutpoint()
@@ -85,7 +86,7 @@ _KBSP_Cutpoint() {
 		_KBSP.BeforeTimer := true
 		SetTimer(_KBSP.Timer, -1)
 		Started := A_TickCount
-		while !_KBSP.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 2000
+		while !_KBSP.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_KBSP_Require(_KBSP.Done, "The native revocation must settle before append resumes.")
 	} catch Any as Failure {
@@ -206,6 +207,7 @@ _KBSP_Exercise() {
 			_KBSP_Require(Snapshot.Events == _KBSP.OldEvents && Snapshot.EventId == _KBSP.OldEventId
 				&& Snapshot.App == "old-fixture.exe" && Snapshot.Clicks == 1,
 				"The same reserved snapshot must survive without merging into the live buffer.")
+			_KBSP.OldOpenedAt := Snapshot.OpenedAt
 		}
 		Suspend(0)
 		HotstringPrefixWatcherOnResume()
@@ -222,7 +224,9 @@ _KBSP_Exercise() {
 		if !Private {
 			_KBSP_Typing(Keystats._pending_entries[1], "old-fixture.exe", _KBSP.OldEvents)
 			_KBSP_Require(Keystats._pending_entries[1]["_event_id"] == _KBSP.OldEventId,
-				"Retry preserves the reserved event id; timestamp generation remains the real publication clock.")
+				"Retry preserves the reserved event id.")
+			_KBSP_Require(Keystats._pending_entries[1]["timestamp"] == _KBSP.OldOpenedAt,
+				"Retry keeps the time the row opened.")
 		}
 		_KBSP_Typing(Keystats._pending_entries[Private ? 1 : 2], "new-fixture.exe", NewEvents)
 		FirstIndex := Private ? 2 : 3
@@ -251,9 +255,17 @@ _KBSP_Exercise() {
 	PreviousId := 0
 	for Row in Keystats._pending_entries {
 		_KBSP_Require(Row["_event_id"] > PreviousId && Row.Has("timestamp"),
-			"Canonical ordering must retain unique increasing reserved ids and real publication timestamps.")
+			"Canonical ordering must retain unique increasing reserved ids and timestamps.")
 		PreviousId := Row["_event_id"]
 	}
+	; What the privacy filter refuses is gone for good, and the caller is told so: an
+	; exit that took it for typing still to save refused the reload.
+	MetricsFilters.disabled_apps["later-fixture.exe"] := true
+	_KBSP_Input("later-fixture.exe")
+	Dropped := false
+	_KBSP_Require(!KL_FlushBuffer(, , , &Dropped) && Dropped && Keystats._retry_snapshots.Length == 0
+		&& Keystats.session_clicks == 0, "A private snapshot is dropped, and said to be.")
+	_KBSP_Require(KL_FlushBuffer(, , , &Dropped) && !Dropped, "Nothing is left to flush after it.")
 	_KBSP_Observe("complete")
 }
 
@@ -263,7 +275,7 @@ _KBSP_Main() {
 	Persistent(true)
 	global _KBSP := {Mode: A_Args[1], Log: A_Args[2] . "\private.log", Timer: _KBSP_Interrupt,
 		Armed: false, TimeCalls: 0, TimerCalls: 0, BeforeTimer: false, Done: false,
-		RowsAtRevocation: -1, OldGeneration: -1, Errors: 0, Failure: 0, Roi: [], Wpm: 0}
+		RowsAtRevocation: -1, OldGeneration: -1, OldOpenedAt: "", Errors: 0, Failure: 0, Roi: [], Wpm: 0}
 	Primary := 0
 	try _KBSP_Exercise()
 	catch Any as Failure

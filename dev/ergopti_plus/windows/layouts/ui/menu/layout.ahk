@@ -23,9 +23,10 @@
  * (_shared/layouts/engine/emulation/menu.lua): one radio group of « None » and
  * the quick choices (the layout in force and the ones chosen last,
  * layouts/engine/keylayout/emulation_recents.ahk), then « Others… », which opens
- * the picker of every layout: the built-in Ergopti variants, then the registry
- * layouts the app lists or the layout manager installed (maintainer decision of
- * 2026-11-25). A choice goes through the layout manager's acknowledged handoff,
+ * the picker of every layout: the built-in Ergopti variants, the layouts the
+ * user saved from the layout editor (read when the picker opens, a greyed row
+ * with why for one Windows cannot emulate), then the registry layouts the app
+ * lists or the layout manager installed (maintainer decision of 2026-11-25). A choice goes through the layout manager's acknowledged handoff,
  * which restarts the driver on the new selection. A registry layout that is not
  * installed is installed first: the boot never installs (decided on 2026-11-12,
  * as macOS and Linux), so an uninstalled layout stays chosen, named « cannot be
@@ -41,12 +42,16 @@
  *   KeylayoutEmulation_FailedId() by default.
  * @param {Func} AfterFn Port: AfterFn(Id, Action, OnDone) reloads the emulation
  *   after an install; _LayMgrWeb_After by default.
- * @param {Func} OthersFn Port: OthersFn(Choices, ChooseFn) opens the picker of
+ * @param {Func} OthersFn Port: OthersFn(ChoicesFn, ChooseFn) opens the picker of
  *   every choice; EmulationPicker_Open by default.
+ * @param {Func} SavedFn Port: SavedFn() -> SourceStore_Saved's entries, the
+ *   layouts saved from the layout editor; read from disk by default.
+ * @param {Func} EmulateSavedFn Port: EmulateSavedFn(File) -> whether emulating
+ *   that saved source started; _LAY_EmulateSaved by default.
  * @returns {Array} One submenu row holding the choices.
  */
 _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset, Installed := unset, ErrorFn := 0,
-		InstallFn := 0, FailedId := unset, AfterFn := 0, OthersFn := 0) {
+		InstallFn := 0, FailedId := unset, AfterFn := 0, OthersFn := 0, SavedFn := 0, EmulateSavedFn := 0) {
 	global Features, _ConfigDir, ERGOPTI_LAYOUT_ID, ERGOPTI_PLUS_LAYOUT_ID
 	if !IsSet(FeaturesSource)
 		FeaturesSource := Features
@@ -69,11 +74,22 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 		AfterFn := _LayMgrWeb_After
 	if !HasMethod(OthersFn, "Call")
 		OthersFn := EmulationPicker_Open
+	if !HasMethod(SavedFn, "Call")
+		SavedFn := () => SourceStore_Saved(SourceStore_SharedSettings(), _ConfigDir, _LAY_ComposedText(_ConfigDir))
+	if !HasMethod(EmulateSavedFn, "Call")
+		EmulateSavedFn := (File) => _LAY_EmulateSaved(File, ErrorFn)
 	ComposerId := LayoutRegistry_Composer()["id"]
 	Current := LayoutManager_ActiveId(FeaturesSource)
 	Registry := Map()
-	for Entry in Index["layouts"]
+	; The layouts the app does not ship and the user has not installed: the layout
+	; manager shows their author and licence before the download, so this menu
+	; never installs them (menu.lua download_first).
+	DownloadFirst := Map()
+	for Entry in Index["layouts"] {
 		Registry[Entry["id"]] := Entry.Get("name", Entry["id"])
+		if Entry.Get("distribution", "") == "download" && !Installed.Has(Entry["id"])
+			DownloadFirst[Entry["id"]] := true
+	}
 	for Id, Entry in Installed
 		if !Registry.Has(Id)
 			Registry[Id] := Entry.Get("name", Id)
@@ -83,7 +99,7 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 	Named := []
 	for Id, Name in Registry
 		if Id != ERGOPTI_LAYOUT_ID && Id != ERGOPTI_PLUS_LAYOUT_ID
-			Named.Push([Id, Name])
+			Named.Push([Id, Name, DownloadFirst.Has(Id)])
 	Named := _LAY_SortByName(Named)
 	for Pair in Named
 		Choices.Push(Pair)
@@ -94,6 +110,7 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 		Found := Found || Pair[1] == Current
 	if !Found
 		Choices.Push([Current, Current])
+	Fallback := !Found
 	; One call per choice owns its id: a closure over the loop variable would
 	; see its last value.
 	ChooseAction(Id) {
@@ -110,20 +127,20 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 		if Pair[1] == Current
 			Shown := Pair[2]
 	}
-	; The picker lists every choice but « None », the menu's first row.
-	Picked := []
-	for Pair in Choices
-		if Pair[1] != ""
-			Picked.Push(Map("id", Pair[1], "label", Pair[2], "current", Pair[1] == Current))
-	ChooseFn := (Id) => ChooseAction(Id).Call()
+	; The picker lists every choice but « None », the menu's first row, with the
+	; saved layouts read when it opens, so one saved a moment ago is there.
+	PickedFn := () => _LAY_PickerChoices(Choices, Current, ComposerId, Fallback, SavedFn.Call())
+	Prefix := _LAY_SavedPrefix()
+	ChooseFn := (Id) => SubStr(Id, 1, StrLen(Prefix)) == Prefix
+		? EmulateSavedFn.Call(SubStr(Id, StrLen(Prefix) + 1)) : ChooseAction(Id).Call()
 	; One single-choice group: « None » and the quick choices, exactly one ticked
 	; (a Win32 tray draws the tick the Linux tray draws as a radio).
 	Items := [Map("label", Labels[""], "checked", Current == "", "action", ChooseAction(""))]
-	for Id in EmulationRecents_Quick(Current, EmulationRecents_Read(FeaturesSource), (Id) => Labels.Has(Id))
+	for Id in EmulationRecents_Quick(Current, EmulationRecents_Read(FeaturesSource), (Id) => Labels.Has(Id) && (Id == Current || !DownloadFirst.Has(Id)))
 		Items.Push(Map("label", Labels[Id], "checked", Id == Current, "action", ChooseAction(Id)))
 	; « Others… » and the separator before it are the menu manifest's rows.
 	Others := MenuRenderer_TemplateRows("layout_emulation_others_commands",
-		Map(MenuCommand.LAYOUT_EMULATION_OTHERS, (*) => OthersFn.Call(Picked, ChooseFn)), Map(), Map())
+		Map(MenuCommand.LAYOUT_EMULATION_OTHERS, (*) => OthersFn.Call(PickedFn, ChooseFn)), Map(), Map())
 	if !(Others is Array)
 		throw Error("The menu manifest refused layout_emulation_others_commands.")
 	for Row in Others
@@ -133,6 +150,124 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 	if (Current != "" && FailedId == Current)
 		Shown .= " — " . t("menu.layout.emulation_failed")
 	return [Map("label", LabelValue(t("menu.layout.emulated_layout"), Shown), "items", Items)]
+}
+
+; The picker id of a saved layout source: this prefix and its file name, which
+; no registry id can spell (registry ids hold no colon); as menu.lua SAVED_PREFIX.
+_LAY_SavedPrefix() => "saved:"
+
+; Why a saved layout source is greyed in the picker, as menu.lua SAVED_REASONS.
+_LAY_SavedReasons() {
+	static Reasons := Map(
+		"not_compiled", "emulation_picker.reason.not_compiled",
+		"refused", "emulation_picker.reason.refused",
+		"unreadable", "emulation_picker.reason.unreadable")
+	return Reasons
+}
+
+/**
+ * The picker's choices, as menu.lua picker_choices: the built-in variants, the
+ * saved layout sources by name (greyed with why when Windows cannot emulate
+ * them), then the registry layouts; « None » is the menu's first row.
+ * @param {Array} Choices [id, label, download first] rows, « None » first, then the
+ *   two built-ins; the third item, absent for false, greys a layout to install first.
+ * @param {String} Current The emulated layout id.
+ * @param {String} ComposerId The composed layout's id.
+ * @param {Boolean} Fallback Whether the last pair names a current layout absent from the catalogue.
+ * @param {Array} Saved SourceStore_Saved's entries.
+ * @returns {Array} Maps { id, label, current, disabled?, reason? }.
+ */
+_LAY_PickerChoices(Choices, Current, ComposerId, Fallback, Saved) {
+	Pairs := []
+	SavedCurrent := false
+	for Entry in Saved {
+		Row := Map("id", _LAY_SavedPrefix() . Entry["file"], "label", Entry["name"],
+			"current", Current == ComposerId && Entry["composed"] && Entry["emulable"])
+		if !Entry["emulable"] {
+			if !_LAY_SavedReasons().Has(Entry["reason"])
+				throw ValueError("A saved layout source is greyed for an unknown reason.", -1, Entry["reason"])
+			Row["disabled"] := true
+			Row["reason"] := t(_LAY_SavedReasons()[Entry["reason"]])
+		}
+		SavedCurrent := SavedCurrent || Row["current"]
+		Pairs.Push([Row, Row["label"]])
+	}
+	Picked := []
+	for Index, Pair in Choices {
+		; The composed layout in force is named by the saved source it types.
+		Unnamed := Fallback && Index == Choices.Length && SavedCurrent
+		if Pair[1] != "" && !Unnamed {
+			Row := Map("id", Pair[1], "label", Pair[2],
+				"current", Pair[1] == Current && !(SavedCurrent && Pair[1] == ComposerId))
+			if Pair.Length >= 3 && Pair[3] {
+				Row["current"] := false
+				Row["disabled"] := true
+				Row["reason"] := t("emulation_picker.reason.download_first")
+			}
+			Picked.Push(Row)
+		}
+		; After « None » and the two built-in variants.
+		if Index == 3
+			for Sorted in _LAY_SortByName(Pairs)
+				Picked.Push(Sorted[1])
+	}
+	return Picked
+}
+
+; The source stored in the composer's slot, "" when none: the saved source it
+; equals is the one the composed layout types.
+_LAY_ComposedText(ConfigDir) {
+	Composer := LayoutRegistry_Composer()
+	Path := LayoutRegistry_ComposerDir(ConfigDir) . Composer["source_file"]
+	if !FileExist(Path)
+		return ""
+	Text := FSReadUtf8ExactBounded(Path, Composer["max_source_bytes"])
+	return Text is String ? Text : ""
+}
+
+/**
+ * Emulates one saved layout source: what the layout editor compiled from it is
+ * stored in the composer's slot and the composed layout becomes the emulated
+ * one, as « Emulate without installing » does (LayoutComposer_Handle checks it
+ * again). The selection then completes through the reload handoff.
+ * @param {String} File The source's file name, as SourceStore_Saved lists it.
+ * @param {Func} ErrorFn ErrorFn(Message) tells a refusal the selection reports later.
+ * @param {Func} HandleFn Test seam with LayoutComposer_Handle's contract.
+ * @returns {Boolean} Whether the emulation was started.
+ */
+_LAY_EmulateSaved(File, ErrorFn, HandleFn := 0) {
+	global _ConfigDir
+	if !HasMethod(HandleFn, "Call")
+		HandleFn := LayoutComposer_Handle
+	LoggerInfo("Layout", "Choosing the saved layout source '{1}' to emulate from the menu.", File)
+	try Payload := SourceStore_SavedPayload(SourceStore_SharedSettings(), _ConfigDir, File)
+	catch as Err {
+		LoggerError("Layout", "The saved layout source '{1}' cannot be emulated: {2}", File, Err.Message)
+		return false
+	}
+	Returned := false, Failed := false
+	; The composer reports to the layout manager page; here its result is the
+	; menu's: a refusal before the selection returns makes the picker say so, a
+	; later one (the reload refusing it) is told as the menu tells a refusal.
+	Push(Name, Data) {
+		if Name != "composerResult" {
+			_LayMgrWeb_Push(Name, Data)
+			return
+		}
+		Ok := Data["ok"]
+		if (Ok is LayMgrJsonBool) && Ok.Value
+			return
+		LoggerError("Layout", "The saved layout source '{1}' was not emulated ({2}): {3}", File, Data["code"],
+			Data["detail"])
+		if Returned
+			ErrorFn.Call(t("menu.layout.emulation_not_saved"))
+		else
+			Failed := true
+	}
+	Accepted := HandleFn.Call("composer_emulate", Payload, Map("push", Push))
+	; A failure reported from here on comes from the reload, after this returned.
+	Returned := true
+	return Accepted == true && !Failed
 }
 
 ; Registry choices by display name, so the list reads alphabetically.

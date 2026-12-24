@@ -27,6 +27,13 @@
 ---    are bytes, sent as base64: export writes them to the user's Downloads
 ---    folder under the name the page chose, or under « name (2).ext » and so
 ---    on when that name is taken, so nothing there is ever replaced.
+--- 6. A saved source carries what the page compiled from it for this driver's
+---    emulation (or that this driver cannot emulate it), kept beside it in its
+---    compiled file, so the « Layout to emulate » picker lists every saved
+---    source under its own name the next time it opens (saved) and emulates the
+---    chosen one through the composer's store (saved_payload), checked there
+---    again. A source saved without it has its stale compiled file removed and
+---    is listed greyed, never left out.
 --- ==============================================================================
 
 local M = {}
@@ -54,8 +61,9 @@ local EXPORT_NAME = "^[A-Za-z0-9][A-Za-z0-9_.-]*%.([a-z]+)$"
 
 --- Validates the [source] table of the shared layout defaults.
 --- @param layout_defaults table Decoded _shared/layouts/data/defaults.json.
---- @return table|nil settings { folder, last_file, nav_file, max_file_bytes,
----   max_name_length, export_extensions = { [extension] = true }, pick_extension_list,
+--- @return table|nil settings { folder, last_file, nav_file, compiled_suffix,
+---   compiled_format, compiled_version, max_file_bytes, max_name_length,
+---   export_extensions = { [extension] = true }, pick_extension_list,
 ---   pick_extensions = { [extension] = true }, max_export_suffix,
 ---   failures = { invalid, write } }
 --- @return string|nil error
@@ -67,7 +75,13 @@ function M.settings(layout_defaults)
 			return nil, "the source " .. field .. " is not a plain name"
 		end
 	end
-	for _, field in ipairs({ "max_file_bytes", "max_name_length", "max_export_suffix" }) do
+	if type(source.compiled_suffix) ~= "string" or not source.compiled_suffix:match("^%.[a-z][a-z.]*%.json$") then
+		return nil, "the source compiled_suffix is not a .json suffix"
+	end
+	if type(source.compiled_format) ~= "string" or not source.compiled_format:match("^[a-z][a-z-]*$") then
+		return nil, "the source compiled_format is not a format name"
+	end
+	for _, field in ipairs({ "max_file_bytes", "max_name_length", "max_export_suffix", "compiled_version" }) do
 		local value = source[field]
 		if type(value) ~= "number" or value <= 0 or value % 1 ~= 0 then
 			return nil, "the source " .. field .. " is not a positive integer"
@@ -105,6 +119,10 @@ function M.settings(layout_defaults)
 		last_file = source.last_file,
 		-- The page names a source after its identifier; nav_file is the navigation export.
 		nav_file = source.nav_file,
+		-- The file beside each saved source holding what the page compiled from it.
+		compiled_suffix = source.compiled_suffix,
+		compiled_format = source.compiled_format,
+		compiled_version = source.compiled_version,
 		max_file_bytes = source.max_file_bytes,
 		max_name_length = source.max_name_length,
 		export_extensions = extensions,
@@ -248,6 +266,38 @@ function M.is_source(settings, name)
 	return name ~= settings.nav_file and name:match("%.toml$") ~= nil
 end
 
+--- Checks what the page compiled from a saved source for this driver's
+--- emulation: { keylayout [, emulation] } as text, or { refused = true }.
+--- @param settings table From M.settings.
+--- @param compiled any
+--- @return boolean ok
+--- @return string|nil detail Why it is refused.
+function M.check_compiled(settings, compiled)
+	if type(compiled) ~= "table" then return false, "the compiled form is not a table" end
+	if compiled.refused ~= nil then
+		if compiled.refused ~= true or compiled.keylayout ~= nil or compiled.emulation ~= nil then
+			return false, "a refused compiled form carries refused = true alone"
+		end
+		return true, nil
+	end
+	for _, field in ipairs({ "keylayout", "emulation" }) do
+		local text = compiled[field]
+		if (field == "keylayout" or text ~= nil) and (type(text) ~= "string" or text == ""
+			or #text > settings.max_file_bytes or not M.is_utf8(text)) then
+			return false, "the compiled " .. field .. " is not UTF-8 text within its bound"
+		end
+	end
+	return true, nil
+end
+
+--- The name of a saved source's compiled file.
+--- @param settings table From M.settings.
+--- @param name string A source name (M.is_source).
+--- @return string
+function M.compiled_name(settings, name)
+	return (name:gsub("%.toml$", "")) .. settings.compiled_suffix
+end
+
 
 
 
@@ -264,9 +314,12 @@ end
 ---   `too_large` or `error`), detail, write(path, text) -> ok, err (creating
 ---   the folder), exists(path), log(level, message, ...), and for export
 ---   downloads_dir() -> folder|nil, reason (the user's Downloads folder,
----   which export never creates).
+---   which export never creates); for the saved sources the emulation picker
+---   lists, delete(path) -> ok, encode_json(value), decode_json(text),
+---   decode_toml(text) and list_names(folder) -> names|nil, err (nil, nil when
+---   the folder does not exist).
 --- @param env table
---- @return table { open, save, export, folder }
+--- @return table { open, save, export, saved, saved_payload, folder }
 function M.new(env)
 	local settings = env.settings
 	if type(env.read_bounded) ~= "function" then error("source_store.new: env.read_bounded is required", 2) end
@@ -308,6 +361,16 @@ function M.new(env)
 			on_done(false, settings.failures.invalid, detail, nil)
 			return
 		end
+		local is_source = M.is_source(settings, payload.filename)
+		if payload.compiled ~= nil then
+			local compiled_ok, compiled_detail = M.check_compiled(settings, payload.compiled)
+			if not is_source then compiled_ok, compiled_detail = false, "only a layout source carries a compiled form" end
+			if not compiled_ok then
+				env.log("warn", "Refused a layout editor file: %s.", compiled_detail)
+				on_done(false, settings.failures.invalid, compiled_detail, nil)
+				return
+			end
+		end
 		local path = folder() .. payload.filename
 		local written, write_err = env.write(path, payload.text)
 		if not written then
@@ -315,7 +378,24 @@ function M.new(env)
 			on_done(false, settings.failures.write, tostring(write_err), payload.filename)
 			return
 		end
-		if M.is_source(settings, payload.filename) then
+		if is_source then
+			-- What the page compiled belongs to this text: an older one is removed,
+			-- so the picker never emulates another version of the source.
+			local compiled_path = folder() .. M.compiled_name(settings, payload.filename)
+			local kept, keep_err = true, nil
+			if payload.compiled ~= nil then
+				local compiled = { format = settings.compiled_format, version = settings.compiled_version,
+					refused = payload.compiled.refused, keylayout = payload.compiled.keylayout,
+					emulation = payload.compiled.emulation }
+				kept, keep_err = env.write(compiled_path, env.encode_json(compiled))
+			elseif env.exists(compiled_path) then
+				kept, keep_err = env.delete(compiled_path), "cannot delete " .. compiled_path
+			end
+			if not kept then
+				env.log("error", "The compiled form of %s could not be kept: %s.", path, tostring(keep_err))
+				on_done(false, settings.failures.write, tostring(keep_err), payload.filename)
+				return
+			end
 			local pointed, pointer_err = env.write(folder() .. settings.last_file, payload.filename .. "\n")
 			if not pointed then
 				env.log("error", "The last layout source could not be recorded: %s.", tostring(pointer_err))
@@ -361,6 +441,92 @@ function M.new(env)
 		end
 		env.log("info", "Layout editor download written: %s.", path)
 		on_done(true, nil, nil, path)
+	end
+
+	--- Reads one saved source's compiled file.
+	--- @param name string The source's file name.
+	--- @return table|nil compiled { refused } or { keylayout [, emulation] }; nil when absent.
+	--- @return string|nil detail Why a present file is unusable.
+	local function read_compiled(name)
+		local path = folder() .. M.compiled_name(settings, name)
+		if not env.exists(path) then return nil, nil end
+		-- The two compiled texts, each within the file bound, and their JSON escapes.
+		local text, status = env.read_bounded(path, settings.max_file_bytes * 4)
+		if type(text) ~= "string" or status ~= "ok" then return nil, "unreadable (" .. tostring(status) .. ")" end
+		local decoded_ok, compiled = pcall(env.decode_json, text)
+		if not decoded_ok or type(compiled) ~= "table" or compiled.format ~= settings.compiled_format
+			or compiled.version ~= settings.compiled_version then
+			return nil, "not a compiled form of version " .. settings.compiled_version
+		end
+		local ok, detail = M.check_compiled(settings, { refused = compiled.refused,
+			keylayout = compiled.keylayout, emulation = compiled.emulation })
+		if not ok then return nil, detail end
+		return compiled, nil
+	end
+
+	--- Every saved source, for the « Layout to emulate » picker: its name (the
+	--- source's layout.name, else its file name when it cannot be read) and
+	--- whether this driver can emulate it, else why not.
+	--- @param composed_text string|nil The source stored in the composer's slot,
+	---   which the emulation types while the composed layout is the emulated one.
+	--- @return table entries Array of { file, name, emulable, reason = nil |
+	---   "not_compiled" | "refused" | "unreadable", composed = whether it is that source }.
+	function operations.saved(composed_text)
+		for _, port in ipairs({ "list_names", "decode_toml", "decode_json" }) do
+			if type(env[port]) ~= "function" then error("source_store.saved: env." .. port .. " is required", 2) end
+		end
+		local names, list_err = env.list_names(folder())
+		if names == nil and list_err ~= nil then
+			env.log("error", "The saved layout sources could not be listed: %s.", tostring(list_err))
+			error("the saved layout sources could not be listed: " .. tostring(list_err), 0)
+		end
+		local entries = {}
+		for _, name in ipairs(names or {}) do
+			if M.is_source(settings, name) and M.check(settings, { filename = name, text = "x" }) then
+				local entry = { file = name, name = name, emulable = false, composed = false }
+				local text, status = env.read_bounded(folder() .. name, settings.max_file_bytes)
+				local decoded_ok, document = false, nil
+				if type(text) == "string" and status == "ok" then decoded_ok, document = pcall(env.decode_toml, text) end
+				local layout = decoded_ok and type(document) == "table" and document.layout or nil
+				if type(layout) ~= "table" or type(layout.name) ~= "string" or not layout.name:match("%S") then
+					entry.reason = "unreadable"
+					env.log("warn", "The saved layout source %s is unreadable or has no name.", name)
+				else
+					entry.name = layout.name
+					entry.composed = text == composed_text
+					local compiled, detail = read_compiled(name)
+					if compiled == nil then
+						entry.reason = "not_compiled"
+						if detail then env.log("warn", "The compiled form of %s is unusable: %s.", name, detail) end
+					elseif compiled.refused == true then
+						entry.reason = "refused"
+					else
+						entry.emulable = true
+					end
+				end
+				entries[#entries + 1] = entry
+			end
+		end
+		return entries
+	end
+
+	--- What the composer's store needs to emulate one saved source.
+	--- @param name string The source's file name, as saved() lists it.
+	--- @return table|nil payload { source, keylayout [, emulation] }
+	--- @return string|nil detail Why it cannot be emulated.
+	function operations.saved_payload(name)
+		if type(name) ~= "string" or not M.check(settings, { filename = name, text = "x" })
+			or not M.is_source(settings, name) then
+			return nil, "not a saved layout source name"
+		end
+		local text, status = env.read_bounded(folder() .. name, settings.max_file_bytes)
+		if type(text) ~= "string" or status ~= "ok" or not M.is_utf8(text) then
+			return nil, "the saved layout source " .. name .. " is unreadable (" .. tostring(status) .. ")"
+		end
+		local compiled, detail = read_compiled(name)
+		if compiled == nil then return nil, detail or ("the saved layout source " .. name .. " has no compiled form") end
+		if compiled.refused == true then return nil, "this driver cannot emulate " .. name end
+		return { source = text, keylayout = compiled.keylayout, emulation = compiled.emulation }, nil
 	end
 
 	return operations

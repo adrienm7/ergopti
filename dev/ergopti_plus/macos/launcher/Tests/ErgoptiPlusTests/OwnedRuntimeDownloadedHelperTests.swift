@@ -8,7 +8,7 @@ import XCTest
 /// Pins OwnedRuntimeDownloadedHelper against the layout runtime_artifact_fetch.lua writes.
 ///
 /// ROOT CAUSE ENCODED: the privileged install staged
-/// `Contents/Resources/OwnedRuntimeInstaller/ErgoptiPlus-Runtime-Installer.app`, a copy no
+/// `Contents/Resources/OwnedRuntimeInstaller/Ergoptia-Runtime-Installer.app`, a copy no
 /// download verified. The helper must be the payload of the pinned, digest-checked artifact,
 /// and an absent download or a receipt of another artifact must be a named refusal.
 final class OwnedRuntimeDownloadedHelperTests: XCTestCase {
@@ -23,13 +23,13 @@ final class OwnedRuntimeDownloadedHelperTests: XCTestCase {
 	private var folder: URL {
 		home.appendingPathComponent(OwnedRuntimeDownloadedHelper.artifactHomeRelative).appendingPathComponent(version)
 	}
-	private var helper: URL { folder.appendingPathComponent("payload/ErgoptiPlus-Runtime-Installer.app") }
+	private var helper: URL { folder.appendingPathComponent("payload/Ergoptia-Runtime-Installer.app") }
 
 	private func manifest(version: Any = "16.3.0-ergopti.2", sha256: Any? = nil) throws -> Data {
 		let runtime: [String: Any] = [
 			"version": version,
-			"file_name": "ErgoptiPlus-Remap-Runtime-16.3.0-ergopti.2.tar.gz",
-			"source_url": "https://example.invalid/ErgoptiPlus-Remap-Runtime-16.3.0-ergopti.2.tar.gz",
+			"file_name": "Ergoptia-Remap-Runtime-16.3.0-ergopti.2.tar.gz",
+			"source_url": "https://example.invalid/Ergoptia-Remap-Runtime-16.3.0-ergopti.2.tar.gz",
 			"sha256": sha256 ?? digest,
 			"size": 4096,
 		]
@@ -151,7 +151,7 @@ final class OwnedRuntimeDownloadedHelperTests: XCTestCase {
 		let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 			.deletingLastPathComponent().appendingPathComponent("Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift")
 		let text = try String(contentsOf: source, encoding: .utf8)
-		XCTAssertFalse(text.contains("OwnedRuntimeInstaller/ErgoptiPlus-Runtime-Installer.app"))
+		XCTAssertFalse(text.contains("OwnedRuntimeInstaller/Ergoptia-Runtime-Installer.app"))
 		XCTAssertFalse(text.contains("Bundle.main.resourceURL"))
 		XCTAssertTrue(text.contains("OwnedRuntimeDownloadedHelper.current()"))
 	}

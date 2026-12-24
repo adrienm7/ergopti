@@ -16,7 +16,7 @@
 //    and lists every log the runtime reported beside launcher.log.
 //
 // NOTE: This target requires the macOS Swift toolchain. Verify with
-// `swift test --package-path static/ergopti_plus/macos/launcher` on macOS.
+// `swift test --package-path apps/ergoptia/src/macos/launcher` on macOS.
 // ==============================================================================
 
 import XCTest
@@ -70,7 +70,7 @@ final class EmbeddedFatalReportTests: XCTestCase {
 			logPaths: ["/L/Ergoptia_2026-09-22.log", "/L/Ergoptia_errors_2026-09-22.log"]
 		))
 		XCTAssertEqual(report?.diagnostic,
-			"Embedded Hammerspoon stopped at runtime in component 'native_logger': no ACK")
+			"Embedded runtime stopped at runtime in component 'native_logger': no ACK")
 	}
 
 	func testRuntimeAlertNamesComponentAndEveryLogWithoutACatalog() {
@@ -156,7 +156,7 @@ final class EmbeddedFatalReportTests: XCTestCase {
 		let report = EmbeddedFatalReport.parse("kind=later\nstage=x\ndetail=y\n")
 		XCTAssertEqual(report?.kind, .boot)
 		XCTAssertEqual(report?.diagnostic,
-			"Embedded Hammerspoon stopped at boot stage 'x': y (unrecognised report kind 'later')")
+			"Embedded runtime stopped at boot stage 'x': y (unrecognised report kind 'later')")
 	}
 
 	private static let localesDirectory = URL(fileURLWithPath: #filePath)

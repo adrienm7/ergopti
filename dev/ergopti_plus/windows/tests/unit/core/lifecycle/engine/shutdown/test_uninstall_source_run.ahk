@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/shutdown/test_uninstall_source_run.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/shutdown/test_uninstall_source_run.ahk
 
 ; ==============================================================================
 ; MODULE: Uninstall Row On A Source Run (Windows)

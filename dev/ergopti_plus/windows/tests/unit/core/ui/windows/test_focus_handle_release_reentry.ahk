@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/ui/windows/test_focus_handle_release_reentry.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/ui/windows/test_focus_handle_release_reentry.ahk
 
 ; Direct releases must share the same exclusive cleanup owner as reset/drain.
 _FHR_ReentrantRelease(AcceptClose) {

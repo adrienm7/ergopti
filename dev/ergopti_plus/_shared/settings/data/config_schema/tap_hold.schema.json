@@ -39,6 +39,14 @@
 				"keys": { "$ref": "#/$defs/keys_map" }
 			}
 		},
+		"keyboards": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "The keyboards whose keys do something else than on the others, by model (USB or Bluetooth vendor and product ids) or built_in. Windows cannot tell keyboards apart and leaves this table as it is.",
+			"patternProperties": {
+				"^(?:[0-9a-f]{4}_[0-9a-f]{4}|built_in)$": { "$ref": "#/$defs/keyboard" }
+			}
+		},
 		"karabiner": {
 			"type": "object",
 			"additionalProperties": false,
@@ -62,6 +70,35 @@
 	},
 
 	"$defs": {
+		"keyboard": {
+			"description": "One keyboard model set apart. A key it names is the whole key there: nothing of [tap_hold.keys] is laid under it.",
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"name": { "type": "string", "description": "What the menu calls it." },
+				"keys": {
+					"type": "object",
+					"additionalProperties": false,
+					"description": "Its keys, by W3C KeyboardEvent.code, or by HID usage page and id for a key that has none.",
+					"patternProperties": {
+						"^(?:[A-Z][A-Za-z0-9]*|usage_[0-9a-f]{4}_[0-9a-f]{4})$": {
+							"$ref": "#/$defs/key_definition"
+						}
+					}
+				},
+				"chords": {
+					"type": "object",
+					"additionalProperties": false,
+					"description": "An action per modifiers + key: ctrl, alt, shift, super in this order, then the key.",
+					"patternProperties": {
+						"^(?:ctrl_)?(?:alt_)?(?:shift_)?(?:super_)?(?:[A-Z][A-Za-z0-9]*|usage_[0-9a-f]{4}_[0-9a-f]{4})$": {
+							"type": "string",
+							"minLength": 1
+						}
+					}
+				}
+			}
+		},
 		"keys_map": {
 			"description": "Map of physical-key names to tap-hold configuration.",
 			"type": "object",
@@ -93,6 +130,38 @@
 				"hold_layer": {
 					"type": "string",
 					"description": "Layer activated while held: one of [tap_hold.hold_picker].layers. What the layer does is bound in _shared/layouts/data/layers.recommended.toml and the user's layers.toml, not here."
+				},
+				"tap_action_2": {
+					"type": "string",
+					"description": "Tap dance: the action of 2 quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"tap_action_3": {
+					"type": "string",
+					"description": "Tap dance: the action of 3 quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"tap_action_4": {
+					"type": "string",
+					"description": "Tap dance: the action of 4 quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"tap_action_5": {
+					"type": "string",
+					"description": "Tap dance: the action of 5 quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"hold_after_taps_1": {
+					"type": "string",
+					"description": "Tap dance: the hold after 1 quick tap(s), a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
+				},
+				"hold_after_taps_2": {
+					"type": "string",
+					"description": "Tap dance: the hold after 2 quick tap(s), a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
+				},
+				"hold_after_taps_3": {
+					"type": "string",
+					"description": "Tap dance: the hold after 3 quick tap(s), a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
+				},
+				"hold_after_taps_4": {
+					"type": "string",
+					"description": "Tap dance: the hold after 4 quick tap(s), a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
 				},
 				"hold_modifier": {
 					"oneOf": [

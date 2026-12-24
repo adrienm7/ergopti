@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/core/lifecycle/engine/shutdown/test_exit_retires_native_hooks.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/shutdown/test_exit_retires_native_hooks.ahk
 ;
 ; ==============================================================================
 ; MODULE: Exit Retires Native Hooks Contract
@@ -27,6 +27,7 @@ _ERNH_Owners() {
 		{ Marker: "CallbackCreate(KL_PasswordFocusEventCallback", Stop: "KL_Stop()" },
 		{ Marker: "CallbackCreate(SFD_FocusEventCallback", Stop: "SFD_Stop()" },
 		{ Marker: "CallbackCreate(_IP_HookProc", Stop: "FieldRun_Stop(" },
+		{ Marker: "CallbackCreate(_TrayMenuStyle_OnPopupStart", Stop: "TrayMenuStyle_Shutdown()" },
 		{ Marker: "WIInstallEventHook(Event, Callback) {", Stop: "" },
 		{ Marker: "InputProbeNativeHookInstall(Callback) {", Stop: "" }
 	]

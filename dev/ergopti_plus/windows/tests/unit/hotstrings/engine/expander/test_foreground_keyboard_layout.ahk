@@ -52,8 +52,18 @@ Test("foreground layout: no foreground window gives 0 (focused-thread-hkl-2026-0
 	_FKL_NoForegroundWindowIsZero)
 
 _FKL_KeystatsUsesTheOneResolver() {
-	Body := _DriverFuncBody("KLPF_KeycodeLayout")
-	Assert(Body != "", "KLPF_KeycodeLayout must exist")
+	global Features
+	; Without the emulation the heatmap shows what the system's layout reader gives.
+	SavedFeatures := Features
+	try {
+		Features := Map()
+		AssertEqual(_LayMgrWeb_Json(KLPF_SystemKeycodeLayout()), _LayMgrWeb_Json(KLPF_KeycodeLayout()),
+			"the keystats heatmap must read the system's layout through its one reader")
+	} finally {
+		Features := SavedFeatures
+	}
+	Body := _DriverFuncBody("KLPF_SystemKeycodeLayout")
+	Assert(Body != "", "KLPF_SystemKeycodeLayout must exist")
 	AssertTrue(InStr(Body, "KS_ResolveKeyboardLayout()") > 0,
 		"the keystats heatmap must resolve its layout through the driver's one resolver")
 	AssertFalse(InStr(Body, "GetForegroundWindow") > 0,

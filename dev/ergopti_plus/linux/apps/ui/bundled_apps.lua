@@ -28,6 +28,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local TextUtils = require("core.text.engine.utils_core")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "apps.ui.bundled_apps"
 
@@ -74,7 +75,7 @@ local DEFAULT_DEPS = {
 	end,
 	write_file = function(path, text)
 		local folder = NativePath.dirname(path)
-		local status = os.execute("mkdir -p " .. quote(folder))
+		local status = os.execute(SystemCommands.path("mkdir") .. " -p " .. quote(folder))
 		if not (status == true or status == 0) then return false end
 		local file = io.open(path, "wb")
 		if not file then return false end
@@ -169,7 +170,7 @@ local function install_desktop_entry(app, executable, words, deps)
 	local Core = require("apps.cloner_core")
 	local format = require("apps.encryptor_core").load_format()
 	local data_home = deps.data_home()
-	local launcher = data_home .. "/ergopti/apps/" .. app.desktop_entry .. ".sh"
+	local launcher = data_home .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/apps/" .. app.desktop_entry .. ".sh"
 	local function entry(mime_type, hidden)
 		local lines = {
 			"[Desktop Entry]",
@@ -194,9 +195,16 @@ local function install_desktop_entry(app, executable, words, deps)
 	if not written then return false end
 	-- Both tools are optional: without them the type is known at the next
 	-- session's database rebuild and the desktop picks the only opener of it.
-	local register = "command -v update-mime-database >/dev/null 2>&1 && update-mime-database " .. quote(mime_root)
-		.. "; command -v xdg-mime >/dev/null 2>&1 && xdg-mime default "
-		.. quote(app.desktop_entry .. ".desktop") .. " " .. quote(format.mime_type)
+	local steps = {}
+	if SystemCommands.has("update-mime-database") then
+		steps[#steps + 1] = SystemCommands.path("update-mime-database") .. " " .. quote(mime_root)
+	end
+	if SystemCommands.has("xdg-mime") then
+		steps[#steps + 1] = SystemCommands.path("xdg-mime") .. " default "
+			.. quote(app.desktop_entry .. ".desktop") .. " " .. quote(format.mime_type)
+	end
+	if #steps == 0 then return true end
+	local register = table.concat(steps, "; ")
 	return deps.spawn("/bin/sh", { "-c", register }, {}, function(code)
 		if code ~= 0 then Logger.warn(LOG, "The %s file type was registered with status %s.", app.name, tostring(code)) end
 	end)

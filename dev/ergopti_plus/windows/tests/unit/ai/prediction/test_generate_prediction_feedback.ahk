@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/prediction/test_generate_prediction_feedback.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_generate_prediction_feedback.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — a manual prediction request says why it did nothing

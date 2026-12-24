@@ -55,6 +55,7 @@ local ProviderConfig = require("ai.engine.policy.provider_config_policy")
 local UrlTemplate = require("ai.engine.api.url_template")
 local TokenExchange = require("ai.engine.api.token_exchange")
 local AccessTokens = require("ai.engine.api.access_tokens")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "ai.engine.api.api_remote"
 
@@ -623,7 +624,7 @@ local function save_thinking_refused()
 	local path = thinking_refused_path()
 	local dir = require("core.fs.engine.native_path").dirname(path)
 	local Shell = require("core.process.adapters.shell_runner")
-	if dir and not Shell.run("mkdir -p " .. Shell.quote(dir) .. " 2>/dev/null") then return false end
+	if dir and not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(dir) .. " 2>/dev/null") then return false end
 	local text = Json.encode(_thinking_refused)
 	local temp = path .. ".tmp"
 	-- An existing staging entry has no retained owner; exclusive creation
@@ -922,6 +923,11 @@ local function failure_detail(result)
 	return tostring(type(result) == "table" and result.error or "transport failed")
 end
 
+local NetworkFailure = require("core.network.engine.failure")
+local network_contract = NetworkFailure.canonical_loader(
+	function(rel) return Paths.shared(rel) end,
+	function(path) return require("core.fs.adapters.file_system").read(path) end)
+
 --- Retains actual transport evidence privately for the current caller.
 --- Application refusals and successful malformed replies create no evidence.
 --- @param result any The native transport result.
@@ -983,7 +989,9 @@ local function post_json(scope, epoch, url, headers, payload, fail, on_answer, a
 		end
 		if authorized and not authorized() then return end
 		on_answer(root)
-	end, { owner = scope.owner, timeout_ms = Timings.sec("llm", "request_timeout_ms") * 1000, authorized = authorized })
+	end, { owner = scope.owner, timeout_ms = Timings.sec("llm", "request_timeout_ms") * 1000, authorized = authorized,
+		-- fail() names a missing network from the receipt, so curl logs no ERROR for it
+		failure_log_level = "info" })
 	if dispatched ~= true then fail("HTTP transport unavailable") end
 end
 
@@ -1071,7 +1079,9 @@ local function send_chat(scope, epoch, done, authorized, fail, refuse, deliver, 
 	local request, reason = M.build_request(entry, messages, opts)
 	if not request then return refuse(reason) end
 	Logger.debug(LOG, "chat() → %s (model=%s)", M.redact_url(request.url), request.model)
-	local options = { owner = scope.owner, timeout_ms = Timings.sec("llm", "request_timeout_ms") * 1000, authorized = authorized }
+	local options = { owner = scope.owner, timeout_ms = Timings.sec("llm", "request_timeout_ms") * 1000, authorized = authorized,
+		-- fail() names a missing network from the receipt, so curl logs no ERROR for it
+		failure_log_level = "info" }
 	local retried = false
 	local function on_result(result)
 		if epoch ~= scope.epoch then return end
@@ -1126,7 +1136,14 @@ function M.chat(entry, model, messages, opts, on_chunk, on_done)
 		return false
 	end
 	local function fail(detail, receipt)
-		Logger.warn(LOG, "Remote request failed: %s.", require("ai.engine.settings.error_log").describe(detail))
+		local description = require("ai.engine.settings.error_log").describe(detail)
+		local report = NetworkFailure.report(network_contract, receipt, Logger, LOG, "remote API")
+		-- An offline PC is no fault (maintainer report 2026-12-18): INFO keeps the errors file for real ones
+		if report and report.kind == "offline" then
+			Logger.info(LOG, "Remote request found no network (cause %s): %s.", tostring(report.cause), description)
+		else
+			Logger.warn(LOG, "Remote request failed: %s.", description)
+		end
 		if receipt == nil then done("", detail) else done("", detail, receipt) end
 	end
 	local started = Monotonic.now_ms()

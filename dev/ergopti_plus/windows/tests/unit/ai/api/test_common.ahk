@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/api/test_common.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/api/test_common.ahk
 
 ; ==============================================================================
 ; MODULE: LLM API Common Tunables Tests

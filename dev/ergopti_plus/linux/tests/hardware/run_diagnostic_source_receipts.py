@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_diagnostic_source_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_diagnostic_source_receipts.py
 #
 # Production diagnostic readers inspect real files, FIFOs and UNIX sockets.
 # No filesystem adapter or syscall is simulated. Healthy /proc and /etc probes

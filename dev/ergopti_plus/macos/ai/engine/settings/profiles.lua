@@ -4,7 +4,7 @@
 --- MODULE: LLM Profiles
 --- DESCRIPTION:
 --- Loads built-in prompt profiles from the shared JSON registry
---- (``static/ergopti_plus/_shared/ai/data/profiles.json``) and merges them with the
+--- (``{ai}/data/profiles.json``) and merges them with the
 --- user-defined profiles. The JSON file is the single source of truth so a
 --- prompt tweak applies to both the Hammerspoon and AutoHotkey drivers
 --- with no risk of drift.

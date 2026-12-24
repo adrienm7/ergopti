@@ -8,7 +8,7 @@
 --- ROOT CAUSE ENCODED:
 --- The loader derived a mapping's category from its PARENT DIRECTORY. The five
 --- shared packs live flat beside each other in _shared/hotstrings/data/catalogue/, and
---- install.sh copies them flat into ~/.config/ergopti/hotstrings/ — so every
+--- install.sh copies them flat into ~/.config/<app folder>/hotstrings/ — so every
 --- entry in magickey.toml, autocorrection.toml, rolls.toml, sfbsreduction.toml
 --- and distancesreduction.toml reported the same group, literally named after
 --- the folder. Nothing could match the manifest's category ids, so the menu
@@ -29,7 +29,7 @@
 local helpers = require("tests.helpers")
 
 -- The packs the Ergopti layout extension carries since they moved out of the
--- shared folder (static/layouts/registry/ergopti/manifest.toml).
+-- shared folder (packages/layout/layouts/catalog/common/ergopti/manifest.toml).
 local ERGOPTI_PACKS = { ["rolls.toml"] = true, ["sfbsreduction.toml"] = true }
 
 --- The absolute path of a shipped hotstring pack.
@@ -38,7 +38,7 @@ local ERGOPTI_PACKS = { ["rolls.toml"] = true, ["sfbsreduction.toml"] = true }
 local function pack(name)
 	local Paths = require("core.fs.engine.paths")
 	if ERGOPTI_PACKS[name] then
-		return Paths.shared_root() .. "/../../layouts/registry/ergopti/hotstrings/" .. name
+		return Paths.shared_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/ergopti/hotstrings/" .. name
 	end
 	return Paths.shared("hotstrings/data/catalogue/" .. name)
 end

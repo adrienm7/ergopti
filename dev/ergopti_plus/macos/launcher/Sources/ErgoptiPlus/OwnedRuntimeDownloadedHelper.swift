@@ -3,11 +3,11 @@
 import Darwin
 import Foundation
 
-/// The signed `ErgoptiPlus-Runtime-Installer.app` the administrator install stages.
+/// The signed `Ergoptia-Runtime-Installer.app` the administrator install stages.
 ///
 /// `keyboard/adapters/runtime/artifact_fetch.lua` downloads the pinned artifact, checks its size,
 /// digest and closed member list, extracts it to
-/// `~/Library/Application Support/Ergopti/RemapRuntime/<version>/payload/` and writes the
+/// `~/Library/Application Support/<app folder>/RemapRuntime/<version>/payload/` and writes the
 /// `receipt`, which names the pinned SHA-256, last. The helper comes from that payload only, and
 /// only while the receipt names the digest the manifest pins: an absent download or a receipt of
 /// another artifact is a named refusal, never the copy inside the application bundle. The checks
@@ -43,7 +43,7 @@ enum OwnedRuntimeDownloadedHelper {
 	}
 
 	/// The artifact's one top-level member (runtime_artifact_fetch.lua `HELPER`).
-	static let helperName = "ErgoptiPlus-Runtime-Installer.app"
+	static let helperName = "Ergoptia-Runtime-Installer.app"
 	/// `ke_paths.lua` `OWNED.ARTIFACT_HOME`, relative to the account's home folder.
 	static let artifactHomeRelative = kMacOSSupportHomeRelativePath + "/RemapRuntime"
 	/// The manifest the Lua fetch reads, relative to the driver folder.

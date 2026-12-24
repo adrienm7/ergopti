@@ -40,8 +40,8 @@ global OneShotShiftEnabled := False
 
 ; Read path overrides from paths.toml — same file format as Hammerspoon.
 ; Auto-generated with defaults if absent.
-; In compiled mode the file lives in %LOCALAPPDATA%\Ergopti\ — a stable location
-; that persists across updates. The bundle dir (LocalAppData\Ergopti\bundle\) is wiped
+; In compiled mode the file lives in %LOCALAPPDATA%\<app folder>\ — a stable location
+; that persists across updates. The bundle dir (LocalAppData\<app folder>\bundle\) is wiped
 ; and re-extracted on every version change, so storing paths.toml there caused
 ; ConfigDirPath overrides to be lost on every update, which triggered the
 ; onboarding wizard again even for existing users. A developer run
@@ -52,26 +52,39 @@ global _PathsFile := (_DriverStartupSmokeDir != "")
 		: (DevSource_UsesInstalledPaths()
 				? AppFoldersPathsFile()
 				: (A_ScriptDir . "\_generated\paths.toml"))
-; The OS-default logs folder, %LOCALAPPDATA%\Ergopti\logs\. Named before
+; The OS-default logs folder, %LOCALAPPDATA%\<app folder>\logs\. Named before
 ; the transition recovery below: a refusal it writes to bootstrap.log lands
 ; here, which under the startup smoke keeps it inside the isolated tree.
 global _DefaultLogsDir := (_DriverStartupSmokeDir != "")
 		? (_DriverStartupSmokeDir . "\" . AppDirsWindowsLogsRelative() . "\")
 		: LoggerDefaultLogsDir()
 ; The builds before the single folder name kept paths.toml in Roaming AppData
-; and the configuration under %USERPROFILE%\.config; they move into the Ergopti
+; and the configuration under %USERPROFILE%\.config, and every later build used
+; a folder named after a former name; they move into the application
 ; root once, before anything reads paths.toml. Never under the startup smoke,
 ; which must not touch the real user folders.
-if (_DriverStartupSmokeDir == "")
-		LegacyFolderMigrationRun(_PathsFile)
+; A refused move stops the boot with a localized message (fail fast, maintainer
+; decision of 2026-12-16): starting would select the new, empty folders while
+; the user's data sits in the old ones. The message is shown here, before
+; i18n is initialised from the configuration, because the configuration may be
+; one of the folders that did not move: it uses the Windows UI language.
+; An App Cloner clone that could not follow its profile keeps working where it
+; is; a warning names it and boot goes on.
+global _LegacyFolderReport := ""
+if (_DriverStartupSmokeDir == "") {
+		_LegacyFolderReport := LegacyFolderMigrationRun(_PathsFile)
+		LegacyFolderMigrationStopOnFailure(_LegacyFolderReport)
+		LegacyFolderMigrationWarnClones(_LegacyFolderReport)
+}
 ; A valid transition chooses one complete old/new image before the locator is
 ; read. Quarantine is visible and fatal: continuing would let a mixed image
 ; select the wrong config directory and later be persisted as coherent state.
 ConfigTransitionRecoverAtBootOrThrow(_PathsFile)
+ReloadHandover_KeepLocator(_PathsFile)
 global _PathsOverrides := ReadPathsToml(_PathsFile)
 
 ; ConfigDirPath is the single relocatable folder that holds all personal files.
-; Defaults to %LOCALAPPDATA%\Ergopti\config\ (apps/engine/folders.ahk); must end
+; Defaults to %LOCALAPPDATA%\<app folder>\config\ (apps/engine/folders.ahk); must end
 ; with a backslash.
 global _DefaultConfigDir := (_DriverStartupSmokeDir != "")
 		? (_DriverStartupSmokeDir . "\config\")
@@ -84,7 +97,7 @@ if !DirExist(_ConfigDir) {
 		; Logged before LoggerInit on purpose: the logger queues pre-init lines and
 		; flushes them once the log path is known, and a config directory that cannot
 		; be created explains every later "cannot read/write" error.
-		try DirCreate(_ConfigDir)
+		try FSEnsureDirectoryStrict(_ConfigDir)
 		catch as _CfgDirErr
 				LoggerError("Boot", "Configuration directory '{1}' could not be created: {2}.", _ConfigDir, _CfgDirErr.Message)
 }
@@ -95,6 +108,9 @@ if !DirExist(_ConfigDir) {
 ; and reach the resolved folder.
 global _LogsDir := LoggerResolveLogsDir(
 		_PathsOverrides.Get(AppDirsLogsOverrideKey(), ""), _DefaultLogsDir)
+
+; Before the first of these files is read.
+ReloadHandover_KeepFiles(_ConfigDir, _LogsDir)
 
 ; Subfolder name for AHK-specific user files under _ConfigDir. Centralised so
 ; a future rename only requires changing this one constant.
@@ -117,7 +133,7 @@ HotstringsConfigLoadSharedDefaults()
 ; start at a sentinel and are sourced here — well before LoggerInit purges, the
 ; keystats hook or any tap-hold hotkey arms. Fail-fast on a missing key.
 TimingsLoadShared()
-Bundle_ArmDeferredSweep()
+ReloadTakeOver_Own(Bundle_ArmDeferredSweep)
 LoggerLoadTimings()
 HotPath_LoadTimings()
 KeystatsWalkerLoadTimings()
@@ -150,12 +166,12 @@ TooltipDequeueInit()
 
 ; _LogoDir: fully-normalized absolute path avoids any '..' traversal that
 ; TraySetIcon may refuse to resolve on some Windows configurations.
-global _LogoDir := _StaticDir . "\img\logo"
+global _LogoDir := _ImgDir . "\logo"
 
 ; Tray icon paths are deliberately NOT part of ScriptInformation so that
 ; ReadScriptConfig() cannot override them from a user's [Script] section in
 ; ErgoptiPlus_Configuration.ini — historical configs still hold stale paths
-; pointing at the old static/ergopti_plus/windows/icons/ location and would
+; pointing at the old apps/ergoptia/src/windows/icons/ location and would
 ; otherwise silently break the tray icon after each project-level move
 global IconPath := _LogoDir . "\logo_simple.ico"
 global IconPathDisabled := _LogoDir . "\logo_simple_disabled.ico"
@@ -166,19 +182,38 @@ global IconPathDisabled := _LogoDir . "\logo_simple_disabled.ico"
 ; AutoHotkey icon (TRAY-05).
 TrayApplyStateIcon(false, IconPath)
 
+; The name and icon Windows shows for the application's notifications, before
+; the first one (platform/system/app_identity.ahk). A failure is logged: the
+; notification still shows, under the executable's name. An isolated profile
+; leaves the user's registry alone, as it does the login shortcut.
+if (_AppIdentityProcessError != "")
+	LoggerError("Boot", "The application identity of this process was refused: {1}. Windows names its notifications after the executable.",
+		_AppIdentityProcessError)
+_DriverRegisterIdentity() {
+	try {
+		if AppIdentity_RegisterDriver(IconPath)
+			LoggerInfo("Boot", "Application identity '{1}' registered with its name and icon.", AppIdentity_Id())
+	} catch as _AppIdentityErr {
+		LoggerError("Boot", "The application identity could not be registered: {1}. Windows names the notifications after the executable.",
+			_AppIdentityErr.Message)
+	}
+}
+if (_DriverStartupSmokeDir != "")
+	LoggerInfo("Boot", "Isolated profile: the application identity is not registered.")
+else
+	ReloadTakeOver_Own(_DriverRegisterIdentity)
+
 ; Auto-create driver and shared subfolders under _ConfigDir on first launch.
 ; autohotkey/ holds driver-specific files; hotstrings/ holds the shared TOML
 ; files so a Mac+PC setup can keep both side by side without name collision.
-try DirCreate(_ConfigDir . _AhkSubDir)
+try FSEnsureDirectoryStrict(_ConfigDir . _AhkSubDir)
 catch as _SubDirErr
 	LoggerError("Boot", "Configuration subfolder '{1}' could not be created: {2}.", _ConfigDir . _AhkSubDir, _SubDirErr.Message)
-try DirCreate(_ConfigDir . "hotstrings")
+try FSEnsureDirectoryStrict(_ConfigDir . "hotstrings")
 catch as _SubDirErr
 	LoggerError("Boot", "Configuration subfolder '{1}' could not be created: {2}.", _ConfigDir . "hotstrings", _SubDirErr.Message)
 ; Bootstrap an empty personal_hotstrings.toml if it does not exist yet so the
 ; user always has a file to open rather than a confusing error.
 _PersonalTomlBootstrap := _ConfigDir . "hotstrings\personal_hotstrings.toml"
-if !FileExist(_PersonalTomlBootstrap)
-		try FileAppend("", _PersonalTomlBootstrap)
-		catch as _PersonalTomlErr
-				LoggerError("Boot", "Personal hotstrings file '{1}' could not be created: {2}.", _PersonalTomlBootstrap, _PersonalTomlErr.Message)
+if !FileExist(_PersonalTomlBootstrap) && !FSWrite(_PersonalTomlBootstrap, "")
+		LoggerError("Boot", "Personal hotstrings file '{1}' could not be created.", _PersonalTomlBootstrap)

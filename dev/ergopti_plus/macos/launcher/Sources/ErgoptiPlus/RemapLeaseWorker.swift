@@ -67,7 +67,7 @@ let kCanonicalKarabinerCLIPath =
 /// root-owned runtime directory the owned installer publishes, never in the
 /// user-writable application bundle.
 let kOwnedKarabinerCLIPath =
-	"/Library/Application Support/ErgoptiPlus/Runtime/bin/ergoptiplus_remap_cli"
+	"/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime/bin/ergoptia_remap_cli"
 
 /// The Karabiner runtime a lease writes its variables through. A lease is bound
 /// to exactly one runtime for its whole life: the Lua side selects it once per

@@ -24,7 +24,12 @@
 ;    it again, a window that cannot open stops the run and its report opens in
 ;    the one-click dialog, and each step but the input probes raises it;
 ; 7. a run its driver died under is told once at the next start, with its
-;    step, its cause and its folder; the input probes' window can be skipped.
+;    step, its cause and its folder; the input probes' window can be skipped;
+; 8. the run's aggregate (maintainer, 2026-12-21): report.json holds every
+;    result document the session wrote, in order, with its title, points and
+;    report lines, and report.txt the text « Copier le rapport » copies; the
+;    window's end names report.json and each step's lines, and « Afficher dans
+;    l'Explorateur » selects report.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -71,7 +76,7 @@ _TFR_Report() {
 }
 
 ; Waits up to TimeoutMs for a condition, letting the session's timers run.
-_TFR_WaitUntil(Condition, TimeoutMs := 3000) {
+_TFR_WaitUntil(Condition, TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	Started := A_TickCount
 	while !Condition.Call() && (A_TickCount - Started < TimeoutMs)
 		Sleep(20)
@@ -321,7 +326,7 @@ _TFR_JoinCodes(Codes) {
 ; fresh recording window unless Box.ReopenOk is false.
 _TFR_Progress(Box, CopyOk := true, IssueOk := true) {
 	Effects := Map(
-		"open_folder", (Dir) => (Box.Opened.Push(Dir), true),
+		"open_folder", (Dir, File) => (Box.Opened.Push(Dir . (File == "" ? "" : "|" . File)), true),
 		"copy", (Text) => (Box.Copies.Push(Text), CopyOk),
 		"issue", (Line, Text) => (Box.Issues.Push(Line . "|" . Text), IssueOk))
 	Progress := 0
@@ -492,7 +497,7 @@ _TFR_RaisesEachStep() {
 	Deps := Map("session", () => Fake, "notify", (Text) => 0, "busy", (Text) => 0,
 		"window", (Progress) => (Owner.Value := Progress, Progress.Bind(_TFR_Window(_TFR_Box())), true),
 		"front", () => (Fronts.Count += 1, true), "show", (Title, Text) => 0, "ask", (*) => 0,
-		"effects", Map("open_folder", (Dir) => true, "copy", (Text) => true, "issue", (Line, Text) => true))
+		"effects", Map("open_folder", (Dir, File) => true, "copy", (Text) => true, "issue", (Line, Text) => true))
 	try {
 		AssertTrue(FieldReport_Command(Deps))
 		Fake.Observer["step_started"].Call(1, Run["steps"][1])
@@ -595,7 +600,8 @@ Test("field report: the progress window is a WebViewHost that tells its owner on
 	_TFR_WindowHost)
 
 _TFR_Command() {
-	Box := {Refusals: [], Notes: [], Shown: [], Windows: 0, Fronts: 0, Owner: 0, RefuseWindow: false, Cancelled: 0}
+	Box := {Refusals: [], Notes: [], Shown: [], Windows: 0, Fronts: 0, Owner: 0, RefuseWindow: false, Cancelled: 0,
+		Saved: [], Opened: []}
 	Fake := {Observer: 0}
 	Run := Map("request_id", "app-1", "dir", "C:\fr\results\app-1",
 		"steps", [Map("id", "field_network", "check", "network")], "not_run", [])
@@ -609,7 +615,10 @@ _TFR_Command() {
 		"window", (Owner) => (Box.Windows += 1, Box.Owner := Owner, !Box.RefuseWindow),
 		"front", () => (Box.Fronts += 1, !Box.RefuseWindow),
 		"show", (Title, Text) => Box.Shown.Push(Title . "|" . Text),
-		"effects", Map("open_folder", (Dir) => true, "copy", (Text) => true, "issue", (Line, Text) => true))
+		"save", (Session, Summary, Text, Details) => (Box.Saved.Push({Session: Session, Text: Text, Details: Details}),
+			Summary["dir"] . "\report.json"),
+		"effects", Map("open_folder", (Dir, File) => (Box.Opened.Push(File), true), "copy", (Text) => true,
+			"issue", (Line, Text) => true))
 	try {
 		AssertTrue(FieldReport_Command(Deps), "the run starts")
 		AssertEqual(1, Box.Windows, "the progress window opens")
@@ -623,6 +632,13 @@ _TFR_Command() {
 		Fake.Observer["finished"].Call(Map("request_id", "app-1", "interrupted", false), Run["dir"])
 		AssertTrue(InStr(Box.Owner.Text, "C:\fr\results\app-1") > 0, "the report names its folder")
 		AssertEqual("C:\fr\results\app-1", Box.Owner.Summary["dir"])
+		AssertEqual(1, Box.Saved.Length, "the run's aggregate is saved once at its end")
+		AssertTrue(Box.Saved[1].Session == Fake, "through the run's own session")
+		AssertEqual(Box.Owner.Text, Box.Saved[1].Text, "report.txt is the text the window copies")
+		AssertEqual(1, Box.Saved[1].Details["field_network"].Length, "with each step's report lines")
+		AssertEqual("C:\fr\results\app-1\report.json", Box.Owner.Summary["report_file"])
+		Box.Owner.OnAction("open_folder")
+		AssertEqual("C:\fr\results\app-1\report.json", Box.Opened[1], "Explorer selects report.json")
 		AssertEqual(0, Box.Shown.Length, "the report stays in its window")
 		AssertEqual(0, Box.Cancelled, "no run was cancelled")
 		; Field report 2026-12-09: a run never goes on unseen
@@ -637,6 +653,152 @@ _TFR_Command() {
 }
 Test("field report: the command opens the progress window, and stops the run without one (field-report-window)",
 	_TFR_Command)
+
+
+
+
+
+; The run's aggregate: report.json, built from the files the session wrote,
+; holds every result document in order with its title, field points and report
+; lines; report.txt is the text the window copies.
+_TFR_Aggregate() {
+	Folder := _TFR_Folder()
+	Session := 0
+	Results := []
+	Ended := {Done: 0, Dir: ""}
+	Runners := Map(
+		"network", (Spec, Done) => Done.Call("pass", ["ok"], _TFR_Report()),
+		"composer", (Spec, Done) => Done.Call("fail", ["probe_fail"]))
+	try {
+		Session := _TFR_Session(Folder, Runners)
+		Run := Session.SubmitInApp(Map("step_recorded", (Index, Step, Result) => Results.Push(Result),
+			"finished", (Done, Dir) => (Ended.Done := Done, Ended.Dir := Dir)), &Reason)
+		Assert(IsObject(Run), "the in-app run starts")
+		Assert(_TFR_WaitUntil(() => IsObject(Ended.Done)), "the run ends")
+		Summary := FieldReport_Summary(Results, Run["not_run"], Run["steps"], Ended.Done, Ended.Dir,
+			Map("field_network", ["corporate_network"]))
+		Details := FieldReport_StepDetails(Summary, _TFR_Translate)
+		Text := FieldReport_Text(Summary, _TFR_Translate)
+		Spec := Session.Spec
+		Path := FieldReport_SaveAggregate(Summary, Text, Details, Spec, (Step) => "[" . Step["id"] . "]", 4242)
+		AssertEqual(Run["dir"] . "\" . Spec["report"]["json"], Path, "report.json lies beside the result files")
+		AssertEqual(Text . "`n", FSReadUtf8Exact(Run["dir"] . "\" . Spec["report"]["text"]),
+			"report.txt is the text the window copies")
+		Raw := FSReadUtf8Exact(Path)
+		Report := JsonParse(Raw)
+		for Key in Spec["report"]["keys"]
+			AssertTrue(Report.Has(Key), "report.json carries " . Key)
+		AssertFalse(Report.Has("cause"), "a finished run names no cause")
+		AssertContains(Raw, '"interrupted":false', "JSON false stays false")
+		AssertContains(Raw, '"unfinished":[]', "an empty list stays a list")
+		AssertEqual("windows", Report["driver"])
+		AssertEqual("fail", Report["verdict"])
+		AssertEqual(Run["request_id"], Report["request_id"])
+		AssertEqual(2, Report["steps"].Length, "every step that ran, in order")
+		First := Report["steps"][1]
+		for Key in Spec["report"]["step_keys"]
+			AssertTrue(First.Has(Key), "a step carries " . Key)
+		AssertEqual("01_field_network.json", First["file"])
+		AssertEqual("[field_network]", First["title"])
+		AssertEqual("corporate_network", First["points"][1])
+		OnDisk := JsonParse(FSReadUtf8Exact(Run["dir"] . "\01_field_network.json"))
+		for Key, Value in OnDisk
+			AssertTrue(First["result"].Has(Key), "the whole result document: " . Key)
+		AssertEqual(OnDisk["finished_at"], First["result"]["finished_at"])
+		AssertEqual("[OK] [field_check.step.probe]", First["details"][1], "the network row's own sentences")
+		Second := Report["steps"][2]
+		AssertEqual("02_field_composer.json", Second["file"])
+		AssertEqual("fail", Second["result"]["verdict"])
+		AssertEqual("probe_fail", Second["result"]["codes"][1])
+		AssertEqual("probe_fail", Second["details"][1], "a failed step says why")
+		AssertEqual("driver_reload", Report["not_run"][1]["step"])
+		AssertEqual("needs_collector", Report["not_run"][1]["reason"])
+		AssertEqual("[driver_reload]", Report["not_run"][1]["title"])
+	} finally {
+		if IsObject(Session)
+			try Session.Stop()
+		try DirDelete(Folder, true)
+	}
+}
+Test("field report: the run's aggregate holds every step's result, title and lines (field-report-aggregate)",
+	_TFR_Aggregate)
+
+; A cancelled run's aggregate names its cause and the steps without a result;
+; a folder without its accepted file is refused, never half-written.
+_TFR_AggregateInterrupted() {
+	Folder := _TFR_Folder()
+	Session := 0
+	Ended := {Done: 0, Dir: ""}
+	; The network check never answers: the run waits on it
+	Runners := Map("network", (Spec, Done) => true, "composer", (Spec, Done) => Done.Call("pass", []))
+	try {
+		Session := _TFR_Session(Folder, Runners)
+		Run := Session.SubmitInApp(Map("finished", (Done, Dir) => (Ended.Done := Done, Ended.Dir := Dir)), &Reason)
+		AssertTrue(Session.CancelInApp(), "the person cancels the run")
+		Summary := FieldReport_Summary([], Run["not_run"], Run["steps"], Ended.Done, Ended.Dir, Map())
+		Path := FieldReport_SaveAggregate(Summary, "the report", Map(), Session.Spec, (Step) => "", 4242)
+		Report := JsonParse(FSReadUtf8Exact(Path))
+		AssertEqual("interrupted", Report["verdict"])
+		AssertEqual("cancelled", Report["cause"]["kind"], "the done marker's cause")
+		AssertEqual("field_network", Report["cause"]["step"])
+		AssertEqual(0, Report["steps"].Length)
+		AssertEqual(2, Report["unfinished"].Length, "the accepted steps without a result")
+		AssertEqual("field_network", Report["unfinished"][1])
+		AssertEqual("field_composer", Report["unfinished"][2])
+		AssertEqual("driver_reload", Report["not_run"][1]["title"], "a step without a title reads as its id")
+		Missing := FieldReport_Summary([], [], [], Ended.Done, Folder . "\no_run", Map())
+		DirCreate(Folder . "\no_run")
+		AssertThrows(() => FieldReport_SaveAggregate(Missing, "x", Map(), Session.Spec, (Step) => "", 4242),
+			"a folder without its accepted file is refused")
+		AssertFalse(FileExist(Folder . "\no_run\" . Session.Spec["report"]["json"]), "and nothing is written")
+	} finally {
+		if IsObject(Session)
+			try Session.Stop()
+		try DirDelete(Folder, true)
+	}
+}
+Test("field report: a cancelled run's aggregate names its cause and unfinished steps (field-report-aggregate)",
+	_TFR_AggregateInterrupted)
+
+; The window's end names report.json and each step's lines; « Afficher dans
+; l'Explorateur » selects report.json, « Copier le rapport » copies the text
+; saved as report.txt.
+_TFR_DoneNamesWhy() {
+	Box := _TFR_Box()
+	Progress := _TFR_Progress(Box)
+	Progress.Attach(_TFR_ProgressRun())
+	Progress.OnReady()
+	Summary := _TFR_ProgressSummary()
+	Summary["details"] := Map("field_composer", ["[X] probe : fail", 'a "quoted" line'])
+	Summary["report_file"] := "C:\fr\results\app-1\report.json"
+	Progress.Finished(Summary, "the report")
+	Done := JsonParse(Box.Pushed[Box.Pushed.Length])
+	AssertEqual("done", Done["type"])
+	AssertEqual("C:\fr\results\app-1\report.json", Done["report_file"])
+	AssertEqual(2, Done["details"]["field_composer"].Length, "each step's report lines reach the window")
+	AssertEqual('a "quoted" line', Done["details"]["field_composer"][2])
+	Progress.OnAction("open_folder")
+	AssertEqual("C:\fr\results\app-1|C:\fr\results\app-1\report.json", Box.Opened[1],
+		"Explorer selects report.json")
+	Progress.OnAction("copy")
+	AssertEqual("the report", Box.Copies[1])
+	Plain := _TFR_Box()
+	PlainProgress := _TFR_Progress(Plain)
+	PlainProgress.Attach(_TFR_ProgressRun())
+	PlainProgress.OnReady()
+	PlainProgress.Finished(_TFR_ProgressSummary(), "the report")
+	Bare := JsonParse(Plain.Pushed[Plain.Pushed.Length])
+	AssertEqual("", Bare["report_file"], "an aggregate that could not be saved is named as none")
+	AssertTrue(Bare["details"] is Map, "and the window still gets the lines it has")
+	PlainProgress.OnAction("open_folder")
+	AssertEqual("C:\fr\results\app-1", Plain.Opened[1], "then Explorer opens the folder")
+	Deps := _FieldReport_DefaultDeps()
+	AssertTrue(Deps["save"] == _FieldReport_SaveRun, "the run's end saves its aggregate")
+	AssertTrue(Deps["effects"]["open_folder"] == _FieldReport_OpenFolder, "the folder opens through Explorer")
+	AssertTrue(Deps["effects"]["copy"] == CB_Write, "the report text goes to the clipboard")
+}
+Test("field report: the window's end names report.json and each step's lines (field-report-aggregate)",
+	_TFR_DoneNamesWhy)
 
 
 

@@ -359,6 +359,8 @@ end
 --- @param on_chunk    function|nil Streaming callback: fn(task, stdout_chunk, stderr_chunk).
 ---        When nil, total terminal stdout plus stderr is capped at 4 MiB before
 ---        consumer delivery. Potentially unbounded producers must use streaming.
+---        So must a child that lives on its standard input: Hammerspoon closes
+---        the input of a non-streaming task at its launch.
 --- @param environment table|nil Explicit child values, copied and verified without
 ---   modifying the Hammerspoon environment or admitting launcher-only authority.
 --- @param private boolean|nil Uses payload-free native task logging.
@@ -573,6 +575,13 @@ function M.spawn(executable, args, on_done, on_chunk, environment, private, owne
 		end
 		if type(data) ~= "string" or data == "" then
 			Logger.error(LOG, "spawn.set_input(): input must be a non-empty string for %s.", tostring(executable))
+			return false
+		end
+		-- libtask.m closes the input of a non-streaming task at its launch, or once
+		-- the input queued before it is written: nothing written later is ever read.
+		if type(on_chunk) ~= "function" and _lifecycle ~= "prepared" then
+			Logger.error(LOG, "spawn.set_input(): %s has no streaming callback, so its input closed at its launch.",
+				tostring(executable))
 			return false
 		end
 		local ok, result = pcall(function() return _task:setInput(data) end)
@@ -903,6 +912,20 @@ function M.open(target, on_done)
 		invoke_guarded("open.launch_failed", on_done, false)
 	end
 	return started, handle
+end
+
+--- Shows a file selected in its Finder window (open -R), without blocking.
+--- @param path string Absolute path of the file, passed as an argv entry.
+--- @param on_done function|nil Optional fn(ok) called with true on exit code 0.
+--- @return boolean started True when the subprocess was started.
+--- @return table|nil handle Exact lifecycle handle; nil only before construction.
+function M.reveal(path, on_done)
+	if type(path) ~= "string" or path:sub(1, 1) ~= "/" then
+		Logger.error(LOG, "reveal(): path must be absolute — nothing shown.")
+		invoke_guarded("reveal.reject", on_done, false)
+		return false, nil
+	end
+	return M.run(OPEN_BIN, { "-R", path }, function(ok) invoke_guarded("reveal.done", on_done, ok) end)
 end
 
 --- Runs an AppleScript without blocking, reporting its result to a callback.

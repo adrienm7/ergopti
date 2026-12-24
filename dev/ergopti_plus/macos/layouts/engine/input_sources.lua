@@ -768,7 +768,8 @@ end
 -- is known to work reliably on macOS 12–15.
 --
 -- argv: mode ("enable" with the .keylayout path, "disable" with the
--- KeyboardLayout Name), target, and the global deadline in seconds.
+-- KeyboardLayout Name, "disable_prefix" with the start every removed
+-- KeyboardLayout Name shares), target, and the global deadline in seconds.
 -- The entry format matches macOS built-in layouts (e.g. French):
 --   InputSourceKind     → "Keyboard Layout"
 --   KeyboardLayout ID   → integer id= from the .keylayout XML (no Bundle ID needed)
@@ -780,6 +781,9 @@ import subprocess, sys, plistlib, re, os, signal, time
 
 DOMAIN        = "com.apple.HIToolbox"
 KEY           = "AppleEnabledInputSources"
+# By its absolute path: a defaults that a user's PATH puts first must never
+# read or rewrite the enabled list (field report 2026-12-20).
+DEFAULTS      = "/usr/bin/defaults"
 MODE          = sys.argv[1]
 TARGET        = sys.argv[2]
 CHILD_TIMEOUT = float(sys.argv[3])
@@ -844,13 +848,13 @@ if MODE == "enable":
         INTERNAL_NAME = n.group(1)
     except Exception as e:
         print("PARSE_ERR:" + str(e)); sys.exit(1)
-elif MODE == "disable":
+elif MODE in ("disable", "disable_prefix"):
     INTERNAL_NAME = TARGET
 else:
     print("ARG_ERR:unknown mode " + MODE); sys.exit(2)
 
 try:
-    raw = run_child(["defaults", "export", DOMAIN, "-"], capture_stdout=True)
+    raw = run_child([DEFAULTS, "export", DOMAIN, "-"], capture_stdout=True)
     prefs = plistlib.loads(raw)
 except Exception as e:
     print("READ_ERR:" + str(e)); sys.exit(1)
@@ -875,6 +879,11 @@ if MODE == "enable":
         "KeyboardLayout ID":   kl_id,
         "KeyboardLayout Name": INTERNAL_NAME,
     })
+elif MODE == "disable_prefix":
+    kept = [s for s in sources if not s.get("KeyboardLayout Name", "").startswith(INTERNAL_NAME)]
+    if len(kept) == len(sources):
+        print("ABSENT"); sys.exit(0)
+    sources = kept
 else:
     kept = [s for s in sources if s.get("KeyboardLayout Name", "") != INTERNAL_NAME]
     if len(kept) == len(sources):
@@ -889,7 +898,7 @@ with tempfile.NamedTemporaryFile(suffix=".plist", delete=False) as f:
     tmp = f.name
 
 try:
-    run_child(["defaults", "import", DOMAIN, tmp])
+    run_child([DEFAULTS, "import", DOMAIN, tmp])
 finally:
     os.unlink(tmp)
 
@@ -897,14 +906,15 @@ print("OK")
 ]]
 
 --- Runs ENABLED_LIST_SCRIPT under the one deadline-bounded mutation owner.
---- @param mode string "enable" or "disable".
---- @param target string The .keylayout path (enable) or KeyboardLayout Name (disable).
+--- @param mode string "enable", "disable" or "disable_prefix".
+--- @param target string The .keylayout path (enable), KeyboardLayout Name (disable) or its prefix (disable_prefix).
 --- @param display string Name used in log messages.
 --- @param accepted table Outputs that mean success, e.g. { OK = true }.
 --- @param on_done function|nil fn(ok, output, reason).
 --- @return boolean accepted True only when the child start commits.
 local function edit_enabled_list_async(mode, target, display, accepted, on_done)
 	local label = mode == "enable" and "enable_source" or "disable_source"
+	local verb = mode == "enable" and "enabled" or "disabled"
 	local nested_timeout = math.max(1, INPUT_SOURCE_OPERATION_TIMEOUT_SEC - 1)
 	-- Only an interpreter this Mac runs natively: none starts nothing and
 	-- offers the install (hardening-h-no-rosetta).
@@ -920,12 +930,12 @@ local function edit_enabled_list_async(mode, target, display, accepted, on_done)
 			local out_text = tostring(out or ""):gsub("[\r\n]+$", "")
 			if process_ok == true and accepted[out_text] then
 				invalidate_active_layouts_cache()
-				Logger.success(LOG, "Input source '%s' %sd (%s).", display, mode, out_text)
+				Logger.success(LOG, "Input source '%s' %s (%s).", display, verb, out_text)
 				invoke_mutation_done(label .. ".done", on_done, true, out_text, nil)
 				return
 			end
 			local failure_reason = reason or "invalid_output"
-			Logger.warn(LOG, "Failed to %s '%s' — reason=%s.", mode, display, failure_reason)
+			Logger.warn(LOG, "Input source '%s' not %s — reason=%s.", display, verb, failure_reason)
 			invoke_mutation_done(label .. ".done", on_done, false, out_text, failure_reason)
 		end)
 end
@@ -1255,6 +1265,20 @@ local function disable_keylayout_source_async(keyboard_name, label, on_done)
 	return edit_enabled_list_async("disable", keyboard_name, display, { OK = true, ABSENT = true }, on_done)
 end
 
+--- Removes from the user's enabled input sources every keyboard layout whose
+--- KeyboardLayout Name starts with a prefix. None listed is already removed.
+--- @param prefix string Start of the KeyboardLayout Names to remove.
+--- @param label string Human-readable label used in log messages.
+--- @param on_done function|nil fn(ok, output, reason).
+--- @return boolean accepted True only when the child start commits.
+local function disable_keylayout_prefix_async(prefix, label, on_done)
+	if type(prefix) ~= "string" or prefix == "" then
+		invoke_mutation_done("disable_source.reject", on_done, false, nil, "invalid_prefix")
+		return false
+	end
+	return edit_enabled_list_async("disable_prefix", prefix, label, { OK = true, ABSENT = true }, on_done)
+end
+
 --- Whether the text-input system has a keyboard layout turned on right now, by
 --- its KeyboardLayout Name: a loose layout is listed under that name and as
 --- org.unknown.keylayout.<name>, an Ergopti bundle layout under its display.
@@ -1473,6 +1497,7 @@ return {
 	confirm_enabled_async         = confirm_enabled_async,
 	read_sources_state_async      = read_sources_state_async,
 	disable_keylayout_source_async = disable_keylayout_source_async,
+	disable_keylayout_prefix_async = disable_keylayout_prefix_async,
 	is_legacy_ergopti_id          = is_legacy_ergopti_id,
 	migrate_legacy_id             = migrate_legacy_id,
 	upgrade_active_list_async     = upgrade_active_list_async,

@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/hotstrings/engine/catalogue/test_linux_loader_delegates_toml_codec.lua
+--- apps/ergoptia/src/linux/tests/unit/hotstrings/engine/catalogue/test_linux_loader_delegates_toml_codec.lua
 
 --- ==============================================================================
 --- MODULE: Linux TOML Loader Delegation Guard

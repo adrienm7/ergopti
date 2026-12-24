@@ -12,20 +12,19 @@
  */
 
 :root {
-	--bg: var(--theme-grey-1e1e1e);
-	--bg-alt: var(--theme-hue-262629);
-	--bg-head: var(--theme-hue-2d2d30);
-	--row-hover: var(--theme-hue-2f3137);
-	--row-sel: var(--theme-hue-094771);
-	--row-sel-border: var(--theme-hue-1f6feb);
-	--text: var(--theme-hue-d4d4d6);
-	/* 5.2:1 on the header and alternate rows (WCAG 1.4.3). */
-	--text-dim: var(--theme-hue-c4c4ca);
-	--border: var(--theme-hue-3a3a3d);
-	--accent: var(--theme-hue-4ea1ff);
-	--installed: var(--theme-hue-3fb950);
-	--chip-chat: var(--theme-hue-2d4a63);
-	--chip-completion: var(--theme-hue-4a3a2d);
+	--bg: var(--scale-canvas);
+	--bg-alt: var(--scale-panel);
+	--bg-head: var(--scale-head);
+	--row-hover: var(--scale-row-hover);
+	--row-sel: var(--scale-accent-soft);
+	--row-sel-border: var(--scale-blue-series);
+	--text: var(--scale-text);
+	--text-dim: var(--scale-muted);
+	--border: var(--scale-card-edge);
+	--accent: var(--scale-blue-title);
+	--installed: var(--scale-green-title);
+	--chip-chat: var(--scale-blue-deep);
+	--chip-completion: var(--scale-orange-deep);
 }
 
 * {
@@ -37,7 +36,6 @@ body {
 	background: var(--bg);
 	color: var(--text);
 	font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
-	font-size: 13px;
 	height: 100%;
 	margin: 0;
 	-webkit-font-smoothing: antialiased;
@@ -46,42 +44,45 @@ body {
 body {
 	display: flex;
 	flex-direction: column;
+	/* The 13 px text sits on the body only: the root keeps the browser
+	   size, which every rem of the app windows is written against. */
+	font-size: 0.8125rem;
 }
 
 /* ===== Toolbar ===== */
-#toolbar {
+.toolbar {
 	align-items: center;
 	background: var(--bg-alt);
-	border-bottom: 1px solid var(--border);
+	border-bottom: 0.0625rem solid var(--border);
 	display: flex;
 	flex: 0 0 auto;
-	gap: 12px;
-	padding: 10px 14px;
+	gap: 0.75rem;
+	padding: 0.625rem 0.875rem;
 }
 
-#search {
+.search {
 	background: var(--bg);
-	border: 1px solid var(--border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.375rem;
 	color: var(--text);
 	flex: 1 1 auto;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	outline: none;
-	padding: 7px 11px;
+	padding: 0.4375rem 0.6875rem;
 }
 
-#search:focus {
+.search:focus {
 	border-color: var(--accent);
 }
 
-#count {
+.count {
 	color: var(--text-dim);
-	font-size: 12px;
+	font-size: 0.75rem;
 	white-space: nowrap;
 }
 
 /* ===== Table ===== */
-#table-wrap {
+.table-wrap {
 	flex: 1 1 auto;
 	overflow: auto;
 	position: relative;
@@ -92,10 +93,10 @@ body {
    44 px sort button ran over « Disque »: the table keeps the name column's
    minimum and scrolls sideways in #table-wrap instead. */
 table {
-	--col-current-width: 64px;
-	--col-status-width: 140px;
-	--col-actions-width: 230px;
-	--col-num-width: 88px;
+	--col-current-width: 4rem;
+	--col-status-width: 8.75rem;
+	--col-actions-width: 14.375rem;
+	--col-num-width: 5.5rem;
 	--col-name-min-width: 10em;
 	border-collapse: collapse;
 	min-inline-size: calc(
@@ -108,16 +109,16 @@ table {
 
 thead th {
 	background: var(--bg-head);
-	border-bottom: 1px solid var(--border);
+	border-bottom: 0.0625rem solid var(--border);
 	color: var(--text-dim);
 	cursor: pointer;
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 600;
-	letter-spacing: 0.4px;
+	letter-spacing: 0.025rem;
 	/* A column's name wraps under a wider spacing instead of running into
 	   the next column's. */
 	overflow-wrap: anywhere;
-	padding: 9px 10px;
+	padding: 0.5625rem 0.625rem;
 	position: sticky;
 	text-align: start;
 	text-transform: uppercase;
@@ -159,9 +160,9 @@ thead th.sorted-desc::after {
 /* A model's name, family or size wraps in its fixed column rather than being
    cut: larger text or wider spacing must not hide it (WCAG 1.4.12). */
 tbody td {
-	border-bottom: 1px solid var(--theme-hue-2a2a2d);
+	border-bottom: 0.0625rem solid var(--scale-separator);
 	overflow-wrap: anywhere;
-	padding: 8px 10px;
+	padding: 0.5rem 0.625rem;
 }
 
 tbody td.num {
@@ -184,21 +185,21 @@ tbody tr:hover {
 
 tbody tr.selected {
 	background: var(--row-sel);
-	box-shadow: inset 2px 0 0 var(--row-sel-border);
+	box-shadow: inset 0.125rem 0 0 var(--row-sel-border);
 }
 
-/* The dim text is 3.7:1 on the selection's blue; a lighter grey keeps 4.5:1
-   (WCAG 1.4.3). */
+/* The dim text is too dark on the selection's blue; a lighter grey keeps 7:1
+   (WCAG 1.4.6). */
 tbody tr.selected td.num,
 tbody tr.selected .sub {
-	color: var(--theme-hue-d0d0d4);
+	color: var(--scale-text);
 }
 
 tbody tr.active .name-cell::after {
 	color: var(--accent);
 	content: '●';
-	font-size: 10px;
-	margin-inline-start: 7px;
+	font-size: 0.625rem;
+	margin-inline-start: 0.4375rem;
 	vertical-align: middle;
 }
 
@@ -215,36 +216,36 @@ tbody tr.active .name-cell::after {
 }
 
 .dot {
-	background: var(--theme-grey-555);
+	background: var(--scale-border);
 	border-radius: 50%;
 	display: inline-block;
-	height: 9px;
+	height: 0.5625rem;
 	vertical-align: baseline;
-	width: 9px;
+	width: 0.5625rem;
 }
 
 .dot.on {
 	background: var(--installed);
-	box-shadow: 0 0 5px rgba(63, 185, 80, 0.6);
+	box-shadow: 0 0 0.3125rem rgba(var(--scale-green-series-rgb), 0.6);
 }
 
 .chip {
 	background: var(--chip-chat);
-	border-radius: 10px;
-	color: var(--theme-hue-cfe3f5);
+	border-radius: 0.625rem;
+	color: var(--scale-on-accent-fill);
 	display: inline-block;
-	font-size: 11px;
-	padding: 2px 8px;
+	font-size: 0.6875rem;
+	padding: 0.125rem 0.5rem;
 }
 
 .chip.completion {
 	background: var(--chip-completion);
-	color: var(--theme-hue-f0dcc0);
+	color: var(--scale-on-accent-fill);
 }
 
 .src-link {
 	color: var(--text-dim);
-	font-size: 14px;
+	font-size: 0.875rem;
 	text-decoration: none;
 }
 
@@ -252,86 +253,88 @@ tbody tr.active .name-cell::after {
 	color: var(--accent);
 }
 
-#empty {
+.empty {
 	color: var(--text-dim);
-	font-size: 13px;
-	padding: 28px 14px;
+	font-size: 0.8125rem;
+	padding: 1.75rem 0.875rem;
 	text-align: center;
 }
 
 /* ===== Footer ===== */
-#footer {
+.footer {
 	align-items: center;
 	background: var(--bg-alt);
-	border-top: 1px solid var(--border);
+	border-top: 0.0625rem solid var(--border);
 	display: flex;
 	flex: 0 0 auto;
-	gap: 12px;
+	gap: 0.75rem;
 	justify-content: space-between;
-	padding: 10px 14px;
+	padding: 0.625rem 0.875rem;
 }
 
-#hint {
+.hint {
 	color: var(--text-dim);
-	font-size: 12px;
+	font-size: 0.75rem;
 	margin: 0;
 }
 
 /* The paragraphs and lists keep the box the plain blocks had. */
-#current,
-#empty {
+.current,
+.empty {
 	margin: 0;
 }
 
-#btn-use {
-	background: var(--accent);
+.btn-use {
+	/* White on the deep accent, 7:1, as every primary button of the app. */
+	background: var(--scale-accent-fill);
 	border: none;
-	border-radius: 6px;
-	/* Black on the light blue holds 7:1 (WCAG 1.4.6); the dark navy was 5.9:1. */
-	color: var(--theme-black);
+	border-radius: 0.375rem;
+	color: var(--scale-on-accent-fill);
 	cursor: pointer;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 600;
-	padding: 8px 18px;
+	padding: 0.5rem 1.125rem;
 }
 
-#btn-use:disabled {
-	background: var(--theme-hue-3a3a3d);
+.btn-use:disabled {
+	background: var(--scale-card-edge);
 	color: var(--text-dim);
 	cursor: default;
 }
 
 /* ===== Selector additions ===== */
-#backend-filter {
+.backend-filter,
+.provider-select,
+.add-input {
 	background: var(--bg);
-	border: 1px solid var(--border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.375rem;
 	color: var(--text);
-	font-size: 13px;
-	padding: 6px 8px;
+	font-size: 0.8125rem;
+	padding: 0.375rem 0.5rem;
 }
 
-#backend-filter-label {
+.backend-filter-label {
 	color: var(--text-dim);
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
-#current {
+.current {
 	background: var(--bg-alt);
-	border-bottom: 1px solid var(--border);
+	border-bottom: 0.0625rem solid var(--border);
 	color: var(--text);
 	flex: 0 0 auto;
 	font-weight: 600;
-	padding: 8px 14px;
+	padding: 0.5rem 0.875rem;
 }
 
 tbody tr.group > td {
 	background: var(--bg-head);
 	border-bottom: 0;
 	color: var(--text);
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 700;
-	padding: 8px 10px;
+	padding: 0.5rem 0.625rem;
 	text-align: start;
 }
 
@@ -348,8 +351,8 @@ tbody tr.group .group-add {
 	display: flex;
 	flex-wrap: wrap;
 	font-weight: 400;
-	gap: 6px;
-	margin: 4px 0 0;
+	gap: 0.375rem;
+	margin: 0.25rem 0 0;
 }
 
 /* A field's shown label, its field on the same line when it fits. */
@@ -357,7 +360,7 @@ tbody tr.group .add-label {
 	align-items: center;
 	display: inline-flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 tbody tr.group .group-tools:empty,
@@ -376,12 +379,12 @@ tbody tr.group .group-heading {
 tbody tr.group .group-toggle {
 	background: none;
 	border: 0;
-	border-radius: 4px;
+	border-radius: 0.25rem;
 	color: inherit;
 	display: inline-block;
 	font: inherit;
 	font-weight: 600;
-	padding: 2px 4px;
+	padding: 0.125rem 0.25rem;
 	text-align: start;
 }
 
@@ -397,11 +400,11 @@ tbody tr.group small {
 tbody tr.group.section > td {
 	background: var(--bg-alt);
 	font-weight: 400;
-	padding: 5px 10px 5px 24px;
+	padding: 0.3125rem 0.625rem 0.3125rem 1.5rem;
 }
 
 tbody tr.group .group-toggle:focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 0.125rem solid var(--accent);
 	outline-offset: 0;
 }
 
@@ -419,19 +422,18 @@ tbody tr.group .group-count,
 tbody tr.group .group-active {
 	color: var(--text-dim);
 	font-weight: 400;
-	margin-inline-start: 8px;
+	margin-inline-start: 0.5rem;
 }
 
-/* A lighter blue than the accent: 9.8:1 on the dark rows, where the accent
-   was 6.2:1 (WCAG 1.4.6). */
+/* The accent made to be read, 7:1 on the group rows (WCAG 1.4.6). */
 tbody tr.group .group-active {
-	color: var(--theme-hue-9ccaff);
+	color: var(--scale-accent);
 }
 
 /* The thin line between the local backends and the remote API. */
 tbody.group-separator td {
 	border-bottom: 0;
-	border-top: 1px solid var(--border);
+	border-top: 0.0625rem solid var(--border);
 	height: 0;
 	padding: 0;
 }
@@ -444,7 +446,7 @@ tbody tr.unavailable {
 tbody tr.group .reason {
 	color: var(--text-dim);
 	font-weight: 400;
-	margin-inline-start: 8px;
+	margin-inline-start: 0.5rem;
 }
 
 tbody tr.unavailable,
@@ -461,8 +463,6 @@ tbody tr.unavailable td.col-actions {
 	opacity: 1;
 }
 
-tbody tr:focus,
-button:focus-visible,
 /* The sort button reads as the header text it replaces. */
 thead .sort-btn {
 	background: none;
@@ -475,50 +475,52 @@ thead .sort-btn {
 	width: 100%;
 }
 
+/* Drawn inside: the scrolling table would clip a ring around a row. */
+tbody tr:focus-visible,
 thead .sort-btn:focus-visible,
-#backend-filter:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: -2px;
+.backend-filter:focus-visible {
+	outline: 0.125rem solid var(--accent);
+	outline-offset: -0.125rem;
 }
 
 .sub {
 	color: var(--text-dim);
 	display: block;
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 /* The active mark and the remote status are text: the lighter blue holds
    7.6:1 on every dark row (WCAG 1.4.6), where the accent was 4.9:1 to 6.2:1. */
 .mark.on {
-	color: var(--theme-hue-9ccaff);
+	color: var(--scale-accent);
 	font-weight: 700;
 }
 
 /* Near-black on the green: the light text read 1.4:1 (WCAG 1.4.3). */
 .chip.default {
-	background: var(--theme-green-dark);
-	color: var(--theme-grey-0b0b0b);
+	background: var(--scale-green-deep);
+	color: var(--scale-on-accent-fill);
 }
 
 .status.remote {
-	color: var(--theme-hue-9ccaff);
+	color: var(--scale-accent);
 }
 
 /* The selection's blue takes a paler one: 7.3:1 there. */
 tbody tr.selected .mark.on,
 tbody tr.selected .status.remote {
-	color: var(--theme-hue-cfe0ff);
+	color: var(--scale-blue-ink);
 }
 
 .act {
 	background: var(--bg-head);
-	border: 1px solid var(--border);
-	border-radius: 5px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.3125rem;
 	color: var(--text);
 	cursor: pointer;
-	font-size: 12px;
-	margin-inline-end: 4px;
-	padding: 3px 9px;
+	font-size: 0.75rem;
+	margin-inline-end: 0.25rem;
+	padding: 0.1875rem 0.5625rem;
 }
 
 .act:hover {
@@ -535,37 +537,36 @@ tbody tr.selected .status.remote {
 }
 
 .install-note {
-	color: var(--theme-hue-f87171);
-	font-size: 12px;
-	margin-inline-start: 8px;
+	color: var(--scale-red-ink);
+	font-size: 0.75rem;
+	margin-inline-start: 0.5rem;
 }
 
 .act.danger:hover {
-	border-color: var(--theme-danger);
-	color: var(--theme-hue-f87171);
+	border-color: var(--scale-red-series);
+	color: var(--scale-red-ink);
 }
 
 .act.link {
-	padding: 3px 7px;
+	padding: 0.1875rem 0.4375rem;
 }
 
-#footer-actions {
+.footer-actions {
 	display: flex;
-	gap: 8px;
+	gap: 0.5rem;
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
 
-#btn-disable,
-#btn-add-custom {
+.btn-disable {
 	background: var(--bg-head);
-	border: 1px solid var(--border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
 	color: var(--text);
 	cursor: pointer;
-	font-size: 13px;
-	padding: 8px 14px;
+	font-size: 0.8125rem;
+	padding: 0.5rem 0.875rem;
 }
 
 [hidden] {
@@ -581,17 +582,17 @@ tbody tr.selected .status.remote {
    The document grows with its content and scrolls instead, its toolbar
    wraps, and the column names scroll with the rows
    (tools/test/browser/app-windows-zoom). */
-@media (max-width: 400px), (max-height: 300px) {
+@media (max-width: 25em), (max-height: 18.75em) {
 	html,
 	body {
 		height: auto;
 		min-height: 100%;
 	}
-	#toolbar,
-	#footer {
+	.toolbar,
+	.footer {
 		flex-wrap: wrap;
 	}
-	#table-wrap {
+	.table-wrap {
 		flex: none;
 		overflow-y: visible;
 	}

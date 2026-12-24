@@ -19,22 +19,23 @@
 # a log-name prefix itself; tools/test/test-legacy-folder-names.cjs fails when
 # anything but the migration spells an old folder name.
 #
-# ONE FOLDER NAME (maintainer decision, 2026-11-03):
-# `Ergopti` on macOS and Windows, `ergopti` under every XDG base on Linux, no
-# "Plus" in any folder name. Each OS keeps its own convention for the purpose
-# folders:
-#   - macOS    ~/Library/Application Support/Ergopti/ (root: paths.toml,
+# ONE FOLDER NAME (maintainer decisions, 2026-11-03 and 2026-12-16):
+# every folder the application owns takes the application's name on the three
+# OS: the products manifest's app.file_stem on macOS and Windows, its lower case
+# app.folder under every XDG base on Linux, never a "Plus" form and never the
+# layout's name. Each OS keeps its own convention for the purpose folders:
+#   - macOS    ~/Library/Application Support/{app}/ (root: paths.toml,
 #              control/, managed runtimes, locks),
-#              ~/.config/ergopti/ (the default configuration folder, lower
+#              ~/.config/{xdg_app}/ (the default configuration folder, lower
 #              case like Linux XDG; maintainer decision, 2026-12-01),
-#              ~/Library/Logs/Ergopti/ (Console.app reads logs there) and
-#              ~/Library/Caches/Ergopti/ (the OS may purge caches).
-#   - Windows  %LOCALAPPDATA%\Ergopti\ (paths.toml, config\, logs\, cache\,
+#              ~/Library/Logs/{app}/ (Console.app reads logs there) and
+#              ~/Library/Caches/{app}/ (the OS may purge caches).
+#   - Windows  %LOCALAPPDATA%\{app}\ (paths.toml, config\, logs\, cache\,
 #              control\, bundle\, updater\, ollama\). The managed Ollama
 #              runtime folder keeps its own protected ACL, see [runtime.windows].
-#   - Linux    $XDG_CONFIG_HOME/ergopti, $XDG_STATE_HOME/ergopti (logs and
-#              state), $XDG_CACHE_HOME/ergopti, $XDG_DATA_HOME/ergopti and
-#              $XDG_RUNTIME_DIR/ergopti.
+#   - Linux    $XDG_CONFIG_HOME/{xdg_app}, $XDG_STATE_HOME/{xdg_app} (logs and
+#              state), $XDG_CACHE_HOME/{xdg_app}, $XDG_DATA_HOME/{xdg_app} and
+#              $XDG_RUNTIME_DIR/{xdg_app}.
 #
 # WHAT LIVES IN THE LOGS FOLDER:
 #   - the daily unified log     <files.unified_prefix>YYYY-MM-DD<files.extension>
@@ -62,10 +63,13 @@
 # ===============================
 
 [app]
-# The folder named after the application on macOS and Windows.
-folder_name = "Ergopti"
-# The same folder under every XDG base directory, lower case as XDG names are.
-linux_folder_name = "ergopti"
+# No literal here: "{app}" is the products manifest's app.file_stem and
+# "{xdg_app}" its app.folder (maintainer decision, 2026-12-16), resolved by
+# the app-dirs codegen and by every reader of this file, so a
+# product rename is the one manifest change. The codegen refuses a folder
+# that is not the file stem in lower case.
+folder_name_field = "file_stem"
+xdg_folder_name_field = "folder"
 
 # ================================
 # ================================
@@ -231,24 +235,29 @@ paths_file = ["{app}", "paths.toml"]
 # =====================================
 
 [runtime.windows]
-# The managed Ollama runtime folder inside the Ergopti root. ollama_managed_files.ps1
+# The managed Ollama runtime folder inside the application root. ollama_managed_files.ps1
 # creates it with a protected DACL (the user and SYSTEM only) and admits it only
 # below a direct LocalApplicationData child that grants no write, delete or
 # re-permission right to another principal, held open without DELETE sharing.
 managed_ollama_folder_name = "ollama"
 
 [owned_runtime.macos]
-# The owned Karabiner runtime (ADR 011) is compiled with this folder name: the
-# root-owned /Library/Application Support/<name>/ tree and the per-user
-# configuration home its core service reads (<support>/<name>/karabiner) are
-# spelled in the patched C++ sources and in the published runtime artifact.
-# Renaming it needs a new runtime build and artifact pin, so it is kept until
-# that rebuild (docs/tooling/one-folder-name-handoff.md).
-folder_name = "ErgoptiPlus"
+# The owned Karabiner runtime (ADR 011) is compiled with the application's own
+# folder name (manifest/products.json app.file_stem, maintainer decisions of
+# 2026-12-16; tools/codegen/codegen-app-dirs.cjs derives it, no literal here): its
+# root-owned system tree /Library/Application Support/<app>/ and its per-user
+# configuration home ~/Library/Application Support/<app>/<user_config_folder>
+# are spelled in the patched C++ sources and in the published runtime artifact,
+# so a change needs a new runtime build and artifact pin.
 # The per-user configuration home of that runtime, a child of
-# ~/Library/Application Support/<folder_name>. While folder_name is still the
-# old support folder, the macOS migration leaves this one entry where it is.
+# ~/Library/Application Support/<folder_name>.
 user_config_folder = "karabiner"
+# The system folders the earlier runtimes were compiled with are every former
+# application file stem (products.json app.former): the first install of the
+# rebuilt runtime boots out their jobs and removes these root-owned
+# /Library/Application Support/<name> trees, with their abandoned
+# .runtime-installer-<UUID> stages, in its one administrator shell
+# (OwnedRuntimeUninstall.formerRuntimeProgram). No list here (2026-12-17).
 
 # =====================================
 # =====================================
@@ -256,61 +265,50 @@ user_config_folder = "karabiner"
 # =====================================
 # =====================================
 
-# The folders of the builds before the single name, moved once at boot into the
-# new root by each driver's legacy folder migration. A move is a rename and
-# never overwrites: an empty destination folder is replaced, and an old entry
-# whose destination holds something is renamed into the backup folder of the
-# new root (<root>/<backup_folder>/<old path below its base>), so every old
-# folder empties, is removed, and the migration never runs twice. paths.toml is
-# rewritten only where it named an old default folder, and its previous text
-# is kept beside it with the backup suffix. Nothing else may spell these names
+# Every folder name the application used before (the products manifest's
+# app.former, newest first: formerFolders of the products resolver, both its
+# file_stem and its folder spelling) is moved once at boot into the current
+# folders by each driver's legacy folder migration, in every place "{app}" or
+# "{xdg_app}" names a folder above (maintainer decisions, 2026-12-16: a rename is
+# one manifest change, so no old name is listed here). Newest first, so a name
+# two old folders hold keeps the newer data and the older entry goes to the
+# backup folder. A move is a rename and never overwrites: an empty destination
+# folder is replaced, and an old entry whose destination holds something is
+# renamed into the backup folder of the new root (<root>/<backup_folder>/<old
+# path below its base>), so every old folder empties, is removed, and the
+# migration has nothing left to do. A refused move stops the boot with a
+# localized message (startup.folder_migration_failed). paths.toml is rewritten
+# only where it named an old default folder, and its previous text is kept
+# beside it with the backup suffix. A custom LogsDirPath whose last name is an
+# old folder name is the user's and is used as it is (decided by the agent,
+# 2026-12-16). Nothing else may spell an old folder
 # (tools/test/test-legacy-folder-names.cjs).
 [migration]
 backup_suffix = ".before-folder-migration"
 backup_folder = "before-folder-migration"
 
 [migration.macos]
-# Every entry of ~/Library/Application Support/<legacy_support_folder> moves
-# to the same entry of the support root (maintainer decision, 2026-12-14: one
-# user folder, never Ergopti and ErgoptiPlus side by side), and the emptied old
-# folder is removed. The one exception is the owned runtime's
-# user_config_folder while [owned_runtime.macos] still names this folder.
-legacy_support_folder = "ErgoptiPlus"
-# The old default configuration folder, relative to HOME.
-legacy_config = [".config", "ergopti_plus"]
-# The default configuration folder before 2026-12-01, relative to HOME: it moves
-# to [config.macos] only for a user who kept the default (no ConfigDirPath, or
-# one naming the new default); a custom ConfigDirPath leaves every folder
-# untouched. A move into a taken destination goes to the backup folder like any
-# entry, and a marker file beside paths.toml in the support root says where the
-# configuration went, so the emptied old place explains itself.
-previous_config = ["Library", "Application Support", "{app}", "config"]
+# A marker file beside paths.toml in the support root says where the
+# configuration went, so the emptied old place explains itself. The old
+# configuration folders are ~/.config/<old folder> and, before 2026-12-01,
+# ~/Library/Application Support/<old name>/config; they move only for a user
+# who kept the default (no ConfigDirPath, or one naming the new default).
 config_moved_marker = "config-moved-to-dot-config.txt"
-# The old default logs folder, relative to HOME: every entry merges into the
-# logs folder, and a paths.toml LogsDirPath that names it is rewritten.
-legacy_logs = ["Library", "Logs", "ergopti_plus"]
-# The old cache folder and the old local reload control folder, relative to
-# HOME: every entry merges into the cache folder and the support root.
-legacy_cache = ["Library", "Caches", "ergopti_plus"]
-legacy_control = ["Library", "Application Support", "ergopti_plus"]
+# The entry of an old support folder that held the configuration before
+# 2026-12-01: it moves with the configuration folders, never with the root.
+previous_config_entry = "config"
 
 [migration.windows]
-# The old paths.toml in Roaming AppData.
+# The first builds kept paths.toml in Roaming AppData: <base>\<old name>\paths.toml.
 legacy_paths_file_base = "APPDATA"
-legacy_paths_file = ["Ergopti", "paths.toml"]
-# The old default configuration folder, relative to the user profile.
+# And the default configuration folder below the user profile:
+# <base>\.config\<old folder>.
 legacy_config_base = "USERPROFILE"
-legacy_config = [".config", "ergopti_plus"]
-# The old LocalAppData folder: each of its entries (logs, cache, updater, ...)
-# moves to the same entry of the root.
-legacy_local_folder = "ergopti_plus"
-# The old managed Ollama runtime folders, direct LocalApplicationData children,
-# moved in this order into [runtime.windows]: the first build's folder, then the
-# protected sibling of the single-name builds before it moved inside the root.
-legacy_ollama_folders = ["ergopti_plus_ollama", "Ergopti-ollama"]
-
-[migration.linux]
-# $XDG_CONFIG_HOME/<legacy_folder>, $XDG_STATE_HOME/<legacy_folder> and
-# $XDG_DATA_HOME/<legacy_folder>: each entry moves to the same entry of the
-# ergopti folder of that base. The runtime folder is recreated at login.
-legacy_folder = "ergopti_plus"
+legacy_config_parent = ".config"
+# The old managed Ollama runtime folders, direct LocalApplicationData children
+# named after a former folder: "<former folder><legacy_ollama_folder_suffix>"
+# (the first builds) and "<former file stem><legacy_ollama_stem_suffix>" (the
+# protected sibling of the single-name builds), moved newest first into
+# [runtime.windows].
+legacy_ollama_folder_suffix = "_ollama"
+legacy_ollama_stem_suffix = "-ollama"

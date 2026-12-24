@@ -219,7 +219,8 @@ helpers.describe("tray (linux): keyboard slot groups need a key catalogue", func
 			for _, group in ipairs(kbd.SLOT_GROUPS) do
 				local label, found = kbd.get_group_label(group), nil
 				for _, row in ipairs(rows or {}) do
-					if row.title == label then found = row end
+					-- « Raccourcis Ctrl (n) »: the heading counts its assigned slots.
+					if type(row.title) == "string" and row.title:sub(1, #label + 2) == label .. " (" then found = row end
 				end
 				helpers.assert_true(found ~= nil and type(found.menu) == "table" and #found.menu > 0,
 					"slot group '" .. label .. "' must be drawn with its slots")
@@ -341,7 +342,7 @@ local function with_slot_frame(locale, mutation, body)
 			state.assigned[#state.assigned + 1] = { option = option, picked = picked }
 			return state.accepts
 		end
-		function state.rows(bound) return build_rows("Actual caller slot", bound, "primary_a", state.assign) end
+		function state.rows(bound, ref) return build_rows("Actual caller slot", bound, "primary_a", state.assign, ref) end
 		body(state)
 	end)
 	for name in pairs(package.loaded) do
@@ -385,6 +386,16 @@ helpers.describe("Linux shared slot picker and conditional clear frame", functio
 			end)
 		end)
 	end
+	helpers.it("offers its picker to the windows that show the setting (keyboard-map-edit)", function()
+		with_slot_frame("en", nil, function(state)
+			local Editors = require("keyboard.engine.setting_editors")
+			local ref = { family = "shortcut", slot = "contract_slot" }
+			helpers.assert_eq(Editors.has(ref), false, "no row built yet")
+			state.rows("open_url", ref)
+			helpers.assert_true(Editors.open(ref))
+			helpers.assert_eq(state.opened[1].current, "open_url", "the window opens the row's own picker")
+		end)
+	end)
 	for _, accepts in ipairs({ true, false }) do
 		helpers.it("retains native picker confirmation result " .. tostring(accepts), function()
 			with_slot_frame("en", nil, function(state)

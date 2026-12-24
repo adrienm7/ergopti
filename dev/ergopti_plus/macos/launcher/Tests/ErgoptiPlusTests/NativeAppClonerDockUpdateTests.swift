@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerDockUpdateTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerDockUpdateTests.swift
 //
 // Run the actual Dock writer with Darwin file locking and owned preference files.
 // Native bookmark/registration/restart boundaries are controlled, without Dock UI.
@@ -10,7 +10,7 @@ import XCTest
 final class NativeAppClonerDockUpdateTests: XCTestCase {
 	private static var repositoryURL: URL {
 		var root = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { root.deleteLastPathComponent() }
+		for _ in 0..<8 { root.deleteLastPathComponent() }
 		return root
 	}
 
@@ -38,7 +38,7 @@ final class NativeAppClonerDockUpdateTests: XCTestCase {
 			do { try errors.close() }
 			catch { ownershipClosed = false; XCTFail("The owned Dock stderr handle did not retire") }
 		}
-		let driver = Self.repositoryURL.appendingPathComponent("static/ergopti_plus/macos")
+		let driver = Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/macos")
 		let campaign = driver.appendingPathComponent("tests/support/apps/dock_update_campaign.py")
 		let source = driver.appendingPathComponent("apps/App Cloner.app/Contents/Resources/clone_app.sh")
 		let process = Process()

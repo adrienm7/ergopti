@@ -2,14 +2,17 @@
 --- Real SQLite refusal/recovery through public collector and projection APIs.
 --- Owned software output and temporary schema obstructions only; no mocks or hardware claims.
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-manifest-receipt-XXXXXX"))
 for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", root .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-local config = assert(io.open(root .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local Keystats = require("metrics.engine.keystats")
 local Writer = require("metrics.engine.journal.sqlite_writer")
@@ -91,7 +94,7 @@ end)
 Keystats.clear_cache()
 check("explicit cache clear still rebuilds the healthy native projection", function() assert(chars(payload()) == 3) end)
 check("a damaged app category file refuses the complete public dashboard", function()
-	local category_path = root .. "/config/ergopti/" .. require("metrics.engine.apps.category_store").FILE_NAME
+	local category_path = root .. "/config/" .. APP_FOLDER .. "/" .. require("metrics.engine.apps.category_store").FILE_NAME
 	local file = assert(io.open(category_path, "wb"))
 	assert(file:write("{ not a category document"))
 	assert(file:close())
@@ -101,7 +104,7 @@ check("a damaged app category file refuses the complete public dashboard", funct
 	assert(refused == nil and reason == "app category file unavailable",
 		"a damaged category source must refuse the dashboard, never read it as empty")
 end)
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned(file_path)
 	local stat = assert(uv.fs_lstat(file_path))
 	if stat.type == "directory" then

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/network/adapters/test_managed_remote_transport.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/network/adapters/test_managed_remote_transport.ahk
 
 ; ==============================================================================
 ; MODULE: Managed Remote Transport Acceptance Tests
@@ -469,7 +469,7 @@ class _ManagedRemoteFixtureOwner {
 			SuccessFn, FailureFn, 15000, this.Port, Reservation),
 			"the actual production generation entrypoint must own its request")
 		Started := A_TickCount
-		while Result["success"].Length + Result["failure"].Length == 0 && !TickExpired64(Started, 18000) {
+		while Result["success"].Length + Result["failure"].Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -526,7 +526,7 @@ class _ManagedRemoteFixtureOwner {
 			LLM_RemoteIsReady_Async(Map("Provider", ProviderId, "Token", "managed-network-fixture-token"),
 				ObjBindMethod(this, "ReadyCompleted", Result, Owner, Run), Owner, ReadyPort)
 			Started := A_TickCount
-			while Result.Length == 0 && !TickExpired64(Started, 18000) {
+			while Result.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 				_SR_TreePoll()
 				Sleep(10)
 			}
@@ -560,7 +560,7 @@ class _ManagedRemoteFixtureOwner {
 		for Owner in this.ReadyOwners
 			_LLM_AuxRetireOwner(Owner)
 		Started := A_TickCount
-		while !TickExpired64(Started, 5000) {
+		while !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			Complete := true
 			for CancelFn in this.ReadyCancels {
 				if CancelFn.Call() != true
@@ -620,7 +620,7 @@ class _ManagedRemoteFixtureOwner {
 				if this.Completions.Length == 0 && this.Events.Has("Shutdown") {
 					this.Signal("Shutdown")
 					Started := A_TickCount
-					while this.Completions.Length == 0 && !TickExpired64(Started, 8000) {
+					while this.Completions.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 						_SR_TreePoll()
 						Sleep(10)
 					}
@@ -679,7 +679,7 @@ class _ManagedRemoteFixtureOwner {
 						return false
 				}
 				Started := A_TickCount
-				while this.CleanupCompletions.Length == 0 && !TickExpired64(Started, 15000) {
+				while this.CleanupCompletions.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 					_SR_TreePoll()
 					Sleep(10)
 				}

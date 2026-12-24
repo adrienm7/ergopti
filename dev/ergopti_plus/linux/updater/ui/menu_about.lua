@@ -71,21 +71,55 @@ local function _channel_picker(ctx, up)
 	})
 end
 
+--- Opens the release notes window (the Versions row and the version row).
+--- @param ctx table Menu context.
+local function _open_release_notes(ctx)
+	if type(ctx.webview) ~= "table" or type(ctx.webview.show) ~= "function" then
+		Logger.error(LOG, "No webview manager — the release notes cannot open.")
+		return
+	end
+	ctx.webview.show("changelog")
+end
+
+--- Stores a check interval, restarts the checks on it and redraws the menu.
+--- @param ctx table Menu context.
+--- @param up table Native updater owner.
+--- @param seconds number The interval, 0 for never.
+--- @return boolean stored
+local function _set_interval(ctx, up, seconds)
+	if up.set_check_interval(seconds) ~= true then return false end
+	if up.start_background_checks() ~= true then return false end
+	if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+	return true
+end
+
 --- Supplies the registered cadence choice to the existing updater owner.
 --- @param ctx table Menu context.
 --- @param up table Native updater owner.
 --- @return table row Shared choice provider data.
 local function _frequency_picker(ctx, up)
 	return ManifestMenu.choice_row("about_update_frequency_menu", require("settings.engine.keys").COMMAND.UPDATE_CHECK_INTERVAL, {
-		update_check_interval = function(seconds)
-			if up.set_check_interval(seconds) ~= true then return false end
-			if up.start_background_checks() ~= true then return false end
-			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-			return true
-		end,
+		update_check_interval = function(seconds) return _set_interval(ctx, up, seconds) end,
 	}, {
 		[require("settings.engine.keys").KEY.UPDATER_CHECK_INTERVAL_SECONDS] = function()
 			return Schedule.snap_interval(up.get_check_interval(), up.TIMING)
+		end,
+		installed_build = function() return not Installation.is_source_run() end,
+	})
+end
+
+--- The « New versions » choice over the same interval owner.
+--- @param ctx table Menu context.
+--- @param up table Native updater owner.
+--- @return table row Shared choice provider data.
+local function _mode_picker(ctx, up)
+	return ManifestMenu.choice_row("about_update_mode_menu", require("settings.engine.keys").COMMAND.UPDATE_MODE, {
+		update_mode = function(choice)
+			return _set_interval(ctx, up, Schedule.interval_for_mode(choice, up.get_check_interval()))
+		end,
+	}, {
+		[require("settings.engine.keys").KEY.UPDATER_CHECK_INTERVAL_SECONDS] = function()
+			return Schedule.mode_choice(up.get_check_interval(), up.TIMING)
 		end,
 		installed_build = function() return not Installation.is_source_run() end,
 	})
@@ -104,10 +138,17 @@ local function _about_update_rows(ctx)
 	-- (c3005e0b9) » for a source run. The identity is resolved once per daemon
 	-- by updater/engine/version.lua, so a rebuild reads no file.
 	local identity = Version.identity()
+	-- The release a check found is named on the same line.
+	local cached = up and type(up.get_cached_release) == "function" and up.get_cached_release() or nil
+	local pending_tag = type(cached) == "table" and cached.tag or nil
 	local out = {
 		{
-			label = VersionLabel.format(identity.kind, identity.version, identity.commit, i18n_safe),
-			disabled = true,
+			label = VersionLabel.with_pending(
+				VersionLabel.format(identity.kind, identity.version, identity.commit, i18n_safe), pending_tag, i18n_safe),
+			-- A click opens the release notes, as the Versions row does: the
+			-- version names a build, and its notes are what the user wants to
+			-- read next (Circut-inspired).
+			action = function() _open_release_notes(ctx) end,
 		},
 	}
 	local separator_rows = ManifestMenu.template_rows("about_version_separator")
@@ -134,7 +175,7 @@ local function _about_update_rows(ctx)
 		update_blocked_reason = require("updater.engine.install_origin").update_blocked_key(up.installation_kind(),
 			type(up.installation_refusal) == "function" and up.installation_refusal() or nil)
 	end
-	local frequency_row = _frequency_picker(ctx, up)
+	local mode_row, frequency_row = _mode_picker(ctx, up), _frequency_picker(ctx, up)
 
 	-- An installed release whose daemon restart was refused waits for one: the
 	-- row completes it rather than checking for another release.
@@ -228,12 +269,22 @@ local function _about_update_rows(ctx)
 	-- here. An AppImage keeps its frequency: its checks still announce releases.
 	if update_blocked_reason and not source_run
 		and not require("updater.engine.install_origin").checks_for_releases(up.installation_kind()) then
-		frequency_row.items = nil
-		frequency_row.disabled = true
-		frequency_row.disabled_reason_key = update_blocked_reason
+		for _, row in ipairs({ mode_row, frequency_row }) do
+			row.items = nil
+			row.disabled = true
+			row.disabled_reason_key = update_blocked_reason
+		end
 	end
 
+	out[#out + 1] = mode_row
 	out[#out + 1] = frequency_row
+	-- When the automatic check last ran, on every build: a local version runs none.
+	out[#out + 1] = {
+		label = require("updater.engine.last_check").format(
+			not source_run and type(up.check_record) == "function" and up.check_record() or nil,
+			function(at) return os.date("*t", at) end, i18n_safe),
+		disabled = true,
+	}
 	return out
 end
 
@@ -251,7 +302,7 @@ local function _uninstall_command(ctx)
 		local run = require("menu.ui.transactions.uninstall").run
 		local title = receive()
 		if title == nil or not uninstall_caption_facade_current() or not current() then return false end
-		local confirmation = i18n_safe("dialog.uninstall.confirm")
+		local confirmation = i18n_safe("dialog.uninstall.confirm_with_locations")
 		if not uninstall_caption_facade_current() or not current() then return false end
 		local failure = i18n_safe("dialog.uninstall.failed")
 		if not uninstall_caption_facade_current() or not current() then return false end
@@ -324,13 +375,7 @@ local function _build_about(ctx)
 		-- never sees and call that an About box — while updater/ui/changelog/ was written,
 		-- registered in webview_manager's bridge table and given a window title,
 		-- with no caller anywhere. The page existed and nothing could reach it.
-		[require("settings.engine.keys").COMMAND.ABOUT_CHANGELOG] = function()
-			if type(ctx.webview) ~= "table" or type(ctx.webview.show) ~= "function" then
-				Logger.error(LOG, "No webview manager — the release notes cannot open.")
-				return
-			end
-			ctx.webview.show("changelog")
-		end,
+		[require("settings.engine.keys").COMMAND.ABOUT_CHANGELOG] = function() _open_release_notes(ctx) end,
 		[require("settings.engine.keys").COMMAND.ABOUT_RELEASES_PAGE] = function()
 			if type(ctx.updater) ~= "table" then
 				Logger.error(LOG, "No updater module — the releases page URL is unknown.")
@@ -338,7 +383,7 @@ local function _build_about(ctx)
 			end
 			local url = ctx.updater.releases_page_url()
 			Logger.info(LOG, "Opening releases page: %s", url)
-			pcall(function() os.execute("xdg-open " .. shell_quote(url) .. " 2>/dev/null &") end)
+			pcall(function() os.execute(require("core.process.engine.system_commands").path("xdg-open") .. " " .. shell_quote(url) .. " 2>/dev/null &") end)
 		end,
 	}
 

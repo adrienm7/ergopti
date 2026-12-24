@@ -23,8 +23,9 @@ local M = {}
 
 local PASS, FAIL, INFO, SKIP = Report.STATE_PASS, Report.STATE_FAIL, Report.STATE_INFO, Report.STATE_SKIP
 
---- The shortcut the field run invokes when the library holds it.
-M.TEST_SHORTCUT = "Ergopti Field Test"
+--- The shortcut the field run invokes when the library holds it: named after the
+--- application, as the field check's texts name it ({@app} Field Test).
+M.TEST_SHORTCUT = require("core.text.engine.identifiers").product_names.app .. " Field Test"
 
 -- The action parent the field run's invocation is owned by.
 M.PARENT = "gestures"

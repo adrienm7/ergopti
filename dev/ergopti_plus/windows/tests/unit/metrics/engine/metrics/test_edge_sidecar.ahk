@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_edge_sidecar.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_edge_sidecar.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Edge Sidecar Tests

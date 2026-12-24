@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install/config_home.sh
+# apps/ergoptia/src/linux/install/config_home.sh
 #
 # The XDG specification ignores relative environment bases. Keep installation,
 # startup and removal on the same base as settings/engine/paths.lua. Assign the

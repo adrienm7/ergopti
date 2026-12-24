@@ -17,9 +17,18 @@
 ;    on top-level HWND, focused-control HWND and physical-input generation.
 ; 4. Exact-once terminal: timeout, stop, worker exit and WM_COPYDATA all compete
 ;    for one registry entry; the winner deletes it before any callback or kill.
+; 5. Quiet spawn: creating the worker is the one native call the resident
+;    driver still makes for it, and it waits on the system: a process start on
+;    a PC out of memory held the keyboard hook's thread for 655 ms (field log
+;    of 2026-12-17 18:59:48, 98 % of memory in use). UIASW_StartWhenQuiet runs
+;    it only when the system has memory to give and, for the idle poll, once
+;    the person has stopped typing; it is timed as UIA.WorkerSpawn so a stall it
+;    causes names it. Consecutive failed starts double the backoff.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0+
+; The spawn bounds below are read before the boot loads the timing registry.
+#Include %A_LineFile%\..\..\..\..\_generated\registry_limits.ahk
 
 
 
@@ -37,8 +46,19 @@ global UIASW_DEADLINE_MS := 60
 ; per-request provider deadline, so allow that bounded one-time cost.
 global UIASW_START_DEADLINE_MS := 5000
 global UIASW_START_BACKOFF_MS := 30000
+; Each further consecutive failed start doubles the backoff, up to this bound:
+; a worker that cannot start on a starved PC is not respawned every 30 s.
+global UIASW_START_BACKOFF_MAX_MS := RegistryEarlyGet("adapters", "uia_worker_start_backoff_max_ms")
+; A system memory load at or above this percentage defers the spawn: creating a
+; process then pages, and the page-in waits on the thread of the keyboard hook.
+global UIASW_SPAWN_MAX_MEMORY_LOAD_PCT := RegistryEarlyGet("adapters", "uia_worker_spawn_max_memory_load_pct")
+; The idle poll spawns the worker only after this much physical idle time, so
+; no keystroke arrives while the process start holds the thread.
+global UIASW_SPAWN_IDLE_MS := RegistryEarlyGet("adapters", "uia_worker_spawn_idle_ms")
 global UIASW_MAX_RESULT_BYTES := 40000
 global UIASW_READY_MAX_BYTES := 64
+; A pushed caret is eleven short numbers and a source name.
+global UIASW_CARET_PUSH_MAX_BYTES := RegistryLimitsCount("limits", "caret_push_bytes")
 global UIASW_TERMINATION_RETRY_MS := 250
 
 class UIASWState {
@@ -54,10 +74,19 @@ class UIASWState {
 	static pending := 0
 	static start_deadline_fn := 0
 	static start_failure_tick := 0
+	; Consecutive failed starts since the last ready handshake; sets the backoff.
+	static start_failures := 0
+	; Whether the current memory-pressure deferral was already logged.
+	static spawn_deferral_logged := false
 	; Human-readable startup phase retained for the bounded timeout diagnostic.
 	; No provider text or foreground-window metadata is ever stored here.
 	static start_diagnostic := "never started"
 	static handlers_registered := false
+	; The caret feed: its consumer (0 when nobody follows), the rate bound the
+	; worker applies, and the subscription a push must name.
+	static follow_fn := 0
+	static follow_interval_ms := 0
+	static follow_generation := 0
 	; A refused async tree-kill request remains reachable here until a later retry
 	; is accepted. Clearing the primary worker slot before that receipt exists can
 	; admit a replacement while the old provider process is still alive forever.
@@ -72,10 +101,14 @@ class UIASWState {
 	; Test seams. Production leaves all at 0.
 	static spawn_fn := 0
 	static post_fn := 0
+	static follow_post_fn := 0
 	static open_process_fn := 0
 	static terminate_process_fn := 0
 	static close_process_fn := 0
 	static cleanup_timer_fn := 0
+	; () => system memory load in percent; () => physical idle ms.
+	static memory_load_fn := 0
+	static idle_ms_fn := 0
 }
 
 
@@ -410,7 +443,7 @@ UIASW_Start() {
 		if UIASWState.starting_generation
 			return false
 		if UIASWState.start_failure_tick {
-			if !TickExpired64(UIASWState.start_failure_tick, UIASW_START_BACKOFF_MS)
+			if !TickExpired64(UIASWState.start_failure_tick, UIASW_StartBackoffMs())
 				return false
 			UIASWState.start_failure_tick := 0
 		}
@@ -439,7 +472,7 @@ UIASW_Start() {
 			if UIASWState.starting_generation == WorkerGeneration
 					&& UIASWState.worker_generation == WorkerGeneration {
 				UIASWState.starting_generation := 0
-				UIASWState.start_failure_tick := A_TickCount
+				UIASW_NoteStartFailure()
 			}
 		} finally Critical(PreviousCritical)
 		if IsObject(ConstructionFailure) {
@@ -472,7 +505,7 @@ UIASW_Start() {
 					UIASW_QueueTerminationDebt(Handle, false)
 					UIASWState.start_deadline_fn := 0
 					UIASWState.handle := 0
-					UIASWState.start_failure_tick := A_TickCount
+					UIASW_NoteStartFailure()
 					UIASWState.worker_generation += 1
 					ArmFailure := Err
 				}
@@ -501,6 +534,76 @@ UIASW_Start() {
 		return false
 	}
 	return true
+}
+
+; Records one failed start: the backoff origin and the consecutive count that
+; doubles it. Callers hold Critical or own the state transition.
+UIASW_NoteStartFailure() {
+	UIASWState.start_failure_tick := A_TickCount
+	UIASWState.start_failures += 1
+}
+
+; The backoff after the latest failed start: UIASW_START_BACKOFF_MS, doubled for
+; each further consecutive failure, at most UIASW_START_BACKOFF_MAX_MS.
+; @returns {Integer} Milliseconds.
+UIASW_StartBackoffMs() {
+	global UIASW_START_BACKOFF_MS, UIASW_START_BACKOFF_MAX_MS
+	Doublings := Max(0, Min(UIASWState.start_failures - 1, 16))
+	return Min(UIASW_START_BACKOFF_MS * (2 ** Doublings), UIASW_START_BACKOFF_MAX_MS)
+}
+
+; Whether a failed start is still backed off. Cheap: no native call.
+UIASW_StartBackedOff() {
+	return UIASWState.start_failure_tick != 0
+		&& !TickExpired64(UIASWState.start_failure_tick, UIASW_StartBackoffMs())
+}
+
+/**
+ * Starts the worker only when its process start cannot hold the keyboard hook:
+ * outside a startup backoff, with the system's memory load under
+ * UIASW_SPAWN_MAX_MEMORY_LOAD_PCT and, when RequireIdle, after
+ * UIASW_SPAWN_IDLE_MS of physical idle time. The start is timed as the
+ * UIA.WorkerSpawn segment. A caller refused here skips its probe; nothing falls
+ * back to a UIA call on this thread.
+ * @param {Boolean} RequireIdle True for the unattended poll; a request the
+ *   person just made ({url}, inline completion) passes false.
+ * @returns {Boolean} True when a worker is ready or its start was admitted.
+ */
+UIASW_StartWhenQuiet(RequireIdle := true) {
+	global UIASW_SPAWN_MAX_MEMORY_LOAD_PCT, UIASW_SPAWN_IDLE_MS
+	if IsObject(UIASWState.handle)
+		return true
+	if A_IsSuspended || UIASWState.starting_generation || UIASW_StartBackedOff()
+		return false
+	if RequireIdle {
+		IdleFn := UIASWState.idle_ms_fn
+		IdleMs := IsObject(IdleFn) ? IdleFn.Call() : A_TimeIdlePhysical
+		if (IdleMs < UIASW_SPAWN_IDLE_MS)
+			return false
+	}
+	LoadFn := UIASWState.memory_load_fn
+	LoadPct := IsObject(LoadFn) ? LoadFn.Call() : SystemMemoryStatus().load_pct
+	if (LoadPct >= UIASW_SPAWN_MAX_MEMORY_LOAD_PCT) {
+		if !UIASWState.spawn_deferral_logged {
+			UIASWState.spawn_deferral_logged := true
+			try LoggerInfo("Layout", "UIA probe worker start deferred: system memory is {1}% in use (limit {2}%); selection, browser-address and inline-completion probes are skipped until it falls.",
+				LoadPct, UIASW_SPAWN_MAX_MEMORY_LOAD_PCT)
+		}
+		return false
+	}
+	if UIASWState.spawn_deferral_logged {
+		UIASWState.spawn_deferral_logged := false
+		try LoggerInfo("Layout", "UIA probe worker start resumed: system memory is {1}% in use.", LoadPct)
+	}
+	HpSpawn := HotPath_Now()
+	try return UIASW_Start()
+	finally HotPath_LogIfSlow("UIA.WorkerSpawn", HpSpawn, "")
+}
+
+; The warm start after ready and after a resume: no idle wait, the memory gate
+; and the start backoff still apply. A refused warm start is retried by the poll.
+UIASW_WarmStart() {
+	return UIASW_StartWhenQuiet(false)
 }
 
 UIASW_OnWorkerReady(WorkerHwnd, WorkerGeneration, Msg, ReceiverHwnd) {
@@ -534,10 +637,13 @@ UIASW_OnWorkerReady(WorkerHwnd, WorkerGeneration, Msg, ReceiverHwnd) {
 	StartDeadlineFn := UIASWState.start_deadline_fn
 	UIASWState.start_deadline_fn := 0
 	UIASWState.start_failure_tick := 0
+	UIASWState.start_failures := 0
 	UIASWState.start_diagnostic := "ready accepted"
 	Critical(PreviousCritical ? PreviousCritical : "Off")
 	if IsObject(StartDeadlineFn)
 		try SetTimer(StartDeadlineFn, 0)
+	; A new worker knows no subscription.
+	_UIASW_PostFollow()
 	return 1
 }
 
@@ -557,11 +663,11 @@ UIASW_OnStartDeadline(WorkerGeneration) {
 	UIASWState.worker_hwnd := 0
 	UIASWState.worker_process_handle := 0
 	UIASWState.start_deadline_fn := 0
-	UIASWState.start_failure_tick := A_TickCount
+	UIASW_NoteStartFailure()
 	UIASWState.worker_generation += 1
 	Critical(PreviousCritical ? PreviousCritical : "Off")
 	UIASW_TerminateWorker(Handle, ProcessHandle)
-	try LoggerWarn("Layout", "UIA probe worker did not become ready within {1} ms; startup is backed off ({2}).", UIASW_START_DEADLINE_MS, UIASWState.start_diagnostic)
+	try LoggerWarn("Layout", "UIA probe worker did not become ready within {1} ms; startup is backed off for {2} ms ({3}).", UIASW_START_DEADLINE_MS, UIASW_StartBackoffMs(), UIASWState.start_diagnostic)
 	return true
 }
 
@@ -632,9 +738,11 @@ UIASW_RequestPassword(Context, OnTerminal) {
 	return _UIASW_Request(Context, OnTerminal, UIASW_PASSWORD_REQUEST_CODE)
 }
 
+; The caret bounds of the focused field. Context may name the caret source
+; that last answered for its process ("CaretHint"), which the worker asks first.
 UIASW_RequestBounds(Context, OnTerminal) {
-	global UIASW_BOUNDS_REQUEST_CODE
-	return _UIASW_Request(Context, OnTerminal, UIASW_BOUNDS_REQUEST_CODE)
+	Hint := (Context is Map) ? Context.Get("CaretHint", "") : ""
+	return _UIASW_Request(Context, OnTerminal, UIASW_BoundsRequestCode(Hint))
 }
 
 ; The address of the foreground browser window (a hotstring template's {url}).
@@ -644,6 +752,112 @@ UIASW_RequestBounds(Context, OnTerminal) {
 UIASW_RequestUrl(Context, OnTerminal, DeadlineMs) {
 	global UIASW_URL_REQUEST_CODE
 	return _UIASW_Request(Context, OnTerminal, UIASW_URL_REQUEST_CODE, DeadlineMs)
+}
+
+; Whether the focused field holds a selection, else the text at its caret, for an
+; explicit action whose caller has excluded password fields.
+; @param {Integer} Limit Characters wanted on each side of the caret.
+; @param {Integer} DeadlineMs The bound of this request.
+UIASW_RequestCaretText(Context, OnTerminal, Limit, DeadlineMs) {
+	global UIASW_CARET_TEXT_REQUEST_BASE
+	return _UIASW_Request(Context, OnTerminal, UIASW_CARET_TEXT_REQUEST_BASE + Limit, DeadlineMs)
+}
+
+; Reads the worker's caret text payload.
+; @param {String} Payload
+; @returns {Map|Integer} Map("selected", Boolean, and without a selection "before",
+;   "after", "cut_before", "cut_after"), or 0 when it is not one.
+UIASW_ParseCaretText(Payload) {
+	if (Payload == "selected")
+		return Map("selected", true)
+	if !RegExMatch(Payload, "^caret\n([01])\n([01])\n(\d+)\n", &Head)
+		return 0
+	Text := SubStr(Payload, Head.Len + 1)
+	Before := Integer(Head[3])
+	if (Before > StrLen(Text))
+		return 0
+	return Map("selected", false, "before", SubStr(Text, 1, Before), "after", SubStr(Text, Before + 1),
+		"cut_before", Head[1] == "1", "cut_after", Head[2] == "1")
+}
+
+/**
+ * Follows the caret: each time the system announces that it moved, the worker
+ * sends its rectangle, at most once per IntervalMs. The subscription outlives a
+ * worker: one that replaces it is subscribed when it is ready. It starts none.
+ * @param {Func} OnPush - Receives a Map { Hwnd, Control, Text }, on the driver's
+ *   thread; Text is a bounds payload, "" when the field has no caret.
+ * @param {Integer} IntervalMs - [tooltip] caret_follow_min_interval_ms.
+ */
+UIASW_FollowCaret(OnPush, IntervalMs) {
+	if !HasMethod(OnPush, "Call")
+		throw TypeError("A caret subscription needs a consumer.")
+	if !(IntervalMs is Integer) || IntervalMs <= 0
+		throw ValueError("A caret subscription needs a positive interval.", -1, IntervalMs)
+	UIASWState.follow_fn := OnPush
+	UIASWState.follow_interval_ms := IntervalMs
+	UIASWState.follow_generation += 1
+	_UIASW_PostFollow()
+}
+
+; Ends the caret subscription; a push already under way is refused.
+UIASW_UnfollowCaret() {
+	if !IsObject(UIASWState.follow_fn)
+		return false
+	UIASWState.follow_fn := 0
+	UIASWState.follow_generation += 1
+	_UIASW_PostFollow()
+	return true
+}
+
+; Tells the ready worker the current subscription. A refused post is reported:
+; the tooltip then keeps the idle-time probes it uses without a feed.
+_UIASW_PostFollow() {
+	if !UIASW_IsReady() || !UIASWState.follow_generation
+		return false
+	Post := IsObject(UIASWState.follow_post_fn) ? UIASWState.follow_post_fn : UIAW_PostFollow
+	Posted := Post.Call(UIASWState.worker_hwnd, UIASWState.follow_generation,
+		IsObject(UIASWState.follow_fn) ? UIASWState.follow_interval_ms : 0)
+	if !Posted
+		try LoggerWarn("Layout", "The UIA probe worker did not take the caret subscription.")
+	return !!Posted
+}
+
+/**
+ * Names the caret feed that is live now, for a cached caret to carry: while the
+ * name is the same, no event since means the caret did not move.
+ * @returns {String} "" when nothing feeds the caret.
+ */
+UIASW_CaretFeed() {
+	if !IsObject(UIASWState.follow_fn) || !UIASW_IsReady()
+		return ""
+	return UIASWState.worker_generation . ":" . UIASWState.follow_generation
+}
+
+; Reads one pushed caret and hands it to its consumer.
+; @returns {Integer} 1 when it was taken, 0 when it is malformed or not current.
+_UIASW_OnCaretPush(WorkerHwnd, Payload) {
+	global UIASW_FOLLOW_PROTOCOL_VERSION
+	Consumer := UIASWState.follow_fn
+	if A_IsSuspended || !IsObject(Consumer) || !UIASW_IsReady()
+			|| WorkerHwnd != UIASWState.worker_hwnd
+		return 0
+	Parts := StrSplit(Payload, "`n", , 5)
+	if (Parts.Length != 5)
+		return 0
+	loop 4 {
+		if !RegExMatch(Parts[A_Index], "^-?\d{1,19}$")
+			return 0
+	}
+	if (Integer(Parts[1]) != UIASW_FOLLOW_PROTOCOL_VERSION
+			|| Integer(Parts[2]) != UIASWState.follow_generation)
+		return 0
+	try Consumer.Call(Map("Hwnd", Integer(Parts[3]), "Control", Integer(Parts[4]),
+		"Text", Parts[5]))
+	catch as Err {
+		try LoggerError("Layout", "The caret follower failed: {1}.", Err.Message)
+		return 0
+	}
+	return 1
 }
 
 ; Whether a probe can be requested now: a ready worker with no pending request.
@@ -717,6 +931,7 @@ UIASW_Stop(Status := "canceled") {
 	UIASWState.worker_process_handle := 0
 	UIASWState.start_deadline_fn := 0
 	UIASWState.start_failure_tick := 0
+	UIASWState.start_failures := 0
 	UIASWState.worker_generation += 1
 	Critical(PreviousCritical ? PreviousCritical : "Off")
 
@@ -757,7 +972,7 @@ UIASW_OnWorkerExit(WorkerGeneration, ExitCode, Stdout, Stderr) {
 	UIASWState.worker_hwnd := 0
 	UIASWState.worker_process_handle := 0
 	UIASWState.start_deadline_fn := 0
-	UIASWState.start_failure_tick := A_TickCount
+	UIASW_NoteStartFailure()
 	WorkerDetail := Trim(Stdout . " " . Stderr)
 	UIASWState.start_diagnostic := WorkerDetail != ""
 		? "worker exited: " . SubStr(WorkerDetail, 1, 400)
@@ -776,6 +991,7 @@ UIASW_OnWorkerExit(WorkerGeneration, ExitCode, Stdout, Stderr) {
 
 UIASW_OnCopyData(WorkerHwnd, CopyDataPtr, Msg, ReceiverHwnd) {
 	global UIASW_MAX_RESULT_BYTES, UIASW_READY_MAX_BYTES
+	global UIASW_CARET_PUSH_TAG, UIASW_CARET_PUSH_MAX_BYTES
 	if (ReceiverHwnd != A_ScriptHwnd || !CopyDataPtr)
 		return 0
 	CopyTag := NumGet(CopyDataPtr, 0, "UPtr")
@@ -793,6 +1009,14 @@ UIASW_OnCopyData(WorkerHwnd, CopyDataPtr, Msg, ReceiverHwnd) {
 			return 0
 		return UIASW_OnWorkerReady(WorkerHwnd, WorkerGeneration,
 			Msg, ReceiverHwnd)
+	}
+	if (CopyTag = UIASW_CARET_PUSH_TAG) {
+		if ByteCount > UIASW_CARET_PUSH_MAX_BYTES
+			return 0
+		try Pushed := StrGet(DataPtr, (ByteCount // 2) - 1, "UTF-16")
+		catch
+			return 0
+		return _UIASW_OnCaretPush(WorkerHwnd, Pushed)
 	}
 	if ByteCount > UIASW_MAX_RESULT_BYTES
 		return 0

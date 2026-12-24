@@ -4,7 +4,7 @@
 --- MODULE: TrayMenu Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the TrayMenu port contract defined in
---- static/ergopti_plus/_shared/core/ports/TrayMenu.spec.js. A StatusNotifierItem
+--- apps/ergoptia/src/_shared/core/ports/TrayMenu.spec.js. A StatusNotifierItem
 --- with a nested menu, hosted in-process for the life of the daemon.
 ---
 --- WHAT THIS REPLACED, AND WHY NONE OF IT COULD HAVE WORKED:

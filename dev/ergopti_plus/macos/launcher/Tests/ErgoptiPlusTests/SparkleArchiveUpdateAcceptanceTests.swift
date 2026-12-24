@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift
 //
 // Actual Sparkle updates target a separately compiled private application.
 // XCTest, product installations, public feeds and the login Keychain stay outside
@@ -296,7 +296,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 			catch { try? output.close(); throw error }
 			if let guardianReceipt {
 				var owner = URL(fileURLWithPath: #filePath)
-				for _ in 0..<7 { owner.deleteLastPathComponent() }
+				for _ in 0..<8 { owner.deleteLastPathComponent() }
 				owner.appendPathComponent("tools/diagnostics/macos_owned_process.py")
 				process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
 				process.arguments = ["python3", owner.path, "run", guardianReceipt.path,
@@ -600,7 +600,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 
 	private var repository: URL {
 		var result = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { result.deleteLastPathComponent() }
+		for _ in 0..<8 { result.deleteLastPathComponent() }
 		return result
 	}
 
@@ -804,7 +804,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 
 	/// Read the canonical checkout data, while keeping fixture tag/artifact expectations independent.
 	private func releaseRepository() throws -> ReleaseRepository {
-		let source = repository.appendingPathComponent("static/ergopti_plus/_shared/updater/data/defaults.json")
+		let source = repository.appendingPathComponent("apps/ergoptia/src/_shared/updater/data/defaults.json")
 		let descriptor = open(source.path, O_RDONLY | O_NOFOLLOW)
 		guard descriptor >= 0 else { throw Failure.prerequisite("canonical-release-repository") }
 		let stream = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
@@ -836,7 +836,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		try manager.setAttributes([.posixPermissions: 0o751], ofItemAtPath: executable.path)
 		_ = try run("/usr/bin/ditto", [framework.path, app.appendingPathComponent("Contents/Frameworks/Sparkle.framework").path], root: root)
 		let plist: [String: Any] = [
-			"CFBundleIdentifier": "org.ergoptiplus.archive-acceptance." + nonce,
+			"CFBundleIdentifier": "fr.ergopti.archive-acceptance." + nonce,
 			"CFBundleName": "ErgoptiPlus", "CFBundleExecutable": "PrivateSparkleChild",
 			"CFBundlePackageType": "APPL", "CFBundleVersion": version,
 			"CFBundleShortVersionString": version + ".0",
@@ -1258,7 +1258,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		guard getuid() != 0 else { throw Failure.prerequisite("nonroot-aqua-user-session") }
 		let identity = try releaseRepository()
 		let nonce = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
-		let bundleID = "org.ergoptiplus.archive-acceptance." + nonce
+		let bundleID = "fr.ergopti.archive-acceptance." + nonce
 		let root = try Self.physicalDirectoryURL(manager.temporaryDirectory)
 			.appendingPathComponent("ErgoptiSparkleArchive-" + nonce)
 		try privateDirectory(root)
@@ -1414,7 +1414,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos-release-publication.cjs").path,
 			"sign", archives.path, signer, keyFile.path], root: root, phase: .archiveSign)
 		let payload = try Data(contentsOf: archives.appendingPathComponent("\(Identifiers.App.bundle).tar.xz"))
-		let fragment = try String(contentsOf: archives.appendingPathComponent("_ErgoptiPlus.app.tar.xz.sig"), encoding: .utf8)
+		let fragment = try String(contentsOf: archives.appendingPathComponent("_Ergoptia.app.tar.xz.sig"), encoding: .utf8)
 		let expression = try NSRegularExpression(pattern: #"^sparkle:edSignature="([A-Za-z0-9+/]{86}==)" length="([1-9][0-9]*)"\n$"#)
 		let match = try XCTUnwrap(expression.firstMatch(in: fragment, range: NSRange(fragment.startIndex..., in: fragment)))
 		let signature = String(fragment[try XCTUnwrap(Range(match.range(at: 1), in: fragment))])
@@ -1443,7 +1443,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: foreignKeyFile.path)
 		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos-release-publication.cjs").path,
 			"sign", foreignArchives.path, signer, foreignKeyFile.path], root: root, phase: .archiveSignForeign)
-		let foreignFragment = try String(contentsOf: foreignArchives.appendingPathComponent("_ErgoptiPlus.app.tar.xz.sig"), encoding: .utf8)
+		let foreignFragment = try String(contentsOf: foreignArchives.appendingPathComponent("_Ergoptia.app.tar.xz.sig"), encoding: .utf8)
 		let foreignMatch = try XCTUnwrap(expression.firstMatch(in: foreignFragment, range: NSRange(foreignFragment.startIndex..., in: foreignFragment)))
 		let foreignSignature = String(foreignFragment[try XCTUnwrap(Range(foreignMatch.range(at: 1), in: foreignFragment))])
 		let officialForeignSignature = try XCTUnwrap(Data(base64Encoded: foreignSignature))

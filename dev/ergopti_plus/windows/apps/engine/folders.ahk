@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Application Folders (Windows)
 ; DESCRIPTION:
-; The one resolver of the Ergopti root (%LOCALAPPDATA%\Ergopti) and of its
+; The one resolver of the application root (%LOCALAPPDATA%\<app folder>) and of its
 ; purpose folders, built on the generated _generated/app_dirs.ahk. The logs
 ; folder keeps its own resolver in core/logger/engine/logger.ahk (LoggerDefaultLogsDir),
 ; which reads the same generated data.
@@ -42,31 +42,31 @@ AppFoldersBase(BaseEnv) {
 		return RTrim(Root, "\/")
 }
 
-; The Ergopti root, %LOCALAPPDATA%\Ergopti\.
+; The application root, %LOCALAPPDATA%\<app folder>\.
 ; @returns {String} Absolute folder with a trailing backslash.
 AppFoldersRoot() {
 		return AppFoldersBase(AppDirsWindowsSupportBaseEnv()) . "\" . AppDirsWindowsSupportRelative() . "\"
 }
 
-; The default configuration folder, %LOCALAPPDATA%\Ergopti\config\.
+; The default configuration folder, %LOCALAPPDATA%\<app folder>\config\.
 ; @returns {String} Absolute folder with a trailing backslash.
 AppFoldersDefaultConfigDir() {
 		return AppFoldersBase(AppDirsWindowsConfigBaseEnv()) . "\" . AppDirsWindowsConfigRelative() . "\"
 }
 
-; The installed paths.toml, %LOCALAPPDATA%\Ergopti\paths.toml.
+; The installed paths.toml, %LOCALAPPDATA%\<app folder>\paths.toml.
 ; @returns {String} Absolute file path.
 AppFoldersPathsFile() {
 		return AppFoldersBase(AppDirsWindowsConfigBaseEnv()) . "\" . AppDirsWindowsPathsFileRelative()
 }
 
-; The cache folder, %LOCALAPPDATA%\Ergopti\cache\.
+; The cache folder, %LOCALAPPDATA%\<app folder>\cache\.
 ; @returns {String} Absolute folder with a trailing backslash.
 AppFoldersCacheDir() {
 		return AppFoldersBase(AppDirsWindowsCacheBaseEnv()) . "\" . AppDirsWindowsCacheRelative() . "\"
 }
 
-; The protected managed Ollama root, %LOCALAPPDATA%\Ergopti\ollama.
+; The protected managed Ollama root, %LOCALAPPDATA%\<app folder>\ollama.
 ; @returns {String} Absolute folder without a trailing backslash.
 AppFoldersManagedOllamaRoot() {
 		return AppFoldersRoot() . AppDirsWindowsManagedOllamaFolderName()

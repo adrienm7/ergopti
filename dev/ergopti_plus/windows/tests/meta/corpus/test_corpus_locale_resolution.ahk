@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/corpus/test_corpus_locale_resolution.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/corpus/test_corpus_locale_resolution.ahk
 
 ; ==============================================================================
 ; MODULE: Locale Resolution Corpus Consumer (AHK)

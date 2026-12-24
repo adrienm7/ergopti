@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/keyboard/engine/key_combinations/test_semantic_scope.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/keyboard/engine/key_combinations/test_semantic_scope.ahk
 
 ; Actual boot, menu command and writer share one independently authored
 ; current-schema image. The scope applies live since 2026-12-04: one targeted

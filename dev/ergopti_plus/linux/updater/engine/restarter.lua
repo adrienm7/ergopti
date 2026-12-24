@@ -30,6 +30,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "updater.engine.restarter"
 
@@ -42,6 +43,13 @@ M.UNIT = "ergopti-hotstrings.service"
 -- refusal (seen under a real user manager, tests/hardware/desktop). Ignoring TERM, which
 -- the client inherits, lets it report; it exits right after, as before.
 M.OWN_UNIT_JOB_PREFIX = "trap '' TERM; "
+
+-- How often the relay looks whether this process is gone, in seconds. The
+-- keyboard is unserved from its exit to the next daemon's first key, and half
+-- of this period is added to that on average. Text, as the shell reads it: a
+-- French locale would print the number with a comma. A clean exit takes under 0.1 s,
+-- so the relay only looks a few times.
+M.RELAY_POLL_SECONDS = "0.02"
 
 -- How many 0.1 s ticks a Flatpak restart waits for the portal to report the
 -- new instance before it refuses the restart.
@@ -121,16 +129,20 @@ end
 -- arguments (relay). A tree without the boot reporter predates it: it is only
 -- started. The root is a directory (the tree) or, for an AppImage, the file the
 -- update replaced, whose previous version is the <file>.old hard link.
+-- It names each program it runs through a $tool_<name> variable that
+-- watch_command sets from the trusted resolver (WATCH_TOOLS), so neither the
+-- user's PATH nor systemd's picks the program.
+M.WATCH_TOOLS = { "cat", "date", "mv", "rm", "setsid", "sleep", "systemctl" }
 M.WATCH_SCRIPT = table.concat({
 	'mode=$1; root=$2; token=$3; log=$4; shift 4',
 	'unit=; [ "$mode" = systemd ] && { unit=$1; shift; }',
-	'note() { printf "%s %s\\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$log" 2>/dev/null; }',
+	'note() { printf "%s %s\\n" "$("$tool_date" -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$log" 2>/dev/null; }',
 	'start() {',
-	'	if [ "$mode" = systemd ]; then systemctl --user start "$unit"; return; fi',
-	'	setsid "$@" </dev/null >/dev/null 2>&1 &',
+	'	if [ "$mode" = systemd ]; then "$tool_systemctl" --user start "$unit"; return; fi',
+	'	"$tool_setsid" "$@" </dev/null >/dev/null 2>&1 &',
 	'	launched=$!',
 	'}',
-	'finish() { [ "$mode" = systemd ] && systemctl --user unset-environment ' .. 'ERGOPTI_UPDATER_BOOT_READY; rm -rf "${token%/ready}"; }',
+	'finish() { [ "$mode" = systemd ] && "$tool_systemctl" --user unset-environment ' .. 'ERGOPTI_UPDATER_BOOT_READY; "$tool_rm" -rf "${token%/ready}"; }',
 	-- A root that is a file is an AppImage: its squashfs cannot be probed, and every
 	-- AppImage release (the only ones an AppImage installs) carries the reporter.
 	'if [ -d "$root" ] && [ ! -f "$root/linux/updater/engine/boot_ready.lua" ]; then',
@@ -142,37 +154,37 @@ M.WATCH_SCRIPT = table.concat({
 	'while [ ! -s "$token" ]; do',
 	'	ready_ticks=$((ready_ticks + 1))',
 	'	if [ "$ready_ticks" -gt 600 ]; then failure="no boot report"; break; fi',
-	'	sleep 0.1',
+	'	"$tool_sleep" 0.1',
 	'done',
 	'successor=',
 	'kept() { note "The updated daemon was quit $1: the update stays installed and no daemon is started."; finish; exit 0; }',
 	'if [ -z "$failure" ]; then',
-	'	successor=$(cat "$token")',
+	'	successor=$("$tool_cat" "$token")',
 	'	[ "$successor" = quit ] && kept "before it reported ready"',
 	'	case "$successor" in ""|*[!0-9]*) successor=; failure="an invalid boot report" ;; esac',
 	'fi',
 	'if [ -z "$failure" ]; then',
-	'	sleep 0.75',
+	'	"$tool_sleep" 0.75',
 	'	kill -0 "$successor" 2>/dev/null || failure="it quit during the probation"',
 	'fi',
 	'if [ -z "$failure" ]; then note "The updated daemon reported a healthy start."; finish; exit 0; fi',
-	'[ "$(cat "$token" 2>/dev/null)" = quit ] && kept "during its probation"',
+	'[ "$("$tool_cat" "$token" 2>/dev/null)" = quit ] && kept "during its probation"',
 	'if [ "$mode" = systemd ]; then',
-	'	systemctl --user stop "$unit"',
+	'	"$tool_systemctl" --user stop "$unit"',
 	'else',
 	'	for pid in $successor $launched; do kill -TERM "$pid" 2>/dev/null; done',
 	'	stop_ticks=0',
 	'	for pid in $successor $launched; do',
-	'		while kill -0 "$pid" 2>/dev/null && [ "$stop_ticks" -lt 50 ]; do stop_ticks=$((stop_ticks + 1)); sleep 0.1; done',
+	'		while kill -0 "$pid" 2>/dev/null && [ "$stop_ticks" -lt 50 ]; do stop_ticks=$((stop_ticks + 1)); "$tool_sleep" 0.1; done',
 	'		kill -KILL "$pid" 2>/dev/null',
 	'	done',
 	'fi',
 	'failed="$root.failed-$$"',
-	'if [ -e "$failed" ] || [ -L "$failed" ] || [ ! -e "$root.old" ] || ! mv -T -n "$root" "$failed" || [ -e "$root" ]; then',
+	'if [ -e "$failed" ] || [ -L "$failed" ] || [ ! -e "$root.old" ] || ! "$tool_mv" -T -n "$root" "$failed" || [ -e "$root" ]; then',
 	'	note "The updated daemon did not start ($failure) and could not be moved aside; the previous installation stays at $root.old."',
 	'	finish; [ "$mode" = systemd ] && exit 1; exec "$@"',
 	'fi',
-	'if ! mv -T -n "$root.old" "$root" || [ -e "$root.old" ]; then',
+	'if ! "$tool_mv" -T -n "$root.old" "$root" || [ -e "$root.old" ]; then',
 	'	note "The previous installation could not be restored: it stays at $root.old, the new one at $failed."',
 	'	finish; exit 1',
 	'fi',
@@ -181,12 +193,12 @@ M.WATCH_SCRIPT = table.concat({
 	'for older in "$root".failed-*; do',
 	'	[ "$older" = "$failed" ] && continue',
 	'	[ -e "$older" ] || [ -L "$older" ] || continue',
-	'	if rm -rf -- "$older"; then note "The earlier failed build $older is removed."',
+	'	if "$tool_rm" -rf -- "$older"; then note "The earlier failed build $older is removed."',
 	'	else note "The earlier failed build $older could not be removed."; fi',
 	'done',
 	'note "The updated daemon did not start ($failure): the previous installation is back and the new one is at $failed."',
 	'finish',
-	'[ "$mode" = systemd ] && { systemctl --user start "$unit"; exit 9; }',
+	'[ "$mode" = systemd ] && { "$tool_systemctl" --user start "$unit"; exit 9; }',
 	'exec "$@"',
 }, "\n")
 
@@ -212,7 +224,12 @@ end
 --- @param tail table Unit name (systemd) or launcher and arguments (relay).
 --- @return string
 function M.watch_command(mode, successor, tail)
-	local argv = { "/bin/sh", "-c", ShellRunner.quote(M.WATCH_SCRIPT), "update-watch", mode,
+	local tools = {}
+	for _, name in ipairs(M.WATCH_TOOLS) do
+		tools[#tools + 1] = "tool_" .. name .. "=" .. ShellRunner.quote(SystemCommands.path(name))
+	end
+	local script = table.concat(tools, "; ") .. "\n" .. M.WATCH_SCRIPT
+	local argv = { "/bin/sh", "-c", ShellRunner.quote(script), "update-watch", mode,
 		ShellRunner.quote(successor.root), ShellRunner.quote(successor.token), ShellRunner.quote(successor.log) }
 	for _, value in ipairs(tail) do argv[#argv + 1] = ShellRunner.quote(tostring(value)) end
 	return table.concat(argv, " ")
@@ -261,20 +278,22 @@ function M.relay_command(pid, wrapper, args, cancel_path, start_tick, successor)
 	local cancel = ""
 	if cancel_path ~= nil then
 		local marker = ShellRunner.quote(cancel_path)
-		cancel = string.format(" if [ -e %s ]; then rm -f %s; exit 0; fi;", marker, marker)
+		cancel = string.format(" if [ -e %s ]; then %s -f %s; exit 0; fi;", marker, SystemCommands.path("rm"), marker)
 	end
+	local cat, sleep = SystemCommands.path("cat"),
+		SystemCommands.path("sleep") .. " " .. M.RELAY_POLL_SECONDS
 	local script = string.format("while kill -0 %d 2>/dev/null; do "
-		.. "stat=$(cat /proc/%d/stat 2>/dev/null) || { sleep 0.2; continue; }; "
+		.. "stat=$(%s /proc/%d/stat 2>/dev/null) || { %s; continue; }; "
 		.. "rest=${stat##*) }; set -- $rest; "
-		.. "[ \"$#\" -ge 20 ] || { sleep 0.2; continue; }; state=$1; shift 19; "
-		.. "[ \"$1\" = %s ] || break; case \"$state\" in Z|X) break;; esac; sleep 0.2; done;%s exec %s",
-		pid, pid, ShellRunner.quote(start_tick), cancel,
+		.. "[ \"$#\" -ge 20 ] || { %s; continue; }; state=$1; shift 19; "
+		.. "[ \"$1\" = %s ] || break; case \"$state\" in Z|X) break;; esac; %s; done;%s exec %s",
+		pid, cat, pid, sleep, sleep, ShellRunner.quote(start_tick), sleep, cancel,
 		successor and M.watch_command("relay", successor, launcher_argv(wrapper, args))
 		or table.concat(argv, " "))
 	-- Keep dispatch in the foreground until the detached shell has forked its
 	-- relay. An outer '&' reports success even when setsid cannot start at all,
 	-- which would authorize shutdown with no process left to launch the update.
-	return "setsid sh -c " .. ShellRunner.quote("(" .. script .. ") </dev/null >/dev/null 2>&1 &")
+	return SystemCommands.path("setsid") .. " /bin/sh -c " .. ShellRunner.quote("(" .. script .. ") </dev/null >/dev/null 2>&1 &")
 		.. " </dev/null >/dev/null 2>&1"
 end
 
@@ -295,18 +314,21 @@ function M.flatpak_relay_command(gate, wrapper, args, cancel_path)
 	for _, value in ipairs(args or {}) do argv[#argv + 1] = ShellRunner.quote(tostring(value)) end
 	local marker = ShellRunner.quote(cancel_path)
 	local spawned = ShellRunner.quote(gate .. ".spawned")
-	local script = string.format(": > %s; flock -x %s true || exit 70; if [ -e %s ]; then rm -f %s; exit 0; fi; exec %s",
-		spawned, ShellRunner.quote(gate), marker, marker, table.concat(argv, " "))
+	local rm, sleep = SystemCommands.path("rm"), SystemCommands.path("sleep")
+	local script = string.format(": > %s; %s -x %s %s || exit 70; if [ -e %s ]; then %s -f %s; exit 0; fi; exec %s",
+		spawned, SystemCommands.path("flock"), ShellRunner.quote(gate), SystemCommands.path("true"), marker, rm, marker,
+		table.concat(argv, " "))
 	-- flatpak-spawn stays in this sandbox and dies with it, so dispatch only
 	-- succeeds once the new instance has reported that it runs; otherwise this
 	-- process could exit before the portal started it, leaving no daemon. A
 	-- dispatch that gives up cancels the instance, which would otherwise start
 	-- whenever this daemon later quits.
 	-- --latest-version starts the version a `flatpak update` installed meanwhile.
-	local dispatch = string.format("rm -f %s; (flatpak-spawn --latest-version /bin/sh -c %s) </dev/null >/dev/null 2>&1 & "
-		.. "ticks=0; while [ ! -e %s ]; do ticks=$((ticks + 1)); [ \"$ticks\" -gt %d ] && { : > %s; exit 1; }; sleep 0.1; done; rm -f %s",
-		spawned, ShellRunner.quote(script), spawned, M.FLATPAK_SPAWN_TICKS, marker, spawned)
-	return "setsid sh -c " .. ShellRunner.quote(dispatch) .. " </dev/null >/dev/null 2>&1"
+	local dispatch = string.format("%s -f %s; (%s --latest-version /bin/sh -c %s) </dev/null >/dev/null 2>&1 & "
+		.. "ticks=0; while [ ! -e %s ]; do ticks=$((ticks + 1)); [ \"$ticks\" -gt %d ] && { : > %s; exit 1; }; %s 0.1; done; %s -f %s",
+		rm, spawned, SystemCommands.path("flatpak-spawn"), ShellRunner.quote(script), spawned, M.FLATPAK_SPAWN_TICKS,
+		marker, sleep, rm, spawned)
+	return SystemCommands.path("setsid") .. " /bin/sh -c " .. ShellRunner.quote(dispatch) .. " </dev/null >/dev/null 2>&1"
 end
 
 --- The marker a Quit creates to stop the relay of this process from starting the launcher.
@@ -355,14 +377,14 @@ function M.cancel(how, opts)
 	if how == "systemd" then
 		-- A Quit is no failed start: the watcher must not restore and start anything.
 		if watch_unit then
-			if not run("systemctl --user stop " .. ShellRunner.quote(watch_unit)) then
+			if not run(SystemCommands.path("systemctl") .. " --user stop " .. ShellRunner.quote(watch_unit)) then
 				return false, "systemctl refused to stop the update watcher"
 			end
-			run("systemctl --user unset-environment ERGOPTI_UPDATER_BOOT_READY")
+			run(SystemCommands.path("systemctl") .. " --user unset-environment ERGOPTI_UPDATER_BOOT_READY")
 			if watch_token then os.remove(watch_token); os.remove((watch_token:gsub("/ready$", ""))) end
 			watch_unit, watch_token = nil, nil
 		end
-		if run(M.OWN_UNIT_JOB_PREFIX .. "systemctl --user --no-block stop " .. M.UNIT) then
+		if run(M.OWN_UNIT_JOB_PREFIX .. SystemCommands.path("systemctl") .. " --user --no-block stop " .. M.UNIT) then
 			Logger.info(LOG, "The pending restart was replaced by a stop.")
 			return true
 		end
@@ -376,7 +398,7 @@ function M.cancel(how, opts)
 			path = M.cancel_path(pid, opts.start_tick, opts.boot_id)
 		elseif relay_pid == pid then path = relay_marker end
 		if not path then return false, "the relay process identity is unreadable" end
-		if not run("touch " .. ShellRunner.quote(path)) then
+		if not run(SystemCommands.path("touch") .. " " .. ShellRunner.quote(path)) then
 			return false, "the relay cancellation marker could not be written"
 		end
 		Logger.info(LOG, "The restart relay was told not to start the launcher.")
@@ -432,16 +454,16 @@ function M.restart(opts)
 			-- would kill it with this process. The token reaches the new daemon
 			-- through the manager environment, which the watcher clears.
 			if successor then
-				if not run("systemctl --user set-environment " .. ShellRunner.quote("ERGOPTI_UPDATER_BOOT_READY="
+				if not run(SystemCommands.path("systemctl") .. " --user set-environment " .. ShellRunner.quote("ERGOPTI_UPDATER_BOOT_READY="
 					.. successor.token)) then
 					Logger.warn(LOG, "systemd refused the boot-ready token; the updated daemon starts unwatched.")
 					unwatched()
 				else
 					local unit = "ergopti-update-watch-" .. successor.token:match("ergopti%-boot%-ready%.(%w+)/ready$") .. ".service"
-					if not run("systemd-run --user --collect --quiet --unit=" .. ShellRunner.quote(unit) .. " "
+					if not run(SystemCommands.path("systemd-run") .. " --user --collect --quiet --unit=" .. ShellRunner.quote(unit) .. " "
 						.. M.systemd_watch_command(successor)) then
 						Logger.warn(LOG, "The update watcher unit could not start; the updated daemon starts unwatched.")
-						run("systemctl --user unset-environment ERGOPTI_UPDATER_BOOT_READY")
+						run(SystemCommands.path("systemctl") .. " --user unset-environment ERGOPTI_UPDATER_BOOT_READY")
 						unwatched()
 					else
 						watch_unit, watch_token = unit, successor.token
@@ -451,14 +473,14 @@ function M.restart(opts)
 			end
 			-- --no-block: systemd restarts the unit after this call returns, by
 			-- stopping this process the way a logout does.
-			if run(M.OWN_UNIT_JOB_PREFIX .. "systemctl --user --no-block restart " .. M.UNIT) then
+			if run(M.OWN_UNIT_JOB_PREFIX .. SystemCommands.path("systemctl") .. " --user --no-block restart " .. M.UNIT) then
 				Logger.info(LOG, "Restart on the update requested from systemd.")
 				return "systemd"
 			end
 			-- A watcher of a restart that never happens would roll a good update back.
 			if watch_unit then
-				run("systemctl --user stop " .. ShellRunner.quote(watch_unit))
-				run("systemctl --user unset-environment ERGOPTI_UPDATER_BOOT_READY")
+				run(SystemCommands.path("systemctl") .. " --user stop " .. ShellRunner.quote(watch_unit))
+				run(SystemCommands.path("systemctl") .. " --user unset-environment ERGOPTI_UPDATER_BOOT_READY")
 				watch_unit, watch_token = nil, nil
 				unwatched()
 			end

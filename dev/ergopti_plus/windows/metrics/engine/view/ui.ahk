@@ -68,7 +68,7 @@ class KLUI {
 
 KLUI_ResolveAssetUrl(which, metrics_dir) {
 		global _SharedDir
-		; The shared UI assets live under static/ergopti_plus/_shared/. _SharedDir
+		; The shared UI assets live under apps/ergoptia/src/_shared/. _SharedDir
 		; (compiled), so the same offset works in both modes.
 		; Only the asset folder has a metrics_ prefix; the worker key stays canonical.
 		base := _SharedDir . "\ui\metrics_" . which . "\index.html"
@@ -272,8 +272,7 @@ KLUI_LaunchEdge(which, url, title, partial_stage := "") {
 				} catch as err {
 						WebView_AbandonProfile(udir)
 						try LoggerError("Keystats", "Could not hand the partial '{1}' read to Edge: {2}", which, err.Message)
-						Ui_MsgBox(Format(t("keystats_ui.launch_error"), err.Message),
-								t("common.error_title"), "Iconx")
+						Ui_MsgBox(t("keystats_ui.launch_error"), t("common.error_title"), "Iconx")
 						return false
 				}
 		}
@@ -333,8 +332,9 @@ KLUI_LaunchEdge(which, url, title, partial_stage := "") {
 				if IsSet(Owner) && IsObject(Owner)
 						_KLUI_CancelEdgeOwner(which, Owner)
 				WebView_AbandonProfile(udir)
-				Ui_MsgBox(Format(t("keystats_ui.launch_error"), err.Message),
-						t("common.error_title"), "Iconx")
+				; The OS or Edge error is English detail: the log keeps it.
+				try LoggerError("Keystats", "The {1} dashboard did not launch: {2}", which, err.Message)
+				Ui_MsgBox(t("keystats_ui.launch_error"), t("common.error_title"), "Iconx")
 				return false
 		}
 		return true

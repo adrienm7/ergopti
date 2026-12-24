@@ -3,7 +3,7 @@
 --- A failed aggregate JSON encoding must roll back and retain its delta.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/static/ergopti_plus/macos', root .. '/static/ergopti_plus/_shared'
+ local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/_shared'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
@@ -74,7 +74,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-json-failure-') as tmp:
 print('PASS: aggregate JSON failure is retried')
 ]]
   local lua = os.getenv('LUA') or arg[-1]
-  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. '../../..') .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
+  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
   local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
   helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS: aggregate JSON failure is retried\n')
  end)

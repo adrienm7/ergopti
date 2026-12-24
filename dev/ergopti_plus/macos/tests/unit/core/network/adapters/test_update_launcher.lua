@@ -12,10 +12,30 @@
 
 local helpers = require("tests.helpers")
 
+-- A well-formed consent token: [adapters] update_consent_token_characters hex digits.
+local TOKEN = string.rep("0123456789abcdef", 4)
+
+--- Runs a callback while os.getenv reports one consent token value.
+--- @param token string|nil Value of ERGOPTI_UPDATE_CONSENT_TOKEN.
+--- @param callback function
+local function with_consent_token(token, callback)
+	local original = os.getenv
+	os.getenv = function(name)
+		if name == "ERGOPTI_UPDATE_CONSENT_TOKEN" then return token end
+		return original(name)
+	end
+	local ok, failure = pcall(callback)
+	os.getenv = original
+	if not ok then error(failure, 0) end
+end
+
 local function load_subject(open_url, alert)
 	local errors = {}
 	local dialogs = {}
 	local notifications = {}
+	-- The release tag bound is a registry read; the logger double below cannot
+	-- report a registry load.
+	helpers.provide_timings()
 	package.loaded["core.logger.engine.logger"] = {
 		start = function() end,
 		success = function() end,
@@ -76,6 +96,69 @@ helpers.describe("update_launcher: exact native updater command", function()
 		helpers.assert_eq(#seen, 0, "nothing may reach Launch Services")
 		helpers.assert_eq(#dialogs, 1, "a refused check stays visible")
 		helpers.assert_true(#errors >= 6)
+	end)
+
+	-- Field report 2026-12-20: the About row « Mettre à jour vers vX » sent a
+	-- check, and Sparkle asked again. The install command names the release
+	-- the user chose, so the launcher installs exactly it with no prompt.
+	helpers.it("sends one install command naming the chosen release", function()
+		local seen = {}
+		local subject, errors, dialogs = load_subject(function(url)
+			seen[#seen + 1] = url
+			return true
+		end)
+
+		with_consent_token(TOKEN, function()
+			helpers.assert_eq(subject.request_install("dev", "v1.2.1-dev.7"), true)
+		end)
+		-- The same command root as the check, so the scheme is spelled once here.
+		subject.request_check("dev")
+		local root, stripped = seen[2]:gsub("check/dev$", "")
+		helpers.assert_eq(stripped, 1, "the check URL ends with its command")
+		helpers.assert_eq(seen[1], root .. "install/dev/v1.2.1-dev.7/" .. TOKEN,
+			"the install must name the channel, the exact release and this launch's consent token")
+		helpers.assert_eq(#errors, 0)
+		helpers.assert_eq(#dialogs, 0)
+	end)
+
+	helpers.it("never sends an install for a value that is not a release tag", function()
+		local seen = {}
+		local subject, _, dialogs = load_subject(function(url)
+			seen[#seen + 1] = url
+			return true
+		end)
+
+		with_consent_token(TOKEN, function()
+			for _, tag in ipairs({ "1.2.1", "v", "vX", "v1/../check", "v1.2?x=1", "v1 2", "v1%2F", "", false,
+				"v" .. string.rep("1", 64) }) do
+				helpers.assert_eq(subject.request_install("dev", tag), false, tostring(tag))
+			end
+			helpers.assert_eq(subject.request_install("Dev", "v1.2.1"), false)
+		end)
+		helpers.assert_eq(#seen, 0, "nothing may reach Launch Services")
+		helpers.assert_eq(#dialogs, 11, "every refused install stays visible")
+	end)
+
+	-- TODO of 2026-12-18: the launcher skips Sparkle's prompt only for an
+	-- install carrying its token. Without a well-formed one the command would
+	-- only ask again, so the adapter refuses it visibly instead.
+	helpers.it("never sends an install without the launcher's consent token", function()
+		local seen = {}
+		local subject, errors, dialogs = load_subject(function(url)
+			seen[#seen + 1] = url
+			return true
+		end)
+
+		for _, token in ipairs({ false, "", TOKEN:sub(2), TOKEN .. "0", TOKEN:upper(), TOKEN:sub(2) .. "g" }) do
+			with_consent_token(token or nil, function()
+				helpers.assert_eq(subject.request_install("dev", "v1.2.1"), false, tostring(token))
+			end)
+		end
+		helpers.assert_eq(#seen, 0, "nothing may reach Launch Services")
+		helpers.assert_eq(#dialogs, 6, "every refused install stays visible")
+		for _, message in ipairs(errors) do
+			helpers.assert_eq(message:find(TOKEN:sub(2), 1, true), nil, "no token reaches the log")
+		end
 	end)
 
 	helpers.it("refuses a syntactically valid channel absent from the registry", function()

@@ -4,7 +4,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local SOURCE = { source_path = "/private/config.toml", source_sha256 = string.rep("a", 64) }
-local HELPER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local HELPER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 local OWNED_MODULES = {
 	"gestures.engine.actions_aux_owner", "core.process.adapters.shell_runner", "core.process.adapters.task_environment",

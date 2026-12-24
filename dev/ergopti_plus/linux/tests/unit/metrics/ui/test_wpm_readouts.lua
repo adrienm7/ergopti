@@ -25,9 +25,17 @@ local Paths = require("core.fs.engine.paths")
 local LiveWpm = require("metrics.engine.wpm.live_wpm")
 
 local CANON_PATH = Paths.shared("metrics/data/wpm_widget/constants.toml")
+--- Reads a whole file, nil when it cannot be opened (the driver's read port).
+local function read_file(path)
+	local fh = io.open(path, "r")
+	if not fh then return nil end
+	local text = fh:read("*a")
+	fh:close()
+	return text
+end
 
 local function canon()
-	return assert(Model.load(CANON_PATH, Codec.decode))
+	return assert(Model.load(CANON_PATH, Codec.decode, read_file))
 end
 
 --- Live stats as the keystats reports them.
@@ -53,7 +61,7 @@ end
 helpers.describe("wpm readouts: the shared canon", function()
 
 	helpers.it("loads, with every key the readouts draw with", function()
-		local loaded, err = Model.load(CANON_PATH, Codec.decode)
+		local loaded, err = Model.load(CANON_PATH, Codec.decode, read_file)
 		helpers.assert_true(loaded ~= nil, tostring(err))
 	end)
 
@@ -403,7 +411,6 @@ helpers.describe("wpm readouts: the live speed", function()
 	helpers.it("is fed by the Linux keystats's typing, expansions and completions", function()
 		local keystats = helpers.load_module("metrics.engine.keystats")
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 		for index = 0, 29 do keystats.on_keydown("a", 1000 + index * 150, "app", 30) end
 		keystats.record_hotstring("app", "adn", "au début", 5600, "magickey", 3, false)
 		local live = keystats.get_live_stats(5700)
@@ -412,7 +419,6 @@ helpers.describe("wpm readouts: the live speed", function()
 		helpers.assert_eq(live.source_variant, "magickey", "the group picks the colour")
 		keystats.record_synthetic_output("app", "suite", "llm", 5800, 0, 0)
 		helpers.assert_eq(keystats.get_live_stats(5900).source, "llm")
-		keystats.reset_session()
 	end)
 
 	helpers.it("(wpm-pointer-parity) orders a raw key and mouse inside the same millisecond", function()
@@ -615,8 +621,8 @@ helpers.describe("wpm readouts: the live speed", function()
 			helpers.assert_eq(source(start + hold * 3 / 2), "none")
 			keystats.record_correction("app", start + hold * 2)
 			helpers.assert_eq(keystats.get_live_stats(start + hold * 2).last_input_time, (start + hold * 2) / 1000)
-			keystats.suspend_collection()
-			keystats.resume_collection()
+			keystats.set_script_paused(true)
+			keystats.set_script_paused(false)
 			helpers.assert_eq(keystats.get_live_stats(start + hold * 2).last_input_time, nil)
 			helpers.assert_eq(#keystats.get_live_stats(start + hold * 2).source_holds, 0)
 			keystats.record_synthetic_output("app", "AI", "llm", start + hold * 3, 0, 0)
@@ -653,6 +659,11 @@ local function fake_surface()
 	function surface.is_dragging() return surface.dragging end
 	function surface.on_moved(fn) surface.moved = fn end
 	function surface.screen_frame() return { x = 0, y = 0, w = 1920, h = 1080 } end
+	-- No panel reserved by default: the work area is the whole monitor.
+	function surface.work_area() return surface.work or surface.screen_frame() end
+	function surface.monitor_frames() return { surface.screen_frame() } end
+	function surface.on_edit_press(fn) surface.edit_press = fn end
+	function surface.on_resize(fn) surface.resize = fn end
 	function surface.pointer_position() return surface.pointer[1], surface.pointer[2] end
 	return surface
 end
@@ -1264,4 +1275,114 @@ helpers.describe("wpm readouts: the tray readout", function()
 		end)
 	end)
 
+end)
+
+
+
+
+-- =================================================================
+-- =================================================================
+-- ======= 7/ Placing the widget by hand ===========================
+-- =================================================================
+-- =================================================================
+
+-- The widget hid at the first pointer move and could only be reset to its
+-- place (maintainer, 2026-12-19). The Metrics menu's edit row now keeps it up
+-- over a simulated speed, draggable and resizable, with a done button drawn on
+-- it; its default sits above a bottom panel, never over its tray and clock.
+helpers.describe("wpm readouts: edit position and size", function()
+	helpers.it("keeps the default pill off a bottom panel (wpm-panel-overlap-2026-12-20)", function()
+		with_storage(compact(), function()
+			local Widget = require("metrics.ui.wpm.widget")
+			local surface = fake_surface()
+			-- A 48 px panel at the bottom of the 1920 x 1080 monitor.
+			surface.work = { x = 0, y = 0, w = 1920, h = 1032 }
+			Widget._set_surface(surface)
+			Widget.restore()
+			helpers.assert_true(Widget.start())
+			Widget.tick(stats(42, nil, nil, 10), 10)
+			local drawn = surface.draws[1]
+			local c = canon()
+			-- Sized to the panel at the screen's right edge it covered the tray and
+			-- the clock: the panel spans the monitor, leaving no strip beside it.
+			helpers.assert_true(drawn.y + drawn.frame.height <= 1032, "the pill stays above the panel")
+			helpers.assert_eq(drawn.y + drawn.frame.height, 1032 - c.compact.edge_margin, "in the work area's corner")
+			helpers.assert_eq(drawn.frame.height, select(2, Model.pill_size(c)), "at the canon size")
+		end)
+	end)
+
+	helpers.it("stays drawn over a simulated speed after a pointer move while editing", function()
+		with_storage(compact(), function()
+			local Widget = require("metrics.ui.wpm.widget")
+			local surface = fake_surface()
+			Widget._set_surface(surface)
+			Widget.restore()
+			helpers.assert_true(Widget.start())
+			helpers.assert_true(Widget.set_editing(true))
+			Widget.observe_pointer("motion", 3, 10.5)
+			local frame = Widget.tick(stats(42, nil, nil, 10), 11)
+			helpers.assert_type(frame, "table", "a pointer move does not hide the widget being placed")
+			helpers.assert_eq(frame.number, tostring(Model.simulated_wpm(canon(), 11)), "the simulated speed")
+			helpers.assert_type(frame.edit, "table", "the done bar, outline and grip are drawn")
+			helpers.assert_eq(frame.edit.label, require("core.i18n.engine.i18n").get("menu.metrics.wpm_widget_edit_done"))
+			local button = frame.edit.button
+			helpers.assert_eq(surface.edit_press(button.x + 1, button.y + 1), "done")
+			helpers.assert_eq(Widget.is_editing(), false, "the done button ends the edit")
+			helpers.assert_nil(Widget.tick(stats(42, nil, nil, 10), 12), "after it the pointer rule applies again")
+		end)
+	end)
+
+	helpers.it("resizes from the grip and keeps the size across a restart", function()
+		with_storage(compact({ ["wpm_widget.pos_x"] = "400", ["wpm_widget.pos_y"] = "300" }), function(store)
+			local Widget = require("metrics.ui.wpm.widget")
+			local surface = fake_surface()
+			Widget._set_surface(surface)
+			helpers.assert_true(Widget.start())
+			helpers.assert_true(Widget.restore())
+			helpers.assert_true(Widget.set_editing(true))
+			local frame = Widget.tick(stats(42, nil, nil, 10), 10)
+			local c = canon()
+			local pill_w, pill_h = Model.pill_size(c)
+			local grip = frame.edit.grip
+			helpers.assert_eq(surface.edit_press(grip.x + 1, grip.y + 1), "resize")
+			surface.resize(pill_w, pill_h, true)
+			frame = Widget.tick(stats(42, nil, nil, 10), 11)
+			helpers.assert_eq(frame.width, pill_w * 2, "one pill of travel doubles the size")
+			helpers.assert_eq(store.values[c.position.storage_scale], 2, "the size is saved")
+			helpers.assert_eq(store.values[c.position.storage_x], 400, "the top-left stays put")
+			helpers.assert_true(Widget.stop())
+			helpers.assert_eq(Widget.is_editing(), false, "stopping ends the edit")
+			package.loaded["metrics.ui.wpm.widget"] = nil
+			local Restarted = require("metrics.ui.wpm.widget")
+			local again = fake_surface()
+			Restarted._set_surface(again)
+			helpers.assert_true(Restarted.start())
+			Restarted.restore()
+			Restarted.tick(stats(42, nil, nil, 20), 20)
+			helpers.assert_eq(again.draws[1].frame.width, pill_w * 2)
+			helpers.assert_true(Restarted.reset_position())
+			helpers.assert_nil(store.values[c.position.storage_scale], "reset clears the size")
+		end)
+	end)
+
+	helpers.it("brings a place saved on a monitor that is gone back onto one", function()
+		with_storage(compact({ ["wpm_widget.pos_x"] = "4000", ["wpm_widget.pos_y"] = "300" }), function()
+			local Widget = require("metrics.ui.wpm.widget")
+			local surface = fake_surface()
+			Widget._set_surface(surface)
+			helpers.assert_true(Widget.start())
+			helpers.assert_true(Widget.restore())
+			Widget.tick(stats(42, nil, nil, 10), 10)
+			local drawn = surface.draws[1]
+			helpers.assert_true(drawn.x + drawn.frame.width <= 1920, "the pill is back on the monitor")
+		end)
+	end)
+
+	helpers.it("refuses an edit while the widget is off", function()
+		with_storage(compact(), function()
+			local Widget = require("metrics.ui.wpm.widget")
+			Widget._set_surface(fake_surface())
+			helpers.assert_eq(Widget.set_editing(true), false)
+		end)
+	end)
 end)

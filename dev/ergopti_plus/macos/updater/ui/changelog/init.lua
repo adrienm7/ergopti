@@ -10,9 +10,10 @@
 --- duplication.
 ---
 --- FEATURES & RATIONALE:
---- 1. Native fetch proxy: adapters.http_client (hs.http over NSURLSession, which
----    applies the system proxy and PAC settings, with the adapter's own redirect
----    policy) is used instead of the WebKit fetch() API.
+--- 1. Native fetch proxy: the launcher's HTTP worker
+---    (core/network/adapters/managed_http_worker.lua, NSURLSession with the
+---    system proxy and PAC route, a native failure receipt) is used instead of
+---    the WebKit fetch() API.
 ---    The Lua backend injects the result via evaluateJavaScript("injectReleases(…)")
 ---    so the JS never touches the network directly.
 --- 1b. Bounded sources: every request carries a deadline, and a failed GitHub
@@ -61,7 +62,7 @@ local Paths      = require("core.fs.engine.paths")
 local ui_builder = require("core.ui.ui.builder")
 local i18n       = require("core.i18n.engine.i18n")
 local FileSystem = require("core.fs.adapters.file_system")
-local HttpClient = require("core.network.adapters.http_client")
+local ManagedHttpWorker = require("core.network.adapters.managed_http_worker")
 local Json       = require("core.text.engine.json")
 local JsonCodec  = require("core.fs.adapters.json_codec")
 local ReleaseSources = require("updater.engine.release_sources")
@@ -70,9 +71,16 @@ local UpdateChannels = require("updater.engine.channels")
 local DocumentCsp = require("core.ui.engine.webview.document_csp")
 local ReleaseInstall = require("updater.engine.release_install")
 local VersionOrder = require("updater.engine.version_core")
+local MinimumSystem = require("updater.engine.minimum_system")
+local ReleaseParser = require("updater.engine.release_parser")
 local NetworkFailure = require("core.network.engine.failure")
 
 local LOG = "changelog_window"
+
+-- The canonical managed-network contract: the release fetch and the install
+-- session classify their native failure receipts with it.
+local failure_contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end,
+	function(path) return FileSystem.read(path) end)
 
 local _sources = nil
 local _channels = nil
@@ -125,41 +133,57 @@ local function registry_channel(channel, purpose)
 	return nil
 end
 
---- Bounded GET through the HttpClient adapter. NSURLSession still honours the
---- system proxy, but the adapter, not the opaque native auto-follow, owns the
---- redirects: an HTTPS response never downgrades to HTTP and every hop stays
---- inside one request. The outer deadline guarantees one terminal answer even
---- when a proxy holds the socket.
+--- Bounded GET through the launcher's native HTTP worker
+--- (core/network/adapters/managed_http_worker.lua), as the manual update check
+--- does: the worker resolves the system proxy and PAC route itself, bounds the
+--- request with its own watchdog, and names a failed transfer with a native
+--- receipt. release_sources classifies that receipt, so an offline Mac shows the
+--- network notice and logs at INFO, not as a fault (maintainer report 2026-12-18).
+--- The worker follows no redirect: a 3xx is a failed source, so the API falls
+--- back to the feed, as for the manual check. The outer deadline still
+--- guarantees one terminal answer if the worker's exit is never reported.
 --- @param url string
 --- @param headers table
---- @param timeout_ms number
---- @param callback function Receives status, body, err exactly once.
+--- @param timeout_ms number A whole number of seconds, in milliseconds.
+--- @param callback function Receives status, body, err and the failure receipt exactly once.
 local function http_get(url, headers, timeout_ms, callback)
 	local settled = false
-	local client = HttpClient.new({ timeout_ms = timeout_ms })
-	local function settle(status, body, err)
+	local function settle(status, body, err, receipt)
 		if settled then return end
 		settled = true
-		callback(status, body, err)
+		callback(status, body, err, receipt)
+	end
+	local seconds = math.tointeger(timeout_ms / 1000)
+	if not seconds or seconds <= 0 then
+		Logger.error(LOG, "The release request budget %s is not a whole number of seconds.", tostring(timeout_ms))
+		settle(0, "", "invalid request budget")
+		return
 	end
 	-- The deadline is armed before the request so a request that raises or never
 	-- answers still ends; an unarmed deadline is itself a terminal failure.
-	if not DeferredWork.after(timeout_ms / 1000, function()
-		settle(0, "", "timeout")
-		client.cancel()
-	end, "changelog.fetch_deadline")
-	then
+	if not DeferredWork.after(timeout_ms / 1000, function() settle(0, "", "timeout") end,
+		"changelog.fetch_deadline") then
 		settle(0, "", "deadline unavailable")
+		return
+	end
+	local built, client = pcall(ManagedHttpWorker.new, {
+		timeout_sec = seconds,
+		classify = function(receipt) return failure_contract().classify(receipt, {}) end,
+	})
+	if not built then
+		Logger.error(LOG, "The release transport could not be built: %s.", tostring(client))
+		settle(0, "", "transport unavailable")
 		return
 	end
 	local ok, accepted = pcall(client.get, url, headers, function(result)
 		if result.status == 0 then
-			settle(0, "", "network error: " .. tostring(result.error))
+			settle(0, "", "network error: " .. tostring(result.error),
+				type(result.failure_receipt) == "table" and result.failure_receipt or nil)
 		else
 			settle(result.status, result.body, nil)
 		end
 	end)
-	if not ok or accepted == false then settle(0, "", "request refused") end
+	if not ok or accepted ~= true then settle(0, "", "request refused") end
 end
 
 M._http_get = http_get
@@ -252,7 +276,7 @@ local function install_owner_current(owner)
 	return install_owner_retained(owner)
 end
 
--- The shared UI assets live in …/ergopti_plus/_shared/ui/changelog/. Resolved
+-- The shared UI assets live in the app folder's _shared/ui/changelog/. Resolved
 -- through the single shared-tree resolver (Paths.shared); the trailing slash is
 -- preserved because the consumer concatenates "index.html" onto this directory.
 local ASSETS_DIR = (Paths.shared("ui/changelog") or "") .. "/"
@@ -388,7 +412,8 @@ end
 
 --- The release tags of an Atom feed, newest first, read by the shared feed
 --- reader of the update checks. A feed it cannot read lists none, so nothing
---- can be handed to the updater from it.
+--- can be handed to the updater from it; a release this Mac cannot run is left
+--- out, as Sparkle leaves it out of the appcast.
 --- @param body string Feed document text.
 --- @param sources table Release sources (owner, repo).
 --- @return table tags
@@ -399,8 +424,11 @@ local function feed_tags(body, sources)
 		Logger.warn(LOG, "The release feed names no tag the updater could install: %s.", tostring(reason))
 		return tags
 	end
-	-- The reader writes only tags of [A-Za-z0-9._+-], so no JSON escape occurs.
-	for tag in list:gmatch('"tag_name":"([^"]+)"') do tags[#tags + 1] = tag end
+	for _, chunk in ipairs(ReleaseParser.split_releases_array(list)) do
+		if not deps().updater.system_refusal(ReleaseParser.parse_notes(chunk)) then
+			tags[#tags + 1] = ReleaseParser.parse_tag(chunk)
+		end
+	end
 	return tags
 end
 
@@ -469,7 +497,7 @@ local function fetch_and_inject(channel)
 
 		eval(string.format("injectReleases(%s,%s)", json, js_str(channel)),
 			request_generation, #releases)
-	end)
+	end, function(receipt) return failure_contract().classify(receipt, {}) end)
 end
 
 
@@ -499,6 +527,10 @@ end
 --- @return string|nil key Locale key the page shows.
 local function install_blocked()
 	if deps().updater.is_local_source() then return "changelog_window.install_blocked_source" end
+	-- A bundle this account cannot replace (field report 2026-12-19: rolling
+	-- back from a root-owned /Applications stopped at « mkdir: Permission
+	-- denied » after the download) is refused before anything is fetched.
+	if deps().installer.app_folder_updatable() == false then return "changelog_window.install_blocked_app_folder" end
 	return nil
 end
 
@@ -521,6 +553,7 @@ local function find_release(tag)
 	local wanted = VersionOrder.normalize_tag(tag)
 	for _, release in ipairs(_last_list.releases) do
 		if type(release) == "table" and VersionOrder.normalize_tag(release.tag_name) == wanted then
+			if deps().updater.system_refusal(release.body) then return nil, ReleaseInstall.REASON.system end
 			return release, nil
 		end
 	end
@@ -530,9 +563,6 @@ end
 --- The install session, over the configuration backup, the release installer
 --- and the controlled quit.
 --- @return table session
-local failure_contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end,
-	function(path) return FileSystem.read(path) end)
-
 local function install_session()
 	if _install_session then return _install_session end
 	_install_session = ReleaseInstall.new({
@@ -718,9 +748,11 @@ local function install_seed()
 		local backup = restorable_backup()
 		local pending = _install_session and _install_session.pending() or nil
 		return string.format("window.__installed_version=%s;window.__install_blocked_key=%s;"
-			.. "window.__restorable_backup=%s;window.__install_pending=%s;window.__feed_install_handoff=true;",
+			.. "window.__restorable_backup=%s;window.__install_pending=%s;window.__feed_install_handoff=true;"
+			.. "window.__running_system=%s;",
 			js_str(deps().updater.current_version()), js_str(blocked or ""),
-			backup and js_value(backup) or "null", pending and js_value(pending) or "null")
+			backup and js_value(backup) or "null", pending and js_value(pending) or "null",
+			js_value({ name = MinimumSystem.MACOS, version = deps().updater.system_version() or "" }))
 	end)
 	if not ok then
 		Logger.error(LOG, "The Versions page gets no install buttons: %s.", tostring(seed))

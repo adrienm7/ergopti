@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/meta/corpus/test_corpus_updater_release_parser.lua
+--- apps/ergoptia/src/linux/tests/meta/corpus/test_corpus_updater_release_parser.lua
 
 --- ==============================================================================
 --- MODULE: Updater Release Parser Corpus Consumer (Linux)

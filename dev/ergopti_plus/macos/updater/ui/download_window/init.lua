@@ -153,6 +153,13 @@ local PRESETS = {
 		default_subtitle = i18n.get("karabiner.downloading"),
 		accent           = NativeTheme.download_accent.mlx_install,
 	},
+	-- Ergopti's own remap engine, step by step (keyboard/ui/runtime_install_progress.lua).
+	remap_runtime_install = {
+		mode             = "bootstrap",
+		default_title    = i18n.get("karabiner.install_progress.window_title"),
+		default_subtitle = i18n.get("karabiner.install_progress.subtitle"),
+		accent           = NativeTheme.download_accent.mlx_install,
+	},
 }
 
 -- Auto-dismiss delay applied after set_error before the window fades. Keeps
@@ -889,6 +896,33 @@ function M.append_log(text)
     if type(text) ~= "string" or text == "" then return end
     note_progress("l|" .. text)
     eval(string.format("addLog(%s)", js_str(text)), "addLog")
+end
+
+-- The states a step log line may have (keyboard/engine/runtime/install_step_log.lua).
+local STEP_LOG_STATES = { running = true, done = true, failed = true, cancelled = true }
+
+--- Replaces the log area with a live step log: one line per step or action,
+--- the running one highlighted and a failed one in red (field report
+--- 2026-12-18: the remap engine install left the area black and empty).
+--- @param lines table Array of { state, text }, oldest first.
+--- @return boolean|nil sent False when refused.
+function M.set_step_log(lines)
+	if not require_active_operation() then return false end
+	if type(lines) ~= "table" then
+		Logger.warn(LOG, "Invalid step log was refused.")
+		return false
+	end
+	local items = {}
+	for index, line in ipairs(lines) do
+		if type(line) ~= "table" or not STEP_LOG_STATES[line.state] or type(line.text) ~= "string" then
+			Logger.warn(LOG, "Invalid step log line %d was refused.", index)
+			return false
+		end
+		items[#items + 1] = "[" .. js_str(line.state) .. "," .. js_str(line.text) .. "]"
+	end
+	local code = "setStepLog([" .. table.concat(items, ",") .. "])"
+	note_progress("g|" .. code)
+	eval(code, "setStepLog")
 end
 
 --- Updates the bootstrap progress bar fill. Pass nil for indeterminate.

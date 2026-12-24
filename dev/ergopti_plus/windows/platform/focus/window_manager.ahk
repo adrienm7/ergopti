@@ -4,7 +4,7 @@
 ; MODULE: WindowManager Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the WindowManager port contract defined in
-; static/ergopti_plus/_shared/core/ports/WindowManager.spec.js. Wraps AHK v2's
+; apps/ergoptia/src/_shared/core/ports/WindowManager.spec.js. Wraps AHK v2's
 ; WinActivate, WinExist, WinKill, WinGetList, WinGetTitle, and related
 ; built-ins behind the six canonical functions so domain modules can manage
 ; application windows without coupling to AHK-specific windowing APIs.
@@ -91,6 +91,16 @@ WMExists(Spec) {
 /** Checks an owned HWND even while hidden, independently of thread search settings. */
 WMHandleExists(HWnd) {
 	return _WMForegroundNative.IsWindow(HWnd)
+}
+
+/**
+ * Waits until a window is the active one.
+ * @param {Integer} HWnd The window handle.
+ * @param {Number} TimeoutSec How long to wait.
+ * @returns {Boolean} Whether it became active in time.
+ */
+WMWaitActive(HWnd, TimeoutSec) {
+	return WinWaitActive("ahk_id " . HWnd, , TimeoutSec) != 0
 }
 
 /** Reports whether an existing HWND is visible, for owners that reconcile their own Show/Hide intent. */

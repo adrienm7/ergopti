@@ -256,7 +256,7 @@ helpers.describe("paths editor complete daemon restart", function()
         helpers.assert_eq(state.request_args, state.args, "all original argument bytes are retained")
         helpers.assert_eq(state.shutdowns, mode == "relay" and 1 or 0)
         helpers.assert_eq(#state.commands, 1)
-        helpers.assert_contains(state.commands[1], mode == "relay" and "setsid sh -c" or "systemctl --user --no-block restart")
+        helpers.assert_contains(state.commands[1], mode == "relay" and "/usr/bin/setsid /bin/sh -c" or "systemctl --user --no-block restart")
         helpers.assert_eq(keyboard.get_action("primary_j"), "copy", "old A generation remains A until exit")
         helpers.assert_true(shortcuts.is_enabled(), "request acknowledgement is not synchronous reinitialization")
       end)
@@ -415,8 +415,8 @@ helpers.describe("daemon smoke (ergopti_hotstrings)", function()
       -- of « abc★ » (same-window-retitle-keeps-word, 2026-12-09), so the shared
       -- decision owns the reset, the field verdict and the privacy epoch.
       helpers.assert_true(focus_body:find("moved = moved == true, navigated = _navigation.last == true", 1, true) ~= nil
-        and focus_body:find("engine:reset(focus_effect == \"word_start\")", 1, true) ~= nil
-        and focus_body:find("engine:reset(true)", 1, true) == nil,
+        and focus_body:find("engine:reset(focus_effect == \"word_start\", nil, nil, \"elsewhere\")", 1, true) ~= nil
+        and focus_body:find("engine:reset(true", 1, true) == nil,
         "only a focus that moved to another window, or one after Tab, Return or a click, resets at a word start")
       helpers.assert_true(focus_body:find("if not field_kept then engine:reset(", 1, true) ~= nil
         and focus_body:find("if not field_kept and secure_focus_guard.prime()", 1, true) ~= nil,
@@ -496,7 +496,7 @@ helpers.describe("daemon smoke (ergopti_hotstrings)", function()
       local control_end = assert(src:find("local on_control = input_capture_gate.guard(handle_control)", control_start, true))
       local body = src:sub(control_start, control_end - 1)
       local paused = body:find("if script_actions.is_paused() then return end", 1, true)
-      local branch = body:find('if key_name == "backspace" then', 1, true)
+      local branch = body:find('if key_name == "backspace" or marker then', 1, true)
       local record = body:find("keystats.record_correction(app_id,", 1, true)
       local privacy = branch and body:find("secure_focus_guard.blocks_text()", branch, true)
       local undo = body:find("pcall(injector.inject, remaining - 1", 1, true)
@@ -508,6 +508,9 @@ helpers.describe("daemon smoke (ergopti_hotstrings)", function()
         "a correction is admitted under the same privacy verdict as a character")
       helpers.assert_true(record < undo,
         "the undo returns early, and the press deleted a character whatever happens next")
+      local marker = body:find("keystats.record_marker(app_id,", 1, true)
+      helpers.assert_true(marker ~= nil and privacy < marker and marker < undo,
+        "Escape and the navigation keys take the same admitted path (ledger-markers)")
       -- Only one keystats entry exists for a press: on_char never sees Backspace.
       local handle_char = src:sub(assert(src:find("local function handle_char", 1, true)),
         assert(src:find("local function handle_physical", 1, true)) - 1)

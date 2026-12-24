@@ -664,7 +664,8 @@ do
 				"hotstrings.engine.matcher.preferences", "ai.engine.preferences", "metrics.engine.preferences", "core.logger.engine.monotonic",
 				"settings.engine.paths", "settings.engine.migration.migrate", "core.text.engine.toml_codec.writer",
 				-- Main initialises these owners once; an earlier suite may have loaded them.
-				"layouts.engine.emulation.pause_layout_switch", "layouts.engine.registry.emulation" }) do package.loaded[name] = nil end
+				"layouts.engine.emulation.pause_layout_switch", "layouts.engine.registry.emulation",
+				"platform.focus.text_automation_status" }) do package.loaded[name] = nil end
 			local root, key, phase, modifier = helpers.driver_root(), options.key or "u", options.phase or "late", options.modifier or "ctrl"
 			local app = options.app or "gnome-terminal"
 			local action_mode = options.mode or "none"
@@ -681,7 +682,9 @@ do
 			local function put(name, module) package.loaded[name] = module; return module end
 			put("settings.engine.paths", { config = function(name)
 			  local file = marker .. "." .. name; owned_paths[file] = true; return file
-			end, get_config_dir = function() return marker .. ".config-dir" end })
+			end, get_config_dir = function() return marker .. ".config-dir" end,
+			  -- The layout registry reads its data folder when Main loads it first.
+			  data = function() return marker .. ".data-dir" end })
 			put("core.fs.adapters.storage", require("tests.fakes").storage())
 			local scheduler = require("tests.fakes").timer_scheduler()
 			put("core.events.timer_scheduler", scheduler)
@@ -721,7 +724,7 @@ do
 			layout.refresh, layout.is_ready, layout.publish_current_capture = yes, yes, yes
 			local injector = put("hotstrings.engine.injector", {
 			  _is_injecting = no, _queue_char = function() error("unexpected queued text") end,
-			  open_fast_channel = yes, close_fast_channel = yes, output_broker = function() return {} end, emit_key = yes, set_output_observer = yes, set_erase_pacing = yes, set_inline_completion = yes,
+			  open_fast_channel = yes, close_fast_channel = yes, output_broker = function() return {} end, emit_key = yes, set_output_observer = yes, set_erase_pacing = yes, set_inline_completion = yes, set_insertion_rule = yes,
 			  inject = function(deletes, text, _, _, publication)
 			    assert(publication.current() and publication.cached(), "real Main must admit original field")
 			    state.output = state.output + 1
@@ -748,7 +751,7 @@ do
 			  move = yes, active_index = function() return 1 end }
 			local policy = require("metrics.engine.keystats")
 			-- Metrics persistence is outside this semantic audit; privacy policy methods remain real.
-			for _, name in ipairs({ "init", "record_physical_key", "record_synthetic_output", "record_suggestion", "record_shortcut", "on_keydown", "on_hotstring", "record_correction", "cancel_hold_intervals" }) do policy[name] = noop end
+			for _, name in ipairs({ "init", "record_physical_key", "record_synthetic_output", "record_suggestion", "record_shortcut", "on_keydown", "on_hotstring", "record_correction", "row_marker", "record_marker", "cancel_hold_intervals" }) do policy[name] = noop end
 			local watch = require("tests.support.focus_watch_fixture").new()
 			local original_barrier, original_snapshot = watch.barrier, watch.snapshot
 			watch.barrier = function() local receipt = original_barrier(); receipt.role = role; return receipt end

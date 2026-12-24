@@ -8,7 +8,7 @@
 --- on_char hook for the daemon to match and inject dynamic expansions.
 ---
 --- FEATURES & RATIONALE:
---- 1. TOML-driven: reads personal_info.toml from ~/.config/ergopti/ (or falls
+--- 1. TOML-driven: reads personal_info.toml from ~/.config/<app folder>/ (or falls
 ---    back to shared defaults), parses [info] fields and [letters] mappings,
 ---    and registers one rule per letter shortcut (e.g. "@p" → first_name).
 --- 2. Date rules: td → 2026_07_08, dt → 08/07/2026, date → long French.
@@ -24,6 +24,7 @@ local M = {}
 local TableUtil = require("core.text.engine.table_util")
 local UnicodeCase = require("core.text.engine.unicode_case")
 local NamedTags = require("hotstrings.engine.personal_info.tags")
+local AppScope = require("hotstrings.engine.catalogue.app_scope")
 
 local Logger = require("core.logger.engine.shim")
 local ManifestReader = require("menu.engine.manifest_reader")
@@ -34,6 +35,7 @@ local UserCode = require("hotstrings.engine.dynamic.user_code")
 local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 local KEY = require("settings.engine.keys").KEY
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.dynamic.manager"
 
@@ -158,7 +160,7 @@ local function _seed_missing_source(path)
 	-- the exclusive create then failed with ENOENT, and the editor had no source.
 	local Shell = require("core.process.adapters.shell_runner")
 	local directory = require("core.fs.engine.native_path").dirname(path)
-	if not directory or not Shell.run("mkdir -p -- " .. Shell.quote(directory) .. " 2>/dev/null") then
+	if not directory or not Shell.run(SystemCommands.path("mkdir") .. " -p -- " .. Shell.quote(directory) .. " 2>/dev/null") then
 		Logger.error(LOG, "Could not create the configuration folder for personal_info.toml — the editor has no source.")
 		return false
 	end
@@ -513,6 +515,17 @@ end
 -- =========================================
 -- =========================================
 
+--- Whether a rule runs in the application in front: its family is on and, where
+--- only the user's own hotstrings run (hotstrings.personal_only_apps), it types
+--- their data. The menu reads the switch alone (M.is_rule_enabled).
+--- @param group string|nil
+--- @param section string
+--- @return boolean
+local function rule_runs(group, section)
+	return M.is_rule_enabled(group, section) and (AppScope.is_personal_rule(section)
+		or not require("hotstrings.engine.catalogue.language_settings").personal_only())
+end
+
 --- Expands a multi-letter @-combo, the fallback when no registered rule matched.
 ---
 --- Gated on the SAME switch as the single-letter tags: a combo is a concatenation
@@ -632,7 +645,7 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 	local prefix = buffer:sub(1, -(#t + 1))
 	if prefix == "" then return false end
 
-	local match = Engine.match_buffer(prefix, DYNAMIC_GROUP, M.is_rule_enabled, start_is_boundary)
+	local match = Engine.match_buffer(prefix, DYNAMIC_GROUP, rule_runs, start_is_boundary)
 	if not match then
 		-- Nothing registered claimed the sequence. Only now try the multi-letter
 		-- @-combo, so a registered tag always wins over the combo of aliases.
@@ -726,7 +739,7 @@ function M.claims(buffer, start_is_boundary)
 	if type(t) ~= "string" or strict_codepoint_length(t) ~= 1 or buffer:sub(-#t) ~= t then return false end
 	local prefix = buffer:sub(1, -(#t + 1))
 	if prefix == "" then return false end
-	return require("hotstrings.engine.dynamic.core").match_buffer(prefix, DYNAMIC_GROUP, M.is_rule_enabled,
+	return require("hotstrings.engine.dynamic.core").match_buffer(prefix, DYNAMIC_GROUP, rule_runs,
 		start_is_boundary) ~= nil
 end
 
@@ -753,7 +766,7 @@ function M.preview_candidates(buffer, start_is_boundary)
 	-- the combo and the programmable source, so it is the one row offered. The
 	-- static matcher never holds these rules: without this row "@p" and "td"
 	-- expanded on the magic key with no bubble at all.
-	local match = require("hotstrings.engine.dynamic.core").match_buffer(buffer, DYNAMIC_GROUP, M.is_rule_enabled,
+	local match = require("hotstrings.engine.dynamic.core").match_buffer(buffer, DYNAMIC_GROUP, rule_runs,
 		start_is_boundary)
 	if match then
 		local suffix = match.rule.suffix
@@ -830,7 +843,7 @@ function M.preview(buffer, start_is_boundary)
 	if strict_codepoint_length(_trigger_char) ~= 1 or buffer:sub(-#_trigger_char) ~= _trigger_char then
 		return nil
 	end
-	return Engine.preview(buffer:sub(1, -(#_trigger_char + 1)), DYNAMIC_GROUP, M.is_rule_enabled, start_is_boundary)
+	return Engine.preview(buffer:sub(1, -(#_trigger_char + 1)), DYNAMIC_GROUP, rule_runs, start_is_boundary)
 end
 
 

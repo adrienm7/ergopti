@@ -1,3 +1,4 @@
+# layouts/adapters/xkb_installation/xkb_files_installer_legacy.py
 """Legacy installer for the Ergopti XKB layout.
 
 Edits the system XKB tree in place (``/usr/share/X11/xkb`` by default). It is

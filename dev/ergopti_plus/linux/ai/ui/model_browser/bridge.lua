@@ -28,6 +28,7 @@ local _bound = nil
 local ModelIdentifier = require("ai.engine.local_servers.model_identifier")
 local BackendBrands = require("ai.engine.api.backend_brands")
 local ApiModelListing = require("ai.engine.api.model_listing")
+local SystemCommands = require("core.process.engine.system_commands")
 
 -- Borrowed, never re-implemented: ModelCatalogue.build decides which row is
 -- ACTIVE with this exact rule, and the lookup below decides which rows are
@@ -519,7 +520,7 @@ function M.on_message(payload, state, context)
 			Logger.warn(LOG, "Refused model source URL outside the active catalogue.")
 			return { opened = false }
 		end
-		local command = "xdg-open " .. Shell.quote(payload.url) .. " >/dev/null 2>&1 &"
+		local command = SystemCommands.path("xdg-open") .. " " .. Shell.quote(payload.url) .. " >/dev/null 2>&1 &"
 		local opened = projection_current(frame) and Shell.run(command) == true
 		return { opened = opened }
 	end

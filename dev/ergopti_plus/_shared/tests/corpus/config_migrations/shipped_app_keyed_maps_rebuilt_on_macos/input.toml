@@ -1,0 +1,23 @@
+# _shared/tests/corpus/config_migrations/shipped_app_keyed_maps_rebuilt_on_macos/input.toml
+
+[_meta]
+schema_version = 28
+
+[hotstrings]
+enabled = true
+
+[hotstrings.typed_languages_apps]
+com.apple.Safari = ["en"]
+com.apple.Terminal = ["de", "en"]
+
+[layout]
+game_keys = "physical"
+
+[layout.game_keys_apps]
+com.valve.cs2 = "letters"
+
+[layout.game_chat_keys]
+com.valve.cs2 = ["KeyY"]
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

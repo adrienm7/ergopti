@@ -45,6 +45,41 @@ local function deps_over(files)
 	}
 end
 
+-- Maintainer report 2026-12-18: hs.http gave no native receipt, so an offline
+-- Mac could not be told from a fault. The registry transport now goes through
+-- the launcher's worker and hands the catalogue the classified report.
+helpers.describe("layout registry transport (macos, offline-layout-catalogue)", function()
+	helpers.it("classifies the worker's receipt for the catalogue", function()
+		local saved = package.loaded["core.network.adapters.managed_http_worker"]
+		local options, answer, corpus
+		package.loaded["core.network.adapters.managed_http_worker"] = {
+			new = function(opts)
+				options = opts
+				return { get = function(_, _, callback)
+					callback({ ok = false, status = 0, headers = {}, error = "native offline (exit 74)",
+						failure_receipt = require("core.network.engine.managed_http_protocol").failure_receipt("offline") })
+					return true
+				end }
+			end,
+		}
+		local ok, err = pcall(function()
+			local Registry = require("layouts.engine.registry.registry")
+			local deps = Registry._default_deps(assert(Registry.settings()))
+			deps.transport.get("https://example.invalid/index.json", {}, 1000, function(...) answer = table.pack(...) end)
+			deps.studio_corpus_text.download("https://example.invalid/a.txt", "/tmp/a", 10,
+				function(...) corpus = table.pack(...) end)
+		end)
+		package.loaded["core.network.adapters.managed_http_worker"] = saved
+		if not ok then error(err, 0) end
+		helpers.assert_eq(math.type(options.timeout_sec), "integer", "the worker gets whole seconds")
+		helpers.assert_eq(type(options.classify), "function")
+		helpers.assert_eq(answer[1], 0)
+		helpers.assert_eq(answer[5].kind, "offline", "the classified report reaches the catalogue")
+		helpers.assert_eq(corpus and corpus[1], false)
+		helpers.assert_eq(corpus[3] and corpus[3].kind, "offline", "and the corpus text reader (offline-corpus-text)")
+	end)
+end)
+
 helpers.describe("layout registry store (macos)", function()
 	helpers.it("rejects a store built without its ports", function()
 		local ok = pcall(RegistryStore.new, { log = "x" })

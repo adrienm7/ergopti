@@ -221,6 +221,17 @@ warmup_initial_delay_ms = 2000
 # Base retry interval for the exponential-backoff warmup retry loop.
 warmup_retry_base_ms = 5000
 
+# macOS: how many restarts in a row of the managed Ollama daemon may end early
+# (a failed start, or a daemon that exits within the stable run below) before
+# the engine stops restarting it, logs one error and tells the user. Without a
+# bound a daemon that exits at once was restarted every 5 s for the whole
+# session (exit-loop audit 2026-12-20). HS: ai/engine/prediction/engine.lua.
+ollama_daemon_restart_attempts = 5
+
+# macOS: how long a restarted Ollama daemon must run before its exit stops
+# counting as a failed restart. HS: ai/engine/prediction/engine.lua.
+ollama_daemon_stable_ms = 60000
+
 # Cap for the warmup retry backoff interval.
 warmup_retry_cap_ms = 60000
 
@@ -281,15 +292,54 @@ val_chord_release_timeout_ms = 5000
 # Windows: the tooltip dequeue poll during a dequeue cycle. AHK: core/ui/ui/tooltip/core.ahk.
 dequeue_poll_ms = 100
 
-# The hotstring preview draws at most once per this window while typing
-# (maintainer decision 2026-12-12). The first keystroke arms one render; later
-# keystrokes fold into it and it draws the latest rows, off the keyboard
-# callback. A throttle, not a trailing debounce: typing never postpones it.
+# The shortest time between two draws of the hotstring preview while typing. The
+# first preview is drawn at once, off the keyboard callback; keystrokes within
+# this window of the last draw fold into one draw of the latest rows at its end
+# (maintainer decision 2026-12-22, _shared/core/ui/engine/tooltip/draw_throttle.lua).
+# A throttle, not a trailing debounce: typing never postpones it.
 # AHK: hotstrings/engine/matcher/inputhook.ahk _PrefixScheduleRender.
 # HS:  ai/engine/bridge.lua PREVIEW_RENDER_THROTTLE_SEC, and the keyDown
 #      dismissal of core/ui/ui/tooltip/hotstring.lua.
-# LX:  core/ui/ui/tooltip/preview.lua RENDER_THROTTLE_SEC.
+# LX:  core/ui/ui/tooltip/preview.lua RENDER_THROTTLE_MS.
 preview_render_throttle_ms = 30
+
+# How long a process keeps the caret source that last located its caret: that
+# source is asked first on the next tooltip, so an Electron app does not pay
+# for the sources it never answers. Expired entries are swept on each write.
+# AHK: core/ui/ui/tooltip/helpers.ahk _TooltipCaretSourceMemory (early read).
+# HS:  core/ui/ui/tooltip/renderer.lua, the AX caret cascade.
+# Linux has one caret source (AT-SPI caret-move events) and no order to keep.
+caret_layer_memory_ms = 30000
+
+# The caret sources of a bounds request stop being asked once this much of it
+# has passed, leaving the element read inside the parent's 60 ms deadline: a
+# request that reaches that deadline kills the worker and silences UIA for the
+# process, a worse outcome than one coarse placement. The worker process loads
+# no registry: it reads windows/_generated/registry_limits.ahk.
+# AHK: core/process/adapters/uia_worker.ahk.
+caret_layer_budget_ms = 35
+
+# Bound of the set of applications already asked to turn their web
+# accessibility tree on: a session that meets more starts the set again rather
+# than growing it without end.
+# HS: core/ui/adapters/ax_web_accessibility.lua.
+web_accessibility_max_asked_apps = 64
+
+# A visible tooltip follows the caret from the system's caret events, at most
+# once per this window: about one frame of a 60 Hz screen, so nothing visible is
+# lost while a program that moves its caret in a loop stays bounded. The first
+# event is applied at once; later ones inside the window fold into one read.
+# AHK: core/ui/ui/tooltip/caret_follow.ahk, handed to the UIA worker with its
+#      subscription, so the bound holds before anything crosses the process.
+# HS:  core/ui/ui/tooltip/caret_follow.lua, the AXSelectedTextChanged observer.
+# LX:  platform/focus/atspi_focus_watch_worker.lua, AT-SPI caret moves (X11).
+caret_follow_min_interval_ms = 16
+
+# Windows: a caret the driver did not take in time is replaced by the newest one
+# after this delay. The worker process loads no registry: it reads
+# windows/_generated/registry_limits.ahk.
+# AHK: core/process/adapters/uia_worker.ahk.
+caret_follow_retry_ms = 250
 
 # The hotstring and LLM tooltip durations, their decrement and their floor are
 # declared once, in _shared/core/ui/data/tooltip/constants.toml [timing], which every
@@ -307,10 +357,9 @@ infinite_ttl_ms = 86400000
 # never queries the system each time.
 # HS: core/ui/adapters/system_accessibility.lua SETTINGS_TTL_SECONDS.
 accessibility_settings_ttl_ms = 1000
-# LX: core/ui/adapters/system_accessibility.lua REFRESH_SECONDS, the
-# background gsettings refresh, and READ_TIMEOUT_MS, the bound of one read.
+# LX: core/ui/adapters/system_accessibility.lua REFRESH_SECONDS, how often the
+# settings are read again.
 accessibility_settings_refresh_ms = 5000
-accessibility_settings_read_timeout_ms = 2000
 
 # Minimum hotstring tooltip duration before the chained LLM call fires.
 # AHK: keymap/llm_bridge.ahk _LLM_MIN_TOOLTIP_DURATION_SEC (pinned copy, seconds).
@@ -334,6 +383,23 @@ ollama_webview_autoclose_ms = 1800
 # ──────────────────────────────────────────────────────────────────────
 
 [debounce]
+
+# Linux: how long the keyboard must stay quiet before the daemon's periodic
+# tick touches the configuration folder (the metrics ledger export and import,
+# the summary written while SQLite is unavailable, the personal file's identity
+# check). The tick shares the one LuaJIT thread with the keyboard pump, so on a
+# network share each file call delayed the next key by one round trip (field
+# report: the typing lag went away once the folder left a Wi-Fi share).
+# LX: core/events/input_activity.lua.
+config_folder_idle_ms = 3000
+
+# Linux: how long a failed read of config.toml by the tap keys, the script
+# chords or the keyboard shortcuts is held before the daemon's tick reads it
+# again, and only while the keyboard is quiet (config_folder_idle_ms): never
+# on a key, so an unreachable network share costs no round trip per press, and
+# a share that comes back brings the shortcuts back without a restart.
+# LX: shortcuts/engine/config_load.lua.
+config_read_retry_ms = 30000
 
 # Input-source (keyboard layout) change debounce.
 # HS: karabiner/watchers.lua INPUT_SOURCE_DEBOUNCE_SEC.
@@ -496,11 +562,18 @@ native_switcher_deadline_ms = 8000
 # HS: gestures/native_app_switcher_action.lua.
 native_switcher_poll_ms = 20
 
-# How often the macOS Trackpad and Dock gesture preferences are read again, so a
-# slot whose macOS gesture was turned on is greyed and held back, and comes back
-# once it is off (one `defaults read` per domain, never on the touch path).
+# How often macOS looks at whether the Trackpad and Dock gesture preferences must
+# be read again, so a slot whose macOS gesture was turned on is greyed and held
+# back, and comes back once it is off (one `defaults read` per domain, never on
+# the touch path). A tick reads them only after System Settings was in front.
 # HS: gestures/conflicts.lua start_watch.
 system_prefs_recheck_ms = 20000
+
+# How often the same preferences are read when System Settings was never in front:
+# a change made from a terminal or by a management profile. Each read starts four
+# programs, so an idle laptop pays for them once per period.
+# HS: gestures/conflicts.lua start_watch.
+system_prefs_idle_recheck_ms = 300000
 
 # Slow health-check cadence once touch frames are flowing normally.
 # HS: gestures/init.lua HEALTH_CHECK_INTERVAL_SEC.
@@ -670,6 +743,16 @@ game_chat_vision_max_region_px = 200000
 # ──────────────────────────────────────────────────────────────────────
 
 [keystats]
+# Windows: how long the WLAN service gets before its answer is collected. A slower
+# one is collected at the next Wi-Fi turn, 15 s later.
+# AHK: metrics/engine/system/network.ahk KL_Net_WifiPoll.
+wifi_collect_delay_ms = 1000
+
+# Windows: past this age an answer nobody collected is about another moment (a pause
+# or a sleep came between) and says nothing of the network now.
+# AHK: core/network/adapters/wifi_probe.ahk.
+wifi_answer_max_age_ms = 30000
+
 # Windows: the poll while keystats stops, and the wait before the page's first data.
 stop_poll_ms = 50
 first_push_delay_ms = 1500
@@ -684,9 +767,26 @@ state_rename_retry_ms = 50
 # AHK: keystats_prefetch.ahk _KLPF_WatchStudioStage.
 studio_stage_poll_ms = 250
 
+# How many fired hotstrings the usage ranking reads at once. Each is opened, then
+# counted, so a page bounds the time macOS keeps a read lock and, on Linux, the
+# time the daemon's only thread spends before it serves keys again: a sealed row
+# costs about 80 microseconds there, most of it the vault's integrity check
+# (measured on 100,000 rows, 2026-12-22: 80 ms for 1,000 rows, 25 ms for 250).
+# HS and LX: metrics/engine/reader/sqlite_reader.lua. AHK: metrics/engine/view/hotstring_usage.ahk.
+hotstring_usage_page_rows = 200
+
 # Background ingest tick — how often buffered events are flushed to disk.
 # AHK: keystats.ahk INGEST_TICK_MS. HS: log_manager.lua INGEST_TICK_SEC.
 ingest_tick_ms = 5000
+
+# Linux: how often the daemon looks again for the other devices' metrics
+# ledgers (<config>/metrics/by_device) once every device is caught up. A scan
+# lists the folder and reads each device's data.sql on the daemon's only
+# thread, so on a network share every call costs a round trip that delays the
+# keyboard; foreign metrics are a dashboard view, not a live one, and a scan
+# runs only while the keyboard is quiet ([debounce] config_folder_idle_ms).
+# LX: metrics/engine/keystats.lua pump_import.
+ledger_import_interval_ms = 60000
 
 # Windows: the first ingest after the ingest timers arm, so a fresh start or a
 # deferred boot shows today's keys without waiting a whole ingest tick.
@@ -699,9 +799,10 @@ initial_ingest_delay_ms = 250
 # once per interval instead of on every ingest tick. AHK: journal/ingest.ahk.
 typing_journal_interval_ms = 30000
 
-# Hard deadline for one private SQLite child, including its stdin feed.
+# Hard deadline for one private SQLite script, including its stdin feed.
 # Linux: reservation, transactional flush and commit-receipt resolution are
-# separate owned phases; no new phase starts before physical cleanup ACK.
+# separate scripts of one long-lived worker; past the deadline the worker is
+# ended, and no new script starts before its physical cleanup ACK.
 sqlite_operation_timeout_ms = 1000
 
 # Linux: the longest wait for the persistent sqlite3 child's acknowledgement of
@@ -801,21 +902,14 @@ wpm_idle_reset_ms = 5000
 # HS: keystats/init.lua SYSTEM_LOAD_POLL_INTERVAL_MS.
 system_load_poll_ms = 300000
 
-# Auto-flush trigger: flush buffer when typing has been idle this long.
-# HS: keystats/watchers.lua AUTO_FLUSH_IDLE_MS.
-auto_flush_idle_ms = 120000
-
-# Hook flush period — how often the low-level hook drains its buffer.
+# Hook flush period — how often the low-level hook publishes the typing rows the
+# shared row rule closed (metrics package, catalog/common/ledger_rows.json).
 # AHK: keystats_hook.ahk FLUSH_PERIOD_MS.
 hook_flush_period_ms = 200
 
 # Hook context TTL — how long a context entry is kept before expiry.
 # AHK: keystats_hook.ahk CONTEXT_TTL_MS (drift-gated to this value).
 hook_context_ttl_ms = 1000
-
-# Keystats bridge poll fallback interval (HS kc_bridge without inotify).
-# HS: kc_bridge.lua POLL_FALLBACK_SEC.
-kc_bridge_poll_ms = 500
 
 # Keystats journal coalescing window: rows accepted within it share one drain
 # and one today.log write, instead of one write per keystroke row on the thread
@@ -875,6 +969,14 @@ paste_burst_window_ms = 10000
 # AHK: keystats_app_categories.ahk -5000 SetTimer.
 app_category_save_debounce_ms = 5000
 
+# Windows: the background metrics sidecar warm-up is speculative, and the
+# typing projection of a large store maps its whole reader image (1.1 GB of
+# working set, field log of 2026-12-17). At or above this system memory load,
+# in percent, a warm-up chain does not start. Read before the registry loads
+# (a class static), through windows/_generated/registry_limits.ahk.
+# AHK: metrics/engine/view/webview.ahk.
+warm_max_memory_load_pct = 85
+
 
 # ──────────────────────────────────────────────────────────────────────
 # Privacy focus detection
@@ -911,6 +1013,35 @@ focus_pump_sleep_ms = 1
 # HS: hotstrings/ui/menu/status.lua.
 text_automation_notice_after_ms = 5000
 
+
+# ──────────────────────────────────────────────────────────────────────
+# Double-tap and chord-sequence shortcuts (ADR 013)
+# ──────────────────────────────────────────────────────────────────────
+
+# The values of the shortcuts.sequence_settings rows when the user has set
+# none (the manifest rows carry the same defaults, pinned by the shortcut
+# sequences corpus gate). Each driver builds the shared sequence engine, or
+# its AHK port, from them: the shared sequence configuration reader on macOS
+# and Linux, the sequence runtime on Windows.
+[shortcut_sequences]
+
+# The longest gap between the two presses of a double tap. Shorter than the
+# key-repeat delay would be too tight to hit; longer turns two deliberate
+# copies a moment apart into an action.
+double_tap_window_ms = 300
+
+# How long a waiting sequence waits for each next step (QMK's per-key leader
+# timing): long enough to read the which-key list.
+next_key_timeout_ms = 1500
+
+# How long a sequence waits before it lists its continuations.
+hint_delay_ms = 400
+
+# How often Windows looks whether a held first chord's key is up again: a
+# registrar hotkey reports the press, never the release, and a press that
+# follows no release is an auto-repeat, not the second tap of a double tap.
+# Polled only while such a key is held, by the Windows sequence runtime.
+release_poll_ms = 30
 
 # ──────────────────────────────────────────────────────────────────────
 # Tap-hold / key repeat (AHK)
@@ -961,12 +1092,13 @@ copy_verify_ms = 300
 
 # Period of the watch that repaints the Tap-Holds menu title's status dot when
 # the remap runtime turns ready, waits or fails after the menu was built. It
-# only reads in-memory state, like the AI title's watch (ai_health_watch_ms).
+# only reads in-memory state, like the AI title's watch (ai_health_watch_ms). The
+# title shows inside an open menu only, so two seconds are never seen as late.
 # The tray's shortcut hints follow the same remap state at the same pace: they
 # name the right Option key only while the Karabiner rules are in force.
 # HS: tap_hold/ui/menu_tap_holds.lua, menu/ui/builder/shortcut_hint.lua
 # (menu/ui/title_status.lua).
-title_status_watch_ms = 1000
+title_status_watch_ms = 2000
 
 # On a layout whose AltGr adds a fake LCtrl (AZERTY, bepo), Windows sends that
 # LCtrl in the same instant as the AltGr press and its Up just before AltGr's.
@@ -974,6 +1106,15 @@ title_status_watch_ms = 1000
 # another key struck during AltGr. AHK only: keyboard/engine/keys/constants.ahk
 # _TH_MarkAltGrFakeLCtrl. macOS and Linux have no fake LCtrl.
 altgr_fake_lctrl_window_ms = 20
+
+# The Copilot key sends Win, Shift and F23. Most keyboards hold F23 until the
+# key is let go; some send the whole chord, releases included, within a few
+# milliseconds of the press, and no finger lets a key go that fast. A Copilot
+# press shorter than this is such a keyboard: its hold cannot be read, only its
+# tap works, and the driver logs it once. AHK only:
+# keyboard/engine/keys/copilot/copilot_chord.ahk CopilotReportRelease. Linux does not
+# read the Copilot key (its menu says why) and macOS has none.
+copilot_instant_release_ms = 15
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -1021,7 +1162,7 @@ deferred_registration_gap_ms = 15
 # AHK: hotstrings/engine/dynamic/user_code.ahk UserHotstringWorker.
 user_code_worker_poll_ms = 25
 
-# How long a template hotstring (docs/design/hotstring-templates.md) waits for
+# How long a template hotstring (packages/features/hotstrings/docs/hotstring-templates.md) waits for
 # the values it needs before it gives up: the selected text through a copy, the
 # address of the browser tab, a file. One deadline for the whole prefetch; past
 # it the expansion is refused and the trigger stays as typed. The Linux AT-SPI
@@ -1042,6 +1183,38 @@ template_prefetch_poll_ms = 15
 # LX: hotstrings/engine/template/providers.lua.
 template_small_file_bytes = 256
 
+# The shortcut that opens the personal editor, pressed on a selected text: how
+# long the driver waits for that text before it opens the editor without it.
+# Every opening with nothing selected waits this long where only a copy can
+# tell, so it stays under what a user feels. On Linux an accessibility helper
+# answers instead, only when a selection was published at all; it starts a
+# process, hence its longer wait.
+# AHK: hotstrings/engine/catalogue/editor_selection.ahk.
+# HS: hotstrings/adapters/editor_selection.lua.
+# LX: hotstrings/adapters/editor_selection.lua.
+editor_selection_timeout_ms = 150
+editor_selection_accessibility_timeout_ms = 400
+
+# The longest selected text that becomes a hotstring, in characters: beyond it
+# the text is a document. The page says so and adds nothing.
+# JS: _shared/ui/hotstring_editor/selected_text.js MAX_CHARS.
+editor_selection_max_chars = 20000
+
+# With nothing selected, a new hotstring starts with the word at the caret: how
+# much text is read on each side of it, in characters. A longer « word » (a line
+# of base64, a text without spaces) is proposed as nothing.
+# HS: core/ui/adapters/ax_caret_text.lua. LX: platform/focus/atspi_focus.lua.
+# AHK: core/process/adapters/uia_worker.ahk (through the request code).
+editor_caret_context_chars = 64
+
+# With no word at the caret either, a new hotstring starts with the last word
+# typed: how long after its last key that word is still kept, in memory only.
+# Five minutes: long enough to look something up and come back, and the delay
+# after which an unattended session usually locks, which forgets the word too.
+# The word is one the user no longer sees, so a longer delay would surprise.
+# Lua: hotstrings/engine/catalogue/typed_word.lua. AHK: typed_word.ahk.
+editor_typed_word_keep_ms = 300000
+
 # What the Accessibility walk of a browser window may visit to find the address
 # bar of a hotstring template's `{url}`: the bar sits within a few levels of the
 # window, so a deeper or wider tree is not walked further.
@@ -1056,11 +1229,26 @@ ax_walk_max_depth = 8
 atspi_browser_walk_max_depth = 14
 atspi_browser_walk_max_nodes = 6000
 
+# The reminder of a text typed by hand although a hotstring produces it
+# (hotstrings.reminder_mode). A trigger that saves fewer characters is not
+# worth a bubble: one character is what a typo correction saves. Once reminded,
+# or once its erase is undone, a trigger stays silent for the pause. The bubble
+# stays long enough to be read while the typing goes on.
+# HS: hotstrings/engine/expander/reminder.lua. LX: hotstrings/engine/expander/reminder.lua.
+# AHK: hotstrings/engine/expander/opportunity.ahk.
+reminder_min_saved_chars = 2
+reminder_trigger_pause_ms = 300000
+reminder_display_ms = 4000
+# Closing marks (« ." », « ?) ») allowed between the text and the white space, and
+# how much of a long text the bubble shows: its beginning is enough.
+reminder_max_closing_marks = 4
+reminder_notice_max_chars = 40
+
 # Period of the watch that repaints the Hotstrings menu title's red dot when a
 # typing event tap stays disabled, or recovers, after the menu was built. It
 # only reads in-memory state, like the Tap-Holds title's watch.
 # HS: menu/ui/builder/builder.lua (hotstrings/ui/menu/status.lua).
-title_status_watch_ms = 1000
+title_status_watch_ms = 2000
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -1095,6 +1283,86 @@ hesitation_cooldown_ms = 10000
 # ──────────────────────────────────────────────────────────────────────
 
 [ui]
+# All: how long the hotstring palette waits, once its window closed, before it
+# types the chosen hotstring, so the window the user came from has the focus
+# back and the text lands there, not in the closing palette.
+# AHK: hotstrings/ui/hotstring_palette.ahk. HS: hotstrings/ui/hotstring_palette.lua.
+# Linux: hotstrings/ui/hotstring_palette.lua.
+hotstring_palette_insert_delay_ms = 150
+
+# All: what the palette keeps of the past searches the up arrow recalls: how many
+# of them, and how long one may be (characters on Windows, bytes on macOS and
+# Linux: a search is a few words). Counts, not delays. The page script types the
+# first one (_shared/ui/hotstring_palette/search/history.js), pinned by
+# test-hotstring-palette-limits-single-source.cjs.
+# AHK: hotstrings/ui/hotstring_palette.ahk. HS, LX: _shared/hotstrings/engine/
+#      catalogue/palette_session.lua.
+hotstring_palette_history_searches = 20
+hotstring_palette_history_search_length = 200
+
+# All: the bounds of a timed pause (« pause 15 » in the palette), in whole
+# minutes: at most one day. The page script types the longest one, pinned by the
+# same test. AHK: shortcuts/engine/timed_pause.ahk. HS, LX: _shared/shortcuts/
+# engine/timed_pause.lua.
+timed_pause_min_minutes = 1
+timed_pause_max_minutes = 1440
+
+# macOS: a dark window stays transparent until its page has loaded, or it opens
+# with a white flash: how often the page is asked, and the longest wait.
+# HS: core/ui/adapters/first_paint.lua.
+first_paint_poll_ms = 30
+first_paint_limit_ms = 1000
+
+# Linux: how often the desktop's first answer on its light or dark appearance is
+# looked for at the boot, and the most events one look takes, so a flood on the
+# bus never holds the keyboard. LX: core/ui/adapters/system_appearance.lua.
+system_appearance_poll_ms = 100
+system_appearance_events_per_poll = 16
+
+# macOS: how often the permissions assistant reads every privacy grant while it
+# guides one; each read of Input Monitoring and Screen Recording is a launcher
+# process, so a second keeps the poll light and the status live.
+# HS: onboarding/engine/permissions.lua.
+permissions_assistant_poll_ms = 1000
+
+# macOS: how long « Everything is allowed » stays on screen before the assistant
+# closes by itself. HS: onboarding/engine/permissions.lua.
+permissions_assistant_done_close_ms = 2000
+
+# macOS: how long a grant may stay « Checking… » before the assistant shows
+# « Couldn't check » with a retry: past the read deadline below, an answer that
+# never came is a failure, not a reason to spin forever (field report
+# 2026-12-18). HS: onboarding/engine/permissions.lua.
+permissions_assistant_check_timeout_ms = 8000
+
+# macOS: how long Allow waits for macOS's request call before it opens System
+# Settings anyway. The request adds the app to the list; a list opened before
+# it lacks the app until Settings is reopened, so the pane opens once the
+# request answered or after this grace. HS: onboarding/engine/permissions.lua.
+permissions_assistant_request_grace_ms = 3000
+
+# macOS: how often the drag icon over the assistant's guided row re-reads the
+# window's place, so the icon follows a window the user moves.
+# HS: onboarding/ui/permission_dialog/assistant.lua.
+permissions_assistant_drag_follow_ms = 500
+
+# macOS: how many early exits in a row the drag icon may have before the
+# assistant stops launching it and shows the + path alone. Every follow tick
+# and redraw asks for the icon, so an icon that exits at once was relaunched
+# twice a second, each launch flashing a Dock tile (field report 2026-12-20).
+# HS: onboarding/adapters/privacy_settings_drag_panel.lua.
+permissions_assistant_drag_relaunch_attempts = 3
+
+# macOS: the wait before the drag icon is launched again after an early exit;
+# it doubles with each early exit in a row.
+# HS: onboarding/adapters/privacy_settings_drag_panel.lua.
+permissions_assistant_drag_relaunch_backoff_ms = 2000
+
+# macOS: how long the drag icon must run before its exit stops counting as a
+# failed launch: an icon the user saw and used for a while is healthy.
+# HS: onboarding/adapters/privacy_settings_drag_panel.lua.
+permissions_assistant_drag_stable_ms = 10000
+
 # Windows: the poll that awaits a pending suspend. AHK: core/lifecycle/engine/lifecycle.ahk.
 suspend_pending_poll_ms = 25
 
@@ -1194,6 +1462,11 @@ webkit_warmup_delay_ms = 2000
 # HS: init.lua post-boot unused-keys warning.
 unused_keys_warning_delay_ms = 3000
 
+# macOS: delay before the one log line that names the hotstrings the loaded sources
+# resolve against each other, apart from the other post-boot work.
+# HS: init.lua post-boot collision report.
+collision_report_delay_ms = 4000
+
 # macOS: how often the script-control event tap is checked and re-enabled. A tap
 # stalled past the system timeout is disabled silently and strands the un-pause
 # shortcut, so this is the hard safety net's period.
@@ -1261,6 +1534,12 @@ karabiner_ready_notify_cooldown_ms = 10000
 # HS: karabiner/watchers.lua CAPSWORD_CHECK_INTERVAL_S.
 capsword_check_interval_ms = 100
 
+# A finger seen this soon after CapsWord starts was already resting on the pad:
+# it ends nothing until it moves or lands again. A touchpad repeats its frames
+# about every 8 ms while a finger rests, and nobody lands one on purpose this
+# fast after the key that started CapsWord.
+capsword_resting_contact_ms = 60
+
 # Layout poll interval (periodic layout drift detection).
 # HS: karabiner/watchers.lua LAYOUT_POLL_SEC.
 layout_poll_ms = 2000
@@ -1277,6 +1556,17 @@ ui_restore_poll_ms = 1000
 # WPM widget update interval, and the graph's sample period.
 # HS: metrics/ui/wpm/widget.lua timer. Linux: metrics/ui/wpm/widget.lua. AHK: wpm_display.ahk tick.
 wpm_widget_update_ms = 200
+
+# The longest the WPM widget reuses the Dock frame it read for one screen
+# geometry; a new screen geometry reads it at once. An app added to the Dock
+# widens it without changing the screen's frames.
+# HS: metrics/adapters/dock_frame.lua through metrics/ui/wpm/widget.lua.
+wpm_dock_recheck_ms = 5000
+
+# Accessibility timeout of each request reading the Dock's frame, so a busy
+# Dock cannot hold the widget's refresh.
+# HS: metrics/adapters/dock_frame.lua through metrics/ui/wpm/widget.lua.
+wpm_dock_ax_timeout_ms = 250
 
 # How long stopping the WPM tray readout waits for Explorer to delete its
 # icon; a stop that times out still finishes on the worker once Explorer answers.
@@ -1325,6 +1615,12 @@ onboarding_startup_delay_ms = 2000
 # waits for the listener event of its native worker (managed_ollama_serve.py).
 ollama_deps_poll_ms = 3000
 
+# How long after Ctrl+Shift+R (Cmd+Shift+R on macOS) reported a bug the same
+# shortcut is ignored: a held key repeats, and each report opens a form. AHK:
+# diagnostics/ui/report_shortcut.ahk. HS and Linux: the shared
+# diagnostics/engine/report_shortcut.lua.
+bug_report_shortcut_repeat_ms = 2000
+
 # Hard deadline for a user-requested quit (menubar Quit, script_quit gesture).
 # Once accepted, the controlled exit (Karabiner lease fence, synthetic-input
 # drain, local teardown, logger drain) must finish within this bound; otherwise
@@ -1361,9 +1657,19 @@ tray_host_bus_timeout_ms = 1000
 # Margin past user_quit_deadline_ms a launcher waits for the running instance's
 # controlled exit before it gives up: the macOS launcher answering a quit from
 # outside (Sparkle relaunch, logout, osascript; MLC-002), and a second launch
-# restarting the running instance on macOS and Linux (MLC-003). Swift: main.swift
-# (LauncherTimings); Linux: install/launch.sh (_generated/launch_timings.sh).
+# restarting the running instance (MLC-003). Swift: main.swift (LauncherTimings);
+# Linux: install/launch.sh (_generated/launch_timings.sh); Windows: the
+# single-owner gate of the entry script (RegistryEarlyGet).
 quit_handshake_margin_ms = 2000
+
+# How long a second Windows launch waits on the single-owner mutex before it
+# looks at the owner again: an owner still booting publishes its session a few
+# seconds after it took the mutex. AHK: core/lifecycle/engine/reload/second_launch.ahk.
+second_launch_poll_ms = 200
+
+# The largest session.json a second Windows launch reads: a longer file is not
+# the driver's. AHK: platform/system/second_launch.ahk.
+session_file_max_bytes = 4096
 
 # Deadline for a controlled reload (menu, source watcher, field run). An
 # in-process reload takes about 1 s. Past this bound, a reload whose stages never
@@ -1382,6 +1688,21 @@ editor_open_after_click_ms = 100
 # macOS: delay before Hammerspoon reloads after the paths editor changed a path.
 # HS: menu/ui/init.lua.
 config_editor_reload_delay_ms = 250
+
+# macOS: the tray header pill's centring measures the menu AppKit draws. The
+# read of the open menu's window waits this long after AppKit asked for the
+# menu (the window is ordered on screen once the callback has returned); the
+# check that the measured menu has closed runs this often, at most this many
+# times (ten minutes), before the owner stops waiting.
+# HS: menu/ui/builder/badge_measure.lua.
+menu_badge_measure_delay_ms = 250
+menu_badge_close_poll_ms = 400
+menu_badge_close_poll_limit = 1500
+
+# macOS: the narrowest space, in points, a tray row leaves between its label and
+# its right-aligned shortcut hint (Suspend, Reload, Quit), about what NSMenu
+# leaves before a native key equivalent. HS: menu/ui/builder/shortcut_hint.lua.
+menu_shortcut_hint_min_gap_points = 24
 
 # macOS: delay after a webview finished navigating before queued JavaScript is
 # flushed, belt and braces beside the page's own ready message.
@@ -1422,6 +1743,11 @@ download_progress_frame_ms = 250
 # macOS: how long the warm-up webview is held so WebKit fully initialises.
 # HS: core/ui/ui/builder.lua.
 webkit_warmup_hold_ms = 5000
+
+# macOS: how often the app looks for a window still open while its Dock icon
+# shows, to remove the icon after the last one closes. No timer runs otherwise.
+# HS: core/ui/engine/dock_icon.lua.
+dock_icon_follow_ms = 1000
 
 # macOS: how often the typing metrics page is polled for its pending messages.
 # HS: metrics/ui/metrics_typing/init.lua.
@@ -1526,9 +1852,27 @@ repeat_window_ms = 600000
 # AHK: logger.ahk LOGGER_REPEAT_CAPACITY. Shared core: REPEAT_CAPACITY.
 repeat_streak_capacity = 64
 
+# How often macOS looks for a repeat streak whose window ended, to log its summary
+# although no line of the streak comes any more. A small share of
+# repeat_window_ms: the summary may wait that long, and an idle Mac wakes up
+# twice a minute for it. The other drivers close their streaks on the drain below.
+# HS: core/logger/engine/logger.lua enable_repeat_collapsing.
+repeat_sweep_ms = 30000
+
 # Interval at which the queued-write drain appends pending lines in one call.
 # AHK: logger.ahk LOGGER_FLUSH_INTERVAL_MS.
 flush_interval_ms = 500
+
+# A read of today's log (export, open) that meets a flush another thread owns
+# runs again after this delay, from its own timer thread: the owner is a
+# thread the read interrupted, and it can only finish once the read returns.
+# AHK: logger.ahk LoggerReadAfterFlush. Lua drivers: their sinks write
+# synchronously on one thread, so no read meets a flush in progress.
+flush_for_read_retry_ms = 50
+
+# The attempts such a read makes before it is refused (the first included).
+# AHK: logger.ahk LoggerReadAfterFlush.
+flush_for_read_attempts = 20
 
 # macOS native transport only: the Windows and Linux sinks write synchronously,
 # so nothing there waits for an acknowledgement.
@@ -1633,6 +1977,64 @@ prediction_display_ms = 2000
 # ──────────────────────────────────────────────────────────────────────
 
 [adapters]
+
+# Linux: the longest the event loop sleeps between two looks while the user is
+# there. Input, sockets and desktop events end the sleep at once: this bounds
+# only what no descriptor announces, at a rate above 120 Hz.
+# LX: core/events/loop.lua, tray/adapters/appindicator.lua.
+idle_wait_ms = 8
+
+# Linux: how often a paste looks whether the application took its text, while it
+# holds the keyboard. The clipboard owner answers within a few milliseconds.
+# LX: clipboard/adapters/paste_report.lua.
+clipboard_taken_poll_ms = 2
+
+# Linux: once no keyboard, mouse or touchpad event has come for
+# idle_quiet_after_ms, the loop sleeps up to idle_quiet_wait_ms instead: at 8 ms
+# an idle machine woke 125 times a second. Longer than every window a key leaves
+# open on the loop (tap-holds, one-shot Shift). The wait is the periodic tick's
+# interval, and always ends at the next timer or event.
+# LX: core/events/loop.lua, whose idle_wait.lua applies them.
+idle_quiet_after_ms = 5000
+idle_quiet_wait_ms = 250
+
+# Linux: how long the login-startup helper (bash, systemctl) may take to answer
+# the menu in the background. A session bus that never answers then reads as an
+# unknown state, logged once. LX: onboarding/ui/menu_start_at_login.lua.
+start_at_login_status_timeout_ms = 10000
+
+# macOS: the longest release tag an update command carries (« v », a digit,
+# then URL-safe characters), a count of characters, not a duration.
+# HS: updater/adapters/update_launcher.lua. Swift: UpdaterCommandRouter.isReleaseTag
+# (LauncherLimits.releaseTagCharacters, generated).
+release_tag_characters = 64
+
+# macOS: the hexadecimal length of the per-launch update consent token the
+# launcher hands the embedded runtime, which an install command must carry to
+# skip Sparkle's second prompt. Even: the launcher draws half as many random
+# bytes. HS: updater/adapters/update_launcher.lua. Swift: UpdateConsentToken
+# (LauncherLimits.updateConsentTokenCharacters, generated).
+update_consent_token_characters = 64
+
+# Linux: the pkexec run of the XKB system installer. The password prompt waits
+# for the user and the script compiles the keymap several times: ten minutes,
+# where a stuck child still ends. LX: layouts/engine/registry/system_install.lua.
+linux_system_install_timeout_ms = 600000
+
+# macOS: deadline of one launcher read of a privacy grant (--privacy-access
+# status), retired past it. HS: onboarding/adapters/privacy_settings_probe.lua.
+privacy_access_read_timeout_ms = 5000
+
+# macOS: deadline of a launcher request of a privacy grant (--privacy-access
+# request): macOS's prompt can stay open while the user reads it.
+# HS: onboarding/adapters/privacy_settings_probe.lua.
+privacy_access_request_timeout_ms = 120000
+
+# macOS: how long the restart for a new privacy grant waits for the launcher
+# to exit before it opens the app again.
+# HS: onboarding/adapters/privacy_settings_probe.lua relaunch_argv.
+permissions_relaunch_wait_ms = 60000
+
 # Windows: how often the native navigation owner's receipts are drained when
 # its wake message is delayed or lost. AHK: ai/adapters/nav_event_owner.ahk.
 nav_event_owner_service_poll_ms = 100
@@ -1640,6 +2042,19 @@ nav_event_owner_service_poll_ms = 100
 # Windows: the UIA selection poll a layout remap reads, armed only in the
 # apps that need it (a cross-process COM round trip). AHK: layouts/engine/layout.ahk.
 uia_selection_poll_ms = 500
+
+# Windows: the UIA probe worker's spawn. Consecutive failed starts double the
+# start backoff up to this bound, so a worker that cannot start on a starved PC
+# is not respawned every 30 s; a system memory load at or above this
+# percentage defers the spawn (creating a process then pages, and the page-in
+# waits on the keyboard hook's thread); the idle poll spawns it only after this
+# much physical idle time, so no keystroke arrives while the start holds the
+# thread. Read before the registry loads (globals), through
+# windows/_generated/registry_limits.ahk.
+# AHK: hotstrings/engine/expander/uia_selection_worker.ahk.
+uia_worker_start_backoff_max_ms = 600000
+uia_worker_spawn_max_memory_load_pct = 90
+uia_worker_spawn_idle_ms = 1500
 
 # Windows: the poll of a managed HTTP request an owner waits for.
 http_managed_wait_poll_ms = 10
@@ -1690,6 +2105,12 @@ keyboard_hook_reinstall_idle_ms = 3000
 # period) at the cost of one timer tick and one counter read.
 # AHK: platform/input/keyboard_hook_guard.ahk.
 keyboard_hook_watchdog_interval_ms = 100
+# Windows: the interval at which a long menu build (a submenu built before
+# paint holds the native menu's loop) answers the keyboard hook's pending
+# requests: the menu renderer serves them between its rows at most this often. Far under LowLevelHooksTimeout (300 ms by default), and a
+# serve costs one PeekMessage.
+# AHK: platform/input/keyboard_hook_guard.ahk.
+keyboard_hook_serve_interval_ms = 20
 # Windows: LowLevelHooksTimeout when HKCU\Control Panel\Desktop has no such
 # value (the system default the stall watchdog compares with).
 # AHK: platform/input/keyboard_hook_guard.ahk.
@@ -1723,6 +2144,17 @@ hook_restart_attempts = 5
 # budget. HS: diagnostics/adapters/runtime_capture_port.lua.
 capture_acquire_retry_ms = 1000
 capture_acquire_attempts = 15
+# macOS: when the capture refuses the runtime's custody, its diagnostic lists
+# the runtime tree with /bin/ls; each listing is retired past this deadline,
+# and at most this many offending nodes are logged with their total.
+# HS: keyboard/adapters/runtime/custody_diagnostic.lua.
+runtime_custody_listing_timeout_ms = 10000
+runtime_custody_max_logged_nodes = 40
+# macOS: when the launcher's publisher identity is refused, or a field check
+# runs, its diagnostic reads codesign, xattr and ls about the bundle; each
+# command is retired past this deadline.
+# HS: keyboard/adapters/runtime/launcher_identity_diagnostic.lua.
+launcher_identity_probe_timeout_ms = 10000
 # Linux: a click on the tray rebuilds its menu on a later turn, so the field
 # run's tray check reads the menu again this often, at most this many times,
 # and looks this many submenus deep under a group for a row.
@@ -1777,7 +2209,7 @@ desktop_focus_silence_ms = 10000
 # LX: shortcuts/adapters/window_switch_worker.lua.
 window_switch_worker_sleep_ms = 10
 
-# Local authenticating proxy relay (docs/design/proxy-auth-relay.md). The caller
+# Local authenticating proxy relay ({ergoptia.docs}/design/proxy-auth-relay.md). The caller
 # passes each value on the relay's command line. dial: one TCP connect to the
 # selected proxy; handshake: a CONNECT with its NTLM/Negotiate legs, and a
 # client's request head; idle: an open tunnel with no byte in either direction;
@@ -1833,6 +2265,19 @@ wait_for_poll_ms = 250
 # AHK: diagnostics/adapters/crash_report_worker.ahk and core/network/adapters/http_client.ahk, pinned copies.
 process_output_bytes = 65536
 
+# One caret position the Windows UIA worker pushes to the driver: eleven short
+# numbers and a source name. AHK: hotstrings/engine/expander/uia_selection_worker.ahk.
+caret_push_bytes = 512
+
+# What the macOS tree supervisor may print about one owned program: a few short
+# closed receipts. Read through macos/_generated/registry_limits.lua.
+# HS: core/process/adapters/owned_program_runner.lua.
+owned_program_protocol_bytes = 512
+
+# What one script of the metrics flush may answer on Linux: an id, a count or
+# nothing. LX: core/fs/engine/sqlite_batch_process.lua.
+sqlite_flush_protocol_bytes = 256
+
 # What one text recognition may print: the words and boxes of a whole window
 # (768 KiB, about 20,000 words). LX: platform/system/vision/tesseract_ocr.lua.
 ocr_output_bytes = 786432
@@ -1871,6 +2316,48 @@ layer_file_bytes = 65536
 # output); a larger value is refused before it is turned into text.
 # Lua: _shared/layouts/engine/layout/number_row_native.lua.
 number_row_level_text_bytes = 1024
+
+# Longest menu item reference a binding or a workflow step may name, in UTF-8
+# bytes (« <menu_key>/<row> » plus a mode or a value); a longer one is refused as
+# syntax. Lua: _shared/menu/engine/item_ref.lua. AHK: menu/engine/item_ref.ahk.
+# JS: _shared/ui/workflow_model.js, a pinned copy.
+menu_item_ref_bytes = 256
+
+# What the Linux XKB system installer may print: install.sh reports every
+# step, and its output is kept for the log.
+# LX: layouts/engine/registry/system_install.lua.
+system_install_output_bytes = 262144
+
+# The other devices' metrics ledgers the Linux driver imports, in bounded steps
+# so one large ledger never blocks the event loop: bytes hashed per step while a
+# known prefix is verified, and bytes of new ledger text read per step.
+# LX: metrics/engine/ledger_import.lua.
+ledger_verify_step_bytes = 524288
+ledger_import_step_bytes = 262144
+
+# The vault's copy of a stored ledger, in slices so the event loop stays free:
+# bytes read per block, bytes copied between two saved resume points, and the
+# last bytes of the replaced file its append journal names.
+# Lua: _shared/metrics/engine/journal/ledger_rewrite.lua.
+# HS: metrics/engine/privacy/text_migration.lua, core/fs/adapters/ledger_append.lua.
+ledger_rewrite_block_bytes = 65536
+ledger_rewrite_checkpoint_bytes = 4194304
+ledger_rewrite_tail_bytes = 256
+
+# Longest header a statistics transfer file may have: a few vault lines.
+# Lua: _shared/metrics/engine/transfer/transfer_file.lua.
+transfer_header_bytes = 65536
+
+# Longest phase line the trusted network wrapper prints before its child runs
+# (a fixed prefix and a short refusal code); a longer one marks the admission
+# invalid. HS: ai/engine/api/opaque_network_admission.lua.
+opaque_admission_frame_bytes = 256
+
+# Bound of one window class (an application id) a Linux focus reporter sends:
+# an oversized one is refused, never truncated into a different identity.
+# LX: platform/focus/compositor_focus.lua, a pinned copy: its focus workers
+# run as bare children without the registry.
+focus_window_class_bytes = 256
 
 # Largest release-list response the update check reads, and so the largest
 # stored copy it reuses. LX: updater/engine/manager.lua (transport cap).
@@ -2003,6 +2490,12 @@ metrics_overlay_slack_bytes = 268435456
 # 250 ms lock budget. Swift: main.swift LauncherLog, LoggerDatagramWorker.swift.
 file_lock_retry_ms = 1
 
+# How long the embedded runtime must have run before the launcher moves the
+# `.previous` copy an earlier update left beside the app to the Trash: longer
+# than a start that fails late, so the older app stays while it may be needed.
+# Swift: main.swift (LauncherTimings).
+previous_copy_retire_delay_ms = 60000
+
 # Pause between tries of the sole-launcher lock while an update relaunch hands
 # it over (50 tries). Swift: main.swift, LauncherInstanceOwnership.swift.
 instance_lock_retry_ms = 100
@@ -2057,7 +2550,7 @@ vhid_report_query_poll_ms = 10
 vhid_report_main_poll_ms = 20
 vhid_report_request_poll_ms = 20
 
-# The managed Ollama daemon's sibling sign-in relay (docs/design/proxy-auth-relay.md,
+# The managed Ollama daemon's sibling sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md,
 # "macOS managed daemon"): how long the suspended image guardian waits for the
 # relay to exit once its stdin is closed before it kills it.
 # Swift: SuspendedImageProxyRelay.swift.

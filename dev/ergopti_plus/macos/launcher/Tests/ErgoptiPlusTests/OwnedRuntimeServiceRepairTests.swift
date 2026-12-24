@@ -38,6 +38,28 @@ final class OwnedRuntimeServiceRepairTests: XCTestCase {
 		}
 	}
 
+	/// Field report 2026-12-16: the helper exits 0 with `files-published-service-cleanup-pending` and wrote its trail
+	/// on stderr, which `do shell script` drops for a shell that succeeded, so the log never named the step. The
+	/// shell now prints the trail with the answer line, and the role relays it after a half-finished result only.
+	func testAHalfFinishedResultCarriesTheHelperTrail() {
+		let trail = "OWNED_RUNTIME_INSTALL_TRAIL|vhid-provision-failed-destination\r"
+			+ "OWNED_RUNTIME_INSTALL_TRAIL|refused-destination:OwnedRuntimeVirtualHIDProvisionOwner.swift:28\r"
+		XCTAssertEqual(OwnedRuntimeInstallMainOperation.relayedAnswer(
+			trail + "OWNED_RUNTIME_INSTALL|1|files-published-service-cleanup-pending\r", mode: .install),
+			"OWNED_RUNTIME_INSTALL|1|files-published-service-cleanup-pending|vhid-provision-failed-destination,"
+				+ "refused-destination:OwnedRuntimeVirtualHIDProvisionOwner.swift:28")
+		XCTAssertEqual(OwnedRuntimeInstallMainOperation.relayedAnswer(
+			"OWNED_RUNTIME_INSTALL|1|files-published-services-observed-staging-retired\n" + trail, mode: .install),
+			"OWNED_RUNTIME_INSTALL|1|files-published-services-observed-staging-retired", "a full success names no trail")
+		XCTAssertEqual(OwnedRuntimeInstallMainOperation.relayedAnswer(
+			"OWNED_RUNTIME_REPAIR|1|service-repair-pending\n", mode: .repair), "OWNED_RUNTIME_REPAIR|1|service-repair-pending")
+		for output in ["", trail, "OWNED_RUNTIME_INSTALL|1|files-published-service-cleanup-pending\n"
+			+ "OWNED_RUNTIME_INSTALL|1|files-published-service-cleanup-pending\n",
+			"OWNED_RUNTIME_REPAIR|1|service-repair-pending\n"] {
+			XCTAssertNil(OwnedRuntimeInstallMainOperation.relayedAnswer(output, mode: .install), output)
+		}
+	}
+
 	/// Field report 2026-11-23: a Runtime folder an earlier install left (its CLI missing) made the driver offer the
 	/// install, and the helper refused every retry at `refused-destination`. The install's administrator shell now
 	/// retires it first; the repair keeps the published Runtime it repairs.
@@ -50,13 +72,23 @@ final class OwnedRuntimeServiceRepairTests: XCTestCase {
 		XCTAssertTrue(program.contains("/bin/rm -f /Library/LaunchDaemons/" + label + ".plist;"), program)
 		XCTAssertTrue(program.contains("/bin/rm -rf '" + OwnedRuntimeUninstall.runtimeDirectory + "';"), program)
 		XCTAssertEqual(OwnedRuntimeUninstall.runtimeDirectory, OwnedRuntimeUninstall.ownedFolder + "/Runtime")
-		XCTAssertFalse(program.contains(Identifiers.ServiceLabels.macosVirtualHid), program)
+		// Field report 2026-12-16: the first-install helper refuses a loaded VirtualHIDDevice job after it published
+		// the files, so a reinstall over a complete install ended cleanup pending unless this step retires it too.
+		let vhid = Identifiers.ServiceLabels.macosVirtualHid
+		XCTAssertTrue(program.contains("if /bin/launchctl print system/" + vhid + " >/dev/null 2>&1; then /bin/launchctl bootout system/"
+			+ vhid + "; fi; "), program)
+		XCTAssertTrue(program.contains("/bin/rm -f /Library/LaunchDaemons/" + vhid + ".plist;"), program)
+		guard let core = program.range(of: "bootout system/" + label + ";"), let daemon = program.range(of: "bootout system/" + vhid + ";") else {
+			return XCTFail(program)
+		}
+		XCTAssertLessThan(core.lowerBound, daemon.lowerBound, "the Core lets go of the virtual keyboard before its daemon stops")
 		// The same text, pointed at a disposable folder and an unknown job, removes a half-published Runtime.
 		let root = try staleFixture()
 		defer { try? FileManager.default.removeItem(at: root) }
 		XCTAssertEqual(try runStaleProgram(in: root), 0)
 		XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Runtime").path))
 		XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("core.plist").path))
+		XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("vhid.plist").path))
 	}
 
 	/// Field report 2026-11-24: an install that stopped after its publication intent kept `.runtime-install-journal`,
@@ -81,11 +113,11 @@ final class OwnedRuntimeServiceRepairTests: XCTestCase {
 		let stage = root.appendingPathComponent(".runtime-install-" + UUID().uuidString, isDirectory: true)
 		try FileManager.default.createDirectory(at: stage.appendingPathComponent("bin", isDirectory: true),
 			withIntermediateDirectories: true)
-		try Data("x".utf8).write(to: stage.appendingPathComponent("bin/ergoptiplus_remap_cli"))
+		try Data("x".utf8).write(to: stage.appendingPathComponent("bin/ergoptia_remap_cli"))
 		let helper = root.appendingPathComponent(".runtime-installer-" + UUID().uuidString + "/Helper.app", isDirectory: true)
 		try FileManager.default.createDirectory(at: helper, withIntermediateDirectories: true)
 		let vhidLedger = root.appendingPathComponent(".runtime-vhid-service-journal")
-		try Data("VHID_PLIST|1|pending".utf8).write(to: vhidLedger)
+		XCTAssertTrue(OwnedRuntimeUninstall.staleLedgers.contains(vhidLedger.lastPathComponent))
 		for ledger in OwnedRuntimeUninstall.staleLedgers {
 			try Data("header".utf8).write(to: root.appendingPathComponent(ledger))
 		}
@@ -95,7 +127,7 @@ final class OwnedRuntimeServiceRepairTests: XCTestCase {
 		}
 		XCTAssertFalse(FileManager.default.fileExists(atPath: stage.path))
 		XCTAssertTrue(FileManager.default.fileExists(atPath: helper.path), "the shell's own staged helper stays")
-		XCTAssertTrue(FileManager.default.fileExists(atPath: vhidLedger.path), "the VirtualHIDDevice job stays the helper's")
+		XCTAssertFalse(FileManager.default.fileExists(atPath: vhidLedger.path), "a VirtualHIDDevice ledger left behind is debt too")
 		XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Runtime").path))
 		// Nothing is left, so the same step passes again.
 		XCTAssertEqual(try runStaleProgram(in: root), 0)
@@ -136,6 +168,7 @@ final class OwnedRuntimeServiceRepairTests: XCTestCase {
 		try FileManager.default.createDirectory(at: root.appendingPathComponent("Runtime/bin", isDirectory: true),
 			withIntermediateDirectories: true)
 		try Data("x".utf8).write(to: root.appendingPathComponent("core.plist"))
+		try Data("x".utf8).write(to: root.appendingPathComponent("vhid.plist"))
 		return root
 	}
 
@@ -143,11 +176,14 @@ final class OwnedRuntimeServiceRepairTests: XCTestCase {
 	/// - Parameter root: The folder from staleFixture.
 	/// - Returns: The shell's exit status.
 	private func runStaleProgram(in root: URL) throws -> Int32 {
-		let label = Identifiers.ServiceLabels.macosCore
+		let label = Identifiers.ServiceLabels.macosCore, vhid = Identifiers.ServiceLabels.macosVirtualHid
 		let sandboxed = OwnedRuntimeUninstall.staleRuntimeProgram()
 			.replacingOccurrences(of: OwnedRuntimeUninstall.ownedFolder, with: root.path)
 			.replacingOccurrences(of: "/Library/LaunchDaemons/" + label + ".plist", with: root.appendingPathComponent("core.plist").path)
-			.replacingOccurrences(of: label, with: "com.ergoptiplus.tests.absent-" + UUID().uuidString)
+			.replacingOccurrences(of: "/Library/LaunchDaemons/" + vhid + ".plist", with: root.appendingPathComponent("vhid.plist").path)
+			.replacingOccurrences(of: vhid, with: "local.tests.absent-vhid-" + UUID().uuidString)
+			.replacingOccurrences(of: label, with: "fr.ergopti.tests.absent-" + UUID().uuidString)
+		XCTAssertFalse(sandboxed.contains(label) || sandboxed.contains(vhid), sandboxed)
 		XCTAssertFalse(sandboxed.contains(OwnedRuntimeUninstall.ownedFolder), sandboxed)
 		let shell = Process()
 		shell.executableURL = URL(fileURLWithPath: "/bin/sh")

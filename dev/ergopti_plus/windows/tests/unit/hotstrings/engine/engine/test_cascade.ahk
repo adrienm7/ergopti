@@ -69,9 +69,9 @@ _HCA_Run(Depth, Callback) {
 }
 
 _HCA_Body(Depth, Callback) {
-	global _AHK_SendInput, _SendHook, _HotstringRegistrar, _HCA_Screen, _HCA_Bursts, _HCA_Levels
+	global _AHK_SendBatch, _SendHook, _HotstringRegistrar, _HCA_Screen, _HCA_Bursts, _HCA_Levels
 	global HSE_CascadeMaxArrows
-	SavedInput := _AHK_SendInput
+	SavedInput := _AHK_SendBatch
 	SavedHook := _SendHook
 	SavedRegistrar := _HotstringRegistrar
 	SavedDepth := HSE_CascadeMaxArrows
@@ -81,7 +81,7 @@ _HCA_Body(Depth, Callback) {
 	_HCA_Levels := []
 	_SendHook := 0
 	_HotstringRegistrar := 0
-	_AHK_SendInput := _HCA_SendInput
+	_AHK_SendBatch := _HCA_SendInput
 	HSE_CascadeMaxArrows := Depth
 	HSE_RegistryClear()
 	HSE_HardReset()
@@ -90,7 +90,7 @@ _HCA_Body(Depth, Callback) {
 		Callback.Call()
 	finally {
 		SendLevel(SavedLevel)
-		_AHK_SendInput := SavedInput
+		_AHK_SendBatch := SavedInput
 		_SendHook := SavedHook
 		_HotstringRegistrar := SavedRegistrar
 		HSE_CascadeMaxArrows := SavedDepth

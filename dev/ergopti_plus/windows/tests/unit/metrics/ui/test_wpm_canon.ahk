@@ -181,8 +181,10 @@ _WPMC_FirstTextKeyShowsThePill() {
 	AssertFalse(WPMWidget_ShouldShow(false, 1000, 2000, 0, false), "a future key tick is refused")
 	AssertTrue(WPMWidget_ShouldShow(true, 1000, 0, 0, true), "a preview shows it whatever the burst")
 	Tick := _DriverFuncBody("WPMWidget_Tick")
-	AssertTrue(InStr(Tick, "should_show := WPMWidget_ShouldShow(") > 0,
-		"the tick decides through the shared rule")
+	; Placing the widget by hand keeps it up whatever the burst (maintainer,
+	; 2026-12-19); outside that edit the shared rule alone decides.
+	AssertTrue(InStr(Tick, "should_show := WPMWidget.editing || WPMWidget_ShouldShow(") > 0,
+		"the tick decides through the shared rule, the hand placement aside")
 	AssertEqual(0, InStr(Tick, "wpm > 0"), "the speed never gates the pill")
 }
 Test("WPM canon: the first text key shows the pill at 0 (met18-first-key)",

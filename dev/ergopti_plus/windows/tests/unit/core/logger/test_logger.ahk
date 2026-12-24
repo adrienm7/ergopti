@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/logger/test_logger.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/logger/test_logger.ahk
 
 ; ==============================================================================
 ; MODULE: Logger Tests

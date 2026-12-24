@@ -105,6 +105,8 @@ M.ACTIONS = {
 	update = true,
 	uninstall = true,
 	select = true,
+	install_system = true,
+	add_source = true,
 	open_homepage = true,
 	close = true,
 	composer_open = true,
@@ -178,7 +180,23 @@ function M.page_state(snapshot, result)
 		busy = snapshot.busy,
 		result = result,
 		record_error = snapshot.record_error,
+		capabilities = snapshot.capabilities,
 	}
+end
+
+--- Whether a host's declared capability covers one layout: { scope = "all" },
+--- { scope = "none" } or { scope = "listed", ids = {...} }.
+--- @param capability table|nil
+--- @param id string
+--- @return boolean
+function M.capability_covers(capability, id)
+	if type(capability) ~= "table" then return false end
+	if capability.scope == "all" then return true end
+	if capability.scope ~= "listed" or type(capability.ids) ~= "table" then return false end
+	for _, listed in ipairs(capability.ids) do
+		if listed == id then return true end
+	end
+	return false
 end
 
 
@@ -384,7 +402,10 @@ function M.handle_source(deps, action, payload)
 		deps.log("warn", "Refused a layout editor save without its file name and text.")
 		return false
 	end
-	registry.source_save({ filename = payload.filename, text = payload.text }, function(ok, code, detail, filename)
+	-- A source carries what the page compiled from it for the emulation picker
+	-- (layouts/engine/composer/source_store.lua checks it).
+	local save = { filename = payload.filename, text = payload.text, compiled = payload.compiled }
+	registry.source_save(save, function(ok, code, detail, filename)
 		deps.push("sourceResult", { ok = ok == true, code = code, detail = detail and tostring(detail),
 			filename = filename })
 	end)
@@ -489,10 +510,44 @@ function M.handle_studio(deps, action, payload)
 	return true
 end
 
+-- The refusal of a corpus text read a window may not make.
+local CORPUS_TEXT_REFUSAL = "Refused a built-in corpus text read: only the editor window of a host that downloads them offers it, with a request number."
+
+--- Answers studio_corpus_text {request, path, sha256, bytes, refresh}: reads a
+--- built-in corpus's text through deps.read_corpus_text and pushes
+--- studioCorpusText {request, ok, data (base64) | code, detail}. The Studio
+--- window's controller and the typing trainer's host both answer it here, so
+--- the page receives one shape.
+--- @param deps table { read_corpus_text(payload, on_done), push(function_name, payload), log(level, message, ...) }
+--- @param payload table The message; request is the page's request number.
+--- @return boolean handled
+function M.handle_corpus_text(deps, payload)
+	local request = payload.request
+	if type(deps.read_corpus_text) ~= "function"
+		or type(request) ~= "number" or request < 1 or request % 1 ~= 0 then
+		deps.log("warn", CORPUS_TEXT_REFUSAL)
+		return false
+	end
+	deps.read_corpus_text({ path = payload.path, sha256 = payload.sha256, bytes = payload.bytes,
+		refresh = payload.refresh }, function(ok, bytes_or_code, detail)
+		if ok then
+			deps.push("studioCorpusText", { request = request, ok = true, data = Base64.encode(bytes_or_code) })
+		else
+			deps.push("studioCorpusText", { request = request, ok = false, code = tostring(bytes_or_code),
+				detail = detail ~= nil and tostring(detail) or nil })
+		end
+	end)
+	return true
+end
+
 --- Creates the controller of one page.
 --- deps.registry: { refresh(on_done), snapshot(), install(id, on_done),
 ---   uninstall(id, on_done), select(id, on_done) }; on_done(ok, detail_or_code, detail).
---- deps.registry also offers the composer (docs/design/layout-composer.md) as
+--- Its snapshot declares capabilities { install_system, add_source }, each
+---   { scope = "all" | "none" | "listed", ids?, reason? }; the registry offers
+---   install_system(id, on_done) and add_source(id, on_done) for the layouts it
+---   declares (M.capability_covers), and the page greys the others with reason.
+--- deps.registry also offers the composer (packages/layout/editor/docs/layout-composer.md) as
 ---   composer_open(on_done) and composer_save(payload, on_done)
 ---   (_shared/layouts/engine/composer/composer.lua); a registry without them
 ---   refuses those composer messages.
@@ -575,7 +630,7 @@ function M.new(deps)
 				controller.result = { id = id, action = action, ok = true, warning = warning }
 				if extension then
 					reload_extensions(deps, id)
-				elseif action ~= "select" then
+				elseif action ~= "select" and action ~= "add_source" then
 					layout_changed(deps, id)
 				end
 			else
@@ -722,22 +777,11 @@ function M.new(deps)
 			return true
 		end
 		if action == "studio_corpus_text" then
-			local request = payload.request
-			if not editor_window or type(deps.read_corpus_text) ~= "function"
-				or type(request) ~= "number" or request < 1 or request % 1 ~= 0 then
-				deps.log("warn", "Refused a built-in corpus text read: only the editor window of a host that downloads them offers it, with a request number.")
+			if not editor_window then
+				deps.log("warn", CORPUS_TEXT_REFUSAL)
 				return false
 			end
-			deps.read_corpus_text({ path = payload.path, sha256 = payload.sha256, bytes = payload.bytes,
-				refresh = payload.refresh }, function(ok, bytes_or_code, detail)
-				if ok then
-					deps.push("studioCorpusText", { request = request, ok = true, data = Base64.encode(bytes_or_code) })
-				else
-					deps.push("studioCorpusText", { request = request, ok = false, code = tostring(bytes_or_code),
-						detail = detail ~= nil and tostring(detail) or nil })
-				end
-			end)
-			return true
+			return M.handle_corpus_text(deps, payload)
 		end
 		if action == "open_link" then
 			if not editor_window or type(payload.url) ~= "string" or not payload.url:match("^https://[^%s]+$") then
@@ -800,6 +844,27 @@ function M.new(deps)
 				return false
 			end
 			deps.open_url(homepage)
+			return true
+		end
+		-- The actions a host declares (snapshot.capabilities): refused for a layout
+		-- outside the declaration, even if the page offered the button.
+		if action == "install_system" or action == "add_source" then
+			local operation = deps.registry[action]
+			if type(operation) ~= "function"
+				or not M.capability_covers((snapshot.capabilities or {})[action], id) then
+				deps.log("warn", "Refused to %s '%s': this host does not offer it for that layout.", action, id)
+				return false
+			end
+			if action == "add_source" and not (snapshot.installed or {})[id] then
+				deps.log("warn", "Refused to add '%s' to the input sources: it is not installed.", id)
+				return false
+			end
+			if action == "install_system" and not index_entry(snapshot.index, id) then
+				deps.log("warn", "Refused to install '%s' for every user: the catalogue does not list it.", id)
+				return false
+			end
+			operation(id, operation_done(id, action))
+			push_state()
 			return true
 		end
 		if action == "install" or action == "update" then

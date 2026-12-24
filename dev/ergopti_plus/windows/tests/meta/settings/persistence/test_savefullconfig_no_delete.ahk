@@ -36,10 +36,6 @@
 ; ===================================================
 ; ===================================================
 
-_SFND_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	return FileRead(StrReplace(Root, "/", "\") . "\" . StrReplace(RelPath, "/", "\"), "UTF-8")
-}
 
 _SFND_StripComments(Src) {
 	Out := ""

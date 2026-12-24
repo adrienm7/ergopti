@@ -31,6 +31,15 @@ if _DriverIsDetachedWorker {
 
 BootProfile_Stamp("Auto-execute entered")
 
+; Every process of this entry is Ergoptia to Windows before it shows a window
+; or a notification: without the explicit ID a notification is named after the
+; interpreter, « AutoHotkey 64-bit » (platform/system/app_identity.ahk).
+; core/lifecycle/engine/boot.ahk logs a refusal once the logger runs.
+global _AppIdentityProcessError := ""
+try AppIdentity_SetProcess(AppIdentity_Id())
+catch as _AppIdentityErr
+	_AppIdentityProcessError := _AppIdentityErr.Message
+
 SetWorkingDir(A_ScriptDir) ; Set the working directory where the script is located
 
 ; The real-process startup smoke runs this exact entry point under a uniquely
@@ -96,8 +105,12 @@ if A_IsCompiled {
 }
 ; The launch tick of the reload this process completes (core/timing/engine/reload_timing.ahk),
 ; taken before any child can inherit it; judged once the boot completes.
+; A driver started beside the one it replaces: it prepares, then asks for the keys.
+; First of all, since AutoHotkey armed the static hotkeys before this statement.
+global _ReloadIsPrepared := ReloadHandover_TakeInherited()
 global _ReloadInheritedLaunchTick := ""
 try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
+global _ReloadSuccessorStartTick := A_TickCount
 
 ; --- Single-owner gate: establish exclusivity BEFORE any hook/log/message pump ---
 ; #SingleInstance Force only replaces the previous instance at the END of THIS
@@ -108,7 +121,9 @@ try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
 ; already armed). Acquire a named session-local mutex here — the first auto-execute
 ; statement, before the Bundle_Init RunWait step pumps messages — and, when a
 ; previous instance still owns it, WAIT a bounded time for it to exit before we
-; register anything. Only WAIT_OBJECT_0 and WAIT_ABANDONED establish ownership;
+; register anything. #SingleInstance finds a previous instance by its path, so a
+; renamed or relocated copy finds none: that launch asks the owner to quit itself
+; (core/lifecycle/engine/reload/second_launch.ahk). Only WAIT_OBJECT_0 and WAIT_ABANDONED establish ownership;
 ; contention and every ambiguous native failure terminate before bootstrap. An
 ; acquired handle is intentionally never closed: the OS releases the mutex when
 ; this process exits, so a successor's wait unblocks the instant we die.
@@ -122,17 +137,30 @@ try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
 ; live driver's mutex, timed out and ExitApp(0)'d before reaching its main —
 ; the projection could never publish. _DriverIsDetachedWorker, resolved at the
 ; top of this file, is the single definition of a worker invocation.
+#Include _generated/second_launch.ahk
+#Include platform/system/second_launch.ahk
+#Include core/lifecycle/engine/reload/second_launch.ahk
 #Include core/lifecycle/engine/reload/single_instance_gate.ahk
+#Include core/lifecycle/engine/reload/take_over.ahk
+#Include core/lifecycle/engine/reload/prepared_files.ahk
+#Include core/lifecycle/engine/reload/handover.ahk
 #Include core/lifecycle/engine/legacy_exe_rename.ahk
 global DRIVER_MUTEX_NAME := "Local\ErgoptiaDriver"
 ; The former driver's mutex is held too, after this one (the same order in every
 ; instance, so two never deadlock): a stale ErgoptiPlus.exe of a release up to
 ; 1.1.x yields to this driver instead of hooking the keyboard beside it.
 global DRIVER_MUTEX_NAMES := [DRIVER_MUTEX_NAME, LEGACY_DRIVER_MUTEX_NAME]
-global DRIVER_MUTEX_WAIT_MS := 3000 ; max boot delay while a previous instance exits
+; A rollback recovery copy never replaces a driver that runs: it waits this long.
+global DRIVER_MUTEX_WAIT_MS := 3000
+; Any other launch waits for the running copy's controlled exit, as on macOS and
+; Linux. A reload successor only waits: asking the instance that started it to quit
+; would end both. It gets here once that instance accepted its exit and closed its
+; window, so nobody else serves the keys any more, and leaving would leave no driver.
+global DRIVER_TAKEOVER_WAIT_MS := RegistryEarlyGet("ui", "user_quit_deadline_ms")
+	+ RegistryEarlyGet("ui", "quit_handshake_margin_ms")
+global _DriverOnlyWaits := _ReloadInheritedLaunchTick != "" || _UpdaterRecoveryDescriptor is Map
+global _DriverAfterReload := _ReloadInheritedLaunchTick != ""
 global _DriverMutexHandle := 0
-global _DriverMutexWait := 0xFFFFFFFF
-global _DriverMutexError := 0
 global _DriverMutexDecision := DRIVER_MUTEX_EXEMPT
 ; A copy that ran under the former name started this one and still holds the
 ; mutex until it exits (core/lifecycle/engine/legacy_exe_rename.ahk).
@@ -140,7 +168,17 @@ global _LegacyRenameRetirePath := ""
 global _LegacyRenameOutcome := ""
 if (A_IsCompiled && !_DriverIsDetachedWorker && _DriverStartupSmokeDir == "")
 	_LegacyRenameRetirePath := LegacyRename_TakeInheritedRetire(&_LegacyRenameOutcome)
-if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
+if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "")
+	ReloadTakeOver_Own(_DriverTakeSingleOwnership)
+if _ReloadIsPrepared
+	ReloadTakeOver_Prepare(ReloadHandover_Ask)
+else
+	ReloadTakeOver("boot")
+; Becomes the only driver, or ends this process.
+_DriverTakeSingleOwnership() {
+	global _DriverMutexHandle, _DriverMutexDecision
+	_DriverMutexError := 0
+	_SecondLaunchReason := ""
 	for _DriverMutexName in DRIVER_MUTEX_NAMES {
 		_DriverMutexWait := 0xFFFFFFFF
 		_DriverMutexHandle := DllCall("CreateMutexW", "Ptr", 0, "Int", 0, "Str", _DriverMutexName, "Ptr")
@@ -149,14 +187,37 @@ if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
 		else {
 			; Take ownership, waiting (bounded) for any previous owner to release it.
 			_DriverMutexWait := DllCall("WaitForSingleObject", "Ptr", _DriverMutexHandle,
-				"UInt", DRIVER_MUTEX_WAIT_MS, "UInt")
+				"UInt", _DriverOnlyWaits && !_DriverAfterReload ? DRIVER_MUTEX_WAIT_MS : 0, "UInt")
+			if (_DriverMutexWait == SECOND_LAUNCH_STILL_OWNED && !_DriverOnlyWaits) {
+				; AutoHotkey armed the static hotkeys at load. Without this, this copy
+				; would swallow their keys for the whole wait, beside the live owner.
+				Suspend(true)
+				_SecondLaunchResult := SecondLaunch_TakeOver(
+					SecondLaunch_Ports(_DriverMutexHandle), DRIVER_TAKEOVER_WAIT_MS)
+				_DriverMutexWait := _SecondLaunchResult["wait"]
+				_SecondLaunchReason := _SecondLaunchResult["reason"]
+				if (_SecondLaunchReason == "")
+					Suspend(false)
+			} else if (_DriverMutexWait == SECOND_LAUNCH_STILL_OWNED && _DriverAfterReload) {
+				; The same release: the previous instance no longer answers its keys. A
+				; prepared driver serves them by now, or holds its hotkeys itself.
+				Holds := !A_IsSuspended && !ReloadTakeOver_HasOnlyKeys() && !_ReloadIsPrepared
+				if Holds
+					Suspend(true)
+				_SecondLaunchResult := SecondLaunch_AwaitExit(
+					SecondLaunch_Ports(_DriverMutexHandle), DRIVER_TAKEOVER_WAIT_MS)
+				_DriverMutexWait := _SecondLaunchResult["wait"]
+				_SecondLaunchReason := _SecondLaunchResult["reason"]
+				if (_SecondLaunchReason == "" && Holds)
+					Suspend(false)
+			}
 			if DriverMutex_WaitFailed(_DriverMutexWait)
 				_DriverMutexError := DllCall("kernel32\GetLastError", "UInt")
 		}
 		_DriverMutexDecision := DriverMutex_Decide(
 			_DriverMutexHandle, _DriverMutexWait)
 		if (_DriverMutexDecision != DRIVER_MUTEX_ACQUIRED) {
-			; WAIT_TIMEOUT yields to the live owner. A null handle, WAIT_FAILED, or an
+			; WAIT_TIMEOUT yields to an owner that did not leave. A null handle, WAIT_FAILED, or an
 			; unknown native state exits as a startup failure. Neither path may reach a
 			; hook: continuing without proven ownership is exactly what lets a rapid
 			; multi-launch put N keyboard owners on one machine.
@@ -180,15 +241,22 @@ if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
 			; log files.
 			try {
 				_MutexOutcome := (_DriverMutexDecision = DRIVER_MUTEX_YIELD)
-					? "Another instance owns the single-owner mutex '" . _DriverMutexName
-						. "' after " . DRIVER_MUTEX_WAIT_MS . " ms"
-					: "Single-owner mutex acquisition failed (wait="
-						. Format("0x{:08X}", _DriverMutexWait)
-						. ", error=" . _DriverMutexError . ")"
+					? SecondLaunch_YieldLine(_DriverMutexName == LEGACY_DRIVER_MUTEX_NAME,
+						_DriverOnlyWaits && !_DriverAfterReload ? DRIVER_MUTEX_WAIT_MS : DRIVER_TAKEOVER_WAIT_MS)
+					: SecondLaunch_LockFailureLine(_DriverMutexWait, _DriverMutexError)
 				_MutexSeverity := (_DriverMutexDecision = DRIVER_MUTEX_YIELD)
 					? "WARNING" : "ERROR"
-				LoggerAppendBootstrapLine(_MutexSeverity, "ErgoptiPlus",
-					_MutexOutcome . "; terminating without registering any hook.")
+				LoggerAppendBootstrapLine(_MutexSeverity, "ErgoptiPlus", _MutexOutcome)
+			}
+			; Never a silent end. An update and its recovery are watched by the swap
+			; worker that started them, which reports their end: a dialog here would only
+			; hold it. The instance a reload came from watches nothing any more.
+			if ((!_DriverOnlyWaits || _DriverAfterReload) && _UpdaterInheritedBootReadyName == "") {
+				Suspend(true)
+				; After a reload no driver is left: another try is one click away.
+				if SecondLaunch_ShowRefusal(_DriverMutexDecision = DRIVER_MUTEX_YIELD
+						? _SecondLaunchReason : SecondLaunchText.REASON_LOCK_FAILED, _DriverAfterReload)
+					SecondLaunch_Relaunch()
 			}
 			ExitApp(_DriverMutexDecision = DRIVER_MUTEX_YIELD ? 0 : 1)
 		}
@@ -315,27 +383,39 @@ BootProfile_Stamp("Bundle extracted")
 
 ; Compute _StaticDir and _VendorDir early so i18n.ahk and any module-level
 ; t() calls that run during #Include processing can resolve locale file paths.
-; In compiled mode both point at the extracted bundle dir under LocalAppData
-; (resolved by Bundle_Init above). In dev mode _StaticDir walks up two levels
-; from the script location (static/ergopti_plus/windows → static) and _VendorDir
-; is the vendor/ sibling of the entry script.
+; _AppDir is the folder that holds windows/ and _shared/ side by side: in
+; compiled mode its repository-relative path under the extracted bundle dir in
+; LocalAppData (resolved by Bundle_Init above, the bundle mirrors the repository
+; layout), in dev mode the parent of the script folder. _StaticDir is the folder
+; that holds the whole application, and _VendorDir is the vendor/ sibling of the
+; entry script in dev mode and of the bundle in compiled mode.
+; _ImgDir is the site's image folder (the manifest's site_img id), which holds
+; the tray logos, the language flags and the app icons: the bundle keeps its
+; repository-relative path under _BundleDir, a source run finds it from the
+; checkout root.
+#Include _generated/repo_paths.ahk
 if A_IsCompiled {
-		_StaticDir := _BundleDir . "\static"
+		SplitPath(_BundleDir . "\" . StrReplace(RepoPaths.Ids["ergoptia.shared"], "/", "\"), , &_AppDir)
 		_VendorDir := _BundleDir . "\vendor"
+		_ImgDir := _BundleDir . "\" . StrReplace(RepoPaths.Ids["site_img"], "/", "\")
+		SplitPath(_BundleDir . "\" . StrReplace(RepoPaths.Ids["ergoptia"], "/", "\"), , &_StaticDir)
 } else {
-		SplitPath(A_ScriptDir, , &_DriversDir_early)    ; static/ergopti_plus
-		SplitPath(_DriversDir_early, , &_StaticDir)     ; static
+		SplitPath(A_ScriptDir, , &_AppDir)    ; parent of windows/
 		_VendorDir := A_ScriptDir . "\vendor"
+		_ImgDir := RepoPaths.Abs("site_img", A_ScriptDir)
+		SplitPath(RepoPaths.Abs("ergoptia", A_ScriptDir), , &_StaticDir)
 }
+global _AppDir
 global _StaticDir
 global _VendorDir
-; Sub-roots derived from _StaticDir — declared here so every #Include below can use them.
-global _SharedDir := _StaticDir . "\ergopti_plus\_shared"
-global _DriverDir := _StaticDir . "\ergopti_plus\windows"
-; Extension packs sit beside _shared, not under static/. Resolved once here because
-; two read sites had independently derived the pre-reorg path and both failed
-; silently behind a DirExist() guard.
-global _ExtensionsDir := _StaticDir . "\ergopti_plus\extensions"
+global _ImgDir
+; Sub-roots derived from _AppDir — declared here so every #Include below can use them.
+global _SharedDir := _AppDir . "\_shared"
+global _DriverDir := _AppDir . "\windows"
+; Extension packs sit beside _shared. Resolved once here because two read sites
+; had independently derived the pre-reorg path and both failed silently behind
+; a DirExist() guard.
+global _ExtensionsDir := _AppDir . "\extensions"
 
 ; #Warn directives apply to the whole compilation unit in AHK v2 — they
 ; cannot be scoped to a single #Include. VarUnset and LocalSameAsGlobal are
@@ -344,6 +424,9 @@ global _ExtensionsDir := _StaticDir . "\ergopti_plus\extensions"
 #Warn VarUnset, Off
 #Warn LocalSameAsGlobal, Off
 
+; Its own screen reader flag is off: it would set the session's flag before the
+; previous driver puts it back (A11ySystem_AnnounceUiaUse).
+global IUIAutomationActivateScreenReader := 0
 #Include *i vendor/UIA.ahk ; UIA v2 library — third-party, kept verbatim in vendor/ (source: https://github.com/Descolada/UIA-v2)
 BootProfile_Stamp("UIA include initialised")
 ; *i = no error if the file isn't found. UIA is used by WrapTextIfSelected
@@ -418,17 +501,25 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include clipboard/adapters/clipboard.ahk
 #Include core/events/timer_scheduler.ahk
 #Include core/fs/adapters/file_system.ahk
+if !ReloadTakeOver_IsDone() {
+	FSWriteGate.Fn := ReloadTakeOver_BeforeWrite
+	ReloadTakeOver_Own(() => FSWriteGate.Fn := 0)
+}
 ; Crash-safe multi-file config transitions bind strict Windows-only filesystem
 ; operations at this integration boundary; the portable core remains OS-free.
 #Include settings/engine/migration/transition.ahk
 #Include settings/engine/migration/transition_runtime.ahk
 #Include platform/focus/window_info.ahk
+#Include core/ui/engine/caret_geometry.ahk
 #Include core/process/adapters/uia_worker.ahk
 #Include platform/input/hotkey_registrar.ahk
 #Include ../_shared/shortcuts/data/star_slot.ahk
 #Include keyboard/engine/star_slot.ahk
 #Include platform/system/notifier.ahk
+#Include platform/system/app_identity.ahk
 #Include platform/system/accessibility.ahk
+if IsSet(UIA)
+	ReloadTakeOver_Own(A11ySystem_AnnounceUiaUse)
 #Include shortcuts/engine/text_target.ahk
 #Include platform/system/vision/screen_vision.ahk
 #Include platform/system/vision/region_select.ahk
@@ -446,6 +537,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include layouts/adapters/keyboard_layout_switch.ahk
 #Include apps/adapters/launcher.ahk
 #Include core/network/adapters/info.ahk
+#Include core/network/adapters/wifi_probe.ahk
 #Include platform/input/keyboard_hook.ahk
 #Include ai/adapters/nav_event_owner.ahk
 #Include core/ui/adapters/terminal_output_preview.ahk
@@ -554,16 +646,19 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 #Include updater/updater.ahk
 #Include core/lifecycle/engine/shutdown/uninstall.ahk
 #Include onboarding/engine/start_at_login.ahk
+#Include onboarding/engine/import_request.ahk
+#Include hotstrings/engine/import_detection.ahk
 #Include updater/ui/changelog/init.ahk
 #Include diagnostics/ui/healthcheck/init.ahk
 #Include diagnostics/engine/field_run/input_probe.ahk
 #Include core/lifecycle/engine/driver_control.ahk
 #Include diagnostics/ui/error_dialog.ahk
+#Include diagnostics/ui/report_shortcut.ahk
 #Include updater/ui/update_check.ahk
 #Include diagnostics/engine/reports/crash_reporter.ahk
 #Include core/text/engine/json.ahk
 ; After the reading preferences (updater/ui/changelog/init.ahk) and the JSON reader,
-; before the boot calls TrayMenuFont_Init.
+; before the boot calls TrayMenuFont_Init. It includes tray/adapters/menu_style.ahk.
 #Include tray/adapters/menu_font.ahk
 #Include settings/engine/program_parameter.ahk
 #Include core/process/adapters/program_providers.ahk
@@ -574,6 +669,8 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 ; locale.ahk (string loading + t()) precedes i18n.ahk (locale management), which calls into it.
 #Include core/i18n/engine/locale.ahk
 #Include _generated/gesture_emit_actions.ahk
+#Include _generated/terminal_chords.ahk
+#Include gestures/engine/terminal_chords.ahk
 #Include _generated/action_catalogue.ahk
 #Include _generated/locale_table.ahk
 #Include core/i18n/engine/i18n.ahk
@@ -581,6 +678,9 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/engine/catalogue/config.ahk
 #Include hotstrings/ui/hotstrings_config_window/init.ahk
+#Include hotstrings/ui/hotstring_palette.ahk
+#Include hotstrings/ui/hotstring_choice.ahk
+#Include shortcuts/ui/sequences_editor.ahk
 #Include hotstrings/ui/hotstrings_config_window/webview.ahk
 #Include keyboard/engine/wrap_symbols_config.ahk
 #Include _generated/window_titles.ahk
@@ -596,6 +696,7 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/engine/catalogue/cache.ahk
 #Include hotstrings/ui/personal_toml_editor.ahk
 #Include hotstrings/ui/personal_toml_editor_webview.ahk
+#Include hotstrings/ui/hotstring_editor_shortcut.ahk
 #Include layouts/engine/registry/altgr.ahk
 #Include ../_shared/settings/data/features/number_row_policy.ahk
 #Include ../_shared/settings/data/features/layout_rows_policy.ahk
@@ -626,6 +727,8 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include vendor/WebView2.ahk
 BootProfile_Stamp("WebView and metrics UI state initialised")
 #Include core/ui/engine/webview/utils.ahk
+; Before the boot reads its setting: this include seeds the unread value.
+#Include core/lifecycle/engine/shutdown/quit_confirmation.ahk
 #Include core/network/adapters/failure_host.ahk
 #Include updater/ui/download_window/session.ahk
 #Include updater/ui/download_window/init.ahk
@@ -649,7 +752,7 @@ BootProfile_Stamp("WebView and metrics UI state initialised")
 ; Bundled extension shortcut menus — each defines BuildExtMenu_<id>().
 ; ``*i`` keeps the driver runnable if an extension is removed without
 ; updating this list. NOTE: one ``..`` only — this file lives in
-; static/ergopti_plus/windows/, so ``..\extensions`` is the real tree. The
+; apps/ergoptia/src/windows/, so ``..\extensions`` is the real tree. The
 ; previous ``..\..\extensions`` resolved to static/extensions/, which has not
 ; existed since the static/ reorg, and ``*i`` suppressed the include error, so
 ; BuildExtMenu_ergopti_demo() was never defined and the extensions submenu never
@@ -683,7 +786,7 @@ if BundledApp_IsInvocation()
 #Include layouts/ui/layout_manager/kbd_register_core.ahk
 if KbdRegister_IsInvocation()
 	KbdRegister_Main()
-KLPF_InitializeCleanup()
+ReloadTakeOver_Own(KLPF_InitializeCleanup)
 
 ; The download progress window the updater shares with the Ollama installer.
 #Include ai/engine/ollama/webview.ahk
@@ -772,6 +875,8 @@ BootProfile_Stamp("Safe tray and startup commands installed")
 ; run never reaches I18nInit: its wizard reloads the driver. Its icon brings the
 ; wizard forward, so it appears now, in the language the wizard opens in.
 if !FileExist(ConfigurationFile) {
+		; The wizard that follows has a tray icon and waits for the user.
+		ReloadTakeOver("no configuration yet")
 		_InstallSafeBootstrapTray(TrayBootstrapInertLabel(ONBOARDING_FIRST_RUN_LOCALE))
 		TrayRevealNamed(_Onboarding_Translate(ONBOARDING_FIRST_RUN_LOCALE, "accessibility.tray_tip"),
 				_DriverRevealTrayIcon)
@@ -831,7 +936,9 @@ I18nInit(_IniCache)
 ; then the icon: never French rows or the file name for a user of another
 ; language (the Linux daemon had the same order bug, test_i18n_is_ready_before_the_tray).
 _InstallNativeStartupTray(ObjBindMethod(_TrayStartupCommands, "Request"))
-TrayRevealNamed(TrayStateTipText(A_IsSuspended), _DriverRevealTrayIcon)
+; Two icons side by side would be two drivers for the user.
+ReloadTakeOver_Own(() => TrayRevealNamed(
+	TrayStateTipText(A_IsSuspended && !BootHotkeyWindowHoldsSuspend()), _DriverRevealTrayIcon))
 BootProfile_Stamp("Config parsed (TOML + i18n)")
 
 ; Resolve _ALTGR_KANA_FIXUP: TOML override (ScriptInformation["AltGrIsKanaRemap"])
@@ -850,13 +957,18 @@ BootProfile_Stamp("Hotstring engine initialised")
 
 ; Initialise the logger now that the ini cache is built and ScriptInformation
 ; reflects user overrides — LoggerInit reads [Script] LogLevel from the ini.
-LoggerInit()
+; It opens the log files and deletes the old ones, so it is the owner's; the lines
+; written before wait in the queue.
+ReloadTakeOver_Own(LoggerInit)
 ; Right after the logger: every later ERROR of the boot can open the error
 ; window, which waits for the driver to be ready before it shows
 ErrorDialog_Init(_IniCache)
 ; The windows' font and spacing, read before any window can open
 ReadingPrefs_Init(_IniCache)
-; The tray menu draws in that font too, before the tray is first shown
+QuitConfirmation_Init(_IniCache)
+; The native menus take the Windows 11 corners and the system's dark mode
+; before the tray is first shown, and the tray menu draws in that font too
+TrayMenuStyle_Init()
 TrayMenuFont_Init()
 ManagedNetworkFailureWindows_Init()
 ProxyOverride_Init(_IniCache)
@@ -875,8 +987,12 @@ try Updater_LoadChannel()
 try Updater_LoadCheckInterval()
 ; Schedule the background update poller. No-op in dev / source mode, or
 ; when the user has chosen "never" — those checks happen inside the helper.
-try Updater_StartBackgroundChecks()
-try Updater_InitTrayNotifyHandler()
+_DriverStartUpdateChecks() {
+	try Updater_StartBackgroundChecks()
+	try Updater_InitTrayNotifyHandler()
+}
+ReloadTakeOver_Own(_DriverStartUpdateChecks)
+ReloadHandover_ReportFallback()
 LoggerStart("ErgoptiPlus", "Booting ErgoptiPlus driver (pid={1}, script='{2}')…", DriverPid, bootScriptName)
 ; Boot phase profiling — emits one INFO line per phase so a slow start can be
 ; diagnosed from the log alone (see core/logger/engine/boot_profiler.ahk).
@@ -907,6 +1023,7 @@ UiStyle_LoadSharedConst()
 ; A contrast theme or a text size chosen while the driver runs restyles the
 ; next tooltip without a restart.
 UiStyle_WatchSystemAccessibility()
+WebView_WatchAppearance()
 ; Now that UI_AI_LOADING_HEX is loaded, source the llm_prediction hotstring tint
 ; from it (single canonical AI loading colour) — must run after the line above
 ; and before the tray menu build / any HotstringsResolve.
@@ -1012,7 +1129,7 @@ HotstringsDelimitersBoot()
 TapHoldMigrateFile(_ConfigDir . _AhkSubDir . "tap_hold.toml", _SharedDir . "\tap_hold\data\defaults.toml")
 global TapHold := LoadTapHoldToml(_ConfigDir . _AhkSubDir . "tap_hold.toml",
 	_SharedDir . "\tap_hold\data\defaults.toml")
-GestureSystemRetireDismissals()
+ReloadTakeOver_Own(GestureSystemRetireDismissals)
 BootProfile_StageEnd("configuration", Format("{1} config.toml value(s) applied, {2} tap-hold key(s)",
 	_BootConfigApplied, (TapHold is Map && TapHold.Has("keys")) ? TapHold["keys"].Count : 0))
 
@@ -1066,7 +1183,7 @@ EnsurePersonalShortcutsFile(Path, AllowReload := true, WriterFn := 0,
 				try {
 						Dir := RegExReplace(Path, "\\[^\\]+$", "")
 						if (Dir != "" and !DirExist(Dir)) {
-								DirCreate(Dir)
+								FSEnsureDirectoryStrict(Dir)
 						}
 						Template := PersonalShortcutsTemplate()
 						; A complete same-directory stage is published atomically. The old
@@ -1094,7 +1211,7 @@ EnsurePersonalShortcutsFile(Path, AllowReload := true, WriterFn := 0,
 		} else {
 				StubDir := A_ScriptDir . "\_generated"
 		}
-		try DirCreate(StubDir)
+		try FSEnsureDirectoryStrict(StubDir)
 		StubPath := StubDir . "\personal_shortcuts.ahk"
 		DesiredStub := "; Auto-generated forwarding stub — do not edit.`n"
 				. "; Forwards to the user's personal shortcuts file located at:`n"
@@ -1220,7 +1337,7 @@ _PersonalShortcutsPublishFile(Path, Content, WriterFn := 0, ReplaceFn := 0,
 
 #InputLevel 2
 #Include *i _generated/personal_shortcuts.ahk
-#Include *i %LocalAppData%\Ergopti\_generated\personal_shortcuts.ahk
+#Include *i %LocalAppData%\Ergoptia\_generated\personal_shortcuts.ahk
 #Include %A_ScriptDir%
 #InputLevel 0
 ; Every personal shortcut has registered by now: a saved switch no name claims
@@ -1257,6 +1374,7 @@ ReadKeyboardShortcutsConfig()
 #Include settings/engine/scope/scope.ahk
 #Include ../_shared/hotstrings/data/catalogue/scope_overrides.ahk
 #Include hotstrings/engine/catalogue/scope.ahk
+#Include platform/system/session_end_watch.ahk
 #Include settings/engine/scope/global_scope.ahk
 _BootMetricsCache := CS_Load()
 global _SaveFullConfigReady := true
@@ -1287,6 +1405,7 @@ TapKeysReadConfig(_IniCache)
 KeyCombinationsReadConfig(_IniCache)
 TapHoldLoneTapReadConfig(_IniCache)
 TapHoldOneShotTimeoutReadConfig(_IniCache)
+#Include core/lifecycle/engine/shutdown/key_release.ahk
 #Include core/lifecycle/engine/shutdown/quit_admission.ahk
 #Include core/lifecycle/engine/lifecycle.ahk
 ; Cleanup must own windows before the configured menu admits diagnostic clicks.
@@ -1300,14 +1419,21 @@ global _DriverBootTailPending := true
 global _DriverMenuReady := false
 ; Commands clicked while the previous instance's reload was pending are replayed
 ; first, once input is ready (menu/engine/reload_replay.ahk).
-MenuStartupCommands_Begin(() => _DriverReady && _LLM_Menu_RuntimeActivated, MenuReloadReplay_Consume())
+; The previous instance writes them as it ends.
+_DriverReplayMenuCommands() {
+	MenuStartupCommands_Begin(() => _DriverReady && _LLM_Menu_RuntimeActivated, MenuReloadReplay_Consume())
+}
+ReloadTakeOver_Own(_DriverReplayMenuCommands)
 _TrayRootBootDetailsPending := true
 ; This canonicalizer is optional once a terminal transition owns the old boot.
 ; Recheck after refusal because schema admission and queue setup can yield.
-if !_ConfigWriteTerminalIsActive() && ConfigFullStateCanPersist() {
-	if !_ConfigQueueFullSave(CONFIG_FULL_SAVE_BOOT_DELAY_MS, 0, false) && !_ConfigWriteTerminalIsActive()
-		ConfigReportPersistenceFailure("the boot full-configuration save wake-up")
+_DriverQueueBootFullSave() {
+	if !_ConfigWriteTerminalIsActive() && ConfigFullStateCanPersist() {
+		if !_ConfigQueueFullSave(CONFIG_FULL_SAVE_BOOT_DELAY_MS, 0, false) && !_ConfigWriteTerminalIsActive()
+			ConfigReportPersistenceFailure("the boot full-configuration save wake-up")
+	}
 }
+ReloadTakeOver_Own(_DriverQueueBootFullSave)
 
 ; HookDispatcher owns the process-wide mouse Hotkeys consumed by four independent
 ; features (hotstring prefix-watcher click-reset, CapsWord cancel, gesture
@@ -1317,59 +1443,18 @@ if !_ConfigWriteTerminalIsActive() && ConfigFullStateCanPersist() {
 ; HookDispatcher.Stop() is called by Ergopti_OnShutdown (already registered via
 ; OnExit) — do NOT register a second anonymous OnExit lambda here; double-Stop
 ; can trigger a "hook already released" error on some AHK builds.
-BootProfile_StageBegin("keyboard hook")
-if !HookDispatcher.Start() {
+_DriverStartKeyboardHook() {
+	BootProfile_StageBegin("keyboard hook")
+	if !HookDispatcher.Start() {
 		; The shared hook is the driver’s keyboard ownership boundary. Publishing
 		; readiness without it would create a half-boot where menu/UI state looks
 		; healthy but remaps and hook consumers silently never receive input.
 		LoggerError("ErgoptiPlus", "Startup aborted: unified keyboard hook could not start.")
 		ExitApp(1)
+	}
+	BootProfile_StageEnd("keyboard hook", "unified hook armed")
 }
-BootProfile_StageEnd("keyboard hook", "unified hook armed")
-
-BootProfile_StageBegin("metrics")
-
-if MetricsShortcuts.enabled {
-		LoggerDebug("Startup", "Metrics enabled — WPMWidget.visible={1}, show_graph={2}.",
-				WPMWidget.visible, WPMWidget.show_graph)
-		; Refresh one canonical focus snapshot from a resident periodic timer. The
-		; title transaction has an OS-enforced deadline and every partial identity is
-		; published invalid, so same-thread keyboard consumers remain bounded and
-		; privacy fail-closed. Arm inside the metrics gate and BEFORE KL_Init: with
-		; metrics off, no consumer needs this snapshot.
-		MF_StartFocusRefresh()
-		BootProfile_Step("metrics", "focus refresh")
-		; (The WebView2 widget cold-start is armed at the very END of boot — after
-		; "Driver fully initialised" — NOT here. A timer armed mid-boot fires ~its
-		; delay later, while the hotstring registration is still running, and AHK
-		; preempts that auto-execute thread to run it: WebView2's ~3 s startup gets
-		; dragged back onto the critical path, AND the interruption pumps the message
-		; queue, painting a tray click queued during boot against a half-built menu.
-		; See the deferred-task block after LoggerSuccess("…ready").)
-		KeystatsReady := false
-		try KeystatsReady := KL_Init(KL_MetricsDirFor(_ConfigDir), true)
-		catch as Err
-			try LoggerError("Keystats", "Initialization failed: {1}.", Err.Message)
-		BootProfile_Step("metrics", "keystats initialisation")
-		if !KeystatsReady {
-			LoggerError("ErgoptiPlus",
-				"Startup aborted because keystats persistence is unavailable.")
-			ExitApp(1)
-		}
-		; HookDispatcher is already started unconditionally above.
-		for _RefusedCapture in KL_CaptureStart((Label) => BootProfile_Step("metrics", Label))
-			LoggerError("Keystats", "The {1} capture refused to start.", _RefusedCapture)
-}
-
-BootProfile_StageEnd("metrics", MetricsShortcuts.enabled ? "keystats and sensors started" : "metrics disabled")
-BootProfile_Mark("Metrics/keystats started")
-
-
-
-
-
-
-
+ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 
 #Include core/ui/ui/editors.ahk
 
@@ -1381,6 +1466,9 @@ BootProfile_Mark("Metrics/keystats started")
 #Include settings/ui/paths_editor/init.ahk
 #Include layouts/ui/layout_manager/init.ahk
 #Include layouts/ui/layout_manager/editor_window.ahk
+#Include layouts/ui/typing_trainer_window.ahk
+#Include keyboard/engine/keyboard_map.ahk
+#Include keyboard/ui/keyboard_map_window.ahk
 #Include layouts/ui/layout_manager/composer.ahk
 #Include layouts/ui/layout_manager/composer_check.ahk
 #Include layouts/ui/layout_manager/source_store.ahk
@@ -1400,7 +1488,8 @@ BootProfile_StageBegin("layout and remaps")
 ; Every dynamic hotkey of the stage is created suspended and the suspension
 ; lifted once: AutoHotkey re-manifests all hotkeys after each enabled creation,
 ; a cost quadratic in their number (core/lifecycle/engine/boot_hotkey_window.ahk).
-BootHotkeyWindowOpen()
+if !BootHotkeyWindowIsOpen()
+	BootHotkeyWindowOpen()
 _RegisterScriptAltGrHotkeys()
 ; Update the original static slots in place: creating runtime variants would
 ; move the direct digits behind the static typing tap-hold roll variants.
@@ -1439,6 +1528,13 @@ BootProfile_Mark("LAYOUT: Ergopti layout registered")
 ; which RemappedList only knows from here. Before StarSlotStart: a Win slot on
 ; a remapped key joins the physical broker, which acquires its keys once.
 KeyboardShortcutsBindAll()
+; The double-tap and chord-sequence shortcuts (ADR 013), after the keyboard
+; slots: a first step an assigned slot takes is refused, never bound twice. A
+; configuration they cannot read is logged and leaves them unbound.
+#Include shortcuts/engine/sequences/runtime.ahk
+try ShortcutSequencesStart(_IniCache)
+catch as SequenceFailure
+	LoggerError("Shortcuts", "Shortcut sequences not started: {1}", SequenceFailure.Message)
 ; [shortcuts.caps_word], read before the first activation arms its listeners.
 CapsWordAutoOffReadConfig(_IniCache)
 BootProfile_Mark("LAYOUT: shortcut modules registered")
@@ -1449,7 +1545,9 @@ BootProfile_Mark("LAYOUT: tap-holds and navigation registered")
 ; it re-manifested every hotkey. Its admission does not read the window's own
 ; suspension as a pause (StarSlotPaused).
 StarSlotStart()
-BootHotkeyWindowClose()
+; A prepared driver serves no key before it has them.
+if ReloadTakeOver_IsDone()
+	BootHotkeyWindowClose()
 ; The module now only DEFINES RegisterAllHotstrings(); invoke it here so the
 ; registration runs at the same boot point (and A_InputLevel) as before the
 ; in-process refactor. A_InputLevel is still 2 from the #InputLevel 2 above.
@@ -1465,7 +1563,7 @@ BootProfile_Mark("Layout/shortcuts/tap-holds + AltGr registered")
 ; observing keystrokes, so a Reload that landed mid-AltGr cannot leave this fresh
 ; process stuck on the AltGr layer for the first keystrokes (transient
 ; « AltGr bloqué »). See _ReleasePhantomModifiers in core/lifecycle/engine/lifecycle.ahk.
-_ReleasePhantomModifiers()
+ReloadTakeOver_OwnKeys(_ReleasePhantomModifiers)
 ; Every trigger registers before ready except the autocorrection (0.3-0.6 s;
 ; maintainer decision of 12 December 2026: about a second without it after each
 ; load) and the emoji and symbol sections (about 1,600 rows): their sequence
@@ -1486,6 +1584,8 @@ else {
 	LoggerWarn("Hotstrings", "Common autocorrection is unavailable after override admission refusal; unrelated hotstrings were registered.")
 	BootProfile_Mark("Hotstrings registered (common autocorrection unavailable)")
 }
+; The last point where the keys can be taken: from here on they are served.
+ReloadTakeOver_Keys("everything is prepared")
 BootProfile_StageBegin("prefix watcher")
 HotstringPrefixWatcherInit()
 ; Install the shared low-level keyboard arbiter after the prefix InputHook. Its
@@ -1498,6 +1598,53 @@ if !_DriverSmokeInputQuarantined
 	KeyboardArbiterEnsureForLedger()
 BootProfile_StageEnd("prefix watcher")
 BootProfile_Mark("Prefix watcher started")
+; Whatever made this boot take over, and whenever it did, its hotkeys start here at
+; the latest.
+if BootHotkeyWindowIsOpen()
+	BootHotkeyWindowClose()
+ReloadTimingKeysServed(_ReloadInheritedLaunchTick, _ReloadSuccessorStartTick)
+; What follows needs the previous driver to be gone: the keys do not wait for it.
+ReloadTakeOver("the keys are served")
+; The metrics start once the keyboard is served: with a long history their recovery
+; reads the ledger's tail, and no key waits for it. A key struck meanwhile is served
+; and not counted; when the metrics started first it was neither. The live metrics
+; switch starts them after every other subscriber too, so no owner relies on them.
+BootProfile_StageBegin("metrics")
+
+if MetricsShortcuts.enabled {
+		LoggerDebug("Startup", "Metrics enabled — WPMWidget.visible={1}, show_graph={2}.",
+				WPMWidget.visible, WPMWidget.show_graph)
+		; Refresh one canonical focus snapshot from a resident periodic timer. The
+		; title transaction has an OS-enforced deadline and every partial identity is
+		; published invalid, so same-thread keyboard consumers remain bounded and
+		; privacy fail-closed. Arm inside the metrics gate and BEFORE KL_Init: with
+		; metrics off, no consumer needs this snapshot.
+		MF_StartFocusRefresh()
+		BootProfile_Step("metrics", "focus refresh")
+		; (The WebView2 widget cold-start is armed at the very END of boot — after
+		; "Driver fully initialised" — NOT here. A timer armed mid-boot fires ~its
+		; delay later, while the hotstring registration is still running, and AHK
+		; preempts that auto-execute thread to run it: WebView2's ~3 s startup gets
+		; dragged back onto the critical path, AND the interruption pumps the message
+		; queue, painting a tray click queued during boot against a half-built menu.
+		; See the deferred-task block after LoggerSuccess("…ready").)
+		KeystatsReady := false
+		try KeystatsReady := KL_Init(KL_MetricsDirFor(_ConfigDir), true)
+		catch as Err
+			try LoggerError("Keystats", "Initialization failed: {1}.", Err.Message)
+		BootProfile_Step("metrics", "keystats initialisation")
+		if !KeystatsReady {
+			LoggerError("ErgoptiPlus",
+				"Startup aborted because keystats persistence is unavailable.")
+			ExitApp(1)
+		}
+		; HookDispatcher is already started unconditionally above.
+		for _RefusedCapture in KL_CaptureStart((Label) => BootProfile_Step("metrics", Label))
+			LoggerError("Keystats", "The {1} capture refused to start.", _RefusedCapture)
+}
+
+BootProfile_StageEnd("metrics", MetricsShortcuts.enabled ? "keystats and sensors started" : "metrics disabled")
+BootProfile_Mark("Metrics/keystats started")
 ; The keyboard is registered first and the configured tray root after it, so the
 ; first keystroke never waits for the menu build (maintainer decision, 3 November
 ; 2026). A tray clicked meanwhile keeps the bootstrap menu, or is queued until
@@ -1535,6 +1682,7 @@ SetTimer(ShellRunner_CheckWinPsAtStart, -1)
 ProxyOverride_ScheduleSealAtStart()
 HTTP_ScheduleCurlCheck(_LLM_Menu.Get("enabled", false))
 HealthCheck_StartWindowControl()
+ReportShortcut_Init()
 ; The counted operations of the whole boot (parses, reads, rebuilds), published as
 ; their own window so the first minute's interval record starts from ready. Flushed
 ; before the boot tail ends: a save or a queued tray waiting for it would run at the
@@ -1551,10 +1699,16 @@ HSE_DeferredRegistrationStart()
 ; (maintainer decision, 4 December 2026). Built before ready it held the boot
 ; thread about 250 ms (field log, 3 December 2026).
 TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)
+; Off the boot path too: the hotstrings learn which field holds a password.
+TimerArmOneShotMs(SFD_StartFieldWatch.Bind(() => IsCategoryGated("Hotstrings")), 1)
+; And keep the last word typed, for the shortcut that creates a hotstring.
+TimerArmOneShotMs(TypedWord_Start.Bind(SessionEnd_Watch), 1)
 ; The dictionary layer reads its data and, when one of its switches is on, loads
 ; its dictionaries a file per timer turn: hundreds of milliseconds that serve no
-; boot step (docs/design/dictionary-autocorrect.md).
+; boot step (apps/ergoptia/docs/design/dictionary-autocorrect.md).
 TimerArmOneShotMs(DictionaryLayer_BootStart, 1)
+; Typography while typing reads its rules only when its switch is on.
+TimerArmOneShotMs(TypographyLayer_BootStart, 1)
 ; The metrics ingest replays the journal into data.sql with a durable append:
 ; armed in the metrics stage, it fired in the middle of the boot (KL_Init).
 if MetricsShortcuts.enabled && !KL_IngestStart()
@@ -1715,10 +1869,11 @@ if (A_IsCompiled && _DriverStartupSmokeDir == "")
 ; Its dedicated source entry parses only UIA + the worker, so this does not
 ; replay the full driver boot, and no provider call happens until an idle-gated
 ; request arrives. Starting it here prevents the first wrap action after a
-; reload from racing a cold worker process.
+; reload from racing a cold worker process. UIASW_WarmStart keeps the memory
+; gate: on a starved PC the process start would page on this thread.
 if Features.Has("shortcuts") && Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_IF_SELECTED)
 	&& Features["shortcuts"][ConfigLeaf.WRAP_TEXT_IF_SELECTED]
-	SetTimer(UIASW_Start, -1)
+	SetTimer(UIASW_WarmStart, -1)
 
 if _DriverStartupSmokeDir == "" && IsCategoryGated("Hotstrings")
 	SetTimer(TooltipPositionWarmStart, -1)
@@ -1749,6 +1904,9 @@ if _DriverStartupSmokeDir == ""
 ; Obsolete configuration keys are a maintenance task, not a runtime error.
 ; Offer the existing backed-up cleanup only after the driver is ready.
 SetTimer(ConfigUnusedKeysOffer.Bind(ConfigurationFile), -MENU_BUILD_DEFER_MS)
+; The setup wizard's last answer: the import dialog it asked for before the
+; Reload that applied its answers.
+TimerSetCallback(OnboardingImportRequest_OpenPending.Bind(OpenPersonalEditorImport), -MENU_BUILD_DEFER_MS)
 ; A configuration folder behind the network delays keystrokes; say so once.
 ConfigVolumeWarnIfRemote(_ConfigDir)
 if _LangMenuBuildPending
@@ -1844,3 +2002,5 @@ SetTimer(HotPath_TimerSpan("Layout.Poll", CheckKeyboardLayoutChange), _LAYOUT_PO
 LayoutRegistryWatch_Start(CheckKeyboardLayoutChange)
 ; Windows removes a slow low-level hook in silence: reinstall it while idle.
 KeyboardHookGuard_Start()
+; A submenu built before paint holds the menu's loop: answer the hook between rows.
+MenuRenderer_BetweenRows(KeyboardHookGuard_ServeHook)

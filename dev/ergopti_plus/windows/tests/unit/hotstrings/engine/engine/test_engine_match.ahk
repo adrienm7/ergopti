@@ -598,21 +598,42 @@ TestHSE_ApostropheActsAsWordBoundaryStraight() {
 Test("HSE ASCII apostrophe acts as word boundary (l'ia + space fires)",
     TestHSE_ApostropheActsAsWordBoundaryStraight)
 
-TestHSE_ApostropheActsAsWordBoundaryTypographic() {
-    HSE_TestReset()
-    HSE_Register("", "ia", () => 0)
-    ; Same as above but with the typographic apostrophe (Chr 0x2019).
-    HSE_FeedChar("l")
-    HSE_FeedChar(Chr(0x2019))
-    HSE_FeedChar("i")
-    HSE_FeedChar("a")
-    Match := HSE_FeedChar(" ")
-    AssertTrue(Match != "",
-        "trigger fires after l’ia + space — typographic apostrophe is a word boundary")
-    AssertEqual("ia", Match.Trigger)
+; The typographic apostrophe opens a word on the three OSes, whatever the delimiters
+; (decision-apostrophe-and-foreign-quotes-open-a-word). It ships disabled among them:
+; what enabling it adds is that it also ends a word.
+TestHSE_TypographicApostropheOpensAWordAndEndsOneOnceEnabled() {
+    global HSE_WORD_TERMINATORS
+    Saved := HSE_WORD_TERMINATORS
+    try {
+        for Enabled in [false, true] {
+            HSE_WORD_TERMINATORS := HSE_TerminatorDefaultWordDelimiters() . (Enabled ? Chr(0x2019) : "")
+            HSE_TestReset()
+            HSE_Register("", "ia", () => 0)
+            for Char in ["l", Chr(0x2019), "i", "a"]
+                HSE_FeedChar(Char)
+            Match := HSE_FeedChar(" ")
+            AssertTrue(IsObject(Match), "l’ia + space fires, delimiter enabled: " . Enabled)
+            AssertEqual("ia", Match.Trigger)
+
+            HSE_TestReset()
+            HSE_Register("", "ia", () => 0)
+            for Char in ["i", "a"]
+                HSE_FeedChar(Char)
+            Match := HSE_FeedChar(Chr(0x2019))
+            if Enabled {
+                AssertTrue(IsObject(Match), "ia + ’ fires once the user enables the delimiter")
+                AssertEqual("ia", Match.Trigger)
+            } else {
+                AssertEqual("", Match, "ia + ’ does not fire on the shipped delimiters")
+            }
+        }
+    } finally {
+        HSE_WORD_TERMINATORS := Saved
+        HSE_TestReset()
+    }
 }
-Test("HSE typographic apostrophe acts as word boundary (l’ia + space fires)",
-    TestHSE_ApostropheActsAsWordBoundaryTypographic)
+Test("HSE typographic apostrophe opens a word, and ends one only once enabled (l’ia + space, ia + ’)",
+    TestHSE_TypographicApostropheOpensAWordAndEndsOneOnceEnabled)
 
 TestHSE_CaseInsensitiveMatchesAnyCase() {
     HSE_TestReset()
@@ -909,6 +930,31 @@ TestHSE_DeferredSliceRefusesAFinishedJob() {
 Test("HSE a slice entered after the last one finishes refuses the finished job (hotstring-deferred-rank)",
     TestHSE_DeferredSliceRefusesAFinishedJob)
 
+; A rebuild on another timer could clear the registry after the slice had checked
+; its block and before it held Critical. The slice then stopped on « Invalid
+; index » or opened a dropped block. Every read of the job must be protected.
+TestHSE_DeferredSliceReadsItsJobUnderCritical() {
+    global HSE_DeferredRegistration
+    HSE_TestReset()
+    try {
+        HSE_DeferRegistration("Guard probe", [_HSE_DeferredRankStep([["guarded", "deferred.guarded"]])])
+        Segment := HSE_DeferredRegistration.Segments[1]
+        Reservation := Segment.Reservation
+        Reads := []
+        Segment.DefineProp("Reservation", { Get: (*) => (Reads.Push(A_IsCritical), Reservation) })
+        AssertTrue(HSE_DeferredRegistrationSlice(1000), "the slice registers the job")
+        AssertTrue(Reads.Length >= 3, "the slice checks, opens and closes its block, read " . Reads.Length . " time(s)")
+        for Held in Reads
+            AssertTrue(Held != 0, "read " . A_Index . " of the job could be interrupted by a rebuild")
+        AssertEqual(0, A_IsCritical, "the slice gives Critical back")
+    } finally {
+        HSE_DeferredRegistrationCancel()
+        HSE_TestReset()
+    }
+}
+Test("HSE a slice reads its job where no rebuild can interrupt it (hotstring-deferred-rank)",
+    TestHSE_DeferredSliceReadsItsJobUnderCritical)
+
 TestHSE_DeferredRowsRegisterInSlices() {
     global HSE_RegistryByGroup, HSE_SeqReservations
     HSE_TestReset()
@@ -1054,3 +1100,115 @@ Test("HSE deferred segments keep their own boot ranks (hotstring-deferred-rank)"
     TestHSE_DeferredSegmentsKeepTheirOwnRanks)
 
 #Include test_scalar_continuation.ahk
+
+
+
+
+
+; =======================================================
+; =======================================================
+; ======= Probe bound: the lengths of a last trigram ====
+; =======================================================
+; =======================================================
+
+; A by-trigger index that counts its lookups.
+class _HTM_CountingIndex extends Map {
+	Probes := 0
+	Has(Key) {
+		this.Probes += 1
+		return super.Has(Key)
+	}
+}
+
+; Triggers of every shape the catalogue holds: star and end-character, folded and
+; exact, short and long, a supplementary character last, one letter in two cases.
+_HTM_RegisterProbeCorpus() {
+	Index := 0
+	for _, Trigger in ["e" . Chr(0xEA), "adresse" . Chr(0x2605), "ct" . Chr(0x2605), ",a", "Qu", "qui est-ce que",
+			"nn" . Chr(0xD83D) . Chr(0xDE00), "aX", "l'a", "k", "ek", "sek", "osek", "abcdefghijklmnopqrstuvwxyz0123"]
+		for _, Flags in ["*?:", "?:", "*?C:", "?C:"]
+			HSE_Register(":" . Flags, Trigger . (Mod(Index += 1, 3) ? "" : "z"), (*) => 0,
+				{ Replacement: "r" . Index, Group: "probe." . Mod(Index, 2) })
+}
+
+; What each of Texts matches, read with the indexes as they stand.
+_HTM_MatchTranscript(Texts) {
+	global HSE_LastEndChar
+	Out := ""
+	for _, Text in Texts {
+		HSE_FeedReset(true)
+		loop parse Text {
+			Match := HSE_FeedChar(A_LoopField, true)
+			Out .= (IsObject(Match) ? Match.Seq . ":" . HSE_LastEndChar : "-") . ","
+		}
+		Out .= "`n"
+	}
+	return Out
+}
+
+; Every index answering "a trigger of any length could end here".
+_HTM_UnboundIndexes() {
+	global HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_EndByTriggerCI, HSE_EndByTriggerCS
+	AllLengths := []
+	loop 256
+		AllLengths.Push(A_Index)
+	for _, Index in [HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_EndByTriggerCI, HSE_EndByTriggerCS]
+		Index.LastTwoUnits := { Has: (*) => true }, Index.LengthsByTail := { Get: (*) => AllLengths, Has: (*) => false }
+}
+
+_HTM_BoundNeverHidesATrigger() {
+	Texts := ["l'adresse" . Chr(0x2605) . " ct" . Chr(0x2605) . " ADRESSE" . Chr(0x2605) . ".",
+		"qui est-ce que tu veux, aX ax AX QU qu Qu e" . Chr(0xEA) . "z ,a ,A.",
+		"nn" . Chr(0xD83D) . Chr(0xDE00) . " abcdefghijklmnopqrstuvwxyz0123 ABCDEFGHIJKLMNOPQRSTUVWXYZ0123 z.",
+		"adressez ctz l'az quz ,az.", "k ek sek osek kz ekz sekz osekz K EK SEK OSEK kosek."]
+	try {
+		for _, Step in ["registered", "group off", "group on again"] {
+			HSE_TestReset()
+			_HTM_RegisterProbeCorpus()
+			if Step != "registered"
+				HSE_DisableGroup("probe.1")
+			if Step == "group on again"
+				HSE_EnableGroup("probe.1")
+			Bounded := _HTM_MatchTranscript(Texts)
+			AssertTrue(RegExMatch(Bounded, "\d+:") > 0, Step . ": the corpus must match something")
+			_HTM_UnboundIndexes()
+			AssertEqual(_HTM_MatchTranscript(Texts), Bounded, Step . ": the bound must not change any match")
+		}
+	} finally HSE_TestReset()
+}
+
+; The full-trigger lookups that feeding Text costs once Count triggers are registered.
+; @param Count {Integer} The size of the catalogue: half magic-key, half immediate.
+_HTM_ProbesOf(Count, Text) {
+	global HSE_StarByTriggerCI, HSE_StarByTriggerCS
+	HSE_TestReset()
+	HSE_StarByTriggerCI := _HTM_CountingIndex()
+	HSE_StarByTriggerCS := _HTM_CountingIndex()
+	loop Count {
+		; Letters that never end like Text: "x" and "z" close every immediate one.
+		Word := Chr(97 + Mod(A_Index, 26)) . Chr(97 + Mod(A_Index // 26, 26)) . Chr(97 + A_Index // 676)
+		HSE_Register(Mod(A_Index, 4) ? "*?" : "*?C", Word . (Mod(A_Index, 2) ? Chr(0x2605) : "xz"), (*) => 0, { Replacement: "r" })
+	}
+	HSE_FeedReset(true)
+	HSE_StarByTriggerCI.Probes := 0
+	HSE_StarByTriggerCS.Probes := 0
+	loop parse Text
+		HSE_FeedChar(A_LoopField, true)
+	return HSE_StarByTriggerCI.Probes + HSE_StarByTriggerCS.Probes
+}
+
+; Every letter probed all thirty lengths of the magic key's triggers, then every
+; length its own last letter closes: the cost grew with the catalogue.
+_HTM_LetterThatCompletesNothingProbesNothing() {
+	try {
+		for Count in [20, 2000]
+			AssertEqual(0, _HTM_ProbesOf(Count, "bonjour monsieur le maire, voici du gaz"),
+				Count . " triggers: a text that completes none looks no trigger up")
+		AssertTrue(_HTM_ProbesOf(2000, "abaxz") >= 1, "a possible ending is looked up")
+		; One length for the last three characters, in one index: one lookup and the read.
+		AssertTrue(_HTM_ProbesOf(2000, "abaxz") <= 2, "and only at the lengths it can have")
+	} finally HSE_TestReset()
+}
+
+Test("hotstring match: the last characters never hide a trigger (match-probe-bound)", _HTM_BoundNeverHidesATrigger)
+Test("hotstring match: a letter that completes nothing looks no trigger up, at any size (match-probe-bound)", _HTM_LetterThatCompletesNothingProbesNothing)

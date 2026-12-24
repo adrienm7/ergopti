@@ -19,11 +19,14 @@
 ; @param IsCompiled {Boolean} A_IsCompiled.
 ; @param AhkPath {String} The interpreter, unused when compiled.
 ; @param ScriptPath {String} The script, or the compiled executable.
+; @param Beside {Boolean} Whether it starts beside this instance, which /force
+;   allows, instead of closing it first, which /restart does.
 ; @returns {String}
-ReloadSuccessorCommand(IsCompiled, AhkPath, ScriptPath) {
+ReloadSuccessorCommand(IsCompiled, AhkPath, ScriptPath, Beside := false) {
+	Switches := (Beside ? "/force" : "/restart") . " /ErrorStdOut"
 	return IsCompiled
-		? '"' . ScriptPath . '" /restart /ErrorStdOut'
-		: '"' . AhkPath . '" /restart /ErrorStdOut "' . ScriptPath . '"'
+		? '"' . ScriptPath . '" ' . Switches
+		: '"' . AhkPath . '" ' . Switches . ' "' . ScriptPath . '"'
 }
 
 ; Starts Target and returns the successor descriptor. Once the successor ended,

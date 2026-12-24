@@ -50,9 +50,13 @@ local DEFAULTS_JSON = "layouts/data/defaults.json"
 --- @param code_or_detail any The installed result on success, the failure code otherwise.
 --- @param detail any The failure detail.
 --- @param with_verified boolean Whether the success line names the verification.
-function M.log_install(logger, tag, id, ok, code_or_detail, detail, with_verified)
+--- @param network_kind string|nil Presentation kind of the unanswered download's
+---   managed-network report: a missing network ("offline") is no fault, so it
+---   is logged at INFO (maintainer report 2026-12-18). Never read from the code.
+function M.log_install(logger, tag, id, ok, code_or_detail, detail, with_verified, network_kind)
 	if not ok then
-		logger.error(tag, "The '%s' layout was not installed (%s): %s.", id, tostring(code_or_detail), tostring(detail))
+		local log_failure = network_kind == "offline" and logger.info or logger.error
+		log_failure(tag, "The '%s' layout was not installed (%s): %s.", id, tostring(code_or_detail), tostring(detail))
 	elseif with_verified then
 		logger.success(tag, "Installed the '%s' layout, version %s, from the %s copy (verified: %s).", id,
 			tostring(code_or_detail.entry.version), code_or_detail.source, tostring(code_or_detail.verified))
@@ -183,6 +187,12 @@ function M.install(R, ctx)
 			read_bounded = deps.read_bounded,
 			exists = deps.exists,
 			write = function(path, content) return store.write_file(deps, path, content) end,
+			-- The saved sources the « Layout to emulate » picker lists.
+			delete = deps.delete,
+			encode_json = deps.encode_json,
+			decode_json = deps.decode_json,
+			decode_toml = TomlCodec.decode,
+			list_names = deps.list_names,
 			log = log,
 			-- The editor's downloads land where the metrics export does.
 			downloads_dir = deps.downloads_dir or function()
@@ -262,8 +272,8 @@ function M.install(R, ctx)
 		CorpusText.new({
 			settings = settings,
 			cache_dir = ports.cache_dir(),
-			-- The texts live in the static folder of the repository the registry
-			-- is downloaded from, on the same branch.
+			-- The texts live in the repository the registry is downloaded from, on
+			-- the same branch, below the corpus folder's parent (settings.folder).
 			url = function(path)
 				local located = {}
 				for key, value in pairs(registry) do located[key] = value end
@@ -279,6 +289,50 @@ function M.install(R, ctx)
 			log = log,
 		}).read(payload, on_done)
 		return true
+	end
+
+	--- The layout sources saved from the layout editor, for the « Layout to
+	--- emulate » picker (layouts/engine/composer/source_store.lua saved): each
+	--- one's name and whether this driver can emulate it, read afresh at every call.
+	--- @param deps table|nil
+	--- @return table entries Array of { file, name, emulable, reason, composed }.
+	function R.saved_sources(deps)
+		local resolved, deps_err = resolve_deps(deps)
+		if not resolved then error("saved_sources: " .. tostring(deps_err), 0) end
+		local operations, operations_err = source_operations(resolved)
+		if not operations then error("saved_sources: " .. tostring(operations_err), 0) end
+		local composer = R.composer_settings()
+		local composed_text = nil
+		if composer then
+			local path = config_dir(resolved) .. composer.folder .. "/" .. composer.source_file
+			if resolved.exists(path) then composed_text = resolved.read(path) end
+		end
+		return operations.saved(composed_text)
+	end
+
+	--- Emulates one saved layout source: what the editor compiled from it is
+	--- stored in the composer's slot (composer.lua store, which checks it
+	--- again), as « Emulate without installing » does.
+	--- @param file string The source's file name, as saved_sources lists it.
+	--- @param on_done function on_done(ok, code, detail, id)
+	--- @param deps table|nil
+	--- @return boolean dispatched
+	function R.emulate_saved_source(file, on_done, deps)
+		local resolved, deps_err = resolve_deps(deps)
+		local operations, operations_err
+		if resolved then operations, operations_err = source_operations(resolved) end
+		if not operations then
+			logger.error(tag, "The saved layout source cannot be emulated: %s.", tostring(deps_err or operations_err))
+			on_done(false, R.FAILURE_WRITE, tostring(deps_err or operations_err))
+			return false
+		end
+		local payload, detail = operations.saved_payload(file)
+		if not payload then
+			logger.error(tag, "The saved layout source %s cannot be emulated: %s.", tostring(file), tostring(detail))
+			on_done(false, R.FAILURE_WRITE, detail)
+			return false
+		end
+		return R.composer_emulate(payload, on_done, deps)
 	end
 
 	--- The emulation table stored with the composed layout's source, for the

@@ -15,13 +15,12 @@
 --- ==============================================================================
 
 local M = {}
-local NativePath = require("core.fs.engine.native_path")
+local ScratchPath = require("tests.lua.core.scratch_path")
 
 local Answers    = require("onboarding.engine.answers")
 local TomlCodec  = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 
-local _sequence = 0
 
 -- The tap-hold catalogue column of each Lua host.
 local TAP_HOLD_PLATFORM = { macos = "hs", linux = "linux" }
@@ -49,11 +48,7 @@ end
 --- A fresh absolute config path inside the host's scratch directory.
 --- @return string
 local function new_config_path()
-	local base = os.getenv("TMPDIR") or os.getenv("TEMP") or os.getenv("TMP") or "/tmp"
-	base = NativePath.without_trailing_separators(base)
-	_sequence = _sequence + 1
-	return string.format("%s/ergopti_onboarding_%d_%d_%d.toml", base, os.time(),
-		math.random(100000, 999999), _sequence)
+	return ScratchPath.new("onboarding", ".toml")
 end
 
 local function read_bytes(path)
@@ -137,7 +132,7 @@ function M.register(helpers, opts)
 				end
 			end
 			helpers.assert_true(count > 20, "the catalogue lists this driver's wizard paths")
-			helpers.assert_eq(#index.pages, 7, "one page per configuration scope")
+			helpers.assert_eq(#index.pages, 8, "one page per configuration scope, and the typography offer")
 		end)
 
 		helpers.it("names this engine's tap-hold keys, never as configuration paths", function()
@@ -396,6 +391,34 @@ function M.register(helpers, opts)
 			os.remove(path)
 			os.remove(path .. ".tmp")
 			if not ok then error(err, 0) end
+		end)
+
+		helpers.it("a language tick writes a list and refuses any other value", function()
+			local path = "hotstrings.typed_languages"
+			local function answer(value)
+				return Answers.rows(index, { { path = path, value = value } }, Manifest)
+			end
+			helpers.assert_eq(index.entries[path].kind, "members")
+			local rows = assert(answer({ "de", "en" }))
+			helpers.assert_eq(rows[1].key, "typed_languages")
+			helpers.assert_eq(table.concat(rows[1].value, ","), "de,en", "the user's other language is kept")
+			local file = new_config_path()
+			local wrote = TomlWriter.batch_write(file, rows)
+			local text = read_bytes(file)
+			os.remove(file)
+			helpers.assert_eq(wrote, true)
+			helpers.assert_eq(table.concat(TomlCodec.decode(text).hotstrings.typed_languages, ","), "de,en",
+				"the file holds the list")
+			helpers.assert_eq(assert(answer({}))[1].delete ~= nil, true, "no language is the neutral value")
+			for _, refused in ipairs({ "en", true, { "xx" }, { "en", "en" }, { member = "en" } }) do
+				helpers.assert_nil((answer(refused)), "only distinct languages of the setting are written")
+			end
+			local decoded = TomlCodec.decode('[hotstrings]\ntyped_languages = ["de"]\n')
+			helpers.assert_eq(Answers.current_values(index, decoded)[path][1], "de")
+			for _, neutral in ipairs({ "[]", '"en"', '["xx"]' }) do
+				decoded = TomlCodec.decode("[hotstrings]\ntyped_languages = " .. neutral .. "\n")
+				helpers.assert_nil(Answers.current_values(index, decoded)[path], neutral .. " shows as no language")
+			end
 		end)
 
 		helpers.it("reads the values in force by the same paths", function()

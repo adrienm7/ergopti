@@ -69,6 +69,28 @@ _MDC_FailureKeepsPlaceholderAndRetries() {
 }
 Test("menu deferred: a failed build leaves no partial row and the next open retries", () => _MDC_Run(_MDC_FailureKeepsPlaceholderAndRetries))
 
+; The build marked its entry busy and published its probe before the block that
+; undoes both. A diagnostic sample that failed there left the submenu busy: every
+; later open was refused as a reentry until the driver restarted.
+_MDC_FailedProbeReleasesTheEntry() {
+	global _MenuDeferredChildren, _MenuDeferredProbe
+	Fill(Target) => Target.Add("row", (*) => 0)
+	Child := MenuDeferred_Create(Fill, "test_list")
+	Caption := _MDC_FirstCaption(Child)
+	Refuse(*) {
+		throw OSError(120, -1, "refused sample")
+	}
+	Original := MenuDeferredProbe.Prototype.GetOwnPropDesc("Begin")
+	MenuDeferredProbe.Prototype.DefineProp("Begin", { Call: Refuse })
+	try AssertThrows(() => MenuDeferred_Build(Child.Handle), "a refused sample reaches the caller")
+	finally MenuDeferredProbe.Prototype.DefineProp("Begin", Original)
+	AssertEqual(0, _MenuDeferredProbe, "no probe leaks into the next menu")
+	AssertFalse(_MenuDeferredChildren[Child.Handle].Busy, "the next open may try again")
+	AssertEqual(Caption, _MDC_FirstCaption(Child), "the placeholder stays")
+}
+Test("menu deferred: a failed diagnostic sample leaves the submenu openable (menu-deferred-probe-stuck)",
+	() => _MDC_Run(_MDC_FailedProbeReleasesTheEntry))
+
 _MDC_ReentryIsRefused() {
 	Child := 0, Refused := false
 	Fill(Target) {
@@ -238,6 +260,36 @@ _MDC_ProbeReleasedByAFailedBuild() {
 	AssertEqual(0, _MenuDeferredProbe, "a refused build leaves no probe for the next renderer call")
 }
 Test("menu deferred: a refused build releases its probe", () => _MDC_Run(_MDC_ProbeReleasedByAFailedBuild))
+
+; Two categories of one list built at the same cost wrote the same build line;
+; the logger folded the second as a repeat and the startup smoke paired every
+; build with the wrong probe (CI 2026-12-16). Each build line names its menu.
+_MDC_EachBuildLineNamesItsMenu() {
+	global _LOGGER_TEST_SINK
+	Lines := []
+	Snapshot := _TLOG_CaptureLoggerState()
+	SavedSink := _LOGGER_TEST_SINK
+	try {
+		_ResetLogger()
+		_LOGGER_TEST_SINK := (Line) => Lines.Push(Line)
+		Fill(Target) => Target.Add("row", (*) => 0)
+		First := MenuDeferred_Create(Fill, "test_list")
+		Second := MenuDeferred_Create(Fill, "test_list")
+		AssertTrue(MenuDeferred_Build(First.Handle))
+		AssertTrue(MenuDeferred_Build(Second.Handle))
+	} finally {
+		_LOGGER_TEST_SINK := SavedSink
+		_TLOG_RestoreLoggerState(Snapshot)
+	}
+	Built := []
+	for Line in Lines
+		if InStr(Line, "Deferred submenu 'test_list' built in")
+			Built.Push(Line)
+	AssertEqual(2, Built.Length, "both builds are logged, none folded as a repeat")
+	AssertContains(Built[1], "(menu " . First.Handle . ")")
+	AssertContains(Built[2], "(menu " . Second.Handle . ")")
+}
+Test("menu deferred: each build line names its menu, so none folds as a repeat", () => _MDC_Run(_MDC_EachBuildLineNamesItsMenu))
 
 ; The probe's native reads live in core/events/boot_clock.ahk; each one answers
 ; for this very process, so a wrong handle or offset shows as a wrong value.

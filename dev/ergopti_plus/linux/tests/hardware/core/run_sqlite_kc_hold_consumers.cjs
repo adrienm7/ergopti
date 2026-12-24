@@ -15,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
-const root = path.resolve(__dirname, '../../../../../../');
+const root = path.resolve(__dirname, '../../../../../../../');
 const os = require('os');
 const childProcess = require('child_process');
 const ownedProof =
@@ -26,7 +26,7 @@ const native = childProcess.spawnSync(
 	runtime,
 	[path.join(__dirname, 'run_sqlite_kc_hold_projection.lua')],
 	{
-		cwd: path.join(root, 'static/ergopti_plus/linux'),
+		cwd: path.join(root, 'apps/ergoptia/src/linux'),
 		env: { ...process.env, OWNED_READER_PROOF: ownedProof },
 		encoding: 'utf8'
 	}

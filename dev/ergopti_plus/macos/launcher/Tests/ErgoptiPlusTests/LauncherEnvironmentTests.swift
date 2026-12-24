@@ -25,7 +25,7 @@
 //     exits or the launcher terminates, so the native logger stays responsive.
 //
 // NOTE: This target requires the macOS Swift toolchain. Verify with
-// `swift test --package-path static/ergopti_plus/macos/launcher` on macOS.
+// `swift test --package-path apps/ergoptia/src/macos/launcher` on macOS.
 // ==============================================================================
 
 import AppKit
@@ -119,6 +119,24 @@ final class LauncherEnvironmentTests: XCTestCase {
 		XCTAssertNil(environment["ERGOPTI_LOG_TOKEN"])
 	}
 
+	/// Only this launcher's update consent token reaches the child: an inherited one is dropped.
+	func testUpdateConsentTokenIsTheLaunchersOwn() {
+		let inherited = launcherChildEnvironment(
+			base: [kUpdateConsentTokenEnvironment: "inherited"],
+			launcherPid: 4242,
+			launcherBundleId: Identifiers.BundleIds.launcher
+		)
+		XCTAssertNil(inherited[kUpdateConsentTokenEnvironment])
+
+		let own = launcherChildEnvironment(
+			base: [kUpdateConsentTokenEnvironment: "inherited"],
+			launcherPid: 4242,
+			launcherBundleId: Identifiers.BundleIds.launcher,
+			updateConsentToken: "fresh"
+		)
+		XCTAssertEqual(own[kUpdateConsentTokenEnvironment], "fresh")
+	}
+
 	/// A bundled Python helper must never write a __pycache__ into the signed bundle.
 	func testChildPythonHelpersWriteNoBytecode() {
 		for inherited in [nil, "", "0"] as [String?] {
@@ -164,7 +182,7 @@ final class LauncherEnvironmentTests: XCTestCase {
 		let environment = launcherChildEnvironment(
 			base: [
 				"__CFBundleIdentifier": Identifiers.BundleIds.launcher,
-				"XPC_SERVICE_NAME": "application.com.ergoptiplus.app.123",
+				"XPC_SERVICE_NAME": "application.fr.ergopti.ergoptia.123",
 				"UNRELATED": "preserved",
 			],
 			launcherPid: 4242,
@@ -325,7 +343,7 @@ final class LauncherEnvironmentTests: XCTestCase {
 		XCTAssertEqual(childStartCount, 0)
 		XCTAssertEqual(
 			fatalMessages,
-			["Native Hammerspoon logger transport could not be started."]
+			["Native runtime logger transport could not be started."]
 		)
 	}
 
@@ -427,7 +445,7 @@ final class LauncherEnvironmentTests: XCTestCase {
 
 		XCTAssertEqual(loggerWorker.stopCount, 1)
 		XCTAssertEqual(fatalMessages.count, 1)
-		XCTAssertTrue(fatalMessages[0].hasPrefix("Failed to launch embedded Hammerspoon:"))
+		XCTAssertTrue(fatalMessages[0].hasPrefix("Failed to launch the embedded runtime:"))
 	}
 
 	/// Kernel wait statuses distinguish deliberate exits from signal crashes.
@@ -473,21 +491,21 @@ final class LauncherEnvironmentTests: XCTestCase {
 
 		XCTAssertEqual(cleanTerminationCount, 0)
 		XCTAssertEqual(fatalMessages, [
-			"Embedded Hammerspoon stopped unexpectedly after signal 11. "
-				+ "The independent remap guardian is unavailable; ErgoptiPlus rules remain inert.",
+			"Embedded runtime stopped unexpectedly after signal 11. "
+				+ "The independent remap guardian is unavailable; \(Identifiers.App.displayName) rules remain inert.",
 		])
 	}
 
 	/// Fatal text must describe the exact guardian state exported to Hammerspoon.
 	func testUnexpectedExitDiagnosticReflectsActualGuardianStatus() {
 		let cases: [(RemapGuardianRegistrationStatus, String)] = [
-			(.ready, "The independent remap guardian is enforcing ErgoptiPlus remap revocation."),
+			(.ready, "The independent remap guardian is enforcing \(Identifiers.App.displayName) remap revocation."),
 			(.requiresApproval,
-				"The independent remap guardian requires user approval; ErgoptiPlus rules remain inert."),
+				"The independent remap guardian requires user approval; \(Identifiers.App.displayName) rules remain inert."),
 			(.unavailable,
-				"The independent remap guardian is unavailable; ErgoptiPlus rules remain inert."),
+				"The independent remap guardian is unavailable; \(Identifiers.App.displayName) rules remain inert."),
 			(.notRequested,
-				"The remap guardian is registered by the driver only while Ergopti uses Karabiner."),
+				"The remap guardian is registered by the driver only while \(Identifiers.App.displayName) uses Karabiner."),
 		]
 
 		for (guardianStatus, suffix) in cases {
@@ -498,7 +516,7 @@ final class LauncherEnvironmentTests: XCTestCase {
 				guardianStatus: guardianStatus
 			)
 			XCTAssertEqual(fatalMessages, [
-				"Embedded Hammerspoon stopped unexpectedly with exit code 17. " + suffix,
+				"Embedded runtime stopped unexpectedly with exit code 17. " + suffix,
 			])
 		}
 	}
@@ -557,8 +575,8 @@ final class LauncherEnvironmentTests: XCTestCase {
 		XCTAssertEqual(childStartCount, 2)
 		XCTAssertEqual(cleanTerminationCount, 0)
 		XCTAssertEqual(fatalMessages, [
-			"Embedded Hammerspoon stopped unexpectedly with exit code 0. "
-				+ "The independent remap guardian is enforcing ErgoptiPlus remap revocation.",
+			"Embedded runtime stopped unexpectedly with exit code 0. "
+				+ "The independent remap guardian is enforcing \(Identifiers.App.displayName) remap revocation.",
 		])
 	}
 
@@ -602,7 +620,7 @@ final class LauncherEnvironmentTests: XCTestCase {
 			guardianStatus: .ready
 		))
 		XCTAssertEqual(fatalMessages, [
-			"Embedded Hammerspoon exit-status monitoring could not attach to process 42424.",
+			"Embedded runtime exit-status monitoring could not attach to process 42424.",
 		])
 	}
 
@@ -706,7 +724,7 @@ final class LauncherEnvironmentTests: XCTestCase {
 
 		XCTAssertEqual(cleanTerminationCount, 0)
 		XCTAssertEqual(fatalMessages, [
-			"Embedded Hammerspoon stopped at boot stage 'accessibility': event tap refused",
+			"Embedded runtime stopped at boot stage 'accessibility': event tap refused",
 		])
 	}
 
@@ -732,7 +750,7 @@ final class LauncherEnvironmentTests: XCTestCase {
 		delegate.handleEmbeddedHammerspoonExit(.exited(code: 0), guardianStatus: .ready)
 
 		XCTAssertEqual(fatalMessages, [
-			"Embedded Hammerspoon stopped at runtime in component 'native_logger': no ACK",
+			"Embedded runtime stopped at runtime in component 'native_logger': no ACK",
 		])
 	}
 

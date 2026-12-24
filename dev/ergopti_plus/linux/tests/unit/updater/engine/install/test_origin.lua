@@ -72,7 +72,7 @@ helpers.describe("installation origin", function()
 		helpers.assert_eq(#commands, 1)
 		helpers.assert_contains(commands[1], APPIMAGE)
 		helpers.assert_nil(commands[1]:find(MOUNT, 1, true), "the squashfs mount vanishes with this process")
-		helpers.assert_contains(commands[1], "setsid sh -c", "the relay is spawned before this daemon exits")
+		helpers.assert_contains(commands[1], "/usr/bin/setsid /bin/sh -c", "the relay is spawned before this daemon exits")
 	end)
 
 	helpers.it("(install-origin-appimage) refuses a restart when APPIMAGE names no usable file", function()
@@ -144,7 +144,7 @@ helpers.describe("installation origin", function()
 		local how, _, commands = reload(context, {
 			cgroup = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/" .. Restarter.UNIT .. "\n" })
 		helpers.assert_eq(how, "systemd")
-		helpers.assert_eq(commands, { Restarter.OWN_UNIT_JOB_PREFIX .. "systemctl --user --no-block restart " .. Restarter.UNIT })
+		helpers.assert_eq(commands, { Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block restart " .. Restarter.UNIT })
 	end)
 
 	helpers.it("(install-origin-flatpak) restarts a Flatpak through a new portal instance gated on this process", function()
@@ -158,7 +158,7 @@ helpers.describe("installation origin", function()
 		helpers.assert_eq(how, "relay", tostring(detail))
 		helpers.assert_eq(#gates, 1, "the gate is held before the new instance starts")
 		helpers.assert_eq(#commands, 1)
-		helpers.assert_contains(commands[1], "flatpak-spawn --latest-version /bin/sh -c")
+		helpers.assert_contains(commands[1], "/usr/bin/flatpak-spawn --latest-version /bin/sh -c")
 		helpers.assert_nil(commands[1]:find("--host", 1, true), "the restart stays inside the Flatpak sandbox")
 		helpers.assert_contains(commands[1], "flock -x")
 		helpers.assert_contains(commands[1], Installer.FLATPAK_LAUNCHER)
@@ -221,7 +221,7 @@ helpers.describe("installation origin launchers", function()
 	helpers.it("(install-origin-launchers) names the launchers the packagers install", function()
 		-- A packager that moved its launcher would leave every Reload of that
 		-- origin refused: the restart runs exactly the identifiers' path.
-		local repository = require("core.fs.engine.paths").driver_root() .. "/../../.."
+		local repository = require("core.fs.engine.paths").driver_root() .. "/" .. require("core.text.engine.repo_root").UP
 		local function read(relative)
 			local file = assert(io.open(repository .. "/" .. relative, "rb"), relative)
 			local text = assert(file:read("*a")); assert(file:close())

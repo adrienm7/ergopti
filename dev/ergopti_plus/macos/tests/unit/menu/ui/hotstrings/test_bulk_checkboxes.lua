@@ -137,6 +137,26 @@ helpers.describe("hotstring scope commands and independent bulk checkboxes", fun
 		end)
 	end
 
+	-- Regression personal-family-check: « Personnels » is ticked by the same
+	-- family rule, not by « every personal file and the custom group on ». One
+	-- file on of two with its hotstrings active read unticked.
+	for _, case in ipairs({
+		{ name = "one open file with active hotstrings", open = { personal = true }, count = 3, checked = true },
+		{ name = "an open file counting nothing", open = { personal = true }, count = 0, checked = nil },
+		{ name = "every gate closed", open = {}, count = 0, checked = nil },
+	}) do
+		helpers.it("« Personnels » with " .. case.name .. " is drawn checked=" .. tostring(case.checked), function()
+			local custom = helpers.load_with_stubs("hotstrings.ui.menu.custom")
+			local ctx = context(case.count > 0, false, { "personal.toml", "personal_ext_work.toml" })
+			ctx.state.trigger_char = "★"
+			ctx.hotstring_editor = { open = function() end }
+			ctx.keymap.is_group_enabled = function(name) return case.open[name] == true end
+			local built = CaptionFixture.build_custom(custom, ctx, { group_counts = { personal = case.count } })
+			helpers.assert_true(built.label:find("(" .. case.count .. ")", 1, true) ~= nil, built.label)
+			helpers.assert_eq(built.checked, case.checked)
+		end)
+	end
+
 	helpers.it("one group with a section off leaves every « all » checkbox unticked", function()
 		local hotstrings = helpers.load_with_stubs("hotstrings.ui.menu.hotstrings")
 		local ctx = context(true, true, { "alpha.toml", "beta.toml" })

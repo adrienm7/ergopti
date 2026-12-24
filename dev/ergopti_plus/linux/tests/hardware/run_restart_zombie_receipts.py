@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_restart_zombie_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_restart_zombie_receipts.py
 #
 # Execute production relay commands against owned native processes. prctl sets
 # real kernel comm bytes; the parent deliberately retains an actual zombie.
@@ -17,6 +17,8 @@ import time
 
 
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local R = require("updater.engine.restarter")
 -- The relay holds only the process it was started for: the production reader
 -- captures the target's kernel start tick, as the restart does before dispatch.

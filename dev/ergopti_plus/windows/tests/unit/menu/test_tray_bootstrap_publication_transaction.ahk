@@ -411,11 +411,11 @@ _TBSF_WithLocale(Code, Body) {
 		_I18nCacheEnLoaded, _I18nCacheFr, _I18nCacheFrLoaded, _I18nFallbacksWarmed]
 	try {
 		_I18nLocale := Code
-		_I18nCache := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\" . Code . ".json", "UTF-8"))
+		_I18nCache := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . Code . ".json", "UTF-8")))
 		_I18nCacheLoaded := true
-		_I18nCacheEn := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\en.json", "UTF-8"))
+		_I18nCacheEn := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\en.json", "UTF-8")))
 		_I18nCacheEnLoaded := true
-		_I18nCacheFr := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\fr.json", "UTF-8"))
+		_I18nCacheFr := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\fr.json", "UTF-8")))
 		_I18nCacheFrLoaded := true
 		_I18nFallbacksWarmed := true
 		return Body.Call()

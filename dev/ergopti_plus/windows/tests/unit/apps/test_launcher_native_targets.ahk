@@ -118,7 +118,7 @@ _ALNT_Launch(Method, OuterIterations := 1) {
 			}
 		}
 		Begin := A_TickCount
-		while !Fixture.Handle && TickElapsed(Begin) < 5000 {
+		while !Fixture.Handle && TickElapsed(Begin) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			Fixture.Handle := _ALNT_FindChild(Fixture)
 			if !Fixture.Handle
 				Sleep(10)
@@ -127,7 +127,7 @@ _ALNT_Launch(Method, OuterIterations := 1) {
 		AssertEqual(StrLower(Fixture.Target), StrLower(_ALNT_Image(Fixture.Handle)),
 			"a prefix executable must never replace the exact requested application")
 		Begin := A_TickCount
-		while !FileExist(Fixture.Receipt) && TickElapsed(Begin) < 5000
+		while !FileExist(Fixture.Receipt) && TickElapsed(Begin) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(!!FileExist(Fixture.Receipt), "the selected program must execute its real script")
 		Lines := StrSplit(Trim(FileRead(Fixture.Receipt, "UTF-8"), "`r`n"), "`n", "`r")

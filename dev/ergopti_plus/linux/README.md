@@ -99,7 +99,7 @@ luajit ergopti_hotstrings.lua
 
 # Explicit options
 luajit ergopti_hotstrings.lua --device /dev/input/event3 \
-                              --config ~/.config/ergopti/hotstrings/ \
+                              --config ~/.config/ergoptia/hotstrings/ \
                               --layout azerty
 
 # Dry-run (log matches without injecting)
@@ -113,12 +113,12 @@ runs this tree through `install/launch.sh`, the packages' entry point, with the
 tray, the same config folder and the native archive backend built into `bin/`.
 It stops an installed `ergopti-hotstrings` user unit first. A saved `.lua` of
 the driver or of `_shared` restarts the daemon, and so does the tray's
-Reload; the updater stays off. See `docs/design/developer-mode.md`.
+Reload; the updater stays off. See `apps/ergoptia/docs/design/developer-mode.md`.
 
 ## Running the tests
 
 ```bash
-cd static/ergopti_plus/linux
+cd apps/ergoptia/src/linux
 luajit tests/run.lua
 luajit tests/run.lua --only "case name substring"
 luajit tests/run.lua --module=infra
@@ -128,7 +128,7 @@ luajit tests/run.lua --module=infra
 infra, input, modules, ui); CI runs each group as its own job, and together
 they are exactly the whole suite (`tests/meta/harness/test_module_groups.lua`).
 Put a new test in the folder of the code it exercises and add it to
-`tests/test_manifest.lua`; split a test file along its describes before it
+`tests/test_manifest.lua` (`tests/test_manifest_meta.lua` for `tests/meta`); split a test file along its describes before it
 passes about 800 lines.
 
 Requires LuaJIT 2.x. Plain Lua 5.4 works for the meta tests (no luv dependency).
@@ -160,7 +160,7 @@ The `.rpm` provides the same permission setup on supported RPM desktops.
 For an installation from the standalone archive or a source checkout:
 
 ```bash
-bash static/ergopti_plus/linux/install.sh
+bash apps/ergoptia/src/linux/install.sh
 ```
 
 The installer detects apt/dnf/pacman, installs dependencies (luajit,
@@ -247,7 +247,7 @@ launched on the oldest supported glibc (Ubuntu 22.04), a symbol-version check
 refuses anything newer, and a closure check refuses any other library an ELF
 file needs that the image does not carry. The list of what the recipient
 supplies, with the reason for each group, is
-`_shared/updater/data/linux_appimage_recipient_libraries.json`.
+`packages/services/updater/catalog/common/linux_appimage_recipient_libraries.json`.
 
 Requirements:
 

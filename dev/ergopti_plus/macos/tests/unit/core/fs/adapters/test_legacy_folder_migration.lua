@@ -4,13 +4,14 @@
 --- MODULE: Legacy Folder Migration (macOS)
 --- DESCRIPTION:
 --- Replays the shared migration contract, then runs the macOS plan over an
---- in-memory home: every entry of the old support folder leaves it and the
---- emptied folder is removed, the old default configuration folders become ~/.config/ergopti for a
---- user who kept the default (and nothing moves for a custom path), the old
---- logs, cache and control folders merge (a clash goes to the backup folder),
---- the owned runtime's karabiner folder stays, and paths.toml is rewritten
---- after a backup. init.lua runs it after the instance admission and before the
---- breadcrumb and config_paths read the folders. Nothing here touches a real user
+--- in-memory home, every old name taken from the generated former names
+--- (products.json app.former, newest first): every entry of an old support
+--- folder leaves it and the emptied folder is removed, the old default
+--- configuration folders move for a user who kept the default (and nothing
+--- moves for a custom path), the old logs and cache folders merge (a clash goes
+--- to the backup folder, the newer old folder winning), paths.toml is
+--- rewritten after a backup, a custom LogsDirPath is kept, and a refused move
+--- stops the boot with a localized message. Nothing here touches a real user
 --- folder.
 --- ==============================================================================
 
@@ -24,12 +25,30 @@ local NativePath = require("core.fs.engine.native_path")
 Contract.run(helpers, helpers.shared(""))
 
 local HOME = "/Users/u"
-local OLD = HOME .. "/" .. AppDirs.migration.macos.legacy_support_relative
+-- Every old name comes from the generated table (products.json app.former,
+-- newest first), so a product rename replays these cases with no edit.
+local FORMER = AppDirs.migration.former_macos
+local NEWEST, OLDEST = FORMER[1], FORMER[#FORMER]
+
+--- A home-relative current folder with its application folder replaced by an old name.
+local function renamed(relative, name)
+	return relative:sub(1, #relative - #AppDirs.macos.folder_name) .. name
+end
+
 local NEW = HOME .. "/" .. AppDirs.macos.support_relative
-local OLD_CONFIG = HOME .. "/" .. AppDirs.migration.macos.legacy_config_relative
--- The default configuration folder before 2026-12-01, and the one that replaced it.
-local PREVIOUS = HOME .. "/" .. AppDirs.migration.macos.previous_config_relative
+-- The newest old support folder.
+local OLD = HOME .. "/" .. renamed(AppDirs.macos.support_relative, NEWEST)
+-- The oldest old support folder and configuration folder.
+local OLDEST_SUPPORT = HOME .. "/" .. renamed(AppDirs.macos.support_relative, OLDEST)
+local XDG_PARENT = NativePath.dirname(AppDirs.config.macos_relative)
+local OLD_CONFIG_RELATIVE = XDG_PARENT .. "/" .. OLDEST
+local OLD_CONFIG = HOME .. "/" .. OLD_CONFIG_RELATIVE
+-- The default configuration folder before 2026-12-01 (an old support folder's
+-- config entry), and the one that replaced it.
+local PREVIOUS_RELATIVE = renamed(AppDirs.macos.support_relative, NEWEST) .. "/" .. AppDirs.migration.macos_previous_config_entry
+local PREVIOUS = HOME .. "/" .. PREVIOUS_RELATIVE
 local CONFIG = HOME .. "/" .. AppDirs.config.macos_relative
+local MARKER_NAME = AppDirs.migration.macos_config_moved_marker
 
 --- Memory ports that also read and write file contents.
 local function ports_with_files(tree, files)
@@ -128,18 +147,19 @@ helpers.describe("macOS legacy folder migration", function()
 		helpers.assert_true(after:find(NEW .. "/RemapRuntime/16.3.0/core.tar", 1, true) ~= nil, "runtime moved")
 		helpers.assert_true(after:find(CONFIG .. "/hammerspoon/config.toml", 1, true) ~= nil,
 			"the configuration folder moved to the default")
-		helpers.assert_true(after:find(OLD .. "/karabiner/karabiner.json", 1, true) ~= nil,
-			"the owned runtime's configuration home keeps its compiled folder")
+		-- The owned runtime's home is the application root's karabiner entry.
+		helpers.assert_true(after:find(NEW .. "/karabiner/karabiner.json", 1, true) ~= nil,
+			"the owned runtime's configuration home moves with the rest")
 		helpers.assert_true(after:find(NEW .. "/launcher.lock", 1, true) ~= nil,
 			"stale runtime state leaves the old support folder too")
-		helpers.assert_true(after:find(OLD .. "/launcher.lock", 1, true) == nil, "nothing but karabiner stays")
-		helpers.assert_eq(#report.moved, 4)
+		helpers.assert_true(after:find(OLD .. "/", 1, true) == nil, "nothing stays in the old support folder")
+		helpers.assert_eq(#report.moved, 5, "paths.toml, the runtime, karabiner, the lock and the configuration")
 		helpers.assert_eq(#report.backed_up, 0)
 		helpers.assert_eq(report.paths_file, "unchanged", "an empty ConfigDirPath needs no rewrite")
 		helpers.assert_true(#logged >= 3, "every move is logged")
 	end)
 
-	-- The previous default: Application Support/Ergopti/config, which became ~/.config/ergopti.
+	-- The previous default: an old support folder's config, which became ~/.config/<xdg folder>.
 	helpers.it("moves the previous default configuration to ~/.config and leaves a marker (legacy-folder-migration-config-default)",
 		function()
 		for _, text in ipairs({ false, "", 'ConfigDirPath = ""\n', '# ConfigDirPath = "/custom"\n',
@@ -158,12 +178,12 @@ helpers.describe("macOS legacy folder migration", function()
 			local after = " " .. table.concat(snapshot(), " ") .. " "
 			local label = tostring(text)
 			helpers.assert_true(after:find(" " .. CONFIG .. "/hammerspoon/config.toml ", 1, true) ~= nil,
-				"the configuration is in ~/.config/ergopti: " .. label)
+				"the configuration is in the default configuration folder: " .. label)
 			helpers.assert_true(after:find(" " .. CONFIG .. "/metrics/day.bin ", 1, true) ~= nil, "with its metrics")
 			helpers.assert_true(after:find(" " .. PREVIOUS .. "/", 1, true) == nil, "the old folder is gone: " .. label)
 			helpers.assert_eq(report.moved[1].from, PREVIOUS, label)
 			helpers.assert_eq(#report.backed_up, 0, label)
-			local marker = NEW .. "/" .. AppDirs.migration.macos.config_moved_marker
+			local marker = NEW .. "/" .. MARKER_NAME
 			helpers.assert_eq(report.marker, marker, label)
 			helpers.assert_true((files[marker] or ""):find(CONFIG, 1, true) ~= nil, "the marker names where it went")
 			-- Idempotent: the next boot finds nothing to move and keeps the marker.
@@ -175,14 +195,14 @@ helpers.describe("macOS legacy folder migration", function()
 		end
 	end)
 
-	helpers.it("moves the oldest default configuration to ~/.config/ergopti too (legacy-folder-migration-config-oldest)",
+	helpers.it("moves the oldest default configuration to the default configuration folder too (legacy-folder-migration-config-oldest)",
 		function()
 		local ports, snapshot = ports_with_files({ OLD_CONFIG .. "/hammerspoon/config.toml" }, {})
 		local report = Migration.run({ info = function() end, warn = function() end }, { home = HOME, ports = ports })
 		helpers.assert_true(table.concat(snapshot(), " "):find(CONFIG .. "/hammerspoon/config.toml", 1, true) ~= nil,
 			"it lands in the current default")
 		helpers.assert_eq(#report.moved, 1)
-		helpers.assert_nil(report.marker, "the marker is about the previous default only")
+		helpers.assert_true(report.marker ~= nil, "the marker says where any old configuration went")
 	end)
 
 	-- Maintainer constraint: a user on a custom path sees nothing.
@@ -192,8 +212,8 @@ helpers.describe("macOS legacy folder migration", function()
 				-- The previous default and the oldest one, spelled as paths.toml names them: a chosen
 				-- folder, not the default, so the helper treats them as custom (they are not
 				-- the new default, and the user keeps the folder they named).
-				PREVIOUS, PREVIOUS .. "/", "~/" .. AppDirs.migration.macos.previous_config_relative,
-				OLD_CONFIG .. "/", "~/" .. AppDirs.migration.macos.legacy_config_relative }) do
+				PREVIOUS, PREVIOUS .. "/", "~/" .. PREVIOUS_RELATIVE,
+				OLD_CONFIG .. "/", "~/" .. OLD_CONFIG_RELATIVE }) do
 			local text = 'ConfigDirPath = "' .. custom .. '"\n'
 			local files = { [NEW .. "/paths.toml"] = text }
 			local ports, snapshot = ports_with_files({
@@ -215,7 +235,7 @@ helpers.describe("macOS legacy folder migration", function()
 			helpers.assert_nil(report.marker, "no marker")
 			helpers.assert_eq(report.config_skipped, "custom")
 			helpers.assert_true(table.concat(snapshot(), " "):find(CONFIG .. "/", 1, true) == nil,
-				"no ~/.config/ergopti is created: " .. custom)
+				"no default configuration folder is created: " .. custom)
 			local infos = {}
 			for _, line in ipairs(logged) do
 				if line:find("INFO Configuration folder migration skipped", 1, true) == 1 then infos[#infos + 1] = line end
@@ -248,7 +268,7 @@ helpers.describe("macOS legacy folder migration", function()
 		helpers.assert_true(table.concat(snapshot(), " "):find(PREVIOUS .. "/a.toml", 1, true) ~= nil, "the folder stays")
 	end)
 
-	helpers.it("never replaces an existing ~/.config/ergopti: the previous folder goes to the backup (legacy-folder-migration-config-taken)",
+	helpers.it("never replaces an existing default configuration folder: the previous folder goes to the backup (legacy-folder-migration-config-taken)",
 		function()
 		local ports, snapshot = ports_with_files({
 			PREVIOUS .. "/hammerspoon/config.toml",
@@ -257,8 +277,7 @@ helpers.describe("macOS legacy folder migration", function()
 		local warned = {}
 		local logger = { info = function() end, warn = function(_, fmt, ...) warned[#warned + 1] = fmt:format(...) end }
 		local report = Migration.run(logger, { home = HOME, ports = ports })
-		local backup = NEW .. "/" .. AppDirs.migration.backup_folder .. "/"
-			.. AppDirs.migration.macos.previous_config_relative
+		local backup = NEW .. "/" .. AppDirs.migration.backup_folder .. "/" .. PREVIOUS_RELATIVE
 		local after = " " .. table.concat(snapshot(), " ") .. " "
 		helpers.assert_true(after:find(" " .. CONFIG .. "/hammerspoon/config.toml ", 1, true) ~= nil, "the new one stays")
 		helpers.assert_true(after:find(" " .. backup .. "/hammerspoon/config.toml ", 1, true) ~= nil,
@@ -281,6 +300,7 @@ helpers.describe("macOS legacy folder migration", function()
 		local logger = { info = function() end, warn = function(_, fmt, ...) warned[#warned + 1] = fmt:format(...) end }
 		local report = Migration.run(logger, { home = HOME, ports = ports })
 		helpers.assert_eq(#report.kept, 1)
+		helpers.assert_eq(#report.failures, 1, "a refused move is a failure that stops the boot")
 		helpers.assert_nil(report.marker, "no marker for a move that did not happen")
 		helpers.assert_true(table.concat(snapshot(), " "):find(PREVIOUS .. "/hammerspoon/config.toml", 1, true) ~= nil,
 			"the old folder is intact")
@@ -292,16 +312,16 @@ helpers.describe("macOS legacy folder migration", function()
 		local dir = scratch()
 		local ok, err = pcall(with_real_fs, function()
 			local home = dir .. "/home"
-			local previous = home .. "/" .. AppDirs.migration.macos.previous_config_relative
+			local previous = home .. "/" .. PREVIOUS_RELATIVE
 			local target = home .. "/" .. AppDirs.config.macos_relative
 			assert(os.execute("mkdir -p -- '" .. previous .. "/hammerspoon'"))
 			write(previous .. "/hammerspoon/config.toml", "KEEP")
 			local logger = { info = function() end, warn = function() end }
 			local report = Migration.run(logger, { home = home })
-			helpers.assert_eq(read(target .. "/hammerspoon/config.toml"), "KEEP", "the file reached ~/.config/ergopti")
+			helpers.assert_eq(read(target .. "/hammerspoon/config.toml"), "KEEP", "the file reached the default configuration folder")
 			helpers.assert_eq(hs.fs.attributes(previous), nil, "the previous folder is gone")
 			helpers.assert_eq(#report.moved, 1)
-			local marker = home .. "/" .. AppDirs.macos.support_relative .. "/" .. AppDirs.migration.macos.config_moved_marker
+			local marker = home .. "/" .. AppDirs.macos.support_relative .. "/" .. MARKER_NAME
 			helpers.assert_true((read(marker) or ""):find(target, 1, true) ~= nil, "the marker names the destination")
 			local again = Migration.run(logger, { home = home })
 			helpers.assert_eq(#again.moved + #again.backed_up + #again.kept, 0, "nothing left to move")
@@ -316,9 +336,9 @@ helpers.describe("macOS legacy folder migration", function()
 		local dir = scratch()
 		local ok, err = pcall(with_real_fs, function()
 			local home = dir .. "/home"
-			local previous = home .. "/" .. AppDirs.migration.macos.previous_config_relative
+			local previous = home .. "/" .. PREVIOUS_RELATIVE
 			local pathsfile = home .. "/" .. AppDirs.config.macos_paths_file
-			assert(os.execute("mkdir -p -- '" .. previous .. "' '" .. dir .. "/mine' '" .. home .. "/Library/Application Support/Ergopti'"))
+			assert(os.execute("mkdir -p -- '" .. previous .. "' '" .. dir .. "/mine' '" .. home .. "/" .. AppDirs.macos.support_relative .. "'"))
 			write(previous .. "/keep.toml", "OLD")
 			write(pathsfile, 'ConfigDirPath = "' .. dir .. '/mine/"\n')
 			local logged = {}
@@ -364,9 +384,9 @@ helpers.describe("macOS legacy folder migration", function()
 	helpers.it("merges the old logs, cache and control folders, backing up what clashes (legacy-folder-migration-macos-merge)",
 		function()
 		local LOGS = HOME .. "/" .. AppDirs.macos.relative
-		local OLD_LOGS = HOME .. "/" .. AppDirs.migration.macos.legacy_logs_relative
-		local OLD_CACHE = HOME .. "/" .. AppDirs.migration.macos.legacy_cache_relative
-		local OLD_CONTROL = HOME .. "/" .. AppDirs.migration.macos.legacy_control_relative
+		local OLD_LOGS = HOME .. "/" .. renamed(AppDirs.macos.relative, OLDEST)
+		local OLD_CACHE = HOME .. "/" .. renamed(AppDirs.macos.cache_relative, OLDEST)
+		local OLD_CONTROL = OLDEST_SUPPORT
 		local BACKUP = NEW .. "/" .. AppDirs.migration.backup_folder
 		local ports, snapshot = ports_with_files({
 			OLD_LOGS .. "/",
@@ -386,7 +406,7 @@ helpers.describe("macOS legacy folder migration", function()
 		local report = Migration.run(logger, { home = HOME, ports = ports })
 		local after = " " .. table.concat(snapshot(), " ") .. " "
 		helpers.assert_true(after:find(LOGS .. "/Ergoptia_2026-11-01.log ", 1, true) ~= nil, "an old log moved")
-		helpers.assert_true(after:find(BACKUP .. "/" .. AppDirs.migration.macos.legacy_logs_relative .. "/"
+		helpers.assert_true(after:find(BACKUP .. "/" .. renamed(AppDirs.macos.relative, OLDEST) .. "/"
 			.. AppDirs.macos.launcher_log .. " ", 1, true) ~= nil, "the clashing launcher log went to the backup")
 		helpers.assert_true(after:find(HOME .. "/" .. AppDirs.macos.cache_relative .. "/metrics/day.bin ", 1, true) ~= nil,
 			"the cache merged")
@@ -403,52 +423,71 @@ helpers.describe("macOS legacy folder migration", function()
 		helpers.assert_true(warned, "the backup is logged as a warning")
 	end)
 
-	-- The Mac of the 2026-11-05 field report: a custom LogsDirPath ending in the
-	-- old folder name, so the logger wrote into its Ergopti subfolder.
-	helpers.it("renames a custom logs folder named like the old default and moves its logs (legacy-folder-migration-macos-custom-logs)",
+	-- Decided by the agent, 2026-12-16 (coordinator): a custom LogsDirPath is the
+	-- user's even when its last name is an old folder name; only an old default
+	-- logs folder is rewritten.
+	helpers.it("rewrites an old default LogsDirPath and keeps every custom one (legacy-folder-migration-macos-custom-logs)",
 		function()
-		local legacy_name = AppDirs.migration.macos.legacy_logs_relative:match("([^/]+)$")
-		local app = AppDirs.macos.folder_name
-		for _, spelling in ipairs({ "/Volumes/Data/Logs/" .. legacy_name .. "/", "~/Documents/" .. legacy_name,
-			"/Volumes/Data/" .. legacy_name .. "/" .. app .. "/" }) do
-			local custom = spelling:gsub("/$", ""):gsub("/" .. app .. "$", ""):gsub("^~", HOME)
-			local parent = custom:match("^(.*)/[^/]+$")
-			local text = 'ConfigDirPath = ""\nLogsDirPath = "' .. spelling .. '"\n'
+		for _, name in ipairs(FORMER) do
+			local old = renamed(AppDirs.macos.relative, name)
+			for _, spelling in ipairs({ HOME .. "/" .. old, "~/" .. old, HOME .. "/" .. old .. "/" }) do
+				local text = 'LogsDirPath = "' .. spelling .. '"\n'
+				local files = { [NEW .. "/paths.toml"] = text }
+				local ports = ports_with_files({ NEW .. "/paths.toml" }, files)
+				local report = Migration.run({ info = function() end, warn = function() end }, { home = HOME, ports = ports })
+				helpers.assert_eq(report.paths_file, "rewritten", spelling)
+				local trailing = spelling:sub(-1) == "/" and "/" or ""
+				helpers.assert_eq(files[NEW .. "/paths.toml"],
+					'LogsDirPath = "' .. HOME .. "/" .. AppDirs.macos.relative .. trailing .. '"\n', spelling)
+			end
+		end
+		for _, value in ipairs({ "/Volumes/Data/Logs", "/Volumes/Data/" .. NEWEST, "/Volumes/Data/" .. OLDEST,
+			"/Volumes/Data/" .. NEWEST .. "/" .. AppDirs.macos.folder_name, "~/Documents/" .. NEWEST, "" }) do
+			local text = 'LogsDirPath = "' .. value .. '"\n'
 			local files = { [NEW .. "/paths.toml"] = text }
-			local ports, snapshot = ports_with_files({
-				NEW .. "/paths.toml",
-				custom .. "/" .. app .. "/Ergoptia_2026-11-05.log",
-				custom .. "/notes.txt",
-			}, files)
-			local logger = { info = function() end, warn = function() end }
-			local report = Migration.run(logger, { home = HOME, ports = ports })
-			local after = " " .. table.concat(snapshot(), " ") .. " "
-			helpers.assert_eq(report.paths_file, "rewritten", spelling)
-			local renamed = spelling:gsub("/$", ""):gsub("/" .. app .. "$", ""):gsub("[^/]+$", app)
-				.. (spelling:sub(-1) == "/" and "/" or "")
-			helpers.assert_eq(files[NEW .. "/paths.toml"], 'ConfigDirPath = ""\nLogsDirPath = "' .. renamed .. '"\n')
-			helpers.assert_eq(files[NEW .. "/paths.toml" .. AppDirs.migration.backup_suffix], text)
-			helpers.assert_true(after:find(" " .. parent .. "/" .. app .. "/Ergoptia_2026-11-05.log ", 1, true) ~= nil,
-				"the logs follow the renamed folder: " .. after)
-			helpers.assert_true(after:find(" " .. custom .. "/notes.txt ", 1, true) ~= nil,
-				"the user's own files in the old-named folder stay")
+			local ports, snapshot = ports_with_files({ NEW .. "/paths.toml", "/Volumes/Data/" .. NEWEST .. "/a.log" }, files)
+			local report = Migration.run({ info = function() end, warn = function() end }, { home = HOME, ports = ports })
+			helpers.assert_eq(report.paths_file, "unchanged", value)
+			helpers.assert_eq(files[NEW .. "/paths.toml"], text, value)
+			helpers.assert_true(table.concat(snapshot(), " "):find("/Volumes/Data/" .. NEWEST .. "/a.log", 1, true) ~= nil,
+				"the custom folder's logs stay: " .. value)
 		end
 	end)
 
-	helpers.it("keeps any other custom logs folder (legacy-folder-migration-macos-custom-kept)", function()
-		local legacy_name = AppDirs.migration.macos.legacy_logs_relative:match("([^/]+)$")
-		for _, value in ipairs({ "/Volumes/Data/Logs", "/Volumes/Data/" .. legacy_name .. "_old",
-			"/Volumes/Data/" .. legacy_name .. "/sub", "/Volumes/Data/my" .. legacy_name, "" }) do
-			helpers.assert_nil(Migration.custom_legacy_logs(HOME, value), value)
-			local text = 'LogsDirPath = "' .. value .. '"\n'
-			local files = { [NEW .. "/paths.toml"] = text }
-			local ports = ports_with_files({ NEW .. "/paths.toml" }, files)
-			local report = Migration.run({ info = function() end, warn = function() end }, { home = HOME, ports = ports })
-			helpers.assert_eq(report.paths_file, "unchanged", value)
-			helpers.assert_eq(files[NEW .. "/paths.toml"], text)
-		end
-		-- The old default itself is the default rule's, not a custom folder.
-		helpers.assert_nil(Migration.custom_legacy_logs(HOME, "~/" .. AppDirs.migration.macos.legacy_logs_relative))
+	-- Maintainer decision 2026-12-16: when two old generations hold the same
+	-- name, the newer one wins and the older goes to the backup folder.
+	helpers.it("moves the newer old folder first, the older clash to the backup (legacy-folder-migration-macos-newest-wins)",
+		function()
+		local ports, snapshot = ports_with_files({
+			OLD .. "/control/token",
+			OLDEST_SUPPORT .. "/control/token",
+			OLDEST_SUPPORT .. "/RemapRuntime/old.tar",
+		}, {})
+		local report = Migration.run({ info = function() end, warn = function() end }, { home = HOME, ports = ports })
+		local after = " " .. table.concat(snapshot(), " ") .. " "
+		helpers.assert_true(after:find(" " .. NEW .. "/control/token ", 1, true) ~= nil, "the newer entry is current")
+		helpers.assert_eq(report.moved[1].from, OLD .. "/control", "and it moved first")
+		helpers.assert_true(after:find(" " .. NEW .. "/" .. AppDirs.migration.backup_folder .. "/"
+			.. renamed(AppDirs.macos.support_relative, OLDEST) .. "/control/token ", 1, true) ~= nil,
+			"the older clash is in the backup folder")
+		helpers.assert_true(after:find(" " .. NEW .. "/RemapRuntime/old.tar ", 1, true) ~= nil, "a free older entry moves")
+		helpers.assert_true(after:find(" " .. OLD .. "/", 1, true) == nil
+			and after:find(" " .. OLDEST_SUPPORT .. "/", 1, true) == nil, "both old folders are gone")
+		helpers.assert_eq(#report.failures, 0, "a clash is no failure")
+	end)
+
+	helpers.it("stops the boot with a localized message on a refused move only (legacy-folder-migration-macos-fail-fast)",
+		function()
+		helpers.assert_eq(Migration.stop_on_failure({ failures = {} }), false, "a clean report starts")
+		helpers.assert_eq(Migration.stop_on_failure(nil), false, "no report (no home) starts")
+		local shown = {}
+		local stopped = Migration.stop_on_failure({ failures = { { from = "/a", to = "/b", reason = "rename_failed",
+			detail = "busy" } } }, function(title, body) shown[#shown + 1] = { title, body } end)
+		helpers.assert_true(stopped, "a failure stops the boot")
+		helpers.assert_eq(#shown, 1, "one blocking message")
+		helpers.assert_true(shown[1][2]:find("/a", 1, true) ~= nil and shown[1][2]:find("/b", 1, true) ~= nil
+			and shown[1][2]:find("busy", 1, true) ~= nil, "it names both folders and the cause: " .. shown[1][2])
+		helpers.assert_true(shown[1][2]:find("startup.folder_migration_failed", 1, true) == nil, "the key is translated")
 	end)
 
 	helpers.it("keeps a file or folder published after the check, on real folders (legacy-folder-migration-macos-race)",
@@ -490,7 +529,7 @@ helpers.describe("macOS legacy folder migration", function()
 		local dir = scratch()
 		local ok, err = pcall(with_real_fs, function()
 			local home = dir .. "/home"
-			local old_logs = home .. "/" .. AppDirs.migration.macos.legacy_logs_relative
+			local old_logs = home .. "/" .. renamed(AppDirs.macos.relative, OLDEST)
 			assert(os.execute("mkdir -p -- '" .. old_logs .. "'"))
 			write(old_logs .. "/a.log", "OLD")
 			local real_dir = hs.fs.dir
@@ -521,7 +560,7 @@ helpers.describe("macOS legacy folder migration", function()
 		local ok, err = pcall(with_real_fs, function()
 			local home = dir .. "/home"
 			local logs = home .. "/" .. AppDirs.macos.relative
-			local old_logs = home .. "/" .. AppDirs.migration.macos.legacy_logs_relative
+			local old_logs = home .. "/" .. renamed(AppDirs.macos.relative, OLDEST)
 			assert(os.execute("mkdir -p -- '" .. logs .. "'"))
 			write(logs .. "/active.log", "CURRENT")
 			assert(os.execute("ln -s -- '" .. logs .. "' '" .. old_logs .. "'"))
@@ -538,56 +577,41 @@ helpers.describe("macOS legacy folder migration", function()
 	end)
 
 	-- Maintainer decision 2026-12-14: ~/Library/Application Support never holds
-	-- Ergopti and ErgoptiPlus side by side.
+	-- two application folders side by side.
 	helpers.it("empties and removes the old support folder, clashes to the backup (legacy-folder-migration-macos-one-support)",
 			function()
-		local saved = AppDirs.owned_runtime.macos_folder_name
-		-- The rebuilt runtime names the Ergopti root: its karabiner home follows.
-		AppDirs.owned_runtime.macos_folder_name = AppDirs.macos.folder_name
-		local ok, err = pcall(function()
-			helpers.assert_eq(Migration.support_entries_left(), nil, "nothing stays once the runtime is renamed")
-			local ports, snapshot = ports_with_files({
-				OLD .. "/karabiner/karabiner.json",
-				OLD .. "/LeaseGuardian/state",
-				OLD .. "/write-locks/a.lock",
-				OLD .. "/pty-sources/1",
-				NEW .. "/write-locks/b.lock",
-				NEW .. "/ollama-native-http/ollama",
-			}, {})
-			local report = Migration.run({ info = function() end, warn = function() end }, { home = HOME, ports = ports })
-			local after = table.concat(snapshot(), " ")
-			helpers.assert_true(after:find(OLD, 1, true) == nil, "the old support folder is gone")
-			helpers.assert_true(after:find(NEW .. "/karabiner/karabiner.json", 1, true) ~= nil, "karabiner moved")
-			helpers.assert_true(after:find(NEW .. "/LeaseGuardian/state", 1, true) ~= nil, "guardian moved")
-			helpers.assert_true(after:find(NEW .. "/write-locks/b.lock", 1, true) ~= nil, "a taken entry is never replaced")
-			helpers.assert_true(after:find(NEW .. "/" .. AppDirs.migration.backup_folder .. "/"
-				.. AppDirs.migration.macos.legacy_support_relative .. "/write-locks/a.lock", 1, true) ~= nil,
-				"the clashing old entry goes to the backup folder, never kept as a second copy")
-			helpers.assert_eq(#report.backed_up, 1)
-			helpers.assert_eq(#report.kept, 0, "nothing stays in the old support folder")
-		end)
-		AppDirs.owned_runtime.macos_folder_name = saved
-		assert(ok, err)
+		local ports, snapshot = ports_with_files({
+			OLDEST_SUPPORT .. "/karabiner/karabiner.json",
+			OLDEST_SUPPORT .. "/LeaseGuardian/state",
+			OLDEST_SUPPORT .. "/write-locks/a.lock",
+			OLDEST_SUPPORT .. "/pty-sources/1",
+			NEW .. "/write-locks/b.lock",
+			NEW .. "/ollama-native-http/ollama",
+		}, {})
+		local report = Migration.run({ info = function() end, warn = function() end }, { home = HOME, ports = ports })
+		local after = table.concat(snapshot(), " ")
+		helpers.assert_true(after:find(OLDEST_SUPPORT .. "/", 1, true) == nil, "the old support folder is gone")
+		helpers.assert_true(after:find(NEW .. "/karabiner/karabiner.json", 1, true) ~= nil, "karabiner moved")
+		helpers.assert_true(after:find(NEW .. "/LeaseGuardian/state", 1, true) ~= nil, "guardian moved")
+		helpers.assert_true(after:find(NEW .. "/write-locks/b.lock", 1, true) ~= nil, "a taken entry is never replaced")
+		helpers.assert_true(after:find(NEW .. "/" .. AppDirs.migration.backup_folder .. "/"
+			.. renamed(AppDirs.macos.support_relative, OLDEST) .. "/write-locks/a.lock", 1, true) ~= nil,
+			"the clashing old entry goes to the backup folder, never kept as a second copy")
+		helpers.assert_eq(#report.backed_up, 1)
+		helpers.assert_eq(#report.kept, 0, "nothing stays in the old support folder")
 	end)
 
-	helpers.it("leaves only the owned runtime's karabiner home while it keeps the old folder (legacy-folder-migration-macos-owned-left)",
-			function()
-		if AppDirs.owned_runtime.macos_folder_name ~= NativePath.basename(OLD) then return end
-		helpers.assert_eq(Migration.support_entries_left()[1], AppDirs.owned_runtime.macos_user_config_folder)
-		helpers.assert_eq(#Migration.support_entries_left(), 1, "one entry and no other stays")
-	end)
-
-	helpers.it("names the owned runtime folder apart from the Ergopti root", function()
+	helpers.it("names the owned runtime folder apart from the application root", function()
 		local KePaths = require("keyboard.adapters.karabiner.ke_paths")
 		helpers.assert_true(KePaths.OWNED.ARTIFACT_HOME:find(AppDirs.macos.support_relative, 1, true) ~= nil,
-			"the downloaded runtime lives in the Ergopti root")
+			"the downloaded runtime lives in the application root")
 		helpers.assert_true(KePaths.OWNED.CONFIG_HOME:find(AppDirs.owned_runtime.macos_folder_name, 1, true) ~= nil,
 			"the compiled configuration home keeps the owned runtime folder")
 	end)
 
 	helpers.it("runs after the instance admission, before the folders are read (legacy-folder-migration-boot-order)", function()
-		local call = 'require("core.fs.adapters.legacy_folder_migration").run(Logger)'
-		local source = assert(helpers.read_driver_source(call), "init.lua runs it")
+		local call = "LegacyFolderMigration.stop_on_failure(LegacyFolderMigration.run(Logger))"
+		local source = assert(helpers.read_driver_source(call), "init.lua runs it and stops on a failure")
 		local run_at = source:find(call, 1, true)
 		local admission_at = source:find("InstanceAdmission.ADMIT", 1, true)
 		local breadcrumb_at = source:find('require("diagnostics.adapters.reload_breadcrumb")', 1, true)

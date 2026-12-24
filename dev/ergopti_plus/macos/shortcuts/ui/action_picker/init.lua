@@ -224,7 +224,18 @@ function M.open(opts, on_confirm)
 		searchPlaceholder = i18n.get("dialog.action_picker.search"),
 		noResults         = i18n.get("dialog.action_picker.no_results"),
 		cancelLabel       = i18n.get("button.cancel"),
-		items             = opts.items or {},
+		-- The catalogue, then the user's workflows and the tray's rows as presets.
+		items             = require("shortcuts.engine.actions.picker_sections").append(opts.items or {}, {
+			translate = i18n.get,
+			workflows = function() return require("shortcuts.engine.workflows").choices() end,
+			menu_nodes = function()
+				local ManifestMenu = require("menu.engine.manifest_menu")
+				local Menu = require("menu.ui.init")
+				local tree = type(Menu.published_tree) == "function" and Menu.published_tree() or nil
+				return require("menu.engine.item_ref").picker_tree(tree, ManifestMenu.row_ref,
+					ManifestMenu.resolve_menu_ref)
+			end,
+		}),
 		-- The page's own editor for send_text / send_key / send_shortcut: Command
 		-- is the portable "primary" modifier of a captured shortcut, and a
 		-- program parameter names a POSIX executable.
@@ -285,6 +296,13 @@ function M.open(opts, on_confirm)
 			push_init()
 		elseif body.action == "cancel" then
 			close_session(session)
+		elseif body.action == "new_workflow" then
+			-- The workflow editor opens; the workflow saved there is bound here.
+			local callback = session.on_confirm
+			close_session(session)
+			require("shortcuts.ui.menu.user_workflows").open({ on_created = function(id)
+				Logger.callback(LOG, "New workflow binding", callback, "run_workflow", id)
+			end })
 		elseif body.action == "confirm" then
 			if session.settled then
 				close_session(session)

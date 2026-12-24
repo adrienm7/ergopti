@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/fixtures/host_capability_gate.ahk
+﻿; apps/ergoptia/src/windows/tests/fixtures/host_capability_gate.ahk
 
 ; ==============================================================================
 ; MODULE: Host Capability Gate

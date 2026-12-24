@@ -22,10 +22,14 @@ local M = {}
 --- tooltip carries the translated explanation.
 M.MISSING_TITLE = "⚠︎"
 
--- The logo of each [ui] menubar_icon variant, by pause state, under static/img/logo.
+-- The logo of each [ui] menubar_icon variant, by pause state, under the shared
+-- tray/data folder: the running ones are byte copies of the site's logo_simple
+-- and logo_white, the paused ones its logo_simple_disabled and logo_black with
+-- a pause badge ({tools}/codegen/codegen-tray-paused-icons.cjs), so the paused
+-- item differs by its outline, not only by its colours.
 local FILES = {
-	v1 = { active = "logo_simple.png", paused = "logo_simple_disabled.png" },
-	v2 = { active = "logo_white.png",  paused = "logo_black.png" },
+	v1 = { active = "ergopti_tray.png",       paused = "ergopti_tray_paused.png" },
+	v2 = { active = "ergopti_tray_white.png", paused = "ergopti_tray_black.png" },
 }
 
 

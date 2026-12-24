@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/support/feature_state_boot_smoke.ahk
+﻿; apps/ergoptia/src/windows/tests/support/feature_state_boot_smoke.ahk
 
 ; ============================================================================
 ; MODULE: Feature-State Boot Smoke Harness
@@ -76,7 +76,8 @@ try {
         throw Error("expected exactly one startup fixture name")
     switch A_Args[1] {
 		case "raw_boot_category_signed_one", "raw_boot_category_true", "raw_boot_category_false",
-				"raw_boot_idle_boolean", "raw_boot_idle_zero", "raw_boot_idle_number":
+				"raw_boot_idle_boolean", "raw_boot_idle_zero", "raw_boot_idle_number",
+				"raw_boot_reminder_strict", "raw_boot_reminder_unknown", "raw_boot_reminder_boolean":
 			_FeatureStateSmokeRawBootConfig(A_Args[1])
 		case "tap_binding_publication":
 			_FeatureStateSmokeTapBindingPublication()
@@ -1003,7 +1004,7 @@ _FeatureStateSmokeDetachedChords(Fixture) {
 }
 
 _FeatureStateSmokeRawBootConfig(Fixture) {
-	global ConfigurationFile, CategoryEnabled, HSE_IdleResetSeconds
+	global ConfigurationFile, CategoryEnabled, HSE_IdleResetSeconds, HSE_ReminderMode
 	Root := A_Temp . "\ergopti_feature_state_admission_" . DllCall("GetCurrentProcessId") . "_" . A_TickCount
 	Path := Root . "\config.toml", Created := false
 	try {
@@ -1012,10 +1013,16 @@ _FeatureStateSmokeRawBootConfig(Fixture) {
 		if !Created
 			throw Error("The boot-admission fixture must exclusively own its native directory")
 		IsCategory := InStr(Fixture, "raw_boot_category_") == 1
+		IsReminder := InStr(Fixture, "raw_boot_reminder_") == 1
 		if IsCategory {
 			Raw := Fixture == "raw_boot_category_signed_one" ? "+1" : Fixture == "raw_boot_category_true" ? "true" : "false"
 			Section := "category_enabled", Key := "layout"
 			Expected := Fixture == "raw_boot_category_true" ? true : ManifestDefaultFor("category_enabled.layout")
+		} else if IsReminder {
+			Raw := Fixture == "raw_boot_reminder_strict" ? '"strict"' : Fixture == "raw_boot_reminder_unknown" ? '"loud"' : "true"
+			Section := ConfigKey.HOTSTRINGS, Key := ConfigLeaf.REMINDER_MODE
+			; Another value is outdated configuration: the default, never a boot failure.
+			Expected := Fixture == "raw_boot_reminder_strict" ? "strict" : ManifestDefaultFor(ConfigKey.HOTSTRINGS_REMINDER_MODE)
 		} else {
 			Raw := Fixture == "raw_boot_idle_boolean" ? "false" : Fixture == "raw_boot_idle_zero" ? "0" : "2"
 			Section := "hotstrings", Key := "idle_reset_seconds"
@@ -1037,6 +1044,9 @@ _FeatureStateSmokeRawBootConfig(Fixture) {
 		if IsCategory {
 			ReadCategoryEnabled(Cache)
 			_FeatureStateSmokeAssert(Expected, IsCategoryGated("Layout"), "the actual layout gate must retain admitted Boolean intent")
+		} else if IsReminder {
+			ReadScriptConfig(Cache)
+			_FeatureStateSmokeAssert(Expected, HSE_ReminderMode, "the loader keeps a mode of the reminder and nothing else")
 		} else {
 			ReadScriptConfig(Cache)
 			_FeatureStateSmokeAssert(Expected, HSE_IdleResetSeconds, "the actual engine idle setting cannot consume a source Boolean as numeric zero")

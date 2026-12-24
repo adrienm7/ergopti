@@ -12,100 +12,100 @@
 
 body {
 	align-items: center;
-	background: var(--theme-grey-242426);
-	color: var(--theme-grey-e8e8ea);
+	background: var(--scale-canvas);
+	color: var(--scale-text);
 	display: flex;
 	font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
 	justify-content: center;
 	min-height: 100vh;
 }
 
-#container {
+.container {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: 0.875rem;
 	max-width: 100%;
-	padding: 24px;
-	width: 380px;
+	padding: 1.5rem;
+	width: 23.75rem;
 }
 
 h1 {
-	font-size: 15px;
+	font-size: 0.9375rem;
 	font-weight: 600;
 }
 
-#prompt-hint {
-	color: var(--theme-hue-c4c4ca);
-	font-size: 12px;
+.prompt-hint {
+	color: var(--scale-muted);
+	font-size: 0.75rem;
 	line-height: 1.45;
 }
 
-#input-wrapper {
+.input-wrapper {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
-#value-input {
-	background: var(--theme-hue-1b1b1d);
-	border: 1px solid var(--theme-hue-3a3a3d);
-	border-radius: 6px;
-	color: var(--theme-grey-e8e8ea);
+.value-input {
+	background: var(--scale-surface);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.375rem;
+	color: var(--scale-text);
 	font-family: 'SF Mono', ui-monospace, monospace;
-	font-size: 14px;
-	padding: 9px 11px;
+	font-size: 0.875rem;
+	padding: 0.5625rem 0.6875rem;
 	width: 100%;
 }
 
-#value-input:focus {
-	border-color: var(--theme-hue-5a8dee);
+.value-input:focus {
+	border-color: var(--scale-blue-title);
 	outline: none;
 }
 
 /* Bright enough for small text on the window (WCAG 1.4.3: 4.5:1). */
-#range-hint {
-	color: var(--theme-hue-c4c4ca);
-	font-size: 11px;
+.range-hint {
+	color: var(--scale-muted);
+	font-size: 0.6875rem;
 }
 
 /* Not colour alone: a red border on a dark field is easy to miss and invisible
    to a reader who cannot distinguish it, so the message carries the meaning. */
-#error {
-	background: var(--theme-hue-3a1f1f);
-	border-radius: 6px;
-	color: var(--theme-hue-ff9d9d);
-	font-size: 12px;
-	padding: 8px 10px;
+.error {
+	background: rgba(var(--scale-red-series-rgb), 0.16);
+	border-radius: 0.375rem;
+	color: var(--scale-red-ink);
+	font-size: 0.75rem;
+	padding: 0.5rem 0.625rem;
 }
 
-#buttons {
+.buttons {
 	display: flex;
-	gap: 8px;
+	gap: 0.5rem;
 	justify-content: flex-end;
 }
 
 button {
-	background: var(--theme-hue-333336);
-	border: 1px solid var(--theme-hue-46464a);
-	border-radius: 6px;
-	color: var(--theme-grey-e8e8ea);
+	background: var(--scale-head);
+	border: 0.0625rem solid var(--scale-card-edge);
+	border-radius: 0.375rem;
+	color: var(--scale-text);
 	cursor: pointer;
-	font-size: 13px;
-	padding: 7px 15px;
+	font-size: 0.8125rem;
+	padding: 0.4375rem 0.9375rem;
 }
 
 button:hover {
-	background: var(--theme-hue-3d3d41);
+	background: var(--scale-head-hover);
 }
 
-/* White on a deep blue (7.5:1, WCAG 1.4.6); hover darkens it rather than
-   lightening it below that ratio. */
-#save-button {
-	background: var(--theme-hue-1a4bbf);
-	border-color: var(--theme-hue-1a4bbf);
-	color: var(--theme-white);
+/* White on the deep accent (7:1, WCAG 1.4.6); hover takes a deep blue that
+   keeps that ratio rather than a lighter one that loses it. */
+.save-button {
+	background: var(--scale-accent-fill);
+	border-color: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
 }
 
-#save-button:hover {
-	background: var(--theme-hue-004a99);
+.save-button:hover {
+	background: var(--scale-blue-deep);
 }

@@ -6,7 +6,7 @@
 ; Lightweight central logger for ErgoptiPlus, matching the 8-variant taxonomy
 ; in _shared/core/logger/data/SPEC.md (debug / trace / done / info / start / success /
 ; warn / error). Writes structured lines to the daily log in the logs folder
-; (LoggerLogsDir: LogsDirPath, or %LOCALAPPDATA%\Ergopti\logs\) and keeps
+; (LoggerLogsDir: LogsDirPath, or %LOCALAPPDATA%\<app folder>\logs\) and keeps
 ; a small in-memory ring buffer that the tray menu can dump for live debugging
 ; without re-reading the file.
 ;
@@ -261,7 +261,7 @@ global _LOGGER_STAMP_FN := 0
 ; =============================
 ; =============================
 
-; The OS-default logs folder, %LOCALAPPDATA%\Ergopti\logs\ (from
+; The OS-default logs folder, %LOCALAPPDATA%\<app folder>\logs\ (from
 ; _generated/app_dirs.ahk). Local, not Roaming: logs are machine state.
 ; @returns {String} Absolute folder with a trailing backslash.
 LoggerDefaultLogsDir() {
@@ -283,7 +283,7 @@ LoggerIsAbsoluteFolder(Dir) {
 
 ; Resolves the LogsDirPath override read from paths.toml. Empty means the OS
 ; default. The default folder, or one whose last component is the application
-; folder name, is used as is; anything else gets that subfolder appended, so
+; folder name or a former one, is used as is; anything else gets that subfolder appended, so
 ; retention never deletes in a folder the user merely picked. An override that
 ; is not an absolute path is refused visibly and the default is used, exactly
 ; like an unreadable paths.toml.
@@ -305,7 +305,14 @@ LoggerResolveLogsDir(Override, DefaultDir) {
 		if (Dir . "\" = DefaultDir)
 				return DefaultDir
 		SplitPath(Dir, &Leaf)
-		if (Leaf != AppDirsFolderName())
+		; A folder named after the application, or after one of its former names,
+		; is used as it is: a LogsDirPath saved as <chosen>\<former name> stays the
+		; user's folder and never gains a nested one (decided by the agent,
+		; 2026-12-16). Windows names ignore case.
+		Named := (Leaf = AppDirsFolderName())
+		for Former in AppDirsMigrationFormerFolderNames()
+				Named := Named || (Leaf = Former)
+		if !Named
 				Dir .= "\" . AppDirsFolderName()
 		return Dir . "\"
 }
@@ -439,14 +446,26 @@ _LoggerPrivacyBlob(Blob, Config, Records := 0) {
 
 /** Early mutex outcomes are closed technical data; untrusted detail is withheld. */
 _LoggerBootstrapMessage(Severity, Source, Message) {
-	if !(Severity == "WARNING" || Severity == "ERROR") || !(Source == "ErgoptiPlus" || Source == "ConfigTransition")
+	if !(Severity == "INFO" || Severity == "WARNING" || Severity == "ERROR")
+			|| !(Source == "ErgoptiPlus" || Source == "SecondLaunch" || Source == "ConfigTransition" || Source == "Bundle")
 		throw ValueError("Bootstrap metadata is outside its closed owner set.")
 	Config := _LoggerPrivacyConfig()
 	if Config is Map
 		return Redact_Apply(Message, Config["rules"], Config["context"])
-	if Source == "ErgoptiPlus" && (Severity == "WARNING" || Severity == "ERROR")
-		&& RegExMatch(Message, "^(?:Another instance owns the single-owner mutex after [0-9]+ ms|Single-owner mutex acquisition failed \(wait=0x[0-9A-F]{8}, error=[0-9]+\)); terminating without registering any hook\.$")
-		return Message
+	if Source != "ConfigTransition" {
+		; The texts of the entry script's single-owner gate, of core/lifecycle/engine/bundle.ahk and of core/lifecycle/engine/reload/second_launch.ahk:
+		; numbers and fixed reasons, never a path.
+		for Pattern in [
+			"(?:Another instance owns the (?:former )?single-owner mutex after [0-9]+ ms|Single-owner mutex acquisition failed \(wait=0x[0-9A-F]{8}, error=[0-9]+\)); terminating without registering any hook\.",
+			"Another copy runs \(pid [0-9]+\); asked it to quit so this launch restarts the application\.",
+			"The running copy \(pid [0-9]+\) (?:refused the close request|could not receive the close request)\.",
+			"The running copy was not identified \([a-z_]+\)\.",
+			"The running copy released the single-owner mutex; this launch takes over\.",
+			"The files of this build could not be installed \(stage=[a-z]+, error=-?[0-9]+\); terminating without registering any hook\."
+		]
+			if RegExMatch(Message, "\A" . Pattern . "\z")
+				return Message
+	}
 	return "Bootstrap detail withheld: log privacy policy is not initialized."
 }
 
@@ -456,7 +475,7 @@ _LoggerBootstrapMessage(Severity, Source, Message) {
 ; known yet, so the file is in the default logs folder, the one boot names in
 ; _DefaultLogsDir or, before boot, the OS default. It never touches the dated
 ; files a live owner is writing.
-; @param Severity {String} "WARNING" or "ERROR".
+; @param Severity {String} "INFO", "WARNING" or "ERROR".
 ; @param Source {String} Module name shown between brackets.
 ; @param Message {String} The line, without timestamp.
 ; @returns {String} The file written.
@@ -593,7 +612,7 @@ LoggerInit() {
 		; timer in that case. OnExit ensures any pending lines are flushed before
 		; the driver terminates so crash diagnostics are not lost.
 		if !_LOGGER_FLUSH_TIMER_STARTED {
-				SetTimer(_LoggerFlush, LOGGER_FLUSH_INTERVAL_MS)
+				_LoggerArmTimer(_LoggerFlush, LOGGER_FLUSH_INTERVAL_MS)
 				OnExit(_LoggerOnExitFlush)
 				; Armed with the timer that summarises due streaks and the exit hook
 				; that closes the rest (spec section 4.2), and exactly once: a second
@@ -925,6 +944,55 @@ LoggerFlushForRead(FlushFn := 0) {
 			return false
 	}
 	return LoggerFlushSettled() && !_LoggerHasPendingDebt()
+}
+
+; Runs a read of the log files once they hold every queued line. A flush still
+; owned by another thread belongs to a thread this one interrupted: AutoHotkey
+; threads stack, so that owner resumes only once this thread returns, and no
+; wait here can see it finish. « Export the logs » clicked as the menu closed
+; interrupted the watchdog's ERROR flush and refused (maintainer's log,
+; 2026-12-21 15:32:42). The read therefore runs again from a new timer thread,
+; after the owner, within [logger] flush_for_read_attempts; a sink that
+; refused, or an owner that never finishes, still refuses it.
+; @param Read {Func} Runs once the files are current; its result is returned.
+; @param Refuse {Func} Runs when the files cannot be made current.
+; @param Ports {Map|Integer} Tests only: "flush" (LoggerFlushForRead's FlushFn),
+;   "settled" (→ Boolean, LoggerFlushSettled's answer), "schedule" (Fn,
+;   DelayMs: runs Fn once, later), and "attempts" and "retry_ms" for a child
+;   process that loads no timing registry.
+; @param Attempt {Integer} This attempt's number, 1 for the caller's.
+; @returns {Any} Read's or Refuse's result, or true when the read was scheduled again.
+LoggerReadAfterFlush(Read, Refuse, Ports := 0, Attempt := 1) {
+	if !HasMethod(Read, "Call") || !HasMethod(Refuse, "Call")
+		throw TypeError("A log read needs its read and refusal callbacks.", -1)
+	Ports := (Ports is Map) ? Ports : Map()
+	if LoggerFlushForRead(Ports.Get("flush", 0))
+		return Read.Call()
+	Settled := Ports.Has("settled") ? Ports["settled"].Call() : LoggerFlushSettled()
+	Attempts := Settled ? Attempt
+		: Ports.Has("attempts") ? Ports["attempts"] : TimingsGet("logger", "flush_for_read_attempts")
+	; No line here: one queued now would be the next read's debt, and the
+	; caller's refusal says why it gave up.
+	if Settled || (Attempt >= Attempts)
+		return Refuse.Call()
+	DelayMs := Ports.Has("retry_ms") ? Ports["retry_ms"] : TimingsGet("logger", "flush_for_read_retry_ms")
+	LoggerDebug("Logger", "A log read waits for the flush an interrupted thread owns: attempt {1} of {2} in {3} ms.",
+		Attempt + 1, Attempts, DelayMs)
+	Next := LoggerReadAfterFlush.Bind(Read, Refuse, Ports, Attempt + 1)
+	if Ports.Has("schedule")
+		Ports["schedule"].Call(Next, DelayMs)
+	else
+		_LoggerArmTimer(Next, -DelayMs)
+	return true
+}
+
+; The logger's one native timer call: the flusher's period and a read's retry
+; (a negative period runs Fn once). The logger loads before the timer
+; scheduler, whose failures it reports, so it cannot schedule through it. The
+; timer inventory (test_fast_timer_inventory.ahk) reads every call of this
+; function as an arming site, so a poller armed here is listed by its own name.
+_LoggerArmTimer(LoggerTimerFn, PeriodMs) {
+	SetTimer(LoggerTimerFn, PeriodMs)
 }
 
 ; An owner under OnExit can only resume once OnExit returns, so such a refusal
@@ -1351,7 +1419,8 @@ LoggerEvidence(Tag, Msg, Args*) {
 
 ; The lifecycles timed for the keyboard hook guard's stall culprit: "open" maps
 ; a tag to its running START { Msg, Start } (one per tag: a nested START of the
-; same tag replaces it), "longest" the longest closed since the last take.
+; same tag replaces it), "closed" those closed since the last take, the
+; longest "kept" of them.
 ; Static ownership: a START can run before this file's initializers.
 _LoggerLifecycles() {
 	static Owner := _LoggerLifecyclesNew()
@@ -1359,7 +1428,9 @@ _LoggerLifecycles() {
 }
 
 _LoggerLifecyclesNew() {
-	return { Open: Map(), Longest: 0, MsPerTick: 1000.0 / PerfClockFrequency() }
+	; Kept: the closed lifecycles held between two takes; the shortest is dropped
+	; past it. A property, not a global: a START can run before the globals.
+	return { Open: Map(), Closed: [], Kept: 32, MsPerTick: 1000.0 / PerfClockFrequency() }
 }
 
 ; The performance counter in milliseconds, the timebase of the keyboard hook
@@ -1374,7 +1445,8 @@ _LoggerLifecycleOpen(Tag, Msg) {
 	Owner.Open[Tag] := { Msg: Msg, Start: _LoggerLifecycleNowMs(Owner) }
 }
 
-; Closes the tag's lifecycle (its SUCCESS or ERROR) and keeps it when longest.
+; Closes the tag's lifecycle (its SUCCESS or ERROR) and keeps it, dropping the
+; shortest kept one once Owner.Kept are held.
 _LoggerLifecycleClose(Tag) {
 	Owner := _LoggerLifecycles()
 	if !Owner.Open.Has(Tag)
@@ -1382,26 +1454,38 @@ _LoggerLifecycleClose(Tag) {
 	Open := Owner.Open[Tag]
 	Owner.Open.Delete(Tag)
 	Ms := _LoggerLifecycleNowMs(Owner) - Open.Start
-	if !IsObject(Owner.Longest) || (Ms > Owner.Longest.Ms)
-		Owner.Longest := { Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: false }
+	Owner.Closed.Push({ Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: false })
+	if (Owner.Closed.Length > Owner.Kept) {
+		Shortest := 1
+		for Index, Kept in Owner.Closed
+			if (Kept.Ms < Owner.Closed[Shortest].Ms)
+				Shortest := Index
+		Owner.Closed.RemoveAt(Shortest)
+	}
 }
 
 /**
  * Hands over the longest lifecycle that overlapped the last WindowMs: closed
  * since the last call, or still open and started within the window (an older
  * open one is a START never closed, not this window's work), and forgets the
- * closed one. The keyboard hook guard names it when no segment was slow.
+ * closed ones. The keyboard hook guard names it when no segment was slow.
  * @param {Number} NowMs The performance counter in milliseconds.
  * @param {Number} WindowMs The interval the caller measured.
+ * @param {Number} MaxMs The longest lifecycle that may be named, 0 for any: one
+ *   much longer than a hold kept the message pump running most of its time
+ *   (the tray menu's navigation, 20303 ms, named for a 653 ms hold).
  * @returns {Object|Integer} { Tag, Msg (the template), Ms, Running }, or 0.
  */
-LoggerTakeLongestLifecycle(NowMs, WindowMs) {
+LoggerTakeLongestLifecycle(NowMs, WindowMs, MaxMs := 0) {
 	Owner := _LoggerLifecycles()
-	Best := Owner.Longest
-	Owner.Longest := 0
+	Best := 0
+	for Closed in Owner.Closed
+		if (!MaxMs || (Closed.Ms <= MaxMs)) && (!IsObject(Best) || (Closed.Ms > Best.Ms))
+			Best := Closed
+	Owner.Closed := []
 	for Tag, Open in Owner.Open {
 		Ms := NowMs - Open.Start
-		if (Ms <= WindowMs) && (!IsObject(Best) || (Ms > Best.Ms))
+		if (Ms <= WindowMs) && (!MaxMs || (Ms <= MaxMs)) && (!IsObject(Best) || (Ms > Best.Ms))
 			Best := { Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: true }
 	}
 	return Best

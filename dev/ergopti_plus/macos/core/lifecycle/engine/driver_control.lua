@@ -69,12 +69,8 @@ local function native_ports()
 				and attributes.permissions == "rwx------"
 		end,
 		random_hex = function(digits)
-			local file = io.open("/dev/urandom", "rb")
-			if not file then return nil end
-			local count = math.floor(digits / 2)
-			local bytes = file:read(count)
-			file:close()
-			if type(bytes) ~= "string" or #bytes ~= count then return nil end
+			local bytes = require("core.crypto.engine.random_source").bytes(math.floor(digits / 2))
+			if not bytes then return nil end
 			return (bytes:gsub(".", function(c) return string.format("%02x", c:byte()) end))
 		end,
 		watch = function(path, callback) return hs.pathwatcher.new(path, callback) end,

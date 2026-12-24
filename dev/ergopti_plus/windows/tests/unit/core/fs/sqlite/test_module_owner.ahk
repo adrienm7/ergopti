@@ -139,7 +139,7 @@ _SQLMO_Reentry() {
 Test("SQLite module: reentry cannot acquire a second reference (sqlite-module-owner)", _SQLMO_Reentry)
 
 _SQLMO_IsolatedNative() {
-	static TimeoutMs := 10000, PollMs := 20
+	static TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS, PollMs := 20
 	Receipt := {Done: false, Code: -1, Output: "", Errors: ""}
 	Done(Code, Output, Errors) {
 		Receipt.Done := true

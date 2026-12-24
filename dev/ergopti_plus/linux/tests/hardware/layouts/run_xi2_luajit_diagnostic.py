@@ -13,7 +13,7 @@ import time
 import uuid
 
 
-CANDIDATE_SHA = "045d8f01fc960387adffc27c2a43df9591cf9df6257c138be1509f47019a46ac"
+CANDIDATE_SHA = "f08d910e87bf22d7221ec258ee82a6fb9366ebb9e1d4cbf71a302fd45ed93fc0"
 FAMILY_SHA = "dd865765ac403f7b1522b3ad7b2b54a92b3c2d243b86e50945c5c18038048562"
 HERE = Path(__file__).resolve().parent.parent
 
@@ -52,7 +52,7 @@ def validate_native(native):
 
 
 def load_original(root):
-    path = root / "static/ergopti_plus/linux/tests/hardware/layouts/run_xi2_property_cookies.py"
+    path = root / "apps/ergoptia/src/linux/tests/hardware/layouts/run_xi2_property_cookies.py"
     spec = importlib.util.spec_from_file_location("original_xi2_c3", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -198,11 +198,11 @@ def execute(directory, root, candidate):
         HERE / "layouts/xi2_luajit_receiver.lua",
         Path(__file__),
         candidate,
-        root / "static/ergopti_plus/_shared/core/logger/engine/shim.lua",
-        root / "static/ergopti_plus/linux/_generated/native_runtime.lua",
+        root / "apps/ergoptia/src/_shared/core/logger/engine/shim.lua",
+        root / "apps/ergoptia/src/linux/_generated/native_runtime.lua",
         original.FAMILY,
-        root / "static/ergopti_plus/linux/core/ui/engine/display_server.lua",
-        root / "static/ergopti_plus/_shared/core/logger/engine/init.lua",
+        root / "apps/ergoptia/src/linux/core/ui/engine/display_server.lua",
+        root / "apps/ergoptia/src/_shared/core/logger/engine/init.lua",
     ]
     for path in inputs:
         relative = str(path.resolve(strict=True).relative_to(root))
@@ -221,9 +221,9 @@ def execute(directory, root, candidate):
     config = {
         "candidate": str(candidate),
         "lua": str(HERE / "layouts/xi2_luajit_receiver.lua"),
-        "logger": str(root / "static/ergopti_plus/_shared/core/logger/engine/shim.lua"),
-        "runtime": str(root / "static/ergopti_plus/linux/_generated/native_runtime.lua"),
-        "driver": str(root / "static/ergopti_plus/linux"),
+        "logger": str(root / "apps/ergoptia/src/_shared/core/logger/engine/shim.lua"),
+        "runtime": str(root / "apps/ergoptia/src/linux/_generated/native_runtime.lua"),
+        "driver": str(root / "apps/ergoptia/src/linux"),
         "nonce": uuid.uuid4().hex,
     }
     for key, path in {

@@ -31,6 +31,7 @@ local function run_action(responses)
 		"menu.engine.manifest_reader",
 	}, function()
 		local prompt_index = 0
+		local allow_empty_seen = {}
 		local alerts = 0
 		local saves = 0
 		local updates = 0
@@ -38,8 +39,9 @@ local function run_action(responses)
 		package.loaded["core.timing.engine.deferred_work"] = { after = function() return true end }
 		package.loaded["core.fs.engine.dir"] = { entries = function() return {} end }
 		package.loaded["core.ui.engine.dialog_util"] = {
-			text_prompt = function()
+			symbol_prompt = function(_, _, allow_empty)
 				prompt_index = prompt_index + 1
+				allow_empty_seen[prompt_index] = allow_empty
 				local response = responses[prompt_index]
 				if not response then error("unexpected prompt", 0) end
 				return response[1], response[2]
@@ -56,8 +58,10 @@ local function run_action(responses)
 			WRAP_GROUPS = {},
 			build_active_wrap_pairs = function() return {} end,
 		}
+		-- « Symboles encadrants (n) »: the count policy refuses a title that is
+		-- still its key, so the wrap row's caption is translated here.
 		package.loaded["core.i18n.engine.i18n"] = {
-			get = function(key) return key end,
+			get = function(key) return key == "menu.shortcuts.wrap_symbols" and "Wrapping symbols" or key end,
 			section = function(key) return key end,
 			decorate_section = function(value) return value end,
 		}
@@ -114,6 +118,7 @@ local function run_action(responses)
 			saves = saves,
 			updates = updates,
 			prompts = prompt_index,
+			allow_empty = allow_empty_seen,
 			custom = state.custom_wrap_symbols,
 		}
 	end)
@@ -166,6 +171,45 @@ helpers.describe("custom wrap symbols accept one exact Unicode scalar", function
 		helpers.assert_eq(result.saves, 0)
 		helpers.assert_eq(result.updates, 0)
 		helpers.assert_eq(#result.custom, 0)
+	end)
+
+	helpers.it("never adds two characters, asked again after the refusal (wrap-symbol-two-chars-2026-12-20)", function()
+		local result = run_action({
+			{ "button.ok", "ab" },
+			{ "button.cancel", "" },
+		})
+		helpers.assert_true(result.call_ok)
+		helpers.assert_eq(result.alerts, 1, "the refusal is shown")
+		helpers.assert_eq(result.prompts, 2, "the opening symbol is asked again")
+		helpers.assert_eq(result.saves, 0, "two characters never reach the store")
+		helpers.assert_eq(#result.custom, 0)
+		local closing = run_action({
+			{ "button.ok", "(" },
+			{ "button.ok", "))" },
+			{ "button.cancel", "" },
+		})
+		helpers.assert_eq(closing.alerts, 1)
+		helpers.assert_eq(closing.saves, 0, "two closing characters never reach the store")
+	end)
+
+	helpers.it("asks the opening symbol with OK gated on one character, the closing one also accepting nothing", function()
+		local result = run_action({
+			{ "button.ok", "(" },
+			{ "button.ok", "" },
+		})
+		helpers.assert_eq(result.allow_empty, { false, true })
+		helpers.assert_eq(result.custom, { { left = "(", right = "(" } })
+	end)
+
+	helpers.it("persists one user-perceived character of several code points (wrap-symbol-grapheme)", function()
+		local thumbs = "\240\159\145\141\240\159\143\189"
+		local accented = "e\204\129"
+		local result = run_action({
+			{ "button.ok", thumbs },
+			{ "button.ok", accented },
+		})
+		helpers.assert_eq(result.alerts, 0)
+		helpers.assert_eq(result.custom, { { left = thumbs, right = accented } })
 	end)
 
 	helpers.it("persists valid ASCII and four-byte scalars exactly", function()

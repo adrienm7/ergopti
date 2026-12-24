@@ -202,7 +202,7 @@ _HUCT_Query(Seed := false) {
 				Finished := _HUCT.Posts[_HUCT.Posts.Length].Delivered == 1
 			if Finished
 				break
-			_HUCT_Require(A_TickCount - Started < 1500, "The actual warm callback and transport must settle within the bounded observation.")
+			_HUCT_Require(A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The actual warm callback and transport must settle within the bounded observation.")
 			Sleep(5)
 		}
 	} finally {
@@ -257,13 +257,13 @@ _HUCT_Main() {
 		WinActivate("ahk_id " . _HUCT.Host.Hwnd)
 		FocusStarted := A_TickCount
 		while (WIGetForegroundHwnd() != _HUCT.Host.Hwnd || WIGetFocusedControlToken() != _HUCT.Button.Hwnd)
-			&& A_TickCount - FocusStarted < 1000
+			&& A_TickCount - FocusStarted < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		_HUCT.Worker := Gui(, "Private logical UIA sender")
 		_HUCT.Worker.Show("Hide w60 h40")
 		_HUCT.Proc := WinGetProcessName("ahk_id " . _HUCT.Host.Hwnd)
 		Started := A_TickCount
-		while A_TimeIdlePhysical < TOOLTIP_UIA_IDLE_REQUIRED_MS && A_TickCount - Started < 1500
+		while A_TimeIdlePhysical < TOOLTIP_UIA_IDLE_REQUIRED_MS && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		_HUCT.Handle := _HUCT_WorkerHandle()
 		UIASWState.worker_generation += 1

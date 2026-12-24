@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/keyboard/engine/key_combinations/test_slot_win_space.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/keyboard/engine/key_combinations/test_slot_win_space.ahk
 
 ; ==============================================================================
 ; MODULE: Ordinary Keyboard Slot Ownership Regressions

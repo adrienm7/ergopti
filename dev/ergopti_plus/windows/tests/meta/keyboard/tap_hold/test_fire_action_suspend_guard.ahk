@@ -25,17 +25,6 @@ _THFASG_ReadSource(FileName) {
 	return _DriverFileSource(FileName)
 }
 
-; Strips full-line comments so a module docstring merely MENTIONING a call
-; (e.g. "released immediately on tap to let AltTabMonitor() fire clean.")
-; cannot be mistaken by InStr() for the real call site.
-_THFASG_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
 
 
 

@@ -1,6 +1,6 @@
 // Normal-launcher C ABI consumes the canonical native configuration policy.
 #include "include/OwnedInstalledConfiguration.h"
-#include "../../../../../../tools/build/InstalledUserConfiguration.hpp"
+#include "../../../../../../../tools/build/InstalledUserConfiguration.hpp"
 #include <unordered_map>
 
 struct ergopti_owned_configuration {

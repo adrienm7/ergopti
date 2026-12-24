@@ -1,7 +1,7 @@
 # _shared/tests/corpus/config_migrations/shipped_accented_shortcut_switches_dropped/expected.toml
 
 [_meta]
-schema_version = 28
+schema_version = 31
 
 [shortcuts.a_grave]
 letter = "v"

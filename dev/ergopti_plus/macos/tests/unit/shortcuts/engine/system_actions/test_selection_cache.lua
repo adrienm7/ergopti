@@ -40,6 +40,7 @@ helpers.describe("shortcuts.actions.system: bind_wrap_text_if_selected AX cache 
 		-- never exercised — we only care about call-count caching behaviour here.
 		package.loaded["shortcuts.engine.actions.text"] = {
 			WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
+			DEFAULT_WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
 			read_ax_selection = function()
 				ax_call_count = ax_call_count + 1
 				return selection
@@ -213,6 +214,7 @@ helpers.describe("shortcuts.actions.system: bind_wrap_text_if_selected AX cache 
 					}) },
 					text_actions = {
 						WRAP_PAIRS = native_text.WRAP_PAIRS,
+						DEFAULT_WRAP_PAIRS = native_text.DEFAULT_WRAP_PAIRS,
 						read_ax_selection = function()
 							state.reads = state.reads + 1
 							return read_ax()

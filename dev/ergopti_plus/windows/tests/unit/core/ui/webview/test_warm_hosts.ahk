@@ -308,7 +308,7 @@ _UIWH_TimerLifetime(AlreadyFired) {
 	SetTimer(Host.SafetyTimer, AlreadyFired ? -1 : -60000)
 	if AlreadyFired {
 		Started := A_TickCount
-		while Receipt["fired"] == 0 && A_TickCount - Started < 2000
+		while Receipt["fired"] == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 	}
 	Host.Close()
@@ -333,7 +333,7 @@ _UIWH_BuildCancel(State, Phase) {
 	AssertTrue(DllCall("PostMessageW", "Ptr", State["hwnd"], "UInt", 0x10,
 		"Ptr", 0, "Ptr", 0, "Int"), "the private native parent receives WM_CLOSE")
 	Started := A_TickCount
-	while !State["close_observed"] && A_TickCount - Started < 2000
+	while !State["close_observed"] && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(1)
 	State["alive_during_await"] := WMHandleExists(State["hwnd"])
 	State["hidden_during_await"] := !DllCall("IsWindowVisible", "Ptr", State["hwnd"], "Int")

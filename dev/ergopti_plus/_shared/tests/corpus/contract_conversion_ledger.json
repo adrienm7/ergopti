@@ -13,7 +13,7 @@
 			"windows_consumer": "One AHK consumer calls the Windows TOML batch writer's prepare step for each vector and compares accepted, detail and candidate bytes; decoded checks use the Windows TOML codec.",
 			"sources": [
 				{
-					"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_batch_existing_key_contract.lua",
+					"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_batch_existing_key_contract.lua",
 					"moved": [
 						{
 							"case": "deletes a table declared by an empty header and keeps every comment",
@@ -89,7 +89,7 @@
 					]
 				},
 				{
-					"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_quoted_headers_contract.lua",
+					"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_quoted_headers_contract.lua",
 					"moved": [
 						{
 							"case": "deletes an owned extension leaf while preserving all neighboring bytes",
@@ -150,7 +150,7 @@
 					]
 				},
 				{
-					"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_dotted_keys_contract.lua",
+					"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_dotted_keys_contract.lua",
 					"moved": [
 						{
 							"case": "adds a new key as one more dotted line beside the dotted keys that already define its table",
@@ -383,7 +383,7 @@
 			"windows_consumer": "One AHK consumer calls the Windows writer's inline hint step and prepare step on (source, rows) and decodes the candidate for the decoded checks.",
 			"sources": [
 				{
-					"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_batch_existing_key_contract.lua",
+					"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_batch_existing_key_contract.lua",
 					"moved": [
 						{
 							"case": "withholds the entire mixed inline group ",
@@ -488,7 +488,7 @@
 			"windows_consumer": "One AHK consumer calls the Windows leaf-row planner and batch writer in that order and decodes the candidate for the decoded checks.",
 			"sources": [
 				{
-					"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_leaf_rows_contract.lua",
+					"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_leaf_rows_contract.lua",
 					"moved": [
 						{
 							"case": "writes bare leaves as ordinary table rows in an absent file",
@@ -523,7 +523,7 @@
 					]
 				},
 				{
-					"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_batch_existing_key_contract.lua",
+					"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_batch_existing_key_contract.lua",
 					"moved": [
 						{
 							"case": "keeps genuine source-shaped scalar requests exact despite decoded integer aliasing",
@@ -545,7 +545,7 @@
 			"windows_consumer": "One AHK consumer calls the Windows hotstring TOML reader on each text and compares the committed verdict, sections, first output, order, source entry count and metadata delays.",
 			"sources": [
 				{
-					"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_quoted_headers_contract.lua",
+					"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_quoted_headers_contract.lua",
 					"moved": [
 						{
 							"case": "(toml-hotstring-header) rejects an incomplete or malformed header ",
@@ -662,7 +662,7 @@
 			"windows_consumer": "One AHK consumer builds the frame row in the Windows menu engine, applies each named mutation and compares the label or the refusal.",
 			"sources": [
 				{
-					"contract": "static/ergopti_plus/_shared/tests/lua/menu/numbered_caption_contract.lua",
+					"contract": "apps/ergoptia/src/_shared/tests/lua/menu/numbered_caption_contract.lua",
 					"moved": [
 						{
 							"absent": [
@@ -707,7 +707,7 @@
 			"windows_consumer": "One AHK consumer calls the Windows manifest reader's scope inventory and plan with an owner built from the generated action catalogue.",
 			"sources": [
 				{
-					"contract": "static/ergopti_plus/_shared/tests/lua/settings/scope_plan_contract.lua",
+					"contract": "apps/ergoptia/src/_shared/tests/lua/settings/scope_plan_contract.lua",
 					"moved": [
 						{
 							"absent": [
@@ -772,7 +772,7 @@
 	},
 	"contracts": [
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/scope_composition_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/scope_composition_contract.lua",
 			"lua_sites": 40,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -939,7 +939,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/scope_file_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/scope_file_contract.lua",
 			"lua_sites": 6,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -970,7 +970,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/scope_plan_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/scope_plan_contract.lua",
 			"lua_sites": 14,
 			"data_driven": [
 				{
@@ -1034,7 +1034,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/scope_script_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/scope_script_contract.lua",
 			"lua_sites": 11,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1085,7 +1085,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/scope_script_field_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/scope_script_field_contract.lua",
 			"lua_sites": 7,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1120,7 +1120,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/scope_script_level_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/scope_script_level_contract.lua",
 			"lua_sites": 3,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1139,7 +1139,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/scope_script_runtime_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/scope_script_runtime_contract.lua",
 			"lua_sites": 15,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1206,7 +1206,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/scope_transaction_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/scope_transaction_contract.lua",
 			"lua_sites": 33,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1345,7 +1345,14 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/caption_layout_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/capability_gate_contract.lua",
+			"lua_sites": 0,
+			"note": "A helper module for the capability gate: it registers no case of its own; each Lua driver's test_capability_gate registers the one case that replays it over its bound renderer and its probe registry, which no JSON corpus can hold.",
+			"data_driven": [],
+			"stays_in_lua": []
+		},
+		{
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/caption_layout_contract.lua",
 			"lua_sites": 5,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1373,7 +1380,7 @@
 			"row_corpus": "menus/inert_caption_layouts.json"
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/command_group_affix_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/command_group_affix_contract.lua",
 			"lua_sites": 13,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1433,7 +1440,7 @@
 			"row_corpus": "menus/command_group_caption_layouts.json"
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/command_literal_prefix_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/command_literal_prefix_contract.lua",
 			"lua_sites": 7,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1469,7 +1476,7 @@
 			"row_corpus": "menus/command_literal_prefixes.json"
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/disabled_reasons_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/disabled_reasons_contract.lua",
 			"lua_sites": 1,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1481,7 +1488,7 @@
 			"row_corpus": "menus/disabled_reasons.json"
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/dynamic_caption_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/dynamic_caption_contract.lua",
 			"lua_sites": 7,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1517,7 +1524,7 @@
 			"row_corpus": "menus/inert_dynamic_captions.json"
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/fixed_feature_parent_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/fixed_feature_parent_contract.lua",
 			"lua_sites": 5,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1545,7 +1552,7 @@
 			"row_corpus": "menus/fixed_feature_parents.json"
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/group_row_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/group_row_contract.lua",
 			"lua_sites": 17,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1620,7 +1627,39 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/layout_caption_values_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/item_ref_contract.lua",
+			"lua_sites": 6,
+			"data_driven": [
+				{
+					"case": "resolves every shared vector to its key or its closed refusal",
+					"corpus": "menu/menu_item_ref_vectors.json"
+				}
+			],
+			"stays_in_lua": [
+				{
+					"case": "resolves every bindable row of the manifest with the suffix its type asks for",
+					"reason": "generated_manifest"
+				},
+				{
+					"case": "runs a reference through the built row, reading the tick for on and off",
+					"reason": "ordered_callbacks"
+				},
+				{
+					"case": "refuses a greyed, absent or repeated row with its reason",
+					"reason": "ordered_callbacks"
+				},
+				{
+					"case": "executes a reference end to end, notifying each refusal in the user's words",
+					"reason": "ordered_callbacks"
+				},
+				{
+					"case": "lists the tray's rows as a tree mirroring it, without rows drawn per entry",
+					"reason": "lua_identity"
+				}
+			]
+		},
+		{
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/layout_caption_values_contract.lua",
 			"lua_sites": 8,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1660,7 +1699,7 @@
 			"row_corpus": "menus/layout_caption_values.json"
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/magic_frame_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/magic_frame_contract.lua",
 			"lua_sites": 6,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1691,7 +1730,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/native_child_rows.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/native_child_rows.lua",
 			"lua_sites": 6,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1722,7 +1761,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/native_composition.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/native_composition.lua",
 			"lua_sites": 7,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1757,7 +1796,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/numbered_caption_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/numbered_caption_contract.lua",
 			"lua_sites": 5,
 			"data_driven": [
 				{
@@ -1785,14 +1824,14 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/off_platform.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/off_platform.lua",
 			"lua_sites": 0,
 			"note": "A helper module for the menu contracts: it registers no case of its own.",
 			"data_driven": [],
 			"stays_in_lua": []
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/parent_source_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/parent_source_contract.lua",
 			"lua_sites": 9,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1835,7 +1874,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/personal_info_source_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/personal_info_source_contract.lua",
 			"lua_sites": 5,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1862,7 +1901,22 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/platform_lookup.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/picker_sections_contract.lua",
+			"lua_sites": 2,
+			"data_driven": [],
+			"stays_in_lua": [
+				{
+					"case": "lists the workflows, New workflow… and the tray rows as presets (picker-sections)",
+					"reason": "ordered_callbacks"
+				},
+				{
+					"case": "lists no section for an action the picker does not offer (picker-sections)",
+					"reason": "ordered_callbacks"
+				}
+			]
+		},
+		{
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/platform_lookup.lua",
 			"lua_sites": 8,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1901,7 +1955,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/row_dialect_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/row_dialect_contract.lua",
 			"lua_sites": 6,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -1932,7 +1986,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/row_order_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/row_order_contract.lua",
 			"lua_sites": 4,
 			"data_driven": [
 				{
@@ -1956,28 +2010,28 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/row_text.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/row_text.lua",
 			"lua_sites": 0,
 			"note": "A helper module for the tray text walks: it registers no case of its own.",
 			"data_driven": [],
 			"stays_in_lua": []
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/section_headers.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/section_headers.lua",
 			"lua_sites": 0,
 			"note": "A helper module for the section header checks of the tray walks: it registers no case of its own.",
 			"data_driven": [],
 			"stays_in_lua": []
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/separators.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/separators.lua",
 			"lua_sites": 0,
 			"note": "A helper module for the menu contracts: it registers no case of its own.",
 			"data_driven": [],
 			"stays_in_lua": []
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/separators_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/separators_contract.lua",
 			"lua_sites": 2,
 			"data_driven": [
 				{
@@ -1993,7 +2047,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/menu/top_level_separator_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/top_level_separator_contract.lua",
 			"lua_sites": 5,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -2021,7 +2075,7 @@
 			"row_corpus": "menus/top_level_separators_original.json"
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_batch_existing_key_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_batch_existing_key_contract.lua",
 			"lua_sites": 10,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -2068,7 +2122,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_document_shapes_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_document_shapes_contract.lua",
 			"lua_sites": 12,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -2123,7 +2177,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_dotted_keys_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_dotted_keys_contract.lua",
 			"lua_sites": 10,
 			"data_driven": [
 				{
@@ -2171,7 +2225,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_leaf_rows_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_leaf_rows_contract.lua",
 			"lua_sites": 2,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -2186,7 +2240,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_noop_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_noop_contract.lua",
 			"lua_sites": 4,
 			"data_driven": [
 				{
@@ -2210,7 +2264,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_quoted_headers_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_quoted_headers_contract.lua",
 			"lua_sites": 8,
 			"data_driven": [],
 			"stays_in_lua": [
@@ -2249,7 +2303,7 @@
 			]
 		},
 		{
-			"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_source_preservation_contract.lua",
+			"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_source_preservation_contract.lua",
 			"lua_sites": 1,
 			"data_driven": [
 				{

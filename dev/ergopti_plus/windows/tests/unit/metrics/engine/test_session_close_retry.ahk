@@ -252,12 +252,11 @@ _KLSCR_ShutdownCloseNativeChain() {
 	Receipt := 0
 	try {
 		Source := Chr(0xFEFF) . "#Requires AutoHotkey v2.0`n#Warn All, StdOut`n"
-		; KL_AppendLog asks the capture gate (Suspend or the metrics pause) that
-		; the collection module owns, so its class and reader join the chain.
-		; Each class is read from the file that defines a function beside it.
+		; KL_AppendLog asks the capture gate (Suspend) that the collection module
+		; owns, so its reader joins the chain. Each class is read from the file
+		; that defines a function beside it.
 		for Spec in [["KL_CommitPwCache", "KLPasswordCache"],
-			["_KL_Watchers_CommitIdleStart", "KLWatchConst"], ["_KL_Watchers_CommitIdleStart", "KLWatch"],
-			["KL_IsCollectionSuspended", "KLCollection"]] {
+			["_KL_Watchers_CommitIdleStart", "KLWatchConst"], ["_KL_Watchers_CommitIdleStart", "KLWatch"]] {
 			ClassSource := FileRead(_DriverProductionFileForSymbol(Spec[1], _DriverDir), "UTF-8")
 			AssertTrue(RegExMatch(ClassSource, "ms)^class " . Spec[2] . " \{.*?^\}", &NativeClass) > 0,
 				"each native-chain class must come from actual production source")

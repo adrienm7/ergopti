@@ -1,9 +1,9 @@
-/* _shared/ui/layout_optimizer/style.css */
+/* packages/analysis/optimizer/src/web/style.css */
 
 /* =========================================================================== */
-/* Layout Optimizer — four numbered step cards (corpus and start, what may     */
-/* move, run, result), sub-tabs for the position constraints, the result's     */
-/* score tiles and boards side by side. Light and dark through theme.css.      */
+/* Layout Optimizer — the analyser's frame (answer_page.css), the cards of the */
+/* four views, sub-tabs for the position constraints, the result's score tiles */
+/* and boards side by side. Light and dark through theme.css.                  */
 /* =========================================================================== */
 
 /* =============================== */
@@ -27,45 +27,142 @@ body:has(> main.layout-optimizer) {
 }
 
 .layout-optimizer {
-	--lo-page: var(--theme-bg);
-	--lo-card: var(--theme-surface);
-	--lo-inset: var(--theme-surface-2);
-	--lo-border: var(--theme-separator);
-	--lo-sub: var(--theme-sub);
-	--lo-accent: var(--theme-accent);
-	--lo-accent-soft: var(--theme-accent-soft);
+	--lo-page: var(--scale-page);
+	--lo-card: var(--scale-card);
+	--lo-inset: var(--scale-head);
+	--lo-border: var(--scale-border);
+	--lo-sub: var(--scale-muted);
+	--lo-accent: var(--scale-text);
+	--lo-accent-soft: var(--scale-head);
 	--lo-good: var(--theme-good-text);
 	--lo-bad: var(--theme-bad-text);
 	/* One spacing scale for the whole page. */
-	--lo-space-1: 4px;
-	--lo-space-2: 8px;
-	--lo-space-3: 12px;
-	--lo-space-4: 16px;
-	--lo-space-5: 24px;
-	--lo-space-6: 32px;
-	--lo-radius: 12px;
-	counter-reset: lo-step;
+	--lo-space-1: 0.25rem;
+	--lo-space-2: 0.5rem;
+	--lo-space-3: 0.75rem;
+	--lo-space-4: 1rem;
+	--lo-space-5: 1.5rem;
+	--lo-space-6: 2rem;
+	--lo-radius: 0.75rem;
+	background: var(--scale-page);
+	color: var(--scale-text);
 	font:
-		14px/1.5 system-ui,
+		0.9375rem/1.5 system-ui,
 		sans-serif;
-	margin: 0 auto;
-	max-width: 1240px;
-	padding: var(--lo-space-5) var(--lo-space-4) var(--lo-space-6);
+	overflow-wrap: break-word;
 }
 
-.layout-optimizer h1 {
-	font-size: 1.6em;
-	line-height: 1.25;
-	margin: 0 0 var(--lo-space-2);
+/* In the largest text a card of a phone holds a few letters a line: long words take a hyphen. */
+@media (max-width: 30em) {
+	.layout-optimizer p {
+		hyphens: auto;
+	}
 }
 
-.layout-optimizer h2 {
+.layout-optimizer .page-main {
+	overflow: visible;
+}
+
+/* Its one hue, teal, in what is drawn and in what is chosen. */
+.layout-optimizer .subject-teal {
+	accent-color: var(--subject-accent);
+	--la-accent: var(--subject-accent);
+	--la-accent-soft: var(--subject-tint);
+	--la-mark: var(--subject-mark);
+	--lo-accent: var(--subject-accent);
+	--lo-accent-soft: var(--subject-tint);
+}
+
+/* The end of a run scrolls to its answer, under the bar that stays in view. */
+.layout-optimizer .answer {
+	scroll-margin-top: 8rem;
+}
+
+/* The bar of tabs, the text and the keyboard stay in view where the page is high enough. */
+@media (min-width: 52em) and (min-height: 40em) {
+	.layout-optimizer .page-top {
+		position: sticky;
+		top: 0;
+	}
+}
+
+/* The text and the keyboard of the search: a label beside its list. */
+.lo-filter {
 	align-items: center;
 	display: flex;
-	font-size: 1.15em;
-	gap: var(--lo-space-3);
-	line-height: 1.3;
-	margin: 0 0 var(--lo-space-4);
+	gap: var(--lo-space-2);
+	margin: 0;
+	min-width: 0;
+}
+
+.lo-filter label {
+	color: var(--lo-sub);
+}
+
+.layout-optimizer .lo-filter select {
+	max-width: 16rem;
+}
+
+/* The search's one button, in the middle under the answer whatever the view:
+   it starts or stops, and its line below says how far it is. The bar keeps its
+   room before a search, so nothing moves when one starts. */
+.lo-launch {
+	align-items: center;
+	display: flex;
+	flex-direction: column;
+	gap: var(--lo-space-2);
+	margin: var(--lo-space-5) auto;
+	max-width: 32rem;
+	text-align: center;
+}
+
+.layout-optimizer .lo-launch button {
+	border-radius: 2rem;
+	font-size: 1.125rem;
+	font-weight: 600;
+	min-height: 3.25rem;
+	/* Wide, but never wider than a narrow page whose text the reader has doubled. */
+	min-width: min(14rem, 100%);
+}
+
+.lo-launch progress {
+	width: 100%;
+}
+
+.lo-launch.is-ready progress {
+	visibility: hidden;
+}
+
+.layout-optimizer .lo-launch p {
+	margin: 0;
+	max-width: none;
+}
+
+/* The cards of a result, two abreast like a view's own (answer_page.css). */
+.lo-result:not([hidden]) {
+	display: grid;
+	gap: 1rem;
+	grid-column: 1 / -1;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 60em) {
+	.lo-result:not([hidden]) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.lo-view .page-card {
+	margin: 0;
+	min-width: 0;
+}
+
+.page-card > :first-child {
+	margin-top: 0;
+}
+
+.layout-optimizer .page-card > h3 {
+	font-size: 1.1875rem;
 }
 
 .layout-optimizer h3 {
@@ -77,27 +174,18 @@ body:has(> main.layout-optimizer) {
 	display: none;
 }
 
-.lo-header {
-	margin-bottom: var(--lo-space-5);
-	max-width: 60ch;
-}
-
 /* Undo and Redo (edit_history.js) under the introduction; a button with
    nothing to take back stays focusable (aria-disabled) so its name is heard. */
 .lo-history {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--lo-space-2);
-	margin-top: var(--lo-space-3);
+	margin-inline-start: auto;
 }
 
 .lo-history-button[aria-disabled='true'] {
 	cursor: default;
 	opacity: 0.55;
-}
-
-.lo-lead {
-	font-size: 1.02em;
 }
 
 .lo-muted {
@@ -109,7 +197,7 @@ body:has(> main.layout-optimizer) {
    (WCAG 1.4.8 asks for 80): a ch is the width of a digit, wider than the
    average letter. */
 .layout-optimizer p.lo-muted {
-	max-width: 60ch;
+	max-width: 55ch;
 }
 
 .lo-error {
@@ -121,13 +209,13 @@ body:has(> main.layout-optimizer) {
 .layout-optimizer textarea,
 .layout-optimizer input[type='number'] {
 	background: var(--lo-card);
-	border: 1px solid var(--lo-border);
-	border-radius: 8px;
+	border: 0.0625rem solid var(--lo-border);
+	border-radius: 0.5rem;
 	color: inherit;
 	font: inherit;
 	max-width: 100%;
 	min-height: var(--theme-target-min);
-	padding: 6px 10px;
+	padding: 0.375rem 0.625rem;
 }
 
 .layout-optimizer button {
@@ -140,8 +228,8 @@ body:has(> main.layout-optimizer) {
 
 .layout-optimizer button:focus-visible,
 .layout-optimizer summary:focus-visible {
-	outline: 2px solid var(--lo-accent);
-	outline-offset: 2px;
+	outline: 0.125rem solid var(--lo-accent);
+	outline-offset: 0.125rem;
 }
 
 .layout-optimizer button:disabled {
@@ -150,15 +238,15 @@ body:has(> main.layout-optimizer) {
 }
 
 .layout-optimizer .lo-primary {
-	background: var(--theme-accent-fill);
-	border-color: var(--theme-accent-fill);
-	color: var(--theme-white);
+	background: var(--subject-block);
+	border-color: var(--subject-block);
+	color: var(--subject-block-ink);
 	font-weight: 600;
 	padding-inline: var(--lo-space-4);
 }
 
 .layout-optimizer .lo-primary:hover:not(:disabled) {
-	background: var(--theme-accent-fill);
+	background: var(--subject-block);
 	filter: brightness(1.08);
 }
 
@@ -167,68 +255,6 @@ body:has(> main.layout-optimizer) {
 /* ======= 2/ Steps & Cards ===== */
 /* ============================== */
 /* ============================== */
-
-/* One column on a phone; on a wide screen the run card stays beside the setup. */
-.lo-steps {
-	display: grid;
-	gap: var(--lo-space-4);
-	grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 1000px) {
-	.lo-steps {
-		align-items: start;
-		gap: var(--lo-space-5);
-		grid-template-columns: minmax(0, 1fr) 340px;
-	}
-
-	.lo-step-setup {
-		grid-column: 1;
-		grid-row: 1;
-	}
-
-	.lo-step-move {
-		grid-column: 1;
-		grid-row: 2;
-	}
-
-	/* In place, not sticky: a pinned run card floated over the result and
-	   its score chart below it once the page scrolled (maintainer, 2026-11-23). */
-	.lo-step-run {
-		grid-column: 2;
-		grid-row: 1 / span 2;
-	}
-
-	.lo-step-result {
-		grid-column: 1 / -1;
-		grid-row: 3;
-	}
-}
-
-.lo-card {
-	background: var(--lo-card);
-	border: 1px solid var(--lo-border);
-	border-radius: var(--lo-radius);
-	min-width: 0;
-	padding: var(--lo-space-5);
-}
-
-/* Each step's heading carries its number, in the order of the page. */
-.lo-step > h2::before {
-	align-items: center;
-	background: var(--lo-accent-soft);
-	border-radius: 50%;
-	color: var(--lo-accent);
-	content: counter(lo-step);
-	counter-increment: lo-step;
-	display: inline-flex;
-	flex: none;
-	font-size: 0.85em;
-	font-weight: 700;
-	height: 28px;
-	justify-content: center;
-	width: 28px;
-}
 
 /* A field is a paragraph of its bold label above its control. */
 .lo-field {
@@ -241,13 +267,6 @@ body:has(> main.layout-optimizer) {
 
 .lo-field > label {
 	font-weight: 600;
-}
-
-/* The setup's selects side by side while they fit, one per line on a phone. */
-.lo-fields {
-	display: grid;
-	gap: var(--lo-space-3) var(--lo-space-4);
-	grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
 }
 
 /* « Your own text »: the box takes the card's width; the file picker wraps under it. */
@@ -280,7 +299,9 @@ body:has(> main.layout-optimizer) {
 /* « Typed with the Ergopti+ shortcuts » (shortcut_option.js): its box with
    its label beside it, the sections to tick in a grid that wraps. */
 .lo-shortcuts {
+	border-top: 0.0625rem solid var(--lo-border);
 	margin: var(--lo-space-4) 0 0;
+	padding-top: var(--lo-space-4);
 }
 
 .lo-shortcuts p {
@@ -298,7 +319,7 @@ body:has(> main.layout-optimizer) {
 	border: 0;
 	display: grid;
 	gap: var(--lo-space-1) var(--lo-space-3);
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
 	margin: 0;
 	min-inline-size: 0;
 	padding: 0;
@@ -317,7 +338,7 @@ body:has(> main.layout-optimizer) {
 
 /* Each radio beside its label, in two columns: the radio, then its words. */
 .lo-radios {
-	align-items: start;
+	align-items: center;
 	border: 0;
 	display: grid;
 	gap: var(--lo-space-1) var(--lo-space-2);
@@ -334,13 +355,13 @@ body:has(> main.layout-optimizer) {
 }
 
 .lo-radios input {
-	margin-top: 4px;
+	margin: 0;
 }
 
 .lo-row {
 	display: grid;
 	gap: var(--lo-space-3);
-	grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(8.125rem, 100%), 1fr));
 	margin: var(--lo-space-3) 0;
 }
 
@@ -348,7 +369,7 @@ body:has(> main.layout-optimizer) {
 .lo-switches {
 	display: grid;
 	gap: var(--lo-space-3) var(--lo-space-5);
-	grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
 	list-style: none;
 	margin: var(--lo-space-4) 0 0;
 	padding: 0;
@@ -359,45 +380,37 @@ body:has(> main.layout-optimizer) {
 }
 
 .lo-switch {
-	align-items: flex-start;
+	align-items: center;
 	display: flex;
 	font-weight: 600;
 	gap: var(--lo-space-2);
 }
 
 .lo-switch input {
-	margin-top: 4px;
+	flex: none;
+	height: 1rem;
+	margin: 0;
+	width: 1rem;
 }
 
-/* The thumb keys' switch: its label and its « i » on one line, an accent
-   stripe, grey and muted when the chosen keyboard has no thumb key. */
+/* The thumb keys' switch: its label and its « i » on one line, muted when the
+   chosen keyboard has no thumb key. */
 .lo-switch-head {
-	align-items: flex-start;
+	align-items: center;
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--lo-space-2);
 }
 
 .lo-switch-head > .lo-switch {
 	min-width: 0;
 }
 
-.lo-switch-thumb {
-	border-left: 4px solid var(--lo-accent);
-	padding-left: var(--lo-space-3);
-}
-
-.lo-switch-off {
-	border-left-color: var(--lo-border);
-}
-
 .lo-switch-off .lo-switch {
 	color: var(--lo-sub);
 }
 
-.lo-help {
+.lo-switch-item .lo-help {
 	font-size: 0.92em;
-	margin: 2px 0 0 22px;
+	margin: var(--lo-space-1) 0 0 1.5rem;
 }
 
 .lo-buttons {
@@ -421,8 +434,8 @@ body:has(> main.layout-optimizer) {
 /* A segmented control: one constraint and its board at a time. */
 .lo-tabs {
 	background: var(--lo-inset);
-	border: 1px solid var(--lo-border);
-	border-radius: 10px;
+	border: 0.0625rem solid var(--lo-border);
+	border-radius: 0.625rem;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--lo-space-1);
@@ -432,7 +445,7 @@ body:has(> main.layout-optimizer) {
 .layout-optimizer .lo-tabs [role='tab'] {
 	background: transparent;
 	border: 0;
-	border-radius: 7px;
+	border-radius: 0.4375rem;
 	flex: 1 1 auto;
 	font-weight: 600;
 	min-height: var(--theme-target-min);
@@ -440,11 +453,14 @@ body:has(> main.layout-optimizer) {
 
 .layout-optimizer .lo-tabs [role='tab'][aria-selected='true'] {
 	background: var(--lo-card);
-	box-shadow: 0 0 0 1px var(--lo-border);
+	box-shadow: 0 0 0 0.0625rem var(--lo-border);
 	color: var(--lo-accent);
 }
 
+/* As wide as its keyboard, in the middle: the words start where the keys do. */
 .lo-tab-panel {
+	margin-inline: auto;
+	max-width: 44rem;
 	padding-top: var(--lo-space-3);
 }
 
@@ -453,16 +469,6 @@ body:has(> main.layout-optimizer) {
 /* ======= 4/ Run card ========== */
 /* ============================== */
 /* ============================== */
-
-.lo-settings {
-	background: var(--lo-inset);
-	border-radius: 10px;
-	padding: var(--lo-space-3) var(--lo-space-4);
-}
-
-.lo-settings h3 {
-	margin-top: 0;
-}
 
 .lo-settings-list {
 	list-style: none;
@@ -475,17 +481,17 @@ body:has(> main.layout-optimizer) {
 	align-items: baseline;
 	display: flex;
 	gap: var(--lo-space-2);
-	padding: 2px 0;
+	padding: 0.125rem 0;
 }
 
 .lo-settings-list li::before {
-	border: 2px solid var(--lo-sub);
+	border: 0.125rem solid var(--lo-sub);
 	border-radius: 50%;
 	content: '';
 	flex: none;
-	height: 8px;
-	transform: translateY(-1px);
-	width: 8px;
+	height: 0.5rem;
+	transform: translateY(-0.0625rem);
+	width: 0.5rem;
 }
 
 .lo-settings-list li.lo-custom-setting {
@@ -497,21 +503,35 @@ body:has(> main.layout-optimizer) {
 	border-color: var(--lo-accent);
 }
 
-/* The search method: its label, the list and its « i » on one line while they fit. */
+/* The search method: its label and its « i » on one line, the list under them. */
 .lo-method {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--lo-space-2);
-	margin: var(--lo-space-4) 0 0;
+	display: grid;
+	gap: 0 var(--lo-space-2);
+	/* The label wraps before the « i » loses its place. */
+	grid-template-columns: minmax(0, auto) minmax(var(--theme-target-min), 1fr);
+	margin: var(--lo-space-3) 0 0;
 }
 
 .lo-method label {
-	font-weight: 600;
+	align-self: center;
 }
 
 .lo-method select {
-	max-width: 100%;
+	grid-column: 1 / -1;
+}
+
+/* A target as large as any other, drawn as a small ring. */
+.layout-optimizer .la-note-info {
+	background: radial-gradient(
+		circle,
+		transparent 0.6875rem,
+		var(--lo-sub) 0.6875rem 0.75rem,
+		transparent 0.75rem
+	);
+	border: 0;
+	color: var(--lo-sub);
+	padding: 0;
+	width: var(--theme-target-min);
 }
 
 .lo-method-help {
@@ -519,31 +539,31 @@ body:has(> main.layout-optimizer) {
 	margin: var(--lo-space-1) 0 0;
 }
 
+/* A summary's words stand in the middle of its target, not at its top. */
+.layout-optimizer summary {
+	cursor: pointer;
+	padding-block: calc((var(--theme-target-min) - 1.5em) / 2);
+}
+
 .lo-advanced {
-	border-bottom: 1px solid var(--lo-border);
-	border-top: 1px solid var(--lo-border);
-	margin: var(--lo-space-4) 0;
-	padding: var(--lo-space-3) 0;
+	border-top: 0.0625rem solid var(--lo-border);
+	margin: var(--lo-space-4) 0 0;
+	padding-top: var(--lo-space-1);
 }
 
 .lo-advanced summary {
-	cursor: pointer;
 	font-weight: 600;
 }
 
 /* The task help: one folded card under the header, its heading the
    disclosure's label, its prose kept under 80 characters a line. */
-.lo-help {
-	margin-bottom: var(--lo-space-4);
+.page-card.lo-help {
+	padding-block: var(--lo-space-2);
 }
 
-.lo-help > summary {
-	cursor: pointer;
-}
-
-.lo-help > summary > h2 {
+.lo-help > summary > h3 {
 	display: inline;
-	font-size: 1.1em;
+	font-size: 1.1875rem;
 	margin: 0;
 }
 
@@ -556,14 +576,9 @@ body:has(> main.layout-optimizer) {
 	margin: var(--lo-space-3) 0 var(--lo-space-1);
 }
 
-.lo-run-buttons .lo-primary {
-	flex: 1 1 auto;
-	min-height: var(--theme-target-min);
-}
-
 #lo-progress {
 	accent-color: var(--lo-accent);
-	height: 8px;
+	height: 0.5rem;
 	width: 100%;
 }
 
@@ -571,7 +586,7 @@ body:has(> main.layout-optimizer) {
    dashed line, the gain filled under it; the grid and ticks stay recessive. */
 .lo-chart {
 	background: var(--lo-inset);
-	border: 1px solid var(--lo-border);
+	border: 0.0625rem solid var(--lo-border);
 	border-radius: var(--lo-radius);
 	margin: var(--lo-space-4) 0 0;
 	padding: var(--lo-space-4);
@@ -612,7 +627,7 @@ body:has(> main.layout-optimizer) {
 .lo-chart-tick,
 .lo-chart-label {
 	fill: var(--lo-sub);
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -646,24 +661,20 @@ body:has(> main.layout-optimizer) {
 
 .lo-chart-tip {
 	background: var(--lo-card);
-	border: 1px solid var(--lo-border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--lo-border);
+	border-radius: 0.375rem;
 	font-size: 0.85em;
 	font-variant-numeric: tabular-nums;
 	margin: 0;
-	padding: 2px var(--lo-space-2);
+	padding: 0.125rem var(--lo-space-2);
 	pointer-events: none;
 	position: absolute;
-	transform: translate(-50%, calc(-100% - 8px));
+	transform: translate(-50%, calc(-100% - 0.5rem));
 	white-space: nowrap;
 }
 
 .lo-chart-summary {
 	margin: var(--lo-space-3) 0 var(--lo-space-2);
-}
-
-.lo-chart-details summary {
-	cursor: pointer;
 }
 
 @media (forced-colors: active) {
@@ -690,38 +701,27 @@ body:has(> main.layout-optimizer) {
 }
 
 .lo-board {
-	margin: var(--lo-space-2) 0;
-	position: relative;
+	margin: var(--lo-space-2) auto;
 }
 
-.layout-optimizer .lo-key {
-	align-items: center;
-	background: var(--lo-inset);
-	border: 1px solid var(--lo-border);
-	border-radius: 6px;
-	color: var(--theme-text);
-	display: flex;
-	font-size: inherit;
-	font-weight: 600;
-	justify-content: center;
-	min-height: 0;
-	padding: 0;
-	position: absolute;
+/* A keyviz board (layout_analysis/board/keyviz_board.js): its keys shrink
+   with the page down to the 24 px targets of WCAG 2.5.8 before it scrolls; a
+   pinned key is keyviz's pressed toggle (aria-pressed). */
+.lo-board .keyviz-root {
+	--keyviz-key-min: var(--lo-key-min, 1.5rem);
 }
 
-/* White text sits on the fill accent, the one made for it (theme.css). */
-.layout-optimizer .lo-key.lo-marked {
-	background: var(--theme-accent-fill);
-	border-color: var(--theme-accent-fill);
-	color: var(--theme-white);
+/* The keys to pin are targets: a pitch of 3.1rem draws the 44 px of WCAG 2.5.5. */
+.lo-pin-board {
+	--lo-key-min: 3.1rem;
 }
 
-/* A dashed border as well as its colour, so the mark is not colour alone. */
-.layout-optimizer .lo-key.lo-changed {
-	background: var(--lo-accent-soft);
-	border-color: var(--lo-accent);
-	border-style: dashed;
-	box-shadow: inset 0 0 0 1px var(--lo-accent);
+/* A dashed edge as well as its colour, so the mark is not colour alone. */
+.lo-board .lo-changed .keyviz-cap {
+	fill: var(--lo-accent-soft);
+	stroke: var(--lo-accent);
+	stroke-dasharray: 4 3;
+	stroke-width: 0.125rem;
 }
 
 /* The boards as a table, their text alternative: it scrolls inside its own
@@ -732,7 +732,6 @@ body:has(> main.layout-optimizer) {
 
 .lo-board-table summary {
 	font-weight: 600;
-	padding: var(--lo-space-2) 0;
 }
 
 .lo-board-table-box {
@@ -756,7 +755,7 @@ body:has(> main.layout-optimizer) {
 }
 
 .lo-board-row-changed > th {
-	border-left: 4px dashed var(--lo-accent);
+	border-left: 0.25rem dashed var(--lo-accent);
 }
 
 .lo-board-mark-glyph {
@@ -772,23 +771,13 @@ body:has(> main.layout-optimizer) {
 
 .lo-sr-only {
 	clip-path: inset(50%);
-	height: 1px;
+	height: 0.0625rem;
 	min-block-size: 0;
 	min-inline-size: 0;
 	overflow: hidden;
 	position: absolute;
 	white-space: nowrap;
-	width: 1px;
-}
-
-.lo-key.key-legend-dead::before {
-	border-color: currentColor currentColor transparent transparent;
-	border-style: solid;
-	border-width: 4px;
-	content: '';
-	position: absolute;
-	right: 3px;
-	top: 3px;
+	width: 0.0625rem;
 }
 
 /* ============================== */
@@ -801,17 +790,17 @@ body:has(> main.layout-optimizer) {
 .lo-tiles {
 	display: grid;
 	gap: var(--lo-space-3);
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr));
 	margin: 0 0 var(--lo-space-4);
 }
 
 .lo-tile {
 	background: var(--lo-inset);
-	border: 1px solid var(--lo-border);
-	border-radius: 10px;
+	border: 0.0625rem solid var(--lo-border);
+	border-radius: 0.625rem;
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: 0.125rem;
 	min-width: 0;
 	padding: var(--lo-space-3) var(--lo-space-4);
 }
@@ -843,14 +832,11 @@ body:has(> main.layout-optimizer) {
 
 /* The results shelf: the run's best distinct layouts as cards, each with
    its rank badge, a bar of its gain over the start and its buttons. */
-.lo-shelf {
-	margin-top: var(--lo-space-5);
-}
 
 .lo-shelf-list {
 	display: grid;
 	gap: var(--lo-space-3);
-	grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(13.75rem, 100%), 1fr));
 	list-style: none;
 	margin: var(--lo-space-3) 0 0;
 	padding: 0;
@@ -858,9 +844,9 @@ body:has(> main.layout-optimizer) {
 
 .lo-shelf-item {
 	background: var(--lo-card);
-	border: 1px solid var(--lo-border);
-	border-radius: 10px;
-	border-top: 4px solid var(--theme-chart-cat-1);
+	border: 0.0625rem solid var(--lo-border);
+	border-radius: 0.625rem;
+	border-top: 0.25rem solid var(--subject-accent);
 	display: flex;
 	flex-direction: column;
 	gap: var(--lo-space-2);
@@ -881,7 +867,7 @@ body:has(> main.layout-optimizer) {
 
 .lo-shelf-rank {
 	background: var(--lo-accent-soft);
-	border-radius: 999px;
+	border-radius: 62.4375rem;
 	color: var(--lo-accent);
 	font-weight: 700;
 	padding: 0 var(--lo-space-2);
@@ -896,16 +882,16 @@ body:has(> main.layout-optimizer) {
 
 .lo-shelf-bar {
 	background: var(--lo-inset);
-	border-radius: 4px;
+	border-radius: 0.25rem;
 	display: block;
-	height: 8px;
+	height: 0.5rem;
 	overflow: hidden;
 	position: relative;
 }
 
 .lo-shelf-bar::after {
 	background: var(--lo-good);
-	border-radius: 4px;
+	border-radius: 0.25rem;
 	content: '';
 	inset: 0 auto 0 0;
 	position: absolute;
@@ -921,7 +907,7 @@ body:has(> main.layout-optimizer) {
 .lo-boards {
 	display: grid;
 	gap: var(--lo-space-4) var(--lo-space-5);
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 26.25rem), 1fr));
 }
 
 .lo-figure {
@@ -946,7 +932,7 @@ body:has(> main.layout-optimizer) {
 	align-items: start;
 	display: grid;
 	gap: 0 var(--lo-space-5);
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 23.75rem), 1fr));
 }
 
 .lo-table-box {
@@ -962,8 +948,8 @@ body:has(> main.layout-optimizer) {
 
 .lo-table th,
 .lo-table td {
-	border-bottom: 1px solid var(--lo-border);
-	padding: 6px 12px;
+	border-bottom: 0.0625rem solid var(--lo-border);
+	padding: 0.375rem 0.75rem;
 	text-align: left;
 }
 
@@ -991,23 +977,13 @@ body:has(> main.layout-optimizer) {
 
 /* The optimized layout against the library: a card of its own in the result. */
 .lo-library {
-	--lo-key-bar: var(--theme-chart-cat-1);
-	--lo-finger-bar: var(--theme-chart-ramp-edge);
-	background: var(--lo-inset);
-	border: 1px solid var(--lo-border);
-	border-radius: var(--lo-radius);
-	margin-top: var(--lo-space-6);
-	padding: var(--lo-space-5);
-}
-
-.lo-library > h3 {
-	font-size: 1.1em;
-	margin-top: 0;
+	--lo-key-bar: var(--subject-accent);
+	--lo-finger-bar: var(--subject-second);
 }
 
 #lo-library-progress {
 	accent-color: var(--lo-accent);
-	height: 8px;
+	height: 0.5rem;
 	width: 100%;
 }
 
@@ -1027,9 +1003,9 @@ body:has(> main.layout-optimizer) {
 .lo-library-verdict {
 	align-items: center;
 	background: var(--lo-card);
-	border: 1px solid var(--lo-border);
-	border-inline-start: 6px solid var(--lo-accent);
-	border-radius: 10px;
+	border: 0.0625rem solid var(--lo-border);
+	border-inline-start: 0.375rem solid var(--lo-accent);
+	border-radius: 0.625rem;
 	display: flex;
 	font-size: 1.05em;
 	font-weight: 600;
@@ -1047,63 +1023,55 @@ body:has(> main.layout-optimizer) {
 	/* 1.4 times the page's text, inside a verdict of 1.05em. */
 	font-size: calc(1.4em / 1.05);
 	font-weight: 700;
-	height: 44px;
+	height: 2.75rem;
 	justify-content: center;
-	width: 44px;
+	width: 2.75rem;
 }
 
 .lo-library-small_gap {
-	border-inline-start-color: var(--theme-chart-cat-3);
+	border-inline-start-color: var(--subject-accent);
 }
 
 .lo-library-existing_better {
-	border-inline-start-color: var(--theme-chart-cat-4);
+	border-inline-start-color: var(--lo-sub);
 }
 
 /* The best existing layout: its gauge beside its facts. */
 .lo-library-best {
 	align-items: center;
 	background: var(--lo-card);
-	border: 1px solid var(--lo-border);
-	border-radius: 10px;
+	border: 0.0625rem solid var(--lo-border);
+	border-radius: 0.625rem;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--lo-space-5) var(--lo-space-6);
 	padding: var(--lo-space-5);
 }
 
-.lo-gauge {
-	align-items: center;
-	background: conic-gradient(var(--lo-key-bar) calc(var(--lo-gauge, 0) * 1%), var(--lo-inset) 0);
-	border: 1px solid var(--lo-border);
-	border-radius: 50%;
-	display: flex;
+/* What the best existing layout scores, before how alike it is. */
+.lo-library-score {
 	flex: none;
-	height: 132px;
-	justify-content: center;
-	position: relative;
-	width: 132px;
+	margin: 0;
+	text-align: center;
+	width: 9rem;
 }
 
-/* The ring's hole, where its number stands. */
-.lo-gauge::before {
-	background: var(--lo-card);
-	border-radius: 50%;
-	content: '';
-	inset: 16px;
-	position: absolute;
-}
-
-.lo-gauge-value {
-	font-size: 1.35em;
+.lo-library-score strong {
+	display: block;
+	font-size: 2.75rem;
 	font-variant-numeric: tabular-nums;
-	font-weight: 700;
-	position: relative;
+	font-weight: 650;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+}
+
+.lo-library-score small {
+	color: var(--lo-sub);
 }
 
 .lo-library-best-text {
 	display: flex;
-	flex: 1 1 260px;
+	flex: 1 1 16.25rem;
 	flex-direction: column;
 	gap: var(--lo-space-2);
 	min-width: 0;
@@ -1145,15 +1113,15 @@ body:has(> main.layout-optimizer) {
 .lo-gap {
 	align-items: center;
 	align-self: flex-start;
-	border: 1px solid currentColor;
-	border-radius: 12px;
+	border: 0.0625rem solid currentColor;
+	border-radius: 0.75rem;
 	display: inline-flex;
 	font-size: 0.92em;
 	font-variant-numeric: tabular-nums;
 	font-weight: 600;
 	gap: var(--lo-space-2);
 	margin: 0;
-	padding: 2px var(--lo-space-3);
+	padding: 0.125rem var(--lo-space-3);
 }
 
 .lo-gap-behind {
@@ -1190,7 +1158,7 @@ body:has(> main.layout-optimizer) {
 .lo-library-list {
 	display: grid;
 	gap: var(--lo-space-4);
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -1198,8 +1166,8 @@ body:has(> main.layout-optimizer) {
 
 .lo-library-item {
 	background: var(--lo-card);
-	border: 1px solid var(--lo-border);
-	border-radius: 10px;
+	border: 0.0625rem solid var(--lo-border);
+	border-radius: 0.625rem;
 	display: flex;
 	flex-direction: column;
 	gap: var(--lo-space-3);
@@ -1209,7 +1177,7 @@ body:has(> main.layout-optimizer) {
 
 /* The best-scoring layout, also among the most alike: a double edge, not colour alone. */
 .lo-library-is-best {
-	border: 3px double var(--lo-accent);
+	border: 0.1875rem double var(--lo-accent);
 }
 
 .lo-library-item-head {
@@ -1227,15 +1195,15 @@ body:has(> main.layout-optimizer) {
 /* Same finger and row behind, same key over it, on one track. */
 .lo-bars {
 	background: var(--lo-inset);
-	border: 1px solid var(--lo-border);
-	border-radius: 999px;
-	height: 14px;
+	border: 0.0625rem solid var(--lo-border);
+	border-radius: 62.4375rem;
+	height: 0.875rem;
 	overflow: hidden;
 	position: relative;
 }
 
 .lo-bar {
-	border-radius: 999px;
+	border-radius: 62.4375rem;
 	inset-block: 0;
 	inset-inline-start: 0;
 	position: absolute;
@@ -1247,7 +1215,11 @@ body:has(> main.layout-optimizer) {
 
 /* Hatched as well as lighter, so the two bars differ without colour. */
 .lo-bar-finger {
-	background: repeating-linear-gradient(135deg, var(--lo-finger-bar) 0 4px, transparent 4px 7px);
+	background: repeating-linear-gradient(
+		135deg,
+		var(--lo-finger-bar) 0 0.25rem,
+		transparent 0.25rem 0.4375rem
+	);
 }
 
 .lo-library-legend {
@@ -1266,11 +1238,11 @@ body:has(> main.layout-optimizer) {
 }
 
 .lo-swatch {
-	border: 1px solid var(--lo-border);
-	border-radius: 4px;
+	border: 0.0625rem solid var(--lo-border);
+	border-radius: 0.25rem;
 	display: inline-block;
-	height: 12px;
-	width: 24px;
+	height: 0.75rem;
+	width: 1.5rem;
 }
 
 .lo-swatch.lo-bar-key {
@@ -1286,12 +1258,11 @@ body:has(> main.layout-optimizer) {
 
 	.lo-bar-finger,
 	.lo-swatch.lo-bar-finger {
-		background: repeating-linear-gradient(135deg, GrayText 0 4px, transparent 4px 7px);
-	}
-
-	.lo-gauge {
-		background: conic-gradient(CanvasText calc(var(--lo-gauge, 0) * 1%), Canvas 0);
-		forced-color-adjust: none;
+		background: repeating-linear-gradient(
+			135deg,
+			GrayText 0 0.25rem,
+			transparent 0.25rem 0.4375rem
+		);
 	}
 }
 
@@ -1302,29 +1273,35 @@ body:has(> main.layout-optimizer) {
 /* ============================== */
 
 /* The change penalty: its presets, the slider and its value, the hard limit. */
-.lo-change {
-	border: 1px solid var(--lo-border);
-	border-radius: var(--lo-radius);
-	margin: var(--lo-space-4) 0 0;
+.lo-change-exact {
 	min-width: 0;
-	padding: var(--lo-space-3) var(--lo-space-4);
 }
 
-.lo-change > legend {
-	font-weight: 700;
-	padding: 0 var(--lo-space-1);
+/* Its first words stand beside those of the ready choices. */
+.lo-change-exact > :first-child {
+	margin-top: 0;
+}
+
+/* What a change costs, by a ready choice or exactly: side by side. */
+@media (min-width: 60em) {
+	.lo-change {
+		display: grid;
+		gap: 0 var(--lo-space-6);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 
 /* Each preset is one label holding its radio and its words: one column, the
    radio beside the words, which wrap under a large text instead of widening
    the page. */
 .lo-change-presets {
+	align-content: start;
 	grid-template-columns: minmax(0, 1fr);
 	margin-top: var(--lo-space-2);
 }
 
 .lo-change-presets > label {
-	align-items: flex-start;
+	align-items: center;
 	display: flex;
 	gap: var(--lo-space-2);
 	min-width: 0;
@@ -1345,8 +1322,8 @@ body:has(> main.layout-optimizer) {
 }
 
 .lo-change-row input[type='range'] {
-	flex: 1 1 160px;
-	max-width: 320px;
+	flex: 1 1 10rem;
+	max-width: 20rem;
 	min-width: 0;
 }
 
@@ -1359,14 +1336,43 @@ body:has(> main.layout-optimizer) {
 }
 
 /* What the best layout changes: its facts, a meter of the share, the moved characters. */
-.lo-tradeoff {
-	margin: var(--lo-space-3) 0 var(--lo-space-4);
+@media (min-width: 60em) {
+	.lo-tradeoff {
+		display: grid;
+		gap: 0 var(--lo-space-6);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	}
+
+	.lo-tradeoff > h3 {
+		grid-column: 1 / -1;
+	}
+
+	/* The two ways a library's layouts are explained, then what was found. */
+	.lo-library:not([hidden]) {
+		display: grid;
+		gap: 0 var(--lo-space-6);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.lo-library > :not(.lo-muted) {
+		grid-column: 1 / -1;
+	}
+
+	.lo-library > .lo-muted {
+		grid-row: 2;
+	}
+}
+
+@media (min-width: 60em) {
+	.lo-tradeoff h4 {
+		margin-top: 0;
+	}
 }
 
 .lo-tradeoff-facts {
 	display: grid;
 	gap: var(--lo-space-1) var(--lo-space-4);
-	grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+	grid-template-columns: minmax(0, 1fr) auto;
 	margin: 0 0 var(--lo-space-2);
 }
 
@@ -1384,14 +1390,14 @@ body:has(> main.layout-optimizer) {
 
 .lo-tradeoff-meter {
 	display: block;
-	height: 12px;
+	height: 0.75rem;
 	width: 100%;
 }
 
 .lo-tradeoff-list {
 	display: grid;
 	gap: var(--lo-space-1) var(--lo-space-4);
-	grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(11.875rem, 100%), 1fr));
 	margin: var(--lo-space-2) 0 0;
 	padding-left: 1.6em;
 }
@@ -1406,16 +1412,22 @@ body:has(> main.layout-optimizer) {
 }
 
 .lo-tradeoff-bar {
-	height: 8px;
+	height: 0.5rem;
 	vertical-align: middle;
-	width: 70px;
+	width: 4.375rem;
 }
 
 /* « Get it »: the format, the download, the install and the emulation. */
+
+/* The file to download, and the ways to use it at once: side by side. */
 .lo-get {
-	border-top: 1px solid var(--lo-border);
-	margin-top: var(--lo-space-4);
-	padding-top: var(--lo-space-2);
+	display: grid;
+	gap: 0 var(--lo-space-6);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+
+.lo-get > h3 {
+	grid-column: 1 / -1;
 }
 
 .lo-get select {
@@ -1428,24 +1440,30 @@ body:has(> main.layout-optimizer) {
 /* ============================== */
 /* ============================== */
 
-@media (max-width: 560px) {
-	.layout-optimizer {
-		padding: var(--lo-space-4) var(--lo-space-3) var(--lo-space-5);
+@media (max-width: 35em) {
+	/* A whole keyboard, from one edge of its card to the other. */
+	.lo-boards .lo-board-box {
+		margin-inline: calc(-1 * var(--lo-space-5));
+		max-width: none;
 	}
 
-	.lo-card {
-		padding: var(--lo-space-4) var(--lo-space-3);
+	.lo-library-score {
+		text-align: start;
+		width: auto;
 	}
 
 	.lo-tile {
 		padding: var(--lo-space-2) var(--lo-space-3);
 	}
 
+	.lo-tile:last-child {
+		grid-column: 1 / -1;
+	}
+
 	.lo-tile-value {
 		font-size: 1.15em;
 	}
 
-	.lo-library,
 	.lo-library-best {
 		padding: var(--lo-space-4) var(--lo-space-3);
 	}
@@ -1454,13 +1472,12 @@ body:has(> main.layout-optimizer) {
 		padding: var(--lo-space-3);
 	}
 
-	.lo-gauge {
-		height: 108px;
-		width: 108px;
+	.lo-table {
+		font-size: 0.875rem;
 	}
 
 	.lo-table th,
 	.lo-table td {
-		padding: 6px;
+		padding: 0.375rem 0.25rem;
 	}
 }

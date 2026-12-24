@@ -240,7 +240,7 @@ local function is_apple_silicon()
 		if type(info) == "string" and info ~= "" then
 			_is_apple_silicon = info == "arm64"
 		else
-			local ok, out = pcall(function() return hs.execute("uname -m") end)
+			local ok, out = pcall(function() return hs.execute("/usr/bin/uname -m") end)
 			_is_apple_silicon = ok and (out or ""):find("arm64") ~= nil
 		end
 	end

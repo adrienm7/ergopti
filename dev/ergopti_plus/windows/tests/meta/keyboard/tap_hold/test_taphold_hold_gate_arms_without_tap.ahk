@@ -32,7 +32,7 @@
 
 ; The picker's key ids come from TapHoldKeyDefs(), the Windows column of the
 ; shared key catalogue ([tap_hold.catalog] in _shared/tap_hold/data/defaults.toml).
-; Reading them from there rather than hardcoding today's fourteen means a key
+; Reading them from there rather than hardcoding today's sixteen means a key
 ; added to the picker tomorrow is checked the day it is added — the failure mode
 ; this repo hits most often is an invariant fixed at one site with one sibling
 ; forgotten.
@@ -97,7 +97,8 @@ _THG_KeySourceFiles() {
 		"left_alt", "lalt.ahk", "space", "space.ahk",
 		"alt_gr", "altgr.ahk|altgr_criteria.ahk", "right_ctrl", "rctrl.ahk",
 		"right_shift", "rshift.ahk", "enter", "enter.ahk",
-		"backspace", "backspace.ahk", "delete", "delete.ahk")
+		"backspace", "backspace.ahk", "delete", "delete.ahk",
+		"copilot", "copilot\copilot.ahk", "context_menu", "context_menu.ahk")
 }
 
 _THG_KeyModifierResolvers() {
@@ -108,7 +109,8 @@ _THG_KeyModifierResolvers() {
 		"left_alt", "_LAltHoldModKey()", "space", "_SpaceHoldModKey()",
 		"alt_gr", "_AltGrHoldModKey()", "right_ctrl", "_RCtrlHoldModKey()",
 		"right_shift", "_RShiftHoldModKey()", "enter", "_EnterHoldModKey()",
-		"backspace", "_BackspaceHoldModKey()", "delete", "_DeleteHoldModKey()")
+		"backspace", "_BackspaceHoldModKey()", "delete", "_DeleteHoldModKey()",
+		"copilot", "_CopilotHoldModKey()", "context_menu", "_ContextMenuHoldModKey()")
 }
 
 _THG_EveryPickerKeyUsesTheImmediateModifierOwner() {

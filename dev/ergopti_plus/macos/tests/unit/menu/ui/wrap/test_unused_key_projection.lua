@@ -1,4 +1,4 @@
--- static/ergopti_plus/macos/tests/unit/menu/ui/wrap/test_unused_key_projection.lua
+-- apps/ergoptia/src/macos/tests/unit/menu/ui/wrap/test_unused_key_projection.lua
 
 --- Actual cleanup readers preserve admitted Wrap records and classify unowned source.
 local helpers = require("tests.helpers")

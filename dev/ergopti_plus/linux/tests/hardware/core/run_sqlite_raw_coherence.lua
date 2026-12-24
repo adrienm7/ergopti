@@ -10,6 +10,8 @@
 -- Actual public software typing, current clock/libc and real SQLite snapshots.
 -- Independent oracle reads SQLite directly; no process/SQL/provider/clock doubles.
 local uv = require('luv')
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
 local Json = require('core.text.engine.json')
 local original_date, original_time, original_clock = os.date, os.time, os.clock
@@ -19,8 +21,9 @@ for _,name in ipairs({'CONFIG','DATA','CACHE','STATE'}) do
  assert(uv.os_setenv('XDG_'..name..'_HOME',root..'/'..name:lower()))
 end
 assert(uv.fs_mkdir(root..'/config',448))
-assert(uv.fs_mkdir(root..'/config/ergopti',448))
-local config = assert(io.open(root..'/config/ergopti/config.toml','w'))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root..'/config/' .. APP_FOLDER,448))
+local config = assert(io.open(root..'/config/' .. APP_FOLDER .. '/config.toml','w'))
 assert(config:write('[metrics]\nenabled = true\n') and config:close())
 local K = require('metrics.engine.keystats')
 local W = require('metrics.engine.journal.sqlite_writer')
@@ -49,5 +52,5 @@ require("tests.support.core.sqlite_flush_native").flush(K)
 assert(W.exec_sql("VACUUM INTO '"..root.."/repeat.sqlite';"))
 assert(os.date==original_date and os.time==original_time and os.clock==original_clock,'clock identity changed')
 assert(os.date('%Y-%m-%d')==local_day and os.date('!%Y-%m-%d')==utc_day,'genuine calendar-day crossing invalidates setup')
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 print(Json.encode({root=root,local_day=local_day,utc_day=utc_day,bounds=bounds,pending_refused=pending_refused,pending_accepted=pending_accepted,clock_unchanged=true}))

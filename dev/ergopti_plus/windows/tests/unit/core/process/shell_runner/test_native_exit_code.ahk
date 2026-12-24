@@ -10,7 +10,7 @@
 #Requires AutoHotkey v2.0
 
 _SRNE_ExitCode(ExpectedCode, SuspendCompletion := false, Tree := false) {
-	static TimeoutMs := 5000, PollMs := 10
+	static TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS, PollMs := 10
 	Receipt := {Calls: 0, Code: -1, Output: "", Errors: ""}
 	OnDone(Code, Output, Errors) {
 		Receipt.Calls += 1

@@ -91,13 +91,8 @@ _MetaInstalledTagsDispatchSourceControls() {
 Test("meta llm: installed-tags dispatch source rejects missing or synchronous authority", _MetaInstalledTagsDispatchSourceControls)
 
 _MetaCheckInstalledTagsNonBlocking() {
-	; (1) The cache READ path must never perform the synchronous /api/tags probe —
-	; that blocking call, run per catalogue row at every rebuild, was the freeze.
-	GetBody := _DriverFuncBody("_LLM_GetInstalledTagsCached")
-	Assert(GetBody != "", "models.ahk must define _LLM_GetInstalledTagsCached()")
-	Assert(!InStr(GetBody, "LLM_OllamaListModels("),
-		"_LLM_GetInstalledTagsCached must be a pure non-blocking cache read — it must "
-		. "NOT call the synchronous LLM_OllamaListModels() (the GET /api/tags freeze)")
+	; (1) The cache read paths, the probe round trip and the retired synchronous
+	; transport are driven in _MetaInstalledTagsProbeRoundTrip below.
 
 	; (2) The async probe must exist and genuinely run non-blocking: a curl CHILD on
 	; /api/tags (NOT WinHTTP — its async Send() still connects synchronously and could
@@ -123,19 +118,6 @@ _MetaCheckInstalledTagsNonBlocking() {
 		and InStr(PollBody, "_LLM_Ollama_ParseTagNames(") > 0,
 		"the tags poll must require typed terminal evidence before parsing the canonical models array")
 
-	; (3) No blocking list helper remains reachable or available for a future caller.
-	Assert(_DriverFuncBodyOrEmpty("_LLM_WarmInstalledTagsSync") == "",
-		"the synchronous installed-tags warm helper must stay retired")
-	Assert(_DriverFuncBodyOrEmpty("LLM_OllamaListModels") == "",
-		"the synchronous /api/tags transport must stay retired")
-
-	; (4) The catalogue fallback picker must read the cache, not probe synchronously.
-	PickBody := _DriverFuncBody("LLM_PickBestInstalledDisplayName")
-	Assert(PickBody != "", "models.ahk must define LLM_PickBestInstalledDisplayName()")
-	Assert(!InStr(PickBody, "LLM_OllamaListModels("),
-		"LLM_PickBestInstalledDisplayName must read _LLM_GetInstalledTagsCached(), not "
-		. "the synchronous LLM_OllamaListModels()")
-
 	; (5) The tray build must FIRE the async probe in the model row (mirrors the
 	; health probe) so the cache refreshes without the build ever blocking. The call
 	; must use the EXACT _-prefixed name (see the def cross-check in (6)).
@@ -152,24 +134,14 @@ _MetaCheckInstalledTagsNonBlocking() {
 	; throws "this local variable has not been assigned a value" only at runtime,
 	; aborting the whole build. A def/call _-prefix mismatch shipped exactly that and
 	; emptied the menu; asserting the def exists under the called name catches it.
-	FireBody := _DriverFuncBody("_LLM_Menu_FireInstalledTagsProbe")
-	Assert(FireBody != "",
-		"actions.ahk must define _LLM_Menu_FireInstalledTagsProbe() under the SAME name "
-		. "the model row calls — a mismatch becomes a runtime unset-variable throw that "
-		. "aborts the build and empties the IA menu")
-	Assert(_InstalledTagsAsyncDispatchIsExecutable(FireBody),
-		"_LLM_Menu_FireInstalledTagsProbe must dispatch the async probe")
+	; The definition under the called name and its dispatch are driven in
+	; _MetaInstalledTagsProbeRoundTrip below.
 	; The probe's pause refusal and the shared owner guard's (which the health
 	; completion uses too) are called under a real Suspend in
 	; tests/unit/ai/api/test_aux_request_ownership.ahk.
+	; The completion's stash, current-owner and repaint-on-change guards are
+	; driven in tests/unit/ai/api/test_aux_request_ownership.ahk and below.
 	DoneBody := _DriverFuncBody("_LLM_Menu_OnInstalledTagsProbeDone")
-	Assert(DoneBody != "", "actions.ahk must define _LLM_Menu_OnInstalledTagsProbeDone()")
-	Assert(InStr(DoneBody, "LLM_SetInstalledTagsCache("),
-		"_LLM_Menu_OnInstalledTagsProbeDone must stash the result via LLM_SetInstalledTagsCache")
-	Assert(InStr(DoneBody, "_LLM_InstalledTagsListChanged(")
-			and InStr(DoneBody, "_LLM_Menu_AuxOwnerIsCurrent(Owner)"),
-		"_LLM_Menu_OnInstalledTagsProbeDone must repaint only on a real change and only for "
-		. "its current owner (flip-guard, mirrors the health dot)")
 
 	; (7) EnsureModelReady waits for the async cache after the deps-ready guard.
 	EnsureBody := _DriverFuncBody("LLM_Menu_EnsureModelReady")
@@ -196,13 +168,6 @@ _MetaCheckInstalledTagsNonBlocking() {
 	Assert(BridgePos > 0 && OwnerPos > BridgePos && WarmupPos > OwnerPos,
 		"a bridge callback cannot lend warmup ownership to a successor")
 
-	; (8) Model-browser open/filter runs in a GUI/input callback, so it must
-	; consume the same cache rather than reaching the synchronous list helper.
-	BrowserBody := _DriverFuncBody("_LLM_ModelBrowser_GetInstalledTags")
-	Assert(BrowserBody != "", "model_browser must define _LLM_ModelBrowser_GetInstalledTags()")
-	Assert(InStr(BrowserBody, "_LLM_GetInstalledTagsCached()") > 0
-			&& !InStr(BrowserBody, "LLM_OllamaListModels("),
-		"Model browser open/filter must use the installed-tags cache and never synchronously call /api/tags")
 }
 
 Test("meta llm: installed-tags menu probe is non-blocking (menu-build-sync-api-tags-freeze)",
@@ -244,6 +209,43 @@ _MetaInstalledTagsCacheReadAndWrite() {
 }
 Test("meta llm: installed-tags cache is a pure read/write of the in-memory snapshot",
 	_MetaInstalledTagsCacheReadAndWrite)
+
+; The menu probe dispatches through its port and its completion stashes the
+; tags; every reader (the menu, the fallback picker, the model browser) answers
+; from that cache, and no synchronous /api/tags transport exists to call.
+_MetaInstalledTagsProbeRoundTrip() {
+	global _LLM_Menu, _LLM_InstalledTagsCache, _LLM_InstalledTagsCacheAt, _LLM_Deps_State
+	global _LLM_AuxGeneration, _LLM_AuxOwnerCounter, _LLM_AuxOwners
+	SavedMenu := _LLM_Menu, SavedDeps := _LLM_Deps_State
+	HadCache := IsSet(_LLM_InstalledTagsCache)
+	SavedCache := HadCache ? _LLM_InstalledTagsCache : 0
+	SavedAt := _LLM_InstalledTagsCacheAt
+	Dispatched := []
+	try {
+		_LLM_Menu := Map("enabled", true, "backend", "ollama")
+		_LLM_Deps_State := "ready"
+		; Ready and holding the same set, so the round trip repaints nothing.
+		_LLM_InstalledTagsCache := ["alpha:1b", "beta:2b"]
+		_LLM_InstalledTagsCacheAt := 0
+		_LLM_Menu_FireInstalledTagsProbe(, (Callback, Owner) => Dispatched.Push(Callback))
+		AssertEqual(1, Dispatched.Length, "the menu probe dispatches through its port")
+		Dispatched[1].Call(["beta:2b", "alpha:1b"])
+		AssertEqual("beta:2b", _LLM_GetInstalledTagsCached()[1], "the completion stashes the fetched tags")
+		AssertEqual("beta:2b", _LLM_ModelBrowser_GetInstalledTags()[1], "the model browser reads the same cache")
+		AssertFalse(IsSet(LLM_OllamaListModels), "the synchronous /api/tags transport stays retired")
+		AssertFalse(IsSet(_LLM_WarmInstalledTagsSync), "the synchronous warm helper stays retired")
+		_LLM_InstalledTagsCache := ["zz-not-in-catalogue:1b"]
+		Picked := LLM_PickBestInstalledDisplayName()
+		AssertTrue(Picked != "", "the fallback picker answers from the cache")
+	} finally {
+		LLM_AuxInvalidate("test_cleanup")
+		_LLM_Menu := SavedMenu, _LLM_Deps_State := SavedDeps
+		_LLM_InstalledTagsCache := HadCache ? SavedCache : unset
+		_LLM_InstalledTagsCacheAt := SavedAt
+	}
+}
+Test("meta llm: installed-tags probe round trip feeds every cache reader",
+	_MetaInstalledTagsProbeRoundTrip)
 
 _MetaInstalledTagsListChangedSetSemantics() {
 	; The flip-guard helper must compare as SETS (order-insensitive) so the tray

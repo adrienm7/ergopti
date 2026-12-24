@@ -4,7 +4,7 @@ This is the regression fence for issue #84: a symbols file referencing a key
 type that its version's types file never defines compiles into no keymap at
 all, which users experience as entire layers (Shift, AltGr) being dead.
 
-The test walks every version directory under static/ergopti/linux and asserts:
+The test walks every version directory under packages/layout/layouts/catalog/platforms/linux and asserts:
 
 - every ``type[...] = "..."`` reference resolves to a type defined by that
   version's ``xkb_types.txt``;
@@ -26,8 +26,7 @@ sys.path.insert(0, str(INSTALLER_DIR))
 
 from layout_package import ERGOPTI_TYPE_NAME  # noqa: E402
 
-LAYOUT_DIR = Path(__file__).resolve().parents[2]
-REPO_ROOT = Path(__file__).resolve().parents[5]
+from checkout_paths import LAYOUT_DIR, REPO_ROOT  # noqa: E402
 
 TYPE_REFERENCE_RE = re.compile(r'type(?:\[[^\]]*\])?\s*=\s*"([^"]+)"')
 TYPE_DEFINITION_RE = re.compile(r'^\s*type\s+"([^"]+)"', re.MULTILINE)

@@ -28,6 +28,7 @@
 
 local M = {}
 local TextUtils = require("core.text.engine.utils_core")
+local SystemCommands = require("core.process.engine.system_commands")
 
 
 
@@ -200,7 +201,7 @@ end
 --- @param desc table From one of the parsers.
 --- @return string
 function M.compile_command(desc)
-	local parts = { "xkbcli compile-keymap", "--layout " .. desc.layout }
+	local parts = { SystemCommands.path("xkbcli") .. " compile-keymap", "--layout " .. desc.layout }
 	if desc.variant and desc.variant ~= "" then parts[#parts + 1] = "--variant " .. desc.variant end
 	if desc.options and desc.options ~= "" then parts[#parts + 1] = "--options " .. desc.options end
 	return table.concat(parts, " ") .. " 2>/dev/null"

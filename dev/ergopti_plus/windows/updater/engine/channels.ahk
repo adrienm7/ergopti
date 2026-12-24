@@ -275,8 +275,14 @@ _UpdateChannels_IsPublishTime(Value) {
 ; an Array of Map("tag", Tag, "published_at", Time). The installed build's time
 ; is that of the first listed release of the same version; a build that is not
 ; listed (older than the list, or a source checkout), or listed without a valid
-; time, predates the list.
-UpdateChannels_NewerElsewhere(Releases, Selected, Installed) {
+; time, predates the list. With Carries, a channel's latest release is its newest
+; one that holds this platform's files (UpdateChannels_PickLatestWith's rule),
+; so a channel whose newest release was published for another OS only names the
+; release this driver could install, or is left out.
+; @param Carries {Func} Optional, called as (Index), true when that release holds the platform's files.
+UpdateChannels_NewerElsewhere(Releases, Selected, Installed, Carries := 0) {
+	if !(Carries is Integer && Carries == 0) && !HasMethod(Carries)
+		throw ValueError("UpdateChannels_NewerElsewhere needs a Carries predicate or none")
 	Found := []
 	if !(Releases is Array) || !UpdateChannels_IsKnown(Selected)
 		return Found
@@ -300,7 +306,13 @@ UpdateChannels_NewerElsewhere(Releases, Selected, Installed) {
 		Id := Channel["id"]
 		if (Channel["rank"] <= ViewRank)
 			continue
-		Index := _UpdateChannels_PickHighest(Tags, Id, true)
+		Refused := Map()
+		loop {
+			Index := _UpdateChannels_PickHighest(Tags, Id, true, Refused)
+			if !Index || !HasMethod(Carries) || (Carries(Index) == true)
+				break
+			Refused[Index] := true
+		}
 		if !Index
 			continue
 		At := Releases[Index].Get("published_at", "")

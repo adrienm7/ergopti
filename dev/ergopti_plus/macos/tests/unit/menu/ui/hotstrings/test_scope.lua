@@ -85,7 +85,7 @@ local function corpus_path(name)
 	end
 	local shipped = require("layouts.engine.registry.registry").shipped_extension_root({
 		settings = { ergopti_family = "ergopti" },
-		bundled_dir = Paths.shared("../../layouts/registry/"),
+		bundled_dir = Paths.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"),
 		exists = function(path)
 			local file = io.open(path, "rb")
 			if file then file:close() end
@@ -142,7 +142,7 @@ local function fake_keymap(controls)
 	local lua_sections = { dynamichotstrings = { { name = "datefr" } } }
 	local km = { DELAY_KEY_TO_CATEGORY = { autocorrection = "autocorrection", rolls = "rolls" },
 		delays = {}, chosen = {}, previews = {}, reloads = {}, repeat_enabled = false, base = 0.9, trigger = "§",
-		idle_reset = 5, cascade = 2, click_resets = false, arrow_resets = false, shortcut_resets = false, tap_hold_resets = false,
+		idle_reset = 5, cascade = 2, reminder = "strict", click_resets = false, arrow_resets = false, shortcut_resets = false, tap_hold_resets = false,
 		backspace_restore = false, backspace_restore_window = 2000, projected = {} }
 	km.get_terminator_defs = Terminators.get_terminator_defs
 	km.is_terminator_enabled = Terminators.is_terminator_enabled
@@ -232,6 +232,8 @@ local function fake_keymap(controls)
 	function km.set_idle_reset_seconds(value) km.idle_reset = value; return true end
 	function km.get_cascade_max_arrows() return km.cascade end
 	function km.set_cascade_max_arrows(value) km.cascade = value; return true end
+	function km.get_reminder_mode() return km.reminder end
+	function km.set_reminder_mode(value) km.reminder = value; return true end
 	function km.is_click_resets_word_enabled() return km.click_resets end
 	function km.set_click_resets_word(value) km.click_resets = value; return true end
 	function km.is_backspace_restore_enabled() return km.backspace_restore end
@@ -259,6 +261,10 @@ local function fake_keymap(controls)
 	end
 	function km.set_dictionary_settings(settings)
 		km.dictionary_settings = settings
+		return true
+	end
+	function km.set_typography_settings(settings)
+		km.typography_settings = settings
 		return true
 	end
 	local SETTERS = { colored = "set_preview_colored_tooltips", glyphs = "set_preview_category_glyphs",
@@ -497,24 +503,24 @@ helpers.describe("macOS hotstrings scope", function()
 	end)
 
 	helpers.it("resets the typed languages and disabled entries, publishes them and reloads the group they free", function()
-		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\ntyped_languages = ["en"]\n'
+		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\ntyped_languages = ["fr"]\n'
 			.. 'typed_languages_apps = { "com.apple.Notes" = ["de"] }\ndisabled_entries = ["autocorrection/acronyms_tech/xq"]')
 		local f = fixture({ config = config })
-		f.state.typed_languages, f.state.typed_languages_apps = { "en" }, { ["com.apple.Notes"] = { "de" } }
+		f.state.typed_languages, f.state.typed_languages_apps = { "fr" }, { ["com.apple.Notes"] = { "de" } }
 		f.state.disabled_entries = { "autocorrection/acronyms_tech/xq" }
 		local function reloaded() return table.concat(f.km.reloads, ","):find("autocorrection", 1, true) ~= nil end
 		helpers.assert_eq(f.owner.apply("recommended"), true)
-		helpers.assert_eq(f.km.language_settings, { typed_languages = {}, typed_languages_apps = {}, disabled_entries = {},
-			disabled_apps = {} })
+		helpers.assert_eq(f.km.language_settings, { typed_languages = { "en" }, typed_languages_apps = {}, disabled_entries = {},
+			disabled_apps = {}, personal_only_apps = {} })
 		helpers.assert_true(reloaded(), "the running group that held the re-enabled entry loads again")
 		f.km.reloads = {}
 		helpers.assert_eq(f.owner.revert(), true)
 		helpers.assert_true(reloaded(), "the revert loads the group again without the entry")
 		-- The configuration never listed hotstring-free applications, which reads
 		-- as none: the revert publishes that empty list with the other leaves.
-		helpers.assert_eq(f.km.language_settings, { typed_languages = { "en" },
+		helpers.assert_eq(f.km.language_settings, { typed_languages = { "fr" },
 			typed_languages_apps = { ["com.apple.Notes"] = { "de" } }, disabled_entries = { "autocorrection/acronyms_tech/xq" },
-			disabled_apps = {} })
+			disabled_apps = {}, personal_only_apps = {} })
 		helpers.assert_eq(f.files.config, config)
 	end)
 
@@ -531,6 +537,20 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.owner.revert(), true)
 		helpers.assert_eq(f.km.dictionary_settings, { autocorrect = true, completion = true,
 			languages = { "en", "fr" }, disabled_apps = { "com.apple.Notes" } }, "the revert publishes the user's leaves again")
+		helpers.assert_eq(f.files.config, config)
+	end)
+
+	helpers.it("resets the typography leaves and publishes them as one", function()
+		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\n'
+			.. 'typography = { active = true, quotes = false, language = "en" }')
+		local f = fixture({ config = config })
+		f.state.typography_active, f.state.typography_quotes, f.state.typography_language = true, false, "en"
+		helpers.assert_eq(f.owner.apply("recommended"), true)
+		helpers.assert_eq(f.km.typography_settings, { active = false, apostrophe = true, quotes = true, spaces = true,
+			ellipsis = true, dashes = true, language = "fr" }, "the layer runs the recommended leaves")
+		helpers.assert_eq(f.owner.revert(), true)
+		helpers.assert_eq({ f.km.typography_settings.active, f.km.typography_settings.quotes,
+			f.km.typography_settings.language }, { true, false, "en" }, "the revert publishes the user's leaves again")
 		helpers.assert_eq(f.files.config, config)
 	end)
 
@@ -558,6 +578,7 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.km.base, 0.75)
 		helpers.assert_eq(f.km.idle_reset, 3, "restore applies the recommended idle reset")
 		helpers.assert_eq(f.km.cascade, 3, "restore applies the recommended cascade arrow count (3)")
+		helpers.assert_eq(f.km.reminder, "off", "restore applies the recommended reminder mode")
 		helpers.assert_eq(f.km.click_resets, true, "restore applies the recommended click reset")
 		helpers.assert_eq(f.km.backspace_restore, true, "restore applies the recommended Backspace undo")
 		helpers.assert_eq(f.km.backspace_restore_window, 500, "restore applies the recommended Backspace undo window")
@@ -724,6 +745,7 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.km.repeat_enabled, false)
 		helpers.assert_eq(f.km.idle_reset, 5, "revert restores the idle reset")
 		helpers.assert_eq(f.km.cascade, 2, "revert restores the cascade arrow count")
+		helpers.assert_eq(f.km.reminder, "strict", "revert restores the reminder mode")
 		helpers.assert_eq(f.km.click_resets, false, "revert restores the click reset")
 		helpers.assert_eq(f.km.backspace_restore, false, "revert restores the Backspace undo")
 		helpers.assert_eq(f.km.backspace_restore_window, 2000, "revert restores the Backspace undo window")

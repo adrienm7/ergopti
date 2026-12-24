@@ -1,6 +1,6 @@
 --- _shared/tests/lua/layouts/composer_contract.lua
 
---- Exercises a driver's composer operations (docs/design/layout-composer.md) with the
+--- Exercises a driver's composer operations (packages/layout/editor/docs/layout-composer.md) with the
 --- shared composer corpus: what the page may save, the record entry, the
 --- stored declaration, the sources sent to the page, the removal, and the
 --- messages of the layout manager bridge. An Ergopti layout source saved in
@@ -387,6 +387,53 @@ return function(helpers, Json, ports)
 			end
 		end)
 
+		-- The per-platform install rows of the tray moved to the layout manager
+		-- (maintainer decision, 2026-12-20): the host declares which layouts it can
+		-- install for all users or add to the input sources, and the bridge runs
+		-- neither for a layout outside that declaration.
+		helpers.it("runs a declared action only for the layouts the host declares (layout-manager-consolidation)", function()
+			local ManagerBridge = require("layouts.engine.manager_bridge")
+			local calls, pushed = {}, {}
+			local snapshot = {
+				platform = ports.platform,
+				index = { layouts = { { id = "ergol" }, { id = "bepo" } } },
+				installed = { ergol = { id = "ergol" }, bepo = { id = "bepo" } },
+				capabilities = {
+					install_system = { scope = "none", reason = "layout_manager.reason_system_install_linux" },
+					add_source = { scope = "listed", ids = { "ergol" }, reason = "layout_manager.reason_add_source_linux" },
+				},
+			}
+			local controller = ManagerBridge.new({
+				registry = {
+					snapshot = function() return snapshot end,
+					refresh = function(done) done() end,
+					add_source = function(id, done) calls[#calls + 1] = id; done(true, { id = id, enabled = true }) end,
+				},
+				push = function(name, payload) pushed[#pushed + 1] = { name = name, payload = payload } end,
+				strings = function() return {} end,
+				open_url = function() end,
+				close = function() end,
+				log = function() end,
+			})
+			helpers.assert_eq(ManagerBridge.page_state(snapshot, nil).capabilities, snapshot.capabilities,
+				"the page receives the host's declaration")
+			helpers.assert_true(controller.on_message({ action = "add_source", id = "ergol" }))
+			helpers.assert_eq(calls, { "ergol" }, "a declared layout reaches the registry")
+			helpers.assert_true(not controller.on_message({ action = "add_source", id = "bepo" }),
+				"a layout outside the declaration is refused")
+			helpers.assert_true(not controller.on_message({ action = "install_system", id = "ergol" }),
+				"an action the host declares for no layout is refused")
+			helpers.assert_eq(#calls, 1)
+			local result
+			for _, item in ipairs(pushed) do
+				if item.name == "updateState" and item.payload.result then result = item.payload.result end
+			end
+			helpers.assert_eq(result.action, "add_source")
+			helpers.assert_true(result.ok)
+			helpers.assert_true(ManagerBridge.capability_covers({ scope = "all" }, "x"))
+			helpers.assert_true(not ManagerBridge.capability_covers({ scope = "listed" }, "x"), "a list without ids covers nothing")
+		end)
+
 		helpers.it("routes the editor window's composer messages and pushes their results (layout-composer)", function()
 			local ManagerBridge = require("layouts.engine.manager_bridge")
 			local registry, deps = fresh()
@@ -429,6 +476,104 @@ return function(helpers, Json, ports)
 			local limited = ManagerBridge.new({ registry = plain, push = function() end, strings = function() return {} end,
 				open_url = function() end, close = function() end, log = function() end })
 			helpers.assert_true(not limited.on_message({ action = "composer_open" }), "a registry without a composer refuses")
+		end)
+	end)
+
+	-- (saved-layout-picker) A layout saved from the layout editor is listed by
+	-- the « Layout to emulate » picker under its own name the next time it opens,
+	-- and emulated from there (2026-12-21: « Ma disposition (d'après Ergopti) »
+	-- was saved, then missing from the picker).
+	helpers.describe("saved layout sources (" .. ports.name .. "): the emulation picker lists them", function()
+		local FOLDER = ports.config_dir .. "layout_sources/"
+		local COMPILED = FOLDER .. "source_fixture.compiled.json"
+
+		--- A manager whose folder listing reads its in-memory disk.
+		local function with_listing()
+			local registry, deps, state = fresh()
+			deps.read_bounded = function(path, max_bytes)
+				local text = state.files[path]
+				if text == nil then return nil, "absent" end
+				if #text > max_bytes then return nil, "too_large" end
+				return text, "ok"
+			end
+			deps.list_names = function(dir)
+				local names, any = {}, false
+				for path in pairs(state.files) do
+					local name = path:sub(1, #dir) == dir and path:sub(#dir + 1) or nil
+					if name and not name:find("/", 1, true) then names[#names + 1] = name; any = true end
+				end
+				if not any then return nil, nil end
+				table.sort(names)
+				return names, nil
+			end
+			return registry, deps, state
+		end
+
+		local function save(registry, deps, filename, text, compiled)
+			local result
+			registry.source_save({ filename = filename, text = text, compiled = compiled },
+				function(ok, code, detail) result = { ok = ok, code = code, detail = detail } end, deps)
+			return result
+		end
+
+		helpers.it("lists a source saved with its compiled form under its title, once however often it is saved", function()
+			local registry, deps, state = with_listing()
+			helpers.assert_eq(#registry.saved_sources(deps), 0, "no folder yet: nothing saved, no error")
+			local compiled = { keylayout = SOURCE_KEYLAYOUT, emulation = EMULATION }
+			for _ = 1, 2 do
+				local result = save(registry, deps, "source_fixture.toml", SOURCE, compiled)
+				helpers.assert_true(result.ok, tostring(result.code) .. " " .. tostring(result.detail))
+			end
+			helpers.assert_true(state.files[COMPILED] ~= nil, "the compiled form is kept beside the source")
+			local entries = registry.saved_sources(deps)
+			helpers.assert_eq(#entries, 1, "saving twice under one title lists it once")
+			helpers.assert_eq(entries[1].name, "Source Fixture", "named by its title, not its file")
+			helpers.assert_eq(entries[1].file, "source_fixture.toml")
+			helpers.assert_true(entries[1].emulable, "it can be emulated")
+			helpers.assert_true(not entries[1].composed, "not the emulated layout yet")
+		end)
+
+		helpers.it("emulates a saved source through the composer's slot", function()
+			local registry, deps, state = with_listing()
+			save(registry, deps, "source_fixture.toml", SOURCE, { keylayout = SOURCE_KEYLAYOUT, emulation = EMULATION })
+			local result
+			helpers.assert_true(registry.emulate_saved_source("source_fixture.toml", function(ok, code, detail, id)
+				result = { ok = ok, code = code, detail = detail, id = id }
+			end, deps))
+			helpers.assert_true(result.ok, tostring(result.code) .. " " .. tostring(result.detail))
+			helpers.assert_eq(result.id, "composed", "the composed layout is the one to choose")
+			helpers.assert_eq(state.files[SOURCE_PATH], SOURCE, "the composer's slot holds the saved source")
+			helpers.assert_eq(state.files[EMULATION_PATH], EMULATION, "and its emulation table")
+			helpers.assert_true(registry.saved_sources(deps)[1].composed, "the picker can tick it as the one in force")
+			local refused
+			registry.emulate_saved_source("../escape.toml", function(ok) refused = ok end, deps)
+			helpers.assert_eq(refused, false, "a name the folder does not list is refused")
+		end)
+
+		helpers.it("greys a source its driver cannot emulate, or saved without its compiled form, never omits it", function()
+			local registry, deps, state = with_listing()
+			helpers.assert_true(save(registry, deps, "source_fixture.toml", SOURCE, { refused = true }).ok)
+			local entries = registry.saved_sources(deps)
+			helpers.assert_eq(#entries, 1)
+			helpers.assert_eq(entries[1].reason, "refused")
+			helpers.assert_true(not entries[1].emulable)
+			local refused
+			registry.emulate_saved_source("source_fixture.toml", function(ok) refused = ok end, deps)
+			helpers.assert_eq(refused, false, "a refused source is never emulated")
+			-- A save without the compiled form drops the older one: it belonged to another text.
+			helpers.assert_true(save(registry, deps, "source_fixture.toml", SOURCE, nil).ok)
+			helpers.assert_nil(state.files[COMPILED], "the stale compiled form is removed")
+			helpers.assert_eq(registry.saved_sources(deps)[1].reason, "not_compiled")
+			state.files[FOLDER .. "broken.toml"] = "format = "
+			entries = registry.saved_sources(deps)
+			helpers.assert_eq(#entries, 2, "an unreadable source is listed too")
+			for _, entry in ipairs(entries) do
+				if entry.file == "broken.toml" then helpers.assert_eq(entry.reason, "unreadable") end
+			end
+			local invalid = save(registry, deps, "source_fixture.toml", SOURCE, { refused = true, keylayout = "x" })
+			helpers.assert_eq(invalid.ok, false, "a compiled form is refused alone or text alone")
+			invalid = save(registry, deps, "layers.toml", "[_meta]\n", { refused = true })
+			helpers.assert_eq(invalid.ok, false, "only a layout source carries a compiled form")
 		end)
 	end)
 end

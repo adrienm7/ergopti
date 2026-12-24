@@ -28,14 +28,15 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "gestures.pointer_warp"
 
 --- The notice teleport shows when there is no other monitor to go to.
 M.NO_OTHER_MONITOR_KEY = "shortcuts.no_other_monitor"
 
-M.MONITORS_COMMAND = "xrandr --listactivemonitors 2>/dev/null"
-M.LOCATION_COMMAND = "xdotool getmouselocation --shell 2>/dev/null"
+M.MONITORS_COMMAND = "@{xrandr} --listactivemonitors 2>/dev/null"
+M.LOCATION_COMMAND = "@{xdotool} getmouselocation --shell 2>/dev/null"
 
 
 
@@ -144,12 +145,12 @@ function M.read_state(action)
 		Logger.error(LOG, "%s: a Wayland session lets no program move the pointer.", action)
 		return nil
 	end
-	local monitors = M.parse_monitors(ShellRunner.exec(M.MONITORS_COMMAND))
+	local monitors = M.parse_monitors(ShellRunner.exec(SystemCommands.fill(M.MONITORS_COMMAND)))
 	if #monitors == 0 then
 		Logger.error(LOG, "%s: RandR listed no active monitor (is xrandr installed?).", action)
 		return nil
 	end
-	local x, y = M.parse_location(ShellRunner.exec(M.LOCATION_COMMAND))
+	local x, y = M.parse_location(ShellRunner.exec(SystemCommands.fill(M.LOCATION_COMMAND)))
 	if not x then
 		Logger.error(LOG, "%s: the pointer position could not be read (is xdotool installed?).", action)
 		return nil
@@ -160,7 +161,7 @@ end
 --- The move command for a target.
 --- @return string
 function M.move_command(x, y)
-	return string.format("xdotool mousemove %d %d", x, y)
+	return string.format(SystemCommands.path("xdotool") .. " mousemove %d %d", x, y)
 end
 
 --- center_mouse: the centre of the monitor under the pointer.

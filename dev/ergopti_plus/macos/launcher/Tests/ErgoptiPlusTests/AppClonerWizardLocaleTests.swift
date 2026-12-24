@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/AppClonerWizardLocaleTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/AppClonerWizardLocaleTests.swift
 //
 // Executes the shipped AppleScript first-picker construction against AppKit.
 // A bounded owned timer observes the visible panel and cancels only that panel.
@@ -15,8 +15,8 @@ final class AppClonerWizardLocaleTests: XCTestCase {
 
 	private static var payloadURL: URL {
 		var root = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { root.deleteLastPathComponent() }
-		return root.appendingPathComponent("static/ergopti_plus")
+		for _ in 0..<8 { root.deleteLastPathComponent() }
+		return root.appendingPathComponent("apps/ergoptia/src")
 	}
 
 	private func observePicker(locale: String, oldFrenchMutant: Bool = false) throws -> [String: String] {

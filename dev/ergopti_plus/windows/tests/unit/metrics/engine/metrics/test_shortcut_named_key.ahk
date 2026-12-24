@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_shortcut_named_key.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_shortcut_named_key.ahk
 
 ; ==============================================================================
 ; MODULE: Ordinary Shortcut Named-Key Translation Test

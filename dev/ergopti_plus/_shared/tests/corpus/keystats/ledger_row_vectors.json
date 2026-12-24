@@ -1,0 +1,513 @@
+{
+	"_description": "Ledger row segmentation and keystroke metadata vectors. The macOS and Linux suites replay them on _shared/metrics/engine/journal/row_format.lua, the Windows suite on its AHK mirror (windows/metrics/engine/journal/row_format.ahk). A run is either text, one key per character, or one token; gap_ms is the silence before each of its keys and context the typing context. rows lists how many keys each row holds. In dated, at is the local time of the key and dates the timestamp of each row.",
+	"format_version": 2,
+	"segment": [
+		{
+			"name": "one line closes on Enter",
+			"runs": [
+				{
+					"text": "hello world",
+					"gap_ms": 120,
+					"context": "A"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 90,
+					"context": "A"
+				}
+			],
+			"rows": [12]
+		},
+		{
+			"name": "spaces and punctuation do not close a row",
+			"runs": [
+				{
+					"text": "a. b? c! d",
+					"gap_ms": 120,
+					"context": "A"
+				}
+			],
+			"rows": [10]
+		},
+		{
+			"name": "a Backspace does not close a row",
+			"runs": [
+				{
+					"text": "ab",
+					"gap_ms": 120,
+					"context": "A"
+				},
+				{
+					"token": "[BS]",
+					"gap_ms": 80,
+					"context": "A"
+				},
+				{
+					"text": "c",
+					"gap_ms": 120,
+					"context": "A"
+				}
+			],
+			"rows": [4]
+		},
+		{
+			"name": "navigation closes the row it ends",
+			"runs": [
+				{
+					"text": "ab",
+					"gap_ms": 120,
+					"context": "A"
+				},
+				{
+					"token": "[LEFT]",
+					"gap_ms": 80,
+					"context": "A"
+				},
+				{
+					"text": "x",
+					"gap_ms": 120,
+					"context": "A"
+				},
+				{
+					"token": "[TAB]",
+					"gap_ms": 80,
+					"context": "A"
+				},
+				{
+					"token": "[ESC]",
+					"gap_ms": 80,
+					"context": "A"
+				}
+			],
+			"rows": [3, 2, 1]
+		},
+		{
+			"name": "a silence of exactly the idle cut opens a new row",
+			"runs": [
+				{
+					"text": "ab",
+					"gap_ms": 120,
+					"context": "A"
+				},
+				{
+					"text": "c",
+					"gap_ms": 5000,
+					"context": "A"
+				},
+				{
+					"text": "d",
+					"gap_ms": 4999,
+					"context": "A"
+				}
+			],
+			"rows": [2, 2]
+		},
+		{
+			"name": "a silence just under the cut keeps the row",
+			"runs": [
+				{
+					"text": "ab",
+					"gap_ms": 120,
+					"context": "A"
+				},
+				{
+					"text": "c",
+					"gap_ms": 4999,
+					"context": "A"
+				}
+			],
+			"rows": [3]
+		},
+		{
+			"name": "a context change opens a new row",
+			"runs": [
+				{
+					"text": "ab",
+					"gap_ms": 100,
+					"context": "A"
+				},
+				{
+					"text": "cd",
+					"gap_ms": 100,
+					"context": "B"
+				},
+				{
+					"text": "e",
+					"gap_ms": 100,
+					"context": "A"
+				}
+			],
+			"rows": [2, 2, 1]
+		},
+		{
+			"name": "a full row closes at max_events",
+			"runs": [
+				{
+					"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+					"gap_ms": 120,
+					"context": "A"
+				}
+			],
+			"rows": [256, 256, 88]
+		},
+		{
+			"name": "a first key after a long silence opens one row",
+			"runs": [
+				{
+					"text": "a",
+					"gap_ms": 90000,
+					"context": "A"
+				},
+				{
+					"text": "b",
+					"gap_ms": 100,
+					"context": "A"
+				}
+			],
+			"rows": [2]
+		},
+		{
+			"name": "a paragraph makes one row a line",
+			"runs": [
+				{
+					"text": "le renard brun saute par dessus le chien paresseux encore..",
+					"gap_ms": 140,
+					"context": "A"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 300,
+					"context": "A"
+				},
+				{
+					"text": "le renard brun saute par dessus le chien paresseux encore..",
+					"gap_ms": 140,
+					"context": "A"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 300,
+					"context": "A"
+				},
+				{
+					"text": "le renard brun saute par dessus le chien paresseux encore..",
+					"gap_ms": 140,
+					"context": "A"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 300,
+					"context": "A"
+				},
+				{
+					"text": "le renard brun saute par dessus le chien paresseux encore..",
+					"gap_ms": 140,
+					"context": "A"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 300,
+					"context": "A"
+				},
+				{
+					"text": "le renard brun saute par dessus le chien paresseux encore..",
+					"gap_ms": 140,
+					"context": "A"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 300,
+					"context": "A"
+				},
+				{
+					"text": "le renard brun saute par dessus le chien paresseux encore..",
+					"gap_ms": 140,
+					"context": "A"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 300,
+					"context": "A"
+				},
+				{
+					"text": "le renard brun saute par dessus le chien paresseux encore..",
+					"gap_ms": 140,
+					"context": "A"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 300,
+					"context": "A"
+				},
+				{
+					"text": "le renard brun saute par dessus le chien paresseux encore..",
+					"gap_ms": 140,
+					"context": "A"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 300,
+					"context": "A"
+				}
+			],
+			"rows": [60, 60, 60, 60, 60, 60, 60, 60]
+		}
+	],
+	"dated": [
+		{
+			"name": "a row typed just before midnight stays on its day, however late it is written",
+			"runs": [
+				{
+					"token": "a",
+					"gap_ms": 0,
+					"context": "A",
+					"at": "2026-12-21 23:59:57.900"
+				},
+				{
+					"token": "b",
+					"gap_ms": 200,
+					"context": "A",
+					"at": "2026-12-21 23:59:58.100"
+				}
+			],
+			"rows": [2],
+			"dates": ["2026-12-21 23:59:57.900"]
+		},
+		{
+			"name": "a key of the next day opens a new row",
+			"runs": [
+				{
+					"token": "a",
+					"gap_ms": 0,
+					"context": "A",
+					"at": "2026-12-21 23:59:59.800"
+				},
+				{
+					"token": "b",
+					"gap_ms": 150,
+					"context": "A",
+					"at": "2026-12-21 23:59:59.950"
+				},
+				{
+					"token": "c",
+					"gap_ms": 150,
+					"context": "A",
+					"at": "2026-12-22 00:00:00.100"
+				},
+				{
+					"token": "d",
+					"gap_ms": 150,
+					"context": "A",
+					"at": "2026-12-22 00:00:00.250"
+				}
+			],
+			"rows": [2, 2],
+			"dates": ["2026-12-21 23:59:59.800", "2026-12-22 00:00:00.100"]
+		},
+		{
+			"name": "a row is dated by its first key, not by the marker that closes it",
+			"runs": [
+				{
+					"token": "a",
+					"gap_ms": 0,
+					"context": "A",
+					"at": "2026-12-21 14:00:00.000"
+				},
+				{
+					"token": "b",
+					"gap_ms": 4000,
+					"context": "A",
+					"at": "2026-12-21 14:00:04.000"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 4000,
+					"context": "A",
+					"at": "2026-12-21 14:00:08.000"
+				},
+				{
+					"token": "c",
+					"gap_ms": 100,
+					"context": "A",
+					"at": "2026-12-21 14:00:08.100"
+				}
+			],
+			"rows": [3, 1],
+			"dates": ["2026-12-21 14:00:00.000", "2026-12-21 14:00:08.100"]
+		},
+		{
+			"name": "a clock set back to the day before opens a new row",
+			"runs": [
+				{
+					"token": "a",
+					"gap_ms": 0,
+					"context": "A",
+					"at": "2026-12-22 00:00:01.000"
+				},
+				{
+					"token": "b",
+					"gap_ms": 100,
+					"context": "A",
+					"at": "2026-12-21 23:00:01.100"
+				}
+			],
+			"rows": [1, 1],
+			"dates": ["2026-12-22 00:00:01.000", "2026-12-21 23:00:01.100"]
+		}
+	],
+	"tokens": [
+		{
+			"raw": "\n",
+			"token": "[ENTER]"
+		},
+		{
+			"raw": "\r",
+			"token": "[ENTER]"
+		},
+		{
+			"raw": "\t",
+			"token": "[TAB]"
+		},
+		{
+			"raw": "a",
+			"token": "a"
+		},
+		{
+			"raw": "[BS]",
+			"token": "[BS]"
+		},
+		{
+			"raw": "[ENTER]",
+			"token": "[ENTER]"
+		}
+	],
+	"meta": [
+		{
+			"name": "a typed key keeps its codes only",
+			"in": {
+				"s": false,
+				"st": "none",
+				"c": false,
+				"ss": "none",
+				"r": "h",
+				"m": "",
+				"d": 120,
+				"dk": false,
+				"cp": false,
+				"kc": 4
+			},
+			"out": {
+				"kc": 4
+			}
+		},
+		{
+			"name": "a synthetic key keeps s and st",
+			"in": {
+				"s": true,
+				"st": "hotstring",
+				"c": false,
+				"ss": "none",
+				"r": "é",
+				"m": "",
+				"d": 0,
+				"dk": false,
+				"cp": false
+			},
+			"out": {
+				"s": 1,
+				"st": "hotstring"
+			}
+		},
+		{
+			"name": "the Windows shape is already compact",
+			"in": {
+				"kc": 65,
+				"sk": 30,
+				"s": 1,
+				"st": "llm"
+			},
+			"out": {
+				"kc": 65,
+				"sk": 30,
+				"s": 1,
+				"st": "llm"
+			}
+		},
+		{
+			"name": "a Backspace that erased nothing keeps erase",
+			"in": {
+				"kc": 8,
+				"sk": 14,
+				"erase": 0
+			},
+			"out": {
+				"kc": 8,
+				"sk": 14,
+				"erase": 0
+			}
+		},
+		{
+			"name": "a negative or fractional code is not a code",
+			"in": {
+				"kc": -1,
+				"sk": 1.5,
+				"s": 0
+			},
+			"out": {}
+		},
+		{
+			"name": "macOS key code 0 is the A key",
+			"in": {
+				"kc": 0,
+				"s": false
+			},
+			"out": {
+				"kc": 0
+			}
+		}
+	],
+	"bytes": {
+		"name": "a typed line with a correction and a hotstring",
+		"runs": [
+			{
+				"text": "le renard brun saute par dessus le chien paresseux encore..",
+				"delay": 140,
+				"meta": {
+					"kc": 65,
+					"sk": 30
+				}
+			},
+			{
+				"token": "[ENTER]",
+				"delay": 300,
+				"meta": {
+					"kc": 13,
+					"sk": 28
+				}
+			},
+			{
+				"token": "[BS]",
+				"delay": 160,
+				"meta": {
+					"kc": 8,
+					"sk": 14
+				}
+			},
+			{
+				"token": "é",
+				"delay": 0,
+				"meta": {
+					"s": true,
+					"st": "hotstring",
+					"c": false,
+					"ss": "none",
+					"r": "é",
+					"m": "",
+					"d": 0,
+					"dk": false,
+					"cp": false
+				}
+			}
+		]
+	}
+}

@@ -12,11 +12,31 @@
 
 #Requires AutoHotkey v2.0
 
+; How long a released reader still holds the lock: long enough for the owner to be
+; already waiting for it, whatever the bound is.
+global _CRWT_LINGER_MS := 70
+
 _CRWT_Done(State, Code, Output, ErrorText) {
 	State.Calls += 1, State.Code := Code, State.Output := Output, State.ErrorText := ErrorText
 }
 
-; Starts the known reader and returns once it holds the lock for HoldMs.
+; Tells a reader to let go; it closes the lock HoldMs later.
+_CRWT_Release(Reader) {
+	if IsObject(Reader) && !FileExist(Reader.Root . "\release")
+		FileAppend("", Reader.Root . "\release")
+}
+
+; Gives the owner a bound no load can reach while a passing reader lets go: what
+; is tested is that the owner waits for the reader, not that both keep time.
+_CRWT_WithPatience(Body) {
+	global CB_PASTE_READER_WAIT_MS, TEST_NATIVE_SETTLE_TIMEOUT_MS
+	Saved := CB_PASTE_READER_WAIT_MS
+	CB_PASTE_READER_WAIT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
+	try return Body.Call()
+	finally CB_PASTE_READER_WAIT_MS := Saved
+}
+
+; Starts the known reader and returns once it holds the lock.
 _CRWT_StartReader(HoldMs) {
 	global _DriverDir, TEST_NATIVE_SETTLE_TIMEOUT_MS
 	static Serial := 0
@@ -43,6 +63,7 @@ _CRWT_FinishReader(Reader) {
 	global TEST_NATIVE_SETTLE_TIMEOUT_MS
 	if !IsObject(Reader)
 		return
+	_CRWT_Release(Reader)
 	Started := A_TickCount
 	while Reader.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 		_SR_TreePoll()
@@ -66,7 +87,7 @@ _CRWT_RequireIdleOwner() {
 _CRWT_Settle() {
 	Started := A_TickCount
 	while (CBClipboardOwner.active.Count || CBClipboardOwner.paste_transaction
-			|| CBClipboardOwner.restore_debt is Map) && TickElapsed(Started) < 3000 {
+			|| CBClipboardOwner.restore_debt is Map) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 		if CBClipboardOwner.restore_debt is Map
 			CB_RetryRestoreDebt()
 		Sleep(10)
@@ -107,12 +128,12 @@ _CRWT_PublicationOutwaitsReader() {
 	Reader := 0, Sequence := 0, Published := false, Captured := 0
 	try {
 		AssertTrue(CB_SavePlainSnapshot(Token, &Captured), "the real snapshot must bind the current generation")
-		HoldMs := CB_PASTE_READER_WAIT_MS * 7 // 10
-		Reader := _CRWT_StartReader(HoldMs)
+		Reader := _CRWT_StartReader(_CRWT_LINGER_MS)
 		AssertEqual(Reader.Hwnd, DllCall("User32\GetOpenClipboardWindow", "Ptr"),
 			"the known reader must still hold the lock when the publication starts")
-		Published := CB_WritePlainSnapshot(Captured, Payload, &Sequence)
-		AssertTrue(Published, "a reader shorter than CB_PASTE_READER_WAIT_MS must not refuse the paste publication")
+		_CRWT_Release(Reader)
+		Published := _CRWT_WithPatience(() => CB_WritePlainSnapshot(Captured, Payload, &Sequence))
+		AssertTrue(Published, "a reader that lets go within the bound must not refuse the paste publication")
 		AssertTrue(Sequence > 0, "the outwaited publication must still authenticate its own sequence")
 		Publication := _CRWT_ReadPublication()
 		AssertEqual(Payload, Publication.Text)
@@ -155,20 +176,20 @@ Test("Clipboard reader wait: the TextSend payload is marked transient (clipboard
 _CRWT_PublicationRefusesLongReader() {
 	global CB_PASTE_READER_WAIT_MS
 	_CRWT_RequireIdleOwner()
-	HoldMs := CB_PASTE_READER_WAIT_MS * 5
 	Token := CB_TryBeginPasteTransaction("clipboard_reader_wait_test")
 	AssertTrue(Token > 0, "the test must own the real paste transaction")
 	Reader := 0, Sequence := 0, Published := false, Captured := 0
 	try {
 		AssertTrue(CB_SavePlainSnapshot(Token, &Captured), "the real snapshot must bind the current generation")
-		Reader := _CRWT_StartReader(HoldMs)
+		Reader := _CRWT_StartReader(0)
 		Started := A_TickCount
 		Published := CB_WritePlainSnapshot(Captured, "ergopti long reader", &Sequence)
 		Elapsed := TickElapsed(Started)
 		AssertFalse(Published, "a reader holding past the bound must refuse the publication")
 		AssertEqual(0, Sequence)
-		AssertTrue(Elapsed >= CB_PASTE_READER_WAIT_MS && Elapsed < HoldMs - CB_PASTE_READER_WAIT_MS,
-			"the refusal must come after the bound and before the reader lets go (" . Elapsed . " ms)")
+		AssertTrue(Elapsed >= CB_PASTE_READER_WAIT_MS, "the refusal must come after the bound (" . Elapsed . " ms)")
+		AssertEqual(Reader.Hwnd, DllCall("User32\GetOpenClipboardWindow", "Ptr"),
+			"the refusal must come before the reader lets go")
 	} finally {
 		if Published && Sequence
 			CB_RestorePlainSnapshotEventually(Captured["saved"], Sequence, Token, "clipboard_reader_wait_test")
@@ -185,18 +206,18 @@ Test("Clipboard reader wait: a reader past the bound refuses the publication in 
 _CRWT_BusyProbeOutwaitsReader() {
 	global CB_PASTE_READER_WAIT_MS
 	_CRWT_RequireIdleOwner()
-	Reader := _CRWT_StartReader(CB_PASTE_READER_WAIT_MS * 7 // 10)
+	Reader := _CRWT_StartReader(_CRWT_LINGER_MS)
 	try {
 		AssertEqual(Reader.Hwnd, DllCall("User32\GetOpenClipboardWindow", "Ptr"),
 			"the known reader must still hold the lock when the probe starts")
-		AssertFalse(CB_IsBusy(), "a reader shorter than CB_PASTE_READER_WAIT_MS must not send SendInstant down the clipboard-free path")
+		_CRWT_Release(Reader)
+		AssertFalse(_CRWT_WithPatience(CB_IsBusy), "a reader that lets go within the bound must not send SendInstant down the clipboard-free path")
 	} finally _CRWT_FinishReader(Reader)
-	HoldMs := CB_PASTE_READER_WAIT_MS * 5
-	Reader := _CRWT_StartReader(HoldMs)
+	Reader := _CRWT_StartReader(0)
 	try {
-		Started := A_TickCount
 		AssertTrue(CB_IsBusy(), "a reader holding past the bound keeps the clipboard busy")
-		AssertTrue(TickElapsed(Started) < HoldMs - CB_PASTE_READER_WAIT_MS, "the probe must answer within its bound")
+		AssertEqual(Reader.Hwnd, DllCall("User32\GetOpenClipboardWindow", "Ptr"),
+			"the probe must answer before the reader lets go")
 	} finally _CRWT_FinishReader(Reader)
 }
 Test("Clipboard reader wait: the contention probe outwaits a passing reader (clipboard-reader-wait)",
@@ -238,6 +259,7 @@ _CRWT_FinishWokenReader(Reader) {
 	global TEST_NATIVE_SETTLE_TIMEOUT_MS
 	if !IsObject(Reader)
 		return
+	_CRWT_Release(Reader)
 	Started := A_TickCount
 	while Reader.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 		_SR_TreePoll()
@@ -268,14 +290,15 @@ _CRWT_PasteGateOutwaitsWokenReader() {
 	AssertFalse(Saved is String, "the test must snapshot the user's clipboard first")
 	Reader := 0
 	try {
-		Reader := _CRWT_StartWokenReader(Payload, CB_PASTE_READER_WAIT_MS * 7 // 10)
+		Reader := _CRWT_StartWokenReader(Payload, _CRWT_LINGER_MS)
 		Sequence := 0
 		AssertTrue(CB_WriteTextWithReceipt(Payload, &Sequence), "the payload publication must succeed")
 		_CRWT_AwaitWokenHold(Reader)
 		; This is the race: a Ctrl+V sent now meets the reader, and the target's
 		; single open fails, so the paste is lost.
 		AssertFalse(_CRWT_SingleOpen(), "the woken reader must hold the lock right after the write")
-		AssertTrue(CB_AwaitPasteReaders(), "a reader shorter than CB_PASTE_READER_WAIT_MS must not refuse the paste")
+		_CRWT_Release(Reader)
+		AssertTrue(_CRWT_WithPatience(CB_AwaitPasteReaders), "a reader that lets go within the bound must not refuse the paste")
 		AssertTrue(DllCall("User32\GetOpenClipboardWindow", "Ptr") != Reader.Hwnd,
 			"the paste chord must only follow the woken reader's close")
 		AssertTrue(_CRWT_SingleOpen(), "the target's single open must succeed once the gate returns")
@@ -292,20 +315,20 @@ Test("Clipboard reader wait: the paste chord outwaits a reader woken by the writ
 _CRWT_PasteGateRefusesLongWokenReader() {
 	global CB_PASTE_READER_WAIT_MS
 	_CRWT_RequireIdleOwner()
-	HoldMs := CB_PASTE_READER_WAIT_MS * 5
 	Payload := "ergopti long woken reader " . A_TickCount
 	Saved := CB_SaveAll()
 	AssertFalse(Saved is String, "the test must snapshot the user's clipboard first")
 	Reader := 0
 	try {
-		Reader := _CRWT_StartWokenReader(Payload, HoldMs)
+		Reader := _CRWT_StartWokenReader(Payload, 0)
 		AssertTrue(CB_WriteTextWithReceipt(Payload), "the payload publication must succeed")
 		_CRWT_AwaitWokenHold(Reader)
 		Started := A_TickCount
 		AssertFalse(CB_AwaitPasteReaders(), "a reader holding past the bound must refuse the paste chord")
 		Elapsed := TickElapsed(Started)
-		AssertTrue(Elapsed >= CB_PASTE_READER_WAIT_MS - 20 && Elapsed < HoldMs - CB_PASTE_READER_WAIT_MS,
-			"the refusal must come after the bound and before the reader lets go (" . Elapsed . " ms)")
+		AssertTrue(Elapsed >= CB_PASTE_READER_WAIT_MS - 20, "the refusal must come after the bound (" . Elapsed . " ms)")
+		AssertEqual(Reader.Hwnd, DllCall("User32\GetOpenClipboardWindow", "Ptr"),
+			"the refusal must come before the reader lets go")
 	} finally {
 		_CRWT_FinishWokenReader(Reader)
 		AssertTrue(CB_RestoreAll(Saved), "the user's clipboard must be restored")

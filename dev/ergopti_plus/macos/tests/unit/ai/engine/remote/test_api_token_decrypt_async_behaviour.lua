@@ -55,7 +55,7 @@ local function with_crypto_fixture(options, body)
 		resolve = function()
 			if options.helper_throws then error("helper resolution exploded") end
 			if options.helper_unavailable then return nil, "helper missing" end
-			return "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+			return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 		end,
 	}
 	package.loaded["core.events.timer_scheduler"] = {
@@ -264,7 +264,7 @@ helpers.describe("TokenCrypto async task ownership", function()
 			helpers.assert_eq(fixture.streaming, false,
 				"hs.task setInput closes stdin automatically only in the non-streaming form")
 			helpers.assert_eq(fixture.executable,
-				"/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus")
+				"/Applications/Ergoptia.app/Contents/MacOS/Ergoptia")
 			helpers.assert_eq(fixture.args[1], "--keychain-token-write")
 			helpers.assert_eq(fixture.args[2], "entry-a")
 			helpers.assert_eq(#fixture.args, 2,
@@ -471,7 +471,7 @@ local function with_real_remote_crypto_settlement(stop_mode, body)
 	local ok, err = xpcall(function()
 		helpers.load_with_stubs("core.events.timer_scheduler", { timer = timer_stub })
 		package.loaded["keyboard.adapters.karabiner.lease_helper"] = {
-			resolve = function() return "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus" end,
+			resolve = function() return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia" end,
 		}
 		package.loaded["core.process.adapters.shell_runner"] = {
 			spawn = function(_executable, _args, on_done)

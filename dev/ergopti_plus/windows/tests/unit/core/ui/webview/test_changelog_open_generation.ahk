@@ -17,7 +17,8 @@ _CWOC_Source(Root) {
 		"The shared native diagnostics source must expose its exact fixture footer.")
 	Source := SubStr(Source, 1, StrLen(Source) - StrLen(Footer))
 	Source := StrReplace(Source, "_EDOS_", "_CWOC_")
-	for Symbol in ["_Updater_NewRequestContext", "_Updater_StartObservedInstall", "WMPresentWindow"] {
+	for Symbol in ["_Updater_NewRequestContext", "_Updater_StartObservedInstall", "MinimumSystem_Refusal",
+		"WMPresentWindow"] {
 		Owner := _DriverProductionFileForSymbol(Symbol)
 		AssertTrue(Owner != "", "The changelog child requires its genuine whole owner: " . Symbol)
 		Source .= "#Include " . Owner . "`n"
@@ -56,7 +57,7 @@ _CWOC_Case(Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root], _CWOC_Done.Bind(State))
 		AssertTrue(Handle.start(), "The exact changelog opening component must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

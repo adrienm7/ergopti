@@ -27,10 +27,14 @@ end
 function M.register(helpers, shared)
 	local Json = require("core.text.engine.json")
 	local Emulation = require("layouts.engine.composer.keylayout_emulation")
+	local EmulationLevels = require("layouts.engine.composer.emulation_levels")
 
 	local keycodes = Json.decode(read_all(shared("layouts/data/mac_keycodes.json")))
 	local registry = Json.decode_lossless(read_all(shared("layouts/data/keycodes/physical_keys.json")))
-	local index = Json.decode(read_all(shared("../../layouts/registry/index.json")))
+	-- The registry folder sits at its manifest path below the checkout root,
+	-- three levels above the shared tree.
+	local registry_dir = require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
+	local index = Json.decode(read_all(shared(registry_dir .. "index.json")))
 	local rows = Emulation.row_map(registry, Json.is_null)
 	local by_scan = {}
 	for code, key in pairs(registry.keys) do
@@ -49,7 +53,7 @@ function M.register(helpers, shared)
 		if models[id] then return models[id] end
 		for _, entry in ipairs(index.layouts) do
 			if entry.id == id then
-				models[id] = Emulation.load(read_all(shared("../../layouts/registry/" .. entry.file)),
+				models[id] = Emulation.load(read_all(shared(registry_dir .. entry.file)),
 					keycodes, entry.keycode_convention)
 				return models[id]
 			end
@@ -143,6 +147,22 @@ function M.register(helpers, shared)
 			end
 		end)
 
+		helpers.it("(keyboard-map-levels) every character key of the layout is given on its first level", function()
+			local live = session("ergopti")
+			local levels = EmulationLevels.of(live)
+			local missing = {}
+			for code in ("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote "
+				.. "IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal"):gmatch("%S+") do
+				local cell = levels.base[code]
+				if cell == nil then missing[#missing + 1] = code end
+				helpers.assert_eq(type(cell) == "table" and cell.dead or cell, Emulation.legend(live, code), code)
+			end
+			helpers.assert_eq(table.concat(missing, " "), "", "a key the layout has must not look empty")
+			helpers.assert_eq(levels.base.Digit1 ~= nil and levels.shift.Digit1 ~= nil and levels.altgr.KeyQ ~= nil, true)
+			helpers.assert_nil(EmulationLevels.of(session("ergopti", { emulate_top_row = false })).base.KeyQ,
+				"a row switched off is the system layout's")
+		end)
+
 		helpers.it("(leh-001-emulated-legends) a legend is what the key types unshifted from rest", function()
 			local checked = 0
 			for _, case in ipairs({
@@ -170,6 +190,27 @@ function M.register(helpers, shared)
 			local off = session("ergopti", { emulate_top_row = false })
 			helpers.assert_eq(Emulation.legend(off, "KeyQ"), "", "a row switched off is the system layout's")
 			helpers.assert_true(Emulation.legend(session("ergopti"), "KeyQ") ~= "", "the top row is emulated")
+		end)
+
+		helpers.it("completes a dead key by the main key's rule, never the keypad's (keypad-composition)", function()
+			local doc = Json.decode(read_all(shared("tests/corpus/layouts/keypad_composition_vectors.json")))
+			local live = Emulation.new_session(Emulation.load(doc.layout, keycodes, doc.convention), rows)
+			Emulation.configure(live, { base = true, alt_gr = true, number_row = "native", edges = false,
+				layout = { emulate_number_row = false, emulate_top_row = true, emulate_home_row = true,
+					emulate_bottom_row = true } })
+			helpers.assert_true(#doc.vectors >= 3, "the corpus holds its vectors")
+			for _, vector in ipairs(doc.vectors) do
+				local _, pending = Emulation.decide(live, by_scan.SC01A, false, false, false, false, false, false)
+				helpers.assert_eq(pending, "", vector.id .. ": the dead key waits")
+				local decision, text = Emulation.decide(live, by_scan.SC002, false, false, false, false, false, false,
+					vector.native)
+				helpers.assert_eq(decision, Emulation.TYPE, vector.id)
+				helpers.assert_eq(text, vector.text, vector.id)
+			end
+			local ok, message = pcall(Emulation.load, doc.refused, keycodes, doc.convention)
+			helpers.assert_true(not ok, "two main keys with different rules are refused")
+			helpers.assert_true(tostring(message):find("ambiguous native composition of '1'", 1, true) ~= nil,
+				"the refusal names the character: " .. tostring(message))
 		end)
 
 		helpers.it("refuses an unknown convention and an uncompiled session", function()
@@ -249,7 +290,7 @@ function M.register(helpers, shared)
 			local default_for = require("menu.engine.manifest_reader").default_for
 			local chosen
 			local function rows_for(layout, status)
-				return Menu.choice_rows({ t = function(key) return key end,
+				return Menu.choice_rows({ t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" },
 					settings = Settings.resolve({ layout = layout }, default_for),
 					status = status or { active = true }, snapshot = index_snapshot(), fold = text_fold(),
 					choose = function(choice) chosen = choice end, open_picker = function() chosen = "others" end,
@@ -290,13 +331,109 @@ function M.register(helpers, shared)
 			helpers.assert_eq(chosen, false, "a switch row toggles its value")
 		end)
 
+		-- (saved-layout-picker) 2026-12-21: « Ma disposition (d'après Ergopti) »,
+		-- saved from the layout editor, was missing from the picker.
+		helpers.it("(saved-layout-picker) « Others… » lists the saved layouts by title, read at each opening", function()
+			local Menu = require("layouts.engine.emulation.menu")
+			local listed, stored = {
+				{ file = "ergopti_custom.toml", name = "Ma disposition (d’après Ergopti)", emulable = true, composed = true },
+				{ file = "old.toml", name = "Ancienne", emulable = false, reason = "not_compiled", composed = false },
+			}, {}
+			local reads = 0
+			local saved = { composer_id = "composed",
+				list = function() reads = reads + 1; return listed end,
+				choose = function(file) stored[#stored + 1] = file; return true end }
+			local picker, chosen = nil, {}
+			-- The reasons are translated; the other keys stay as the other cases read them.
+			local function t(key) return key:find("^emulation_picker") and ("t:" .. key) or key end
+			local rows = Menu.choice_rows({ t = t, saved = saved,
+				settings = { id = "composed", recents = {} }, status = { active = true },
+				snapshot = { index = { layouts = { { id = "bepo", name = "bépo" } } }, installed = {} }, fold = text_fold(),
+				choose = function(choice) chosen[#chosen + 1] = choice; return true end,
+				open_picker = function(options) picker = options end,
+				others_rows = function(open) return { { label = "others", action = open } } end })
+			helpers.assert_eq(reads, 0, "the menu reads no file until the picker opens")
+			local items = rows[1].items
+			items[#items].action()
+			local choices = picker.choices()
+			local ids = {}
+			for _, choice in ipairs(choices) do ids[#ids + 1] = choice.id end
+			-- The two built-in variants lead (the base layout, then its plus variant);
+			-- the variant id is not spelled here, the product-name ratchet counts it.
+			helpers.assert_eq(ids[1], "ergopti", "the base variant leads")
+			helpers.assert_true(ids[2]:find("^" .. ids[1] .. "_") ~= nil, "its plus variant follows")
+			helpers.assert_eq(table.concat(ids, ",", 3),
+				"saved:old.toml,saved:ergopti_custom.toml,bepo",
+				"after the built-in variants, by title; the composed layout is named by its saved source")
+			helpers.assert_eq(choices[4].label, "Ma disposition (d’après Ergopti)", "named by its title")
+			helpers.assert_true(choices[4].current, "the saved source the composed layout types is in force")
+			helpers.assert_eq(choices[3].disabled, true, "a source this driver cannot emulate is greyed")
+			helpers.assert_eq(choices[3].reason, "t:emulation_picker.reason.not_compiled", "with why")
+			listed[#listed + 1] = { file = "new.toml", name = "Nouvelle", emulable = true, composed = false }
+			helpers.assert_eq(#picker.choices(), #choices + 1, "a layout saved since the last opening is listed")
+			helpers.assert_eq(picker.choose("saved:ergopti_custom.toml"), true)
+			helpers.assert_eq(table.concat(stored, ","), "ergopti_custom.toml", "a saved source is emulated by its file")
+			helpers.assert_eq(#chosen, 0, "never written as a registry id")
+			picker.choose("bepo")
+			helpers.assert_eq(table.concat(chosen, ","), "bepo", "a registry layout is chosen as before")
+			listed[1].reason, listed[1].emulable = "who knows", false
+			local ok = pcall(picker.choices)
+			helpers.assert_true(not ok, "an unknown reason is a defect, never a silent row")
+			ok = pcall(Menu.choice_rows, { t = function(key) return key end, settings = {}, snapshot = {},
+				choose = function() end, open_picker = function() end, others_rows = function() return {} end })
+			helpers.assert_true(not ok, "a menu without the saved sources port is refused")
+		end)
+
+		helpers.it("(saved-layout-picker) the picker session never chooses a greyed layout", function()
+			local Session = require("layouts.engine.emulation.picker_session")
+			local chosen = {}
+			local session = Session.new({ choices = function()
+				return { { id = "saved:old.toml", label = "Old", current = false, disabled = true, reason = "why" },
+					{ id = "bepo", label = "bépo", current = false } }
+			end, choose = function(id) chosen[#chosen + 1] = id; return true end })
+			local state = session:handle("ready")
+			helpers.assert_eq(state.choices[1].reason, "why", "the page receives the reason")
+			local reply, close = session:handle({ action = "choose", session = state.session, id = "saved:old.toml" })
+			helpers.assert_nil(reply)
+			helpers.assert_eq(close, false)
+			helpers.assert_eq(#chosen, 0, "a greyed layout is never chosen")
+			local _, closed = session:handle({ action = "choose", session = state.session, id = "bepo" })
+			helpers.assert_true(closed, "an emulable one is")
+		end)
+
+		helpers.it("(saved-layout-picker) the saved sources port stores, then chooses the composed layout", function()
+			local Port = require("layouts.engine.emulation.saved_port")
+			local stored, chosen = {}, {}
+			local answer = { true, nil, nil, "composed" }
+			local registry = {
+				composer_settings = function() return { id = "composed" } end,
+				saved_sources = function() return { { file = "a.toml" } } end,
+				emulate_saved_source = function(file, on_done)
+					stored[#stored + 1] = file
+					if answer then on_done(answer[1], answer[2], answer[3], answer[4]) end
+					return true
+				end,
+			}
+			local port = Port.new(registry, function(id) chosen[#chosen + 1] = id; return true end)
+			helpers.assert_eq(port.composer_id, "composed")
+			helpers.assert_eq(port.list()[1].file, "a.toml")
+			helpers.assert_eq(port.choose("a.toml"), true)
+			helpers.assert_eq(table.concat(chosen, ","), "composed", "the composed layout becomes the emulated one")
+			answer = { false, "write_failed", "disk full" }
+			helpers.assert_eq(port.choose("a.toml"), false, "a source that could not be stored is not chosen")
+			helpers.assert_eq(#chosen, 1)
+			answer = nil
+			helpers.assert_true(not pcall(port.choose, "a.toml"), "a store that never answers is a defect")
+			helpers.assert_true(not pcall(Port.new, {}, function() end), "a registry without the operations is refused")
+		end)
+
 		helpers.it("(emu-01) « Others… » orders the layouts as the shared vectors", function()
 			local Menu = require("layouts.engine.emulation.menu")
 			local vectors = Json.decode(read_all(shared("tests/corpus/layouts/emulation_order_vectors.json")))
 			helpers.assert_true(#vectors.cases > 0, "the order vectors hold cases")
 			for _, case in ipairs(vectors.cases) do
 				local ids = {}
-				for _, choice in ipairs(Menu.picker_choices({ t = function(key) return key end, settings = {},
+				for _, choice in ipairs(Menu.picker_choices({ t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" }, settings = {},
 						snapshot = { index = { layouts = case.layouts }, installed = {} }, fold = text_fold() })) do
 					if choice.id ~= "ergopti" and choice.id ~= "ergopti_plus" then ids[#ids + 1] = choice.id end
 				end

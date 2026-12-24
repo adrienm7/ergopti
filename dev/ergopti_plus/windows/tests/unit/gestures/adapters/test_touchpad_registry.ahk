@@ -494,7 +494,7 @@ _TPR_IsolatedProfileNeverReachesTheMachine() {
 		Done := []
 		AssertTrue(TouchpadRegistrySkipsDeviceRestart((Ok) => Done.Push(Ok)),
 			"an isolated profile skips the touchpad device restart")
-		Deadline := A_TickCount + 2000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while (Done.Length == 0 && A_TickCount < Deadline)
 			Sleep(10)
 		AssertEqual(1, Done.Length, "the skipped restart still completes")

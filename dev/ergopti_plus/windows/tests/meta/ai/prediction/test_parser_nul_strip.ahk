@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: LLM Parser CleanModelOutput NUL Strip Guard
 ; DESCRIPTION:
-; Static source guard for the _LLM_Parser_CleanModelOutput NUL-byte strip fix
+; Regression guard for the _LLM_Parser_CleanModelOutput NUL-byte strip fix
 ; in ai/engine/api/parser.ahk.
 ;
 ; ROOT CAUSE ENCODED:
@@ -19,15 +19,6 @@
 
 #Requires AutoHotkey v2.0
 
-_TLPNS_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
-
 
 
 
@@ -38,20 +29,16 @@ _TLPNS_StripLineComments(Src) {
 ; ====================================================================
 ; ====================================================================
 
+; AutoHotkey strings cannot carry an embedded NUL through a call, so the other
+; stripped controls stand for the class; tab, newline and return survive.
 _TLPNS_ControlCharStrip() {
-	Src := _TLPNS_StripLineComments(_DriverSymbolFileSource("LLM_Parser_StripThinking"))
-	Assert(Src != "", "ai/engine/api/parser.ahk must be readable")
-
-	Body := _DriverFuncBody("_LLM_Parser_CleanModelOutput")
-	Assert(Body != "", "_LLM_Parser_CleanModelOutput must be defined in ai/engine/api/parser.ahk")
-
-	; The NUL-and-control-char strip regex must be present
-	Assert(InStr(Body, "[\x00-\x08\x0B\x0C\x0E-\x1F]") > 0,
-		"_LLM_Parser_CleanModelOutput must use RegExReplace to strip [\x00-\x08\x0B\x0C\x0E-\x1F] control characters")
-
-	; Must use RegExReplace (not a simple StrReplace)
-	Assert(InStr(Body, "RegExReplace(out") > 0,
-		"_LLM_Parser_CleanModelOutput must use RegExReplace to strip NUL and control bytes")
+	Dirty := "a"
+	for Code in [1, 2, 7, 8, 0x0B, 0x0C, 0x0E, 0x1B, 0x1F]
+		Dirty .= Chr(Code)
+	Dirty .= "b" . Chr(9) . Chr(10) . Chr(13) . "c"
+	AssertEqual("ab" . Chr(9) . Chr(10) . Chr(13) . "c", _LLM_Parser_CleanModelOutput(Dirty),
+		"_LLM_Parser_CleanModelOutput must strip every non-printable control and keep tab, newline and return")
+	AssertEqual("", _LLM_Parser_CleanModelOutput(0), "a non-string output cleans to nothing")
 }
 Test("llm/parser: _LLM_Parser_CleanModelOutput strips NUL and control chars via RegExReplace", _TLPNS_ControlCharStrip)
 

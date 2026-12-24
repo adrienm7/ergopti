@@ -1,4 +1,4 @@
--- static/ergopti_plus/macos/tests/unit/core/text/toml/test_codec_decode_memo.lua
+-- apps/ergoptia/src/macos/tests/unit/core/text/toml/test_codec_decode_memo.lua
 
 --- ==============================================================================
 --- MODULE: TOML Codec Decode Memo Tests

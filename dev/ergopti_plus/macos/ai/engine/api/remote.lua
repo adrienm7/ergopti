@@ -3181,6 +3181,19 @@ function M.request_decisions(provider_id, model, state, questions, on_answers, o
 	end)
 end
 
+-- The network report of an unanswered Test-API probe, loaded at the first one.
+local _probe_network_report = nil
+
+--- Adds the managed-network report to a Test-API probe's failure detail.
+--- @param base string|nil The entry's resolved base URL.
+--- @param detail any The probe's failure detail { reason, status, message }.
+--- @param deliver function deliver(detail), called exactly once.
+local function with_network_report(base, detail, deliver)
+	_probe_network_report = _probe_network_report
+		or require("ai.engine.api.probe_network_report").new(REQUEST_TIMEOUT_MS)
+	return _probe_network_report(base, detail, deliver)
+end
+
 --- Sends the shared decisions probe (api_providers.json decisions_test,
 --- verbatim) to one explicit decisions entry: it succeeds when the answer
 --- holds answers. Such an entry is never the prediction backend, so the probe
@@ -3213,7 +3226,9 @@ local function test_decisions(entry, provider, on_ok, on_fail)
 			if type(on_ok) == "function" then
 				ApiCommon.protected_call(on_ok, "test_request_ok", encoded or "answers", ms)
 			end
-		end, fail)
+		end, function(reason, detail)
+			with_network_report(base, detail, function(reported) fail(reason, reported) end)
+		end)
 	end
 	local stored = entry.token
 	if type(stored) ~= "string" or stored == "" then return fail("missing_token") end
@@ -3260,6 +3275,8 @@ function M.test_request(entry, spec, on_ok, on_fail)
 		return fail("invalid probe sampling")
 	end
 	local t0 = TimerScheduler.now()
+	-- The endpoint an unanswered probe's reachability is checked on
+	local probe_base = provider and (resolve_base_url(entry, provider)) or nil
 	--- Sends the probe with the key, or the access token, its requests carry.
 	--- @param probe table The entry, its token ready to send.
 	local function send(probe)
@@ -3273,7 +3290,11 @@ function M.test_request(entry, spec, on_ok, on_fail)
 				-- asks for, so every real key failed its test.
 				nil,
 				function(detail)
-					if type(on_fail) == "function" then ApiCommon.protected_call(on_fail, "test_request_fail", "request_failed", detail) end
+					with_network_report(probe_base, detail, function(reported)
+						if type(on_fail) == "function" then
+							ApiCommon.protected_call(on_fail, "test_request_fail", "request_failed", reported)
+						end
+					end)
 				end,
 				ApiCommon.new_dedup_stats(),
 				function(raw)

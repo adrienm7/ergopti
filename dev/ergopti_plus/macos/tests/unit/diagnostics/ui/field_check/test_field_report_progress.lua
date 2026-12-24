@@ -15,7 +15,9 @@
 --- 2b. each step raises the window, and not-run steps carry their titles;
 --- 3. the folder, the copy and the issue act on the run's own folder and
 ---    report, the issue with the run's evidence line; an unknown action is
----    refused and a failing one answered.
+---    refused and a failing one answered;
+--- 4. the end names the run's report.json and each step's report lines, and
+---    the folder opens with report.json selected (maintainer, 2026-12-21).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -38,7 +40,10 @@ local function fixture(overrides)
 	local world = { pushed = {}, cancelled = 0, copies = {}, opened = {}, issues = {}, closed = 0,
 		asked = {}, reopened = 0, raised = {}, reopen_ok = true }
 	local effects = {
-		open_folder = function(dir, done) table.insert(world.opened, dir); done(true) end,
+		open_folder = function(dir, done, file)
+			table.insert(world.opened, file and dir .. "|" .. file or dir)
+			done(true)
+		end,
 		copy = function(text) table.insert(world.copies, text); return true end,
 		issue = function(line, text, done) table.insert(world.issues, { line = line, text = text }); done(true) end,
 	}
@@ -90,6 +95,8 @@ helpers.describe("field report progress: the page messages", function()
 		helpers.assert_eq(done.interrupted, false)
 		helpers.assert_eq(done.counts.fail, 1)
 		helpers.assert_eq(done.folder, "/tmp/fr/app-1")
+		helpers.assert_nil(done.report_file, "no aggregate was saved")
+		helpers.assert_eq(done.details, {})
 	end)
 
 	helpers.it("brings a page that loads after the end fully up to date", function()
@@ -220,6 +227,20 @@ helpers.describe("field report progress: the actions", function()
 			"check=field_report verdict=fail request=app-1 pass=1 fail=1 not_run=1 field_network=pass field_boot_cost=fail")
 		helpers.assert_eq(last(world).action, "issue")
 		helpers.assert_eq(last(world).ok, true)
+	end)
+
+	helpers.it("names report.json and each step's lines, and selects report.json in the Finder", function()
+		local progress, world = fixture()
+		progress.attach(RUN)
+		progress.on_ready()
+		progress.finished(SUMMARY, "the report", { field_boot_cost = { "❌ probe : 3010" } }, "/tmp/fr/app-1/report.json")
+		local done = last(world)
+		helpers.assert_eq(done.report_file, "/tmp/fr/app-1/report.json")
+		helpers.assert_eq(done.details, { field_boot_cost = { "❌ probe : 3010" } })
+		progress.on_action("open_folder")
+		helpers.assert_eq(world.opened[1], "/tmp/fr/app-1|/tmp/fr/app-1/report.json")
+		progress.on_action("copy")
+		helpers.assert_eq(world.copies[1], "the report")
 	end)
 
 	helpers.it("refuses an unknown action and answers a failing one", function()

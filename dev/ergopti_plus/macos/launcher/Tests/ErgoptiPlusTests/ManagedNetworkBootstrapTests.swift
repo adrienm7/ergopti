@@ -27,12 +27,12 @@ private final class NetworkBootstrapNativeGuardian {
 	init(launcher: URL) throws {
 		let manager = FileManager.default
 		root = manager.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("ergopti-network-bootstrap-" + UUID().uuidString)
-		let sessions = root.appendingPathComponent("Library/Application Support/Ergopti/ollama-native-sessions")
+		let sessions = root.appendingPathComponent("\(kMacOSSupportHomeRelativePath)/ollama-native-sessions")
 		session = sessions.appendingPathComponent("daemon-0123456789abcdef0123456789abcdef.json")
 		bootstrap = sessions.appendingPathComponent("network-0123456789abcdef0123456789abcdef.json")
 		do {
 			try manager.createDirectory(at: sessions, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-			let runtime = root.appendingPathComponent("Library/Application Support/Ergopti/ollama-native-http")
+			let runtime = root.appendingPathComponent("\(kMacOSSupportHomeRelativePath)/ollama-native-http")
 			try manager.createDirectory(at: runtime, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
 			let alias = runtime.appendingPathComponent(".ergopti-image-0123456789abcdef0123456789abcdef")
 			try manager.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"), to: alias)
@@ -43,7 +43,7 @@ private final class NetworkBootstrapNativeGuardian {
 				let file = FileHandle(fileDescriptor: fd, closeOnDealloc: false)
 				if selected == session { sessionWriter = file } else { bootstrapWriter = file }
 			}
-			let worker = root.appendingPathComponent("OwnedOutgoingHTTP.app/Contents/MacOS/ErgoptiPlus")
+			let worker = root.appendingPathComponent("OwnedOutgoingHTTP.app/Contents/MacOS/Ergoptia")
 			try manager.createDirectory(at: worker.deletingLastPathComponent(), withIntermediateDirectories: true)
 			let original = try Data(contentsOf: launcher)
 			try manager.copyItem(at: launcher, to: worker)
@@ -211,8 +211,8 @@ final class ManagedNetworkBootstrapTests: XCTestCase {
 	}
 	private func publicFields() -> [String: Any] {
 		let home = "/private/tmp/ergopti-network-bootstrap-request"
-		let sessions = home + "/Library/Application Support/Ergopti/ollama-native-sessions/"
-		return ["version": 1, "executable": home + "/Library/Application Support/Ergopti/ollama-native-http/.ergopti-image-0123456789abcdef0123456789abcdef",
+		let sessions = home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-sessions/"
+		return ["version": 1, "executable": home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-http/.ergopti-image-0123456789abcdef0123456789abcdef",
 			"arguments": ["serve"], "device": "1", "inode": "2", "session_path": sessions + "daemon-0123456789abcdef0123456789abcdef.json",
 			"remaining_ms": 1000, "home": home, "models_path": "../unchanged models", "network_policy": home + "/policy.json", "host": "127.0.0.1:11434", "proxy_url": "",
 			"bootstrap_path": sessions + "network-0123456789abcdef0123456789abcdef.json", "bootstrap_device": "1", "bootstrap_inode": "9007199254740993",

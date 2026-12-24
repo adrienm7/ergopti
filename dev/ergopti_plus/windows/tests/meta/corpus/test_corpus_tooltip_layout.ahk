@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/corpus/test_corpus_tooltip_layout.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/corpus/test_corpus_tooltip_layout.ahk
 
 ; ==============================================================================
 ; MODULE: Tooltip Layout Corpus Consumer (AHK)

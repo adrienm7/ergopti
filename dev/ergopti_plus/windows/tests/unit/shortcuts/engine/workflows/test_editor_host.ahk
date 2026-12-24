@@ -37,6 +37,7 @@ _TWFE_Host(Files, Picks := 0, Reads := 0) {
 		"push", (Name, Json) => World.Pushed.Push(Map("name", Name, "json", Json)),
 		"strings", () => Map("workflows.editor.save", "Save"),
 		"actions", () => [Map("id", "select_all", "label", "Select all")],
+		"menu_items", () => [Map("value", "debug_menu/open_logs", "label", "Debug › Open logs", "type", "command")],
 		"catalogue_json", () => '{"schema_version":1}', "vocabulary_json", () => '{"keys":[]}',
 		"pick_save_file", (Name) => (Picks is Map) ? Picks.Get("save", "") : "",
 		"pick_open_file", (Kind) => (Picks is Map) ? Picks.Get(Kind, "") : "",
@@ -79,6 +80,7 @@ _TWFE_ReadySendsTheFirstData() {
 	AssertTrue(Data["approved"]["wf_1"] == JSON_FALSE, "an unapproved import shows as such, as a JSON boolean")
 	AssertEqual("Save", Data["strings"]["workflows.editor.save"], "the page gets its strings")
 	AssertEqual("select_all", Data["actions"][1]["id"], "the page gets the actions a step can run")
+	AssertEqual("debug_menu/open_logs", Data["menu_items"][1]["value"], "and the tray rows a menu command step can run")
 	AssertEqual(600000, Data["timings"]["wait_max_ms"], "the page gets the wait bound of the registry")
 	AssertEqual(1, Data["catalogue"]["schema_version"], "the catalogue is the shared file, verbatim")
 }
@@ -162,3 +164,22 @@ _TWFE_TestRunPushesItsSteps() {
 	AssertEqual(1, T.World.Closed, "Close closes the window")
 }
 Test("workflows editor: a test run pushes its steps and stops (workflow-editor-host)", _TWFE_TestRunPushesItsSteps)
+
+_TWFE_CreationBinds() {
+	Slot := _WorkflowEditorCreationSlot()
+	Saved := Slot.Pending
+	try {
+		Bound := []
+		Store := {Load: (Self, *) => Map("workflows", [Map("id", "wf_old")])}
+		WorkflowEditorWatchCreation((Id) => Bound.Push(Id), Store)
+		WorkflowEditorSettleCreation(Map("workflows", [Map("id", "wf_old")]))
+		AssertEqual(0, Bound.Length, "editing an existing workflow binds nothing")
+		WorkflowEditorSettleCreation(Map("workflows", [Map("id", "wf_old"), Map("id", "wf_new")]))
+		AssertEqual(1, Bound.Length, "the new workflow is bound")
+		AssertEqual("wf_new", Bound[1])
+		WorkflowEditorSettleCreation(Map("workflows", [Map("id", "wf_old"), Map("id", "wf_new"), Map("id", "wf_3")]))
+		AssertEqual(1, Bound.Length, "once")
+	} finally Slot.Pending := Saved
+}
+Test("workflows: a workflow created after « New workflow… » is bound once (workflow-create-and-bind)",
+	_TWFE_CreationBinds)

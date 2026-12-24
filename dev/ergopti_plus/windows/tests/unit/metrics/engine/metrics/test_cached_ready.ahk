@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_cached_ready.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_cached_ready.ahk
 
 ; ==============================================================================
 ; MODULE: Cached Metrics Ready Tests

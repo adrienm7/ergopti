@@ -155,14 +155,14 @@ LM_WithRealFamily(Hkl, Body) {
 ; modifier may be down (checked before any cleanup), and anything left down is
 ; released so the next case starts clean.
 LM_Live(Class, Body, InitialText := "") {
-	global _AHK_SendInput, _AHK_SendEvent, _TapHoldKeyIsDown, _TapHoldModifierIsHeld, _TapHoldLCtrlPressIsReal, TapHold
+	global _AHK_SendBatch, _AHK_SendEvent, _TapHoldKeyIsDown, _TapHoldModifierIsHeld, _TapHoldLCtrlPressIsReal, TapHold
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _TH_SyntheticUserHeldKeys
 	global _TH_AltGrFoundLCtrlDown, _TH_TapHoldTrackState
 	if !LM_LiveAllowed()
 		TestNotExecuted("real key input needs the CI runner or ERGOPTI_LAYOUT_MATRIX_LIVE=1 on a desktop with no other keyboard hook")
 	Layout := LM_LoadLayout(Class)
 	InstallKeybdHook()
-	Saved := {Send: _AHK_SendInput, SendEvent: _AHK_SendEvent, KeyIsDown: _TapHoldKeyIsDown,
+	Saved := {Send: _AHK_SendBatch, SendEvent: _AHK_SendEvent, KeyIsDown: _TapHoldKeyIsDown,
 		Held: _TapHoldModifierIsHeld, Real: _TapHoldLCtrlPressIsReal, TapHold: TapHold,
 		Synth: _TH_SyntheticHeldKeys, Pending: _TH_SyntheticReleasePendingKeys, User: _TH_SyntheticUserHeldKeys,
 		Found: _TH_AltGrFoundLCtrlDown, Track: _TH_TapHoldTrackState, Level: A_SendLevel}
@@ -175,13 +175,13 @@ LM_Live(Class, Body, InitialText := "") {
 	try {
 		Window.Show()
 		Receiver.Focus()
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , 2), "the private receiver must become foreground")
+		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the private receiver must become foreground")
 		AssertEqual(Window.Hwnd, DllCall("GetForegroundWindow", "Ptr"), "the private window must own the foreground")
 		DllCall("ActivateKeyboardLayout", "Ptr", Layout.Hkl, "UInt", 0, "Ptr")
 		AssertEqual(Layout.Hkl, DllCall("GetKeyboardLayout", "UInt", 0, "Ptr"),
 			"the receiver's thread must run " . Class["label"])
 		SendMessage(0x00B1, StrLen(InitialText), StrLen(InitialText), Receiver)
-		_AHK_SendInput := (Keys) => SendInput(Keys)
+		_AHK_SendBatch := (Keys) => SendInput(Keys)
 		_AHK_SendEvent := (Keys) => SendEvent(Keys)
 		; Only the physical side is a port: nothing is physically pressed.
 		_TapHoldKeyIsDown := (Name, Mode) => (Mode == "P") ? false : GetKeyState(Name)
@@ -195,7 +195,7 @@ LM_Live(Class, Body, InitialText := "") {
 		return Result
 	} finally {
 		LM_ReleaseEveryModifier()
-		_AHK_SendInput := Saved.Send
+		_AHK_SendBatch := Saved.Send
 		_AHK_SendEvent := Saved.SendEvent
 		_TapHoldKeyIsDown := Saved.KeyIsDown
 		_TapHoldModifierIsHeld := Saved.Held
@@ -239,7 +239,7 @@ LM_ReleaseEveryModifier() {
 ; Waits until the Edit holds Expected, for at most a second; returns its text.
 LM_EditSettles(Receiver, Expected) {
 	Started := A_TickCount
-	while (Receiver.Value !== Expected) && (A_TickCount - Started < 1000)
+	while (Receiver.Value !== Expected) && (A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS)
 		Sleep(10)
 	return Receiver.Value
 }

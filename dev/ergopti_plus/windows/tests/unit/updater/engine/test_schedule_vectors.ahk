@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_schedule_vectors.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_schedule_vectors.ahk
 
 ; ==============================================================================
 ; MODULE: Update-Check Schedule Vector Tests
@@ -117,3 +117,28 @@ _UpdSchedTest_DelayVectors() {
 		AssertEqual(V["expect"], UpdateSchedule_DelayUntil(V["due_at"], V["now"]), "delay vector " . V["id"])
 }
 Test("Update schedule: every timer is bounded by the re-evaluation period", _UpdSchedTest_DelayVectors)
+
+_UpdSchedTest_HealthVectors() {
+	Vectors := _UpdSchedTest_Vectors()["health"]
+	AssertTrue(Vectors.Length >= 8, "health vectors: >=8 expected")
+	for _, V in Vectors {
+		Sanitized := UpdateSchedule_SanitizeState(V["state"])
+		AssertEqual(0, Sanitized.Dropped.Length, "health vector " . V["id"] . " holds a valid state")
+		Health := UpdateSchedule_CheckHealth(Sanitized.State, V["now"], V["interval"])
+		AssertEqual(V["expect"]["stale"] ? true : false, Health.Stale, "health vector " . V["id"] . " stale")
+		AssertEqual(V["expect"].Get("last_success_at", ""), Health.LastSuccessAt, "health vector " . V["id"] . " last success")
+	}
+}
+Test("Update schedule: a week of failed checks is reported like the shared vectors", _UpdSchedTest_HealthVectors)
+
+_UpdSchedTest_ModeVectors() {
+	Vectors := _UpdSchedTest_Vectors()["mode"]
+	AssertTrue(Vectors.Length >= 4, "mode vectors: >=4 expected")
+	Notify := UpdateSchedule_Timing()["default_check_interval_sec"]
+	for _, V in Vectors {
+		AssertEqual(V["choice"], UpdateSchedule_ModeChoice(V["interval"]), "mode vector " . V["id"] . " choice")
+		AssertEqual(V["notify"], UpdateSchedule_IntervalForMode(Notify, V["interval"]), "mode vector " . V["id"] . " notify")
+		AssertEqual(V["off"], UpdateSchedule_IntervalForMode(0, V["interval"]), "mode vector " . V["id"] . " off")
+	}
+}
+Test("Update schedule: the update mode follows the shared vectors (update-mode)", _UpdSchedTest_ModeVectors)

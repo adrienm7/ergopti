@@ -1,0 +1,197 @@
+{
+	"$description": "Menu item references (menu/engine/item_ref.lua): « <menu_key>/<row> », plus « :on|off|toggle » for a check, toggle or feature row, or « =<value> » for a choice row. Each case resolves `ref` on `platform` against `manifest` and expects either the closed refusal `code` or the resolved `key`, row `type` and whether the row is drawn there (`available`, with the `reason_key` a refusal names). Replayed by the shared Lua contract (both Lua suites), the JavaScript twin and the AutoHotkey port.",
+	"manifest": {
+		"debug_menu": [
+			{ "type": "command", "id": "open_logs", "i18n": "menu.debug.open_logs" },
+			{
+				"type": "check",
+				"id": "detailed_log",
+				"i18n": "menu.debug.detailed_log",
+				"checked_when": ["detailed_log_enabled"]
+			},
+			{
+				"type": "command",
+				"id": "ai_runtime_benchmark",
+				"i18n": "menu.debug.ai_runtime_benchmark",
+				"platforms": ["hs"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ai_benchmark_runs_on_macos"
+			},
+			{
+				"type": "command",
+				"id": "mac_only",
+				"i18n": "menu.debug.mac_only",
+				"platforms": ["hs"],
+				"unavailable": "hide"
+			},
+			{ "type": "group", "id": "tests", "i18n": "menu.debug.tests" },
+			{ "type": "list", "id": "providers", "i18n": "menu.debug.providers" }
+		],
+		"hotstrings_menu": [
+			{
+				"type": "toggle",
+				"id": "hotstrings_toggle",
+				"i18n": "menu.hotstrings.enable",
+				"checked_when": ["hotstrings_enabled"]
+			}
+		],
+		"configuration_menu": [
+			{
+				"type": "choice",
+				"id": "reading_spacing",
+				"i18n": "menu.configuration.reading_spacing",
+				"path": "script.reading_spacing",
+				"choices": [
+					{ "value": "default", "i18n": "menu.configuration.reading_spacing.default" },
+					{ "value": "wide", "i18n": "menu.configuration.reading_spacing.wide" }
+				]
+			},
+			{
+				"type": "choice",
+				"id": "check_interval",
+				"i18n": "menu.configuration.check_interval",
+				"path": "updates.check_interval",
+				"choices": [
+					{ "value": 6, "i18n": "menu.configuration.check_interval.six" },
+					{ "value": 24, "i18n": "menu.configuration.check_interval.day" }
+				]
+			}
+		],
+		"layout_menu": [
+			{ "type": "feature", "path": "layout.emulate_top_row", "i18n": "menu.layout.emulate_top_row" }
+		],
+		"top_level": [
+			{ "type": "command", "id": "suspend", "i18n": "menu.suspend", "platforms": ["ahk"] },
+			{
+				"type": "check",
+				"id": "suspend",
+				"i18n": "menu.suspend",
+				"platforms": ["hs", "linux"],
+				"checked_when": ["paused"]
+			}
+		]
+	},
+	"cases": [
+		{
+			"ref": "debug_menu/open_logs",
+			"platform": "linux",
+			"key": "debug_menu/open_logs",
+			"type": "command",
+			"available": true
+		},
+		{
+			"ref": "debug_menu/detailed_log:on",
+			"platform": "ahk",
+			"key": "debug_menu/detailed_log",
+			"type": "check",
+			"available": true
+		},
+		{
+			"ref": "debug_menu/detailed_log:toggle",
+			"platform": "hs",
+			"key": "debug_menu/detailed_log",
+			"type": "check",
+			"available": true
+		},
+		{
+			"ref": "hotstrings_menu/hotstrings_toggle:off",
+			"platform": "hs",
+			"key": "hotstrings_menu/hotstrings_toggle",
+			"type": "toggle",
+			"available": true
+		},
+		{
+			"ref": "configuration_menu/reading_spacing=wide",
+			"platform": "linux",
+			"key": "configuration_menu/reading_spacing=wide",
+			"type": "choice",
+			"available": true
+		},
+		{
+			"ref": "configuration_menu/check_interval=24",
+			"platform": "ahk",
+			"key": "configuration_menu/check_interval=24",
+			"type": "choice",
+			"available": true
+		},
+		{
+			"ref": "layout_menu/layout.emulate_top_row:on",
+			"platform": "ahk",
+			"key": "layout_menu/layout.emulate_top_row",
+			"type": "feature",
+			"available": true
+		},
+		{
+			"ref": "debug_menu/ai_runtime_benchmark",
+			"platform": "ahk",
+			"key": "debug_menu/ai_runtime_benchmark",
+			"type": "command",
+			"available": false,
+			"reason_key": "platform_reason.ai_benchmark_runs_on_macos"
+		},
+		{
+			"ref": "debug_menu/ai_runtime_benchmark",
+			"platform": "hs",
+			"key": "debug_menu/ai_runtime_benchmark",
+			"type": "command",
+			"available": true
+		},
+		{
+			"ref": "debug_menu/mac_only",
+			"platform": "linux",
+			"key": "debug_menu/mac_only",
+			"type": "command",
+			"available": false,
+			"reason_key": "menu_command.refused.hidden"
+		},
+		{
+			"ref": "top_level/suspend",
+			"platform": "ahk",
+			"key": "top_level/suspend",
+			"type": "command",
+			"available": true
+		},
+		{
+			"ref": "top_level/suspend:toggle",
+			"platform": "linux",
+			"key": "top_level/suspend",
+			"type": "check",
+			"available": true
+		},
+		{ "ref": "top_level/suspend", "platform": "hs", "code": "mode_required" },
+		{ "ref": "top_level/suspend:on", "platform": "ahk", "code": "mode_forbidden" },
+		{ "ref": "", "platform": "hs", "code": "syntax" },
+		{ "ref": "open_logs", "platform": "hs", "code": "syntax" },
+		{ "ref": "Debug_menu/open_logs", "platform": "hs", "code": "syntax" },
+		{ "ref": "debug_menu/", "platform": "hs", "code": "syntax" },
+		{ "ref": "debug_menu/open logs", "platform": "hs", "code": "syntax" },
+		{ "ref": "debug_menu/detailed_log:maybe", "platform": "hs", "code": "syntax" },
+		{ "ref": "configuration_menu/reading_spacing=", "platform": "hs", "code": "syntax" },
+		{ "ref": "debug_menu/open_logs\u0007", "platform": "hs", "code": "syntax" },
+		{
+			"ref": "debug_menu/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"platform": "ahk",
+			"code": "unknown_item"
+		},
+		{
+			"ref": "debug_menu/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"platform": "linux",
+			"code": "syntax"
+		},
+		{ "ref": "debug_menu/missing", "platform": "hs", "code": "unknown_item" },
+		{ "ref": "missing_menu/open_logs", "platform": "hs", "code": "unknown_item" },
+		{ "ref": "debug_menu/tests", "platform": "hs", "code": "not_bindable" },
+		{ "ref": "debug_menu/providers", "platform": "hs", "code": "not_bindable" },
+		{ "ref": "debug_menu/detailed_log", "platform": "hs", "code": "mode_required" },
+		{ "ref": "debug_menu/open_logs:on", "platform": "hs", "code": "mode_forbidden" },
+		{ "ref": "debug_menu/open_logs=x", "platform": "hs", "code": "value_forbidden" },
+		{ "ref": "debug_menu/detailed_log=on", "platform": "hs", "code": "value_forbidden" },
+		{ "ref": "configuration_menu/reading_spacing", "platform": "hs", "code": "value_required" },
+		{ "ref": "configuration_menu/reading_spacing:on", "platform": "hs", "code": "mode_forbidden" },
+		{
+			"ref": "configuration_menu/reading_spacing=narrow",
+			"platform": "hs",
+			"code": "unknown_value"
+		}
+	]
+}

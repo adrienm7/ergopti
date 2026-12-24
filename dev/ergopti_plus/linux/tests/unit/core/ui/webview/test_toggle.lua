@@ -90,7 +90,12 @@ helpers.describe("window actions reach the toggle (Linux)", function()
 		open_model_browser = "model_browser",
 		open_changelog = "changelog",
 		open_healthcheck = "healthcheck",
+		open_typing_trainer = "ergotype",
+		open_keyboard_map = "keyboard_map",
 	}
+
+	-- The diagnostics probes, the Studio's nav layer and the keyboard map's session.
+	local OWN_OPENER = { healthcheck = true, layout_editor_window = true, keyboard_map = true }
 
 	helpers.it("each catalogue window action toggles its own page", function()
 		local Catalogue = require("_generated.action_catalogue")
@@ -111,10 +116,32 @@ helpers.describe("window actions reach the toggle (Linux)", function()
 				Gestures.execute_action(action_id, "test__slot")
 				helpers.assert_eq(#toggled, 1, action_id .. " toggles exactly one window")
 				helpers.assert_eq(toggled[1].app, app_name, action_id .. " toggles its own page")
-				helpers.assert_eq(toggled[1].has_opener, app_name == "healthcheck" or app_name == "layout_editor_window",
-					action_id .. ": only the diagnostics page and the Studio on its nav layer open through a bridge")
+				helpers.assert_eq(toggled[1].has_opener, OWN_OPENER[app_name] == true,
+					action_id .. ": only a page whose bridge prepares it opens through that bridge")
 			end
 		end)
+		package.loaded["core.ui.ui.webview_manager"] = previous
+		if not ok then error(err, 0) end
+	end)
+
+	helpers.it("runs the shortcut the daemon registered for a page, and still toggles when it raises", function()
+		local Gestures = require("gestures.engine.manager")
+		local previous = package.loaded["core.ui.ui.webview_manager"]
+		local toggled, pressed, raises = 0, 0, false
+		package.loaded["core.ui.ui.webview_manager"] = { toggle = function() toggled = toggled + 1 return true end }
+		local ok, err = pcall(function()
+			Gestures.init({ enabled = false, persist = false, window_shortcuts = { hotstring_editor = function(toggle)
+				pressed = pressed + 1
+				if raises then error("no selection reader") end
+				helpers.assert_eq(type(toggle), "function")
+			end } })
+			Gestures.execute_action("open_hotstrings_editor", "test__slot")
+			helpers.assert_eq(pressed .. " " .. toggled, "1 0", "the shortcut decides whether to toggle")
+			raises = true
+			Gestures.execute_action("open_hotstrings_editor", "test__slot")
+			helpers.assert_eq(pressed .. " " .. toggled, "2 1", "a failing shortcut still opens the window")
+		end)
+		Gestures.init({ enabled = false, persist = false })
 		package.loaded["core.ui.ui.webview_manager"] = previous
 		if not ok then error(err, 0) end
 	end)

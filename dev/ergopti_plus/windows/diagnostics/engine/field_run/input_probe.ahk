@@ -62,17 +62,14 @@ global INPUT_PROBE_TAG := "InputProbe"
 ; Repetitions of each scenario under each send primitive.
 global INPUT_PROBE_REPS := 8
 
-; How long one repetition may take to show its exact text.
+; How long one repetition may take to show its complete text, rival key included.
 global INPUT_PROBE_SETTLE_TIMEOUT_MS := 2000
-
-; Time given to a rival key to land before the text is judged.
-global INPUT_PROBE_RIVAL_WAIT_MS := 150
 
 ; The key a simulated rival typist sends in the middle of the burst.
 global INPUT_PROBE_RIVAL_CHAR := "#"
 
 ; The two send primitives under comparison.
-global INPUT_PROBE_MODES := ["SendInput", "SendEvent"]
+global INPUT_PROBE_MODES := ["Input", "Event"]
 
 ; The hook check's probe key: F24, which no layout, shortcut or tap-hold of the
 ; driver uses. Virtual key and scan code are both pinned because AutoHotkey's
@@ -168,6 +165,16 @@ InputProbe_ClassifyText(Expected, Actual, Rival := "") {
 	}
 	Result["kind"] := "garbled"
 	return Result
+}
+
+; Whether the burst and its rival key have all reached the target, in any order.
+; @param Expected {String} What the burst alone should leave.
+; @param Actual {String} What the Edit holds.
+; @param Rival {String} The rival key, "" when the scenario has none.
+; @returns {Boolean}
+InputProbe_TextIsComplete(Expected, Actual, Rival := "") {
+	Kind := InputProbe_ClassifyText(Expected, Actual, Rival)["kind"]
+	return Kind == "ok" || Kind == "interleaved"
 }
 
 ; Folds the repetitions of one scenario under one primitive into a row.
@@ -271,7 +278,7 @@ InputProbe_HookVerdict(Before, During, After, Control) {
 ; @param Verdict {Map}
 ; @returns {String}
 InputProbe_HookRecord(Before, During, After, Control, Verdict) {
-	return Format("hook_order before={1}(seen={2},fired={3}) during_sendinput(seen={4},fired={5})"
+	return Format("hook_order before={1}(seen={2},fired={3}) during_input(seen={4},fired={5})"
 		. " after={6}(seen={7},fired={8}) control={9}(seen={10},fired={11}) changed={12}"
 		. " rehook={13} conclusive={14}", Verdict["before"], Before["seen"], Before["fired"],
 		During["seen"], During["fired"], Verdict["after"], After["seen"], After["fired"],
@@ -488,15 +495,15 @@ _IP_Reset(Target, Text) {
 ; Sends Keys through the named primitive at SendLevel 0 like the driver's own
 ; output, optionally as the uninterruptible transaction the hotstring burst is.
 ; @param Keys {String}
-; @param Mode {String} SendInput | SendEvent
+; @param Mode {String} Input | Event (the AutoHotkey send mode)
 ; @param Atomic {Boolean} Hold Critical across the send.
 _IP_Send(Keys, Mode, Atomic) {
 	PreviousLevel := A_SendLevel
 	SendLevel(0)
 	PreviousCritical := Atomic ? Critical("On") : 0
 	try {
-		if (Mode == "SendInput")
-			SendInput(Keys)
+		if (Mode == "Input")
+			TextSender_SendBatch(Keys)
 		else
 			SendEvent(Keys)
 	} finally {
@@ -512,14 +519,14 @@ _IP_Send(Keys, Mode, Atomic) {
 ; @param Keys {String}
 ; @param Mode {String}
 _IP_SendThroughFunnel(Keys, Mode) {
-	global _AHK_SendInput
+	global _AHK_SendBatch
 	PreviousCritical := Critical("On")
-	Saved := _AHK_SendInput
-	_AHK_SendInput := (Payload) => (Mode == "SendInput" ? SendInput(Payload) : SendEvent(Payload))
+	Saved := _AHK_SendBatch
+	_AHK_SendBatch := (Payload) => (Mode == "Input" ? TextSender_SendBatch(Payload) : SendEvent(Payload))
 	try
-		return _TextSenderSendInput(Keys, "input probe", true)
+		return _TextSenderSendBatch(Keys, "input probe", true)
 	finally {
-		_AHK_SendInput := Saved
+		_AHK_SendBatch := Saved
 		Critical(PreviousCritical)
 	}
 }
@@ -612,7 +619,7 @@ _IP_Micros(Ticks, Frequency) {
 ; @param ParentOwner {Object|unset} Explicit factory authority for public calls.
 ; @returns {Map} kind, lost, ret_us, settle_us; paused/foreground mean abort.
 _IP_RunRep(Target, Spec, Mode, Frequency, ParentOwner := unset) {
-	global INPUT_PROBE_SETTLE_TIMEOUT_MS, INPUT_PROBE_RIVAL_WAIT_MS
+	global INPUT_PROBE_SETTLE_TIMEOUT_MS
 	Work := {Active: true, HasParent: IsSet(ParentOwner), Parent: IsSet(ParentOwner) ? ParentOwner : 0,
 		Target: Map("gui", Target["gui"], "edit", Target["edit"]), Hwnd: Target["gui"].Hwnd,
 		EditHwnd: Target["edit"].Hwnd, Callback: 0, Refusal: "", Failure: 0}
@@ -642,20 +649,17 @@ _IP_RunRep(Target, Spec, Mode, Frequency, ParentOwner := unset) {
 		if (Reason := _IP_RepAdmission(Work)) != ""
 			return _IP_RepAbort(Reason)
 		SettleTicks := -1
-		if (Rival == "") {
-			Deadline := Start + Frequency * INPUT_PROBE_SETTLE_TIMEOUT_MS // 1000
-			while (_IP_Now() < Deadline) {
-				if (Reason := _IP_RepAdmission(Work)) != ""
-					return _IP_RepAbort(Reason)
-				if (Work.Target["edit"].Value == Expected) {
-					SettleTicks := _IP_Now() - Start
-					break
-				}
-				Sleep(-1)
+		; A slow PC is still typing after any fixed wait: judging the text then
+		; reported a garbled output that never happened.
+		Deadline := Start + Frequency * INPUT_PROBE_SETTLE_TIMEOUT_MS // 1000
+		while (_IP_Now() < Deadline) {
+			if (Reason := _IP_RepAdmission(Work)) != ""
+				return _IP_RepAbort(Reason)
+			if InputProbe_TextIsComplete(Expected, Work.Target["edit"].Value, Rival) {
+				SettleTicks := _IP_Now() - Start
+				break
 			}
-		} else {
-			Sleep(INPUT_PROBE_RIVAL_WAIT_MS)
-			SettleTicks := _IP_Now() - Start
+			Sleep(-1)
 		}
 		if (Reason := _IP_RepAdmission(Work)) != ""
 			return _IP_RepAbort(Reason)
@@ -899,7 +903,7 @@ _IP_HookHotkey(*) {
 
 ; Injects the probe key once and reports what each side saw.
 ; @param Target {Map} The exact factory-owned target.
-; @param Mode {String} SendEvent | SendInput
+; @param Mode {String} Event | Input (the AutoHotkey send mode)
 ; @returns {Map} seen, fired, reason (empty when completed).
 _IP_HookInject(Target, Mode) {
 	global _InputProbeHookSeen, _InputProbeHookFired
@@ -916,8 +920,8 @@ _IP_HookInject(Target, Mode) {
 		Reason := _IP_TargetAdmission(Target)
 		if Reason != ""
 			return Map("seen", _InputProbeHookSeen, "fired", _InputProbeHookFired, "reason", Reason)
-		if (Mode == "SendInput")
-			SendInput(INPUT_PROBE_HOOK_KEYS)
+		if (Mode == "Input")
+			TextSender_SendBatch(INPUT_PROBE_HOOK_KEYS)
 		else
 			SendEvent(INPUT_PROBE_HOOK_KEYS)
 	} finally
@@ -1007,7 +1011,7 @@ InputProbe_RunHookOrder() {
 		}
 		Hook := InputProbeNativeHookInstall(Callback)
 		Progress := _IP_ProgressStart(Target, TimingsGet("adapters", "input_probe_hook_estimate_ms"), INPUT_PROBE_HOOK_INJECTIONS)
-		Before := _IP_HookInject(Target, "SendEvent")
+		Before := _IP_HookInject(Target, "Event")
 		if Before["reason"] != "" {
 			Result["reason"] := Before["reason"]
 			return Result
@@ -1015,13 +1019,13 @@ InputProbe_RunHookOrder() {
 		_IP_ProgressStep(Progress)
 		; Real SendInput: AutoHotkey removes its hook for the send and installs it
 		; again, newest, afterwards. The hotkey cannot fire during it.
-		During := _IP_HookInject(Target, "SendInput")
+		During := _IP_HookInject(Target, "Input")
 		if During["reason"] != "" {
 			Result["reason"] := During["reason"]
 			return Result
 		}
 		_IP_ProgressStep(Progress)
-		After := _IP_HookInject(Target, "SendEvent")
+		After := _IP_HookInject(Target, "Event")
 		if After["reason"] != "" {
 			Result["reason"] := After["reason"]
 			return Result
@@ -1036,7 +1040,7 @@ InputProbe_RunHookOrder() {
 			return Result
 		}
 		Hook := InputProbeNativeHookInstall(Callback)
-		Control := _IP_HookInject(Target, "SendEvent")
+		Control := _IP_HookInject(Target, "Event")
 		if Control["reason"] != "" {
 			Result["reason"] := Control["reason"]
 			return Result

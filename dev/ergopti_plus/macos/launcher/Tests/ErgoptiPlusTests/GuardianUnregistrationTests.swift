@@ -27,7 +27,7 @@ private final class UnregistrationService: RemapGuardianUnregisteringService {
 }
 
 final class GuardianUnregistrationTests: XCTestCase {
-	private let executable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus"
+	private let executable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia"
 	private let environment = ["ERGOPTI_LAUNCHER_DEVICE": "11", "ERGOPTI_LAUNCHER_INODE": "22"]
 	private let identity = LeaseExecutableIdentity(device: "11", inode: "22")
 
@@ -124,7 +124,7 @@ final class GuardianUnregistrationTests: XCTestCase {
 
 	/// Calls the production POSIX port without creating or removing any job.
 	func testNativeLaunchctlDistinguishesAbsentJobFromExecutionFailure() {
-		let missing = "gui/\(getuid())/com.ergoptiplus.test-missing-" + UUID().uuidString
+		let missing = "gui/\(getuid())/fr.ergopti.test-missing-" + UUID().uuidString
 		XCTAssertEqual(PosixGuardianLaunchctlRunner().exitStatus(arguments: ["print", missing]),
 			kGuardianLaunchctlUnknownServiceStatus)
 	}

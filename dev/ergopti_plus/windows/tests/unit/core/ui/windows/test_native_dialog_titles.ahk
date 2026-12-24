@@ -21,7 +21,7 @@
  * @param {integer} TimeoutMs - Bound derived from the owned child observations.
  * @returns {string} Captured ASCII completion acknowledgement.
  */
-_NDT_RunChild(Executable, Args, Ownership, ExpectedCode := 0, TimeoutMs := 15000) {
+_NDT_RunChild(Executable, Args, Ownership, ExpectedCode := 0, TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	Receipt := {Calls: 0, Code: -1, Output: "", Errors: ""}
 	OnDone(Code, Output, Errors) {
 		Receipt.Calls += 1
@@ -57,7 +57,7 @@ _NDT_RunChild(Executable, Args, Ownership, ExpectedCode := 0, TimeoutMs := 15000
 _NDT_NativeDialogOwner() {
 	global _StaticDir
 	Owners := []
-	Loop Files, _StaticDir . "\ergopti_plus\windows\*.ahk", "R" {
+	Loop Files, _AppDir . "\windows\*.ahk", "R" {
 		if !_DriverIsProductionSource(A_LoopFileFullPath)
 			continue
 		Source := FileRead(A_LoopFileFullPath, "UTF-8")
@@ -85,7 +85,7 @@ _NDT_NativeOwnersParseWithoutWarnings() {
 	DirCreate(Root)
 	Ownership := {CanRetire: true}
 	try {
-		Artifact := _StaticDir . "\ergopti_plus\windows\_generated\window_titles.ahk"
+		Artifact := _AppDir . "\windows\_generated\window_titles.ahk"
 		Owner := _NDT_NativeDialogOwner()
 		Harness := Root . "\parse_dialog_owners.ahk"
 		FileAppend('#Requires AutoHotkey v2.0' . "`n"
@@ -439,7 +439,7 @@ _NDT_RunPolicyFamily(Family, CheckPolicy) {
 		Owner := _NDT_NativeDialogOwner()
 		for Index, Spec in Cases {
 			Fixture := Root . "\" . Index
-			Artifact := Fixture . "\static\ergopti_plus\windows\_generated\window_titles.ahk"
+			Artifact := Fixture . "\apps\ergoptia\src\windows\_generated\window_titles.ahk"
 			CheckPolicy.Call(Index, Spec, Fixture, Artifact, Owner, Ownership)
 		}
 	} finally {

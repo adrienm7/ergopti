@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/menu/test_manifest_menu_resolve_disabled_when_failclosed.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/menu/test_manifest_menu_resolve_disabled_when_failclosed.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — MenuRenderer_ResolveDisabledWhen failed OPEN on a lookup miss

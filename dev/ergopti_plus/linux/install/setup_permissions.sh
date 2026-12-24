@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install/setup_permissions.sh
+# apps/ergoptia/src/linux/install/setup_permissions.sh
 #
 # Privileged permission owner shared by packages and the standalone installer.
 # Package hooks enroll only users of local graphical sessions, never every

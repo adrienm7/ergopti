@@ -158,13 +158,28 @@ class CurlResponse:
                         self.headers.append((name.decode("ascii"), value.decode("latin-1").strip()))
                     return
                 if self._header_eof:
-                    raise BOOTSTRAP.BootstrapFailure("connect")
+                    raise self._curl_failure()
         except BaseException:
             self.close()
             raise
         finally:
             if writer is not None:
                 os.close(writer)
+
+    def _curl_failure(self):
+        """The connect refusal of an ended curl, carrying its exit status.
+
+        The status is curl's own typed fact (curl_exit), which the driver maps
+        to a managed-network receipt; curl's message is never read.
+        """
+        failure = BOOTSTRAP.BootstrapFailure("connect")
+        try:
+            code = self.child.wait(timeout=self._remaining())
+        except (subprocess.TimeoutExpired, BOOTSTRAP.BootstrapFailure):
+            return failure
+        if type(code) is int and 0 < code < 256:
+            failure.curl_exit = code
+        return failure
 
     def _remaining(self):
         remaining = self._deadline - time.monotonic()
@@ -223,7 +238,7 @@ class CurlResponse:
                     if chunk:
                         return chunk
             if self.child.wait(timeout=self._remaining()) != 0:
-                raise BOOTSTRAP.BootstrapFailure("connect")
+                raise self._curl_failure()
             self._complete = True
             self.close()
             return b""
@@ -312,7 +327,7 @@ def developer_archive(catalogue_bytes, asset):
     """
     if POLICY.metadata_bytes(catalogue_bytes)["publication"].get("mode") != "unpublished-ci":
         return None
-    path = SHARED.parents[2] / POLICY.DEVELOPER_ASSET_DIRECTORY / asset["filename"]
+    path = SHARED.parents[3] / POLICY.DEVELOPER_ASSET_DIRECTORY / asset["filename"]
     if path.is_symlink() or not path.is_file():
         return None
     return path
@@ -417,11 +432,43 @@ def install_failure_evidence(error):
     return " ".join(words)
 
 
+def native_request_errors():
+    """The signed native session's error class, once a request loaded it.
+
+    Its reason is a closed word the session derived from the NSURLSession
+    error code (core/network/adapters/native_http.py REASONS).
+    """
+    native = sys.modules.get("_ergopti_native_http")
+    error = getattr(native, "NativeHTTPError", None)
+    return (error,) if isinstance(error, type) and issubclass(error, Exception) else ()
+
+
+def install_network_fact(error):
+    """The closed network fact of a failed download, or None.
+
+    The driver maps it to the managed-network receipt it proves
+    (core/network/engine/managed_http_protocol.lua fact_receipt), so a missing
+    network is named from a typed fact, never from a message: `native:<reason>`
+    for the signed native session's terminal reason, `curl:<exit>` for the
+    proxy relay's curl status. Printed after OLLAMA_INSTALL_NETWORK.
+    """
+    if getattr(error, "ergopti_install_phase", None) != "download":
+        return None
+    curl_exit = getattr(error, "curl_exit", None)
+    if type(curl_exit) is int and 0 < curl_exit < 256:
+        return "curl:%d" % curl_exit
+    if native_request_errors() and isinstance(error, native_request_errors()):
+        reason = getattr(error, "reason", None)
+        if type(reason) is str and _EVIDENCE_WORD.fullmatch(reason) is not None:
+            return "native:" + reason
+    return None
+
+
 def owned_directory():
     home = os.environ.get("HOME", "")
     if not home.startswith("/"):
         raise POLICY.RuntimeRefusal("runtime")
-    return Path(home) / "Library/Application Support/Ergopti/ollama-native-http"
+    return Path(home) / "Library/Application Support/Ergoptia/ollama-native-http"
 
 
 def native_verify(
@@ -862,9 +909,16 @@ if __name__ == "__main__":
         TypeError,
         KeyError,
         subprocess.TimeoutExpired,
+        # An offline Mac's direct download ends here (reason offline): it
+        # escaped as a traceback, so the driver showed no cause at all.
+        *native_request_errors(),
     ) as error:
         if arguments.action == "install":
-            # The driver shows the class of this line (ai/engine/ollama/deps_checker.lua).
+            # The driver classifies the fact with the managed-network contract
+            # and shows the class of the evidence (ai/engine/ollama/deps_checker.lua).
+            fact = install_network_fact(error)
+            if fact is not None:
+                print("OLLAMA_INSTALL_NETWORK " + fact, flush=True)
             print("OLLAMA_INSTALL_FAILURE " + install_failure_evidence(error), flush=True)
         print("Managed Ollama runtime admission refused.", file=sys.stderr)
         raise SystemExit(78)

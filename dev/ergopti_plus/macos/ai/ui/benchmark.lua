@@ -95,7 +95,7 @@ function M.run(services)
 			env.banner.close()
 			local core = require("ai.engine.benchmark_core")
 			local body = (run.cancelled and I18n.get("ai_benchmark.cancelled_body") or I18n.get("ai_benchmark.done_body"))
-				.. "\n\n" .. core.summary(run, I18n.get, 3)
+				.. "\n\n" .. core.summary(run, I18n.get, 3, M.reason_text)
 			-- A modal dialog is shown from a fresh turn, not from the callback.
 			env.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"), function()
 				if folder then

@@ -86,12 +86,29 @@ it("probes an IPv4-mapped IPv6 relay accepted by proxy policy", function()
 	local choices = assert(policy.selection({ ok = true, proxies = { relay, "direct://" } }))
 	helpers.assert_eq(choices[1].proxy, relay)
 	local host, parsed_port = Probe.relay_address(relay)
+	-- A host without IPv6 cannot open the mapped address: the socket the probe asks
+	-- for connects to the same listener over IPv4 and records what was asked.
+	local asked = {}
+	local backend = setmetatable({
+		new_tcp = function()
+			local socket = assert(luv.new_tcp())
+			return {
+				connect = function(_, address, wanted_port, callback)
+					asked[#asked + 1] = { address, wanted_port }
+					return socket:connect("127.0.0.1", wanted_port, callback)
+				end,
+				is_closing = function() return socket:is_closing() end,
+				close = function(_, callback) return socket:close(callback) end,
+			}
+		end,
+	}, { __index = luv })
 	local reachable
-	local child = host and Probe.probe(host, parsed_port, 1000, function(value) reachable = value end, luv)
+	local child = host and Probe.probe(host, parsed_port, 1000, function(value) reachable = value end, backend)
 	if child then run_until(function() return child.is_settled() end) end
 	server:close()
 	run_until(function() return server:is_closing() end)
 	helpers.assert_true(child ~= nil, "the mapped relay must be admitted")
+	helpers.assert_eq(asked, { { "::ffff:127.0.0.1", port } }, "the probe connects to the relay's own address")
 	helpers.assert_eq(reachable, true)
 end)
 

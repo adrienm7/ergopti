@@ -21,7 +21,7 @@ local RETIRED_NAME = AppDirs.files.retired_topical_logs[1]
 local function run_endpoint(endpoint)
 	local root = os.tmpname()
 	os.remove(root)
-	assert(Shell.run("mkdir -p -- " .. Shell.quote(root .. "/logs") .. " " .. Shell.quote(root .. "/candidate")
+	assert(Shell.run(helpers.program("mkdir") .. " -p -- " .. Shell.quote(root .. "/logs") .. " " .. Shell.quote(root .. "/candidate")
 		.. " " .. Shell.quote(root .. "/shared/diagnostics/data")))
 	local date = os.date("%Y-%m-%d")
 	local main = root .. "/logs/" .. AppDirs.files.unified_prefix .. date .. AppDirs.files.extension
@@ -45,6 +45,7 @@ local function run_endpoint(endpoint)
 		end
 	end
 	local code = string.format([[package.path = %q
+require("tests.support.core.system_commands_init")
 local root, endpoint = %q, %q
 local Sink = require("core.logger.engine.sink")
 local emit, installed = nil, 0
@@ -118,7 +119,7 @@ Sink.uninstall(logger)
 			assert(file:close())
 		end
 	end
-	assert(Shell.run("rm -r -- " .. Shell.quote(root)))
+	assert(Shell.run(helpers.program("rm") .. " -r -- " .. Shell.quote(root)))
 	helpers.assert_eq(expired, false, endpoint .. " must not wait for a FIFO peer")
 	helpers.assert_eq(exit_code, 0, endpoint .. " must preserve the logger's refusal and publication contract")
 	helpers.assert_eq(exit_signal, 0, "a killed or crashed logger never counts as safe degradation")

@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local HTTP = require("core.network.adapters.http_client")
 assert(uv.getuid() ~= 0, "native URL checks require an ordinary user")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-http-url-nul-XXXXXX"))
@@ -21,7 +23,7 @@ local function close(handle)
 end
 
 local function wait_for(predicate)
-	local deadline = uv.hrtime() + 3000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if predicate() then return end

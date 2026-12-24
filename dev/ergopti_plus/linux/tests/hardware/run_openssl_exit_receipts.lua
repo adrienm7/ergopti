@@ -22,6 +22,8 @@ local function typed_at(offset_ms)
 end
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Shell = require("core.process.adapters.shell_runner")
 local Codec = require("metrics.engine.privacy.text_crypto")
 local Base64 = require("core.lifecycle.engine.compat.base64")
@@ -114,7 +116,7 @@ local function oracle(key, iv, input, decrypt)
 			failed = failed or shutdown_error ~= nil; stdin:close()
 		end))
 	end))
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat uv.run("nowait"); uv.sleep(1) until exited or uv.hrtime() >= deadline
 	if not exited then process:kill("sigkill") end
 	while uv.loop_alive() do uv.run("once") end
@@ -238,7 +240,7 @@ check("actual SQLite refuses failed EVP and admits exactly one healthy encrypted
 end)
 check("saved ON without EVP keeps real collector SQL closed and recovers retained input once", function()
 	require("core.lifecycle.engine.compat.utf8").install()
-	writer.close_db() -- The next owner opens a distinct database and schema.
+	require("tests.support.core.sqlite_flush_native").close(writer) -- The next owner opens a distinct database and schema.
 	local preferences = require("tests.support.metrics.preferences_fixture").new({ initial = {
 		["metrics.encrypt"] = true, ["metrics.enabled"] = true,
 	} })
@@ -262,14 +264,14 @@ check("saved ON without EVP keeps real collector SQL closed and recovers retaine
 	-- The walk context still holds the open word and session, which stop()
 	-- credits in a final native flush: stop answers false until that flush
 	-- physically settles, as the shutdown coordinator polls it.
-	local stop_deadline = uv.hrtime() + 4000000000
+	local stop_deadline = uv.hrtime() + 60e9
 	while not K.stop() do
 		assert(uv.hrtime() < stop_deadline, "the final keystats flush never settled")
 		uv.run("nowait"); uv.sleep(1)
 	end
 end)
 
-if writer then writer.close_db() end
+if writer then require("tests.support.core.sqlite_flush_native").close(writer) end
 assert(uv.os_setenv("PATH", previous_path))
 local function remove(path)
 	if assert(uv.fs_lstat(path)).type == "directory" then

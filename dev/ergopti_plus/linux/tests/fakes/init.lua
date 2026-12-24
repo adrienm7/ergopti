@@ -38,75 +38,7 @@ local M = {}
 -- =============================================
 -- =============================================
 
---- An in-memory uinput writer.
----
---- Records every (code, value) pair so a caller can assert the ORDER, which is
---- where synthetic chords go wrong: releasing a modifier before the key it
---- modifies leaves the application seeing a bare keystroke.
---- @param opts table|nil { available = boolean, open_fails = boolean }
---- @return table
-function M.uinput_writer(opts)
-	opts = opts or {}
-	-- Reuse the actual Writer's opaque capability/reservation/retirement logic.
-	-- Only its syscall port is controlled: no device, kernel ACK or origin exists.
-	local source = debug.getinfo(1, "S").source:gsub("^@", "")
-	local driver = assert(source:match("^(.*)/tests/fakes/init.lua$"))
-	local fake = assert(loadfile(driver .. "/platform/input/uinput_writer.lua"))()
-	fake.events, fake.opened, fake.closed, fake.test = {}, false, false, {}
-	local pending
-	local function uint(bytes, at, count)
-		local value = 0
-		for index = count - 1, 0, -1 do value = value * 256 + bytes:byte(at + index) end
-		return value
-	end
-	local backend = {
-		open = function() if opts.open_fails then return nil, "controlled open refusal" end return 1 end,
-		ioctl = function() return true end,
-		close = function() fake.closed = true; fake.opened = false; pending = nil; return true end,
-		write = function(_, bytes)
-			if #bytes ~= 24 then return false end
-			local kind, code, value = uint(bytes, 17, 2), uint(bytes, 19, 2), uint(bytes, 21, 4)
-			if kind == 1 then pending = { code = code, value = value }; return true end
-			-- A relative report: the value is a signed 32-bit delta.
-			if kind == 2 then
-				if value >= 0x80000000 then value = value - 0x100000000 end
-				pending = { code = code, value = value, relative = true }
-				return true
-			end
-			if kind ~= 0 or code ~= 0 or not pending then return false end
-			local row = pending; pending = nil
-			if not row.relative and opts.on_emit and opts.on_emit(row.code, row.value) ~= true then return false end
-			fake.events[#fake.events + 1] = row
-			return true
-		end,
-	}
-	fake._set_backend(backend)
-	local open, close = fake.open, fake.close
-	function fake.is_available() return opts.available ~= false end
-	function fake.use_ffi_backend() return true end -- Retains the controlled backend; never loads native syscalls.
-	function fake.open()
-		local opened, reason = open()
-		fake.opened = opened == true
-		if opened then fake.closed = false end
-		return opened, reason
-	end
-	function fake.close()
-		local closed = close()
-		if closed then fake.closed = true; fake.opened = false end
-		return closed
-	end
-
-	--- The codes pressed, in order, ignoring releases.
-	--- @return table
-	function fake.test.pressed()
-		local out = {}
-		for _, e in ipairs(fake.events) do
-			if e.value == 1 and not e.relative then out[#out + 1] = e.code end
-		end
-		return out
-	end
-	return fake
-end
+M.uinput_writer = require("tests.fakes.uinput_writer").new
 
 --- An in-memory evdev reader that replays a scripted event list.
 --- @param opts table|nil { events?, open_fails?, pressed_keys?, active_leds?, event_capabilities?, drain_status?, drain_reason?,
@@ -551,7 +483,7 @@ function M.storage(opts)
 end
 
 --- A clipboard that remembers what was written to it.
---- @param opts table|nil { available = boolean, initial = string, selection = string, uri_list = string }
+--- @param opts table|nil { available = boolean, initial = string, selection = string, uri_list = string, concealed = boolean }
 --- @return table
 function M.clipboard(opts)
 	opts = opts or {}
@@ -563,10 +495,18 @@ function M.clipboard(opts)
 		if opts.available == false then return false, "", "clipboard unavailable" end
 		return true, fake.contents, nil
 	end
+	-- A password manager's content (opts.concealed, x-kde-passwordManagerHint) is never handed out.
+	function fake.read_for_display()
+		if opts.available == false then return nil, "unreadable" end
+		if opts.concealed then return nil, "concealed" end
+		if fake.contents == "" then return nil, "empty" end
+		return fake.contents
+	end
 	-- The change counter moves on every write, even of the same text, as the X11
 	-- owner's TIMESTAMP does; unavailable is the Wayland answer.
 	fake.counter = 0
 	function fake.write(text) fake.contents = tostring(text) ; fake.counter = fake.counter + 1 ; return true end
+	fake.write_transient = fake.write
 	-- The transient hint: armed once, as the daemon's boot does.
 	function fake.arm_transient_hint()
 		if fake.transient_armed then error("the transient clipboard hint is already armed", 2) end
@@ -651,75 +591,7 @@ end
 --- change. Here nothing fires until `advance` is called, so a test states the
 --- passage of time instead of waiting for it.
 --- @return table
-function M.timer_scheduler()
-	local fake = { pending = {}, now = 0, next_id = 0, test = {}, HAS_ASYNC = true }
-
-	function fake.activeCount()
-		local count = 0
-		for _ in pairs(fake.pending) do count = count + 1 end
-		return count
-	end
-
-	function fake.after(delay_sec, fn)
-		fake.next_id = fake.next_id + 1
-		local handle = { id = fake.next_id, at = fake.now + (tonumber(delay_sec) or 0),
-			fn = fn, repeating = false, armed = true, fired = false }
-		fake.pending[handle.id] = handle
-		return handle
-	end
-	function fake.every(interval_sec, fn)
-		fake.next_id = fake.next_id + 1
-		local handle = { id = fake.next_id, at = fake.now + (tonumber(interval_sec) or 0), fn = fn,
-			repeating = true, interval = tonumber(interval_sec) or 0, armed = true, fired = false }
-		fake.pending[handle.id] = handle
-		return handle
-	end
-	function fake.cancel(handle)
-		if type(handle) == "table" and handle.id then
-			fake.pending[handle.id] = nil
-			handle.armed = false
-			handle.fired = true
-		end
-		return true
-	end
-	function fake.cancelAll()
-		for _, handle in pairs(fake.pending) do
-			handle.armed = false
-			handle.fired = true
-		end
-		fake.pending = {}
-		return true
-	end
-
-	--- Moves the clock forward and runs whatever was due.
-	--- @param seconds number
-	--- @return integer How many callbacks fired.
-	function fake.test.advance(seconds)
-		fake.now = fake.now + seconds
-		local fired = 0
-		-- Collected first: a callback that schedules another timer must not be
-		-- run inside the same pass, or a repeating timer loops for ever.
-		local due = {}
-		for id, handle in pairs(fake.pending) do
-			if handle.at <= fake.now then due[#due + 1] = { id = id, handle = handle } end
-		end
-		table.sort(due, function(a, b) return a.handle.at < b.handle.at end)
-		for _, entry in ipairs(due) do
-			if entry.handle.repeating then
-				entry.handle.at = fake.now + entry.handle.interval
-			else
-				fake.pending[entry.id] = nil
-				entry.handle.armed = false
-				entry.handle.fired = true
-			end
-			entry.handle.fn()
-			fired = fired + 1
-		end
-		return fired
-	end
-
-	return fake
-end
+function M.timer_scheduler() return require("tests.fakes.timer_scheduler").new() end
 
 
 
@@ -765,6 +637,7 @@ function M.sqlite_writer(opts)
 
 	function fake.is_available() return available end
 	function fake.flush_transport_available() return available end
+	function fake.release_flush_transport() return true end
 	function fake.has_private_file_debt() return false end
 	function fake.open_db(path) fake.path = path ; if not available then return false, "sqlite_unavailable" end; return true end
 	function fake.ensure_token_encoding() return true end

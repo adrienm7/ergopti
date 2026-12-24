@@ -30,6 +30,8 @@
 --- the test.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Decoder = require("gestures.engine.mt_decoder")
 local Finder = require("gestures.adapters.touchpad_finder")
 local Reader = require("platform.input.evdev_reader")
@@ -90,7 +92,7 @@ probe:close()
 -- =======================================
 
 ffi.cdef([[
-	int open(const char *pathname, int flags);
+	int open(const char *pathname, int flags, ...);
 	int close(int fd);
 	int ioctl(int fd, unsigned long request, ...);
 	long write(int fd, const void *buf, unsigned long count);

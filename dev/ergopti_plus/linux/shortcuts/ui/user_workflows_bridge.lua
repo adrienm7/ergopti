@@ -27,6 +27,20 @@ local LOG = "bridge.hsWorkflows"
 local APP_NAME = require("shortcuts.engine.workflows.editor_host").APP_ID
 
 local _host = nil
+-- The binding waiting for the workflow the user creates (the action picker's
+-- « New workflow… »): kept across the page's reloads until a save adds one.
+local _on_created = nil
+
+--- Arms a host to hand the next created workflow to the waiting binding.
+--- @param host table The editor host.
+local function arm_creation(host)
+	if not _on_created then return end
+	host.watch_creation(function(id)
+		local callback = _on_created
+		_on_created = nil
+		if callback then callback(id) end
+	end)
+end
 
 --- @param state table
 --- @param field string
@@ -87,6 +101,7 @@ local function host_for(state)
 		end,
 		translate = function(key) return i18n.get(key) end,
 		action_ids = function() return action_ids(state) end,
+		menu_items = function() return require("menu.ui.command").rows() end,
 		save_path = function(default_name) return pick_file(state, true, default_name, "*.json") end,
 		open_path = function(kind) return pick_file(state, false, nil, kind == "png" and "*.png" or "*.json") end,
 		read_file = function(path)
@@ -100,6 +115,7 @@ local function host_for(state)
 			manager.hide(APP_NAME)
 		end,
 	})
+	arm_creation(_host)
 	return _host
 end
 
@@ -126,7 +142,17 @@ end
 --- Opens the window (the Shortcuts menu row).
 --- @param state table|nil
 --- @return boolean shown
-function M.open(state)
+--- @param state table|nil Daemon state and optional test-injected authorities.
+--- @param opts table|nil { on_created = function(id) }: the action picker's
+---   « New workflow… », called once with the id of the workflow the next save
+---   adds, to bind it where it was asked for.
+--- @return boolean shown
+function M.open(state, opts)
+	if type(opts) == "table" and type(opts.on_created) == "function" then
+		if _on_created then Logger.info(LOG, "A newer « New workflow » request replaces the waiting one.") end
+		_on_created = opts.on_created
+		if _host then arm_creation(_host) end
+	end
 	local manager = dependency(state or {}, "webview_manager", "core.ui.ui.webview_manager")
 	local shown = manager.show(APP_NAME)
 	if shown == false then Logger.warn(LOG, "The workflow editor window could not be opened.") end

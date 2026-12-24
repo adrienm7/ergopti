@@ -58,7 +58,7 @@ end
 --- The folder of the Ergopti extension this checkout ships.
 --- @return string
 local function ergopti_dir()
-	return Paths.shared_root() .. "/../../layouts/registry/ergopti"
+	return Paths.shared_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/ergopti"
 end
 
 --- The inline entries one shipped Ergopti hotstrings file holds.
@@ -81,7 +81,7 @@ end
 local function roots(with_ergopti)
 	local out = { Paths.shared_root() .. "/../extensions" }
 	if with_ergopti then
-		local registry = Paths.shared_root() .. "/../../layouts/registry/"
+		local registry = Paths.shared_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 		out[#out + 1] = Extension.shipped_root(registry, registry_settings(), exists)
 	end
 	return out

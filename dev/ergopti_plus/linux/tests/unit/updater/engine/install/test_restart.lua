@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Await = require("tests.support.core.await")
 local WinCompat = require("tests.win_compat")
 local Restarter = require("updater.engine.restarter")
 
@@ -31,7 +32,7 @@ helpers.describe("updater restart: starting the installed version", function()
 		local ran = {}
 		local cancelled = Restarter.cancel("systemd", { run = function(cmd) ran[#ran + 1] = cmd; return true end })
 		helpers.assert_eq(cancelled, true)
-		helpers.assert_eq(ran, { Restarter.OWN_UNIT_JOB_PREFIX .. "systemctl --user --no-block stop ergopti-hotstrings.service" })
+		helpers.assert_eq(ran, { Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block stop ergopti-hotstrings.service" })
 		local refused, detail = Restarter.cancel("systemd", { run = function() return false end })
 		helpers.assert_eq(refused, false)
 		helpers.assert_contains(detail, "systemctl")
@@ -43,7 +44,7 @@ helpers.describe("updater restart: starting the installed version", function()
 		local path = Restarter.cancel_path(4242, "1337", BOOT_ID)
 		helpers.assert_eq(path, require("core.fs.adapters.storage").path() .. ".relay-cancel-4242-1337-" .. BOOT_ID)
 		helpers.assert_eq(Restarter.cancel("relay", { run = run, pid = 4242, start_tick = "1337", boot_id = BOOT_ID }), true)
-		helpers.assert_eq(ran, { "touch '" .. path .. "'" })
+		helpers.assert_eq(ran, { helpers.program("touch") .. " '" .. path .. "'" })
 		local refused, detail = Restarter.cancel("relay", { run = function() return false end, pid = 4242, start_tick = "1337", boot_id = BOOT_ID })
 		helpers.assert_eq(refused, false)
 		helpers.assert_contains(detail, "marker")
@@ -78,13 +79,7 @@ helpers.describe("updater restart: starting the installed version", function()
 			file = assert(io.open(launcher, "w")); file:write("#!/bin/sh\necho yes > " .. Shell.quote(launched) .. "\n"); file:close()
 			assert(Shell.run("chmod 700 " .. Shell.quote(launcher)))
 			assert(Shell.run(Restarter.relay_command(pid, launcher, {}, current, "0")))
-			local present = false
-			for _ = 1, 30 do
-				local probe = io.open(launched, "r")
-				if probe then probe:close(); present = true; break end
-				os.execute("sleep 0.05")
-			end
-			helpers.assert_true(present, "the new relay must ignore another boot's stale marker")
+			helpers.assert_true(Await.file(launched), "the new relay must ignore another boot's stale marker")
 			local remaining = io.open(stale, "r")
 			helpers.assert_true(remaining ~= nil, "the new relay cannot consume the old marker")
 			if remaining then remaining:close() end
@@ -135,7 +130,7 @@ helpers.describe("updater restart: starting the installed version", function()
 			local launcher, launched = directory .. "/launcher", directory .. "/launched"
 			local file = assert(io.open(launcher, "w")); file:write("#!/bin/sh\necho yes > " .. Shell.quote(launched) .. "\n"); file:close()
 			assert(Shell.run("chmod 700 " .. Shell.quote(launcher)))
-			local pipe = assert(io.popen("sleep 1 & echo $!")); child = assert(tonumber(pipe:read("*l"))); pipe:close()
+			child = Await.stand_in()
 			local tick, boot = assert(Restarter.process_start_time(child)), assert(Restarter.boot_id())
 			local marker = assert(Restarter.cancel_path(child, tick, boot))
 			helpers.assert_eq(Restarter.restart({ wrapper = launcher, cgroup = TERMINAL_CGROUP,
@@ -148,28 +143,35 @@ helpers.describe("updater restart: starting the installed version", function()
 			helpers.assert_true(Restarter.cancel("relay", { run = Shell.run }), "Quit must use the dispatch identity")
 			io.open = old_open
 			local exists = io.open(marker, "r"); helpers.assert_true(exists ~= nil); if exists then exists:close() end
-			local consumed = false
-			for _ = 1, 40 do
-				local probe = io.open(marker, "r")
-				if not probe then consumed = true; break end
-				probe:close(); os.execute("sleep 0.05")
-			end
-			helpers.assert_true(consumed, "the actual relay must consume the exact marker")
+			Await.end_stand_in(child)
+			child = nil
+			helpers.assert_true(Await.no_file(marker), "the actual relay must consume the exact marker")
 			helpers.assert_nil(io.open(launched, "r"), "Quit must win")
 		end, debug.traceback)
 		io.open, Storage.path = old_open, old_path
-		if child then os.execute("kill " .. child .. " 2>/dev/null") end
+		if child then Await.end_stand_in(child) end
 		os.execute("rm -rf " .. Shell.quote(directory))
 		if not ok then error(detail, 0) end
 	end)
 
 	helpers.it("(quit-wins-over-reload) a relay command checks the cancellation marker after the wait", function()
 		local command = Restarter.relay_command(4242, "/home/u/launcher", {}, "/run/user/1/ergopti/relay-cancel-4242", "1337")
-		local wait, check, launch = command:find("sleep 0.2; done;", 1, true), command:find("relay-cancel-4242", 1, true), command:find("exec ", 1, true)
+		local wait, check, launch = command:find(helpers.program("sleep") .. " " .. Restarter.RELAY_POLL_SECONDS .. "; done;", 1, true), command:find("relay-cancel-4242", 1, true), command:find("exec ", 1, true)
 		helpers.assert_true(wait and check and launch and wait < check and check < launch,
 			"the marker is read after the old daemon exited and before the launcher starts")
 		helpers.assert_nil(Restarter.relay_command(4242, "/home/u/launcher", {}, nil, "1337"):find("relay-cancel", 1, true),
 			"without a marker the relay command is unchanged")
+	end)
+
+	helpers.it("(reload-relay-latency) every wait of the relay adds at most a few hundredths of a second to a reload", function()
+		local command = Restarter.relay_command(4242, "/home/u/launcher", {}, nil, "1337")
+		local waits = 0
+		for seconds in command:gmatch(helpers.program("sleep"):gsub("%p", "%%%0") .. " (%S-)[;%s]") do
+			waits = waits + 1
+			helpers.assert_true(seconds:match("^0%.%d+$") ~= nil, "a shell number, whatever the locale: " .. seconds)
+			helpers.assert_true(tonumber(seconds) <= 0.05, "nothing serves the keyboard meanwhile: " .. seconds)
+		end
+		helpers.assert_eq(waits, 3)
 	end)
 
 	helpers.it("(quit-wins-over-reload) a relay whose marker exists does not start the launcher", function()
@@ -183,18 +185,12 @@ helpers.describe("updater restart: starting the installed version", function()
 		fh:write("#!/bin/sh\necho started > '" .. started .. "'\n")
 		fh:close()
 		os.execute("chmod +x '" .. launcher .. "'")
-		local pipe = assert(io.popen("sleep 0.4 & echo $!"))
-		local pid = tonumber(pipe:read("*l"))
-		pipe:close()
+		local pid = Await.stand_in()
 		os.execute("touch '" .. marker .. "'")
 		helpers.assert_true(os.execute(Restarter.relay_command(pid, launcher, {}, marker, assert(Restarter.process_start_time(pid)))) ~= nil)
-		local gone = false
-		for _ = 1, 100 do
-			local handle = io.open(marker, "r")
-			if handle then handle:close() else gone = true; break end
-			os.execute("sleep 0.1")
-		end
-		helpers.assert_true(gone, "the relay consumed the marker once the daemon exited")
+		Await.end_stand_in(pid)
+		helpers.assert_true(Await.no_file(marker), "the relay consumed the marker once the daemon exited")
+		-- host-bound: a launcher started in spite of the marker gets this long to show itself
 		os.execute("sleep 0.3")
 		helpers.assert_nil(io.open(started, "r"), "a cancelled relay never starts the launcher")
 		os.execute("rm -rf '" .. dir .. "'")
@@ -207,18 +203,13 @@ helpers.describe("updater restart: starting the installed version", function()
 		local marker, launcher = dir .. "/started", dir .. "/launcher"
 		local file = assert(io.open(launcher, "w")); file:write("#!/bin/sh\necho started > " .. Shell.quote(marker) .. "\n"); file:close()
 		assert(Shell.run("chmod 700 " .. Shell.quote(launcher)))
-		local pipe = assert(io.popen("sleep 4 & echo $!"))
-		local pid = assert(tonumber(pipe:read("*l"))); pipe:close()
+		local pid = Await.stand_in()
 		-- Zero is not this live sleep's start tick: model a PID already reused.
 		local command = Restarter.relay_command(pid, launcher, {}, nil, "0")
 		assert(Shell.run(command))
-		local observed = false
-		for _ = 1, 15 do
-			local probe = io.open(marker, "r")
-			if probe then probe:close(); observed = true; break end
-			os.execute("sleep 0.1")
-		end
-		os.execute("kill " .. pid .. " 2>/dev/null")
+		-- The stand-in is still alive: a relay that waited for it starts nothing
+		local observed = Await.file(marker)
+		Await.end_stand_in(pid)
 		os.remove(marker); os.remove(launcher); os.remove(dir)
 		helpers.assert_true(observed, "a reused pid must not delay the new daemon")
 	end)
@@ -239,7 +230,7 @@ helpers.describe("updater restart: starting the installed version", function()
 		local how = Restarter.restart({ wrapper = "/home/u/.local/bin/ergopti-hotstrings", args = { "--tray" },
 			cgroup = UNIT_CGROUP, run = function(cmd) ran[#ran + 1] = cmd; return true end })
 		helpers.assert_eq(how, "systemd")
-		helpers.assert_eq(ran[1], Restarter.OWN_UNIT_JOB_PREFIX .. "systemctl --user --no-block restart ergopti-hotstrings.service")
+		helpers.assert_eq(ran[1], Restarter.OWN_UNIT_JOB_PREFIX .. "/usr/bin/systemctl --user --no-block restart ergopti-hotstrings.service")
 	end)
 
 	helpers.it("otherwise relaunches the installed launcher once this process has exited", function()
@@ -247,7 +238,7 @@ helpers.describe("updater restart: starting the installed version", function()
 		local how = Restarter.restart({ wrapper = "/home/u/.local/bin/ergopti-hotstrings", args = { "--tray", "--verbose" },
 			cgroup = TERMINAL_CGROUP, pid = 4242, start_tick = "1337", boot_id = BOOT_ID, run = function(cmd) ran[#ran + 1] = cmd; return true end })
 		helpers.assert_eq(how, "relay", "the caller must now exit")
-		helpers.assert_true(ran[1]:find("^setsid sh %-c ") ~= nil, "detached from the dying daemon")
+		helpers.assert_true(ran[1]:find("^/usr/bin/setsid /bin/sh %-c ") ~= nil, "detached from the dying daemon")
 		helpers.assert_true(ran[1]:find("kill -0 4242", 1, true) ~= nil,
 			"waits for the old daemon, which still holds the keyboard grab")
 		helpers.assert_true(ran[1]:find("/home/u/.local/bin/ergopti-hotstrings", 1, true) ~= nil
@@ -270,14 +261,16 @@ helpers.describe("updater restart: starting the installed version", function()
 			fake:write("#!/bin/sh\nexit 73\n")
 			fake:close()
 			helpers.assert_true(Shell.run("chmod 700 " .. Shell.quote(folder .. "/setsid")))
+			-- The trusted resolver names the failing stand-in; nothing reads PATH.
+			local resolver = require("core.process.engine.system_commands")
+			local path = resolver.path
+			resolver.path = function(name) if name == "setsid" then return folder .. "/setsid" end; return path(name) end
 			local called, failure = xpcall(function()
 				local how = Restarter.restart({ wrapper = "/unreached/launcher", args = {},
-					cgroup = TERMINAL_CGROUP, pid = Restarter.own_pid(),
-					run = function(command)
-						return Shell.run("PATH=" .. Shell.quote(folder) .. ":\"$PATH\" " .. command)
-					end })
+					cgroup = TERMINAL_CGROUP, pid = Restarter.own_pid(), run = Shell.run })
 				helpers.assert_nil(how, "a failed native setsid must not authorize the daemon to exit")
 			end, debug.traceback)
+			resolver.path = path
 			os.remove(folder .. "/setsid")
 			os.remove(folder)
 			if not called then error(failure, 0) end
@@ -293,28 +286,14 @@ helpers.describe("updater restart: starting the installed version", function()
 			fh:write("#!/bin/sh\necho \"$@\" > '" .. marker .. "'\n")
 			fh:close()
 			os.execute("chmod +x '" .. launcher .. "'")
-			-- A stand-in daemon: a process that lives 0.5 s.
-			local pipe = assert(io.popen("sleep 0.5 & echo $!"))
-			local pid = tonumber(pipe:read("*l"))
-			pipe:close()
+			local pid = Await.stand_in()
 			local how = Restarter.restart({ wrapper = launcher, args = { "--tray" }, cgroup = TERMINAL_CGROUP, pid = pid })
 			helpers.assert_eq(how, "relay")
 			local early = io.open(marker, "r")
 			helpers.assert_nil(early, "nothing starts while the old daemon lives")
-			-- Poll for the launcher instead of a fixed wait: it runs once the
-			-- stand-in exits, after 0.5 s; 5 s is the ceiling, not the cost.
-			-- The redirect creates the file before echo writes it, so wait for a line.
-			local line
-			for _ = 1, 100 do
-				local started = io.open(marker, "r")
-				if started then
-					line = started:read("*l")
-					started:close()
-				end
-				if line then break end
-				os.execute("sleep 0.05")
-			end
-			helpers.assert_true(line ~= nil, "the launcher ran after the old process exited")
+			Await.end_stand_in(pid)
+			local line = Await.line(marker)
+			helpers.assert_true(line ~= false, "the launcher ran after the old process exited")
 			helpers.assert_eq(line, "--tray")
 			os.execute("rm -rf '" .. dir .. "'")
 		end)

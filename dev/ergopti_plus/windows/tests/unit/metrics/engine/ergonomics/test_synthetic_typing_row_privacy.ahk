@@ -415,9 +415,11 @@ _STRP_ResidueLatchIsRaisedOnAPrivateFire() {
 	Assert(RegExMatch(Body, "_HseFired and HotstringIsPrivate"),
 		"_OnPrefixChar must raise _PrefixPrivateResidue when a private expansion actually fired — a latch nothing sets makes every guard above it a no-op that still reads like a fix")
 
-	Safe := _DriverFuncBody("_PrefixLogSafe")
-	Assert(InStr(Safe, "StrLen(Text)"),
+	global _PrefixPrivateResidue
+	SavedResidue := _PrefixPrivateResidue
+	try AssertEqual(StrLen("FR76 secret"), _PrefixLogSafe("FR76 secret"),
 		"prefix diagnostics must retain the useful length while withholding all content")
+	finally _PrefixPrivateResidue := SavedResidue
 }
 Test("meta hotstrings: a private fire raises the buffer-residue latch (personal-info-typing-row-leak)",
 	_STRP_ResidueLatchIsRaisedOnAPrivateFire)
@@ -497,33 +499,16 @@ Test("hotstrings: the cache registrar forwards every caller option, IsPrivate in
 
 
 ; The cache reproduces the runtime TOML path 1:1, so the two forward the same
-; way or the "fallback" quietly means something else.
+; way or the "fallback" quietly means something else. Both cached routes are
+; driven by _STRP_CurrentCacheRoutesPreserveCallerOptions below; the TOML
+; fallback registers through the stubbed native registrar, which records no
+; options, so its forwarding stays a source check.
 _STRP_BothRegistrarsForwardTheSameWay() {
-	for _, FnName in ["_HsCacheRegisterRows", "LoadHotstringsSection"] {
-		Body := _DriverFuncBody(FnName)
-		Assert(InStr(Body, "ExtraOptions.Clone()"),
-			FnName . " must start from a copy of the caller's options instead of naming the keys worth forwarding — an enumerated list is a list somebody has to remember to extend, and the one nobody extended was the privacy marker")
-		Assert(!RegExMatch(Body, 'Has\("OnlyText"\)'),
-			FnName . " must no longer special-case OnlyText: the hand-picked forward IS the defect, and leaving it beside the copy invites the next option to be hand-picked too")
-	}
-	Section := _DriverFuncBody("_HsCacheRegisterSection")
-	Assert(InStr(Section, "_HsCacheRegisterRows(LoaderKey, _HS_CACHE_ROWS[LoaderKey], FeatureConfig, ExtraOptions, ResolvedPriority)"),
-		"the legacy cache section must forward its exact rows, caller options and priority into the shared registrar")
-	Ensure := _DriverFuncBody("HotstringsCacheEnsure")
-	Assert(InStr(Ensure, "_GENERATED_HOTSTRINGS[Key] := _HsCacheRegisterSection.Bind(Key)"),
-		"the real generated fast-path map must bind the inspected legacy section owner")
-	Fallback := _DriverFuncBody("LoadHotstringsSection")
-	Assert(InStr(Fallback, "GeneratedFn := _GENERATED_HOTSTRINGS[LoaderKey]")
-		&& InStr(Fallback, "GeneratedFn(FeatureConfig, ExtraOptions, ResolvedPriority)"),
-		"the legacy section loader must pass caller options through the actual generated owner")
-	Ordered := _DriverFuncBody("LoadHotstringsCategory")
-	Assert(InStr(Ordered, "Step := HotstringsCategoryCachedRows(CategoryName, Sections, ExtraOptions)")
-		&& InStr(_DriverFuncBody("HotstringsCategoryCachedRows"), "(Run) => _HsCacheRegisterSourceRecords(Run, Configs, Priorities, ExtraOptions)"),
-		"the ordered category registers through the source-ordered record owner, at boot as on a rebuild")
-	Assert(InStr(_DriverFuncBody("_HsCacheRegisterSourceRecords"), "_HsCacheRegisterRows(Record[1], [Record[2]], Configs[Parts[2]], ExtraOptions, Priorities[Parts[2]])"),
-		"the ordered category must pass caller options and its resolved priority into the same native row owner")
-	Assert(InStr(Ordered, "LoadHotstringsSection(CategoryName, Section, Config, ExtraOptions)"),
-		"a bound category must preserve caller options through the existing section fallback")
+	Body := _DriverFuncBody("LoadHotstringsSection")
+	Assert(InStr(Body, "ExtraOptions.Clone()"),
+		"LoadHotstringsSection must start from a copy of the caller's options instead of naming the keys worth forwarding — an enumerated list is a list somebody has to remember to extend, and the one nobody extended was the privacy marker")
+	Assert(!RegExMatch(Body, 'Has\("OnlyText"\)'),
+		"LoadHotstringsSection must no longer special-case OnlyText: the hand-picked forward IS the defect, and leaving it beside the copy invites the next option to be hand-picked too")
 }
 Test("meta hotstrings: both hotstring registrars forward caller options wholesale (personal-info-typing-row-leak)",
 	_STRP_BothRegistrarsForwardTheSameWay)

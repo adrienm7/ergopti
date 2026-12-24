@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_game_chat_vision_rebuilt_on_macos/case.toml
+
+[case]
+description = "v30 rebuilds layout.game_chat_vision, which the macOS save of 1.1.3 to 1.1.5 split into one table per game, the bundle identifier written bare and read back as nested tables, so the chat references survive the upgrade instead of an outdated-entry warning."
+drivers = ["hs"]
+outcome = "migrated"
+from_version = 29
+to_version = 31

@@ -61,7 +61,7 @@ end
 --- JSON object. Decoding keeps delimiters and nested metadata inside their
 --- own fields; a label cannot terminate an asset or supply its name or URL.
 --- @param body string Raw single-release JSON object.
---- @param asset_name string The asset filename to find (e.g. "ErgoptiPlus.app.zip")
+--- @param asset_name string The asset filename to find (e.g. "Ergoptia.app.zip")
 --- @return string url or ""
 function M.parse_asset_url(body, asset_name)
 	if type(body) ~= "string" or body == "" then return "" end

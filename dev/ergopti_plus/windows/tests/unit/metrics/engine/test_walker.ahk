@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/test_walker.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/test_walker.ahk
 
 ; ==============================================================================
 ; MODULE: Keystats Walker Tests

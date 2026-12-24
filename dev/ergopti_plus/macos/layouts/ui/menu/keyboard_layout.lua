@@ -4,16 +4,16 @@
 --- MODULE: Keyboard Layout Menu
 --- DESCRIPTION:
 --- Provides the « Dispositions et émulation » submenu in the Hammerspoon menu bar.
---- Lets the user install the bundled Ergopti keyboard layout (user or system),
---- open the macOS input-source preferences, pick the menubar icon variant,
---- and inspect / activate any of the input sources currently enabled in macOS.
+--- Lets the user inspect / activate any of the input sources currently enabled
+--- in macOS, pick the layouts a pause and a resume switch to, pick the menubar
+--- icon variant, and open the layout manager window.
 ---
 --- FEATURES & RATIONALE:
---- 1. Single source of truth for bundle discovery: the highest version found
----    in static/ergopti/macos/bundles/ wins, so no hardcoded version string.
---- 2. Idempotent install detection: items become disabled with an
----    "Ergopti (<scope>) installé ✅" label when the bundle already lives at
----    the target path, so the user can tell at a glance where it landed.
+--- 1. No install rows: installing, removing and adding a layout to the input
+---    sources happen in the layout manager window, which offers them per
+---    layout, so the tray keeps no second copy of those actions.
+--- 2. Installed versions are read from disk: an Ergopti input source is
+---    labelled with the version of the bundle installed in either scope.
 --- 3. Resilient input-source listing: parsing macOS preferences plist is fragile,
 ---    so failure paths fall back to opening the Keyboard preferences panel and
 ---    are logged explicitly — no silent failures.
@@ -23,7 +23,6 @@ local M = {}
 
 local hs            = hs
 local Logger        = require("core.logger.engine.logger")
-local NativePath = require("core.fs.engine.native_path")
 local Manifest      = require("menu.engine.manifest_reader")
 local DeferredWork  = require("core.timing.engine.deferred_work")
 local Timings       = require("core.timing.engine.timings")
@@ -54,8 +53,7 @@ M.DEFAULT_STATE = {
 -- The phases one build records, so the field run's menu step names the one
 -- that costs (number_row runs inside rows).
 M.PHASES = {
-	"menu_keyboard_layout.sources", "menu_keyboard_layout.bundles", "menu_keyboard_layout.variants",
-	"menu_keyboard_layout.rows", "menu_keyboard_layout.number_row",
+	"menu_keyboard_layout.sources", "menu_keyboard_layout.rows", "menu_keyboard_layout.number_row",
 }
 
 
@@ -68,16 +66,13 @@ M.PHASES = {
 -- ===================================
 -- ===================================
 
--- Path of the bundles directory relative to the Hammerspoon driver root.
--- Resolved at runtime against base_dir (which already ends with "/")
-local BUNDLES_RELDIR = "../../ergopti/macos/bundles/"
-
 -- macOS URL that opens System Settings → Keyboard → Input Sources directly
 local KEYBOARD_PREFS_URL = "x-apple.systempreferences:com.apple.preference.keyboard?InputSources"
 
--- Delay before rebuilding the menu after a bundle install. macOS reloads the
--- input-source list asynchronously; calling hs.keycodes too quickly during
--- that window has been observed to crash Hammerspoon. 1.5 s is a safe margin.
+-- Delay before rebuilding the menu after an input-source or layout change.
+-- macOS reloads the input-source list asynchronously; calling hs.keycodes too
+-- quickly during that window has been observed to crash Hammerspoon. 1.5 s is
+-- a safe margin.
 -- Shared cross-driver value ([ui] post_install_refresh_ms).
 local POST_INSTALL_REFRESH_DELAY = Timings.sec("ui", "post_install_refresh_ms")
 
@@ -98,18 +93,13 @@ local TIS_CALL_DELAY = Timings.sec("ui", "tis_call_delay_ms")
 -- =================================================
 -- =================================================
 
--- The bundle-install and input-source layers moved to tap_hold/engine/{layout_install,
--- input_sources}.lua (audit F4). Bind their public functions to locals so the
--- submenu builder below reads exactly as it did pre-split, and re-export the
--- unit-test seams the suite pins on M.
+-- The bundle discovery and input-source layers live in layouts/engine/registry/
+-- install.lua and layouts/engine/input_sources.lua (audit F4). Bind the public
+-- functions the builder reads to locals, and re-export the unit-test seams the
+-- suite pins on M.
 
-local parse_version        = install.parse_version
-local version_gt           = install.version_gt
 local version_str          = install.version_str
 local highest_installed    = install.highest_installed
-local install_user         = install.install_user
-local install_system       = install.install_system
-local pick_latest_bundle   = install.pick_latest_bundle
 local USER_LAYOUTS_DIR     = install.USER_LAYOUTS_DIR
 local SYSTEM_LAYOUTS_DIR   = install.SYSTEM_LAYOUTS_DIR
 
@@ -120,19 +110,10 @@ local compute_active_layouts_fast   = input_sources.compute_active_layouts_fast
 local refresh_active_layouts_async  = input_sources.refresh_active_layouts_async
 local list_active_keyboard_layouts  = input_sources.list_active_keyboard_layouts
 local set_input_source_async        = input_sources.set_input_source_async
-local enable_keylayout_source_async = input_sources.enable_keylayout_source_async
 local is_legacy_ergopti_id          = input_sources.is_legacy_ergopti_id
 local migrate_legacy_id             = input_sources.migrate_legacy_id
-local upgrade_active_list_async     = input_sources.upgrade_active_list_async
 local clean_layout_name             = input_sources.clean_layout_name
 local resolve_installed_ergopti_version = input_sources.resolve_installed_ergopti_version
-local ergopti_in_active_layouts     = input_sources.ergopti_in_active_layouts
-local build_kl_name_to_tis_id       = input_sources.build_kl_name_to_tis_id
-
--- Public re-export + section-2 test seams (originally wired just after §2).
-M.pick_latest_bundle = pick_latest_bundle
-M._parse_version     = parse_version
-M._version_gt        = version_gt
 
 
 
@@ -144,11 +125,8 @@ M._version_gt        = version_gt
 --- ==================================
 --- ==================================
 
---- Builds the complete « Dispositions et émulation » submenu item.
---- @param ctx table Global UI context. Must contain ctx.base_dir and ctx.updateMenu.
---- @return table A single hs.menubar item with a populated submenu.
 --- Schedules a deferred menu rebuild. macOS reloads its input-source list
---- asynchronously after a bundle is added or removed, and calling hs.keycodes
+--- asynchronously after a source is enabled or selected, and calling hs.keycodes
 --- in the middle of that window has been observed to crash Hammerspoon — so
 --- we wait POST_INSTALL_REFRESH_DELAY seconds before refreshing.
 --- @param update_menu function|nil Callback that rebuilds the menu structure.
@@ -174,77 +152,6 @@ local function defer_tis_call(fn)
 		"menu_keyboard_layout.tis_call")
 end
 
---- Wraps an install action so that, on success, every legacy Ergopti entry
---- still sitting in the user's enabled-list is replaced by its stable-id
---- counterpart, and the menu is rebuilt after a small delay.
---- @param install_fn function The actual install callback (returns true on success).
---- @param legacy_active table Legacy entries in the active input-source list.
---- @param update_menu function|nil Menu rebuild callback.
-local function run_install_and_chain(install_fn, legacy_active, update_menu)
-	local called, ok, reason = pcall(install_fn)
-	if not called or ok ~= true then
-		local key = reason == "launcher_unavailable" and "menu.layout.install_launcher_required"
-			or reason == "system_install_unavailable" and "menu.layout.install_system_unavailable"
-			or reason == "other_scope_occupied" and "menu.layout.install_other_scope"
-			or reason == "other_scope_unverified" and "menu.layout.install_other_scope_unverified" or "menu.layout.install_failed"
-		pcall(notifications.notify, i18n.get(key), nil, "error")
-	end
-	if called and ok == true and type(legacy_active) == "table" and #legacy_active > 0 then
-		Logger.info(LOG, "Install succeeded — auto-upgrading %d legacy entry(ies) in the active list.", #legacy_active)
-		upgrade_active_list_async(legacy_active, function()
-			schedule_menu_refresh(update_menu)
-		end)
-		return
-	end
-	schedule_menu_refresh(update_menu)
-end
-
---- Display label of a layout an installed bundle declares: its KeyboardLayout
---- Name without the version its row already shows (Ergopti_v2_2_2_plus is
---- "Ergopti+"), or the name itself for a layout that is not Ergopti.
---- @param name string KeyboardLayout Name from the bundle's Info.plist.
---- @return string
-local function variant_label(name)
-	local unversioned = (name:gsub("_v%d+[_.]%d+[_.]%d+", ""))
-	return format_ergopti_display(unversioned) or name
-end
-
---- Removes the user copy of an Ergopti bundle. Its layouts leave the enabled
---- input sources first, one TIS mutation after the other, so no removed layout
---- stays listed; then the bundle leaves the user folder and the menu is rebuilt.
---- @param bundle_name string Basename of the installed user bundle.
---- @param update_menu function|nil Menu rebuild callback.
-local function run_remove_and_refresh(bundle_name, update_menu)
-	local bundle_path = NativePath.without_trailing_separators(USER_LAYOUTS_DIR) .. "/" .. bundle_name
-	local variants = install.bundle_variants(bundle_path)
-	local function finish()
-		local removed, reason = install.remove_user(bundle_name)
-		if removed then
-			pcall(notifications.notify, i18n.get("menu.layout.removed_user"), nil, "success")
-		else
-			Logger.error(LOG, "The user bundle %s was not removed (%s).", bundle_name, tostring(reason))
-			pcall(notifications.notify, i18n.get("menu.layout.remove_failed"), nil, "error")
-		end
-		schedule_menu_refresh(update_menu)
-	end
-	local function disable_from(index)
-		local variant = variants[index]
-		if variant == nil then
-			finish()
-			return
-		end
-		input_sources.disable_keylayout_source_async(variant.name, variant_label(variant.name), function(ok, _, reason)
-			if not ok then
-				-- The bundle leaving the folder still takes the layout away: macOS drops a
-				-- stale enabled entry at its next input-source reread.
-				Logger.warn(LOG, "Layout '%s' could not leave the input sources: %s.", variant.name, tostring(reason))
-			end
-			disable_from(index + 1)
-		end)
-	end
-	return defer_tis_call(function() disable_from(1) end)
-end
-
 --- Admits one genuine Layout child through its exact shared presentation declaration.
 --- @param section string Complete declared frame.
 --- @param commands table Native callbacks.
@@ -266,35 +173,6 @@ local function layout_native_choice(caption, selected, ready, callback)
 		layout_native_selected = function() return selected == true end,
 		layout_native_ready = function() return ready == true end,
 	})
-end
-
---- Builds an install/update menu item for one scope (user or system).
---- The label and click handler are derived from the relationship between the
---- highest installed version and the latest available bundle:
----   - latest already installed → greyed out with a success label
----   - older version installed  → "Mettre à jour (vOLD → vLATEST)"
----   - nothing installed        → "Installer (vLATEST)"
---- @param scope_label string Short scope tag for the menu label ("utilisateur"|"système").
---- @param emoji_install string Emoji prefix shown for the fresh-install label.
---- @param installed table|nil { name, version } from highest_installed(target_dir).
---- @param latest_name string Basename of the latest bundle.
---- @param latest_ver table Numeric components of the latest version.
---- @param do_install function Callback invoked when the user clicks install/update.
---- @return table A single hs.menubar item.
-local function build_install_item(scope_label, emoji_install, installed, latest_name, latest_ver, do_install)
-	local getters = {
-		layout_install_scope = function() return scope_label end,
-		layout_install_emoji = function() return emoji_install end,
-		layout_install_latest = function() return version_str(latest_ver) end,
-		layout_install_old = function() return installed and version_str(installed.version) or "" end,
-	}
-	if installed and not version_gt(latest_ver, installed.version) then
-		return layout_declared_row("layout_bundle_installed", {}, getters)
-	end
-	if installed then
-		return layout_declared_row("layout_bundle_update", { layout_install = do_install }, getters)
-	end
-	return layout_declared_row("layout_bundle_install", { layout_install = do_install }, getters)
 end
 
 --- The number-row rows: the stored choice, applied to the layout typing now by
@@ -349,22 +227,18 @@ local function number_row_rows(state, save_prefs, update_menu, render_ctx)
 	})
 end
 
+--- Builds the complete « Dispositions et émulation » submenu item.
+--- @param ctx table Global UI context. Must contain ctx.updateMenu.
+--- @return table|nil A single hs.menubar item with a populated submenu, nil when a declared frame is refused.
 function M.build(ctx)
 	local update_menu  = ctx and ctx.updateMenu
 	local refresh_icon = ctx and ctx.refresh_icon
-	local base_dir     = ctx and ctx.base_dir or ""
-	local bundles_dir  = base_dir .. BUNDLES_RELDIR
 
-	-- The block this driver alone has — installing the .bundle layout macOS
-	-- needs — is collected for the manifest slot that declares it rather than
-	-- appended here. The menubar icon is the manifest's `choice` row: this
-	-- driver supplies only its current value and what choosing one does.
-	local bundle_rows    = {}
-	-- The user bundle removal row, drawn under the user scope install row.
-	local user_remove_row = nil
 	-- Which layout to switch to when the driver pauses and when it resumes. Three
-	-- more rows this driver alone has, for the same reason as the two above: they
-	-- name macOS input sources.
+	-- rows this driver alone has, collected for the manifest slot that declares
+	-- them because they name macOS input sources. The menubar icon is the
+	-- manifest's `choice` row: this driver supplies only its current value and
+	-- what choosing one does.
 	local switching_rows = {}
 
 	-- Pull the live state once so the closures below capture stable values.
@@ -376,242 +250,15 @@ function M.build(ctx)
 	-- phase list can say which stage the slow ones spend it in.
 	local stage_started = PhaseStats.now()
 	local records    = list_active_keyboard_layouts()
-	-- Both Keyboard Layouts scopes, listed once for the whole build: four
-	-- readers below each listed both again (eight directory scans and their
-	-- plist probes per rebuild), all with the same answer.
-	-- Read from the disk only when the scope folders changed since the last
-	-- rebuild (layout_sources_cache: FSEvents and the driver's own installs).
+	-- Both Keyboard Layouts scopes, listed once for the whole build, and read
+	-- from the disk only when the scope folders changed since the last rebuild
+	-- (layout_sources_cache: FSEvents and the driver's own installs).
 	local sources    = LayoutSourcesCache.read(function()
-		local scopes = { system = highest_installed(SYSTEM_LAYOUTS_DIR), user = highest_installed(USER_LAYOUTS_DIR) }
-		local map, variants = build_kl_name_to_tis_id(scopes)
-		return { installed = scopes, kl_name_to_tis = map, variants = variants }
+		return { installed = { system = highest_installed(SYSTEM_LAYOUTS_DIR), user = highest_installed(USER_LAYOUTS_DIR) } }
 	end)
 	local installed  = sources.installed
-	-- Build the active-Ergopti set directly from records — the same source used
-	-- to display the i18n.get("menu.layout.active_layouts") list below. If an entry appears there
-	-- it is truly active; no need to read HIToolbox separately.
-	--
-	-- records[i].id is the KeyboardLayout Name from HIToolbox (e.g. "Ergopti_v2_2_2_plus"),
-	-- NOT a TIS ID. We map it to a stable TIS ID via the installed bundle's keylayout files.
-	-- Records whose KeyboardLayout Name doesn't match any installed variant are orphan entries
-	-- (old bundle, different version) — we flag them so the menu can offer an upgrade.
-	local kl_name_to_tis, installed_variants = sources.kl_name_to_tis or {}, sources.variants
-	local active_id_set_pre = {}
-	local legacy_active     = {}
-	for _, r in ipairs(records) do
-		local kl_name = r.id or ""
-		local stable_id = kl_name_to_tis[kl_name]
-		if stable_id or is_legacy_ergopti_id(kl_name) then
-			if stable_id then
-				-- Matches an installed variant → genuinely active
-				active_id_set_pre[stable_id] = true
-			else
-				-- No match in the installed bundle → orphan/legacy entry
-				legacy_active[#legacy_active + 1] = kl_name
-			end
-		end
-	end
-	local list_state = ergopti_in_active_layouts(records, installed)
 	PhaseStats.stop("menu_keyboard_layout.sources", stage_started)
-
 	stage_started = PhaseStats.now()
-	local latest = M.pick_latest_bundle(bundles_dir)
-	-- The list-upgrade only makes sense once the latest bundle is on disk —
-	-- TIS can't enable an input source whose .bundle isn't installed.
-	-- user_best and system_best are declared here so they remain in scope for the
-	-- "Ajouter" submenu closures below (which live outside the `if latest then` block).
-	local user_best   = installed.user
-	local system_best = installed.system
-	local latest_installed_anywhere = false
-	if latest then
-		local latest_ver  = parse_version(latest)
-		latest_installed_anywhere =
-			(user_best   and not version_gt(latest_ver, user_best.version))
-			or (system_best and not version_gt(latest_ver, system_best.version))
-			or false
-		Logger.debug(LOG, "Install probe — latest=%s, user_best=%s, system_best=%s, latest_installed=%s.",
-			latest, user_best and user_best.name or "none",
-			system_best and system_best.name or "none",
-			tostring(latest_installed_anywhere))
-
-		-- Keep an existing system copy visible. Installation and updates in that
-		-- scope are unavailable until privileged launcher identity can be bound.
-		local system_scope_label = i18n.get("menu.layout.scope_system")
-		if not system_best or version_gt(latest_ver, system_best.version) then
-			system_scope_label = system_scope_label .. " — " .. i18n.get("menu.layout.install_system_reason")
-		end
-		bundle_rows[#bundle_rows + 1] = build_install_item(
-			system_scope_label, "🔐", system_best, latest, latest_ver,
-			function()
-				run_install_and_chain(
-					function() return install_system(bundles_dir, latest) end,
-					legacy_active, update_menu
-				)
-			end
-		)
-		bundle_rows[#bundle_rows + 1] = build_install_item(
-			i18n.get("menu.layout.scope_user"), "📥", user_best, latest, latest_ver,
-			function()
-				run_install_and_chain(
-					function() return install_user(bundles_dir, latest) end,
-					legacy_active, update_menu
-				)
-			end
-		)
-		-- The user copy can be removed as it was installed; the system copy needs
-		-- administrator rights this driver cannot bind yet (install_system_unlocked).
-		if user_best then
-			local removed_name, removed_version = user_best.name, version_str(user_best.version)
-			user_remove_row = layout_declared_row("layout_bundle_remove", {
-				layout_remove = function() run_remove_and_refresh(removed_name, update_menu) end,
-			}, {
-				layout_install_scope = function() return i18n.get("menu.layout.scope_user") end,
-				layout_install_old = function() return removed_version end,
-			})
-		end
-	else
-		Logger.warn(LOG, "No Ergopti bundle found in %s.", bundles_dir)
-	end
-
-	-- Add / upgrade Ergopti in the macOS input-source list.
-	--
-	-- Five possible states:
-	--   1. ALL variants active in list     → greyed-out success label
-	--   2. older active, bundle installed  → in-place TIS swap (programmatic)
-	--   3. older active, latest NOT installed → greyed: install latest first
-	--   4. some/no variants present, latest installed → submenu (added ones greyed)
-	--   5. absent, latest NOT installed    → greyed: install latest first
-	local latest_ver = latest and parse_version(latest) or nil
-	local latest_str = latest_ver and version_str(latest_ver)
-	-- The layouts the installed bundle declares in its Info.plist (system scope
-	-- first, like the input-source map): the bundle says what it installs.
-	local installed_dir, installed_name
-	if system_best then
-		installed_dir  = SYSTEM_LAYOUTS_DIR
-		installed_name = system_best.name
-	elseif user_best then
-		installed_dir  = USER_LAYOUTS_DIR
-		installed_name = user_best.name
-	end
-	PhaseStats.stop("menu_keyboard_layout.bundles", stage_started)
-	stage_started = PhaseStats.now()
-	local bundle_full_path = (installed_dir and installed_name) and
-		(NativePath.without_trailing_separators(installed_dir) .. "/" .. installed_name) or ""
-	-- The same bundle (system scope first) the input-source map read above.
-	local variants = installed_variants
-		or (bundle_full_path ~= "" and install.bundle_variants(bundle_full_path)) or {}
-	local all_variants_active = #variants > 0
-	local active_variant_count = 0
-	for _, var in ipairs(variants) do
-		if active_id_set_pre[var.tis_id] then
-			active_variant_count = active_variant_count + 1
-		else
-			all_variants_active = false
-		end
-	end
-	-- Installed bundle version: system preferred, then user. Used for the label in state 1.
-	-- We derive this from the filesystem, not from TIS, which is unreliable on Sequoia.
-	local installed_ver = (system_best and system_best.version) or (user_best and user_best.version)
-	PhaseStats.stop("menu_keyboard_layout.variants", stage_started)
-	stage_started = PhaseStats.now()
-	Logger.debug(LOG,
-		"Active layout state — stable=%d/%d legacy=%d installed=%s latest_installed=%s.",
-		active_variant_count, #variants, #legacy_active,
-		installed_ver and version_str(installed_ver) or "none",
-		tostring(latest_installed_anywhere))
-	if all_variants_active and #legacy_active == 0 and installed_ver then
-		-- 1. All variants already in list and up to date
-		bundle_rows[#bundle_rows + 1] = layout_declared_row("layout_bundle_in_list", {}, {
-			layout_bundle_version = function() return version_str(installed_ver) end,
-		})
-	elseif #legacy_active > 0 and latest ~= nil and not latest_installed_anywhere then
-		-- 3. Legacy entry active but latest bundle missing — block the upgrade
-		bundle_rows[#bundle_rows + 1] = layout_declared_row("layout_bundle_update_install_first", {}, {
-			layout_bundle_version = function() return latest_str end,
-		})
-	elseif #legacy_active > 0 and installed_ver then
-		-- 2. Legacy entry active and a bundle installed — programmatic swap via TIS
-		-- onto the INSTALLED bundle, so its version is the target. The legacy
-		-- version comes from its name or, for an unversioned name, from the
-		-- Info.plist of the bundle that still ships it; when neither exists the
-		-- label drops it instead of printing a placeholder.
-		local legacy_ver = install.layout_version(legacy_active[1])
-		local target_str = version_str(installed_ver)
-		bundle_rows[#bundle_rows + 1] = layout_declared_row(legacy_ver and "layout_bundle_upgrade" or "layout_bundle_upgrade_to", {
-			layout_upgrade_list = function()
-				defer_tis_call(function()
-					upgrade_active_list_async(legacy_active, function(ok)
-						if ok then pcall(notifications.notify, i18n.get("menu.layout.update_list_ok"), nil, "success") end
-						if not ok then pcall(notifications.notify, i18n.get("menu.layout.update_list_fail"), nil, "error") end
-						schedule_menu_refresh(update_menu)
-					end)
-				end)
-			end,
-		}, {
-			layout_bundle_old_version = function() return legacy_ver and version_str(legacy_ver) or "" end,
-			layout_bundle_version = function() return target_str end,
-		})
-	elseif latest_installed_anywhere then
-		-- 4. Some or no variants present, bundle installed — submenu listing each
-		-- variant. Already-added variants are greyed individually with ✅.
-		local active_id_set = active_id_set_pre
-
-		local add_sub = {}
-		for _, var in ipairs(variants) do
-			local label         = variant_label(var.name)
-			local already_added = active_id_set[var.tis_id] == true
-			if already_added then
-				add_sub[#add_sub + 1] = layout_declared_row("layout_bundle_variant_added", {}, {
-					layout_variant_label = function() return label end,
-					layout_bundle_version = function() return latest_str end,
-				})
-			else
-				add_sub[#add_sub + 1] = layout_declared_row("layout_bundle_variant_add", {
-					layout_enable_variant = function()
-						defer_tis_call(function()
-							enable_keylayout_source_async(var.keylayout, label,
-								function(ok)
-									if not ok then
-										pcall(notifications.notify, i18n.get("menu.layout.add_fail"), nil, "error")
-										schedule_menu_refresh(update_menu)
-										return
-									end
-									-- The preference turns it on at once, but only a process started
-									-- after the write sees it (probe v5): Hammerspoon's list is stale.
-									input_sources.confirm_enabled_async(var.tis_id, {}, function(read, state)
-										if read and state.enabled == true then
-											-- macOS asks the user to allow a keyboard it has not seen before.
-											pcall(notifications.notify, string.format(i18n.get("menu.layout.add_consent"), label), nil, "success")
-										elseif read then
-											Logger.warn(LOG, "Layout '%s' is listed but not turned on (reason=not_enabled:macos_requires_logout).", label)
-											pcall(notifications.notify, string.format(i18n.get("menu.layout.add_pending_logout"), label), nil, "info")
-										else
-											pcall(notifications.notify, i18n.get("menu.layout.add_fail"), nil, "error")
-										end
-										schedule_menu_refresh(update_menu)
-									end)
-								end)
-						end)
-					end,
-				}, {
-					layout_variant_label = function() return label end,
-					layout_bundle_version = function() return latest_str end,
-				})
-			end
-		end
-		if #add_sub ~= #variants then return nil end
-		local function variant_provider() return add_sub end
-		bundle_rows[#bundle_rows + 1] = layout_declared_row("layout_bundle_variant_parent", {}, {
-			layout_bundle_version = function() return latest_str end,
-		}, { layout_variant_choices = variant_provider })
-	else
-		-- 5. Absent and bundle missing — greyed
-		bundle_rows[#bundle_rows + 1] = layout_declared_row("layout_bundle_install_first", {}, {})
-	end
-
-	if #bundle_rows ~= (latest and 3 or 1) then return nil end
-
-	-- The separator that stood here is a `---` row in the manifest now.
 
 	-- Active layouts list — one item per enabled keyboard layout, with a
 	-- checkmark on the currently selected one. Clicking a row switches the
@@ -862,27 +509,6 @@ function M.build(ctx)
 	-- Native-only status never acquires a preference or forced-input writer.
 	render_ctx.commands[require("settings.engine.keys").COMMAND.NUMBER_ROW_MODE] = function() return false end
 	render_ctx.commands[require("settings.engine.keys").COMMAND.NUMBER_ROW_EDGES] = function() return false end
-	local function bundle_frame_rows()
-		local function system_provider() return latest and {bundle_rows[1]} or {} end
-		local function user_provider() return latest and {bundle_rows[2], user_remove_row} or {} end
-		local function status_provider() return {bundle_rows[#bundle_rows]} end
-		local rows = ManifestMenu.template_rows("layout_bundle_frame", {}, {}, {
-			layout_bundle_system = system_provider,
-			layout_bundle_user = user_provider,
-			layout_bundle_status = status_provider,
-		})
-		if type(rows) ~= "table" or #rows ~= #bundle_rows + (user_remove_row and 1 or 0) then return nil end
-		if latest then return rows end
-		-- The optional inert status may be withdrawn independently of the admitted
-		-- bundle frame. Refusal never replaces it with a native caption or action.
-		local missing = type(ManifestMenu.status_rows) == "function"
-			and ManifestMenu.status_rows("layout_menu", "layout_bundle", "no_bundle") or nil
-		if type(missing) ~= "table" or #missing ~= 1 then return rows end
-		for _, row in ipairs(rows) do missing[#missing + 1] = row end
-		return missing
-	end
-	local declared_bundle_rows = bundle_frame_rows()
-	if declared_bundle_rows == nil then return nil end
 	local active_rows = active_layout_rows()
 	if active_rows == nil then return nil end
 	-- The layout emulation (layouts/engine/registry/emulation.lua): the layout it
@@ -945,6 +571,10 @@ function M.build(ctx)
 				fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read,
 					require("core.fs.engine.paths").shared),
 				choose = choose_emulation,
+				-- The layouts saved from the layout editor, read at each opening of the
+				-- picker; one is emulated through the composer's slot, then chosen.
+				saved = require("layouts.engine.emulation.saved_port").new(
+					require("layouts.engine.registry.registry"), choose_emulation),
 				-- « Others… »: every layout, searchable, in the shared picker window.
 				open_picker = require("layouts.ui.emulation_picker").open,
 				others_rows = function(open)
@@ -1080,7 +710,6 @@ function M.build(ctx)
 			})
 		end,
 		["active_layouts"]   = function() return active_rows end,
-		["layout_bundle"] = function() return declared_bundle_rows end,
 		["layout_switching"] = function() return switching_rows end,
 	})
 

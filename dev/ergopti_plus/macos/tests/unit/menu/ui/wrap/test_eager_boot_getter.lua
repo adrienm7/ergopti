@@ -1,4 +1,4 @@
--- static/ergopti_plus/macos/tests/unit/menu/ui/wrap/test_eager_boot_getter.lua
+-- apps/ergoptia/src/macos/tests/unit/menu/ui/wrap/test_eager_boot_getter.lua
 
 --- Physical reload feeds the actual menu boot controller before the first menu.
 local helpers = require("tests.helpers")

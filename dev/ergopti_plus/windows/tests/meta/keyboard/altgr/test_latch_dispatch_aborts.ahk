@@ -31,26 +31,13 @@
 
 
 
-; ====================================================
-; ====================================================
-; ======= 1/ Source scan helpers =====================
-; ====================================================
-; ====================================================
-
-_ALDA_ReadSource() {
-	return _DriverDirsConcat("shortcuts/engine", "metrics/engine", "keyboard/engine", "onboarding/engine", "hotstrings/engine", "diagnostics/engine/reports", "diagnostics/engine/field_run", "apps/engine", "ai/engine", "tray", "menu/engine", "settings/engine", "platform/input", "core/ui/engine", "core/timing/engine", "core/text/engine", "core/network/engine", "core/logger/engine", "core/lifecycle/engine", "core/i18n/engine", "core/fs/engine")
-}
-
-
 ; ===================================================
 ; ===================================================
-; ======= 2/ Test implementations ===================
+; ======= 1/ Test implementations ===================
 ; ===================================================
 ; ===================================================
 
 _ALDA_DispatchCallsIsPhysical() {
-	Src := _ALDA_ReadSource()
-	Assert(Src != "", "infra/ source must be readable")
 
 	Body := _DriverFuncBody("_ScriptAltGrDispatch")
 	Assert(Body != "", "_ScriptAltGrDispatch must be defined in keyboard/engine/script_altgr_hotkeys.ahk")

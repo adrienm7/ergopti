@@ -173,7 +173,7 @@ helpers.describe("network check route plan port", function()
 	end)
 end)
 
--- docs/design/proxy-auth-relay.md: the relay beside the launcher answers the probe.
+-- {ergoptia.docs}/design/proxy-auth-relay.md: the relay beside the launcher answers the probe.
 helpers.describe("network check relay probe port", function()
 	local function probe(script, launcher, present)
 		local calls, answers = {}, {}
@@ -211,9 +211,9 @@ helpers.describe("network check relay probe port", function()
 	helpers.it("(proxy-auth-relay) runs the bundled relay's probe for the registry", function()
 		local answers, calls = probe(function()
 			return 0, '{"schema":1,"status":"required","scheme":"negotiate"}\n'
-		end, "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus", true)
+		end, "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia", true)
 		helpers.assert_eq(#calls, 1)
-		helpers.assert_eq(calls[1].executable, "/Applications/ErgoptiPlus.app/Contents/MacOS/ergopti-proxy-relay")
+		helpers.assert_eq(calls[1].executable, "/Applications/Ergoptia.app/Contents/MacOS/ergopti-proxy-relay")
 		helpers.assert_eq(calls[1].args[1], "probe")
 		helpers.assert_eq(calls[1].args[3], "http://proxy.corp.example:3128")
 		helpers.assert_eq(calls[1].args[5], "registry.ollama.ai:443")
@@ -221,7 +221,7 @@ helpers.describe("network check relay probe port", function()
 	end)
 
 	helpers.it("(proxy-auth-relay) a relay that is not bundled answers not_installed without a child", function()
-		local answers, calls = probe(function() error("must not run") end, "/Applications/X.app/Contents/MacOS/ErgoptiPlus", false)
+		local answers, calls = probe(function() error("must not run") end, "/Applications/X.app/Contents/MacOS/Ergoptia", false)
 		helpers.assert_eq(#calls, 0)
 		helpers.assert_eq(answers[1].answer.status, "not_installed")
 		local none = probe(function() error("must not run") end, nil, true)
@@ -230,9 +230,9 @@ helpers.describe("network check relay probe port", function()
 
 	helpers.it("(proxy-auth-relay) a relay that answers off contract is relay_unavailable", function()
 		local answers = probe(function() return 1, "panic: boom\n" end,
-			"/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus", true)
+			"/Applications/Ergoptia.app/Contents/MacOS/Ergoptia", true)
 		helpers.assert_eq(answers[1].reason, "relay_unavailable")
-		local timeout = probe(function() return nil, "" end, "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus", true)
+		local timeout = probe(function() return nil, "" end, "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia", true)
 		helpers.assert_eq(timeout[1].reason, "relay_unavailable")
 	end)
 end)

@@ -41,7 +41,6 @@ local function with_writer(body)
 		local keystats = require(logger_name)
 		keystats.init({ sqlite_path = "/tmp/ergopti_titles_probe.sqlite" })
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 		body(keystats)
 	end)
 
@@ -104,14 +103,46 @@ helpers.describe("window titles: what is counted", function()
 		helpers.assert_eq(written_titles(writer)["Startup document"].c, 1)
 	end)
 
+	--- Runs Main's own focus callback over controlled dependencies.
+	--- @param dependencies table The names the callback reads.
+	local function run_focus_callback(dependencies)
+		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "rb"))
+		local source = assert(file:read("*a")); assert(file:close())
+		local first = assert(source:find("\t\tprocess_lifecycle.onFocusChange(function(appName, windowTitle, moved)", 1, true))
+		local last = assert(source:find("\n\t\tend)", first, true))
+		local code = "return function()\n" .. source:sub(first, last + #"\n\t\tend)" - 1) .. "\nend"
+		local env = setmetatable(dependencies, { __index = _G })
+		local chunk
+		if loadstring then chunk = assert(loadstring(code)); setfenv(chunk, env)
+		else chunk = assert(load(code, "daemon focus callback", "t", env)) end
+		chunk()()
+	end
+
+	-- An editor renames its window at the first key: the preview and the
+	-- prediction offered for that key left the screen with the old title.
+	it("a new title of an admitted field keeps what is offered for its text (focus-retitle)", function()
+		for _, case in ipairs({ { moved = false, hidden = 0 }, { moved = true, hidden = 2 } }) do
+			with_writer(function(keystats)
+				local hidden = 0
+				local function hide() hidden = hidden + 1 end
+				run_focus_callback({
+					process_lifecycle = { onFocusChange = function(callback) callback("code", "*notes", case.moved) end },
+					wrap_on_type = { end_selection_window = function() end },
+					engine = { reset = function() end }, keystats = keystats,
+					tooltip_preview = { hide = hide }, llm_overlay = { hide = hide },
+					_polled_window = {}, _navigation = { last = false },
+					secure_focus_guard = { prime = function() return false end,
+						window_changed = function() end, text_automation = function() return true end },
+					Monotonic = { now_ms = function() return 1000 end },
+				})
+				helpers.assert_eq(hidden, case.hidden, case.moved and "another window hides both" or "a retitle hides neither")
+			end)
+		end
+	end)
+
 	it("does not persist a tentative title when secure-field admission is denied", function()
 		local writer = with_writer(function(keystats)
-			local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "rb"))
-			local source = assert(file:read("*a")); assert(file:close())
-			local first = assert(source:find("\t\tprocess_lifecycle.onFocusChange(function(appName, windowTitle, moved)", 1, true))
-			local last = assert(source:find("\n\t\tend)", first, true))
-			local code = "return function()\n" .. source:sub(first, last + #"\n\t\tend)" - 1) .. "\nend"
-			local env = setmetatable({
+			run_focus_callback({
 				process_lifecycle = { onFocusChange = function(callback) callback("code", "Protected field title") end },
 				wrap_on_type = { end_selection_window = function() end },
 				engine = { reset = function() end }, keystats = keystats,
@@ -121,11 +152,7 @@ helpers.describe("window titles: what is counted", function()
 					-- only for an admitted field.
 					window_changed = function() end, text_automation = function() return false end },
 				Monotonic = { now_ms = function() return 1000 end },
-			}, { __index = _G })
-			local chunk
-			if loadstring then chunk = assert(loadstring(code)); setfenv(chunk, env)
-			else chunk = assert(load(code, "daemon focus callback", "t", env)) end
-			chunk()()
+			})
 			keystats.set_secure_field(false)
 			keystats.flush()
 		end)
@@ -321,9 +348,7 @@ end)
 helpers.describe("window titles: privacy changes without a window change", function()
 	local policies = {
 		{ name = "disabled", close = function(k) k.set_enabled(false) end, open = function(k) k.set_enabled(true) end },
-		{ name = "paused", close = function(k) k.suspend_collection() end, open = function(k) k.resume_collection() end },
-		-- The driver's own pause (EDD-1, paused-records-no-keys): before, only the
-		-- Metrics menu's pause stopped application time.
+		-- The driver's own pause (EDD-1, paused-records-no-keys).
 		{ name = "driver-paused", close = function(k) k.set_script_paused(true) end, open = function(k) k.set_script_paused(false) end },
 		{ name = "suppressed", close = function(k) k.suppress() end, open = function(k) k.unsuppress() end },
 		{ name = "private", close = function(k) k.set_private_window(true) end, open = function(k) k.set_private_window(false) end },

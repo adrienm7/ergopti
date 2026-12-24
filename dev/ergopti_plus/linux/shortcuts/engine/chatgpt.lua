@@ -29,6 +29,7 @@ local Paths = require("settings.engine.paths")
 local Writer = require("core.text.engine.toml_codec.writer")
 local Codec = require("core.text.engine.toml_codec")
 local ConfigKeys = require("settings.engine.keys")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "shortcuts.engine.chatgpt"
 local FEATURE_PATH = ConfigKeys.KEY.SHORTCUTS_CHATGPT_URL
@@ -129,7 +130,7 @@ function M.open()
 		return false
 	end
 	local url = M.get_url()
-	local opened = Shell.run("xdg-open " .. Shell.quote(url) .. " >/dev/null 2>&1 &")
+	local opened = Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(url) .. " >/dev/null 2>&1 &")
 	if not opened then Logger.error(LOG, "The ChatGPT URL could not be opened.") end
 	return opened
 end

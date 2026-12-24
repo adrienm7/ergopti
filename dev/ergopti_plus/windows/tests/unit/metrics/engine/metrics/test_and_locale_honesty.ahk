@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_and_locale_honesty.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_and_locale_honesty.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — metrics that lie, and a translation miss that says

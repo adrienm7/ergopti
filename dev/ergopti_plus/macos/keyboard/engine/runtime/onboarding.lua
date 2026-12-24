@@ -14,7 +14,7 @@
 ---    so the menu, the boot wizard, and the status indicator never disagree
 ---    about what is or isn't operational.
 --- 2. Download-on-demand from the official pqrs-org GitHub release: the DMG
----    is fetched on first launch into ~/Library/Caches/Ergopti/karabiner-elements/,
+---    is fetched on first launch into ~/Library/Caches/<app folder>/karabiner-elements/,
 ---    SHA-256 verified against the version pinned in vendor/karabiner-elements/
 ---    manifest.lua, then auto-installed via the macOS admin-prompt pipeline.
 ---    Repo stays light, version is reproducible, and the cache makes future
@@ -44,7 +44,6 @@ local NativePath = require("core.fs.engine.native_path")
 local FsDir = require("core.fs.engine.dir")
 local FileSystem = require("core.fs.adapters.file_system")
 local i18n   = require("core.i18n.engine.i18n")
-local LabelValue = require("core.i18n.engine.label_value")
 local text_utils = require("core.text.engine.utils")
 local KePaths = require("keyboard.adapters.karabiner.ke_paths")
 local TaskLifecycle = require("core.process.adapters.task_lifecycle")
@@ -1076,7 +1075,10 @@ function M.open_download_progress(manifest, partial_path, owner)
 				DownloadWindow.set_step(i18n.get("download_window.done_success"))
 				DownloadWindow.complete(true)
 			else
-				DownloadWindow.set_error(message)
+				-- The failure is English detail or a stage sentence: the log keeps
+				-- it, the window says it in the user's language.
+				Logger.error(LOG, "Karabiner-Elements download window failure: %s.", tostring(message))
+				DownloadWindow.set_error(i18n.get("karabiner.download_window_failed"))
 			end
 		end,
 	}
@@ -1116,7 +1118,7 @@ function M.ensure_dmg_cached(manifest, cache_path, callback, owner)
 			if not ok_dl then
 				Logger.error(LOG, "Download failed: %s.", err_dl)
 				settle_install_artifacts(owner, "download failure")
-				callback(false, string.format(i18n.get("karabiner.download_failed"), tostring(err_dl)))
+				callback(false, "Download failed: " .. tostring(err_dl))
 				return
 			end
 			progress.downloaded()
@@ -1130,7 +1132,7 @@ function M.ensure_dmg_cached(manifest, cache_path, callback, owner)
 				if not ok_sha then
 					Logger.error(LOG, "Hash verification failed: %s.", err_sha)
 					settle_install_artifacts(owner, "checksum failure")
-					callback(false, string.format(i18n.get("karabiner.sha_failed"), tostring(err_sha)))
+					callback(false, "SHA-256 verification failed: " .. tostring(err_sha))
 					return
 				end
 				if not install_owner_is_current(owner) then
@@ -1178,7 +1180,8 @@ end
 
 --- High-level installer pipeline: ensures the DMG is cached + verified,
 --- mounts it, runs the inner .pkg with sudo, then unmounts. Calls callback
---- exactly once with overall success/failure.
+--- exactly once with overall success/failure. The failure detail is English
+--- log text: a caller logs it and shows its own localized sentence.
 --- @param callback function fun(ok: boolean, err: string|nil) optional.
 function M.install_karabiner_elements(callback)
 	callback = callback or function() end
@@ -1242,13 +1245,7 @@ function M.install_karabiner_elements(callback)
 		mount_dmg_async(owner, cache_path, function(ok_mount, mount_or_err)
 			if not ok_mount then
 				Logger.error(LOG, "Mount failed: %s.", mount_or_err)
-				-- Parenthesised so gsub's second return (the match count) does not leak in
-				-- as callback's third argument, and escaped because the payload is raw
-				-- hdiutil stderr — a "%" in it would raise inside this async callback,
-				-- where the error reaches only the HS Console.
-				finish_install_owner(owner, callback, false,
-					(i18n.get("karabiner.onboarding.error.mount_failed")
-						:gsub("{error}", text_utils.escape_gsub_replacement(tostring(mount_or_err)))))
+				finish_install_owner(owner, callback, false, "Mount failed: " .. tostring(mount_or_err))
 				return
 			end
 			local mount_point = mount_or_err
@@ -1263,7 +1260,7 @@ function M.install_karabiner_elements(callback)
 				settle_install_artifacts(owner, "package discovery failure")
 				Logger.error(LOG, "No .pkg found in mounted volume.")
 				finish_install_owner(owner, callback, false,
-					LabelValue.compose(i18n.get, i18n.get("karabiner.pkg_not_found"), tostring(pkg_err)))
+					"No .pkg found in the DMG: " .. tostring(pkg_err))
 				return
 			end
 			if not install_owner_is_current(owner) then
@@ -1279,7 +1276,7 @@ function M.install_karabiner_elements(callback)
 				if not ok_install then
 					Logger.error(LOG, "Installer failed: %s.", err_install)
 					finish_install_owner(owner, callback, false,
-						string.format(i18n.get("karabiner.install_failed"), tostring(err_install)))
+						"Installation failed: " .. tostring(err_install))
 					return
 				end
 				if not artifacts_settled then
@@ -1651,9 +1648,11 @@ run_wizard_step = function(epoch)
 		M.install_karabiner_elements(function(ok_install, err_install)
 			if epoch ~= _wizard_epoch then return end
 			if not ok_install then
+				-- The failure is English detail or a stage sentence: the log keeps it.
+				Logger.error(LOG, "Wizard step (install): the installation failed: %s.", tostring(err_install))
 				dialog_util.block_alert(
 					i18n.get("karabiner.install_error_title"),
-					string.format(i18n.get("karabiner.install_error_body"), tostring(err_install)),
+					i18n.get("karabiner.install_error_body"),
 					i18n.get("button.ok"), nil, "critical")
 				return
 			end

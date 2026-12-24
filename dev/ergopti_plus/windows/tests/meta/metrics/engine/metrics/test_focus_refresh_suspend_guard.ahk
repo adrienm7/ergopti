@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/metrics/engine/metrics/test_focus_refresh_suspend_guard.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/metrics/engine/metrics/test_focus_refresh_suspend_guard.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Focus-Refresh Suspend Guard Meta Test
@@ -167,9 +167,8 @@ Test("metrics: the focus poll is gated on MetricsShortcuts.enabled (F-06)", _MFS
 _ATG_MetricsTicksGatedOnSuspend() {
 	; Move-resilient: locate each tick function across the whole driver source
 	; via the framework helper rather than a pinned per-module path.
-	; KL_CaptureHeld() is the shared capture gate: driver suspension OR the
-	; user's collection pause; _MFS_CaptureGateKeepsBothPauseCauses below calls
-	; it under a real Suspend. KL_Hook_Tick and KL_Hook_LivePush run under a
+	; KL_CaptureHeld() is the shared capture gate on driver suspension;
+	; _MFS_CaptureGateFollowsDriverPause below calls it under a real Suspend. KL_Hook_Tick and KL_Hook_LivePush run under a
 	; real Suspend in tests/unit/metrics/engine/capture/test_hook_tick_pause.ahk.
 	; The ingest
 	; tick re-checks the pause inside its journal scope, so its admission guard
@@ -185,30 +184,21 @@ _ATG_MetricsTicksGatedOnSuspend() {
 	Native := InStr(Sensor, "DllCall(")
 	Publish := InStr(Sensor, "KL_LogSystemEvent(")
 	Assert(Gate > 0 && Filter > Gate && Native > Gate && Publish > Gate,
-		"the real collection pause gate must precede sensor filtering, native acquisition and publication")
+		"the real capture gate must precede sensor filtering, native acquisition and publication")
 }
 Test("metrics: the recurring keystats/metrics ticks gate on A_IsSuspended (metrics-timers-bypass-pause)", _ATG_MetricsTicksGatedOnSuspend)
 
-_MFS_CaptureGateKeepsBothPauseCauses() {
+_MFS_CaptureGateFollowsDriverPause() {
 	WasSuspended := A_IsSuspended
-	CollectionWasSuspended := KLCollection.suspended
 	try {
 		Suspend(false)
-		KLCollection.suspended := false
-		AssertFalse(KL_CaptureHeld(), "neither pause must leave capture available")
-		KLCollection.suspended := true
-		AssertTrue(KL_CaptureHeld(), "the independent metrics pause must hold capture")
+		AssertFalse(KL_CaptureHeld(), "a running driver must leave capture available")
 		Suspend(true)
-		AssertTrue(KL_CaptureHeld(), "the combined pauses must retain the hold")
-		KLCollection.suspended := false
-		AssertTrue(KL_CaptureHeld(), "the driver pause alone must still hold capture")
-	} finally {
-		KLCollection.suspended := CollectionWasSuspended
-		Suspend(WasSuspended)
-	}
+		AssertTrue(KL_CaptureHeld(), "the driver pause must hold capture")
+	} finally Suspend(WasSuspended)
 }
-Test("metrics: the real capture gate retains both independent pause causes (metrics-capture-pause-owner)",
-	_MFS_CaptureGateKeepsBothPauseCauses)
+Test("metrics: the real capture gate follows the driver pause (metrics-capture-pause-owner)",
+	_MFS_CaptureGateFollowsDriverPause)
 
 
 

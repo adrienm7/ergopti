@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_store_isolation.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_store_isolation.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Store Isolation Tests

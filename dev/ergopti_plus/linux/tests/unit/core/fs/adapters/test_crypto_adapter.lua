@@ -42,12 +42,14 @@ helpers.describe("crypto adapter", function()
 			helpers.it("linux-crypto-cli-exit-receipts: rejects useful " .. kind .. " digest after status " .. tostring(status), function()
 				local subject = fresh_crypto({ available = false })
 				local shell = require("core.process.adapters.shell_runner")
+				-- Every tool the probes ask for is present for the trusted resolver.
+				require("core.process.engine.system_commands")._set_available(function() return true end)
 				shell._set_runner(function(command)
-					if command:find("command -v", 1, true) then return true end
 					return helpers.openssl_stdout_receipt(command, "SHA2-256(stdin)= " .. string.rep("a", 64) .. "\n", status)
 				end)
 				local ok, result = pcall(subject.sha256, data)
 				shell._reset_runner()
+				require("core.process.engine.system_commands")._set_available(nil)
 				helpers.assert_true(ok)
 				helpers.assert_eq(result, "", "failed or missing native receipt must never admit useful digest output")
 			end)
@@ -87,11 +89,18 @@ helpers.describe("crypto adapter", function()
 			local command, calls = nil, 0
 			local probes = 0
 			Shell._set_runner(function(value)
-				if value:find("command -v", 1, true) then probes = probes + 1; return true end
 				command, calls = value, calls + 1
 				return helpers.openssl_stdout_receipt(value, "SHA2-256(stdin)= " .. row.sha256 .. "\n")
 			end)
-			local ok, digest = pcall(subject.sha256, row.input)
+			-- The supervisor probe: has_command("bash"), answered by the trusted resolver.
+			local has_command = Shell.has_command
+			Shell.has_command = function(binary, ...)
+				if binary == "bash" then probes = probes + 1 end
+				return has_command(binary, ...)
+			end
+			local ok, digest = helpers.with_available_programs(function() return true end,
+				function() return pcall(subject.sha256, row.input) end)
+			Shell.has_command = has_command
 			Shell._reset_runner()
 			helpers.assert_true(ok)
 			helpers.assert_eq(digest, row.sha256)

@@ -64,6 +64,8 @@ local BackgroundCommands = require("gestures.engine.background_commands")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
 local ConfigKeys = require("settings.engine.keys")
+local SlotReport = require("gestures.engine.slot_report")
+local SystemCommands = require("core.process.engine.system_commands")
 
 -- Retain the admitted issuer at owner construction. Later module/export swaps
 -- cannot appoint another producer or certify unavailable custody.
@@ -461,15 +463,22 @@ local MEDIA_TOOL_TIMEOUT_S = 1
 -- left the action dead with no error.
 local BrightnessActions = require("shortcuts.engine.brightness_actions")
 local Brightness = BrightnessActions.load()
+--- One brightness tool command, its program named for the trusted resolver.
+--- @param action string Brightness action id.
+--- @return string
+local function brightness_tool(action)
+	local program = Brightness.linux_program
+	return "@{" .. program .. "}" .. BrightnessActions.linux_command(Brightness, action):sub(#program + 1)
+end
 local MEDIA_ACTIONS = {
-	vol_up          = { tool = "pactl set-sink-volume @DEFAULT_SINK@ +5%", key = "XF86AudioRaiseVolume" },
-	vol_down        = { tool = "pactl set-sink-volume @DEFAULT_SINK@ -5%", key = "XF86AudioLowerVolume" },
-	mute            = { tool = "pactl set-sink-mute @DEFAULT_SINK@ toggle", key = "XF86AudioMute" },
-	brightness_up   = { tool = BrightnessActions.linux_command(Brightness, "brightness_up"), key = Brightness.actions.brightness_up.linux_key },
-	brightness_down = { tool = BrightnessActions.linux_command(Brightness, "brightness_down"), key = Brightness.actions.brightness_down.linux_key },
-	track_play      = { tool = "playerctl play-pause", key = "XF86AudioPlay" },
-	track_next      = { tool = "playerctl next", key = "XF86AudioNext" },
-	track_prev      = { tool = "playerctl previous", key = "XF86AudioPrev" },
+	vol_up          = { tool = "@{pactl} set-sink-volume @DEFAULT_SINK@ +5%", key = "XF86AudioRaiseVolume" },
+	vol_down        = { tool = "@{pactl} set-sink-volume @DEFAULT_SINK@ -5%", key = "XF86AudioLowerVolume" },
+	mute            = { tool = "@{pactl} set-sink-mute @DEFAULT_SINK@ toggle", key = "XF86AudioMute" },
+	brightness_up   = { tool = brightness_tool("brightness_up"), key = Brightness.actions.brightness_up.linux_key },
+	brightness_down = { tool = brightness_tool("brightness_down"), key = Brightness.actions.brightness_down.linux_key },
+	track_play      = { tool = "@{playerctl} play-pause", key = "XF86AudioPlay" },
+	track_next      = { tool = "@{playerctl} next", key = "XF86AudioNext" },
+	track_prev      = { tool = "@{playerctl} previous", key = "XF86AudioPrev" },
 }
 
 --- The webview window each `open_*` action toggles, by action id: closed
@@ -487,21 +496,32 @@ local OPEN_WINDOW = {
 	["open_layout_manager"]      = ConfigKeys.COMMAND.LAYOUT_MANAGER,
 	-- The navigation layer is edited in Ergopti Studio, on the source's nav layer.
 	["open_layer_editor"]        = "layout_editor_window",
+	["open_keyboard_map"]        = ConfigKeys.COMMAND.KEYBOARD_MAP,
 	["open_model_browser"]       = "model_browser",
 	["open_changelog"]           = "changelog",
 	["open_healthcheck"]         = ConfigKeys.COMMAND.HEALTHCHECK,
+	["open_typing_trainer"]      = "ergotype",
 }
 
 --- The pages whose opener is not the manager's show(), by app name: the
 --- diagnostics window starts its probes in its bridge's open().
 local OPEN_WINDOW_OPENER = {
 	[ConfigKeys.COMMAND.HEALTHCHECK] = function() return require("diagnostics.ui.healthcheck.bridge").open() end,
+	-- Its bridge prepares the session the page asks for.
+	[ConfigKeys.COMMAND.KEYBOARD_MAP] = function()
+		return require("core.ui.ui.webview_manager").open_app(ConfigKeys.COMMAND.KEYBOARD_MAP)
+	end,
 	-- Opened by open_layer_editor only, so on its navigation layer.
 	["layout_editor_window"] = function()
 		return require("layouts.ui.layout_manager.bridge").open_editor_window(require("core.ui.ui.webview_manager"),
 			{ nav = true })
 	end,
 }
+
+--- The pages whose shortcut does more than toggle them, by app name: each
+--- receives the toggle and decides when to run it. The daemon registers them
+--- (init's window_shortcuts): a page may require this module.
+local _window_shortcuts = {}
 
 --- The user-editable file each `open_*` action reveals, as a path resolver.
 ---
@@ -541,8 +561,8 @@ local OPEN_LOG = {
 -- failed. Stage the PNG privately so a failed or empty capture cannot erase the
 -- clipboard or stop the fallback cascade.
 local function screenshot_to_clipboard(capture, writer)
-	return '( d=$(mktemp -d "${TMPDIR:-/tmp}/ergopti-screenshot.XXXXXXXX") || exit 1; '
-		.. [=[f="$d/capture.png"; trap 'rm -f "$f"; rmdir "$d"' 0; ]=]
+	return '( d=$(@{mktemp} -d "${TMPDIR:-/tmp}/ergopti-screenshot.XXXXXXXX") || exit 1; '
+		.. [=[f="$d/capture.png"; trap '@{rm} -f "$f"; @{rmdir} "$d"' 0; ]=]
 		.. [=[trap 'exit 1' HUP INT TERM; ]=] .. capture .. ' "$f" && [ -s "$f" ] && '
 		.. writer .. ' < "$f" )'
 end
@@ -555,28 +575,28 @@ end
 
 local SCREENSHOT_COMMANDS = {
 	["screenshot_fullscreen_clipboard"] =
-		screenshot_to_clipboard("grim", "wl-copy --type image/png")
-		.. " || gnome-screenshot -c || spectacle -bnc || "
-		.. screenshot_to_clipboard("maim", "xclip -selection clipboard -t image/png"),
+		screenshot_to_clipboard("@{grim}", "@{wl-copy} --type image/png")
+		.. " || @{gnome-screenshot} -c || @{spectacle} -bnc || "
+		.. screenshot_to_clipboard("@{maim}", "@{xclip} -selection clipboard -t image/png"),
 	["screenshot_fullscreen_save"] =
-		screenshot_to_file("grim") .. " || " .. screenshot_to_file("gnome-screenshot -f")
-		.. " || " .. screenshot_to_file("spectacle -bno") .. " || " .. screenshot_to_file("maim"),
+		screenshot_to_file("@{grim}") .. " || " .. screenshot_to_file("@{gnome-screenshot} -f")
+		.. " || " .. screenshot_to_file("@{spectacle} -bno") .. " || " .. screenshot_to_file("@{maim}"),
 	["screenshot_region_clipboard"] =
-		screenshot_to_clipboard('grim -g "$(slurp)"', "wl-copy --type image/png")
-		.. " || gnome-screenshot -ac || spectacle -bnrc || "
-		.. screenshot_to_clipboard("maim -s", "xclip -selection clipboard -t image/png"),
+		screenshot_to_clipboard('@{grim} -g "$(@{slurp})"', "@{wl-copy} --type image/png")
+		.. " || @{gnome-screenshot} -ac || @{spectacle} -bnrc || "
+		.. screenshot_to_clipboard("@{maim} -s", "@{xclip} -selection clipboard -t image/png"),
 	["screenshot_region_save"] =
-		screenshot_to_file('grim -g "$(slurp)"') .. " || " .. screenshot_to_file("gnome-screenshot -af")
-		.. " || " .. screenshot_to_file("spectacle -bnro")
+		screenshot_to_file('@{grim} -g "$(@{slurp})"') .. " || " .. screenshot_to_file("@{gnome-screenshot} -af")
+		.. " || " .. screenshot_to_file("@{spectacle} -bnro")
 		-- GNOME 42+ and Plasma 6 ship neither tool above: the desktop's own portal draws the region.
 		.. " || " .. screenshot_to_file(require("platform.system.portal_screenshot").command(true))
-		.. " || " .. screenshot_to_file("maim -s"),
+		.. " || " .. screenshot_to_file("@{maim} -s"),
 	["screenshot_window_clipboard"] =
-		"gnome-screenshot -wc || spectacle -bnac || "
-		.. screenshot_to_clipboard('maim -i "$(xdotool getactivewindow)"', "xclip -selection clipboard -t image/png"),
+		"@{gnome-screenshot} -wc || @{spectacle} -bnac || "
+		.. screenshot_to_clipboard('@{maim} -i "$(@{xdotool} getactivewindow)"', "@{xclip} -selection clipboard -t image/png"),
 	["screenshot_window_save"] =
-		screenshot_to_file("gnome-screenshot -wf") .. " || " .. screenshot_to_file("spectacle -bnao")
-		.. " || " .. screenshot_to_file('maim -i "$(xdotool getactivewindow)"'),
+		screenshot_to_file("@{gnome-screenshot} -wf") .. " || " .. screenshot_to_file("@{spectacle} -bnao")
+		.. " || " .. screenshot_to_file('@{maim} -i "$(@{xdotool} getactivewindow)"'),
 }
 -- The frontmost window saved at once, with no selection: what macOS and
 -- Windows name screen_capture_instant is this driver's window capture.
@@ -603,7 +623,7 @@ end
 --- @param path string The destination file, shell-quoted by the caller.
 --- @return string
 function M.region_screenshot_command(path)
-	return (SCREENSHOT_COMMANDS["screenshot_region_save"]:gsub("%%s", function() return path end))
+	return (SystemCommands.fill(SCREENSHOT_COMMANDS["screenshot_region_save"]):gsub("%%s", function() return path end))
 end
 
 --- The tag each save action stamps into its filename.
@@ -621,11 +641,11 @@ local SCREENSHOT_KIND = {
 --- a chain of branches has no length, and an id falling off its end reached
 --- "Unknown action" at DEBUG, the silent failure this table replaces.
 local DIRECT_COMMANDS = {
-	["lock_screen"] = "loginctl lock-session 2>/dev/null || xdg-screensaver lock",
+	["lock_screen"] = "@{loginctl} lock-session 2>/dev/null || @{xdg-screensaver} lock",
 	-- The user's own XDG Downloads directory (localised, relocatable), never a
 	-- guessed ~/Downloads.
-	["open_downloads"]    = 'xdg-open "$(xdg-user-dir DOWNLOAD)"',
-	["open_file_manager"] = 'xdg-open "$HOME"',
+	["open_downloads"]    = '@{xdg-open} "$(@{xdg-user-dir} DOWNLOAD)"',
+	["open_file_manager"] = '@{xdg-open} "$HOME"',
 }
 
 --- The settings applications open_system_settings tries, in order: GNOME, KDE,
@@ -676,7 +696,7 @@ local BUILTIN_HANDLERS = {
 		local Shell = require("core.process.adapters.shell_runner")
 		for _, application in ipairs(SETTINGS_APPLICATIONS) do
 			if Shell.has_command(application) then
-				run_background(shell_quote(application))
+				run_background(SystemCommands.path(application))
 				return
 			end
 		end
@@ -694,10 +714,20 @@ local BUILTIN_HANDLERS = {
 	["open_chatgpt"] = function()
 		return require("shortcuts.engine.chatgpt").open()
 	end,
+	-- One row of the tray menu, run through the row the tray published
+	-- (menu/ui/command.lua): exactly what a click on it does.
+	["menu_command"] = function(binding)
+		local reference = M.get_action_parameter(binding, "menu_command")
+		if not M.validate_action_parameter("menu_command", reference) then
+			Logger.warn(LOG, "menu_command ignored for binding '%s': no valid menu item is stored.", tostring(binding))
+			return false
+		end
+		return require("menu.ui.command").run(reference)
+	end,
 	["open_url"] = function(binding)
 		local url = M.get_action_parameter(binding, "open_url")
 		if M.validate_action_parameter("open_url", url) then
-			run_background("xdg-open " .. shell_quote(url))
+			run_background(SystemCommands.path("xdg-open") .. " " .. shell_quote(url))
 		end
 	end,
 	-- The binding's desktop-file id, launched the way the desktop's own
@@ -711,7 +741,7 @@ local BUILTIN_HANDLERS = {
 		Logger.info(LOG, "Opening the application '%s'.", app)
 		-- Desktop-file ids can begin with a dash; shell quoting preserves the
 		-- argument but only the option boundary makes it an application operand.
-		run_background("gtk-launch -- " .. shell_quote(app))
+		run_background(SystemCommands.path("gtk-launch") .. " -- " .. shell_quote(app))
 	end,
 	-- The selected files' paths in a file manager, otherwise what the primary
 	-- selection names: modules/shortcuts/open_selection.
@@ -730,7 +760,7 @@ local BUILTIN_HANDLERS = {
 		-- string replacement would read them as capture references ("invalid
 		-- capture index" on the first space).
 		local encoded = url_encode_query(query)
-		run_background("xdg-open " .. shell_quote((template:gsub("%%s", function() return encoded end))))
+		run_background(SystemCommands.path("xdg-open") .. " " .. shell_quote((template:gsub("%%s", function() return encoded end))))
 	end,
 }
 
@@ -784,7 +814,7 @@ local function _execute_action(action_name, go_next, binding)
 			Logger.warn(LOG, "Gesture '%s' refused another output producer after native refusal or unknown custody.", combo)
 			return false
 		end
-		_run("xdotool key " .. combo)
+		_run(SystemCommands.path("xdotool") .. " key " .. combo)
 		return true
 	end
 
@@ -802,9 +832,18 @@ local function _execute_action(action_name, go_next, binding)
 				Logger.error(LOG, "No webview manager — '%s' cannot open its window.", name)
 				return true
 			end
-			local called, err = pcall(Webview.toggle, window, OPEN_WINDOW_OPENER[window])
-			if not called then
-				Logger.error(LOG, "Toggling the '%s' window raised: %s.", window, tostring(err))
+			local function toggle()
+				local called, err = pcall(Webview.toggle, window, OPEN_WINDOW_OPENER[window])
+				if not called then
+					Logger.error(LOG, "Toggling the '%s' window raised: %s.", window, tostring(err))
+				end
+			end
+			local shortcut = _window_shortcuts[window]
+			if not shortcut then toggle() return true end
+			local handled, shortcut_error = pcall(shortcut, toggle)
+			if not handled then
+				Logger.error(LOG, "The shortcut of the '%s' window raised: %s; toggling it.", window, tostring(shortcut_error))
+				toggle()
 			end
 			return true
 		end
@@ -812,7 +851,7 @@ local function _execute_action(action_name, go_next, binding)
 		local log_opener = OPEN_LOG[name]
 		if log_opener then
 			require("diagnostics.ui.log_openers")[log_opener](function(target)
-				_run("xdg-open " .. shell_quote(target))
+				_run(SystemCommands.path("xdg-open") .. " " .. shell_quote(target))
 				return true
 			end)
 			return true
@@ -843,7 +882,7 @@ local function _execute_action(action_name, go_next, binding)
 			Logger.error(LOG, "Cannot open '%s': the target is not a regular file or directory.", name)
 			return true
 		end
-		run_background("xdg-open " .. shell_quote(target))
+		run_background(SystemCommands.path("xdg-open") .. " " .. shell_quote(target))
 		return true
 	end
 
@@ -859,6 +898,13 @@ local function _execute_action(action_name, go_next, binding)
 	-- The modifier chords used to run their own `xdotool key` in the background,
 	-- which did nothing under Wayland; they take the uinput path below as well.
 	local emit_combo = MODIFIER_ACTION_COMMANDS[action_name] or _EMIT_ROWS[action_name]
+	if emit_combo then
+		emit_combo = require("gestures.engine.terminal_chords").for_focus(action_name, emit_combo)
+		if emit_combo == nil then
+			Logger.info(LOG, "'%s' sent nothing: this terminal has no key for it.", action_name)
+			return false
+		end
+	end
 	if emit_combo then
 		if _press_combo(emit_combo) == true and _effect_observer then
 			local observed, detail = pcall(_effect_observer, action_name, emit_combo, binding)
@@ -900,15 +946,17 @@ local function _execute_action(action_name, go_next, binding)
 	-- of Linux until now.
 	local shot = SCREENSHOT_COMMANDS[action_name]
 	if shot then
+		shot = SystemCommands.fill(shot)
 		local kind = SCREENSHOT_KIND[action_name]
 		if kind then
 			-- mktemp -d provides a fresh name without GNU's --suffix option. The
 			-- noclobber reservation also refuses an existing PNG from an older run.
 			local template = shell_quote(screenshot_path(kind) .. ".XXXXXXXX")
 			shot = shot:gsub("%%s", '"$f"')
-			shot = '( d=$(mktemp -d ' .. template .. ') || exit 1; f="$d.png"; '
-				.. '( set -C; : > "$f" ) || { rmdir "$d"; exit 1; }; rmdir "$d"; '
-				.. [=[trap 'rm -f "$f"' 0; trap 'exit 1' HUP INT TERM; { ]=] .. shot
+			local mktemp, rmdir = SystemCommands.path("mktemp"), SystemCommands.path("rmdir")
+			shot = '( d=$(' .. mktemp .. ' -d ' .. template .. ') || exit 1; f="$d.png"; '
+				.. '( set -C; : > "$f" ) || { ' .. rmdir .. ' "$d"; exit 1; }; ' .. rmdir .. ' "$d"; '
+				.. "trap '" .. SystemCommands.path("rm") .. [=[ -f "$f"' 0; trap 'exit 1' HUP INT TERM; { ]=] .. shot
 				.. '; } && [ -s "$f" ] && trap - 0 )'
 		end
 		-- One-shot commands report their own failure (LDS-001); the
@@ -920,7 +968,7 @@ local function _execute_action(action_name, go_next, binding)
 
 	local direct = DIRECT_COMMANDS[action_name]
 	if direct then
-		BackgroundCommands.run(direct, action_name)
+		BackgroundCommands.run(SystemCommands.fill(direct), action_name)
 		return
 	end
 
@@ -955,7 +1003,7 @@ local function _execute_action(action_name, go_next, binding)
 		-- The tool on its own, and waited for: only its exit status says whether
 		-- the media key is still needed.
 		local media = MEDIA_ACTIONS[action_name]
-		if not ShellRunner.run("timeout " .. MEDIA_TOOL_TIMEOUT_S .. " " .. media.tool .. " >/dev/null 2>&1") then
+		if not ShellRunner.run(SystemCommands.path("timeout") .. " " .. MEDIA_TOOL_TIMEOUT_S .. " " .. SystemCommands.fill(media.tool) .. " >/dev/null 2>&1") then
 			_press_combo(media.key)
 		end
 		return
@@ -1518,6 +1566,7 @@ local PARAMETER_PORTS = {
 		return Shortcuts ~= nil and Shortcuts.parse_send_input(spec, value) ~= nil
 	end,
 	translation_valid = function(target) return require("ai.engine.prediction.translation").is_valid(target) end,
+	menu_item = function(value) return require("menu.engine.manifest_menu").resolve_menu_ref(value) ~= nil end,
 	unknown = function(spec) error("no validator for parameter kind '" .. tostring(spec) .. "'") end,
 }
 
@@ -1541,6 +1590,7 @@ function M.get_action_parameter_prompt(action_name)
 	if spec == "url" then return i18n.get("dialog.gestures.param_link") end
 	if spec == "app" then return i18n.get("dialog.gestures.param_app") end
 	if spec == "program" then return i18n.get("dialog.gestures.param_program") end
+	if spec == "menu_item" then return i18n.get("dialog.gestures.param_menu_item") end
 	if UserActionParameter.KINDS[spec] then return i18n.get(UserActionParameter.PROMPT_KEYS[spec]) end
 	if spec == "wrap_pair" then
 		local Shortcuts = shortcuts_manager()
@@ -1590,6 +1640,7 @@ function M.get_action_parameter_error(action_name)
 	if spec == "llm_language" then return i18n.get("dialog.gestures.param_err_llm_language") end
 	if spec == "app" then return i18n.get("dialog.gestures.param_err_app") end
 	if spec == "program" then return i18n.get("dialog.gestures.param_err_program") end
+	if spec == "menu_item" then return i18n.get("dialog.gestures.param_err_menu_item") end
 	if spec == "command" then
 		return fill_placeholder(i18n.get(UserActionParameter.ERROR_KEYS.command),
 			tostring(UserActionParameter.MAX_COMMAND_BYTES))
@@ -2242,15 +2293,14 @@ end
 --- "select the word", drifting from this one the first time either is touched.
 --- @param action_name string From M.get_action_names().
 --- @param binding string|nil What asked for it, for the logs and the parameters.
---- @return boolean True when a name was given at all.
+--- @return boolean True when a name was given and the focused terminal, if any, has a key for it.
 function M.execute_action(action_name, binding)
 	if (_parameter_configuration_owner ~= nil or _gesture_click_fence ~= nil) and M.DEFAULT_GESTURES[binding] ~= nil
 		and (action_name == "left_click_toggle" or action_name == "right_click_toggle") then return false end
 	if type(action_name) ~= "string" or action_name == "" or action_name == "none" then
 		return false
 	end
-	_execute_action(action_name, nil, binding)
-	return true
+	return _execute_action(action_name, nil, binding) ~= false
 end
 
 --- The mode of a swipe slot: "x1" fires once per swipe, "incremental" once per
@@ -2403,6 +2453,13 @@ function M.dispatch_gesture(gesture)
 		return false
 	end
 
+	-- Never a double action: the desktop scrolls or clicks on the same
+	-- ungrabbed two-finger touches (field report 2026-12-19).
+	if SlotReport.slot_held_by_desktop(slot) then
+		Logger.debug(LOG, "Gesture %s → %s held back: the desktop uses this gesture.", slot, action)
+		return false
+	end
+
 	-- A pause stops every gesture but the script-control ones, which are how the
 	-- user resumes; the reader keeps running so those still arrive.
 	if _is_paused() and not ScriptActions.runs_while_paused(action) then
@@ -2434,7 +2491,7 @@ local function report_slots(touchpad)
 		local action = M.get_action(slot)
 		if action ~= nil and action ~= "none" then bound[slot] = true end
 	end
-	local report = require("gestures.engine.slot_report").report(slots, bound, touchpad.max_fingers)
+	local report = SlotReport.report(slots, bound, touchpad.max_fingers)
 	if #report.unreachable > 0 then
 		Logger.info(LOG, "This touchpad counts up to %d finger(s): %d of %d gesture slot(s) can never fire: %s.",
 			touchpad.max_fingers, #report.unreachable, #slots, table.concat(report.unreachable, ", "))
@@ -2443,8 +2500,8 @@ local function report_slots(touchpad)
 		Logger.warn(LOG, "Gesture %s is bound, but this touchpad cannot count that many fingers: it will never fire.", slot)
 	end
 	if #report.bound_two_finger > 0 then
-		Logger.warn(LOG, "Two-finger gesture(s) bound: %s. The desktop reads the same touches as scrolling or a "
-			.. "secondary click, so it acts on them too.", table.concat(report.bound_two_finger, ", "))
+		Logger.info(LOG, "Two-finger gesture(s) bound: %s. The desktop reads the same touches as scrolling or a "
+			.. "secondary click, so they are held and never fire.", table.concat(report.bound_two_finger, ", "))
 	end
 end
 
@@ -2934,7 +2991,7 @@ local function load_user_config(path)
 end
 
 --- Initialises the gestures module.
---- @param opts table|nil { enabled?, now_sec?, action_handlers? } — now_sec
+--- @param opts table|nil { enabled?, now_sec?, action_handlers?, window_shortcuts? } — now_sec
 ---   injects a wall-clock source (seconds) for tests; production uses the
 ---   monotonic clock. action_handlers owns daemon lifecycle operations.
 function M.init(opts)
@@ -2952,6 +3009,7 @@ function M.init(opts)
 		error("gestures is_paused must be a function")
 	end
 	_is_paused = opts.is_paused or NEVER_PAUSED
+	_window_shortcuts = opts.window_shortcuts or {}
 	_action_handlers = {}
 	for action_name, handler in pairs(opts.action_handlers or {}) do
 		if type(action_name) ~= "string" or type(handler) ~= "function" then

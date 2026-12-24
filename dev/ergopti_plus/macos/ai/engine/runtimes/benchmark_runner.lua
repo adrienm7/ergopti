@@ -74,6 +74,28 @@ function M.load_data()
 	}
 end
 
+--- The i18n module, required on first use like the report's.
+--- @return table i18n
+local function i18n()
+	return require("core.i18n.engine.i18n")
+end
+
+-- The banner's words of each sweep strategy of benchmark.json; each key is
+-- spelt whole, so the translation audit sees it in use.
+local STRATEGY_TEXT = {
+	single = "ai_benchmark.strategy_single",
+	sequential = "ai_benchmark.strategy_sequential",
+}
+
+--- The user's words for a sweep strategy; an unknown one is a data defect.
+--- @param strategy string A strategy of benchmark.json's sweep.
+--- @return string label Localized.
+local function strategy_label(strategy)
+	local key = STRATEGY_TEXT[strategy]
+	if key == nil then error("benchmark: unknown sweep strategy " .. tostring(strategy)) end
+	return i18n().get(key)
+end
+
 --- The RAM a pair needs, from the catalogue.
 local function need_of(models, name, runtime)
 	for _, provider in ipairs(models) do
@@ -135,7 +157,8 @@ function M.plan(data)
 end
 
 --- Runs the whole benchmark.
---- @param hooks table { progress = function(text), finished = function(run, folder|nil) }.
+--- @param hooks table { progress = function(text), finished = function(run, folder|nil) }; the progress
+---        text is in the user's language (the banner showed English labels, TODO 2026-12-16).
 --- @return boolean started False when one already runs.
 function M.start(hooks)
 	if _run then return false end
@@ -155,7 +178,7 @@ function M.start(hooks)
 		local logs = host().logs_dir()
 		if type(logs) == "string" then
 			folder = logs:gsub("/$", "") .. "/ai-benchmark/" .. os.date("%Y-%m-%d_%H-%M-%S")
-			local t = require("core.i18n.engine.i18n").get
+			local t = i18n().get
 			if not (host().make_dir(folder) and host().write_file(folder .. "/report.md", Core.report_markdown(run, t))
 				and host().write_file(folder .. "/report.json", Core.report_json(run))) then
 				Logger.error(LOG, "The benchmark report could not be written to %s.", folder)
@@ -190,7 +213,7 @@ function M.start(hooks)
 			next_pair()
 			return
 		end
-		hooks.progress(string.format("%d/%d · %s · start", index, #plan, pair.label))
+		hooks.progress(i18n().format("ai_benchmark.progress_start", index, #plan, pair.label))
 		Control.start({ runtime = pair.runtime, model = pair.model }, function(ok, reason, session)
 			if not ok then
 				entry.status, entry.reason = "failed", tostring(reason)
@@ -206,14 +229,15 @@ function M.start(hooks)
 				end,
 			}
 			Core.run_sweep(ports, session, data, {
-				progress = function(done, total, text)
-					hooks.progress(string.format("%d/%d · %s · %s %d/%d", index, #plan, pair.label, text, done + 1, total))
+				progress = function(done, total, cell)
+					hooks.progress(i18n().format("ai_benchmark.progress_cell", index, #plan, pair.label, cell.words,
+						strategy_label(cell.strategy), done + 1, total))
 				end,
 				cancelled = function() return run.cancelled end,
 			}, function(cells, cancelled)
 				entry.cells = cells
 				entry.status = cancelled and "cancelled" or "done"
-				hooks.progress(string.format("%d/%d · %s · stop", index, #plan, pair.label))
+				hooks.progress(i18n().format("ai_benchmark.progress_stop", index, #plan, pair.label))
 				Control.stop(session, function() next_pair() end)
 			end)
 		end)

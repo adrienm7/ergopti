@@ -1,4 +1,4 @@
-# static/ergopti_plus/macos/tests/support/updater/release_rename_physical_port.py
+# apps/ergoptia/src/macos/tests/support/updater/release_rename_physical_port.py
 
 """Test-only CLI port: execute real exclusive native renames and BSD file leases."""
 

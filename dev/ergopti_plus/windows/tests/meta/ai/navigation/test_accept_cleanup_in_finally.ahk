@@ -27,9 +27,6 @@
 ; ==========================================
 ; ==========================================
 
-_LACF_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
 ; Returns the substring of Body starting at the first "} finally {" token.
 ; The caller uses InStr on this result to assert that cleanup code appears
@@ -49,7 +46,6 @@ _LACF_AfterFinally(Body) {
 ; ==============================================
 
 _LACF_BridgeHasFinally() {
-	Src := _LACF_ReadSource("bridge.ahk")
 	Body := _DriverFuncBody("LLM_Bridge_OnAccept")
 	Assert(Body != "", "LLM_Bridge_OnAccept must exist in ai/engine/bridge.ahk")
 	Assert(InStr(Body, "_LLM_Bridge_InjectionOptions(Transaction)") > 0
@@ -59,7 +55,6 @@ _LACF_BridgeHasFinally() {
 Test("llm_bridge: LLM_Bridge_OnAccept delegates cleanup to sender completion (llm-accept-cleanup-in-finally)", _LACF_BridgeHasFinally)
 
 _LACF_BridgeKLClearInFinally() {
-	Src := _LACF_ReadSource("bridge.ahk")
 	Body := _DriverFuncBody("_LLM_Bridge_OnInjectComplete")
 	Accept := _DriverFuncBody("LLM_Bridge_OnAccept")
 	Assert(InStr(Body, "if !Ok") > 0,
@@ -73,7 +68,6 @@ Test("llm_bridge: acceptance owns no queue-wide keystats guard (llm-accept-clean
 ; PrefixWatcherSuppress(false) release timer must also be in the finally
 ; block -- a stuck suppression silences the hotstring engine permanently.
 _LACF_BridgePrefixSupInFinally() {
-	Src := _LACF_ReadSource("bridge.ahk")
 	Body := _DriverFuncBody("_LLM_Bridge_OnInjectComplete")
 	Accept := _DriverFuncBody("LLM_Bridge_OnAccept")
 	Assert(InStr(Accept . Body, "PrefixWatcherSuppress") = 0,

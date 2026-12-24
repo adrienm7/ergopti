@@ -32,7 +32,9 @@ M.SERVICES = { gnome = "org.gnome.Shell", kde = "org.kde.KWin" }
 -- cosmic-comp answers its own Wayland protocol, read by its own worker.
 M.REPORTERS = { gnome = "GNOME Shell", kde = "KWin", cosmic = "cosmic-comp" }
 -- Bounds of one reported window's class and title, for every worker: an
--- oversized one is refused, never truncated into a different identity.
+-- oversized one is refused, never truncated into a different identity. The
+-- class bound is pinned to [limits] focus_window_class_bytes: the workers
+-- require this module without the timing registry.
 M.MAX_CLASS_BYTES = 256
 M.MAX_TITLE_BYTES = 2048
 -- Bounds every synchronous bus call the worker makes.
@@ -41,6 +43,9 @@ M.CALL_TIMEOUT_MS = 500
 -- names it; pinned to the shipped metadata.json and the installer by
 -- tests/unit/platform/focus/compositor_focus/test_assets.lua.
 M.GNOME_EXTENSION_UUID = require("core.text.engine.identifiers").linux_desktop.gnome_extension_uuid
+-- The name the KWin script and the GNOME Shell extension show: their metadata
+-- spells it, and manifest/products.json literal_holders keeps both in step.
+M.FOCUS_NAME = require("core.text.engine.identifiers").product_names.app .. " focus"
 -- What the GNOME worker can say of the extension (an "extension" record).
 M.EXTENSION_STATES = { active = true, inactive = true, error = true, out_of_date = true, absent = true,
 	unanswered = true, unknown = true }
@@ -222,11 +227,11 @@ function M.new(options)
 		if kind == "script" then
 			script = window.loaded and "loaded" or (window.answered and "not_loaded" or "unanswered")
 			if script == "loaded" then
-				Logger.info(LOG, "KWin runs the Ergopti focus script.")
+				Logger.info(LOG, "KWin runs the %s script.", M.FOCUS_NAME)
 			else
-				Logger.warn(LOG, "KWin does not run the Ergopti focus script (%s): the focused application stays unknown, "
-					.. "so per-application rules and the password-app list cannot apply. Enable 'Ergopti focus' in "
-					.. "System Settings > Window Management > KWin Scripts.", script)
+				Logger.warn(LOG, "KWin does not run the %s script (%s): the focused application stays unknown, "
+					.. "so per-application rules and the password-app list cannot apply. Enable '%s' in "
+					.. "System Settings > Window Management > KWin Scripts.", M.FOCUS_NAME, script, M.FOCUS_NAME)
 			end
 			return
 		end
@@ -236,18 +241,18 @@ function M.new(options)
 			local problem = M.extension_problem(extension, silent, reported)
 			if problem and problem ~= diagnosed then
 				diagnosed = problem
-				Logger.warn(LOG, "GNOME Shell's Ergopti focus extension sends no focus report (%s, state %s): %s. "
+				Logger.warn(LOG, "GNOME Shell's %s extension sends no focus report (%s, state %s): %s. "
 					.. "Per-application rules, the password-app list and the layout switch stay inactive until it does.",
-					problem, extension, M.EXTENSION_HINTS[problem])
+					M.FOCUS_NAME, problem, extension, M.EXTENSION_HINTS[problem])
 			elseif not problem then
-				Logger.info(LOG, "GNOME Shell reports the Ergopti focus extension %s.", extension)
+				Logger.info(LOG, "GNOME Shell reports the %s extension %s.", M.FOCUS_NAME, extension)
 			end
 			return
 		end
 		reported = true
 		if diagnosed then
 			-- Pairs the diagnosis line: the problem the tray names is gone.
-			Logger.info(LOG, "GNOME Shell's Ergopti focus extension reports focus again (after %s).", diagnosed)
+			Logger.info(LOG, "GNOME Shell's %s extension reports focus again (after %s).", M.FOCUS_NAME, diagnosed)
 			diagnosed = nil
 		end
 		current = window
@@ -305,7 +310,7 @@ function M.new(options)
 	--- @return string "idle", "starting", "ready", "failed" or "stopped"
 	function source.status() return status end
 
-	--- Whether KWin runs the Ergopti focus script, as the worker found it.
+	--- Whether KWin runs the focus script, as the worker found it.
 	--- @return string|nil "loaded", "not_loaded", "unanswered"; nil when not
 	--- yet known or for another desktop.
 	function source.script_state() return script end

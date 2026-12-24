@@ -1,9 +1,9 @@
 // swift-tools-version:5.9
-// static/ergopti_plus/macos/launcher/Package.swift
+// apps/ergoptia/src/macos/launcher/Package.swift
 //
 // MODULE: ErgoptiPlus launcher Swift package
 // DESCRIPTION:
-// Builds the tiny native binary that lives at ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus.
+// Builds the tiny native binary that lives at Ergoptia.app/Contents/MacOS/Ergoptia.
 // Its interactive role hosts Sparkle and spawns embedded Hammerspoon with our
 // config-dir override. The same signed executable also provides exact headless
 // lease, revocation, guardian, status, and explicit settings roles that guard
@@ -32,7 +32,7 @@ func deferredDevReleaseTestFiles() -> [String] {
 		return []
 	}
 	var repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-	for _ in 0..<4 { repository.deleteLastPathComponent() }
+	for _ in 0..<5 { repository.deleteLastPathComponent() }
 	let policyFilename: String
 	if selected == "stable-v1-20261009-macos-native-deferred" {
 		policyFilename = "stable_release_qualification_exception.json"
@@ -124,7 +124,11 @@ let package = Package(
 				// this entry the loader cannot find Sparkle.framework at runtime
 				// because SPM does not inject this path automatically for dynamic
 				// frameworks that land in Contents/Frameworks/ (not next to the binary).
-				.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])
+				.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"]),
+				// A release carries no debug map: it names object files of the build
+				// machine that no user has, 0.7 MB in each of the two copies the app
+				// ships. The function names stay, so crash reports still name them.
+				.unsafeFlags(["-Xlinker", "-S"], .when(configuration: .release))
 			]
 		),
 		.testTarget(

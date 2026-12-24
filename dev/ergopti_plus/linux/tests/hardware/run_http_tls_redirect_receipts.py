@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_http_tls_redirect_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_http_tls_redirect_receipts.py
 #
 # Native production curl requests use an actual certificate-verifying TLS
 # session and independent loopback HTTP/HTTPS origins. Secure redirects must
@@ -131,6 +131,7 @@ def main():
             return Handler
 
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(cert, key)
         servers, threads = [], []
         for role in receipts:

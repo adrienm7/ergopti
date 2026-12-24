@@ -46,6 +46,12 @@
 ; ======================================================
 ; ======================================================
 
+; Runs a case, then ends the render and the fire log an edited word asks for.
+_PBT_Case(Body) {
+	try Body()
+	finally _PrefixInvalidateDeferredEffects()
+}
+
 _PBT_BackspaceIsNotAResetKey() {
 	global _PrefixBuffer, HSE_Buffer, _PrefixModifierIsDown
 	Saved := _PrefixBuffer
@@ -298,18 +304,18 @@ _PBT_NoParallelExpansionArithmetic() {
 	}
 }
 
-Test("meta watcher: backspace shrinks the preview buffer", _PBT_BackspaceIsNotAResetKey)
-Test("meta watcher: backspace decrements by exactly one", _PBT_BackspaceDecrementsByOne)
+Test("meta watcher: backspace shrinks the preview buffer", _PBT_Case.Bind(_PBT_BackspaceIsNotAResetKey))
+Test("meta watcher: backspace decrements by exactly one", _PBT_Case.Bind(_PBT_BackspaceDecrementsByOne))
 Test("meta watcher: backspace recovers the word the engine still holds",
-	_PBT_BackspaceRecoversTheWordTheEngineStillHolds)
-Test("meta watcher: VK_BACK is not a reset key", _PBT_ResetListExcludesBackspace)
-Test("meta watcher: a declined match takes the no-match path", _PBT_DeclinedMatchTakesTheNoMatchPath)
-Test("meta watcher: one path grows the preview buffer", _PBT_OneAppendPath)
-Test("meta watcher: the append path grows and resets correctly", _PBT_AppendGrowsAndBoundaryResets)
-Test("meta watcher: the expansion sync derives from the engine buffer", _PBT_ExpansionSyncDerivesFromEngineBuffer)
+	_PBT_Case.Bind(_PBT_BackspaceRecoversTheWordTheEngineStillHolds))
+Test("meta watcher: VK_BACK is not a reset key", _PBT_Case.Bind(_PBT_ResetListExcludesBackspace))
+Test("meta watcher: a declined match takes the no-match path", _PBT_Case.Bind(_PBT_DeclinedMatchTakesTheNoMatchPath))
+Test("meta watcher: one path grows the preview buffer", _PBT_Case.Bind(_PBT_OneAppendPath))
+Test("meta watcher: the append path grows and resets correctly", _PBT_Case.Bind(_PBT_AppendGrowsAndBoundaryResets))
+Test("meta watcher: the expansion sync derives from the engine buffer", _PBT_Case.Bind(_PBT_ExpansionSyncDerivesFromEngineBuffer))
 Test("meta watcher: a consumed delimiter keeps a cascade visible (consumed-delimiter-cascade-preview)",
-	_PBT_ConsumedDelimiterKeepsCascadeVisible)
-Test("meta watcher: no parallel expansion arithmetic remains", _PBT_NoParallelExpansionArithmetic)
+	_PBT_Case.Bind(_PBT_ConsumedDelimiterKeepsCascadeVisible))
+Test("meta watcher: no parallel expansion arithmetic remains", _PBT_Case.Bind(_PBT_NoParallelExpansionArithmetic))
 
 ; F-14  PrefixWatcherSuppress never touched HSE_Suppressed, though four comments
 ; in hotstring_dispatch.ahk state it holds BOTH counters. HSE_Suppressed
@@ -355,8 +361,6 @@ _A0720HS_PrefixBoundariesAreDerived() {
 	; than the matcher gated on. No writer-managed refresh remains: the preview and
 	; the matcher both call _HSE_WordBoundarySet() with live inputs, which makes the
 	; original bug unrepresentable rather than merely guarded.
-	Assert(_DriverFuncBody("_HSE_WordBoundarySet") != "",
-		"_HSE_WordBoundarySet() must exist as the single word-boundary derivation")
 
 	Src := _DriverSourceNoComments()
 	Assert(RegExMatch(Src, "globals+_PREFIX_WORD_BOUNDARIES") == 0,

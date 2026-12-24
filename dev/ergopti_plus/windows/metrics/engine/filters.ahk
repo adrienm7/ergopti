@@ -167,7 +167,8 @@ _MF_ApplyEncryptionCandidate(Target, ApplyFn := 0) {
 		return (Applied is Integer) && Applied == 1
 	}
 	KL_Enc_SetEnabled(Target)
-	return KL_Enc_IsEnabled() == Target ? 1 : 0
+	; A vault stays on: turning the preference off changes nothing it could refuse
+	return (_KL_Enc_VaultPresent() || KL_Enc_IsEnabled() == Target) ? 1 : 0
 }
 
 _MF_EncryptionCandidateAvailable(AvailableFn := 0) {
@@ -812,6 +813,7 @@ _MF_ReleaseFocusHooks(Hooks, Callback, RemoveFn := 0, FreeFn := 0, &Remaining :=
 ; Runs on the keystroke thread for every foreground change in the session, so it only
 ; schedules; the probe itself happens in the coalesced timer.
 _MF_FocusWinEvent(WinEventHook, Event, Hwnd, ObjectId, ChildId, EventThread, EventTime) {
+	HotPath_NoteWinEvent()
 	if A_IsSuspended || !MetricsFocusCache.running
 		return
 	PerfCount("metrics.focus_event")

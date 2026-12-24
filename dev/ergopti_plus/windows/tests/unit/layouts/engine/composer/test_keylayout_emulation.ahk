@@ -32,7 +32,7 @@
 ; ==========================
 ; ==========================
 
-_KLT_RegistryDir() => _StaticDir . "\layouts\registry\"
+_KLT_RegistryDir() => RepoPaths.Abs("layouts.registry") . "\"
 
 _KLT_IndexText() => FileRead(_KLT_RegistryDir() . "index.json", "UTF-8-RAW")
 
@@ -299,6 +299,32 @@ _KLT_OptionsVectorsCase() {
 	AssertEqual(0, Failures.Length, _KLT_Join(Failures))
 }
 
+; The main keys' action completes a dead key with the OS layout's character, never
+; the keypad's (Optimot gives them different results); two main keys that
+; disagree are still refused.
+_KLT_KeypadCompositionCase() {
+	Doc := JsonParse(FileRead(_SharedDir . "\tests\corpus\layouts\keypad_composition_vectors.json", "UTF-8"))
+	Assert(Doc["vectors"].Length >= 3, "the corpus holds its vectors")
+	KeylayoutEmulation_Load("keypad", Doc["layout"], Doc["convention"], LayoutRegistry_Keycodes())
+	for Vector in Doc["vectors"] {
+		KeylayoutEmulation_ResetDeadKey()
+		AssertEqual("", KeylayoutEmulation_Press("SC01A", false, false, false), Vector["id"] . ": the dead key waits")
+		Step := KeylayoutEmulation_ComposeNative({Count: 1, Text: Vector["native"]})
+		AssertEqual(Vector["text"], Step["Output"], Vector["id"])
+		AssertFalse(Step["Native"], Vector["id"] . ": the key is consumed")
+	}
+	for Read in [KeylayoutEmulation_Load, KeylayoutEmulation_Check] {
+		Message := ""
+		try Read.Call("refused", Doc["refused"], Doc["convention"], LayoutRegistry_Keycodes())
+		catch ValueError as Err
+			Message := Err.Message
+		Assert(InStr(Message, "ambiguous native character composition") > 0,
+			"two main keys with different rules are refused by " . Read.Name . ": " . Message)
+	}
+}
+Test("keylayout emulation: a dead key is completed by the main key's rule, never the keypad's (keypad-composition)",
+	() => _KLT_WithEmulation(_KLT_KeypadCompositionCase))
+
 Test("keylayout emulation: captured routes retain layout and modifiers after unload (todo49-captured-kle)",
 	() => _KLT_WithEmulation(_KLT_CapturedReplayVectorsCase))
 
@@ -500,7 +526,7 @@ Test("keylayout reader: malformed layouts are refused, not half-read (layout-reg
 ; ==================================
 
 Test("layout registry: URL, ids and verification against the index (layout-registry-emulation)", () => (
-	AssertEqual("https://raw.githubusercontent.com/adrienm7/ergopti/" . _Updater_InstalledChannel() . "/static/layouts/registry/index.json",
+	AssertEqual("https://raw.githubusercontent.com/adrienm7/ergopti/" . _Updater_InstalledChannel() . "/packages/layout/layouts/catalog/common/index.json",
 		LayoutRegistry_RawUrl("index.json"), "the URL combines shared registry defaults with the installed channel"),
 	AssertTrue(LayoutRegistry_IsValidId("ergopti_plus_ansi")),
 	AssertFalse(LayoutRegistry_IsValidId("..\evil"), "an id is a file name and must not escape the folder"),
@@ -1000,6 +1026,57 @@ _KLT_ShippedCase() {
 		AssertFalse(KeylayoutEmulation_Boot("C:\cfg\", BadRecord), "an unreadable record emulates nothing"))
 	AssertEqual("ergol", KeylayoutEmulation_FailedId())
 	AssertEqual("register", _KLT_Join(Log), "no download in any case")
+}
+
+Test("keylayout emulation: the layout manager reloads the emulated layout in place (layout-change-in-place)",
+	() => _KLT_WithEmulation(_KLT_ReloadInPlaceCase))
+
+; Linux and macOS reload their emulation in place after the layout manager
+; changed the emulated layout (maintainer decision, 2026-11-25); Windows
+; reloaded the driver, which closed the layout manager. The hotkeys this boot
+; registered stay, the copy is resolved as the boot resolves it.
+_KLT_ReloadInPlaceCase() {
+	global KLE_Model, KLE_Id, KLE_Registered, KLE_BootFailedId
+	SavedRegistered := KLE_Registered, SavedFailed := KLE_BootFailedId
+	Log := []
+	NoFetch := (*) => Log.Push("fetch")
+	try {
+		KeylayoutEmulation_Unload()
+		KLE_BootFailedId := ""
+		KLE_Registered := false
+		_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+			AssertFalse(KeylayoutEmulation_ReloadInPlace("ergol", "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadRepoLocal, NoFetch)),
+				"a boot that registered no emulation hotkeys must reload the driver"))
+		AssertFalse(IsObject(KLE_Model))
+		KLE_Registered := true
+		_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+			AssertFalse(KeylayoutEmulation_ReloadInPlace("ergol", "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadRepoLocal, NoFetch)),
+				"hotkeys registered for no layout at boot are not this layout's"))
+		_KLT_Load("ergol")
+		_KLT_WithLayoutFeatures(_KLT_BootLayout("ergopti"), () =>
+			AssertFalse(KeylayoutEmulation_ReloadInPlace("ergol", "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadRepoLocal, NoFetch)),
+				"a layout that is not the chosen one is not reloaded"))
+		; Uninstalled, not shipped: the emulation stops and the menu names it.
+		_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+			AssertTrue(KeylayoutEmulation_ReloadInPlace("ergol", "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadNothing, NoFetch))))
+		AssertFalse(IsObject(KLE_Model), "an uninstalled layout is no longer emulated")
+		AssertEqual("ergol", KeylayoutEmulation_FailedId())
+		; Installed again: it resumes without registering anything.
+		_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+			AssertTrue(KeylayoutEmulation_ReloadInPlace("ergol", "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadRepoLocal, NoFetch))))
+		AssertTrue(IsObject(KLE_Model))
+		AssertEqual("ergol", KLE_Id)
+		AssertEqual("", KeylayoutEmulation_FailedId(), "installed again, the failure clears")
+		AssertEqual(0, Log.Length, "the in-place reload never registers nor downloads")
+		Composer := LayoutRegistry_Composer()["id"]
+		_KLT_WithLayoutFeatures(_KLT_BootLayout(Composer), () =>
+			AssertFalse(KeylayoutEmulation_ReloadInPlace(Composer, "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadRepoLocal, NoFetch)),
+				"the composed layout's source hotkeys follow the boot"))
+	} finally {
+		KeylayoutEmulation_Unload()
+		KLE_Registered := SavedRegistered
+		KLE_BootFailedId := SavedFailed
+	}
 }
 
 ; Capture the actual registration boundary, including names built by concatenation.

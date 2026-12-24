@@ -320,6 +320,14 @@ StartAtLoginEnabled(*) {
 	}
 }
 
+; The description Explorer shows for the shortcut: the application's name from
+; manifest/products.json, as the macOS login item and the Linux autostart entry
+; name it. It read « Ergopti login startup », the layout's name in an English
+; phrase no locale translates (startup-shortcut-product-name).
+StartupShortcutDescription() {
+	return Identifiers.ProductNames.ByName["app"]
+}
+
 ; Creates/removes only an exact owned shortcut. Injectable paths keep tests away
 ; from the real Startup folder, and a failure never becomes a successful toggle.
 SetStartupShortcut(Enabled, Link, Target, Arguments := "", Directory := "") {
@@ -330,7 +338,7 @@ SetStartupShortcut(Enabled, Link, Target, Arguments := "", Directory := "") {
 			SplitPath(Target, , &Directory)
 		Directory := _StartupDirectoryPath(Directory)
 		if !Owned
-			FileCreateShortcut(Target, Link, Directory, Arguments, "Ergopti login startup")
+			FileCreateShortcut(Target, Link, Directory, Arguments, StartupShortcutDescription())
 		return StartupShortcutOwned(Link, Target, Arguments, Directory)
 	}
 	if Owned && !FSDelete(Link)
@@ -346,8 +354,10 @@ ToggleStartAtLogin(*) {
 ; The toggle itself; the seams keep a test off the tray menu and modal dialogs.
 ; @param RebuildFn {Object} Tray menu rebuild, called once the state changed.
 ; @param NoticeFn {Object} Failure dialog, fn(Text, Title, Options).
+; @param SendFn {Func|Integer} Replaces NotifierSend for the confirmed-state
+;   notice (tests only).
 ; @returns {Boolean} Whether the requested state is confirmed.
-StartAtLoginToggle(RebuildFn := RebuildTrayMenu, NoticeFn := Ui_MsgBox) {
+StartAtLoginToggle(RebuildFn := RebuildTrayMenu, NoticeFn := Ui_MsgBox, SendFn := 0) {
 	try {
 		Command := StartupLaunchCommand(Updater_IsLocalSource(), A_ScriptFullPath, A_AhkPath)
 		Startup := _StartAtLoginIsolate({Folder: A_Startup, Approval: _StartupReadApproval}, true)
@@ -367,6 +377,7 @@ StartAtLoginToggle(RebuildFn := RebuildTrayMenu, NoticeFn := Ui_MsgBox) {
 		if StartAtLoginEnabled() != !Enabled
 			throw Error("Windows did not confirm the requested startup state")
 		RebuildFn.Call()
+		NotifyStartAtLogin(!Enabled, SendFn)
 		return true
 	} catch as Err {
 		_StartAtLoginReportFailure(Err, NoticeFn)

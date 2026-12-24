@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/hotstrings/engine/terminators/test_no_fallback.lua
+--- apps/ergoptia/src/linux/tests/unit/hotstrings/engine/terminators/test_no_fallback.lua
 
 --- ==============================================================================
 --- MODULE: Terminator No-Fallback Invariant Test (Linux driver)

@@ -9,11 +9,30 @@
 
 local helpers = require("tests.helpers")
 local Uninstall = require("menu.ui.transactions.uninstall")
+local AppDirs = require("core.fs.engine.app_dirs")
+
+-- The application's names come from the products manifest (generated
+-- identifiers), as the worker's arguments do: the Linux folder name, its former
+-- names, the Secret Service label older builds stored, and the display name.
+local FOLDER = AppDirs.linux.folder_name
+local ERASE_NAMES = table.concat({ FOLDER, (table.unpack or unpack)(AppDirs.migration.former_linux) }, ":")
+local SECRET = require("core.text.engine.identifiers").linux_desktop.secret_service_application
+local RepoPaths = require("core.text.engine.repo_paths")
+local DISPLAY = RepoPaths.products["app.display"]
+
+--- Fills a test text's {F} (folder), {N} (erased names), {S} (secret label) and
+--- {D} (display name) with the application's names.
+--- @param text string
+--- @return string
+local function named(text)
+	local values = { F = FOLDER, N = ERASE_NAMES, S = SECRET, D = DISPLAY }
+	return (text:gsub("{([FNSD])}", values))
+end
 
 --- Builds inert dependencies and a record of every external operation.
 --- @return table opts, table log
 local function fixture()
-	local log = { commands = {}, quit = 0, failures = 0 }
+	local log = { commands = {}, quit = 0, failures = 0, erase = false }
 	local fields = { "S" }
 	for _ = 2, 19 do fields[#fields + 1] = "0" end
 	fields[20] = "987654"
@@ -26,7 +45,19 @@ local function fixture()
 			return "123 (a process with ) parentheses) " .. table.concat(fields, " ")
 		end,
 		getenv = function(key) if key == "DISPLAY" then return ":7" end end,
-		confirm = function() return true end,
+		confirm = function(_, text) log.confirmation = text; return true end,
+		i18n = { get = function(key) return key end },
+		paths = {
+			get_config_dir = function() return named("/home/user/.config/{F}") end,
+			data = function() return named("/home/user/.local/share/{F}") end,
+			get_logs_dir = function() return log.logs_dir or named("/home/user/.local/state/{F}/logs") end,
+			state = function() return named("/home/user/.local/state/{F}") end,
+			cache = function() return named("/home/user/.cache/{F}") end,
+		},
+		ask = function(_, text, ok_label, cancel_label, default_cancel)
+			log.question = { text, ok_label, cancel_label, default_cancel }
+			return log.erase
+		end,
 		fail = function() log.failures = log.failures + 1 end,
 		quit = function() log.quit = log.quit + 1 end,
 	}, log
@@ -37,7 +68,7 @@ helpers.describe("Linux menu uninstall", function()
 	-- action does nothing: no command, and no « could not be uninstalled ».
 	helpers.it("does nothing for a local version run from source (menu-uninstall)", function()
 		local opts, log = fixture()
-		opts.root = "/checkout/static/ergopti_plus/linux"
+		opts.root = "/checkout/" .. RepoPaths.ids["ergoptia.linux"]
 		opts.version_source = "local"
 		helpers.assert_eq(Uninstall.run(opts), false)
 		helpers.assert_eq(#log.commands, 0)
@@ -67,12 +98,51 @@ helpers.describe("Linux menu uninstall", function()
 		local command = log.commands[3]
 		helpers.assert_true(command:find("systemd-run --user --collect", 1, true) ~= nil)
 		helpers.assert_true(command:find(" --wait-owner '123:987654'", 1, true) ~= nil)
-		helpers.assert_true(command:find(" --gui 'Ergoptia — Uninstall' 'Failed' 'Missing {1}'", 1, true) ~= nil,
+		helpers.assert_true(command:find(named(" --gui '{D} — Uninstall' 'Failed' 'Missing {1}'"), 1, true) ~= nil,
 			"the independent worker receives composed chrome, unchanged failure body and the missing-program template")
 		helpers.assert_true(command:find(" --setenv='DISPLAY=:7'", 1, true) ~= nil)
 		helpers.assert_true(command:find("/home/user'\\''s files/prefix'", 1, true) ~= nil)
 		helpers.assert_eq(log.quit, 1)
 		helpers.assert_eq(log.failures, 0)
+	end)
+	helpers.it("names every data location in the confirmation (uninstall-erase-data)", function()
+		local opts, log = fixture()
+		opts.confirmation = "A {1} B {2} C {3} D {4}"
+		log.erase = false
+		helpers.assert_true(Uninstall.run(opts))
+		helpers.assert_eq(log.confirmation, named("A /home/user/.config/{F}\n/home/user/.local/share/{F}")
+			.. named(" B /home/user/.local/state/{F}/logs C /home/user/.local/state/{F}\n/home/user/.cache/{F}")
+			.. " D dialog.uninstall.credentials_secret_service")
+		helpers.assert_eq(table.concat(log.question, "|", 1, 3),
+			"dialog.uninstall.erase_question|dialog.uninstall.erase_all|dialog.uninstall.keep_data")
+		helpers.assert_eq(log.question[4], true, "keeping the data is the default answer")
+		helpers.assert_eq(log.commands[3]:find("--erase", 1, true), nil, "keeping the data erases nothing")
+	end)
+	helpers.it("hands every owned folder and the secrets to the worker when erasing (uninstall-erase-data)", function()
+		local opts, log = fixture()
+		log.erase = true
+		helpers.assert_true(Uninstall.run(opts))
+		local command = log.commands[3]
+		for _, part in ipairs({ named(" --erase-names '{N}'"),
+			named(" --erase-secrets 'application' '{S}'"), " --erase-incomplete 'dialog.uninstall.erase_incomplete'",
+			named(" --erase-data '/home/user/.config/{F}' --erase-data '/home/user/.local/share/{F}'")
+				.. named(" --erase-data '/home/user/.local/state/{F}' --erase-data '/home/user/.cache/{F}'") }) do
+			helpers.assert_true(command:find(part, 1, true) ~= nil, "missing" .. part)
+		end
+		helpers.assert_eq(command:find(named("{F}/logs"), 1, true), nil, "the default logs folder goes with its state folder")
+		log.commands, log.logs_dir = {}, named("/mnt/logs/{F}")
+		helpers.assert_true(Uninstall.run(opts))
+		helpers.assert_true(log.commands[3]:find(named(" --erase-data '/mnt/logs/{F}'"), 1, true) ~= nil,
+			"a moved logs folder is named on its own")
+	end)
+	helpers.it("keeps the daemon running when nobody can answer the data question (uninstall-erase-data)", function()
+		local opts, log = fixture()
+		log.erase = nil
+		opts.ask = function() return nil end
+		helpers.assert_eq(Uninstall.run(opts), false)
+		helpers.assert_eq(#log.commands, 1)
+		helpers.assert_eq(log.failures, 1)
+		helpers.assert_eq(log.quit, 0)
 	end)
 	helpers.it("does not close the application when worker launch fails (menu-uninstall)", function()
 		local opts, log = fixture()
@@ -97,10 +167,12 @@ helpers.describe("Linux menu uninstall", function()
 			log.commands[#log.commands + 1] = command
 			return command:find(" --check", 1, true) ~= nil
 		end
-		helpers.assert_eq(Uninstall.run(opts), false)
+		-- Without systemd the detached worker needs setsid, which the trusted resolver lacks.
+		local result = helpers.with_available_programs({ setsid = false }, function() return Uninstall.run(opts) end)
+		helpers.assert_eq(result, false)
 		helpers.assert_eq(log.quit, 0)
 		helpers.assert_eq(log.failures, 1)
-		helpers.assert_eq(log.commands[3], "command -v setsid >/dev/null 2>&1")
+		helpers.assert_eq(#log.commands, 2, "nothing is launched once setsid is known missing")
 	end)
 end)
 

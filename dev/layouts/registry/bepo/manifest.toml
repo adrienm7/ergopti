@@ -1,4 +1,4 @@
-# static/layouts/registry/bepo/manifest.toml
+# packages/layout/layouts/catalog/common/bepo/manifest.toml
 
 [extension]
 id = "bepo"

@@ -34,7 +34,7 @@ local KEY_NAME_PLATFORM = { ahk = "windows", hs = "macos", linux = "linux" }
 --- The hands, in the order the Tap-Hold submenu shows them.
 M.HANDS = { "left", "right" }
 
-local KNOWN_FIELDS = { id = true, hand = true, ahk = true, hs = true, linux = true }
+local KNOWN_FIELDS = { id = true, hand = true, ahk = true, hs = true, linux = true, combinations = true }
 
 
 
@@ -86,6 +86,9 @@ local function validate(keys)
 			end
 		end
 		if columns == 0 then error(where .. " names no driver's key", 0) end
+		if entry.combinations ~= nil and entry.combinations ~= false then
+			error(where .. ": combinations may only be false (a key joins the pairs by default)", 0)
+		end
 		for field in pairs(entry) do
 			if not KNOWN_FIELDS[field] then
 				error(string.format("%s: unknown field '%s'", where, tostring(field)), 0)
@@ -106,9 +109,10 @@ end
 --- One driver's keys, in catalogue order.
 --- @param defaults table The decoded `_shared/tap_hold/data/defaults.toml`.
 --- @param platform string "ahk", "hs" or "linux".
---- @return table Array of { id, key, hand, label_key }: `id` is the driver's own
----   key id, `key` the catalogue id, `label_key` the locale key the shared key
----   name table gives it on that driver's OS.
+--- @return table Array of { id, key, hand, label_key, combinations }: `id` is the
+---   driver's own key id, `key` the catalogue id, `label_key` the locale key the
+---   shared key name table gives it on that driver's OS, `combinations` whether
+---   the key joins the pairs of « Combinaisons de touches ».
 function M.for_platform(defaults, platform)
 	local known = false
 	for _, name in ipairs(M.PLATFORMS) do known = known or name == platform end
@@ -123,7 +127,8 @@ function M.for_platform(defaults, platform)
 	for _, entry in ipairs(catalog.keys) do
 		if entry[platform] ~= nil then
 			out[#out + 1] = { id = entry[platform], key = entry.id, hand = entry.hand,
-				label_key = KeyNames.i18n(entry.id, KEY_NAME_PLATFORM[platform]) }
+				label_key = KeyNames.i18n(entry.id, KEY_NAME_PLATFORM[platform]),
+				combinations = entry.combinations ~= false }
 		end
 	end
 	if #out == 0 then error("[tap_hold.catalog] lists no key for '" .. platform .. "'", 0) end
@@ -135,14 +140,21 @@ end
 --- @return table decoded
 local function read_defaults(path)
 	local fh, open_err = io.open(path, "r")
-	if not fh then error("cannot read the tap-hold key catalogue: " .. tostring(open_err), 0) end
+	if not fh then error("cannot read the shared tap-hold data: " .. tostring(open_err), 0) end
 	local text = fh:read("*a")
 	fh:close()
 	local ok, decoded = pcall(require("core.text.engine.toml_codec").decode, text)
 	if not ok or type(decoded) ~= "table" then
-		error("the tap-hold key catalogue does not parse: " .. tostring(path), 0)
+		error("the shared tap-hold data does not parse: " .. tostring(path), 0)
 	end
 	return decoded
+end
+
+--- Reads a shipped tap-hold TOML document, raising when it does not parse.
+--- @param path string Absolute path.
+--- @return table decoded
+function M.read_toml(path)
+	return read_defaults(path)
 end
 
 --- Reads the shared defaults file and returns one driver's keys.
@@ -239,6 +251,19 @@ end
 --- @return table retired See M.retired_delays_for_platform.
 function M.load_retired_delays(path, platform)
 	return M.retired_delays_for_platform(read_defaults(path), platform)
+end
+
+--- The keys a pair of « Combinaisons de touches » can be made of, in order:
+--- every key but those the catalogue keeps out (`combinations = false`), for
+--- which no driver arms a pair.
+--- @param keys table A result of M.for_platform.
+--- @return table
+function M.combination_keys(keys)
+	local out = {}
+	for _, key in ipairs(keys) do
+		if key.combinations ~= false then out[#out + 1] = key end
+	end
+	return out
 end
 
 --- The keys of one hand, in order.

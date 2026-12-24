@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_check_schedule.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_check_schedule.ahk
 
 ; ==============================================================================
 ; MODULE: Updater Check Schedule Tests

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_http_empty_headers.py
+# apps/ergoptia/src/linux/tests/hardware/run_http_empty_headers.py
 """Owned wire fixture for native curl empty-header serialization and defaults."""
 
 import http.server

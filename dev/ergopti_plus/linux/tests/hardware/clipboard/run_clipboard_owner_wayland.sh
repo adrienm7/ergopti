@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/clipboard/run_clipboard_owner_wayland.sh
+# apps/ergoptia/src/linux/tests/hardware/clipboard/run_clipboard_owner_wayland.sh
 #
 # A Wayland session for `run_owner.lua wayland`: sway on its headless
 # backend (wlroots, which serves the data-control protocol wl-clipboard needs)

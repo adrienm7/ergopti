@@ -108,7 +108,7 @@ _LMCT_ChildSource() {
 	Seen := Map()
 	for Symbol in ["UpdateChannels_Ids", "UpdateSchedule_Timing", "Updater_IsLocalSource",
 		"ErgoptiLayout_BuiltinVariant", "LayoutCatalogue_WriteInstalled", "LayoutExtension_Problem",
-		"KbdRegister_Installed"] {
+		"KbdRegister_Installed", "_LayoutComposer_Supports"] {
 		Owner := _DriverProductionFileForSymbol(Symbol)
 		AssertTrue(Owner != "", "The public catalogue path requires its genuine whole owner: " . Symbol)
 		Source := FSReadStrict(Owner)
@@ -118,8 +118,9 @@ _LMCT_ChildSource() {
 		Seen[Owner] := true
 		Code .= "#Include " . Owner . "`n"
 	}
-	; The page state lists the layout DLLs Studio registered (KbdRegister_Installed).
-	AssertEqual(7, Seen.Count, "The real catalogue, extension validation, built-in data, source-mode refresh and layout DLL owners must all be present")
+	; The page state lists the layout DLLs Studio registered (KbdRegister_Installed),
+	; and offers the system install for each catalogue layout the composer supports.
+	AssertEqual(8, Seen.Count, "The real catalogue, extension validation, built-in data, source-mode refresh, layout DLL and composer owners must all be present")
 	Owner := _DriverProductionFileForSymbol("LayoutManager_Open")
 	Source := FSReadStrict(Owner)
 	for Symbol in ["LayoutManager_Open", "_LayMgrWeb_OnWebMessage", "_LayMgrWeb_SessionCall", "LayoutManager_HandleMessage"]
@@ -150,7 +151,7 @@ _LMCT_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory, _SharedDir], _LMCT_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine public layout manager child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

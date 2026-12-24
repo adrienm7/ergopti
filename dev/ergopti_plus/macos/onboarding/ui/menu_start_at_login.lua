@@ -62,6 +62,25 @@ function M.request(action, changed, deps)
 	local function complete(code, stdout)
 		busy = false
 		local state = type(stdout) == "string" and stdout:match("^(%a+)%s*$") or nil
+		-- `unavailable` is the worker's known answer for a macOS without login items
+		-- (status 69 before macOS 13): startup stays off, which is no refusal to report
+		-- (field report 2026-12-18 logged « native settings query refused » at every start).
+		if state == "unavailable" and (code == 0 or code == 69) then
+			busy = false
+			local previous = enabled
+			enabled = false
+			if action == "toggle" or last_status_failure ~= state then
+				last_status_failure = state
+				logger.warn("onboarding.ui.menu_start_at_login", "Start at login is unavailable on this system.")
+			end
+			if action == "toggle" then alert("dialog.start_at_login.failed", "informational") end
+			if previous and changed then
+				local updated, err = pcall(changed)
+				if not updated then logger.error("onboarding.ui.menu_start_at_login", "Startup menu refresh failed: %s.", tostring(err)) end
+			end
+			drain_pending()
+			return
+		end
 		if code ~= 0 or (state ~= "enabled" and state ~= "disabled" and state ~= "approval") then
 			fail("native settings query was refused")
 			drain_pending()
@@ -75,6 +94,23 @@ function M.request(action, changed, deps)
 		if action == "toggle" and state == "approval" then
 			logger.warn("onboarding.ui.menu_start_at_login", "Startup waits for the user's approval in System Settings.")
 			alert("dialog.start_at_login.approval", "informational")
+		end
+		-- A confirmed change is told both ways, with the same notice as Windows and
+		-- Linux: SMAppService.unregister() shows nothing, so a disable looked dead
+		-- (field report 2026-12-19), and a lone macOS banner for the enable made
+		-- the two directions look unlike (the maintainer, 2026-12-20, option A:
+		-- macOS's own « Login Item Added » still appears beside it).
+		if action == "toggle" and (state == "disabled" or state == "enabled") then
+			local told, err = pcall(function()
+				local i18n = deps.i18n or require("core.i18n.engine.i18n")
+				local notifications = deps.notifications or require("core.ui.engine.notifications")
+				require("menu.engine.feature_notice").start_at_login({
+					send = function(text, level) return notifications.notify(text, nil, level) end,
+					info = function(fmt, ...) logger.info("onboarding.ui.menu_start_at_login", fmt, ...) end,
+					warn = function(fmt, ...) logger.warn("onboarding.ui.menu_start_at_login", fmt, ...) end,
+				}, i18n.get, state == "enabled")
+			end)
+			if not told then logger.error("onboarding.ui.menu_start_at_login", "Startup notice failed: %s.", tostring(err)) end
 		end
 		if previous ~= enabled and changed then
 			local updated, err = pcall(changed)

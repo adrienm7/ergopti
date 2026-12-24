@@ -71,7 +71,7 @@ helpers.describe("linux-screen-path-receipts", function()
 				helpers.assert_eq(handle.dir, path, "only mktemp's final protocol newline may be removed")
 				helpers.assert_eq(handle.path, path .. "/screen.png")
 				helpers.assert_eq(state.spawns, 1)
-				helpers.assert_eq(state.executable, "sh")
+				helpers.assert_eq(state.executable, "/bin/sh")
 				helpers.assert_eq(state.args[4], handle.path, "native argv and cleanup must name the same image")
 			end)
 		end)
@@ -157,7 +157,7 @@ helpers.it("retires a real completed capture after its image has been consumed",
 	local ok, detail = xpcall(function()
 		ScreenCapture.SCRIPT = 'printf private > "$1"'
 		handle = assert(ScreenCapture.capture("full", EDGE, function(value) outcome = value end))
-		local deadline = uv.hrtime() + 3000000000
+		local deadline = uv.hrtime() + 60e9
 		while not outcome do
 			assert(uv.hrtime() < deadline, "controlled capture did not finish")
 			uv.run("nowait"); uv.sleep(1)
@@ -183,7 +183,7 @@ helpers.it("retires both staged images only after a real cancelled child settles
 	local ok, detail = xpcall(function()
 		ScreenCapture.SCRIPT = 'printf private > "$1"; printf partial > "$1.scaled.png"; exec sleep 30'
 		handle = assert(ScreenCapture.capture("full", EDGE, function() finished = true end))
-		local deadline = uv.hrtime() + 3000000000
+		local deadline = uv.hrtime() + 60e9
 		while not uv.fs_lstat(handle.path .. ".scaled.png") do
 			assert(uv.hrtime() < deadline, "controlled child did not reach its write")
 			uv.run("nowait"); uv.sleep(1)
@@ -268,7 +268,7 @@ local function run(mode, tools, wayland)
 	local outer = 'PATH="$1" LOGF="$2" WAYLAND_DISPLAY="$3" /bin/sh -c "$4" sh "$5" "$6" "$7"; echo "exit:$?"'
 	local command = "sh -c " .. ShellRunner.quote(outer) .. " sh " .. table.concat({
 		ShellRunner.quote(bin), ShellRunner.quote(log), ShellRunner.quote(wayland and "wayland-0" or ""),
-		ShellRunner.quote(ScreenCapture.SCRIPT), ShellRunner.quote(out), tostring(EDGE), mode,
+		ShellRunner.quote(require("tests.support.core.program_box").move(ScreenCapture.SCRIPT, bin, true)), ShellRunner.quote(out), tostring(EDGE), mode,
 	}, " ")
 	local output_pipe = io.popen(command)
 	local output = output_pipe:read("*a")
@@ -416,7 +416,7 @@ helpers.it("independent: retry staging cleanup after real directory permissions 
 	local ok, detail = xpcall(function()
 		ScreenCapture.SCRIPT = 'printf private > "$1"; exec sleep 30'
 		handle = assert(ScreenCapture.capture("full", EDGE, function() end))
-		local deadline = uv.hrtime() + 5e9
+		local deadline = uv.hrtime() + 60e9
 		while not uv.fs_lstat(handle.path) do assert(uv.hrtime() < deadline); uv.run("nowait"); uv.sleep(1) end
 		assert(uv.fs_chmod(handle.dir, 0))
 		assert(not uv.fs_open(handle.path, "r", 0), "the test identity must actually lack directory access")

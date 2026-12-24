@@ -76,7 +76,8 @@ _SRR_WrapPairIsOneGroup() {
 	Rows := _SC_WrapSymbolRows()
 	AssertEqual(1, Rows.Length, "the symbols provider returns one row")
 	Assert(!Rows[1].Has("separator"), "no separator between the toggle and its symbols")
-	AssertEqual(t("menu.shortcuts.wrap_symbols_title"), Rows[1]["label"])
+	AssertEqual(t("menu.shortcuts.wrap_symbols_title") . " (" . FmtCount(WrapSymbols_EnabledCount()) . ")",
+		Rows[1]["label"])
 	Assert(!InStr(t("shortcuts.label_wrap_text"), "AltGr"), "the toggle's label names no AltGr")
 }
 Test("menu-first-group: the wrap toggle and its symbols form one group", _SRR_WrapPairIsOneGroup)

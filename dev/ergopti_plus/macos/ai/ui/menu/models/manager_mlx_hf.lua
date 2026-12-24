@@ -1076,11 +1076,18 @@ function M.install(ctx)
 			return false
 		end
 
+		-- The interpreter is the resolved native one, named by its absolute
+		-- path: a python3 found on a PATH the user extends or remaps must never
+		-- run the token check.
+		local python_bin = require("ai.adapters.python_interpreter").resolve()
+		if type(python_bin) ~= "string" then
+			request_terminal(flow, false,
+				"HuggingFace token-processing Python refusal")
+			return false
+		end
 		-- The token never enters the task arguments, which any local process
 		-- can read through the process table: Python reads it from stdin, fed
 		-- by setInput below, and the script carries no secret.
-		local login_shell = 'export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"\n'
-			.. 'exec python3 -u -c "$1"'
 		local login_script = [[
 import sys
 import os
@@ -1131,8 +1138,14 @@ try:
 
     try:
         import subprocess
+        # /usr/bin/git is a shim that opens the developer-tools installer when
+        # none is installed: ask xcode-select first, never a PATH git.
+        tools = subprocess.run(['/usr/bin/xcode-select', '-p'], stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, timeout=5)
+        if tools.returncode != 0:
+            raise RuntimeError("no developer tools for git")
         process = subprocess.Popen(
-            ['git', 'credential-osxkeychain', 'store'],
+            ['/usr/bin/git', 'credential-osxkeychain', 'store'],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -1210,14 +1223,14 @@ except Exception as e:
 		end
 
 		flow.task_starting = true
-		task = TaskLifecycle.native("HuggingFace login", "/bin/bash", on_task_done,
+		task = TaskLifecycle.native("HuggingFace login", python_bin, on_task_done,
 			function(_, stdout, stderr)
 				local out = (stdout or "") .. (stderr or "")
 				if out ~= "" and flow_is_authorized(flow) then
 					print("[HF Login] " .. out)
 				end
 				return true
-			end, { "-c", login_shell, "hf_login", login_script })
+			end, { "-u", "-c", login_script })
 
 		if task == nil or task == false then
 			flow.task_starting = false

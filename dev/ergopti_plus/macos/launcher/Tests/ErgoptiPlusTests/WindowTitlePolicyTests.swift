@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift
 //
 // Executes the actual generator's private Swift outputs with the native compiler.
 // Independent expected strings detect interpolation, quoting and removal defects.
@@ -24,7 +24,7 @@ final class WindowTitlePolicyTests: XCTestCase {
 
 	private static var repositoryURL: URL {
 		var url = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { url.deleteLastPathComponent() }
+		for _ in 0..<8 { url.deleteLastPathComponent() }
 		return url
 	}
 
@@ -133,7 +133,7 @@ final class WindowTitlePolicyTests: XCTestCase {
 			"\(cases.count)", "The real generator must emit every private policy")
 		for (index, policy) in cases.enumerated() {
 			let fixture = root.appendingPathComponent(String(index))
-			let artifact = fixture.appendingPathComponent("static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift")
+			let artifact = fixture.appendingPathComponent("apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift")
 			XCTAssertTrue(FileManager.default.fileExists(atPath: artifact.path), "The generator owns the actual Swift artifact")
 			let main = fixture.appendingPathComponent("main.swift")
 			try """

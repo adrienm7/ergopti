@@ -21,8 +21,13 @@
 --- Usage: luajit run_keyring_receipts.lua <keyring password>
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Store = require("ai.engine.settings.api_token_store")
 local Shell = require("core.process.adapters.shell_runner")
+local Identifiers = require("core.text.engine.identifiers")
+-- The item label names the app; its application attribute stays frozen across renames.
+local LABEL = "label = " .. Identifiers.app.name .. " API key live#"
 
 local PASSWORD = assert(arg[1], "usage: run_keyring_receipts.lua <keyring password>")
 for _, program in ipairs({ "secret-tool", "gdbus" }) do
@@ -60,7 +65,7 @@ local reference, why = Store.store("live", key)
 check(Store.is_reference(reference), "an unlocked keyring stores the key: " .. tostring(reference or why))
 local _, found = Shell.exec_checked("secret-tool search application ErgoptiPlus 2>/dev/null")
 found = type(found) == "string" and found or ""
-check(found:find("label = ErgoptiPlus API key live#", 1, true) ~= nil, "secret-tool search lists the stored item")
+check(found:find(LABEL, 1, true) ~= nil, "secret-tool search lists the stored item")
 local tokens, reasons = Store.lookup_many({ reference })
 check(tokens[reference] == key, "the key reads back byte for byte: " .. tostring(reasons[reference]))
 
@@ -92,7 +97,7 @@ check(locked_cleared == false and tostring(locked_why):find("stays in the secret
 -- Without --all, search lists only the first match: name the exact item.
 local _, still = Shell.exec_checked("secret-tool search application ErgoptiPlus api_key "
 	.. Shell.quote(reference:sub(#Store.REFERENCE_PREFIX + 1)) .. " 2>/dev/null")
-check(type(still) == "string" and still:find("label = ErgoptiPlus API key live#", 1, true) ~= nil,
+check(type(still) == "string" and still:find(LABEL, 1, true) ~= nil,
 	"and the item is still in the keyring")
 answer_prompt(false)
 tokens = Store.lookup_many({ reference })

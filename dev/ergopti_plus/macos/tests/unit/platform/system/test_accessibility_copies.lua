@@ -12,9 +12,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_NAME = require("core.text.engine.identifiers").app.name
 
 local MODULES = { "clipboard.adapters.accessibility_copies", "core.process.adapters.shell_runner" }
-local OWN = "/Applications/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app"
+local OWN = "/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app"
 
 --- Runs body against a fresh adapter whose shell runner records each spawn.
 --- @param body function Receives the adapter and the recorded spawns.
@@ -37,27 +38,28 @@ helpers.describe("accessibility copies adapter (accessibility-other-copies)", fu
 	helpers.it("names each other copy by its app, once, in order", function()
 		with_probe(function(copies)
 			local paths = copies.parse(table.concat({
-				"/Users/me/build/macos/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app",
-				"/Applications/Old ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app",
-				"/Users/me/build/macos/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app",
+				"/Users/me/build/macos/Ergoptia.app/Contents/Frameworks/Hammerspoon.app",
+				-- Copies on both sides of the engine folder's rename.
+				"/Applications/Old Ergoptia.app/Contents/Frameworks/" .. APP_NAME .. "Engine.app",
+				"/Users/me/build/macos/Ergoptia.app/Contents/Frameworks/Hammerspoon.app",
 				"/Applications/Hammerspoon.app",
 				"",
 			}, "\n"))
 			helpers.assert_eq(#paths, 3, table.concat(paths, ","))
 			helpers.assert_eq(paths[1], "/Applications/Hammerspoon.app")
-			helpers.assert_eq(paths[2], "/Applications/Old ErgoptiPlus.app")
-			helpers.assert_eq(paths[3], "/Users/me/build/macos/ErgoptiPlus.app")
+			helpers.assert_eq(paths[2], "/Applications/Old Ergoptia.app")
+			helpers.assert_eq(paths[3], "/Users/me/build/macos/Ergoptia.app")
 			helpers.assert_eq(#copies.parse(""), 0, "no line, no copy")
 		end)
 	end)
 
 	helpers.it("probes both registries and compares designated requirements", function()
 		with_probe(function(copies, spawns)
-			helpers.assert_eq(copies.find("com.ergoptiplus.app.hammerspoon", OWN, function() end), true)
+			helpers.assert_eq(copies.find("fr.ergopti.ergoptia.hammerspoon", OWN, function() end), true)
 			local spawn = spawns[1]
 			helpers.assert_eq(spawn.executable, "/bin/sh")
 			helpers.assert_eq(spawn.args[1], "-c")
-			helpers.assert_eq(spawn.args[4], "com.ergoptiplus.app.hammerspoon")
+			helpers.assert_eq(spawn.args[4], "fr.ergopti.ergoptia.hammerspoon")
 			helpers.assert_eq(spawn.args[5], OWN)
 			helpers.assert_contains(spawn.args[6], "/LaunchServices.framework/Support/lsregister")
 			helpers.assert_eq(spawn.args[7], copies.REGISTERED_PATHS_AWK, "the awk program is its own argument")
@@ -74,14 +76,14 @@ helpers.describe("accessibility copies adapter (accessibility-other-copies)", fu
 		with_probe(function(copies, spawns)
 			local answers = {}
 			local function record(paths, detail) answers[#answers + 1] = { paths = paths, detail = detail } end
-			copies.find("com.ergoptiplus.app.hammerspoon", OWN, record)
-			spawns[1].on_done(0, "/Users/me/b/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app\n", "")
-			helpers.assert_eq(answers[1].paths[1], "/Users/me/b/ErgoptiPlus.app")
-			copies.find("com.ergoptiplus.app.hammerspoon", OWN, record)
+			copies.find("fr.ergopti.ergoptia.hammerspoon", OWN, record)
+			spawns[1].on_done(0, "/Users/me/b/Ergoptia.app/Contents/Frameworks/Hammerspoon.app\n", "")
+			helpers.assert_eq(answers[1].paths[1], "/Users/me/b/Ergoptia.app")
+			copies.find("fr.ergopti.ergoptia.hammerspoon", OWN, record)
 			spawns[2].on_done(3, "", "")
 			helpers.assert_nil(answers[2].paths, "a copy with no requirement cannot be compared")
 			helpers.assert_contains(answers[2].detail, "no readable designated requirement")
-			copies.find("com.ergoptiplus.app.hammerspoon", OWN, record)
+			copies.find("fr.ergopti.ergoptia.hammerspoon", OWN, record)
 			spawns[3].on_done(1, "", "lsregister: denied")
 			helpers.assert_nil(answers[3].paths, "a failed probe is never an empty list")
 			helpers.assert_contains(answers[3].detail, "lsregister: denied")
@@ -93,7 +95,7 @@ helpers.describe("accessibility copies adapter (accessibility-other-copies)", fu
 			package.loaded["core.process.adapters.shell_runner"].spawn = function()
 				return { start = function() return false end }
 			end
-			helpers.assert_eq(copies.find("com.ergoptiplus.app.hammerspoon", OWN, function() end), false)
+			helpers.assert_eq(copies.find("fr.ergopti.ergoptia.hammerspoon", OWN, function() end), false)
 		end)
 	end)
 

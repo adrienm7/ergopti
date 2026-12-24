@@ -12,27 +12,29 @@
 
 return {
 	app = {
-		name = "ErgoptiPlus",
+		name = "Ergoptia",
 		ahk = "Ergoptia.ahk",
 		exe = "Ergoptia.exe",
-		bundle = "ErgoptiPlus.app",
+		bundle = "Ergoptia.app",
 		display_name = "Ergoptia",
+		engine_bundle = "Hammerspoon.app",
+		engine_executable = "Hammerspoon",
 	},
 	bundle_ids = {
-		launcher = "com.ergoptiplus.app",
-		hammerspoon = "com.ergoptiplus.app.hammerspoon",
+		launcher = "fr.ergopti.ergoptia",
+		hammerspoon = "fr.ergopti.ergoptia.hammerspoon",
 	},
 	signing_ids = {
-		runtime_installer = "com.ergoptiplus.app.runtime-installer",
-		installed_physical_source = "com.ergoptiplus.app.installed-physical-source",
-		remap_core = "com.ergoptiplus.remap.core",
-		remap_console = "com.ergoptiplus.remap.console",
-		remap_cli = "com.ergoptiplus.remap.cli",
+		runtime_installer = "fr.ergopti.ergoptia.runtime-installer",
+		installed_physical_source = "fr.ergopti.ergoptia.installed-physical-source",
+		remap_core = "fr.ergopti.ergoptia.remap.core",
+		remap_console = "fr.ergopti.ergoptia.remap.console",
+		remap_cli = "fr.ergopti.ergoptia.remap.cli",
 	},
 	service_labels = {
-		macos_core = "com.ergoptiplus.runtime.core",
-		macos_remap_guardian = "com.ergoptiplus.remap-guardian",
-		macos_virtual_hid = "com.ergoptiplus.runtime.vhid",
+		macos_core = "fr.ergopti.ergoptia.runtime.core",
+		macos_remap_guardian = "fr.ergopti.ergoptia.remap-guardian",
+		macos_virtual_hid = "fr.ergopti.ergoptia.runtime.vhid",
 	},
 	hosts = {
 		github = "github.com",
@@ -59,7 +61,28 @@ return {
 		compiler = "linux/install/compile_bytecode.lua",
 	},
 	macos_notifications = {
-		launcher_quit_request = "com.ergoptiplus.app.quit-request",
+		launcher_quit_request = "fr.ergopti.ergoptia.quit-request",
+		former_identity_notice_setting = "former_identity_notice",
+		former_bundle_rename_failure_setting = "former_bundle_rename_failure",
+		engine_rename_notice_setting = "engine_rename_notice",
+	},
+	macos_former = {
+		bundle = "ErgoptiPlus.app",
+		launcher_bundle_id = "com.ergoptiplus.app",
+		hammerspoon_bundle_id = "com.ergoptiplus.app.hammerspoon",
+		core_label = "com.ergoptiplus.runtime.core",
+		virtual_hid_label = "com.ergoptiplus.runtime.vhid",
+		remap_guardian_label = "com.ergoptiplus.remap-guardian",
+		interim_core_label = "fr.ergopti.runtime.core",
+		interim_virtual_hid_label = "fr.ergopti.runtime.vhid",
+		interim_remap_guardian_label = "fr.ergopti.remap-guardian",
+	},
+	macos_host = {
+		dock_bundle_id = "com.apple.dock",
+		system_settings_bundle_id = "com.apple.systempreferences",
+		quarantine_attribute = "com.apple.quarantine",
+		leftover_copy_env = "ERGOPTI_LAUNCHER_LEFTOVER_COPY",
+		update_consent_token_env = "ERGOPTI_UPDATE_CONSENT_TOKEN",
 	},
 	linux_stage = {
 		infix = "ergopti",
@@ -68,6 +91,10 @@ return {
 	hotstring_template = {
 		counters_file = "template_counters.json",
 		borrower = "hotstring_template",
+	},
+	hotstring_import = {
+		request_key = "onboarding_import_request",
+		sources_file = "hotstrings/data/import_sources.json",
 	},
 	linux_launchers = {
 		package = "/usr/bin/ergoptia",
@@ -88,6 +115,7 @@ return {
 		dbusmenu_interface = "com.canonical.dbusmenu",
 		notification_persistence = "persistence",
 		uinput_udev_rule_file = "99-ergopti-uinput.rules",
+		xkb_system_version = "v2_2_2",
 	},
 	linux_host_environment = {
 		names_env = "ERGOPTI_HOST_ENV_NAMES",
@@ -100,5 +128,13 @@ return {
 	},
 	locales = {
 		system_fallback = "en",
+	},
+	product_names = {
+		app = "Ergoptia",
+		app_file = "Ergoptia",
+		layout = "Ergopti",
+		layout_plus = "Ergopti+",
+		lab = "Ergopti Lab",
+		trainer = "Ergotype",
 	},
 }

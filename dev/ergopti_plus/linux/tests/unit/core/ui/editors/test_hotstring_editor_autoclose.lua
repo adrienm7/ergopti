@@ -26,11 +26,15 @@ local function with_editor(write, body)
 	local saved_writer = package.loaded["core.text.engine.toml_codec.writer"]
 	local saved_manager = package.loaded["core.ui.ui.webview_manager"]
 	local real_writer = require("core.text.engine.toml_codec.writer")
-	package.loaded["core.text.engine.toml_codec.writer"] = {
-		read_classified = function() return nil, "absent" end,
+	-- The genuine writer but for the personal file: the page's rows load the
+	-- shortcuts manager, which reads the shipped files through it.
+	package.loaded["core.text.engine.toml_codec.writer"] = setmetatable({
+		read_classified = function(path, ...)
+			if path:find("^/virtual/") then return nil, "absent" end
+			return real_writer.read_classified(path, ...)
+		end,
 		write = write,
-		batch_write = real_writer.batch_write,
-	}
+	}, { __index = real_writer })
 	package.loaded["core.ui.ui.webview_manager"] = {
 		current_epoch = function() return 73 end,
 		eval_js = function() return true end,

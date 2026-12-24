@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 source = Path(sys.argv[1]).resolve()
-repo = source.parents[2]
+repo = source.parents[3]
 luajit = shutil.which("luajit")
 sqlite = shutil.which("sqlite3")
 assert luajit and sqlite, "Linux integration requires luajit and sqlite3"
@@ -167,7 +167,6 @@ test -z "${ERGOPTI_LITERAL_NATIVE_MODULES:-}"
             "XDG_RUNTIME_DIR": str(home),
             "LUA_PATH": ";;",
             "LUA_CPATH": ";;",
-            "PATH": str(fake_bin) + os.pathsep + os.environ["PATH"],
             "ERGOPTI_LITERAL_DRIVER_ROOT": str(driver),
             "ERGOPTI_LITERAL_SHARED_ROOT": str(app / "_shared"),
             "ERGOPTI_RUNTIME_PREFIX": str(usr),
@@ -244,9 +243,19 @@ arg={[0]='ergopti_hotstrings.lua','--help'}; dofile('ergopti_hotstrings.lua')"""
             )
             == "43\n"
         )
+        # The worker never consults PATH: its real resolver, loaded from the
+        # literal tree, answers this one program with the stand-in.
         run(
             [
                 usr / "bin/luajit",
+                "-e",
+                "package.preload['core.process.engine.system_commands'] = function(name)"
+                f" local resolver = assert(loadfile([==[{driver}/core/process/engine/"
+                "system_commands.lua]==]))(name)"
+                " local resolve = resolver.resolve"
+                " resolver.resolve = function(program)"
+                f" return program == 'xdg-open' and [==[{opener}]==] or resolve(program) end"
+                " return resolver end",
                 driver / "apps/adapters/desktop_opener_worker.lua",
                 "https://example.invalid/",
                 "1000",

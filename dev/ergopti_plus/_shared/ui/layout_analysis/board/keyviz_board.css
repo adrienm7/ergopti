@@ -1,0 +1,25 @@
+/* packages/analysis/analyzer/src/web/board/keyviz_board.css */
+
+/* =========================================================================== */
+/* The marks the Lab's keyviz boards share (keyviz_board.js): a key on the     */
+/* Studio's one heat scale, wherever a page draws one (the Comparer's heat     */
+/* maps, the editor's analysed board). Light and dark through theme.css.       */
+/* =========================================================================== */
+
+/* A key on the heat scale: the scale's colour between two of its stops
+   (keyviz_board.js heat, mixed in sRGB as the scale's gradient is), the heat
+   ink on it at 7:1 (test-heat-scale.cjs); the key keeps the ramp's edge, so
+   a key worth zero still shows its shape (test-app-colour-contrast.cjs). */
+.keyviz-root .keyviz-key.la-heat {
+	--keyviz-key-bg: color-mix(in srgb, var(--la-heat-to) var(--la-heat-at), var(--la-heat-from));
+	--keyviz-dead-bg: var(--keyviz-key-bg);
+	--keyviz-key-top: transparent;
+	--keyviz-key-hover: transparent;
+	--keyviz-key-border: var(--theme-chart-ramp-edge);
+	--keyviz-text: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
+	--keyviz-text-secondary: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
+	--keyviz-text-option: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
+	--keyviz-dead: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
+	/* A light hatch: a dark one under the dark ink takes it below 7:1. */
+	--keyviz-dead-hatch: var(--la-heat-1, var(--theme-chart-heat-1));
+}

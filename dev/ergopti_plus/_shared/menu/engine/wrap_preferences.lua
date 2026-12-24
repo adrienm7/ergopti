@@ -4,7 +4,7 @@
 local M = {}
 local Codec = require("core.text.engine.toml_codec.codec")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
-local Utf8 = require("core.lifecycle.engine.compat.utf8")
+local WrapSymbolInput = require("keyboard.engine.wrap_symbol_input")
 local ConfigKeys = require("settings.engine.keys")
 
 M.locations = {
@@ -16,8 +16,10 @@ local function dictionary(value, shapes)
 	return type(value) == "table" and not shapes.arrays[value]
 end
 
+-- One wrap symbol: exactly one user-perceived character, the rule the dialogs
+-- enforce (an emoji with its skin tone is one).
 local function symbol(value)
-	return type(value) == "string" and Utf8.len(value) == 1
+	return WrapSymbolInput.is_symbol(value)
 end
 
 local function custom_array(value, shapes)
@@ -94,7 +96,7 @@ local function desired_custom(value)
 	for index, pair in pairs(value) do
 		count = count + 1
 		assert(type(index) == "number" and index >= 1 and index % 1 == 0
-			and type(pair) == "table" and symbol(pair.left) and symbol(pair.right), "Custom Wrap symbols require ordered Unicode scalar pairs")
+			and type(pair) == "table" and symbol(pair.left) and symbol(pair.right), "Custom Wrap symbols require ordered pairs of single characters")
 	end
 	for index = 1, count do assert(value[index] ~= nil, "Custom Wrap symbols require dense slots") end
 	return value

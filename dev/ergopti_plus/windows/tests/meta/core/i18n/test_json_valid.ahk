@@ -90,7 +90,7 @@ _MetaLocaleScanFresh() {
 	; A_ScriptDir = tests/ (set by run_all.ahk, which #Include-s this file)
 	; SplitPath(tests/) → windows/
 	; SplitPath(windows/) → ergopti_plus/
-	; _shared/core/i18n/data/locales lives at ergopti_plus/_shared/core/i18n/data/locales
+	; _shared/core/i18n/data/locales lives at the app folder's _shared/core/i18n/data/locales
 	SplitPath(A_ScriptDir, , &_LocaleTestDriverDir)
 	SplitPath(_LocaleTestDriverDir, , &_LocaleTestEpDir)
 	LocaleDir := _LocaleTestEpDir . "\_shared\core\i18n\data\locales"

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/core/lifecycle/engine/reload/test_suspend_prefix_drain_covers_all_combos.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/reload/test_suspend_prefix_drain_covers_all_combos.ahk
 
 ; ==============================================================================
 ; MODULE: Suspend Prefix-Drain Coverage Meta Test

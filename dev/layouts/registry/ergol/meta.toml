@@ -1,4 +1,4 @@
-# static/layouts/registry/ergol/meta.toml
+# packages/layout/layouts/catalog/common/ergol/meta.toml
 # Ergo-L by Léo Cazenave (NuclearSquid), vendored unmodified from its upstream
 # release: ergol.keylayout is byte-identical to the ergol-v1.0.2 release asset
 # (source_sha256 below is the digest GitHub publishes for that asset).

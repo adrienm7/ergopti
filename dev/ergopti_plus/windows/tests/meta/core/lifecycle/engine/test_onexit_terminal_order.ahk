@@ -66,6 +66,28 @@ _OTO_RefusalKeepsGestureHookLive() {
 		if !FirstIrreversiblePos or CallPos < FirstIrreversiblePos
 			FirstIrreversiblePos := CallPos
 	}
+	; The keys go back once nothing can refuse, and before anything that takes time
+	; (exit-key-release).
+	HeldPos := InStr(ShutdownBody, "GameKeys_ReleaseAll()", true)
+	KeysPos := InStr(ShutdownBody, "ExitKeyRelease()", true)
+	Assert(HeldPos > RecoveryPos && KeysPos > HeldPos && KeysPos < FirstIrreversiblePos
+			&& KeysPos < InStr(ShutdownBody, "UninstallCommit(", true),
+		"an accepted exit must release its keys before any teardown, those held for a game first")
+	AnswerPos := InStr(ShutdownBody, "KeyboardHookGuard_AnswerUntilQuiet()", true)
+	Assert(AnswerPos > KeysPos && AnswerPos < InStr(ShutdownBody, "LLM_NavEventOwner_Stop(", true),
+		"the keyboard hook must be answered before its thread is joined")
+	LetThroughPos := InStr(ShutdownBody, "ExitKeysLetThrough()", true)
+	Assert(LetThroughPos > 0 && LetThroughPos < InStr(ShutdownBody, "_LifecycleLogExitRequest(", true)
+			&& LetThroughPos < LeftPos,
+		"no hook may take a key once the exit has begun (exit-key-release)")
+	Assert(InStr(ShutdownBody, "ExitKeysLetThrough()", true, -1) > InStr(ShutdownBody, "MenuDispatcher_Shutdown()", true),
+		"the hooks the teardown installed again must go before AutoHotkey ends them")
+	WindowsPos := InStr(ShutdownBody, "Gui_DestroyAll()", true)
+	Assert(WindowsPos > InStr(ShutdownBody, "MenuDispatcher_Shutdown()", true)
+			&& WindowsPos > InStr(ShutdownBody, "WebView_StopBrowserWarmup()", true),
+		"the windows left go once each owner has closed its own (exit-window-left)")
+	WaitPos := InStr(ShutdownBody, "ExitKeysMustServeFirst()", true)
+	Assert(WaitPos > ClaimPos && WaitPos < FullSavePos, "a key already taken is looked for before any durable gate")
 	IrreversibleTail := SubStr(ShutdownBody, FirstIrreversiblePos)
 	Assert(!RegExMatch(IrreversibleTail, _SHUTDOWN_REFUSAL_PATTERN),
 		"no refusal may strand the driver after the first irreversible teardown")

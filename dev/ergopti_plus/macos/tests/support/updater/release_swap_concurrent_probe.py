@@ -1,4 +1,4 @@
-# static/ergopti_plus/macos/tests/support/updater/release_swap_concurrent_probe.py
+# apps/ergoptia/src/macos/tests/support/updater/release_swap_concurrent_probe.py
 
 """Drive actual Lua-emitted swap commands at deterministic native rename barriers."""
 
@@ -120,8 +120,8 @@ def emitted(driver, root, emission_source):
         driver,
         physical,
         arming,
-        root / "ErgoptiPlus.app",
-        root / "stage/app/ErgoptiPlus.app",
+        root / "Ergoptia.app",
+        root / "stage/app/Ergoptia.app",
         os.getpid(),
         emission_source,
     )
@@ -139,7 +139,7 @@ def emission_controls(driver, root):
     commands = []
     for name in ["ordinary", "quote ' and slash\\", "native\ntrailing\n"]:
         app = root / name / "Installed.app"
-        staged = root / name / "stage/app/ErgoptiPlus.app"
+        staged = root / name / "stage/app/Ergoptia.app"
         actual = command_from(driver, physical, arming, app, staged, os.getpid(), "actual-lua")
         parsed = command_from(driver, physical, arming, app, staged, os.getpid(), "strict-source")
         assert actual["interpreter_version"] == "Lua 5.4"
@@ -192,7 +192,7 @@ MOVER = r"""
 import json,os,select,subprocess,sys
 from pathlib import Path
 source,target=map(Path,sys.argv[1:]);root=Path(os.environ['RENAME_CASE'])
-app=root/'ErgoptiPlus.app';previous=Path(str(app)+'.previous');staged=root/'stage/app/ErgoptiPlus.app'
+app=root/'Ergoptia.app';previous=Path(str(app)+'.previous');staged=root/'stage/app/Ergoptia.app'
 pairs={(str(app),str(previous)):'backup',(str(staged),str(app)):'publish',(str(previous),str(app)):'rollback'}
 phase=pairs[(str(source),str(target))]
 if phase==os.environ['RENAME_PHASE']:
@@ -212,14 +212,14 @@ def rename_case(program, physical, root, phase, native, mutant):
     """Hold one real move after its shell guard, then publish a foreign directory."""
     base = root / phase
     base.mkdir()
-    app, staged = base / "ErgoptiPlus.app", base / "stage/app/ErgoptiPlus.app"
+    app, staged = base / "Ergoptia.app", base / "stage/app/Ergoptia.app"
     previous = Path(str(app) + ".previous")
     app.mkdir()
     staged.mkdir(parents=True)
     (app / "marker").write_text("original")
     (staged / "marker").write_text("chosen")
     physical.install_launcher(app, native)
-    old = staged / "Contents/MacOS/ErgoptiPlus"
+    old = staged / "Contents/MacOS/Ergoptia"
     old.parent.mkdir(parents=True)
     old.write_text("#!/bin/sh\nexit 99\n")
     old.chmod(0o700)
@@ -296,9 +296,7 @@ def rename_case(program, physical, root, phase, native, mutant):
         settled = True
         observed = (foreign.stat().st_dev, foreign.stat().st_ino)
         nested = foreign / (
-            source_name := (
-                "ErgoptiPlus.app.previous" if phase == "rollback" else "ErgoptiPlus.app"
-            )
+            source_name := ("Ergoptia.app.previous" if phase == "rollback" else "Ergoptia.app")
         )
         record = {
             "name": phase,
@@ -349,11 +347,11 @@ def lease_case(driver, physical, arming, root, native, mutant, emission_source):
     """A second real detached installer must refuse before acknowledging ARMED."""
     base = root / "two-installers"
     base.mkdir()
-    app = base / "ErgoptiPlus.app"
+    app = base / "Ergoptia.app"
     app.mkdir()
     physical.install_launcher(app, native)
     (app / "marker").write_text("original")
-    staged_apps = [base / ("stage" + str(index)) / "app/ErgoptiPlus.app" for index in [1, 2]]
+    staged_apps = [base / ("stage" + str(index)) / "app/Ergoptia.app" for index in [1, 2]]
     for index, staged in enumerate(staged_apps):
         staged.mkdir(parents=True)
         (staged / "marker").write_text("chosen" + str(index))
@@ -388,7 +386,7 @@ def lease_case(driver, physical, arming, root, native, mutant, emission_source):
                     "/usr/bin/stat", shlex.quote(str(observer))
                 )
             if mutant == "no-lease":
-                expected = '/usr/bin/nohup "$3/Contents/MacOS/ErgoptiPlus" --release-rename lock "$3" "$1" "$2" "$4" "$5"'
+                expected = '/usr/bin/nohup "$3/Contents/MacOS/Ergoptia" --release-rename lock "$3" "$1" "$2" "$4" "$5"'
                 replacement = '/usr/bin/nohup /bin/sh -c "$1" swap "$2" "$3" "$4" "$5"'
                 if command["args"][1].count(expected) != 1:
                     raise RuntimeError(

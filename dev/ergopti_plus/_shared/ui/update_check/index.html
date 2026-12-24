@@ -7,13 +7,14 @@
 		<script src="../a11y_prefs.js"></script>
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<link rel="stylesheet" href="style.css" />
 		<script src="../host_bridge.js"></script>
+		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
 		<script src="../_generated/update_channel_registry.js"></script>
 		<script src="../update_channels.js"></script>
 		<script src="../markdown.js"></script>
-		<script src="../_generated/identifiers.js"></script>
 		<script src="../repository_links.js"></script>
 		<script src="../changelog/release_body.js"></script>
 		<script src="../release_notes/pane.js"></script>
@@ -25,12 +26,15 @@
 			<!-- The answer replaces « checking » in place: announced, not only drawn. -->
 			<p id="line1" class="line1" aria-live="polite"></p>
 			<p id="line2" class="line2" aria-live="polite"></p>
+			<p id="withheld" class="withheld" aria-live="polite" hidden></p>
 			<p id="logged" class="logged" hidden></p>
-			<button type="button" id="btn-whats-new" class="link" hidden></button>
+			<!-- A failed check: when one last succeeded, and what may block a week of failures. -->
+			<p id="health" class="health" hidden></p>
+			<button type="button" id="btn-whats-new" class="btn-whats-new link" hidden></button>
 			<ul id="others" class="others" hidden></ul>
 			<section id="notes" class="notes" hidden>
 				<p id="empty-notes" class="empty-notes" hidden></p>
-				<article id="release-notes"></article>
+				<article id="release-notes" class="release-notes"></article>
 			</section>
 			<p id="status" class="status info" role="status" aria-live="polite"></p>
 		</main>

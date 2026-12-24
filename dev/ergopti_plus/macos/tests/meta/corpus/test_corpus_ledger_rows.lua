@@ -1,0 +1,17 @@
+--- tests/meta/corpus/test_corpus_ledger_rows.lua
+
+--- ==============================================================================
+--- MODULE: Ledger Row Format Corpus (macOS)
+--- DESCRIPTION:
+--- Runs the shared ledger row contract with the shared JSON codec. The Linux
+--- and Windows suites replay the same vectors.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+local Json = require("core.text.engine.json")
+
+local handle = assert(io.open(helpers.shared("tests/corpus/keystats/ledger_row_vectors.json"), "rb"))
+local vectors = assert(Json.decode(handle:read("*a")), "the ledger row vectors must decode")
+handle:close()
+
+require("tests.lua.metrics.ledger_row_contract").register(helpers, { vectors = vectors, encode = Json.encode })

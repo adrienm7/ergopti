@@ -19,13 +19,13 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local REGISTRY_DIR = helpers.driver_root() .. "/../../layouts/registry/"
+local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 local CHANNEL = require("updater.engine").installed_channel()
-local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/static/layouts/registry/index.json"
-local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/static/layouts/registry/ergol/ergol.keylayout"
+local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/index.json"
+local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/ergol/ergol.keylayout"
 local LOCAL_DIR = "/cfg/layouts/"
 local LAYOUTS_DIR = "/home/Library/Keyboard Layouts/"
-local SHIPPED_DIR = "/app/static/layouts/registry/"
+local SHIPPED_DIR = "/app/packages/layout/layouts/catalog/common/"
 
 --- Reads a file of the repository registry byte for byte.
 --- @param rel string
@@ -1025,6 +1025,42 @@ helpers.describe("layout manager (macOS): uninstalling and selecting", function(
 		helpers.assert_eq(result.detail, LayoutRegistry.FAILURE_NOT_INSTALLED)
 	end)
 
+	-- The layout manager replaced the tray's bundle rows (maintainer decision,
+	-- 2026-12-20): it adds an installed layout back to the enabled input sources
+	-- through the same enable and confirmation as its install.
+	helpers.it("adds an installed layout back to the input sources (layout-manager-consolidation)", function()
+		local LayoutRegistry, deps, state = with_ergol()
+		local enabled_before = #state.enabled
+		local result = run(function(done) LayoutRegistry.add_source("ergol", done, deps) end)
+		helpers.assert_true(result.ok, tostring(result.extra))
+		helpers.assert_eq(#state.enabled, enabled_before + 1, "the layout is enabled again")
+		helpers.assert_eq(state.enabled[#state.enabled].path, LAYOUTS_DIR .. "ergol.keylayout")
+		helpers.assert_eq(result.detail.enabled, true)
+		result = run(function(done) LayoutRegistry.add_source("ergopti", done, deps) end)
+		helpers.assert_eq(result.detail, LayoutRegistry.FAILURE_NOT_INSTALLED, "a layout it did not install is refused")
+	end)
+
+	helpers.it("reports a refused enable as add_source_failed and a later login as pending (layout-manager-consolidation)", function()
+		local LayoutRegistry, deps = with_ergol()
+		deps.enable_source = function(_path, _label, on_done) on_done(false, "", "process_failed"); return true end
+		local result = run(function(done) LayoutRegistry.add_source("ergol", done, deps) end)
+		helpers.assert_true(result.ok == false)
+		helpers.assert_eq(result.detail, "add_source_failed")
+		deps.enable_source = function(_path, _label, on_done) on_done(true, "OK", nil); return true end
+		deps.confirm_source = function(_name, _options, on_done) on_done(true, { listed = true, enabled = false }, nil); return true end
+		result = run(function(done) LayoutRegistry.add_source("ergol", done, deps) end)
+		helpers.assert_true(result.ok, tostring(result.extra))
+		helpers.assert_eq(result.detail.pending_activation, true, "macOS turns it on at the next login")
+	end)
+
+	helpers.it("declares add_source for every layout and no install for all users (layout-manager-consolidation)", function()
+		local LayoutRegistry, deps = with_ergol()
+		local capabilities = LayoutRegistry.snapshot(deps).capabilities
+		helpers.assert_eq(capabilities.add_source.scope, "all")
+		helpers.assert_eq(capabilities.install_system.scope, "none")
+		helpers.assert_eq(capabilities.install_system.reason, "layout_manager.reason_system_install_macos")
+	end)
+
 	helpers.it("gives the menu picker the installed layouts and the active one (layout-registry-install)", function()
 		local LayoutRegistry, deps, state = with_ergol()
 		local bundle_scans = 0
@@ -1119,6 +1155,16 @@ helpers.describe("layout manager: cold input-source conventions (iso-typing-conv
 	end)
 end)
 
+
+require("tests.lua.layouts.offline_install_contract")(helpers, {
+	manager = manager,
+	run = run,
+	index_url = INDEX_URL,
+	index_text = INDEX_TEXT,
+	layout_url = ERGOL_URL,
+	layout_text = registry_file("ergol/ergol.keylayout"),
+	logger = "core.logger.engine.logger",
+})
 
 require("tests.lua.layouts.installed_manager_contract")(helpers, Json, {
 	manager = manager,

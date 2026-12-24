@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/settings/engine/persistence/test_feature_state_boot.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/settings/engine/persistence/test_feature_state_boot.ahk
 
 ; ============================================================================
 ; MODULE: Feature-State Boot Regression Tests
@@ -244,7 +244,7 @@ _FeatureStateBootRunCaptured(Fixture) {
 	try {
 		AssertTrue(Handle.start(), "the actual native script chord child must start")
 		Started := A_TickCount
-		while !Receipt.Calls && TickElapsed64(Started, A_TickCount) < 15000 {
+		while !Receipt.Calls && TickElapsed64(Started, A_TickCount) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -272,5 +272,6 @@ for Fixture in [
 		_FeatureStateBootRunCaptured.Bind(Fixture))
 
 for _FSBOOT_AdmissionCase in ["raw_boot_category_signed_one", "raw_boot_category_true", "raw_boot_category_false",
-		"raw_boot_idle_boolean", "raw_boot_idle_zero", "raw_boot_idle_number"]
+		"raw_boot_idle_boolean", "raw_boot_idle_zero", "raw_boot_idle_number",
+		"raw_boot_reminder_strict", "raw_boot_reminder_unknown", "raw_boot_reminder_boolean"]
 	Test("Feature-state real boot source admission: " . _FSBOOT_AdmissionCase, _FeatureStateBootRunCaptured.Bind(_FSBOOT_AdmissionCase))

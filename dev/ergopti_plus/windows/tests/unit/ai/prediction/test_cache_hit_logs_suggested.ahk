@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/prediction/test_cache_hit_logs_suggested.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_cache_hit_logs_suggested.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — every final render emits llm_suggested, cache hits included

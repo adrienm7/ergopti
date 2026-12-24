@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/shutdown/test_uninstall.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/shutdown/test_uninstall.ahk
 ;
 ; ==============================================================================
 ; MODULE: Uninstall Authorization Tests
@@ -6,6 +6,10 @@
 ; Exercises cancellation and terminal authorization through real kernel events.
 ; No worker is launched and no executable or personal file is removed.
 ; ==============================================================================
+
+; The application's names come from the products manifest (the generated
+; repo_paths), so a rename needs no edit here.
+_UninstallTestAppStem() => RepoPaths.Products["app.file_stem"]
 
 _TestUninstallSuperseded() {
 	State := UninstallState()
@@ -26,7 +30,7 @@ _TestUninstallBinaryIdentity() {
 Test("Uninstall: executable identity hashes raw bytes (menu-uninstall)", _TestUninstallBinaryIdentity)
 
 _TestUninstallCommitEvent() {
-	Name := "Local\Ergoptia.Uninstall.Test." . PLC_CurrentProcessId() . "." . A_TickCount
+	Name := "Local\" . _UninstallTestAppStem() . ".Uninstall.Test." . PLC_CurrentProcessId() . "." . A_TickCount
 	Event := PLC_CreateNamedManualResetEvent(Name)
 	Observer := DllCall("Kernel32\OpenEventW", "UInt", 0x100000, "Int", false, "Str", Name, "Ptr")
 	AssertTrue(Observer != 0)
@@ -148,7 +152,7 @@ _R7UR_RevokedReadyReturn() {
 	PreviousCritical := Critical("On")
 	Event := 0, Owner := 0, Observed := 0, WaitReturned := false, Result := false, Caught := 0
 	try {
-		Name := "Local\Ergoptia.Uninstall.ReadyRetirement." . PLC_CurrentProcessId() . "." . A_TickCount
+		Name := "Local\" . _UninstallTestAppStem() . ".Uninstall.ReadyRetirement." . PLC_CurrentProcessId() . "." . A_TickCount
 		Event := PLC_CreateNamedManualResetEvent(Name)
 		AssertTrue(PLC_SetEventHandle(Event), "the actual private kernel READY event must be signaled")
 		Info := Buffer(A_PtrSize * 2 + 8, 0)
@@ -220,7 +224,7 @@ Test("Uninstall native policy diagnostics: runtime errors remain visible and bou
 ; the native driver suite so an OS skip cannot certify native uninstall policy.
 _R7NB_NativeUninstallPolicy() {
 	global _DriverDir, _SR_TreeOwnedTasks, _SR_TreeCaptureDebts, TEST_NATIVE_SETTLE_TIMEOUT_MS
-	Repo := FSResolveDirectoryPath(_DriverDir . "\..\..\..")
+	Repo := RepoPaths.RepoRoot()
 	Script := Repo . "\tools\test\test-windows-uninstall.cjs"
 	AssertTrue(FileExist(Script), "the actual native uninstall policy CLI must be present")
 	Observed := [], Control := Map(), Handle := 0
@@ -318,3 +322,26 @@ _R7UA_WorkerInPlace() {
 	AssertFalse(InStr(Body, "A_Temp") || InStr(Body, "FileCopy"), "the preparation stages nothing in a temporary folder")
 }
 Test("Uninstall worker: runs the shipped worker in place, never a %TEMP% copy (uninstall-worker-in-place)", _R7UA_WorkerInPlace)
+
+; The confirmation names each data folder, and erasing names every folder once:
+; the application root covers the default configuration and logs, a folder
+; moved outside it is listed on its own (uninstall-erase-data).
+_TestUninstallDataLocations() {
+	Root := "C:\Users\tester\AppData\Local\" . _UninstallTestAppStem() . "\"
+	Defaults := UninstallDataLocations(Root, "C:/Users/tester/AppData/Local/" . _UninstallTestAppStem() . "/config/",
+		"C:\Users\tester\AppData\Local\" . _UninstallTestAppStem() . "\logs\")
+	AssertEqual("C:\Users\tester\AppData\Local\" . _UninstallTestAppStem() . "\config", Defaults["Config"], "the configuration folder is shown natively")
+	AssertEqual("C:\Users\tester\AppData\Local\" . _UninstallTestAppStem() . "\logs", Defaults["Logs"])
+	AssertEqual("C:\Users\tester\AppData\Local\" . _UninstallTestAppStem(), Defaults["Internal"])
+	AssertEqual(1, Defaults["Folders"].Length, "the root holds the default folders")
+	Moved := UninstallDataLocations(Root, "D:\Sync\" . _UninstallTestAppStem(), "d:\sync\" . StrLower(_UninstallTestAppStem()) . "\")
+	AssertEqual(2, Moved["Folders"].Length, "a moved folder is erased once, whatever its case")
+	AssertEqual("D:\Sync\" . _UninstallTestAppStem(), Moved["Folders"][2])
+	AssertThrows(() => UninstallDataLocations(Root, "", Root), "an unresolved folder refuses the uninstall")
+	Arguments := UninstallEraseArguments(Moved)
+	AssertEqual("-EraseData", Arguments[1])
+	AssertEqual(RTrim(Root, "\") . "|D:\Sync\" . _UninstallTestAppStem(), Arguments[3], "folders framed by |")
+	AssertEqual(AppDirsFolderName(), StrSplit(Arguments[5], "|")[1], "the worker learns the application's folder names")
+	AssertEqual(t("dialog.uninstall.erase_incomplete"), Arguments[7])
+}
+Test("Uninstall: names the data folders and erases each one once (uninstall-erase-data)", _TestUninstallDataLocations)

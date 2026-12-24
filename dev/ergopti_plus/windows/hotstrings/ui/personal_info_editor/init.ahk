@@ -103,7 +103,7 @@ _PiEdWeb_TryOpen(&FailureReason := "") {
 	try {
 		if !_PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource)
 			return true
-		g.BackColor := "0xf5f5f7"
+		WebView_DressWindow(g)
 		g.MarginX := 0
 		g.MarginY := 0
 		Placeholder := g.Add("Text", "x0 y0 w560 h680", "")

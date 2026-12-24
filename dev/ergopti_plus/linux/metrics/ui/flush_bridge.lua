@@ -129,9 +129,9 @@ function M.new(app, push, commit)
 		end
 
 
-		local function finish_with(executor, delayed)
+		local function finish(delayed)
 			if not request.valid() then return nil end
-			local ok, result, cache = pcall(executor, request)
+			local ok, result, cache = pcall(execute, request)
 			if not ok then
 				-- Callback errors may carry application names or other private metrics.
 				Logger.error(LOG, "Dashboard request failed (error type: %s).", type(result))
@@ -142,58 +142,6 @@ function M.new(app, push, commit)
 			if not request.valid() then return nil end
 			if delayed or force_push then push(result, state, context) end
 			return result
-		end
-
-		local function finish(delayed) return finish_with(execute, delayed) end
-
-		--- Completes only the reset that owns its opaque generation receipt.
-		function request.reset_session(build_reply)
-			if not request.valid() then return nil end
-			local start = keystats and keystats.request_session_reset
-			local verify = keystats and keystats.reset_receipt_generation
-			if type(start) ~= "function" or type(verify) ~= "function" then
-				Logger.error(LOG, "Dashboard reset refused: the collector has no owned completion protocol.")
-				return build_reply(false)
-			end
-			local armed, admitted, delivered, completion = false, false, false, nil
-			local function accept(success, receipt)
-				if not owned() or keystats.request_session_reset ~= start
-					or keystats.reset_receipt_generation ~= verify then return false end
-				local ok, generation, outcome = pcall(verify, receipt, request.generation)
-				local current = M.status(keystats)
-				if not ok or type(generation) ~= "number" or outcome ~= success
-					or type(success) ~= "boolean" or not current or current.generation ~= generation
-					or not current.read_safe or current.pending or current.has_debt or current.stopping
-					or not owned() or keystats.request_session_reset ~= start
-					or keystats.reset_receipt_generation ~= verify then return false end
-				request.generation = generation
-				return request.valid()
-			end
-			local function complete(success, receipt)
-				if delivered or completion then return end
-				completion = { success = success, receipt = receipt }
-				if armed and admitted then
-					delivered = true
-					if accept(success, receipt) then
-						finish_with(function() return build_reply(success) end, true)
-					end
-				end
-			end
-			local called, accepted = pcall(start, complete)
-			armed, admitted = true, called and accepted == true
-			if not admitted then
-				delivered = true
-				if not called then
-					Logger.error(LOG, "Dashboard reset request raised (error type: %s).", type(accepted))
-				end
-				if not request.valid() then return nil end
-				return build_reply(false)
-			end
-			if completion then
-				delivered = true
-				if accept(completion.success, completion.receipt) then return build_reply(completion.success) end
-			end
-			return nil
 		end
 
 		if not owned() then return nil end

@@ -11,6 +11,8 @@ local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local root = assert(source:match("^(.*)/tests/fixtures/core/native_event_loop_periodic_admission%.lua$"))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local uv = require("luv")
 local checks, failures = 0, 0
 -- The foreign watchdog of a run that must end on its own callback (a healthy
@@ -40,6 +42,9 @@ end
 local function execute(loop, period, milliseconds, idle_only)
 	local foreign = assert(uv.new_timer())
 	local watchdog, idle, periodic = false, 0, 0
+	-- libuv arms a timer from its cached time, taken before the modules loaded:
+	-- on a loaded machine that alone spent the short watchdog.
+	uv.update_time()
 	assert(uv.timer_start(foreign, milliseconds or REFUSAL_WATCHDOG_MS, 0, function()
 		watchdog = true
 		loop.stop()

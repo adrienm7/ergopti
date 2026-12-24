@@ -280,7 +280,7 @@ def stage_tree(temp):
         raise RuntimeError("Final composition source freeze changed")
     entries = json.loads(manifest.read_text())["files"]
     base = temp / "ergopti_plus"
-    immutable = REPOSITORY / "static/ergopti_plus"
+    immutable = REPOSITORY / "apps/ergoptia/src"
     receipt = json.loads((REPOSITORY / "SOURCE-RECEIPT.json").read_text())
     if (
         receipt["dependency_commit"] != EXPECTED_DEPENDENCY_COMMIT
@@ -332,7 +332,7 @@ def stage_tree(temp):
             path = COMPOSITION / entry["path"]
             if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
                 raise RuntimeError("Manifest-bound production source changed")
-            relative = path.relative_to(COMPOSITION / "candidate/static/ergopti_plus")
+            relative = path.relative_to(COMPOSITION / "candidate/apps/ergoptia/src")
             target = base / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
@@ -1045,6 +1045,7 @@ class PerHopControls(unittest.TestCase):
             if actual.returncode != 0:
                 raise RuntimeError("Controlled native TLS certificate creation refused")
             context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
             context.load_cert_chain(cls.ca, cls.key)
             cls.tls.context = context  # Handshake happens only on a bounded accepted owner.
             cls.relay_a.tls_origin = cls.tls
@@ -1592,7 +1593,7 @@ if __name__ == "__main__":
     DEPENDENCY_INVENTORY = args.dependency_inventory.resolve(strict=True)
     CONTROL, REPOSITORY = args.control.resolve(strict=True), args.repository.resolve(strict=True)
     admitted_control = (
-        REPOSITORY / "static/ergopti_plus/linux/tests/hardware/core/run_managed_http_native.lua"
+        REPOSITORY / "apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.lua"
     )
     if (
         CONTROL != admitted_control

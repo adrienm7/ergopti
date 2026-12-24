@@ -145,7 +145,7 @@ helpers.describe("linux actions: the driver's own surfaces", function()
 	helpers.it("the three personal files each resolve to their own path", function()
 		-- The recorded shell fakes mkdir, and the Lua source is created before
 		-- it opens: the scratch configuration folder must really exist.
-		local made = os.execute("mkdir -p '" .. require("settings.engine.paths").config() .. "'")
+		local made = os.execute(helpers.program("mkdir") .. " -p '" .. require("settings.engine.paths").config() .. "'")
 		helpers.assert_true(made == true or made == 0, "scratch configuration folder")
 		with_recorded_shell(function(commands)
 			for _, id in ipairs({ "open_personal_info", "open_personal_hotstrings", "open_personal_shortcuts" }) do
@@ -456,7 +456,7 @@ helpers.describe("linux actions: modifier chords", function()
 				with_recorded_shell(function(commands)
 					Gestures.execute_action(chord.id, "tap_hold")
 					helpers.assert_eq(#commands, 1, chord.id .. " with no uinput device runs xdotool once")
-					local keys = commands[1]:match("^xdotool key (%S+)")
+					local keys = commands[1]:match("^/usr/bin/xdotool key (%S+)")
 					helpers.assert_not_nil(keys, chord.id .. " falls back to `xdotool key`: " .. commands[1])
 					local parts = 0
 					for part in keys:gmatch("[^+]+") do
@@ -536,10 +536,11 @@ helpers.describe("linux actions: workspace switch", function()
 			can_fallback = unavailable_emitter.can_fallback,
 		}
 		Display._set_for_test(Display.X11, "xfce")
+		-- Every tool the probes ask for is present for the trusted resolver.
+		require("core.process.engine.system_commands")._set_available(function() return true end)
 		Shell._set_runner(function(cmd)
-			if cmd:find("command -v 'wmctrl'", 1, true) then return true end
-			if cmd:find("wmctrl -d", 1, true) then return listing end
-			if cmd:find("wmctrl -s", 1, true) then switched[#switched + 1] = cmd; return true end
+			if cmd:find("/usr/bin/wmctrl -d", 1, true) then return listing end
+			if cmd:find("/usr/bin/wmctrl -s", 1, true) then switched[#switched + 1] = cmd; return true end
 			return nil
 		end)
 		local real = os.execute
@@ -550,6 +551,7 @@ helpers.describe("linux actions: workspace switch", function()
 		end)
 		os.execute = real
 		Shell._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 		Display._set_for_test(nil, nil)
 		package.loaded["gestures.engine.combo_emitter"] = saved
 		package.loaded["platform.input.uinput_writer"] = saved_writer
@@ -562,7 +564,7 @@ helpers.describe("linux actions: workspace switch", function()
 		helpers.assert_eq(switched, {}, "desktop_next must stop at the last desktop")
 		helpers.assert_eq(pressed, {}, "and must not press the desktop's shortcut either")
 		switched, pressed = switch("desktop_next_wrap", THREE, true)
-		helpers.assert_eq(switched, { "timeout 1 wmctrl -s '0' >/dev/null 2>&1" },
+		helpers.assert_eq(switched, { "/usr/bin/timeout 1 /usr/bin/wmctrl -s '0' >/dev/null 2>&1" },
 			"desktop_next_wrap goes from the last desktop to the first")
 		helpers.assert_eq(pressed, {})
 	end)
@@ -571,7 +573,7 @@ helpers.describe("linux actions: workspace switch", function()
 		-- The dispatcher's table is the only place an id gets its direction and
 		-- its wrap flag: every id is run from the first and the last desktop.
 		local FIRST = "0  * DG: x\n1  - DG: x\n2  - DG: x\n"
-		local function to(desktop) return { "timeout 1 wmctrl -s '" .. desktop .. "' >/dev/null 2>&1" } end
+		local function to(desktop) return { "/usr/bin/timeout 1 /usr/bin/wmctrl -s '" .. desktop .. "' >/dev/null 2>&1" } end
 		for _, case in ipairs({
 			{ "desktop_prev", FIRST, {} }, { "desktop_prev", THREE, to(1) },
 			{ "desktop_next", FIRST, to(1) }, { "desktop_next", THREE, {} },
@@ -587,9 +589,9 @@ helpers.describe("linux actions: workspace switch", function()
 
 	helpers.it("steps inside the row with the plain actions", function()
 		local switched = switch("desktop_prev", THREE, true)
-		helpers.assert_eq(switched, { "timeout 1 wmctrl -s '1' >/dev/null 2>&1" })
+		helpers.assert_eq(switched, { "/usr/bin/timeout 1 /usr/bin/wmctrl -s '1' >/dev/null 2>&1" })
 		switched = switch("desktop_prev_wrap", THREE, true)
-		helpers.assert_eq(switched, { "timeout 1 wmctrl -s '1' >/dev/null 2>&1" })
+		helpers.assert_eq(switched, { "/usr/bin/timeout 1 /usr/bin/wmctrl -s '1' >/dev/null 2>&1" })
 	end)
 
 	helpers.it("presses the desktop's combo through uinput when wmctrl cannot list (workspace-uinput)", function()
@@ -607,7 +609,7 @@ helpers.describe("linux actions: workspace switch", function()
 
 	helpers.it("uses xdotool only when the uinput device cannot be written either (workspace-uinput)", function()
 		local _, _, commands = switch("desktop_next", false, false)
-		helpers.assert_contains(commands[#commands], "xdotool key ctrl+alt+Right")
+		helpers.assert_contains(commands[#commands], "/usr/bin/xdotool key ctrl+alt+Right")
 	end)
 
 end)
@@ -703,7 +705,7 @@ helpers.describe("linux actions: media and brightness keys", function()
 	helpers.it("uses xdotool only when the uinput device cannot be written either (media-keys-uinput)", function()
 		for action, media in pairs(MEDIA) do
 			local commands = run(action, false, false)
-			helpers.assert_contains(commands[#commands], "xdotool key " .. media.key)
+			helpers.assert_contains(commands[#commands], "/usr/bin/xdotool key " .. media.key)
 		end
 	end)
 

@@ -24,20 +24,11 @@ body {
 	margin: 0;
 }
 
-:root {
-	/* The wizard has one appearance, light, whatever the system's: its surfaces
-	   are palette whites. The semantic accent turns to the dark appearance's
-	   blue under a dark system and fell to 3.4:1 on them (WCAG 1.4.3), so the
-	   page keeps the light accent, 5.6:1 or more on them. */
-	--onboarding-accent: var(--theme-hue-004a99);
-	color-scheme: light;
-}
-
 body {
-	background: var(--theme-page-background);
-	color: var(--theme-grey-333);
+	background: var(--scale-page);
+	color: var(--scale-text);
 	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
-	font-size: 14px;
+	font-size: 0.875rem;
 	/* The outer page never scrolls: the step region does, so the footer
 	   buttons stay reachable on every page whatever its length. */
 	overflow: hidden;
@@ -55,17 +46,17 @@ body {
 	flex-direction: column;
 	height: 100%;
 	/* A larger bottom padding keeps the buttons off the window's edge. */
-	padding: 20px 24px 22px;
+	padding: 1.25rem 1.5rem 1.375rem;
 }
 
 /* The only scrollable region. The negative right margin moves the overlay
    scrollbar next to the window edge while the padding keeps text clear of it. */
 .step-scroll {
 	flex: 1 1 auto;
-	margin-inline-end: -14px;
+	margin-inline-end: -0.875rem;
 	min-height: 0;
 	overflow-y: auto;
-	padding-inline-end: 12px;
+	padding-inline-end: 0.75rem;
 }
 
 .step {
@@ -88,10 +79,10 @@ body {
 	align-items: center;
 	display: flex;
 	flex-shrink: 0;
-	gap: 6px;
+	gap: 0.375rem;
 	justify-content: center;
 	list-style: none;
-	margin: 0 0 18px;
+	margin: 0 0 1.125rem;
 	padding: 0;
 }
 
@@ -101,24 +92,24 @@ body {
    one were 1.4:1 and 2.0:1. */
 .step-dot {
 	background: transparent;
-	border: 1.5px solid var(--theme-hue-48484c);
-	border-radius: 4px;
-	height: 8px;
+	border: 0.09375rem solid var(--scale-muted);
+	border-radius: 0.25rem;
+	height: 0.5rem;
 	transition:
 		background 0.2s,
 		width 0.2s;
-	width: 8px;
+	width: 0.5rem;
 }
 
 .step-dot.active {
-	background: var(--onboarding-accent);
-	border-color: var(--onboarding-accent);
-	width: 20px;
+	background: var(--scale-accent);
+	border-color: var(--scale-accent);
+	width: 1.25rem;
 }
 
 .step-dot.done {
-	background: var(--onboarding-accent);
-	border-color: var(--onboarding-accent);
+	background: var(--scale-accent);
+	border-color: var(--scale-accent);
 }
 
 /* =============================== */
@@ -128,50 +119,50 @@ body {
 /* =============================== */
 
 h1 {
-	color: var(--theme-label);
-	font-size: 17px;
+	color: var(--scale-strong);
+	font-size: 1.0625rem;
 	font-weight: 600;
-	margin: 0 0 6px;
+	margin: 0 0 0.375rem;
 }
 
 .desc {
-	color: var(--theme-hue-48484c);
-	font-size: 12.5px;
+	color: var(--scale-muted);
+	font-size: 0.78125rem;
 	line-height: 1.55;
-	margin: 0 0 14px;
+	margin: 0 0 0.875rem;
 	white-space: pre-line;
 }
 
 .hint {
 	/* #888 was 3.3:1 on the page. */
-	color: var(--theme-hue-48484c);
-	font-size: 11px;
+	color: var(--scale-muted);
+	font-size: 0.6875rem;
 	font-style: italic;
 	line-height: 1.5;
-	margin: 8px 0 0;
+	margin: 0.5rem 0 0;
 }
 
 .warning {
-	background: var(--theme-hue-fff8e1);
-	border: 1px solid var(--theme-hue-f0c040);
-	border-radius: 6px;
-	color: var(--theme-hue-5c3800);
-	font-size: 11px;
+	background: rgba(var(--scale-amber-series-rgb), 0.1);
+	border: 0.0625rem solid rgba(var(--scale-amber-series-rgb), 0.5);
+	border-radius: 0.375rem;
+	color: var(--scale-amber-ink);
+	font-size: 0.6875rem;
 	line-height: 1.5;
-	margin: 0 0 12px;
-	padding: 8px 10px;
+	margin: 0 0 0.75rem;
+	padding: 0.5rem 0.625rem;
 	white-space: pre-line;
 }
 
 .note {
-	background: var(--theme-hue-eef4ff);
-	border: 1px solid var(--theme-hue-c6d8f5);
-	border-radius: 6px;
-	color: var(--theme-hue-2a4a7a);
-	font-size: 12px;
+	background: var(--scale-accent-soft);
+	border: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.35);
+	border-radius: 0.375rem;
+	color: var(--scale-accent);
+	font-size: 0.75rem;
 	line-height: 1.5;
-	margin: 0 0 12px;
-	padding: 8px 10px;
+	margin: 0 0 0.75rem;
+	padding: 0.5rem 0.625rem;
 	white-space: pre-line;
 }
 
@@ -182,22 +173,22 @@ h1 {
 /* ====================================== */
 
 .lang-list {
-	border: 1px solid var(--theme-grey-e0e0e0);
-	border-radius: 8px;
+	border: 0.0625rem solid var(--scale-card-edge);
+	border-radius: 0.5rem;
 }
 
 .lang-item {
 	align-items: center;
-	background: var(--theme-white);
+	background: var(--scale-card);
 	border: none;
-	border-bottom: 1px solid var(--theme-grey-f0f0f0);
+	border-bottom: 0.0625rem solid var(--scale-card-edge);
 	border-radius: 0;
 	color: inherit;
 	cursor: pointer;
 	display: flex;
 	font: inherit;
-	gap: 10px;
-	padding: 9px 12px;
+	gap: 0.625rem;
+	padding: 0.5625rem 0.75rem;
 	text-align: start;
 	transition: background 0.1s;
 	user-select: none;
@@ -205,24 +196,24 @@ h1 {
 }
 
 .lang-item:first-child {
-	border-radius: 8px 8px 0 0;
+	border-radius: 0.5rem 0.5rem 0 0;
 }
 
 .lang-item:last-child {
 	border-bottom: none;
-	border-radius: 0 0 8px 8px;
+	border-radius: 0 0 0.5rem 0.5rem;
 }
 
 .lang-item:hover {
-	background: var(--theme-hue-f0f4ff);
+	background: var(--scale-row-hover);
 }
 
 .lang-item.selected {
-	background: var(--theme-hue-e8f0ff);
+	background: var(--scale-accent-soft);
 }
 
 .lang-item.selected .lang-name {
-	color: var(--onboarding-accent);
+	color: var(--scale-accent);
 	font-weight: 600;
 }
 
@@ -230,10 +221,10 @@ h1 {
 	align-items: center;
 	display: flex;
 	flex-shrink: 0;
-	font-size: 18px;
+	font-size: 1.125rem;
 	justify-content: center;
 	line-height: 1;
-	width: 24px;
+	width: 1.5rem;
 }
 
 /* The reading choices above the languages: each label beside its list, both
@@ -242,41 +233,43 @@ h1 {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
-	margin: 0 0 12px;
+	gap: 0.5rem;
+	margin: 0 0 0.75rem;
 }
 
 .reading-choice {
-	color: var(--theme-label);
-	font-size: 13px;
+	color: var(--scale-strong);
+	font-size: 0.8125rem;
 }
 
-.reading-prefs select {
-	background: var(--theme-white);
-	border: 1.5px solid var(--theme-grey-d0d0d0);
-	border-radius: 7px;
-	color: var(--theme-label);
+.reading-prefs select,
+.language-list select {
+	background: var(--scale-card);
+	border: 0.09375rem solid var(--scale-border);
+	border-radius: 0.4375rem;
+	color: var(--scale-strong);
 	font: inherit;
-	padding: 5px 8px;
+	padding: 0.3125rem 0.5rem;
 }
 
-.reading-prefs select:focus-visible {
-	border-color: var(--theme-blue);
-	box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
-	outline: 2px solid var(--theme-blue);
+.reading-prefs select:focus-visible,
+.language-list select:focus-visible {
+	border-color: var(--scale-accent);
+	box-shadow: 0 0 0 0.1875rem var(--scale-accent-soft);
+	outline: 0.125rem solid var(--scale-accent);
 }
 
 /* PNG flag (Windows path) sized to sit on the emoji baseline. */
 .lang-flag-img {
 	display: block;
 	height: auto;
-	max-height: 16px;
-	width: 22px;
+	max-height: 1rem;
+	width: 1.375rem;
 }
 
 .lang-name {
-	color: var(--theme-label);
-	font-size: 13px;
+	color: var(--scale-strong);
+	font-size: 0.8125rem;
 }
 
 /* ====================================== */
@@ -287,37 +280,37 @@ h1 {
 
 .field-group {
 	display: flex;
-	margin: 0 0 4px;
+	margin: 0 0 0.25rem;
 	width: 100%;
 }
 
-#config-input {
-	background: var(--theme-white);
-	border: 1.5px solid var(--theme-grey-d0d0d0);
+.config-input {
+	background: var(--scale-card);
+	border: 0.09375rem solid var(--scale-border);
 	border-inline-end: none;
-	border-radius: 7px 0 0 7px;
-	color: var(--theme-label);
+	border-radius: 0.4375rem 0 0 0.4375rem;
+	color: var(--scale-strong);
 	flex: 1;
 	font-family: inherit;
-	font-size: 12.5px;
+	font-size: 0.78125rem;
 	min-width: 0;
 	outline: none;
-	padding: 7px 10px;
+	padding: 0.4375rem 0.625rem;
 	transition:
 		border-color 0.15s,
 		box-shadow 0.15s;
 }
 
-#config-input:focus {
-	border-color: var(--theme-blue);
-	box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+.config-input:focus {
+	border-color: var(--scale-accent);
+	box-shadow: 0 0 0 0.1875rem var(--scale-accent-soft);
 	z-index: 1;
 }
 
-#config-browse {
-	border-radius: 0 7px 7px 0;
+.config-browse {
+	border-radius: 0 0.4375rem 0.4375rem 0;
 	flex-shrink: 0;
-	padding: 7px 12px;
+	padding: 0.4375rem 0.75rem;
 	white-space: nowrap;
 }
 
@@ -340,19 +333,19 @@ legend {
 }
 
 .question {
-	margin: 0 0 12px;
+	margin: 0 0 0.75rem;
 }
 
 .question-label {
-	color: var(--theme-label);
-	font-size: 13px;
+	color: var(--scale-strong);
+	font-size: 0.8125rem;
 	font-weight: 600;
-	margin: 0 0 8px;
+	margin: 0 0 var(--question-label-gap, 0.5rem);
 }
 
 .radio-row {
 	display: flex;
-	gap: 8px;
+	gap: 0.5rem;
 }
 
 .radio-row .radio-card {
@@ -362,90 +355,90 @@ legend {
 .magic-options {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 .radio-card {
 	align-items: center;
-	background: var(--theme-white);
-	border: 1.5px solid var(--theme-grey-e0e0e0);
-	border-radius: 8px;
+	background: var(--scale-card);
+	border: 0.09375rem solid var(--scale-card-edge);
+	border-radius: 0.5rem;
 	cursor: pointer;
 	display: flex;
-	gap: 10px;
-	padding: 10px 14px;
+	gap: 0.625rem;
+	padding: 0.625rem 0.875rem;
 	transition:
 		border-color 0.15s,
 		background 0.1s;
 }
 
 .radio-card:hover {
-	background: var(--theme-hue-f5f8ff);
-	border-color: var(--theme-hue-a0bfff);
+	background: var(--scale-row-hover);
+	border-color: var(--scale-accent);
 }
 
 .radio-card input[type='radio'] {
-	accent-color: var(--theme-blue);
+	accent-color: var(--scale-accent);
 	flex-shrink: 0;
-	height: 16px;
+	height: 1rem;
 	margin: 0;
-	width: 16px;
+	width: 1rem;
 }
 
 .radio-card input[type='radio']:checked + .radio-label {
-	color: var(--onboarding-accent);
+	color: var(--scale-accent);
 	font-weight: 500;
 }
 
 .radio-label {
-	color: var(--theme-grey-333);
+	color: var(--scale-text);
 	flex: 1 1 auto;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1.4;
 }
 
 .magic-key {
-	margin: 0 0 12px;
+	margin: 0 0 0.75rem;
 }
 
 /* Persistent controls: one group per control, spaced like the magic key. */
 .controls {
-	margin: 0 0 12px;
+	margin: 0 0 0.75rem;
 }
 
 .control-group {
-	margin: 0 0 10px;
+	margin: 0 0 0.625rem;
 }
 
 .magic-input {
-	background: var(--theme-white);
-	border: 1.5px solid var(--theme-grey-d0d0d0);
-	border-radius: 7px;
-	color: var(--theme-label);
+	background: var(--scale-card);
+	border: 0.09375rem solid var(--scale-border);
+	border-radius: 0.4375rem;
+	color: var(--scale-strong);
 	font-family: 'SF Mono', Monaco, Consolas, monospace;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	outline: none;
-	padding: 5px 10px;
+	padding: 0.3125rem 0.625rem;
 	text-align: center;
-	width: 70px;
+	width: 4.375rem;
 }
 
 .magic-input:focus {
-	border-color: var(--theme-blue);
-	box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+	border-color: var(--scale-accent);
+	box-shadow: 0 0 0 0.1875rem var(--scale-accent-soft);
 }
 
 .magic-input.invalid {
-	border-color: var(--theme-hue-dd1111);
-	box-shadow: 0 0 0 3px rgba(221, 17, 17, 0.15);
+	border-color: var(--scale-fail);
+	box-shadow: 0 0 0 0.1875rem rgba(var(--scale-red-series-rgb), 0.15);
 }
 
 /* The refused trigger is said in words, not only by the red edge. */
 .field-error {
 	color: var(--theme-bad-text);
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 600;
-	margin: 6px 0 0;
+	margin: 0.375rem 0 0;
 }
 
 /* ====================================== */
@@ -455,29 +448,29 @@ legend {
 /* ====================================== */
 
 .checklist {
-	background: var(--theme-white);
-	border: 1px solid var(--theme-grey-e0e0e0);
-	border-radius: 8px;
-	margin: 0 0 12px;
-	padding: 8px 12px;
+	background: var(--scale-card);
+	border: 0.0625rem solid var(--scale-card-edge);
+	border-radius: 0.5rem;
+	margin: var(--checklist-gap, 0) 0 0.75rem;
+	padding: 0.5rem 0.75rem;
 }
 
 .checklist summary {
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	cursor: pointer;
-	font-size: 12.5px;
+	font-size: 0.78125rem;
 	font-weight: 600;
-	padding: 2px 0;
+	padding: 0.125rem 0;
 	user-select: none;
 }
 
 .checklist-body {
-	margin-top: 6px;
+	margin-top: 0.375rem;
 }
 
 .checklist-group.depth-1,
 .checklist-group.depth-2 {
-	margin-inline-start: 18px;
+	margin-inline-start: 1.125rem;
 }
 
 .checklist-group-header .check-label {
@@ -491,32 +484,32 @@ legend {
 	align-items: center;
 	cursor: pointer;
 	display: flex;
-	gap: 8px;
-	padding: 4px 0;
+	gap: 0.5rem;
+	padding: 0.25rem 0;
 }
 
 .check-row input[type='checkbox'] {
-	accent-color: var(--theme-blue);
+	accent-color: var(--scale-accent);
 	flex-shrink: 0;
-	height: 16px;
-	margin: 1px 0 0;
-	width: 16px;
+	height: 1rem;
+	margin: 0.0625rem 0 0;
+	width: 1rem;
 }
 
 .check-row input[type='checkbox']:disabled + .check-label {
-	color: var(--theme-grey-999);
+	color: var(--scale-muted);
 }
 
 .check-label {
-	color: var(--theme-grey-333);
-	font-size: 12.5px;
+	color: var(--scale-text);
+	font-size: 0.78125rem;
 	line-height: 1.4;
 }
 
 /* The separator between a trigger and its action: the arrows inside gesture
    and action labels must never read as it. */
 .value-separator {
-	color: var(--onboarding-accent);
+	color: var(--scale-accent);
 	font-weight: 700;
 }
 
@@ -540,18 +533,18 @@ legend {
 	align-items: center;
 	display: flex;
 	flex-shrink: 0;
-	gap: 8px;
+	gap: 0.5rem;
 	justify-content: flex-end;
-	margin-top: 14px;
+	margin-top: 0.875rem;
 }
 
 button {
 	border: none;
-	border-radius: 7px;
+	border-radius: 0.4375rem;
 	cursor: pointer;
-	font-size: 12.5px;
+	font-size: 0.78125rem;
 	font-weight: 500;
-	padding: 7px 18px;
+	padding: 0.4375rem 1.125rem;
 	transition: filter 0.1s;
 }
 
@@ -561,17 +554,17 @@ button:hover {
 
 .primary {
 	/* White on the system blue was 4.0:1. */
-	background: var(--theme-accent-fill);
-	color: var(--theme-white);
+	background: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
 }
 
 .secondary {
-	background: var(--theme-grey-e0e0e0);
-	color: var(--theme-grey-333);
+	background: var(--scale-head-hover);
+	color: var(--scale-text);
 }
 
 /* The Back button sits on the left, Next / Finish on the right. */
-#btn-back {
+.btn-back {
 	margin-inline-end: auto;
 }
 
@@ -583,16 +576,16 @@ button:hover {
 
 /* Windows touchpad registration panel of the gestures page. */
 .gesture-register {
-	border-top: 1px solid var(--theme-grey-e8e8e8);
-	margin: 0 0 12px;
-	padding-top: 12px;
+	border-top: 0.0625rem solid var(--scale-card-edge);
+	margin: 0 0 0.75rem;
+	padding-top: 0.75rem;
 }
 
 .register-section {
-	color: var(--theme-label);
-	font-size: 12px;
+	color: var(--scale-strong);
+	font-size: 0.75rem;
 	font-weight: 600;
-	margin: 0 0 10px;
+	margin: 0 0 0.625rem;
 }
 
 .register-btn {
@@ -601,13 +594,13 @@ button:hover {
 }
 
 .register-btn + .hint {
-	margin-bottom: 10px;
+	margin-bottom: 0.625rem;
 }
 
 .register-status {
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 600;
-	margin: 12px 0 0;
+	margin: 0.75rem 0 0;
 }
 
 .register-status.register-ok {
@@ -616,4 +609,93 @@ button:hover {
 
 .register-status.register-err {
 	color: var(--theme-bad-text);
+}
+
+/* ============================================== */
+/* ============================================== */
+/* ======= 11/ Import Step ====================== */
+/* ============================================== */
+/* ============================================== */
+
+.tools-found {
+	--question-label-gap: 0;
+	margin: 0 0 1rem;
+}
+
+.tools-supported {
+	--checklist-gap: 0.75rem;
+}
+
+/* Application names on as few lines as the width allows, one item each. */
+.tool-names {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+	margin: 0.375rem 0 0;
+	padding-inline-start: 1.25rem;
+}
+
+/* ============================================== */
+/* ============================================== */
+/* ======= 12/ Control Example ================== */
+/* ============================================== */
+/* ============================================== */
+
+.language-list {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 0.75rem;
+}
+
+/* A text as typed, then what the feature makes of it. */
+.example {
+	border-inline-start: 0.1875rem solid var(--theme-accent-fill);
+	margin: 0 0 1rem;
+	padding-inline-start: 0.75rem;
+}
+
+.example dt {
+	color: var(--scale-strong);
+	font-size: 0.75rem;
+}
+
+.example dd {
+	font-size: 1.0625rem;
+	margin: 0 0 0.375rem;
+}
+
+/* ============================================== */
+/* ============================================== */
+/* ======= 13/ Practice Step ==================== */
+/* ============================================== */
+/* ============================================== */
+
+.practice-try {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	margin: 0.5rem 0;
+}
+
+.practice-try input {
+	background: var(--scale-card);
+	border: 0.09375rem solid var(--scale-border);
+	border-radius: 0.4375rem;
+	color: var(--scale-strong);
+	flex: 1 1 10rem;
+	font-family: inherit;
+	font-size: 1rem;
+	min-height: 2.75rem;
+	padding: 0.4375rem 0.625rem;
+}
+
+/* Its line is kept while empty, so the result moves nothing below it. */
+.practice-result {
+	color: var(--theme-good-text);
+	font-size: 0.875rem;
+	font-weight: 600;
+	margin: 0.25rem 0 0.75rem;
+	min-height: 1.5em;
 }

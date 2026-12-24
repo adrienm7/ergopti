@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/run_file_manager_actions_live.sh
+# apps/ergoptia/src/linux/tests/hardware/run_file_manager_actions_live.sh
 #
 # A desktop for run_file_manager_actions_live.lua: an X server with a window
 # manager (focus moves between real windows), a private session bus, a

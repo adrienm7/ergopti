@@ -60,7 +60,7 @@ M.KILL_BIN = "/bin/kill"
 M.OPEN_BIN = "/usr/bin/open"
 
 -- The Gatekeeper attribute a downloaded file carries until the user opens it.
-M.QUARANTINE_ATTRIBUTE = "com.apple.quarantine"
+M.QUARANTINE_ATTRIBUTE = require("core.text.engine.identifiers").macos_host.quarantine_attribute
 
 -- The terminal open_terminal_here opens: the one every macOS ships.
 M.TERMINAL_APPLICATION = "Terminal"

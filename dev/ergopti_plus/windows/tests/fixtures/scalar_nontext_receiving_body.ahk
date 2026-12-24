@@ -85,7 +85,7 @@ _SNR_Main() {
 	try {
 		_SNR.Window.Show()
 		WinActivate("ahk_id " . _SNR.Window.Hwnd)
-		_SNR_Require(WinWaitActive("ahk_id " . _SNR.Window.Hwnd, , 2), "The private target must acquire focus.")
+		_SNR_Require(WinWaitActive("ahk_id " . _SNR.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The private target must acquire focus.")
 		_SNR.Edit.Focus()
 		_SNR_Target()
 		DllCall("SendMessageW", "Ptr", _SNR.Edit.Hwnd, "UInt", 0xB1, "Ptr", -1, "Ptr", -1)

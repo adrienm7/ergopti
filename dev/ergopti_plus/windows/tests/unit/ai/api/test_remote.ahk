@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/api/test_remote.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/api/test_remote.ahk
 
 ; ==============================================================================
 ; MODULE: LLM API Remote Tests

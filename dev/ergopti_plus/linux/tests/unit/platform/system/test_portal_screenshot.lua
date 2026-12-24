@@ -12,6 +12,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local ProgramBox = require("tests.support.core.program_box")
 local Portal = helpers.load_module("platform.system.portal_screenshot")
 
 local uv = require("luv")
@@ -65,7 +66,7 @@ local function sandbox(opts)
 			'verb=$1; shift; [ "$1" = -- ] && shift',
 			'case "$verb" in',
 			'copy) src=${1#file://}; src=$(printf "%s" "$src" | sed "s/%20/ /g"); [ ! -e "$2" ] && cp "$src" "$2" ;;',
-			'remove) src=${1#file://}; src=$(printf "%s" "$src" | sed "s/%20/ /g"); rm -f "$src"; echo removed >> "' .. root .. '/removed" ;;',
+			'remove) src=${1#file://}; src=$(printf "%s" "$src" | sed "s/%20/ /g"); ' .. helpers.program("rm") .. ' -f "$src"; echo removed >> "' .. root .. '/removed" ;;',
 			'esac',
 		}, "\n"))
 	end
@@ -73,7 +74,7 @@ local function sandbox(opts)
 end
 
 local function cleanup(box)
-	os.execute("rm -rf '" .. box.root .. "'")
+	os.execute(helpers.program("rm") .. " -rf '" .. box.root .. "'")
 end
 
 --- Runs the step as the cascade does: the destination reserved empty first.
@@ -81,7 +82,7 @@ end
 local function run(box, interactive, env)
 	local handle = assert(io.open(box.out, "wb")); handle:close()
 	local command = "PATH='" .. box.bin .. "' " .. (env or "WAYLAND_DISPLAY=wayland-0") .. " "
-		.. Portal.command(interactive) .. " '" .. box.out .. "' >/dev/null 2>&1"
+		.. ProgramBox.move(Portal.command(interactive), box.bin, true) .. " '" .. box.out .. "' >/dev/null 2>&1"
 	local ok, kind, code = os.execute(command)
 	if ok == true then return 0 end
 	if type(ok) == "number" then return ok / 256 end
@@ -157,7 +158,7 @@ helpers.describe("platform.system.portal_screenshot: the cascade's portal step",
 		local fast = helpers.load_module("platform.system.portal_screenshot")
 		fast.SCRIPT = fast.SCRIPT:gsub("lt " .. tostring(saved_steps), "lt 3")
 		local handle = assert(io.open(box.out, "wb")); handle:close()
-		local command = "PATH='" .. box.bin .. "' WAYLAND_DISPLAY=wayland-0 " .. fast.command(true)
+		local command = "PATH='" .. box.bin .. "' WAYLAND_DISPLAY=wayland-0 " .. ProgramBox.move(fast.command(true), box.bin, true)
 			.. " '" .. box.out .. "' >/dev/null 2>&1"
 		local ok, _, code = os.execute(command)
 		helpers.assert_true(not (ok == true or ok == 0), "the step failed")
@@ -168,7 +169,7 @@ helpers.describe("platform.system.portal_screenshot: the cascade's portal step",
 
 	helpers.it("(portal-screenshot-quoting) the script travels as one single-quoted word", function()
 		local command = Portal.command(true)
-		helpers.assert_true(command:find("^sh %-c '") ~= nil)
+		helpers.assert_true(command:find("^/bin/sh %-c '") ~= nil)
 		helpers.assert_true(command:find(" ergopti%-portal true$") ~= nil)
 		helpers.assert_eq(pcall(Portal.command, "yes"), false, "the mode is a boolean")
 	end)
@@ -176,16 +177,16 @@ helpers.describe("platform.system.portal_screenshot: the cascade's portal step",
 	helpers.it("(portal-screenshot-cascade) the LLM capture script tries the portal last, in both modes, and still parses", function()
 		local Capture = helpers.load_module("platform.system.screen_capture")
 		local script = Capture.SCRIPT
-		local guard = '[ -n "$WAYLAND_DISPLAY" ] && has gdbus && has gio'
+		local guard = '[ -n "$WAYLAND_DISPLAY" ] && has @{gdbus} && has @{gio}'
 		local first = script:find(guard, 1, true)
 		local second = first and script:find(guard, first + 1, true)
 		helpers.assert_true(first ~= nil and second ~= nil, "the region and the full capture each carry the step")
-		local region = script:sub(first, script:find("has maim", first, true) or #script)
+		local region = script:sub(first, script:find("has @{maim}", first, true) or #script)
 		helpers.assert_contains(region, "ergopti-portal true", "a region asks the portal interactively")
 		helpers.assert_contains(script:sub(second), "ergopti-portal false", "the full screen does not")
-		helpers.assert_true(script:find("has maim", first, true) > first, "the portal comes before maim")
+		helpers.assert_true(script:find("has @{maim}", first, true) > first, "the portal comes before maim")
 		local file = os.tmpname()
-		local handle = assert(io.open(file, "wb")); handle:write(script); handle:close()
+		local handle = assert(io.open(file, "wb")); handle:write(require("core.process.engine.system_commands").fill(script)); handle:close()
 		local ok = os.execute("sh -n '" .. file .. "'")
 		os.remove(file)
 		helpers.assert_true(ok == true or ok == 0, "the generated script is valid shell")

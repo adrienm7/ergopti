@@ -8,6 +8,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Digest = require("core.fs.adapters.file_digest")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-digest-XXXXXX"))
 local directories, files = { root }, {}
@@ -47,7 +49,7 @@ local function hash(path)
 	assert(Digest.sha256(path, { timeout_ms = 2000 }, function(result, failure)
 		value, err, callbacks = result, failure, callbacks + 1
 	end), "native hashing dispatch refused")
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		uv.sleep(1)

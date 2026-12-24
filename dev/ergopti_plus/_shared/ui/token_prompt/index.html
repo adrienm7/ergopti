@@ -6,17 +6,19 @@
 		<script src="../a11y_prefs.js"></script>
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<link rel="stylesheet" href="style.css" />
+		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
 		<script src="../host_bridge.js"></script>
 	</head>
 	<body>
-		<main id="container">
+		<main id="container" class="container">
 			<h1 data-i18n="token_prompt.title"></h1>
 
-			<p id="instruction" data-i18n="token_prompt.instruction"></p>
+			<p id="instruction" class="instruction" data-i18n="token_prompt.instruction"></p>
 
-			<p id="link-section">
+			<p id="link-section" class="link-section">
 				<span data-i18n="token_prompt.no_token"></span>
 				<a
 					href="javascript:void(0)"
@@ -25,11 +27,12 @@
 				></a>
 			</p>
 
-			<p id="token-input-wrapper">
+			<p id="token-input-wrapper" class="token-input-wrapper">
 				<label for="token-input" data-i18n="token_prompt.label"></label>
 				<input
 					type="password"
 					id="token-input"
+					class="token-input"
 					autocomplete="off"
 					spellcheck="false"
 					data-i18n-placeholder="token_prompt.placeholder"
@@ -37,9 +40,19 @@
 				/>
 			</p>
 
-			<footer id="button-group">
-				<button id="btn-cancel" onclick="doCancel()" data-i18n="common.cancel"></button>
-				<button id="btn-validate" onclick="doValidate()" data-i18n="token_prompt.validate"></button>
+			<footer id="button-group" class="button-group">
+				<button
+					id="btn-cancel"
+					class="btn-cancel"
+					onclick="doCancel()"
+					data-i18n="common.cancel"
+				></button>
+				<button
+					id="btn-validate"
+					class="btn-validate"
+					onclick="doValidate()"
+					data-i18n="token_prompt.validate"
+				></button>
 			</footer>
 		</main>
 

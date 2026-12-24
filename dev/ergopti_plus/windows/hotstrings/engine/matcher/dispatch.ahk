@@ -11,13 +11,17 @@
 ; 1. Atomic SendInput burst — backspaces + replacement + end-char injected
 ;    as one unit so no physical keystroke can splice into the middle.
 ; 2. Raw-callback path — migrated native AHK Hotstring() registrations (e.g.
-;    E-circumflex deadkey, ellipsis) dispatch through _HSE_DispatchRawCallback
+;    E-circumflex deadkey) dispatch through _HSE_DispatchRawCallback
 ;    with their own variable-length send contract.
 ; 3. Suppression via PrefixWatcherSuppress (refcount) so the InputHook ignores
 ;    AHK-generated characters during the burst.
 ;
 ; Included by hotstrings/engine/matcher/engine_main.ahk.
 ; ==============================================================================
+
+; HSE_TERMINAL_INPUT_EXES reads the policy while this file loads, so the
+; dependency cannot wait for another module to include it.
+#Include %A_LineFile%\..\..\expander\insertion_policy.ahk
 
 ; Number of milliseconds we wait after the SendEvent burst before
 ; releasing HSE_Suppressed. Just enough margin for the OS message loop
@@ -56,17 +60,7 @@ global _HSE_BurstInputHook := 0
 ; A zero-delay run of Backspaces can therefore collapse onto one stale snapshot,
 ; after which the replacement is appended to the untouched trigger. Keep the
 ; host list narrow: ordinary GUI controls retain the faster SendInput path.
-global HSE_TERMINAL_INPUT_EXES := Map(
-		"windowsterminal.exe", true,
-		"openconsole.exe", true,
-		"conhost.exe", true,
-		"wezterm-gui.exe", true,
-		"alacritty.exe", true,
-		"kitty.exe", true,
-		"mintty.exe", true,
-		"tabby.exe", true,
-		"hyper.exe", true
-)
+global HSE_TERMINAL_INPUT_EXES := InsertionPolicyProcesses("terminal")
 global _HSE_TerminalOwner := 0
 global _HSE_TerminalOwnerSerial := 0
 global _HSE_TerminalReplayPending := 0
@@ -80,6 +74,19 @@ global _HSE_EntryActionHook := 0
 ; The restored characters the undo gives the last-sent ring: as many as the
 ; catalogue's previous-character gates read (GetLastSentCharacterAt(-4)).
 global _HSE_UNDO_LSC_UNITS := 4
+
+; Test seam: () => Boolean, 0 for the desktop's focused field.
+global _HSE_SecureFieldProbe := 0
+
+; Whether the focused field takes no expansion (SFD_WithholdsExpansion).
+; @returns {Boolean}
+HSE_ExpansionWithheld() {
+		global _HSE_SecureFieldProbe
+		if HasMethod(_HSE_SecureFieldProbe, "Call")
+				return _HSE_SecureFieldProbe.Call() ? true : false
+		; IsSet-guarded: a headless runner may load the matcher without the detector.
+		return IsSet(SFD_WithholdsExpansion) && SFD_WithholdsExpansion()
+}
 
 /** Known terminal executables need no cross-process caption to select pacing. */
 _HSE_OutputHostNeedsTitle(Exe) {
@@ -149,7 +156,7 @@ _HSE_SendWithAltGrUp(SendFn) {
 ; (burst-holds-struck-keys, burst-holds-non-text-keys).
 ; @param Burst {String} The Send string of the whole edit.
 _HSE_SendBurstUnpaced(Burst) {
-		global _AHK_SendInput
+		global _AHK_SendBatch
 		PreviousKeyDelay := A_KeyDelay
 		PreviousKeyDuration := A_KeyDuration
 		SetKeyDelay(-1, -1)
@@ -164,7 +171,7 @@ _HSE_SendBurstUnpaced(Burst) {
 						; The oldest first: the last started receives keys first.
 						loop Captures.Length
 								Captures[Captures.Length - A_Index + 1].Start()
-				return _TextSenderAtSendLevel(_AHK_SendInput.Bind(Burst))
+				return _TextSenderAtSendLevel(_AHK_SendBatch.Bind(Burst))
 		} finally {
 				try {
 						if IsObject(Captures)
@@ -390,8 +397,8 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 		InsertedText: InsertedText,
 		EndCharEmitted: Owner["EndCharPart"] != "",
 		EndCharText: ClearAll ? "" : Owner["EndCharPart"],
-		KnownBoundaryAfter: !ClearAll && InsertedText != ""
-			&& _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet())
+		KnownBoundaryAfter: !ClearAll && InsertedText != "" && (Owner.Get("OpensWord", false)
+			|| _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet()))
 	}
 	BufferCritical := Critical("On")
 	PreviousBuffer := HSE_Buffer
@@ -400,6 +407,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 	try {
 		try {
 			if ClearAll {
+				TypedWord_Leave("gone")
 				HSE_Buffer := ""
 				HSE_PrivateAncestry := ""
 				HSE_StartIsWordBoundary := false
@@ -456,7 +464,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 
 _HSE_CommitTerminalRawOwner(Owner, TrailingText := "") {
 	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_MAX_BUFFER_LEN
-	global _PrefixPrivateResidue
+	global _PrefixPrivateResidue, TypedWordWithheld
 	RawEffect := Owner["RawEffect"]
 	BufferCritical := Critical("On")
 	PreviousBuffer := HSE_Buffer
@@ -470,6 +478,8 @@ _HSE_CommitTerminalRawOwner(Owner, TrailingText := "") {
 			HSE_Buffer := (BufferLength >= Backspaces
 				? SubStr(HSE_Buffer, 1, BufferLength - Backspaces) : "")
 				. InsertedText
+			if Owner["IsPrivate"]
+				TypedWordWithheld := true
 			_HSE_TrimBufferToCapacity()
 			Effect := {
 				IsPrivate: Owner["IsPrivate"],
@@ -736,7 +746,10 @@ _HSE_RunOwnedTerminalTransaction(Owner) {
 				? "{Text}" . Owner["PlainInsertedText"] . TrailingText
 				: Owner["SendPayload"]
 					. (TrailingText != "" ? "{Text}" . TrailingText : "")
-			OutputSucceeded := _HSE_SendTerminalPaced(
+			OutputSucceeded := Owner.Has("InsertionSteps")
+				? _HSE_SendWithAltGrUp(HSE_InsertionPlay.Bind(Owner,
+					Owner["Backspaces"] + _TextCodepointLength(TrailingText), TrailingText))
+				: _HSE_SendTerminalPaced(
 				Owner["Backspaces"] + _TextCodepointLength(TrailingText),
 				Tail, Owner["DelayMs"],
 				Owner.Has("PublicationCurrent") ? _HSE_EmitOwnedTerminalBurst.Bind(Owner) : Owner["EmitFn"],
@@ -903,8 +916,8 @@ _HSE_CommitNotepadOwner(Owner) {
 	Effect := { IsPrivate: Owner["IsPrivate"], ClearAll: false, DeleteFromEnd: Owner["EraseUnits"],
 		InsertedText: InsertedText, EndCharEmitted: Owner["EndCharPart"] != "",
 		EndCharText: Owner["EndCharPart"],
-		KnownBoundaryAfter: InsertedText != ""
-			&& _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet()) }
+		KnownBoundaryAfter: InsertedText != "" && (Owner.Get("OpensWord", false)
+			|| _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet())) }
 	PreviousBuffer := HSE_Buffer
 	PreviousAncestry := HSE_PrivateAncestry
 	PreviousBoundary := HSE_StartIsWordBoundary
@@ -1192,25 +1205,26 @@ _HSE_DispatchNotepadRawCallback(Spec, EndChar, OutputHost, DispatchState,
 	}
 }
 
-; Dispatch a "raw callback" hotstring (the natives migrated into the HSE: the
-; E-circumflex deadkey and the "..." ellipsis). The callback does ALL of its own
+; Dispatch a "raw callback" hotstring (the native migrated into the HSE: the
+; E-circumflex deadkey). The callback does ALL of its own
 ; conditional, variable-length sending/backspacing and returns an { Ok, Bs, Ins }
 ; transaction. Ok is true only after output succeeds; Bs chars are then removed
 ; from the buffer's right and Ins appended. A false Ok means either a deliberate
 ; decline or a contained send failure. We wrap it with the same prefix suppression +
 ; keystats synthetic-marking the Replacement path uses, and resync HSE_Buffer from
 ; the effect so the next keystroke matches the post-expansion screen. This is what
-; lets those two former native AHK Hotstring() registrations live in the HSE — no
-; A_InputLevel dependency remains, so they register on the normal (and live-rebuild)
+; lets that former native AHK Hotstring() registration live in the HSE — no
+; A_InputLevel dependency remains, so it registers on the normal (and live-rebuild)
 ; path like every other section.
 _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 		global HSE_SUPPRESS_RELEASE_DELAY_MS, HSE_Buffer, HSE_MAX_BUFFER_LEN, HSE_StartIsWordBoundary
+		global TypedWordWithheld
 		CommittedEffect := 0
 		if !(Spec.HasOwnProp("Callback") and Spec.Callback) {
 				return false
 		}
 		; Whether the callback actually expanded. A raw callback is allowed to DECLINE
-		; (the E-circumflex deadkey and ellipsis guards refuse in the wrong context) by
+		; (the E-circumflex deadkey guard refuses in the wrong context) by
 		; returning {Ok:false, Bs:0, Ins:""} — the caller must not then log a fire or
 		; strip the preview buffer for an expansion the user never saw.
 		Fired := false
@@ -1256,6 +1270,8 @@ _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 								_BufferCrit := Critical("On")
 								try {
 										HSE_Buffer := SubStr(HSE_Buffer, 1, BufLen - EraseUnits) . Ins
+										if (Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate)
+												TypedWordWithheld := true
 										; Mirror HSE_ApplyExpansion's cap so a future raw callback with a large
 										; Ins can never grow the buffer unbounded or drift the boundary flag.
 										_HSE_TrimBufferToCapacity()
@@ -1546,6 +1562,7 @@ _HSE_ActionEntryExpansionPlan(Spec, Replacement, EndChar, NbspStripped, ForceCon
 ; @returns {Object} The effect HSE_ApplyExpansion would return.
 _HSE_ApplyActionEntryEffect(Spec, Plan) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_PrivateAncestry
+		TypedWord_Leave("gone")
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
 		HSE_StartIsWordBoundary := false
@@ -1603,11 +1620,17 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		if (Spec == "") {
 				return false
 		}
+		; Nothing expands in a password field or a password manager, whatever fired
+		; it: a hotstring, the repeat key, the dictionary or the user's own code.
+		if HSE_ExpansionWithheld() {
+				HotPath_RecordLatency("HSE.Refused.secure_field", 0, 5)
+				return false
+		}
 		; « Ne plus jamais corriger ce mot » offers the last bundled entry fired, and
 		; the per-application languages name the executable it fired in.
 		LanguageConflicts_NoteFired(Spec)
-		; Raw-callback specs (the natives migrated into the HSE: E-circumflex deadkey,
-		; "..." ellipsis) do all their own conditional, variable-length send/backspace;
+		; Raw-callback specs (the native migrated into the HSE: the E-circumflex
+		; deadkey) do all their own conditional, variable-length send/backspace;
 		; route them to _HSE_DispatchRawCallback so the engine never auto-strips a
 		; trigger the callback may have left in place.
 		if (Spec.HasOwnProp("RawCallback") and Spec.RawCallback) {
@@ -1754,6 +1777,19 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					; read first, and the deferred owner below types the expansion then.
 					IsInlineProbe := !IsObject(EntryAction) && !IsNotepadApp && !IsTerminalApp
 						&& HSE_InlineCompletionWanted(OutputHost, BSCount)
+					; An application that cuts a fast burst, a text too long to type, or a
+					; line break that must not press Enter leaves the burst for the
+					; deferred owner (insertion_output.ahk). An action entry keeps its
+					; burst: the soft line breaks alone are taken from the plan.
+					InsertionRule := InsertionPolicyRule(exe)
+					InsertionSteps := (IsNotepadApp || IsTerminalApp) ? 0
+						: HSE_InsertionSteps(InsertionRule, Replacement, OnlyText)
+					if (InsertionSteps is Array) && IsObject(EntryAction) {
+						Replacement := InsertionPolicyTypedKeys(InsertionSteps)
+						OnlyText := false
+						InsertionSteps := 0
+					}
+					IsInsertion := InsertionSteps is Array
 					SentBurst := ""   ; exactly what we injected — captured for the fire-trace
 					ReplacementPart := OnlyText ? ("{Text}" . Replacement) : Replacement
 					; Consume the end-char when it is explicitly listed as consumed —
@@ -1770,10 +1806,11 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					DeferredOwner := _HSE_NewNotepadOwner(Spec, Replacement,
 						EndCharPart, EraseUnits, BSCount, OutputHost, SyntheticOwner, DispatchState)
 					DeferredOwner["OutputIsFinal"] := OutputIsFinal
+					DeferredOwner["OpensWord"] := Spec.HasOwnProp("OpensWord") && Spec.OpensWord
 					DeferredOwner["UndoTriggerUnits"] := _HSE_UndoTriggerUnits(Spec, CascadeUnits)
 					TerminalOwnershipTransferred := true
 					return _HSE_BeginOwnedNotepadTransaction(DeferredOwner, NativeSendFn?)
-				} else if IsTerminalApp || IsInlineProbe {
+				} else if IsTerminalApp || IsInlineProbe || IsInsertion {
 						; OpenTUI/React-style prompts commit deletion state once per render
 						; turn. SendInput's zero-delay Backspace array makes every handler see
 						; the same pre-deletion value; the following text then appends to the
@@ -1783,7 +1820,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 						; terminal before the native capture replays later physical input.
 						; A browser's owner is not paced: it waits only for the field's
 						; selection, then types the burst unpaced as the atomic branch does.
-						TerminalDelayMs := IsInlineProbe ? 1 : TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
+						TerminalDelayMs := (IsInlineProbe || IsInsertion) ? 1 : TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
 						_AtCrit := Critical("On")
 						try {
 								if _SendHook {
@@ -1805,6 +1842,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									"EndCharPart", EndCharPart,
 									"OnlyText", OnlyText,
 									"OutputIsFinal", OutputIsFinal,
+									"OpensWord", Spec.HasOwnProp("OpensWord") && Spec.OpensWord,
 									"UndoTriggerUnits", _HSE_UndoTriggerUnits(Spec, CascadeUnits),
 									"DelayMs", TerminalDelayMs,
 									"EmitFn", EmitFn,
@@ -1829,8 +1867,13 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									DeferredOwner["PublicationCurrent"] := Spec.PublicationCurrent
 								if Spec.HasOwnProp("UserCodeGeneration")
 									DeferredOwner["UserCodeOwned"] := true
-								if IsInlineProbe
+								if IsInlineProbe || IsInsertion
 									DeferredOwner["UndoRoute"] := _HSE_UndoRoute(OutputHost)
+								if IsInsertion {
+									DeferredOwner["InsertionRule"] := InsertionRule
+									DeferredOwner["InsertionSteps"] := InsertionSteps
+									DeferredOwner["InsertionTail"] := Plan["tail"]
+								}
 								TerminalOwnershipTransferred := true
 								BeginResult := IsInlineProbe
 									? _HSE_BeginOwnedTerminalTransaction(DeferredOwner,
@@ -2006,6 +2049,8 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 _HSE_UndoTriggerUnits(Spec, CascadeUnits) {
 		if HasMethod(Spec.Replacement) or Spec.HasOwnProp("UserCodeGeneration")
 				return 0
+		if (Spec.HasOwnProp("KeepsUndo") and !Spec.KeepsUndo)
+				return 0
 		return Spec.Length + CascadeUnits
 }
 
@@ -2102,12 +2147,13 @@ _HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd
 ; @returns {Boolean} True when this function owns the Backspace's buffer effect:
 ;   the trigger went out or is going out, or a failure left the context reset.
 HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn := 0, NowTick := unset) {
-		global HSE_Buffer, HSE_SUPPRESS_RELEASE_DELAY_MS, _SendHook
-		global _PrefixInputContextGeneration, _PrefixFocusedControlToken
+		global HSE_Buffer, _PrefixInputContextGeneration, _PrefixFocusedControlToken
 		if !IsObject(Undo) or A_IsSuspended or !IsSet(_PrefixInputContextGeneration)
 				return false
+		; An erased text (reminder.ahk) keeps its own window, the banner's.
+		WindowMs := Undo.HasOwnProp("WindowMs") ? Undo.WindowMs : HSE_BackspaceRestoreWindowMsCurrent()
 		if (!HSE_BackspaceRestoreEnabledCurrent() or !HSE_BackspaceRestoreWithinWindow(
-				Undo.CommittedTick, IsSet(NowTick) ? NowTick : A_TickCount, HSE_BackspaceRestoreWindowMsCurrent())) {
+				Undo.CommittedTick, IsSet(NowTick) ? NowTick : A_TickCount, WindowMs)) {
 				LoggerDebug("HSE", "Undo: the Backspace came after the undo window; it deletes a character.")
 				return false
 		}
@@ -2139,9 +2185,27 @@ HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn 
 				return _HSE_UndoThroughOwner(Undo, Remaining - 1, Left, Host, NativeSendFn?, SchedulerFn)
 		Burst := (Remaining > 1 ? "{BackSpace " . (Remaining - 1) . "}" : "")
 				. (Undo.Restored != "" ? "{Text}" . Undo.Restored : "")
+		Sent := _HSE_SendOwnedBurst(Burst, Undo.IsPrivate, "Undo")
+		_HSE_ResetUndoContext(Sent)
+		if !Sent
+				return true
+		_HSE_ApplyRestoredBuffer(Undo)
+		_HSE_LogUndoRestored(Undo)
+		return true
+}
+
+; Sends one atomic edit of the driver's own outside a hotstring's dispatch: an
+; expansion's undo, or the erase of a text typed by hand (reminder.ahk). The
+; watcher and the metrics hold it as synthetic until its echoes have drained.
+; @param Burst {String} The Send string of the whole edit.
+; @param IsPrivate {Boolean} Whether its text may not be recorded.
+; @param What {String} What the edit is, for the failure log.
+; @returns {Boolean} False, logged, when the sender refused or raised.
+_HSE_SendOwnedBurst(Burst, IsPrivate, What) {
+		global HSE_SUPPRESS_RELEASE_DELAY_MS, _SendHook
 		PrefixWatcherSuppress(true)
 		SyntheticOwner := 0
-		try SyntheticOwner := KL_MarkSynthetic("hotstring", Undo.IsPrivate)
+		try SyntheticOwner := KL_MarkSynthetic("hotstring", IsPrivate)
 		Sent := false
 		SendError := ""
 		try {
@@ -2161,16 +2225,10 @@ HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn 
 				SetTimer((*) => PrefixWatcherSuppress(false), -HSE_SUPPRESS_RELEASE_DELAY_MS)
 				SetTimer((*) => KL_ClearSynthetic(SyntheticOwner), -HSE_SUPPRESS_RELEASE_DELAY_MS)
 		}
-		_HSE_ResetUndoContext(Sent)
-		if Sent
-				_HSE_ApplyRestoredBuffer(Undo)
-		if !Sent {
-				LoggerError("HSE", "Undo: restoring the trigger failed ({1}); the context is reset.",
+		if !Sent
+				LoggerError("HSE", "{1}: the edit was not sent ({2}); the context is reset.", What,
 						SendError != "" ? SendError : "send refused")
-				return true
-		}
-		_HSE_LogUndoRestored(Undo)
-		return true
+		return Sent
 }
 
 ; Starts a new input context for the undo: the preview, the last sent
@@ -2180,7 +2238,9 @@ HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn 
 ; @param KnownBoundary {Boolean} Whether the caret's left context is known.
 _HSE_ResetUndoContext(KnownBoundary) {
 		global _PrefixFocusedControlToken
-		_PrefixInvalidateInputContext(_PrefixFocusedControlToken, KnownBoundary ? true : false)
+		; The text the undo erased is no last word, in the buffer or out of it.
+		TypedWord_Restored()
+		_PrefixInvalidateInputContext(_PrefixFocusedControlToken, KnownBoundary ? true : false, , "gone")
 		_LSCResetFrom([])
 		if IsSet(LLM_Bridge_OnUnknownEdit)
 				try LLM_Bridge_OnUnknownEdit("Backspace undo")
@@ -2203,7 +2263,11 @@ _HSE_ApplyRestoredBuffer(Undo) {
 				HSE_FinalNoOpPending := false
 				_HSE_TrimBufferToCapacity()
 				_PrefixSetBuffer(_PrefixWordTail(HSE_Buffer))
+				if IsSet(TypographyLayer_Undone)
+						TypographyLayer_Undone(Undo.Restored)
 		} finally Critical(PreviousCritical)
+		if Undo.HasOwnProp("OnUndone")
+				Undo.OnUndone.Call()
 		; The restored characters are the last ones sent, stamped now: the time
 		; gate of a trigger typed again (« ★ » after « adn ») measures from them,
 		; as it measures from the letters when the trigger is typed.

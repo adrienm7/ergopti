@@ -39,6 +39,7 @@ local M = {}
 local FileSelection = require("core.fs.engine.file_selection")
 local Logger = require("core.logger.engine.shim")
 local TextUtils = require("core.text.engine.utils_core")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "core.fs.adapters.file_manager_folder"
 
@@ -275,10 +276,10 @@ local deps = DEFAULT_DEPS
 --- The active window and the properties it publishes.
 --- @return table|nil window { xid, properties }
 local function read_window()
-	local xid = deps.exec("xdotool getactivewindow 2>/dev/null")
+	local xid = deps.exec(SystemCommands.path("xdotool") .. " getactivewindow 2>/dev/null")
 	xid = xid and xid:match("^(%d+)%s*$")
 	if not xid then return nil end
-	local text = deps.exec("xprop -notype -id " .. xid .. " " .. WINDOW_PROPERTIES .. " 2>/dev/null")
+	local text = deps.exec(SystemCommands.path("xprop") .. " -notype -id " .. xid .. " " .. WINDOW_PROPERTIES .. " 2>/dev/null")
 	if not text then return nil end
 	return { xid = xid, properties = M.parse_window_properties(text) }
 end
@@ -287,7 +288,7 @@ end
 --- @param bus string The process's unique bus name.
 --- @return table|nil windows
 local function read_locations(bus)
-	local output = deps.exec("gdbus call --session --timeout " .. M.DBUS_TIMEOUT_S
+	local output = deps.exec(SystemCommands.path("gdbus") .. " call --session --timeout " .. M.DBUS_TIMEOUT_S
 		.. " --dest " .. quote(bus) .. " --object-path /org/freedesktop/FileManager1"
 		.. " --method org.freedesktop.DBus.Properties.Get org.freedesktop.FileManager1"
 		.. " OpenWindowsWithLocations 2>/dev/null")
@@ -406,7 +407,7 @@ end
 --- @param path string Absolute path of the file to reveal.
 --- @return string command
 function M.reveal_command(folder, path)
-	return "gdbus call --session --timeout " .. M.DBUS_TIMEOUT_S .. " --dest " .. quote(folder.bus)
+	return SystemCommands.path("gdbus") .. " call --session --timeout " .. M.DBUS_TIMEOUT_S .. " --dest " .. quote(folder.bus)
 		.. " --object-path /org/freedesktop/FileManager1 --method org.freedesktop.FileManager1.ShowItems "
 		.. quote("['" .. M.file_uri(path) .. "']") .. " ''"
 end

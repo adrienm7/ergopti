@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/api/test_defaults.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/api/test_defaults.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Defaults Loader Tests

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_http_curlrc_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_http_curlrc_receipts.py
 #
 # Actual production curl must honor the application request policy even when
 # an owned CURL_HOME/.curlrc enables redirects, injected headers, insecure TLS

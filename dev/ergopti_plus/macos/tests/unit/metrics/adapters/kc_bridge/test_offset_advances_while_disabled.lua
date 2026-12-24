@@ -3,12 +3,12 @@
 --- ==============================================================================
 --- MODULE: KcBridge Offset Bookkeeping While Keystats Disabled (F-MED-26)
 --- DESCRIPTION:
---- KcBridge.init() arms the path watcher and poll timer at module load time
+--- KcBridge.init() arms the path watcher at module load time
 --- regardless of whether the keystats feature is enabled, because Karabiner
 --- writes physical-keycode lines to KC_LOG_PATH unconditionally. Before this
 --- fix, drain_log()'s very first line was `if not _log_manager then return end`
 --- — so while the feature was off (no LogManager injected yet), EVERY
---- drain_log() call (from the watcher callback or the poll timer) returned
+--- drain_log() call (from the watcher callback or a timer) returned
 --- immediately without ever advancing _file_offset. Karabiner kept appending
 --- lines the whole time the feature was off; the next drain after the feature
 --- was finally enabled replayed the entire backlog in one burst, crediting

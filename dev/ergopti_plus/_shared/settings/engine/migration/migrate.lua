@@ -12,8 +12,9 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Data-only steps. A step is a list of ops from a closed set (rename,
----    rename_prefix, move_section, merge_into, map_value, wrap_value, encode_value,
----    delete, delete_when, set_if_absent, import_companion). The engine
+---    rename_prefix, move_section, merge_into, map_value, wrap_value, rebuild_map,
+---    encode_value, delete, delete_when, set_if_absent, set_if_absent_when,
+---    import_companion). The engine
 ---    holds the only op semantics on this side; the corpus under
 ---    _shared/tests/corpus/config_migrations pins them to the Windows
 ---    interpreter and to the JS reference, and the registry defects under
@@ -79,6 +80,8 @@ local function writer_live(origin)
 end
 local LeafRows   = require("core.text.engine.toml_codec.leaf_rows")
 local Respell    = require("settings.engine.migration.respell")
+local Conditions = require("settings.engine.migration.conditions")
+local KeyPath    = require("core.text.engine.toml_codec.key_path")
 local Records
 local function records()
 	if Records == nil then Records = require("settings.engine.migration.unused_keys") end
@@ -170,10 +173,12 @@ local OPS = {
 	merge_into    = { required = { "section", "to_section" }, optional = {} },
 	map_value     = { required = { "section", "key", "map" }, optional = {} },
 	wrap_value    = { required = { "section", "key", "to_key" }, optional = {} },
+	rebuild_map   = { required = { "section", "key" }, optional = { "member_fields" } },
 	encode_value  = { required = { "section", "key", "to_section", "to_key", "encoding" }, optional = {} },
 	delete        = { required = { "section" }, optional = { "key" } },
 	delete_when   = { required = { "section", "key", "when_key", "when_value" }, optional = {} },
 	set_if_absent = { required = { "section", "key", "value" }, optional = {} },
+	set_if_absent_when = { required = { "section", "key", "value", "when" }, optional = {} },
 	import_companion = { required = { "file", "section", "to_section" }, optional = { "key" } },
 }
 
@@ -508,6 +513,18 @@ local function validate_op(op)
 		end
 		if op.section == op.to_section then return false, "move_chord_action must change section" end
 	end
+	if op.op == "rebuild_map" and op.member_fields ~= nil then
+		if not is_array(op.member_fields) or #op.member_fields == 0 then
+			return false, "rebuild_map member_fields must be a non-empty array"
+		end
+		local seen = {}
+		for _, field in ipairs(op.member_fields) do
+			if not is_bare_key(field) or seen[field] then
+				return false, "rebuild_map member_fields must be distinct bare keys"
+			end
+			seen[field] = true
+		end
+	end
 	if op.op == "map_value" then
 		if not is_array(op.map) or #op.map == 0 then return false, "map_value needs a non-empty map" end
 		for _, pair in ipairs(op.map) do
@@ -532,6 +549,10 @@ local function validate_op(op)
 		for _, item in ipairs(op.value) do
 			if not is_scalar(item) then return false, "set_if_absent arrays hold scalars only" end
 		end
+	end
+	if op.op == "set_if_absent_when" then
+		local refused = Conditions.refusal(op)
+		if refused then return false, refused end
 	end
 	if op.op == "import_companion" and (type(op.file) ~= "string" or not op.file:match(COMPANION_FILE_PATTERN)) then
 		return false, "import_companion names its file bare, as name.toml"
@@ -1019,6 +1040,90 @@ function APPLY.wrap_value(sections, op)
 	drop_if_empty(sections, op.section)
 end
 
+--- An application-keyed map a writer split into nested tables (a bundle
+--- identifier written bare is a dotted key) becomes one value again: every key
+--- at or below [section.key] is a member, its path below the map joined by
+--- dots. Only a map with a table below it is rebuilt. A member that is not a
+--- scalar or an array of scalars, a key that is not bare, or a record the text
+--- cannot address (a quoted key, an array of tables) leaves the whole map, so
+--- the driver's outdated-entry warning still names it and a replay is a no-op.
+--- The members keep their source tokens: an empty array stays an array.
+--- With member_fields, each member is a table of those fields (a game's chat
+--- reference): every section below [section.key] is one member, its whole path
+--- below the map its identifier, and its keys its fields. A key outside those
+--- fields, a value that is not a scalar, or a key right under [section.key]
+--- leaves the whole map as it is.
+function APPLY.rebuild_map(sections, op, _, model)
+	local root = op.section .. "." .. op.key
+	local names = sections_at_or_below(sections, root)
+	local nested = false
+	for _, name in ipairs(names) do
+		if name ~= root then nested = true end
+	end
+	if not nested or (sections[op.section] ~= nil and sections[op.section][op.key] ~= nil) then return end
+	for name in pairs(model and model.opaque_sections or {}) do
+		if name == root or name:sub(1, #root + 1) == root .. "." then return end
+	end
+	--- The source token of one entry, or its encoding when the text has none.
+	local function token(entry)
+		local record = entry.record
+		return (record and record.first == record.last and type(record.value) == "string")
+			and record.value or TomlCodec.encode_value(entry.value)
+	end
+	if op.member_fields ~= nil then
+		local fields = {}
+		for _, field in ipairs(op.member_fields) do fields[field] = true end
+		local records, record_texts = {}, {}
+		for _, name in ipairs(names) do
+			if name == root then
+				if next(sections[name]) ~= nil then return end
+			else
+				local member, record, texts = name:sub(#root + 2), {}, {}
+				for key, entry in pairs(sections[name]) do
+					if not fields[key] or not is_scalar(entry.value) then return end
+					record[key], texts[key] = entry.value, token(entry)
+				end
+				records[member], record_texts[member] = record, texts
+			end
+		end
+		local rows = {}
+		for _, member in ipairs(sorted_keys(records)) do
+			local inner = {}
+			for _, key in ipairs(sorted_keys(records[member])) do
+				inner[#inner + 1] = KeyPath.render({ key }) .. " = " .. record_texts[member][key]
+			end
+			rows[#rows + 1] = KeyPath.render({ member }) .. " = { " .. table.concat(inner, ", ") .. " }"
+		end
+		for _, name in ipairs(names) do sections[name] = nil end
+		if sections[op.section] == nil then sections[op.section] = {} end
+		sections[op.section][op.key] = { value = records, text = "{ " .. table.concat(rows, ", ") .. " }" }
+		return
+	end
+	local members, texts = {}, {}
+	for _, name in ipairs(names) do
+		local prefix = name == root and "" or (name:sub(#root + 2) .. ".")
+		for key, entry in pairs(sections[name]) do
+			local value = entry.value
+			if not is_bare_key(key) then return end
+			if not is_scalar(value) then
+				if not is_array(value) then return end
+				for _, item in ipairs(value) do
+					if not is_scalar(item) then return end
+				end
+			end
+			members[prefix .. key] = value
+			texts[prefix .. key] = token(entry)
+		end
+	end
+	local rows = {}
+	for _, member in ipairs(sorted_keys(members)) do
+		rows[#rows + 1] = KeyPath.render({ member }) .. " = " .. texts[member]
+	end
+	for _, name in ipairs(names) do sections[name] = nil end
+	if sections[op.section] == nil then sections[op.section] = {} end
+	sections[op.section][op.key] = { value = members, text = "{ " .. table.concat(rows, ", ") .. " }" }
+end
+
 --- A non-empty array of tables becomes the encoded string of its new key. An
 --- occupied target wins (the source stays for the cleanup), and anything the
 --- encoding cannot carry stays where it is: not encoded means not deleted.
@@ -1105,6 +1210,16 @@ local function companion_leaves(companion, op)
 		end
 	end
 	return leaves
+end
+
+--- Writes a value only where the key is absent and every condition holds, each
+--- read from config.toml or from a companion file (conditions.lua).
+function APPLY.set_if_absent_when(sections, op, context)
+	if not copy_destination_absent(sections, op.section, op.key) then return end
+	local function read_companion(file) return companion_sections(context, file) end
+	if not Conditions.hold(op.when, sections, context, read_companion, M.model_from_source) then return end
+	if sections[op.section] == nil then sections[op.section] = {} end
+	sections[op.section][op.key] = { value = op.value }
 end
 
 --- Copies values the driver kept in a companion file into config.toml where
@@ -1202,6 +1317,7 @@ end
 --- The TOML text of an entry's value: the source text of a one-line record,
 --- otherwise a fresh encoding.
 local function value_text(entry)
+	if entry.text then return entry.text end
 	local record = entry.record
 	if record and record.first == record.last and type(record.value) == "string" then
 		return record.value
@@ -1378,7 +1494,7 @@ function M.plan_operations(source, operations)
 	for _, op in ipairs(operations) do
 		local valid, detail = validate_op(op)
 		if not valid then return { outcome = "failed", detail = detail } end
-		if op.op == "move_chord_action" or op.op == "import_companion" then
+		if op.op == "move_chord_action" or op.op == "import_companion" or op.op == "set_if_absent_when" then
 			return { outcome = "failed", detail = "independent record operations cannot depend on migration context" }
 		end
 	end

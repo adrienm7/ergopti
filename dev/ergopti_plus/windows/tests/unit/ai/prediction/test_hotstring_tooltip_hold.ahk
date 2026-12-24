@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/prediction/test_hotstring_tooltip_hold.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_hotstring_tooltip_hold.ahk
 
 ; ==============================================================================
 ; MODULE: AI Prediction While a Hotstring Tooltip Shows (Windows)

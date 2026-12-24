@@ -83,7 +83,7 @@ local function fixture()
 		if state.answer then state.message("snapshot") end
 		return state.write_refused ~= true
 	end
-	state.watch = Watch.new({ now_ms = function() return state.now end,
+	state.watch = Watch.new({ on_session_left = function() state.left = (state.left or 0) + 1 end, now_ms = function() return state.now end,
 		create_transport = function() return transport end,
 		start_process = function() state.started = state.started + 1; state.settled = false; return operation end,
 		pause = function() state.now = state.now + 1; if state.on_pause then state.on_pause() end end,
@@ -470,14 +470,19 @@ helpers.describe("AT-SPI focus watcher: causal input barrier", function()
 		state.answer = true
 		assert_false(guard.blocks_text())
 		assert_false(metric_secure)
-		local before = resets
+		local before, requested = resets, state.request
 		state.role, state.path = 40, "/field/password"
+		-- The worker's listener reports the programmatic move by itself: an
+		-- unknown frame at the focus event, then the new field's receipt.
+		state.message("unknown"); state.message("snapshot")
 		helpers.assert_true(guard.blocks_text())
 		helpers.assert_true(metric_secure)
 		helpers.assert_true(resets > before)
 		state.role, state.path = 61, "/field/two"
+		state.message("unknown"); state.message("snapshot")
 		assert_false(guard.blocks_text())
 		assert_false(metric_secure)
+		helpers.assert_eq(state.request, requested, "a key's check sends the worker no query")
 	end)
 end)
 
@@ -676,5 +681,20 @@ helpers.describe("AT-SPI focus watcher: the session's accessibility switch at st
 		state.retire()
 		helpers.assert_true(state.watch.stop(), "the process and pipes settled; the switch is only logged")
 		helpers.assert_eq(state.restored, 1)
+	end)
+end)
+
+helpers.describe("session lock and sleep through the focus worker", function()
+	helpers.it("tells the listener, even late, and keeps the field's verdict", function()
+		local state = fixture()
+		state.ready()
+		state.message("session_left")
+		helpers.assert_true(state.watch.pump())
+		helpers.assert_eq(state.left, 1)
+		helpers.assert_true(state.watch.snapshot() ~= nil, "a lock is no focus change")
+		state.message("session_left")
+		state.now = state.now + 3600000
+		state.watch.pump()
+		helpers.assert_eq(state.left, 2, "read after the machine woke up")
 	end)
 end)

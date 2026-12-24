@@ -36,6 +36,17 @@ local function failure_detail(result)
 	return #parts > 0 and table.concat(parts, " ") or nil
 end
 
+--- The typed native receipt of a failed transfer (the curl adapter's
+--- failure_receipt), kept whole for the managed-network contract, which names
+--- a missing network from it; nil when the step carried none.
+--- @param result any The failed step's receipt.
+--- @return table|nil receipt
+local function failure_receipt(result)
+	if type(result) ~= "table" then return nil end
+	local receipt = rawget(result, "failure_receipt")
+	return type(receipt) == "table" and receipt or nil
+end
+
 local function valid_asset(asset)
 	if type(asset) ~= "table" or type(asset.url) ~= "string" or type(asset.version) ~= "string"
 		or not asset.version:match("^%d+%.%d+%.%d+$") or type(asset.name) ~= "string"
@@ -52,7 +63,9 @@ end
 --- @param ports table { files, process, http }.
 --- @param options table { asset, authorized, explicit_consent, timeout_ms, helper_timeout_ms }.
 --- @param callback function Called only after complete physical/file cleanup.
---- @return table operation { started, result, cleanup_error, cancel, is_settled, on_settled }.
+--- @return table operation { started, result, cleanup_error, cancel, is_settled, on_settled }:
+---   result is { ok, error, detail, failure_receipt }, failure_receipt being the
+---   failed transfer's own typed receipt (nil for any other step).
 function M.start(ports, options, callback)
 	local operation = { started = false }
 	local settled, cancelled, terminal, dispatching, pumping = false, false, false, false, false
@@ -138,10 +151,10 @@ function M.start(ports, options, callback)
 		if not called then operation.cleanup_error = "install_unknown_retirement_debt" end
 	end
 
-	finish = function(error_reason, detail)
+	finish = function(error_reason, detail, receipt)
 		if terminal then return end
 		terminal = true
-		operation.result = { ok = error_reason == nil, error = error_reason, detail = detail }
+		operation.result = { ok = error_reason == nil, error = error_reason, detail = detail, failure_receipt = receipt }
 		if pinned and brand and error_reason ~= nil then pcall(artifact.cancel_transfer, brand) end
 		if active and type(active.operation) == "table" and type(active.operation.cancel) == "function" then
 			pcall(active.operation.cancel, active.operation)
@@ -259,7 +272,7 @@ function M.start(ports, options, callback)
 			end,
 			admit = function(result, completion)
 				if type(result) ~= "table" or result.ok ~= true or result.status ~= 200 or type(completion) ~= "table" then
-					return false, "archive_download_failed", failure_detail(result)
+					return false, "archive_download_failed", failure_detail(result), failure_receipt(result)
 				end
 				completed_target = completion; return true
 			end,
@@ -326,7 +339,7 @@ function M.start(ports, options, callback)
 		end,
 		admit = function(result)
 			if type(result) ~= "table" or result.ok ~= true or result.status ~= 200 then
-				return false, "archive_download_failed", failure_detail(result)
+				return false, "archive_download_failed", failure_detail(result), failure_receipt(result)
 			end
 			return files.admit_size(asset)
 		end,
@@ -414,9 +427,9 @@ function M.start(ports, options, callback)
 					elseif capability.started ~= true then finish("install_dispatch_refused")
 					elseif not receipt.delivered then finish("install_receipt_missing")
 					else
-						local admitted, accepted, reason, detail = pcall(receipt.step.admit, receipt.result, receipt.completion)
+						local admitted, accepted, reason, detail, native = pcall(receipt.step.admit, receipt.result, receipt.completion)
 						if not admitted or accepted ~= true then
-							finish(reason or "install_receipt_refused", admitted and detail or nil)
+							finish(reason or "install_receipt_refused", admitted and detail or nil, admitted and native or nil)
 						end
 					end
 				end

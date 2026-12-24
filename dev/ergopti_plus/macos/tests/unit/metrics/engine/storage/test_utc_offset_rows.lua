@@ -30,10 +30,13 @@ helpers.describe("keystats: rows in UTC with their recorded offset (utc-offset-r
 		helpers.with_stub_scope({ "core.logger.engine.logger", "metrics.engine.journal.sqlite_writer" }, function()
 			local writer = helpers.load_with_stubs("metrics.engine.journal.sqlite_writer")
 			local stamp = "2026-07-01 23:30:00.125"
-			local utc, offset = LocalTime.from_local(stamp)
+			local utc, offset = LocalTime.from_local(stamp, require("core.timing.host_zone"))
 			local sql = writer.build_inserts({ type = "shortcut", timestamp = stamp, app = "Editor", key = "cmd+s" })[1]
 			helpers.assert_contains(sql, "'" .. utc .. "', '2026-07-01'")
-			helpers.assert_true(sql:match(", " .. offset .. "%);$") ~= nil, "the offset closes the row: " .. sql)
+			-- Compared as text: west of Greenwich the offset starts with a minus
+			-- sign, which a Lua pattern reads as a repetition.
+			local tail = ", " .. offset .. ");"
+			helpers.assert_eq(sql:sub(-#tail), tail, "the offset closes the row: " .. sql)
 		end)
 	end)
 
@@ -41,7 +44,7 @@ helpers.describe("keystats: rows in UTC with their recorded offset (utc-offset-r
 		{ os = "darwin", offset = 60, ts = "2026-11-05 22:15:00.000", lived = "2026-11-05 23:15:00.000" },
 		{ os = "darwin", ts = "2026-11-05 09:15:00.000", lived = "2026-11-05 09:15:00.000" },
 		{ os = "linux", ts = "2026-11-05 09:15:00",
-			lived = LocalTime.local_ts("2026-11-05 09:15:00", nil, true, LocalTime.offset_at(os.time())) },
+			lived = LocalTime.local_ts("2026-11-05 09:15:00", nil, true, LocalTime.offset_at(os.time(), require("core.timing.host_zone"))) },
 	}) do
 		helpers.it("the rebuild reads a " .. case.os .. " row " .. (case.offset and "with" or "without")
 			.. " an offset in its lived time (utc-offset-rows)", function()

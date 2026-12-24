@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Healthcheck reports the privacy permissions (macOS)
 --- DESCRIPTION:
---- A packaged ErgoptiPlus.app without Screen Recording showed the Ctrl+H
+--- A packaged Ergoptia.app without Screen Recording showed the Ctrl+H
 --- selector and left nothing on the clipboard, and no diagnostic said why. The
 --- diagnostics now report every permission the schema lists for macOS, in its
 --- order, without ever prompting, and the page offers the settings page of a

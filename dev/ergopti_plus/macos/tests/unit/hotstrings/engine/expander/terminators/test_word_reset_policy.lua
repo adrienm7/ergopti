@@ -336,6 +336,25 @@ helpers.describe("hotstrings.idle_reset_seconds: a pause starts a new word", fun
 		end)
 	end)
 
+	-- The AI completes its own copy of the text: emptying it at a retitle left
+	-- the prediction with the letters typed after it only.
+	helpers.it("a title change of the same field keeps the text the AI reads (same-window-retitle-keeps-ai-text)", function()
+		for _, case in ipairs({ { changed = false, expected = "abc" }, { changed = true, expected = "c" } }) do
+			with_keymap(function(f)
+				f.type_char(" ")
+				f.type_char("a")
+				f.type_char("b")
+				local Utils = require("hotstrings.engine.expander.utils")
+				Utils.is_ignored_window = function() return false, 2 end
+				Utils.focus_moved_since = function() return false end
+				Utils.field_changed_since = function() return case.changed end
+				f.type_char("c")
+				helpers.assert_eq(f.state.llm_buffer:match("%S*$"), case.expected,
+					case.changed and "another field starts a new text" or "the same field keeps its text")
+			end)
+		end
+	end)
+
 	-- A key that reached an unclassified window passed through unbuffered, so
 	-- the buffer no longer matches the field even when only the title changed.
 	helpers.it("a title change seen while unclassified still empties the buffer (same-window-retitle-unclassified)", function()

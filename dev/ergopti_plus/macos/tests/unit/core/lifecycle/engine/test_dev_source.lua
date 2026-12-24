@@ -6,7 +6,7 @@
 --- Since 0c954ed49a and a7bdb88a44 only the launcher's embedded runtime with
 --- the managed log environment may run the driver, so a stock Hammerspoon
 --- pointed at a clone stops at the native logger refusal. A developer
---- ErgoptiPlus.app (ERGOPTI_DEV_SOURCE=1) runs the clone in that runtime
+--- Ergoptia.app (ERGOPTI_DEV_SOURCE=1) runs the clone in that runtime
 --- instead. These tests prove the runtime recognises it exactly, treats it as a
 --- source run (no update path can replace the app), still finds its launcher
 --- helper and payload-only LuaSocket, and refuses a root that names another
@@ -18,8 +18,8 @@ local DevSource = require("core.lifecycle.engine.dev_source")
 local Admission = require("core.lifecycle.engine.reload.instance_admission")
 
 local CLONE = "/Users/maintainer/ergopti"
-local DRIVER = CLONE .. "/static/ergopti_plus/macos"
-local APP = "/Users/maintainer/ergopti/build/macos/ErgoptiPlus.app"
+local DRIVER = CLONE .. "/apps/ergoptia/src/macos"
+local APP = "/Users/maintainer/ergopti/build/macos/Ergoptia.app"
 local RUNTIME = APP .. "/Contents/Frameworks/Hammerspoon.app"
 
 --- An environment reader that answers only the developer root.
@@ -51,7 +51,7 @@ helpers.describe("developer source mode: the runtime recognises its clone exactl
 			helpers.assert_eq(ok, false, "developer root " .. value .. " must be refused")
 			helpers.assert_contains(tostring(err), DevSource.ENVIRONMENT)
 		end
-		local ok = pcall(DevSource.resolve, env(CLONE), "/Applications/ErgoptiPlus.app/Contents/Resources"
+		local ok = pcall(DevSource.resolve, env(CLONE), "/Applications/Ergoptia.app/Contents/Resources"
 			.. DevSource.DRIVER_SUBPATH)
 		helpers.assert_eq(ok, false, "a packaged driver handed a clone root is an invalid state")
 	end)
@@ -63,7 +63,7 @@ end)
 
 helpers.describe("developer source mode: bundle-only resources come from the app payload", function()
 	helpers.it("derives the launcher and payload from the embedded runtime bundle", function()
-		helpers.assert_eq(DevSource.launcher_executable(RUNTIME), APP .. "/Contents/MacOS/ErgoptiPlus")
+		helpers.assert_eq(DevSource.launcher_executable(RUNTIME), APP .. "/Contents/MacOS/Ergoptia")
 		helpers.assert_eq(DevSource.payload_driver_dir(RUNTIME), APP .. "/Contents/Resources" .. DevSource.DRIVER_SUBPATH)
 		for _, foreign in ipairs({ nil, "/Applications/Hammerspoon.app", APP }) do
 			helpers.assert_eq(DevSource.launcher_executable(foreign), nil)
@@ -103,7 +103,7 @@ helpers.describe("developer source mode: a source run that no update can replace
 		local ok, failure = xpcall(function()
 			package.loaded["updater.engine"] = nil
 			local updater = helpers.load_with_stubs("updater.engine", {
-				processInfo = { bundleID = "com.ergoptiplus.app.hammerspoon", version = "1.1.1" },
+				processInfo = { bundleID = "fr.ergopti.ergoptia.hammerspoon", version = "1.1.1" },
 			})
 			helpers.assert_true(updater.is_local_source(),
 				"the embedded bundle id alone must not make a clone look packaged")
@@ -125,7 +125,7 @@ helpers.describe("developer source mode: a source run that no update can replace
 		local ok, failure = xpcall(function()
 			package.loaded["updater.engine"] = nil
 			local updater = helpers.load_with_stubs("updater.engine", {
-				processInfo = { bundleID = "com.ergoptiplus.app.hammerspoon", version = "1.1.1" },
+				processInfo = { bundleID = "fr.ergopti.ergoptia.hammerspoon", version = "1.1.1" },
 			})
 			local answered = pcall(updater.is_local_source)
 			helpers.assert_eq(answered, false, "an unanswerable identity is treated as foreign by init.lua")
@@ -143,7 +143,7 @@ helpers.describe("developer source mode: the launcher helper is found from the r
 			root = function() return CLONE end,
 			launcher_executable = DevSource.launcher_executable,
 		}
-		local helper_path = APP .. "/Contents/MacOS/ErgoptiPlus"
+		local helper_path = APP .. "/Contents/MacOS/Ergoptia"
 		local identity = { mode = "file", permissions = "rwxr-xr-x", dev = 7, ino = 9 }
 		local original_getenv = os.getenv
 		local ok, failure = xpcall(function()
@@ -165,7 +165,7 @@ helpers.describe("developer source mode: the launcher helper is found from the r
 			local resolved, reason = helper.resolve()
 			helpers.assert_eq(resolved, helper_path, tostring(reason))
 			os.getenv = function(name)
-				if name == "ERGOPTI_LAUNCHER_EXECUTABLE" then return "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus" end
+				if name == "ERGOPTI_LAUNCHER_EXECUTABLE" then return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia" end
 				if name == "ERGOPTI_LAUNCHER_DEVICE" then return "7" end
 				if name == "ERGOPTI_LAUNCHER_INODE" then return "9" end
 				return original_getenv(name)

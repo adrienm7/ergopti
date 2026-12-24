@@ -29,6 +29,13 @@ global _CHFS_MIN_SAMPLES_PER_FAMILY := 2
 
 _CHFS_SharedPath(Relative) => A_ScriptDir . "\..\..\_shared\" . Relative
 
+; A sample's file is a manifest template ({id}/suffix), resolved from the repository root.
+_CHFS_Located(File) {
+	while RegExMatch(File, "\{([\w.]+)\}", &Id)
+		File := StrReplace(File, Id[0], RepoPaths.Ids[Id[1]])
+	return RepoPaths.RepoRoot(A_ScriptDir) . "\" . StrReplace(File, "/", "\")
+}
+
 _CHFS_Corpus() {
 	static Corpus := JsonParse(FileRead(_CHFS_SharedPath("tests\corpus\hotstrings\family_samples.json"), "UTF-8"))
 	return Corpus
@@ -37,7 +44,7 @@ _CHFS_Corpus() {
 ; One entry of a shipped file, as LoadHotstringsSection matches it.
 _CHFS_ShippedEntry(Sample) {
 	global _HOTSTRING_ENTRY_PATTERN
-	Path := A_ScriptDir . "\..\..\..\" . StrReplace(Sample["file"], "/", "\")
+	Path := _CHFS_Located(Sample["file"])
 	Section := StrLower(Sample["section"])
 	Current := ""
 	loop parse, FileRead(Path, "UTF-8"), "`n", "`r" {

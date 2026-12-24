@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Loop = require("core.events.loop")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-event-stop-XXXXXX"))
 local checks, failures = 0, 0

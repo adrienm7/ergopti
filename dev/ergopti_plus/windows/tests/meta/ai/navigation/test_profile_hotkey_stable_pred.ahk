@@ -156,7 +156,7 @@ _PHSP_ProfileCallbackNeverSynthesizesPassThrough() {
 		_DriverDirConcat("ai/ui/menu"))
 	Assert(MenuSource != "", "the production LLM menu subtree must be scanned")
 	Normalized := RegExReplace(MenuSource, "\s+", " ")
-	for Name in ["Send", "SendInput", "SendEvent", "SendText", "SendPlay",
+	for Name in ["Send", "SendInput", "TextSender_SendBatch", "SendEvent", "SendText", "SendPlay",
 			"ControlSend", "ControlSendText"] {
 		Pattern := "i)(?:^|[^A-Za-z0-9_])" . Name . "(?: |[(])"
 		Assert(!RegExMatch(Normalized, Pattern),

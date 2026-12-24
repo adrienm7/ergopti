@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_check_interval_snap.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_check_interval_snap.ahk
 
 ; ==============================================================================
 ; MODULE: Updater Check-Interval Snap Tests

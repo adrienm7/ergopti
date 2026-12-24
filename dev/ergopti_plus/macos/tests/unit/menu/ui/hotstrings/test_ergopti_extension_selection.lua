@@ -82,7 +82,7 @@ helpers.describe("Shipped Ergopti menu without a physical replacement", function
 			}
 			local Packs = require("hotstrings.engine.catalogue.extension_packs")
 			Packs._reset()
-			local found = Packs.discover({ { pack = helpers.driver_root() .. "../../layouts/registry/ergopti" } }, scanner_io())
+			local found = Packs.discover({ { pack = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/ergopti" } }, scanner_io())
 			helpers.assert_eq(#found, 1, "the shipped pack needs no installed-layout record")
 			local common = helpers.shared("hotstrings/data/catalogue/magickey.toml")
 			local path, sources = Packs.route("magickey", common)

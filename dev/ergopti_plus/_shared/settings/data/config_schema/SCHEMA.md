@@ -5,7 +5,7 @@ This folder describes the target user-configuration schema after the Scope C ref
 ## Overview
 
 ```
-<config dir>/                        # Windows/macOS: the user config folder; Linux: $XDG_CONFIG_HOME/ergopti
+<config dir>/                        # Windows/macOS: the user config folder; Linux: $XDG_CONFIG_HOME/ergoptia
 ├── personal_info.toml               # Universal, read by all three drivers
 ├── hotstrings_config.toml           # Universal, delay/colour overrides per group
 ├── autohotkey/                      # Windows only
@@ -24,7 +24,7 @@ folder (`linux/settings/engine/paths.lua` owns the location).
 And on the repo's shared-resources side:
 
 ```
-static/ergopti_plus/_shared/
+apps/ergoptia/src/_shared/
 ├── core/
 │  ├── config_schema/               # THIS FOLDER
 │  │  ├── config.schema.json        # Strict JSON Schema (draft 2020-12); the metrics definition is generated
@@ -117,7 +117,7 @@ the sections the manifest gives it. Validation of `examples/*.toml` is not
 automated, apart from the neutral `[layout]` values of the Windows example
 (`tools/test/test-neutral-installation.cjs`).
 
-A companion `tools/lint/audit-banner-alignment.js` enforces the CLAUDE.md banner-comment alignment in every `*.toml`. Run it manually with `--fix` to auto-correct, or in pre-commit without it to detect regressions.
+A companion `tools/lint/audit-banner-alignment.js` enforces the banner-comment alignment of the convention lint in every `*.toml`. Run it manually with `--fix` to auto-correct, or in pre-commit without it to detect regressions.
 
 ## Codegen pipeline
 
@@ -127,7 +127,7 @@ A companion `tools/lint/audit-banner-alignment.js` enforces the CLAUDE.md banner
 npm run build:manifest
 ```
 
-It calls [`tools/build/build-features-manifest.js`](../../../../tools/build/build-features-manifest.js), which:
+It calls [`tools/build/build-features-manifest.js`](../../../../../../../tools/build/build-features-manifest.js), which:
 
 1. Pre-processes the manifest source — every `[[features.X.Y.Z]]` header is rewritten in memory to `[[entries]]` with a synthetic `path_prefix = "X.Y.Z"` field, so the TOML parser sees a single flat array-of-tables instead of nested AoTs (which TOML would otherwise interpret as sub-arrays of the parent entry).
 2. Flattens features, inherits `platforms` from ancestor sections when absent, resolves `default_per_platform` to the active platform.
@@ -139,7 +139,7 @@ It calls [`tools/build/build-features-manifest.js`](../../../../tools/build/buil
    - `macos/_generated/config_template.toml` and `linux/_generated/config_template.toml` — same purpose, filtered per driver.
 
    The tap-hold template is **not** generated: `first_boot.ahk` reads
-   `static/ergopti_plus/_shared/tap_hold/data/defaults.toml` directly, eliminating the
+   `apps/ergoptia/src/_shared/tap_hold/data/defaults.toml` directly, eliminating the
    redundant generated copy.
 
 `_generated/` is tracked; never hand-edit it. Run `npm run build:manifest` after editing the manifest, and `npm run gen:check` proves the committed output is current.
@@ -148,11 +148,11 @@ It calls [`tools/build/build-features-manifest.js`](../../../../tools/build/buil
 
 If the driver's `config.toml` does not exist at first boot:
 
-1. The driver reads `static/ergopti_plus/_shared/settings/data/features/manifest.toml` (the single source of truth).
+1. The driver reads `apps/ergoptia/src/_shared/settings/data/features/manifest.toml` (the single source of truth).
 2. It filters entries whose `platforms` includes the current driver.
 3. It renders a clean `config.toml` with:
-   - Section banners (CLAUDE.md `# =====` format).
-   - Description comments resolved via `description_key` from the manifest against `static/ergopti_plus/_shared/core/i18n/data/locales/<locale>.json`.
+   - Section banners (`# =====` format of the convention lint).
+   - Description comments resolved via `description_key` from the manifest against `packages/services/i18n/locales/<locale>.json`.
    - Explicit defaults for every feature.
 4. It writes the file and continues its normal boot.
 

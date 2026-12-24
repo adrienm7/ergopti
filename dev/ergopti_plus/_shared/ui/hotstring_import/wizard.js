@@ -1,0 +1,1 @@
+var HotstringImportWizard=(function(parts){"use strict";function open(){parts.build();parts.drawDetected();HotstringEditorPort.openModal(parts.MODAL_ID);parts.announce(``)}function close(){HotstringEditorPort.closeModal(parts.MODAL_ID)}parts.close=close;return Object.freeze({open,close})})(HOTSTRING_IMPORT_WIZARD_PARTS);

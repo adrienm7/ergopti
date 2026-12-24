@@ -24,6 +24,8 @@
 ---    older python3 fails there with a translated explanation.
 --- 3. Every child runs asynchronously (adapters/process_runner): the daemon
 ---    owns the keyboard and never waits on an installation.
+---    « Install for all users » runs the system XKB installer through pkexec
+---    (layouts/engine/registry/system_install.lua) for the Ergopti layouts.
 --- 4. The installed record is written last, so an interrupted installation
 ---    never claims a layout the session does not have. Every collaborator is
 ---    injectable, so tests replay operations without network, luv or python3.
@@ -39,6 +41,7 @@ local FileDigest    = require("core.fs.adapters.file_digest")
 local ShellRunner   = require("core.process.adapters.shell_runner")
 local ProcessRunner = require("core.process.adapters.runner")
 local Json          = require("core.text.engine.json")
+local RepoPaths     = require("core.text.engine.repo_paths")
 local TomlCodec     = require("core.text.engine.toml_codec")
 local Keylayout     = require("layouts.engine.composer.keylayout")
 local XkbConverter  = require("layouts.engine.composer.xkb_converter")
@@ -50,12 +53,20 @@ local Extension     = require("layouts.engine.composer.extension")
 local Composer      = require("layouts.engine.composer.composer")
 local RegistryStore = require("layouts.engine.registry.store")
 local RegistryEntries = require("layouts.engine.registry.entries")
+local SystemInstall = require("layouts.engine.registry.system_install")
 
 local M = {}
 local TextUtils = require("core.text.engine.utils_core")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "layout_registry"
+
+-- The canonical managed-network contract: an unanswered registry request's
+-- curl receipt names its cause, so an offline PC is no fault in the log.
+local NetworkFailure = require("core.network.engine.failure")
+local network_contract = NetworkFailure.canonical_loader(
+	function(rel) return Paths.shared(rel) end, function(path) return FileSystem.read(path) end)
 local REQUEST_OWNER = "layout_registry"
 
 
@@ -77,15 +88,29 @@ local MIN_PYTHON = { 3, 8 }
 -- Exit code of the version probe when the interpreter is too old.
 local PYTHON_TOO_OLD_EXIT = 3
 
+--- Where a source checkout keeps a file of one of the layout's Linux folders,
+--- relative to the driver root: back over the driver folder's own depth to the
+--- repository root, then into that folder, both named by the paths manifest.
+--- @param id string Paths manifest id of the folder.
+--- @param suffix string Path below that folder.
+--- @return string
+local function checkout_candidate(id, suffix)
+	local driver, folder = RepoPaths.ids["ergoptia.linux"], RepoPaths.ids[id]
+	assert(type(driver) == "string" and type(folder) == "string",
+		"the paths manifest names no Linux driver or " .. id .. " folder")
+	local _, depth = driver:gsub("[^/]+", "")
+	return string.rep("..", depth, "/") .. "/" .. folder .. "/" .. suffix
+end
+
 -- The conversion data and the user installer, relative to the driver root: where
 -- the package ships them, then where they live in a source checkout.
 local CONVERTER_DATA_CANDIDATES = {
 	"xkb_generation/data",
-	"../../ergopti/linux/xkb_generation/data",
+	checkout_candidate("ergopti.linux.xkb_generation", "data"),
 }
 local INSTALLER_CANDIDATES = {
 	"xkb_installation/user_layout_installer.py",
-	"../../ergopti/linux/xkb_installation/user_layout_installer.py",
+	checkout_candidate("ergopti.linux.xkb_installation", "user_layout_installer.py"),
 }
 
 -- A conversion or an installation reads one layout; a second of work is
@@ -99,8 +124,10 @@ local PLATFORM = "linux"
 -- registry.failures.<name> of _shared/layouts/data/defaults.json, read on first
 -- use (section 3). Among them: helpers_missing, the conversion data or the user
 -- XKB installer missing from this installation (an install.sh run from a
--- checkout before install/xkb_helpers.sh), where reinstalling is the fix; and
--- no_source, session and live for the live number-row options (apply_rows).
+-- checkout before install/xkb_helpers.sh), where reinstalling is the fix;
+-- no_source, session and live for the live number-row options (apply_rows);
+-- pkexec_missing, auth_cancelled and system_install for « Install for all
+-- users » (M.install_system).
 
 
 
@@ -121,6 +148,9 @@ local _epoch = 0
 local _stopping = false
 local _checking_shutdown = false
 local _transports_cancelled = false
+-- The installation kind (updater/engine/installer.lua), resolved once: a
+-- daemon never changes how it was installed.
+local _install_kind = nil
 
 -- Catalogue, shipped index, installed record and refresh, shared with macOS.
 local Store = RegistryStore.new({
@@ -288,7 +318,7 @@ end
 function M.bundled_dir(driver_root, settings, exists)
 	for _, candidate in ipairs({
 		driver_root .. "/" .. settings.folder,
-		driver_root .. "/../../../" .. settings.folder,
+		driver_root .. "/" .. require("core.text.engine.repo_root").from_tree(settings.folder),
 	}) do
 		if exists(candidate .. "/" .. settings.index_file) then return candidate .. "/" end
 	end
@@ -299,7 +329,7 @@ end
 --- @param dir string
 --- @return boolean
 local function ensure_dir(dir)
-	return ShellRunner.run("mkdir -p " .. ShellRunner.quote(dir) .. " 2>/dev/null")
+	return ShellRunner.run(SystemCommands.path("mkdir") .. " -p " .. ShellRunner.quote(dir) .. " 2>/dev/null")
 end
 
 --- Digests text through a temporary file (the digest runs in a child).
@@ -453,6 +483,23 @@ local function managed_python(confirm)
 	return function(callback) require("layouts.engine.managed_python").ensure(deps, callback) end
 end
 
+--- How this daemon was installed, resolved once; "unknown" when the updater
+--- that names it is not part of this installation (said once in the log).
+--- @param driver_root string
+--- @return string kind
+local function install_kind(driver_root)
+	if _install_kind == nil then
+		local loaded, Installer = pcall(require, "updater.engine.installer")
+		if not loaded or type(Installer) ~= "table" or type(Installer.resolve) ~= "function" then
+			Logger.error(LOG, "The installation kind is unknown: %s.", tostring(loaded and "no resolve" or Installer))
+			_install_kind = "unknown"
+		else
+			_install_kind = tostring(Installer.resolve(driver_root .. "/updater/engine/manager.lua").kind)
+		end
+	end
+	return _install_kind
+end
+
 --- The production collaborators.
 --- @param settings table Result of M.settings().
 --- @return table
@@ -499,6 +546,8 @@ local function default_deps(settings)
 					owner = REQUEST_OWNER,
 					https_only = true,
 					follow_redirects = true,
+					-- The catalogue names a missing network from the report below
+					failure_log_level = "info",
 				}
 				if is_index and ensure_dir(local_dir) then options.etag_save = etag_capture end
 				HttpClient.get(url, headers, options, function(result)
@@ -510,7 +559,8 @@ local function default_deps(settings)
 						end
 						FileSystem.delete(etag_capture)
 					end
-					callback(result.status, result.body, result.error, response_headers)
+					callback(result.status, result.body, result.error, response_headers,
+						result.ok ~= true and NetworkFailure.report(network_contract, result.failure_receipt, Logger, LOG, "registry") or nil)
 				end)
 			end,
 			sha256 = file_sha256(local_dir, settings.timeout_ms),
@@ -522,6 +572,20 @@ local function default_deps(settings)
 		write = write,
 		delete = FileSystem.delete,
 		exists = FileSystem.exists,
+		-- The entry names of a folder (the saved layout sources), nil and no
+		-- error when it does not exist yet, nil and why when it cannot be read.
+		list_names = function(dir)
+			local entries, message, code = require("core.fs.engine.native_directory").entries(dir)
+			if entries == nil then
+				if code == "ENOENT" then return nil, nil end
+				return nil, tostring(message or code)
+			end
+			local names = {}
+			for _, entry in ipairs(entries) do
+				if entry.kind == "file" then names[#names + 1] = entry.name end
+			end
+			return names, nil
+		end,
 		ensure_dir = ensure_dir,
 		run = ProcessRunner.run,
 		python = managed_python(),
@@ -529,6 +593,10 @@ local function default_deps(settings)
 		bundled_dir = M.bundled_dir(driver_root, settings, FileSystem.exists),
 		converter_data = M.converter_data_path(driver_root, FileSystem.exists),
 		installer = M.installer_path(driver_root, FileSystem.exists),
+		-- « Install for all users »: the system XKB installer and pkexec.
+		system_installer = SystemInstall.script_path(driver_root, FileSystem.exists),
+		has_program = function(name) return ShellRunner.has_command(name, true) end,
+		install_kind = install_kind(driver_root),
 		keycodes = Paths.shared("layouts/data/mac_keycodes.json"),
 		translate = I18n.get,
 		-- Ergopti Studio's built-in corpus texts, downloaded into the cache folder
@@ -547,17 +615,21 @@ local function default_deps(settings)
 			download = function(url, path, max_bytes, done)
 				-- A refused dispatch may also answer its callback: done runs once.
 				local answered = false
-				local function answer(ok, detail)
+				local function answer(ok, detail, report)
 					if answered then return end
 					answered = true
-					done(ok, detail)
+					done(ok, detail, report)
 				end
 				local dispatched = HttpClient.download(url, {}, path, { timeout_ms = settings.timeout_ms,
-					max_download_bytes = max_bytes, owner = REQUEST_OWNER, https_only = true }, function(result)
+					max_download_bytes = max_bytes, owner = REQUEST_OWNER, https_only = true,
+					-- The corpus reader names a missing network from the report below
+					failure_log_level = "info" }, function(result)
 					if type(result) == "table" and result.ok == true then
 						answer(true, nil)
 					else
-						answer(false, type(result) == "table" and tostring(result.error) or "the request failed")
+						local answered_result = type(result) == "table" and result or { error = "the request failed" }
+						answer(false, tostring(answered_result.error), NetworkFailure.report(network_contract,
+							answered_result.failure_receipt, Logger, LOG, "corpus text"))
 					end
 				end)
 				if dispatched ~= true then answer(false, "the download was not dispatched") end
@@ -586,6 +658,9 @@ function M.install_python(confirm, on_done)
 	assert(type(confirm) == "function" and type(on_done) == "function", "install_python needs a consent and a callback")
 	managed_python(confirm)(on_done)
 end
+
+-- Test seam: the production collaborators, with their native transport.
+M._default_deps = default_deps
 
 -- The entries shared with macOS; this module keeps its own install and select flows.
 local _entries = RegistryEntries.install(M, {
@@ -767,6 +842,10 @@ local function convert(deps, entry, layout_path, on_done, rows)
 		Logger.warn(LOG, "Layout '%s': %d dead-key sequence(s) collide; the first output of each is kept.",
 			entry.id, #result.conflicts)
 	end
+	if #result.unheld_states > 0 then
+		Logger.warn(LOG, "Layout '%s': %d dead key(s) type one character and do not hold their mode on Linux (%s).",
+			entry.id, #result.unheld_states, table.concat(result.unheld_states, ", "))
+	end
 	local out_dir = deps.local_dir .. entry.id .. "/"
 	for _, file in ipairs({
 		{ entry.id .. ".xkb", result.symbols_text },
@@ -830,6 +909,22 @@ function M.refresh(on_done, deps)
 	return _entries.refresh(on_done, deps, function() return current(epoch) end)
 end
 
+--- What the layout manager offers beside install and select
+--- (_shared/layouts/engine/manager_bridge.lua): « Install for all users » for
+--- the Ergopti layouts the system XKB installer knows, unless this
+--- installation cannot run it (SystemInstall.capability). « Use » (select)
+--- already adds a layout to the desktop's input sources (the installer's
+--- activate), so the separate add button is greyed with a reason that points
+--- to it.
+--- @param deps table|nil Resolved collaborators; nil when they are unusable.
+--- @return table { install_system, add_source }
+function M.capabilities(deps)
+	return {
+		install_system = SystemInstall.capability(type(deps) == "table" and deps.install_kind or nil),
+		add_source = { scope = "none", reason = "layout_manager.reason_add_source_linux" },
+	}
+end
+
 --- What the layout manager shows: the last catalogue, the installed layouts,
 --- the operation in flight and the layout this session last activated.
 --- @param deps table|nil
@@ -844,6 +939,7 @@ function M.snapshot(deps)
 		busy = _busy,
 		active = _active,
 		platform = PLATFORM,
+		capabilities = M.capabilities(resolved),
 	}
 	if not resolved then return snapshot end
 	deps = resolved
@@ -937,10 +1033,10 @@ function M.install(id, on_done, deps)
 		return false
 	end
 	if not acquire_slot(id, "install", on_done) then return false end
-	local function finish(ok, code_or_detail, detail)
+	local function finish(ok, code_or_detail, detail, network_kind)
 		if not current(epoch) then return end
 		_busy = nil
-		RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, true)
+		RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, true, network_kind)
 		if ok then on_done(true, code_or_detail) else on_done(false, code_or_detail, detail, user_message(deps, code_or_detail)) end
 	end
 	Logger.start(LOG, "Installing the '%s' layout…", id)
@@ -954,7 +1050,8 @@ function M.install(id, on_done, deps)
 	M.refresh(function(outcome)
 		if not current(epoch) then return end
 		if not outcome.index then
-			finish(false, M.FAILURE_DOWNLOAD, outcome.error and outcome.error.detail or "no registry index")
+			local problem = outcome.error or { detail = "no registry index" }
+			finish(false, M.FAILURE_DOWNLOAD, problem.detail, problem.kind)
 			return
 		end
 		local entry = Registry.find_entry(outcome.index, id)
@@ -976,10 +1073,10 @@ function M.install(id, on_done, deps)
 				return type(deps.bundled_dir) == "string" and deps.read(deps.bundled_dir .. rel) or nil
 			end,
 			transport = deps.transport,
-		}, function(ok, detail)
+		}, function(ok, detail, report)
 			if not current(epoch) then return end
 			if not ok then
-				finish(false, M.FAILURE_DOWNLOAD, detail)
+				finish(false, M.FAILURE_DOWNLOAD, detail, type(report) == "table" and report.kind or nil)
 				return
 			end
 			if entry.extension ~= nil then
@@ -1026,6 +1123,66 @@ function M.install(id, on_done, deps)
 			end)
 		end)
 	end, deps)
+	return true
+end
+
+--- Installs one Ergopti layout for all users through pkexec and the system
+--- XKB installer, then activates it in this session
+--- (layouts/engine/registry/system_install.lua). The per-user install is
+--- untouched and nothing is recorded: the layout lives in the system XKB tree.
+--- on_done(true, { method, version }) or on_done(false, failure_code, detail)
+--- runs once unless terminal shutdown cancels its delivery.
+--- @param id string Registry id, one of SystemInstall.LAYOUTS.
+--- @param on_done function
+--- @param deps table|nil
+--- @return boolean dispatched
+function M.install_system(id, on_done, deps)
+	if _stopping then return false end
+	local epoch, receive = _epoch, on_done
+	on_done = function(...) if current(epoch) and receive then return receive(...) end end
+	local resolved, deps_err = resolve_deps(deps)
+	if not resolved then
+		Logger.error(LOG, "The layout registry is unusable: %s.", tostring(deps_err))
+		on_done(false, M.FAILURE_SYSTEM_INSTALL, deps_err)
+		return false
+	end
+	deps = resolved
+	local spec = type(id) == "string" and SystemInstall.LAYOUTS[id] or nil
+	local capability = SystemInstall.capability(deps.install_kind)
+	if not spec or capability.scope ~= "listed" then
+		Logger.warn(LOG, "Refused to install '%s' for all users: this installation does not offer it.", tostring(id))
+		on_done(false, M.FAILURE_UNSUPPORTED, "'" .. tostring(id) .. "' cannot be installed for all users here")
+		return false
+	end
+	if not deps.system_installer then
+		on_done(false, M.FAILURE_HELPERS_MISSING, "the system XKB installer is not shipped with this driver")
+		return false
+	end
+	if not deps.has_program("pkexec") then
+		Logger.error(LOG, "Cannot install '%s' for all users: pkexec is not installed.", id)
+		on_done(false, M.FAILURE_PKEXEC_MISSING, "pkexec is not installed")
+		return false
+	end
+	if not acquire_slot(id, "install_system", on_done) then return false end
+	Logger.start(LOG, "Installing the '%s' layout for all users through pkexec…", id)
+	SystemInstall.run(deps, spec, {
+		python = M.FAILURE_PYTHON,
+		pkexec_missing = M.FAILURE_PKEXEC_MISSING,
+		auth_cancelled = M.FAILURE_AUTH_CANCELLED,
+		system_install = M.FAILURE_SYSTEM_INSTALL,
+	}, function(ok, report_or_code, detail)
+		if not current(epoch) then return end
+		_busy = nil
+		if ok then
+			Logger.success(LOG, "Installed the '%s' layout for all users (%s method, %s).", id,
+				report_or_code.method, report_or_code.version)
+			on_done(true, report_or_code)
+		else
+			Logger.error(LOG, "The '%s' layout was not installed for all users (%s): %s.", id,
+				tostring(report_or_code), tostring(detail))
+			on_done(false, report_or_code, detail)
+		end
+	end)
 	return true
 end
 
@@ -1406,7 +1563,7 @@ end
 -- ====================================
 -- ====================================
 
---- Installs the layout the user composed (docs/design/layout-composer.md) in the user
+--- Installs the layout the user composed (packages/layout/editor/docs/layout-composer.md) in the user
 --- XKB tree: no catalogue and no download, the caller built the entry from the
 --- compiled file. The converter reads the entry's hints from a one-layout
 --- index written next to the copy.

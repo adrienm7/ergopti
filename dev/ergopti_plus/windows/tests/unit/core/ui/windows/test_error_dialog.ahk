@@ -27,7 +27,7 @@ _TED_NativeWindowTitle() {
 		Locales := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locale_order.json", "UTF-8"))["order"]
 		AssertEqual(21, Locales.Length)
 		for Locale in Locales {
-			Strings := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\" . Locale . ".json", "UTF-8"))
+			Strings := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . Locale . ".json", "UTF-8")))
 			Label := Strings["common.error_title"]
 			_I18nCache := Map("common.error_title", Label), _I18nCacheLoaded := true
 			Window := _ErrorDialog_NewWindow()
@@ -67,9 +67,12 @@ _TED_Reset(Enabled := true) {
 }
 
 _TED_Restore() {
-	global _ED_TimerFn, _ED_Policy
+	global _ED_TimerFn, _ED_Policy, _ED_Busy, _ED_PendingRecord
 	_ED_TimerFn := SetTimer
 	_ED_Policy := 0
+	; The captured timer never runs, so the window it announced stays pending.
+	_ED_Busy := false
+	_ED_PendingRecord := 0
 }
 
 _TED_LoggerReachesTheWindowWithTheTemplate() {
@@ -118,6 +121,36 @@ _TED_UntickedKeepsQuiet() {
 	} finally _TED_Restore()
 }
 Test("error window: nothing opens while the setting is unticked (error-dialog-windows)", _TED_UntickedKeepsQuiet)
+
+; A stall was logged as an error while a reload asked its gates: the window opened inside
+; the driver that ended, and the reload took 11 s (hosted Windows, 2026-12-23).
+_TED_WaitsForTheReload() {
+	global _TED_Timers, _ED_Busy, _ReloadTerminalHandoff, _DriverBootPhase, _DriverStartupSmokeDir, ED_BOOT_RETRY_MS
+	SavedHandoff := _ReloadTerminalHandoff
+	HadPhase := IsSet(_DriverBootPhase), SavedPhase := HadPhase ? _DriverBootPhase : ""
+	HadSmoke := IsSet(_DriverStartupSmokeDir), SavedSmoke := HadSmoke ? _DriverStartupSmokeDir : ""
+	_TED_Reset()
+	try {
+		_DriverBootPhase := "ready"
+		_DriverStartupSmokeDir := "error-dialog-reload-test"
+		ErrorDialog_OnError("stall", "Held", "Held", "t")
+		_ReloadTerminalHandoff := Map("state", "pending")
+		_TED_Timers[1]["fn"].Call()
+		AssertTrue(_ED_Busy, "the error keeps its window while the reload is decided")
+		AssertEqual(2, _TED_Timers.Length, "which looks again later")
+		AssertEqual(-ED_BOOT_RETRY_MS, _TED_Timers[2]["period"])
+		_ReloadTerminalHandoff := 0
+		_TED_Timers[2]["fn"].Call()
+		AssertFalse(_ED_Busy, "a refused reload lets it reach the presentation")
+		AssertEqual(2, _TED_Timers.Length)
+	} finally {
+		_ReloadTerminalHandoff := SavedHandoff
+		_DriverBootPhase := HadPhase ? SavedPhase : unset
+		_DriverStartupSmokeDir := HadSmoke ? SavedSmoke : unset
+		_TED_Restore()
+	}
+}
+Test("error window: none opens inside a reload (error-window-in-a-reload)", _TED_WaitsForTheReload)
 
 _TED_DisablingCancelsPending() {
 	global _TED_Timers, _ED_Busy, _DriverBootPhase, _DriverStartupSmokeDir, ConfigurationFile
@@ -212,7 +245,7 @@ _TED_ActionsUseTheHostsReport() {
 	try {
 		Performed := []
 		Perform := (Action, Paths, Config, Unused, Snapshot) => (Performed.Push(Map("action", Action, "paths", Paths, "snapshot", Snapshot)), Map("ok", true))
-		Report := Map("text", "# ErgoptiPlus diagnostics`n", "fields", Map("title", "Mod: boom"))
+		Report := Map("text", "# Ergoptia diagnostics`n", "fields", Map("title", "Mod: boom"))
 		Snapshot := _TED_SharingSnapshot()
 		Config := HealthCheck_Config()
 		Shared := HealthCheck_ShareDocument(Snapshot, Config["schema"])

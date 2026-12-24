@@ -10,9 +10,11 @@
 		"ai_offer",
 		"already_current",
 		"already_running",
+		"alternatives_without_template",
 		"ambiguous",
 		"ambiguous-legacy-owner",
 		"ambiguous-section-owner",
+		"ambiguous_number",
 		"any_key_devices",
 		"app_not_allowed",
 		"application_exit",
@@ -25,18 +27,23 @@
 		"backend_not_ready",
 		"backup",
 		"backup_exists",
+		"bad_alternatives",
 		"bad_argument",
 		"bad_asset",
+		"bad_base64",
 		"bad_condition",
 		"bad_deadline",
 		"bad_duration",
 		"bad_expression",
 		"bad_image",
 		"bad_key",
+		"bad_number",
+		"bad_pick",
 		"bad_regex",
 		"bad_type",
 		"bad_url",
 		"below_minimum",
+		"bottom_dock",
 		"buffer_flush_failed",
 		"builtin-unavailable",
 		"busy",
@@ -58,6 +65,7 @@
 		"catalogue_limit",
 		"catch_up",
 		"character_collision",
+		"check-mismatch",
 		"checked-xi-connection-refused",
 		"checked-xi-poll-unresolved",
 		"checked-xi-reply-refused",
@@ -73,6 +81,7 @@
 		"complete",
 		"completion",
 		"compose_conflicts",
+		"concealed",
 		"connector_automation_refused",
 		"connector_exit_failed",
 		"connector_input_not_written",
@@ -90,6 +99,8 @@
 		"cooldown",
 		"counter_unavailable",
 		"cursor_not_last",
+		"damaged",
+		"decrypt-failed",
 		"destination_changed",
 		"destination_is_folder",
 		"detector_unavailable",
@@ -106,12 +117,14 @@
 		"empty",
 		"empty-scope",
 		"empty_body",
+		"empty_category",
 		"empty_context",
 		"empty_selection",
 		"empty_tag",
 		"empty_value",
 		"end_of_ladder",
 		"error",
+		"exists",
 		"expanded",
 		"expired",
 		"explicit_assignment",
@@ -135,7 +148,25 @@
 		"incomplete-scalar",
 		"inhibited",
 		"initialised",
+		"install_activation_failed",
+		"install_busy",
+		"install_cancelled",
+		"install_cleanup_pending",
+		"install_driver_failed",
+		"install_failed",
+		"install_launcher_changed",
+		"install_launcher_identity",
+		"install_launcher_location",
+		"install_launcher_signature",
+		"install_launcher_translocated",
+		"install_launcher_unavailable",
+		"install_launcher_unsigned",
+		"install_not_admitted",
+		"install_not_offered",
+		"install_refused",
 		"install_root",
+		"install_unanswered",
+		"install_unconfirmed",
 		"interrupted",
 		"invalid",
 		"invalid-category",
@@ -152,6 +183,7 @@
 		"invalid_diagnostic_model",
 		"invalid_idle_timeout",
 		"invalid_key",
+		"invalid_key_kinds",
 		"invalid_label",
 		"invalid_list",
 		"invalid_namespace",
@@ -165,19 +197,30 @@
 		"invalid_state",
 		"invalid_states",
 		"invalid_terminators",
+		"journal-unreadable",
 		"journal_failed",
 		"journal_no_progress",
 		"journal_unavailable",
+		"key-mismatch",
 		"key_chord_not_in_keylayout",
 		"key_collision",
 		"known_word",
 		"launcher_unavailable",
 		"layout-refresh-pending",
+		"layout_manager.reason_add_source_linux",
+		"layout_manager.reason_add_source_windows",
+		"layout_manager.reason_system_install_linux",
+		"layout_manager.reason_system_install_linux_sandbox",
+		"layout_manager.reason_system_install_macos",
+		"layout_manager.reason_system_install_windows",
+		"ledger-owned",
 		"legacy-removal-raised",
 		"legacy_keeps_destination",
 		"lifecycle",
 		"linked-directory",
 		"list_failed",
+		"locked",
+		"mac-mismatch",
 		"malformed",
 		"malformed-source",
 		"malformed_json",
@@ -204,6 +247,7 @@
 		"native_observation_error",
 		"native_refused",
 		"navigation",
+		"needs-recovery",
 		"needs_collector",
 		"nesting_too_deep",
 		"never",
@@ -230,10 +274,13 @@
 		"no_teardown",
 		"noop",
 		"noop_final",
+		"not-a-transfer",
+		"not-envelope",
 		"not-initialized",
 		"not_a_word",
 		"not_a_word_end",
 		"not_allowed",
+		"not_compiled",
 		"not_deployed",
 		"not_finite",
 		"not_found",
@@ -245,6 +292,8 @@
 		"not_supported",
 		"not_swept",
 		"not_url",
+		"not_whole_output",
+		"number_out_of_range",
 		"observer_failed",
 		"ocr_engine_missing",
 		"ocr_failed",
@@ -266,6 +315,7 @@
 		"owned-runtime-not-admitted",
 		"owned_runtime_not_ready",
 		"owner_stop",
+		"parent_unavailable",
 		"parse_failed",
 		"password_field",
 		"paused",
@@ -320,6 +370,7 @@
 		"release_failed",
 		"remove_failed",
 		"rename_failed",
+		"repair_pending",
 		"resident_generations_observed",
 		"resident_observation_error",
 		"resident_owner_unavailable",
@@ -354,10 +405,13 @@
 		"source_changed",
 		"source_unavailable",
 		"sql_append_debt",
+		"sql_append_in_progress",
 		"sql_conversion_failed",
 		"sql_failed",
 		"sqlite_exit_receipt_invalid",
 		"sqlite_exit_receipt_missing",
+		"stage-not-verified",
+		"stage-unreadable",
 		"stale",
 		"stale-binding",
 		"stale_identity",
@@ -370,6 +424,8 @@
 		"state_failed",
 		"step_failed",
 		"stopped",
+		"store-corrupt",
+		"store-failed",
 		"string",
 		"suspended",
 		"suspended-or-canceled",
@@ -414,9 +470,12 @@
 		"unknown",
 		"unknown-category",
 		"unknown-end-key",
+		"unknown-format",
+		"unknown-key",
 		"unknown-rule-field",
 		"unknown-source",
 		"unknown_filter",
+		"unknown_key_kind",
 		"unknown_native_arch",
 		"unknown_pointer_kind",
 		"unknown_step",
@@ -432,6 +491,7 @@
 		"unsupported",
 		"unsupported_json_root",
 		"unsupported_key",
+		"unsupported_language",
 		"unsupported_shape",
 		"updater_appimage_owned",
 		"updater_flatpak_owned",
@@ -450,7 +510,10 @@
 		"wrap_mutation_cancelled",
 		"wrap_mutation_failed",
 		"write",
+		"write-failed",
+		"write-not-verified",
 		"written",
+		"wrong-code",
 		"wrong_type",
 		"xkb_conversion_failed",
 		"xkb_level5_plan",
@@ -508,12 +571,15 @@
 		"exiting",
 		"failed",
 		"fencing",
+		"fired",
 		"firing",
 		"fresh",
+		"gap",
 		"group",
 		"guided",
 		"handed_off",
 		"handing_off",
+		"holding",
 		"hotpath.hotstring.expand",
 		"hotpath.hotstring.match",
 		"hotpath.input.char",
@@ -592,6 +658,7 @@
 		"settled",
 		"snapshot",
 		"source",
+		"spent",
 		"staging",
 		"starting",
 		"stopping",
@@ -607,6 +674,7 @@
 		"unregistering",
 		"up",
 		"up_to_date",
+		"vault",
 		"waiting",
 		"writer"
 	],
@@ -665,19 +733,19 @@
 	],
 	"evidence_record_formatters": [
 		{
-			"file": "static/ergopti_plus/_shared/diagnostics/engine/field_check/report.lua",
+			"file": "apps/ergoptia/src/_shared/diagnostics/engine/field_check/report.lua",
 			"function": "M.format_log_line"
 		},
 		{
-			"file": "static/ergopti_plus/windows/diagnostics/engine/field_run/input_probe.ahk",
+			"file": "apps/ergoptia/src/windows/diagnostics/engine/field_run/input_probe.ahk",
 			"function": "InputProbe_RowRecord"
 		},
 		{
-			"file": "static/ergopti_plus/windows/diagnostics/engine/field_run/input_probe.ahk",
+			"file": "apps/ergoptia/src/windows/diagnostics/engine/field_run/input_probe.ahk",
 			"function": "InputProbe_HookRecord"
 		},
 		{
-			"file": "static/ergopti_plus/windows/layouts/ui/layout_manager/composer_check.ahk",
+			"file": "apps/ergoptia/src/windows/layouts/ui/layout_manager/composer_check.ahk",
 			"function": "ComposerCheck_LogLine"
 		}
 	],
@@ -717,6 +785,78 @@
 		"connector_shortcuts_not_started": {
 			"kind": "reason",
 			"description": "The Shortcuts command line did not start."
+		},
+		"install_activation_failed": {
+			"kind": "reason",
+			"description": "The installed owned runtime could not be activated."
+		},
+		"install_busy": {
+			"kind": "reason",
+			"description": "A live helper still holds the journal of another install, so nothing was stopped or removed."
+		},
+		"install_cancelled": {
+			"kind": "reason",
+			"description": "The user cancelled the owned runtime install."
+		},
+		"install_cleanup_pending": {
+			"kind": "reason",
+			"description": "The owned runtime install published its files but left a service cleanup for a retry."
+		},
+		"install_driver_failed": {
+			"kind": "reason",
+			"description": "The virtual keyboard driver package could not be downloaded, verified or installed."
+		},
+		"install_failed": {
+			"kind": "reason",
+			"description": "The owned runtime install helper failed."
+		},
+		"install_launcher_changed": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: the launcher changed while it ran."
+		},
+		"install_launcher_identity": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: its identity does not match the expected one."
+		},
+		"install_launcher_location": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: it does not run from its expected location."
+		},
+		"install_launcher_signature": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: its signature or requirement could not be verified."
+		},
+		"install_launcher_translocated": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: macOS runs it translocated."
+		},
+		"install_launcher_unavailable": {
+			"kind": "reason",
+			"description": "The owned runtime install found no launcher to run its helper."
+		},
+		"install_launcher_unsigned": {
+			"kind": "reason",
+			"description": "The launcher refused to vouch for the install helper: the launcher is not signed."
+		},
+		"install_not_admitted": {
+			"kind": "reason",
+			"description": "The helper published the owned runtime, but the readmitted owner still refuses it."
+		},
+		"install_not_offered": {
+			"kind": "reason",
+			"description": "The install facade refused to start: the owned runtime is not blocked by a missing install."
+		},
+		"install_refused": {
+			"kind": "reason",
+			"description": "The administrator refused the owned runtime install."
+		},
+		"install_unanswered": {
+			"kind": "reason",
+			"description": "The owned runtime install helper gave no answer before its deadline."
+		},
+		"install_unconfirmed": {
+			"kind": "reason",
+			"description": "The readmitted owner of the owned runtime reached no verdict before its ready deadline."
 		},
 		"ollama_external_runtime_manual": {
 			"kind": "reason",
@@ -781,6 +921,10 @@
 		"programmable_publication_stale": {
 			"kind": "reason",
 			"description": "A programmable hotstring publication was replaced before its output finished."
+		},
+		"repair_pending": {
+			"kind": "reason",
+			"description": "The owned runtime repair restarted part of the services and left the rest for a retry."
 		},
 		"replacement_key_down": {
 			"kind": "phase",

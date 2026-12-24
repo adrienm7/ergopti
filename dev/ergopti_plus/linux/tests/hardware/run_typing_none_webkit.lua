@@ -35,6 +35,8 @@ if not ok_webkit then
 end
 local Gtk = lgi.require("Gtk", "3.0")
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local profile = assert(uv.fs_mkdtemp("/tmp/ergopti-typing-none-XXXXXX"))
 for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
@@ -46,8 +48,10 @@ print("OWNED_PROFILE " .. profile)
 local J=require('core.text.engine.json'); local K=require('metrics.engine.keystats'); local W=require('metrics.engine.journal.sqlite_writer')
 -- Flushes are asynchronous owned SQLite batches; wait for their physical ACK.
 local Drain=require('tests.support.core.sqlite_flush_native')
-local root=assert(os.getenv('XDG_CONFIG_HOME')); assert(uv.fs_mkdir(root..'/ergopti',448))
-local config=assert(io.open(root..'/ergopti/config.toml','w')); assert(config:write('[metrics]\nenabled = true\n') and config:close())
+-- The application's XDG folder, as the driver resolves it.
+local app_folder=require('core.fs.engine.app_dirs').linux.folder_name
+local root=assert(os.getenv('XDG_CONFIG_HOME')); assert(uv.fs_mkdir(root..'/'..app_folder,448))
+local config=assert(io.open(root..'/'..app_folder..'/config.toml','w')); assert(config:write('[metrics]\nenabled = true\n') and config:close())
 K.init({sqlite_path=root..'/metrics.sqlite',log_dir=root..'/logs'}); assert(K.is_enabled() and W.is_available())
 K.record_synthetic_output('Editor','zz','llm',1000); Drain.flush(K)
 assert(W.register_device('owned-webkit','owned-webkit','linux','',''))
@@ -65,9 +69,9 @@ assert(Manager.show('metrics_typing','en')); local view=assert(Manager.webview_f
 local function pump() while Gtk.events_pending() do Gtk.main_iteration_do(false) end; uv.run('nowait'); uv.sleep(40) end
 local function eval(code)
  local value,done; view:run_javascript(code,nil,function(_,result) local ok,x=pcall(function() return view:run_javascript_finish(result):get_js_value():to_string() end); value=ok and x or nil; done=true end,nil)
- local end_at=uv.hrtime()+10e9; repeat pump() until done or uv.hrtime()>end_at; assert(done and value,'real JS evaluation deadline/error'); return value
+ local end_at=uv.hrtime()+60e9; repeat pump() until done or uv.hrtime()>end_at; assert(done and value,'real JS evaluation deadline/error'); return value
 end
-local function wait(code) local end_at=uv.hrtime()+15e9; repeat local v=eval(code); if v=='true' then return true end; pump() until uv.hrtime()>end_at; return false end
+local function wait(code) local end_at=uv.hrtime()+60e9; repeat local v=eval(code); if v=='true' then return true end; pump() until uv.hrtime()>end_at; return false end
 assert(wait("String(document.readyState==='complete' && !!window.metrics_manifest && app_state.available_apps.includes('Editor'))"),'actual ready/native manifest deadline')
 print('ACTUAL_SOURCE_GUARD '..eval("typeof matches_typing_app_selection"))
 check('actual page and canonical selection buttons loaded',function() assert(eval("String(window.__ergopti_host_capabilities.document_bridge===true && !!document.querySelector('[onclick=\"deselect_all_apps()\"]') && !!document.querySelector('[onclick=\"select_all_apps()\"]'))")=='true') end)
@@ -76,6 +80,8 @@ eval("document.getElementById('date_start').value='1999-12-31'; document.getElem
 assert(wait("String(!app_state.loading_data && app_state.data.c.h?.count===7 && app_state.data.c.z?.count===2)"),'actual ALL range bridge deadline')
 check('actual known historical and flushed software rendering',function() assert(eval("String(app_state.data.c.h.count===7 && app_state.data.c.z.count===2)")=='true') end)
 -- BEGIN rendered-table positive control.
+-- The table is in a view of its own, drawn only once it is on screen.
+eval("document.querySelector('button[data-view=\"tables\"]').click(); 'clicked'")
 local all_h_row_visible = wait([[
 String((() => {
 	const body = document.getElementById('metrics_table_body');
@@ -115,6 +121,6 @@ eval("document.querySelector('[onclick=\"open_app_modal()\"]').click(); document
 -- so the restored ALL shows its live count again, as the initial prefetch did.
 check('actual ALL restore preserves literal counts',function() assert(eval("String(app_state.data.c.h.count===7 && app_state.data.c.u?.count===3 && app_state.data.c.z.count===2)")=='true') end)
 check('actual retained query renders healthy counts',function() assert(eval("apply_local_filters(); apply_local_filters(); String(app_state.data.c.h.count===7 && app_state.data.c.u?.count===3 && typingFilterPerformance.hits>0)")=='true') end)
-assert(checks==9,'renderer subject floor9'); W.close_db()
+assert(checks==9,'renderer subject floor9'); require("tests.support.core.sqlite_flush_native").close(W)
 local file=assert(io.open(os.getenv('ERGOPTI_NATIVE_WEBVIEW_RECEIPT') or (profile .. '/receipt.json'),'w')); assert(file:write(J.encode({checks=checks,passed=checks-failed,failed=failed})) and file:close())
 print(string.format('Native virtual WebKit: %d checks, %d failures',checks,failed)); os.exit(failed==0 and 0 or 1)

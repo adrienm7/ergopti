@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerReadOnlyBundleTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerReadOnlyBundleTests.swift
 //
 // Executes the shipped post-wizard admission against an actual read-only volume.
 // The helper is fixture-owned and prints a marker; no application is cloned.
@@ -17,8 +17,8 @@ final class NativeAppClonerReadOnlyBundleTests: XCTestCase {
 
 	private static var payloadURL: URL {
 		var root = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { root.deleteLastPathComponent() }
-		return root.appendingPathComponent("static/ergopti_plus")
+		for _ in 0..<8 { root.deleteLastPathComponent() }
+		return root.appendingPathComponent("apps/ergoptia/src")
 	}
 
 	private struct NativeResult {

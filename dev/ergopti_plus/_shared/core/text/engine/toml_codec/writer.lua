@@ -383,7 +383,7 @@ local TOKEN_CANONICAL = {
 local function esc(s, template)
 	if type(s) ~= "string" then s = tostring(s or "") end
 
-	-- A template's braces are its own grammar (docs/design/hotstring-templates.md):
+	-- A template's braces are its own grammar (packages/features/hotstrings/docs/hotstring-templates.md):
 	-- its tokens are lowercase ({enter}, {tab}, {key:left}), so the command
 	-- aliases below would rename {enter} to {Enter}, an unknown variable that
 	-- refuses the entry. A raw line break or tab gets the template's own token.
@@ -699,6 +699,11 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 						-- The opt-in output template; written only when set, so every
 						-- entry without it keeps the exact bytes it had before.
 						if e.template == true then line = line .. ", template = true" end
+						-- An entry the user turned off; written only when off.
+						if e.enabled == false then line = line .. ", enabled = false" end
+						for _, field in ipairs({ "alternatives", "pick" }) do
+							if e[field] ~= nil then line = line .. ", " .. field .. " = " .. Codec.encode_value(e[field]) end
+						end
 						-- Individual collision-priority override — written only when
 						-- set so entries that inherit the source default stay free
 						-- of the key (matches the AHK editor's on-disk format).

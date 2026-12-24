@@ -228,11 +228,8 @@ _USTX_TerminationRefusalRetainsExactSwapProcessHandle() {
 	CleanupHandle := 0
 	ProcessId := 0
 	try {
-		PowerShell := A_WinDir
-			. "\System32\WindowsPowerShell\v1.0\powershell.exe"
-		Run('"' . PowerShell . '" -NoProfile -NonInteractive '
-			. '-Command "Start-Sleep -Seconds 30"', , "Hide", &ProcessId)
-		AssertEqual(ProcessId, ProcessWait(ProcessId, 2),
+		Run(TestIdleChildCommand(), , "Hide", &ProcessId)
+		AssertEqual(ProcessId, ProcessWait(ProcessId, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000),
 			"the exact swap-cleanup fixture process must be alive")
 		CleanupHandle := DllCall("Kernel32\OpenProcess", "UInt",
 			UPDATER_SWAP_SYNCHRONIZE | USTX_PROCESS_TERMINATE,
@@ -260,7 +257,7 @@ _USTX_TerminationRefusalRetainsExactSwapProcessHandle() {
 
 		Assert(DllCall("Kernel32\TerminateProcess", "Ptr", CleanupHandle,
 			"UInt", 1, "Int"), "fixture cleanup must terminate the exact child")
-		AssertEqual(0, PLC_WaitHandle(CleanupHandle, 5000))
+		AssertEqual(0, PLC_WaitHandle(CleanupHandle, TEST_NATIVE_SETTLE_TIMEOUT_MS))
 		_UpdaterSwapCleanupRetryTimer := 0
 		AssertTrue(_Updater_RetrySwapCleanupDebt(),
 			"an exited child must make retained cleanup retryable")
@@ -270,7 +267,7 @@ _USTX_TerminationRefusalRetainsExactSwapProcessHandle() {
 			if PLC_WaitHandle(CleanupHandle, 0) != 0
 				try DllCall("Kernel32\TerminateProcess", "Ptr", CleanupHandle,
 					"UInt", 1, "Int")
-			try PLC_WaitHandle(CleanupHandle, 5000)
+			try PLC_WaitHandle(CleanupHandle, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 		}
 		for _, Record in _UpdaterSwapCleanupDebt {
 			Handle := Record.Get("handle", 0)

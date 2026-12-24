@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/core/network/adapters/test_http_not_modified_answer.lua
+--- apps/ergoptia/src/linux/tests/unit/core/network/adapters/test_http_not_modified_answer.lua
 
 --- A 304 is the answer a conditional request asks for. The field report of
 --- 2026-11-25 showed « HTTP request failed: HTTP 304. » in the error window each

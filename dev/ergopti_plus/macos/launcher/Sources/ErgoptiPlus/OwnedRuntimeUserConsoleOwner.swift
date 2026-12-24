@@ -15,7 +15,7 @@ final class OwnedRuntimeUserConsoleOwner {
 	private static var active: [ObjectIdentifier: OwnedRuntimeUserConsoleOwner] = [:]
 	private let peer: OwnedRuntimeInstalledPeerOwner, image: OwnedRuntimeInstalledPeerOwner.ConsoleImageLease
 	private let lock = NSRecursiveLock()
-	private let worker = DispatchQueue(label: "com.ergoptiplus.runtime.console-owner")
+	private let worker = DispatchQueue(label: Identifiers.ServiceLabels.macosCore + ".console-owner")
 	private var phase: Phase = .pinned, primary: Failure?, stopRequested = false, debtRetained = false
 	private var birth: ergopti_owned_program_observation?
 	private var programDebt: OpaquePointer?

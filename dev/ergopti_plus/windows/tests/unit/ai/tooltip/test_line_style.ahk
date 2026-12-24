@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/tooltip/test_line_style.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/tooltip/test_line_style.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — what a prediction line reads on Windows (llm-line-style)

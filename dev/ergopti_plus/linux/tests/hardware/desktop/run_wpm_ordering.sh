@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/desktop/run_wpm_ordering.sh
+# apps/ergoptia/src/linux/tests/hardware/desktop/run_wpm_ordering.sh
 #
 # Container proof of TODO « WPM » on Linux: tests/hardware/desktop/wpm_ordering_live.lua
 # on an owned Xvfb display with openbox (a real window manager, so a drag

@@ -59,7 +59,7 @@ end
 local function fixture(days)
 	local dir = os.tmpname()
 	os.remove(dir)
-	assert(Shell.run("mkdir -p " .. Shell.quote(dir .. "/Ergoptia_folder.log")))
+	assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(dir .. "/Ergoptia_folder.log")))
 	local old, recent = (days + 1) * DAY + 3600, (days + 1) * DAY - 3600
 	local files = {
 		["Ergoptia_2000-01-01.log"] = old, ["Ergoptia_errors_2000-01-01.log"] = old,
@@ -99,7 +99,7 @@ local function find_selection(dir, days)
 	for _, name in ipairs(require("core.fs.engine.app_dirs").files.retired_topical_logs) do topical[name] = true end
 	-- The retired topical names keep the prefix of their time (ErgoptiPlus_).
 	for _, prefix in ipairs({ "Ergoptia_", "Ergoptia_errors_", "ErgoptiPlus_" }) do
-		local pipe = assert(io.popen(string.format("find %s -maxdepth 1 -type f -name %s -mtime +%d -print0",
+		local pipe = assert(io.popen(string.format("/usr/bin/find %s -maxdepth 1 -type f -name %s -mtime +%d -print0",
 			Shell.quote(dir), Shell.quote(prefix .. "*.log"), days)))
 		for path in pipe:read("*a"):gmatch("([^%z]+)%z") do
 			local name = path:sub(#dir + 2)
@@ -137,12 +137,12 @@ end
 helpers.describe("log retention purge deletes aged generated files", function()
 	helpers.it("uses local calendar days through both New York DST changes", function()
 		if ON_WINDOWS then return end
-		local root = os.tmpname(); os.remove(root); assert(Shell.run("mkdir -p " .. Shell.quote(root)))
+		local root = os.tmpname(); os.remove(root); assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(root)))
 		local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_logger_dst_retention.lua"
 		local command = "TZ=America/New_York " .. Shell.quote(assert(arg and arg[-1])) .. " "
 			.. Shell.quote(fixture) .. " " .. Shell.quote(root)
 		local result = os.execute(command)
-		assert(Shell.run("rm -rf -- " .. Shell.quote(root)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(root)))
 		helpers.assert_true(result == true or result == 0, "native DST retention fixture must pass")
 	end)
 	helpers.it("keeps the cutoff calendar day and rejects invalid dated names", function()
@@ -153,7 +153,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 		local cutoff = os.time(calendar)
 		calendar = os.date("*t", cutoff); calendar.day = calendar.day - 1; calendar.isdst = nil
 		local older = os.time(calendar)
-		local dir = os.tmpname(); os.remove(dir); assert(Shell.run("mkdir -p " .. Shell.quote(dir)))
+		local dir = os.tmpname(); os.remove(dir); assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(dir)))
 		local function put(name)
 			local path = dir .. "/" .. name; local f = assert(io.open(path, "wb")); assert(f:write("marker")); assert(f:close())
 			return path
@@ -168,12 +168,12 @@ helpers.describe("log retention purge deletes aged generated files", function()
 			f = assert(io.open(invalid, "rb")); assert(f:close())
 			helpers.assert_nil(io.open(expired, "rb"))
 		end)
-		Sink.uninstall(logger); assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		Sink.uninstall(logger); assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		if not ok then error(err, 0) end
 	end)
 	helpers.it("uses the daily filename date despite contrary native modification times", function()
 		if ON_WINDOWS then return end
-		local dir = os.tmpname(); os.remove(dir); assert(Shell.run("mkdir -p " .. Shell.quote(dir)))
+		local dir = os.tmpname(); os.remove(dir); assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(dir)))
 		local future, old = dir .. "/Ergoptia_2099-01-01.log", dir .. "/Ergoptia_2000-01-01.log"
 		for _, path in ipairs({ future, old }) do local f = assert(io.open(path, "wb")); assert(f:write("marker")); assert(f:close()) end
 		aged(future, 400 * DAY)
@@ -183,7 +183,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 			local f = assert(io.open(future, "rb")); helpers.assert_eq(f:read("*a"), "marker"); assert(f:close())
 			helpers.assert_nil(io.open(old, "rb"))
 		end)
-		Sink.uninstall(logger); assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		Sink.uninstall(logger); assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		if not ok then error(err, 0) end
 	end)
 	helpers.it("keeps foreign prefix-matching files during real installation", function()
@@ -201,7 +201,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 			helpers.assert_nil(io.open(dir .. "/ErgoptiPlus_hotstrings.log", "rb"))
 		end)
 		Sink.uninstall(logger)
-		assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		if not ok then error(err, 0) end
 	end)
 
@@ -211,7 +211,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 		if ON_WINDOWS then return end
 		local dir = os.tmpname()
 		os.remove(dir)
-		assert(Shell.run("mkdir -p " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(dir)))
 		local now = os.date("*t")
 		local since_midnight = now.hour * 3600 + now.min * 60 + now.sec
 		local stale, fresh = dir .. "/ErgoptiPlus_hotstrings.log", dir .. "/ErgoptiPlus_gestures.log"
@@ -226,7 +226,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 			helpers.assert_nil(io.open(fresh, "rb"), "today's retired topical file must be removed too")
 		end)
 		Sink.uninstall(logger)
-		assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		if not ok then error(err, 0) end
 	end)
 
@@ -241,7 +241,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 		helpers.assert_true(("|" .. listed .. "|"):find("|ErgoptiPlus_errors_|", 1, true) ~= nil, "the 1.1.x errors prefix stays retired")
 		local dir = os.tmpname()
 		os.remove(dir)
-		assert(Shell.run("mkdir -p " .. Shell.quote(dir .. "/ErgoptiPlus_2026-01-03.log")))
+		assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(dir .. "/ErgoptiPlus_2026-01-03.log")))
 		local today = os.date("%Y-%m-%d")
 		local old = { "ErgoptiPlus_" .. today .. ".log", "ErgoptiPlus_errors_" .. today .. ".log", "ErgoptiPlus_2026-01-02.log" }
 		for _, name in ipairs(old) do
@@ -260,7 +260,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 			local current = assert(io.open(dir .. "/Ergoptia_" .. today .. ".log", "rb")); assert(current:close())
 		end)
 		Sink.uninstall(logger)
-		assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		if not ok then error(err, 0) end
 	end)
 
@@ -280,7 +280,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 				helpers.assert_eq(Sink.install(logger, { log_dir = dir, redaction_context = IDENTITY }), true)
 			end)
 			for _, command in ipairs(commands) do
-				helpers.assert_true(command:match("^mkdir %-p ") ~= nil, "install forks only its folder creation: " .. command)
+				helpers.assert_true(command:match("^" .. helpers.program("mkdir") .. " %-p ") ~= nil, "install forks only its folder creation: " .. command)
 			end
 			local expected = {}
 			for _, name in ipairs(before) do if not expected_deleted[name] then expected[#expected + 1] = name end end
@@ -295,7 +295,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 			helpers.assert_eq(names(dir), expected)
 		end)
 		Sink.uninstall(logger)
-		assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		if not ok then error(err, 0) end
 	end)
 
@@ -304,7 +304,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 		local days = require("core.timing.engine.timings").count("logger", "retention_days")
 		local dir = os.tmpname()
 		os.remove(dir)
-		assert(Shell.run("mkdir -p " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(dir)))
 		local Sink = helpers.load_module("core.logger.engine.sink")
 		local logger = fake_logger()
 		local stdout, date = io.stdout, os.date
@@ -326,7 +326,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 		end)
 		os.date, io.stdout = date, stdout
 		Sink.uninstall(logger)
-		assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		if not ok then error(err, 0) end
 	end)
 end)
@@ -344,7 +344,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 	helpers.it("linux-log-purge-delete-error: an exceptional delete cannot prevent sink installation", function()
 		local dir = os.tmpname()
 		os.remove(dir)
-		assert(Shell.run("mkdir -p " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(dir)))
 		local previous = package.loaded["core.fs.engine.native_directory"]
 		local real = require("core.fs.engine.native_directory")
 		package.loaded["core.fs.engine.native_directory"] = {
@@ -364,7 +364,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 		io.stderr, os.remove = stderr, original_remove
 		Sink.uninstall(logger)
 		helpers.load_module("core.logger.engine.sink")
-		assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		helpers.assert_true(ok and result == true, "delete failure must not prevent logging")
 		helpers.assert_eq(#reported, 1)
 		helpers.assert_true(reported[1]:find("retention purge could not delete", 1, true) ~= nil)
@@ -372,7 +372,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 	helpers.it("linux-log-purge-stat-error: a native metadata exception cannot prevent sink installation", function()
 		local dir = os.tmpname()
 		os.remove(dir)
-		assert(Shell.run("mkdir -p " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(dir)))
 		local previous = package.loaded["core.fs.engine.native_directory"]
 		local real = require("core.fs.engine.native_directory")
 		package.loaded["core.fs.engine.native_directory"] = {
@@ -388,7 +388,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 		io.stderr = stderr
 		Sink.uninstall(logger)
 		helpers.load_module("core.logger.engine.sink")
-		assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		helpers.assert_true(ok and result == true, "metadata failure must not prevent logging")
 		helpers.assert_eq(#reported, 1)
 		helpers.assert_true(reported[1]:find("retention purge could not inspect", 1, true) ~= nil)
@@ -396,7 +396,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 	helpers.it("writes one redacted stderr line when the folder cannot be listed", function()
 		local dir = os.tmpname()
 		os.remove(dir)
-		assert(Shell.run("mkdir -p " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(dir)))
 		local uv = require("luv")
 		local refusing = setmetatable({
 			fs_opendir = function() return nil, "EIO: i/o error", "EIO" end,
@@ -417,7 +417,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 		io.stderr = stderr
 		Sink.uninstall(logger)
 		helpers.load_module("core.logger.engine.sink")
-		assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		if not ok then error(err, 0) end
 		helpers.assert_eq(#reported, 1)
 		helpers.assert_true(reported[1]:find("retention purge could not list", 1, true) ~= nil
@@ -429,7 +429,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 	helpers.it("reports a runtime without the native directory backend and still installs", function()
 		local dir = os.tmpname()
 		os.remove(dir)
-		assert(Shell.run("mkdir -p " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("mkdir") .. " -p " .. Shell.quote(dir)))
 		local previous = package.loaded["core.fs.engine.native_directory"]
 		local Walker = helpers.load_module_with_dependency("core.fs.engine.native_directory", "luv", false)
 		package.loaded["core.fs.engine.native_directory"] = Walker
@@ -446,7 +446,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 		io.stderr = stderr
 		Sink.uninstall(logger)
 		helpers.load_module("core.logger.engine.sink")
-		assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 		if not ok then error(err, 0) end
 		helpers.assert_eq(#reported, 1)
 		helpers.assert_true(reported[1]:find("retention purge could not list", 1, true) ~= nil

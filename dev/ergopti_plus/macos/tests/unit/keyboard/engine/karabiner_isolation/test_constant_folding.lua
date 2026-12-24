@@ -39,7 +39,7 @@ helpers.describe("Karabiner isolation: folding cases", function()
 		local values = syntax.generated_swift_identifiers([[
 enum Identifiers {
 	enum ServiceLabels {
-		static let macosVirtualHid = "com.ergoptiplus.runtime.vhid"
+		static let macosVirtualHid = "fr.ergopti.ergoptia.runtime.vhid"
 		static let stockServer = "org.pqrs.karabiner.karabiner_console_user_server"
 	}
 }
@@ -61,7 +61,7 @@ enum OwnedRuntimeUninstall {
 		helpers.assert_true(#detector.find_offenders(owned) > 0,
 			"unfolded, the member name alone reads as a stock target")
 		local folded = syntax.fold_generated_identifiers(owned, values)
-		helpers.assert_true(folded:find('("com.ergoptiplus.runtime.vhid", "/Library/LaunchDaemons/com.ergoptiplus.runtime.vhid.plist")',
+		helpers.assert_true(folded:find('("fr.ergopti.ergoptia.runtime.vhid", "/Library/LaunchDaemons/fr.ergopti.ergoptia.runtime.vhid.plist")',
 			1, true) ~= nil, "a bare reference becomes a literal and an interpolated one its bare value")
 		helpers.assert_eq(#detector.find_offenders(folded), 0,
 			"the owned label's value is not a stock Karabiner target")
@@ -70,5 +70,28 @@ enum OwnedRuntimeUninstall {
 			"a stock label behind the enum is still refused")
 		helpers.assert_true(not pcall(syntax.fold_generated_identifiers, "Identifiers.ServiceLabels.missing", values),
 			"an unknown reference fails instead of passing unread")
+	end)
+	-- The launcher reads its product names through a generated dictionary: the
+	-- fold refused the reference as unknown and stopped the whole scan.
+	helpers.it("(generated-identifier-fold) folds a dictionary member into its literal", function()
+		local values = syntax.generated_swift_identifiers([[
+enum Identifiers {
+	enum Names {
+		static let byName: [String: String] = [
+			"first": "One",
+			"second": "org.pqrs.karabiner.karabiner_console_user_server",
+		]
+	}
+}
+]])
+		local reader = "for (name, product) in Identifiers.Names.byName { use(name, product) }"
+		local folded = syntax.fold_generated_identifiers(reader, values)
+		helpers.assert_eq(folded, 'for (name, product) in ["first": "One", "second": "org.pqrs.karabiner.karabiner_console_user_server"]'
+			.. " { use(name, product) }", "the dictionary reference becomes its literal, every value left to judge")
+		helpers.assert_true(not pcall(syntax.fold_generated_identifiers, '"\\(Identifiers.Names.byName)"', values),
+			"a dictionary interpolated into a string fails")
+		helpers.assert_true(not pcall(syntax.generated_swift_identifiers,
+			'enum Identifiers {\n\tenum Names {\n\t\tstatic let byName: [String: String] = [\n\t\t\tfirst\n\t\t]\n\t}\n}\n'),
+			"an unreadable dictionary entry fails")
 	end)
 end)

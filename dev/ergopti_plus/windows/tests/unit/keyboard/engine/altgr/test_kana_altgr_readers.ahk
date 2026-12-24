@@ -20,18 +20,18 @@ global _KAR_Sent := []
 ; SendInput primitive recorded.
 ; AltGrHeld is whether the layout's AltGr key reads logically down.
 _KAR_WithLayout(Kana, Body, AltGrHeld := false) {
-	global _AHK_SendInput, _KAR_Sent, _TextSenderKeyIsDown
+	global _AHK_SendBatch, _KAR_Sent, _TextSenderKeyIsDown
 	SavedFamily := _TestSetAltGrFamily(Kana)
-	SavedSend := _AHK_SendInput
+	SavedSend := _AHK_SendBatch
 	SavedKeyIsDown := _TextSenderKeyIsDown
 	_KAR_Sent := []
-	_AHK_SendInput := (Keys) => _KAR_Sent.Push(Keys)
+	_AHK_SendBatch := (Keys) => _KAR_Sent.Push(Keys)
 	_TextSenderKeyIsDown := (Name) => AltGrHeld and Name == KS_AltGrKeyName()
 	try
 		Body.Call()
 	finally {
 		_TestRestoreAltGrFamily(SavedFamily)
-		_AHK_SendInput := SavedSend
+		_AHK_SendBatch := SavedSend
 		_TextSenderKeyIsDown := SavedKeyIsDown
 	}
 }

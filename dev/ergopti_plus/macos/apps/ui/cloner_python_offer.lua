@@ -45,10 +45,13 @@ end
 --- @param reason string Stable refusal reason.
 --- @param next_step function Continuation.
 local function report_failure(reason, next_step)
+	-- The reason is a stable English code: the log keeps it, the dialog says
+	-- the failure in the user's language.
+	Logger.error(LOG, "App Cloner's Python components were not installed: %s.", tostring(reason))
 	local committed = require("core.timing.engine.deferred_work").after(0, function()
 		local shown, err = pcall(function()
 			require("core.ui.engine.dialog_util").block_alert(i18n.get("apps.cloner.python_offer.title"),
-				i18n.format("apps.cloner.python_offer.failed", tostring(reason)), i18n.get("common.ok"))
+				i18n.get("apps.cloner.python_offer.failed"), i18n.get("common.ok"))
 		end)
 		if not shown then Logger.error(LOG, "The App Cloner Python failure dialog failed: %s.", tostring(err)) end
 		next_step()

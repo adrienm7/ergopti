@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/_generated/terminators.ahk
+﻿; apps/ergoptia/src/windows/_generated/terminators.ahk
 ; AUTO-GENERATED from _shared/core/text/data/domain/Terminators.spec.js.
 ; DO NOT EDIT BY HAND — run `npm run codegen:terminators` to refresh.
 #Requires AutoHotkey v2.0

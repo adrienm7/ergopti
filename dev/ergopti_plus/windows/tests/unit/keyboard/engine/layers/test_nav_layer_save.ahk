@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/keyboard/engine/layers/test_nav_layer_save.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/keyboard/engine/layers/test_nav_layer_save.ahk
 
 ; ==============================================================================
 ; MODULE: Navigation Layer Save Tests

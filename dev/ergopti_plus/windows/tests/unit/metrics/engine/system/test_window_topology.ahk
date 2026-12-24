@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/system/test_window_topology.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/system/test_window_topology.ahk
 
 _KWT_ResetObservation() {
 	KL_Topo_ResetObservation()

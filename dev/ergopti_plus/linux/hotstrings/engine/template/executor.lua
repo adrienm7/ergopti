@@ -4,7 +4,7 @@
 --- MODULE: Template Operation Executor (Linux)
 --- DESCRIPTION:
 --- Executes the ordered operation list the shared renderer returns for a
---- hotstring output template (docs/design/hotstring-templates.md, "The
+--- hotstring output template (packages/features/hotstrings/docs/hotstring-templates.md, "The
 --- operation executor contract"): erases the trigger, then performs `text`,
 --- `key`, `paste`, `cursor`, `notify`, `beep`, `open`, `workflow` and `wait` in
 --- order.
@@ -93,6 +93,8 @@ function M.run(ops, options)
 				atoms[#atoms + 1] = { text = op.text }
 			elseif kind == "paste" then
 				atoms[#atoms + 1] = { paste = op.paste }
+			elseif op.line_break then
+				atoms[#atoms + 1] = { line_break = true }
 			elseif kind == "key" then
 				local resolved_ok, chord = pcall(sink.chord, op.key)
 				if not resolved_ok then return false, "key " .. tostring(op.key) .. " cannot be pressed" end

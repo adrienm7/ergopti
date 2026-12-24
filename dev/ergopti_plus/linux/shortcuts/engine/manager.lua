@@ -50,6 +50,7 @@ local EvdevCodes = require("platform.input.evdev_codes")
 local Monotonic = require("core.logger.engine.monotonic")
 local CapsWordPolicy = require("keyboard.engine.caps_word_auto_off")
 local CapsWordAutoOff = require("shortcuts.engine.caps_word_auto_off")
+local CapsWordContacts = require("shortcuts.engine.caps_word_contacts")
 local ConfigKeys = require("settings.engine.keys")
 local LOG = "shortcuts.engine.manager"
 local _configuration_owner = nil
@@ -150,7 +151,7 @@ end
 -- =========================================
 -- =========================================
 
--- Relative path (from static/ergopti_plus) to the shared wrap-symbol catalogue,
+-- Relative path (from apps/ergoptia) to the shared wrap-symbol catalogue,
 -- the single source of truth shared with the AHK and macOS drivers — never
 -- hardcode the pair list here; edit the JSON so all 3 drivers stay in sync
 local WRAP_SYMBOLS_REL_PATH = "keyboard/data/wrap_symbols/wrap_symbols.json"
@@ -224,8 +225,12 @@ local function load_wrap_pairs()
 			if type(pair) == "table"
 					and type(pair.left) == "string" and pair.left ~= ""
 					and type(pair.right) == "string" and pair.right ~= "" then
-				ordered[#ordered + 1] = { left = pair.left, right = pair.right }
-				listed.pairs[#listed.pairs + 1] = { left = pair.left, right = pair.right }
+				-- The catalogue declares the default once per group (default_enabled).
+				local default, codepoint = WrapPair.group_default(group), pair.show_codepoint == true
+				ordered[#ordered + 1] = { left = pair.left, right = pair.right,
+					enabled_by_default = default, show_codepoint = codepoint }
+				listed.pairs[#listed.pairs + 1] = { left = pair.left, right = pair.right,
+					enabled_by_default = default, show_codepoint = codepoint }
 				-- Every trigger form of each end, so the bare typed guillemet reaches
 				-- the catalogue's spaced pair; the output keeps its delimiters.
 				WrapPair.register(lookup, pair)
@@ -245,11 +250,15 @@ end
 --- catalogue order.
 local WRAP_PAIRS, WRAP_PAIR_LIST, WRAP_GROUPS = load_wrap_pairs()
 
+-- The pairs that wrap before any choice is read: the catalogue's defaults, so a
+-- pair shipped switched off (a dash, a full stop) never wraps from this table.
+local DEFAULT_WRAP_PAIRS = WrapSettings.active_pairs(WRAP_PAIR_LIST, { states = {}, custom = {} })
+
 -- The pairs that wrap now: the catalogue filtered by the user's choices, plus
 -- the pairs the user added (modules/shortcuts/wrap_symbol_settings). Read at
 -- init, at each applied configuration and after each menu change, never on a
 -- keystroke.
-local _active_wrap_pairs = WRAP_PAIRS
+local _active_wrap_pairs = DEFAULT_WRAP_PAIRS
 
 --- Checks whether a character is a wrap-pair trigger.
 --- @param ch string Single character.
@@ -273,7 +282,10 @@ function M.get_wrap_groups()
 	local groups = {}
 	for index, group in ipairs(WRAP_GROUPS) do
 		local copy = { i18n = group.i18n, pairs = {} }
-		for position, pair in ipairs(group.pairs) do copy.pairs[position] = { left = pair.left, right = pair.right } end
+		for position, pair in ipairs(group.pairs) do
+			copy.pairs[position] = { left = pair.left, right = pair.right,
+				enabled_by_default = pair.enabled_by_default, show_codepoint = pair.show_codepoint }
+		end
 		groups[index] = copy
 	end
 	return groups
@@ -284,7 +296,8 @@ end
 function M.get_wrap_pair_list()
 	local list = {}
 	for index, pair in ipairs(WRAP_PAIR_LIST) do
-		list[index] = { left = pair.left, right = pair.right }
+		list[index] = { left = pair.left, right = pair.right,
+			enabled_by_default = pair.enabled_by_default, show_codepoint = pair.show_codepoint }
 	end
 	return list
 end
@@ -523,6 +536,7 @@ local function start_caps_word()
 	end
 	_caps_word_session = session
 	_caps_word_active = true
+	CapsWordContacts.reset()
 	_caps_word_policy, _caps_word_last_ms = policy, Monotonic.now_ms()
 	local delay = CapsWordPolicy.idle_delay_ms(policy)
 	if delay then schedule_idle_check(_caps_word_session, delay) end
@@ -587,24 +601,39 @@ function M.caps_word_observe_text(ch)
 	return false
 end
 
---- Ends CapsWord on a control key that is a checked delimiter (a modified Tab
---- or Enter reaches the control callback, not the text one).
---- @param key_name string The hook's control-key name.
+--- Ends CapsWord on a key that types nothing, or on a shortcut, as its checkbox
+--- says. The hook reports the key that comes out: a tap-hold's, a layer's or a
+--- remap's as the physical one.
+--- @param key_name string The hook's control-key name; "shortcut" for a chord on
+---   a key that types.
+--- @param detail table|nil `{ mods, repeated }` as the hook reports them.
 --- @return boolean ended
-function M.caps_word_observe_control(key_name)
+function M.caps_word_observe_control(key_name, detail)
 	if not observe_caps_word_keystroke() then return false end
-	-- Escape, Delete, the arrows, Home/End, Page Up/Down and F1-F12 always end it,
-	-- as macOS's fixed exits do; the hook spells two of them without the underscore.
-	local neutral = CAPS_WORD_HOOK_KEY_NAMES[key_name] or key_name
-	if CapsWordPolicy.is_fixed_exit_key(neutral) then
-		end_caps_word("editing key " .. key_name)
-		return true
+	-- A held key decides once: the chord that started CapsWord, still down, must
+	-- not end it with its own repeat.
+	if detail and detail.repeated then return false end
+	local mods = detail and detail.mods or {}
+	local ends
+	if key_name == "shortcut" then ends = CapsWordPolicy.ends_on_chord(_caps_word_policy, mods)
+	else
+		local neutral = CAPS_WORD_HOOK_KEY_NAMES[key_name] or key_name
+		ends = CapsWordPolicy.ends_on_keystroke(_caps_word_policy, neutral, mods)
 	end
-	if CapsWordPolicy.is_terminator_key(key_name) and CapsWordPolicy.ends_on_key(_caps_word_policy, key_name) then
-		end_caps_word("delimiter key " .. key_name)
-		return true
-	end
-	return false
+	if ends then end_caps_word("key " .. key_name) end
+	return ends
+end
+
+--- Ends CapsWord on the catalogue action a tap-hold or a key pair runs, as its
+--- checkbox says. Asked before the action runs: one that starts CapsWord finds
+--- it off.
+--- @param action string Catalogue action id.
+--- @return boolean ended
+function M.caps_word_observe_action(action)
+	if not _caps_word_active or not _caps_word_policy then return false end
+	local ends = CapsWordPolicy.ends_on_action(_caps_word_policy, action)
+	if ends then end_caps_word("action " .. action) end
+	return ends
 end
 
 --- Ends CapsWord on a pointer event of a checked kind.
@@ -619,17 +648,33 @@ function M.caps_word_observe_pointer(kind)
 	return false
 end
 
+--- Ends CapsWord when a touch report closes on a finger or a pen that landed.
+--- Anything but a touch report is ignored: caps_word_observe_pointer_event reads it.
+--- @param kind_of_event string "contact", "frame", "reset" or "dropped".
+--- @param code integer|nil The event's evdev code.
+--- @param value integer|nil
+--- @param source string|nil The pointer's reader slot.
+--- @return boolean ended
+function M.caps_word_observe_touch(kind_of_event, code, value, source)
+	if not _caps_word_active or not CapsWordContacts.landed(kind_of_event, code, value, source) then return false end
+	return M.caps_word_observe_pointer(CapsWordAutoOff.pointer_kind_of_contact())
+end
+
 --- Ends CapsWord on a native pointer event of a checked kind, named here so
 --- the daemon's main() captures no pointer-kind table of its own (it sits at
 --- LuaJIT's 60-upvalue limit).
 --- @param kind_of_event string "press" (a button), "motion" (an EV_REL report) or
 --- "absolute_motion" (a changed EV_ABS coordinate).
---- @param code integer The button's evdev code for a press.
+--- @param code integer|nil The button's evdev code for a press.
 --- @return boolean ended
 function M.caps_word_observe_pointer_event(kind_of_event, code)
 	if not _caps_word_active then return false end
 	local kind
-	if kind_of_event == "press" then kind = CapsWordAutoOff.pointer_kind_of_button(code)
+	if kind_of_event == "press" then
+		kind = CapsWordAutoOff.pointer_kind_of_button(code)
+		-- The hook reports a landing as a press too, before its report says
+		-- whether it is a palm: the report decides.
+		if kind == CapsWordAutoOff.pointer_kind_of_contact() then return false end
 	else kind = CapsWordAutoOff.pointer_kind_of_motion() end
 	return M.caps_word_observe_pointer(kind)
 end
@@ -705,6 +750,33 @@ function M.select_line()
 	record("select_line")
 	if not ComboEmitter.press("Home", publication) then return false end
 	return ComboEmitter.press("shift+End", publication)
+end
+
+--- Deletes from the caret to the start of its line (the cmd_backspace action):
+--- Shift+Home selects to the line start, then BackSpace erases the selection.
+--- Text fields of Linux have no single key for it; BackSpace, not Delete, joins
+--- the previous line when the caret is already at the line start, as
+--- Cmd+Delete does on macOS.
+--- @return boolean True when both keys were emitted.
+function M.delete_to_line_start()
+	if _configuration_owner ~= nil then return false end
+	local publication = capture_text_destination()
+	if not publication then Logger.warn(LOG, "Deletion to the line start refused: no retained text destination."); return false end
+	record("cmd_backspace")
+	if not ComboEmitter.press("shift+Home", publication) then return false end
+	return ComboEmitter.press("BackSpace", publication)
+end
+
+--- Deletes from the caret to the end of its line: Shift+End, then Delete. At
+--- the line end it joins the next line, as Ctrl+K does on macOS.
+--- @return boolean True when both keys were emitted.
+function M.delete_to_line_end()
+	if _configuration_owner ~= nil then return false end
+	local publication = capture_text_destination()
+	if not publication then Logger.warn(LOG, "Deletion to the line end refused: no retained text destination."); return false end
+	record("delete_line_end")
+	if not ComboEmitter.press("shift+End", publication) then return false end
+	return ComboEmitter.press("Delete", publication)
 end
 
 --- Wraps the current line in parentheses: Home, "(", End, ")", Home, the
@@ -819,6 +891,8 @@ function M.action_handlers()
 		["sticky_altgr_shift"] = function() return M.arm_sticky("sticky_altgr_shift") end,
 		["select_line"] = function() return M.select_line() end,
 		["select_word"] = function() return M.select_word() end,
+		["cmd_backspace"] = function() return M.delete_to_line_start() end,
+		["delete_line_end"] = function() return M.delete_to_line_end() end,
 		["paste_plain"] = function() return M.paste_plain() end,
 		["surround_parens"] = function() return M.surround_line_with_parens() end,
 		[ConfigKeys.COMMAND.UPPERCASE_SELECTION] = function() return M.transform_uppercase() end,
@@ -983,6 +1057,62 @@ function M.set_wrap_on_type_enabled(enabled)
 	return true
 end
 
+-- The switches of the user's personal parts ([shortcuts.personal], one
+-- boolean per name the personal file registers: personal_features.lua).
+local PERSONAL_KEY = ConfigKeys.LEAF.PERSONAL
+local PERSONAL_SECTION = CONFIG_SECTION .. "." .. PERSONAL_KEY
+local _personal = {}
+
+--- Validates a decoded [shortcuts.personal] table: names to booleans.
+--- @param value any
+--- @return table|nil switches A detached copy, nil when malformed.
+local function personal_switches_of(value)
+	if value == nil then return {} end
+	if type(value) ~= "table" then return nil end
+	local switches = {}
+	for name, enabled in pairs(value) do
+		if type(name) ~= "string" or type(enabled) ~= "boolean" then return nil end
+		switches[name] = enabled
+	end
+	return switches
+end
+
+--- The saved switches of the personal parts, as a detached copy.
+--- @return table switches name -> boolean
+function M.personal_switches()
+	local copy = {}
+	for name, enabled in pairs(_personal) do copy[name] = enabled end
+	return copy
+end
+
+--- Persists and applies one personal part's switch.
+--- @param name string A normalized personal_features name.
+--- @param enabled boolean
+--- @return boolean True when the switch was committed.
+function M.set_personal_switch(name, enabled)
+	if _configuration_owner ~= nil then return false end
+	if type(name) ~= "string" or type(enabled) ~= "boolean" then
+		Logger.error(LOG, "A personal switch needs a name and a boolean — nothing changed.")
+		return false
+	end
+	if _persist then
+		if not TomlWriter or not _config_path then
+			Logger.error(LOG, "Personal switch '%s' cannot be persisted — nothing changed.", name)
+			return false
+		end
+		local ok, err = TomlWriter.batch_write(_config_path, {
+			{ section = PERSONAL_SECTION, key = name, value = enabled },
+		})
+		if not ok then
+			Logger.error(LOG, "Could not persist personal switch '%s': %s.", name, tostring(err))
+			return false
+		end
+	end
+	_personal[name] = enabled
+	Logger.info(LOG, "Personal part '%s' %s.", name, enabled and "enabled" or "disabled")
+	return true
+end
+
 -- =========================================
 -- =========================================
 -- ======= 5/ Init =========================
@@ -1006,6 +1136,12 @@ function M.mark_config_reads(config, mark)
 	if type(config[CONFIG_SECTION]) == "table" and config[CONFIG_SECTION][WRAP_ON_TYPE_KEY] ~= nil then
 		mark(CONFIG_SECTION, WRAP_ON_TYPE_KEY)
 	end
+	-- Every saved personal switch is the personal file's, registered or not
+	-- yet: Windows leaves an unregistered one untouched too.
+	local personal = type(config[CONFIG_SECTION]) == "table" and config[CONFIG_SECTION][PERSONAL_KEY] or nil
+	if type(personal) == "table" then
+		for name in pairs(personal) do mark(CONFIG_SECTION, PERSONAL_KEY, name) end
+	end
 end
 
 --- Rebuilds the active wrap table from config.toml's wrap-symbol choices.
@@ -1013,7 +1149,7 @@ end
 --- rather than wrapping with pairs the user may have switched off.
 local function refresh_wrap_pairs()
 	if not _persist or not _config_path then
-		_active_wrap_pairs = WRAP_PAIRS
+		_active_wrap_pairs = DEFAULT_WRAP_PAIRS
 		return
 	end
 	local ok, view = pcall(function() return (WrapSettings.read(_config_path)) end)
@@ -1068,6 +1204,7 @@ function M.init(opts)
 
 	local enabled = DEFAULT_ENABLED
 	local wrap_on_type = DEFAULT_WRAP_ON_TYPE
+	local personal = {}
 	collision_initialized = false
 	if _persist then
 		local content, status
@@ -1100,12 +1237,20 @@ function M.init(opts)
 					Logger.error(LOG, "Wrap-on-type state is invalid — failing closed.")
 					wrap_on_type = false
 				end
+				local switches = personal_switches_of(section[PERSONAL_KEY])
+				if switches then
+					personal = switches
+				else
+					-- Off is each part's default, so an empty table fails closed.
+					Logger.error(LOG, "Personal switches are invalid — every personal part stays off.")
+				end
 			end
 		end
 	end
 	if type(opts.enabled) == "boolean" then enabled = opts.enabled end
 	_enabled = enabled
 	_wrap_on_type = wrap_on_type
+	_personal = personal
 	collision_generation = collision_generation + 1
 	refresh_wrap_pairs()
 	Logger.info(LOG, "Shortcuts manager initialised (enabled=%s, wrap_on_type=%s).",
@@ -1148,7 +1293,9 @@ function M.configuration_candidate(document)
 	if enabled == nil then enabled = Manifest.default_for(ENABLED_PATH) end
 	if wrap == nil then wrap = Manifest.default_for(CONFIG_SECTION .. "." .. WRAP_ON_TYPE_KEY) end
 	assert(type(enabled) == "boolean" and type(wrap) == "boolean", "shortcut switches must be boolean")
-	return { enabled = enabled, wrap = wrap, caps_word_active = false }
+	local personal = personal_switches_of(section[PERSONAL_KEY])
+	assert(personal ~= nil, "personal switches must be booleans")
+	return { enabled = enabled, wrap = wrap, caps_word_active = false, personal = personal }
 end
 
 --- Captures the exact manager state without touching clipboard or input devices.
@@ -1156,7 +1303,8 @@ end
 --- @return table|nil state
 function M.configuration_snapshot(owner)
 	if _configuration_owner ~= owner then return nil end
-	return { enabled = _enabled, wrap = _wrap_on_type, caps_word_active = _caps_word_active }
+	return { enabled = _enabled, wrap = _wrap_on_type, caps_word_active = _caps_word_active,
+		personal = M.personal_switches() }
 end
 
 --- Applies a validated runtime state without invoking independent setters.
@@ -1171,8 +1319,10 @@ function M.apply_configuration(owner, state)
 	for _, key in ipairs({ "enabled", "wrap", "caps_word_active" }) do
 		if type(state[key]) ~= "boolean" then return false end
 	end
+	local personal = personal_switches_of(state.personal)
+	if personal == nil then return false end
 	collision_generation = collision_generation + 1
-	_enabled, _wrap_on_type = state.enabled, state.wrap
+	_enabled, _wrap_on_type, _personal = state.enabled, state.wrap, personal
 	if not state.caps_word_active then end_caps_word("shortcut configuration applied") end
 	-- A restore or a reload may have changed the wrap-symbol choices too.
 	refresh_wrap_pairs()

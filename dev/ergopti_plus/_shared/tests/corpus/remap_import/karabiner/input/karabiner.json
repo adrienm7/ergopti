@@ -1,0 +1,43 @@
+{
+	"profiles": [
+		{
+			"name": "Default",
+			"selected": true,
+			"simple_modifications": [{ "from": { "key_code": "caps_lock" }, "to": [{ "key_code": "escape" }] }],
+			"complex_modifications": {
+				"rules": [
+					{
+						"description": "Caps: Ctrl when held, Escape alone",
+						"manipulators": [
+							{ "type": "basic", "from": { "key_code": "caps_lock" }, "to": [{ "key_code": "left_control" }], "to_if_alone": [{ "key_code": "escape" }] }
+						]
+					},
+					{
+						"description": "Home-row mod on A",
+						"manipulators": [
+							{ "type": "basic", "from": { "key_code": "a" }, "to": [{ "key_code": "left_shift" }], "to_if_alone": [{ "key_code": "a" }] }
+						]
+					},
+					{
+						"description": "Space: navigation layer",
+						"manipulators": [
+							{ "type": "basic", "from": { "key_code": "spacebar" }, "to": [{ "set_variable": { "name": "nav", "value": 1 } }], "to_if_alone": [{ "key_code": "spacebar" }] }
+						]
+					},
+					{
+						"description": "Cmd+J opens something",
+						"manipulators": [{ "type": "basic", "from": { "key_code": "j", "modifiers": { "mandatory": ["command"] } }, "to": [{ "shell_command": "open -a Notes" }] }]
+					},
+					{
+						"description": "jk together is Escape",
+						"manipulators": [{ "type": "basic", "from": { "simultaneous": [{ "key_code": "j" }, { "key_code": "k" }] }, "to": [{ "key_code": "escape" }] }]
+					},
+					{
+						"description": "Only in Terminal",
+						"manipulators": [{ "type": "basic", "from": { "key_code": "right_option" }, "to": [{ "key_code": "right_control" }], "conditions": [{ "type": "frontmost_application_if", "bundle_identifiers": ["^com\\.apple\\.Terminal$"] }] }]
+					}
+				]
+			}
+		}
+	]
+}

@@ -1663,7 +1663,11 @@ Updater_VersionRowLabel(Kind, Version, Commit, TranslateFn := t) {
 	Values := Map(
 		"version", Version,
 		"commit", (Commit == "") ? TranslateFn.Call(UPDATER_UNKNOWN_COMMIT_KEY) : Commit)
-	Template := TranslateFn.Call(UPDATER_VERSION_ROW_KEYS[Kind])
+	return _Updater_FillRow(TranslateFn.Call(UPDATER_VERSION_ROW_KEYS[Kind]), Values)
+}
+
+; Substitutes every {name} of a row's template in one pass, values literally.
+_Updater_FillRow(Template, Values) {
 	Out := ""
 	Pos := 1
 	while (Found := RegExMatch(Template, "\{(\w+)\}", &Token, Pos)) {
@@ -1671,6 +1675,51 @@ Updater_VersionRowLabel(Kind, Version, Commit, TranslateFn := t) {
 		Pos := Found + Token.Len
 	}
 	return Out . SubStr(Template, Pos)
+}
+
+; Adds the release a check found to the version row, so the line naming the build
+; also says that it is no longer the newest. AHK port of version_label.lua
+; with_pending; last_check_vectors.json pins both.
+; @param Label {String} From Updater_VersionRowLabel.
+; @param Tag {String} The offered release, "" for none.
+; @param TranslateFn {Func} Locale lookup.
+; @returns {String}
+Updater_PendingVersionLabel(Label, Tag, TranslateFn := t) {
+	if Tag == ""
+		return Label
+	return _Updater_FillRow(TranslateFn.Call("menu.about.version_pending"), Map("label", Label, "tag", Tag))
+}
+
+; The About row that says when the automatic check last ran and whether it failed.
+; AHK port of last_check.lua; last_check_vectors.json pins both.
+; @param Record {Map|Integer} The schedule's record, 0 when it cannot be read.
+; @param LocalTimeFn {Func} fn(Epoch) -> yyyyMMddHHmm local time.
+; @param TranslateFn {Func} Locale lookup.
+; @returns {String}
+Updater_LastCheckRowLabel(Record, LocalTimeFn := _Updater_LocalTime, TranslateFn := t) {
+	At := (Record is Map) ? Record.Get("last_check_at", "") : ""
+	if !(At is Number)
+		return TranslateFn.Call("menu.about.last_check_never")
+	Success := Record.Get("last_success_at", "")
+	Key := (Success is Number && Success >= At) ? "menu.about.last_check" : "menu.about.last_check_failed"
+	Stamp := LocalTimeFn.Call(At)
+	Shown := _Updater_FillRow(TranslateFn.Call("menu.about.date_time"), Map(
+		"year", SubStr(Stamp, 1, 4), "month", SubStr(Stamp, 5, 2), "day", SubStr(Stamp, 7, 2),
+		"hour", SubStr(Stamp, 9, 2), "minute", SubStr(Stamp, 11, 2)))
+	return _Updater_FillRow(TranslateFn.Call(Key), Map("date", Shown))
+}
+
+; An epoch time on this PC's clock, as yyyyMMddHHmmss.
+_Updater_LocalTime(Epoch) {
+	Stamp := DateAdd("19700101000000", Epoch, "Seconds")
+	Utc := Buffer(16, 0)
+	for Index, Part in [SubStr(Stamp, 1, 4), SubStr(Stamp, 5, 2), 0, SubStr(Stamp, 7, 2), SubStr(Stamp, 9, 2),
+			SubStr(Stamp, 11, 2), SubStr(Stamp, 13, 2)]
+		NumPut("UShort", Integer(Part), Utc, (Index - 1) * 2)
+	LocalTime := NativeZoneLocalFromUtc(0, Utc, Epoch)
+	return Format("{:04}{:02}{:02}{:02}{:02}{:02}", NumGet(LocalTime, 0, "UShort"), NumGet(LocalTime, 2, "UShort"),
+		NumGet(LocalTime, 6, "UShort"), NumGet(LocalTime, 8, "UShort"), NumGet(LocalTime, 10, "UShort"),
+		NumGet(LocalTime, 12, "UShort"))
 }
 
 ; Resolves the build identity the About version row names: a stamped release
@@ -2580,6 +2629,23 @@ Updater_OpenReleasesPage(*) {
 	return _Updater_OpenManualUrl(Updater_ReleasesPageUrl)
 }
 
+; The document that lists every host the application contacts, as the installed
+; version shipped it. AHK port of repository_url.lua document_url.
+; @param Identity {Map} Updater_BuildIdentity().
+; @returns {String} On the release's own tag, else on the branch a source
+; checkout follows, which carries its channel's name.
+Updater_NetworkDocumentUrl(Identity := Updater_BuildIdentity()) {
+	Revision := (Identity["kind"] == "release" && Identity["version"] != "")
+		? "v" . RegExReplace(Identity["version"], "^v") : UpdateChannels_UnreleasedBuildChannel()
+	return RegExReplace(Updater_ReleasesPageUrl(), "/releases$") . "/blob/" . Revision . "/"
+		. RepoPaths.Ids["docs"] . "/network-connections.md"
+}
+
+; Configuration > Network: opens that document in the browser.
+Updater_OpenNetworkDocument(*) {
+	return _Updater_OpenManualUrl(() => Updater_NetworkDocumentUrl())
+}
+
 
 
 ; ====================================
@@ -2714,8 +2780,14 @@ _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request := unset,
 		} else {
 			try LoggerWarn("Updater", "GitHub refused the releases request (HTTP {1}) for '{2}'.", Status, Url)
 		}
+	} else if (Status == 0) {
+		; No HTTP answer at all: the managed-network report of this request names
+		; the cause, and the check logs it at the level its kind deserves (an
+		; offline PC writes nothing to the errors file)
+		try LoggerInfo("Updater", "GitHub API gave no HTTP response for '{1}'.", Url)
 	} else {
 		try LoggerWarn("Updater", "GitHub API HTTP {1} for '{2}'.", Status, Url)
+		_Updater_RecordServerUnavailable(Request?, Status)
 	}
 	; The list answers every channel: keep this channel's latest release so every
 	; downstream parser receives a single-object JSON string. A manual check also
@@ -2729,6 +2801,18 @@ _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request := unset,
 		Json := _Updater_SelectChannelRelease(Json, Channel, Index)
 	}
 	return Json
+}
+
+; Records on a check that GitHub answered an HTTP 5xx: the window then says the
+; service is unavailable, not that the app failed (check_result.lua
+; classify_failure, server_unavailable). Like RateLimited, the flag stays for
+; the whole check, so the feed's own failure cannot hide the API's answer.
+; @param Request {Object|unset} The check's request context, when it has one.
+; @param Status {Integer} The HTTP status of the answer.
+_Updater_RecordServerUnavailable(Request?, Status := 0) {
+	if !IsSet(Request) || !IsObject(Request) || !(Status is Integer) || Status < 500 || Status > 599
+		return
+	Request.ServerUnavailable := true
 }
 
 ; Reports whether a payload's first significant character opens an array,
@@ -2762,12 +2846,16 @@ _Updater_ReleaseListIndex(Json) {
 }
 
 ; Keeps on a manual request the other channels whose latest release in the list
-; was published after the installed build (UpdateChannels_NewerElsewhere).
+; was published after the installed build (UpdateChannels_NewerElsewhere). An
+; API list names each release's assets, so a channel's latest release is its
+; newest one carrying the Windows executable, as the checked channel's offer
+; (_Updater_SelectChannelRelease); a feed list names tags only.
 ; @param Request {Object} The request context; only a manual one is annotated.
 ; @param Json {String} The release list.
 ; @param Channel {String} The checked channel.
 ; @param Index {Array} The list's index when already decoded.
-_Updater_RecordOtherChannels(Request, Json, Channel, Index := 0) {
+; @param FeedOnly {Boolean} The list comes from the public Atom feed.
+_Updater_RecordOtherChannels(Request, Json, Channel, Index := 0, FeedOnly := false) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	if (Type(Request) != "Object") || !Request.HasProp("Origin")
 		|| (Request.Origin != UPDATER_REQUEST_ORIGIN_MANUAL)
@@ -2778,7 +2866,58 @@ _Updater_RecordOtherChannels(Request, Json, Channel, Index := 0) {
 	for _, Span in Index
 		Releases.Push(Map("tag", _Updater_ReleaseString(Span["members"], "tag_name"),
 			"published_at", _Updater_ReleaseString(Span["members"], "published_at")))
-	Request.OtherChannels := UpdateChannels_NewerElsewhere(Releases, Channel, Updater_CurrentVersion())
+	Installs := (Position) => _Updater_SpanInstalls(Json, Index[Position], FeedOnly)
+	Request.OtherChannels := UpdateChannels_NewerElsewhere(Releases, Channel, Updater_CurrentVersion(), Installs)
+	Request.Withheld := _Updater_WithheldRelease(Json, Index, Channel, FeedOnly)
+}
+
+; Whether this PC can install one indexed release: it lists the Windows
+; executable (a feed list names no asset, so nothing is asked) and its stated
+; minimum system is reached.
+; @param Json {String} The release list.
+; @param Span {Map} The release's index entry.
+; @param FeedOnly {Boolean} The list comes from the public Atom feed.
+; @returns {Boolean}
+_Updater_SpanInstalls(Json, Span, FeedOnly) {
+	return (FeedOnly || _Updater_SpanCarriesAsset(Json, Span, _Updater_ReleaseAssetName()))
+		&& !IsObject(_Updater_SpanSystemRefusal(Json, Span))
+}
+
+; Why this PC cannot run one indexed release, or 0. The floors its notes state
+; are remembered on its span, read with its assets for an API list and here for
+; a feed list, which names none.
+; @returns {Map|Integer} MinimumSystem_Refusal's result.
+_Updater_SpanSystemRefusal(Json, Span) {
+	if !Span.Has("floors")
+		Span["floors"] := MinimumSystem_Parse(Updater_ParseBody(SubStr(Json, Span["start"], Span["length"])))
+	return MinimumSystem_Refusal(Span["floors"], MINIMUM_SYSTEM_NAME, WebView_RuntimeVersion())
+}
+
+; The newest release of a channel that would be offered but for this PC's
+; system: the rule of select in _shared/updater/engine/check_result.lua.
+; @param Index {Array} The list's index.
+; @returns {Map|Integer} The refusal with its "tag", or 0.
+_Updater_WithheldRelease(Json, Index, Channel, FeedOnly) {
+	Tags := []
+	for _, Span in Index
+		Tags.Push(_Updater_ReleaseString(Span["members"], "tag_name"))
+	UpdateChannels_PickLatestWith(Tags, Channel, (Position) => _Updater_SpanInstalls(Json, Index[Position], FeedOnly), &Skipped)
+	for _, Position in Skipped {
+		if !FeedOnly && !_Updater_SpanCarriesAsset(Json, Index[Position], _Updater_ReleaseAssetName())
+			continue
+		if !UpdateChannels_ShouldOffer(Tags[Position], Updater_CurrentVersion(), Channel, _Updater_InstalledChannel())
+			continue
+		Withheld := _Updater_SpanSystemRefusal(Json, Index[Position])
+		Withheld["tag"] := Tags[Position]
+		return Withheld
+	}
+	return 0
+}
+
+; The newer release a manual check withheld from this PC, or 0.
+; @param Request {Object}
+_Updater_RequestWithheld(Request) {
+	return (Type(Request) == "Object" && Request.HasProp("Withheld")) ? Request.Withheld : 0
 }
 
 ; The other channels a manual check found with a newer release, or none.
@@ -2795,7 +2934,8 @@ _Updater_RequestOtherChannels(Request) {
 ; offers the newest release that carries the Windows executable
 ; (UpdateChannels_PickLatestWith), the rule every driver shares: a release
 ; published for another OS only is skipped and logged. A feed list names tags
-; only, so it keeps the channel's newest tag.
+; only, so it keeps the channel's newest tag. Neither offers a release this PC
+; cannot run (minimum_system.ahk).
 ; @param Index {Array} The list's index when already decoded.
 ; @param FeedOnly {Boolean} The list comes from the public Atom feed.
 _Updater_SelectChannelRelease(Json, Channel, Index := 0, FeedOnly := false) {
@@ -2804,15 +2944,17 @@ _Updater_SelectChannelRelease(Json, Channel, Index := 0, FeedOnly := false) {
 	Tags := []
 	for _, Span in Releases
 		Tags.Push(_Updater_ReleaseString(Span["members"], "tag_name"))
-	if FeedOnly {
-		Best := UpdateChannels_PickLatest(Tags, Channel)
-	} else {
-		AssetName := _Updater_ReleaseAssetName()
-		Carries := (Position) => _Updater_SpanCarriesAsset(Json, Releases[Position], AssetName)
-		Best := UpdateChannels_PickLatestWith(Tags, Channel, Carries, &Skipped)
-		for _, Position in Skipped
+	Installs := (Position) => _Updater_SpanInstalls(Json, Releases[Position], FeedOnly)
+	Best := UpdateChannels_PickLatestWith(Tags, Channel, Installs, &Skipped)
+	for _, Position in Skipped {
+		Refusal := _Updater_SpanSystemRefusal(Json, Releases[Position])
+		if IsObject(Refusal) {
+			try LoggerInfo("Updater", "Release {1} needs {2} {3} and this computer has {4}: it is not offered.",
+				Tags[Position], Refusal["name"], Refusal["minimum"], Refusal["current"])
+		} else {
 			try LoggerInfo("Updater", "Release {1} of channel '{2}' carries no {3}; a newer release for another OS only is skipped.",
-				Tags[Position], Channel, AssetName)
+				Tags[Position], Channel, _Updater_ReleaseAssetName())
+		}
 	}
 	if !Best {
 		try LoggerInfo("Updater", "No release of channel '{1}' among the {2} listed.", Channel, Releases.Length)
@@ -2826,11 +2968,15 @@ _Updater_SelectChannelRelease(Json, Channel, Index := 0, FeedOnly := false) {
 ; about; the asset's integrity is _Updater_FindAsset's to check at install.
 ; @param ReleaseJson {String} One release object of the list.
 ; @param AssetName {String}
+; @param Notes {VarRef} Receives the release's notes, read in the same pass: they
+;   state the minimum system, which every candidate is asked about next.
 ; @returns {Boolean}
-_Updater_ReleaseNamesAsset(ReleaseJson, AssetName) {
-	try Members := JsonObjectMembers(ReleaseJson, ["assets"])
+_Updater_ReleaseNamesAsset(ReleaseJson, AssetName, &Notes := "") {
+	Notes := ""
+	try Members := JsonObjectMembers(ReleaseJson, ["assets", "body"])
 	catch
 		return false
+	Notes := _Updater_ReleaseString(Members, "body")
 	Assets := Members.Get("assets", 0)
 	if !(Assets is Array)
 		return false
@@ -2848,9 +2994,11 @@ _Updater_ReleaseNamesAsset(ReleaseJson, AssetName) {
 ; @param AssetName {String}
 ; @returns {Boolean}
 _Updater_SpanCarriesAsset(Json, Span, AssetName) {
-	if !Span.Has("carries") || (Span["carries"]["name"] !== AssetName)
-		Span["carries"] := Map("name", AssetName,
-			"value", _Updater_ReleaseNamesAsset(SubStr(Json, Span["start"], Span["length"]), AssetName))
+	if !Span.Has("carries") || (Span["carries"]["name"] !== AssetName) {
+		Named := _Updater_ReleaseNamesAsset(SubStr(Json, Span["start"], Span["length"]), AssetName, &Notes)
+		Span["carries"] := Map("name", AssetName, "value", Named)
+		Span["floors"] := MinimumSystem_Parse(Notes)
+	}
 	return Span["carries"]["value"]
 }
 
@@ -2866,7 +3014,8 @@ _Updater_NoChannelReleaseMessage(Channel) {
 }
 
 ; Lists the releases of a GitHub releases Atom feed as the JSON array the update
-; check reads: tag_name and published_at, newest first as the feed orders them.
+; check reads: tag_name, published_at and, as its body, the minimum-system line
+; its notes state; newest first as the feed orders them.
 ; Port of feed_release_list in _shared/updater/engine/release_sources.lua, replaying
 ; _shared/tests/corpus/updater/check_only_vectors.json: only an entry whose
 ; alternate link is a release tag of this repository counts, and a tag outside
@@ -2894,7 +3043,12 @@ _Updater_ParseReleaseFeed(Body, Owner, Repo, &Detail := "") {
 		; Only an ISO timestamp travels: no feed text reaches the JSON unescaped
 		if !RegExMatch(Updated, "^[0-9T:.Z+-]+\z")
 			Updated := ""
-		Rows .= (Rows == "" ? "" : ",") . '{"tag_name":"' . Tag . '","published_at":"' . Updated . '"}'
+		; Rebuilt from the names and versions read, so no other feed text travels
+		Floors := ""
+		for Name, Version in MinimumSystem_Parse(Entry[0])
+			Floors .= (Floors == "" ? "" : ", ") . Name . " " . Version
+		Rows .= (Rows == "" ? "" : ",") . '{"tag_name":"' . Tag . '","published_at":"' . Updated . '"'
+			. (Floors == "" ? "" : ',"body":"Minimum system: ' . Floors . '"') . '}'
 	}
 	if (Rows == "") {
 		Detail := "an Atom feed without a release of " . Owner . "/" . Repo
@@ -2949,8 +3103,13 @@ _Updater_FeedPercentDecode(Segment) {
 ; @returns {String} The release object; UPDATER_NO_CHANNEL_RELEASE; "" on a failure.
 _Updater_InterpretFeedResponse(Status, Body, Channel, Request) {
 	global UPDATER_GH_OWNER, UPDATER_GH_REPO
+	if (Status == 0) {
+		try LoggerInfo("Updater", "The public release feed gave no HTTP response.")
+		return ""
+	}
 	if (Status != 200) {
 		try LoggerWarn("Updater", "The public release feed answered HTTP {1}.", Status)
+		_Updater_RecordServerUnavailable(Request, Status)
 		return ""
 	}
 	List := _Updater_ParseReleaseFeed(Body, UPDATER_GH_OWNER, UPDATER_GH_REPO, &Detail)
@@ -2959,7 +3118,7 @@ _Updater_InterpretFeedResponse(Status, Body, Channel, Request) {
 		return ""
 	}
 	Index := _Updater_ReleaseListIndex(List)
-	_Updater_RecordOtherChannels(Request, List, Channel, Index)
+	_Updater_RecordOtherChannels(Request, List, Channel, Index, true)
 	return _Updater_SelectChannelRelease(List, Channel, Index, true)
 }
 

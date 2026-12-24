@@ -59,6 +59,7 @@
 		"linux": [
 			"parameter_preview_magic",
 			"parameter_preview_presence",
+			"parameter_preview_placement",
 			"separator",
 			"parameter_preview_colored",
 			"parameter_preview_glyphs",

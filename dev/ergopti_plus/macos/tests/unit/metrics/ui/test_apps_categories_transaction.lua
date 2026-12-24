@@ -32,7 +32,7 @@ local CATEGORY_OWNERS = {
 
 -- The driver folder of an installed app is inside its read-only bundle, and
 -- has no data folder: the categories belong to the configuration folder.
-local DRIVER_DIR = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos"
+local DRIVER_DIR = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos"
 local CONFIG_DIR = "/virtual/ergopti/"
 local TARGET_PATH = CONFIG_DIR .. "app_categories.json"
 local INITIAL_JSON = '{"Example":{"score":0,"type":"Old"}}'

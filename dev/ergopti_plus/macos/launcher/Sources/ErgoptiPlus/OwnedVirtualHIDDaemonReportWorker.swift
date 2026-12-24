@@ -14,7 +14,7 @@ enum OwnedVirtualHIDDaemonReportWorker {
 		guard handles(arguments: arguments) else { return 64 }
 		guard getuid() == 0, geteuid() == 0 else { return 77 }
 		let completion = Completion(), finished = DispatchSemaphore(value: 0)
-		DispatchQueue(label: "com.ergoptiplus.virtual-hid-daemon-report").async {
+		DispatchQueue(label: "fr.ergopti.virtual-hid-daemon-report").async {
 			defer { finished.signal() }
 			completion.finish(receiveReport(completion))
 		}
@@ -136,7 +136,7 @@ enum OwnedVirtualHIDDaemonReportWorker {
 			self.root = root; self.request = request; self.observer = observer
 		}
 		func start() {
-			DispatchQueue(label: "com.ergoptiplus.virtual-hid-daemon-report-withdrawal").async {
+			DispatchQueue(label: "fr.ergopti.virtual-hid-daemon-report-withdrawal").async {
 				defer { self.finished.signal() }
 				while !self.isStopping() {
 					_ = self.root.receiveRequest()

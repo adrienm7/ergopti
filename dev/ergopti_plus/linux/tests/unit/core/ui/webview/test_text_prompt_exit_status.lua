@@ -25,15 +25,16 @@ end
 --- @param output string Native stdout.
 --- @return string Independent child receipt.
 local function probe(status, output)
-	local created, directory = Shell.exec_checked("mktemp -d")
+	local created, directory = Shell.exec_checked(h.program("mktemp") .. " -d")
 	assert(created)
 	directory = directory:gsub("[\r\n]+$", "")
 	local executable = directory .. "/dialog"
 	local worker = directory .. "/worker.lua"
 	local ok, receipt = xpcall(function()
 		write(executable, "#!/bin/sh\nprintf '%s' " .. Shell.quote(output) .. "\nexit " .. status .. "\n")
-		assert(Shell.run("chmod u+x " .. Shell.quote(executable)))
+		assert(Shell.run(h.program("chmod") .. " u+x " .. Shell.quote(executable)))
 		write(worker, "package.path = " .. string.format("%q", package.path) .. "\n"
+			.. "require('tests.support.core.system_commands_init')\n"
 			.. "package.loaded['core.logger.engine.shim'] = { error = function() end, warn = function() end, debug = function() end }\n"
 			-- The private executable stands in for the owned dialog host.
 			.. "package.loaded['core.ui.ui.native_dialog'] = { command = function() return "
@@ -52,7 +53,7 @@ local function probe(status, output)
 	end, debug.traceback)
 	os.remove(executable)
 	os.remove(worker)
-	local removed = Shell.run("rmdir " .. Shell.quote(directory))
+	local removed = Shell.run(h.program("rmdir") .. " " .. Shell.quote(directory))
 	assert(removed, "private prompt fixture must retire")
 	assert(ok, receipt)
 	return receipt

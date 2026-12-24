@@ -28,16 +28,16 @@ local M = {}
 -- XkbUseCoreKbd, XkbNewKeyboardNotifyMask | XkbMapNotifyMask.
 local CORE_KEYBOARD = 0x100
 local KEYMAP_EVENTS = 0x3
--- XEvent is a 24-long union (192 bytes on LP64); room to spare.
-local EVENT_BYTES = 256
 
 -- Declared only when the child runs: requiring this file must neither touch
 -- ffi.C nor exit the caller.
 local DECLARATIONS = [[
 struct _XDisplay;
+// Xlib.h: every event shares the leading type and fits the 24-long pad.
+typedef union { int type; long pad[24]; } XEvent;
 struct _XDisplay *XOpenDisplay(const char *);
 int XCloseDisplay(struct _XDisplay *);
-int XNextEvent(struct _XDisplay *, void *);
+int XNextEvent(struct _XDisplay *, XEvent *);
 int XkbQueryExtension(struct _XDisplay *, int *, int *, int *, int *, int *);
 int XkbSelectEvents(struct _XDisplay *, unsigned int, unsigned int, unsigned int);
 int XSync(struct _XDisplay *, int);
@@ -78,8 +78,7 @@ function M.run(soname, parent_pid, emit)
 		x.XCloseDisplay(display)
 		return "stdout closed", false
 	end
-	local event = ffi.new("char[?]", EVENT_BYTES)
-	local event_type = ffi.cast("int *", event)
+	local event = ffi.new("XEvent")
 	while true do
 		-- XNextEvent exits the process through the I/O error handler when the
 		-- connection is lost: the daemon reads that as the worker ending.
@@ -88,7 +87,7 @@ function M.run(soname, parent_pid, emit)
 			x.XCloseDisplay(display)
 			return "parent exited", true
 		end
-		if M.is_xkb_event(event_type[0], base[0]) and not emit("keymap") then
+		if M.is_xkb_event(event.type, base[0]) and not emit("keymap") then
 			x.XCloseDisplay(display)
 			return "stdout closed", false
 		end

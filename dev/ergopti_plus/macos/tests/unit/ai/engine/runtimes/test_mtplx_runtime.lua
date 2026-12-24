@@ -15,6 +15,8 @@
 --- 4. Free port: a port that answers is skipped, never shared.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 for _, name in ipairs({ "ai.engine.runtimes.server_lifecycle", "ai.engine.runtimes.mtplx",
@@ -104,7 +106,7 @@ end
 local function install_runtime_and_pack(host)
 	host.files["/drv/.venv-mtplx/bin/mtplx"] = "file"
 	host.files["/drv/.venv-mtplx/.last_sync_hash"] = "file"
-	host.files["/Users/me/Library/Application Support/Ergopti/mtplx-models/Youssofal--Qwen3.5-9B-MTPLX-Optimized-Speed/.mtplx-source.json"] = "file"
+	host.files["/Users/me/Library/Application Support/" .. APP_FOLDER .. "/mtplx-models/Youssofal--Qwen3.5-9B-MTPLX-Optimized-Speed/.mtplx-source.json"] = "file"
 end
 
 
@@ -229,7 +231,7 @@ helpers.describe("mtplx runtime — support, packs and servers", function()
 		Mtplx.set_host(host)
 		install_runtime_and_pack(host)
 		helpers.assert_eq(Mtplx.model_installed(REPO), true)
-		host.files["/Users/me/Library/Application Support/Ergopti/mtplx-models/Youssofal--Qwen3.5-9B-MTPLX-Optimized-Speed/.mtplx-transfer.json"] = "file"
+		host.files["/Users/me/Library/Application Support/" .. APP_FOLDER .. "/mtplx-models/Youssofal--Qwen3.5-9B-MTPLX-Optimized-Speed/.mtplx-transfer.json"] = "file"
 		helpers.assert_eq(Mtplx.model_installed(REPO), false)
 	end)
 
@@ -254,7 +256,7 @@ helpers.describe("mtplx runtime — support, packs and servers", function()
 		helpers.assert_true(child ~= nil, "the server was spawned")
 		local argv = table.concat(child.spec.arguments, " ")
 		helpers.assert_true(argv:find("serve --yes --no-auth --host 127.0.0.1 --port 3471 --model " .. REPO, 1, true) ~= nil, argv)
-		helpers.assert_true(argv:find("--cache-dir /Users/me/Library/Application Support/Ergopti/mtplx-models", 1, true) ~= nil, argv)
+		helpers.assert_true(argv:find("--cache-dir /Users/me/Library/Application Support/" .. APP_FOLDER .. "/mtplx-models", 1, true) ~= nil, argv)
 		helpers.assert_eq(child.spec.environment.MTPLX_APP_PARENT_PID, "4242")
 		helpers.assert_eq(outcome, nil, "not ready before the model is listed")
 		host.answers["http://127.0.0.1:3471/v1/models"] = { 200, LISTING }

@@ -84,9 +84,25 @@ _KL_JournalEncodeDefault(Entry) {
 	return KL_JsonEncode(KL_JournalSealEntry(Entry))
 }
 
-; Typing-row fields that hold what the user literally typed. Under at-rest
-; encryption today.log must not keep the readable copy that data.sql seals.
-global KL_JOURNAL_SEALED_FIELDS := ["text", "rich_text", "events"]
+; The fields that hold a text, by event type, as _shared/metrics/engine/journal/
+; seal.lua lists them. Under at-rest encryption today.log must not keep the
+; readable copy that data.sql seals; the version 1 option seals the typing rows
+; only, a vault all of them.
+global KL_JOURNAL_SEALED_FIELDS := _KL_JournalSealedFields()
+
+; The fields of that list that hold a JSON value rather than a text.
+global KL_JOURNAL_JSON_FIELDS := Map("events", 1, "predictions", 1, "all_predictions", 1)
+
+_KL_JournalSealedFields() {
+	Rewrite := ["trigger", "replacement"]
+	Prediction := ["context", "prediction", "predictions", "all_predictions", "deleted_text"]
+	return Map("typing", ["text", "rich_text", "events"],
+		"hotstring", Rewrite, "hotstring_suggested", Rewrite, "hotstring_dismissed", Rewrite,
+		"hotstring_near_miss", Rewrite, "manual_typed_known_trigger", Rewrite,
+		"new_trigger_candidate", ["word"], "trigger_halflife", ["trigger"],
+		"llm_generation", Prediction, "llm_suggested", Prediction, "llm_dismissed", Prediction,
+		"llm_accepted", Prediction)
+}
 
 ; Returns the journal form of an accepted entry. With encryption on, a typing
 ; row's literal fields become envelopes keyed like their data.sql columns, and
@@ -97,14 +113,17 @@ global KL_JOURNAL_SEALED_FIELDS := ["text", "rich_text", "events"]
 ; @throws {Error} When encryption is on but cannot seal a field; the caller
 ;   keeps the batch rather than writing the plaintext.
 KL_JournalSealEntry(Entry) {
-	if !KL_Enc_IsEnabled() || !(Entry is Map) || Entry.Get("type", "") != "typing"
+	if !KL_Enc_IsEnabled() || !(Entry is Map)
+		return Entry
+	Kind := Entry.Get("type", "")
+	if !KL_JOURNAL_SEALED_FIELDS.Has(Kind) || (Kind != "typing" && !_KL_Enc_VaultPresent())
 		return Entry
 	Id := Entry["_event_id"]
 	Sealed := Entry.Clone()
-	for Name in KL_JOURNAL_SEALED_FIELDS {
+	for Name in KL_JOURNAL_SEALED_FIELDS[Kind] {
 		if !Entry.Has(Name)
 			continue
-		Plain := Name = "events" ? KL_JsonEncode(Entry[Name]) : String(Entry[Name])
+		Plain := KL_JOURNAL_JSON_FIELDS.Has(Name) ? KL_JsonEncode(Entry[Name]) : String(Entry[Name])
 		Envelope := KL_Enc_Encrypt(Keystats.device_id, _KL_JournalSealIvId(Id, Name), Plain)
 		if (Plain != "" && !KL_Enc_IsEncrypted(Envelope))
 			throw Error("At-rest encryption could not seal journal field " . Name . ".")
@@ -122,13 +141,13 @@ KL_JournalSealEntry(Entry) {
 KL_JournalUnsealEntry(Entry) {
 	if !(Entry is Map) || !Entry.Has("_sealed")
 		return Entry
-	for Name in KL_JOURNAL_SEALED_FIELDS {
+	for Name in KL_JOURNAL_SEALED_FIELDS.Get(Entry.Get("type", ""), []) {
 		if !Entry.Has(Name) || !KL_Enc_IsEncrypted(Entry[Name])
 			continue
 		Plain := KL_Enc_Decrypt(Entry[Name])
 		if (Plain = "")
 			throw Error("Sealed journal field " . Name . " cannot be opened on this machine.")
-		Entry[Name] := Name = "events" ? KL_JsonDecode(Plain) : Plain
+		Entry[Name] := KL_JOURNAL_JSON_FIELDS.Has(Name) ? KL_JsonDecode(Plain) : Plain
 	}
 	Entry.Delete("_sealed")
 	return Entry
@@ -137,7 +156,7 @@ KL_JournalUnsealEntry(Entry) {
 ; The data.sql builder seals text under the event id and events_json under
 ; id . "j"; the journal reuses those IV inputs for the same plaintext.
 _KL_JournalSealIvId(Id, Name) {
-	return Name = "text" ? Id : Name = "events" ? Id . "j" : Id . "r"
+	return Name = "text" ? Id : Name = "events" ? Id . "j" : Name = "rich_text" ? Id . "r" : Id . "-" . Name
 }
 
 _KL_JournalRollbackAppend(Fh, Boundary, FlushFn := 0) {
@@ -358,14 +377,18 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 ; still reversible. A detached flush keeps its only snapshot in the interrupted
 ; thread, so its latch must be checked before attempting this handoff. Any I/O
 ; failure restores the queue and refuses shutdown before producers are stopped.
-; Reason names the refusal for the shutdown log: flush_in_progress and
-; journal_busy settle on their own, the others are persistence debt.
+; Reason names the refusal for the shutdown log; KL_FlushRefusalSettles tells the
+; ones that settle on their own from persistence debt.
 KL_FlushShutdownReady(Port := 0, FlushBufferFn := KL_FlushBuffer, &Reason := "") {
 	Reason := ""
 	PreviousCritical := Critical("On")
 	try {
 		if Keystats._flush_in_progress {
 			Reason := "flush_in_progress"
+			return false
+		}
+		if KL_DataSqlAppendActive() {
+			Reason := "sql_append_in_progress"
 			return false
 		}
 	} finally {
@@ -389,8 +412,12 @@ KL_FlushShutdownReady(Port := 0, FlushBufferFn := KL_FlushBuffer, &Reason := "")
 			Reason := ""
 		return Empty
 	}
-	FlushComplete := false
-	try FlushComplete := FlushBufferFn.Call() = true
+	; Typing the privacy filter refuses is dropped for good, which leaves nothing to
+	; save: each turn drops one snapshot at least, and what waited behind it is next.
+	loop {
+		FlushComplete := false, Dropped := false
+		try FlushComplete := FlushBufferFn.Call(, , , &Dropped) = true
+	} until FlushComplete || !Dropped
 	if !FlushComplete {
 		Reason := "buffer_flush_failed"
 		return false
@@ -402,11 +429,18 @@ KL_FlushShutdownReady(Port := 0, FlushBufferFn := KL_FlushBuffer, &Reason := "")
 	return false
 }
 
-; True once neither a detached flush nor a journal handoff holds persistence:
-; the two refusals of KL_FlushShutdownReady that settle on their own.
+; Whether a refusal of KL_FlushShutdownReady ends by itself, once the thread that
+; the exit interrupted resumes.
+KL_FlushRefusalSettles(Reason) {
+	return Reason == "flush_in_progress" || Reason == "sql_append_in_progress" || Reason == "journal_busy"
+}
+
+; True once no detached flush, SQL append or journal handoff holds persistence: what
+; the refusals of KL_FlushRefusalSettles wait for.
 KL_FlushHandoffSettled(Port := 0) {
 	PreviousCritical := Critical("On")
-	try return !Keystats._flush_in_progress && !IsObject(_KL_JournalOwnerFor(Port)._Token)
+	try return !Keystats._flush_in_progress && !KL_DataSqlAppendActive()
+		&& !IsObject(_KL_JournalOwnerFor(Port)._Token)
 	finally Critical(PreviousCritical)
 }
 

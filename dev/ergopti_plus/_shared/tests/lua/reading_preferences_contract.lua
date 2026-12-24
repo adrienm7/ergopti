@@ -53,7 +53,7 @@ M.with_store = with_store
 
 --- Registers the shared vectors in a driver suite.
 --- @param helpers table Driver test API.
---- @param shared_root string Path of static/ergopti_plus/_shared.
+--- @param shared_root string Path of apps/ergoptia/src/_shared.
 function M.register(helpers, shared_root)
 	local fonts_dir = shared_root .. "/ui/fonts"
 	helpers.describe("shared webview reading preferences (reading-preferences-seed)", function()

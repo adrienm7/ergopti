@@ -23,7 +23,7 @@ import time
 
 import container_session as cs
 
-BENCH = cs.DRIVER.parent.parent.parent / "tools" / "bench" / "linux-session-bench.py"
+BENCH = cs.DRIVER.parents[3] / "tools" / "bench" / "linux-session-bench.py"
 
 
 def source_read_cost():

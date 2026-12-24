@@ -48,7 +48,10 @@ return function(helpers)
 	-- section stays a section of its category, whose metadata it inherits.
 	local family = assert(read(shared .. "/layouts/data/defaults.json"), "layout defaults")
 		:match('"ergopti_family"%s*:%s*"([^"]+)"')
-	local shipped = Extension.shipped_root(shared .. "/../../layouts/registry/", { ergopti_family = family },
+	-- The registry folder sits at its manifest path below the checkout root,
+	-- three levels above the shared tree.
+	local registry = shared .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
+	local shipped = Extension.shipped_root(registry, { ergopti_family = family },
 		function(path) return read(path) ~= nil end)
 	local found = Extensions.scan({ assert(shipped, "the Ergopti extension ships with every driver") }, {
 		list_dirs = function() return {} end,

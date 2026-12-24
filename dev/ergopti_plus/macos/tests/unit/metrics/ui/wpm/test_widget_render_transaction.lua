@@ -166,6 +166,8 @@ helpers.describe("WPM widget render lifecycle", function()
 	end)
 	helpers.it("(wpm-widget-partial-position) preserves valid zero and negative coordinates", function()
 		with_widget(function(widget, state)
+			-- A display left of the main one holds the negative coordinate.
+			state.screens = { { x = -1600, y = 0, w = 1600, h = 1000 } }
 			helpers.assert_eq(widget.start(false), true)
 			helpers.assert_eq(state.canvases[1].current_frame.x, -120)
 			helpers.assert_eq(state.canvases[1].current_frame.y, 0)

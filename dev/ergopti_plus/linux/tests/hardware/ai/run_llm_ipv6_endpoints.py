@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/ai/run_llm_ipv6_endpoints.py
+# apps/ergoptia/src/linux/tests/hardware/ai/run_llm_ipv6_endpoints.py
 """Verify actual public provider IPv6 requests with independent owned TLS oracles."""
 
 import json
@@ -45,6 +45,7 @@ def main():
             stderr=subprocess.DEVNULL,
         )
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(cert, key)
         listeners = []
         for family, address in [

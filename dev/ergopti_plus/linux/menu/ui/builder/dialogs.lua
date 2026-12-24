@@ -16,6 +16,7 @@ local Logger = require("core.logger.engine.shim")
 local Modal = require("core.ui.ui.modal")
 local NativeDialog = require("core.ui.ui.native_dialog")
 local TextPrompt = require("core.ui.ui.text_prompt")
+local SettingEditors = require("keyboard.engine.setting_editors")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
@@ -171,6 +172,10 @@ local function assign_parameterized_action(ctx, gestures, binding, action, assig
 		end
 		-- A backend is picked from a list, as on the action picker page.
 		if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
+		-- A row of the tray, listed by its menu path (menu/ui/command.lua).
+		if spec == "menu_item" then
+			return require("menu.ui.command").ask(title, gestures.get_action_parameter_prompt(action), prior)
+		end
 		-- The prompt belongs to the parameter kind (the gestures manager owns it).
 		-- Escaped: a wrap-pair sample such as <…> would be read as Pango markup.
 		return TextPrompt.await(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
@@ -238,8 +243,10 @@ end
 --- @param bound string The action currently bound ("none" when unbound).
 --- @param binding string The binding the slot dispatches its action under.
 --- @param assign function(option, picked) Transactional assignment; true on commit.
+--- @param ref table|nil The setting, for the windows that open its picker too
+---   (keyboard/engine/setting_editors.lua); nil offers it to none.
 --- @return table Provider rows.
-local function slot_binding_rows(slot_label, bound, binding, assign)
+local function slot_binding_rows(slot_label, bound, binding, assign, ref)
 	if not ManifestMenu then return {} end
 	local function pick() open_action_picker(slot_label, bound, binding, assign) end
 	local function clear() assign("none") end
@@ -252,6 +259,7 @@ local function slot_binding_rows(slot_label, bound, binding, assign)
 	-- A missing late declaration must withdraw the entire slot submenu. The
 	-- renderer may already have translated earlier rows; no picker or write runs.
 	if type(rows) ~= "table" or #rows ~= (bound ~= "none" and 2 or 1) then return {} end
+	if ref ~= nil then SettingEditors.offer(ref, pick) end
 	return rows
 end
 
@@ -281,6 +289,37 @@ local function ask_yes_no(title, text, ok_label, cancel_label, default_cancel)
 	return nil
 end
 
+--- Asks a question with three answers: OK, a second action and Cancel, in one
+--- dialog rather than two chained questions. The host prints the extra
+--- button's label with the cancellation status, as zenity does, so the label
+--- tells the second action from Cancel.
+--- @param title string Already-translated.
+--- @param text string Already-translated.
+--- @param ok_label string Already-translated.
+--- @param extra_label string Already-translated, not empty.
+--- @param cancel_label string Already-translated.
+--- @return string|nil answer "ok", "extra" or "cancel"; nil when no dialog could ask.
+local function ask_choice(title, text, ok_label, extra_label, cancel_label)
+	assert(type(extra_label) == "string" and extra_label ~= "", "a three-way question needs its extra label")
+	local Shell = require("core.process.adapters.shell_runner")
+	local Errors = require("diagnostics.engine.adapter_errors")
+	local command = NativeDialog.command() .. " --question --title=" .. shell_quote(WindowTitles.compose(title))
+		.. " --text=" .. shell_quote(text)
+		.. " --ok-label=" .. shell_quote(ok_label)
+		.. " --extra-button=" .. shell_quote(extra_label)
+		.. " --cancel-label=" .. shell_quote(cancel_label)
+		.. " 2>/dev/null"
+	local ok, output, message, reason, status = Modal.run(function() return Shell.exec_checked(command) end)
+	if ok == true then return "ok" end
+	if reason == Errors.COMMAND_EXITED_NONZERO and status == NativeDialog.EXIT_CANCELLED then
+		local printed = tostring(output or ""):gsub("[\r\n]+$", "")
+		return printed == extra_label and "extra" or "cancel"
+	end
+	-- No display, no GTK 3: nobody answered, which must not read as Cancel.
+	Logger.error(LOG, "No dialog could ask '%s' (%s).", tostring(title), tostring(message or status))
+	return nil
+end
+
 M._fill = _fill
 M.shell_quote = shell_quote
 M.succeeded = succeeded
@@ -292,5 +331,6 @@ M.assign_parameterized_action = assign_parameterized_action
 M.open_action_picker = open_action_picker
 M.slot_binding_rows = slot_binding_rows
 M.ask_yes_no = ask_yes_no
+M.ask_choice = ask_choice
 
 return M

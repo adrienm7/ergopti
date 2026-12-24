@@ -16,6 +16,7 @@ local hs = hs
 local Bindings          = require("shortcuts.engine.bindings")
 local LayerWheel        = require("shortcuts.engine.layer_wheel")
 local ScriptControl     = require("shortcuts.engine.script_control")
+require("shortcuts.engine.timed_pause_owner").install(ScriptControl)
 local KeyboardShortcuts = require("shortcuts.engine.keyboard_shortcuts")
 local GestureActions    = require("gestures.engine.actions")
 local HotkeyRegistrar   = require("platform.input.hotkey_registrar")
@@ -42,10 +43,19 @@ local function invalidate_binding_lifecycle()
 	binding_lifecycle_epoch = binding_lifecycle_epoch + 1
 end
 
+--- Tells the sequences that the Shortcuts switch, and not a pause, was turned.
+--- @param claim string Stable claim identity.
+--- @param on boolean
+local function tell_feature_switch(claim, on)
+	local sequences = claim == DEFAULT_BINDING_PAUSE_CLAIM and package.loaded["shortcuts.engine.sequences"]
+	if sequences then sequences.set_feature(on) end
+end
+
 --- Publishes one admission-authoritative pause claim.
 --- @param claim string Stable claim identity.
 local function add_binding_pause_claim(claim)
 	binding_pause_claims[claim] = true
+	tell_feature_switch(claim, false)
 	invalidate_binding_lifecycle()
 end
 
@@ -298,6 +308,37 @@ local function recover_layout_rebind()
 	return committed
 end
 
+--- Starts the double-tap and chord-sequence shortcuts (ADR 013). A
+--- configuration that cannot be read is logged and leaves them unbound; the
+--- other shortcuts go on, so the transaction still commits.
+--- @return boolean started Always true: the child owns no native resource.
+local function start_sequences()
+	local Sequences = require("shortcuts.engine.sequences")
+	Sequences.stop()
+	local started, refusal = pcall(Sequences.start, {
+		execute = function(action, binding) return require("gestures.engine.actions").execute_single(action, binding) end,
+		press = function(key, modifiers) return require("platform.input.text_sender").pressKey(key, modifiers) end,
+		notify = function(title, message) return require("core.ui.engine.notifications").notify(title, message) end,
+		app = function()
+			local front = require("platform.focus.running_application").frontmost()
+			return front and front:bundleID() or nil
+		end,
+		active = function() return Bindings.is_started() end,
+		action_label = function(action) return require("gestures.engine.actions").get_label(action) end,
+	})
+	if not started then
+		require("core.logger.engine.logger").error(LOG, "Shortcut sequences not started: %s", tostring(refusal))
+	end
+	return true
+end
+
+--- Stops the double-tap and chord-sequence shortcuts.
+--- @return boolean settled
+function M.stop_sequences()
+	require("shortcuts.engine.sequences").stop()
+	return true
+end
+
 --- Starts the user-facing shortcut layer: the static Bindings AND the
 --- configurable keyboard shortcuts. Symmetric with stop() and resume_bindings()
 --- — both manage KeyboardShortcuts, so the initial start must too (otherwise the
@@ -320,6 +361,8 @@ function M.start()
 		end, stop = KeyboardShortcuts.stop},
 		{name = "layer_wheel", start = function() return LayerWheel.start() end,
 			stop = LayerWheel.stop},
+		{name = "shortcut_sequences", start = start_sequences,
+			stop = M.stop_sequences},
 	})
 	if committed ~= true and recovering_rebind then
 		add_binding_pause_claim(REBIND_RECOVERY_CLAIM)
@@ -337,6 +380,7 @@ function M.stop()
 		{name = "script_control", stop = ScriptControl.stop},
 		{name = "keyboard_shortcuts", stop = KeyboardShortcuts.stop},
 		{name = "layer_wheel", stop = LayerWheel.stop},
+		{name = "shortcut_sequences", stop = M.stop_sequences},
 	})
 	return settled
 end
@@ -368,6 +412,7 @@ function M.release_bindings_pause_claim(parent)
 	local claim = binding_pause_claim(parent)
 	if binding_pause_claims[claim] == true then
 		binding_pause_claims[claim] = nil
+		tell_feature_switch(claim, true)
 		invalidate_binding_lifecycle()
 	end
 	return true

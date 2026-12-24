@@ -25,7 +25,8 @@ local M = {}
 M.ENV_PREFIX = "ERGOPTI_VAR_"
 
 -- The run reasons (steps.json run_reasons) this mapping answers itself.
-local RUN_REASON = { screen_service_missing = "screen_service_missing", step_failed = "step_failed" }
+local RUN_REASON = { screen_service_missing = "screen_service_missing", step_failed = "step_failed",
+	menu_item_refused = "menu_item_refused" }
 
 -- The effects that need the screen services (capture, OCR, matching).
 local SCREEN_OPS = { wait_for = true, capture = true, ocr = true, click_target = true }
@@ -33,8 +34,18 @@ local SCREEN_OPS = { wait_for = true, capture = true, ocr = true, click_target =
 -- The ports every driver must supply.
 local REQUIRED_PORTS = {
 	"send_shortcut", "type_text", "after", "open", "focus_app", "clipboard_get", "clipboard_set",
-	"mouse_move", "mouse_click", "run_action", "notify", "shell", "app_front",
+	"mouse_move", "mouse_click", "run_action", "menu_command", "notify", "shell", "app_front",
 }
+
+--- The menu item reference a menu_command effect names: its row, plus its
+--- switch mode or its choice value (menu/engine/item_ref.lua).
+--- @param effect table A menu_command effect { item, switch|nil, value|nil }.
+--- @return string reference
+function M.menu_reference(effect)
+	if effect.switch ~= nil then return effect.item .. ":" .. effect.switch end
+	if effect.value ~= nil then return effect.item .. "=" .. effect.value end
+	return effect.item
+end
 
 --- The environment of a shell step: each variable under its prefixed name.
 --- @param variables table name -> string.
@@ -53,6 +64,8 @@ end
 ---   clipboard_get(done(text|nil, reason)), clipboard_set(text, done),
 ---   mouse_move(x, y, done), mouse_click(x, y, button, count, done),
 ---   run_action(action, done), notify(text, done),
+---   menu_command(reference, done(ran)): runs the tray row and tells the user
+---     why it did not (the menu_command action's own runner),
 ---   shell(command, env, deadline_ms, done(ok, stdout_or_reason)) -> cancel function|nil,
 ---   app_front(app, done(boolean)),
 ---   screen = table|nil the screen steps' adapter (shortcuts.engine.workflows.screen):
@@ -108,6 +121,11 @@ function M.new(ports)
 			return ports.mouse_click(effect.x, effect.y, effect.button or "left", effect.count or 1, plain(finish))
 		end
 		if op == "run_action" then return ports.run_action(effect.action, plain(finish)) end
+		if op == "menu_command" then
+			return ports.menu_command(M.menu_reference(effect), function(ran)
+				if ran then finish({ ok = true }) else finish({ ok = false, reason = RUN_REASON.menu_item_refused }) end
+			end)
+		end
 		if op == "notify" then return ports.notify(effect.text, plain(finish)) end
 		if op == "shell" then
 			return keep(ports.shell(effect.command, M.environment(effect.environment), effect.deadline_ms,

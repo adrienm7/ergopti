@@ -25,15 +25,20 @@ local CANON = {
 	{ id = "wpm_widget",         keys = { MetricsState.ENABLED } },
 	{ id = "widget_colors",      keys = { MetricsState.ENABLED, "wpm_widget_visible" } },
 	{ id = "include_realtime",   keys = { MetricsState.ENABLED, "wpm_widget_visible" } },
+	{ id = "edit_wpm_widget",    keys = { MetricsState.ENABLED, "wpm_widget_visible" } },
 	{ id = "reset_wpm_position", keys = { MetricsState.ENABLED, "wpm_widget_visible" } },
 	{ id = "filter_private",     keys = { MetricsState.ENABLED } },
 	{ id = "filter_secure",      keys = { MetricsState.ENABLED } },
 	{ id = "filter_sysauth",     keys = { MetricsState.ENABLED } },
 	{ id = "exclude_apps",       keys = { MetricsState.ENABLED } },
-	{ id = "encryption",         keys = { MetricsState.ENABLED } },
+	{ id = "encryption",         keys = { MetricsState.ENABLED, "metrics_vault_absent" } },
+	{ id = "vault_show_code",    keys = { MetricsState.ENABLED } },
+	{ id = "vault_transfer",     keys = { MetricsState.ENABLED } },
+	{ id = "vault_import",       keys = { MetricsState.ENABLED } },
+	{ id = "metrics_backup",     keys = { MetricsState.ENABLED } },
 }
 
-local ALL_KEYS = { MetricsState.ENABLED, "wpm_widget_visible", "wpm_menubar_visible" }
+local ALL_KEYS = { MetricsState.ENABLED, "wpm_widget_visible", "wpm_menubar_visible", "metrics_vault_absent" }
 
 local function all_true_getters()
 	local g = {}

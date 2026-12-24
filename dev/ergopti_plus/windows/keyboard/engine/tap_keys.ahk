@@ -166,7 +166,7 @@ TapKeyFire(Id, WaitFn := "") {
 		WaitFn := KeyWait
 	Action := TapKeyAssignments.Get(Id, "none")
 	LoggerDebug("TapKeys", "Tap key '{1}' fired → '{2}'.", Id, Action)
-	GestureInvokeAction(Action, TapKeyBindingId(Id))
+	CapsWordAutoOffRunAction(Action, () => GestureInvokeAction(Action, TapKeyBindingId(Id)))
 	WaitFn.Call(Format("SC{:03X}", TAP_KEY_SCANCODES[Id]))
 }
 
@@ -263,12 +263,16 @@ TapKeyRows(Probe := "") {
 			? GestureActionDisplayLabel(Action, TapKeyBindingId(Id))
 			: t("menu.shortcuts.tap_keys.unassigned")
 		Name := TapKeyDisplayName(Id, Probe)
-		Rows.Push(Map("label", LabelValue(Name, ActionLabel), "action", _TapKeyPickerOpener(Id, Name)))
+		Rows.Push(Map("label", LabelValue(Name, ActionLabel), "action", ((_Id, _Name) => (*) => TapKeyOpenPicker(_Id, _Name))(Id, Name)))
 	}
 	return Rows
 }
 
-_TapKeyPickerOpener(Id, Name) {
-	return (*) => ShowActionPicker(Name, TapKeyAssignments.Get(Id, "none"),
+; Opens the action picker of one tap key, on its assignment of now.
+; @param {String} Id A tap key id.
+; @param {String} Name Its live name, the picker's title.
+; @returns {Any} What the picker returns.
+TapKeyOpenPicker(Id, Name) {
+	return ShowActionPicker(Name, TapKeyAssignments.Get(Id, "none"),
 		(ActionName) => SetTapKeyAction(Id, ActionName), false, TapKeyBindingId(Id))
 }

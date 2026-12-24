@@ -17,9 +17,6 @@
 
 #Requires AutoHotkey v2.0
 
-_TLTBM_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
 _TLTBM_StripLineComments(Src) {
 	Out := ""

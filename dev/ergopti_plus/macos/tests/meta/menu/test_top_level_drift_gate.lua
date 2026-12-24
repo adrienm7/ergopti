@@ -35,6 +35,8 @@ local native_hotstrings_caption = nil
 local TITLE_KEYS = {
 	keyboard_layout = "menu.layout.title",
 	ergopti_studio  = "menu.studio.title",
+	typing_trainer  = "menu.typing_trainer.title",
+	keyboard_map    = "menu.keyboard_map.title",
 	hotstrings      = "menu.hotstrings.title",
 	llm             = "menu.llm.title",
 	agent           = "menu.agent.title",
@@ -218,7 +220,7 @@ local function render_root(manifest_text, paused, command_actions)
 				tap_holds       = build("menu.tapholds.title"),
 				gestures        = build("menu.gestures.title"),
 				apps            = build("menu.apps.title"),
-				-- Configuration's keep_awake group takes the module's rendered rows.
+				-- The Shortcuts keep_awake group takes the module's rendered rows.
 				keep_awake      = { build = function() return { { title = "row", fn = function() end } } end },
 				about           = build("menu.about.title"),
 			}
@@ -382,6 +384,31 @@ helpers.describe("menu drift gate (macOS): the tray root is the manifest's top l
 		helpers.assert_eq(opened, 1, "a click runs the layout editor window's menu command")
 	end)
 
+	helpers.it("the typing trainer row opens the trainer window (typing-trainer-menu-row)", function()
+		local saved = package.loaded["layouts.ui.ergotype"]
+		local opened = 0
+		package.loaded["layouts.ui.ergotype"] = {
+			menu_command = function() return function() opened = opened + 1 end end,
+		}
+		local ok, err = pcall(function()
+			local rows = render_root(raw)
+			local trainer, trainer_index, layout_index
+			for index, row in ipairs(rows) do
+				local id = id_of(row)
+				if id == "typing_trainer" then trainer, trainer_index = row, index end
+				if id == "keyboard_layout" then layout_index = index end
+			end
+			helpers.assert_true(type(trainer) == "table", "the typing trainer row reaches the tray root")
+			helpers.assert_eq(layout_index + 1, trainer_index, "the row comes right after the keyboard layout group")
+			helpers.assert_nil(trainer.menu, "the row is a command, not a submenu")
+			helpers.assert_eq(opened, 0, "drawing the tray opens no window")
+			trainer.fn()
+		end)
+		package.loaded["layouts.ui.ergotype"] = saved
+		helpers.assert_true(ok, tostring(err))
+		helpers.assert_eq(opened, 1, "a click runs the typing trainer window's menu command")
+	end)
+
 	helpers.it("a paused tray greys no row the manifest marks (edd1-paused-writes)", function()
 		-- A pause stops typing, not configuration (EDD-1, maintainer decision
 		-- 2026-11-12): `boot_deferred` is the Windows boot shell's alone.
@@ -536,7 +563,7 @@ local function with_native_separator_root(body)
 			keystats = component("menu.metrics.title"), shortcuts = component("menu.shortcuts.title"),
 			tap_holds = component("menu.tapholds.title"), gestures = component("menu.gestures.title"),
 			apps = component("menu.apps.title"), about = component("menu.about.title"),
-			-- Configuration's keep_awake group takes the module's rendered rows.
+			-- The Shortcuts keep_awake group takes the module's rendered rows.
 			keep_awake = {build = function() return {{title = "row", fn = function() end}} end},
 		}
 		local ctx = {paused = false, config = {log_level = 2}, hotfiles = {}, state = {hotstrings = {}},

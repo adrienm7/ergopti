@@ -102,6 +102,9 @@ class _LayoutRegistryDownload {
 		this.Pin := 0, this.Claim := 0, this.Expected := 0
 		this.Retired := false, this.DispositionCommitted := false, this.Removed := false, this.Operating := true
 		this.RequestRetirement := 0, this.ProbingRequest := false, this.Delivering := false
+		; The settled request of an unanswered managed download, read once by the
+		; catalogue for its managed-network report (catalogue_refresh.ahk)
+		this.UnansweredRequest := 0
 		Owners := _LayoutRegistryDownloadOwners()
 		WasCritical := Critical("On")
 		try Owners[this] := true

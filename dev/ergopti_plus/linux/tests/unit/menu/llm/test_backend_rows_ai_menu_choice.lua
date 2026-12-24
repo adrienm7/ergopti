@@ -319,6 +319,38 @@ helpers.describe("AI menu: adding and testing a Cerebras key", function()
 		state.finish_test(false, "connection refused", 90)
 		restore()
 		helpers.assert_eq(state.error_titles[1], require("core.i18n.engine.i18n").get("menu.llm.api_unreachable_title"))
+		-- The transport's English detail stays in the log, out of the localized
+		-- dialog (i18n-raw-reason-2026-12-16).
+		helpers.assert_nil(state.errors[1]:find("connection refused", 1, true), state.errors[1])
+	end)
+
+	-- Maintainer report 2026-12-18: an offline PC got an error dialog and a
+	-- WARNING for an API test although nothing had failed. curl's receipt now
+	-- names the missing network and the verdict is a calm notice.
+	helpers.it("offline-api-test: an offline PC gets a calm notice, not an error", function()
+		local build, state, restore = setup("api")
+		state.answers = { "key", "qwen" }
+		find(build(), "➕ Cerebras").action()
+		state.finish_test(false, "Could not resolve host", 90, { stage = "connect", backend = "curl",
+			failure_provenance = "verified", curl_exit = 6, http_status = 0, proxy_mode = "direct",
+			tls_verification = "enforced" })
+		restore()
+		local i18n = require("core.i18n.engine.i18n")
+		helpers.assert_eq(#state.errors, 0, "no error dialog for an offline PC")
+		helpers.assert_eq(#state.infos, 1)
+		helpers.assert_true(state.infos[1]:find(i18n.get("menu.llm.api_unreachable_title"), 1, true) == 1, state.infos[1])
+		helpers.assert_true(state.infos[1]:find(i18n.get("network.failure.unreachable"), 1, true) ~= nil, state.infos[1])
+	end)
+
+	helpers.it("offline-api-test: a refused certificate stays an error", function()
+		local build, state, restore = setup("api")
+		state.answers = { "key", "qwen" }
+		find(build(), "➕ Cerebras").action()
+		state.finish_test(false, "SSL certificate problem", 90, { stage = "tls", backend = "curl",
+			failure_provenance = "verified", curl_exit = 60, http_status = 0, proxy_mode = "direct",
+			tls_verification = "enforced" })
+		restore()
+		helpers.assert_eq(#state.errors, 1, "a certificate fault keeps the error dialog")
 	end)
 
 	helpers.it("adds nothing when the key prompt is cancelled", function()

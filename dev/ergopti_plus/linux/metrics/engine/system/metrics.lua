@@ -52,6 +52,7 @@ local Shell = require("core.process.adapters.shell_runner")
 local Calendar = require("metrics.engine.calendar")
 local TableUtil = require("core.text.engine.table_util")
 local StorageOwned = require("core.fs.engine.storage_owned")
+local ProcLoad = require("metrics.engine.system.proc_load")
 
 local LOG = "metrics.engine.system.metrics"
 
@@ -63,6 +64,10 @@ local SAMPLE_INTERVAL_MS = 30000
 -- Ignore short apparent suspensions within three sample intervals. When the
 -- suspend-aware clock is unavailable, retain the older elapsed-gap heuristic.
 local SLEEP_GAP_MS = SAMPLE_INTERVAL_MS * 3
+
+-- How long one program may take to answer before its reading counts as unknown:
+-- half an interval, so a hung sound server costs one reading and not the next.
+local READ_TIMEOUT_MS = SAMPLE_INTERVAL_MS / 2
 
 -- A sampler must never switch time domains within one captured history.
 local _sample_clock_source = nil
@@ -84,7 +89,7 @@ local _wireless_path = WIRELESS_PATH
 
 -- Persistence is bound by the collector after its own database is opened.
 local _owner_database, _owner_device, _load_day = nil, nil, nil
-local _event_admit = nil
+local _event_admit, _lock_observer = nil, nil
 
 -- What the previous sample saw, for the transitions.
 local function new_last()
@@ -93,16 +98,21 @@ local function new_last()
 end
 local _last = new_last()
 
+-- The daemon's reading in flight (M.tick): when the last one started, whether
+-- one is running, and what the last one raised.
+local function new_probe() return { started_ms = nil, running = false, failure = nil } end
+local _probe = new_probe()
+
 -- The transitions seen since the collector last took them, for events_system:
 -- { action, metadata? } in order.
 local _events = {}
 
 -- The kernel files CPU and memory are read from: these, or a test's fixtures.
-local PROC_STAT_PATH, MEMINFO_PATH = "/proc/stat", "/proc/meminfo"
-local _proc = { stat = PROC_STAT_PATH, meminfo = MEMINFO_PATH }
+local _proc = ProcLoad.PATHS
 
 -- How often CPU and memory are sampled, the interval macOS and Windows use.
 local SYSTEM_LOAD_POLL_MS = require("core.timing.engine.timings").ms("keystats", "system_load_poll_ms")
+local SystemCommands = require("core.process.engine.system_commands")
 
 -- The current-desktop source (read() -> number|string|nil), or nil with the i18n
 -- key of why virtual-desktop changes are not measured.
@@ -117,10 +127,34 @@ local _desktop = { read = nil, reason = "platform_reason.desktop_changes_need_wo
 -- =========================================
 -- =========================================
 
+-- Each reader takes `ask`, the two ways of running a shell command: `text`
+-- returns everything it printed, `line` its first line. BLOCKING waits for the
+-- program (M.sample); YIELDING hands the command to the coroutine's owner
+-- (M.tick), which must not hold the loop that carries the keyboard meanwhile.
+
+--- The first line a command printed.
+--- @param output string|nil
+--- @return string|nil nil when empty, as ShellRunner.exec_line answers.
+local function first_line(output)
+	local line = type(output) == "string" and output:match("^[^\r\n]*") or ""
+	return line ~= "" and line or nil
+end
+
+local BLOCKING = {
+	text = function(shell_text) return Shell.exec(shell_text) end,
+	line = function(shell_text) return Shell.exec_line(shell_text) end,
+}
+
+local YIELDING = {
+	text = function(shell_text) return coroutine.yield(shell_text) end,
+	line = function(shell_text) return first_line(coroutine.yield(shell_text)) end,
+}
+
 --- Battery charge as a percentage.
+--- @param ask table BLOCKING or YIELDING.
 --- @return number|nil nil on a machine with no battery, which is not a failure.
-local function read_battery()
-	local out = Shell.exec_line("cat " .. BATTERY_GLOB .. " 2>/dev/null | head -1")
+local function read_battery(ask)
+	local out = ask.line(SystemCommands.path("cat") .. " " .. BATTERY_GLOB .. " 2>/dev/null | " .. SystemCommands.path("head") .. " -1")
 	local value = tonumber(out)
 	if not value or value < 0 or value > 100 then return nil end
 	return value
@@ -152,15 +186,16 @@ end
 --- Three readers because distributions disagree about which is installed. The
 --- VALUE is never stored — only whether it changed — so this is a fingerprint
 --- rather than a record of where the user was.
+--- @param ask table BLOCKING or YIELDING.
 --- @return string|nil
-local function read_network()
+local function read_network(ask)
 	if Shell.has_command("nmcli") then
-		local out = Shell.exec_line(
-			"LC_ALL=C nmcli --colors no -t -f active,ssid dev wifi 2>/dev/null | grep '^yes:' | head -1")
+		local out = ask.line(
+			"LC_ALL=C " .. SystemCommands.path("nmcli") .. " --colors no -t -f active,ssid dev wifi 2>/dev/null | " .. SystemCommands.path("grep") .. " '^yes:' | " .. SystemCommands.path("head") .. " -1")
 		if out and out ~= "" then return out, "nmcli" end
 	end
 	if Shell.has_command("iwgetid") then
-		local out = Shell.exec_line("iwgetid -r 2>/dev/null")
+		local out = ask.line(SystemCommands.path("iwgetid") .. " -r 2>/dev/null")
 		if out and out ~= "" then return out, "iwgetid" end
 	end
 	local interface = read_wireless_interface()
@@ -168,11 +203,12 @@ local function read_network()
 end
 
 --- Whether the session is locked.
+--- @param ask table BLOCKING or YIELDING.
 --- @return boolean|nil nil when logind cannot answer, which is not "unlocked".
-local function read_locked()
+local function read_locked(ask)
 	if not Shell.has_command("loginctl") then return nil end
-	local out = Shell.exec_line(
-		"loginctl show-session $(loginctl show-user $USER -p Display --value) "
+	local out = ask.line(
+		SystemCommands.path("loginctl") .. " show-session $(" .. SystemCommands.path("loginctl") .. " show-user $USER -p Display --value) "
 		.. "-p LockedHint --value 2>/dev/null")
 	if out == "yes" then return true end
 	if out == "no" then return false end
@@ -183,10 +219,11 @@ end
 local ALSA_CONTROLS = { "Master", "PCM" }
 
 --- Reads one ALSA control's playback switches: muted when every channel is off.
+--- @param ask table BLOCKING or YIELDING.
 --- @param control string Simple mixer control name.
 --- @return boolean|nil nil when the control has no playback switch here.
-local function alsa_control_muted(control)
-	local out = Shell.exec("LC_ALL=C amixer sget " .. Shell.quote(control) .. " 2>/dev/null")
+local function alsa_control_muted(ask, control)
+	local out = ask.text("LC_ALL=C " .. SystemCommands.path("amixer") .. " sget " .. Shell.quote(control) .. " 2>/dev/null")
 	local on, off = 0, 0
 	for line in (type(out) == "string" and out or ""):gmatch("[^\n]+") do
 		-- A channel line ends with its switch: "Front Left: Playback 30 [47%] [-34.50dB] [on]".
@@ -200,24 +237,24 @@ end
 -- The mute readers, in the order a session answers them. Each command is a
 -- machine query run under the C locale: pactl translates yes/no through gettext.
 local AUDIO_READERS = {
-	{ source = "pulseaudio", command = "pactl", read = function()
+	{ source = "pulseaudio", command = "pactl", read = function(ask)
 		if not Shell.has_command("pactl") then return nil end
-		local state = (Shell.exec_line("LC_ALL=C pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null") or "")
+		local state = (ask.line("LC_ALL=C " .. SystemCommands.path("pactl") .. " get-sink-mute @DEFAULT_SINK@ 2>/dev/null") or "")
 			:match("^Mute:%s*(%a+)%s*$")
 		if state == "yes" then return true end
 		if state == "no" then return false end
 		return nil
 	end },
-	{ source = "pipewire", command = "wpctl", read = function()
+	{ source = "pipewire", command = "wpctl", read = function(ask)
 		if not Shell.has_command("wpctl") then return nil end
-		local out = Shell.exec_line("LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null") or ""
+		local out = ask.line("LC_ALL=C " .. SystemCommands.path("wpctl") .. " get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null") or ""
 		if not out:match("^Volume:%s*%d") then return nil end
 		return out:find("[MUTED]", 1, true) ~= nil
 	end },
-	{ source = "alsa", command = "amixer", read = function()
+	{ source = "alsa", command = "amixer", read = function(ask)
 		if not Shell.has_command("amixer") then return nil end
 		for _, control in ipairs(ALSA_CONTROLS) do
-			local muted = alsa_control_muted(control)
+			local muted = alsa_control_muted(ask, control)
 			if muted ~= nil then return muted end
 		end
 		return nil
@@ -228,11 +265,12 @@ local AUDIO_READERS = {
 local _audio_source = nil
 
 --- Whether audio output is muted, from the first sound stack that answers.
+--- @param ask table BLOCKING or YIELDING.
 --- @return boolean|nil nil when no sound stack answers, which is not "unmuted".
-local function read_muted()
+local function read_muted(ask)
 	for _, reader in ipairs(AUDIO_READERS) do
 		-- Each reader probes its own program, so the probe sits beside the call.
-		local muted = reader.read()
+		local muted = reader.read(ask)
 		if muted ~= nil then
 			if _audio_source ~= reader.source then
 				_audio_source = reader.source
@@ -251,66 +289,14 @@ end
 
 
 
---- Reads a whole small kernel file.
---- @param path string
---- @return string|nil
-local function read_proc(path)
-	local fh = io.open(path, "rb")
-	if not fh then return nil end
-	local ok, text = pcall(fh.read, fh, "*a")
-	pcall(fh.close, fh)
-	if not ok or type(text) ~= "string" then return nil end
-	return text
+--- Everything a sample asks another program for.
+--- @param ask table BLOCKING or YIELDING.
+--- @return table readings { battery?, ssid?, ssid_source?, locked?, muted? }
+local function read_machine(ask)
+	local ssid, ssid_source = read_network(ask)
+	return { battery = read_battery(ask), ssid = ssid, ssid_source = ssid_source,
+		locked = read_locked(ask), muted = read_muted(ask) }
 end
-
---- The aggregate CPU counters of /proc/stat's first line, in clock ticks.
---- @return table|nil { total, idle, user }
-local function read_cpu()
-	local text = read_proc(_proc.stat)
-	local line = text and text:match("^cpu%s+([^\n]+)")
-	if not line then return nil end
-	local fields = {}
-	for value in line:gmatch("%d+") do fields[#fields + 1] = tonumber(value) end
-	if #fields < 4 then return nil end
-	-- user nice system idle iowait irq softirq steal: guest time is already
-	-- inside user and nice, so the first eight fields are the whole.
-	local total = 0
-	for index = 1, math.min(#fields, 8) do total = total + fields[index] end
-	return { total = total, idle = fields[4] + (fields[5] or 0), user = fields[1] + fields[2] }
-end
-
---- Physical memory from /proc/meminfo, in kibibytes.
---- @return number|nil total
---- @return number|nil available
-local function read_memory()
-	local text = read_proc(_proc.meminfo)
-	if not text then return nil end
-	local total = tonumber(text:match("MemTotal:%s+(%d+) kB"))
-	local available = tonumber(text:match("MemAvailable:%s+(%d+) kB"))
-	if not total or total <= 0 or not available or available > total then return nil end
-	return total, available
-end
-
---- One system-load sample: overall CPU since the previous one, and memory now.
---- @param previous table|nil The previous CPU counters.
---- @return table metadata Possibly empty.
---- @return table|nil cpu The counters now.
-local function sample_load(previous)
-	local meta, cpu = {}, read_cpu()
-	if cpu and previous and cpu.total > previous.total then
-		local span = cpu.total - previous.total
-		meta.cpu_pct = math.max(0, math.min(100, math.floor((1 - (cpu.idle - previous.idle) / span) * 100 + 0.5)))
-		meta.cpu_user_percent = math.floor(math.max(0, math.min(100, (cpu.user - previous.user) / span * 100)) * 10 + 0.5) / 10
-	end
-	local total, available = read_memory()
-	if total then
-		meta.ram_used_pct = math.floor((1 - available / total) * 100 + 0.5)
-		meta.ram_total_mb = math.floor(total / 1024 + 0.5)
-		meta.ram_free_mb = math.floor(available / 1024 + 0.5)
-	end
-	return meta, cpu
-end
-
 
 
 
@@ -341,12 +327,13 @@ local function new_day(date)
 	}
 end
 
---- Binds the collector's one live recording-policy authority for raw transitions.
---- Machine aggregates remain independent of the boolean capture decision.
+--- Binds the collector's one live recording-policy authority for raw transitions,
+--- and its foreground owner: a locked span is locked_ms, never application time.
 --- @param admit function Returns an exact boolean for the current producer span.
-function M.bind_event_capture(admit)
+--- @param lock_observer function|nil Told (locked, monotonic ms) at every sample.
+function M.bind_event_capture(admit, lock_observer)
 	assert(type(admit) == "function", "System transitions require a recording-policy authority")
-	_event_admit = admit
+	_event_admit, _lock_observer = admit, lock_observer
 end
 
 --- Binds the collector's exact persistence identity and checked day loader.
@@ -406,8 +393,10 @@ local function retained_day(date)
 end
 
 --- Captures one producer clock and partitions elapsed time at local day cuts.
+--- @param readings table|nil What M.tick already read; without it the programs
+---   are waited for, and only when a sample is due.
 --- @return table|nil Current cumulative day, or nil on source refusal.
-function M.sample()
+function M.sample(readings)
 	local clock = Calendar.capture(true)
 	local boot_ms = clock.boot_ms
 	clock.active_mono_ms = clock.mono_ms
@@ -431,7 +420,7 @@ function M.sample()
 		Logger.error(LOG, "System sampling clock moved backwards; sample deferred.")
 		return nil
 	end
-	if _day and _day.date == date and _last.at_ms and (now_ms - _last.at_ms) < SAMPLE_INTERVAL_MS then return _day end
+	if not readings and _day and _day.date == date and _last.at_ms and (now_ms - _last.at_ms) < SAMPLE_INTERVAL_MS then return _day end
 	assert(type(_event_admit) == "function", "System transition capture has no recording-policy authority")
 	local capture_events = _event_admit()
 	assert(type(capture_events) == "boolean", "System transition recording policy must return a boolean")
@@ -494,7 +483,8 @@ function M.sample()
 		transition("passive_period", { kind = "sleep", duration_ms = sleep_total })
 	end
 
-	local battery = read_battery()
+	readings = readings or read_machine(BLOCKING)
+	local battery = readings.battery
 	if battery then
 		_day.battery_sum = _day.battery_sum + battery
 		_day.battery_count = _day.battery_count + 1
@@ -502,7 +492,7 @@ function M.sample()
 		_day.battery_max = _day.battery_max and math.max(_day.battery_max, battery) or battery
 	end
 
-	local ssid, ssid_source = read_network()
+	local ssid, ssid_source = readings.ssid, readings.ssid_source
 	-- Compare only readings from the same source: nmcli, iwgetid and the
 	-- interface fallback use different identities for the same connection.
 	-- An unreadable sample or a changed reader is not a network transition.
@@ -512,7 +502,7 @@ function M.sample()
 		transition("wifi_change")
 	end
 
-	local locked = read_locked()
+	local locked = readings.locked
 	-- Counted only between two answers, like the network.
 	if _last.locked ~= nil and locked ~= nil and locked ~= _last.locked then
 		transition(locked and "lock" or "unlock")
@@ -526,7 +516,7 @@ function M.sample()
 	end
 
 	if not _last.load_at_ms or now_ms - _last.load_at_ms >= SYSTEM_LOAD_POLL_MS then
-		local load, cpu = sample_load(_last.cpu)
+		local load, cpu = ProcLoad.sample(_proc, _last.cpu)
 		_last.load_at_ms, _last.cpu = now_ms, cpu
 		if next(load) ~= nil then transition("system_load", load) end
 	end
@@ -534,8 +524,50 @@ function M.sample()
 	_last.at_ms, _last.clock = now_ms, clock
 	_last.ssid, _last.ssid_source = ssid, ssid_source
 	_last.locked = locked
-	_last.muted = read_muted()
+	_last.muted = readings.muted
+	if _lock_observer then _lock_observer(locked == true, clock.mono_ms) end
 	return _day
+end
+
+--- Starts one reading of the machine when an interval has passed, and samples
+--- the day once every program answered. Nothing here waits: battery, network,
+--- lock and sound used to hold the keyboard for as long as their programs took.
+--- @param admitted function Whether the day may still be sampled when they have.
+function M.tick(admitted)
+	assert(type(admitted) == "function", "a machine reading needs its admission")
+	if _probe.failure then
+		local failure = _probe.failure
+		_probe.failure = nil
+		error(failure, 0)
+	end
+	if _probe.running then return end
+	local clock = Calendar.capture(true)
+	-- The suspend-aware clock, so a resume is sampled at once.
+	local now_ms = clock.boot_ms or clock.mono_ms
+	if _probe.started_ms and now_ms >= _probe.started_ms and now_ms - _probe.started_ms < SAMPLE_INTERVAL_MS then return end
+	local probe = _probe
+	probe.started_ms, probe.running = now_ms, true
+	local reader = coroutine.create(function() return read_machine(YIELDING) end)
+
+	local function finish(ok, value)
+		probe.running = false
+		if ok and probe == _probe and admitted() then ok, value = pcall(M.sample, value) end
+		if not ok then probe.failure = tostring(value) end
+	end
+	local function advance(output)
+		local ok, value = coroutine.resume(reader, output)
+		if not ok or coroutine.status(reader) == "dead" then return finish(ok, value) end
+		local handle, refusal = Shell.run_async("/bin/sh", { "-c", value }, { timeout_ms = READ_TIMEOUT_MS }, function(result)
+			-- The output counts whatever the exit code, as with Shell.exec: a
+			-- pipe's status is its last program's. A timeout leaves it partial.
+			advance(result.timed_out and "" or result.stdout)
+		end)
+		if not handle then
+			Logger.warn(LOG, "A machine reading could not start: %s.", tostring(refusal))
+			advance("")
+		end
+	end
+	advance()
 end
 
 --- Binds the current-desktop reader, or none with the reason.
@@ -633,15 +665,14 @@ end
 
 --- Test seam: forgets everything, the wireless listing's path included.
 function M._reset()
-	_event_admit = nil
-	_sample_clock_source = nil
+	_event_admit, _lock_observer, _sample_clock_source = nil, nil, nil
 	_owner_database, _owner_device, _load_day = nil, nil, nil
 	_day, _days = nil, {}
 	_events = {}
-	_last = new_last()
+	_last, _probe = new_last(), new_probe()
 	_wireless_path = WIRELESS_PATH
 	_audio_source = nil
-	_proc = { stat = PROC_STAT_PATH, meminfo = MEMINFO_PATH }
+	_proc = ProcLoad.PATHS
 	_desktop = { read = nil, reason = "platform_reason.desktop_changes_need_workspace_interface" }
 end
 

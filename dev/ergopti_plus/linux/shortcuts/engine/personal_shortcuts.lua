@@ -31,6 +31,7 @@ local Logger = require("core.logger.engine.shim")
 local FileSystem = require("core.fs.adapters.file_system")
 local Shell = require("core.process.adapters.shell_runner")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "shortcuts.engine.personal_shortcuts"
 local FILE_NAME = "personal_shortcuts.lua"
@@ -62,7 +63,15 @@ M.TEMPLATE = [[
 --- The daemon's modules are reachable with require(). Key bindings to the
 --- catalogue's actions are set in the menu (shortcuts, gestures, layers) and
 --- stored in config.toml; this file is for anything those cannot express.
+---
+--- Toggle-gated parts: register a part with a name and a description, then
+--- run it only while personal.enabled(name) is true. Each registered part
+--- appears as a switch in the tray under « Raccourcis » → « Raccourcis
+--- personnels », saved in config.toml, as on Windows and macOS. Every
+--- personal part starts off: tick it there to run it.
 --- ==============================================================================
+
+-- local personal = require("shortcuts.engine.personal_features")
 
 
 
@@ -70,7 +79,10 @@ M.TEMPLATE = [[
 -- ===== Example: write a line in the log =====
 -- ============================================
 
--- require("core.logger.engine.shim").info("personal_shortcuts", "Personal shortcuts loaded.")
+-- personal.register("hello_log", "Write a line in the log at start")
+-- if personal.enabled("hello_log") then
+-- 	require("core.logger.engine.shim").info("personal_shortcuts", "Personal shortcuts loaded.")
+-- end
 ]]
 
 
@@ -102,7 +114,7 @@ function M.ensure(path)
 	if FileSystem.exists(path) then return true end
 	-- The folder is private to the user, as the storage adapter creates it.
 	local directory = NativePath.dirname(path)
-	if directory and directory ~= "" and Shell.run("mkdir -p -m 700 " .. Shell.quote(directory) .. " 2>/dev/null") ~= true then
+	if directory and directory ~= "" and Shell.run(SystemCommands.path("mkdir") .. " -p -m 700 " .. Shell.quote(directory) .. " 2>/dev/null") ~= true then
 		Logger.error(LOG, "The configuration folder '%s' could not be created.", directory)
 		return false
 	end

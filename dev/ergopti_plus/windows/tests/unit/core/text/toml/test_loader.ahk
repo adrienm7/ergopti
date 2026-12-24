@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/text/toml/test_loader.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/text/toml/test_loader.ahk
 
 ; ==============================================================================
 ; MODULE: TOML Loader Tests

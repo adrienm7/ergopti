@@ -208,6 +208,7 @@ _THSF_WriterKeepsOtherDriversOwned(TargetPath) {
 	try {
 		Source := "[_meta]`nschema_version = " . TapHoldMigrationRegistry()["current"] . "`n`n"
 			. "[karabiner]`nintegration_enabled = false`n`n"
+			. "[keyboards.046d_c31c.keys.KeyA]`ntap_action = " . Chr(34) . "copy" . Chr(34) . "`n`n"
 			. "[tap_hold.keys.left_option]`nhold_modifier = " . Chr(34) . "alt" . Chr(34) . "`n`n"
 			. "[tap_hold.keys.caps_lock]`nhold_action = " . Chr(34) . "hyper" . Chr(34) . "`nenabled = false`n"
 		AssertEqual(1, FSWriteCreateDurable(TargetPath, Source))
@@ -218,6 +219,8 @@ _THSF_WriterKeepsOtherDriversOwned(TargetPath) {
 		Assert(Document.Has("karabiner") && Document["karabiner"].Has("integration_enabled"),
 			"the macOS Karabiner section stays")
 		Assert(Document["tap_hold"]["keys"].Has("left_option"), "a key only macOS has stays")
+		AssertEqual("copy", Document["keyboards"]["046d_c31c"]["keys"]["KeyA"]["tap_action"],
+			"a key set apart on one keyboard, which Windows cannot run, stays")
 		CapsLock := Document["tap_hold"]["keys"]["caps_lock"]
 		AssertEqual("ctrl", CapsLock["hold_modifier"], "the Windows hold is written")
 		AssertFalse(CapsLock.Has("hold_action"), "the macOS hold it replaces goes")
@@ -289,3 +292,14 @@ _THSF_MacThumbKeysFollowThePosition() {
 }
 Test("tap-hold shared file: a Mac thumb key is the PC key at its place (tap-hold-spellings)",
 	_THSF_MacThumbKeysFollowThePosition)
+
+; The set decides the wording of one warning about a Mac modifier: two TOML files
+; were read for it at every start, before the first key was served
+; (test-bench-ahk-startup-paths.cjs checks that no start reads it).
+_THSF_MacOnlySetIsReadOnDemand() {
+	AssertTrue(_TapHoldHoldModifierIsMacOnly("cmd"), "a Mac modifier is still told apart")
+	AssertFalse(_TapHoldHoldModifierIsMacOnly("shift"), "a modifier this keyboard has is not")
+	AssertFalse(_TapHoldHoldModifierIsMacOnly("nonsense"), "an unknown one is not a Mac modifier either")
+}
+Test("tap-hold shared file: the Mac-only modifiers are read at their first question (taphold-lazy-mac-modifiers)",
+	_THSF_MacOnlySetIsReadOnDemand)

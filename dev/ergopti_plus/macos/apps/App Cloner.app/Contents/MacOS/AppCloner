@@ -4,6 +4,7 @@
 # script as the main binary of an .app bundle (no Mach-O header).
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,28 @@ end run
 """
 
 
+PRODUCT_PLACEHOLDER = re.compile(r"\{@([a-z][a-z0-9_]*)\}")
+
+
+def product_names(locales_dir):
+    """Return the product names of the user texts, read from the generated
+    identifiers beside the locales (_shared/core/text/data/identifiers.py)."""
+    identifiers = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(locales_dir))), "text", "data", "identifiers.py")
+    scope = {}
+    with open(identifiers, encoding="utf-8") as source:
+        exec(compile(source.read(), identifiers, "exec"), scope)
+    return scope["PRODUCT_NAMES"]
+
+
+def fill_product_names(text, names):
+    """Fill every {@name} product placeholder of one catalogue text."""
+    def name_of(match):
+        if match.group(1) not in names:
+            raise ValueError("Unknown product placeholder in a locale text: " + match.group(0))
+        return names[match.group(1)]
+    return PRODUCT_PLACEHOLDER.sub(name_of, text)
+
+
 def load_error_ui(locale_code, locales_dir):
     """Require the selected catalogue's startup error strings without fallback."""
     try:
@@ -23,7 +46,8 @@ def load_error_ui(locale_code, locales_dir):
             raise FileNotFoundError("The App Cloner locale directory is unresolved.")
         with open(os.path.join(locales_dir, locale_code + ".json"), encoding="utf-8") as catalog_file:
             catalog = json.load(catalog_file)
-    except (OSError, ValueError) as error:
+        names = product_names(locales_dir)
+    except (OSError, ValueError, KeyError) as error:
         raise ValueError("App Cloner startup locale catalogue is unavailable or invalid.") from error
     if not isinstance(catalog, dict):
         raise ValueError("App Cloner startup locale catalogue must be a JSON object.")
@@ -40,7 +64,7 @@ def load_error_ui(locale_code, locales_dir):
             raise ValueError("App Cloner startup locale key must be a nonempty string: " + key)
     if catalog["apps.cloner.diagnostic_log_path"].count("{1}") != 1:
         raise ValueError("App Cloner diagnostic locale template requires exactly one {1} placeholder.")
-    return {key: catalog[key] for key in keys}
+    return {key: fill_product_names(catalog[key], names) for key in keys}
 
 
 def create_log_path():
@@ -129,8 +153,8 @@ def resolve_locales_dir(app_root: str) -> str:
     """Return the absolute path to the shared locales/ directory.
 
     Priority: ERGOPTI_LOCALES_DIR env var → path derived from the
-    app bundle location (app lives inside static/ergopti_plus/macos/apps/,
-    locales are at static/ergopti_plus/_shared/core/i18n/data/locales/).
+    app bundle location (app lives inside apps/ergoptia/src/macos/apps/,
+    locales are at apps/ergoptia/src/_shared/core/i18n/data/locales/).
     """
     d = os.environ.get("ERGOPTI_LOCALES_DIR", "").strip()
     if d:

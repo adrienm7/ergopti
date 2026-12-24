@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local Keystats = require("metrics.engine.keystats")
 local Writer = require("metrics.engine.journal.sqlite_writer")
@@ -18,7 +20,7 @@ if arg[1] == "--owned-child" then
 	assert(Keystats.is_enabled())
 	Keystats.on_keydown(assert(arg[4]), 1000, "owned-interleaved-app")
 	require("tests.support.core.sqlite_flush_native").flush(Keystats)
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	os.exit(0)
 end
 
@@ -27,8 +29,9 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", root .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-local config = assert(io.open(root .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local database = root .. "/metrics.sqlite"
 local checks, failures = 0, 0
@@ -56,7 +59,8 @@ local function run_child(char)
 	local child
 	child = assert(uv.spawn(arg[-1], { args = { arg[0], "--owned-child", database, root .. "/child-logs", char },
 		stdio = { nil, 1, 2 } }, function(code) status = code; child:close() end))
-	uv.run()
+	-- The loop never empties while the collector's own flush worker lives.
+	while status == nil or not child:is_closing() do uv.run("once") end
 	assert(status == 0, "owned collector child refused its real flush")
 end
 local function with_held_reader(test)
@@ -171,7 +175,7 @@ check("one reservation assigns consecutive IDs to every row in a multi-event bat
 	assert(tonumber(next_id()) == batch_first + #batch)
 end)
 
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned_tree(path)
 	local attributes = assert(uv.fs_lstat(path))
 	if attributes.type == "directory" then

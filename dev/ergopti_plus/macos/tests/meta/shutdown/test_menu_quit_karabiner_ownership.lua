@@ -16,7 +16,12 @@ local function quit_action_body()
 	local start_at = source:find("quit%s*=%s*function%(%)")
 	local end_at = source:find("open_logs%s*=", start_at or 1)
 	helpers.assert_true(start_at ~= nil and end_at ~= nil, "quit action must be locatable")
-	return source:sub(start_at, end_at - 1)
+	-- The row asks its question, then hands over to the quit itself, right above
+	-- the action table.
+	local quit_at = source:find("local function quit_from_menu()", 1, true)
+	local quit_end = source:find("local actions = {", quit_at or 1, true)
+	helpers.assert_true(quit_at ~= nil and quit_end ~= nil, "the menu's own quit must be locatable")
+	return source:sub(quit_at, quit_end - 1) .. source:sub(start_at, end_at - 1)
 end
 
 --- Loads the real ui.menu.init action table over narrow pure doubles.

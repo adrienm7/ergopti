@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: TapHoldWriter Integer/Float Before Boolean Guard
 ; DESCRIPTION:
-; Static source guard for the _TH_TomlFormatLine Integer/Float type-check
-; ordering fix in tap_hold/engine/writer.ahk.
+; Behaviour guard for the _TH_TomlFormatLine Integer/Float type-check ordering
+; fix: the real formatter renders 0, 1 and decimals as numbers.
 ;
 ; ROOT CAUSE ENCODED:
 ; In AHK v2, integer 0 satisfies (Value == false) because AHK uses truthiness
@@ -20,18 +20,8 @@
 
 #Requires AutoHotkey v2.0
 
-_TTIB_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
-_TTIB_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
+
 
 
 ; ===========================================================================
@@ -41,22 +31,13 @@ _TTIB_StripLineComments(Src) {
 ; ===========================================================================
 
 _TTIB_IntBeforeBool() {
-	Src := _TTIB_StripLineComments(_TTIB_ReadSource("writer.ahk"))
-	Assert(Src != "", "tap_hold/engine/writer.ahk must be readable")
-
-	Body := _DriverFuncBody("_TH_TomlFormatLine")
-	Assert(Body != "", "_TH_TomlFormatLine must be defined in tap_hold/engine/writer.ahk")
-
-	; Both checks must be present
-	IntPos  := InStr(Body, "Type(Value) == " . Chr(0x22) . "Integer" . Chr(0x22))
-	BoolPos := InStr(Body, "Value == true")
-	Assert(IntPos > 0,
-		'_TH_TomlFormatLine must check Type(Value) == "Integer" to guard numeric values from boolean coercion')
-	Assert(BoolPos > 0,
-		"_TH_TomlFormatLine must check Value == true for boolean serialisation")
-
-	; The Integer/Float check must come first
-	Assert(IntPos < BoolPos,
-		"_TH_TomlFormatLine must check Integer/Float BEFORE checking Value == true — AHK 0 satisfies == false so ordering matters")
+	AssertEqual("time_activation_ms = 0", _TH_TomlFormatLine("time_activation_ms", 0),
+		"a zero must be written as the number 0 — AHK 0 satisfies == false, so a boolean check first wrote « false »")
+	AssertEqual("time_activation_ms = 1", _TH_TomlFormatLine("time_activation_ms", 1),
+		"and a one as the number 1, not « true »")
+	AssertEqual("time_activation_seconds = 0.5", _TH_TomlFormatLine("time_activation_seconds", 0.5),
+		"a decimal keeps its value")
+	AssertEqual('tap_action = "enter"', _TH_TomlFormatLine("tap_action", "enter"),
+		"a string is quoted, so the numeric branch is not taking every value")
 }
 Test("tap_hold_writer: _TH_TomlFormatLine checks Integer/Float type before boolean comparison", _TTIB_IntBeforeBool)

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/actions/test_prompt_action.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/actions/test_prompt_action.ahk
 
 ; ==============================================================================
 ; MODULE: llm_prompt Parameter of llm_prompt_prediction (Windows)

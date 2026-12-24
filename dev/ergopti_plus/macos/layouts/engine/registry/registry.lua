@@ -28,7 +28,6 @@ local Logger       = require("core.logger.engine.logger")
 local Paths        = require("core.fs.engine.paths")
 local ConfigPaths  = require("settings.engine.paths")
 local FileSystem   = require("core.fs.adapters.file_system")
-local HttpClient   = require("core.network.adapters.http_client")
 local Crypto       = require("core.crypto.crypto")
 local Json         = require("core.text.engine.json")
 local TomlCodec    = require("core.text.engine.toml_codec")
@@ -42,6 +41,12 @@ local RegistryEntries = require("layouts.engine.registry.entries")
 local M = {}
 
 local LOG = "layout_registry"
+
+-- The canonical managed-network contract: an unanswered registry request's
+-- worker receipt names its cause, so an offline Mac is no fault in the log.
+local NetworkFailure = require("core.network.engine.failure")
+local network_contract = NetworkFailure.canonical_loader(
+	function(rel) return Paths.shared(rel) end, function(path) return FileSystem.read(path) end)
 
 -- Folder macOS reads the current user's keyboard layouts from.
 local USER_LAYOUTS_DIR = "~/Library/Keyboard Layouts"
@@ -147,16 +152,49 @@ end
 local function bundled_dir(settings)
 	local shared = Paths.shared_root()
 	if type(shared) ~= "string" then return nil end
-	return shared .. "/../../../" .. settings.folder .. "/"
+	return shared .. "/" .. require("core.text.engine.repo_root").from_tree(settings.folder) .. "/"
 end
 
 --- The production collaborators.
 --- @param settings table Result of M.settings().
 --- @return table
 local function default_deps(settings)
-	local client = HttpClient.new({ timeout_ms = settings.timeout_ms })
+	-- The index, the layout files and the corpus texts go through the launcher's
+	-- worker, as the update check does: hs.http gives no native receipt of a failed transfer
+	-- (maintainer report 2026-12-18). It follows no redirect; the raw registry
+	-- URLs answer directly.
+	local worker = require("core.network.adapters.managed_http_worker").new({
+		timeout_sec = settings.timeout_ms // 1000,
+		classify = function(receipt) return network_contract().classify(receipt, {}) end,
+	})
 	local InputSources = require("layouts.engine.input_sources")
 	local Install = require("layouts.engine.registry.install")
+	local transport = {
+		get = function(url, headers, _timeout_ms, callback)
+			local settled = false
+			local function settle(...)
+				if settled then return end
+				settled = true
+				callback(...)
+			end
+			local ok, sent = pcall(worker.get, url, headers, function(result)
+				settle(result.status, result.body, result.error, result.headers or {},
+					result.status == 0
+						and NetworkFailure.report(network_contract, result.failure_receipt, Logger, LOG, "registry") or nil)
+			end)
+			if not ok or sent ~= true then
+				settle(0, nil, "the registry request was refused: " .. tostring(ok and "not dispatched" or sent), {}, nil)
+			end
+		end,
+		sha256 = function(text, callback)
+			local digest = Crypto.sha256_bytes(text)
+			if digest == "" then
+				callback(nil, "the SHA-256 digest is unavailable")
+			else
+				callback(digest, nil)
+			end
+		end,
+	}
 	return {
 		settings = settings,
 		local_source = require("updater.engine").is_local_source(),
@@ -172,21 +210,7 @@ local function default_deps(settings)
 				end
 			end)
 		end,
-		transport = {
-			get = function(url, headers, _timeout_ms, callback)
-				client.get(url, headers, function(result)
-					callback(result.status, result.body, result.error, result.headers)
-				end)
-			end,
-			sha256 = function(text, callback)
-				local digest = Crypto.sha256_bytes(text)
-				if digest == "" then
-					callback(nil, "the SHA-256 digest is unavailable")
-				else
-					callback(digest, nil)
-				end
-			end,
-		},
+		transport = transport,
 		decode_json = Json.decode,
 		encode_json = Json.encode,
 		read = FileSystem.read,
@@ -200,6 +224,14 @@ local function default_deps(settings)
 		remove_exact = FileSystem.remove_if_unchanged,
 		delete = FileSystem.delete,
 		exists = FileSystem.exists,
+		-- The entry names of a folder (the saved layout sources), nil and no
+		-- error when it does not exist yet, nil and why when it cannot be read.
+		list_names = function(dir)
+			if not FileSystem.exists(dir) then return nil, nil end
+			local names, listed, list_err = require("core.fs.engine.dir").try_entries(dir)
+			if not listed then return nil, list_err or ("cannot list " .. dir) end
+			return names, nil
+		end,
 		prepare_parent = FileSystem.prepare_parent_for_create,
 		local_dir = ConfigPaths.get_config_dir() .. settings.local_folder .. "/",
 		layouts_dir = FileSystem.expand_path(USER_LAYOUTS_DIR) .. "/",
@@ -225,18 +257,16 @@ local function default_deps(settings)
 				return false, "the folder could not be created"
 			end,
 			rename = function(from, to) return os.rename(from, to) end,
-			-- hs.http buffers the whole response, so the size is checked before
+			-- The worker hands the whole response over, so the size is checked before
 			-- anything is written; Linux and Windows stop the transfer past it.
 			-- /usr/bin/curl --max-filesize is not used: the curl of macOS 11 to 13
 			-- (before 8.4) only refuses a length the server declares, not a
 			-- chunked body, and its proxy route (network_env's opaque prelude)
-			-- has no client for the registry, which reaches hs.http's system proxy.
+			-- has no client for the registry, whose worker follows the system proxy.
 			download = function(url, path, max_bytes, done)
-				client.get(url, {}, function(result)
-					local body = type(result) == "table" and result.body or nil
-					if type(result) ~= "table" or result.status ~= 200 or type(body) ~= "string" then
-						done(false, "HTTP " .. tostring(type(result) == "table" and result.status or nil)
-							.. " " .. tostring(type(result) == "table" and result.error or ""))
+				transport.get(url, {}, nil, function(status, body, err, _headers, report)
+					if status ~= 200 or type(body) ~= "string" then
+						done(false, "HTTP " .. tostring(status) .. " " .. tostring(err or ""), report)
 						return
 					end
 					if #body > max_bytes then
@@ -254,6 +284,9 @@ local function default_deps(settings)
 		},
 	}
 end
+
+-- Test seam: the production collaborators, with their native transport.
+M._default_deps = default_deps
 
 -- The entries shared with Linux; this module keeps its own install and select flows.
 local _entries = RegistryEntries.install(M, {
@@ -370,6 +403,16 @@ local function active_source_owner(source, names, aliases)
 	return name_owner
 end
 
+--- What the layout manager offers beside install and select
+--- (_shared/layouts/engine/manager_bridge.lua): every installed layout can be
+--- added back to the enabled input sources; nothing installs for every user,
+--- since no elevated copy to /Library/Keyboard Layouts exists (install.lua
+--- install_system), so that button is greyed with its reason.
+M.CAPABILITIES = {
+	install_system = { scope = "none", reason = "layout_manager.reason_system_install_macos" },
+	add_source = { scope = "all" },
+}
+
 --- What the layout manager shows: the last catalogue, the installed layouts,
 --- the ones an Ergopti bundle provides, the operation in flight and the
 --- layout of the current input source.
@@ -386,6 +429,7 @@ function M.snapshot(deps)
 		busy = _busy,
 		active = "",
 		platform = PLATFORM,
+		capabilities = M.CAPABILITIES,
 	}
 	if not resolved then return snapshot end
 	deps = resolved
@@ -729,9 +773,9 @@ function M.install(id, on_done, deps)
 		return false
 	end
 	if not acquire_slot(id, "install", on_done) then return false end
-	local function finish(ok, code_or_detail, detail)
+	local function finish(ok, code_or_detail, detail, network_kind)
 		_busy = nil
-		RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, false)
+		RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, false, network_kind)
 		on_done(ok, code_or_detail, detail)
 	end
 	Logger.start(LOG, "Installing the '%s' layout…", id)
@@ -744,7 +788,8 @@ function M.install(id, on_done, deps)
 	end
 	M.refresh(function(outcome)
 		if not outcome.index then
-			finish(false, M.FAILURE_DOWNLOAD, outcome.error and outcome.error.detail or "no registry index")
+			local problem = outcome.error or { detail = "no registry index" }
+			finish(false, M.FAILURE_DOWNLOAD, problem.detail, problem.kind)
 			return
 		end
 		local entry = Registry.find_entry(outcome.index, id)
@@ -781,9 +826,9 @@ function M.install(id, on_done, deps)
 				return type(deps.bundled_dir) == "string" and deps.read(deps.bundled_dir .. rel) or nil
 			end,
 			transport = deps.transport,
-		}, function(ok, detail)
+		}, function(ok, detail, report)
 			if not ok then
-				finish(false, M.FAILURE_DOWNLOAD, detail)
+				finish(false, M.FAILURE_DOWNLOAD, detail, type(report) == "table" and report.kind or nil)
 				return
 			end
 			if record.layouts[id] then
@@ -938,6 +983,55 @@ function M.select(id, on_done, deps)
 	end)
 end
 
+--- The failure code add_source answers, from registry.failures of the layout
+--- defaults: the page words it (layout_manager.failure_add_source).
+--- @return string
+local function add_source_failure()
+	local defaults, err = read_shared_json("layouts/data/defaults.json")
+	local failures = type(defaults) == "table" and type(defaults.registry) == "table" and defaults.registry.failures
+	local code = type(failures) == "table" and failures.add_source or nil
+	if type(code) ~= "string" then
+		error("_shared/layouts/data/defaults.json declares no registry.failures.add_source: " .. tostring(err))
+	end
+	return code
+end
+
+--- Adds one installed registry layout back to the enabled input sources,
+--- through the same enable and confirmation as its install (settle_enable).
+--- on_done(true, { id, enabled, pending_activation }) or
+--- on_done(false, failure_code, detail) is called exactly once.
+--- @param id string
+--- @param on_done function
+--- @param deps table|nil
+--- @return boolean dispatched
+function M.add_source(id, on_done, deps)
+	local resolved, deps_err = resolve_deps(deps)
+	if not resolved then
+		on_done(false, add_source_failure(), deps_err)
+		return false
+	end
+	deps = resolved
+	local record, record_err = read_installed(deps)
+	local entry = record and Registry.is_valid_id(id) and record.layouts[id] or nil
+	if not entry then
+		on_done(false, M.FAILURE_NOT_INSTALLED, record_err or ("the layout '" .. tostring(id) .. "' is not installed"))
+		return false
+	end
+	local path = deps.layouts_dir .. id .. ".keylayout"
+	Logger.start(LOG, "Adding the '%s' layout to the input sources…", id)
+	return deps.enable_source(path, entry.name, function(listed, _output, reason)
+		settle_enable(deps, id, entry, path, listed == true, reason, true, function(state)
+			if not state.enabled and not state.pending_activation then
+				Logger.error(LOG, "The '%s' layout could not be added to the input sources: %s.", id, tostring(state.reason))
+				on_done(false, add_source_failure(), tostring(state.reason))
+				return
+			end
+			Logger.success(LOG, "Added the '%s' layout to the input sources.", id)
+			on_done(true, { id = id, enabled = state.enabled, pending_activation = state.pending_activation })
+		end)
+	end)
+end
+
 
 
 
@@ -947,7 +1041,7 @@ end
 -- ====================================
 -- ====================================
 
---- Installs the layout the user composed (docs/design/layout-composer.md): no catalogue
+--- Installs the layout the user composed (packages/layout/editor/docs/layout-composer.md): no catalogue
 --- and no download, the caller built the entry from the compiled file. The copy
 --- is published and enabled exactly like a registry layout's.
 --- on_done(true, { entry, path, source, enabled, pending_activation, consent }) or

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_balloon_click_ownership.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_balloon_click_ownership.ahk
 
 ; ==============================================================================
 ; MODULE: Updater Balloon Ownership Tests

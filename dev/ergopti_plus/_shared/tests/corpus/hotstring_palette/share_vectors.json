@@ -1,0 +1,42 @@
+{
+	"description": "Golden vectors for the « Share » action of the hotstring palette: the one line of a personal hotstrings file a hotstring is shared as. Replayed by the macOS and Linux suites (_shared/tests/lua/hotstrings/editor/palette_session_contract.lua) and the Windows suite (tests/unit/hotstrings/ui/test_hotstring_palette.ahk).",
+	"rule": "The line is \"<trigger>\" = { output = \"<output>\" }, both bodies escaped as TOML basic strings: a quote and a backslash take a backslash, a line break is \\n and a tab \\t; every other character is kept as written.",
+	"vectors": [
+		{
+			"id": "plain",
+			"trigger": "brb",
+			"output": "be right back",
+			"line": "\"brb\" = { output = \"be right back\" }"
+		},
+		{
+			"id": "punctuation_trigger",
+			"trigger": ",sig",
+			"output": "Cordialement",
+			"line": "\",sig\" = { output = \"Cordialement\" }"
+		},
+		{
+			"id": "magic_key_and_accents",
+			"trigger": "cv★",
+			"output": "ça va",
+			"line": "\"cv★\" = { output = \"ça va\" }"
+		},
+		{
+			"id": "quote_is_escaped",
+			"trigger": "q",
+			"output": "say \"hi\"",
+			"line": "\"q\" = { output = \"say \\\"hi\\\"\" }"
+		},
+		{
+			"id": "backslash_is_escaped",
+			"trigger": "path",
+			"output": "C:\\Users",
+			"line": "\"path\" = { output = \"C:\\\\Users\" }"
+		},
+		{
+			"id": "line_break_and_tab",
+			"trigger": "addr",
+			"output": "1 rue\n\tParis",
+			"line": "\"addr\" = { output = \"1 rue\\n\\tParis\" }"
+		}
+	]
+}

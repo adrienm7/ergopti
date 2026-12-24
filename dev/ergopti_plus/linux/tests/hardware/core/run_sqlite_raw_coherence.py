@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/run_sqlite_raw_coherence.py
+# apps/ergoptia/src/linux/tests/hardware/core/run_sqlite_raw_coherence.py
 # ==============================================================================
 # MODULE: Native SQLite Raw Batch Coherence Regression (Linux)
 # DESCRIPTION:

@@ -288,7 +288,7 @@ helpers.describe("paths editor declared host title receiving", function()
 				return receive(opts)
 			end
 			package.loaded["core.ui.ui.builder"] = builder
-			helpers.assert_true(editor.init("/Applications/ErgoptiPlus.app/", function() end))
+			helpers.assert_true(editor.init("/Applications/Ergoptia.app/", function() end))
 			helpers.assert_true(editor.open_editor())
 			helpers.assert_eq(received.app_id, "paths_editor", "the genuine producer supplies canonical identity, never translated title text")
 			helpers.assert_nil(received.title)

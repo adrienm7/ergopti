@@ -35,7 +35,10 @@ local MenuState     = require("menu.ui.builder.state")
 local WrapMutation  = require("menu.engine.wrap_mutation")
 local MenuWatchers  = require("menu.ui.builder.watchers")
 local TrayMenu      = require("tray.adapters.menu")
+local MenuWindow    = require("tray.adapters.menu_window")
+local BadgeMeasure  = require("menu.ui.builder.badge_measure")
 local MenubarLogo   = require("menu.ui.menubar_logo")
+local Paths         = require("core.fs.engine.paths")
 local Storage      = require("core.fs.adapters.storage")
 local TimerScheduler = require("core.events.timer_scheduler")
 local DeferredWork = require("core.timing.engine.deferred_work")
@@ -204,7 +207,8 @@ function M.stop_watchers()
 	-- The automatic update checks own a timer and a wake watcher.
 	local checks_stopped = stop_owned("_update_checks", "Automatic update checks")
 	local sources_stopped = stop_owned("_layout_sources_cache", "Keyboard layout sources cache")
-	if config_stopped and theme_stopped and checks_stopped and sources_stopped then
+	local badge_stopped = BadgeMeasure.stop()
+	if config_stopped and theme_stopped and checks_stopped and sources_stopped and badge_stopped then
 		Logger.debug(LOG, "Menubar watchers stopped.")
 		return true
 	end
@@ -242,6 +246,16 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 	local updateMenu
 	local _suppress_watcher_until_awake = 0
+
+	-- The header pill is centred on the menu AppKit really draws: the owner
+	-- reads the open menu's width and, once it has closed, asks for the
+	-- rebuild that places the pill from it (menu/ui/builder/badge_measure.lua).
+	BadgeMeasure.start({
+		storage = Storage, window = MenuWindow, menubar = myMenu, schedule = TimerScheduler,
+		on_settled = function()
+			if type(updateMenu) == "function" then updateMenu() end
+		end,
+	})
 
 	-- Menu-cache state. Builder.generate() is expensive (counts every hotstring
 	-- group, builds the layout/apps/tap-holds submenus, renders the badge), and
@@ -325,9 +339,13 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	local _unknown_icon_reported = false
 	-- Logo files already reported missing or unreadable, each logged once.
 	local _missing_logos_reported = {}
+	-- A long operation's lasting status (the remap engine install), kept here so
+	-- every later redraw, a pause or a menu rebuild, still shows it.
+	local _status_text, _status_tooltip = nil, nil
 
 
 	local function update_icon(custom_text)
+		custom_text = custom_text or _status_text
 		local shortcuts = core_mods.shortcuts_mod
 		local paused    = shortcuts and type(shortcuts.is_paused) == "function" and shortcuts.is_paused() or false
 
@@ -352,15 +370,16 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		-- once from the listener and once from the menu refresh that follows.
 		-- The icon depends on exactly two inputs; when neither moved there is
 		-- nothing to redraw.
-		-- The shared logo directory lives at static/img/logo (two levels up from
-		-- static/ergopti_plus/macos, where base_dir points). Each state draws its
-		-- own file: a missing one is never drawn as the other state (TRAY-05).
-		local logo_path, missing_logo = MenubarLogo.choose(base_dir .. "../../img/logo/", variant, paused,
+		-- The logos live in the shared tree's tray/data folder, which the app
+		-- ships. Each state draws its own file: a missing one is never drawn
+		-- as the other state (TRAY-05), and an unreachable shared tree reports
+		-- the bare file name as missing.
+		local logo_path, missing_logo = MenubarLogo.choose(Paths.shared("tray/data/") or "", variant, paused,
 			MenubarLogo.file_exists)
 
 		-- The tooltip names the item for VoiceOver, paused or not, and says
 		-- when the logo file is missing.
-		local tooltip = i18n.get(MenubarLogo.tooltip_key(paused, missing_logo ~= nil))
+		local tooltip = _status_tooltip or i18n.get(MenubarLogo.tooltip_key(paused, missing_logo ~= nil))
 		local icon_key = tostring(variant) .. "|" .. tostring(paused) .. "|" .. tostring(tooltip)
 		if custom_text == nil and icon_key == _last_icon_key then return end
 		_last_icon_key = (custom_text == nil) and icon_key or nil
@@ -665,6 +684,15 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- changing a persisted preference (e.g. the menubar icon variant)
 	M.refresh_icon = function() pcall(update_icon) end
 
+	-- Shows a long operation's status next to the logo and in its tooltip until
+	-- cleared with nil (keyboard/ui/runtime_install_progress.lua).
+	M.set_status_text = function(text, tooltip)
+		_status_text = type(text) == "string" and text ~= "" and text or nil
+		_status_tooltip = _status_text and type(tooltip) == "string" and tooltip or nil
+		Logger.debug(LOG, "Menu-bar status text set to %s.", tostring(_status_text))
+		pcall(update_icon)
+	end
+
 	-- Quitting applies the pause layout (one input-source setting for pause and
 	-- quit). The root teardown awaits it through ui.menu.quit_layout.
 	M.apply_quit_layout = function(on_done)
@@ -897,6 +925,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 					if type(updateMenu) == "function" then updateMenu() end
 					return accepted
 				end,
+				on_checked = function() if type(updateMenu) == "function" then updateMenu() end end,
 			})
 		end)
 		if not ok_checks then
@@ -977,6 +1006,9 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	if core_mods.shortcuts_mod then
 		if type(core_mods.shortcuts_mod.set_on_pause_change) == "function" then
 			pcall(core_mods.shortcuts_mod.set_on_pause_change, function(is_paused)
+				-- A pause or resume by hand ends a running timed pause's claim on it.
+				local timed_ok, timed_err = pcall(require("shortcuts.engine.timed_pause_owner").changed, is_paused == true)
+				if not timed_ok then Logger.error(LOG, "The timed pause did not follow the pause: %s.", tostring(timed_err)) end
 				-- Switch keyboard layout when pausing or resuming, if the feature is enabled.
 				-- The switch MUST stay deferred: this callback runs synchronously inside
 				-- the script-control eventtap callback, and the switch spawns blocking
@@ -1067,10 +1099,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		-- a startup head-start, not a competing source of truth.
 		if type(core_mods.shortcuts_mod.set_wrap_pairs_getter) == "function" then
 			local ok_txt, text_acts_mod = pcall(require, "shortcuts.engine.actions.text")
-			if ok_txt and type(text_acts_mod.build_active_wrap_pairs) == "function" then
-				pcall(core_mods.shortcuts_mod.set_wrap_pairs_getter, function()
+			if ok_txt and type(text_acts_mod.active_wrap_pairs_for) == "function" then
+				pcall(core_mods.shortcuts_mod.set_wrap_pairs_getter, function(typed)
 					local wrap = WrapMutation.view(state)
-					return text_acts_mod.build_active_wrap_pairs(
+					return text_acts_mod.active_wrap_pairs_for(typed,
 						wrap.wrap_symbol_states  or {},
 						wrap.custom_wrap_symbols or {}
 					)
@@ -1106,6 +1138,92 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		return false
 	end
 
+	--- The tray's Reload: refused by a running global action or by the
+	--- coordinator, it says so, as Windows' and Linux's generic reload refusal
+	--- do, instead of leaving the old settings in place in silence (NUI-002).
+	--- The Reload row and the Tap-Holds fix of a missing remap runtime run it.
+	--- @return boolean accepted
+	local function reload_from_menu()
+		local accepted = do_reload("menu")
+		if accepted ~= true then
+			local told, told_err = pcall(notifications.notify, i18n.get("init.reload_refused_title"),
+				i18n.get("init.reload_refused_body"), "error")
+			if not told then Logger.warn(LOG, "Reload refusal notification failed: %s.", tostring(told_err)) end
+		end
+		return accepted
+	end
+
+	--- Quits as the menu row asks, whatever asked for it.
+	--- @return boolean started True when the quit started or waits.
+	local function quit_from_menu()
+		-- What Quit does is decided by the one admission both drivers share
+		-- (_shared/core/lifecycle/engine/shutdown/quit_admission.lua): it wins over a reload in flight (the
+		-- coordinator upgrades that reload to this exit), waits for a running
+		-- configuration write or publication up to the user-quit deadline, and is
+		-- refused only for a missing owner or an exit already under way.
+		local function start_exit(decision)
+			-- request_user_exit arms the bounded quit watchdog: once accepted, a stuck
+			-- fence, input drain, or teardown force-exits instead of hanging the app.
+			local function request()
+				local request_ok, request_accepted = xpcall(function()
+					return TerminationCoordinator.request_user_exit("menu_quit")
+				end, debug.traceback)
+				return request_ok and request_accepted == true
+			end
+			-- A reload in flight makes run_exclusive refuse on terminal quiescence;
+			-- the coordinator's own reload-to-exit upgrade is what Quit asks for.
+			local accepted
+			if decision.abandon_reload then
+				accepted = request()
+			else
+				accepted = run_global_exclusive("Quit", request)
+			end
+			if accepted ~= true then
+				FeatureNotice.quit_refused(notice_ports, i18n.get)
+			end
+			return accepted
+		end
+		local pending_kind = TerminationCoordinator.pending_kind
+		local started = false
+		local state = QuitAdmission.await({
+			facts = function()
+				local kind = pending_kind()
+				return {
+					owner_available = global_actions_owner ~= nil
+						and type(global_actions_owner.run_exclusive) == "function"
+						and type(global_actions_owner.is_exclusive_blocked) == "function",
+					exit_pending = kind ~= nil and kind ~= "reload",
+					reload_pending = kind == "reload",
+					writer_active = global_actions_owner ~= nil
+						and global_actions_owner.is_exclusive_blocked() == true,
+					publication_pending = require("hotstrings.engine.catalogue.config")
+						.publication_pending() == true,
+				}
+			end,
+			schedule = function(delay, callback)
+				local _, committed = TimerScheduler.after(delay, callback)
+				return committed == true
+			end,
+			now = function() return hs.timer.absoluteTime() / 1e9 end,
+			timeout = require("core.timing.engine.timings").sec("ui", "user_quit_deadline_ms"),
+			poll = 0.25,
+			on_admitted = function(decision) started = start_exit(decision) == true end,
+			on_refused = function(decision)
+				QuitAdmission.refuse(notice_ports, i18n.get, decision)
+			end,
+			warn = notice_ports.warn,
+		})
+		return state == "waiting" or started
+	end
+
+	--- Flips one on/off setting and redraws the menu, whose cached tree holds the tick.
+	local function toggle_script_switch(owner, label)
+		if not require("menu.ui.script_switch").flip(owner, label) then return false end
+		_menu_dirty = true
+		if type(schedule_menu_refresh) == "function" then schedule_menu_refresh() end
+		return true
+	end
+
 	local actions = {
 		start_at_login            = function()
 			return require("onboarding.ui.menu_start_at_login").request("toggle", function()
@@ -1133,77 +1251,18 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		open_paths                = function()
 			return DeferredWork.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"), MenuPaths.open_editor, "menu.open_paths")
 		end,
-		reload                    = function()
-			local accepted = do_reload("menu")
-			if accepted ~= true then
-				-- Refused by a running global action or by the coordinator: say so,
-				-- as Windows' and Linux's generic reload refusal do, instead of
-				-- leaving the old settings in place in silence (NUI-002).
-				local told, told_err = pcall(notifications.notify, i18n.get("init.reload_refused_title"),
-					i18n.get("init.reload_refused_body"), "error")
-				if not told then Logger.warn(LOG, "Reload refusal notification failed: %s.", tostring(told_err)) end
-			end
-			return accepted
-		end,
+		reload                    = reload_from_menu,
 		quit                      = function()
-			-- What Quit does is decided by the one admission both drivers share
-			-- (_shared/core/lifecycle/engine/shutdown/quit_admission.lua): it wins over a reload in flight (the
-			-- coordinator upgrades that reload to this exit), waits for a running
-			-- configuration write or publication up to the user-quit deadline, and is
-			-- refused only for a missing owner or an exit already under way.
-			local function start_exit(decision)
-				-- request_user_exit arms the bounded quit watchdog: once accepted, a stuck
-				-- fence, input drain, or teardown force-exits instead of hanging the app.
-				local function request()
-					local request_ok, request_accepted = xpcall(function()
-						return TerminationCoordinator.request_user_exit("menu_quit")
-					end, debug.traceback)
-					return request_ok and request_accepted == true
-				end
-				-- A reload in flight makes run_exclusive refuse on terminal quiescence;
-				-- the coordinator's own reload-to-exit upgrade is what Quit asks for.
-				local accepted
-				if decision.abandon_reload then
-					accepted = request()
-				else
-					accepted = run_global_exclusive("Quit", request)
-				end
-				if accepted ~= true then
-					FeatureNotice.quit_refused(notice_ports, i18n.get)
-				end
-				return accepted
-			end
-			local pending_kind = TerminationCoordinator.pending_kind
-			local started = false
-			local state = QuitAdmission.await({
-				facts = function()
-					local kind = pending_kind()
-					return {
-						owner_available = global_actions_owner ~= nil
-							and type(global_actions_owner.run_exclusive) == "function"
-							and type(global_actions_owner.is_exclusive_blocked) == "function",
-						exit_pending = kind ~= nil and kind ~= "reload",
-						reload_pending = kind == "reload",
-						writer_active = global_actions_owner ~= nil
-							and global_actions_owner.is_exclusive_blocked() == true,
-						publication_pending = require("hotstrings.engine.catalogue.config")
-							.publication_pending() == true,
-					}
+			-- The one Quit that may ask first (script.confirm_quit). A modal alert,
+			-- so the answer comes back here; closing it with Escape cancels.
+			return require("core.lifecycle.engine.shutdown.quit_confirmation").run({
+				ask = function(title, text, quit_label, cancel_label)
+					return require("core.ui.engine.dialog_util").block_alert(title, text, quit_label, cancel_label)
+						== quit_label
 				end,
-				schedule = function(delay, callback)
-					local _, committed = TimerScheduler.after(delay, callback)
-					return committed == true
-				end,
-				now = function() return hs.timer.absoluteTime() / 1e9 end,
-				timeout = require("core.timing.engine.timings").sec("ui", "user_quit_deadline_ms"),
-				poll = 0.25,
-				on_admitted = function(decision) started = start_exit(decision) == true end,
-				on_refused = function(decision)
-					QuitAdmission.refuse(notice_ports, i18n.get, decision)
-				end,
-				warn = notice_ports.warn,
+				get = i18n.get,
+				quit = quit_from_menu,
 			})
-			return state == "waiting" or started
 		end,
 		open_logs                 = function() return LogOpeners.open_logs_folder(open_async) end,
 		open_console              = function() return require("diagnostics.ui.console_window").open() end,
@@ -1274,6 +1333,15 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			require("core.ui.ui.builder").push_reading_preferences()
 			_menu_dirty = true
 			if type(schedule_menu_refresh) == "function" then schedule_menu_refresh() end
+			return true
+		end,
+		toggle_confirm_quit       = function()
+			return toggle_script_switch("core.lifecycle.engine.shutdown.quit_confirmation", "Quit confirmation")
+		end,
+		toggle_dock_icon          = function()
+			if not toggle_script_switch("core.ui.engine.dock_icon", "Dock icon while a window is open") then return false end
+			-- A window may be open already.
+			require("core.ui.ui.reading_views").refresh_dock_icon()
 			return true
 		end,
 		toggle_error_dialog       = function()
@@ -1709,6 +1777,8 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		commit_script_action     = script_action_owner.assign,
 		notify_feature           = notify_feature,
 		do_reload                = do_reload,
+		-- The tray's Reload, the way out of a greyed Tap-Holds submenu.
+		reload_from_menu         = reload_from_menu,
 		applyTriggerChar         = applyTriggerChar,
 		get_group_name           = Preferences.get_group_name,
 		keymap                   = keymap,
@@ -1821,6 +1891,17 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	push_static_menu = function(items)
 		local candidate = items or _cached_menu_items
 		if type(candidate) ~= "table" then return false end
+		-- Until the header pill's width is confirmed for this content, the tray
+		-- keeps the callback form, the only one AppKit tells when it opens.
+		if BadgeMeasure.wants_open() then
+			return TrayMenu.setMenu(function()
+				local armed, arm_err = pcall(BadgeMeasure.opened)
+				if not armed then
+					Logger.error(LOG, "The header pill measurement could not be armed: %s.", tostring(arm_err))
+				end
+				return candidate
+			end) == true
+		end
 		return TrayMenu.setMenu(candidate) == true
 	end
 
@@ -1892,6 +1973,15 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		return _cached_menu_items
 	end
 
+	--- The tray tree a menu command runs on (actions.lua run_menu_command):
+	--- the published one, rebuilt first when a state change has not reached it,
+	--- so a row's tick read for on and off is the current state.
+	--- @return table|nil items Nil when the tree cannot be built.
+	M.published_tree = function()
+		if _menu_dirty or type(_cached_menu_items) ~= "table" then return refresh_for_click() end
+		return _cached_menu_items
+	end
+
 	-- Refresh the static menu now: re-read the live pause state into ctx (the tree
 	-- bakes it) and rebuild. Coalesced by schedule_menu_refresh so bursts of state
 	-- changes cost a single rebuild on the next tick instead of one per change.
@@ -1940,6 +2030,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		else
 			PhaseStats.count("menu.open_from_cache")
 			Logger.debug(LOG, "Menu open → served from cache (cold path).")
+		end
+		local armed, arm_err = pcall(BadgeMeasure.opened)
+		if not armed then
+			Logger.error(LOG, "The header pill measurement could not be armed: %s.", tostring(arm_err))
 		end
 		return _cached_menu_items or {}
 	end
@@ -2018,6 +2112,27 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- so any hs.hotkey.bind defined in the user file finds the rest of the
 	-- driver fully wired. Errors are caught inside the module so a broken
 	-- user file logs to the console without preventing boot.
+	-- The named parts the file registers (Windows' RegisterPersonalFeature):
+	-- each one's switch is state.personal_shortcuts, saved under
+	-- [shortcuts.personal]; a registration or a toggle redraws the menu. The
+	-- menu owns the registry, so a new start of it takes the registry over.
+	require("shortcuts.engine.personal_features").init({
+		owner = "macos.menu",
+		saved = function() return state.personal_shortcuts or {} end,
+		persist = function(name, enabled)
+			local switches = state.personal_shortcuts or {}
+			local previous = switches[name]
+			switches[name] = enabled
+			state.personal_shortcuts = switches
+			if save_prefs() == true then return true end
+			switches[name] = previous
+			Logger.error(LOG, "Personal part '%s' could not be saved — its switch is unchanged.", name)
+			return false
+		end,
+		category_on = function() return state.shortcuts == true end,
+		default_for = Manifest.default_for,
+		on_changed = function() if type(updateMenu) == "function" then updateMenu() end end,
+	})
 	pcall(function()
 		local ok, ps = pcall(require, "shortcuts.engine.personal_shortcuts")
 		if ok and type(ps.load) == "function" then ps.load() end

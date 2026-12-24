@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/updater/run_updater_conditional_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/updater/run_updater_conditional_receipts.py
 """Exercise real updater conditional receipts against an owned verified TLS server."""
 
 import os
@@ -41,6 +41,7 @@ def run_case(mode):
             stderr=subprocess.DEVNULL,
         )
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(cert, key)
         listener = socket.socket()
         listener.bind(("127.0.0.1", 0))

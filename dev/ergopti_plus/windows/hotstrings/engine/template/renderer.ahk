@@ -25,6 +25,7 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\tag_parser.ahk
 #Include %A_LineFile%\..\filters.ahk
+#Include %A_LineFile%\..\generators.ahk
 
 
 
@@ -46,7 +47,7 @@ _HsTplIsProviderName(Name) {
 ; The format of the clock variables that take no argument.
 _HsTplClockFormat(Name) {
 	static Formats := Map("weekday", "dddd", "day", "DD", "month", "MM", "year", "YYYY", "hour", "HH",
-		"minute", "mm", "second", "ss")
+		"minute", "mm", "second", "ss", "week", "WW", "quarter", "Q", "day_of_year", "DDD")
 	return Formats.Get(Name, "")
 }
 
@@ -119,22 +120,32 @@ _HsTplDomainOf(Address) {
 	return RegExReplace(Host, ":[0-9]+\z", "", , 1)
 }
 
+; The format of a date style: the driver language's date, its short time, or both.
+_HsTplStyleFormat(Locale, Name, Style) {
+	if (Name == "time")
+		return Locale["time"][Style]
+	return Locale["date"][Style] . (Name == "date" ? "" : " " . Locale["time"]["short"])
+}
+
 _HsTplClock(Context, Node, TokenText := "") {
 	Now := Context.Env.Now
 	if !(Now is Map)
 		throw ValueError("template env.Now is required for date and time variables")
 	Data := Context.Registry.Data
+	if !Data["locales"].Has(Context.Lang)
+		throw ValueError("template env.Lang names no driver language: " . Context.Lang)
+	Locale := Data["locales"][Context.Lang]
 	DateArgument := Node.date
 	Time := HsTplDateShift(Now, IsObject(DateArgument) ? DateArgument.offsets : [])
 	Tokens := IsObject(DateArgument) ? DateArgument.tokens : ""
 	if !IsObject(Tokens) {
-		if (TokenText == "")
+		if (IsObject(DateArgument) && DateArgument.style != "")
+			TokenText := _HsTplStyleFormat(Locale, Node.name, DateArgument.style)
+		else if (TokenText == "")
 			TokenText := Data["default_formats"][Node.name]
-		Tokens := HsTplDateParseFormat(TokenText, Data["date_tokens"])
+		Tokens := HsTplDateParseFormat(TokenText, Context.Registry)
 	}
-	Names := Context.Env.HasProp("Names") ? Context.Env.Names : ""
-	return HsTplDateFormat(Time, Tokens, Names is Map ? Names : Data["english_names"],
-		Context.Registry.Limits["short_name_chars"])
+	return HsTplDateFormat(Time, Tokens, Locale)
 }
 
 _HsTplLorem(Context, Count) {
@@ -147,6 +158,8 @@ _HsTplLorem(Context, Count) {
 
 ; The unfiltered value of a variable node.
 _HsTplRawValue(Context, Node) {
+	if (Node.category != "")
+		throw ValueError("a draw is resolved by the driver, never rendered")
 	Name := Node.name
 	Env := Context.Env
 	if _HsTplIsProviderName(Name)
@@ -165,12 +178,12 @@ _HsTplRawValue(Context, Node) {
 		return _HsTplClock(Context, Node)
 	if (_HsTplClockFormat(Name) != "")
 		return _HsTplClock(Context, Node, _HsTplClockFormat(Name))
-	if (Name == "week")
-		return Format("{:02d}", HsTplDateWeek(HsTplDateShift(Env.Now, [])))
 	if (Name == "timestamp")
 		return String(Env.Timestamp)
 	if (Name == "uuid")
 		return Env.Uuid.Call()
+	if HsTplIsRandomText(Name)
+		return HsTplRandomText(Context.Registry, Env, Name, Node.n)
 	if (Name == "random")
 		return String(Env.Random.Call(Node.min, Node.max))
 	if (Name == "counter") {
@@ -206,9 +219,15 @@ _HsTplRawValue(Context, Node) {
 ; @param {Object} Sink Set to the last filter when it is paste or open, else "".
 ; @returns {String}
 _HsTplEvaluate(Context, Node, Lenient, &Sink := "") {
+	Sink := ""
+	; A preview names what it must not read or draw.
+	if (Context.Preview && Context.Registry.Var[Node.name].Get("preview", "") == "name")
+		return "‹" . Node.name . "›"
 	IsText := Context.Registry.Var[Node.name]["text"]
 	Raw := _HsTplRawValue(Context, Node)
 	Value := Raw
+	; A calculation writes its decimals with a dot until a function rewrites it.
+	FilterContext := { lang: Context.Lang, mark: Node.name == "calc" ? "dot" : "" }
 	HasDefault := false, HasHide := false
 	Sink := ""
 	for Filter in Node.filters {
@@ -234,7 +253,8 @@ _HsTplEvaluate(Context, Node, Lenient, &Sink := "") {
 		} else if (Name == "store") {
 			Context.Locals[Filter.name_arg] := Value
 		} else {
-			Value := HsTplFilterApply(Context.Registry, Filter, Value, &Reason)
+			Value := HsTplFilterApply(Context.Registry, Filter, Value, FilterContext, &Reason)
+			FilterContext.mark := ""
 			if (Reason != "")
 				throw HsTplRefusal(Reason, , Node.name)
 		}
@@ -297,7 +317,11 @@ _HsTplExecute(Context, Node) {
 		Chord := _HsTplChordText(Context.Registry, Node.chord, Context.Env.Os)
 		Loop Node.chord.count
 			_HsTplPush(Context, Map("key", Chord))
-	} else if (Name == "enter" || Name == "tab") {
+	} else if (Name == "enter") {
+		; A line break, which a chat application must not take as « send »;
+		; {key:enter} presses the key everywhere.
+		_HsTplPush(Context, Map("key", Name, "line_break", true))
+	} else if (Name == "tab") {
 		_HsTplPush(Context, Map("key", Name))
 	} else if (Name == "space") {
 		_HsTplEmitText(Context, " ")
@@ -362,14 +386,15 @@ _HsTplRenderList(Context, Nodes) {
 ; Renders parsed nodes into the operation list.
 ; @param {Object} Registry From HsTplRegistry.
 ; @param {Array} Nodes The nodes of a successful parse.
-; @param {Object} Env Os, Now, Timestamp, Names, Provider, Uuid, Random, Counter
-;   (docs/design/hotstring-templates.md, "The env contract").
+; @param {Object} Env Os, Now, Timestamp, Lang, Provider, Uuid, Random, SecureRandom, Counter
+;   (packages/features/hotstrings/docs/hotstring-templates.md, "The env contract").
 ; @returns {Map} ok = true with ops and commits, or ok = false with reason and name.
 HsTplRenderNodes(Registry, Nodes, Env) {
 	if (!IsObject(Env) || !Env.HasProp("Os") || !(Env.Os is String) || !Env.HasProp("Provider")
 		|| !HasMethod(Env.Provider))
 		throw ValueError("template env needs Os and Provider")
 	Context := { Registry: Registry, Env: Env, Limits: Registry.Limits, Ops: [], Pending: "", Chars: 0,
+		Lang: Env.HasProp("Lang") && Env.Lang != "" ? Env.Lang : Registry.Data["default_language"], Preview: Env.HasProp("Preview") && Env.Preview,
 		Locals: Map(), Counters: Map(), Commits: [], Waited: 0, Cursor: false, After: "" }
 	try {
 		_HsTplRenderList(Context, Nodes)
@@ -387,11 +412,13 @@ HsTplRenderNodes(Registry, Nodes, Env) {
 
 ; The provider calls parsed nodes need, so a driver can resolve them (as
 ; asynchronously as it must) before the synchronous render.
+; @param {Object} Registry From HsTplRegistry; read only for a preview.
 ; @param {Array} Nodes
 ; @param {Boolean} Acts Set to true when the template presses keys or touches the desktop.
+; @param {Boolean} Preview True lists only what a preview may read.
 ; @returns {Array} Maps { name, argument } in first-use order ("" when no argument).
-HsTplRequirementsOf(Nodes, &Acts := false) {
-	Walk := { Seen: Map(), List: [], Acts: false }
+HsTplRequirementsOf(Registry, Nodes, &Acts := false, Preview := false) {
+	Walk := { Seen: Map(), List: [], Acts: false, Hidden: Preview ? Registry.Var : "" }
 	_HsTplVisit(Walk, Nodes)
 	Acts := Walk.Acts
 	return Walk.List
@@ -409,6 +436,8 @@ _HsTplVisitVariable(Walk, Node) {
 	static Acting := Map("key", 1, "enter", 1, "tab", 1, "paste", 1, "open", 1, "workflow", 1, "notify", 1,
 		"beep", 1)
 	Name := Node.name
+	if (IsObject(Walk.Hidden) && Walk.Hidden[Name].Get("preview", "") == "name")
+		return
 	if _HsTplIsProviderName(Name)
 		_HsTplNeed(Walk, Name)
 	else if (Name == "domain")

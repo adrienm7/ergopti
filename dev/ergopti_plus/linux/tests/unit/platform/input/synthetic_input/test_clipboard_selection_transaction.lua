@@ -234,7 +234,7 @@ helpers.describe("clipboard selection transaction", function()
 			helpers.assert_true(ok, "the Wayland transform must succeed")
 			helpers.assert_true(shell.reads[1]:find("wl-paste", 1, true) ~= nil,
 				"Wayland reads must not fall back to an X11 tool")
-			helpers.assert_eq(shell.writes[1].command, "timeout 1 wl-copy",
+			helpers.assert_eq(shell.writes[1].command, "/usr/bin/timeout 1 /usr/bin/wl-copy",
 				"Wayland writes must stay on the selected backend")
 		end)
 	end)
@@ -363,8 +363,8 @@ end
 
 helpers.describe("clipboard file-selection probe (text/uri-list)", function()
 	for _, case in ipairs({
-		{ kind = "x11", needle = "xclip -selection clipboard -t text/uri-list -o" },
-		{ kind = "wayland", needle = "wl-paste --no-newline --type text/uri-list" },
+		{ kind = "x11", needle = "/usr/bin/xclip -selection clipboard -t text/uri-list -o" },
+		{ kind = "wayland", needle = "/usr/bin/wl-paste --no-newline --type text/uri-list" },
 	}) do
 		helpers.it("reads the copied files as text/uri-list and restores the clipboard (" .. case.kind .. ")", function()
 			with_session(case.kind, "file:///home/ana/run.sh\r\n", function(clipboard, shell, combos, _, emit, sleep_ms)
@@ -635,11 +635,11 @@ helpers.describe("clipboard borrow of an empty Wayland clipboard (clipboard-unow
 			local listing_owner = shell.exec_checked
 			function shell.exec_checked(command)
 				if command:find("Nothing is copied", 1, true) then return empty end
-				if command:find("wl-copy --clear", 1, true) then
+				if command:find("/usr/bin/wl-copy --clear", 1, true) then
 					clears, empty = clears + 1, true
 					return true
 				end
-				if empty and command:find("wl-paste --no-newline 2>/dev/null", 1, true) then
+				if empty and command:find("/usr/bin/wl-paste --no-newline 2>/dev/null", 1, true) then
 					shell.reads[#shell.reads + 1] = command
 					return false, "", "exit 1"
 				end

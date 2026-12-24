@@ -19,7 +19,13 @@
 ;    from a flat .tsv regenerated whenever the .json is newer (~23x faster than
 ;    re-parsing the JSON for the identical key/value set).
 ; 3. ★ display at parse time so the cache stays MagicKey-independent.
+; 4. Product names: a value's {@app}, {@layout}... placeholders are filled at
+;    parse time from the products manifest (Identifiers.ProductNames), so the
+;    cache keeps the placeholders and a rename needs no cache rebuild. Mirror of
+;    _shared/core/i18n/engine/product_names.lua.
 ; ==============================================================================
+
+#Include %A_LineFile%\..\product_names.ahk
 
 
 
@@ -148,6 +154,7 @@ _I18nParseTSV(Content, MagicKey, Status := unset) {
 		v := SubStr(line, p + 1)
 		if InStr(v, "\")
 			v := _I18nUnescapeTSV(v)
+		v := I18nFillProductNames(v)
 		if InStr(v, Marker) {
 			if IsSet(Status) && IsObject(Status)
 				Status.Templates[k] := v
@@ -265,6 +272,9 @@ _I18nLoadLocaleMap(JsonPath, MagicKey, AllowFast := true) {
 		for Key, Val in Parsed
 			if !(Key is String) || !(Val is String)
 				throw TypeError("A locale catalogue must contain only String keys and values.")
+		Named := Map()
+		for Key, Val in Parsed
+			Named[Key] := I18nFillProductNames(Val)
 	} catch as err {
 		try LoggerWarn("i18n", "JSON parse error in '{1}': {2}", JsonPath, err.Message)
 		return { Cache: Map(), Ok: false, Fast: false }
@@ -272,7 +282,7 @@ _I18nLoadLocaleMap(JsonPath, MagicKey, AllowFast := true) {
 	Out := Map()
 	Templates := Map()
 	Marker := MagicKeyMarker()
-	for Key, Val in Parsed {
+	for Key, Val in Named {
 		if InStr(Val, Marker) {
 			Templates[Key] := Val
 			Out[Key] := MagicKeyShownText(Val, MagicKey, Key)

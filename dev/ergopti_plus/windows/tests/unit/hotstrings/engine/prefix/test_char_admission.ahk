@@ -80,7 +80,7 @@ _PCA_TimerOrderAndOutput() {
 		Input("t")
 		AssertFalse(A_IsCritical, "the direct callback restores the caller's scheduler")
 		Started := A_TickCount
-		while !State.Completed && ((A_TickCount - Started) & 0xFFFFFFFF) < 300
+		while !State.Completed && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(-1)
 		AssertTrue(State.Completed, "the queued completing key actually runs")
 		AssertTrue(State.AdmittedCritical, "serialization starts before pre-feed work")
@@ -623,7 +623,7 @@ _PCA_TerminalKeysFollowExpansion() {
 		; This key was typed after admission: native capture holds it.
 		Input("y")
 		Started := A_TickCount
-		while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 1000
+		while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(-1)
 		Started := A_TickCount
 		while ((A_TickCount - Started) & 0xFFFFFFFF) < 30
@@ -815,7 +815,7 @@ _PCA_NotepadKeysFollowExpansion(Moment) {
 			Input("x")
 		State.Poll.Call()
 		Started := A_TickCount
-		while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 1000
+		while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(-1)
 		Started := A_TickCount
 		while ((A_TickCount - Started) & 0xFFFFFFFF) < 30
@@ -885,7 +885,14 @@ _PCA_AsciiWordOpening() {
 			AssertEqual("teh", _PrefixWordTail("earlier" . Boundary . "teh"),
 				"preview-word-opening: the current word starts after the same ASCII symbol")
 		}
-		for WordChar in ["a", "A", "7", "_", "@", "é", "★", Chr(0x1F601)]
+		for Boundary in [Chr(0x201C), Chr(0x201D), Chr(0xAB), Chr(0xA0), Chr(0x202F),
+				Chr(0x2018), Chr(0x2019), Chr(0x201A), Chr(0x201E), Chr(0x2039), Chr(0x300C), Chr(0x300E), Chr(0xBB), Chr(0x203A)] {
+			AssertTrue(_HSE_WordBoundaryAllows(Boundary . "teh", { Length: 3, InWord: false }),
+				"a quote, an apostrophe, an opening guillemet and a no-break space open a word: " . Ord(Boundary))
+			AssertEqual("teh", _PrefixWordTail("earlier" . Boundary . "teh"),
+				"the preview starts the current word after the same character: " . Ord(Boundary))
+		}
+		for WordChar in ["a", "A", "7", "_", "@", "é", "★", Chr(0x300D), Chr(0x1F601)]
 			AssertEqual("earlier" . WordChar . "teh", _PrefixWordTail("earlier" . WordChar . "teh"),
 				"word characters and the Unicode magic selector keep the preceding text")
 	} finally {

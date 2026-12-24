@@ -14,7 +14,7 @@ end
 local function with_layout(driver, language, scenario)
 	local Paths = require("core.fs.engine.paths")
 	local corpus = assert(Json.decode(read(Paths.shared("tests/corpus/menus/inert_caption_layouts.json"))))
-	local captions = assert(Json.decode(read(Paths.shared("core/i18n/data/locales/" .. language .. ".json"))))
+	local captions = assert(require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(Paths.shared("core/i18n/data/locales/" .. language .. ".json")))))
 	local path = os.tmpname()
 	local file = assert(io.open(path, "wb"))
 	assert(file:write(Json.encode({ layout_frame = corpus.rows,

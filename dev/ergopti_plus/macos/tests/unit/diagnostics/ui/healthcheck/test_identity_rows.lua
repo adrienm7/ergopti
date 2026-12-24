@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 
 local LAUNCHER_VERSION = "0.0.0-dev.131"
-local BUNDLE = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos"
+local BUNDLE = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos"
 
 --- Runs body with the real collectors over a packaged app's runtime.
 --- @param body function Receives (H).

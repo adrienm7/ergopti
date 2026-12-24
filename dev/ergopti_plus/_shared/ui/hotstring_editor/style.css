@@ -13,12 +13,77 @@
 /* ==================================== */
 /* ==================================== */
 
+:root {
+	--header-position: sticky;
+	--page-overflow: visible;
+	--entries-flex: 1;
+	--entries-overflow: auto;
+}
+
+/* A window this short (a 400 % zoom) has no room for a fixed header above the
+   entries and a bulk bar below them: the header scrolls away with the list. */
+@media (max-height: 25rem) {
+	:root {
+		--header-position: static;
+		--page-overflow: auto;
+		--entries-flex: none;
+		--entries-overflow: visible;
+	}
+}
+
 *,
 *::before,
 *::after {
 	box-sizing: border-box;
 	margin: 0;
 	padding: 0;
+}
+
+.btn {
+	border: none;
+	border-radius: 0.4375rem;
+	cursor: pointer;
+	font-size: 0.75rem;
+	font-weight: 500;
+	padding: 0.3125rem 0.75rem;
+	transition: filter 0.1s;
+}
+
+.btn:hover {
+	filter: brightness(0.9);
+}
+
+.btn-p {
+	background: var(--theme-accent-fill);
+	color: var(--theme-white);
+}
+
+.btn-s {
+	background: var(--tag-bg);
+	color: var(--text);
+}
+
+.btn-sm {
+	font-size: 0.71875rem;
+	padding: 0.25rem 0.625rem;
+}
+
+.tag {
+	background: var(--tag-bg);
+	border-radius: 0.25rem;
+	color: var(--sub);
+	font-size: 0.625rem;
+	padding: 0.0625rem 0.3125rem;
+}
+
+.tag-prio {
+	background: var(--accent, var(--theme-blue));
+	color: var(--theme-white);
+}
+
+.tag.on {
+	background: var(--tag-on);
+	color: var(--tag-on-c);
 }
 
 html,
@@ -39,7 +104,7 @@ body {
 	--accent2: var(--theme-hue-5856d6);
 	--danger: var(--theme-danger);
 	--row-sep: var(--theme-gray6);
-	--shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
+	--shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.09);
 	--tag-bg: var(--theme-gray6);
 	--tag-on: var(--theme-hue-ddeeff);
 	/* Small text on the pale tag: the deep blue keeps 7:1 (WCAG 1.4.6). */
@@ -88,7 +153,7 @@ body {
 	display: flex;
 	flex-direction: column;
 	font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1.5;
 }
 
@@ -97,16 +162,19 @@ body {
 	flex: 1 1 auto;
 	flex-direction: column;
 	min-height: 0;
+	overflow-y: var(--page-overflow);
 }
 
 #hdr {
 	align-items: center;
 	background: var(--surface);
-	border-bottom: 1px solid var(--border);
+	border-bottom: 0.0625rem solid var(--border);
 	display: flex;
-	gap: 8px;
-	padding: 10px 16px;
-	position: sticky;
+	/* A high zoom puts the buttons under the title rather than over it. */
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	padding: 0.625rem 1rem;
+	position: var(--header-position);
 	top: 0;
 	z-index: 20;
 	-webkit-app-region: drag;
@@ -117,15 +185,16 @@ body {
 }
 
 #hdr h1 {
-	flex: 1;
-	font-size: 14px;
+	/* Wide enough for its words: past that the buttons wrap below it. */
+	flex: 1 1 12rem;
+	font-size: 0.875rem;
 	font-weight: 600;
 }
 
 #content {
-	flex: 1;
-	overflow-y: auto;
-	padding: 14px 16px;
+	flex: var(--entries-flex);
+	overflow-y: var(--entries-overflow);
+	padding: 0.875rem 1rem;
 }
 
 /* The section list, the entries of a section and their tags are lists that
@@ -147,15 +216,15 @@ body {
 
 .sec-card {
 	background: var(--surface);
-	border-radius: 10px;
+	border-radius: 0.625rem;
 	box-shadow: var(--shadow);
-	margin-bottom: 12px;
+	margin-bottom: 0.75rem;
 	overflow: hidden;
 	transition: box-shadow 0.15s;
 }
 
 .sec-card.drag-over {
-	box-shadow: 0 0 0 2.5px var(--accent);
+	box-shadow: 0 0 0 0.15625rem var(--accent);
 }
 
 .sec-card.dragging {
@@ -164,10 +233,10 @@ body {
 
 .sec-head {
 	align-items: center;
-	border-bottom: 1px solid transparent;
+	border-bottom: 0.0625rem solid transparent;
 	display: flex;
-	gap: 4px;
-	padding: 7px 10px 7px 12px;
+	gap: 0.25rem;
+	padding: 0.4375rem 0.625rem 0.4375rem 0.75rem;
 	user-select: none;
 }
 
@@ -183,9 +252,9 @@ body {
 	cursor: grab;
 	flex-shrink: 0;
 	font-family: inherit;
-	font-size: 14px;
+	font-size: 0.875rem;
 	line-height: 1;
-	padding: 2px 4px;
+	padding: 0.125rem 0.25rem;
 }
 
 .drag-handle:active {
@@ -200,7 +269,7 @@ body {
 	color: var(--sub);
 	cursor: pointer;
 	flex-shrink: 0;
-	font-size: 9px;
+	font-size: 0.5625rem;
 	transition: transform 0.18s;
 }
 
@@ -219,15 +288,15 @@ body {
 .sec-title {
 	background: none;
 	border: none;
-	border-radius: 4px;
+	border-radius: 0.25rem;
 	color: inherit;
 	cursor: text;
 	flex: 1;
 	font-family: inherit;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 600;
 	overflow: hidden;
-	padding: 1px 4px;
+	padding: 0.0625rem 0.25rem;
 	text-align: start;
 	text-overflow: ellipsis;
 	user-select: text;
@@ -241,18 +310,18 @@ body {
 .sec-cnt {
 	color: var(--sub);
 	flex-shrink: 0;
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 .sec-del {
 	background: none;
 	border: none;
-	border-radius: 5px;
+	border-radius: 0.3125rem;
 	color: var(--sub);
 	cursor: pointer;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1;
-	padding: 3px 7px;
+	padding: 0.1875rem 0.4375rem;
 	transition:
 		background 0.1s,
 		color 0.1s;
@@ -276,9 +345,17 @@ body {
 /* ============================= */
 /* ============================= */
 
+/* A row out of view keeps its place, its name for assistive technology and the
+   page's own search, but is not laid out or painted: a catalogue of 3,400
+   entries laid out whole took most of each key of the search. The height holds
+   until a row is first seen, then its own is remembered where the engine can
+   (`auto`); an older engine lays every row out as before. */
 .entry-row {
 	align-items: stretch;
-	border-bottom: 1px solid var(--row-sep);
+	border-bottom: 0.0625rem solid var(--row-sep);
+	contain-intrinsic-size: 3.6rem;
+	contain-intrinsic-size: auto 3.6rem;
+	content-visibility: auto;
 	cursor: pointer;
 	display: flex;
 	transition: background 0.1s;
@@ -300,14 +377,14 @@ body {
 	align-items: center;
 	display: flex;
 	flex-shrink: 0;
-	padding: 6px 0 6px 12px;
+	padding: 0.375rem 0 0.375rem 0.75rem;
 }
 
 .entry-cb {
 	accent-color: var(--accent);
 	cursor: pointer;
-	height: 14px;
-	width: 14px;
+	height: 0.875rem;
+	width: 0.875rem;
 }
 
 /* =============================== */
@@ -318,22 +395,22 @@ body {
 	align-items: center;
 	display: flex;
 	flex-shrink: 0;
-	max-width: 140px;
-	min-width: 90px;
-	padding: 6px 6px 6px 8px;
+	max-width: 8.75rem;
+	min-width: 5.625rem;
+	padding: 0.375rem 0.375rem 0.375rem 0.5rem;
 }
 
 .trig-lbl {
 	background: var(--tag-bg);
-	border: 1px solid var(--border);
-	border-radius: 5px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.3125rem;
 	color: var(--text);
 	display: inline-block;
 	font-family: 'SF Mono', Menlo, monospace;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
 	overflow: hidden;
-	padding: 2px 6px;
+	padding: 0.125rem 0.375rem;
 	text-overflow: ellipsis;
 	user-select: text;
 	white-space: nowrap;
@@ -350,7 +427,7 @@ body {
 	color: var(--accent);
 	display: inline;
 	font-family: inherit;
-	font-size: 14px;
+	font-size: 0.875rem;
 	font-weight: 800;
 }
 
@@ -359,8 +436,8 @@ body {
 	color: var(--sub);
 	display: flex;
 	flex-shrink: 0;
-	font-size: 11px;
-	padding: 0 5px;
+	font-size: 0.6875rem;
+	padding: 0 0.3125rem;
 }
 
 /* ============================== */
@@ -372,7 +449,7 @@ body {
 	display: flex;
 	flex: 1;
 	min-width: 0;
-	padding: 5px 6px;
+	padding: 0.3125rem 0.375rem;
 }
 
 .compact .e-out {
@@ -387,21 +464,21 @@ body {
 }
 
 .e-out {
-	font-size: 12px;
+	font-size: 0.75rem;
 	user-select: text;
 	width: 100%;
 }
 
 .tc {
 	background: var(--theme-accent-fill);
-	border: 1px solid var(--theme-accent-fill);
-	border-radius: 3px;
+	border: 0.0625rem solid var(--theme-accent-fill);
+	border-radius: 0.1875rem;
 	color: var(--theme-white);
 	display: inline-block;
 	font-family: 'SF Mono', Menlo, monospace;
-	font-size: 10.5px;
-	margin: 0 1px;
-	padding: 0 2px;
+	font-size: 0.65625rem;
+	margin: 0 0.0625rem;
+	padding: 0 0.125rem;
 }
 
 /* ================================= */
@@ -414,21 +491,39 @@ body {
 	align-items: center;
 	display: flex;
 	flex-shrink: 0;
-	gap: 3px;
-	padding: 0 5px;
+	gap: 0.1875rem;
+	padding: 0 0.3125rem;
 }
 
-.tag {
-	background: var(--tag-bg);
-	border-radius: 4px;
-	color: var(--sub);
-	font-size: 10px;
-	padding: 1px 5px;
-}
+/* A narrow or much enlarged window (WCAG 1.4.10): beside the trigger, the tags
+   and the buttons the text had a column one letter wide. It takes a line of its
+   own under them, and a section's name one above its buttons. */
+@media (max-width: 30rem) {
+	.sec-head {
+		flex-wrap: wrap;
+	}
 
-.tag.on {
-	background: var(--tag-on);
-	color: var(--tag-on-c);
+	.sec-heading {
+		flex-basis: 100%;
+		order: -1;
+	}
+
+	.entry-row {
+		contain-intrinsic-size: 6.5rem;
+		contain-intrinsic-size: auto 6.5rem;
+		flex-wrap: wrap;
+	}
+
+	.e-trig,
+	.e-tags {
+		flex: 1;
+		flex-wrap: wrap;
+	}
+
+	.e-out-cell {
+		flex-basis: 100%;
+		order: 1;
+	}
 }
 
 .e-del {
@@ -439,10 +534,10 @@ body {
 	cursor: pointer;
 	display: flex;
 	flex-shrink: 0;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	justify-content: center;
-	padding: 4px;
-	width: 30px;
+	padding: 0.25rem;
+	width: 1.875rem;
 }
 
 .e-del:hover {
@@ -453,18 +548,18 @@ body {
 	align-items: center;
 	background: var(--theme-accent-fill);
 	border: none;
-	border-radius: 7px;
+	border-radius: 0.4375rem;
 	color: var(--theme-white);
 	cursor: pointer;
 	display: flex;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 500;
-	gap: 5px;
+	gap: 0.3125rem;
 	justify-content: center;
-	margin: 8px 12px;
-	padding: 7px 13px;
+	margin: 0.5rem 0.75rem;
+	padding: 0.4375rem 0.8125rem;
 	transition: filter 0.1s;
-	width: calc(100% - 24px);
+	width: calc(100% - 1.5rem);
 }
 
 .btn-add:hover {
@@ -473,20 +568,22 @@ body {
 
 .empty {
 	color: var(--sub);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 2.2;
-	padding: 52px 16px;
+	padding: 3.25rem 1rem;
 	text-align: center;
 }
 
 #search-bar {
 	align-items: center;
 	background: var(--surface);
-	border-bottom: 1px solid var(--border);
+	border-bottom: 0.0625rem solid var(--border);
 	display: flex;
 	flex-shrink: 0;
-	gap: 8px;
-	padding: 8px 16px;
+	/* The category chips take a row of their own. */
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	padding: 0.5rem 1rem;
 }
 
 /* The search glyph is drawn, not read: the field is named by its label. */
@@ -494,25 +591,25 @@ body {
 	color: var(--hint);
 	content: '⌕';
 	content: '⌕' / '';
-	font-size: 16px;
+	font-size: 1rem;
 	line-height: 1;
 }
 
 .search-label {
 	color: var(--text);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	white-space: nowrap;
 }
 
 .search-input {
 	background: var(--bg);
-	border: 1px solid var(--border);
-	border-radius: 7px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.4375rem;
 	color: var(--text);
 	flex: 1;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	outline: none;
-	padding: 6px 10px;
+	padding: 0.375rem 0.625rem;
 }
 
 .search-input:focus {
@@ -531,11 +628,11 @@ body {
 	color: var(--sub);
 	cursor: pointer;
 	flex-shrink: 0;
-	font-size: 11px;
-	height: 20px;
+	font-size: 0.6875rem;
+	height: 1.25rem;
 	justify-content: center;
 	line-height: 1;
-	width: 20px;
+	width: 1.25rem;
 }
 
 .search-clear::before {
@@ -545,35 +642,6 @@ body {
 
 .search-clear:hover {
 	color: var(--text);
-}
-
-.btn {
-	border: none;
-	border-radius: 7px;
-	cursor: pointer;
-	font-size: 12px;
-	font-weight: 500;
-	padding: 5px 12px;
-	transition: filter 0.1s;
-}
-
-.btn:hover {
-	filter: brightness(0.9);
-}
-
-.btn-p {
-	background: var(--theme-accent-fill);
-	color: var(--theme-white);
-}
-
-.btn-s {
-	background: var(--tag-bg);
-	color: var(--text);
-}
-
-.btn-sm {
-	font-size: 11.5px;
-	padding: 4px 10px;
 }
 
 /* ==================================== */
@@ -589,7 +657,7 @@ body {
 	inset: 0;
 	justify-content: center;
 	overflow-y: auto;
-	padding-top: 36px;
+	padding-top: 2.25rem;
 	position: fixed;
 	z-index: 100;
 }
@@ -605,18 +673,18 @@ body {
 
 .modal {
 	background: var(--surface);
-	border-radius: 13px;
-	box-shadow: 0 10px 36px rgba(0, 0, 0, 0.24);
-	margin-bottom: 40px;
+	border-radius: 0.8125rem;
+	box-shadow: 0 0.625rem 2.25rem rgba(0, 0, 0, 0.24);
+	margin-bottom: 2.5rem;
 	max-width: 96vw;
-	padding: 20px;
-	width: 560px;
+	padding: 1.25rem;
+	width: var(--modal-width, 35rem);
 }
 
 .modal h2 {
-	font-size: 14px;
+	font-size: 0.875rem;
 	font-weight: 600;
-	margin-bottom: 14px;
+	margin-bottom: 0.875rem;
 }
 
 /* ================================ */
@@ -624,22 +692,22 @@ body {
 /* ================================ */
 
 .fg {
-	margin-bottom: 10px;
+	margin-bottom: 0.625rem;
 }
 
 .fg > label {
 	align-items: center;
 	color: var(--sub);
 	display: flex;
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 500;
 	justify-content: space-between;
-	margin-bottom: 3px;
+	margin-bottom: 0.1875rem;
 }
 
 .fg .hint {
 	color: var(--hint);
-	font-size: 10px;
+	font-size: 0.625rem;
 	font-weight: 400;
 }
 
@@ -647,13 +715,13 @@ body {
 .fg input[type='number'],
 .fg select {
 	background: var(--surface);
-	border: 1.5px solid var(--border);
-	border-radius: 7px;
+	border: 0.09375rem solid var(--border);
+	border-radius: 0.4375rem;
 	color: var(--text);
 	font-family: inherit;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	outline: none;
-	padding: 7px 10px;
+	padding: 0.4375rem 0.625rem;
 	transition:
 		border-color 0.15s,
 		box-shadow 0.15s;
@@ -664,7 +732,7 @@ body {
 .fg input[type='number']:focus,
 .fg select:focus {
 	border-color: var(--accent);
-	box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+	box-shadow: 0 0 0 0.1875rem rgba(0, 122, 255, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -687,17 +755,17 @@ body {
 
 .fg-action > legend {
 	color: var(--sub);
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 500;
-	margin-bottom: 3px;
+	margin-bottom: 0.1875rem;
 	padding: 0;
 }
 
 .fg-action > p {
 	align-items: center;
 	display: flex;
-	gap: 8px;
-	margin-bottom: 6px;
+	gap: 0.5rem;
+	margin-bottom: 0.375rem;
 }
 
 .fg-action select {
@@ -705,7 +773,7 @@ body {
 }
 
 .fg-action label {
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
 .fg-action input[type='checkbox'] {
@@ -715,20 +783,15 @@ body {
 /* Priority is a small bounded integer, so keep its field compact rather than
    stretching it full width like the trigger/output text inputs. */
 .fg-prio input[type='number'] {
-	width: 96px;
+	width: 6rem;
 }
 
 /* Distinct accent fill so the priority chip reads apart from the boolean flags. */
-.tag-prio {
-	background: var(--accent, var(--theme-blue));
-	color: var(--theme-white);
-}
-
 .cbs {
 	display: grid;
-	gap: 8px 16px;
+	gap: 0.5rem 1rem;
 	grid-template-columns: 1fr 1fr;
-	margin-bottom: 13px;
+	margin-bottom: 0.8125rem;
 }
 
 /* The theme centres a checkbox label's content to give it a 44 px target;
@@ -738,39 +801,39 @@ body {
 	cursor: pointer;
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: 0.125rem;
 	justify-content: flex-start;
 }
 
 .cb-row {
 	align-items: center;
 	display: flex;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 .cb-row input {
 	accent-color: var(--accent);
 	cursor: pointer;
 	flex-shrink: 0;
-	height: 14px;
-	width: 14px;
+	height: 0.875rem;
+	width: 0.875rem;
 }
 
 .cb-row input:focus {
-	outline: 2px solid var(--accent);
-	outline-offset: 1px;
+	outline: 0.125rem solid var(--accent);
+	outline-offset: 0.0625rem;
 }
 
 .cb-label {
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
 }
 
 .cb-desc {
 	color: var(--hint);
-	font-size: 10px;
+	font-size: 0.625rem;
 	line-height: 1.35;
-	padding-inline-start: 20px;
+	padding-inline-start: 1.25rem;
 }
 
 /* ============================= */
@@ -780,37 +843,39 @@ body {
 .modal-foot {
 	align-items: center;
 	display: flex;
+	/* Three ways out of a conflict beside Cancel: they wrap in a narrow window. */
+	flex-wrap: wrap;
 	justify-content: space-between;
-	margin-top: 15px;
+	margin-top: 0.9375rem;
 }
 
 .foot-btns {
 	align-items: center;
 	display: flex;
-	gap: 8px;
+	gap: 0.5rem;
 	margin-inline-start: auto;
 }
 
 .foot-kbd {
 	color: var(--hint);
-	font-size: 10.5px;
+	font-size: 0.65625rem;
 	line-height: 2;
 }
 
 .foot-kbd kbd {
 	background: var(--tag-bg);
-	border: 1px solid var(--border);
-	border-radius: 3px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.1875rem;
 	color: var(--sub);
 	display: inline-block;
 	font-family: 'SF Mono', Menlo, monospace;
-	font-size: 10px;
-	padding: 1px 5px;
+	font-size: 0.625rem;
+	padding: 0.0625rem 0.3125rem;
 }
 
 #msg-modal .modal,
 #confirm-modal .modal {
-	max-width: 340px;
+	max-width: 21.25rem;
 }
 
 /* A warning heads the confirmation and names it. */
@@ -818,9 +883,9 @@ body {
 	align-items: center;
 	color: var(--warning-text);
 	display: flex;
-	font-size: 15px;
-	gap: 8px;
-	margin-bottom: 10px;
+	font-size: 0.9375rem;
+	gap: 0.5rem;
+	margin-bottom: 0.625rem;
 }
 
 .modal .confirm-title[hidden] {
@@ -830,16 +895,16 @@ body {
 .confirm-title::before {
 	content: '⚠️';
 	content: '⚠️' / '';
-	font-size: 20px;
+	font-size: 1.25rem;
 	font-weight: 400;
 }
 
 #msg-modal p,
 #confirm-modal p {
 	color: var(--text);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1.5;
-	margin-bottom: 16px;
+	margin-bottom: 1rem;
 }
 
 /* =================================== */
@@ -864,20 +929,20 @@ body {
 .trig-editor {
 	align-content: center;
 	background: var(--surface);
-	border: 1.5px solid var(--border);
-	border-radius: 7px;
+	border: 0.09375rem solid var(--border);
+	border-radius: 0.4375rem;
 	border-end-end-radius: 0;
 	border-start-end-radius: 0;
 	color: var(--text);
 	cursor: text;
 	flex: 1;
 	font-family: inherit;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1.4;
 	min-width: 0;
 	outline: none;
 	overflow: hidden;
-	padding: 0 10px;
+	padding: 0 0.625rem;
 	transition:
 		border-color 0.15s,
 		box-shadow 0.15s;
@@ -886,7 +951,7 @@ body {
 
 .trig-editor:focus {
 	border-color: var(--accent);
-	box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+	box-shadow: 0 0 0 0.1875rem rgba(0, 122, 255, 0.16);
 }
 
 .trig-editor:empty::before {
@@ -910,22 +975,22 @@ body {
 	align-items: center;
 	align-self: stretch;
 	background: var(--tag-bg);
-	border: 1.5px solid var(--border);
+	border: 0.09375rem solid var(--border);
 	border-end-start-radius: 0;
 	border-inline-start: none;
-	border-radius: 7px;
+	border-radius: 0.4375rem;
 	border-start-start-radius: 0;
 	color: var(--text);
 	cursor: pointer;
 	display: flex;
 	font-family: 'SF Mono', Menlo, monospace;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 600;
 	justify-content: center;
 	line-height: 1;
 	padding: 0;
-	padding-bottom: 2px;
-	padding-inline-start: 2px;
+	padding-bottom: 0.125rem;
+	padding-inline-start: 0.125rem;
 	transition:
 		filter 0.1s,
 		border-color 0.15s;
@@ -950,18 +1015,18 @@ body {
 
 .output-editor {
 	background: var(--surface);
-	border: 1.5px solid var(--border);
-	border-radius: 7px;
+	border: 0.09375rem solid var(--border);
+	border-radius: 0.4375rem;
 	color: var(--text);
 	cursor: text;
 	font-family: inherit;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1.4;
-	max-height: 200px;
-	min-height: 56px;
+	max-height: 12.5rem;
+	min-height: 3.5rem;
 	outline: none;
 	overflow-y: auto;
-	padding: 8px 10px;
+	padding: 0.5rem 0.625rem;
 	transition:
 		border-color 0.15s,
 		box-shadow 0.15s;
@@ -971,7 +1036,7 @@ body {
 
 .output-editor:focus {
 	border-color: var(--accent);
-	box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+	box-shadow: 0 0 0 0.1875rem rgba(0, 122, 255, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -994,27 +1059,27 @@ body {
 	}
 	20%,
 	60% {
-		transform: translateX(-4px);
+		transform: translateX(-0.25rem);
 	}
 	40%,
 	80% {
-		transform: translateX(4px);
+		transform: translateX(0.25rem);
 	}
 }
 
 .field-error {
 	animation: shake 0.28s ease;
 	border-color: var(--danger) !important;
-	box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.18) !important;
+	box-shadow: 0 0 0 0.1875rem rgba(255, 59, 48, 0.18) !important;
 }
 
 .field-error-msg {
 	align-items: center;
 	color: var(--danger);
 	display: none;
-	font-size: 11px;
-	gap: 4px;
-	margin-top: 4px;
+	font-size: 0.6875rem;
+	gap: 0.25rem;
+	margin-top: 0.25rem;
 }
 
 .field-error-msg.on {
@@ -1023,20 +1088,20 @@ body {
 
 .field-error-msg::before {
 	content: '⚠';
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 .field-warning-msg {
 	align-items: center;
 	background: var(--warning-bg);
-	border: 1px solid rgba(255, 149, 0, 0.25);
-	border-radius: 6px;
+	border: 0.0625rem solid rgba(255, 149, 0, 0.25);
+	border-radius: 0.375rem;
 	color: var(--warning-text);
 	display: none;
-	font-size: 11px;
-	gap: 5px;
-	margin-top: 4px;
-	padding: 5px 8px;
+	font-size: 0.6875rem;
+	gap: 0.3125rem;
+	margin-top: 0.25rem;
+	padding: 0.3125rem 0.5rem;
 }
 
 .field-warning-msg.on {
@@ -1045,7 +1110,7 @@ body {
 
 .field-warning-msg::before {
 	content: '⚠️';
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 /* ======================================= */
@@ -1061,41 +1126,41 @@ body {
 .ph-overlay {
 	color: var(--hint);
 	display: none;
-	font-size: 13px;
-	left: 11px;
+	font-size: 0.8125rem;
+	left: 0.6875rem;
 	line-height: 1.4;
 	pointer-events: none;
 	position: absolute;
-	right: 11px;
-	top: 9px;
+	right: 0.6875rem;
+	top: 0.5625rem;
 	user-select: none;
 }
 
 .tc-ph {
 	background: rgba(142, 142, 147, 0.12);
-	border: 1px solid rgba(142, 142, 147, 0.2);
-	border-radius: 3px;
+	border: 0.0625rem solid rgba(142, 142, 147, 0.2);
+	border-radius: 0.1875rem;
 	color: var(--hint);
 	display: inline-block;
 	font-family: 'SF Mono', Menlo, monospace;
-	font-size: 10.5px;
+	font-size: 0.65625rem;
 	line-height: 1.2;
-	margin: 0 1px;
-	padding: 0 3px;
+	margin: 0 0.0625rem;
+	padding: 0 0.1875rem;
 	vertical-align: baseline;
 }
 
 .token-chip {
 	background: var(--chip-bg);
-	border: 1px solid var(--chip-bd);
-	border-radius: 4px;
+	border: 0.0625rem solid var(--chip-bd);
+	border-radius: 0.25rem;
 	color: var(--chip-c);
 	cursor: default;
 	display: inline-block;
 	font-family: 'SF Mono', Menlo, monospace;
-	font-size: 11.5px;
-	margin: 0 1px;
-	padding: 0 3px;
+	font-size: 0.71875rem;
+	margin: 0 0.0625rem;
+	padding: 0 0.1875rem;
 	user-select: all;
 	vertical-align: baseline;
 	white-space: nowrap;
@@ -1117,12 +1182,12 @@ body {
 
 #ac-popup {
 	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.5rem;
+	box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.18);
 	display: none;
-	min-width: 140px;
-	padding: 4px 0;
+	min-width: 8.75rem;
+	padding: 0.25rem 0;
 	position: fixed;
 	z-index: 999;
 }
@@ -1135,8 +1200,8 @@ body {
 	color: var(--chip-c);
 	cursor: pointer;
 	font-family: 'SF Mono', Menlo, monospace;
-	font-size: 12px;
-	padding: 5px 12px;
+	font-size: 0.75rem;
+	padding: 0.3125rem 0.75rem;
 }
 
 .ac-item.active,
@@ -1155,29 +1220,31 @@ body {
    target: the summary overflows the bar by 8 px above and below, and the gap
    between two bars leaves room for both overflows. */
 :root {
-	--disclosure-bar: 28px;
+	--disclosure-bar: 1.75rem;
 	--disclosure-overflow: calc(var(--theme-target-min) / 2 - var(--disclosure-bar) / 2);
-	--disclosure-gap: calc(var(--theme-target-min) - var(--disclosure-bar) + 2px);
+	--disclosure-gap: calc(var(--theme-target-min) - var(--disclosure-bar) + 0.125rem);
 }
 
-details.cmd-help {
+details.cmd-help,
+details.tpl-panel {
 	background: var(--tag-bg);
-	border-radius: 7px;
+	border-radius: 0.4375rem;
 	/* Room above for the summary's overflow: this margin collapses with the
 	   10 px under the field before, so it carries the overflow plus that gap. */
-	margin-block-start: calc(var(--disclosure-overflow) + 10px);
+	margin-block-start: calc(var(--disclosure-overflow) + 0.625rem);
 	margin-bottom: var(--disclosure-gap);
-	padding: 0 10px;
+	padding: 0 0.625rem;
 }
 
-details.cmd-help summary {
+details.cmd-help summary,
+details.tpl-panel summary {
 	align-items: center;
 	color: var(--text);
 	cursor: pointer;
 	display: flex;
-	font-size: 11.5px;
+	font-size: 0.71875rem;
 	font-weight: 500;
-	gap: 4px;
+	gap: 0.25rem;
 	list-style: none;
 	margin-block: calc(var(--disclosure-bar) / 2 - var(--theme-target-min) / 2);
 	min-height: var(--theme-target-min);
@@ -1185,69 +1252,72 @@ details.cmd-help summary {
 
 details.cmd-help[open],
 details.tpl-panel[open] {
-	padding-block-end: 10px;
+	padding-block-end: 0.625rem;
 }
 
-details.cmd-help summary::-webkit-details-marker {
+details.cmd-help summary::-webkit-details-marker,
+details.tpl-panel summary::-webkit-details-marker {
 	display: none;
 }
 
-details.cmd-help summary::before {
-	border-block-end: 1.5px solid currentColor;
-	border-inline-end: 1.5px solid currentColor;
+details.cmd-help summary::before,
+details.tpl-panel summary::before {
+	border-block-end: 0.09375rem solid currentColor;
+	border-inline-end: 0.09375rem solid currentColor;
 	content: '';
 	flex-shrink: 0;
-	height: 6px;
-	margin-inline-end: 4px;
+	height: 0.375rem;
+	margin-inline-end: 0.25rem;
 	transform: rotate(-45deg);
 	transition: transform 0.15s;
 	/* Centred on the capitals each summary starts with, not on the
 	   lowercase letters the line box centres. */
-	translate: 0 -1.5px;
-	width: 6px;
+	translate: 0 -0.09375rem;
+	width: 0.375rem;
 }
 
-details.cmd-help[open] summary::before {
+details.cmd-help[open] summary::before,
+details.tpl-panel[open] summary::before {
 	transform: rotate(45deg);
 }
 
 .cmd-block {
 	display: grid;
-	gap: 5px 6px;
+	gap: 0.3125rem 0.375rem;
 	grid-template-columns: repeat(4, 1fr);
-	margin-top: 8px;
+	margin-top: 0.5rem;
 }
 
 .cmd-sep {
 	border: none;
-	border-top: 1px solid var(--border);
+	border-top: 0.0625rem solid var(--border);
 	grid-column: 1/-1;
-	margin: 7px 0 3px;
+	margin: 0.4375rem 0 0.1875rem;
 }
 
 .cmd-grp-lbl {
 	color: var(--hint);
-	font-size: 10px;
+	font-size: 0.625rem;
 	font-weight: 400;
 	grid-column: 1/-1;
 	letter-spacing: 0.06em;
-	padding: 2px 0;
+	padding: 0.125rem 0;
 	text-transform: uppercase;
 }
 
 .cmd-ref {
 	align-items: center;
 	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: 5px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.3125rem;
 	color: var(--accent);
 	cursor: pointer;
 	display: flex;
 	flex-direction: column;
 	font: inherit;
-	gap: 3px;
+	gap: 0.1875rem;
 	justify-content: center;
-	padding: 6px 3px;
+	padding: 0.375rem 0.1875rem;
 	transition:
 		background 0.1s,
 		filter 0.1s;
@@ -1270,22 +1340,22 @@ details.cmd-help[open] summary::before {
 		-apple-system,
 		'Helvetica Neue',
 		sans-serif;
-	font-size: 18px;
+	font-size: 1.125rem;
 	font-weight: 500;
-	height: 22px;
+	height: 1.375rem;
 	justify-content: center;
 	line-height: 1;
 }
 
 .cmd-ref .cmd-sym.cmd-sym-word {
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 600;
 }
 
 .cmd-ref .cmd-lbl {
 	color: var(--hint);
 	font-family: inherit;
-	font-size: 9px;
+	font-size: 0.5625rem;
 	line-height: 1.2;
 	text-align: center;
 }
@@ -1299,32 +1369,32 @@ details.cmd-help[open] summary::before {
 #bulk-bar {
 	align-items: center;
 	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: 12px;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.75rem;
+	box-shadow: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.15);
 	display: none;
 	flex-shrink: 0;
 	flex-wrap: wrap;
-	gap: 12px;
+	gap: 0.75rem;
 	/* In the window's flow, below the list: floating, it covered the last
 	   entries and their focus (WCAG 2.4.11). Never wider than the window: at
 	   400 % zoom (WCAG 1.4.10) its count and buttons wrap onto a second row. */
-	margin: 8px auto 12px;
-	max-width: calc(100vw - 16px);
-	padding: 8px 12px;
+	margin: 0.5rem auto 0.75rem;
+	max-width: calc(100vw - 1rem);
+	padding: 0.5rem 0.75rem;
 }
 
 /* The tags' blue: the accent itself is below 7:1 on the dark bar. */
 .bulk-cnt {
 	color: var(--tag-on-c);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 600;
 	white-space: nowrap;
 }
 
 .bulk-label {
 	color: var(--text);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	white-space: nowrap;
 }
 
@@ -1343,8 +1413,8 @@ details.cmd-help[open] summary::before {
 .bulk-sep {
 	background: var(--border);
 	border: 0;
-	height: 18px;
-	width: 1px;
+	height: 1.125rem;
+	width: 0.0625rem;
 }
 
 /* ==================================== */
@@ -1358,8 +1428,8 @@ details.cmd-help[open] summary::before {
 	color: var(--sub);
 	display: flex;
 	flex-direction: column;
-	font-size: 13px;
-	gap: 12px;
+	font-size: 0.8125rem;
+	gap: 0.75rem;
 	height: 100vh;
 	justify-content: center;
 }
@@ -1367,12 +1437,12 @@ details.cmd-help[open] summary::before {
 /* The spinner is drawn before the words that say the page is loading. */
 #loading::before {
 	animation: spin 0.7s linear infinite;
-	border: 2.5px solid var(--border);
+	border: 0.15625rem solid var(--border);
 	border-radius: 50%;
 	border-top-color: var(--accent);
 	content: '';
-	height: 24px;
-	width: 24px;
+	height: 1.5rem;
+	width: 1.5rem;
 }
 
 @keyframes spin {
@@ -1389,24 +1459,24 @@ details.cmd-help[open] summary::before {
 #save-toast {
 	align-self: center;
 	background: var(--theme-gray6-dark);
-	border-radius: 8px;
+	border-radius: 0.5rem;
 	color: var(--theme-white);
 	flex: none;
-	font-size: 12px;
+	font-size: 0.75rem;
 	margin: 0;
 	max-height: 0;
 	opacity: 0;
 	overflow: hidden;
-	padding: 0 14px;
+	padding: 0 0.875rem;
 	pointer-events: none;
 	transition: opacity 0.2s;
 }
 
 #save-toast.show {
-	margin: 6px 0 10px;
+	margin: 0.375rem 0 0.625rem;
 	max-height: none;
 	opacity: 1;
-	padding: 6px 14px;
+	padding: 0.375rem 0.875rem;
 }
 
 /* ================================ */
@@ -1414,52 +1484,6 @@ details.cmd-help[open] summary::before {
 /* ======= 11/ Output Templates === */
 /* ================================ */
 /* ================================ */
-
-details.tpl-panel {
-	background: var(--tag-bg);
-	border-radius: 7px;
-	/* Room above for the summary's overflow: this margin collapses with the
-	   10 px under the field before, so it carries the overflow plus that gap. */
-	margin-block-start: calc(var(--disclosure-overflow) + 10px);
-	margin-bottom: var(--disclosure-gap);
-	padding: 0 10px;
-}
-
-details.tpl-panel summary {
-	align-items: center;
-	color: var(--text);
-	cursor: pointer;
-	display: flex;
-	font-size: 11.5px;
-	font-weight: 500;
-	gap: 4px;
-	list-style: none;
-	margin-block: calc(var(--disclosure-bar) / 2 - var(--theme-target-min) / 2);
-	min-height: var(--theme-target-min);
-}
-
-details.tpl-panel summary::-webkit-details-marker {
-	display: none;
-}
-
-details.tpl-panel summary::before {
-	border-block-end: 1.5px solid currentColor;
-	border-inline-end: 1.5px solid currentColor;
-	content: '';
-	flex-shrink: 0;
-	height: 6px;
-	margin-inline-end: 4px;
-	transform: rotate(-45deg);
-	transition: transform 0.15s;
-	/* Centred on the capitals each summary starts with, not on the
-	   lowercase letters the line box centres. */
-	translate: 0 -1.5px;
-	width: 6px;
-}
-
-details.tpl-panel[open] summary::before {
-	transform: rotate(45deg);
-}
 
 details.tpl-panel.tpl-disabled {
 	opacity: 0.55;
@@ -1470,18 +1494,18 @@ details.tpl-panel.tpl-disabled summary {
 }
 
 .tpl-pending {
-	margin: 0 0 6px;
+	margin: 0 0 0.375rem;
 }
 
 .tpl-body {
 	color: var(--text);
 	display: grid;
-	gap: 8px;
-	margin-top: 8px;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
 }
 
 .tpl-title {
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 600;
 	margin: 0;
 }
@@ -1489,13 +1513,67 @@ details.tpl-panel.tpl-disabled summary {
 .tpl-intro,
 .tpl-count {
 	color: var(--hint);
-	font-size: 11px;
+	font-size: 0.6875rem;
+	margin: 0;
+}
+
+/* The box of the other results (results_form.js). */
+.results-box,
+.results-pick {
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
+	display: grid;
+	gap: 0.5rem;
+	margin: 0.5rem 0;
+	padding: 0.625rem;
+}
+.results-list {
+	display: grid;
+	gap: 0.75rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.result-row {
+	display: grid;
+	gap: 0.25rem 0.5rem;
+	grid-template-columns: 1fr auto;
+}
+.result-label,
+.result-row .field-error-msg {
+	grid-column: 1 / -1;
+}
+.result-text {
+	background: var(--surface);
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
+	color: var(--text);
+	font: inherit;
+	padding: 0.5rem;
+	resize: vertical;
+}
+.results-list:empty {
+	display: none;
+}
+.results-box > .btn {
+	justify-self: start;
+}
+.results-pick p {
+	align-items: center;
+	display: flex;
+	gap: 0.5rem;
+	min-height: var(--theme-target-min);
+}
+.result-actions {
+	align-items: start;
+	display: flex;
+	gap: 0.25rem;
 	margin: 0;
 }
 
 .tpl-search input {
 	box-sizing: border-box;
-	min-height: 32px;
+	min-height: 2rem;
 	width: 100%;
 }
 
@@ -1503,26 +1581,26 @@ details.tpl-panel.tpl-disabled summary {
    its row instead of pushing the list sideways (WCAG 1.4.10). */
 .tpl-groups {
 	display: grid;
-	gap: 10px;
+	gap: 0.625rem;
 	grid-template-columns: minmax(0, 1fr);
 	list-style: none;
 	margin: 0;
-	max-height: 260px;
+	max-height: 16.25rem;
 	overflow-y: auto;
 	padding: 0;
 }
 
 .tpl-family {
 	color: var(--text);
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 600;
-	margin: 0 0 4px;
+	margin: 0 0 0.25rem;
 }
 
 .tpl-list,
 .tpl-tokens {
 	display: grid;
-	gap: 4px;
+	gap: 0.25rem;
 	grid-template-columns: minmax(0, 1fr);
 	list-style: none;
 	margin: 0;
@@ -1532,17 +1610,17 @@ details.tpl-panel.tpl-disabled summary {
 .tpl-item,
 .tpl-token {
 	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
 	color: var(--text);
 	cursor: pointer;
 	display: grid;
 	font: inherit;
-	font-size: 11px;
-	gap: 2px;
-	min-height: 44px;
+	font-size: 0.6875rem;
+	gap: 0.125rem;
+	min-height: 2.75rem;
 	overflow-wrap: anywhere;
-	padding: 5px 8px;
+	padding: 0.3125rem 0.5rem;
 	text-align: start;
 	width: 100%;
 }
@@ -1571,18 +1649,18 @@ details.tpl-panel.tpl-disabled summary {
 .tpl-sample,
 .tpl-avail {
 	color: var(--hint);
-	font-size: 10.5px;
+	font-size: 0.65625rem;
 	overflow-wrap: anywhere;
 }
 
 .tpl-helper {
-	border: 1px solid var(--border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: 0.375rem;
 	margin: 0;
-	padding: 6px 8px;
+	padding: 0.375rem 0.5rem;
 }
 
 .tpl-helper > p,
@@ -1592,27 +1670,230 @@ details.tpl-panel.tpl-disabled summary {
 }
 
 .tpl-helper legend {
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 600;
 }
 
 .tpl-tokens {
-	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr));
 }
 
 .tpl-chord-out {
 	align-self: center;
 	font-family: monospace;
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 .tpl-preview {
 	background: var(--tag-bg);
-	border-radius: 6px;
+	border-radius: 0.375rem;
 	color: var(--text);
-	font-size: 11px;
-	margin: 6px 0 0;
+	font-size: 0.6875rem;
+	margin: 0.375rem 0 0;
 	overflow-wrap: anywhere;
-	padding: 5px 8px;
+	padding: 0.3125rem 0.5rem;
 	white-space: pre-wrap;
+}
+
+/* ======= Trigger insight (trigger_insight.js) ======= */
+
+/* The verdict says its meaning in words; the colour only repeats it. */
+.trig-verdict {
+	color: var(--sub);
+	font-size: 0.75rem;
+	margin: 0.25rem 0 0;
+	min-height: 1lh;
+}
+
+.trig-verdict[data-verdict='taken'],
+.trig-verdict[data-verdict='shadowed'],
+.trig-verdict[data-verdict='shadows'] {
+	/* Small text: the danger red is below 7:1 (WCAG 1.4.6). */
+	color: var(--warning-text);
+}
+
+.trig-suggestions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	list-style: none;
+	margin: 0.25rem 0 0;
+	padding: 0;
+}
+
+.trig-suggestion[data-verdict='taken'],
+.trig-suggestion[data-verdict='shadowed'] {
+	text-decoration: line-through;
+}
+
+.tag-conflict {
+	background: var(--warning-bg);
+	color: var(--warning-text);
+}
+
+.conflicts-filter[aria-pressed='true'] {
+	background: var(--warning-bg);
+	color: var(--warning-text);
+}
+
+.list-count {
+	color: var(--sub);
+	flex-shrink: 0;
+	font-size: 0.75rem;
+	margin: 0;
+	white-space: nowrap;
+}
+
+/* ======= Visible non-breaking spaces (space_marks.js) ======= */
+
+/* The space itself is drawn at no width; its glyph stands in for it. */
+.ws {
+	background: var(--tag-bg);
+	border-radius: 0.2em;
+	color: var(--sub);
+	font-size: 0;
+}
+
+.ws::before {
+	content: attr(data-glyph);
+	font-size: 0.8125rem;
+	padding: 0 0.0625em;
+}
+
+/* ======= Test zone (test_zone.js) ======= */
+
+.test-zone {
+	margin: 0.5rem 0 0.75rem;
+}
+
+.test-input {
+	font: inherit;
+	width: 100%;
+}
+
+/* ======= List keyboard (list_keys.js) ======= */
+
+.list-hint {
+	margin-top: 0.75rem;
+}
+
+/* ======= Turned-off entries ======= */
+
+/* A turned-off row reads as set aside, at full contrast; its « Off » tag says
+   so in words. */
+.off .e-out {
+	font-style: italic;
+}
+
+.trig-verdict[data-verdict='off'] {
+	color: var(--sub);
+}
+
+/* ======= Undo and Redo (library_history.js) ======= */
+
+.hs-history {
+	display: flex;
+	gap: 0.375rem;
+}
+
+/* aria-disabled keeps the button reachable; its look says there is nothing to take back. */
+.hs-history-button[aria-disabled='true'] {
+	color: var(--sub);
+	cursor: not-allowed;
+}
+
+/* ======= Clipboard prefill (clipboard_prefill.js) ======= */
+
+.clip-note {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.clip-note[hidden] {
+	display: none;
+}
+
+/* ======= Export and Backup (library_export.js, backup.js) ======= */
+
+.page-note {
+	margin: 0;
+	overflow-wrap: anywhere;
+	padding: 0.5rem 1rem;
+}
+
+/* Rendered while empty, so that the reader announces what comes. */
+.page-note:empty {
+	padding: 0;
+}
+
+/* aria-disabled keeps the focus on the button while the copy runs. */
+.backup-btn[aria-disabled='true'] {
+	color: var(--sub);
+	cursor: progress;
+}
+
+/* ======= Categories, drafts and earlier versions (places.js, editor_store.js) ======= */
+
+.category-chips {
+	display: flex;
+	flex-basis: 100%;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.category-chips[hidden] {
+	display: none;
+}
+
+.chip[aria-pressed='true'] {
+	background: var(--tag-bg);
+	font-weight: 600;
+}
+
+.drafts h2 {
+	font-size: 0.8125rem;
+	margin: 0;
+}
+
+.drafts ul,
+.versions ul {
+	list-style: none;
+	margin: 0.25rem 0 0.75rem;
+	padding: 0;
+}
+
+.drafts li,
+.versions li {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+}
+
+.draft-open {
+	background: none;
+	border: none;
+	color: inherit;
+	cursor: pointer;
+	flex: 1;
+	font: inherit;
+	overflow-wrap: anywhere;
+	text-align: start;
+}
+
+.versions samp {
+	flex: 1;
+	font: inherit;
+	overflow-wrap: anywhere;
+}
+
+/* The theme breaks a button's long word only at the button's own width. */
+.chip {
+	max-width: 100%;
+	white-space: normal;
 }

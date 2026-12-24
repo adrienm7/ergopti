@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/settings/engine/persistence/test_unreadable_config_never_persisted.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/settings/engine/persistence/test_unreadable_config_never_persisted.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — an unreadable config file is never turned into an empty

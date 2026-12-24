@@ -452,7 +452,7 @@ helpers.describe("diagnostics bridge stable-metadata report", function()
 				helpers.assert_eq(context.copied, { exported.share_text })
 				helpers.assert_eq(written, { exported.share_text })
 				helpers.assert_eq(#calls, 4, "mkdir, completed write, reveal, then browser")
-				helpers.assert_true(calls[1]:find("mkdir -p", 1, true) == 1)
+				helpers.assert_true(calls[1]:find(helpers.program("mkdir") .. " -p", 1, true) == 1)
 				helpers.assert_eq(calls[2], "write")
 				local repo = bridge.config().repository
 				local stable = require("diagnostics.engine.healthcheck.share").document(exported.snapshot, bridge.config().schema, "ignored").fields

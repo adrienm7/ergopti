@@ -28,6 +28,7 @@ local M = {}
 local Json = require("core.text.engine.json")
 local NativePath = require("core.fs.engine.native_path")
 local TextUtils = require("core.text.engine.utils_core")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local quote = TextUtils.shell_quote
 
@@ -235,6 +236,25 @@ local function is_web_url(value)
 	return type(value) == "string" and value:match("^[Hh][Tt][Tt][Pp][Ss]?://") ~= nil
 end
 
+--- Whether a desktop entry starts this application: its command, or the wrapper
+--- `/bin/bash "<path>" --tray` install/desktop_entry.sh writes. Its launcher
+--- reads the clone's marker, so that a clone never closes the original, nor the
+--- original a clone (install/launch.sh). Any other clone gets no marker: it would
+--- hand it to the original it may start.
+--- @param program string First word of Exec.
+--- @param words table The other words.
+--- @return boolean
+local function is_own_program(program, words)
+	local own = require("core.fs.engine.app_dirs").linux.folder_name
+	for _, word in ipairs({ program, words[1] or "" }) do
+		local name = (NativePath.basename(word) or ""):lower()
+		-- The command, an AppImage named after it and its version, or the name the
+		-- commands keep from before the rename.
+		if name == own or name:sub(1, #own + 1) == own .. "-" or name == "ergopti-hotstrings" then return true end
+	end
+	return false
+end
+
 --- Plans a clone: the files to write and the folders to create.
 --- @param request table { source = parsed entry, source_path, name, open_item, icon,
 ---   catalogue, data_home, home, has_marker, taken }
@@ -257,7 +277,7 @@ function M.plan(request)
 		id = base .. "-" .. suffix
 		name = request.name .. " (" .. suffix .. ")"
 	end
-	local root = request.data_home .. "/ergopti/" .. catalogue.profile_folder .. "/" .. id
+	local root = request.data_home .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/" .. catalogue.profile_folder .. "/" .. id
 	local profile = root .. "/profile"
 	local window_class = catalogue.window_class_prefix .. id
 	local plan = {
@@ -291,6 +311,7 @@ function M.plan(request)
 
 	local lines = { "#!/bin/sh", "# Ergopti App Cloner launcher, generated for one clone; edit through App Cloner.",
 		"# Source: " .. (request.source_path or "?"):gsub("[\r\n]", " ") }
+	if is_own_program(program, words) then lines[#lines + 1] = "export ERGOPTI_APP_CLONE=" .. quote(id) end
 	if family == "native" then
 		for _, pair in ipairs({ { "XDG_CONFIG_HOME", "config" }, { "XDG_DATA_HOME", "data" },
 			{ "XDG_CACHE_HOME", "cache" }, { "XDG_STATE_HOME", "state" } }) do
@@ -355,31 +376,32 @@ function M.write(plan)
 	local root = NativePath.dirname(plan.launcher_path)
 	local applications = NativePath.dirname(plan.desktop_path)
 	local function undo()
-		os.execute("rm -rf " .. quote(root))
+		os.execute(SystemCommands.path("rm") .. " -rf " .. quote(root))
 		os.remove(plan.desktop_path)
 	end
 	for _, folder in ipairs({ root, applications }) do
-		if not succeeded("mkdir -p " .. quote(folder)) then undo() return false, "cannot create " .. folder end
+		if not succeeded(SystemCommands.path("mkdir") .. " -p " .. quote(folder)) then undo() return false, "cannot create " .. folder end
 	end
 	for _, folder in ipairs(plan.folders) do
-		if not succeeded("mkdir -p -m 700 " .. quote(folder)) then undo() return false, "cannot create " .. folder end
+		if not succeeded(SystemCommands.path("mkdir") .. " -p -m 700 " .. quote(folder)) then undo() return false, "cannot create " .. folder end
 	end
 	for _, link in ipairs(plan.links) do
 		if succeeded("test -d " .. quote(link.target)) and not succeeded("test -e " .. quote(link.link)) then
-			if not succeeded("ln -s " .. quote(link.target) .. " " .. quote(link.link)) then
+			if not succeeded(SystemCommands.path("ln") .. " -s " .. quote(link.target) .. " " .. quote(link.link)) then
 				undo() return false, "cannot link " .. link.link
 			end
 		end
 	end
 	local ok, err = write_file(plan.launcher_path, plan.launcher_text)
-	if not ok or not succeeded("chmod 755 " .. quote(plan.launcher_path)) then
+	if not ok or not succeeded(SystemCommands.path("chmod") .. " 755 " .. quote(plan.launcher_path)) then
 		undo() return false, "cannot write the launcher: " .. tostring(err)
 	end
 	ok, err = write_file(plan.desktop_path, plan.desktop_text)
 	if not ok then undo() return false, "cannot write the desktop entry: " .. tostring(err) end
 	-- Menus refresh from the folder; the cache update is a courtesy where installed.
-	os.execute("command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "
-		.. quote(applications) .. " >/dev/null 2>&1")
+	if SystemCommands.has("update-desktop-database") then
+		os.execute(SystemCommands.path("update-desktop-database") .. " " .. quote(applications) .. " >/dev/null 2>&1")
+	end
 	return true
 end
 

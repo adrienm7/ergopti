@@ -333,7 +333,7 @@ _APD_NativeNotify(State, Message, Options) {
 		AssertTrue(DllCall("User32\PostMessageW", "Ptr", State.Hwnd, "UInt", 0x10,
 			"Ptr", 0, "Ptr", 0, "Int"))
 		Started := A_TickCount
-		while DllCall("User32\IsWindow", "Ptr", State.Hwnd, "Int") && TickElapsed(Started) < 3000
+		while DllCall("User32\IsWindow", "Ptr", State.Hwnd, "Int") && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 		State.CancelObserved := !DllCall("User32\IsWindow", "Ptr", State.Hwnd, "Int")
 	}
@@ -421,7 +421,7 @@ _APD_NativeRefusedPicker(Mode) {
 		DllCall("User32\SendMessageW", "Ptr", ButtonHwnd, "UInt", 0xF5,
 			"Ptr", 0, "Ptr", 0, "Ptr")
 		Started := A_TickCount
-		while State.Results.Length == 0 && TickElapsed(Started) < 3000
+		while State.Results.Length == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 		AssertEqual(1, State.ButtonEntries)
 		AssertEqual(1, State.Calls, "The actual callback must reach the genuine durable metrics producer")
@@ -481,7 +481,7 @@ _APD_NativeRefusedPicker(Mode) {
 		DllCall("User32\SendMessageW", "Ptr", ButtonHwnd, "UInt", 0xF5,
 			"Ptr", 0, "Ptr", 0, "Ptr")
 		Started := A_TickCount
-		while State.Results.Length < 2 && TickElapsed(Started) < 3000
+		while State.Results.Length < 2 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 		AssertEqual(2, State.ButtonEntries)
 		AssertEqual(2, State.Calls)
@@ -505,7 +505,7 @@ _APD_NativeRefusedPicker(Mode) {
 				AssertTrue(DllCall("User32\PostMessageW", "Ptr", State.Hwnd, "UInt", 0x10,
 					"Ptr", 0, "Ptr", 0, "Int"))
 				Started := A_TickCount
-				while DllCall("User32\IsWindow", "Ptr", State.Hwnd, "Int") && TickElapsed(Started) < 3000
+				while DllCall("User32\IsWindow", "Ptr", State.Hwnd, "Int") && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 					Sleep(5)
 				if DllCall("User32\IsWindow", "Ptr", State.Hwnd, "Int")
 					throw Error("The actual private picker must retire through its own native Close")
@@ -583,7 +583,7 @@ _APDL_Close(State) {
 	AssertTrue(DllCall("User32\PostMessageW", "Ptr", State.Hwnd, "UInt", 0x10,
 		"Ptr", 0, "Ptr", 0, "Int"))
 	Started := A_TickCount
-	while DllCall("User32\IsWindow", "Ptr", State.Hwnd, "Int") && TickElapsed(Started) < 3000
+	while DllCall("User32\IsWindow", "Ptr", State.Hwnd, "Int") && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(5)
 	AssertFalse(DllCall("User32\IsWindow", "Ptr", State.Hwnd, "Int"),
 		"The actual private picker must retire through its own native Close")

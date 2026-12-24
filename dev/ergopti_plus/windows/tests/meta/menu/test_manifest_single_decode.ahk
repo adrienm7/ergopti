@@ -94,23 +94,18 @@ Test("menu_manifest: no per-rebuild loader re-reads the manifest (menu-manifest-
 ; A shared accessor that re-decodes on every call would satisfy section 1 while
 ; costing exactly as much as before, so the cache itself is the guarantee.
 _MMSD_SharedRootIsCachedAcrossRebuilds() {
-	Body := _DriverFuncBody("_MM_GetManifestRoot")
-	Assert(Body != "", "_MM_GetManifestRoot must be defined in menu/engine/manifest.ahk")
-
-	CachePos := InStr(Body, "if (_MM_MANIFEST_ROOT_CACHE != false)")
-	ReadPos  := InStr(Body, "FileRead(")
-	Assert(CachePos > 0 and ReadPos > CachePos,
-		"_MM_GetManifestRoot must return the cached root before touching the disk")
-	Assert(InStr(Body, "_MM_MANIFEST_ROOT_CACHE := Root") > 0,
-		"_MM_GetManifestRoot must store the parsed root so the next caller is free")
-
-	Invalidate := _DriverFuncBody("MenuManifest_InvalidateCache")
-	Assert(Invalidate != "", "MenuManifest_InvalidateCache must be defined in menu/engine/manifest.ahk")
-	Assert(InStr(Invalidate, "_MM_MANIFEST_ROOT_CACHE") == 0,
+	global _SharedDir
+	Root := _MM_GetManifestRoot()
+	Assert(Root is Map, "the shared manifest must load")
+	MenuManifest_InvalidateCache()
+	AssertTrue(_MM_GetManifestRoot() == Root,
 		"MenuManifest_InvalidateCache must NOT clear the parsed root. initMenu() calls it at the top "
-		. "of every tray rebuild, so clearing the root there puts the whole decode cost straight back "
-		. "- and there is nothing to invalidate: the derived structures carry only ids and platform "
-		. "filters, and the manifest ships inside the driver bundle")
+		. "of every tray rebuild, so clearing the root there puts the whole decode cost straight back")
+	SavedShared := _SharedDir
+	try {
+		_SharedDir := A_Temp . "\ergopti_mmsd_no_manifest_" . A_TickCount
+		AssertTrue(_MM_GetManifestRoot() == Root, "a cached root is returned before touching the disk")
+	} finally _SharedDir := SavedShared
 }
 Test("menu_manifest: the parsed root survives a tray rebuild (menu-manifest-decoded-three-times-per-rebuild)",
 	_MMSD_SharedRootIsCachedAcrossRebuilds)

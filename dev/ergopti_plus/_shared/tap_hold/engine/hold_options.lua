@@ -247,4 +247,28 @@ function M.picker_items(options, translate, platform)
 	return items, by_id
 end
 
+--- Whether a refused hold_modifier holds a macOS modifier (cmd, fn): a file
+--- carried from a Mac is right, a PC keyboard has no such key, and the
+--- outdated-entry warning is enough, as the Windows loader decides
+--- (_TapHoldHoldModifierIsMacOnly).
+--- @param spec table The shared file's spec (tap_hold.engine.shared_file parse_spec).
+--- @param value string
+--- @param hold_picker table|nil The shared `[tap_hold.hold_picker]` catalogue.
+--- @return boolean
+function M.holds_mac_modifier(spec, value, hold_picker)
+	local aliases = {}
+	for _, field in ipairs({ "modifier_aliases", "left_modifier_aliases" }) do
+		local table_of = type(hold_picker) == "table" and hold_picker[field] or nil
+		if type(table_of) == "table" then
+			for alias, id in pairs(table_of) do aliases[alias:lower()] = id end
+		end
+	end
+	local canonical = require("tap_hold.engine.shared_file").canonical_modifier(spec, value, aliases)
+	if not canonical then return false end
+	for part in canonical:gmatch("[^+]+") do
+		if part == "cmd" or part == "fn" then return true end
+	end
+	return false
+end
+
 return M

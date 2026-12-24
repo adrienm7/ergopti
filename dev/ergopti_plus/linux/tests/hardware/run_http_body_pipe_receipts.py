@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_http_body_pipe_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_http_body_pipe_receipts.py
 # Drives production Linux curl/libuv against an owned loopback HTTP server.
 # Python independently constructs and verifies exact JSON bytes and SHA-256;
 # Lua observes callback, pending-write, descriptor and native handle receipts.

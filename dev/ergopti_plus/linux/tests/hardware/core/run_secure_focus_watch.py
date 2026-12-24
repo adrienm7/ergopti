@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/run_secure_focus_watch.py
+# apps/ergoptia/src/linux/tests/hardware/core/run_secure_focus_watch.py
 
 """Exercise the real resident privacy owner against owned GTK/AT-SPI controls.
 
@@ -112,6 +112,10 @@ def gtk(root):
                 entries[0].grab_focus()
             elif action in ("focus1", "focus2"):
                 entries[int(action[-1])].grab_focus()
+            elif action == "silent0":
+                # The role changes and no event leaves the application, as in Chromium.
+                entries[0].get_accessible().freeze_notify()
+                entries[0].set_visibility(False)
             elif action == "hide0":
                 entries[0].set_visibility(False)
             elif action != "status":
@@ -236,6 +240,20 @@ def session(root):
                 assert not directory.exists(), "READY must retire all private FIFO names"
                 return pid
 
+            def await_exit(pid):
+                """Wait until every thread of the killed process ended; kill() returns earlier.
+
+                The first thread reads as a zombie while another may still hold the pipe open.
+                """
+                process = Path(f"/proc/{pid}")
+                deadline = time.monotonic() + 5
+                while (
+                    len(list((process / "task").iterdir())) > 1
+                    or (process / "stat").read_text().rpartition(")")[2].split()[0] != "Z"
+                ):
+                    assert time.monotonic() < deadline, "the killed resident did not exit"
+                    time.sleep(0.005)
+
             receipts = []
 
             def sample(case, allowed):
@@ -256,11 +274,16 @@ def session(root):
             sample("ordinary native field", 5)
             first_path = command("normal")["path"]
             assert focus("focus1")["field"] == 1
-            second = command("normal")
-            assert second["path"] != first_path and second["bus"] == initial["bus"], second
+            # GTK acknowledges the focus before its accessibility bridge moved.
+            deadline = time.monotonic() + 5
+            while (second := command("normal"))["path"] == first_path:
+                assert time.monotonic() < deadline, second
+                time.sleep(0.02)
+            assert second["bus"] == initial["bus"], second
             command("reset")
             sample("second field of the identical native window", 5)
             assert focus("focus2") == {"field": 2, "visible": False}
+            assert command("notice")["notified"]
             sample("programmatic focus into password", 0)
             password = command("password")
             assert password["path"] not in (first_path, second["path"]), password
@@ -268,6 +291,7 @@ def session(root):
             command("normal")
             command("reset")
             assert focus("hide0") == {"field": 0, "visible": False}
+            assert command("notice")["notified"]
             sample("same native object changes to password role", 0)
             hidden = command("password")
             assert hidden["path"] == first_path, (
@@ -276,9 +300,21 @@ def session(root):
             focus("reset")
             command("normal")
             command("reset")
+            # Last of the role changes: its events stay frozen from here on.
+            assert focus("silent0") == {"field": 0, "visible": False}
+            assert command("notice")["notified"]
+            sample("same native object changes to password role without an event", 0)
+            assert command("password")["path"] == first_path, "the control keeps its identity"
+            focus("reset")
+            command("normal")
+            command("reset")
             # Deliberately stop pumping the parent longer than the source lease;
             # old queued frames may withhold, but may not kill its healthy child.
             time.sleep(initial["lease_ms"] / 1000 + 0.25)
+            # A key never waits for the worker: it reads the last receipt, stale here,
+            # and is withheld. The refresh, off the key path, asks for a new one.
+            sample("busy parent withholds keys on a stale receipt", 0)
+            command("reset")
             sample("busy parent recovers through a fresh resident barrier", 5)
             command("reset")
             pid = helper()
@@ -291,6 +327,7 @@ def session(root):
             command("reset")
             sample("same resident recovers after SIGCONT", 5)
             os.kill(pid, signal.SIGKILL)
+            await_exit(pid)
             sample("resident death cannot borrow an old ordinary verdict", 0)
             assert command("restart")["restarted"]
             assert helper() != pid

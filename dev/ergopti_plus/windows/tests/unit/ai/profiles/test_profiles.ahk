@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/profiles/test_profiles.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/profiles/test_profiles.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Profiles Tests

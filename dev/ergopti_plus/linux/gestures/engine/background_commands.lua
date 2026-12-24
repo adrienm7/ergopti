@@ -28,6 +28,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local TableUtil = require("core.text.engine.table_util")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "gestures.engine.background_commands"
 
@@ -65,8 +66,9 @@ local function result_folder()
 		root = home .. "/.cache"
 	end
 	local uv = require("luv")
-	local folder = root .. "/ergopti/actions"
-	for _, path in ipairs({ root, root .. "/ergopti", folder }) do
+	local session = root .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+	local folder = session .. "/actions"
+	for _, path in ipairs({ root, session, folder }) do
 		local made, err, code = uv.fs_mkdir(path, 448)
 		if not made and code ~= "EEXIST" then return nil, tostring(err) end
 	end
@@ -94,7 +96,7 @@ local function observed(cmd, prefix)
 	local quote = ShellRunner.quote
 	return "( ( " .. cmd .. " ) </dev/null >/dev/null 2>" .. quote(prefix .. ".err")
 		.. "; printf '%s' \"$?\" >" .. quote(prefix .. ".tmp")
-		.. " && mv -f " .. quote(prefix .. ".tmp") .. " " .. quote(prefix .. ".status")
+		.. " && " .. SystemCommands.path("mv") .. " -f " .. quote(prefix .. ".tmp") .. " " .. quote(prefix .. ".status")
 		.. " ) >/dev/null 2>&1 &"
 end
 

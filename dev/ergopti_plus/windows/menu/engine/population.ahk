@@ -34,6 +34,10 @@ global _MenuDeferredProbe := 0
 ; Probe segments one line names, the costliest own cycles first; the rest are
 ; summed into one figure.
 global MENU_DEFERRED_PROBE_TOP := 6
+; The Fill the interpreter loaded. A personal DATA frame treats a call to it as its
+; own code, and a replaced Fill as foreign code whose effects it checks again
+; (MenuRenderer_AppendFrameData).
+global _MenuPopulationLoadedFill := Object.Prototype.GetOwnPropDesc.Call(MenuPopulation.Prototype, "Fill").Call
 
 class MenuPopulationReentryError extends Error {
 }
@@ -118,21 +122,24 @@ MenuDeferred_Build(Handle, Reason := "navigation") {
 	Entry := _MenuDeferredChildren[Handle]
 	if Entry.Busy
 		throw MenuPopulationReentryError("Deferred submenu build reentered")
-	Entry.Busy := true
-	HotPath_SpanTrace("tray.fill")
-	; Started outside the measured cycles: its module census is not the build's.
 	PreviousProbe := _MenuDeferredProbe
-	Probe := MenuDeferredProbe()
-	_MenuDeferredProbe := Probe
-	LoggerInfo("MenuPopulation", Format("Deferred submenu '{1}' build started for {2}.", Entry.ListId, Reason))
-	StartedAt := HotPath_Now()
-	Probe.Begin("build")
-	StartedCycles := ProcessThreadCycles()
 	PreviousBuilding := _MenuPopulationBuilding
-	; Nested pickers stay deferred under the published owner, finished at their open.
-	if _MenuPopulationPublished is MenuPopulation
-		_MenuPopulationBuilding := _MenuPopulationPublished
+	StartedAt := 0
+	HotPath_SpanTrace("tray.fill")
+	; Everything that can fail runs inside the block that releases the entry: a
+	; refused diagnostic sample once left the submenu busy until a restart.
+	Entry.Busy := true
 	try {
+		; Started outside the measured cycles: its module census is not the build's.
+		Probe := MenuDeferredProbe()
+		_MenuDeferredProbe := Probe
+		LoggerInfo("MenuPopulation", Format("Deferred submenu '{1}' build started for {2}.", Entry.ListId, Reason))
+		StartedAt := HotPath_Now()
+		Probe.Begin("build")
+		StartedCycles := ProcessThreadCycles()
+		; Nested pickers stay deferred under the published owner, finished at their open.
+		if _MenuPopulationPublished is MenuPopulation
+			_MenuPopulationBuilding := _MenuPopulationPublished
 		Entry.MenuObj.Delete()
 		Entry.BuildFn.Call(Entry.MenuObj)
 		_MenuDeferredChildren.Delete(Handle)
@@ -142,9 +149,12 @@ MenuDeferred_Build(Handle, Reason := "navigation") {
 		Cycles := ProcessThreadCycles() - StartedCycles
 		Probe.Unwind(0)
 		; The startup smoke judges a list by its own thread's cycles per row:
-		; neither load nor another process's file scan moves that cost.
-		LoggerInfo("MenuPopulation", Format("Deferred submenu '{1}' built in {2} ms, {3} thread cycle(s) for {4} row(s), for {5}.",
-			Entry.ListId, ElapsedMs, Cycles, _MenuDeferred_RowCount(Handle, Map()), Reason))
+		; neither load nor another process's file scan moves that cost. The menu
+		; handle names the build: two categories of one list built at the same
+		; cost wrote the same line, the logger folded the second as a repeat, and
+		; the smoke paired every build with the wrong probe (CI 2026-12-16).
+		LoggerInfo("MenuPopulation", Format("Deferred submenu '{1}' built in {2} ms, {3} thread cycle(s) for {4} row(s), for {5} (menu {6}).",
+			Entry.ListId, ElapsedMs, Cycles, _MenuDeferred_RowCount(Handle, Map()), Reason, Handle))
 		LoggerInfo("MenuPopulation", Format("Deferred submenu '{1}' probe: {2}.", Entry.ListId, Probe.Describe()))
 	} catch as Err {
 		Entry.MenuObj.Delete()
@@ -156,6 +166,9 @@ MenuDeferred_Build(Handle, Reason := "navigation") {
 		_MenuDeferredProbe := PreviousProbe
 		_MenuPopulationBuilding := PreviousBuilding
 		Entry.Busy := false
+		; A refused probe started no build, so there is no duration to report.
+		if !StartedAt
+			StartedAt := PerfClockTicks()
 		PerfCount("menu.deferred_open_us." . Entry.ListId, PerfElapsedUs(StartedAt))
 		PerfCount("menu.deferred_open_runs." . Entry.ListId)
 		HotPath_LogIfSlow("Menu.deferred_build", StartedAt, Format("{1}; list={2}", Reason, Entry.ListId))

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install.sh
+# apps/ergoptia/src/linux/install.sh
 #
 # Standalone installer for the Ergopti hotstring expansion daemon.
 #
@@ -43,7 +43,7 @@ IFS= read -r -d '' SCRIPT_DIR < <(CDPATH= cd -Pe -- "$SCRIPT_PARENT" && printf '
 
 # This script runs from TWO layouts, and assuming one of them was a bug:
 #
-#   CHECKOUT  static/ergopti_plus/linux/install.sh — the script sits INSIDE the
+#   CHECKOUT  apps/ergoptia/src/linux/install.sh — the script sits INSIDE the
 #             driver, and _shared is its parent's child.
 #   TARBALL   <unpacked>/install.sh — build-linux-driver.sh copies it to the
 #             bundle ROOT, beside linux/ and _shared/.
@@ -98,7 +98,7 @@ _help_option() {
 }
 
 ERGOPTI_VERSION="$(
-	node -p 'require(process.argv[1]).version' "${SCRIPT_DIR}/../../../package.json" 2>/dev/null \
+	node -p 'require(process.argv[1]).version' "${SCRIPT_DIR}/../../../../package.json" 2>/dev/null \
 	|| echo "dev"
 )"
 
@@ -202,7 +202,7 @@ LIB_DIR="${PREFIX}/lib/ergopti"
 BIN_DIR="${PREFIX}/bin"
 source "${SRC_DRIVER}/install/config_home.sh"
 ergopti_resolve_config_home CONFIG_ROOT
-CONFIG_DIR="${CONFIG_ROOT}/ergopti/hotstrings"
+CONFIG_DIR="${CONFIG_ROOT}/ergoptia/hotstrings"
 SYSTEMD_DIR="${CONFIG_ROOT}/systemd/user"
 
 # The installed tree and launcher must stay under the physical prefix that the
@@ -311,7 +311,7 @@ esac
 # can direct extraction outside the prefix). Preserve user links before any
 # dependency or payload change, without rejecting unrelated links in the tree.
 _install_payload_links_clear() {
-	local destination="$1" source="$2" copy_mode="${3:-tar}" item relative target links
+	local destination="$1" source="$2" copy_mode="${3:-tar}" item relative target links position
 	if [ -L "$destination" ]; then
 		printf '[install] code=linked-payload path=%q\n' "$destination" >&2
 		return 1
@@ -320,39 +320,62 @@ _install_payload_links_clear() {
 	# Enumerate the source plan, never arbitrary user subdirectories. The source
 	# directory itself is checked above; every subsequent entry maps to its
 	# exact destination, including an ancestor that a later entry would use.
-	find "$source" -mindepth 1 -print0 | while IFS= read -r -d '' item; do
+	local -a items=() overwritten=() link_counts=()
+	# Each list ends with a marker only when its command succeeded: `wait`
+	# sometimes lost the status of the ended process.
+	mapfile -d '' -t items < <(find "$source" -mindepth 1 -print0 && printf 'complete\0')
+	[ "${#items[@]}" -gt 0 ] && [ "${items[-1]}" = complete ] || return 1
+	unset 'items[-1]'
+	for item in "${items[@]}"; do
 		relative="${item#"$source"/}"
 		target="$destination/$relative"
 		if [ -L "$target" ]; then
 			printf '[install] code=linked-payload path=%q\n' "$target" >&2
-			exit 1
+			return 1
 		fi
 		# cp -r overwrites an existing regular file in place, changing all its
 		# hard links. Only source-file collisions on cp's two trees need this.
 		if [ "$copy_mode" = cp ] && [ -f "$item" ] && [ ! -L "$item" ] && [ -f "$target" ]; then
-			links="$(stat -c '%h' -- "$target")" || exit 1
-			[[ "$links" =~ ^[0-9]+$ ]] || exit 1
-			if [ "$links" -gt 1 ]; then
-				printf '[install] code=hardlinked-payload path=%q\n' "$target" >&2
-				exit 1
-			fi
+			overwritten+=("$target")
+		fi
+	done
+	[ "${#overwritten[@]}" -gt 0 ] || return 0
+	# One stat process per argument list, in the given order: one per file took
+	# several seconds of every upgrade.
+	mapfile -t link_counts < <(
+		printf '%s\0' "${overwritten[@]}" | /usr/bin/xargs -0 stat -c '%h' -- && echo complete
+	)
+	[ "${#link_counts[@]}" -eq $((${#overwritten[@]} + 1)) ] && [ "${link_counts[-1]}" = complete ] || return 1
+	for position in "${!overwritten[@]}"; do
+		links="${link_counts[$position]}"
+		[[ "$links" =~ ^[0-9]+$ ]] || return 1
+		if [ "$links" -gt 1 ]; then
+			printf '[install] code=hardlinked-payload path=%q\n' "${overwritten[$position]}" >&2
+			return 1
 		fi
 	done
 }
+# The layout registry's folder below a driver root (LAYOUT_REGISTRY_FOLDER) and
+# its resolvers, read by the payload check below and the file installation.
+# shellcheck source=install/layout_registry.sh
+source "${SRC_DRIVER}/install/layout_registry.sh"
 if ! $SETUP_PERMS_ONLY; then
 	_install_payload_links_clear "${LIB_DIR}/linux" "$SRC_DRIVER" || exit 1
 	_install_payload_links_clear "$DEST_SHARED" "$SRC_SHARED" cp || exit 1
 	# A checkout adds this registry from outside the driver source. Its parent
 	# directories and every supplied child are part of the same copy plan.
-	checkout_registry="${DRIVERS_ROOT}/../layouts/registry"
-	if [ ! -f "$SRC_DRIVER/static/layouts/registry/index.json" ] && [ -f "$checkout_registry/index.json" ]; then
-		for registry_parent in "${LIB_DIR}/linux/static" "${LIB_DIR}/linux/static/layouts"; do
+	checkout_registry="${DRIVERS_ROOT}/../../../${LAYOUT_REGISTRY_FOLDER}"
+	if [ ! -f "$SRC_DRIVER/${LAYOUT_REGISTRY_FOLDER}/index.json" ] && [ -f "$checkout_registry/index.json" ]; then
+		registry_parent="${LIB_DIR}/linux"
+		IFS=/ read -r -a registry_parts <<< "${LAYOUT_REGISTRY_FOLDER%/*}"
+		for registry_part in "${registry_parts[@]}"; do
+			registry_parent="${registry_parent}/${registry_part}"
 			if [ -L "$registry_parent" ]; then
 				printf '[install] code=linked-payload path=%q\n' "$registry_parent" >&2
 				exit 1
 			fi
 		done
-		_install_payload_links_clear "${LIB_DIR}/linux/static/layouts/registry" "$checkout_registry" cp || exit 1
+		_install_payload_links_clear "${LIB_DIR}/linux/${LAYOUT_REGISTRY_FOLDER}" "$checkout_registry" cp || exit 1
 	fi
 	# These files and parents are always generated, even when absent from the
 	# source tree; conditional luv publication is admitted at its actual branch.
@@ -790,8 +813,8 @@ _native_luv_stage_create() {
 }
 _prepare_source_network_runtime() {
 	local repository manager packages package_name builder
-	IFS= read -r -d '' repository < <(CDPATH= cd -Pe -- "${SRC_DRIVER}/../../.." && printf '%s\0' "$PWD") || return 1
-	if [ "$SRC_DRIVER" != "${repository}/static/ergopti_plus/linux" ]; then return 0; fi
+	IFS= read -r -d '' repository < <(CDPATH= cd -Pe -- "${SRC_DRIVER}/../../../.." && printf '%s\0' "$PWD") || return 1
+	if [ "$SRC_DRIVER" != "${repository}/apps/ergoptia/src/linux" ]; then return 0; fi
 	if _network_runtime_available; then return 0; fi
 	manager="$(_detect_pkg_manager)"
 	# No bootstrap entry means normal package-based repair still owns admission.
@@ -1093,8 +1116,6 @@ _section install.section_files
 # The layout registry travels below the installed driver. Resolved before the
 # first copy: a source without it must stop here, not after replacing an
 # installation whose Ergopti hotstrings it would then drop.
-# shellcheck source=install/layout_registry.sh
-source "${SRC_DRIVER}/install/layout_registry.sh"
 SRC_REGISTRY="$(layout_registry_source "${SRC_DRIVER}" "${DRIVERS_ROOT}")"
 # The layout manager's XKB helpers (conversion data, user XKB installer) travel
 # below the installed driver too, resolved before the first copy for the same
@@ -1199,8 +1220,8 @@ _native_output_bin_parents || exit 1
 command -v tar >/dev/null || { ergopti_msg install.tar_required >&2; exit 1; }
 NATIVE_OUTPUT_STAGE=""
 NATIVE_OUTPUT_SOURCE="${SRC_DRIVER}/bin/libergopti_archive_publication.so"
-IFS= read -r -d '' NATIVE_OUTPUT_REPO < <(CDPATH= cd -Pe -- "${SRC_DRIVER}/../../.." && printf '%s\0' "$PWD")
-if [ "$SRC_DRIVER" = "${NATIVE_OUTPUT_REPO}/static/ergopti_plus/linux" ]; then
+IFS= read -r -d '' NATIVE_OUTPUT_REPO < <(CDPATH= cd -Pe -- "${SRC_DRIVER}/../../../.." && printf '%s\0' "$PWD")
+if [ "$SRC_DRIVER" = "${NATIVE_OUTPUT_REPO}/apps/ergoptia/src/linux" ]; then
 	NATIVE_OUTPUT_BUILD="${NATIVE_OUTPUT_REPO}/tools/build/build-linux-native-output.sh"
 	[ -f "$NATIVE_OUTPUT_BUILD" ] && [ ! -L "$NATIVE_OUTPUT_BUILD" ] || {
 		ergopti_msg install.native_helper_unavailable >&2
@@ -1291,7 +1312,10 @@ if [ -z "$NATIVE_LUV_STAGE" ] && [ -f "${LIB_DIR}/.ergopti-owned-files" ] \
 		fi
 	done < "${LIB_DIR}/.ergopti-owned-files"
 fi
-(cd -- "$SRC_DRIVER" && tar --exclude='./bin/libergopti_archive_publication.so' -cf - .) \
+# A check or a tool running beside this copy may create and remove Python's
+# caches in a checkout; they are no part of the payload.
+(cd -- "$SRC_DRIVER" && tar --exclude='./bin/libergopti_archive_publication.so' \
+	--exclude='*/__pycache__' -cf - .) \
 	| (cd -- "${LIB_DIR}/linux" && tar -xf -)
 # Re-read after the payload/native directory operations; a payload bin alias
 # must not become write authority for the target helper.
@@ -1312,6 +1336,7 @@ if [ -n "$NATIVE_LUV_STAGE" ]; then
 	fi
 fi
 cp -r "${SRC_SHARED}/." "${DEST_SHARED}/"
+/usr/bin/find "$DEST_SHARED" -name __pycache__ -prune -exec rm -rf -- {} +
 install_layout_registry "${SRC_REGISTRY}" "${LIB_DIR}/linux"
 # A registry or XKB helpers copied from the checkout are the installer's too, so
 # uninstall.sh removes them with the driver.
@@ -1328,6 +1353,7 @@ if [ -n "${SRC_XKB_HELPERS}" ]; then
 	EXTRA_OWNED_TREES+=(
 		"${XKB_HELPERS_STAGE}/${XKB_HELPERS_DATA_FOLDER}" "linux/${XKB_HELPERS_DATA_FOLDER}"
 		"${XKB_HELPERS_STAGE}/${XKB_HELPERS_INSTALLER_FOLDER}" "linux/${XKB_HELPERS_INSTALLER_FOLDER}"
+		"${XKB_HELPERS_STAGE}/${XKB_SYSTEM_FOLDER}" "linux/${XKB_SYSTEM_FOLDER}"
 	)
 fi
 install -d "${LIB_DIR}/bin"
@@ -1342,7 +1368,7 @@ done
 # the checkout it was installed from, marked as a checkout copy so it stays a
 # local version (tools/build/write_build_stamp.sh write-checkout); the receipt
 # owns that file like the payload. A release bundle ships its own stamp.
-CHECKOUT_ROOT="$(cd -- "${DRIVERS_ROOT}/../.." && pwd -P)"
+CHECKOUT_ROOT="$(cd -- "${DRIVERS_ROOT}/../../.." && pwd -P)"
 CHECKOUT_STAMP_WRITER="${CHECKOUT_ROOT}/tools/build/write_build_stamp.sh"
 if [ -f "$CHECKOUT_STAMP_WRITER" ] \
 	&& [ "$(git -C "$CHECKOUT_ROOT" rev-parse --show-toplevel 2>/dev/null)" = "$CHECKOUT_ROOT" ]; then

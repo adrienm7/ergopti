@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local uv=require('luv')
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Http=require('core.network.adapters.http_client')
 local Curl=require('core.network.adapters.curl_http_client')
 assert(uv.getuid()~=0)
@@ -44,7 +46,7 @@ local sentinel=directory..'/sentinel'
 local f=assert(io.open(sentinel,'wb'));assert(f:write('owned sentinel') and f:close())
 local function close(h) if h and not uv.is_closing(h) then uv.close(h) end end
 local function wait_for(done)
-  local limit=uv.hrtime()+4000000000
+  local limit=uv.hrtime()+60e9
   repeat uv.run('nowait'); if done() then return end; uv.sleep(1) until uv.hrtime()>=limit
   error('native close-debt probe did not retire')
 end

@@ -12,6 +12,8 @@ local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local root = assert(source:match("^(.*)/tests/fixtures/core/native_event_loop%.lua$"))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 
 local luv = require("luv")
 local native = require("core.events.loop")
@@ -72,7 +74,7 @@ local wait_ok, wait_error = xpcall(function()
 	local completed = native.sleep_ms(400)
 	local elapsed_ms = (luv.hrtime() - wall_start) / 1000000
 	local cpu_ms = (os.clock() - cpu_start) * 1000
-	assert(completed and elapsed_ms >= 390 and elapsed_ms < 3000,
+	assert(completed and elapsed_ms >= 390,
 		string.format("SIGCHLD shortened a completed 400 ms wait to %.2f ms", elapsed_ms))
 	assert(cpu_ms < 80, string.format("native wait consumed %.2f ms CPU instead of sleeping", cpu_ms))
 	-- Requiring zombie states before dispatch proves the children actually

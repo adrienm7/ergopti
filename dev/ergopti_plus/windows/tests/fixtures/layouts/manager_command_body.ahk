@@ -217,7 +217,7 @@ _LMCS_CommandRecord() {
 _LMCS_Pump(Command) {
 	global _LMCS
 	Started := A_TickCount
-	while !IsObject(_LMCS.Failure) && Command.Settled == 0 && Command.Cancels == 0 && TickElapsed(Started) < 3000
+	while !IsObject(_LMCS.Failure) && Command.Settled == 0 && Command.Cancels == 0 && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	if IsObject(_LMCS.Failure)
 		throw _LMCS.Failure
@@ -235,7 +235,7 @@ _LMCS_Opportunity() {
 	Record := {Calls: 0}, Pulse := _LMCS_Pulse.Bind(Record), Started := A_TickCount
 	try {
 		SetTimer(Pulse, -1)
-		while (Record.Calls == 0 || TickElapsed(Started) < 100) && TickElapsed(Started) < 1000
+		while (Record.Calls == 0 || TickElapsed(Started) < 100) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		_LMCS_Require(Record.Calls == 1, "A real native timer opportunity must precede the no-replay oracle.")
 		if IsObject(_LMCS.Failure)
@@ -259,7 +259,7 @@ _LMCS_Ready(Record) {
 	_LMCS_Send(Record, "ready")
 	Started := A_TickCount
 	while !IsObject(_LMCS.Failure) && (Record.View.Init.Length != 1 || Record.View.States.Length == 0)
-		&& TickElapsed(Started) < 3000
+		&& TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	if IsObject(_LMCS.Failure)
 		throw _LMCS.Failure
@@ -322,7 +322,7 @@ _LMCS_Main() {
 	OnError(_LMCS_OnError)
 	LoggerSetTestSink(_LMCS_Log)
 	_VendorDir := A_Args[2], WEBVIEW_SHARED_UDIR := A_Args[2] . "\profile"
-	_SharedDir := A_Args[3], _ConfigDir := A_Args[2] . "\config\", _StaticDir := _DriverDir . "\..\.."
+	_SharedDir := A_Args[3], _ConfigDir := A_Args[2] . "\config\", _StaticDir := _DriverDir . "\..\..\.."
 	Features := Map("layout", Map("ergopti_base", false, "emulated_layout", "", "direct_access_digits", "native",
 		"number_row_reorder_edges", false, "emulate_number_row", false,
 		"emulate_top_row", false, "emulate_home_row", false, "emulate_bottom_row", false))
@@ -331,7 +331,7 @@ _LMCS_Main() {
 	try {
 		_LMCS_Require(!A_IsCompiled && Updater_IsLocalSource(), "The genuine refresh must take its source-mode local branch.")
 		; A clone with a registry change: the catalogue shows its folder, without HTTP.
-		global _LayoutCatalogueRegistryChangesFn := (Callback) => Callback.Call(" M static/layouts/registry/index.json", "")
+		global _LayoutCatalogueRegistryChangesFn := (Callback) => Callback.Call(" M packages/layout/layouts/catalog/common/index.json", "")
 		_LMCS.LocalDir := LayoutRegistry_LocalDir(_ConfigDir)
 		DirCreate(_LMCS.LocalDir)
 		Bundled := LayoutRegistry_ReadBundled(_LMCS.Id, LayoutRegistry_BundledDir())

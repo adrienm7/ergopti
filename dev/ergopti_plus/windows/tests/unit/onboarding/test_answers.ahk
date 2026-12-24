@@ -54,7 +54,7 @@ _TOAN_Op(Path, Value) => Map("path", Path, "value", Value)
 
 ; A finish payload in the shape the page sends.
 _TOAN_Answers(Operations, Locale := "fr", ConfigDir := "") {
-	return Map("locale", Locale, "config_dir", ConfigDir, "operations", Operations)
+	return Map("locale", Locale, "config_dir", ConfigDir, "operations", Operations, "import_now", 0)
 }
 
 ; The row a batch writes for a path, or 0.
@@ -100,7 +100,7 @@ _TOAN_CatalogueIndexesEveryPage() {
 			AssertEqual("switch", Index["entries"][Page["master"]["path"]]["kind"])
 		}
 	}
-	AssertEqual(7, Masters, "every Windows page asks through a category switch")
+	AssertEqual(8, Masters, "every Windows page asks through a switch")
 	AssertTrue(Index["entries"].Count > 20, "the catalogue lists the Windows checklist paths")
 	AssertEqual("character", Index["entries"]["hotstrings.trigger_char"]["kind"])
 	AssertEqual(1, Index["entries"]["hotstrings.trigger_char"]["max_characters"],
@@ -173,6 +173,37 @@ _TOAN_AnyInvalidAnswerRefusesTheBatch() {
 }
 Test("onboarding answers: any invalid answer refuses the whole batch (onboarding-answers-windows)",
 	_TOAN_AnyInvalidAnswerRefusesTheBatch)
+
+_TOAN_LanguageTickWritesAList() {
+	Index := OnboardingCatalogue()
+	Path := "hotstrings.typed_languages"
+	AssertEqual("members", Index["entries"][Path]["kind"])
+	Rows := OnboardingAnswerRows(Index, [_TOAN_Op(Path, ["de", "en"])])
+	AssertTrue(Rows is Array, "a list of languages is accepted: " . (Rows is String ? Rows : ""))
+	Row := _TOAN_RowFor(Rows, "hotstrings", "typed_languages")
+	AssertEqual("de", Row.Value[1], "the user's other language is kept")
+	AssertEqual("en", Row.Value[2])
+	Folder := _TOAN_NewFolder()
+	try {
+		Candidate := TOML_BuildConfigUpdatedContent(Folder . "\config.toml", _ConfigPrepareTypedUpdates(Rows))
+		AssertEqual("ok", Candidate["status"])
+		AssertTrue(FSWriteDurable(Folder . "\config.toml", Candidate["content"]))
+		Written := TOML_ParseFreshFile(Folder . "\config.toml")["hotstrings"]["typed_languages"]
+		AssertTrue(Written is Array && Written.Length == 2, "the file holds the list")
+		AssertEqual("en", Written[2])
+	} finally {
+		_TOAN_DeleteFolder(Folder)
+	}
+	Neutral := _TOAN_RowFor(OnboardingAnswerRows(Index, [_TOAN_Op(Path, [])]), "hotstrings", "typed_languages")
+	AssertTrue(Neutral.HasOwnProp("Delete") && Neutral.Delete == 1, "no language is the neutral value: a deletion")
+	for Refused in ["en", true, ["xx"], ["en", "en"], [1]]
+		AssertContains(OnboardingAnswerRows(Index, [_TOAN_Op(Path, Refused)]), "distinct members")
+	Read := (Value) => OnboardingValuesJson(OnboardingCurrentValues(Index, Map("hotstrings", Map("typed_languages", Value))))
+	AssertEqual('{"hotstrings.typed_languages":["de","en"]}', Read(["de", "en"]), "a re-run shows the list in force")
+	AssertEqual("{}", Read("en"), "a malformed list shows as no language")
+}
+Test("onboarding answers: a language tick writes a list and refuses any other value (onboarding-typed-english)",
+	_TOAN_LanguageTickWritesAList)
 
 ; The layout step's persistent controls: each path one of their choices writes
 ; is claimed once, takes exactly the values those choices write, and becomes a
@@ -307,7 +338,14 @@ _TOAN_FinishPlanValidatesBeforeAnyChange() {
 	AssertEqual(1, TapHolds["rows"].Length, "the category switch is the only config.toml row")
 	AssertEqual(1, TapHolds["tap_hold_keys"].Length)
 	AssertEqual("right_ctrl", TapHolds["tap_hold_keys"][1])
+	AssertEqual(0, Plan["import_now"], "the import is declined unless the last step asks for it")
+	WithoutImport := _TOAN_Answers([_TOAN_Op("gestures.enabled", true)])
+	WithoutImport.Delete("import_now")
+	Unclear := _TOAN_Answers([_TOAN_Op("gestures.enabled", true)])
+	Unclear["import_now"] := "true"
 	Invalid := [
+		WithoutImport,
+		Unclear,
 		_TOAN_Answers([_TOAN_Op("gestures.enabled", true)], "xx"),
 		_TOAN_Answers([_TOAN_Op("gestures.enabled", true)], "fr", 7),
 		Map("locale", "fr", "config_dir", "", "use_ergopti", true),

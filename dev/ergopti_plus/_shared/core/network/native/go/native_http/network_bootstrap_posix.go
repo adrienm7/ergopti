@@ -31,7 +31,7 @@ func readBootstrapFiles(path, device, inode, sessionPath string, admitted *Sessi
 	if err != nil {
 		return nil, err
 	}
-	directory := filepath.Join(os.Getenv("HOME"), "Library/Application Support/Ergopti/ollama-native-sessions")
+	directory := filepath.Join(os.Getenv("HOME"), "Library/Application Support/Ergoptia/ollama-native-sessions")
 	if filepath.Dir(path) != directory || filepath.Dir(sessionPath) != directory || filepath.Clean(path) != path || filepath.Clean(sessionPath) != sessionPath {
 		return nil, fail("protocol")
 	}

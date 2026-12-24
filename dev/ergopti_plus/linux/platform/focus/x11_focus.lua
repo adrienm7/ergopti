@@ -35,6 +35,7 @@ local LOG = "platform.focus.x11_focus"
 
 -- Predefined core atoms (X11 protocol appendix B), so no intern round trip.
 local ATOM_ATOM, ATOM_STRING, ATOM_WINDOW, ATOM_CARDINAL, ATOM_WM_NAME, ATOM_WM_CLASS = 4, 31, 33, 6, 39, 67
+local ATOM_PRIMARY = 1
 
 -- Most _NET_WM_STATE atoms one window's state reads.
 local MAX_STATE_ATOMS = 32
@@ -57,6 +58,8 @@ M.RECONNECT_MS = 2000
 --   property(window, property_atom, type_atom, max_longs) -> { type, format, bytes }|nil
 --   root() -> window id
 --   pointer() -> root_x, root_y|nil (the cursor on the root window's screen)
+--   selection_owner(selection_atom) -> window id|nil (0 when nothing is published)
+--   client_window_mask() -> the id bits each client numbers its own windows with
 --   geometry(window) -> x, y, width, height|nil (root coordinates of the window's origin)
 --   monitors() -> array of { x, y, width, height }|nil (RandR 1.5; nil without the extension)
 --   healthy() -> boolean
@@ -261,6 +264,19 @@ function M.window_class(window)
 	return window_class(id)
 end
 
+--- Whether the application of the active window is the one that published the
+--- PRIMARY selection: their windows belong to one X client, so a text selected
+--- earlier in another application is not taken for the current one.
+--- @return boolean owns False too when the server cannot tell.
+function M.active_window_owns_primary()
+	if not _transport or type(_transport.selection_owner) ~= "function" or not ensure_connected() then return false end
+	local window, owner = active_window(), _transport.selection_owner(ATOM_PRIMARY)
+	local own_bits = _transport.client_window_mask()
+	if not window or not owner or owner == 0 or not own_bits then return false end
+	-- The server gives each client one range of ids: the bits outside the mask.
+	return math.floor(window / (own_bits + 1)) == math.floor(owner / (own_bits + 1))
+end
+
 --- The index of the current virtual desktop, the root window's EWMH
 --- _NET_CURRENT_DESKTOP (what wmctrl -d marks with a star).
 --- @return integer|nil desktop nil when the window manager publishes none, or with a reason on transport trouble.
@@ -352,6 +368,39 @@ function M.active_topology()
 		window = window, x = x, y = y, w = w, h = h, state = window_state(window),
 		monitor = monitor_at(x + math.floor(w / 2), y + math.floor(h / 2)),
 	}
+end
+
+--- The root-relative frame of a window, read in this process.
+--- @param window integer|nil nil for the whole screen (the root window).
+--- @return table|nil frame { x, y, w, h }
+local function frame_of(window)
+	local x, y, w, h = _transport.geometry(window or _transport.root())
+	if type(x) ~= "number" or type(h) ~= "number" or w <= 0 or h <= 0 then return nil end
+	return { x = x, y = y, w = w, h = h }
+end
+
+--- The screen's frame: what `xdotool getdisplaygeometry` prints, without the
+--- two processes it costs. The preview asks on every draw, on the loop that
+--- reads the keyboard.
+--- @return table|nil frame { x, y, w, h }
+--- @return string|nil reason Why there is no answer (transport trouble only).
+function M.screen_frame()
+	if not _transport then return nil, "no X transport" end
+	local connected, reason = ensure_connected()
+	if not connected then return nil, reason end
+	return frame_of(nil)
+end
+
+--- The focused window's frame: what `xdotool getactivewindow
+--- getwindowgeometry` prints, in this process.
+--- @return table|nil frame { x, y, w, h }; nil without a reason when no window is active.
+--- @return string|nil reason Why there is no answer (transport trouble only).
+function M.active_frame()
+	if not _transport then return nil, "no X transport" end
+	local connected, reason = ensure_connected()
+	if not connected then return nil, reason end
+	local window = active_window()
+	return window and frame_of(window) or nil
 end
 
 --- Lists the managed top-level windows from the root window's _NET_CLIENT_LIST,
@@ -473,6 +522,9 @@ local function build_xcb_transport()
 		typedef struct { uint8_t response_type, same_screen; uint16_t sequence; uint32_t length, child; int16_t dst_x, dst_y; } ergopti_xcb_translate_coordinates_reply_t;
 		ergopti_xcb_cookie_t xcb_translate_coordinates(ergopti_xcb_connection_t *connection, uint32_t src_window, uint32_t dst_window, int16_t src_x, int16_t src_y);
 		ergopti_xcb_translate_coordinates_reply_t *xcb_translate_coordinates_reply(ergopti_xcb_connection_t *connection, ergopti_xcb_cookie_t cookie, void **error);
+		typedef struct { uint8_t response_type, pad0; uint16_t sequence; uint32_t length, owner; } ergopti_xcb_selection_owner_reply_t;
+		ergopti_xcb_cookie_t xcb_get_selection_owner(ergopti_xcb_connection_t *connection, uint32_t selection);
+		ergopti_xcb_selection_owner_reply_t *xcb_get_selection_owner_reply(ergopti_xcb_connection_t *connection, ergopti_xcb_cookie_t cookie, void **error);
 		void free(void *pointer);
 	]])
 	if not defined and not tostring(define_error):find("redefin", 1, true) then
@@ -538,6 +590,24 @@ local function build_xcb_transport()
 		local value = tonumber(reply.atom)
 		ffi.C.free(reply)
 		return value
+	end
+
+	function transport.selection_owner(selection)
+		local error_slot = ffi.new("void*[1]")
+		local reply = library.xcb_get_selection_owner_reply(connection,
+			library.xcb_get_selection_owner(connection, selection), error_slot)
+		if error_slot[0] ~= nil then ffi.C.free(error_slot[0]) end
+		if reply == nil then return nil end
+		local owner = tonumber(reply.owner)
+		ffi.C.free(reply)
+		return owner
+	end
+
+	--- The id bits a client chooses itself (resource_id_mask, the fifth word of
+	--- the connection setup).
+	function transport.client_window_mask()
+		local setup = ffi.cast("const uint32_t *", library.xcb_get_setup(connection))
+		return tonumber(setup[4])
 	end
 
 	function transport.pointer()

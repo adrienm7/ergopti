@@ -39,10 +39,7 @@ local Codec = require("core.text.engine.toml_codec")
 local Planner = require("hotstrings.engine.scope_overrides")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 
--- The category personal.toml loads as (hotstrings/ui/hotstring_editor/bridge.lua).
-local PERSONAL_CATEGORY = "personal"
---- The category personal.toml loads as, for the readers of its group.
-M.PERSONAL_CATEGORY = PERSONAL_CATEGORY
+local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 local ScopeFile = require("settings.engine.scope.file")
 local Shell = require("core.process.adapters.shell_runner")
 local Logger = require("core.logger.engine.shim")
@@ -53,6 +50,7 @@ local REPEAT_PATH = ConfigKeys.KEY.HOTSTRINGS_REPEAT_KEY_ENABLED
 local BASE_DELAY_PATH = require("settings.engine.keys").KEY.HOTSTRINGS_EXPANSION_DELAY
 local NativePath = require("core.fs.engine.native_path")
 local TableUtil = require("core.text.engine.table_util")
+local SystemCommands = require("core.process.engine.system_commands")
 local _owner, _sequence = nil, 0
 require("settings.engine.scope.registry").register("hotstrings_scope", function() return _owner ~= nil and _owner.pending() == true end)
 
@@ -223,7 +221,7 @@ function M.new(options)
 			if Config.apply_configuration(owner, decoded, secondary.candidate(), secondary.target()) ~= true then return false end
 			-- A first write creates the configuration folder the two files share.
 			local directory = NativePath.dirname(options.path)
-			if not Shell.run("mkdir -p " .. Shell.quote(directory) .. " 2>/dev/null") then return false end
+			if not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(directory) .. " 2>/dev/null") then return false end
 			local published, why = secondary.publish()
 			if published ~= true then
 				Logger.error(LOG, "Override publication refused: %s.", tostring(why))
@@ -280,7 +278,7 @@ function M.new_magic(options)
 			end
 			if options.reload() ~= true then return false end
 			local directory = NativePath.dirname(options.path)
-			return Shell.run("mkdir -p " .. Shell.quote(directory) .. " 2>/dev/null") == true
+			return Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(directory) .. " 2>/dev/null") == true
 		end,
 		restore = function(previous)
 			if previous.programmable and Dynamic.user_code_scope_current(previous.programmable) ~= true then return false end

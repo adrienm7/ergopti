@@ -79,7 +79,7 @@ _LayoutCatalogueNotifyRefresh(Callbacks, Outcome) {
  *   shipped registry folder when omitted.
  * @param {Boolean} LocalSource - A run from a clone: it reads the published registry like a
  *   release unless the clone's registry folder differs from HEAD (maintainer decision of
- *   2026-10-31, docs/design/developer-mode.md); defaults to the updater's source mode.
+ *   2026-10-31, {ergoptia.docs}/design/developer-mode.md); defaults to the updater's source mode.
  */
 LayoutCatalogue_Refresh(LocalDir, OnDone, Transport := 0, Bundled := unset, LocalSource := unset) {
 	if !IsSet(Bundled)
@@ -190,6 +190,11 @@ _LayoutCatalogueOnIndex(Owner, LocalDir, Cached, Bundled, Status, Etag, Err, Out
 	else
 		Outcome := LayoutCatalogue_Fallback(Map("code", LAYOUT_CATALOGUE_ERROR_TOO_LARGE,
 			"detail", ReadFailure != "" ? ReadFailure : "the registry index exceeds the download bound or cannot be read"), Cached, Bundled)
+	; The presentation kind of an unanswered request's managed-network report,
+	; as the Lua catalogue keeps it (catalogue.lua resolve_index)
+	Kind := LayoutRegistry_NetworkKind(OutputOwner, () => _LayoutCatalogueRefreshCurrent(Owner))
+	if (Kind != "" && Outcome["error"] is Map)
+		Outcome["error"]["kind"] := Kind
 	if Outcome["store"] {
 		try {
 			if !OutputOwner.Publish(LocalDir . Settings["index_file"])
@@ -213,7 +218,13 @@ _LayoutCatalogueFinishRefresh(Outcome, OnDone) {
 	global _LayoutCatalogueLast
 	_LayoutCatalogueLast := Outcome
 	try {
-		if (Outcome["error"] is Map)
+		; An offline PC is no fault (maintainer report 2026-12-18): the page names
+		; it, and INFO keeps the errors file for real failures. Only the request's
+		; managed-network report proves it, never status 0.
+		if (Outcome["error"] is Map && Outcome["error"].Get("kind", "") == "offline")
+			LoggerInfo("LayoutCatalogue", "The layout catalogue shows the {1} index: {2} ({3}).", Outcome["source"],
+				Outcome["error"]["code"], Outcome["error"]["detail"])
+		else if (Outcome["error"] is Map)
 			LoggerWarn("LayoutCatalogue", "The layout catalogue shows the {1} index: {2} ({3}).", Outcome["source"],
 				Outcome["error"]["code"], Outcome["error"]["detail"])
 		LoggerSuccess("LayoutCatalogue", "Layout catalogue refreshed from the {1} index.", Outcome["source"])

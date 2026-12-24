@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/fixtures/host_capability_probes.ahk
+﻿; apps/ergoptia/src/windows/tests/fixtures/host_capability_probes.ahk
 
 ; ==============================================================================
 ; MODULE: Host Capability Probes

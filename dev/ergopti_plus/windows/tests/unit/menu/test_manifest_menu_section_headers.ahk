@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/menu/test_manifest_menu_section_headers.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/menu/test_manifest_menu_section_headers.ahk
 
 ; ==============================================================================
 ; MODULE: Manifest Menu Section Headers on Built Windows Menus

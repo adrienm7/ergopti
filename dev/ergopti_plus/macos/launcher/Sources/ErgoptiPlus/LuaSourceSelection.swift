@@ -7,7 +7,7 @@
 // the signed payload under Contents/Resources. A developer build
 // (ERGOPTI_DEV_SOURCE=1 bash tools/build/build_macos_app.sh) records one clone
 // root in its Info.plist; the launcher then points Hammerspoon at that clone's
-// static/ergopti_plus/macos, so a Reload picks up edits, and starts no Sparkle.
+// apps/ergoptia/src/macos, so a Reload picks up edits, and starts no Sparkle.
 //
 // FEATURES & RATIONALE:
 // 1. Pure: the Info.plist dictionary and the file probe are passed in, so every
@@ -32,7 +32,7 @@ enum LuaSourceSelection: Equatable {
 	case refused(reason: String)
 
 	/// The driver folder, relative to the bundle resources or the clone root.
-	static let driverSubpath = "static/ergopti_plus/macos"
+	static let driverSubpath = "apps/ergoptia/src/macos"
 
 	/// Resolves the Lua source of one launcher bundle.
 	/// - Parameters:

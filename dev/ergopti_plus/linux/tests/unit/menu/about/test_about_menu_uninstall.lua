@@ -136,7 +136,7 @@ helpers.describe("tray (linux): Uninstall closes the Version / Updates submenu",
 		local Uninstall = helpers.load_module("menu.ui.transactions.uninstall")
 		local calls = { commands = 0, failures = 0, quits = 0 }
 		local launched = Uninstall.run({
-			root = "/checkout/static/ergopti_plus/linux",
+			root = "/checkout/apps/ergoptia/src/linux",
 			version_source = "local",
 			title = "t", confirmation = "c", failure = "f",
 			run = function() calls.commands = calls.commands + 1; return true end,
@@ -224,7 +224,9 @@ local function with_about_parent(code, options, body)
 	for _, name in ipairs(names) do saved[name] = package.loaded[name]; package.loaded[name] = nil end
 	local ok, detail = xpcall(function()
 		local file = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/" .. code .. ".json", "rb"))
-		local labels = assert(require("core.text.engine.json").decode(assert(file:read("*a"))))
+		-- The real translator fills the product names at load: so does this one.
+		local labels = require("core.i18n.engine.product_names").fill_catalogue(
+			assert(require("core.text.engine.json").decode(assert(file:read("*a")))))
 		assert(file:close())
 		package.loaded["core.i18n.engine.i18n"] = {
 			get = function(key) return labels[key] or key end,
@@ -629,7 +631,7 @@ helpers.describe("Linux uninstall caption current source and native delivery bou
 		end)
 	end)
 
-	for _, key in ipairs({ "menu.global.uninstall", "dialog.uninstall.confirm", "dialog.uninstall.failed" }) do
+	for _, key in ipairs({ "menu.global.uninstall", "dialog.uninstall.confirm_with_locations", "dialog.uninstall.failed" }) do
 		helpers.it("refuses actual source reentry during " .. key .. " then repairs (uninstall-declared-caption)", function()
 			local control = { armed = false, reads = 0 }
 			with_about_parent("en", { caption_get = function(request, get)
@@ -730,7 +732,7 @@ helpers.describe("Linux uninstall does not observe a retired option translator",
 			local control = { armed = false, reads = 0, foreign_hits = 0 }
 			with_about_parent("en", { caption_get = function(key, get)
 				local value = get(key)
-				if control.armed and key == "dialog.uninstall.confirm" then
+				if control.armed and key == "dialog.uninstall.confirm_with_locations" then
 					control.reads = control.reads + 1
 					rawset(control.owner, control.key, control.replacement)
 				end

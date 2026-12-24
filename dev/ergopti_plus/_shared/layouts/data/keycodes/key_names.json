@@ -44,6 +44,7 @@
 		"arrow_left": { "i18n": "key_name.arrow_left" },
 		"arrow_right": { "i18n": "key_name.arrow_right" },
 		"context_menu": { "i18n": "key_name.context_menu" },
+		"copilot": { "i18n": "key_name.copilot" },
 		"num_lock": { "i18n": "key_name.num_lock" },
 		"muhenkan": { "i18n": "key_name.muhenkan" },
 		"henkan": { "i18n": "key_name.henkan" },

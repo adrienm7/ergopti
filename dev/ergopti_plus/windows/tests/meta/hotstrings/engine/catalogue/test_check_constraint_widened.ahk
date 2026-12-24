@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/hotstrings/engine/catalogue/test_check_constraint_widened.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/hotstrings/engine/catalogue/test_check_constraint_widened.ahk
 
 #Requires AutoHotkey v2.0
 

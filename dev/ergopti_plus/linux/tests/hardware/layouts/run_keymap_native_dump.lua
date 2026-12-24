@@ -39,6 +39,8 @@ if not (ok_xkbcomp == true or ok_xkbcomp == 0) then
 	os.exit(2)
 end
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local logger = require("core.logger.engine")
 logger.set_sink(function() end)
 logger.set_level(40)

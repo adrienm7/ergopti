@@ -4,6 +4,7 @@
 # process double, deadline change, SQL argv, or physical-input claim.
 import argparse
 import ctypes
+import json
 import os
 from pathlib import Path
 import select
@@ -11,6 +12,15 @@ import signal
 import subprocess
 import tempfile
 import time
+
+# The application's XDG folder, from the products manifest of this repository.
+APP_FOLDER = json.loads(
+    next(
+        p / "manifest" / "products.json"
+        for p in Path(__file__).resolve().parents
+        if (p / "manifest" / "products.json").is_file()
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"]["folder"]
 
 
 def wait_until(predicate, message):
@@ -30,7 +40,7 @@ def main():
     assert libc.prctl(36, 1, 0, 0, 0) == 0  # PR_SET_CHILD_SUBREAPER
     child = None
     with tempfile.TemporaryDirectory(prefix="ergopti-sqlite-minimal-") as minimal:
-        config = Path(minimal, "config", "ergopti")
+        config = Path(minimal, "config", APP_FOLDER)
         config.mkdir(parents=True)
         config.joinpath("config.toml").write_text("[metrics]\nenabled=true\n")
         environment = os.environ.copy()

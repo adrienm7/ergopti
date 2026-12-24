@@ -120,6 +120,8 @@ setenv("XDG_CURRENT_DESKTOP", nil)
 -- the installer runs here on the runner's interpreter instead of asking.
 local runner_python = (capture("command -v python3 2>/dev/null"):gsub("%s+$", ""))
 package.loaded["layouts.engine.managed_python"] = { ensure = function(_, done) done(true, runner_python) end }
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Registry = require("layouts.engine.registry.registry")
 
 
@@ -207,7 +209,7 @@ local saved = await("the composer saves the shipped check composition", function
 end)
 check(saved[1] == true, "the compiled composition is installed: " .. tostring(saved[2]) .. " " .. tostring(saved[3]))
 
-local registry_dir = require("core.fs.engine.paths").driver_root() .. "/../../layouts/registry/"
+local registry_dir = require("core.fs.engine.paths").driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 local index = require("core.text.engine.json").decode(read(registry_dir .. "index.json"))
 local ergol
 for _, entry in ipairs(index.layouts) do if entry.id == "ergol" then ergol = entry end end

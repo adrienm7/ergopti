@@ -35,7 +35,7 @@
 --- (left/right/any variants are not told apart). Duplicate elements keep the
 --- first one, except a repeated baseIndex and a repeated modifierMap id, which
 --- the later definition replaces, as the reader this schema was derived from
---- (keylayout_to_xkb.py) behaves. static/ergopti/linux/xkb_generation reads this
+--- (keylayout_to_xkb.py) behaves. packages/layout/generator/src/linux/xkb_generation reads this
 --- same form (Keylayout.from_canonical) and the AutoHotkey parser and the web
 --- composer replay the corpus in _shared/tests/corpus/keylayout.
 ---

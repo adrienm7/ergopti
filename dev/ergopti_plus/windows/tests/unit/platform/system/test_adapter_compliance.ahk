@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/platform/system/test_adapter_compliance.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/platform/system/test_adapter_compliance.ahk
 
 ; ==============================================================================
 ; MODULE: Adapter Compliance Tests (new adapters)

@@ -4,7 +4,7 @@
 ; MODULE: Ergopti Layout Tables
 ; DESCRIPTION:
 ; Builds every table of the Windows Ergopti emulation from the Ergopti
-; .keylayout files of the layout registry (static/layouts/registry), the same
+; .keylayout files of the layout registry (packages/layout/layouts/catalog/common), the same
 ; files macOS installs and Linux converts: the base layer registered by
 ; layouts/engine/layout.ahk, the Shift and CapsLock layers
 ; (shift_caps.ahk), the AltGr layers (altgr.ahk) and the

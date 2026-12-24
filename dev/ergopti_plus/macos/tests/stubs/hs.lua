@@ -530,6 +530,47 @@ local function pack_results(...)
 	return { n = select("#", ...), ... }
 end
 
+--- Resolves every symlink of an existing absolute path, as realpath(3) and
+--- Hammerspoon's pathToAbsolute do. The stub returned the path unchanged, so a
+--- link's synthetic target named the link itself: on macOS, where /tmp and
+--- /var are links, every os.tmpname() path then read as a symlink cycle and
+--- the file-system adapter refused it (rename drill, macOS runner only).
+--- A path with a missing component, or a host without LuaFileSystem, keeps
+--- its spelling, as before.
+--- @param path string Path to resolve.
+--- @return string path Resolved path, or the input when it cannot be resolved.
+local function resolve_existing_links(path)
+	local method = optional_lfs_method("symlinkattributes")
+	if not method or type(path) ~= "string" or path:sub(1, 1) ~= "/" then return path end
+	local pending = {}
+	for component in path:gmatch("[^/]+") do pending[#pending + 1] = component end
+	local resolved, hops, index = {}, 0, 1
+	while index <= #pending do
+		local component = pending[index]
+		index = index + 1
+		if component == ".." then
+			resolved[#resolved] = nil
+		elseif component ~= "." then
+			local candidate = "/" .. table.concat(resolved, "/") .. (#resolved > 0 and "/" or "") .. component
+			local attributes = method(candidate)
+			if type(attributes) ~= "table" then return path end
+			if attributes.mode == "link" then
+				hops = hops + 1
+				local raw = method(candidate, "target")
+				if hops > 40 or type(raw) ~= "string" or raw == "" then return path end
+				if raw:sub(1, 1) == "/" then resolved = {} end
+				local rest = {}
+				for part in raw:gmatch("[^/]+") do rest[#rest + 1] = part end
+				for tail = index, #pending do rest[#rest + 1] = pending[tail] end
+				pending, index = rest, 1
+			else
+				resolved[#resolved + 1] = component
+			end
+		end
+	end
+	return "/" .. table.concat(resolved, "/")
+end
+
 --- Reads lstat-style attributes when the host test runtime supports them.
 --- @param path string Filesystem path.
 --- @param attribute string|nil Optional single attribute name.
@@ -663,7 +704,7 @@ M.fs = {
 		list = function(_) return {} end,
 		get = function(_) return nil end,
 	},
-	pathToAbsolute = function(p) return p end,
+	pathToAbsolute = resolve_existing_links,
 	displayName = function(p) return p end,
 	-- Test hook: register the names a given absolute path should list.
 	__set_entries = function(path, names) FS_ENTRIES[path] = names end,
@@ -966,8 +1007,18 @@ end
 -- ============================
 -- ============================
 
+-- Points per character the text measure double gives: a longer text is wider,
+-- as AppKit measures it, so a width-driven layout (the tray's shortcut hint
+-- tab stop, the header pill) runs in the stub as on a Mac.
+local STUB_POINTS_PER_CHAR = 7
+
 M.drawing = {
 	windowLevels = setmetatable({}, { __index = function() return 0 end }),
+	getTextDrawingSize = function(text, _)
+		local s = tostring(text)
+		local chars = utf8.len(s) or #s
+		return { w = chars * STUB_POINTS_PER_CHAR, h = 17 }
+	end,
 }
 
 local CANVASES = {}
@@ -1506,6 +1557,18 @@ M.task = { new = function(_, _)
 	}
 	return task
 end }
+-- The Dock icon the launcher keeps hidden (core/ui/adapters/dock_tile.lua).
+local _dock_icon = false
+M.dockicon = {
+	visible = function() return _dock_icon end,
+	show = function() _dock_icon = true end,
+	hide = function() _dock_icon = false end,
+}
+local _console_on_dock_click = true
+M.openConsoleOnDockClick = function(state)
+	if state ~= nil then _console_on_dock_click = state end
+	return _console_on_dock_click
+end
 -- usercontent is the JavaScript bridge every webview UI builds at module load
 -- time (updater/ui/download_window, ai/ui/model_browser, …). Omitting it made those modules
 -- unloadable under the harness, so their logic could only ever be source-guarded.

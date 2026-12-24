@@ -25,7 +25,7 @@ _KLLR_Source(Root) {
 	Code .= "#Include " . DispatcherOwner . "`n"
 	; The network and clipboard adapters come first: their globals are read when
 	; the capture modules' classes are built.
-	for Name in ["_NI_QueryWlan", "CB_SetOwnershipObserverActive", "CB_DiscardOwnedNotifications",
+	for Name in ["_NI_QueryWlan", "NI_CollectWifiSnapshot", "CB_SetOwnershipObserverActive", "CB_DiscardOwnedNotifications",
 			"KL_CaptureStart", "KL_Hook_Start", "KL_Watchers_Start", "KL_Mouse_Start", "KL_Sensors_Start",
 			"KL_Topo_Start", "KL_AV_Start", "KL_Net_Start", "KL_Clip_Start", "KL_Roi_Start"] {
 		Owner := _DriverProductionFileForSymbol(Name)

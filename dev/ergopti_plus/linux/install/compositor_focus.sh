@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install/compositor_focus.sh
+# apps/ergoptia/src/linux/install/compositor_focus.sh
 #
 # ==============================================================================
 # MODULE: Desktop Focus Integration Installer

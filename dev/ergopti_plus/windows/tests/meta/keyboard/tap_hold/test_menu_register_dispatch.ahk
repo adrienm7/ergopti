@@ -102,10 +102,12 @@ _THRD_KeyRowsReturnData() {
 			"_TH_KeyRows must bind " . Fn . " to its declared command " . Id . " (HIGH-07)")
 	}
 	Complete := _MR_GetMenuDef("tap_hold_key_rows")
-	Assert(Complete.Length == 2 && Complete[1]["type"] == "include"
+	Assert(Complete.Length == 4 && Complete[1]["type"] == "include"
 		&& Complete[1]["section"] == "tap_hold_key_head"
-		&& Complete[2]["type"] == "include" && Complete[2]["section"] == "tap_hold_key_delay_tail",
-		"the complete template must retain the actual head before its delay tail")
+		&& Complete[2]["type"] == "include" && Complete[2]["section"] == "tap_hold_key_delay_tail"
+		&& Complete[3]["type"] == "include" && Complete[3]["section"] == "tap_hold_key_dance_tail"
+		&& Complete[4]["type"] == "include" && Complete[4]["section"] == "tap_hold_key_no_dance_tail",
+		"the complete template must retain the actual head before its delay tail, then the tap dance or why there is none")
 	Head := _MR_GetMenuDef("tap_hold_key_head")
 	Assert(Head.Length > 0 && Head[1]["type"] == "include"
 		&& Head[1]["section"] == "tap_hold_key_native_commands",
@@ -150,13 +152,15 @@ _THRD_KeyRowsReturnData() {
 	_THRD_KeyRowsRefuses(Mutant, "the declared command must construct the renderer action")
 	; Replay metadata accompanies the same reliable native callback. Neither an
 	; old three-argument registration nor another declaration's identity suffices.
+	; Each mutant names the action row's own identity: a greyed row registers
+	; its replay_id too, and the greyed-reason note builds the same identity.
 	for Vector in [
 		["_MR_RenderRows", 'RegisterMenuItem(TargetMenu, Label, Row["action"], Row.Get("replay_id", ""), Row.Get("checked_fn", 0))',
 			'RegisterMenuItem(TargetMenu, Label, Row["action"])',
 			"the shared renderer must register the row action with reliable dispatch"],
-		["_MR_RenderRows", 'Row.Get("replay_id", "")', 'Row.Get("foreign", "")',
+		["_MR_RenderRows", 'Row["action"], Row.Get("replay_id", "")', 'Row["action"], Row.Get("foreign", "")',
 			"the shared renderer must register the row action with reliable dispatch"],
-		["_MR_CommandRowData", "_MR_ReplayIdentity(ManifestKey, Id)", '_MR_ReplayIdentity("foreign", Id)',
+		["_MR_CommandRowData", '"replay_id", _MR_ReplayIdentity(ManifestKey, Id)', '"replay_id", _MR_ReplayIdentity("foreign", Id)',
 			"the declared command must construct the renderer action"]
 	] {
 		Mutant := Owners.Clone()
@@ -184,8 +188,11 @@ _THRD_KeyRowsPolicy(Owners) {
 		. '\s*"tap_hold_key_delay_caption"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*DelayCaption\s*\)\s*,'
 		. '\s*"tap_hold_key_global_delay_caption"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*GlobalCaption\s*\)\s*,'
 		. '\s*"tap_hold_key_delay_is_global"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*!HasOwnDelay\s*\)\s*,'
-		. '\s*"tap_hold_key_delay_has_override"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*HasOwnDelay\s*\)\s*\)\s*,'
-		. '\s*Map\(\s*\)\s*\)'
+		. '\s*"tap_hold_key_delay_has_override"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*HasOwnDelay\s*\)\s*,'
+		. '\s*"tap_hold_key_takes_dance"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*TapDanceSupports\(\s*KeyId\s*\)\s*\)\s*,'
+		. '\s*"tap_hold_key_lacks_dance"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*!TapDanceSupports\(\s*KeyId\s*\)\s*\)\s*,'
+		. '\s*"tap_hold_key_dance_is_risky"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*TapDanceIsRisky\(\s*KeyId\s*\)\s*\)\s*\)\s*,'
+		. '\s*Map\(\s*"tap_hold_key_dance_slots"\s*,\s*_TH_DanceSlotRows\.Bind\(\s*KeyId\s*,\s*KeyLabel\s*\)\s*\)\s*\)'
 	Assert(_THRD_ExecutablePattern(Body, NativePattern, "MenuRenderer_TemplateRows"),
 		"native and tap callbacks plus configured state must reach the child template")
 	Template := Owners["MenuRenderer_TemplateRows"]

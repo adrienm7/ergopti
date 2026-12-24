@@ -9,8 +9,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local DRIVER_ROOT = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos"
-local EXECUTABLE = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local DRIVER_ROOT = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos"
+local EXECUTABLE = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 
 --- Runs the command builder with genuine helper resolution and native doubles.

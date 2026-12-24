@@ -13,6 +13,8 @@
 --- Cloner unopened after a failure, would trade one surprise for another.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 local STUBBED = { "core.i18n.engine.i18n", "core.ui.engine.dialog_util", "core.timing.engine.deferred_work", "core.ui.engine.notifications",
@@ -25,7 +27,7 @@ local function restore()
 	for _, name in ipairs(STUBBED) do package.loaded[name] = ORIGINALS[name] end
 end
 
-local LINK = "/Users/test/Library/Application Support/Ergopti/native-bootstrap/app-cloner/python3"
+local LINK = "/Users/test/Library/Application Support/" .. APP_FOLDER .. "/native-bootstrap/app-cloner/python3"
 
 --- Loads the offer over recorded dialogs and notifications.
 --- @param answer string The confirmation's clicked button, by i18n key.
@@ -69,7 +71,7 @@ helpers.describe("App Cloner Python offer", function()
 		local launched
 		Offer.open(owner(true, {}), function(environment) launched = environment end)
 		helpers.assert_eq(launched, { "ERGOPTI_CLONER_PYTHON=" .. LINK,
-			"PATH=/Users/test/Library/Application Support/Ergopti/native-bootstrap/app-cloner:/usr/bin:/bin:/usr/sbin:/sbin" })
+			"PATH=/Users/test/Library/Application Support/" .. APP_FOLDER .. "/native-bootstrap/app-cloner:/usr/bin:/bin:/usr/sbin:/sbin" })
 		helpers.assert_eq(#world.alerts, 0, "nothing is asked when it is installed")
 		restore()
 	end)
@@ -93,7 +95,7 @@ helpers.describe("App Cloner Python offer", function()
 		helpers.assert_eq(calls.installs, 1)
 		helpers.assert_eq(world.notices, 1, "the install is announced")
 		helpers.assert_eq(launched, { "ERGOPTI_CLONER_PYTHON=" .. LINK,
-			"PATH=/Users/test/Library/Application Support/Ergopti/native-bootstrap/app-cloner:/usr/bin:/bin:/usr/sbin:/sbin" })
+			"PATH=/Users/test/Library/Application Support/" .. APP_FOLDER .. "/native-bootstrap/app-cloner:/usr/bin:/bin:/usr/sbin:/sbin" })
 		restore()
 	end)
 
@@ -103,7 +105,9 @@ helpers.describe("App Cloner Python offer", function()
 		Offer.open(owner(false, { false, "pyobjc_install_failed" }), function(environment)
 			order[#order + 1] = { "launch", #environment }
 		end)
-		helpers.assert_eq(world.alerts[2].body, "apps.cloner.python_offer.failed|pyobjc_install_failed")
+		-- The refusal code stays in the log, never in the localized dialog
+		-- (i18n-raw-reason-2026-12-16).
+		helpers.assert_eq(world.alerts[2].body, "apps.cloner.python_offer.failed")
 		helpers.assert_eq(order, { { "launch", 0 } })
 		restore()
 	end)

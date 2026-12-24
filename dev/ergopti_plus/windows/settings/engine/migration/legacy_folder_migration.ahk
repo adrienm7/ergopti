@@ -3,16 +3,17 @@
 ; ==============================================================================
 ; MODULE: Legacy Folder Migration (Windows)
 ; DESCRIPTION:
-; Moves, once at boot, the folders of the builds before the single folder name
-; into %LOCALAPPDATA%\Ergopti: the Roaming paths.toml (and the bootstrap.log
-; those builds wrote beside it, into the logs folder), the default
-; configuration folder %USERPROFILE%\.config\<old>, every entry of the old
-; LocalAppData folder (logs, cache, control, updater, diagnostics) and the old
-; managed Ollama folders (the first build's, then the protected sibling), each
-; into %LOCALAPPDATA%\Ergopti\ollama. A paths.toml that named an old default folder is
-; rewritten to the new one, after a backup of its previous text, only when
-; that folder actually moved; when the file cannot follow, the configuration
-; folder moves back.
+; Moves, once at boot, every folder the application kept under a former name
+; (AppDirsMigrationFormerFolderNames: every name of products.json app.former,
+; newest first) into the folders of its current name: each old
+; %LOCALAPPDATA%\<old> root (paths.toml, config, logs, cache, control,
+; updater, ollama, ...), the Roaming %APPDATA%\<old>\paths.toml of the first
+; builds (and the bootstrap.log they wrote beside it, into the logs folder),
+; the old default configuration folder %USERPROFILE%\.config\<old>, then the
+; old managed Ollama folders into the root's ollama folder. A paths.toml that
+; named an old default folder is rewritten to the new one, after a backup of
+; its previous text, only when that folder actually moved; when the file
+; cannot follow, the configuration folder moves back.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Same Rules as Lua: a move is a rename that never overwrites. An empty
@@ -22,20 +23,34 @@
 ;    is backed up before its text changes. The shared vectors
 ;    (_shared/tests/corpus/paths/legacy_folder_migration_vectors.json) pin both;
 ;    _shared/settings/engine/migration/legacy_folder_migration_core.lua is the Lua twin.
-; 2. Before paths.toml: core/lifecycle/engine/boot.ahk runs it before the configuration
-;    transition recovery reads paths.toml, and before the logger opens its
-;    folder; its lines are queued until LoggerInit. A transition journal the
-;    old build left beside its own paths.toml is recovered there first.
-; 3. Never in Tests: the startup smoke and the unit harness never call it, so
-;    no test moves a real user folder.
-; 4. Maintainer Machines Only: no build was published with the old folders
-;    (project memory, 2026-09-23); this goes once his machines are moved.
+; 2. Data-Driven Names (maintainer decisions, 2026-12-16): no old name is
+;    spelled here, so a product rename (one manifest change) moves the folders
+;    of the name it replaces with no other edit. Newest name first, and within
+;    one name the LocalAppData root before the older Roaming and .config
+;    places, so a name two old folders hold keeps the newer data and the older
+;    entry goes to the backup.
+; 3. Fail Fast: LegacyFolderMigrationFailures names the refused moves, and boot
+;    stops with a localized message instead of starting on empty folders; a
+;    taken backup slot stays a warning.
+; 4. Custom Logs Stay: a LogsDirPath that is not an old default is the user's,
+;    even when its last name is an old folder name (decided by the agent,
+;    2026-12-16); LoggerResolveLogsDir uses it as it is.
+; 5. Before paths.toml: core/lifecycle/engine/boot.ahk runs it before the
+;    configuration transition recovery reads paths.toml, and before the logger
+;    opens its folder; its lines are queued until LoggerInit. A transition
+;    journal an old build left beside its own paths.toml is recovered there
+;    first.
+; 6. Never in Tests: the startup smoke and the unit harness never call it on
+;    the real profile, so no test moves a real user folder.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
 ; The suffix of the private stage files the paths.toml publication renames.
 global LEGACY_FOLDER_STAGE_SUFFIX := ".migration-stage"
+; The registry parent of the application's keys (HKCU\Software); a test points
+; it at a private key so no test reads or moves the user's real store.
+global LEGACY_FOLDER_REGISTRY_PARENT := "HKCU\Software"
 ; Why paths.toml still names an old folder, for its warning (PATHS_FILE_REFUSALS
 ; of _shared/settings/engine/migration/legacy_folder_migration_core.lua).
 global LEGACY_FOLDER_PATHS_REFUSALS := Map(
@@ -59,6 +74,7 @@ global LEGACY_FOLDER_PATHS_REFUSALS := Map(
 ; @param To {String} New path, known to be free.
 ; @returns {String} "" when renamed, else the error message.
 LegacyFolderRenameInto(From, To) {
+		FSAdmitWrite(From)
 		SplitPath(To, , &Parent)
 		try {
 				if (Parent != "" && !DirExist(Parent))
@@ -122,6 +138,7 @@ LegacyFolderMoveEntry(From, To, Backup, Report) {
 				; An empty folder created ahead of the migration holds no data.
 				Freed := false
 				if LegacyFolderIsEmptyDir(To) {
+						FSAdmitWrite(To)
 						try {
 								DirDelete(To, false)
 								Freed := true
@@ -147,7 +164,8 @@ LegacyFolderMoveEntry(From, To, Backup, Report) {
 ; @param ToDir {String} New folder, without a trailing backslash.
 ; @param BackupDir {String} Folder receiving the entries whose name is taken.
 ; @param Report {Map} Receives "moved", "backed_up", "kept" and "removed" rows.
-LegacyFolderMergeEntries(FromDir, ToDir, BackupDir, Report) {
+; @param Left {Array} Entry names that stay where they are (another owner's).
+LegacyFolderMergeEntries(FromDir, ToDir, BackupDir, Report, Left := "") {
 		if !DirExist(FromDir)
 				return
 		; A loop files over a folder it cannot open yields nothing, as if the
@@ -164,8 +182,14 @@ LegacyFolderMergeEntries(FromDir, ToDir, BackupDir, Report) {
 				Report["kept"].Push(Map("from", FromDir, "to", ToDir, "reason", "list_failed", "detail", ListError.Message))
 				return
 		}
-		for Name in Names
-				LegacyFolderMoveEntry(FromDir . "\" . Name, ToDir . "\" . Name, BackupDir . "\" . Name, Report)
+		for Name in Names {
+				Stays := false
+				if IsObject(Left)
+						for Kept in Left
+								Stays := Stays || (Kept = Name)
+				if !Stays
+						LegacyFolderMoveEntry(FromDir . "\" . Name, ToDir . "\" . Name, BackupDir . "\" . Name, Report)
+		}
 		LegacyFolderRemoveIfEmpty(FromDir, Report)
 }
 
@@ -175,6 +199,7 @@ LegacyFolderMergeEntries(FromDir, ToDir, BackupDir, Report) {
 LegacyFolderRemoveIfEmpty(Dir, Report) {
 		if !LegacyFolderIsEmptyDir(Dir)
 				return
+		FSAdmitWrite(Dir)
 		try {
 				DirDelete(Dir, false)
 		} catch as DeleteError {
@@ -387,41 +412,6 @@ LegacyFolderPathsValue(Text, Key) {
 		return ""
 }
 
-; The custom logs folder named like the old application folder that a
-; LogsDirPath names, or "" (custom_legacy_logs of the macOS migration). The old
-; default LocalAppData folder is not custom: it merges into the root.
-; @param Value {String} The LogsDirPath value.
-; @param LegacyLocal {String} The old LocalAppData folder.
-; @returns {String} The old-named folder, without a trailing separator.
-LegacyFolderCustomLegacyLogs(Value, LegacyLocal) {
-		Folder := LegacyFolderNormalize(Value)
-		if (Folder == "" || !LoggerIsAbsoluteFolder(Folder))
-				return ""
-		SplitPath(Folder, &Leaf, &Parent)
-		if (Leaf = AppDirsFolderName()) {
-				Folder := Parent
-				SplitPath(Folder, &Leaf)
-		}
-		if (Leaf != AppDirsMigrationWindowsLegacyLocalFolder() || Folder = LegacyFolderNormalize(LegacyLocal))
-				return ""
-		return Folder
-}
-
-; The merge of a custom old-named logs folder: the logger wrote into its
-; application-named subfolder, whose entries move to the renamed folder; the
-; entries of the custom folder itself are the user's and stay.
-; @param Custom {String} Folder from LegacyFolderCustomLegacyLogs.
-; @param Backup {String} The migration backup folder of the root.
-; @returns {Map} "from", "to" and "backup" folders.
-LegacyFolderCustomLogsStep(Custom, Backup) {
-		SplitPath(Custom, , &Parent)
-		; The backup keeps the custom folder's path below it, its drive colon and
-		; share prefix dropped.
-		Below := RegExReplace(RegExReplace(Custom, "^\\+", ""), "^([A-Za-z]):", "$1")
-		return Map("from", Custom . "\" . AppDirsFolderName(), "to", Parent . "\" . AppDirsFolderName(),
-				"backup", Backup . "\custom-logs\" . Below . "\" . AppDirsFolderName())
-}
-
 ; Rewrites the paths.toml lines whose value is an old default folder or a
 ; folder below one, reading quoted keys, literal strings and escapes as the
 ; boot TOML reader does. Mirrors rewrite_paths_text of
@@ -586,74 +576,395 @@ LegacyFolderPublishPathsFile(PathsFile, Rules, Report) {
 ; ===============================
 ; ===============================
 
+; The former folder names, newest first, once each: Windows names ignore case,
+; so a second spelling of one name would only find the same folder again.
+; @returns {Array}
+LegacyFolderFormerNames() {
+		Names := []
+		for Name in AppDirsMigrationFormerFolderNames() {
+				Seen := (Name = AppDirsFolderName())
+				for Known in Names
+						Seen := Seen || (Known = Name)
+				if !Seen
+						Names.Push(Name)
+		}
+		return Names
+}
+
+; The Start Menu Programs folder of the profile the migration runs on: the
+; cloner writes its shortcuts below A_Programs, which lies in the roaming
+; AppData. Resolved from the APPDATA variable so a test's private profile
+; never reaches the real Start Menu; a Start Menu redirected out of AppData is
+; used only for the real profile.
+; @returns {String} The folder, or "" when it lies outside the profile.
+LegacyFolderProgramsDir() {
+		Roaming := RTrim(AppFoldersBase("APPDATA"), "\")
+		Real := RTrim(A_AppData, "\")
+		if (SubStr(A_Programs, 1, StrLen(Real) + 1) = Real . "\")
+				return Roaming . SubStr(A_Programs, StrLen(Real) + 1)
+		return (Roaming = Real) ? A_Programs : ""
+}
+
+; Reads every field of one shortcut, as FileCreateShortcut writes them back.
+; @param Path {String} The .lnk.
+; @returns {Map} target, working_directory, arguments, description, icon_file, icon_number, run_state.
+LegacyFolderReadShortcut(Path) {
+		FileGetShortcut(Path, &Target, &Dir, &Arguments, &Description, &IconFile, &IconNumber, &RunState)
+		return Map("target", Target, "working_directory", Dir, "arguments", Arguments, "description", Description,
+				"icon_file", IconFile, "icon_number", IconNumber, "run_state", RunState)
+}
+
+; Writes a shortcut from LegacyFolderReadShortcut's fields, then reads it back
+; so a write the system silently dropped is a refusal.
+; @param Path {String} The new .lnk, known to be free.
+; @param Fields {Map}
+LegacyFolderWriteShortcut(Path, Fields) {
+		FSAdmitWrite(Path)
+		SplitPath(Path, , &Dir)
+		DirCreate(Dir)
+		; A blank icon number or run state is left out: FileCreateShortcut takes a
+		; number there or nothing.
+		FileCreateShortcut(Fields["target"], Path, Fields["working_directory"], Fields["arguments"],
+				Fields["description"], Fields["icon_file"], ,
+				Fields["icon_number"] != "" ? Fields["icon_number"] : unset,
+				Fields["run_state"] != "" ? Fields["run_state"] : unset)
+		Written := LegacyFolderReadShortcut(Path)
+		if (Written["arguments"] != Fields["arguments"] || Written["target"] != Fields["target"])
+				throw OSError(0, -1, "The shortcut " . Path . " did not keep its new command line.")
+}
+
+; Moves the App Cloner clones of one former name into the application's
+; folders (maintainer decision, 2026-12-17): each clone's profile folder moves
+; into the current root under the same relative path, and its Start Menu
+; shortcut, whose command line names that profile, is rewritten to the moved
+; profile in the current Start Menu folder; a shortcut without a profile (a
+; native clone) just moves. A clone whose shortcut cannot be read, moved or
+; rewritten keeps its profile and shortcut where they are and gets a warning
+; row (not a failure: the old clone still works); while any shortcut is
+; unreadable, the profiles no shortcut names stay too, since one may be its.
+; @param Name {String} A former folder name.
+; @param LocalAppData {String} The LocalApplicationData folder.
+; @param Root {String} The application root.
+; @param ProgramsDir {String} The Start Menu Programs folder, "" to leave the shortcuts.
+; @param Report {Map} Receives "moved" and "warnings" rows.
+; @param Ports {Map} Test seam: optional "write_shortcut" (Path, Fields).
+LegacyFolderMigrateClones(Name, LocalAppData, Root, ProgramsDir, Report, Ports := "") {
+		WriteShortcut := (Ports is Map && Ports.Has("write_shortcut")) ? Ports["write_shortcut"] : LegacyFolderWriteShortcut
+		ProfileFolder := AppCloner_LoadFamilies(_SharedDir)["profile_folder"]
+		OldProfiles := LocalAppData . "\" . Name . "\" . ProfileFolder
+		NewProfiles := Root . "\" . ProfileFolder
+		OldMenu := (ProgramsDir != "") ? ProgramsDir . "\" . Name : ""
+		NewMenu := (ProgramsDir != "") ? ProgramsDir . "\" . AppDirsFolderName() : ""
+		Warn(From, To, Detail) => Report["warnings"].Push(Map("from", From, "to", To, "detail", Detail))
+		Blind := false
+		; The profiles of the clones left in place: the sweep below never moves them.
+		KeptIds := Map()
+		KeptIds.CaseSense := false
+		Shortcuts := []
+		if (OldMenu != "" && DirExist(OldMenu)) {
+				loop files OldMenu . "\*.lnk", "F"
+						Shortcuts.Push(A_LoopFileFullPath)
+		}
+		for Shortcut in Shortcuts {
+				SplitPath(Shortcut, &ShortcutName)
+				NewShortcut := NewMenu . "\" . ShortcutName
+				try Fields := LegacyFolderReadShortcut(Shortcut)
+				catch as ReadError {
+						Blind := true
+						Warn(Shortcut, NewShortcut, ReadError.Message)
+						continue
+				}
+				; The clone id is the profile folder its command line names.
+				Id := ""
+				Prefix := OldProfiles . "\"
+				At := InStr(Fields["arguments"], Prefix, false)
+				if (At && RegExMatch(SubStr(Fields["arguments"], At + StrLen(Prefix)), '^[^\\"\x27 ]+', &Match))
+						Id := Match[0]
+				if (FileExist(NewShortcut) != "") {
+						if (Id != "")
+								KeptIds[Id] := true
+						Warn(Shortcut, NewShortcut, "a shortcut of that name already exists")
+						continue
+				}
+				OldProfile := (Id != "") ? OldProfiles . "\" . Id : ""
+				NewProfile := (Id != "") ? NewProfiles . "\" . Id : ""
+				if (Id != "" && DirExist(OldProfile) && DirExist(NewProfile)) {
+						KeptIds[Id] := true
+						Warn(Shortcut, NewShortcut, "the profile " . NewProfile . " already exists")
+						continue
+				}
+				Moved := false
+				try {
+						if (Id != "" && DirExist(OldProfile)) {
+								FSAdmitWrite(OldProfile)
+								DirCreate(NewProfiles)
+								DirMove(OldProfile, NewProfile)
+								Moved := true
+						}
+						Rewritten := Fields.Clone()
+						if (Id != "")
+								Rewritten["arguments"] := StrReplace(Fields["arguments"], OldProfile, NewProfile, false)
+						WriteShortcut.Call(NewShortcut, Rewritten)
+						if !FSDelete(Shortcut)
+								throw Error("the old shortcut " . Shortcut . " could not be deleted")
+				} catch as MoveError {
+						; Back to where the old shortcut names it, which keeps working.
+						if (FileExist(NewShortcut) != "")
+								FSDelete(NewShortcut)
+						if Moved
+								try DirMove(NewProfile, OldProfile)
+						if (Id != "")
+								KeptIds[Id] := true
+						Warn(Shortcut, NewShortcut, MoveError.Message)
+						continue
+				}
+				if Moved
+						Report["moved"].Push(Map("from", OldProfile, "to", NewProfile))
+				Report["moved"].Push(Map("from", Shortcut, "to", NewShortcut))
+		}
+		; The profiles no shortcut names (the clone's shortcut was deleted) move too,
+		; unless an unreadable shortcut may name one of them.
+		if (!Blind && DirExist(OldProfiles)) {
+				Ids := []
+				loop files OldProfiles . "\*", "D"
+						Ids.Push(A_LoopFileName)
+				for Id in Ids
+						if !KeptIds.Has(Id)
+								LegacyFolderMoveEntry(OldProfiles . "\" . Id, NewProfiles . "\" . Id,
+								Root . "\" . AppDirsMigrationBackupFolder() . "\" . Name . "\" . ProfileFolder . "\" . Id, Report)
+		}
+		if DirExist(OldProfiles)
+				LegacyFolderRemoveIfEmpty(OldProfiles, Report)
+		if (OldMenu != "" && DirExist(OldMenu))
+				LegacyFolderRemoveIfEmpty(OldMenu, Report)
+}
+
+; Copies every value and subkey of From into To without replacing a value To
+; already holds (the current key is newer), then checks that every value
+; arrived.
+; @param From {String} Old registry key.
+; @param To {String} New registry key.
+LegacyFolderCopyRegistryKey(From, To) {
+		; A_LoopRegKey spells the root in full (HKEY_CURRENT_USER): the part below
+		; the root is compared, whatever spelling From uses.
+		Below(Key) => SubStr(Key, InStr(Key, "\") + 1)
+		Skip := StrLen(Below(From))
+		RegCreateKey(To)
+		loop reg From, "KR"
+				RegCreateKey(To . SubStr(Below(A_LoopRegKey . "\" . A_LoopRegName), Skip + 1))
+		loop reg From, "VR" {
+				Dest := To . SubStr(Below(A_LoopRegKey), Skip + 1)
+				Present := true
+				try RegRead(Dest, A_LoopRegName)
+				catch
+						Present := false
+				if !Present
+						RegWrite(RegRead(), A_LoopRegType, Dest, A_LoopRegName)
+		}
+		loop reg From, "VR"
+				RegRead(To . SubStr(Below(A_LoopRegKey), Skip + 1), A_LoopRegName)
+}
+
+; Moves the storage key of each former name, newest first, into the
+; application's key (maintainer decision, 2026-12-17): its values are copied
+; without replacing a newer one, checked, then the old key goes, with its
+; application key when nothing else is left in it. A copy or a deletion the
+; system refuses is a failure row, which stops the boot like a refused folder
+; move: the driver would start on an empty store while the user's state sits
+; in the old key.
+; @param Report {Map} Receives "moved", "removed" and "kept" rows.
+; @param Copy {Func} Test seam: Copy(From, To); LegacyFolderCopyRegistryKey by default.
+LegacyFolderMigrateRegistry(Report, Copy := LegacyFolderCopyRegistryKey) {
+		Parent := LEGACY_FOLDER_REGISTRY_PARENT
+		Current := Parent . "\" . AppDirsFolderName() . "\Storage"
+		for Name in LegacyFolderFormerNames() {
+				OldApp := Parent . "\" . Name
+				Old := OldApp . "\Storage"
+				if !Reg_KeyExists(Old)
+						continue
+				FSAdmitWrite(Old)
+				try {
+						Copy.Call(Old, Current)
+						RegDeleteKey(Old)
+				} catch as RegError {
+						Report["kept"].Push(Map("from", Old, "to", Current, "reason", "rename_failed",
+								"detail", RegError.Message))
+						continue
+				}
+				Report["moved"].Push(Map("from", Old, "to", Current))
+				Empty := true
+				loop reg OldApp, "KV"
+						Empty := false
+				if Empty {
+						try {
+								RegDeleteKey(OldApp)
+								Report["removed"].Push(OldApp)
+						}
+				}
+		}
+}
+
+; Warns about the App Cloner clones left in place: a message in the Windows UI
+; language (the configuration may not be read yet) names the first one; every
+; one is logged. Boot goes on: the old clones still work.
+; @param Report {Map} Report from LegacyFolderMigrationRun.
+; @param Show {Func} Test seam: Show(Body); a warning MsgBox by default.
+; @returns {Boolean} True when a warning was shown.
+LegacyFolderMigrationWarnClones(Report, Show := "") {
+		global _I18nLocale, _I18nCacheLoaded
+		if !Report.Has("warnings") || Report["warnings"].Length == 0
+				return false
+		for Row in Report["warnings"]
+				LoggerWarn("Boot", "Kept the App Cloner clone '{1}' where it is: it could not move to '{2}' ({3}).",
+						Row["from"], Row["to"], Row["detail"])
+		First := Report["warnings"][1]
+		SavedLocale := _I18nLocale
+		_I18nLocale := _I18nDetectSystemLocale()
+		_I18nCacheLoaded := false
+		try Body := Format(t("apps.cloner.migration_shortcut_kept"), First["from"], First["to"], First["detail"])
+		finally {
+				_I18nLocale := SavedLocale
+				_I18nCacheLoaded := false
+		}
+		if (Show != "")
+				Show.Call(Body)
+		else
+				Ui_MsgBox(Body, "", "Icon!")
+		return true
+}
+
 ; Runs the migration of the current user and queues its log lines.
 ; @param PathsFile {String} The paths.toml boot is about to read.
 ; @returns {Map} Report with "moved", "kept", "removed" and "paths_file".
 LegacyFolderMigrationRun(PathsFile) {
-		Report := Map("moved", [], "backed_up", [], "kept", [], "removed", [], "restored", [], "paths_file", "absent")
+		Report := Map("moved", [], "backed_up", [], "kept", [], "removed", [], "restored", [], "warnings", [],
+				"paths_file", "absent")
 		Root := RTrim(AppFoldersRoot(), "\")
 		; An old entry whose destination is taken goes to
 		; <root>\<backup folder>\<its path below its environment folder>.
 		Backup := Root . "\" . AppDirsMigrationBackupFolder()
 		LocalAppData := AppFoldersBase("LOCALAPPDATA")
-		LegacyPaths := AppFoldersBase(AppDirsMigrationWindowsLegacyPathsFileBaseEnv()) . "\"
-				. AppDirsMigrationWindowsLegacyPathsFileRelative()
-		LegacyConfig := AppFoldersBase(AppDirsMigrationWindowsLegacyConfigBaseEnv()) . "\"
-				. AppDirsMigrationWindowsLegacyConfigRelative()
-		LegacyLocal := LocalAppData . "\" . AppDirsMigrationWindowsLegacyLocalFolder()
+		RoamingBase := AppFoldersBase(AppDirsMigrationWindowsLegacyPathsFileBaseEnv())
+		ConfigBase := AppFoldersBase(AppDirsMigrationWindowsLegacyConfigBaseEnv())
+		ConfigParent := AppDirsMigrationWindowsLegacyConfigParent()
 		NewConfig := RTrim(AppFoldersDefaultConfigDir(), "\")
-		; A transition the old build left beside its paths.toml is settled in
+		NewLogs := RTrim(LoggerDefaultLogsDir(), "\")
+		SplitPath(AppFoldersPathsFile(), &PathsName)
+		; The Roaming entries back up under their own folder: the LocalAppData
+		; root of the same name may hold a paths.toml too.
+		RoamingBackup := Backup . "\" . AppDirsMigrationWindowsLegacyPathsFileBaseEnv()
+		Names := LegacyFolderFormerNames()
+		; A transition an old build left beside its paths.toml is settled in
 		; place before anything moves: its journal names the old locator and
 		; folders, and once paths.toml left, boot recovery would only look beside
 		; the new one. Quarantine throws, as it does at boot.
-		if (FileExist(LegacyPaths) != "")
-				ConfigTransitionRecoverAtBootOrThrow(LegacyPaths)
-		LegacyFolderMoveEntry(LegacyPaths, AppFoldersPathsFile(),
-				Backup . "\" . AppDirsMigrationWindowsLegacyPathsFileRelative(), Report)
-		LegacyFolderMoveEntry(LegacyConfig, NewConfig, Backup . "\" . AppDirsMigrationWindowsLegacyConfigRelative(), Report)
-		LegacyFolderMergeEntries(LegacyLocal, Root, Backup . "\" . AppDirsMigrationWindowsLegacyLocalFolder(), Report)
-		; The builds before the single folder wrote their pre-logger lines to
-		; bootstrap.log beside that paths.toml; left there, the old folder never
-		; empties. It joins the default logs folder, where bootstrap.log lives
-		; now, after the old logs folder merged in, so it never takes that
-		; folder's place and sends it to the backup.
-		SplitPath(LegacyPaths, , &LegacyPathsDir)
-		SplitPath(AppDirsMigrationWindowsLegacyPathsFileRelative(), , &LegacyPathsRelativeDir)
-		LegacyFolderMoveEntry(LegacyPathsDir . "\" . AppDirsLogBootstrapName(),
-				RTrim(LoggerDefaultLogsDir(), "\") . "\" . AppDirsLogBootstrapName(),
-				Backup . "\" . LegacyPathsRelativeDir . "\" . AppDirsLogBootstrapName(), Report)
-		LegacyFolderRemoveIfEmpty(LegacyPathsDir, Report)
+		for Name in Names {
+				for OldPaths in [LocalAppData . "\" . Name . "\" . PathsName, RoamingBase . "\" . Name . "\" . PathsName] {
+						if (FileExist(OldPaths) != "")
+								ConfigTransitionRecoverAtBootOrThrow(OldPaths)
+				}
+		}
+		Rules := []
+		for Name in Names {
+				OldLocal := LocalAppData . "\" . Name
+				OldConfig := ConfigBase . "\" . ConfigParent . "\" . Name
+				RoamingDir := RoamingBase . "\" . Name
+				; The App Cloner clones of this name first: each clone's shortcut names
+				; its profile, so they move together and the shortcut is rewritten
+				; (a clone that cannot follow stays, with a warning). Then the newest
+				; place of this name: the LocalAppData root, without the profiles a
+				; kept clone still uses.
+				LegacyFolderMigrateClones(Name, LocalAppData, Root, LegacyFolderProgramsDir(), Report)
+				if DirExist(OldLocal)
+						LegacyFolderMergeEntries(OldLocal, Root, Backup . "\" . Name, Report,
+								[AppCloner_LoadFamilies(_SharedDir)["profile_folder"]])
+				; The first builds' Roaming paths.toml, and the bootstrap.log they
+				; wrote beside it: it joins the default logs folder after the old logs
+				; merged, so it never takes that folder's place.
+				LegacyFolderMoveEntry(RoamingDir . "\" . PathsName, AppFoldersPathsFile(),
+						RoamingBackup . "\" . Name . "\" . PathsName, Report)
+				LegacyFolderMoveEntry(RoamingDir . "\" . AppDirsLogBootstrapName(),
+						NewLogs . "\" . AppDirsLogBootstrapName(),
+						RoamingBackup . "\" . Name . "\" . AppDirsLogBootstrapName(), Report)
+				LegacyFolderRemoveIfEmpty(RoamingDir, Report)
+				LegacyFolderMoveEntry(OldConfig, NewConfig, Backup . "\" . ConfigParent . "\" . Name, Report)
+				; The configuration folder moves in one rename, so a locator that
+				; cannot follow it gets it back; the logs folder only follows. A
+				; folder chosen below the old root follows the root.
+				Rules.Push(Map("key", "ConfigDirPath", "old", [OldConfig], "new", NewConfig, "source", OldConfig,
+						"restorable", true))
+				Rules.Push(Map("key", "ConfigDirPath", "old", [OldLocal . "\config"], "new", NewConfig,
+						"source", OldLocal . "\config", "restorable", true))
+				Rules.Push(Map("key", "ConfigDirPath", "old", [OldLocal], "new", Root))
+				Rules.Push(Map("key", AppDirsLogsOverrideKey(), "old", [OldLocal . "\logs"], "new", NewLogs,
+						"source", OldLocal . "\logs"))
+		}
 		; A rename keeps the runtime folder's protected ACL and file identity, which
 		; its root-owner.json receipt records; the second old folder, when the first
 		; one already moved, goes to the backup.
 		for LegacyOllama in AppDirsMigrationWindowsLegacyOllamaFolders()
 				LegacyFolderMoveEntry(LocalAppData . "\" . LegacyOllama, AppFoldersManagedOllamaRoot(),
 						Backup . "\" . LegacyOllama, Report)
-		; The configuration folder moves in one rename, so a locator that cannot
-		; follow it gets it back; the logs folder only follows.
-		Rules := [
-				Map("key", "ConfigDirPath", "old", [LegacyConfig], "new", NewConfig, "source", LegacyConfig,
-						"restorable", true),
-				Map("key", AppDirsLogsOverrideKey(), "old", [LegacyLocal . "\logs"], "new", RTrim(LoggerDefaultLogsDir(), "\"),
-						"source", LegacyLocal . "\logs")
-		]
-		; A custom logs folder named like the old application folder is renamed
-		; after the new one, as on macOS and Linux (the shared « renamed » rule).
-		Custom := ""
-		if FileExist(PathsFile) {
-				try Custom := LegacyFolderCustomLegacyLogs(
-						LegacyFolderPathsValue(FSReadStrict(PathsFile), AppDirsLogsOverrideKey()), LegacyLocal)
-		}
-		if (Custom != "") {
-				Step := LegacyFolderCustomLogsStep(Custom, Backup)
-				LegacyFolderMergeEntries(Step["from"], Step["to"], Step["backup"], Report)
-				Rules.Push(Map("key", AppDirsLogsOverrideKey(), "old", [],
-						"renamed", Map("from", AppDirsMigrationWindowsLegacyLocalFolder(), "to", AppDirsFolderName()),
-						"source", Step["from"]))
-		}
+		; The registry store of each former name, before anything reads storage.
+		LegacyFolderMigrateRegistry(Report)
 		LegacyFolderPublishPathsFile(PathsFile, Rules, Report)
 		LegacyFolderLogReport(Report)
 		return Report
+}
+
+; The kept rows of a report whose move the system refused (the Windows twin of
+; failures() in _shared/settings/engine/migration/legacy_folder_migration_core.lua):
+; the old entry still holds the user's data, so boot must not start on the new,
+; empty folder. A taken backup slot or an emptied folder left behind keeps no
+; data away and stays a warning.
+; @param Report {Map} Report from LegacyFolderMigrationRun.
+; @returns {Array} The kept rows that stop the boot.
+LegacyFolderMigrationFailures(Report) {
+		static Refused := Map("rename_failed", true, "parent_unavailable", true, "list_failed", true,
+				"restore_failed", true, "refused", true)
+		Failures := []
+		for Row in Report["kept"] {
+				if Refused.Has(Row["reason"])
+						Failures.Push(Row)
+		}
+		return Failures
+}
+
+; Stops the boot when a move was refused: a blocking message in the user's
+; language names the first refused move (every refusal is already logged), then
+; the process exits; the next start retries. The configuration that names the
+; user's language may be one of the folders that did not move, so the message
+; uses the Windows UI language, which the catalogues load lazily (t()).
+; @param Report {Map} Report from LegacyFolderMigrationRun.
+; @param Show {Func} Test seam: Show(Title, Body); a blocking MsgBox and ExitApp by default.
+; @returns {Boolean} True when the boot must stop.
+LegacyFolderMigrationStopOnFailure(Report, Show := "") {
+		global _I18nLocale, _I18nCacheLoaded
+		Failures := LegacyFolderMigrationFailures(Report)
+		if (Failures.Length == 0)
+				return false
+		First := Failures[1]
+		SavedLocale := _I18nLocale
+		_I18nLocale := _I18nDetectSystemLocale()
+		_I18nCacheLoaded := false
+		try {
+				Title := t("launcher.fatal.title")
+				Body := Format(t("startup.folder_migration_failed"), First["from"], First["to"],
+						First.Has("detail") ? First["detail"] : First["reason"])
+		} finally {
+				; The boot exits below; a caller that goes on keeps its own locale.
+				_I18nLocale := SavedLocale
+				_I18nCacheLoaded := false
+		}
+		LoggerError("Boot", "Boot stopped: '{1}' could not be moved to '{2}'; the next start retries.",
+				First["from"], First["to"])
+		if (Show != "") {
+				Show.Call(Title, Body)
+				return true
+		}
+		; The shared caption owner names the application; the fatal title leads the body.
+		Ui_MsgBox(Title . "`n`n" . Body, "", "Iconx")
+		ExitApp(1)
 }
 
 ; Logs a migration report; before LoggerInit the lines are queued.
@@ -667,7 +978,9 @@ LegacyFolderLogReport(Report) {
 		; The reason phrases of KEPT_REASONS in _shared/settings/engine/migration/legacy_folder_migration_core.lua.
 		Reasons := Map("backup_exists", "a backup already exists", "list_failed", "its folder could not be listed",
 				"remove_failed", "its emptied folder could not be removed",
-				"restore_failed", "it could not be moved back to the folder paths.toml names")
+				"restore_failed", "it could not be moved back to the folder paths.toml names",
+			"rename_failed", "the system refused the move", "parent_unavailable", "its new parent folder could not be created",
+			"refused", "the setting naming it could not be stored")
 		for Row in Report["kept"]
 				LoggerWarn("Boot", "Kept legacy folder entry '{1}': {2} at '{3}' ({4}).", Row["from"],
 						Reasons.Has(Row["reason"]) ? Reasons[Row["reason"]] : "it could not be moved",

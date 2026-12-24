@@ -29,10 +29,10 @@ local function passwd_name()
 		typedef unsigned int ergopti_uid_t;
 		struct ergopti_passwd_head { char *pw_name; };
 		ergopti_uid_t geteuid(void);
-		struct ergopti_passwd_head *getpwuid(ergopti_uid_t uid);
+		struct ergopti_passwd_head *ergopti_account_getpwuid(ergopti_uid_t uid) __asm__("getpwuid");
 	]])
 	local ok, name = pcall(function()
-		local entry = ffi.C.getpwuid(ffi.C.geteuid())
+		local entry = ffi.C.ergopti_account_getpwuid(ffi.C.geteuid())
 		if entry == nil or entry.pw_name == nil then return nil end
 		return ffi.string(entry.pw_name)
 	end)

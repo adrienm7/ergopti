@@ -11,7 +11,7 @@
 --- template/counters.lua).
 ---
 --- FEATURES & RATIONALE:
---- 1. Order of events (docs/design/hotstring-templates.md): no destination
+--- 1. Order of events (packages/features/hotstrings/docs/hotstring-templates.md): no destination
 ---    (a secure or password field, or an unknown one) refuses before any
 ---    provider is called; a refusal of the prefetch or of the render leaves the
 ---    trigger as typed, logs ONE warning with the reason and the variable name
@@ -24,17 +24,25 @@
 --- 3. Counters are committed after the last operation, never before.
 --- 4. A newer expansion, or the daemon stopping, cancels the pending rest of an
 ---    older template (a `wait` in progress).
---- 5. Values are never logged: a variable name, a reason or a length only.
+--- 5. An entry with several results in random mode draws one before anything is
+---    read, and remembers it once it was typed.
+--- 6. A choice (the list at the caret, or the palette on a category) returns at once:
+---    the trigger stays on screen and is erased only when the chosen text is typed.
+--- 7. Values are never logged: a variable name, a reason or a length only.
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.shim")
 local Timings = require("core.timing.engine.timings")
 local Paths = require("core.fs.engine.paths")
 local Template = require("hotstrings.engine.template")
+local Results = require("hotstrings.engine.template.results")
+local Draws = require("hotstrings.engine.template.draws")
 local TemplateEntry = require("hotstrings.engine.template.entry")
 local Providers = require("hotstrings.engine.template.providers")
 local Counters = require("hotstrings.engine.template.counters")
 local Executor = require("hotstrings.engine.template.executor")
+local OsRandom = require("core.crypto.engine.os_random")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local M = {}
 
@@ -45,34 +53,14 @@ local LOG = "hotstrings.engine.template.runner"
 local _generation = 0
 local _pending_timers = {}
 
---- Fills 16 random bytes from the kernel.
---- @return string bytes
-local function random_bytes(count)
-	local handle = assert(io.open("/dev/urandom", "rb"), "no random source")
-	local bytes = handle:read(count)
-	handle:close()
-	assert(bytes and #bytes == count, "the random source returned too little")
-	return bytes
-end
-
 --- A version 4 UUID in its canonical text form.
 --- @return string
 local function uuid_v4()
-	local bytes = { random_bytes(16):byte(1, 16) }
+	local bytes = { assert(OsRandom.bytes(16), "no random source"):byte(1, 16) }
 	bytes[7] = bytes[7] % 16 + 0x40
 	bytes[9] = bytes[9] % 64 + 0x80
 	return (string.format(string.rep("%02x", 16), unpack(bytes)):gsub("^(........)(....)(....)(....)(.+)$",
 		"%1-%2-%3-%4-%5"))
-end
-
---- A random integer in [min, max], inclusive.
---- @param min integer
---- @param max integer
---- @return integer
-local function random_integer(min, max)
-	local value = 0
-	for _, byte in ipairs({ random_bytes(6):byte(1, 6) }) do value = value * 256 + byte end
-	return min + value % (max - min + 1)
 end
 
 --- The translated notice of a refusal.
@@ -104,7 +92,7 @@ local function default_sink()
 				Logger.warn(LOG, "canberra-gtk-play is unavailable — a template beep is skipped.")
 				return false
 			end
-			return Shell.run("canberra-gtk-play -i bell >/dev/null 2>&1 &") == true
+			return Shell.run(SystemCommands.path("canberra-gtk-play") .. " -i bell >/dev/null 2>&1 &") == true
 		end,
 		open = function(url)
 			local Shell = require("core.process.adapters.shell_runner")
@@ -112,7 +100,7 @@ local function default_sink()
 				Logger.error(LOG, "xdg-open is unavailable — a template address cannot be opened.")
 				return false
 			end
-			return Shell.run("xdg-open " .. Shell.quote(url) .. " >/dev/null 2>&1 &") == true
+			return Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(url) .. " >/dev/null 2>&1 &") == true
 		end,
 		workflow = function(id)
 			local ok, reason = require("shortcuts.engine.workflows").run({ id = id })
@@ -152,15 +140,132 @@ local function refuse(reason, name, notify)
 	return { ok = false, refused = true, reason = reason, name = name }
 end
 
+--- The values, the clock and the generators a template is rendered with.
+--- @param run table The fired expansion (see `M.fire`).
+--- @param requirements table From the engine: what the template, or its preview, reads.
+--- @return table env
+local function env_of(run, requirements)
+	local deps = run.deps
+	local counters_path = run.counters_path
+	local clock = deps.clock or { time = os.time, date = os.date }
+	local values = (deps.providers or Providers).fetch(requirements, {
+		limits = run.engine.limits,
+		deadline_ms = deps.deadline_ms or Timings.ms("hotstrings", "template_prefetch_deadline_ms"),
+		now_ms = deps.now_ms or function() return require("core.logger.engine.monotonic").now_ms() end,
+		deps = deps.provider_sources,
+	})
+	local moment = clock.date("*t", clock.time())
+	return {
+		os = "linux",
+		now = { year = moment.year, month = moment.month, day = moment.day, hour = moment.hour,
+			min = moment.min, sec = moment.sec },
+		timestamp = clock.time(),
+		lang = (deps.language or require("core.i18n.engine.locale").current_locale)(),
+		provider = Template.values_provider(values),
+		uuid = deps.uuid or uuid_v4,
+		random = run.random,
+		secure_random = deps.secure_random or OsRandom.integer,
+		counter = function(name) return Counters.next_value(counters_path, name) end,
+	}
+end
+
+--- Erases the trigger and runs a rendered operation list.
+--- @param run table The fired expansion.
+--- @param rendered table { ops, commits }.
+--- @param mark_typed function Called once the text landed.
+--- @return table outcome As `M.fire`.
+local function type_out(run, rendered, mark_typed)
+	-- One expansion at a time: an older template still waiting is abandoned.
+	M.cancel_all()
+	local generation = _generation
+	Logger.trace(LOG, "Running a template of %d operation(s)…", #rendered.ops)
+	local outcome = Executor.run(rendered.ops, {
+		backspace_count = run.result.backspace_count,
+		terminator = run.result.replay_terminator,
+		publication = run.destination,
+		sink = run.deps.sink or default_sink(),
+		cancelled = function() return generation ~= _generation end,
+		on_finished = function(ok, reason)
+			if not ok then
+				Logger.error(LOG, "The template stopped before its end (%s); no counter was committed.", tostring(reason))
+				return
+			end
+			Counters.commit(run.counters_path, rendered.commits)
+			Logger.done(LOG, "Running a template of %d operation(s) done.", #rendered.ops)
+		end,
+	})
+	if not outcome.ok then return { ok = false, error = outcome.error } end
+	mark_typed()
+	return { ok = true }
+end
+
+--- Renders one template and types it.
+local function expand(run, compiled, mark_typed)
+	local rendered = run.engine.render(compiled, env_of(run, run.engine.requirements(compiled)))
+	if not rendered.ok then return refuse(rendered.reason, rendered.name, run.notify) end
+	return type_out(run, rendered, mark_typed)
+end
+
+--- Nothing to remember: the user picked the text.
+local function picked() end
+
+--- Waits for the user's choice in a window: the trigger stays as typed until then.
+--- @param run table The fired expansion.
+--- @param open function (chosen) -> boolean Opens the window; `chosen(outcome)` hears
+---   how the late output went.
+--- @return table outcome
+local function wait_for(run, open)
+	local opened = open(function(outcome)
+		if outcome.ok and run.deps.landed then run.deps.landed() end
+	end)
+	-- The window manager has already said why a window could not open.
+	if not opened then Logger.warn(LOG, "A template hotstring was not expanded: its list could not open.") end
+	return { ok = false, refused = true, reason = opened and "pending" or "cancelled" }
+end
+
+--- Shows the results of an entry in a list at the caret and types the one chosen.
+local function choose(run, compiled)
+	local lines = Draws.lines(run.engine, compiled, function(result)
+		return env_of(run, run.engine.preview_requirements(result))
+	end)
+	return wait_for(run, function(settled)
+		return run.deps.palette().choose({
+			lines = lines, place = run.deps.place,
+			chosen = function(index) settled(expand(run, compiled.results[index], picked)) end,
+		})
+	end)
+end
+
+--- Types a hotstring of a category: one drawn, or the one picked in the palette.
+local function draw(run, compiled)
+	local palette = run.deps.palette()
+	local entries, records = palette.catalogue()
+	local rows = Draws.matching(entries, records, compiled.draw.category)
+	if #rows == 0 then return refuse(Draws.EMPTY, compiled.draw.category, run.notify) end
+	local vocabulary = (run.deps.vocabulary or require("shortcuts.engine.manager").send_vocabulary)()
+	if compiled.draw.from == "random" then
+		local row, typed = Draws.take(compiled, rows, run.random)
+		return type_out(run, Draws.rendered(records[row.id], vocabulary), typed)
+	end
+	return wait_for(run, function(settled)
+		return palette.open({
+			catalogue = { entries = rows, records = records },
+			chosen = function(record) settled(type_out(run, Draws.rendered(record, vocabulary), picked)) end,
+		})
+	end)
+end
+
 --- Runs a fired template hotstring.
 --- @param result table The matcher's result (template, backspace_count, replay_terminator).
 --- @param destination table|nil The admitted destination of the expansion (nil: a secure
 ---   or unknown field).
---- @param deps table|nil Test seams { engine, sink, providers, now_ms, clock, counters_path,
----   random, uuid, notify, deadline_ms }.
+--- @param deps table|nil { palette = function () -> the window of the choices
+---   (hotstrings/ui/hotstring_palette.lua), place = where the list opens, landed = function called when a text chosen
+---   later was typed } and the test seams { engine, sink, providers, now_ms, clock,
+---   counters_path, random, secure_random, uuid, language, notify, deadline_ms, vocabulary }.
 --- @return table outcome { ok = true } when the first output segment landed,
----   { ok = false, refused = true, reason, name } when nothing was typed,
----   { ok = false, error } when the output failed.
+---   { ok = false, refused = true, reason, name } when nothing was typed (`pending`: the
+---   user is choosing), { ok = false, error } when the output failed.
 function M.fire(result, destination, deps)
 	deps = deps or {}
 	assert(type(result) == "table" and result.template, "fire needs a template result")
@@ -170,54 +275,16 @@ function M.fire(result, destination, deps)
 	end
 	if destination == nil then return refuse(Template.PROVIDER_REFUSALS.secure_field, nil, notify) end
 
-	local engine = deps.engine or TemplateEntry.shared_engine(Paths.shared)
-	local requirements = engine.requirements(result.template)
-	local counters_path = deps.counters_path or require("settings.engine.paths").config(Counters.FILE_NAME)
-	local clock = deps.clock or { time = os.time, date = os.date }
-	local now_ms = deps.now_ms or function() return require("core.logger.engine.monotonic").now_ms() end
-
-	local values = (deps.providers or Providers).fetch(requirements, {
-		limits = engine.limits,
-		deadline_ms = deps.deadline_ms or Timings.ms("hotstrings", "template_prefetch_deadline_ms"),
-		now_ms = now_ms,
-		deps = deps.provider_sources,
-	})
-	local moment = clock.date("*t", clock.time())
-	local env = {
-		os = "linux",
-		now = { year = moment.year, month = moment.month, day = moment.day, hour = moment.hour,
-			min = moment.min, sec = moment.sec },
-		timestamp = clock.time(),
-		provider = Template.values_provider(values),
-		uuid = deps.uuid or uuid_v4,
-		random = deps.random or random_integer,
-		counter = function(name) return Counters.next_value(counters_path, name) end,
+	local run = {
+		result = result, destination = destination, deps = deps, notify = notify,
+		engine = deps.engine or TemplateEntry.shared_engine(Paths.shared),
+		random = deps.random or OsRandom.integer,
+		counters_path = deps.counters_path or require("settings.engine.paths").config(Counters.FILE_NAME),
 	}
-	local rendered = engine.render(result.template, env)
-	if not rendered.ok then return refuse(rendered.reason, rendered.name, notify) end
-
-	-- One expansion at a time: an older template still waiting is abandoned.
-	M.cancel_all()
-	local generation = _generation
-	Logger.trace(LOG, "Running a template of %d operation(s)…", #rendered.ops)
-	local sink = deps.sink or default_sink()
-	local outcome = Executor.run(rendered.ops, {
-		backspace_count = result.backspace_count,
-		terminator = result.replay_terminator,
-		publication = destination,
-		sink = sink,
-		cancelled = function() return generation ~= _generation end,
-		on_finished = function(ok, reason)
-			if not ok then
-				Logger.error(LOG, "The template stopped before its end (%s); no counter was committed.", tostring(reason))
-				return
-			end
-			Counters.commit(counters_path, rendered.commits)
-			Logger.done(LOG, "Running a template of %d operation(s) done.", #rendered.ops)
-		end,
-	})
-	if not outcome.ok then return { ok = false, error = outcome.error } end
-	return { ok = true }
+	local compiled = result.template
+	if compiled.pick == Results.CHOOSE then return choose(run, compiled) end
+	if compiled.draw then return draw(run, compiled) end
+	return expand(run, Results.take(compiled, run.random))
 end
 
 return M

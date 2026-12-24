@@ -11,7 +11,7 @@
 --- "scratch_test_dir is gitignored and absent in CI", and other tests (such as
 --- test_jsonl_survives_sqlite_open_failure.lua) write into it on that basis.
 --- The repository .gitignore listed
---- static/ergopti_plus/scratch/ and .scratch/ but never the test scratch path, so
+--- apps/ergoptia/scratch/ and .scratch/ but never the test scratch path, so
 --- the assumption was false: test_jsonl_survives_sqlite_open_failure creates a
 --- by_device/<uuid>/ tree and removes only its log file, leaving data.sql,
 --- device.json and device.json.tmp behind. Running the suite therefore dirtied the
@@ -25,7 +25,7 @@
 local helpers = require("tests.helpers")
 
 -- Path the guard requires an ignore entry for, relative to the repository root.
-local SCRATCH_PATH = "static/ergopti_plus/macos/tests/scratch_test_dir/"
+local SCRATCH_PATH = "apps/ergoptia/src/macos/tests/scratch_test_dir/"
 
 
 
@@ -41,7 +41,7 @@ helpers.describe("the macOS test scratch directory is gitignored", function()
 	helpers.it(".gitignore covers tests/scratch_test_dir so a test run leaves the tree clean", function()
 		-- Walk up from the driver root to the repository root that owns .gitignore.
 		local driver_root = helpers.driver_root()
-		local repo_root   = driver_root:gsub("[/\\]?static[/\\]ergopti_plus[/\\]macos[/\\]?$", "")
+		local repo_root   = require("core.text.engine.repo_root").above(driver_root, "ergoptia.macos")
 
 		local path = repo_root .. "/.gitignore"
 		local fh   = io.open(path, "r")

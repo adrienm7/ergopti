@@ -64,12 +64,17 @@ _WPMZ_ChildSource(Canon, Recovery := false) {
 	if Recovery {
 		for Symbol in ["_WPMWidget_DiscardSurface", "_WPMWidget_RebuildSurface", "_WPMWidget_ApplySurfaceGeometry",
 			"WPMWidget_ShowPos", "WPMWidget_ResolveGraphColor", "WPMWidget_BuildCompact", "WPMWidget_BuildGraph",
-			"_WPMWidget_ApplyRoundedRegion", "WPMWidget_DragStart", "WPMWidget_DragEnd", "WPMWidget_Close"]
+			"_WPMWidget_NewOverlayGui", "_WPMWidget_ApplyRoundedRegion", "WPMWidget_DragStart", "WPMWidget_DragEnd",
+			"WPMWidget_Close"]
 			Symbols.Push(Symbol)
 		WindowOwner := _DriverProductionFileForSymbol("WMHandleOwnedByThisProcess", _DriverDir)
 		AssertTrue(WindowOwner != "", "The real native window ownership adapter must resolve")
 		Code .= "#Include " . WindowOwner . "`n"
+		; The builders title their windows with the generated product name.
+		Code .= "#Include " . _DriverDir . "\_generated\identifiers.ahk`n"
 		Code .= _WPMZ_DeltaSource(_DriverSymbolFileSource("_WPMWidget_Need"), "_WPMWidget_IsAutoPosition") . "`n"
+		; Every builder and geometry length goes through the widget's size factor.
+		Code .= _WPMZ_DeltaSource(_DriverSymbolFileSource("WPMWidget_Px"), "WPMWidget_Px") . "`n"
 	}
 	for Symbol in Symbols {
 		Body := Symbol == "_WPMWidget_TickDelta" ? _WPMZ_DeltaSource(Source) : _DriverFuncBody(Symbol)
@@ -206,7 +211,7 @@ _WPMZ_Case(Mode, Recovery := false) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _WPMZ_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private WPM child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

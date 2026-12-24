@@ -65,7 +65,7 @@ KS_IsUp(KeyName) {
 ; The native press ledger, bound once the owner's DLL has started; 0 before. It
 ; answers what AutoHotkey cannot see: a press the owner captured or consumed, or
 ; replayed with its marker, never reaches the physical state (see the "Native
-; press ledger" section of docs/design/windows-input-hooks.md).
+; press ledger" section of {ergoptia.docs}/design/windows-input-hooks.md).
 ; @param Bind {Func} Optional: replaces the query, taking a scan code and giving
 ;        an object with flags and sequence.
 ; @return {Func|Integer} The query, or 0 while no owner has started.
@@ -180,28 +180,68 @@ KS_RealPressState(KeyName) {
 ; How often a wait for a press only the ledger holds looks at it.
 global KS_WAIT_RELEASED_POLL_MS := 10
 
+; Whether Windows holds a key that AutoHotkey never saw physically down and
+; that the driver does not hold itself: a press another program injected and
+; the driver passed through. A remapper does this (PowerToys or an OEM tool
+; turning the Copilot key, Win+Shift+F23, into Ctrl): AutoHotkey counts
+; injected input as never physical (hook.cpp KeybdEventIsPhysical), while the
+; system holds the key until the remapper's release. A tap-hold's own
+; synthetic hold of the same key (_TH_SyntheticHeldKeys) is no such press, or
+; a physical press released before its thread ran would wait for that hold.
+; @param KeyName {String} Platform key identifier.
+; @return {Boolean}
+KS_ForeignPressHeld(KeyName) {
+	global _TH_SyntheticHeldKeys
+	try {
+		if GetKeyState(KeyName, "P")
+			return false
+		Vk := GetKeyVK(KeyName)
+		if !(Vk > 0) || !(DllCall("GetAsyncKeyState", "Int", Vk, "Short") & 0x8000)
+			return false
+		if IsSet(_TH_SyntheticHeldKeys) && (_TH_SyntheticHeldKeys is Map) {
+			for Name in _TH_SyntheticHeldKeys {
+				if (GetKeyVK(Name) == Vk)
+					return false
+			}
+		}
+		return true
+	} catch {
+		return false
+	}
+}
+
 ; Waits for a key to come up, for a bounded time. AutoHotkey's KeyWait answers at once
-; for a press replayed after a terminal expansion (its physical state never had it),
-; which made every such press a tap. Such a press is watched in the ledger instead,
-; whose release comes with the replay or from a reset (Ctrl+Alt+Del, a desktop switch).
-; Any other press is exactly a KeyWait, so its duration does not change. The bound
-; stands either way: a release nobody sees costs the timeout, never a stuck key.
+; for a press it never saw physically, which made every such press a zero-length
+; bounce and dropped its tap. Two such presses are watched elsewhere: one replayed
+; after a terminal expansion in the ledger, whose release comes with the replay or
+; from a reset (Ctrl+Alt+Del, a desktop switch), and one another program injected
+; in the system's key state (KS_ForeignPressHeld): a Copilot key remapped to Ctrl
+; kept its Ctrl hold but never tapped (field report, 2026-12-15). Any other press
+; is exactly a KeyWait, so its duration does not change. The bound stands either
+; way: a release nobody sees costs the timeout, never a stuck key.
 ; @param KeyName {String} Platform key identifier.
 ; @param TimeoutSec {Number} The longest wait, in seconds.
-; @param Ports {Map} Test seams: "key_wait"(Options), "tick"(), "sleep"(Ms).
+; @param Ports {Map} Test seams: "key_wait"(Options), "tick"(), "sleep"(Ms), and
+;        optionally "foreign_held"(KeyName) for KS_ForeignPressHeld.
 ; @return {Boolean} True when the key came up, false at the timeout.
 KS_WaitReleased(KeyName, TimeoutSec, Ports := 0) {
 	global KS_NATIVE_KEY_HIDDEN, KS_WAIT_RELEASED_POLL_MS
 	Press := _KS_NativeKeyPress(KeyName)
-	if !(Press && (Press.flags & KS_NATIVE_KEY_HIDDEN)) {
-		if (Ports is Map)
-			return Ports["key_wait"].Call("T" . TimeoutSec)
-		return KeyWait(KeyName, "T" . TimeoutSec)
+	if (Press && (Press.flags & KS_NATIVE_KEY_HIDDEN)) {
+		Held := KS_IsHeld
+	} else {
+		Foreign := (Ports is Map) && Ports.Has("foreign_held") ? Ports["foreign_held"] : KS_ForeignPressHeld
+		if !Foreign.Call(KeyName) {
+			if (Ports is Map)
+				return Ports["key_wait"].Call("T" . TimeoutSec)
+			return KeyWait(KeyName, "T" . TimeoutSec)
+		}
+		Held := Foreign
 	}
 	Tick := (Ports is Map) ? Ports["tick"] : () => A_TickCount
 	Wait := (Ports is Map) ? Ports["sleep"] : Sleep
 	Start := Tick.Call()
-	while KS_IsHeld(KeyName) {
+	while Held.Call(KeyName) {
 		if (Tick.Call() - Start >= TimeoutSec * 1000)
 			return false
 		Wait.Call(KS_WAIT_RELEASED_POLL_MS)
@@ -238,9 +278,18 @@ KS_CapsLockToggleState() {
 ; hooks are installed, so a deferred output can distinguish the physical event
 ; which authorized it from any later user action without observing SendInput.
 ; This is Windows-local state, not part of the cross-platform KeyState port.
+; Both values read the same clock: a tick between the two reads moved the epoch
+; back, and the caller took it for a new key. They are read again until none does.
+; @param TickFn {Func|0} Test seam for A_TickCount.
+; @param IdleFn {Func|0} Test seam for A_TimeIdlePhysical.
 ; @return {Integer} Unsigned 32-bit A_TickCount epoch.
-KS_GetPhysicalInputEpoch() {
-	return (A_TickCount - A_TimeIdlePhysical) & 0xFFFFFFFF
+KS_GetPhysicalInputEpoch(TickFn := 0, IdleFn := 0) {
+	Loop {
+		Tick := TickFn ? TickFn.Call() : A_TickCount
+		Idle := IdleFn ? IdleFn.Call() : A_TimeIdlePhysical
+		if (TickFn ? TickFn.Call() : A_TickCount) == Tick
+			return (Tick - Idle) & 0xFFFFFFFF
+	}
 }
 
 ; Monotonic user-intent generation advanced by HookDispatcher before it fans out

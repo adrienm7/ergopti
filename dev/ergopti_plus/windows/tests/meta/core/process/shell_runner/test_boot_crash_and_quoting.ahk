@@ -136,29 +136,20 @@ Test("shell_runner: synchronous capture owns an exclusive directory (AHK-901)",
 ; ======================================================================
 ; ======================================================================
 
+; A backtick-quote escape is a no-op inside a single-quoted AHK v2 literal (the
+; backtick is discarded), so Arg was never actually escaped. Doubling the quote
+; is the form both cmd.exe and Run()'s ShellExecute-based launch honour, and a
+; final backslash run is doubled so it cannot escape the closing quote.
 _TSRBC_SpawnDoublesQuotes() {
-	for Name in ["ShellRunner_ValidateSpawnArgs"] {
-		Caller := _DriverFuncBody(Name)
-		Assert(Caller != "", Name . " must exist")
-		AssertContains(Caller, "_SR_QuoteArgument(Arg)",
-			Name . " must route argument escaping through the shared helper")
-	}
-	Body := _DriverFuncBody("_SR_QuoteArgument")
-	Assert(Body != "", "the shared argument quoting helper must exist")
-
-	; The bug: a backtick-quote escape is a no-op inside a single-quoted AHK v2
-	; string literal (the backtick is discarded), so Arg was never actually escaped.
-	BuggyNeedle := "StrReplace(Arg, '" . Chr(34) . "', '" . Chr(96) . Chr(34) . "')"
-	Assert(InStr(Body, BuggyNeedle) == 0,
-		"ShellRunner_Spawn must not escape a literal quote in Arg with a backtick-quote "
-		. "— it is a no-op inside a single-quoted AHK v2 literal (shell-runner-quote-escape)")
-
-	; The fix: doubling the quote is the form both cmd.exe and Run()'s
-	; ShellExecute-based launch actually honour.
-	FixedNeedle := "StrReplace(Arg, '" . Chr(34) . "', '" . Chr(34) . Chr(34) . "')"
-	Assert(InStr(Body, FixedNeedle) > 0,
-		"ShellRunner_Spawn must escape a literal quote in Arg by DOUBLING it "
-		. "(shell-runner-quote-escape)")
+	Q := Chr(34)
+	AssertEqual(Q . "say " . Q . Q . "hi" . Q . Q . Q, _SR_QuoteArgument("say " . Q . "hi" . Q),
+		"a literal quote in Arg is escaped by DOUBLING it (shell-runner-quote-escape)")
+	AssertEqual(Q . "C:\dir\\" . Q, _SR_QuoteArgument("C:\dir\"),
+		"a final backslash is doubled so it cannot escape the closing quote")
+	Checked := ShellRunner_ValidateSpawnArgs("C:\tool.exe", ["a" . Q . "b", "plain"])
+	AssertEqual("", Checked["error"], "string arguments are admissible")
+	AssertEqual(Q . "C:\tool.exe" . Q . " " . Q . "a" . Q . Q . "b" . Q . " " . Q . "plain" . Q,
+		Checked["inner_cmd"], "the spawn boundary quotes every argument through the shared helper")
 }
 Test("shell_runner: ShellRunner_Spawn escapes Arg quotes by doubling, not backtick (shell-runner-quote-escape)",
 	_TSRBC_SpawnDoublesQuotes)

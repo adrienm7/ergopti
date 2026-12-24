@@ -22,8 +22,8 @@ end
 --- @return string script Program retaining the production filesystem checks.
 function M.observe(script, dir)
 	local quote = require("core.text.engine.utils").shell_quote
-	local executable = dir .. "/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
-	assert(os.execute("mkdir -p " .. quote(dir .. "/ErgoptiPlus.app/Contents/MacOS")))
+	local executable = dir .. "/Ergoptia.app/Contents/MacOS/Ergoptia"
+	assert(os.execute("mkdir -p " .. quote(dir .. "/Ergoptia.app/Contents/MacOS")))
 	local launcher = assert(io.open(executable, "wb"))
 	assert(launcher:write("#!/bin/sh\nexec " .. M.command() .. ' "$@"\n'))
 	assert(launcher:close())

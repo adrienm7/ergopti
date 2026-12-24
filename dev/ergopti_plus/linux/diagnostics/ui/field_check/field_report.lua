@@ -21,7 +21,13 @@
 ---    the run goes on asks first (field report 2026-12-09, macOS: one key on
 ---    the focused Close button cancelled the run silently).
 --- 4. The page sends action names only. Copy puts the complete report on the
----    clipboard; « Create a GitHub issue » goes through the diagnostics runner
+---    clipboard, the text saved as report.txt beside report.json, the run's
+---    aggregate (_shared/diagnostics/engine/field_check/field_report.lua
+---    save_run). « Show in the file manager » opens the results folder: Linux
+---    has no portable request to select a file (xdg-open opens a folder, and
+---    org.freedesktop.FileManager1.ShowItems is not served by every file
+---    manager), so the folder opens with report.json among its files, which
+---    the window names. « Create a GitHub issue » goes through the diagnostics runner
 ---    (diagnostics/ui/healthcheck/report.lua report_field_run): the bug form
 ---    carries the evidence line, the clipboard the redacted report.
 --- 5. Without a window (no WebKitGTK, no display) the run never goes on
@@ -133,13 +139,14 @@ local function init_message(run)
 	return { type = "init", steps = steps, not_run = not_run, open_key = "field_report.open_files" }
 end
 
---- The page's last message: the verdict, the counts and the folder.
+--- The page's last message: the verdict, the counts, the folder, the
+--- aggregate's report.json and each step's report lines.
 --- @param run table
 --- @return table
 local function done_message(run)
 	local summary = run.report.summary
 	return { type = "done", passed = summary.passed, interrupted = summary.interrupted, counts = summary.counts,
-		folder = run.report.dir }
+		folder = run.report.dir, report_file = run.report.file, details = run.report.details }
 end
 
 --- Moves a step to its new state on screen.
@@ -163,10 +170,11 @@ local function finished(run, done, dir)
 	logger().evidence(LOG, "Field report result: %s", line)
 	logger().success(LOG, "In-app field report finished: %s.",
 		summary.interrupted and "interrupted" or summary.passed and "pass" or "fail")
-	local text = FieldReport.format_text(summary, translate, function(step)
-		return translate(M.step_title_key(step))
-	end)
-	run.report = { summary = summary, line = line, text = text, dir = dir }
+	local function title_of(step) return translate(M.step_title_key(step)) end
+	local text = FieldReport.format_text(summary, translate, title_of)
+	local details, file = FieldReport.save_run({ driver = "linux", session = run.session, summary = summary,
+		text = text, dir = dir, translate = translate, title_of = title_of, logger = logger(), log = LOG })
+	run.report = { summary = summary, line = line, text = text, dir = dir, details = details, file = file }
 	if _run ~= run then return end
 	if run.windowed then
 		push(run, done_message(run))

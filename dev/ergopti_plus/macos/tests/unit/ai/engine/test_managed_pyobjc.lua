@@ -14,9 +14,11 @@
 --- ready on an exit code alone, and never install without being asked.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
-local LINK = "/Users/test/Library/Application Support/Ergopti/native-bootstrap/app-cloner/python3"
+local LINK = "/Users/test/Library/Application Support/" .. APP_FOLDER .. "/native-bootstrap/app-cloner/python3"
 
 --- Builds an owner over fake ports.
 --- @param options table|nil { prepared, bind, start, exists }.
@@ -28,7 +30,7 @@ local function fake(options)
 	local Owner = require("ai.engine.bootstrap.managed_pyobjc")
 	local world = { prepared = {}, settled = {}, rolled_back = 0, started = 0, exists = options.exists or false }
 	local handle = {
-		executable = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus",
+		executable = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia",
 		arguments = { "--managed-pty-worker", "1800000" },
 		rollback = function() world.rolled_back = world.rolled_back + 1; return true end,
 		bind_input = function() return options.bind ~= false end,

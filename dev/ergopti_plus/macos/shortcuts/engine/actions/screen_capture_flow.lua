@@ -95,12 +95,29 @@ end
 -- ===================================
 -- ===================================
 
---- Opens the Screen Recording pane, from the gate or from a clicked notice.
+--- Shows the permissions assistant on Screen Recording: its panel holds the
+--- app icon the user drags into the list the pane just opened. The boot loads
+--- the assistant (init.lua, before any input owner); this gate only uses it,
+--- so a capture never loads a window module of its own.
+local function open_assistant()
+	local Assistant = package.loaded["onboarding.ui.permission_dialog.assistant"]
+	if type(Assistant) ~= "table" or type(Assistant.open) ~= "function" then
+		logger().warn(LOG, "The permissions assistant is not loaded; only the Screen Recording pane opened.")
+		return
+	end
+	local ok, shown = pcall(Assistant.open, { focus = "screen_recording", start = "guide" })
+	if not ok or shown ~= true then
+		logger().warn(LOG, "The permissions assistant did not open for Screen Recording: %s.", tostring(shown))
+	end
+end
+
+--- Opens the Screen Recording pane and the assistant, from the gate or from a clicked notice.
 local function open_settings()
 	local opened, open_err = capture_adapter().open_permission_settings()
 	if not opened then
 		logger().error(LOG, "Screen Recording settings could not be opened: %s.", tostring(open_err))
 	end
+	open_assistant()
 end
 
 --- Explains the refusal; a click on the notice opens the Screen Recording pane.

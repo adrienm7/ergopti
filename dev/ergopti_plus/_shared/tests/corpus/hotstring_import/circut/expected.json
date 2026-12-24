@@ -1,0 +1,88 @@
+[
+	{
+		"source": "Main.circutprofile",
+		"format": "circut",
+		"items": [
+			{
+				"trigger": ";addr",
+				"output": "12 Main Street {{}flat{}}",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "Main.circutprofile#1"
+			},
+			{
+				"trigger": "address",
+				"output": "12 Main Street {{}flat{}}",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "Main.circutprofile#1"
+			},
+			{
+				"trigger": ";in3",
+				"output": "On {date:+3d,dddd DD MMMM} at {time:HH:mm}{cursor}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": ["date_token_approximated"],
+				"where": "Main.circutprofile#2"
+			},
+			{
+				"trigger": ";up",
+				"output": "{clipboard|upper} {random:1-6} {uuid}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "Main.circutprofile#4"
+			},
+			{
+				"trigger": ";draft",
+				"output": "wip",
+				"template": false,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "Main.circutprofile#5",
+				"enabled": false
+			}
+		],
+		"skipped": [
+			{
+				"code": "unsupported_variable",
+				"label": ";pw",
+				"where": "Main.circutprofile#3",
+				"detail": "{password:32}"
+			}
+		],
+		"warnings": []
+	}
+]

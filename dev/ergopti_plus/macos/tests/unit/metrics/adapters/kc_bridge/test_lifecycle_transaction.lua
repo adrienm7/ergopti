@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: KC Bridge Lifecycle Transaction Tests
 --- DESCRIPTION:
---- Drives the always-on physical-key ledger owners through native refusal and
+--- Drives the always-on physical-key ledger owner through native refusal and
 --- teardown debt, and proves the parent keystats cannot load after the bridge
 --- refuses its required watcher transaction.
 --- ==============================================================================
@@ -21,38 +21,37 @@ local function load_bridge(scheduler, pathwatcher)
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 	return helpers.load_with_stubs("metrics.adapters.kc_bridge", {
 		pathwatcher = pathwatcher,
-		keycodes = { map = {} },
+		keycodes = { map = { a = 0 } },
 		timer = { absoluteTime = function() return 0 end },
 	})
 end
 
-helpers.describe("KC bridge dual-producer transaction", function()
-	helpers.it("does not acquire the poll sibling when pathwatcher construction throws or returns nil", function()
+helpers.describe("KC bridge watcher transaction", function()
+	helpers.it("refuses init when pathwatcher construction throws or returns nil", function()
 		for _, case in ipairs({
 			{ label = "throw", new = function() error("watcher constructor exploded") end },
 			{ label = "nil", new = function() return nil end },
 		}) do
-			local poll_calls = 0
+			local timer_calls = 0
+			local count = function() timer_calls = timer_calls + 1; return { timer = {} }, true end
 			local bridge = load_bridge({
-				every = function() poll_calls = poll_calls + 1; return { timer = {} }, true end,
+				every = count, after = count,
 				cancel = function() return true end,
 			}, { new = case.new })
 			local ok, committed = pcall(bridge.init, {}, nil, {}, {}, function() return false end)
 			helpers.assert_true(ok, case.label .. " watcher construction failure must be contained")
 			helpers.assert_eq(committed, false)
-			helpers.assert_eq(poll_calls, 0,
-				case.label .. " watcher failure must not acquire the conflicting sibling poller")
+			helpers.assert_eq(timer_calls, 0,
+				case.label .. " watcher failure must not acquire any timer")
 		end
 	end)
 
-	helpers.it("rolls back the void-stop pathwatcher when poll activation refuses", function()
+	helpers.it("rolls back the void-stop pathwatcher when its start refuses", function()
 		local watcher_stops = 0
 		local watcher = {}
-		watcher.start = function() return watcher end
+		watcher.start = function() return false end
 		watcher.stop = function() watcher_stops = watcher_stops + 1 end
-		local poll = { timer = {} }
 		local scheduler = {
-			every = function() return poll, false end,
 			cancel = function(handle) handle.timer = nil; return true end,
 		}
 		local bridge = load_bridge(scheduler, {
@@ -70,7 +69,8 @@ helpers.describe("KC bridge dual-producer transaction", function()
 		watcher.start = function() error("start exploded after registration") end
 		watcher.stop = function() error("stop refused") end
 		local scheduler = {
-			every = function() error("poller must not start after watcher refusal") end,
+			every = function() error("no timer may start after watcher refusal") end,
+			after = function() error("no timer may start after watcher refusal") end,
 			cancel = function() return true end,
 		}
 		local bridge = load_bridge(scheduler, {
@@ -91,25 +91,49 @@ helpers.describe("KC bridge dual-producer transaction", function()
 
 	helpers.it("attempts both exact cleanups and blocks restart on either refusal", function()
 		local watcher_stops = 0
-		local poll_cancels = 0
+		local continuation_cancels = 0
+		local watcher_callback = nil
 		local watcher = {}
 		watcher.start = function() return watcher end
 		watcher.stop = function() watcher_stops = watcher_stops + 1; error("busy") end
-		local poll = { timer = {} }
 		local scheduler = {
-			every = function() return poll, true end,
+			after = function() return { fired = false }, true end,
 			cancel = function()
-				poll_cancels = poll_cancels + 1
+				continuation_cancels = continuation_cancels + 1
 				return false
 			end,
 		}
-		local bridge = load_bridge(scheduler, { new = function() return watcher end })
+		local bridge = load_bridge(scheduler, {
+			new = function(_path, fn) watcher_callback = fn; return watcher end,
+		})
+		local saved_open = io.open
+		-- A ledger longer than one drain window leaves a continuation pending.
+		io.open = function(_path, mode)
+			if mode == "a" then return { close = function() return true end } end
+			local served = 0
+			return {
+				seek = function() return 0 end,
+				close = function() return true end,
+				lines = function()
+					return function()
+						served = served + 1
+						if served > 300 then return nil end
+						return "U:a"
+					end
+				end,
+			}
+		end
+		local ok, err = pcall(function()
+			helpers.assert_eq(bridge.init({}, nil, {}, {}, function() return false end), true)
+			watcher_callback()
+		end)
+		io.open = saved_open
+		helpers.assert_true(ok, "the capped drain scenario must complete: " .. tostring(err))
 
-		helpers.assert_eq(bridge.init({}, nil, {}, {}, function() return false end), true)
 		helpers.assert_eq(bridge.stop(), false)
 		helpers.assert_eq(watcher_stops, 1)
-		helpers.assert_eq(poll_cancels, 1,
-			"one cleanup throw must not hide the sibling timer cleanup attempt")
+		helpers.assert_eq(continuation_cancels, 1,
+			"one cleanup throw must not hide the sibling continuation cleanup attempt")
 		helpers.assert_eq(bridge.start(), false)
 	end)
 
@@ -135,15 +159,16 @@ helpers.describe("KC bridge dual-producer transaction", function()
 		local watcher = {}
 		watcher.start = function() return watcher end
 		watcher.stop = function() end
-		local poll_callbacks = {}
+		local watcher_callbacks = {}
 		local scheduler = {
-			every = function(_delay, callback)
-				poll_callbacks[#poll_callbacks + 1] = callback
-				return { timer = {} }, true
-			end,
 			cancel = function(handle) handle.timer = nil; return true end,
 		}
-		local bridge = load_bridge(scheduler, { new = function() return watcher end })
+		local bridge = load_bridge(scheduler, {
+			new = function(_path, callback)
+				watcher_callbacks[#watcher_callbacks + 1] = callback
+				return watcher
+			end,
+		})
 		local saved_open = io.open
 		local phase = "init"
 		local eof = 10
@@ -167,12 +192,12 @@ helpers.describe("KC bridge dual-producer transaction", function()
 			phase = "restart-failure"
 			helpers.assert_eq(bridge.start(), false,
 				"restart must not arm producers when it cannot discard the off-window backlog")
-			helpers.assert_eq(#poll_callbacks, 1,
+			helpers.assert_eq(#watcher_callbacks, 1,
 				"failed resync must leave the old fenced producer as the only historical callback")
 
 			phase = "recovery"
 			helpers.assert_eq(bridge.start(), true)
-			helpers.assert_eq(#poll_callbacks, 2,
+			helpers.assert_eq(#watcher_callbacks, 2,
 				"a later retry may arm producers only after EOF resync succeeds")
 			helpers.assert_eq(bridge.get_stats().offset, 25,
 				"the recovery must discard every byte appended while disabled")

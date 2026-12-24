@@ -463,6 +463,42 @@ function M.ask_workflow_parameter(gestures, action, title, prior, workflows)
 	return ordered[picked].value
 end
 
+--- Asks for a menu_command parameter: a row of the published tray, listed by
+--- its menu path in tray order, then for a check, toggle or feature row
+--- whether to turn it on, off or toggle it (menu/engine/item_ref.lua).
+--- @param gestures table The gestures facade.
+--- @param action string The action being configured.
+--- @param title string The prompt's title.
+--- @param prior string|nil The stored reference.
+--- @return string|nil value The reference; nil when cancelled.
+function M.ask_menu_item_parameter(gestures, action, title, prior)
+	local Ref = require("menu.engine.item_ref")
+	local rows = require("gestures.engine.actions").menu_item_rows()
+	if #rows == 0 then
+		Logger.warn(LOG, "No menu row to assign: the tray menu is not built.")
+		return nil
+	end
+	local base = type(prior) == "string" and (prior:gsub(":%a+$", "")) or nil
+	local ordered, labels = {}, {}
+	for _, row in ipairs(rows) do
+		if row.value == base then table.insert(ordered, 1, row) else ordered[#ordered + 1] = row end
+	end
+	for index, row in ipairs(ordered) do labels[index] = row.label end
+	local picked = dialog.choose(title, gestures.parameter_prompt(action), labels,
+		i18n.get("button.cancel"), i18n.get("button.save"))
+	if not picked then return nil end
+	local row = ordered[picked]
+	if not Ref.SWITCH_TYPES[row.type] then return row.value end
+	local modes, mode_labels = { "on", "off", "toggle" }, {}
+	for index, mode in ipairs(modes) do mode_labels[index] = i18n.get("menu_command.mode." .. mode) end
+	local template = i18n.get("dialog.gestures.param_menu_mode")
+	local at = template:find("{1}", 1, true)
+	local question = at and template:sub(1, at - 1) .. row.label .. template:sub(at + 3) or template
+	local mode = dialog.choose(title, question, mode_labels, i18n.get("button.cancel"), i18n.get("button.save"))
+	if not mode then return nil end
+	return row.value .. ":" .. modes[mode]
+end
+
 --- Asks for one parameter value the way its kind is chosen: an application is
 --- picked in the /Applications chooser, a vision backend in a list, every other
 --- kind is typed.
@@ -486,6 +522,7 @@ function M.ask_parameter_value(gestures, action, spec, title, prior)
 	if spec == "command" then return M.ask_command_parameter(gestures, action, title, prior) end
 	if spec == "apple_shortcut" then return M.ask_apple_shortcut_parameter(gestures, action, title, prior) end
 	if spec == "workflow" then return M.ask_workflow_parameter(gestures, action, title, prior) end
+	if spec == "menu_item" then return M.ask_menu_item_parameter(gestures, action, title, prior) end
 	local save_btn = i18n.get("button.save")
 	local prompt_ok, button, typed = pcall(dialog.text_prompt,
 		title, prompt, prior, save_btn, i18n.get("button.cancel"))

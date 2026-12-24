@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/ui/test_wpm_config_types.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/ui/test_wpm_config_types.ahk
 
 ; ============================================================================
 ; MODULE: WPM Widget Config Type Boundary Tests

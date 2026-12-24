@@ -28,7 +28,7 @@ local function run_window(module_name, scenario)
 		"core.fs.engine.dir", "core.ui.adapters.webview_result", "settings.engine.migration.file_inverse", "onboarding.engine.publication", "settings.engine.paths",
 		"ai.engine.local_servers.model_catalogue", "core.process.adapters.shell_runner", "core.ui.engine.webview.document_csp", "diagnostics.engine.runtime_log",
 		"core.process.adapters.task_environment", "updater.engine.config_backup", "updater.engine.release_sources", "updater.engine.channels",
-		"updater.engine.version_core", "updater.engine.release_install", "updater.engine.release_assets", "core.network.engine.failure", "updater.engine.config_backup_core",
+		"updater.engine.version_core", "updater.engine.release_install", "updater.engine.release_assets", "core.network.engine.failure", "updater.engine.config_backup.core",
 		"ai.ui.model_browser", "updater.ui.changelog",
 		"core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.events.timer_scheduler", "core.timing.engine.deferred_work", "core.timing.engine.paced_job", "core.timing.engine.paced_json",
 		"core.logger.engine.log_folders", "core.i18n.engine.core", "core.text.engine.json", "core.fs.adapters.json_codec", "diagnostics.engine.reports.redact",

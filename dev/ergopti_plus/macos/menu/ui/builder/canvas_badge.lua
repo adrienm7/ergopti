@@ -30,12 +30,21 @@
 ---    widest estimate by a small slack, so it is the row that sets the column:
 ---    the column is then the image itself and the pill's place depends only on
 ---    the fixed state and arrow columns, never on how the other rows measure.
+--- 6. Measured, Then Centred: the estimate still drifted (v1.2.1-dev.3 photo,
+---    2026-12-19: menu 1075 px, pill centre 46 px, about 13 points, left of the
+---    middle), so it is only the first build's place. Once the open menu has
+---    been measured (menu/ui/builder/badge_measure.lua), a build of the same
+---    content centres the pill on the measured width (M.layout's menu_w), in an
+---    image of the same width so the menu keeps that width; only the state
+---    column on the image's left remains a constant.
 --- ==============================================================================
 
 local M = {}
 local hs     = hs
 local Logger = require("core.logger.engine.logger")
 local ManifestMenu = require("menu.engine.manifest_menu")
+local BadgeCentre = require("menu.engine.badge_centre")
+local BadgeMeasure = require("menu.ui.builder.badge_measure")
 local LOG    = "canvas_badge"
 
 --- The menu's native metrics, in points. `left` is the state (check mark)
@@ -116,21 +125,37 @@ end
 -- ==================================
 -- ==================================
 
---- Width of one root row's title in the menu font, nil for a separator, an
---- empty title (an image row) or a title that cannot be measured.
+--- Whether a root row's title is an hs.styledtext (a shortcut hint row).
+--- @param title any
+--- @return boolean styled
+local function is_styled(title)
+	return type(title) == "userdata" or (type(title) == "table" and type(title.getString) == "function")
+end
+
+--- The text of one root row's title, nil when it has none.
 --- @param title any A string or an hs.styledtext.
---- @return number|nil width
-local function title_width(title)
-	if type(title) == "userdata" then
-		-- A styled title (a shortcut hint row) is redrawn in the reading face
-		-- last, so its text is measured in the face the rows take, not in the
-		-- font it carries at this point.
+--- @return string|nil text
+local function title_text(title)
+	if is_styled(title) then
 		local ok, text = pcall(function() return title:getString() end)
 		title = ok and text or nil
 	end
-	if not (type(title) == "string" and title ~= "-" and title ~= "") then return nil end
+	return type(title) == "string" and title or nil
+end
+
+--- Width of one root row's title in the menu font, nil for a separator, an
+--- empty title (an image row) or a title that cannot be measured.
+--- A styled title (a shortcut hint row) is measured as drawn: it already
+--- carries the face the rows take and the tab stop that sets its width, which
+--- its bare text measured with the default stops would miss.
+--- @param title any A string or an hs.styledtext.
+--- @return number|nil width
+local function title_width(title)
+	local text = title_text(title)
+	if not (type(text) == "string" and text ~= "-" and text ~= "") then return nil end
+	local measured = is_styled(title) and title or text
 	local font = row_font or M.menu_font()
-	local ok, size = pcall(hs.drawing.getTextDrawingSize, title, { font = font.name, size = font.size })
+	local ok, size = pcall(hs.drawing.getTextDrawingSize, measured, { font = font.name, size = font.size })
 	return ok and type(size) == "table" and type(size.w) == "number" and size.w or nil
 end
 
@@ -152,11 +177,15 @@ end
 --- the trailing columns after the image and the pill's centre in the image is
 --- half of (image + trailing - left). The text frame is the pill's own, so the
 --- caption is centred inside the pill.
+--- With the open menu's measured width, the pill is centred on it instead, in
+--- an image of the same width (badge_centre.pill_x).
 --- @param widest number Widest root title, as the menu draws it, in points.
 --- @param has_submenu boolean Whether a root row opens a submenu.
 --- @param text_w number Width of the pill's text.
---- @return table geometry { canvas_w, pill_w, pill_h, pill_x, text_x, text_w }
-function M.layout(widest, has_submenu, text_w)
+--- @param menu_w number|nil Measured width of the menu this content draws.
+--- @return table geometry { canvas_w, pill_w, pill_h, pill_x, text_x, text_w,
+---   placed_from } where placed_from is menu_w when the pill was centred on it.
+function M.layout(widest, has_submenu, text_w, menu_w)
 	local columns = MENU_COLUMNS
 	local trailing = columns.trailing + (has_submenu and columns.submenu_arrow or 0)
 	local shift = trailing - columns.left
@@ -167,7 +196,20 @@ function M.layout(widest, has_submenu, text_w)
 	local covering = widest > 0 and widest * (1 + WIDEST_SLACK.ratio) + WIDEST_SLACK.points or 0
 	local canvas_w = math.max(math.ceil(covering), pill_w + math.abs(shift))
 	local pill_x = (canvas_w + shift - pill_w) / 2
-	return { canvas_w = canvas_w, pill_w = pill_w, pill_h = pill_h, pill_x = pill_x, text_x = pill_x, text_w = pill_w }
+	local placed_from = nil
+	if menu_w ~= nil then
+		local measured_x, why = BadgeCentre.pill_x(menu_w, columns.left, pill_w, canvas_w)
+		if measured_x == nil then
+			Logger.error(LOG, "The measured menu width cannot place the pill (%s); it keeps its estimated place.", tostring(why))
+		else
+			if why == "clamped" then
+				Logger.error(LOG, "The pill's image is too narrow to reach the middle of a %.1f-point menu.", menu_w)
+			end
+			pill_x, placed_from = measured_x, menu_w
+		end
+	end
+	return { canvas_w = canvas_w, pill_w = pill_w, pill_h = pill_h, pill_x = pill_x, text_x = pill_x, text_w = pill_w,
+		placed_from = placed_from }
 end
 
 --- Builds the pill badge menu item for the macOS menu bar title.
@@ -177,7 +219,11 @@ end
 --- @param drawn_titles table|nil Row -> the title the menu finally draws for it
 ---   when it differs from row.title (a shortcut hint row), so the image spans
 ---   the real title column.
+--- @return number|false column The image's width, which is the title column
+---   the shortcut hints end on, false when no badge was published.
 function M.prepend_to(items, ctx, on_click, drawn_titles)
+	-- Only a published pill is measured; until then the owner knows no build.
+	BadgeMeasure.note_build(nil)
 	if not release_canvas() then return false end
 	local paused = ctx and ctx.paused
 	local frame = ManifestMenu.template_rows("macos_canvas_badge_frame", {}, {
@@ -198,17 +244,33 @@ function M.prepend_to(items, ctx, on_click, drawn_titles)
 	local ok, size = pcall(hs.drawing.getTextDrawingSize, display_text, { font = "Helvetica-Bold", size = PILL_TEXT_SIZE })
 	local text_w = ok and size and size.w or 80
 	-- The widest root row, and whether the menu keeps its submenu-arrow column
-	local widest, has_submenu = 0, false
+	-- and what the menu draws, which is the content a measured width belongs to.
+	local widest, has_submenu, drawn_rows = 0, false, {}
 	for _, item in ipairs(items) do
 		if item.menu ~= nil then has_submenu = true end
 		local drawn = type(drawn_titles) == "table" and drawn_titles[item] or nil
-		local width = title_width(drawn ~= nil and drawn or item.title)
+		local title = drawn ~= nil and drawn or item.title
+		local width = title_width(title)
 		-- A row icon stands before its title in the same column.
 		local icon = image_width(item.image)
+		drawn_rows[#drawn_rows + 1] = { title = title_text(title) or "", icon = icon,
+			checked = item.checked == true or item.state == "on" or item.state == "mixed" }
 		if icon then width = (width or 0) + icon + ICON_GAP end
 		if width and width > widest then widest = width end
 	end
-	local geometry = M.layout(widest, has_submenu, text_w)
+	local signature = nil
+	if BadgeMeasure.is_started() then
+		local why
+		signature, why = BadgeMeasure.signature({ font = row_font, submenu = has_submenu,
+			caption = display_text, rows = drawn_rows })
+		if signature == nil then
+			Logger.error(LOG, "The menu content cannot be identified (%s); the pill keeps its estimated place.", tostring(why))
+		end
+	end
+	local placement = BadgeMeasure.placement(signature)
+	local geometry = M.layout(widest, has_submenu, text_w, placement and placement.menu_w or nil)
+	local build = { signature = signature, canvas_w = geometry.canvas_w, pill_x = geometry.pill_x,
+		pill_w = geometry.pill_w, left = MENU_COLUMNS.left, placed_from = geometry.placed_from }
 	local canvas_w, pill_w, pill_h, pill_x = geometry.canvas_w, geometry.pill_w, geometry.pill_h, geometry.pill_x
 	local text_x, text_box_w = geometry.text_x, geometry.text_w
 	local pad_y = PILL_PAD_Y
@@ -289,6 +351,8 @@ function M.prepend_to(items, ctx, on_click, drawn_titles)
 		Logger.error(LOG, "Completed canvas badge root publication refused.")
 		return false
 	end
+	BadgeMeasure.note_build(build)
+	return canvas_w
 end
 
 return M

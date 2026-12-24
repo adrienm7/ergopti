@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/core/network/engine/test_release_check_physical_join.lua
+--- apps/ergoptia/src/linux/tests/unit/core/network/engine/test_release_check_physical_join.lua
 
 --- Real Manager/Transfer/Managed imports, independent controlled native child
 --- and timer ACKs. The existing explicit unit artifact fixture supplies only

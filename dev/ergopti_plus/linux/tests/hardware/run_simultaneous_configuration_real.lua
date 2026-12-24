@@ -11,6 +11,9 @@
 --- ==============================================================================
 
 local ffi = require("ffi")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 ffi.cdef([[
 	int access(const char *path, int mode);
 	char *mkdtemp(char *template);
@@ -33,7 +36,7 @@ for _, row in ipairs({ {"HOME", namespace}, {"XDG_CONFIG_HOME", namespace .. "/.
 	{"XDG_CACHE_HOME", namespace .. "/.cache"} }) do
 	assert(ffi.C.setenv(row[1], row[2], 1) == 0, "owned fixture environment must be explicit")
 end
-for _, directory in ipairs({".config", ".config/ergopti", ".data", ".state", ".cache"}) do
+for _, directory in ipairs({".config", ".config/" .. APP_FOLDER, ".data", ".state", ".cache"}) do
 	assert(ffi.C.mkdir(namespace .. "/" .. directory, 448) == 0, "private fixture directory creation")
 end
 

@@ -696,7 +696,7 @@ helpers.describe("installer-native-exit-receipt", function()
 
 	local function with_listing_child(exit_code, callback)
 		local root = Fixture.scratch()
-		local original_path = os.getenv("PATH")
+		local resolver = package.loaded["core.process.engine.system_commands"]
 		local marker = root .. "/native-listings"
 		local script = "#!/bin/sh\nprintf '%s\\n' \"$1\" >> " .. Shell.quote(marker)
 			.. "\ncase \"$1\" in\n"
@@ -705,11 +705,14 @@ helpers.describe("installer-native-exit-receipt", function()
 			.. "*) exit 91 ;;\nesac\nexit " .. exit_code .. "\n"
 		Fixture.write(root .. "/tar", script)
 		assert(uv.fs_chmod(root .. "/tar", 448))
-		assert(uv.os_setenv("PATH", root .. ":" .. assert(original_path)))
+		-- The installer names tar through the trusted resolver, never through PATH.
+		package.loaded["core.process.engine.system_commands"] = setmetatable({
+			path = function(name) if name == "tar" then return root .. "/tar" end; return resolver.path(name) end,
+		}, { __index = resolver })
 		local ok, err = xpcall(function()
 			callback(helpers.load_module("updater.engine.installer"), root, marker)
 		end, debug.traceback)
-		assert(uv.os_setenv("PATH", original_path))
+		package.loaded["core.process.engine.system_commands"] = resolver
 		Fixture.remove(root)
 		if not ok then error(err, 0) end
 	end
@@ -731,9 +734,11 @@ helpers.describe("installer-native-exit-receipt", function()
 			Fixture.write(scripts .. "/write_build_stamp.sh", "#!/bin/bash\nexit 0\n")
 			Fixture.write(scripts .. "/add-linux-legacy-update-probes.sh", "#!/bin/bash\nexit 0\n")
 			Fixture.write(scripts .. "/stage-linux-private-runtime.sh", "#!/bin/bash\nmkdir -p -- \"$2\"\n")
-			local builder = helpers.driver_root() .. "/../../../tools/build/build-linux-bundle-archive.sh"
+			-- The names are at stake, not the size: « fast » needs gzip alone, where a
+			-- release also needs libdeflate, which no test machine has to have.
+			local builder = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools.build", "build-linux-bundle-archive.sh")
 			assert(uv.fs_copyfile(builder, scripts .. "/builder.sh"))
-			helpers.assert_true(Shell.run("ERGOPTI_LINUX_BUILD_DIR=" .. Shell.quote(root) .. " bash " .. Shell.quote(scripts .. "/builder.sh") .. " bundle.tar.gz >/dev/null"))
+			helpers.assert_true(Shell.run("ERGOPTI_PACKAGE_COMPRESSION=fast ERGOPTI_LINUX_BUILD_DIR=" .. Shell.quote(root) .. " bash " .. Shell.quote(scripts .. "/builder.sh") .. " bundle.tar.gz >/dev/null"))
 			local accepted, reason = Installer.DEFAULT_OPS.validate_archive(archive)
 			helpers.assert_eq(accepted, true, tostring(reason))
 			-- An actual parent component remains unsafe even though dots within

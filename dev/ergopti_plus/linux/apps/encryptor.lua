@@ -20,6 +20,7 @@ end
 --- ==============================================================================
 
 local M = {}
+local SystemCommands = require("core.process.engine.system_commands")
 
 --- Reads the command line.
 --- @param argv table
@@ -53,7 +54,7 @@ end
 local function reveal(path)
 	local folder = path:match("^(.*)/[^/]*$")
 	if not folder or folder == "" then folder = "/" end
-	os.execute("xdg-open " .. require("core.text.engine.utils_core").shell_quote(folder) .. " >/dev/null 2>&1 &")
+	os.execute(SystemCommands.path("xdg-open") .. " " .. require("core.text.engine.utils_core").shell_quote(folder) .. " >/dev/null 2>&1 &")
 end
 
 --- Runs the program.

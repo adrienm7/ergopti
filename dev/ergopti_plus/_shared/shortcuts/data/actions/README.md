@@ -49,7 +49,7 @@ OS. The generator refuses a missing reason, a reason on an OS the row claims
 and an equivalent that OS does not offer, then writes the table below.
 
 A parameter kind (`url`, `search_url`, `wrap_pair`, `text`, `key`,
-`shortcut`, `app`, `command`, `path`, `apple_shortcut`) is validated, prompted
+`shortcut`, `app`, `command`, `path`, `apple_shortcut`, `menu_item`) is validated, prompted
 for and explained by each driver's gesture module: macOS
 `gestures/engine/actions.lua` (`validate_action_parameter`,
 `parameter_prompt`, `parameter_error`), Linux `gestures/engine/manager.lua`
@@ -71,6 +71,55 @@ the page `send_keys.json` and the prompts and refusals above; the other kinds
 keep the driver's own prompt. `tools/test/test-action-picker-parameter-editor.cjs`
 replays the corpus against the page.
 
+## Menu commands
+
+`menu_command` runs one row of the tray menu, named by its `menu_item`
+reference in `_shared/menu/data/menu_manifest.json`, the single source of the
+rows: `<menu_key>/<row>` (the row id, or the config path of a feature row),
+plus `:on`, `:off` or `:toggle` for a check, toggle or feature row and
+`=<value>` for a choice. A submenu, a list or a picker row is refused.
+`_shared/menu/engine/item_ref.lua` owns the grammar and its checks
+against the manifest, pinned by
+`_shared/tests/corpus/menu/menu_item_ref_vectors.json` (both Lua suites and
+`windows/menu/engine/item_ref.ahk` replay it).
+
+- The reference is checked against the shipped manifest where the binding is
+  loaded: a row the manifest no longer holds, a switch without its mode or a
+  choice without one of its values is refused with a `menu_command.error.*`
+  text.
+- It runs through the row the tray built, never a copy of its logic: the
+  shared renderer tags each row it builds with its reference; macOS
+  (`menu/ui/init.lua` `published_tree`) and Linux (`menu/ui/command.lua`)
+  call the published row's own action behind the click gate, and Windows
+  finds the row by its reload-replay identity and runs it through
+  `MenuCommandRun`. `:on` and `:off` read the row's tick and run nothing when
+  it already shows that state.
+- A greyed row refuses with the reason its tray shows; a row this platform
+  hides, a row not drawn now (a state-gated row) and a row drawn once per
+  entry (one per file, profile or key) refuse with a `menu_command.refused.*`
+  reason.
+- The binding editors list the rows of the published tray by their menu path,
+  in tray order, then ask a switch's mode.
+
+## Picker sections
+
+After the catalogue, the shared action picker lists two sections of presets
+(`_shared/shortcuts/engine/actions/picker_sections.lua`, and its AutoHotkey
+twin in `windows/shortcuts/ui/action_picker_webview.ahk`). A preset confirms
+its action with its value through the ordinary confirm, so each host validates
+and stores it like a value the page's own editor collected.
+
+- « Workflows »: every workflow of `workflows.json` by name, binding
+  `run_workflow` with its id, then « New workflow… », which opens the workflow
+  editor; the first workflow a save there adds is bound to the target the
+  picker was opened for (the editor host's `watch_creation`).
+- « Tray menu »: the published tray as a tree, its submenus as headings, each
+  row binding `menu_command` with its reference; a switch row lists its three
+  modes, a choice its values, and a greyed row stays listed, greyed, with its
+  reason. A row drawn once per entry is left out.
+
+A section is listed only when the picker offers its action enabled.
+
 ## User commands, paths and Apple shortcuts
 
 `run_command`, `open_path` and `run_apple_shortcut` carry the `command`,
@@ -82,10 +131,11 @@ replays the corpus against the page.
 run in `windows/shortcuts/engine/user_actions.ahk`, which owns the Windows path spelling
 (`windows_path_vectors` of the same corpus); `run_apple_shortcut` declares `hs`.
 
-- `run_command` runs `/bin/sh -l -c <command>`: a login shell's environment
-  (`/etc/profile` and `~/.profile`; on macOS `/etc/profile` runs
-  `path_helper`). A `PATH` set only in `~/.zprofile`, `~/.zshrc` or
-  `~/.bashrc` is not read: export it in `~/.profile` or use absolute paths.
+- `run_command` runs `/bin/sh -c <command>`, never a login or interactive
+  shell: no profile (`/etc/profile`, `~/.profile`, `~/.zprofile`, `~/.zshrc`,
+  `~/.bashrc`) is read, so the driver's own environment applies and a
+  user's aliases cannot change what runs. Name each program by its absolute
+  path (maintainer decision of 2026-12-20).
   Hidden, it is stopped after `[gestures] run_command_timeout_ms` or once
   its output passes `[limits] user_action_output_bytes`; a non-zero exit is
   logged with its code and notified with the first stderr line; its stdout
@@ -156,23 +206,26 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `alt_tab_monitor` | ◱ Previous window — this screen | yes | yes | yes (session:x11, tool:timeout, tool:xdotool, tool:xrandr, tool:xprop, tool:xwininfo, tool:sha256sum) |
 | `cmd_shift_tab` | ⇥ Least recent app — all screens | no, R3; use `app_switcher` | yes | no, R3; use `app_switcher` |
 | `copy` | ⎘ Copy | yes | no, R5 | yes |
-| `paste` | ⎘ Paste | yes | no, R5 | yes |
-| `paste_plain` | ⎘ Paste without formatting | yes | yes | yes |
-| `cut` | ⎘ Cut | yes | no, R5 | yes |
+| `paste` | ⎀ Paste | yes | no, R5 | yes |
+| `paste_plain` | ⎀ Paste without formatting | yes | yes | yes |
+| `cut` | ✂ Cut | yes | no, R5 | yes |
 | `undo` | ↩ Undo | yes | no, R5 | yes |
 | `redo` | ↪ Redo | yes | no, R5 | yes |
 | `select_all` | ⬚ Select all | yes | no, R5 | yes |
 | `find` | 🔍 Find | yes | no, R5 | yes |
 | `save` | ⌘S Save | no, R5 | yes | no, R5 |
-| `opt_backspace` | ⌫ ⌥+Backspace | no, R6; use `ctrl_backspace` | yes | no, R6; use `ctrl_backspace` |
-| `opt_delete_fwd` | ⌦ ⌥+Delete | no, R6; use `ctrl_delete` | yes | no, R6; use `ctrl_delete` |
-| `cmd_backspace` | ⌫ ⌘+Backspace | no, R7 | yes | no, R7 |
-| `cmd_delete_fwd` | ⌦ ⌘+Delete | no, R7 | yes | no, R7 |
 | `enter` | ↵ Enter | yes | yes | yes |
 | `tab` | ⇥ Tab | yes | yes | yes |
 | `escape` | ⎋ Escape | yes | yes | yes |
 | `backspace` | ⌫ Backspace | yes | yes | yes |
 | `delete` | ⌦ Delete | yes | yes | yes |
+| `opt_backspace` | ⌫ Delete previous word | no, R6; use `ctrl_backspace` | yes | no, R6; use `ctrl_backspace` |
+| `ctrl_backspace` | ⌫ Delete previous word | yes | no, R6; use `opt_backspace` | yes |
+| `opt_delete_fwd` | ⌦ Delete next word | no, R6; use `ctrl_delete` | yes | no, R6; use `ctrl_delete` |
+| `ctrl_delete` | ⌦ Delete next word | yes | no, R6; use `opt_delete_fwd` | yes |
+| `cmd_backspace` | ⌫ Delete to line start | yes | yes | yes |
+| `delete_line_end` | ⌦ Delete to line end | yes | yes | yes |
+| `cmd_delete_fwd` | ⌦ ⌘+Delete | no, R7 | yes | no, R7 |
 | `send_key` | ⌨ Press a key [configurable] | yes | yes | yes |
 | `send_shortcut` | ⌨ Press a shortcut [configurable] | yes | yes | yes |
 | `send_text` | ⌨ Type a text [configurable] | yes | yes | yes |
@@ -209,8 +262,8 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `arrow_down` | ↓ Arrow Down | yes | yes | yes |
 | `arrow_left` | ← Arrow Left | yes | yes | yes |
 | `arrow_right` | → Arrow Right | yes | yes | yes |
-| `word_prev` | W ← Previous word | yes | yes | yes |
-| `word_next` | W → Next word | yes | yes | yes |
+| `word_prev` | ↞ Previous word | yes | yes | yes |
+| `word_next` | ↠ Next word | yes | yes | yes |
 | `line_up` | ↕ ↑ Previous line | yes | yes | yes |
 | `line_down` | ↕ ↓ Next line | yes | yes | yes |
 | `line_start` | ⇤ Line start | yes | yes | yes |
@@ -223,12 +276,12 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `end` | ⇲ End | yes | yes | yes |
 | `page_up` | ⇞ Page Up | yes | yes | yes |
 | `page_down` | ⇟ Page Down | yes | yes | yes |
-| `sel_up` | ✎ ↑ Select Up | yes | yes | yes |
-| `sel_down` | ✎ ↓ Select Down | yes | yes | yes |
-| `sel_left` | ✎ ← Select Left | yes | yes | yes |
-| `sel_right` | ✎ → Select Right | yes | yes | yes |
-| `sel_word_prev` | ✎ W ← Sel. prev. word | yes | yes | yes |
-| `sel_word_next` | ✎ W → Sel. next word | yes | yes | yes |
+| `sel_up` | ⬚ ↑ Select Up | yes | yes | yes |
+| `sel_down` | ⬚ ↓ Select Down | yes | yes | yes |
+| `sel_left` | ⬚ ← Select Left | yes | yes | yes |
+| `sel_right` | ⬚ → Select Right | yes | yes | yes |
+| `sel_word_prev` | ⬚ ↞ Sel. prev. word | yes | yes | yes |
+| `sel_word_next` | ⬚ ↠ Sel. next word | yes | yes | yes |
 | `select_word` | ▭ Select word | yes | yes | yes |
 | `select_line` | ☰ Select line | yes | yes | yes |
 | `selection_uppercase` | AA Uppercase | yes | yes | yes |
@@ -281,7 +334,8 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `screen_record` | ⏺ Screen recording | yes | no, R13; use `screen_capture` | no, R13; use `screen_capture` |
 | `lock_screen` | 🔒 Lock screen | yes | yes | yes |
 | `notification_center` | 🔔 Notifications | yes | yes | yes |
-| `spotlight` | 🔍 Spotlight | no, R14 | yes | no, R14 |
+| `copilot` | ✨ Copilot | yes | no, R14 | no, R14 |
+| `spotlight` | 🔍 Spotlight | no, R15 | yes | no, R15 |
 | `show_desktop` | 🖥 Show desktop | yes | yes | yes (session:x11, tool:wmctrl) |
 | `sleep_displays` | 🌙 Put the displays to sleep | yes | yes | yes (session:x11, tool:xset) |
 | `toggle_dark_mode` | 🌓 Dark mode (on/off) | yes | yes | yes (tool:gsettings) |
@@ -293,15 +347,16 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `run_program` | ▶️ Run a program [configurable] | yes | yes | yes |
 | `run_command` | ⌨️ Run a shell command [configurable] | yes | yes | yes |
 | `run_workflow` | 🧩 Run a custom workflow [configurable] | yes | yes | yes |
-| `run_apple_shortcut` | 🧩 Run an Apple shortcut [configurable] | no, R15; use `run_program` | yes | no, R15; use `run_command`, `run_program` |
+| `menu_command` | 🧭 Run a menu command [configurable] | yes | yes | yes |
+| `run_apple_shortcut` | 🧩 Run an Apple shortcut [configurable] | no, R16; use `run_program` | yes | no, R16; use `run_command`, `run_program` |
 | `quit_frontmost_app` | ✕ Quit the active app | yes | yes | yes (session:x11, tool:xdotool, tool:xprop) |
 | `force_quit_frontmost` | ⚠ Force quit the active app | yes | yes | yes (session:x11, tool:xdotool, tool:xprop) |
 | `empty_trash` | 🗑 Empty the trash | yes | yes | yes (tool:gio) |
 | `eject_all_disks` | ⏏ Eject all disks | yes | yes | yes (tool:lsblk, tool:udisksctl) |
-| `clear_notifications` | 🔕 Clear notifications | no, R16; use `notification_center` | no, R16; use `notification_center` | yes |
-| `remove_quarantine_selection` | 🛡 Remove the quarantine from the selected files | no, R17; use `unblock_file_selection` | yes | no, R17 |
-| `unblock_file_selection` | 🛡 Unblock the selected files | yes | no, R17; use `remove_quarantine_selection` | no, R17 |
-| `make_executable_selection` | ⚙ Make the selected files executable | no, R18 | yes | yes |
+| `clear_notifications` | 🔕 Clear notifications | no, R17; use `notification_center` | no, R17; use `notification_center` | yes |
+| `remove_quarantine_selection` | 🛡 Remove the quarantine from the selected files | no, R18; use `unblock_file_selection` | yes | no, R18 |
+| `unblock_file_selection` | 🛡 Unblock the selected files | yes | no, R18; use `remove_quarantine_selection` | no, R18 |
+| `make_executable_selection` | ⚙ Make the selected files executable | no, R19 | yes | yes |
 | `open_terminal_here` | ⌨ Open a terminal here | yes | yes | yes (session:x11, tool:xdotool, tool:xprop, tool:gdbus, file_manager:folder) |
 | `new_text_file_here` | 📄 New text file here | yes | yes | yes (session:x11, tool:xdotool, tool:xprop, tool:gdbus, file_manager:folder) |
 | `screen_capture` | 📸 System screenshot tool | yes | yes | yes |
@@ -314,9 +369,10 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `open_system_settings` | ⚙ System settings | yes | yes | yes |
 | `pick_color` | 🎨 HEX colour under cursor | yes | yes | yes |
 | `open_emoji_picker` | 😀 Emoji picker | yes | yes | yes |
-| `take_note` | 📝 Take a note | yes | no, R19 | yes (tool:gtk-launch, tool:xdg-mime) |
+| `hotstring_palette` | 🔎 Search hotstrings | yes | yes | yes |
+| `take_note` | 📝 Take a note | yes | no, R20 | yes (tool:gtk-launch, tool:xdg-mime) |
 | `activity_simulation` | 🖱 Simulate activity (anti-sleep) | yes | yes | yes (tool:systemd-inhibit) |
-| `display_mirror_toggle` | 🖥 Mirror displays (on/off) | yes | yes | no, R20 |
+| `display_mirror_toggle` | 🖥 Mirror displays (on/off) | yes | yes | no, R21 |
 | `search_web` | 🔍 Web search [configurable] | yes | yes | yes (tool:xclip, tool:xdg-open) |
 | `copy_selected_path` | 📋 Copy the path, or open / search the selection | yes | yes | yes (tool:xclip, tool:xdg-open) |
 | `teleport_mouse` | 🖱 Teleport mouse | yes | yes | yes (session:x11, tool:xdotool, tool:xrandr) |
@@ -324,12 +380,10 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `toggle_capslock` | ⇪ Toggle CapsLock | yes | yes | yes |
 | `one_shot_shift` | ⇧ OneShotShift | yes | no, R4; use `sticky_shift` | yes |
 | `caps_word` | ⇪★ CapsWord (capitals to the end of the word) | yes | no, R4; use `capsword` | yes |
-| `ctrl_backspace` | ⌫ Ctrl+BackSpace | yes | no, R6; use `opt_backspace` | yes |
-| `ctrl_delete` | ⌦ Ctrl+Delete | yes | no, R6; use `opt_delete_fwd` | yes |
 | `space` | ␣ Space | yes | yes | yes |
 | `caps_lock` | ⇪ CapsLock | yes | no, R4; use `toggle_capslock` | yes |
-| `layer_on` | 🗂 Nav layer ON | no, R21 | yes | no, R21 |
-| `layer_off` | 🗂 Nav layer OFF | no, R21 | yes | no, R21 |
+| `layer_on` | 🗂 Nav layer ON | no, R22 | yes | no, R22 |
+| `layer_off` | 🗂 Nav layer OFF | no, R22 | yes | no, R22 |
 | `capsword` | ⇪★ CapsWord | no, R4; use `caps_word` | yes | no, R4; use `caps_word` |
 | `sticky_shift` | 📌 Sticky Shift | no, R4; use `one_shot_shift` | yes | no, R4; use `one_shot_shift` |
 | `sticky_ctrl` | 📌 Sticky Ctrl | yes | yes | yes |
@@ -354,7 +408,9 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `open_paths_editor` | 📂 Paths editor | yes | yes | yes |
 | `open_hotstrings_settings` | ⚙ Hotstring delays and colors | yes | yes | yes |
 | `open_layout_manager` | ⌨ Keyboard layouts | yes | yes | yes |
+| `open_typing_trainer` | ⌨️ Typing practice (Ergotype) | yes | yes | yes |
 | `open_layer_editor` | 🧭 Navigation layer | yes | yes | yes |
+| `open_keyboard_map` | ⌨ My keyboard | yes | yes | yes |
 | `open_model_browser` | 🤖 Model catalogue | yes | yes | yes |
 | `open_changelog` | 📜 Releases | yes | yes | yes |
 | `open_healthcheck` | 🩺 System diagnostics | yes | yes | yes |
@@ -370,31 +426,31 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `script_reload` | ↻ Reload | yes | yes | yes |
 | `script_save_reload` | ↻ Save and reload | yes | yes | yes |
 | `script_quit` | ✕ Quit | yes | yes | yes |
-| `open_console` | ▤ Console | no, R22 | yes | no, R22 |
-| `open_window_spy` | Window inspector | yes | no, R22 | no, R22 |
-| `open_list_vars` | Variable state | yes | no, R22 | no, R22 |
-| `open_key_history` | Key history | yes | no, R22 | no, R22 |
+| `open_console` | ▤ Console | no, R23 | yes | no, R23 |
+| `open_window_spy` | Window inspector | yes | no, R23 | no, R23 |
+| `open_list_vars` | Variable state | yes | no, R23 | no, R23 |
+| `open_key_history` | Key history | yes | no, R23 | no, R23 |
 
 ### Continuous swipes (axis actions)
 
 | Action | Label | Windows | macOS | Linux |
 | --- | --- | --- | --- | --- |
-| `tabs` | ⧉ Tabs | no, R23; use `tab_prev`, `tab_next` | yes | no, R23; use `tab_prev`, `tab_next` |
-| `char` | A Characters | no, R23; use `arrow_left`, `arrow_right` | yes | no, R23; use `arrow_left`, `arrow_right` |
-| `char_sel` | ✎ A Sel. Characters | no, R23; use `sel_left`, `sel_right` | yes | no, R23; use `sel_left`, `sel_right` |
-| `line_arrow` | ↕ Lines (Arrows) | no, R23; use `arrow_up`, `arrow_down` | yes | no, R23; use `arrow_up`, `arrow_down` |
-| `line_sel` | ✎ ↕ Sel. Lines | no, R23; use `sel_up`, `sel_down` | yes | no, R23; use `sel_up`, `sel_down` |
-| `words` | W Words | no, R23; use `word_prev`, `word_next` | yes | no, R23; use `word_prev`, `word_next` |
-| `words_sel` | ✎ W Sel. Words | no, R23; use `sel_word_prev`, `sel_word_next` | yes | no, R23; use `sel_word_prev`, `sel_word_next` |
-| `windows` | ◱ Windows | no, R23; use `win_prev`, `win_next` | yes | no, R23; use `win_prev`, `win_next` |
-| `spaces` | ▢ Spaces | no, R23; use `desktop_prev`, `desktop_next` | yes | no, R23; use `desktop_prev`, `desktop_next` |
-| `volume` | 🔊 Volume | no, R23; use `vol_down`, `vol_up` | yes | no, R23; use `vol_down`, `vol_up` |
-| `brightness` | ☀ Brightness | no, R23; use `brightness_down`, `brightness_up` | yes | no, R23; use `brightness_down`, `brightness_up` |
-| `tracks` | ♫ Tracks | no, R23; use `track_prev`, `track_next` | yes | no, R23; use `track_prev`, `track_next` |
-| `lines` | ↕ Lines (Alt) | no, R23; use `line_up`, `line_down` | yes | no, R23; use `line_up`, `line_down` |
-| `line_bounds` | ↔ Line (start/end) | no, R23; use `line_start`, `line_end` | yes | no, R23; use `line_start`, `line_end` |
-| `paragraphs` | ¶ Paragraphs | no, R23; use `para_prev`, `para_next` | yes | no, R23; use `para_prev`, `para_next` |
-| `document` | 📄 Document (start/end) | no, R23; use `doc_start`, `doc_end` | yes | no, R23; use `doc_start`, `doc_end` |
+| `tabs` | ⧉ Tabs | no, R24; use `tab_prev`, `tab_next` | yes | no, R24; use `tab_prev`, `tab_next` |
+| `char` | A Characters | no, R24; use `arrow_left`, `arrow_right` | yes | no, R24; use `arrow_left`, `arrow_right` |
+| `char_sel` | ⬚ A Sel. Characters | no, R24; use `sel_left`, `sel_right` | yes | no, R24; use `sel_left`, `sel_right` |
+| `line_arrow` | ↕ Lines (Arrows) | no, R24; use `arrow_up`, `arrow_down` | yes | no, R24; use `arrow_up`, `arrow_down` |
+| `line_sel` | ⬚ ↕ Sel. Lines | no, R24; use `sel_up`, `sel_down` | yes | no, R24; use `sel_up`, `sel_down` |
+| `words` | ↞↠ Words | no, R24; use `word_prev`, `word_next` | yes | no, R24; use `word_prev`, `word_next` |
+| `words_sel` | ⬚ ↞↠ Sel. Words | no, R24; use `sel_word_prev`, `sel_word_next` | yes | no, R24; use `sel_word_prev`, `sel_word_next` |
+| `windows` | ◱ Windows | no, R24; use `win_prev`, `win_next` | yes | no, R24; use `win_prev`, `win_next` |
+| `spaces` | ▢ Spaces | no, R24; use `desktop_prev`, `desktop_next` | yes | no, R24; use `desktop_prev`, `desktop_next` |
+| `volume` | 🔊 Volume | no, R24; use `vol_down`, `vol_up` | yes | no, R24; use `vol_down`, `vol_up` |
+| `brightness` | ☀ Brightness | no, R24; use `brightness_down`, `brightness_up` | yes | no, R24; use `brightness_down`, `brightness_up` |
+| `tracks` | ♫ Tracks | no, R24; use `track_prev`, `track_next` | yes | no, R24; use `track_prev`, `track_next` |
+| `lines` | ↕ Lines (Alt) | no, R24; use `line_up`, `line_down` | yes | no, R24; use `line_up`, `line_down` |
+| `line_bounds` | ↔ Line (start/end) | no, R24; use `line_start`, `line_end` | yes | no, R24; use `line_start`, `line_end` |
+| `paragraphs` | ¶ Paragraphs | no, R24; use `para_prev`, `para_next` | yes | no, R24; use `para_prev`, `para_next` |
+| `document` | 📄 Document (start/end) | no, R24; use `doc_start`, `doc_end` | yes | no, R24; use `doc_start`, `doc_end` |
 
 ### Reasons
 
@@ -413,16 +469,17 @@ actions that do the same on that OS. The modifier + key shortcuts
 | R11 | `platform_reason.action_spaces_are_edited_in_mission_control` | Not on macOS: Spaces are added and removed in Mission Control, which macOS lets no other application drive. |
 | R12 | `platform_reason.action_desktop_count_belongs_to_the_desktop` | Not on Linux: the number of desktops belongs to each desktop's own settings (GNOME adds and removes them by itself, KDE and Xfce keep a set count), and Wayland gives no application a request to change it. |
 | R13 | `platform_reason.action_recording_starts_from_the_capture_tool` | This system records the screen from its own capture tool (the macOS Screenshot toolbar, the GNOME or KDE screenshot tool), which the equivalent action opens. |
-| R14 | `platform_reason.layer_spotlight_is_macos` | macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead. |
-| R15 | `platform_reason.action_apple_shortcuts_are_macos` | macOS only: Apple Shortcuts exist only on macOS. Elsewhere, run a command or a program instead. |
-| R16 | `platform_reason.action_notifications_are_cleared_from_their_centre` | This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens. |
-| R17 | `platform_reason.action_download_mark_is_each_systems` | Each system marks downloaded files its own way (the quarantine attribute on macOS, the Mark of the Web on Windows) and offers the action that removes its own mark. Linux marks no downloaded file. |
-| R18 | `platform_reason.action_executable_permission_is_unix` | Not on Windows: a file runs there because of its extension, not because of an executable permission. |
-| R19 | `platform_reason.action_take_note_uses_notepad` | macOS provides Quick Note (Fn+Q) instead of opening a plain-text notes file. |
-| R20 | `platform_reason.action_mirroring_is_the_systems_projection_menu` | No toggle on Linux: GNOME and KDE choose Duplicate in their own Super+P display switcher; bind that key as a keystroke. |
-| R21 | `platform_reason.action_navigation_layer_switch_is_karabiner` | macOS only: these switch the navigation layer kept inside Karabiner-Elements. On Windows and Linux the layer follows the key held down and has no switch to set. |
-| R22 | `platform_reason.debug_surface_is_each_drivers_own` | Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open. |
-| R23 | `platform_reason.action_continuous_swipe_is_macos` | macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions. |
+| R14 | `platform_reason.action_copilot_is_windows` | Windows only: this action presses the Copilot key (Win+Shift+F23), which opens what Windows binds to it. macOS and Linux have no Copilot: bind the assistant you use as an app or a keystroke instead. |
+| R15 | `platform_reason.layer_spotlight_is_macos` | macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead. |
+| R16 | `platform_reason.action_apple_shortcuts_are_macos` | macOS only: Apple Shortcuts exist only on macOS. Elsewhere, run a command or a program instead. |
+| R17 | `platform_reason.action_notifications_are_cleared_from_their_centre` | This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens. |
+| R18 | `platform_reason.action_download_mark_is_each_systems` | Each system marks downloaded files its own way (the quarantine attribute on macOS, the Mark of the Web on Windows) and offers the action that removes its own mark. Linux marks no downloaded file. |
+| R19 | `platform_reason.action_executable_permission_is_unix` | Not on Windows: a file runs there because of its extension, not because of an executable permission. |
+| R20 | `platform_reason.action_take_note_uses_notepad` | macOS provides Quick Note (Fn+Q) instead of opening a plain-text notes file. |
+| R21 | `platform_reason.action_mirroring_is_the_systems_projection_menu` | No toggle on Linux: GNOME and KDE choose Duplicate in their own Super+P display switcher; bind that key as a keystroke. |
+| R22 | `platform_reason.action_navigation_layer_switch_is_karabiner` | macOS only: these switch the navigation layer kept inside Karabiner-Elements. On Windows and Linux the layer follows the key held down and has no switch to set. |
+| R23 | `platform_reason.debug_surface_is_each_drivers_own` | Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open. |
+| R24 | `platform_reason.action_continuous_swipe_is_macos` | macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions. |
 
 <!-- END GENERATED availability -->
 

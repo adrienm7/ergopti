@@ -29,6 +29,7 @@ local Paths = require("core.fs.engine.paths")
 local TomlCodec = require("core.text.engine.toml.codec")
 local JsonCodec = require("core.fs.adapters.json_codec")
 local SharedFile = require("tap_hold.engine.shared_file")
+local DanceNotices = require("tap_hold.engine.dance_notices")
 local Migrate = require("tap_hold.engine.migrate")
 local KeyCatalog = require("tap_hold.engine.key_catalog")
 local Outdated = require("settings.engine.migration.outdated")
@@ -174,6 +175,20 @@ local function snapshot(model, is_table)
 	return out
 end
 
+--- Tells the user that a hold_modifier of the file names no modifier: the
+--- outdated-entry warning reached only the log, and a tester who wrote the
+--- menu's French label (« Maj ») saw the hold do nothing and no reason anywhere
+--- (field report 2026-12-15). Windows and Linux tell the same notice.
+--- Replaced in tests.
+--- @param key_id string Shared key id, e.g. "alt_gr".
+--- @param value string The refused value, as written.
+function M.notify_unknown_hold(key_id, value)
+	require("tap_hold.engine.unknown_hold_notice").notify(key_id, value, "macos", { kind = "warn" }, Logger, LOG)
+end
+
+-- The key and value pairs already told, so a reload does not tell them again.
+local told_unknown_holds = {}
+
 --- Translates a decoded tap_hold.toml for the Karabiner model.
 --- @param document table Decoded shared file, migrated in place.
 --- @param shapes table|nil Its shape receipt.
@@ -195,7 +210,14 @@ function M.read(document, shapes, path)
 		local segments = {}
 		for segment in note.path:gmatch("[^%.]+") do segments[#segments + 1] = segment end
 		Outdated.report_in_file(path, segments, note.detail, Logger)
+		DanceNotices.tell_limit(note, M.context().spec.tap_dance)
+		local key_id = note.unknown_hold and note.path:match("%.keys%.([^%.]+)%.hold_modifier$")
+		if key_id and not told_unknown_holds[key_id .. "|" .. note.unknown_hold] then
+			told_unknown_holds[key_id .. "|" .. note.unknown_hold] = true
+			M.notify_unknown_hold(key_id, note.unknown_hold)
+		end
 	end
+	DanceNotices.warn_risky(document, path, is_table, M.context().spec.tap_dance)
 	local model_shapes = shapes and { arrays = shapes.arrays, numbers = {}, strings = {}, document = model } or nil
 	return { document = document, shapes = shapes, model = model, model_shapes = model_shapes,
 		before = snapshot(model, is_table), writable = writable, detail = outcome }
@@ -432,6 +454,7 @@ end
 --- Test seam: forgets the cached shipped data.
 function M._reset_for_test()
 	_context, _registry, _retired = nil, nil, nil
+	DanceNotices.forget()
 end
 
 return M

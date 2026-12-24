@@ -1,12 +1,12 @@
 --- layouts/ui/layout_manager/tray_actions.lua
 
 --- ==============================================================================
---- MODULE: Layout Manager Tray Actions (Linux)
+--- MODULE: Layout Manager Actions Without Its Window (Linux)
 --- DESCRIPTION:
 --- The layout manager's essential actions without its window: install and
---- activate the Ergopti layout, activate it, uninstall it. The tray's Layout
---- menu draws them (menu.toml layout_user_install), and the layout manager's
---- bridge offers them when its window cannot open (on_window_unavailable).
+--- activate the Ergopti layout, activate it, uninstall it. The layout manager's
+--- bridge offers them when its window cannot open (on_window_unavailable); the
+--- tray has no rows for them any more, the window installs every layout.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The layout manager is core, but its window needs lgi and WebKitGTK 4.1,
@@ -15,10 +15,14 @@
 ---    action here runs the layout manager's own registry operations
 ---    (layouts/engine/registry/registry.lua): nothing installs XKB another way.
 --- 2. Each step's result is said in plain translated words: a notice on
----    success; on failure a persistent notice and a red tray row
+---    success; on failure a persistent notice and a red problem row
 ---    (core/ui/engine/component_status.lua) that leaves once the step's goal
 ---    holds, as the window's result line would have said it.
---- 3. After an install or an uninstall a layout that ships hotstrings reloads
+--- 3. The question reuses the window's own button words (layout_manager.btn_*),
+---    so the same action reads the same with or without the window. An
+---    installed layout gets one three-way question (Use, Uninstall, Cancel)
+---    rather than a second question chained after Cancel.
+--- 4. After an install or an uninstall a layout that ships hotstrings reloads
 ---    them in place and the emulation follows a changed emulated layout,
 ---    exactly as the window's controller does (layouts/ui/layout_manager/change.lua).
 --- ==============================================================================
@@ -43,6 +47,7 @@ M.FAILURE_KEYS = {
 	conversion_failed = "layout_manager.failure_conversion",
 	installer_failed = "layout_manager.failure_installer",
 	session_unsupported = "layout_manager.failure_session_unsupported",
+	add_source_failed = "layout_manager.failure_add_source",
 	xorg_session = "layouts.linux_xorg_session",
 }
 
@@ -78,7 +83,7 @@ local STEPS = {
 local _test_deps = nil
 
 --- Replaces the collaborators; tests only (nil restores the daemon's).
---- @param deps table|nil { registry, i18n, notifier, status, ask, daemon_state, emulation, layout_id }
+--- @param deps table|nil { registry, i18n, notifier, status, ask, choose, daemon_state, emulation, layout_id }
 function M._set_deps_for_test(deps)
 	_test_deps = deps
 end
@@ -107,6 +112,7 @@ local function resolve()
 		notifier = require("platform.system.notifier"),
 		status = require("core.ui.engine.component_status"),
 		ask = require("menu.ui.builder.dialogs").ask_yes_no,
+		choose = require("menu.ui.builder.dialogs").ask_choice,
 		daemon_state = require("core.ui.ui.webview_manager").get_daemon_state(),
 		emulation = require("layouts.engine.registry.emulation"),
 		layout_id = default_layout_id(),
@@ -142,9 +148,9 @@ end
 -- =====================================
 -- =====================================
 
---- Where the Ergopti layout stands: busy, unreadable and installed are the
---- status_rows of menu.toml's layout_user_install, not_installed draws its
---- install command.
+--- Where the Ergopti layout stands, which decides what the window-less offer
+--- proposes: install while not installed, activation once installed, nothing
+--- while a step runs or the record cannot be read.
 --- @param deps table|nil
 --- @return string state busy, unreadable, installed or not_installed.
 --- @return table snapshot The registry snapshot it was read from.
@@ -186,7 +192,7 @@ local STILL_FAILED = {
 -- =====================================
 -- =====================================
 
---- Rebuilds the tray, whose rows follow the registry state.
+--- Rebuilds the tray, whose problem rows and input sources follow a layout step.
 --- @param deps table
 local function tray_changed(deps)
 	local state = deps.daemon_state
@@ -200,19 +206,20 @@ end
 --- @param deps table
 --- @param step string install, activate or uninstall.
 local function say_done(deps, step)
-	Logger.success(LOG, "Ergopti layout %s step done from the tray.", step)
+	Logger.success(LOG, "Ergopti layout %s step done without the layout manager window.", step)
 	local ok, err = pcall(deps.notifier.send, t(deps, STEPS[step].done),
 		{ title = t(deps, "layouts.linux_ergopti_title"), level = "success" })
 	if not ok then Logger.error(LOG, "The %s success notice could not be posted: %s.", step, tostring(err)) end
 end
 
---- Says a step's failure: a persistent notice and a red tray row.
+--- Says a step's failure: a persistent notice and a red problem row.
 --- @param deps table
 --- @param step string install, activate or uninstall.
 --- @param code any The registry failure code.
 --- @param detail any The registry's technical detail, for the log.
 local function say_failed(deps, step, code, detail)
-	Logger.error(LOG, "Ergopti layout %s step failed from the tray (%s): %s.", step, tostring(code), tostring(detail))
+	Logger.error(LOG, "Ergopti layout %s step failed without the layout manager window (%s): %s.",
+		step, tostring(code), tostring(detail))
 	local reason = t(deps, M.FAILURE_KEYS[tostring(code)] or "layout_manager.failure_other")
 	local title, body = t(deps, "layouts.linux_ergopti_title"), fill(deps, STEPS[step].failed, reason)
 	local recorded = deps.status.report({
@@ -257,7 +264,7 @@ end
 --- @return boolean dispatched
 function M.activate(deps)
 	deps = deps or resolve()
-	Logger.start(LOG, "Activating the Ergopti layout from the tray…")
+	Logger.start(LOG, "Activating the Ergopti layout without the layout manager window…")
 	return deps.registry.select(deps.layout_id, function(ok, code, detail)
 		if ok then say_done(deps, "activate") else say_failed(deps, "activate", code, detail) end
 		tray_changed(deps)
@@ -271,7 +278,7 @@ function M.install_and_activate(deps)
 	deps = deps or resolve()
 	local id = deps.layout_id
 	local extension = require("layouts.engine.manager_bridge").carries_extension(deps.registry.snapshot(), id)
-	Logger.start(LOG, "Installing the Ergopti layout from the tray…")
+	Logger.start(LOG, "Installing the Ergopti layout without the layout manager window…")
 	local dispatched = deps.registry.install(id, function(ok, code, detail)
 		if not ok then
 			say_failed(deps, "install", code, detail)
@@ -285,8 +292,6 @@ function M.install_and_activate(deps)
 			layout_changed(deps, extension)
 		end)
 	end)
-	-- The busy row shows the step in flight.
-	if dispatched then tray_changed(deps) end
 	return dispatched == true
 end
 
@@ -296,13 +301,12 @@ end
 function M.uninstall(deps)
 	deps = deps or resolve()
 	local extension = require("layouts.engine.manager_bridge").carries_extension(deps.registry.snapshot(), deps.layout_id)
-	Logger.start(LOG, "Uninstalling the Ergopti layout from the tray…")
+	Logger.start(LOG, "Uninstalling the Ergopti layout without the layout manager window…")
 	local dispatched = deps.registry.uninstall(deps.layout_id, function(ok, code, detail)
 		if ok then say_done(deps, "uninstall") else say_failed(deps, "uninstall", code, detail) end
 		tray_changed(deps)
 		if ok then layout_changed(deps, extension) end
 	end)
-	if dispatched then tray_changed(deps) end
 	return dispatched == true
 end
 
@@ -312,53 +316,18 @@ end
 
 -- =====================================
 -- =====================================
--- ======= 5/ Tray rows ================
+-- ======= 5/ Without the window =======
 -- =====================================
 -- =====================================
 
---- The Layout menu's Ergopti rows (menu.toml layout_user_install).
---- @param deps table|nil
---- @return table rows
-function M.rows(deps)
-	deps = deps or resolve()
-	local ManifestMenu = require("menu.engine.manifest_menu")
-	local COMMAND = require("settings.engine.keys").COMMAND
-	local state = M.state(deps)
-	if state == "busy" or state == "unreadable" then
-		return ManifestMenu.status_rows("layout_menu", "layout_user_install", state) or {}
-	end
-	if state == "not_installed" then
-		return ManifestMenu.template_rows("layout_user_install_commands", {
-			[COMMAND.USER_LAYOUT_INSTALL] = function() return M.install_and_activate(deps) end,
-		}, {}, {}) or {}
-	end
-	local rows = {}
-	for _, row in ipairs(ManifestMenu.status_rows("layout_menu", "layout_user_install", "installed") or {}) do
-		rows[#rows + 1] = row
-	end
-	for _, row in ipairs(ManifestMenu.template_rows("layout_user_installed_commands", {
-		[COMMAND.USER_LAYOUT_ACTIVATE] = function() return M.activate(deps) end,
-		[COMMAND.USER_LAYOUT_UNINSTALL] = function() return M.uninstall(deps) end,
-	}, {}, {}) or {}) do
-		rows[#rows + 1] = row
-	end
-	return rows
-end
-
-
-
-
-
--- =====================================
--- =====================================
--- ======= 6/ Without the window =======
--- =====================================
--- =====================================
-
---- Offers the layout manager's essential action when its window cannot open:
---- install and activate Ergopti, or activate the installed one, in a native
---- question; without a dialog, or while a step runs, a notice points to the
---- tray rows. The user always learns what they can do.
+--- Offers the layout manager's essential actions when its window cannot open:
+--- install and activate Ergopti, or activate or uninstall the installed one,
+--- in a native question whose buttons are the window's own
+--- (layout_manager.btn_install, btn_select, btn_uninstall). The tray carries no
+--- layout rows (maintainer decision, 2026-12-20), so this question is the only
+--- window-less way to remove the layout. Without a dialog, or while a step
+--- runs, a persistent notice names what the window needs (WebKitGTK and lgi).
+--- The user always learns what they can do.
 --- @param info table { app_name, component, locale, detail } from the webview manager.
 --- @param deps table|nil
 --- @return boolean delivered Always true: the user received an offer or a notice.
@@ -369,23 +338,26 @@ function M.offer_without_window(info, deps)
 	Logger.warn(LOG, "The layout manager window is unavailable (%s); offering its actions without it (%s).",
 		tostring(info.component or info.detail), state)
 	local title = t(deps, "layouts.linux_ergopti_title")
-	local menu_title = t(deps, "menu.layout.title")
 	local answer
 	if state == "not_installed" then
-		answer = deps.ask(title, fill(deps, "layouts.linux_manager_offer_install", menu_title),
-			t(deps, "menu.layout.user_layout_install"), t(deps, "common.cancel"))
+		answer = deps.ask(title, t(deps, "layouts.linux_manager_offer_install"),
+			t(deps, "layout_manager.btn_install"), t(deps, "common.cancel"))
 		if answer == true then M.install_and_activate(deps) end
 	elseif state == "installed" then
-		answer = deps.ask(title, fill(deps, "layouts.linux_manager_offer_activate", menu_title,
-			t(deps, "menu.layout.user_layout_uninstall")), t(deps, "menu.layout.user_layout_activate"),
-			t(deps, "common.cancel"))
-		if answer == true then M.activate(deps) end
+		local choice = deps.choose(title, t(deps, "layouts.linux_manager_offer_installed"),
+			t(deps, "layout_manager.btn_select"), t(deps, "layout_manager.btn_uninstall"), t(deps, "common.cancel"))
+		if choice == "ok" then
+			M.activate(deps)
+		elseif choice == "extra" then
+			M.uninstall(deps)
+		end
+		if choice ~= nil then answer = choice ~= "cancel" end
 	end
 	if answer == nil then
-		-- No dialog could ask (or a step runs): the tray rows still can.
-		local ok, err = pcall(deps.notifier.send, fill(deps, "layouts.linux_manager_use_tray", menu_title),
+		-- No dialog could ask (or a step runs): the notice still says where to act.
+		local ok, err = pcall(deps.notifier.send, t(deps, "layouts.linux_manager_use_tray"),
 			{ title = title, level = "warning", persistent = true })
-		if not ok then Logger.error(LOG, "The layout manager's tray notice could not be posted: %s.", tostring(err)) end
+		if not ok then Logger.error(LOG, "The layout manager's window-less notice could not be posted: %s.", tostring(err)) end
 	elseif answer == false then
 		Logger.info(LOG, "The window-less layout offer was declined.")
 	end

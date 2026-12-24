@@ -5,6 +5,8 @@ local driver_root = assert(self_path:match("^(.*)/tests/hardware/[^/]+$"),
 	"launch with an absolute script path")
 local shared_root = driver_root .. "/../_shared"
 package.path = driver_root .. "/?.lua;" .. shared_root .. "/?.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Errors = require("diagnostics.engine.adapter_errors")
 
 local uv = require("luv")
@@ -18,7 +20,7 @@ function timer_port.timer_stop(...) return uv.timer_stop(...) end
 function timer_port.close(...) return uv.close(...) end
 local port, passed = Port.new(Worker, NativeProcess, timer_port, 25), 0
 local function await(predicate)
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat uv.run("nowait"); if predicate() then return true end; uv.sleep(2) until uv.hrtime() >= deadline
 	return false
 end

@@ -11,6 +11,8 @@
 --- mocks and no input/hardware claims. Menus/configuration are not exercised.
 local uv = require("luv")
 local ffi = require("ffi")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 ffi.cdef("void tzset(void);")
 local native_date, native_time = os.date, os.time
@@ -19,8 +21,9 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", root .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-local config = assert(io.open(root .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local Keystats = require("metrics.engine.keystats")
 local Writer = require("metrics.engine.journal.sqlite_writer")
@@ -60,7 +63,7 @@ local fixtures = {
 -- so every fixture gets fresh owners after the previous ones retire.
 local OWNERS = { "metrics.engine.keystats", "metrics.engine.collector", "metrics.engine.journal.sqlite_writer" }
 local function fresh_owners()
-	local deadline = uv.hrtime() + 10 * 1e9
+	local deadline = uv.hrtime() + 60e9
 	local settled = Keystats.stop()
 	while not settled and uv.hrtime() < deadline do
 		uv.run("nowait"); uv.sleep(1); settled = Keystats.stop()
@@ -83,7 +86,7 @@ for index, fixture in ipairs(fixtures) do
 		return { wall_ms = instant * 1000, mono_ms = math.floor(Monotonic.now_ms()),
 			date = native_date("%Y-%m-%d", instant), ts = native_date("!%Y-%m-%d %H:%M:%S", instant) }
 	end
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	local path = root .. "/owned-" .. index .. ".sqlite"
 	Keystats.init({ sqlite_path = path, log_dir = root .. "/logs" })
 	assert(Keystats.is_enabled() and Writer.is_available())
@@ -107,7 +110,9 @@ for index, fixture in ipairs(fixtures) do
 		-- other raw rows, rather than the later flush instant.
 		assert(typing[1] == "1|" .. local_day .. "|" .. recorded_ts)
 		assert(manifest[local_day]["owned-events"].hs_chars == 3 and dashboard[local_day]["owned-events"].hs_chars == 3)
-		assert(assert(Writer.query_rows("SELECT trigger||'|'||replacement||'|'||h_type||'|'||net_saved_chars FROM events_hotstring;"))[1] == "q|abc|static|2")
+		-- "static" is a retired kind, not a group: the column holds the family of
+		-- the group since f7239eebae, and that kind names none (hotstring_family.lua).
+		assert(assert(Writer.query_rows("SELECT trigger||'|'||replacement||'|'||h_type||'|'||net_saved_chars FROM events_hotstring;"))[1] == "q|abc|unknown|2")
 		assert(assert(Writer.query_rows("SELECT key FROM events_shortcut;"))[1] == "owned-action")
 		assert(packed() == before and Writer.get_revision() == revision, "empty flush must not publish a false data revision")
 	end)
@@ -162,7 +167,7 @@ for index, fixture in ipairs(fixtures) do
 	end
 	os.date, os.time = native_date, native_time
 end
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned(path)
 	local stat = assert(uv.fs_lstat(path))
 	if stat.type == "directory" then

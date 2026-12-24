@@ -1,0 +1,1 @@
+import{H as e,L as t,U as n,pt as r}from"../chunks/CghdLerU.js";import{t as i}from"../chunks/I06NKVdC.js";function a(a,o){i(a,{children:(i,a)=>{var s=n(),c=r(s);t(c,()=>o.children),e(i,s)},$$slots:{default:!0}})}export{a as component};

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/core/process/shell_runner/test_legacy_claims.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/core/process/shell_runner/test_legacy_claims.ahk
 
 ; ==============================================================================
 ; MODULE: Legacy ShellRunner Claim-Protocol Guard

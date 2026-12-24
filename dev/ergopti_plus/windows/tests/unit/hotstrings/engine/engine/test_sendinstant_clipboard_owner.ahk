@@ -34,7 +34,7 @@ _SICOT_ChildSource() {
 	AssertTrue(Body != "", "The complete genuine public client body must resolve")
 	Masked := _DriverMaskNonCode(&Body)
 	Position := 1, Overlaid := "", Count := 0
-	while RegExMatch(Masked, "\bSendInput(?=[ `t]*\()", &Site, Position) {
+	while RegExMatch(Masked, "\bTextSender_SendBatch(?=[ `t]*\()", &Site, Position) {
 		Overlaid .= SubStr(Body, Position, Site.Pos - Position) . "_SICO_Send"
 		Position := Site.Pos + Site.Len
 		Count += 1
@@ -74,7 +74,7 @@ _SICOT_Case(Mode) {
 			AssertTrue(Handle.start(), "Each exact owned native process must start")
 		}
 		Started := A_TickCount
-		while (Subject.Calls == 0 || Writer.Calls == 0) && TickElapsed(Started) < 15000 {
+		while (Subject.Calls == 0 || Writer.Calls == 0) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -194,7 +194,7 @@ _SIPRT_Case(Mode) {
 			AssertTrue(Handle.start(), "Each exact owned native process must start")
 		}
 		Started := A_TickCount
-		while (Subject.Calls == 0 || Writer.Calls == 0) && TickElapsed(Started) < 15000 {
+		while (Subject.Calls == 0 || Writer.Calls == 0) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -305,7 +305,7 @@ _SISCT_Case(Mode) {
 			AssertTrue(Handle.start(), "Each exact owned native process must start")
 		}
 		Started := A_TickCount
-		while (Subject.Calls == 0 || Writer.Calls == 0) && TickElapsed(Started) < 15000 {
+		while (Subject.Calls == 0 || Writer.Calls == 0) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

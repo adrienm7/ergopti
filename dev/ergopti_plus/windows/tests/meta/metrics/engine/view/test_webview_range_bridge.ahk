@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/metrics/engine/view/test_webview_range_bridge.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/metrics/engine/view/test_webview_range_bridge.ahk
 
 ; ============================================================================== 
 ; MODULE: Keystats WebView Selected-Range Bridge Regression Test

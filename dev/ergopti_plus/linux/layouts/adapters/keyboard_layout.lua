@@ -38,6 +38,7 @@
 
 local M = {}
 local TableUtil = require("core.text.engine.table_util")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local Logger = require("core.logger.engine.shim")
 local Shell = require("core.process.adapters.shell_runner")
@@ -75,27 +76,27 @@ local LOG = "layouts.adapters.keyboard_layout"
 -- keyboard never sends, and an unbounded wait hung the daemon's start-up
 -- (libxkbcommon 1.13, sway headless). `timeout` takes whole seconds everywhere,
 -- BusyBox included.
-local WAYLAND_DUMP = string.format("timeout %d xkbcli dump-keymap-wayland 2>/dev/null",
+local WAYLAND_DUMP = string.format("@{timeout} %d @{xkbcli} dump-keymap-wayland 2>/dev/null",
 	math.ceil(Timings.ms("adapters", "wayland_keymap_dump_timeout_ms") / 1000))
-local X11_DUMP     = "xkbcli dump-keymap-x11 2>/dev/null"
-local X11_FALLBACK = "xkbcomp -xkb \"$DISPLAY\" - 2>/dev/null"
+local X11_DUMP     = "@{xkbcli} dump-keymap-x11 2>/dev/null"
+local X11_FALLBACK = "@{xkbcomp} -xkb \"$DISPLAY\" - 2>/dev/null"
 -- The log name of the in-process X11 dump (adapters/xkb_source_probe.dump_keymap).
 local NATIVE_X11_DUMP = "libxkbcommon-x11 (in process)"
 
 -- Where each desktop keeps the layout names, read in this order. GNOME's most
 -- recently used source is the active one; `sources` is only its fallback when
 -- the MRU list has never been written.
-local GNOME_MRU     = "gsettings get org.gnome.desktop.input-sources mru-sources 2>/dev/null"
-local GNOME_SOURCES = "gsettings get org.gnome.desktop.input-sources sources 2>/dev/null"
-local GNOME_OPTIONS = "gsettings get org.gnome.desktop.input-sources xkb-options 2>/dev/null"
-local LOCALECTL     = "localectl status 2>/dev/null"
+local GNOME_MRU     = "@{gsettings} get org.gnome.desktop.input-sources mru-sources 2>/dev/null"
+local GNOME_SOURCES = "@{gsettings} get org.gnome.desktop.input-sources sources 2>/dev/null"
+local GNOME_OPTIONS = "@{gsettings} get org.gnome.desktop.input-sources xkb-options 2>/dev/null"
+local LOCALECTL     = "@{localectl} status 2>/dev/null"
 -- The active layout of a KDE Plasma session (the keyboard daemon, Plasma 5.21
 -- and later), as a 0-based index into the layouts KWin compiled into the one
 -- keymap it sends. KWin switches the group itself, so the dumped keymap says
 -- nothing about which layout is active. GNOME needs no such question: Mutter
 -- compiles the current input source alone (plus a Latin fallback after it for
 -- a non-Latin source), so its first group is the active one.
-local KDE_ACTIVE_LAYOUT = "gdbus call --session --dest org.kde.keyboard --object-path /Layouts"
+local KDE_ACTIVE_LAYOUT = "@{gdbus} call --session --dest org.kde.keyboard --object-path /Layouts"
 	.. " --method org.kde.KeyboardLayouts.getLayout 2>/dev/null"
 local KEYBOARD_DEFAULTS = { "/etc/default/keyboard", "/etc/vconsole.conf" }
 
@@ -253,7 +254,7 @@ end
 --- @param cmd string Static desktop query.
 --- @return string|nil Captured metadata, or nil on command refusal.
 local function checked_session_output(cmd)
-	local ok, output, err = Shell.exec_checked(cmd)
+	local ok, output, err = Shell.exec_checked(SystemCommands.fill(cmd))
 	if ok then return output end
 	Logger.warn(LOG, "Session layout query refused via %s — %s.", cmd, tostring(err))
 	return nil
@@ -288,6 +289,14 @@ local function session_layout_names()
 	return nil
 end
 
+--- The XKB options of the session (« grp:ctrl_shift_toggle »), from the desktop's
+--- own settings. It runs the desktop's query tools: never from the key path.
+--- @return string options Comma-separated, "" when none is set or no store answers.
+function M.session_options()
+	local names = session_layout_names()
+	return names and names.options or ""
+end
+
 --- The 0-based layout the desktop reports as active, for a session whose
 --- compositor switches the keymap's group itself (KDE Plasma on Wayland).
 --- @param source string What produced the keymap.
@@ -298,7 +307,7 @@ local function desktop_active_group(source)
 		return nil, nil
 	end
 	if not Shell.has_command("gdbus") then return nil, "gdbus is not installed" end
-	local ok, out = Shell.exec_checked(KDE_ACTIVE_LAYOUT)
+	local ok, out = Shell.exec_checked(SystemCommands.fill(KDE_ACTIVE_LAYOUT))
 	local index = ok and require("layouts.adapters.input_source_switch").parse_kde_index(out) or nil
 	if index == nil then return nil, "the KDE keyboard daemon did not report its active layout" end
 	return index, nil
@@ -331,7 +340,8 @@ local function dump_keymap()
 		return nil, nil
 	end
 
-	for _, cmd in ipairs(candidates) do
+	for _, candidate in ipairs(candidates) do
+		local cmd = SystemCommands.fill(candidate)
 		local ok, out = Shell.exec_checked(cmd)
 		if ok and out:find("xkb_keymap", 1, true) then
 			return out, cmd

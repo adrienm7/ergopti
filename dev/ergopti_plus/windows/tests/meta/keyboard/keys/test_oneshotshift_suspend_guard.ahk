@@ -27,29 +27,13 @@
 
 
 
-; ======================================
-; ======================================
-; ======= 1/ Source scan helpers =======
-; ======================================
-; ======================================
-
-; Resolves a windows/-relative source path from the tests/ runner directory.
-_OSSG_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-
 ; ===================================================
 ; ===================================================
-; ======= 2/ OneShotShift suspend-entry guard =======
+; ======= 1/ OneShotShift suspend-entry guard =======
 ; ===================================================
 ; ===================================================
 
 _OSSG_OneShotShiftHasSuspendGuard() {
-	Src := _OSSG_ReadSource("one_shot_shift.ahk")
 	Body := _DriverFuncBody("OneShotShift")
 	Assert(Body != "", "OneShotShift must exist in keyboard/engine/one_shot_shift.ahk")
 	Assert(InStr(Body, "A_IsSuspended") > 0,
@@ -63,7 +47,7 @@ Test("one_shot_shift: OneShotShift() has A_IsSuspended guard", _OSSG_OneShotShif
 
 ; ==================================================
 ; ==================================================
-; ======= 3/ SuspendEnter resets shift state =======
+; ======= 2/ SuspendEnter resets shift state =======
 ; ==================================================
 ; ==================================================
 

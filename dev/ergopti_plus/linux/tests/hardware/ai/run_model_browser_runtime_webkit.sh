@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/ai/run_model_browser_runtime_webkit.sh
+# apps/ergoptia/src/linux/tests/hardware/ai/run_model_browser_runtime_webkit.sh
 #
 # The setting of run_model_browser_runtime_webkit.lua: the native archive
 # helper (libergopti_archive_publication.so) built from its C source into the
@@ -27,7 +27,7 @@ HELPER="${DRIVER}/bin/libergopti_archive_publication.so"
 if [ ! -e "${HELPER}" ]; then
 	mkdir -p "${DRIVER}/bin" || exit 1
 	STAGE="$(mktemp -d "${DRIVER}/bin/.model-browser-native-XXXXXX")" || exit 1
-	bash ../../../tools/build/build-linux-native-output.sh \
+	bash ../../../../tools/build/build-linux-native-output.sh \
 		--source-directory "${DRIVER}/updater/native" --output-directory "${STAGE}" || exit 1
 	mv -n "${STAGE}/libergopti_archive_publication.so" "${HELPER}" || exit 1
 	rmdir "${STAGE}"
@@ -38,9 +38,11 @@ PARENT="${HOME}/.ergopti-model-browser-runtime"
 mkdir -p "${PARENT}" || exit 1
 PROFILE="$(mktemp -d "${PARENT}/profile-XXXXXX")" || exit 1
 trap 'rm -rf "${PROFILE}"' EXIT
-for name in config/ergopti data state run models; do mkdir -p "${PROFILE}/${name}" || exit 1; done
+# The application's XDG folder, as the driver resolves it.
+APP_FOLDER="$(luajit -e 'io.write(require("core.fs.engine.app_dirs").linux.folder_name)')" || exit 1
+for name in "config/${APP_FOLDER}" data state run models; do mkdir -p "${PROFILE}/${name}" || exit 1; done
 printf '[llm]\nenabled = false\n[llm.models]\nselected = "ollama"\nollama = "granite4:350m-h"\n' \
-	> "${PROFILE}/config/ergopti/config.toml"
+	> "${PROFILE}/config/${APP_FOLDER}/config.toml"
 
 XDG_CONFIG_HOME="${PROFILE}/config" XDG_DATA_HOME="${PROFILE}/data" XDG_STATE_HOME="${PROFILE}/state" \
 	XDG_CACHE_HOME="${PROFILE}/state/cache" XDG_RUNTIME_DIR="${PROFILE}/run" OLLAMA_MODELS="${PROFILE}/models" \

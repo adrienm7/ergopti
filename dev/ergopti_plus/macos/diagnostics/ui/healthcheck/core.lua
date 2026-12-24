@@ -263,6 +263,12 @@ end
 local ADAPTER_SPECS = {
 	-- Reachable interfaces only; native execution and consent are checked separately.
 	{
+		id       = "core.ui.adapters.first_paint",
+		contract = { "hold" },
+		-- Every page window's chrome holds it (core/ui/ui/builder.lua).
+		wired    = true,
+	},
+	{
 		id       = "shortcuts.adapters.auto_click_native",
 		contract = { "frontmost", "session_properties", "mouse_position", "set_mouse_position",
 			"absolute_time_ns", "preferred_languages" },
@@ -748,6 +754,11 @@ local ADAPTER_SPECS = {
 	{
 		id       = "updater.adapters.update_launcher",
 		contract = { "request_check" },
+		wired    = true,
+	},
+	{
+		id       = "updater.adapters.host_system",
+		contract = { "version" },
 		wired    = true,
 	},
 	{
@@ -1372,8 +1383,6 @@ local function open_window(opts)
 	if ok_h ~= true or h_result == nil or h_result == false then
 		return abandon_open_window("wv:html() failed", h_result)
 	end
-	-- A reading choice saved while the window is open reaches it.
-	require("core.ui.ui.reading_views").track(wv)
 
 	-- Before this boundary no native show can have created a fade owner.
 	-- Mark first: show itself may mutate and then raise.
@@ -1382,6 +1391,9 @@ local function open_window(opts)
 	if ok_sh ~= true or show_result == nil or show_result == false then
 		return abandon_open_window("wv:show() failed — window will not appear", show_result)
 	end
+	-- A reading choice saved while the window is open reaches it, and the Dock
+	-- icon follows it: a window counts from the moment it shows.
+	require("core.ui.ui.reading_views").track(wv)
 
 	-- Raised and focused once, like every window: never given a level that
 	-- keeps it above the windows the user opens afterwards.

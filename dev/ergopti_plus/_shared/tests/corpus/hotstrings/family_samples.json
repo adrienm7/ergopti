@@ -4,7 +4,7 @@
 	"version": "1.0.0",
 	"field_semantics": {
 		"family": "A key of hotstring_category_keys in the menu manifest. Every family not excluded must have at least two samples.",
-		"file": "The shipped hotstring file, relative to the repository's static/ directory.",
+		"file": "The shipped hotstring file, as a manifest/paths.json template ({id}/suffix).",
 		"section": "The [[section]] of that file the entry is declared in.",
 		"trigger": "The entry's trigger exactly as the file spells it."
 	},
@@ -15,7 +15,7 @@
 		{
 			"id": "autocorrection.acronyms_tech.api",
 			"family": "autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/autocorrection.toml",
 			"section": "acronyms_tech",
 			"trigger": "api",
 			"buffer": "api",
@@ -29,7 +29,7 @@
 		{
 			"id": "autocorrection.brands_consumer.chatgpt",
 			"family": "autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/autocorrection.toml",
 			"section": "brands_consumer",
 			"trigger": "chatgpt",
 			"buffer": "chatgpt",
@@ -43,7 +43,7 @@
 		{
 			"id": "autocorrection.brands_dev.autohotkey",
 			"family": "autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/autocorrection.toml",
 			"section": "brands_dev",
 			"trigger": "autohotkey",
 			"buffer": "autohotkey",
@@ -57,7 +57,7 @@
 		{
 			"id": "autocorrection.data_science.adaboost",
 			"family": "autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/autocorrection.toml",
 			"section": "data_science",
 			"trigger": "adaboost",
 			"buffer": "adaboost",
@@ -71,7 +71,7 @@
 		{
 			"id": "magic_key.text_expansion_symbols.(1)★",
 			"family": "magic_key",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/magickey.toml",
 			"section": "text_expansion_symbols",
 			"trigger": "(1)★",
 			"buffer": "(1)★",
@@ -85,7 +85,7 @@
 		{
 			"id": "magic_key.text_expansion_symbols_typst.$alpha$",
 			"family": "magic_key",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/magickey.toml",
 			"section": "text_expansion_symbols_typst",
 			"trigger": "$alpha$",
 			"buffer": "$alpha$",
@@ -99,7 +99,7 @@
 		{
 			"id": "magic_key.text_expansion_brands.gh★",
 			"family": "magic_key",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/magickey.toml",
 			"section": "text_expansion_brands",
 			"trigger": "gh★",
 			"buffer": "gh★",
@@ -113,7 +113,7 @@
 		{
 			"id": "magic_key.repeat_corrections.ccê",
 			"family": "magic_key",
-			"file": "layouts/registry/ergopti/hotstrings/repeatcorrections.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/repeatcorrections.toml",
 			"section": "repeat_corrections",
 			"trigger": "ccê",
 			"buffer": "ccê",
@@ -127,7 +127,7 @@
 		{
 			"id": "distances_reduction.qu.qa",
 			"family": "distances_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/distancesreduction.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/distancesreduction.toml",
 			"section": "qu",
 			"trigger": "qa",
 			"buffer": "qa",
@@ -141,7 +141,7 @@
 		{
 			"id": "distances_reduction.comma_j.,a",
 			"family": "distances_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/distancesreduction.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/distancesreduction.toml",
 			"section": "comma_j",
 			"trigger": ",a",
 			"buffer": ",a",
@@ -155,7 +155,7 @@
 		{
 			"id": "distances_reduction.comma_far_letters.,c",
 			"family": "distances_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/distancesreduction.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/distancesreduction.toml",
 			"section": "comma_far_letters",
 			"trigger": ",c",
 			"buffer": ",c",
@@ -169,7 +169,7 @@
 		{
 			"id": "sfbs_reduction.comma.,d",
 			"family": "sfbs_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/sfbsreduction.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/sfbsreduction.toml",
 			"section": "comma",
 			"trigger": ",d",
 			"buffer": ",d",
@@ -183,7 +183,7 @@
 		{
 			"id": "sfbs_reduction.e_circ.éê",
 			"family": "sfbs_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/sfbsreduction.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/sfbsreduction.toml",
 			"section": "e_circ",
 			"trigger": "éê",
 			"buffer": "éê",
@@ -197,7 +197,7 @@
 		{
 			"id": "sfbs_reduction.i_e_acute.àé",
 			"family": "sfbs_reduction",
-			"file": "layouts/registry/ergopti/hotstrings/sfbsreduction.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/sfbsreduction.toml",
 			"section": "i_e_acute",
 			"trigger": "àé",
 			"buffer": "àé",
@@ -211,7 +211,7 @@
 		{
 			"id": "rolls.hc.hc",
 			"family": "rolls",
-			"file": "layouts/registry/ergopti/hotstrings/rolls.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/rolls.toml",
 			"section": "hc",
 			"trigger": "hc",
 			"buffer": "hc",
@@ -225,7 +225,7 @@
 		{
 			"id": "rolls.sx.sx",
 			"family": "rolls",
-			"file": "layouts/registry/ergopti/hotstrings/rolls.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/rolls.toml",
 			"section": "sx",
 			"trigger": "sx",
 			"buffer": "sx",
@@ -239,7 +239,7 @@
 		{
 			"id": "rolls.close_chevron_tag.<@",
 			"family": "rolls",
-			"file": "layouts/registry/ergopti/hotstrings/rolls.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/rolls.toml",
 			"section": "close_chevron_tag",
 			"trigger": "<@",
 			"buffer": "<@",
@@ -253,7 +253,7 @@
 		{
 			"id": "french_distancesreduction.suffixes_a.à'",
 			"family": "french_distancesreduction",
-			"file": "layouts/registry/ergopti/hotstrings/suffixes_a.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/suffixes_a.toml",
 			"section": "suffixes_a",
 			"trigger": "à'",
 			"buffer": "à'",
@@ -267,7 +267,7 @@
 		{
 			"id": "french_distancesreduction.suffixes_a.àa",
 			"family": "french_distancesreduction",
-			"file": "layouts/registry/ergopti/hotstrings/suffixes_a.toml",
+			"file": "{layouts.registry}/ergopti/hotstrings/suffixes_a.toml",
 			"section": "suffixes_a",
 			"trigger": "àa",
 			"buffer": "àa",
@@ -281,7 +281,7 @@
 		{
 			"id": "french_autocorrection.circumflex.abim",
 			"family": "french_autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/french/autocorrection.toml",
 			"section": "circumflex",
 			"trigger": "abim",
 			"buffer": "abim",
@@ -295,7 +295,7 @@
 		{
 			"id": "french_autocorrection.elision.c'",
 			"family": "french_autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/french/autocorrection.toml",
 			"section": "elision",
 			"trigger": "c'",
 			"buffer": "c'",
@@ -309,7 +309,7 @@
 		{
 			"id": "french_autocorrection.inversion_hyphen.aije",
 			"family": "french_autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/french/autocorrection.toml",
 			"section": "inversion_hyphen",
 			"trigger": "aije",
 			"buffer": "aije",
@@ -323,7 +323,7 @@
 		{
 			"id": "french_magickey.abbreviations_everyday.+m★",
 			"family": "french_magickey",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/magickey.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/french/magickey.toml",
 			"section": "abbreviations_everyday",
 			"trigger": "+m★",
 			"buffer": "+m★",
@@ -337,7 +337,7 @@
 		{
 			"id": "french_magickey.ordinals.1ere★",
 			"family": "french_magickey",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/magickey.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/french/magickey.toml",
 			"section": "ordinals",
 			"trigger": "1ere★",
 			"buffer": "1ere★",
@@ -351,7 +351,7 @@
 		{
 			"id": "french_magickey.abbreviations_work.cdt★",
 			"family": "french_magickey",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/magickey.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/french/magickey.toml",
 			"section": "abbreviations_work",
 			"trigger": "cdt★",
 			"buffer": "cdt★",
@@ -365,7 +365,7 @@
 		{
 			"id": "english_autocorrection.contractions.it's",
 			"family": "english_autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/autocorrection.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/english/autocorrection.toml",
 			"section": "contractions",
 			"trigger": "it's",
 			"buffer": "it's",
@@ -379,7 +379,7 @@
 		{
 			"id": "english_autocorrection.contractions.i'm",
 			"family": "english_autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/autocorrection.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/english/autocorrection.toml",
 			"section": "contractions",
 			"trigger": "i'm",
 			"buffer": "i'm",
@@ -391,9 +391,37 @@
 			}
 		},
 		{
+			"id": "english_autocorrection.misspellings.recieve",
+			"family": "english_autocorrection",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/english/autocorrection.toml",
+			"section": "misspellings",
+			"trigger": "recieve",
+			"buffer": "recieve",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "receive",
+				"backspace_count": 7
+			}
+		},
+		{
+			"id": "english_autocorrection.misspellings.teh",
+			"family": "english_autocorrection",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/english/autocorrection.toml",
+			"section": "misspellings",
+			"trigger": "teh",
+			"buffer": "teh",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "the",
+				"backspace_count": 3
+			}
+		},
+		{
 			"id": "english_magickey.abbreviations.idk★",
 			"family": "english_magickey",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/magickey.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/english/magickey.toml",
 			"section": "abbreviations",
 			"trigger": "idk★",
 			"buffer": "idk★",
@@ -407,7 +435,7 @@
 		{
 			"id": "english_magickey.abbreviations.ty★",
 			"family": "english_magickey",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/magickey.toml",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/english/magickey.toml",
 			"section": "abbreviations",
 			"trigger": "ty★",
 			"buffer": "ty★",

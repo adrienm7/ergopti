@@ -15,7 +15,7 @@ _ManagedNetwork_TestCorpus() {
 	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\network\failure_vectors.json", "UTF-8"))
 	Contract := ManagedNetworkFailureContract(Policy)
 	AssertEqual(1, Corpus["schema_version"])
-	AssertEqual(53, Corpus["vectors"].Length, "independent network failure inventory")
+	AssertEqual(64, Corpus["vectors"].Length, "independent network failure inventory")
 	Labels := Map("retry", "network.action.retry", "proxy_settings", "network.action.open_proxy_settings",
 		"download_folder", "network.action.open_download_folder", "diagnostics", "error_dialog.open_log")
 	for Vector in Corpus["vectors"] {
@@ -32,8 +32,11 @@ _ManagedNetwork_TestCorpus() {
 		}
 		if Vector.Has("evidence")
 			AssertEqual(Vector["evidence"], Report["evidence"], Id . " evidence")
+		if Vector.Has("kind")
+			AssertEqual(Vector["kind"], Report["kind"], Id . " kind")
+		AssertEqual(Contract.Kind(Report["cause"]), Report["kind"], Id . " kind of its cause")
 		for Key in Report
-			AssertTrue(Key == "cause" || Key == "message_key" || Key == "evidence" || Key == "actions",
+			AssertTrue(Key == "cause" || Key == "message_key" || Key == "kind" || Key == "evidence" || Key == "actions",
 				"failure reports must not copy URLs, stderr, paths or credentials")
 	}
 }
@@ -55,12 +58,18 @@ Test("Managed network failures: action click rechecks retired owner", _ManagedNe
 _ManagedNetwork_TestPolicyRefusals() {
 	global _SharedDir
 	Text := FileRead(_SharedDir . "\core\network\data\managed_network.json", "UTF-8")
-	for Kind in ["field", "vacuous", "capability"] {
+	for Kind in ["field", "vacuous", "capability", "no_kind", "unknown_kind", "no_kinds"] {
 		Policy := JsonParse(Text)
 		if Kind == "field"
 			Policy["rules"][1]["when"]["typo_stage"] := ["file_write"]
 		else if Kind == "vacuous"
 			Policy["rules"][1]["when"] := Map()
+		else if Kind == "no_kind"
+			Policy["causes"]["offline"].Delete("kind")
+		else if Kind == "unknown_kind"
+			Policy["causes"]["offline"]["kind"] := "calm"
+		else if Kind == "no_kinds"
+			Policy.Delete("kinds")
 		else
 			Policy["actions"]["retry"]["requires"] := ["imaginary_owner"]
 		Refused := false

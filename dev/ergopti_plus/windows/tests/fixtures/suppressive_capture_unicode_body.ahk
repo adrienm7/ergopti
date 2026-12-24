@@ -254,7 +254,7 @@ _UNC_Inject() {
 			if InStr(_UNC.Case, "one-shot-disabled-") == 1
 				OneShotShiftFix()
 			_UNC.Debt := true, _UNC.Injected := true, _UNC.Calls += 1
-			_UNC.Inserted := _LLM_TerminalOutputSendInputNative(_UNC.Units.Length * 2, Packets, 40)
+			_UNC.Inserted := _LLM_TerminalOutputPacketNative(_UNC.Units.Length * 2, Packets, 40)
 			_UNC_Require(_UNC.Inserted == _UNC.Units.Length * 2, "The native primitive refused part of the exact INPUT40 vector.")
 		} finally Critical(PreviousCritical)
 	} catch as Err {
@@ -353,7 +353,7 @@ _UNC_OpenCapture(Window := 0, Display := true) {
 _UNC_FocusCapture() {
 	global _UNC
 	WinActivate("ahk_id " . _UNC.Hwnd)
-	_UNC_Require(WinWaitActive("ahk_id " . _UNC.Hwnd, , 3), "The exact owned Edit could not activate.")
+	_UNC_Require(WinWaitActive("ahk_id " . _UNC.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact owned Edit could not activate.")
 	_UNC.Edit.Focus()
 	_UNC_Admit()
 }

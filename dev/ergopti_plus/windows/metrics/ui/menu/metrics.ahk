@@ -31,6 +31,8 @@ global _MET_STATE_GETTERS := Map(
 	ConfigLeaf.WPM_WIDGET_VISIBLE,      () => WPMWidget.visible,
 	"metrics_widget_colors",   () => WPMWidget.use_colors,
 	"metrics_widget_graph",    () => WPMWidget.show_graph,
+	; Ticked while the widget is being placed by hand (edit.ahk).
+	"wpm_widget_editing",      () => WPMWidget.editing,
 	; Read by the manifest's checked_when predicates, so the checkmark state is
 	; declared beside the row rather than restated in each handler.
 	"metrics_filter_private",  () => MetricsFilters.private_browsing,
@@ -39,8 +41,7 @@ global _MET_STATE_GETTERS := Map(
 	; The encryption row became `check` on 2026-08-07, so its tick is read here
 	; instead of being set by a handler.
 	"metrics_encrypt_enabled", () => KL_Enc_IsEnabled(),
-	; The user's pause from the Metrics menu, ticked from the pause state itself.
-	"metrics_suspended",       () => KL_IsCollectionSuspended(),
+	"metrics_vault_absent",    () => KL_VaultMenu_Absent(),
 )
 
 ; Build the « 📊 Métriques » submenu. The caller publishes the completed tree
@@ -72,11 +73,14 @@ BuildMetricsMenu() {
 		MenuCommand.FILTER_SECURE,   ToggleFilterSecureField,
 		MenuCommand.FILTER_SYSAUTH,  ToggleFilterSystemAuth,
 		"encryption",         ToggleAtRestEncryption,
+		MenuCommand.VAULT_SHOW_CODE, KL_VaultMenu_ShowNewCode,
+		MenuCommand.VAULT_TRANSFER, KL_VaultMenu_Transfer,
+		MenuCommand.VAULT_IMPORT,   KL_VaultMenu_Import,
+		MenuCommand.METRICS_BACKUP, KL_VaultMenu_Backup,
+		MenuCommand.EDIT_WPM_WIDGET, (*) => _ToggleWpmWidgetEdit(),
 		MenuCommand.RESET_WPM_POSITION, (*) => WPMWidget_ResetPosition(),
 		MenuCommand.SHOW_TYPING,     KLUI_ToggleTyping,
 		MenuCommand.SHOW_APPS,       KLUI_ToggleApps,
-		MenuCommand.METRICS_SUSPEND, (*) => ToggleMetricsCollectionPause(),
-		MenuCommand.METRICS_RESET_SESSION, (*) => ResetMetricsSession(),
 	)
 		Commands[Id] := Handler
 
@@ -86,35 +90,6 @@ BuildMetricsMenu() {
 	)
 
 	return MenuRenderer_Build("metrics_menu", "Metrics", DynHandlers, "", ListProviders, Commands, _MET_STATE_GETTERS)
-}
-
-; The Metrics menu's pause row. Pausing stores the text already typed, then stops
-; recording until the row is ticked off or the driver reloads; the tick is
-; repainted from the pause state itself.
-ToggleMetricsCollectionPause(SuspendFn := 0, ResumeFn := 0, RebuildFn := 0) {
-	InheritedCritical := A_IsCritical
-	if InheritedCritical {
-		Critical("Off")
-		try return ToggleMetricsCollectionPause(SuspendFn, ResumeFn, RebuildFn)
-		finally Critical(InheritedCritical)
-	}
-	if KL_IsCollectionSuspended()
-		HasMethod(ResumeFn, "Call") ? ResumeFn.Call() : KL_ResumeCollection()
-	else
-		HasMethod(SuspendFn, "Call") ? SuspendFn.Call() : KL_SuspendCollection()
-	return _MET_RebuildWidgetMenu(RebuildFn)
-}
-
-; The Metrics menu's session-reset row: ends the typing session, stores what is
-; pending, and restarts the live figures. Stored history is untouched.
-ResetMetricsSession(ResetFn := 0) {
-	InheritedCritical := A_IsCritical
-	if InheritedCritical {
-		Critical("Off")
-		try return ResetMetricsSession(ResetFn)
-		finally Critical(InheritedCritical)
-	}
-	return HasMethod(ResetFn, "Call") ? ResetFn.Call() : KL_ResetSession()
 }
 
 ; List provider: App exclusion — label reflects current count.

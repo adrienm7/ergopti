@@ -45,7 +45,7 @@ _RHL_ChildSource(Mode := "") {
 	global _DriverDir
 	Source := "#Requires AutoHotkey v2.0`n#NoTrayIcon`n#SingleInstance Off`n#Warn All, StdOut`n#Warn VarUnset, Off`n"
 	for Symbol in ["MF_ShouldFilter", "WallClockTimestamp", "TickElapsed64", "HotPath_Now", "WICaptureBoundedFocusSnapshot",
-		"KL_Roi_TextAllowed", "KL_Enc_IsEnabled", "_KL_JournalPendingEntries"] {
+		"KL_Roi_TextAllowed", "KL_Enc_IsEnabled", "KL_Vault_IsEnvelope", "_KL_JournalPendingEntries"] {
 		Owner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(Owner != "", "The child must include the actual owner of " . Symbol)
 		Source .= "#Include " . Owner . "`n"
@@ -70,8 +70,8 @@ _RHL_ChildSource(Mode := "") {
 		AssertTrue(Body != "", "A real selected dependency must resolve: " . Symbol)
 		Source .= Body . "`n"
 	}
-	; KL_AppendLog and the hook sources ask the capture gate (Suspend or the
-	; metrics pause) that the collection module owns.
+	; KL_AppendLog and the hook sources ask the capture gate (Suspend) that the
+	; collection module owns.
 	if Mode == "keys" {
 		Source .= _DriverClassFileSource("KeystatsConst") . "`n"
 		for Symbol in ["KL_Hook_OnChar", "KL_Watchers_OnKeystroke", "KL_InvalidatePasswordFocus",
@@ -86,10 +86,7 @@ _RHL_ChildSource(Mode := "") {
 			Source .= Body . "`n"
 		}
 	} else {
-		GateOwner := _DriverProductionFileForSymbol("KL_CaptureHeld", _DriverDir)
-		AssertTrue(RegExMatch(FileRead(GateOwner, "UTF-8"), "ms)^class KLCollection \{.*?^\}", &GateClass) > 0,
-			"The child must use the actual capture gate class KLCollection")
-		Source .= GateClass[0] . "`n" . _DriverFuncBody("KL_CaptureHeld") . "`n"
+		Source .= _DriverFuncBody("KL_CaptureHeld") . "`n"
 	}
 	return Source . "#Include " . _DriverDir . "\tests\fixtures\metrics\roi_halflife_native64_body.ahk`n"
 }
@@ -114,7 +111,7 @@ _RHL_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _RHL_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

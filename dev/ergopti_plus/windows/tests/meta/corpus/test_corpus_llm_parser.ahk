@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/corpus/test_corpus_llm_parser.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/corpus/test_corpus_llm_parser.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Parser Corpus Consumer (AHK)

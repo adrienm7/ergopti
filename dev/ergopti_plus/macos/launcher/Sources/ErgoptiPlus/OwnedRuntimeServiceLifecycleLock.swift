@@ -16,7 +16,7 @@ final class OwnedRuntimeServiceLifecycleLock {
 	private static func retained(_ owner: OwnedRuntimeServiceLifecycleLock) -> OwnedRuntimeServiceLifecycleLock {
 		rootLock.lock(); active[ObjectIdentifier(owner)] = owner; rootLock.unlock(); return owner
 	}
-	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/ErgoptiPlus", isDirectory: true)
+	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private static let name = ".runtime-service-lifecycle-lock"
 	private let lock = NSLock()
 	private let parent: OwnedRuntimeInstallTree, parentDescriptor: Int32, descriptor: Int32
@@ -27,7 +27,7 @@ final class OwnedRuntimeServiceLifecycleLock {
 	private var revoked = false, closeRefused = false
 	#if ERGOPTI_GUARDIAN_TEST_SUPPORT
 	private final class InitializerRetirementObservation { var result: Bool? }
-	private static let initializerObservationKey = "com.ergoptiplus.tests.lifecycle-initializer-retirement"
+	private static let initializerObservationKey = "fr.ergopti.tests.lifecycle-initializer-retirement"
 	private var initializerRetirementObservation: InitializerRetirementObservation?
 	#endif
 

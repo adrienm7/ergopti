@@ -12,11 +12,14 @@ sys.path.insert(0, str(GENERATION_DIR))
 import generate_xkb_files  # noqa: E402,F401
 import keylayout_to_xkb  # noqa: E402,F401
 
-STATIC_DIR = GENERATION_DIR.parents[2]
-LINUX_DIR = GENERATION_DIR.parent
-REGISTRY_DIR = STATIC_DIR / "layouts" / "registry"
+# The layout's version folders, which the generator writes.
+LINUX_DIR = generate_xkb_files.LINUX_DIR
+# The layout registry, through the repository path resolver the generator loads.
+REGISTRY_DIR = generate_xkb_files.repo("layouts.registry")
 INDEX_PATH = REGISTRY_DIR / "index.json"
-KEYCODES_PATH = STATIC_DIR / "ergopti_plus" / "_shared" / "layouts" / "data" / "mac_keycodes.json"
+# The app's shared tree, from the paths manifest.
+SHARED_DIR = generate_xkb_files.repo("ergoptia.shared")
+KEYCODES_PATH = SHARED_DIR / "layouts" / "data" / "mac_keycodes.json"
 
 
 def registry_entries() -> list:

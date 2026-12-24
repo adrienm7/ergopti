@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/menu/test_manifest_menu_checked_when.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/menu/test_manifest_menu_checked_when.ahk
 
 ; ==============================================================================
 ; MODULE: Declarative checked_when resolver

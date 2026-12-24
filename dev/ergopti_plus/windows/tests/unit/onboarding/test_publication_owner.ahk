@@ -34,7 +34,7 @@ _OBP_Transition(World) {
 	AssertTrue(DllCall("PostMessageW", "Ptr", OldHwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Int"),
 		"the original private wizard receives an actual native Close event")
 	Started := A_TickCount
-	while WMHandleExists(OldHwnd) && A_TickCount - Started < 2000
+	while WMHandleExists(OldHwnd) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(1)
 	AssertFalse(WMHandleExists(OldHwnd), "the real close handler must retire the original HWND")
 	if World.Mode == "reopened"

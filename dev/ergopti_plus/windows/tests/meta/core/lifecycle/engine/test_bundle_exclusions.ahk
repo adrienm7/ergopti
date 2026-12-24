@@ -12,11 +12,11 @@
 ; CHECKED INVARIANTS:
 ; 1. personal_shortcuts.ahk is excluded wherever it appears. At runtime
 ;    EnsurePersonalShortcutsFile() writes the stub to
-;    %LOCALAPPDATA%\Ergopti\_generated\ — the bundle copy is never loaded via
+;    %LOCALAPPDATA%\<app folder>\_generated\ — the bundle copy is never loaded via
 ;    #Include (Ergoptia.ahk resolves it from %LOCALAPPDATA%), so shipping it
 ;    only adds a stale hardcoded path with no benefit.
 ; 2. paths.toml is excluded the same way. The file contains a machine-specific
-;    ConfigDirPath override and lives under %LOCALAPPDATA%\Ergopti\ at runtime — a
+;    ConfigDirPath override and lives under %LOCALAPPDATA%\<app folder>\ at runtime — a
 ;    development copy is always the developer's local path.
 ; tools/test/test-windows-bundle-manifest.cjs proves on the resolved selection
 ; that neither ships; this test keeps the declaration from being dropped.
@@ -35,14 +35,7 @@
 ; =====================================
 
 _MetaCheckBundleExclusions() {
-	; Resolve the bundle manifest relative to the tests/ directory.
-	; tests/ sits at  static/ergopti_plus/windows/tests/
-	; manifest at     tools/build/windows_bundle_manifest.json
-	SplitPath(A_ScriptDir, , &TestsParent)      ; windows/
-	SplitPath(TestsParent, , &WindowsParent)    ; ergopti_plus/
-	SplitPath(WindowsParent, , &EpParent)       ; static/
-	SplitPath(EpParent, , &RepoRoot)            ; repo root
-	ManifestPath := RepoRoot . "\tools\build\windows_bundle_manifest.json"
+	ManifestPath := RepoPaths.Abs("tools.build") . "\windows_bundle_manifest.json"
 
 	; The suite runs from a checkout, which always has the manifest: a missing
 	; one fails here instead of passing without checking anything.

@@ -75,7 +75,17 @@ global KLR_PRE_ENCODING_BACKUP_SUFFIX := ".pre-ngram-encoding-2.bak"
 ; time would write hundreds of megabytes a minute to the user's disk to persist
 ; a few kilobytes of new events. Skipping a save costs the next worker only the
 ; re-application of the tail it already had to read.
-global KLR_CACHE_MIN_SAVE_INTERVAL_S := 300
+; The idle sidecar warm-up starts a worker after every minute of typing pause,
+; so a 5 min cadence still rewrote the 1.1 GB image of the maintainer's store at
+; nearly every warm-up (field log of 2026-12-17): 48 s of disk writes, and the
+; page copy alone took the worker's working set from 0.4 to 1.0 GB. An hour of
+; tail costs a few seconds to re-apply; KLR_CACHE_MAX_UNSAVED_BYTES saves sooner
+; when it would not.
+global KLR_CACHE_MIN_SAVE_INTERVAL_S := 3600
+; Ledger bytes consumed past the saved image that force a save before the
+; interval: beyond this, re-applying the tail in every worker costs more than
+; one save.
+global KLR_CACHE_MAX_UNSAVED_BYTES := 4 * 1024 * 1024
 
 
 
@@ -336,6 +346,7 @@ KLR_CacheAttach(md, logPath, BeforeDiscard := 0) {
 	; (KLR_OpenCandidate).
 	KLRCache.readonly := KLRCache.disposable && !Upgraded
 	KLRCache.last_sizes := Offsets
+	KLRCache.saved_sizes := KLR_CopyOffsets(Offsets)
 	KLRCache.ledger_snapshots := Snapshots
 	KLRCache.pending_snapshots := Map()
 	KLRCache.saved_at := SavedAt

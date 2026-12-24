@@ -211,10 +211,13 @@ helpers.describe("gesture axis slots: no advertised slot is unreachable", functi
 		local axis = 0
 		for _, slot in ipairs(slots) do
 			if slot:match("_horiz$") then axis = axis + 1 end
+			-- The desktop scrolls or clicks on a pair: those slots are held
+			-- (two-finger-held), every other offered slot must fire.
+			local held = require("gestures.engine.slot_report").slot_held_by_desktop(slot)
 			with_manager({ [slot] = "tab_next" }, nil, function(M, pressed)
-				helpers.assert_true(M.dispatch_gesture(gesture_for(slot)),
-					slot .. " is offered on Linux, so a gesture must be able to fire it")
-				helpers.assert_eq(#pressed, 1, slot .. " runs its action once")
+				helpers.assert_eq(M.dispatch_gesture(gesture_for(slot)), not held,
+					slot .. (held and " is held for the desktop" or " is offered on Linux, so a gesture must be able to fire it"))
+				helpers.assert_eq(#pressed, held and 0 or 1, slot .. " runs its action once, unless held")
 			end)
 		end
 		helpers.assert_eq(axis, 3, "the three shared axis slots are part of the offered set")

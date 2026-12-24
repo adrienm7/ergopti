@@ -26,7 +26,7 @@ import tempfile
 
 import container_session as cs
 
-BENCH = cs.DRIVER.parent.parent.parent / "tools" / "bench" / "linux-session-bench.py"
+BENCH = cs.DRIVER.parents[3] / "tools" / "bench" / "linux-session-bench.py"
 SHARED = cs.DRIVER.parent / "_shared"
 BOOTS = "5"
 

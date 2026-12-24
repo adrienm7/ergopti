@@ -5,6 +5,9 @@
 ; DESCRIPTION:
 ; Regression guard ensuring each Spotlight session receipt balances its exact
 ; gdiplus module handle after every dependent window and token is released.
+; The exact-module pairing is driven in
+; unit/core/ui/windows/test_spotlight_ownership.ahk; this file keeps the
+; native adapter's LoadLibrary and FreeLibrary calls.
 ;
 ; SCOPE: source introspection of core/ui/ui/spotlight/init.ahk.
 ; ==============================================================================
@@ -42,21 +45,6 @@ _SGFL_CheckFreeLibraryPresent() {
 		"core/ui/ui/spotlight/init.ahk must call FreeLibrary to release gdiplus — LoadLibrary without FreeLibrary leaks the DLL ref-count")
 }
 
-_SGFL_CheckHandleStored() {
-	Src := _SGFL_ReadSource("core/ui/ui/spotlight")
-	Assert(Src != "", "core/ui/ui/spotlight/init.ahk must be readable")
-
-	Acquire := _DriverFuncBody("_SpotlightSessionAcquireGdi")
-	Release := _DriverFuncBody("_SpotlightSessionRelease")
-	Assert(InStr(Acquire, 'Receipt["module"] := Native.LoadModule()'),
-		"Spotlight must store the exact module in its local session receipt")
-	Assert(InStr(Release, 'Native.FreeModule(Receipt["module"])'),
-		"Spotlight must free the exact module only after dependent cleanup")
-}
-
-
 Test("meta spotlight: FreeLibrary called to balance LoadLibrary(gdiplus)",
 	_SGFL_CheckFreeLibraryPresent)
 
-Test("meta spotlight: gdiplus module handle stored in the session receipt",
-	_SGFL_CheckHandleStored)

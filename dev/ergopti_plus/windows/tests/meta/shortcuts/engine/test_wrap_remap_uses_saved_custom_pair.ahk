@@ -4,8 +4,8 @@
 ; MODULE: Remapped Wrap Keys Honour a Saved Custom Pair Meta Test
 ; DESCRIPTION:
 ; Regression guard for the Windows wrap-symbols parity audit finding WSW-001.
-; It is read from source because the remap chain ends in a real selection and a
-; real SendInput burst.
+; The remap's use of the pair is read from source because the remap chain ends in
+; a real selection and a real SendInput burst; the pair lookup itself is driven.
 ;
 ; The Ergopti remap routes call WrapTextIfSelected with the delimiters their layout
 ; descriptor carries, which are the built-in ones. A pair saved from the tray
@@ -34,11 +34,19 @@ _WRC_RemapReadsSavedPair() {
 }
 Test("wrap-remap: a saved custom pair overrides the layout descriptor delimiters", _WRC_RemapReadsSavedPair)
 
+; The lookup itself is driven: it sends nothing.
 _WRC_LookupMatchesEitherEnd() {
-	Body := _StripFullLineComments(_DriverFuncBody("WrapSymbols_CustomPairFor"))
-	Assert(Body != "", "WrapSymbols_CustomPairFor must exist in the wrap-symbols config module")
-	Assert(InStr(Body, "_WS_Custom") > 0, "the lookup must read the saved custom pairs")
-	Assert(RegExMatch(Body, "s)Pair\[.left.\] == Symbol \|\| Pair\[.right.\] == Symbol") > 0,
-		"a custom pair must match its opening and its closing character")
+	global _WS_Custom
+	Saved := _WS_Custom
+	Pair := Map("left", "#", "right", "~")
+	_WS_Custom := [Map("left", "<", "right", ">"), Pair]
+	try {
+		AssertTrue(WrapSymbols_CustomPairFor("#") == Pair, "a custom pair must match its opening character")
+		AssertTrue(WrapSymbols_CustomPairFor("~") == Pair, "a custom pair must match its closing character")
+		AssertEqual(0, WrapSymbols_CustomPairFor("("), "a symbol no saved pair names has no custom pair")
+		_WS_Custom := []
+		AssertEqual(0, WrapSymbols_CustomPairFor("#"), "with no saved pair there is nothing to override")
+	} finally
+		_WS_Custom := Saved
 }
 Test("wrap-remap: the custom pair lookup matches either end of the pair", _WRC_LookupMatchesEitherEnd)

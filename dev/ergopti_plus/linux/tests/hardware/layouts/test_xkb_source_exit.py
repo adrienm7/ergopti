@@ -16,6 +16,10 @@ PROBE = r"""
 local root = arg[1]
 package.path = root .. '/?.lua;' .. root .. '/?/init.lua;'
   .. root .. '/../_shared/?.lua;' .. root .. '/../_shared/?/init.lua;' .. package.path
+-- This process owns the trusted command resolver (no test helpers here). The
+-- driver names each program by its resolved path, never through PATH, so the
+-- private clients answer for their names (ERGOPTI_FIXTURE_COMMANDS).
+require('tests.support.core.system_commands_init')
 require('core.lifecycle.engine.compat.utf8').install()
 assert(require('ffi').os == 'Linux' and jit ~= nil)
 local display = require('core.ui.engine.display_server')
@@ -31,6 +35,9 @@ print('XKB_SOURCE_RESULT ' .. require('core.text.engine.json').encode({
 }))
 capture.clear()
 """
+
+# Names the folder of private clients the probe's resolver answers first.
+PRIVATE_BIN_VARIABLE = "ERGOPTI_FIXTURE_COMMANDS"
 
 
 def native_library():
@@ -218,6 +225,7 @@ class KeymapSourceExitTests(unittest.TestCase):
                         XDG_RUNTIME_DIR=str(root),
                         XKB_DEFAULT_LAYOUT="us",
                     )
+                    environment[PRIVATE_BIN_VARIABLE] = str(binary)
                     if route == "xwayland":
                         environment["DISPLAY"] = ":private-fixture"
                     command = (

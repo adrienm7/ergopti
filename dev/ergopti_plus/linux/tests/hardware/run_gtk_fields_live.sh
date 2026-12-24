@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/run_gtk_fields_live.sh
+# apps/ergoptia/src/linux/tests/hardware/run_gtk_fields_live.sh
 #
 # A desktop for the flows that act inside real GTK text fields
 # (run_shortcut_transforms_live.lua, hotstrings/run_fields_live.lua): an X server,

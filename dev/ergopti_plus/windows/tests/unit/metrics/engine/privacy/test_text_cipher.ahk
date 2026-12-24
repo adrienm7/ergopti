@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/privacy/test_text_cipher.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/privacy/test_text_cipher.ahk
 
 ; ==============================================================================
 ; MODULE: At-Rest Encryption Tests (Windows)

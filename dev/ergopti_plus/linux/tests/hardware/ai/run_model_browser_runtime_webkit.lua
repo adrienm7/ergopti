@@ -64,6 +64,8 @@ if not pcall(lgi.require, "WebKit2", "4.1") then abort("WebKit2GTK 4.1 is unavai
 local ok_luv, uv = pcall(require, "luv")
 if not ok_luv then abort("lua-luv is not installed.") end
 local Gtk = lgi.require("Gtk", "3.0")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 if os.getenv("ERGOPTI_LIVE_DEBUG") then
 	require("core.logger.engine").set_sink(function(line) io.stderr:write(line, "\n") end)
@@ -71,6 +73,7 @@ end
 
 local I18n = require("core.i18n.engine.i18n")
 local Json = require("core.text.engine.json")
+local Outcome = require("tests.support.ai.install_outcome")
 local Http = require("core.network.adapters.http_client")
 local Native = require("core.process.adapters.owned_process")
 
@@ -93,11 +96,14 @@ local function trace(step)
 end
 local function host_of(url) return tostring(type(url) == "string" and url:match("^%a+://([^/]+)") or "?") end
 local Logger = require("core.logger.engine.shim")
+-- The last error an owner logged: the cause of an install that failed.
+local last_error = nil
 for _, level in ipairs({ "error", "warn" }) do
 	local original = Logger[level]
 	Logger[level] = function(tag, format, ...)
 		local ok, text = pcall(string.format, format, ...)
 		trace(level .. " " .. tostring(tag) .. " " .. (ok and text or tostring(format)))
+		if level == "error" then last_error = ok and text or tostring(format) end
 		return original(tag, format, ...)
 	end
 end
@@ -310,15 +316,23 @@ local function run()
 	check(wait_for(function() return Engine.runtime_pending() or Engine.is_enabled() end, 30),
 		"the click starts the AI enable, which installs the runtime")
 	local next_beat = uv.hrtime()
-	local enabled = wait_for(function()
+	local outcome, failure
+	wait_for(function()
 		if uv.hrtime() >= next_beat then
 			next_beat = uv.hrtime() + 30e9
 			trace(string.format("install: enabled=%s pending=%s consents=%d", tostring(Engine.is_enabled()),
 				tostring(Engine.runtime_pending()), consents))
 		end
-		return Engine.is_enabled() and not Engine.runtime_pending()
+		outcome, failure = Outcome.read(Engine, InstallState)
+		return outcome ~= nil
 	end, INSTALL_SECONDS)
-	check(enabled and consents == 1 and #archive_urls == 1 and archive_urls[1] == OFFICIAL_ARCHIVE,
+	if outcome == "failed" then
+		-- Every later check needs the runtime: they would only repeat this cause.
+		check(false, string.format("the install failed (%s) after %d download(s): %s",
+			failure, #archive_urls, tostring(last_error)))
+		return
+	end
+	check(outcome == "enabled" and consents == 1 and #archive_urls == 1 and archive_urls[1] == OFFICIAL_ARCHIVE,
 		string.format("one consent and one download of the pinned archive enable the AI (consents=%d, downloads=%d)",
 			consents, #archive_urls))
 	check(#services == 1 and services[1]:is_running() == true, "the owned Ollama daemon runs")

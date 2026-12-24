@@ -181,7 +181,7 @@ _CLW_BuildWindow(Channel, Request) {
 
 	WinTitle := t("changelog_window.window_title")
 	g := Gui_Create("+Resize +MinSize860x540", WinTitle)
-	g.BackColor := "0x1c1c1e"
+	WebView_DressWindow(g)
 	g.MarginX   := 0
 	g.MarginY   := 0
 
@@ -774,18 +774,35 @@ _CLW_SourceFailed(Context, Status, Reason) {
 			SetTimer(_CLW_DoFetch.Bind(Feed), -1)
 		return
 	}
-	try LoggerWarn("Changelog", "Release sources exhausted: API failed ({1}), Atom feed failed ({2}) (channel={3}).",
-		Context.ApiFailure, Reason, Channel)
+	RateLimited := (Context.ApiStatus == 403 or Context.ApiStatus == 429)
+	; A rate limit is GitHub answering: only an unanswered feed proves the
+	; network missing, as in the shared Lua owner (release_sources.lua)
+	if (!RateLimited && _CLW_NetworkOffline(Context)) {
+		try LoggerInfo("Changelog", "Release sources unreachable, the network is offline (cause {1}): API ({2}), Atom feed ({3}) (channel={4}).",
+			Context.NetworkReport["cause"], Context.ApiFailure, Reason, Channel)
+	} else {
+		try LoggerWarn("Changelog", "Release sources exhausted: API failed ({1}), Atom feed failed ({2}) (channel={3}).",
+			Context.ApiFailure, Reason, Channel)
+	}
 	global _CLW_LastList := 0
 	; A rate-limit is not an outage, and telling the user to check their
 	; connection sends them after the wrong problem.
-	ErrKey := (Context.ApiStatus == 403 or Context.ApiStatus == 429)
-		? "changelog_window.error_rate_limited"
-		: "changelog_window.error_network"
+	ErrKey := RateLimited ? "changelog_window.error_rate_limited" : "changelog_window.error_network"
 	NetworkKey := Context.HasProp("NetworkReport") ? ManagedNetworkFailureWindows_MessageKey(Context.NetworkReport) : ""
-	if NetworkKey != "" && Context.ApiStatus != 403 && Context.ApiStatus != 429
+	if NetworkKey != "" && !RateLimited
 		ErrKey := NetworkKey
 	_CLW_Eval("injectError(" . _CLW_JsStr(t(ErrKey)) . ")", Context)
+}
+
+/**
+ * Whether the failed source's canonical managed-network report proves the
+ * network missing (presentation kind "offline" in managed_network.json).
+ * @param {Object} Context - The source's fetch context.
+ * @returns {Boolean}
+ */
+_CLW_NetworkOffline(Context) {
+	return Context.HasProp("NetworkReport")
+		&& ManagedNetworkFailureWindows_Kind(Context.NetworkReport) == "offline"
 }
 
 ; Non-blocking completion poll for one in-flight async changelog fetch. Asks
@@ -855,8 +872,15 @@ _CLW_PollFetch(Req, Context, Polls) {
 	if (Json == "") {
 		; A non-200 used to leave in silence; the HTTP status is what separates a
 		; 403 rate-limit from a proxy refusal or an outage, so it is always logged.
-		try LoggerWarn("Changelog", "Release source {1} returned HTTP {2}: {3} (channel={4}).",
-			Context.Stage, Status, Reason, Channel)
+		; An offline PC is no fault (maintainer report 2026-12-18): INFO keeps the
+		; errors file for real failures.
+		if (_CLW_NetworkOffline(Context)) {
+			try LoggerInfo("Changelog", "Release source {1} returned HTTP {2}, the network is offline: {3} (channel={4}).",
+				Context.Stage, Status, Reason, Channel)
+		} else {
+			try LoggerWarn("Changelog", "Release source {1} returned HTTP {2}: {3} (channel={4}).",
+				Context.Stage, Status, Reason, Channel)
+		}
 		_CLW_SourceFailed(Context, Status, Reason)
 		return
 	}
@@ -904,6 +928,8 @@ _CLW_InstallSeed() {
 	return "window.__installed_version=" . _CLW_JsStr(Updater_CurrentVersion()) . ";"
 		. "window.__install_blocked_key=" . _CLW_JsStr(_CLW_InstallBlocked()) . ";"
 		. "window.__restorable_backup=" . BackupJson . ";"
+		. "window.__running_system={name:" . _CLW_JsStr(MINIMUM_SYSTEM_NAME)
+		. ",version:" . _CLW_JsStr(WebView_RuntimeVersion()) . "};"
 }
 
 /**
@@ -1026,8 +1052,11 @@ _CLW_FindRelease(Tag, Channel := "") {
 		return Map("reason", RELEASE_INSTALL_REASONS["unknown_release"])
 	Wanted := _Updater_NormalizeTag(Tag)
 	for _, Release in Updater_ParseReleasesList(_CLW_LastList["json"]) {
-		if (_Updater_NormalizeTag(Release.Tag) == Wanted)
-			return Map("release", Release)
+		if (_Updater_NormalizeTag(Release.Tag) != Wanted)
+			continue
+		if IsObject(MinimumSystem_Refusal(MinimumSystem_Parse(Release.Body), MINIMUM_SYSTEM_NAME, WebView_RuntimeVersion()))
+			return Map("reason", RELEASE_INSTALL_REASONS["system"])
+		return Map("release", Release)
 	}
 	return Map("reason", RELEASE_INSTALL_REASONS["unknown_release"])
 }

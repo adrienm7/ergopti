@@ -1,0 +1,1 @@
+import{n as e}from"../chunks/BLXQ4ufn.js";import"../chunks/CghdLerU.js";import"../chunks/BI_Mk-T4.js";import{t}from"../chunks/C18K6PKz.js";var n=e({csr:()=>!1,trailingSlash:()=>r}),r=`always`;function i(e){t(e,{from:`/ergoptia/faq`})}export{i as component,n as universal};

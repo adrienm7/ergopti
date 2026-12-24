@@ -59,6 +59,9 @@
 # live: it must only READ data, so the user can consult the past. The parent row
 # in the main menu is never greyed for it. Both renderers apply this once, in
 # their build; no driver restates it. test-menu-category-off-rule.cjs holds it.
+# A `group` or `command` declaring `independent_of_category = true` also stays
+# live: its feature does not depend on the category's switch (the anti-sleep
+# submenu under Shortcuts, maintainer 2026-12-20).
 
 [menu]
 # Shared child records drive the Dynamic family order, separators and native
@@ -198,6 +201,23 @@ i18n = "healthcheck.state.unavailable"
 disabled_when = ["personal_directory_ready"]
 disabled_reason_key = "menu.hotstrings.personal_directory_unavailable"
 
+# What a feature needs from its OS to work at all, declared once per feature on
+# its enable row (`requires`): while the driver's probe answers that the
+# capability is unavailable, both renderers grey every row of that submenu
+# with « label — head of reason_key », the switch included and unticked, except
+# the rows declaring `fixes` for it, the way out. A driver registers one probe
+# per capability its `platforms` name (the menu-capability-gating check);
+# the probe is read at every build, so the next open or refresh follows it.
+#
+# remap_runtime: the engine that remaps keys. macOS: Ergopti's own Karabiner
+# runtime (ADR 011), unavailable while its owner reports a block the Tap-Holds
+# title shows red. Linux: the daemon's evdev capture, which remaps only while
+# it runs grabbed. Windows has no such engine to lose: its tap-holds and chords
+# are AutoHotkey hooks of the driver process itself.
+[menu.capabilities.remap_runtime]
+reason_key = "menu.capability.remap_runtime_unavailable"
+platforms = ["hs", "linux"]
+
 [menu.gesture_slots]
 2 = ["tap_2", "swipe_2_left", "swipe_2_right", "swipe_2_up", "swipe_2_down", "swipe_2_left_up", "swipe_2_right_up", "swipe_2_left_down", "swipe_2_right_down"]
 3 = ["tap_3", "swipe_3_left", "swipe_3_right", "swipe_3_up", "swipe_3_down", "swipe_3_left_up", "swipe_3_right_up", "swipe_3_left_down", "swipe_3_right_down"]
@@ -264,6 +284,15 @@ reason_key = "platform_reason.tray_top_level_rows_are_each_drivers"
 # the Karabiner runtime the tap-holds depend on (maintainer, 2026-11-23).
 # Windows and Linux draw none: their tap-holds run inside the driver's own
 # process, which has no separate runtime that can wait, fail or be missing.
+# What every key does now, drawn on the user's keyboard, above the three groups
+# that set it (maintainer, 2026-12-23). Its open_keyboard_map action binds it to
+# a shortcut.
+[[menu.top_level]]
+type = "command"
+id = "keyboard_map"
+i18n = "menu.keyboard_map.title"
+boot_deferred = true
+
 [[menu.top_level]]
 type = "group"
 id = "tap_holds"
@@ -308,6 +337,16 @@ id = "keyboard_layout"
 i18n = "menu.layout.title"
 rows = []
 checked_when = ["layout_enabled"]
+boot_deferred = true
+
+# The typing trainer, a product of its own next to the Lab (maintainer,
+# 2026-12-20), after the layout menu so that Studio stays right before it: it
+# opens the trainer's page in the app's window, offline, on the layout the app
+# uses. Its open_typing_trainer action binds it to a shortcut.
+[[menu.top_level]]
+type = "command"
+id = "typing_trainer"
+i18n = "menu.typing_trainer.title"
 boot_deferred = true
 
 [[menu.top_level]]
@@ -654,6 +693,21 @@ i18n = "menu.about.channel_menu"
 choice_registry = "updater.channels"
 show_current_choice = true
 current_choice_placeholder = "{channel}"
+
+# What happens when a new version comes out: a notice, or no check at all. It
+# reads and writes the check interval (0 is off), so it always agrees with the
+# frequency below. There is no automatic installation, by decision.
+[[menu.about_update_mode_menu]]
+type = "choice"
+id = "update_mode"
+# A local version installs nothing: greyed with its reason by the shared renderer.
+disabled_when = ["installed_build"]
+disabled_reason_key = "menu.about.source_run_reason"
+path = "updater.check_interval_seconds"
+i18n = "menu.about.update_mode_menu"
+choice_registry = "updater.modes"
+show_current_choice = true
+current_choice_label_value = true
 
 # The cadence registry owns numeric values and duration labels; the shared
 # renderer owns order, ticks and the translated current-choice caption.
@@ -1087,6 +1141,18 @@ type = "command"
 id = "setup_wizard"
 i18n = "menu.global.setup_wizard"
 
+# The permissions assistant (macOS): each privacy grant with its live status, an
+# Allow button that opens the exact System Settings pane and a panel whose app
+# icon is dragged into the list. Hidden elsewhere (hidden_row_reasons.json):
+# Windows has no per-app privacy lists to fill, and the Linux launcher sets up
+# its input and uinput groups with one pkexec prompt.
+[[menu.configuration_menu]]
+type = "command"
+id = "permissions_assistant"
+i18n = "menu.global.permissions_assistant"
+platforms = ["hs"]
+unavailable = "hide"
+
 # The proxy override (Issue #101 point 2): automatic (the system settings, a
 # company PAC included), direct, or one relay every managed download uses. Its
 # key and default are _shared/core/network/data/proxy_override.json; the shared
@@ -1104,6 +1170,13 @@ i18n = "menu.configuration.header_network"
 type = "command"
 id = "proxy_override"
 i18n = "menu.debug.proxy_override"
+
+# Opens the network-connections document as the installed version shipped it: every
+# host the application contacts, what for and when.
+[[menu.configuration_menu]]
+type = "command"
+id = "network_connections"
+i18n = "menu.configuration.network_connections"
 
 # How the app's own windows show their text (the features' comment in
 # manifest.toml): each driver seeds the choice into every WebView window it
@@ -1149,65 +1222,37 @@ path = "script.reading_spacing"
 show_current_choice = true
 current_choice_label_value = true
 
-# The anti-sleep mode's presets and options (maintainer, 2026-11-25), a setting
-# of the session rather than a feature of its own: it moved from the tray's top
-# level into Configuration on 2026-11-26 (maintainer: « totalement nul » at the
-# top level). Ctrl+M toggles the mode with the active preset; this submenu
-# picks the preset and switches its parts. Its rows are runtime data (the
-# user's presets), so each driver's group builder fills keep_awake_menu from
-# the shared presets store (_shared/shortcuts/engine/keep_awake/presets.lua).
+# In this group because Cmd+Tab then reaches the app's windows from the keyboard.
+# macOS alone has a Dock the app stays out of: the taskbar of Windows and a
+# Linux desktop's bar already list each open window. Hidden elsewhere
+# (hidden_row_reasons.json).
+[[menu.configuration_menu]]
+type = "check"
+id = "dock_icon_with_windows"
+i18n = "menu.configuration.dock_icon_with_windows"
+checked_when = ["dock_icon_with_windows_enabled"]
+platforms = ["hs"]
+unavailable = "hide"
+
 [[menu.configuration_menu]]
 type = "---"
 
 [[menu.configuration_menu]]
 type = "section_header"
-i18n = "menu.configuration.header_sleep"
+i18n = "menu.configuration.header_quit"
 
 [[menu.configuration_menu]]
-type = "group"
-id = "keep_awake"
-i18n = "menu.keep_awake.title"
-
-# These four carried an id and nothing else until 2026-08-07 — no type, no label
-# key — so every driver that drew one spelled its label out in its own source.
-# They are `command` now, like the four rows below them, and the label is the
-# manifest's. macOS reads only the id from this array, so the added type changes
-# nothing there.
-[[menu.debug_menu]]
-type = "command"
-id = "window_spy"
-i18n = "menu.debug.window_spy"
-platforms = ["ahk"]
-reason_key = "platform_reason.debug_surface_is_each_drivers_own"
-[[menu.debug_menu]]
-type = "command"
-id = "list_vars"
-i18n = "menu.debug.list_vars"
-platforms = ["ahk"]
-reason_key = "platform_reason.debug_surface_is_each_drivers_own"
-[[menu.debug_menu]]
-type = "command"
-id = "key_history"
-i18n = "menu.debug.key_history"
-platforms = ["ahk"]
-reason_key = "platform_reason.debug_surface_is_each_drivers_own"
-[[menu.debug_menu]]
-type = "command"
-id = "console"
-i18n = "menu.debug.console"
-platforms = ["hs"]
-reason_key = "platform_reason.debug_surface_is_each_drivers_own"
-
-# `type` AND `id` on the separators: the shared renderer keys on the type, and
-# both driver-side loaders that predate it key on the id.
-[[menu.debug_menu]]
-type = "---"
-id = "---"
+type = "check"
+id = "confirm_quit"
+i18n = "menu.configuration.confirm_quit"
+checked_when = ["confirm_quit_enabled"]
 
 # The same groups on every driver, each under its title (maintainer,
-# 2026-12-03): « Retours » (reporting a bug, suggesting a feature), then the
-# logs, then « Diagnostic » last, which holds the diagnostics window, the field
-# report and the one Tests submenu where every check and probe lives.
+# 2026-12-03): « Bugs et suggestions » (reporting a bug, suggesting a feature),
+# then the logs, then « Diagnostic », which holds the diagnostics window, the
+# field report and the one Tests submenu where every check and probe lives, and
+# last « Outils développeur », each driver's own debugging surface (maintainer,
+# 2026-12-20).
 [[menu.debug_menu]]
 type = "section_header"
 i18n = "menu.debug.header_feedback"
@@ -1255,11 +1300,7 @@ checked_when = ["error_dialog_enabled"]
 type = "---"
 id = "---"
 
-[[menu.debug_menu]]
-type = "command"
-id = "open_logs"
-i18n = "menu.debug.open_logs"
-
+# The day's log, the day's errors, then their folder (maintainer, 2026-12-20).
 [[menu.debug_menu]]
 type = "command"
 id = "open_today_log"
@@ -1269,6 +1310,11 @@ i18n = "menu.debug.open_today_log"
 type = "command"
 id = "open_error_log"
 i18n = "menu.debug.open_error_log"
+
+[[menu.debug_menu]]
+type = "command"
+id = "open_logs"
+i18n = "menu.debug.open_logs"
 
 # « Export the logs (zip) » (maintainer decision, 2026-11-25): the one archive
 # a tester sends, the daily logs of the last days scrubbed of typed text
@@ -1309,6 +1355,52 @@ i18n = "menu.debug.field_report"
 type = "group"
 id = "debug_tests"
 i18n = "menu.debug.tests"
+
+# `type` AND `id` on the separators: the shared renderer keys on the type, and
+# both driver-side loaders that predate it key on the id.
+[[menu.debug_menu]]
+type = "---"
+id = "---"
+platforms = ["ahk", "hs"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+
+# « Outils développeur », last: each driver's own debugging surface. Linux has
+# none, so it draws neither this title nor the separator above it.
+[[menu.debug_menu]]
+type = "section_header"
+i18n = "menu.debug.header_developer_tools"
+platforms = ["ahk", "hs"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+
+# These four carried an id and nothing else until 2026-08-07 — no type, no label
+# key — so every driver that drew one spelled its label out in its own source.
+# They are `command` now, like the other rows of this menu, and the label is the
+# manifest's. macOS reads only the id from this array, so the added type changes
+# nothing there.
+[[menu.debug_menu]]
+type = "command"
+id = "window_spy"
+i18n = "menu.debug.window_spy"
+platforms = ["ahk"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+[[menu.debug_menu]]
+type = "command"
+id = "list_vars"
+i18n = "menu.debug.list_vars"
+platforms = ["ahk"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+[[menu.debug_menu]]
+type = "command"
+id = "key_history"
+i18n = "menu.debug.key_history"
+platforms = ["ahk"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+[[menu.debug_menu]]
+type = "command"
+id = "console"
+i18n = "menu.debug.console"
+platforms = ["hs"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
 
 # The rows of « Tests », in topic groups each headed by its title and set apart
 # by a separator, in the same order on every driver (maintainer request,
@@ -1465,6 +1557,53 @@ i18n = "common.clear_to_system"
 [[menu.shortcuts_menu]]
 type = "---"
 
+# « Actions et automatisations » (maintainer, 2026-12-20): the user's own
+# workflows and the anti-sleep mode open the menu, right after its first group.
+# The workflows (_shared/shortcuts/data/workflows/) are each an action a slot,
+# a gesture, a tap-hold key or a hotstring can run; the shared window
+# _shared/ui/user_workflows edits them on the three OS.
+[[menu.shortcuts_menu]]
+type = "section_header"
+i18n = "menu.shortcuts.header_actions"
+
+[[menu.shortcuts_menu]]
+type = "command"
+id = "user_workflows_editor"
+i18n = "menu.shortcuts.user_workflows"
+
+# The anti-sleep mode's presets and options (maintainer, 2026-11-25). It moved
+# from the tray's top level into Configuration on 2026-11-26, then here on
+# 2026-12-20. Ctrl+M toggles the mode with the active preset; this submenu
+# picks the preset and switches its parts. Its rows are runtime data (the
+# user's presets), so each driver's group builder fills keep_awake_menu from
+# the shared presets store (_shared/shortcuts/engine/keep_awake/presets.lua).
+# Every driver has the mode, so the group is declared for all three. It does
+# not depend on the Shortcuts switch, so it stays live while Shortcuts is off
+# (maintainer, 2026-12-20: it was always live in Configuration).
+# Its caption counts the presets its list holds, the user's own included, as
+# the other Shortcuts submenus count their entries (maintainer, 2026-12-21).
+[[menu.shortcuts_menu]]
+type = "group"
+id = "keep_awake"
+i18n = "menu.keep_awake.title"
+independent_of_category = true
+caption_count_policy = { value_getter = "keep_awake_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
+
+# « Caps Word »: what ends CapsWord on its own, the same submenu on the three
+# drivers (its rows are caps_word_auto_off_group). Titled « CapsWord :
+# désactivation automatique » among the modifier groups until 2026-12-20, when
+# the maintainer moved it here with the other settings of actions. Its caption
+# counts the delimiters, key kinds and pointer kinds that end CapsWord now, the rows its
+# submenu ticks (maintainer, 2026-12-21); the delay choice is not counted.
+[[menu.shortcuts_menu]]
+type = "group"
+id = "caps_word_auto_off"
+i18n = "menu.caps_word.title"
+caption_count_policy = { value_getter = "caps_word_auto_off_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
+
+[[menu.shortcuts_menu]]
+type = "---"
+
 [[menu.shortcuts_menu]]
 type = "command"
 id = "edit_chatgpt_url"
@@ -1551,17 +1690,6 @@ unavailable = "hide"
 [[menu.shortcuts_menu]]
 type = "---"
 
-# The user's own workflows (_shared/shortcuts/data/workflows/), each an action
-# a slot, a gesture, a tap-hold key or a hotstring can run; the shared window
-# _shared/ui/user_workflows edits them on the three OS.
-[[menu.shortcuts_menu]]
-type = "command"
-id = "user_workflows_editor"
-i18n = "menu.shortcuts.user_workflows"
-
-[[menu.shortcuts_menu]]
-type = "---"
-
 [[menu.shortcuts_menu]]
 type = "section_header"
 i18n = "menu.shortcuts.header_modifier_groups"
@@ -1594,6 +1722,36 @@ id = "keyboard_slots"
 # default there and every general catalogue assignment remains opt-in.
 platforms = ["ahk", "hs", "linux"]
 
+# The double taps and the sequences (ADR 013), edited in their own window
+# (_shared/ui/shortcut_sequences_editor): a trigger is recorded as it is pressed
+# or composed from lists, which no menu row can do.
+[[menu.shortcuts_menu]]
+type = "command"
+id = "shortcut_sequences_open"
+i18n = "menu.shortcuts.sequences.open"
+
+# Says, under the command above, that the system switches the keyboard layout
+# with the two keys a release shortcut is bound to; absent while it does not.
+[[menu.shortcuts_menu]]
+type = "list"
+id = "shortcut_sequences_notices"
+platforms = ["ahk", "linux"]
+reason_key = "platform_reason.macos_switches_input_sources_with_a_key"
+
+[[menu.shortcut_sequences_layout_switch_rows]]
+type = "label"
+id = "shortcut_sequences_layout_switch_stopped"
+i18n = "shortcut_sequences.editor.layout_switch.stopped"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.shortcut_sequences_layout_switch_rows]]
+type = "label"
+id = "shortcut_sequences_layout_switch_both"
+i18n = "shortcut_sequences.editor.layout_switch.both"
+platforms = ["linux"]
+unavailable = "hide"
+
 # « Combinaisons de touches »: every combination of two tap-hold keys, in one
 # group with a first-row switch of its own. Its rows are
 # key_combinations_group. Linux owns ordered tap/hold and same-device
@@ -1603,6 +1761,13 @@ platforms = ["ahk", "hs", "linux"]
 [[menu.shortcuts_menu]]
 type = "---"
 
+# Each of the three submenus of this group names in parentheses how many of
+# its entries the user has set (maintainer, 2026-12-21): the assigned pairs,
+# the assigned script chords, the personal parts switched on. The count is
+# the one « Hotstrings (3 459) » shows, with its thousands separator, and
+# reads the same state the submenu's ticks do, so a change shows at the next
+# menu build. Each modifier group of keyboard_slots above counts its
+# assigned shortcuts the same way, in its row's label.
 [[menu.shortcuts_menu]]
 type = "group"
 id = "key_combinations"
@@ -1610,12 +1775,7 @@ i18n = "menu.shortcuts.key_combinations"
 checked_when = ["key_combinations_enabled"]
 platforms = ["ahk", "hs", "linux"]
 reason_key = "platform_reason.remap_engine_is_per_driver"
-# « CapsWord : désactivation automatique »: what ends CapsWord on its own, the
-# same submenu on the three drivers. Its rows are caps_word_auto_off_group.
-[[menu.shortcuts_menu]]
-type = "group"
-id = "caps_word_auto_off"
-i18n = "menu.caps_word.auto_off"
+caption_count_policy = { value_getter = "key_combinations_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 # « Raccourcis de gestion du script »: the script chords, a group whose title
 # is ticked while its first-row switch is on. Its rows are
 # script_control_group, the same on the three drivers.
@@ -1624,31 +1784,30 @@ type = "group"
 id = "script_control"
 i18n = "menu.shortcuts.script_shortcuts"
 checked_when = ["script_control_enabled"]
+caption_count_policy = { value_getter = "script_control_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 
+# « Raccourcis personnels » (maintainer, 2026-12-20; a submenu since
+# 2026-12-21): the parts the user's personal file registers, one switch each,
+# in the same group as the two submenus above so the Shortcuts menu stays
+# short. The file stays free code on the three drivers
+# (personal_shortcuts.ahk on Windows, personal_shortcuts.lua elsewhere); it
+# registers named parts with RegisterPersonalFeature on Windows and the shared
+# shortcuts/engine/personal_features.lua on macOS and Linux, and each switch is
+# saved under [shortcuts.personal]. Its rows are personal_shortcuts_group.
 [[menu.shortcuts_menu]]
-type = "list"
+type = "group"
 id = "personal_shortcuts"
-# AHK-only (mirrors wrap_symbols_menu above): the Windows driver maintains a
-# structured personal_shortcuts.ahk registry it can walk to list each
-# individually-registered shortcut. macOS's personal_shortcuts.lua is an
-# arbitrary dofile()-loaded script (hs.hotkey.bind calls are not
-# introspectable), so there is no equivalent registry to render here — the
-# macOS "edit_shortcuts" action below already covers "open the file to edit".
-platforms = ["ahk"]
-reason_key = "platform_reason.chord_families_are_each_platforms"
-# `command` since 2026-08-08, not `action`: the handler's whole body was one row
-# with a static label and a click, which is exactly what a declaration carries.
+i18n = "menu.shortcuts.personal"
+caption_count_policy = { value_getter = "personal_shortcuts_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
+
+# « ↳ Éditer le fichier… », the child row of the submenu above (its label
+# carries the same « ↳ » as « ↳ Symboles encadrant la sélection »). It opens
+# the personal file in the system's editor, creating it from its template when
+# it does not exist yet, and stays reachable whether or not a part exists.
 [[menu.shortcuts_menu]]
 type = "command"
 id = "edit_shortcuts"
-# "Open the personal shortcuts file." macOS has one — shortcuts/engine/personal_shortcuts.lua,
-# resolved through config_paths PersonalShortcutsLuaPath — and Windows has
-# personal_shortcuts.ahk. Linux has no personal shortcuts file at all: its
-# shortcuts module is toggles and selection transforms, with nothing on disk
-# for the user to edit.
-platforms = ["ahk", "hs"]
-reason_key = "platform_reason.no_personal_shortcuts_file_on_linux"
-i18n = "menu.global.edit_shortcuts"
+i18n = "menu.shortcuts.edit_personal_file"
 
 # `list` since 2026-08-07: one row per installed extension that ships a shortcuts
 # menu, behind its own separator and header. All three drivers walked the same
@@ -1676,6 +1835,30 @@ id = "extensions_shortcuts"
 # persists it as [mod_combos] enabled in tap_hold.toml, Windows as
 # [category_enabled] key_combinations; absent, it is on.
 # Complete per-key menus reuse the head and expose the existing native timing owner.
+# The Copilot key of recent PC keyboards has no scan code of its own: its
+# firmware sends Left Win, Left Shift, then F23 (SC06E), and most keyboards
+# hold F23 down until the key is let go, so Windows reads its tap and its hold
+# (keyboard/engine/keys/copilot/copilot.ahk swallows the Win+Shift it comes with). Some
+# keyboards send the whole chord, release included, at once: no hold can be
+# read there, which the Copilot key's own submenu says under its rows.
+[[menu.tap_hold_copilot_key_tail]]
+type = "label"
+id = "tap_hold_copilot_key_release_hint"
+i18n = "menu.tapholds.copilot_key_release_hint"
+platforms = ["ahk"]
+unavailable = "hide"
+
+# The Linux tap-hold engine resolves one evdev key per tap-hold, and the
+# Copilot key arrives as three (Super, Shift, F23), which the engine has
+# already passed on before F23 tells them apart: the right-hand key list ends
+# with that reason, where a tester looked for the key. macOS has no Copilot key.
+[[menu.tap_hold_copilot_rows]]
+type = "label"
+id = "tap_hold_copilot_key_linux_reason"
+i18n = "menu.tapholds.copilot_key_linux_reason"
+platforms = ["linux"]
+unavailable = "hide"
+
 [[menu.tap_hold_karabiner_off_rows]]
 type = "label"
 id = "tap_hold_karabiner_off"
@@ -1750,6 +1933,7 @@ id = "tap_hold_vhid_update"
 i18n = "menu.tapholds.vhid_update"
 platforms = ["hs"]
 unavailable = "hide"
+fixes = ["remap_runtime"]
 
 [[menu.tap_hold_vhid_not_active_rows]]
 type = "label"
@@ -1774,6 +1958,7 @@ id = "tap_hold_owned_install"
 i18n = "menu.tapholds.owned_install"
 platforms = ["hs"]
 unavailable = "hide"
+fixes = ["remap_runtime"]
 
 # An already published runtime whose service is not loaded (MRT-004): the
 # first install refuses an existing runtime by design, so this block offers
@@ -1791,6 +1976,28 @@ id = "tap_hold_owned_repair"
 i18n = "menu.tapholds.owned_repair"
 platforms = ["hs"]
 unavailable = "hide"
+fixes = ["remap_runtime"]
+
+# The way out of a red block no install, repair or driver update resolves:
+# the launch it calls for (a capture refused, lost or timed out, a download
+# that failed, a Karabiner that could not be closed), and on Linux a keyboard
+# capture that stopped. The tray's own Reload, offered where the greyed
+# features are; the Tap-Holds gate test holds every red block to a fix.
+[[menu.tap_hold_runtime_reload_rows]]
+type = "command"
+id = "tap_hold_runtime_reload"
+i18n = "menu.global.reload_macos"
+platforms = ["hs"]
+unavailable = "hide"
+fixes = ["remap_runtime"]
+
+[[menu.tap_hold_runtime_reload_rows]]
+type = "command"
+id = "tap_hold_runtime_reload"
+i18n = "menu.global.reload"
+platforms = ["linux"]
+unavailable = "hide"
+fixes = ["remap_runtime"]
 
 [[menu.tap_hold_owned_other_running_rows]]
 type = "label"
@@ -1830,6 +2037,17 @@ i18n = "menu.tapholds.owned_identity_refused"
 platforms = ["hs"]
 unavailable = "hide"
 
+# This copy of the app failed the same identity proof (its signature, its
+# embedded module or its running process): reinstalling the remapping engine
+# cannot mend it, so the row names the app's reinstall and no install row
+# follows. Only macOS runs the owned remapping engine.
+[[menu.tap_hold_owned_app_identity_refused_rows]]
+type = "label"
+id = "tap_hold_owned_app_identity_refused"
+i18n = "menu.tapholds.owned_app_identity_refused"
+platforms = ["hs"]
+unavailable = "hide"
+
 [[menu.tap_hold_key_rows]]
 type = "include"
 section = "tap_hold_key_head"
@@ -1837,6 +2055,78 @@ section = "tap_hold_key_head"
 [[menu.tap_hold_key_rows]]
 type = "include"
 section = "tap_hold_key_delay_tail"
+
+[[menu.tap_hold_key_rows]]
+type = "include"
+section = "tap_hold_key_dance_tail"
+present_when = "tap_hold_key_takes_dance"
+
+[[menu.tap_hold_key_rows]]
+type = "include"
+section = "tap_hold_key_no_dance_tail"
+present_when = "tap_hold_key_lacks_dance"
+
+# A tap dance (_shared/tap_hold/engine/tap_dance.lua): the action of several
+# quick taps and the hold after some taps. The driver draws the list from
+# tap_hold_dance_slot_rows, one row per count up to max_tap_count
+# (_shared/tap_hold/data/shared_file.toml), so no row names a count.
+[[menu.tap_hold_key_dance_tail]]
+type = "---"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "section_header"
+i18n = "menu.tapholds.key_dance_header"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "include"
+section = "tap_hold_key_dance_risk_rows"
+present_when = "tap_hold_key_dance_is_risky"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "list"
+id = "tap_hold_key_dance_slots"
+
+# On a key often pressed several times in a row (risky_keys in
+# _shared/tap_hold/data/shared_file.toml), above the choice it warns about.
+[[menu.tap_hold_key_dance_risk_rows]]
+type = "label"
+id = "tap_hold_key_dance_risk"
+i18n = "menu.tapholds.key_dance_risk"
+
+# AltGr (a Left Ctrl and a Right Alt) and the Copilot key (Win, Shift and F23)
+# reach the Windows driver as several keys, which no pair of hotkeys can count.
+[[menu.tap_hold_key_no_dance_tail]]
+type = "---"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_no_dance_tail]]
+type = "section_header"
+id = "tap_hold_key_no_dance_header"
+i18n = "menu.tapholds.key_dance_header"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_no_dance_tail]]
+type = "label"
+id = "tap_hold_key_no_dance_reason"
+i18n = "menu.tapholds.key_dance_several_keys"
+platforms = ["ahk"]
+unavailable = "hide"
+
+# One slot, drawn once per count: a tap row opens the picker of what that many
+# taps do, a hold row the picker of the hold that follows that many taps.
+[[menu.tap_hold_dance_slot_rows]]
+type = "command"
+id = "tap_hold_dance_tap"
+i18n = "menu.tapholds.key_dance_tap"
+caption_getters = ["tap_hold_dance_taps", "tap_hold_dance_slot_caption"]
+
+[[menu.tap_hold_dance_slot_rows]]
+type = "command"
+id = "tap_hold_dance_hold"
+i18n = "menu.tapholds.key_dance_hold"
+caption_getters = ["tap_hold_dance_taps", "tap_hold_dance_slot_caption"]
 
 [[menu.tap_hold_key_delay_tail]]
 type = "---"
@@ -1896,6 +2186,8 @@ disabled_when = ["wrap_symbols_ready"]
 [[menu.wrap_symbols_group_controls]]
 type = "---"
 
+# The separator after the catalogue groups. Every driver draws it, custom
+# symbols or not, before the custom section below.
 [[menu.wrap_symbols_custom_separator]]
 type = "---"
 
@@ -1904,8 +2196,11 @@ type = "command"
 id = "wrap_symbols_delete_custom"
 i18n = "button.delete"
 
+# The custom section: its title, then each driver inserts the custom symbols
+# right after it, and the add row follows them with no separator.
 [[menu.wrap_symbols_add_controls]]
-type = "---"
+type = "section_header"
+i18n = "menu.shortcuts.wrap_symbols_custom_header"
 
 [[menu.wrap_symbols_add_controls]]
 type = "command"
@@ -1921,6 +2216,8 @@ checked_when = ["key_combinations_enabled"]
 category = "KeyCombinations"
 platforms = ["ahk", "hs", "linux"]
 reason_key = "platform_reason.remap_engine_is_per_driver"
+# Every chord runs on the remap engine ([menu.capabilities.remap_runtime]).
+requires = ["remap_runtime"]
 
 [[menu.key_combinations_group]]
 type = "command"
@@ -2035,6 +2332,15 @@ id = "key_combination_slots"
 platforms = ["ahk", "hs", "linux"]
 reason_key = "platform_reason.remap_engine_is_per_driver"
 
+# The « Raccourcis personnels » submenu: one switch per part the personal file
+# registered, in registration order, or one greyed hint row when it registered
+# none. The rows are runtime data (the user's own parts).
+[[menu.personal_shortcuts_group]]
+type = "list"
+id = "personal_shortcut_parts"
+# The greyed hint each driver shows when its personal file registers no part.
+status_rows.none_registered = [{ type = "label", i18n = "menu.shortcuts.personal_empty" }]
+
 # « Raccourcis de gestion du script », the maintainer's first group of every
 # submenu (2026-09-30): the switch of the chords, the restore of their preset,
 # the clear to the system's behaviour, then the four slots. Off keeps every
@@ -2098,6 +2404,17 @@ i18n = "menu.caps_word.terminators_header"
 [[menu.caps_word_auto_off_group]]
 type = "list"
 id = "caps_word_terminators"
+
+[[menu.caps_word_auto_off_group]]
+type = "---"
+
+[[menu.caps_word_auto_off_group]]
+type = "section_header"
+i18n = "menu.caps_word.keys_header"
+
+[[menu.caps_word_auto_off_group]]
+type = "list"
+id = "caps_word_key_kinds"
 
 [[menu.caps_word_auto_off_group]]
 type = "---"
@@ -2212,7 +2529,19 @@ id = "include_realtime"
 i18n = "menu.metrics.include_realtime"
 checked_when = ["metrics_widget_graph"]
 disabled_when = ["keystats_enabled", "wpm_widget_visible"]
-# A button with a label, a greying rule and a click, also drawn by the renderer.
+# Placing the widget by hand (maintainer, 2026-12-19): the row keeps the widget
+# on screen over a simulated speed, draggable and resizable, until the done
+# button drawn on the widget or this same row ends the edit; its tick shows the
+# edit is on. The edit is runtime state, never stored: it ends with the widget.
+[[menu.metrics_menu]]
+type = "check"
+id = "edit_wpm_widget"
+i18n = "menu.metrics.edit_wpm_widget"
+checked_when = ["wpm_widget_editing"]
+disabled_when = ["keystats_enabled", "wpm_widget_visible"]
+
+# A button with a label, a greying rule and a click, also drawn by the renderer:
+# the edit row's sub-row, back to the default place and size.
 [[menu.metrics_menu]]
 type = "command"
 id = "reset_wpm_position"
@@ -2272,6 +2601,34 @@ type = "check"
 id = "encryption"
 i18n = "menu.metrics.encrypt_toggle"
 checked_when = ["metrics_encrypt_enabled"]
+# A vault stays on: once there is one, the row shows it and cannot turn it off.
+disabled_when = ["keystats_enabled", "metrics_vault_absent"]
+disabled_reason_key = "menu.metrics.encrypt_vault_reason"
+
+# The metrics vault (option « Coffre + code », maintainer decision 2026-12-21).
+# The first row also creates the vault, the first time it is used.
+[[menu.metrics_menu]]
+type = "command"
+id = "vault_show_code"
+i18n = "menu.metrics.vault_show_code"
+disabled_when = ["keystats_enabled"]
+
+[[menu.metrics_menu]]
+type = "command"
+id = "vault_transfer"
+i18n = "menu.metrics.vault_transfer"
+disabled_when = ["keystats_enabled"]
+
+[[menu.metrics_menu]]
+type = "command"
+id = "vault_import"
+i18n = "menu.metrics.vault_import"
+disabled_when = ["keystats_enabled"]
+
+[[menu.metrics_menu]]
+type = "command"
+id = "metrics_backup"
+i18n = "menu.metrics.backup_to"
 disabled_when = ["keystats_enabled"]
 
 # The readouts this driver answers in its log rather than in a window. They are
@@ -2290,29 +2647,6 @@ type = "---"
 # are declared above for all three drivers, and the WPM
 # widget toggle shows the live rate. They were removed rather than pointed at
 # those windows, which would have given this menu two rows opening one window.
-
-# The user's pause and session reset, on all three drivers since 2026-10-24 with
-# one meaning (docs/design/metrics-suspend-and-reset-session.md): the pause is a
-# state of its own, apart from the driver pause and the secure-field filter, and
-# the reset ends the typing session without deleting anything stored. Ticked from
-# the keystats's own pause state: it used to glue a " ✓" onto the label, which
-# puts one platform's convention inside a string twenty other languages also
-# read — and bypasses the tray's native check item.
-[[menu.metrics_menu]]
-type = "section_header"
-i18n = "menu.metrics.header_collection"
-
-[[menu.metrics_menu]]
-type = "check"
-id = "metrics_suspend"
-i18n = "menu.metrics.suspend_collection"
-checked_when = ["metrics_suspended"]
-
-[[menu.metrics_menu]]
-type = "command"
-id = "metrics_reset_session"
-i18n = "menu.metrics.reset_session"
-
 
 # The metrics this session cannot measure, each with its reason: Wayland gives a
 # client neither the cursor position (pointer distance in screen pixels) nor the
@@ -2410,16 +2744,6 @@ type = "list"
 id = "active_layouts"
 status_rows.unsupported_desktop = [{ type = "label", i18n = "menu.layout.active_layouts_unsupported_desktop" }]
 
-# Which layout to switch to when the driver pauses and when it resumes: the
-# choices are the system's input sources (macOS), the desktop's layouts
-# (Linux) or the layouts installed for the user (Windows).
-[[menu.layout_menu]]
-type = "list"
-id = "layout_switching"
-# A Linux desktop with no way to change its layout (a Wayland compositor other
-# than GNOME or KDE Plasma) shows why instead of a switch that could never act.
-status_rows.unsupported_desktop = [{ type = "label", i18n = "menu.layout.pause_layout_unsupported_desktop" }]
-
 # How far GTK 3 applications compose the installed layouts' Compose sequences
 # (menu/ui/compose_input_method_row.lua): GTK 3's built-in input method takes
 # only the single-character rules, IBus takes them all. Linux only: macOS and
@@ -2432,60 +2756,35 @@ id = "compose_input_method"
 platforms = ["linux"]
 reason_key = "platform_reason.compose_input_method_is_linux"
 
+# The pause switch is its own block: it chooses among the input sources above
+# but changes nothing in them (maintainer, 2026-12-19: it read as one more
+# input source).
+[[menu.layout_menu]]
+type = "---"
+
+# Which layout to switch to when the driver pauses and when it resumes: the
+# choices are the system's input sources (macOS), the desktop's layouts
+# (Linux) or the layouts installed for the user (Windows).
+[[menu.layout_menu]]
+type = "list"
+id = "layout_switching"
+# A Linux desktop with no way to change its layout (a Wayland compositor other
+# than GNOME or KDE Plasma) shows why instead of a switch that could never act.
+status_rows.unsupported_desktop = [{ type = "label", i18n = "menu.layout.pause_layout_unsupported_desktop" }]
+
+[[menu.layout_menu]]
+type = "---"
+
 # Opens the shared layout manager window (_shared/ui/layout_manager): the
 # catalogue of the layout registry, to install, update, use or uninstall a
-# layout. Creating one is Ergopti Studio's.
+# layout, install it for all users and add it to the system's input sources
+# where the OS allows it. Creating one is Ergopti Studio's. The window replaced
+# the per-platform install rows of this menu (macOS bundle, Linux user layout,
+# Windows system layout download; maintainer decision, 2026-12-20).
 [[menu.layout_menu]]
 type = "command"
 id = "layout_manager"
 i18n = "menu.layout.manage"
-
-# The layout manager is core, but its window needs lgi and WebKitGTK, which a
-# system can lack: Linux installs and activates Ergopti, and removes it, from the
-# tray itself as well (maintainer decision, 2026-11-25). The rows run the layout
-# manager's own registry operations (layouts/ui/layout_manager/tray_actions.lua) and say
-# each step's result in a notice; a failure also leaves a red tray row. macOS
-# and Windows install Ergopti from their own rows below.
-[[menu.layout_menu]]
-type = "list"
-id = "layout_user_install"
-platforms = ["linux"]
-reason_key = "platform_reason.layout_user_install_is_linux"
-status_rows.busy = [{ type = "label", i18n = "menu.layout.user_layout_busy" }]
-status_rows.installed = [{ type = "label", i18n = "menu.layout.user_layout_installed" }]
-status_rows.unreadable = [{ type = "label", i18n = "menu.layout.user_layout_unreadable" }]
-
-# The block macOS alone has. It installs a .bundle keyboard layout through TIS
-# — the OS's own input-source mechanism, with a user scope and a system scope.
-# Windows installs Ergopti from its own row below and Linux for the user from
-# the layout manager above (an Xorg session needs the system installer,
-# install.sh). The reason text tells the user where.
-#
-# Built by hand in layouts/ui/menu/keyboard_layout.lua and described nowhere until
-# 2026-08-07, so ten rows of a shared menu had no platforms field and nothing
-# to compare them against.
-[[menu.layout_menu]]
-type = "list"
-id = "layout_bundle"
-status_rows.no_bundle = [{ type = "label", i18n = "menu.layout.no_bundle" }]
-platforms = ["hs"]
-reason_key = "platform_reason.layout_install_is_the_macos_bundle"
-
-# Windows installs Ergopti as a system layout from the unsigned stand-alone
-# package every release publishes (Ergopti_windows_layout.zip, maintainer
-# decision of 2026-11-06). The exe carries neither that elevated installer nor
-# its DLL (maintainer decision of 2026-11-08): this row says
-# whether the layout is installed and opens the package's download
-# (layouts/engine/system_layout_install.ahk). Once installed it is one of the
-# user's layouts, listed and switched by « Input sources » and the pause switch
-# above.
-[[menu.layout_menu]]
-type = "list"
-id = "layout_system_install"
-platforms = ["ahk"]
-reason_key = "platform_reason.layout_system_install_is_windows"
-status_rows.installed = [{ type = "label", i18n = "menu.layout.system_layout_installed" }]
-status_rows.unreadable = [{ type = "label", i18n = "menu.layout.system_layout_unreadable" }]
 
 [[menu.layout_menu]]
 type = "---"
@@ -2510,18 +2809,6 @@ i18n = "menu.layout.header_emulation"
 [[menu.layout_menu]]
 type = "list"
 id = "layout_emulation"
-
-[[menu.layout_menu]]
-type = "---"
-
-# 3. The layout tuning: settings that adjust the active layout, the OS one or
-# the emulated one (maintainer, 2026-11-19: « les shared settings c'est de
-# l'émulation en fait, ça agit soit sur la dispo dans Windows soit sur la dispo
-# émulée »). The header names both, so the former « Couches émulées »
-# sub-header left: the layer rows' own labels say « of the selected layout ».
-[[menu.layout_menu]]
-type = "section_header"
-i18n = "menu.layout.header_tuning"
 
 # Two axes of the emulation, kept apart (maintainer, 2026-11-03): which Ergopti
 # LAYERS it types, these two rows, and which keyboard ROWS, in the submenu
@@ -2569,6 +2856,18 @@ i18n = "menu.layout.emulate_home_row"
 type = "feature"
 path = "layout.emulate_bottom_row"
 i18n = "menu.layout.emulate_bottom_row"
+
+[[menu.layout_menu]]
+type = "---"
+
+# 3. Settings of every layout, the OS one or the emulated one: the number row,
+# the game keys and the accented-letter shortcuts act on whichever layout
+# types (maintainer, 2026-12-19: the emulation's own layers and rows belong to
+# the emulation block above, with no separator between them).
+[[menu.layout_menu]]
+type = "section_header"
+i18n = "menu.layout.header_tuning"
+
 
 # One policy, with actual source-scoped availability supplied by native owners.
 # Lua drivers report native input only; Windows can also force digits and can
@@ -2735,6 +3034,16 @@ status_rows.focus_unchecked = [{ type = "label", i18n = "menu.hotstrings.focus_u
 platforms = ["hs"]
 unavailable = "hide"
 
+# The quick search over the user's hotstrings (_shared/ui/hotstring_palette):
+# typed, copied, edited or shared from one window, opened here, by a bound
+# shortcut (action hotstring_palette) or by a {palette:#category} hotstring.
+# It follows the switch group, whose separator the menu-first-group rule
+# requires right after scope_clear.
+[[menu.hotstrings_menu]]
+type = "command"
+id = "hotstring_palette_open"
+i18n = "menu.hotstrings.palette"
+
 [[menu.hotstrings_menu]]
 type = "group"
 id = "hotstrings_params"
@@ -2765,7 +3074,13 @@ id = "hotstring_disabled_entries"
 type = "list"
 id = "hotstring_disabled_apps"
 
-# The offline dictionary layer (docs/design/dictionary-autocorrect.md): its two
+# « Applications limitées aux hotstrings personnels » (hotstrings.personal_only_apps):
+# the same picker on the second list, where only the user's own hotstrings fire.
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstring_personal_only_apps"
+
+# The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): its two
 # switches, then a list row whose data is « Langues du dictionnaire » with a
 # checkbox per shipped dictionary and « Désactiver dans <application> » for the
 # window in front. Same rows on the three OS:
@@ -2792,6 +3107,55 @@ type = "---"
 [[menu.hotstrings_dictionary_group]]
 type = "list"
 id = "hotstring_dictionary_languages"
+
+# Typography while typing (design page typography.md): its switch, one switch per
+# kind, then a list row whose data is « Règles typographiques » with the two
+# languages. Same rows on the three OS: _shared/hotstrings/engine/dynamic/typography/rows.lua
+# for macOS and Linux, windows/hotstrings/engine/dynamic/typography/layer.ahk.
+[[menu.hotstrings_menu]]
+type = "group"
+id = "hotstrings_typography"
+i18n = "menu.hotstrings.typography"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.active"
+i18n = "menu.hotstrings.typography.active"
+
+[[menu.hotstrings_typography_group]]
+type = "---"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.apostrophe"
+i18n = "menu.hotstrings.typography.apostrophe"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.quotes"
+i18n = "menu.hotstrings.typography.quotes"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.spaces"
+i18n = "menu.hotstrings.typography.spaces"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.ellipsis"
+i18n = "menu.hotstrings.typography.ellipsis"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.dashes"
+i18n = "menu.hotstrings.typography.dashes"
+
+[[menu.hotstrings_typography_group]]
+type = "---"
+
+[[menu.hotstrings_typography_group]]
+type = "list"
+id = "hotstring_typography_language"
 
 # No whole-tree « all sections » row (removed 2026-10-17): it switched on the
 # packs of every language and the programmable hotstrings at once. Each
@@ -2858,7 +3222,7 @@ i18n = "menu.extensions.header"
 
 # Unrestricted since 2026-08-04. The old "ahk" restriction said the row "scans a
 # Windows extensions directory", which described the reader and not the feature:
-# the directory is static/ergopti_plus/extensions, it is part of this repository,
+# the directory is apps/ergoptia/src/extensions, it is part of this repository,
 # it ships to all three drivers, and the demo extension in it has carried a
 # shortcuts/menu.lua beside its menu.ahk since it was written. The format was
 # cross-platform from the start and only AHK had a scanner. Both Lua drivers now
@@ -2893,6 +3257,15 @@ reason_key = "platform_reason.only_linux_rereads_its_catalogue"
 type = "command"
 id = "personal_hotstring_open_editor"
 i18n = "menu.hotstrings.open_editor"
+disabled_when = ["personal_hotstring_editor_ready"]
+
+# The import of another text expander's snippets: the same editor, opened on its
+# import dialog (_shared/ui/hotstring_import/wizard.js). npm run migrate is the
+# same import without the application.
+[[menu.personal_hotstring_commands]]
+type = "command"
+id = "personal_hotstring_import"
+i18n = "menu.hotstrings.import"
 disabled_when = ["personal_hotstring_editor_ready"]
 
 [[menu.word_expanders_menu]]
@@ -2991,6 +3364,8 @@ type = "---"
 [[menu.hotstrings_params_group]]
 type = "list"
 id = "preview_bubbles"
+# Linux draws it in `parameter_preview_placement` in a Wayland session.
+status_rows.wayland = [{ type = "label", i18n = "menu.hotstrings.tooltip_caret_wayland" }]
 
 # Preview checkbox declarations retain the existing presence/style positions.
 [[menu.preview_colored_control]]
@@ -3140,6 +3515,20 @@ id = "cascade_max_arrows"
 path = "hotstrings.cascade_max_arrows"
 i18n = "menu.hotstrings.cascade_max_arrows"
 choice_registry = "hotstrings.cascade_max_arrows"
+show_current_choice = true
+current_choice_label_value = true
+
+# What a text typed by hand does when an active hotstring produces it
+# (hotstrings.reminder_mode): nothing, a reminder of the trigger, or the
+# reminder and the text erased.
+[[menu.hotstrings_params_group]]
+type = "---"
+
+[[menu.hotstrings_params_group]]
+type = "choice"
+id = "reminder_mode"
+path = "hotstrings.reminder_mode"
+i18n = "menu.hotstrings.reminder_mode"
 show_current_choice = true
 current_choice_label_value = true
 
@@ -3394,6 +3783,8 @@ i18n = "menu.tapholds.enable"
 checked_when = ["tapholds_enabled"]
 category = "TapHolds"
 submenu_off_reason_key = "menu.category_off_reason"
+# Every tap-hold runs on the remap engine ([menu.capabilities.remap_runtime]).
+requires = ["remap_runtime"]
 # macOS switches the feature, not its remap engine: off stops generating the
 # per-key rules while keeping every assignment, like a pause. The engine has
 # its own switch, « Ergopti uses Karabiner » (on by default); while it is off
@@ -3915,7 +4306,7 @@ caption_format = "numbered"
 platforms = ["ahk"]
 unavailable = "hide"
 
-# A listed game's chat detection on screen (phase 2, docs/design/game-chat-mode.md)
+# A listed game's chat detection on screen (phase 2, {ergoptia.docs}/design/game-chat-mode.md)
 # on Windows, after its chat keys: why its looks stopped, then the capture of
 # its open chat box (greyed until its window was seen in front) or, once it has
 # a reference, the row that removes it. macOS and Linux draw the same rows from
@@ -3944,46 +4335,6 @@ id = "game_chat_vision_remove"
 i18n = "menu.layout.game_chat_vision_remove"
 platforms = ["ahk"]
 unavailable = "hide"
-
-# The commands of Layout's Ergopti rows (Linux): install and activate it when it
-# is not installed, activate or uninstall it once it is.
-[[menu.layout_user_install_commands]]
-type = "command"
-id = "user_layout_install"
-i18n = "menu.layout.user_layout_install"
-platforms = ["linux"]
-reason_key = "platform_reason.layout_user_install_is_linux"
-
-[[menu.layout_user_installed_commands]]
-type = "command"
-id = "user_layout_activate"
-i18n = "menu.layout.user_layout_activate"
-platforms = ["linux"]
-reason_key = "platform_reason.layout_user_install_is_linux"
-
-[[menu.layout_user_installed_commands]]
-type = "command"
-id = "user_layout_uninstall"
-i18n = "menu.layout.user_layout_uninstall"
-platforms = ["linux"]
-reason_key = "platform_reason.layout_user_install_is_linux"
-
-# The commands of Layout > « Download the Ergopti system layout installer »
-# (Windows): the download when the layout is not installed, and the update shown
-# under an installed one, since the driver ships no build to compare with.
-[[menu.layout_system_install_commands]]
-type = "command"
-id = "system_layout_install"
-i18n = "menu.layout.system_layout_install"
-platforms = ["ahk"]
-reason_key = "platform_reason.layout_system_install_is_windows"
-
-[[menu.layout_system_update_commands]]
-type = "command"
-id = "system_layout_update"
-i18n = "menu.layout.system_layout_update"
-platforms = ["ahk"]
-reason_key = "platform_reason.layout_system_install_is_windows"
 
 # A custom profile's child menu is shared; native ports own the exact transactions.
 # Windows retains its existing profile row click/dialog instead of a nested menu.
@@ -4195,20 +4546,6 @@ id = "llm_profile_auto_detect"
 i18n = "menu.profiles.auto_detect"
 checked_when = ["llm_profile_auto_detect_checked"]
 
-# Windows alone owns an ordered runtime registry of personal shortcut switches.
-# The other drivers keep their existing personal-file and general shortcut controls.
-[[menu.personal_shortcuts_frame]]
-type = "---"
-platforms = ["ahk"]
-unavailable = "hide"
-
-[[menu.personal_shortcuts_frame]]
-type = "group"
-id = "personal_shortcuts_registered"
-i18n = "menu.shortcuts.personal"
-platforms = ["ahk"]
-unavailable = "hide"
-
 # Parameter providers retain their native state and mutation owners; these frames
 # own the fixed parent captions, child order and presentation boundaries.
 [menu.hotstrings_delay_captions]
@@ -4247,6 +4584,15 @@ id = "parameter_preview_magic"
 [[menu.hotstrings_preview_frame]]
 type = "list"
 id = "parameter_preview_presence"
+
+# Why the bubbles are not at the text caret: Wayland gives an application no
+# position outside its own window. One inert row with its reason, drawn only in
+# such a session; Windows, macOS and an X11 session place them at the caret.
+[[menu.hotstrings_preview_frame]]
+type = "list"
+id = "parameter_preview_placement"
+platforms = ["linux"]
+reason_key = "platform_reason.tooltip_caret_needs_x11"
 
 [[menu.hotstrings_preview_frame]]
 type = "---"
@@ -4462,10 +4808,13 @@ platforms = ["ahk"]
 unavailable = "hide"
 
 # The shared frame owns fixed wrap-parent presentation; symbol rows remain native data.
+# Its caption counts the symbols that wrap now, user-added ones included, as
+# the Hotstrings row counts its entries (maintainer request of 2026-12-21).
 [[menu.shortcut_wrap_frame]]
 type = "group"
 id = "shortcut_wrap_symbols_ahk"
 i18n = "menu.shortcuts.wrap_symbols_title"
+caption_count_policy = { value_getter = "shortcut_wrap_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 platforms = ["ahk"]
 unavailable = "hide"
 
@@ -4473,6 +4822,7 @@ unavailable = "hide"
 type = "group"
 id = "shortcut_wrap_symbols_hs"
 i18n = "menu.shortcuts.wrap_symbols"
+caption_count_policy = { value_getter = "shortcut_wrap_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 disabled_when = ["shortcut_wrap_hs_ready"]
 platforms = ["hs"]
 unavailable = "hide"
@@ -4481,6 +4831,7 @@ unavailable = "hide"
 type = "group"
 id = "shortcut_wrap_symbols_linux"
 i18n = "menu.shortcuts.wrap_symbols"
+caption_count_policy = { value_getter = "shortcut_wrap_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 platforms = ["linux"]
 unavailable = "hide"
 
@@ -5471,121 +5822,6 @@ caption_source = "native"
 caption_getter = "layout_native_caption"
 checked_when = ["layout_native_selected"]
 disabled_when = ["layout_native_ready"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_installed]]
-type = "label"
-id = "layout_installed_caption"
-i18n = "menu.layout.installed_version"
-caption_getters = ["layout_install_scope", "layout_install_latest"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_update]]
-type = "command"
-id = "layout_install"
-i18n = "menu.layout.update_version"
-caption_getters = ["layout_install_scope", "layout_install_old", "layout_install_latest"]
-platforms = ["hs"]
-unavailable = "hide"
-
-# Removing the user copy of the bundle: the system copy needs administrator
-# rights the driver cannot bind to its launcher yet (install_system_unlocked).
-[[menu.layout_bundle_remove]]
-type = "command"
-id = "layout_remove"
-i18n = "menu.layout.remove_version"
-caption_getters = ["layout_install_scope", "layout_install_old"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_install]]
-type = "command"
-id = "layout_install"
-i18n = "menu.layout.install_version"
-caption_getters = ["layout_install_emoji", "layout_install_scope", "layout_install_latest"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_in_list]]
-type = "label"
-id = "layout_in_list_caption"
-i18n = "menu.layout.in_list"
-caption_getter = "layout_bundle_version"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_update_install_first]]
-type = "label"
-id = "layout_update_install_first_caption"
-i18n = "menu.layout.update_list_install_first"
-caption_getter = "layout_bundle_version"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_upgrade]]
-type = "command"
-id = "layout_upgrade_list"
-i18n = "menu.layout.update_list"
-caption_getters = ["layout_bundle_old_version", "layout_bundle_version"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_upgrade_to]]
-type = "command"
-id = "layout_upgrade_list"
-i18n = "menu.layout.update_list_to"
-caption_getter = "layout_bundle_version"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_variant_added]]
-type = "label"
-id = "layout_added_variant_caption"
-i18n = "menu.layout.already_added"
-caption_getters = ["layout_variant_label", "layout_bundle_version"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_variant_add]]
-type = "command"
-id = "layout_enable_variant"
-i18n = "menu.layout.native_variant_caption"
-caption_getters = ["layout_variant_label", "layout_bundle_version"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_variant_parent]]
-type = "group"
-id = "layout_variant_choices"
-i18n = "menu.layout.add_to_list"
-caption_getter = "layout_bundle_version"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_install_first]]
-type = "label"
-id = "layout_install_first_caption"
-i18n = "menu.layout.install_first"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_frame]]
-type = "list"
-id = "layout_bundle_system"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_frame]]
-type = "list"
-id = "layout_bundle_user"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_frame]]
-type = "list"
-id = "layout_bundle_status"
 platforms = ["hs"]
 unavailable = "hide"
 

@@ -102,6 +102,8 @@ local function write(events)
 		return previous_build(selected, sql, options)
 	end
 	os.execute = function() return 0 end
+	-- The sqlite3 CLI is present for the trusted resolver; the stubs stand in for it.
+	require("core.process.engine.system_commands")._set_available(function(name, question) if question == "has" then return name == "sqlite3" end end)
 	io.popen = function()
 		local output = body .. "\nERGOPTI_SQL_EXIT_STATUS=0\n"
 		return { read = function() return output end, close = function() return true end }
@@ -114,6 +116,7 @@ local function write(events)
 	end, debug.traceback)
 	command.build = previous_build
 	os.execute, io.popen = previous_execute, previous_popen
+	require("core.process.engine.system_commands")._set_available(nil)
 	Cipher.set_enabled(previous_cipher)
 	if writer then writer.close_db() end
 	os.remove(path)
@@ -185,7 +188,6 @@ helpers.describe("keystats llm events: the recorder buffers and flushes them onc
 			local keystats = require(keystats_name)
 			keystats.init({ sqlite_path = "/tmp/ergopti_keystats_llm_mock.sqlite" })
 			require("tests.support.metrics.consent_fixture").enable(keystats)
-			keystats.reset_session()
 			keystats.record_llm_event("org.mozilla.firefox", "generation", { count = 2, prompt_tokens = 5, completion_tokens = 7, total_tokens = 12 })
 			keystats.record_llm_event("org.mozilla.firefox", "suggested", { count = 2 })
 			keystats.record_llm_event("org.mozilla.firefox", "accepted", { prediction = "salut", all_predictions = { "salut", "yo" }, chosen_index = 1, deletes = 2 })

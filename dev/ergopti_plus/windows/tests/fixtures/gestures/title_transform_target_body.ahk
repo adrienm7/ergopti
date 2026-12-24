@@ -96,7 +96,7 @@ _WRF_Render(Format, LParam, Message, Hwnd) {
 		_WRF_Require(_WRF.RenderCalls == 1, "The delayed Unicode data must render only once.")
 		if _WRF.Armed && _WRF.Mode == "redirect" {
 			WinActivate("ahk_id " . _WRF.B.Hwnd)
-			_WRF_Require(WinWaitActive("ahk_id " . _WRF.B.Hwnd, , 1), "The native clipboard renderer must activate its second owned window.")
+			_WRF_Require(WinWaitActive("ahk_id " . _WRF.B.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The native clipboard renderer must activate its second owned window.")
 			_WRF.EditB.Focus()
 		}
 		Handle := DllCall("Kernel32\GlobalAlloc", "UInt", 0x42, "UPtr", (StrLen(_WRF.Seed) + 1) * 2, "Ptr")
@@ -135,7 +135,7 @@ _WRF_SeedDelayed() {
 _WRF_Settle() {
 	Started := A_TickCount
 	while (CBClipboardOwner.active.Count || CBClipboardOwner.paste_transaction || CBClipboardOwner.restore_debt is Map)
-			&& TickElapsed(Started) < 3000 {
+			&& TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		if CBClipboardOwner.restore_debt is Map
 			CB_RetryRestoreDebt()
 		Sleep(5)
@@ -167,7 +167,7 @@ _WRF_Main() {
 		_WRF.A.Show()
 		_WRF.B.Show()
 		WinActivate("ahk_id " . _WRF.A.Hwnd)
-		_WRF_Require(WinWaitActive("ahk_id " . _WRF.A.Hwnd, , 1), "The selected source window must become active before the public wrapper runs.")
+		_WRF_Require(WinWaitActive("ahk_id " . _WRF.A.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The selected source window must become active before the public wrapper runs.")
 		_WRF.EditA.Focus()
 		DllCall("SendMessageW", "Ptr", _WRF.EditA.Hwnd, "UInt", 0xB1, "Ptr", 0, "Ptr", -1)
 		Before := _WRF_OwnedFocus()
@@ -179,12 +179,15 @@ _WRF_Main() {
 		_WRF.Armed := true
 		GestureTransformSelection(TextCaseTitle)
 		Started := A_TickCount
-		while (!_WRF.TransformDone || IsObject(_SelectionCaptureJob)) && TickElapsed(Started) < 3000
+		while (!_WRF.TransformDone || IsObject(_SelectionCaptureJob)) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
+		_WRF_Require(_WRF.TransformDone && !IsObject(_SelectionCaptureJob), "The title transform did not finish.")
 		_WRF_DisarmOwnedRestore()
 		_WRF.Armed := false
 		Started := A_TickCount
-		while _WRF.EditA.Value != _WRF.Payload && _WRF.EditB.Value != _WRF.Payload && TickElapsed(Started) < 500
+		; Only the unchanged target receives a paste
+		PasteMs := EnvGet(_WRF.Mode == "current" ? "ERGOPTI_TEST_SETTLE_MS" : "ERGOPTI_TEST_QUIET_MS")
+		while _WRF.EditA.Value != _WRF.Payload && _WRF.EditB.Value != _WRF.Payload && TickElapsed(Started) < PasteMs
 			Sleep(5)
 		if IsObject(_WRF.Failure)
 			throw _WRF.Failure
@@ -271,7 +274,7 @@ _GTTL_MoveFocus() {
 		_WRF.MoveCalls += 1
 		_WRF.MovedInsideTransform := _WRF.Transforming
 		WinActivate("ahk_id " . _WRF.B.Hwnd)
-		_WRF_Require(WinWaitActive("ahk_id " . _WRF.B.Hwnd, , 1), "The timer must activate its second private receiver.")
+		_WRF_Require(WinWaitActive("ahk_id " . _WRF.B.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The timer must activate its second private receiver.")
 		_WRF.EditB.Focus()
 	} catch as Failure {
 		_WRF.Failure := Failure

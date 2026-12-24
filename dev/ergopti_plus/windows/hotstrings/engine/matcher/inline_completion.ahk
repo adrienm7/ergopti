@@ -138,7 +138,7 @@ _HSE_InlineWorkerReady() {
 	if UIASW_IsIdle()
 		return true
 	if !UIASW_IsReady()
-		SetTimer(UIASW_Start, -1)
+		SetTimer(UIASW_WarmStart, -1)
 	return false
 }
 

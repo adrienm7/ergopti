@@ -205,6 +205,7 @@ helpers.describe("api_remote: a refused thinking field is dropped once and remem
 		os.remove(path)
 		assert(Shell.run("mkfifo -- " .. Shell.quote(path .. ".tmp")))
 		local code = string.format([[package.path = %q
+require("tests.support.core.system_commands_init")
 local remote = require("ai.engine.api.api_remote")
 remote._reset_for_test(%q)
 local body = {}

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/prediction/test_live_mode.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_live_mode.ahk
 
 ; ==============================================================================
 ; MODULE: AI Live Mode (Windows)
@@ -977,7 +977,7 @@ _LLV_DeclaredOffLabelOwnsUniqueness() {
 			AssertEqual(21, Spec["locales"].Length, "the real locale corpus remains complete")
 			for Code in Spec["locales"] {
 				_I18nLocale := Code
-				_I18nCache := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\" . Code . ".json", "UTF-8"))
+				_I18nCache := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . Code . ".json", "UTF-8")))
 				_I18nCacheLoaded := true
 				Label := t(Spec["stop_notice_key"])
 				Assert(Label != "" && Label != Spec["stop_notice_key"], "the stop notice is translated: " . Code)

@@ -15,6 +15,8 @@
 --- ==============================================================================
 
 local Identifiers = require("core.text.engine.identifiers")
+local MinimumSystem = require("updater.engine.minimum_system")
+
 local M = {}
 
 M.SOURCE_API = "api"
@@ -169,8 +171,9 @@ local function attribute(tag, name)
 end
 
 --- Lists the releases of a GitHub releases Atom feed as the JSON array the
---- update check reads: tag_name and published_at (the entry's <updated>),
---- newest first, as the feed orders them. The rule of _shared/ui/changelog/
+--- update check reads: tag_name, published_at (the entry's <updated>) and, as
+--- its body, the minimum-system line its notes state; newest first, as the feed
+--- orders them. The rule of _shared/ui/changelog/
 --- atom_feed.js: only an entry whose alternate link is a release tag of the
 --- expected repository counts, and a tag outside [A-Za-z0-9._+-] is dropped.
 --- GitHub publishes no prerelease flag in the feed: channels follow the tag
@@ -198,7 +201,10 @@ function M.feed_release_list(body, owner, repo)
 			local updated = entry:match("<updated[^>]*>%s*([^<]-)%s*</updated>") or ""
 			-- Only an ISO timestamp travels: no feed text reaches the JSON unescaped
 			if not updated:match("^[%dT:.Z+-]+$") then updated = "" end
-			rows[#rows + 1] = string.format('{"tag_name":"%s","published_at":"%s"}', tag, updated)
+			-- Rebuilt from the names and versions read, so no other feed text travels
+			local minimum = MinimumSystem.line(MinimumSystem.parse(entry))
+			rows[#rows + 1] = string.format('{"tag_name":"%s","published_at":"%s"%s}', tag, updated,
+				minimum and string.format(',"body":"%s"', minimum) or "")
 		end
 	end
 	if #rows == 0 then return nil, "an Atom feed without a release of " .. tostring(owner) .. "/" .. tostring(repo) end
@@ -223,17 +229,44 @@ end
 -- ==========================================
 -- ==========================================
 
+--- The managed-network report of a failed attempt, or nil when its transport
+--- gave no native receipt or the contract refused it. A classifier that raises
+--- is logged: the attempt then proves no cause.
+--- @param classify function classify(receipt) -> report { cause, kind, ... }.
+--- @param receipt any The transport's failure receipt.
+--- @param logger table
+--- @param tag string
+--- @return table|nil report
+local function network_report(classify, receipt, logger, tag)
+	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
+	local ok, report = pcall(classify, receipt)
+	if not ok then
+		logger.error(tag, "The release source's failure receipt could not be classified: %s.", tostring(report))
+		return nil
+	end
+	return type(report) == "table" and report or nil
+end
+
 --- Fetches the release list from the first source that answers usefully.
---- get(url, headers, timeout_ms, callback) must call callback(status, body, err)
---- exactly once and bound the request by timeout_ms; a second call is ignored.
+--- get(url, headers, timeout_ms, callback) must call callback(status, body,
+--- err, receipt) exactly once and bound the request by timeout_ms; a second
+--- call is ignored. receipt is the failed transfer's native receipt, or nil.
 --- on_done receives { source, kind = "json"|"feed", body, api_failure? } or
---- { error = reason, error_key = locale key }.
+--- { error = reason, error_key = locale key, offline = boolean }: offline when
+--- the managed-network contract classified the feed's receipt as a missing
+--- network (kind "offline"), which the window shows as its network notice and
+--- logs at INFO, since an offline PC is no fault (maintainer report 2026-12-18).
 --- @param sources table Result of M.resolve().
 --- @param get function Driver transport.
---- @param logger table Logger with warn/info(tag, fmt, ...).
+--- @param logger table Logger with error/warn/info(tag, fmt, ...).
 --- @param tag string Logger tag of the calling driver module.
 --- @param on_done function Terminal callback, invoked exactly once.
-function M.fetch(sources, get, logger, tag, on_done)
+--- @param classify function classify(receipt) -> report: the driver's
+---   managed-network contract (core.network.engine.failure classify).
+function M.fetch(sources, get, logger, tag, on_done, classify)
+	if type(classify) ~= "function" then
+		error("release_sources.fetch needs the managed-network receipt classifier", 2)
+	end
 	local finished = false
 	local function finish(result)
 		if finished then return end
@@ -243,28 +276,37 @@ function M.fetch(sources, get, logger, tag, on_done)
 
 	local function once(handler)
 		local called = false
-		return function(status, body, err)
+		return function(status, body, err, receipt)
 			if called then return end
 			called = true
-			handler(status, body, err)
+			handler(status, body, err, receipt)
 		end
 	end
 
 	local function try_feed(api_failure, api_status)
 		get(sources.feed_url, { Accept = "application/atom+xml", ["User-Agent"] = USER_AGENT },
-			sources.source_timeout_ms, once(function(status, body, err)
+			sources.source_timeout_ms, once(function(status, body, err, receipt)
 				local ok, reason = M.classify_feed(status, body, err)
 				if ok then
 					logger.info(tag, "Release list served by the Atom feed (API failed: %s).", api_failure)
 					finish({ source = M.SOURCE_FEED, kind = "feed", body = body, api_failure = api_failure })
 					return
 				end
-				logger.warn(tag, "Release sources exhausted: API failed (%s), Atom feed failed (%s).",
-					api_failure, reason)
+				local limited = is_rate_limit(api_status)
+				-- A rate limit is GitHub answering: only an unanswered feed proves the network missing
+				local report = not limited and network_report(classify, receipt, logger, tag) or nil
+				local offline = report ~= nil and report.kind == "offline"
+				if offline then
+					logger.info(tag, "Release sources unreachable, the network is offline (cause %s): API (%s), Atom feed (%s).",
+						tostring(report.cause), api_failure, reason)
+				else
+					logger.warn(tag, "Release sources exhausted: API failed (%s), Atom feed failed (%s).",
+						api_failure, reason)
+				end
 				finish({
 					error = "API: " .. api_failure .. "; Atom feed: " .. reason,
-					error_key = is_rate_limit(api_status) and "changelog_window.error_rate_limited"
-						or "changelog_window.error_network",
+					error_key = limited and "changelog_window.error_rate_limited" or "changelog_window.error_network",
+					offline = offline,
 				})
 			end))
 	end

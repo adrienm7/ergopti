@@ -188,7 +188,7 @@ local function probe_capabilities(path)
 	local available, ffi = pcall(require, "ffi")
 	if not available or type(ffi) ~= "table" or ffi.os ~= "Linux" then return nil end
 	local declared, detail = pcall(ffi.cdef, [[
-		int open(const char *path, int flags);
+		int open(const char *path, int flags, ...);
 		int close(int fd);
 		int ioctl(int fd, unsigned long request, ...);
 	]])
@@ -377,7 +377,7 @@ function M.read_axes(path)
 	local available, ffi = pcall(require, "ffi")
 	if not available or type(ffi) ~= "table" or ffi.os ~= "Linux" or type(path) ~= "string" then return nil end
 	local declared, detail = pcall(ffi.cdef, [[
-		int open(const char *path, int flags);
+		int open(const char *path, int flags, ...);
 		int close(int fd);
 		int ioctl(int fd, unsigned long request, ...);
 	]])

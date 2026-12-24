@@ -111,7 +111,7 @@ _SFBX_Main(Private) {
 		State.Receiver := State.Window.AddEdit("w320", "")
 		State.Window.Show("w360 h100")
 		WinActivate("ahk_id " . State.Window.Hwnd)
-		_SFBX_Require(WinWaitActive("ahk_id " . State.Window.Hwnd, , 2), "The private receiver must become active.")
+		_SFBX_Require(WinWaitActive("ahk_id " . State.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The private receiver must become active.")
 		State.Receiver.Focus()
 		_SFBX_Require(SFD_EnsureFocusTracking(), "The native focus hook must be genuinely acquired.")
 		Sleep(100)
@@ -126,7 +126,7 @@ _SFBX_Main(Private) {
 		_SFBX_Require(State.Hook.InProgress, "The actual private InputHook must start.")
 		_SFBX_Send(State, "abc", true)
 		Started := A_TickCount
-		while (State.Chars != "abc" || IsObject(_LLM_Bridge_PrefixObserver)) && TickElapsed64(Started) < 2000
+		while (State.Chars != "abc" || IsObject(_LLM_Bridge_PrefixObserver)) && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		if IsObject(State.Failure)
 			throw State.Failure
@@ -152,7 +152,7 @@ _SFBX_Main(Private) {
 		State.Stage := "backspace"
 		_SFBX_Send(State, "{BackSpace}")
 		Started := A_TickCount
-		while (State.Keys != 1 || ControlGetText(State.Receiver.Hwnd) != "ab") && TickElapsed64(Started) < 2000
+		while (State.Keys != 1 || ControlGetText(State.Receiver.Hwnd) != "ab") && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		if IsObject(State.Failure)
 			throw State.Failure

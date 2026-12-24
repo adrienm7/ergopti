@@ -59,7 +59,7 @@ _LNAO_Sequence(Active, Fx, Lines, Sent, Scope, Schedule, Focus) {
 		_AAG_WithFn(SFD_IsSecureField, _LNAO_DelayedDetector.Bind(State, Callback),
 			() => LLM_Bridge_FeedCharIfActive("a"))
 		Started := A_TickCount
-		while !State.Done && TickElapsed64(Started) < 1500
+		while !State.Done && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 		if IsObject(State.Failure)
 			throw State.Failure

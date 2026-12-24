@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/settings/engine/persistence/test_features_manifest.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/settings/engine/persistence/test_features_manifest.ahk
 
 ; ==============================================================================
 ; MODULE: Features Manifest Pipeline Tests

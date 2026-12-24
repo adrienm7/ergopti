@@ -84,7 +84,7 @@ _MWS_Isolated(Body) {
 		"publish", KLPFWorker.publish_fn, "warm_dir", KLWV.warm_metrics_dir,
 		"warm_timer", KLWV.warm_timer, "warm_fn", KLWV.warm_timer_fn,
 		"first_fn", KLWV.first_paint_timer_fn, "full_fn", KLWV.full_build_timer_fn,
-		"push_fn", KLWV.first_paint_push_fn)
+		"push_fn", KLWV.first_paint_push_fn, "memory_fn", KLWV.memory_load_fn)
 	HadJson := IsSet(KLPF_LAST_JSON)
 	SavedJson := HadJson ? KLPF_LAST_JSON : 0
 	MetricsDir := A_Temp . "\ergopti_warm_sidecar_" . A_ScriptHwnd . "_" . A_TickCount
@@ -100,6 +100,8 @@ _MWS_Isolated(Body) {
 		KLWV.warm_timer_fn := _MWS_RecordTimer
 		KLWV.first_paint_timer_fn := _MWS_RecordTimer
 		KLWV.full_build_timer_fn := _MWS_RecordTimer
+		; The host's memory must not decide these cases (the warm-up memory gate).
+		KLWV.memory_load_fn := () => 0
 		KLPF_LAST_JSON := Map()
 		for _, Path in Paths
 			AssertFalse(FSExists(Path), "fixture must not reuse another owner's sidecar")
@@ -115,6 +117,7 @@ _MWS_Isolated(Body) {
 		KLWV.first_paint_timer_fn := Saved["first_fn"]
 		KLWV.full_build_timer_fn := Saved["full_fn"]
 		KLWV.first_paint_push_fn := Saved["push_fn"]
+		KLWV.memory_load_fn := Saved["memory_fn"]
 		KLPF_LAST_JSON := HadJson ? SavedJson : unset
 		for _, Path in Paths
 			try FileDelete(Path)
@@ -297,3 +300,27 @@ _MWS_RegisterWarmSidecarCases()
 #Include test_warm_terminal_budget.ahk
 
 #Include test_warm_after_exhaustion.ahk
+
+
+; Field log of 2026-12-17: the idle warm-up started a typing projection at
+; 18:59:20 on a PC with 92-98 % of its memory in use, and the worker reached
+; 1.1 GB of working set. A new chain waits for memory instead (warm-memory-gate).
+_MWS_WarmWaitsForMemory(MetricsDir, Paths) {
+	global _MWS_Spawns, _MWS_Timers
+	AssertEqual(RegistryEarlyGet("keystats", "warm_max_memory_load_pct"), KLWV.WARM_MAX_MEMORY_LOAD_PCT,
+		"the memory limit is the shared timing registry's, not a driver copy")
+	KLWV.memory_load_fn := () => KLWV.WARM_MAX_MEMORY_LOAD_PCT
+	AssertTrue(KLWV_WarmSchedule(MetricsDir, KLWV.WARM_START_DELAY_MS))
+	_MWS_Timers := []
+	AssertFalse(KLWV_WarmRun(1), "a warm-up chain must not start at the memory limit")
+	AssertEqual(0, _MWS_Spawns.Length, "no projection worker under memory pressure")
+	AssertEqual(1, _MWS_Timers.Length, "the deferred chain is re-armed")
+	AssertEqual(-KLWV.WARM_IDLE_DELAY_MS, _MWS_Timers[1]["period"], "it retries after the idle delay")
+	KLWV.memory_load_fn := () => KLWV.WARM_MAX_MEMORY_LOAD_PCT - 1
+	AssertTrue(KLWV_WarmRun(1), "under the limit the chain starts")
+	AssertEqual(1, _MWS_Spawns.Length)
+	KLPF_CancelAll()
+}
+
+Test("metrics warm-up: a new chain waits while system memory is short (warm-memory-gate)",
+	_MWS_Isolated.Bind(_MWS_WarmWaitsForMemory))

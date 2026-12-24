@@ -1,4 +1,5 @@
 #!/bin/bash
+# layouts/adapters/xkb_installation/install.sh
 
 # ==============================================================================
 # Ergopti XKB layout installation script.
@@ -19,11 +20,18 @@
 #     root) while desktop activation always runs as the invoking user;
 #   - `--diagnose` prints a report of the host, the session, the XKB tooling
 #     and the installed layouts, without privileges, for bug reports;
-#   - the whole run is copied to a log file whose path is printed first.
+#   - the whole run is copied to a log file whose path is printed first;
+#   - `--offline` installs only from the files next to this script and never
+#     downloads code or installs a package, so the app can run it as root
+#     through pkexec (linux/layouts/engine/registry/system_install.lua):
+#     `--skip-activation` there, then `--activate-only` as the desktop user,
+#     because pkexec strips the session environment the activation needs.
 #
 # Usage:
 #   bash install.sh [--installation-method clean|legacy] [--version vX_Y_Z]
 #                   [--variant ergopti|ergopti_plus] [--ansi] [--yes]
+#                   [--offline] [--python PATH]
+#                   [--skip-activation | --activate-only]
 #                   [--uninstall] [--diagnose] [--help]
 #   PYTHON=python3.11 bash install.sh    # another interpreter (>= 3.8)
 # ==============================================================================
@@ -31,8 +39,13 @@
 set -euo pipefail
 
 REPO_URL="https://github.com/adrienm7/ergopti.git"
-TARGET_DIR="static/ergopti/linux"
-INSTALLER_REL_PATH="xkb_installation"
+# The repository's generated paths manifest, which names the two folders this
+# script reads: the layout's version folders (P_ERGOPTI_LINUX) and this
+# installer's own folder (P_ERGOPTI_LINUX_XKB_INSTALLATION). A packaged copy
+# sits beside its version folders instead (xkb_system/, install/xkb_helpers.sh).
+PATHS_ENV_REL="tools/lib/_generated/paths.env"
+TARGET_DIR=""
+INSTALLER_DIR=""
 SCRIPT_NAME_LEGACY="xkb_files_installer_legacy.py"
 SCRIPT_NAME_CLEAN="xkb_files_installer_clean.py"
 SCRIPT_NAME_DIAGNOSE="xkb_diagnose.py"
@@ -50,6 +63,9 @@ WANT_UNINSTALL=false
 WANT_DIAGNOSE=false
 WANT_ANSI=false
 WANT_YES=false
+WANT_OFFLINE=false
+WANT_SKIP_ACTIVATION=false
+WANT_ACTIVATE_ONLY=false
 SELECTED_VERSION_ARG=""
 SELECTED_VARIANT_ARG=""
 UNINSTALL_METHOD_REQUIRED_MESSAGE="--uninstall requiert --installation-method clean|legacy"
@@ -85,6 +101,10 @@ Usage : bash install.sh [options]
   --variant ergopti|ergopti_plus       variante
   --ansi                               clavier physique ANSI
   --yes                                aucune question (requiert --version et --variant)
+  --offline                            fichiers locaux uniquement : aucun téléchargement ni paquet
+  --python CHEMIN                      interpréteur Python (chemin absolu, >= ${MIN_PYTHON_MAJOR}.${MIN_PYTHON_MINOR})
+  --skip-activation                    installe les fichiers sans activer la disposition
+  --activate-only                      active la disposition déjà installée (sans droits root)
   --uninstall                          retire une installation existante
   --diagnose                           rapport de diagnostic (sans droits root)
   --help                               cette aide
@@ -270,6 +290,22 @@ xkbcomp_package() {
     esac
 }
 
+# True when /usr or / is mounted read-only (an immutable distribution), read
+# from /proc/mounts itself: no text tool is needed for four fields.
+usr_mounted_read_only() {
+    local _device mount_point _type options _rest
+    while read -r _device mount_point _type options _rest; do
+        case "$mount_point" in
+            /usr|/) ;;
+            *) continue ;;
+        esac
+        case ",$options," in
+            *,ro,*) return 0 ;;
+        esac
+    done < /proc/mounts
+    return 1
+}
+
 # ---------------------------------------------------------------------------
 # Host checks
 # ---------------------------------------------------------------------------
@@ -285,8 +321,7 @@ check_host() {
                 "Déclarez la disposition dans votre configuration Guix à partir des fichiers .xkb et xkb_types.txt du dépôt."
             ;;
     esac
-    if [ -r /proc/mounts ] \
-            && awk '$2 == "/usr" || $2 == "/" { print $4 }' /proc/mounts | grep -Eq '(^|,)ro(,|$)'; then
+    if [ -r /proc/mounts ] && usr_mounted_read_only; then
         warn "/usr semble monté en lecture seule (distribution immuable ?) : l'installation échouera probablement."
     fi
 }
@@ -327,6 +362,10 @@ ensure_xkb_compiler() {
     warn "Aucun compilateur XKB (xkbcli) n'est installé : sans lui, l'installeur ne peut pas prouver que la disposition fonctionne."
     if [ -z "$wanted" ]; then
         info "Gestionnaire de paquets inconnu : la disposition sera installée sans vérification."
+        return 0
+    fi
+    if [ "$WANT_OFFLINE" = true ]; then
+        info "Sans vérification ; installez $wanted pour l'obtenir (--offline n'installe aucun paquet)."
         return 0
     fi
     if confirm "${LOG_INDENT}Installer le paquet $wanted maintenant ?"; then
@@ -471,6 +510,27 @@ while [[ $# -gt 0 ]]; do
             WANT_YES=true
             shift
             ;;
+        --offline)
+            WANT_OFFLINE=true
+            shift
+            ;;
+        --python)
+            # pkexec hands the script a minimal environment (no PYTHON): the
+            # caller names its interpreter by an absolute path, never looked
+            # up in root's PATH.
+            [[ "${2:-}" == /* ]] && [ -x "${2:-}" ] \
+                || usage_error "--python requiert le chemin absolu d'un exécutable : ${2:-}"
+            PYTHON_BIN="$2"
+            shift 2
+            ;;
+        --skip-activation)
+            WANT_SKIP_ACTIVATION=true
+            shift
+            ;;
+        --activate-only)
+            WANT_ACTIVATE_ONLY=true
+            shift
+            ;;
         --uninstall)
             WANT_UNINSTALL=true
             shift
@@ -498,6 +558,18 @@ case "$SELECTED_VARIANT_ARG" in
     ergopti | ergopti_plus) ;;
     *) usage_error "Variante invalide : $SELECTED_VARIANT_ARG (ergopti|ergopti_plus)" ;;
 esac
+if [ "$WANT_SKIP_ACTIVATION" = true ] && [ "$WANT_ACTIVATE_ONLY" = true ]; then
+    usage_error "--skip-activation est incompatible avec --activate-only"
+fi
+if { [ "$WANT_SKIP_ACTIVATION" = true ] || [ "$WANT_ACTIVATE_ONLY" = true ]; } \
+        && { [ "$WANT_UNINSTALL" = true ] || [ "$WANT_DIAGNOSE" = true ]; }; then
+    usage_error "--skip-activation et --activate-only sont incompatibles avec --uninstall et --diagnose"
+fi
+# The activation writes the user's dconf and Plasma settings over the user's
+# session bus: as root it would change root's settings and nothing visible.
+if [ "$WANT_ACTIVATE_ONLY" = true ] && [ "$(id -u)" -eq 0 ]; then
+    usage_error "--activate-only s'exécute sans droits root, en tant qu'utilisateur du bureau"
+fi
 if [ "$WANT_YES" = true ] && [ "$WANT_UNINSTALL" != true ] && [ "$WANT_DIAGNOSE" != true ] \
         && { [ -z "$SELECTED_VERSION_ARG" ] || [ -z "$SELECTED_VARIANT_ARG" ]; }; then
     usage_error "--yes requiert --version et --variant"
@@ -515,16 +587,59 @@ if [ "$WANT_YES" != true ] && [ "$WANT_DIAGNOSE" != true ] && [ ! -t 1 ]; then
     exit 1
 fi
 
+# Reads the two folders from a paths manifest into TARGET_DIR and INSTALLER_DIR.
+# @param $1 The generated paths.env.
+read_paths_env() {
+    TARGET_DIR=$(
+        # shellcheck source=/dev/null
+        . "$1" && printf '%s' "${P_ERGOPTI_LINUX:?}"
+    ) && INSTALLER_DIR=$(
+        # shellcheck source=/dev/null
+        . "$1" && printf '%s' "${P_ERGOPTI_LINUX_XKB_INSTALLATION:?}"
+    )
+}
+
+# Prints the version folders' root of a local run, or nothing: the folder beside
+# a packaged copy, else the checkout's layout folder found through its paths.env.
+# @param $1 This script's folder.
+local_layouts_root() {
+    local dir="$1"
+    if find "$(dirname "$dir")" -maxdepth 1 -type d -name 'v*' -print 2>/dev/null | grep -q .; then
+        dirname "$dir"
+        return 0
+    fi
+    while [ "$dir" != "/" ] && [ ! -f "$dir/$PATHS_ENV_REL" ]; do
+        dir=$(dirname "$dir")
+    done
+    [ -f "$dir/$PATHS_ENV_REL" ] && read_paths_env "$dir/$PATHS_ENV_REL" || return 0
+    if find "$dir/$TARGET_DIR" -maxdepth 1 -type d -name 'v*' -print 2>/dev/null | grep -q .; then
+        printf '%s' "$dir/$TARGET_DIR"
+    fi
+}
+
 IS_LOCAL=false
 SCRIPT_DIR=""
+LOCAL_LAYOUTS_ROOT=""
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
     SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
-    LOCAL_DRIVERS_ROOT=$(dirname "$SCRIPT_DIR")
-    if [ -f "$SCRIPT_DIR/detect_installation_method.sh" ] \
-            && find "$LOCAL_DRIVERS_ROOT" -maxdepth 1 -type d -name 'v*' -print 2>/dev/null \
-                | grep -q .; then
+    LOCAL_LAYOUTS_ROOT=$(local_layouts_root "$SCRIPT_DIR")
+    if [ -f "$SCRIPT_DIR/detect_installation_method.sh" ] && [ -n "$LOCAL_LAYOUTS_ROOT" ]; then
         IS_LOCAL=true
     fi
+fi
+
+# An offline run executes only the files next to it, which is what makes it
+# safe to run as root: it must never fall back to downloading the installer.
+if [ "$WANT_OFFLINE" = true ] && [ "$IS_LOCAL" != true ]; then
+    printf "%s❌ --offline : aucun fichier de disposition local à côté de ce script.%s\n" "${RED}" "${NO_COLOR}" >&2
+    exit 1
+fi
+
+# pkexec runs this script as root with no TMPDIR: a log at a fixed name in the
+# shared /tmp would then be a root write to a path any user can prepare. The
+# caller keeps the output instead.
+if [ -n "${PKEXEC_UID:-}" ] && [ -z "${ERGOPTI_INSTALL_LOG:-}" ]; then
+    LOG_FILE=""
 fi
 
 TEMP_DIR=$(mktemp -d -t ergopti-install.XXXXXX)
@@ -536,7 +651,7 @@ cleanup() {
     # failed installation.
     set +e
     trap - ERR
-    tput cnorm >/dev/null 2>&1 || true
+    { command -v tput >/dev/null 2>&1 && tput cnorm >/dev/null 2>&1; } || true
     if [ -n "${TEMP_DIR:-}" ] && [ -d "$TEMP_DIR" ]; then
         rm -rf "$TEMP_DIR" 2>/dev/null || true
     fi
@@ -552,6 +667,9 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 start_log() {
+    if [ -z "$LOG_FILE" ]; then
+        return 0
+    fi
     if : > "$LOG_FILE" 2>/dev/null; then
         exec 3>&1 4>&2
         exec > >(tee -a "$LOG_FILE") 2>&1
@@ -579,12 +697,14 @@ log_section "Vérification des dépendances"
 
 check_host
 
-if ! command -v git >/dev/null 2>&1; then
-    printf "${LOG_INDENT}Git non trouvé. Tentative d'installation automatique...\n"
-    pkg_install git || warn "Installation automatique de git impossible : installez-le puis relancez."
+# Only the download needs git: a local run reads its files in place.
+if [ "$IS_LOCAL" != true ]; then
+    if ! command -v git >/dev/null 2>&1; then
+        printf "${LOG_INDENT}Git non trouvé. Tentative d'installation automatique...\n"
+        pkg_install git || warn "Installation automatique de git impossible : installez-le puis relancez."
+    fi
+    run_step "Vérification de git" "git disponible" command -v git
 fi
-
-run_step "Vérification de git" "git disponible" command -v git
 check_python
 
 if [ "$WANT_UNINSTALL" != true ] && [ "$WANT_YES" != true ] && [ "$WANT_DIAGNOSE" != true ]; then
@@ -609,7 +729,8 @@ fi
 
 if [ "$IS_LOCAL" = true ]; then
     log_section "Mode local détecté"
-    DRIVERS_ROOT="$(dirname "$SCRIPT_DIR")"
+    DRIVERS_ROOT="$LOCAL_LAYOUTS_ROOT"
+    INSTALLER_SCRIPTS_DIR="$SCRIPT_DIR"
     printf "${LOG_INDENT}Analyse des fichiers locaux dans : ${BOLD}$DRIVERS_ROOT${NO_COLOR}\n"
 else
     log_section "Connexion au dépôt distant ($SELECTED_BRANCH)"
@@ -627,13 +748,17 @@ else
     run_step "Récupération de la liste des fichiers" "Métadonnées synchronisées" \
         git fetch --depth 1 --filter=blob:none origin "$SELECTED_BRANCH"
     git config core.sparseCheckout true
-    printf '%s\n' "$TARGET_DIR/$INSTALLER_REL_PATH" > .git/info/sparse-checkout
+    printf '%s\n' "$PATHS_ENV_REL" > .git/info/sparse-checkout
+    run_step "Lecture des chemins du dépôt" "Chemins lus" \
+        git checkout "$SELECTED_BRANCH"
+    read_paths_env "$REPO_DIR/$PATHS_ENV_REL" \
+        || fail "La branche $SELECTED_BRANCH ne nomme pas les dossiers de l'installeur ($PATHS_ENV_REL)."
+    printf '%s\n' "$INSTALLER_DIR" >> .git/info/sparse-checkout
     run_step "Téléchargement de l'installeur" "Installeur récupéré" \
         git checkout "$SELECTED_BRANCH"
     DRIVERS_ROOT="$REPO_DIR/$TARGET_DIR"
+    INSTALLER_SCRIPTS_DIR="$REPO_DIR/$INSTALLER_DIR"
 fi
-
-INSTALLER_SCRIPTS_DIR="$DRIVERS_ROOT/$INSTALLER_REL_PATH"
 
 # ---------------------------------------------------------------------------
 # Diagnostic shortcut (no privileges, nothing modified)
@@ -851,7 +976,6 @@ if [ "$IS_LOCAL" = false ]; then
     BASE_PATH="$TARGET_DIR/$REAL_NAME"
     git config core.sparseCheckout true
     {
-        echo "$TARGET_DIR/$INSTALLER_REL_PATH"
         echo "$BASE_PATH/$XKB_FILENAME"
         echo "$BASE_PATH/$TYPES_FILENAME"
         [ -n "$XCOMPOSE_FILENAME" ] && echo "$BASE_PATH/$XCOMPOSE_FILENAME"
@@ -901,7 +1025,9 @@ if [ ! -f "$INSTALLER_FULL_PATH" ]; then
     fail "Script d'installation introuvable : $INSTALLER_FULL_PATH"
 fi
 
-if [ "$INSTALLER_SCRIPT" = "$SCRIPT_NAME_CLEAN" ]; then
+if [ "$WANT_ACTIVATE_ONLY" = true ]; then
+    :
+elif [ "$INSTALLER_SCRIPT" = "$SCRIPT_NAME_CLEAN" ]; then
     ensure_xkb_compiler clean
 else
     ensure_xkb_compiler legacy
@@ -943,12 +1069,22 @@ fi
 
 printf "${LOG_INDENT}Méthode d'installation : ${BOLD}$INSTALLER_METHOD${NO_COLOR}\n"
 
-printf "${LOG_INDENT}Le script va maintenant demander les droits administrateur pour copier les fichiers.\n"
-printf "\n🚀 Exécution de l'installeur...\n"
-tput cnorm >/dev/null 2>&1 || true
-if ! as_root "$PYTHON_BIN" -B "$INSTALLER_FULL_PATH" "${INSTALLER_ARGS[@]}"; then
-    fail "L'installation des fichiers a échoué (voir les messages ci-dessus)." \
-        "Relancez ce script avec --diagnose et joignez sa sortie au rapport de bug." 4
+if [ "$WANT_ACTIVATE_ONLY" != true ]; then
+    printf "${LOG_INDENT}Le script va maintenant demander les droits administrateur pour copier les fichiers.\n"
+    printf "\n🚀 Exécution de l'installeur...\n"
+    { command -v tput >/dev/null 2>&1 && tput cnorm >/dev/null 2>&1; } || true
+    if ! as_root "$PYTHON_BIN" -B "$INSTALLER_FULL_PATH" "${INSTALLER_ARGS[@]}"; then
+        fail "L'installation des fichiers a échoué (voir les messages ci-dessus)." \
+            "Relancez ce script avec --diagnose et joignez sa sortie au rapport de bug." 4
+    fi
+fi
+
+if [ "$WANT_SKIP_ACTIVATION" = true ]; then
+    printf "\n${GREEN}${BOLD}✨ Fichiers installés, activation non demandée.${NO_COLOR}\n"
+    printf "   Méthode      : %s\n" "$INSTALLER_METHOD"
+    printf "   Disposition  : %s\n" "$LAYOUT_ID_FOR_SUMMARY"
+    printf "   Fichiers     : %s\n" "$FILES_FOR_SUMMARY"
+    exit 0
 fi
 
 # Desktop activation deliberately runs *outside* sudo: GNOME keeps the layout

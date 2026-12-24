@@ -86,7 +86,7 @@ helpers.describe("tap-hold engine: under a modifier and on the layer", function(
 	end)
 
 	helpers.it("makes CapsLock the layer's Backspace while the layer is held", function()
-		local e = engine()
+		local e = Fixture.with_caps_backspace(engine())
 		e:process(ALT, DOWN, 0)
 		helpers.assert_eq(trail(e:process(CAPS, DOWN, 30)), "14↓")
 		helpers.assert_eq(trail(e:process(CAPS, UP, 60)), "14↑")
@@ -103,11 +103,11 @@ helpers.describe("tap-hold engine: under a modifier and on the layer", function(
 	-- was a layer key tapping Enter, not the layer's Backspace (layer-under-layer).
 	helpers.it("is the layer's key or itself when its own hold is the layer another key holds (layer-under-layer)", function()
 		local SPACE = 57
-		local e = engine({
+		local e = Fixture.with_caps_backspace(engine({
 			left_alt = DEFAULTS.left_alt,
 			caps_lock = { tap_action = "enter", hold_layer = "nav", time_activation_seconds = 0.35 },
 			space = { tap_action = "", hold_layer = "nav", time_activation_seconds = 0.2 },
-		})
+		}))
 		e:process(ALT, DOWN, 0)
 		helpers.assert_nil(e:process(SPACE, DOWN, 30), "the layer maps no Space: Space is Space")
 		helpers.assert_nil(e:process(SPACE, REPEAT, 530), "and repeats as Space")

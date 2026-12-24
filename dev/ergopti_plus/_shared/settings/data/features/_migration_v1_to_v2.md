@@ -14,14 +14,14 @@ It is **not** a tutorial — it is a lookup table consumed by the migration agen
 
 ## Source files reference
 
-| Concern                           | v1 location                                                                                 | v2 location                                                                                                                                                        |
-| --------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Hardcoded defaults (AHK)          | [`lib/features_config.ahk`](../../autohotkey/lib/features_config.ahk) (380 lines)           | Replaced by `ManifestBuildFeaturesMap()` call (manifest is the source of truth)                                                                                    |
-| Hardcoded tap-hold defaults (AHK) | [`lib/tap_hold_config.ahk`](../../autohotkey/lib/tap_hold_config.ahk)                       | `config/ergopti_plus/ahk/tap_hold.toml` (per-driver file, seeded from [`_shared/tap_hold/data/defaults.toml`](../../../tap_hold/data/defaults.toml) at first boot) |
-| User overrides                    | `config/ergopti_plus/ahk/config.toml` (PascalCase mixed)                                    | Same path, but v2 schema (snake_case nested)                                                                                                                       |
-| Personal info                     | `config/ergopti_plus/personal_info.toml`                                                    | Same path, v2 schema (snake_case)                                                                                                                                  |
-| Hotstrings group meta             | `config/ergopti_plus/hotstrings_config.toml`                                                | Same path, v2 schema (snake_case)                                                                                                                                  |
-| TOML loader                       | [`lib/toml/toml_loader.ahk`](../../autohotkey/lib/toml/toml_loader.ahk) (`ApplyConfigToml`) | [`lib/toml/toml_loader_v2.ahk`](../../autohotkey/lib/toml/toml_loader_v2.ahk) (`ApplyConfigTomlV2`)                                                                |
+| Concern                           | v1 location                                              | v2 location                                                                                                                                                        |
+| --------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hardcoded defaults (AHK)          | `lib/features_config.ahk` (380 lines)                    | Replaced by `ManifestBuildFeaturesMap()` call (manifest is the source of truth)                                                                                    |
+| Hardcoded tap-hold defaults (AHK) | `lib/tap_hold_config.ahk`                                | `config/ergopti_plus/ahk/tap_hold.toml` (per-driver file, seeded from [`_shared/tap_hold/data/defaults.toml`](../../../tap_hold/data/defaults.toml) at first boot) |
+| User overrides                    | `config/ergopti_plus/ahk/config.toml` (PascalCase mixed) | Same path, but v2 schema (snake_case nested)                                                                                                                       |
+| Personal info                     | `config/ergopti_plus/personal_info.toml`                 | Same path, v2 schema (snake_case)                                                                                                                                  |
+| Hotstrings group meta             | `config/ergopti_plus/hotstrings_config.toml`             | Same path, v2 schema (snake_case)                                                                                                                                  |
+| TOML loader                       | `lib/toml/toml_loader.ahk` (`ApplyConfigToml`)           | `lib/toml/toml_loader_v2.ahk` (`ApplyConfigTomlV2`)                                                                                                                |
 
 ## Affected call-site files (17 + boot file)
 
@@ -517,7 +517,7 @@ v1 has per-group `[_meta] delay` fields. v2 keeps this structure but applies sna
 
 When you start the cut-over, do these in order:
 
-1. **Run `npm run build:manifest`** to ensure `static/ergopti_plus/windows/_generated/features_manifest.ahk` exists. Without it, `manifest_reader.ahk` will refuse to load and the driver will not boot.
+1. **Run `npm run build:manifest`** to ensure `apps/ergoptia/src/windows/_generated/features_manifest.ahk` exists. Without it, `manifest_reader.ahk` will refuse to load and the driver will not boot.
 2. **Delete the user's existing config**: `config/ergopti_plus/ahk/config.toml` — the first-boot module will regenerate it from the v2 template. (This is the "clean state, no backward compat" decision.)
 3. **Wire boot order in `ErgoptiPlus.ahk`**:
    - Replace `#Include lib/features_config.ahk` with `#Include lib/manifest_reader.ahk` (already present as dormant `#Include`).
@@ -565,4 +565,4 @@ The user's preference at the end of the design session was to **revisit this cho
 - [`manifest.toml`](manifest.toml) — Single source of truth for features
 - [`manifest.schema.json`](manifest.schema.json) — JSON Schema for the manifest itself
 - [`tap_hold.schema.json`](../config_schema/tap_hold.schema.json) — Sub-schema for tap-hold
-- [Dormant cut-over modules]: [`lib/manifest_reader.ahk`](../../autohotkey/lib/manifest_reader.ahk), [`lib/first_boot.ahk`](../../autohotkey/lib/first_boot.ahk), [`lib/toml/toml_loader_v2.ahk`](../../autohotkey/lib/toml/toml_loader_v2.ahk)
+- [Dormant cut-over modules]: [`lib/manifest_reader.ahk`](../../../../windows/menu/engine/manifest_reader.ahk), [`lib/first_boot.ahk`](../../../../windows/onboarding/engine/first_boot.ahk), `lib/toml/toml_loader_v2.ahk`

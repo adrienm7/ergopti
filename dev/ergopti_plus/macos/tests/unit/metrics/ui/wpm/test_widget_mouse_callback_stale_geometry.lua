@@ -84,6 +84,7 @@ helpers.describe("wpm_widget: mouseCallback reads live geometry across a graph-m
 						frame     = function() return work_frame end,
 					}
 				end,
+				allScreens = function() return {} end,
 			},
 			canvas = {
 				new = make_canvas_ctor(captured),
@@ -147,8 +148,13 @@ helpers.describe("wpm_widget: mouseCallback reads live geometry across a graph-m
 		local cfg = Widget._load_shared_const()
 		local expected_canvas_w = cfg.canon.graph.width
 		local expected_canvas_h = cfg.canon.graph.height
-		local compact_w = cfg.compact_width
-		local compact_h = cfg.compact_height_number + cfg.compact_height_gap + cfg.compact_height_unit
+		-- The 40 px band under the work frame is a bottom Dock: the default
+		-- size lines the pill up with it, and the graph scales with the pill.
+		local _, _, scale = require("metrics.engine.wpm_widget_model").default_placement(cfg.canon,
+			{ x = 0, y = 0, w = 2000, h = 1200 }, { x = 0, y = 0, w = 2000, h = 1160 })
+		expected_canvas_w, expected_canvas_h = expected_canvas_w * scale, expected_canvas_h * scale
+		local compact_w = cfg.compact_width * scale
+		local compact_h = (cfg.compact_height_number + cfg.compact_height_gap + cfg.compact_height_unit) * scale
 
 		local expected_x = drop_frame.x + expected_canvas_w - compact_w
 		local expected_y = drop_frame.y + expected_canvas_h - compact_h

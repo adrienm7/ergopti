@@ -28,6 +28,7 @@ helpers.describe("wpm_widget: default anchor is recomputed after a display shrin
 						frame = function() return captured.full_frame end,
 					}
 				end,
+				allScreens = function() return {} end,
 			},
 			canvas = {
 				new = function(initial_frame)

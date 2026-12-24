@@ -21,6 +21,16 @@ import subprocess
 import sys
 import tempfile
 
+# The application's XDG folder, from the products manifest (maintainer decision, 2026-12-16).
+APP_FOLDER = json.loads(
+    (
+        next(
+            p for p in Path(__file__).resolve().parents if (p / "manifest/products.json").is_file()
+        )
+        / "manifest/products.json"
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"]["folder"]
+
 
 MODEL = "granite4:350m-h"
 ARCHIVE_BYTES = 1438364593
@@ -329,7 +339,7 @@ def build_and_run(repository, hardware, command):
     assert command[1] == str(hardware / "ai/run_ollama_runtime_acceptance.lua")
     assert command[2] == str(repository) and 0 < int(command[3]) < 65536
     _boundary_marker("build-admission")
-    driver = repository / "static/ergopti_plus/linux"
+    driver = repository / "apps/ergoptia/src/linux"
     source_directory = driver / "updater/native"
     script = repository / "tools/build/build-linux-native-output.sh"
     inputs = [
@@ -437,14 +447,14 @@ def build_and_run(repository, hardware, command):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[6])
+    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[7])
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--lua", choices=["luajit", "lua5.4"], default="luajit")
     parser.add_argument("--child-command", nargs=argparse.REMAINDER)
     parser.add_argument("--build-and-run", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     repository = args.repository.resolve()
-    hardware = repository / "static/ergopti_plus/linux/tests/hardware"
+    hardware = repository / "apps/ergoptia/src/linux/tests/hardware"
     if args.child_command is not None:
         spec = importlib.util.spec_from_file_location(
             "owned_subreaper", hardware / "core/run_native_subreaper.py"
@@ -490,12 +500,12 @@ def main():
         assert os.uname().machine in ("x86_64", "amd64"), (
             "frozen official amd64 expectations required"
         )
-        catalogue = repository / "static/ergopti_plus/_shared/ai/data/models.json"
+        catalogue = repository / "apps/ergoptia/src/_shared/ai/data/models.json"
         assert canonical_model(json.loads(catalogue.read_text())), (
             "canonical model identity required"
         )
         pins = json.loads(
-            (repository / "static/ergopti_plus/_shared/ai/data/ollama_release.json").read_text()
+            (repository / "apps/ergoptia/src/_shared/ai/data/ollama_release.json").read_text()
         )
         asset = pins["assets"]["linux-amd64"]
         # unpacked_bytes is the repository's own measure of the archive
@@ -522,9 +532,9 @@ def main():
         assert stat.S_ISDIR(identity.st_mode) and identity.st_uid == os.getuid()
         assert identity.st_mode & 0o077 == 0, "private current-user profile parent required"
         root = Path(tempfile.mkdtemp(prefix="actual-", dir=parent))
-        for name in ("config", "data", "state", "run", "models", "config/ergopti"):
+        for name in ("config", "data", "state", "run", "models", f"config/{APP_FOLDER}"):
             (root / name).mkdir(mode=0o700, parents=True, exist_ok=True)
-        config = root / "config/ergopti/config.toml"
+        config = root / "config" / APP_FOLDER / "config.toml"
         config.write_text(
             '[llm]\nenabled = false\n[llm.models]\nselected = "ollama"\nollama = "granite4:350m-h"\n'
         )
@@ -540,20 +550,20 @@ def main():
             OLLAMA_MODELS=str(root / "models"),
             ERGOPTI_MODEL_RECEIPT_DIR=str(root),
         )
-        subjects = set((repository / "static/ergopti_plus/linux").rglob("*.lua"))
-        subjects.update((repository / "static/ergopti_plus/_shared").rglob("*.lua"))
-        subjects.update((repository / "static/ergopti_plus/_shared").rglob("*.json"))
-        subjects.update((repository / "static/ergopti_plus/_shared").rglob("*.toml"))
+        subjects = set((repository / "apps/ergoptia/src/linux").rglob("*.lua"))
+        subjects.update((repository / "apps/ergoptia/src/_shared").rglob("*.lua"))
+        subjects.update((repository / "apps/ergoptia/src/_shared").rglob("*.json"))
+        subjects.update((repository / "apps/ergoptia/src/_shared").rglob("*.toml"))
         subjects.update(
-            (repository / "static/ergopti_plus/_shared/core/i18n/data/locales").glob("*.json")
+            (repository / "apps/ergoptia/src/_shared/core/i18n/data/locales").glob("*.json")
         )
         subjects.update(
             [
                 Path(__file__).resolve(),
                 hardware / "core/run_native_subreaper.py",
                 repository / "tools/build/build-linux-native-output.sh",
-                repository / "static/ergopti_plus/linux/updater/native/archive_publication.c",
-                repository / "static/ergopti_plus/linux/updater/native/archive_publication.h",
+                repository / "apps/ergoptia/src/linux/updater/native/archive_publication.c",
+                repository / "apps/ergoptia/src/linux/updater/native/archive_publication.h",
             ]
         )
 

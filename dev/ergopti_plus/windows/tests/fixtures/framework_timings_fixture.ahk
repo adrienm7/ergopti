@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/fixtures/framework_timings_fixture.ahk
+﻿; apps/ergoptia/src/windows/tests/fixtures/framework_timings_fixture.ahk
 
 ; ==============================================================================
 ; MODULE: Framework Timing Fixture

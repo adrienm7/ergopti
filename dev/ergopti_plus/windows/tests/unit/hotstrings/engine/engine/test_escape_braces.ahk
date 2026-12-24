@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/engine/test_escape_braces.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/engine/test_escape_braces.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstrings Escape Special Chars Regression Tests

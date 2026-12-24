@@ -206,18 +206,17 @@ KL_DetectPasswordCheap(hwnd, &Conclusive) {
 		return KL_PwClassStyleVerdict(Cls, Style, &Conclusive)
 }
 
+; The focused control, or the window in front when it reports none. Asked on every
+; recorded character: one native call, and the identity the UIA context compares.
 KL_FocusedHostHwnd() {
-		hwnd := 0
-		try hwnd := ControlGetHwnd(ControlGetFocus("A"), "A")
-		if !hwnd
-				try hwnd := WinGetID("A")
-		return hwnd
+		return WIGetFocusedControlToken()
 }
 
 ; WinEventProc for EVENT_OBJECT_FOCUS. It performs no COM work: invalidation is
 ; the only operation that must happen at the event boundary; the next deferred
 ; detector publishes the new RuntimeId and password verdict together.
 KL_PasswordFocusEventCallback(*) {
+		HotPath_NoteWinEvent()
 		try KL_InvalidatePasswordFocus()
 		catch as err
 				try LoggerError("Keystats", "Password focus invalidation callback failed: {1}.", err.Message)

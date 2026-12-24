@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/prefix/test_watcher_index.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/prefix/test_watcher_index.ahk
 
 ; ==============================================================================
 ; MODULE: Prefix Watcher Catalogue And Canonical Winner Tests

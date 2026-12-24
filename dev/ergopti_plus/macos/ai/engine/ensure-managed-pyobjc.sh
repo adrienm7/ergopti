@@ -38,7 +38,7 @@ finish() {
 }
 trap finish EXIT
 
-ROOT="$HOME/Library/Application Support/Ergopti/native-bootstrap"
+ROOT="$HOME/Library/Application Support/Ergoptia/native-bootstrap"
 MANIFEST="$SCRIPT_DIR/managed-pyobjc.json"
 [ -f "$MANIFEST" ] && [ ! -L "$MANIFEST" ] || exit 78
 

@@ -13,3 +13,6 @@ dynamichotstrings = ["rules"]
 
 [hotstrings.rolls]
 enabled = true
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

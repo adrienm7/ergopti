@@ -12,6 +12,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local INDEX = { layouts = { { id = "ergol", name = "Ergo-L", homepage = "https://ergol.org" } } }
 
@@ -61,7 +62,7 @@ helpers.describe("layout manager bridge (Linux)", function()
 	helpers.it("opens the catalogue homepage through xdg-open and hides on close (layout-manager-bridge)", function()
 		local Bridge, state, daemon_state = bridge()
 		helpers.assert_true(Bridge.on_message({ action = "open_homepage", id = "ergol" }, daemon_state).handled)
-		helpers.assert_eq(state.commands[1], "xdg-open 'https://ergol.org' >/dev/null 2>&1 &")
+		helpers.assert_eq(state.commands[1], "/usr/bin/xdg-open 'https://ergol.org' >/dev/null 2>&1 &")
 		helpers.assert_true(Bridge.on_message({ action = "close" }, daemon_state).handled)
 		helpers.assert_eq(state.hidden[1], "layout_manager")
 		helpers.assert_true(Bridge.on_message({ action = "shell", id = "ergol" }, daemon_state).handled == false,
@@ -201,6 +202,32 @@ helpers.describe("layout manager bridge (Linux)", function()
 		helpers.assert_contains(last.js, '"ergol":{')
 		helpers.assert_contains(last.js, '"action":"install"')
 		helpers.assert_contains(last.js, '"ok":true')
+	end)
+
+	-- « Install for all users » (2026-12-20): the window's bridge forwarded only
+	-- install, uninstall and select, so the action the snapshot declared was
+	-- refused as an operation the host does not offer.
+	helpers.it("(linux-install-system) forwards « Install for all users » for a declared layout only", function()
+		local Bridge, state, daemon_state = bridge()
+		local index = { layouts = { { id = "ergopti", name = "Ergopti" }, { id = "ergol", name = "Ergo-L" } } }
+		daemon_state.layout_registry.snapshot = function()
+			return { platform = "linux", index = index, installed = {}, source = "cache", capabilities = {
+				install_system = { scope = "listed", ids = { "ergopti" }, reason = "layout_manager.reason_system_install_linux" },
+			} }
+		end
+		daemon_state.layout_registry.install_system = function(id, on_done)
+			state.calls[#state.calls + 1] = "install_system " .. id
+			on_done(false, "auth_cancelled", "pkexec exited with code 126")
+		end
+		helpers.assert_true(Bridge.on_message({ action = "ready" }, daemon_state).handled)
+		helpers.assert_true(Bridge.on_message({ action = "install_system", id = "ergopti" }, daemon_state).handled)
+		helpers.assert_eq(state.calls[#state.calls], "install_system ergopti")
+		local last = state.pushes[#state.pushes]
+		helpers.assert_contains(last.js, '"action":"install_system"')
+		helpers.assert_contains(last.js, '"code":"auth_cancelled"')
+		helpers.assert_eq(Bridge.on_message({ action = "install_system", id = "ergol" }, daemon_state).handled, false,
+			"a layout outside the declaration is refused")
+		helpers.assert_eq(state.calls[#state.calls], "install_system ergopti")
 	end)
 
 	helpers.it("(layout-install-in-place) the daemon reloads a layout's extensions in process, never by a restart", function()
@@ -358,7 +385,7 @@ helpers.describe("Ergopti Studio links (Linux)", function()
 		local ok, err = pcall(function()
 			helpers.assert_true(Editor.on_message({ action = "ready" }, daemon_state).handled)
 			helpers.assert_true(Editor.on_message({ action = "open_link", url = "https://ergopti.fr/studio" }, daemon_state).handled)
-			helpers.assert_eq(state.commands[#state.commands], "xdg-open 'https://ergopti.fr/studio' >/dev/null 2>&1 &")
+			helpers.assert_eq(state.commands[#state.commands], "/usr/bin/xdg-open 'https://ergopti.fr/studio' >/dev/null 2>&1 &")
 			helpers.assert_true(Editor.on_message({ action = "open_link", url = "file:///etc/passwd" }, daemon_state).handled == false)
 			helpers.assert_eq(#state.commands, 1, "a non-https link is never opened")
 		end)
@@ -568,7 +595,7 @@ helpers.describe("Ergopti Studio keystats bridge (Linux)", function()
 		local order = Json.decode(assert(io.open(Paths.shared("core/i18n/data/locale_order.json"), "rb")):read("*a")).order
 		helpers.assert_eq(#order, 21)
 		for _, code in ipairs(order) do
-			local strings = Json.decode(assert(io.open(Paths.shared("core/i18n/data/locales/" .. code .. ".json"), "rb")):read("*a"))
+			local strings = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(assert(io.open(Paths.shared("core/i18n/data/locales/" .. code .. ".json"), "rb")):read("*a")))
 			helpers.assert_eq(WindowTitles.compose(strings[key]), "Ergopti Lab", code .. ": the whole title is the product name")
 		end
 		helpers.assert_eq(WindowTitles.compose("Paths"), "Ergoptia — Paths", "every other window keeps the brand")
@@ -648,7 +675,7 @@ helpers.describe("Ergopti Studio keystats bridge (Linux)", function()
 		daemon_state.layout_registry.source_open = function(on_done) on_done({ filename = "mine.toml", text = "x" }) end
 		daemon_state.layout_registry.source_save = function() end
 		local read_paths = {}
-		daemon_state.config_paths = { metrics_path = function() return "/home/u/.config/ergopti/metrics.sqlite" end }
+		daemon_state.config_paths = { metrics_path = function() return "/home/u/.config/" .. APP_FOLDER .. "/metrics.sqlite" end }
 		local revision = 7
 		daemon_state.keystats_writer = { get_revision = function() return revision end }
 		daemon_state.keystats_reader = {
@@ -674,7 +701,7 @@ helpers.describe("Ergopti Studio keystats bridge (Linux)", function()
 		local ok, err = pcall(function()
 			local FileSystem = require("core.fs.adapters.file_system")
 			local native_exists = FileSystem.exists
-			FileSystem.exists = function(path) return path == "/home/u/.config/ergopti/metrics.sqlite" end
+			FileSystem.exists = function(path) return path == "/home/u/.config/" .. APP_FOLDER .. "/metrics.sqlite" end
 			local Editor = Bridge.editor
 			Editor._reset()
 			local done, inner = pcall(function()
@@ -686,11 +713,11 @@ helpers.describe("Ergopti Studio keystats bridge (Linux)", function()
 				helpers.assert_contains(last.js, "window.keystatsNgrams(")
 				helpers.assert_contains(last.js, '"ok":true')
 				helpers.assert_contains(last.js, '"chars":{"e":7}')
-				helpers.assert_eq(read_paths, { "/home/u/.config/ergopti/metrics.sqlite" })
+				helpers.assert_eq(read_paths, { "/home/u/.config/" .. APP_FOLDER .. "/metrics.sqlite" })
 				helpers.assert_true(Editor.on_message({ action = "keystats_ngrams" }, daemon_state).handled)
 				helpers.assert_contains(state.pushes[#state.pushes].js, '"chars":{"e":7}')
 				helpers.assert_eq(#read_paths, 1, "an unchanged revision answers from the cache")
-				local saved_path = StudioNgrams.snapshot_path("/home/u/.config/ergopti/metrics.sqlite")
+				local saved_path = StudioNgrams.snapshot_path("/home/u/.config/" .. APP_FOLDER .. "/metrics.sqlite")
 				helpers.assert_eq(StudioNgrams.decode_snapshot(saved_files[saved_path]).stamp, "7",
 					"the read is saved beside the store with its revision (studio-saved-read-first)")
 				revision = 8
@@ -810,13 +837,15 @@ helpers.describe("layout editor menu row (Linux)", function()
 				return true
 			end } })
 			local I18n = require("core.i18n.engine.i18n")
-			local studio, layout_index, studio_index = nil, nil, nil
+			local studio, layout_index, studio_index, trainer_index = nil, nil, nil, nil
 			for index, top in ipairs(items) do
 				if top.title == I18n.get("menu.layout.title") then layout_index = index end
 				if top.title == I18n.get("menu.studio.title") then studio, studio_index = top, index end
+				if top.title == I18n.get("menu.typing_trainer.title") then trainer_index = index end
 			end
 			helpers.assert_eq(type(studio), "table", "the Ergopti Studio row reaches the tray root")
-			helpers.assert_eq(studio_index + 1, layout_index, "the row comes right before the keyboard layout group")
+			helpers.assert_eq(studio_index + 1, layout_index, "the keyboard layout group follows the Studio row")
+			helpers.assert_eq(layout_index + 1, trainer_index, "the typing trainer row follows them")
 			helpers.assert_eq(studio.menu, nil, "the row is a command, not a submenu")
 			helpers.assert_eq(type(studio.fn), "function")
 			studio.fn()

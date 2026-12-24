@@ -1,4 +1,4 @@
-# static/ergopti_plus/linux/install/messages.sh
+# apps/ergoptia/src/linux/install/messages.sh
 
 # ==============================================================================
 # MODULE: Shell Messages

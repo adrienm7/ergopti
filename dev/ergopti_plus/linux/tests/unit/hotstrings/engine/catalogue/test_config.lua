@@ -5,6 +5,7 @@
 --- config path resolution, edge cases.
 
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 local config  = helpers.load_module("hotstrings.engine.catalogue.config")
 local engine_mod = helpers.load_module("hotstrings.engine.engine")
 
@@ -31,7 +32,7 @@ helpers.describe("hotstrings_config", function()
         if mode == "index" then target = dir .. "/index.toml"
         elseif mode == "override" or mode == "denied" or mode == "missing" or mode == "retained" then
           target = dir .. "/french/autocorrection.toml"
-        else target = dir .. "/.config/ergopti/hotstrings" end
+        else target = dir .. "/.config/" .. APP_FOLDER .. "/hotstrings" end
         local parent = target:match("^(.*)/[^/]+$")
         helpers.assert_true(Shell.run("mkdir -p " .. Shell.quote(parent)))
         if mode == "denied" then

@@ -365,6 +365,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			{ fn = "set_repeat_feature_enabled",      val = state.repeat_key_enabled },
 			{ fn = "set_idle_reset_seconds",          val = state.idle_reset_seconds },
 			{ fn = "set_cascade_max_arrows",          val = state.cascade_max_arrows },
+			{ fn = "set_reminder_mode",               val = state.reminder_mode },
 			{ fn = "set_click_resets_word",           val = state.click_resets_word },
 			{ fn = "set_backspace_restore_enabled",   val = state.backspace_restore_enabled },
 			{ fn = "set_backspace_restore_window_ms", val = state.backspace_restore_window_ms },
@@ -382,6 +383,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				typed_languages_apps = state.typed_languages_apps,
 				disabled_entries = state.disabled_entries,
 				disabled_apps = state.hotstrings_disabled_apps,
+				personal_only_apps = state.hotstrings_personal_only_apps,
 			} },
 			{ fn = "set_dictionary_settings",         val = {
 				autocorrect = state.dictionary_autocorrect,
@@ -393,6 +395,12 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			if type(keymap[item.fn]) == "function" then
 				try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)
 			end
+		end
+		if type(keymap.set_typography_settings) == "function" then
+			try("hotstrings", "keymap.set_typography_settings", function()
+				return keymap.set_typography_settings(
+					require("hotstrings.engine.dynamic.typography.typography_settings").of_state(state))
+			end)
 		end
 	end
 
@@ -761,12 +769,12 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 	if core_mods.shortcuts_mod and type(core_mods.shortcuts_mod.set_chatgpt_url) == "function" then
 		try("shortcuts", "shortcuts.set_chatgpt_url", core_mods.shortcuts_mod.set_chatgpt_url, state.chatgpt_url)
 	end
-	-- CapsWord's delay, delimiters and pointer kinds take effect at the next event.
+	-- CapsWord's delay, delimiters, key kinds and pointer kinds take effect at the next event.
 	-- A state without any of them (built before the owner's defaults) leaves the
 	-- settings in force; a partial one is refused by the owner.
 	local capsword = core_mods.capsword_auto_off
 	if capsword and (state[capsword.IDLE_KEY] ~= nil or state[capsword.TERMINATORS_KEY] ~= nil
-		or state[capsword.POINTER_KEY] ~= nil) then
+		or state[capsword.POINTER_KEY] ~= nil or state[capsword.KEYS_KEY] ~= nil) then
 		try_exact("shortcuts", "capsword_auto_off.apply_state", core_mods.capsword_auto_off.apply_state, state)
 	end
 	if core_mods.dyn_hot_mod then

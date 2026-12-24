@@ -72,6 +72,8 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 end
 print("OWNED_PROFILE " .. profile)
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Timers = require("core.events.timer_scheduler")
 local Manager = require("core.ui.ui.webview_manager")
 local Bridge = require("diagnostics.ui.healthcheck.bridge")

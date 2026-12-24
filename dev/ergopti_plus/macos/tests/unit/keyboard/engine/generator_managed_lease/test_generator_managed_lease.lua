@@ -162,7 +162,7 @@ helpers.describe("Karabiner generator managed lease gates", function()
 								value = 1,
 							},
 						},
-						to = { { set_variable = { name = "capsword", value = 1 } } },
+						to = { { set_variable = { name = "capsword", value = 0 } } },
 					},
 				},
 			})

@@ -10,10 +10,10 @@
 
 return function()
 	local root, temporary = assert(arg[3]), assert(arg[2])
-	local driver = root .. "/static/ergopti_plus/macos"
+	local driver = root .. "/apps/ergoptia/src/macos"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-		.. root .. "/static/ergopti_plus/_shared/?.lua;"
-		.. root .. "/static/ergopti_plus/_shared/?/init.lua;" .. package.path
+		.. root .. "/apps/ergoptia/src/_shared/?.lua;"
+		.. root .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
 	local json = require("core.text.engine.json")
 	local helpers = require("tests.helpers")
 	local function request(message)
@@ -61,7 +61,7 @@ return function()
 			db = open(db_path); opened = true
 			if missing then
 				for _, name in ipairs({ "schema.sql", "media_schema.sql" }) do
-					local file = assert(io.open(root .. "/static/ergopti_plus/_shared/metrics/data/db/" .. name, "rb"))
+					local file = assert(io.open(root .. "/apps/ergoptia/src/_shared/metrics/data/db/" .. name, "rb"))
 					local schema = assert(file:read("*a")); assert(file:close()); assert(db:exec(schema) == 0)
 				end
 				for key, value in pairs({ local_data_sql_outbox = "", today_log_offset = "0",

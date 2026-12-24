@@ -6,6 +6,7 @@
 // Uses inert service boundaries so no test registers a real login item.
 // ==============================================================================
 
+import ServiceManagement
 import XCTest
 @testable import ErgoptiPlus
 
@@ -45,5 +46,22 @@ final class LoginStartupWorkerTests: XCTestCase {
 			disable: {}, requestApproval: {}))
 		XCTAssertThrowsError(try toggleLoginStartup(read: { .disabled },
 			enable: {}, disable: {}, requestApproval: {}))
+	}
+
+	/// Field report 2026-12-18: an updated bundle macOS has no registration for
+	/// reads `.notFound`; it must toggle into `register()`, never stop as unavailable.
+	func testNotFoundRegistrationReadsDisabledAndRegistersOnToggle() throws {
+		guard #available(macOS 13.0, *) else { throw XCTSkip("SMAppService needs macOS 13") }
+		XCTAssertEqual(loginStartupState(.notFound), .disabled)
+		XCTAssertEqual(loginStartupState(.notRegistered), .disabled)
+		XCTAssertEqual(loginStartupState(.enabled), .enabled)
+		XCTAssertEqual(loginStartupState(.requiresApproval), .approval)
+		var status = SMAppService.Status.notFound
+		var registrations = 0
+		let result = try toggleLoginStartup(read: { loginStartupState(status) }, enable: {
+			registrations += 1; status = .enabled
+		}, disable: { XCTFail("a missing registration must not be removed") }, requestApproval: {})
+		XCTAssertEqual(result, .enabled)
+		XCTAssertEqual(registrations, 1)
 	}
 }

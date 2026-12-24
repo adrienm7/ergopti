@@ -43,6 +43,7 @@ local ConfigSchema = require("hotstrings.engine.catalogue.config_schema")
 local Logger = require("core.logger.engine.logger")
 local TableUtil = require("core.text.engine.table_util")
 local Conflicts = require("hotstrings.engine.language_conflicts")
+local TypographySettings = require("hotstrings.engine.dynamic.typography.typography_settings")
 
 local LOG = "menu.hotstrings_scope"
 
@@ -54,6 +55,7 @@ local OWNERS = {
 	{ key = require("settings.engine.keys").LEAF.EXPANSION_DELAY, setter = "set_base_delay", getter = "get_base_delay" },
 	{ key = require("settings.engine.keys").LEAF.IDLE_RESET_SECONDS, setter = "set_idle_reset_seconds", getter = "get_idle_reset_seconds" },
 	{ key = require("settings.engine.keys").LEAF.CASCADE_MAX_ARROWS, setter = "set_cascade_max_arrows", getter = "get_cascade_max_arrows" },
+	{ key = require("settings.engine.keys").LEAF.REMINDER_MODE, setter = "set_reminder_mode", getter = "get_reminder_mode" },
 	{ key = require("settings.engine.keys").LEAF.CLICK_RESETS_WORD, setter = "set_click_resets_word", getter = "is_click_resets_word_enabled" },
 	{ key = require("settings.engine.keys").LEAF.BACKSPACE_RESTORE_ENABLED, setter = "set_backspace_restore_enabled",
 		getter = "is_backspace_restore_enabled" },
@@ -80,12 +82,13 @@ local OWNERS = {
 	{ key = "dynamichotstrings_user_code_enabled", native = "dynamic",
 		setter = "set_user_code_enabled", getter = "user_code_is_enabled" },
 	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot »: the expander
-	-- reads the four together, so apply_values publishes them as one.
+	-- reads them together, so apply_values publishes them as one.
 	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES, language = true },
 	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES_APPS, language = true },
 	{ key = require("settings.engine.keys").LEAF.DISABLED_ENTRIES, language = true },
 	-- « Applications sans hotstrings », published with them (language_filter.lua).
 	{ key = "hotstrings_disabled_apps", language = true },
+	{ key = "hotstrings_personal_only_apps", language = true },
 	-- « Dictionnaire »: the layer reads its four leaves together
 	-- (dictionary/engine/dictionary_layer.lua), so apply_values publishes them as one.
 	{ key = "dictionary_autocorrect", dictionary = require("settings.engine.keys").LEAF.AUTOCORRECT },
@@ -93,6 +96,10 @@ local OWNERS = {
 	{ key = "dictionary_languages", dictionary = "languages" },
 	{ key = "dictionary_disabled_apps", dictionary = require("settings.engine.keys").LEAF.DISABLED_APPS },
 }
+-- « Typographie à la frappe »: published together too.
+for _, name in ipairs(TypographySettings.LEAVES) do
+	OWNERS[#OWNERS + 1] = { key = TypographySettings.field(name), typography = true }
+end
 local OWNER = {}
 for _, owner in ipairs(OWNERS) do OWNER[owner.key] = owner end
 
@@ -159,7 +166,9 @@ function M.new(options)
 		"enable_group", "set_delay" }) do
 		assert(type(keymap[name]) == "function", "hotstrings scope keymap port missing: " .. name)
 	end
-	assert(type(keymap.set_dictionary_settings) == "function", "hotstrings scope keymap port missing: set_dictionary_settings")
+	for _, name in ipairs({ "set_dictionary_settings", "set_typography_settings" }) do
+		assert(type(keymap[name]) == "function", "hotstrings scope keymap port missing: " .. name)
+	end
 	for _, name in ipairs({ "get_terminator_defs", "is_terminator_enabled", "set_terminators_enabled" }) do
 		assert(type(keymap[name]) == "function", "hotstrings scope delimiter port missing: " .. name)
 	end
@@ -330,7 +339,7 @@ function M.new(options)
 		end
 		-- A disabled entry is skipped when its group loads, so a group whose
 		-- entries change state loads again once the new list is published.
-		local language_changed, dictionary_changed, reload = false, false, {}
+		local language_changed, dictionary_changed, typography_changed, reload = false, false, false, {}
 		local DISABLED = require("settings.engine.keys").LEAF.DISABLED_ENTRIES
 		if values[DISABLED] ~= nil then
 			local before, after, groups = {}, {}, {}
@@ -346,7 +355,11 @@ function M.new(options)
 				state[owner.key] = clone(values[owner.key])
 				if owner.language then language_changed = true end
 				if owner.dictionary then dictionary_changed = true end
+				if owner.typography then typography_changed = true end
 			end
+		end
+		if typography_changed and keymap.set_typography_settings(TypographySettings.of_state(state)) ~= true then
+			return false
 		end
 		if dictionary_changed then
 			local dictionary = {}
@@ -362,6 +375,7 @@ function M.new(options)
 				[LEAF.TYPED_LANGUAGES_APPS] = state[LEAF.TYPED_LANGUAGES_APPS],
 				[DISABLED] = state[DISABLED],
 				[LEAF.DISABLED_APPS] = state.hotstrings_disabled_apps,
+				[LEAF.PERSONAL_ONLY_APPS] = state.hotstrings_personal_only_apps,
 			}) ~= true then
 				return false
 			end

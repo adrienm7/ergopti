@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/meta/corpus/test_corpus_keymap_layers.lua
+--- apps/ergoptia/src/linux/tests/meta/corpus/test_corpus_keymap_layers.lua
 
 --- ==============================================================================
 --- MODULE: Layer-File Corpus Consumer (Linux)

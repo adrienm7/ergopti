@@ -37,8 +37,10 @@ local function build_cmd_rows(bindings, state_shortcuts, paused)
 		package.loaded["shortcuts.engine"] = {
 			DEFAULT_STATE = { chatgpt_url = "https://example.test", shortcuts = true },
 		}
+		-- « Symboles encadrants (n) »: the count policy refuses a title that is
+		-- still its key, so the wrap row's caption is translated here.
 		package.loaded["core.i18n.engine.i18n"] = {
-			get = function(key) return key end,
+			get = function(key) return key == "menu.shortcuts.wrap_symbols" and "Wrapping symbols" or key end,
 			decorate_section = function(value) return value end,
 			section = function(value) return value end,
 		}

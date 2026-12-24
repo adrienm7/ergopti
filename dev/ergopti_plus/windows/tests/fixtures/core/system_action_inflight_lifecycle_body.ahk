@@ -117,7 +117,7 @@ _SAIL_Main() {
  } finally Critical(PreviousCritical)
  Started := A_TickCount
  try {
-  while !Done.Value && A_TickCount - Started < 7000
+  while !Done.Value && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
    Sleep(10)
   Errors := 0
   for Line in Logs

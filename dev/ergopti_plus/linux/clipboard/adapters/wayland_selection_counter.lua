@@ -25,10 +25,15 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "clipboard.adapters.wayland_selection_counter"
 local OUTPUT_TAIL_BYTES = 64
-local WATCH_COMMAND = "cat >/dev/null; echo"
+--- The shell line wl-paste runs per selection change: drain it, count a line.
+--- @return string
+local function watch_command()
+	return SystemCommands.path("cat") .. " >/dev/null; echo"
+end
 
 local _operation = nil
 local _count = 0
@@ -47,7 +52,7 @@ function M.start(ports)
 	end
 	local start_process = ports.start_process or require("core.process.adapters.owned_process").start
 	_count, _running = 0, true
-	local operation = start_process("wl-paste", { "--watch", "sh", "-c", WATCH_COMMAND }, {
+	local operation = start_process("wl-paste", { "--watch", "/bin/sh", "-c", watch_command() }, {
 		owner = "wayland-selection-counter", capture_tail = true, max_output_bytes = OUTPUT_TAIL_BYTES,
 		on_output = function(chunk, kind)
 			if kind ~= "stdout" then return end

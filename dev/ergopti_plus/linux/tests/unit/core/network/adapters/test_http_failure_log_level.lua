@@ -107,6 +107,40 @@ helpers.describe("request-specific HTTP transport failure diagnostics", function
 		state.ack_closes()
 		if not ok then error(err, 0) end
 	end)
+	-- Maintainer report 2026-12-18: an offline PC wrote an ERROR (and could
+	-- raise the error dialog) on every update check. A caller that asks for
+	-- "info" classifies a missing network or a failing server itself.
+	for _, vector in ipairs({
+		{ status = 0, code = 6, cause = "an unresolved host" }, { status = 0, code = 7, cause = "a refused connection" },
+		{ status = 0, code = 28, cause = "a timeout" }, { status = 503, code = 22, cause = "an HTTP 503" },
+	}) do
+		local offline = vector
+		helpers.it("offline-update-check: an info-level caller logs " .. vector.cause .. " at INFO", function()
+			with_client({}, function(client, state, before)
+				local response
+				local operation = client.get_owned("http://127.0.0.1:11434/api/tags", {},
+					{ failure_log_level = "info" }, function(result) response = result end)
+				state.complete_request(1, '{}\nERGOPTI_HTTP_STATUS:' .. string.format("%03d", offline.status) .. '\n', offline.code)
+				helpers.assert_true(operation:is_settled())
+				helpers.assert_eq(response.ok, false)
+				helpers.assert_eq(response.failure_receipt.failure_provenance, "verified", "a verified receipt")
+				helpers.assert_eq(response.failure_receipt.stage, offline.status == 0 and "connect" or "http")
+				issues(before, 0, 0)
+			end)
+		end)
+	end
+	for _, code in ipairs({ 2, 35, 60 }) do
+		local failing = code
+		helpers.it("offline-update-check: an info-level caller keeps curl " .. code .. " at ERROR", function()
+			with_client({}, function(client, state, before)
+				local operation = client.get_owned("http://127.0.0.1:11434/api/tags", {},
+					{ failure_log_level = "info" }, function() end)
+				state.complete_request(1, '{}\nERGOPTI_HTTP_STATUS:000\n', failing)
+				helpers.assert_true(operation:is_settled())
+				issues(before, 1, 0)
+			end)
+		end)
+	end
 	for _, level in ipairs({ "default", "error", "warn" }) do
 		local selected = level
 		for _, status in ipairs({ 0, 503 }) do

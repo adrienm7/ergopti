@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/ai/prediction/test_indexed_callbacks_never_swallowed.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/ai/prediction/test_indexed_callbacks_never_swallowed.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — a Map-indexed LLM callback must not be invoked bare either

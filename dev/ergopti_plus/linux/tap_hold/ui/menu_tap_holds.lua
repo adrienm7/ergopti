@@ -4,8 +4,7 @@
 --- MODULE: Linux Menu Tap-Hold Submenu
 --- DESCRIPTION:
 --- Builds the tray's tap-hold submenu: one row per key of the shared catalogue
---- with its tap and hold actions and threshold, edited through the tap-hold
---- writer.
+--- with its tap and hold actions and threshold, edited through the writer.
 --- ==============================================================================
 
 local M = {}
@@ -16,30 +15,12 @@ local Logger = require("core.logger.engine.shim")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
-local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
+local DelayPrompts = require("tap_hold.ui.delay_prompts")
 local show_error = require("menu.ui.builder.dialogs").show_error
+local SettingEditors = require("keyboard.engine.setting_editors")
 local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 
 local LOG = "tap_hold.ui.menu_tap_holds"
-
---- Reads typed text through the shared value check. A refusal is logged and
---- shown with the localized text naming the accepted range, and nothing is
---- written.
---- A blank answer resets the setting to `default` (maintainer decision PCK-13);
---- an override passes ValueCheck.INHERIT and gets it back for a blank answer.
---- @param key string Declaration of the shared value schema.
---- @param text string What the person typed.
---- @param default any The setting's default, in the stored unit, or ValueCheck.INHERIT.
---- @return any|nil value The value in the stored unit, nil when refused.
-local function read_typed(key, text, default)
-	local ValueCheck = require("settings.engine.value_check")
-	local result = ValueCheck.parse_entry(ValueCheck.declaration(key), text, default)
-	if result.ok and result.inherit then return ValueCheck.INHERIT end
-	if result.ok then return result.value end
-	Logger.warn(LOG, "Typed value '%s' for %s refused (%s).", tostring(text), key, result.reason)
-	show_error(plain_markup(ValueCheck.refusal_text(key, result, i18n_safe)), i18n_safe("dialog.value_check.title"))
-	return nil
-end
 
 --- Display name of a tap-hold key: its name in the shared key name table, the
 --- one the Windows and macOS menus show. A key the table does not name raises
@@ -104,6 +85,7 @@ local function _build_tap_holds(ctx)
 	local Writer = require("tap_hold.engine.writer")
 	local HoldOptions = require("tap_hold.engine.hold_options")
 	local KeyCatalog = require("tap_hold.engine.key_catalog")
+	local DanceRows = require("tap_hold.ui.dance_rows")
 
 	local function changed(ok)
 		if not ok then SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end) end
@@ -208,74 +190,7 @@ local function _build_tap_holds(ctx)
 		return true
 	end
 
-	--- Commits a typed delay once its asynchronous prompt answers: the guard is
-	--- asked again, since the configuration may have moved while the dialog was
-	--- open, and the menu follows the outcome.
-	--- @param guard function The edit guard captured when the prompt opened.
-	--- @param write function Calls the setter with the guard; returns its receipt.
-	--- @return boolean committed
-	local function commit_typed(guard, write)
-		if guard() ~= true then changed(false); return false end
-		local call_ok, persisted = pcall(write)
-		local committed = call_ok and persisted == true
-		changed(committed)
-		return committed
-	end
-
-	--- Asks for a key's own delay, in milliseconds. A blank answer removes it,
-	--- so the global delay the hint names applies again (maintainer decision
-	--- of 2026-11-22, PCK-13 for overrides); the setter takes nil for that.
-	--- The prompt is asynchronous: the daemon keeps reading the keyboard, so the
-	--- emulation and the hotstrings type in it like in any window.
-	--- @return boolean opened
-	local function ask_delay(key_id, current_ms, global_ms)
-		local guard, setter = edit_guard("set_threshold")
-		if not guard then changed(false); return false end
-		return prompt_text_async(i18n_safe("menu.tapholds.key_tap_delay_dialog_title"),
-			string.format(i18n_safe("menu.tapholds.key_tap_delay_dialog_prompt"), global_ms),
-			tostring(current_ms), function(value)
-				if value == nil then return nil end
-				local ValueCheck = require("settings.engine.value_check")
-				local seconds = read_typed(ValueCheck.KEY.TAP_HOLD_KEYS_ANY_TIME_ACTIVATION_SECONDS, value, ValueCheck.INHERIT)
-				if seconds == nil then return false end
-				if rawequal(seconds, ValueCheck.INHERIT) then seconds = nil end
-				return commit_typed(guard, function() return setter(key_id, seconds, guard) end)
-			end) == true
-	end
-
-	--- Asks for the GLOBAL delay, in milliseconds: the delay of every key that has
-	--- none of its own. A key with a delay of its own keeps it.
-	local function ask_global_delay(current_ms)
-		local guard, setter = edit_guard("set_global_threshold")
-		if not guard then changed(false); return false end
-		local default_ms = math.floor(require("tap_hold.engine.loader").GLOBAL_DEFAULT_SECONDS * 1000 + 0.5)
-		return prompt_text_async(i18n_safe("menu.tapholds.tap_hold_dialog_title"),
-			string.format(i18n_safe("menu.tapholds.tap_hold_dialog_prompt"), default_ms),
-			tostring(current_ms), function(value)
-				if value == nil then return nil end
-				local seconds = read_typed(require("settings.engine.value_check").KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS, value,
-					require("tap_hold.engine.loader").GLOBAL_DEFAULT_SECONDS)
-				if seconds == nil then return false end
-				return commit_typed(guard, function() return setter(seconds, guard) end)
-			end) == true
-	end
-
-	--- Asks how long a one-shot modifier waits for its key, in milliseconds
-	--- (macOS's sticky delay row): 0 (no time limit) or a positive whole
-	--- number, live once written. A negative or fractional answer is refused.
-	local function ask_one_shot_delay(current_ms)
-		local guard, setter = edit_guard("set_one_shot_timeout_ms")
-		if not guard then changed(false); return false end
-		return prompt_text_async(i18n_safe("menu.tapholds.sticky_dialog_title"),
-			i18n_safe("menu.tapholds.sticky_dialog_prompt"), tostring(current_ms), function(value)
-				if value == nil then return nil end
-				-- The shared value check names the accepted range in its refusal.
-				local ms = read_typed(require("settings.engine.value_check").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS, value,
-					require("menu.engine.manifest_reader").default_for(require("settings.engine.keys").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS))
-				if ms == nil then return false end
-				return commit_typed(guard, function() return setter(ms, guard) end)
-			end) == true
-	end
+	local delay_prompts = DelayPrompts.new(edit_guard, changed)
 
 	--- Persists how long a modifier key pressed alone still taps, live.
 	--- @param ms number One of the feature's preset_values.
@@ -313,6 +228,10 @@ local function _build_tap_holds(ctx)
 		return true
 	end
 
+	-- What the tap-dance rows need of this menu.
+	local view = { manager = th, options = options, changed = changed, edit_guard = edit_guard, i18n = i18n_safe,
+		action_label = function(action) return _tap_hold_action_label(action, ctx.gestures) end, key_label = _tap_hold_key_label }
+
 	--- The rows of one hand: its keys in the shared catalogue's order, each
 	--- with its disable, tap, hold and delay rows. The manifest draws the two
 	--- hand headers and the separator between the hands around them.
@@ -335,11 +254,15 @@ local function _build_tap_holds(ctx)
 			local global_ms = math.floor(th.global_seconds() * 1000 + 0.5)
 			local ms = own_delay and math.floor((tonumber(entry.time_activation_seconds) or 0) * 1000 + 0.5) or global_ms
 
+			local function edit_tap() pick_tap(catalog_entry, tap) end
+			local function edit_hold() return pick_hold(catalog_entry, hold) end
+			SettingEditors.offer({ family = "tap_hold", key = key_id, slot = "tap" }, edit_tap)
+			SettingEditors.offer({ family = "tap_hold", key = key_id, slot = "hold" }, edit_hold)
 			local key_rows = ManifestMenu.template_rows("tap_hold_key_rows", {
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_NATIVE] = function() changed(Writer.set_native(key_id)) end,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_TAP] = function() pick_tap(catalog_entry, tap) end,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return pick_hold(catalog_entry, hold) end,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY] = function() return ask_delay(key_id, ms, global_ms) end,
+				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_TAP] = function() return edit_tap() end,
+				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return edit_hold() end,
+				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY] = function() return delay_prompts.key(key_id, ms, global_ms) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY_USE_GLOBAL] = function() return reset_delay(key_id) end,
 			}, {
 				["tap_hold_key_configured"] = function() return configured end,
@@ -352,7 +275,13 @@ local function _build_tap_holds(ctx)
 				["tap_hold_key_global_delay_caption"] = function() return global_ms .. " ms" end,
 				["tap_hold_key_delay_is_global"] = function() return not own_delay end,
 				["tap_hold_key_delay_has_override"] = function() return own_delay end,
-			}, {})
+				-- The engine reads every key it remaps as one evdev key, AltGr included.
+				["tap_hold_key_takes_dance"] = function() return true end,
+				["tap_hold_key_lacks_dance"] = function() return false end,
+				["tap_hold_key_dance_is_risky"] = function() return th.tap_dance_fields().risky[key_id] == true end,
+			}, {
+				["tap_hold_key_dance_slots"] = function() return DanceRows.build(view, catalog_entry, entry, active) end,
+			})
 			if key_rows then
 
 				rows[#rows + 1] = {
@@ -369,17 +298,43 @@ local function _build_tap_holds(ctx)
 	local providers = {
 		["tap_hold_global_delay"] = function()
 			local global_ms = math.floor(th.global_seconds() * 1000 + 0.5)
-			return { {
+			local rows = {}
+			-- While the capture cannot remap, the renderer greys this submenu
+			-- (requires = ["remap_runtime"]); the tray's Reload stays as its way
+			-- out (tap_hold_runtime_reload_rows declares `fixes`).
+			if require("menu.engine.capabilities").read("remap_runtime") == false
+				and type(ctx.on_reload) == "function" then
+				for _, row in ipairs(ManifestMenu.template_rows("tap_hold_runtime_reload_rows", {
+					[require("settings.engine.keys").COMMAND.TAP_HOLD_RUNTIME_RELOAD] = function()
+						-- The daemon owns the reload, as for the tray's Reload row: a
+						-- refusal that is not a reload already in flight is said.
+						Logger.info(LOG, "Reload requested from the Tap-Holds menu to start the capture again…")
+						local ok, accepted = pcall(ctx.on_reload)
+						local pending = ok and accepted == false and type(ctx.reload_in_flight) == "function"
+							and ctx.reload_in_flight() == true
+						if not ok or (accepted == false and not pending) then
+							Logger.error(LOG, "Reload request was refused: %s.", tostring(accepted))
+							require("settings.ui.reload_refusal").notify()
+						end
+					end,
+				}, {}, {}) or {}) do
+					-- Read by ui/menu/rebuild_owner, as on the tray's own Reload row.
+					row.joins_reload = true
+					rows[#rows + 1] = row
+				end
+			end
+			rows[#rows + 1] = {
 				label = string.format(i18n_safe("menu.tapholds.tap_hold_title"), global_ms .. " ms"),
-				action = function() return ask_global_delay(global_ms) end,
-			} }
+				action = function() return delay_prompts.global(global_ms) end,
+			}
+			return rows
 		end,
 		["tap_hold_one_shot_delay"] = function()
 			local current_ms = th.one_shot_timeout_ms()
 			return { {
 				label = string.format(i18n_safe("menu.tapholds.sticky_title"), current_ms == 0
 					and i18n_safe("menu.tapholds.sticky_no_limit") or current_ms .. " ms"),
-				action = function() return ask_one_shot_delay(current_ms) end,
+				action = function() return delay_prompts.one_shot(current_ms) end,
 			} }
 		end,
 		["tap_hold_lone_tap"] = function()
@@ -402,7 +357,16 @@ local function _build_tap_holds(ctx)
 			} }
 		end,
 		["tap_hold_keys_left"] = function() return hand_rows("left") end,
-		["tap_hold_keys_right"] = function() return hand_rows("right") end,
+		-- The right hand ends with why the Copilot key is no key here: it arrives
+		-- as Super, Shift and F23, and this engine resolves one evdev key per
+		-- tap-hold (tap_hold_copilot_rows; Windows reads the chord as one key).
+		["tap_hold_keys_right"] = function()
+			local rows = hand_rows("right")
+			local hint = ManifestMenu.template_rows("tap_hold_copilot_rows", {}, {}, {})
+			if type(hint) ~= "table" then error("the Linux Copilot key reason rows are not declared", 0) end
+			for _, row in ipairs(hint) do rows[#rows + 1] = row end
+			return rows
+		end,
 	}
 
 	local render_ctx = {}
@@ -450,5 +414,6 @@ local function _build_tap_holds(ctx)
 end
 
 M.build = _build_tap_holds
+M._tap_hold_action_label = _tap_hold_action_label
 
 return M

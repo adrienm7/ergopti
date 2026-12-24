@@ -7,7 +7,7 @@
 --- a language's flag and a bundled app's icon, the pictures the Windows and
 --- macOS menus show. The files are generated into the shared tree from their
 --- one source (tools/codegen/codegen-linux-menu-icons.cjs), because every
---- Linux package ships _shared and none ships static/img.
+--- Linux package ships _shared and none ships the site images.
 ---
 --- Only the path is decided here. The tray adapter reads the file and logs one
 --- it cannot show (tray/adapters/appindicator.lua), and the row is still drawn.

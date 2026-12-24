@@ -13,14 +13,14 @@ final class OwnedRuntimeCoreProvisionOwnerTests: XCTestCase {
 	func testCanonicalPlistNeverStartsOrKeepsServiceAliveAutomatically() throws {
 		let fields = try XCTUnwrap(PropertyListSerialization.propertyList(from: OwnedRuntimeCoreProvisionOwner.fixturePlist(), format: nil) as? [String: Any])
 		XCTAssertEqual(Set(fields.keys), ["Label", "ProgramArguments", "UserName", "KeepAlive", "RunAtLoad"])
-		XCTAssertEqual(fields["Label"] as? String, "com.ergoptiplus.runtime.core")
-		XCTAssertEqual(fields["ProgramArguments"] as? [String], ["/Library/Application Support/ErgoptiPlus/Runtime/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core"])
+		XCTAssertEqual(fields["Label"] as? String, "fr.ergopti.ergoptia.runtime.core")
+		XCTAssertEqual(fields["ProgramArguments"] as? [String], ["/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core"])
 		XCTAssertEqual(fields["UserName"] as? String, "root")
 		XCTAssertEqual(fields["RunAtLoad"] as? Bool, false); XCTAssertEqual(fields["KeepAlive"] as? Bool, false)
 	}
 	func testExclusiveCreatePreservesForeignPlistAndLedger() throws {
 		let parent = try fixture(); defer { try? FileManager.default.removeItem(at: parent) }
-		let file = parent.appendingPathComponent("com.ergoptiplus.runtime.core.plist")
+		let file = parent.appendingPathComponent("fr.ergopti.ergoptia.runtime.core.plist")
 		let bytes = Data("foreign-plist".utf8); try bytes.write(to: file)
 		XCTAssertFalse(try OwnedRuntimeCoreProvisionOwner.fixtureRollback(parent: parent))
 		XCTAssertEqual(try Data(contentsOf: file), bytes)
@@ -30,12 +30,12 @@ final class OwnedRuntimeCoreProvisionOwnerTests: XCTestCase {
 		let foreign = parent.appendingPathComponent("unrelated.plist"); try Data([42]).write(to: foreign)
 		XCTAssertTrue(try OwnedRuntimeCoreProvisionOwner.fixtureRollback(parent: parent))
 		XCTAssertEqual(try Data(contentsOf: foreign), Data([42]))
-		XCTAssertFalse(FileManager.default.fileExists(atPath: parent.appendingPathComponent("com.ergoptiplus.runtime.core.plist").path))
+		XCTAssertFalse(FileManager.default.fileExists(atPath: parent.appendingPathComponent("fr.ergopti.ergoptia.runtime.core.plist").path))
 		XCTAssertFalse(FileManager.default.fileExists(atPath: parent.appendingPathComponent(".runtime-service-journal").path))
 	}
 	func testReplacedCreatedPlistSurvivesRefusedRollback() throws {
 		let parent = try fixture(); defer { try? FileManager.default.removeItem(at: parent) }
-		let file = parent.appendingPathComponent("com.ergoptiplus.runtime.core.plist")
+		let file = parent.appendingPathComponent("fr.ergopti.ergoptia.runtime.core.plist")
 		var replacementEntered = false
 		XCTAssertFalse(try OwnedRuntimeCoreProvisionOwner.fixtureRollback(parent: parent, afterPin: {
 			try FileManager.default.removeItem(at: file); try Data("replacement".utf8).write(to: file); replacementEntered = true
@@ -46,18 +46,18 @@ final class OwnedRuntimeCoreProvisionOwnerTests: XCTestCase {
 	func testSymlinkPlistDoesNotModifyItsTarget() throws {
 		let parent = try fixture(); defer { try? FileManager.default.removeItem(at: parent) }
 		let target = parent.appendingPathComponent("personal"); try Data([7]).write(to: target)
-		try FileManager.default.createSymbolicLink(atPath: parent.appendingPathComponent("com.ergoptiplus.runtime.core.plist").path, withDestinationPath: target.path)
+		try FileManager.default.createSymbolicLink(atPath: parent.appendingPathComponent("fr.ergopti.ergoptia.runtime.core.plist").path, withDestinationPath: target.path)
 		XCTAssertFalse(try OwnedRuntimeCoreProvisionOwner.fixtureRollback(parent: parent))
 		XCTAssertEqual(try Data(contentsOf: target), Data([7]))
 	}
 	func testRestartRetirementRequiresOriginalRecordedVnodeAndBytes() throws {
 		let parent = try fixture(); defer { try? FileManager.default.removeItem(at: parent) }
 		XCTAssertTrue(try OwnedRuntimeCoreProvisionOwner.fixtureRestartRollback(parent: parent))
-		XCTAssertFalse(FileManager.default.fileExists(atPath: parent.appendingPathComponent("com.ergoptiplus.runtime.core.plist").path))
+		XCTAssertFalse(FileManager.default.fileExists(atPath: parent.appendingPathComponent("fr.ergopti.ergoptia.runtime.core.plist").path))
 	}
 	func testModifiedRecordedPlistIsNotRemovedAfterRestart() throws {
 		let parent = try fixture(); defer { try? FileManager.default.removeItem(at: parent) }
-		let file = parent.appendingPathComponent("com.ergoptiplus.runtime.core.plist")
+		let file = parent.appendingPathComponent("fr.ergopti.ergoptia.runtime.core.plist")
 		var mutationEntered = false
 		XCTAssertFalse(try OwnedRuntimeCoreProvisionOwner.fixtureRestartRollback(parent: parent, afterPin: {
 			try Data("changed".utf8).write(to: file); mutationEntered = true
@@ -108,7 +108,7 @@ final class OwnedRuntimeCoreProvisionOwnerTests: XCTestCase {
 	}
 	func testForeignPlistRefusalCreatesNoTransactionDebt() throws {
 		let parent = try fixture(); defer { try? FileManager.default.removeItem(at: parent) }
-		let file = parent.appendingPathComponent("com.ergoptiplus.runtime.core.plist")
+		let file = parent.appendingPathComponent("fr.ergopti.ergoptia.runtime.core.plist")
 		let foreign = Data("existing-foreign-plist".utf8); try foreign.write(to: file)
 		XCTAssertEqual(try Data(contentsOf: file), foreign)
 		XCTAssertFalse(try OwnedRuntimeCoreProvisionOwner.fixtureRollback(parent: parent))

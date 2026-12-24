@@ -12,7 +12,6 @@ local M = {}
 local hs     = hs
 local Identifiers = require("core.text.engine.identifiers")
 local Logger = require("core.logger.engine.logger")
-local NativePath = require("core.fs.engine.native_path")
 local TimerScheduler = require("core.events.timer_scheduler")
 local RunningApplication = require("platform.focus.running_application")
 
@@ -43,11 +42,10 @@ local function retention_sec() return require("core.timing.engine.timings").sec(
 local _notification_owners = {}
 local _next_notification_id = 0
 
--- Safely resolve the absolute path to the favicon based on this file’s location
+-- The logo every notification carries: the shared tree's copy of the site's
+-- logo_simple.png, which the app ships.
 pcall(function()
-	local _src  = debug.getinfo(1, "S").source
-	local _base = NativePath.directory_prefix(_src:sub(1,1) == "@" and _src:sub(2) or _src) or "./"
-	_logo_path  = _base .. "../../../../../img/logo/logo_simple.png"
+	_logo_path = require("core.fs.engine.paths").shared("tray/data/ergopti_tray.png") or ""
 end)
 
 

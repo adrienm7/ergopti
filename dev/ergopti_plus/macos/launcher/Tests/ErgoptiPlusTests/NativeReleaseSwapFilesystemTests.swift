@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeReleaseSwapFilesystemTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeReleaseSwapFilesystemTests.swift
 //
 // Execute the actual release swap with real Darwin stat/mv and an owned HFS+ volume.
 // The Python campaign controls only the GUI opener and explicit fault boundaries.
@@ -16,8 +16,8 @@ final class NativeReleaseSwapFilesystemTests: XCTestCase {
 
 	private static var payloadURL: URL {
 		var root = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { root.deleteLastPathComponent() }
-		return root.appendingPathComponent("static/ergopti_plus")
+		for _ in 0..<8 { root.deleteLastPathComponent() }
+		return root.appendingPathComponent("apps/ergoptia/src")
 	}
 
 	private struct NativeResult {

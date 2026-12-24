@@ -19,7 +19,7 @@ local Catalogue = require("layouts.engine.composer.catalogue")
 local Registry = require("layouts.engine.registry.registry_core")
 
 local VECTORS_PATH = helpers.shared("tests/corpus/layouts/catalogue_vectors.json")
-local REGISTRY_DIR = helpers.driver_root() .. "/../../layouts/registry/"
+local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 
 --- Reads a whole file.
 --- @param path string
@@ -119,7 +119,7 @@ helpers.describe("layout catalogue: which index a refresh shows", function()
 			},
 		}, function(result) outcome = result end)
 		helpers.assert_eq(#requests, 1)
-		helpers.assert_contains(requests[1].url, "/static/layouts/registry/index.json")
+		helpers.assert_contains(requests[1].url, "/packages/layout/layouts/catalog/common/index.json")
 		helpers.assert_eq(requests[1].headers["If-None-Match"], '"v1"')
 		helpers.assert_eq(requests[1].timeout_ms, 30000)
 		helpers.assert_eq(outcome.source, Catalogue.SOURCE_NETWORK)

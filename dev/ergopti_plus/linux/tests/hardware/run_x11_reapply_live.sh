@@ -4,7 +4,7 @@
 # ==============================================================================
 # MODULE: Desktop Re-Apply Of An X11 User-Tree Layout (W4)
 # DESCRIPTION:
-# Answers W4 of docs/design/layout-option-emulation.md on a real desktop
+# Answers W4 of packages/layout/editor/docs/layout-option-emulation.md on a real desktop
 # session under X11, headless and private (its own buses, HOME and config):
 #
 #   gnome   GNOME Shell --x11 on Xvfb (logind from python-dbusmock).
@@ -35,7 +35,16 @@ esac
 need() { command -v "$1" >/dev/null 2>&1 || { echo "ENVIRONMENT: $1 is missing" >&2; exit 2; }; }
 need Xvfb; need xkbcomp; need setxkbmap; need xinput; need dbus-launch; need gdbus; need python3
 
-INSTALLER_DIR="$(cd ../../ergopti/linux/xkb_installation && pwd)"
+# The layout's Linux folder, from the generated paths of the manifest.
+# The repository root is the first folder above that holds the paths manifest.
+REPO_ROOT="$(pwd)"
+while [ ! -f "${REPO_ROOT}/manifest/paths.json" ]; do
+	[ "${REPO_ROOT}" != "${REPO_ROOT%/*}" ] && [ -n "${REPO_ROOT%/*}" ] || { echo "no manifest/paths.json above $(pwd)" >&2; exit 2; }
+	REPO_ROOT="${REPO_ROOT%/*}"
+done
+# shellcheck source=/dev/null
+. "${REPO_ROOT}/tools/lib/_generated/paths.env"
+INSTALLER_DIR="${REPO_ROOT}/${P_ERGOPTI_LINUX_XKB_INSTALLATION:?the paths manifest names no ergopti.linux.xkb_installation}"
 SCRATCH="$(mktemp -d /tmp/ergopti-x11-reapply-XXXXXX)"
 PIDS=""
 cleanup() {

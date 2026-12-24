@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/settings/engine/persistence/test_master_gates.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/settings/engine/persistence/test_master_gates.ahk
 
 ; ==============================================================================
 ; MODULE: Master Gates Tests

@@ -383,8 +383,7 @@ assert_true("corpus assertion floor", corpus_assertions >= Contract.MIN_CORPUS_A
 -- expansions per hotstring family of the menu manifest, each read from the pack
 -- this driver ships and replayed exactly as a corpus vector.
 print("\n--- Shipped hotstring family samples ---")
-local static_root = drivers_root:match("^(.*)/[^/]+$")
-local ok_samples, samples = pcall(require("tests.lua.hotstrings.family_samples").load, static_root)
+local ok_samples, samples = pcall(require("tests.lua.hotstrings.family_samples").load, drivers_root)
 if not ok_samples then
 	fail("mandatory family samples", "resolved samples", tostring(samples))
 else

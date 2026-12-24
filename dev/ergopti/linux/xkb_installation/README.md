@@ -68,7 +68,23 @@ bash install.sh --diagnose
 
 # Alternate interpreter: the installer requires Python >= 3.8
 PYTHON=python3.11 bash install.sh
+
+# What ErgoptiPlus runs for « Install for all users »: local files only, the
+# files as root through pkexec, then the activation as the desktop user
+pkexec /bin/bash install.sh --yes --offline --installation-method clean \
+    --version v2_2_1 --variant ergopti --python /abs/python3 --skip-activation
+bash install.sh --yes --offline --installation-method clean \
+    --version v2_2_1 --variant ergopti --python /abs/python3 --activate-only
 ```
+
+`install.sh` finds the version folders (`ergopti.linux` in `manifest/paths.json`)
+beside it in a packaged copy (`xkb_system/`), or through the checkout's generated
+`paths.env`; a pasted `curl` run fetches that file first, then the two folders it
+names. `--offline` refuses to run without local version folders and never
+downloads code or installs a package, so it is safe to run as root. pkexec strips the
+session from the environment, so the caller passes the method its session detected and
+activates as the user; under pkexec no log is written to `/tmp` unless
+`ERGOPTI_INSTALL_LOG` names one.
 
 The diagnostic report (`xkb_diagnose.py`) describes the system, graphical session, detected
 desktop, XKB tools and versions, installed files for both methods, and GNOME/KDE settings.
@@ -144,7 +160,7 @@ package or invalid keymap, `4` installation aborted.
 
 The ErgoptiPlus layout manager converts a registry `.keylayout` on the device, in
 Lua (`_shared/layouts/engine/composer/xkb_converter.lua`, which writes the bytes
-`../xkb_generation/keylayout_to_xkb.py` writes) and installs the result with
+the generator's `keylayout_to_xkb.py` writes, in `ergopti.linux.xkb_generation`) and installs the result with
 `user_layout_installer.py` in the user XKB tree that libxkbcommon reads first,
 `${XDG_CONFIG_HOME:-~/.config}/xkb`: `symbols/<id>`, `types/<id>`,
 `compose/<id>.XCompose`, a `rules/evdev` that starts with `! include %S/evdev`

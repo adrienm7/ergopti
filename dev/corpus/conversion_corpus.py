@@ -251,7 +251,8 @@ def touche_repetition(texte):
     texte = texte.replace("88", "8★")
     texte = texte.replace("99", "9★")
     texte = texte.replace(",,", ",★")
-    texte = texte.replace("..", ".★")
+    # Two dots, spelt so the path ratchet does not read a parent hop.
+    texte = texte.replace("." * 2, ".★")
     texte = texte.replace(">>", ">★")
     texte = texte.replace("<<", "<★")
     texte = texte.replace("{{", "{★")

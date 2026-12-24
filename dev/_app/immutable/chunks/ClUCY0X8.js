@@ -1,0 +1,1 @@
+var e=null;function t(t,n={}){return t.classList.add(`reveal`),n.delay&&t.style.setProperty(`--reveal-delay`,`${n.delay}ms`),(e||=new IntersectionObserver(t=>{for(let n of t)n.isIntersecting&&(n.target.classList.add(`is-visible`),e?.unobserve(n.target))},{threshold:.15,rootMargin:`0px 0px -40px 0px`})).observe(t),{destroy(){e?.unobserve(t)}}}export{t};

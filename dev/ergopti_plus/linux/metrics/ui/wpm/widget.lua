@@ -18,6 +18,11 @@
 ---    nothing on any desktop while its menu row ticked.
 --- 3. Only a CHANGE from the shipped default is stored. Persisting the default
 ---    too would freeze today's default for everyone who ever toggled a row.
+--- 4. Placed by hand, as on macOS: the Metrics menu's edit row keeps the widget
+---    up over a simulated speed, draggable and resizable from its corner grip,
+---    until its done button or the same row ends the edit. The default place
+---    is the work area's corner, above a bottom panel that spans the screen
+---    and holds the tray (shared model's default_placement).
 --- ==============================================================================
 
 local M = {}
@@ -68,6 +73,12 @@ local _state = {
 	use_source_colors = DEFAULTS.source_colors,
 	graph = DEFAULTS.graph,
 	anchor = nil,
+	-- The size the user gave the pill, nil for the default (the canon size).
+	scale = nil,
+	-- The default size the cached default anchor was computed with.
+	default_scale = nil,
+	-- Placing the widget by hand: runtime state, never stored.
+	editing = false,
 	history = {},
 	last_mouse_s = 0,
 	last_draw_s = nil,
@@ -139,6 +150,29 @@ local function stored_anchor()
 	return { x = x, y = y }
 end
 
+--- The pill's saved size, inside the canon's bounds, or nil for the default.
+local function stored_scale()
+	local Storage, canon = storage(), Constants.load()
+	if not Storage or not canon then return nil end
+	return Model.clamp_scale(canon, Storage.get(canon.position.storage_scale, nil))
+end
+
+--- The size the pill is drawn at now.
+local function current_scale()
+	return _state.scale or _state.default_scale or 1
+end
+
+--- Publishes the place and, once resized, the size in one transaction.
+--- @return boolean committed
+local function store_placement()
+	local canon = Constants.load()
+	if not canon or not _state.anchor then return false end
+	local x_key, y_key = position_keys()
+	local updates = { [x_key] = _state.anchor.x, [y_key] = _state.anchor.y }
+	if _state.scale then updates[canon.position.storage_scale] = _state.scale end
+	return store_position(updates)
+end
+
 local function surface()
 	if _surface then return _surface end
 	local ok, Surface = pcall(require, "metrics.adapters.wpm_surface")
@@ -155,10 +189,11 @@ local function on_moved(x, y)
 	local frame = _state.last_frame
 	local canon = Constants.load()
 	if not frame or not canon then return end
+	-- An edited window holds the done bar above the frame, right-aligned.
+	if frame.edit then x, y = x + frame.edit.frame_x, y + frame.edit.frame_y end
 	local ax, ay = Model.anchor_from_origin(canon, frame, x, y)
 	_state.anchor = { x = ax, y = ay }
-	local x_key, y_key = position_keys()
-	if not store_position({ [x_key] = ax, [y_key] = ay }) then
+	if not store_placement() then
 		Logger.error(LOG, "The widget's new place could not be saved — it returns to the last one on restart.")
 		return
 	end
@@ -180,7 +215,10 @@ end
 local function group_colour(group)
 	local ok, Config = pcall(require, "hotstrings.engine.catalogue.config")
 	if not ok or type(Config) ~= "table" or type(Config.resolve) ~= "function" then return nil end
-	local resolved = Config.resolve(group, nil)
+	local ledger = Constants.ledger()
+	if not ledger then return nil end
+	-- A dictionary source takes its category's colour (Model.colour_group).
+	local resolved = Config.resolve(Model.colour_group(group, ledger), nil)
 	return type(resolved) == "table" and resolved.color or nil
 end
 
@@ -189,6 +227,14 @@ local function unit_label()
 	local ok, I18n = pcall(require, "core.i18n.engine.i18n")
 	if not ok or type(I18n.get) ~= "function" then error("i18n is unavailable") end
 	return I18n.get("menu.metrics.wpm_unit")
+end
+
+--- The done button's label on the widget while it is being placed.
+--- @return string
+function M.edit_done_label()
+	local ok, I18n = pcall(require, "core.i18n.engine.i18n")
+	if not ok or type(I18n.get) ~= "function" then error("i18n is unavailable") end
+	return I18n.get("menu.metrics.wpm_widget_edit_done")
 end
 
 --- The options every readout frame is computed with — the tray readout's too.
@@ -243,6 +289,8 @@ local function start_widget(persist)
 	end
 	local Surface = surface()
 	if Surface and type(Surface.on_moved) == "function" then Surface.on_moved(on_moved) end
+	if Surface and type(Surface.on_edit_press) == "function" then Surface.on_edit_press(M._on_edit_press) end
+	if Surface and type(Surface.on_resize) == "function" then Surface.on_resize(M._on_resize) end
 	_state.running = true
 	_state.last_draw_s = nil
 	_state.last_frame = nil
@@ -258,6 +306,7 @@ function M.restore()
 	_state.use_source_colors = preferences[PREF_PATHS.source_colors]
 	_state.graph = preferences[PREF_PATHS.graph]
 	_state.anchor = stored_anchor()
+	_state.scale = stored_scale()
 	local visible = preferences[PREF_PATHS.visible]
 	Logger.info(LOG, "Restored: visible=%s, source colours=%s, graph=%s.",
 		tostring(visible), tostring(_state.use_source_colors), tostring(_state.graph))
@@ -332,7 +381,8 @@ function M.stop()
 	if not _state.running then return true end
 	_restore_debt = clone(_state)
 	local candidate = clone(_state)
-	candidate.running, candidate.shown = false, false
+	-- An edit belongs to the running widget and ends with it.
+	candidate.running, candidate.shown, candidate.editing = false, false, false
 	if M.apply_configuration(candidate) ~= true or not store_bool("visible", false) then
 		M.retry_configuration_restore()
 		Logger.error(LOG, "The widget stop was refused; its previous state is retained for restoration.")
@@ -387,14 +437,77 @@ end
 function M.reset_position()
 	if _restore_debt or not Preferences.admit() then return false end
 	local x_key, y_key = position_keys()
-	if not x_key or not store_position({}, { x_key, y_key }) then
-		Logger.error(LOG, "The widget's saved place could not be cleared.")
+	local canon = Constants.load()
+	if not x_key or not canon or not store_position({}, { x_key, y_key, canon.position.storage_scale }) then
+		Logger.error(LOG, "The widget's saved place and size could not be cleared.")
 		return false
 	end
 	_state.anchor = nil
+	_state.scale = nil
+	_state.default_scale = nil
 	_state.last_draw_s = nil
-	Logger.info(LOG, "Widget position reset to the default place.")
+	Logger.info(LOG, "Widget position and size reset to the default.")
 	return true
+end
+
+--- Starts or ends placing the widget by hand.
+--- @param editing boolean
+--- @return boolean committed True when the widget is in the asked state.
+function M.set_editing(editing)
+	if _restore_debt or not Preferences.admit() then return false end
+	local wanted = editing == true
+	if wanted and not _state.running then
+		Logger.error(LOG, "WPM widget edit refused: the widget is not running.")
+		return false
+	end
+	if _state.editing == wanted then return true end
+	_state.editing = wanted
+	_state.last_draw_s = nil
+	Logger.info(LOG, wanted and "WPM widget edit started." or "WPM widget edit ended.")
+	return true
+end
+
+--- @return boolean True while the widget is being placed by hand.
+function M.is_editing()
+	return _state.editing == true
+end
+
+--- What a press on the edited window does (surface callback).
+--- @param x number Window coordinates.
+--- @param y number
+--- @return string "done", "resize" or "move"
+function M._on_edit_press(x, y)
+	local frame = _state.last_frame
+	if not _state.editing or not frame or not frame.edit then return "move" end
+	local kind = Model.edit_hit(frame.edit, x, y)
+	if kind == "done" then M.set_editing(false) end
+	if kind == "resize" then _state.resize_from = { scale = current_scale(), anchor = clone(_state.anchor) } end
+	return kind
+end
+
+--- Follows the grip: the frame keeps its top-left while its size follows the
+--- pointer; the release saves place and size (surface callback).
+--- @param dx number Pointer travel since the press.
+--- @param dy number
+--- @param finished boolean True on release.
+function M._on_resize(dx, dy, finished)
+	local canon, from, frame = Constants.load(), _state.resize_from, _state.last_frame
+	if not canon or not from or not frame or not from.anchor then return end
+	local scale = Model.resize_scale(canon, from.scale, dx, dy)
+	if not scale then return end
+	local old = Model.scale_frame(frame, from.scale / (frame.scale or 1))
+	local origin_x, origin_y = Model.frame_origin(canon, old, from.anchor.x, from.anchor.y)
+	local resized = Model.scale_frame(frame, scale / (frame.scale or 1))
+	local ax, ay = Model.anchor_from_origin(canon, resized, origin_x, origin_y)
+	_state.scale = scale
+	_state.anchor = { x = ax, y = ay }
+	_state.last_draw_s = nil
+	if finished then
+		_state.resize_from = nil
+		if not store_placement() then
+			Logger.error(LOG, "The widget's new size could not be saved — it returns to the last one on restart.")
+		end
+	end
 end
 
 
@@ -439,6 +552,9 @@ function M.tick(stats, now_s, paused)
 	if not canon or not Surface or not Surface.is_available() then return nil end
 
 	local opts = M.frame_options(now_s, _state.use_source_colors)
+	-- While the user places the widget it shows a simulated speed, so it looks
+	-- as it will while typing.
+	if _state.editing then stats = { wpm = Model.simulated_wpm(canon, now_s), source_holds = {} } end
 	local source = Model.active_source(stats, HOLD_S, now_s, canon)
 	local wpm = tonumber(stats and stats.wpm) or 0
 	Model.push_history(canon, _state.history, wpm, source)
@@ -449,8 +565,9 @@ function M.tick(stats, now_s, paused)
 		last_mouse_s = _state.last_mouse_s,
 		idle_hide_s = IDLE_HIDE_S,
 	})
-	-- A drag moves the pointer; the widget the user is holding must not vanish.
-	if Surface.is_dragging() then show = true end
+	-- A drag moves the pointer; the widget the user is holding must not vanish,
+	-- nor the one being placed.
+	if Surface.is_dragging() or _state.editing then show = true end
 	if not show then
 		if _state.shown then hide() end
 		return nil
@@ -458,16 +575,37 @@ function M.tick(stats, now_s, paused)
 
 	local frame = _state.graph and Model.graph_frame(canon, _state.history, stats, opts)
 		or Model.compact_frame(canon, stats, opts)
+	local screen = Surface.screen_frame()
+	if not screen then
+		Logger.debug(LOG, "No screen geometry yet — nothing drawn.")
+		return nil
+	end
+	-- The default sits in the work area's corner, above a bottom panel; without
+	-- a work area the whole monitor is visible.
+	local default_x, default_y, default_scale = Model.default_placement(canon, screen, Surface.work_area())
+	_state.default_scale = default_scale
 	if not _state.anchor then
-		local screen = Surface.screen_frame()
-		if not screen then
-			Logger.debug(LOG, "No screen geometry yet — nothing drawn.")
-			return nil
+		if _state.scale then
+			-- A saved size on the default place keeps the default's bottom-right.
+			local pill_w, pill_h = Model.pill_size(canon)
+			default_x = default_x + pill_w * (default_scale - _state.scale)
+			default_y = default_y + pill_h * (default_scale - _state.scale)
 		end
-		local x, y = Model.default_anchor(canon, screen)
+		_state.anchor = { x = default_x, y = default_y }
+	else
+		-- A place saved on a monitor that is gone comes back onto one.
+		local x, y = Model.clamp_anchor(canon, _state.anchor.x, _state.anchor.y, current_scale(),
+			Surface.monitor_frames())
 		_state.anchor = { x = x, y = y }
 	end
+	frame = Model.scale_frame(frame, current_scale())
 	local x, y = Model.frame_origin(canon, frame, _state.anchor.x, _state.anchor.y)
+	if _state.editing then
+		frame.edit = Model.edit_layout(canon, frame)
+		frame.edit.style = Model.edit_style(canon)
+		frame.edit.label = M.edit_done_label()
+		x, y = x - frame.edit.frame_x, y - frame.edit.frame_y
+	end
 	_state.last_frame = frame
 	-- The surface can become visible before a later native draw step refuses.
 	-- Treat that attempt as shown until an acknowledged hide proves otherwise.
@@ -502,6 +640,10 @@ function M._reset()
 	_state.use_source_colors = DEFAULTS.source_colors
 	_state.graph = DEFAULTS.graph
 	_state.anchor = nil
+	_state.scale = nil
+	_state.default_scale = nil
+	_state.editing = false
+	_state.resize_from = nil
 	_state.history = {}
 	_state.last_mouse_s = 0
 	_state.last_draw_s = nil

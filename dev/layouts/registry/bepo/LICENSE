@@ -1,7 +1,7 @@
 bepo.keylayout: bépo 1.1rc2, © 2009-2019 bepo.fr, the bépo community
 (https://bepo.fr), redistributed unmodified under the licence below.
 Upstream: https://cdn.bepo.fr/macosx/fr-dvorak-bepo-macosx-1.1rc2.dmg
-See NOTICE in the ErgoptiPlus repository (static/layouts/registry/bepo/).
+See NOTICE in the ErgoptiPlus repository (packages/layout/layouts/catalog/common/bepo/).
 
 --------------------------------------------------------------------------
 

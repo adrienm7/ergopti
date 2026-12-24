@@ -61,18 +61,36 @@ global KEYMAP_LAYERS_MAX_INTEGER_DIGITS := 15
 /**
  * Reads the shipped registry and vocabulary under the _shared root.
  * @param {string} SharedDir - Absolute path of the _shared folder.
+ * @param {Map} Vocabulary - The vocabulary KeymapLayers_ReadVocabulary already
+ *     read from this folder, so a caller that needed it first does not parse it
+ *     again (about 18 ms per parse on AutoHotkey).
  * @returns {Map} The loader context every other function takes.
  * @throws When either file is missing, unreadable or lacks a field the loader reads.
  */
-KeymapLayers_LoadContext(SharedDir) {
+KeymapLayers_LoadContext(SharedDir, Vocabulary?) {
 	if !(SharedDir is String) || SharedDir == ""
 		throw ValueError("KeymapLayers_LoadContext needs the _shared folder path.", -1)
+	if IsSet(Vocabulary) && !(Vocabulary is Map)
+		throw TypeError("KeymapLayers_LoadContext takes the vocabulary as read by KeymapLayers_ReadVocabulary.", -1)
 	Root := RTrim(SharedDir, "\/")
 	RegistryPath := Root . "\layouts\data\keycodes\physical_keys.json"
 	; FileRead throws on a missing or locked file, which is the answer we want
 	; for shipped data.
 	Registry := JsonParseShared(RegistryPath, FSReadStrict(RegistryPath))
-	return KeymapLayers_NewContext(Registry, _KL_ReadVocabulary(Root))
+	return KeymapLayers_NewContext(Registry, IsSet(Vocabulary) ? Vocabulary : _KL_ReadVocabulary(Root))
+}
+
+/**
+ * Reads the shipped layer vocabulary once, for a caller that needs both the
+ * user file's path and the loader context.
+ * @param {string} SharedDir - Absolute path of the _shared folder.
+ * @returns {Map} The vocabulary's sections.
+ * @throws When the vocabulary is missing or unreadable.
+ */
+KeymapLayers_ReadVocabulary(SharedDir) {
+	if !(SharedDir is String) || SharedDir == ""
+		throw ValueError("KeymapLayers_ReadVocabulary needs the _shared folder path.", -1)
+	return _KL_ReadVocabulary(RTrim(SharedDir, "\/"))
 }
 
 /**
@@ -87,7 +105,18 @@ KeymapLayers_LoadContext(SharedDir) {
 KeymapLayers_UserFilePathFromVocabulary(SharedDir, ConfigDir) {
 	if !(SharedDir is String) || SharedDir == ""
 		throw ValueError("KeymapLayers_UserFilePathFromVocabulary needs the _shared folder path.", -1)
-	Meta := _KL_RequireSection(_KL_ReadVocabulary(RTrim(SharedDir, "\/")), "_meta")
+	return KeymapLayers_UserFilePathOf(_KL_ReadVocabulary(RTrim(SharedDir, "\/")), ConfigDir)
+}
+
+/**
+ * Where the user's layer file lives, from a vocabulary already read.
+ * @param {Map} Vocabulary - As KeymapLayers_ReadVocabulary returns it.
+ * @param {string} ConfigDir - The configuration folder.
+ * @returns {string} The path of the user's layer file.
+ * @throws When the vocabulary names no user file.
+ */
+KeymapLayers_UserFilePathOf(Vocabulary, ConfigDir) {
+	Meta := _KL_RequireSection(Vocabulary, "_meta")
 	if !Meta.Has("user_file") || !(Meta["user_file"] is String) || Meta["user_file"] == ""
 		throw Error("The layer vocabulary names no user file ([_meta].user_file).", -1)
 	return RTrim(ConfigDir, "\/") . "\" . Meta["user_file"]
@@ -195,13 +224,14 @@ KeymapLayers_UserFilePath(Ctx, ConfigDir) {
  * @param {string} Os - windows | macos | linux.
  * @param {Map} Ctx - From KeymapLayers_LoadContext / KeymapLayers_NewContext.
  * @param {string} Text - The file content; omit it when the file is absent.
- * @returns {Map} ok (Boolean), errors (Array of error Maps), layers (layer id -> key code -> resolution Map).
+ * @returns {Map} ok (Boolean), errors (Array of error Maps), layers (layer id -> key code -> resolution Map),
+ *   written (layer id -> key code -> the file's own value, of the keys in layers).
  */
 KeymapLayers_Load(Os, Ctx, Text?) {
 	global KEYMAP_LAYERS_ID_PATTERN
 	if !_KL_ListHas(Ctx["platforms"], Os)
 		throw ValueError("Unknown OS '" . Os . "' for a keymap layer.", -1)
-	Result := Map("ok", true, "errors", [], "layers", Map())
+	Result := Map("ok", true, "errors", [], "layers", Map(), "written", Map())
 	if !IsSet(Text)
 		return Result
 	try {
@@ -254,7 +284,7 @@ KeymapLayers_LoadUserFile(Ctx, ConfigDir, Os := "windows") {
 		try {
 			Text := FSReadStrict(Path)
 		} catch as Err {
-			Result := _KL_Reject(Map("ok", true, "errors", [], "layers", Map()),
+			Result := _KL_Reject(Map("ok", true, "errors", [], "layers", Map(), "written", Map()),
 				_KL_Error("file_unreadable", "", "", "", Err.Message))
 			Result["path"] := Path
 			return Result
@@ -304,21 +334,22 @@ _KL_LoadLayer(Result, LayerId, Layer, Os, Ctx) {
 			continue
 		for Code in Layer[Section] {
 			Binding := (Parsed.Has(Section) && Parsed[Section].Has(Code)) ? Parsed[Section][Code] : ""
-			Effective[Code] := Map("section", Section, "binding", Binding)
+			Effective[Code] := Map("section", Section, "binding", Binding, "value", Layer[Section][Code])
 		}
 	}
-	Out := Map()
+	Out := Map(), Written := Map()
 	for Code, Entry in Effective {
 		if !(Entry["binding"] is Map)
 			continue
 		Unavailable := _KL_SourceUnavailable(Code, Os, Ctx)
 		Resolved := (Unavailable is Map) ? "" : _KL_ResolveBinding(Entry["binding"], Os, Ctx, &Unavailable)
 		if (Resolved is Map)
-			Out[Code] := Resolved
+			Out[Code] := Resolved, Written[Code] := Entry["value"]
 		else
 			_KL_Report(Result, _KL_Error("unavailable_on_os", LayerId, Entry["section"], Code,
 				Unavailable["detail"], Unavailable["reason_key"]))
 	}
+	Result["written"][LayerId] := Written
 	return Out
 }
 

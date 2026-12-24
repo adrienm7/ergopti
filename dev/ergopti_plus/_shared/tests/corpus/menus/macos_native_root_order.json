@@ -1,8 +1,8 @@
 {
 	"kind": "Independent old physical root composition vectors, frozen before successor qualification; never regenerate from candidate",
 	"source_sha256": {
-		"static/ergopti_plus/macos/menu/ui/builder/builder.lua": "9c410cc62d8edf8936dea869f2ef327718452eca49fd72268c4187dc272ffb90",
-		"static/ergopti_plus/macos/menu/ui/builder/canvas_badge.lua": "7fe3f5f6f647d1260b9795aacac81025de5da093cb762420e84aa79082b03963"
+		"apps/ergoptia/src/macos/menu/ui/builder/builder.lua": "9c410cc62d8edf8936dea869f2ef327718452eca49fd72268c4187dc272ffb90",
+		"apps/ergoptia/src/macos/menu/ui/builder/canvas_badge.lua": "7fe3f5f6f647d1260b9795aacac81025de5da093cb762420e84aa79082b03963"
 	},
 	"vectors": [
 		{

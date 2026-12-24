@@ -26,10 +26,6 @@
 ; script control, extensions, edit action) that cannot be described in JSON.
 _BuildShortcutsSubmenu(TargetMenu := unset) {
 	DynHandlers := Map()
-	DeclaredFrames := Map("personal_shortcuts", Map(
-		"manifest_key", "personal_shortcuts_frame",
-		"children_id", "personal_shortcuts_registered",
-		"provider", _PersonalShortcutRows))
 
 	; The keyboard slots are a list, not a group: their rows are the user's own
 	; assignments, so the manifest can name the section but not enumerate it. The
@@ -38,6 +34,8 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 	; updater-driven tray refresh
 	ListProviders := Map(
 		"keyboard_slots",             () => KeyboardSlotRows(),
+		"shortcut_sequences_notices", () => ShortcutSequencesMeetLayoutSwitch()
+			? MenuRenderer_TemplateRows("shortcut_sequences_layout_switch_rows", Map(), Map(), Map()) : [],
 		; The number-row tap keys: labels read live from the layout in use.
 		"tap_keys",                   () => TapKeyRows(),
 		"wrap_symbols_menu",          () => _SC_WrapSymbolRows(),
@@ -52,28 +50,61 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 	Commands := _SC_ScopeCommands()
 	Getters := _SC_Getters()
 
-	GroupBuilders := Map(
-		"key_combinations",   () => _SC_KeyCombinationsSubmenu(),
-		"caps_word_auto_off", () => _SC_CapsWordAutoOffSubmenu(),
-		ConfigLeaf.SCRIPT_CONTROL,     () => _SC_ScriptControlSubmenu())
+	GroupBuilders := _SC_GroupBuilders()
 
 	return MenuRenderer_Build("shortcuts_menu", "Shortcuts", DynHandlers, GroupBuilders, ListProviders, Commands, Getters,
-		IsSet(TargetMenu) ? TargetMenu : unset, , DeclaredFrames)
+		IsSet(TargetMenu) ? TargetMenu : unset)
 }
 
-; The checked_when getters of the Shortcuts submenu: its switch and the ticks
-; of the key-combinations and script-control group titles.
+/**
+ * The builders of the Shortcuts groups whose submenu is not a plain manifest
+ * render, keyed by group id; named so a test can check the wiring by calling it.
+ * @returns {Map} group id to a zero-argument builder returning a Menu.
+ */
+_SC_GroupBuilders() {
+	; The key-combination group is built at its own first open: its two pair lists
+	; and their render were 62 ms of every Shortcuts build (startup smoke on the
+	; maintainer's configuration, 2026-12-16), for a submenu few opens reach.
+	return Map(
+		"key_combinations",   () => MenuDeferOrBuild((Target) => _SC_KeyCombinationsSubmenu(, Target),
+			"key_combinations_group"),
+		"caps_word_auto_off", () => _SC_CapsWordAutoOffSubmenu(),
+		; « Anti-veille », in the « Actions et automatisations » section since
+		; 2026-12-20 (maintainer), built unchanged by shortcuts/engine/auto_click.ahk.
+		"keep_awake",         _MI_BuildKeepAwakeMenu,
+		ConfigLeaf.SCRIPT_CONTROL,     () => _SC_ScriptControlSubmenu(),
+		"personal_shortcuts", () => _SC_PersonalShortcutsSubmenu())
+}
+
+; « Raccourcis personnels », declared by personal_shortcuts_group: one switch per
+; part personal_shortcuts.ahk registered, or the greyed hint when it registered
+; none. « ↳ Éditer le fichier… » is its child row in the Shortcuts menu itself.
+_SC_PersonalShortcutsSubmenu() {
+	return MenuRenderer_Build("personal_shortcuts_group", "Shortcuts", "", "",
+		Map("personal_shortcut_parts", () => _PersonalShortcutRows()), Map(), Map())
+}
+
+; The state getters of the Shortcuts submenu: its switch, the ticks of the
+; key-combinations and script-control group titles, and the counts its
+; submenus show in parentheses (caption_count_policy): the three of that group,
+; « Anti-veille » (its presets) and « CapsWord » (its ticked rows).
 _SC_Getters() {
 	return Map(
 		"shortcuts_enabled", () => IsCategoryGated("Shortcuts"),
 		"key_combinations_enabled", () => IsCategoryGated("KeyCombinations"),
-		"script_control_enabled", () => ScriptShortcutChordsAreOn())
+		"script_control_enabled", () => ScriptShortcutChordsAreOn(),
+		"key_combinations_total", () => KeyCombinationAssignedCount(),
+		"script_control_total", () => ScriptShortcutAssignedCount(),
+		"personal_shortcuts_total", () => PersonalShortcutEnabledCount(),
+		"keep_awake_total", () => AutoClickPresetRows().Length,
+		"caps_word_auto_off_total", () => _SC_CapsWordAutoOffCount(),
+		"shortcut_count_present", () => true)
 }
 
 ; The « Combinaisons de touches » group: its own first-row switch (the
 ; KeyCombinations gate, independent of Shortcuts), then one submenu per first
 ; key listing the pairs it begins, all declared by key_combinations_group.
-_SC_KeyCombinationsSubmenu(Options := unset) {
+_SC_KeyCombinationsSubmenu(Options := unset, TargetMenu := unset) {
 	Commands := _SC_KeyCombinationCommands(IsSet(Options) ? Options : Map())
 	Getters := Map("key_combinations_enabled", () => IsCategoryGated("KeyCombinations"),
 		MenuCommand.COMBO_SYMMETRIC, () => KeyCombinationChordCurrentSettings()[MenuCommand.COMBO_SYMMETRIC] ? true : false)
@@ -81,7 +112,8 @@ _SC_KeyCombinationsSubmenu(Options := unset) {
 		"combo_timings", KeyCombinationChordTimingRows,
 		"key_combination_rows_left", () => KeyCombinationRows("left"),
 		"key_combination_rows_right", () => KeyCombinationRows("right"))
-	return MenuRenderer_Build("key_combinations_group", "Shortcuts", "", "", ListProviders, Commands, Getters)
+	return MenuRenderer_Build("key_combinations_group", "Shortcuts", "", "", ListProviders, Commands, Getters,
+		IsSet(TargetMenu) ? TargetMenu : unset)
 }
 
 ; Shared group commands use the combination owner, not the whole Shortcuts scope.
@@ -96,8 +128,8 @@ _SC_KeyCombinationCommands(Options := unset) {
 }
 
 ; « CapsWord : désactivation automatique », declared by caps_word_auto_off_group:
-; the delay choice, one checkbox per delimiter of the hotstring catalogue and
-; one per pointer kind of [shortcuts.caps_word.pointer]. Every row stores
+; the delay choice, one checkbox per delimiter of the hotstring catalogue, one
+; per kind of key and one per pointer kind. Every row stores
 ; through CapsWordAutoOffStore, which re-arms an active CapsWord; no reload.
 _SC_CapsWordAutoOffSubmenu() {
 	Commands := Map(MenuCommand.CAPS_WORD_IDLE_TIMEOUT,
@@ -106,43 +138,44 @@ _SC_CapsWordAutoOffSubmenu() {
 		() => CapsWordAutoOffValues()[ConfigLeaf.IDLE_TIMEOUT_SECONDS])
 	ListProviders := Map(
 		"caps_word_terminators", () => _SC_CapsWordTerminatorRows(),
-		"caps_word_pointer_kinds", () => _SC_CapsWordPointerRows())
+		"caps_word_key_kinds", () => _SC_CapsWordSwitchRows("shortcuts.caps_word.keys", "key_kinds"),
+		"caps_word_pointer_kinds", () => _SC_CapsWordSwitchRows("shortcuts.caps_word.pointer", "pointer"))
 	return MenuRenderer_Build("caps_word_auto_off_group", "Shortcuts", "", "", ListProviders, Commands, Getters)
 }
 
-; One checkbox per pointer kind the manifest declares for Windows, in its
-; order, then each kind it declares for other platforms only, greyed with the
-; kind's own reason and nothing to run (the touchpad gesture). The generated
-; manifest keeps no label key or position for a feature this platform lacks,
-; so such a row reads the kinds' shared key spelling,
-; menu.caps_word.pointer.<kind>.
-_SC_CapsWordPointerRows() {
-	global FEATURES_MANIFEST
-	Pointer := CapsWordAutoOffValues()["pointer"]
+; How many rows of « CapsWord : désactivation automatique » are ticked: the
+; delimiters and the kinds of key and pointer that end CapsWord now, counted in its title. It
+; reads the submenu's own rows, so the count and the ticks cannot disagree.
+_SC_CapsWordAutoOffCount() {
+	Count := 0
+	for Rows in [_SC_CapsWordTerminatorRows(),
+			_SC_CapsWordSwitchRows("shortcuts.caps_word.keys", "key_kinds"),
+			_SC_CapsWordSwitchRows("shortcuts.caps_word.pointer", "pointer")] {
+		for Row in Rows {
+			if (Row is Map) && Row.Get("checked", false)
+				Count += 1
+		}
+	}
+	return Count
+}
+
+; One checkbox per switch the manifest declares in a section, in its order.
+; @param Section {String} The section of the kinds of key or of pointer.
+; @param Values {String} Their name in CapsWordAutoOffValues.
+_SC_CapsWordSwitchRows(Section, Values) {
+	Switches := CapsWordAutoOffValues()[Values]
 	Rows := []
-	for Entry in ManifestFeaturesForSection("shortcuts.caps_word.pointer") {
+	for Entry in ManifestFeaturesForSection(Section) {
 		Rows.Push(Map(
 			"label", t(Entry["description_key"]),
-			"checked", Pointer[Entry["id"]] == 1,
-			"action", _SC_CapsWordPointerToggle.Bind(Entry["id"])))
-	}
-	if !ManifestEnsureLoaded()
-		return Rows
-	for Entry in FEATURES_MANIFEST["unavailable"] {
-		if Entry["section"] != "shortcuts.caps_word.pointer"
-			continue
-		Kind := SubStr(Entry["path"], StrLen("shortcuts.caps_word.pointer.") + 1)
-		Rows.Push(Map(
-			"label", t("menu.caps_word.pointer." . Kind),
-			"disabled", true,
-			"disabled_reason_key", Entry["reason_key"]))
+			"checked", Switches[Entry["id"]] == 1,
+			"action", _SC_CapsWordSwitchToggle.Bind(Section, Values, Entry["id"])))
 	}
 	return Rows
 }
 
-_SC_CapsWordPointerToggle(Kind, *) {
-	return CapsWordAutoOffStore("shortcuts.caps_word.pointer." . Kind,
-		CapsWordAutoOffValues()["pointer"][Kind] != 1)
+_SC_CapsWordSwitchToggle(Section, Values, Kind, *) {
+	return CapsWordAutoOffStore(Section . "." . Kind, CapsWordAutoOffValues()[Values][Kind] != 1)
 }
 
 ; One checkbox per catalogue delimiter, in its order, with its separators and
@@ -260,7 +293,13 @@ _SC_ExtensionRows() {
 			ExtMenu := ConstructorOwner.Call("shortcut_extension_construction_ahk", ExtId, ExtName, ObserverOwner, OwnedMenus)
 			if !(ExtMenu is Menu)
 				return []
-			Rows.Push(Map("label", ExtName, "submenu", ExtMenu))
+			; « <extension> (n) »: the entries its menu file added, separators and
+			; greyed rows aside (maintainer, 2026-12-21, as every Shortcuts submenu
+			; counts). A failed, empty or missing builder left only its marker row,
+			; and the title keeps the bare name: no driver counts such an extension.
+			ExtLabel := ExtMenu.ObservedOutcome == "populated"
+				? ExtName . " (" . FmtCount(_SC_ExtensionEntryCount(ExtMenu)) . ")" : ExtName
+			Rows.Push(Map("label", ExtLabel, "submenu", ExtMenu))
 		}
 		Completed := true
 	} finally {
@@ -286,6 +325,19 @@ _SC_ExtensionDisposeOwnedMenus(OwnedMenus) {
 	}
 }
 
+; How many entries an extension's menu holds, counted in its « (n) » title: its
+; native items that are neither separators nor greyed, as the Lua drivers count.
+_SC_ExtensionEntryCount(MenuObj) {
+	static MF_GRAYED := 0x1, MF_DISABLED := 0x2, MF_SEPARATOR := 0x800
+	Count := 0
+	loop _ExtMenuItemCount(MenuObj) {
+		State := TrayMenuHandleItemState(MenuObj.Handle, A_Index - 1)
+		if !(State & (MF_SEPARATOR | MF_GRAYED | MF_DISABLED))
+			Count += 1
+	}
+	return Count
+}
+
 ; Returns how many items a Menu currently holds, via its native HMENU. Used to
 ; tell a builder that populated nothing from one that succeeded. Returns 0 if the
 ; handle is unavailable so the caller treats an inaccessible menu as empty (and
@@ -294,7 +346,7 @@ _ExtMenuItemCount(MenuObj) {
 	try {
 		HMENU := MenuObj.Handle
 		if (HMENU)
-			return DllCall("GetMenuItemCount", "ptr", HMENU, "int")
+			return TrayMenuHandleItemCount(HMENU)
 	}
 	return 0
 }
@@ -308,7 +360,11 @@ _ExtMenuItemCount(MenuObj) {
 ; shared `list` row now; the tree behind it is still this driver's native Menu,
 ; handed over through the renderer's `submenu` field.
 _SC_WrapSymbolRows() {
-	Rows := MenuRenderer_TemplateRows("shortcut_wrap_frame", Map(), Map(),
+	; « ↳ Symboles encadrant la sélection (n) »: the frame's count policy reads
+	; the symbols that wrap now, user-added ones included.
+	Rows := MenuRenderer_TemplateRows("shortcut_wrap_frame", Map(), Map(
+		"shortcut_wrap_total", () => WrapSymbols_EnabledCount(),
+		"shortcut_count_present", () => true),
 		Map("shortcut_wrap_symbols_ahk", _WS_BuildSymbolRows))
 	return Rows is Array ? Rows : []
 }
@@ -346,50 +402,65 @@ _WS_BuildSymbolRows() {
 		if !(GroupRows is Array)
 			return []
 
-		GroupAllOn := true
+		GroupAllOn := true, GroupOn := 0
 		for _, Pair in Group["pairs"] {
 			L := Pair["left"]
 			R := Pair["right"]
 			; Display label: "( … )" for asymmetric, "@" for symmetric
 			Lbl := (L != R) ? (L . " … " . R) : L
+			; The dashes look alike: the catalogue asks for their code point.
+			if WrapSymbols_ShowsCodepoint(L)
+				Lbl .= Format("  U+{:04X}", Ord(L))
 			Enabled := WrapSymbols_IsEnabled(L)
 			; Capture L in the closure so the lambda references the right char
 			GroupRows.Push(Map("label", Lbl, "checked", Enabled,
 				"action", ((Ch) => (*) => _WS_MenuToggle(Ch))(L)))
-			if !Enabled {
+			if Enabled
+				GroupOn += 1
+			else
 				GroupAllOn := false
-			}
 		}
-		GroupLabel := (Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title")
+		; The group's name with the count of its symbols switched on (maintainer,
+		; 2026-12-21, as every Shortcuts submenu counts), then sample symbols
+		; generated from its own pairs.
+		GroupName := (Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title")
+		GroupLabel := WrapSymbols_GroupLabel(GroupName . " (" . FmtCount(GroupOn) . ")", Group["pairs"])
 		Rows.Push(Map("label", GroupLabel, "checked", GroupAllOn, "items", GroupRows))
 	}
 
 	; ── Custom symbols ───────────────────────────────────────────────────────
-	if (_WS_Custom.Length > 0) {
-		CustomSeparator := MenuRenderer_TemplateRows("wrap_symbols_custom_separator", Map(), Getters, Map())
-		if !(CustomSeparator is Array)
+	; The section is always drawn: a separator, its title (the first add
+	; control), each custom symbol as just itself, then the add row directly
+	; under them.
+	CustomSeparator := MenuRenderer_TemplateRows("wrap_symbols_custom_separator", Map(), Getters, Map())
+	if !(CustomSeparator is Array)
+		return []
+	for _, Row in CustomSeparator
+		Rows.Push(Row)
+	CustomRows := []
+	for Idx, Pair in _WS_Custom {
+		L := Pair["left"]
+		R := Pair["right"]
+		Lbl := (L != R) ? (L . " … " . R) : L
+		CustomControls := MenuRenderer_TemplateRows("wrap_symbols_custom_controls", Map(
+			MenuCommand.WRAP_SYMBOLS_DELETE_CUSTOM, _WS_ControlRemoveCustom.Bind(Idx)), Getters, Map())
+		if !(CustomControls is Array)
 			return []
-		for _, Row in CustomSeparator
-			Rows.Push(Row)
-		for Idx, Pair in _WS_Custom {
-			L := Pair["left"]
-			R := Pair["right"]
-			Lbl := ((L != R) ? (L . " … " . R) : L) . " — " . t("menu.shortcuts.wrap_symbols_custom_label")
-			CustomControls := MenuRenderer_TemplateRows("wrap_symbols_custom_controls", Map(
-				MenuCommand.WRAP_SYMBOLS_DELETE_CUSTOM, _WS_ControlRemoveCustom.Bind(Idx)), Getters, Map())
-			if !(CustomControls is Array)
-				return []
-			Rows.Push(Map("label", Lbl, "checked", true, "items", CustomControls))
-		}
+		CustomRows.Push(Map("label", Lbl, "checked", true, "items", CustomControls))
 	}
 
 	; ── Add custom ───────────────────────────────────────────────────────────
 	AddControls := MenuRenderer_TemplateRows("wrap_symbols_add_controls", Map(
 		MenuCommand.WRAP_SYMBOLS_ADD_CUSTOM, (*) => _WS_MenuAddCustom()), Getters, Map())
-	if !(AddControls is Array)
+	if !(AddControls is Array) || AddControls.Length < 2
 		return []
-	for _, Row in AddControls
+	; The section title first, the custom rows under it, then the add row.
+	Rows.Push(AddControls[1])
+	for _, Row in CustomRows
 		Rows.Push(Row)
+	for Index, Row in AddControls
+		if Index > 1
+			Rows.Push(Row)
 
 	return Rows
 }
@@ -474,35 +545,98 @@ _WS_MenuRemoveCustom(Idx, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0,
 	return _WS_MenuRebuildAfterCommit(Committed, RebuildFn)
 }
 
-; Open a two-step GUI dialog to add a custom wrap-symbol pair.
-_WS_MenuAddCustom() {
+; Open a two-step GUI dialog to add a custom wrap-symbol pair. Each dialog keeps
+; OK disabled until its field is acceptable, and each answer is checked again
+; here, so two characters never reach the add path.
+; @param PromptFn Test seam: (Prompt, Title, AllowEmpty) -> {Result, Value}.
+; @param AddFn Test seam: (LeftChar, RightChar) -> commit status.
+; @param RefuseFn Test seam: (Message, Title) shows the refusal.
+_WS_MenuAddCustom(PromptFn := 0, AddFn := 0, RefuseFn := 0) {
+	PromptFn := PromptFn ? PromptFn : _WS_SymbolPrompt
+	AddFn := AddFn ? AddFn : WrapSymbols_AddCustom
+	RefuseFn := RefuseFn ? RefuseFn : (Message, Title) => Ui_MsgBox(Message, Title, "Icon!")
 	; Step 1 — opening character
-	IB1 := Ui_InputBox(t("dialog.shortcuts.wrap_symbol_prompt"), t("dialog.shortcuts.wrap_symbol_title"), "w360 h140")
+	IB1 := PromptFn(t("dialog.shortcuts.wrap_symbol_prompt"), t("dialog.shortcuts.wrap_symbol_title"), false)
 	if (IB1.Result != "OK") {
 		return
 	}
-	LeftChar := Trim(IB1.Value, " `t")
-	if !WrapSymbols_IsSingleSymbol(LeftChar) {
-		Ui_MsgBox(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_title"), "Icon!")
-		return
+	LeftChar := IB1.Value
+	if !WrapSymbols_AcceptsInput(LeftChar, false) {
+		RefuseFn(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_title"))
+		return false
 	}
 
 	; Step 2 — closing character (optional — empty means symmetric)
-	IB2 := Ui_InputBox(t("dialog.shortcuts.wrap_symbol_close_prompt"), t("dialog.shortcuts.wrap_symbol_close_title"), "w360 h140")
+	IB2 := PromptFn(t("dialog.shortcuts.wrap_symbol_close_prompt"), t("dialog.shortcuts.wrap_symbol_close_title"), true)
 	if (IB2.Result != "OK") {
 		return
 	}
-	RightChar := Trim(IB2.Value, " `t")
-	if (RightChar != "" and !WrapSymbols_IsSingleSymbol(RightChar)) {
-		Ui_MsgBox(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_close_title"), "Icon!")
-		return
+	RightChar := IB2.Value
+	if !WrapSymbols_AcceptsInput(RightChar, true) {
+		RefuseFn(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_close_title"))
+		return false
 	}
 	if (RightChar == "") {
 		RightChar := LeftChar
 	}
 
-	Committed := WrapSymbols_AddCustom(LeftChar, RightChar)
+	Committed := AddFn(LeftChar, RightChar)
 	return _WS_MenuRebuildAfterCommit(Committed)
+}
+
+/**
+ * Asks for one wrap symbol and waits for the answer.
+ * @param {String} Prompt Already-translated question.
+ * @param {String} Title Already-translated, brandless caption.
+ * @param {Integer} AllowEmpty True when an empty answer is accepted.
+ * @returns {Object} {Result: "OK" or "Cancel", Value: the text typed}.
+ */
+_WS_SymbolPrompt(Prompt, Title, AllowEmpty) {
+	static OpenBox := 0, OpenHwnd := 0
+	; A second request brings the open dialog forward: Show on a live Gui
+	; activates it. OpenBox is cleared as soon as the wait below ends.
+	if OpenBox {
+		OpenBox.Show()
+		return {Result: "Cancel", Value: ""}
+	}
+	Answer := {Result: "Cancel", Value: ""}
+	; The shared factory composes the caption and refuses a topmost window.
+	Box := Gui_Create("-MinimizeBox", Title)
+	Gui_SetFont(Box, "s10")
+	Box.AddText("w320", Prompt)
+	Field := Box.AddEdit("w320")
+	OkButton := Box.AddButton("w100 Default Disabled", t("button.ok"))
+	CancelButton := Box.AddButton("x+10 w100", t("button.cancel"))
+	; A disabled default button also ignores Enter, so a refused field cannot
+	; close the dialog with OK.
+	Refresh(*) {
+		OkButton.Enabled := WrapSymbols_AcceptsInput(Field.Value, AllowEmpty)
+	}
+	Accept(*) {
+		if !WrapSymbols_AcceptsInput(Field.Value, AllowEmpty)
+			return
+		Answer.Result := "OK", Answer.Value := Field.Value
+		Box.Destroy()
+	}
+	Dismiss(*) {
+		Box.Destroy()
+	}
+	Field.OnEvent("Change", Refresh)
+	OkButton.OnEvent("Click", Accept)
+	CancelButton.OnEvent("Click", Dismiss)
+	Box.OnEvent("Close", Dismiss)
+	Box.OnEvent("Escape", Dismiss)
+	Refresh()
+	OpenBox := Box
+	try {
+		Box.Show("AutoSize Center")
+		OpenHwnd := Box.Hwnd
+		Field.Focus()
+		WinWaitClose("ahk_id " . OpenHwnd)
+	} finally {
+		OpenBox := 0, OpenHwnd := 0
+	}
+	return Answer
 }
 
 ; Bind real inventories at click time, inside the admitted configuration builder.
@@ -512,6 +646,7 @@ _SC_ScopeCommands(Options := unset) {
 		MenuCommand.SHORTCUTS_TOGGLE, MenuRenderer_CategoryGateCommand("Shortcuts"),
 		MenuCommand.EDIT_SHORTCUTS, OpenPersonalShortcuts,
 		MenuCommand.USER_WORKFLOWS_EDITOR, WorkflowsEditorOpen,
+		MenuCommand.SHORTCUT_SEQUENCES_OPEN, (*) => ShortcutSequencesEditor_Open(),
 		MenuCommand.SCOPE_RESTORE, (*) => _SC_ApplyScope("recommended", OwnedOptions),
 		MenuCommand.SCOPE_CLEAR, (*) => _SC_ApplyScope("clear", OwnedOptions))
 }
@@ -681,6 +816,12 @@ ShortcutsScopeFollow(Changes, RebuildFn := 0) {
 	}
 	if KeyboardShortcutsFollowCategory() != true
 		Settled := false
+	; config.toml is the only store of the double taps and sequences.
+	try ShortcutSequencesReload(ParseConfigTomlFile(ConfigurationFile))
+	catch as Err {
+		Settled := false
+		LoggerError("Shortcuts", "The shortcut sequences could not take the restored settings: {1}.", Err.Message)
+	}
 	try _CapsWordAutoOffRearmActive()
 	catch as Err {
 		Settled := false
@@ -730,5 +871,7 @@ _SC_ObserveExtensionMenu(ExtId, ExtName, ExtMenu) {
 		LoggerWarn("Extensions", "No BuildExtMenu_{1} function found — menu.ahk not loaded?", StrReplace(ExtId, "-", "_"))
 		MarkerOutcome := "missing"
 	}
+	; The title of the submenu reads it: only a populated menu is counted.
+	ExtMenu.ObservedOutcome := MarkerOutcome
 	return MarkerOutcome
 }

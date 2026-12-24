@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/apps/test_categories.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/apps/test_categories.ahk
 
 ; ==============================================================================
 ; MODULE: Keystats App Categories Tests

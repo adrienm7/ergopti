@@ -74,15 +74,22 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- Why hotstrings expand without the password-field check while macOS
 	-- Accessibility does not read the focused field (maintainer, 2026-11-25).
 	"list:hotstrings_focus_unchecked",
+	-- The hotstring palette, the quick search over every hotstring (2026-12-22).
+	"command:hotstring_palette_open",
 	"group:hotstrings_params",
 	-- « Je tape aussi en » and « Ne plus jamais corriger » (2026-12-04).
 	"list:hotstring_typed_languages",
 	"list:hotstring_disabled_entries",
 	-- « Applications sans hotstrings » (hotstrings.disabled_apps, 2026-12-07).
 	"list:hotstring_disabled_apps",
+	-- The same picker on hotstrings.personal_only_apps (2026-12-22).
+	"list:hotstring_personal_only_apps",
 	-- The offline dictionary layer (2026-12-07): its two switches and its
 	-- language list, in a group dictionary/menu_rows.lua renders.
 	"group:hotstrings_dictionary",
+	-- Typography while typing (2026-12-22): its switches and its language list, in
+	-- a group hotstrings/ui/menu/typography_rows.lua renders.
+	"group:hotstrings_typography",
 	-- No whole-tree « all sections » row since 2026-10-17: it switched on the
 	-- packs of every language at once. Each submenu owns its bulk rows.
 	"---",
@@ -107,7 +114,7 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- The extensions row. A first pass on 2026-08-04 removed it from this list on
 	-- the manifest's word that it "scans a Windows extensions directory" and that
 	-- neither Lua driver ships one. Both halves were false: the directory is
-	-- static/ergopti_plus/extensions, part of this repository and shipped to all
+	-- apps/ergoptia/src/extensions, part of this repository and shipped to all
 	-- three drivers, and macOS has scanned it all along — hotstring_counter.lua
 	-- walks ext_root for manifest.toml + hotstrings/*.toml and builder.lua renders
 	-- the section under this very header. The row was restricted out of a menu that
@@ -162,23 +169,29 @@ local CANONICAL_LAYOUT_MENU = {
 	-- skipped the row — the layout list did not render at all.
 	"list:active_layouts",
 	-- The pause/resume layout pickers, declared 2026-08-07: their choices are
-	-- macOS input sources.
+	-- macOS input sources. UPDATED 2026-12-19 (maintainer): set apart by their
+	-- own separators, so the switch does not read as part of the layout list.
+	"---",
 	"list:layout_switching",
-	-- The layout manager's window, then the block macOS alone has, declared
-	-- 2026-08-07: it installs a .bundle keyboard layout through the OS's
-	-- input-source mechanism.
+	"---",
+	-- The layout manager's window. UPDATED 2026-12-20 (maintainer): it
+	-- replaced the `layout_bundle` rows that installed the macOS .bundle, since
+	-- the window installs a layout and adds it to the input sources per layout.
 	"command:layout_manager",
-	"list:layout_bundle",
 	"---",
 	-- The layout emulation runs on the three drivers (2026-11-06): its header
 	-- and the layout picker (layouts/engine/emulation/menu.lua).
 	"section_header:menu.layout.header_emulation",
 	"list:layout_emulation",
-	"---",
-	"section_header:menu.layout.header_tuning",
+	-- UPDATED 2026-12-19 (maintainer): the emulated layers belong to the
+	-- emulation block; the tuning header now covers only the settings shared
+	-- by every layout, system or emulated (maintainer decision
+	-- « The layout menu regrouped: emulation keeps its layers »).
 	"list:layout_features_base",
 	"list:layout_features_altgr",
 	"group:layout_emulated_rows",
+	"---",
+	"section_header:menu.layout.header_tuning",
 	"list:number_row_policy",
 	"list:layout_game_keys",
 	"---",
@@ -280,6 +293,7 @@ helpers.describe("menu drift gate (macOS): hotstrings_menu/layout_menu manifest 
 			"hotstring_typed_languages",
 			"hotstring_disabled_entries",
 			"hotstring_disabled_apps",
+			"hotstring_personal_only_apps",
 			"hotstring_dictionary_languages",
 			"hotstring_categories_standard",
 			"hotstring_languages",

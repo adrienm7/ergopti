@@ -47,7 +47,8 @@ end
 --- @return table
 local function documents()
 	local schema = shared_json("diagnostics/data/schema.json")
-	schema.export_strings = shared_json("core/i18n/data/locales/en.json")
+	-- The host fills the product names when it loads the export strings (snapshot.load_config).
+	schema.export_strings = require("core.i18n.engine.product_names").fill_catalogue(shared_json("core/i18n/data/locales/en.json"))
 	return {
 		schema     = schema,
 		templates  = shared_json("diagnostics/data/issue_templates.json"),

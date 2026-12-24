@@ -394,9 +394,9 @@ for every driver; each driver has one resolver that consumers ask at call time
 
 Default logs folder:
 
-- macOS: `~/Library/Logs/Ergopti/` (also holds the launcher's `launcher.log`)
-- Windows: `%LOCALAPPDATA%\Ergopti\logs\`
-- Linux: `${XDG_STATE_HOME:-~/.local/state}/ergopti/logs/`
+- macOS: `~/Library/Logs/Ergoptia/` (also holds the launcher's `launcher.log`)
+- Windows: `%LOCALAPPDATA%\Ergoptia\logs\`
+- Linux: `${XDG_STATE_HOME:-~/.local/state}/ergoptia/logs/`
 
 `LogsDirPath` (paths.toml on macOS and Windows, bootstrap storage on Linux)
 moves the folder; a folder that is neither the default nor named after the OS

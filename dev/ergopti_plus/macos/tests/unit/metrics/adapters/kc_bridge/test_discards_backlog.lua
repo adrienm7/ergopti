@@ -7,8 +7,8 @@
 --- cursor existed, stamped with the current time and focused application.
 ---
 --- ROOT CAUSE ENCODED:
---- The normal Metrics OFF path now deliberately leaves the KC watcher and poll
---- timer alive, so the cursor advances while persistence is denied; the
+--- The normal Metrics OFF path now deliberately leaves the KC watcher alive,
+--- so the cursor advances while persistence is denied; the
 --- behavioural proof lives in test_offset_advances_while_disabled.lua.
 --- This test pins the independent recovery backstop: if producer ownership or
 --- cursor trust was lost, M.start() must call the single EOF-resync helper before

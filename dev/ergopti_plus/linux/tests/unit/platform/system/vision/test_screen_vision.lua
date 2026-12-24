@@ -13,6 +13,7 @@
 local helpers = require("tests.helpers")
 
 local ShellRunner = require("core.process.adapters.shell_runner")
+local SystemCommands = require("core.process.engine.system_commands")
 
 -- A 40 x 20 window at (100, 50) on screen: background 200 with a 12 x 6
 -- textured block at (20, 8), every pixel given as blue, green, red.
@@ -207,6 +208,8 @@ helpers.describe("screen vision service (Linux)", function()
 		local Service = fresh_service({ DISPLAY = ":0" })
 		local calls = {}
 		ShellRunner._set_runner(function() return true end)
+		-- The tool probes ask the trusted resolver; an absent tool is unstated, not refused.
+		SystemCommands._set_available(function() return true end)
 		ShellRunner._set_async_runner(function(executable, args, options, callback)
 			calls[#calls + 1] = { executable = executable, args = args, options = options }
 			if args[1] == "--list-langs" then
@@ -216,16 +219,20 @@ helpers.describe("screen vision service (Linux)", function()
 			end
 			return { cancel = function() end, on_settled = function() end }
 		end)
-		local image = now(Service.capture_window, 4242)
 		local words, reason
-		Service.recognize_text(image, { layout = "sparse", locale = "fr" }, function(w, r) words, reason = w, r end)
+		local ran, failure = pcall(function()
+			local image = now(Service.capture_window, 4242)
+			Service.recognize_text(image, { layout = "sparse", locale = "fr" }, function(w, r) words, reason = w, r end)
+		end)
 		ShellRunner._set_async_runner(nil)
 		ShellRunner._reset_runner()
+		SystemCommands._set_available(nil)
+		if not ran then error(failure, 0) end
 		helpers.assert_nil(reason, "no refusal")
 		helpers.assert_eq(#words, 3, "three words, the empty row left out")
 		helpers.assert_eq(words[1].confidence, 0.915, "confidence on 0 to 1")
 		local ocr = calls[#calls]
-		helpers.assert_eq(ocr.executable, "tesseract", "tesseract runs")
+		helpers.assert_eq(ocr.executable, SystemCommands.path("tesseract"), "tesseract runs by its trusted path")
 		helpers.assert_eq(ocr.args[3], "-l", "languages flag")
 		helpers.assert_eq(ocr.args[4], "fra+eng", "interface language then English")
 		helpers.assert_eq(ocr.args[6], "11", "sparse layout")
@@ -289,11 +296,14 @@ helpers.describe("screen vision service (Linux)", function()
 	helpers.it("screen vision: greys text recognition when tesseract is missing", function()
 		local Service = fresh_service({ DISPLAY = ":0" })
 		ShellRunner._set_runner(function() return false end)
+		-- The tool probes ask the trusted resolver; an absent tool is unstated, not refused.
+		SystemCommands._set_available(function() return nil end)
 		local state = Service.availability()
 		local words, reason
 		Service.recognize_text({ width = 1, height = 1, pixels = { 0 } }, { layout = "block", locale = "en" },
 			function(w, r) words, reason = w, r end)
 		ShellRunner._reset_runner()
+		SystemCommands._set_available(nil)
 		helpers.assert_eq(state.ocr.ok, false, "no OCR")
 		helpers.assert_eq(state.ocr.reason, "ocr_engine_missing", "OCR reason")
 		helpers.assert_nil(words, "no words")
@@ -308,6 +318,8 @@ helpers.describe("screen vision service (Linux)", function()
 		local real = Status.report
 		Status.report = function(problem) reported[#reported + 1] = problem; return true end
 		ShellRunner._set_runner(function() return false end)
+		-- The tool probes ask the trusted resolver; an absent tool is unstated, not refused.
+		SystemCommands._set_available(function() return nil end)
 		local ok, err = pcall(function()
 			helpers.assert_eq(Service.report_problem("ocr"), true, "the missing engine is reported")
 			helpers.assert_eq(reported[1].code, "screen_vision_ocr", "under its tray row's code")
@@ -315,6 +327,7 @@ helpers.describe("screen vision service (Linux)", function()
 			helpers.assert_eq(Service.report_problem("capture"), false, "a working capture is not reported")
 		end)
 		ShellRunner._reset_runner()
+		SystemCommands._set_available(nil)
 		Status.report = real
 		Service.stop()
 		if not ok then error(err, 0) end
@@ -328,6 +341,8 @@ helpers.describe("screen vision service (Linux)", function()
 		Status.report = function(problem) reported[#reported + 1] = problem; return true end
 		local installed = false
 		ShellRunner._set_runner(function() return installed end)
+		-- The tool probes ask the trusted resolver; an absent tool is unstated, not refused.
+		SystemCommands._set_available(function() return installed or nil end)
 		local ok, err = pcall(function()
 			helpers.assert_eq(Service.report_problem("ocr"), true, "the missing engine is reported")
 			helpers.assert_eq(reported[1].active(), true, "the row holds while tesseract is missing")
@@ -335,6 +350,7 @@ helpers.describe("screen vision service (Linux)", function()
 			helpers.assert_eq(reported[1].active(), false, "the row leaves once tesseract is installed")
 		end)
 		ShellRunner._reset_runner()
+		SystemCommands._set_available(nil)
 		Status.report = real
 		Service.stop()
 		if not ok then error(err, 0) end
@@ -371,12 +387,14 @@ helpers.describe("screen vision service (Linux)", function()
 	helpers.it("screen vision: scans a window for images and text in one call", function()
 		local Service = fresh_service({ DISPLAY = ":0" })
 		ShellRunner._set_runner(function() return true end)
+		-- The tool probes ask the trusted resolver; an absent tool is unstated, not refused.
+		SystemCommands._set_available(function() return true end)
 		ShellRunner._set_async_runner(function(_, args, _, callback)
 			if args[1] == "--list-langs" then callback({ ok = true, stdout = "List (2):\neng\nosd\n" })
 			else callback({ ok = true, stdout = TSV }) end
 			return { cancel = function() end, on_settled = function() end }
 		end)
-		local result = now(Service.scan_window, 4242, {
+		local ran, result = pcall(now, Service.scan_window, 4242, {
 			templates = {}, options = { threshold = 0.92, scales = { 1 }, coarse_min_px = 6, coarse_margin = 0.15,
 				coarse_candidates = 8 },
 			text_targets = { { id = "allow", variants = { "Autoriser une fois" }, max_distance = 0 } },
@@ -384,6 +402,8 @@ helpers.describe("screen vision service (Linux)", function()
 		})
 		ShellRunner._set_async_runner(nil)
 		ShellRunner._reset_runner()
+		SystemCommands._set_available(nil)
+		if not ran then error(result, 0) end
 		helpers.assert_eq(#result.hits, 0, "no image target")
 		helpers.assert_eq(#result.text_hits, 1, "the caption is found")
 		helpers.assert_eq(result.image.frame.x, 100, "the frame comes with the hits")

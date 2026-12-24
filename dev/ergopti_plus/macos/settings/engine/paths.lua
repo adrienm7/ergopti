@@ -38,7 +38,7 @@
 ---    every persisted override is an absolute native path, never cwd-relative
 ---    or a literal tilde segment.
 --- 6. The logs folder is the second key, LogsDirPath. Empty means
----    ~/Library/Logs/Ergopti/. A folder not named after the application
+---    ~/Library/Logs/<app folder>/. A folder not named after the application
 ---    gets that subfolder appended: the native logger worker restricts its
 ---    folder to the owner and purges old logs there, which must never happen to
 ---    a folder such as ~/Documents that the user merely picked.
@@ -216,6 +216,15 @@ local function normalize_config_dir_override(value, key)
 	return NativePath.with_trailing_separator(value)
 end
 
+--- Whether a folder name is the application's, current or former: a logs
+--- folder the user chose under such a name is used as it is, never given a
+--- second application folder inside it (decided by the agent, 2026-12-16).
+--- @param name string|nil Last component of a folder.
+--- @return boolean
+function M.is_app_folder_name(name)
+	return require("core.fs.engine.app_folder_name").is(name, "macos")
+end
+
 --- Validates one logs-folder override and makes it a folder the application
 --- owns: a folder whose last component is not the application folder name gets
 --- that subfolder appended, so retention and the owner-only permission change
@@ -227,7 +236,7 @@ local function normalize_logs_dir_override(value)
 	local normalized, err = normalize_config_dir_override(value, LOGS_DIR_KEY)
 	if normalized == nil or normalized == "" then return normalized, err end
 	local leaf = NativePath.basename(NativePath.without_trailing_separators(normalized))
-	if leaf ~= AppDirs.macos.folder_name then
+	if not M.is_app_folder_name(leaf) then
 		normalized = normalized .. AppDirs.macos.folder_name .. "/"
 	end
 	return normalized
@@ -298,7 +307,7 @@ local function load_bootstrap()
 end
 
 --- Returns the resolved config directory (with trailing slash).
---- Falls back to ~/.config/ergopti/ when no override is set. Lazy-loads
+--- Falls back to ~/.config/<app folder>/ when no override is set. Lazy-loads
 --- paths.toml on first call so that modules requiring this before init() still
 --- get the user-configured path.
 --- @return string
@@ -321,7 +330,7 @@ local function follow_config_dir_in_logs()
 end
 
 --- Returns the resolved logs folder (with trailing slash): the LogsDirPath
---- override, or ~/Library/Logs/Ergopti/. Lazy-loads paths.toml like
+--- override, or ~/Library/Logs/<app folder>/. Lazy-loads paths.toml like
 --- config_dir(). Without a home folder the logger's early-boot fallback is the
 --- only folder left.
 --- @return string
@@ -369,7 +378,7 @@ local function ensure_dir(path)
 	-- Only fall back to the subprocess when the filesystem API is unavailable or
 	-- refused the create; the shell path stays correct but is no longer the norm.
 	if not made then
-		pcall(hs.execute, "mkdir -p " .. text_utils.shell_quote(path))
+		pcall(hs.execute, "/bin/mkdir -p " .. text_utils.shell_quote(path))
 	end
 
 	-- Memoise only a directory that now genuinely exists. A refused create is
@@ -693,7 +702,7 @@ function M.init(base_dir)
 
 	-- Only create the default fallback directory when no custom path is
 	-- configured; otherwise the user ends up with an unwanted
-	-- ~/.config/ergopti/ on every reload.
+	-- ~/.config/<app folder>/ on every reload.
 	local resolved = config_dir()
 	if resolved == _default_config_dir and not ensure_dir(_default_config_dir) then
 		Logger.error(LOG, "The default configuration directory is unavailable; initialization refused.")
@@ -749,7 +758,7 @@ end
 --- that very folder (a home-relative spelling is expanded, a trailing slash is
 --- added), which is the redundant override set_paths clears and the onboarding
 --- wizard never writes. A value that names any other folder, the previous
---- default (Application Support/Ergopti/config) included, is a custom one, and
+--- defaults (the config folder of the old support root, ~/.config of the old name) included, is a custom one, and
 --- so is a value the reader refuses (relative, NUL, not a string): the legacy
 --- folder migration leaves such a user's folders untouched.
 --- @param value any Raw ConfigDirPath value of paths.toml (nil when absent).

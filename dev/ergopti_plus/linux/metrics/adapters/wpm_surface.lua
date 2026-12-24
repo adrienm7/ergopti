@@ -26,12 +26,17 @@
 ---    desktop's screen reader is on, the window is named by the speed it draws
 ---    (« 72 WPM »), as the Windows widget is, and the name is set only when it
 ---    changes. Nothing is spoken: the speed changes on every refresh.
+--- 7. Placed by hand. While the widget is edited, the frame carries its edit
+---    layout (shared model): the surface draws the done bar above the readout,
+---    an outline and a corner grip, and asks the widget what a press does —
+---    end the edit, resize from the grip, or drag.
 --- ==============================================================================
 
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local SystemA11y = require("core.ui.adapters.system_accessibility")
+local GuiStack = require("core.ui.engine.gui_stack")
 
 local LOG = "metrics.adapters.wpm_surface"
 
@@ -62,6 +67,9 @@ local _window = nil
 local _frame = nil
 local _drag = nil
 local _on_moved = nil
+-- While editing: what a press at a window point does, and the grip's drag.
+local _on_edit_press = nil
+local _on_resize = nil
 -- The name the window carries for AT-SPI, "" for none set yet.
 local _accessible_name = ""
 
@@ -91,6 +99,10 @@ local function bind()
 			end)(),
 		}
 	end)
+	if ok and GuiStack.display_absent(lgi) then
+		Logger.info(LOG, "GTK 3 has no display to draw on — no WPM widget.")
+		return nil
+	end
 	if not ok or type(bound) ~= "table" then
 		Logger.warn(LOG, "GTK 3 could not be bound through lgi — no WPM widget.")
 		return nil
@@ -175,6 +187,32 @@ local function paint_compact(cr, g, f)
 	centred_text(cr, g, f.unit, f.unit_font_size, 0, f.strip_y, f.width, f.height_unit)
 end
 
+--- The edit chrome round a frame being placed: outline, grip, done bar.
+local function paint_edit(cr, g, f)
+	local e = f.edit
+	local style = e.style
+	cr:save()
+	set_colour(cr, style.outline_color, 1)
+	cr:set_line_width(style.outline_width)
+	rounded_rect(cr, e.frame_x, e.frame_y, f.width, f.height, f.radius)
+	cr:stroke()
+	local grip = e.grip
+	cr:move_to(grip.x + grip.w, grip.y)
+	cr:line_to(grip.x + grip.w, grip.y + grip.h)
+	cr:line_to(grip.x, grip.y + grip.h)
+	cr:close_path()
+	cr:fill()
+	set_colour(cr, style.bar_background, style.bar_background_alpha)
+	rounded_rect(cr, e.bar.x, e.bar.y, e.bar.w, e.bar.h, style.button_radius)
+	cr:fill()
+	set_colour(cr, style.button_background, 1)
+	rounded_rect(cr, e.button.x, e.button.y, e.button.w, e.button.h, style.button_radius)
+	cr:fill()
+	set_colour(cr, style.text_color, 1)
+	centred_text(cr, g, e.label, style.bar_font_size, e.button.x, e.button.y, e.button.w, e.button.h)
+	cr:restore()
+end
+
 local function paint_graph(cr, g, f)
 	rounded_rect(cr, 0, 0, f.width, f.height, f.radius)
 	set_colour(cr, f.background, f.background_alpha)
@@ -197,7 +235,7 @@ local function paint_graph(cr, g, f)
 		cr:stroke()
 	end
 	set_colour(cr, f.text, 1)
-	centred_text(cr, g, f.label, f.text_size, 0, f.padding, f.width, f.text_size + 6)
+	centred_text(cr, g, f.label, f.text_size, 0, f.padding, f.width, f.text_size + 6 * (f.scale or 1))
 end
 
 --- Paints the current frame. Exposed for the live test, which paints into an
@@ -212,7 +250,12 @@ function M.paint(cr, frame)
 	cr:set_source_rgba(0, 0, 0, 0)
 	cr:paint()
 	cr:set_operator("OVER")
+	-- An edited frame sits below the done bar, right-aligned in the window.
+	cr:save()
+	if frame.edit then cr:translate(frame.edit.frame_x, frame.edit.frame_y) end
 	if frame.mode == "graph" then paint_graph(cr, g, frame) else paint_compact(cr, g, frame) end
+	cr:restore()
+	if frame.edit then paint_edit(cr, g, frame) end
 end
 
 
@@ -224,15 +267,34 @@ end
 -- ==============================================
 -- ==============================================
 
+--- Calls a widget handler, logging rather than raising inside a GTK callback.
+local function call_handler(fn, ...)
+	if type(fn) ~= "function" then return nil end
+	local ok, result = pcall(fn, ...)
+	if not ok then
+		Logger.error(LOG, "A widget pointer handler failed: %s.", tostring(result))
+		return nil
+	end
+	return result
+end
+
 local function on_press(window, event)
 	if event.button ~= PRIMARY_BUTTON then return false end
+	-- While editing the widget says what the press does; otherwise it drags.
+	local kind = (_frame and _frame.edit) and call_handler(_on_edit_press, event.x, event.y) or "move"
+	if kind == "done" then return true end
 	local x, y = window:get_position()
-	_drag = { mouse_x = event.x_root, mouse_y = event.y_root, x = x, y = y }
+	_drag = { kind = kind == "resize" and "resize" or "move",
+		mouse_x = event.x_root, mouse_y = event.y_root, x = x, y = y }
 	return true
 end
 
 local function on_motion(window, event)
 	if not _drag then return false end
+	if _drag.kind == "resize" then
+		call_handler(_on_resize, event.x_root - _drag.mouse_x, event.y_root - _drag.mouse_y, false)
+		return true
+	end
 	window:move(math.floor(_drag.x + event.x_root - _drag.mouse_x + 0.5),
 		math.floor(_drag.y + event.y_root - _drag.mouse_y + 0.5))
 	return true
@@ -240,7 +302,12 @@ end
 
 local function on_release(window, event)
 	if not _drag or event.button ~= PRIMARY_BUTTON then return false end
+	local drag = _drag
 	_drag = nil
+	if drag.kind == "resize" then
+		call_handler(_on_resize, event.x_root - drag.mouse_x, event.y_root - drag.mouse_y, true)
+		return true
+	end
 	local x, y = window:get_position()
 	if type(_on_moved) == "function" then
 		local ok, err = pcall(_on_moved, x, y)
@@ -317,9 +384,11 @@ function M.draw(frame, x, y)
 	local window = ensure_window()
 	if not window then return false end
 	_frame = frame
+	local width = frame.edit and frame.edit.width or frame.width
+	local height = frame.edit and frame.edit.height or frame.height
 	local called, drawn = pcall(function()
-		if window:resize(frame.width, frame.height) == false then return false end
-		if not _drag and window:move(math.floor(x + 0.5), math.floor(y + 0.5)) == false then return false end
+		if window:resize(width, height) == false then return false end
+		if (not _drag or _drag.kind == "resize") and window:move(math.floor(x + 0.5), math.floor(y + 0.5)) == false then return false end
 		name_for_readers(window, frame)
 		if not window:get_visible() and window:show_all() == false then return false end
 		if window:queue_draw() == false then return false end
@@ -373,6 +442,55 @@ end
 --- @param fn function|nil (x, y)
 function M.on_moved(fn)
 	_on_moved = fn
+end
+
+--- Registers what a press on the edited widget does: fn(x, y) in window
+--- coordinates answers "done", "resize" or "move".
+--- @param fn function|nil
+function M.on_edit_press(fn)
+	_on_edit_press = fn
+end
+
+--- Registers the grip drag: fn(dx, dy, finished) with the pointer's travel.
+--- @param fn function|nil
+function M.on_resize(fn)
+	_on_resize = fn
+end
+
+--- The primary monitor's work area: its geometry minus the panels and docks
+--- the desktop reserves, or nil when the display will not say.
+--- @return table|nil { x, y, w, h }
+function M.work_area()
+	local g = bind()
+	if not g then return nil end
+	local ok, rect = pcall(function()
+		local display = g.Gdk.Display.get_default()
+		local monitor = display:get_primary_monitor() or display:get_monitor(0)
+		return monitor:get_workarea()
+	end)
+	if not ok or not rect then return nil end
+	return { x = rect.x, y = rect.y, w = rect.width, h = rect.height }
+end
+
+--- Every monitor's geometry, the primary first: where a saved place may be.
+--- @return table Array of { x, y, w, h }; empty without a display.
+function M.monitor_frames()
+	local g = bind()
+	if not g then return {} end
+	local ok, frames = pcall(function()
+		local display = g.Gdk.Display.get_default()
+		local primary = display:get_primary_monitor() or display:get_monitor(0)
+		local out = {}
+		for index = 0, display:get_n_monitors() - 1 do
+			local monitor = display:get_monitor(index)
+			local rect = monitor:get_geometry()
+			local frame = { x = rect.x, y = rect.y, w = rect.width, h = rect.height }
+			if monitor == primary then table.insert(out, 1, frame) else out[#out + 1] = frame end
+		end
+		return out
+	end)
+	if not ok or type(frames) ~= "table" then return {} end
+	return frames
 end
 
 --- The primary monitor's geometry.

@@ -25,7 +25,7 @@
 
 local function child()
 	local root, temporary = assert(arg[3]), assert(arg[2])
-	local driver, shared = root .. "/static/ergopti_plus/macos", root .. "/static/ergopti_plus/_shared"
+	local driver, shared = root .. "/apps/ergoptia/src/macos", root .. "/apps/ergoptia/src/_shared"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;"
 		.. package.path
 	local json = require("core.text.engine.json")
@@ -65,7 +65,7 @@ local function child()
 		end
 	end
 
-	local tombstone = Maintenance.tombstone(vectors.tombstone.epoch)
+	local tombstone = Maintenance.tombstone(vectors.tombstone.epoch, require("core.timing.host_zone"))
 	assert(tombstone.ts ~= tombstone.metadata.utc, "the fixture zone must not be UTC")
 
 	-- 1/ The Purge, through the real request, ingest and writer.
@@ -169,7 +169,7 @@ local function child()
 		replies_after_typing = replies_after_typing, replies_after_tombstone = replies_after_tombstone,
 		row = row, purge_ok = purge_reply and purge_reply[1], typing_after = typing_after,
 		export_ok = export_reply and export_reply[1], export_path = export_reply and export_reply[2],
-		export_name = Maintenance.export_file_name(vectors.tombstone.epoch),
+		export_name = Maintenance.export_file_name(vectors.tombstone.epoch, require("core.timing.host_zone")),
 		export_query = export_query, export_query_expected = "VACUUM INTO " .. quote(probe) .. ";", orders = orders }))
 end
 if arg and arg[0] and arg[0]:match("test_corpus_keystats_metrics_maintenance%.lua$") then child(); return end
@@ -184,10 +184,10 @@ helpers.describe("metrics maintenance corpus on macOS", function()
 import importlib.util,json,os,re,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/'static/ergopti_plus/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
-vectors=json.loads((root/'static/ergopti_plus/_shared/tests/corpus/keystats/metrics_maintenance_vectors.json').read_text('utf-8'))
+vectors=json.loads((root/'apps/ergoptia/src/_shared/tests/corpus/keystats/metrics_maintenance_vectors.json').read_text('utf-8'))
 tomb,export,replay=vectors['tombstone'],vectors['export'],vectors['replay']
 # A POSIX zone east of UTC, needing no zone database: local ts and UTC differ.
 os.environ['TZ']='ERG-1'
@@ -219,7 +219,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-maintenance-corpus-') as tmp:
 print('PASS: macOS replays the maintenance corpus')
 ]=]
 		local lua = os.getenv("LUA") or arg[-1]
-		local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. "../../..") .. " "
+		local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. " "
 			.. quote(lua) .. " " .. quote(source) .. " 2>&1"
 		local pipe = assert(io.popen(command, "r")); local output = pipe:read("*a"); local ok = pipe:close()
 		helpers.assert_eq(ok, true, output)

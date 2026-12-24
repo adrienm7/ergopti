@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/updater/run_updater_temp_allocation_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/updater/run_updater_temp_allocation_receipts.py
 #
 # Lower only an owned child's real descriptor limit after production modules
 # load. Native mkstemp must fail without escaping public download APIs. Restore
@@ -16,6 +16,8 @@ import tempfile
 
 
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local uv = require("luv")
 local Manager = require("updater.engine.manager")
 local ScriptActions = require("shortcuts.engine.script_actions")

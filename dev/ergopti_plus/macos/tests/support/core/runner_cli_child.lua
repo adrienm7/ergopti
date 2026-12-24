@@ -9,7 +9,9 @@
 --- ==============================================================================
 
 local root = assert(arg[1], "driver root required")
-package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path
+-- The shared Lua libraries sit beside the driver root, as run.lua resolves them.
+local shared = (root:match("^(.*)/[^/]+$") or root) .. "/_shared"
+package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. shared .. "/?.lua;" .. package.path
 local actual_require = require
 local selector = actual_require("tests.support.only_selector")
 local groups = actual_require("tests.support.module_groups")
@@ -46,14 +48,19 @@ local discovery = {
 local ports = {
 	["tests.helpers"] = reporter,
 	["core.text.engine.utils_core"] = { shell_quote = function(value) return value end },
-	["tests.support.module_isolation"] = { purge = function() end },
+	["tests.support.module_isolation"] = {
+		purge = function() end, capture_test_library = function() return function() end end },
 	["tests.support.only_selector"] = selector,
 	["tests.support.module_groups"] = groups,
 	["tests.support.command_lines"] = {},
 	["tests.stubs.hs"] = {},
 	["tests.lua.core.runner_home"] = { isolate = function() end },
+	["tests.lua.core.runner_poisoned_path"] = { install = function() return true end },
 	["luv"] = actual_require("luv"),
 	["tests.lua.core.runner_discovery"] = discovery,
+	-- The --files selection is production code, like argument parsing.
+	["tests.lua.core.runner_files"] = actual_require("tests.lua.core.runner_files"),
+	["tests.lua.core.runner_red_file"] = actual_require("tests.lua.core.runner_red_file"),
 }
 local cases = {
 	["tests.meta.test_cli_alpha"] = "alpha sentinel",

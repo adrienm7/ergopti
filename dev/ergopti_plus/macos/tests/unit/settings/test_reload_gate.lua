@@ -52,7 +52,7 @@ helpers.describe("reload_gate — git_operation_in_progress", function()
 	helpers.it("detects index.lock / MERGE_HEAD and is a no-op outside a repo", function()
 		local existing, contents = {}, {}
 		local fs = fs_from(existing, contents)
-		local DIR = "/repo/static/ergopti_plus/macos"
+		local DIR = "/repo/apps/ergoptia/src/macos"
 
 		existing["/repo/.git/HEAD"] = true
 		helpers.assert_true(not reload_gate.git_operation_in_progress(fs, DIR),

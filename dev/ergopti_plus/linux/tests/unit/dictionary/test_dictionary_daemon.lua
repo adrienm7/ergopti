@@ -13,6 +13,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local DaemonCallbacks = require("tests.support.hotstrings.daemon_callbacks")
 local Dictionary = require("dictionary.engine")
 local Engine = require("hotstrings.engine.engine")
 
@@ -21,24 +22,6 @@ local TAB = require("platform.input.evdev_codes").KEY_TAB
 
 -- The shipped dictionaries are read once for the whole file.
 local _shared_engine = nil
-
---- Extracts Main's two callbacks, as test_undo_owner.lua does.
---- @param environment table Controlled callback dependencies.
---- @return function character, function control
-local function main_callbacks(environment)
-	local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
-	local source = file:read("*a"); assert(file:close())
-	local first = assert(source:find("\tlocal function handle_char(", 1, true))
-	local last = assert(source:find("\n\ton_char = input_capture_gate.guard(handle_char)", first, true))
-	local body = "local _undoable; local on_char; " .. source:sub(first, last - 1)
-	first = assert(source:find("\tlocal function handle_control(", 1, true))
-	last = assert(source:find("\n\tlocal on_control = input_capture_gate.guard(handle_control)", first, true))
-	body = body .. source:sub(first, last - 1) .. "\non_char=handle_char; return handle_char,handle_control"
-	local chunk
-	if loadstring then chunk = assert(loadstring(body)); setfenv(chunk, environment)
-	else chunk = assert(load(body, "actual Main dictionary callbacks", "t", environment)) end
-	return chunk()
-end
 
 local function is_end(ch) return ch == " " or ch == "," or ch == "." or ch == "'" end
 
@@ -51,7 +34,6 @@ local function daemon(options)
 	local state = { blocked = options.blocked == true, injected = {}, now = 1000 }
 	local engine = Engine.new()
 	engine:load_mappings(options.mappings or {})
-	local destination = { field = "owned" }
 	local injector = {
 		_is_injecting = function() return false end,
 		_begin_injection = function() end,
@@ -62,35 +44,10 @@ local function daemon(options)
 			return { ok = true, cleanup_ok = true }
 		end,
 	}
-	local noop = function() end
-	local logger = { debug = noop, info = noop, warn = noop, error = noop, success = noop, start = noop }
-	local guard = {
-		text_automation = function() return true, "field" end,
-		blocks_text = function() return state.blocked end,
-		current_context = function() return nil end,
-		capture_text_owner = function() return destination end,
-		invalidate = noop,
-	}
-	local environment = setmetatable({
-		injector = injector, secure_focus_guard = guard, engine = engine, Logger = logger, LOG = "test",
-		script_actions = { is_paused = function() return false end },
-		keyboard_hook = { held_modifiers = function() return {} end },
-		Monotonic = { now_ms = function() return state.now end, resolution_ms = function() return 1 end },
-		WordReset = { observe_key = function() return false end, apply_typed_newline = noop,
-			cascade_max_arrows = function() return 1 end, backspace_restore_enabled = function() return true end,
-			backspace_restore_window_ms = function() return 500 end,
-			apply_control = function() return "edited" end },
-		terminators_mod = { is_terminator = is_end, terminator_is_consumed = function() return false end },
-		MagicKey = { get = function() return "★" end },
-		RepeatKey = { is_enabled = function() return false end },
-		CommitFollowup = require("hotstrings.engine.expander.commit_followup"),
-		opts = { dry_run = false }, PREVIEW_MAX_CANDIDATES = 8,
-		_cached_app_id = options.app or "gedit",
-		keystats = { discard_roi = noop, record_roi_text = noop, is_unrecorded_app = function() return false end,
-			suppress = noop, unsuppress = noop, on_keydown = noop, record_hotstring = noop,
-			record_suggestion = noop, record_roi_key = noop, record_correction = noop },
-	}, { __index = _G })
-	local character, control = main_callbacks(environment)
+	local character, control = DaemonCallbacks.new({
+		engine = engine, injector = injector, now = function() return state.now end, app = options.app or "gedit",
+		is_terminator = is_end, blocks_text = function() return state.blocked end,
+	})
 	local layer = helpers.load_module(LAYER)
 	if not options.no_layer then
 		local deferred = {}
@@ -115,8 +72,8 @@ local function daemon(options)
 			defer = function(fn) deferred[#deferred + 1] = fn end,
 			overlay = state.overlay, prediction = nil,
 			translate = function() return "Tab" end,
-			capture_text_owner = guard.capture_text_owner,
-			blocks_text = guard.blocks_text,
+			capture_text_owner = function() return { field = "owned" } end,
+			blocks_text = function() return state.blocked end,
 			inject = function(erase, text, target) return injector.inject(erase, text, false, nil, target) end,
 			record_completion = function() end,
 			engine = engine, dry_run = false,

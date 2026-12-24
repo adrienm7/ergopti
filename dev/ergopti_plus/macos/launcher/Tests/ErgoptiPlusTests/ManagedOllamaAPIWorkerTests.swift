@@ -22,7 +22,7 @@ private final class ManagedOllamaTestSession {
 	init(mode: String = "length", connections: Int = 2, foreign: Bool = false, retainedMachO: Bool = false, unlinkOriginal: Bool = false) throws {
 		let manager = FileManager.default
 		root = manager.temporaryDirectory.appendingPathComponent("ergopti-native-listener-" + UUID().uuidString).resolvingSymlinksInPath()
-		runtime = root.appendingPathComponent("Library/Application Support/Ergopti/ollama-native-http/ollama")
+		runtime = root.appendingPathComponent("\(kMacOSSupportHomeRelativePath)/ollama-native-http/ollama")
 		let products = Bundle(for: ManagedOllamaAPIWorkerTests.self).bundleURL.deletingLastPathComponent()
 		let candidates = [products.appendingPathComponent("ErgoptiPlus"), products.deletingLastPathComponent().appendingPathComponent("ErgoptiPlus")]
 		guard let launcher = candidates.first(where: { manager.isExecutableFile(atPath: $0.path) }) else { throw Failure.prerequisite }
@@ -272,7 +272,7 @@ final class ManagedOllamaAPIWorkerTests: XCTestCase {
 		_ = try session.captured(1); try session.finish()
 	}
 	func testStrictRequestKindsAndPinnedExecutablePath() throws {
-		let home = "/private/ergopti-literal-home", executable = home + "/Library/Application Support/Ergopti/ollama-native-http/ollama"
+		let home = "/private/ergopti-literal-home", executable = home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-http/ollama"
 		let valid: [String: Any] = ["version": 1, "executable": executable, "device": "1", "inode": "2", "port": 11434, "timeout_ms": 5000]
 		func parsed(_ fields: [String: Any]) throws -> ManagedOllamaRequest? {
 			return ManagedOllamaRequest.parse(try JSONSerialization.data(withJSONObject: fields), discovery: true, home: home)
@@ -447,7 +447,7 @@ final class ManagedListenerPathIdentityTests: XCTestCase {
 		XCTAssertTrue(lexical.hasPrefix("/var/")); XCTAssertNotEqual(lexical, physical)
 		var actual = stat(), aliased = stat()
 		guard lstat(session.runtime.path, &actual) == 0,
-			lstat(lexical + "/Library/Application Support/Ergopti/ollama-native-http/ollama", &aliased) == 0
+			lstat(lexical + "/\(kMacOSSupportHomeRelativePath)/ollama-native-http/ollama", &aliased) == 0
 		else { throw ManagedOllamaTestSession.Failure.prerequisite }
 		XCTAssertEqual(actual.st_dev, aliased.st_dev); XCTAssertEqual(actual.st_ino, aliased.st_ino)
 		XCTAssertEqual(actual.st_uid, geteuid()); XCTAssertEqual(aliased.st_uid, geteuid())
@@ -460,7 +460,7 @@ final class ManagedListenerPathIdentityTests: XCTestCase {
 	}
 	func testActualVarAliasRetainsSDKAcceptedOwnerBeforePrivateGET() throws {
 		let session = try ManagedOllamaTestSession(), home = try varHome(session)
-		let executable = home + "/Library/Application Support/Ergopti/ollama-native-http/ollama"
+		let executable = home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-http/ollama"
 		var discovery = session.common(); discovery["executable"] = executable
 		let (probeStatus, probeFrames) = try session.worker(discovery, probe: true, homeOverride: home)
 		XCTAssertEqual(probeStatus, 0); XCTAssertEqual(probeFrames.map { $0.0 }, [67])
@@ -486,7 +486,7 @@ final class ManagedListenerPathIdentityTests: XCTestCase {
 		let session = try ManagedOllamaTestSession(connections: 1), home = try varHome(session)
 		XCTAssertNotEqual(session.inode, "1")
 		var request = session.common()
-		request["executable"] = home + "/Library/Application Support/Ergopti/ollama-native-http/ollama"
+		request["executable"] = home + "/\(kMacOSSupportHomeRelativePath)/ollama-native-http/ollama"
 		request["inode"] = "1"
 		let (status, frames) = try session.worker(request, probe: true, homeOverride: home)
 		XCTAssertNotEqual(status, 0); XCTAssertEqual(frames.map { $0.0 }, [67])

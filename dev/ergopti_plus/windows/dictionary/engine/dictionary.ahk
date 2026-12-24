@@ -6,7 +6,7 @@
 ; The AutoHotkey port of the shared dictionary layer
 ; (_shared/dictionary/engine/charset.lua, store.lua and init.lua): the offline,
 ; deterministic autocorrection and word completion of
-; docs/design/dictionary-autocorrect.md, over the same data files. Both
+; {ergoptia.docs}/design/dictionary-autocorrect.md, over the same data files. Both
 ; answer every decision of
 ; _shared/tests/corpus/dictionary/dictionary_vectors.json
 ; (tests/unit/dictionary/test_dictionary.ahk).
@@ -484,7 +484,17 @@ Dictionary_AvailableLanguages(DataDir) {
 Dictionary_ExcludedAppMatcher(DataDir, Platform) {
 	if !_Dictionary_Holds(DICTIONARY_PLATFORMS, Platform)
 		throw Error("Dictionary excluded apps: unknown platform " . Platform . ".")
-	Document := JsonParse(_Dictionary_ReadFile(DataDir . "\excluded_apps.json", "excluded_apps.json"))
+	return Dictionary_AppMatcher(JsonParse(_Dictionary_ReadFile(DataDir . "\excluded_apps.json", "excluded_apps.json")),
+		Platform)
+}
+
+/**
+ * The matcher of an application list document (the shape of excluded_apps.json).
+ * @param {Map} Document The parsed document, with its `apps`.
+ * @param {String} Platform "windows", "macos" or "linux".
+ * @returns {Func} (Identity) → Boolean
+ */
+Dictionary_AppMatcher(Document, Platform) {
 	if !(Document is Map) || !Document.Has("apps") || !(Document["apps"] is Array) || !Document["apps"].Length
 		throw Error("Dictionary excluded apps: the list declares no application.")
 	Exact := Map(), Fragments := [], Seen := Map()

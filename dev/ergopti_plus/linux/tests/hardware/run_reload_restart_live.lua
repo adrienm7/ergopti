@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Reload as a Daemon Restart, Across Real Processes
 --- DESCRIPTION:
---- Proves the pending-record protocol of docs/design/driver-control-pending-record.md
+--- Proves the pending-record protocol of {ergoptia.docs}/design/driver-control-pending-record.md
 --- between real processes: the published POSIX tool (tools/control/
 --- request_driver_reload.sh) writes a request and rings SIGUSR1; the running
 --- process, through the production core/lifecycle/engine/driver_control.lua and
@@ -19,6 +19,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver in each of its roles.
+require("tests.support.core.system_commands_init")
 local ffi = require("ffi")
 
 ffi.cdef([[
@@ -164,7 +166,7 @@ setenv("HOME", scratch .. "/home")
 
 local root = SCRIPT:match("^(.*)/tests/hardware/[^/]+$")
 assert(root and root:sub(1, 1) == "/", "run this file by its absolute path")
-local tool = root .. "/../../../tools/control/request_driver_reload.sh"
+local tool = root .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools", "control/request_driver_reload.sh")
 local launcher = scratch .. "/launcher"
 local handle = assert(io.open(launcher, "wb"))
 handle:write("#!/bin/sh\n", "exec luajit ", quote(SCRIPT), " daemon ", quote(scratch),

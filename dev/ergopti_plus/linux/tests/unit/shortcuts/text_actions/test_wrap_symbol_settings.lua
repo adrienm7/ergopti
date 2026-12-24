@@ -116,3 +116,61 @@ helpers.describe("Linux wrap symbol settings", function()
 		end)
 	end)
 end)
+
+-- A dash or a full stop typed over a selection usually replaces it, so the
+-- catalogue ships those pairs off and the user's check is what turns them on
+-- (wrap-default-off-2026-12-20).
+helpers.describe("Linux wrap symbol defaults (wrap-default-off-2026-12-20)", function()
+	local WrapPair = require("keyboard.engine.wrap_pair")
+	local DEFAULT_OFF = { left = "-", right = "-", enabled_by_default = false }
+
+	helpers.it("keeps a default-off pair out of the active table until it is checked", function()
+		with_config(nil, function(Settings, path)
+			local catalogue = { CATALOGUE[1], DEFAULT_OFF }
+			local active = Settings.active_pairs(catalogue, Settings.read(path))
+			helpers.assert_nil(active["-"], "a default-off pair must not wrap with no choice stored")
+			helpers.assert_true(active["("] ~= nil, "a default-on pair wraps")
+			helpers.assert_true(Settings.commit(path, function(candidate)
+				WrapPair.set_enabled(candidate.wrap_symbol_states, DEFAULT_OFF, true)
+				return true
+			end))
+			local view = Settings.read(path)
+			helpers.assert_eq(view.states["-"], true)
+			helpers.assert_eq(Settings.active_pairs(catalogue, view)["-"], { left = "-", right = "-" })
+		end)
+	end)
+
+	helpers.it("loads one default per group: only delimiters, quotes and formatting wrap by default", function()
+		package.loaded["shortcuts.engine.manager"] = nil
+		local Manager = helpers.load_module("shortcuts.engine.manager")
+		local defaults, titles = {}, {}
+		for _, group in ipairs(Manager.get_wrap_groups()) do
+			defaults[group.i18n] = group.pairs[1].enabled_by_default
+			for _, pair in ipairs(group.pairs) do
+				helpers.assert_eq(pair.enabled_by_default, defaults[group.i18n], "one default per group: " .. pair.left)
+			end
+			titles[#titles + 1] = WrapPair.group_label(group.i18n, group.pairs)
+		end
+		helpers.assert_eq(defaults, {
+			["menu.shortcuts.wrap_group_delimiters"] = true, ["menu.shortcuts.wrap_group_quotes"] = true,
+			["menu.shortcuts.wrap_group_formatting"] = true, ["menu.shortcuts.wrap_group_dashes"] = false,
+			["menu.shortcuts.wrap_group_decorative"] = false, ["menu.shortcuts.wrap_group_punctuation"] = false,
+			["menu.shortcuts.wrap_group_operators"] = false, ["menu.shortcuts.wrap_group_signs"] = false,
+		})
+		-- The title samples come from the group's own pairs, never from the locale.
+		helpers.assert_eq(titles[1], "menu.shortcuts.wrap_group_delimiters  ( ) [ ] { } < >")
+		helpers.assert_eq(titles[7], "menu.shortcuts.wrap_group_operators  | / \\ + = ^ %")
+		helpers.assert_nil(Manager.get_wrap_pair("-"), "the shipped hyphen must not wrap before it is checked")
+		helpers.assert_true(Manager.get_wrap_pair("(") ~= nil, "a delimiter wraps by default")
+		local labels = {}
+		for _, group in ipairs(Manager.get_wrap_groups()) do
+			if group.i18n == "menu.shortcuts.wrap_group_dashes" then
+				for _, pair in ipairs(group.pairs) do labels[#labels + 1] = WrapPair.label(pair) end
+			end
+		end
+		-- A row titled "-" alone is a separator for the shared menu renderer.
+		helpers.assert_eq(labels[1], "-  U+002D")
+		helpers.assert_eq(#labels, 8)
+		package.loaded["shortcuts.engine.manager"] = nil
+	end)
+end)

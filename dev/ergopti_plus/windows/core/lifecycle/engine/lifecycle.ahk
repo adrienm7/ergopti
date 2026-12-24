@@ -16,6 +16,7 @@
 #Include reload/successor.ahk
 #Include reload/deferral.ahk
 #Include transition.ahk
+#Include %A_LineFile%\..\..\..\..\shortcuts\engine\timed_pause.ahk
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 
 ActivateEdit(*) {
@@ -272,7 +273,7 @@ _ReloadPreservingSuspendNonCritical(SuccessFn, ExistingBundle, RefusedFn,
 		; successor launched; a refusal releases it after the caller's callback.
 		ReleaseFn := OwnBundle ? _ConfigWriteTerminalRelease.Bind(OwnerBundle) : 0
 		ReloadFn := ReloadTerminalInvoke.Bind(OwnerBundle, SuccessFn,
-			LifecycleLaunchSuccessor, ReloadSuccessorPort(), CommitFn, AbortFn,
+			(*) => LifecycleLaunchSuccessor(OwnerBundle), ReloadSuccessorPort(), CommitFn, AbortFn,
 			_ReloadPreservingSuspendRefused.Bind(RefusedFn), ReleaseFn, RetractFn)
 		; The chords of pause time travel with the pause: the successor loads the
 		; new configuration, yet its restored pause keeps the chord that resumes.
@@ -329,13 +330,18 @@ _ReloadPreservingSuspendRefused(CallerRefusedFn, Reason) {
 ; request was refused stayed anonymous and prompted "Could not close the
 ; previous instance" forever. The owned handle lets the hand-off notice a
 ; successor that died while loading and stop one whose request was refused.
+; With the setting script.prepared_reload, it starts beside this instance instead and
+; asks for the keys once it is ready (core/lifecycle/engine/reload/handover.ahk).
+; @param Bundle {Object} The configuration bundle this reload owns.
 ; @returns {Map} The successor's "pid" and owned process "handle".
-LifecycleLaunchSuccessor() {
+LifecycleLaunchSuccessor(Bundle) {
 	LifecycleRetireWorkers()
+	Offer := ReloadHandover_Offer(Bundle)
 	; The successor judges the whole reload against its budget at boot completion
 	; (core/timing/engine/reload_timing.ahk).
-	return ReloadTimingLaunchStamped(() => ReloadSuccessorLaunch(ReloadSuccessorCommand(A_IsCompiled,
-		A_AhkPath, A_ScriptFullPath), A_InitialWorkingDir))
+	return ReloadHandover_LaunchWith(ReloadHandover_OfferEnv(), Offer,
+		() => ReloadTimingLaunchStamped(() => ReloadSuccessorLaunch(ReloadSuccessorCommand(A_IsCompiled,
+			A_AhkPath, A_ScriptFullPath, Offer != ""), A_InitialWorkingDir)))
 }
 
 ; Stops the detached workers before a successor launches. A worker that re-runs
@@ -863,12 +869,12 @@ Ergopti_OnSuspendResume() {
 					Updater_OnSuspendResume)
 		; Suspend terminates the persistent UIA process. Warm its lightweight
 		; source entry again after the transition so the first selection-wrap after
-		; resume cannot race a cold worker; UIASW_Start remains feature/suspend safe.
+		; resume cannot race a cold worker; UIASW_WarmStart remains feature/suspend safe.
 		if IsSet(Features) and Features.Has("shortcuts")
 			and Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_IF_SELECTED)
 			and Features["shortcuts"][ConfigLeaf.WRAP_TEXT_IF_SELECTED]
 			_LifecycleRunRequiredStep(Transition, "uia-selection-worker",
-				() => SetTimer(UIASW_Start, -1))
+				() => SetTimer(UIASW_WarmStart, -1))
 		if IsSet(PauseLayoutSwitch_Apply)
 			_LifecycleRunRequiredStep(Transition, "keyboard-layout",
 				() => PauseLayoutSwitch_Apply("resume"), true)
@@ -920,6 +926,11 @@ SuspendWatchdogStart() {
 
 _SuspendStateWatchdog() {
 		global _LastSuspendState
+		; An accepted exit suspends the hotkeys to let every key through. That is no
+		; pause: its teardown, error window and menu rebuild would hold the exit for
+		; seconds, and the keys of the next driver with it.
+		if ExitKeyReleaseHoldsSuspend()
+				return
 		; Serialize the transition. This runs both from a 500 ms repeating timer and
 		; directly on each toggle; AHK pseudo-threads are interruptible, so a rapid
 		; double-toggle could otherwise interrupt Ergopti_OnSuspendEnter's teardown with
@@ -1057,6 +1068,9 @@ _LifecycleRefuseShutdown(Gate, RequireNativeRetirement := false, ReloadRetry := 
 	}
 	_LifecycleShutdownVetoAttempts += 1
 	if Honored {
+		try ExitKeysServeAgain()
+		catch as Err
+			try LoggerError("Lifecycle", "The hooks could not be installed again after a refused exit: {1}.", Err.Message)
 		; The successor that asked is now waiting on this window. Unless the same
 		; reload will be retried, stop it and hand the transition back, or it
 		; prompts until someone answers.
@@ -1240,6 +1254,13 @@ _LifecycleLogExitRequest(Reason, Code) {
 Ergopti_OnShutdown(reason, code) {
 		global _LifecycleShutdownReason, _LifecycleAiShutdownAttempt
 		global _LifecycleReloadExitRetrying, _LifecycleExitRetryReason
+		; First: a key the hook took from here on would never be served.
+		try {
+			if !ExitKeysLetThrough()
+				LoggerWarn("Lifecycle", "The keyboard hook could not be removed for the exit; a key may be lost.")
+		} catch as Err {
+			try LoggerError("Lifecycle", "The hooks could not be removed for the exit: {1}.", Err.Message)
+		}
 		if _LifecycleReloadExitRetrying {
 			_LifecycleReloadExitRetrying := false
 			reason := "Reload"
@@ -1325,6 +1346,17 @@ Ergopti_OnShutdown(reason, code) {
 			try _Updater_DeferRecoveryHandoffRetry()
 			return _LifecycleRefuseShutdown("a synthetic modifier release is still pending")
 		}
+		KeyWaits := false
+		if (TerminalHandoff is Map) {
+			try KeyWaits := ExitKeysMustServeFirst()
+			catch as Err
+				try LoggerError("Lifecycle", "The keys already taken could not be looked for: {1}.", Err.Message)
+		}
+		if KeyWaits {
+			try LoggerInfo("Lifecycle", "Reload deferred while a key it interrupted is served.")
+			return _LifecycleRefuseShutdown("a key already taken is not served yet", false,
+				_LifecycleReloadRetry(() => true, code))
+		}
 		; Registry retirement can refuse after native admission is fenced. Keep
 		; its gate inside both compensation scopes so refusal returns the exact
 		; configuration bundle and native admission to the live driver.
@@ -1389,7 +1421,7 @@ Ergopti_OnShutdown(reason, code) {
 			; same exit is retried once it ends instead of asking the user again.
 			; Braces: a one-line try would claim this else as its own clause.
 			KeystatsRetry := 0
-			if (KeystatsFlushReason == "flush_in_progress" || KeystatsFlushReason == "journal_busy") {
+			if KL_FlushRefusalSettles(KeystatsFlushReason) {
 				try LoggerInfo("Lifecycle",
 					"Shutdown deferred while a keystats flush settles ({1}).", KeystatsFlushReason)
 				_LifecycleArmFlushExitRetry(reason, code)
@@ -1592,6 +1624,22 @@ Ergopti_OnShutdown(reason, code) {
 			return _LifecycleRefuseShutdown("the recovery handoff failed before terminal teardown")
 		}
 		ShutdownTerminal := true
+		; First, before anything that takes time: a key struck during the teardown
+		; would wait for this thread, and the teardown for that key. A key the
+		; emulation holds for a game gets its up before its release hotkey is gone.
+		if IsSet(GameKeys_ReleaseAll) {
+			try GameKeys_ReleaseAll()
+			catch as Err
+				try LoggerError("Lifecycle", "The keys held for a game could not be released: {1}.", Err.Message)
+		}
+		try ExitKeyRelease()
+		catch as Err
+			try LoggerError("Lifecycle", "The keys could not be released before the teardown: {1}.", Err.Message)
+		if (TerminalHandoff is Map) {
+			try ReloadHandover_ReleaseKeys()
+			catch as Err
+				try LoggerError("Lifecycle", "The keys could not be handed to the prepared driver: {1}.", Err.Message)
+		}
 		try LoggerInfo("Lifecycle", "Exit accepted: reason={1} code={2}; no gate refused it.", reason, code)
 		try UninstallCommit(reason)
 		catch as Err
@@ -1665,6 +1713,9 @@ Ergopti_OnShutdown(reason, code) {
 		} catch as Err {
 			try LoggerError("Lifecycle", "Keyboard hook guard teardown failed: {1}.", Err.Message)
 		}
+		; This stop joins the native hook's thread, which a key asked about at the very
+		; moment of the release would still hold.
+		try KeyboardHookGuard_AnswerUntilQuiet()
 		try LLM_NavEventOwner_Stop(false, true)
 		try TooltipReleaseRenderResources()
 		try MenuPopulation_Shutdown()
@@ -1676,6 +1727,12 @@ Ergopti_OnShutdown(reason, code) {
 		try TrayMenuFont_Uninstall()
 		catch as Err
 			try LoggerError("Lifecycle", "Tray menu font teardown failed: {1}.", Err.Message)
+		try {
+			if !TrayMenuStyle_Shutdown()
+				LoggerError("Lifecycle", "Native menu style teardown failed.")
+		} catch as Err {
+			try LoggerError("Lifecycle", "Native menu style teardown failed: {1}.", Err.Message)
+		}
 		; Every other window-message handler goes too: the open tray menu's loop
 		; keeps dispatching whatever reaches the script's windows while the
 		; variables are freed (MenuPopulation_Shutdown).
@@ -1685,6 +1742,9 @@ Ergopti_OnShutdown(reason, code) {
 		try UiStyle_StopWatchingSystemAccessibility()
 		catch as Err
 			try LoggerError("Lifecycle", "System style watch teardown failed: {1}.", Err.Message)
+		try WebView_StopWatchingAppearance()
+		catch as Err
+			try LoggerError("Lifecycle", "Page appearance watch teardown failed: {1}.", Err.Message)
 		try UIASW_ShutdownHandlers()
 		catch as Err
 			try LoggerError("Lifecycle", "UIA worker reply hook teardown failed: {1}.", Err.Message)
@@ -1745,6 +1805,16 @@ Ergopti_OnShutdown(reason, code) {
 		try MenuDispatcher_Shutdown()
 		catch as Err
 			try LoggerError("Lifecycle", "Registered menu teardown failed: {1}.", Err.Message)
+		; A window that was still opening has no other owner here: its WebView2 answers now,
+		; while the script can hear it.
+		try Gui_DestroyAll()
+		catch as Err
+			try LoggerError("Lifecycle", "The windows left could not be destroyed: {1}.", Err.Message)
+		; Last: the suspension and the stopped input hooks installed the hook again. Left to
+		; AutoHotkey, its end waits 500 ms for a key that waits for this thread.
+		try ExitKeysLetThrough()
+		catch as Err
+			try LoggerError("Lifecycle", "The hooks could not be removed at the end of the exit: {1}.", Err.Message)
 		return 0
 		} finally {
 			if OwnShutdownBundle
@@ -1876,6 +1946,9 @@ UpdateTrayIcon() {
 				try A_TrayMenu.Uncheck(MenuSuspend)
 				TrayApplyStateIcon(false, IconPath)
 		}
+		; Every suspension change passes here: a resume by hand ends a timed
+		; pause's claim on the suspension (shortcuts/engine/timed_pause.ahk).
+		TimedPause_Changed(A_IsSuspended)
 		; The icon tells the pause to the eye; the tooltip, which a screen
 		; reader reads as the icon's name, tells it in words, and says when
 		; the state's logo file is missing (TRAY-05).

@@ -10,7 +10,7 @@
 ---
 --- THE DEFECT THIS PINS:
 --- The resolver probed a single candidate, `<driver root>/../_shared`, the
---- SIBLING. That is correct in the checkout (static/ergopti_plus/{linux,_shared})
+--- SIBLING. That is correct in the checkout (apps/ergoptia/src/{linux,_shared})
 --- and correct in the release tarball, which unpacks `linux/` and `_shared/`
 --- side by side — so every developer, every CI run and the entire test suite
 --- agreed it worked.

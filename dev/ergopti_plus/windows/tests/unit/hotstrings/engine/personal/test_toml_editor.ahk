@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/personal/test_toml_editor.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/personal/test_toml_editor.ahk
 
 ; ==============================================================================
 ; MODULE: Personal TOML Editor Tests

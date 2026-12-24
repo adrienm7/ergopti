@@ -32,7 +32,7 @@ _CRAW_Lifecycle(Mode, Path) {
 		}
 		return true
 	}
-	Launch(Self) {
+	Launch(Self, Owner) {
 		Launches += 1
 		AssertEqual(0, A_IsCritical, "native successor admission stays outside the RAM-only state transition")
 		if Mode == "reentrant-launch" && Launches == 1

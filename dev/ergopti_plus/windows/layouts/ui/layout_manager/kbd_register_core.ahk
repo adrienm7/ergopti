@@ -3,13 +3,15 @@
 ; ==============================================================================
 ; MODULE: Keyboard Layout DLL Registration (Windows)
 ; DESCRIPTION:
-; Installs and uninstalls a Windows keyboard layout DLL the layout editor wrote
-; in the page (docs/design/layout-editor.md « Windows host »), with the steps
-; and the order of the NSIS installer of tools/lib/kbd-dll/installer.cjs: the
+; Installs and uninstalls a Windows keyboard layout DLL the layout editor or the
+; layout manager's « Install for all users » wrote in the page
+; (packages/layout/editor/docs/layout-editor.md « Windows host »), with the steps
+; and the order of the NSIS installer of packages/layout/generator/src/common/kbd-dll/installer.cjs: the
 ; System32 and SysWOW64 copies, the Keyboard Layouts\<KLID> key, the input
 ; profile through InstallLayoutOrTip and the Ergopti_kbd_<dll> uninstall entry,
 ; then the reverse. kbd_register.ahk runs it elevated (one UAC prompt); the
-; driver (composer.ahk) stages the images and reads the result.
+; driver (composer.ahk LayoutComposer_InstallDll) stages the images and reads
+; the result.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Every machine-scoped effect is a port (registry, files, input profile,

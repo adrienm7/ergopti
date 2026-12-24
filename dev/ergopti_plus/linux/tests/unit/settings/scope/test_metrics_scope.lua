@@ -19,6 +19,7 @@ local function with_scope(body)
 		local ok, err = pcall(function()
 			package.loaded["settings.engine.paths"] = { config = function() return path end }
 			package.loaded["metrics.engine.privacy.text_cipher"] = {
+				vault_state = function() return "absent" end,
 				is_enabled = function() return controls.cipher end, is_available = function() return true end,
 				set_enabled = function(value) controls.cipher = value; return true end,
 			}

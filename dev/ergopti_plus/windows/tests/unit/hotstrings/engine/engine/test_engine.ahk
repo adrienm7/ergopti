@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/engine/test_engine.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/engine/test_engine.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Engine Tests

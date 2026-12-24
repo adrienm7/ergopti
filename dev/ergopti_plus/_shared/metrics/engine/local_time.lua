@@ -19,6 +19,9 @@
 ---    write milliseconds, Linux whole seconds), so a converted value sorts and
 ---    compares like the original.
 --- 3. Replayed by _shared/tests/corpus/keystats/local_time_vectors.json.
+--- 4. No clock and no zone of its own: the caller hands the device's zone
+---    (core.timing.host_zone, or a test's fixed zone), and UTC fields
+---    are computed from the epoch, so the module makes no OS call.
 --- ==============================================================================
 
 local M = {}
@@ -67,6 +70,41 @@ local function split(ts)
 		min = tonumber(min), sec = tonumber(sec), fraction = fraction }
 end
 
+--- The civil date of a day count from 1970-01-01 (proleptic Gregorian).
+--- @param days integer
+--- @return integer year, integer month, integer day
+local function civil_from_days(days)
+	local floor = math.floor
+	days = days + 719468
+	local era = floor((days >= 0 and days or days - 146096) / 146097)
+	local doe = days - era * 146097
+	local yoe = floor((doe - floor(doe / 1460) + floor(doe / 36524) - floor(doe / 146096)) / 365)
+	local doy = doe - (365 * yoe + floor(yoe / 4) - floor(yoe / 100))
+	local mp = floor((5 * doy + 2) / 153)
+	local day = doy - floor((153 * mp + 2) / 5) + 1
+	local month = mp < 10 and mp + 3 or mp - 9
+	return yoe + era * 400 + (month <= 2 and 1 or 0), month, day
+end
+
+--- The UTC calendar fields of an instant, whole seconds.
+--- @param seconds integer
+--- @return table fields { year, month, day, hour, min, sec }
+local function utc_fields(seconds)
+	local days = math.floor(seconds / SECONDS_PER_DAY)
+	local rest = seconds - days * SECONDS_PER_DAY
+	local year, month, day = civil_from_days(days)
+	return { year = year, month = month, day = day, hour = math.floor(rest / 3600),
+		min = math.floor(rest % 3600 / 60), sec = rest % 60 }
+end
+
+--- Checks a zone port: the local fields of an instant, the instant of local fields.
+--- @param zone any
+local function check_zone(zone)
+	assert(type(zone) == "table" and type(zone.local_fields) == "function"
+		and type(zone.local_epoch) == "function",
+		"local_time needs the device's zone (core.timing.host_zone)")
+end
+
 --- The UTC epoch of a timestamp read as UTC, whole seconds.
 --- @param fields table split() output.
 --- @return integer epoch
@@ -80,7 +118,9 @@ end
 --- @param fraction string The original fractional part (".mmm" or "").
 --- @return string
 local function format(epoch, fraction)
-	return os.date("!%Y-%m-%d %H:%M:%S", epoch) .. fraction
+	local f = utc_fields(math.floor(epoch))
+	return string.format("%04d-%02d-%02d %02d:%02d:%02d", f.year, f.month, f.day, f.hour, f.min, f.sec)
+		.. fraction
 end
 
 
@@ -94,13 +134,33 @@ end
 
 --- The local UTC offset, in minutes, in force at an instant on this device.
 --- @param epoch number Seconds since 1970 (UTC).
+--- @param zone table The device's zone (core.timing.host_zone).
 --- @return integer offset East of UTC is positive.
-function M.offset_at(epoch)
+function M.offset_at(epoch, zone)
 	assert(type(epoch) == "number", "an instant needs its epoch")
+	check_zone(zone)
 	local seconds = math.floor(epoch)
-	local here, utc = os.date("*t", seconds), os.date("!*t", seconds)
+	local here, utc = zone.local_fields(seconds), utc_fields(seconds)
 	local days = days_from_civil(here.year, here.month, here.day) - days_from_civil(utc.year, utc.month, utc.day)
 	return days * 1440 + (here.hour - utc.hour) * 60 + (here.min - utc.min)
+end
+
+--- An instant as UTC "YYYY-MM-DD HH:MM:SS", whole seconds.
+--- @param epoch number Seconds since 1970 (UTC); its fraction is dropped.
+--- @return string
+function M.utc_ts(epoch)
+	assert(type(epoch) == "number", "an instant needs its epoch")
+	return format(epoch, "")
+end
+
+--- The local calendar fields of an instant, through the device's zone.
+--- @param epoch number Seconds since 1970 (UTC); its fraction is dropped.
+--- @param zone table The device's zone (core.timing.host_zone).
+--- @return table fields { year, month, day, hour, min, sec }
+function M.local_fields(epoch, zone)
+	assert(type(epoch) == "number", "an instant needs its epoch")
+	check_zone(zone)
+	return zone.local_fields(math.floor(epoch))
 end
 
 --- Whether a value is a recordable offset.
@@ -113,11 +173,12 @@ end
 --- The offset of a UTC timestamp's instant on this device: what a writer
 --- stores beside a row whose `ts` is already UTC (Linux).
 --- @param ts string UTC "YYYY-MM-DD HH:MM:SS[.fff]".
+--- @param zone table The device's zone (core.timing.host_zone).
 --- @return integer offset
-function M.offset_of_utc(ts)
+function M.offset_of_utc(ts, zone)
 	local fields = split(ts)
 	assert(fields, "not a metrics timestamp: " .. tostring(ts))
-	return M.offset_at(utc_epoch(fields))
+	return M.offset_at(utc_epoch(fields), zone)
 end
 
 --- A local timestamp as its UTC instant and the offset in force then: what a
@@ -125,14 +186,15 @@ end
 --- of a daylight-saving fall-back the local reading is ambiguous and the
 --- system's choice is kept.
 --- @param ts string Local "YYYY-MM-DD HH:MM:SS[.fff]".
+--- @param zone table The device's zone (core.timing.host_zone).
 --- @return string utc_ts, integer offset
-function M.from_local(ts)
+function M.from_local(ts, zone)
 	local fields = split(ts)
 	assert(fields, "not a metrics timestamp: " .. tostring(ts))
-	local epoch = os.time({ year = fields.year, month = fields.month, day = fields.day,
-		hour = fields.hour, min = fields.min, sec = fields.sec })
+	check_zone(zone)
+	local epoch = zone.local_epoch(fields)
 	assert(type(epoch) == "number", "the local timestamp has no instant: " .. ts)
-	return format(epoch, fields.fraction), M.offset_at(epoch)
+	return format(epoch, fields.fraction), M.offset_at(epoch, zone)
 end
 
 --- The local time a row's user lived, as "YYYY-MM-DD HH:MM:SS[.fff]": its UTC

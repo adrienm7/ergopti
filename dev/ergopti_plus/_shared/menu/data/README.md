@@ -45,12 +45,14 @@ refuses it. `platforms = ["ahk", "hs", "linux"]` restricts a row; with
 
 A category's enable row declares `submenu_off_reason_key`: while it reads off,
 the renderers grey every other row of the menu with that reason, except a
-`command` declaring `readable_when_off`, which only reads data.
+`command` declaring `readable_when_off`, which only reads data, and a `group`
+or `command` declaring `independent_of_category`, whose feature does not
+depend on that switch (the anti-sleep submenu under Shortcuts).
 
 What a feature behind a row needs outside the driver (Karabiner on macOS, evdev
 and uinput on Linux, WebView2 on Windows, Ollama…) is the `requires` field of
 its `manifest.toml` entry, not a menu attribute; the generated
-`docs/design/feature-requirements.md` shows it per OS.
+`apps/ergoptia/docs/design/feature-requirements.md` shows it per OS.
 
 ## Editing rules
 

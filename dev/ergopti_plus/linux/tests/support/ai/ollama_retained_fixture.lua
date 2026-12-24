@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/support/ai/ollama_retained_fixture.lua
+--- apps/ergoptia/src/linux/tests/support/ai/ollama_retained_fixture.lua
 --- Independent controlled receipts for the actual retained installer branch.
 --- No fake child closure is claimed as native/kernel qualification.
 local Installer = require("ai.engine.ollama.archive_installer")

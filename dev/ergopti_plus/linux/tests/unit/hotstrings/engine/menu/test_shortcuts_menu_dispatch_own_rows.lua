@@ -92,7 +92,7 @@ helpers.describe("shortcuts menu: this driver's own rows", function()
 			return { { i18n = "menu.shortcuts.wrap_symbols_title", pairs = { standard, lower } } }
 		end
 		local rows = shortcuts_menu({ shortcuts = shortcuts })
-		local wrap = assert(find_row(rows, require("core.i18n.engine.i18n").get("menu.shortcuts.wrap_symbols")))
+		local wrap = assert(find_row_prefix(rows, require("core.i18n.engine.i18n").get("menu.shortcuts.wrap_symbols") .. " ("))
 		local titles = {}
 		for _, row in ipairs(wrap_pair_rows(wrap.menu)) do titles[#titles + 1] = row.title end
 		helpers.assert_eq(titles, { standard.left .. " \226\128\166 " .. standard.right,
@@ -101,7 +101,7 @@ helpers.describe("shortcuts menu: this driver's own rows", function()
 
 	helpers.it("orders the wrapping pairs, so a rebuild does not shuffle them", function()
 		local function titles()
-			local wrap = assert(find_row(shortcuts_menu(), require("core.i18n.engine.i18n").get("menu.shortcuts.wrap_symbols")))
+			local wrap = assert(find_row_prefix(shortcuts_menu(), require("core.i18n.engine.i18n").get("menu.shortcuts.wrap_symbols") .. " ("))
 			local out = {}
 			for _, row in ipairs(wrap_pair_rows(wrap.menu)) do out[#out + 1] = row.title end
 			return out
@@ -112,13 +112,72 @@ helpers.describe("shortcuts menu: this driver's own rows", function()
 		helpers.assert_eq(titles(), titles())
 	end)
 
+	-- « Symboles encadrants (n) » (maintainer, 2026-12-21): the title counts the
+	-- symbols that wrap now, the catalogue pairs switched on plus the ones added.
+	helpers.it("counts the enabled and user-added wrap symbols in its title (wrap-symbol-count)", function()
+		local i18n = require("core.i18n.engine.i18n")
+		local log = {}
+		local shortcuts = fake_shortcuts(log)
+		local function title()
+			local wrap = assert(find_row_prefix(shortcuts_menu({ shortcuts = shortcuts }), i18n.get("menu.shortcuts.wrap_symbols") .. " ("))
+			return wrap.title
+		end
+		local WrapPair = require("keyboard.engine.wrap_pair")
+		local enabled = 0
+		for _, pair in ipairs(shortcuts.get_wrap_pair_list()) do
+			if WrapPair.is_enabled(pair, {}) then enabled = enabled + 1 end
+		end
+		helpers.assert_true(enabled > 0, "the fixture catalogue enables a pair by default")
+		helpers.assert_eq(title(), i18n.get("menu.shortcuts.wrap_symbols") .. " (" .. enabled .. ")")
+		log.wrap_states = {}
+		WrapPair.set_enabled(log.wrap_states, { left = "(", right = ")" }, false)
+		helpers.assert_eq(title(), i18n.get("menu.shortcuts.wrap_symbols") .. " (" .. (enabled - 1) .. ")",
+			"a pair switched off leaves the count")
+		log.wrap_custom = { { left = "§", right = "§" } }
+		helpers.assert_eq(title(), i18n.get("menu.shortcuts.wrap_symbols") .. " (" .. enabled .. ")",
+			"a user-added symbol is counted")
+	end)
+
+	-- OK used to be clickable with any text (wrap-symbol-two-chars-2026-12-20):
+	-- the dialog now keeps it insensitive, and the answer is checked again.
+	helpers.it("never adds two characters and gates both dialogs on one character (wrap-symbol-two-chars-2026-12-20)", function()
+		local log = {}
+		local shortcuts = fake_shortcuts(log)
+		local i18n = require("core.i18n.engine.i18n")
+		local add = assert(find_row(assert(find_row_prefix(shortcuts_menu({ shortcuts = shortcuts }),
+			i18n.get("menu.shortcuts.wrap_symbols") .. " (")).menu, i18n.get("menu.shortcuts.wrap_symbols_add_custom")))
+		local TextPrompt = require("core.ui.ui.text_prompt")
+		local Modal = require("core.ui.ui.modal")
+		local original_async, original_run = TextPrompt.ask_async, Modal.run
+		local answers, rules, refusals = { "ab", nil, "(", "))", nil }, {}, 0
+		local asked = 0
+		TextPrompt.ask_async = function(_, _, _, _, _, on_answer, accept)
+			asked = asked + 1
+			rules[#rules + 1] = accept
+			on_answer(answers[asked])
+			return true
+		end
+		-- The refusal message is a native dialog: counted, never opened.
+		Modal.run = function() refusals = refusals + 1; return true end
+		local ok, detail = pcall(function()
+			add.fn()
+			add.fn()
+		end)
+		TextPrompt.ask_async, Modal.run = original_async, original_run
+		assert(ok, detail)
+		helpers.assert_eq(log.wrap_custom, nil, "two characters never reach the add path")
+		helpers.assert_eq(refusals, 2, "each refused answer is reported")
+		helpers.assert_eq(rules, { "symbol", "symbol", "symbol", "symbol-or-empty", "symbol-or-empty" },
+			"the opening dialog needs one character, the closing one also accepts nothing")
+	end)
+
 	helpers.it("switches a pair off, adds and deletes one, as Windows and macOS do", function()
 		local log = {}
 		local shortcuts = fake_shortcuts(log)
 		local redraws = 0
 		local function wrap()
-			return assert(find_row(shortcuts_menu({ shortcuts = shortcuts, on_menu_changed = function() redraws = redraws + 1 end }),
-				require("core.i18n.engine.i18n").get("menu.shortcuts.wrap_symbols"))).menu
+			return assert(find_row_prefix(shortcuts_menu({ shortcuts = shortcuts, on_menu_changed = function() redraws = redraws + 1 end }),
+				require("core.i18n.engine.i18n").get("menu.shortcuts.wrap_symbols") .. " (")).menu
 		end
 		local pair = wrap_pair_rows(wrap())[1]
 		helpers.assert_eq(pair.checked, true)
@@ -140,7 +199,20 @@ helpers.describe("shortcuts menu: this driver's own rows", function()
 		TextPrompt.ask, TextPrompt.ask_async = original, original_async
 		assert(ok, detail)
 		helpers.assert_eq(log.wrap_custom, { { left = "§", right = "§" } }, "an empty closing symbol is symmetric")
-		local custom = assert(find_row(wrap(), "§ (" .. i18n.get("menu.shortcuts.wrap_symbols_custom_label") .. ")"))
+		-- A custom row shows just its symbol, under the custom section title, and
+		-- the add row follows it with no separator.
+		local rows = wrap()
+		local custom = assert(find_row(rows, "§"))
+		helpers.assert_eq(custom.checked, true)
+		local header = require("menu.engine.labels").decorate_section(i18n.get("menu.shortcuts.wrap_symbols_custom_header"))
+		for index, row in ipairs(rows) do
+			if row == custom then
+				helpers.assert_eq(rows[index - 1].title, header, "the custom rows sit under their section title")
+				helpers.assert_eq(rows[index + 1].title, i18n.get("menu.shortcuts.wrap_symbols_add_custom"),
+					"the add row follows the custom rows directly")
+				helpers.assert_eq(rows[index - 2].title, "-", "a separator still parts the catalogue from the section")
+			end
+		end
 		assert(find_row(custom.menu, i18n.get("button.delete"))).fn()
 		helpers.assert_eq(log.wrap_custom, {})
 		assert(find_row(wrap(), i18n.get("common.restore_recommended"))).fn()
@@ -670,16 +742,16 @@ helpers.describe("declared Shortcut wrap presentation source", function()
 		local renderer = require("menu.engine.manifest_menu")
 		local root = renderer.get_root()
 		local original = root.shortcut_wrap_frame
-		local label = require("core.i18n.engine.i18n").get("menu.shortcuts.wrap_symbols")
+		local label = require("core.i18n.engine.i18n").get("menu.shortcuts.wrap_symbols") .. " ("
 		local log = {}
 		local ok, detail = xpcall(function()
-			local current = assert(find_row(shortcuts_menu({ shortcuts = fake_shortcuts(log) }), label))
+			local current = assert(find_row_prefix(shortcuts_menu({ shortcuts = fake_shortcuts(log) }), label))
 			helpers.assert_eq(#wrap_pair_rows(current.menu), 2, "the actual source returns each catalogue pair once")
 			root.shortcut_wrap_frame = nil
-			helpers.assert_nil(find_row(shortcuts_menu({ shortcuts = fake_shortcuts(log) }), label), "no undeclared parent is fabricated")
+			helpers.assert_nil(find_row_prefix(shortcuts_menu({ shortcuts = fake_shortcuts(log) }), label), "no undeclared parent is fabricated")
 			helpers.assert_nil(log.wrapped, "presentation withdrawal never invokes a native selection action")
 			root.shortcut_wrap_frame = original
-			local repaired = assert(find_row(shortcuts_menu({ shortcuts = fake_shortcuts(log) }), label))
+			local repaired = assert(find_row_prefix(shortcuts_menu({ shortcuts = fake_shortcuts(log) }), label))
 			wrap_pair_rows(repaired.menu)[1].fn()
 			helpers.assert_eq(log.wrap_states["("], false)
 		end, debug.traceback)
@@ -744,7 +816,8 @@ helpers.describe("Shortcut frame genuine translated hierarchy", function()
 					return shortcuts_menu({ shortcuts = shortcuts, on_menu_changed = function() redraws = redraws + 1 end })
 				end
 				local cold = assert(build())
-				local parent = assert(find_row(cold, expected.lua_wrap))
+				-- « Symboles encadrants (n) »: the frozen caption, then its count.
+				local parent = assert(find_row_prefix(cold, expected.lua_wrap .. " ("))
 				local live = assert(find_row(cold, expected.linux_wrap_feature))
 				local pairs_rows = wrap_pair_rows(parent.menu)
 				helpers.assert_eq(#pairs_rows, 2)
@@ -757,7 +830,7 @@ helpers.describe("Shortcut frame genuine translated hierarchy", function()
 				helpers.assert_eq(redraws, 1)
 				local warm = assert(build())
 				helpers.assert_eq(assert(find_row(warm, expected.linux_wrap_feature)).checked, true)
-				helpers.assert_eq(#wrap_pair_rows(assert(find_row(warm, expected.lua_wrap)).menu), 2)
+				helpers.assert_eq(#wrap_pair_rows(assert(find_row_prefix(warm, expected.lua_wrap .. " (")).menu), 2)
 				helpers.assert_eq(writes + redraws, 2, "a warm rebuild retains state without repeating the setter")
 			end)
 		end)

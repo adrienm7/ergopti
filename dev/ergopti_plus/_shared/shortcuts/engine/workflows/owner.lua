@@ -135,7 +135,8 @@ function M.new(ports)
 		if refusal then
 			Logger.error(LOG, "workflows.json is invalid (%s at %s): workflow %s not run.", refusal.reason,
 				tostring(refusal.path), tostring(id))
-			tell("workflows.notice.file_invalid", { refusal.reason, refusal.path == "" and "/" or refusal.path })
+			tell("workflows.notice.file_invalid", { ports.translate("workflows.refusal." .. tostring(refusal.reason)),
+				refusal.path == "" and "/" or refusal.path })
 			return false
 		end
 		if not workflow then
@@ -201,7 +202,8 @@ function M.new(ports)
 	function owner.choices()
 		local choices, refusal = store.choices()
 		if not choices then
-			tell("workflows.notice.file_invalid", { refusal.reason, refusal.path == "" and "/" or refusal.path })
+			tell("workflows.notice.file_invalid", { ports.translate("workflows.refusal." .. tostring(refusal.reason)),
+				refusal.path == "" and "/" or refusal.path })
 			return nil
 		end
 		return choices

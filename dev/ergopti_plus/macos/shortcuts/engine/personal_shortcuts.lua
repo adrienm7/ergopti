@@ -61,7 +61,15 @@ local TEMPLATE = [[
 --- Add your own hs.hotkey.bind / hs.urlevent / hs.application bindings
 --- below. Any error here is logged in the Hammerspoon console — the
 --- driver will keep booting even if your file does not parse.
+---
+--- Toggle-gated parts: register a part with a name and a description, then
+--- run it only while personal.enabled(name) is true. Each registered part
+--- appears as a switch in the menu under « Raccourcis » → « Raccourcis
+--- personnels », saved in config.toml, as on Windows and Linux. Every
+--- personal part starts off: tick it there to run it.
 --- ==============================================================================
+
+-- local personal = require("shortcuts.engine.personal_features")
 
 
 
@@ -69,8 +77,9 @@ local TEMPLATE = [[
 -- ===== Example: ⌥⌘H opens Hammerspoon's console =====
 -- ====================================================
 
+-- personal.register("open_console", "Open the Hammerspoon console with ⌥⌘H")
 -- hs.hotkey.bind({ "alt", "cmd" }, "H", function()
--- 	hs.openConsole()
+-- 	if personal.enabled("open_console") then hs.openConsole() end
 -- end)
 ]]
 
@@ -174,7 +183,7 @@ function M.open()
 	local scheduled = DeferredWork.after(0, function()
 		local call_ok, _, launched, _, exit_code = pcall(
 			hs.execute,
-			"open " .. text_utils.shell_quote(path)
+			"/usr/bin/open " .. text_utils.shell_quote(path)
 		)
 		if not call_ok or launched ~= true then
 			Logger.error(LOG, "Personal shortcuts editor launch failed (exit type: %s).",

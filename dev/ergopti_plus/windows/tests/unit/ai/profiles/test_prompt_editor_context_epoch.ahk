@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/profiles/test_prompt_editor_context_epoch.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/profiles/test_prompt_editor_context_epoch.ahk
 
 ; ==============================================================================
 ; MODULE: Prompt Editor Context Epoch Regression Tests

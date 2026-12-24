@@ -31,9 +31,6 @@
 ; ===============================================================
 ; ===============================================================
 
-_HCA_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
 _HCA_UsesAtomicWrite() {
 	; Real public cold Ensure, original stage factory, native prefix write and

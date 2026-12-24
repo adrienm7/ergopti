@@ -51,13 +51,14 @@ _US64_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-owned-uia-native64", Mode], _US64_Completed.Bind(State))
 		AssertTrue(Handle.start(), "The owned native selection subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed64(Started) < 10000 {
+		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
 		_TestPrint("# uia-selection-native64 " . Mode . " stdout=" . State.Output . " stderr=" . State.ErrorText)
 		AssertEqual(1, State.Calls)
-		AssertEqual(0, State.Code, "The native selection age subject must satisfy its business oracle.")
+		AssertEqual(0, State.Code, "The native selection age subject must satisfy its business oracle: "
+			. State.Output . State.ErrorText)
 		AssertEqual("", State.ErrorText)
 		AssertContains(State.Output, "PASS uia-selection-native64 " . Mode)
 	} catch as Err {

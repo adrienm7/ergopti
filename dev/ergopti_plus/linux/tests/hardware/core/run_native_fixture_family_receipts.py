@@ -23,7 +23,7 @@ from native_fixture_family import Family
 
 DRIVER = Path(__file__).resolve().parents[3]
 SUPERVISOR = Path(__file__).with_name("native_fixture_family.py")
-WRAPPER = DRIVER.parents[2] / "tools/test/run-linux-window-switch-receipts.cjs"
+WRAPPER = DRIVER.parents[3] / "tools/test/run-linux-window-switch-receipts.cjs"
 
 
 def policy_controls():

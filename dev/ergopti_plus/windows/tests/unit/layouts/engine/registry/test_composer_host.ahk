@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Layout Composer Host Tests (Windows)
 ; DESCRIPTION:
-; The composed layout (docs/design/layout-composer.md) is installed under the reserved
+; The composed layout (packages/layout/editor/docs/layout-composer.md) is installed under the reserved
 ; id `composed` and emulated like any registry layout. These tests replay the
 ; shared composer corpus (_shared/tests/corpus/layouts/composer) through the
 ; real emulation, pin that registry layouts still type every chord from their
@@ -371,7 +371,7 @@ _LCH_RefreshRefusal(Selected, Use := false) {
 			return false
 		}
 		Options := Map("local_dir", Deps["local_dir"], "selected", Deps["selected"],
-			"packs", () => [], "reload", RefuseReload)
+			"packs", () => [], "scan", () => [], "reload", RefuseReload)
 		Deps["after"] := (LayoutId, Action, Completed) => _LayMgrWeb_After(LayoutId, Action, Completed, Options)
 		AssertTrue(LayoutComposer_Handle("composer_save",
 			Map("declaration", _LCH_Declaration(), "keylayout", _LCH_Text(), "use", Use), Deps))

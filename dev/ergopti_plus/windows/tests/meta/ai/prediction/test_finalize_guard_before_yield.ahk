@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/ai/prediction/test_finalize_guard_before_yield.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/ai/prediction/test_finalize_guard_before_yield.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — the staleness guard must sit BELOW the yielding work

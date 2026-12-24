@@ -40,7 +40,7 @@ _TWFR_Harness(Files, Overrides := 0) {
 	World := { Calls: [], Notices: [], Timers: [], Files: Files }
 	Effects := Map()
 	for Name in ["send_shortcut", "type_text", "open", "focus_app", "clipboard_set", "mouse_move", "mouse_click",
-			"run_action", "notify"]
+			"run_action", "menu_command", "notify"]
 		Effects[Name] := _TWFR_Record(World, Name)
 	Effects["clipboard_get"] := (Done) => (World.Calls.Push(Map("name", "clipboard_get", "args", [])), Done.Call(true, "clip"))
 	Effects["after"] := _TWFR_After.Bind(World)
@@ -122,8 +122,12 @@ _TWFR_MissingAndInvalidAreTold() {
 	AssertContains(H.World.Notices[1], "<workflows.notice.missing>gone", "a missing workflow is told")
 	H.World.Files["C:\cfg\workflows.json"] := '{"schema_version":1,"workflows":[{"id":"a"}]}'
 	AssertFalse(H.Owner.RunAction(Map("id", "a")), "an invalid file runs nothing")
-	AssertContains(H.World.Notices[2], "<workflows.notice.file_invalid>missing_field|/workflows/0/name",
-		"an invalid file is told with its reason and pointer")
+	; The refusal code reaches the user in their language, never as the code
+	; itself (workflow-refusal-localized-2026-12-16).
+	AssertContains(H.World.Notices[2], "<workflows.notice.file_invalid><workflows.refusal.missing_field>",
+		"an invalid file is told with its translated reason")
+	AssertContains(H.World.Notices[2], "|/workflows/0/name", "an invalid file is told with its pointer")
+	AssertFalse(InStr(H.World.Notices[2], ">missing_field|"), "the raw refusal code is not shown")
 	AssertFalse(H.Owner.RunAction(0), "a binding with no value runs nothing")
 	AssertEqual(0, H.Owner.Choices(), "an invalid file offers no choice")
 }
@@ -138,6 +142,25 @@ _TWFR_FailureNamesItsStep() {
 		"a failure names the workflow, the readable step path, its kind and the reason, once each")
 }
 Test("workflows: a failing step names the step, its kind and the reason (workflow-runner)", _TWFR_FailureNamesItsStep)
+
+_TWFR_MenuCommandStep() {
+	Refused := (Reference, Done) => (InStr(Reference, "open_logs") ? Done.Call(false) : Done.Call(true))
+	H := _TWFR_Harness(_TWFR_File('[{"kind":"menu_command","item":"hotstrings_menu/hotstrings_toggle","switch":"off"},'
+		. '{"kind":"menu_command","item":"configuration_menu/reading_spacing","value":"wide"},'
+		. '{"kind":"menu_command","item":"debug_menu/open_logs"},{"kind":"notify","text":"never"}]'))
+	H.Owner.RunAction(Map("id", "wf_1"))
+	AssertEqual("menu_command,menu_command,menu_command,notify", _TWFR_Names(H.World))
+	AssertEqual("hotstrings_menu/hotstrings_toggle:off", H.World.Calls[1]["args"][1], "a switch row carries its mode")
+	AssertEqual("configuration_menu/reading_spacing=wide", H.World.Calls[2]["args"][1], "a choice row its value")
+	AssertEqual("debug_menu/open_logs", H.World.Calls[3]["args"][1], "a command row neither")
+	H := _TWFR_Harness(_TWFR_File('[{"kind":"menu_command","item":"debug_menu/open_logs"},'
+		. '{"kind":"notify","text":"never"}]'), Map("menu_command", Refused))
+	H.Owner.RunAction(Map("id", "wf_1"))
+	AssertContains(H.World.Notices[1], "<workflows.reason.menu_item_refused>", "a refused row stops the run, named")
+	AssertEqual("", _TWFR_Names(H.World), "no later step runs")
+}
+Test("workflows: a menu command step runs its tray row and a refusal stops the run (workflow-runner)",
+	_TWFR_MenuCommandStep)
 
 _TWFR_ScreenStepIsNamed() {
 	H := _TWFR_Harness(_TWFR_File('[{"kind":"ocr","mode":"full","into":"t"}]'))

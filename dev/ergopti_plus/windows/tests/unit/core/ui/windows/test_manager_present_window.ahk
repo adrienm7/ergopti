@@ -350,7 +350,7 @@ _WMPW_TitlePolicyChild(Executable, Args) {
 	try {
 		AssertTrue(Handle.start(), "the private title-policy child must start")
 		Started := A_TickCount
-		while !Receipt.Calls && TickElapsed(Started) < 15000 {
+		while !Receipt.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -400,7 +400,7 @@ _WMPW_GeneratedTitlePoliciesExecuteNatively() {
 		AssertEqual("5", _WMPW_TitlePolicyChild("node.exe", [Bootstrap, Root, Generator]),
 			"the actual generator must emit every private policy")
 		for Index, Spec in Cases {
-			Artifact := Root . "\" . Index . "\static\ergopti_plus\windows\_generated\window_titles.ahk"
+			Artifact := Root . "\" . Index . "\apps\ergoptia\src\windows\_generated\window_titles.ahk"
 			AssertTrue(FileExist(Artifact), "the actual generator owns the AHK artifact")
 			Harness := Root . "\policy_" . Index . ".ahk"
 			FileAppend("#Requires AutoHotkey v2.0`n#SingleInstance Off`n#Warn All, StdOut`n"

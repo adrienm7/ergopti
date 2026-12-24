@@ -11,6 +11,8 @@
 --- record what it pushes, opens and closes.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 local ManagerBridge = require("layouts.engine.manager_bridge")
 
@@ -325,7 +327,7 @@ helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 		local order = Json.decode(assert(io.open(Paths.shared("core/i18n/data/locale_order.json"), "rb")):read("*a")).order
 		helpers.assert_eq(#order, 21)
 		for _, code in ipairs(order) do
-			local strings = Json.decode(assert(io.open(Paths.shared("core/i18n/data/locales/" .. code .. ".json"), "rb")):read("*a"))
+			local strings = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(assert(io.open(Paths.shared("core/i18n/data/locales/" .. code .. ".json"), "rb")):read("*a")))
 			helpers.assert_eq(WindowTitles.compose(strings[key]), "Ergopti Lab", code .. ": the whole title is the product name")
 		end
 		helpers.assert_eq(WindowTitles.compose("Paths"), "Ergoptia — Paths", "every other window keeps the brand")
@@ -434,13 +436,13 @@ helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 			local Snapshot = require("metrics.engine.studio_snapshot")
 			local StudioNgrams = require("metrics.engine.view.studio_ngrams")
 			local ports = Snapshot.ports()
-			local path = StudioNgrams.snapshot_path("/Users/u/Library/Caches/Ergopti/dev/db.sqlite")
-			helpers.assert_eq(path, "/Users/u/Library/Caches/Ergopti/dev/" .. StudioNgrams.SNAPSHOT.file,
+			local path = StudioNgrams.snapshot_path("/Users/u/Library/Caches/" .. APP_FOLDER .. "/dev/db.sqlite")
+			helpers.assert_eq(path, "/Users/u/Library/Caches/" .. APP_FOLDER .. "/dev/" .. StudioNgrams.SNAPSHOT.file,
 				"the saved read sits beside db.sqlite")
 			helpers.assert_eq(select(2, ports.read(path)), "absent")
 			helpers.assert_true(ports.write(path, "x"))
 			helpers.assert_eq({ ports.read(path) }, { "x", "ok" })
-			helpers.assert_true(Snapshot.retire("/Users/u/Library/Caches/Ergopti/dev/db.sqlite"))
+			helpers.assert_true(Snapshot.retire("/Users/u/Library/Caches/" .. APP_FOLDER .. "/dev/db.sqlite"))
 			helpers.assert_eq(deleted, { path })
 			helpers.assert_true(Snapshot.retire(nil), "no store, nothing saved")
 		end)

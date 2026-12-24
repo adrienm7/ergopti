@@ -4,34 +4,15 @@
 --- MODULE: Test Module Isolation
 --- DESCRIPTION:
 --- Removes every cached production module whose source resolves inside either
---- the Hammerspoon driver or the shared Lua tree before the next test file.
---- Namespace strings are deliberately not enumerated: a new shared sibling must
---- inherit the same isolation automatically.
+--- the Hammerspoon driver or the shared Lua tree before the next test file
+--- (_shared/tests/lua/core_lifecycle/module_isolation.lua), and gives it a fresh hs stub.
 --- ==============================================================================
 
 local M = {}
 
-local function normalize(path)
-	if type(path) ~= "string" then return nil end
-	return path:gsub("\\", "/"):gsub("/+$", "")
-end
+local Isolation = require("tests.lua.core_lifecycle.module_isolation")
 
-local function is_within(path, root)
-	path = normalize(path)
-	root = normalize(root)
-	if not path or not root or root == "" then return false end
-	return path == root or path:sub(1, #root + 1) == root .. "/"
-end
-
-local function resolves_inside_project(module_name, driver_root, shared_lua)
-	if module_name:match("^tests?%.") then return false end
-	if type(package.searchpath) ~= "function" then
-		error("package.searchpath is required for cross-file test isolation", 2)
-	end
-	local source_path = package.searchpath(module_name, package.path)
-	return source_path ~= nil
-		and (is_within(source_path, driver_root) or is_within(source_path, shared_lua))
-end
+M.capture_test_library = Isolation.capture_test_library
 
 --- Cold-starts every production module for the next test file.
 --- The bare shared logger core retains its process-lifetime identity, but its
@@ -39,23 +20,9 @@ end
 --- @param driver_root string Absolute Hammerspoon driver root.
 --- @param shared_lua string Absolute shared Lua root.
 function M.purge(driver_root, shared_lua)
-	if type(driver_root) ~= "string" or driver_root == "" then
-		error("driver_root must be a non-empty string", 2)
+	for _, key in ipairs(Isolation.production_modules(driver_root, shared_lua)) do
+		if key ~= "core.logger.engine" then package.loaded[key] = nil end
 	end
-	if type(shared_lua) ~= "string" or shared_lua == "" then
-		error("shared_lua must be a non-empty string", 2)
-	end
-
-	local purge_keys = {}
-	for key in pairs(package.loaded) do
-		if type(key) == "string"
-			and key ~= "core.logger.engine"
-			and resolves_inside_project(key, driver_root, shared_lua)
-		then
-			purge_keys[#purge_keys + 1] = key
-		end
-	end
-	for _, key in ipairs(purge_keys) do package.loaded[key] = nil end
 
 	package.loaded["hs"] = nil
 	package.loaded["tests.stubs.hs"] = nil

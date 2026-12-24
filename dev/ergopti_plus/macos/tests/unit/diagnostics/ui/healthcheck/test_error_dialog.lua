@@ -95,6 +95,8 @@ local function load_dialog(controls)
 	}
 	package.loaded["menu.engine.manifest_reader"] = {
 		default_for = function(path) return path == "script.show_error_dialog" and true or nil end,
+		-- The Dock icon follows this window too, and reads its own setting: off.
+		find_entry_by_path = function() return { type = "boolean", default = false } end,
 	}
 	package.loaded["core.ui.ui.builder"] = {
 		build_injected_html = function() return "<html></html>" end,
@@ -442,7 +444,7 @@ helpers.describe("error window (macOS): page and actions (error-dialog-macos)", 
 		helpers.assert_eq(init.module, "keystats")
 		helpers.assert_eq(init.message, "Flush failed: ~/notes.txt", "the message must be redacted")
 		helpers.assert_eq(init.log_path, "~/" .. AppDirs.macos.relative .. "/Ergoptia_errors_2026-09-24.log")
-		helpers.assert_true(init.text:find("# ErgoptiPlus diagnostics", 1, true) ~= nil, "the report must be sent")
+		helpers.assert_true(init.text:find("# Ergoptia diagnostics", 1, true) ~= nil, "the report must be sent")
 		-- A report copied from the window said "configuration: pending"
 		helpers.assert_true(type(context.run_opts) == "table" and context.run_opts.complete_local == true,
 			"the window's snapshot collects the configuration")
@@ -470,7 +472,7 @@ helpers.describe("error window (macOS): page and actions (error-dialog-macos)", 
 		helpers.assert_eq(report.fields.title, nil, "a shared title never contains free error text")
 		-- The report owner derives the attachment name from its retained snapshot.
 		helpers.assert_eq(report.name, nil, "a report names no file to save")
-		helpers.assert_true(report.fields.diagnostics:find("# ErgoptiPlus diagnostics", 1, true) == 1,
+		helpers.assert_true(report.fields.diagnostics:find("# Ergoptia diagnostics", 1, true) == 1,
 			"the report field is the compact report built from the same snapshot")
 		helpers.assert_true(report.fields.diagnostics:find("Flush failed: disk full", 1, true) == nil, "the compact report excludes free error text")
 		helpers.assert_true(report.fields.diagnostics:find("```json", 1, true) == nil, "the compact report has no JSON block")
@@ -523,7 +525,7 @@ helpers.describe("error window sharing uses the real report sink", function()
 		helpers.assert_type(context.saved, "table", "the issue owns a complete local attachment")
 		helpers.assert_eq(context.saved.text, context.copied)
 		helpers.assert_eq(context.revealed, context.saved.dir .. "/" .. context.saved.name)
-		helpers.assert_contains(context.saved.text, "# ErgoptiPlus diagnostics")
+		helpers.assert_contains(context.saved.text, "# Ergoptia diagnostics")
 		local refusing, refusal = load_dialog({ real_report = true, copy = false })
 		helpers.assert_eq(completed_report(refusing, { kind = "error", module = "synthetic", message = "CANARY", time = "local" }), false)
 		helpers.assert_nil(refusal.opened, "clipboard refusal must prevent the browser")

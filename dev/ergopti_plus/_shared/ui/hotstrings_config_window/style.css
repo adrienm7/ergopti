@@ -22,13 +22,7 @@
 	--sub: var(--theme-sub);
 	--accent: var(--theme-accent);
 	--danger: var(--theme-danger);
-	--override: rgba(0, 122, 255, 0.12);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--override: rgba(10, 132, 255, 0.18);
-	}
+	--override: var(--theme-accent-soft);
 }
 
 html,
@@ -49,42 +43,42 @@ body {
 	display: flex;
 	flex-direction: column;
 	font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1.4;
 }
 
 .topbar {
 	align-items: flex-start;
-	border-bottom: 1px solid var(--border);
+	border-bottom: 0.0625rem solid var(--border);
 	display: flex;
 	/* The buttons go under the title in a narrow window (WCAG 1.4.10). */
 	flex-wrap: wrap;
-	gap: 16px;
+	gap: 1rem;
 	justify-content: space-between;
-	padding: 16px 20px;
+	padding: 1rem 1.25rem;
 	-webkit-app-region: drag;
 }
 
 .topbar h1 {
-	font-size: 14px;
+	font-size: 0.875rem;
 	font-weight: 600;
 }
 
 .topbar .hint {
 	color: var(--sub);
-	font-size: 11px;
-	margin-top: 2px;
+	font-size: 0.6875rem;
+	margin-top: 0.125rem;
 }
 
 .topbar .hint code {
 	font-family: 'SF Mono', Menlo, Consolas, monospace;
-	font-size: 10.5px;
+	font-size: 0.65625rem;
 }
 
 .topbar .actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 	list-style: none;
 	-webkit-app-region: no-drag;
 }
@@ -96,59 +90,53 @@ body {
 
 .btn {
 	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
 	color: var(--text);
 	cursor: pointer;
 	font: inherit;
-	padding: 6px 12px;
+	padding: 0.375rem 0.75rem;
 }
 .btn:hover {
 	border-color: var(--accent);
 }
 /* The system reds are too light for text on the window (WCAG 1.4.3). */
 .btn-danger {
-	color: var(--theme-hue-8a1a14);
-}
-
-@media (prefers-color-scheme: dark) {
-	.btn-danger {
-		color: var(--theme-hue-ffc4bf);
-	}
+	color: var(--scale-red-ink);
 }
 
 .group-bar {
 	align-items: center;
 	background: var(--surface-2);
-	border-bottom: 1px solid var(--border);
+	border-bottom: 0.0625rem solid var(--border);
 	display: flex;
 	/* The label goes above the list in a narrow window (WCAG 1.4.10). */
 	flex-wrap: wrap;
-	gap: 8px;
-	padding: 8px 20px;
+	gap: 0.5rem;
+	padding: 0.5rem 1.25rem;
 }
 
 .group-bar label {
 	color: var(--sub);
-	font-size: 12px;
+	font-size: 0.75rem;
 	white-space: nowrap;
 }
 
 .group-bar select {
 	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
 	color: var(--text);
 	cursor: pointer;
 	font: inherit;
-	font-size: 12px;
-	padding: 4px 8px;
+	font-size: 0.75rem;
+	padding: 0.25rem 0.5rem;
 }
 
 main {
 	flex: 1;
 	overflow-y: auto;
-	padding: 12px 20px 24px;
+	padding: 0.75rem 1.25rem 1.5rem;
 }
 
 /* ============================================================ */
@@ -157,23 +145,23 @@ main {
 
 .cat {
 	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	margin-bottom: 12px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.5rem;
+	margin-bottom: 0.75rem;
 	overflow: hidden;
 }
 
 .cat-head {
 	align-items: center;
 	display: grid;
-	gap: 10px;
+	gap: 0.625rem;
 	grid-template-columns: 1fr auto;
-	padding: 10px 14px;
+	padding: 0.625rem 0.875rem;
 }
 
 .cat-title {
 	cursor: pointer;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 600;
 }
 
@@ -183,11 +171,11 @@ main {
 	background: transparent;
 	border: 0;
 	color: inherit;
-	column-gap: 10px;
+	column-gap: 0.625rem;
 	cursor: pointer;
 	display: grid;
 	font: inherit;
-	grid-template-columns: 24px 1fr;
+	grid-template-columns: 1.5rem 1fr;
 	padding: 0;
 	text-align: start;
 	width: 100%;
@@ -197,7 +185,7 @@ main {
 	color: var(--sub);
 	content: '▸';
 	content: '▸' / '';
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-weight: 400;
 	text-align: center;
 	transition: transform 0.15s ease;
@@ -211,19 +199,19 @@ main {
 	display: flex;
 	/* The fields take more rows in a narrow window (WCAG 1.4.10). */
 	flex-wrap: wrap;
-	gap: 16px;
+	gap: 1rem;
 	list-style: none;
 }
 
 .field {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 0.25rem;
 }
 
 .field label {
 	color: var(--sub);
-	font-size: 10.5px;
+	font-size: 0.65625rem;
 	letter-spacing: 0.02em;
 	text-transform: uppercase;
 }
@@ -231,11 +219,11 @@ main {
 .ctrl {
 	align-items: center;
 	background: var(--surface-2);
-	border: 1px solid var(--border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
 	display: flex;
-	gap: 4px;
-	padding: 2px 4px 2px 8px;
+	gap: 0.25rem;
+	padding: 0.125rem 0.25rem 0.125rem 0.5rem;
 }
 
 /* The fields give the 44 px reset button (theme.css) the width it gained, so
@@ -246,16 +234,16 @@ main {
 	border: 0;
 	color: var(--text);
 	font: inherit;
-	padding: 4px 0;
-	width: 68px;
+	padding: 0.25rem 0;
+	width: 4.25rem;
 }
 .ctrl select {
-	width: 108px;
+	width: 6.75rem;
 }
 /* Priority is a small 0-100 integer — a narrow field keeps the four-control row
    (delay / priority / color / tooltip) from overflowing the 720 px panel. */
 .field-priority .ctrl input {
-	width: 48px;
+	width: 3rem;
 }
 .field.overridden .ctrl {
 	background: var(--override);
@@ -263,23 +251,23 @@ main {
 }
 
 .swatch {
-	background: var(--theme-grey-888);
-	border: 1px solid var(--border);
-	border-radius: 4px;
+	background: var(--scale-border);
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.25rem;
 	display: inline-block;
 	flex-shrink: 0;
-	height: 14px;
-	width: 14px;
+	height: 0.875rem;
+	width: 0.875rem;
 }
 
 .reset {
 	background: transparent;
 	border: 0;
-	border-radius: 4px;
+	border-radius: 0.25rem;
 	color: var(--sub);
 	cursor: pointer;
-	font-size: 12px;
-	padding: 2px 6px;
+	font-size: 0.75rem;
+	padding: 0.125rem 0.375rem;
 	visibility: hidden;
 }
 .field.overridden .reset {
@@ -295,7 +283,7 @@ main {
 
 .sections {
 	background: var(--surface-2);
-	border-top: 1px solid var(--border);
+	border-top: 0.0625rem solid var(--border);
 	display: flex;
 	flex-direction: column;
 	list-style: none;
@@ -303,11 +291,11 @@ main {
 
 .sec {
 	align-items: center;
-	border-top: 1px solid var(--border);
+	border-top: 0.0625rem solid var(--border);
 	display: grid;
-	gap: 12px;
+	gap: 0.75rem;
 	grid-template-columns: 1fr auto;
-	padding: 8px 14px 8px 38px;
+	padding: 0.5rem 0.875rem 0.5rem 2.375rem;
 }
 .sec:first-child {
 	border-top: 0;
@@ -315,28 +303,28 @@ main {
 
 .sec-title {
 	color: var(--sub);
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 400;
 }
 
 /* « Mots jamais corrigés »: below the cards, outside the scrolling list. */
 .disabled-entries {
 	background: var(--surface-2);
-	border-top: 1px solid var(--border);
+	border-top: 0.0625rem solid var(--border);
 	max-height: 30vh;
 	overflow-y: auto;
-	padding: 8px 20px 12px;
+	padding: 0.5rem 1.25rem 0.75rem;
 }
 
 .disabled-entries h2 {
-	font-size: 13px;
-	margin: 0 0 6px;
+	font-size: 0.8125rem;
+	margin: 0 0 0.375rem;
 }
 
 .disabled-entries ul {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: 0.375rem;
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -352,7 +340,7 @@ main {
    every size the app opens it at, cannot hold its fixed panes: the document grows with its content and scrolls,
    rather than cutting what passes the window's hidden edge
    (tools/test/browser/app-windows-zoom). */
-@media (max-width: 400px), (max-height: 300px) {
+@media (max-width: 25em), (max-height: 18.75em) {
 	html,
 	body {
 		height: auto;

@@ -26,7 +26,7 @@ import (
 )
 
 // BEGIN GENERATED NATIVE HTTP FAILURE STAGES
-// Generated from static/ergopti_plus/_shared/core/network/data/native_http_failure_stages.json; do not edit this span.
+// Generated from apps/ergoptia/src/_shared/core/network/data/native_http_failure_stages.json; do not edit this span.
 func validNativeFailureStage(stage, reason string) bool {
 	switch stage {
 	case "native_policy_load":

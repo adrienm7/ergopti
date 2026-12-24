@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 import tempfile
 import struct
@@ -55,6 +56,9 @@ with tempfile.TemporaryDirectory(prefix="ergopti-resize-native-") as temp:
     unlimited = subprocess.run(["/usr/bin/convert", *probe, unlimited_out], capture_output=True)
     assert unlimited.returncode == 0, unlimited.stderr
     assert open(unlimited_out, "rb").read().endswith(iend), "the unlimited resize is whole"
+    # The driver names each program by its trusted path when the script runs;
+    # here every one of them is this folder's, or missing.
+    script = re.sub(r"@\{([\w.+-]+)\}", lambda name: bindir + "/" + name[1], script)
     env.update(PATH=bindir, SOURCE_PNG=source, WAYLAND_DISPLAY="")
     out = temp + "/screen.png"
     result = subprocess.run(

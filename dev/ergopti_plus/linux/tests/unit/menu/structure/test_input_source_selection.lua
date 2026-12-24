@@ -40,7 +40,7 @@ local function scenario(options, body)
 	end
 	local ok, detail = xpcall(function()
 		local registry = require("layouts.engine.registry.registry")
-		local file = assert(io.open(helpers.driver_root() .. "/../../layouts/registry/index.json", "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/index.json", "rb"))
 		local catalogue = assert(Json.decode(file:read("*a")))
 		assert(file:close())
 		local installed, names = {}, {}
@@ -65,6 +65,11 @@ local function scenario(options, body)
 		package.loaded["layouts.engine.registry.registry"] = {
 			snapshot = function() return native_snapshot(deps) end,
 			select = function() error("the tray no longer switches through the layout registry", 0) end,
+			-- The emulation picker's saved layout sources (layouts/engine/emulation/saved_port.lua):
+			-- the fixture's folder holds none, and no case here emulates one.
+			saved_sources = function() return {} end,
+			emulate_saved_source = function() error("no case here emulates a saved layout source", 0) end,
+			composer_settings = registry.composer_settings,
 		}
 
 		-- The desktop: the two installed registry layouts are its input sources.

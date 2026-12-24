@@ -14,8 +14,11 @@
 --- the wait out first: an owned archive download, one 64 KiB chunk per file
 --- write acknowledgement, ran at 3 MB/s (two 8 ms waits per chunk). The wait
 --- now polls the loop's backend descriptor too, and a callback that restarts a
---- reader skips the next wait (wake()). The last block counts the waits that
---- timed out over real chains of those events.
+--- reader skips the next wait (wake()). The last block runs real chains of those
+--- events under a wait longer than any stall of the machine: an event that ends
+--- the wait leaves no timeout at all, however late it comes, and one that does
+--- not leaves one for certain. Under the daemon's own 8 ms, a busy machine that
+--- answered later than that looked like a missed wake-up (16 of 40, 2026-12-24).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -27,9 +30,11 @@ local ok_luv, luv = pcall(require, "luv")
 --- @return number ticks, table loop
 local function count_ticks(options, window_ms)
 	local loop = helpers.load_module("core.events.loop")
-	local ticks, started = 0, luv.hrtime()
+	local ticks, started = 0, nil
 	local run_options = { onIdle = function()
 		ticks = ticks + 1
+		-- From the first tick, so a machine that stalls before it still gets a second.
+		started = started or luv.hrtime()
 		if (luv.hrtime() - started) / 1e6 >= window_ms then loop.stop() end
 	end }
 	for key, value in pairs(options or {}) do run_options[key] = value end
@@ -112,11 +117,17 @@ end)
 -- A real libuv chain under the daemon's own wait: a quiet FIFO stands in for the
 -- keyboard, as in test_evdev_reader_wait_any, and the loop's companion joins it.
 if package.config:sub(1, 1) == "/" and pcall(require, "ffi") then
-	--- Runs `step` as a chain of `cycles` libuv events under the real wait and
-	--- counts the waits that timed out instead of ending on the event.
-	--- @param setup function(loop, finish) Starts the chain; calls finish() at its end.
+	-- Longer than a busy machine delays an event, so only a missed one times out.
+	local PATIENT_WAIT_MS = 10000
+
+	--- Runs a chain of libuv events under the real wait and counts the waits that
+	--- timed out instead of ending on the event.
+	--- @param setup function(loop, finish) Starts the chain on the first tick, as a
+	---   callback of the daemon does; calls finish() at its end.
+	--- @param patient boolean Whether each wait lasts PATIENT_WAIT_MS, and the first
+	---   one that times out ends the run, instead of the daemon's own cadence.
 	--- @return integer timeouts, integer wakes
-	local function count_timeouts(setup)
+	local function count_timeouts(setup, patient)
 		local reader = helpers.load_module("platform.input.evdev_reader")
 		local loop = helpers.load_module("core.events.loop")
 		local perf = require("core.logger.engine.perf_counters")
@@ -129,15 +140,22 @@ if package.config:sub(1, 1) == "/" and pcall(require, "ffi") then
 		local quiet_writer = luv.fs_open(keyboard, "w", 438)
 		perf._reset_for_test()
 		local done = false
-		setup(loop, function() done = true end)
-		local started = luv.hrtime()
+		local missed = false
+		local started = nil
 		loop.run({
 			onIdle = function()
+				if not started then
+					started = luv.hrtime()
+					setup(loop, function() done = true end)
+				end
 				-- A ceiling, not a timing assertion: a broken chain cannot hang the suite.
-				if done or (luv.hrtime() - started) / 1e6 > 10000 then loop.stop() end
+				if done or missed or (luv.hrtime() - started) / 1e6 > 60000 then loop.stop() end
 			end,
 			idleWait = function(timeout_ms, companion)
-				return reader.wait_any_readable(timeout_ms, companion and { companion } or nil)
+				local ready, input = reader.wait_any_readable(
+					patient and PATIENT_WAIT_MS or timeout_ms, companion and { companion } or nil)
+				missed = patient and ready == false
+				return ready, input
 			end,
 		})
 		local counts = perf.snapshot().counts
@@ -145,7 +163,7 @@ if package.config:sub(1, 1) == "/" and pcall(require, "ffi") then
 		reader.close(reader.KEYBOARD)
 		reader._reset_backend()
 		os.remove(keyboard)
-		helpers.assert_true(done, "the chain did not finish")
+		helpers.assert_true(done or missed, "the chain did not finish")
 		return counts["loop.idle_timeouts"] or 0, counts["loop.idle_wakes_requested"] or 0
 	end
 
@@ -169,19 +187,17 @@ if package.config:sub(1, 1) == "/" and pcall(require, "ffi") then
 		end)
 
 		helpers.it("ends the wait on a thread-pool completion instead of timing it out", function()
-			local cycles = 40
 			local timeouts = count_timeouts(function(_, finish)
-				local left = cycles
+				local left = 40
 				local function next_stat()
 					left = left - 1
 					if left < 0 then finish(); return end
 					luv.fs_stat("/", next_stat)
 				end
 				next_stat()
-			end)
-			-- Before the companion every completion waited out the 8 ms wait: one
-			-- timeout per cycle. A few may still come from scheduling noise.
-			helpers.assert_true(timeouts < cycles / 4, timeouts .. " of " .. cycles .. " completions timed the wait out")
+			end, true)
+			-- Before the companion every completion waited the whole wait out.
+			helpers.assert_eq(timeouts, 0, "a completion did not end the wait")
 		end)
 
 		--- The download's own pattern: a reader paused while its chunk is written,
@@ -225,7 +241,8 @@ if package.config:sub(1, 1) == "/" and pcall(require, "ffi") then
 				end)
 				luv.fs_write(write_fd, "x")
 				pipe:read_start(on_read)
-			end)
+				if wake then loop.wake() end
+			end, wake)
 			check:stop()
 			check:close()
 			pipe:close()
@@ -237,8 +254,8 @@ if package.config:sub(1, 1) == "/" and pcall(require, "ffi") then
 
 		helpers.it("lets a reader restarted with wake() read on the next poll", function()
 			local timeouts, wakes, cycles = paused_reader(true)
+			helpers.assert_eq(timeouts, 0, "a restarted reader waited the wait out")
 			helpers.assert_true(wakes >= cycles - 1, "the restarts asked for " .. wakes .. " wakes")
-			helpers.assert_true(timeouts < cycles / 4, timeouts .. " of " .. cycles .. " restarts timed the wait out")
 		end)
 
 		helpers.it("times the wait out for that restart without wake() (control)", function()

@@ -249,6 +249,12 @@ function M.new(options)
 		return manifest.scope_inventory("shortcuts", {
 			keyboard = function() return keyboard.configuration_paths(document) end,
 			parameters = function() return paths end,
+			-- The switches of the parts the personal file registered, as on
+			-- Windows (PersonalShortcutScopePaths); none before it has run.
+			personal = function()
+				local Personal = require("shortcuts.engine.personal_features")
+				return Personal.is_initialised() and Personal.scope_paths() or {}
+			end,
 			combinations = function()
 				local pair_paths = {}
 				if not combinations then return pair_paths end
@@ -460,7 +466,11 @@ function M.apply(mode, only)
 		only = only })
 	Logger.start(LOG, "Shortcut preference scope %s started.", mode)
 	local committed, detail = _owner.apply(mode)
-	if committed == true then Logger.success(LOG, "Shortcut preference scope %s completed.", mode)
+	if committed == true then
+		Logger.success(LOG, "Shortcut preference scope %s completed.", mode)
+		-- config.toml is the only store of the double taps and sequences.
+		local reloaded, refusal = pcall(require("shortcuts.engine.sequences").reload)
+		if not reloaded then Logger.error(LOG, "The shortcut sequences could not follow: %s.", tostring(refusal)) end
 	else Logger.error(LOG, "Shortcut preference scope %s refused: %s.", mode, tostring(detail)) end
 	return committed == true
 end

@@ -29,6 +29,8 @@ function M.run(argv)
 		if type(index) ~= "number" or index % 1 ~= 0 or index > 2 then return 64 end
 	end
 	local uv = require("luv")
+	local opener = require("core.process.engine.system_commands").resolve("xdg-open")
+	if not opener then io.stderr:write("Desktop launcher is not installed.\n"); return 69 end
 	local child, status, timer = nil, nil, uv.new_timer()
 	if not timer then return 69 end
 	local function close(handle)
@@ -48,7 +50,7 @@ function M.run(argv)
 	if started == nil or started == false or reason ~= nil then
 		close(timer); uv.run(); return 69
 	end
-	child = uv.spawn("xdg-open", { args = { argv[1] }, detached = true, stdio = { nil, nil, nil } }, function(code, signal)
+	child = uv.spawn(opener, { args = { argv[1] }, detached = true, stdio = { nil, nil, nil } }, function(code, signal)
 		finish(signal ~= 0 and 128 + signal or code)
 	end)
 	if not child then io.stderr:write("Desktop launcher spawn refused.\n"); finish(69) end
@@ -62,6 +64,9 @@ if type(arg) == "table" and type(arg[0]) == "string"
 		io.write("Usage: desktop_opener_worker.lua TARGET TIMEOUT_MS\n")
 		os.exit(0)
 	end
+	-- This process owns its trusted command resolver, as the daemon does.
+	local SystemCommands = require("core.process.engine.system_commands")
+	SystemCommands.init(SystemCommands.production_deps())
 	os.exit(M.run(arg))
 end
 

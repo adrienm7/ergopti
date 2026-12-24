@@ -18,6 +18,8 @@ local RedirectBinding = require("core.network.engine.managed_redirect_policy")
 local Managed = require("core.network.engine.managed_http")
 local Monotonic = require("core.logger.engine.monotonic")
 local Deadline = require("core.network.engine.managed_http_deadline")
+local DownloadRetry = require("core.network.engine.download_retry")
+local Resume = require("core.network.engine.managed_http_resume")
 local Logger = require("core.logger.engine.shim")
 local LOG = "core.network.adapters.http_client"
 local initialized, coordinator, initialization_error = false, nil, nil
@@ -31,6 +33,14 @@ M.HAS_ASYNC = Curl.HAS_ASYNC
 -- ======= 1/ Native Binding ===============
 -- =========================================
 -- =========================================
+
+--- Reads when an interrupted download is taken up again.
+local function retry_policy()
+	local path = require("core.fs.engine.paths").shared("core/network/data/download_retry.json")
+	local bytes = path and require("core.text.engine.toml_codec.writer").read_classified(path)
+	local decoded, data = pcall(require("core.text.engine.json").decode, type(bytes) == "string" and bytes or "")
+	return assert(DownloadRetry.admit(decoded and data or nil), "the shipped download retry policy is unreadable")
+end
 
 --- Initializes the one native coordinator without starting any subprocess.
 --- @return table|nil
@@ -47,6 +57,9 @@ local function initialize()
 		clock = Monotonic.now_ms, deadline = Deadline.start, environment = PolicyBinding.environment,
 		prepare_headers = Curl.rebind_prepared_headers,
 		report = function(message) Logger.error(LOG, "%s", message) end,
+		resume = Resume.new({ policy = retry_policy, output = OutputTarget,
+			pause = function(delay_ms, elapsed) return Deadline.start(Monotonic.now_ms() + delay_ms, elapsed) end,
+			warn = function(message) Logger.warn(LOG, "%s", message) end }),
 	})
 	if stopping then
 		if coordinator then coordinator.shutdown() end
@@ -163,7 +176,7 @@ local function dispatch_owned(url, headers, body, options, method, buffered, on_
 	local failure_log_level
 	if type(options) == "table" then failure_log_level = rawget(options, "failure_log_level") end
 	if failure_log_level == nil then failure_log_level = "error" end
-	if failure_log_level ~= "error" and failure_log_level ~= "warn" then
+	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info" then
 		return rejected("HTTP failure log level is invalid", nil)
 	end
 	local timeout = tonumber(type(options) == "table" and rawget(options, "timeout_ms") or nil) or Curl.default_timeout_ms()
@@ -251,6 +264,8 @@ end
 --- managed_redirects=true explicitly selects shared per-hop ownership; the
 --- default preserves historical sensitive-header no-follow and HTTP receipts.
 --- failure_log_level="warn" marks optional direct-service absence or HTTP 5xx;
+--- "info" marks a caller that classifies and logs a missing network (an
+--- unresolved name, a refused connection, a timeout) or an HTTP 5xx itself;
 --- native acquisition, cleanup and callback faults retain ERROR diagnostics.
 --- @param url string
 --- @param headers table

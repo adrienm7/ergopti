@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/ai/engine/ollama/test_retained_phase.lua
+--- apps/ergoptia/src/linux/tests/unit/ai/engine/ollama/test_retained_phase.lua
 --- Actual shared facade forwards the original captured budget to retained delivery.
 local helpers = require("tests.helpers")
 local Phase = require("ai.engine.ollama.install_phase")

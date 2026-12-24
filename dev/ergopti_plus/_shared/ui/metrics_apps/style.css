@@ -1,94 +1,24 @@
-/* ui/metrics_apps/style.css */
+/* _shared/ui/metrics_apps/style.css */
 
 /* =========================================================================== */
-/* Apps Time UI Styles.                                                        */
-/* */
-/* Dynamic Light/Dark mode, grid layouts, and unified metric look.             */
+/* The screen-time window: what its pages own beside the shared frame          */
+/* (answer_page.css), loaded after this file.                                  */
 /* =========================================================================== */
 
-/* =================================== */
-/* =================================== */
-/* ======= 1/ Variables & Base ======= */
-/* =================================== */
-/* =================================== */
+/* ============================== */
+/* ============================== */
+/* ======= 1/ The window ======== */
+/* ============================== */
+/* ============================== */
 
 :root {
-	--bg-color: var(--theme-metrics-bg);
-	--panel-bg: var(--theme-metrics-panel);
-	--text-color: var(--theme-metrics-text);
-	--text-muted: var(--theme-metrics-text-muted);
-	--accent: var(--theme-accent);
-	--border: var(--theme-metrics-border);
-	--th-bg: var(--theme-metrics-th-bg);
-	--th-hover: var(--theme-metrics-th-hover);
-	--td-hover: var(--theme-metrics-td-hover);
-
-	--filter-bg: var(--bg-color);
-	--filter-text: var(--text-muted);
-	--filter-hover: var(--th-hover);
-
-	/* Text colours too (card headings, values): the red and orange hold 7:1 on
-	   their tinted card (WCAG 1.4.6), where rgb(196, 39, 29) and
-	   rgb(160, 82, 0) were 5.7:1 and the system ones 4.1:1 and 2.3:1. */
-	--kpi-hs-rgb: 150, 25, 18;
-	--kpi-llm-rgb: 138, 62, 184;
-	--kpi-wpm-rgb: 115, 58, 0;
-
-	--kpi-hs-color: rgb(var(--kpi-hs-rgb));
-	--kpi-llm-color: rgb(var(--kpi-llm-rgb));
-	--kpi-wpm-color: rgb(var(--kpi-wpm-rgb));
-
-	--hs-bg: rgba(var(--kpi-hs-rgb), 0.05);
-	--llm-bg: rgba(var(--kpi-llm-rgb), 0.05);
-	--global-bg: rgba(var(--kpi-wpm-rgb), 0.05);
-
-	--hs-border: rgba(var(--kpi-hs-rgb), 0.5);
-	--llm-border: rgba(var(--kpi-llm-rgb), 0.5);
-	--global-border: rgba(var(--kpi-wpm-rgb), 0.5);
-
-	--strong-color: var(--theme-metrics-strong);
-	/* The chart cards' ground: a dark veil turned the light page grey and
-	   held their headings at 6.4:1 (WCAG 1.4.6 asks for 7:1). */
-	--chart-panel: rgba(0, 0, 0, 0.04);
-
-	/* Score badge colors */
-	--score-pos-color: var(--theme-green);
-	--score-neg-color: var(--theme-red);
-	/* The muted text grey: #86868b read 2.8:1 on the tinted productivity card. */
-	--score-neutral-color: var(--text-muted);
-	--score-pos-bg: rgba(52, 199, 89, 0.08);
-	--score-neg-bg: rgba(255, 59, 48, 0.08);
-	--score-neutral-bg: rgba(0, 0, 0, 0.04);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--kpi-hs-rgb: 255, 165, 158;
-		--kpi-llm-rgb: 191, 90, 242;
-		--kpi-wpm-rgb: 255, 214, 10;
-
-		--kpi-hs-color: rgb(var(--kpi-hs-rgb));
-		--kpi-llm-color: rgb(var(--kpi-llm-rgb));
-		--kpi-wpm-color: rgb(var(--kpi-wpm-rgb));
-
-		--chart-panel: rgba(30, 30, 30, 0.4);
-		--hs-bg: rgba(var(--kpi-hs-rgb), 0.1);
-		--llm-bg: rgba(var(--kpi-llm-rgb), 0.1);
-		--global-bg: rgba(var(--kpi-wpm-rgb), 0.1);
-
-		--score-pos-color: var(--theme-hue-32d74b);
-		--score-neg-color: var(--theme-red-dark);
-		--score-neutral-color: var(--theme-grey-bdbdbd);
-		--score-pos-bg: rgba(50, 215, 75, 0.08);
-		--score-neg-bg: rgba(255, 69, 58, 0.08);
-		--score-neutral-bg: rgba(255, 255, 255, 0.04);
-	}
+	--text-muted: var(--scale-muted);
 }
 
 body {
-	background-color: var(--bg-color);
+	background: var(--scale-page);
 	box-sizing: border-box;
-	color: var(--text-color);
+	color: var(--scale-text);
 	display: flex;
 	flex-direction: column;
 	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -97,336 +27,186 @@ body {
 	overflow: hidden;
 }
 
-/* ================================== */
-/* ================================== */
-/* ======= 2/ Layout & Header ======= */
-/* ================================== */
-/* ================================== */
-
-.top-fixed-bar {
-	background-color: var(--bg-color);
-	border-bottom: 1px solid var(--border);
-	flex-shrink: 0;
-	padding: 10px 20px 0 20px;
-	z-index: 100;
-}
-
-.main-content {
-	flex-grow: 1;
-	overflow-y: auto;
-	padding: 20px;
-}
-
-.header {
-	margin: 0 0 15px 0;
-	text-align: center;
-}
-
-h1 {
-	font-size: 22px;
-	margin: 0;
-}
-
-/* ============================== */
-/* ============================== */
-/* ======= 3/ Filters Bar ======= */
-/* ============================== */
-/* ============================== */
-
-.filters-bar {
-	align-items: center;
-	background: var(--panel-bg);
-	border: 1px solid var(--border);
-	border-radius: 6px;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 15px;
-	justify-content: flex-start;
-	margin-bottom: 15px;
-	padding: 10px 15px;
-}
-
-.filters-bar .field {
-	margin: 0;
-}
-
-/* The refresh button pushes the actions after it to the bar's end. */
-.push-end {
-	margin-inline-start: auto;
-}
-
-/* A filter row: its name, then its toggle buttons. The legend floats so the
-   fieldset lays it out as a flex item, beside the buttons. */
-.filter-group {
-	align-items: center;
-	border: 0;
-	display: flex;
-	gap: 6px;
-	margin: 0;
-	min-inline-size: 0;
-	padding: 0;
-}
-.filter-label {
-	color: var(--text-muted);
-	float: left;
-	font-size: 12px;
-	padding: 0;
-}
-.pill-list {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-/* A flex item, so the button inside sits without a line box under it. */
-.pill-list li {
-	display: flex;
-}
-
-.tab-bar {
-	flex-wrap: wrap;
-	gap: 6px;
-	margin: 0 0 14px 0;
-}
-
-.compare-title {
-	color: var(--strong-color);
-	font-size: 13px;
-	margin: 0;
-}
-.compare-window {
-	margin: 0;
-}
-.compare-rows {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-.compare-card {
-	background: rgba(0, 0, 0, 0.25);
-	border-radius: 6px;
-	padding: 8px;
-}
-.compare-card p {
-	margin: 0;
-}
-.compare-label {
-	color: var(--text-muted);
-	font-size: 11px;
-	margin-bottom: 4px !important;
-}
-.compare-value {
-	color: var(--strong-color);
-	font-size: 18px;
-	font-weight: 600;
-}
-.compare-delta {
-	font-size: 11px;
-}
-.compare-before {
-	color: var(--text-muted);
-	font-size: 10px;
-}
-
-.filters-bar label {
-	font-size: 14px;
-	font-weight: 500;
-}
-
-.filters-bar select {
-	background: var(--bg-color);
-	border: 1px solid var(--border);
-	border-radius: 4px;
-	color: var(--text-color);
-	font-family: inherit;
-	padding: 6px 10px;
-}
-
 .filter-btn {
-	background: var(--filter-bg);
-	border: 1px solid var(--border);
-	border-radius: 6px;
-	color: var(--filter-text);
+	background: var(--scale-card);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.625rem;
+	color: var(--scale-text);
 	cursor: pointer;
-	font-size: 13px;
-	font-weight: 500;
-	padding: 8px 12px;
+	font: inherit;
+	font-size: 0.875rem;
+	min-height: 2.75rem;
+	padding: 0 0.75rem;
 }
 
-/* White on the dark appearance's accent was 3.6:1 (WCAG 1.4.3): the fill
-   accent holds 4.5:1 behind white in both appearances. */
+.filter-btn:hover {
+	background: var(--scale-head);
+}
+
 .filter-btn.active {
-	background: var(--theme-accent-fill);
-	border-color: var(--theme-accent-fill);
-	color: var(--theme-white);
-	font-weight: bold;
-}
-
-/* ============================= */
-/* ============================= */
-/* ======= 4/ Stats Grid ======= */
-/* ============================= */
-/* ============================= */
-
-.stats-grid {
-	display: grid;
-	gap: 15px;
-	grid-template-columns: repeat(3, 1fr);
-	list-style: none;
-	margin: 0 0 20px 0;
-	padding: 0;
-}
-
-/* Second KPI row holds smaller, denser cards (6 across) for time / rhythm */
-.stats-grid-secondary {
-	gap: 12px;
-	grid-template-columns: repeat(6, 1fr);
-	margin-top: -8px; /* tighten gap with the primary KPI strip above */
-}
-.stats-grid-secondary .stat-card {
-	padding: 12px 14px;
-}
-.stats-grid-secondary .stat-card h3 {
-	color: var(--text-muted);
-	font-size: 12px;
-	letter-spacing: 0.5px;
-	margin: 0 0 4px 0;
-	text-transform: uppercase;
-}
-.stats-grid-secondary .stat-value {
-	color: var(--strong-color);
-	font-size: 1.4em;
 	font-weight: 600;
 }
-.stats-grid-secondary .stat-details {
-	color: var(--text-muted);
-	font-size: 11px;
-	margin-top: 2px;
+
+.filter-btn.active::before {
+	content: '✓ ';
 }
 
-/* App drill-down modal */
-.app-modal {
-	align-items: flex-start;
-	background: rgba(0, 0, 0, 0.7);
-	display: flex;
-	inset: 0;
-	justify-content: center;
-	overflow-y: auto;
-	padding: 40px 20px;
-	position: fixed;
-	z-index: 999;
+/* The types and the weekdays: a list that opens over the page. */
+.filter-list {
+	position: relative;
 }
-.app-modal-card {
-	background: var(--theme-grey-1a1a1a);
-	border: 1px solid rgba(255, 255, 255, 0.12);
-	border-radius: 12px;
-	color: var(--theme-grey-ddd);
-	max-width: 920px;
-	padding: 20px 24px;
+
+.filter-list > summary {
+	align-items: center;
+	box-sizing: border-box;
+	display: flex;
+	list-style: none;
+}
+
+.filter-list > summary::-webkit-details-marker {
+	display: none;
+}
+
+.filter-list > summary::after {
+	content: ' ▾';
+	white-space: pre;
+}
+
+.pill-list {
+	background: var(--scale-card);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.875rem;
+	box-shadow: 0 1rem 2.5rem rgba(var(--scale-shadow-rgb), 0.25);
+	display: grid;
+	gap: 0.25rem;
+	inset-inline-start: 0;
+	list-style: none;
+	margin: 0.375rem 0 0;
+	max-height: 60vh;
+	min-width: 14rem;
+	overflow-y: auto;
+	padding: 0.5rem;
+	position: absolute;
+	top: 100%;
+	z-index: 2;
+}
+
+.page-filters :where(.pill-list) .filter-btn {
+	border-color: transparent;
+	padding-inline-start: 2rem;
+	position: relative;
+	text-align: start;
 	width: 100%;
 }
-.app-modal-header {
+
+.page-filters :where(.pill-list) .active::before {
+	inset-inline-start: 0.625rem;
+	position: absolute;
+}
+
+/* ============================== */
+/* ============================== */
+/* ======= 2/ The cards ========= */
+/* ============================== */
+/* ============================== */
+
+.compare-panel {
+	margin: 0 auto 1rem;
+	max-width: 78rem;
+}
+
+.compare-panel[hidden],
+.page-card[hidden] {
+	display: none;
+}
+
+.compare-panel p {
+	color: var(--scale-muted);
+	margin: 0 0 0.5rem;
+}
+
+.goal-row {
 	align-items: center;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 	display: flex;
-	justify-content: space-between;
-	margin-bottom: 16px;
-	padding-bottom: 10px;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	margin: 0 0 0.75rem;
 }
-.app-modal-header h2 {
-	color: var(--theme-white);
-	font-size: 18px;
-	margin: 0;
-}
-.app-modal-close {
-	background: transparent;
-	border: 0;
-	color: var(--theme-hue-c8c8cc);
-	cursor: pointer;
-	font-size: 24px;
-	line-height: 1;
-	padding: 0 8px;
-}
-.app-modal-close:hover {
-	color: var(--theme-white);
-}
-.app-modal-tiles {
-	display: grid;
-	gap: 10px;
-	grid-template-columns: repeat(6, 1fr);
-	list-style: none;
-	margin: 0 0 16px 0;
-	padding: 0;
-}
-.app-modal-tile {
-	background: rgba(255, 255, 255, 0.03);
-	border: 1px solid rgba(255, 255, 255, 0.06);
-	border-radius: 8px;
-	padding: 10px 12px;
-}
-.app-modal-tile-label {
-	color: var(--theme-hue-c8c8cc);
-	font-size: 10px;
-	letter-spacing: 0.5px;
-	margin: 0;
-	text-transform: uppercase;
-}
-.app-modal-tile-value {
-	color: var(--theme-white);
-	font-size: 16px;
+
+.goal-edit {
+	font-size: 1.125rem;
 	font-weight: 600;
-	margin: 2px 0 0 0;
 }
-.app-modal-tile-detail {
-	color: var(--theme-hue-c8c8cc);
-	font-size: 10px;
-	margin: 2px 0 0 0;
+
+.goal-edit::after {
+	content: ' ✎';
 }
-/* The drill-down's lists: a name and its count per row, or a line each. */
-.modal-list {
-	font-size: 12px;
-	list-style: none;
-	margin: 0;
-	padding: 0;
+
+.page-card progress {
+	accent-color: var(--subject-accent);
+	display: block;
+	height: 1rem;
+	width: 100%;
 }
-.modal-list li {
-	padding: 3px 0;
-}
-.modal-list .pair {
+
+.mode-group {
 	display: flex;
-	justify-content: space-between;
+	gap: 0.375rem;
 }
-.modal-list data {
-	color: var(--theme-grey-ccc);
+
+/* The number of a type over its square: dark on a light tint, light on the hue. */
+.long-map [class^='on-heat'] {
+	fill: var(--scale-text);
+	font-weight: 600;
 }
-.modal-list .muted {
-	color: var(--theme-hue-c8c8cc);
-	padding: 0;
+
+.long-map .on-heat-6 {
+	fill: var(--scale-card);
 }
-.app-modal-section {
-	margin-top: 14px;
+
+/* The hours of a year of days: read in a box of its own. */
+.long-map .is-drawing {
+	max-height: 40rem;
+	overflow: auto;
 }
-.app-modal-section h3 {
-	color: var(--theme-hue-c8c8cc);
-	font-size: 12px;
-	letter-spacing: 0.5px;
-	margin: 0 0 8px 0;
-	text-transform: uppercase;
+
+.is-drawing :where(.box-plot, .flows) text {
+	fill: var(--scale-text);
 }
-.app-modal-grid-2 {
-	display: grid;
-	gap: 18px;
-	grid-template-columns: 1fr 1fr;
+
+.is-drawing :where(.box-plot) line {
+	stroke: var(--scale-muted);
 }
-/* Hint that table rows are clickable */
-#apps-table tbody tr {
+
+.is-drawing .strong {
+	stroke: var(--subject-accent);
+	stroke-width: 3;
+}
+
+.is-drawing .tip-area {
+	fill: transparent;
+}
+
+.is-drawing .flow {
+	fill: none;
+	stroke: var(--subject-heat-5);
+	stroke-opacity: 0.6;
+}
+
+/* ============================== */
+/* ============================== */
+/* ======= 3/ Applications ====== */
+/* ============================== */
+/* ============================== */
+
+.apps-rows tr {
 	cursor: pointer;
 }
-#apps-table tbody tr:hover {
-	background: rgba(255, 255, 255, 0.04);
+
+.apps-rows tr:hover td {
+	background: var(--subject-tint);
 }
+
 /* The row's own buttons look like its text: the name opens the drill-down,
    the category its editor. */
 .app-cell-btn {
@@ -435,373 +215,162 @@ h1 {
 	color: inherit;
 	cursor: pointer;
 	font: inherit;
+	min-height: 2.75rem;
 	padding: 0;
 	text-align: start;
 }
+
 .app-name-btn {
-	font-weight: bold;
-}
-.app-cat-btn {
-	color: var(--text-muted);
-	font-size: 0.85em;
-}
-
-.stat-card {
-	background: var(--panel-bg);
-	border: 1px solid var(--border);
-	border-radius: 12px;
-	display: flex;
-	flex-direction: column;
-	padding: 20px;
-	position: relative;
-}
-
-/* A card's explanation, shown on hover and on keyboard focus, hoverable,
-   and dismissed with Escape (WCAG 1.4.13): it was a title only a mouse read. */
-.stat-tip {
-	background: var(--bg-color);
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-	color: var(--text-color);
-	display: none;
-	font-size: 12px;
-	font-weight: normal;
-	left: 0;
-	letter-spacing: normal;
-	margin: 0;
-	max-width: 320px;
-	padding: 8px 10px;
-	position: absolute;
-	text-transform: none;
-	top: calc(100% - 1px);
-	width: max(100%, 220px);
-	z-index: 20;
-}
-.stat-card:hover > .stat-tip,
-.stat-card:focus > .stat-tip {
-	display: block;
-}
-.stat-card.tip-dismissed > .stat-tip {
-	display: none;
-}
-
-/* The context card: three label and value rows. */
-.card-context {
-	justify-content: center;
-}
-.context-list {
-	align-items: baseline;
-	display: grid;
-	grid-template-columns: 1fr auto;
-	margin: 0;
-	row-gap: 8px;
-}
-.context-list dt {
-	color: var(--text-muted);
-	font-size: 0.85em;
-}
-.context-list dd {
-	margin: 0;
-	text-align: end;
-}
-.context-list strong {
-	color: var(--strong-color);
-}
-
-/* The daily goal: its value edits it, a bar shows the day's progress. */
-.goal-row {
 	align-items: center;
 	display: flex;
-	gap: 8px;
-	margin: 6px 0;
-}
-.goal-edit {
-	background: none;
-	border: 0;
-	cursor: pointer;
-	font-family: inherit;
-	margin: 0 !important;
-	padding: 0;
-}
-.goal-row .goal-progress {
-	margin-inline-start: auto;
-}
-.goal-bar {
-	appearance: none;
-	background: rgba(255, 255, 255, 0.05);
-	border: 0;
-	border-radius: 6px;
-	display: block;
-	height: 14px;
-	overflow: hidden;
-	width: 100%;
-}
-.goal-bar::-webkit-progress-bar {
-	background: rgba(255, 255, 255, 0.05);
-	border-radius: 6px;
-}
-.goal-bar::-webkit-progress-value {
-	background: linear-gradient(90deg, var(--theme-blue-dark), var(--theme-green-dark));
-	border-radius: 0;
-	transition: width 0.3s;
-}
-
-/* The productivity split, drawn; its shares are written in the line below. */
-.prod-bar {
-	background: rgba(255, 255, 255, 0.05);
-	border-radius: 6px;
-	display: block;
-	height: 22px;
-	margin: 6px 0;
-	overflow: hidden;
-	width: 100%;
-}
-
-/* Chart figures and their parts. */
-.chart-container,
-.table-container {
-	margin: 0;
-}
-/* A chart without data keeps its canvas's default 300 px width: it must not
-   push a narrow window sideways (WCAG 1.4.10). */
-.chart-container canvas {
-	max-width: 100%;
-}
-.mode-group {
-	display: flex;
-	gap: 6px;
-	margin: 0;
-}
-.chart-empty {
-	color: var(--text-muted);
-	font-size: 12px;
-	margin: 0;
-	padding: 10px;
-}
-.chart-caption {
-	color: var(--text-muted);
-	font-size: 11px;
-	margin: 0 0 6px 0;
-}
-.chart-caption.below {
-	margin: 6px 0 0 0;
-}
-.legend-list {
-	color: var(--text-muted);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 11px;
-	gap: 10px;
-	list-style: none;
-	margin: 10px 0 0 0;
-	padding: 0;
-}
-.legend-list li {
-	align-items: center;
-	display: inline-flex;
-	gap: 5px;
-}
-.legend-list li::before {
-	background: var(--swatch);
-	border-radius: 3px;
-	content: '';
-	height: 12px;
-	width: 12px;
-}
-
-.stat-card.card-hs {
-	background: var(--hs-bg);
-	border-color: var(--hs-border);
-}
-.stat-card.card-llm {
-	background: var(--llm-bg);
-	border-color: var(--llm-border);
-}
-.stat-card.card-global {
-	background: var(--global-bg);
-	border-color: var(--global-border);
-}
-
-.stat-card.card-hs h3,
-.stat-card.card-hs .stat-value {
-	color: var(--kpi-hs-color);
-}
-.stat-card.card-llm h3,
-.stat-card.card-llm .stat-value {
-	color: var(--kpi-llm-color);
-}
-.stat-card.card-global h3,
-.stat-card.card-global .stat-value {
-	color: var(--kpi-wpm-color);
-}
-
-.stat-card h3 {
-	font-size: 16px;
-	margin: 0 0 10px 0;
-}
-
-.stat-value {
-	font-size: 2.2em;
-	font-weight: bold;
-	margin: 10px 0;
-}
-
-.stat-details {
-	color: var(--text-muted);
-	font-size: 0.95em;
-	margin: 0;
-}
-
-.stat-details strong {
-	color: var(--strong-color);
-}
-
-/* Score badge used in KPI area to ensure contrast with colored cards */
-.score-badge {
-	border: 1px solid transparent;
-	border-radius: 8px;
-	display: inline-block;
-	font-size: 0.9em;
-	font-weight: 700;
-	line-height: 1;
-	padding: 4px 8px;
-	vertical-align: middle;
-}
-.score-badge.positive {
-	background: var(--score-pos-bg);
-	border-color: rgba(52, 199, 89, 0.18);
-	color: var(--score-pos-color);
-}
-.score-badge.negative {
-	background: var(--score-neg-bg);
-	border-color: rgba(255, 59, 48, 0.18);
-	color: var(--score-neg-color);
-}
-.score-badge.neutral {
-	background: var(--score-neutral-bg);
-	border-color: rgba(0, 0, 0, 0.06);
-	color: var(--score-neutral-color);
-}
-
-/* ========================= */
-/* ========================= */
-/* ======= 5/ Tables ======= */
-/* ========================= */
-/* ========================= */
-
-/* A table wider than its panel (320 px, 400 % zoom, wide text spacing)
-   scrolls sideways inside it, as WCAG 1.4.10 allows a data table to, instead
-   of having its last columns cut off by the rounded panel. */
-.table-container {
-	background: var(--panel-bg);
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	overflow: auto;
-}
-
-table {
-	border-collapse: collapse;
-	width: 100%;
-}
-
-th {
-	background: var(--th-bg);
-	border-bottom: 1px solid var(--border);
 	font-weight: 600;
-	padding: 12px;
-	text-align: start;
+	gap: 0.5rem;
 }
 
-td {
-	border-bottom: 1px solid var(--border);
-	font-size: 14px;
-	padding: 10px 12px;
+.app-icon {
+	height: 1.375rem;
+	width: 1.375rem;
 }
 
-tr:hover td {
-	background: var(--td-hover);
+.column-help {
+	font-size: 0.9375rem;
+	margin-top: 0.625rem;
+}
+
+.column-help > summary {
+	align-items: center;
+	cursor: pointer;
+	display: flex;
+	min-height: 2.75rem;
+	text-decoration: underline;
+	text-underline-offset: 0.22em;
+}
+
+.column-help dl {
+	display: grid;
+	gap: 0.5rem 1rem;
+	grid-template-columns: max-content minmax(0, 1fr);
+	margin: 0.5rem 0 0;
+}
+
+.column-help dt {
+	font-weight: 600;
+}
+
+.column-help dd {
+	margin: 0;
+}
+
+.app-modal {
+	align-items: flex-start;
+	background: rgba(var(--scale-shadow-rgb), 0.7);
+	display: flex;
+	inset: 0;
+	justify-content: center;
+	overflow-y: auto;
+	padding: 2.5rem 1.25rem;
+	position: fixed;
+	z-index: 999;
+}
+
+.app-modal[hidden] {
+	display: none;
+}
+
+.app-modal-card {
+	background: var(--scale-card);
+	border-radius: 1.125rem;
+	box-sizing: border-box;
+	max-width: 57.5rem;
+	padding: 1.25rem 1.5rem;
+	width: 100%;
+}
+
+.app-modal-header {
+	align-items: center;
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
+	margin-bottom: 1rem;
+}
+
+.app-modal h2 {
+	font-size: 1.375rem;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.app-modal h3 {
+	color: var(--subject-accent);
+	font-size: 1.0625rem;
+	margin: 1.25rem 0 0.5rem;
+}
+
+.app-modal .answer-drawing {
+	margin: 0;
+}
+
+.app-modal-lists {
+	display: grid;
+	gap: 0 1.5rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.modal-list {
+	font-size: 0.9375rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.modal-list li {
+	padding: 0.25rem 0;
+}
+
+.modal-list .pair {
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
 }
 
 /* The render error, shown at the window's foot. */
 .render-error {
 	/* White holds 4.5:1 on this red (WCAG 1.4.3). */
-	background: rgb(176, 28, 20);
-	border-radius: 6px;
-	bottom: 8px;
-	color: var(--theme-white);
-	font: 12px/1.4 system-ui;
-	left: 8px;
+	background: var(--scale-red-deep);
+	border-radius: 0.375rem;
+	bottom: 0.5rem;
+	color: var(--scale-on-accent-fill);
+	font: 0.875rem/1.4 system-ui;
+	left: 0.5rem;
 	margin: 0;
-	max-height: 160px;
+	max-height: 10rem;
 	overflow: auto;
-	padding: 8px 12px;
+	padding: 0.5rem 0.75rem;
 	position: fixed;
-	right: 8px;
+	right: 0.5rem;
 	white-space: pre-wrap;
 	z-index: 9999;
 }
 
-/* The apps table's column explanations, folded under it. */
-.column-help {
-	font-size: 0.9em;
-	margin-top: 10px;
-}
-.column-help > summary {
-	cursor: pointer;
-	font-weight: 600;
-}
-.column-help dl {
-	display: grid;
-	gap: 4px 12px;
-	grid-template-columns: max-content 1fr;
-	margin: 8px 0 0;
-}
-.column-help dd {
-	margin: 0;
-}
-
-/* On a narrow window or at 400 % zoom (WCAG 1.4.10) the filters wrap onto
-   more rows than the window holds and the cards and charts stack: the whole
-   page scrolls, so nothing sits cut off under the fixed header or past the
-   window's right edge. */
-@media (max-width: 640px) {
+/* On a narrow window or at 400 % zoom (WCAG 1.4.10) the filters wrap onto more
+   rows than the window holds: the whole page scrolls, so nothing sits cut off
+   under the fixed header. */
+@media (max-width: 40em) {
 	body {
 		height: auto;
 		min-height: 100vh;
 		overflow-y: auto;
 	}
 
-	.main-content {
-		overflow-y: visible;
+	.app-modal {
+		padding: 1rem 0.5rem;
 	}
 
-	.stats-grid,
-	.stats-grid-secondary {
+	.column-help dl {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.chart-row {
-		flex-direction: column;
-	}
-
-	/* A card's explanation opens in the card's flow: laid over the stacked
-	   cards it would cover the next card's text. */
-	.stat-tip {
-		max-width: none;
+	.pill-list {
 		position: static;
-		width: auto;
-	}
-
-	.app-modal {
-		padding: 20px 8px;
-	}
-
-	.app-modal-card {
-		padding: 16px 12px;
-	}
-
-	.app-modal-tiles {
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
 	}
 }

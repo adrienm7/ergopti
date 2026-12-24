@@ -273,13 +273,16 @@ end
 
 --- Tells the user a run_command binding failed. The stderr line may quote the
 --- command, so it goes only to the user's own notification, never to the log.
+--- A command with no exit code never ran: its failure is an English internal
+--- reason the caller logs, so the user reads the not-started sentence.
 --- @param notify function The driver's user notice notify(key, ...).
---- @param code string The exit code or the failure.
+--- @param code number|nil The exit code, nil when the command did not run.
 --- @param stderr string|nil The command's error output.
 function M.notify_command_failed(notify, code, stderr)
+	if type(code) ~= "number" then return notify("user_actions.command_not_started") end
 	local line = M.first_line(stderr, M.NOTICE_LINE_BYTES)
-	if line then notify("user_actions.command_failed_detail", code, line)
-	else notify("user_actions.command_failed", code) end
+	if line then notify("user_actions.command_failed_detail", string.format("%d", code), line)
+	else notify("user_actions.command_failed", string.format("%d", code)) end
 end
 
 return M

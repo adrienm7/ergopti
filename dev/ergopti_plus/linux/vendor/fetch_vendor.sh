@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/vendor/fetch_vendor.sh
+# apps/ergoptia/src/linux/vendor/fetch_vendor.sh
 #
 # Downloads third-party Lua libraries into the vendor/ directory so the
 # Linux driver and its test suite can run without a system-wide LuaRocks tree.

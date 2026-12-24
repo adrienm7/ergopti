@@ -112,6 +112,7 @@ _HotstringsScopeFollow(OverridePath) {
 		_HS_InvalidatePersonalCache()
 		_HS_InvalidateCaches()
 		_DictionaryLayer_ApplyWritten()
+		TypographyLayer_Sync()
 		Rebuilt := RebuildHotstringsLive()
 	} catch as Err {
 		try LoggerError("HotstringsScope",
@@ -394,9 +395,23 @@ _HotstringsScopeCatalogue() {
 	return Entries
 }
 
-; Category masters are declared by the shared language catalogue.
-_HotstringsScopeLanguagePaths() {
+; Every hotstring category gate the boot seeds (HotstringsSeedLanguageCategoryGates):
+; the menu's native groups, then the language packs. A native group without a
+; static manifest row is a dynamic identity the restore writes only when listed
+; here; the language packs alone were, so « Réduction des distances » of the
+; French plus-layer hotstrings (category_enabled.french_distancesreduction) kept
+; its gate off after « Restaurer les valeurs conseillées » (hotstrings-restore-ticks).
+; A gate the manifest declares as a static row is planned from that row.
+_HotstringsScopeCategoryGatePaths() {
 	Paths := []
+	Groups := MenuManifest_LoadHotstringGroups(), CategoryGroups := _MG_LoadSubCategories()
+	for Categories in [Groups.standard, Groups.ergopti] {
+		for Category in Categories {
+			Path := "category_enabled." . CategoryGroups[Category]
+			if !ManifestFindEntryByPath(Path)
+				Paths.Push(Path)
+		}
+	}
 	for Pack in HotstringsLanguageCategories() {
 		for Category in Pack["categories"]
 			Paths.Push("category_enabled." . Category["v2"])
@@ -456,7 +471,7 @@ class HotstringsScopeFiles {
 		this.inherited := Options.Get("inherited_delay", _HotstringsScopeInheritedDelay)
 		this.catalogue := Options.Get("catalogue", _HotstringsScopeCatalogue)
 		this.sections := Options.Get("sections", _HotstringsScopeSections)
-		this.languages := Options.Get("language_paths", _HotstringsScopeLanguagePaths)
+		this.gates := Options.Get("category_gate_paths", _HotstringsScopeCategoryGatePaths)
 		this.overrides := Options.Has("override_path") ? Options["override_path"] : HotstringsConfigPath()
 		this.personal := Options.Has("personal_path") ? Options["personal_path"] : PersonalTomlPath()
 		this.personalKey := _HotstringsScopeSourceKey(this.personal)
@@ -473,7 +488,7 @@ class HotstringsScopeFiles {
 	; Rescan after lifecycle admission, including newly discovered source sections.
 	Inventory() {
 		this.entries := this.catalogue.Call()
-		Paths := this.languages.Call()
+		Paths := this.gates.Call()
 		for Entry in this.entries {
 			if Entry.IsPersonal {
 				if !this.owned.Has(StrLower(Entry.Path))

@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import unittest
 
-from test_xkb_source_exit import PROBE, native_keymap
+from test_xkb_source_exit import PRIVATE_BIN_VARIABLE, PROBE, native_keymap
 
 
 class SessionKeymapExitTests(unittest.TestCase):
@@ -121,6 +121,7 @@ end
                         XDG_STATE_HOME=str(root),
                         XDG_RUNTIME_DIR=str(root),
                     )
+                    environment[PRIVATE_BIN_VARIABLE] = str(binary)
                     if field != "localectl":
                         environment["XKB_DEFAULT_LAYOUT"] = "us"
                     witness_command = (

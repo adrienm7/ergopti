@@ -1,649 +1,3003 @@
-// _shared/ui/layout_editor/_generated/export_assets.js
+var LayoutExportAssetData={"sources":{"core.lifecycle.engine.compat.utf8":`--- _shared/core/lifecycle/engine/compat/utf8.lua
 
-// ==========================================
-// AUTO-GENERATED — do not edit manually
-// Sources: the LayoutLuaRunner.MODULES of static/ergopti_plus/_shared/ui/layout_editor/lua_runner.js, static/ergopti/linux/xkb_generation/data
-// Run: npm run codegen:layout-editor-export-assets:js
-// ==========================================
 
-// What the layout editor window runs for its XKB and KLC downloads, offline.
-var LayoutExportAssetData = {
-	"sources": {
-		"core.lifecycle.engine.compat.utf8": "--- _shared/core/lifecycle/engine/compat/utf8.lua\n\n\n--- ==============================================================================\n\n-- LuaJIT is 5.1-based: `unpack` is a global there and `table.unpack` is absent\n-- unless the build enabled 5.2 compatibility, which the one CI and the Linux\n-- daemon run does not. Resolved once here rather than at each call site, and\n-- table-first so a 5.4 interpreter keeps using the modern spelling.\nlocal table_unpack = table.unpack or unpack\n--- MODULE: UTF-8 Compatibility Shim (for LuaJIT)\n--- DESCRIPTION:\n--- Pure-Lua reimplementation of Lua 5.3's built-in `utf8` library for runtimes\n--- that do not bundle it (notably LuaJIT 2.x). Exposes the same surface:\n--- len, offset, codes, char, codepoint — matching the Lua 5.3 semantics.\n---\n--- Install once from the daemon entry point BEFORE any shared module require:\n---   require(\"core.lifecycle.engine.compat.utf8\").install()\n---   -- now utf8.len / utf8.offset / utf8.codes / utf8.char work everywhere\n---\n--- FEATURES & RATIONALE:\n--- 1. Pure Lua: no C extensions, no FFI — works on any Lua 5.1+ runtime.\n--- 2. Correctness over speed: every function validates UTF-8 boundaries and\n---    returns nil+error-pos on malformed sequences (matching Lua 5.3).\n--- 3. Global install: `install()` sets `utf8` as a global so existing pcall-\n---    guarded shared code (terminators, text_utils, toml_codec) needs zero changes.\n--- ==============================================================================\n\nlocal M = {}\n\n-- UTF-8 codepoint byte pattern: leading byte followed by 0–3 continuation bytes.\nlocal UTF8_CHAR = \"[%z\\\\1-\\\\127\\\\194-\\\\244][\\\\128-\\\\191]*\"\n\n--- Decodes one Unicode scalar value at a byte boundary.\n--- The lead/second-byte ranges reject overlong encodings, UTF-16 surrogates,\n--- and values above U+10FFFF rather than merely checking continuation shape.\n--- @param s string\n--- @param i number\n--- @return number|nil byte_count\n--- @return number|nil codepoint\n--- @return number|nil error_position\nlocal function decode_at(s, i)\n\tlocal b1 = s:byte(i)\n\tif not b1 then return nil, nil, i end\n\tif b1 <= 0x7F then return 1, b1 end\n\n\tlocal byte_count\n\tlocal codepoint\n\tlocal b2 = s:byte(i + 1)\n\tif b1 >= 0xC2 and b1 <= 0xDF then\n\t\tbyte_count = 2\n\t\tif not b2 or b2 < 0x80 or b2 > 0xBF then return nil, nil, i + 1 end\n\t\tcodepoint = (b1 - 0xC0) * 0x40 + b2 - 0x80\n\telseif b1 >= 0xE0 and b1 <= 0xEF then\n\t\tbyte_count = 3\n\t\tlocal b2_min = (b1 == 0xE0) and 0xA0 or 0x80\n\t\tlocal b2_max = (b1 == 0xED) and 0x9F or 0xBF\n\t\tif not b2 or b2 < b2_min or b2 > b2_max then return nil, nil, i + 1 end\n\t\tlocal b3 = s:byte(i + 2)\n\t\tif not b3 or b3 < 0x80 or b3 > 0xBF then return nil, nil, i + 2 end\n\t\tcodepoint = (b1 - 0xE0) * 0x1000 + (b2 - 0x80) * 0x40 + b3 - 0x80\n\telseif b1 >= 0xF0 and b1 <= 0xF4 then\n\t\tbyte_count = 4\n\t\tlocal b2_min = (b1 == 0xF0) and 0x90 or 0x80\n\t\tlocal b2_max = (b1 == 0xF4) and 0x8F or 0xBF\n\t\tif not b2 or b2 < b2_min or b2 > b2_max then return nil, nil, i + 1 end\n\t\tlocal b3 = s:byte(i + 2)\n\t\tif not b3 or b3 < 0x80 or b3 > 0xBF then return nil, nil, i + 2 end\n\t\tlocal b4 = s:byte(i + 3)\n\t\tif not b4 or b4 < 0x80 or b4 > 0xBF then return nil, nil, i + 3 end\n\t\tcodepoint = (b1 - 0xF0) * 0x40000 + (b2 - 0x80) * 0x1000\n\t\t\t+ (b3 - 0x80) * 0x40 + b4 - 0x80\n\telse\n\t\treturn nil, nil, i\n\tend\n\n\treturn byte_count, codepoint\nend\n\n--- Returns the number of UTF-8 codepoints in s.\n--- Returns nil, byte_position on malformed input (Lua 5.3 contract).\n--- @param s string\n--- @return number|nil\nlocal function utf8_len(s)\n\tif type(s) ~= \"string\" then return nil, 0 end\n\tlocal n = 0\n\tlocal i = 1\n\twhile i <= #s do\n\t\tlocal byte_count, _, error_position = decode_at(s, i)\n\t\tif not byte_count then return nil, error_position end\n\t\ti = i + byte_count\n\t\tn = n + 1\n\tend\n\treturn n\nend\n\n--- Returns the byte position of the n-th codepoint in s (1-indexed).\n--- Negative n counts from the end. Returns nil on out-of-range or malformed input.\n--- @param s string\n--- @param n number 1-based codepoint index (negative = from end).\n--- @return number|nil\nlocal function utf8_offset(s, n)\n\tif type(s) ~= \"string\" then return nil end\n\tif type(n) ~= \"number\" then return nil end\n\tif n == 0 then return nil end\n\n\tif n > 0 then\n\t\tlocal count = 0\n\t\tlocal i = 1\n\t\twhile i <= #s do\n\t\t\tlocal byte_count = decode_at(s, i)\n\t\t\tif not byte_count then return nil end\n\t\t\tcount = count + 1\n\t\t\tif count == n then return i end\n\t\t\ti = i + byte_count\n\t\tend\n\t\treturn nil  -- n beyond end\n\telse\n\t\t-- Negative offset: count from the end\n\t\tlocal total = utf8_len(s)\n\t\tif not total then return nil end\n\t\tlocal target = total + n + 1\n\t\tif target <= 0 then return nil end\n\t\treturn utf8_offset(s, target)\n\tend\nend\n\n--- Iterator: for p, c in utf8_codes(s) do … end\n--- Yields (byte_position, codepoint_value) for each codepoint in s.\n--- @param s string\n--- @return function iterator\nlocal function utf8_codes(s)\n\tif type(s) ~= \"string\" then return function() end end\n\tlocal i = 1\n\treturn function()\n\t\tif i > #s then return nil end\n\t\tlocal byte_count, codepoint = decode_at(s, i)\n\t\tif not byte_count then return nil end\n\t\tlocal pos = i\n\t\ti = i + byte_count\n\t\treturn pos, codepoint\n\tend\nend\n\n--- Encodes one or more codepoint integers into a UTF-8 string.\n--- @param ... number Codepoint values.\n--- @return string\nlocal function utf8_char(...)\n\tlocal args = {...}\n\tlocal buf = {}\n\tfor _, cp in ipairs(args) do\n\t\tif type(cp) ~= \"number\" or cp < 0 then\n\t\t\terror(\"bad argument #1 to 'char' (number expected, got \" .. type(cp) .. \")\")\n\t\tend\n\t\t-- LuaJIT has no native `//` floor-division operator (that's Lua 5.3+),\n\t\t-- so integer division is spelled out via math.floor() for portability.\n\t\tif cp < 0x80 then\n\t\t\tbuf[#buf + 1] = string.char(cp)\n\t\telseif cp < 0x800 then\n\t\t\tbuf[#buf + 1] = string.char(0xC0 + math.floor(cp / 0x40), 0x80 + cp % 0x40)\n\t\telseif cp < 0x10000 then\n\t\t\tbuf[#buf + 1] = string.char(0xE0 + math.floor(cp / 0x1000), 0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)\n\t\telseif cp < 0x110000 then\n\t\t\tbuf[#buf + 1] = string.char(0xF0 + math.floor(cp / 0x40000), 0x80 + math.floor(cp / 0x1000) % 0x40,\n\t\t\t\t0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)\n\t\telse\n\t\t\terror(\"bad argument #1 to 'char' (value out of range)\")\n\t\tend\n\tend\n\treturn table.concat(buf)\nend\n\n--- Returns the codepoint values of the characters at positions i..j in s.\n--- @param s string\n--- @param i number Start position (default 1).\n--- @param j number End position (default i).\n--- @return ... number Codepoint values.\nlocal function utf8_codepoint(s, i, j)\n\tif type(s) ~= \"string\" then return end\n\ti = i or 1\n\tj = j or i\n\tlocal results = {}\n\tlocal pos = 1\n\tlocal cp_idx = 0\n\tlocal iter = utf8_codes(s)\n\twhile true do\n\t\tlocal p, cp = iter()\n\t\tif not p then break end\n\t\tcp_idx = cp_idx + 1\n\t\tif cp_idx >= i and cp_idx <= j then\n\t\t\tresults[#results + 1] = cp\n\t\tend\n\t\tif cp_idx >= j then break end\n\tend\n\treturn table_unpack(results)\nend\n\n--- Installs the shim as the global `utf8` table. Safe to call multiple times\n--- (subsequent calls are no-ops). Must be called BEFORE any shared module that\n--- uses utf8 is required.\nfunction M.install()\n\tif utf8 and utf8.codes and utf8.char and utf8.offset and utf8.len then\n\t\t-- Native utf8 already present (Lua 5.3+) — don't overwrite.\n\t\treturn false\n\tend\n\t_G.utf8 = {\n\t\tlen       = utf8_len,\n\t\toffset    = utf8_offset,\n\t\tcodes     = utf8_codes,\n\t\tchar      = utf8_char,\n\t\tcodepoint = utf8_codepoint,\n\t}\n\treturn true\nend\n\n-- Export the functions so they can be used without installing globally\n-- (useful in test contexts).\nM.len       = utf8_len\nM.offset    = utf8_offset\nM.codes     = utf8_codes\nM.char      = utf8_char\nM.codepoint = utf8_codepoint\n\nreturn M\n",
-		"core.text.engine.json": "--- _shared/core/text/engine/json.lua\n---\n--- Minimal pure-Lua JSON encoder/decoder shared across all Lua drivers.\n--- No external dependencies — runs on Lua 5.1+, LuaJIT 2.x, and Lua 5.4.\n---\n--- Used by: Linux E2E harness (corpus vectors), Linux locale module\n--- (fallback decoder), macOS locale module (fallback decoder), and any\n--- future driver that needs to read _shared JSON data without an OS JSON lib.\n\n-- Resolved here rather than assumed to be a global. LuaJIT has no utf8 table, and\n-- a shared module cannot depend on its caller having installed the compat shim —\n-- it does not know its callers. The decoder used to guard with `utf8 and … or\n-- string.char(code)`, which looks safe and is not: string.char refuses anything\n-- above 255 and truncates 128-255 to one byte, so every \\uXXXX escape outside\n-- ASCII decoded to the wrong character on the one interpreter this driver runs.\nlocal utf8_lib = (type(utf8) == \"table\" and utf8.char) and utf8 or require(\"core.lifecycle.engine.compat.utf8\")\nlocal strict_utf8 = require(\"core.lifecycle.engine.compat.utf8\")\n\nlocal M = {}\n\n-- Explicit lossless values stay distinguishable without changing legacy tables.\nlocal ARRAY_VALUES = setmetatable({}, { __mode = \"k\" })\nlocal LOSSLESS_NULL = setmetatable({}, {\n\t__newindex = function() error(\"JSON null is immutable\", 2) end,\n\t__metatable = false,\n})\n\nlocal function array_length(value)\n\tif type(value) ~= \"table\" or value == LOSSLESS_NULL then return nil end\n\tlocal count = 0\n\tfor index in pairs(value) do\n\t\tif type(index) ~= \"number\" or index < 1 or index % 1 ~= 0 then return nil end\n\t\tcount = count + 1\n\tend\n\tfor index = 1, count do if rawget(value, index) == nil then return nil end end\n\treturn count\nend\n\n--- Reports whether a value retains an explicit JSON array identity.\n--- @param value any\n--- @return boolean\nfunction M.is_array(value) return type(value) == \"table\" and ARRAY_VALUES[value] == true end\n\n--- Reports whether a value is the explicit lossless JSON null token.\n--- @param value any\n--- @return boolean\nfunction M.is_null(value) return value == LOSSLESS_NULL end\n\n--- Copies dense values into an explicit JSON array, including an empty array.\n--- @param values table Dense values to copy.\n--- @return table array Detached outer array; child values retain their identities.\nfunction M.array(values)\n\tlocal count = assert(array_length(values), \"JSON arrays require dense numeric values\")\n\tlocal array = {}\n\tfor index = 1, count do array[index] = values[index] end\n\tARRAY_VALUES[array] = true\n\treturn array\nend\n\n-- What a lone UTF-16 surrogate decodes to: it names no character, and emitting\n-- it as-is would produce bytes no UTF-8 reader accepts.\nlocal REPLACEMENT_CHARACTER = 0xFFFD\n\n-- The short escapes JSON defines; every other control character is \\u00XX.\nlocal CONTROL_ESCAPES = { [\"\\b\"] = \"\\\\b\", [\"\\f\"] = \"\\\\f\", [\"\\n\"] = \"\\\\n\", [\"\\r\"] = \"\\\\r\", [\"\\t\"] = \"\\\\t\" }\n\n--- Quotes a string as JSON, escaping every character JSON forbids raw.\n--- @param value string\n--- @return string\nfunction M.quote(value)\n\tlocal escaped = value:gsub(\"\\\\\", \"\\\\\\\\\"):gsub('\"', '\\\\\"'):gsub(\"[%z\\1-\\31\\127]\", function(ch)\n\t\treturn CONTROL_ESCAPES[ch] or string.format(\"\\\\u%04x\", ch:byte())\n\tend)\n\treturn '\"' .. escaped .. '\"'\nend\n\n-- ============================================================================\n-- 1. JSON decoder (recursive descent)\n-- ============================================================================\n\n--- Decodes a JSON string into a Lua value.\n--- Handles objects, arrays, strings, numbers, booleans, and null.\n--- @param raw string JSON string.\n--- @return any|nil Decoded Lua value, or nil on parse failure.\nlocal function decode(raw, lossless, source_members)\n\tif type(raw) ~= \"string\" or raw == \"\" then return nil end\n\tlocal pos = 1\n\tlocal length = #raw\n\n\t-- Whitespace and string bodies are skipped with string.find, which runs in C:\n\t-- the byte-at-a-time loops they replace dominated decoding the locale\n\t-- catalogues (about 230 KB each) on both drivers.\n\tlocal function skip_ws()\n\t\tif pos > length then return nil end\n\t\tlocal at = raw:find(\"[^ \\t\\r\\n]\", pos)\n\t\tif not at then\n\t\t\tpos = length + 1\n\t\t\treturn nil\n\t\tend\n\t\tpos = at\n\t\treturn raw:sub(at, at)\n\tend\n\n\tlocal NULL = lossless and LOSSLESS_NULL or {}\n\n\tlocal parse_value  -- forward decl\n\n\tlocal function parse_string()\n\t\tif raw:sub(pos, pos) ~= '\"' then return nil end\n\t\tpos = pos + 1\n\t\tlocal res = {}\n\t\twhile pos <= length do\n\t\t\t-- Copy the plain run up to the next quote or backslash in one piece.\n\t\t\tlocal stop = raw:find('[\"\\\\]', pos)\n\t\t\tif not stop then\n\t\t\t\tpos = length + 1\n\t\t\t\treturn nil\n\t\t\tend\n\t\t\tif stop > pos then\n\t\t\t\tlocal run = raw:sub(pos, stop - 1)\n\t\t\t\t-- Lossless mode refuses raw control characters inside a string.\n\t\t\t\tif lossless and (run:find(\"[\\1-\\31]\") or run:find(\"\\0\", 1, true)\n\t\t\t\t\tor (run:find(\"[\\128-\\255]\") and not strict_utf8.len(run))) then return nil end\n\t\t\t\tres[#res + 1] = run\n\t\t\tend\n\t\t\tlocal ch = raw:sub(stop, stop)\n\t\t\tpos = stop + 1\n\t\t\tif ch == '\"' then return table.concat(res) end\n\t\t\tif ch == \"\\\\\" then\n\t\t\t\tlocal esc = raw:sub(pos, pos)\n\t\t\t\tpos = pos + 1\n\t\t\t\tif     esc == '\"'  then res[#res + 1] = '\"'\n\t\t\t\telseif esc == \"\\\\\" then res[#res + 1] = \"\\\\\"\n\t\t\t\telseif esc == \"/\"  then res[#res + 1] = \"/\"\n\t\t\t\telseif esc == \"b\"  then res[#res + 1] = \"\\b\"\n\t\t\t\telseif esc == \"f\"  then res[#res + 1] = \"\\f\"\n\t\t\t\telseif esc == \"n\"  then res[#res + 1] = \"\\n\"\n\t\t\t\telseif esc == \"r\"  then res[#res + 1] = \"\\r\"\n\t\t\t\telseif esc == \"t\"  then res[#res + 1] = \"\\t\"\n\t\t\t\telseif esc == \"u\" then\n\t\t\t\t\tlocal hex = raw:sub(pos, pos + 3)\n\t\t\t\t\tif lossless and not hex:match(\"^%x%x%x%x$\") then return nil end\n\t\t\t\t\tlocal code = tonumber(hex, 16)\n\t\t\t\t\tif not code then return nil end\n\t\t\t\t\tpos = pos + 4\n\t\t\t\t\t-- A character above the Basic Multilingual Plane arrives as a\n\t\t\t\t\t-- surrogate pair; each half alone is not a character.\n\t\t\t\t\tif code >= 0xD800 and code <= 0xDBFF then\n\t\t\t\t\t\tlocal low = raw:sub(pos, pos + 1) == \"\\\\u\" and tonumber(raw:sub(pos + 2, pos + 5), 16)\n\t\t\t\t\t\tif low and low >= 0xDC00 and low <= 0xDFFF then\n\t\t\t\t\t\t\tpos = pos + 6\n\t\t\t\t\t\t\tcode = 0x10000 + (code - 0xD800) * 0x400 + (low - 0xDC00)\n\t\t\t\t\t\telse\n\t\t\t\t\t\t\tif lossless then return nil end\n\t\t\t\t\t\t\tcode = REPLACEMENT_CHARACTER\n\t\t\t\t\t\tend\n\t\t\t\t\telseif code >= 0xDC00 and code <= 0xDFFF then\n\t\t\t\t\t\tif lossless then return nil end\n\t\t\t\t\t\tcode = REPLACEMENT_CHARACTER\n\t\t\t\t\tend\n\t\t\t\t\tres[#res + 1] = utf8_lib.char(code)\n\t\t\t\telse\n\t\t\t\t\tif lossless then return nil end\n\t\t\t\t\tres[#res + 1] = esc\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\t\treturn nil\n\tend\n\n\tparse_value = function(is_root)\n\t\tlocal c = skip_ws()\n\t\tif not c then return nil end\n\n\t\tif c == \"{\" then\n\t\t\tlocal recording = source_members and is_root\n\t\t\tif recording then source_members.open = pos end\n\t\t\tpos = pos + 1\n\t\t\tlocal obj = {}\n\t\t\tlocal member_first = pos\n\t\t\tif skip_ws() == \"}\" then\n\t\t\t\tif recording then source_members.close = pos end\n\t\t\t\tpos = pos + 1\n\t\t\t\treturn obj\n\t\t\tend\n\t\t\twhile true do\n\t\t\t\tif skip_ws() ~= '\"' then return nil end\n\t\t\t\tlocal key = parse_string()\n\t\t\t\tif type(key) ~= \"string\" then return nil end\n\t\t\t\tif skip_ws() ~= \":\" then return nil end\n\t\t\t\tpos = pos + 1\n\t\t\t\tif recording then skip_ws() end\n\t\t\t\tlocal value_first = recording and pos\n\t\t\t\tlocal val = parse_value()\n\t\t\t\tlocal value_last = recording and pos - 1\n\t\t\t\tif val == nil then return nil end\n\t\t\t\tif lossless and obj[key] ~= nil then return nil end\n\t\t\t\t-- A null member is absent (lossless keeps its token). The old\n\t\t\t\t-- `(val == NULL) and nil or val` always gave val: every null\n\t\t\t\t-- decoded to one shared empty table.\n\t\t\t\tif lossless or val ~= NULL then obj[key] = val end\n\t\t\t\tlocal sep = skip_ws()\n\t\t\t\tif recording then\n\t\t\t\t\tsource_members[#source_members + 1] = {\n\t\t\t\t\t\tkey = key, first = member_first, last = pos - 1,\n\t\t\t\t\t\tvalue_first = value_first, value_last = value_last,\n\t\t\t\t\t}\n\t\t\t\tend\n\t\t\t\tif sep == \"}\" then\n\t\t\t\t\tif recording then source_members.close = pos end\n\t\t\t\t\tpos = pos + 1\n\t\t\t\t\treturn obj\n\t\t\t\tend\n\t\t\t\tif sep ~= \",\" then return nil end\n\t\t\t\tpos = pos + 1\n\t\t\t\tmember_first = pos\n\t\t\tend\n\t\tend\n\n\t\tif c == \"[\" then\n\t\t\tpos = pos + 1\n\t\t\tlocal arr = {}\n\t\t\tif lossless then ARRAY_VALUES[arr] = true end\n\t\t\tif skip_ws() == \"]\" then pos = pos + 1; return arr end\n\t\t\t-- Positions are kept: a null element leaves a hole (lossless keeps its\n\t\t\t-- token), so the elements after it keep their indexes.\n\t\t\tlocal count = 0\n\t\t\twhile true do\n\t\t\t\tlocal val = parse_value()\n\t\t\t\tif val == nil then return nil end\n\t\t\t\tcount = count + 1\n\t\t\t\tif lossless or val ~= NULL then arr[count] = val end\n\t\t\t\tlocal sep = skip_ws()\n\t\t\t\tif sep == \"]\" then pos = pos + 1; return arr end\n\t\t\t\tif sep ~= \",\" then return nil end\n\t\t\t\tpos = pos + 1\n\t\t\tend\n\t\tend\n\n\t\tif c == '\"' then return parse_string() end\n\n\t\tif c == \"t\" and raw:sub(pos, pos + 3) == \"true\"  then pos = pos + 4; return true end\n\t\tif c == \"f\" and raw:sub(pos, pos + 4) == \"false\" then pos = pos + 5; return false end\n\t\tif c == \"n\" and raw:sub(pos, pos + 3) == \"null\"  then pos = pos + 4; return NULL end\n\n\t\tlocal s, e = raw:find(\"^-?%d+%.?%d*[eE]?[+-]?%d*\", pos)\n\t\tif s == pos then\n\t\t\tpos = e + 1\n\t\t\tlocal token = raw:sub(s, e)\n\t\t\tlocal number = tonumber(token)\n\t\t\tif lossless then\n\t\t\t\tlocal mantissa, exponent = token:match(\"^(.-)[eE](.*)$\")\n\t\t\t\tif exponent and not exponent:match(\"^[+-]?%d+$\") then return nil end\n\t\t\t\tmantissa = mantissa or token\n\t\t\t\tif not (mantissa:match(\"^%-?0$\") or mantissa:match(\"^%-?[1-9]%d*$\")\n\t\t\t\t\tor mantissa:match(\"^%-?0%.%d+$\") or mantissa:match(\"^%-?[1-9]%d*%.%d+$\")) then return nil end\n\t\t\t\tif not number or number == math.huge or number == -math.huge then return nil end\n\t\t\tend\n\t\t\treturn number\n\t\tend\n\n\t\treturn nil\n\tend\n\n\tlocal ok, result = pcall(parse_value, true)\n\tif not ok then return nil end\n\tif result == nil or skip_ws() ~= nil then return nil end\n\t-- A null root decodes to nil, as a failure does; lossless keeps its token.\n\tif result == NULL and not lossless then return nil end\n\treturn result\nend\n\n--- Decodes JSON into plain tables. A null object member is absent, a null\n--- array element leaves a hole at its position (# is then unreliable: read such\n--- arrays by index or with decode_lossless), and a null root gives nil, as a\n--- failure does. A rule that depends on a null being present (an explicit\n--- \"error\": null) reads decode_lossless instead; AutoHotkey's JsonParse keeps\n--- its JSON_NULL sentinel there, so the three readers agree on presence.\n--- @param raw string\n--- @return any|nil Decoded value, or nil on failure.\nfunction M.decode(raw) return decode(raw, false) end\n\n--- Decodes explicit JSON identities without altering the default decoder.\n--- Rejects malformed or ambiguous values instead of normalizing their content.\n--- @param raw string\n--- @return any|nil Tagged arrays/null and ordinary objects, or nil on failure.\nfunction M.decode_lossless(raw) return decode(raw, true) end\n\n-- Document key -> { raw = text, root = its M.decode root }\nlocal shared_roots = {}\n\n--- Decodes a document several owners read once while its text is unchanged: the\n--- root is shared while the text a caller just read is exactly the text it was\n--- decoded from, and an edited text is decoded again (AutoHotkey's\n--- JsonParseShared). The Linux driver decoded the 29 KB API catalogue three\n--- times at boot for two owners. The root is read-only for every caller.\n--- @param key string Identity of the document, its path.\n--- @param raw string The document's text, as the caller read it.\n--- @return any|nil Decoded value, as M.decode returns it.\nfunction M.decode_shared(key, raw)\n\tlocal known = shared_roots[key]\n\tif known and known.raw == raw then return known.root end\n\tlocal root = M.decode(raw)\n\tshared_roots[key] = { raw = raw, root = root }\n\treturn root\nend\n\n-- ============================================================================\n-- 2. JSON encoder\n-- ============================================================================\n\n--- Encodes a Lua value to a minimal JSON string.\n--- Handles nil, boolean, number, string, and table.\n--- @param val any Lua value.\n--- @return string|nil JSON string, or nil on unsupported type.\nfunction M.encode(val)\n\tif val == nil or val == LOSSLESS_NULL then return \"null\" end\n\tlocal t = type(val)\n\tif t == \"boolean\" then return val and \"true\" or \"false\" end\n\tif t == \"number\" then\n\t\tif val ~= val then return \"null\" end\n\t\tif val == math.huge or val == -math.huge then return \"null\" end\n\t\treturn string.format(\"%.17g\", val):gsub(\"%.%d+\", function(frac)\n\t\t\treturn (frac:gsub(\"0+$\", \"\"))\n\t\tend):gsub(\"%.$\", \"\")\n\tend\n\tif t == \"string\" then return M.quote(val) end\n\tif t == \"table\" then\n\t\tif ARRAY_VALUES[val] then\n\t\t\tlocal count = array_length(val)\n\t\t\tif not count then return nil end\n\t\t\tlocal parts = {}\n\t\t\tfor index = 1, count do\n\t\t\t\tlocal encoded = M.encode(val[index])\n\t\t\t\tif encoded == nil then return nil end\n\t\t\t\tparts[index] = encoded\n\t\t\tend\n\t\t\treturn \"[\" .. table.concat(parts, \",\") .. \"]\"\n\t\tend\n\t\tlocal is_array = true\n\t\tlocal max_idx = 0\n\t\tfor k in pairs(val) do\n\t\t\tif type(k) ~= \"number\" or k < 1 or k ~= math.floor(k) then is_array = false; break end\n\t\t\tif k > max_idx then max_idx = k end\n\t\tend\n\t\tif is_array and max_idx > 0 then\n\t\t\tlocal parts = {}\n\t\t\tfor i = 1, max_idx do\n\t\t\t\tparts[i] = M.encode(val[i])\n\t\t\tend\n\t\t\treturn \"[\" .. table.concat(parts, \",\") .. \"]\"\n\t\tend\n\t\tlocal parts = {}\n\t\tfor k, v in pairs(val) do\n\t\t\tif type(k) == \"string\" then\n\t\t\t\tparts[#parts + 1] = M.encode(k) .. \":\" .. M.encode(v)\n\t\t\tend\n\t\tend\n\t\ttable.sort(parts)\n\t\treturn \"{\" .. table.concat(parts, \",\") .. \"}\"\n\tend\n\treturn nil\nend\n\n-- ============================================================================\n-- 3. Source-bound root object edits\n-- ============================================================================\n\n-- Source authority stays private to this codec instance. Returned decoded values\n-- never alias these spans; modifying a model cannot authorize a different source.\nlocal ROOT_SOURCES = setmetatable({}, { __mode = \"k\" })\nlocal SOURCE_RECEIPT_META = {\n\t__newindex = function() error(\"JSON source receipts are immutable\", 2) end,\n\t__metatable = false,\n}\n\n--- Decodes a strict root object and retains its exact member spans privately.\n--- Uses the same lossless parser, including decoded-key duplicate rejection.\n--- The opaque receipt proves this source parsed; it is NOT a file-liveness,\n--- ownership, generation, backup, or publication receipt. Callers must admit the\n--- actual current file and native owner independently before publishing edits.\n--- @param raw string Exact JSON source.\n--- @return table|nil model Lossless decoded object; numbers keep legacy Lua types.\n--- @return table|string receipt Opaque source receipt, or a bounded diagnostic.\nlocal function decode_root_object_source(raw)\n\tlocal members = {}\n\tlocal model = decode(raw, true, members)\n\tif model == nil or not members.open or not members.close then\n\t\treturn nil, \"JSON source requires a strict root object\"\n\tend\n\tlocal receipt = setmetatable({}, SOURCE_RECEIPT_META)\n\tROOT_SOURCES[receipt] = { raw = raw, members = members }\n\treturn model, receipt\nend\n\nfunction M.decode_root_object_source(raw) return decode_root_object_source(raw) end\n\n-- Strict edit values use existing JSON identities without changing the legacy\n-- encoder's permissive behavior. Reject values it otherwise drops/normalizes.\nlocal function edit_kind(value)\n\tif rawequal(value, LOSSLESS_NULL) then return \"null\" end\n\tlocal kind = type(value)\n\tif kind ~= \"table\" then return kind end\n\tif getmetatable(value) ~= nil then return nil end\n\tlocal count = array_length(value)\n\tif ARRAY_VALUES[value] then return count and \"array\" or nil end\n\tif count and count > 0 then return \"array\" end\n\tfor key in pairs(value) do if type(key) ~= \"string\" then return nil end end\n\treturn \"object\"\nend\n\nlocal function valid_edit_value(value, visiting)\n\tlocal kind = edit_kind(value)\n\tif kind == \"null\" or kind == \"string\" or kind == \"boolean\" then return true end\n\tif kind == \"number\" then return value == value and value ~= math.huge and value ~= -math.huge end\n\tif kind ~= \"array\" and kind ~= \"object\" then return false end\n\tif visiting[value] then return false end\n\tvisiting[value] = true\n\tfor _, child in pairs(value) do\n\t\tif not valid_edit_value(child, visiting) then visiting[value] = nil; return false end\n\tend\n\tvisiting[value] = nil\n\treturn true\nend\n\nlocal function same_edit_value(left, right)\n\tlocal kind = edit_kind(left)\n\tif kind ~= edit_kind(right) then return false end\n\tif kind ~= \"array\" and kind ~= \"object\" then\n\t\tif kind == \"number\" and left == 0 and right == 0 then return 1 / left == 1 / right end\n\t\treturn left == right\n\tend\n\tfor key, value in pairs(left) do\n\t\tlocal other = rawget(right, key)\n\t\tif other == nil or not same_edit_value(value, other) then return false end\n\tend\n\tfor key in pairs(right) do if rawget(left, key) == nil then return false end end\n\treturn true\nend\n\nlocal function prepare_edit_cells(updates)\n\tif type(updates) ~= \"table\" or getmetatable(updates) ~= nil or ARRAY_VALUES[updates] then return nil end\n\tlocal prepared = {}\n\tfor key, cell in pairs(updates) do\n\t\tif type(key) ~= \"string\" or type(cell) ~= \"table\" or getmetatable(cell) ~= nil\n\t\t\tor ARRAY_VALUES[cell] or type(rawget(cell, \"present\")) ~= \"boolean\" then return nil end\n\t\tfor field in pairs(cell) do if field ~= \"present\" and field ~= \"value\" then return nil end end\n\t\tlocal value = rawget(cell, \"value\")\n\t\tif not cell.present then\n\t\t\tif value ~= nil then return nil end\n\t\t\tprepared[key] = { present = false }\n\t\telse\n\t\t\tif not valid_edit_value(value, {}) then return nil end\n\t\t\tlocal ok, encoded = pcall(M.encode, value)\n\t\t\tif not ok or type(encoded) ~= \"string\" then return nil end\n\t\t\tlocal reparsed = decode(encoded, true)\n\t\t\tif reparsed == nil or not same_edit_value(value, reparsed) then return nil end\n\t\t\t-- Keep the independent reparsed copy, never caller-owned mutable values.\n\t\t\tprepared[key] = { present = true, value = reparsed, encoded = encoded }\n\t\tend\n\tend\n\treturn prepared\nend\n\n--- Splices explicitly owned root members while retaining every unowned byte.\n--- Updates are a string-keyed map of {present=true,value=...} or {present=false}.\n--- Use the lossless null token for JSON null; nil is never an implicit deletion.\n--- Existing member keys/trivia/order survive replacement; new keys append in\n--- decoded-key order. Deletion removes that member's trivia and one delimiter.\n--- The candidate is strictly reparsed and checked against all requested cells.\n--- Receipts are codec-instance-local and reusable; no native IO occurs here.\n--- @param receipt table Authentic receipt from decode_root_object_source.\n--- @param updates table Explicit owned root-member edits.\n--- @return string|nil source Candidate JSON source, or nil on refusal.\n--- @return table|string model Reparsed model, or a bounded diagnostic.\n--- @return table|nil receipt Fresh candidate source receipt on success.\nfunction M.splice_root_object_source(receipt, updates)\n\tlocal source = type(receipt) == \"table\" and ROOT_SOURCES[receipt]\n\tif not source or next(receipt) ~= nil then return nil, \"Invalid JSON source receipt\" end\n\tlocal admitted, edits = pcall(prepare_edit_cells, updates)\n\tif not admitted or not edits then return nil, \"Invalid JSON source update cells\" end\n\tlocal raw, members = source.raw, source.members\n\tlocal parts, seen = {}, {}\n\tfor _, member in ipairs(members) do\n\t\tlocal cell = edits[member.key]\n\t\tseen[member.key] = true\n\t\tif cell == nil then\n\t\t\tparts[#parts + 1] = raw:sub(member.first, member.last)\n\t\telseif cell.present then\n\t\t\tparts[#parts + 1] = raw:sub(member.first, member.value_first - 1)\n\t\t\t\t.. cell.encoded .. raw:sub(member.value_last + 1, member.last)\n\t\tend\n\tend\n\tlocal appended = {}\n\tfor key, cell in pairs(edits) do if not seen[key] and cell.present then appended[#appended + 1] = key end end\n\ttable.sort(appended)\n\tfor _, key in ipairs(appended) do\n\t\tlocal quoted, key_source = pcall(M.quote, key)\n\t\tif not quoted or type(key_source) ~= \"string\" then return nil, \"JSON source key encoding failed\" end\n\t\tparts[#parts + 1] = key_source .. \":\" .. edits[key].encoded\n\tend\n\tlocal inner = table.concat(parts, \",\")\n\tif #members == 0 then inner = raw:sub(members.open + 1, members.close - 1) .. inner end\n\tlocal candidate = raw:sub(1, members.open) .. inner .. raw:sub(members.close)\n\tlocal model, candidate_receipt = decode_root_object_source(candidate)\n\tif not model then return nil, \"JSON source candidate failed strict reparse\" end\n\tlocal original = decode(raw, true)\n\tfor key, value in pairs(original) do\n\t\tlocal cell = edits[key]\n\t\tif cell == nil and not same_edit_value(value, rawget(model, key)) then\n\t\t\treturn nil, \"JSON source candidate changed an unowned member\"\n\t\tend\n\tend\n\tfor key, cell in pairs(edits) do\n\t\tlocal value = rawget(model, key)\n\t\tif (cell.present and (value == nil or not same_edit_value(cell.value, value)))\n\t\t\tor (not cell.present and value ~= nil) then return nil, \"JSON source candidate disagrees with update cells\" end\n\tend\n\tfor key in pairs(model) do\n\t\tif rawget(original, key) == nil and not (edits[key] and edits[key].present) then\n\t\t\treturn nil, \"JSON source candidate introduced an unowned member\"\n\t\tend\n\tend\n\treturn candidate, model, candidate_receipt\nend\n\nreturn M\n",
-		"core.text.engine.table_util": "--- _shared/core/text/engine/table_util.lua\n\n--- ==============================================================================\n--- MODULE: Table Utilities\n--- DESCRIPTION:\n--- The one owner of the generic table helpers the Lua drivers used to define\n--- inline: shallow and deep copies, sorted key lists, entry counts and\n--- structural comparisons.\n---\n--- FEATURES & RATIONALE:\n--- 1. Same results as the inline copies they replace: a copy walks pairs(),\n---    drops the metatable and keeps every key as it was unless the caller asks\n---    for the keys to be copied too.\n--- 2. Fail fast: a helper given something other than a table raises at the\n---    caller, as the inline loops did when pairs() met a nil. A cyclic table\n---    is refused by name instead of overflowing the stack.\n--- 3. Pure: no driver, file system or host dependency, so every boot stage\n---    can load it once the shared Lua root is on package.path.\n--- 4. tools/test/test-shared-lua-helpers-single-use.cjs fails when a driver\n---    or shared module defines one of these helpers inline again.\n--- ==============================================================================\n\nlocal M = {}\n\n--- Raises at the caller of a helper when its argument is not a table.\n--- @param value any Candidate argument.\n--- @param helper string Helper name, for the message.\nlocal function require_table(value, helper)\n\tif type(value) ~= \"table\" then\n\t\terror(string.format(\"table_util.%s expects a table, got %s\", helper, type(value)), 3)\n\tend\nend\n\n--- Copies one level: the copy holds the same keys and values.\n--- @param source table Table to copy.\n--- @return table copy New table without the source's metatable.\nfunction M.shallow_copy(source)\n\trequire_table(source, \"shallow_copy\")\n\tlocal copy = {}\n\tfor key, value in pairs(source) do copy[key] = value end\n\treturn copy\nend\n\n--- Copies a value recursively.\n--- @param value any Value to copy.\n--- @param copy_keys boolean Whether table keys are copied as well as values.\n--- @param visiting table Tables on the current path, to refuse a cycle.\n--- @return any copy\nlocal function deep_copy(value, copy_keys, visiting)\n\tif type(value) ~= \"table\" then return value end\n\tif visiting[value] then error(\"table_util: deep copy of a cyclic table\", 0) end\n\tvisiting[value] = true\n\tlocal copy = {}\n\tfor key, child in pairs(value) do\n\t\tif copy_keys then key = deep_copy(key, copy_keys, visiting) end\n\t\tcopy[key] = deep_copy(child, copy_keys, visiting)\n\tend\n\tvisiting[value] = nil\n\treturn copy\nend\n\n--- Copies every nested table value; keys stay the same objects, so a table\n--- used as a key keeps its identity. A table reached twice without a cycle\n--- is copied twice. Any other value is returned unchanged.\n--- @param value any Value to copy.\n--- @return any copy\nfunction M.deep_copy(value)\n\tif type(value) ~= \"table\" then return value end\n\treturn deep_copy(value, false, {})\nend\n\n--- Copies every nested table, keys included. Any other value is returned\n--- unchanged.\n--- @param value any Value to copy.\n--- @return any copy\nfunction M.deep_copy_with_keys(value)\n\tif type(value) ~= \"table\" then return value end\n\treturn deep_copy(value, true, {})\nend\n\n--- Orders two keys by their tostring() text, so a table mixing number and\n--- string keys sorts without raising. Pass it to sorted_keys.\n--- @param left any\n--- @param right any\n--- @return boolean\nfunction M.by_text(left, right) return tostring(left) < tostring(right) end\n\n--- Lists a table's keys in order: Lua's own < order, as table.sort(keys)\n--- gives (numbers numerically, strings bytewise, mixed types raise), unless\n--- the caller passes a comparison such as M.by_text.\n--- @param source table Table whose keys are listed.\n--- @param compare function|nil table.sort comparison of two keys.\n--- @return table keys Array of the keys, sorted.\nfunction M.sorted_keys(source, compare)\n\trequire_table(source, \"sorted_keys\")\n\tif compare ~= nil and type(compare) ~= \"function\" then\n\t\terror(\"table_util.sorted_keys expects a comparison function, got \" .. type(compare), 2)\n\tend\n\tlocal keys = {}\n\tfor key in pairs(source) do keys[#keys + 1] = key end\n\ttable.sort(keys, compare)\n\treturn keys\nend\n\n--- Counts every entry, array and hash parts alike.\n--- @param source table Table to count.\n--- @return integer count\nfunction M.count(source)\n\trequire_table(source, \"count\")\n\tlocal count = 0\n\tfor _ in pairs(source) do count = count + 1 end\n\treturn count\nend\n\n--- Counts the values a predicate accepts, array and hash parts alike.\n--- @param source table Table to count in.\n--- @param accepts function accepts(value, key) -> truthy for a counted entry.\n--- @return integer count\nfunction M.count_where(source, accepts)\n\trequire_table(source, \"count_where\")\n\tif type(accepts) ~= \"function\" then\n\t\terror(\"table_util.count_where expects a predicate function, got \" .. type(accepts), 2)\n\tend\n\tlocal count = 0\n\tfor key, value in pairs(source) do if accepts(value, key) then count = count + 1 end end\n\treturn count\nend\n\n--- Compares two values structurally: equal scalars, or tables holding equal\n--- values under the same keys at every depth. Metatables are not compared.\n--- @param left any\n--- @param right any\n--- @return boolean\nfunction M.deep_equal(left, right)\n\tif type(left) ~= type(right) then return false end\n\tif type(left) ~= \"table\" then return left == right end\n\tfor key, value in pairs(left) do if not M.deep_equal(value, right[key]) then return false end end\n\tfor key in pairs(right) do if left[key] == nil then return false end end\n\treturn true\nend\n\n--- Compares two tables one level deep: the same keys holding the same values.\n--- Anything other than two tables is unequal.\n--- @param left any\n--- @param right any\n--- @return boolean\nfunction M.shallow_equal(left, right)\n\tif type(left) ~= \"table\" or type(right) ~= \"table\" then return false end\n\tfor key, value in pairs(left) do if right[key] ~= value then return false end end\n\tfor key, value in pairs(right) do if left[key] ~= value then return false end end\n\treturn true\nend\n\nreturn M\n",
-		"layouts.engine.composer.keylayout": "--- _shared/layouts/engine/composer/keylayout.lua\n\n--- ==============================================================================\n--- MODULE: Keylayout Parser (Shared)\n--- DESCRIPTION:\n--- Reads the text of a macOS .keylayout into the CANONICAL parsed form every\n--- driver and tool agrees on, so the XKB converter, the macOS and Linux managers\n--- and the web composer stop owning one reader each.\n---\n--- The canonical form (schema 1) is plain data, ordered wherever the file's\n--- order matters, and carries only what a conversion reads. Absent fields are\n--- omitted, never null:\n---\n---   {\n---     schema = 1,\n---     name = \"keyboard name\",\n---     map_set = \"id of the default keyMapSet\",\n---     default_index = 0,                    -- keyMap used when no select matches\n---     selects = {                           -- the default layout's modifierMap\n---       { index = 1, modifiers = {          -- first match wins\n---           { required = {\"shift\"}, optional = {\"caps\"} } } },   -- sorted tokens\n---     },\n---     key_map_sets = {\n---       { id = \"set\", key_maps = {\n---           { index = 0, base = { set = \"set\", index = 0 },     -- baseMapSet chain\n---             keys = { { code = 0, output = \"a\" },              -- first <key> of a code wins\n---                      { code = 1, action = \"a_acute\" } } } } },\n---     },\n---     actions = { { id = \"a_acute\", whens = {\n---         { state = \"none\", output = \"a\", next = \"s1\" } } } },  -- state defaults to \"none\"\n---     terminators = { { state = \"s1\", output = \"^\" } },\n---   }\n---\n--- Modifier tokens are folded onto shift, option, control, command and caps\n--- (left/right/any variants are not told apart). Duplicate elements keep the\n--- first one, except a repeated baseIndex and a repeated modifierMap id, which\n--- the later definition replaces, as the reader this schema was derived from\n--- (keylayout_to_xkb.py) behaves. static/ergopti/linux/xkb_generation reads this\n--- same form (Keylayout.from_canonical) and the AutoHotkey parser and the web\n--- composer replay the corpus in _shared/tests/corpus/keylayout.\n---\n--- FEATURES & RATIONALE:\n--- 1. PURE Lua: no driver imports, no io. The caller reads the file.\n--- 2. Fail fast: a missing default layout, an undefined keyMapSet or modifierMap,\n---    or an unknown modifier token is an error, never a silent default.\n--- 3. Works on LuaJIT and Lua 5.4: entity decoding writes UTF-8 itself.\n--- ==============================================================================\n\nlocal M = {}\n\nM.SCHEMA = 1\n\n-- modifierMap tokens (Apple TN2056) folded onto the five modifiers a conversion\n-- distinguishes.\nlocal MODIFIER_TOKENS = {\n\tshift = \"shift\", rightShift = \"shift\", anyShift = \"shift\",\n\toption = \"option\", rightOption = \"option\", anyOption = \"option\",\n\tcontrol = \"control\", rightControl = \"control\", anyControl = \"control\",\n\tcommand = \"command\",\n\tcaps = \"caps\",\n}\n\nlocal NAMED_ENTITIES = { lt = \"<\", gt = \">\", amp = \"&\", quot = '\"', apos = \"'\" }\n\n\n\n\n\n-- ====================================\n-- ====================================\n-- ======= 1/ Text Helpers ============\n-- ====================================\n-- ====================================\n\n--- Keeps hexadecimal integer text from wrapping through Lua 5.4's signed domain.\n--- Decimal and floating-point syntax retain the reader's existing number grammar.\nlocal function exact_number(value)\n\tif type(value) == \"string\" then\n\t\tlocal sign, digits = value:match(\"^%s*([+-]?)0[xX]([%da-fA-F]+)%s*$\")\n\t\tif digits then\n\t\t\tdigits = digits:gsub(\"^0+\", \"\"):upper()\n\t\t\tif digits == \"\" then digits = \"0\" end\n\t\t\tlocal limit = sign == \"-\" and \"8000000000000000\" or \"7FFFFFFFFFFFFFFF\"\n\t\t\tif #digits > #limit or (#digits == #limit and digits > limit) then return nil end\n\t\tend\n\tend\n\treturn tonumber(value)\nend\n\n--- Validates before conversion so an oversized hexadecimal entity cannot alias.\nlocal function entity_scalar(digits, base)\n\tlocal significant = digits:gsub(\"^0+\", \"\"):upper()\n\tif significant == \"\" then significant = \"0\" end\n\tlocal limit = base == 16 and \"10FFFF\" or \"1114111\"\n\tif #significant > #limit or (#significant == #limit and significant > limit) then\n\t\terror(\"numeric character reference is outside the supported Unicode scalar domain\", 0)\n\tend\n\tlocal cp = tonumber(significant, base)\n\tif cp >= 0xD800 and cp <= 0xDFFF then\n\t\terror(\"numeric character reference is outside the supported Unicode scalar domain\", 0)\n\tend\n\treturn cp\nend\n\n--- Encodes one code point as UTF-8.\n--- @param cp number\n--- @return string\nlocal function utf8_char(cp)\n\tif cp < 0x80 then return string.char(cp) end\n\tif cp < 0x800 then return string.char(0xC0 + math.floor(cp / 0x40), 0x80 + cp % 0x40) end\n\tif cp < 0x10000 then\n\t\treturn string.char(0xE0 + math.floor(cp / 0x1000), 0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)\n\tend\n\treturn string.char(0xF0 + math.floor(cp / 0x40000), 0x80 + math.floor(cp / 0x1000) % 0x40,\n\t\t0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)\nend\n\n--- Decodes the XML character references a .keylayout attribute can hold.\n--- @param value string\n--- @return string\nlocal function decode_entities(value)\n\treturn (value:gsub(\"&(#?x?[%w]+);\", function(token)\n\t\tif token:sub(1, 2) == \"#x\" and token:sub(3):match(\"^%x+$\") then return utf8_char(entity_scalar(token:sub(3), 16)) end\n\t\tif token:sub(1, 1) == \"#\" and token:sub(2):match(\"^%d+$\") then return utf8_char(entity_scalar(token:sub(2), 10)) end\n\t\treturn NAMED_ENTITIES[token]\n\tend))\nend\n\n--- Removes every `<!-- ... -->` comment; an unterminated one stays.\n--- @param text string\n--- @return string\nlocal function strip_comments(text)\n\tlocal out, pos = {}, 1\n\twhile true do\n\t\tlocal open = text:find(\"<!--\", pos, true)\n\t\tif not open then break end\n\t\tlocal close = text:find(\"-->\", open + 4, true)\n\t\tif not close then break end\n\t\tout[#out + 1] = text:sub(pos, open - 1)\n\t\tpos = close + 3\n\tend\n\tout[#out + 1] = text:sub(pos)\n\treturn table.concat(out)\nend\n\n--- Matches one element tag at `at` (the position of a \"<\"), the way\n--- `<\/?Name (attr=\"v\" | attr='v')* /?>` reads; nil when the text there is not such a tag.\n--- @param text string\n--- @param at number\n--- @return table|nil tag { closing, name, attrs, self_closing, next }\nlocal function match_tag(text, at)\n\tlocal pos = at + 1\n\tlocal closing = false\n\tif text:sub(pos, pos) == \"/\" then closing = true; pos = pos + 1 end\n\tlocal name = text:match(\"^[A-Za-z][A-Za-z0-9]*\", pos)\n\tif not name then return nil end\n\tpos = pos + #name\n\tlocal attrs = {}\n\twhile true do\n\t\tlocal space = text:match(\"^%s+\", pos)\n\t\tif not space then break end\n\t\tlocal after_space = pos + #space\n\t\tlocal attr = text:match(\"^[A-Za-z_:][%w_:.%-]*\", after_space)\n\t\tif not attr then break end\n\t\tlocal cursor = after_space + #attr\n\t\t-- XML lets an attribute value sit in double or single quotes.\n\t\tlocal equals = text:match(\"^%s*=%s*[\\\"']\", cursor)\n\t\tif not equals then break end\n\t\tlocal quote = equals:sub(-1)\n\t\tlocal value_start = cursor + #equals\n\t\tlocal value_end = text:find(quote, value_start, true)\n\t\tif not value_end then break end\n\t\tattrs[#attrs + 1] = { attr, decode_entities(text:sub(value_start, value_end - 1)) }\n\t\tpos = value_end + 1\n\tend\n\tpos = pos + #(text:match(\"^%s*\", pos))\n\tlocal self_closing = false\n\tif text:sub(pos, pos) == \"/\" then self_closing = true; pos = pos + 1 end\n\tif text:sub(pos, pos) ~= \">\" then return nil end\n\tlocal map, duplicate = {}, nil\n\tfor _, pair in ipairs(attrs) do\n\t\tif map[pair[1]] ~= nil then duplicate = pair[1] end\n\t\tmap[pair[1]] = pair[2]\n\tend\n\treturn { closing = closing, name = name, attrs = map, duplicate_attribute = duplicate, self_closing = self_closing, next = pos + 1 }\nend\n\n-- The elements a conversion reads. A tag of one of them that match_tag cannot\n-- read is refused: skipping it silently dropped keys or whole keyMaps. Twin of\n-- _KNOWN_ELEMENTS in keylayout_to_xkb.py.\nlocal KNOWN_ELEMENTS = {\n\tkeyboard = true, layouts = true, layout = true, modifierMap = true, keyMapSelect = true, modifier = true,\n\tkeyMapSet = true, keyMap = true, key = true, actions = true, action = true, when = true, terminators = true,\n}\n\n--- Whether the text at `at` (a \"<\") opens a tag of a known element.\n--- @param text string\n--- @param at number\n--- @return boolean\nlocal function known_tag_start(text, at)\n\tlocal name = text:match(\"^<\/?([A-Za-z][A-Za-z0-9]*)[%s/>]\", at)\n\treturn name ~= nil and KNOWN_ELEMENTS[name] == true\nend\n\n-- The text helpers a .keylayout editor shares with this reader\n-- (layouts/engine/composer/keylayout_rows.lua), so both read a tag the same way.\nM.strip_comments = strip_comments\nM.match_tag = match_tag\n\n-- The preservation exporter keeps everything, but the conversion form above\n-- intentionally projects part of Apple's format. A native source export must\n-- refuse constructs that disappear before the target converter can report them.\nlocal CONVERSION_ATTRIBUTES = {\n\tkeyboard = { group = true, id = true, name = true, maxout = true }, layouts = {},\n\tlayout = { first = true, last = true, mapSet = true, modifiers = true },\n\tmodifierMap = { id = true, defaultIndex = true }, keyMapSelect = { mapIndex = true }, modifier = { keys = true },\n\tkeyMapSet = { id = true }, keyMap = { index = true, baseMapSet = true, baseIndex = true },\n\tkey = { code = true, output = true, action = true }, actions = {}, action = { id = true },\n\twhen = { state = true, output = true, next = true }, terminators = {},\n}\nlocal CONVERSION_PARENT = {\n\tkeyboard = \"\", layouts = \"keyboard\", layout = \"layouts\", modifierMap = \"keyboard\", keyMapSelect = \"modifierMap\",\n\tmodifier = \"keyMapSelect\", keyMapSet = \"keyboard\", keyMap = \"keyMapSet\", key = \"keyMap\",\n\tactions = \"keyboard\", action = \"actions\", when = { action = true, terminators = true }, terminators = \"keyboard\",\n}\nlocal CONVERSION_MODIFIERS = { anyShift = true, anyOption = true, anyControl = true, command = true, caps = true }\nlocal CONVERSION_NUMBERS = { first = true, last = true, defaultIndex = true, mapIndex = true, index = true, baseIndex = true, code = true }\n\n--- Refuses XML structure that the canonical conversion form cannot retain.\n--- This is a deliberately narrow conversion subset, not a native DTD validator.\n--- @param text string Original XML, before the lossy conversion projection.\n--- @return boolean admitted\n--- @return string|nil reason Stable path of the unsupported construct.\nfunction M.admit_conversion_source(text)\n\tif type(text) ~= \"string\" then return false, \"keylayout_text\" end\n\tlocal body, stack, position, root_count = strip_comments(text), {}, 1, 0\n\tlocal counts = { layouts = 0, layout = 0, modifierMap = 0, actions = 0, terminators = 0 }\n\twhile position <= #body do\n\t\tlocal open = body:find(\"<\", position, true)\n\t\tlocal between = body:sub(position, open and open - 1 or #body):gsub(\"^\\239\\187\\191\", \"\")\n\t\tif between:find(\"%S\") then return false, \"xml_text_outside_attributes\" end\n\t\tif not open then break end\n\t\tlocal declaration = body:match(\"^<%?xml%s.-%?>\", open) or body:match(\"^<!DOCTYPE%s+keyboard%s+SYSTEM%s+[^>]+>\", open)\n\t\tif declaration then\n\t\t\tif #stack > 0 or root_count > 0 then return false, \"xml_declaration_position\" end\n\t\t\tposition = open + #declaration\n\t\telse\n\t\t\tlocal tag = match_tag(body, open)\n\t\t\tif not tag then return false, \"xml_malformed_tag\" end\n\t\t\tlocal allowed = CONVERSION_ATTRIBUTES[tag.name]\n\t\t\tif not allowed then return false, \"element:\" .. tag.name end\n\t\t\tif tag.duplicate_attribute then return false, \"duplicate_attribute:\" .. tag.name .. \".\" .. tag.duplicate_attribute end\n\t\t\tfor attr in pairs(tag.attrs) do\n\t\t\t\tif not allowed[attr] or tag.closing then return false, \"attribute:\" .. tag.name .. \".\" .. attr end\n\t\t\t\tif CONVERSION_NUMBERS[attr] and (not tag.attrs[attr]:match(\"^%d+$\") or tonumber(tag.attrs[attr]) > 2147483647) then return false, \"numeric_attribute:\" .. tag.name .. \".\" .. attr end\n\t\t\tend\n\t\t\tif tag.closing then\n\t\t\t\tif tag.self_closing then return false, \"xml_self_closing_end_tag\" end\n\t\t\t\tif not stack[#stack] or stack[#stack].name ~= tag.name then return false, \"xml_unbalanced:\" .. tag.name end\n\t\t\t\ttable.remove(stack)\n\t\t\telse\n\t\t\t\tlocal parent = stack[#stack]\n\t\t\t\tlocal parent_name = parent and parent.name or \"\"\n\t\t\t\tlocal wanted = CONVERSION_PARENT[tag.name]\n\t\t\t\tif not (wanted == parent_name or type(wanted) == \"table\" and wanted[parent_name]) then return false, \"parent:\" .. tag.name end\n\t\t\t\tif tag.name == \"keyboard\" then root_count = root_count + 1; if root_count ~= 1 then return false, \"multiple_keyboards\" end end\n\t\t\t\tif counts[tag.name] ~= nil then counts[tag.name] = counts[tag.name] + 1; if counts[tag.name] > 1 then return false, \"multiple_\" .. tag.name end end\n\t\t\t\tlocal identity = tag.attrs.id or tag.attrs.index or tag.attrs.code or tag.attrs.state\n\t\t\t\tif tag.attrs.index or tag.attrs.code then identity = identity:gsub(\"^0+\", \"\"); if identity == \"\" then identity = \"0\" end end\n\t\t\t\tif identity and parent then\n\t\t\t\t\tlocal token = tag.name .. \":\" .. identity\n\t\t\t\t\tif parent.seen[token] then return false, \"duplicate:\" .. token end\n\t\t\t\t\tparent.seen[token] = true\n\t\t\t\tend\n\t\t\t\tif tag.name == \"modifier\" then\n\t\t\t\t\tfor token in (tag.attrs.keys or \"\"):gmatch(\"%S+\") do\n\t\t\t\t\t\tif not CONVERSION_MODIFIERS[token:gsub(\"%?$\", \"\")] then return false, \"modifier:\" .. token end\n\t\t\t\t\tend\n\t\t\t\telseif tag.name == \"key\" then\n\t\t\t\t\tif (tag.attrs.output ~= nil) == (tag.attrs.action ~= nil) then return false, \"key_output_kind\" end\n\t\t\t\telseif tag.name == \"keyMap\" then\n\t\t\t\t\tif tag.attrs.baseMapSet and not tag.attrs.baseIndex then return false, \"base_without_index\" end\n\t\t\t\telseif tag.name == \"when\" then\n\t\t\t\t\tif tag.attrs.state == nil then return false, \"when_without_state\" end\n\t\t\t\t\tif parent_name == \"terminators\" and tag.attrs.next then return false, \"terminator_next\" end\n\t\t\t\t\tif parent_name == \"action\" and (tag.attrs.output == \"\" or not tag.attrs.output and not tag.attrs.next or tag.attrs.next == \"\") then return false, \"empty_action_transition\" end\n\t\t\t\t\tif tag.attrs.next and tag.attrs.next ~= \"\" and tag.attrs.output and tag.attrs.output ~= \"\" then return false, \"simultaneous_output_and_next\" end\n\t\t\t\tend\n\t\t\t\tif not tag.self_closing then stack[#stack + 1] = { name = tag.name, seen = {} } end\n\t\t\tend\n\t\t\tposition = tag.next\n\t\tend\n\tend\n\tif #stack ~= 0 or root_count ~= 1 then return false, \"xml_incomplete\" end\n\treturn true\nend\n\n--- Parses a modifier `keys` attribute into sorted required and optional tokens.\n--- @param keys string\n--- @return table|nil entry { required, optional }\n--- @return string|nil err\nlocal function parse_modifier_keys(keys)\n\tlocal required, optional = {}, {}\n\tfor token in keys:gmatch(\"%S+\") do\n\t\tlocal is_optional = token:sub(-1) == \"?\"\n\t\tlocal name = is_optional and token:sub(1, -2) or token\n\t\tlocal folded = MODIFIER_TOKENS[name]\n\t\tif not folded then return nil, \"unknown modifier token '\" .. token .. \"'\" end\n\t\tif is_optional then optional[folded] = true else required[folded] = true end\n\tend\n\tlocal function sorted(set, minus)\n\t\tlocal out = {}\n\t\tfor token in pairs(set) do\n\t\t\tif not (minus and minus[token]) then out[#out + 1] = token end\n\t\tend\n\t\ttable.sort(out)\n\t\treturn out\n\tend\n\treturn { required = sorted(required), optional = sorted(optional, required) }\nend\n\n\n\n\n\n-- ====================================\n-- ====================================\n-- ======= 2/ Parser ==================\n-- ====================================\n-- ====================================\n\n--- Parses the text of a .keylayout into the canonical form.\n--- @param text string The file's text (UTF-8).\n--- @return table|nil canonical\n--- @return string|nil err The reason it cannot be read.\nfunction M.parse(text)\n\tif type(text) ~= \"string\" then return nil, \"keylayout text must be a string\" end\n\tlocal body = strip_comments(text)\n\tlocal name = \"\"\n\tlocal layouts = {}\n\tlocal modifier_maps = {} -- id -> { default_index, selects }\n\tlocal sets, set_order = {}, {} -- id -> { order = {index...}, maps = { [index] = { keys, key_order, base } } }\n\tlocal actions, action_order = {}, {}\n\tlocal terminators, terminator_order = {}, {}\n\n\tlocal current_modifier_map, current_select, current_set, current_map, current_action\n\tlocal in_terminators = false\n\n\tlocal pos = 1\n\twhile true do\n\t\tlocal open = body:find(\"<\", pos, true)\n\t\tif not open then break end\n\t\tlocal tag = match_tag(body, open)\n\t\tif not tag then\n\t\t\tif known_tag_start(body, open) then\n\t\t\t\tlocal _, newlines = body:sub(1, open):gsub(\"\\n\", \"\")\n\t\t\t\treturn nil, \"malformed tag on line \" .. (newlines + 1) .. \" of the comment-free text\"\n\t\t\tend\n\t\t\tpos = open + 1\n\t\telse\n\t\t\tpos = tag.next\n\t\t\tlocal attrs, kind = tag.attrs, tag.name\n\t\t\tif tag.closing then\n\t\t\t\tif kind == \"modifierMap\" then current_modifier_map = nil\n\t\t\t\telseif kind == \"keyMapSelect\" then current_select = nil\n\t\t\t\telseif kind == \"keyMapSet\" then current_set = nil\n\t\t\t\telseif kind == \"keyMap\" then current_map = nil\n\t\t\t\telseif kind == \"action\" then current_action = nil\n\t\t\t\telseif kind == \"terminators\" then in_terminators = false\n\t\t\t\tend\n\t\t\telseif kind == \"keyboard\" then\n\t\t\t\tname = attrs.name or \"\"\n\t\t\telseif kind == \"layout\" then\n\t\t\t\tlayouts[#layouts + 1] = attrs\n\t\t\telseif kind == \"modifierMap\" then\n\t\t\t\tif not attrs.id then return nil, \"modifierMap without id\" end\n\t\t\t\tcurrent_modifier_map = attrs.id\n\t\t\t\tlocal default_index = exact_number(attrs.defaultIndex or \"0\")\n\t\t\t\tif not default_index then return nil, \"modifierMap without a valid defaultIndex\" end\n\t\t\t\tmodifier_maps[current_modifier_map] = { default_index = default_index, selects = {} }\n\t\t\telseif kind == \"keyMapSelect\" and current_modifier_map ~= nil then\n\t\t\t\tif not exact_number(attrs.mapIndex) then return nil, \"keyMapSelect without mapIndex\" end\n\t\t\t\tcurrent_select = { index = exact_number(attrs.mapIndex), modifiers = {} }\n\t\t\t\tlocal selects = modifier_maps[current_modifier_map].selects\n\t\t\t\tselects[#selects + 1] = current_select\n\t\t\telseif kind == \"modifier\" and current_select ~= nil then\n\t\t\t\tlocal entry, err = parse_modifier_keys(attrs.keys or \"\")\n\t\t\t\tif not entry then return nil, err end\n\t\t\t\tcurrent_select.modifiers[#current_select.modifiers + 1] = entry\n\t\t\telseif kind == \"keyMapSet\" then\n\t\t\t\tif not attrs.id then return nil, \"keyMapSet without id\" end\n\t\t\t\tcurrent_set = attrs.id\n\t\t\t\tif not sets[current_set] then\n\t\t\t\t\tsets[current_set] = { maps = {}, order = {} }\n\t\t\t\t\tset_order[#set_order + 1] = current_set\n\t\t\t\tend\n\t\t\telseif kind == \"keyMap\" and current_set ~= nil then\n\t\t\t\tlocal index = exact_number(attrs.index)\n\t\t\t\tif not index then return nil, \"keyMap without index\" end\n\t\t\t\tlocal set = sets[current_set]\n\t\t\t\tif not set.maps[index] then\n\t\t\t\t\tset.maps[index] = { keys = {}, order = {} }\n\t\t\t\t\tset.order[#set.order + 1] = index\n\t\t\t\tend\n\t\t\t\tcurrent_map = set.maps[index]\n\t\t\t\tif attrs.baseIndex ~= nil then\n\t\t\t\t\tlocal base_index = exact_number(attrs.baseIndex)\n\t\t\t\t\tif not base_index then return nil, \"keyMap with a non-numeric baseIndex\" end\n\t\t\t\t\tcurrent_map.base = { set = attrs.baseMapSet or current_set, index = base_index }\n\t\t\t\tend\n\t\t\t\tif tag.self_closing then current_map = nil end\n\t\t\telseif kind == \"key\" and current_set ~= nil and current_map ~= nil then\n\t\t\t\tlocal code = exact_number(attrs.code)\n\t\t\t\tif not code then return nil, \"key without code\" end\n\t\t\t\tif current_map.keys[code] == nil then\n\t\t\t\t\tif attrs.output ~= nil then\n\t\t\t\t\t\tcurrent_map.keys[code] = { code = code, output = attrs.output }\n\t\t\t\t\t\tcurrent_map.order[#current_map.order + 1] = code\n\t\t\t\t\telseif attrs.action ~= nil then\n\t\t\t\t\t\tcurrent_map.keys[code] = { code = code, action = attrs.action }\n\t\t\t\t\t\tcurrent_map.order[#current_map.order + 1] = code\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\telseif kind == \"action\" then\n\t\t\t\tif not attrs.id then return nil, \"action without id\" end\n\t\t\t\tif actions[attrs.id] then\n\t\t\t\t\tcurrent_action = { whens = {}, order = {}, discarded = true }\n\t\t\t\telse\n\t\t\t\t\tcurrent_action = { id = attrs.id, whens = {}, order = {} }\n\t\t\t\t\tactions[attrs.id] = current_action\n\t\t\t\t\taction_order[#action_order + 1] = attrs.id\n\t\t\t\tend\n\t\t\t\tif tag.self_closing then current_action = nil end\n\t\t\telseif kind == \"when\" and current_action ~= nil then\n\t\t\t\tlocal state = attrs.state or \"none\"\n\t\t\t\tif current_action.whens[state] == nil then\n\t\t\t\t\tlocal output = attrs.output\n\t\t\t\t\tcurrent_action.whens[state] = { state = state, output = (output ~= nil and output ~= \"\") and output or nil, next = attrs.next }\n\t\t\t\t\tcurrent_action.order[#current_action.order + 1] = state\n\t\t\t\tend\n\t\t\telseif kind == \"when\" and in_terminators then\n\t\t\t\tif attrs.state ~= nil and terminators[attrs.state] == nil then\n\t\t\t\t\tterminators[attrs.state] = attrs.output or \"\"\n\t\t\t\t\tterminator_order[#terminator_order + 1] = attrs.state\n\t\t\t\tend\n\t\t\telseif kind == \"terminators\" then\n\t\t\t\tin_terminators = true\n\t\t\tend\n\t\tend\n\tend\n\n\tlocal default_layout\n\tfor _, item in ipairs(layouts) do\n\t\tif item.first == \"0\" then default_layout = item; break end\n\tend\n\tif not default_layout then return nil, 'no <layout first=\"0\"> element' end\n\tlocal map_set = default_layout.mapSet or \"\"\n\tlocal modifiers_id = default_layout.modifiers or \"\"\n\tif not sets[map_set] then return nil, \"keyMapSet '\" .. map_set .. \"' is not defined\" end\n\tif not modifier_maps[modifiers_id] then return nil, \"modifierMap '\" .. modifiers_id .. \"' is not defined\" end\n\n\tlocal out = {\n\t\tschema = M.SCHEMA,\n\t\tname = name,\n\t\tmap_set = map_set,\n\t\tdefault_index = modifier_maps[modifiers_id].default_index,\n\t\tselects = modifier_maps[modifiers_id].selects,\n\t\tkey_map_sets = {},\n\t\tactions = {},\n\t\tterminators = {},\n\t}\n\tfor _, id in ipairs(set_order) do\n\t\tlocal set = sets[id]\n\t\tlocal key_maps = {}\n\t\tfor _, index in ipairs(set.order) do\n\t\t\tlocal map = set.maps[index]\n\t\t\tlocal keys = {}\n\t\t\tfor _, code in ipairs(map.order) do keys[#keys + 1] = map.keys[code] end\n\t\t\tkey_maps[#key_maps + 1] = { index = index, base = map.base, keys = keys }\n\t\tend\n\t\tout.key_map_sets[#out.key_map_sets + 1] = { id = id, key_maps = key_maps }\n\tend\n\tfor _, id in ipairs(action_order) do\n\t\tlocal whens = {}\n\t\tfor _, state in ipairs(actions[id].order) do whens[#whens + 1] = actions[id].whens[state] end\n\t\tout.actions[#out.actions + 1] = { id = id, whens = whens }\n\tend\n\tfor _, state in ipairs(terminator_order) do\n\t\tout.terminators[#out.terminators + 1] = { state = state, output = terminators[state] }\n\tend\n\treturn out\nend\n\n\n--- Reads the admitted native-conversion subset and rejects unresolved references.\n--- The preservation reader remains permissive; converters must not turn missing\n--- maps or actions into apparently intentional empty character cells.\n--- @param text string Original XML.\n--- @return table|nil canonical\n--- @return string|nil reason Stable conversion refusal.\nfunction M.parse_conversion(text)\n\tlocal admitted, refusal = M.admit_conversion_source(text)\n\tif not admitted then return nil, \"unsupported_keylayout:\" .. refusal end\n\tlocal canonical, reason = M.parse(text)\n\tif not canonical then return nil, \"keylayout_parse:\" .. tostring(reason) end\n\treturn M.admit_canonical(canonical)\nend\n\n--- Rejects unresolved references in a canonical form, read from a file\n--- (M.parse_conversion) or compiled straight from a layout source\n--- (layout_composer/source_compiler.js compileCanonical).\n--- @param canonical table Schema-1 form.\n--- @return table|nil canonical\n--- @return string|nil reason Stable conversion refusal.\nfunction M.admit_canonical(canonical)\n\tif type(canonical) ~= \"table\" or canonical.schema ~= M.SCHEMA then return nil, \"canonical_schema\" end\n\tfor _, field in ipairs({ \"selects\", \"key_map_sets\", \"actions\", \"terminators\" }) do\n\t\tif type(canonical[field]) ~= \"table\" then return nil, \"canonical_field:\" .. field end\n\tend\n\tlocal sets, actions = {}, {}\n\tfor _, set in ipairs(canonical.key_map_sets) do\n\t\tsets[set.id] = {}\n\t\tfor _, map in ipairs(set.key_maps) do sets[set.id][map.index] = map end\n\tend\n\tfor _, action in ipairs(canonical.actions) do actions[action.id] = true end\n\tlocal root = sets[canonical.map_set]\n\tif not root then return nil, \"undefined_keymap_set\" end\n\tif not root[canonical.default_index] then return nil, \"undefined_default_keymap\" end\n\tfor _, select in ipairs(canonical.selects) do\n\t\tif not root[select.index] then return nil, \"undefined_selected_keymap:\" .. select.index end\n\tend\n\tfor _, maps in pairs(sets) do\n\t\tfor _, map in pairs(maps) do\n\t\t\tif map.base and (not sets[map.base.set] or not sets[map.base.set][map.base.index]) then return nil, \"undefined_base_keymap\" end\n\t\t\tfor _, key in ipairs(map.keys) do\n\t\t\t\tif key.action and not actions[key.action] then return nil, \"undefined_key_action:\" .. key.action end\n\t\t\tend\n\t\tend\n\tend\n\tfor _, maps in pairs(sets) do\n\t\tfor _, map in pairs(maps) do\n\t\t\tlocal seen, current = {}, map\n\t\t\twhile current do\n\t\t\t\tif seen[current] then return nil, \"cyclic_base_keymap\" end\n\t\t\t\tseen[current] = true\n\t\t\t\tcurrent = current.base and sets[current.base.set][current.base.index] or nil\n\t\t\tend\n\t\tend\n\tend\n\treturn canonical\nend\n\n\n\n\n\n-- ====================================\n-- ====================================\n-- ======= 3/ Element Positions =======\n-- ====================================\n-- ====================================\n\n--- Where the elements of a comment-free .keylayout text are, for an editor that\n--- rewrites cells in place (layouts/engine/composer/keylayout_rows.lua): the editor reads values\n--- through M.parse and positions through this, so tags are read in this module\n--- only. Positions are byte offsets into `body`; `open_stop` is the first byte\n--- after an opening tag, `close_start` the \"<\" of its closing tag and `stop` the\n--- first byte after the whole element.\n--- @param body string Comment-free text (M.strip_comments).\n--- @return table|nil positions { default_modifiers, modifier_maps = { [id] = { open_stop,\n---   self_closing } }, key_map_sets = { [id] = { open_stop, close_start, maps = { [index] =\n---   { start, open_stop, close_start, stop, self_closing } } } } }\n--- @return string|nil err\nfunction M.positions(body)\n\tlocal out = { modifier_maps = {}, key_map_sets = {} }\n\tlocal pos, set, map = 1, nil, nil\n\twhile true do\n\t\tlocal open = body:find(\"<\", pos, true)\n\t\tif not open then break end\n\t\tlocal tag = match_tag(body, open)\n\t\tif not tag then\n\t\t\tpos = open + 1\n\t\telse\n\t\t\tpos = tag.next\n\t\t\tlocal attrs, kind = tag.attrs, tag.name\n\t\t\tif tag.closing then\n\t\t\t\tif kind == \"keyMapSet\" and set ~= nil then\n\t\t\t\t\tset.close_start, set = open, nil\n\t\t\t\telseif kind == \"keyMap\" and map ~= nil then\n\t\t\t\t\tmap.close_start, map.stop, map = open, tag.next, nil\n\t\t\t\tend\n\t\t\telseif kind == \"layout\" and attrs.first == \"0\" and out.default_modifiers == nil then\n\t\t\t\tout.default_modifiers = attrs.modifiers\n\t\t\telseif kind == \"modifierMap\" and attrs.id ~= nil then\n\t\t\t\tout.modifier_maps[attrs.id] = { open_stop = tag.next, self_closing = tag.self_closing }\n\t\t\telseif kind == \"keyMapSet\" and attrs.id ~= nil then\n\t\t\t\tif out.key_map_sets[attrs.id] then return nil, \"keyMapSet '\" .. attrs.id .. \"' is defined twice\" end\n\t\t\t\tset = { open_stop = tag.next, maps = {} }\n\t\t\t\tout.key_map_sets[attrs.id] = set\n\t\t\t\tif tag.self_closing then set.close_start, set = tag.next, nil end\n\t\t\telseif kind == \"keyMap\" and set ~= nil and exact_number(attrs.index) ~= nil then\n\t\t\t\tlocal index = exact_number(attrs.index)\n\t\t\t\tif set.maps[index] then return nil, \"keyMap \" .. index .. \" is defined twice\" end\n\t\t\t\tmap = { start = open, open_stop = tag.next, self_closing = tag.self_closing }\n\t\t\t\tset.maps[index] = map\n\t\t\t\tif tag.self_closing then map.stop, map = tag.next, nil end\n\t\t\tend\n\t\tend\n\tend\n\treturn out, nil\nend\n\n--- The <key> elements of a keyMap's content, in order.\n--- @param content string The text between a keyMap's opening and closing tags.\n--- @return table keys Array of { code, start, stop, self_closing }.\nfunction M.key_positions(content)\n\tlocal keys, pos = {}, 1\n\twhile true do\n\t\tlocal open = content:find(\"<\", pos, true)\n\t\tif not open then break end\n\t\tlocal tag = match_tag(content, open)\n\t\tif not tag then\n\t\t\tpos = open + 1\n\t\telse\n\t\t\tpos = tag.next\n\t\t\tif tag.name == \"key\" and not tag.closing and exact_number(tag.attrs.code) ~= nil then\n\t\t\t\tkeys[#keys + 1] = { code = exact_number(tag.attrs.code), start = open, stop = tag.next,\n\t\t\t\t\tself_closing = tag.self_closing }\n\t\t\tend\n\t\tend\n\tend\n\treturn keys\nend\n\nreturn M\n",
-		"layouts.engine.composer.xkb_converter": "--- _shared/layouts/engine/composer/xkb_converter.lua\n\n--- ==============================================================================\n--- MODULE: Keylayout to XKB Converter (Shared)\n--- DESCRIPTION:\n--- Turns the canonical parsed form of a macOS .keylayout (layouts/engine/composer/keylayout.lua)\n--- into the two files the Linux layout manager installs: an XKB symbols file and\n--- an XCompose file. It is the rules of static/ergopti/linux/xkb_generation/\n--- keylayout_to_xkb.py, which stays as the repository's regeneration tool and the\n--- parity oracle: tools/test/test-keylayout-canonical-parity.cjs compares both\n--- converters byte for byte on every registry and archived layout.\n---\n--- Nothing here is specific to one layout:\n--- - the characters of each XKB level are read from the keyMap the layout's own\n---   modifierMap selects for that modifier combination;\n--- - physical keys come from the shared macOS keycode table, read through the\n---   layout's keycode convention;\n--- - dead keys come from the layout's actions and terminators, chained dead keys\n---   included; their XKB trigger is the standard dead keysym when one exists;\n--- - outputs longer than one character go through XCompose.\n---\n--- FEATURES & RATIONALE:\n--- 1. PURE Lua: no io, no logger. The keysym table, the symbols template and the\n---    keycode table are injected, so the driver owns where they are read from.\n--- 2. Fail fast: an undefined keyMapSet, an undefined action or a template that\n---    lacks a key line is an error, never a silent default.\n--- 3. Order is part of the output (XCompose lists borrowed keysyms and sequences in\n---    the order they are chosen), so every table that Python iterates in insertion\n---    order is kept as an ordered list here.\n--- ==============================================================================\n\nlocal TableUtil = require(\"core.text.engine.table_util\")\n\nlocal M = {}\n\n-- Key type every generated key uses; defined by xkb_types.txt.\nlocal TYPE_NAME = \"ERGOPTI_SEVEN_LEVEL\"\n\n-- The seven levels of that type, each described by the macOS modifiers that\n-- produce the same characters. The order is the order of the XKB levels.\nlocal XKB_LEVELS = {\n\t{},\n\t{ \"caps\" },\n\t{ \"shift\" },\n\t{ \"shift\", \"caps\" },\n\t{ \"command\" },\n\t{ \"option\" },\n\t{ \"shift\", \"option\" },\n}\n\n-- A source compiled straight to XKB (layout_composer/target_compiler.js) may\n-- hold one more modifier on XKB's fifth level: its canonical selectors name it\n-- \"level5\", and its keys type ISO_Level5_Shift or ISO_Level5_Lock. The type\n-- then grows these four levels after the seven (Caps Lock leaves them as they\n-- are, as it leaves AltGr's); it is written from the shipped seven-level type,\n-- so the two stay one definition.\nlocal LEVEL5_TOKEN = \"level5\"\nlocal LEVEL5_TYPE_NAME = \"ERGOPTI_ELEVEN_LEVEL\"\nlocal LEVEL5_LEVELS = {\n\t{ { LEVEL5_TOKEN }, \"LevelFive\", \"Level5\" },\n\t{ { \"shift\", LEVEL5_TOKEN }, \"Shift + LevelFive\", \"Shift + Level5\" },\n\t{ { \"option\", LEVEL5_TOKEN }, \"LevelThree + LevelFive\", \"AltGr + Level5\" },\n\t{ { \"shift\", \"option\", LEVEL5_TOKEN }, \"Shift + LevelThree + LevelFive\", \"Shift + AltGr + Level5\" },\n}\nlocal LEVEL5_KEYSYMS = { ISO_Level5_Shift = true, ISO_Level5_Lock = true }\n\n-- The number-row options (layout.direct_access_digits, layout.number_row_reorder_edges):\n-- the XKB names of the ten digit keys (1 to 0) and of the three edge keys, and which\n-- level takes which when a key trades its unshifted and Shift cells (levels 1 to 4 of\n-- XKB_LEVELS: base, Caps, Shift, Shift+Caps). Levels 5 to 7 (Ctrl/Alt/Win, AltGr) never move.\nlocal ROW_DIGIT_KEYS = { \"AE01\", \"AE02\", \"AE03\", \"AE04\", \"AE05\", \"AE06\", \"AE07\", \"AE08\", \"AE09\", \"AE10\" }\nlocal ROW_EDGE_KEYS = { \"TLDE\", \"AE11\", \"AE12\" }\nlocal ROW_LEVEL_PARTNER = { 3, 4, 1, 1 }\n\nlocal function set_of(list)\n\tlocal out = {}\n\tfor _, item in ipairs(list) do out[item] = true end\n\treturn out\nend\n\n-- XKB dead keysyms, used as the trigger of a dead key whose state is named after\n-- one of them (Kalamine names its states \"acute\", \"greek\", ...).\nlocal KNOWN_DEAD_KEYSYMS = set_of({\n\t\"dead_grave\", \"dead_acute\", \"dead_circumflex\", \"dead_tilde\", \"dead_perispomeni\",\n\t\"dead_macron\", \"dead_breve\", \"dead_abovedot\", \"dead_diaeresis\", \"dead_abovering\",\n\t\"dead_doubleacute\", \"dead_caron\", \"dead_cedilla\", \"dead_ogonek\", \"dead_iota\",\n\t\"dead_belowdot\", \"dead_hook\", \"dead_horn\", \"dead_stroke\", \"dead_abovecomma\",\n\t\"dead_abovereversedcomma\", \"dead_doublegrave\", \"dead_belowring\", \"dead_belowmacron\",\n\t\"dead_belowcircumflex\", \"dead_belowtilde\", \"dead_belowbreve\", \"dead_belowdiaeresis\",\n\t\"dead_invertedbreve\", \"dead_belowcomma\", \"dead_currency\", \"dead_lowline\",\n\t\"dead_aboveverticalline\", \"dead_belowverticalline\", \"dead_longsolidusoverlay\",\n\t\"dead_greek\", \"dead_hamza\",\n})\n\n-- XKB dead keysyms by the character a dead key types on its own, for layouts whose\n-- state names say nothing (Ergopti's \"s1_circumflex\" types \"^\").\nlocal DEAD_KEYSYMS_BY_TERMINATOR = {\n\t[\"`\"] = \"dead_grave\", [\"\\xC2\\xB4\"] = \"dead_acute\", [\"^\"] = \"dead_circumflex\",\n\t[\"~\"] = \"dead_tilde\", [\"\\xC2\\xAF\"] = \"dead_macron\", [\"\\xCB\\x89\"] = \"dead_macron\",\n\t[\"\\xCB\\x98\"] = \"dead_breve\", [\"\\xCB\\x99\"] = \"dead_abovedot\", [\"\\xC2\\xA8\"] = \"dead_diaeresis\",\n\t[\"\\xCB\\x9A\"] = \"dead_abovering\", [\"\\xCB\\x9D\"] = \"dead_doubleacute\", [\"\\xCB\\x87\"] = \"dead_caron\",\n\t[\"\\xC2\\xB8\"] = \"dead_cedilla\", [\"\\xCB\\x9B\"] = \"dead_ogonek\", [\"\\xC2\\xA4\"] = \"dead_currency\",\n\t[\"\\xC2\\xB5\"] = \"dead_greek\",\n}\n\n-- Keysyms no layout is expected to type, borrowed to carry an output longer than\n-- one character or a dead key without a keysym of its own; XCompose turns each back\n-- into its text. Taken in this (sorted) order; a keysym the layout already types is\n-- skipped.\nlocal BORROWED_KEYSYMS = {\n\t\"fiveeighths\", \"fivesixths\", \"fourfifths\", \"oneeighth\", \"onefifth\", \"onesixth\",\n\t\"onethird\", \"seveneighths\", \"threeeighths\", \"threefifths\", \"twofifths\", \"twothirds\",\n}\n-- Once those are used up, Unicode private-use keysyms take over.\nlocal PRIVATE_USE_FIRST = 0xF0000\n\nlocal NO_SYMBOL = \"NoSymbol\"\n\n\n\n\n\n-- ====================================\n-- ====================================\n-- ======= 1/ Text Helpers ============\n-- ====================================\n-- ====================================\n\n--- Number of code points of a UTF-8 string.\nlocal function ulen(s)\n\tlocal count = 0\n\tfor i = 1, #s do\n\t\tlocal b = s:byte(i)\n\t\tif b < 0x80 or b >= 0xC0 then count = count + 1 end\n\tend\n\treturn count\nend\n\n--- First code point of a non-empty UTF-8 string.\nlocal function first_codepoint(s)\n\tlocal b = s:byte(1)\n\tif b < 0x80 then return b end\n\tlocal len = b >= 0xF0 and 4 or b >= 0xE0 and 3 or 2\n\tlocal cp = b % (2 ^ (7 - len))\n\tfor i = 2, len do cp = cp * 64 + (s:byte(i) % 64) end\n\treturn cp\nend\n\nlocal function unicode_keysym(char)\n\treturn string.format(\"U%04X\", first_codepoint(char))\nend\n\n--- Whether `text` types something visible (no C0/C1 control character).\nlocal function is_printable(text)\n\tif text == \"\" then return false end\n\tlocal i, n = 1, #text\n\twhile i <= n do\n\t\tlocal b = text:byte(i)\n\t\tif b < 0x20 or b == 0x7F then return false end\n\t\tif b == 0xC2 then\n\t\t\tlocal nb = text:byte(i + 1)\n\t\t\tif nb and nb >= 0x80 and nb <= 0x9F then return false end\n\t\tend\n\t\ti = i + 1\n\tend\n\treturn true\nend\n\n--- Renders `text` as a Compose string literal (backslash and quote escaped).\nlocal function compose_string(text)\n\treturn '\"' .. text:gsub(\"\\\\\", \"\\\\\\\\\"):gsub('\"', '\\\\\"') .. '\"'\nend\n\n--- The keysyms a written Compose line types, or nil for a blank line.\n--- @param line string\n--- @return table|nil\nlocal function compose_keys(line)\n\tlocal keys, position = {}, 1\n\twhile true do\n\t\tlocal _, last, name = line:find(\"^<([^>]+)>%s*\", position)\n\t\tif not last then break end\n\t\tkeys[#keys + 1] = name\n\t\tposition = last + 1\n\tend\n\tif #keys == 0 or line:sub(position, position) ~= \":\" then return nil end\n\treturn keys\nend\n\n--- Moves each written sequence before every written sequence it starts.\n--- A dead state's own line (`<dead_abovedot> : \"˙\"`) can be written after a\n--- chained state whose sequences it starts. libxkbcommon 1.6 (Ubuntu 24.04)\n--- keeps the longer sequences whatever the order; 1.13 (Ubuntu 26.04) lets a\n--- shorter line written later replace them, so that one line cut every\n--- sequence the dead key starts. Written first, the shorter line is extended by\n--- the longer ones on both. Lines already in that order keep their place; the\n--- Python converter (keylayout_to_xkb.prefixes_before_extensions) orders the\n--- same way.\n--- @param lines table\n--- @return table\nlocal function prefixes_before_extensions(lines)\n\tlocal keys_of, first_extension = {}, {}\n\tfor index, line in ipairs(lines) do\n\t\tlocal keys = compose_keys(line)\n\t\tkeys_of[index] = keys or false\n\t\tfor size = 1, (keys and #keys or 1) - 1 do\n\t\t\tlocal prefix = table.concat(keys, \" \", 1, size)\n\t\t\tif first_extension[prefix] == nil then first_extension[prefix] = index end\n\t\tend\n\tend\n\tlocal order = {}\n\tfor index in ipairs(lines) do\n\t\tlocal keys = keys_of[index]\n\t\tlocal target = index\n\t\tif keys then target = math.min(index, first_extension[table.concat(keys, \" \")] or index) end\n\t\t-- A moved line goes just before the first line it starts, a shorter\n\t\t-- prefix before a longer one.\n\t\torder[index] = { target, target < index and 0 or 1, keys and #keys or 0, index }\n\tend\n\ttable.sort(order, function(a, b)\n\t\tfor field = 1, 4 do\n\t\t\tif a[field] ~= b[field] then return a[field] < b[field] end\n\t\tend\n\t\treturn false\n\tend)\n\tlocal ordered_lines = {}\n\tfor position, entry in ipairs(order) do ordered_lines[position] = lines[entry[4]] end\n\treturn ordered_lines\nend\n\n--- An insertion-ordered string-keyed map.\nlocal function ordered()\n\tlocal keys, values = {}, {}\n\tlocal map = { keys = keys, values = values }\n\tfunction map.set(key, value)\n\t\tif values[key] == nil then keys[#keys + 1] = key end\n\t\tvalues[key] = value\n\tend\n\tfunction map.has(key) return values[key] ~= nil end\n\tfunction map.get(key) return values[key] end\n\treturn map\nend\n\nlocal function fail(message) error({ keylayout_error = message }, 0) end\n\n--- Stable sort of tuples { a, b }: by a, then by b (byte order, which is code point\n--- order for UTF-8).\nlocal function sort_pairs(list)\n\ttable.sort(list, function(x, y)\n\t\tif x[1] ~= y[1] then return x[1] < y[1] end\n\t\treturn x[2] < y[2]\n\tend)\nend\n\n\n\n\n\n-- ====================================\n-- ====================================\n-- ======= 2/ Layout Lookup ===========\n-- ====================================\n-- ====================================\n\n--- Indexes the canonical form for lookups.\nlocal function index_layout(canonical)\n\tlocal sets = {}\n\tfor _, set in ipairs(canonical.key_map_sets) do\n\t\tlocal maps = {}\n\t\tfor _, key_map in ipairs(set.key_maps) do\n\t\t\tlocal keys = {}\n\t\t\tfor _, key in ipairs(key_map.keys) do\n\t\t\t\tkeys[key.code] = key.output ~= nil and { \"output\", key.output } or { \"action\", key.action }\n\t\t\tend\n\t\t\tmaps[key_map.index] = { keys = keys, base = key_map.base }\n\t\tend\n\t\tsets[set.id] = maps\n\tend\n\tlocal actions, action_ids = {}, {}\n\tfor _, action in ipairs(canonical.actions) do\n\t\tlocal whens = {}\n\t\tfor _, when in ipairs(action.whens) do whens[when.state] = when end\n\t\tactions[action.id] = { id = action.id, list = action.whens, whens = whens }\n\t\taction_ids[#action_ids + 1] = action.id\n\tend\n\tlocal terminators = {}\n\tfor _, item in ipairs(canonical.terminators) do terminators[item.state] = item.output end\n\treturn { canonical = canonical, sets = sets, actions = actions, action_ids = action_ids, terminators = terminators }\nend\n\n--- keyMap index the layout selects when exactly `pressed` (a set) are down.\nlocal function key_map_index(layout, pressed)\n\tfor _, select in ipairs(layout.canonical.selects) do\n\t\tfor _, modifier in ipairs(select.modifiers) do\n\t\t\tlocal allowed = set_of(modifier.required)\n\t\t\tlocal fits = true\n\t\t\tfor _, token in ipairs(modifier.required) do\n\t\t\t\tif not pressed[token] then fits = false end\n\t\t\tend\n\t\t\tfor _, token in ipairs(modifier.optional) do allowed[token] = true end\n\t\t\tfor token in pairs(pressed) do\n\t\t\t\tif not allowed[token] then fits = false end\n\t\t\tend\n\t\t\tif fits then return select.index end\n\t\tend\n\tend\n\treturn layout.canonical.default_index\nend\n\n--- The <key> of `code` in keyMap `index`, following baseMapSet.\nlocal function key_entry(layout, set_id, index, code, depth)\n\tif depth > 8 then fail(\"keyMap base chain is too deep (cycle?)\") end\n\tlocal maps = layout.sets[set_id]\n\tif maps == nil then fail(\"keyMapSet '\" .. set_id .. \"' is not defined\") end\n\tlocal map = maps[index]\n\tif map ~= nil and map.keys[code] ~= nil then return map.keys[code] end\n\tif map ~= nil and map.base ~= nil then\n\t\treturn key_entry(layout, map.base.set, map.base.index, code, depth + 1)\n\tend\n\treturn nil\nend\n\n--- What `code` types in keyMap `index` from the neutral state.\nlocal function resolve(layout, index, code)\n\tlocal entry = key_entry(layout, layout.canonical.map_set, index, code, 0)\n\tif entry == nil then return { kind = \"none\", text = \"\", state = \"\", action = \"\" } end\n\tlocal kind, value = entry[1], entry[2]\n\tif kind == \"output\" then\n\t\tif is_printable(value) then return { kind = \"text\", text = value, state = \"\", action = \"\" } end\n\t\treturn { kind = \"none\", text = \"\", state = \"\", action = \"\" }\n\tend\n\tlocal action = layout.actions[value]\n\tif action == nil then fail(\"key \" .. code .. \" uses undefined action '\" .. value .. \"'\") end\n\tlocal when = action.whens.none\n\tlocal output, next_state = when and when.output, when and when.next\n\tif next_state ~= nil and next_state ~= \"\" then\n\t\tlocal terminator = layout.terminators[next_state] or \"\"\n\t\treturn { kind = \"dead\", text = terminator ~= \"\" and terminator or action.id, state = next_state, action = action.id }\n\tend\n\tif output ~= nil and output ~= \"\" and is_printable(output) then\n\t\treturn { kind = \"text\", text = output, state = \"\", action = action.id }\n\tend\n\treturn { kind = \"none\", text = \"\", state = \"\", action = \"\" }\nend\n\n\n\n\n\n-- ====================================\n-- ====================================\n-- ======= 3/ Conversion ==============\n-- ====================================\n-- ====================================\n\n--- Reads the shared keycode table for one keycode convention: its character\n--- keys, then its `extra_keys` (the JIS and ABNT keys), marked optional: the\n--- symbols file writes an optional key only when the layout types on it.\n--- @param table_data table Decoded mac_keycodes.json.\n--- @param convention string \"iso\" or \"ansi\".\n--- @return table|nil pairs Array of { xkb_name, mac_code, optional }.\n--- @return string|nil err\nfunction M.keycodes(table_data, convention)\n\tlocal known = false\n\tfor _, name in ipairs(table_data.conventions or {}) do\n\t\tif name == convention then known = true end\n\tend\n\tif not known then return nil, \"unknown keycode convention '\" .. tostring(convention) .. \"'\" end\n\tlocal pairs_out = {}\n\tfor _, key in ipairs(table_data.keys) do\n\t\tlocal mac = key.mac\n\t\tpairs_out[#pairs_out + 1] = { key.xkb, type(mac) == \"table\" and mac[convention] or mac }\n\tend\n\tfor _, key in ipairs(table_data.extra_keys or {}) do\n\t\tpairs_out[#pairs_out + 1] = { key.xkb, key.mac, true }\n\tend\n\treturn pairs_out\nend\n\nlocal Converter = {}\nConverter.__index = Converter\n\n--- The levels and key type a conversion writes: the seven-level type, or the\n--- eleven-level one when the source holds a modifier on XKB's fifth level.\n--- @param level5 table|nil { keys = { { xkb = \"RCTL\", keysym = \"ISO_Level5_Shift\" }... } }\n--- @return table { name, levels }\nfunction M.level_plan(level5)\n\tif level5 == nil then return { name = TYPE_NAME, levels = XKB_LEVELS } end\n\tif type(level5.keys) ~= \"table\" or #level5.keys == 0 then fail(\"the fifth level has no key\") end\n\tfor _, key in ipairs(level5.keys) do\n\t\tif type(key.xkb) ~= \"string\" or not key.xkb:match(\"^%u[%u%d]*$\") then fail(\"a fifth-level key needs an XKB key name\") end\n\t\tif not LEVEL5_KEYSYMS[key.keysym] then fail(\"a fifth-level key types ISO_Level5_Shift or ISO_Level5_Lock\") end\n\tend\n\tlocal levels = {}\n\tfor index, tokens in ipairs(XKB_LEVELS) do levels[index] = tokens end\n\tfor _, level in ipairs(LEVEL5_LEVELS) do levels[#levels + 1] = level[1] end\n\treturn { name = LEVEL5_TYPE_NAME, levels = levels }\nend\n\n--- The types file a conversion ships: the shipped one, with the eleven-level\n--- type written from its seven-level type when the fifth level is used.\n--- @param types string Shipped xkb_types.txt.\n--- @param level5 table|nil As M.level_plan.\n--- @return string types\nfunction M.types_text(types, level5)\n\tif level5 == nil then return types end\n\tlocal start = types:find('type%s+\"' .. TYPE_NAME .. '\"%s*{')\n\tif not start then fail(\"the types file has no \" .. TYPE_NAME .. \" type\") end\n\tlocal stop = select(2, types:find(\"\\n%s*};\", start))\n\tif not stop then fail(\"the \" .. TYPE_NAME .. \" type is not closed\") end\n\tlocal block = types:sub(start, stop)\n\tblock = block:gsub('\"' .. TYPE_NAME .. '\"', '\"' .. LEVEL5_TYPE_NAME .. '\"', 1)\n\tlocal modifiers_found\n\tblock, modifiers_found = block:gsub(\"(modifiers%s*=%s*[^;]-LevelThree)\", \"%1 + LevelFive\", 1)\n\tif modifiers_found ~= 1 then fail(\"the \" .. TYPE_NAME .. \" type has no LevelThree modifiers line\") end\n\t-- Integer levels: xkbcomp names only Level1 to Level8.\n\tlocal maps, names = {}, {}\n\tfor offset, level in ipairs(LEVEL5_LEVELS) do\n\t\tlocal number = #XKB_LEVELS + offset\n\t\tmaps[#maps + 1] = string.format(\"        map[%s] = %d;\", level[2], number)\n\t\tmaps[#maps + 1] = string.format(\"        map[Lock + %s] = %d;\", level[2], number)\n\t\tnames[#names + 1] = string.format('        level_name[%d] = \"%s\";', number, level[3])\n\tend\n\tlocal last_map = 0\n\tfor position in block:gmatch(\"()map%[[^\\n]*\\n\") do last_map = position end\n\tlocal map_end = block:find(\"\\n\", last_map, true)\n\tblock = block:sub(1, map_end) .. table.concat(maps, \"\\n\") .. \"\\n\" .. block:sub(map_end + 1)\n\tlocal last_name = 0\n\tfor position in block:gmatch(\"()level_name%[[^\\n]*\\n\") do last_name = position end\n\tif last_name == 0 then fail(\"the \" .. TYPE_NAME .. \" type has no level names\") end\n\tlocal name_end = block:find(\"\\n\", last_name, true)\n\tblock = block:sub(1, name_end) .. table.concat(names, \"\\n\") .. \"\\n\" .. block:sub(name_end + 1)\n\treturn types:sub(1, stop) .. \"\\n\\n    \" .. block .. types:sub(stop + 1)\nend\n\nlocal function new_converter(layout, keycodes, hints, keysyms, private_states, plan)\n\tlocal self = setmetatable({}, Converter)\n\tself.layout = layout\n\tself.type_name = plan.name\n\tself.levels = plan.levels\n\t-- Dead states whose trigger is borrowed instead of standard, see M.convert.\n\tself.private_states = private_states\n\tself.keycodes = keycodes\n\tself.keysyms = keysyms\n\tself.base_level_only = set_of(hints.base_level_only or {})\n\tself.level_indices = {}\n\tfor level, modifiers in ipairs(plan.levels) do\n\t\tself.level_indices[level] = key_map_index(layout, set_of(modifiers))\n\tend\n\t-- Insertion order matters: XCompose lists these in this order.\n\tself.borrowed = ordered()\n\tfor _, pair in ipairs(hints.keysym_overrides or {}) do self.borrowed.set(pair[1], pair[2]) end\n\tself.grid = {}\n\tfor _, key in ipairs(keycodes) do\n\t\tlocal cells = {}\n\t\tfor level, index in ipairs(self.level_indices) do cells[level] = resolve(layout, index, key[2]) end\n\t\tself.grid[key[1]] = cells\n\tend\n\tfor _, cells in pairs(self.grid) do\n\t\tfor level = 2, #cells do\n\t\t\tlocal cell = cells[level]\n\t\t\tif cell.kind == \"text\" and self.base_level_only[cell.text] and ulen(cell.action) == 1 then\n\t\t\t\tcell.text = cell.action\n\t\t\tend\n\t\tend\n\tend\n\tself.taken = {}\n\tfor _, cells in pairs(self.grid) do\n\t\tfor _, cell in ipairs(cells) do\n\t\t\tif cell.kind == \"text\" and ulen(cell.text) == 1 and not self.borrowed.has(cell.text) then\n\t\t\t\tself.taken[self.keysyms[cell.text] or unicode_keysym(cell.text)] = true\n\t\t\tend\n\t\tend\n\tend\n\tfor _, keysym in pairs(self.borrowed.values) do self.taken[keysym] = true end\n\tself.dead_triggers = {}\n\tself.dead_trigger_values = {}\n\tself.dead_trigger_states = {}\n\tself.swapped = {}\n\treturn self\nend\n\nfunction Converter:borrow()\n\tfor _, keysym in ipairs(BORROWED_KEYSYMS) do\n\t\tif not self.taken[keysym] then\n\t\t\tself.taken[keysym] = true\n\t\t\treturn keysym\n\t\tend\n\tend\n\tlocal code = PRIVATE_USE_FIRST\n\twhile self.taken[string.format(\"U%X\", code)] do code = code + 1 end\n\tlocal keysym = string.format(\"U%X\", code)\n\tself.taken[keysym] = true\n\treturn keysym\nend\n\n--- Keysym typing `text`; borrows one for multi-character outputs.\nfunction Converter:text_keysym(text)\n\tif self.borrowed.has(text) then return self.borrowed.get(text) end\n\tif ulen(text) >= 2 then\n\t\tlocal keysym = self:borrow()\n\t\tself.borrowed.set(text, keysym)\n\t\treturn keysym\n\tend\n\treturn self.keysyms[text] or unicode_keysym(text)\nend\n\n--- Keysym naming the character an action types from the neutral state; used for the\n--- key pressed inside a dead-key state.\nfunction Converter:base_keysym(action_id)\n\tlocal action = self.layout.actions[action_id]\n\tlocal text = action_id\n\tif action ~= nil and ulen(action_id) ~= 1 then\n\t\tlocal when = action.whens.none\n\t\tlocal output, next_state = when and when.output, when and when.next\n\t\tif next_state ~= nil and next_state ~= \"\" then\n\t\t\tlocal terminator = self.layout.terminators[next_state] or \"\"\n\t\t\ttext = terminator ~= \"\" and terminator or action_id\n\t\telseif output ~= nil and output ~= \"\" then\n\t\t\ttext = output\n\t\tend\n\tend\n\tif self.borrowed.has(text) then return self.borrowed.get(text) end\n\tif ulen(text) == 1 then return self.keysyms[text] or unicode_keysym(text) end\n\treturn self.keysyms[text] or text\nend\n\n--- Keysyms ending a Compose sequence for `action_id` in a dead-key state.\n--- A key pressed inside a dead-key state sends what it sends from the neutral state: a\n--- dead key sends its own dead keysym, and an action whose one-character id is not\n--- what it types sends its output. Naming only base_keysym left those untypable and\n--- made a plain action and a dead-key action with the same base keysym collide. The\n--- base keysym stays first when a key sends it; a dead key also using the action adds\n--- its trigger; an action no key uses keeps its base keysym. A base_level_only key\n--- (Ergopti+'s magic key) also adds the keysym its base level sends: inside a dead\n--- state macOS types the action's output for it. Twin of state_keysyms in\n--- keylayout_to_xkb.py.\nfunction Converter:state_keysyms(action_id)\n\tlocal typed = self:keysyms_typing_action(action_id)\n\tlocal base = self:base_keysym(action_id)\n\tif #typed == 0 then return { base } end\n\tlocal has_base = false\n\tfor _, keysym in ipairs(typed) do if keysym == base then has_base = true end end\n\tif not has_base then\n\t\tlocal copy = {}\n\t\tfor i, keysym in ipairs(typed) do copy[i] = keysym end\n\t\treturn copy\n\tend\n\tlocal result = { base }\n\tfor _, keysym in ipairs(typed) do\n\t\tif keysym ~= base and (self.dead_trigger_values[keysym] or self:is_base_level_only_keysym(keysym)) then\n\t\t\tresult[#result + 1] = keysym\n\t\tend\n\tend\n\treturn result\nend\n\n--- True when `keysym` is what a base_level_only text (the magic key) types.\nfunction Converter:is_base_level_only_keysym(keysym)\n\tfor text in pairs(self.base_level_only) do\n\t\tif ulen(text) == 1 and self:text_keysym(text) == keysym then return true end\n\tend\n\treturn false\nend\n\n--- Keysym a dead key entering `state` produces.\nfunction Converter:dead_trigger(state)\n\tif self.dead_triggers[state] ~= nil then return self.dead_triggers[state] end\n\tlocal terminator = self.layout.terminators[state] or \"\"\n\tlocal keysym = nil\n\tif self.private_states[state] then\n\t\tkeysym = nil\n\telseif self.borrowed.has(terminator) then\n\t\tkeysym = self.borrowed.get(terminator)\n\telseif KNOWN_DEAD_KEYSYMS[\"dead_\" .. state] then\n\t\tkeysym = \"dead_\" .. state\n\telseif DEAD_KEYSYMS_BY_TERMINATOR[terminator] then\n\t\tkeysym = DEAD_KEYSYMS_BY_TERMINATOR[terminator]\n\telseif ulen(terminator) == 1 and self.keysyms[terminator] then\n\t\tlocal named = self.keysyms[terminator]\n\t\tif not self.taken[named] then keysym = named end\n\tend\n\tif keysym == nil or self.dead_trigger_values[keysym] then keysym = self:borrow() end\n\tself.taken[keysym] = true\n\tself.dead_triggers[state] = keysym\n\tself.dead_trigger_values[keysym] = true\n\tself.dead_trigger_states[#self.dead_trigger_states + 1] = state\n\treturn keysym\nend\n\nfunction Converter:cell_keysym(cell)\n\tif cell.kind == \"dead\" then return self:dead_trigger(cell.state) end\n\tif cell.kind == \"text\" then return self:text_keysym(cell.text) end\n\treturn nil\nend\n\n--- Keysyms of every key/level whose <key> uses `action_id`.\nfunction Converter:keysyms_typing_action(action_id)\n\tif self.action_keysyms == nil then\n\t\tlocal by_action, seen = {}, {}\n\t\tfor _, key in ipairs(self.keycodes) do\n\t\t\tfor level in ipairs(self.level_indices) do\n\t\t\t\t-- A key that traded levels holds at grid level L what its keyMap selects for the partner.\n\t\t\t\tlocal source = self.swapped[key[1]] and ROW_LEVEL_PARTNER[level] or level\n\t\t\t\tlocal entry = key_entry(self.layout, self.layout.canonical.map_set, self.level_indices[source], key[2], 0)\n\t\t\t\tif entry ~= nil and entry[1] == \"action\" then\n\t\t\t\t\tlocal keysym = self:cell_keysym(self.grid[key[1]][level])\n\t\t\t\t\tby_action[entry[2]] = by_action[entry[2]] or {}\n\t\t\t\t\tseen[entry[2]] = seen[entry[2]] or {}\n\t\t\t\t\tif keysym and not seen[entry[2]][keysym] then\n\t\t\t\t\t\tseen[entry[2]][keysym] = true\n\t\t\t\t\t\ttable.insert(by_action[entry[2]], keysym)\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\t\tself.action_keysyms = by_action\n\tend\n\treturn self.action_keysyms[action_id] or {}\nend\n\n--- Keysym sequences entering each dead-key state, chains included.\nfunction Converter:dead_sequences()\n\tlocal sequences, seen = {}, {}\n\tlocal function add(state, sequence)\n\t\tlocal key = table.concat(sequence, \"\\0\")\n\t\tsequences[state] = sequences[state] or {}\n\t\tseen[state] = seen[state] or {}\n\t\tif seen[state][key] then return false end\n\t\tseen[state][key] = true\n\t\ttable.insert(sequences[state], sequence)\n\t\treturn true\n\tend\n\tfor _, key in ipairs(self.keycodes) do\n\t\tfor _, cell in ipairs(self.grid[key[1]]) do\n\t\t\tif cell.kind == \"dead\" then add(cell.state, { self:dead_trigger(cell.state) }) end\n\t\tend\n\tend\n\t-- A chained dead key is an action that, inside state P, moves to state S.\n\t-- Iterate to a fixed point so chains of any length are found.\n\tlocal changed, rounds = true, 0\n\tlocal ids = {}\n\tfor _, id in ipairs(self.layout.action_ids) do ids[#ids + 1] = id end\n\ttable.sort(ids)\n\twhile changed do\n\t\trounds = rounds + 1\n\t\tif rounds > 16 then fail(\"dead-key chains do not terminate\") end\n\t\tchanged = false\n\t\tfor _, action_id in ipairs(ids) do\n\t\t\tlocal action = self.layout.actions[action_id]\n\t\t\tfor _, when in ipairs(action.list) do\n\t\t\t\tlocal state, next_state = when.state, when.next\n\t\t\t\tif state ~= \"none\" and next_state ~= nil and next_state ~= \"\" and sequences[state] ~= nil then\n\t\t\t\t\tlocal prefixes = {}\n\t\t\t\t\tfor i, prefix in ipairs(sequences[state]) do prefixes[i] = prefix end\n\t\t\t\t\tfor _, prefix in ipairs(prefixes) do\n\t\t\t\t\t\tfor _, keysym in ipairs(self:keysyms_typing_action(action_id)) do\n\t\t\t\t\t\t\tlocal candidate = {}\n\t\t\t\t\t\t\tfor i, item in ipairs(prefix) do candidate[i] = item end\n\t\t\t\t\t\t\tcandidate[#candidate + 1] = keysym\n\t\t\t\t\t\t\tif add(next_state, candidate) then changed = true end\n\t\t\t\t\t\tend\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\treturn sequences\nend\n\n--- The XKB symbols file.\n--- @param level5_keys table|nil { { xkb, keysym }... }: the keys holding the fifth level.\nfunction Converter:symbols(template, layout_id, display_name, level5_keys)\n\tlocal text = template:gsub('xkb_symbols%s+\"[^\"]+\"', function() return 'xkb_symbols \"' .. layout_id .. '\"' end)\n\ttext = text:gsub('name%[Group1%]%s*=%s*\"[^\"]+\";', function() return 'name[Group1] = \"' .. display_name .. '\";' end)\n\t-- Optional keys the template has no line for, written after its level3 include.\n\tlocal added = {}\n\tfor _, key in ipairs(self.keycodes) do\n\t\tlocal xkb = key[1]\n\t\tlocal names, comments = {}, {}\n\t\tlocal types_something = false\n\t\tfor _, cell in ipairs(self.grid[xkb]) do\n\t\t\tif cell.kind ~= \"none\" then types_something = true end\n\t\tend\n\t\tfor _, cell in ipairs(self.grid[xkb]) do\n\t\t\tnames[#names + 1] = self:cell_keysym(cell) or NO_SYMBOL\n\t\t\tlocal shown = cell.kind ~= \"none\" and cell.text or \"\"\n\t\t\tcomments[#comments + 1] = ulen(shown) >= 2 and ('\"' .. shown .. '\"') or shown\n\t\tend\n\t\tlocal line = string.format('key <%s> { type[group1] = \"%s\", [%s] }; // %s',\n\t\t\txkb, self.type_name, table.concat(names, \", \"), table.concat(comments, \" \"))\n\t\t-- Exactly one `key <XXXX>[^\\n]*;` match: from the key to the last \";\" of its line.\n\t\tlocal needle = \"key <\" .. xkb .. \">\"\n\t\tlocal matches, from = {}, 1\n\t\twhile true do\n\t\t\tlocal s, e = text:find(needle, from, true)\n\t\t\tif not s then break end\n\t\t\tlocal eol = text:find(\"\\n\", e + 1, true) or (#text + 1)\n\t\t\tlocal last_semicolon = nil\n\t\t\tfor position = e + 1, eol - 1 do\n\t\t\t\tif text:byte(position) == 59 then last_semicolon = position end\n\t\t\tend\n\t\t\tif last_semicolon then\n\t\t\t\tmatches[#matches + 1] = { s, last_semicolon }\n\t\t\t\tfrom = last_semicolon + 1\n\t\t\telse\n\t\t\t\tfrom = e + 1\n\t\t\tend\n\t\tend\n\t\tif key[3] and #matches == 0 then\n\t\t\t-- A JIS or ABNT key: written only when the layout types on it.\n\t\t\tif types_something then added[#added + 1] = \"\\n\\t\" .. line end\n\t\telse\n\t\t\tif #matches ~= 1 then fail(\"the symbols template has no single line for <\" .. xkb .. \">\") end\n\t\t\ttext = text:sub(1, matches[1][1] - 1) .. line .. text:sub(matches[1][2] + 1)\n\t\tend\n\tend\n\tif #added > 0 or level5_keys ~= nil then\n\t\t-- After the template's level3 include, so a later include cannot take them back.\n\t\tlocal close = nil\n\t\tfor position in text:gmatch(\"()\\n};\") do close = position end\n\t\tif close == nil then fail(\"the symbols template has no closing };\") end\n\t\tlocal lines = {}\n\t\tfor _, line in ipairs(added) do lines[#lines + 1] = line end\n\t\tfor _, key in ipairs(level5_keys or {}) do\n\t\t\tif self.grid[key.xkb] ~= nil then fail(\"<\" .. key.xkb .. \"> types characters and cannot hold the fifth level\") end\n\t\t\t-- No explicit type: XKB gives a one-keysym key ONE_LEVEL, and the installer\n\t\t\t-- checks every type the symbols name against the shipped types file.\n\t\t\tlines[#lines + 1] = string.format(\"\\n\\tkey <%s> { [ %s ] };\", key.xkb, key.keysym)\n\t\tend\n\t\ttext = text:sub(1, close - 1) .. \"\\n\" .. table.concat(lines) .. text:sub(close)\n\tend\n\treturn text\nend\n\n--- The XCompose file.\nfunction Converter:compose()\n\tlocal sequences = self:dead_sequences()\n\tlocal dead_texts = {}\n\tfor _, state in ipairs(self.dead_trigger_states) do dead_texts[self.layout.terminators[state] or \"\"] = true end\n\tlocal lines = {}\n\tfor _, text in ipairs(self.borrowed.keys) do\n\t\tlocal keysym = self.borrowed.get(text)\n\t\tif not (dead_texts[text] and self.dead_trigger_values[keysym]) then\n\t\t\tlines[#lines + 1] = \"<\" .. keysym .. \"> : \" .. compose_string(text)\n\t\tend\n\tend\n\tlines[#lines + 1] = \"\"\n\n\tlocal outputs = {}\n\tfor _, action_id in ipairs(self.layout.action_ids) do\n\t\tfor _, when in ipairs(self.layout.actions[action_id].list) do\n\t\t\tif when.state ~= \"none\" and when.output ~= nil and when.output ~= \"\" then\n\t\t\t\toutputs[when.state] = outputs[when.state] or {}\n\t\t\t\ttable.insert(outputs[when.state], { action_id, when.output })\n\t\t\tend\n\t\tend\n\tend\n\n\tlocal explicit = self:explicit_state_keysyms()\n\tlocal chain_heads = {}\n\tfor _, seqs in pairs(sequences) do\n\t\tfor _, seq in ipairs(seqs) do chain_heads[table.concat(seq, \" \")] = true end\n\tend\n\tlocal first = true\n\tlocal emitted = {}\n\tlocal conflicts = {}\n\tfor _, state in ipairs(TableUtil.sorted_keys(outputs)) do\n\t\tif sequences[state] ~= nil then\n\t\t\tsort_pairs(outputs[state])\n\t\t\tlocal terminator = self.layout.terminators[state] or \"\"\n\t\t\tfor _, prefix in ipairs(sequences[state]) do\n\t\t\t\tif not first then lines[#lines + 1] = \"\" end\n\t\t\t\tfirst = false\n\t\t\t\tlocal head_parts = {}\n\t\t\t\tfor i, keysym in ipairs(prefix) do head_parts[i] = \"<\" .. keysym .. \">\" end\n\t\t\t\tlocal head = table.concat(head_parts, \" \")\n\t\t\t\tlines[#lines + 1] = head .. \"\\t: \" .. compose_string(self.layout.terminators[state] or \"\")\n\t\t\t\tfor _, item in ipairs(outputs[state]) do\n\t\t\t\t\tfor _, keysym in ipairs(self:state_keysyms(item[1])) do\n\t\t\t\t\t\tlocal sequence = head .. \" <\" .. keysym .. \">\"\n\t\t\t\t\t\tif emitted[sequence] ~= nil then\n\t\t\t\t\t\t\tif emitted[sequence] ~= item[2] then\n\t\t\t\t\t\t\t\tconflicts[#conflicts + 1] = { sequence, emitted[sequence], item[2] }\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\telse\n\t\t\t\t\t\t\temitted[sequence] = item[2]\n\t\t\t\t\t\t\tlines[#lines + 1] = sequence .. \"\\t: \" .. compose_string(item[2])\n\t\t\t\t\t\tend\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\t\tif is_printable(terminator) then\n\t\t\t\t\tlocal explicit_here = explicit[state] or {}\n\t\t\t\t\tlocal prefix_key = table.concat(prefix, \" \")\n\t\t\t\t\tfor _, pair in ipairs(self:typed_texts()) do\n\t\t\t\t\t\tlocal keysym, text = pair[1], pair[2]\n\t\t\t\t\t\tlocal sequence = head .. \" <\" .. keysym .. \">\"\n\t\t\t\t\t\tif emitted[sequence] == nil and not explicit_here[keysym]\n\t\t\t\t\t\t\tand not chain_heads[prefix_key .. \" \" .. keysym] then\n\t\t\t\t\t\t\temitted[sequence] = terminator .. text\n\t\t\t\t\t\t\tlines[#lines + 1] = sequence .. \"\\t: \" .. compose_string(terminator .. text)\n\t\t\t\t\t\tend\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\tself.conflicts = conflicts\n\tself.emitted = emitted\n\treturn 'include \"%L\"\\n\\n' .. table.concat(prefixes_before_extensions(lines), \"\\n\") .. \"\\n\"\nend\n\n--- Dead states starting a written sequence the locale Compose table extends.\n--- @param extended table Set of space-joined keysym sequences.\n--- @return table states Array of state names, sorted.\nfunction Converter:shadowed_states(extended)\n\tlocal by_trigger = {}\n\tfor state, keysym in pairs(self.dead_triggers) do by_trigger[keysym] = state end\n\tlocal found = {}\n\tfor sequence in pairs(self.emitted) do\n\t\tlocal keysyms = {}\n\t\tfor keysym in sequence:gmatch(\"<([^>]+)>\") do keysyms[#keysyms + 1] = keysym end\n\t\tlocal state = by_trigger[keysyms[1]]\n\t\tif extended[table.concat(keysyms, \" \")] and state ~= nil and not self.private_states[state] then\n\t\t\tfound[#found + 1] = state\n\t\tend\n\tend\n\ttable.sort(found)\n\treturn found\nend\n\n--- { keysym, text } of every key/level typing text, in keyboard order. Inside a dead\n--- state macOS types the dead key's terminator then what a key with no composition\n--- there types; compose() writes that fallback explicitly, since native Compose would\n--- cancel the sequence instead. Twin of _typed_texts in keylayout_to_xkb.py.\nfunction Converter:typed_texts()\n\tlocal found, seen = {}, {}\n\tfor _, key in ipairs(self.keycodes) do\n\t\tfor _, cell in ipairs(self.grid[key[1]]) do\n\t\t\tif cell.kind == \"text\" then\n\t\t\t\tlocal keysym = self:text_keysym(cell.text)\n\t\t\t\tif not seen[keysym] then\n\t\t\t\t\tseen[keysym] = true\n\t\t\t\t\tfound[#found + 1] = { keysym, cell.text }\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\treturn found\nend\n\n--- State -> set of keysyms whose action the .keylayout defines in that state: an\n--- explicit <when>, even one typing nothing or chaining, never gets the terminator\n--- fallback. Twin of _explicit_state_keysyms in keylayout_to_xkb.py.\nfunction Converter:explicit_state_keysyms()\n\tlocal explicit = {}\n\tfor _, action_id in ipairs(self.layout.action_ids) do\n\t\tfor _, when in ipairs(self.layout.actions[action_id].list) do\n\t\t\tif when.state ~= \"none\" then\n\t\t\t\texplicit[when.state] = explicit[when.state] or {}\n\t\t\t\tfor _, keysym in ipairs(self:state_keysyms(action_id)) do explicit[when.state][keysym] = true end\n\t\t\tend\n\t\tend\n\tend\n\treturn explicit\nend\n\n--- The policy descriptor of a grid cell, as layouts/engine/layout/number_row_policy.lua reads it.\nfunction Converter:row_descriptor(cell)\n\tif cell.kind == \"text\" then return { Kind = \"text\", Text = cell.text } end\n\tif cell.kind == \"dead\" then\n\t\tlocal terminator = self.layout.terminators[cell.state]\n\t\treturn { Kind = \"dead\", Action = cell.action ~= \"\" and cell.action or cell.state, State = cell.state,\n\t\t\tText = (terminator ~= nil and terminator ~= \"\") and terminator or cell.state }\n\tend\n\treturn nil\nend\n\n--- Applies the number-row options: the unshifted and Shift cells of the digit keys\n--- (and of the edge keys when asked and possible) trade places, with the Caps pair,\n--- by the rule Windows applies (layouts/engine/layout/number_row_policy.lua, one rule for the\n--- drivers). A choice the layout cannot take changes nothing and says why.\n--- @param rows table { order = \"native\"|\"digits\"|\"symbols\", edges = boolean }\n--- @return table { order, reason, edges = { stored, applies, reason } }\nfunction Converter:apply_rows(rows)\n\tlocal Policy = require(\"layouts.engine.layout.number_row_policy\")\n\tlocal stored = Policy.mode(rows.order) or \"native\"\n\tlocal edges_stored = rows.edges == true\n\tlocal function levels_of(names)\n\t\tlocal list = {}\n\t\tfor index, name in ipairs(names) do\n\t\t\tlocal cells = self.grid[name]\n\t\t\tif cells == nil then fail(\"the key table has no <\" .. name .. \"> for the number-row options\") end\n\t\t\tlist[index] = { plain = self:row_descriptor(cells[1]), shift = self:row_descriptor(cells[3]) }\n\t\tend\n\t\treturn list\n\tend\n\tlocal effective = Policy.effective(stored, Policy.availability(levels_of(ROW_DIGIT_KEYS)))\n\tlocal edges_reason = edges_stored and Policy.edges_availability(levels_of(ROW_EDGE_KEYS), effective.mode) or \"\"\n\tlocal edges_apply = edges_stored and edges_reason == \"\"\n\tlocal function swap(name)\n\t\tlocal cells = self.grid[name]\n\t\t-- Shift takes the unshifted cell and the other way round. Caps takes what the key\n\t\t-- typed with Shift and Caps (the digit of a symbols-first row stays under Caps), and\n\t\t-- Shift+Caps follows Shift, as the composer's Shift keyMap does (anyShift caps?).\n\t\tcells[1], cells[3] = cells[3], cells[1]\n\t\tcells[2] = cells[4]\n\t\tcells[4] = cells[3]\n\t\tself.swapped[name] = true\n\tend\n\tif effective.mode ~= \"native\" then\n\t\tfor _, name in ipairs(ROW_DIGIT_KEYS) do swap(name) end\n\t\tif edges_apply then for _, name in ipairs(ROW_EDGE_KEYS) do swap(name) end end\n\tend\n\treturn { order = effective.mode, reason = effective.reason,\n\t\tedges = { stored = edges_stored, applies = edges_apply, reason = edges_stored and edges_reason or \"\" } }\nend\n\n-- macOS codes of the numeric keypad, which XKB keeps (KEYPAD_CODES in the Python twin).\nlocal KEYPAD_FIRST, KEYPAD_LAST = 65, 92\n\n--- Codes of keys the layout defines (a typing output or an action) that the\n--- keycode table names no XKB key for, keypad excepted, ascending. Twin of\n--- unplaced_codes in keylayout_to_xkb.py.\n--- @param canonical table\n--- @param keycodes table Array of { xkb_name, mac_code }.\n--- @return table codes\nlocal function unplaced_codes(canonical, keycodes)\n\tlocal placed, found, codes = {}, {}, {}\n\tfor _, key in ipairs(keycodes) do placed[key[2]] = true end\n\tfor _, set in ipairs(canonical.key_map_sets or {}) do\n\t\tfor _, map in ipairs(set.key_maps or {}) do\n\t\t\tfor _, key in ipairs(map.keys or {}) do\n\t\t\t\tlocal code = key.code\n\t\t\t\tif not placed[code] and not (code >= KEYPAD_FIRST and code <= KEYPAD_LAST) and not found[code]\n\t\t\t\t\tand (key.action ~= nil or (type(key.output) == \"string\" and is_printable(key.output))) then\n\t\t\t\t\tfound[code] = true\n\t\t\t\t\tcodes[#codes + 1] = code\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\n\ttable.sort(codes)\n\treturn codes\nend\n\n--- One conversion pass with the given private dead states (see M.convert).\nlocal function convert_once(canonical, options, private_states)\n\tlocal converter\n\tlocal ok, result = pcall(function()\n\t\tlocal layout = index_layout(canonical)\n\t\tlocal plan = M.level_plan(options.level5)\n\t\tconverter = new_converter(layout, options.keycodes, options.hints or {}, options.keysyms, private_states, plan)\n\t\tlocal rows_report = options.rows ~= nil and converter:apply_rows(options.rows) or nil\n\t\t-- Dead triggers first, in state order, so borrowed keysyms do not depend on the\n\t\t-- order keys happen to be listed in.\n\t\tlocal states, seen = {}, {}\n\t\tfor _, key in ipairs(options.keycodes) do\n\t\t\tfor _, cell in ipairs(converter.grid[key[1]]) do\n\t\t\t\tif cell.kind == \"dead\" and not seen[cell.state] then\n\t\t\t\t\tseen[cell.state] = true\n\t\t\t\t\tstates[#states + 1] = cell.state\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\t\ttable.sort(states)\n\t\tfor _, state in ipairs(states) do converter:dead_trigger(state) end\n\t\tlocal symbols_text = converter:symbols(options.template, options.layout_id, options.display_name,\n\t\t\toptions.level5 and options.level5.keys)\n\t\tlocal compose_text = converter:compose()\n\t\treturn {\n\t\t\tsymbols_text = symbols_text,\n\t\t\tcompose_text = compose_text,\n\t\t\tconflicts = converter.conflicts,\n\t\t\tunplaced = unplaced_codes(canonical, options.keycodes),\n\t\t\trows = rows_report,\n\t\t}\n\tend)\n\tif ok then return result, nil, converter end\n\tif type(result) == \"table\" and result.keylayout_error then return nil, result.keylayout_error end\n\terror(result, 0)\nend\n\n--- Converts a canonical keylayout to XKB symbols and XCompose text.\n--- @param canonical table The schema-1 form (layouts/engine/composer/keylayout.lua).\n--- @param options table {\n---   keycodes = array of { xkb_name, mac_code } (M.keycodes),\n---   keysyms = table character -> keysym name (key_sym.json \"keysyms\"),\n---   template = string (xkb_symbols.txt),\n---   layout_id = string (letters, digits, \"_\"), display_name = string,\n---   locale_extended_prefixes = array of space-joined keysym sequences the locale\n---     Compose table extends (key_sym.json \"locale_extended_prefixes\"),\n---   hints = { keysym_overrides = { {text, keysym}... }, base_level_only = { text... } } | nil,\n---   level5 = { keys = { { xkb, keysym }... } } | nil: the fifth level, see M.level_plan }\n--- @return table|nil result { symbols_text, compose_text, conflicts, unplaced }\n--- @return string|nil err\nfunction M.convert(canonical, options)\n\tif type(canonical) ~= \"table\" or canonical.schema ~= 1 then return nil, \"canonical keylayout must be schema 1\" end\n\tif not tostring(options.layout_id):match(\"^[A-Za-z0-9_]+$\") then\n\t\treturn nil, \"layout id '\" .. tostring(options.layout_id) .. \"' must be letters, digits and _\"\n\tend\n\tif type(options.locale_extended_prefixes) ~= \"table\" then\n\t\treturn nil, \"the locale-extended Compose prefixes (key_sym.json) are required\"\n\tend\n\tlocal extended = set_of(options.locale_extended_prefixes)\n\t-- The table starts with include \"%L\": a locale sequence longer than one of ours\n\t-- makes Compose skip ours (Bépo's monnaie then cedilla waits for the locale's cedi\n\t-- sign instead of typing ₢). The dead key starting such a sequence gets a borrowed\n\t-- trigger, which the locale does not extend, and the conversion runs again until no\n\t-- written sequence is shadowed.\n\tlocal private_states = {}\n\twhile true do\n\t\tlocal result, err, converter = convert_once(canonical, options, private_states)\n\t\tif result == nil then return nil, err end\n\t\tlocal shadowed = converter:shadowed_states(extended)\n\t\tif #shadowed == 0 then return result end\n\t\tfor _, state in ipairs(shadowed) do private_states[state] = true end\n\tend\nend\n\n--- Reports how the shipped XKB type projects every source modifier combination.\n--- Raw key entries are compared, including action identity, so state-dependent\n--- differences are reported even when the neutral text happens to be equal.\n--- @param canonical table Schema-1 layout.\n--- @param keycodes table Array of { xkb_name, mac_code }.\n--- @param types string The types file the conversion ships (M.types_text), the owner of native level selection.\n--- @param level5 table|nil As M.level_plan: the fifth level joins the compared modifiers.\n--- @return table report { source_levels, modifier_differences }\nfunction M.projection_report(canonical, keycodes, types, level5)\n\tlocal layout, native = index_layout(canonical), {}\n\tlocal plan = M.level_plan(level5)\n\tlocal function signature(tokens)\n\t\ttable.sort(tokens)\n\t\treturn table.concat(tokens, \"+\")\n\tend\n\tlocal start = types:find('type%s+\"' .. plan.name .. '\"%s*{')\n\tassert(start, \"the types file has no \" .. plan.name .. \" type\")\n\tlocal block = types:sub(start, (select(2, types:find(\"\\n%s*};\", start))))\n\tfor keys, spelled in block:gmatch(\"map%[([^%]]+)%]%s*=%s*(%w+)\") do\n\t\tlocal tokens = {}\n\t\tfor token in keys:gmatch(\"%a[%w_]*\") do if token ~= \"None\" then tokens[#tokens + 1] = token end end\n\t\t-- A level is LevelN (xkbcomp names one to eight) or its number.\n\t\tlocal level = tonumber(spelled:match(\"^Level(%d+)$\") or spelled:match(\"^(%d+)$\"))\n\t\tassert(plan.levels[level], \"unknown XKB projection level\")\n\t\tnative[signature(tokens)] = level\n\tend\n\tassert(native[\"\"] == 1, \"XKB type has no base mapping\")\n\tlocal modifiers = { { \"shift\", \"Shift\" }, { \"caps\", \"Lock\" }, { \"option\", \"LevelThree\" }, { \"control\", \"Control\" }, { \"command\", \"Mod4\" } }\n\tif level5 ~= nil then modifiers[#modifiers + 1] = { LEVEL5_TOKEN, \"LevelFive\" } end\n\tlocal differences = {}\n\tfor mask = 0, 2 ^ #modifiers - 1 do\n\t\tlocal source, target = {}, {}\n\t\tfor bit, pair in ipairs(modifiers) do\n\t\t\tif math.floor(mask / 2 ^ (bit - 1)) % 2 == 1 then source[#source + 1] = pair[1]; target[#target + 1] = pair[2] end\n\t\tend\n\t\t-- XKB's default level is one for combinations absent from the type map.\n\t\tlocal level = native[signature(target)] or 1\n\t\tlocal original = key_map_index(layout, set_of(source))\n\t\tlocal projected = key_map_index(layout, set_of(plan.levels[level]))\n\t\tlocal changed = {}\n\t\tfor _, key in ipairs(keycodes) do\n\t\t\tlocal before = key_entry(layout, canonical.map_set, original, key[2], 0)\n\t\t\tlocal after = key_entry(layout, canonical.map_set, projected, key[2], 0)\n\t\t\tif (before == nil) ~= (after == nil) or before and after and (before[1] ~= after[1] or before[2] ~= after[2]) then changed[#changed + 1] = key[2] end\n\t\tend\n\t\tif #changed > 0 then differences[#differences + 1] = { modifiers = source, level = level, key_codes = changed } end\n\tend\n\tlocal empty, bound = {}, {}\n\tfor level, modifiers_at_level in ipairs(plan.levels) do\n\t\tlocal index = key_map_index(layout, set_of(modifiers_at_level))\n\t\tlocal codes = {}\n\t\tfor _, key in ipairs(keycodes) do\n\t\t\tlocal entry = key_entry(layout, canonical.map_set, index, key[2], 0)\n\t\t\tif entry and entry[1] == \"action\" then bound[entry[2]] = true end\n\t\t\tif resolve(layout, index, key[2]).kind == \"none\" then codes[#codes + 1] = key[2] end\n\t\tend\n\t\tif #codes > 0 then empty[#empty + 1] = { level = level, key_codes = codes } end\n\tend\n\tlocal unbound = {}\n\tfor _, action in ipairs(canonical.actions) do\n\t\tfor _, when in ipairs(action.whens) do\n\t\t\tif when.state ~= \"none\" and not bound[action.id] then unbound[#unbound + 1] = action.id; break end\n\t\tend\n\tend\n\treturn { source_levels = TableUtil.deep_copy(plan.levels), modifier_differences = differences, empty_cells = empty, unbound_actions = unbound }\nend\n\nreturn M\n",
-		"layouts.engine.composer.source_export": "--- _shared/layouts/engine/composer/source_export.lua\n\n--- ==============================================================================\n--- MODULE: Layout Source Export Adapter (Shared)\n--- DESCRIPTION:\n--- The one admission and conversion step behind the Linux XKB and Windows KLC\n--- exports of a layout source: the canonical reading of its .keylayout and the\n--- XKB conversion with every check that refuses a construct before any file is\n--- written. The repository tool (tools/lib/layout_source_export.lua, Lua 5.4)\n--- and the layout editor page (layout_editor/lua_runner.js, fengari) call it\n--- with the same explicit input, so both produce the same bytes.\n---\n--- FEATURES & RATIONALE:\n--- 1. Pure: input is a table (the .keylayout text and the converter assets), the\n---    result a table the caller encodes; no file, process or host access.\n--- 2. Portable: runs unchanged under LuaJIT, Lua 5.4 and fengari (Lua 5.3);\n---    UTF-8 lengths go through compat.utf8, which LuaJIT also has.\n--- 3. Refusals return { ok = false, reason = ... } with stable reason codes the\n---    tool and the page report as they are.\n--- ==============================================================================\n\nlocal Json      = require(\"core.text.engine.json\")\nlocal Utf8      = require(\"core.lifecycle.engine.compat.utf8\")\nlocal TableUtil = require(\"core.text.engine.table_util\")\nlocal Keylayout = require(\"layouts.engine.composer.keylayout\")\nlocal Converter = require(\"layouts.engine.composer.xkb_converter\")\n\nlocal M = {}\n\n--- Reads a .keylayout through the shared conversion admission.\n--- @param input table { xml = string }\n--- @return table { ok = true, canonical = table } or { ok = false, reason = string }\nfunction M.read(input)\n\tlocal canonical, reason = Keylayout.parse_conversion(input.xml)\n\tif not canonical then return { ok = false, reason = reason } end\n\treturn { ok = true, canonical = canonical }\nend\n\n--- Converts a .keylayout, or the canonical form a structured source compiles\n--- to (layout_composer/source_compiler.js compileCanonical), into XKB symbols\n--- and XCompose text with its projection report.\n--- @param input table { xml | canonical, convention, layout_id, display_name, keycodes, keysyms,\n---   locale_extended_prefixes, template, types, level5? } (level5: see xkb_converter.level_plan)\n--- @return table { ok = true, symbols, compose, types, projection, system_key_codes } or { ok = false, reason, ... }\nfunction M.xkb(input)\n\tlocal canonical, reason\n\tif input.canonical ~= nil then\n\t\tcanonical, reason = Keylayout.admit_canonical(input.canonical)\n\telse\n\t\tcanonical, reason = Keylayout.parse_conversion(input.xml)\n\tend\n\tif not canonical then return { ok = false, reason = reason } end\n\tlocal level5 = input.level5\n\tlocal planned, plan_error = pcall(Converter.level_plan, level5)\n\tif not planned then return { ok = false, reason = \"xkb_level5_plan\", detail = tostring(type(plan_error) == \"table\" and plan_error.keylayout_error or plan_error) } end\n\tlocal types_ok, types = pcall(Converter.types_text, input.types, level5)\n\tif not types_ok then return { ok = false, reason = \"xkb_types\", detail = tostring(type(types) == \"table\" and types.keylayout_error or types) } end\n\tlocal codes, code_error = Converter.keycodes(input.keycodes, input.convention)\n\tif not codes then return { ok = false, reason = code_error } end\n\tlocal placed, untouched = {}, {}\n\tfor _, row in ipairs(codes) do placed[row[2]] = true end\n\tlocal function control(text)\n\t\treturn text and (text:find(\"[%z\\1-\\31\\127]\") or text:find(\"\\194[\\128-\\159]\"))\n\tend\n\tfor _, set in ipairs(canonical.key_map_sets) do\n\t\tfor _, map in ipairs(set.key_maps) do\n\t\t\tfor _, key in ipairs(map.keys) do\n\t\t\t\tif not placed[key.code] then untouched[key.code] = true\n\t\t\t\telseif control(key.output) then return { ok = false, reason = \"control_output_on_character_key\", code = key.code } end\n\t\t\tend\n\t\tend\n\tend\n\tfor _, action in ipairs(canonical.actions) do\n\t\tif control(action.id) then return { ok = false, reason = \"control_action_identifier\" } end\n\t\tlocal neutral = false\n\t\tfor _, when in ipairs(action.whens) do\n\t\t\tif when.state == \"none\" then neutral = true end\n\t\t\tif control(when.state) or control(when.next) then return { ok = false, reason = \"control_state_identifier\" } end\n\t\t\tif control(when.output) then return { ok = false, reason = \"control_output_in_action\", action = action.id } end\n\t\tend\n\t\tif not neutral then return { ok = false, reason = \"action_without_neutral_transition\", action = action.id } end\n\tend\n\tfor _, terminator in ipairs(canonical.terminators) do\n\t\tif control(terminator.state) then return { ok = false, reason = \"control_state_identifier\" } end\n\t\tif control(terminator.output) then return { ok = false, reason = \"control_terminator\", state = terminator.state } end\n\tend\n\tlocal projection = Converter.projection_report(canonical, codes, types, level5)\n\t-- A one-scalar action ID has a defined Unicode keysym fallback. An arbitrary\n\t-- identifier would be emitted as a raw, possibly nonexistent keysym; since no\n\t-- projected key types it and no keysym names it, nothing can enter its\n\t-- transitions on XKB (Neo's dead key held only on Mod3+Mod4), so it is left\n\t-- out and listed instead.\n\tlocal unreachable = {}\n\tfor _, action in ipairs(projection.unbound_actions) do\n\t\tif Utf8.len(action) ~= 1 then unreachable[action] = true end\n\tend\n\tprojection.unreachable_actions = TableUtil.sorted_keys(unreachable)\n\tif #projection.unreachable_actions > 0 then\n\t\tlocal kept = {}\n\t\tfor key, value in pairs(canonical) do kept[key] = value end\n\t\tkept.actions = {}\n\t\tfor _, action in ipairs(canonical.actions) do\n\t\t\tif not unreachable[action.id] then kept.actions[#kept.actions + 1] = action end\n\t\tend\n\t\tcanonical = kept\n\tend\n\tlocal result, conversion_error = Converter.convert(canonical, {\n\t\tkeycodes = codes, keysyms = input.keysyms, locale_extended_prefixes = input.locale_extended_prefixes,\n\t\ttemplate = input.template, layout_id = input.layout_id, display_name = input.display_name,\n\t\tlevel5 = level5,\n\t})\n\tif not result then return { ok = false, reason = \"xkb_conversion_failed\", detail = tostring(conversion_error) } end\n\tif #result.conflicts > 0 then return { ok = false, reason = \"compose_conflicts\", conflicts = result.conflicts } end\n\tif #result.unplaced > 0 then return { ok = false, reason = \"unplaced_character_keys\", codes = result.unplaced } end\n\tlocal passthrough = TableUtil.sorted_keys(untouched)\n\tfor index, level in ipairs(projection.source_levels) do projection.source_levels[index] = Json.array(level) end\n\tfor _, difference in ipairs(projection.modifier_differences) do\n\t\tdifference.modifiers = Json.array(difference.modifiers)\n\t\tdifference.key_codes = Json.array(difference.key_codes)\n\tend\n\tfor _, cells in ipairs(projection.empty_cells) do cells.key_codes = Json.array(cells.key_codes) end\n\tprojection.source_levels = Json.array(projection.source_levels)\n\tprojection.modifier_differences = Json.array(projection.modifier_differences)\n\tprojection.empty_cells = Json.array(projection.empty_cells)\n\tprojection.unbound_actions = Json.array(projection.unbound_actions)\n\tprojection.unreachable_actions = Json.array(projection.unreachable_actions)\n\treturn { ok = true, symbols = result.symbols_text, compose = result.compose_text, types = types,\n\t\tprojection = projection, system_key_codes = Json.array(passthrough) }\nend\n\nreturn M\n"
-	},
-	"keysyms": {
-		"_comment": "Character -> XKB keysym name, extracted from /usr/include/X11/keysymdef.h. A character absent from this table is written as its Unicode keysym (U+XXXX).",
-		"keysyms": {
-			"0": "0",
-			"1": "1",
-			"2": "2",
-			"3": "3",
-			"4": "4",
-			"5": "5",
-			"6": "6",
-			"7": "7",
-			"8": "8",
-			"9": "9",
-			" ": "space",
-			"!": "exclam",
-			"\"": "quotedbl",
-			"#": "numbersign",
-			"$": "dollar",
-			"%": "percent",
-			"&": "ampersand",
-			"'": "apostrophe",
-			"(": "parenleft",
-			")": "parenright",
-			"*": "asterisk",
-			"+": "plus",
-			",": "comma",
-			"-": "minus",
-			".": "period",
-			"/": "slash",
-			":": "colon",
-			";": "semicolon",
-			"<": "less",
-			"=": "equal",
-			">": "greater",
-			"?": "question",
-			"@": "at",
-			"A": "A",
-			"B": "B",
-			"C": "C",
-			"D": "D",
-			"E": "E",
-			"F": "F",
-			"G": "G",
-			"H": "H",
-			"I": "I",
-			"J": "J",
-			"K": "K",
-			"L": "L",
-			"M": "M",
-			"N": "N",
-			"O": "O",
-			"P": "P",
-			"Q": "Q",
-			"R": "R",
-			"S": "S",
-			"T": "T",
-			"U": "U",
-			"V": "V",
-			"W": "W",
-			"X": "X",
-			"Y": "Y",
-			"Z": "Z",
-			"[": "bracketleft",
-			"\\": "backslash",
-			"]": "bracketright",
-			"^": "asciicircum",
-			"_": "underscore",
-			"`": "grave",
-			"a": "a",
-			"b": "b",
-			"c": "c",
-			"d": "d",
-			"e": "e",
-			"f": "f",
-			"g": "g",
-			"h": "h",
-			"i": "i",
-			"j": "j",
-			"k": "k",
-			"l": "l",
-			"m": "m",
-			"n": "n",
-			"o": "o",
-			"p": "p",
-			"q": "q",
-			"r": "r",
-			"s": "s",
-			"t": "t",
-			"u": "u",
-			"v": "v",
-			"w": "w",
-			"x": "x",
-			"y": "y",
-			"z": "z",
-			"{": "braceleft",
-			"|": "bar",
-			"}": "braceright",
-			"~": "asciitilde",
-			" ": "nobreakspace",
-			"¡": "exclamdown",
-			"¢": "cent",
-			"£": "sterling",
-			"¤": "currency",
-			"¥": "yen",
-			"¦": "brokenbar",
-			"§": "section",
-			"¨": "diaeresis",
-			"©": "copyright",
-			"ª": "ordfeminine",
-			"«": "guillemotleft",
-			"¬": "notsign",
-			"­": "hyphen",
-			"®": "registered",
-			"¯": "macron",
-			"°": "degree",
-			"±": "plusminus",
-			"²": "twosuperior",
-			"³": "threesuperior",
-			"´": "acute",
-			"µ": "mu",
-			"¶": "paragraph",
-			"·": "periodcentered",
-			"¸": "cedilla",
-			"¹": "onesuperior",
-			"º": "masculine",
-			"»": "guillemotright",
-			"¼": "onequarter",
-			"½": "onehalf",
-			"¾": "threequarters",
-			"¿": "questiondown",
-			"À": "Agrave",
-			"Á": "Aacute",
-			"Â": "Acircumflex",
-			"Ã": "Atilde",
-			"Ä": "Adiaeresis",
-			"Å": "Aring",
-			"Æ": "AE",
-			"Ç": "Ccedilla",
-			"È": "Egrave",
-			"É": "Eacute",
-			"Ê": "Ecircumflex",
-			"Ë": "Ediaeresis",
-			"Ì": "Igrave",
-			"Í": "Iacute",
-			"Î": "Icircumflex",
-			"Ï": "Idiaeresis",
-			"Ð": "Eth",
-			"Ñ": "Ntilde",
-			"Ò": "Ograve",
-			"Ó": "Oacute",
-			"Ô": "Ocircumflex",
-			"Õ": "Otilde",
-			"Ö": "Odiaeresis",
-			"×": "multiply",
-			"Ø": "Oslash",
-			"Ù": "Ugrave",
-			"Ú": "Uacute",
-			"Û": "Ucircumflex",
-			"Ü": "Udiaeresis",
-			"Ý": "Yacute",
-			"Þ": "Thorn",
-			"ß": "ssharp",
-			"à": "agrave",
-			"á": "aacute",
-			"â": "acircumflex",
-			"ã": "atilde",
-			"ä": "adiaeresis",
-			"å": "aring",
-			"æ": "ae",
-			"ç": "ccedilla",
-			"è": "egrave",
-			"é": "eacute",
-			"ê": "ecircumflex",
-			"ë": "ediaeresis",
-			"ì": "igrave",
-			"í": "iacute",
-			"î": "icircumflex",
-			"ï": "idiaeresis",
-			"ð": "eth",
-			"ñ": "ntilde",
-			"ò": "ograve",
-			"ó": "oacute",
-			"ô": "ocircumflex",
-			"õ": "otilde",
-			"ö": "odiaeresis",
-			"÷": "division",
-			"ø": "oslash",
-			"ù": "ugrave",
-			"ú": "uacute",
-			"û": "ucircumflex",
-			"ü": "udiaeresis",
-			"ý": "yacute",
-			"þ": "thorn",
-			"ÿ": "ydiaeresis",
-			"Ă": "Abreve",
-			"ă": "abreve",
-			"Ą": "Aogonek",
-			"ą": "aogonek",
-			"Ć": "Cacute",
-			"ć": "cacute",
-			"Č": "Ccaron",
-			"č": "ccaron",
-			"Ď": "Dcaron",
-			"ď": "dcaron",
-			"Đ": "Dstroke",
-			"đ": "dstroke",
-			"Ę": "Eogonek",
-			"ę": "eogonek",
-			"Ě": "Ecaron",
-			"ě": "ecaron",
-			"Ĺ": "Lacute",
-			"ĺ": "lacute",
-			"Ľ": "Lcaron",
-			"ľ": "lcaron",
-			"Ł": "Lstroke",
-			"ł": "lstroke",
-			"Ń": "Nacute",
-			"ń": "nacute",
-			"Ň": "Ncaron",
-			"ň": "ncaron",
-			"Ő": "Odoubleacute",
-			"ő": "odoubleacute",
-			"Ŕ": "Racute",
-			"ŕ": "racute",
-			"Ř": "Rcaron",
-			"ř": "rcaron",
-			"Ś": "Sacute",
-			"ś": "sacute",
-			"Ş": "Scedilla",
-			"ş": "scedilla",
-			"Š": "Scaron",
-			"š": "scaron",
-			"Ţ": "Tcedilla",
-			"ţ": "tcedilla",
-			"Ť": "Tcaron",
-			"ť": "tcaron",
-			"Ů": "Uring",
-			"ů": "uring",
-			"Ű": "Udoubleacute",
-			"ű": "udoubleacute",
-			"Ź": "Zacute",
-			"ź": "zacute",
-			"Ż": "Zabovedot",
-			"ż": "zabovedot",
-			"Ž": "Zcaron",
-			"ž": "zcaron",
-			"ˇ": "caron",
-			"˘": "breve",
-			"˙": "abovedot",
-			"˛": "ogonek",
-			"˝": "doubleacute",
-			"Ĉ": "Ccircumflex",
-			"ĉ": "ccircumflex",
-			"Ċ": "Cabovedot",
-			"ċ": "cabovedot",
-			"Ĝ": "Gcircumflex",
-			"ĝ": "gcircumflex",
-			"Ğ": "Gbreve",
-			"ğ": "gbreve",
-			"Ġ": "Gabovedot",
-			"ġ": "gabovedot",
-			"Ĥ": "Hcircumflex",
-			"ĥ": "hcircumflex",
-			"Ħ": "Hstroke",
-			"ħ": "hstroke",
-			"İ": "Iabovedot",
-			"ı": "idotless",
-			"Ĵ": "Jcircumflex",
-			"ĵ": "jcircumflex",
-			"Ŝ": "Scircumflex",
-			"ŝ": "scircumflex",
-			"Ŭ": "Ubreve",
-			"ŭ": "ubreve",
-			"Ā": "Amacron",
-			"ā": "amacron",
-			"Ē": "Emacron",
-			"ē": "emacron",
-			"Ė": "Eabovedot",
-			"ė": "eabovedot",
-			"Ģ": "Gcedilla",
-			"ģ": "gcedilla",
-			"Ĩ": "Itilde",
-			"ĩ": "itilde",
-			"Ī": "Imacron",
-			"ī": "imacron",
-			"Į": "Iogonek",
-			"į": "iogonek",
-			"Ķ": "Kcedilla",
-			"ķ": "kcedilla",
-			"ĸ": "kra",
-			"Ļ": "Lcedilla",
-			"ļ": "lcedilla",
-			"Ņ": "Ncedilla",
-			"ņ": "ncedilla",
-			"Ŋ": "ENG",
-			"ŋ": "eng",
-			"Ō": "Omacron",
-			"ō": "omacron",
-			"Ŗ": "Rcedilla",
-			"ŗ": "rcedilla",
-			"Ŧ": "Tslash",
-			"ŧ": "tslash",
-			"Ũ": "Utilde",
-			"ũ": "utilde",
-			"Ū": "Umacron",
-			"ū": "umacron",
-			"Ų": "Uogonek",
-			"ų": "uogonek",
-			"Ŵ": "Wcircumflex",
-			"ŵ": "wcircumflex",
-			"Ŷ": "Ycircumflex",
-			"ŷ": "ycircumflex",
-			"Ḃ": "Babovedot",
-			"ḃ": "babovedot",
-			"Ḋ": "Dabovedot",
-			"ḋ": "dabovedot",
-			"Ḟ": "Fabovedot",
-			"ḟ": "fabovedot",
-			"Ṁ": "Mabovedot",
-			"ṁ": "mabovedot",
-			"Ṗ": "Pabovedot",
-			"ṗ": "pabovedot",
-			"Ṡ": "Sabovedot",
-			"ṡ": "sabovedot",
-			"Ṫ": "Tabovedot",
-			"ṫ": "tabovedot",
-			"Ẁ": "Wgrave",
-			"ẁ": "wgrave",
-			"Ẃ": "Wacute",
-			"ẃ": "wacute",
-			"Ẅ": "Wdiaeresis",
-			"ẅ": "wdiaeresis",
-			"Ỳ": "Ygrave",
-			"ỳ": "ygrave",
-			"Œ": "OE",
-			"œ": "oe",
-			"Ÿ": "Ydiaeresis",
-			"€": "EuroSign",
-			"ƒ": "function",
-			"←": "leftarrow",
-			"↑": "uparrow",
-			"→": "rightarrow",
-			"↓": "downarrow",
-			"⇔": "ifonlyif",
-			"∂": "partialderivative",
-			"∇": "nabla",
-			"√": "radical",
-			"∝": "variation",
-			"∞": "infinity",
-			"∧": "logicaland",
-			"∨": "logicalor",
-			"∩": "intersection",
-			"∪": "union",
-			"∫": "integral",
-			"∴": "therefore",
-			"∼": "approximate",
-			"≃": "similarequal",
-			"≠": "notequal",
-			"≡": "identical",
-			"≤": "lessthanequal",
-			"≥": "greaterthanequal",
-			"⊂": "includedin",
-			"⊃": "includes",
-			"⌠": "topintegral",
-			"⌡": "botintegral",
-			"⎛": "topleftparens",
-			"⎝": "botleftparens",
-			"⎞": "toprightparens",
-			"⎠": "botrightparens",
-			"⎡": "topleftsqbracket",
-			"⎣": "botleftsqbracket",
-			"⎤": "toprightsqbracket",
-			"⎦": "botrightsqbracket",
-			"⎨": "leftmiddlecurlybrace",
-			"⎬": "rightmiddlecurlybrace",
-			"⎷": "leftradical",
-			"─": "horizconnector",
-			"│": "vertconnector",
-			"┌": "topleftradical",
-			" ": "enspace",
-			" ": "emspace",
-			" ": "em3space",
-			" ": "em4space",
-			" ": "digitspace",
-			" ": "punctspace",
-			" ": "thinspace",
-			" ": "hairspace",
-			"‒": "figdash",
-			"–": "endash",
-			"—": "emdash",
-			"‘": "leftsinglequotemark",
-			"’": "rightsinglequotemark",
-			"‚": "singlelowquotemark",
-			"“": "leftdoublequotemark",
-			"”": "rightdoublequotemark",
-			"„": "doublelowquotemark",
-			"†": "dagger",
-			"‡": "doubledagger",
-			"•": "enfilledcircbullet",
-			"‥": "doubbaselinedot",
-			"…": "ellipsis",
-			"′": "minutes",
-			"″": "seconds",
-			"‸": "caret",
-			"℅": "careof",
-			"℗": "phonographcopyright",
-			"℞": "prescription",
-			"™": "trademark",
-			"⅓": "onethird",
-			"⅔": "twothirds",
-			"⅕": "onefifth",
-			"⅖": "twofifths",
-			"⅗": "threefifths",
-			"⅘": "fourfifths",
-			"⅙": "onesixth",
-			"⅚": "fivesixths",
-			"⅛": "oneeighth",
-			"⅜": "threeeighths",
-			"⅝": "fiveeighths",
-			"⅞": "seveneighths",
-			"⌕": "telephonerecorder",
-			"␣": "signifblank",
-			"▪": "enfilledsqbullet",
-			"▫": "enopensquarebullet",
-			"▬": "filledrectbullet",
-			"▭": "openrectbullet",
-			"▮": "emfilledrect",
-			"▯": "emopenrectangle",
-			"▲": "filledtribulletup",
-			"△": "opentribulletup",
-			"▶": "filledrighttribullet",
-			"▷": "rightopentriangle",
-			"▼": "filledtribulletdown",
-			"▽": "opentribulletdown",
-			"◀": "filledlefttribullet",
-			"◁": "leftopentriangle",
-			"○": "emopencircle",
-			"●": "emfilledcircle",
-			"◦": "enopencircbullet",
-			"☆": "openstar",
-			"☎": "telephone",
-			"☓": "signaturemark",
-			"☜": "leftpointer",
-			"☞": "rightpointer",
-			"♀": "femalesymbol",
-			"♂": "malesymbol",
-			"♣": "club",
-			"♥": "heart",
-			"♦": "diamond",
-			"♭": "musicalflat",
-			"♯": "musicalsharp",
-			"✓": "checkmark",
-			"✗": "ballotcross",
-			"✝": "latincross",
-			"✠": "maltesecross"
-		},
-		"_locale_comment": "Keysym sequences (two or more, from a dead keysym) that the locale Compose table extends, extracted from libX11 1.8.7 /usr/share/X11/locale/en_US.UTF-8/Compose, which every UTF-8 locale includes. XCompose keeps the longer inherited sequence and skips a shorter rule written after it, so a converter that would end a dead-key composition on one of these gives that dead key a private trigger instead.",
-		"locale_extended_prefixes": [
-			"dead_abovedot Multi_key",
-			"dead_abovedot Multi_key acute",
-			"dead_abovedot Multi_key apostrophe",
-			"dead_abovedot Multi_key c",
-			"dead_abovedot Multi_key exclam",
-			"dead_abovedot Multi_key f",
-			"dead_abovedot dead_acute",
-			"dead_abovedot dead_belowdot",
-			"dead_abovedot dead_caron",
-			"dead_abovedot dead_stroke",
-			"dead_acute Multi_key",
-			"dead_acute Multi_key KP_Divide",
-			"dead_acute Multi_key U",
-			"dead_acute Multi_key asciicircum",
-			"dead_acute Multi_key asciitilde",
-			"dead_acute Multi_key b",
-			"dead_acute Multi_key cedilla",
-			"dead_acute Multi_key comma",
-			"dead_acute Multi_key macron",
-			"dead_acute Multi_key o",
-			"dead_acute Multi_key parenleft",
-			"dead_acute Multi_key parenright",
-			"dead_acute Multi_key plus",
-			"dead_acute Multi_key quotedbl",
-			"dead_acute Multi_key slash",
-			"dead_acute Multi_key underscore",
-			"dead_acute dead_abovering",
-			"dead_acute dead_breve",
-			"dead_acute dead_cedilla",
-			"dead_acute dead_circumflex",
-			"dead_acute dead_dasia",
-			"dead_acute dead_diaeresis",
-			"dead_acute dead_horn",
-			"dead_acute dead_macron",
-			"dead_acute dead_psili",
-			"dead_acute dead_stroke",
-			"dead_acute dead_tilde",
-			"dead_belowdiaeresis dead_diaeresis",
-			"dead_belowdot Multi_key",
-			"dead_belowdot Multi_key plus",
-			"dead_belowdot dead_horn",
-			"dead_breve Multi_key",
-			"dead_breve Multi_key cedilla",
-			"dead_breve Multi_key comma",
-			"dead_breve Multi_key exclam",
-			"dead_breve dead_belowdot",
-			"dead_breve dead_cedilla",
-			"dead_caron Multi_key",
-			"dead_caron Multi_key quotedbl",
-			"dead_caron dead_diaeresis",
-			"dead_circumflex Multi_key",
-			"dead_circumflex Multi_key S",
-			"dead_circumflex Multi_key T",
-			"dead_circumflex Multi_key exclam",
-			"dead_circumflex Multi_key s",
-			"dead_circumflex Multi_key t",
-			"dead_circumflex Multi_key underscore",
-			"dead_circumflex dead_acute",
-			"dead_circumflex dead_belowdot",
-			"dead_circumflex dead_grave",
-			"dead_circumflex dead_hook",
-			"dead_currency dead_cedilla",
-			"dead_diaeresis Multi_key",
-			"dead_diaeresis Multi_key asciitilde",
-			"dead_diaeresis Multi_key macron",
-			"dead_diaeresis Multi_key underscore",
-			"dead_diaeresis dead_acute",
-			"dead_diaeresis dead_belowdiaeresis",
-			"dead_diaeresis dead_macron",
-			"dead_diaeresis dead_tilde",
-			"dead_grave Multi_key",
-			"dead_grave Multi_key U",
-			"dead_grave Multi_key asciicircum",
-			"dead_grave Multi_key b",
-			"dead_grave Multi_key macron",
-			"dead_grave Multi_key parenleft",
-			"dead_grave Multi_key parenright",
-			"dead_grave Multi_key plus",
-			"dead_grave Multi_key quotedbl",
-			"dead_grave Multi_key underscore",
-			"dead_grave dead_breve",
-			"dead_grave dead_circumflex",
-			"dead_grave dead_dasia",
-			"dead_grave dead_diaeresis",
-			"dead_grave dead_horn",
-			"dead_grave dead_macron",
-			"dead_grave dead_psili",
-			"dead_grave dead_tilde",
-			"dead_greek dead_hook",
-			"dead_greek dead_macron",
-			"dead_greek dead_stroke",
-			"dead_hook Multi_key",
-			"dead_hook Multi_key U",
-			"dead_hook Multi_key asciicircum",
-			"dead_hook Multi_key b",
-			"dead_hook Multi_key plus",
-			"dead_hook dead_breve",
-			"dead_hook dead_circumflex",
-			"dead_hook dead_greek",
-			"dead_hook dead_horn",
-			"dead_horn dead_belowdot",
-			"dead_iota Multi_key",
-			"dead_iota Multi_key apostrophe",
-			"dead_iota Multi_key apostrophe dead_dasia",
-			"dead_iota Multi_key apostrophe dead_psili",
-			"dead_iota Multi_key apostrophe parenleft",
-			"dead_iota Multi_key apostrophe parenright",
-			"dead_iota Multi_key asciitilde",
-			"dead_iota Multi_key asciitilde dead_dasia",
-			"dead_iota Multi_key asciitilde dead_psili",
-			"dead_iota Multi_key asciitilde parenleft",
-			"dead_iota Multi_key asciitilde parenright",
-			"dead_iota Multi_key grave",
-			"dead_iota Multi_key grave dead_dasia",
-			"dead_iota Multi_key grave dead_psili",
-			"dead_iota Multi_key grave parenleft",
-			"dead_iota Multi_key grave parenright",
-			"dead_iota Multi_key parenleft",
-			"dead_iota Multi_key parenright",
-			"dead_iota dead_acute",
-			"dead_iota dead_acute Multi_key",
-			"dead_iota dead_acute Multi_key parenleft",
-			"dead_iota dead_acute Multi_key parenright",
-			"dead_iota dead_acute dead_dasia",
-			"dead_iota dead_acute dead_psili",
-			"dead_iota dead_dasia",
-			"dead_iota dead_grave",
-			"dead_iota dead_grave Multi_key",
-			"dead_iota dead_grave Multi_key parenleft",
-			"dead_iota dead_grave Multi_key parenright",
-			"dead_iota dead_grave dead_dasia",
-			"dead_iota dead_grave dead_psili",
-			"dead_iota dead_psili",
-			"dead_iota dead_tilde",
-			"dead_iota dead_tilde Multi_key",
-			"dead_iota dead_tilde Multi_key parenleft",
-			"dead_iota dead_tilde Multi_key parenright",
-			"dead_iota dead_tilde dead_dasia",
-			"dead_iota dead_tilde dead_psili",
-			"dead_macron Multi_key",
-			"dead_macron Multi_key asciitilde",
-			"dead_macron Multi_key exclam",
-			"dead_macron Multi_key period",
-			"dead_macron Multi_key quotedbl",
-			"dead_macron Multi_key semicolon",
-			"dead_macron dead_abovedot",
-			"dead_macron dead_belowdot",
-			"dead_macron dead_diaeresis",
-			"dead_macron dead_greek",
-			"dead_macron dead_ogonek",
-			"dead_macron dead_tilde",
-			"dead_stroke dead_abovedot",
-			"dead_stroke dead_acute",
-			"dead_stroke dead_greek",
-			"dead_tilde Multi_key",
-			"dead_tilde Multi_key U",
-			"dead_tilde Multi_key asciicircum",
-			"dead_tilde Multi_key b",
-			"dead_tilde Multi_key parenleft",
-			"dead_tilde Multi_key parenright",
-			"dead_tilde Multi_key plus",
-			"dead_tilde Multi_key quotedbl",
-			"dead_tilde dead_breve",
-			"dead_tilde dead_circumflex",
-			"dead_tilde dead_dasia",
-			"dead_tilde dead_diaeresis",
-			"dead_tilde dead_horn",
-			"dead_tilde dead_psili"
-		]
-	},
-	"template": "partial alphanumeric_keys\nxkb_symbols \"ergopti\" {\n\n\tname[Group1]= \"Français — Ergopti\";\n\n\tinclude \"latin\"\n\n        // Space bar\n        key <SPCE> { [] };\n\n        // Digits\n        key <TLDE> { [] };\n        key <AE01> { [] };\n        key <AE02> { [] };\n        key <AE03> { [] };\n        key <AE04> { [] };\n        key <AE05> { [] };\n        key <AE06> { [] };\n        key <AE07> { [] };\n        key <AE08> { [] };\n        key <AE09> { [] };\n        key <AE10> { [] };\n        key <AE11> { [] };\n        key <AE12> { [] };\n\n        // Letters — Row 1/3\n        key <AD01> { [] };\n        key <AD02> { [] };\n        key <AD03> { [] };\n        key <AD04> { [] };\n        key <AD05> { [] };\n        key <AD06> { [] };\n        key <AD07> { [] };\n        key <AD08> { [] };\n        key <AD09> { [] };\n        key <AD10> { [] };\n        key <AD11> { [] };\n        key <AD12> { [] };\n\n        // Letters — Row 2/3\n        key <AC01> { [] };\n        key <AC02> { [] };\n        key <AC03> { [] };\n        key <AC04> { [] };\n        key <AC05> { [] };\n        key <AC06> { [] };\n        key <AC07> { [] };\n        key <AC08> { [] };\n        key <AC09> { [] };\n        key <AC10> { [] };\n        key <AC11> { [] };\n        key <BKSL> { [] };\n\n        // Letters — Row 3/3\n        key <LSGT> { [] };\n        key <AB01> { [] };\n        key <AB02> { [] };\n        key <AB03> { [] };\n        key <AB04> { [] };\n        key <AB05> { [] };\n        key <AB06> { [] };\n        key <AB07> { [] };\n        key <AB08> { [] };\n        key <AB09> { [] };\n        key <AB10> { [] };\n\n\tinclude \"level3(ralt_switch)\"\n};",
-	"types": "xkb_types         { \n    include \"complete\"\n\n    type \"ERGOPTI_SEVEN_LEVEL\" {\n        modifiers = Shift + Lock + LevelThree + Control + Alt + Mod4;\n\n        // ==============================\n        // ======= Level mappings =======\n        // ==============================\n\n        map[None]                               = Level1;\n\n        // Level 2: CapsLock only\n        map[Lock]                               = Level2;\n\n        // Level 3: Shift only\n        map[Shift]                              = Level3;\n\n        // Level 4: CapsLock + Shift\n        map[Lock + Shift]                       = Level4;\n\n        // Level 5: Other modifiers (Control, Alt, Super)\n        map[Alt]                                = Level5;\n        map[Control]                            = Level5;\n        map[Mod4]                               = Level5;\n        map[Control + Alt]                      = Level5;\n        map[Control + Mod4]                     = Level5;\n        map[Alt + Mod4]                         = Level5;\n        map[Control + Alt + Mod4]               = Level5;\n        map[Shift + Alt]                        = Level5;\n        map[Shift + Control]                    = Level5;\n        map[Shift + Mod4]                       = Level5;\n        map[Shift + Control + Alt]              = Level5;\n        map[Shift + Control + Mod4]             = Level5;\n        map[Shift + Alt + Mod4]                 = Level5;\n        map[Shift + Control + Alt + Mod4]       = Level5;\n\n        // Level 6: AltGr (LevelThree)\n        map[LevelThree]                         = Level6;\n        map[Lock + LevelThree]                  = Level6;\n\n        // Level 7: Shift + AltGr\n        map[Shift + LevelThree]                 = Level7;\n        map[Lock + Shift + LevelThree]          = Level7;\n\n        // =====================================\n        // ======= Modifier preservation =======\n        // =====================================\n\n        // Keep these modifiers active in the final key event\n        preserve[Alt]                           = Alt;\n        preserve[Control]                       = Control;\n        preserve[Mod4]                          = Mod4;\n        preserve[Control + Alt]                 = Control + Alt;\n        preserve[Control + Mod4]                = Control + Mod4;\n        preserve[Alt + Mod4]                    = Alt + Mod4;\n        preserve[Control + Alt + Mod4]          = Control + Alt + Mod4;\n        preserve[Shift + Alt]                   = Shift + Alt;\n        preserve[Shift + Control]               = Shift + Control;\n        preserve[Shift + Mod4]                  = Shift + Mod4;\n        preserve[Shift + Control + Alt]         = Shift + Control + Alt;\n        preserve[Shift + Control + Mod4]        = Shift + Control + Mod4;\n        preserve[Shift + Alt + Mod4]            = Shift + Alt + Mod4;\n        preserve[Shift + Control + Alt + Mod4]  = Shift + Control + Alt + Mod4;\n\n        // ===========================\n        // ======= Level names =======\n        // ===========================\n        \n        level_name[Level1]                      = \"Base\";\n        level_name[Level2]                      = \"CapsLock\";\n        level_name[Level3]                      = \"Shift\";\n        level_name[Level4]                      = \"CapsLock + Shift\";\n        level_name[Level5]                      = \"Other modifiers: Control, Alt, Super\";\n        level_name[Level6]                      = \"AltGr\";\n        level_name[Level7]                      = \"Shift + AltGr\";\n    };\n\n};"
-};
+--- ==============================================================================
+
+-- LuaJIT is 5.1-based: \`unpack\` is a global there and \`table.unpack\` is absent
+-- unless the build enabled 5.2 compatibility, which the one CI and the Linux
+-- daemon run does not. Resolved once here rather than at each call site, and
+-- table-first so a 5.4 interpreter keeps using the modern spelling.
+local table_unpack = table.unpack or unpack
+--- MODULE: UTF-8 Compatibility Shim (for LuaJIT)
+--- DESCRIPTION:
+--- Pure-Lua reimplementation of Lua 5.3's built-in \`utf8\` library for runtimes
+--- that do not bundle it (notably LuaJIT 2.x). Exposes the same surface:
+--- len, offset, codes, char, codepoint — matching the Lua 5.3 semantics.
+---
+--- Install once from the daemon entry point BEFORE any shared module require:
+---   require("core.lifecycle.engine.compat.utf8").install()
+---   -- now utf8.len / utf8.offset / utf8.codes / utf8.char work everywhere
+---
+--- FEATURES & RATIONALE:
+--- 1. Pure Lua: no C extensions, no FFI — works on any Lua 5.1+ runtime.
+--- 2. Correctness over speed: every function validates UTF-8 boundaries and
+---    returns nil+error-pos on malformed sequences (matching Lua 5.3).
+--- 3. Global install: \`install()\` sets \`utf8\` as a global so existing pcall-
+---    guarded shared code (terminators, text_utils, toml_codec) needs zero changes.
+--- ==============================================================================
+
+local M = {}
+
+-- UTF-8 codepoint byte pattern: leading byte followed by 0–3 continuation bytes.
+local UTF8_CHAR = "[%z\\\\1-\\\\127\\\\194-\\\\244][\\\\128-\\\\191]*"
+
+--- Decodes one Unicode scalar value at a byte boundary.
+--- The lead/second-byte ranges reject overlong encodings, UTF-16 surrogates,
+--- and values above U+10FFFF rather than merely checking continuation shape.
+--- @param s string
+--- @param i number
+--- @return number|nil byte_count
+--- @return number|nil codepoint
+--- @return number|nil error_position
+local function decode_at(s, i)
+	local b1 = s:byte(i)
+	if not b1 then return nil, nil, i end
+	if b1 <= 0x7F then return 1, b1 end
+
+	local byte_count
+	local codepoint
+	local b2 = s:byte(i + 1)
+	if b1 >= 0xC2 and b1 <= 0xDF then
+		byte_count = 2
+		if not b2 or b2 < 0x80 or b2 > 0xBF then return nil, nil, i + 1 end
+		codepoint = (b1 - 0xC0) * 0x40 + b2 - 0x80
+	elseif b1 >= 0xE0 and b1 <= 0xEF then
+		byte_count = 3
+		local b2_min = (b1 == 0xE0) and 0xA0 or 0x80
+		local b2_max = (b1 == 0xED) and 0x9F or 0xBF
+		if not b2 or b2 < b2_min or b2 > b2_max then return nil, nil, i + 1 end
+		local b3 = s:byte(i + 2)
+		if not b3 or b3 < 0x80 or b3 > 0xBF then return nil, nil, i + 2 end
+		codepoint = (b1 - 0xE0) * 0x1000 + (b2 - 0x80) * 0x40 + b3 - 0x80
+	elseif b1 >= 0xF0 and b1 <= 0xF4 then
+		byte_count = 4
+		local b2_min = (b1 == 0xF0) and 0x90 or 0x80
+		local b2_max = (b1 == 0xF4) and 0x8F or 0xBF
+		if not b2 or b2 < b2_min or b2 > b2_max then return nil, nil, i + 1 end
+		local b3 = s:byte(i + 2)
+		if not b3 or b3 < 0x80 or b3 > 0xBF then return nil, nil, i + 2 end
+		local b4 = s:byte(i + 3)
+		if not b4 or b4 < 0x80 or b4 > 0xBF then return nil, nil, i + 3 end
+		codepoint = (b1 - 0xF0) * 0x40000 + (b2 - 0x80) * 0x1000
+			+ (b3 - 0x80) * 0x40 + b4 - 0x80
+	else
+		return nil, nil, i
+	end
+
+	return byte_count, codepoint
+end
+
+--- Returns the number of UTF-8 codepoints in s.
+--- Returns nil, byte_position on malformed input (Lua 5.3 contract).
+--- @param s string
+--- @return number|nil
+local function utf8_len(s)
+	if type(s) ~= "string" then return nil, 0 end
+	local n = 0
+	local i = 1
+	while i <= #s do
+		local byte_count, _, error_position = decode_at(s, i)
+		if not byte_count then return nil, error_position end
+		i = i + byte_count
+		n = n + 1
+	end
+	return n
+end
+
+--- Returns the byte position of the n-th codepoint in s (1-indexed).
+--- Negative n counts from the end. Returns nil on out-of-range or malformed input.
+--- @param s string
+--- @param n number 1-based codepoint index (negative = from end).
+--- @return number|nil
+local function utf8_offset(s, n)
+	if type(s) ~= "string" then return nil end
+	if type(n) ~= "number" then return nil end
+	if n == 0 then return nil end
+
+	if n > 0 then
+		local count = 0
+		local i = 1
+		while i <= #s do
+			local byte_count = decode_at(s, i)
+			if not byte_count then return nil end
+			count = count + 1
+			if count == n then return i end
+			i = i + byte_count
+		end
+		return nil  -- n beyond end
+	else
+		-- Negative offset: count from the end
+		local total = utf8_len(s)
+		if not total then return nil end
+		local target = total + n + 1
+		if target <= 0 then return nil end
+		return utf8_offset(s, target)
+	end
+end
+
+--- Iterator: for p, c in utf8_codes(s) do … end
+--- Yields (byte_position, codepoint_value) for each codepoint in s.
+--- @param s string
+--- @return function iterator
+local function utf8_codes(s)
+	if type(s) ~= "string" then return function() end end
+	local i = 1
+	return function()
+		if i > #s then return nil end
+		local byte_count, codepoint = decode_at(s, i)
+		if not byte_count then return nil end
+		local pos = i
+		i = i + byte_count
+		return pos, codepoint
+	end
+end
+
+--- Encodes one or more codepoint integers into a UTF-8 string.
+--- @param ... number Codepoint values.
+--- @return string
+local function utf8_char(...)
+	local args = {...}
+	local buf = {}
+	for _, cp in ipairs(args) do
+		if type(cp) ~= "number" or cp < 0 then
+			error("bad argument #1 to 'char' (number expected, got " .. type(cp) .. ")")
+		end
+		-- LuaJIT has no native \`//\` floor-division operator (that's Lua 5.3+),
+		-- so integer division is spelled out via math.floor() for portability.
+		if cp < 0x80 then
+			buf[#buf + 1] = string.char(cp)
+		elseif cp < 0x800 then
+			buf[#buf + 1] = string.char(0xC0 + math.floor(cp / 0x40), 0x80 + cp % 0x40)
+		elseif cp < 0x10000 then
+			buf[#buf + 1] = string.char(0xE0 + math.floor(cp / 0x1000), 0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)
+		elseif cp < 0x110000 then
+			buf[#buf + 1] = string.char(0xF0 + math.floor(cp / 0x40000), 0x80 + math.floor(cp / 0x1000) % 0x40,
+				0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)
+		else
+			error("bad argument #1 to 'char' (value out of range)")
+		end
+	end
+	return table.concat(buf)
+end
+
+--- Returns the codepoint values of the characters at positions i..j in s.
+--- @param s string
+--- @param i number Start position (default 1).
+--- @param j number End position (default i).
+--- @return ... number Codepoint values.
+local function utf8_codepoint(s, i, j)
+	if type(s) ~= "string" then return end
+	i = i or 1
+	j = j or i
+	local results = {}
+	local pos = 1
+	local cp_idx = 0
+	local iter = utf8_codes(s)
+	while true do
+		local p, cp = iter()
+		if not p then break end
+		cp_idx = cp_idx + 1
+		if cp_idx >= i and cp_idx <= j then
+			results[#results + 1] = cp
+		end
+		if cp_idx >= j then break end
+	end
+	return table_unpack(results)
+end
+
+--- Installs the shim as the global \`utf8\` table. Safe to call multiple times
+--- (subsequent calls are no-ops). Must be called BEFORE any shared module that
+--- uses utf8 is required.
+function M.install()
+	if utf8 and utf8.codes and utf8.char and utf8.offset and utf8.len then
+		-- Native utf8 already present (Lua 5.3+) — don't overwrite.
+		return false
+	end
+	_G.utf8 = {
+		len       = utf8_len,
+		offset    = utf8_offset,
+		codes     = utf8_codes,
+		char      = utf8_char,
+		codepoint = utf8_codepoint,
+	}
+	return true
+end
+
+-- Export the functions so they can be used without installing globally
+-- (useful in test contexts).
+M.len       = utf8_len
+M.offset    = utf8_offset
+M.codes     = utf8_codes
+M.char      = utf8_char
+M.codepoint = utf8_codepoint
+
+return M
+`,"core.text.engine.json":`--- _shared/core/text/engine/json.lua
+---
+--- Minimal pure-Lua JSON encoder/decoder shared across all Lua drivers.
+--- No external dependencies — runs on Lua 5.1+, LuaJIT 2.x, and Lua 5.4.
+---
+--- Used by: Linux E2E harness (corpus vectors), Linux locale module
+--- (fallback decoder), macOS locale module (fallback decoder), and any
+--- future driver that needs to read _shared JSON data without an OS JSON lib.
+
+-- Resolved here rather than assumed to be a global. LuaJIT has no utf8 table, and
+-- a shared module cannot depend on its caller having installed the compat shim —
+-- it does not know its callers. The decoder used to guard with \`utf8 and … or
+-- string.char(code)\`, which looks safe and is not: string.char refuses anything
+-- above 255 and truncates 128-255 to one byte, so every \\uXXXX escape outside
+-- ASCII decoded to the wrong character on the one interpreter this driver runs.
+local utf8_lib = (type(utf8) == "table" and utf8.char) and utf8 or require("core.lifecycle.engine.compat.utf8")
+local strict_utf8 = require("core.lifecycle.engine.compat.utf8")
+
+local M = {}
+
+-- Explicit lossless values stay distinguishable without changing legacy tables.
+local ARRAY_VALUES = setmetatable({}, { __mode = "k" })
+local LOSSLESS_NULL = setmetatable({}, {
+	__newindex = function() error("JSON null is immutable", 2) end,
+	__metatable = false,
+})
+
+local function array_length(value)
+	if type(value) ~= "table" or value == LOSSLESS_NULL then return nil end
+	local count = 0
+	for index in pairs(value) do
+		if type(index) ~= "number" or index < 1 or index % 1 ~= 0 then return nil end
+		count = count + 1
+	end
+	for index = 1, count do if rawget(value, index) == nil then return nil end end
+	return count
+end
+
+--- Reports whether a value retains an explicit JSON array identity.
+--- @param value any
+--- @return boolean
+function M.is_array(value) return type(value) == "table" and ARRAY_VALUES[value] == true end
+
+--- Reports whether a value is the explicit lossless JSON null token.
+--- @param value any
+--- @return boolean
+function M.is_null(value) return value == LOSSLESS_NULL end
+
+--- Copies dense values into an explicit JSON array, including an empty array.
+--- @param values table Dense values to copy.
+--- @return table array Detached outer array; child values retain their identities.
+function M.array(values)
+	local count = assert(array_length(values), "JSON arrays require dense numeric values")
+	local array = {}
+	for index = 1, count do array[index] = values[index] end
+	ARRAY_VALUES[array] = true
+	return array
+end
+
+-- What a lone UTF-16 surrogate decodes to: it names no character, and emitting
+-- it as-is would produce bytes no UTF-8 reader accepts.
+local REPLACEMENT_CHARACTER = 0xFFFD
+
+-- The short escapes JSON defines; every other control character is \\u00XX.
+local CONTROL_ESCAPES = { ["\\b"] = "\\\\b", ["\\f"] = "\\\\f", ["\\n"] = "\\\\n", ["\\r"] = "\\\\r", ["\\t"] = "\\\\t" }
+
+--- Quotes a string as JSON, escaping every character JSON forbids raw.
+--- @param value string
+--- @return string
+function M.quote(value)
+	local escaped = value:gsub("\\\\", "\\\\\\\\"):gsub('"', '\\\\"'):gsub("[%z\\1-\\31\\127]", function(ch)
+		return CONTROL_ESCAPES[ch] or string.format("\\\\u%04x", ch:byte())
+	end)
+	return '"' .. escaped .. '"'
+end
+
+-- ============================================================================
+-- 1. JSON decoder (recursive descent)
+-- ============================================================================
+
+--- Decodes a JSON string into a Lua value.
+--- Handles objects, arrays, strings, numbers, booleans, and null.
+--- @param raw string JSON string.
+--- @return any|nil Decoded Lua value, or nil on parse failure.
+local function decode(raw, lossless, source_members)
+	if type(raw) ~= "string" or raw == "" then return nil end
+	local pos = 1
+	local length = #raw
+
+	-- Whitespace and string bodies are skipped with string.find, which runs in C:
+	-- the byte-at-a-time loops they replace dominated decoding the locale
+	-- catalogues (about 230 KB each) on both drivers.
+	local function skip_ws()
+		if pos > length then return nil end
+		local at = raw:find("[^ \\t\\r\\n]", pos)
+		if not at then
+			pos = length + 1
+			return nil
+		end
+		pos = at
+		return raw:sub(at, at)
+	end
+
+	local NULL = lossless and LOSSLESS_NULL or {}
+
+	local parse_value  -- forward decl
+
+	local function parse_string()
+		if raw:sub(pos, pos) ~= '"' then return nil end
+		pos = pos + 1
+		local res = {}
+		while pos <= length do
+			-- Copy the plain run up to the next quote or backslash in one piece.
+			local stop = raw:find('["\\\\]', pos)
+			if not stop then
+				pos = length + 1
+				return nil
+			end
+			if stop > pos then
+				local run = raw:sub(pos, stop - 1)
+				-- Lossless mode refuses raw control characters inside a string.
+				if lossless and (run:find("[\\1-\\31]") or run:find("\\0", 1, true)
+					or (run:find("[\\128-\\255]") and not strict_utf8.len(run))) then return nil end
+				res[#res + 1] = run
+			end
+			local ch = raw:sub(stop, stop)
+			pos = stop + 1
+			if ch == '"' then return table.concat(res) end
+			if ch == "\\\\" then
+				local esc = raw:sub(pos, pos)
+				pos = pos + 1
+				if     esc == '"'  then res[#res + 1] = '"'
+				elseif esc == "\\\\" then res[#res + 1] = "\\\\"
+				elseif esc == "/"  then res[#res + 1] = "/"
+				elseif esc == "b"  then res[#res + 1] = "\\b"
+				elseif esc == "f"  then res[#res + 1] = "\\f"
+				elseif esc == "n"  then res[#res + 1] = "\\n"
+				elseif esc == "r"  then res[#res + 1] = "\\r"
+				elseif esc == "t"  then res[#res + 1] = "\\t"
+				elseif esc == "u" then
+					local hex = raw:sub(pos, pos + 3)
+					if lossless and not hex:match("^%x%x%x%x$") then return nil end
+					local code = tonumber(hex, 16)
+					if not code then return nil end
+					pos = pos + 4
+					-- A character above the Basic Multilingual Plane arrives as a
+					-- surrogate pair; each half alone is not a character.
+					if code >= 0xD800 and code <= 0xDBFF then
+						local low = raw:sub(pos, pos + 1) == "\\\\u" and tonumber(raw:sub(pos + 2, pos + 5), 16)
+						if low and low >= 0xDC00 and low <= 0xDFFF then
+							pos = pos + 6
+							code = 0x10000 + (code - 0xD800) * 0x400 + (low - 0xDC00)
+						else
+							if lossless then return nil end
+							code = REPLACEMENT_CHARACTER
+						end
+					elseif code >= 0xDC00 and code <= 0xDFFF then
+						if lossless then return nil end
+						code = REPLACEMENT_CHARACTER
+					end
+					res[#res + 1] = utf8_lib.char(code)
+				else
+					if lossless then return nil end
+					res[#res + 1] = esc
+				end
+			end
+		end
+		return nil
+	end
+
+	parse_value = function(is_root)
+		local c = skip_ws()
+		if not c then return nil end
+
+		if c == "{" then
+			local recording = source_members and is_root
+			if recording then source_members.open = pos end
+			pos = pos + 1
+			local obj = {}
+			local member_first = pos
+			if skip_ws() == "}" then
+				if recording then source_members.close = pos end
+				pos = pos + 1
+				return obj
+			end
+			while true do
+				if skip_ws() ~= '"' then return nil end
+				local key = parse_string()
+				if type(key) ~= "string" then return nil end
+				if skip_ws() ~= ":" then return nil end
+				pos = pos + 1
+				if recording then skip_ws() end
+				local value_first = recording and pos
+				local val = parse_value()
+				local value_last = recording and pos - 1
+				if val == nil then return nil end
+				if lossless and obj[key] ~= nil then return nil end
+				-- A null member is absent (lossless keeps its token). The old
+				-- \`(val == NULL) and nil or val\` always gave val: every null
+				-- decoded to one shared empty table.
+				if lossless or val ~= NULL then obj[key] = val end
+				local sep = skip_ws()
+				if recording then
+					source_members[#source_members + 1] = {
+						key = key, first = member_first, last = pos - 1,
+						value_first = value_first, value_last = value_last,
+					}
+				end
+				if sep == "}" then
+					if recording then source_members.close = pos end
+					pos = pos + 1
+					return obj
+				end
+				if sep ~= "," then return nil end
+				pos = pos + 1
+				member_first = pos
+			end
+		end
+
+		if c == "[" then
+			pos = pos + 1
+			local arr = {}
+			if lossless then ARRAY_VALUES[arr] = true end
+			if skip_ws() == "]" then pos = pos + 1; return arr end
+			-- Positions are kept: a null element leaves a hole (lossless keeps its
+			-- token), so the elements after it keep their indexes.
+			local count = 0
+			while true do
+				local val = parse_value()
+				if val == nil then return nil end
+				count = count + 1
+				if lossless or val ~= NULL then arr[count] = val end
+				local sep = skip_ws()
+				if sep == "]" then pos = pos + 1; return arr end
+				if sep ~= "," then return nil end
+				pos = pos + 1
+			end
+		end
+
+		if c == '"' then return parse_string() end
+
+		if c == "t" and raw:sub(pos, pos + 3) == "true"  then pos = pos + 4; return true end
+		if c == "f" and raw:sub(pos, pos + 4) == "false" then pos = pos + 5; return false end
+		if c == "n" and raw:sub(pos, pos + 3) == "null"  then pos = pos + 4; return NULL end
+
+		local s, e = raw:find("^-?%d+%.?%d*[eE]?[+-]?%d*", pos)
+		if s == pos then
+			pos = e + 1
+			local token = raw:sub(s, e)
+			local number = tonumber(token)
+			if lossless then
+				local mantissa, exponent = token:match("^(.-)[eE](.*)$")
+				if exponent and not exponent:match("^[+-]?%d+$") then return nil end
+				mantissa = mantissa or token
+				if not (mantissa:match("^%-?0$") or mantissa:match("^%-?[1-9]%d*$")
+					or mantissa:match("^%-?0%.%d+$") or mantissa:match("^%-?[1-9]%d*%.%d+$")) then return nil end
+				if not number or number == math.huge or number == -math.huge then return nil end
+			end
+			return number
+		end
+
+		return nil
+	end
+
+	local ok, result = pcall(parse_value, true)
+	if not ok then return nil end
+	if result == nil or skip_ws() ~= nil then return nil end
+	-- A null root decodes to nil, as a failure does; lossless keeps its token.
+	if result == NULL and not lossless then return nil end
+	return result
+end
+
+--- Decodes JSON into plain tables. A null object member is absent, a null
+--- array element leaves a hole at its position (# is then unreliable: read such
+--- arrays by index or with decode_lossless), and a null root gives nil, as a
+--- failure does. A rule that depends on a null being present (an explicit
+--- "error": null) reads decode_lossless instead; AutoHotkey's JsonParse keeps
+--- its JSON_NULL sentinel there, so the three readers agree on presence.
+--- @param raw string
+--- @return any|nil Decoded value, or nil on failure.
+function M.decode(raw) return decode(raw, false) end
+
+--- Decodes explicit JSON identities without altering the default decoder.
+--- Rejects malformed or ambiguous values instead of normalizing their content.
+--- @param raw string
+--- @return any|nil Tagged arrays/null and ordinary objects, or nil on failure.
+function M.decode_lossless(raw) return decode(raw, true) end
+
+-- Document key -> { raw = text, root = its M.decode root }
+local shared_roots = {}
+
+--- Decodes a document several owners read once while its text is unchanged: the
+--- root is shared while the text a caller just read is exactly the text it was
+--- decoded from, and an edited text is decoded again (AutoHotkey's
+--- JsonParseShared). The Linux driver decoded the 29 KB API catalogue three
+--- times at boot for two owners. The root is read-only for every caller.
+--- @param key string Identity of the document, its path.
+--- @param raw string The document's text, as the caller read it.
+--- @return any|nil Decoded value, as M.decode returns it.
+function M.decode_shared(key, raw)
+	local known = shared_roots[key]
+	if known and known.raw == raw then return known.root end
+	local root = M.decode(raw)
+	shared_roots[key] = { raw = raw, root = root }
+	return root
+end
+
+-- ============================================================================
+-- 2. JSON encoder
+-- ============================================================================
+
+--- Encodes a Lua value to a minimal JSON string.
+--- Handles nil, boolean, number, string, and table.
+--- @param val any Lua value.
+--- @return string|nil JSON string, or nil on unsupported type.
+function M.encode(val)
+	if val == nil or val == LOSSLESS_NULL then return "null" end
+	local t = type(val)
+	if t == "boolean" then return val and "true" or "false" end
+	if t == "number" then
+		if val ~= val then return "null" end
+		if val == math.huge or val == -math.huge then return "null" end
+		-- Integral values keep their integer text; every other value is the
+		-- shortest round-trip text (%.17g wrote 0.35 as 0.34999999999999998).
+		if val == 0 then return 1 / val < 0 and "-0" or "0" end
+		if val == math.floor(val) and math.abs(val) < 1e15 then return string.format("%d", val) end
+		return (require("core.text.engine.number_policy").shortest(val))
+	end
+	if t == "string" then return M.quote(val) end
+	if t == "table" then
+		if ARRAY_VALUES[val] then
+			local count = array_length(val)
+			if not count then return nil end
+			local parts = {}
+			for index = 1, count do
+				local encoded = M.encode(val[index])
+				if encoded == nil then return nil end
+				parts[index] = encoded
+			end
+			return "[" .. table.concat(parts, ",") .. "]"
+		end
+		local is_array = true
+		local max_idx = 0
+		for k in pairs(val) do
+			if type(k) ~= "number" or k < 1 or k ~= math.floor(k) then is_array = false; break end
+			if k > max_idx then max_idx = k end
+		end
+		if is_array and max_idx > 0 then
+			local parts = {}
+			for i = 1, max_idx do
+				parts[i] = M.encode(val[i])
+			end
+			return "[" .. table.concat(parts, ",") .. "]"
+		end
+		local parts = {}
+		for k, v in pairs(val) do
+			if type(k) == "string" then
+				parts[#parts + 1] = M.encode(k) .. ":" .. M.encode(v)
+			end
+		end
+		table.sort(parts)
+		return "{" .. table.concat(parts, ",") .. "}"
+	end
+	return nil
+end
+
+-- ============================================================================
+-- 3. Source-bound root object edits
+-- ============================================================================
+
+-- Source authority stays private to this codec instance. Returned decoded values
+-- never alias these spans; modifying a model cannot authorize a different source.
+local ROOT_SOURCES = setmetatable({}, { __mode = "k" })
+local SOURCE_RECEIPT_META = {
+	__newindex = function() error("JSON source receipts are immutable", 2) end,
+	__metatable = false,
+}
+
+--- Decodes a strict root object and retains its exact member spans privately.
+--- Uses the same lossless parser, including decoded-key duplicate rejection.
+--- The opaque receipt proves this source parsed; it is NOT a file-liveness,
+--- ownership, generation, backup, or publication receipt. Callers must admit the
+--- actual current file and native owner independently before publishing edits.
+--- @param raw string Exact JSON source.
+--- @return table|nil model Lossless decoded object; numbers keep legacy Lua types.
+--- @return table|string receipt Opaque source receipt, or a bounded diagnostic.
+local function decode_root_object_source(raw)
+	local members = {}
+	local model = decode(raw, true, members)
+	if model == nil or not members.open or not members.close then
+		return nil, "JSON source requires a strict root object"
+	end
+	local receipt = setmetatable({}, SOURCE_RECEIPT_META)
+	ROOT_SOURCES[receipt] = { raw = raw, members = members }
+	return model, receipt
+end
+
+function M.decode_root_object_source(raw) return decode_root_object_source(raw) end
+
+-- Strict edit values use existing JSON identities without changing the legacy
+-- encoder's permissive behavior. Reject values it otherwise drops/normalizes.
+local function edit_kind(value)
+	if rawequal(value, LOSSLESS_NULL) then return "null" end
+	local kind = type(value)
+	if kind ~= "table" then return kind end
+	if getmetatable(value) ~= nil then return nil end
+	local count = array_length(value)
+	if ARRAY_VALUES[value] then return count and "array" or nil end
+	if count and count > 0 then return "array" end
+	for key in pairs(value) do if type(key) ~= "string" then return nil end end
+	return "object"
+end
+
+local function valid_edit_value(value, visiting)
+	local kind = edit_kind(value)
+	if kind == "null" or kind == "string" or kind == "boolean" then return true end
+	if kind == "number" then return value == value and value ~= math.huge and value ~= -math.huge end
+	if kind ~= "array" and kind ~= "object" then return false end
+	if visiting[value] then return false end
+	visiting[value] = true
+	for _, child in pairs(value) do
+		if not valid_edit_value(child, visiting) then visiting[value] = nil; return false end
+	end
+	visiting[value] = nil
+	return true
+end
+
+local function same_edit_value(left, right)
+	local kind = edit_kind(left)
+	if kind ~= edit_kind(right) then return false end
+	if kind ~= "array" and kind ~= "object" then
+		if kind == "number" and left == 0 and right == 0 then return 1 / left == 1 / right end
+		return left == right
+	end
+	for key, value in pairs(left) do
+		local other = rawget(right, key)
+		if other == nil or not same_edit_value(value, other) then return false end
+	end
+	for key in pairs(right) do if rawget(left, key) == nil then return false end end
+	return true
+end
+
+local function prepare_edit_cells(updates)
+	if type(updates) ~= "table" or getmetatable(updates) ~= nil or ARRAY_VALUES[updates] then return nil end
+	local prepared = {}
+	for key, cell in pairs(updates) do
+		if type(key) ~= "string" or type(cell) ~= "table" or getmetatable(cell) ~= nil
+			or ARRAY_VALUES[cell] or type(rawget(cell, "present")) ~= "boolean" then return nil end
+		for field in pairs(cell) do if field ~= "present" and field ~= "value" then return nil end end
+		local value = rawget(cell, "value")
+		if not cell.present then
+			if value ~= nil then return nil end
+			prepared[key] = { present = false }
+		else
+			if not valid_edit_value(value, {}) then return nil end
+			local ok, encoded = pcall(M.encode, value)
+			if not ok or type(encoded) ~= "string" then return nil end
+			local reparsed = decode(encoded, true)
+			if reparsed == nil or not same_edit_value(value, reparsed) then return nil end
+			-- Keep the independent reparsed copy, never caller-owned mutable values.
+			prepared[key] = { present = true, value = reparsed, encoded = encoded }
+		end
+	end
+	return prepared
+end
+
+--- Splices explicitly owned root members while retaining every unowned byte.
+--- Updates are a string-keyed map of {present=true,value=...} or {present=false}.
+--- Use the lossless null token for JSON null; nil is never an implicit deletion.
+--- Existing member keys/trivia/order survive replacement; new keys append in
+--- decoded-key order. Deletion removes that member's trivia and one delimiter.
+--- The candidate is strictly reparsed and checked against all requested cells.
+--- Receipts are codec-instance-local and reusable; no native IO occurs here.
+--- @param receipt table Authentic receipt from decode_root_object_source.
+--- @param updates table Explicit owned root-member edits.
+--- @return string|nil source Candidate JSON source, or nil on refusal.
+--- @return table|string model Reparsed model, or a bounded diagnostic.
+--- @return table|nil receipt Fresh candidate source receipt on success.
+function M.splice_root_object_source(receipt, updates)
+	local source = type(receipt) == "table" and ROOT_SOURCES[receipt]
+	if not source or next(receipt) ~= nil then return nil, "Invalid JSON source receipt" end
+	local admitted, edits = pcall(prepare_edit_cells, updates)
+	if not admitted or not edits then return nil, "Invalid JSON source update cells" end
+	local raw, members = source.raw, source.members
+	local parts, seen = {}, {}
+	for _, member in ipairs(members) do
+		local cell = edits[member.key]
+		seen[member.key] = true
+		if cell == nil then
+			parts[#parts + 1] = raw:sub(member.first, member.last)
+		elseif cell.present then
+			parts[#parts + 1] = raw:sub(member.first, member.value_first - 1)
+				.. cell.encoded .. raw:sub(member.value_last + 1, member.last)
+		end
+	end
+	local appended = {}
+	for key, cell in pairs(edits) do if not seen[key] and cell.present then appended[#appended + 1] = key end end
+	table.sort(appended)
+	for _, key in ipairs(appended) do
+		local quoted, key_source = pcall(M.quote, key)
+		if not quoted or type(key_source) ~= "string" then return nil, "JSON source key encoding failed" end
+		parts[#parts + 1] = key_source .. ":" .. edits[key].encoded
+	end
+	local inner = table.concat(parts, ",")
+	if #members == 0 then inner = raw:sub(members.open + 1, members.close - 1) .. inner end
+	local candidate = raw:sub(1, members.open) .. inner .. raw:sub(members.close)
+	local model, candidate_receipt = decode_root_object_source(candidate)
+	if not model then return nil, "JSON source candidate failed strict reparse" end
+	local original = decode(raw, true)
+	for key, value in pairs(original) do
+		local cell = edits[key]
+		if cell == nil and not same_edit_value(value, rawget(model, key)) then
+			return nil, "JSON source candidate changed an unowned member"
+		end
+	end
+	for key, cell in pairs(edits) do
+		local value = rawget(model, key)
+		if (cell.present and (value == nil or not same_edit_value(cell.value, value)))
+			or (not cell.present and value ~= nil) then return nil, "JSON source candidate disagrees with update cells" end
+	end
+	for key in pairs(model) do
+		if rawget(original, key) == nil and not (edits[key] and edits[key].present) then
+			return nil, "JSON source candidate introduced an unowned member"
+		end
+	end
+	return candidate, model, candidate_receipt
+end
+
+return M
+`,"core.text.engine.table_util":`--- _shared/core/text/engine/table_util.lua
+
+--- ==============================================================================
+--- MODULE: Table Utilities
+--- DESCRIPTION:
+--- The one owner of the generic table helpers the Lua drivers used to define
+--- inline: shallow and deep copies, sorted key lists, entry counts and
+--- structural comparisons.
+---
+--- FEATURES & RATIONALE:
+--- 1. Same results as the inline copies they replace: a copy walks pairs(),
+---    drops the metatable and keeps every key as it was unless the caller asks
+---    for the keys to be copied too.
+--- 2. Fail fast: a helper given something other than a table raises at the
+---    caller, as the inline loops did when pairs() met a nil. A cyclic table
+---    is refused by name instead of overflowing the stack.
+--- 3. Pure: no driver, file system or host dependency, so every boot stage
+---    can load it once the shared Lua root is on package.path.
+--- 4. tools/test/test-shared-lua-helpers-single-use.cjs fails when a driver
+---    or shared module defines one of these helpers inline again.
+--- ==============================================================================
+
+local M = {}
+
+--- Raises at the caller of a helper when its argument is not a table.
+--- @param value any Candidate argument.
+--- @param helper string Helper name, for the message.
+local function require_table(value, helper)
+	if type(value) ~= "table" then
+		error(string.format("table_util.%s expects a table, got %s", helper, type(value)), 3)
+	end
+end
+
+--- Copies one level: the copy holds the same keys and values.
+--- @param source table Table to copy.
+--- @return table copy New table without the source's metatable.
+function M.shallow_copy(source)
+	require_table(source, "shallow_copy")
+	local copy = {}
+	for key, value in pairs(source) do copy[key] = value end
+	return copy
+end
+
+--- Copies a value recursively.
+--- @param value any Value to copy.
+--- @param copy_keys boolean Whether table keys are copied as well as values.
+--- @param visiting table Tables on the current path, to refuse a cycle.
+--- @return any copy
+local function deep_copy(value, copy_keys, visiting)
+	if type(value) ~= "table" then return value end
+	if visiting[value] then error("table_util: deep copy of a cyclic table", 0) end
+	visiting[value] = true
+	local copy = {}
+	for key, child in pairs(value) do
+		if copy_keys then key = deep_copy(key, copy_keys, visiting) end
+		copy[key] = deep_copy(child, copy_keys, visiting)
+	end
+	visiting[value] = nil
+	return copy
+end
+
+--- Copies every nested table value; keys stay the same objects, so a table
+--- used as a key keeps its identity. A table reached twice without a cycle
+--- is copied twice. Any other value is returned unchanged.
+--- @param value any Value to copy.
+--- @return any copy
+function M.deep_copy(value)
+	if type(value) ~= "table" then return value end
+	return deep_copy(value, false, {})
+end
+
+--- Copies every nested table, keys included. Any other value is returned
+--- unchanged.
+--- @param value any Value to copy.
+--- @return any copy
+function M.deep_copy_with_keys(value)
+	if type(value) ~= "table" then return value end
+	return deep_copy(value, true, {})
+end
+
+--- Orders two keys by their tostring() text, so a table mixing number and
+--- string keys sorts without raising. Pass it to sorted_keys.
+--- @param left any
+--- @param right any
+--- @return boolean
+function M.by_text(left, right) return tostring(left) < tostring(right) end
+
+--- Lists a table's keys in order: Lua's own < order, as table.sort(keys)
+--- gives (numbers numerically, strings bytewise, mixed types raise), unless
+--- the caller passes a comparison such as M.by_text.
+--- @param source table Table whose keys are listed.
+--- @param compare function|nil table.sort comparison of two keys.
+--- @return table keys Array of the keys, sorted.
+function M.sorted_keys(source, compare)
+	require_table(source, "sorted_keys")
+	if compare ~= nil and type(compare) ~= "function" then
+		error("table_util.sorted_keys expects a comparison function, got " .. type(compare), 2)
+	end
+	local keys = {}
+	for key in pairs(source) do keys[#keys + 1] = key end
+	table.sort(keys, compare)
+	return keys
+end
+
+--- Counts every entry, array and hash parts alike.
+--- @param source table Table to count.
+--- @return integer count
+function M.count(source)
+	require_table(source, "count")
+	local count = 0
+	for _ in pairs(source) do count = count + 1 end
+	return count
+end
+
+--- Counts the values a predicate accepts, array and hash parts alike.
+--- @param source table Table to count in.
+--- @param accepts function accepts(value, key) -> truthy for a counted entry.
+--- @return integer count
+function M.count_where(source, accepts)
+	require_table(source, "count_where")
+	if type(accepts) ~= "function" then
+		error("table_util.count_where expects a predicate function, got " .. type(accepts), 2)
+	end
+	local count = 0
+	for key, value in pairs(source) do if accepts(value, key) then count = count + 1 end end
+	return count
+end
+
+--- Compares two values structurally: equal scalars, or tables holding equal
+--- values under the same keys at every depth. Metatables are not compared.
+--- @param left any
+--- @param right any
+--- @return boolean
+function M.deep_equal(left, right)
+	if type(left) ~= type(right) then return false end
+	if type(left) ~= "table" then return left == right end
+	for key, value in pairs(left) do if not M.deep_equal(value, right[key]) then return false end end
+	for key in pairs(right) do if left[key] == nil then return false end end
+	return true
+end
+
+--- Compares two tables one level deep: the same keys holding the same values.
+--- Anything other than two tables is unequal.
+--- @param left any
+--- @param right any
+--- @return boolean
+function M.shallow_equal(left, right)
+	if type(left) ~= "table" or type(right) ~= "table" then return false end
+	for key, value in pairs(left) do if right[key] ~= value then return false end end
+	for key, value in pairs(right) do if left[key] ~= value then return false end end
+	return true
+end
+
+return M
+`,"layouts.engine.composer.keylayout":`--- _shared/layouts/engine/composer/keylayout.lua
+
+--- ==============================================================================
+--- MODULE: Keylayout Parser (Shared)
+--- DESCRIPTION:
+--- Reads the text of a macOS .keylayout into the CANONICAL parsed form every
+--- driver and tool agrees on, so the XKB converter, the macOS and Linux managers
+--- and the web composer stop owning one reader each.
+---
+--- The canonical form (schema 1) is plain data, ordered wherever the file's
+--- order matters, and carries only what a conversion reads. Absent fields are
+--- omitted, never null:
+---
+---   {
+---     schema = 1,
+---     name = "keyboard name",
+---     map_set = "id of the default keyMapSet",
+---     default_index = 0,                    -- keyMap used when no select matches
+---     selects = {                           -- the default layout's modifierMap
+---       { index = 1, modifiers = {          -- first match wins
+---           { required = {"shift"}, optional = {"caps"} } } },   -- sorted tokens
+---     },
+---     key_map_sets = {
+---       { id = "set", key_maps = {
+---           { index = 0, base = { set = "set", index = 0 },     -- baseMapSet chain
+---             keys = { { code = 0, output = "a" },              -- first <key> of a code wins
+---                      { code = 1, action = "a_acute" } } } } },
+---     },
+---     actions = { { id = "a_acute", whens = {
+---         { state = "none", output = "a", next = "s1" } } } },  -- state defaults to "none"
+---     terminators = { { state = "s1", output = "^" } },
+---   }
+---
+--- Modifier tokens are folded onto shift, option, control, command and caps
+--- (left/right/any variants are not told apart). Duplicate elements keep the
+--- first one, except a repeated baseIndex and a repeated modifierMap id, which
+--- the later definition replaces, as the reader this schema was derived from
+--- (keylayout_to_xkb.py) behaves. packages/layout/generator/src/linux/xkb_generation reads this
+--- same form (Keylayout.from_canonical) and the AutoHotkey parser and the web
+--- composer replay the corpus in _shared/tests/corpus/keylayout.
+---
+--- FEATURES & RATIONALE:
+--- 1. PURE Lua: no driver imports, no io. The caller reads the file.
+--- 2. Fail fast: a missing default layout, an undefined keyMapSet or modifierMap,
+---    or an unknown modifier token is an error, never a silent default.
+--- 3. Works on LuaJIT and Lua 5.4: entity decoding writes UTF-8 itself.
+--- ==============================================================================
+
+local M = {}
+
+M.SCHEMA = 1
+
+-- modifierMap tokens (Apple TN2056) folded onto the five modifiers a conversion
+-- distinguishes.
+local MODIFIER_TOKENS = {
+	shift = "shift", rightShift = "shift", anyShift = "shift",
+	option = "option", rightOption = "option", anyOption = "option",
+	control = "control", rightControl = "control", anyControl = "control",
+	command = "command",
+	caps = "caps",
+}
+
+local NAMED_ENTITIES = { lt = "<", gt = ">", amp = "&", quot = '"', apos = "'" }
+
+
+
+
+
+-- ====================================
+-- ====================================
+-- ======= 1/ Text Helpers ============
+-- ====================================
+-- ====================================
+
+--- Keeps hexadecimal integer text from wrapping through Lua 5.4's signed domain.
+--- Decimal and floating-point syntax retain the reader's existing number grammar.
+local function exact_number(value)
+	if type(value) == "string" then
+		local sign, digits = value:match("^%s*([+-]?)0[xX]([%da-fA-F]+)%s*$")
+		if digits then
+			digits = digits:gsub("^0+", ""):upper()
+			if digits == "" then digits = "0" end
+			local limit = sign == "-" and "8000000000000000" or "7FFFFFFFFFFFFFFF"
+			if #digits > #limit or (#digits == #limit and digits > limit) then return nil end
+		end
+	end
+	return tonumber(value)
+end
+
+--- Validates before conversion so an oversized hexadecimal entity cannot alias.
+local function entity_scalar(digits, base)
+	local significant = digits:gsub("^0+", ""):upper()
+	if significant == "" then significant = "0" end
+	local limit = base == 16 and "10FFFF" or "1114111"
+	if #significant > #limit or (#significant == #limit and significant > limit) then
+		error("numeric character reference is outside the supported Unicode scalar domain", 0)
+	end
+	local cp = tonumber(significant, base)
+	if cp >= 0xD800 and cp <= 0xDFFF then
+		error("numeric character reference is outside the supported Unicode scalar domain", 0)
+	end
+	return cp
+end
+
+--- Encodes one code point as UTF-8.
+--- @param cp number
+--- @return string
+local function utf8_char(cp)
+	if cp < 0x80 then return string.char(cp) end
+	if cp < 0x800 then return string.char(0xC0 + math.floor(cp / 0x40), 0x80 + cp % 0x40) end
+	if cp < 0x10000 then
+		return string.char(0xE0 + math.floor(cp / 0x1000), 0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)
+	end
+	return string.char(0xF0 + math.floor(cp / 0x40000), 0x80 + math.floor(cp / 0x1000) % 0x40,
+		0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)
+end
+
+--- Decodes the XML character references a .keylayout attribute can hold.
+--- @param value string
+--- @return string
+local function decode_entities(value)
+	return (value:gsub("&(#?x?[%w]+);", function(token)
+		if token:sub(1, 2) == "#x" and token:sub(3):match("^%x+$") then return utf8_char(entity_scalar(token:sub(3), 16)) end
+		if token:sub(1, 1) == "#" and token:sub(2):match("^%d+$") then return utf8_char(entity_scalar(token:sub(2), 10)) end
+		return NAMED_ENTITIES[token]
+	end))
+end
+
+--- Removes every \`<!-- ... -->\` comment; an unterminated one stays.
+--- @param text string
+--- @return string
+local function strip_comments(text)
+	local out, pos = {}, 1
+	while true do
+		local open = text:find("<!--", pos, true)
+		if not open then break end
+		local close = text:find("-->", open + 4, true)
+		if not close then break end
+		out[#out + 1] = text:sub(pos, open - 1)
+		pos = close + 3
+	end
+	out[#out + 1] = text:sub(pos)
+	return table.concat(out)
+end
+
+--- Matches one element tag at \`at\` (the position of a "<"), the way
+--- \`</?Name (attr="v" | attr='v')* /?>\` reads; nil when the text there is not such a tag.
+--- @param text string
+--- @param at number
+--- @return table|nil tag { closing, name, attrs, self_closing, next }
+local function match_tag(text, at)
+	local pos = at + 1
+	local closing = false
+	if text:sub(pos, pos) == "/" then closing = true; pos = pos + 1 end
+	local name = text:match("^[A-Za-z][A-Za-z0-9]*", pos)
+	if not name then return nil end
+	pos = pos + #name
+	local attrs = {}
+	while true do
+		local space = text:match("^%s+", pos)
+		if not space then break end
+		local after_space = pos + #space
+		local attr = text:match("^[A-Za-z_:][%w_:.%-]*", after_space)
+		if not attr then break end
+		local cursor = after_space + #attr
+		-- XML lets an attribute value sit in double or single quotes.
+		local equals = text:match("^%s*=%s*[\\"']", cursor)
+		if not equals then break end
+		local quote = equals:sub(-1)
+		local value_start = cursor + #equals
+		local value_end = text:find(quote, value_start, true)
+		if not value_end then break end
+		attrs[#attrs + 1] = { attr, decode_entities(text:sub(value_start, value_end - 1)) }
+		pos = value_end + 1
+	end
+	pos = pos + #(text:match("^%s*", pos))
+	local self_closing = false
+	if text:sub(pos, pos) == "/" then self_closing = true; pos = pos + 1 end
+	if text:sub(pos, pos) ~= ">" then return nil end
+	local map, duplicate = {}, nil
+	for _, pair in ipairs(attrs) do
+		if map[pair[1]] ~= nil then duplicate = pair[1] end
+		map[pair[1]] = pair[2]
+	end
+	return { closing = closing, name = name, attrs = map, duplicate_attribute = duplicate, self_closing = self_closing, next = pos + 1 }
+end
+
+-- The elements a conversion reads. A tag of one of them that match_tag cannot
+-- read is refused: skipping it silently dropped keys or whole keyMaps. Twin of
+-- _KNOWN_ELEMENTS in keylayout_to_xkb.py.
+local KNOWN_ELEMENTS = {
+	keyboard = true, layouts = true, layout = true, modifierMap = true, keyMapSelect = true, modifier = true,
+	keyMapSet = true, keyMap = true, key = true, actions = true, action = true, when = true, terminators = true,
+}
+
+--- Whether the text at \`at\` (a "<") opens a tag of a known element.
+--- @param text string
+--- @param at number
+--- @return boolean
+local function known_tag_start(text, at)
+	local name = text:match("^</?([A-Za-z][A-Za-z0-9]*)[%s/>]", at)
+	return name ~= nil and KNOWN_ELEMENTS[name] == true
+end
+
+-- The text helpers a .keylayout editor shares with this reader
+-- (layouts/engine/composer/keylayout_rows.lua), so both read a tag the same way.
+M.strip_comments = strip_comments
+M.match_tag = match_tag
+
+-- The preservation exporter keeps everything, but the conversion form above
+-- intentionally projects part of Apple's format. A native source export must
+-- refuse constructs that disappear before the target converter can report them.
+local CONVERSION_ATTRIBUTES = {
+	keyboard = { group = true, id = true, name = true, maxout = true }, layouts = {},
+	layout = { first = true, last = true, mapSet = true, modifiers = true },
+	modifierMap = { id = true, defaultIndex = true }, keyMapSelect = { mapIndex = true }, modifier = { keys = true },
+	keyMapSet = { id = true }, keyMap = { index = true, baseMapSet = true, baseIndex = true },
+	key = { code = true, output = true, action = true }, actions = {}, action = { id = true },
+	when = { state = true, output = true, next = true }, terminators = {},
+}
+local CONVERSION_PARENT = {
+	keyboard = "", layouts = "keyboard", layout = "layouts", modifierMap = "keyboard", keyMapSelect = "modifierMap",
+	modifier = "keyMapSelect", keyMapSet = "keyboard", keyMap = "keyMapSet", key = "keyMap",
+	actions = "keyboard", action = "actions", when = { action = true, terminators = true }, terminators = "keyboard",
+}
+local CONVERSION_MODIFIERS = { anyShift = true, anyOption = true, anyControl = true, command = true, caps = true }
+local CONVERSION_NUMBERS = { first = true, last = true, defaultIndex = true, mapIndex = true, index = true, baseIndex = true, code = true }
+
+--- Refuses XML structure that the canonical conversion form cannot retain.
+--- This is a deliberately narrow conversion subset, not a native DTD validator.
+--- @param text string Original XML, before the lossy conversion projection.
+--- @return boolean admitted
+--- @return string|nil reason Stable path of the unsupported construct.
+function M.admit_conversion_source(text)
+	if type(text) ~= "string" then return false, "keylayout_text" end
+	local body, stack, position, root_count = strip_comments(text), {}, 1, 0
+	local counts = { layouts = 0, layout = 0, modifierMap = 0, actions = 0, terminators = 0 }
+	while position <= #body do
+		local open = body:find("<", position, true)
+		local between = body:sub(position, open and open - 1 or #body):gsub("^\\239\\187\\191", "")
+		if between:find("%S") then return false, "xml_text_outside_attributes" end
+		if not open then break end
+		local declaration = body:match("^<%?xml%s.-%?>", open) or body:match("^<!DOCTYPE%s+keyboard%s+SYSTEM%s+[^>]+>", open)
+		if declaration then
+			if #stack > 0 or root_count > 0 then return false, "xml_declaration_position" end
+			position = open + #declaration
+		else
+			local tag = match_tag(body, open)
+			if not tag then return false, "xml_malformed_tag" end
+			local allowed = CONVERSION_ATTRIBUTES[tag.name]
+			if not allowed then return false, "element:" .. tag.name end
+			if tag.duplicate_attribute then return false, "duplicate_attribute:" .. tag.name .. "." .. tag.duplicate_attribute end
+			for attr in pairs(tag.attrs) do
+				if not allowed[attr] or tag.closing then return false, "attribute:" .. tag.name .. "." .. attr end
+				if CONVERSION_NUMBERS[attr] and (not tag.attrs[attr]:match("^%d+$") or tonumber(tag.attrs[attr]) > 2147483647) then return false, "numeric_attribute:" .. tag.name .. "." .. attr end
+			end
+			if tag.closing then
+				if tag.self_closing then return false, "xml_self_closing_end_tag" end
+				if not stack[#stack] or stack[#stack].name ~= tag.name then return false, "xml_unbalanced:" .. tag.name end
+				table.remove(stack)
+			else
+				local parent = stack[#stack]
+				local parent_name = parent and parent.name or ""
+				local wanted = CONVERSION_PARENT[tag.name]
+				if not (wanted == parent_name or type(wanted) == "table" and wanted[parent_name]) then return false, "parent:" .. tag.name end
+				if tag.name == "keyboard" then root_count = root_count + 1; if root_count ~= 1 then return false, "multiple_keyboards" end end
+				if counts[tag.name] ~= nil then counts[tag.name] = counts[tag.name] + 1; if counts[tag.name] > 1 then return false, "multiple_" .. tag.name end end
+				local identity = tag.attrs.id or tag.attrs.index or tag.attrs.code or tag.attrs.state
+				if tag.attrs.index or tag.attrs.code then identity = identity:gsub("^0+", ""); if identity == "" then identity = "0" end end
+				if identity and parent then
+					local token = tag.name .. ":" .. identity
+					if parent.seen[token] then return false, "duplicate:" .. token end
+					parent.seen[token] = true
+				end
+				if tag.name == "modifier" then
+					for token in (tag.attrs.keys or ""):gmatch("%S+") do
+						if not CONVERSION_MODIFIERS[token:gsub("%?$", "")] then return false, "modifier:" .. token end
+					end
+				elseif tag.name == "key" then
+					if (tag.attrs.output ~= nil) == (tag.attrs.action ~= nil) then return false, "key_output_kind" end
+				elseif tag.name == "keyMap" then
+					if tag.attrs.baseMapSet and not tag.attrs.baseIndex then return false, "base_without_index" end
+				elseif tag.name == "when" then
+					if tag.attrs.state == nil then return false, "when_without_state" end
+					if parent_name == "terminators" and tag.attrs.next then return false, "terminator_next" end
+					if parent_name == "action" and (tag.attrs.output == "" or not tag.attrs.output and not tag.attrs.next or tag.attrs.next == "") then return false, "empty_action_transition" end
+					if tag.attrs.next and tag.attrs.next ~= "" and tag.attrs.output and tag.attrs.output ~= "" then return false, "simultaneous_output_and_next" end
+				end
+				if not tag.self_closing then stack[#stack + 1] = { name = tag.name, seen = {} } end
+			end
+			position = tag.next
+		end
+	end
+	if #stack ~= 0 or root_count ~= 1 then return false, "xml_incomplete" end
+	return true
+end
+
+--- Parses a modifier \`keys\` attribute into sorted required and optional tokens.
+--- @param keys string
+--- @return table|nil entry { required, optional }
+--- @return string|nil err
+local function parse_modifier_keys(keys)
+	local required, optional = {}, {}
+	for token in keys:gmatch("%S+") do
+		local is_optional = token:sub(-1) == "?"
+		local name = is_optional and token:sub(1, -2) or token
+		local folded = MODIFIER_TOKENS[name]
+		if not folded then return nil, "unknown modifier token '" .. token .. "'" end
+		if is_optional then optional[folded] = true else required[folded] = true end
+	end
+	local function sorted(set, minus)
+		local out = {}
+		for token in pairs(set) do
+			if not (minus and minus[token]) then out[#out + 1] = token end
+		end
+		table.sort(out)
+		return out
+	end
+	return { required = sorted(required), optional = sorted(optional, required) }
+end
+
+
+
+
+
+-- ====================================
+-- ====================================
+-- ======= 2/ Parser ==================
+-- ====================================
+-- ====================================
+
+--- Parses the text of a .keylayout into the canonical form.
+--- @param text string The file's text (UTF-8).
+--- @return table|nil canonical
+--- @return string|nil err The reason it cannot be read.
+function M.parse(text)
+	if type(text) ~= "string" then return nil, "keylayout text must be a string" end
+	local body = strip_comments(text)
+	local name = ""
+	local layouts = {}
+	local modifier_maps = {} -- id -> { default_index, selects }
+	local sets, set_order = {}, {} -- id -> { order = {index...}, maps = { [index] = { keys, key_order, base } } }
+	local actions, action_order = {}, {}
+	local terminators, terminator_order = {}, {}
+
+	local current_modifier_map, current_select, current_set, current_map, current_action
+	local in_terminators = false
+
+	local pos = 1
+	while true do
+		local open = body:find("<", pos, true)
+		if not open then break end
+		local tag = match_tag(body, open)
+		if not tag then
+			if known_tag_start(body, open) then
+				local _, newlines = body:sub(1, open):gsub("\\n", "")
+				return nil, "malformed tag on line " .. (newlines + 1) .. " of the comment-free text"
+			end
+			pos = open + 1
+		else
+			pos = tag.next
+			local attrs, kind = tag.attrs, tag.name
+			if tag.closing then
+				if kind == "modifierMap" then current_modifier_map = nil
+				elseif kind == "keyMapSelect" then current_select = nil
+				elseif kind == "keyMapSet" then current_set = nil
+				elseif kind == "keyMap" then current_map = nil
+				elseif kind == "action" then current_action = nil
+				elseif kind == "terminators" then in_terminators = false
+				end
+			elseif kind == "keyboard" then
+				name = attrs.name or ""
+			elseif kind == "layout" then
+				layouts[#layouts + 1] = attrs
+			elseif kind == "modifierMap" then
+				if not attrs.id then return nil, "modifierMap without id" end
+				current_modifier_map = attrs.id
+				local default_index = exact_number(attrs.defaultIndex or "0")
+				if not default_index then return nil, "modifierMap without a valid defaultIndex" end
+				modifier_maps[current_modifier_map] = { default_index = default_index, selects = {} }
+			elseif kind == "keyMapSelect" and current_modifier_map ~= nil then
+				if not exact_number(attrs.mapIndex) then return nil, "keyMapSelect without mapIndex" end
+				current_select = { index = exact_number(attrs.mapIndex), modifiers = {} }
+				local selects = modifier_maps[current_modifier_map].selects
+				selects[#selects + 1] = current_select
+			elseif kind == "modifier" and current_select ~= nil then
+				local entry, err = parse_modifier_keys(attrs.keys or "")
+				if not entry then return nil, err end
+				current_select.modifiers[#current_select.modifiers + 1] = entry
+			elseif kind == "keyMapSet" then
+				if not attrs.id then return nil, "keyMapSet without id" end
+				current_set = attrs.id
+				if not sets[current_set] then
+					sets[current_set] = { maps = {}, order = {} }
+					set_order[#set_order + 1] = current_set
+				end
+			elseif kind == "keyMap" and current_set ~= nil then
+				local index = exact_number(attrs.index)
+				if not index then return nil, "keyMap without index" end
+				local set = sets[current_set]
+				if not set.maps[index] then
+					set.maps[index] = { keys = {}, order = {} }
+					set.order[#set.order + 1] = index
+				end
+				current_map = set.maps[index]
+				if attrs.baseIndex ~= nil then
+					local base_index = exact_number(attrs.baseIndex)
+					if not base_index then return nil, "keyMap with a non-numeric baseIndex" end
+					current_map.base = { set = attrs.baseMapSet or current_set, index = base_index }
+				end
+				if tag.self_closing then current_map = nil end
+			elseif kind == "key" and current_set ~= nil and current_map ~= nil then
+				local code = exact_number(attrs.code)
+				if not code then return nil, "key without code" end
+				if current_map.keys[code] == nil then
+					if attrs.output ~= nil then
+						current_map.keys[code] = { code = code, output = attrs.output }
+						current_map.order[#current_map.order + 1] = code
+					elseif attrs.action ~= nil then
+						current_map.keys[code] = { code = code, action = attrs.action }
+						current_map.order[#current_map.order + 1] = code
+					end
+				end
+			elseif kind == "action" then
+				if not attrs.id then return nil, "action without id" end
+				if actions[attrs.id] then
+					current_action = { whens = {}, order = {}, discarded = true }
+				else
+					current_action = { id = attrs.id, whens = {}, order = {} }
+					actions[attrs.id] = current_action
+					action_order[#action_order + 1] = attrs.id
+				end
+				if tag.self_closing then current_action = nil end
+			elseif kind == "when" and current_action ~= nil then
+				local state = attrs.state or "none"
+				if current_action.whens[state] == nil then
+					local output = attrs.output
+					current_action.whens[state] = { state = state, output = (output ~= nil and output ~= "") and output or nil, next = attrs.next }
+					current_action.order[#current_action.order + 1] = state
+				end
+			elseif kind == "when" and in_terminators then
+				if attrs.state ~= nil and terminators[attrs.state] == nil then
+					terminators[attrs.state] = attrs.output or ""
+					terminator_order[#terminator_order + 1] = attrs.state
+				end
+			elseif kind == "terminators" then
+				in_terminators = true
+			end
+		end
+	end
+
+	local default_layout
+	for _, item in ipairs(layouts) do
+		if item.first == "0" then default_layout = item; break end
+	end
+	if not default_layout then return nil, 'no <layout first="0"> element' end
+	local map_set = default_layout.mapSet or ""
+	local modifiers_id = default_layout.modifiers or ""
+	if not sets[map_set] then return nil, "keyMapSet '" .. map_set .. "' is not defined" end
+	if not modifier_maps[modifiers_id] then return nil, "modifierMap '" .. modifiers_id .. "' is not defined" end
+
+	local out = {
+		schema = M.SCHEMA,
+		name = name,
+		map_set = map_set,
+		default_index = modifier_maps[modifiers_id].default_index,
+		selects = modifier_maps[modifiers_id].selects,
+		key_map_sets = {},
+		actions = {},
+		terminators = {},
+	}
+	for _, id in ipairs(set_order) do
+		local set = sets[id]
+		local key_maps = {}
+		for _, index in ipairs(set.order) do
+			local map = set.maps[index]
+			local keys = {}
+			for _, code in ipairs(map.order) do keys[#keys + 1] = map.keys[code] end
+			key_maps[#key_maps + 1] = { index = index, base = map.base, keys = keys }
+		end
+		out.key_map_sets[#out.key_map_sets + 1] = { id = id, key_maps = key_maps }
+	end
+	for _, id in ipairs(action_order) do
+		local whens = {}
+		for _, state in ipairs(actions[id].order) do whens[#whens + 1] = actions[id].whens[state] end
+		out.actions[#out.actions + 1] = { id = id, whens = whens }
+	end
+	for _, state in ipairs(terminator_order) do
+		out.terminators[#out.terminators + 1] = { state = state, output = terminators[state] }
+	end
+	return out
+end
+
+
+--- Reads the admitted native-conversion subset and rejects unresolved references.
+--- The preservation reader remains permissive; converters must not turn missing
+--- maps or actions into apparently intentional empty character cells.
+--- @param text string Original XML.
+--- @return table|nil canonical
+--- @return string|nil reason Stable conversion refusal.
+function M.parse_conversion(text)
+	local admitted, refusal = M.admit_conversion_source(text)
+	if not admitted then return nil, "unsupported_keylayout:" .. refusal end
+	local canonical, reason = M.parse(text)
+	if not canonical then return nil, "keylayout_parse:" .. tostring(reason) end
+	return M.admit_canonical(canonical)
+end
+
+--- Rejects unresolved references in a canonical form, read from a file
+--- (M.parse_conversion) or compiled straight from a layout source
+--- (layout_composer/source_compiler.js compileCanonical).
+--- @param canonical table Schema-1 form.
+--- @return table|nil canonical
+--- @return string|nil reason Stable conversion refusal.
+function M.admit_canonical(canonical)
+	if type(canonical) ~= "table" or canonical.schema ~= M.SCHEMA then return nil, "canonical_schema" end
+	for _, field in ipairs({ "selects", "key_map_sets", "actions", "terminators" }) do
+		if type(canonical[field]) ~= "table" then return nil, "canonical_field:" .. field end
+	end
+	local sets, actions = {}, {}
+	for _, set in ipairs(canonical.key_map_sets) do
+		sets[set.id] = {}
+		for _, map in ipairs(set.key_maps) do sets[set.id][map.index] = map end
+	end
+	for _, action in ipairs(canonical.actions) do actions[action.id] = true end
+	local root = sets[canonical.map_set]
+	if not root then return nil, "undefined_keymap_set" end
+	if not root[canonical.default_index] then return nil, "undefined_default_keymap" end
+	for _, select in ipairs(canonical.selects) do
+		if not root[select.index] then return nil, "undefined_selected_keymap:" .. select.index end
+	end
+	for _, maps in pairs(sets) do
+		for _, map in pairs(maps) do
+			if map.base and (not sets[map.base.set] or not sets[map.base.set][map.base.index]) then return nil, "undefined_base_keymap" end
+			for _, key in ipairs(map.keys) do
+				if key.action and not actions[key.action] then return nil, "undefined_key_action:" .. key.action end
+			end
+		end
+	end
+	for _, maps in pairs(sets) do
+		for _, map in pairs(maps) do
+			local seen, current = {}, map
+			while current do
+				if seen[current] then return nil, "cyclic_base_keymap" end
+				seen[current] = true
+				current = current.base and sets[current.base.set][current.base.index] or nil
+			end
+		end
+	end
+	return canonical
+end
+
+
+
+
+
+-- ====================================
+-- ====================================
+-- ======= 3/ Element Positions =======
+-- ====================================
+-- ====================================
+
+--- Where the elements of a comment-free .keylayout text are, for an editor that
+--- rewrites cells in place (layouts/engine/composer/keylayout_rows.lua): the editor reads values
+--- through M.parse and positions through this, so tags are read in this module
+--- only. Positions are byte offsets into \`body\`; \`open_stop\` is the first byte
+--- after an opening tag, \`close_start\` the "<" of its closing tag and \`stop\` the
+--- first byte after the whole element.
+--- @param body string Comment-free text (M.strip_comments).
+--- @return table|nil positions { default_modifiers, modifier_maps = { [id] = { open_stop,
+---   self_closing } }, key_map_sets = { [id] = { open_stop, close_start, maps = { [index] =
+---   { start, open_stop, close_start, stop, self_closing } } } } }
+--- @return string|nil err
+function M.positions(body)
+	local out = { modifier_maps = {}, key_map_sets = {} }
+	local pos, set, map = 1, nil, nil
+	while true do
+		local open = body:find("<", pos, true)
+		if not open then break end
+		local tag = match_tag(body, open)
+		if not tag then
+			pos = open + 1
+		else
+			pos = tag.next
+			local attrs, kind = tag.attrs, tag.name
+			if tag.closing then
+				if kind == "keyMapSet" and set ~= nil then
+					set.close_start, set = open, nil
+				elseif kind == "keyMap" and map ~= nil then
+					map.close_start, map.stop, map = open, tag.next, nil
+				end
+			elseif kind == "layout" and attrs.first == "0" and out.default_modifiers == nil then
+				out.default_modifiers = attrs.modifiers
+			elseif kind == "modifierMap" and attrs.id ~= nil then
+				out.modifier_maps[attrs.id] = { open_stop = tag.next, self_closing = tag.self_closing }
+			elseif kind == "keyMapSet" and attrs.id ~= nil then
+				if out.key_map_sets[attrs.id] then return nil, "keyMapSet '" .. attrs.id .. "' is defined twice" end
+				set = { open_stop = tag.next, maps = {} }
+				out.key_map_sets[attrs.id] = set
+				if tag.self_closing then set.close_start, set = tag.next, nil end
+			elseif kind == "keyMap" and set ~= nil and exact_number(attrs.index) ~= nil then
+				local index = exact_number(attrs.index)
+				if set.maps[index] then return nil, "keyMap " .. index .. " is defined twice" end
+				map = { start = open, open_stop = tag.next, self_closing = tag.self_closing }
+				set.maps[index] = map
+				if tag.self_closing then map.stop, map = tag.next, nil end
+			end
+		end
+	end
+	return out, nil
+end
+
+--- The <key> elements of a keyMap's content, in order.
+--- @param content string The text between a keyMap's opening and closing tags.
+--- @return table keys Array of { code, start, stop, self_closing }.
+function M.key_positions(content)
+	local keys, pos = {}, 1
+	while true do
+		local open = content:find("<", pos, true)
+		if not open then break end
+		local tag = match_tag(content, open)
+		if not tag then
+			pos = open + 1
+		else
+			pos = tag.next
+			if tag.name == "key" and not tag.closing and exact_number(tag.attrs.code) ~= nil then
+				keys[#keys + 1] = { code = exact_number(tag.attrs.code), start = open, stop = tag.next,
+					self_closing = tag.self_closing }
+			end
+		end
+	end
+	return keys
+end
+
+return M
+`,"layouts.engine.composer.dead_key_chains":`--- _shared/layouts/engine/composer/dead_key_chains.lua
+
+--- ==============================================================================
+--- MODULE: Dead-Key Chains
+--- DESCRIPTION:
+--- Says how long the Compose sequences of a layout may grow. A dead key pressed
+--- inside a dead key enters another state; in most layouts that ends, but in
+--- one whose dead keys loop it never does. Pure: xkb_converter.lua gives the
+--- actions, and its Python twin holds the same rule (keylayout_to_xkb.py).
+--- ==============================================================================
+
+local M = {}
+
+-- The dead keys a sequence may chain in a layout whose dead keys loop; bépo, the
+-- longest chains of the registry, has no loop and keeps all of its own.
+local LOOPING_CHAIN_KEYS = 2
+
+--- Dead-key state -> the states a key enters from it typing nothing.
+--- @param ids table Sorted action ids.
+--- @param actions table Action id -> { list = { { state, next, output }... } }.
+--- @param typed function (action id) -> whether a key sends the action.
+--- @param is_printable function (text) -> whether it types something visible.
+--- @return table chains
+local function silent_chains(ids, actions, typed, is_printable)
+	local chains = {}
+	for _, action_id in ipairs(ids) do
+		if typed(action_id) then
+			for _, when in ipairs(actions[action_id].list) do
+				if when.state ~= "none" and (when.next or "") ~= "" and not is_printable(when.output or "") then
+					chains[when.state] = chains[when.state] or {}
+					table.insert(chains[when.state], when.next)
+				end
+			end
+		end
+	end
+	return chains
+end
+
+--- How many keys a sequence entering each state may hold, nil for any. A layout
+--- whose dead keys lead back to one another (Optimot: acute, grave, acute...)
+--- has endless sequences. Every sequence of LOOPING_CHAIN_KEYS keys is then
+--- kept, and the shortest ones of a state none of those enters.
+--- @param direct table Sorted states a key enters from rest.
+--- @param ids table Sorted action ids.
+--- @param actions table Action id -> { list = { { state, next, output }... } }.
+--- @param typed function (action id) -> whether a key sends the action.
+--- @param is_printable function (text) -> whether it types something visible.
+--- @return table|nil longest State -> its most keys, nil when no dead key loops.
+function M.longest_sequences(direct, ids, actions, typed, is_printable)
+	local chains = silent_chains(ids, actions, typed, is_printable)
+	local shortest, reached, waiting = {}, {}, {}
+	for _, state in ipairs(direct) do
+		shortest[state] = 1
+		reached[#reached + 1] = state
+	end
+	local at = 1
+	while reached[at] ~= nil do
+		local state = reached[at]
+		for _, entered in ipairs(chains[state] or {}) do
+			waiting[entered] = (waiting[entered] or 0) + 1
+			if shortest[entered] == nil then
+				shortest[entered] = shortest[state] + 1
+				reached[#reached + 1] = entered
+			end
+		end
+		at = at + 1
+	end
+	-- What is left once the states nothing left enters are removed is a loop.
+	local free = {}
+	for _, state in ipairs(reached) do
+		if waiting[state] == nil then free[#free + 1] = state end
+	end
+	at = 1
+	while free[at] ~= nil do
+		for _, entered in ipairs(chains[free[at]] or {}) do
+			waiting[entered] = waiting[entered] - 1
+			if waiting[entered] == 0 then free[#free + 1] = entered end
+		end
+		at = at + 1
+	end
+	if #free == #reached then return nil end
+	local longest = {}
+	for state, keys in pairs(shortest) do longest[state] = math.max(LOOPING_CHAIN_KEYS, keys) end
+	return longest
+end
+
+return M
+`,"layouts.engine.composer.xkb_converter":`--- _shared/layouts/engine/composer/xkb_converter.lua
+
+--- ==============================================================================
+--- MODULE: Keylayout to XKB Converter (Shared)
+--- DESCRIPTION:
+--- Turns the canonical parsed form of a macOS .keylayout (layouts/engine/composer/keylayout.lua)
+--- into the two files the Linux layout manager installs: an XKB symbols file and
+--- an XCompose file. It is the rules of packages/layout/generator/src/linux/xkb_generation/
+--- keylayout_to_xkb.py, which stays as the repository's regeneration tool and the
+--- parity oracle: tools/test/test-keylayout-canonical-parity.cjs compares both
+--- converters byte for byte on every registry and archived layout.
+---
+--- Nothing here is specific to one layout:
+--- - the characters of each XKB level are read from the keyMap the layout's own
+---   modifierMap selects for that modifier combination;
+--- - physical keys come from the shared macOS keycode table, read through the
+---   layout's keycode convention;
+--- - dead keys come from the layout's actions and terminators, chained dead keys
+---   included; their XKB trigger is the standard dead keysym when one exists;
+--- - outputs longer than one character go through XCompose.
+---
+--- FEATURES & RATIONALE:
+--- 1. PURE Lua: no io, no logger. The keysym table, the symbols template and the
+---    keycode table are injected, so the driver owns where they are read from.
+--- 2. Fail fast: an undefined keyMapSet, an undefined action or a template that
+---    lacks a key line is an error, never a silent default.
+--- 3. Order is part of the output (XCompose lists borrowed keysyms and sequences in
+---    the order they are chosen), so every table that Python iterates in insertion
+---    order is kept as an ordered list here.
+--- ==============================================================================
+
+local TableUtil = require("core.text.engine.table_util")
+local DeadKeyChains = require("layouts.engine.composer.dead_key_chains")
+
+local M = {}
+
+-- Key type every generated key uses; defined by xkb_types.txt.
+local TYPE_NAME = "ERGOPTI_SEVEN_LEVEL"
+
+-- The seven levels of that type, each described by the macOS modifiers that
+-- produce the same characters. The order is the order of the XKB levels.
+local XKB_LEVELS = {
+	{},
+	{ "caps" },
+	{ "shift" },
+	{ "shift", "caps" },
+	{ "command" },
+	{ "option" },
+	{ "shift", "option" },
+}
+
+-- A source compiled straight to XKB (layout_composer/target_compiler.js) may
+-- hold one more modifier on XKB's fifth level: its canonical selectors name it
+-- "level5", and its keys type ISO_Level5_Shift or ISO_Level5_Lock. The type
+-- then grows these four levels after the seven (Caps Lock leaves them as they
+-- are, as it leaves AltGr's); it is written from the shipped seven-level type,
+-- so the two stay one definition.
+local LEVEL5_TOKEN = "level5"
+local LEVEL5_TYPE_NAME = "ERGOPTI_ELEVEN_LEVEL"
+local LEVEL5_LEVELS = {
+	{ { LEVEL5_TOKEN }, "LevelFive", "Level5" },
+	{ { "shift", LEVEL5_TOKEN }, "Shift + LevelFive", "Shift + Level5" },
+	{ { "option", LEVEL5_TOKEN }, "LevelThree + LevelFive", "AltGr + Level5" },
+	{ { "shift", "option", LEVEL5_TOKEN }, "Shift + LevelThree + LevelFive", "Shift + AltGr + Level5" },
+}
+local LEVEL5_KEYSYMS = { ISO_Level5_Shift = true, ISO_Level5_Lock = true }
+
+-- The number-row options (layout.direct_access_digits, layout.number_row_reorder_edges):
+-- the XKB names of the ten digit keys (1 to 0) and of the three edge keys, and which
+-- level takes which when a key trades its unshifted and Shift cells (levels 1 to 4 of
+-- XKB_LEVELS: base, Caps, Shift, Shift+Caps). Levels 5 to 7 (Ctrl/Alt/Win, AltGr) never move.
+local ROW_DIGIT_KEYS = { "AE01", "AE02", "AE03", "AE04", "AE05", "AE06", "AE07", "AE08", "AE09", "AE10" }
+local ROW_EDGE_KEYS = { "TLDE", "AE11", "AE12" }
+local ROW_LEVEL_PARTNER = { 3, 4, 1, 1 }
+
+local function set_of(list)
+	local out = {}
+	for _, item in ipairs(list) do out[item] = true end
+	return out
+end
+
+-- XKB dead keysyms, used as the trigger of a dead key whose state is named after
+-- one of them (Kalamine names its states "acute", "greek", ...).
+local KNOWN_DEAD_KEYSYMS = set_of({
+	"dead_grave", "dead_acute", "dead_circumflex", "dead_tilde", "dead_perispomeni",
+	"dead_macron", "dead_breve", "dead_abovedot", "dead_diaeresis", "dead_abovering",
+	"dead_doubleacute", "dead_caron", "dead_cedilla", "dead_ogonek", "dead_iota",
+	"dead_belowdot", "dead_hook", "dead_horn", "dead_stroke", "dead_abovecomma",
+	"dead_abovereversedcomma", "dead_doublegrave", "dead_belowring", "dead_belowmacron",
+	"dead_belowcircumflex", "dead_belowtilde", "dead_belowbreve", "dead_belowdiaeresis",
+	"dead_invertedbreve", "dead_belowcomma", "dead_currency", "dead_lowline",
+	"dead_aboveverticalline", "dead_belowverticalline", "dead_longsolidusoverlay",
+	"dead_greek", "dead_hamza",
+})
+
+-- XKB dead keysyms by the character a dead key types on its own, for layouts whose
+-- state names say nothing (Ergopti's "s1_circumflex" types "^").
+local DEAD_KEYSYMS_BY_TERMINATOR = {
+	["\`"] = "dead_grave", ["\\xC2\\xB4"] = "dead_acute", ["^"] = "dead_circumflex",
+	["~"] = "dead_tilde", ["\\xC2\\xAF"] = "dead_macron", ["\\xCB\\x89"] = "dead_macron",
+	["\\xCB\\x98"] = "dead_breve", ["\\xCB\\x99"] = "dead_abovedot", ["\\xC2\\xA8"] = "dead_diaeresis",
+	["\\xCB\\x9A"] = "dead_abovering", ["\\xCB\\x9D"] = "dead_doubleacute", ["\\xCB\\x87"] = "dead_caron",
+	["\\xC2\\xB8"] = "dead_cedilla", ["\\xCB\\x9B"] = "dead_ogonek", ["\\xC2\\xA4"] = "dead_currency",
+	["\\xC2\\xB5"] = "dead_greek",
+}
+
+-- Keysyms no layout is expected to type, borrowed to carry an output longer than
+-- one character or a dead key without a keysym of its own; XCompose turns each back
+-- into its text. Taken in this (sorted) order; a keysym the layout already types is
+-- skipped.
+local BORROWED_KEYSYMS = {
+	"fiveeighths", "fivesixths", "fourfifths", "oneeighth", "onefifth", "onesixth",
+	"onethird", "seveneighths", "threeeighths", "threefifths", "twofifths", "twothirds",
+}
+-- Once those are used up, Unicode private-use keysyms take over.
+local PRIVATE_USE_FIRST = 0xF0000
+
+local NO_SYMBOL = "NoSymbol"
+
+
+
+
+
+-- ====================================
+-- ====================================
+-- ======= 1/ Text Helpers ============
+-- ====================================
+-- ====================================
+
+--- Number of code points of a UTF-8 string.
+local function ulen(s)
+	local count = 0
+	for i = 1, #s do
+		local b = s:byte(i)
+		if b < 0x80 or b >= 0xC0 then count = count + 1 end
+	end
+	return count
+end
+
+--- First code point of a non-empty UTF-8 string.
+local function first_codepoint(s)
+	local b = s:byte(1)
+	if b < 0x80 then return b end
+	local len = b >= 0xF0 and 4 or b >= 0xE0 and 3 or 2
+	local cp = b % (2 ^ (7 - len))
+	for i = 2, len do cp = cp * 64 + (s:byte(i) % 64) end
+	return cp
+end
+
+local function unicode_keysym(char)
+	return string.format("U%04X", first_codepoint(char))
+end
+
+--- Whether \`text\` types something visible (no C0/C1 control character).
+local function is_printable(text)
+	if text == "" then return false end
+	local i, n = 1, #text
+	while i <= n do
+		local b = text:byte(i)
+		if b < 0x20 or b == 0x7F then return false end
+		if b == 0xC2 then
+			local nb = text:byte(i + 1)
+			if nb and nb >= 0x80 and nb <= 0x9F then return false end
+		end
+		i = i + 1
+	end
+	return true
+end
+
+--- Renders \`text\` as a Compose string literal (backslash and quote escaped).
+local function compose_string(text)
+	return '"' .. text:gsub("\\\\", "\\\\\\\\"):gsub('"', '\\\\"') .. '"'
+end
+
+--- The keysyms a written Compose line types, or nil for a blank line.
+--- @param line string
+--- @return table|nil
+local function compose_keys(line)
+	local keys, position = {}, 1
+	while true do
+		local _, last, name = line:find("^<([^>]+)>%s*", position)
+		if not last then break end
+		keys[#keys + 1] = name
+		position = last + 1
+	end
+	if #keys == 0 or line:sub(position, position) ~= ":" then return nil end
+	return keys
+end
+
+--- Moves each written sequence before every written sequence it starts.
+--- A dead state's own line (\`<dead_abovedot> : "˙"\`) can be written after a
+--- chained state whose sequences it starts. libxkbcommon 1.6 (Ubuntu 24.04)
+--- keeps the longer sequences whatever the order; 1.13 (Ubuntu 26.04) lets a
+--- shorter line written later replace them, so that one line cut every
+--- sequence the dead key starts. Written first, the shorter line is extended by
+--- the longer ones on both. Lines already in that order keep their place; the
+--- Python converter (keylayout_to_xkb.prefixes_before_extensions) orders the
+--- same way.
+--- @param lines table
+--- @return table
+local function prefixes_before_extensions(lines)
+	local keys_of, first_extension = {}, {}
+	for index, line in ipairs(lines) do
+		local keys = compose_keys(line)
+		keys_of[index] = keys or false
+		for size = 1, (keys and #keys or 1) - 1 do
+			local prefix = table.concat(keys, " ", 1, size)
+			if first_extension[prefix] == nil then first_extension[prefix] = index end
+		end
+	end
+	local order = {}
+	for index in ipairs(lines) do
+		local keys = keys_of[index]
+		local target = index
+		if keys then target = math.min(index, first_extension[table.concat(keys, " ")] or index) end
+		-- A moved line goes just before the first line it starts, a shorter
+		-- prefix before a longer one.
+		order[index] = { target, target < index and 0 or 1, keys and #keys or 0, index }
+	end
+	table.sort(order, function(a, b)
+		for field = 1, 4 do
+			if a[field] ~= b[field] then return a[field] < b[field] end
+		end
+		return false
+	end)
+	local ordered_lines = {}
+	for position, entry in ipairs(order) do ordered_lines[position] = lines[entry[4]] end
+	return ordered_lines
+end
+
+--- An insertion-ordered string-keyed map.
+local function ordered()
+	local keys, values = {}, {}
+	local map = { keys = keys, values = values }
+	function map.set(key, value)
+		if values[key] == nil then keys[#keys + 1] = key end
+		values[key] = value
+	end
+	function map.has(key) return values[key] ~= nil end
+	function map.get(key) return values[key] end
+	return map
+end
+
+local function fail(message) error({ keylayout_error = message }, 0) end
+
+--- Stable sort of tuples { a, b }: by a, then by b (byte order, which is code point
+--- order for UTF-8).
+local function sort_pairs(list)
+	table.sort(list, function(x, y)
+		if x[1] ~= y[1] then return x[1] < y[1] end
+		return x[2] < y[2]
+	end)
+end
+
+
+
+
+
+-- ====================================
+-- ====================================
+-- ======= 2/ Layout Lookup ===========
+-- ====================================
+-- ====================================
+
+--- Indexes the canonical form for lookups.
+local function index_layout(canonical)
+	local sets = {}
+	for _, set in ipairs(canonical.key_map_sets) do
+		local maps = {}
+		for _, key_map in ipairs(set.key_maps) do
+			local keys = {}
+			for _, key in ipairs(key_map.keys) do
+				keys[key.code] = key.output ~= nil and { "output", key.output } or { "action", key.action }
+			end
+			maps[key_map.index] = { keys = keys, base = key_map.base }
+		end
+		sets[set.id] = maps
+	end
+	local actions, action_ids = {}, {}
+	for _, action in ipairs(canonical.actions) do
+		local whens = {}
+		for _, when in ipairs(action.whens) do whens[when.state] = when end
+		actions[action.id] = { id = action.id, list = action.whens, whens = whens }
+		action_ids[#action_ids + 1] = action.id
+	end
+	local terminators = {}
+	for _, item in ipairs(canonical.terminators) do terminators[item.state] = item.output end
+	return { canonical = canonical, sets = sets, actions = actions, action_ids = action_ids, terminators = terminators }
+end
+
+--- keyMap index the layout selects when exactly \`pressed\` (a set) are down.
+local function key_map_index(layout, pressed)
+	for _, select in ipairs(layout.canonical.selects) do
+		for _, modifier in ipairs(select.modifiers) do
+			local allowed = set_of(modifier.required)
+			local fits = true
+			for _, token in ipairs(modifier.required) do
+				if not pressed[token] then fits = false end
+			end
+			for _, token in ipairs(modifier.optional) do allowed[token] = true end
+			for token in pairs(pressed) do
+				if not allowed[token] then fits = false end
+			end
+			if fits then return select.index end
+		end
+	end
+	return layout.canonical.default_index
+end
+
+--- The <key> of \`code\` in keyMap \`index\`, following baseMapSet.
+local function key_entry(layout, set_id, index, code, depth)
+	if depth > 8 then fail("keyMap base chain is too deep (cycle?)") end
+	local maps = layout.sets[set_id]
+	if maps == nil then fail("keyMapSet '" .. set_id .. "' is not defined") end
+	local map = maps[index]
+	if map ~= nil and map.keys[code] ~= nil then return map.keys[code] end
+	if map ~= nil and map.base ~= nil then
+		return key_entry(layout, map.base.set, map.base.index, code, depth + 1)
+	end
+	return nil
+end
+
+--- What \`code\` types in keyMap \`index\` from the neutral state.
+local function resolve(layout, index, code)
+	local entry = key_entry(layout, layout.canonical.map_set, index, code, 0)
+	if entry == nil then return { kind = "none", text = "", state = "", action = "" } end
+	local kind, value = entry[1], entry[2]
+	if kind == "output" then
+		if is_printable(value) then return { kind = "text", text = value, state = "", action = "" } end
+		return { kind = "none", text = "", state = "", action = "" }
+	end
+	local action = layout.actions[value]
+	if action == nil then fail("key " .. code .. " uses undefined action '" .. value .. "'") end
+	local when = action.whens.none
+	local output, next_state = when and when.output, when and when.next
+	if next_state ~= nil and next_state ~= "" then
+		local terminator = layout.terminators[next_state] or ""
+		return { kind = "dead", text = terminator ~= "" and terminator or action.id, state = next_state, action = action.id }
+	end
+	if output ~= nil and output ~= "" and is_printable(output) then
+		return { kind = "text", text = output, state = "", action = action.id }
+	end
+	return { kind = "none", text = "", state = "", action = "" }
+end
+
+
+
+
+
+-- ====================================
+-- ====================================
+-- ======= 3/ Conversion ==============
+-- ====================================
+-- ====================================
+
+--- Reads the shared keycode table for one keycode convention: its character
+--- keys, then its \`extra_keys\` (the JIS and ABNT keys), marked optional: the
+--- symbols file writes an optional key only when the layout types on it.
+--- @param table_data table Decoded mac_keycodes.json.
+--- @param convention string "iso" or "ansi".
+--- @return table|nil pairs Array of { xkb_name, mac_code, optional }.
+--- @return string|nil err
+function M.keycodes(table_data, convention)
+	local known = false
+	for _, name in ipairs(table_data.conventions or {}) do
+		if name == convention then known = true end
+	end
+	if not known then return nil, "unknown keycode convention '" .. tostring(convention) .. "'" end
+	local pairs_out = {}
+	for _, key in ipairs(table_data.keys) do
+		local mac = key.mac
+		pairs_out[#pairs_out + 1] = { key.xkb, type(mac) == "table" and mac[convention] or mac }
+	end
+	for _, key in ipairs(table_data.extra_keys or {}) do
+		pairs_out[#pairs_out + 1] = { key.xkb, key.mac, true }
+	end
+	return pairs_out
+end
+
+local Converter = {}
+Converter.__index = Converter
+
+--- The levels and key type a conversion writes: the seven-level type, or the
+--- eleven-level one when the source holds a modifier on XKB's fifth level.
+--- @param level5 table|nil { keys = { { xkb = "RCTL", keysym = "ISO_Level5_Shift" }... } }
+--- @return table { name, levels }
+function M.level_plan(level5)
+	if level5 == nil then return { name = TYPE_NAME, levels = XKB_LEVELS } end
+	if type(level5.keys) ~= "table" or #level5.keys == 0 then fail("the fifth level has no key") end
+	for _, key in ipairs(level5.keys) do
+		if type(key.xkb) ~= "string" or not key.xkb:match("^%u[%u%d]*$") then fail("a fifth-level key needs an XKB key name") end
+		if not LEVEL5_KEYSYMS[key.keysym] then fail("a fifth-level key types ISO_Level5_Shift or ISO_Level5_Lock") end
+	end
+	local levels = {}
+	for index, tokens in ipairs(XKB_LEVELS) do levels[index] = tokens end
+	for _, level in ipairs(LEVEL5_LEVELS) do levels[#levels + 1] = level[1] end
+	return { name = LEVEL5_TYPE_NAME, levels = levels }
+end
+
+--- The types file a conversion ships: the shipped one, with the eleven-level
+--- type written from its seven-level type when the fifth level is used.
+--- @param types string Shipped xkb_types.txt.
+--- @param level5 table|nil As M.level_plan.
+--- @return string types
+function M.types_text(types, level5)
+	if level5 == nil then return types end
+	local start = types:find('type%s+"' .. TYPE_NAME .. '"%s*{')
+	if not start then fail("the types file has no " .. TYPE_NAME .. " type") end
+	local stop = select(2, types:find("\\n%s*};", start))
+	if not stop then fail("the " .. TYPE_NAME .. " type is not closed") end
+	local block = types:sub(start, stop)
+	block = block:gsub('"' .. TYPE_NAME .. '"', '"' .. LEVEL5_TYPE_NAME .. '"', 1)
+	local modifiers_found
+	block, modifiers_found = block:gsub("(modifiers%s*=%s*[^;]-LevelThree)", "%1 + LevelFive", 1)
+	if modifiers_found ~= 1 then fail("the " .. TYPE_NAME .. " type has no LevelThree modifiers line") end
+	-- Integer levels: xkbcomp names only Level1 to Level8.
+	local maps, names = {}, {}
+	for offset, level in ipairs(LEVEL5_LEVELS) do
+		local number = #XKB_LEVELS + offset
+		maps[#maps + 1] = string.format("        map[%s] = %d;", level[2], number)
+		maps[#maps + 1] = string.format("        map[Lock + %s] = %d;", level[2], number)
+		names[#names + 1] = string.format('        level_name[%d] = "%s";', number, level[3])
+	end
+	local last_map = 0
+	for position in block:gmatch("()map%[[^\\n]*\\n") do last_map = position end
+	local map_end = block:find("\\n", last_map, true)
+	block = block:sub(1, map_end) .. table.concat(maps, "\\n") .. "\\n" .. block:sub(map_end + 1)
+	local last_name = 0
+	for position in block:gmatch("()level_name%[[^\\n]*\\n") do last_name = position end
+	if last_name == 0 then fail("the " .. TYPE_NAME .. " type has no level names") end
+	local name_end = block:find("\\n", last_name, true)
+	block = block:sub(1, name_end) .. table.concat(names, "\\n") .. "\\n" .. block:sub(name_end + 1)
+	return types:sub(1, stop) .. "\\n\\n    " .. block .. types:sub(stop + 1)
+end
+
+local function new_converter(layout, keycodes, hints, keysyms, private_states, plan)
+	local self = setmetatable({}, Converter)
+	self.layout = layout
+	self.type_name = plan.name
+	self.levels = plan.levels
+	-- Dead states whose trigger is borrowed instead of standard, see M.convert.
+	self.private_states = private_states
+	self.keycodes = keycodes
+	self.keysyms = keysyms
+	self.base_level_only = set_of(hints.base_level_only or {})
+	self.level_indices = {}
+	for level, modifiers in ipairs(plan.levels) do
+		self.level_indices[level] = key_map_index(layout, set_of(modifiers))
+	end
+	-- Insertion order matters: XCompose lists these in this order.
+	self.borrowed = ordered()
+	for _, pair in ipairs(hints.keysym_overrides or {}) do self.borrowed.set(pair[1], pair[2]) end
+	self.grid = {}
+	for _, key in ipairs(keycodes) do
+		local cells = {}
+		for level, index in ipairs(self.level_indices) do cells[level] = resolve(layout, index, key[2]) end
+		self.grid[key[1]] = cells
+	end
+	for _, cells in pairs(self.grid) do
+		for level = 2, #cells do
+			local cell = cells[level]
+			if cell.kind == "text" and self.base_level_only[cell.text] and ulen(cell.action) == 1 then
+				cell.text = cell.action
+			end
+		end
+	end
+	self.taken = {}
+	for _, cells in pairs(self.grid) do
+		for _, cell in ipairs(cells) do
+			if cell.kind == "text" and ulen(cell.text) == 1 and not self.borrowed.has(cell.text) then
+				self.taken[self.keysyms[cell.text] or unicode_keysym(cell.text)] = true
+			end
+		end
+	end
+	for _, keysym in pairs(self.borrowed.values) do self.taken[keysym] = true end
+	self.dead_triggers = {}
+	self.dead_trigger_values = {}
+	self.dead_trigger_states = {}
+	self.swapped = {}
+	return self
+end
+
+function Converter:borrow()
+	for _, keysym in ipairs(BORROWED_KEYSYMS) do
+		if not self.taken[keysym] then
+			self.taken[keysym] = true
+			return keysym
+		end
+	end
+	local code = PRIVATE_USE_FIRST
+	while self.taken[string.format("U%X", code)] do code = code + 1 end
+	local keysym = string.format("U%X", code)
+	self.taken[keysym] = true
+	return keysym
+end
+
+--- Keysym typing \`text\`; borrows one for multi-character outputs.
+function Converter:text_keysym(text)
+	if self.borrowed.has(text) then return self.borrowed.get(text) end
+	if ulen(text) >= 2 then
+		local keysym = self:borrow()
+		self.borrowed.set(text, keysym)
+		return keysym
+	end
+	return self.keysyms[text] or unicode_keysym(text)
+end
+
+--- Keysym naming the character an action types from the neutral state; used for the
+--- key pressed inside a dead-key state.
+function Converter:base_keysym(action_id)
+	local action = self.layout.actions[action_id]
+	local text = action_id
+	if action ~= nil and ulen(action_id) ~= 1 then
+		local when = action.whens.none
+		local output, next_state = when and when.output, when and when.next
+		if next_state ~= nil and next_state ~= "" then
+			local terminator = self.layout.terminators[next_state] or ""
+			text = terminator ~= "" and terminator or action_id
+		elseif output ~= nil and output ~= "" then
+			text = output
+		end
+	end
+	if self.borrowed.has(text) then return self.borrowed.get(text) end
+	if ulen(text) == 1 then return self.keysyms[text] or unicode_keysym(text) end
+	return self.keysyms[text] or text
+end
+
+--- Keysyms ending a Compose sequence for \`action_id\` in a dead-key state.
+--- A key pressed inside a dead-key state sends what it sends from the neutral state: a
+--- dead key sends its own dead keysym, and an action whose one-character id is not
+--- what it types sends its output. Naming only base_keysym left those untypable and
+--- made a plain action and a dead-key action with the same base keysym collide. The
+--- base keysym stays first when a key sends it; a dead key also using the action adds
+--- its trigger; an action no key uses keeps its base keysym, unless a key sends it: the action is
+--- then the keypad's, whose results are not the main key's (Optimot). A base_level_only key
+--- (Ergopti+'s magic key) also adds the keysym its base level sends: inside a dead
+--- state macOS types the action's output for it. Twin of state_keysyms in
+--- keylayout_to_xkb.py.
+function Converter:state_keysyms(action_id)
+	local typed = self:keysyms_typing_action(action_id)
+	local base = self:base_keysym(action_id)
+	if #typed == 0 then return self.sent_keysyms[base] and {} or { base } end
+	local has_base = false
+	for _, keysym in ipairs(typed) do if keysym == base then has_base = true end end
+	if not has_base then return typed end
+	local result = { base }
+	for _, keysym in ipairs(typed) do
+		if keysym ~= base and (self.dead_trigger_values[keysym] or self:is_base_level_only_keysym(keysym)) then
+			result[#result + 1] = keysym
+		end
+	end
+	return result
+end
+
+--- True when \`keysym\` is what a base_level_only text (the magic key) types.
+function Converter:is_base_level_only_keysym(keysym)
+	for text in pairs(self.base_level_only) do
+		if ulen(text) == 1 and self:text_keysym(text) == keysym then return true end
+	end
+	return false
+end
+
+--- Keysym a dead key entering \`state\` produces.
+function Converter:dead_trigger(state)
+	if self.dead_triggers[state] ~= nil then return self.dead_triggers[state] end
+	local terminator = self.layout.terminators[state] or ""
+	local keysym = nil
+	if self.private_states[state] then
+		keysym = nil
+	elseif self.borrowed.has(terminator) then
+		keysym = self.borrowed.get(terminator)
+	elseif KNOWN_DEAD_KEYSYMS["dead_" .. state] then
+		keysym = "dead_" .. state
+	elseif DEAD_KEYSYMS_BY_TERMINATOR[terminator] then
+		keysym = DEAD_KEYSYMS_BY_TERMINATOR[terminator]
+	elseif ulen(terminator) == 1 and self.keysyms[terminator] then
+		local named = self.keysyms[terminator]
+		if not self.taken[named] then keysym = named end
+	end
+	if keysym == nil or self.dead_trigger_values[keysym] then keysym = self:borrow() end
+	self.taken[keysym] = true
+	self.dead_triggers[state] = keysym
+	self.dead_trigger_values[keysym] = true
+	self.dead_trigger_states[#self.dead_trigger_states + 1] = state
+	return keysym
+end
+
+function Converter:cell_keysym(cell)
+	if cell.kind == "dead" then return self:dead_trigger(cell.state) end
+	if cell.kind == "text" then return self:text_keysym(cell.text) end
+	return nil
+end
+
+--- Keysyms of every key/level whose <key> uses \`action_id\`.
+function Converter:keysyms_typing_action(action_id)
+	if self.action_keysyms == nil then
+		local by_action, seen, sent = {}, {}, {}
+		for _, key in ipairs(self.keycodes) do
+			for level in ipairs(self.level_indices) do
+				-- A key that traded levels holds at grid level L what its keyMap selects for the partner.
+				local source = self.swapped[key[1]] and ROW_LEVEL_PARTNER[level] or level
+				local entry = key_entry(self.layout, self.layout.canonical.map_set, self.level_indices[source], key[2], 0)
+				if entry ~= nil and entry[1] == "action" then
+					local keysym = self:cell_keysym(self.grid[key[1]][level])
+					by_action[entry[2]] = by_action[entry[2]] or {}
+					seen[entry[2]] = seen[entry[2]] or {}
+					if keysym and not seen[entry[2]][keysym] then
+						seen[entry[2]][keysym], sent[keysym] = true, true
+						table.insert(by_action[entry[2]], keysym)
+					end
+				end
+			end
+		end
+		self.action_keysyms, self.sent_keysyms = by_action, sent
+	end
+	return self.action_keysyms[action_id] or {}
+end
+
+--- Keysym sequences entering each dead-key state, chains included. Fills \`unheld_states\`: the
+--- states a key types in without leaving the dead key (Optimot's superscript), which Compose
+--- cannot hold: a sequence ends with what it types, so on Linux such a mode works once.
+function Converter:dead_sequences()
+	local sequences, seen = {}, {}
+	local unheld = {}
+	local function add(state, sequence)
+		local key = table.concat(sequence, "\\0")
+		sequences[state] = sequences[state] or {}
+		seen[state] = seen[state] or {}
+		if seen[state][key] then return false end
+		seen[state][key] = true
+		table.insert(sequences[state], sequence)
+		return true
+	end
+	for _, key in ipairs(self.keycodes) do
+		for _, cell in ipairs(self.grid[key[1]]) do
+			if cell.kind == "dead" then add(cell.state, { self:dead_trigger(cell.state) }) end
+		end
+	end
+	-- A chained dead key is an action that, inside state P, moves to state S.
+	-- Iterate to a fixed point so chains of any length are found. An action that also types
+	-- is no chain: a longer sequence would hide its text, or chain without end by staying in P.
+	local changed, rounds = true, 0
+	local ids = {}
+	for _, id in ipairs(self.layout.action_ids) do ids[#ids + 1] = id end
+	table.sort(ids)
+	local longest = DeadKeyChains.longest_sequences(TableUtil.sorted_keys(sequences), ids, self.layout.actions,
+		function(id) return #self:keysyms_typing_action(id) > 0 end, is_printable)
+	while changed do
+		rounds = rounds + 1
+		if rounds > 16 then fail("dead-key chains do not terminate") end
+		changed = false
+		for _, action_id in ipairs(ids) do
+			local action = self.layout.actions[action_id]
+			for _, when in ipairs(action.list) do
+				local state, next_state = when.state, when.next
+				local chains = state ~= "none" and next_state ~= nil and next_state ~= "" and sequences[state] ~= nil
+				if chains and is_printable(when.output or "") then
+					unheld[state] = true
+				elseif chains then
+					local prefixes = {}
+					local most = longest and longest[next_state] or math.huge
+					for _, prefix in ipairs(sequences[state]) do if #prefix < most then prefixes[#prefixes + 1] = prefix end end
+					for _, prefix in ipairs(prefixes) do
+						for _, keysym in ipairs(self:keysyms_typing_action(action_id)) do
+							local candidate = {}
+							for i, item in ipairs(prefix) do candidate[i] = item end
+							candidate[#candidate + 1] = keysym
+							if add(next_state, candidate) then changed = true end
+						end
+					end
+				end
+			end
+		end
+	end
+	self.unheld_states = TableUtil.sorted_keys(unheld)
+	return sequences
+end
+
+--- The XKB symbols file.
+--- @param level5_keys table|nil { { xkb, keysym }... }: the keys holding the fifth level.
+function Converter:symbols(template, layout_id, display_name, level5_keys)
+	local text = template:gsub('xkb_symbols%s+"[^"]+"', function() return 'xkb_symbols "' .. layout_id .. '"' end)
+	text = text:gsub('name%[Group1%]%s*=%s*"[^"]+";', function() return 'name[Group1] = "' .. display_name .. '";' end)
+	-- Optional keys the template has no line for, written after its level3 include.
+	local added = {}
+	for _, key in ipairs(self.keycodes) do
+		local xkb = key[1]
+		local names, comments = {}, {}
+		local types_something = false
+		for _, cell in ipairs(self.grid[xkb]) do
+			if cell.kind ~= "none" then types_something = true end
+		end
+		for _, cell in ipairs(self.grid[xkb]) do
+			names[#names + 1] = self:cell_keysym(cell) or NO_SYMBOL
+			local shown = cell.kind ~= "none" and cell.text or ""
+			comments[#comments + 1] = ulen(shown) >= 2 and ('"' .. shown .. '"') or shown
+		end
+		local line = string.format('key <%s> { type[group1] = "%s", [%s] }; // %s',
+			xkb, self.type_name, table.concat(names, ", "), table.concat(comments, " "))
+		-- Exactly one \`key <XXXX>[^\\n]*;\` match: from the key to the last ";" of its line.
+		local needle = "key <" .. xkb .. ">"
+		local matches, from = {}, 1
+		while true do
+			local s, e = text:find(needle, from, true)
+			if not s then break end
+			local eol = text:find("\\n", e + 1, true) or (#text + 1)
+			local last_semicolon = nil
+			for position = e + 1, eol - 1 do
+				if text:byte(position) == 59 then last_semicolon = position end
+			end
+			if last_semicolon then
+				matches[#matches + 1] = { s, last_semicolon }
+				from = last_semicolon + 1
+			else
+				from = e + 1
+			end
+		end
+		if key[3] and #matches == 0 then
+			-- A JIS or ABNT key: written only when the layout types on it.
+			if types_something then added[#added + 1] = "\\n\\t" .. line end
+		else
+			if #matches ~= 1 then fail("the symbols template has no single line for <" .. xkb .. ">") end
+			text = text:sub(1, matches[1][1] - 1) .. line .. text:sub(matches[1][2] + 1)
+		end
+	end
+	if #added > 0 or level5_keys ~= nil then
+		-- After the template's level3 include, so a later include cannot take them back.
+		local close = nil
+		for position in text:gmatch("()\\n};") do close = position end
+		if close == nil then fail("the symbols template has no closing };") end
+		local lines = {}
+		for _, line in ipairs(added) do lines[#lines + 1] = line end
+		for _, key in ipairs(level5_keys or {}) do
+			if self.grid[key.xkb] ~= nil then fail("<" .. key.xkb .. "> types characters and cannot hold the fifth level") end
+			-- No explicit type: XKB gives a one-keysym key ONE_LEVEL, and the installer
+			-- checks every type the symbols name against the shipped types file.
+			lines[#lines + 1] = string.format("\\n\\tkey <%s> { [ %s ] };", key.xkb, key.keysym)
+		end
+		text = text:sub(1, close - 1) .. "\\n" .. table.concat(lines) .. text:sub(close)
+	end
+	return text
+end
+
+--- The XCompose file.
+function Converter:compose()
+	local sequences = self:dead_sequences()
+	local dead_texts = {}
+	for _, state in ipairs(self.dead_trigger_states) do dead_texts[self.layout.terminators[state] or ""] = true end
+	local lines = {}
+	for _, text in ipairs(self.borrowed.keys) do
+		local keysym = self.borrowed.get(text)
+		if not (dead_texts[text] and self.dead_trigger_values[keysym]) then
+			lines[#lines + 1] = "<" .. keysym .. "> : " .. compose_string(text)
+		end
+	end
+	lines[#lines + 1] = ""
+
+	local outputs = {}
+	for _, action_id in ipairs(self.layout.action_ids) do
+		for _, when in ipairs(self.layout.actions[action_id].list) do
+			if when.state ~= "none" and when.output ~= nil and when.output ~= "" then
+				outputs[when.state] = outputs[when.state] or {}
+				table.insert(outputs[when.state], { action_id, when.output })
+			end
+		end
+	end
+
+	local explicit = self:explicit_state_keysyms()
+	local chain_heads = {}
+	for _, seqs in pairs(sequences) do
+		for _, seq in ipairs(seqs) do chain_heads[table.concat(seq, " ")] = true end
+	end
+	local first = true
+	local emitted = {}
+	local conflicts = {}
+	for _, state in ipairs(TableUtil.sorted_keys(outputs)) do
+		if sequences[state] ~= nil then
+			sort_pairs(outputs[state])
+			local terminator = self.layout.terminators[state] or ""
+			for _, prefix in ipairs(sequences[state]) do
+				if not first then lines[#lines + 1] = "" end
+				first = false
+				local head_parts = {}
+				for i, keysym in ipairs(prefix) do head_parts[i] = "<" .. keysym .. ">" end
+				local head = table.concat(head_parts, " ")
+				lines[#lines + 1] = head .. "\\t: " .. compose_string(self.layout.terminators[state] or "")
+				for _, item in ipairs(outputs[state]) do
+					for _, keysym in ipairs(self:state_keysyms(item[1])) do
+						local sequence = head .. " <" .. keysym .. ">"
+						if emitted[sequence] ~= nil then
+							if emitted[sequence] ~= item[2] then
+								conflicts[#conflicts + 1] = { sequence, emitted[sequence], item[2] }
+							end
+						else
+							emitted[sequence] = item[2]
+							lines[#lines + 1] = sequence .. "\\t: " .. compose_string(item[2])
+						end
+					end
+				end
+				if is_printable(terminator) then
+					local explicit_here = explicit[state] or {}
+					local prefix_key = table.concat(prefix, " ")
+					for _, pair in ipairs(self:typed_texts()) do
+						local keysym, text = pair[1], pair[2]
+						local sequence = head .. " <" .. keysym .. ">"
+						if emitted[sequence] == nil and not explicit_here[keysym]
+							and not chain_heads[prefix_key .. " " .. keysym] then
+							emitted[sequence] = terminator .. text
+							lines[#lines + 1] = sequence .. "\\t: " .. compose_string(terminator .. text)
+						end
+					end
+				end
+			end
+		end
+	end
+	self.conflicts = conflicts
+	self.emitted = emitted
+	return 'include "%L"\\n\\n' .. table.concat(prefixes_before_extensions(lines), "\\n") .. "\\n"
+end
+
+--- Dead states starting a written sequence the locale Compose table extends.
+--- @param extended table Set of space-joined keysym sequences.
+--- @return table states Array of state names, sorted.
+function Converter:shadowed_states(extended)
+	local by_trigger = {}
+	for state, keysym in pairs(self.dead_triggers) do by_trigger[keysym] = state end
+	local found = {}
+	for sequence in pairs(self.emitted) do
+		local keysyms = {}
+		for keysym in sequence:gmatch("<([^>]+)>") do keysyms[#keysyms + 1] = keysym end
+		local state = by_trigger[keysyms[1]]
+		if extended[table.concat(keysyms, " ")] and state ~= nil and not self.private_states[state] then
+			found[#found + 1] = state
+		end
+	end
+	table.sort(found)
+	return found
+end
+
+--- { keysym, text } of every key/level typing text, in keyboard order. Inside a dead
+--- state macOS types the dead key's terminator then what a key with no composition
+--- there types; compose() writes that fallback explicitly, since native Compose would
+--- cancel the sequence instead. Twin of _typed_texts in keylayout_to_xkb.py.
+function Converter:typed_texts()
+	local found, seen = {}, {}
+	for _, key in ipairs(self.keycodes) do
+		for _, cell in ipairs(self.grid[key[1]]) do
+			if cell.kind == "text" then
+				local keysym = self:text_keysym(cell.text)
+				if not seen[keysym] then
+					seen[keysym] = true
+					found[#found + 1] = { keysym, cell.text }
+				end
+			end
+		end
+	end
+	return found
+end
+
+--- State -> set of keysyms whose action the .keylayout defines in that state: an
+--- explicit <when>, even one typing nothing or chaining, never gets the terminator
+--- fallback. Twin of _explicit_state_keysyms in keylayout_to_xkb.py.
+function Converter:explicit_state_keysyms()
+	local explicit = {}
+	for _, action_id in ipairs(self.layout.action_ids) do
+		for _, when in ipairs(self.layout.actions[action_id].list) do
+			if when.state ~= "none" then
+				explicit[when.state] = explicit[when.state] or {}
+				for _, keysym in ipairs(self:state_keysyms(action_id)) do explicit[when.state][keysym] = true end
+			end
+		end
+	end
+	return explicit
+end
+
+--- The policy descriptor of a grid cell, as layouts/engine/layout/number_row_policy.lua reads it.
+function Converter:row_descriptor(cell)
+	if cell.kind == "text" then return { Kind = "text", Text = cell.text } end
+	if cell.kind == "dead" then
+		local terminator = self.layout.terminators[cell.state]
+		return { Kind = "dead", Action = cell.action ~= "" and cell.action or cell.state, State = cell.state,
+			Text = (terminator ~= nil and terminator ~= "") and terminator or cell.state }
+	end
+	return nil
+end
+
+--- Applies the number-row options: the unshifted and Shift cells of the digit keys
+--- (and of the edge keys when asked and possible) trade places, with the Caps pair,
+--- by the rule Windows applies (layouts/engine/layout/number_row_policy.lua, one rule for the
+--- drivers). A choice the layout cannot take changes nothing and says why.
+--- @param rows table { order = "native"|"digits"|"symbols", edges = boolean }
+--- @return table { order, reason, edges = { stored, applies, reason } }
+function Converter:apply_rows(rows)
+	local Policy = require("layouts.engine.layout.number_row_policy")
+	local stored = Policy.mode(rows.order) or "native"
+	local edges_stored = rows.edges == true
+	local function levels_of(names)
+		local list = {}
+		for index, name in ipairs(names) do
+			local cells = self.grid[name]
+			if cells == nil then fail("the key table has no <" .. name .. "> for the number-row options") end
+			list[index] = { plain = self:row_descriptor(cells[1]), shift = self:row_descriptor(cells[3]) }
+		end
+		return list
+	end
+	local effective = Policy.effective(stored, Policy.availability(levels_of(ROW_DIGIT_KEYS)))
+	local edges_reason = edges_stored and Policy.edges_availability(levels_of(ROW_EDGE_KEYS), effective.mode) or ""
+	local edges_apply = edges_stored and edges_reason == ""
+	local function swap(name)
+		local cells = self.grid[name]
+		-- Shift takes the unshifted cell and the other way round. Caps takes what the key
+		-- typed with Shift and Caps (the digit of a symbols-first row stays under Caps), and
+		-- Shift+Caps follows Shift, as the composer's Shift keyMap does (anyShift caps?).
+		cells[1], cells[3] = cells[3], cells[1]
+		cells[2] = cells[4]
+		cells[4] = cells[3]
+		self.swapped[name] = true
+	end
+	if effective.mode ~= "native" then
+		for _, name in ipairs(ROW_DIGIT_KEYS) do swap(name) end
+		if edges_apply then for _, name in ipairs(ROW_EDGE_KEYS) do swap(name) end end
+	end
+	return { order = effective.mode, reason = effective.reason,
+		edges = { stored = edges_stored, applies = edges_apply, reason = edges_stored and edges_reason or "" } }
+end
+
+-- macOS codes of the numeric keypad, which XKB keeps (KEYPAD_CODES in the Python twin).
+local KEYPAD_FIRST, KEYPAD_LAST = 65, 92
+
+--- Codes of keys the layout defines (a typing output or an action) that the
+--- keycode table names no XKB key for, keypad excepted, ascending. Twin of
+--- unplaced_codes in keylayout_to_xkb.py.
+--- @param canonical table
+--- @param keycodes table Array of { xkb_name, mac_code }.
+--- @return table codes
+local function unplaced_codes(canonical, keycodes)
+	local placed, found, codes = {}, {}, {}
+	for _, key in ipairs(keycodes) do placed[key[2]] = true end
+	for _, set in ipairs(canonical.key_map_sets or {}) do
+		for _, map in ipairs(set.key_maps or {}) do
+			for _, key in ipairs(map.keys or {}) do
+				local code = key.code
+				if not placed[code] and not (code >= KEYPAD_FIRST and code <= KEYPAD_LAST) and not found[code]
+					and (key.action ~= nil or (type(key.output) == "string" and is_printable(key.output))) then
+					found[code] = true
+					codes[#codes + 1] = code
+				end
+			end
+		end
+	end
+	table.sort(codes)
+	return codes
+end
+
+--- One conversion pass with the given private dead states (see M.convert).
+local function convert_once(canonical, options, private_states)
+	local converter
+	local ok, result = pcall(function()
+		local layout = index_layout(canonical)
+		local plan = M.level_plan(options.level5)
+		converter = new_converter(layout, options.keycodes, options.hints or {}, options.keysyms, private_states, plan)
+		local rows_report = options.rows ~= nil and converter:apply_rows(options.rows) or nil
+		-- Dead triggers first, in state order, so borrowed keysyms do not depend on the
+		-- order keys happen to be listed in.
+		local states, seen = {}, {}
+		for _, key in ipairs(options.keycodes) do
+			for _, cell in ipairs(converter.grid[key[1]]) do
+				if cell.kind == "dead" and not seen[cell.state] then
+					seen[cell.state] = true
+					states[#states + 1] = cell.state
+				end
+			end
+		end
+		table.sort(states)
+		for _, state in ipairs(states) do converter:dead_trigger(state) end
+		local symbols_text = converter:symbols(options.template, options.layout_id, options.display_name,
+			options.level5 and options.level5.keys)
+		local compose_text = converter:compose()
+		return {
+			symbols_text = symbols_text,
+			compose_text = compose_text,
+			conflicts = converter.conflicts,
+			unheld_states = converter.unheld_states,
+			unplaced = unplaced_codes(canonical, options.keycodes),
+			rows = rows_report,
+		}
+	end)
+	if ok then return result, nil, converter end
+	if type(result) == "table" and result.keylayout_error then return nil, result.keylayout_error end
+	error(result, 0)
+end
+
+--- Converts a canonical keylayout to XKB symbols and XCompose text.
+--- @param canonical table The schema-1 form (layouts/engine/composer/keylayout.lua).
+--- @param options table {
+---   keycodes = array of { xkb_name, mac_code } (M.keycodes),
+---   keysyms = table character -> keysym name (key_sym.json "keysyms"),
+---   template = string (xkb_symbols.txt),
+---   layout_id = string (letters, digits, "_"), display_name = string,
+---   locale_extended_prefixes = array of space-joined keysym sequences the locale
+---     Compose table extends (key_sym.json "locale_extended_prefixes"),
+---   hints = { keysym_overrides = { {text, keysym}... }, base_level_only = { text... } } | nil,
+---   level5 = { keys = { { xkb, keysym }... } } | nil: the fifth level, see M.level_plan }
+--- @return table|nil result { symbols_text, compose_text, conflicts, unheld_states, unplaced }
+--- @return string|nil err
+function M.convert(canonical, options)
+	if type(canonical) ~= "table" or canonical.schema ~= 1 then return nil, "canonical keylayout must be schema 1" end
+	if not tostring(options.layout_id):match("^[A-Za-z0-9_]+$") then
+		return nil, "layout id '" .. tostring(options.layout_id) .. "' must be letters, digits and _"
+	end
+	if type(options.locale_extended_prefixes) ~= "table" then
+		return nil, "the locale-extended Compose prefixes (key_sym.json) are required"
+	end
+	local extended = set_of(options.locale_extended_prefixes)
+	-- The table starts with include "%L": a locale sequence longer than one of ours
+	-- makes Compose skip ours (Bépo's monnaie then cedilla waits for the locale's cedi
+	-- sign instead of typing ₢). The dead key starting such a sequence gets a borrowed
+	-- trigger, which the locale does not extend, and the conversion runs again until no
+	-- written sequence is shadowed.
+	local private_states = {}
+	while true do
+		local result, err, converter = convert_once(canonical, options, private_states)
+		if result == nil then return nil, err end
+		local shadowed = converter:shadowed_states(extended)
+		if #shadowed == 0 then return result end
+		for _, state in ipairs(shadowed) do private_states[state] = true end
+	end
+end
+
+--- Reports how the shipped XKB type projects every source modifier combination.
+--- Raw key entries are compared, including action identity, so state-dependent
+--- differences are reported even when the neutral text happens to be equal.
+--- @param canonical table Schema-1 layout.
+--- @param keycodes table Array of { xkb_name, mac_code }.
+--- @param types string The types file the conversion ships (M.types_text), the owner of native level selection.
+--- @param level5 table|nil As M.level_plan: the fifth level joins the compared modifiers.
+--- @return table report { source_levels, modifier_differences }
+function M.projection_report(canonical, keycodes, types, level5)
+	local layout, native = index_layout(canonical), {}
+	local plan = M.level_plan(level5)
+	local function signature(tokens)
+		table.sort(tokens)
+		return table.concat(tokens, "+")
+	end
+	local start = types:find('type%s+"' .. plan.name .. '"%s*{')
+	assert(start, "the types file has no " .. plan.name .. " type")
+	local block = types:sub(start, (select(2, types:find("\\n%s*};", start))))
+	for keys, spelled in block:gmatch("map%[([^%]]+)%]%s*=%s*(%w+)") do
+		local tokens = {}
+		for token in keys:gmatch("%a[%w_]*") do if token ~= "None" then tokens[#tokens + 1] = token end end
+		-- A level is LevelN (xkbcomp names one to eight) or its number.
+		local level = tonumber(spelled:match("^Level(%d+)$") or spelled:match("^(%d+)$"))
+		assert(plan.levels[level], "unknown XKB projection level")
+		native[signature(tokens)] = level
+	end
+	assert(native[""] == 1, "XKB type has no base mapping")
+	local modifiers = { { "shift", "Shift" }, { "caps", "Lock" }, { "option", "LevelThree" }, { "control", "Control" }, { "command", "Mod4" } }
+	if level5 ~= nil then modifiers[#modifiers + 1] = { LEVEL5_TOKEN, "LevelFive" } end
+	local differences = {}
+	for mask = 0, 2 ^ #modifiers - 1 do
+		local source, target = {}, {}
+		for bit, pair in ipairs(modifiers) do
+			if math.floor(mask / 2 ^ (bit - 1)) % 2 == 1 then source[#source + 1] = pair[1]; target[#target + 1] = pair[2] end
+		end
+		-- XKB's default level is one for combinations absent from the type map.
+		local level = native[signature(target)] or 1
+		local original = key_map_index(layout, set_of(source))
+		local projected = key_map_index(layout, set_of(plan.levels[level]))
+		local changed = {}
+		for _, key in ipairs(keycodes) do
+			local before = key_entry(layout, canonical.map_set, original, key[2], 0)
+			local after = key_entry(layout, canonical.map_set, projected, key[2], 0)
+			if (before == nil) ~= (after == nil) or before and after and (before[1] ~= after[1] or before[2] ~= after[2]) then changed[#changed + 1] = key[2] end
+		end
+		if #changed > 0 then differences[#differences + 1] = { modifiers = source, level = level, key_codes = changed } end
+	end
+	local empty, bound = {}, {}
+	for level, modifiers_at_level in ipairs(plan.levels) do
+		local index = key_map_index(layout, set_of(modifiers_at_level))
+		local codes = {}
+		for _, key in ipairs(keycodes) do
+			local entry = key_entry(layout, canonical.map_set, index, key[2], 0)
+			if entry and entry[1] == "action" then bound[entry[2]] = true end
+			if resolve(layout, index, key[2]).kind == "none" then codes[#codes + 1] = key[2] end
+		end
+		if #codes > 0 then empty[#empty + 1] = { level = level, key_codes = codes } end
+	end
+	local unbound = {}
+	for _, action in ipairs(canonical.actions) do
+		for _, when in ipairs(action.whens) do
+			if when.state ~= "none" and not bound[action.id] then unbound[#unbound + 1] = action.id; break end
+		end
+	end
+	return { source_levels = TableUtil.deep_copy(plan.levels), modifier_differences = differences, empty_cells = empty, unbound_actions = unbound }
+end
+
+return M
+`,"layouts.engine.composer.source_export":`--- _shared/layouts/engine/composer/source_export.lua
+
+--- ==============================================================================
+--- MODULE: Layout Source Export Adapter (Shared)
+--- DESCRIPTION:
+--- The one admission and conversion step behind the Linux XKB and Windows KLC
+--- exports of a layout source: the canonical reading of its .keylayout and the
+--- XKB conversion with every check that refuses a construct before any file is
+--- written. The repository tool (tools/lib/layout_source_export.lua, Lua 5.4)
+--- and the layout editor page (layout_editor/lua_runner.js, fengari) call it
+--- with the same explicit input, so both produce the same bytes.
+---
+--- FEATURES & RATIONALE:
+--- 1. Pure: input is a table (the .keylayout text and the converter assets), the
+---    result a table the caller encodes; no file, process or host access.
+--- 2. Portable: runs unchanged under LuaJIT, Lua 5.4 and fengari (Lua 5.3);
+---    UTF-8 lengths go through compat.utf8, which LuaJIT also has.
+--- 3. Refusals return { ok = false, reason = ... } with stable reason codes the
+---    tool and the page report as they are.
+--- ==============================================================================
+
+local Json      = require("core.text.engine.json")
+local Utf8      = require("core.lifecycle.engine.compat.utf8")
+local TableUtil = require("core.text.engine.table_util")
+local Keylayout = require("layouts.engine.composer.keylayout")
+local Converter = require("layouts.engine.composer.xkb_converter")
+
+local M = {}
+
+--- Reads a .keylayout through the shared conversion admission.
+--- @param input table { xml = string }
+--- @return table { ok = true, canonical = table } or { ok = false, reason = string }
+function M.read(input)
+	local canonical, reason = Keylayout.parse_conversion(input.xml)
+	if not canonical then return { ok = false, reason = reason } end
+	return { ok = true, canonical = canonical }
+end
+
+--- Converts a .keylayout, or the canonical form a structured source compiles
+--- to (layout_composer/source_compiler.js compileCanonical), into XKB symbols
+--- and XCompose text with its projection report.
+--- @param input table { xml | canonical, convention, layout_id, display_name, keycodes, keysyms,
+---   locale_extended_prefixes, template, types, level5? } (level5: see xkb_converter.level_plan)
+--- @return table { ok = true, symbols, compose, types, projection, system_key_codes } or { ok = false, reason, ... }
+function M.xkb(input)
+	local canonical, reason
+	if input.canonical ~= nil then
+		canonical, reason = Keylayout.admit_canonical(input.canonical)
+	else
+		canonical, reason = Keylayout.parse_conversion(input.xml)
+	end
+	if not canonical then return { ok = false, reason = reason } end
+	local level5 = input.level5
+	local planned, plan_error = pcall(Converter.level_plan, level5)
+	if not planned then return { ok = false, reason = "xkb_level5_plan", detail = tostring(type(plan_error) == "table" and plan_error.keylayout_error or plan_error) } end
+	local types_ok, types = pcall(Converter.types_text, input.types, level5)
+	if not types_ok then return { ok = false, reason = "xkb_types", detail = tostring(type(types) == "table" and types.keylayout_error or types) } end
+	local codes, code_error = Converter.keycodes(input.keycodes, input.convention)
+	if not codes then return { ok = false, reason = code_error } end
+	local placed, untouched = {}, {}
+	for _, row in ipairs(codes) do placed[row[2]] = true end
+	local function control(text)
+		return text and (text:find("[%z\\1-\\31\\127]") or text:find("\\194[\\128-\\159]"))
+	end
+	for _, set in ipairs(canonical.key_map_sets) do
+		for _, map in ipairs(set.key_maps) do
+			for _, key in ipairs(map.keys) do
+				if not placed[key.code] then untouched[key.code] = true
+				elseif control(key.output) then return { ok = false, reason = "control_output_on_character_key", code = key.code } end
+			end
+		end
+	end
+	for _, action in ipairs(canonical.actions) do
+		if control(action.id) then return { ok = false, reason = "control_action_identifier" } end
+		local neutral = false
+		for _, when in ipairs(action.whens) do
+			if when.state == "none" then neutral = true end
+			if control(when.state) or control(when.next) then return { ok = false, reason = "control_state_identifier" } end
+			if control(when.output) then return { ok = false, reason = "control_output_in_action", action = action.id } end
+		end
+		if not neutral then return { ok = false, reason = "action_without_neutral_transition", action = action.id } end
+	end
+	for _, terminator in ipairs(canonical.terminators) do
+		if control(terminator.state) then return { ok = false, reason = "control_state_identifier" } end
+		if control(terminator.output) then return { ok = false, reason = "control_terminator", state = terminator.state } end
+	end
+	local projection = Converter.projection_report(canonical, codes, types, level5)
+	-- A one-scalar action ID has a defined Unicode keysym fallback. An arbitrary
+	-- identifier would be emitted as a raw, possibly nonexistent keysym; since no
+	-- projected key types it and no keysym names it, nothing can enter its
+	-- transitions on XKB (Neo's dead key held only on Mod3+Mod4), so it is left
+	-- out and listed instead.
+	local unreachable = {}
+	for _, action in ipairs(projection.unbound_actions) do
+		if Utf8.len(action) ~= 1 then unreachable[action] = true end
+	end
+	projection.unreachable_actions = TableUtil.sorted_keys(unreachable)
+	if #projection.unreachable_actions > 0 then
+		local kept = {}
+		for key, value in pairs(canonical) do kept[key] = value end
+		kept.actions = {}
+		for _, action in ipairs(canonical.actions) do
+			if not unreachable[action.id] then kept.actions[#kept.actions + 1] = action end
+		end
+		canonical = kept
+	end
+	local result, conversion_error = Converter.convert(canonical, {
+		keycodes = codes, keysyms = input.keysyms, locale_extended_prefixes = input.locale_extended_prefixes,
+		template = input.template, layout_id = input.layout_id, display_name = input.display_name,
+		level5 = level5,
+	})
+	if not result then return { ok = false, reason = "xkb_conversion_failed", detail = tostring(conversion_error) } end
+	if #result.conflicts > 0 then return { ok = false, reason = "compose_conflicts", conflicts = result.conflicts } end
+	if #result.unplaced > 0 then return { ok = false, reason = "unplaced_character_keys", codes = result.unplaced } end
+	local passthrough = TableUtil.sorted_keys(untouched)
+	for index, level in ipairs(projection.source_levels) do projection.source_levels[index] = Json.array(level) end
+	for _, difference in ipairs(projection.modifier_differences) do
+		difference.modifiers = Json.array(difference.modifiers)
+		difference.key_codes = Json.array(difference.key_codes)
+	end
+	for _, cells in ipairs(projection.empty_cells) do cells.key_codes = Json.array(cells.key_codes) end
+	projection.source_levels = Json.array(projection.source_levels)
+	projection.modifier_differences = Json.array(projection.modifier_differences)
+	projection.empty_cells = Json.array(projection.empty_cells)
+	projection.unbound_actions = Json.array(projection.unbound_actions)
+	projection.unreachable_actions = Json.array(projection.unreachable_actions)
+	return { ok = true, symbols = result.symbols_text, compose = result.compose_text, types = types,
+		projection = projection, system_key_codes = Json.array(passthrough) }
+end
+
+return M
+`},"keysyms":{"_comment":`Character -> XKB keysym name, extracted from /usr/include/X11/keysymdef.h. A character absent from this table is written as its Unicode keysym (U+XXXX).`,"keysyms":{"0":`0`,"1":`1`,"2":`2`,"3":`3`,"4":`4`,"5":`5`,"6":`6`,"7":`7`,"8":`8`,"9":`9`," ":`space`,"!":`exclam`,'"':`quotedbl`,"#":`numbersign`,"$":`dollar`,"%":`percent`,"&":`ampersand`,"'":`apostrophe`,"(":`parenleft`,")":`parenright`,"*":`asterisk`,"+":`plus`,",":`comma`,"-":`minus`,".":`period`,"/":`slash`,":":`colon`,";":`semicolon`,"<":`less`,"=":`equal`,">":`greater`,"?":`question`,"@":`at`,"A":`A`,"B":`B`,"C":`C`,"D":`D`,"E":`E`,"F":`F`,"G":`G`,"H":`H`,"I":`I`,"J":`J`,"K":`K`,"L":`L`,"M":`M`,"N":`N`,"O":`O`,"P":`P`,"Q":`Q`,"R":`R`,"S":`S`,"T":`T`,"U":`U`,"V":`V`,"W":`W`,"X":`X`,"Y":`Y`,"Z":`Z`,"[":`bracketleft`,"\\":`backslash`,"]":`bracketright`,"^":`asciicircum`,"_":`underscore`,"`":`grave`,"a":`a`,"b":`b`,"c":`c`,"d":`d`,"e":`e`,"f":`f`,"g":`g`,"h":`h`,"i":`i`,"j":`j`,"k":`k`,"l":`l`,"m":`m`,"n":`n`,"o":`o`,"p":`p`,"q":`q`,"r":`r`,"s":`s`,"t":`t`,"u":`u`,"v":`v`,"w":`w`,"x":`x`,"y":`y`,"z":`z`,"{":`braceleft`,"|":`bar`,"}":`braceright`,"~":`asciitilde`,"\xA0":`nobreakspace`,"¡":`exclamdown`,"¢":`cent`,"£":`sterling`,"¤":`currency`,"¥":`yen`,"¦":`brokenbar`,"§":`section`,"¨":`diaeresis`,"©":`copyright`,"ª":`ordfeminine`,"«":`guillemotleft`,"¬":`notsign`,"­":`hyphen`,"®":`registered`,"¯":`macron`,"°":`degree`,"±":`plusminus`,"²":`twosuperior`,"³":`threesuperior`,"´":`acute`,"µ":`mu`,"¶":`paragraph`,"·":`periodcentered`,"¸":`cedilla`,"¹":`onesuperior`,"º":`masculine`,"»":`guillemotright`,"¼":`onequarter`,"½":`onehalf`,"¾":`threequarters`,"¿":`questiondown`,"À":`Agrave`,"Á":`Aacute`,"Â":`Acircumflex`,"Ã":`Atilde`,"Ä":`Adiaeresis`,"Å":`Aring`,"Æ":`AE`,"Ç":`Ccedilla`,"È":`Egrave`,"É":`Eacute`,"Ê":`Ecircumflex`,"Ë":`Ediaeresis`,"Ì":`Igrave`,"Í":`Iacute`,"Î":`Icircumflex`,"Ï":`Idiaeresis`,"Ð":`Eth`,"Ñ":`Ntilde`,"Ò":`Ograve`,"Ó":`Oacute`,"Ô":`Ocircumflex`,"Õ":`Otilde`,"Ö":`Odiaeresis`,"×":`multiply`,"Ø":`Oslash`,"Ù":`Ugrave`,"Ú":`Uacute`,"Û":`Ucircumflex`,"Ü":`Udiaeresis`,"Ý":`Yacute`,"Þ":`Thorn`,"ß":`ssharp`,"à":`agrave`,"á":`aacute`,"â":`acircumflex`,"ã":`atilde`,"ä":`adiaeresis`,"å":`aring`,"æ":`ae`,"ç":`ccedilla`,"è":`egrave`,"é":`eacute`,"ê":`ecircumflex`,"ë":`ediaeresis`,"ì":`igrave`,"í":`iacute`,"î":`icircumflex`,"ï":`idiaeresis`,"ð":`eth`,"ñ":`ntilde`,"ò":`ograve`,"ó":`oacute`,"ô":`ocircumflex`,"õ":`otilde`,"ö":`odiaeresis`,"÷":`division`,"ø":`oslash`,"ù":`ugrave`,"ú":`uacute`,"û":`ucircumflex`,"ü":`udiaeresis`,"ý":`yacute`,"þ":`thorn`,"ÿ":`ydiaeresis`,"Ă":`Abreve`,"ă":`abreve`,"Ą":`Aogonek`,"ą":`aogonek`,"Ć":`Cacute`,"ć":`cacute`,"Č":`Ccaron`,"č":`ccaron`,"Ď":`Dcaron`,"ď":`dcaron`,"Đ":`Dstroke`,"đ":`dstroke`,"Ę":`Eogonek`,"ę":`eogonek`,"Ě":`Ecaron`,"ě":`ecaron`,"Ĺ":`Lacute`,"ĺ":`lacute`,"Ľ":`Lcaron`,"ľ":`lcaron`,"Ł":`Lstroke`,"ł":`lstroke`,"Ń":`Nacute`,"ń":`nacute`,"Ň":`Ncaron`,"ň":`ncaron`,"Ő":`Odoubleacute`,"ő":`odoubleacute`,"Ŕ":`Racute`,"ŕ":`racute`,"Ř":`Rcaron`,"ř":`rcaron`,"Ś":`Sacute`,"ś":`sacute`,"Ş":`Scedilla`,"ş":`scedilla`,"Š":`Scaron`,"š":`scaron`,"Ţ":`Tcedilla`,"ţ":`tcedilla`,"Ť":`Tcaron`,"ť":`tcaron`,"Ů":`Uring`,"ů":`uring`,"Ű":`Udoubleacute`,"ű":`udoubleacute`,"Ź":`Zacute`,"ź":`zacute`,"Ż":`Zabovedot`,"ż":`zabovedot`,"Ž":`Zcaron`,"ž":`zcaron`,"ˇ":`caron`,"˘":`breve`,"˙":`abovedot`,"˛":`ogonek`,"˝":`doubleacute`,"Ĉ":`Ccircumflex`,"ĉ":`ccircumflex`,"Ċ":`Cabovedot`,"ċ":`cabovedot`,"Ĝ":`Gcircumflex`,"ĝ":`gcircumflex`,"Ğ":`Gbreve`,"ğ":`gbreve`,"Ġ":`Gabovedot`,"ġ":`gabovedot`,"Ĥ":`Hcircumflex`,"ĥ":`hcircumflex`,"Ħ":`Hstroke`,"ħ":`hstroke`,"İ":`Iabovedot`,"ı":`idotless`,"Ĵ":`Jcircumflex`,"ĵ":`jcircumflex`,"Ŝ":`Scircumflex`,"ŝ":`scircumflex`,"Ŭ":`Ubreve`,"ŭ":`ubreve`,"Ā":`Amacron`,"ā":`amacron`,"Ē":`Emacron`,"ē":`emacron`,"Ė":`Eabovedot`,"ė":`eabovedot`,"Ģ":`Gcedilla`,"ģ":`gcedilla`,"Ĩ":`Itilde`,"ĩ":`itilde`,"Ī":`Imacron`,"ī":`imacron`,"Į":`Iogonek`,"į":`iogonek`,"Ķ":`Kcedilla`,"ķ":`kcedilla`,"ĸ":`kra`,"Ļ":`Lcedilla`,"ļ":`lcedilla`,"Ņ":`Ncedilla`,"ņ":`ncedilla`,"Ŋ":`ENG`,"ŋ":`eng`,"Ō":`Omacron`,"ō":`omacron`,"Ŗ":`Rcedilla`,"ŗ":`rcedilla`,"Ŧ":`Tslash`,"ŧ":`tslash`,"Ũ":`Utilde`,"ũ":`utilde`,"Ū":`Umacron`,"ū":`umacron`,"Ų":`Uogonek`,"ų":`uogonek`,"Ŵ":`Wcircumflex`,"ŵ":`wcircumflex`,"Ŷ":`Ycircumflex`,"ŷ":`ycircumflex`,"Ḃ":`Babovedot`,"ḃ":`babovedot`,"Ḋ":`Dabovedot`,"ḋ":`dabovedot`,"Ḟ":`Fabovedot`,"ḟ":`fabovedot`,"Ṁ":`Mabovedot`,"ṁ":`mabovedot`,"Ṗ":`Pabovedot`,"ṗ":`pabovedot`,"Ṡ":`Sabovedot`,"ṡ":`sabovedot`,"Ṫ":`Tabovedot`,"ṫ":`tabovedot`,"Ẁ":`Wgrave`,"ẁ":`wgrave`,"Ẃ":`Wacute`,"ẃ":`wacute`,"Ẅ":`Wdiaeresis`,"ẅ":`wdiaeresis`,"Ỳ":`Ygrave`,"ỳ":`ygrave`,"Œ":`OE`,"œ":`oe`,"Ÿ":`Ydiaeresis`,"€":`EuroSign`,"ƒ":`function`,"←":`leftarrow`,"↑":`uparrow`,"→":`rightarrow`,"↓":`downarrow`,"⇔":`ifonlyif`,"∂":`partialderivative`,"∇":`nabla`,"√":`radical`,"∝":`variation`,"∞":`infinity`,"∧":`logicaland`,"∨":`logicalor`,"∩":`intersection`,"∪":`union`,"∫":`integral`,"∴":`therefore`,"∼":`approximate`,"≃":`similarequal`,"≠":`notequal`,"≡":`identical`,"≤":`lessthanequal`,"≥":`greaterthanequal`,"⊂":`includedin`,"⊃":`includes`,"⌠":`topintegral`,"⌡":`botintegral`,"⎛":`topleftparens`,"⎝":`botleftparens`,"⎞":`toprightparens`,"⎠":`botrightparens`,"⎡":`topleftsqbracket`,"⎣":`botleftsqbracket`,"⎤":`toprightsqbracket`,"⎦":`botrightsqbracket`,"⎨":`leftmiddlecurlybrace`,"⎬":`rightmiddlecurlybrace`,"⎷":`leftradical`,"─":`horizconnector`,"│":`vertconnector`,"┌":`topleftradical`," ":`enspace`," ":`emspace`," ":`em3space`," ":`em4space`," ":`digitspace`," ":`punctspace`," ":`thinspace`," ":`hairspace`,"‒":`figdash`,"–":`endash`,"—":`emdash`,"‘":`leftsinglequotemark`,"’":`rightsinglequotemark`,"‚":`singlelowquotemark`,"“":`leftdoublequotemark`,"”":`rightdoublequotemark`,"„":`doublelowquotemark`,"†":`dagger`,"‡":`doubledagger`,"•":`enfilledcircbullet`,"‥":`doubbaselinedot`,"…":`ellipsis`,"′":`minutes`,"″":`seconds`,"‸":`caret`,"℅":`careof`,"℗":`phonographcopyright`,"℞":`prescription`,"™":`trademark`,"⅓":`onethird`,"⅔":`twothirds`,"⅕":`onefifth`,"⅖":`twofifths`,"⅗":`threefifths`,"⅘":`fourfifths`,"⅙":`onesixth`,"⅚":`fivesixths`,"⅛":`oneeighth`,"⅜":`threeeighths`,"⅝":`fiveeighths`,"⅞":`seveneighths`,"⌕":`telephonerecorder`,"␣":`signifblank`,"▪":`enfilledsqbullet`,"▫":`enopensquarebullet`,"▬":`filledrectbullet`,"▭":`openrectbullet`,"▮":`emfilledrect`,"▯":`emopenrectangle`,"▲":`filledtribulletup`,"△":`opentribulletup`,"▶":`filledrighttribullet`,"▷":`rightopentriangle`,"▼":`filledtribulletdown`,"▽":`opentribulletdown`,"◀":`filledlefttribullet`,"◁":`leftopentriangle`,"○":`emopencircle`,"●":`emfilledcircle`,"◦":`enopencircbullet`,"☆":`openstar`,"☎":`telephone`,"☓":`signaturemark`,"☜":`leftpointer`,"☞":`rightpointer`,"♀":`femalesymbol`,"♂":`malesymbol`,"♣":`club`,"♥":`heart`,"♦":`diamond`,"♭":`musicalflat`,"♯":`musicalsharp`,"✓":`checkmark`,"✗":`ballotcross`,"✝":`latincross`,"✠":`maltesecross`},"_locale_comment":`Keysym sequences (two or more, from a dead keysym) that the locale Compose table extends, extracted from libX11 1.8.7 /usr/share/X11/locale/en_US.UTF-8/Compose, which every UTF-8 locale includes. XCompose keeps the longer inherited sequence and skips a shorter rule written after it, so a converter that would end a dead-key composition on one of these gives that dead key a private trigger instead.`,"locale_extended_prefixes":[`dead_abovedot Multi_key`,`dead_abovedot Multi_key acute`,`dead_abovedot Multi_key apostrophe`,`dead_abovedot Multi_key c`,`dead_abovedot Multi_key exclam`,`dead_abovedot Multi_key f`,`dead_abovedot dead_acute`,`dead_abovedot dead_belowdot`,`dead_abovedot dead_caron`,`dead_abovedot dead_stroke`,`dead_acute Multi_key`,`dead_acute Multi_key KP_Divide`,`dead_acute Multi_key U`,`dead_acute Multi_key asciicircum`,`dead_acute Multi_key asciitilde`,`dead_acute Multi_key b`,`dead_acute Multi_key cedilla`,`dead_acute Multi_key comma`,`dead_acute Multi_key macron`,`dead_acute Multi_key o`,`dead_acute Multi_key parenleft`,`dead_acute Multi_key parenright`,`dead_acute Multi_key plus`,`dead_acute Multi_key quotedbl`,`dead_acute Multi_key slash`,`dead_acute Multi_key underscore`,`dead_acute dead_abovering`,`dead_acute dead_breve`,`dead_acute dead_cedilla`,`dead_acute dead_circumflex`,`dead_acute dead_dasia`,`dead_acute dead_diaeresis`,`dead_acute dead_horn`,`dead_acute dead_macron`,`dead_acute dead_psili`,`dead_acute dead_stroke`,`dead_acute dead_tilde`,`dead_belowdiaeresis dead_diaeresis`,`dead_belowdot Multi_key`,`dead_belowdot Multi_key plus`,`dead_belowdot dead_horn`,`dead_breve Multi_key`,`dead_breve Multi_key cedilla`,`dead_breve Multi_key comma`,`dead_breve Multi_key exclam`,`dead_breve dead_belowdot`,`dead_breve dead_cedilla`,`dead_caron Multi_key`,`dead_caron Multi_key quotedbl`,`dead_caron dead_diaeresis`,`dead_circumflex Multi_key`,`dead_circumflex Multi_key S`,`dead_circumflex Multi_key T`,`dead_circumflex Multi_key exclam`,`dead_circumflex Multi_key s`,`dead_circumflex Multi_key t`,`dead_circumflex Multi_key underscore`,`dead_circumflex dead_acute`,`dead_circumflex dead_belowdot`,`dead_circumflex dead_grave`,`dead_circumflex dead_hook`,`dead_currency dead_cedilla`,`dead_diaeresis Multi_key`,`dead_diaeresis Multi_key asciitilde`,`dead_diaeresis Multi_key macron`,`dead_diaeresis Multi_key underscore`,`dead_diaeresis dead_acute`,`dead_diaeresis dead_belowdiaeresis`,`dead_diaeresis dead_macron`,`dead_diaeresis dead_tilde`,`dead_grave Multi_key`,`dead_grave Multi_key U`,`dead_grave Multi_key asciicircum`,`dead_grave Multi_key b`,`dead_grave Multi_key macron`,`dead_grave Multi_key parenleft`,`dead_grave Multi_key parenright`,`dead_grave Multi_key plus`,`dead_grave Multi_key quotedbl`,`dead_grave Multi_key underscore`,`dead_grave dead_breve`,`dead_grave dead_circumflex`,`dead_grave dead_dasia`,`dead_grave dead_diaeresis`,`dead_grave dead_horn`,`dead_grave dead_macron`,`dead_grave dead_psili`,`dead_grave dead_tilde`,`dead_greek dead_hook`,`dead_greek dead_macron`,`dead_greek dead_stroke`,`dead_hook Multi_key`,`dead_hook Multi_key U`,`dead_hook Multi_key asciicircum`,`dead_hook Multi_key b`,`dead_hook Multi_key plus`,`dead_hook dead_breve`,`dead_hook dead_circumflex`,`dead_hook dead_greek`,`dead_hook dead_horn`,`dead_horn dead_belowdot`,`dead_iota Multi_key`,`dead_iota Multi_key apostrophe`,`dead_iota Multi_key apostrophe dead_dasia`,`dead_iota Multi_key apostrophe dead_psili`,`dead_iota Multi_key apostrophe parenleft`,`dead_iota Multi_key apostrophe parenright`,`dead_iota Multi_key asciitilde`,`dead_iota Multi_key asciitilde dead_dasia`,`dead_iota Multi_key asciitilde dead_psili`,`dead_iota Multi_key asciitilde parenleft`,`dead_iota Multi_key asciitilde parenright`,`dead_iota Multi_key grave`,`dead_iota Multi_key grave dead_dasia`,`dead_iota Multi_key grave dead_psili`,`dead_iota Multi_key grave parenleft`,`dead_iota Multi_key grave parenright`,`dead_iota Multi_key parenleft`,`dead_iota Multi_key parenright`,`dead_iota dead_acute`,`dead_iota dead_acute Multi_key`,`dead_iota dead_acute Multi_key parenleft`,`dead_iota dead_acute Multi_key parenright`,`dead_iota dead_acute dead_dasia`,`dead_iota dead_acute dead_psili`,`dead_iota dead_dasia`,`dead_iota dead_grave`,`dead_iota dead_grave Multi_key`,`dead_iota dead_grave Multi_key parenleft`,`dead_iota dead_grave Multi_key parenright`,`dead_iota dead_grave dead_dasia`,`dead_iota dead_grave dead_psili`,`dead_iota dead_psili`,`dead_iota dead_tilde`,`dead_iota dead_tilde Multi_key`,`dead_iota dead_tilde Multi_key parenleft`,`dead_iota dead_tilde Multi_key parenright`,`dead_iota dead_tilde dead_dasia`,`dead_iota dead_tilde dead_psili`,`dead_macron Multi_key`,`dead_macron Multi_key asciitilde`,`dead_macron Multi_key exclam`,`dead_macron Multi_key period`,`dead_macron Multi_key quotedbl`,`dead_macron Multi_key semicolon`,`dead_macron dead_abovedot`,`dead_macron dead_belowdot`,`dead_macron dead_diaeresis`,`dead_macron dead_greek`,`dead_macron dead_ogonek`,`dead_macron dead_tilde`,`dead_stroke dead_abovedot`,`dead_stroke dead_acute`,`dead_stroke dead_greek`,`dead_tilde Multi_key`,`dead_tilde Multi_key U`,`dead_tilde Multi_key asciicircum`,`dead_tilde Multi_key b`,`dead_tilde Multi_key parenleft`,`dead_tilde Multi_key parenright`,`dead_tilde Multi_key plus`,`dead_tilde Multi_key quotedbl`,`dead_tilde dead_breve`,`dead_tilde dead_circumflex`,`dead_tilde dead_dasia`,`dead_tilde dead_diaeresis`,`dead_tilde dead_horn`,`dead_tilde dead_psili`]},"template":`partial alphanumeric_keys
+xkb_symbols "ergopti" {
+
+	name[Group1]= "Français — Ergopti";
+
+	include "latin"
+
+        // Space bar
+        key <SPCE> { [] };
+
+        // Digits
+        key <TLDE> { [] };
+        key <AE01> { [] };
+        key <AE02> { [] };
+        key <AE03> { [] };
+        key <AE04> { [] };
+        key <AE05> { [] };
+        key <AE06> { [] };
+        key <AE07> { [] };
+        key <AE08> { [] };
+        key <AE09> { [] };
+        key <AE10> { [] };
+        key <AE11> { [] };
+        key <AE12> { [] };
+
+        // Letters — Row 1/3
+        key <AD01> { [] };
+        key <AD02> { [] };
+        key <AD03> { [] };
+        key <AD04> { [] };
+        key <AD05> { [] };
+        key <AD06> { [] };
+        key <AD07> { [] };
+        key <AD08> { [] };
+        key <AD09> { [] };
+        key <AD10> { [] };
+        key <AD11> { [] };
+        key <AD12> { [] };
+
+        // Letters — Row 2/3
+        key <AC01> { [] };
+        key <AC02> { [] };
+        key <AC03> { [] };
+        key <AC04> { [] };
+        key <AC05> { [] };
+        key <AC06> { [] };
+        key <AC07> { [] };
+        key <AC08> { [] };
+        key <AC09> { [] };
+        key <AC10> { [] };
+        key <AC11> { [] };
+        key <BKSL> { [] };
+
+        // Letters — Row 3/3
+        key <LSGT> { [] };
+        key <AB01> { [] };
+        key <AB02> { [] };
+        key <AB03> { [] };
+        key <AB04> { [] };
+        key <AB05> { [] };
+        key <AB06> { [] };
+        key <AB07> { [] };
+        key <AB08> { [] };
+        key <AB09> { [] };
+        key <AB10> { [] };
+
+	include "level3(ralt_switch)"
+};`,"types":`xkb_types         { 
+    include "complete"
+
+    type "ERGOPTI_SEVEN_LEVEL" {
+        modifiers = Shift + Lock + LevelThree + Control + Alt + Mod4;
+
+        // ==============================
+        // ======= Level mappings =======
+        // ==============================
+
+        map[None]                               = Level1;
+
+        // Level 2: CapsLock only
+        map[Lock]                               = Level2;
+
+        // Level 3: Shift only
+        map[Shift]                              = Level3;
+
+        // Level 4: CapsLock + Shift
+        map[Lock + Shift]                       = Level4;
+
+        // Level 5: Other modifiers (Control, Alt, Super)
+        map[Alt]                                = Level5;
+        map[Control]                            = Level5;
+        map[Mod4]                               = Level5;
+        map[Control + Alt]                      = Level5;
+        map[Control + Mod4]                     = Level5;
+        map[Alt + Mod4]                         = Level5;
+        map[Control + Alt + Mod4]               = Level5;
+        map[Shift + Alt]                        = Level5;
+        map[Shift + Control]                    = Level5;
+        map[Shift + Mod4]                       = Level5;
+        map[Shift + Control + Alt]              = Level5;
+        map[Shift + Control + Mod4]             = Level5;
+        map[Shift + Alt + Mod4]                 = Level5;
+        map[Shift + Control + Alt + Mod4]       = Level5;
+
+        // Level 6: AltGr (LevelThree)
+        map[LevelThree]                         = Level6;
+        map[Lock + LevelThree]                  = Level6;
+
+        // Level 7: Shift + AltGr
+        map[Shift + LevelThree]                 = Level7;
+        map[Lock + Shift + LevelThree]          = Level7;
+
+        // =====================================
+        // ======= Modifier preservation =======
+        // =====================================
+
+        // Keep these modifiers active in the final key event
+        preserve[Alt]                           = Alt;
+        preserve[Control]                       = Control;
+        preserve[Mod4]                          = Mod4;
+        preserve[Control + Alt]                 = Control + Alt;
+        preserve[Control + Mod4]                = Control + Mod4;
+        preserve[Alt + Mod4]                    = Alt + Mod4;
+        preserve[Control + Alt + Mod4]          = Control + Alt + Mod4;
+        preserve[Shift + Alt]                   = Shift + Alt;
+        preserve[Shift + Control]               = Shift + Control;
+        preserve[Shift + Mod4]                  = Shift + Mod4;
+        preserve[Shift + Control + Alt]         = Shift + Control + Alt;
+        preserve[Shift + Control + Mod4]        = Shift + Control + Mod4;
+        preserve[Shift + Alt + Mod4]            = Shift + Alt + Mod4;
+        preserve[Shift + Control + Alt + Mod4]  = Shift + Control + Alt + Mod4;
+
+        // ===========================
+        // ======= Level names =======
+        // ===========================
+        
+        level_name[Level1]                      = "Base";
+        level_name[Level2]                      = "CapsLock";
+        level_name[Level3]                      = "Shift";
+        level_name[Level4]                      = "CapsLock + Shift";
+        level_name[Level5]                      = "Other modifiers: Control, Alt, Super";
+        level_name[Level6]                      = "AltGr";
+        level_name[Level7]                      = "Shift + AltGr";
+    };
+
+};`};

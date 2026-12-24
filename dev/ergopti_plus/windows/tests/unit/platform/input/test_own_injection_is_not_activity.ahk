@@ -26,11 +26,11 @@ _OIA_RecordLevel(Keys) {
 }
 
 _OIA_TextSenderSendsAtLevelZero() {
-	global _AHK_SendInput, _OIA_Levels
-	Saved := _AHK_SendInput
+	global _AHK_SendBatch, _OIA_Levels
+	Saved := _AHK_SendBatch
 	PreviousLevel := A_SendLevel
 	_OIA_Levels := []
-	_AHK_SendInput := _OIA_RecordLevel
+	_AHK_SendBatch := _OIA_RecordLevel
 	try {
 		; A tap-hold hotkey thread runs at its #InputLevel, 2.
 		SendLevel(2)
@@ -44,7 +44,7 @@ _OIA_TextSenderSendsAtLevelZero() {
 				"TextSender output must go out at its own SendLevel, never the calling hotkey's")
 		AssertEqual(2, A_SendLevel, "the calling thread's SendLevel must be restored")
 	} finally {
-		_AHK_SendInput := Saved
+		_AHK_SendBatch := Saved
 		SendLevel(PreviousLevel)
 	}
 }
@@ -64,3 +64,21 @@ _OIA_DispatcherIgnoresTheDriversOwnOutput() {
 }
 Test("own injection: the dispatcher's InputHook ignores the driver's own output (own-injection-activity-2026-09-25)",
 	_OIA_DispatcherIgnoresTheDriversOwnOutput)
+
+; The last input came at tick 50. The clock moves on right before the first idle
+; read, as a tick between the two reads does.
+_OIA_EpochIgnoresATickBetweenItsReads() {
+	Clock := {Now: 100, IdleReads: 0}
+	Idle() {
+		Clock.IdleReads += 1
+		if Clock.IdleReads == 1
+			Clock.Now += 16
+		return Clock.Now - 50
+	}
+	AssertEqual(50, KS_GetPhysicalInputEpoch(() => Clock.Now, Idle), "a clock tick is not a new input")
+	AssertEqual(2, Clock.IdleReads, "the torn pair must be read again")
+	AssertEqual(50, KS_GetPhysicalInputEpoch(() => Clock.Now, Idle))
+	AssertEqual(3, Clock.IdleReads, "a whole pair is read once")
+}
+Test("Physical input epoch: a clock tick between its reads never moves it (physical-epoch-tick-race)",
+	_OIA_EpochIgnoresATickBetweenItsReads)

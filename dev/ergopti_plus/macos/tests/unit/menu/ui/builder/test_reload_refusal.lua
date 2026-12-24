@@ -18,8 +18,13 @@ local helpers = require("tests.helpers")
 --- @return function reload, table notices
 local function reload_action(accepted)
 	local source = assert(helpers.read_module_source("menu.ui"))
-	local body = source:match("\n\t\treload%s+= (function%(%)\n.-\n\t\tend),\n")
-	helpers.assert_true(body ~= nil, "the menu reload action is found")
+	-- The Reload row and the Tap-Holds fix of a missing remap runtime run one
+	-- handler, which the actions table names as its reload.
+	helpers.assert_true(source:find("\n\t\treload%s+= reload_from_menu,\n") ~= nil,
+		"the menu reload action is the shared handler")
+	local params_body = source:match("\n\tlocal function reload_from_menu(%(%)\n.-\n\tend)\n")
+	helpers.assert_true(params_body ~= nil, "the menu reload action is found")
+	local body = "function" .. params_body
 	local notices = {}
 	local env = setmetatable({
 		do_reload = function(source_name)

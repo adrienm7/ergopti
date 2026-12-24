@@ -98,6 +98,7 @@ GestureGetCyclableWindows(ProcessFilter := "") {
 ; Ignored when _GestureCycling is True so our own WinActivate calls do not
 ; corrupt the manually-built recency order.
 _GestureOnForeground(hWinEventHook, Event, HWnd, IdObject, IdChild, Thread, Time) {
+		HotPath_NoteWinEvent()
 		global _GestureWinOrder, _GestureCycling, GESTURE_WIN_ORDER_MAX
 		global _GestureSelfActivated, GESTURE_SELF_ACTIVATE_TTL_MS
 		; Do not churn the tracker while paused — the driver is inert and any

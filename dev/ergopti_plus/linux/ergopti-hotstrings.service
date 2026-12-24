@@ -1,4 +1,4 @@
-# static/ergopti_plus/linux/ergopti-hotstrings.service
+# apps/ergoptia/src/linux/ergopti-hotstrings.service
 #
 # THE systemd user unit for the daemon. Every packager installs this exact
 # content: install.sh, the .deb, the .rpm and the PKGBUILD each carried their

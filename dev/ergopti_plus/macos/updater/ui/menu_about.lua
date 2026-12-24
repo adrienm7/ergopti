@@ -150,6 +150,27 @@ local function channel_picker(owner, subscribed)
 	})
 end
 
+--- The « New versions » choice over the same interval owner.
+--- @param checks table|nil The menu session's automatic-check owner.
+--- @param stored_seconds number|nil A source run's snapped interval, without an owner.
+--- @return table row A provider row with its items.
+local function mode_picker(checks, stored_seconds)
+	local Schedule = require("updater.engine.schedule")
+	local function interval() return stored_seconds ~= nil and stored_seconds or checks.interval() end
+	return ManifestMenu.choice_row("about_update_mode_menu", require("settings.engine.keys").COMMAND.UPDATE_MODE, {
+		update_mode = function(choice)
+			if type(checks) ~= "table" then return false end
+			Logger.info(LOG, "User chose %s.", choice == 0 and "no update check" or "a notice of new versions")
+			return checks.set_interval(Schedule.interval_for_mode(choice, interval())) == true
+		end,
+	}, {
+		[require("settings.engine.keys").KEY.UPDATER_CHECK_INTERVAL_SECONDS] = function()
+			return Schedule.mode_choice(interval(), require("updater.engine.auto_check").load_config().timing)
+		end,
+		installed_build = function() return not is_local_source() end,
+	})
+end
+
 --- The check-frequency picker: one row per shared preset, ticked on the
 --- interval in force, whose click persists through the automatic-check owner.
 --- @param checks table|nil The menu session's automatic-check owner.
@@ -200,17 +221,30 @@ function M.build(ctx, actions)
 	-- (c3005e0b9) » for a source run. The identity is resolved once per Lua
 	-- state by the updater facade, so a rebuild reads no file.
 	local identity = Updater.build_identity()
-	local ver_display = VersionLabel.format(identity.kind, identity.version, identity.commit, i18n.get)
+	-- The release a check found is named on the same line.
+	local version_checks = type(ctx) == "table" and type(ctx.update_checks) == "table" and ctx.update_checks or nil
+	local found = version_checks and version_checks.latest() or nil
+	local ver_display = VersionLabel.with_pending(
+		VersionLabel.format(identity.kind, identity.version, identity.commit, i18n.get),
+		type(found) == "table" and found.tag or nil, i18n.get)
 
 	local menu_items = {}
 
-	-- Version header — always the first item, always disabled.
+	-- Version header — always the first item. A click opens the release notes,
+	-- as the Versions row does: the version names a build, and its notes are
+	-- what the user wants to read next (Circut-inspired).
 	--
 	-- `label`, not `title`. This array is what the `about_updates` list provider
 	-- returns, so the renderer reads it as provider DATA: a row keyed `title` has
 	-- no label, and the renderer drops it with one warning. This row was invisible
 	-- in the About submenu until 2026-08-07.
-	table.insert(menu_items, { label = ver_display, disabled = true })
+	table.insert(menu_items, {
+		label = ver_display,
+		action = function()
+			Logger.info(LOG, "User opened changelog from the version row (channel: %s).", channel)
+			show_changelog(channel, owner)
+		end,
+	})
 
 	local separator_rows = ManifestMenu.template_rows("about_version_separator")
 	if not separator_rows then return nil end
@@ -227,7 +261,7 @@ function M.build(ctx, actions)
 		local latest = type(checks) == "table" and checks.latest() or nil
 		-- "Check for updates" asks the Lua driver and answers in the shared
 		-- update-check window; a row that already names a release is the user's
-		-- consent to install it, so it goes straight to Sparkle.
+		-- consent to install it, so Sparkle installs it with no prompt of its own.
 		local check_action = function()
 				Logger.info(LOG, "User asked for an update check (channel: %s).", channel)
 				local on_change = type(ctx) == "table" and ctx.updateMenu or nil
@@ -255,7 +289,8 @@ function M.build(ctx, actions)
 					if current_channel ~= offered_channel or type(current_offer) ~= "table"
 						or current_offer.tag ~= offered_tag or current_offer.channel ~= offered_channel then return false end
 					Logger.info(LOG, "User triggered one-click update to %s (channel: %s).", offered_tag, offered_channel)
-					return UpdateLauncher.request_check(offered_channel) == true
+					-- The click is the decision: install, never a check that asks again.
+					return UpdateLauncher.request_install(offered_channel, offered_tag) == true
 				end)
 				return ok and accepted == true
 			end
@@ -278,6 +313,7 @@ function M.build(ctx, actions)
 			table.insert(menu_items, check_row)
 		end
 		if type(checks) == "table" then
+			table.insert(menu_items, mode_picker(checks))
 			table.insert(menu_items, frequency_picker(checks))
 		else
 			Logger.error(LOG, "No automatic update-check owner in the menu context — the frequency rows are left out.")
@@ -292,8 +328,17 @@ function M.build(ctx, actions)
 			[require("settings.engine.keys").COMMAND.ABOUT_SOURCE_CHECK] = function() return false end,
 		}, { ["about_source_release_ready"] = function() return not local_src end })
 		if source_row then table.insert(menu_items, source_row) end
+		table.insert(menu_items, mode_picker(nil, seconds))
 		table.insert(menu_items, frequency_picker(nil, seconds))
 	end
+
+	-- When the automatic check last ran, on every build: a local version runs none.
+	table.insert(menu_items, {
+		label = require("updater.engine.last_check").format(
+			version_checks and type(version_checks.check_record) == "function" and version_checks.check_record() or nil,
+			function(at) return os.date("*t", at) end, i18n.get),
+		disabled = true,
+	})
 
 	-- The updater block above is the manifest's `about_updates` list; the rows
 	-- below it are `command` declarations, set apart by `---` rows: Versions,

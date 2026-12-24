@@ -3,10 +3,10 @@
 --- ==============================================================================
 --- MODULE: Linux Menu « Anti-veille » Submenu
 --- DESCRIPTION:
---- Builds the rows of the « Anti-veille » submenu of Configuration: the
+--- Builds the rows of the « Anti-veille » submenu of Shortcuts: the
 --- presets list and the active preset's options list are shortcuts/engine/actions/auto_click.lua's
 --- row providers; this part renders them through the manifest's keep_awake_menu,
---- and the Configuration builder hangs them under its keep_awake group.
+--- and the Shortcuts builder hangs them under its keep_awake group.
 --- ==============================================================================
 
 local M = {}

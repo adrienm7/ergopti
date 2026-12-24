@@ -42,10 +42,10 @@ _ALSH_Shifted() {
 ; "kana") with the ledger Held (key name -> count) and the physical keys
 ; Physical, and return what went out, joined.
 _ALSH_Output(Family, Held, Physical) {
-	global _AHK_SendInput, _TapHoldKeyIsDown, _ALSH_Sent, _ALSH_Physical
+	global _AHK_SendBatch, _TapHoldKeyIsDown, _ALSH_Sent, _ALSH_Physical
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _TH_SyntheticUserHeldKeys
 	Saved := {
-		SendInput: _AHK_SendInput, KeyIsDown: _TapHoldKeyIsDown,
+		SendInput: _AHK_SendBatch, KeyIsDown: _TapHoldKeyIsDown,
 		Family: _TestSetAltGrFamily(Family == "kana", Family == "standard"),
 		Held: _TH_SyntheticHeldKeys, Pending: _TH_SyntheticReleasePendingKeys,
 		UserHeld: _TH_SyntheticUserHeldKeys
@@ -60,12 +60,12 @@ _ALSH_Output(Family, Held, Physical) {
 	_TH_SyntheticReleasePendingKeys := Map()
 	_TH_SyntheticUserHeldKeys := Map()
 	_TapHoldKeyIsDown := _ALSH_KeyIsDown
-	_AHK_SendInput := (Keys) => _ALSH_Sent.Push(Keys)
+	_AHK_SendBatch := (Keys) => _ALSH_Sent.Push(Keys)
 	try {
 		Entry := { Plain: _ALSH_Plain, Shifted: _ALSH_Shifted }
 		AltGrLayerEmit(AltGrLayerEntryCallable(Entry))
 	} finally {
-		_AHK_SendInput := Saved.SendInput
+		_AHK_SendBatch := Saved.SendInput
 		_TapHoldKeyIsDown := Saved.KeyIsDown
 		_TestRestoreAltGrFamily(Saved.Family)
 		_TH_SyntheticHeldKeys := Saved.Held

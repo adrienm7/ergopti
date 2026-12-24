@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/platform/input/dispatch/test_timer_scheduler.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/platform/input/dispatch/test_timer_scheduler.ahk
 
 ; ==============================================================================
 ; MODULE: TimerScheduler Adapter Unit Tests
@@ -72,6 +72,7 @@ _TSTest_AfterHandleFiredFalseInitially() {
 	Fired := false
 	H := TimerAfter(0.001, () => (Fired := true))
 	AssertFalse(H["Fired"], "handle.Fired must start false")
+	_TS_ResetRegistry()
 }
 Test("TimerScheduler — after(): handle.Fired is false before callback", _TSTest_AfterHandleFiredFalseInitially)
 
@@ -92,6 +93,7 @@ _TSTest_AfterActiveCountIncrements() {
 	TimerAfter(1, () => 0)
 	TimerAfter(2, () => 0)
 	AssertEqual(2, TimerActiveCount(), "two live handles must give count = 2")
+	_TS_ResetRegistry()
 }
 Test("TimerScheduler — after(): activeCount increments for each live handle", _TSTest_AfterActiveCountIncrements)
 
@@ -449,6 +451,7 @@ _TSTest_EveryHandleNotFiredAfterTick() {
 	AssertEqual(1, Count, "callback must have run once")
 	; Fired remains false for repeating timers (only cancel() sets it)
 	AssertFalse(H["Fired"], "repeating handle must not auto-set Fired after a tick")
+	_TS_ResetRegistry()
 }
 Test("TimerScheduler — every(): handle.Fired stays false across ticks", _TSTest_EveryHandleNotFiredAfterTick)
 
@@ -479,6 +482,7 @@ _TSTest_EveryExceptionIsolation() {
 		; If we reach here the wrapper did NOT swallow it — fail
 		AssertTrue(false, "repeating timer wrapper must isolate callback exceptions")
 	}
+	_TS_ResetRegistry()
 }
 Test("TimerScheduler — every(): callback exceptions are isolated", _TSTest_EveryExceptionIsolation)
 
@@ -512,6 +516,7 @@ _TSTest_ThrowingCallbackIsLoggedNotSwallowed() {
 		"a throwing repeating callback must be logged — the wrapper isolates it, and an isolated exception with no log is a silent dead timer")
 	AssertContains(Found, "ERROR",
 		"and logged at ERROR, so it reaches the dedicated errors sink a user is asked for when reporting a problem")
+	_TS_ResetRegistry()
 }
 Test("TimerScheduler: a throwing callback is logged at ERROR, not swallowed", _TSTest_ThrowingCallbackIsLoggedNotSwallowed)
 
@@ -544,7 +549,7 @@ _TSTest_NativeCallbackKeepsIdentity() {
 		AssertEqual(0, Calls, "cancellation retires the exact callback which was armed")
 		TimerSetCallback(Callback, -1)
 		Started := A_TickCount
-		while Calls == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < 500
+		while Calls == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(-1)
 		AssertEqual(1, Calls, "the same callback can be rearmed once after cancellation")
 		AssertThrows(() => TimerSetCallback(0, -1))

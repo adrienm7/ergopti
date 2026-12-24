@@ -144,7 +144,7 @@ _SRIL_DeferredHelperReturnsBeforeLogging() {
 ; assertion, even though the receipt boundary is protected from timer interrupts.
 _SRIL_NativeDeferredMutationProof() {
 	global _StaticDir
-	local windows_dir := _StaticDir . "\ergopti_plus\windows"
+	local windows_dir := _AppDir . "\windows"
 	local adapter_source := FileRead(windows_dir . "\core\process\adapters\shell_runner.ahk", "UTF-8")
 	local meta_source := FileRead(windows_dir . "\tests\meta\core\process\shell_runner\test_isolated_logger.ahk", "UTF-8")
 	local log_helper := _DriverExtractFunctionBody(&adapter_source, "_SR_LogError")
@@ -224,7 +224,7 @@ _SRIL_RunNativeProbe(Harness, Inline, Ownership) {
 	try {
 		AssertTrue(handle.start(), "the exact deferred-logger native child must start")
 		local started := A_TickCount
-		while !receipt.Calls && ((A_TickCount - started) & 0xFFFFFFFF) < 15000 {
+		while !receipt.Calls && ((A_TickCount - started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

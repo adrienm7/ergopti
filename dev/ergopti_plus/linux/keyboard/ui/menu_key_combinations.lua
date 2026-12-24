@@ -10,7 +10,54 @@ local Features = require("menu.engine.manifest_reader")
 local Codec = require("core.text.engine.toml_codec")
 local CombinationLabels = require("tap_hold.engine.combination_labels")
 local LabelValue = require("core.i18n.engine.label_value")
+local SettingEditors = require("keyboard.engine.setting_editors")
 local M = {}
+
+--- Whether the chord slot of the ordered pairs is declared on this build.
+--- @param pairs table The shortcuts.engine.key_combinations owner.
+--- @return boolean
+local function chords_declared(pairs)
+	local delay_entry=Features.find_entry_by_path(require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
+	local symmetry_entry=Features.find_entry_by_path(require("settings.engine.keys").KEY.MOD_COMBOS_SYMMETRIC)
+	return type(delay_entry)=="table" and delay_entry.type=="number"
+		and type(symmetry_entry)=="table" and symmetry_entry.type=="boolean"
+		and type(pairs.get_chord)=="function" and type(pairs.chord_settings)=="function"
+		and type(pairs.chord_pair)=="function"
+end
+
+--- Whether one ordered pair has a tap, a hold or a chord set: its row is ticked.
+--- @param pairs table The shortcuts.engine.key_combinations owner.
+--- @param pair string The ordered pair id.
+--- @param chord_declared boolean Whether the chord slot exists.
+--- @return boolean assigned
+--- @return string tap, string hold, string chord, string|nil chord_pair
+local function pair_slots(pairs,pair,chord_declared)
+	local tap,hold=pairs.get_action(pair),pairs.get_hold(pair)
+	local chord_pair=chord_declared and pairs.chord_pair(pair) or nil
+	local chord=chord_pair and pairs.get_chord(pair) or Shared.NONE
+	return tap~=Shared.NONE or hold~=Shared.NONE or chord~=Shared.NONE,tap,hold,chord,chord_pair
+end
+
+--- How many ordered pairs have a tap, a hold or a chord set: the ticked pair
+--- rows, counted in the « Combinaisons de touches (n) » title (maintainer,
+--- 2026-12-21).
+--- @param ctx table Daemon context with the tap-hold owner.
+--- @return integer
+function M.assigned_count(ctx)
+	local th=ctx.tap_holds
+	if type(th)~="table" then return 0 end
+	local pairs=require("shortcuts.engine.key_combinations")
+	local declared=chords_declared(pairs)
+	local keys,count=th.key_catalog(),0
+	for _,hand in ipairs({"left","right"}) do
+		for _,first in ipairs(KeyCatalog.of_hand(keys,hand)) do
+			for _,second in ipairs(keys) do
+				if first.id~=second.id and pair_slots(pairs,Shared.pair(first.id,second.id),declared) then count=count+1 end
+			end
+		end
+	end
+	return count
+end
 
 --- Builds the manifest's ordered-pair group, using a native context's UI ports.
 --- @param ctx table Daemon context with tap-hold and action owners.
@@ -24,13 +71,9 @@ function M.build(ctx,ui)
 	local Scope = require("keyboard.engine.keys.combinations_scope")
 	local t,renderer = ui.get,ui.manifest
 	if type(th)~="table" or type(actions)~="table" then return {} end
-	local keys,holds = th.key_catalog(),th.hold_options()
+	local keys,holds = KeyCatalog.combination_keys(th.key_catalog()),th.hold_options()
 	local delay_entry=Features.find_entry_by_path(require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
-	local symmetry_entry=Features.find_entry_by_path(require("settings.engine.keys").KEY.MOD_COMBOS_SYMMETRIC)
-	local chord_declared=type(delay_entry)=="table" and delay_entry.type=="number"
-		and type(symmetry_entry)=="table" and symmetry_entry.type=="boolean"
-		and type(pairs.get_chord)=="function" and type(pairs.chord_settings)=="function"
-		and type(pairs.chord_pair)=="function"
+	local chord_declared=chords_declared(pairs)
 	local function feedback(accepted)
 		if accepted~=true then SaveFailure.present(t, function(message) ui.error(message, t("common.error_title")) end) end
 		if accepted==true and type(ctx.on_menu_changed)=="function" then ctx.on_menu_changed() end
@@ -110,6 +153,17 @@ function M.build(ctx,ui)
 			return edit({{section=Shared.HOLD_SECTION,key=pair,value=value}},source)
 		end)
 	end
+	-- What opens a pair's chord; none for a pair with a key no chord takes.
+	local function chord_editor(pair,label,chord)
+		return pair and function() return pick(pair,label,chord,"combo") end or nil
+	end
+	-- Offers a pair's pickers to the window that shows it, as its rows open them.
+	local function offer_editors(first,second,editors)
+		if not editable then return end
+		for slot,open in next,editors do
+			SettingEditors.offer({family="pair",first=first,second=second,slot=slot},open)
+		end
+	end
 	-- The Windows layout (maintainer decision KCD-8 of 2026-11-21, shared in
 	-- tap_hold.engine.combination_labels): one submenu per first key, ticked
 	-- when any of its pairs is set, then one row per pair and its summary,
@@ -121,16 +175,17 @@ function M.build(ctx,ui)
 			for _,second in ipairs(keys) do
 				if first.id~=second.id then
 					local pair=Shared.pair(first.id,second.id)
-					local tap,hold=pairs.get_action(pair),pairs.get_hold(pair)
-					local chord_pair=chord_declared and pairs.chord_pair(pair) or nil
-					local chord=chord_pair and pairs.get_chord(pair) or Shared.NONE
+					local assigned,tap,hold,chord,chord_pair=pair_slots(pairs,pair,chord_declared)
 					-- « Échap + Tab », the key held first then the one struck, as the
 					-- Windows and macOS menus and the first-run wizard name a pair.
 					local label=ui.key_label(first).." + "..ui.key_label(second)
 					local tap_label=action_label(tap)
 					local chosen=hold_option(hold)
 					local hold_label=chosen and HoldOptions.label(chosen,t,"linux") or t("tap_hold.hold.none")
-					local assigned=tap~=Shared.NONE or hold~=Shared.NONE or chord~=Shared.NONE
+					local editors={tap=function() return pick(pair,label,tap) end,
+						hold=function() return pick_hold(pair,label,hold) end,
+						chord=chord_editor(chord_pair,label,chord)}
+					offer_editors(first.id,second.id,editors)
 					local sub=renderer.build("key_combination_pair_menu","KeyCombinations",nil,nil,{
 						commands={[require("settings.engine.keys").COMMAND.KEY_COMBINATION_CLEAR]=function()
 							local rows={{section=Shared.TAP_SECTION,key=pair,delete=true},{section=Shared.HOLD_SECTION,key=pair,delete=true}}
@@ -139,12 +194,12 @@ function M.build(ctx,ui)
 						end},state_getters={key_combination_pair_assigned=function() return assigned end}},
 						{["key_combination_slots"]=function() local slots={
 							{label=string.format(t("menu.shortcuts.key_combinations_hold_tap"),tap_label),disabled=not editable,
-								action=function() return pick(pair,label,tap) end},
-							{label=string.format(t("menu.shortcuts.key_combinations_hold_hold"),hold_label),disabled=not editable,action=function() return pick_hold(pair,label,hold) end},
+								action=editors.tap},
+							{label=string.format(t("menu.shortcuts.key_combinations_hold_hold"),hold_label),disabled=not editable,action=editors.hold},
 						}
 						if chord_pair then slots[#slots+1]={
 							label=string.format(t("menu.shortcuts.key_combinations_chord"),action_label(chord)),disabled=not editable,
-							action=function() return pick(chord_pair,label,chord,"combo") end}
+							action=editors.chord}
 						end
 						return slots
 					end})

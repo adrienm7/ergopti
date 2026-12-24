@@ -5,8 +5,6 @@
 		"tests": "Tests",
 		"field_report": "Run the field report (every test)",
 		"hs": [
-			"Hammerspoon console",
-			"-",
 			"— Bugs and suggestions —",
 			"Report a bug",
 			"Suggest a feature",
@@ -15,15 +13,18 @@
 			"Detailed log",
 			"Show a window for every error",
 			"-",
-			"Open logs folder",
 			"Open today's log file",
 			"Open today's errors file",
+			"Open logs folder",
 			"Export the logs (zip)",
 			"-",
 			"— Diagnostics —",
 			"System diagnostics",
 			"Run the field report (every test)",
-			"Tests"
+			"Tests",
+			"-",
+			"— Developer tools —",
+			"Ergoptia console"
 		],
 		"hs_tests": [
 			"— Network —",
@@ -39,7 +40,7 @@
 			"-",
 			"— System and third-party tools —",
 			"Test third-party tools (Shortcuts, Homebrew, timer)",
-			"Show what starts Ergopti at login",
+			"Show what starts Ergoptia at login",
 			"-",
 			"— Artificial intelligence —",
 			"Benchmark the AI runtimes"
@@ -53,9 +54,9 @@
 			"Detailed log",
 			"Show a window for every error",
 			"-",
-			"Open logs folder",
 			"Open today's log file",
 			"Open today's errors file",
+			"Open logs folder",
 			"Export the logs (zip)",
 			"-",
 			"— Diagnostics —",
@@ -72,7 +73,8 @@
 			"-",
 			"— Artificial intelligence —",
 			"Benchmark the AI runtimes — Only on a Mac with Apple silicon"
-		]
+		],
+		"developer_hs": ["-", "— Developer tools —", "Ergoptia console"]
 	},
 	"fr": {
 		"parent": "⚠ Débogage",
@@ -80,8 +82,6 @@
 		"tests": "Tests",
 		"field_report": "Lancer le field report (tous les tests)",
 		"hs": [
-			"Console Hammerspoon",
-			"-",
 			"— Bugs et suggestions —",
 			"Signaler un bug",
 			"Proposer une fonctionnalité",
@@ -90,15 +90,18 @@
 			"Journal détaillé",
 			"Afficher une fenêtre à chaque erreur",
 			"-",
-			"Ouvrir le dossier de logs",
 			"Ouvrir le fichier de log du jour",
 			"Ouvrir le fichier des erreurs du jour",
+			"Ouvrir le dossier de logs",
 			"Exporter les logs (zip)",
 			"-",
 			"— Diagnostic —",
 			"Diagnostic système",
 			"Lancer le field report (tous les tests)",
-			"Tests"
+			"Tests",
+			"-",
+			"— Outils développeur —",
+			"Console Ergoptia"
 		],
 		"hs_tests": [
 			"— Réseau —",
@@ -114,7 +117,7 @@
 			"-",
 			"— Système et outils tiers —",
 			"Tester les outils tiers (Raccourcis, Homebrew, minuterie)",
-			"Afficher ce qui lance Ergopti à l’ouverture de session",
+			"Afficher ce qui lance Ergoptia à l’ouverture de session",
 			"-",
 			"— Intelligence artificielle —",
 			"Comparer les moteurs IA"
@@ -128,9 +131,9 @@
 			"Journal détaillé",
 			"Afficher une fenêtre à chaque erreur",
 			"-",
-			"Ouvrir le dossier de logs",
 			"Ouvrir le fichier de log du jour",
 			"Ouvrir le fichier des erreurs du jour",
+			"Ouvrir le dossier de logs",
 			"Exporter les logs (zip)",
 			"-",
 			"— Diagnostic —",
@@ -147,6 +150,7 @@
 			"-",
 			"— Intelligence artificielle —",
 			"Comparer les moteurs IA — Seulement sur un Mac Apple silicon"
-		]
+		],
+		"developer_hs": ["-", "— Outils développeur —", "Console Ergoptia"]
 	}
 }

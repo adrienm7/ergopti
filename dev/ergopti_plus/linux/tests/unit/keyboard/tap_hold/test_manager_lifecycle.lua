@@ -12,6 +12,8 @@ package.loaded["tests.support.keyboard.engine.tap_hold_manager_fixture"] = nil
 local Fixture = require("tests.support.keyboard.engine.tap_hold_manager_fixture")
 local helpers, DEFAULTS, fake_hook, write, manager =
 	Fixture.helpers, Fixture.DEFAULTS, Fixture.fake_hook, Fixture.write, Fixture.manager
+-- What a user's own layer may add: the recommended one leaves CapsLock free.
+local CAPS_IS_BACKSPACE = '"CapsLock" = "backspace"'
 
 
 
@@ -104,7 +106,9 @@ os.remove(user_path)
 		local Manager, path
 		local ok, err = xpcall(function()
 			local hook, actions
-			Manager, hook, actions, path = manager(nil, { capture_copy_owner = function()
+			-- An ordinary Left Shift: the shipped one waits for a second tap.
+			local plain_shift = '[tap_hold.keys.left_shift]\ntap_action_2 = ""\nhold_after_taps_1 = ""\n'
+			Manager, hook, actions, path = manager(plain_shift, { capture_copy_owner = function()
 				local selected = field
 				return { current = function() return selected == field end }
 			end })
@@ -740,7 +744,7 @@ helpers.describe("tap-hold manager: the daemon's action executor", function()
 		local block = src:sub(start, (src:find("\n\t})", start, true) or #src))
 		local reset = block:match("on_text_injected%s*=%s*function%b()(.-)\n\t\tend,")
 		helpers.assert_true(reset ~= nil, "the daemon must hand the manager on_text_injected")
-		helpers.assert_true(reset:find("engine:reset(false)", 1, true) ~= nil and reset:find("_undoable = nil", 1, true) ~= nil,
+		helpers.assert_true(reset:find("engine:reset(false", 1, true) ~= nil and reset:find("_undoable = nil", 1, true) ~= nil,
 			"it must drop the hotstring buffer and the undoable expansion")
 	end)
 
@@ -1087,7 +1091,7 @@ helpers.describe("native OneShot Manager route", function()
 		local text = '[tap_hold]\nenabled = true\ninherit_defaults = false\n'
 			.. '[tap_hold.keys.space]\nhold_layer = "nav"\n'
 			.. '[tap_hold.keys.caps_lock]\ntap_action = "paste"\n'
-		Fixture.with_manager_session({ tap_hold_text = text, action_names = { "paste", "one_shot_shift" }, nav_fixture = true }, function(s)
+		Fixture.with_manager_session({ tap_hold_text = text, action_names = { "paste", "one_shot_shift" }, nav_fixture = true, nav_bindings = CAPS_IS_BACKSPACE }, function(s)
 			s.edge("a", 58, 1, 1000)
 			s.edge("a", 57, 1, 1010); s.pump_at(2000)
 			helpers.assert_true(s.engine.layer_depth > 0, "the layer must be active")
@@ -1231,7 +1235,7 @@ helpers.describe("native OneShot Manager route", function()
 			local text = '[tap_hold]\nenabled = true\ninherit_defaults = false\n'
 				.. '[tap_hold.keys.space]\nhold_layer = "nav"\n'
 				.. '[tap_hold.keys.caps_lock]\ntap_action = "paste"\n'
-			Fixture.with_manager_session({ tap_hold_text = text, action_names = { "paste", "one_shot_shift" }, nav_fixture = true }, function(s)
+			Fixture.with_manager_session({ tap_hold_text = text, action_names = { "paste", "one_shot_shift" }, nav_fixture = true, nav_bindings = CAPS_IS_BACKSPACE }, function(s)
 				local last = first == "a" and "b" or "a"
 				s.edge("a", 57, 1, 1000); s.pump_at(2000); s.edge("a", 58, 1, 2010)
 				s.edge("a", 57, 0, 2020); s.edge("b", 58, 1, 2030)
@@ -1246,7 +1250,7 @@ helpers.describe("native OneShot Manager route", function()
 		local text = '[tap_hold]\nenabled = true\ninherit_defaults = false\n'
 			.. '[tap_hold.keys.space]\nhold_layer = "nav"\n'
 			.. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\nhold_modifier = "ctrl"\n'
-		Fixture.with_manager_session({ tap_hold_text = text, action_names = { "one_shot_shift" }, nav_fixture = true }, function(s)
+		Fixture.with_manager_session({ tap_hold_text = text, action_names = { "one_shot_shift" }, nav_fixture = true, nav_bindings = CAPS_IS_BACKSPACE }, function(s)
 			s.edge("a", 57, 1, 1000); s.pump_at(2000); s.edge("a", 58, 1, 2010)
 			s.edge("a", 57, 0, 2020); s.edge("b", 58, 1, 2030)
 			s.edge("a", 58, 0, 2040); s.edge("b", 58, 0, 2050)
@@ -1793,7 +1797,7 @@ helpers.describe('independent reverse order review', function()
   for _, first in ipairs({'a', 'b'}) do
   helpers.it('selects layer for new source while another holds configured Ctrl: '..first,function()
     local text='[tap_hold]\nenabled = true\ninherit_defaults = false\n[tap_hold.keys.left_alt]\nhold_layer = "nav"\n[tap_hold.keys.caps_lock]\ntap_action = "enter"\nhold_modifier = "ctrl"\n'
-    Fixture.with_manager_session({tap_hold_text=text,action_names={'one_shot_shift'},nav_fixture=true},function(s)
+    Fixture.with_manager_session({tap_hold_text=text,action_names={'one_shot_shift'},nav_fixture=true, nav_bindings = CAPS_IS_BACKSPACE},function(s)
       s.edge('a',58,1,1000); s.pump_at(2000)
       s.edge('b',56,1,2010); s.pump_at(3000); helpers.assert_true(s.engine.layer_depth > 0, 'B LAlt has active navigation')
       s.edge('b',58,1,3010)

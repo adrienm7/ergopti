@@ -56,10 +56,14 @@ end
 local function stage_install(driver, root)
 	local lib = root .. "/lib/ergopti"
 	local installed = lib .. "/linux"
-	run("mkdir -p " .. q(installed .. "/static/layouts") .. " " .. q(lib .. "/_shared"))
+	-- The registry sits at its manifest path below the installed driver, as the
+	-- packages and install.sh carry it.
+	local registry = require("core.text.engine.repo_paths").ids["layouts.registry"]
+	local registry_parent = installed .. "/" .. registry:match("^(.*)/[^/]+$")
+	run("mkdir -p " .. q(registry_parent) .. " " .. q(lib .. "/_shared"))
 	run("cp -r " .. q(driver .. "/.") .. " " .. q(installed .. "/"))
 	run("cp -r " .. q(driver .. "/../_shared/.") .. " " .. q(lib .. "/_shared/"))
-	run("cp -r " .. q(driver .. "/../../layouts/registry") .. " " .. q(installed .. "/static/layouts/"))
+	run("cp -r " .. q(driver .. "/" .. require("core.text.engine.repo_root").from_tree(registry)) .. " " .. q(registry_parent .. "/"))
 	local stamp = assert(io.open(lib .. "/_shared/build_stamp.txt", "w"))
 	stamp:write("commit=0000000000000000000000000000000000e2e000\n")
 	stamp:close()

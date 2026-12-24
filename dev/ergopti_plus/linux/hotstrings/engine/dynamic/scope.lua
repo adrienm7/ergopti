@@ -21,6 +21,7 @@ local Shell = require("core.process.adapters.shell_runner")
 local Logger = require("core.logger.engine.shim")
 local NativePath = require("core.fs.engine.native_path")
 local ConfigKeys = require("settings.engine.keys")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.dynamic.scope"
 local PROGRAMMABLE_PATH = ConfigKeys.KEY.HOTSTRINGS_DYNAMIC_USER_CODE
@@ -101,7 +102,7 @@ function M.new(options)
 			local _, committed = Config.reload()
 			if committed ~= true then return false end
 			local directory = NativePath.dirname(options.path)
-			return Shell.run("mkdir -p " .. Shell.quote(directory) .. " 2>/dev/null") == true
+			return Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(directory) .. " 2>/dev/null") == true
 		end,
 		restore = function(snapshot)
 			if snapshot.programmable and Dynamic.user_code_scope_current(snapshot.programmable) ~= true then return false end

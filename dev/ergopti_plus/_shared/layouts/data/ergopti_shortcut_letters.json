@@ -1,5 +1,5 @@
 {
-	"_comment": "The letter each accented key of an emulated Ergopti layout sends under every modifier combination but its typing layers (base, Shift, AltGr, Shift+AltGr), while [shortcuts.<id>] letter is unset: Ctrl+é is Ctrl+C. Read by the Windows and Linux emulations. The four accented letters are the Command level of the Ergopti .keylayout files (static/layouts/registry/ergopti*), so macOS types the same chords natively; tools/test/test-ergopti-shortcut-letters.cjs keeps them equal. The key typing ★ sends s (maintainer decisions of 2026-11-21 and 2026-12-14), where the Ergopti+ .keylayout's Command level keeps j.",
+	"_comment": "The letter each accented key of an emulated Ergopti layout sends under every modifier combination but its typing layers (base, Shift, AltGr, Shift+AltGr), while [shortcuts.<id>] letter is unset: Ctrl+é is Ctrl+C. Read by the Windows and Linux emulations. The four accented letters are the Command level of the Ergopti .keylayout files (packages/layout/layouts/catalog/common/ergopti*), so macOS types the same chords natively; tools/test/test-ergopti-shortcut-letters.cjs keeps them equal. The key typing ★ sends s (maintainer decisions of 2026-11-21 and 2026-12-14), where the Ergopti+ .keylayout's Command level keeps j.",
 	"letters": {
 		"e_grave": "z",
 		"e_circ": "x",

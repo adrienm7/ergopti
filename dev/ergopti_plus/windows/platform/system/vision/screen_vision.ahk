@@ -4,7 +4,7 @@
 ; MODULE: Screen Vision Service (Windows)
 ; DESCRIPTION:
 ; The Windows implementation of the screen vision service
-; (docs/design/screen-vision.md): capture a window or a region, find library
+; ({ergoptia.docs}/design/screen-vision.md): capture a window or a region, find library
 ; images in it, read its text with Windows.Media.Ocr, find text targets among
 ; the words, and import an image of any format Windows decodes. The work runs
 ; in one long-lived PowerShell worker (vendor/ergopti_screen_vision_worker.ps1)
@@ -167,7 +167,7 @@ ScreenVisionStop() {
 	ScreenVisionOwner.handle := 0
 	ScreenVisionOwner.ready := 0
 	; The queue holds every capture of the session; without this it stayed on disk
-	; for good (issue #112: 16 GB under %LOCALAPPDATA%\Ergopti). The worker may
+	; for good (issue #112: 16 GB under %LOCALAPPDATA%\<app folder>). The worker may
 	; still hold a file for a moment, so a refusal is not fatal: the next start
 	; sweeps the folder of every process that is gone.
 	if Queue != ""

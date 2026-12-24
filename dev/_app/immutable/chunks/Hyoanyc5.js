@@ -1,0 +1,1 @@
+import{H as e,Ot as t,W as n,k as r,n as i,p as a,t as o}from"./CghdLerU.js";var s=new Set([`$$slots`,`$$events`,`$$legacy`,`svg`,`label`,`width`]),c=n(`<div></div>`);function l(n,l){let u=o(l,`svg`,3,``),d=o(l,`width`,3,``),f=i(l,s);var p=c();a(p,()=>({class:`keyviz-root ${d()??``}`,role:`img`,"aria-label":l.label,...f})),r(p,u,!0),t(p),e(n,p)}export{l as t};

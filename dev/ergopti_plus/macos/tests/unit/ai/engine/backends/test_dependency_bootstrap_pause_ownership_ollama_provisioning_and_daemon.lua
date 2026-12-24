@@ -281,7 +281,7 @@ helpers.describe("Native official Ollama bootstrap receipt join", function()
 				prepare = function(path, environment, budget)
 					fixture.native_source, fixture.native_environment, fixture.native_budget = path, environment, budget
 					return {
-						executable = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus",
+						executable = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia",
 						arguments = { "--managed-pty-worker", "1800000" },
 						bind_input = function(task) fixture.native_bound = task; return true end,
 						mark_start_attempted = function() fixture.native_marked = true; return true end,
@@ -301,11 +301,11 @@ helpers.describe("Native official Ollama bootstrap receipt join", function()
 	helpers.it("emits the exact existing official source and private argv equivalents without Python", function()
 		with_native_fixture({}, function(fixture)
 			helpers.assert_true(fixture.checker.check_and_install_deps())
-			helpers.assert_eq(fixture.native_source, "/repo/static/ergopti_plus/macos/ai/engine/ensure-ollama-deps.sh")
+			helpers.assert_eq(fixture.native_source, "/repo/apps/ergoptia/src/macos/ai/engine/ensure-ollama-deps.sh")
 			local environment = {}
 			for _, pair in ipairs(fixture.native_environment) do environment[pair[1]] = pair[2] end
 			helpers.assert_eq(#fixture.native_environment, 6)
-			helpers.assert_eq(environment.PROJECT_ROOT, "/repo/static/ergopti_plus/macos")
+			helpers.assert_eq(environment.PROJECT_ROOT, "/repo/apps/ergoptia/src/macos")
 			helpers.assert_eq(environment.ERGOPTI_NATIVE_ARCH, "arm64")
 			helpers.assert_eq(environment.ERGOPTI_BOOTSTRAP_OLLAMA_RESOLVED_BIN, "/fixture/ollama")
 			helpers.assert_eq(environment.ERGOPTI_BOOTSTRAP_OLLAMA_INSTALL_DIR, "")

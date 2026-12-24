@@ -321,6 +321,8 @@ class _G4B_Fixture {
 		this.FreeBytes := 1000
 		this.FreeReads := 0
 		this.Refusals := Map()
+		; The typed managed-network receipt a refused step's entry carries
+		this.NetworkReceipts := Map()
 		this.Files := _G4B_Files(this)
 		this.Runtime := _G4B_Runtime(this)
 	}
@@ -433,6 +435,8 @@ class _G4B_Files {
 		if F.Refusals.Has(Action) {
 			Receipt := Map("ok", false, "phase", "refused", "ticket", Receipt["ticket"],
 				"failure_evidence", F.Refusals[Action])
+			if F.NetworkReceipts.Has(Action)
+				Receipt["network_receipt"] := F.NetworkReceipts[Action]
 			F.Flow.LastReceipt := Receipt
 			Done.Call(Map("exit", 1, "exit_observed", true, "output_observed", true))
 			return true
@@ -718,31 +722,83 @@ for _G4B_DiskOutput in ["pulling manifest`nError: write C:\models\blobs\sha256-a
 	Test("managed bootstrap: a pull that fills the disk names the disk " . A_Index . " (ollama-pull-disk-full)",
 		_G4B_PullDiskFullNamesTheDisk.Bind(_G4B_DiskOutput))
 
-; The menu pull of an installed runtime shows the same words.
-_G4B_MenuPullFailKey(Output) {
+; Maintainer report 2026-12-18: a first-model pull on an offline PC logged an
+; ERROR although nothing had failed; it names the missing network at INFO.
+_G4B_PULL_OFFLINE_OUTPUT := 'pulling manifest`nError: pull model manifest: Get "https://registry.ollama.ai/v2/library/qwen3/manifests/0.6b": dial tcp: lookup registry.ollama.ai: no such host`n'
+_G4B_PullOfflineIsCalm() {
+	global _LLM_Deps_FailureMessage, _G4B_PULL_OFFLINE_OUTPUT
+	SavedMessage := _LLM_Deps_FailureMessage
+	F := _G4B_Fixture()
+	Lines := []
+	try {
+		F.Model := "qwen3:0.6b"
+		F.PullScript := [[1, _G4B_PULL_OFFLINE_OUTPUT], [0, ""]]
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		F.Start()
+		F.Runtime.PublishReady()
+		LoggerClearTestSink()
+		AssertEqual(1, F.Pulls, "a missing network is not pulled again")
+		AssertEqual(1, F.FailedCalls)
+		AssertEqual(StrReplace(t("ollama.pull_error.offline"), "%s", F.Model), _LLM_Deps_FailureMessage,
+			"the failure names the missing network and the model")
+		_G4B_AssertLoggedAt(Lines, "Managed bootstrap failed at model_pull_dns", "INFO")
+		_G4B_AssertLoggedAt(Lines, "Deps failure: ", "INFO")
+	} finally {
+		LoggerClearTestSink()
+		F.Close()
+		_LLM_Deps_FailureMessage := SavedMessage
+	}
+}
+
+; Every log line naming Needle has Level, and at least one names it.
+_G4B_AssertLoggedAt(Lines, Needle, Level) {
+	Found := false
+	for Line in Lines {
+		if !InStr(Line, Needle)
+			continue
+		Found := true
+		AssertTrue(InStr(Line, "[" . Level . "]") > 0, "logged at " . Level . ": " . Line)
+	}
+	AssertTrue(Found, "the log names " . Needle)
+}
+Test("managed bootstrap: an offline pull names the network calmly (ollama-pull-offline)", _G4B_PullOfflineIsCalm)
+
+; The menu pull of an installed runtime shows the same words, at the same level.
+_G4B_MenuPullFailKey(Output, &Level := "") {
 	F := _G4B_Fixture()
 	Keys := []
+	Levels := []
 	try {
 		F.Start()
 		F.Runtime.PublishReady()
 		AssertTrue(F.Flow.Ready)
 		F.Flow.DefineProp("_MenuPullFail",
-			{Call: (Self, Operation, Key := "ollama.runtime_repair_failed") => (Keys.Push(Key), false)})
+			{Call: (Self, Operation, Key := "ollama.runtime_repair_failed", FailLevel := "error")
+				=> (Keys.Push(Key), Levels.Push(FailLevel), false)})
 		F.Model := "qwen3:0.6b"
 		F.PullScript := [[1, Output]]
 		F.Flow.PullModel(F.Model, (*) => 0)
 		AssertEqual(1, Keys.Length, "the menu pull fails once")
+		Level := Levels[1]
 		return Keys[1]
 	} finally F.Close()
 }
 _G4B_MenuPullDiskFull() {
 	AssertEqual("ollama.pull_error.disk_full",
-		_G4B_MenuPullFailKey("pulling manifest`nError: write /models/blobs/sha256-a-partial: no space left on device`n"))
+		_G4B_MenuPullFailKey("pulling manifest`nError: write /models/blobs/sha256-a-partial: no space left on device`n", &Level))
+	AssertEqual("error", Level, "a full disk stays an error")
 	AssertEqual("ollama.runtime_repair_failed",
 		_G4B_MenuPullFailKey("pulling manifest`nError: pull model manifest: read: connection reset by peer`n"),
 		"another pull class keeps the generic failure")
 }
 Test("managed bootstrap: a menu pull that fills the disk names the disk (ollama-pull-disk-full)", _G4B_MenuPullDiskFull)
+
+_G4B_MenuPullOffline() {
+	global _G4B_PULL_OFFLINE_OUTPUT
+	AssertEqual("ollama.pull_error.offline", _G4B_MenuPullFailKey(_G4B_PULL_OFFLINE_OUTPUT, &Level))
+	AssertEqual("info", Level, "a missing network is logged at INFO")
+}
+Test("managed bootstrap: an offline menu pull names the network calmly (ollama-pull-offline)", _G4B_MenuPullOffline)
 
 _G4B_MenuDigestRetry(Script, ExpectedPulls, ExpectedPublished) {
 	F := _G4B_Fixture()
@@ -820,7 +876,7 @@ _G4B_RealCaptureHoldsStderr() {
 			"[Console]::Error.WriteLine('Error: digest mismatch, file must be downloaded again'); exit 7"],
 		OnDone, , , LLM_OLLAMA_PULL_CAPTURE_BYTES, true, true)
 	AssertTrue(Task.start(), "the real child must start")
-	Deadline := A_TickCount + 20000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while !Done && A_TickCount < Deadline
 		Sleep(20)
 	AssertTrue(Done, "the real child must finish")
@@ -1451,7 +1507,7 @@ _G4LG_Case(Mode) {
 		; Let that independent native reference finish before testing collection.
 		Critical("Off")
 		Started := A_TickCount
-		while Counter.Deleted == 0 && TickElapsed64(Started) < 1000
+		while Counter.Deleted == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		_TestPrint("# MANAGED_BOOTSTRAP_GRAPH mode=" . Mode . " owner_deleted=" . Counter.Deleted)
 		AssertEqual(1, Counter.Deleted, "no terminal production observer may retain the canceled bootstrap")

@@ -1,4 +1,4 @@
--- static/ergopti_plus/macos/tests/unit/menu/ui/wrap/test_preferences_round_trip.lua
+-- apps/ergoptia/src/macos/tests/unit/menu/ui/wrap/test_preferences_round_trip.lua
 
 --- Actual-file Wrap publication and typed-source preservation regressions.
 local helpers = require("tests.helpers")

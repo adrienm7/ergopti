@@ -9,3 +9,6 @@ french_autocorrection = ["majuscules", "typographie"]
 
 [script]
 locale = "fr"
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

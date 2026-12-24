@@ -42,15 +42,27 @@
 --- 6. A key whose hold is a modifier taken at key-down, pressed alone, still
 ---    taps up to lone_tap_max_ms (tap_holds.lone_modifier_tap_max_ms, shared
 ---    rule in tap_hold.lone_tap); 0 keeps the strict threshold.
+--- 7. A key with a tap-dance slot (the action of several taps, or a hold
+---    after some taps) is decided by the shared machine (dance_keys.lua),
+---    in front of everything above (section 3/). Its term is the key's
+---    threshold; a typing key types its tap when another key is struck under
+---    it, any other key takes its hold. A key without a slot never reaches
+---    that code: one nil test on the hot path.
 --- ==============================================================================
 
 local EvdevCodes = require("platform.input.evdev_codes")
 local OneShotShift = require("tap_hold.engine.one_shot_shift_core")
 local LoneTap = require("tap_hold.engine.lone_tap")
 local OneShotTimeout = require("tap_hold.engine.one_shot_timeout")
+local DanceKeys = require("tap_hold.engine.dance_keys")
+local KeyTable = require("tap_hold.engine.key_table")
 local InputEvent = require("platform.input.event")
 
 local M = {}
+local DANCE_OPS
+-- Nothing but an evdev code may leave the engine or be looked up in a table of
+-- them: a key set apart on one keyboard has a code of its own (key_table.lua).
+local native = KeyTable.native
 -- Only the installed wrapper supplies the hook-backed port. Pure engine users
 -- have no native authority and can leave it unset.
 local roll_origin_ports = setmetatable({}, { __mode = "k" })
@@ -95,7 +107,7 @@ local function capture_roll_origin(self, code, at_ms, receipt)
 		source_owner = receipt.source_owner } or nil
 	local ports = roll_origin_ports[self]
 	if not ports then return { code = code, at_ms = at_ms, receipt = source } end
-	local ok, token = pcall(ports.capture, code, at_ms)
+	local ok, token = pcall(ports.capture, native(code), at_ms)
 	if not ok or type(token) ~= "table" then return nil end
 	local pending = roll_origins[self] or {}
 	roll_origins[self] = pending
@@ -120,15 +132,10 @@ local UP, DOWN, REPEAT = 0, 1, 2
 M.KEY_CODES = {
 	escape = 1, tab = 15, caps_lock = 58, left_shift = 42, left_ctrl = 29,
 	win = 125, left_alt = 56, space = 57, alt_gr = 100, right_ctrl = 97,
-	right_shift = 54, enter = 28, backspace = 14, delete = 111,
+	right_shift = 54, enter = 28, backspace = 14, delete = 111, context_menu = 127,
 }
 
--- evdev codes of the holdable modifiers.
-M.MODIFIER_CODES = { ctrl = 29, shift = 42, alt = 56, alt_gr = 100, win = 125 }
-
--- The keys whose plain "ctrl" / "shift" hold is their own side (the right
--- Ctrl holds RCtrl, the right Shift holds RShift), as on Windows.
-local OWN_SIDE_MODIFIER_CODES = { right_ctrl = { ctrl = 97 }, right_shift = { shift = 54 } }
+M.MODIFIER_CODES = KeyTable.MODIFIER_CODES
 
 local KEY_LEFTSHIFT = 42
 -- Every usual modifier key, left and right.
@@ -138,70 +145,14 @@ local KEY_LEFTCTRL, KEY_LEFTALT = 29, 56
 -- Ctrl+Backspace), as the Windows hotkeys without a wildcard are. CapsLock
 -- and the modifier keys stay tap-holds, so LShift and CapsLock held together
 -- are Ctrl+Shift.
-local NATIVE_UNDER_MODIFIER = { [1] = true, [14] = true, [15] = true, [28] = true, [57] = true, [111] = true }
+local NATIVE_UNDER_MODIFIER = { [1] = true, [14] = true, [15] = true, [28] = true, [57] = true, [111] = true, [127] = true }
 
--- What a key with a tap and no hold does while it is down, as its Windows
--- tap-only hotkey does (windows/tap_hold/engine/<key>.ahk). Most fire the tap
--- at key-down and at each repeat (see fire_instant). These keys, and these
--- taps, wait for a quick release instead and hold meanwhile what the Windows
--- hotkey holds:
---   - LShift, LCtrl, RShift and AltGr stay the modifier they are, a ~ hotkey
---     that taps on a quick release (lshift_lctrl.ahk, rshift.ahk, altgr.ahk),
---     and so does RCtrl with a Tab tap (rctrl.ahk 7.2); `own` holds the key
---     itself, and a lone Right Alt, a plain Alt on some layouts, is masked
---     before its release (mask_lone_release);
---   - an alt_tab_monitor tap holds Alt for the switcher (tab.ahk 8.1,
---     lalt.ahk 4.3), from key-down as every hold is; LAlt's Tab with no hold
---     layer is no such rule: lalt.ahk 4.2 needs a hold layer, so it is the
---     generic tap-only block 4.9, a Tab at key-down and at each repeat;
---   - RCtrl's one-shot Shift holds Shift for a long press only once its
---     threshold has passed, as rctrl.ahk 7.3 presses it when its KeyWait
---     times out: a key typed sooner is typed unshifted (`hold_past_threshold`,
---     pressed by M:tick);
---   - LAlt's one-shot Shift is armed at key-down and holds Shift until the
---     key comes up (lalt.ahk 4.1): `tap_at_down`. Its hotkey has no *
---     wildcard, so under a held modifier LAlt stays Alt (`native_under_
---     modifier`), and it does nothing at all while RCtrl, CapsLock, LShift or
---     LCtrl is physically down (`skip_while_down`);
---   - the alt_tab_monitor taps and RCtrl's Tab tap wait for their release with
---     the key's own threshold (KS_WaitReleased(.., TapHoldDuration) in
---     tab.ahk 8.1, lalt.ahk 4.3, rctrl.ahk 7.2), never the lone tap window
---     the other held modifiers get (`strict_tap`).
-local NO_HOLD_BY_KEY = {
-	left_shift = { own = true }, left_ctrl = { own = true }, right_shift = { own = true },
-	alt_gr = { own = true },
-}
-local NO_HOLD_BY_TAP = {
-	tab = { alt_tab_monitor = { mods = { KEY_LEFTALT }, strict_tap = true } },
-	left_alt = {
-		alt_tab_monitor = { mods = { KEY_LEFTALT }, strict_tap = true },
-		one_shot_shift = {
-			mods = { KEY_LEFTSHIFT }, tap_at_down = true, native_under_modifier = true,
-			skip_while_down = { EvdevCodes.KEY_RIGHTCTRL, EvdevCodes.KEY_CAPSLOCK, KEY_LEFTSHIFT, KEY_LEFTCTRL },
-		},
-	},
-	right_ctrl = { tab = { own = true, strict_tap = true }, one_shot_shift = { mods = { KEY_LEFTSHIFT }, hold_past_threshold = true } },
-}
--- The keys that must be up when a key goes down for its tap to fire, by key.
--- LCtrl taps only with CapsLock and LAlt up (lshift_lctrl.ahk 3.1, in its
--- tap-only and its hold variants), so CapsLock+LCtrl or LAlt+LCtrl let go
--- quickly runs no tap. Physical keys, whatever the layout makes of them.
-local TAP_NEEDS_UP = { left_ctrl = { EvdevCodes.KEY_CAPSLOCK, KEY_LEFTALT } }
--- LAlt tapping Backspace with the layer on hold taps only with CapsLock up at
--- its release (lalt.ahk 4.5), against a Backspace on a quick LAlt+CapsLock.
-local LAYER_BACKSPACE_TAP_NEEDS_UP_AT_RELEASE = { left_alt = { EvdevCodes.KEY_CAPSLOCK } }
 local KEY_BACKSPACE, KEY_DELETE, KEY_RIGHT, KEY_TAB = 14, 111, 106, 15
 
 -- Tap actions that are a single key. They are dispatched through the hook
 -- like the key itself, so an Enter tapped on CapsLock ends a hotstring as a
 -- real Enter does, and an armed one-shot Shift treats them as that key.
 M.KEY_TAPS = { enter = 28, tab = 15, backspace = 14, escape = 1, delete = 111, space = 57, caps_lock = 58 }
-
--- The keys the layer swallows while another key holds it, by key, with the tap
--- and the hold that make them so: LAlt tapping Backspace with the layer on hold
--- (nav_layer.ahk, "Fix when LAlt triggers the layer"). Passed through, it was
--- an Alt under every chord of the layer (J gave Ctrl+Alt+Left).
-local SWALLOWED_ON_LAYER = { left_alt = { tap = "backspace", layer = "nav" } }
 
 
 
@@ -259,7 +210,8 @@ function M.new(opts)
 		tap_min_ms = assert(tonumber(options.tap_min_ms), "tap_min_ms is required"),
 		lone_tap_max_ms = LoneTap.validate(options.lone_tap_max_ms),
 		one_shot_timeout_ms = OneShotTimeout.validate(options.one_shot_timeout_ms),
-		tap_blocked = options.tap_blocked,
+		tap_blocked = options.tap_blocked, release_partners = options.release_partners or {},
+		partners_live = options.partners_live or function() return true end,
 		key_text = options.key_text,
 		plan_text = options.plan_text,
 		one_shot_result = options.one_shot_result,
@@ -295,96 +247,29 @@ function M.new(opts)
 	for _, key_id in ipairs(type(options.roll_keys) == "table" and options.roll_keys or {}) do
 		roll_keys[key_id] = true
 	end
-	for key_id, config in pairs(type(options.keys) == "table" and options.keys or {}) do
-		local code = M.KEY_CODES[key_id]
-		if code and type(config) == "table" and config.enabled ~= false then
-			local mods = {}
-			local left_forced = {}
-			if type(config.hold_left_modifiers) == "string" then
-				for part in config.hold_left_modifiers:gmatch("[^+]+") do left_forced[part] = true end
-			end
-			if type(config.hold_modifier) == "string" and config.hold_modifier ~= "" then
-				-- The loader hands over canonical ids only: anything else here is a
-				-- bug upstream, never a hold to drop without a word.
-				for part in config.hold_modifier:gmatch("[^+]+") do
-					local modifier_code = M.MODIFIER_CODES[part]
-					-- The right Ctrl and right Shift keys hold their own side, as on
-					-- Windows (_TapHoldOwnSideModifier), unless the file spelled the
-					-- modifier with a left alias (lctrl, lshift).
-					local own_side = OWN_SIDE_MODIFIER_CODES[key_id]
-					if own_side and own_side[part] and not left_forced[part] then
-						modifier_code = own_side[part]
-					end
-					if not modifier_code then
-						error(string.format("tap-hold key '%s': '%s' is not a canonical hold modifier",
-							tostring(key_id), config.hold_modifier), 2)
-					end
-					mods[#mods + 1] = modifier_code
-				end
-			end
-			local layer = type(config.hold_layer) == "string" and config.hold_layer ~= "" and config.hold_layer or nil
-			local tap = type(config.tap_action) == "string" and config.tap_action or ""
-			local swallowed = SWALLOWED_ON_LAYER[key_id]
-			local swallowed_on_layer = swallowed ~= nil and tap == swallowed.tap and layer == swallowed.layer
-			if tap == "one_shot_shift" then
-				for _, name in ipairs({ "key_text", "plan_text", "one_shot_result" }) do
-					if type(options[name]) ~= "function" then
-						error("a one-shot Shift needs " .. name .. ": what a key types is the layout's to say", 2)
-					end
-				end
-			end
-			-- A native tap and no hold is the key itself: left alone, so it keeps
-			-- its autorepeat and its press is not delayed to its release.
-			local no_hold = #mods == 0 and not layer
-			if tap == "" and no_hold then goto continue end
-			-- A tap and no hold follows the key's Windows hotkey (NO_HOLD_BY_KEY).
-			local rule = no_hold and ((NO_HOLD_BY_TAP[key_id] or {})[tap] or NO_HOLD_BY_KEY[key_id]) or nil
-			if rule then
-				mods = rule.own and { code } or rule.mods or {}
-				layer = rule.layer
-			end
-			self.by_code[code] = {
-				id = key_id,
-				tap = tap,
-				mods = layer and {} or mods,
-				layer = layer,
-				swallowed_on_layer = swallowed_on_layer,
-				-- The file's own hold modifier, whatever a layer or a rule makes of mods.
-				holds_modifier = type(config.hold_modifier) == "string" and config.hold_modifier ~= "",
-				-- A tap and no hold with no rule: nothing to wait for (see fire_instant).
-				instant = no_hold and not rule,
-				tap_at_down = rule and rule.tap_at_down or false,
-				native_under_modifier = rule and rule.native_under_modifier or false,
-				hold_past_threshold = rule and rule.hold_past_threshold or false,
-				-- A typing key that is itself on a tap and has a hold (see 5.).
-				roll = roll_keys[key_id] == true and not no_hold
-					and (tap == "" or M.KEY_TAPS[tap] == code),
-				skip_while_down = rule and rule.skip_while_down or nil,
-				tap_needs_up = TAP_NEEDS_UP[key_id],
-				tap_needs_up_at_release = (tap == "backspace" and layer)
-					and LAYER_BACKSPACE_TAP_NEEDS_UP_AT_RELEASE[key_id] or nil,
-				threshold_ms = math.floor((tonumber(config.time_activation_seconds) or 0) * 1000 + 0.5),
-			}
-			-- A modifier hold taken at key-down, on a key outside the typing keys:
-			-- pressed alone, its tap may last up to lone_tap_max_ms (see 6.).
-			local entry = self.by_code[code]
-			-- A one-shot Shift is no such tap: armed by a long press, it would shift
-			-- the next letter of a Shift the user held and let go unused.
-			-- Every typing key is left out, as on macOS and Windows, whatever its tap.
-			entry.lone_modifier = #entry.mods > 0 and not entry.layer and not roll_keys[key_id]
-				and not entry.hold_past_threshold and not entry.tap_at_down and not entry.instant
-				and not (rule and rule.strict_tap) and tap ~= "one_shot_shift"
-		end
-		::continue::
-	end
+	self.ops = DANCE_OPS
+	KeyTable.build(self, options, roll_keys)
+	self.dances = DanceKeys.build(self, options, roll_keys)
 	return setmetatable(self, { __index = M })
+end
+
+--- The code this engine knows a key by: its evdev code, or its own when the
+--- keyboard it is struck on sets it apart.
+--- @param code integer evdev code, or a code this method returned.
+--- @param source string|nil The device it comes from.
+--- @return integer
+function M:key_code(code, source)
+	return KeyTable.code(self, code, source)
 end
 
 --- Whether a key is handled by this engine.
 --- @param code integer
+--- @param source string|nil The keyboard it is on; nil for any keyboard but
+---   those that set the key apart.
 --- @return boolean
-function M:handles(code)
-	return self.by_code[code] ~= nil
+function M:handles(code, source)
+	if self.keyboards then code = self:key_code(code, source) end
+	return self.by_code[code] ~= nil or (self.dances ~= nil and self.dances[code] ~= nil)
 end
 
 
@@ -513,6 +398,7 @@ local function pass(self, code, value)
 	local observation = pass_observations[self]
 	if observation and observation.code == code and observation.value == value then observation.forwarded = true end
 	if value == REPEAT then return nil end
+	code = native(code)
 	if MODIFIER_KEYS[code] then self.modifiers_down[code] = value == DOWN or nil end
 	self.passed_down[code] = value == DOWN or nil
 	if self.key_refs[code] then local row = custody(self, code, value, true); return row and { row } or {} end
@@ -889,10 +775,23 @@ local function type_chords(self, out, chords)
 	for index = #lifted, 1, -1 do out[#out + 1] = { code = lifted[index], value = DOWN, handoff = "restored" } end
 end
 
+--- What a tap-hold key that is down does: its keyboard's own configuration when
+--- it is held on one that sets it apart, else the general one.
+--- @param code integer evdev code
+--- @return table|nil config
+local function down_config(self, code)
+	if self.keyboards then
+		for held in pairs(self.held) do
+			if held ~= code and native(held) == code then return self.by_code[held] end
+		end
+	end
+	return self.by_code[code]
+end
+
 --- Whether RCtrl, configured to tap the one-shot Shift, is physically down.
 --- @return boolean
 local function rctrl_one_shot_down(self)
-	local rctrl_config = self.by_code[EvdevCodes.KEY_RIGHTCTRL]
+	local rctrl_config = down_config(self, EvdevCodes.KEY_RIGHTCTRL)
 	return self.physical_down[EvdevCodes.KEY_RIGHTCTRL] == true
 		and rctrl_config ~= nil and rctrl_config.tap == "one_shot_shift"
 end
@@ -912,7 +811,7 @@ local function lalt_backspace_chords(self)
 	local down = self.physical_down
 	local lctrl, rctrl = down[KEY_LEFTCTRL], down[EvdevCodes.KEY_RIGHTCTRL]
 	local shift = down[KEY_LEFTSHIFT] or down[EvdevCodes.KEY_RIGHTSHIFT]
-	local rctrl_config = self.by_code[EvdevCodes.KEY_RIGHTCTRL]
+	local rctrl_config = down_config(self, EvdevCodes.KEY_RIGHTCTRL)
 	-- RCtrl tapping the one-shot Shift is a Shift, never a Ctrl, to this logic.
 	local rctrl_one_shot = rctrl_config ~= nil and rctrl_config.tap == "one_shot_shift"
 	local rctrl_ctrl = rctrl and not rctrl_one_shot
@@ -935,7 +834,7 @@ end
 local function rctrl_backspace_chords(self)
 	local down = self.physical_down
 	if down[KEY_LEFTSHIFT] then return { { ctrl = false, key = KEY_DELETE } } end
-	local lalt_config = self.by_code[KEY_LEFTALT]
+	local lalt_config = down_config(self, KEY_LEFTALT)
 	if down[KEY_LEFTALT] and lalt_config ~= nil and lalt_config.tap == "one_shot_shift" then
 		return { { ctrl = false, key = KEY_RIGHT }, { ctrl = false, key = KEY_BACKSPACE } }
 	end
@@ -990,7 +889,7 @@ local function fire_instant(self, out, config, now_ms)
 	-- An unarmed action leaves the key's own press.
 	local typed = tap == "" and M.KEY_CODES[config.id] or M.KEY_TAPS[tap]
 	if typed then return out, type_key_tap(self, out, config, typed, now_ms) end
-	return out, tap, "tap_hold__" .. config.id
+	return out, tap, config.binding
 end
 
 --- Runs one event through the engine and appends what comes out, the event
@@ -1010,7 +909,7 @@ local function replay(self, out, code, value, now_ms, origin)
 	if not ok then error(events, 0) end
 	local rows = {}
 	if events == nil then
-		rows[1] = { code = code, value = value, physical = true }
+		rows[1] = { code = native(code), value = value, physical = true }
 	else
 		for _, event in ipairs(events) do rows[#rows + 1] = event end
 	end
@@ -1051,7 +950,7 @@ local function resolve_roll_body(self, code, decision, now_ms, released)
 		-- A click or the wheel during the press made it something else than typing.
 		if not state.cancelled then
 			local roll_tap = effective_tap(self, config)
-			tap = type_key_tap(self, out, config, roll_tap == "" and code or M.KEY_TAPS[roll_tap], now_ms)
+			tap = type_key_tap(self, out, config, roll_tap == "" and native(code) or M.KEY_TAPS[roll_tap], now_ms)
 		end
 	end
 	local journal = { { rows = out, tap = tap, binding = binding, origin = state.origin and state.origin.token } }
@@ -1232,7 +1131,7 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 			if self.layer_depth > 0 then
 				cancel_taps(self, nil)
 				if config.swallowed_on_layer then return swallow_until_release(self, code, now_ms) end
-				local spec = self.nav_layer[code]
+				local spec = self.nav_layer[native(code)]
 				if spec then return press_layer_key(self, code, spec) end
 				self.native_keys[code] = true
 				return pass(self, code, value)
@@ -1246,7 +1145,7 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 				self.instant_down[code] = true
 				return fire_instant(self, out, config, now_ms)
 			end
-			local native_under_modifier = NATIVE_UNDER_MODIFIER[code] or config.native_under_modifier
+			local native_under_modifier = NATIVE_UNDER_MODIFIER[native(code)] or config.native_under_modifier
 			if native_under_modifier and modifier_held(self) then
 				cancel_taps(self, nil)
 				self.native_keys[code] = true
@@ -1274,7 +1173,7 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 				self.undecided = code
 				return out
 			end
-			local state = { down_at = now_ms, cancelled = false, emitted = {} }
+			local state = { down_at = now_ms, cancelled = false, emitted = {}, tap_blocked = DanceKeys.under_partner(self, code) }
 			for _, needed_up in ipairs(config.tap_needs_up or {}) do
 				if self.physical_down[needed_up] then state.tap_blocked = true end
 			end
@@ -1323,11 +1222,11 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 			return out, nil
 		end
 		-- The native key (as if nothing were configured on a tap) or a key tap.
-		local typed = tap == "" and code or M.KEY_TAPS[tap]
+		local typed = tap == "" and native(code) or M.KEY_TAPS[tap]
 		if typed then
 			return out, type_key_tap(self, out, config, typed, now_ms)
 		end
-		return out, tap, "tap_hold__" .. config.id
+		return out, tap, config.binding
 	end
 
 	-- A key the one-shot Shift replaced by its result: its repeats and its
@@ -1335,7 +1234,7 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 	if self.one_shot_swallowed[code] then
 		if value == UP then
 			self.one_shot_swallowed[code] = nil
-			if input_arms[self] and input_arms[self].code == code then input_arms[self] = nil end
+			if input_arms[self] and input_arms[self].code == native(code) then input_arms[self] = nil end
 		end
 		return out
 	end
@@ -1344,28 +1243,32 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 	if value == DOWN then cancel_taps(self, nil) end
 
 	if self.layer_depth > 0 and value == DOWN then
-		local spec = self.nav_layer[code]
+		local spec = self.nav_layer[native(code)]
 		if spec then return press_layer_key(self, code, spec) end
 	end
+
+	-- From here on the key types itself: what goes out, and what the layout is
+	-- asked, is its evdev code, on whichever keyboard it was struck.
+	local typed_code = native(code)
 
 	-- A sticky modifier arm wraps the next key that is not a modifier.
 	local sticky_wrapped = self.sticky_keys[code]
 	if sticky_wrapped and value == UP then
 		self.sticky_keys[code] = nil
-		release(self, out, code)
+		release(self, out, typed_code)
 		for index = #sticky_wrapped, 1, -1 do release(self, out, sticky_wrapped[index]) end
 		return out
 	end
 	if sticky_wrapped and value == REPEAT then
-		hold_row(self, out, code, REPEAT)
+		hold_row(self, out, typed_code, REPEAT)
 		return out
 	end
 	if value == DOWN and not sticky_wrapped and not self.one_shot_keys[code] then
-		local sticky = take_sticky(self, code, now_ms)
+		local sticky = take_sticky(self, typed_code, now_ms)
 		if sticky then
 			self.sticky_keys[code] = sticky
 			for _, mod in ipairs(sticky) do press(self, out, mod) end
-			press(self, out, code)
+			press(self, out, typed_code)
 			return out
 		end
 	end
@@ -1374,27 +1277,27 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 	local wrapped = self.one_shot_keys[code]
 	if wrapped and value == UP then
 		self.one_shot_keys[code] = nil
-		release(self, out, code)
+		release(self, out, typed_code)
 		if wrapped == "shift" then release(self, out, KEY_LEFTSHIFT) end
-		if input_arms[self] and input_arms[self].code == code then input_arms[self] = nil end
+		if input_arms[self] and input_arms[self].code == typed_code then input_arms[self] = nil end
 		return out
 	end
 	-- The repeat belongs to the engine that pressed the key, whichever way the
 	-- one-shot was armed: a physical tap sets only the deadline, no input arm,
 	-- and its repeat used to fall through as a physical row the broker refuses.
 	if wrapped and value == REPEAT then
-		hold_row(self, out, code, REPEAT)
+		hold_row(self, out, typed_code, REPEAT)
 		return out
 	end
 	if value == DOWN and not wrapped then
 		-- A key struck while a wrapped one is still down goes down after its
 		-- Shift is up, and is this engine's to release, like the wrapped key.
-		local rolled = not MODIFIER_KEYS[code] and spend_one_shot_shift(self, out)
-		local verdict, text = take_one_shot(self, code, now_ms)
+		local rolled = not MODIFIER_KEYS[typed_code] and spend_one_shot_shift(self, out)
+		local verdict, text = take_one_shot(self, typed_code, now_ms)
 		if verdict == "shift" then
 			self.one_shot_keys[code] = "shift"
 			press(self, out, KEY_LEFTSHIFT)
-			press(self, out, code)
+			press(self, out, typed_code)
 			return out
 		elseif verdict == "text" then
 			self.one_shot_swallowed[code] = true
@@ -1402,7 +1305,7 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 		end
 		if rolled then
 			self.one_shot_keys[code] = "rolled"
-			press(self, out, code)
+			press(self, out, typed_code)
 			return out
 		end
 	end
@@ -1475,8 +1378,8 @@ function M:process(code, value, now_ms, receipt)
 				if not remaining then native_groups[code] = nil; self.native_keys[code] = nil end
 				local rows = pass(self, code, value)
 				if remaining then
-					self.passed_down[code] = true
-					if MODIFIER_KEYS[code] then self.modifiers_down[code] = true end
+					self.passed_down[native(code)] = true
+					if MODIFIER_KEYS[native(code)] then self.modifiers_down[native(code)] = true end
 				end
 				return rows
 			end
@@ -1512,7 +1415,7 @@ function M:process(code, value, now_ms, receipt)
 			-- older source's held tap-hold state.
 			local config = self.by_code[code]
 			-- A swallowed key never takes the layer's binding (see process).
-			local layer_spec = self.layer_depth > 0 and not (config and config.swallowed_on_layer) and self.nav_layer[code]
+			local layer_spec = self.layer_depth > 0 and not (config and config.swallowed_on_layer) and self.nav_layer[native(code)]
 			if layer_spec and not layer_group then
 				cancel_taps(self, nil)
 				local rows = press_layer_key(self, code, layer_spec)
@@ -1625,10 +1528,52 @@ function M:process(code, value, now_ms, receipt)
 	return out, tap, binding, journal
 end
 
+-- =========================================
+-- =========================================
+-- ======= 3/ Tap dance ===================
+-- =========================================
+-- =========================================
+
+-- What dance_keys.lua runs its decisions with.
+DANCE_OPS = {
+	KEY_CODES = M.KEY_CODES, KEY_TAPS = M.KEY_TAPS, MODIFIER_CODES = M.MODIFIER_CODES,
+	MODIFIER_KEYS = MODIFIER_KEYS, TAP_NEEDS_UP = KeyTable.TAP_NEEDS_UP, NATIVE_UNDER_MODIFIER = NATIVE_UNDER_MODIFIER,
+	native = native, modifier_codes = KeyTable.modifier_codes, press = press, release = release, cancel_taps = cancel_taps,
+	type_key_tap = type_key_tap, mask_lone_release = mask_lone_release, arm_one_shot = arm_one_shot,
+	reset_repeat_off_layer = reset_repeat_off_layer, modifier_held = modifier_held,
+}
+
+-- The engine's own process, which a dance key bypasses.
+local tap_hold_process = M.process
+
+--- Each event goes through the tap dance first, then the engine's own process,
+--- under the code its keyboard gives the key when one is set apart. An engine
+--- with no such keyboard asks nothing more than that.
+--- A key without a slot, with no dance under way, costs one nil test.
+function M:process(code, value, now_ms, receipt)
+	if self.keyboards then code = self:key_code(code, type(receipt) == "table" and receipt.source or nil) end
+	local dances = self.dances
+	if dances == nil then return tap_hold_process(self, code, value, now_ms, receipt) end
+	local dance = dances[code]
+	if dance and DanceKeys.takes(self, dance, value) then return DanceKeys.key(self, dance, value, now_ms, receipt) end
+	if value ~= DOWN or not self.dance_active then return tap_hold_process(self, code, value, now_ms, receipt) end
+	local out = {}
+	DanceKeys.interrupt(self, out, now_ms)
+	if #out == 0 then return tap_hold_process(self, code, value, now_ms, receipt) end
+	local rows, tap, binding, journal = tap_hold_process(self, code, value, now_ms, receipt)
+	-- The other key's own decision, after the dance's.
+	if rows == nil then out[#out + 1] = { code = native(code), value = value, physical = true }
+	else for _, row in ipairs(rows) do out[#out + 1] = row end end
+	return out, tap, binding, journal
+end
+
 --- A click, its release or a wheel turn: it makes every held tap-hold key a
 --- chord.
 function M:activity()
 	cancel_taps(self, nil, true)
+	-- A click under a dance key interrupts it as a key would: the next tick
+	-- runs what it decides.
+	if self.dance_active then self.dance_interrupted = true end
 end
 
 --- Whether the engine needs the mouse: the held navigation layer binds a wheel
@@ -1714,15 +1659,16 @@ end
 ---   replayed key runs, with its own canonical `binding`.
 function M:tick(now_ms)
 	local out = {}
+	DanceKeys.tick(self, out, now_ms)
 	local pending = self.undecided
 	if pending and now_ms - self.held[pending].down_at > self.by_code[pending].threshold_ms then
 		local events, tap, binding, journal = resolve_roll(self, pending, "hold", now_ms)
 		if roll_origin_ports[self] and journal then return { { roll_journal = journal } } end
 		for _, event in ipairs(events) do
-			event.owner = pending
+			event.owner = native(pending)
 			out[#out + 1] = event
 		end
-		if tap ~= nil then out[#out + 1] = { tap = tap, binding = binding, owner = pending } end
+		if tap ~= nil then out[#out + 1] = { tap = tap, binding = binding, owner = native(pending) } end
 	end
 	for code, primary in pairs(self.held) do
 		local group = source_holds[self] and source_holds[self][code]
@@ -1736,7 +1682,7 @@ function M:tick(now_ms)
 					press(self, out, mod)
 					state.emitted[#state.emitted + 1] = mod
 				end
-				for index = first, #out do out[index].owner = code end
+				for index = first, #out do out[index].owner = native(code) end
 			end
 		end
 	end
@@ -1746,6 +1692,7 @@ end
 --- Releases everything this engine holds down and forgets its state.
 --- @return table events Key-ups, in the reverse of the order they went down.
 function M:release_all()
+	DanceKeys.forget(self)
 	native_sources[self] = nil
 	instant_sources[self] = nil
 	layer_sources[self] = nil
@@ -1777,11 +1724,11 @@ end
 --- Pure first-press eligibility before acquiring any standalone hold. Navigation,
 --- existing owners and native-under-modifier/instant precedence are unchanged.
 function M:combination_first_available(code)
-	if self.layer_depth > 0 or self.undecided or next(self.held) or self.held[code] or self.native_keys[code] or self.instant_down[code]
+	if self.dance_active or self.layer_depth > 0 or self.undecided or next(self.held) or self.held[code] or self.native_keys[code] or self.instant_down[code]
 		or self.layer_keys[code] or self.one_shot_until or self.sticky then return false end
 	local config = self.by_code[code]
 	if config then
-		if config.instant or config.tap_at_down or (NATIVE_UNDER_MODIFIER[code] or config.native_under_modifier) and modifier_held(self) then return false end
+		if config.instant or config.tap_at_down or (NATIVE_UNDER_MODIFIER[native(code)] or config.native_under_modifier) and modifier_held(self) then return false end
 		for _, blocker in ipairs(config.skip_while_down or {}) do if self.physical_down[blocker] then return false end end
 	end
 	return true
@@ -1802,7 +1749,18 @@ function M:combination_release(state)
 	state.emitted, state.layer = {}, false
 	return out
 end
+--- Tells the tap dance under way that a pair took the key struck: that press
+--- never reaches process(), and the dance would type its tap after the pair.
+--- @param now_ms number
+--- @return table rows The dance's decisions, which leave before the pair's.
+function M:combination_interrupt(now_ms)
+	local out = {}
+	DanceKeys.interrupt(self, out, now_ms)
+	return out
+end
 function M:combination_lift(code)
+	local lent, dance_frame = DanceKeys.lift(self, code)
+	if dance_frame then return lent, dance_frame end
 	local first = self.held[code]
 	if not first or first.undecided then return {}, nil end
 	first.cancelled = true
@@ -1814,6 +1772,7 @@ function M:combination_lift(code)
 	return out, frame
 end
 function M:combination_restore(frame)
+	if frame and frame.dance then return DanceKeys.restore(self, frame) end
 	local out = {}
 	if not frame or self.held[frame.code] ~= frame.first then return out end
 	for _, code in ipairs(frame.emitted) do press(self, out, code) end

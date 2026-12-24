@@ -147,8 +147,9 @@ function M.with_session(options, body)
 		is_interceptable_key_device = function() return true end,
 		is_interceptable_event_mask = require("tests.support.evdev_capabilities_fixture").policy,
 		physical_sources = function(devices)
+			local ids = {}; for id, path in pairs(paths) do ids[path] = id end
 			local result = {}; for _, path in ipairs(devices) do result[#result + 1] = {
-				path = path, sysfs = "/controlled/source", name = "controlled", physical = s.virtual ~= true } end
+				path = path, keyboard = options.keyboards and options.keyboards[ids[path]] or nil, sysfs = "/controlled/source", name = "controlled", physical = s.virtual ~= true } end
 			return result
 		end,
 	}
@@ -294,7 +295,7 @@ function M.with_manager_session(options, body)
 		assert(os.execute("mkdir '" .. folder:gsub("'", "'\\''") .. "'"))
 		local source_path, tap_path = folder .. "/config.toml", folder .. "/tap_hold.toml"
 		s.tap_path = tap_path
-		if options.nav_fixture then require("tests.support.nav_layer_fixture").write(folder) end
+		if options.nav_fixture then require("tests.support.nav_layer_fixture").write(folder, options.nav_bindings) end
 		local function write(path, text)
 			local file = assert(io.open(path, "w")); assert(file:write(text)); assert(file:close())
 		end
@@ -316,7 +317,7 @@ function M.with_manager_session(options, body)
 			Layout._set_table_for_test({ a = { keycode = 30, level = 1, mods = {} }, A = { keycode = 30, level = 2, mods = { "shift" } } })
 			manager = options.cached_manager or h.load_module("tap_hold.engine.manager")
 			s.actions = {}
-			assert(manager.init({ keyboard_hook = s.hook, capture_copy_owner = options.capture_copy_owner,
+			assert(manager.init({ keyboard_hook = s.hook, capture_copy_owner = options.capture_copy_owner, copies_once = options.copies_once,
 				execute_action = function(action, binding)
 					s.actions[#s.actions + 1] = { action, binding }
 					if options.on_generic_action then return options.on_generic_action(s, action, binding) end

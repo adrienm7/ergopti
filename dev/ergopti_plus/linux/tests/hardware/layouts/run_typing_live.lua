@@ -118,7 +118,10 @@ local function await(start)
 	return result or { false, "timeout" }
 end
 
-local CONFIG_PATH = SCRATCH .. "/config/ergopti/config.toml"
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+local CONFIG_PATH = SCRATCH .. "/config/" .. APP_FOLDER .. "/config.toml"
 
 --- Writes config.toml from [section] -> { key = value } tables.
 local function write_config(document)
@@ -558,7 +561,7 @@ end
 --- Bépo installed in the user tree: monnaie then cédille types ₢ at once.
 local function bepo_compose()
 	local Registry = require("layouts.engine.registry.registry")
-	local registry_dir = "../../layouts/registry/"
+	local registry_dir = require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 	local index = require("core.text.engine.json").decode(read(registry_dir .. "index.json"))
 	local bepo
 	for _, entry in ipairs(index.layouts) do if entry.id == "bepo" then bepo = entry end end

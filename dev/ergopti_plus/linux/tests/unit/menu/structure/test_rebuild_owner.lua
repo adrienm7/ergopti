@@ -330,16 +330,22 @@ local function compile(text, environment)
 	return assert(load(text, "actual-menu-wiring", "t", environment))
 end
 
+--- Main's own require, without the login-startup helper the tray section starts.
+local function require_without_helper(name)
+	if name == "onboarding.ui.menu_start_at_login" then return { watch = function() end } end
+	return require(name)
+end
+
 helpers.describe("menu rebuild: actual Main and tray boundaries", function()
-	helpers.it("publishes the initial Main menu, coalesces callbacks and pumps after physical input", function()
+	helpers.it("publishes the initial Main menu once, on the first turn after physical input, and coalesces callbacks", function()
 		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "rb"))
 		local source = file:read("*a"); file:close()
 		local order, menus, stopped, checkpoints = {}, {}, false, 0
 		local environment = setmetatable({
-			privacy_owners = { watch = { pump = function() end }, startup_checkpoint = function()
+			require = require_without_helper,
+			privacy_owners = { watch = { pump = function() end, take_caret_move = function() return false end }, startup_checkpoint = function()
 				checkpoints = checkpoints + 1
-				helpers.assert_eq(#menus, 1, "checkpoint follows acknowledged initial publication")
-				helpers.assert_eq(table.concat(order, ","), "build", "checkpoint precedes input pumping")
+				helpers.assert_eq(table.concat(order, ","), "", "nothing is drawn before the keyboard is captured")
 				return true
 			end },
 			shutdown = { is_requested = function() return stopped end, request = function() error("unexpected shutdown") end },
@@ -362,25 +368,31 @@ helpers.describe("menu rebuild: actual Main and tray boundaries", function()
 		local start = assert(source:find("privacy_owners.menu_rebuild = (function(", 1, true))
 		local ending = assert(source:find("\n\t\telse\n", start, true))
 		compile(source:sub(start, ending - 1), environment)()
-		helpers.assert_eq(#menus, 1, "startup must publish before the loop")
-		helpers.assert_eq(checkpoints, 1, "Main retains its post-publication shutdown checkpoint")
-		local previous = menus[1][1].fn
-		environment.rebuild_tray_menu(); environment.rebuild_tray_menu()
-		helpers.assert_eq(#menus, 1); helpers.assert_eq(previous(), false)
+		helpers.assert_eq(#menus, 0, "a menu drawn before the capture is drawn again after it")
+		helpers.assert_eq(checkpoints, 1, "Main retains its shutdown checkpoint after the tray")
 		local idle = assert(source:find("\n\tevent_loop.run({", ending, true))
 		local idle_end = assert(source:find("\n\t-- 8.14)", idle, true))
-		compile(source:sub(idle, idle_end - 1), environment)()
-		helpers.assert_eq(table.concat(order, ","), "build,keyboard,build")
+		local turn = source:sub(idle, idle_end - 1)
+		compile(turn, environment)()
+		helpers.assert_eq(table.concat(order, ","), "keyboard,build", "the loop's first turn publishes it, after the keys")
+		helpers.assert_eq(#menus, 1)
+		local previous = menus[1][1].fn
+		helpers.assert_eq(previous(), "current")
+		environment.rebuild_tray_menu(); environment.rebuild_tray_menu()
+		helpers.assert_eq(#menus, 1); helpers.assert_eq(previous(), false)
+		compile(turn, environment)()
+		helpers.assert_eq(table.concat(order, ","), "keyboard,build,keyboard,build")
 		helpers.assert_eq(#menus, 2); helpers.assert_eq(previous(), false)
 		helpers.assert_eq(menus[2][1].fn(), "current")
 		stopped = true; helpers.assert_eq(menus[2][1].fn(), false)
 	end)
 
-	helpers.it("(menu-startup-checkpoint) refuses continuation after shutdown during initial publication", function()
+	helpers.it("(menu-startup-checkpoint) refuses continuation after shutdown while the tray starts, and revokes a menu published into one", function()
 		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "rb"))
 		local source = assert(file:read("*a")); assert(file:close())
 		local order, menus, requested, retired = {}, {}, false, 0
 		local environment = setmetatable({
+			require = require_without_helper,
 			continued = false,
 			privacy_owners = { finish_startup = function()
 				retired = retired + 1; order[#order + 1] = "retire"
@@ -398,16 +410,25 @@ helpers.describe("menu rebuild: actual Main and tray boundaries", function()
 			_build_menu_ctx = function() return { paused = false } end,
 			Logger = { error = function() error("unexpected publication error") end }, LOG = "test",
 		}, { __index = _G })
+		-- The tray's own start is where a shutdown can now arrive before the menu.
+		local request = "\n\t\trebuild_tray_menu()\n"
 		local checkpoint = assert(source:find("privacy_owners.startup_checkpoint = function()", 1, true))
 		local checkpoint_end = assert(source:find("\n\tif not privacy_owners.startup_checkpoint()", checkpoint, true))
 		compile(source:sub(checkpoint, checkpoint_end - 1), environment)()
 		local start = assert(source:find("privacy_owners.menu_rebuild = (function(", 1, true))
 		local ending = assert(source:find("\n\t\telse\n", start, true))
-		compile(source:sub(start, ending - 1) .. "\ncontinued = true\n", environment)()
-		helpers.assert_eq(#menus, 1, "native publication reached the shutdown boundary")
+		local section = source:sub(start, ending - 1)
+		local at = assert(section:find(request, 1, true))
+		environment.interrupt = function() requested = true end
+		compile(section:sub(1, at + #request - 1) .. "interrupt()\n" .. section:sub(at + #request)
+			.. "\ncontinued = true\n", environment)()
+		helpers.assert_eq(#menus, 0, "no menu is drawn for a start that is ending")
 		helpers.assert_eq(retired, 1, "the actual Main checkpoint retires startup on refusal")
-		helpers.assert_eq(table.concat(order, ","), "build,publish,retire")
+		helpers.assert_eq(table.concat(order, ","), "retire")
 		helpers.assert_eq(environment.continued, false, "refusal returns before the continuation sentinel")
+		requested = false
+		environment.privacy_owners.menu_rebuild.pump()
+		helpers.assert_eq(table.concat(order, ","), "retire,build,publish")
 		helpers.assert_eq(menus[1][1].fn(), false, "shutdown revokes the published callback")
 	end)
 

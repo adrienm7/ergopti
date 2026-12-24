@@ -101,7 +101,7 @@ helpers.describe("Hammerspoon --only selects modules before require", function()
 
 	helpers.it("maps an absolute test path to one module", function()
 		assert_exact_module_target(
-			"/checkout/static/ergopti_plus/macos/tests/unit/test_target.lua"
+			"/checkout/apps/ergoptia/src/macos/tests/unit/test_target.lua"
 		)
 	end)
 
@@ -256,6 +256,7 @@ helpers.describe("Hammerspoon --only selects modules before require", function()
 			string = string,
 			tostring = tostring,
 			print = function() end,
+			drop_test_modules = function() calls[#calls + 1] = "drop" end,
 			ModuleIsolation = { purge = function() calls[#calls + 1] = "purge" end },
 			require = function(name)
 				helpers.assert_eq(name, "tests.unit.recorded_load_failure")
@@ -280,7 +281,7 @@ helpers.describe("Hammerspoon --only selects modules before require", function()
 		helpers.assert_eq(result.failures[1].module, "tests.unit.recorded_load_failure")
 		helpers.assert_eq(result.failures[1].err, tostring(sentinel))
 		helpers.assert_true(rawequal(measured_error, sentinel), "the actual protected helper must retain error identity")
-		helpers.assert_eq(calls, { "purge", "measure", "require" })
+		helpers.assert_eq(calls, { "drop", "purge", "measure", "require" })
 		helpers.assert_eq(captures, 1)
 		helpers.assert_eq(printed, 0, "the isolated helper must not emit a failed outer timing row")
 		helpers.assert_eq(#rows, 1)
@@ -338,5 +339,7 @@ end)
 require("tests.lua.core.runner_timing_contract").run(helpers)
 
 require("tests.lua.core.runner_home_contract").run(helpers)
+
+require("tests.lua.core.scratch_path_contract").run(helpers)
 
 require("tests.lua.core.runner_replay_contract").run(helpers, "macos")

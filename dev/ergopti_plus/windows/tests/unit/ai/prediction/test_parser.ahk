@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/prediction/test_parser.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_parser.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Parser Tests (AHK)

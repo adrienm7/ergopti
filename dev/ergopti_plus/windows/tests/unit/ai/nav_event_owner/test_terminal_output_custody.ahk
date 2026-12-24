@@ -1349,7 +1349,7 @@ _LNTOC_SendInputVector(Mode) {
 			return Calls == 1 ? 1 : Calls == 2 ? 0 : Count
 		return Count
 	}
-	Consumer.PacketEmitter := LLM_NavEventOwner_TerminalOutputSendInputEmitter(OriginalHandle, Send)
+	Consumer.PacketEmitter := LLM_NavEventOwner_TerminalOutputPacketEmitter(OriginalHandle, Send)
 	if Mode == "ack-refusal"
 		State.AckStatus := 4
 	else if Mode == "ack-throw"
@@ -1418,8 +1418,8 @@ _LNTOC_SendInputVector(Mode) {
 _LNTOC_SendInputSelectionCase() {
 	State := _LNTOC_PacketState()
 	Consumer := TerminalOutputPacketConsumer(901, "none", State.Port)
-	AssertThrows(LLM_NavEventOwner_TerminalOutputSendInputEmitter.Bind(Consumer.Handle, 0))
-	AssertThrows(LLM_NavEventOwner_TerminalOutputSendInputEmitter.Bind(Consumer.Handle, "native"))
+	AssertThrows(LLM_NavEventOwner_TerminalOutputPacketEmitter.Bind(Consumer.Handle, 0))
+	AssertThrows(LLM_NavEventOwner_TerminalOutputPacketEmitter.Bind(Consumer.Handle, "native"))
 	AssertFalse(Consumer.Service())
 	AssertEqual(0, State.Begins), AssertEqual(0, State.Serializes), AssertEqual(0, State.Acks.Length)
 	AssertTrue(Consumer.Cancel()), AssertEqual(1, State.Cancels)
@@ -1429,7 +1429,7 @@ _LNTOC_SendInputNaturalCase(Family, Axis, Origin, Up, Repeat, Index) {
 	State := _LNTOC_SharedNaturalState(Family, Axis, Origin, Up, Repeat, Index)
 	Calls := 0
 	Consumer := TerminalOutputPacketConsumer(901, "none", State.Port, (*) => 0)
-	Consumer.PacketEmitter := LLM_NavEventOwner_TerminalOutputSendInputEmitter(Consumer.Handle, (*) => Calls += 1)
+	Consumer.PacketEmitter := LLM_NavEventOwner_TerminalOutputPacketEmitter(Consumer.Handle, (*) => Calls += 1)
 	AssertEqual(0, Consumer.Handle["unit_count"])
 	AssertTrue(Consumer.Service())
 	AssertEqual(0, Calls), AssertEqual(0, State.Begins), AssertEqual(0, State.Acks.Length)
@@ -1437,14 +1437,14 @@ _LNTOC_SendInputNaturalCase(Family, Axis, Origin, Up, Repeat, Index) {
 }
 
 _LNTOC_SendInputNativeBoundsCase() {
-	AssertEqual(0, _LLM_TerminalOutputSendInputNative(0, Buffer(0), 40), "Zero inputs return without a native emission call.")
-	AssertThrows(_LLM_TerminalOutputSendInputNative.Bind(-1, Buffer(0), 40))
-	AssertThrows(_LLM_TerminalOutputSendInputNative.Bind("0", Buffer(0), 40))
-	AssertThrows(_LLM_TerminalOutputSendInputNative.Bind(0.0, Buffer(0), 40))
-	AssertThrows(_LLM_TerminalOutputSendInputNative.Bind(2049, Buffer(0), 40))
-	AssertThrows(_LLM_TerminalOutputSendInputNative.Bind(1, Buffer(40), 28))
-	AssertThrows(_LLM_TerminalOutputSendInputNative.Bind(1, Buffer(39), 40))
-	AssertThrows(_LLM_TerminalOutputSendInputNative.Bind(1, "foreign", 40))
+	AssertEqual(0, _LLM_TerminalOutputPacketNative(0, Buffer(0), 40), "Zero inputs return without a native emission call.")
+	AssertThrows(_LLM_TerminalOutputPacketNative.Bind(-1, Buffer(0), 40))
+	AssertThrows(_LLM_TerminalOutputPacketNative.Bind("0", Buffer(0), 40))
+	AssertThrows(_LLM_TerminalOutputPacketNative.Bind(0.0, Buffer(0), 40))
+	AssertThrows(_LLM_TerminalOutputPacketNative.Bind(2049, Buffer(0), 40))
+	AssertThrows(_LLM_TerminalOutputPacketNative.Bind(1, Buffer(40), 28))
+	AssertThrows(_LLM_TerminalOutputPacketNative.Bind(1, Buffer(39), 40))
+	AssertThrows(_LLM_TerminalOutputPacketNative.Bind(1, "foreign", 40))
 }
 
 Test("terminal explicit SendInput: full (todo49-explicit-sendinput)", _LNTOC_WithState.Bind(_LNTOC_SendInputVector.Bind("full")))

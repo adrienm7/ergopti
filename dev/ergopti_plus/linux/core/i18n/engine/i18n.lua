@@ -9,7 +9,7 @@
 --- to "fr" (matching the macOS default) when no preference is saved.
 ---
 --- FEATURES & RATIONALE:
---- 1. Storage-backed: the active locale is saved to ~/.config/ergopti/
+--- 1. Storage-backed: the active locale is saved to ~/.config/<app folder>/
 ---    storage.json on every change and loaded on init.
 --- 2. Locale discovery: list_locales() scans _shared/core/i18n/data/locales/ for
 ---    available .json files so the language menu is always up-to-date.

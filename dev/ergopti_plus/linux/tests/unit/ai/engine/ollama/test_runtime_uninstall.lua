@@ -13,6 +13,7 @@ local helpers = require("tests.helpers")
 require("tests.lua.ai.ollama_uninstall_contract").register(helpers, require("core.fs.engine.paths").shared)
 
 local Ports = require("ai.engine.ollama.runtime_uninstall_ports")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 --- A scripted engine and the dependencies of the Linux ports.
 --- @param world table Overrides.
@@ -32,7 +33,7 @@ local function fixture(world)
 	}
 	local deps = {
 		download = { is_active = function() return world.downloading == true end },
-		runtime = function() return "/home/u/.local/share/ergopti/runtimes/ollama" end,
+		runtime = function() return "/home/u/.local/share/" .. APP_FOLDER .. "/runtimes/ollama" end,
 		process = function() return { start = true } end,
 		timeout_ms = 1000,
 		retention = {
@@ -64,7 +65,7 @@ helpers.describe("Linux managed Ollama uninstall ports (oll-11)", function()
 		local results, notices = uninstall(llm, deps, true)
 		helpers.assert_eq(world.deleted, { "qwen:2b", "gemma:1b" })
 		helpers.assert_true(world.stopped)
-		helpers.assert_eq(world.removed, { "/home/u/.local/share/ergopti/runtimes/ollama" })
+		helpers.assert_eq(world.removed, { "/home/u/.local/share/" .. APP_FOLDER .. "/runtimes/ollama" })
 		helpers.assert_true(results[1].ok)
 		helpers.assert_eq(notices[1], { text = "ollama.uninstall.done_models", level = "success" })
 	end)

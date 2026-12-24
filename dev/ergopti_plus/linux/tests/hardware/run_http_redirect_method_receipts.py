@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_http_redirect_method_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_http_redirect_method_receipts.py
 # Real production curl/libuv against one owned loopback HTTP listener.
 # Independently checks redirect verbs, literal bytes, callback/FD retirement,
 # direct POST bodies, no-follow controls, synthetic credential fences and GET.

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/keyboard/engine/tap_hold/test_loader.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/keyboard/engine/tap_hold/test_loader.ahk
 
 ; ==============================================================================
 ; MODULE: Tap-Hold Loader Tests
@@ -84,6 +84,43 @@ _TH_ParsesHoldLayer() {
 	AssertEqual("nav", TH["keys"]["space"]["hold_layer"])
 }
 Test("LoadTapHoldToml: parses hold_layer", _TH_ParsesHoldLayer)
+
+; A hold_modifier written as the menu's label ("Maj", the French Shift) names no
+; modifier: the hold is dropped and the tap kept, and the user is told once, with
+; the key and the value, instead of the log alone (field report 2026-12-15:
+; AltGr held as « Maj » did nothing, with no reason anywhere).
+_TH_UnknownHoldModifierIsToldToTheUser() {
+	global _TapHoldUnknownHoldNotify
+	DefaultsPath := A_ScriptDir . "\test_tap_hold_tmp_defaults.toml"
+	Path := _TH_Write("[tap_hold]`ninherit_defaults = false`n[tap_hold.keys.alt_gr]`n"
+		. 'tap_action = "tab"' . "`n" . 'hold_modifier = "Maj"' . "`n")
+	if FileExist(DefaultsPath)
+		FileDelete(DefaultsPath)
+	FileAppend("", DefaultsPath, "UTF-8")
+	Saved := _TapHoldUnknownHoldNotify
+	Told := []
+	_TapHoldUnknownHoldNotify := (Text) => Told.Push(Text)
+	try {
+		TH := LoadTapHoldToml(Path, DefaultsPath)
+		LoadTapHoldToml(Path, DefaultsPath)
+	} finally {
+		_TapHoldUnknownHoldNotify := Saved
+		_TH_Clean()
+		if FileExist(DefaultsPath)
+			FileDelete(DefaultsPath)
+		if _TomlFileCache.Has(DefaultsPath)
+			_TomlFileCache.Delete(DefaultsPath)
+	}
+	Entry := TH["keys"]["alt_gr"]
+	AssertEqual("", Entry.Get("hold_modifier", ""), "an unknown modifier holds nothing")
+	AssertEqual("tab", Entry["tap_action"], "the tap is kept")
+	AssertEqual(1, Told.Length, "the user is told once, not at every reload")
+	AssertTrue(InStr(Told[1], "Maj") > 0, "the notice names the value: " . Told[1])
+	AssertTrue(InStr(Told[1], KeyNameLabel("alt_gr")) > 0, "and the key: " . Told[1])
+	AssertFalse(InStr(Told[1], "{1}") || InStr(Told[1], "notify."), "the notice is the translated text")
+}
+Test("LoadTapHoldToml: an unknown hold_modifier is told to the user (tap-hold-unknown-hold-notice)",
+	_TH_UnknownHoldModifierIsToldToTheUser)
 
 ; Every hold-layer variant tests TapHoldHoldLayer(...) != "", so any other
 ; layer name, a typo included, held the navigation layer. A hold_layer outside

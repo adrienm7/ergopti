@@ -8,6 +8,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local Json = require("core.text.engine.json")
 local Clock = require("core.logger.engine.monotonic")
@@ -132,7 +134,7 @@ else
 	check("same database reopen retains live sampler and cumulative row", function()
 		local current = assert(Metrics.current())
 		local before = row(device, date)
-		W.close_db(); init(database)
+		require("tests.support.core.sqlite_flush_native").close(W); init(database)
 		assert(Metrics.current() == current)
 		assert(Metrics.sample() == current)
 		Drain.flush(K); assert(row(device, date) == before)
@@ -140,11 +142,11 @@ else
 	check("changed native database isolates same-day sampler history", function()
 		assert(type(Metrics.bind) == "function")
 		local before = row(device, date)
-		W.close_db(); init(database .. ".other")
+		require("tests.support.core.sqlite_flush_native").close(W); init(database .. ".other")
 		assert(Metrics.current() == nil)
 		assert(Metrics.sample().awake_ms == 0)
 		Drain.flush(K); assert(tonumber(assert(row(device, date)):match("([^|]+)$")) == 0)
-		W.close_db(); init(database)
+		require("tests.support.core.sqlite_flush_native").close(W); init(database)
 		assert(Metrics.current() == nil)
 		assert(Metrics.sample().awake_ms == saved.awake_ms)
 		Drain.flush(K); assert(row(device, date) == before)
@@ -173,5 +175,5 @@ else
 end
 print("OBSERVATION " .. Json.encode(observation))
 print(string.format("Native system-day restart %s: %d checks, %d failures", phase, checks, failures))
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 os.exit(failures == 0 and 0 or 1)

@@ -52,7 +52,13 @@ helpers.describe("native Karabiner lease uses the canonical CLI only", function(
 		file:close()
 
 		helpers.assert_eq(paths.cli_for("owned"), paths.OWNED.CLI)
-		helpers.assert_true(source:find('"' .. paths.OWNED.CLI .. '"', 1, true) ~= nil,
+		-- Swift spells the runtime's system folder through its constant (LauncherConstants.swift, the application's
+		-- name, as AppDirs' macos_system_folder_name); everything else of the path is byte-for-byte the Lua one.
+		local folder = "/Library/Application Support/"
+			.. require("core.fs.engine.app_dirs").owned_runtime.macos_system_folder_name .. "/"
+		helpers.assert_eq(paths.OWNED.CLI:sub(1, #folder), folder)
+		local swift_cli = "/Library/Application Support/\\(kOwnedRuntimeSystemFolderName)/" .. paths.OWNED.CLI:sub(#folder + 1)
+		helpers.assert_true(source:find('"' .. swift_cli .. '"', 1, true) ~= nil,
 			"Swift must accept the exact owned CLI the Lua owner selects")
 		-- The lease's only child executable is a command line tool: the runtime's
 		-- Core and Console must never be named by the Swift allowlist.
@@ -61,7 +67,7 @@ helpers.describe("native Karabiner lease uses the canonical CLI only", function(
 		local endpoints = 0
 		for literal in source:gmatch('kOwnedKarabinerCLIPath%s*=%s*"([^"]+)"') do
 			endpoints = endpoints + 1
-			helpers.assert_eq(literal, paths.OWNED.CLI)
+			helpers.assert_eq(literal, swift_cli)
 		end
 		helpers.assert_eq(endpoints, 1, "the owned endpoint is declared exactly once in Swift")
 	end)
@@ -75,7 +81,7 @@ helpers.describe("native Karabiner lease uses the canonical CLI only", function(
 		-- their own, so the Swift allowlist is the only second spelling.
 		local _, spawns = controller:gsub("KePaths%.CLI", "")
 		helpers.assert_eq(spawns, 2, "the worker and the revoker are the only lease CLI consumers")
-		helpers.assert_true(controller:find("ergoptiplus_remap_cli", 1, true) == nil)
+		helpers.assert_true(controller:find("ergoptia_remap_cli", 1, true) == nil)
 		helpers.assert_eq(paths.CLI, paths.OWNED.CLI)
 		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil
 	end)

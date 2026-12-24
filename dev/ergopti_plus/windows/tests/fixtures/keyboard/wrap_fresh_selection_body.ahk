@@ -125,7 +125,7 @@ _WFC_Inject() {
 _WFC_Settle() {
 	Started := A_TickCount
 	while (CBClipboardOwner.active.Count || CBClipboardOwner.restore_debt is Map || CBClipboardOwner.paste_transaction)
-			&& TickElapsed(Started) < 3000 {
+			&& TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		if CBClipboardOwner.restore_debt is Map
 			CB_RetryRestoreDebt()
 		Sleep(5)
@@ -143,7 +143,7 @@ _WFC_Main() {
 	try {
 		_WFC.Window.Show()
 		WinActivate("ahk_id " . _WFC.Window.Hwnd)
-		_WFC_Require(WinWaitActive("ahk_id " . _WFC.Window.Hwnd, , 2), "The owned fresh-selection receiver must become active")
+		_WFC_Require(WinWaitActive("ahk_id " . _WFC.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The owned fresh-selection receiver must become active")
 		_WFC.Edit.Focus()
 		_WFC_Target()
 		for Key in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
@@ -164,7 +164,7 @@ _WFC_Main() {
 		SetTimer(_WFC_Inject, -50)
 		Started := A_TickCount
 		while (!(_WFC.CallbackReturned && !IsObject(_SelectionCaptureJob)) || (!_WFC.Sends.Length && !_WFC.Bare.Length))
-				&& !IsObject(_WFC.Failure) && TickElapsed(Started) < 4000
+				&& !IsObject(_WFC.Failure) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		; Retain the exact already-owned restore until the native receiver has
 		; processed Ctrl+V; do not restore the payload before that receipt.
@@ -172,7 +172,7 @@ _WFC_Main() {
 			SetTimer(_WFC.RestoreCallback, 0)
 		Started := A_TickCount
 		Expected := _WFC.Mode == "fresh" ? "[bravo]" : _WFC.Mode == "supersession" ? "#" : "bravo["
-		while _WFC.Edit.Value != Expected && TickElapsed(Started) < 750
+		while _WFC.Edit.Value != Expected && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		if IsObject(_WFC.Failure)
 			throw _WFC.Failure

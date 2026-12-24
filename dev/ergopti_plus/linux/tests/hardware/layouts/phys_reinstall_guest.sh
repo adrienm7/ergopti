@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/layouts/phys_reinstall_guest.sh
+# apps/ergoptia/src/linux/tests/hardware/layouts/phys_reinstall_guest.sh
 #
 # A reinstall over an older tree, on the live proof host of phys_live_guest.sh
 # (run it after that script: it reuses its user and installation). install.sh
@@ -46,13 +46,17 @@ as_user() {
 }
 install_from() { # tree log
 	rm -rf "${PHYS_HOME}/ergopti"
-	mkdir -p "${PHYS_HOME}/ergopti/static/layouts" "${PHYS_HOME}/ergopti/tools/build"
-	cp -r "$1/static/ergopti_plus" "${PHYS_HOME}/ergopti/static/"
-	cp -r "$1/static/layouts/registry" "${PHYS_HOME}/ergopti/static/layouts/"
+	# shellcheck source=/dev/null
+	. "$1/tools/lib/_generated/paths.env"
+	# The folder that holds the driver, the shared tree and the extensions side by side.
+	TREES="${P_ERGOPTIA_LINUX%/*}"
+	mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"
+	cp -r "$1/${TREES}" "${PHYS_HOME}/ergopti/${TREES%/*}/"
+	cp -r "$1/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 	cp "$1/package.json" "${PHYS_HOME}/ergopti/"
 	cp "$1/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
 	chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"
-	as_user "bash ~/ergopti/static/ergopti_plus/linux/install.sh" > "$2" 2>&1
+	as_user "bash ~/ergopti/${P_ERGOPTIA_LINUX}/install.sh" > "$2" 2>&1
 }
 VERIFY_SCRIPT="$(mktemp /tmp/ergopti-phys-verify.XXXXXX.lua)"
 cat > "${VERIFY_SCRIPT}" <<'LUA'
@@ -70,7 +74,7 @@ say "=== Reinstall over an older tree ==="
 OLDER="$(mktemp -d)"
 cp -a "${SRC}/." "${OLDER}/"
 printf -- '-- A driver file the newer version no longer ships.\nreturn {}\n' \
-	> "${OLDER}/static/ergopti_plus/${EXTRA}"
+	> "${OLDER}/apps/ergoptia/${EXTRA}"
 check "the older version installs" install_from "${OLDER}" "${RECEIPTS}/reinstall-older.log"
 check "the older tree ships ${EXTRA}" test -f "${LIB_ROOT}/${EXTRA}"
 rm -rf "${OLDER}"

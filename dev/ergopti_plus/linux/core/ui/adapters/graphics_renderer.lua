@@ -38,6 +38,8 @@ local Tint = require("core.ui.engine.tooltip.tint")
 local Layout = require("core.ui.engine.tooltip.layout")
 local LlmLine = require("core.ui.engine.tooltip.llm_line")
 local SystemA11y = require("core.ui.adapters.system_accessibility")
+local OverlayA11y = require("core.ui.adapters.overlay_accessibility")
+local GuiStack = require("core.ui.engine.gui_stack")
 local CategoryGlyph = require("hotstrings.engine.category_glyph")
 
 local LOG = "core.ui.adapters.graphics_renderer"
@@ -86,6 +88,9 @@ local _showing = false
 local _surface_rows = nil
 local _style = nil
 local _size = { w = 0, h = 0 }
+-- The screen frame of the last draw, and the window's top-left corner.
+local _screen = nil
+local _position = nil
 
 --- Binds lgi and the GTK namespaces, or records that it cannot.
 --- @return table|nil { lgi, Gtk, Gdk, cairo, Pango, PangoCairo }
@@ -100,9 +105,12 @@ local function bind()
 	end
 
 	local ok, bound = pcall(function()
+		local Gtk = lgi.require("Gtk", "3.0")
+		-- lgi refuses a missing display once: GTK stays loaded, and a window aborts.
+		assert(lgi.require("Gdk", "3.0").Display.get_default(), "no display")
 		return {
 			lgi        = lgi,
-			Gtk        = lgi.require("Gtk", "3.0"),
+			Gtk        = Gtk,
 			Gdk        = lgi.require("Gdk", "3.0"),
 			cairo      = lgi.cairo,
 			Pango      = lgi.require("Pango"),
@@ -115,8 +123,12 @@ local function bind()
 			end)(),
 		}
 	end)
+	if ok and GuiStack.display_absent(lgi) then
+		Logger.info(LOG, "GTK 3 has no display to draw on — no tooltip preview.")
+		return nil
+	end
 	if not ok or type(bound) ~= "table" then
-		Logger.warn(LOG, "GTK 3 could not be bound through lgi — no tooltip preview.")
+		Logger.warn(LOG, "GTK 3 could not be bound through lgi (%s) — no tooltip preview.", tostring(bound))
 		return nil
 	end
 
@@ -501,90 +513,14 @@ end
 
 
 
---- The plain text of a preview, for AT-SPI: the rows that will be sent, each
---- with the category its glyph stands for first, as the badge comes first in
---- the row, then its trigger, never the struck-through alternatives. The glyph
---- itself is not read: its name is.
---- @param rows table Array of { text, label?, glyph?, glyph_name_key?, dimmed?, struck? }.
---- @return string
-function M.accessible_text(rows)
-	local parts = {}
-	for _, row in ipairs(type(rows) == "table" and rows or {}) do
-		if type(row) == "table" and type(row.text) == "string" and row.text ~= "" and not row.dimmed and not row.struck then
-			local label = type(row.label) == "string" and row.label ~= "" and (" " .. row.label) or ""
-			local category = ""
-			if type(row.glyph) == "string" and row.glyph ~= "" and type(row.glyph_name_key) == "string" then
-				category = require("core.i18n.engine.i18n").get(row.glyph_name_key) .. ", "
-			end
-			parts[#parts + 1] = category .. row.text .. label
-		end
-	end
-	return table.concat(parts, "; ")
-end
-
--- Whether a running screen reader is told the drawn previews and finished
--- predictions (hotstrings.preview_announcements, the menu's switch since
--- 2026-11-21); set through the preview's toggles.
-local _announcements_enabled = true
-
---- Lets or stops Orca being told the previews and finished predictions.
---- @param enabled boolean
-function M.set_announcements_enabled(enabled)
-	_announcements_enabled = enabled == true
-end
-
---- @return boolean
-function M.announcements_enabled()
-	return _announcements_enabled
-end
-
---- Names the window for AT-SPI. A cairo surface has no text a screen reader
---- can read: the window carries it as its accessible name. Its role is a
---- tooltip, or a notification while the desktop's screen reader is on, which
---- Orca speaks when it appears (decided 2026-11-17). The menu's
---- hotstrings.preview_announcements switch (2026-11-21) keeps the tooltip role
---- with the screen reader on, so Orca reads the window only when reached.
---- @param window userdata|table The GTK window.
---- @param atk table|nil The Atk namespace; nil leaves the window unnamed.
---- @param rows table
---- @param screen_reader boolean
---- @return boolean described
-function M.describe_window(window, atk, rows, screen_reader)
-	local notify = screen_reader and _announcements_enabled
-	return SystemA11y.name_window(window, atk, notify and "NOTIFICATION" or "TOOL_TIP", M.accessible_text(rows))
-end
-
---- The panel colour under the desktop's high-contrast setting: opaque, so
---- the text stands on its own colour, not on whatever lies behind.
---- @param background table { red, green, blue, alpha }
---- @param high_contrast boolean
---- @return table
-function M.contrast_background(background, high_contrast)
-	if not high_contrast or type(background) ~= "table" then return background end
-	return { red = background.red, green = background.green, blue = background.blue, alpha = 1 }
-end
-
--- The last scaled style, kept so a preview per keystroke builds no table.
-local _scaled = { base = nil, factor = nil, style = nil }
-
---- The style at the desktop's text scale (GNOME « Large text »,
---- text-scaling-factor): GTK scales its own widgets by it, but the preview
---- sets its Pango sizes itself, so every font size is multiplied here, as the
---- Windows tooltips follow « Make text bigger ». The panel is measured from
---- its text, so it grows with it; the paddings stay.
---- @param style table From core/ui/ui/tooltip/config.lua; never mutated.
---- @param factor number|nil The text-scaling-factor; nil or 1 keeps the style.
---- @return table
-function M.scaled_style(style, factor)
-	if type(factor) ~= "number" or factor == 1 then return style end
-	if _scaled.base == style and _scaled.factor == factor then return _scaled.style end
-	local scaled = {}
-	for key, value in pairs(style) do scaled[key] = value end
-	scaled.sizes = {}
-	for key, size in pairs(style.sizes) do scaled.sizes[key] = size * factor end
-	_scaled.base, _scaled.factor, _scaled.style = style, factor, scaled
-	return scaled
-end
+-- What the window tells a screen reader, and how it follows the desktop's
+-- contrast and text scale.
+M.accessible_text = OverlayA11y.accessible_text
+M.set_announcements_enabled = OverlayA11y.set_announcements_enabled
+M.announcements_enabled = OverlayA11y.announcements_enabled
+M.describe_window = OverlayA11y.describe_window
+M.contrast_background = OverlayA11y.contrast_background
+M.scaled_style = OverlayA11y.scaled_style
 
 
 
@@ -626,6 +562,12 @@ local function ensure_window()
 
 	_window = window
 	return _window
+end
+
+--- Creates the window ahead of its first preview, without showing it.
+function M.realize_window()
+	local window = ensure_window()
+	if window then window:realize() end
 end
 
 --- Makes the window transparent to the pointer.
@@ -707,6 +649,23 @@ function M.paint_offscreen(rows, opts)
 	return { image = image, size = size, metrics = metrics, style = style, background = background }
 end
 
+--- Moves the window to its place for an anchor, in the drawn size and frame.
+--- @param window userdata
+--- @param anchor table|nil
+--- @return boolean placed
+local function place(window, anchor)
+	local position = Layout.compute_position(anchor, _size, _screen, {
+		caret_offset_x  = _style.positioning.caret_offset_x,
+		caret_offset_y  = _style.positioning.caret_offset_y,
+		window_offset_y = _style.positioning.window_offset_y,
+		screen_margin   = _style.layout.screen_margin,
+	})
+	local x, y = math.floor(position.x + 0.5), math.floor(position.y + 0.5)
+	if window:move(x, y) == false then return false end
+	_position = { x = x, y = y }
+	return true
+end
+
 local function show_owned(rows, opts)
 	local g = bind()
 	if not g or type(rows) ~= "table" or #rows == 0 then return false end
@@ -717,18 +676,12 @@ local function show_owned(rows, opts)
 	local desktop, style, size, metrics, background = prepare(g, rows, opts)
 	_style = style
 	_size = size
+	_screen = opts.screen
 
 	_surface_rows = { rows = rows, metrics = metrics, background = background }
 
-	local position = Layout.compute_position(opts.anchor, size, opts.screen, {
-		caret_offset_x  = _style.positioning.caret_offset_x,
-		caret_offset_y  = _style.positioning.caret_offset_y,
-		window_offset_y = _style.positioning.window_offset_y,
-		screen_margin   = _style.layout.screen_margin,
-	})
-
 	if window:resize(math.floor(size.w + 0.5), math.floor(size.h + 0.5)) == false then return false end
-	if window:move(math.floor(position.x + 0.5), math.floor(position.y + 0.5)) == false then return false end
+	if not place(window, opts.anchor) then return false end
 	M.describe_window(window, g.Atk, rows, desktop.screen_reader)
 	if window:show_all() == false then return false end
 	make_click_through(window)
@@ -743,6 +696,29 @@ function M.show(rows, opts)
 	_showing = false
 	if not called then error(result, 0) end
 	return result
+end
+
+--- Moves the visible preview to another anchor, without redrawing it. The
+--- screen frame is the one it was drawn in: asking for it again would run a
+--- command on every caret move.
+--- @param anchor table { type, x, y, h }
+--- @return boolean placed False when nothing is on screen or the move failed.
+function M.move(anchor)
+	if _destroying or _hiding or _showing or not _surface_rows or not M.is_visible() then return false end
+	local before = _position
+	local called, placed = pcall(place, _window, anchor)
+	if not called or placed ~= true then
+		_position = before
+		Logger.error(LOG, "The preview could not follow the caret: %s", tostring(placed))
+		return false
+	end
+	return true
+end
+
+--- Where the window was last placed.
+--- @return table|nil { x, y }
+function M.position()
+	return _position and { x = _position.x, y = _position.y } or nil
 end
 
 --- Hides the preview.

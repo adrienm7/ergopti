@@ -18,7 +18,8 @@ import sys
 import unittest
 from pathlib import Path
 
-LAYOUT_DIR = Path(__file__).resolve().parents[2]
+from checkout_paths import GENERATION_DIR, LAYOUT_DIR  # noqa: E402
+
 INSTALLER_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(INSTALLER_DIR))
 
@@ -60,9 +61,7 @@ class RealCompilationTests(unittest.TestCase):
                     os.environ[name] = value
 
     def test_every_variant_compiles_through_its_staged_package(self):
-        data_types = (LAYOUT_DIR / "xkb_generation" / "data" / "xkb_types.txt").read_text(
-            encoding="utf-8"
-        )
+        data_types = (GENERATION_DIR / "data" / "xkb_types.txt").read_text(encoding="utf-8")
         for version_dir in sorted(LAYOUT_DIR.glob("v*")):
             for symbols_path in sorted(version_dir.glob("*.xkb")):
                 if variant_for_filename(symbols_path.name) is None:

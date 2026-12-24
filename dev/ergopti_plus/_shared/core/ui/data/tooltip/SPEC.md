@@ -9,7 +9,7 @@ the constants, algorithms, and draw_calls[] IR defined here.
 ## 1. Folder Contents
 
 ```
-static/ergopti_plus/_shared/core/ui/data/tooltip/
+apps/ergoptia/src/_shared/core/ui/data/tooltip/
 ├── SPEC.md          ← This file — canonical contract
 ├── constants.toml   ← All numeric and color constants (canonical source)
 ├── tint.js          ← Pure HSL tint-mixing algorithm + test vectors
@@ -407,10 +407,9 @@ A driver is considered compliant with this spec when:
 - Layout engine: [`layout.js`](./layout.js)
 - Dequeue / destacking: [`dequeue.js`](./dequeue.js)
 - Surface lifecycle: [`lifecycle.js`](./lifecycle.js)
-- Draw-call IR: [`draw_calls.js`](./draw_calls.js)
-- AHK implementation: [`lib/tooltip.ahk`](../../windows/lib/tooltip.ahk),
-  [`ui/tooltip_llm.ahk`](../../windows/ui/tooltip_llm.ahk),
-  [`lib/ui_style.ahk`](../../windows/lib/ui_style.ahk)
-- HS implementation: [`core/ui/ui/tooltip/renderer.lua`](../../macos/core/ui/ui/tooltip/renderer.lua),
-  [`core/ui/ui/tooltip/config.lua`](../../macos/core/ui/ui/tooltip/config.lua),
-  [`core/ui/ui/tooltip/llm.lua`](../../macos/core/ui/ui/tooltip/llm.lua)
+- AHK implementation: [`core/ui/ui/tooltip/core.ahk`](../../../../../windows/core/ui/ui/tooltip/core.ahk),
+  [`core/ui/ui/tooltip/tooltip_llm.ahk`](../../../../../windows/core/ui/ui/tooltip/tooltip_llm.ahk),
+  [`core/ui/engine/style.ahk`](../../../../../windows/core/ui/engine/style.ahk)
+- HS implementation: [`core/ui/ui/tooltip/renderer.lua`](../../../../../macos/core/ui/ui/tooltip/renderer.lua),
+  [`core/ui/ui/tooltip/config.lua`](../../../../../macos/core/ui/ui/tooltip/config.lua),
+  [`core/ui/ui/tooltip/llm.lua`](../../../../../macos/core/ui/ui/tooltip/llm.lua)

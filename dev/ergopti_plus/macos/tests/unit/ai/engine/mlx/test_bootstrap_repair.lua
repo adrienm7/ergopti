@@ -22,14 +22,16 @@
 ---    its cause and retries with the repair button.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 local HOME = "/Users/fixture"
-local APP_SUPPORT = HOME .. "/Library/Application Support/Ergopti"
+local APP_SUPPORT = HOME .. "/Library/Application Support/" .. APP_FOLDER
 local MLX_VENV = APP_SUPPORT .. "/mlx-venv"
 local LAUNCHER_ENV = {
 	HOME = HOME,
-	ERGOPTI_CONFIG_DIR = "/Applications/ErgoptiPlus.app/Contents/Resources/static",
+	ERGOPTI_CONFIG_DIR = "/Applications/Ergoptia.app/Contents/Resources/apps",
 }
 
 local OWNED = {
@@ -479,7 +481,7 @@ helpers.describe("Native PTY caller joins the original MLX task transaction", fu
 					helpers.assert_eq(budget, 1800000, "original bootstrap budget is preserved")
 					helpers.assert_eq(#environment, 3, "original bootstrap environment joins native source")
 					return {
-						executable = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus",
+						executable = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia",
 						arguments = { "--managed-pty-worker", tostring(budget) },
 						bind_input = function(task) bound = task; return true end,
 						mark_start_attempted = function() start_attempted = true; return true end,
@@ -496,7 +498,7 @@ helpers.describe("Native PTY caller joins the original MLX task transaction", fu
 			helpers.assert_eq(checker.install_for_selection(nil), false)
 			helpers.assert_eq(#world.tasks, 1, "no Python or alternate native task may be created")
 			local task = world.tasks[1]
-			helpers.assert_eq(task.executable, "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus")
+			helpers.assert_eq(task.executable, "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia")
 			helpers.assert_eq(task.terminate_calls, 1, "start refusal joins the exact original rollback")
 			helpers.assert_true(checker.is_task_running(), "signal acceptance is not native settlement")
 			task.finish(64, "", "")
@@ -879,7 +881,7 @@ helpers.describe("A missing MLX runtime is announced with its install button (ml
 		helpers.assert_eq(#world.notices, 1)
 		local notice = world.notices[1]
 		helpers.assert_eq(notice.title, "Le moteur MLX n’est pas installé")
-		helpers.assert_eq(notice.body, "L’IA reste désactivée tant qu’il n’est pas installé. Cliquez pour l’installer.")
+		helpers.assert_eq(notice.body, "L’IA reste désactivée tant qu’il n’est pas installé. Cliquer pour l’installer.")
 		helpers.assert_true(notice.body:find("Sélectionnez", 1, true) == nil,
 			"the notice used to name the menu row to select, with no action of its own")
 		helpers.assert_eq(type(notice.on_click), "function", "the notice carries the click that opens its fix")
@@ -1088,7 +1090,7 @@ helpers.describe("A network failure names its class and its fixes (mlx-bootstrap
 			} },
 			{ "network_unknown", { "curl: (56) CONNECT tunnel failed, response 407", "HTTP/1.1 407 Proxy Authentication Required" } },
 			{ "network_unknown", { "curl: (6) Could not resolve host: files.pythonhosted.org" } },
-			{ "permission", { "error: failed to create directory `/Users/u/Library/Application Support/Ergopti/mlx-venv`: Operation not permitted (os error 1)" } },
+			{ "permission", { "error: failed to create directory `/Users/u/Library/Application Support/" .. APP_FOLDER .. "/mlx-venv`: Operation not permitted (os error 1)" } },
 		}
 		for _, case in ipairs(cases) do
 			local cause = Diagnosis.classify(case[2], 1)
@@ -1350,7 +1352,7 @@ helpers.describe("MLX trusted bootstrap network admission", function()
 		package.loaded["ai.adapters.native_bootstrap_pty"] = {
 			prepare = function(_, _, budget)
 				return {
-					executable = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus",
+					executable = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia",
 					arguments = { "--managed-pty-worker", tostring(budget) },
 					bind_input = function() return true end,
 					mark_start_attempted = function() return true end,
@@ -1366,7 +1368,7 @@ helpers.describe("MLX trusted bootstrap network admission", function()
 		speak("en")
 		helpers.assert_true(checker.install_for_selection())
 		local task = world.tasks[1]
-		helpers.assert_eq(task.executable, "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus")
+		helpers.assert_eq(task.executable, "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia")
 		task.emit("", "__ERGOPTI_OPAQUE_ADMISSION_V1__:refused:verified:unavailable\n")
 		task.finish(78)
 		helpers.assert_true(settled, "the native receipt owner retains terminal settlement")

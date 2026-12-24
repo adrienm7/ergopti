@@ -14,7 +14,7 @@
 --- Only the watcher's item list is answered here: a bare dbus-run-session has
 --- no StatusNotifierWatcher, and the item path is libayatana's own.
 ---
---- HOW TO RUN IT (from static/ergopti_plus/linux):
+--- HOW TO RUN IT (from apps/ergoptia/src/linux):
 ---   dbus-run-session -- xvfb-run -a luajit tests/hardware/run_field_tray_check.lua
 --- Exit 0 = every step passed, 1 = a step failed, 2 = no tray backend here.
 --- ==============================================================================
@@ -26,6 +26,8 @@ package.path = table.concat({ driver_root .. "/?.lua", driver_root .. "/?/init.l
 	driver_root .. "/../_shared/?.lua", driver_root .. "/../_shared/?/init.lua", package.path }, ";")
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local TrayMenu = require("tray.adapters.menu")
 local Indicator = require("tray.adapters.appindicator")
 local Report = require("diagnostics.engine.field_check.report")

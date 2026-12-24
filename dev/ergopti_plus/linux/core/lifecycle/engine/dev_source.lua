@@ -29,9 +29,9 @@ local M = {}
 --- Environment variable naming the clone root, set only by the developer launcher.
 M.ENVIRONMENT = DevSourceRoot.ENVIRONMENT
 --- The driver folder inside a clone.
-M.DRIVER_SUBPATH = "/static/ergopti_plus/linux"
+M.DRIVER_SUBPATH = "/apps/ergoptia/src/linux"
 --- The shared Lua tree inside a clone, reloaded like the driver's own sources.
-M.SHARED_LUA_SUBPATH = "/static/ergopti_plus/_shared"
+M.SHARED_LUA_SUBPATH = "/apps/ergoptia/src/_shared"
 --- The developer launcher inside a clone, relayed by a Reload.
 M.LAUNCHER_SUBPATH = "/tools/dev/run-linux-dev.sh"
 

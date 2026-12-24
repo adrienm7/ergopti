@@ -52,14 +52,11 @@ helpers.describe("the Linux windows follow a reading choice at once (reading-pre
 			end,
 			webview = { push_reading_preferences = function() pushes = pushes + 1 end },
 		})
-		-- The reading choices' values; the « Anti-veille » group that closes the
-		-- menu (2026-11-26) holds the keep-awake rows, not reading choices.
-		local keep_awake = require("core.i18n.engine.i18n").get("menu.keep_awake.title")
+		-- The reading choices' values: the only submenus of Configuration since
+		-- the « Anti-veille » group moved to Shortcuts (2026-12-20).
 		local choices = {}
 		for _, item in ipairs(row.submenu) do
-			if item.title ~= keep_awake then
-				for _, choice in ipairs(item.menu or {}) do choices[#choices + 1] = choice end
-			end
+			for _, choice in ipairs(item.menu or {}) do choices[#choices + 1] = choice end
 		end
 		helpers.assert_eq(#choices, 5, "three fonts and two spacings")
 		choices[3].fn()

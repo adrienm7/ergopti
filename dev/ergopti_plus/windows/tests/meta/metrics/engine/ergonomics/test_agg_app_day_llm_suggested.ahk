@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/metrics/engine/ergonomics/test_agg_app_day_llm_suggested.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/metrics/engine/ergonomics/test_agg_app_day_llm_suggested.ahk
 
 #Requires AutoHotkey v2.0
 

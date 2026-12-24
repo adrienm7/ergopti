@@ -1,10 +1,10 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/engine/test_domain_registry.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/engine/test_domain_registry.ahk
 
 ; ==============================================================================
 ; MODULE: Registry Domain Contract Tests (AutoHotkey)
 ; DESCRIPTION:
 ; AHK translation of the contractTestVectors() scenarios defined in
-; static/ergopti_plus/_shared/core/text/data/domain/Registry.spec.js. Every vector
+; apps/ergoptia/src/_shared/core/text/data/domain/Registry.spec.js. Every vector
 ; exercises the same logical assertion as the JS spec so the AHK engine
 ; and the Hammerspoon engine are held to an identical standard.
 ;

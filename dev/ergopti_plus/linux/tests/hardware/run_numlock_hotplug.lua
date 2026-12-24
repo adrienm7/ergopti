@@ -12,6 +12,8 @@
 ---     luajit tests/hardware/run_numlock_hotplug.lua remove
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
 local Hook=require('platform.input.keyboard_hook')
 local Names=require('platform.input.device_names')

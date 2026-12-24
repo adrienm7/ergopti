@@ -42,6 +42,7 @@ local Json = require("core.text.engine.json")
 local Queries = require("metrics.engine.queries")
 local ClipboardEvents = require("metrics.engine.capture.clipboard_events")
 local SqliteCommand = require("metrics.engine.journal.sqlite_command")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "keystats.metrics_ledger"
 
@@ -57,6 +58,10 @@ local LOG = "keystats.metrics_ledger"
 
 --- Ledger format version, as written by macOS and Windows.
 M.SCHEMA_VERSION = 1
+
+--- Meta key naming the vault folder key whose pass sealed every stored row, once
+--- data.sql was regenerated from them.
+M.VAULT_META = require("metrics.engine.privacy.vault_data").migration.ledger_meta
 
 --- Rows rendered per export query. One query is one sqlite3 spawn; at a few
 --- kilobytes per typing row a batch stays well under a megabyte of SQL text.
@@ -528,7 +533,7 @@ function M.native_ports()
 		return content, "ok"
 	end
 	function ports.mkdir(path)
-		local status = os.execute("mkdir -p " .. shell_quote(path) .. " 2>/dev/null")
+		local status = os.execute(SystemCommands.path("mkdir") .. " -p " .. shell_quote(path) .. " 2>/dev/null")
 		return (status == true or status == 0) and NativeDirectory.kind(path) == "directory"
 	end
 	function ports.size(path)

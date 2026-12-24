@@ -431,14 +431,22 @@ helpers.describe("ui.bridge_handlers", function()
         commands[#commands + 1] = command
         return true
       end)
-      local accepted = handler.on_message({
-        action = "open_url",
-        url = "https://github.com/adrienm7/ergopti/releases/tag/v9.8.7",
-      }, state)
+      -- The capability probe asks the trusted resolver, which finds xdg-open.
+      local probed = {}
+      local accepted = helpers.with_available_programs(function(name, question)
+        if question == "has" then probed[#probed + 1] = name end
+        return name == "xdg-open" or nil
+      end, function()
+        return handler.on_message({
+          action = "open_url",
+          url = "https://github.com/adrienm7/ergopti/releases/tag/v9.8.7",
+        }, state)
+      end)
       Shell._reset_runner()
       helpers.assert_true(accepted.opened)
       helpers.assert_eq(accepted.action, "open_url")
-      helpers.assert_true(#commands == 2 and commands[2]:find("xdg-open", 1, true) ~= nil,
+      helpers.assert_eq(probed, { "xdg-open" }, "the opener is probed before it runs")
+      helpers.assert_true(#commands == 1 and commands[1]:find("xdg-open", 1, true) ~= nil,
         "the validated URL must reach the desktop opener after its capability probe")
 
       commands = {}

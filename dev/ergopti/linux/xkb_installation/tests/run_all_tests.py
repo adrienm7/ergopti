@@ -2,7 +2,7 @@
 
 Usage (from anywhere):
 
-    python static/ergopti/linux/xkb_installation/tests/run_all_tests.py
+    python <xkb_installation folder>/tests/run_all_tests.py
 """
 
 import sys

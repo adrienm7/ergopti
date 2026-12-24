@@ -5,10 +5,10 @@ local function child()
 -- tools/diagnostics/hs274-persistence.lua
 -- Production Mac persistence/rebuild with actual SQLite and adapted native ports.
 local root, temporary, source_root = assert(arg[1]), assert(arg[2]), assert(arg[3])
-local driver = source_root .. "/static/ergopti_plus/macos"
-local shared = root .. "/static/ergopti_plus/_shared"
+local driver = source_root .. "/apps/ergoptia/src/macos"
+local shared = root .. "/apps/ergoptia/src/_shared"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/static/ergopti_plus/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
+	.. root .. "/apps/ergoptia/src/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 local json = require("core.text.engine.json")
 local function request(message)
 	message.kind = "request"
@@ -377,10 +377,10 @@ local function media_child()
 -- tools/diagnostics/hs274-persistence.lua
 -- Production Mac persistence/rebuild with actual SQLite and adapted native ports.
 local root, temporary, source_root = assert(arg[1]), assert(arg[2]), assert(arg[3])
-local driver = source_root .. "/static/ergopti_plus/macos"
-local shared = root .. "/static/ergopti_plus/_shared"
+local driver = source_root .. "/apps/ergoptia/src/macos"
+local shared = root .. "/apps/ergoptia/src/_shared"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/static/ergopti_plus/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
+	.. root .. "/apps/ergoptia/src/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 local json = require("core.text.engine.json")
 local function request(message)
 	message.kind = "request"
@@ -693,7 +693,7 @@ h.describe("physical history persistence through actual source writers", functio
 	h.it("retains accepted history and rebuilds real SQLite after whole-hold cancellation and bounded recovery", function()
 		local driver=h.driver_root()
 		local source=assert(debug.getinfo(1,"S").source):gsub("^@", "")
-		local root=driver.."../../.."
+		local root=driver..require("core.text.engine.repo_root").UP
 		local script = [[
 import importlib.util,json,os,sys,tempfile
 from pathlib import Path
@@ -738,7 +738,7 @@ end)
 h.describe("semantic media persistence through the explicit managed factory", function()
 	h.it("commits actual media FIFO rows atomically and rebuilds without numeric aliases", function()
 		local driver=h.driver_root()
-		local root=driver.."../../.."
+		local root=driver..require("core.text.engine.repo_root").UP
 		local source=assert(debug.getinfo(1,"S").source):gsub("^@", "")
 		local script=[[
 import importlib.util,os,sys,tempfile

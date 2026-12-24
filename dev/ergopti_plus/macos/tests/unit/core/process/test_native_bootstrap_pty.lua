@@ -5,7 +5,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local Receipt = require("core.lifecycle.engine.core.native_pty_receipt")
 local NONCE = "12345678-abcd-4321-abcd-123456789abc"
-local SOURCE = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos/ai/engine/ensure-mlx-deps.sh"
+local SOURCE = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos/ai/engine/ensure-mlx-deps.sh"
 local RECEIPT_PATH = "/private/owned-bootstrap-receipt"
 
 local function proof(changes)
@@ -56,7 +56,7 @@ local function receiving(body, options)
 		_G.hs = { host = { uuid = function() return NONCE end } }
 		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 		package.loaded["keyboard.adapters.karabiner.lease_helper"] = { resolve = function()
-			return "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+			return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 		end }
 		package.loaded["core.crypto.crypto"] = { sha256_bytes = function() return string.rep("b", 64) end }
 		package.loaded["core.fs.adapters.file_system"] = {

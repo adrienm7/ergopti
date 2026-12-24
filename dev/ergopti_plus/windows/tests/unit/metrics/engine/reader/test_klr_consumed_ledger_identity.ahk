@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/reader/test_klr_consumed_ledger_identity.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/reader/test_klr_consumed_ledger_identity.ahk
 
 ; ==============================================================================
 ; MODULE: Consumed Ledger Identity Tests

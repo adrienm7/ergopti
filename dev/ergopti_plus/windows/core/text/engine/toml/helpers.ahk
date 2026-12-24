@@ -833,7 +833,7 @@ _TOML_ReapStaleTemps(Path, MaxAgeMs) {
 				Loop Files, Dir . "\" . Name . ".*.tmp" {
 						if (DateDiff(A_Now, A_LoopFileTimeModified, "Seconds") * 1000 >= MaxAgeMs)
 								&& FSAtomicTempOwnerIsGone(A_LoopFileName, Name)
-								try FileDelete(A_LoopFileFullPath)
+								FSDelete(A_LoopFileFullPath)
 				}
 		}
 }
@@ -1290,11 +1290,13 @@ _TOML_AdmitHeldStage(State, Path, SourcePresent, SourceBytes, Candidate) {
 }
 
 TOML_RenderKey(k) {
-		if k is String
-				SourceTextRequireUnicodeScalars(StrPtr(k), 0, StrLen(k))
-		; Bare key: only A-Z / a-z / 0-9 / _ / -. Otherwise quote.
+		; Bare key: only A-Z / a-z / 0-9 / _ / -. Otherwise quote. Asked first: such
+		; a key is ASCII, so it holds none of the scalars refused below, and a full
+		; save renders some seven thousand keys, nearly all of them bare.
 		if RegExMatch(k, "^[A-Za-z0-9_\-]+$")
 				return k
+		if k is String
+				SourceTextRequireUnicodeScalars(StrPtr(k), 0, StrLen(k))
 		esc := TOML_EscapeBasicStringContents(k)
 		return '"' . esc . '"'
 }
@@ -1339,9 +1341,9 @@ TOML_RenderValue(v, Ancestors := unset) {
 				if v is Float {
 						if !NumberTryParseFiniteFloat(v, &FiniteValue)
 								throw ValueError("TOML serialization requires a finite Float")
-						; Seventeen significant digits retain every binary64 value. A
+						; The shortest text that reads back as the same binary64 value. A
 						; whole-valued Float still needs a float-shaped TOML literal.
-						Rendered := Format("{:.17g}", FiniteValue)
+						Rendered := NumberShortestFloatText(FiniteValue)
 						return InStr(Rendered, ".") || InStr(Rendered, "e") ? Rendered : Rendered . ".0"
 				}
 				return String(v)
@@ -1430,8 +1432,8 @@ ReadPathsToml(FilePath) {
 
 		if !FileExist(FilePath) {
 				; Ensure the parent directory exists — in compiled mode FilePath lives in
-				; %LOCALAPPDATA%\Ergopti\ which may not exist yet on a fresh install.
-				try DirCreate(SubStr(FilePath, 1, InStr(FilePath, "\", , -1) - 1))
+				; %LOCALAPPDATA%\<app folder>\ which may not exist yet on a fresh install.
+				try FSEnsureDirectoryStrict(SubStr(FilePath, 1, InStr(FilePath, "\", , -1) - 1))
 
 				if !FileExist(FilePath) {
 						DefaultDir := StrReplace(AppFoldersDefaultConfigDir(), "\", "/")

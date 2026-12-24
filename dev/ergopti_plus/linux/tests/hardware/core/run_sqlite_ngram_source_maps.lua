@@ -9,6 +9,8 @@
 --- Uses native libuv and the real monotonic clock; no physical collection claim.
 --- ==============================================================================
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local proof = arg[1]
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-source-map-XXXXXX"))
@@ -16,8 +18,9 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", root .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-local config = assert(io.open(root .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local K = require("metrics.engine.keystats")
 local W = require("metrics.engine.journal.sqlite_writer")
@@ -123,7 +126,7 @@ check("quoted Unicode punctuation label remains one literal JSON object key", fu
 	assert(map[label] == 4 and map.addon == nil)
 end)
 if proof then assert(W.exec_sql("VACUUM INTO '" .. proof .. "/second.sqlite';")) end
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove_owned(file_path)
 	local stat = assert(uv.fs_lstat(file_path))
 	if stat.type == "directory" then

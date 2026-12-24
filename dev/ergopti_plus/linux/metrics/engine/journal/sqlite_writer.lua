@@ -52,6 +52,7 @@ local FileSystem = require("core.fs.adapters.file_system")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local Queries = require("metrics.engine.queries")
 local LocalTime = require("metrics.engine.local_time")
+local HostZone = require("core.timing.host_zone")
 local TokenEncoding = require("metrics.engine.privacy.token_encoding")
 local PrivateSqlite = nil
 
@@ -60,6 +61,7 @@ local PrivateSqlite = nil
 -- over with the same number and two independent caps would disagree the day
 -- either is tuned.
 local SESSION_DURATIONS_CAP = require("metrics.engine.aggregator.helpers").SESSION_DURATIONS_CAP
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "metrics.engine.journal.sqlite_writer"
 
@@ -341,8 +343,21 @@ end
 --- @return string sql
 local function _render_event(name, dialect, params)
 	assert(params.utc_offset_min == nil, "a Linux row's offset is the one of its UTC instant")
-	params.utc_offset_min = LocalTime.offset_of_utc(params.ts)
+	params.utc_offset_min = LocalTime.offset_of_utc(params.ts, HostZone)
 	return Queries.render(name, dialect, params)
+end
+
+--- Renders a row once a vault, when there is one, has sealed its texts.
+--- @param name string Catalogue name of the INSERT.
+--- @param table_name string One of the plan's sealed tables.
+--- @param params table The row's values, changed in place.
+--- @return string|nil sql nil when a text cannot be sealed: the row is not written in clear.
+local function _render_sealed(name, table_name, params)
+	if not MigrationPlan.seal_row(TextCipher, table_name, params.device_id, params.id, params) then
+		Logger.error(LOG, "At-rest encryption failed — %s row %d dropped rather than stored in clear.", table_name, params.id)
+		return nil
+	end
+	return _render_event(name, "cli_json", params)
 end
 
 --- Reads the canonical schema file from the _shared tree.
@@ -568,6 +583,15 @@ function M.flush_transport_available()
 	return require("core.fs.engine.sqlite_batch_process").is_available() == true
 end
 
+--- Ends the worker that ran the flushes, which holds the store open. The end is
+--- observed on the event loop: call again until it is acknowledged.
+--- @return boolean ended True when no flush process is left.
+function M.release_flush_transport()
+	local Process = require("core.fs.engine.sqlite_batch_process")
+	if not Process.is_available() then return true end
+	return Process.close(require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms"))
+end
+
 --- Reserves a private, unique folder for this attempt. Earlier backups are
 --- retained: their existence does not prove they describe the current store.
 local function reserve_migration_backup()
@@ -710,7 +734,7 @@ end
 
 --- Opens (or creates) the SQLite database at the given path and bootstraps the
 --- canonical schema on first open.
---- @param db_path string Absolute path to the .sqlite file (e.g. ~/.local/share/ergopti/metrics.sqlite).
+--- @param db_path string Absolute path to the .sqlite file (e.g. ~/.local/share/<app folder>/metrics.sqlite).
 --- @param opts table|nil `{ persistent_child = boolean }`: run the synchronous
 ---   statements on one long-lived sqlite3 (LuaJIT only; the daemon asks for it).
 --- @return boolean True on success.
@@ -754,7 +778,7 @@ local function _open_db(db_path, opts)
 	-- the shell and mkdir it spares were a process on every start.
 	local dir = NativePath.dirname(db_path) or "."
 	if not FileSystem.exists(dir) then
-		os.execute(string.format("mkdir -p %s 2>/dev/null", TextUtils.shell_quote(dir)))
+		os.execute(string.format("%s -p %s 2>/dev/null", SystemCommands.path("mkdir"), TextUtils.shell_quote(dir)))
 	end
 
 	-- Typed records stay private even when the selected parent is shared.
@@ -862,6 +886,8 @@ function M.close_db()
 	_db_path = nil
 	_bootstrapped = false
 	_persistent_child = false
+	-- The flush worker holds the store open too; it ends on the event loop.
+	M.release_flush_transport()
 	-- The child holds the store open: end it and wait for it.
 	SqliteChild.close(require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms"))
 	Logger.debug(LOG, "SQLite database closed.")
@@ -1081,7 +1107,7 @@ end
 _raw_sql.hotstrings = function(device_id, events, first_id)
 	local statements = {}
 	for i, ev in ipairs(events) do
-		statements[#statements + 1] = _render_event("events.hotstring", "cli_json", {
+		statements[#statements + 1] = _render_sealed("events.hotstring", "events_hotstring", {
 			device_id = device_id, id = first_id + i - 1,
 			ts = _text(ev.ts or os.date("!%Y-%m-%d %H:%M:%S")),
 			date = _text(ev.date or os.date("%Y-%m-%d")),
@@ -1139,7 +1165,7 @@ _raw_sql.llm = function(device_id, events, first_id)
 			Logger.error(LOG, "LLM event batch refused: '%s' is not an events_llm kind.", tostring(kind))
 			return nil
 		end
-		statements[i] = _render_event("events.llm", "cli_json", {
+		statements[#statements + 1] = _render_sealed("events.llm", "events_llm", {
 			device_id = device_id, id = first_id + i - 1,
 			ts = ev.ts or os.date("!%Y-%m-%d %H:%M:%S"), date = ev.date or os.date("%Y-%m-%d"),
 			app = ev.app or "unknown", kind = kind,
@@ -1301,7 +1327,7 @@ _raw_sql.clipboard = function(device_id, events, first_id)
 		statements[#statements + 1] = ClipboardEvents.insert_sql({
 			device_id = device_id, id = first_id + i - 1,
 			ts = ts, date = _text(ev.date), kind = ev.kind, app = _text(ev.app),
-			meta_json = Json.encode(ev.meta), utc_offset_min = LocalTime.offset_of_utc(ts),
+			meta_json = Json.encode(ev.meta), utc_offset_min = LocalTime.offset_of_utc(ts, HostZone),
 		})
 	end
 	return table.concat(statements, "\n")
@@ -1330,7 +1356,7 @@ end
 _raw_sql.window_topo = _kind_meta_rows("events.window_topo", require("metrics.engine.system.window_topology").KINDS)
 
 --- Capture-program presence as the Windows events_av rows.
-_raw_sql.av = _kind_meta_rows("events.av", require("metrics.engine.capture_presence").KINDS)
+_raw_sql.av = _kind_meta_rows("events.av", require("metrics.engine.system.capture_presence").KINDS)
 
 --- Renders the portable trigger ROI payload without dropping its typed metadata.
 --- @param events table Array of { ts, date, kind, app, meta }.
@@ -1346,7 +1372,7 @@ _raw_sql.roi = function(device_id, events, first_id)
 			end
 			assert(type(event.meta.session_saved) == "number" and type(event.meta.session_fired) == "number", "Incomplete ROI snapshot")
 		end
-		statements[index] = _render_event("events.roi", "cli_json", {
+		statements[#statements + 1] = _render_sealed("events.roi", "events_roi", {
 			device_id = device_id, id = first_id + index - 1,
 			ts = event.ts, date = event.date, kind = event.kind, app = event.app,
 			meta_json = Json.encode(event.meta),
@@ -2152,13 +2178,12 @@ function M.start_flush(device_id, payload)
 	end
 	count = math.max(1, count)
 	local operation, state = {}, { phase = "reservation", child = nil, stopped = false, done = false }
-	local owner = "sqlite-flush:" .. tostring(operation)
 	local sql, token, first_id
 
 	local function dispatch(phase, body)
 		state.phase = phase
 		state.read_safe = false
-		local called, child = pcall(Process.start, path, body, { owner = owner, timeout_ms = timeout_ms })
+		local called, child = pcall(Process.start, path, body, { timeout_ms = timeout_ms })
 		if not called then state.phase = "uncertain"; return end
 		state.child = child
 		if not child then state.phase = phase .. "_retry" end

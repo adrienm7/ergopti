@@ -13,12 +13,15 @@ local TITLE_KEYS = {
 	["config_cleanup"] = "dialog.unused_keys.title",
 	["download_window"] = "download_window.window_title",
 	["emulation_picker"] = "menu.layout.emulated_layout",
+	["ergotype"] = "typing_trainer.title",
 	["error_dialog"] = "common.error_title",
 	["field_report"] = "field_report.title",
 	["healthcheck"] = "menu.debug.healthcheck",
 	["hotstring_editor"] = "editor.hotstrings.window_title",
+	["hotstring_palette"] = "hotstring_palette.title",
 	["hotstrings_config_window"] = "hs_config.window_title",
 	["keep_awake_library"] = "keepawake.library.window_title",
+	["keyboard_map"] = "keyboard_map.window_title",
 	["layout_editor_window"] = "layout_editor.title",
 	["layout_manager"] = "layout_manager.window_title",
 	["metrics_apps"] = "metrics_apps.window_title",
@@ -30,6 +33,7 @@ local TITLE_KEYS = {
 	["permission_dialog"] = "permission_dialog.window_title",
 	["personal_info_editor"] = "editor.personal_info.window_title",
 	["prompt_editor"] = "prompt_editor.title_new",
+	["shortcut_sequences_editor"] = "menu.shortcuts.sequences",
 	["token_prompt"] = "token_prompt.window_title",
 	["update_check"] = "update_check.window_title",
 	["user_workflows"] = "workflows.editor.window_title",
@@ -52,6 +56,43 @@ local PRESENTATIONS = {
 local NATIVE_PRESENTATIONS = {
 	["profile_shortcut_dialog"] = { kind = "dialog", title_key = "menu.profiles.shortcut_title", platforms = {"hs"} },
 }
+
+--- The id of every UI app (its folder under _shared/ui), by constant name.
+--- An unknown name raises instead of reading as nil.
+M.APP = setmetatable({
+	ACTION_PICKER = "action_picker",
+	CHANGELOG = "changelog",
+	CONFIG_CLEANUP = "config_cleanup",
+	DOWNLOAD_WINDOW = "download_window",
+	EMULATION_PICKER = "emulation_picker",
+	ERGOTYPE = "ergotype",
+	ERROR_DIALOG = "error_dialog",
+	FIELD_REPORT = "field_report",
+	HEALTHCHECK = "healthcheck",
+	HOTSTRING_EDITOR = "hotstring_editor",
+	HOTSTRING_PALETTE = "hotstring_palette",
+	HOTSTRINGS_CONFIG_WINDOW = "hotstrings_config_window",
+	KEEP_AWAKE_LIBRARY = "keep_awake_library",
+	KEYBOARD_MAP = "keyboard_map",
+	LAYOUT_EDITOR_WINDOW = "layout_editor_window",
+	LAYOUT_MANAGER = "layout_manager",
+	METRICS_APPS = "metrics_apps",
+	METRICS_TYPING = "metrics_typing",
+	MODEL_BROWSER = "model_browser",
+	NUMERIC_PROMPT = "numeric_prompt",
+	ONBOARDING = "onboarding",
+	PATHS_EDITOR = "paths_editor",
+	PERMISSION_DIALOG = "permission_dialog",
+	PERSONAL_INFO_EDITOR = "personal_info_editor",
+	PROMPT_EDITOR = "prompt_editor",
+	SHORTCUT_SEQUENCES_EDITOR = "shortcut_sequences_editor",
+	TOKEN_PROMPT = "token_prompt",
+	UPDATE_CHECK = "update_check",
+	USER_WORKFLOWS = "user_workflows",
+}, {
+	__index = function(_, name) error("window_titles: no UI app " .. tostring(name), 2) end,
+	__newindex = function() error("window_titles: the UI app ids are read-only", 2) end,
+})
 
 --- Compose a native caption from an already-translated, brandless label.
 --- @param label string|nil

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install/start_at_login.sh
+# apps/ergoptia/src/linux/install/start_at_login.sh
 #
 # User-owned startup choice. Disabling affects future sessions only; the current
 # daemon must remain alive while its menu reports the result.

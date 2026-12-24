@@ -72,8 +72,10 @@ local function exercise_shortcut_transaction(save_mode, mutation_mode, refuse_in
 			WRAP_GROUPS = {},
 			build_active_wrap_pairs = function() return {} end,
 		}
+		-- « Symboles encadrants (n) »: the count policy refuses a title that is
+		-- still its key, so the wrap row's caption is translated here.
 		package.loaded["core.i18n.engine.i18n"] = {
-			get = function(key) return key end,
+			get = function(key) return key == "menu.shortcuts.wrap_symbols" and "Wrapping symbols" or key end,
 			section = function(key) return key end,
 			decorate_section = function(value) return value end,
 		}

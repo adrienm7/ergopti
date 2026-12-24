@@ -204,6 +204,11 @@ storage_x = "wpm_widget.pos_x"
 storage_y = "wpm_widget.pos_y"
 storage_pair = "wpm_widget.pos"
 
+# The size the user gave the pill, as a factor of the [compact] size, kept
+# beside the place under the same Storage port. Absent means the default size
+# ([edit] and the Dock rule in wpm_widget_model.dock_placement, [dock]).
+storage_scale = "wpm_widget.scale"
+
 
 # ==================================
 # ==================================
@@ -238,9 +243,58 @@ alpha_active = 220
 alpha_idle = 140
 
 
+# =============================================
+# =============================================
+# ======= 8/ Placing and sizing by hand =======
+# =============================================
+# =============================================
+
+# The Metrics menu's « edit position and size » row keeps the widget on screen,
+# draggable and resizable, over a simulated speed, until its done button or the
+# same row ends the edit (maintainer, 2026-12-19).
+[edit]
+
+# The smallest and largest size the user may give the pill, as a factor of the
+# [compact] size. The smallest also tells a bottom Dock from the few pixels an
+# auto-hidden Dock leaves: a bottom band thinner than the smallest pill is no
+# Dock to align with.
+min_scale = 0.5
+max_scale = 3.0
+
+# Windows sizes the widget with − and + steps in its bar rather than a corner
+# grip (its native controls are rebuilt at each size): one step changes the
+# factor by this much.
+scale_step = 0.1
+
+# The bar above the widget holding the done button, in logical pixels. It is at
+# least bar_min_width wide so its label fits above the smallest pill.
+bar_height = 22
+bar_min_width = 72
+bar_font_size = 11
+bar_background_alpha = 0.85
+
+# The done button's corner radius inside the bar. The edit chrome brings no
+# colour of its own (wpm_widget_model.edit_style): the bar takes
+# [graph].background, the button [colors].bg_manual, its label and the outline
+# [colors].text_active.
+button_radius = 5
+
+# The outline that marks the widget as being edited, and the square grip in its
+# bottom-right corner that resizes it.
+outline_width = 2
+grip_size = 14
+
+# The simulated speed shown while editing: it swells and ripples around the
+# centre by at most the swing, over a slow cycle of simulation_period_s seconds,
+# a pace close to an ordinary typist's.
+simulation_center_wpm = 60
+simulation_swing_wpm = 25
+simulation_period_s = 9
+
+
 # ===============================
 # ===============================
-# ======= 8/ Typing burst =======
+# ======= 9/ Typing burst =======
 # ===============================
 # ===============================
 
@@ -275,3 +329,30 @@ hs_level_codes = ["AltLeft"]
 # Keys that edit or lay out text without being text: they keep a burst going but
 # never start one.
 neutral_codes = ["Backspace", "Enter", "NumpadEnter", "Tab", "CapsLock"]
+
+
+# =====================================
+# =====================================
+# ======= 10/ Beside the Dock =========
+# =====================================
+# =====================================
+
+# macOS places the widget, by default, in the empty strip between a bottom
+# Dock's right edge and the screen's edge: exactly as tall as the Dock, never
+# over it (maintainer, 2026-12-20). Its width is the mode's own width at that
+# height, capped at a fraction of the strip. Where that cannot hold (a Dock on
+# a side, auto-hidden or on another screen, or a strip too narrow) the widget
+# keeps its canon size in the visible frame's corner, clear of the Dock
+# (wpm_widget_model.dock_placement). Windows and Linux know no Dock frame: a
+# taskbar or panel spans the screen, so the pill sits above it.
+[dock]
+
+# Room kept between the widget and the Dock, and between it and the screen edge.
+gap_margin = 8
+
+# The widest share of the strip (after both margins) the widget may take.
+max_gap_fraction = 0.8
+
+# The narrowest widget worth drawing in the strip; a narrower strip falls back
+# to the corner.
+min_width = 48

@@ -40,7 +40,8 @@
 ;     ↳ ---
 ;     ↳ — Main droite — Tap / Hold —   [manifest header]
 ;     ↳ AltGr  :  Tab / AltGr
-;     ↳ …
+;     ↳ Ctrl droite, then Copilot and Menu (their place on the keyboard), …
+;       ↳ (Copilot only) why a keyboard that releases the key at once only taps
 ;
 ; Which key goes under which hand is the shared key catalogue's
 ; ([tap_hold.catalog], read by TapHoldKeyDefs); the headers and the separator
@@ -259,10 +260,22 @@ _TH_KeyRows(Hand) {
 				"tap_hold_key_delay_caption", ((Value) => Value).Bind(DelayCaption),
 				"tap_hold_key_global_delay_caption", ((Value) => Value).Bind(GlobalCaption),
 				"tap_hold_key_delay_is_global", ((Value) => Value).Bind(!HasOwnDelay),
-				"tap_hold_key_delay_has_override", ((Value) => Value).Bind(HasOwnDelay)),
-			Map())
+				"tap_hold_key_delay_has_override", ((Value) => Value).Bind(HasOwnDelay),
+				"tap_hold_key_takes_dance", ((Value) => Value).Bind(TapDanceSupports(KeyId)),
+				"tap_hold_key_lacks_dance", ((Value) => Value).Bind(!TapDanceSupports(KeyId)),
+				"tap_hold_key_dance_is_risky", ((Value) => Value).Bind(TapDanceIsRisky(KeyId))),
+			Map("tap_hold_key_dance_slots", _TH_DanceSlotRows.Bind(KeyId, KeyLabel)))
 		if !(KeyRows is Array)
 			continue
+		; The Copilot key's submenu ends with why its hold may not be read: some
+		; keyboards release the key at once (tap_hold_copilot_key_tail).
+		if (KeyId == "copilot") {
+			Tail := MenuRenderer_TemplateRows("tap_hold_copilot_key_tail", Map(), Map(), Map())
+			if !(Tail is Array)
+				throw Error("The Copilot key's tail rows are not declared.")
+			for _, Row in Tail
+				KeyRows.Push(Row)
+		}
 		Rows.Push(Map(
 			"label",   ParentLabel,
 			"checked", IsConfigured,
@@ -464,6 +477,31 @@ class _TH_TapPickerFnObj {
 	}
 }
 
+class _TH_DancePickerFnObj {
+	KeyId := ""
+	KeyLabel := ""
+	Field := ""
+	IsHold := false
+	Call(*) {
+		global TapHold
+		Entry := (IsSet(TapHold) && TapHold["keys"].Has(this.KeyId)) ? TapHold["keys"][this.KeyId] : Map()
+		Current := (Entry.Has(this.Field) && Entry[this.Field] is String) ? Entry[this.Field] : ""
+		Title := t("tap_hold.picker.title_prefix") . this.KeyLabel
+		_KeyId := this.KeyId, _Field := this.Field
+		; A hold slot also takes a hold-picker id, typed in the shared file; the
+		; picker offers the actions, and « none » empties the slot.
+		ShowActionPicker(Title, Current, (Id) => _TH_ApplyDanceSlot(_KeyId, _Field, Id), true,
+			GestureBindingId("tap_hold", _KeyId))
+	}
+}
+
+; Writes one tap-dance slot and follows it live.
+_TH_ApplyDanceSlot(KeyId, Field, ActionId) {
+	if !WriteTapDanceSlot(KeyId, Field, ActionId == "none" ? "" : ActionId)
+		return false
+	return _TH_FollowTapHoldMenu("tap_set", KeyId)
+}
+
 class _TH_DelayPickerFnObj {
 	KeyId := ""
 	PromptFn := 0
@@ -566,6 +604,49 @@ _TH_MakeTapPickerFn(KeyId, KeyLabel, TapLbl) {
 	obj.KeyId    := KeyId
 	obj.KeyLabel := KeyLabel
 	return ObjBindMethod(obj, "Call")
+}
+
+; The tap-dance rows of a key: one per number of taps, then one per number of
+; taps before a hold, as many as TapDanceMaxCount() allows
+; (tap_hold_dance_slot_rows in menu.toml).
+; @returns {Array} Native rows.
+_TH_DanceSlotRows(KeyId, KeyLabel) {
+	Rows := []
+	for Index, Field in TapDanceTapFields()
+		Rows.Push(_TH_DanceSlotRow(KeyId, KeyLabel, MenuCommand.TAP_HOLD_DANCE_TAP, Field, false, Index + 1))
+	for Index, Field in TapDanceHoldFields()
+		Rows.Push(_TH_DanceSlotRow(KeyId, KeyLabel, MenuCommand.TAP_HOLD_DANCE_HOLD, Field, true, Index))
+	return Rows
+}
+
+; One tap-dance row: Taps is the number its caption shows.
+_TH_DanceSlotRow(KeyId, KeyLabel, Command, Field, IsHold, Taps) {
+	Row := MenuRenderer_CommandRow("tap_hold_dance_slot_rows", Command,
+		Map(Command, _TH_MakeDancePickerFn(KeyId, KeyLabel, Field, IsHold)),
+		Map("tap_hold_dance_taps", ((Value) => Value).Bind(String(Taps)),
+			"tap_hold_dance_slot_caption", ((Value) => Value).Bind(_TH_DanceSlotLabel(KeyId, Field))))
+	if !(Row is Map)
+		throw Error("The tap-dance slot rows are not declared.")
+	return Row
+}
+
+; Build a bound callback that opens the action picker on one tap-dance slot.
+_TH_MakeDancePickerFn(KeyId, KeyLabel, Field, IsHold) {
+	obj := _TH_DancePickerFnObj()
+	obj.KeyId := KeyId, obj.KeyLabel := KeyLabel, obj.Field := Field, obj.IsHold := IsHold
+	return ObjBindMethod(obj, "Call")
+}
+
+; What one tap-dance slot of KeyId does now, as its menu row shows it.
+_TH_DanceSlotLabel(KeyId, Field) {
+	global TapHold
+	if !IsSet(TapHold) || !(TapHold is Map) || !TapHold["keys"].Has(KeyId)
+		return "—"
+	Entry := TapHold["keys"][KeyId]
+	if !Entry.Has(Field) || !(Entry[Field] is String) || Trim(Entry[Field]) == ""
+		return "—"
+	Value := Trim(Entry[Field])
+	return GESTURE_ACTIONS.Has(Value) ? GestureActionDisplayLabel(Value, GestureBindingId("tap_hold", KeyId)) : Value
 }
 
 ; Build a bound callback that opens the action picker modal for the hold slot.

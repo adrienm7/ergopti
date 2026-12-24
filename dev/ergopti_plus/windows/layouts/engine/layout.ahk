@@ -22,7 +22,7 @@
 ; ================================
 
 ; Every character below comes from the Ergopti .keylayout the driver ships
-; (static/layouts/registry), read once here, before any layer registers and
+; (the layout registry folder), read once here, before any layer registers and
 ; before the hotstrings use the circumflex table (registry/ergopti.ahk).
 ErgoptiLayout_Init(LayoutRegistry_BundledDir())
 
@@ -159,7 +159,7 @@ UpdateLastSentCharacter(Character) {
 ; every SendInput reinstalls AutoHotkey's hook in front of the native owner, and
 ; with another AutoHotkey hook it falls back to SendEvent anyway. A hotstring's
 ; own output is the opposite case and already a SendInput (see
-; project-hotstring-output-is-final in docs/memory/windows-ahk.md).
+; project-hotstring-output-is-final in {ergoptia.docs}/memory/windows-ahk.md).
 ; Profiled because this is the FIRST stage of every remapped keystroke and the
 ; only one that had no segment at all: an "OnChar" line that looked slow could
 ; equally have been a slow SendEvent that had already finished before OnChar
@@ -167,6 +167,10 @@ UpdateLastSentCharacter(Character) {
 ; WARNING path only runs above the 5 ms floor. LoggerWarn queues the line rather
 ; than writing it, so the Critical section below never performs file I/O.
 _RemapEmit(SendStr, KeyChar, *) {
+	; This driver's own Send triggers none of its hotkeys: our windows' own chord
+	; is asked for here (diagnostics/ui/report_shortcut.ahk).
+	if ReportShortcut_Claims(SendStr)
+		return
 	_hpEmit := HotPath_Now()
 	Critical("On")
 	SendEvent(SendStr)
@@ -611,12 +615,17 @@ _UIA_SelectionPollTick() {
 		|| A_TimeIdlePhysical < UIA_SELECTION_IDLE_REQUIRED_MS
 		return
 
+	; A worker that is not ready skips this tick: the poll never falls back to a
+	; UIA call here, and never creates the worker inside its own segment. The
+	; process start waits on the system (655 ms on a PC out of memory, field log
+	; of 2026-12-17 18:59:48), so UIASW_StartWhenQuiet admits it only once input
+	; has paused and memory is available, and times it as UIA.WorkerSpawn.
+	if !UIASW_IsReady() {
+		UIASW_StartWhenQuiet()
+		return
+	}
 	_HpPoll := HotPath_Now()
 	try {
-		if !UIASW_IsReady() {
-			UIASW_Start()
-			return
-		}
 		if UIASW_Request(Context, _UIA_OnSelectionWorkerTerminal) {
 			_UIA_LastProbeHwnd := ActiveHwnd
 			_UIA_LastProbeIdleEpoch := IdleEpoch

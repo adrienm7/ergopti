@@ -94,11 +94,61 @@ h.describe("owned dialog host command line (owned-dialog-host)", function()
 			{ "--list", "--column=A", "--print-column=2", "x" },
 			{ "--entry", "--width=0" },
 			{ "--question", "--title" },
+			{ "--info", "--extra-button=Remove" },
+			{ "--question", "--extra-button=" },
 		}) do
 			local request, reason = Host.parse(argv)
 			h.assert_nil(request, table.concat(argv, " "))
 			h.assert_true(type(reason) == "string" and reason ~= "", "a refusal names its reason")
 		end
+	end)
+end)
+
+h.describe("owned dialog host save panel and private text (vault-dialog)", function()
+	h.it("(vault-dialog) a save panel is a file chooser that asks before replacing", function()
+		local request = assert(Host.parse({ "--file-selection", "--save", "--confirm-overwrite", "--filename=/home/me/a.x" }))
+		h.assert_true(request.options.save)
+		h.assert_true(request.options["confirm-overwrite"])
+		h.assert_nil(Host.parse({ "--file-selection", "--directory", "--save" }))
+		h.assert_nil(Host.parse({ "--question", "--save" }))
+	end)
+
+	h.it("(vault-dialog) a save panel opens in the folder with the proposed name, not on a file that must exist", function()
+		local calls = {}
+		local gtk = setmetatable({
+			gtk_dialog_run = function() return -6 end,
+			gtk_file_chooser_dialog_new = function(_, _, action) calls.action = action return {} end,
+			gtk_file_chooser_set_current_folder = function(_, folder) calls.folder = folder end,
+			gtk_file_chooser_set_current_name = function(_, name) calls.name = name end,
+			gtk_file_chooser_set_do_overwrite_confirmation = function(_, confirm) calls.confirm = confirm end,
+			gtk_file_chooser_set_filename = function() calls.exists = true end,
+		}, { __index = function() return function() end end })
+		local lib = { gtk = gtk, glib = { g_dgettext = function(_, id) return id end },
+			ffi = { string = tostring, cast = function(_, value) return value end } }
+		local status = Host.main({ "--file-selection", "--save", "--confirm-overwrite", "--filename=/home/me/a.x" },
+			sink(), sink(), function() return lib end)
+		h.assert_eq(status, Host.EXIT_CANCELLED)
+		h.assert_eq(calls, { action = 1, folder = "/home/me/", name = "a.x", confirm = 1 })
+	end)
+
+	h.it("(vault-dialog) a text file is shown, deleted before the window opens, and never an argument with a text", function()
+		local path = os.tmpname()
+		local file = assert(io.open(path, "wb"))
+		file:write("the code")
+		file:close()
+		local shown, there = nil, nil
+		local gtk = setmetatable({
+			gtk_dialog_run = function() return -6 end,
+			gtk_message_dialog_new = function(_, _, _, _, _, text) shown = text return {} end,
+		}, { __index = function() return function() end end })
+		local lib = { gtk = gtk, glib = { g_dgettext = function(_, id) return id end }, ffi = { string = tostring } }
+		local argv = { "--question", "--no-markup", "--text-file=" .. path }
+		local status = Host.main(argv, sink(), sink(), function() there = io.open(path, "rb") return lib end)
+		h.assert_eq(status, Host.EXIT_CANCELLED)
+		h.assert_eq(shown, "the code")
+		h.assert_nil(there, "the file is gone before the window opens")
+		h.assert_eq(Host.main(argv, sink(), sink(), function() error("no window") end), Host.EXIT_IO_ERROR)
+		h.assert_nil(Host.parse({ "--question", "--text=a", "--text-file=/b" }))
 	end)
 end)
 
@@ -232,6 +282,89 @@ local function calls_to(calls, name)
 	end
 	return found
 end
+
+h.describe("owned dialog host third answer (dialog-extra-button)", function()
+	--- Runs a three-button question whose dialog answers response.
+	--- @param response number The GTK response the double returns.
+	--- @return number status, string stdout, table calls
+	local function ask(response)
+		local lib, calls = recording_lib()
+		lib.gtk.gtk_dialog_run = function() return response end
+		local out = sink()
+		local status = Host.main({ "--question", "--text=Q", "--ok-label=Use", "--extra-button=Remove",
+			"--cancel-label=Cancel" }, out, sink(), function() return lib end)
+		return status, out.text, calls
+	end
+
+	h.it("(dialog-extra-button) shows Cancel, the extra answer, then OK, OK the default", function()
+		local _, _, calls = ask(-6)
+		local labels = {}
+		for _, args in ipairs(calls_to(calls, "gtk_dialog_add_button")) do labels[#labels + 1] = args[2] end
+		h.assert_eq(labels, { "Cancel", "Remove", "Use" })
+		h.assert_eq(calls_to(calls, "gtk_dialog_set_default_response")[1][2], -5)
+	end)
+
+	h.it("(dialog-extra-button) the extra answer prints its label with the cancellation status, as zenity does", function()
+		local status, text = ask(1)
+		h.assert_eq(status, Host.EXIT_CANCELLED)
+		h.assert_eq(text, "Remove\n")
+	end)
+
+	h.it("(dialog-extra-button) OK and Cancel print nothing", function()
+		local status, text = ask(-5)
+		h.assert_eq(status, Host.EXIT_ACCEPTED)
+		h.assert_eq(text, "")
+		status, text = ask(-6)
+		h.assert_eq(status, Host.EXIT_CANCELLED)
+		h.assert_eq(text, "")
+	end)
+end)
+
+h.describe("tray three-way question (dialog-extra-button)", function()
+	--- Runs dialogs.ask_choice against a shell double answering as given.
+	--- @param result table { ok, output, reason, status } exec_checked returns.
+	--- @return string|nil answer, string|nil command
+	local function choose(result)
+		local Errors = require("diagnostics.engine.adapter_errors")
+		local Shell = require("core.process.adapters.shell_runner")
+		local saved_modal, saved_dialogs = package.loaded["core.ui.ui.modal"], package.loaded["menu.ui.builder.dialogs"]
+		package.loaded["core.ui.ui.modal"] = { run = function(fn) return fn() end }
+		package.loaded["menu.ui.builder.dialogs"] = nil
+		local command
+		Shell._set_runner(function(cmd)
+			command = cmd
+			return { ok = result.ok, output = result.output, error = result.ok and nil or "failed",
+				reason = result.status and Errors.COMMAND_EXITED_NONZERO or nil, status = result.status }
+		end)
+		local ok, answer = pcall(function()
+			return require("menu.ui.builder.dialogs").ask_choice("T", "Q", "Use", "Uninstall", "Cancel")
+		end)
+		Shell._reset_runner()
+		package.loaded["core.ui.ui.modal"], package.loaded["menu.ui.builder.dialogs"] = saved_modal, saved_dialogs
+		if not ok then error(answer, 0) end
+		return answer, command
+	end
+
+	h.it("(dialog-extra-button) names the three buttons on the host's command line", function()
+		local answer, command = choose({ ok = true, output = "" })
+		h.assert_eq(answer, "ok")
+		h.assert_true(command:find(" --question ", 1, true) ~= nil, command)
+		local caption = require("core.text.engine.utils_core").shell_quote(require("core.ui.engine.window_titles").compose("T"))
+		h.assert_true(command:find("--title=" .. caption, 1, true) ~= nil, "the caption is branded: " .. command)
+		h.assert_true(command:find("--ok-label='Use'", 1, true) ~= nil, command)
+		h.assert_true(command:find("--extra-button='Uninstall'", 1, true) ~= nil, command)
+		h.assert_true(command:find("--cancel-label='Cancel'", 1, true) ~= nil, command)
+	end)
+
+	h.it("(dialog-extra-button) the printed extra label is the second action, a silent cancel is Cancel", function()
+		h.assert_eq(choose({ ok = false, output = "Uninstall\n", status = Host.EXIT_CANCELLED }), "extra")
+		h.assert_eq(choose({ ok = false, output = "", status = Host.EXIT_CANCELLED }), "cancel")
+	end)
+
+	h.it("(dialog-extra-button) no display is nobody answering, never Cancel", function()
+		h.assert_nil(choose({ ok = false, output = "", status = Host.EXIT_UNAVAILABLE }))
+	end)
+end)
 
 h.describe("owned dialog host names its windows and fields (a11y-dialog-host)", function()
 	h.it("(a11y-dialog-host) a window without a title is named after the product", function()
@@ -409,5 +542,34 @@ h.describe("owned dialog host launch modes (dialog-host-shared-names)", function
 		os.execute("rm -rf " .. quote(base))
 		h.assert_true(code ~= Host.EXIT_UNAVAILABLE and code ~= Host.EXIT_ACCEPTED, tostring(code))
 		h.assert_nil(recorded, "the host stopped before reading the guard")
+	end)
+end)
+
+-- The « add a wrap symbol » entry keeps OK insensitive until its field holds
+-- exactly one user-perceived character; the closing symbol may also be empty
+-- (wrap-symbol-two-chars-2026-12-20).
+h.describe("owned dialog host answer rules (wrap-symbol-two-chars-2026-12-20)", function()
+	h.it("(wrap-symbol-two-chars-2026-12-20) an entry names a known answer rule", function()
+		local request = assert(Host.parse({ "--entry", "--title=T", "--text=One", "--accept=symbol" }))
+		h.assert_eq(request.options.accept, "symbol")
+		h.assert_true(assert(Host.parse({ "--entry", "--accept=symbol-or-empty" })).options.accept == "symbol-or-empty")
+		local unknown, why = Host.parse({ "--entry", "--accept=anything" })
+		h.assert_nil(unknown)
+		h.assert_true(tostring(why):find("unknown --accept rule", 1, true) ~= nil, tostring(why))
+		local misplaced, reason = Host.parse({ "--question", "--accept=symbol" })
+		h.assert_nil(misplaced)
+		h.assert_true(tostring(reason):find("entry only", 1, true) ~= nil, tostring(reason))
+	end)
+
+	h.it("(wrap-symbol-two-chars-2026-12-20) the symbol rule enables OK for one character only", function()
+		local symbol, optional = Host.ACCEPT_RULES.symbol, Host.ACCEPT_RULES["symbol-or-empty"]
+		for _, one in ipairs({ "(", "\194\171", "\240\159\145\141\240\159\143\189", "e\204\129" }) do
+			h.assert_true(symbol(one), "one character: " .. one)
+		end
+		for _, other in ipairs({ "", "ab", "((", "e\204\129a", "\t" }) do
+			h.assert_eq(symbol(other), false, "not one character: " .. other)
+		end
+		h.assert_true(optional(""), "an empty closing symbol means symmetric")
+		h.assert_eq(optional("ab"), false, "two closing characters keep OK insensitive")
 	end)
 end)

@@ -9,8 +9,7 @@ _CRDC_Sequence(State) {
 	Sequence := CB_GetSequenceNumber()
 	if State.Mode == "boundary" {
 		AssertTrue(FSWriteCreateDurable(State.Root . "\before.request", "copy"))
-		_CALC_WaitFile(State.Root . "\before.receipt", State)
-		State.Before := FSReadUtf8Exact(State.Root . "\before.receipt")
+		State.Before := _CALC_AwaitReceipt(State.Root . "\before.receipt", State)
 	}
 	return Sequence
 }
@@ -80,12 +79,10 @@ _CRDC_Run(Mode) {
 			_CALC_Completed.Bind(State))
 		Retired := false
 		AssertTrue(Task.start(), "the exact independent clipboard writer must start")
-		_CALC_WaitFile(Root . "\ready", State)
-		AssertEqual("ready", FSReadUtf8Exact(Root . "\ready"))
+		AssertEqual("ready", _CALC_AwaitReceipt(Root . "\ready", State))
 		if Mode == "foreign" {
 			AssertTrue(FSWriteCreateDurable(Root . "\before.request", "copy"))
-			_CALC_WaitFile(Root . "\before.receipt", State)
-			AssertEqual("copied", FSReadUtf8Exact(Root . "\before.receipt"))
+			AssertEqual("copied", _CALC_AwaitReceipt(Root . "\before.receipt", State))
 			AssertTrue(CB_GetSequenceNumber() != Expected, "the external copy must precede the actual comparison")
 		}
 		if Mode == "borrowed" {
@@ -112,8 +109,7 @@ _CRDC_Run(Mode) {
 				RawOpened := false
 			}
 			AssertTrue(FSWriteCreateDurable(Root . "\before.request", "release"))
-			_CALC_WaitFile(Root . "\before.receipt", State)
-			AssertEqual("released", FSReadUtf8Exact(Root . "\before.receipt"))
+			AssertEqual("released", _CALC_AwaitReceipt(Root . "\before.receipt", State))
 			AssertTrue(CB_RetryRestoreDebt(), "the admitted retry must settle its retained debt")
 		} else
 			AssertTrue(Result, "the actual coordinator must settle its exact admitted request")
@@ -138,7 +134,7 @@ _CRDC_Run(Mode) {
 			"no native restore lock may escape settlement")
 		AssertTrue(FSWriteCreateDurable(Root . "\after.request", "copy"))
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 10000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

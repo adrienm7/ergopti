@@ -25,195 +25,81 @@
 /* ========================= */
 
 :root {
+	/* Every page has both appearances: the browser draws its scrollbars, form
+	   controls and blank canvas in the system's one. */
+	color-scheme: light dark;
+
 	/* Apple system colours, light and dark appearance. */
 	--theme-blue: #007aff;
-	--theme-blue-dark: #0a84ff;
 	--theme-red: #ff3b30;
-	--theme-red-dark: #ff453a;
 	--theme-green: #34c759;
-	--theme-green-dark: #30d158;
 	--theme-orange: #ff9500;
 	--theme-orange-dark: #ff9f0a;
-	--theme-gray: #8e8e93;
 
 	/* Apple system greys and label colours. */
-	--theme-label: #1d1d1f;
-	--theme-gray4: #d1d1d6;
-	--theme-gray5: #e5e5ea;
 	--theme-gray6: #f2f2f7;
 	--theme-gray4-dark: #3a3a3c;
 	--theme-gray5-dark: #2c2c2e;
 	--theme-gray6-dark: #1c1c1e;
-	--theme-page-background: #f5f5f7;
 
-	/* White and the neutral greys that three or more page sheets spelled. They are
-	   static, like the rest of the palette: a page that wants a grey in one
-	   appearance only writes it in the matching rule. Added because no Apple
-	   system colour holds these exact values. */
+	/* White and the neutral greys no Apple system colour holds. */
 	--theme-white: #ffffff;
 	--theme-black: #000000;
-	--theme-grey-333: #333333;
 	--theme-grey-555: #555555;
 	--theme-grey-888: #888888;
 	--theme-grey-999: #999999;
 	--theme-grey-aaa: #aaaaaa;
-	--theme-grey-ccc: #cccccc;
 	--theme-grey-ddd: #dddddd;
-	--theme-grey-e0e0e0: #e0e0e0;
-	--theme-grey-e8e8ea: #e8e8ea;
-	--theme-grey-d8d8de: #d8d8de;
-	--theme-grey-2a2a2c: #2a2a2c;
-	--theme-grey-242426: #242426;
 	--theme-grey-444: #444444;
-	--theme-grey-666: #666666;
 
-	/* More Apple system colours, then the hues the metrics dashboards and the
-	   colour pickers spell more than once. The hue-* names carry their value:
-	   no system colour holds them. */
+	/* More Apple system colours, then the hues of the metrics dashboards and the
+	   colour pickers, named after their value: no system colour holds them. */
 	--theme-yellow: #ffcc00;
 	--theme-yellow-dark: #ffd60a;
 	--theme-purple-dark: #bf5af2;
-	--theme-pink-dark: #ff375f;
-	--theme-cyan-dark: #64d2ff;
-	--theme-indigo-dark: #5e5ce6;
-	--theme-hue-1e1e2e: #1e1e2e;
 	--theme-hue-30b0c7: #30b0c7;
 	--theme-hue-5ac8fa: #5ac8fa;
-	--theme-hue-f59e0b: #f59e0b;
-	--theme-hue-32d74b: #32d74b;
-	--theme-hue-ff6b35: #ff6b35;
-	--theme-hue-00c7be: #00c7be;
-	--theme-hue-e588f8: #e588f8;
 	--theme-hue-f87171: #f87171;
-	--theme-hue-0d0d1a: #0d0d1a;
-	--theme-hue-0d1a0d: #0d1a0d;
-	--theme-hue-f4a460: #f4a460;
 
-	/* The colours a single page or script spelled before the palette held every page
-	   colour (PAR-81). Named after their value, like the hues above: no system colour
-	   holds them, and the name keeps a reader from mistaking one for a role. */
-	--theme-grey-0b0b0b: #0b0b0b;
-	--theme-grey-111: #111111;
+	/* The colours of a single page or script (PAR-81), named after their value so
+	   that none is mistaken for a role. */
 	--theme-grey-131313: #131313;
-	--theme-grey-1a1a1a: #1a1a1a;
-	--theme-grey-1e1e1e: #1e1e1e;
 	--theme-grey-242424: #242424;
-	--theme-grey-2d2d2d: #2d2d2d;
-	--theme-grey-b0b0b0: #b0b0b0;
-	--theme-grey-bbb: #bbbbbb;
-	--theme-grey-bdbdbd: #bdbdbd;
-	--theme-grey-d0d0d0: #d0d0d0;
-	--theme-grey-e8e8e8: #e8e8e8;
-	--theme-grey-eaeaea: #eaeaea;
-	--theme-grey-f0f0f0: #f0f0f0;
 	--theme-grey-f1f1f1: #f1f1f1;
-	--theme-grey-f3f3f3: #f3f3f3;
-	--theme-grey-f5f5f5: #f5f5f5;
-	--theme-grey-f9f9f9: #f9f9f9;
 	/* The accessible accent: 8.6:1 under white text, 7.7:1 as text on the light
 	   grey background, where the Apple blue gives 4.0:1 and 3.6:1 (WCAG 1.4.6
 	   enhanced contrast, AAA). */
-	--theme-hue-004a99: #004a99;
-	--theme-hue-094771: #094771;
 	--theme-hue-0a3a6e: #0a3a6e;
-	--theme-hue-0f172a: #0f172a;
-	--theme-hue-111113: #111113;
-	--theme-hue-12121e: #12121e;
-	--theme-hue-154218: #154218;
-	--theme-hue-183060: #183060;
-	--theme-hue-1a1a1c: #1a1a1c;
-	--theme-hue-1a1a2e: #1a1a2e;
-	--theme-hue-1a2e1a: #1a2e1a;
 	--theme-hue-1a4bbf: #1a4bbf;
-	--theme-hue-1b1b1d: #1b1b1d;
-	--theme-hue-1e1608: #1e1608;
-	--theme-hue-1e1e20: #1e1e20;
-	--theme-hue-1e2a38: #1e2a38;
-	--theme-hue-1e2e1e: #1e2e1e;
-	--theme-hue-1f6feb: #1f6feb;
-	--theme-hue-22c55e: #22c55e;
-	--theme-hue-262629: #262629;
 	--theme-hue-2a2000: #2a2000;
-	--theme-hue-2a2a2d: #2a2a2d;
-	--theme-hue-2a4a7a: #2a4a7a;
-	--theme-hue-2d2d30: #2d2d30;
-	--theme-hue-2d4a63: #2d4a63;
-	--theme-hue-2f3137: #2f3137;
 	--theme-hue-333335: #333335;
-	--theme-hue-333336: #333336;
-	--theme-hue-343436: #343436;
-	--theme-hue-3a1f1f: #3a1f1f;
-	--theme-hue-3a3a3d: #3a3a3d;
 	--theme-hue-3b82f6: #3b82f6;
-	--theme-hue-3d3d41: #3d3d41;
-	--theme-hue-3fb950: #3fb950;
-	--theme-hue-46464a: #46464a;
 	--theme-hue-48484a: #48484a;
 	/* The muted text of every look in light: 7.1:1 or more on the white, grey and
 	   tinted surfaces it is read on (WCAG 1.4.6, AAA). */
 	--theme-hue-48484c: #48484c;
 	--theme-hue-4a1c1a: #4a1c1a;
-	--theme-hue-4a3a2d: #4a3a2d;
 	--theme-hue-4cd964: #4cd964;
-	--theme-hue-4da6ff: #4da6ff;
-	--theme-hue-4db6ff: #4db6ff;
-	--theme-hue-4ea1ff: #4ea1ff;
 	--theme-hue-5856d6: #5856d6;
 	--theme-hue-5a5a5c: #5a5a5c;
-	--theme-hue-5a8dee: #5a8dee;
 	--theme-hue-5c3800: #5c3800;
 	--theme-hue-5e5f60: #5e5f60;
-	--theme-hue-5eb1ff: #5eb1ff;
-	--theme-hue-73d98c: #73d98c;
 	--theme-hue-77dd77: #77dd77;
 	--theme-hue-8a1a14: #8a1a14;
-	--theme-hue-9973f2: #9973f2;
-	--theme-hue-9ae6ac: #9ae6ac;
 	--theme-hue-9ccaff: #9ccaff;
-	--theme-hue-9cdcfe: #9cdcfe;
-	--theme-hue-a0bfff: #a0bfff;
 	--theme-hue-a8d8ff: #a8d8ff;
 	--theme-hue-aec6cf: #aec6cf;
 	--theme-hue-af52de: #af52de;
-	--theme-hue-c4c4ca: #c4c4ca;
-	--theme-hue-c6d8f5: #c6d8f5;
-	--theme-hue-c8c8cc: #c8c8cc;
 	--theme-hue-cb99c9: #cb99c9;
-	--theme-hue-cc55ff: #cc55ff;
-	--theme-hue-ccdddd: #ccdddd;
 	--theme-hue-cfe0ff: #cfe0ff;
-	--theme-hue-cfe3f5: #cfe3f5;
 	--theme-hue-d0d0d4: #d0d0d4;
-	--theme-hue-d4d4d6: #d4d4d6;
-	--theme-hue-d9b3f7: #d9b3f7;
-	--theme-hue-d70015: #d70015;
-	--theme-hue-dceaff: #dceaff;
-	--theme-hue-dd1111: #dd1111;
 	--theme-hue-ddeeff: #ddeeff;
-	--theme-hue-e3f1e4: #e3f1e4;
-	--theme-hue-e8e8ed: #e8e8ed;
-	--theme-hue-e8f0ff: #e8f0ff;
-	--theme-hue-e8f4ff: #e8f4ff;
-	--theme-hue-ebebee: #ebebee;
-	--theme-hue-ececf0: #ececf0;
-	--theme-hue-eef4ff: #eef4ff;
-	--theme-hue-eef6ee: #eef6ee;
-	--theme-hue-f0c040: #f0c040;
-	--theme-hue-f0dcc0: #f0dcc0;
-	--theme-hue-f0f4ff: #f0f4ff;
-	--theme-hue-f2bf4d: #f2bf4d;
 	--theme-hue-f5f8ff: #f5f8ff;
-	--theme-hue-fbeceb: #fbeceb;
 	--theme-hue-ff2d55: #ff2d55;
 	--theme-hue-ff6961: #ff6961;
 	--theme-hue-ff6b00: #ff6b00;
-	--theme-hue-ff6b5f: #ff6b5f;
 	--theme-hue-ffc4bf: #ffc4bf;
-	--theme-hue-ff9d9d: #ff9d9d;
 	--theme-hue-ffe5e3: #ffe5e3;
-	--theme-hue-fff1d6: #fff1d6;
-	--theme-hue-fff3e0: #fff3e0;
-	--theme-hue-fff8e1: #fff8e1;
 	--theme-hue-fff8ee: #fff8ee;
 }
 
@@ -224,47 +110,21 @@
 /* ======================================= */
 
 :root {
-	--theme-bg: var(--theme-gray6);
-	--theme-surface: #fff;
-	--theme-surface-2: #f6f6f9;
-	--theme-separator: var(--theme-gray4);
-	--theme-text: var(--theme-label);
-	--theme-sub: var(--theme-hue-48484c);
-	--theme-accent: var(--theme-hue-004a99);
-	--theme-accent-soft: rgba(0, 122, 255, 0.12);
-	/* Behind white text (filled buttons, chips): no appearance's accent holds
-	   4.5:1 there, the dark one being made to be read on dark surfaces. */
-	--theme-accent-fill: var(--theme-hue-004a99);
-	--theme-danger: var(--theme-red);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-bg: var(--theme-gray6-dark);
-		--theme-surface: var(--theme-gray5-dark);
-		--theme-surface-2: #242426;
-		--theme-separator: var(--theme-gray4-dark);
-		--theme-text: #fff;
-		--theme-sub: rgba(235, 235, 245, 0.8);
-		/* Read as text on the dark surfaces: 8.2:1 on the surface and 9.1:1 on
-		   the second one, where the Apple blue gives 3.8:1 and 4.3:1 (WCAG 1.4.6). */
-		--theme-accent: var(--theme-hue-9ccaff);
-		--theme-accent-soft: rgba(10, 132, 255, 0.22);
-		--theme-danger: var(--theme-red-dark);
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-bg: var(--theme-gray6-dark);
-	--theme-surface: var(--theme-gray5-dark);
-	--theme-surface-2: #242426;
-	--theme-separator: var(--theme-gray4-dark);
-	--theme-text: #fff;
-	--theme-sub: rgba(235, 235, 245, 0.8);
-	/* The dark accent of the system appearance above, chosen in the settings. */
-	--theme-accent: var(--theme-hue-9ccaff);
-	--theme-accent-soft: rgba(10, 132, 255, 0.22);
-	--theme-danger: var(--theme-red-dark);
+	/* Read from the generated colour scale (theme_scale.css), which flips with
+	   the appearance and holds the text, the muted text and the accent at 7:1
+	   on every ground below, for any base hue (WCAG 1.4.6). */
+	--theme-bg: var(--scale-page);
+	--theme-surface: var(--scale-card);
+	--theme-surface-2: var(--scale-inset);
+	--theme-separator: var(--scale-card-edge);
+	--theme-text: var(--scale-strong);
+	--theme-sub: var(--scale-muted);
+	--theme-accent: var(--scale-accent);
+	--theme-accent-soft: var(--scale-accent-soft);
+	/* Behind white text (filled buttons, chips): the deep accent in both
+	   appearances, since the dark one's accent is made to be read. */
+	--theme-accent-fill: var(--scale-accent-fill);
+	--theme-danger: var(--scale-red-series);
 }
 
 /* ===================================================== */
@@ -274,41 +134,21 @@
 /* ===================================================== */
 
 :root {
-	--theme-dialog-text: #1a1a1a;
-	--theme-dialog-muted: var(--theme-hue-48484c);
-	--theme-dialog-background: #fff;
-	--theme-dialog-panel: #f6f6f6;
-	--theme-dialog-border: #e0e0e0;
-	--theme-dialog-code-background: #1e1e1e;
-	--theme-dialog-code-text: #d4d4d4;
-	--theme-dialog-accent: var(--theme-hue-004a99);
-	--theme-dialog-accent-text: #fff;
-	--theme-dialog-ok: #0f5f27;
-	--theme-dialog-fail: #951a13;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-dialog-text: #e6e6e6;
-		--theme-dialog-muted: #c8c8c8;
-		--theme-dialog-background: #1f1f1f;
-		--theme-dialog-panel: #2a2a2a;
-		--theme-dialog-border: #3a3a3a;
-		--theme-dialog-code-background: #111;
-		--theme-dialog-ok: #5fd37a;
-		--theme-dialog-fail: #ffb3ae;
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-dialog-text: #e6e6e6;
-	--theme-dialog-muted: #c8c8c8;
-	--theme-dialog-background: #1f1f1f;
-	--theme-dialog-panel: #2a2a2a;
-	--theme-dialog-border: #3a3a3a;
-	--theme-dialog-code-background: #111;
-	--theme-dialog-ok: #5fd37a;
-	--theme-dialog-fail: #ffb3ae;
+	/* The dialog look reads the generated colour scale (theme_scale.css, from
+	   the two base hues of web_theme_scale.toml): the scale flips with the
+	   appearance itself and holds every text at 7:1 for any hue. */
+	--theme-dialog-text: var(--scale-text);
+	--theme-dialog-muted: var(--scale-muted);
+	--theme-dialog-background: var(--scale-canvas);
+	--theme-dialog-panel: var(--scale-panel);
+	--theme-dialog-border: var(--scale-separator);
+	--theme-dialog-code-background: var(--scale-code-background);
+	--theme-dialog-code-text: var(--scale-code-text);
+	/* The primary button: white on the deep accent in both appearances. */
+	--theme-dialog-accent: var(--scale-accent-fill);
+	--theme-dialog-accent-text: var(--scale-on-accent-fill);
+	--theme-dialog-ok: var(--scale-ok);
+	--theme-dialog-fail: var(--scale-fail);
 }
 
 /* =========================================== */
@@ -318,44 +158,18 @@
 /* =========================================== */
 
 :root {
-	--theme-metrics-bg: var(--theme-page-background);
-	--theme-metrics-panel: #ffffff;
-	--theme-metrics-text: var(--theme-label);
-	/* 8.7:1 on the page, 7.3:1 on the red-tinted split boxes of the typing
-	   dashboard, where #48484c read 6.99:1 (WCAG 1.4.6); the system tertiary
-	   grey was 3.3:1 and 3.6:1. */
-	--theme-metrics-text-muted: var(--theme-hue-46464a);
-	--theme-metrics-strong: var(--theme-label);
-	--theme-metrics-border: #d2d2d7;
-	--theme-metrics-th-bg: var(--theme-gray5);
-	--theme-metrics-th-hover: var(--theme-gray4);
-	--theme-metrics-td-hover: #f0f0f5;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-metrics-bg: #1e1e1e;
-		--theme-metrics-panel: #2d2d2d;
-		--theme-metrics-text: #f0f0f0;
-		--theme-metrics-text-muted: #c8c8c8;
-		--theme-metrics-strong: #ffffff;
-		--theme-metrics-border: #444444;
-		--theme-metrics-th-bg: #333333;
-		--theme-metrics-th-hover: #444444;
-		--theme-metrics-td-hover: #3d3d3d;
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-metrics-bg: #1e1e1e;
-	--theme-metrics-panel: #2d2d2d;
-	--theme-metrics-text: #f0f0f0;
-	--theme-metrics-text-muted: #c8c8c8;
-	--theme-metrics-strong: #ffffff;
-	--theme-metrics-border: #444444;
-	--theme-metrics-th-bg: #333333;
-	--theme-metrics-th-hover: #444444;
-	--theme-metrics-td-hover: #3d3d3d;
+	/* Read from the generated colour scale (theme_scale.css), which flips with
+	   the appearance and holds every text at 7:1 on the page, the cards, the
+	   table heads and a hovered row, for any base hue. */
+	--theme-metrics-bg: var(--scale-page);
+	--theme-metrics-panel: var(--scale-card);
+	--theme-metrics-text: var(--scale-text);
+	--theme-metrics-text-muted: var(--scale-muted);
+	--theme-metrics-strong: var(--scale-strong);
+	--theme-metrics-border: var(--scale-card-edge);
+	--theme-metrics-th-bg: var(--scale-head);
+	--theme-metrics-th-hover: var(--scale-head-hover);
+	--theme-metrics-td-hover: var(--scale-row-hover);
 }
 
 /* ========================================= */
@@ -379,53 +193,15 @@
    white, so each mark also prints its name or has its table (the relief
    rule). */
 :root {
-	--theme-chart-gain: #2a78d6;
-	--theme-chart-loss: #eb6834;
-	--theme-chart-ramp-low: #e6effb;
-	--theme-chart-ramp-high: #104281;
-	--theme-chart-ramp-edge: #5f86bf;
-	--theme-chart-ramp-ink-strong: #ffffff;
-	--theme-chart-cat-1: #2a78d6;
-	--theme-chart-cat-2: #eb6834;
-	--theme-chart-cat-3: #1baf7a;
-	--theme-chart-cat-4: #eda100;
-	--theme-chart-cat-5: #e87ba4;
-	--theme-chart-cat-6: #008300;
+	--theme-chart-ramp-edge: var(--scale-chart-ramp-edge);
+	--theme-chart-cat-1: var(--scale-chart-cat-1);
+	--theme-chart-cat-2: var(--scale-chart-cat-2);
+	--theme-chart-cat-3: var(--scale-chart-cat-3);
+	--theme-chart-cat-4: var(--scale-chart-cat-4);
+	--theme-chart-cat-5: var(--scale-chart-cat-5);
 }
 
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-chart-gain: #3987e5;
-		--theme-chart-loss: #d95926;
-		--theme-chart-ramp-low: #2a3442;
-		--theme-chart-ramp-high: #9ec5f4;
-		--theme-chart-ramp-edge: #6d8fbd;
-		--theme-chart-ramp-ink-strong: #0d1a2b;
-		--theme-chart-cat-1: #3987e5;
-		--theme-chart-cat-2: #d95926;
-		--theme-chart-cat-3: #199e70;
-		--theme-chart-cat-4: #c98500;
-		--theme-chart-cat-5: #d55181;
-		--theme-chart-cat-6: #0ca30c;
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-chart-gain: #3987e5;
-	--theme-chart-loss: #d95926;
-	--theme-chart-ramp-low: #2a3442;
-	--theme-chart-ramp-high: #9ec5f4;
-	--theme-chart-ramp-edge: #6d8fbd;
-	--theme-chart-ramp-ink-strong: #0d1a2b;
-	--theme-chart-cat-1: #3987e5;
-	--theme-chart-cat-2: #d95926;
-	--theme-chart-cat-3: #199e70;
-	--theme-chart-cat-4: #c98500;
-	--theme-chart-cat-5: #d55181;
-	--theme-chart-cat-6: #0ca30c;
-}
-
-/* The Ergopti Studio mark's own colours (static/img/logo/studio.svg), the same
+/* The Ergopti Studio mark's own colours (the site image logo/studio.svg), the same
    in every appearance, as a logo keeps them. */
 :root {
 	--theme-logo-ink: #343048;
@@ -438,32 +214,12 @@
    in light so each holds 3:1 on the surfaces (3.9:1 at worst on
    --theme-surface-2, 3.5:1 on the dark one); high contrast draws them white. */
 :root {
-	--theme-mark-1: #2a78d6;
-	--theme-mark-2: #c4501f;
-	--theme-mark-3: #0b8a5c;
-	--theme-mark-4: #9a6700;
-	--theme-mark-5: #c2457a;
-	--theme-mark-6: #008300;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-mark-1: #3987e5;
-		--theme-mark-2: #d95926;
-		--theme-mark-3: #199e70;
-		--theme-mark-4: #c98500;
-		--theme-mark-5: #d55181;
-		--theme-mark-6: #0ca30c;
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-mark-1: #3987e5;
-	--theme-mark-2: #d95926;
-	--theme-mark-3: #199e70;
-	--theme-mark-4: #c98500;
-	--theme-mark-5: #d55181;
-	--theme-mark-6: #0ca30c;
+	--theme-mark-1: var(--scale-mark-1);
+	--theme-mark-2: var(--scale-mark-2);
+	--theme-mark-3: var(--scale-mark-3);
+	--theme-mark-4: var(--scale-mark-4);
+	--theme-mark-5: var(--scale-mark-5);
+	--theme-mark-6: var(--scale-mark-6);
 }
 
 :root[data-a11y-contrast='high'] {
@@ -481,7 +237,7 @@
    stop is light enough for the dark heat ink at 7:1 or more wherever the
    scale is read (WCAG 1.4.6; under the near-black #1d1d1f the red end,
    #f0605e, read 5.2:1: the ink is black and the red #ff6e6e, 7.7:1), in
-   both themes, so the stops are the same in both; the keys keep their 1 px edge against the surface, and every figure keeps its legend
+   both themes, so both use the same stops; the keys keep their 1 px edge against the surface, and every figure keeps its legend
    (0 to its largest value), its tooltips and its table, so no value is told
    by colour alone (tools/test/test-heat-scale.cjs). */
 :root {
@@ -506,20 +262,8 @@
    reach it on the light and dark surfaces. A status also says itself in words
    or with a mark, never by its colour alone (WCAG 1.4.1). */
 :root {
-	--theme-good-text: #0f5f27;
-	--theme-bad-text: #951a13;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-good-text: #5fd37a;
-		--theme-bad-text: #ffb3ae;
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-good-text: #5fd37a;
-	--theme-bad-text: #ffb3ae;
+	--theme-good-text: var(--scale-good-text);
+	--theme-bad-text: var(--scale-bad-text);
 }
 
 /* The colour-blind setting of the site (a11y_prefs.js): green and red merge
@@ -527,20 +271,8 @@
    5.5:1 on white, 5.7:1 and 6.8:1 on the dark surface (#2c2c2e). The charts'
    own palettes were already chosen for colour-blind readers. */
 :root[data-a11y-colors='cvd'] {
-	--theme-good-text: var(--theme-hue-004a99);
-	--theme-bad-text: #8a3700;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root[data-a11y-colors='cvd']:not([data-theme='light']) {
-		--theme-good-text: #9ccaff;
-		--theme-bad-text: #ffb877;
-	}
-}
-
-:root[data-a11y-colors='cvd'][data-theme='dark'] {
-	--theme-good-text: #9ccaff;
-	--theme-bad-text: #ffb877;
+	--theme-good-text: var(--scale-cvd-good-text);
+	--theme-bad-text: var(--scale-cvd-bad-text);
 }
 
 /* Windows high contrast (forced colours) drops background colours, which
@@ -585,8 +317,8 @@
 /* A keyboard focus ring every page shows, under the page's own rules (zero
    specificity), so a page that draws its own ring keeps it (WCAG 2.4.7). */
 :where(:focus-visible) {
-	outline: 2px solid var(--theme-accent);
-	outline-offset: 2px;
+	outline: 0.125rem solid var(--theme-accent);
+	outline-offset: 0.125rem;
 }
 
 /* At 200 % text in a 320 px window one word can be wider than its box
@@ -604,9 +336,17 @@
 	overflow-wrap: break-word;
 }
 
+/* A field's example text. The browsers' own grey was 4.6:1 on a light field and
+   2.4:1 on a dark one, and Firefox thins it; axe does not measure it. Zero
+   specificity on the field: a page's own rule wins. */
+:where(input, textarea)::placeholder {
+	color: var(--theme-dialog-muted);
+	opacity: 1;
+}
+
 /* The smallest side of a pointer target, 44 px (WCAG 2.5.5). */
 :root {
-	--theme-target-min: 44px;
+	--theme-target-min: 2.75rem;
 }
 
 /* Every pointer target is at least 44 by 44 px (WCAG 2.5.5, the maintainer's
@@ -660,13 +400,13 @@
    whose title is its title bar, so its outline starts at the top level. */
 .theme-sr-only {
 	clip-path: inset(50%);
-	height: 1px;
+	height: 0.0625rem;
 	min-block-size: 0;
 	min-inline-size: 0;
 	overflow: hidden;
 	position: absolute;
 	white-space: nowrap;
-	width: 1px;
+	width: 0.0625rem;
 }
 
 /* A metrics chart's values for the keyboard (metrics_chart_values.js): out
@@ -674,31 +414,32 @@
    so the dashboard's layout never moves. */
 .theme-chart-values:not([open]):not(:focus-within) {
 	clip-path: inset(50%);
-	height: 1px;
+	height: 0.0625rem;
 	overflow: hidden;
 	position: absolute;
 	white-space: nowrap;
-	width: 1px;
+	width: 0.0625rem;
 }
 
 .theme-chart-values:is([open], :focus-within) {
 	background: var(--theme-surface);
-	border: 1px solid var(--theme-separator);
-	border-radius: 8px;
-	bottom: 16px;
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.5rem;
+	bottom: 1rem;
 	color: var(--theme-text);
-	inset-inline-start: 16px;
+	inset-inline-start: 1rem;
 	max-height: 50vh;
-	max-width: calc(100vw - 32px);
+	max-width: calc(100vw - 2rem);
 	overflow: auto;
-	padding: 6px 12px;
+	padding: 0.375rem 0.75rem;
 	position: fixed;
 	z-index: 1000;
 }
 
 /* The system's reduced motion setting, and the website's own setting carried
    into the Studio frames by a11y_prefs.js: no animation, no smooth scrolling,
-   instant transitions (WCAG 2.3.3). */
+   no transition (WCAG 2.3.3). Zero, not nearly: each element would start its own
+   once its parent's has ended, and keep its old colour for some frames. */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -706,7 +447,7 @@
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 		scroll-behavior: auto !important;
-		transition-duration: 0.01ms !important;
+		transition-duration: 0s !important;
 	}
 }
 
@@ -716,11 +457,13 @@
 	animation-duration: 0.01ms !important;
 	animation-iteration-count: 1 !important;
 	scroll-behavior: auto !important;
-	transition-duration: 0.01ms !important;
+	transition-duration: 0s !important;
 }
 
 /* The website's reading settings (a11y_prefs.js). The pages size their text
-   in pixels, so a larger text zooms the page, as the browser's own zoom does. */
+   in rem against the browser's default root size, and a larger text zooms the
+   page, as the browser's own zoom does, so lengths a script sets in pixels
+   grow with it. */
 :root[data-a11y-font='hyperlegible'] :is(body, body *) {
 	font-family: 'Atkinson Hyperlegible', system-ui, sans-serif !important;
 }
@@ -740,7 +483,7 @@
 }
 
 /* Shorter lines and text aligned to the start, as on the site
-   (src/site/lib/css/accessibility.css): running text only, not the tools' grids,
+   (apps/site/src/web/lib/css/accessibility.css): running text only, not the tools' grids,
    tables and buttons. */
 :root[data-a11y-measure='short'] :is(p, li, dd, dt, blockquote, figcaption, caption, summary) {
 	max-width: 50ch !important;
@@ -819,4 +562,10 @@
 	--theme-good-text: #30d158;
 	--theme-bad-text: #ff6961;
 	color-scheme: dark;
+}
+
+/* The colour-blind pair on those black surfaces: 12:1 for both. */
+:root[data-a11y-contrast='high'][data-a11y-colors='cvd'] {
+	--theme-good-text: #9ccaff;
+	--theme-bad-text: #ffb877;
 }

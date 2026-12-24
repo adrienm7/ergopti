@@ -455,7 +455,11 @@ local function with_chord_fixture(mode, body)
 				local function raw_save() calls.saves = calls.saves + 1; return save() end
 				owner = Chords.new({ state = state, script_control = facade, admission = global.run_exclusive,
 					paused = function() return paused end, save_prefs = raw_save })
-				package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end, section = function(key) return key end, decorate_section = function(value) return value end }
+				-- A counted group title needs its translation: the count policy
+				-- refuses a title that is still its key (« Raccourcis de gestion du
+				-- script (n) », caption_count_policy), so the group is translated here.
+				local counted = { ["menu.shortcuts.script_shortcuts"] = "Script management shortcuts" }
+				package.loaded["core.i18n.engine.i18n"] = { get = function(key) return counted[key] or key end, section = function(key) return key end, decorate_section = function(value) return value end }
 				package.loaded["shortcuts.engine"] = { DEFAULT_STATE = { shortcuts = true, chatgpt_url = "https://example.test" } }
 				package.loaded["shortcuts.engine.actions.text"] = { WRAP_GROUPS = {}, build_active_wrap_pairs = function() return {} end }
 				package.loaded["core.fs.engine.dir"] = { entries = function() return {} end }

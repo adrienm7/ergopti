@@ -39,12 +39,6 @@
 ; ==================================================
 ; ==================================================
 
-; Reads a windows/-relative source file.
-_DSU_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
 
 ; Returns the 1-based line index of the first occurrence of Needle in Lines array,
 ; or 0 when not found.

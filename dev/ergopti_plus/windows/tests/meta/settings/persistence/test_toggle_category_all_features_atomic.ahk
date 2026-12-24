@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/settings/persistence/test_toggle_category_all_features_atomic.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/settings/persistence/test_toggle_category_all_features_atomic.ahk
 
 ; ==============================================================================
 ; MODULE: ToggleCategoryAllFeatures Atomicity Meta Test

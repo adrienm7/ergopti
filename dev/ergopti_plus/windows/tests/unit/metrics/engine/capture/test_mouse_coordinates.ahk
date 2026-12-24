@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/capture/test_mouse_coordinates.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/capture/test_mouse_coordinates.ahk
 
 _KMC_NewState() {
 	return {

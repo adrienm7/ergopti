@@ -20,6 +20,7 @@ end
 --- ==============================================================================
 
 local M = {}
+local SystemCommands = require("core.process.engine.system_commands")
 
 --- The folders the system installs desktop entries into, searched in order.
 M.SYSTEM_APPLICATIONS = "/usr/share/applications/"
@@ -54,7 +55,7 @@ function M.native_ports()
 		-- An Electron program's marker sits next to its real executable; a bare
 		-- name is looked up on PATH and its links are followed first.
 		has_marker = function(program, marker)
-			local pipe = io.popen("p=$(command -v " .. quote(program) .. " 2>/dev/null) && readlink -f \"$p\"")
+			local pipe = io.popen("p=$(command -v " .. quote(program) .. " 2>/dev/null) && " .. SystemCommands.path("readlink") .. " -f \"$p\"")
 			local real = pipe and pipe:read("*l")
 			if pipe then pipe:close() end
 			if not real or real == "" then return false end
@@ -156,7 +157,7 @@ function M.run(ports)
 		source = source, source_path = source_path, name = name, open_item = open_item, icon = icon,
 		catalogue = ports.catalogue, data_home = ports.data_home, home = ports.home, has_marker = ports.has_marker,
 		taken = function(id)
-			return ports.exists(ports.data_home .. "/ergopti/" .. ports.catalogue.profile_folder .. "/" .. id)
+			return ports.exists(ports.data_home .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/" .. ports.catalogue.profile_folder .. "/" .. id)
 				or ports.exists(ports.data_home .. "/applications/" .. ports.catalogue.window_class_prefix .. id .. ".desktop")
 		end,
 	})

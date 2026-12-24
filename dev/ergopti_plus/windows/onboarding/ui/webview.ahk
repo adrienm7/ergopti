@@ -40,7 +40,7 @@ global ONBOARDING_APP_ID := "onboarding"
 ; packaged local web UI. Mappings are per-CoreWebView2 instance, so this does not
 ; affect the model_browser host that shares the same environment.
 global ONBOARDING_VHOST        := "ergopti.onboarding"   ; -> _SharedDir\ui\onboarding
-global ONBOARDING_VHOST_ASSETS := "ergopti.assets"       ; -> _StaticDir (language flags)
+global ONBOARDING_VHOST_ASSETS := "ergopti.assets"       ; -> _ImgDir (language flags)
 ; COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW — let the page load these mapped
 ; resources, including cross-origin from the assets host.
 global WEBVIEW_HOST_ACCESS_ALLOW := 1
@@ -144,7 +144,7 @@ _Onboarding_TryWeb() {
 	}
 	; The title follows the wizard's language, as the page's own title does.
 	g := Gui_Create("+Resize +MinSize" . Geo.min_w . "x" . Geo.min_h, _Onboarding_Translate(_ob_locale, "onboarding.window_title"))
-	g.BackColor := "0x1e1e1e"
+	WebView_DressWindow(g)
 	g.MarginX   := 0
 	g.MarginY   := 0
 	Placeholder := g.Add("Text", "x0 y0 w" . Geo.w . " h" . Geo.h, "")
@@ -225,13 +225,13 @@ _Onboarding_TryWeb() {
 	; Map virtual hosts BEFORE navigating so the document and every relative
 	; asset resolve through a real origin (see ONBOARDING_VHOST comment for why
 	; file:// is avoided). The frontend folder serves index.html/script.js/style.css;
-	; the static folder serves the flag PNGs injected as absolute URLs.
+	; the image folder serves the flag PNGs injected as absolute URLs.
 	; Map the SHARED-UI parent folder (not just onboarding/) so relative paths
 	; like ../host_bridge.js resolve correctly inside the mapped origin. WebView2
 	; blocks any path that escapes the VHOST root — mapping the parent keeps
 	; every shared ui/ asset reachable without duplicating host_bridge.js.
 	try _OnbWeb_WebView.SetVirtualHostNameToFolderMapping(ONBOARDING_VHOST, _SharedDir . "\ui", WEBVIEW_HOST_ACCESS_ALLOW)
-	try _OnbWeb_WebView.SetVirtualHostNameToFolderMapping(ONBOARDING_VHOST_ASSETS, _StaticDir, WEBVIEW_HOST_ACCESS_ALLOW)
+	try _OnbWeb_WebView.SetVirtualHostNameToFolderMapping(ONBOARDING_VHOST_ASSETS, _ImgDir, WEBVIEW_HOST_ACCESS_ALLOW)
 
 	ReadingPrefs_Track(_OnbWeb_WebView)
 	_OnbWeb_WebView.AddScriptToExecuteOnDocumentCreated(_OnbWeb_SeedScript(_ob_locale))
@@ -461,6 +461,8 @@ _OnbWeb_InjectInitData(SessionEpoch := unset, ReadFn := OnboardingReadCurrentVal
 		; The page fills the metrics consent warning with this path; later folder
 		; changes arrive through resolveMetricsPath -> window.setMetricsPath.
 		. ",metrics_path:" . _OnbWeb_JsStr(_Onboarding_MetricsPathFor(ConfigDir))
+		; The tools the import step names: existence checks only.
+		. ",import_detected:" . ImportDetection_PayloadJson()
 		. ",strings:" . StringsFn.Call(_ob_locale)
 		. "})"
 	return _OnbWeb_Eval(js, SessionEpoch)
@@ -596,8 +598,8 @@ _OnbWeb_LoadExistingConfig(Dir, Request, SessionEpoch := unset, ReadFn := Onboar
 
 ; Validates the page's finish payload before anything changes.
 ; @param Answers any The payload's "answers" value.
-; @returns {Map|String} "locale", "config_dir", "rows" and "tap_hold_keys", or
-;   why it was refused.
+; @returns {Map|String} "locale", "config_dir", "rows", "tap_hold_keys" and
+;   "import_now", or why it was refused.
 _OnbWeb_FinishPlan(Answers) {
 	if !(Answers is Map)
 		return "the answers are not an object"
@@ -616,8 +618,11 @@ _OnbWeb_FinishPlan(Answers) {
 	TapHoldKeys := OnboardingTapHoldKeys(Index, Answers.Get("operations", ""))
 	if !(TapHoldKeys is Array)
 		return TapHoldKeys
+	ImportNow := Answers.Get("import_now", "")
+	if !_OnboardingIsBoolean(ImportNow)
+		return "the import answer is not true or false"
 	return Map("locale", Locale, "config_dir", ConfigDir, "rows", Rows,
-		"tap_hold_keys", TapHoldKeys)
+		"tap_hold_keys", TapHoldKeys, "import_now", ImportNow)
 }
 
 ; Commits the validated answers through _Onboarding_Commit (config.toml, the
@@ -658,7 +663,8 @@ _OnbWeb_Finish(Answers, SessionEpoch := unset) {
 	; config/path owners remain held until that callback, and a refused reload
 	; leaves this retry surface intact.
 	TapHoldKeys := Plan["tap_hold_keys"]
-	return _Onboarding_Commit(Plan["locale"], Plan["config_dir"], Plan["rows"], TapHoldKeys, _OnbWeb_Reset)
+	return OnboardingImportRequest_AroundCommit(Plan["import_now"],
+		() => _Onboarding_Commit(Plan["locale"], Plan["config_dir"], Plan["rows"], TapHoldKeys, _OnbWeb_Reset))
 }
 
 ; Starts the elevated touchpad-gesture configuration (registry value set + PnP
@@ -729,16 +735,16 @@ _OnbWeb_LocalesJson() {
 	return "[" . out . "]"
 }
 
-; Returns a file:// URL to the locale's PNG flag (static/img/flags/<code>.png),
+; Returns a file:// URL to the locale's PNG flag (flags/<code>.png of the site images),
 ; or "" when the asset is missing. Windows has no flag-emoji font, so the
 ; WebView2 frontend renders these PNGs as <img> instead of the emoji glyph the
 ; macOS WKWebView path displays from [_meta].flag.
 _OnbWeb_FlagUrl(Code) {
-	global _StaticDir, ONBOARDING_VHOST_ASSETS
-	path := _StaticDir . "\img\flags\" . Code . ".png"
+	global _ImgDir, ONBOARDING_VHOST_ASSETS
+	path := _ImgDir . "\flags\" . Code . ".png"
 	if !FileExist(path)
 		return ""
-	return "https://" . ONBOARDING_VHOST_ASSETS . "/img/flags/" . Code . ".png"
+	return "https://" . ONBOARDING_VHOST_ASSETS . "/flags/" . Code . ".png"
 }
 
 ; Reads the [_meta].flag glyph for a locale from its JSON file. Returns "" when
@@ -762,8 +768,10 @@ _OnbWeb_LocaleFlag(Code) {
 _OnbWeb_LocaleStringsJson(Code) {
 	global _SharedDir
 	path := _SharedDir . "\core\i18n\data\locales\" . Code . ".json"
+	; The page shows the values as they are: the {@name} product placeholders are
+	; filled here, on the raw text (no product name holds a JSON escape).
 	if FileExist(path) {
-		try return FileRead(path, "UTF-8")
+		try return I18nFillProductNames(FileRead(path, "UTF-8"))
 	}
 	return "{}"
 }

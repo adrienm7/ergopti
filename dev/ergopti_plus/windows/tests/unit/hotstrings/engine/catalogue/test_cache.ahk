@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/catalogue/test_cache.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/catalogue/test_cache.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstrings Self-Healing Cache Tests
@@ -39,11 +39,11 @@
 ; ===============================
 ; ===============================
 
-; Point the cache at the real shared hotstrings tree (static/ergopti_plus/_shared)
+; Point the cache at the real shared hotstrings tree (apps/ergoptia/src/_shared)
 ; resolved relative to the tests directory, so the build reads the genuine TOMLs.
 _HsCacheTestSharedDir() {
 	SplitPath(A_ScriptDir, , &WindowsDir)   ; ...\windows
-	SplitPath(WindowsDir, , &DriversDir)    ; ...\ergopti_plus
+	SplitPath(WindowsDir, , &DriversDir)    ; ...\ergoptia
 	return DriversDir . "\_shared"
 }
 

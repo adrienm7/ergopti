@@ -32,7 +32,7 @@ end
 local LOCALISED_NAME = "Ergopti+"
 local KL_NAME = "Ergopti_v2_2_2_plus"
 local KEYLAYOUT_PATH = "/tmp/Ergopti.bundle/Contents/Resources/Ergopti_v2_2_2_plus.keylayout"
-local NATIVE_HELPER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local NATIVE_HELPER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 
 --- Clears every stateful module owned by this test fixture.
@@ -518,6 +518,18 @@ helpers.describe("input-source mutations: deadline owns the subprocess", functio
 				end,
 			},
 			{
+				label = "disable_prefix",
+				executable = helpers.HEALTHY_PYTHON,
+				invoke = function(IS, done)
+					return IS.disable_keylayout_prefix_async("EPProbe", "EPProbe*", done)
+				end,
+				assert_args = function(args)
+					helpers.assert_eq(args[1], "-c")
+					helpers.assert_eq(args[3], "disable_prefix")
+					helpers.assert_eq(args[4], "EPProbe")
+				end,
+			},
+			{
 				label = "upgrade",
 				executable = NATIVE_HELPER,
 				invoke = function(IS, done)
@@ -573,6 +585,13 @@ helpers.describe("input-source mutations: deadline owns the subprocess", functio
 				stdout = "ABSENT\n",
 				invoke = function(IS, done)
 					return IS.disable_keylayout_source_async(KL_NAME, "Ergopti+", done)
+				end,
+			},
+			{
+				label = "disable_prefix",
+				stdout = "ABSENT\n",
+				invoke = function(IS, done)
+					return IS.disable_keylayout_prefix_async("EPProbe", "EPProbe*", done)
 				end,
 			},
 			{
@@ -790,7 +809,7 @@ helpers.describe("input-source enable: the preference is not the live state (com
 		local script = source:match("local ENABLED_LIST_SCRIPT = %[%[(.-)%]%]")
 		helpers.assert_not_nil(script, "the editor script is found")
 		helpers.assert_true(script:find("launchctl", 1, true) == nil, "the editor restarts no agent")
-		helpers.assert_true(script:find('run_child(["defaults", "import", DOMAIN, tmp])', 1, true) ~= nil)
+		helpers.assert_true(script:find('run_child([DEFAULTS, "import", DOMAIN, tmp])', 1, true) ~= nil)
 		helpers.assert_true(script:find('os.unlink(tmp)\n\nprint("OK")', 1, true) ~= nil,
 			"OK follows the import directly")
 	end)

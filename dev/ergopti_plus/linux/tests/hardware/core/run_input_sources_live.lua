@@ -65,7 +65,7 @@ local function settle(switcher)
 end
 
 local function write_config(on_pause, on_resume)
-	local dir = assert(os.getenv("XDG_CONFIG_HOME")) .. "/ergopti"
+	local dir = assert(os.getenv("XDG_CONFIG_HOME")) .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name
 	os.execute("mkdir -p '" .. dir .. "'")
 	local handle = assert(io.open(dir .. "/config.toml", "wb"))
 	handle:write(string.format('[layout]\npause_switch_enabled = true\non_pause = "%s"\non_resume = "%s"\n',
@@ -73,6 +73,8 @@ local function write_config(on_pause, on_resume)
 	handle:close()
 end
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local InputSourceSwitch = require("layouts.adapters.input_source_switch")
 local PauseSwitch = require("layouts.engine.emulation.pause_layout_switch")
 local Rows = require("layouts.ui.menu.active_layout_rows")

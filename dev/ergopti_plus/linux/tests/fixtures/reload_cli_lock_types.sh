@@ -3,7 +3,7 @@ set -eu
 tool=$1
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-folder="$dir/ergopti/control"
+folder="$dir/ergoptia/control"
 mkdir -p "$folder"
 token=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 printf '{"pid":%s,"token":"%s","driver":"linux"}\n' "$$" "$token" > "$folder/session.json"

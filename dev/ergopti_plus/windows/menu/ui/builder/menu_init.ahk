@@ -20,24 +20,18 @@
 
 
 
-; Collect runtime-registered personal shortcut DATA without a native destination.
-; Literal zero means absent registry; a present empty child Array remains valid.
-; The central declared frame receiver owns separator and group rendering. Reads from the
-; ``_PersonalShortcutsRegistry`` global populated by RegisterPersonalFeature
-; so no Features v1 Map access is required.
+; The rows of the « Raccourcis personnels » submenu: one switch per part the user's
+; personal_shortcuts.ahk registered with RegisterPersonalFeature, saved under
+; [shortcuts.personal], or one greyed hint row when it registered none
+; (maintainer, 2026-12-20; the same rows on macOS and Linux). Reads the
+; ``_PersonalShortcutsRegistry`` global the entry script creates.
 _PersonalShortcutRows() {
 	global _PersonalShortcutsRegistry
-	if !_PersonalShortcutsRegistry.Has("__Order") {
-		return 0
-	}
-	Names := _PersonalShortcutsRegistry["__Order"]
-	if (Names.Length == 0) {
-		return 0
-	}
-
-	; One nested row per registered personal shortcut, drawn by the renderer.
+	if !IsSet(_PersonalShortcutsRegistry) || !(_PersonalShortcutsRegistry is Map)
+			|| !(_PersonalShortcutsRegistry.Get("__Order", 0) is Array)
+		throw Error("Personal shortcut inventory is unavailable.")
 	PersonalRows := []
-	for _, Name in Names {
+	for _, Name in _PersonalShortcutsRegistry["__Order"] {
 		; Label comes straight from the registry (the description, or the name
 		; itself when none); the v2 path keys the lowercased name under
 		; [shortcuts.personal]. Names are already lowercased at registration.
@@ -48,7 +42,20 @@ _PersonalShortcutRows() {
 			PersonalRows.Push(Row)
 		}
 	}
-	return PersonalRows
+	if PersonalRows.Length > 0
+		return PersonalRows
+	return MenuRenderer_StatusRows("personal_shortcuts_group", "personal_shortcut_parts", "none_registered")
+}
+
+; How many registered personal parts are switched on: the ticked rows of the
+; submenu, counted in its « Raccourcis personnels (n) » title.
+PersonalShortcutEnabledCount() {
+	Count := 0
+	for _, Path in PersonalShortcutScopePaths() {
+		if MenuFeatureRowChecked(Path)
+			Count += 1
+	}
+	return Count
 }
 
 
@@ -142,6 +149,8 @@ _MI_TopLevelBuilders() {
 		"keyboard_layout", _MI_StageLayout,
 		MenuCommand.KEYBOARD_CORE_STATUS, _MI_StageKeyboardCoreStatus,
 		MenuCommand.ERGOPTI_STUDIO, _MI_StageErgoptiStudio,
+		MenuCommand.TYPING_TRAINER, _MI_StageTypingTrainer,
+		MenuCommand.KEYBOARD_MAP, _MI_StageKeyboardMap,
 		"hotstrings",      _MI_StageHotstrings,
 		"llm",             _MI_StageLlm,
 		"agent",           _MI_StageAgent,
@@ -217,8 +226,7 @@ _MI_StageTopLevel(TopLevel, Builders, IncludeFn := 0) {
 ; ── 🌐 Dispositions et émulation — built from manifest via MenuRenderer_Build.
 ; The two feature blocks are `list` providers: each names its layout feature
 ; and returns its row, which the renderer materialises.
-; ``active_layouts`` lists the layouts installed for the user (_LAY_ActiveLayoutRows);
-; ``layout_system_install`` installs the Ergopti system layout (SystemLayout_MenuRows).
+; ``active_layouts`` lists the layouts installed for the user (_LAY_ActiveLayoutRows).
 _MI_StageLayout() {
 	global _MI_LayoutDeferred
 	Receiver := MenuRenderer_GroupReceiver("top_level", "keyboard_layout")
@@ -231,7 +239,6 @@ _MI_StageLayout() {
 		"layout_features_altgr",  (*) => _LAY_LayoutFeatureAltGrRows(),
 		"layout_switching",       (*) => PauseLayoutSwitch_MenuRows(),
 		"active_layouts",         (*) => _LAY_ActiveLayoutRows(),
-		"layout_system_install",  (*) => SystemLayout_MenuRows(),
 	)
 	; The accented-letter group stays enabled without the Ergopti emulation: the
 	; shortcuts then follow the user's own layout (accented_shortcuts.ahk).
@@ -314,6 +321,35 @@ _MI_StageErgoptiStudio() {
 		TrayMenuStage_Disable(Row["label"])
 }
 
+; ── Typing trainer — one top-level command opening the trainer's window
+; (layouts/ui/typing_trainer_window.ahk). Like the Studio row, a click made
+; before input readiness waits in the startup admission, and it stays live
+; while paused (EDD-1).
+_MI_StageTypingTrainer() {
+	Row := MenuRenderer_CommandRow("top_level", MenuCommand.TYPING_TRAINER,
+		Map(MenuCommand.TYPING_TRAINER, TypingTrainer_Open))
+	if !(Row is Map) || !Row.Has("action")
+		throw Error("The declared typing trainer row was refused before native construction.")
+	TrayMenuStage_AddAction(Row["label"], Row["action"])
+	if Row.Get("disabled", false)
+		TrayMenuStage_Disable(Row["label"])
+}
+
+
+; ── My keyboard — one top-level command opening the window that shows what
+; every key does (keyboard/ui/keyboard_map_window.ahk). Like the Studio row, a
+; click made before input readiness waits in the startup admission, and it
+; stays live while paused.
+_MI_StageKeyboardMap() {
+	Row := MenuRenderer_CommandRow("top_level", MenuCommand.KEYBOARD_MAP,
+		Map(MenuCommand.KEYBOARD_MAP, KeyboardMap_Open))
+	if !(Row is Map) || !Row.Has("action")
+		throw Error("The declared keyboard map row was refused before native construction.")
+	TrayMenuStage_AddAction(Row["label"], Row["action"])
+	if Row.Get("disabled", false)
+		TrayMenuStage_Disable(Row["label"])
+}
+
 
 ; ── Hotstrings ⚡ — built from manifest via MenuRenderer_Build.
 ; Dynamic handlers supply the runtime-dependent blocks (params, categories,
@@ -347,6 +383,7 @@ _MI_StageHotstrings() {
 		MenuCommand.IDLE_RESET, (Seconds) => SetHotstringsIdleResetSeconds(Seconds),
 		"idle_reset_custom", (*) => PromptHotstringsIdleResetSeconds(),
 		MenuCommand.CASCADE_MAX_ARROWS, (Arrows) => SetHotstringsCascadeMaxArrows(Arrows),
+		MenuCommand.REMINDER_MODE, (Mode) => SetHotstringsReminderMode(Mode),
 		ConfigLeaf.CLICK_RESETS_WORD, (*) => ToggleHotstringsClickResetsWord(),
 		ConfigLeaf.ARROW_RESETS_WORD, (*) => ToggleHotstringsWordResetFlag(ConfigLeaf.ARROW_RESETS_WORD),
 		ConfigLeaf.SHORTCUT_RESETS_WORD, (*) => ToggleHotstringsWordResetFlag(ConfigLeaf.SHORTCUT_RESETS_WORD),
@@ -358,6 +395,7 @@ _MI_StageHotstrings() {
 		ConfigKey.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS, () => HSE_BackspaceRestoreWindowMsCurrent(),
 		ConfigKey.HOTSTRINGS_IDLE_RESET_SECONDS, () => HSE_IdleResetSecondsCurrent(),
 		ConfigKey.HOTSTRINGS_CASCADE_MAX_ARROWS, () => HSE_CascadeMaxArrowsCurrent(),
+		ConfigKey.HOTSTRINGS_REMINDER_MODE, () => HSE_ReminderModeCurrent(),
 		"hotstrings_click_resets_word", () => HSE_ClickResetsWordCurrent(),
 		"hotstrings_arrow_resets_word", () => HSE_WordResetFlagCurrent(ConfigLeaf.ARROW_RESETS_WORD),
 		"hotstrings_shortcut_resets_word", () => HSE_WordResetFlagCurrent(ConfigLeaf.SHORTCUT_RESETS_WORD),
@@ -380,8 +418,10 @@ _MI_StageHotstrings() {
 		"hotstring_disabled_entries",    (*) => _HS_DisabledEntryRows(),
 		; « Applications sans hotstrings » (hotstring_app_rows.ahk).
 		"hotstring_disabled_apps",       (*) => _HS_DisabledAppRows(),
+		"hotstring_personal_only_apps",  (*) => _HS_PersonalOnlyAppRows(),
 		; « Langues du dictionnaire » and « Désactiver dans » (dictionary/menu_rows.ahk).
 		"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),
+		"hotstring_typography_language", (*) => TypographyMenuRows(),
 		; The five category blocks. Their ROW — label, count, checkmark and
 		; position — is the renderer's now; the submenu hanging off each one is
 		; still SubMenus[Category], assembled by a different subsystem, and is
@@ -398,6 +438,8 @@ _MI_StageHotstrings() {
 	; is no whole-tree « all sections » row: each submenu owns its bulk rows.
 	_HotCommands := _HS_ScopeCommands()
 	_HotCommands[MenuCommand.HOTSTRINGS_TOGGLE] := MenuRenderer_CategoryGateCommand("Hotstrings")
+	; The quick search over the hotstrings, opened while paused as the editor is (EDD-1).
+	_HotCommands[MenuCommand.HOTSTRING_PALETTE_OPEN] := (*) => HotstringPalette_Open()
 	_HotGetters := Map(
 		"hotstrings_enabled", () => IsCategoryGated("Hotstrings"),
 	)
@@ -406,6 +448,7 @@ _MI_StageHotstrings() {
 		"hotstrings_params", (*) => MenuRenderer_Build("hotstrings_params_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders, _HotParamCommands, _HotParamGetters),
 		; The dictionary layer: its two switches are feature rows, its languages a list.
 		"hotstrings_dictionary", (*) => MenuRenderer_Build("hotstrings_dictionary_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),
+		"hotstrings_typography", (*) => MenuRenderer_Build("hotstrings_typography_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),
 	)
 	BootProfile_Mark("MENU/initMenu: pre-hotstrings render")
 	HotstringsMenu := MenuDeferOrBuild((Target) => MenuRenderer_Build("hotstrings_menu", "Hotstrings", _HotDynHandlers, _HotGroupBuilders, _HotListProviders, _HotCommands, _HotGetters, Target), "hotstrings_menu")
@@ -600,7 +643,7 @@ _MI_StageReload() {
 
 _MI_StageQuit() {
 	Row := MenuRenderer_CommandRow("top_level", "quit",
-		Map("quit", MenuStartupLifecycleDispatch.Bind("quit", ActivateExitApp)))
+		Map("quit", MenuStartupLifecycleDispatch.Bind("quit", QuitConfirmation_FromTray)))
 	if Row is Map && Row.Has("action") {
 		; The caption, then the chord that quits after a tab (ScriptShortcutTrayLabel).
 		Row["label"] := ScriptShortcutTrayLabel(Row["label"], "script_quit")
@@ -622,9 +665,8 @@ _MI_StageDebug() {
 ; Every row there is a `command`, so the renderer builds each label and the
 ; separator from the declaration and this driver supplies only what a click
 ; does. It replaced « Actions globales » and the two top-level rows that opened
-; the folders editor and the setup wizard. The « Anti-veille » submenu hangs
-; in its keep_awake group since 2026-11-26 (maintainer), built unchanged by
-; shortcuts/engine/auto_click.ahk.
+; the folders editor and the setup wizard. Configuration has no group: the
+; « Anti-veille » submenu moved to the Shortcuts menu on 2026-12-20 (maintainer).
 _MI_BuildConfigurationMenu() {
 	Commands := _MI_GlobalScopeCommands()
 	for Id, Callback in Map(
@@ -632,17 +674,19 @@ _MI_BuildConfigurationMenu() {
 		MenuCommand.CONFIG_FOLDER,       FilePathsEditor,
 		MenuCommand.SETUP_WIZARD,        Onboarding_ShowFromMenu,
 		MenuCommand.PROXY_OVERRIDE,      ProxyOverride_Command,
+		MenuCommand.NETWORK_CONNECTIONS, Updater_OpenNetworkDocument,
 		MenuCommand.READING_FONT,        (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_FONT, Value),
-		MenuCommand.READING_SPACING,     (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_SPACING, Value)
+		MenuCommand.READING_SPACING,     (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_SPACING, Value),
+		ConfigLeaf.CONFIRM_QUIT,         (*) => QuitConfirmation_SetEnabled(!QuitConfirmation_IsEnabled())
 	)
 		Commands[Id] := Callback
 	; The reading choices of the windows tick their current value
 	; (core/ui/engine/webview/reading_preferences.ahk).
 	StateGetters := Map(
 		ConfigKey.SCRIPT_READING_FONT,    (*) => ReadingPrefs_Get(ConfigLeaf.READING_FONT),
-		ConfigKey.SCRIPT_READING_SPACING, (*) => ReadingPrefs_Get(ConfigLeaf.READING_SPACING))
-	GroupBuilders := Map("keep_awake", () => _MI_BuildKeepAwakeMenu())
-	return MenuRenderer_Build("configuration_menu", "Configuration", "", GroupBuilders, "", Commands, StateGetters)
+		ConfigKey.SCRIPT_READING_SPACING, (*) => ReadingPrefs_Get(ConfigLeaf.READING_SPACING),
+		"confirm_quit_enabled",           QuitConfirmation_IsEnabled)
+	return MenuRenderer_Build("configuration_menu", "Configuration", "", "", "", Commands, StateGetters)
 }
 
 
@@ -695,7 +739,10 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 		; A local checkout has no release to open, so the version reads as a label.
 		Rows.Push(Map("label", VerLabel, "disabled", true))
 	} else {
-		Rows.Push(Map("label", VerLabel, "action", Updater_OpenCurrentRelease))
+		; The release a check found is named on the same line.
+		Pending := IsSet(UPDATER_LATEST_RELEASE) && IsObject(UPDATER_LATEST_RELEASE)
+			&& UPDATER_LATEST_RELEASE.HasOwnProp("Tag") ? UPDATER_LATEST_RELEASE.Tag : ""
+		Rows.Push(Map("label", Updater_PendingVersionLabel(VerLabel, Pending), "action", Updater_OpenCurrentRelease))
 	}
 	SeparatorRows := MenuRenderer_TemplateRows("about_version_separator", Map(), Map(), Map())
 	if !(SeparatorRows is Array)
@@ -710,6 +757,7 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 	; The preset in force, which both the live picker and its greyed stand-in name
 	; (a live value outside the presets reads as its nearest preset, the one a
 	; reload would load).
+	ModeRow := _MI_UpdateModeRow(SetIntervalFn, IsLocal)
 	FrequencyRow := _MI_FrequencyPickerRow(SetIntervalFn, IsLocal)
 
 	if IsLocal {
@@ -721,7 +769,8 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 			Map("about_source_release_ready", () => !IsLocal))
 		if SourceRow is Map
 			Rows.Push(SourceRow)
-		Rows.Push(FrequencyRow)
+		Rows.Push(ModeRow, FrequencyRow)
+		Rows.Push(Map("label", Updater_LastCheckRowLabel(0), "disabled", true))
 		return Rows
 	}
 
@@ -730,8 +779,29 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 		"action",   Updater_OneClickUpdate,
 		"disabled", (Updater_GetUpdateState() == "checking")))
 
-	Rows.Push(FrequencyRow)
+	Rows.Push(ModeRow, FrequencyRow)
+	; When the automatic check last ran, whatever its outcome.
+	Rows.Push(Map("label", Updater_MenuLastCheckLabel(), "disabled", true))
 	return Rows
+}
+
+/** The « New versions » choice over the same interval owner as the frequency. */
+_MI_UpdateModeRow(SetIntervalFn := 0, IsLocal := Updater_IsLocalSource()) {
+	if !IsObject(SetIntervalFn)
+		SetIntervalFn := Updater_SetCheckInterval
+	return MenuRenderer_ChoiceRow("about_update_mode_menu", MenuCommand.UPDATE_MODE,
+		Map(MenuCommand.UPDATE_MODE, _MI_SetUpdateMode.Bind(SetIntervalFn)),
+		Map(ConfigKey.UPDATER_CHECK_INTERVAL_SECONDS, _MI_UpdateModeChoice, "installed_build", () => !IsLocal))
+}
+
+_MI_UpdateModeChoice(*) {
+	global UPDATER_CHECK_INTERVAL
+	return UpdateSchedule_ModeChoice(UPDATER_CHECK_INTERVAL)
+}
+
+_MI_SetUpdateMode(SetIntervalFn, Choice) {
+	global UPDATER_CHECK_INTERVAL
+	return SetIntervalFn.Call(UpdateSchedule_IntervalForMode(Choice, UPDATER_CHECK_INTERVAL))
 }
 
 /** Supplies the registered cadence row to its acknowledged native owner. */

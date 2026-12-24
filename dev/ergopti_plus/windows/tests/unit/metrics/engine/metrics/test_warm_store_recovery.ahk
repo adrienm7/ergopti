@@ -30,7 +30,7 @@ _MWR_DrainScript(World) {
 	PreviousCritical := Critical("Off")
 	try {
 		Started := A_TickCount
-		while World.View.SettledScripts == 0 && TickElapsed(Started) < 5000
+		while World.View.SettledScripts == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 	} finally Critical(PreviousCritical)
 	AssertEqual(1, World.View.Scripts, "the real queued locale callback must reach the private view")
@@ -161,7 +161,7 @@ _MWR_Case(Mode) {
 			Extra[Name] := %Name%
 		Saved := {Windows: KLWV.windows, Jobs: KLPFWorker.jobs, Generation: KLPFWorker.generation,
 			Spawn: KLPFWorker.spawn_fn, Publish: KLPFWorker.publish_fn, WarmDir: KLWV.warm_metrics_dir,
-			WarmTimer: KLWV.warm_timer, WarmFn: KLWV.warm_timer_fn, First: KLWV.first_paint_timer_fn,
+			WarmTimer: KLWV.warm_timer, WarmFn: KLWV.warm_timer_fn, MemoryFn: KLWV.memory_load_fn, First: KLWV.first_paint_timer_fn,
 			Full: KLWV.full_build_timer_fn, Push: KLWV.first_paint_push_fn,
 			HadJson: IsSet(KLPF_LAST_JSON), HadShared: IsSet(_SharedDir), Suspended: A_IsSuspended}
 		Saved.Json := Saved.HadJson ? KLPF_LAST_JSON : 0
@@ -194,6 +194,8 @@ _MWR_Case(Mode) {
 			KLPFWorker.spawn_fn := _MWA_Spawn.Bind(World), KLPFWorker.publish_fn := 0
 			KLWV.warm_metrics_dir := World.OldRoot, KLWV.warm_timer := 0
 			KLWV.warm_timer_fn := _MWR_Timer.Bind(World)
+			; The host's memory must not decide this case (the warm-up memory gate).
+			KLWV.memory_load_fn := () => 0
 			KLWV.full_build_timer_fn := _MWR_Timer.Bind(World)
 			KLWV.first_paint_timer_fn := (*) => true
 			KLWV.first_paint_push_fn := 0
@@ -222,7 +224,7 @@ _MWR_Case(Mode) {
 				KLWV.windows := Saved.Windows, KLPFWorker.jobs := Saved.Jobs, KLPFWorker.generation := Saved.Generation
 				KLPFWorker.spawn_fn := Saved.Spawn, KLPFWorker.publish_fn := Saved.Publish
 				KLWV.warm_metrics_dir := Saved.WarmDir, KLWV.warm_timer := Saved.WarmTimer
-				KLWV.warm_timer_fn := Saved.WarmFn, KLWV.first_paint_timer_fn := Saved.First
+				KLWV.warm_timer_fn := Saved.WarmFn, KLWV.memory_load_fn := Saved.MemoryFn, KLWV.first_paint_timer_fn := Saved.First
 				KLWV.full_build_timer_fn := Saved.Full, KLWV.first_paint_push_fn := Saved.Push
 				KLPF_LAST_JSON := Saved.HadJson ? Saved.Json : unset
 				_SharedDir := Saved.HadShared ? Saved.Shared : unset

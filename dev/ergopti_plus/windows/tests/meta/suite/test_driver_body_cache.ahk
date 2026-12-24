@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-_DFBC_Extract(State, Source, Name) {
+_DFBC_Extract(State, &Source, Name) {
 	State.Extractions += 1
 	return _DriverExtractFunctionBody(&Source, Name)
 }
@@ -211,3 +211,18 @@ _DFBC_RegisterTypedNameCases() {
 			_DFBC_TypedInvalidName.Bind(Name))
 }
 _DFBC_RegisterTypedNameCases()
+
+; An extractor sees the cache's own snapshot, not a copy of it: a copy of the
+; whole driver source per body made one scan last minutes.
+_DFBC_SnapshotIsLent() {
+	Lengths := []
+	Extract(&Source, Name) {
+		Source .= "`n"
+		Lengths.Push(StrLen(Source))
+		return Name
+	}
+	Cache := _DriverFunctionBodyCache(() => "Subject() {`n}`n", Extract)
+	Cache.Get("First"), Cache.Get("Second")
+	AssertEqual(Lengths[1] + 1, Lengths[2], "the second body must read the same snapshot, without a copy")
+}
+Test("driver body cache: the snapshot is lent, never copied per body (driver-body-cache)", _DFBC_SnapshotIsLent)

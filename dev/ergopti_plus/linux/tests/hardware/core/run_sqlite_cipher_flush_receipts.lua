@@ -9,13 +9,16 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-cipher-flush-XXXXXX"))
 for _, key in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. key .. "_HOME", root .. "/" .. key:lower()))
 end
-assert(uv.fs_mkdir(root .. "/config", 448)); assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-local file = assert(io.open(root .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config", 448)); assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+local file = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(file:write("[metrics]\nenabled=true\nencrypt=true\n") and file:close())
 local Cipher = require("metrics.engine.privacy.text_cipher")
 local AES = require("core.network.engine.openssl_cipher")
@@ -69,7 +72,7 @@ else
 	assert(W.get_meta("linux_next_event_id") == cursor and W.get_revision() == revision)
 	pass("actual PUC Lua refusal precedes all KDF/AES processes and preserves reserved IDs, watermarks and source")
 end
-local deadline = uv.hrtime() + 4000000000
+local deadline = uv.hrtime() + 60e9
 repeat uv.run("nowait"); if K.stop() then break end; uv.sleep(1) until uv.hrtime() >= deadline
 assert(K.stop() and K.get_flush_status().stopping)
 if not rawget(_G, "jit") then
@@ -77,7 +80,7 @@ if not rawget(_G, "jit") then
 	assert(scalar("SELECT COUNT(*) FROM events_typing;") == 0)
 end
 pass("shutdown acknowledges exact physical retirement independently of refused business persistence")
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove(path)
 	if assert(uv.fs_lstat(path)).type == "directory" then
 		for name in uv.fs_scandir_next, assert(uv.fs_scandir(path)) do remove(path .. "/" .. name) end

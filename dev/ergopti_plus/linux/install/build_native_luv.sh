@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install/build_native_luv.sh
+# apps/ergoptia/src/linux/install/build_native_luv.sh
 # Build the canonical pinned source against the recipient's actual LuaJIT.
 # Source, compiler and Git stages remain retained on refusal or interruption.
 

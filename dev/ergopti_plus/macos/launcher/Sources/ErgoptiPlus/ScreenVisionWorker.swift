@@ -4,7 +4,7 @@
 // MODULE: Screen Vision Worker
 // DESCRIPTION:
 // Headless mode of the signed ErgoptiPlus executable for the macOS screen
-// vision service (docs/design/screen-vision.md): it captures a window or a
+// vision service ({ergoptia.docs}/design/screen-vision.md): it captures a window or a
 // screen region, finds library images in it, reads its text with the Vision
 // framework, and converts an imported image to the library's PNG. One JSON
 // request arrives on stdin and one JSON answer leaves on stdout, as the

@@ -116,7 +116,7 @@ helpers.describe("run_command runs the user's line hidden or in a terminal (Linu
 			helpers.assert_eq(User.run_command({ command = SECRET, mode = "hidden", output = "copy" }, 500), true)
 			local run = world.async[1]
 			helpers.assert_eq(run.executable, "/bin/sh")
-			helpers.assert_eq(run.args, { "-l", "-c", SECRET })
+			helpers.assert_eq(run.args, { "-c", SECRET })
 			helpers.assert_eq(run.options, {
 				timeout_ms = require("core.timing.engine.timings").ms("gestures", "run_command_timeout_ms"),
 				max_output_bytes = require("core.timing.engine.timings").count("limits", "user_action_output_bytes"),
@@ -226,6 +226,24 @@ helpers.describe("run_command runs the user's line hidden or in a terminal (Linu
 		end)
 	end)
 
+	-- A command that never ran has an English internal reason, not an exit
+	-- code: the log keeps it and the notice is a sentence in the user's
+	-- language (i18n-raw-reason-2026-12-16).
+	helpers.it("tells a command that never ran without its English reason (i18n-raw-reason-2026-12-16)", function()
+		with_world(function(User, world)
+			package.loaded["core.process.adapters.shell_runner"].run_async = function()
+				return nil, "pipe activation failed"
+			end
+			helpers.assert_eq(User.run_command({ command = "date", mode = "hidden", output = "none" }, 500), false)
+			helpers.assert_eq(world.notices, { "user_actions.command_not_started" })
+		end)
+		with_world(function(User, world)
+			User.run_command({ command = "date", mode = "hidden", output = "none" }, 500)
+			world.async[1].callback({ ok = false, error = "process_stdin_feed_failed", stderr = "" })
+			helpers.assert_eq(world.notices, { "user_actions.command_not_started" })
+		end)
+	end)
+
 	helpers.it("opens the session's terminal detached, the line as an argument (user-actions)", function()
 		with_world(function(User, world)
 			world.installed = { ["x-terminal-emulator"] = true, konsole = true }
@@ -234,12 +252,12 @@ helpers.describe("run_command runs the user's line hidden or in a terminal (Linu
 			helpers.assert_eq(User.resolve_terminal(function(b) return world.installed[b] == true end, "unknown-term").binary,
 				"x-terminal-emulator")
 			helpers.assert_eq(User.terminal_argv({ binary = "gnome-terminal", exec = { "--" } }, SECRET), {
-				"gnome-terminal", "--", "/bin/sh", "-l", "-c", User.TERMINAL_SCRIPT, "ergopti", SECRET })
+				"gnome-terminal", "--", "/bin/sh", "-c", User.TERMINAL_SCRIPT, "ergopti", SECRET })
 			helpers.assert_true(not User.TERMINAL_SCRIPT:find("s3cr3t", 1, true))
 			helpers.assert_eq(User.run_command({ command = SECRET, mode = "terminal", output = "none" }, 500), true)
 			local quote = require("core.text.engine.utils_core").shell_quote
-			helpers.assert_eq(world.shell[1], "setsid " .. quote("x-terminal-emulator") .. " " .. quote("-e") .. " "
-				.. quote("/bin/sh") .. " " .. quote("-l") .. " " .. quote("-c") .. " " .. quote(User.TERMINAL_SCRIPT)
+			helpers.assert_eq(world.shell[1], "/usr/bin/setsid " .. quote("x-terminal-emulator") .. " " .. quote("-e") .. " "
+				.. quote("/bin/sh") .. " " .. quote("-c") .. " " .. quote(User.TERMINAL_SCRIPT)
 				.. " " .. quote("ergopti") .. " " .. quote(SECRET) .. " </dev/null >/dev/null 2>&1 &")
 			assert_command_never_logged(world)
 		end)
@@ -285,8 +303,8 @@ helpers.describe("open_path opens an existing file or folder (Linux)", function(
 			helpers.assert_eq(User.open_path({ path = "/home/me/It's $HOME" }), false)
 			local quote = require("core.text.engine.utils_core").shell_quote
 			helpers.assert_eq(world.shell, {
-				"setsid " .. quote("xdg-open") .. " " .. quote("/home/me/It's $HOME") .. " </dev/null >/dev/null 2>&1 &",
-				"setsid " .. quote("gio") .. " " .. quote("open") .. " " .. quote("/home/me/It's $HOME")
+				"/usr/bin/setsid " .. quote("xdg-open") .. " " .. quote("/home/me/It's $HOME") .. " </dev/null >/dev/null 2>&1 &",
+				"/usr/bin/setsid " .. quote("gio") .. " " .. quote("open") .. " " .. quote("/home/me/It's $HOME")
 					.. " </dev/null >/dev/null 2>&1 &",
 			})
 			helpers.assert_eq(world.notices, { "user_actions.opener_unavailable" })

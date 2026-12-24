@@ -56,6 +56,10 @@ global NAV_LAYER_CALL_HANDLERS := Map("maximize_window", _NavLayer_MaximizeWindo
 ; (NavLayerSyncPointerRows): the mouse buttons and the wheel.
 global NAV_LAYER_POINTER_KINDS := Map("mouse_button", true, "wheel", true)
 
+; The registered layer as the user's file writes it, key code -> binding value,
+; for the windows that show it.
+global NavLayerWritten := Map()
+
 global _NavLayerRegistered := false
 global _NavLayerRegistrationAttempted := false
 
@@ -303,17 +307,20 @@ NavLayer_Register(Rows, HotkeyFn := Hotkey, HotIfFn := HotIf) {
  * @returns {Integer} The number of hotkeys registered, 0 when none could be.
  */
 NavLayer_Init(SharedDir, ConfigDir, HotkeyFn := Hotkey, HotIfFn := HotIf) {
-	global NAV_LAYER_ID
+	global NAV_LAYER_ID, NavLayerWritten
 	LoggerStart("NavLayer", "Loading the navigation layer from '{1}'…", ConfigDir)
 	try {
 		; This runs on every boot, and decoding the physical-key registry is the
 		; costly part: without a layers.toml nothing is bound, so it is skipped.
-		UserFile := KeymapLayers_UserFilePathFromVocabulary(SharedDir, ConfigDir)
+		; The vocabulary is read once for the path and the context: read twice, it
+		; was a second 13 KB TOML parse on every boot with a layers.toml.
+		Vocabulary := KeymapLayers_ReadVocabulary(SharedDir)
+		UserFile := KeymapLayers_UserFilePathOf(Vocabulary, ConfigDir)
 		if !FileExist(UserFile) {
 			LoggerSuccess("NavLayer", "No '{1}': the navigation layer binds no key.", UserFile)
 			return 0
 		}
-		Ctx := KeymapLayers_LoadContext(SharedDir)
+		Ctx := KeymapLayers_LoadContext(SharedDir, Vocabulary)
 		Result := KeymapLayers_LoadUserFile(Ctx, ConfigDir, "windows")
 		for Err in Result["errors"]
 			LoggerWarn("NavLayer", "{1}: {2} ({3}) — {4}.", Result["path"], Err["code"],
@@ -332,6 +339,7 @@ NavLayer_Init(SharedDir, ConfigDir, HotkeyFn := Hotkey, HotIfFn := HotIf) {
 		}
 		Bindings := Result["layers"].Has(NAV_LAYER_ID) ? Result["layers"][NAV_LAYER_ID] : Map()
 		Registered := NavLayer_Register(NavLayer_BuildTable(Bindings, Ctx), HotkeyFn, HotIfFn)
+		NavLayerWritten := Result["written"].Get(NAV_LAYER_ID, Map())
 	} catch as Err {
 		LoggerError("NavLayer", "The navigation layer could not be registered: {1}.", Err.Message)
 		return 0

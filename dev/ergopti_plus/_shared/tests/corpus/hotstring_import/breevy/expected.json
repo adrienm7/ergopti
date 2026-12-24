@@ -1,0 +1,85 @@
+[
+	{
+		"source": "library.bvy",
+		"format": "breevy",
+		"items": [
+			{
+				"trigger": "sig",
+				"output": "Regards,\n{cursor}Ada",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Mail"],
+				"lookalikes": [],
+				"where": "library.bvy#1"
+			},
+			{
+				"trigger": "sign",
+				"output": "Regards,\n{cursor}Ada",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Mail"],
+				"lookalikes": [],
+				"where": "library.bvy#1"
+			},
+			{
+				"trigger": "cpy",
+				"output": "{key:ctrl+a}{key:ctrl+c}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": true,
+					"is_case_sensitive": true,
+					"final_result": false
+				},
+				"category": ["Mail"],
+				"lookalikes": [],
+				"where": "library.bvy#2"
+			},
+			{
+				"trigger": "today",
+				"output": "{date:DD}/{date:MM}/{date:YYYY}",
+				"template": true,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": ["option_ignored"],
+				"where": "library.bvy#3"
+			}
+		],
+		"skipped": [
+			{
+				"code": "form",
+				"label": "hi",
+				"where": "library.bvy#4",
+				"detail": "%(Input name)"
+			},
+			{
+				"code": "unsupported_kind",
+				"label": "np",
+				"where": "library.bvy#5",
+				"detail": null
+			}
+		],
+		"warnings": [
+			{
+				"code": "unreadable_entry",
+				"where": "library.bvy#6",
+				"detail": null
+			}
+		]
+	}
+]

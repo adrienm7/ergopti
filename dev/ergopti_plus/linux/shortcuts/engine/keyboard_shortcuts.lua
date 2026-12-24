@@ -156,6 +156,9 @@ local _assignments = {}
 
 -- Whether the assignments have been read back from config.toml.
 local _loaded = false
+-- The load owner, built below read_assignments(): consume() runs on the key
+-- path, so a failed read is kept and retried off it (config_load).
+local _loader
 local _configuration_owner = nil
 local _dispatch_generation = 0
 local _explicit_assignments = {}
@@ -277,6 +280,13 @@ function M.physical_slot(detail)
 	return physical_slots().match({ physical = true, code = code,
 		mods = { ctrl = held.ctrl == true, alt = held.alt == true,
 			shift = held.shift == true, super = held.meta == true } })
+end
+
+--- Names the key of an evdev code, for the keyboard map window.
+--- @param evdev integer
+--- @return string|nil code Its W3C code; nil for a modifier or an unlisted key.
+function M.physical_code(evdev)
+	return physical_slots().code_for(evdev, "evdev")
 end
 
 --- Splits a slot id into its modifier list and its key suffix.
@@ -415,9 +425,8 @@ function M.mark_config_reads(decoded, mark)
 end
 
 --- Reads the manifest defaults, then every stored assignment over them: a
---- stored "none" clears a default the user removed. Idempotent.
-local function load_assignments()
-	if _loaded then return end
+--- stored "none" clears a default the user removed.
+local function read_assignments()
 	local path = require("settings.engine.paths").config("config.toml")
 	local content, status, detail = Writer.read_classified(path)
 	if status ~= "ok" and status ~= "absent" then
@@ -434,10 +443,7 @@ local function load_assignments()
 	-- The check set_action applies, applied to what was stored: an id the
 	-- catalogue does not offer (hand-edited, or retired by an update) would bind
 	-- the chord to a no-op. Windows drops it at load the same way.
-	local Gestures = action_catalogue()
-	if not Gestures then
-		error("Keyboard shortcut assignments not loaded: no catalogue to check them against.")
-	end
+	local Gestures = assert(action_catalogue(), "the action catalogue went away during the load")
 	local loaded = {}
 	local explicit = {}
 	for slot, action in pairs(manifest_defaults()) do
@@ -465,6 +471,32 @@ local function load_assignments()
 	Logger.info(LOG, "Keyboard shortcut assignments loaded (%d bound).", TableUtil.count(_assignments))
 end
 
+_loader = require("shortcuts.engine.config_load").new({
+	log = LOG, label = "Keyboard shortcuts", read = read_assignments,
+	loaded = function() return _loaded end,
+	-- A catalogue not built yet is no failure of the file: checked first, with
+	-- no read, and never cached.
+	precheck = function()
+		if not action_catalogue() then
+			error("Keyboard shortcut assignments not loaded: no catalogue to check them against.")
+		end
+	end,
+})
+
+--- Loads the assignments once. A failed read raises on every call without
+--- reading; the daemon's tick retries it off the key path.
+local function load_assignments()
+	_loader.load()
+end
+
+--- Reads config.toml again after a failed load, when due and while the keyboard
+--- is quiet (shortcuts/engine/config_load.lua). Called from the daemon's tick.
+--- @param now_ms number|nil Monotonic instant (the clock's own by default).
+--- @return boolean recovered
+function M.retry_failed_load(now_ms)
+	return _loader.retry(now_ms)
+end
+
 --- Every assignment the user has made.
 --- @return table slot_id → action_id
 function M.get_assignments()
@@ -472,6 +504,17 @@ function M.get_assignments()
 	local copy = {}
 	for slot, action in pairs(_assignments) do copy[slot] = action end
 	return copy
+end
+
+--- Loads the assignments on the loop's first idle turn, after the ready
+--- announcement. The first key used to load them (a config read and a TOML
+--- decode, about 8 ms in a measured X11 session) inside its own dispatch; they
+--- load once per process either way.
+function M.load_ahead()
+	local loaded, failure = pcall(load_assignments)
+	if not loaded then
+		Logger.error(LOG, "Shortcut assignments could not be loaded before the first key: %s.", tostring(failure))
+	end
 end
 
 --- Lists exact configured physical entries, including explicit native reservations.
@@ -939,6 +982,7 @@ function M._reset()
 	_assignments = {}
 	_explicit_assignments = {}
 	_loaded = false
+	_loader.clear()
 	_catalogue = nil
 	_binding_publication = nil
 	_physical_slots = nil
@@ -1021,6 +1065,7 @@ function M.apply_configuration(owner, state)
 		explicit[slot] = action
 	end
 	_assignments, _loaded = copy, true
+	_loader.clear()
 	_explicit_assignments = explicit
 	_dispatch_generation = _dispatch_generation + 1
 	return true

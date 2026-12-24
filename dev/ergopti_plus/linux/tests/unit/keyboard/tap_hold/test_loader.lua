@@ -294,6 +294,25 @@ helpers.describe("tap-hold config: the spellings of a hold", function()
 		helpers.assert_eq(loaded.keys.alt_gr.hold_layer, "nav")
 	end)
 
+	-- The notice the user reads names the key and the value, translated, as on
+	-- Windows: AltGr held as « Maj » (the menu's French Shift) did nothing and
+	-- said nothing (field report 2026-12-15).
+	helpers.it("tells the user an unknown modifier with the key and the value (tap-hold-unknown-hold-notice-text)", function()
+		local sent, real = {}, package.loaded["platform.system.notifier"]
+		package.loaded["platform.system.notifier"] = { send = function(message, opts)
+			sent[#sent + 1] = { message = message, level = opts.level }
+			return true
+		end }
+		local ok, err = pcall(Config.notify_unknown_hold, "alt_gr", "Maj")
+		package.loaded["platform.system.notifier"] = real
+		if not ok then error(err, 0) end
+		helpers.assert_eq(#sent, 1)
+		helpers.assert_eq(sent[1].level, "warning")
+		helpers.assert_contains(sent[1].message, "Maj")
+		helpers.assert_true(not sent[1].message:find("{1}", 1, true) and not sent[1].message:find("notify.", 1, true),
+			"the notice is the translated text: " .. sent[1].message)
+	end)
+
 	-- Windows (ResolveHoldModifierKey) drops such a hold and keeps the tap: a
 	-- CapsLock with an unknown hold still types Enter there, and here it went
 	-- back to toggling Caps Lock (unknown-hold-keeps-tap).
@@ -306,9 +325,15 @@ helpers.describe("tap-hold config: the spellings of a hold", function()
 			local real_error, real_warn, errors, warnings = Logger.error, Logger.warn, {}, {}
 			Logger.error = function(_, fmt, ...) errors[#errors + 1] = string.format(fmt, ...) end
 			Logger.warn = function(_, fmt, ...) warnings[#warnings + 1] = string.format(fmt, ...) end
+			local real_notify, told = Config.notify_unknown_hold, {}
+			Config.notify_unknown_hold = function(key_id, value) told[#told + 1] = key_id .. "=" .. value end
 			local ok, loaded = pcall(load, '[tap_hold.keys.caps_lock]\n' .. case[1] .. ' = "' .. case[2] .. '"\n')
 			Logger.error, Logger.warn = real_error, real_warn
+			Config.notify_unknown_hold = real_notify
 			if not ok then error(loaded, 0) end
+			-- The user is told too, not the log alone (tap-hold-unknown-hold-notice).
+			helpers.assert_eq(told, case[1] == "hold_modifier" and { "caps_lock=" .. case[2] } or {},
+				case[2] .. ": an unknown modifier is told to the user")
 			local caps = loaded.keys.caps_lock
 			helpers.assert_true(caps.enabled ~= false, case[2] .. " leaves the key on")
 			helpers.assert_eq(caps.tap_action, "enter", case[2] .. " keeps the tap")
@@ -364,11 +389,15 @@ helpers.describe("tap-hold config: the wizard's report of a folder", function()
 			.. '[tap_hold.keys.caps_lock]\ntime_activation_seconds = 0.35\ntap_action = "enter"\nhold_modifier = "ctrl"\n'
 			.. '[tap_hold.keys.left_alt]\ntime_activation_seconds = 0.3\ntap_action = "backspace"\nhold_layer = "nav"\n'
 			.. '[tap_hold.keys.left_ctrl]\ntap_action = "paste"\nhold_modifier = "ctrl"\n'
+			.. 'tap_action_2 = "paste_plain"\nhold_after_taps_1 = "ctrl"\n'
+			.. '[tap_hold.keys.left_shift]\ntap_action = "copy"\nhold_modifier = "shift"\n'
 			.. '[tap_hold.keys.tab]\nenabled = false\n')
 		helpers.assert_eq(result, { enabled = true, keys = {
 			caps_lock = "recommended",
 			left_alt = "customised",
 			left_ctrl = "recommended",
+			-- The preset before its double tap: kept as the user's own, never overwritten.
+			left_shift = "customised",
 			tab = "customised",
 		} }, "a key with another delay or turned off is the user's own setting; one that behaves as the preset is not")
 	end)

@@ -13,14 +13,18 @@ local root = assert(uv.fs_mkdtemp("/tmp/ergopti-event-cursor-receipts-XXXXXX"))
 for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", root .. "/" .. name:lower()))
 end
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-local config = assert(io.open(root .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local Keystats = require("metrics.engine.keystats")
 local Writer = require("metrics.engine.journal.sqlite_writer")
 local Monotonic = require("core.logger.engine.monotonic")
+local SESSION_TIMEOUT_MS = require("core.timing.engine.timings").ms("keystats", "session_timeout_ms")
 local checks, failures = 0, 0
 local serial = 0
 local function check(name, test)
@@ -31,31 +35,27 @@ local function check(name, test)
 		io.stderr:write("FAIL " .. name .. ": " .. tostring(err) .. "\n")
 	end
 end
---- Resets the typing session and waits for its native SQLite COMMIT.
---- @param purpose string What the acknowledged reset must precede.
-local function await_session_reset(purpose)
-	local deadline, reset = uv.hrtime() + 10 * 1e9, Keystats.reset_session()
-	while not reset and uv.hrtime() < deadline do
+--- Flushes pending rows and waits until no native SQLite work remains owned.
+--- @param purpose string What the settled writer must precede.
+local function await_flush_settled(purpose)
+	local deadline = uv.hrtime() + 60e9
+	Keystats.flush()
+	while (Keystats.has_flush_debt() or Keystats.is_flush_pending()) and uv.hrtime() < deadline do
 		uv.run("nowait")
 		Keystats.pump_flush()
-		reset = Keystats.reset_session()
-		if not reset then uv.sleep(1) end
+		uv.sleep(1)
 	end
-	assert(reset, "the session reset must be acknowledged before " .. purpose)
+	assert(not Keystats.has_flush_debt(), "the flush must settle before " .. purpose)
 end
 local function fresh(cursor)
-	-- The previous case's typing session is still open: close it into its own
-	-- database. Left open, the next reset wrote its session_end into the new
-	-- database before the cursor existed, and the case saw a foreign low ID.
-	if serial > 0 then await_session_reset("the database changes") end
-	Writer.close_db()
+	-- The previous case's rows belong to its own database: drain them there
+	-- before the writer moves, so none lands in the new database before the
+	-- cursor exists and the case sees a foreign low ID.
+	if serial > 0 then await_flush_settled("the database changes") end
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	serial = serial + 1
 	Keystats.init({ sqlite_path = root .. "/metrics-" .. serial .. ".sqlite", log_dir = root .. "/logs" })
 	assert(Keystats.is_enabled())
-	-- A session reset is acknowledged only after its native SQLite COMMIT; the
-	-- cursor must not be written while that asynchronous reset still owns the
-	-- writer (a slower runner reached set_meta first and it was refused).
-	await_session_reset("the cursor is set")
 	assert(Writer.set_meta("linux_next_event_id", cursor))
 end
 local function number(sql)
@@ -76,9 +76,11 @@ local invalid = {
 for _, item in ipairs(invalid) do
 	fresh(item[2])
 	-- The session tracker measures silence on the monotonic clock the driver
-	-- passes here. A fixed 1000 ms made the flush end the session only on a host
-	-- up for more than the session timeout, so a freshly booted runner differed.
-	Keystats.on_keydown("a", math.floor(Monotonic.now_ms()), "owned-cursor-app")
+	-- passes here. A key older than the session timeout makes every case open and
+	-- end its own session, whatever the host's uptime and whatever the previous
+	-- case typed; a key typed now would continue that case's session instead and
+	-- leave this one without any session row.
+	Keystats.on_keydown("a", math.floor(Monotonic.now_ms()) - SESSION_TIMEOUT_MS - 1, "owned-cursor-app")
 	require("tests.support.core.sqlite_flush_native").flush(Keystats)
 	require("tests.support.core.sqlite_flush_native").flush(Keystats)
 	check("native " .. item[1] .. " cursor refuses without mutation", function()
@@ -131,7 +133,7 @@ check("native addition beyond the exact bound refuses the entire requested range
 	assert(number("SELECT count(*) FROM events_typing;") == 0)
 end)
 
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned_tree(path)
 	local attributes = assert(uv.fs_lstat(path))
 	if attributes.type == "directory" then

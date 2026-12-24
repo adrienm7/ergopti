@@ -26,25 +26,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-_CPMB_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Guard assertion =======================
+; ======= 1/ Guard assertion =======================
 ; ==================================================
 ; ==================================================
 
 _CPMB_NoBlockingMsgBox() {
-	Src := _CPMB_ReadSource("crash_reporter.ahk")
 	Body := _DriverFuncBody("CrashReport_PromptUser")
 	Assert(Body != "", "CrashReport_PromptUser(Report) must exist in diagnostics/engine/reports/crash_reporter.ahk")
 	Assert(InStr(Body, "MsgBox(") = 0,

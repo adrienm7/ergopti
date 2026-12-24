@@ -42,7 +42,10 @@ local function with_console(run)
 				if state.refuse_open then error("native opening failed") end
 				state.opens = state.opens + 1
 			end,
-			console = { hswindow = function() if not state.missing_window then return window end end },
+			console = {
+				hswindow = function() if not state.missing_window then return window end end,
+				titleVisibility = function(value) state.title_visibility = value end,
+			},
 			screen = { mainScreen = function()
 				if not state.missing_screen then return { frame = function() return state.screen end } end
 			end },
@@ -65,6 +68,8 @@ helpers.describe("Native console placement", function()
 		with_console(function(owner, state)
 			helpers.assert_eq(owner.open(), true)
 			helpers.assert_eq(state.opens, 1)
+			-- Maintainer request 2026-12-21: the title read « Hammerspoon Console ».
+			helpers.assert_eq(state.title_visibility, "hidden", "the console names no runtime")
 			helpers.assert_eq(state.moves, 0)
 			helpers.assert_eq(state.reads, 0, "the originating action must not read the geometry manifest")
 			helpers.assert_eq(#state.queue, 1)

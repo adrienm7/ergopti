@@ -4,7 +4,7 @@
 --- MODULE: WindowInfo Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the WindowInfo port contract defined in
---- static/ergopti_plus/_shared/core/ports/WindowInfo.spec.js. Answers "which
+--- apps/ergoptia/src/_shared/core/ports/WindowInfo.spec.js. Answers "which
 --- window has focus" through whatever the running session actually offers.
 ---
 --- WHY THE WAYLAND SIDE IS A LIST AND NOT A PATH:
@@ -54,6 +54,7 @@ local Logger = require("core.logger.engine.shim")
 local Shell = require("core.process.adapters.shell_runner")
 local DisplayServer = require("core.ui.engine.display_server")
 local X11Focus = require("platform.focus.x11_focus")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "platform.focus.window_info"
 
@@ -127,7 +128,7 @@ local function comm_of(pid)
 	local literal = tostring(pid)
 	local number = tonumber(literal)
 	if not literal:match("^%d+$") or not number or number <= 0 or number > 2147483647 then return "" end
-	local comm = Shell.exec("cat " .. Shell.quote("/proc/" .. literal .. "/comm"))
+	local comm = Shell.exec(SystemCommands.path("cat") .. " " .. Shell.quote("/proc/" .. literal .. "/comm"))
 	return process_name_record(comm)
 end
 
@@ -191,11 +192,11 @@ local function focused_x11()
 		end
 	end
 	if native_reason ~= nil or not X11Focus.has_transport() then
-		win_id = Shell.exec_line("xdotool getactivewindow 2>/dev/null")
+		win_id = Shell.exec_line(SystemCommands.path("xdotool") .. " getactivewindow 2>/dev/null")
 		if not win_id then return nil end
-		title = Shell.exec_line("xdotool getwindowname " .. Shell.quote(win_id) .. " 2>/dev/null")
+		title = Shell.exec_line(SystemCommands.path("xdotool") .. " getwindowname " .. Shell.quote(win_id) .. " 2>/dev/null")
 		if not title then return nil end
-		native_pid = Shell.exec_line("xdotool getwindowpid " .. Shell.quote(win_id) .. " 2>/dev/null")
+		native_pid = Shell.exec_line(SystemCommands.path("xdotool") .. " getwindowpid " .. Shell.quote(win_id) .. " 2>/dev/null")
 	end
 
 	local info = empty_info()
@@ -286,7 +287,7 @@ local function all_x11()
 		end
 		return {}
 	end
-	local ok, out, err = Shell.exec_checked("timeout 1 wmctrl -lp 2>/dev/null")
+	local ok, out, err = Shell.exec_checked(SystemCommands.path("timeout") .. " 1 " .. SystemCommands.path("wmctrl") .. " -lp 2>/dev/null")
 	if not ok then
 		Logger.error(LOG, "getAll(): wmctrl -lp failed — %s.", tostring(err))
 		return {}
@@ -330,7 +331,7 @@ end
 --- @return table|nil
 local function focused_sway()
 	if not Shell.has_command("swaymsg") then return nil end
-	local tree = checked_json("swaymsg -t get_tree 2>/dev/null")
+	local tree = checked_json(SystemCommands.path("swaymsg") .. " -t get_tree 2>/dev/null")
 	if not tree then return nil end
 	local node = sway_focused_node(tree)
 	if not node then return nil end
@@ -352,7 +353,7 @@ end
 --- @return table|nil
 local function focused_hyprland()
 	if not Shell.has_command("hyprctl") then return nil end
-	local win = checked_json("hyprctl activewindow -j 2>/dev/null")
+	local win = checked_json(SystemCommands.path("hyprctl") .. " activewindow -j 2>/dev/null")
 	if not win then return nil end
 	local info = empty_info()
 	info.windowTitle = text_field(win.title)
@@ -365,7 +366,7 @@ end
 --- @return table|nil
 local function focused_niri()
 	if not Shell.has_command("niri") then return nil end
-	local win = checked_json("niri msg --json focused-window 2>/dev/null")
+	local win = checked_json(SystemCommands.path("niri") .. " msg --json focused-window 2>/dev/null")
 	if not win then return nil end
 	local info = empty_info()
 	info.windowTitle = text_field(win.title)
@@ -381,7 +382,7 @@ end
 --- @return table|nil
 local function focused_wlr_toplevel()
 	if not Shell.has_command("lswt") then return nil end
-	local listing = checked_json("lswt -j 2>/dev/null")
+	local listing = checked_json(SystemCommands.path("lswt") .. " -j 2>/dev/null")
 	if not listing or type(listing.toplevels) ~= "table" then return nil end
 	local supported = type(listing["supported-data"]) == "table" and listing["supported-data"] or {}
 	if supported.activated ~= true then return nil end
@@ -514,7 +515,7 @@ function M.compositor_focus_status()
 	return _compositor_focus and _compositor_focus.status() or nil
 end
 
---- Whether KWin runs the Ergopti focus script, nil off KDE or before the
+--- Whether KWin runs the application's focus script, nil off KDE or before the
 --- worker says (compositor_focus source.script_state).
 --- @return string|nil "loaded", "not_loaded" or "unanswered"
 function M.compositor_script_state()

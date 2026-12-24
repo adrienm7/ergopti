@@ -510,10 +510,7 @@ Test("reload terminal: a successor's exit code reaches the refusal "
 ; The production port against a real child process: it must see it alive,
 ; stop exactly it, and then see it gone through the same owned handle.
 _RTP_RealPortOwnsTheSuccessorProcess() {
-	PowerShell := A_WinDir . "\System32\WindowsPowerShell\v1.0\powershell.exe"
-	Successor := ReloadSuccessorLaunch('"' . PowerShell
-		. '" -NoProfile -NonInteractive -Command "Start-Sleep -Seconds 30"',
-		A_Temp, "Hide")
+	Successor := ReloadSuccessorLaunch(TestIdleChildCommand(), A_Temp, "Hide")
 	try {
 		AssertTrue(Successor["pid"] > 0 && Successor["handle"] != 0,
 			"the launcher must return the successor's pid and an owned handle")
@@ -522,7 +519,7 @@ _RTP_RealPortOwnsTheSuccessorProcess() {
 			"a running successor must probe alive")
 		AssertTrue(Port["terminate"].Call(Successor),
 			"the port must stop the exact successor")
-		AssertEqual(0, PLC_WaitHandle(Successor["handle"], 5000),
+		AssertEqual(0, PLC_WaitHandle(Successor["handle"], TEST_NATIVE_SETTLE_TIMEOUT_MS),
 			"termination must end the owned process")
 		AssertFalse(Port["alive"].Call(Successor),
 			"an exited successor must probe dead through the same handle")
@@ -558,7 +555,7 @@ _RTP_FailingSuccessorExitsOnItsOwn() {
 			Successor := ReloadSuccessorLaunch(Command, Dir)
 			try {
 				Started := A_TickCount
-				while ReloadSuccessorAlive(Successor) && !TickExpired64(Started, 10000)
+				while ReloadSuccessorAlive(Successor) && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 					Sleep(50)
 				AssertFalse(ReloadSuccessorAlive(Successor),
 					Name . ": a successor whose boot fails must exit, not wait on a dialog")

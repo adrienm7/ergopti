@@ -16,8 +16,8 @@ _KSDO_ChildSource() {
 	ClockOwner := _DriverProductionFileForSymbol("WallClockTimestamp", _DriverDir)
 	AssertTrue(ClockOwner != "", "The child needs the actual wall-clock owner")
 	Source .= "#Include " . ClockOwner . "`n"
-	for Definition in ["Keystats", "KLWatch"] {
-		Symbol := Definition == "Keystats" ? "KL_AppendLog" : "KL_Watchers_OnPowerBroadcast"
+	for Definition, Symbol in Map("Keystats", "KL_AppendLog", "KLWatch", "KL_Watchers_OnPowerBroadcast",
+		"KLHook", "KL_Hook_RefreshContext") {
 		Owner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(Owner != "", "The real state owner must resolve")
 		OwnerSource := FileRead(Owner, "UTF-8")
@@ -35,17 +35,16 @@ _KSDO_ChildSource() {
 	AssertTrue(SystemOwner != "", "The genuine system factory and its whole owner must resolve")
 	Source .= "#Include " . SystemOwner . "`n"
 	for Symbol in ["KL_AppendLog", "KL_AssignStableEventId", "KL_AllocEventId",
-		"KL_RecordPrivacyHit", "KL_NowTimestamp"] {
+		"KL_RecordPrivacyHit", "KL_NowTimestamp",
+		; A system edge holds the foreground interval (metrics-passive-partition).
+		"KL_Hook_SetPassive", "KL_Hook_AdvanceContextWatermarks", "TickElapsed64"] {
 		Body := _DriverFuncBody(Symbol)
 		AssertTrue(Body != "", "Every real append dependency needs a nonempty body: " . Symbol)
 		Source .= Body . "`n"
 	}
-	; KL_AppendLog and the hook sources ask the capture gate (Suspend or the
-	; metrics pause) that the collection module owns.
-	GateOwner := _DriverProductionFileForSymbol("KL_CaptureHeld", _DriverDir)
-	AssertTrue(RegExMatch(FileRead(GateOwner, "UTF-8"), "ms)^class KLCollection \{.*?^\}", &GateClass) > 0,
-		"The child must use the actual capture gate class KLCollection")
-	Source .= GateClass[0] . "`n" . _DriverFuncBody("KL_CaptureHeld") . "`n"
+	; KL_AppendLog and the hook sources ask the capture gate (Suspend) that the
+	; collection module owns.
+	Source .= _DriverFuncBody("KL_CaptureHeld") . "`n"
 	return Source . "#Include " . _DriverDir . "\tests\fixtures\metrics\system_delivery_owner_body.ahk`n"
 }
 
@@ -69,7 +68,7 @@ _KSDO_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSDO_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

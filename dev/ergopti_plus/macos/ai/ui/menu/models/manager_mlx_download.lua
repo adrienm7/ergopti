@@ -1223,7 +1223,7 @@ function M.install(ctx)
 			py:write("_model_cache = os.path.join(_hub_dir, " .. string.format("%q", safe_repo_bash) .. ")\n")
 			-- Snapshot existing blobs before the download starts so the watcher only counts NEW ones.
 			-- This prevents pre-cached or previously-downloaded blobs from inflating the counter.
-			-- huggingface_hub writes each file to blobs/<hash>.incomplete and renames it to
+			-- huggingface_hub writes each file to blobs/<hash>.<id>.incomplete and renames it to
 			-- blobs/<hash> once complete: only a name without that suffix is a finished file.
 			py:write("_blobs_dir = os.path.join(_model_cache, 'blobs')\n")
 			py:write("def _finished_blob(_fn):\n")
@@ -1327,7 +1327,7 @@ function M.install(ctx)
 			f:write("_ergopti_import_out=$(\"$PYTHON_BIN\" -c 'import huggingface_hub, truststore' 2>&1) || { "
 				.. "_ergopti_import_status=$?; "
 				.. "echo \"[MLX] ❌ huggingface_hub/truststore manquants (import status $_ergopti_import_status) — relancez ensure-mlx-deps.sh\"; "
-				.. "printf '%s\\n' \"$_ergopti_import_out\" | tail -n " .. LAUNCHER_TAIL_LINES .. "; "
+				.. "printf '%s\\n' \"$_ergopti_import_out\" | /usr/bin/tail -n " .. LAUNCHER_TAIL_LINES .. "; "
 				.. "exit " .. LAUNCHER_IMPORTS_FAILED_EXIT .. "; }\n")
 			f:write("export HF_HUB_ENABLE_HF_TRANSFER=0\n")
 			f:write("HUB_DIR=\"$HOME/.cache/huggingface/hub\"\n")
@@ -1342,11 +1342,14 @@ function M.install(ctx)
 			f:write("fi\n")
 			f:write("if [ \"$HAS_WEIGHTS\" = '0' ] && [ -d \"$HUB_DIR/" .. safe_repo_bash .. "\" ]; then\n")
 			f:write("  echo 'Cache incomplet détecté, nettoyage...'\n")
-			f:write("  rm -rf \"$HUB_DIR/" .. safe_repo_bash .. "\"\n")
+			f:write("  /bin/rm -rf \"$HUB_DIR/" .. safe_repo_bash .. "\"\n")
 			f:write("fi\n")
+			-- huggingface_hub 2 never takes up the partial file of a cancelled download again: it
+			-- is lost space, which the size watcher would count as progress.
+			f:write("[ ! -d \"$HUB_DIR/" .. safe_repo_bash .. "/blobs\" ] || /usr/bin/find \"$HUB_DIR/" .. safe_repo_bash .. "/blobs\" -type f -name '*.incomplete' -delete\n")
 			f:write("echo 'Démarrage du téléchargement de " .. clean_repo .. "...'\n")
 			-- nohup shields SIGHUP; Python's os.setpgrp() escapes NSTask process-group kill
-			f:write("nohup \"$PYTHON_BIN\" -u " .. py_path .. " >> " .. _log_path .. " 2>&1 &\n")
+			f:write("/usr/bin/nohup \"$PYTHON_BIN\" -u " .. py_path .. " >> " .. _log_path .. " 2>&1 &\n")
 			f:write("echo \"__DLPID__:$!\"\n")
 			-- Redirect stdout/stderr to /dev/null before exit so Python does not inherit the
 			-- NSTask pipe fd — prevents the "readDataOfLength: Resource temporarily unavailable" warning
@@ -1971,8 +1974,13 @@ function M.install(ctx)
 					launcher_output.push(stderr, "stderr")
 					local output_lines = launcher_output.lines()
 					local cause = Diagnosis.classify(output_lines, code)
-					Logger.error(LOG, "MLX download launcher failed (exit=%s, step=%s, cause=%s, pid=%s, sentinel in final output=%s): %s.",
-						tostring(code), launcher_failed_step(code), tostring(cause.kind),
+					-- An offline Mac is no fault (maintainer report 2026-12-18): INFO and a
+					-- calm notice, as the update check does for the same report kind
+					local offline = type(network_report) == "table" and network_report.kind == "offline"
+					local log_failure = offline and Logger.info or Logger.error
+					log_failure(LOG,
+						"MLX download launcher failed (exit=%s, step=%s, cause=%s, pid=%s, sentinel in final output=%s): %s.",
+						tostring(code), launcher_failed_step(code), offline and "offline" or tostring(cause.kind),
 						owner.partial.pid and "received" or "missing",
 						final_output:find("__DLPID__:%d+") and "yes" or "no",
 						#output_lines > 0 and table.concat(output_lines, " | ") or "no output")
@@ -1986,7 +1994,7 @@ function M.install(ctx)
 					pcall(notifications.notify, i18n.get("mlx.launcher_failed"),
 						network_report and i18n.get(network_report.message_key)
 							or string.format(i18n.get("mlx.launcher_failed_body"), code),
-						"error")
+						offline and "info" or "error")
 					if not current_or_cancel() then return false end
 					do_cancel(true, "launcher_failed")
 					return false

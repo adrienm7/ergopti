@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/prediction/test_parser_dedup_stats.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_parser_dedup_stats.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Parser Dedup Stats Tests (AHK)

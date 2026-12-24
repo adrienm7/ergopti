@@ -7,7 +7,7 @@
 --- which one predictions use.
 ---
 --- FEATURES & RATIONALE:
---- 1. One private file, ~/.config/ergopti/api_keys.json, created with mode
+--- 1. One private file, ~/.config/<app folder>/api_keys.json, created with mode
 ---    0600 like ~/.netrc: the key is readable by its owner and nobody else. It
 ---    lives beside storage.json rather than in the configuration folder, which
 ---    users may point at a synced or shared directory.
@@ -46,20 +46,19 @@ local SourceWriter = require("core.text.engine.toml_codec.writer")
 local ProviderConfig = require("ai.engine.policy.provider_config_policy")
 local EntryIdentity = require("ai.engine.api.entry_identity")
 local NativePath = require("core.fs.engine.native_path")
+local PrivateFile = require("core.fs.engine.private_file")
 local TokenStore = require("ai.engine.settings.api_token_store")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "ai.engine.settings.api_entries"
 local VERSION = 1
-local PRIVATE_MODE = tonumber("600", 8)
-local O_WRONLY, O_CREAT, O_EXCL = 1, 64, 128
 
 local _path_override = nil
 local _state = nil
 local _sequence = 0
 local _source_receipts = setmetatable({}, { __mode = "k" })
 
--- Creates a new file only its owner can read: libc through LuaJIT's FFI,
--- built on first use, or the primitive a test installed.
+-- Creates a new file only its owner can read, or the primitive a test installed.
 local _create_private = nil
 
 
@@ -77,36 +76,6 @@ function M.path()
 	return _path_override or (ConfigPaths.default_config_dir() .. "/api_keys.json")
 end
 
---- The libc primitive: open(2) with O_CREAT | O_EXCL and mode 0600, so the
---- file is private from its first byte, then write, fsync and close.
----
---- Built on first use rather than at load. The FFI exists only under LuaJIT,
---- the one interpreter the daemon runs on, where this changes nothing; on any
---- other interpreter the first save raises "module 'ffi' not found" instead of
---- the whole module refusing to load, so the entry logic stays reachable by a
---- test that installs its own primitive.
---- @return function (path, text) -> ok, err
-local function libc_create_private()
-	local ffi = require("ffi")
-	-- Private names: evdev_reader and uinput_writer declare open() without its
-	-- mode argument, and a second declaration of the same name is refused.
-	ffi.cdef([[
-		int ergopti_private_open(const char *pathname, int flags, int mode) __asm__("open");
-		long ergopti_private_write(int fd, const void *buf, unsigned long count) __asm__("write");
-		int ergopti_private_close(int fd) __asm__("close");
-		int ergopti_private_fsync(int fd) __asm__("fsync");
-	]])
-	return function(path, text)
-		local fd = ffi.C.ergopti_private_open(path, O_WRONLY + O_CREAT + O_EXCL, PRIVATE_MODE)
-		if fd < 0 then return false, "cannot create " .. path end
-		local written = tonumber(ffi.C.ergopti_private_write(fd, text, #text))
-		local synced = ffi.C.ergopti_private_fsync(fd)
-		ffi.C.ergopti_private_close(fd)
-		if written ~= #text or synced ~= 0 then return false, "short write to " .. path end
-		return true
-	end
-end
-
 --- Writes text to a new file only its owner can read, then renames it over path.
 --- @param path string
 --- @param text string
@@ -116,11 +85,10 @@ end
 --- @return boolean ok, string|nil err
 local function write_private(path, text, expected, admit, publication)
 	local dir = NativePath.dirname(path)
-	if dir then os.execute("mkdir -p " .. TextUtils.shell_quote(dir)) end
+	if dir then os.execute(SystemCommands.path("mkdir") .. " -p " .. TextUtils.shell_quote(dir)) end
 	local tmp = path .. ".tmp"
 	os.remove(tmp)
-	_create_private = _create_private or libc_create_private()
-	local created, create_err = _create_private(tmp, text)
+	local created, create_err = (_create_private or PrivateFile.create)(tmp, text)
 	if not created then
 		os.remove(tmp)
 		return false, create_err

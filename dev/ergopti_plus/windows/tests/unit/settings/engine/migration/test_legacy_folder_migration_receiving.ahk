@@ -29,11 +29,16 @@ _PWRM_ConfigText(Label) {
 _PWRM_Layout() {
 	ReceivingProfileRoot()
 	Layout := Map()
-	Layout["old_paths"] := EnvGet("APPDATA") . "\" . AppDirsMigrationWindowsLegacyPathsFileRelative()
+	; The former names of the manifest, newest first: the first builds' Roaming
+	; paths.toml carried the newest one, their configuration and LocalAppData
+	; folders the oldest one.
+	Names := LegacyFolderFormerNames()
+	Layout["old_paths"] := EnvGet(AppDirsMigrationWindowsLegacyPathsFileBaseEnv()) . "\" . Names[1] . "\paths.toml"
 	SplitPath(Layout["old_paths"], , &OldPathsDir)
 	Layout["old_paths_dir"] := OldPathsDir
-	Layout["old_config"] := EnvGet("USERPROFILE") . "\" . AppDirsMigrationWindowsLegacyConfigRelative()
-	Layout["old_local"] := EnvGet("LOCALAPPDATA") . "\" . AppDirsMigrationWindowsLegacyLocalFolder()
+	Layout["old_config"] := EnvGet(AppDirsMigrationWindowsLegacyConfigBaseEnv()) . "\"
+		. AppDirsMigrationWindowsLegacyConfigParent() . "\" . Names[Names.Length]
+	Layout["old_local"] := EnvGet("LOCALAPPDATA") . "\" . Names[Names.Length]
 	Layout["new_paths"] := AppFoldersPathsFile()
 	Layout["new_config"] := RTrim(AppFoldersDefaultConfigDir(), "\")
 	Layout["root"] := RTrim(AppFoldersRoot(), "\")
@@ -58,8 +63,16 @@ _PWRM_Tree(Dir) {
 ; The boot chain of core/lifecycle/engine/boot.ahk for an installed driver, in its order.
 ; @returns {String} The configuration folder boot selects.
 _PWRM_Boot() {
+	global LEGACY_FOLDER_REGISTRY_PARENT
 	Paths := AppFoldersPathsFile()
-	LegacyFolderMigrationRun(Paths)
+	; The registry store migration works on a private key, never the user's.
+	SavedParent := LEGACY_FOLDER_REGISTRY_PARENT
+	LEGACY_FOLDER_REGISTRY_PARENT := "HKCU\Software\LegacyFolderReceiving_" . A_TickCount . "_" . Random(1, 999999)
+	try LegacyFolderMigrationStopOnFailure(LegacyFolderMigrationRun(Paths), (*) => 0)
+	finally {
+		try RegDeleteKey(LEGACY_FOLDER_REGISTRY_PARENT)
+		LEGACY_FOLDER_REGISTRY_PARENT := SavedParent
+	}
 	ConfigTransitionRecoverAtBootOrThrow(Paths)
 	Overrides := ReadPathsToml(Paths)
 	return RTrim(ConfigTransitionSelectBootConfigDir(Overrides, AppFoldersDefaultConfigDir()), "\/")

@@ -193,7 +193,7 @@ KL_Sensors_Start(TimerFn := SetTimer) {
 	return KL_TimerGroupStart(KLSensors, [
 		Map("property", "warmup_fn", "callback", KL_Sensors_Tick.Bind(),
 			"period", -2000),
-		Map("property", "tick_fn", "callback", KL_Sensors_Tick.Bind(),
+		Map("property", "tick_fn", "callback", HotPath_TimerSpan("KL.Sensors", KL_Sensors_Tick.Bind()),
 			"period", KLSensorConst.SENSOR_TICK_MS)
 	], TimerFn, "sensors")
 }

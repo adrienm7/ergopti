@@ -581,7 +581,7 @@ Test("runner receipt sharing: entry initialization retains bootstrap (receipt-sh
 ; Its environment is set in the child source, never in the active parent process.
 _TRFE_LibraryIncludeIsolation() {
 	global _StaticDir
-	Framework := _StaticDir . "\ergopti_plus\windows\tests\test_framework.ahk"
+	Framework := _AppDir . "\windows\tests\test_framework.ahk"
 	Directory := A_Temp . "\ergopti-tap-include-" . DllCall("Kernel32\GetCurrentProcessId", "UInt") . "-" . A_TickCount
 	if !DllCall("Kernel32\CreateDirectoryW", "Str", Directory, "Ptr", 0, "Int")
 		throw OSError(A_LastError, "Cannot acquire the owned framework include fixture")
@@ -823,7 +823,7 @@ for _TRFE_PublicationMode in ["success", "missing", "stderr-refusal"]
 ; Isolated owners must replay their own entry and original supported selection.
 _TRFE_ReplayExecutingChild() {
 	global _StaticDir
-	Framework := _StaticDir . "\ergopti_plus\windows\tests\test_framework.ahk"
+	Framework := _AppDir . "\windows\tests\test_framework.ahk"
 	Directory := A_Temp . "\ergopti-replay-command-" . DllCall("Kernel32\GetCurrentProcessId", "UInt") . "-" . A_TickCount
 	if !DllCall("Kernel32\CreateDirectoryW", "Str", Directory, "Ptr", 0, "Int")
 		throw OSError(A_LastError, "Cannot acquire the owned replay command fixture")
@@ -983,7 +983,7 @@ _TRFC_CallbackThrowChild(Vector) {
 		Observation.Errors := Errors
 	}
 	try {
-		FileCopy(_StaticDir . "\ergopti_plus\windows\tests\test_framework.ahk", FrameworkCopy)
+		FileCopy(_AppDir . "\windows\tests\test_framework.ahk", FrameworkCopy)
 		Source := "#Requires AutoHotkey v2.0`n#NoTrayIcon`n#SingleInstance Off`n#Warn All, StdOut`n"
 			. "EnvSet(" . _TRFC_SourceString("ERGOPTI_AHK_RESULTS_FILE") . ", " . _TRFC_SourceString(Receipt) . ")`n"
 			. "#Include test_framework.ahk`n"
@@ -1081,3 +1081,10 @@ for _TRFC_AssertionVector in [
 ]
 	Test("runner assertions: actual " . _TRFC_AssertionVector[1] . " throw is accepted (runner-assert-throws-values)",
 		_TRFC_AssertThrowsValue.Bind(_TRFC_AssertionVector*))
+
+; A source scan of this folder may meet another process's copy of the runner.
+_TRFE_PrivateRunnerIsNoSource() {
+	AssertTrue(_DriverIsPrivateRunner(".ergopti_native_retirement_child_12_34.ahk"), "a private copy is no source")
+	AssertFalse(_DriverIsPrivateRunner("ordinary source.ahk"), "a file with an ordinary name is one")
+}
+Test("driver sources: a private runner of another process is not read (private-runner-scan)", _TRFE_PrivateRunnerIsNoSource)

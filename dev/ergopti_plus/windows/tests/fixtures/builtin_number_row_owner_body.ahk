@@ -2,7 +2,7 @@
 
 ; Genuine XML tables and all competing built-in producers. Only registration
 ; and output are ports; no native DLL, host key or foreground window is touched.
-global _SharedDir := A_Args[3], _StaticDir := A_Args[8], _DriverDir := A_Args[9]
+global _SharedDir := A_Args[3], _StaticDir := A_Args[8], _DriverDir := A_Args[9], _LRPN_RegistryDir := A_Args[10]
 global _LRPN_Scan := A_Args[5], _LRPN_Row := A_Args[6] == "on", _LRPN_Caps := A_Args[7] == "on"
 global Features := Map("layout", Map("ergopti_base", true, "ergopti_variant", "ergopti", "emulated_layout", "",
 	"direct_access_digits", "native", "emulate_number_row", _LRPN_Row,
@@ -114,8 +114,8 @@ _LRPN_Require(Condition, Message) {
 }
 
 _LRPN_LoadTables() {
-	global _StaticDir, _SharedDir, ERGOPTI_SPEC, KS_DIGIT_ROW_KEYS, _DigitRowProfiles
-	Root := _StaticDir . "\layouts\registry\"
+	global _LRPN_RegistryDir, _SharedDir, ERGOPTI_SPEC, KS_DIGIT_ROW_KEYS, _DigitRowProfiles
+	Root := _LRPN_RegistryDir . "\"
 	Index := JsonParse(FSReadStrict(Root . "index.json"))
 	Models := Map(), Convention := ""
 	for Entry in Index["layouts"] {

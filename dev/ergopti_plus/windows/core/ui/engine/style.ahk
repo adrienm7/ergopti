@@ -4,7 +4,7 @@
 ; MODULE: UI Style Constants
 ; DESCRIPTION:
 ; AHK-side consumer of the cross-driver tooltip visual constants.  The canonical
-; source of truth is static/ergopti_plus/_shared/core/ui/data/tooltip/constants.toml — all
+; source of truth is apps/ergoptia/src/_shared/core/ui/data/tooltip/constants.toml — all
 ; values are loaded at boot by UiStyle_LoadSharedConst() (fail-fast; any missing
 ; key aborts startup).  Do NOT edit the numbers below; edit constants.toml.
 ;
@@ -517,4 +517,34 @@ Gui_Create(Options := "", Name := "") {
         Pos := ExStyle.Pos + ExStyle.Len
     }
     return Gui(Options, WindowTitle(Name))
+}
+
+/**
+ * Destroys every window of this process that is left, hidden ones included: the last
+ * thing an exit does with the script's objects. Destroying the window of a WebView2
+ * control makes WebView2 give up what it was still preparing, and say so through the
+ * script's callbacks. Left to AutoHotkey, the windows go after those objects: the call
+ * then runs into freed memory, and Windows holds the crashed process for its report.
+ * Each owner has closed its own window by then, except one that was still opening.
+ * @param {Func} ListFn Test seam: the handles of this process's windows.
+ * @returns {Integer} How many were left.
+ */
+Gui_DestroyAll(ListFn := _Gui_ListOwn) {
+    Left := 0
+    for Hwnd in ListFn.Call() {
+        ; An owned window goes with its owner.
+        if !((Window := GuiFromHwnd(Hwnd)) is Gui)
+            continue
+        Left += 1
+        try Window.Destroy()
+        catch as Err
+            LoggerError("UiStyle", "A window could not be destroyed for the exit: {1}.", Err.Message)
+    }
+    return Left
+}
+
+_Gui_ListOwn() {
+    Previous := DetectHiddenWindows(true)
+    try return WinGetList("ahk_class AutoHotkeyGUI ahk_pid " . ProcessExist())
+    finally DetectHiddenWindows(Previous)
 }

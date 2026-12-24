@@ -4,7 +4,7 @@
 --- MODULE: Keystats Log Manager
 --- DESCRIPTION:
 --- Thin orchestrator for all on-disk persistence for the keystats. Implements
---- the storage model from static/ergopti_plus/KEYSTATS_SPEC.md:
+--- the storage model from apps/ergoptia/KEYSTATS_SPEC.md:
 ---
 ---     <config_dir>/metrics/by_device/<device_id>/device.json
 ---     <config_dir>/metrics/by_device/<device_id>/data.sql       (append-only SQL)
@@ -255,7 +255,7 @@ end
 local function _mkdir_p(path)
 	local ok, mode = pcall(fs.attributes, path, "mode")
 	if ok and mode == "directory" then return false end
-	pcall(hs.execute, "mkdir -p " .. text_utils.shell_quote(path))
+	pcall(hs.execute, "/bin/mkdir -p " .. text_utils.shell_quote(path))
 	return true
 end
 
@@ -286,8 +286,8 @@ local function _host_signature()
 	if prefetched then return prefetched end
 	Logger.debug(LOG, "Hardware UUID not prefetched (%s); reading it synchronously.",
 		HostSignature.status())
-	local cmd = "ioreg -d2 -c IOPlatformExpertDevice "
-		.. "| grep IOPlatformUUID | awk -F\\\" '{print $4}'"
+	local cmd = "/usr/sbin/ioreg -d2 -c IOPlatformExpertDevice "
+		.. "| /usr/bin/grep IOPlatformUUID | /usr/bin/awk -F\\\" '{print $4}'"
 	local ok, out = pcall(hs.execute, cmd)
 	if ok and type(out) == "string" then
 		out = out:gsub("[%s\n\r]+", "")
@@ -1796,7 +1796,7 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 		-- UTC and is read with this Mac's current offset, which the log notes.
 		local device_os
 		for row in db:nrows("SELECT os FROM devices WHERE device_id=" .. quoted_device) do device_os = row.os end
-		local legacy_utc, current_offset, legacy_rows = device_os == "linux", LocalTime.offset_at(os.time()), 0
+		local legacy_utc, current_offset, legacy_rows = device_os == "linux", LocalTime.offset_at(os.time(), require("core.timing.host_zone")), 0
 		local function lived(row)
 			local offset = math.tointeger(row.utc_offset_min)
 			if offset == nil and legacy_utc then legacy_rows = legacy_rows + 1 end
@@ -2200,6 +2200,27 @@ local function _ledger_origin_is_complete(content)
 	return suffix == "" or (committed == 0 and suffix == "PRAGMAforeign_keys=OFF;")
 end
 
+--- The cache files the driver may have kept beside the live one, present or not:
+--- the copy of the old token encoding, and a cache left behind in TMPDIR.
+--- @return table paths
+function M.kept_cache_copies()
+	return { _paths.sqlite_path .. PRE_ENCODING_BACKUP_SUFFIX, _paths.legacy_sqlite_path }
+end
+
+--- What a rewrite of this device's ledger needs from its owner.
+--- @return table|nil { path = string, is_idle = function } nil before init or during a rebuild.
+function M.ledger_for_rewrite()
+	if not _paths or type(_paths.data_sql_path) ~= "string" then return nil end
+	return {
+		path = _paths.data_sql_path,
+		is_idle = function()
+			local db = SqliteWriter.get_db()
+			return db ~= nil and _recovery == nil and not _local_ledger_replay_pending
+				and not _pending_rollover and _get_local_outbox(db) == ""
+		end,
+	}
+end
+
 --- Flush a committed local batch before allocating any new event id.
 --- The adjacent durable intent also survives loss of the disposable SQLite cache.
 --- @return boolean True when the exact batch and its publication journal settled.
@@ -2559,7 +2580,7 @@ _advance_maintenance = function(db, settled)
 		Logger.error(LOG, "Metrics export has no destination folder (%s).", tostring(reason or folder))
 		return _finish_maintenance(request, false)
 	end
-	local path = folder .. "/" .. Maintenance.export_file_name(os.time())
+	local path = folder .. "/" .. Maintenance.export_file_name(os.time(), require("core.timing.host_zone"))
 	local copied = pcall(_exec_sqlite_or_error, db, Queries.render("export.vacuum_into", "native", { path = path }),
 		"Metrics export")
 	_finish_maintenance(request, copied, copied and path or nil)
@@ -2584,7 +2605,7 @@ function M.request_metrics_maintenance(kind, complete)
 	Logger.start(LOG, "Metrics %s requested; waiting for the ingest to settle.", kind)
 	M.flush_buffer()
 	if kind == "purge" then
-		request.tombstone = Maintenance.tombstone(Timestamp.now_epoch())
+		request.tombstone = Maintenance.tombstone(Timestamp.now_epoch(), require("core.timing.host_zone"))
 		M.append_log({ type = "system_event", action = request.tombstone.action,
 			timestamp = request.tombstone.ts, utc = request.tombstone.metadata.utc })
 	end

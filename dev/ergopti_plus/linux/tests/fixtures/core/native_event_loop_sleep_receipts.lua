@@ -12,12 +12,22 @@ local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local driver_root = assert(source:match("^(.*)/tests/fixtures/core/native_event_loop_sleep_receipts%.lua$"))
 package.path = driver_root .. "/?.lua;" .. driver_root .. "/?/init.lua;"
 	.. driver_root .. "/../_shared/?.lua;" .. driver_root .. "/../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here). The
+-- loop names sleep by its resolved path, never through PATH, so a controlled
+-- case swaps that one answer for its private executable.
+local SystemCommands = require("tests.support.core.system_commands_init")
+local private_sleep = nil
+package.loaded["core.process.engine.system_commands"] = setmetatable({
+	path = function(name)
+		if name == "sleep" and private_sleep then return private_sleep end
+		return SystemCommands.path(name)
+	end,
+}, { __index = SystemCommands })
 local uv = require("luv")
 local ffi_ok = pcall(require, "ffi")
 local root = assert(uv.fs_mkdtemp((os.getenv("TMPDIR") or "/tmp") .. "/ergopti-native-nap-XXXXXX"))
 local executable, capture = root .. "/sleep", root .. "/argv"
-local previous_path, previous_capture = uv.os_getenv("PATH"), uv.os_getenv("ERGOPTI_TEST_NAP_ARGV")
-assert(type(previous_path) == "string", "native fixture requires the existing command path")
+local previous_capture = uv.os_getenv("ERGOPTI_TEST_NAP_ARGV")
 assert(uv.fs_stat("/bin/sleep"), "native system sleep must exist")
 local checks, failures = 0, 0
 
@@ -35,7 +45,7 @@ local function read(path)
 end
 
 local function restore_environment()
-	assert(uv.os_setenv("PATH", previous_path))
+	private_sleep = nil
 	if previous_capture == nil then assert(uv.os_unsetenv("ERGOPTI_TEST_NAP_ARGV"))
 	else assert(uv.os_setenv("ERGOPTI_TEST_NAP_ARGV", previous_capture)) end
 end
@@ -45,7 +55,7 @@ local function controlled_executable(refused)
 	write(executable, "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$ERGOPTI_TEST_NAP_ARGV\"\n"
 		.. (refused and "exit 7\n" or "exec /bin/sleep \"$@\"\n"))
 	assert(uv.fs_chmod(executable, 493)) -- 0755; only this private executable.
-	assert(uv.os_setenv("PATH", root .. ":" .. previous_path))
+	private_sleep = executable
 	assert(uv.os_setenv("ERGOPTI_TEST_NAP_ARGV", capture))
 end
 

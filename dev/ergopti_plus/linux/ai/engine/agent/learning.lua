@@ -9,7 +9,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Runtime state, not configuration: the map lives in the XDG state folder
----    (${XDG_STATE_HOME:-~/.local/state}/ergopti/agent_learning.json),
+---    (${XDG_STATE_HOME:-~/.local/state}/<app folder>/agent_learning.json),
 ---    never in config.toml.
 --- 2. Loaded at start, saved on change after a short debounce, and written
 ---    through a temporary file then a rename, so a crash never leaves half a
@@ -26,6 +26,7 @@ local CorruptAside = require("core.fs.engine.corrupt_aside")
 local RegularFileReader = require("core.fs.engine.regular_file_reader")
 local RegularFileWriter = require("core.fs.engine.regular_file_writer")
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "ai.engine.agent.learning"
 
@@ -180,7 +181,7 @@ function M.flush()
 		return false
 	end
 	local dir = NativePath.dirname(path)
-	if dir and not require("core.process.adapters.shell_runner").run("mkdir -p "
+	if dir and not require("core.process.adapters.shell_runner").run(SystemCommands.path("mkdir") .. " -p "
 		.. require("core.process.adapters.shell_runner").quote(dir) .. " 2>/dev/null") then
 		Logger.error(LOG, "The agent's learning folder could not be created.")
 		return false

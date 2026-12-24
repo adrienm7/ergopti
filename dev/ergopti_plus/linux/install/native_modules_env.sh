@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install/native_modules_env.sh
+# apps/ergoptia/src/linux/install/native_modules_env.sh
 #
 # Admits the LuaJIT native modules a package publishes beside its driver tree.
 # The standalone launcher and the .rpm wrapper both source this file, so one

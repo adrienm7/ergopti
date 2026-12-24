@@ -263,7 +263,8 @@ function M.load_config(shared)
 	local schema = M.load_schema(shared("diagnostics/data/schema.json"))
 	-- Sharing has one fixed language without changing the active UI locale.
 	schema.export_strings = {}
-	for key, value in pairs(read_json(shared("core/i18n/data/locales/en.json"))) do
+	local english = require("core.i18n.engine.product_names").fill_catalogue(read_json(shared("core/i18n/data/locales/en.json")))
+	for key, value in pairs(english) do
 		if key:sub(1, 12) == "healthcheck." then schema.export_strings[key] = value end
 	end
 	return {

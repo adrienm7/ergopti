@@ -14,7 +14,10 @@
 --- restore would leave the user without their own rules; (c) a crash between
 --- the close and the restore must not lose the record; (d) a second capture
 --- cannot start in one Lua VM, so a resume after a stop must reload instead of
---- failing with capture_start_refused.
+--- failing with capture_start_refused; (e) a capture refused before any
+--- session (the identity proof) spends nothing, so a pause and a resume
+--- after it must start in place, never reload: the reload killed the
+--- install the user had just started (field report 2026-12-18).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -30,10 +33,13 @@ local function fake(initial_state)
 	local world = { state = initial_state or "idle", starts = {}, stops = 0, restores = 0, marker = false,
 		restore_result = true, reloads = 0, admit = true, consent = true }
 	local owner = {
-		status = function() return { state = world.state } end,
+		status = function() return { state = world.state, capture_spent = world.spent == true } end,
 		start = function(options, on_settled)
 			world.starts[#world.starts + 1] = options
 			world.state = world.admit and "ready" or "unavailable"
+			-- An admitted fake runtime reaches its capture unless the case refuses it before any session.
+			if world.admit and not world.refuse_capture then world.spent = true end
+			if world.admit and world.refuse_capture then world.state = "failed" end
 			on_settled(world.admit)
 			return true
 		end,
@@ -239,6 +245,20 @@ helpers.describe("owned runtime activation: Ergopti resumes", function()
 		helpers.assert_eq(activation.reconcile(true), "reload")
 		helpers.assert_eq(world.reloads, 1)
 		helpers.assert_eq(#world.starts, 1)
+	end)
+
+	helpers.it("never reloads after an admission whose capture was refused before any session", function()
+		local activation, world = fake()
+		world.refuse_capture = true
+		helpers.assert_eq(activation.reconcile(true), "start")
+		helpers.assert_eq(world.state, "failed")
+		activation.reconcile(false)
+		helpers.assert_eq(activation.reconcile(true), "start", "nothing spent the capture: start in place")
+		helpers.assert_eq(world.reloads, 0)
+		world.state = "failed"
+		helpers.assert_eq(activation.reconcile(true), "start", "a failed owner that spent nothing is not stopped")
+		helpers.assert_eq(world.reloads, 0)
+		helpers.assert_eq(#world.starts, 3)
 	end)
 
 	helpers.it("starts again in place when no earlier start reached the capture", function()

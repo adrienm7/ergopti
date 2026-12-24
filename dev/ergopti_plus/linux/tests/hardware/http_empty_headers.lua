@@ -2,6 +2,8 @@
 
 -- The companion Python fixture records actual wire headers independently.
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Http = require("core.network.adapters.http_client")
 local Json = require("core.text.engine.json")
 local origin = assert(os.getenv("HTTP_EMPTY_HEADER_ORIGIN"))

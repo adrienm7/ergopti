@@ -14,7 +14,7 @@ import tempfile
 
 def run_campaign(root, lua, output, mode):
     fixture = (
-        root / "static/ergopti_plus/macos/tests/support/keystats/cold_rollover_context_process.lua"
+        root / "apps/ergoptia/src/macos/tests/support/keystats/cold_rollover_context_process.lua"
     )
     report = dict(verdict="UNVERIFIED", native_receipts=[], warm=None, cold=None)
     temporary = None

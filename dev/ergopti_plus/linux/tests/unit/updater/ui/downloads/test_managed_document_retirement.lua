@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/updater/ui/downloads/test_managed_document_retirement.lua
+--- apps/ergoptia/src/linux/tests/unit/updater/ui/downloads/test_managed_document_retirement.lua
 
 --- ==============================================================================
 --- MODULE: Managed Document Native Retirement Join

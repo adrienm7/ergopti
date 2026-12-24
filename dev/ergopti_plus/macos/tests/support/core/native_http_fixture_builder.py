@@ -15,8 +15,8 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[6]
-MAC = "static/ergopti_plus/macos/"
+ROOT = Path(__file__).resolve().parents[7]
+MAC = "apps/ergoptia/src/macos/"
 SWIFT_INPUTS = tuple(
     MAC + "launcher/Sources/ErgoptiPlus/" + name
     for name in (
@@ -44,8 +44,8 @@ HEADER_INPUTS = tuple(
 RUNTIME_INPUTS = (
     MAC + "core/network/adapters/native_http.py",
     MAC + "core/network/adapters/managed_http.py",
-    "static/ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py",
-    "static/ergopti_plus/_shared/core/network/data/proxy_policy.json",
+    "apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py",
+    "apps/ergoptia/src/_shared/core/network/data/proxy_policy.json",
 )
 OWNER_INPUTS = (
     MAC + "tests/support/core/native_http_fixture_builder.py",
@@ -145,8 +145,8 @@ class OwnedFixtureBuild:
         self.root_identity = self.root.lstat()
         self.app = self.root / "OwnedNativeHTTPFixture.app"
         self.resources = self.app / "Contents/Resources"
-        self.executable = self.app / "Contents/MacOS/ErgoptiPlus"
-        self.native = self.resources / "static/ergopti_plus/macos/core/network/adapters"
+        self.executable = self.app / "Contents/MacOS/Ergoptia"
+        self.native = self.resources / "apps/ergoptia/src/macos/core/network/adapters"
         self.receipt_path = self.root / "source-receipt.json"
         self.receipt_digest = None
         self.identity = None

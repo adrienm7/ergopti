@@ -1,0 +1,1 @@
+const FINGER_IDS={r_pinky:`lp`,r_ring:`lr`,r_mid:`lm`,r_idx:`li`,r_thumb:`lt`,l_thumb:`rt`,l_idx:`ri`,l_mid:`rm`,l_ring:`rr`,l_pinky:`rp`};function finger_full_name(finger){return _t(`layout_analysis.finger.${FINGER_IDS[finger]}`)}

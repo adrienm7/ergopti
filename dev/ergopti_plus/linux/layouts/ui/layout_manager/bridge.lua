@@ -20,6 +20,7 @@ local Paths         = require("core.fs.engine.paths")
 local FileSystem    = require("core.fs.adapters.file_system")
 local ManagerBridge = require("layouts.engine.manager_bridge")
 local LayoutChange  = require("layouts.ui.layout_manager.change")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "bridge.layout_manager"
 
@@ -112,8 +113,12 @@ local function new_handler(spec)
 			if not current() then return false end
 			return registry.refresh(function(...) if current() then done(...) end end)
 		end
-		for _, method in ipairs({ "install", "uninstall", "select" }) do
+		-- « Install for all users » (install_system) is a layout operation too: the
+		-- capability the snapshot declares names it, and a registry without it
+		-- leaves the bridge refusing the action.
+		for _, method in ipairs({ "install", "uninstall", "select", "install_system" }) do
 			local operation = registry[method]
+			if type(operation) ~= "function" then goto continue end
 			owned_registry[method] = function(id, done)
 				if not current() then return false end
 				local settled = false
@@ -127,6 +132,7 @@ local function new_handler(spec)
 					if observer and observer.registry == registry then observer.publish() end
 				end)
 			end
+			::continue::
 		end
 		-- The composer's and the layout editor's operations take their callback last.
 		for _, method in ipairs({ "composer_open", "composer_save", "composer_remove", "composer_emulate", "source_open",
@@ -222,7 +228,7 @@ local function new_handler(spec)
 					return
 				end
 				if not current() then return false end
-				shell.run("xdg-open " .. shell.quote(url) .. " >/dev/null 2>&1 &")
+				shell.run(SystemCommands.path("xdg-open") .. " " .. shell.quote(url) .. " >/dev/null 2>&1 &")
 			end,
 			close = function()
 				if not current() then return false end

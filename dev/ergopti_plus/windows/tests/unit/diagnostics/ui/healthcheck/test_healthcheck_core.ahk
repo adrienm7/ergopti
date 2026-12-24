@@ -17,7 +17,7 @@ _TestHC_NativeWindowTitle() {
 		Locales := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locale_order.json", "UTF-8"))["order"]
 		AssertEqual(21, Locales.Length)
 		for Locale in Locales {
-			Strings := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\" . Locale . ".json", "UTF-8"))
+			Strings := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . Locale . ".json", "UTF-8")))
 			Label := Strings["menu.debug.healthcheck"]
 			_I18nCache := Map("menu.debug.healthcheck", Label), _I18nCacheLoaded := true
 			Window := _HC_NewWindow()
@@ -405,7 +405,7 @@ _TestHC_CpuProbeSamplesTwice() {
 		Publish: (Epoch, Id, Result, Sections) => Published.Push(Map("id", Id, "result", Result, "sections", Sections)) }
 	_HC_ProbeCpu(Run, Map("sample_ms", 30, "timeout_ms", 4000))
 	AssertEqual(0, Published.Length, "the second sample waits for its timer")
-	Deadline := A_TickCount + 2000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while (Published.Length = 0 && A_TickCount < Deadline)
 		Sleep(20)
 	AssertEqual(1, Published.Length, "the probe answers once after its sample")
@@ -548,7 +548,7 @@ _TestHC_WebViewOnly() {
 	AssertEqual(".html", SubStr(Saved["name"], -5), "the report is an HTML file: " . Saved["name"])
 	AssertEqual(1, InStr(Saved["text"], "<!doctype html>"), "the file is a complete page")
 	AssertFalse(InStr(Saved["text"], "<script"), "the page runs no script")
-	AssertContains(Saved["text"], "# ErgoptiPlus diagnostics", "the page holds the approved report")
+	AssertContains(Saved["text"], "# Ergoptia diagnostics", "the page holds the approved report")
 	AssertContains(Saved["text"], _HCReport_EscapeHtml(t("webview.required")), "the page says how to get the window back")
 	Path := Saved["dir"] . "\" . Saved["name"]
 	AssertEqual(Path, Calls[2]["path"], "the browser opens the saved file")

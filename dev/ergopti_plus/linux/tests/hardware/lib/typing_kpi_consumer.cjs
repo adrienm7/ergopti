@@ -16,7 +16,7 @@ const vm = require('node:vm');
 function frenchText(root) {
 	const catalogue = JSON.parse(
 		fs.readFileSync(
-			path.join(root, 'static/ergopti_plus/_shared/core/i18n/data/locales/fr.json'),
+			path.join(root, 'apps/ergoptia/src/_shared/core/i18n/data/locales/fr.json'),
 			'utf8'
 		)
 	);
@@ -39,7 +39,7 @@ function createTypingConsumer(root, manifest) {
 	const state = vm.createContext({ window: {}, KEYCODE_DATA: [] });
 	vm.runInContext(
 		fs.readFileSync(
-			path.join(root, 'static/ergopti_plus/_shared/ui/metrics_typing/state.js'),
+			path.join(root, 'apps/ergoptia/src/_shared/ui/metrics_typing/state.js'),
 			'utf8'
 		),
 		state,
@@ -55,7 +55,6 @@ function createTypingConsumer(root, manifest) {
 	const context = vm.createContext({
 		window: { metrics_manifest: manifest },
 		APP_SELECTION_MODE: vm.runInContext('APP_SELECTION_MODE', state),
-		INFO_SVG: vm.runInContext('INFO_SVG', state),
 		app_state: {
 			manifest_dates_sorted: ['2026-10-03'],
 			selected_apps: new Set(),
@@ -64,6 +63,9 @@ function createTypingConsumer(root, manifest) {
 		document: { getElementById: element },
 		get_local_date_string: () => new Date().toISOString().slice(0, 10),
 		format_number: String,
+		duration_text: (ms) => `${ms} ms`,
+		number_text: (value, digits = 0) => value.toFixed(digits),
+		percent_text: (value, digits = 1) => `${value.toFixed(digits)}%`,
 		escape_html: String,
 		render_apps_table: () => {},
 		_t: frenchText(root),
@@ -74,7 +76,7 @@ function createTypingConsumer(root, manifest) {
 	// The page loads the shared manifest codec before the typing data owner.
 	vm.runInContext(
 		fs.readFileSync(
-			path.join(root, 'static/ergopti_plus/_shared/ui/metrics_manifest_keys.js'),
+			path.join(root, 'apps/ergoptia/src/_shared/ui/metrics_manifest_keys.js'),
 			'utf8'
 		),
 		context,
@@ -82,10 +84,7 @@ function createTypingConsumer(root, manifest) {
 	);
 	// The complete data owner brings its real helper closure, never policy stubs.
 	vm.runInContext(
-		fs.readFileSync(
-			path.join(root, 'static/ergopti_plus/_shared/ui/metrics_typing/data.js'),
-			'utf8'
-		),
+		fs.readFileSync(path.join(root, 'apps/ergoptia/src/_shared/ui/metrics_typing/data.js'), 'utf8'),
 		context,
 		{ filename: 'data.js' }
 	);

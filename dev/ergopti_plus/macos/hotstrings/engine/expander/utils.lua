@@ -33,6 +33,8 @@ local SecureFieldDetector = require("platform.focus.secure_field_detector")
 local AccessibilityPermission = require("onboarding.adapters.accessibility_permission")
 local FieldRunSelftest = require("diagnostics.engine.field_run.selftest")
 local PrivateWindow = require("metrics.engine.view.private_window")
+local InsertionTokens = require("hotstrings.engine.expander.insertion_tokens")
+local TextSender = require("platform.input.text_sender")
 
 local LOG = "layouts.engine.utils"
 
@@ -94,10 +96,6 @@ end
 -- ======= 1/ Constants & State =======
 -- ====================================
 -- ====================================
-
--- Threshold (in UTF-8 characters) above which clipboard-paste is used instead of
--- simulated keystrokes. Pasting is faster and avoids issues with long strings.
-local PASTE_THRESHOLD = 50
 
 -- How long the clipboard is left with the pasted value before restoring the
 -- user's previous contents. Large enough to let the target app receive the paste.
@@ -448,20 +446,27 @@ local function clipboard_borrowed_elsewhere()
 	return true
 end
 
---- Returns true when the text is long enough or unicode-heavy enough that
---- clipboard-paste should be preferred over simulated keystrokes.
---- @param text string The text to evaluate.
---- @return boolean
-function M.should_paste(text)
-	if type(text) ~= "string" then return false end
+--- The insertion rule of the application that receives typing.
+--- @return table rule
+local function focused_rule()
+	local bundle, name = TextSender.focusedAppIdentity()
+	return TextSender.insertionRule(bundle, name)
+end
 
-	local ok_len, len = pcall(text_utils.utf8_len, text)
-	if ok_len and len > PASTE_THRESHOLD then return true end
+--- Whether an ordinary application gets the text by clipboard-paste (insertion_tokens.lua).
+M.should_paste = InsertionTokens.should_paste
 
-	local ok_high, has_high = pcall(text_utils.contains_high_unicode, text)
-	if ok_high and has_high then return true end
-
-	return false
+--- Types the tokens that stand for a paste the clipboard cannot carry.
+--- @param token table A planned text token.
+local function type_instead(token)
+	for _, typed in ipairs(token.typed or { { kind = "text", value = token.value } }) do
+		if typed.kind == "text" then
+			assert(SyntheticInput.emit_key_strokes(typed.value), "synthetic token text could not be dispatched")
+		else
+			assert(SyntheticInput.emit_key_stroke(typed.modifiers or {}, typed.value, 0),
+				"synthetic line break could not be dispatched")
+		end
+	end
 end
 
 --- Mutates the clipboard with `value` and issues the Cmd+V keystroke, then arms
@@ -779,6 +784,7 @@ function M.emit_tokens(tokens)
 		return table.unpack(results, 2, results.n)
 	end
 
+	tokens = InsertionTokens.plan(focused_rule(), tokens)
 	Logger.trace(LOG, "Emitting %d token(s)…", #tokens)
 	local count        = 0
 	local emitted_str  = ""
@@ -835,14 +841,18 @@ function M.emit_tokens(tokens)
 					"synthetic chord token could not be dispatched")
 			end)
 			count = count + 1
+			if tok.line_break then
+				emitted_str  = emitted_str .. KEY_ECHO_CHARS["return"]
+				logical_text = logical_text .. KEY_ECHO_CHARS["return"]
+			end
 
 		elseif tok.kind == "text" then
 			-- Clipboard text has no per-character OS echo but is still part of
 			-- the logical replacement consumed by synthetic telemetry.
 			logical_text = logical_text .. tok.value
-			-- A token marked `paste` (a template's `{paste:TEXT}`) goes through the
-			-- clipboard whatever its length; the others follow the length rule.
-			if (tok.paste == true or M.should_paste(tok.value)) and not clipboard_borrowed_elsewhere() then
+			-- A token marked `paste` goes through the clipboard: a template's
+			-- `{paste:TEXT}`, or a text the insertion policy pastes.
+			if tok.paste == true and not clipboard_borrowed_elsewhere() then
 				local ok_l, tok_len = pcall(text_utils.utf8_len, tok.value)
 				count              = count + (ok_l and tok_len or 1)
 
@@ -856,8 +866,7 @@ function M.emit_tokens(tokens)
 					-- A family that borrowed the clipboard after this plan still
 					-- owns it when the deferred paste comes due: type the text.
 					if clipboard_borrowed_elsewhere() then
-						assert(SyntheticInput.emit_key_strokes(paste_value),
-							"synthetic token text could not be dispatched")
+						type_instead(tok)
 						return
 					end
 					local handoff = {}
@@ -880,11 +889,7 @@ function M.emit_tokens(tokens)
 				-- line and submitted it empty.
 				order_delay = next_paste_delay
 			else
-				local text_value = tok.value  -- Bound per iteration for the deferred closure
-				emit_in_order(order_delay, function()
-					assert(SyntheticInput.emit_key_strokes(text_value),
-						"synthetic token text could not be dispatched")
-				end)
+				emit_in_order(order_delay, function() type_instead(tok) end)
 				local ok, len = pcall(text_utils.utf8_len, tok.value)
 				count       = count + (ok and len or 1)
 				emitted_str = emitted_str .. tok.value
@@ -1107,7 +1112,11 @@ function M.emit_text(text)
 	-- (free); a codepoint count would cost a utf8 scan on the hot path
 	Logger.trace(LOG, "Emitting text (%d byte(s))…", #text)
 
-	if M.should_paste(text) and not clipboard_borrowed_elsewhere() then
+	local pasted, tokens = InsertionTokens.plan_text(focused_rule(), text)
+	-- Line breaks alone are typed by the application's own chord.
+	if tokens and not pasted then return M.emit_tokens(tokens) end
+
+	if pasted and not clipboard_borrowed_elsewhere() then
 		assert(perform_paste(text) == true,
 			"clipboard text paste could not be dispatched")
 		Logger.done(LOG, "Text pasted via clipboard.")
@@ -1123,8 +1132,8 @@ function M.emit_text(text)
 		return (ok_l and l or 1), "", text, CLIPBOARD_PASTE_GAP_SEC
 	end
 
-	assert(SyntheticInput.emit_key_strokes(text),
-		"synthetic text could not be dispatched")
+	if tokens then type_instead(tokens[1])
+	else assert(SyntheticInput.emit_key_strokes(text), "synthetic text could not be dispatched") end
 	local ok, len = pcall(text_utils.utf8_len, text)
 	Logger.done(LOG, "Text emitted as keystrokes (%d char(s)).", ok and len or 1)
 	return (ok and len or 1), text, text, 0
@@ -1669,22 +1678,31 @@ local function probe_ignored_window(ignored_titles, ignored_patterns, now)
 	if not ok_app or not app then return stage("application", true) end
 	stage("application")
 
-	-- Always ignore the Hammerspoon console to prevent feedback loops;
-	-- folded here so it benefits from the event-driven cache as the rest.
+	-- Always ignore the engine's own windows and the Hammerspoon console to
+	-- prevent feedback loops; folded here so it benefits from the event-driven
+	-- cache as the rest.
 	local ok_app_name, app_name = pcall(function() return app:name() end)
 	if not ok_app_name or type(app_name) ~= "string" then
 		return stage("app_name", true)
 	end
 	stage("app_name")
+	-- This process is known by its pid: the name macOS gives it follows its
+	-- bundle, which carries the application's name. The literal name is a stock
+	-- Hammerspoon the user runs beside it.
+	local ok_own, own = pcall(function()
+		local pid = app:pid()
+		return pid ~= nil and pid == require("platform.focus.window_manager").own_pid()
+	end)
+	local engine_window = app_name == "Hammerspoon" or (ok_own and own)
 	-- The field run's scratch window is the one Hammerspoon window that is a
 	-- typing destination: its hotstring check types into it (field run
 	-- 2026-10-31 saw its trigger left unexpanded there).
 	local scratch = false
-	if app_name == "Hammerspoon" and _ignored_win_cache_selftest_window ~= nil then
+	if engine_window and _ignored_win_cache_selftest_window ~= nil then
 		local ok_id, win_id = pcall(function() return win:id() end)
 		scratch = ok_id and win_id == _ignored_win_cache_selftest_window
 	end
-	if app_name == "Hammerspoon" and not scratch then
+	if engine_window and not scratch then
 		if not ensure_ignored_win_context_watchers(app, win, false) then
 			return stage("context_watchers", true)
 		end
@@ -1969,17 +1987,24 @@ function M.capture_text_destination()
 	return _text_destination
 end
 
---- Rechecks actual AX focus outside the input callback before deferred output.
+--- Whether the focus is in the field a receipt names, even if it left it meanwhile (a
+--- window of Ergopti's own took it). Rechecks actual AX focus, outside the input callback.
 --- @param receipt table Opaque destination from capture_text_destination().
---- @return boolean current
-function M.owns_text_destination(receipt)
+--- @return boolean back
+function M.is_back_at(receipt)
 	if type(receipt) ~= "table" or _ignored_win_stopped then return false end
 	if probe_ignored_window(_ignored_win_titles_ref, _ignored_win_patterns_ref) ~= false
 		or _secure_field_cache_value ~= false then return false end
 	local current = _text_destination
-	return current ~= nil and current.generation == receipt.generation
-		and current.pid == receipt.pid and current.window_id == receipt.window_id
+	return current ~= nil and current.pid == receipt.pid and current.window_id == receipt.window_id
 		and current.element == receipt.element
+end
+
+--- Rechecks actual AX focus outside the input callback before deferred output.
+--- @param receipt table Opaque destination from capture_text_destination().
+--- @return boolean current Whether the focus never left the receipt's field.
+function M.owns_text_destination(receipt)
+	return M.is_back_at(receipt) and _text_destination.generation == receipt.generation
 end
 
 --- Reopens ignored-window tracking before the keymap taps start.

@@ -4,7 +4,7 @@
 --- MODULE: TimerScheduler Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the TimerScheduler port contract defined in
---- static/ergopti_plus/_shared/core/ports/TimerScheduler.spec.js. Provides the four
+--- apps/ergoptia/src/_shared/core/ports/TimerScheduler.spec.js. Provides the four
 --- canonical port methods (after, every, cancel, cancelAll) using LuaJIT's
 --- luv (libuv) timer handles so domain modules can schedule deferred work
 --- without a direct dependency on any OS-level timer API.
@@ -187,8 +187,27 @@ function M.after(delaySec, fn)
 	end
 	handle.timer = timer_or_err
 	handle.armed = true
+	handle.once = true
 	_live_timers[handle.id] = handle
 	return handle
+end
+
+--- Milliseconds until the next callback of after() is due. The event loop's
+--- sleep reads it, so that a one-shot deadline does not wait out a whole sleep;
+--- a repeating timer keeps the sleep's own granularity.
+--- @param longest number The answer when none is due sooner.
+--- @return number milliseconds
+function M.next_after_ms(longest)
+	-- An older luv cannot tell: the sleep keeps its length, as in idle_wait.lua.
+	if type(luv.timer_get_due_in) ~= "function" then return longest end
+	local soonest = longest
+	for _, handle in pairs(_live_timers) do
+		if handle.once and handle.armed then
+			local due = luv.timer_get_due_in(handle.timer)
+			if due < soonest then soonest = due end
+		end
+	end
+	return soonest
 end
 
 --- Schedules fn to fire repeatedly every intervalSec seconds.

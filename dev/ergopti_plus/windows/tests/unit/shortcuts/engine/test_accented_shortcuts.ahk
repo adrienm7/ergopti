@@ -268,9 +268,11 @@ _ACS_EveryChordCase() {
 }
 
 ; The Layout menu reads input sources, emulation, then the tuning of the active
-; layout (maintainer, 2026-11-19). The rows are read from the generated manifest
-; the renderer draws, so a row moved back across the headers fails here
-; (layout-menu-sections).
+; layout (maintainer, 2026-11-19). The emulation's own layers and row submenu
+; sit with the emulated layout under its header, and the tuning section keeps
+; the settings of every layout (maintainer, 2026-12-19). The rows are read from
+; the generated manifest the renderer draws, so a row moved back across the
+; headers fails here (layout-menu-sections).
 _ACS_LayoutMenuTokens() {
 	Tokens := []
 	for Row in _MR_GetMenuDef("layout_menu") {
@@ -301,16 +303,19 @@ _ACS_LayoutSectionsCase() {
 	Emulation := _ACS_TokenIndex(Tokens, "menu.layout.header_emulation")
 	AnyLayout := _ACS_TokenIndex(Tokens, "menu.layout.header_tuning")
 	Assert(Sources < Emulation && Emulation < AnyLayout, "the input sources, the emulation, then the tuning")
-	for Row in ["active_layouts", "layout_switching", "layout_manager", "layout_system_install"]
+	for Row in ["active_layouts", "layout_switching", "layout_manager"]
 		Assert(_ACS_TokenIndex(Tokens, Row) > Sources && _ACS_TokenIndex(Tokens, Row) < Emulation,
 			Row . " belongs to the input sources section")
-	Assert(_ACS_TokenIndex(Tokens, "layout_emulation") > Emulation
-		&& _ACS_TokenIndex(Tokens, "layout_emulation") < AnyLayout, "the emulated layout has its own section")
-	for Row in ["layout_features_base", "layout_features_altgr", "layout_emulated_rows", "number_row_policy",
-			"accented_letters"]
+	for Row in ["layout_emulation", "layout_features_base", "layout_features_altgr", "layout_emulated_rows"]
+		Assert(_ACS_TokenIndex(Tokens, Row) > Emulation && _ACS_TokenIndex(Tokens, Row) < AnyLayout,
+			Row . " belongs to the emulation section")
+	for Row in ["number_row_policy", "accented_letters"]
 		Assert(_ACS_TokenIndex(Tokens, Row) > AnyLayout, Row . " tunes the active layout")
 	AssertEqual(0, _ACS_CountLayoutToken(Tokens, "hotstrings.magic_key.replace"),
 		"the removed replacement switch must not reappear in the Layout menu")
+	; The layout manager offers « Install for all users »; the tray row is gone.
+	AssertEqual(0, _ACS_CountLayoutToken(Tokens, "layout_system_install"),
+		"the removed system layout row must not reappear in the Layout menu")
 	_ACS_LayoutProviderPlacement(Tokens, AnyLayout)
 	Assert(InStr(_TrayRootBuilderBodies(), "group_accented") == 0,
 		"the accented-letter group must stay enabled without the Ergopti emulation")

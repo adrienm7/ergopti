@@ -33,5 +33,5 @@
 		"lmathlib.c",
 		"lutf8lib.c"
 	],
-	"license_file": "static/ergopti_plus/windows/vendor/ergopti_lua_export.LICENSE.txt"
+	"license_file": "apps/ergoptia/src/windows/vendor/ergopti_lua_export.LICENSE.txt"
 }

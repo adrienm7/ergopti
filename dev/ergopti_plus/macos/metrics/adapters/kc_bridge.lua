@@ -20,7 +20,10 @@
 ---    source policy lives in ../engine/capture/physical_accounting_mode.lua; this set and the
 ---    ledger retire together once the producer stream is the default.
 --- 3. File Watcher: Uses hs.pathwatcher so draining is event-driven — no timer
----    polling — and never blocks the HID event tap.
+---    polling. Every Karabiner append raises an FSEvents callback; coalesced or
+---    dropped-event callbacks still arrive and each drain reads to EOF, so no
+---    periodic reread of a ledger that may sit on a network share is needed.
+---    A drain that reaches MAX_DRAIN_LINES schedules its own continuation.
 --- 4. Atomic Read: Each drain pass records the byte offset reached so partial
 ---    lines (from a shell_command still running) are not consumed prematurely.
 --- ==============================================================================
@@ -31,9 +34,9 @@ local hs      = hs
 local Logger  = require("core.logger.engine.logger")
 local InitGuard = require("core.lifecycle.engine.init_guard")
 local NativePath = require("core.fs.engine.native_path")
-local Timings = require("core.timing.engine.timings")
 local TimerScheduler = require("core.events.timer_scheduler")
 local TextUtils = require("core.text.engine.utils_core")
+local KeyBinding = require("keyboard.engine.runtime.key_binding")
 local TableUtil = require("core.text.engine.table_util")
 local LOG     = "keystats.kc_bridge"
 
@@ -53,11 +56,6 @@ local MAX_DRAIN_LINES = 200
 -- The physical ledger remains append-only while this reader is active. A
 -- consumer cannot safely compact a file that Karabiner appends independently.
 
--- Backup poller interval (seconds). hs.pathwatcher relies on FSEvents which can
--- coalesce or miss rapid append-only writes on some macOS versions; a low-cost
--- timer drains the log on a fixed cadence so no physical kc event is ever lost.
--- Shared cross-driver value ([keystats] kc_bridge_poll_ms).
-local POLL_FALLBACK_SEC = Timings.sec("keystats", "kc_bridge_poll_ms")
 
 local _state      = nil   -- injected by M.init()
 local _log_manager = nil  -- injected by M.init()
@@ -73,8 +71,8 @@ local _managed_output_kcs = {}
 -- Watcher that fires whenever KC_LOG_PATH is written to.
 local _watcher = nil
 
--- Backup poll timer that drains the log on a fixed cadence.
-local _poll_timer = nil
+-- One-shot continuation of a drain that stopped at MAX_DRAIN_LINES.
+local _continuation_timer = nil
 local _watchers_active = false
 local _watcher_generation = 0
 
@@ -163,7 +161,7 @@ end
 
 --- Builds _managed_output_kcs from the current tap_hold_config and actions.
 --- Called once at init; re-called after KE regeneration when the config changes.
---- @param tap_hold_config table Map of key_id → {tap, hold} action ids.
+--- @param tap_hold_config table Map of key_id → binding (keyboard/engine/runtime/key_binding.lua).
 --- @param available_actions table List of action definitions from actions.json.
 local function build_managed_output_set(tap_hold_config, available_actions)
 	local action_index = {}
@@ -174,7 +172,8 @@ local function build_managed_output_set(tap_hold_config, available_actions)
 	local new_set  = {}
 
 	for _key_id, cfg in pairs(tap_hold_config) do
-		for _, slot_id in ipairs({ cfg.tap or "none", cfg.hold or "none" }) do
+		for _, field in ipairs(KeyBinding.action_fields()) do
+			local slot_id = KeyBinding.action(cfg, field)
 			if slot_id ~= "none" then
 				local act = action_index[slot_id]
 				if act then
@@ -203,7 +202,7 @@ end
 --- Each line is a Karabiner key_code name (e.g. "left_command").
 --- Converts to numeric kc and calls LogManager.log_karabiner_press().
 ---
---- F-MED-26 / F-MED-33: KcBridge.init() arms the watcher/poll timer at module
+--- F-MED-26 / F-MED-33: KcBridge.init() arms the path watcher at module
 --- load time regardless of whether the keystats feature is enabled (KE writes
 --- to the log unconditionally), but _log_manager is only injected once the
 --- feature is turned on. The file-offset bookkeeping below MUST always advance
@@ -238,11 +237,13 @@ local function may_persist()
 	return allowed_or_err == true
 end
 
+--- @return boolean more True when the drain stopped at MAX_DRAIN_LINES and
+--- unread lines may remain.
 local function drain_log()
 	local fh = io.open(KC_LOG_PATH, "r")
 	if not fh then
 		Logger.trace(LOG, "KC log not yet created — nothing to drain.")
-		return
+		return false
 	end
 
 	-- Seek to where we left off, or determine file has been rotated (size shrank).
@@ -261,7 +262,7 @@ local function drain_log()
 			Logger.error(LOG, "KC log close after EOF probe failure did not commit: %s.",
 				tostring(close_ok and close_error or close_result))
 		end
-		return
+		return false
 	end
 	if file_size < _file_offset then
 		-- File was truncated/rotated — restart from the beginning
@@ -274,6 +275,7 @@ local function drain_log()
 		and _state.active_app_name or "Unknown"
 
 	local drained = 0
+	local capped = false
 	for line in fh:lines() do
 		local raw = TextUtils.trim(line)
 		if raw ~= "" then
@@ -309,7 +311,7 @@ local function drain_log()
 				Logger.warn(LOG, "Unknown KE key_code name '%s' — skipped.", kc_name)
 			end
 		end
-		if drained >= MAX_DRAIN_LINES then break end
+		if drained >= MAX_DRAIN_LINES then capped = true; break end
 	end
 
 	_file_offset = fh:seek("cur") or _file_offset
@@ -327,6 +329,7 @@ local function drain_log()
 	-- is preserved. Keep the ledger append-only: its cursor gives O(new lines)
 	-- drains and exact accounting. Storage maintenance must be done by a writer
 	-- coordinated rotation, never by this consumer.
+	return capped
 end
 
 
@@ -371,7 +374,7 @@ end
 
 --- Rebuilds the output suppression set after the user changes their KE config.
 --- Should be called by keyboard/engine/init.lua after M.apply_config().
---- @param tap_hold_config table Map of key_id → {tap, hold} action ids.
+--- @param tap_hold_config table Map of key_id → binding (keyboard/engine/runtime/key_binding.lua).
 --- @param available_actions table List of action definitions from actions.json.
 --- @return boolean refreshed True only after the replacement set is published.
 function M.refresh_managed_set(tap_hold_config, available_actions)
@@ -391,9 +394,11 @@ function M.clear_managed_set()
 	return true
 end
 
---- Arms the path watcher and backup poll timer. Idempotent: skips creation when
---- the handles already exist so stop/start cycles can call this repeatedly.
---- Must only be called after _state is set.
+-- Forward declaration: the continuation it schedules calls it again.
+local drain_for_generation
+
+--- Releases the exact path watcher while retaining refused cleanup debt.
+--- @return boolean settled True only when no watcher handle remains owned.
 local function stop_path_watcher()
 	if not _watcher then return true end
 	local watcher = _watcher
@@ -411,29 +416,30 @@ local function stop_path_watcher()
 	return true
 end
 
---- Releases the exact backup poller while retaining refused cleanup debt.
+--- Releases the exact drain continuation while retaining refused cleanup debt.
 --- @return boolean settled True only when no native timer remains owned.
-local function stop_poll_timer()
-	if not _poll_timer then return true end
-	local handle = _poll_timer
+local function stop_continuation_timer()
+	if not _continuation_timer then return true end
+	local handle = _continuation_timer
 	local ok, settled = xpcall(function()
 		return TimerScheduler.cancel(handle)
 	end, debug.traceback)
 	if not ok or settled ~= true then
-		Logger.error(LOG, "Poll timer cleanup failed; exact handle retained: %s.",
+		Logger.error(LOG, "Drain continuation cleanup failed; exact handle retained: %s.",
 			tostring(ok and settled or settled))
 		return false
 	end
-	if _poll_timer == handle then _poll_timer = nil end
+	if _continuation_timer == handle then _continuation_timer = nil end
 	return true
 end
 
---- Releases both drain producers without hiding a sibling cleanup failure.
+--- Releases the watcher and the drain continuation without hiding a sibling
+--- cleanup failure.
 --- @return boolean settled True only when both exact capabilities were released.
 local function stop_watchers()
 	local watcher_stopped = stop_path_watcher()
-	local poll_stopped = stop_poll_timer()
-	return watcher_stopped and poll_stopped
+	local continuation_stopped = stop_continuation_timer()
+	return watcher_stopped and continuation_stopped
 end
 
 --- Moves the ledger cursor to a proven EOF and releases the exact read handle.
@@ -495,6 +501,38 @@ local function ensure_log_file()
 	return true
 end
 
+--- Drains for one armed generation and continues a capped drain.
+--- A stale callback from a stopped or replaced generation is inert.
+--- @param generation number Watcher generation that produced the callback.
+--- @param source string Producer named in the error log.
+drain_for_generation = function(generation, source)
+	if not _watchers_active or generation ~= _watcher_generation then return end
+	local ok, more = pcall(drain_log)
+	if not ok then
+		Logger.error(LOG, "drain_log() raised (%s): %s.", source, tostring(more))
+		return
+	end
+	if more ~= true or _continuation_timer then return end
+	-- A capped drain continues on the next main-loop turn (a zero delay, no
+	-- tunable duration) rather than waiting for another append: release
+	-- timestamps are taken at drain time, so a burst's remainder must not wait
+	-- for the next key press.
+	local handle, committed = TimerScheduler.after(0, function()
+		_continuation_timer = nil
+		drain_for_generation(generation, "continuation")
+	end)
+	if committed ~= true then
+		Logger.error(LOG, "Drain continuation refused; the remainder waits for the next append.")
+		return
+	end
+	-- after() may already have fired synchronously in a test double.
+	if handle.fired ~= true then _continuation_timer = handle end
+end
+
+--- Arms the path watcher. Idempotent: skips creation when the bridge is
+--- already active so stop/start cycles can call this repeatedly.
+--- Must only be called after _state is set.
+--- @return boolean armed True only when the watcher started.
 local function _arm_watchers()
 	if not require_state("_arm_watchers") then return false end
 	if _watchers_active then return true end
@@ -514,9 +552,7 @@ local function _arm_watchers()
 
 	local watcher_ok, watcher_candidate = xpcall(function()
 		return hs.pathwatcher.new(KC_LOG_PATH, function()
-			if not _watchers_active or generation ~= _watcher_generation then return end
-			local ok, err = pcall(drain_log)
-			if not ok then Logger.error(LOG, "drain_log() raised (watcher): %s.", tostring(err)) end
+			drain_for_generation(generation, "watcher")
 		end)
 	end, debug.traceback)
 	if not watcher_ok or watcher_candidate == nil or watcher_candidate == false then
@@ -536,24 +572,8 @@ local function _arm_watchers()
 		return false
 	end
 
-	local timer_ok, timer_candidate, timer_committed = xpcall(function()
-		return TimerScheduler.every(POLL_FALLBACK_SEC, function()
-			if not _watchers_active or generation ~= _watcher_generation then return end
-			local ok, err = pcall(drain_log)
-			if not ok then Logger.error(LOG, "drain_log() raised (poll): %s.", tostring(err)) end
-		end)
-	end, debug.traceback)
-	if type(timer_candidate) == "table" then _poll_timer = timer_candidate end
-	if not timer_ok or type(timer_candidate) ~= "table" or timer_committed ~= true then
-		_watcher_generation = _watcher_generation + 1
-		stop_watchers()
-		Logger.error(LOG, "Poll timer acquisition failed: %s.",
-			tostring(timer_ok and timer_committed or timer_candidate))
-		return false
-	end
-
 	_watchers_active = true
-	Logger.trace(LOG, "Path watcher and poll timer armed.")
+	Logger.trace(LOG, "Path watcher armed.")
 	return true
 end
 
@@ -561,7 +581,7 @@ end
 --- starts watching KC_LOG_PATH for new physical key events.
 --- @param core_state table The shared keystats CoreState table.
 --- @param log_manager table The LogManager module reference.
---- @param tap_hold_config table Map of key_id → {tap, hold} action ids.
+--- @param tap_hold_config table Map of key_id → binding (keyboard/engine/runtime/key_binding.lua).
 --- @param available_actions table List of action definitions from actions.json.
 --- @param may_persist_fn function Canonical root enable/pause/privacy predicate.
 function M.init(core_state, log_manager, tap_hold_config, available_actions, may_persist_fn)
@@ -628,7 +648,7 @@ function M.init(core_state, log_manager, tap_hold_config, available_actions, may
 	return true
 end
 
---- Re-arms the path watcher and poll timer after a stop/start cycle.
+--- Re-arms the path watcher after a stop/start cycle.
 --- Idempotent: _arm_watchers() skips creation when handles already exist, so
 --- calling start() while already running is a safe no-op. Calling it before
 --- M.init() is also a no-op (no _state yet). Called unconditionally from

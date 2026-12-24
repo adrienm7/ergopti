@@ -125,7 +125,7 @@ _UST_RealCmdEnvironmentRoundTrip(CompilerControl := false) {
 		_Updater_ClearStagingTransport(Transport)
 		for Pair in Transport.Environment
 			AssertEqual("", EnvGet(Pair.Name), "inherited values retire after actual child admission")
-		Deadline := A_TickCount + 20000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while (!State.Done and A_TickCount < Deadline)
 			Sleep(25)
 		Assert(State.Done, "cmd.exe must inherit the transport before the parent clears it")
@@ -164,7 +164,7 @@ _UST_RealWorkerRefusesForeignTransport() {
 			_UST_ReceiveProbe.Bind(State))
 		try {
 			Assert(IsObject(Worker) and Worker.start(), "the bundled staging worker starts")
-			Deadline := A_TickCount + 20000
+			Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 			while (!State.Done and A_TickCount < Deadline)
 				Sleep(25)
 			Assert(State.Done, "the refused staging worker exits")

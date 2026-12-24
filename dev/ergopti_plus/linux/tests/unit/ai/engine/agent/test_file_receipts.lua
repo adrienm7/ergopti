@@ -29,7 +29,7 @@ local function with_files(name, body)
 	local Writer = require("core.fs.engine.regular_file_writer")
 	local original_writer = Writer.open
 	local dir = os.tmpname()
-	assert(os.remove(dir)); assert(Shell.run("mkdir " .. Shell.quote(dir)))
+	assert(os.remove(dir)); assert(Shell.run(helpers.program("mkdir") .. " " .. Shell.quote(dir)))
 	package.loaded[name] = nil
 	local owner = require(name)
 	local state = { handles = {}, closes = 0 }
@@ -84,7 +84,7 @@ local function with_files(name, body)
 	end
 	if name == "ai.engine.agent.connectors" then pcall(owner.shutdown) end
 	package.loaded[name] = previous
-	assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+	assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(dir)))
 	if not ok then error(detail, 0) end
 end
 
@@ -122,7 +122,7 @@ helpers.describe("agent file completion receipts", function()
 					private_dir = function()
 						directories = directories + 1
 						local path = dir .. "/calendar" .. directories
-						assert(Shell.run("mkdir " .. Shell.quote(path))); return path
+						assert(Shell.run(helpers.program("mkdir") .. " " .. Shell.quote(path))); return path
 					end,
 					random_hex = function() return "00ff" end,
 					utc_stamp = function() return "20261023T120000Z" end,
@@ -168,7 +168,7 @@ helpers.it("calendar refuses an existing FIFO without removing it", function()
 		local file = assert(io.open(helpers.driver_root() .. "/../_shared/ai/data/agent.json", "r"))
 		local config = assert(Json.decode(file:read("*a"))); assert(file:close())
 		local exited, process = false, nil
-		process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$1" > /dev/null', "fixture", path } }, function()
+		process = assert(uv.spawn("sh", { args = { "-c", helpers.program("sleep") .. ' 1; ' .. helpers.program("cat") .. ' "$1" > /dev/null', "fixture", path } }, function()
 			exited = true; process:close()
 		end))
 		local called, started = pcall(Connector.run, config, { type = "reminder", title = "Owned reminder" }, function() end)
@@ -251,7 +251,7 @@ helpers.describe("native staging image receipts", function()
 					helpers.assert_eq(type(current), "function")
 					assert(os.rename(path, path .. ".retained"))
 					if kind == "symlink" then assert(Shell.run("ln -s -- " .. Shell.quote(path .. ".retained") .. " " .. Shell.quote(path)))
-					elseif kind == "directory" then assert(Shell.run("mkdir -- " .. Shell.quote(path)))
+					elseif kind == "directory" then assert(Shell.run(helpers.program("mkdir") .. " -- " .. Shell.quote(path)))
 					elseif kind == "fifo" then assert(Shell.run("mkfifo -- " .. Shell.quote(path))) end
 					helpers.assert_eq(current("same bytes"), false, "a regular target does not make a symbolic link a regular staging pathname")
 					helpers.assert_eq(state.read(path .. ".retained"), "same bytes")
@@ -521,11 +521,11 @@ helpers.describe("agent learning staging ownership", function()
 	for _, kind in ipairs({ "fifo", "regular-symlink", "hardlink", "regular", "directory", "missing" }) do
 		helpers.it("(agent-learning-staging) preserves " .. kind .. " and retries after repair", function()
 			local folder = os.tmpname()
-			assert(os.remove(folder)); assert(Shell.run("mkdir -m 700 -- " .. Shell.quote(folder)))
+			assert(os.remove(folder)); assert(Shell.run(helpers.program("mkdir") .. " -m 700 -- " .. Shell.quote(folder)))
 			local okay, detail = xpcall(function()
 				local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_agent_learning_source.lua"
 				local executable = assert(arg and arg[-1])
-				helpers.assert_true(Shell.run("timeout --kill-after=2 5 " .. Shell.quote(executable)
+				helpers.assert_true(Shell.run("/usr/bin/timeout --kill-after=2 5 " .. Shell.quote(executable)
 					.. " " .. Shell.quote(fixture) .. " " .. Shell.quote(folder) .. " " .. Shell.quote(kind) .. " flush"),
 					"staging admission must return without waiting or destroying another file")
 				helpers.assert_eq(state_read_for_fixture(folder .. "/complete"), "complete")

@@ -31,21 +31,24 @@ end
 -- A valid finish payload whose rows reach the writer.
 local ANSWERS = {
 	locale = "en",
+	import_now = false,
 	config_dir = "",
 	operations = { { path = "llm.enabled", value = true }, { path = "hotstrings.trigger_char", value = "ù" } },
 }
 
---- Asserts the refusal every failed commit must produce.
+--- Asserts the refusal every failed commit must produce. The writer's own
+--- reason is English detail: the log keeps it, the localized dialog never
+--- quotes it (i18n-raw-reason-2026-12-16).
 --- @param state table Fixture state.
---- @param detail string|nil Text the error dialog must quote.
+--- @param detail string|nil The writer's reason, which the dialog must not quote.
 local function assert_refused(state, detail)
 	helpers.assert_eq(state.notifications, 0, "no success notification")
 	helpers.assert_eq(state.deferred, 0, "no reload over unwritten answers")
 	helpers.assert_eq(#state.alerts, 1)
 	helpers.assert_true(state.alerts[1].body:find("onboarding.error.write_failed", 1, true) ~= nil)
 	if detail then
-		helpers.assert_true(state.alerts[1].body:find(detail, 1, true) ~= nil,
-			"the writer's own reason reaches the dialog: " .. state.alerts[1].body)
+		helpers.assert_nil(state.alerts[1].body:find(detail, 1, true),
+			"the writer's own reason stays out of the dialog: " .. state.alerts[1].body)
 	end
 end
 
@@ -307,7 +310,7 @@ local function with_canonical_finish(scenario, fresh_writer_after_inverse)
 					-- module identities are still live. Recovery never hides the failure.
 					f.refuse_unlock = false
 					local recovered, recovery_error = pcall(state.finish,
-						{ locale = "unavailable-locale", config_dir = "", operations = {} })
+						{ locale = "unavailable-locale", import_now = false, config_dir = "", operations = {} })
 					if not recovered then
 						error(scenario_error .. "\nPrivate native cleanup attempt raised: " .. tostring(recovery_error), 0)
 					end
@@ -359,13 +362,13 @@ helpers.describe("wizard genuine canonical admitted native Finish with private p
 			local previous_unlocks = f.unlocks
 			-- An invalid new request performs no forward publication. The receiving
 			-- gate first settles the original continuation and actual admitted inverse.
-			f.state.finish({ locale = "unavailable-locale", config_dir = "", operations = {} })
+			f.state.finish({ locale = "unavailable-locale", import_now = false, config_dir = "", operations = {} })
 			helpers.assert_eq(f.files.read_with_status(f.path), f.before)
 			helpers.assert_true(f.unlocks > previous_unlocks, "the genuine inverse must cross the native admitted publisher")
 			helpers.assert_eq(f.state.notifications, 0)
 			helpers.assert_eq(f.state.deferred, 0)
 			local settled_unlocks = f.unlocks
-			f.state.finish({ locale = "unavailable-locale", config_dir = "", operations = {} })
+			f.state.finish({ locale = "unavailable-locale", import_now = false, config_dir = "", operations = {} })
 			helpers.assert_eq(f.files.read_with_status(f.path), f.before)
 			helpers.assert_eq(f.unlocks, settled_unlocks, "accepted cleanup and inverse must not repeat")
 		end)
@@ -389,13 +392,13 @@ helpers.describe("wizard canonical successor inverse helper cohort", function()
 			helpers.assert_eq(f.onboarding.run(f.path .. ".other"), false)
 			f.refuse_unlock = false
 			local previous_unlocks = f.unlocks
-			f.state.finish({ locale = "unavailable-locale", config_dir = "", operations = {} })
+			f.state.finish({ locale = "unavailable-locale", import_now = false, config_dir = "", operations = {} })
 			helpers.assert_eq(f.files.read_with_status(f.path), f.before,
 				"the registered destination admits its genuine new-cohort inverse after exact cleanup")
 			helpers.assert_true(f.unlocks > previous_unlocks,
 				"the actual inverse must reach the canonical admitted native publisher")
 			local settled_unlocks = f.unlocks
-			f.state.finish({ locale = "unavailable-locale", config_dir = "", operations = {} })
+			f.state.finish({ locale = "unavailable-locale", import_now = false, config_dir = "", operations = {} })
 			helpers.assert_eq(f.files.read_with_status(f.path), f.before)
 			helpers.assert_eq(f.unlocks, settled_unlocks, "accepted physical cleanup and inverse cannot replay")
 			helpers.assert_eq(f.state.notifications, 0)

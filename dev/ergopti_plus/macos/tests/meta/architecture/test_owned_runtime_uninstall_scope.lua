@@ -28,7 +28,9 @@ helpers.describe("owned runtime uninstall: scope", function()
 			assert(SourceFile.read(launcher .. "Identifiers.generated.swift")))
 		local source = IsolationSyntax.fold_generated_identifiers(
 			assert(SourceFile.read(launcher .. "UninstallWorker.swift")), identifiers)
-		helpers.assert_true(source:find('runtimeDirectory = "' .. owned.RUNTIME_DIR .. '"', 1, true) ~= nil)
+		local AppDirs = require("core.fs.engine.app_dirs")
+		helpers.assert_eq(owned.RUNTIME_DIR, "/Library/Application Support/" .. AppDirs.owned_runtime.macos_system_folder_name .. "/Runtime")
+		helpers.assert_true(source:find('runtimeDirectory = "/Library/Application Support/\\(kOwnedRuntimeSystemFolderName)/Runtime"', 1, true) ~= nil)
 		helpers.assert_true(source:find('("' .. owned.CORE_LABEL .. '", "' .. owned.CORE_JOB_FILE .. '")', 1, true) ~= nil)
 		helpers.assert_true(source:find('("' .. owned.VIRTUAL_HID_LABEL .. '", "/Library/LaunchDaemons/' .. owned.VIRTUAL_HID_LABEL
 			.. '.plist")', 1, true) ~= nil)
@@ -40,7 +42,14 @@ helpers.describe("owned runtime uninstall: scope", function()
 		helpers.assert_true(block:find("org.pqrs", 1, true) == nil)
 		helpers.assert_true(block:find("Karabiner", 1, true) == nil)
 		local _, recursive = block:gsub("/bin/rm %-rf", "")
-		helpers.assert_eq(recursive, 2, "exactly two recursive removals: the runtime directory and the install stages")
+		helpers.assert_eq(recursive, 3,
+			"exactly three recursive removals: the runtime directory, the install stages and each former runtime folder")
+		-- 1.1.x and the dev runtime to the application-named one: the former system folders are the generated
+		-- constants, each refused when a link stands in its place.
+		helpers.assert_true(block:find('formerFolders = kMacOSFormerOwnedRuntimeSystemFolderNames.map { "/Library/Application Support/" + $0 }',
+			1, true) ~= nil, "the former folders are the generated constants, never a computed path")
+		helpers.assert_true(block:find("if [ -L '\\(folder)' ]; then exit 77; fi", 1, true) ~= nil
+			and block:find("/bin/rm -rf '\\(folder)'", 1, true) ~= nil, "a former folder goes only when it is no link")
 		helpers.assert_true(block:find("/bin/rm -rf '\\(runtimeDirectory)'", 1, true) ~= nil,
 			"the recursive removal names the constant, never a computed path")
 		-- The install's stale step (field report 2026-11-24) removes only the helper's copy stages: a loop
@@ -58,6 +67,8 @@ helpers.describe("owned runtime uninstall: scope", function()
 		local owned = require("keyboard.adapters.karabiner.ke_paths").OWNED
 		local source = assert(SourceFile.read(helpers.driver_root() .. "/launcher/Sources/ErgoptiPlus/UninstallWorker.swift"))
 		local folder = assert(owned.RUNTIME_DIR:match("^(.+)/Runtime$"), "the runtime directory sits in the owned folder")
-		helpers.assert_true(source:find('ownedFolder = "' .. folder .. '"', 1, true) ~= nil)
+		local AppDirs = require("core.fs.engine.app_dirs")
+		helpers.assert_eq(folder, "/Library/Application Support/" .. AppDirs.owned_runtime.macos_system_folder_name)
+		helpers.assert_true(source:find('ownedFolder = "/Library/Application Support/\\(kOwnedRuntimeSystemFolderName)"', 1, true) ~= nil)
 	end)
 end)

@@ -71,6 +71,9 @@ local TapKeys = ShortcutCatalogue.new_tap_keys({
 
 -- tap key id -> action id, read once from config.toml over the manifest defaults.
 local _assignments = nil
+-- The load owner, built below read_assignments(): get_action() runs on the key
+-- path, so a failed read is kept and retried off it (config_load).
+local _loader
 
 -- Injected by init(): whether this action may act now (feature on, not paused).
 local function NEVER_ACTIVE() return false end
@@ -171,8 +174,7 @@ function M.mark_config_reads(decoded, mark)
 end
 
 --- Reads every assignment from config.toml, or the manifest default.
-local function load_assignments()
-	if _assignments then return end
+local function read_assignments()
 	local path = require("settings.engine.paths").config("config.toml")
 	local content, status, detail = TomlWriter.read_classified(path)
 	if status ~= "ok" and status ~= "absent" then
@@ -205,6 +207,25 @@ local function load_assignments()
 	end
 	_assignments = loaded
 	Logger.info(LOG, "Tap keys loaded.")
+end
+
+_loader = require("shortcuts.engine.config_load").new({
+	log = LOG, label = "Tap keys", read = read_assignments,
+	loaded = function() return _assignments ~= nil end,
+})
+
+--- Loads the assignments once. A failed read raises on every call without
+--- reading; the daemon's tick retries it off the key path.
+local function load_assignments()
+	_loader.load()
+end
+
+--- Reads config.toml again after a failed load, when due and while the keyboard
+--- is quiet (shortcuts/engine/config_load.lua). Called from the daemon's tick.
+--- @param now_ms number|nil Monotonic instant (the clock's own by default).
+--- @return boolean recovered
+function M.retry_failed_load(now_ms)
+	return _loader.retry(now_ms)
 end
 
 --- The action a tap key runs, or "none".
@@ -388,6 +409,7 @@ function M._reset()
 	_dispatch_generation = _dispatch_generation + 1
 	TapKeys.reset()
 	_assignments = nil
+	_loader.clear()
 	_is_active = NEVER_ACTIVE
 	_defer = nil
 	_pause_epoch = nil
@@ -452,6 +474,7 @@ function M.apply_configuration(owner, state)
 	end
 	for id in pairs(state.assignments) do if not keys[id] then return false end end
 	_assignments = copy
+	_loader.clear()
 	_dispatch_generation = _dispatch_generation + 1
 	return true
 end

@@ -1,4 +1,4 @@
-// static/ergopti_plus/_shared/core/network/native/go/native_http/range_response.go
+// apps/ergoptia/src/_shared/core/network/native/go/native_http/range_response.go
 package nativehttp
 
 import (

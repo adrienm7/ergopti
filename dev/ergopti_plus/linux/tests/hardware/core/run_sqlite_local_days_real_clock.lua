@@ -9,6 +9,8 @@
 -- Actual current clock and libc timezone conversion; process starts with TZ=OWN-24.
 -- Software public APIs, real owned SQLite, no clock/process/SQL/provider replacement.
 local uv = require('luv')
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
 local original_date, original_time = os.date, os.time
 local root = assert(uv.fs_mkdtemp('/tmp/ergopti-real-local-days-XXXXXX'))
@@ -16,8 +18,9 @@ for _, name in ipairs({'CONFIG','DATA','CACHE','STATE'}) do
   assert(uv.os_setenv('XDG_'..name..'_HOME',root..'/'..name:lower()))
 end
 assert(uv.fs_mkdir(root..'/config',448))
-assert(uv.fs_mkdir(root..'/config/ergopti',448))
-local config = assert(io.open(root..'/config/ergopti/config.toml','w'))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root..'/config/' .. APP_FOLDER,448))
+local config = assert(io.open(root..'/config/' .. APP_FOLDER .. '/config.toml','w'))
 assert(config:write('[metrics]\nenabled = true\n') and config:close())
 local K = require('metrics.engine.keystats')
 local W = require('metrics.engine.journal.sqlite_writer')
@@ -90,7 +93,7 @@ check('second public flush preserves accepted raw bytes and duplicate-free IDs',
 end)
 assert(os.date==original_date and os.time==original_time,'no wall-clock function replacement')
 assert(os.date('%Y-%m-%d')==local_day and os.date('!%Y-%m-%d')==utc_day,'real clock crossed calendar day; setup invalid')
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove_owned(path)
   local stat=assert(uv.fs_lstat(path))
   if stat.type=='directory' then

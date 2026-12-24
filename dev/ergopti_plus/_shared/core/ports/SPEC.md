@@ -7,7 +7,7 @@ satisfies it.
 
 > **A port is a contract for the drivers that need the capability, not a
 > checklist every driver must complete** — see
-> [ADR-008](../../docs/adr/008-ports-are-contracts-not-a-checklist.md). An
+> [ADR-008](../../../../docs/adr/008-ports-are-contracts-not-a-checklist.md). An
 > absent adapter is a legitimate statement that the driver does not do that
 > thing; an adapter that exists must be reachable, which
 > `test-adapter-reachability.cjs` holds at zero for all three drivers.
@@ -43,7 +43,7 @@ sides never import each other directly.
 ## 2. Folder Contents
 
 ```
-static/ergopti_plus/_shared/core/ports/
+apps/ergoptia/src/_shared/core/ports/
 ├── SPEC.md                        ← This file
 ├── KeyboardHook.spec.js           ← Keyboard event subscription contract
 ├── TextSender.spec.js             ← Text/keystroke injection contract
@@ -179,5 +179,5 @@ adapters expose these methods under their own naming convention:
 - [AppLauncher.spec.js](./AppLauncher.spec.js)
 - [Crypto.spec.js](./Crypto.spec.js)
 - [GraphicsRenderer.spec.js](./GraphicsRenderer.spec.js)
-- [Tooltip engine spec](../tooltip/SPEC.md)
+- [Tooltip engine spec](../ui/data/tooltip/SPEC.md)
 - [Config schema](../../settings/data/config_schema/SCHEMA.md)

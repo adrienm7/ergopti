@@ -5,4 +5,4 @@ description = "v27 moves retired [hotstrings.modules.<group>] switches a user ty
 drivers = ["hs", "linux"]
 outcome = "migrated"
 from_version = 26
-to_version = 28
+to_version = 31

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_storage_temp_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_storage_temp_receipts.py
 #
 # Production JSON storage must not truncate, replace or unlink a temporary path
 # it did not create. Actual symlinks, hardlinks, FIFOs and permissions exercise
 # the exclusive-open boundary. Kernel RLIMIT_FSIZE generates real buffered and
 # partial-write failures, with no file/process adapter mocks. TOML is untouched.
 
+import json
 import os
 import pathlib
 import resource
@@ -17,7 +18,18 @@ import tomllib
 
 # The application folder under every XDG base, read from the one declaration.
 APP_DIRS = pathlib.Path(__file__).resolve().parents[3] / "_shared/core/fs/data/paths/app_dirs.toml"
-FOLDER = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))["app"]["linux_folder_name"]
+_APP_DIRS = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))
+# The folder is the application name of manifest/products.json, the field [app] names.
+FOLDER = json.loads(
+    (
+        next(
+            p
+            for p in pathlib.Path(__file__).resolve().parents
+            if (p / "manifest/products.json").is_file()
+        )
+        / "manifest/products.json"
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"][_APP_DIRS["app"]["xdg_folder_name_field"]]
 
 
 # The store stages under this process's own name (pid and kernel start tick,
@@ -25,6 +37,8 @@ FOLDER = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))["app"]["linux_folde
 # prepared onto that name before the store is used, then reports it. rename()
 # keeps the inode, so the parent still compares the exact identity it made.
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local prepared = os.getenv("ERGOPTI_PREPARED_STAGE")
 if prepared then
 	local store = require("settings.engine.paths").default_config_dir() .. "/storage.json"

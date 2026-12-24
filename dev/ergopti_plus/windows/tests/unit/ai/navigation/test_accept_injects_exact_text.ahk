@@ -39,7 +39,7 @@ global LAIET_CONTROL := 1001
 ; recording { Keys, Level } and the live focus on the rendered control, then
 ; restores every piece of state the acceptance commits.
 _LAIET_Run(Body) {
-	global _AHK_SendInput, _LLM_Engine, _LLM_AcceptInProgress, _LLM_Bridge_Buffer
+	global _AHK_SendBatch, _LLM_Engine, _LLM_AcceptInProgress, _LLM_Bridge_Buffer
 	global _LLM_Bridge_ReadLiveFocus, _Stub_LlmTooltipCalls
 	global _Stub_LlmTooltipVisible, _Stub_LlmTooltipText, _Stub_LlmPresentedRecord
 	global HSE_Buffer, HSE_StartIsWordBoundary
@@ -48,7 +48,7 @@ _LAIET_Run(Body) {
 	global _LSC_RING, _LSC_CURSOR, _LSC_LEN
 	global LAIET_TYPED, LAIET_PREDICTION, LAIET_HWND, LAIET_CONTROL
 	Saved := {
-		Send: _AHK_SendInput, Engine: _LLM_Engine, InProgress: _LLM_AcceptInProgress,
+		Send: _AHK_SendBatch, Engine: _LLM_Engine, InProgress: _LLM_AcceptInProgress,
 		Buffer: _LLM_Bridge_Buffer, Focus: _LLM_Bridge_ReadLiveFocus,
 		Calls: _Stub_LlmTooltipCalls, Visible: _Stub_LlmTooltipVisible,
 		Text: _Stub_LlmTooltipText, Record: _Stub_LlmPresentedRecord,
@@ -61,7 +61,7 @@ _LAIET_Run(Body) {
 	}
 	Sent := []
 	try {
-		_AHK_SendInput := (Keys) => Sent.Push({ Keys: Keys, Level: A_SendLevel })
+		_AHK_SendBatch := (Keys) => Sent.Push({ Keys: Keys, Level: A_SendLevel })
 		_LLM_Bridge_ReadLiveFocus := () => Map("hwnd", LAIET_HWND, "control", LAIET_CONTROL)
 		_LLM_Engine := _LLM_Engine.Clone()
 		_LLM_Engine["request_id"] := 41
@@ -87,7 +87,7 @@ _LAIET_Run(Body) {
 		Sleep(20)
 		try SetTimer(_LLM_Accept_ReleaseClaim, 0)
 		SendLevel(Saved.Level)
-		_AHK_SendInput := Saved.Send
+		_AHK_SendBatch := Saved.Send
 		_LLM_Bridge_ReadLiveFocus := Saved.Focus
 		_LLM_Engine := Saved.Engine
 		_LLM_AcceptInProgress := Saved.InProgress

@@ -1,0 +1,1 @@
+HOTSTRING_IMPORT.registerFormat({id:`atext`,detect(){return 0},parse(source,ctx,collect){const group=source.name.replace(/\.(csv|txt)$/i,``);for(const file of source.files)ctx.readTable(file,collect,{positional:[`trigger`,`output`,`label`],category:[group]})}});

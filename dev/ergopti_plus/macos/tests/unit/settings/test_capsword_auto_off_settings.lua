@@ -31,6 +31,9 @@ local function default_state(Owner)
 	local pointer = {}
 	for kind, enabled in pairs(Owner.DEFAULT_STATE[Owner.POINTER_KEY]) do pointer[kind] = enabled end
 	state[Owner.POINTER_KEY] = pointer
+	local keys = {}
+	for kind, enabled in pairs(Owner.DEFAULT_STATE[Owner.KEYS_KEY]) do keys[kind] = enabled end
+	state[Owner.KEYS_KEY] = keys
 	return state
 end
 
@@ -87,6 +90,10 @@ helpers.describe("CapsWord auto-off settings owner", function()
 			Preferences.merge_saved_data(state, { [Owner.POINTER_KEY] = { gesture = false } })
 			helpers.assert_eq(state[Owner.POINTER_KEY].gesture, false, "a stored kind overlays its default")
 			helpers.assert_eq(state[Owner.POINTER_KEY].left_click, true, "an absent kind keeps its default")
+			helpers.assert_eq(Preferences.flat_key_for("shortcuts.caps_word.keys"), Owner.KEYS_KEY)
+			Preferences.merge_saved_data(state, { [Owner.KEYS_KEY] = { deletion = true } })
+			helpers.assert_eq(state[Owner.KEYS_KEY].deletion, true, "a stored key kind overlays its default")
+			helpers.assert_eq(state[Owner.KEYS_KEY].navigation, true, "an absent key kind keeps its default")
 		end)
 	end)
 end)

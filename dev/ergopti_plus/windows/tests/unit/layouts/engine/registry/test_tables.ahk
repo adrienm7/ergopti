@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/layouts/engine/registry/test_tables.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_tables.ahk
 
 ; ==============================================================================
 ; MODULE: Layout Tables Tests

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/logger/test_daily_rotation.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/logger/test_daily_rotation.ahk
 
 ; ==============================================================================
 ; MODULE: Logger Daily Rotation Tests

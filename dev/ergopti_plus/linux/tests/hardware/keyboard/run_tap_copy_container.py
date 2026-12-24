@@ -12,7 +12,9 @@ shipped tap-hold preset, whose left Shift tapped is copy:
    warned; the clipboard holds the text. A copy with nothing selected is sent
    once more, then warned about exactly once.
 2. mutter headless (GNOME's compositor, without data-control): the watch ends
-   at once, the log says so, and a copy is sent once and left unchecked.
+   at once, the log says so, and a copy is sent once and left unchecked. The
+   focused application is unknown there, so the copy is Ctrl+Insert, which no
+   terminal takes for an interrupt (terminal_chords.toml).
 3. X11 (Xvfb, openbox, mousepad) with xclip hidden: the same copy is checked
    through libX11's selection timestamp instead, verified without a retry.
 
@@ -31,6 +33,7 @@ import container_session as cs  # noqa: E402
 
 KEYBOARD = "Ergopti Proof Keyboard"
 KEY_LEFTCTRL, KEY_A, KEY_C, KEY_END, KEY_LEFTSHIFT = 29, 30, 46, 107, 42
+KEY_INSERT = 110
 TEXT = "alpha beta"
 VERIFIED = "Tap-hold copy from tap_hold__left_shift verified"
 RETRIED = "reached the clipboard only when sent again"
@@ -43,15 +46,15 @@ SETTLE_S = 1.5
 
 
 def copies(rows):
-    """How many Ctrl+C chords the daemon wrote."""
-    count, ctrl = 0, False
+    """The key of every copy chord the daemon wrote, Ctrl+C or Ctrl+Insert."""
+    keys, ctrl = [], False
     for row in rows:
         _, code, value = row.split()
         if int(code) == KEY_LEFTCTRL:
             ctrl = value != "0"
-        elif int(code) == KEY_C and value == "1" and ctrl:
-            count += 1
-    return count
+        elif int(code) in (KEY_C, KEY_INSERT) and value == "1" and ctrl:
+            keys.append(int(code))
+    return keys
 
 
 def clipboard(session):
@@ -95,7 +98,10 @@ def checked_copy(session, label):
     session.start_daemon()
     select_all(session)
     rows, log = tap_copy(session)
-    cs.check(copies(rows) == 1, label + ": the Shift tap sent Ctrl+C once: " + " | ".join(rows))
+    cs.check(
+        copies(rows) == [KEY_C],
+        label + ": the Shift tap sent Ctrl+C once: " + " | ".join(rows),
+    )
     cs.check(VERIFIED in log, label + ": the log says the copy was verified")
     cs.check(RETRIED not in log and NEVER not in log, label + ": no retry and no warning")
     return rows, log
@@ -121,7 +127,7 @@ def proof_sway():
         time.sleep(0.3)
         rows, log = tap_copy(session)
         cs.check(
-            copies(rows) == 2,
+            copies(rows) == [KEY_C, KEY_C],
             "sway: with nothing selected the copy is sent once more: " + " | ".join(rows),
         )
         cs.check(log.count(NEVER) == 1, "sway: the empty copy is warned about exactly once")
@@ -143,14 +149,14 @@ def proof_mutter():
         )
         rows, log = tap_copy(session)
         cs.check(
-            copies(rows) == 1,
-            "mutter: the Shift tap sent Ctrl+C once, no retry: " + " | ".join(rows),
+            copies(rows) == [KEY_INSERT],
+            "mutter: the Shift tap sent Ctrl+Insert once, no retry: " + " | ".join(rows),
         )
         cs.check(UNCHECKED in session.log_text(), "mutter: the log says the copy goes unchecked")
         cs.check(session.log_text().count(UNCHECKED) == 1, "mutter: said once, not at every copy")
         rows, log = tap_copy(session)
         cs.check(
-            copies(rows) == 1 and UNCHECKED not in log,
+            copies(rows) == [KEY_INSERT] and UNCHECKED not in log,
             "mutter: a second copy is sent, unchecked, unsaid",
         )
         cs.check(NEVER not in session.log_text(), "mutter: an unchecked copy is never warned about")

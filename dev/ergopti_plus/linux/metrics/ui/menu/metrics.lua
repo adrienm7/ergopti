@@ -133,9 +133,6 @@ local function _manifest_metrics_rows(ctx, k)
 		-- subject. Without this getter the resolver logs an error and falls back to
 		-- the safe answer, so the row would be permanently greyed — right by
 		-- accident, and wrong the moment the widget is shown.
-		metrics_suspended      = function()
-			return type(k.is_collection_suspended) == "function" and k.is_collection_suspended() or false
-		end,
 		wpm_widget_visible     = function()
 			local widget = wpm_widget()
 			return widget ~= nil and widget.is_running()
@@ -147,6 +144,11 @@ local function _manifest_metrics_rows(ctx, k)
 		metrics_widget_graph   = function()
 			local widget = wpm_widget()
 			return widget ~= nil and widget.uses_graph()
+		end,
+		-- Placing the widget by hand: the running widget's own runtime state.
+		wpm_widget_editing     = function()
+			local widget = wpm_widget()
+			return widget ~= nil and type(widget.is_editing) == "function" and widget.is_editing() == true
 		end,
 		-- The tray readout: the Linux counterpart of the macOS menu bar one.
 		metrics_menubar_wpm    = function()
@@ -251,102 +253,105 @@ local function _manifest_metrics_rows(ctx, k)
 		return committed
 	end
 	getters["metrics_encrypt_enabled"] = privacy("encrypt")
+	local TransferHost = require("metrics.engine.transfer.host")
+	getters["metrics_vault_absent"] = TransferHost.vault_absent
+	TransferHost.set_on_changed(ctx.on_menu_changed)
+	--- One vault row: the service is built when a row is used, not with the menu.
+	local function vault(name)
+		return function() TransferHost.service().commands[name]() end
+	end
 	render_ctx.state_getters = getters
-	-- Bracketed keys on purpose: the bijection gate resolves "does this driver
-	-- handle the row" by looking for the quoted id, and a bare key is invisible
-	-- to it — which would report three declared rows as unhandled while they work.
-	render_ctx.commands = {
-		[require("settings.engine.keys").COMMAND.WPM_WIDGET] = cmd_wpm_widget,
-		[require("settings.engine.keys").COMMAND.WIDGET_COLORS] = cmd_widget_colors,
-		[require("settings.engine.keys").COMMAND.INCLUDE_REALTIME] = cmd_include_realtime,
-		-- The category switch, the submenu's first row: appindicator binds
-		-- item.fn only on a row with no submenu, so the parent cannot carry it.
-		[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = restore_metrics_scope,
-		[require("settings.engine.keys").COMMAND.METRICS_TOGGLE] = function()
-			if type(k.set_enabled) ~= "function" or type(k.is_enabled) ~= "function" then
-				Logger.error(LOG, "The keystats exposes no set_enabled — the gate does nothing.")
-				return false
-			end
-			local read, enabled = pcall(k.is_enabled)
-			if not read or type(enabled) ~= "boolean" then return false end
-			local saved = k.set_enabled(not enabled)
-			if saved ~= true then
-				Logger.error(LOG, "Metrics collection setting could not be saved.")
-				show_error(i18n_safe("dialog.personal_info.save_failed_title"), i18n_safe("common.error_title"))
-				return false
-			end
-			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-			return true
-		end,
-		-- `command` rows since 2026-08-07: the label and the greying are the
-		-- manifest's, so this driver supplies only the window each one opens.
-		-- `check` since 2026-08-07: the label and the tick are the manifest's, so
-		-- this supplies only the toggle. The row used to carry a DIFFERENT label
-		-- here than on the other two drivers — one switch, two names.
-		["encryption"]     = toggle("encrypt", k.set_encrypt_enabled),
-		[require("settings.engine.keys").COMMAND.SHOW_TYPING]    = open_window("metrics_typing"),
-		[require("settings.engine.keys").COMMAND.SHOW_APPS]      = open_window("metrics_apps"),
+	-- The category switch, the submenu's first row: appindicator binds item.fn
+	-- only on a row with no submenu, so the parent cannot carry it.
+	local function toggle_collection()
+		if type(k.set_enabled) ~= "function" or type(k.is_enabled) ~= "function" then
+			Logger.error(LOG, "The keystats exposes no set_enabled — the gate does nothing.")
+			return false
+		end
+		local read, enabled = pcall(k.is_enabled)
+		if not read or type(enabled) ~= "boolean" then return false end
+		local saved = k.set_enabled(not enabled)
+		if saved ~= true then
+			Logger.error(LOG, "Metrics collection setting could not be saved.")
+			show_error(i18n_safe("dialog.personal_info.save_failed_title"), i18n_safe("common.error_title"))
+			return false
+		end
+		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+		return true
+	end
 
-		[require("settings.engine.keys").COMMAND.FILTER_PRIVATE] = toggle(require("settings.engine.keys").LEAF.PRIVATE_FILTER_ENABLED, k.set_private_filter_enabled),
-		[require("settings.engine.keys").COMMAND.FILTER_SECURE]  = toggle(require("settings.engine.keys").LEAF.SECURE_FILTER_ENABLED, k.set_secure_filter_enabled),
-		[require("settings.engine.keys").COMMAND.FILTER_SYSAUTH] = toggle(require("settings.engine.keys").LEAF.SYSTEM_AUTH_FILTER_ENABLED, k.set_system_auth_filter_enabled),
+	-- This driver answers these in its log rather than in a window; the other
+	-- two open a metrics WINDOW for the same figures. Declared rows since
+	-- 2026-08-06, so the manifest can describe a driver-specific row rather than
+	-- the driver keeping it to itself.
+	local function reset_wpm_position()
+		local widget = wpm_widget()
+		if not widget then
+			Logger.error(LOG, "No WPM widget module — its place cannot be reset.")
+			return
+		end
+		widget.reset_position()
+	end
 
-		-- This driver answers these five in its log rather than in a window; the
-		-- other two open a metrics WINDOW for the same figures. Declared rows
-		-- since 2026-08-06, so the manifest can describe a driver-specific row
-		-- rather than the driver keeping it to itself.
-		[require("settings.engine.keys").COMMAND.METRICS_SUSPEND] = function()
-			if type(k.is_collection_suspended) ~= "function" then
-				Logger.error(LOG, "Keystats exposes no is_collection_suspended — the row cannot toggle anything.")
-				return
-			end
-			if k.is_collection_suspended() then k.resume_collection() else k.suspend_collection() end
-			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-		end,
-		[require("settings.engine.keys").COMMAND.RESET_WPM_POSITION] = function()
-			local widget = wpm_widget()
-			if not widget then
-				Logger.error(LOG, "No WPM widget module — its place cannot be reset.")
-				return
-			end
-			widget.reset_position()
-		end,
-		[require("settings.engine.keys").COMMAND.WPM_MENUBAR] = function()
-			local ok, readout = pcall(require, "metrics.ui.wpm.tray_readout")
-			if not ok then
-				Logger.error(LOG, "No WPM tray readout module — the row cannot toggle anything.")
-				return
-			end
-			local changed = readout.is_running() and readout.stop() or readout.start()
-			if changed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-		end,
-		[require("settings.engine.keys").COMMAND.MENUBAR_COLORS] = function()
-			local ok, readout = pcall(require, "metrics.ui.wpm.tray_readout")
-			if not ok then return end
-			local changed = readout.set_use_source_colors(not readout.uses_source_colors())
-			if changed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-		end,
-		[require("settings.engine.keys").COMMAND.METRICS_RESET_SESSION] = function()
-			if type(k.request_session_reset) ~= "function" then
-				Logger.error(LOG, "Keystats exposes no request_session_reset — the row does nothing.")
-				return false
-			end
-			local completed = nil
-			local accepted = k.request_session_reset(function(success)
-				completed = success
-				if success == true then
-					Logger.info(LOG, "Metrics session reset.")
-				else
-					Logger.error(LOG, "Metrics session reset was refused; the session is unchanged.")
-				end
-			end)
-			if accepted ~= true then
-				Logger.error(LOG, "Metrics session reset was refused; the session is unchanged.")
-				return false
-			end
-			return completed ~= false
-		end,
+	-- The same row starts and ends placing the widget by hand; the done button
+	-- drawn on the widget ends it too.
+	local function toggle_wpm_editing()
+		local widget = wpm_widget()
+		if not widget then
+			Logger.error(LOG, "No WPM widget module — it cannot be placed by hand.")
+			return false
+		end
+		local changed = widget.set_editing(not widget.is_editing())
+		if changed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+		return changed
+	end
+
+	local function toggle_tray_readout()
+		local ok, readout = pcall(require, "metrics.ui.wpm.tray_readout")
+		if not ok then
+			Logger.error(LOG, "No WPM tray readout module — the row cannot toggle anything.")
+			return
+		end
+		local changed = readout.is_running() and readout.stop() or readout.start()
+		if changed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+	end
+
+	local function toggle_tray_readout_colors()
+		local ok, readout = pcall(require, "metrics.ui.wpm.tray_readout")
+		if not ok then return end
+		local changed = readout.set_use_source_colors(not readout.uses_source_colors())
+		if changed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+	end
+
+	-- This driver's ports; the command ids they answer are wired once, in
+	-- _shared/metrics/engine/view/menu_commands.lua. `command` rows since
+	-- 2026-08-07: the label and the greying are the manifest's, so this driver
+	-- supplies only the window each one opens; the `check` rows' label and tick
+	-- are the manifest's too, so this supplies only the toggle.
+	local Leaf = require("settings.engine.keys").LEAF
+	local wpm_widget_port = {
+		toggle = cmd_wpm_widget,
+		toggle_colors = cmd_widget_colors,
+		toggle_graph = cmd_include_realtime,
+		reset_position = reset_wpm_position,
+		toggle_editing = toggle_wpm_editing,
 	}
+	local filter_port = {
+		private = toggle(Leaf.PRIVATE_FILTER_ENABLED, k.set_private_filter_enabled),
+		secure = toggle(Leaf.SECURE_FILTER_ENABLED, k.set_secure_filter_enabled),
+		sysauth = toggle(Leaf.SYSTEM_AUTH_FILTER_ENABLED, k.set_system_auth_filter_enabled),
+	}
+	render_ctx.commands = require("metrics.engine.view.menu_commands").build({
+		collection = { toggle = toggle_collection },
+		scope = { restore = restore_metrics_scope },
+		encryption = { toggle = toggle("encrypt", k.set_encrypt_enabled) },
+		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
+			backup = vault("backup") },
+		filters = filter_port,
+		windows = { typing = open_window("metrics_typing"), apps = open_window("metrics_apps") },
+		wpm_widget = wpm_widget_port,
+		wpm_readout = { toggle = toggle_tray_readout, toggle_colors = toggle_tray_readout_colors },
+	})
 
 	-- The migration readout, as the one row a `list` provider returns: its label
 	-- is the progress itself.

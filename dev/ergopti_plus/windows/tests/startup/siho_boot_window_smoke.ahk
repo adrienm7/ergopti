@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/startup/siho_boot_window_smoke.ahk
+﻿; apps/ergoptia/src/windows/tests/startup/siho_boot_window_smoke.ahk
 
 ; ============================================================================
 ; MODULE: Suppressive-Hook Boot Window Harness

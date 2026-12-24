@@ -216,8 +216,17 @@ _PSW_TogglesPersistAndPublish() {
 		ConfigurationFile := Fixture.path
 		_PSW_Writes := []
 		HSE_PreviewSwitches := Map()
-		for Key in HSE_PreviewSwitchKeys()
-			AssertTrue(ToggleHotstringsPreviewSwitch(Key, _PSW_Writer, (*) => 0, (*) => 1), Key . " toggles")
+		Logged := []
+		LoggerSetTestSink((Line) => Logged.Push(Line))
+		try {
+			for Key in HSE_PreviewSwitchKeys()
+				AssertTrue(ToggleHotstringsPreviewSwitch(Key, _PSW_Writer, (*) => 0, (*) => 1), Key . " toggles")
+		} finally LoggerClearTestSink()
+		Joined := ""
+		for Line in Logged
+			Joined .= Line . "`n"
+		AssertContains(Joined, "Feature toggled from the menu: '" . t("menu.hotstrings.notify_bubble_star") . "' "
+			. Chr(0x2192) . " disabled.", "a preview switch is announced")
 		for Index, Key in HSE_PreviewSwitchKeys() {
 			AssertFalse(HSE_PreviewSwitchCurrent(Key), "the readers see " . Key . " off at once")
 			AssertEqual("hotstrings", _PSW_Writes[Index].Section)

@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/support/updater/native_model.lua
+--- apps/ergoptia/src/linux/tests/support/updater/native_model.lua
 
 --- Portable unit-only adapter for the original controlled HTTP/hash effects.
 --- The real Manager and Transfer remain loaded. Explicit model ACKs do not

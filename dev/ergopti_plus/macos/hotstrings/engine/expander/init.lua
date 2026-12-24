@@ -27,6 +27,7 @@ local ControlSentinels = require("hotstrings.engine.expander.control_sentinels")
 local SelftestGate = require("hotstrings.engine.expander.selftest_gate")
 local SyntheticInput = require("platform.input.synthetic_input")
 local TimerScheduler = require("core.events.timer_scheduler")
+local TypedWordOwner = require("hotstrings.engine.catalogue.typed_word_owner")
 local km_utils   = require("hotstrings.engine.expander.utils")
 local Logger     = require("core.logger.engine.logger")
 local Keycodes   = require("platform.input.keycodes")
@@ -39,6 +40,8 @@ local Registry   = require("hotstrings.engine.expander.registry")
 local Expander   = require("hotstrings.engine.expander.expander")
 local LLMBridge  = require("ai.engine.bridge")
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
+local HotstringReminder = require("hotstrings.engine.expander.reminder")
+local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
@@ -115,6 +118,7 @@ M.DEFAULT_STATE = {
 	arrow_resets_word           = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_ARROW_RESETS_WORD),
 	shortcut_resets_word        = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_SHORTCUT_RESETS_WORD),
 	tap_hold_resets_word        = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_TAP_HOLD_RESETS_WORD),
+	reminder_mode               = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_REMINDER_MODE),
 	delays                      = {},     -- Per-group overrides; empty = use DELAYS_DEFAULT
 	trigger_char                = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_TRIGGER_CHAR),
 	preview_star_enabled        = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_PREVIEW_STAR_ENABLED),
@@ -164,6 +168,7 @@ local COMPLEX_CARRY_MS = require("core.timing.engine.timings").ms("hotstrings", 
 -- LLMBridge) from silently assuming divergent field sets.
 local CoreState = CoreStateM.new(M.DEFAULT_STATE, M.DELAYS_DEFAULT)
 LlmContext.reset(CoreState)
+TypedWordOwner.attach(CoreState)
 -- Prospective UI cannot know which modifiers the next physical magic-key event
 -- will carry. Expose the largest policy multiplier so a visible timed literal
 -- remains a valid promise for every event shape the tap can still accept. The
@@ -186,6 +191,21 @@ end
 if Expander.init(CoreState, Registry, LLMBridge) ~= true then
 	error("Keymap expander initialization did not commit.", 0)
 end
+local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local function reminder_now_ms() return TimerScheduler.hotstring_time() * 1000 end
+local Reminder = HotstringReminder.new(CoreState, {
+	erase = require("hotstrings.engine.expander.typed_text_erase").new(CoreState, Expander.perform_text_replacement,
+		reminder_now_ms), timings = require("core.timing.engine.timings"),
+	generation = require("hotstrings.engine.expander.registry_groups").publication_token,
+	is_terminal = function() return M.focused_input_is_terminal() end, is_off = function() return not LanguageFilter.runs(true) end,
+	is_blocked = function(entry) return LanguageFilter.silences(entry) or LanguageFilter.blocks(entry.conflicts) end,
+	defer = function(fn)
+		if select(2, TimerScheduler.after(0, fn)) ~= true then Logger.error(LOG, "A reminder step could not be scheduled.") end
+	end,
+	now_ms = reminder_now_ms,
+	translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+	show = require("hotstrings.adapters.reminder_notice").show,
+})
 -- Switching application or window is user activity: a pending prediction stops.
 km_utils.set_context_change_listener(function()
 	LLMBridge.note_user_activity("application or window switch")
@@ -241,7 +261,7 @@ end
 local function observe_context_epoch(epoch)
 	if epoch ~= SyntheticInput.current_action_epoch() then return false end
 	if epoch ~= _last_context_epoch then
-		CoreState.buffer = ""
+		TypedWordOwner.empty(CoreState, "unsure", false)
 		LlmContext.reset(CoreState)
 		CoreState.llm_private_mark = ""
 		-- Deliberately not governed by hotstrings.arrow_resets_word or
@@ -252,8 +272,6 @@ local function observe_context_epoch(epoch)
 		-- replacements, not actions, so they keep their own buffer handling; the
 		-- arrows and chords of the Karabiner layers are foreign events and do
 		-- follow the options in the keyDown tap.
-		CoreState.start_is_word_boundary = false
-		CoreState.start_is_line_start = false
 		_action_preview_refresh_pending = false
 		_last_context_epoch = epoch
 	end
@@ -422,14 +440,13 @@ end
 local function invalidate_observed_context()
 	if _one_shot_shift then _one_shot_shift.disarm() end
 	CoreState.undoable = nil
-	CoreState.buffer = ""
+	-- A key was missed: the buffer may no longer read what is on screen.
+	TypedWordOwner.empty(CoreState, "gone", false)
 	LlmContext.reset(CoreState)
 	CoreState.llm_private_mark = ""
 	cancel_action_preview_recovery()
 	-- Not a word boundary: the cursor sits in territory we never observed, so
 	-- word-anchored triggers must stay silent until a real terminator is seen.
-	CoreState.start_is_word_boundary = false
-	CoreState.start_is_line_start = false
 	-- A tap outage loses the target and ordering proof. Replaying a submit key into
 	-- an unknown context is unsafe, so revoke every still-reversible owner.
 	TerminatorReplay.discard_pending("keyboard tap outage", true)
@@ -443,11 +460,9 @@ end
 local function discard_paused_text_context()
 	if _one_shot_shift then _one_shot_shift.disarm() end
 	if _tap_copy then _tap_copy:stop() end
-	CoreState.buffer = ""
+	TypedWordOwner.empty(CoreState, "unsure", false)
 	LlmContext.reset(CoreState)
 	CoreState.llm_private_mark = ""
-	CoreState.start_is_word_boundary = false
-	CoreState.start_is_line_start = false
 	cancel_action_preview_recovery()
 end
 
@@ -471,11 +486,14 @@ end
 local function invalidate_window_context(focus_moved, field_kept)
 	CoreState.undoable = nil
 	if not field_kept then
-		CoreState.buffer = ""
-		CoreState.start_is_word_boundary = focus_moved == true
-		CoreState.start_is_line_start = false
+		TypedWordOwner.empty(CoreState, focus_moved and "elsewhere" or "unsure", focus_moved == true)
+	elseif CoreState.llm_private_mark ~= "" then
+		-- The mark goes below and the secret stays in the buffer.
+		CoreState.typed_word_withheld = true
 	end
-	LlmContext.reset(CoreState)
+	-- The AI reads the kept text too: an editor renames its window at the first
+	-- key, and the prediction then missed the letters typed before.
+	if not field_kept or CoreState.llm_private_mark ~= "" then LlmContext.reset(CoreState) end
 	CoreState.llm_private_mark = ""
 	cancel_action_preview_recovery()
 	TerminatorReplay.discard_pending("window context changed", true)
@@ -600,18 +618,27 @@ function M.set_language_settings(hotstrings)
 	return true
 end
 
---- Publishes the dictionary layer's settings (hotstrings.dictionary: autocorrect,
---- completion, languages, disabled_apps); the layer loads or releases its
---- dictionaries on a timer turn of its own (dictionary/engine/dictionary_layer.lua).
---- @param dictionary table The four leaves; an absent one is its manifest default.
+--- Publishes the dictionary layer's settings (dictionary/engine/dictionary_layer.lua).
+--- @param dictionary table The hotstrings.dictionary leaves; an absent one is its manifest default.
 --- @return boolean committed
 function M.set_dictionary_settings(dictionary)
-	local ok, err = pcall(DictionaryLayer.configure, dictionary or {})
-	if not ok then
-		Logger.error(LOG, "Dictionary settings refused: %s", tostring(err))
-		return false
-	end
-	return true
+	return DictionaryLayer.publish(dictionary or {})
+end
+
+--- Returns what a text typed by hand although a hotstring produces it does.
+--- @return string "off", "reminder" or "strict".
+M.get_reminder_mode = Reminder.mode
+
+--- Sets what a text typed by hand although a hotstring produces it does.
+--- @param mode string hotstrings.reminder_mode.
+--- @return boolean committed False for a value that is not one of its modes.
+M.set_reminder_mode = Reminder.set_mode
+
+--- Publishes the hotstrings.typography settings (hotstrings/engine/dynamic/typography/layer.lua).
+--- @param typography table Its leaves; an absent one is its manifest default.
+--- @return boolean committed
+function M.set_typography_settings(typography)
+	return require("hotstrings.engine.dynamic.typography.typography_settings").publish(typography or {})
 end
 
 --- Returns whether a mouse click starts a new word.
@@ -795,9 +822,7 @@ function M.observe_tap_hold_signal(signal, flags)
 	elseif signal == ControlSentinels.TAP_HOLD_COMMAND then
 		local resets = CoreState.tap_hold_resets_word == true
 		if resets then
-			CoreState.buffer = ""
-			CoreState.start_is_word_boundary = true
-			CoreState.start_is_line_start = false
+			TypedWordOwner.empty(CoreState, "unsure", true)
 		end
 		CoreState.tap_hold_command_pending = true
 		-- One line per marker, written after the eventtap returns, which the
@@ -827,6 +852,7 @@ M.set_backspace_restore_window_ms(M.DEFAULT_STATE.backspace_restore_window_ms)
 M.set_arrow_resets_word(M.DEFAULT_STATE.arrow_resets_word)
 M.set_shortcut_resets_word(M.DEFAULT_STATE.shortcut_resets_word)
 M.set_tap_hold_resets_word(M.DEFAULT_STATE.tap_hold_resets_word)
+M.set_reminder_mode(M.DEFAULT_STATE.reminder_mode)
 
 --- Returns the side of the last shift key pressed.
 --- @return string|nil "left", "right", or nil if Shift is not held.
@@ -1075,6 +1101,7 @@ M.set_post_load_hook    = Registry.set_post_load_hook
 M.disable_group         = preview_fenced_registry_mutation(Registry.disable_group)
 M.is_group_enabled      = Registry.is_group_enabled
 M.list_groups           = Registry.list_groups
+M.palette_mappings      = Registry.palette_mappings
 M.list_toml_groups      = Registry.list_toml_groups
 M.register_lua_group    = preview_fenced_registry_mutation(Registry.register_lua_group)
 M.registry_transaction = preview_fenced_registry_mutation(Registry.registry_transaction)
@@ -1177,16 +1204,25 @@ M.is_known_trigger   = Registry.is_known_trigger
 -- it on save. Exported so the two cannot drift: reloading under a different name
 -- left both copies alive, and the sort tie-break handed the win to whichever loaded
 -- first — always the boot one — so an edited hotstring kept expanding to its old text.
-M.PERSONAL_GROUP_NAME = "personal"
+M.PERSONAL_GROUP_NAME = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 
 M.has_trigger_prefix = Registry.has_trigger_prefix
 M.has_trigger_suffix = Registry.has_trigger_suffix
+
+--- The last word typed, as it reads on screen, for a new hotstring.
+--- @return string|nil word
+function M.last_typed_word()
+	return TypedWordOwner.find(CoreState)
+end
 
 --- Suppresses rescan for a short window so dynamic-hotstring injectors
 --- (personal_info, rules_engine) can issue their synthetic keystrokes without
 --- triggering a parallel hotstring expansion on the same buffer content.
 --- @param duration number|nil Suppression window in seconds (default 0.5 s).
 function M.suppress_rescan(duration)
+	-- The caller types a text it does not describe over the buffer's trigger.
+	TypedWordOwner.leave(CoreState, "gone")
+	CoreState.buffer = ""
 	CoreState.suppress_rescan(duration)
 	-- External fallback emitters do not supply a logical edit; forget the
 	-- independent context rather than infer what their output changed.
@@ -1217,11 +1253,9 @@ function M.inject_dynamic(deletes, result_text, emit_action, source_variant, is_
 	if next_buffer == nil then
 		Logger.error(LOG, "Dynamic replacement cursor context is invalid; output rejected: %s.",
 			tostring(splice_error))
-		CoreState.buffer = ""
+		TypedWordOwner.empty(CoreState, "gone", false)
 		LlmContext.reset(CoreState)
 		CoreState.llm_private_mark = ""
-		CoreState.start_is_word_boundary = false
-		CoreState.start_is_line_start = false
 		local cleanup_ok, cleanup_result = xpcall(LLMBridge.reset_predictions, debug.traceback)
 		if not cleanup_ok or cleanup_result ~= true then
 			Logger.error(LOG, "Dynamic replacement context cleanup did not commit (result: %s).",
@@ -1347,6 +1381,7 @@ local function publication_receipt(transaction, capture)
 		if notified or receipt.is_settled() ~= true then return end
 		notified = true
 		if transaction.completion_status ~= "complete" and capture.input == _user_hotstring_input then
+			TypedWordOwner.leave(CoreState, "gone")
 			CoreState.buffer, CoreState.llm_private_mark = "", ""
 			LlmContext.reset(CoreState)
 			CoreState.start_is_word_boundary = false
@@ -1627,9 +1662,17 @@ local function run_trigger_checks()
 		return true
 	end
 
+	-- hotstrings.reminder_mode: a text typed by hand although a hotstring
+	-- produces it is reminded, or in strict mode erased with the character that
+	-- ended it. Only in a field whose verdict is known, as the text is shown.
+	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
+		and Reminder.on_char(chars, _tc_char_len) then
+		return true
+	end
+
 	-- The dictionary layer comes last: only an end character no hotstring took,
 	-- not even an expired one, and never under a hotstring preview the user
-	-- was shown (docs/design/dictionary-autocorrect.md, Safety and priority).
+	-- was shown ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
 	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
 		and Registry.is_terminator(chars) and not star_validated
 		and not LLMBridge.is_hotstring_preview_visible() then
@@ -1640,7 +1683,10 @@ local function run_trigger_checks()
 		end
 	end
 
-	return false
+	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis, dashes.
+	return not is_ignored and TypographyLayer.is_on()
+		and require("hotstrings.engine.dynamic.typography.typography_output")
+			.try(CoreState, chars, Expander.apply_typography, _tc_window_mode or not LanguageFilter.runs(false))
 end
 
 
@@ -1717,6 +1763,12 @@ local function focused_input_kind()
 	if TextSender.isTerminalInputHost(bundle, name) then return "terminal" end
 	if AppFilter.is_browser_bundle(bundle) then return "browser" end
 	return "other"
+end
+
+--- Whether a terminal receives the typing.
+--- @return boolean
+function M.focused_input_is_terminal()
+	return focused_input_kind() == "terminal"
 end
 
 --- Whether Cmd and the character `chars` select the whole text of the field:
@@ -1850,6 +1902,9 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		if game_changed then invalidate_observed_context() end
 		if game_consumed then return true end
 		if game_mode == GameChat.GAME then return false end
+		-- A double tap or a chord sequence (ADR 013) claims its steps before anything decodes them.
+		local sequences = package.loaded["shortcuts.engine.sequences"]
+		if sequences and sequences.on_event(e, keyCode) then return true end
 	end
 	-- An Ergopti field that records a trigger, a key or a shortcut has the
 	-- focus (M.set_recording_field): the key reaches it raw, with neither the
@@ -1962,9 +2017,9 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		local edits_word = keyCode == Keycodes.BACKSPACE
 			and not (flags.cmd or flags.ctrl or flags.alt)
 		if not edits_word and (CoreState.buffer ~= "" or not CoreState.start_is_word_boundary) then
-			CoreState.buffer = ""
-			CoreState.start_is_word_boundary = true
-			CoreState.start_is_line_start = false
+			-- The caret has not moved: a quotation opened before the pause stays open.
+			if CoreState.llm_private_mark == "" then TypographyLayer.hold(CoreState.buffer) end
+			TypedWordOwner.empty(CoreState, "here", true)
 		end
 		-- A hotstring word timeout does not discard the independent AI context.
 		-- The mark describes the hotstring buffer: it goes with it, and stays while a
@@ -2019,6 +2074,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- The cursor stays where it is; the next keystroke starts a fresh run.
 	if keyCode == Keycodes.ESCAPE then
 		CoreState.start_is_word_boundary = true
+		TypedWordOwner.leave(CoreState, "unsure")
 		cancel_action_preview_recovery()
 		return LLMBridge.check_escape_reset()
 	end
@@ -2045,17 +2101,15 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		or tap_hold_modifier_down(flags)
 	CoreState.tap_hold_command_pending = false
 	if (flags.cmd or flags.ctrl) and not ARROW_KEYCODES[keyCode] then
+		Reminder.caret_moved()
+		-- The application's own undo brings an erased text back: the user keeps it.
+		if undo and undo.on_undone and flags.cmd and chars == "z" then undo.on_undone() end
 		local resets = CoreState.shortcut_resets_word == true
 		if from_tap_hold then resets = CoreState.tap_hold_resets_word == true end
 		if keyCode == Keycodes.BACKSPACE or UNOBSERVED_JUMP_KEYCODES[keyCode] then
-			CoreState.buffer = ""
-			CoreState.start_is_word_boundary = false
-			CoreState.start_is_line_start = false
+			TypedWordOwner.empty(CoreState, keyCode == Keycodes.BACKSPACE and "gone" or "unsure", false)
 		elseif resets then
-			CoreState.buffer = ""
-			CoreState.start_is_word_boundary = true
-			CoreState.start_is_line_start = flags.cmd == true and not flags.ctrl and not flags.alt
-				and selects_whole_field(chars)
+			TypedWordOwner.empty(CoreState, "unsure", true, flags.cmd == true and not flags.ctrl and not flags.alt and selects_whole_field(chars))
 		end
 		cancel_action_preview_recovery()
 		LLMBridge.check_nav_reset()
@@ -2070,14 +2124,13 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		-- that word began, so the next character starts a word. (Cmd and Ctrl
 		-- with Backspace were handled above, at an unknown position.)
 		if flags.alt then
-			CoreState.buffer = ""
-			CoreState.start_is_word_boundary = true
-			CoreState.start_is_line_start = false
+			TypedWordOwner.empty(CoreState, "word_deleted", true)
 			cancel_action_preview_recovery()
 			LLMBridge.check_nav_reset()
 			return false
 		end
 		if #CoreState.buffer > 0 then
+			local before = CoreState.buffer
 			-- macOS Backspace deletes a composed character, not just its last scalar.
 			local ok, offset = pcall(ComposedText.last_start, CoreState.buffer)
 			if ok and offset then
@@ -2086,11 +2139,10 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 				if CoreState.buffer == "" then CoreState.start_is_word_boundary = true end
 			else
 				-- Malformed text cannot prove where the caret landed.
-				CoreState.buffer = ""
-				CoreState.start_is_word_boundary = false
-				CoreState.start_is_line_start = false
+				TypedWordOwner.empty(CoreState, "gone", false)
 				LlmContext.reset(CoreState)
 			end
+			Reminder.backspaced(before)
 			if not window_mode then
 				LlmContext.backspace(CoreState)
 				update_preview_with_action_recovery(CoreState.buffer)
@@ -2106,6 +2158,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 			-- triggers refuse to fire until a real terminator is observed.
 			CoreState.start_is_word_boundary = false
 			CoreState.start_is_line_start = false
+			TypedWordOwner.backspace(CoreState)
 			if not window_mode then LlmContext.backspace(CoreState) end
 			cancel_action_preview_recovery()
 		end
@@ -2119,18 +2172,15 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- new word; off, the buffer and the word-start state are left untouched and
 	-- the word continues. Predictions are withdrawn in every case.
 	if UNOBSERVED_JUMP_KEYCODES[keyCode] then
-		CoreState.buffer = ""
-		CoreState.start_is_word_boundary = false
-		CoreState.start_is_line_start = false
+		TypedWordOwner.empty(CoreState, "unsure", false)
 		cancel_action_preview_recovery()
 		LLMBridge.check_nav_reset()
 		return false
 	end
 	if ARROW_KEYCODES[keyCode] then
+		Reminder.caret_moved()
 		if CoreState.arrow_resets_word == true then
-			CoreState.buffer = ""
-			CoreState.start_is_word_boundary = true
-			CoreState.start_is_line_start = false
+			TypedWordOwner.empty(CoreState, "unsure", true)
 		end
 		cancel_action_preview_recovery()
 		LLMBridge.check_nav_reset()
@@ -2153,7 +2203,11 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		invalidate_observed_context()
 		return false
 	end
+	local buffer_before = CoreState.buffer
 	CoreState.buffer = CoreState.buffer .. chars
+	CoreState.last_typed_sec = now
+	-- A field nobody could classify may be a password: its text is no last word.
+	if window_mode then CoreState.typed_word_withheld = true end
 	if #CoreState.buffer > BUFFER_TRIM_BYTE_GATE then
 		local ok, off = pcall(utf8.offset, CoreState.buffer, -BUFFER_MAX_CHARS)
 		-- nil is normal when multibyte text has fewer than 500 codepoints.
@@ -2166,6 +2220,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 			CoreState.start_is_line_start = false
 		end
 	end
+
+	Reminder.typed(buffer_before, chars)
 
 	-- 9. Run expansion trigger checks. The LLM preview used to be refreshed
 	-- unconditionally before this block, but when a trigger fires the
@@ -2251,9 +2307,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- Tab and Shift+Tab move to another field or cell in a form: whatever the
 	-- end characters say, the next run is a new word (maintainer, 2026-12-09).
 	if keyCode == Keycodes.TAB then
-		CoreState.buffer = ""
-		CoreState.start_is_word_boundary = true
-		CoreState.start_is_line_start = false
+		TypedWordOwner.empty(CoreState, "elsewhere", true)
 	end
 
 	-- A bare Return in a terminal submits the line: the prompt that follows is
@@ -2261,9 +2315,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- newline in the multi-line TUIs and keeps no such promise.
 	if (keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER) and not (flags.shift or flags.alt or flags.cmd or flags.ctrl)
 		and focused_input_kind() == "terminal" then
-		CoreState.buffer = ""
-		CoreState.start_is_word_boundary = true
-		CoreState.start_is_line_start = true
+		TypedWordOwner.empty(CoreState, "elsewhere", true, true)
 	end
 
 	return false
@@ -2631,6 +2683,8 @@ shift_tap = eventtap.new(
 			local kc = e:getKeyCode()
 			local f  = e:getFlags()
 			M.observe_modifier_edge(f)
+			local sequences = package.loaded["shortcuts.engine.sequences"]
+			if sequences then pcall(sequences.on_flags_changed, kc, f) end
 			-- Its own pcall: a watch failure must never pass for a shift-side one.
 			if _tap_copy and CoreState.processing_paused ~= true and SyntheticInput.admission_open() then
 				local _, stamp = EventClock.lateness_ms(e)
@@ -2751,6 +2805,8 @@ mouse_tap = eventtap.new(
 		if CoreState.processing_paused == true then return false, fence_events end
 		-- A modifier held through a click was used with it: its release is no tap.
 		if _tap_copy then _tap_copy:activity() end
+		local sequences = package.loaded["shortcuts.engine.sequences"]
+		if sequences then sequences.on_pointer() end
 		if provenance_status == EventProvenance.STATUS_UNREADABLE then
 			invalidate_observed_context()
 			return false, fence_events
@@ -2759,11 +2815,9 @@ mouse_tap = eventtap.new(
 		-- Canvas, AX, task cancellation and logging run only after Quartz receives
 		-- the older fence payload and the original mouse event.
 		CoreState.undoable = nil
-		CoreState.buffer = ""
+		TypedWordOwner.empty(CoreState, "elsewhere", CoreState.click_resets_word == true)
 		-- hotstrings.click_resets_word: the caret moved somewhere unobservable;
 		-- by default the next run is a new word, as on the other drivers.
-		CoreState.start_is_word_boundary = CoreState.click_resets_word == true
-		CoreState.start_is_line_start = false
 		_last_input_navigated = CoreState.click_resets_word == true
 		cancel_action_preview_recovery()
 		LLMBridge.set_runtime_quarantined(true)
@@ -3162,15 +3216,8 @@ local function build_tap_copy()
 		defer = SyntheticInput.defer_after_callback,
 		event_flags = function(event) return event:getFlags() end,
 		event_chars = function(event) return event:getCharacters(true) end,
-		-- The tap timeout Karabiner was given for the key: the lone tap window
-		-- when it applies (Generator.last_tap_timeouts), else its delay.
-		key_config = function(key_id)
-			local Remap = require("keyboard.engine")
-			if Remap.get_tap_holds_enabled() ~= true then return nil, nil end
-			local deployed = require("keyboard.engine.runtime.generator").last_tap_timeouts() or {}
-			return Remap.get_tap_action(key_id),
-				deployed[key_id] or Remap.get_tap_timeout(key_id) or Remap.get_tap_hold_timeout()
-		end,
+		key_config = require("tap_hold.engine.deployed_tap")(function() return require("keyboard.engine"), require("keyboard.engine.runtime.generator") end),
+		tap_wait_ms = function(key_id) return require("keyboard.engine.runtime.generator").last_tap_waits()[key_id] or 0 end,
 		log = log,
 		checker = checker,
 	})
@@ -3312,6 +3359,7 @@ function M.start()
 
 	_callbacks_retired = false
 	forget_taps_down("the keymap engine restarted its taps")
+	TypedWordOwner.start(CoreState)
 	_started = true
 	Logger.success(LOG, "Keymap engine started.")
 	return true
@@ -3361,6 +3409,9 @@ function M.stop(teardown)
 	_context_reconcile_pending = false
 	_context_reconcile_quiet = false
 	_window_context_reconcile_pending = false
+	if TypedWordOwner.stop(CoreState) ~= true then
+		Logger.error(LOG, "The lock and sleep watcher did not stop; a later stop retries it.")
+	end
 	CoreState.buffer = ""
 	LlmContext.reset(CoreState)
 	CoreState.llm_private_mark = ""

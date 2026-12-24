@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local HTTP = require("core.network.adapters.http_client")
 assert(uv.getuid() ~= 0, "literal body checks require an ordinary user")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-http-body-XXXXXX"))
@@ -26,7 +28,7 @@ local function close(handle)
 end
 
 local function wait_for(predicate)
-	local deadline = uv.hrtime() + 4000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat uv.run("nowait"); if predicate() then return end; uv.sleep(1) until uv.hrtime() >= deadline
 	error("owned native body request did not settle")
 end

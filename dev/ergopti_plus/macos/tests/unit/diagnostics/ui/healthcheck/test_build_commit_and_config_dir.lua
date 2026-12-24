@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Build commit and configuration directory in the diagnostics (macOS)
 --- DESCRIPTION:
---- Two defects seen in the packaged ErgoptiPlus.app:
+--- Two defects seen in the packaged Ergoptia.app:
 --- 1. "Last git commit" read "unknown": the healthcheck ran `git rev-parse` in
 ---    Contents/Resources, which has no .git. Package builds now stamp the
 ---    commit into the shared tree and every surface (snapshot, healthcheck,
@@ -21,8 +21,8 @@ local Snapshot = require("diagnostics.engine.snapshot")
 
 local SHA = "f58d15798aaaabbbbccccddddeeeeffff0000111"
 local SHORT = "f58d15798"
-local APP_SCRIPTS = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos"
-local APP_SHARED = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/_shared"
+local APP_SCRIPTS = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos"
+local APP_SHARED = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/_shared"
 local CHOSEN_DIR = "/Users/alice/Documents/ErgoptiConfig/"
 
 -- The modules these fixtures replace or reload; restored after each case.
@@ -230,7 +230,7 @@ helpers.describe("build-commit: the crash report of a packaged app", function()
 			package.loaded["diagnostics.engine.reports.snapshot"] = stamped_snapshot()
 			package.loaded["updater.engine"] = { current_version = function() return "2.4.0" end }
 			local saved_info = hs.processInfo
-			hs.processInfo = { version = "1.0.3", bundleID = "com.ergoptiplus.app.hammerspoon" }
+			hs.processInfo = { version = "1.0.3", bundleID = "fr.ergopti.ergoptia.hammerspoon" }
 			package.loaded["diagnostics.engine.reports.crash_reporter"] = nil
 			local ok, report = pcall(function()
 				return require("diagnostics.engine.reports.crash_reporter").report("boom")

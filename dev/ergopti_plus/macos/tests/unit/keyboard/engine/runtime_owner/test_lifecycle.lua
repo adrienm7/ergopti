@@ -21,46 +21,8 @@
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.keyboard.runtime_owner_fixture")
 
---- Builds an admitted owner.
---- @param tweak function|nil Receives the world before the owner starts.
---- @return table owner
---- @return table world
-local function admitted(tweak)
-	local owner, world = Fixture.load_owner(), Fixture.new_world()
-	if tweak then tweak(world) end
-	owner.init(world.ports)
-	owner.start({ close_other_instances = true })
-	helpers.assert_eq(owner.status().state, "admitted")
-	return owner, world
-end
-
---- Requests the capture and returns the callback record.
---- @param owner table Owner.
---- @return table record { accepted, calls }
-local function start_peers(owner)
-	local record = { calls = {} }
-	record.accepted = owner.ensure_peers(function(ok, why) record.calls[#record.calls + 1] = { ok, why } end)
-	return record
-end
-
---- Makes the capture admit its first stream and lets the owner look.
---- @param world table World.
-local function admit_stream(world)
-	world.capture_state = "admitted"
-	world.tick()
-end
-
---- Counts how many times the owner reported one state.
---- @param world table World.
---- @param name string State name.
---- @return integer count
-local function visits(world, name)
-	local total = 0
-	for _, state in ipairs(world.calls.states) do
-		if state == name then total = total + 1 end
-	end
-	return total
-end
+local admitted, start_peers = Fixture.admitted, Fixture.start_peers
+local admit_stream, visits = Fixture.admit_stream, Fixture.visits
 
 
 
@@ -93,7 +55,9 @@ helpers.describe("owned runtime owner: the capture request", function()
 
 	helpers.it("does not start the capture while the owned configuration is missing", function()
 		local owner, world = admitted(function(w)
-			w.files["/home/user/Library/Application Support/ErgoptiPlus/karabiner/karabiner.json"] = nil
+			-- The owned configuration from its owner, expanded as the fs port does.
+			local config = require("keyboard.adapters.karabiner.ke_paths").OWNED.CONFIG_FILE
+			w.files[(config:gsub("^~", "/home/user"))] = nil
 		end)
 		local record = start_peers(owner)
 		helpers.assert_eq(record.accepted, true)
@@ -165,6 +129,35 @@ helpers.describe("owned runtime owner: the capture request", function()
 		helpers.assert_eq(owner.USER_BLOCKS.capture_identity_refused, true)
 		helpers.assert_eq(require("keyboard.engine").OWNED_INSTALL_REASONS.capture_identity_refused, true)
 		helpers.assert_eq(#world.calls.timers, 0)
+	end)
+
+	-- A bundle proof (app_signature...) is this copy of the app: no runtime install may be offered for it.
+	helpers.it("names an app identity refusal as a user block no runtime install resolves", function()
+		local owner = admitted(function(w)
+			w.capture_accepts = false
+			w.capture_refusal = "capture_app_identity_refused"
+		end)
+		local record = start_peers(owner)
+		helpers.assert_eq(record.calls[1], { false, "capture_app_identity_refused" })
+		helpers.assert_eq(owner.status().state, "failed")
+		helpers.assert_eq(owner.status().reason, owner.REASON.APP_IDENTITY_REFUSED)
+		helpers.assert_eq(owner.USER_BLOCKS.capture_app_identity_refused, true)
+		helpers.assert_nil(require("keyboard.engine").OWNED_INSTALL_REASONS.capture_app_identity_refused)
+	end)
+
+	-- Field report 2026-12-18: the refusal came before any session, yet the VM
+	-- counted as spent, so every pause and resume reloaded the driver.
+	helpers.it("spends the VM's capture only once a capture start was accepted", function()
+		local refused = admitted(function(w)
+			w.capture_accepts = false
+			w.capture_refusal = "capture_identity_refused"
+		end)
+		helpers.assert_eq(refused.status().capture_spent, false)
+		start_peers(refused)
+		helpers.assert_eq(refused.status().capture_spent, false, "a refusal before any session spends nothing")
+		local accepted = admitted()
+		start_peers(accepted)
+		helpers.assert_eq(accepted.status().capture_spent, true)
 	end)
 
 	helpers.it("fails once, and revokes the capture, when no stream is admitted in time", function()

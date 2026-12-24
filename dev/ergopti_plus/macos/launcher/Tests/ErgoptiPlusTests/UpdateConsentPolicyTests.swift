@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/UpdateConsentPolicyTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdateConsentPolicyTests.swift
 
 import XCTest
 @testable import ErgoptiPlus

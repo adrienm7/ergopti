@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/actions/test_agent.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/actions/test_agent.ahk
 
 ; ==============================================================================
 ; MODULE: AI Agent (Windows)

@@ -21,11 +21,11 @@ local Engine     = require("settings.engine.migration.migrate")
 local TomlCodec  = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 local NativePath = require("core.fs.engine.native_path")
+local ScratchPath = require("tests.lua.core.scratch_path")
 
 local STAMP = "20990101-000000"
 local MIN_CASES_PER_DRIVER = 10
 local MIN_REGISTRY_DEFECTS = 20
-local _sequence = 0
 
 
 
@@ -50,11 +50,7 @@ end
 --- A fresh absolute config path inside the host's scratch directory.
 --- @return string
 local function new_config_path()
-	local base = os.getenv("TMPDIR") or os.getenv("TEMP") or os.getenv("TMP") or "/tmp"
-	base = NativePath.without_trailing_separators(base)
-	_sequence = _sequence + 1
-	return string.format("%s/ergopti_config_migrate_%d_%d_%d.toml", base, os.time(),
-		math.random(100000, 999999), _sequence)
+	return ScratchPath.new("config_migrate", ".toml")
 end
 
 local function write_bytes(path, content)
@@ -141,7 +137,7 @@ local function migration_context()
 	return context
 end
 
---- The companion files a case registry's import_companion ops name, as a
+--- The companion files a case registry's ops and their conditions name, as a
 --- driver hands them: companion_<file> beside the case input, absent when the
 --- case has none.
 --- @param dir string Case directory.
@@ -151,9 +147,13 @@ local function corpus_companions(dir, registry)
 	local companions = {}
 	for _, step in ipairs(registry.steps) do
 		for _, op in ipairs(step.ops) do
-			if op.op == "import_companion" and companions[op.file] == nil then
-				local content = read_bytes(dir .. "/companion_" .. op.file)
-				companions[op.file] = content and { status = "ok", content = content } or { status = "absent" }
+			local named = { op.file }
+			for _, condition in ipairs(op.when or {}) do named[#named + 1] = condition.file end
+			for _, file in ipairs(named) do
+				if companions[file] == nil then
+					local content = read_bytes(dir .. "/companion_" .. file)
+					companions[file] = content and { status = "ok", content = content } or { status = "absent" }
+				end
 			end
 		end
 	end
@@ -1408,6 +1408,62 @@ local function register_companion_import(h, driver)
 	end)
 end
 
+--- Registers the one-time CapsWord pairs of macOS (v30_to_v31) as real boots of
+--- the shipped registry: once given, a pair's value is the user's.
+--- @param h table Test helpers.
+local function register_caps_word_pairs(h)
+	local PAIR = "mod_combos.config.right_option_then_caps_lock"
+	local OLD = "[_meta]\nschema_version = 30\n\n[script]\nlocale = \"fr\"\n"
+
+	--- Boots the shipped registry; `companion` is tap_hold.toml's text or nil.
+	local function boot(path, companion)
+		local companion_path = path .. ".tap_hold.toml"
+		if companion then write_bytes(companion_path, companion) end
+		local result = Engine.boot({ path = path, driver = "hs", stamp = STAMP, logger = (recording_logger()),
+			registry_path = shared_root() .. "/settings/data/config_schema/migrations.toml",
+			companions = { ["tap_hold.toml"] = companion_path } })
+		os.remove(companion_path)
+		return result
+	end
+	local function pair_tap(path)
+		local sections = assert(Engine.model_from_source(read_bytes(path))).sections
+		return sections[PAIR] and sections[PAIR].tap and sections[PAIR].tap.value
+	end
+
+	h.describe("config migration CapsWord pairs (hs)", function()
+		h.it("gives the pair its value once: « none », stored as nothing, survives every restart", function()
+			with_config(OLD, function(path)
+				h.assert_eq(boot(path).status, "migrated")
+				h.assert_eq(pair_tap(path), "caps_word", "the shortcut that works today is kept")
+				-- The macOS save drops a neutral slot, so « none » is an absent pair.
+				write_bytes(path, (OLD:gsub("30", tostring(assert(Engine.load_registry(
+					shared_root() .. "/settings/data/config_schema/migrations.toml")).current))))
+				h.assert_eq(boot(path).status, "current")
+				h.assert_nil(pair_tap(path), "the choice is not undone")
+			end)
+		end)
+
+		h.it("leaves a fresh installation and a file without a stamp alone", function()
+			with_config(nil, function(path)
+				boot(path)
+				h.assert_nil(read_bytes(path), "no file is written for a fresh installation")
+			end)
+			with_config("[script]\nlocale = \"fr\"\n", function(path)
+				boot(path)
+				h.assert_nil(pair_tap(path), "a hand-made file without a stamp runs no step")
+			end)
+		end)
+
+		h.it("reads a malformed tap_hold.toml as the driver does: nothing is held but right Option", function()
+			with_config((OLD:gsub("%[script%]", "[tap_holds]\nenabled = true\n\n[script]")), function(path)
+				h.assert_eq(boot(path, "[tap_hold.keys.left_command\nhold_layer = ").status, "migrated")
+				h.assert_eq(pair_tap(path), "caps_word")
+				h.assert_nil(read_bytes(path):find("left_command", 1, true))
+			end)
+		end)
+	end)
+end
+
 --- Registers the whole contract for one driver.
 --- @param h table Driver test helpers (describe, it, assert_*).
 --- @param opts table `{ driver = "hs" | "linux" }`.
@@ -1420,6 +1476,7 @@ function M.register(h, opts)
 	register_copy_ownership(h, opts.driver)
 	register_chord_handoff(h, opts.driver)
 	register_companion_import(h, opts.driver)
+	if opts.driver == "hs" then register_caps_word_pairs(h) end
 	register_boot(h, opts.driver)
 	register_schema_admission(h, opts.driver)
 	register_version_refused_reads(h, opts.driver)

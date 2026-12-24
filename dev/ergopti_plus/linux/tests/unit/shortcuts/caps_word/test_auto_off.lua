@@ -584,10 +584,9 @@ helpers.describe("caps word auto-off: the manager session", function()
 		end)
 	end)
 
-	-- The editing and navigation keys end CapsWord whatever the delimiters, as
-	-- macOS's fixed Karabiner exits do (decision of 2026-11-06).
+	-- The editing and navigation keys end CapsWord whatever the delimiters.
 	helpers.it("(capsword-fixed-exits) Escape, the arrows, Page Up and F5 end CapsWord with no delimiter checked", function()
-		for _, key_name in ipairs({ "escape", "left", "up", "delete", "home", "end", "pageup", "pagedown", "f5", "f12" }) do
+		for _, key_name in ipairs({ "escape", "left", "up", "insert", "home", "end", "pageup", "pagedown", "f5", "f12" }) do
 			with_caps_word('[shortcuts.caps_word]\nterminators = []\nidle_timeout_seconds = 0\n', function(c)
 				helpers.assert_true(c.manager.toggle_caps_word())
 				helpers.assert_eq(c.manager.caps_word_observe_control(key_name), true, key_name .. " ends CapsWord")
@@ -597,11 +596,12 @@ helpers.describe("caps word auto-off: the manager session", function()
 		end
 	end)
 
-	helpers.it("(capsword-fixed-exits) Backspace and Insert keep CapsWord on", function()
+	helpers.it("(capsword-deletions) Backspace and Delete keep CapsWord on, whole words included", function()
 		with_caps_word('[shortcuts.caps_word]\nterminators = []\nidle_timeout_seconds = 0\n', function(c)
 			helpers.assert_true(c.manager.toggle_caps_word())
 			helpers.assert_eq(c.manager.caps_word_observe_control("backspace"), false)
-			helpers.assert_eq(c.manager.caps_word_observe_control("insert"), false)
+			helpers.assert_eq(c.manager.caps_word_observe_control("delete"), false)
+			helpers.assert_eq(c.manager.caps_word_observe_control("backspace", { mods = { ctrl = true } }), false)
 			helpers.assert_true(c.manager.is_caps_word_active())
 		end)
 	end)
@@ -650,15 +650,15 @@ end
 -- The policy contract proves each vector's verdict on the policy alone; these
 -- cases replay the same vectors through the Linux session, so a verdict also
 -- ends the session and unlocks its CapsLock, and a refusal keeps both.
-helpers.describe("caps word session: the shared corpus", function()
-	--- Asserts a session ended by a vector unlocked CapsLock, or kept it.
-	local function assert_outcome(c, ended, expected, label)
-		helpers.assert_eq(ended, expected, label)
-		helpers.assert_eq(c.manager.is_caps_word_active(), not expected, label .. ": session state")
-		helpers.assert_eq(c.hook.held, not expected, label .. ": CapsLock held")
-		helpers.assert_eq(c.hook.releases, expected and 1 or 0, label .. ": unlocks")
-	end
+--- Asserts a session ended by a vector unlocked CapsLock, or kept it.
+local function assert_outcome(c, ended, expected, label)
+	helpers.assert_eq(ended, expected, label)
+	helpers.assert_eq(c.manager.is_caps_word_active(), not expected, label .. ": session state")
+	helpers.assert_eq(c.hook.held, not expected, label .. ": CapsLock held")
+	helpers.assert_eq(c.hook.releases, expected and 1 or 0, label .. ": unlocks")
+end
 
+helpers.describe("caps word session: the shared corpus", function()
 	helpers.it("(linux-caps-word-lock) every typed-text vector ends the session and unlocks only on a checked delimiter", function()
 		local vectors = corpus().text
 		helpers.assert_true(#vectors > 0, "the corpus has text vectors")
@@ -700,6 +700,70 @@ helpers.describe("caps word session: the shared corpus", function()
 			end)
 		end
 	end)
+
+end)
+
+helpers.describe("caps word session: the shared events", function()
+	helpers.it("(capsword-events) every event ends the session, or keeps it, as its checkbox says", function()
+		local events, HOOK_NAMES = corpus().events, { page_up = "pageup", page_down = "pagedown" }
+		helpers.assert_true(#events > 100, "the corpus has events")
+		for index, row in ipairs(events) do
+			local lines = { "[shortcuts.caps_word]" }
+			if row.terminators then lines[#lines + 1] = "terminators = " .. toml_list(row.terminators) end
+			lines[#lines + 1] = "[shortcuts.caps_word.keys]"
+			for _, kind in ipairs(row.on or {}) do lines[#lines + 1] = kind .. " = true" end
+			for _, kind in ipairs(row.off or {}) do lines[#lines + 1] = kind .. " = false" end
+			with_caps_word(table.concat(lines, "\n") .. "\n", function(c)
+				local mods = {}
+				for _, name in ipairs(row.mods or {}) do mods[name] = true end
+				helpers.assert_true(c.manager.toggle_caps_word())
+				local ended
+				if row.type == "text" then ended = c.manager.caps_word_observe_text(row.text)
+				elseif row.type == "key" then ended = c.manager.caps_word_observe_control(HOOK_NAMES[row.key] or row.key, { mods = mods })
+				elseif row.type == "chord" then ended = c.manager.caps_word_observe_control("shortcut", { key = "c", mods = mods })
+				elseif row.type == "action" then ended = c.manager.caps_word_observe_action(row.action)
+				else ended = c.manager.caps_word_observe_pointer(row.kind) end
+				assert_outcome(c, ended, row.ends, string.format("event %d (%s)", index, row.name))
+			end)
+		end
+	end)
+
+	helpers.it("(capsword-events) a held chord decides once, so the one that starts CapsWord keeps it", function()
+		with_caps_word(nil, function(c)
+			helpers.assert_true(c.manager.toggle_caps_word())
+			helpers.assert_eq(c.manager.caps_word_observe_control("shortcut", { mods = { ctrl = true }, repeated = true }), false)
+			helpers.assert_eq(c.manager.caps_word_observe_control("shortcut", { mods = { ctrl = true } }), true)
+		end)
+	end)
+
+	helpers.it("(capsword-touch) a landing finger ends it at the end of its report, a palm the device names does not", function()
+		local SLOT, ID, TOOL, X, BTN_TOUCH, BTN_FINGER = 0x2f, 0x39, 0x37, 0x00, 0x14a, 0x145
+		for _, case in ipairs({
+			{ "a finger", { { ID, 5 }, { BTN_TOUCH, 1 }, { X, 100 } }, true },
+			{ "a pad that reports no slots", { { BTN_TOUCH, 1 } }, true },
+			{ "a second finger beside a resting one", { { SLOT, 1 }, { ID, 6 } }, true },
+			{ "three fingers at once", { { ID, 5 }, { SLOT, 1 }, { ID, 6 }, { SLOT, 2 }, { ID, 7 } }, true },
+			{ "a named palm", { { ID, 5 }, { TOOL, 2 }, { BTN_TOUCH, 1 } }, false },
+			{ "a palm and a finger", { { ID, 5 }, { TOOL, 2 }, { SLOT, 1 }, { ID, 6 }, { BTN_TOUCH, 1 } }, true },
+			{ "a lift", { { ID, -1 }, { BTN_TOUCH, 0 } }, false },
+		}) do
+			with_caps_word(nil, function(c)
+				helpers.assert_true(c.manager.toggle_caps_word())
+				for _, line in ipairs(case[2]) do
+					c.manager.caps_word_observe_touch("contact", line[1], line[2], "pointer:pad")
+					if line[1] == BTN_TOUCH and line[2] == 1 then
+						c.manager.caps_word_observe_pointer_event("press", BTN_TOUCH)
+						c.manager.caps_word_observe_pointer_event("press", BTN_FINGER)
+					end
+				end
+				helpers.assert_true(c.manager.is_caps_word_active(), case[1] .. ": the report is not over")
+				c.manager.caps_word_observe_touch("frame", 0, 0, "pointer:other")
+				helpers.assert_true(c.manager.is_caps_word_active(), case[1] .. ": another device's report")
+				c.manager.caps_word_observe_touch("frame", 0, 0, "pointer:pad")
+				helpers.assert_eq(c.manager.is_caps_word_active(), not case[3], case[1])
+			end)
+		end
+	end)
 end)
 
 
@@ -723,7 +787,7 @@ helpers.describe("caps word auto-off: daemon and hook wiring", function()
 	helpers.it("caps word auto-off, the daemon reports characters, controls, presses and motion", function()
 		local daemon = source("ergopti_hotstrings.lua")
 		helpers.assert_contains(daemon, "shortcuts.caps_word_observe_text(ch)")
-		helpers.assert_contains(daemon, "shortcuts.caps_word_observe_control(key_name)")
+		helpers.assert_contains(daemon, "shortcuts.caps_word_observe_control(key_name, detail)")
 		helpers.assert_contains(daemon, "shortcuts.caps_word_observe_pointer_event(kind_of_event, code)")
 		helpers.assert_contains(daemon, "onPointerEvent = on_pointer_event")
 		-- The bare Tab returns early; the delimiter check must come before it.
@@ -781,7 +845,7 @@ helpers.describe("caps word auto-off: daemon and hook wiring", function()
 		-- The frame a report closes is for the metrics; it is neither a press nor a motion.
 		helpers.assert_contains(hook, '_call_callback("pointer event callback", _on_pointer_event, "frame", ev.code, ev.value, slot, ev.timestamp_us)')
 		helpers.assert_contains(source("ergopti_hotstrings.lua"), 'if kind_of_event == "frame" or kind_of_event == "reset" or kind_of_event == "dropped" then return end')
-		-- Nor is a touch report, which only feeds the tap-to-click count.
+		-- Nor is a touch report, which feeds the tap-to-click count and CapsWord.
 		helpers.assert_contains(source("ergopti_hotstrings.lua"),
 			'if kind_of_event == "contact" then keystats.record_pointer(kind_of_event, code, value, source); return end')
 	end)

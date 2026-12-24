@@ -15,60 +15,61 @@ local h = require("tests.helpers")
 
 local restore_loaded = h.keep_loaded({ "core.process.adapters.shell_runner", "core.ui.adapters.system_accessibility" })
 
---- Loads the settings adapter over a controlled gsettings.
---- @param answers table Output per "schema key", or false for a failed read.
---- @param installed boolean|nil False when gsettings is missing.
---- @return table module, table log, function done
-local function load_settings(answers, installed)
+local UNREAD = { screen_reader = false, high_contrast = false, reduce_motion = false, text_scale = 1 }
+
+--- Loads the settings adapter over a controlled GIO. Starting any child fails:
+--- each one held the keyboard for milliseconds (a11y-settings-in-process).
+--- @param answers table|nil Value per "schema key"; a function is called; nil
+---   makes GIO unbindable.
+--- @return table module, table log { bound, reads }, function done
+local function load_settings(answers)
 	local ShellRunner = require("core.process.adapters.shell_runner")
-	local log = { spawned = {}, callbacks = {} }
-	local has_command = ShellRunner.has_command
-	ShellRunner.has_command = function(binary) return binary == "gsettings" and installed ~= false end
-	ShellRunner._set_async_runner(function(executable, args, _options, callback)
-		log.spawned[#log.spawned + 1] = executable .. " " .. table.concat(args, " ")
-		log.callbacks[#log.callbacks + 1] = function()
-			local answer = answers[args[2] .. " " .. args[3]]
-			callback({ ok = answer ~= nil and answer ~= false, stdout = answer or "" })
-		end
-		return { cancel = function() end }
-	end)
+	local log = { bound = 0, reads = {} }
+	local function no_child() error("a desktop setting must not start a child") end
+	ShellRunner._set_runner(no_child)
+	ShellRunner._set_async_runner(no_child)
 	package.loaded["core.ui.adapters.system_accessibility"] = nil
 	local module = require("core.ui.adapters.system_accessibility")
+	module._set_binding_for_test(function()
+		log.bound = log.bound + 1
+		if not answers then return nil, "no lgi" end
+		return function(schema, key)
+			log.reads[#log.reads + 1] = schema .. " " .. key
+			local answer = answers[schema .. " " .. key]
+			if type(answer) == "function" then return answer() end
+			return answer
+		end
+	end)
 	return module, log, function()
+		ShellRunner._reset_runner()
 		ShellRunner._reset_async_runner()
-		ShellRunner.has_command = has_command
 	end
 end
 
---- Delivers every pending gsettings answer.
---- @param log table
-local function settle(log)
-	local callbacks = log.callbacks
-	log.callbacks = {}
-	for _, callback in ipairs(callbacks) do callback() end
-end
+--- Runs the loop's queued turn, where the settings are read.
+local function settle() require("core.events.loop")._run_idle_tick() end
 
 h.describe("desktop accessibility settings (a11y-linux-settings)", function()
 	h.it("(a11y-linux-settings) reads nothing until the daemon starts it", function()
 		local module, log, done = load_settings({})
 		local settings = module.settings(100)
-		h.assert_eq(#log.spawned, 0, "a test or an import must never start gsettings")
-		h.assert_eq(settings, { screen_reader = false, high_contrast = false, reduce_motion = false, text_scale = 1 })
+		settle()
+		h.assert_eq({ log.bound, #log.reads }, { 0, 0 }, "a test or an import must never bind GIO")
+		h.assert_eq(settings, UNREAD)
 		done()
 	end)
 
-	h.it("(a11y-linux-settings) reads the screen reader, high contrast and animations in the background", function()
+	h.it("(a11y-linux-settings) reads the screen reader, high contrast, animations and text scale", function()
 		local module, log, done = load_settings({
-			["org.gnome.desktop.a11y.applications screen-reader-enabled"] = "true\n",
-			["org.gnome.desktop.a11y.interface high-contrast"] = "true\n",
-			["org.gnome.desktop.interface enable-animations"] = "false\n",
-			["org.gnome.desktop.interface text-scaling-factor"] = "1.25\n",
+			["org.gnome.desktop.a11y.applications screen-reader-enabled"] = true,
+			["org.gnome.desktop.a11y.interface high-contrast"] = true,
+			["org.gnome.desktop.interface enable-animations"] = false,
+			["org.gnome.desktop.interface text-scaling-factor"] = 1.25,
 		})
 		h.assert_true(module.start(100))
-		h.assert_eq(#log.spawned, 4)
-		h.assert_eq(log.spawned[1], "gsettings get org.gnome.desktop.a11y.applications screen-reader-enabled")
 		h.assert_eq(module.settings(100).screen_reader, false, "answered from the cache until the read lands")
-		settle(log)
+		settle()
+		h.assert_eq(#log.reads, 4)
 		h.assert_eq(module.settings(100), { screen_reader = true, high_contrast = true, reduce_motion = true, text_scale = 1.25 })
 		h.assert_eq(module.start(), false, "a second start is refused")
 		done()
@@ -77,68 +78,90 @@ h.describe("desktop accessibility settings (a11y-linux-settings)", function()
 	h.it("(a11y-linux-drawn) the first drawn surface starts the reading, the others reuse it", function()
 		local module, log, done = load_settings({})
 		h.assert_true(module.ensure_started(100), "the first surface to bind GTK starts it")
-		local spawned = #log.spawned
+		settle()
+		h.assert_eq(#log.reads, 4)
 		h.assert_eq(module.ensure_started(100), false, "a second surface starts nothing")
-		h.assert_eq(#log.spawned, spawned)
+		settle()
+		h.assert_eq({ log.bound, #log.reads }, { 1, 4 })
 		done()
 	end)
 
 	h.it("(a11y-linux-settings) refreshes a stale cache, never a fresh one", function()
-		local module, log, done = load_settings({})
+		local answers = { ["org.gnome.desktop.a11y.interface high-contrast"] = true }
+		local module, log, done = load_settings(answers)
 		module.start(100)
-		settle(log)
+		settle()
 		module.settings(101)
-		h.assert_eq(#log.spawned, 4, "a preview per keystroke must not start a child each time")
+		settle()
+		h.assert_eq(#log.reads, 4, "a preview per keystroke must not read the settings each time")
+		answers["org.gnome.desktop.a11y.interface high-contrast"] = false
 		module.settings(200)
-		h.assert_eq(#log.spawned, 8)
+		settle()
+		h.assert_eq(#log.reads, 8)
+		h.assert_eq(module.settings(200).high_contrast, false, "a change on the desktop is followed")
 		done()
 	end)
 
-	h.it("(a11y-linux-settings) a desktop without a schema reads that setting as off", function()
-		local module, log, done = load_settings({
-			["org.gnome.desktop.a11y.applications screen-reader-enabled"] = "true\n",
-			["org.gnome.desktop.a11y.interface high-contrast"] = false,
-			["org.gnome.desktop.interface enable-animations"] = "No such schema\n",
+	h.it("(a11y-refresh-off-the-draw) reads nothing inside the draw, then once however many draws asked", function()
+		local module, log, done = load_settings({})
+		module.start(100)
+		settle()
+		module.settings(200)
+		h.assert_eq(#log.reads, 4, "a draw that finds the cache stale reads nothing itself")
+		module.settings(300)
+		settle(); settle()
+		h.assert_eq(#log.reads, 8)
+		done()
+	end)
+
+	h.it("(a11y-linux-settings) a setting without an answer reads as off, the others are kept", function()
+		local module, _, done = load_settings({
+			["org.gnome.desktop.a11y.applications screen-reader-enabled"] = true,
+			["org.gnome.desktop.a11y.interface high-contrast"] = function() error("no such key") end,
+			["org.gnome.desktop.interface enable-animations"] = "false",
 		})
 		module.start(100)
-		settle(log)
+		settle()
 		h.assert_eq(module.settings(100), { screen_reader = true, high_contrast = false, reduce_motion = false, text_scale = 1 })
 		done()
 	end)
 
-	h.it("(a11y-linux-settings) without gsettings, every setting reads as off and nothing starts", function()
-		local module, log, done = load_settings({}, false)
+	h.it("(a11y-linux-settings) without GIO, every setting reads as off and nothing is retried", function()
+		local module, log, done = load_settings(nil)
 		h.assert_true(module.start(100))
 		module.settings(200)
-		h.assert_eq(#log.spawned, 0)
-		h.assert_eq(module.settings(300), { screen_reader = false, high_contrast = false, reduce_motion = false, text_scale = 1 })
+		settle()
+		h.assert_eq(module.settings(300), UNREAD)
+		h.assert_eq(log.bound, 1)
 		done()
 	end)
 
-	h.it("(a11y-linux-settings) parses only a gsettings boolean", function()
+	h.it("(a11y-linux-settings) takes only a boolean for a switch", function()
 		local module, _, done = load_settings({})
-		h.assert_eq(module.parse_boolean("true\n"), "true")
-		h.assert_eq(module.parse_boolean(" false "), "false")
-		h.assert_nil(module.parse_boolean("'true'"))
-		h.assert_nil(module.parse_boolean(nil))
+		local on, inverted = module.KEYS[1], module.KEYS[3]
+		h.assert_eq({ module.interpret(on, true), module.interpret(on, false) }, { true, false })
+		h.assert_eq({ module.interpret(inverted, true), module.interpret(inverted, false) }, { false, true })
+		h.assert_nil(module.interpret(on, "true"))
+		h.assert_nil(module.interpret(on, nil))
 		done()
 	end)
 
-	h.it("(a11y-linux-text-scale) parses only a text scale GNOME accepts", function()
+	h.it("(a11y-linux-text-scale) takes only a text scale GNOME accepts", function()
 		local module, _, done = load_settings({})
-		h.assert_eq(module.parse_scale("1.5\n"), 1.5)
-		h.assert_eq(module.parse_scale(" 1 "), 1)
-		h.assert_nil(module.parse_scale("4.0"), "above the schema's range")
-		h.assert_nil(module.parse_scale("0.1"), "below the schema's range")
-		h.assert_nil(module.parse_scale("No such key"))
-		h.assert_nil(module.parse_scale(nil))
+		local scale = module.KEYS[4]
+		h.assert_eq(module.interpret(scale, 1.5), 1.5)
+		h.assert_nil(module.interpret(scale, 4.0), "above the schema's range")
+		h.assert_nil(module.interpret(scale, 0.1), "below the schema's range")
+		h.assert_nil(module.interpret(scale, 0 / 0))
+		h.assert_nil(module.interpret(scale, "1.5"))
+		h.assert_nil(module.interpret(scale, nil))
 		done()
 	end)
 
 	h.it("(a11y-linux-text-scale) an unreadable text scale stays at 1", function()
-		local module, log, done = load_settings({ ["org.gnome.desktop.interface text-scaling-factor"] = "nan\n" })
+		local module, _, done = load_settings({ ["org.gnome.desktop.interface text-scaling-factor"] = 0 / 0 })
 		module.start(100)
-		settle(log)
+		settle()
 		h.assert_eq(module.settings(100).text_scale, 1)
 		done()
 	end)

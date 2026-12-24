@@ -70,7 +70,7 @@ class KLReadConst {
 ; ================================
 
 ; Resolve the canonical schema.sql path. The shared schema lives at
-; `static/ergopti_plus/_shared/metrics/data/db/schema.sql`; _StaticDir already
+; `apps/ergoptia/src/_shared/metrics/data/db/schema.sql`; _StaticDir already
 ; resolves to the right root in both dev and compiled modes.
 KLR_ResolveSchemaPath() {
 		global _SharedDir
@@ -257,6 +257,9 @@ class KLRCache {
 		; Wall clock stamped into the image the last time it was published, so a
 		; refresh can persist on a cadence instead of copying every page per tick.
 		static saved_at := ""
+		; The ledger offsets the saved image holds (absolute_path → byte offset):
+		; what a later worker would re-apply is last_sizes minus these.
+		static saved_sizes := Map()
 		; A projection worker persists its image only once its dashboard read has
 		; completed: an image that a read could not fully answer must not become
 		; the next worker's starting point, which would only repeat that read.
@@ -278,6 +281,7 @@ KLR_ResetCache() {
 		KLRCache.disposable := false
 		KLRCache.readonly := false
 		KLRCache.saved_at := ""
+		KLRCache.saved_sizes := Map()
 		KLRCache.defer_saves := false
 		KLRCache.deferred_save := 0
 }
@@ -676,18 +680,46 @@ _KLR_CacheSaveNow(md, logPath, DiscardCheckpoint) {
 		; a skipped save only costs the next worker the tail it was going to read
 		; anyway, while saving each tick would write the whole projection to disk
 		; over and over to record a handful of keystrokes.
-		if (KLRCache.saved_at != "") {
-				Age := -1
-				try Age := DateDiff(A_Now, KLRCache.saved_at, "Seconds")
-				if (Age >= 0) && (Age < KLR_CACHE_MIN_SAVE_INTERVAL_S)
-						return false
-		}
+		if !KLR_CacheSaveDue(KLRCache.saved_at, A_Now, KLR_CacheUnsavedBytes(KLRCache.last_sizes, KLRCache.saved_sizes))
+				return false
 		if (KLR_CacheSave(KLRCache.db, KLRCache.last_sizes, md, logPath, KLRCache.ledger_snapshots) != 1)
 				return false
 		KLRCache.saved_at := A_Now
+		KLRCache.saved_sizes := KLR_CopyOffsets(KLRCache.last_sizes)
 		if DiscardCheckpoint
 				KLR_RebuildDiscardCheckpoint(md)
 		return true
+}
+
+/**
+ * Whether the reader image is due for a save: never saved, saved under an
+ * unreadable or future stamp, saved KLR_CACHE_MIN_SAVE_INTERVAL_S ago or more,
+ * or carrying KLR_CACHE_MAX_UNSAVED_BYTES of ledger past the saved image.
+ * @param {String} SavedAt The image's save stamp (YYYYMMDDHH24MISS), "" when none.
+ * @param {String} Now The current stamp.
+ * @param {Integer} UnsavedBytes Ledger bytes consumed past the saved image.
+ * @returns {Boolean}
+ */
+KLR_CacheSaveDue(SavedAt, Now, UnsavedBytes) {
+		global KLR_CACHE_MIN_SAVE_INTERVAL_S, KLR_CACHE_MAX_UNSAVED_BYTES
+		if (SavedAt = "") || (UnsavedBytes >= KLR_CACHE_MAX_UNSAVED_BYTES)
+				return true
+		Age := -1
+		try Age := DateDiff(Now, SavedAt, "Seconds")
+		return !((Age >= 0) && (Age < KLR_CACHE_MIN_SAVE_INTERVAL_S))
+}
+
+/**
+ * The ledger bytes consumed past the saved image, over every ledger.
+ * @param {Map} Sizes absolute_path → consumed offset now.
+ * @param {Map} SavedSizes absolute_path → offset the saved image holds.
+ * @returns {Integer}
+ */
+KLR_CacheUnsavedBytes(Sizes, SavedSizes) {
+		Total := 0
+		for Path, Offset in Sizes
+				Total += Max(0, Offset - SavedSizes.Get(Path, 0))
+		return Total
 }
 
 KLR_CopyOffsets(offsets) {

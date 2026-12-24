@@ -14,8 +14,10 @@
 --- Each slot is configurable from the menu with any catalogue action.
 ---
 --- FEATURES & RATIONALE:
---- 1. Right-Alt Detection: Distinguishes the physical right Option key from the
----    left one using rawFlags, so left-Alt shortcuts in apps are never stolen.
+--- 1. Right-Alt Detection: Distinguishes the right Option key the system
+---    receives from the left one using rawFlags, so left-Alt shortcuts in apps
+---    are never stolen. The output modifier counts, never the physical key: the
+---    advised Karabiner remap makes the physical right Command key send it.
 --- 2. Safe Pause: Uses pause_processing() rather than stop() on the keymap so
 ---    the script-control eventtap itself stays reachable while paused.
 --- 3. A chord belongs to the driver only while its slot runs an action
@@ -35,6 +37,7 @@ local EventProvenance = require("diagnostics.adapters.event_provenance")
 local SyntheticInput = require("platform.input.synthetic_input")
 local TimerScheduler = require("core.events.timer_scheduler")
 local Timings       = require("core.timing.engine.timings")
+local ModifierFlagMasks = require("shortcuts.adapters.modifier_flag_masks")
 local Logger        = require("core.logger.engine.logger")
 local Keycodes      = require("platform.input.keycodes")
 local i18n          = require("core.i18n.engine.i18n")
@@ -70,11 +73,20 @@ local SCRIPT_CONTROL_SHORTCUT_CLAIM = ConfigKeys.LEAF.SCRIPT_CONTROL
 -- activate these sentinels, because rule outputs bypass Karabiner's rule engine.
 local _sentinel_slots = nil
 
--- Physical keycode -> slot, for the Karabiner-paused fallback path below. When
--- KE is running the sentinels above are the sole dispatch mechanism; this
--- fallback only exists so the user can still un-pause by pressing
--- right_command + key when KE's altgr remap is gone.
+-- Keycode -> slot, for the right Option path below: without Karabiner's rules a
+-- chord is the right Option key the system receives, then the slot's key. With
+-- the advised remap the physical right Command key outputs that right Option
+-- and Karabiner's sentinels run the chord; the event's output modifier is read,
+-- never the physical key (the maintainer, 2026-12-19).
 local _physical_slots = nil
+
+-- True from the right Option key's press until any key goes down: a chord is a
+-- sequence, as on Windows and Linux, so right Option symbols typed then Return
+-- while it is still held stay text (keyboard/engine/layers/script_chord_rules.lua 5.).
+local _right_option_sequence = false
+
+-- Whether the right Option key was down at the last modifier change.
+local _right_option_down = false
 
 --- Builds both keycode maps once, from the shared catalogue and the sentinel
 --- constant each slot names (Keycodes.SCRIPT_CHORD_SENTINELS).
@@ -218,31 +230,43 @@ local _karabiner  = nil
 -- =====================================
 -- =====================================
 
---- Returns true when the event carries ONLY the right_command modifier — the
---- KE-paused fallback path. When KE is running, right_command is remapped to
---- right_option and physical script-control dispatch goes through the sentinel
---- keycodes emitted by KE (F18/F19/F20). When KE is paused/killed the remap is
---- gone, physical right_command fires as cmd, and this predicate lets the user
---- still un-pause via the old right_cmd + key combination.
---- Rejects any event that also has alt/ctrl/shift or left_command held.
+--- Returns true when the event carries ONLY the right Option modifier, as the
+--- system receives it: the output of Karabiner's remap when it runs, the
+--- physical key otherwise. Rejects any event that also has Command, Control,
+--- Shift or the left Option held.
 --- @param e userdata The hs.eventtap.event object.
---- @return boolean True if the event is exactly right_command + key.
-local function is_right_cmd_only(e)
+--- @return boolean True if the event is exactly right Option + key.
+local function is_right_option_only(e)
 	if type(e) ~= "userdata" or type(e.getFlags) ~= "function" then return false end
 
 	local ok_flags, flags = pcall(function() return e:getFlags() end)
 	if not ok_flags or type(flags) ~= "table" then return false end
 
-	if flags.alt or flags.ctrl or flags.shift or not flags.cmd then return false end
+	if flags.cmd or flags.ctrl or flags.shift or not flags.alt then return false end
 
 	local ok_raw, raw = pcall(function() return e:rawFlags() end)
-	local masks = (ok_raw and type(raw) == "number") and hs.eventtap.event.rawFlagMasks or nil
-	if not masks then return false end
+	local masks = (ok_raw and type(raw) == "number") and ModifierFlagMasks.option() or nil
+	if not masks or masks.right_option == 0 then return false end
+	return (raw & masks.right_option) ~= 0 and (raw & masks.left_option) == 0
+end
 
-	local right_cmd = masks.deviceRightCommand or 0
-	local left_cmd  = masks.deviceLeftCommand  or 0
-	if right_cmd == 0 then return false end
-	return (raw & right_cmd) ~= 0 and (raw & left_cmd) == 0
+--- Follows the right Option key on a modifier change: its press opens a chord
+--- sequence, its release closes it.
+--- @param e userdata The flagsChanged event.
+local function track_right_option(e)
+	local ok_raw, raw = pcall(function() return e:rawFlags() end)
+	local masks = ModifierFlagMasks.option()
+	if not ok_raw or type(raw) ~= "number" or masks == nil then
+		_right_option_sequence = false
+		return
+	end
+	local held = (raw & masks.right_option) ~= 0
+	if not held then
+		_right_option_sequence = false
+	elseif not _right_option_down then
+		_right_option_sequence = true
+	end
+	_right_option_down = held
 end
 
 --- Returns true when a right-hand AltGr modifier is physically held right now.
@@ -1579,10 +1603,9 @@ end
 ---      key, only for a slot that runs an action. This is the primary path when
 ---      KE is running and cannot be spoofed by tap actions, because KE rule
 ---      outputs bypass further rule matching.
----   2. Right-command fallback — when KE is paused/killed, physical right_command
----      fires as cmd (not alt), so we accept rcmd + a slot's key directly so the
----      user can still un-pause without reloading. A slot that runs nothing
----      leaves that key to the system.
+---   2. Right Option — without Karabiner's rules, the right Option key the
+---      system receives, then a slot's key with no other key between. A slot
+---      that runs nothing leaves that key to the system.
 ---
 --- @param e userdata The hs.eventtap.event object.
 --- @return boolean True to consume the keystroke, false to pass it through.
@@ -1642,13 +1665,17 @@ local function handle_key(e)
 			sentinel_slot))
 	end
 
-	-- Fallback path: KE paused — physical right_command + a slot's key.
-	if not is_right_cmd_only(e) then return finish(false) end
+	-- Right Option path: the right Option key received, then a slot's key. Any
+	-- other key ends the sequence, so a symbol typed with right Option then
+	-- Return stays text.
+	local in_sequence = _right_option_sequence
+	_right_option_sequence = false
+	if not in_sequence or not is_right_option_only(e) then return finish(false) end
 	local physical_slot = physical_slots[code]
 	if physical_slot == nil or not slot_runs(physical_slot) then return finish(false) end
 	if KeyEventHealth.passes_late_event(e) then return finish(false) end
 	return finish(defer_dispatch(
-		"Right-cmd + " .. physical_slot .. " (KE-paused fallback) — dispatching '%s'.", physical_slot))
+		"Right Option + " .. physical_slot .. " — dispatching '%s'.", physical_slot))
 end
 
 --- Starts one exact eventtap and verifies that it is enabled before commit.
@@ -1697,8 +1724,8 @@ end
 -- =============================
 
 M.ACTIONS = GestActions.SG_NAMES
--- The physical key a script chord is held with (M.chord_holder).
-M.CHORD_HOLDER = { RIGHT_OPTION = "right_option", RIGHT_COMMAND = "right_command" }
+-- The modifier a script chord is held with, as the system receives it (M.chord_holder).
+M.CHORD_HOLDER = { RIGHT_OPTION = "right_option" }
 M.PAUSE_OWNER_IDS = {
 	"mlx_dependency_bootstrap",
 	"ollama_dependency_bootstrap",
@@ -1773,11 +1800,20 @@ function M.start(keymap, shortcuts, gestures, karabiner)
 	if not _shortcuts then Logger.warn(LOG, "M.start(): shortcuts module not provided — pause/resume will be partial.") end
 	if not _gestures  then Logger.warn(LOG, "M.start(): gestures module not provided — pause/resume will be partial.") end
 
+	-- A new tap has seen no modifier change yet: no chord sequence is open.
+	_right_option_sequence = false
+	_right_option_down = false
 	_tap_generation = _tap_generation + 1
 	local generation = _tap_generation
 	local tap_candidate
-	local ok, new_tap = pcall(hs.eventtap.new, {hs.eventtap.event.types.keyDown}, function(event)
+	local types = hs.eventtap.event.types
+	local ok, new_tap = pcall(hs.eventtap.new, {types.keyDown, types.flagsChanged}, function(event)
 		if generation ~= _tap_generation or _tap ~= tap_candidate or not _tap_committed then
+			return false
+		end
+		local ok_type, event_type = pcall(function() return event:getType() end)
+		if ok_type and event_type ~= nil and event_type == types.flagsChanged then
+			track_right_option(event)
 			return false
 		end
 		local ok_handler, consume, replacement_events = Logger.callback(
@@ -2130,28 +2166,12 @@ function M.hint_slot(action)
 	return ScriptChords.hint_slot(ChordCatalogue.get(), actions, chords_on, action)
 end
 
---- The physical key a chord is pressed with now, for the menus that name it.
---- While Ergopti's Karabiner rules are in force, the right Command key is the
---- right Option key (this driver's AltGr) and, paused, the real Option key
---- runs the chord: the menus name the right Option key. Without them, only the
---- physical right Command fallback of handle_key runs a chord.
---- @return string holder M.CHORD_HOLDER.RIGHT_OPTION or M.CHORD_HOLDER.RIGHT_COMMAND.
+--- The modifier a chord is pressed with, for the menus that name it: the right
+--- Option key the system receives. With the advised Karabiner remap the
+--- physical right Command key outputs it; without, the right Option key does.
+--- @return string holder M.CHORD_HOLDER.RIGHT_OPTION.
 function M.chord_holder()
-	return M.holder_for(_karabiner)
-end
-
---- The chord key a remap facade's live state gives (M.chord_holder).
---- @param karabiner table|nil The remap facade script control was started with.
---- @return string holder M.CHORD_HOLDER.RIGHT_OPTION or M.CHORD_HOLDER.RIGHT_COMMAND.
-function M.holder_for(karabiner)
-	local reader = type(karabiner) == "table" and karabiner.rules_in_force or nil
-	if type(reader) ~= "function" then return M.CHORD_HOLDER.RIGHT_COMMAND end
-	local ok, in_force = pcall(reader)
-	if not ok then
-		Logger.error(LOG, "The Karabiner rule state could not be read: %s.", tostring(in_force))
-		return M.CHORD_HOLDER.RIGHT_COMMAND
-	end
-	return in_force == true and M.CHORD_HOLDER.RIGHT_OPTION or M.CHORD_HOLDER.RIGHT_COMMAND
+	return M.CHORD_HOLDER.RIGHT_OPTION
 end
 
 --- The chord slots in menu order, as catalogue rows (id, hs, karabiner...).

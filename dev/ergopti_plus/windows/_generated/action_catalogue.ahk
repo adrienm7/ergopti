@@ -41,6 +41,10 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "escape" })
 	Items.Push({ Kind: "action", Id: "backspace" })
 	Items.Push({ Kind: "action", Id: "delete" })
+	Items.Push({ Kind: "action", Id: "ctrl_backspace" })
+	Items.Push({ Kind: "action", Id: "ctrl_delete" })
+	Items.Push({ Kind: "action", Id: "cmd_backspace" })
+	Items.Push({ Kind: "action", Id: "delete_line_end" })
 	Items.Push({ Kind: "action", Id: "send_key" })
 	Items.Push({ Kind: "action", Id: "send_shortcut" })
 	Items.Push({ Kind: "action", Id: "send_text" })
@@ -160,6 +164,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "heading", Level: 2, Key: "sg_actions.sg_order.header.system" })
 	Items.Push({ Kind: "action", Id: "lock_screen" })
 	Items.Push({ Kind: "action", Id: "notification_center" })
+	Items.Push({ Kind: "action", Id: "copilot" })
 	Items.Push({ Kind: "action", Id: "show_desktop" })
 	Items.Push({ Kind: "action", Id: "sleep_displays" })
 	Items.Push({ Kind: "action", Id: "toggle_dark_mode" })
@@ -171,6 +176,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "run_program" })
 	Items.Push({ Kind: "action", Id: "run_command" })
 	Items.Push({ Kind: "action", Id: "run_workflow" })
+	Items.Push({ Kind: "action", Id: "menu_command" })
 	Items.Push({ Kind: "action", Id: "quit_frontmost_app" })
 	Items.Push({ Kind: "action", Id: "force_quit_frontmost" })
 	Items.Push({ Kind: "action", Id: "empty_trash" })
@@ -190,6 +196,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "open_system_settings" })
 	Items.Push({ Kind: "action", Id: "pick_color" })
 	Items.Push({ Kind: "action", Id: "open_emoji_picker" })
+	Items.Push({ Kind: "action", Id: "hotstring_palette" })
 	Items.Push({ Kind: "action", Id: "take_note" })
 	Items.Push({ Kind: "action", Id: "activity_simulation" })
 	Items.Push({ Kind: "action", Id: "display_mirror_toggle" })
@@ -201,8 +208,6 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "heading", Level: 2, Key: "sg_actions.sg_order.header.tapholds" })
 	Items.Push({ Kind: "action", Id: "one_shot_shift" })
 	Items.Push({ Kind: "action", Id: "caps_word" })
-	Items.Push({ Kind: "action", Id: "ctrl_backspace" })
-	Items.Push({ Kind: "action", Id: "ctrl_delete" })
 	Items.Push({ Kind: "action", Id: "space" })
 	Items.Push({ Kind: "action", Id: "caps_lock" })
 	Items.Push({ Kind: "action", Id: "sticky_ctrl" })
@@ -229,7 +234,9 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "open_paths_editor" })
 	Items.Push({ Kind: "action", Id: "open_hotstrings_settings" })
 	Items.Push({ Kind: "action", Id: "open_layout_manager" })
+	Items.Push({ Kind: "action", Id: "open_typing_trainer" })
 	Items.Push({ Kind: "action", Id: "open_layer_editor" })
+	Items.Push({ Kind: "action", Id: "open_keyboard_map" })
 	Items.Push({ Kind: "action", Id: "open_model_browser" })
 	Items.Push({ Kind: "action", Id: "open_changelog" })
 	Items.Push({ Kind: "action", Id: "open_healthcheck" })
@@ -269,12 +276,15 @@ GestureActionCatalogueData() {
 	Actions["center_mouse"] := { Family: "sg", LabelKey: "sg_actions.center_mouse", Parameter: "", Confirm: false }
 	Actions["clear_clipboard"] := { Family: "sg", LabelKey: "sg_actions.clear_clipboard", Parameter: "", Confirm: false }
 	Actions["close_window"] := { Family: "sg", LabelKey: "sg_actions.close_window", Parameter: "", Confirm: false }
+	Actions["cmd_backspace"] := { Family: "sg", LabelKey: "sg_actions.cmd_backspace", Parameter: "", Confirm: false }
+	Actions["copilot"] := { Family: "sg", LabelKey: "sg_actions.copilot", Parameter: "", Confirm: false }
 	Actions["copy"] := { Family: "sg", LabelKey: "sg_actions.copy", Parameter: "", Confirm: false }
 	Actions["copy_selected_path"] := { Family: "sg", LabelKey: "sg_actions.copy_selected_path", Parameter: "", Confirm: false }
 	Actions["ctrl_backspace"] := { Family: "sg", LabelKey: "sg_actions.ctrl_backspace", Parameter: "", Confirm: false }
 	Actions["ctrl_delete"] := { Family: "sg", LabelKey: "sg_actions.ctrl_delete", Parameter: "", Confirm: false }
 	Actions["cut"] := { Family: "sg", LabelKey: "sg_actions.cut", Parameter: "", Confirm: false }
 	Actions["delete"] := { Family: "sg", LabelKey: "sg_actions.delete", Parameter: "", Confirm: false }
+	Actions["delete_line_end"] := { Family: "sg", LabelKey: "sg_actions.delete_line_end", Parameter: "", Confirm: false }
 	Actions["desktop_close"] := { Family: "sg", LabelKey: "sg_actions.desktop_close", Parameter: "", Confirm: false }
 	Actions["desktop_new"] := { Family: "sg", LabelKey: "sg_actions.desktop_new", Parameter: "", Confirm: false }
 	Actions["desktop_next"] := { Family: "sg", LabelKey: "sg_actions.desktop_next", Parameter: "", Confirm: false }
@@ -293,6 +303,7 @@ GestureActionCatalogueData() {
 	Actions["force_quit_frontmost"] := { Family: "sg", LabelKey: "sg_actions.force_quit_frontmost", Parameter: "", Confirm: true }
 	Actions["fullscreen"] := { Family: "sg", LabelKey: "sg_actions.fullscreen", Parameter: "", Confirm: false }
 	Actions["home"] := { Family: "sg", LabelKey: "sg_actions.home", Parameter: "", Confirm: false }
+	Actions["hotstring_palette"] := { Family: "sg", LabelKey: "sg_actions.hotstring_palette", Parameter: "", Confirm: false }
 	Actions["left_click_toggle"] := { Family: "sg", LabelKey: "sg_actions.left_click_toggle", Parameter: "", Confirm: false }
 	Actions["line_down"] := { Family: "sg", LabelKey: "sg_actions.line_down", Parameter: "", Confirm: false }
 	Actions["line_end"] := { Family: "sg", LabelKey: "sg_actions.line_end", Parameter: "", Confirm: false }
@@ -326,6 +337,7 @@ GestureActionCatalogueData() {
 	Actions["llm_translate_selection"] := { Family: "sg", LabelKey: "sg_actions.llm_translate_selection", Parameter: "llm_language", Confirm: false }
 	Actions["lock_screen"] := { Family: "sg", LabelKey: "sg_actions.lock_screen", Parameter: "", Confirm: false }
 	Actions["maximize"] := { Family: "sg", LabelKey: "sg_actions.maximize", Parameter: "", Confirm: false }
+	Actions["menu_command"] := { Family: "sg", LabelKey: "sg_actions.menu_command", Parameter: "menu_item", Confirm: false }
 	Actions["mic_mute_toggle"] := { Family: "sg", LabelKey: "sg_actions.mic_mute_toggle", Parameter: "", Confirm: false }
 	Actions["minimize_all"] := { Family: "sg", LabelKey: "sg_actions.minimize_all", Parameter: "", Confirm: false }
 	Actions["mute"] := { Family: "sg", LabelKey: "sg_actions.mute", Parameter: "", Confirm: false }
@@ -348,6 +360,7 @@ GestureActionCatalogueData() {
 	Actions["open_hotstrings_editor"] := { Family: "sg", LabelKey: "sg_actions.open_hotstrings_editor", Parameter: "", Confirm: false }
 	Actions["open_hotstrings_settings"] := { Family: "sg", LabelKey: "sg_actions.open_hotstrings_settings", Parameter: "", Confirm: false }
 	Actions["open_key_history"] := { Family: "sg", LabelKey: "sg_actions.open_key_history", Parameter: "", Confirm: false }
+	Actions["open_keyboard_map"] := { Family: "sg", LabelKey: "sg_actions.open_keyboard_map", Parameter: "", Confirm: false }
 	Actions["open_layer_editor"] := { Family: "sg", LabelKey: "sg_actions.open_layer_editor", Parameter: "", Confirm: false }
 	Actions["open_layout_manager"] := { Family: "sg", LabelKey: "sg_actions.open_layout_manager", Parameter: "", Confirm: false }
 	Actions["open_list_vars"] := { Family: "sg", LabelKey: "sg_actions.open_list_vars", Parameter: "", Confirm: false }
@@ -364,6 +377,7 @@ GestureActionCatalogueData() {
 	Actions["open_system_settings"] := { Family: "sg", LabelKey: "sg_actions.open_system_settings", Parameter: "", Confirm: false }
 	Actions["open_terminal_here"] := { Family: "sg", LabelKey: "sg_actions.open_terminal_here", Parameter: "", Confirm: false }
 	Actions["open_today_log"] := { Family: "sg", LabelKey: "sg_actions.open_today_log", Parameter: "", Confirm: false }
+	Actions["open_typing_trainer"] := { Family: "sg", LabelKey: "sg_actions.open_typing_trainer", Parameter: "", Confirm: false }
 	Actions["open_url"] := { Family: "sg", LabelKey: "sg_actions.open_url", Parameter: "url", Confirm: false }
 	Actions["open_window_spy"] := { Family: "sg", LabelKey: "sg_actions.open_window_spy", Parameter: "", Confirm: false }
 	Actions["page_down"] := { Family: "sg", LabelKey: "sg_actions.page_down", Parameter: "", Confirm: false }

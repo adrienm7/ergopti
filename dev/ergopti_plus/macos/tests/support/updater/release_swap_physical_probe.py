@@ -1,4 +1,4 @@
-# static/ergopti_plus/macos/tests/support/updater/release_swap_physical_probe.py
+# apps/ergoptia/src/macos/tests/support/updater/release_swap_physical_probe.py
 
 """Execute the actual literal release-swap program at owned filesystem ports."""
 
@@ -210,7 +210,7 @@ def launcher_command(native_executable=None):
 
 def install_launcher(app, native_executable=None):
     """The original app owns the helper; older candidates deliberately lack its ABI."""
-    executable = app / "Contents/MacOS/ErgoptiPlus"
+    executable = app / "Contents/MacOS/Ergoptia"
     executable.parent.mkdir(parents=True)
     executable.write_text(
         "#!/bin/sh\nexec " + shlex.join(launcher_command(native_executable)) + ' "$@"\n',
@@ -238,18 +238,18 @@ def execute_case(
 
     base = root / name
     base.mkdir()
-    app = base / "ErgoptiPlus.app"
-    previous = base / "ErgoptiPlus.app.previous"
+    app = base / "Ergoptia.app"
+    previous = base / "Ergoptia.app.previous"
     app.mkdir()
     (app / "marker").write_text("installed", encoding="utf-8")
     install_launcher(app, native_executable)
     original_identity = (app.stat().st_dev, app.stat().st_ino)
     stage = Path(tempfile.mkdtemp(prefix="ergopti-release-probe-", dir=stage_base))
-    staged = stage / "app" / "ErgoptiPlus.app"
+    staged = stage / "app" / "Ergoptia.app"
     staged.mkdir(parents=True)
     (staged / "marker").write_text("chosen", encoding="utf-8")
     (staged / "large").write_bytes(b"x" * 8192)
-    old_executable = staged / "Contents/MacOS/ErgoptiPlus"
+    old_executable = staged / "Contents/MacOS/Ergoptia"
     old_executable.parent.mkdir(parents=True)
     old_executable.write_text("#!/bin/sh\nexit 99\n", encoding="utf-8")
     old_executable.chmod(0o700)

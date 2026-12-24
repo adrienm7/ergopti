@@ -343,8 +343,13 @@ end
 -- app's or that it runs (its own launcher roles, Hammerspoon, the owned Ollama
 -- and Python runtimes, Karabiner), by the lowercase start of the report name.
 local CRASH_WINDOW_SECONDS = 24 * 3600
+local ENGINE_PROCESS = require("core.text.engine.identifiers").app.engine_executable:lower()
 local OWNED_CRASH_PROCESSES = {
-	{ "^ergoptiplus", "ergoptiplus" }, { "^hammerspoon", "hammerspoon" }, { "^ollama", "ollama" },
+	-- The embedded engine first: its executable's name can start with the launcher's.
+	{ "^" .. ENGINE_PROCESS, ENGINE_PROCESS },
+	-- The launcher executable is Ergoptia since the rename; reports of the builds
+	-- before it keep their former name for the day they stay recent.
+	{ "^ergoptiplus", "ergoptiplus" }, { "^ergoptia", "ergoptia" }, { "^hammerspoon", "hammerspoon" }, { "^ollama", "ollama" },
 	{ "^python", "python" }, { "^karabiner", "karabiner" },
 }
 
@@ -675,6 +680,14 @@ local function menu_rebuild()
 	for key, value in pairs(outcome) do result[key] = value end
 	result.layout_slowest = slowest
 	return result
+end
+
+--- The header pill's live centring on the open menu, nil before the menu exists.
+--- @return table|nil observation As menu.ui.builder.badge_measure.observation() gives it.
+local function menu_pill()
+	local owner = package.loaded["menu.ui.builder.badge_measure"]
+	if type(owner) ~= "table" or type(owner.observation) ~= "function" then return nil end
+	return owner.observation()
 end
 
 --- The AXValueChanged watcher outcomes of this driver boot, or nil before the
@@ -1050,6 +1063,7 @@ function M.new()
 		ollama_installed_model = ollama_installed_model,
 		ollama_predict = ollama_predict,
 		menu_rebuild = menu_rebuild,
+		menu_pill = menu_pill,
 		scratch_typing = scratch_typing,
 		keystats_start_ms = function()
 			local MenuState = package.loaded["menu.ui.builder.state"]
@@ -1069,7 +1083,10 @@ function M.new()
 		-- The icon the running engine's bundle declares (engine dialogs show it)
 		engine_icon_facts = function()
 			local bundle = tostring(hs.processInfo.bundlePath or "")
-			if not bundle:match("/ErgoptiPlus%.app/Contents/Frameworks/Hammerspoon%.app$") then
+			local Identifiers = require("core.text.engine.identifiers")
+			local engine_suffix = "/Contents/Frameworks/" .. Identifiers.app.engine_bundle
+			local suffix = "/" .. Identifiers.app.bundle .. engine_suffix
+			if bundle:sub(-#suffix) ~= suffix then
 				return { embedded = false }
 			end
 			local ok, info = pcall(hs.plist.read, bundle .. "/Contents/Info.plist")
@@ -1077,8 +1094,8 @@ function M.new()
 			local icon_file = info.CFBundleIconFile
 			local icns = type(icon_file) == "string" and icon_file ~= ""
 				and hs.fs.attributes(bundle .. "/Contents/Resources/" .. icon_file:gsub("%.icns$", "") .. ".icns", "mode")
-			-- The reference is the icon ErgoptiPlus.app itself declares, so no name is typed twice
-			local app = bundle:gsub("/Contents/Frameworks/Hammerspoon%.app$", "")
+			-- The reference is the icon Ergoptia.app itself declares, so no name is typed twice
+			local app = bundle:sub(1, #bundle - #engine_suffix)
 			local app_ok, app_info = pcall(hs.plist.read, app .. "/Contents/Info.plist")
 			local app_icon_file = app_ok and type(app_info) == "table" and app_info.CFBundleIconFile or nil
 			return { embedded = true, readable = true, icon_file = icon_file, app_icon_file = app_icon_file,

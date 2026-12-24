@@ -113,13 +113,28 @@ _URLB_CheckDecodesOnlyWhatItReads() {
 			200, List, '"budget-etag"', "main", "test://release-list-budget", Request))
 		AssertEqual("v1.0." . (Releases - 2), Updater_ParseTagName(Selected),
 			"the channel's latest release must still be selected")
-		; Besides the index, only the offered release's assets are decoded: the
-		; pick asks whether it carries the Windows executable (pick_latest_with)
+		; Besides the index, only the assets of the offered release and of each
+		; other channel's latest release are decoded: the pick and the other
+		; channels' list ask whether each carries the Windows executable
+		; (pick_latest_with, newer-elsewhere-platform). Every release of this list
+		; carries it, so each is asked once and its assets cost the same.
 		Pick := _URLB_Tally(() => _Updater_ReleaseNamesAsset(Selected, _Updater_ReleaseAssetName()))
-		AssertEqual(Releases + Pick["containers"], Fresh["containers"],
-			"a fresh list must build one members map per release and only the offered release's assets")
-		AssertTrue(Fresh["string_units"] < Releases * 400 + Pick["string_units"],
-			"only the tag, the date, the release keys and one release's assets may be decoded, not "
+		Asked := 1
+		for _, Channel in _UpdateChannels_Registry().Order {
+			if (Channel["rank"] <= _UpdateChannels_Registry().ById["main"]["rank"])
+				continue
+			loop Releases {
+				if UpdateChannels_Matches(Channel["id"], Mod(A_Index, 4) == 2 ? "v1.0." . (Releases - A_Index) : "v0.0.0-dev." . (200 - A_Index)) {
+					Asked += 1
+					break
+				}
+			}
+		}
+		AssertEqual(2, Asked, "the list holds main's releases and dev's: two releases' assets are read")
+		AssertEqual(Releases + Asked * Pick["containers"], Fresh["containers"],
+			"a fresh list must build one members map per release and only the asked releases' assets")
+		AssertTrue(Fresh["string_units"] < Releases * 400 + Asked * Pick["string_units"],
+			"only the tag, the date, the release keys and the asked releases' assets may be decoded, not "
 			. Fresh["string_units"] . " code units")
 		Fields := _URLB_Tally(() => (Updater_ParseTagName(Selected), Updater_ParseBody(Selected),
 			_Updater_ParsePublishedAt(Selected)))

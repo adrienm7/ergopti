@@ -292,11 +292,16 @@ LLM_Deps_Fail(msg, on_failed?, captured_epoch := 0) {
 }
 
 ; Failure publication must not retry cancellation or discard a retained owner.
-_LLM_Deps_PublishFailure(msg, on_failed?, captured_epoch := 0, PriorityFn := 0) {
+; Level "info" logs a cause that is no fault (a missing network, maintainer
+; report 2026-12-18) without reaching the errors file.
+_LLM_Deps_PublishFailure(msg, on_failed?, captured_epoch := 0, PriorityFn := 0, Level := "error") {
 	global _LLM_Deps_State, _LLM_Deps_FailureMessage, _LLM_Deps_Checking, _LLM_Deps_Epoch, DRIVER_BASELINE_PRIORITY_CLASS
 	if captured_epoch && captured_epoch != _LLM_Deps_Epoch
 		return false
-	LoggerError("LLM", "Deps failure: " msg)
+	if Level == "info"
+		LoggerInfo("LLM", "Deps failure: " msg)
+	else
+		LoggerError("LLM", "Deps failure: " msg)
 	; Logging can yield to real cancellation. Only the captured epoch may
 	; atomically publish the three dependency-state fields; no I/O runs here.
 	PreviousCritical := Critical("On")

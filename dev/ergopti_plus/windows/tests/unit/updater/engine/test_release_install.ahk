@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_release_install.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_release_install.ahk
 
 ; ==============================================================================
 ; MODULE: Versions Window Release Install Tests

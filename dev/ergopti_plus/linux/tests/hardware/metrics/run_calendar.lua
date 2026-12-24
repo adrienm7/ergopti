@@ -13,6 +13,7 @@ local Fixture = require("tests.support.metrics.native_fixture")
 local Preferences = require("tests.support.metrics.preferences_fixture")
 local Calendar = require("metrics.engine.calendar")
 local Monotonic = require("core.logger.engine.monotonic")
+local Timings = require("core.timing.engine.timings")
 local helpers = require("tests.helpers")
 local uv = require("luv")
 local original_capture, original_now = Calendar.capture, Monotonic.now_ms
@@ -137,7 +138,6 @@ scenario({ month = 10, day = 25 }, function(k, _, advance, rows)
 	equal(range.historical.c.b, nil)
 	equal(next(range.today), nil)
 	Fixture.flush(k)
-	Fixture.reset(k)
 	equal(rows("SELECT date,text FROM events_typing ORDER BY date;"), { "2026-10-25|a", "2026-10-26|b" })
 	equal(rows("SELECT date,chars,app_time_ms FROM agg_app_day WHERE app='calendar-app' ORDER BY date;"),
 		{ "2026-10-25|1|1000", "2026-10-26|1|1000" })
@@ -147,7 +147,11 @@ scenario({ month = 10, day = 25 }, function(k, _, advance, rows)
 		{ "2026-10-25|800|1|800", "2026-10-26|100|1|100" })
 	equal(rows("SELECT date,scancode,c FROM ngram_scancodes ORDER BY date;"), { "2026-10-25|30|1", "2026-10-26|30|1" })
 	equal(rows("SELECT date,hour,c FROM agg_app_day_hourly ORDER BY date;"), { "2026-10-25|23|1", "2026-10-26|00|1" })
-
+	equal(rows("SELECT date,kind,duration_ms FROM events_session ORDER BY id;"), { "2026-10-25|session_start|" })
+	-- The session closes at the first flush past its timeout, dated that day,
+	-- and lasted from its first to its last input, not to that flush.
+	advance(Timings.ms("keystats", "session_timeout_ms") + 1)
+	Fixture.flush(k)
 	equal(rows("SELECT date,kind,duration_ms FROM events_session ORDER BY id;"),
 		{ "2026-10-25|session_start|", "2026-10-26|session_end|2000" })
 end)
@@ -170,7 +174,7 @@ scenario({ month = 10, day = 25 }, function(k, writer, advance, rows)
 		k.set_window_title("calendar-app", "held-prefix", Monotonic.now_ms())
 		k.on_keydown("a", Monotonic.now_ms(), "calendar-app")
 		equal(k.flush(), false)
-		local deadline = uv.hrtime() + 10000000000
+		local deadline = uv.hrtime() + 60e9
 		while not native:is_settled() and uv.hrtime() < deadline do uv.run("nowait"); k.pump_flush(); uv.sleep(1) end
 		assert(native:is_settled() and native.result.committed == true, "the withheld receipt must cover a genuine native COMMIT")
 		equal(k.has_flush_debt(), true)

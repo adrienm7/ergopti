@@ -356,7 +356,7 @@ final class ReleaseRenameWorkerTests: XCTestCase {
 			let manager = FileManager.default
 			let app = root.appendingPathComponent("Original ' \\t.app")
 			let contents = app.appendingPathComponent("Contents")
-			let executable = contents.appendingPathComponent("MacOS/ErgoptiPlus")
+			let executable = contents.appendingPathComponent("MacOS/Ergoptia")
 			try manager.createDirectory(at: executable.deletingLastPathComponent(),
 				withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
 			try manager.copyItem(at: try nativeExecutable(), to: executable)
@@ -365,12 +365,12 @@ final class ReleaseRenameWorkerTests: XCTestCase {
 			try manager.copyItem(at: Bundle(for: SPUUpdater.self).bundleURL,
 				to: frameworks.appendingPathComponent("Sparkle.framework"))
 			try PropertyListSerialization.data(fromPropertyList: [
-				"CFBundleIdentifier": "org.ergoptiplus.release-rename." + UUID().uuidString,
-				"CFBundleExecutable": "ErgoptiPlus", "CFBundlePackageType": "APPL", "CFBundleVersion": "1",
+				"CFBundleIdentifier": "fr.ergopti.release-rename." + UUID().uuidString,
+				"CFBundleExecutable": "Ergoptia", "CFBundlePackageType": "APPL", "CFBundleVersion": "1",
 			], format: .xml, options: 0).write(to: contents.appendingPathComponent("Info.plist"))
 			try Data("original".utf8).write(to: app.appendingPathComponent("marker"))
 			let previous = URL(fileURLWithPath: app.path + ".previous")
-			let retainedExecutable = previous.appendingPathComponent("Contents/MacOS/ErgoptiPlus")
+			let retainedExecutable = previous.appendingPathComponent("Contents/MacOS/Ergoptia")
 			var original = stat(), retained = stat(), restored = stat()
 			XCTAssertEqual(lstat(executable.path, &original), 0)
 			XCTAssertEqual(original.st_mode & mode_t(S_IFMT), mode_t(S_IFREG))
@@ -386,7 +386,7 @@ final class ReleaseRenameWorkerTests: XCTestCase {
 			XCTAssertEqual(probe.0, 0)
 			XCTAssertEqual(probe.1, Data((kReleaseRenameFlag + "\n").utf8))
 			let staged = root.appendingPathComponent("Older.app")
-			let olderExecutable = staged.appendingPathComponent("Contents/MacOS/ErgoptiPlus")
+			let olderExecutable = staged.appendingPathComponent("Contents/MacOS/Ergoptia")
 			try manager.createDirectory(at: olderExecutable.deletingLastPathComponent(), withIntermediateDirectories: true)
 			try Data("#!/bin/sh\nexit 99\n".utf8).write(to: olderExecutable)
 			try manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: olderExecutable.path)

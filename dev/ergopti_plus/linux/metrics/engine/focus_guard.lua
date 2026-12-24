@@ -27,17 +27,35 @@
 ---    context, the settle delay after navigation and a stopped guard always
 ---    close. Metrics and every other blocks_text() reader stay closed outside
 ---    "field" (decided 2026-11-25, see TODO.md).
+--- 7. A physical key's check never waits for the focus worker: it reads the
+---    last receipt the worker sent, which its own focus, activation, window
+---    title and focused-role events keep current, and the worker's own role
+---    checks for an application that sends no role event. Only a caller passing a
+---    budget (an output boundary), the AI text target and the off-key refresh
+---    wait on a barrier (decided 2026-11-25). A key's text destination is
+---    captured from that same receipt (capture_text_owner, claim_admitted).
+--- 8. A new title of the focused window is not a focus change: the field, the
+---    typed text and a prediction on its way are kept while the private-window
+---    rule answers the same for both titles. An editor marks its document
+---    modified at the first key; withdrawing the field there lost that letter
+---    and, on a slow computer, the prediction of the whole word. A title that
+---    changes the answer withdraws the field at once.
 --- ==============================================================================
 
 local M = {}
 
 -- How long an output boundary of a retained destination waits for the focus
--- worker's fresh answer: the worker's own native query deadline. The input
--- budget (focus_barrier_timeout_ms) holds a physical key; an output boundary
--- holds none, and right after an erase the application is still busy with
--- the Backspaces just sent to it. With the input budget an expansion failed
--- at random there as programmable_publication_stale (real-GTK field test).
+-- worker's fresh answer: the worker's own native query deadline. A physical
+-- key waits for no answer at all; an output boundary holds no key, and right
+-- after an erase the application is still busy with the Backspaces just sent
+-- to it. With the short barrier budget (focus_barrier_timeout_ms) an
+-- expansion failed at random there as programmable_publication_stale
+-- (real-GTK field test).
 local OUTPUT_BARRIER_MS = require("core.timing.engine.timings").ms("privacy", "atspi_probe_timeout_ms")
+-- An AI text target is an output boundary, never a key: it asks the worker for
+-- a fresh answer within the short barrier budget, so a frozen application is
+-- never written to on a stale receipt.
+local FOCUS_BARRIER_MS = require("core.timing.engine.timings").ms("privacy", "focus_barrier_timeout_ms")
 
 -- The closing reasons that are the desktop's, not the field's: with them alone
 -- the window policy may still admit ordinary text automation (INVARIANTS 6).
@@ -120,8 +138,6 @@ function M.new(opts)
 	-- A password field seen and not left for another field: it closes even the
 	-- window mode, whatever later answers fail to say (INVARIANTS 6).
 	local password_latched = false
-	-- Whether the worker left the latest input barrier unanswered (text_admission).
-	local worker_unanswered = false
 	-- Context joins that settled without a context since the last success.
 	local context_failures = 0
 	local state_mode, state_reason = "closed", "starting"
@@ -169,6 +185,28 @@ function M.new(opts)
 		if answer == true then keystats.set_secure_field(true, false) else keystats.set_secure_field(true) end
 		if prediction and type(prediction.cancel) == "function" then pcall(prediction.cancel) end
 		reset_text()
+	end
+
+	--- Judges a new title of the focused window in RAM (INVARIANTS 8).
+	--- @param snapshot table The unchanged native receipt.
+	--- @param title string The window's new title.
+	local function adopt_title(snapshot, title)
+		if context_pending or not joined_context or identity(snapshot) ~= observed then
+			-- The capture under way may have read the old title: it starts again.
+			revoke_context(true)
+			return
+		end
+		local generation, context = context_generation, joined_context
+		local judged, before, after = pcall(function()
+			return keystats.is_context_protected(context.app_id, context.title),
+				keystats.is_context_protected(context.app_id, title)
+		end)
+		if not judged or type(before) ~= "boolean" or before ~= after then revoke_context(true); return end
+		local published, accepted = pcall(options.publish_context,
+			{ app_id = context.app_id, title = title, native_identity = context.native_identity })
+		if context_generation ~= generation then return end
+		if not published or accepted ~= true then revoke_context(true); return end
+		context.title = title
 	end
 
 	--- Enters a new unknown epoch before the target application can accept text.
@@ -298,9 +336,16 @@ function M.new(opts)
 		return true
 	end
 	if watch then
-		watch.on_change(function(snapshot)
+		watch.on_change(function(snapshot, title)
 			if suppress_watch then return false end
-			if not contextual then return accept_watch(snapshot) end
+			if not contextual then return title == nil and accept_watch(snapshot) or false end
+			if title ~= nil then
+				local was_notifying = notifying_context
+				notifying_context = true
+				adopt_title(snapshot, title)
+				notifying_context = was_notifying
+				return false
+			end
 			local previous_notifying = notifying_context
 			notifying_context = true
 			if snapshot then password_latched = snapshot.role == 40 end
@@ -428,8 +473,9 @@ function M.new(opts)
 		return context_failures > 0 and "context_unavailable" or "context_pending"
 	end
 
-	--- Checks live privacy and retains the exact receipt from its single barrier.
-	--- @param budget_ms number|nil Barrier answer deadline; nil for the input budget.
+	--- Checks live privacy and retains the exact receipt it decided on.
+	--- @param budget_ms number|nil Barrier answer deadline; nil for a physical
+	--- key, which reads the last receipt without waiting.
 	--- @return boolean blocked
 	--- @return table|nil snapshot Fresh resident native receipt.
 	--- @return string reason Why text is admitted or withheld (INVARIANTS 6).
@@ -442,20 +488,16 @@ function M.new(opts)
 		if watch then
 			watch.pump()
 			if pending_epoch ~= nil and options.now_ms() < probe_not_before_ms then return true, nil, "settling" end
-			-- No joined field: once the worker let one barrier's budget pass, a
-			-- physical key reads its answers without waiting (KDE Wayland joins
-			-- none, and each press and release used to wait the whole budget).
-			-- Only a fresh answer to the latest request counts, as a barrier's;
-			-- an output boundary's own budget still waits.
-			if budget_ms == nil and contextual and context_pending and worker_unanswered then
-				local answered
-				snapshot, answered = watch.poll()
-				if answered then worker_unanswered = false end
+			-- A physical key never waits for the worker (decided 2026-11-25, see
+			-- TODO.md): it reads the last receipt the worker already sent, which
+			-- its own focus and focused-role events keep current. A Chromium field
+			-- answers a fresh query in about 20 ms, the whole barrier budget, and
+			-- each press and release paid it (Arch field report). Only an output
+			-- boundary passes a budget and still waits.
+			if budget_ms == nil then
+				snapshot = watch.snapshot()
 			else
 				snapshot = watch.barrier(budget_ms)
-				-- A watch without answer polling (a controlled double) keeps barriers.
-				worker_unanswered = type(watch.poll) == "function" and type(watch.answered) == "function"
-					and not watch.answered()
 			end
 			if snapshot then password_latched = snapshot.role == 40 end
 			if contextual then
@@ -522,7 +564,7 @@ function M.new(opts)
 
 	--- Decides whether ordinary text automation (hotstrings, their erase and
 	--- output) may act on the focused control right now (INVARIANTS 6).
-	--- @param budget_ms number|nil Barrier answer deadline; nil for the input budget.
+	--- @param budget_ms number|nil Barrier answer deadline; nil for a physical key's check.
 	--- @return boolean allowed
 	--- @return string mode "field", "window" or "closed".
 	--- @return string reason
@@ -555,7 +597,7 @@ function M.new(opts)
 
 	--- Captures a fresh exact AI text target without launching a native helper.
 	--- A receipt cannot outlive its joined context, generation or detector epoch.
-	--- @param budget_ms number|nil Barrier answer deadline; nil for the input budget.
+	--- @param budget_ms number|nil Barrier answer deadline; nil for the short barrier budget.
 	--- @return string|nil identity Exact active non-password bus/object identity.
 	function guard.focused_text_identity(budget_ms)
 		if reading_text_identity or stopped or not contextual or not watch or context_pending or joining_context
@@ -565,7 +607,7 @@ function M.new(opts)
 		local called, result = pcall(function()
 			if field.generation ~= context_generation or field.epoch == nil
 				or detector.currentEpoch() ~= field.epoch then return nil end
-			local blocked, snapshot = text_admission(budget_ms)
+			local blocked, snapshot = text_admission(budget_ms or FOCUS_BARRIER_MS)
 			if blocked or not snapshot or snapshot.role == 40
 				or snapshot.bus ~= field.bus or snapshot.path ~= field.path or snapshot.role ~= field.role
 				or detector.currentEpoch() ~= field.epoch or joined_field ~= field or joined_context ~= context
@@ -594,7 +636,8 @@ function M.new(opts)
 
 	-- Capture constructor-owned ports before any ordinary injection admission.
 	local text_owner_ports = {
-		focus = guard.focused_text_identity, barrier = watch and watch.barrier, pump = watch and watch.pump,
+		focus = guard.focused_text_identity, admitted = guard.admitted_text_identity,
+		barrier = watch and watch.barrier, pump = watch and watch.pump,
 		snapshot = watch and watch.snapshot, epoch = detector and detector.currentEpoch,
 		verdict = detector and detector.getVerdict, policy = keystats.is_context_protected,
 	}
@@ -603,9 +646,14 @@ function M.new(opts)
 	--- Fresh checks use the resident barrier; per-DOWN checks only observe RAM.
 	--- This cannot make compositor focus changes atomic with emitted keystrokes.
 	--- @param expected_focus string|nil Exact target retained by an originating action.
+	--- @param claim_admitted boolean|nil True for the physical key being handled:
+	--- its own admission just proved the field, so that receipt is claimed instead
+	--- of asking the worker again on every character (INVARIANTS 7). Nothing is
+	--- trusted longer for it: the owner's current(), checked before an expansion
+	--- erases anything, still demands a fresh answer from the worker.
 	--- @return table|nil owner Full-phase and cached-key publication guards.
-	function guard.capture_text_owner(expected_focus)
-		local owner = guard.capture_field_owner(expected_focus)
+	function guard.capture_text_owner(expected_focus, claim_admitted)
+		local owner = guard.capture_field_owner(expected_focus, claim_admitted)
 		if owner or expected_focus ~= nil or state_mode ~= "window" or stopped then return owner end
 		-- The window mode retains no field: its owner holds while no navigation,
 		-- revocation or field verdict moves the guard, and the mode still holds.
@@ -617,13 +665,13 @@ function M.new(opts)
 			local called, allowed = pcall(options.window_policy)
 			return called and allowed == true
 		end
-		-- The input budget, never OUTPUT_BARRIER_MS: the window mode exists
+		-- A key's check, never OUTPUT_BARRIER_MS: the window mode exists
 		-- because the worker gives no field answer, so the long barrier only
 		-- timed out, and an expansion's preflight waits here while the
 		-- hook's forwarded trigger key is still down on the virtual keyboard.
 		-- On KDE Wayland ",e" then autorepeated into ",eeeeeeeeeje" before the
-		-- release reached the desktop (Arch field report, 2026-11-25). Once the
-		-- worker left a barrier unanswered, text_admission polls without waiting.
+		-- release reached the desktop (Arch field report, 2026-11-25). A key's
+		-- check reads the last receipt without waiting.
 		function window_owner.current()
 			if not window_owner.cached() then return false end
 			local allowed, mode = guard.text_automation()
@@ -634,8 +682,10 @@ function M.new(opts)
 
 	--- Retains one exact admitted field across blocking injection phases.
 	--- @param expected_focus string|nil Exact target retained by an originating action.
+	--- @param claim_admitted boolean|nil True claims the latest admission's receipt
+	--- instead of waiting for a fresh one.
 	--- @return table|nil owner Full-phase and cached-key publication guards.
-	function guard.capture_field_owner(expected_focus)
+	function guard.capture_field_owner(expected_focus, claim_admitted)
 		if not contextual or not watch or not detector then return nil end
 		local focus, barrier, pump, snapshot = text_owner_ports.focus, text_owner_ports.barrier, text_owner_ports.pump, text_owner_ports.snapshot
 		local epoch, verdict, policy = text_owner_ports.epoch, text_owner_ports.verdict, text_owner_ports.policy
@@ -648,23 +698,24 @@ function M.new(opts)
 				and keystats.is_context_protected == policy
 		end
 		if not ports_current() then return nil end
-		local captured, target = pcall(focus)
+		local captured, target = pcall(claim_admitted == true and text_owner_ports.admitted or focus)
 		if not captured or not target or (expected_focus ~= nil and target ~= expected_focus)
 			or not ports_current() or not joined_field or not joined_context then return nil end
 		local field, context, generation = joined_field, joined_context, context_generation
 		local bus, path, role, field_epoch = field.bus, field.path, field.role, field.epoch
-		local app, title, native = context.app_id, context.title, context.native_identity
+		local app, native = context.app_id, context.native_identity
 		local function retained()
 			return ports_current() and not stopped and not context_pending and not joining_context
 				and rawequal(joined_field, field) and rawequal(joined_context, context) and context_generation == generation
 				and field.bus == bus and field.path == path and field.role == role and field.epoch == field_epoch and field.generation == generation
-				and context.app_id == app and context.title == title and context.native_identity == native
+				and context.app_id == app and context.native_identity == native
 				and epoch() == field_epoch
 		end
 		local owner = {}
 		function owner.cached()
 			local checked, current = pcall(function()
-				if not retained() or policy(app, title) ~= false or not retained() or verdict() ~= "insecure" then return false end
+				-- The title of now, which the window may have changed since (INVARIANTS 8).
+				if not retained() or policy(app, context.title) ~= false or not retained() or verdict() ~= "insecure" then return false end
 				local observed = snapshot()
 				return retained() and type(observed) == "table" and getmetatable(observed) == nil and observed.bus == bus and observed.path == path
 					and observed.role == role and role ~= 40

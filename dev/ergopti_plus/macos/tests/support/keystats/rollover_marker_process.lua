@@ -10,10 +10,10 @@
 return function()
 	-- Prepared fix regression proposal only. Do not execute before Root ACK and source binding.
 	local root, temporary = assert(arg[3]), assert(arg[2])
-	local driver = root .. "/static/ergopti_plus/macos"
+	local driver = root .. "/apps/ergoptia/src/macos"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-		.. root .. "/static/ergopti_plus/_shared/?.lua;"
-		.. root .. "/static/ergopti_plus/_shared/?/init.lua;" .. package.path
+		.. root .. "/apps/ergoptia/src/_shared/?.lua;"
+		.. root .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
 	local Json = require("core.text.engine.json")
 	local Helpers = require("tests.helpers")
 	local Lfs = require("lfs")

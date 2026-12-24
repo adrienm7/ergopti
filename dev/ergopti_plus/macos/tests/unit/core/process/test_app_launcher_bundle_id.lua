@@ -1,4 +1,4 @@
---- static/ergopti_plus/macos/tests/unit/core/process/test_app_launcher_bundle_id.lua
+--- apps/ergoptia/src/macos/tests/unit/core/process/test_app_launcher_bundle_id.lua
 --- Verifies the distinct Hammerspoon name and bundle-ID launch APIs.
 local helpers = require("tests.helpers")
 

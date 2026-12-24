@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/fixtures/framework_not_executed_fixture.ahk
+﻿; apps/ergoptia/src/windows/tests/fixtures/framework_not_executed_fixture.ahk
 
 ; ==============================================================================
 ; MODULE: Framework Not-Executed Fixture

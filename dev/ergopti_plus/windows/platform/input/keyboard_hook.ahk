@@ -4,7 +4,7 @@
 ; MODULE: KeyboardHook Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the KeyboardHook port contract defined in
-; static/ergopti_plus/_shared/core/ports/KeyboardHook.spec.js. Wraps the unified
+; apps/ergoptia/src/_shared/core/ports/KeyboardHook.spec.js. Wraps the unified
 ; HookDispatcher (platform/input/hook_dispatcher.ahk) behind the five canonical
 ; functions (KHStart, KHStop, KHIsRunning, KHRefreshContext, KHGetContext).
 ;
@@ -28,7 +28,7 @@
 ; layer — AHK's shared InputHook runs in visible ("V") mode and cannot suppress
 ; events selectively per subscriber. Rather than silently swallow an inert
 ; option, KHStart emits a WARNING so the unsupported capability is loud (see the
-; "no silent behavioral fallback" rule, CLAUDE.md 5.4) while keeping the option
+; "no silent behavioral fallback" rule, AGENTS.md: no silent fallbacks) while keeping the option
 ; in the port contract (_shared/core/ports/KeyboardHook.spec.js).
 ; ==============================================================================
 
@@ -77,7 +77,7 @@ KHStart(Opts) {
 			; The shared InputHook runs in visible ("V") mode, so intercept=true
 			; cannot suppress events per-subscriber at this layer. Surface the
 			; unsupported capability loudly instead of silently honoring a flag
-			; that does nothing (CLAUDE.md 5.4 — no silent behavioral fallback).
+			; that does nothing (AGENTS.md: no silent fallbacks — no silent behavioral fallback).
 			if _KH_INTERCEPT
 				try LoggerWarn("KeyboardHook", "intercept=true requested but unsupported — the shared visible InputHook cannot suppress events per-subscriber; the key will still pass through.")
 		}

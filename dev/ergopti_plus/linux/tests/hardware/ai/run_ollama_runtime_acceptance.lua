@@ -12,16 +12,18 @@
 local repository, port = assert(arg[1]), assert(tonumber(arg[2]))
 -- Production acceptance loads the actual adopted checkout sources. Frozen
 -- packet paths are evidence/fixture locations, never an implementation override.
-package.path = repository .. "/static/ergopti_plus/linux/?.lua;"
-	.. repository .. "/static/ergopti_plus/linux/?/init.lua;"
-	.. repository .. "/static/ergopti_plus/_shared/?.lua;"
-	.. repository .. "/static/ergopti_plus/_shared/?/init.lua;" .. package.path
+package.path = repository .. "/apps/ergoptia/src/linux/?.lua;"
+	.. repository .. "/apps/ergoptia/src/linux/?/init.lua;"
+	.. repository .. "/apps/ergoptia/src/_shared/?.lua;"
+	.. repository .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
 local action = "download"
 assert(action == "download" or action == "start", "explicit expected runtime choice")
 local uv = require("luv")
 assert(type(uv.getuid()) == "number" and uv.getuid() > 0, "actual non-root native user identity")
 assert(uv.fs_lstat("/").uid == 0, "actual trusted root inode owner")
 print("NATIVE_IDENTITY uid=" .. tostring(uv.getuid()) .. " root_uid=" .. tostring(uv.fs_lstat("/").uid))
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Logger = require("core.logger.engine.shim")
 for _, level in ipairs({ "error", "warn", "info" }) do
 	local original = Logger[level]

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_channel_selection.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_channel_selection.ahk
 
 ; ==============================================================================
 ; MODULE: Updater Channel Selection Tests

@@ -181,9 +181,12 @@ _HS_LanguageRows() {
 				continue
 			Total := _HS_GatedCount(IsGated and IsCategoryGated(V1Cat), _CountEnabledForCategory(V1Cat))
 			LanguageTotal += Total
+			; The family rule of the neutral categories (HS_FamilyChecked): the gate
+			; alone drew « Autocorrection (0) » checked in a language whose every
+			; section is off, as the English pack after a restore (hotstrings-restore-ticks).
 			Categories.Push(Map(
 				"label",   GetCategoryTitle(V1Cat) . " (" . FmtCount(Total) . ")",
-				"checked", IsCategoryGated(V1Cat) ? true : false,
+				"checked", HS_FamilyChecked(IsCategoryGated(V1Cat), Total),
 				"submenu", SubMenus[V1Cat]))
 		}
 		; The flag is an icon here, as in the language selector: Win32 menus
@@ -196,7 +199,7 @@ _HS_LanguageRows() {
 		Parents := MenuRenderer_TemplateRows("hotstring_language_parent_windows", Map(), Map(
 			"hotstring_language_name", HotstringsLanguageName.Bind(Pack["locale"]),
 			"hotstring_language_count", (*) => FmtCount(LanguageTotal),
-			"hotstring_language_icon", I18nFlagIconPath.Bind(Pack["locale"])),
+			"hotstring_language_icon", I18nFlagMenuIcon.Bind(Pack["locale"])),
 			Map("hotstring_language_children", Items))
 		if Parents is Array
 			for Parent in Parents

@@ -30,25 +30,11 @@
 
 ; ===================================================
 ; ===================================================
-; ======= 1/ Source scan helpers ====================
-; ===================================================
-; ===================================================
-
-_TMRA_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Dispatch-routing assertions ============
+; ======= 1/ Dispatch-routing assertions ============
 ; ===================================================
 ; ===================================================
 
 _TMRA_ActionableRoutesThroughRegister() {
-	Src := _TMRA_ReadSource("tray/adapters/menu.ahk")
 	Seg := _DriverFuncBody("TrayMenuSetMenu")
 	Assert(Seg != "", "TrayMenuSetMenu(Items) must exist in tray/adapters/menu.ahk")
 	Assert(InStr(Seg, "RegisterMenuItem(A_TrayMenu") > 0,
@@ -57,7 +43,6 @@ _TMRA_ActionableRoutesThroughRegister() {
 Test("tray_menu: actionable items routed through RegisterMenuItem (traymenu-setmenu-raw-add-drops-clicks)", _TMRA_ActionableRoutesThroughRegister)
 
 _TMRA_NoRawActionableAdd() {
-	Src := _TMRA_ReadSource("tray/adapters/menu.ahk")
 	Seg := _DriverFuncBody("TrayMenuSetMenu")
 	; The two-argument raw Add bypasses the dispatch retry and is the bug.
 	; Separators keep the zero-argument A_TrayMenu.Add(), which is fine.

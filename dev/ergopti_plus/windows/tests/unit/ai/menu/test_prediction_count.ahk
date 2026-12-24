@@ -15,8 +15,6 @@
 
 _LLMPC_CountRowsUsePluralKeys() {
 	global _LLM_Menu, LLM_MENU_N_OPTIONS
-	Assert(_DriverFuncBody("_LLM_Menu_NRows") != "",
-		"_LLM_Menu_NRows must exist in menu_settings.ahk")
 	One := t("menu.llm.prediction_count_label_one")
 	Other := t("menu.llm.prediction_count_label_other")
 	Assert(One != "menu.llm.prediction_count_label_one" && InStr(One, "%d"),
@@ -43,8 +41,6 @@ Test("llm menu: count rows read the one/other plural keys (llm-count-plural)",
 ; driver, and the top level no longer draws a row of its own for it.
 _LLMPC_CountHeadsGenerationRows() {
 	global _LLM_Menu, LLM_MENU_N_OPTIONS
-	Assert(_DriverFuncBody("_LLM_Menu_GenerationRows") != "",
-		"_LLM_Menu_GenerationRows must exist in menu_settings.ahk")
 	SavedMenu := _LLM_Menu
 	try {
 		_LLM_Menu := SavedMenu.Clone()

@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/UpdatePromptAccessibilityTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdatePromptAccessibilityTests.swift
 //
 // The update panel is the one native window the macOS driver draws itself
 // (the others are AppKit's and Hammerspoon's system dialogs). These tests do

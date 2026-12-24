@@ -30,19 +30,19 @@ body {
 /* ====================================== */
 
 body {
-	background: var(--theme-page-background);
-	color: var(--theme-grey-333);
+	background: var(--scale-page);
+	color: var(--scale-text);
 	font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-	font-size: 14px;
+	font-size: 0.875rem;
 	margin: 0 auto;
-	max-width: 520px;
-	padding: 24px;
+	max-width: 32.5rem;
+	padding: 1.5rem;
 }
 
 h1 {
-	color: var(--theme-label);
-	font-size: 17px;
-	margin: 0 0 16px;
+	color: var(--scale-strong);
+	font-size: 1.0625rem;
+	margin: 0 0 1rem;
 }
 
 /* ================================ */
@@ -52,7 +52,7 @@ h1 {
 /* ================================ */
 
 /* The field group keeps no frame of its own. */
-#rows {
+.rows {
 	border: 0;
 	margin: 0;
 	min-inline-size: 0;
@@ -60,7 +60,7 @@ h1 {
 }
 
 .row {
-	margin: 0 0 11px;
+	margin: 0 0 0.6875rem;
 }
 
 /* The group holds its rows' margins (no collapse through it): the last one
@@ -70,23 +70,23 @@ h1 {
 }
 
 label {
-	color: var(--theme-hue-48484c);
+	color: var(--scale-muted);
 	display: block;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 500;
-	margin-bottom: 4px;
+	margin-bottom: 0.25rem;
 }
 
 input,
 textarea {
-	background: var(--theme-white);
-	border: 1px solid var(--theme-grey-ccc);
-	border-radius: 6px;
-	color: var(--theme-label);
+	background: var(--scale-card);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.375rem;
+	color: var(--scale-strong);
 	font-family: inherit;
-	font-size: 14px;
+	font-size: 0.875rem;
 	outline: none;
-	padding: 7px 10px;
+	padding: 0.4375rem 0.625rem;
 	transition:
 		border-color 0.15s,
 		box-shadow 0.15s;
@@ -95,8 +95,8 @@ textarea {
 
 input:focus,
 textarea:focus {
-	border-color: var(--theme-blue);
-	box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+	border-color: var(--scale-accent);
+	box-shadow: 0 0 0 0.1875rem rgba(var(--scale-blue-series-rgb), 0.15);
 }
 
 /* ===================================== */
@@ -107,9 +107,9 @@ textarea:focus {
 
 .btns {
 	display: flex;
-	gap: 10px;
+	gap: 0.625rem;
 	justify-content: flex-end;
-	margin-top: 20px;
+	margin-top: 1.25rem;
 }
 
 .btns .save {
@@ -122,11 +122,11 @@ textarea:focus {
 
 button {
 	border: none;
-	border-radius: 7px;
+	border-radius: 0.4375rem;
 	cursor: pointer;
-	font-size: 14px;
+	font-size: 0.875rem;
 	font-weight: 500;
-	padding: 8px 22px;
+	padding: 0.5rem 1.375rem;
 	transition: filter 0.1s;
 }
 
@@ -135,11 +135,11 @@ button:hover {
 }
 
 .cancel {
-	background: var(--theme-grey-e0e0e0);
-	color: var(--theme-grey-333);
+	background: var(--scale-head);
+	color: var(--scale-text);
 }
 
 .save {
-	background: var(--theme-accent-fill);
-	color: var(--theme-white);
+	background: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
 }

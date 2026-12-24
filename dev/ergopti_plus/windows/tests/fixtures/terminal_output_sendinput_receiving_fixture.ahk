@@ -68,7 +68,7 @@ _TSIF_SelectedNative(Count, Packets, Size) {
 	_TSIF_Admit()
 	_TSIF.Debt := true
 	_TSIF.NativeCalls += 1
-	Accepted := _LLM_TerminalOutputSendInputNative(Count, Packets, Size)
+	Accepted := _LLM_TerminalOutputPacketNative(Count, Packets, Size)
 	_TSIF_Admit()
 	return Accepted
 }
@@ -97,7 +97,7 @@ _TSIF_Receive(Vector, Expected) {
 	State := _LNTOC_PacketState(Vector)
 	Consumer := TerminalOutputPacketConsumer(901, "none", State.Port, (*) => 0)
 	_TSIF.Consumer := Consumer
-	Consumer.PacketEmitter := LLM_NavEventOwner_TerminalOutputSendInputEmitter(Consumer.Handle, _TSIF_SelectedNative)
+	Consumer.PacketEmitter := LLM_NavEventOwner_TerminalOutputPacketEmitter(Consumer.Handle, _TSIF_SelectedNative)
 	if !Consumer.Service() || !Consumer.Retired
 		throw Error("The real primitive did not settle the full inserted fixture prefix.")
 	Started := DllCall("GetTickCount64", "UInt64")
@@ -139,7 +139,7 @@ try {
 	_TSIF.Thread := _TSIF_WindowIdentity(_TSIF.Hwnd)["thread"]
 	_TSIF.Gui.Show()
 	WinActivate("ahk_id " . _TSIF.Hwnd)
-	if !WinWaitActive("ahk_id " . _TSIF.Hwnd, , 3)
+	if !WinWaitActive("ahk_id " . _TSIF.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000)
 		throw Error("Owned explicit native receiver could not activate.")
 	_TSIF.Editor.Focus()
 	_TSIF_Receive("plain", "a")

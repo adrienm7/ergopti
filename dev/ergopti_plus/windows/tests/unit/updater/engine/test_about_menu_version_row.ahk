@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_about_menu_version_row.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_about_menu_version_row.ahk
 
 ; ==============================================================================
 ; MODULE: About Menu Version Row Tests

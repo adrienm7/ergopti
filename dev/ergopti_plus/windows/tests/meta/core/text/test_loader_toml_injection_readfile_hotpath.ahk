@@ -37,11 +37,6 @@
 ; ==================================================
 ; ==================================================
 
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_LTI_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
 ; Returns the full function body — from its declaration to the first closing
 ; brace at column 0. Returns "" when the declaration is absent.
@@ -66,7 +61,6 @@ _LTI_FuncBody(Src, FuncDef) {
 ; ==================================================
 
 _LTI_WriteTapHoldTomlIsAtomic() {
-	Src := _LTI_ReadSource("writer.ahk")
 	Seg := _DriverFuncBody("_TH_WriteTapHoldToml")
 	Assert(Seg != "", "_TH_WriteTapHoldToml declaration must exist in tap_hold_writer.ahk")
 	Assert(InStr(Seg, "FileDelete(Path)") == 0,
@@ -79,7 +73,6 @@ _LTI_WriteTapHoldTomlIsAtomic() {
 Test("tap_hold_writer: _TH_WriteTapHoldToml uses durable atomic replacement (loader-toml-injection-readfile-hotpath)", _LTI_WriteTapHoldTomlIsAtomic)
 
 _LTI_WriteTapHoldDisabledIsAtomic() {
-	Src := _LTI_ReadSource("writer.ahk")
 	Seg := _DriverFuncBody("_TH_WriteTapHoldDisabled")
 	CommitSeg := _DriverFuncBody("_TH_CommitTapHoldMutation")
 	Assert(Seg != "", "_TH_WriteTapHoldDisabled declaration must exist in tap_hold_writer.ahk")

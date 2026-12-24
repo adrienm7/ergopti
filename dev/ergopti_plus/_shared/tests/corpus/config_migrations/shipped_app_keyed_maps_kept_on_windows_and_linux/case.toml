@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_app_keyed_maps_kept_on_windows_and_linux/case.toml
+
+[case]
+description = "v29 rebuilds the application-keyed maps on macOS only: Windows quoted these keys and Linux wrote each map as one value, so their files only take the new stamp."
+drivers = ["ahk", "linux"]
+outcome = "migrated"
+from_version = 28
+to_version = 31

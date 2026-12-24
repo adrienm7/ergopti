@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 if arg and arg[0] and arg[0]:match("test_rollover_marker_recovery%.lua$") then
-	local driver = assert(arg[3]) .. "/static/ergopti_plus/macos"
+	local driver = assert(arg[3]) .. "/apps/ergoptia/src/macos"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. package.path
 	require("tests.support.keystats.rollover_marker_process")(); return
 end
@@ -23,7 +23,7 @@ local function verify(case, strategy, cache)
 import subprocess,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-controller=root/"static/ergopti_plus/macos/tests/support/keystats/rollover_marker_campaign.py"
+controller=root/"apps/ergoptia/src/macos/tests/support/keystats/rollover_marker_campaign.py"
 with tempfile.TemporaryDirectory(prefix="ergopti-rollover-marker-") as temporary:
     subprocess.run([sys.executable,str(controller),"--root",str(root),"--lua",sys.argv[2],
         "--fixture",sys.argv[3],"--case",sys.argv[4],"--strategy",sys.argv[5],"--cache",sys.argv[6],
@@ -33,7 +33,7 @@ print("PASS: rollover marker "+sys.argv[4]+" "+sys.argv[5]+" "+sys.argv[6])
 ]]
 	local executable = os.getenv("LUA") or arg[-1]
 	helpers.assert_true(type(executable) == "string" and executable ~= "")
-	local command = "python3 -c " .. quote(python) .. " " .. quote(helpers.driver_root() .. "../../..")
+	local command = "python3 -c " .. quote(python) .. " " .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP)
 		.. " " .. quote(executable) .. " " .. quote(source) .. " " .. quote(case)
 		.. " " .. quote(strategy) .. " " .. quote(cache) .. " 2>&1"
 	local pipe = assert(io.popen(command, "r")); local output = assert(pipe:read("*a"))

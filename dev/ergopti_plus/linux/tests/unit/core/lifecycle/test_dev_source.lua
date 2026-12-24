@@ -14,7 +14,7 @@ local DevSource = helpers.load_module("core.lifecycle.engine.dev_source")
 local Restarter = helpers.load_module("updater.engine.restarter")
 
 local ROOT = "/home/dev/ergopti"
-local DRIVER = ROOT .. "/static/ergopti_plus/linux"
+local DRIVER = ROOT .. "/apps/ergoptia/src/linux"
 local SESSION_CGROUP = "0::/user.slice/user-1000.slice/session-2.scope\n"
 
 --- An environment reader answering one value for the developer variable.
@@ -47,7 +47,7 @@ helpers.describe("Linux developer source mode", function()
 	end)
 
 	helpers.it("watches the driver and the shared Lua of the clone", function()
-		helpers.assert_eq(DevSource.source_dirs(ROOT), { DRIVER, ROOT .. "/static/ergopti_plus/_shared" })
+		helpers.assert_eq(DevSource.source_dirs(ROOT), { DRIVER, ROOT .. "/apps/ergoptia/src/_shared" })
 	end)
 
 	helpers.it("(linux-dev-mode-reload) relays the developer launcher on a Reload", function()
@@ -76,7 +76,7 @@ helpers.describe("Linux developer source mode", function()
 	end)
 
 	helpers.it("names a launcher that exists in this repository", function()
-		local clone = helpers.driver_root():gsub("/static/ergopti_plus/linux$", "")
+		local clone = helpers.driver_root():gsub("/apps/ergoptia/src/linux$", "")
 		local launcher = DevSource.restart_context(clone).wrapper
 		local handle = io.open(launcher, "r")
 		helpers.assert_true(handle ~= nil, "missing developer launcher " .. launcher)

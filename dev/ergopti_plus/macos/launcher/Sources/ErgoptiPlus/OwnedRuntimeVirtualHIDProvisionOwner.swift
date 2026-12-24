@@ -26,7 +26,11 @@ enum OwnedRuntimeVirtualHIDProvisionOwner {
 		}
 		let observed = try OwnedRuntimeCoreLaunchctl.run(arguments: ["print", target]).status
 		if adoptExisting && observed == 0 { OwnedRuntimeInstallTrail.note("vhid-already-loaded"); return }
-		guard observed == unknownService else { throw OwnedRuntimeInstallFailure.traced(.destination) }
+		guard observed == unknownService else {
+			// launchctl's own status names why: 0 is a job already loaded (field report 2026-12-16).
+			OwnedRuntimeInstallTrail.note("vhid-print-status-" + String(observed))
+			throw OwnedRuntimeInstallFailure.traced(.destination)
+		}
 		let custody = try OwnedRuntimeCorePlistCustody.createProductionVirtualHID(owner: core, bytes: try jobBytes(), adoptExisting: adoptExisting)
 		try custody.prepare()
 		let bootstrap = try OwnedRuntimeCoreLaunchctl.run(arguments: ["bootstrap", "system", plistPath])

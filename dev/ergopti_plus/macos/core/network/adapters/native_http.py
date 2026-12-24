@@ -31,7 +31,7 @@ WORKER_FLAG = "--managed-http-worker"
 
 
 # BEGIN GENERATED NATIVE HTTP FAILURE STAGES
-# Generated from static/ergopti_plus/_shared/core/network/data/native_http_failure_stages.json; do not edit this span.
+# Generated from apps/ergoptia/src/_shared/core/network/data/native_http_failure_stages.json; do not edit this span.
 FAILURE_STAGES = {
     "native_policy_load": frozenset(["unavailable"]),
     "native_selection_bound": frozenset(["unavailable"]),
@@ -132,10 +132,10 @@ def _developer_launcher(root):
     """
     names = _dev_source_names(root)
     clone = os.environ.get(names["environment"])
-    if not clone or str(root) != clone + "/static/ergopti_plus/macos":
+    if not clone or str(root) != clone + "/apps/ergoptia/src/macos":
         raise NativeHTTPError("unavailable")
     launcher = os.environ.get("ERGOPTI_LAUNCHER_EXECUTABLE") or ""
-    suffix = "/Contents/MacOS/ErgoptiPlus"
+    suffix = "/Contents/MacOS/Ergoptia"
     if not launcher.endswith(suffix) or not launcher[: -len(suffix)].endswith(".app"):
         raise NativeHTTPError("unavailable")
     try:
@@ -150,9 +150,9 @@ def _developer_launcher(root):
 
 def _resolve_worker():
     root = Path(__file__).absolute().parents[3]
-    suffix = "/Contents/Resources/static/ergopti_plus/macos"
+    suffix = "/Contents/Resources/apps/ergoptia/src/macos"
     if str(root).endswith(suffix):
-        expected = str(root)[: -len(suffix)] + "/Contents/MacOS/ErgoptiPlus"
+        expected = str(root)[: -len(suffix)] + "/Contents/MacOS/Ergoptia"
     else:
         expected = _developer_launcher(root)
     if os.environ.get("ERGOPTI_LAUNCHER_EXECUTABLE") != expected:

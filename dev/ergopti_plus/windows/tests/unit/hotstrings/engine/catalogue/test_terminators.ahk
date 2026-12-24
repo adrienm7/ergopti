@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/catalogue/test_terminators.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/catalogue/test_terminators.ahk
 
 ; ==============================================================================
 ; MODULE: Terminators Catalogue Tests
@@ -524,7 +524,7 @@ _MKTB_ChildSource() {
 		AssertTrue(Owner != "", "the real round-trip dependency requires its unique owner: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
 	}
-	NativeSend := _DriverFuncBody("_LLM_TerminalOutputSendInputNative")
+	NativeSend := _DriverFuncBody("_LLM_TerminalOutputPacketNative")
 	AssertTrue(NativeSend != "", "the native serializer consumer must remain the actual primitive")
 	Code .= NativeSend . "`n"
 	; Keep the exact current boot seam, including a future publication call,
@@ -598,7 +598,7 @@ _MKTB_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-user32-sendinput", Mode, _SharedDir, _DriverDir, Directory], _MKTB_Complete.Bind(State))
 		AssertTrue(Handle.start(), "the exact round-trip child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 30000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

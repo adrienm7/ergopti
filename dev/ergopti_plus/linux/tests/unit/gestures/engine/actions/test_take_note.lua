@@ -19,7 +19,7 @@ local Files = require("core.fs.adapters.file_system")
 local function fixture(body, handler)
 	local folder = os.tmpname()
 	os.remove(folder)
-	assert(Shell.run("mkdir -p -- " .. Shell.quote(folder)))
+	assert(Shell.run(helpers.program("mkdir") .. " -p -- " .. Shell.quote(folder)))
 	local saved_data, saved_notifier = Paths.data, package.loaded["platform.focus.application_notifier"]
 	local launches, notices = {}, {}
 	Paths.data = function(rel) helpers.assert_eq(rel, "notes"); return folder end
@@ -27,10 +27,10 @@ local function fixture(body, handler)
 		send = function(text) notices[#notices + 1] = text; return true end,
 	}
 	Shell._set_runner(function(command)
-		if command == "xdg-mime query default text/plain" then
+		if command == helpers.program("xdg-mime") .. " query default text/plain" then
 			return { ok = true, output = handler or "" }
 		end
-		if command:match("^mkdir ") then return true end
+		if command:match("^" .. helpers.program("mkdir") .. " ") then return true end
 		error("Unexpected shell command: " .. command)
 	end)
 	local path = folder .. "/Notes_" .. os.date("%d_%m_%Y") .. ".txt"
@@ -39,7 +39,7 @@ local function fixture(body, handler)
 	Shell._reset_runner()
 	Paths.data, package.loaded["platform.focus.application_notifier"] = saved_data, saved_notifier
 	os.remove(path)
-	assert(Shell.run("rmdir -- " .. Shell.quote(folder)))
+	assert(Shell.run(helpers.program("rmdir") .. " -- " .. Shell.quote(folder)))
 	if not ok then error(err, 0) end
 end
 
@@ -54,7 +54,7 @@ helpers.describe("Linux daily notes (linux-take-note)", function()
 			helpers.assert_true(Files.append(path, "Private note\n"))
 			helpers.assert_true(handler({ run_background = launch }))
 			helpers.assert_eq(Files.read(path), "Private note\n")
-			local editor = "gtk-launch -- " .. Shell.quote("org.gnome.TextEditor.desktop") .. " " .. Shell.quote(path)
+			local editor = "/usr/bin/gtk-launch -- " .. Shell.quote("org.gnome.TextEditor.desktop") .. " " .. Shell.quote(path)
 			helpers.assert_eq(launches, { editor, editor })
 		end, "org.gnome.TextEditor.desktop\n")
 	end)
@@ -67,8 +67,8 @@ helpers.describe("Linux daily notes (linux-take-note)", function()
 			helpers.assert_true(require("shortcuts.engine.take_note").open(launch))
 			helpers.assert_eq(Files.read(path), "")
 			helpers.assert_eq(#launches, 1)
-			helpers.assert_eq(launches[1]:match("^xdg%-open ") or launches[1]:match("^gio open "), nil)
-			helpers.assert_eq(launches[1], "gtk-launch -- " .. Shell.quote("mousepad.desktop") .. " " .. Shell.quote(path))
+			helpers.assert_eq(launches[1]:match("^/usr/bin/xdg%-open ") or launches[1]:match("^gio open "), nil)
+			helpers.assert_eq(launches[1], "/usr/bin/gtk-launch -- " .. Shell.quote("mousepad.desktop") .. " " .. Shell.quote(path))
 		end, "  mousepad.desktop  \n")
 	end)
 

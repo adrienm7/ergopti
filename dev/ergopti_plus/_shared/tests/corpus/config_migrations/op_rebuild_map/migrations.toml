@@ -1,0 +1,18 @@
+# _shared/tests/corpus/config_migrations/op_rebuild_map/migrations.toml
+
+[registry]
+current_version = 2
+unstamped_version = 1
+
+[steps.v1_to_v2]
+from = 1
+to = 2
+drivers = ["ahk", "hs", "linux"]
+reason = "Corpus: application-keyed maps split into nested tables are rebuilt."
+ops = [
+	{ op = "rebuild_map", section = "hotstrings", key = "typed_languages_apps" },
+	{ op = "rebuild_map", section = "layout", key = "game_keys_apps" },
+	{ op = "rebuild_map", section = "layout", key = "game_chat_keys" },
+	{ op = "rebuild_map", section = "layout", key = "game_chat_vision" },
+	{ op = "rebuild_map", section = "never", key = "written" },
+]

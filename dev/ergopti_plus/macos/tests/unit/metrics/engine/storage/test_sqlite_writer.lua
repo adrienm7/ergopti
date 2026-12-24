@@ -473,10 +473,11 @@ helpers.describe("sqlite_writer — build_inserts", function()
 		local base_entry = { type = "shortcut", timestamp = "2024-01-01 12:00:00.000", app = "A", key = "x" }
 		local s1 = sw.build_inserts(base_entry)
 		local s2 = sw.build_inserts(base_entry)
-		-- The event id is embedded as a bare integer in the VALUES list.
+		-- The event id is embedded as a bare integer in the VALUES list, before
+		-- the instant in UTC: far enough east, that instant is still in 2023.
 		-- Extract the id from each statement and verify s2's id = s1's id + 1.
-		local id1 = tonumber(s1[1]:match(", (%d+), '2024"))
-		local id2 = tonumber(s2[1]:match(", (%d+), '2024"))
+		local id1 = tonumber(s1[1]:match(", (%d+), '%d%d%d%d%-"))
+		local id2 = tonumber(s2[1]:match(", (%d+), '%d%d%d%d%-"))
 		helpers.assert_true(id1 ~= nil, "id1 must be parseable")
 		helpers.assert_true(id2 ~= nil, "id2 must be parseable")
 		helpers.assert_eq(id2, id1 + 1)

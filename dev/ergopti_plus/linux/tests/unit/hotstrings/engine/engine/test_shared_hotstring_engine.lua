@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/hotstrings/engine/engine/test_shared_hotstring_engine.lua
+--- apps/ergoptia/src/linux/tests/unit/hotstrings/engine/engine/test_shared_hotstring_engine.lua
 
 --- ==============================================================================
 --- MODULE: Shared Hotstring Engine — Unit Tests (Linux)

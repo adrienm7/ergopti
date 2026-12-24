@@ -1039,6 +1039,48 @@ CB_Read() {
 	}
 }
 
+; Whether the clipboard carries one of the formats that keep a payload out of
+; the clipboard history (CB_TRANSIENT_FORMAT_NAMES), as password managers mark
+; what they copy. No lock is needed: the check reads the format list alone.
+; @returns {Boolean}
+_CB_IsConcealed() {
+	global CB_TRANSIENT_FORMAT_NAMES
+	for Name in CB_TRANSIENT_FORMAT_NAMES {
+		MarkerFormat := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
+		if !MarkerFormat
+			throw OSError(A_LastError, A_ThisFunc, Name)
+		if DllCall("User32\IsClipboardFormatAvailable", "UInt", MarkerFormat, "Int")
+			return true
+	}
+	return false
+}
+
+; Reads the clipboard to show it to the user, never a password manager's. The
+; formats are checked before the text, so a secret is never read, and again
+; after it, since another application may have copied in between.
+; @param {VarRef} Reason Receives "", "empty", "concealed" or "unreadable".
+; @returns {String} The text, empty with its reason when there is none to show.
+CB_ReadForDisplay(&Reason := "") {
+	Reason := ""
+	try {
+		if _CB_IsConcealed() {
+			Reason := "concealed"
+			return ""
+		}
+		Text := A_Clipboard
+		if _CB_IsConcealed() {
+			Reason := "concealed"
+			return ""
+		}
+	} catch {
+		Reason := "unreadable"
+		return ""
+	}
+	if Text == ""
+		Reason := "empty"
+	return Text
+}
+
 ; Writes Text to the clipboard, replacing any previous content.
 ; @param Text {String} The text to place on the clipboard.
 ; @return {Boolean} True on success, false on error.
@@ -1514,6 +1556,43 @@ CB_OpenClipboardWithin(Hwnd, OnRefused := 0) {
 		if TickElapsed(Started) >= CB_NATIVE_OPEN_TIMEOUT_MS
 			return false
 		Sleep(CB_NATIVE_OPEN_RETRY_MS)
+	}
+}
+
+; Whether a named clipboard format holds a UTF-16 text, such as a field an
+; application writes in its own format beside the text. The format may hold
+; binary data: each run between two zero characters is searched.
+; @param {String} Name The registered format name.
+; @param {String} Needle
+; @returns {Boolean} False too when the format is absent or cannot be read.
+CB_FormatContains(Name, Needle) {
+	PreviousCritical := Critical("On")
+	Opened := false, Handle := 0, Pointer := 0
+	try {
+		FormatId := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
+		if !FormatId || !DllCall("User32\IsClipboardFormatAvailable", "UInt", FormatId, "Int")
+			return false
+		Opened := CB_OpenClipboardWithin(A_ScriptHwnd)
+		if !Opened
+			return false
+		Handle := DllCall("User32\GetClipboardData", "UInt", FormatId, "Ptr")
+		Pointer := Handle ? DllCall("Kernel32\GlobalLock", "Ptr", Handle, "Ptr") : 0
+		if !Pointer
+			return false
+		Units := DllCall("Kernel32\GlobalSize", "Ptr", Handle, "UPtr") // 2, At := 0
+		while At < Units {
+			Piece := StrGet(Pointer + 2 * At, Units - At, "UTF-16")
+			if InStr(Piece, Needle, true)
+				return true
+			At += StrLen(Piece) + 1
+		}
+		return false
+	} finally {
+		if Pointer
+			DllCall("Kernel32\GlobalUnlock", "Ptr", Handle)
+		if Opened
+			DllCall("User32\CloseClipboard")
+		Critical(PreviousCritical)
 	}
 }
 

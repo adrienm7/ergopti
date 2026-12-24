@@ -23,7 +23,7 @@ local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 local HOME = "/home/jdoe"
 local LOGS_DIR = "/var/tmp/ergopti_report_logs"
 local NAME = "ergopti-diagnostics-linux-2026-09-24T10_00_00Z.md"
-local REPORT = "# ErgoptiPlus diagnostics\n\nconfig_dir: /home/jdoe/.config/" .. FOLDER .. " (jdoe)\n"
+local REPORT = "# Ergoptia diagnostics\n\nconfig_dir: /home/jdoe/.config/" .. FOLDER .. " (jdoe)\n"
 
 --- Reads a shared JSON document.
 --- @param rel string Path under _shared/.
@@ -39,7 +39,8 @@ end
 --- @return table
 local function documents()
 	local schema = shared_json("diagnostics/data/schema.json")
-	schema.export_strings = shared_json("core/i18n/data/locales/en.json")
+	-- The host fills the product names when it loads the export strings (snapshot.load_config).
+	schema.export_strings = require("core.i18n.engine.product_names").fill_catalogue(shared_json("core/i18n/data/locales/en.json"))
 	return {
 		schema     = schema,
 		templates  = shared_json("diagnostics/data/issue_templates.json"),
@@ -196,7 +197,7 @@ helpers.describe("healthcheck page actions (linux)", function()
 		local prefilled = query_value(url, "diagnostics")
 		local note = documents().schema.export_strings[documents().schema.share_policy.truncated_note_key]
 		local ending = documents().templates.truncation_marker .. "\n\n" .. note
-		helpers.assert_true(prefilled ~= nil and prefilled:find("# ErgoptiPlus diagnostics", 1, true) == 1, "the compact report prefills the form")
+		helpers.assert_true(prefilled ~= nil and prefilled:find("# Ergoptia diagnostics", 1, true) == 1, "the compact report prefills the form")
 		helpers.assert_eq(prefilled:sub(-#ending), ending, "a cut report ends with the marker and the note saying where the complete report is")
 		helpers.assert_true(not prefilled:find("```json", 1, true), "the JSON block stays out of the URL")
 		helpers.assert_eq(calls.save[1].text, calls.copy[1], "the saved attachment preserves the whole report")
@@ -370,7 +371,7 @@ helpers.describe("healthcheck debug menu reports (linux)", function()
 			.. " field_network=pass field_composer=fail"
 		local ok, result = pcall(function()
 			local outcome
-			Report.report_field_run(line, "Field report\nSaved in: " .. HOME .. "/.cache/ergopti/field-run", overrides,
+			Report.report_field_run(line, "Field report\nSaved in: " .. HOME .. "/.cache/" .. FOLDER .. "/field-run", overrides,
 				function(value) outcome = value end)
 			local refused = pcall(Report.report_field_run, "Saved in " .. HOME, "x", overrides, function() end)
 			return { outcome = outcome, refused = not refused }
@@ -716,7 +717,7 @@ local function with_native_opener(script, controls, body)
 	local ok, detail = xpcall(function() body(state) end, debug.traceback)
 	local cleaned, cleanup_err = pcall(function()
 		if state.operation then state.operation.cancel() end
-		local deadline = uv.hrtime() + 2000000000
+		local deadline = uv.hrtime() + 60e9
 		repeat uv.run("nowait"); uv.sleep(1) until Desktop.shutdown() == true or uv.hrtime() >= deadline
 		assert(Desktop.shutdown() == true, "private opener still owns physical cleanup debt")
 		Desktop._set_deps_for_test(nil)
@@ -820,7 +821,7 @@ end)
 helpers.describe("redaction context carries the configuration directory (config-dir-masking)", function()
 	helpers.it("a hotstring pack name under the configuration directory never reaches a report (config-dir-masking)", function()
 		local Report = helpers.load_module("diagnostics.ui.healthcheck.report")
-		local dir = HOME .. "/.config/ergopti"
+		local dir = HOME .. "/.config/" .. FOLDER
 		local overrides = recording({})
 		overrides.identity = function() return { home = HOME, user = "jdoe", config_dir = dir } end
 		local context = Report.redaction_context(overrides)

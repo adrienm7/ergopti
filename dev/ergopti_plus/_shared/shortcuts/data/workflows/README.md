@@ -65,6 +65,27 @@ Windows, `ergopti` on Linux):
 - Text conditions compare literally (equals, contains, starts with, empty):
   never a regular expression, whose dialects differ between the drivers.
 
+## Menu commands and actions
+
+A `menu_command` step runs one tray row, as the `menu_command` action does
+(`_shared/shortcuts/data/actions/README.md`): `item` names the row by its
+reference in `menu_manifest.json` (`<menu_key>/<row>`), `switch` turns a
+check, toggle or feature row `on`, `off` or `toggle`, and `value` picks one
+value of a choice row; a step carries `switch` or `value`, never both
+(`bad_menu_item`). The file check is syntax only, like `run_action`; the
+driver resolves the row against its manifest when the step runs and runs it
+through the tray row's own handler. A row it refuses (unknown, hidden, greyed,
+drawn once per entry) is notified with its reason and stops the run with
+`menu_item_refused`. The editor lists the published tray's rows by menu path.
+
+`run_action` takes a parameterless action only. A parameterised action has a
+step of its own where one exists (`send_text` is `type_text`, `send_key` and
+`send_shortcut` are `send_keys`, `run_command` is `shell`, `open_url`,
+`open_app` and `open_path` are `open`, `menu_command` is `menu_command`);
+`run_program`, `run_workflow`, `run_apple_shortcut`, `search_web`,
+`wrap_selection` and the AI actions taking a prompt, a vision provider or a
+language have none yet.
+
 ## Running
 
 A run asks the driver for one effect at a time, each with `deadline_ms` from
@@ -75,7 +96,7 @@ which the driver's notice names. A workflow never runs twice at a time;
 Escape and the emergency stop abort every run at once.
 
 Steps marked `service` run on the per-OS screen vision service
-([design](../../../../../../docs/design/screen-vision.md)) through
+([design](../../../../../docs/design/screen-vision.md)) through
 `_shared/shortcuts/engine/workflows/screen.lua`: a target is looked for in the
 front window, an image target is the workflow's embedded PNG, a text target is
 the shared fuzzy match of the OCR words, and `wait_for` polls every
@@ -87,7 +108,8 @@ driver without the service stops such a step with `screen_service_missing`.
 
 ### Security notes
 
-- A shell step runs `/bin/sh -l -c` (macOS, Linux) or `cmd.exe /d /s /c`
+- A shell step runs `/bin/sh -c` (macOS, Linux; never a login shell, so no
+  profile or alias applies) or `cmd.exe /d /s /c`
   (Windows) with the user's rights, exactly like a `run_command` binding.
 - Its command never takes placeholders: OCR or clipboard text would otherwise
   become shell syntax. The variables reach it as environment variables.

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_version_label_vectors.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_version_label_vectors.ahk
 
 ; ==============================================================================
 ; MODULE: About Version Row Vectors

@@ -1139,7 +1139,7 @@ final class LoggerDatagramWorker: LoggerDatagramServing {
 	// Not .utility: that class is throttled under I/O contention, and the Lua
 	// transport counts every unanswered second against its stall budget.
 	private let queue = DispatchQueue(
-		label: "com.ergoptiplus.logger-datagram",
+		label: "fr.ergopti.logger-datagram",
 		qos: .userInitiated
 	)
 	private var readSource: DispatchSourceRead?

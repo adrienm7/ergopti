@@ -38,6 +38,17 @@
 
 local M = {}
 
+-- The tray's status item and the root menu AppKit opens under it, in points.
+local STATUS_ITEM_X, STATUS_ITEM_W = 1500, 28
+-- AppKit's menu columns around a row's image (canvas_badge MENU_COLUMNS).
+local MENU_LEFT, MENU_TRAILING, MENU_SUBMENU_ARROW = 22, 22, 3
+local E2E_PROCESS_ID = 4242
+-- Longer than the pill's read delay, shorter than its first close poll.
+local MENU_OPEN_SEC = 0.3
+
+-- The hs stub the menu bar item belongs to, set when the world installs it.
+local _menu_hs = nil
+
 
 
 
@@ -102,84 +113,14 @@ end
 
 
 
--- ===================================
--- ===================================
--- ======= 2/ Virtual clock ==========
--- ===================================
--- ===================================
+-- ===============================
+-- ===============================
+-- ======= 2/ The run loop =======
+-- ===============================
+-- ===============================
 
---- Installs hs.timer over one virtual clock.
---- @param hs table The hs stub.
-local function install_timers(hs)
-	-- Starts at the real time, so two boots of one scenario never share a
-	-- timestamp-derived name (backups are named after absoluteTime).
-	local epoch = os.time()
-	local clock_ns = epoch * 1000000000
-	local timers = {}
-	local sequence = 0
-	local function new_timer(interval, fn, repeats)
-		sequence = sequence + 1
-		local timer = { interval = interval or 0, fn = fn, repeats = repeats, active = false, seq = sequence }
-		function timer:start(delay)
-			if delay ~= nil then self.interval = delay end
-			self.active = true
-			self.due = clock_ns + math.floor((self.interval or 0) * 1e9)
-			return self
-		end
-		function timer:stop() self.active = false; return self end
-		function timer:running() return self.active end
-		timer.isRunning = timer.running
-		function timer:nextTrigger() return self.active and (self.due - clock_ns) / 1e9 or nil end
-		function timer:setNextTrigger(seconds)
-			self.active = true
-			self.due = clock_ns + math.floor(seconds * 1e9)
-			return self
-		end
-		function timer:setDelay(delay) self.interval = delay; return self end
-		function timer:fire() if self.fn then self.fn(self) end return self end
-		timers[#timers + 1] = timer
-		return timer
-	end
-	hs.timer.new = function(interval, fn) return new_timer(interval, fn, true) end
-	hs.timer.doAfter = function(delay, fn) return new_timer(delay, fn, false):start() end
-	hs.timer.doEvery = function(interval, fn) return new_timer(interval, fn, true):start() end
-	hs.timer.delayed = { new = function(delay, fn) return new_timer(delay, fn, false) end }
-	hs.timer.secondsSinceEpoch = function() return clock_ns / 1e9 end
-	hs.timer.absoluteTime = function() return clock_ns end
-	hs.timer.usleep = function(microseconds) clock_ns = clock_ns + math.floor(microseconds * 1000) end
-
-	--- Fires every due timer in order until `horizon_sec` of virtual time passed.
-	--- @param horizon_sec number Virtual seconds to run.
-	--- @param max_fires number Safety bound on callbacks.
-	--- @param after_each function|nil Called after every callback.
-	--- @return integer fired
-	function M.run(horizon_sec, max_fires, after_each)
-		local stop_at = clock_ns + math.floor(horizon_sec * 1e9)
-		local fired = 0
-		while fired < max_fires do
-			local best = nil
-			for _, timer in ipairs(timers) do
-				if timer.active and timer.due <= stop_at and (best == nil or timer.due < best.due
-					or (timer.due == best.due and timer.seq < best.seq)) then
-					best = timer
-				end
-			end
-			if not best then break end
-			if best.due > clock_ns then clock_ns = best.due end
-			if best.repeats then
-				best.due = clock_ns + math.max(1, math.floor((best.interval or 0) * 1e9))
-			else
-				best.active = false
-			end
-			fired = fired + 1
-			local ok, err = xpcall(function() best.fn(best) end, debug.traceback)
-			if not ok then record("TIMER_RAISED", err) end
-			if after_each then after_each() end
-		end
-		if clock_ns < stop_at then clock_ns = stop_at end
-		return fired
-	end
-end
+-- tests/e2e/boot/run_loop.lua gives this module its virtual clock (M.run) and
+-- lists the started event taps.
 
 
 
@@ -365,6 +306,10 @@ local HELPER_ROLE_ANSWERS = {
 	["--register-remap-guardian"] = "ready\n",
 	["--remap-guardian-status"] = "ready\n",
 	["--open-remap-guardian-settings"] = "not_required\n",
+	-- PrivacyAccessWorker prints granted, denied or unknown for a status or a
+	-- request (launcher/Tests/ErgoptiPlusTests/PermissionAssistantNativeTests.swift);
+	-- the E2E Mac has granted every privacy service it reads.
+	["--privacy-access"] = "granted\n",
 }
 
 -- Keyboard layouts a machine can select, under the two names macOS gives one
@@ -734,23 +679,25 @@ end
 -- ============================================
 
 --- Builds the environment the Swift launcher exports to the embedded runtime.
---- @param app_root string Directory holding ErgoptiPlus.app.
+--- @param app_root string Directory holding Ergoptia.app.
 --- @param home string The private HOME.
 --- @return table env
 function M.launcher_environment(app_root, home)
-	local bundle = app_root .. "/ErgoptiPlus.app"
+	local stem = require("core.text.engine.repo_paths").products["app.file_stem"]
+	local bundle = app_root .. "/" .. stem .. ".app"
 	local AppDirs = require("core.fs.engine.app_dirs")
 	local logs = home .. "/" .. AppDirs.macos.relative
 	return {
 		ERGOPTI_KEYBOARD_GEOMETRY_V1 = require("tests.support.layouts.keyboard_geometry").launcher_value(),
 		ERGOPTI_LAUNCHER_PID = "4242",
-		ERGOPTI_LAUNCHER_BUNDLE_ID = "com.ergoptiplus.app",
+		ERGOPTI_LAUNCHER_BUNDLE_ID = "fr.ergopti.ergoptia",
 		ERGOPTI_LOG_PORT = "49321",
 		ERGOPTI_LOG_TOKEN = string.rep("e2e-token-", 5),
+		ERGOPTI_UPDATE_CONSENT_TOKEN = string.rep("0123456789abcdef", 4),
 		ERGOPTI_LAUNCHER_VERSION = "0.0.0-e2e",
-		ERGOPTI_CONFIG_DIR = bundle .. "/Contents/Resources/static/ergopti_plus/macos",
+		ERGOPTI_CONFIG_DIR = bundle .. "/Contents/Resources/apps/ergoptia/src/macos",
 		ERGOPTI_PATHS_FILE = home .. "/" .. AppDirs.config.macos_paths_file,
-		ERGOPTI_LAUNCHER_EXECUTABLE = bundle .. "/Contents/MacOS/ErgoptiPlus",
+		ERGOPTI_LAUNCHER_EXECUTABLE = bundle .. "/Contents/MacOS/" .. stem,
 		ERGOPTI_REMAP_GUARDIAN_STATUS = "ready",
 		ERGOPTI_LAUNCHER_DEVICE = "16777233",
 		ERGOPTI_LAUNCHER_INODE = "424242",
@@ -947,14 +894,34 @@ local function install_natives(hs, env, arch, machine_root)
 	-- (a Mac running the suite) has no -e.
 	local RESOLVE = 'p=$1; if [ -d "$p" ]; then (cd -P -- "$p" && pwd -P); elif [ -e "$p" ]; then '
 		.. 'd=$(cd -P -- "$(dirname -- "$p")" && pwd -P) && printf \'%s/%s\\n\' "${d%/}" "$(basename -- "$p")"; fi'
+	-- A boot resolves some 1,500 paths: with luv each is one system call, as it is
+	-- natively, instead of a shell that hides the boot's own time.
+	local has_luv, luv = pcall(require, "luv")
+	local function resolve_in_process(path)
+		local entry = luv.fs_stat(path)
+		if not entry then return nil end
+		if entry.type == "directory" then return (luv.fs_realpath(path)) end
+		local parent, name = path:match("^(.*)/([^/]+)$")
+		local directory = luv.fs_realpath(parent == nil and "." or parent == "" and "/" or parent)
+		return directory and directory:gsub("/$", "") .. "/" .. (name or path)
+	end
 	hs.fs.pathToAbsolute = function(path)
 		if type(path) ~= "string" or path == "" then return nil end
 		if path:sub(1, 1) == "~" then path = env.HOME .. path:sub(2) end
+		if has_luv then return resolve_in_process(path) end
 		local resolver = io.popen("sh -c " .. sh_quote(RESOLVE) .. " sh " .. sh_quote(path) .. " 2>/dev/null")
 		local resolved = resolver:read("*l")
 		resolver:close()
 		if type(resolved) ~= "string" or resolved == "" then return nil end
 		return resolved
+	end
+
+	-- Unique across processes, as a machine's are: the driver remembers the lease
+	-- tokens of earlier boots and refuses one it has seen.
+	local boot_time, issued = os.time() % 0x100000000, 0
+	hs.host.uuid = function()
+		issued = issued + 1
+		return string.format("%08x-0000-4000-8000-%012x", boot_time, issued)
 	end
 
 	-- The machine's selected input source, under its localised name.
@@ -1123,10 +1090,67 @@ local function install_natives(hs, env, arch, machine_root)
 
 	-- The menu bar item keeps the menu it is given, so a scenario can click a
 	-- row the way the user does (M.menu_items, M.click).
+	-- The status item has a frame, and a menu read through M.menu_items stays
+	-- open as an AppKit popup window for MENU_OPEN_SEC of virtual time: the
+	-- tray's header pill measures that window (tray/adapters/menu_window.lua)
+	-- the way it does on a real Mac, then sees it close.
+	_menu_hs = hs
 	hs.menubar.new = function()
 		local item = handle({})
 		item.setMenu = function(self, menu) M.menubar_menu = menu; return self end
+		item.frame = function() return { x = STATUS_ITEM_X, y = 0, w = STATUS_ITEM_W, h = 24 } end
 		return item
+	end
+	-- Each image a canvas renders keeps the canvas width, so the open menu
+	-- can be as wide as AppKit draws it: its widest image row plus columns.
+	local image_widths = setmetatable({}, { __mode = "k" })
+	local canvas_new = hs.canvas and hs.canvas.new
+	if type(canvas_new) == "function" then
+		hs.canvas.new = function(frame, ...)
+			local canvas = canvas_new(frame, ...)
+			local render = type(canvas) == "table" and canvas.imageFromCanvas or nil
+			local show = type(canvas) == "table" and canvas.show or nil
+			if type(show) == "function" then
+				canvas.show = function(self, ...)
+					if M.on_canvas_show then M.on_canvas_show(self) end
+					return show(self, ...)
+				end
+			end
+			if type(render) == "function" and type(frame) == "table" and type(frame.w) == "number" then
+				canvas.imageFromCanvas = function(self, ...)
+					local image = render(self, ...)
+					if type(image) == "table" then image_widths[image] = frame.w end
+					return image
+				end
+			end
+			return canvas
+		end
+	end
+	M.open_menu_width = function(items)
+		local widest, arrow = 0, false
+		for _, row in ipairs(type(items) == "table" and items or {}) do
+			if type(row) == "table" then
+				widest = math.max(widest, row.image and image_widths[row.image] or 0)
+				arrow = arrow or row.menu ~= nil
+			end
+		end
+		return widest + MENU_LEFT + MENU_TRAILING + (arrow and MENU_SUBMENU_ARROW or 0)
+	end
+	hs.processInfo = hs.processInfo or {}
+	hs.processInfo.processID = hs.processInfo.processID or E2E_PROCESS_ID
+	-- Hammerspoon always names its own bundle.
+	hs.processInfo.bundleID = hs.processInfo.bundleID
+		or require("core.text.engine.identifiers").bundle_ids.hammerspoon
+	hs.window = hs.window or {}
+	hs.window.list = function()
+		if M.menu_open_until_ns == nil or hs.timer.absoluteTime() >= M.menu_open_until_ns then return {} end
+		return { {
+			kCGWindowOwnerPID = hs.processInfo.processID,
+			-- Read when the app asks, from the app's own adapter (the boot
+			-- child loads modules from the installed bundle only).
+			kCGWindowLayer = require("tray.adapters.menu_window").POPUP_MENU_LAYER,
+			kCGWindowBounds = { X = STATUS_ITEM_X - 120, Y = 24, Width = M.menu_open_width, Height = 480 },
+		} }
 	end
 
 	-- Watchers whose start() returns the object, as the natives do.
@@ -1135,7 +1159,8 @@ local function install_natives(hs, env, arch, machine_root)
 	hs.pathwatcher.new = watcher_factory()
 	hs.caffeinate = hs.caffeinate or {}
 	hs.caffeinate.watcher = hs.caffeinate.watcher or { new = watcher_factory(), systemDidWake = 0,
-		systemWillSleep = 1, screensDidSleep = 2, screensDidWake = 3, screensDidLock = 7, screensDidUnlock = 8 }
+		systemWillSleep = 1, screensDidSleep = 2, screensDidWake = 3, sessionDidResignActive = 6,
+		screensDidLock = 7, screensDidUnlock = 8 }
 end
 
 --- The button a modal dialog answers with; scenarios replace it for the one
@@ -1151,8 +1176,11 @@ end
 --- @return table|nil items
 function M.menu_items()
 	local menu = M.menubar_menu
-	if type(menu) == "function" then return menu({}) end
-	return menu
+	local items = menu
+	if type(menu) == "function" then items = menu({}) end
+	M.menu_open_width = M.open_menu_width(items)
+	M.menu_open_until_ns = _menu_hs.timer.absoluteTime() + math.floor(MENU_OPEN_SEC * 1e9)
+	return items
 end
 
 --- Finds the row at the end of a path of titles, one per menu level, the way
@@ -1265,7 +1293,7 @@ end
 --- @param hs table The hs stub.
 --- @param options table { app_root, machine_root, shipped_optional }
 local function install_file_system(hs, options)
-	local bundle = options.app_root .. "/ErgoptiPlus.app"
+	local bundle = options.app_root .. "/Ergoptia.app"
 	local prefix = bundle .. "/"
 	local shipped_optional = options.shipped_optional or {}
 	local function inside(path)
@@ -1359,7 +1387,7 @@ function M.install(hs, options)
 	end
 	local env = M.launcher_environment(options.app_root, options.home)
 	install_log_transport()
-	install_timers(hs)
+	require("tests.e2e.boot.run_loop").install(hs, M, record)
 	install_launcher(hs, env)
 	M.install_developer_tools(options.machine_root)
 	install_natives(hs, env, options.arch, options.machine_root)
@@ -1368,7 +1396,7 @@ function M.install(hs, options)
 	-- This headless world models an empty SQLite database, including the native
 	-- backup/revision protocol used by first-run aggregate recovery.
 	require("tests.e2e.boot.empty_sqlite").install(hs,
-		options.app_root .. "/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/_shared")
+		options.app_root .. "/Ergoptia.app/Contents/Resources/apps/ergoptia/src/_shared")
 	hs.configdir = env.ERGOPTI_CONFIG_DIR
 	local real_exit = os.exit
 	os.exit = function(code)

@@ -28,25 +28,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_SCSR_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Baseline-reset assertion ==============
+; ======= 1/ Baseline-reset assertion ==============
 ; ==================================================
 ; ==================================================
 
 _SCSR_StopResetsCpuBaseline() {
-	Src := _SCSR_ReadSource("sensors.ahk")
 	Seg := _DriverFuncBody("KL_Sensors_Stop")
 	Assert(Seg != "", "KL_Sensors_Stop() declaration must exist in keystats_sensors.ahk")
 	AssertContains(Seg, "KLSensors.prev_idle   := -1",

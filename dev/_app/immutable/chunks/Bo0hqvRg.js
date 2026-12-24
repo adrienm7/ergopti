@@ -1,1 +1,0 @@
-var e=new URL(`../assets/Ergoptia.C2e1hC0r.ahk`,import.meta.url).href;export{e as default};

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/catalogue/test_language_packs.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/catalogue/test_language_packs.ahk
 
 ; ============================================================================
 ; MODULE: Hotstring Language Pack Tests

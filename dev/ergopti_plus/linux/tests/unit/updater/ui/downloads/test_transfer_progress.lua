@@ -99,3 +99,34 @@ helpers.describe("download window transfer progress", function()
 		if not ok then error(err, 0) end
 	end)
 end)
+
+helpers.describe("download window install failure", function()
+	-- Maintainer report 2026-12-18: a failed Ollama install showed the page's
+	-- unknown cause, since its curl receipt never reached the bridge.
+	for _, case in ipairs({
+		{ name = "an unresolved host is offline", receipt = { stage = "connect", backend = "curl",
+			failure_provenance = "verified", curl_exit = 6, http_status = 0, proxy_mode = "direct",
+			tls_verification = "enforced" }, cause = "unreachable" },
+		{ name = "no receipt is the unknown cause", receipt = nil, cause = "unknown" },
+	}) do
+		helpers.it("(linux-install-receipt) an install failure hands its receipt to the page: " .. case.name, function()
+			package.loaded["updater.ui.download_window.install_progress"] = nil
+			local ok, err = pcall(with_window, "ollama_model", function(bridge, _, codes, document)
+				bridge.complete(bridge.session_id(), true, "done")
+				local window = require("updater.ui.download_window.install_progress").open("ollama_install",
+					"Ollama 1.0", "ollama.install_subtitle")
+				document.handshake()
+				window.finished(false, "the download failed", case.receipt)
+				local shown = nil
+				for index = #codes, 1, -1 do
+					shown = codes[index]:match('showNetworkFailure%((%b{})') or shown
+					if shown then break end
+				end
+				helpers.assert_true(shown ~= nil, "the page is told the classified failure")
+				helpers.assert_true(shown:find('"cause":"' .. case.cause .. '"', 1, true) ~= nil, shown)
+			end)
+			package.loaded["updater.ui.download_window.install_progress"] = nil
+			if not ok then error(err, 0) end
+		end)
+	end
+end)

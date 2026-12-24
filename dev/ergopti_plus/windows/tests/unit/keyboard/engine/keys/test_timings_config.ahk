@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/keyboard/engine/keys/test_timings_config.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/keyboard/engine/keys/test_timings_config.ahk
 
 ; ==============================================================================
 ; MODULE: Timings Config Tests

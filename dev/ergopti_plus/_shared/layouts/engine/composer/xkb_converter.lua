@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Turns the canonical parsed form of a macOS .keylayout (layouts/engine/composer/keylayout.lua)
 --- into the two files the Linux layout manager installs: an XKB symbols file and
---- an XCompose file. It is the rules of static/ergopti/linux/xkb_generation/
+--- an XCompose file. It is the rules of packages/layout/generator/src/linux/xkb_generation/
 --- keylayout_to_xkb.py, which stays as the repository's regeneration tool and the
 --- parity oracle: tools/test/test-keylayout-canonical-parity.cjs compares both
 --- converters byte for byte on every registry and archived layout.
@@ -30,6 +30,7 @@
 --- ==============================================================================
 
 local TableUtil = require("core.text.engine.table_util")
+local DeadKeyChains = require("layouts.engine.composer.dead_key_chains")
 
 local M = {}
 
@@ -530,21 +531,18 @@ end
 --- what it types sends its output. Naming only base_keysym left those untypable and
 --- made a plain action and a dead-key action with the same base keysym collide. The
 --- base keysym stays first when a key sends it; a dead key also using the action adds
---- its trigger; an action no key uses keeps its base keysym. A base_level_only key
+--- its trigger; an action no key uses keeps its base keysym, unless a key sends it: the action is
+--- then the keypad's, whose results are not the main key's (Optimot). A base_level_only key
 --- (Ergopti+'s magic key) also adds the keysym its base level sends: inside a dead
 --- state macOS types the action's output for it. Twin of state_keysyms in
 --- keylayout_to_xkb.py.
 function Converter:state_keysyms(action_id)
 	local typed = self:keysyms_typing_action(action_id)
 	local base = self:base_keysym(action_id)
-	if #typed == 0 then return { base } end
+	if #typed == 0 then return self.sent_keysyms[base] and {} or { base } end
 	local has_base = false
 	for _, keysym in ipairs(typed) do if keysym == base then has_base = true end end
-	if not has_base then
-		local copy = {}
-		for i, keysym in ipairs(typed) do copy[i] = keysym end
-		return copy
-	end
+	if not has_base then return typed end
 	local result = { base }
 	for _, keysym in ipairs(typed) do
 		if keysym ~= base and (self.dead_trigger_values[keysym] or self:is_base_level_only_keysym(keysym)) then
@@ -596,7 +594,7 @@ end
 --- Keysyms of every key/level whose <key> uses `action_id`.
 function Converter:keysyms_typing_action(action_id)
 	if self.action_keysyms == nil then
-		local by_action, seen = {}, {}
+		local by_action, seen, sent = {}, {}, {}
 		for _, key in ipairs(self.keycodes) do
 			for level in ipairs(self.level_indices) do
 				-- A key that traded levels holds at grid level L what its keyMap selects for the partner.
@@ -607,20 +605,23 @@ function Converter:keysyms_typing_action(action_id)
 					by_action[entry[2]] = by_action[entry[2]] or {}
 					seen[entry[2]] = seen[entry[2]] or {}
 					if keysym and not seen[entry[2]][keysym] then
-						seen[entry[2]][keysym] = true
+						seen[entry[2]][keysym], sent[keysym] = true, true
 						table.insert(by_action[entry[2]], keysym)
 					end
 				end
 			end
 		end
-		self.action_keysyms = by_action
+		self.action_keysyms, self.sent_keysyms = by_action, sent
 	end
 	return self.action_keysyms[action_id] or {}
 end
 
---- Keysym sequences entering each dead-key state, chains included.
+--- Keysym sequences entering each dead-key state, chains included. Fills `unheld_states`: the
+--- states a key types in without leaving the dead key (Optimot's superscript), which Compose
+--- cannot hold: a sequence ends with what it types, so on Linux such a mode works once.
 function Converter:dead_sequences()
 	local sequences, seen = {}, {}
+	local unheld = {}
 	local function add(state, sequence)
 		local key = table.concat(sequence, "\0")
 		sequences[state] = sequences[state] or {}
@@ -636,11 +637,14 @@ function Converter:dead_sequences()
 		end
 	end
 	-- A chained dead key is an action that, inside state P, moves to state S.
-	-- Iterate to a fixed point so chains of any length are found.
+	-- Iterate to a fixed point so chains of any length are found. An action that also types
+	-- is no chain: a longer sequence would hide its text, or chain without end by staying in P.
 	local changed, rounds = true, 0
 	local ids = {}
 	for _, id in ipairs(self.layout.action_ids) do ids[#ids + 1] = id end
 	table.sort(ids)
+	local longest = DeadKeyChains.longest_sequences(TableUtil.sorted_keys(sequences), ids, self.layout.actions,
+		function(id) return #self:keysyms_typing_action(id) > 0 end, is_printable)
 	while changed do
 		rounds = rounds + 1
 		if rounds > 16 then fail("dead-key chains do not terminate") end
@@ -649,9 +653,13 @@ function Converter:dead_sequences()
 			local action = self.layout.actions[action_id]
 			for _, when in ipairs(action.list) do
 				local state, next_state = when.state, when.next
-				if state ~= "none" and next_state ~= nil and next_state ~= "" and sequences[state] ~= nil then
+				local chains = state ~= "none" and next_state ~= nil and next_state ~= "" and sequences[state] ~= nil
+				if chains and is_printable(when.output or "") then
+					unheld[state] = true
+				elseif chains then
 					local prefixes = {}
-					for i, prefix in ipairs(sequences[state]) do prefixes[i] = prefix end
+					local most = longest and longest[next_state] or math.huge
+					for _, prefix in ipairs(sequences[state]) do if #prefix < most then prefixes[#prefixes + 1] = prefix end end
 					for _, prefix in ipairs(prefixes) do
 						for _, keysym in ipairs(self:keysyms_typing_action(action_id)) do
 							local candidate = {}
@@ -664,6 +672,7 @@ function Converter:dead_sequences()
 			end
 		end
 	end
+	self.unheld_states = TableUtil.sorted_keys(unheld)
 	return sequences
 end
 
@@ -971,6 +980,7 @@ local function convert_once(canonical, options, private_states)
 			symbols_text = symbols_text,
 			compose_text = compose_text,
 			conflicts = converter.conflicts,
+			unheld_states = converter.unheld_states,
 			unplaced = unplaced_codes(canonical, options.keycodes),
 			rows = rows_report,
 		}
@@ -991,7 +1001,7 @@ end
 ---     Compose table extends (key_sym.json "locale_extended_prefixes"),
 ---   hints = { keysym_overrides = { {text, keysym}... }, base_level_only = { text... } } | nil,
 ---   level5 = { keys = { { xkb, keysym }... } } | nil: the fifth level, see M.level_plan }
---- @return table|nil result { symbols_text, compose_text, conflicts, unplaced }
+--- @return table|nil result { symbols_text, compose_text, conflicts, unheld_states, unplaced }
 --- @return string|nil err
 function M.convert(canonical, options)
 	if type(canonical) ~= "table" or canonical.schema ~= 1 then return nil, "canonical keylayout must be schema 1" end

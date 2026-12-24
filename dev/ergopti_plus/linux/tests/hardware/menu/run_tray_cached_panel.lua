@@ -16,7 +16,7 @@
 --- kept the rows of before, and the second click reached a row id that no
 --- longer existed.
 ---
---- HOW TO RUN IT (from static/ergopti_plus/linux):
+--- HOW TO RUN IT (from apps/ergoptia/src/linux):
 ---   dbus-run-session -- sh -c 'python3 tests/hardware/plasma_panel.py --ready-file R
 ---     --path "Shortcuts probe > Switch probe" --clicks 2 & …;
 ---     xvfb-run -a luajit tests/hardware/menu/run_tray_cached_panel.lua 20'
@@ -24,6 +24,8 @@
 --- Exit 0 = served, 2 = the machine cannot host a tray at all.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local TrayMenu = require("tray.adapters.menu")
 local Indicator = require("tray.adapters.appindicator")
 

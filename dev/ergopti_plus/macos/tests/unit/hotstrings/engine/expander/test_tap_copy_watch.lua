@@ -56,6 +56,7 @@ local function world(options)
 			if key_id == "left_shift" then return options.tap or "copy", options.threshold_ms or 200 end
 			return "none", 200
 		end,
+		tap_wait_ms = function(key_id) return key_id == "left_shift" and options.wait_ms or 0 end,
 		log = log,
 		checker = checker,
 	})
@@ -135,6 +136,44 @@ helpers.describe("tap-hold copy watch (tap-copy-verified)", function()
 		local stats = w.watch:statistics()
 		helpers.assert_eq(stats.sent, 1, "the field run counts the copy (tap-copy-field-check)")
 		helpers.assert_eq(stats.held_ms, { 120 })
+	end)
+
+	helpers.it("a tap dance's copy is attributed for as long as its key waits (tap-copy-tap-dance)", function()
+		for _, case in ipairs({ { wait_ms = 400, sent = 1, missing = 0 }, { sent = 0, missing = 1 } }) do
+			local w = world({ wait_ms = case.wait_ms })
+			w.shift(1000, 1080)
+			w.flush()
+			w.cmd_c(1400)
+			w.flush()
+			local stats = w.watch:statistics()
+			helpers.assert_eq({ stats.sent, stats.missing_within }, { case.sent, case.missing })
+		end
+	end)
+
+	helpers.it("a second press of the dance ends the watch without a word (tap-copy-tap-dance)", function()
+		local w = world({ wait_ms = 400 })
+		w.shift(1000, 1080)
+		w.flush()
+		w.shift(1160, 1220)
+		w.flush()
+		w.watch:modifier_edge(COMMAND, { cmd = true }, 1221)
+		w.watch:key_down({ flags = { cmd = true }, chars = "x" }, 1222, 3)
+		w.flush()
+		local stats = w.watch:statistics()
+		helpers.assert_eq({ stats.sent, stats.missing_within, #w.logs }, { 0, 0, 0 }, "the cut is no missing copy")
+	end)
+
+	helpers.it("a Cut after a Copy that ran at once is no missing copy (tap-copy-tap-dance)", function()
+		local w = world({ wait_ms = 400 })
+		w.shift(1000, 1080)
+		w.cmd_c(1081)
+		w.flush()
+		w.shift(1160, 1220)
+		w.watch:modifier_edge(COMMAND, { cmd = true }, 1221)
+		w.watch:key_down({ flags = { cmd = true }, chars = "x" }, 1222, 3)
+		w.flush()
+		local stats = w.watch:statistics()
+		helpers.assert_eq({ stats.sent, stats.missing_within }, { 1, 0 })
 	end)
 
 	helpers.it("sends Cmd+C again when the clipboard did not move, and says so (tap-copy-verified)", function()

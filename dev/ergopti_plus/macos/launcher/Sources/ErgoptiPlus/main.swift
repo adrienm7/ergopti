@@ -86,7 +86,7 @@ func fieldRunRoot(_ candidate: String?) -> String? {
 	guard lstat(path, &info) == 0, info.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR), info.st_uid == getuid(),
 		info.st_mode & 0o022 == 0 else { return nil }
 	var declaration = stat()
-	guard lstat(path + "/static/ergopti_plus/macos/diagnostics/data/field_run.json", &declaration) == 0,
+	guard lstat(path + "/apps/ergoptia/src/macos/diagnostics/data/field_run.json", &declaration) == 0,
 		declaration.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG), declaration.st_uid == getuid() else { return nil }
 	return path
 }
@@ -97,7 +97,8 @@ func launcherChildEnvironment(
 	launcherBundleId: String?,
 	loggerEndpoint: LoggerDatagramEndpoint? = nil,
 	keyboardGeometry: KeyboardGeometryMap? = nil,
-	developerSourceRoot: String? = nil
+	developerSourceRoot: String? = nil,
+	updateConsentToken: String? = nil
 ) -> [String: String] {
 	var environment = base
 	// Only a developer build names a clone root; an inherited value would make
@@ -132,6 +133,11 @@ func launcherChildEnvironment(
 	environment.removeValue(forKey: kLoggerDatagramPortEnvironment)
 	environment.removeValue(forKey: kLoggerDatagramTokenEnvironment)
 	environment.removeValue(forKey: kKeyboardGeometryEnvironment)
+	// Only this launcher's own token may let an install skip Sparkle's prompt.
+	environment.removeValue(forKey: kUpdateConsentTokenEnvironment)
+	if let updateConsentToken {
+		environment[kUpdateConsentTokenEnvironment] = updateConsentToken
+	}
 	if let launcherBundleId, !launcherBundleId.isEmpty {
 		environment["ERGOPTI_LAUNCHER_BUNDLE_ID"] = launcherBundleId
 	}
@@ -258,7 +264,7 @@ func writeLauncherLogData(
 }
 
 enum LauncherLog {
-	// Standard macOS per-app log location (~/Library/Logs/Ergopti, from the
+	// Standard macOS per-app log location (~/Library/Logs/<app folder>, from the
 	// shared application-folders registry), readable by the user without
 	// special permissions and the default folder of the Lua logs too. It is
 	// written before any configuration is read, so a LogsDirPath override never
@@ -271,7 +277,7 @@ enum LauncherLog {
 	private static let rotatedFileName = "launcher.1.log"
 	/// Size past which launcher.log is rotated before the next append.
 	static let maximumFileBytes: off_t = 1_048_576
-	private static let queue = DispatchQueue(label: "com.ergoptiplus.launcher-log")
+	private static let queue = DispatchQueue(label: "fr.ergopti.launcher-log")
 	private static let lockTimeoutSeconds: TimeInterval = 0.25
 	private static let lockRetryMicroseconds = LauncherTimings.fileLockRetry.microseconds
 
@@ -289,7 +295,7 @@ enum LauncherLog {
 		return f
 	}()
 
-	/// Appends one timestamped line to ~/Library/Logs/Ergopti/launcher.log.
+	/// Appends one timestamped line to ~/Library/Logs/<app folder>/launcher.log.
 	/// Best-effort: a logging failure must never prevent the launcher from
 	/// proceeding, so every step here is wrapped defensively.
 	static func write(_ message: String) {
@@ -622,7 +628,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	)
 	// Retained here: Sparkle keeps its delegate weakly.
 	private let updateChannelFeed = UpdateChannelFeed()
-	private let updaterCommandRouter = UpdaterCommandRouter()
+	// One token per launcher process: a reloaded or restarted child keeps it, and no other process receives it.
+	private let updaterCommandRouter = UpdaterCommandRouter(
+		consentToken: UpdateConsentToken.generate(),
+		log: { LauncherLog.write($0) }
+	)
 	private let launcherIdentityReader: (String?) -> (device: String, inode: String)?
 	private let applicationLauncher: (
 		URL,
@@ -641,6 +651,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	private let hammerspoonConfigSeeder: (String) -> Void
 	/// Asks every other running launcher to quit; returns how many were asked.
 	private let launcherQuitRequester: () -> Int
+	/// Tells the user why this second launch does not start; nil shows an alert.
+	private let secondLaunchReporter: ((SecondLaunchRefusal) -> Void)?
+	/// Whether App Cloner's stub started this process.
+	private let isAppClone: Bool
 	private var applicationIsTerminating = false
 	/// True while a quit from outside waits for the runtime's controlled exit.
 	private var quitHandshakePending = false
@@ -673,6 +687,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	///   - terminationReplier: Answers a quit deferred for that exit.
 	///   - launcherQuitRequester: Asks the running launcher to quit for a restart;
 	///     nil terminates every other running launcher found by bundle identifier.
+	///   - secondLaunchReporter: Test-only observer replacing the refused launch's alert.
+	///   - environment: Read once, for App Cloner's mark.
 	init(
 		launcherIdentityReader: @escaping (String?) -> (device: String, inode: String)? =
 			launcherExecutableFileIdentity,
@@ -704,7 +720,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		hammerspoonConfigSeeder: @escaping (String) -> Void = { seedEmbeddedHammerspoonConfig(initLuaPath: $0) },
 		quitRequestPoster: @escaping (pid_t) -> Void = postEmbeddedRuntimeQuitRequest,
 		terminationReplier: @escaping (Bool) -> Void = { NSApp.reply(toApplicationShouldTerminate: $0) },
-		launcherQuitRequester: (() -> Int)? = nil
+		launcherQuitRequester: (() -> Int)? = nil,
+		secondLaunchReporter: ((SecondLaunchRefusal) -> Void)? = nil,
+		environment: [String: String] = ProcessInfo.processInfo.environment
 	) {
 		self.launcherIdentityReader = launcherIdentityReader
 		self.applicationLauncher = applicationLauncher
@@ -719,6 +737,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		self.hammerspoonConfigSeeder = hammerspoonConfigSeeder
 		self.quitRequestPoster = quitRequestPoster
 		self.terminationReplier = terminationReplier
+		self.secondLaunchReporter = secondLaunchReporter
+		self.isAppClone = launchedByAppCloner(environment: environment)
 		self.launcherQuitRequester = launcherQuitRequester ?? {
 			let ownPid = ProcessInfo.processInfo.processIdentifier
 			let others = runningApplicationsReader(kErgoptiBundleId).filter { $0.processIdentifier != ownPid }
@@ -737,6 +757,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 	func applicationDidFinishLaunching(_ notification: Notification) {
 		LauncherLog.write("launcher startup started — version \(bundleVersionString())")
+		// A 1.1.x copy updated by Sparkle still carries the former bundle name: rename it and start the
+		// renamed copy before anything is owned (FormerIdentityMigration).
+		if FormerIdentityMigration.renameAndRelaunchIfNeeded() { return }
+		// A packaged copy this account cannot update (a work Mac's /Applications) moves to ~/Applications, so
+		// Sparkle never asks for an administrator (UserOwnedLocationRelocation). A developer build stays put.
+		if case .packaged = luaSource, UserOwnedLocationRelocation.relocateIfNeeded() { return }
 		acquireSoleLauncherOwnership(attempt: 0) { [weak self] in
 			self?.finishLaunchingAsSoleLauncher()
 		}
@@ -764,8 +790,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			// #SingleInstance Force does (MLC-003, decided by the maintainer on
 			// 2026-11-11): the running launcher is asked to quit, which runs its
 			// runtime's controlled exit, and this one takes the lock it releases.
+			// The running copy is found by its bundle identifier, so a renamed or
+			// moved copy finds it too. An App Cloner clone is another application:
+			// it asks nobody, and its own identifier keeps it from being asked.
 			var takeover = takingOver
-			if attempt == 0 && !takingOver {
+			if attempt == 0 && !takingOver && !isAppClone {
 				let asked = launcherQuitRequester()
 				if asked > 0 {
 					LauncherLog.write("another ErgoptiPlus launcher runs; asked it to quit so this launch restarts the app")
@@ -777,19 +806,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 				self?.acquireSoleLauncherOwnership(attempt: attempt + 1, takingOver: takeover, then: proceed)
 			}
 		case .heldByAnotherLauncher:
-			// A second launcher would start a second embedded runtime beside the first
+			// A second launcher would start a second embedded runtime beside the first.
+			// The running copy has no window to bring forward: say why nothing starts.
+			let refusal: SecondLaunchRefusal = isAppClone ? .clone : (takingOver ? .stillRunning : .unidentified)
 			LauncherLog.write(
-				"another ErgoptiPlus launcher holds \(instanceLock.path); activating it and exiting"
+				"another ErgoptiPlus launcher holds \(instanceLock.path); this launch is refused (\(refusal.rawValue))"
 			)
-			let ownPid = ProcessInfo.processInfo.processIdentifier
-			for other in runningApplicationsReader(kErgoptiBundleId) where other.processIdentifier != ownPid {
-				_ = other.activate(options: [])
-			}
+			reportSecondLaunch(refusal)
 			applicationIsTerminating = true
 			applicationTerminator(self)
 		case let .failed(errorCode):
-			fail("The ErgoptiPlus instance lock \(instanceLock.path) could not be taken (errno \(errorCode)).")
+			fail("The \(Identifiers.App.displayName) instance lock \(instanceLock.path) could not be taken (errno \(errorCode)).")
 		}
+	}
+
+	/// Shows why a second launch does not start.
+	/// - Parameter refusal: The reason, whose text is a `second_launch.*` key.
+	private func reportSecondLaunch(_ refusal: SecondLaunchRefusal) {
+		if let secondLaunchReporter {
+			secondLaunchReporter(refusal)
+			return
+		}
+		let localization = LauncherLocalization.load()
+		let alert = NSAlert()
+		alert.messageText = localization?.text("launcher.fatal.title") ?? kFatalBootTitleFallback
+		alert.informativeText = localization?.text(refusal.localeKey) ?? refusal.rawValue
+		alert.addButton(withTitle: localization?.text("launcher.fatal.quit") ?? "Quit")
+		NSApp.activate(ignoringOtherApps: true)
+		alert.runModal()
 	}
 
 	/// Startup that only the sole launcher performs.
@@ -809,6 +853,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		case .packaged:
 			break
 		}
+		// The former identity's preferences move once, before the runtime reads them.
+		FormerIdentityMigration.migratePreferencesOnce()
+		FormerIdentityMigration.retireInterimGuardianOnce()
+		// An update that renamed the embedded engine explains its permissions once.
+		EmbeddedEngineRename.recordAndNotify()
 		// Tell the embedded Hammerspoon where to read its Lua config from, before
 		// anything (Sparkle included) can fail: only the lock holder writes it.
 		seedHammerspoonConfig()
@@ -823,7 +872,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		// Spawn the embedded Hammerspoon binary; if it cannot be located we
 		// surface a hard error rather than silently degrading.
 		guard let hsBinary = locateEmbeddedHammerspoonBinary() else {
-			fail("Embedded Hammerspoon binary not found inside the .app bundle.")
+			fail("Embedded runtime binary not found inside the .app bundle.")
 			return
 		}
 
@@ -840,6 +889,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		// Before the runtime starts: its first menu build may already name a face.
 		registerMenuFonts()
 		startManagedHammerspoon(at: hsBinary)
+	}
+
+	/// Retires the older `.previous` copies once this start has proven itself: only a packaged app, and only
+	/// while its runtime still runs after the delay (PreviousCopyRetirement).
+	private func schedulePreviousCopyRetirement() {
+		guard case .packaged = luaSource, !isAppClone else { return }
+		Task { @MainActor [weak self] in
+			try? await Task.sleep(nanoseconds: LauncherTimings.previousCopyRetireDelay.nanoseconds)
+			guard let self, self.hsBootstrapReady, !self.applicationIsTerminating else { return }
+			let path = Bundle.main.bundlePath
+			let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
+			DispatchQueue.global(qos: .utility).async {
+				PreviousCopyRetirement.retireOlderCopies(bundlePath: path, bundleVersion: version)
+			}
+		}
 	}
 
 	/// Registers the tray menu's reading-font faces for the login session, so
@@ -911,7 +975,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			do {
 				try sparkle.start()
 				updater = sparkle
-				updaterCommandRouter.bind(sparkle, channelSelector: updateChannelFeed)
+				updaterCommandRouter.bind(sparkle, channelSelector: updateChannelFeed, installConsent: userDriver)
 				LauncherLog.write("launcher stage: Sparkle updater wired (+\(elapsedMilliseconds()) ms)")
 			} catch {
 				let failure = error as NSError
@@ -923,7 +987,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	/// Routes the private menu commands to the retained Sparkle controller.
 	func application(_ application: NSApplication, open urls: [URL]) {
 		for url in urls where updaterCommandRouter.route(url) {
-			LauncherLog.write("accepted native updater command \(url.path)")
+			LauncherLog.write("accepted native updater command \(UpdaterCommandRouter.loggedPath(url))")
 		}
 	}
 
@@ -1067,11 +1131,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	// =====================================
 
 	// Locate the embedded Hammerspoon binary inside our bundle. The build
-	// script places Hammerspoon.app under Contents/Frameworks so it does not
-	// pollute Contents/MacOS (which Apple reserves for the host executable).
+	// script places it under Contents/Frameworks, named by identifiers.json
+	// (app.engine_bundle, app.engine_executable), so it does not pollute
+	// Contents/MacOS (which Apple reserves for the host executable).
 	private func locateEmbeddedHammerspoonBinary() -> String? {
 		let bundlePath = Bundle.main.bundlePath
-		let candidate = "\(bundlePath)/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+		let candidate = "\(bundlePath)/Contents/Frameworks/\(Identifiers.App.engineBundle)/Contents/MacOS/"
+			+ Identifiers.App.engineExecutable
 		return FileManager.default.isExecutableFile(atPath: candidate) ? candidate : nil
 	}
 
@@ -1128,7 +1194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			return
 		}
 		guard let activeLoggerWorker = loggerWorker ?? loggerWorkerFactory() else {
-			fail("Native Hammerspoon logger transport could not be started.")
+			fail("Native runtime logger transport could not be started.")
 			return
 		}
 		loggerWorker = activeLoggerWorker
@@ -1156,6 +1222,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 				LauncherLog.write(
 					"embedded Hammerspoon bootstrap logger configured (+\(self.elapsedMilliseconds()) ms)"
 				)
+				self.schedulePreviousCopyRetirement()
 			}
 			if Thread.isMainThread { markReady() }
 			else { DispatchQueue.main.async(execute: markReady) }
@@ -1173,18 +1240,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			fail("Native keyboard geometry could not be captured.")
 			return
 		}
+		// Part of the launcher authority the runtime requires whole (launcher_environment.lua).
+		guard let updateConsentToken = updaterCommandRouter.childConsentToken else {
+			loggerWorker?.stop()
+			loggerWorker = nil
+			childActivity.release()
+			fail("The update consent token could not be drawn from the system random generator.")
+			return
+		}
 		var env = launcherChildEnvironment(
 			base: ProcessInfo.processInfo.environment,
 			launcherPid: ProcessInfo.processInfo.processIdentifier,
 			launcherBundleId: Bundle.main.bundleIdentifier,
 			loggerEndpoint: activeLoggerWorker.endpoint,
 			keyboardGeometry: keyboardGeometry,
-			developerSourceRoot: luaSource.developerRoot
+			developerSourceRoot: luaSource.developerRoot,
+			updateConsentToken: updateConsentToken
 		)
 		env["ERGOPTI_LAUNCHER_VERSION"]       = bundleVersionString()
 		env["ERGOPTI_CONFIG_DIR"]             = bundledConfigDir()
 		env["ERGOPTI_PATHS_FILE"]             = managedPathsFile()
 		env["ERGOPTI_LAUNCHER_EXECUTABLE"]     = launcherPath
+		// The driver installs a chosen release beside the bundle: it refuses up front when this account cannot
+		// write there (the Sparkle rule the relocation reads), instead of failing after the download.
+		env[kBundleUpdatableEnvironment] = UserOwnedLocationRelocation.updatableByUser(Bundle.main.bundlePath) ? "1" : "0"
+		// A copy the relocation left that only an administrator can remove: the driver says so once.
+		if let leftover = UserOwnedLocationRelocation.leftoverToAnnounce { env[kLeftoverCopyEnvironment] = leftover }
+		else { env.removeValue(forKey: kLeftoverCopyEnvironment) }
 		env["ERGOPTI_REMAP_GUARDIAN_STATUS"]  = remapGuardianStatus.rawValue
 		env[kFatalReportEnvironment]          = fatalReportStore.path
 		env[kLauncherLogEnvironment]          = LauncherLog.filePath
@@ -1196,7 +1278,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			loggerWorker?.stop()
 			loggerWorker = nil
 			childActivity.release()
-			fail("Embedded Hammerspoon application bundle path is invalid.")
+			fail("Embedded runtime application bundle path is invalid.")
 			return
 		}
 
@@ -1211,7 +1293,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 					self.loggerWorker = nil
 					self.childActivity.release()
 					self.fail(
-						"Failed to launch embedded Hammerspoon: "
+						"Failed to launch the embedded runtime: "
 							+ (error?.localizedDescription ?? "Launch Services returned no application.")
 					)
 					return
@@ -1285,7 +1367,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			}
 		}) else {
 			fail(
-				"Embedded Hammerspoon exit-status monitoring could not attach to process "
+				"Embedded runtime exit-status monitoring could not attach to process "
 					+ "\(processIdentifier)."
 			)
 			return false
@@ -1384,7 +1466,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		}
 
 		fail(
-			"Embedded Hammerspoon stopped unexpectedly \(embeddedProcessExitDescription(exit)). "
+			"Embedded runtime stopped unexpectedly \(embeddedProcessExitDescription(exit)). "
 				+ remapGuardianExitDiagnostic(guardianStatus)
 		)
 	}
@@ -1394,13 +1476,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	) -> String {
 		switch status {
 		case .ready:
-			return "The independent remap guardian is enforcing ErgoptiPlus remap revocation."
+			return "The independent remap guardian is enforcing \(Identifiers.App.displayName) remap revocation."
 		case .requiresApproval:
-			return "The independent remap guardian requires user approval; ErgoptiPlus rules remain inert."
+			return "The independent remap guardian requires user approval; \(Identifiers.App.displayName) rules remain inert."
 		case .unavailable:
-			return "The independent remap guardian is unavailable; ErgoptiPlus rules remain inert."
+			return "The independent remap guardian is unavailable; \(Identifiers.App.displayName) rules remain inert."
 		case .notRequested:
-			return "The remap guardian is registered by the driver only while Ergopti uses Karabiner."
+			return "The remap guardian is registered by the driver only while \(Identifiers.App.displayName) uses Karabiner."
 		}
 	}
 
@@ -1561,6 +1643,16 @@ if LoginStartupWorker.handles(arguments: CommandLine.arguments) {
 
 if InputMonitoringAccessWorker.handles(arguments: CommandLine.arguments) {
 	Darwin.exit(InputMonitoringAccessWorker.run(arguments: CommandLine.arguments))
+}
+
+if PrivacyAccessWorker.handles(arguments: CommandLine.arguments) {
+	Darwin.exit(PrivacyAccessWorker.run(arguments: CommandLine.arguments))
+}
+
+// The permissions assistant's drag icon: an accessory process holding one
+// borderless panel over the assistant's guided row until its parent lets go.
+if PermissionDragPanel.handles(arguments: CommandLine.arguments) {
+	Darwin.exit(PermissionDragPanel.run(arguments: CommandLine.arguments))
 }
 
 if UninstallWorker.handles(arguments: CommandLine.arguments) {

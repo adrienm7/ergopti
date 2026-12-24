@@ -105,8 +105,7 @@ _AHCS_RunForcedCommitCase(ConsumedSpace) {
 		AssertEqual("", GetLastSentCharacterAt(-3),
 			"the temporary poke must not create a second hidden ring entry")
 	} finally {
-		if IsSet(_PrefixCancelRender)
-			try _PrefixCancelRender()
+		_PrefixInvalidateDeferredEffects()
 		HSE_Suppressed := 0
 		if IsSet(_PrefixWatcherSuppressed)
 			_PrefixWatcherSuppressed := 0

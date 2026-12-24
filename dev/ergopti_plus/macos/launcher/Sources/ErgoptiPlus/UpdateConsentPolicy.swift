@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdateConsentPolicy.swift
+// apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateConsentPolicy.swift
 //
 // Refuses to start Sparkle when it could download an update before the user
 // chose to install it. Scheduled checks may only fetch the appcast: Sparkle's

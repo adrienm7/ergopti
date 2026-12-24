@@ -42,11 +42,14 @@ _OIE_ReplaysTheCorpus() {
 	for Vector in Corpus["pull_cases"] {
 		Class := LLM_OllamaPullInstallClass(Vector["pull_class"])
 		AssertEqual(Vector.Get("class", ""), Class, Vector["id"])
-		if Class != ""
+		if Class != "" {
 			AssertEqual("ollama.pull_error." . Class, LLM_OllamaPullInstallKey(Class), Vector["id"])
+			AssertEqual(Vector["level"], LLM_OllamaPullInstallLevel(Class), Vector["id"])
+		}
 	}
 	AssertEqual("", LLM_OllamaPullInstallClass(""), "no pull class is no install class")
 	AssertThrows(() => LLM_OllamaPullInstallKey("network"), "a class without a pull message has none")
+	AssertThrows(() => LLM_OllamaPullInstallLevel("network"), "a class without a pull message has no level")
 }
 Test("managed install errors: every shared vector has its class (ollama-install-error-vectors)", _OIE_ReplaysTheCorpus)
 
@@ -59,7 +62,9 @@ _OIE_RefusesMalformedData() {
 				'{"schema_version":1,"messages":{"unknown":"ollama.install_error.unknown"},"classes":[["x","network"]]}',
 				'{"schema_version":1,"messages":{"unknown":"ollama.install_error.unknown"},"classes":[["x","unknown"]]}',
 				'{"schema_version":1,"messages":{"unknown":"ollama.install_error.unknown"},"classes":[["x","unknown"]],'
-				. '"pull":{"no_space":"disk_full"},"pull_messages":{"unknown":"ollama.pull_error.unknown"}}'] {
+				. '"pull":{"no_space":"disk_full"},"pull_messages":{"unknown":"ollama.pull_error.unknown"}}',
+				'{"schema_version":1,"messages":{"unknown":"ollama.install_error.unknown"},"classes":[["x","unknown"]],'
+				. '"pull":{"dns":"offline"},"pull_messages":{"offline":"ollama.pull_error.offline"},"pull_levels":{"offline":"warn"}}'] {
 			if FileExist(Path)
 				FileDelete(Path)
 			FileAppend(Text, Path, "UTF-8-RAW")
@@ -164,12 +169,53 @@ for _OIE_Row in [
 	Test("managed install errors: a refused " . _OIE_Row[1] . " names " . _OIE_Row[3] . " (ollama-install-errors)",
 		_OIE_StepNamesItsClass.Bind(_OIE_Row*))
 
+; Maintainer report 2026-12-18: a runtime download on an offline PC logged an
+; ERROR although nothing had failed. The entry's typed WinHTTP receipt, not the
+; evidence text, decides: an unresolved host is INFO, a refused certificate stays
+; an ERROR, and no receipt keeps the error path.
+_OIE_DownloadReceiptLevel(Native, ExpectedLevel) {
+	global _ManagedNetworkWindowsContract, _ManagedNetworkWindowsPorts, _ManagedNetworkWindowsInitializing
+	SavedNetwork := {Contract: _ManagedNetworkWindowsContract, Ports: _ManagedNetworkWindowsPorts,
+		Initializing: _ManagedNetworkWindowsInitializing}
+	_ManagedNetworkWindowsContract := 0, _ManagedNetworkWindowsPorts := 0, _ManagedNetworkWindowsInitializing := false
+	Lines := []
+	try {
+		AssertTrue(ManagedNetworkFailureWindows_Init(), "the canonical managed-network policy loads")
+		Setup(F) {
+			F.Refusals["download"] := "stage=connect reason=download System.InvalidOperationException hresult=0x80131509 "
+				. "All artifact routes were refused."
+			if Native is Map
+				F.NetworkReceipts["download"] := Native
+		}
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		Result := _OIE_Failure(Setup)
+		LoggerClearTestSink()
+		AssertEqual(1, Result.Fixture.FailedCalls)
+		AssertEqual(t("ollama.install_error.network"), Result.Message, "the download names the network")
+		_G4B_AssertLoggedAt(Lines, "Managed bootstrap failed at download", ExpectedLevel)
+		_G4B_AssertLoggedAt(Lines, "Managed install failure of class network", ExpectedLevel)
+	} finally {
+		LoggerClearTestSink()
+		_ManagedNetworkWindowsContract := SavedNetwork.Contract
+		_ManagedNetworkWindowsPorts := SavedNetwork.Ports
+		_ManagedNetworkWindowsInitializing := SavedNetwork.Initializing
+	}
+}
+for _OIE_Receipt in [
+	[Map("backend", "winhttp", "stage", "connect", "failure_provenance", "verified", "tls_verification", "enforced",
+		"proxy_mode", "direct", "native_errno_domain", "win32", "native_errno", "12007"), "INFO"],
+	[Map("backend", "winhttp", "stage", "tls", "failure_provenance", "verified", "tls_verification", "enforced",
+		"tls_status", "untrusted_certificate"), "ERROR"],
+	[0, "ERROR"]]
+	Test("managed install errors: a refused download with receipt " . A_Index . " is logged at "
+		. _OIE_Receipt[2] . " (ollama-install-offline)", _OIE_DownloadReceiptLevel.Bind(_OIE_Receipt*))
+
 ; The real evidence writer of ollama_managed_files.ps1, on exceptions built in
 ; place: a .NET call wraps its own exception, whose HRESULT names the cause
 ; whatever the Windows language.
 _OIE_PowerShellEvidence() {
 	global _StaticDir
-	Helper := _StaticDir . "\ergopti_plus\windows\ai\engine\ollama\ollama_managed_files.ps1"
+	Helper := _AppDir . "\windows\ai\engine\ollama\ollama_managed_files.ps1"
 	ScriptPath := A_Temp . "\ergopti_install_evidence_" . A_TickCount . "_" . Random(1000, 999999) . ".ps1"
 	OutPath := ScriptPath . ".out"
 	Script := ". '" . Helper . "'`n"

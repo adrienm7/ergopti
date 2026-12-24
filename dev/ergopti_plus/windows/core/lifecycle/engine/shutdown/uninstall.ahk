@@ -6,6 +6,9 @@
 ; A separate worker recycles only this compiled executable. It receives an exact
 ; parent process handle and cannot remove anything until the normal shutdown
 ; coordinator has accepted every refusal gate and explicitly signals COMMIT.
+; The confirmation names where the settings, logs and credentials are kept, then
+; offers to keep them (the default) or to erase them too: the same worker erases
+; the folders after the executable is gone, once nothing writes to them.
 ; ==============================================================================
 
 ; The holder is initialized on first use, including in the headless test runner.
@@ -91,13 +94,72 @@ UninstallCommit(Reason) {
 	return true
 }
 
+/**
+ * The folders the erase-everything choice removes, and the texts that name them.
+ * The application root holds the default configuration, logs and cache; a
+ * configuration or logs folder moved outside it is named on its own.
+ * @param {String} Root - The application root (AppFoldersRoot).
+ * @param {String} ConfigDir - The configuration folder in use.
+ * @param {String} LogsDir - The logs folder in use (LoggerLogsDir).
+ * @returns {Map} Config, Logs, Internal (display paths) and Folders (Array).
+ */
+UninstallDataLocations(Root, ConfigDir, LogsDir) {
+	Bare(Path) => RTrim(StrReplace(Path, "/", "\"), "\")
+	Root := Bare(Root), ConfigDir := Bare(ConfigDir), LogsDir := Bare(LogsDir)
+	if Root == "" || ConfigDir == "" || LogsDir == ""
+		throw Error("The data folders could not be resolved")
+	Folders := [Root]
+	for Folder in [ConfigDir, LogsDir] {
+		Owned := Folder = Root || InStr(Folder . "\", Root . "\") == 1
+		for Named in Folders
+			Owned := Owned || Folder = Named
+		if !Owned
+			Folders.Push(Folder)
+	}
+	return Map("Config", ConfigDir, "Logs", LogsDir, "Internal", Root, "Folders", Folders)
+}
+
+/**
+ * The worker arguments of the erase-everything choice. "|" cannot occur in a
+ * Windows path, so it frames the lists.
+ * @param {Map} Locations - UninstallDataLocations' answer.
+ * @returns {Array} Arguments appended to the removal worker's command line.
+ */
+UninstallEraseArguments(Locations) {
+	Folders := ""
+	for Folder in Locations["Folders"]
+		Folders .= (Folders == "" ? "" : "|") . Folder
+	Names := AppDirsFolderName()
+	for Former in AppDirsMigrationFormerFolderNames()
+		Names .= "|" . Former
+	return ["-EraseData", "-DataFolders", Folders, "-AppFolderNames", Names,
+		"-EraseIncompleteText", t("dialog.uninstall.erase_incomplete")]
+}
+
+/**
+ * Asks where the data goes: nothing, keep it, or erase it too.
+ * @param {Map} Locations - UninstallDataLocations' answer.
+ * @returns {String} "Keep", "Erase", or "" when the user cancels.
+ */
+_UninstallAskDataPolicy(Locations) {
+	Title := t("dialog.uninstall.window_title")
+	Text := Format(t("dialog.uninstall.confirm_with_locations"), Locations["Config"], Locations["Logs"],
+		Locations["Internal"], t("dialog.uninstall.credentials_dpapi"))
+	if Ui_MsgBox(Text, Title, "YesNo Default2 Icon?") != "Yes"
+		return ""
+	; Windows names these buttons itself, so the question carries the meaning:
+	; Yes erases, No (the default) keeps the data, Cancel keeps everything.
+	Answer := Ui_MsgBox(t("dialog.uninstall.erase_question"), Title, "YesNoCancel Default2 Icon!")
+	return Answer == "Yes" ? "Erase" : Answer == "No" ? "Keep" : ""
+}
+
 ; The source checkout is never an uninstall target. Personal data and cached
 ; assets are deliberately outside this operation's single-file authority.
 ; On a source run the About row is greyed and names why, so a click that still
 ; arrives does nothing: it is logged, with no failure dialog for a removal that
 ; was never possible.
 ShowUninstallErgopti(*) {
-	global _VendorDir
+	global _VendorDir, _ConfigDir
 	if Updater_IsLocalSource() {
 		LoggerInfo("Uninstall", "Uninstall ignored: this is a local version run from source, with nothing to remove.")
 		return false
@@ -118,11 +180,22 @@ ShowUninstallErgopti(*) {
 		Ui_MsgBox(t("dialog.uninstall.failed"), t("dialog.uninstall.window_title"), "Icon!")
 		return false
 	}
-	if Ui_MsgBox(t("dialog.uninstall.confirm"), t("dialog.uninstall.window_title"), "YesNo Default2 Icon?") != "Yes" {
+	try {
+		Locations := UninstallDataLocations(AppFoldersRoot(), _ConfigDir, LoggerLogsDir())
+	} catch as Err {
+		if State.Get("Owner", 0) == Owner
+			UninstallCancel()
+		LoggerError("Uninstall", "Data folders could not be resolved: {1}.", Err.Message)
+		Ui_MsgBox(t("dialog.uninstall.failed"), t("dialog.uninstall.window_title"), "Icon!")
+		return false
+	}
+	Policy := _UninstallAskDataPolicy(Locations)
+	if Policy == "" {
 		if State.Get("Owner", 0) == Owner
 			UninstallCancel()
 		return false
 	}
+	LoggerInfo("Uninstall", "Uninstall confirmed; personal data {1}.", Policy == "Erase" ? "will be erased" : "kept")
 	if State.Get("Owner", 0) != Owner
 		return false
 	Owner["Phase"] := "Preparing"
@@ -149,6 +222,8 @@ ShowUninstallErgopti(*) {
 			"-ExpectedHash", ExecutableDigest,
 			"-Executable", A_ScriptFullPath, "-FailureTitle", t("dialog.uninstall.window_title"),
 			"-FailureText", t("dialog.uninstall.failed"))
+		if Policy == "Erase"
+			Args.Push(UninstallEraseArguments(Locations)*)
 		Command := ""
 		for Arg in Args
 			Command .= (Command == "" ? "" : " ") . _Updater_QuoteCreateProcessArg(Arg)

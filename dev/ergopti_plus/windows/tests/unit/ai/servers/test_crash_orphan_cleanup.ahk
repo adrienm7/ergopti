@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/servers/test_crash_orphan_cleanup.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/servers/test_crash_orphan_cleanup.ahk
 
 _LCOC_WriteOld(Path) {
 	FileAppend("owned", Path, "UTF-8-RAW")

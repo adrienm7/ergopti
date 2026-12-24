@@ -112,7 +112,7 @@ enum InstalledPhysicalSourceBridge {
 		}
 		let stopLock = NSLock()
 		var stopRequested = false
-		let stopQueue = DispatchQueue(label: "com.ergoptiplus.installed-source.stop")
+		let stopQueue = DispatchQueue(label: "fr.ergopti.installed-source.stop")
 		var stopSources: [DispatchSourceSignal] = []
 		for number in [SIGTERM, SIGINT] {
 			_ = Darwin.signal(number, SIG_IGN)

@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerBundleOwnershipTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerBundleOwnershipTests.swift
 //
 // Executes the shipped ownership helper with actual Darwin zsh and BSD stat.
 // Shortcut icon tools are controlled; no generated application is launched.
@@ -15,12 +15,12 @@ final class NativeAppClonerBundleOwnershipTests: XCTestCase {
 
 	private static var repositoryURL: URL {
 		var root = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { root.deleteLastPathComponent() }
+		for _ in 0..<8 { root.deleteLastPathComponent() }
 		return root
 	}
 
 	private static var resourcesURL: URL {
-		Self.repositoryURL.appendingPathComponent("static/ergopti_plus/macos/apps/App Cloner.app/Contents/Resources")
+		Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources")
 	}
 
 	private struct Result {
@@ -277,7 +277,7 @@ final class NativeAppClonerBundleOwnershipTests: XCTestCase {
 			let probe = Self.repositoryURL.appendingPathComponent("tools/test/lib/app-cloner-log-cleanup-probe.py")
 			fixtureCanRetire = false
 			let result = try run(["-c", #"exec /usr/bin/env python3 "$1" --resources "$2" --shell /bin/zsh --fixture "$3" --palette "$4""#,
-				"native-cli-log-cleanup", probe.path, Self.resourcesURL.path, root.appendingPathComponent("physical-cases").path, Self.repositoryURL.appendingPathComponent("static/ergopti_plus/_shared/core/ui/data/native_theme.toml").path], root: root)
+				"native-cli-log-cleanup", probe.path, Self.resourcesURL.path, root.appendingPathComponent("physical-cases").path, Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/_shared/core/ui/data/native_theme.toml").path], root: root)
 			let report = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(result.output.utf8)) as? [String: Any])
 			fixtureCanRetire = report["ownership_closed"] as? Bool == true
 			XCTAssertTrue(fixtureCanRetire, "Retain the exact native CLI fixture if any child retirement is unknown")
@@ -558,7 +558,7 @@ final class NativeAppClonerBundleOwnershipTests: XCTestCase {
 	func testActualNativeUUIDsKeepSameSecondBundlesAndCloneConsumersDistinct() throws {
 		try fixture { root in
 			let probe = Self.repositoryURL.appendingPathComponent("tools/test/lib/app-cloner-identity-probe.py")
-			let palette = Self.repositoryURL.appendingPathComponent("static/ergopti_plus/_shared/core/ui/data/native_theme.toml")
+			let palette = Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/_shared/core/ui/data/native_theme.toml")
 			fixtureCanRetire = false
 			let result = try run(["-c", #"exec /usr/bin/env python3 "$1" --resources "$2" --shell /bin/zsh --fixture "$3" --palette "$4""#,
 				"native-bundle-identity", probe.path, Self.resourcesURL.path,

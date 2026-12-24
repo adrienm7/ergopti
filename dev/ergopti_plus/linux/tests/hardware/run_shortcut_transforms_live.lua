@@ -26,6 +26,8 @@
 --- Exit 0 = every check held; 1 = a failure; 2 = no environment.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 if os.getenv("ERGOPTI_LIVE_DEBUG") then
 	require("core.logger.engine").set_sink(function(line) io.stderr:write(line, "\n") end)

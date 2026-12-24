@@ -9,9 +9,9 @@ final class OwnedRuntimeInstalledPeerOwner {
 	// Native custody survives caller reference loss until fully acknowledged explicit retirement.
 	private static let rootLock = NSLock()
 	private static var active: [ObjectIdentifier: OwnedRuntimeInstalledPeerOwner] = [:]
-	private static let runtime = URL(fileURLWithPath: "/Library/Application Support/ErgoptiPlus/Runtime", isDirectory: true)
-	private static let cliRelative = "bin/ergoptiplus_remap_cli"
-	private static let consoleRelative = "ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console"
+	private static let runtime = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime", isDirectory: true)
+	private static let cliRelative = "bin/ergoptia_remap_cli"
+	private static let consoleRelative = "Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console"
 	private let lock = NSRecursiveLock()
 	private let publisher: OwnedRuntimePublisherIdentity
 	private let principal: SecCode, leaf: Data, launcher: OwnedRuntimeInstallTree, runtimeTree: OwnedRuntimeInstallTree
@@ -63,7 +63,7 @@ final class OwnedRuntimeInstalledPeerOwner {
 			let root = try runtimeTree.duplicateRootDescriptor(); defer { Darwin.close(root) }
 			let bin = openat(root, "bin", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
 			guard bin >= 0 else { throw OwnedRuntimeInstallFailure.traced(.source) }; defer { Darwin.close(bin) }
-			let descriptor = openat(bin, "ergoptiplus_remap_cli", O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+			let descriptor = openat(bin, "ergoptia_remap_cli", O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
 			guard descriptor >= 0 else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			var admitted = false; defer { if !admitted { Darwin.close(descriptor) } }
 			var identity = stat()
@@ -109,12 +109,12 @@ final class OwnedRuntimeInstalledPeerOwner {
 		do {
 			try verify()
 			var parent = try runtimeTree.duplicateRootDescriptor(); ancestors.append(parent)
-			for component in ["ErgoptiPlus-Remap-Console.app", "Contents", "MacOS"] {
+			for component in ["Ergoptia-Remap-Console.app", "Contents", "MacOS"] {
 				let next = openat(parent, component, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
 				guard next >= 0 else { throw OwnedRuntimeInstallFailure.traced(.source) }
 				ancestors.append(next); parent = next
 			}
-			descriptor = openat(parent, "ErgoptiPlus-Remap-Console", O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+			descriptor = openat(parent, "Ergoptia-Remap-Console", O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
 			guard descriptor >= 0 else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			var identity = stat()
 			guard fstat(descriptor, &identity) == 0, identity.st_uid == 0,
@@ -156,7 +156,7 @@ final class OwnedRuntimeInstalledPeerOwner {
 			SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &information) == errSecSuccess,
 			let fields = information as? [String: Any], let main = fields[kSecCodeInfoMainExecutable as String] as? URL else { return false }
 		let executable = Self.runtime.appendingPathComponent(Self.consoleRelative).standardizedFileURL
-		let bundle = Self.runtime.appendingPathComponent("ErgoptiPlus-Remap-Console.app").standardizedFileURL
+		let bundle = Self.runtime.appendingPathComponent("Ergoptia-Remap-Console.app").standardizedFileURL
 		let actual = (path as URL).standardizedFileURL
 		guard main.standardizedFileURL == executable, actual == bundle || actual == executable else { return false }
 		let after = ergopti_owned_program_observe(observation.process_id)

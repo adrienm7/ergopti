@@ -11,7 +11,7 @@ _KRSC_ChildSource() {
 	AssertTrue(RoiOwner != "")
 	; _TextCodepointWidth arrives with its whole owner through _KSD_ChildSource.
 	Source .= "#Include " . RoiOwner . "`n"
-	for Symbol in ["KL_Roi_TextAllowed", "KL_Enc_IsEnabled", "_KL_JournalPendingEntries"] {
+	for Symbol in ["KL_Roi_TextAllowed", "KL_Enc_IsEnabled", "KL_Vault_IsEnvelope", "_KL_JournalPendingEntries"] {
 		PolicyOwner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(PolicyOwner != "", "The real ROI policy dependency must resolve")
 		Source .= "#Include " . PolicyOwner . "`n"
@@ -34,7 +34,7 @@ _KRSC_Case(Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start())
 		Started := A_TickCount
-		while !State.Calls && TickElapsed64(Started) < 12000 {
+		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

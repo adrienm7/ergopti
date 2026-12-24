@@ -15,6 +15,7 @@ local InstallErrors = require("ai.engine.ollama.install_errors")
 local Messages = require("ai.engine.ollama.install_error_messages")
 local Files = require("ai.engine.ollama.install_files")
 local retained_fixture = require("tests.support.ai.ollama_retained_fixture")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local function corpus()
 	local path = assert(require("core.fs.engine.paths").shared("tests/corpus/llm/ollama_install_error_vectors.json"))
@@ -46,9 +47,10 @@ helpers.describe("Managed Ollama install errors (Linux)", function()
 		local cases = corpus().pull_cases
 		helpers.assert_true(#cases > 0, "the corpus names its pull cases")
 		for _, case in ipairs(cases) do
-			local key, class = Messages.for_pull(case.pull_class)
+			local key, class, level = Messages.for_pull(case.pull_class)
 			helpers.assert_eq(class, case.class, case.id)
 			helpers.assert_eq(key, case.class and ("ollama.pull_error." .. case.class) or nil, case.id)
+			helpers.assert_eq(level, case.level, case.id)
 		end
 		helpers.assert_true(not pcall(Messages.for_pull, nil), "a missing pull class is refused")
 	end)
@@ -65,9 +67,21 @@ helpers.describe("Managed Ollama install errors (Linux)", function()
 	helpers.it("ollama-install-error-vectors: a malformed data file is refused", function()
 		for _, data in ipairs({ {}, { schema_version = 1, messages = {}, classes = { { "x", "network" } } },
 			{ schema_version = 1, messages = { unknown = "ollama.install_error.unknown" }, classes = { { "X", "unknown" } } },
-			{ schema_version = 1, messages = { unknown = "ollama.install_error.unknown" }, classes = { { "x", "network" } } } }) do
+			{ schema_version = 1, messages = { unknown = "ollama.install_error.unknown" }, classes = { { "x", "network" } } },
+			-- A pull presentation without a level, or with a level outside info and error
+			{ schema_version = 1, unmatched = "unknown", messages = { unknown = "ollama.install_error.unknown" },
+				classes = { { "x", "unknown" } }, pull = { dns = "offline" },
+				pull_messages = { offline = "ollama.pull_error.offline" }, pull_levels = {} },
+			{ schema_version = 1, unmatched = "unknown", messages = { unknown = "ollama.install_error.unknown" },
+				classes = { { "x", "unknown" } }, pull = { dns = "offline" },
+				pull_messages = { offline = "ollama.pull_error.offline" }, pull_levels = { offline = "warn" } } }) do
 			helpers.assert_true(not pcall(InstallErrors.new, data))
 		end
+		local admitted = InstallErrors.new({ schema_version = 1, unmatched = "unknown",
+			messages = { unknown = "ollama.install_error.unknown" }, classes = { { "x", "unknown" } },
+			pull = { dns = "offline" }, pull_messages = { offline = "ollama.pull_error.offline" },
+			pull_levels = { offline = "info" } })
+		helpers.assert_eq(select(3, admitted.pull_failure("dns")), "info", "the same file with its level is admitted")
 		helpers.assert_true(not pcall(Messages.classifier().message_key, "no_such_class"))
 	end)
 
@@ -88,9 +102,9 @@ helpers.describe("Managed Ollama install errors (Linux)", function()
 		handle:close()
 		local notice = source:match('request:on_result%(function%(result%)(.-)\n\t\t\t\tend%)')
 		helpers.assert_true(notice ~= nil, "the repair result observer is found")
-		helpers.assert_true(notice:find('require("ai.engine.ollama.install_error_messages").for_result(result)', 1, true) ~= nil,
+		helpers.assert_true(notice:find('require("ai.engine.ollama.install_error_messages").repair_notice(result, Logger, LOG)', 1, true) ~= nil,
 			"the observer classifies the failed repair")
-		helpers.assert_true(notice:find('notifier").send(I18n.get(message_key)', 1, true) ~= nil,
+		helpers.assert_true(notice:find('notifier").send(I18n.get(notice.key)', 1, true) ~= nil,
 			"the notice shows the classified message")
 		helpers.assert_true(notice:find('I18n.get("ollama.runtime_repair_failed")', 1, true) == nil,
 			"no install failure shows the generic repair message")
@@ -109,6 +123,53 @@ helpers.describe("Managed Ollama install errors (Linux)", function()
 		helpers.assert_eq(op.result.error, "archive_download_failed")
 		helpers.assert_eq(op.result.detail, "curl exited with code 6 curl_exit=6")
 		helpers.assert_eq(Messages.classifier().classify(op.result.error .. " " .. op.result.detail), "network")
+		-- The receipt itself travels, for the managed-network contract (maintainer
+		-- report 2026-12-18: the install window classified an empty one)
+		helpers.assert_eq(op.result.failure_receipt.curl_exit, 6)
+		helpers.assert_eq(Messages.for_installer(op.result), "ollama.install_error.network",
+			"the install window names the installer's own class")
+	end)
+
+	helpers.it("ollama-install-errors: a failure receipt names a missing network, no receipt names none", function()
+		local offline = Messages.network_report({ ok = false, failure_receipt = { stage = "connect", backend = "curl",
+			failure_provenance = "verified", curl_exit = 6, http_status = 0, proxy_mode = "direct",
+			tls_verification = "enforced" } })
+		helpers.assert_eq(offline.kind, "offline")
+		helpers.assert_eq(offline.cause, "unreachable")
+		local certificate = Messages.network_report({ ok = false, failure_receipt = { stage = "tls", backend = "curl",
+			failure_provenance = "verified", curl_exit = 60, tls_verification = "enforced" } })
+		helpers.assert_eq(certificate.kind, "error", "a refused certificate stays an error")
+		helpers.assert_eq(Messages.network_report({ ok = false }), nil)
+		helpers.assert_eq(Messages.network_report({ ok = false, failure_receipt = {} }), nil)
+		helpers.assert_eq(Messages.for_installer({ ok = false, error = "install_disk_full", detail = "free=1" }),
+			"ollama.install_error.disk_full")
+		helpers.assert_eq(Messages.for_installer({ ok = false }), "ollama.runtime_repair_failed")
+	end)
+
+	helpers.it("ollama-install-errors: the repair notice of a missing network is calm", function()
+		local path = assert(package.searchpath("ai.engine.prediction.engine", package.path))
+		local handle = assert(io.open(path, "rb"))
+		local source = handle:read("*a")
+		handle:close()
+		local notice = source:match('request:on_result%(function%(result%)(.-)\n\t\t\t\tend%)')
+		helpers.assert_true(notice ~= nil, "the repair result observer is found")
+		helpers.assert_true(notice:find('Logger[notice.level](LOG, "Local Ollama repair refused', 1, true) ~= nil,
+			"the refusal is logged at the notice's level")
+		helpers.assert_true(notice:find('level = notice.level', 1, true) ~= nil,
+			"the desktop notice has the same level")
+		local errors = {}
+		local logger = { error = function(_, template, ...) errors[#errors + 1] = string.format(template, ...) end }
+		local offline = Messages.repair_notice({ ok = false, install_failure = "archive_download_failed curl: (6)",
+			failure_receipt = { stage = "connect", backend = "curl", failure_provenance = "verified", curl_exit = 6,
+				http_status = 0, proxy_mode = "direct", tls_verification = "enforced" } }, logger, "test")
+		helpers.assert_eq(offline.level, "info", "a missing network is no fault")
+		helpers.assert_eq(offline.cause, "unreachable")
+		helpers.assert_eq(offline.key, "ollama.install_error.network")
+		local full = Messages.repair_notice({ ok = false, install_failure = "install_disk_full free=1" }, logger, "test")
+		helpers.assert_eq(full.level, "error", "a fault without a receipt stays an error")
+		helpers.assert_eq(full.cause, "none")
+		helpers.assert_eq(full.class, "disk_full")
+		helpers.assert_eq(#errors, 0)
 	end)
 
 	helpers.it("ollama-install-errors: a full disk during the download is a full disk, not the network", function()
@@ -130,15 +191,15 @@ helpers.describe("Managed Ollama install errors (Linux)", function()
 			end,
 			fs_statfs = function(path) asked = path; return { bavail = 25, bsize = 4096 } end,
 		}
-		helpers.assert_eq(Files.free_bytes(fs, "/home/user/.local/share/ergopti"), 25 * 4096)
+		helpers.assert_eq(Files.free_bytes(fs, "/home/user/.local/share/" .. APP_FOLDER), 25 * 4096)
 		helpers.assert_eq(asked, "/home/user/.local")
 		stats["/home/user/.local"] = { type = "file" }
-		local free, reason = Files.free_bytes(fs, "/home/user/.local/share/ergopti")
+		local free, reason = Files.free_bytes(fs, "/home/user/.local/share/" .. APP_FOLDER)
 		helpers.assert_eq(free, nil)
 		helpers.assert_eq(reason, "install_parent_not_directory")
 		stats["/home/user/.local"] = { type = "directory" }
 		fs.fs_statfs = function() return nil, "EIO" end
-		free, reason = Files.free_bytes(fs, "/home/user/.local/share/ergopti")
+		free, reason = Files.free_bytes(fs, "/home/user/.local/share/" .. APP_FOLDER)
 		helpers.assert_eq(free, nil)
 		helpers.assert_eq(reason, "native_statfs_refused")
 		free, reason = Files.free_bytes({ fs_lstat = fs.fs_lstat }, "/home/user")

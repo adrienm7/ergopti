@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/run_atspi_interpreter_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/core/run_atspi_interpreter_receipts.py
 #
 # Exercise the public bounded AT-SPI helper with real interpreter options,
 # GTK fields, an accessibility bus and an owned Xvfb/openbox session. This is
@@ -17,6 +17,8 @@ import time
 
 WORKER = r"""
 package.path = assert(os.getenv("ERGOPTI_ATSPI_PACKAGE_PATH"))
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local A = require("platform.focus.atspi_focus")
 local expected = tonumber(os.getenv("ERGOPTI_ATSPI_EXPECTED_ROLE"))
 local direct, conclusive = A._get_native_snapshot()

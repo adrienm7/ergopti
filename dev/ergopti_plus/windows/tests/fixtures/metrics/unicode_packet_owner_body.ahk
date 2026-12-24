@@ -116,7 +116,7 @@ _KID_Exercise() {
 	try {
 		_KID.Window.Show()
 		WinActivate("ahk_id " . _KID.Window.Hwnd)
-		_KSD_Require(WinWaitActive("ahk_id " . _KID.Window.Hwnd, , 2), "The exact private receiver must acquire foreground.")
+		_KSD_Require(WinWaitActive("ahk_id " . _KID.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact private receiver must acquire foreground.")
 		_KID.Edit.Focus()
 		_KID_Target()
 		SendMessage(0xB1, -1, -1, _KID.Edit.Hwnd)
@@ -167,19 +167,21 @@ _KID_Exercise() {
 		_KSD_Require(ObservedText == ExpectedEditText,
 			"The native Edit must preserve its independently qualified LF/packet-Tab text acceptance behavior.")
 		Tokens := ""
-		for Event in Keystats.buffer_events
+		Recorded := KeystatsRecordedRows()
+		_KSD_Require(Recorded.Broken == "", "The accepted keystroke must follow the shared row rule: " . Recorded.Broken)
+		for Event in Recorded.Events
 			Tokens .= (Tokens == "" ? "" : ",") . (Event[1] == "`n" ? "LF" : Event[1] == "`t" ? "TABCHAR" : Event[1])
 		FileAppend("RECEIPT native-keystats mode=" . _KID.Mode . " receiver_down=" . _KID.NativeDown
 			. " hook_down=" . _KID.TargetDown . " char_calls=" . _KID.CharCalls . " char_units=" . _KID.CharUnits
-			. " buffered_events=" . Keystats.buffer_events.Length . " text_units=" . StrLen(Keystats.buffer_text)
+			. " buffered_events=" . Recorded.Events.Length . " text_units=" . StrLen(Recorded.Text)
 			. " tokens=" . Tokens . " privacy_hits=" . Keystats.health_privacy_hits . " errors=" . _KSD.Errors . "`n", "*", "UTF-8")
 		_KSD_Require(Keystats.health_privacy_hits == 0 && KLHook.capture_queue.Length == 0 && !KLHook.capture_owner,
 			"The actual accepted-input drain must finish without privacy drops or retained work.")
-		_KSD_Require(Keystats.buffer_events.Length == 1,
+		_KSD_Require(Recorded.Events.Length == 1,
 			"One delivered native keystroke must produce exactly one canonical typing event.")
 		ExpectedToken := _KID.Mode == "packet-lf" ? "`n" : "`t"
-		_KSD_Require(Keystats.buffer_events[1][1] == ExpectedToken, "The accepted native keystroke must retain its canonical text/marker identity.")
-		_KSD_Require(Keystats.buffer_text == (_KID.Mode == "backspace" ? "" : ExpectedText),
+		_KSD_Require(Recorded.Events[1][1] == ExpectedToken, "The accepted native keystroke must retain its canonical text/marker identity.")
+		_KSD_Require(Recorded.Text == (_KID.Mode == "backspace" ? "" : ExpectedText),
 			"The canonical typing buffer cannot duplicate native Enter or Tab text.")
 	} finally {
 		_KID.Active := false

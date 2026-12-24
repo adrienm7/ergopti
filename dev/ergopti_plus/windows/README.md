@@ -7,13 +7,13 @@ The Windows implementation of ErgoptiPlus.
 > 10 are present in all three (18.9 % tree identity). Making them identical is
 > measured by `tools/test/test-driver-tree-parity.cjs`
 > (invariant I1). Until that lands, use the cross-driver path table in
-> [`docs/ERGOPTI_PLUS.md`](../../../docs/ERGOPTI_PLUS.md) §2.1 to locate the
+> [`docs/ERGOPTI_PLUS.md`](../../../../docs/ERGOPTI_PLUS.md) §2.1 to locate the
 > counterpart of a file — do not assume the same relative path.
 >
 > Two name collisions to know before navigating: `layouts/engine/` is the
 > **physical layout remap** here and the **hotstring expansion engine** on macOS;
 > `settings/engine/registry.ahk` is a **Windows-registry** wrapper while
-> `macos/hotstrings/engine/expander/registry.lua` is the **hotstring registry**.
+> `packages/features/hotstrings/src/macos/engine/expander/registry.lua` is the **hotstring registry**.
 
 ## Entry point
 
@@ -34,9 +34,9 @@ includes.
 `powershell -ExecutionPolicy Bypass -File tools\dev\run-windows-dev.ps1` (from
 the clone root, or `npm run dev:windows`) asks a running ErgoptiPlus to close,
 then runs this `Ergoptia.ahk` with AutoHotkey v2 x64 and the same `vendor\`
-helpers, AI runtimes and `%LOCALAPPDATA%\Ergopti\paths.toml` as the exe. A saved
+helpers, AI runtimes and `%LOCALAPPDATA%\Ergoptia\paths.toml` as the exe. A saved
 driver `.ahk` reloads it (`core/lifecycle/engine/dev_source.ahk`), as does the tray's Reload; the
-updater stays off. See `docs/design/developer-mode.md`.
+updater stays off. See `apps/ergoptia/docs/design/developer-mode.md`.
 
 ## Layout
 
@@ -54,7 +54,7 @@ updater stays off. See `docs/design/developer-mode.md`.
 ## Running the tests
 
 The canonical commands for every layer (AHK, Lua, JS, encoding) live in
-[`../../../docs/TESTING.md`](../../../docs/TESTING.md). In short, the AHK suite
+[`../../../../docs/TESTING.md`](../../../../docs/TESTING.md). In short, the AHK suite
 is run by pointing AutoHotkey64 at the runner:
 
 ```
@@ -66,11 +66,11 @@ without launching the driver.
 
 ## Conventions
 
-Repository-wide delivery rules live in [`AGENTS.md`](../../../AGENTS.md),
+Repository-wide delivery rules live in [`AGENTS.md`](../../../../AGENTS.md),
 Windows semantics in the
-[`ahk-driver` skill](../../../.agents/skills/ahk-driver/SKILL.md), and logging
+[`ahk-driver` skill](../../../../.agents/skills/ahk-driver/SKILL.md), and logging
 in the shared [`logger contract`](../_shared/core/logger/data/SPEC.md).
 Hard-won gotchas live in
-[`../../../docs/memory/README.md`](../../../docs/memory/README.md). Work that is
+[`../../../../docs/memory/README.md`](../../../../docs/memory/README.md). Work that is
 known but not done lives in the gate that measures it: each ratchet under
 `tools/test/` carries its own count and, in its header, what would move it.

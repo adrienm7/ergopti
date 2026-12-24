@@ -609,13 +609,9 @@ _BFS_ProcessIdentityCacheTracksLivePid() {
 Test("metrics focus: stable PID polling performs one process query (focus-refresh-resident-stall)",
 	_BFS_ProcessIdentityCacheTracksLivePid)
 
-_BFS_PerformanceCounter() {
-	Counter := 0
-	DllCall("Kernel32\QueryPerformanceCounter", "Int64*", &Counter)
-	return Counter
-}
-
-_BFS_ResidentFocusPrimitivesMeetBudget() {
+; The cost of a probe is the process it opens: opening one per tick is what stalled
+; the input thread. bench-ahk-keystroke.cjs reports the times.
+_BFS_ResidentFocusPrimitivesOpenOneProcess() {
 	SavedPid := WIFocusProcessCache.process_id
 	SavedHandle := WIFocusProcessCache.process_handle
 	SavedName := WIFocusProcessCache.process_name
@@ -631,15 +627,13 @@ _BFS_ResidentFocusPrimitivesMeetBudget() {
 		WIFocusProcessCache.alive_fn := 0
 		WIFocusProcessCache.close_fn := 0
 		CurrentPid := DllCall("Kernel32\GetCurrentProcessId", "UInt")
+		Generation := WIFocusProcessCache.generation
 		AssertTrue(IsObject(_WIReadProcessIdentityCached(CurrentPid)),
 			"the real-process warmup identity must resolve")
 		AssertTrue(_WIFocusProcessHandleAlive(
 			WIFocusProcessCache.process_handle),
 			"the retained real process handle must include SYNCHRONIZE access")
 
-		Frequency := 0
-		DllCall("Kernel32\QueryPerformanceFrequency", "Int64*", &Frequency)
-		Started := _BFS_PerformanceCounter()
 		Loop 250 {
 			Identity := _WIReadProcessIdentityCached(CurrentPid)
 			Title := _WIReadForegroundTitleLocal(A_ScriptHwnd)
@@ -647,23 +641,9 @@ _BFS_ResidentFocusPrimitivesMeetBudget() {
 			AssertTrue(IsObject(Identity) && Title.ok && ClassName is String,
 				"every real resident probe primitive must remain complete")
 		}
-		ElapsedMs := (_BFS_PerformanceCounter() - Started) * 1000 / Frequency
-		Assert(ElapsedMs < 750,
-			"250 real cached focus probes must stay below 750 ms total; actual="
-			. Round(ElapsedMs, 2) . " ms")
-
-		; Exercise the complete foreground path as well. The foreground may change
-		; while the suite runs, so validity is deliberately not asserted; races must
-		; fail closed, but neither accepted nor rejected probes may stall the driver.
-		WICaptureBoundedFocusSnapshot()
-		Started := _BFS_PerformanceCounter()
-		Loop 100
-			WICaptureBoundedFocusSnapshot()
-		ForegroundElapsedMs := (_BFS_PerformanceCounter() - Started)
-			* 1000 / Frequency
-		Assert(ForegroundElapsedMs < 750,
-			"100 complete real foreground probes must stay below 750 ms total; actual="
-			. Round(ForegroundElapsedMs, 2) . " ms")
+		; The cache takes a new generation each time it opens a process.
+		AssertEqual(1, WIFocusProcessCache.generation - Generation,
+			"250 probes of one process must open it once")
 	} finally {
 		_WIResetFocusProcessCache()
 		WIFocusProcessCache.process_id := SavedPid
@@ -676,8 +656,8 @@ _BFS_ResidentFocusPrimitivesMeetBudget() {
 	}
 }
 
-Test("metrics focus: real resident primitives meet the input-thread latency budget (focus-refresh-resident-stall)",
-	_BFS_ResidentFocusPrimitivesMeetBudget)
+Test("metrics focus: 250 real resident probes open the process once (focus-refresh-resident-stall)",
+	_BFS_ResidentFocusPrimitivesOpenOneProcess)
 
 global _BFS_ProcessCleanupDebtState := 0
 

@@ -140,7 +140,7 @@ helpers.describe("system audio without a sound server (linux-audio-alsa-fallback
 			{ amixer("on"), false, "a mono control on" },
 		}) do
 			local muted, interval = muted_ms({ missing = no_server,
-				{ match = "LC_ALL=C amixer sget 'Master'", out = case[1] } })
+				{ match = "LC_ALL=C " .. helpers.program("amixer") .. " sget 'Master'", out = case[1] } })
 			helpers.assert_eq(muted, case[2] and interval or 0, case[3])
 		end
 		-- A card without a Master switch is read from its PCM control.
@@ -285,6 +285,28 @@ helpers.describe("system metrics: awake, locked, asleep", function()
 			helpers.assert_eq(day.passive_count, 1)
 			helpers.assert_eq(metrics.take_events(), { sample_event("passive_period", 0, "2026-08-06",
 				{ kind = "awake", duration_ms = 90000 }) })
+		end)
+	end)
+
+	-- The foreground owner must stop where locked_ms starts, or one hour is both.
+	helpers.it("tells the foreground owner each lock at the sample that credits it (metrics-passive-partition)", function()
+		local hint = "yes"
+		with_shell({
+			{ match = "power_supply", out = "50" },
+			{ match = "LockedHint", out = function() return hint end },
+		}, function(metrics, sample)
+			local step, told = metrics._sample_interval_ms(), {}
+			metrics.bind_event_capture(function() return true end,
+				function(locked, at) told[#told + 1] = { locked, at } end)
+			sample(0, "2026-08-06")
+			sample(step, "2026-08-06")
+			hint = "no"
+			sample(2 * step, "2026-08-06")
+			helpers.assert_eq(#told, 3)
+			helpers.assert_eq(told[1][1], true)
+			helpers.assert_eq(told[3][1], false)
+			helpers.assert_eq(told[3][2] - told[1][2], metrics.current().locked_ms,
+				"the held span is exactly the locked one")
 		end)
 	end)
 
@@ -496,8 +518,8 @@ helpers.describe("system metrics: network changes", function()
 				local shell = package.loaded["core.process.adapters.shell_runner"]
 				shell.exec_line = function(command)
 					if not command:find("nmcli", 1, true) then return "" end
-					return real_shell.exec_line("PATH=" .. real_shell.quote(dir .. ":/usr/bin:/bin")
-						.. " LC_ALL=fr_FR.UTF-8 ERGOPTI_TEST_SSID=" .. real_shell.quote(ssid) .. " " .. command)
+					return real_shell.exec_line("LC_ALL=fr_FR.UTF-8 ERGOPTI_TEST_SSID=" .. real_shell.quote(ssid) .. " "
+						.. require("tests.support.core.program_box").move(command, dir))
 				end
 				metrics._set_wireless_path(dir .. "/no-wireless")
 				sample(0, "2026-08-06")

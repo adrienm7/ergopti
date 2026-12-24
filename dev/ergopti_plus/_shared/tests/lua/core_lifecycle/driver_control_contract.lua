@@ -21,7 +21,7 @@ end
 
 --- Registers the declaration, request, result and completion vectors.
 --- @param helpers table Driver assertions and case registration.
---- @param shared_root string Path of static/ergopti_plus/_shared.
+--- @param shared_root string Path of apps/ergoptia/src/_shared.
 function M.run(helpers, shared_root)
 	local spec = Policy.validate(Json.decode(read(shared_root .. "/diagnostics/data/control/driver_control.json")))
 	local corpus = Json.decode(read(shared_root .. "/tests/corpus/control/driver_control.json"))
@@ -75,13 +75,16 @@ function M.run(helpers, shared_root)
 		helpers.it("resolves each platform folder from its declared base", function()
 			local env = { LOCALAPPDATA = "C:\\Users\\u\\AppData\\Local", HOME = "/Users/u", XDG_RUNTIME_DIR = "/run/user/1000/" }
 			local getenv = function(name) return env[name] end
-			helpers.assert_eq(Policy.folder(spec, "windows", getenv, "Ergopti", "\\"),
-				"C:\\Users\\u\\AppData\\Local\\Ergopti\\control")
-			helpers.assert_eq(Policy.folder(spec, "macos", getenv, "Ergopti", "/"),
-				"/Users/u/Library/Application Support/Ergopti/control")
-			helpers.assert_eq(Policy.folder(spec, "linux", getenv, "ergopti", "/"),
-				"/run/user/1000/ergopti/control")
-			local folder, reason = Policy.folder(spec, "linux", function() return nil end, "ergopti", "/")
+			-- The application's folder names, from the generated app_dirs table.
+			local AppDirs = require("core.fs.engine.app_dirs")
+			local app, xdg_app = AppDirs.macos.folder_name, AppDirs.linux.folder_name
+			helpers.assert_eq(Policy.folder(spec, "windows", getenv, app, "\\"),
+				"C:\\Users\\u\\AppData\\Local\\" .. app .. "\\control")
+			helpers.assert_eq(Policy.folder(spec, "macos", getenv, app, "/"),
+				"/Users/u/Library/Application Support/" .. app .. "/control")
+			helpers.assert_eq(Policy.folder(spec, "linux", getenv, xdg_app, "/"),
+				"/run/user/1000/" .. xdg_app .. "/control")
+			local folder, reason = Policy.folder(spec, "linux", function() return nil end, xdg_app, "/")
 			helpers.assert_nil(folder, "no runtime folder, no control")
 			helpers.assert_eq(reason, "XDG_RUNTIME_DIR is not set")
 		end)

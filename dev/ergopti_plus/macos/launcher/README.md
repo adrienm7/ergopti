@@ -25,7 +25,7 @@ bash tools/dev/run-macos-dev-app.sh --open-only # reopen it after a Quit
 ```
 
 The runner wraps `ERGOPTI_DEV_SOURCE=1 ERGOPTI_LAUNCHER_ARCHS=native bash
-tools/build/build_macos_app.sh` and `open build/macos/ErgoptiPlus.app`. `native`
+tools/build/build_macos_app.sh` and `open build/macos/Ergoptia.app`. `native`
 builds the launcher for the host only, which the Command Line Tools can do
 without Xcode (a two-slice `swift build` needs XCBuild); a release refuses it. Quit an installed ErgoptiPlus first: the
 launcher allows one instance. Rebuild only after a change to the Swift launcher,
@@ -35,14 +35,14 @@ with the stable certificate (`MACOS_SIGNING_CERTIFICATE_BASE64`).
 
 The build records the clone root in the launcher `Info.plist` under the key
 `dev_source.plist_key` of `_shared/core/text/data/identifiers.json`, before signing. The
-launcher then points `MJConfigFile` at `<clone>/static/ergopti_plus/macos/init.lua`,
+launcher then points `MJConfigFile` at `<clone>/apps/ergoptia/src/macos/init.lua`,
 logs `developer source mode; Lua runs from <clone>` in `launcher.log`, hands the
 root to the runtime as `dev_source.environment`, and starts no Sparkle. The Lua
 driver treats that runtime as a source run (`Updater.is_local_source()`), so its
 update checks, channel switch, in-app installs and uninstall stay off. If the
 clone's `init.lua` is gone, the launcher refuses to start and names the missing
-file. A saved `.lua` edit under `static/ergopti_plus/macos` or
-`static/ergopti_plus/_shared` reloads the driver (the existing source
+file. A saved `.lua` edit under `apps/ergoptia/src/macos` or
+`apps/ergoptia/src/_shared` reloads the driver (the existing source
 watcher, plus a shared-tree watcher armed only in this mode); the menu's Reload
 row and the AltGr+Backspace script chord reload on demand.
 
@@ -54,7 +54,7 @@ stages (LuaSocket) are read from the developer app's own payload; everything els
 comes from the clone, including the commit shown in About (from `.git`).
 
 Linux and Windows have the same mode (`tools/dev/run-linux-dev.sh`,
-`tools/dev/run-windows-dev.ps1`); `docs/design/developer-mode.md` lists, per OS,
+`tools/dev/run-windows-dev.ps1`); `apps/ergoptia/docs/design/developer-mode.md` lists, per OS,
 what still differs from the built app.
 
 ## Abrupt launcher termination
@@ -82,12 +82,12 @@ version-dependent session agents, `Karabiner-VirtualHIDDevice-Daemon`, or the
 DriverKit VirtualHID process.
 
 These rules describe the shared Karabiner mode shipped today. The owned mode
-decided in [ADR 011](../../docs/adr/011-owned-karabiner-runtime.md) will add
+decided in [ADR 011](../../../docs/adr/011-owned-karabiner-runtime.md) will add
 Ergopti's own headless runtime. This launcher owns that runtime's console
 user server: the `--installed-physical-source` role starts it with the capture
 stream and ends it with the stream, so the daemon stops grabbing, and the
 keyboard returns to native input, when Hammerspoon's stdin closes. The lease
-worker and the guardian accept the owned `ergoptiplus_remap_cli` next to the
+worker and the guardian accept the owned `ergoptia_remap_cli` next to the
 shared `karabiner_cli`, and the guardian record names the runtime it revokes
 through. The confirmed uninstall retires the owned runtime under one
 administrator prompt. Stock Karabiner processes stay out of reach in both modes,
@@ -156,7 +156,7 @@ The launcher is compiled by `tools/build_macos_app.sh` as part of the macOS
 app assembly. To iterate on the Swift code alone:
 
 ```sh
-cd static/ergopti_plus/macos/launcher
+cd apps/ergoptia/src/macos/launcher
 swift build -c release --product Ergopti
 swift run Ergopti          # for local testing (HS not bundled, expect a fail dialog)
 ```
@@ -211,7 +211,7 @@ grant against the app's designated requirement. An ad hoc signature
 (`codesign --sign -`) makes that requirement the code hash, which every build
 changes, so each update used to cost users every permission. A stable
 self-signed certificate (free, no Apple Developer ID) makes it
-`identifier "com.ergoptiplus.app" and certificate leaf = H"…"`, which every
+`identifier "fr.ergopti.ergoptia" and certificate leaf = H"…"`, which every
 later build signed with the same certificate satisfies.
 
 Create the certificate once, on your own machine (never in CI):
@@ -244,9 +244,9 @@ later (it is valid ten years) costs the same single re-grant.
 ## Bundle id
 
 The embedded Hammerspoon's `CFBundleIdentifier` is rewritten to
-`com.ergoptiplus.app.hammerspoon` at bundle-assembly time. This isolates its
+`fr.ergopti.ergoptia.hammerspoon` at bundle-assembly time. This isolates its
 preferences from stock Hammerspoon and gives it a Launch Services identity
-distinct from the single-instance outer `com.ergoptiplus.app` bundle. Before
+distinct from the single-instance outer `fr.ergopti.ergoptia` bundle. Before
 spawning that GUI child, the launcher removes inherited `__CFBundleIdentifier`
 and `XPC_SERVICE_NAME` markers so AppKit and `NSUserDefaults` resolve the
 embedded bundle rather than the outer Launch Services identity.

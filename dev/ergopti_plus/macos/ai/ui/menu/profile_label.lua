@@ -23,7 +23,7 @@ local M = {}
 local text_utils = require("core.text.engine.utils")
 
 -- The canonical default prediction count lives in the LLM module's DEFAULT_STATE
--- (single source of truth — CLAUDE.md §5.2). Resolving the fallback here means no
+-- (single source of truth — AGENTS.md (one source of truth)). Resolving the fallback here means no
 -- consumer has to re-derive it.
 local llm_mod = require("ai.engine")
 
@@ -45,7 +45,7 @@ local llm_mod = require("ai.engine")
 function M.format(label, num_preds)
 	if type(label) ~= "string" then return "" end
 	-- Fall back to the configured default (never a hardcoded literal) so the count
-	-- always reflects the user's real setting — CLAUDE.md §5.4.
+	-- always reflects the user's real setting — AGENTS.md (no silent fallbacks).
 	local default_n = (llm_mod and llm_mod.DEFAULT_STATE and llm_mod.DEFAULT_STATE.llm_num_predictions) or 1
 	local n = tonumber(num_preds) or default_n
 	local s = (n > 1) and "s" or ""

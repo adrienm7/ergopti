@@ -1,7 +1,7 @@
 # \_shared/hotstrings/data/catalogue/ — Cross-Driver Hotstring Data
 
 This directory owns common and language-specific hotstring data. The shipped
-Ergopti extension owns its bound files under `static/layouts/registry/ergopti/`.
+Ergopti extension owns its bound files under `packages/layout/layouts/catalog/common/ergopti/`.
 The AHK driver consumes it at runtime via a self-healing `.tsv` cache (no
 generated code is committed), and the Hammerspoon driver consumes it directly.
 
@@ -11,13 +11,15 @@ generated code is committed), and the Hammerspoon driver consumes it directly.
 _shared/hotstrings/data/catalogue/
   _index.toml              Category order, and the [languages] packs
   autocorrection.toml      Brands, acronyms, media, data science, LaTeX
-  magickey.toml            Brands and Git with ★, symbols, section-order markers
+  magickey.toml            Brands and Git with ★, symbols, :shortcode: emoji,
+                           section-order markers
   french/                  French language pack (declared in _index.toml)
     autocorrection.toml      circumflex, diaeresis, œ, names, acronyms, elisions,
                              hyphens, typos
     magickey.toml            French abbreviations, ordinals, places, emoji names
   english/                 English language pack
-    autocorrection.toml      contractions (it’s, I’m, …)
+    autocorrection.toml      contractions (it’s, I’m, …),
+                             common misspellings (recieve)
     magickey.toml            English abbreviations (idk★, ty★, …)
   defaults.toml            Delay and colour fallbacks
   priority.json            Collision priority tiers
@@ -29,7 +31,7 @@ _shared/hotstrings/data/catalogue/
 The hotstrings written for Ergopti's key positions — distance and SFB reduction,
 rolls, French suffixes (`french_distancesreduction` section `suffixes_a`) and the
 magic key's repeat corrections (`magickey` section `repeat_corrections`) — live
-in the Ergopti layout extension, `static/layouts/registry/ergopti/hotstrings/`.
+in the Ergopti layout extension, `packages/layout/layouts/catalog/common/ergopti/hotstrings/`.
 Its manifest binds
 each file to its historical category, feature section and common priority
 tier (`[extension.hotstring_bindings.<stem>]`), so every existing preference

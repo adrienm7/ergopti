@@ -7,30 +7,32 @@ Hosts are bare names: build a URL as f"https://{HOSTS['github']}/...".
 """
 
 APP = {
-    "name": "ErgoptiPlus",
+    "name": "Ergoptia",
     "ahk": "Ergoptia.ahk",
     "exe": "Ergoptia.exe",
-    "bundle": "ErgoptiPlus.app",
+    "bundle": "Ergoptia.app",
     "display_name": "Ergoptia",
+    "engine_bundle": "Hammerspoon.app",
+    "engine_executable": "Hammerspoon",
 }
 
 BUNDLE_IDS = {
-    "launcher": "com.ergoptiplus.app",
-    "hammerspoon": "com.ergoptiplus.app.hammerspoon",
+    "launcher": "fr.ergopti.ergoptia",
+    "hammerspoon": "fr.ergopti.ergoptia.hammerspoon",
 }
 
 SIGNING_IDS = {
-    "runtime_installer": "com.ergoptiplus.app.runtime-installer",
-    "installed_physical_source": "com.ergoptiplus.app.installed-physical-source",
-    "remap_core": "com.ergoptiplus.remap.core",
-    "remap_console": "com.ergoptiplus.remap.console",
-    "remap_cli": "com.ergoptiplus.remap.cli",
+    "runtime_installer": "fr.ergopti.ergoptia.runtime-installer",
+    "installed_physical_source": "fr.ergopti.ergoptia.installed-physical-source",
+    "remap_core": "fr.ergopti.ergoptia.remap.core",
+    "remap_console": "fr.ergopti.ergoptia.remap.console",
+    "remap_cli": "fr.ergopti.ergoptia.remap.cli",
 }
 
 SERVICE_LABELS = {
-    "macos_core": "com.ergoptiplus.runtime.core",
-    "macos_remap_guardian": "com.ergoptiplus.remap-guardian",
-    "macos_virtual_hid": "com.ergoptiplus.runtime.vhid",
+    "macos_core": "fr.ergopti.ergoptia.runtime.core",
+    "macos_remap_guardian": "fr.ergopti.ergoptia.remap-guardian",
+    "macos_virtual_hid": "fr.ergopti.ergoptia.runtime.vhid",
 }
 
 HOSTS = {
@@ -51,4 +53,13 @@ FIELD_REPORT = {
     "folder": "docs/field-reports",
     "base_config_key": "ergoptiFieldBase",
     "environment": "ERGOPTI_FIELD_RUN_ROOT",
+}
+
+PRODUCT_NAMES = {
+    "app": "Ergoptia",
+    "app_file": "Ergoptia",
+    "layout": "Ergopti",
+    "layout_plus": "Ergopti+",
+    "lab": "Ergopti Lab",
+    "trainer": "Ergotype",
 }

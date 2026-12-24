@@ -111,9 +111,11 @@ global _MAX_BUFFER_LEN := 256
 
 ; The coalescing window of the preview render is the shared
 ; [tooltip] preview_render_throttle_ms (_shared/core/timing/data/constants.toml),
-; the same on the three drivers. The first change after a render arms ONE timer;
-; every keystroke typed before it fires is folded into it, because the flush
-; reads the current buffer. A throttle, not a trailing debounce: a restart on
+; the same on the three drivers. It separates two draws and never delays the first
+; (maintainer decision 2026-12-22): a change draws on the next timer turn unless a
+; preview was drawn less than a window ago, and then at the end of that window.
+; ONE timer is armed; every keystroke typed before it fires is folded into it,
+; because the flush reads the current buffer. A throttle, not a trailing debounce: a restart on
 ; every key would postpone the preview for as long as typing continues. At 1 ms
 ; nothing coalesced and every character paid a full render (2026-12-12: ~40 ms
 ; of main-thread time per character, run inside the next OnChar).
@@ -145,6 +147,9 @@ global _HSE_FireLogTimer := 0
 global _PrefixDeferredGeneration := 0
 global _PrefixRenderScheduledGeneration := -1
 global _PrefixRenderTimer := 0
+; When a preview last reached the screen (BootClockWallMs), 0 before the first. A
+; hide leaves it: a preview that comes back within the window does not flicker.
+global _PrefixLastDrawWallMs := 0
 global _PrefixRenderQueuedWallMs := 0
 
 ; What a diagnostic line may print of a keystroke buffer.
@@ -278,7 +283,7 @@ _OnMouseClickReset(*) {
 		; a fresh word, so is_word triggers (e.g. "c★ → c'est") fire at once;
 		; without it the run waits for a delimiter. The unknown focus token
 		; makes _PrefixEnsureInputContext keep this verdict.
-		_PrefixInvalidateInputContext(0, HSE_ClickResetsWordCurrent())
+		_PrefixInvalidateInputContext(0, HSE_ClickResetsWordCurrent(), , "elsewhere")
 		if IsSet(LLM_Bridge_ResetPredictions)
 			LLM_Bridge_ResetPredictions()
 	} catch as Err {
@@ -942,6 +947,8 @@ HotstringPrefixWatcherRebuildIndex() {
 		_extPacks += 1
 	}
 	_buildMs := TickElapsed(_buildStart)
+	; Listed here, on the deferred rebuild, rather than after the first word typed.
+	_NearMissEnds(NewSet)
 	_PrefixIndex := NewIndex
 	_TriggerSet := NewSet
 	; Bundled categories now rebuild from memory (no FileRead, no regex); only
@@ -1146,10 +1153,10 @@ _PrefixTooltipOwnerStillCurrent(Owner) {
 ; @param AtLineStart {Boolean} Whether the caret is at the start of an empty
 ;        input line (HSE_StartIsLineStart).
 ; @return {Object} Immutable state needed by the post-commit effects phase.
-_PrefixCommitInputContext(FocusToken := 0, KnownBoundary := true, AtLineStart := false) {
+_PrefixCommitInputContext(FocusToken := 0, KnownBoundary := true, AtLineStart := false, WordCaret := "unsure") {
 	global _PrefixBuffer, _PrefixFocusedControlToken, _PrefixInputContextGeneration
 	ClearedBuffer := _PrefixBuffer
-	HSE_FeedReset(KnownBoundary, true, AtLineStart)
+	HSE_FeedReset(KnownBoundary, true, AtLineStart, WordCaret)
 	ContentGeneration := _PrefixSetBuffer("")
 	_PrefixFocusedControlToken := FocusToken
 	_PrefixInputContextGeneration += 1
@@ -1209,10 +1216,10 @@ _PrefixInputCommitStillCurrent(Commit) {
 ; @param AtLineStart {Boolean} Whether the caret is at the start of an empty
 ;        input line (HSE_StartIsLineStart).
 ; @return {Integer} Published input-context generation.
-_PrefixInvalidateInputContext(FocusToken := 0, KnownBoundary := true, AtLineStart := false) {
+_PrefixInvalidateInputContext(FocusToken := 0, KnownBoundary := true, AtLineStart := false, WordCaret := "unsure") {
 	PreviousCritical := Critical("On")
 	try {
-		Commit := _PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart)
+		Commit := _PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart, WordCaret)
 	} finally {
 		Critical(PreviousCritical)
 	}
@@ -1243,7 +1250,10 @@ _PrefixApplyIdleReset(NowTick) {
 	Forgotten := { Buffer: HSE_Buffer, Preview: _PrefixBuffer,
 		Boundary: HSE_StartIsWordBoundary, LineStart: HSE_StartIsLineStart,
 		Fragment: _PrefixHasIncompleteFragment() }
-	_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true)
+	; The caret has not moved: a quotation opened before the pause stays open.
+	if (HSE_PrivateAncestry == "" and IsSet(TypographyLayer_Hold))
+		TypographyLayer_Hold(HSE_Buffer)
+	_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true, , "here")
 	; A Backspace that follows still edits the word typed before the pause:
 	; _PrefixRestoreIdleForgottenWord gives it back as long as nothing else
 	; changed the context since this reset.
@@ -1281,7 +1291,10 @@ _PrefixEnsureInputContext(FocusToken := unset) {
 		; line it promised (HSE_StartIsLineStart) is still the one being bound.
 		Unbound := (_PrefixFocusedControlToken == 0)
 		KnownBoundary := Unbound ? HSE_StartIsWordBoundary : true
-		_PrefixInvalidateInputContext(FocusToken, KnownBoundary, Unbound and HSE_StartIsLineStart)
+		if (!Unbound and IsSet(TypographyLayer_Forget))
+			TypographyLayer_Forget()
+		_PrefixInvalidateInputContext(FocusToken, KnownBoundary, Unbound and HSE_StartIsLineStart,
+			Unbound ? "unsure" : "elsewhere")
 	}
 	return true
 }
@@ -1342,9 +1355,20 @@ _PrefixTakeUndoOnKeyDown(VK) {
 		return false
 	Undo := HSE_Undoable
 	HSE_Undoable := ""
+	; The application's own undo brings an erased text back: the user keeps it.
+	if (VK == 0x5A && Undo.HasOwnProp("OnUndone") && _PrefixShortcutModifierHeld())
+		Undo.OnUndone.Call()
 	if (VK != 0x08 || _PrefixShortcutModifierHeld())
 		return false
 	return HSE_UndoExpansion(Undo)
+}
+
+; Whether a key relocates the focus under Ctrl without an OnChar.
+; @param VK {Integer} The key going down.
+; @returns {Boolean}
+_PrefixIsFocusChordVK(VK) {
+	return VK == 0x46   ; F — Find box
+		or VK == 0x4C   ; L — browser address/location control
 }
 
 ; Handle the two genuine Ctrl chords proven to relocate focus without OnChar.
@@ -1352,11 +1376,7 @@ _PrefixTakeUndoOnKeyDown(VK) {
 ; resolved by the caller (_PrefixAltGrMasksCtrl) and excludes that path.
 ; @return {Boolean} True when the chord consumed the context-reset decision.
 _PrefixHandleCtrlContextChord(VK, CtrlHeld, AltGrHeld) {
-	static RelocatingVKs := Map(
-		0x46, true,  ; F — Find box
-		0x4C, true   ; L — browser address/location control
-	)
-	if (!CtrlHeld or AltGrHeld or !RelocatingVKs.Has(VK))
+	if (!CtrlHeld or AltGrHeld or !_PrefixIsFocusChordVK(VK))
 		return false
 	; Focus usually moves only after this keydown callback returns. Publish an
 	; unknown token now; the next OnChar binds the new control generation.
@@ -1412,7 +1432,7 @@ _PrefixTryWrapSelection(Selection, Pair) {
 		; next key entered only one buffer. Publish the new input context through
 		; the shared atomic pair, while retaining ownership of the focused control.
 		if Wrapped
-			_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true)
+			_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true, , "gone")
 	} finally {
 		PrefixWatcherSuppress(false)
 	}
@@ -1461,7 +1481,7 @@ _PrefixCommitPostFireEffect(Effect) {
 ; the OnChar callback permanently if an unhandled error propagates out of it.
 _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 	global _PrefixBuffer, _MAX_BUFFER_LEN, _PrefixWatcherSuppressed, HSE_Suppressed, HSE_Buffer
-	global _PrefixPrivateResidue, HSE_LastEndChar
+	global _PrefixPrivateResidue, HSE_LastEndChar, HSE_TypoNbspStripped
 	global _HSE_TerminalOwner, _UIA_SelectionCache
 	; Serialize from admission, before any observer can yield and reorder ★.
 	; LLM mirroring is RAM-only; its ancillary work owns a deferred callback.
@@ -1632,7 +1652,9 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; trigger a STAR match (e.g. a personal ``,a → ja`` rule fires
 			; on the « a », not on the comma).
 			_HseFeedTick := HotPath_Now()
+			BufferBeforeChar := HSE_Buffer
 	                HSEMatch := HSE_FeedChar(Char, true)
+			HotstringReminder_Typed(BufferBeforeChar, Char)
 			HotPath_LogIfSlow("HSE.FeedChar", _HseFeedTick)
 			; Physical input cannot pass the native hook after capture admission. A
 			; callback already posted just before admission can still arrive here; it is
@@ -1687,12 +1709,25 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; hotstring and no fallback answered this end character. Its correction is
 			; an end-character Spec, dispatched below like any autocorrection.
 			HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
+			; Above it, hotstrings.reminder_mode: a text typed by hand although a
+			; hotstring produces it is reminded, or erased with this character.
+			if (HSEMatch == "" and HotstringReminder_OnChar(Char)) {
+				_PrefixRecordMagicOutcome(Char, "typed_text_erased")
+				return
+			}
 			if (HSEMatch == "" and IsSet(DictionaryLayer_CorrectionSpec)) {
 				DictionaryStarted := HotPath_Now()
 				HSEMatch := DictionaryLayer_CorrectionSpec(Char)
 				HotPath_LogIfSlow("Prefix.Dictionary", DictionaryStarted)
 				if (HSEMatch != "")
 					HSE_LastEndChar := Char
+			}
+			; Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
+			; dashes (design page typography.md), an immediate Spec with no end character.
+			if (HSEMatch == "" and IsSet(TypographyLayer_Spec)) {
+				HSEMatch := TypographyLayer_Spec(Char)
+				if (HSEMatch != "")
+					HSE_LastEndChar := "", HSE_TypoNbspStripped := false
 			}
 			if (HSEMatch != "") {
 				; Kill the obsolete pre-expansion preview before the send burst so it
@@ -1701,7 +1736,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				HotPath_SpanTrace("hotstring.expand")
 				_HseDispatchTick := HotPath_Now()
 				; A match is not necessarily a FIRE: a raw callback may decline (the
-				; E-circumflex deadkey and ellipsis guards refuse in the wrong context), and
+				; E-circumflex deadkey guard refuses in the wrong context), and
 				; the time-activation / mixed-case gates bail too. HSE_DispatchMatch reports
 				; which happened so we do not log an expansion the user never saw.
 				; A personal-info mapping carries the user's IBAN / card / SSN in its
@@ -1876,6 +1911,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 		; voids it (HSE_UndoExpansion).
 		if _PrefixTakeUndoOnKeyDown(VK)
 			return
+		HotstringReminder_OnKeyDown(VK)
 		; A long enough pause before this key starts a new word, whatever the
 		; key does next (a Backspace or a navigation key then applies on top).
 		_PrefixApplyIdleReset(A_TickCount)
@@ -1884,16 +1920,22 @@ _OnPrefixKeyDown(IH, VK, SC) {
 		; keyboard state since the InputHook does not surface modifier flags.
 		; Ctrl+F and Ctrl+L move the focus to another control: they always
 		; publish an unknown focus token.
-		CtrlHeld := KS_IsDown("Control")
-		AltGrHeld := _PrefixAltGrMasksCtrl(KS_IsDown("RAlt"), KS_IsDown("SC138"))
-		if _PrefixHandleCtrlContextChord(VK, CtrlHeld, AltGrHeld)
-			return
-		if KS_IsContextResetKey(VK) || (!_PrefixIsModifierVK(VK) && _PrefixShortcutModifierHeld())
-			_PrefixRevokeIncompleteFragments()
+		; Only those two keys read the modifiers for it.
+		if _PrefixIsFocusChordVK(VK) {
+			CtrlHeld := KS_IsDown("Control")
+			AltGrHeld := _PrefixAltGrMasksCtrl(KS_IsDown("RAlt"), KS_IsDown("SC138"))
+			if _PrefixHandleCtrlContextChord(VK, CtrlHeld, AltGrHeld)
+				return
+		}
 		; An arrow key is an arrow under any modifier: it belongs to
 		; hotstrings.arrow_resets_word, in the ResetVKs branch below.
 		IsArrow := (VK >= 0x25 and VK <= 0x28)
-		if (!IsArrow and !_PrefixIsModifierVK(VK) and _PrefixShortcutModifierHeld()) {
+		; One reading of the modifiers decides the whole key: it takes a dozen
+		; key-state calls, on every character typed.
+		ShortcutHeld := !IsArrow and !_PrefixIsModifierVK(VK) and _PrefixShortcutModifierHeld()
+		if KS_IsContextResetKey(VK) || ShortcutHeld
+			_PrefixRevokeIncompleteFragments()
+		if ShortcutHeld {
 			if (VK == 0x08) {
 				; Ctrl+Backspace deletes the word before the caret, by an amount
 				; this watcher cannot observe: both buffers are wiped whatever the
@@ -1903,7 +1945,8 @@ _OnPrefixKeyDown(IH, VK, SC) {
 				; through to the plain VK==0x08 branch below would chop only ONE
 				; char, leaving the buffer ahead of the screen and later firing an
 				; expansion with backspaces into unrelated text.
-				_PrefixInvalidateInputContext(_PrefixFocusedControlToken, _PrefixWordDeleteChordHeld())
+				DeletesWord := _PrefixWordDeleteChordHeld()
+				_PrefixInvalidateInputContext(_PrefixFocusedControlToken, DeletesWord, , DeletesWord ? "word_deleted" : "gone")
 				; The AI context describes text that is no longer there.
 				if IsSet(LLM_Bridge_OnUnknownEdit)
 					LLM_Bridge_OnUnknownEdit("Modified Backspace")
@@ -1957,14 +2000,21 @@ _OnPrefixKeyDown(IH, VK, SC) {
 			; A bare Enter in a terminal submits the line: the prompt that
 			; follows is empty, and a Backspace there deletes nothing. Shift+Enter
 			; inserts a newline in the multi-line TUIs and keeps no such promise.
+			; Enter starts a new line of the same text.
+			if (VK == 0x0D and HSE_PrivateAncestry == "" and IsSet(TypographyLayer_Hold))
+				TypographyLayer_Hold(HSE_Buffer)
 			AtLineStart := (VK == 0x0D and !_PrefixModifierIsDown.Call("LShift")
 				and !_PrefixModifierIsDown.Call("RShift") and _PrefixTerminalHostFocused())
 			; An arrow leaves the word open when hotstrings.arrow_resets_word
 			; is off; the prediction still learns that the caret moved.
 			if (!IsArrow or HSE_WordResetFlagCurrent(ConfigLeaf.ARROW_RESETS_WORD))
-				_PrefixInvalidateInputContext(FocusToken, KnownBoundary, AtLineStart)
-			else if LoggerIsDebugEnabled()
-				LoggerDebug("PrefixWatcher", "Arrow key: hotstrings.arrow_resets_word is off — the word stays open.")
+				_PrefixInvalidateInputContext(FocusToken, KnownBoundary, AtLineStart,
+					VK == 0x09 or AtLineStart ? "elsewhere" : VK == 0x0D ? "new_line" : "unsure")
+			else {
+				HotstringReminder_CaretMoved()
+				if LoggerIsDebugEnabled()
+					LoggerDebug("PrefixWatcher", "Arrow key: hotstrings.arrow_resets_word is off — the word stays open.")
+			}
 			if IsSet(LLM_Bridge_FeedKeyDownIfActive)
 				LLM_Bridge_FeedKeyDownIfActive(VK, true)
 		}
@@ -1990,6 +2040,9 @@ HotstringEndKeyCompletes(Char) {
 	; Enter's and Tab's own word reset applies to any key that takes no expansion.
 	Decision := HSE_PreviewNextDecision(HSE_Buffer, Char)
 	if !IsObject(Decision) or Decision.EndChar == ""
+		return false
+	; In a password field the key stays the application's: nothing would expand.
+	if HSE_ExpansionWithheld()
 		return false
 	; The Notepad worker verifies the end character it erases, which is not there.
 	; A prediction on screen keeps Tab: it is what the user is accepting.
@@ -2110,7 +2163,9 @@ _PrefixWordTail(Buf) {
 _PrefixCommitBackspace() {
 	global _PrefixBuffer
 	_PrefixRestoreIdleForgottenWord()
+	BufferBefore := HSE_Buffer
 	HSE_FeedBackspace(true, true)
+	HotstringReminder_Backspaced(BufferBefore)
 	if (_PrefixBuffer == "") {
 		; Empty does not always mean "nothing to step back over". Typing a
 		; terminator resets the preview while the engine keeps it, so deleting
@@ -2148,6 +2203,7 @@ _PrefixRestoreIdleForgottenWord() {
 	if (Forgotten.Generation != _PrefixInputContextGeneration
 			or Forgotten.ContentGeneration != _PrefixContentGeneration or HSE_Buffer != "")
 		return false
+	TypedWord_Restored()
 	HSE_Buffer := Forgotten.Buffer
 	HSE_StartIsWordBoundary := Forgotten.Boundary
 	HSE_StartIsLineStart := Forgotten.LineStart
@@ -2456,9 +2512,12 @@ HotstringPrefixWatcherEmitDismissedRecord(DismissedRecord) {
 ; TooltipShow is asynchronous, so scheduling/logging at request time produced
 ; phantom suggestion rows and LLM timers when UIA later rejected the render.
 HotstringPrefixWatcherOnSurfacePresented(Items, SurfaceToken) {
-	global _PrefixVisibleFireDecisions
+	global _PrefixVisibleFireDecisions, _PrefixLastDrawWallMs
 	if !IsObject(Items) or !IsObject(SurfaceToken)
 		return false
+	; A surface already replaced was drawn all the same. A prediction carries no row.
+	if Items.Length > 0
+		_PrefixLastDrawWallMs := BootClockWallMs()
 	PrimaryItem := 0
 	ClosesHotstringSuggestion := false
 	PreviousCritical := Critical("On")
@@ -2626,26 +2685,68 @@ _CheckNearMiss(Buf, Generation := unset, PausedOverride := unset) {
 			Entry.Trigger, Entry.Output, Entry.Category)
 		return
 	}
-	; Edit-distance-1 check — scan triggers of same length ± 1
-	BufLen := StrLen(Word)
-	for trig, Entry in _TriggerSet {
-		tLen := StrLen(trig)
-		if (Abs(tLen - BufLen) > 1)
-			continue
-		if (_EditDistance1(key, trig)) {
-			if _NearMissIsWithheld(Entry)
-				return
-			CanPublish := IsSet(PausedOverride)
-				? _PrefixDeferredCanPublish(Generation, PausedOverride)
-				: _PrefixDeferredCanPublish(Generation)
-			if !CanPublish
-				return
-			try KL_LogHotstringNearMiss("hotstring_near_miss",
-				Entry.Trigger, Entry.Output, Entry.Category)
-			; Only report the first near-miss per reset to avoid spam
-			return
+	; Only report the first near-miss per reset to avoid spam
+	Near := _NearMissFirst(_TriggerSet, key)
+	if Near == ""
+		return
+	Entry := _TriggerSet[Near]
+	if _NearMissIsWithheld(Entry)
+		return
+	CanPublish := IsSet(PausedOverride)
+		? _PrefixDeferredCanPublish(Generation, PausedOverride)
+		: _PrefixDeferredCanPublish(Generation)
+	if !CanPublish
+		return
+	try KL_LogHotstringNearMiss("hotstring_near_miss",
+		Entry.Trigger, Entry.Output, Entry.Category)
+}
+
+; The first trigger, in the set's own order, one edit away from Key.
+;
+; This runs after every word, as the next one starts: comparing the word with the
+; whole catalogue took about 3 ms. One edit cannot touch both ends of a word, so
+; the two texts share their first character or their last one, and only the
+; triggers of a fitting length that do are compared.
+; @param Triggers {Map} Lowercased trigger -> entry.
+; @param Key {String} The typed word, lowercased, two characters or more.
+; @returns {String} The trigger, "" when none is that close.
+_NearMissFirst(Triggers, Key) {
+	Ends := _NearMissEnds(Triggers)
+	Length := StrLen(Key)
+	First := SubStr(Key, 1, 1), Last := SubStr(Key, -1)
+	Best := ""
+	loop 3 {
+		Near := Length + A_Index - 2
+		for Bucket in [Near . "^" . First, Near . "$" . Last]
+			if Ends.Has(Bucket)
+				for Trigger in Ends[Bucket]
+					; A map lists its texts by code unit, which is this comparison.
+					if (Best == "" || StrCompare(Trigger, Best, true) < 0) && Triggers.Has(Trigger)
+							&& _EditDistance1(Key, Trigger)
+						Best := Trigger
+	}
+	return Best
+}
+
+; The triggers of a set by length and end character. It is a property of the set,
+; so the rebuild that swaps the set drops it, and it is built again when the set
+; has grown or shrunk since. A name it lists is checked in the set before use.
+; @param Triggers {Map} Lowercased trigger -> entry.
+; @returns {Map} "<length>^<first>" and "<length>$<last>" -> triggers.
+_NearMissEnds(Triggers) {
+	if Triggers.HasOwnProp("NearMissEnds") && Triggers.NearMissEnds.Count == Triggers.Count
+		return Triggers.NearMissEnds.Buckets
+	Buckets := Map()
+	for Trigger in Triggers {
+		Length := StrLen(Trigger)
+		for Bucket in [Length . "^" . SubStr(Trigger, 1, 1), Length . "$" . SubStr(Trigger, -1)] {
+			if !Buckets.Has(Bucket)
+				Buckets[Bucket] := []
+			Buckets[Bucket].Push(Trigger)
 		}
 	}
+	Triggers.NearMissEnds := { Count: Triggers.Count, Buckets: Buckets }
+	return Buckets
 }
 
 ; Returns true when the Levenshtein distance between a and b is exactly 1.
@@ -2694,14 +2795,23 @@ KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
 		"app",         Keystats.session_app,
 		"trigger",     trigger,
 		"replacement", replacement,
-		"h_type",      h_type
+		"h_type",      KL_HotstringFamily(h_type)
 	))
 }
 
 ; Ask the canonical engine oracle for the current completion decisions and
 ; project them into tooltip rows. The file catalogue is deliberately absent.
-; Throttled render scheduler — see [tooltip] preview_render_throttle_ms. The first
-; keystroke arms a one-shot timer; the next ones find it armed and leave it, so
+; How long a preview asked for at NowMs waits before it is drawn.
+; @param NowMs {Number} The clock of the request, in milliseconds.
+; @param LastDrawMs {Number} The same clock at the last draw, 0 when none was made.
+; @param WindowMs {Number} The least time between two draws.
+; @returns {Number} 0 to draw on the next timer turn.
+_PrefixRenderWaitMs(NowMs, LastDrawMs, WindowMs) {
+	return LastDrawMs == 0 ? 0 : Max(0, WindowMs - (NowMs - LastDrawMs))
+}
+
+; Throttled render scheduler — see [tooltip] preview_render_throttle_ms. A keystroke
+; arms a one-shot timer; the next ones find it armed and leave it, so
 ; a burst collapses into one render per window. The flush re-runs the lookup
 ; against the CURRENT buffer, so the coalesced render always reflects the latest
 ; typed state. Only the visual preview is deferred — the expansion/fire path
@@ -2710,7 +2820,7 @@ KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
 _PrefixScheduleRender() {
 	global _PrefixRenderScheduledGeneration, _PrefixRenderTimer
 	global _PrefixDeferredGeneration
-	global _PrefixRenderQueuedWallMs
+	global _PrefixRenderQueuedWallMs, _PrefixLastDrawWallMs
 	QueuedWallMs := BootClockWallMs()
 	; Read outside the arming try below: a missing registry key must fail loudly,
 	; not read as a refused timer that leaves the preview silently undrawn.
@@ -2726,7 +2836,9 @@ _PrefixScheduleRender() {
 		; A new lifecycle gets a new immutable owner.
 		TimerCancel(_PrefixRenderTimer)
 		_PrefixRenderScheduledGeneration := _PrefixDeferredGeneration
-		try _PrefixRenderTimer := TimerAfter(ThrottleMs / 1000,
+		WaitMs := _PrefixRenderWaitMs(QueuedWallMs, _PrefixLastDrawWallMs, ThrottleMs)
+		; At once is the next timer turn, once the key's own callback has returned.
+		try _PrefixRenderTimer := TimerAfter(Max(1, Ceil(WaitMs)) / 1000,
 			_PrefixRenderFlush.Bind(_PrefixDeferredGeneration),
 			PREVIEW_RENDER_TIMER_PRIORITY)
 		catch {
@@ -2803,8 +2915,16 @@ _PrefixRenderFlush(Generation := unset) {
 	; messages (a key-down or OnChar callback): without a segment of its own, its
 	; unsegmented time was billed to that callback as own time.
 	RenderStarted := HotPath_Now()
-	try
-		_LookupAndRender()
+	try {
+		; A password field shows no suggestion of what it would not expand.
+		if HSE_ExpansionWithheld() {
+			if TooltipIsVisible() {
+				TooltipHide("SecureField", true)
+				_NotifySuggestionDismissed()
+			}
+		} else
+			_LookupAndRender()
+	}
 	catch as Err
 		try LoggerError("PrefixWatcher", "Deferred render failed: {1}.", Err.Message)
 	HotPath_LogIfSlow("Prefix.RenderFlush", RenderStarted)

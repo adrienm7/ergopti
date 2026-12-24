@@ -1,6 +1,7 @@
---- static/ergopti_plus/linux/tests/unit/ai/engine/ollama/test_retained_composition.lua
+--- apps/ergoptia/src/linux/tests/unit/ai/engine/ollama/test_retained_composition.lua
 --- Receives the actual composition's live installation ports and canonical plan.
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 local original_composition = package.loaded["ai.engine.local_servers.runtime_composition"]
 helpers.describe("Retained Ollama runtime composition", function()
  helpers.it("live repair forwards canonical resolver asset and native archive factory without updater metadata", function()
@@ -16,7 +17,7 @@ helpers.describe("Retained Ollama runtime composition", function()
   Compose.new({ source = { current = yes, publish = yes, app_capture = yes, app_current = yes },
    timings = { ms = function() return 100 end, count = function() return 0 end },
    free_space = { free_bytes = function() return 7 end },
-   resolver = { plan = function() return { asset = asset, parent = "/home/user/.local/share/ergopti" } end, current = yes },
+   resolver = { plan = function() return { asset = asset, parent = "/home/user/.local/share/" .. APP_FOLDER } end, current = yes },
    installed = { capture = function() return {} end }, file_factory = {}, archive_factory = archive,
    admission = { new = function() return files end }, install_phase = { start = function(ports, options)
     assert(ports.archive_factory == archive and ports.files == files and options.asset == asset and options.budget == budget)

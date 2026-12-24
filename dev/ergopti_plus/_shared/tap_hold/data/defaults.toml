@@ -63,6 +63,10 @@
 #                        Its key bindings live in _shared/layouts/data/layers.recommended.toml
 #                        and the user's layers.toml, not in this file.
 #   - ``hold_modifier``: modifier emitted on hold (mutex with hold_layer).
+#   - ``tap_action_{n}`` / ``hold_after_taps_{n}``: a tap dance, the fields of
+#                        shared_file.toml [tap_dance]. A key with one waits its
+#                        delay after a tap before that tap runs. A user who
+#                        changes the key's tap or hold does not inherit them.
 #
 # tap_action and hold_* are independent — a key may declare only one of them.
 
@@ -162,9 +166,15 @@ hold_modifier = "ctrl"
 # ===== 1.2 left_shift =====
 # ==========================
 
+# Two taps cut (maintainer decision of 2026-12-22); the copy of the first one does
+# not wait (shared_file.toml [tap_dance.superseded_by]). The hold after one tap is
+# Shift again: without it the second press would be the last count and cut as it
+# goes down, and a capital typed right after a copy would cut instead.
 [tap_hold.keys.left_shift]
 tap_action = "copy"
 hold_modifier = "shift"
+tap_action_2 = "cut"
+hold_after_taps_1 = "shift"
 
 
 
@@ -172,9 +182,13 @@ hold_modifier = "shift"
 # ===== 1.3 left_ctrl =====
 # =========================
 
+# Two taps paste without the formatting (maintainer decision of 2026-12-22);
+# the hold after one tap is Ctrl again, as Left Shift's is Shift.
 [tap_hold.keys.left_ctrl]
 tap_action = "paste"
 hold_modifier = "ctrl"
+tap_action_2 = "paste_plain"
+hold_after_taps_1 = "ctrl"
 
 
 
@@ -242,6 +256,16 @@ hold_modifier = "alt"
 # KEY_ORDER and a macOS fallback whose `action = true`, meant as `fn = true`,
 # put Fn under the right hand. tools/test/test-tap-hold-key-catalog-single-source.cjs
 # holds each column to its engine and each tray to this table.
+#
+# The Copilot key and the Menu key follow Right Ctrl, the place they take on
+# the keyboard (a Copilot key often replaces Right Ctrl or Menu). The Copilot
+# key has no scan code of its own: its firmware sends Left Win, Left Shift and
+# F23, and only the Windows driver reads that chord as one key
+# (keyboard/engine/keys/copilot/copilot.ahk); the Linux engine resolves one evdev key
+# per tap-hold, so its menu says why the key is missing there, and macOS has no
+# Copilot key. A Mac keyboard has no Menu key either. `combinations = false`
+# keeps a key out of « Combinaisons de touches »: no pair hotkey exists for it
+# on any driver, so a pair would be offered and never fire.
 [tap_hold.catalog]
 keys = [
 	{ id = "escape", hand = "left", ahk = "escape", hs = "escape", linux = "escape" },
@@ -259,6 +283,8 @@ keys = [
 	{ id = "right_command", hand = "right", hs = "right_command" },
 	{ id = "right_option", hand = "right", hs = "right_option" },
 	{ id = "right_ctrl", hand = "right", ahk = "right_ctrl", linux = "right_ctrl" },
+	{ id = "copilot", hand = "right", ahk = "copilot", combinations = false },
+	{ id = "context_menu", hand = "right", ahk = "context_menu", linux = "context_menu", combinations = false },
 	{ id = "right_shift", hand = "right", ahk = "right_shift", hs = "right_shift", linux = "right_shift" },
 	{ id = "enter", hand = "right", ahk = "enter", hs = "return_or_enter", linux = "enter" },
 	{ id = "backspace", hand = "right", ahk = "backspace", hs = "delete_or_backspace", linux = "backspace" },
@@ -289,7 +315,8 @@ keys = [
 # Slot encodings:
 #   [hs_tap_hold]  key = { tap = <action_id>, hold = <action_id> }
 #   [hs_combos]    id  = { combo = <action_id>, tap = <action_id>, hold = <action_id> }
-# Action ids reference macos/keyboard/data/actions.json.
+# Action ids reference macos/keyboard/data/actions.json. A key may add the
+# tap-dance fields of shared_file.toml [tap_dance], with the same ids.
 
 [hs_timeouts]
 # There is no tap/hold threshold declared here (it was 250 ms, a second
@@ -313,7 +340,7 @@ combo_symmetric = false
 escape = { tap = "none", hold = "none" }
 tab = { tap = "alt_tab_monitor", hold = "alt" }
 caps_lock = { tap = "return", hold = "cmd" }
-left_shift = { tap = "copy", hold = "shift" }
+left_shift = { tap = "copy", hold = "shift", tap_action_2 = "cut", hold_after_taps_1 = "shift" }
 fn = { tap = "paste", hold = "cmd" }
 left_control = { tap = "cut", hold = "ctrl" }
 left_option = { tap = "delete_fwd", hold = "cmd_shift" }

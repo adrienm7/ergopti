@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local uv = require('luv')
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
 local origin = assert(os.getenv('ERGOPTI_ACCEPT_ORIGIN'))
 package.loaded['platform.focus.secure_field_detector'] = { isSecureField = function() return false end, isUrlBar = function() return false end }
@@ -29,7 +31,7 @@ package.loaded['ai.engine.settings.profile_settings'] = {
 local engine = require('ai.engine.prediction.engine')
 local applied, resets, accepted, timeout = 0, 0, false, false
 local partial_inflight = false
-engine.init({ focus_id = function() return "owned-transport-target" end, engine = {reset = function() resets = resets + 1 end}, apply_prediction = function(candidate)
+engine.init({ focus_id = function() return "owned-transport-target" end, engine = {reset_after_text = function() resets = resets + 1 end}, apply_prediction = function(candidate)
 	assert(candidate.to_type == ' que tout le monde aille bien')
 	applied = applied + 1
 	return true

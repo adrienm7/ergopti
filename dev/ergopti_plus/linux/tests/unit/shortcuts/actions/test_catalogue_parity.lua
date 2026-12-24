@@ -72,7 +72,8 @@ local function without_tools(body)
 		return real_getenv(name)
 	end
 	Shell._set_runner(function() return false end)
-	local ok, err = pcall(body)
+	-- No tool is present: the trusted resolver finds none, whatever the host has.
+	local ok, err = pcall(helpers.with_available_programs, function() return nil end, body)
 	Shell._reset_runner()
 	os.getenv = real_getenv
 	if not ok then error(err, 0) end
@@ -199,7 +200,7 @@ helpers.describe("action picker items (Linux)", function()
 		-- the very core the headings are read from.
 		local saved = {}
 		for _, name in ipairs({ "core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core", MANAGER }) do
-			saved[name] = package.loaded[name]
+			saved[name] = package.loaded[name] or false
 		end
 		package.loaded["core.i18n.engine.i18n"] = nil
 		package.loaded["core.i18n.engine.locale"] = nil
@@ -250,7 +251,7 @@ helpers.describe("action picker items (Linux)", function()
 					code .. ": the page must list the catalogue's actions in the catalogue's order")
 			end
 		end)
-		for name, module in pairs(saved) do package.loaded[name] = module end
+		for name, module in pairs(saved) do package.loaded[name] = module or nil end
 		if not ok then error(err, 0) end
 	end)
 
@@ -265,7 +266,7 @@ helpers.describe("action picker items (Linux)", function()
 		local by_id = {}
 		for _, item in ipairs(items) do if item.type == "action" then by_id[item.id] = item end end
 		helpers.assert_eq(by_id.left_click_toggle.disabled, true,
-			"xdotool cannot hold a button under Wayland, so the row is greyed")
+			"/usr/bin/xdotool cannot hold a button under Wayland, so the row is greyed")
 		helpers.assert_eq(by_id.left_click_toggle.hint,
 			require("core.i18n.engine.i18n").get("dialog.action_picker.requires_x11"))
 		helpers.assert_eq(by_id.open_url.disabled, true, "no xdg-open on PATH, nothing to open a URL with")
@@ -288,8 +289,9 @@ helpers.describe("action picker items (Linux)", function()
 		local M = recording_manager()
 		local function rows(nautilus)
 			Display._set_for_test(Display.X11, "xfce")
-			Shell._set_runner(function(command) return nautilus or not command:find("nautilus", 1, true) end)
-			local ok, items = pcall(M.get_picker_items)
+			Shell._set_runner(function() return true end)
+			local ok, items = pcall(helpers.with_available_programs,
+				function(name) return nautilus or name ~= "nautilus" end, M.get_picker_items)
 			Shell._reset_runner()
 			Display._set_for_test(nil, nil)
 			helpers.assert_true(ok, tostring(items))
@@ -501,7 +503,7 @@ helpers.describe("Cursor-window native picker admission", function()
 			Shell.has_command = function() return true end
 			Shell.run = function(command)
 				probes = probes + 1
-				helpers.assert_eq(command, "timeout --foreground 1 sh -c ':' >/dev/null 2>&1")
+				helpers.assert_eq(command, "/usr/bin/timeout --foreground 1 /bin/sh -c ':' >/dev/null 2>&1")
 				if receipt == "throw" then error("controlled native capability refusal") end
 				if receipt == "supported" then return true, "" end
 				if receipt == "refused" then return false, "" end

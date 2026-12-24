@@ -296,7 +296,7 @@ Test("config transition runtime: unrelated locator cannot authorize boot default
 	(*) => _CTRT_BootDefaultRefused(Map("LogsDirPath", "D:\Logs\")))
 
 _CTRT_BootDefaultIsExact() {
-	DefaultDir := "C:\Users\OwnedFixture\AppData\Local\Ergopti\config\"
+	DefaultDir := "C:\Users\OwnedFixture\AppData\Local\" . AppDirsFolderName() . "\config\"
 	AssertEqual(DefaultDir, ConfigTransitionSelectBootConfigDir(Map(), DefaultDir))
 	AssertEqual(DefaultDir, ConfigTransitionSelectBootConfigDir(
 		Map("ConfigDirPath", ""), DefaultDir))
@@ -306,7 +306,7 @@ Test("config transition runtime: ordinary boot default bytes are preserved "
 	_CTRT_BootDefaultIsExact)
 
 _CTRT_BootUncDefaultIsExact() {
-	DefaultDir := "\\server\profiles\OwnedFixture\AppData\Local\Ergopti\config\"
+	DefaultDir := "\\server\profiles\OwnedFixture\AppData\Local\" . AppDirsFolderName() . "\config\"
 	AssertEqual(DefaultDir, ConfigTransitionSelectBootConfigDir(Map(), DefaultDir))
 }
 Test("config transition runtime: absolute UNC boot default stays supported "

@@ -13,6 +13,7 @@ local helpers = require("tests.helpers")
 local Core = require("apps.cloner_core")
 local Flow = require("apps.cloner")
 local quote = require("core.text.engine.utils_core").shell_quote
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local CATALOGUE = Core.load_families()
 
@@ -62,13 +63,25 @@ helpers.describe("Linux App Cloner", function()
 	helpers.it("app cloner: gives a Chromium clone its own profile, window class and web-app window", function()
 		local plan = plan_for("/usr/bin/chromium %U", { open_item = "https://mail.example.com/" })
 		helpers.assert_eq(plan.family, "chromium")
-		helpers.assert_contains(plan.launcher_text, "'--user-data-dir=/home/u/.local/share/ergopti/app_cloner/work-browser/profile'")
+		helpers.assert_contains(plan.launcher_text, "'--user-data-dir=/home/u/.local/share/" .. APP_FOLDER .. "/app_cloner/work-browser/profile'")
 		helpers.assert_contains(plan.launcher_text, "'--class=ergopti-clone-work-browser'")
 		helpers.assert_contains(plan.launcher_text, "'--app=https://mail.example.com/'")
 		helpers.assert_contains(plan.desktop_text, "StartupWMClass=ergopti-clone-work-browser\n")
 		helpers.assert_contains(plan.desktop_text, "Name=Work Browser\n")
 		helpers.assert_contains(plan.desktop_text, "Icon=source-icon\n")
 		helpers.assert_eq(plan.desktop_path, "/home/u/.local/share/applications/ergopti-clone-work-browser.desktop")
+	end)
+
+	helpers.it("(second-launch-clone) only a clone of this application tells its launcher that it is one", function()
+		for _, exec in ipairs({ APP_FOLDER .. " --tray", '/bin/bash "/home/u/.local/bin/ergopti-hotstrings" --tray',
+			"/home/u/Apps/" .. require("core.text.engine.identifiers").app.name .. "-1.2.1-x86_64.AppImage" }) do
+			helpers.assert_contains(plan_for(exec).launcher_text, "export ERGOPTI_APP_CLONE='work-browser'\n",
+				"a clone of the application must not close the original")
+		end
+		for _, exec in ipairs({ "gnome-calculator", "/usr/bin/chromium %U", "/opt/" .. APP_FOLDER .. "-tools/run" }) do
+			helpers.assert_nil(plan_for(exec).launcher_text:find("ERGOPTI_APP_CLONE", 1, true),
+				"another program's clone would hand the mark to the original it may start")
+		end
 	end)
 
 	helpers.it("(bap-004-vscode-variants) a VSCodium or Insiders clone links its own settings and extensions", function()
@@ -167,7 +180,7 @@ helpers.describe("Linux App Cloner", function()
 		helpers.assert_eq(messages[1], "warning:apps.cloner.err_path_missing|/does/not/exist")
 		helpers.assert_eq(written, plan)
 		helpers.assert_eq(plan.family, "firefox")
-		helpers.assert_contains(plan.launcher_text, "'--no-remote' '--profile' '/home/u/.local/share/ergopti/app_cloner/firefox-work/profile'")
+		helpers.assert_contains(plan.launcher_text, "'--no-remote' '--profile' '/home/u/.local/share/" .. APP_FOLDER .. "/app_cloner/firefox-work/profile'")
 		helpers.assert_contains(plan.launcher_text, "'https://example.com' \"$@\"")
 	end)
 end)

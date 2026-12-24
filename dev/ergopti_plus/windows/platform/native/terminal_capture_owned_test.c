@@ -1,4 +1,4 @@
-// static/ergopti_plus/windows/platform/native/terminal_capture_owned_test.c
+// apps/ergoptia/src/windows/platform/native/terminal_capture_owned_test.c
 /**
  * @file terminal_capture_owned_test.c
  * @brief Exercises capture intervals and processed frontiers without native input.

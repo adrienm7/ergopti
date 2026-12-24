@@ -1,1 +1,0 @@
-import{n as e}from"../chunks/XKyaHtl9.js";import"../chunks/CFanQ2AK.js";import"../chunks/DrgYvoPP.js";import{t}from"../chunks/f50PWSPE.js";var n=e({csr:()=>!1,trailingSlash:()=>r}),r=`always`;function i(e){t(e,{from:`/ergopti-plus/presentation`})}export{i as component,n as universal};

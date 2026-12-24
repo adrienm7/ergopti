@@ -55,9 +55,9 @@ _HCP_Register(Rule) {
 ; Types Text into a clean engine holding Rules; returns what the screen shows.
 ; StartUnknown leaves the buffer start off a known word boundary.
 _HCP_Replay(Rules, Text, MaxArrows, StartUnknown := false) {
-	global HSE_CascadeMaxArrows, _AHK_SendInput, _SendHook, _HotstringRegistrar, _HCP_Screen
+	global HSE_CascadeMaxArrows, _AHK_SendBatch, _SendHook, _HotstringRegistrar, _HCP_Screen
 	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
-	SavedInput := _AHK_SendInput
+	SavedInput := _AHK_SendBatch
 	SavedHook := _SendHook
 	SavedRegistrar := _HotstringRegistrar
 	SavedArrows := HSE_CascadeMaxArrows
@@ -66,7 +66,7 @@ _HCP_Replay(Rules, Text, MaxArrows, StartUnknown := false) {
 	_HCP_Screen := ""
 	_SendHook := 0
 	_HotstringRegistrar := 0
-	_AHK_SendInput := _HCP_SendInput
+	_AHK_SendBatch := _HCP_SendInput
 	HSE_CascadeMaxArrows := MaxArrows
 	HSE_WORD_TERMINATORS := " `t`n"
 	HSE_CONSUMED_DELIMITERS := ""
@@ -87,7 +87,7 @@ _HCP_Replay(Rules, Text, MaxArrows, StartUnknown := false) {
 		}
 		return _HCP_Screen
 	} finally {
-		_AHK_SendInput := SavedInput
+		_AHK_SendBatch := SavedInput
 		_SendHook := SavedHook
 		_HotstringRegistrar := SavedRegistrar
 		HSE_CascadeMaxArrows := SavedArrows

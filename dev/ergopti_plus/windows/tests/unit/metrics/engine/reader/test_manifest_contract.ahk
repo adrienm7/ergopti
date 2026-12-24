@@ -815,8 +815,6 @@ _KLRMedia_PreservesForeignTemporaryTable() {
 Test("Semantic media history: foreign temporary table is preserved", _KLRMedia_PreservesForeignTemporaryTable)
 
 _KLRMedia_RetainsCleanupRefusal() {
-	Body := _DriverFuncBody("KLR__MediaProjectionRows")
-	AssertTrue(Body != "", "negative controls require the actual projection owner function")
 	Db := _KLRMedia_OpenFixture()
 	try {
 		NativeExceptDrop := (OwnedDb, Sql) => InStr(Sql, "DROP TABLE", true) ? false : SQLite_Exec(OwnedDb, Sql)
@@ -888,7 +886,6 @@ Test("Semantic media history: compatible warm cache private upgrade", _KLRMedia_
 
 _KLRMedia_UpgradeRefusalPreservesPublished() {
 	global _SharedDir
-	AssertTrue(_DriverFuncBody("KLR_UpgradeMediaCache") != "", "the negative schedule requires the actual upgrade owner")
 	KLR_ResetCache()
 	Db := _KLRManifest_OpenFixture((OwnedDb) => SQLite_Exec(OwnedDb,
 		FileRead(_SharedDir . "\metrics\data\db\schema.sql", "UTF-8")))
@@ -915,7 +912,6 @@ _KLRMedia_UpgradeRefusalPreservesPublished() {
 Test("Semantic media history: failed cache upgrade retains published source", _KLRMedia_UpgradeRefusalPreservesPublished)
 
 _KLRMedia_CheckedCloseRefusesLiveStatement() {
-	AssertTrue(_DriverFuncBody("SQLite_CloseChecked") != "", "the native close control requires its real source owner")
 	Db := _KLRManifest_OpenFixture()
 	Statement := 0
 	try {
@@ -1003,7 +999,7 @@ _KFCD_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -1102,6 +1098,8 @@ _KMD_ChildSource() {
 		AssertTrue(RegExMatch(FileRead(Owner, "UTF-8"), "ms)^class " . Spec[2] . " \{.*?^\}", &Definition) > 0)
 		Source .= Definition[0] . "`n"
 	}
+	; The shared row rule the flush tick asks.
+	Source .= "#Include " . _DriverProductionFileForSymbol("KL_LedgerRowIsIdle", _DriverDir) . "`n"
 	for Symbol in ["_KL_PublishBufferSnapshot", "_KL_RestoreBufferSnapshot", "KL_AppCat_Get",
 		"KL_AppCat_RequireInit", "_KL_AppCat_RecordLabel", "KL_Mouse_ParkTick", "_KL_Mouse_ProcessParkSample",
 		"_KL_Mouse_ShouldFilter", "KL_BumpMouseDistance", "KL_BumpMouseClick", "KL_Hook_Tick", "KL_Hook_LivePush"] {
@@ -1128,7 +1126,7 @@ _KMD_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -1232,7 +1230,7 @@ _KTAC_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -1352,7 +1350,7 @@ _KCTR_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -1561,7 +1559,7 @@ _KLDL_Frontend(Root, Kind) {
 	global _DriverDir
 	static RetirementDebt := 0
 	AssertFalse(IsObject(RetirementDebt), "An unresolved frontend child must retain its exact owned input directory")
-	Repo := FSResolveDirectoryPath(_DriverDir . "\..\..\..")
+	Repo := RepoPaths.RepoRoot()
 	Script := Repo . "\tools\test\support\typing-live-inventory.cjs"
 	AssertTrue(FSStrictExists(Script), "The actual frontend fixture must exist")
 	Directory := A_Temp . "\ergopti_live_inventory_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)
@@ -1576,7 +1574,7 @@ _KLDL_Frontend(Root, Kind) {
 		Handle := ShellRunner_SpawnTreeOwned("node.exe", [Script, Directory, Kind], Complete)
 		AssertTrue(Handle.start(), "The real Node frontend process must start")
 		Started := A_TickCount
-		while State.Calls = 0 && TickElapsed64(Started) < 15000 {
+		while State.Calls = 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

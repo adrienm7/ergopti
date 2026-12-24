@@ -181,7 +181,9 @@ AppCloner_Plan(Request) {
 	Family := AppCloner_Family(Catalogue, Request["program"], Request.Get("has_marker", 0))
 	Base := AppCloner_Slug(Request["name"])
 	Id := Base, Suffix := 1
-	Folder := Request["programs"] . "\Ergopti\"
+	; The Start Menu folder and the profiles are the application's own folders,
+	; named after it like every other one (app_dirs, products.json).
+	Folder := Request["programs"] . "\" . AppDirsFolderName() . "\"
 	Shortcut := Folder . AppCloner_ShortcutName(Request["name"])
 	; A name already taken gets a suffix on both its profile and its shortcut, so
 	; a second clone never shares the first one's profile or overwrites its entry.
@@ -191,7 +193,7 @@ AppCloner_Plan(Request) {
 		Id := Base . "-" . Suffix
 		Shortcut := Folder . AppCloner_ShortcutName(Request["name"] . " (" . Suffix . ")")
 	}
-	Root := Request["data_home"] . "\Ergopti\" . Catalogue["profile_folder"] . "\" . Id
+	Root := Request["data_home"] . "\" . AppDirsFolderName() . "\" . Catalogue["profile_folder"] . "\" . Id
 	Profile := Root . "\profile"
 	Plan := Map("id", Id, "family", Family, "isolated", Family != "native", "profile", Profile,
 		"folders", Family != "native" ? [Profile] : [], "links", [],

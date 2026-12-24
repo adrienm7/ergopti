@@ -32,7 +32,7 @@ Work top to bottom: a failure early on makes the later results meaningless.
 **Run the checklist rather than reading it:**
 
 ```bash
-bash static/ergopti_plus/linux/tests/hardware/core/validate.sh
+bash apps/ergoptia/src/linux/tests/hardware/core/validate.sh
 ```
 
 It answers everything a machine can answer — permissions, groups, `/dev/uinput`,
@@ -50,7 +50,7 @@ for what each answer means and what to do when it is wrong.
 ## 0. Before anything
 
 ```bash
-bash static/ergopti_plus/linux/install.sh
+bash apps/ergoptia/src/linux/install.sh
 # then log out and back in — group membership is read at session start
 id -nG | tr ' ' '\n' | grep -E '^(input|uinput)$'
 ls -l /dev/uinput

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/updater/run_updater_temp_ownership_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/updater/run_updater_temp_ownership_receipts.py
 #
 # Real TLS/curl, native temporary allocation, SHA-256 and public download/cancel
 # paths must preserve the fixture-owned foreign names in the retained namespace.
@@ -25,6 +25,8 @@ import time
 
 ARCHIVE = b"Synthetic download bytes; this fixture never installs them"
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local uv = require("luv")
 local Manager = require("updater.engine.manager")
 local ScriptActions = require("shortcuts.engine.script_actions")
@@ -273,6 +275,7 @@ def main():
 
         server = Origin(("127.0.0.1", 0), Handler)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(cert, key)
         server.socket = context.wrap_socket(server.socket, server_side=True)
         thread = threading.Thread(target=server.serve_forever, daemon=True)

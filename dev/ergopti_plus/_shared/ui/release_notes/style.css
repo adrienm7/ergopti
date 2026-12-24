@@ -21,19 +21,19 @@ body {
 }
 
 body {
-	background: var(--theme-white);
-	color: var(--theme-grey-1a1a1a);
+	background: var(--scale-canvas);
+	color: var(--scale-text);
 	font-family:
 		'Segoe UI',
 		-apple-system,
 		'Helvetica Neue',
 		sans-serif;
-	font-size: 13px;
+	font-size: 0.8125rem;
 	line-height: 1.55;
 	overflow-wrap: anywhere;
 	overflow-x: hidden;
 	overflow-y: auto;
-	padding: 14px 18px;
+	padding: 0.875rem 1.125rem;
 }
 
 /* =============================== */
@@ -42,136 +42,136 @@ body {
 /* =============================== */
 /* =============================== */
 
-#empty-notes {
-	color: var(--theme-grey-888);
+.empty-notes {
+	color: var(--scale-muted);
 	font-style: italic;
 	text-align: center;
 }
 
 /* A rendered heading's tag is the level it is read at (markdown.js, topLevel);
    its class md-h1 to md-h6 is its Markdown level, which its look follows. */
-#release-notes .md-h1,
-#release-notes .md-h2,
-#release-notes .md-h3,
-#release-notes .md-h4,
-#release-notes .md-h5,
-#release-notes .md-h6 {
+.release-notes .md-h1,
+.release-notes .md-h2,
+.release-notes .md-h3,
+.release-notes .md-h4,
+.release-notes .md-h5,
+.release-notes .md-h6 {
 	line-height: 1.3;
 	margin: 0.8em 0 0.3em;
 }
 
-#release-notes .md-h1 {
+.release-notes .md-h1 {
 	font-size: 2em;
 }
 
-#release-notes .md-h2 {
-	border-bottom: 1px solid var(--theme-grey-ddd);
+.release-notes .md-h2 {
+	border-bottom: 0.0625rem solid var(--scale-separator);
 	font-size: 1.2em;
 	padding-bottom: 0.2em;
 }
 
-#release-notes .md-h3 {
+.release-notes .md-h3 {
 	font-size: 1.05em;
 }
 
-#release-notes .md-h4,
-#release-notes .md-h5,
-#release-notes .md-h6 {
+.release-notes .md-h4,
+.release-notes .md-h5,
+.release-notes .md-h6 {
 	font-size: 1em;
 }
 
-#release-notes p {
+.release-notes p {
 	margin: 0.35em 0;
 }
 
-#release-notes ul,
-#release-notes ol {
+.release-notes ul,
+.release-notes ol {
 	margin: 0.3em 0 0.3em 1.4em;
 	padding: 0;
 }
 
-#release-notes li {
+.release-notes li {
 	margin: 0.15em 0;
 }
 
-#release-notes .task-list-item {
+.release-notes .task-list-item {
 	list-style: none;
 }
 
-#release-notes code {
-	background: var(--theme-grey-f3f3f3);
-	border-radius: 3px;
+.release-notes code {
+	background: var(--scale-panel);
+	border-radius: 0.1875rem;
 	font-family: Consolas, 'SF Mono', monospace;
 	font-size: 0.92em;
 	padding: 0.1em 0.35em;
 }
 
-#release-notes pre {
-	background: var(--theme-grey-f3f3f3);
-	border-radius: 4px;
+.release-notes pre {
+	background: var(--scale-panel);
+	border-radius: 0.25rem;
 	overflow-x: auto;
 	padding: 0.7em 1em;
 }
 
-#release-notes pre code {
+.release-notes pre code {
 	background: none;
 	padding: 0;
 }
 
-#release-notes blockquote {
-	border-inline-start: 3px solid var(--theme-grey-ccc);
-	color: var(--theme-grey-555);
+.release-notes blockquote {
+	border-inline-start: 0.1875rem solid var(--scale-card-edge);
+	color: var(--scale-muted);
 	margin: 0.4em 0;
 	padding: 0.2em 0.8em;
 }
 
-#release-notes hr {
+.release-notes hr {
 	border: none;
-	border-top: 1px solid var(--theme-grey-ddd);
+	border-top: 0.0625rem solid var(--scale-separator);
 	margin: 0.6em 0;
 }
 
 /* Underlined at rest: a link inside a sentence must not differ from the text
    by its colour alone (WCAG 1.4.1); the dark blue sits too close to the text. */
-#release-notes a {
-	color: var(--theme-hue-004a99);
+.release-notes a {
+	color: var(--scale-accent);
 	cursor: pointer;
 	text-decoration: underline;
 }
 
-#release-notes a:hover {
-	text-decoration-thickness: 2px;
+.release-notes a:hover {
+	text-decoration-thickness: 0.125rem;
 }
 
-#release-notes table {
+.release-notes table {
 	border-collapse: collapse;
 	margin: 0.4em 0;
 }
 
-#release-notes th,
-#release-notes td {
-	border: 1px solid var(--theme-grey-ddd);
+.release-notes th,
+.release-notes td {
+	border: 0.0625rem solid var(--scale-separator);
 	padding: 0.25em 0.6em;
 	text-align: start;
 }
 
 /* A link alone in its cell (a download) is no link inside a sentence: it
    takes the 44 px target of theme.css, its text centred in it. */
-#release-notes td > a:only-child {
+td > a:only-child {
 	align-items: center;
 	display: inline-flex;
 }
 
-#release-notes th {
-	background: var(--theme-grey-f5f5f5);
+.release-notes th {
+	background: var(--scale-head);
 	font-weight: 600;
 }
 
-#release-notes details {
+.release-notes details {
 	margin: 0.4em 0;
 }
 
-#release-notes summary {
+.release-notes summary {
 	cursor: pointer;
 	font-weight: 600;
 }

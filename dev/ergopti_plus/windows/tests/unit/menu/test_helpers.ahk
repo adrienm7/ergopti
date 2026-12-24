@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/menu/test_helpers.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/menu/test_helpers.ahk
 
 ; ==============================================================================
 ; MODULE: Menu Helpers Tests
@@ -159,3 +159,45 @@ TestMH_FamilyCheckedNeedsAnActiveHotstring() {
 }
 Test("menu_helpers: a hotstring family is never checked with no active hotstring (family-check-not-zero)",
 	TestMH_FamilyCheckedNeedsAnActiveHotstring)
+
+; The dynamic category row follows the same rule (dynamic-family-check). It was
+; checked only while every family was on: the dates alone read « Hotstrings
+; dynamiques (1) » unchecked, and macOS and Linux draw the shared rule.
+TestMH_DynamicRowFollowsTheFamilyRule() {
+	global Features, SubMenus, CategoryEnabled, PersonalInformation, _TomlCountCache
+	SavedRoot := Features.Has("hotstrings") ? Features["hotstrings"] : unset
+	SavedMenus := IsSet(SubMenus) ? SubMenus : unset
+	SavedPersonal := IsSet(PersonalInformation) ? PersonalInformation : unset
+	SavedCounts := _TomlCountCache, SavedGate := CategoryEnabled["Hotstrings"]
+	try {
+		SubMenus := Map("DynamicHotstrings", Menu())
+		PersonalInformation := Map("phone_number", "", "phone_number_clean", "",
+			"social_security_number", "", "iban", "")
+		Row(DateOn, GateOn) {
+			_TomlCountCache := Map()
+			CategoryEnabled["Hotstrings"] := GateOn
+			Features["hotstrings"] := Map("dynamic", Map("enabled", true,
+				"date", Map("enabled", DateOn), "phone_prefixes", Map("enabled", false)))
+			Rows := _HS_CategoryRowsDynamic()
+			AssertEqual(1, Rows.Length, "the dynamic category draws one row")
+			return Rows[1]
+		}
+		Partial := Row(true, true)
+		AssertTrue(InStr(Partial["label"], "(1)") > 0, Partial["label"])
+		AssertEqual(true, Partial["checked"], "one active family checks the row, as a partly ticked category")
+		Empty := Row(false, true)
+		AssertTrue(InStr(Empty["label"], "(0)") > 0, Empty["label"])
+		AssertEqual(false, Empty["checked"], "never « checked (0) »")
+		AssertEqual(false, Row(true, false)["checked"], "the Hotstrings switch is off")
+	} finally {
+		if IsSet(SavedRoot)
+			Features["hotstrings"] := SavedRoot
+		else
+			Features.Delete("hotstrings")
+		SubMenus := IsSet(SavedMenus) ? SavedMenus : unset
+		PersonalInformation := IsSet(SavedPersonal) ? SavedPersonal : unset
+		_TomlCountCache := SavedCounts, CategoryEnabled["Hotstrings"] := SavedGate
+	}
+}
+Test("menu_helpers: the dynamic category row is checked by the family rule (dynamic-family-check)",
+	TestMH_DynamicRowFollowsTheFamilyRule)

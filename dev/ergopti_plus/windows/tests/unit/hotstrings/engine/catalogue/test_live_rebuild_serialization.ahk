@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/catalogue/test_live_rebuild_serialization.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/catalogue/test_live_rebuild_serialization.ahk
 
 ; ==============================================================================
 ; MODULE: Live Hotstring Rebuild Serialization Tests

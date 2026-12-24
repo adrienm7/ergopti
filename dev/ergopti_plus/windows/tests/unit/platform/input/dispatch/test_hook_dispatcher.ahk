@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/platform/input/dispatch/test_hook_dispatcher.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/platform/input/dispatch/test_hook_dispatcher.ahk
 
 ; ==============================================================================
 ; MODULE: HookDispatcher Regression Tests

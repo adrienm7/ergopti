@@ -18,15 +18,12 @@ _CALC_Completed(State, Code, Output, ErrorText) {
 
 ; The observer bounds its own reader waits by the same shared bound, which runs
 ; inside each of these waits, so they leave it room to report its failure first.
-_CALC_WaitFile(Path, State) {
-	global TEST_NATIVE_SETTLE_TIMEOUT_MS
-	Started := A_TickCount
-	while !FileExist(Path) && State.Calls == 0 && TickElapsed(Started) < 2 * TEST_NATIVE_SETTLE_TIMEOUT_MS {
-		_SR_TreePoll()
-		Sleep(10)
-	}
-	AssertTrue(FileExist(Path) != "", "the real observer handshake must arrive: " . Path
+; @returns {String} The receipt, read whole: its name exists before the child lets go of it.
+_CALC_AwaitReceipt(Path, State) {
+	Receipt := TestAwaitChildReceiptUtf8(Path, () => State.Calls > 0)
+	AssertTrue(Receipt is String, "the real observer handshake must arrive: " . Path
 		. " / " . State.Output . State.ErrorText)
+	return Receipt
 }
 
 _CALC_AddBinaryFormat(FormatId) {
@@ -59,7 +56,7 @@ _CALC_StartForeignReader(Root) {
 	Run('"' . A_AhkPath . '" "' . _DriverDir . '\tests\fixtures\clipboard\clipboardall_foreign_reader.ahk" "'
 		. Marker . '" 400', , "Hide", &ReaderPid)
 	Started := A_TickCount
-	while !FileExist(Marker) && ProcessExist(ReaderPid) && TickElapsed(Started) < 10000
+	while !FileExist(Marker) && ProcessExist(ReaderPid) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(5)
 	AssertTrue(FileExist(Marker) != "", "the foreign reader must hold the lock before the after probe")
 	return ReaderPid
@@ -103,15 +100,13 @@ _CALC_Run(Held, ForeignReader := false) {
 			_CALC_Completed.Bind(State))
 		Retired := false
 		AssertTrue(Task.start(), "the actual separate clipboard observer must start")
-		_CALC_WaitFile(Root . "\ready", State)
-		AssertEqual("ready", FSReadUtf8Exact(Root . "\ready"))
+		AssertEqual("ready", _CALC_AwaitReceipt(Root . "\ready", State))
 		if Held {
 			RawOpened := CB_OpenClipboardWithin(A_ScriptHwnd)
 			AssertTrue(RawOpened, "the parent must acquire its real native external lock")
 		}
 		AssertTrue(FSWriteCreateDurable(Root . "\before.request", "probe"))
-		_CALC_WaitFile(Root . "\before.receipt", State)
-		AssertEqual(Held ? "busy" : "open", FSReadUtf8Exact(Root . "\before.receipt"),
+		AssertEqual(Held ? "busy" : "open", _CALC_AwaitReceipt(Root . "\before.receipt", State),
 			"the separate process must distinguish the held global lock from the ordinary control")
 		if Held
 			AssertEqual(A_ScriptHwnd, DllCall("User32\GetOpenClipboardWindow", "Ptr"), "the same native HWND must still own the external lock")
@@ -153,7 +148,7 @@ _CALC_Run(Held, ForeignReader := false) {
 				Primary := Err
 		}
 		try {
-			if ReaderPid && ProcessWaitClose(ReaderPid, 5) != 0 {
+			if ReaderPid && ProcessWaitClose(ReaderPid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0 {
 				ProcessClose(ReaderPid)
 				throw Error("the foreign reader must let the lock go")
 			}

@@ -382,12 +382,20 @@ function M.load(decoded)
 	--- installed build's time is that of the first listed release of the same
 	--- version; a build that is not listed (older than the list, or a source
 	--- checkout), or listed without a valid time, predates the list.
+	--- With carries, a channel's latest release is its newest one that holds
+	--- this platform's files (pick_latest_with's rule), so a channel whose
+	--- newest release was published for another OS only names the release the
+	--- driver could install, or is left out.
 	--- @param releases table Array of { tag, published_at }, in list order.
 	--- @param selected string The checked channel.
 	--- @param installed string The installed build's version.
+	--- @param carries function|nil carries(index): whether release #index holds this platform's files.
 	--- @return table found Array of { channel, tag }.
-	function R.newer_elsewhere(releases, selected, installed)
+	function R.newer_elsewhere(releases, selected, installed, carries)
 		local found = {}
+		if carries ~= nil and type(carries) ~= "function" then
+			error("newer_elsewhere's carries must be a predicate", 2)
+		end
 		if type(releases) ~= "table" or not (type(selected) == "string" and by_id[selected]) then
 			return found
 		end
@@ -412,7 +420,15 @@ function M.load(decoded)
 		for _, record in ipairs(order) do
 			if record.rank > view_rank then
 				local id = record.id
-				local index = pick_highest(tags, function(tag) return R.matches(id, tag) end)
+				local refused = {}
+				local index
+				while true do
+					index = pick_highest(tags, function(tag, position)
+						return not refused[position] and R.matches(id, tag)
+					end)
+					if index == nil or carries == nil or carries(index) == true then break end
+					refused[index] = true
+				end
 				local at = index and releases[index].published_at or nil
 				if index and valid_time(at) and (installed_at == nil or at > installed_at) then
 					found[#found + 1] = { channel = record.id, tag = tags[index] }

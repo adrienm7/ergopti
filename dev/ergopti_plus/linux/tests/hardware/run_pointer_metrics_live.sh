@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/run_pointer_metrics_live.sh
+# apps/ergoptia/src/linux/tests/hardware/run_pointer_metrics_live.sh
 #
 # A desktop for run_pointer_metrics_live.lua: an X server, a session bus, the
 # accessibility bus, a window manager and a focused GTK window (the

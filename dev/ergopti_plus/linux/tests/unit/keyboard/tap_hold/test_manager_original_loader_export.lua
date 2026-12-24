@@ -96,7 +96,7 @@ helpers.describe("complete original-issuer combination binding publication", fun
 		local owned_paths, cleanup = {}, {}
 		local function defer(callback) undo[#undo + 1] = callback end
 		local source = [[[_meta]
-schema_version = 28
+schema_version = 30
 [category_enabled]
 key_combinations = false
 [gesture_parameters]
@@ -395,6 +395,9 @@ end)
 
 
 
+-- Left Shift as an ordinary tap-hold: the shipped one waits for a second tap.
+local PLAIN_SHIFT = '[tap_hold.keys.left_shift]\ntap_action_2 = ""\nhold_after_taps_1 = ""\n'
+
 helpers.describe("ordinary tap actions retain their Manager owner through logging", function()
 	for _, transition in ipairs({ "pause", "disable", "reload", "pause/resume", "benign" }) do
 		helpers.it("revalidates an actual Shift tap across a " .. transition .. " logging callback", function()
@@ -408,7 +411,7 @@ helpers.describe("ordinary tap actions retain their Manager owner through loggin
 				Logger.set_level("DEBUG")
 				package.loaded["core.logger.engine.shim"] = Logger
 				local hook, actions
-				Manager, hook, actions, path = manager()
+				Manager, hook, actions, path = manager(PLAIN_SHIFT)
 				local engine, dispatch = hook.engine, hook.on_tap
 				engine:process(42, 1, 0)
 				local _, action, binding = engine:process(42, 0, 100)

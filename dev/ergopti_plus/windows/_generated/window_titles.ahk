@@ -21,3 +21,39 @@ WindowTitle(Label := "") {
 		return Label
 	return Prefix . Separator . Label
 }
+
+/**
+ * The id of every UI app (its folder under _shared/ui), by constant name; an
+ * unknown name raises, as a class property does.
+ */
+class WindowApp {
+	static ACTION_PICKER := "action_picker"
+	static CHANGELOG := "changelog"
+	static CONFIG_CLEANUP := "config_cleanup"
+	static DOWNLOAD_WINDOW := "download_window"
+	static EMULATION_PICKER := "emulation_picker"
+	static ERGOTYPE := "ergotype"
+	static ERROR_DIALOG := "error_dialog"
+	static FIELD_REPORT := "field_report"
+	static HEALTHCHECK := "healthcheck"
+	static HOTSTRING_EDITOR := "hotstring_editor"
+	static HOTSTRING_PALETTE := "hotstring_palette"
+	static HOTSTRINGS_CONFIG_WINDOW := "hotstrings_config_window"
+	static KEEP_AWAKE_LIBRARY := "keep_awake_library"
+	static KEYBOARD_MAP := "keyboard_map"
+	static LAYOUT_EDITOR_WINDOW := "layout_editor_window"
+	static LAYOUT_MANAGER := "layout_manager"
+	static METRICS_APPS := "metrics_apps"
+	static METRICS_TYPING := "metrics_typing"
+	static MODEL_BROWSER := "model_browser"
+	static NUMERIC_PROMPT := "numeric_prompt"
+	static ONBOARDING := "onboarding"
+	static PATHS_EDITOR := "paths_editor"
+	static PERMISSION_DIALOG := "permission_dialog"
+	static PERSONAL_INFO_EDITOR := "personal_info_editor"
+	static PROMPT_EDITOR := "prompt_editor"
+	static SHORTCUT_SEQUENCES_EDITOR := "shortcut_sequences_editor"
+	static TOKEN_PROMPT := "token_prompt"
+	static UPDATE_CHECK := "update_check"
+	static USER_WORKFLOWS := "user_workflows"
+}

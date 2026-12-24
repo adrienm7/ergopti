@@ -36,7 +36,7 @@ end
 local function catalogues()
 	local list = {}
 	for _, code in ipairs(LOCALES) do
-		local catalogue = Json.decode(read(helpers.shared("core/i18n/data/locales/" .. code .. ".json")))
+		local catalogue = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(helpers.shared("core/i18n/data/locales/" .. code .. ".json"))))
 		local entry = { code = code, catalogue = catalogue, missing = {} }
 		entry.translate = function(key)
 			if catalogue[key] == nil then
@@ -70,7 +70,7 @@ helpers.describe("field check step labels: run-time ids", function()
 	end)
 
 	helpers.it("never shadow a literal step that shares their prefix", function()
-		local en = Json.decode(read(helpers.shared("core/i18n/data/locales/en.json")))
+		local en = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(helpers.shared("core/i18n/data/locales/en.json"))))
 		local translate = function(key) return en[key] or key end
 		local literals = 0
 		for key, text in pairs(en) do
@@ -130,5 +130,39 @@ helpers.describe("field check step labels: hotstring_roundtrip refusals", functi
 			end
 			helpers.assert_eq(#locale.missing, 0, locale.code .. " misses " .. table.concat(locale.missing, ", "))
 		end
+	end)
+end)
+
+-- Field report 2026-12-19: the tap-copy counts read as « code past_3 », and every open code a probe reads from the
+-- system (a memory region such as __TEXT) logged a « No translation for field_check.value.… » warning.
+helpers.describe("field check values: counts and open codes", function()
+	helpers.it("spell the tap-copy counts in every locale", function()
+		for _, locale in ipairs(catalogues()) do
+			local text = Report.display_value("past_3:within_2:held_120+130", locale.translate)
+			for _, code in ipairs({ "past_", "within_", "held_" }) do
+				helpers.assert_nil(text:find(code, 1, true), locale.code .. " shows " .. code .. " in " .. text)
+			end
+			helpers.assert_true(text:find("3", 1, true) and text:find("120", 1, true) ~= nil, locale.code .. ": " .. text)
+			helpers.assert_eq(Report.display_value("held_none", locale.translate), locale.catalogue["field_check.value.held_none"])
+			helpers.assert_eq(#locale.missing, 0, locale.code .. " misses " .. table.concat(locale.missing, ", "))
+		end
+	end)
+
+	helpers.it("probes an open code without asking for its missing translation", function()
+		local en = catalogues()[5]
+		helpers.assert_eq(en.code, "en")
+		local asked = {}
+		local translate = Report.translator(function(key)
+			asked[#asked + 1] = key
+			return en.catalogue[key] or key
+		end, function(key) return en.catalogue[key] ~= nil end)
+		local text = Report.display_value("__TEXT:42", translate)
+		helpers.assert_true(text:find("__TEXT", 1, true) ~= nil, "the open code is still shown: " .. text)
+		for _, key in ipairs(asked) do
+			helpers.assert_true(en.catalogue[key] ~= nil, "a missing key was asked for: " .. key)
+		end
+		helpers.assert_eq(translate("field_check.step.no_such_step"), "field_check.step.no_such_step",
+			"a missing step label still goes through get, which logs it")
+		helpers.assert_eq(asked[#asked], "field_check.step.no_such_step")
 	end)
 end)

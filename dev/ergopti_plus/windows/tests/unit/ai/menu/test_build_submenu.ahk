@@ -36,8 +36,6 @@ _LBMS_Fixture() {
 ; global handle keeps its identity and InTray is untouched.
 _LBMS_BuildSubmenuBehavior() {
 	global _LLM_Menu, _LLM_Menu_Handle, _LLM_Menu_InTray
-	Assert(_DriverFuncBody("LLM_Menu_BuildSubmenu") != "",
-		"LLM_Menu_BuildSubmenu must exist in menu_main.ahk")
 	SavedMenu := _LBMS_Fixture()
 	SavedHandle := (IsSet(_LLM_Menu_Handle) && IsObject(_LLM_Menu_Handle)) ? _LLM_Menu_Handle : ""
 	SavedInTray := IsSet(_LLM_Menu_InTray) ? _LLM_Menu_InTray : false
@@ -375,8 +373,6 @@ Test("llm menu: initMenu publishes IA through the extractor (llm-menu-build-subm
 ; success skips the whole second initMenu, an inline failure still gets
 ; today's deferred recovery.
 _LBMS_BootPredicate() {
-	Assert(_DriverFuncBody("_TrayRootBootIaPopulationNeeded") != "",
-		"_TrayRootBootIaPopulationNeeded must exist in menu_rebuild.ahk")
 	global _LLM_Menu_Handle
 	SavedHandle := (IsSet(_LLM_Menu_Handle) && IsObject(_LLM_Menu_Handle)) ? _LLM_Menu_Handle : ""
 	try {
@@ -707,3 +703,40 @@ _LBMS_CapturedTargetRefusal() {
 }
 Test("llm native local owner: bound callbacks reject invalid or foreign native targets", _LBMS_CapturedTargetRefusal)
 
+
+; llm-menu-disabled-greyed: with the AI off the submenu still opens on its
+; switch, which a pause only greys while it would turn the AI on (EDD-1) and a
+; configuration that cannot be saved greys always.
+_LBMS_OffSwitchStaysReachable() {
+	global _LLM_Menu, _LLM_Menu_Handle
+	SavedMenu := _LBMS_Fixture()
+	HadHandle := IsSet(_LLM_Menu_Handle), PriorHandle := HadHandle ? _LLM_Menu_Handle : 0
+	_LLM_Menu_Handle := Menu()
+	WasSuspended := A_IsSuspended
+	try {
+		_LLM_Menu["enabled"] := false
+		Built := LLM_Menu_BuildSubmenu()
+		try {
+			Labels := _LBMS_Labels(Built)
+			AssertEqual(1, InStr(Labels[1], t("menu.llm.enable")), "the IA switch heads the submenu while the AI is off")
+			Flags := DllCall("GetMenuState", "ptr", Built.Handle, "uint", 0, "uint", 0x400, "uint")
+			AssertEqual(ConfigFullStateCanPersist() ? 0 : 1, (Flags & 3) ? 1 : 0,
+				"the switch is clickable whenever the configuration can be saved")
+			AssertTrue(DllCall("GetSubMenu", "ptr", Built.Handle, "int", 0, "ptr") == 0, "the switch is a row, not a group")
+		} finally Built.Delete()
+		Ready := _LLM_Menu_StateGetters()["llm_toggle_ready"]
+		Persist := ConfigFullStateCanPersist()
+		AssertEqual(Persist, Ready(), "an off switch turns the AI on while running")
+		Suspend(true)
+		AssertFalse(Ready(), "turning the AI on waits for the resume")
+		_LLM_Menu["enabled"] := true
+		AssertEqual(Persist, Ready(), "turning it off runs while paused")
+	} finally {
+		Suspend(WasSuspended)
+		_LBMS_LeaveBackend()
+		_LLM_Menu := SavedMenu
+		_LLM_Menu_Handle := HadHandle ? PriorHandle : unset
+	}
+}
+Test("llm menu: the off submenu opens on its reachable switch (llm-menu-disabled-greyed)",
+	_LBMS_OffSwitchStaysReachable)

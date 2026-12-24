@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeStartupLocaleTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeStartupLocaleTests.swift
 //
 // Compiles the actual startup dialog program and observes argument transport.
 // The observation returns before display dialog, without presenting a modal.
@@ -12,8 +12,8 @@ final class NativeStartupLocaleTests: XCTestCase {
 
 	private static var payloadURL: URL {
 		var root = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { root.deleteLastPathComponent() }
-		return root.appendingPathComponent("static/ergopti_plus")
+		for _ in 0..<8 { root.deleteLastPathComponent() }
+		return root.appendingPathComponent("apps/ergoptia/src")
 	}
 
 	private struct NativeResult {

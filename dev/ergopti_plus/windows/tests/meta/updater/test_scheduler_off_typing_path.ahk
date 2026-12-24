@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/updater/test_scheduler_off_typing_path.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/updater/test_scheduler_off_typing_path.ahk
 
 ; ==============================================================================
 ; MODULE: Updater Scheduler Off The Typing Path

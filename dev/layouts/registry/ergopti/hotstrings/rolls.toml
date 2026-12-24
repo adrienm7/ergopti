@@ -1,4 +1,4 @@
-# static/layouts/registry/ergopti/hotstrings/rolls.toml
+# packages/layout/layouts/catalog/common/ergopti/hotstrings/rolls.toml
 # ====================
 # ====================
 # ======= Meta =======
@@ -9,7 +9,10 @@
 delay = 0.5
 show_tooltip = false
 description = { fr = "Roulements", en = "Rolls", de = "Läufe", es = "Rodamientos", zh = "连击", ar = "تداول", cs = "Rolování", da = "Rolls", he = "גלגולים", hi = "रोल्स", it = "Rollate", ja = "ロール", ko = "롤", nl = "Rolbewegingen", no = "Rolls", pl = "Rolady", pt = "Rolagens", ru = "Перекаты", sv = "Rolls", tr = "Yuvarlamalar", uk = "Перекати" }
-sections_order = ["hc", "sx", "cx", "english_negation", "ez", "ct", "-", "close_chevron_tag", "comment_open", "comment_close", "-", "assign", "not_equal", "-", "paren_quote", "bracket_quote", "hashtag_parenthesis", "hashtag_open_bracket", "hashtag_close_bracket", "equal_string", "-", "left_arrow", "assign_arrow_equal_right", "assign_arrow_equal_left", "assign_arrow_minus_right", "assign_arrow_minus_left"]
+sections_order = ["hc", "sx", "cx", "english_negation", "ez", "ct", "english_words", "-", "close_chevron_tag", "comment_open", "comment_close", "-", "assign", "not_equal", "-", "paren_quote", "bracket_quote", "hashtag_parenthesis", "hashtag_open_bracket", "hashtag_close_bracket", "equal_string", "-", "left_arrow", "assign_arrow_equal_right", "assign_arrow_equal_left", "assign_arrow_minus_right", "assign_arrow_minus_left"]
+
+[_meta.section_delays]
+english_words = 5
 
 
 
@@ -30,6 +33,7 @@ comment_open = "\\\" ➜ /*"
 ct = "P’ ➜ CT"
 cx = "CX ➜ CK"
 english_negation = "NT’ ➜ N’T"
+english_words = { fr = "Garder les mots anglais tels quels malgré les roulements : ship's, president's, Qatar", en = "Keep English words as typed despite the rolls: ship's, president's, Qatar", de = "Englische Wörter trotz der Läufe wie getippt lassen: ship's, president's, Qatar", es = "Dejar las palabras inglesas tal como se escriben pese a los roles: ship's, president's, Qatar", zh = "使用连击时英文单词保持原样：ship's、president's、Qatar", ar = "إبقاء الكلمات الإنجليزية كما تُكتب رغم التداول: ship's وpresident's وQatar", cs = "Nechat anglická slova tak, jak jsou napsána, i při rolování: ship's, president's, Qatar", da = "Behold engelske ord, som de er skrevet, trods rolls: ship's, president's, Qatar", he = "להשאיר מילים באנגלית כפי שהוקלדו למרות הגלגולים: ship's, president's, Qatar", hi = "रोल्स के बावजूद अंग्रेज़ी शब्द जैसे लिखे वैसे ही रखें: ship's, president's, Qatar", it = "Lasciare le parole inglesi come digitate nonostante le rollate: ship's, president's, Qatar", ja = "ロールを使っても英単語は入力したままにする: ship's、president's、Qatar", ko = "롤을 사용해도 영어 단어를 입력한 그대로 유지: ship's, president's, Qatar", nl = "Engelse woorden laten zoals getypt, ondanks de rolbewegingen: ship's, president's, Qatar", no = "Behold engelske ord slik de skrives, til tross for rolls: ship's, president's, Qatar", pl = "Zostawiaj angielskie słowa tak, jak je wpisano, mimo rolad: ship's, president's, Qatar", pt = "Manter as palavras inglesas como digitadas, apesar das rolagens: ship's, president's, Qatar", ru = "Оставлять английские слова как набраны, несмотря на перекаты: ship's, president's, Qatar", sv = "Behåll engelska ord som de skrivs trots rolls: ship's, president's, Qatar", tr = "Yuvarlamalara rağmen İngilizce sözcükleri yazıldığı gibi bırak: ship's, president's, Qatar", uk = "Залишати англійські слова як набрано, попри перекати: ship's, president's, Qatar" }
 equal_string = "[) ➜ = \"\""
 ez = "EÉ ➜ EZ"
 hashtag_close_bracket = "#] ➜ \"]"
@@ -202,7 +206,290 @@ sx = "SX ➜ SK"
 # ================================
 
 [[english_negation]]
-"nt'" = { output = "n’t", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, conflicts = ["it"] }
+"nt'" = { output = "n’t", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false }
+
+
+
+
+
+# =============================
+# =============================
+# ======= English_words =======
+# =============================
+# =============================
+
+[[english_words]]
+"'nt'" = { output = "'nt'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"-up'" = { output = "-up'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"acant'" = { output = "acant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"alp'" = { output = "alp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"andup'" = { output = "andup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ant'" = { output = "ant'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"arelip'" = { output = "arelip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"asap'" = { output = "asap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"atap'" = { output = "atap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"atrap'" = { output = "atrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"bcap'" = { output = "bcap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"bent'" = { output = "bent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"bicep'" = { output = "bicep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"blip'" = { output = "blip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"bop'" = { output = "bop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"bp'" = { output = "bp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"brent'" = { output = "brent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"cacts" = { output = "cap's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"CACtS" = { output = "CAP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"carp'" = { output = "carp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ccant'" = { output = "ccant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"cent'" = { output = "cent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"chc" = { output = "chc", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"clap'" = { output = "clap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"clip'" = { output = "clip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"cop'" = { output = "cop'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"coup'" = { output = "coup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"crap'" = { output = "crap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"crip'" = { output = "crip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"crop'" = { output = "crop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"cup'" = { output = "cup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"dant'" = { output = "dant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"dcap'" = { output = "dcap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"dent'" = { output = "dent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"dicts" = { output = "dip's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"DICtS" = { output = "DIP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"dint'" = { output = "dint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"dnap'" = { output = "dnap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"drip'" = { output = "drip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"drop'" = { output = "drop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"dvent'" = { output = "dvent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"eant'" = { output = "eant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ecant'" = { output = "ecant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ecap'" = { output = "ecap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"eedup'" = { output = "eedup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"eep'" = { output = "eep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"eint'" = { output = "eint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"elp'" = { output = "elp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"emap'" = { output = "emap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"entracts" = { output = "entrap's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ENTRACtS" = { output = "ENTRAP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"erp'" = { output = "erp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"estep'" = { output = "estep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"etap'" = { output = "etap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"eup'" = { output = "eup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"event'" = { output = "event'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"faint'" = { output = "faint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"fant'" = { output = "fant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ferent'" = { output = "ferent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"flap'" = { output = "flap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"flip'" = { output = "flip'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"font'" = { output = "font'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"fop'" = { output = "fop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"gant'" = { output = "gant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"gap'" = { output = "gap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"gent'" = { output = "gent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"gerent'" = { output = "gerent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"grip'" = { output = "grip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"gulp'" = { output = "gulp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"gup'" = { output = "gup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"hant'" = { output = "hant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"hap'" = { output = "hap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"harp'" = { output = "harp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"heap'" = { output = "heap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"hects" = { output = "hep's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"HECtS" = { output = "HEP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"herent'" = { output = "herent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"herstrip'" = { output = "herstrip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"hint'" = { output = "hint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"hip'" = { output = "hip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"hlep'" = { output = "hlep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"hop'" = { output = "hop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"htrap'" = { output = "htrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"hup'" = { output = "hup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"iant'" = { output = "iant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"icant'" = { output = "icant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"icap'" = { output = "icap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ient'" = { output = "ient'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ighc" = { output = "ighc", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ilip'" = { output = "ilip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"iretrap'" = { output = "iretrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"irp'" = { output = "irp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"irstrip'" = { output = "irstrip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"irup'" = { output = "irup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"jap'" = { output = "jap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"jp'" = { output = "jp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"kent'" = { output = "kent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"kip'" = { output = "kip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"kstep'" = { output = "kstep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"kstrap'" = { output = "kstrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"kup'" = { output = "kup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"l-qa" = { output = "l-qa", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"lacts" = { output = "lap's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"LACtS" = { output = "LAP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"laint'" = { output = "laint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"lant'" = { output = "lant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"lcap'" = { output = "lcap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ldup'" = { output = "ldup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"leap'" = { output = "leap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"lent'" = { output = "lent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"letrap'" = { output = "letrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"lint'" = { output = "lint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"lip'" = { output = "lip'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"llip'" = { output = "llip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"llup'" = { output = "llup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"lop'" = { output = "lop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"loup'" = { output = "loup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"lthc" = { output = "lthc", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"lvent'" = { output = "lvent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"mant'" = { output = "mant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"map'" = { output = "map'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ment'" = { output = "ment'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"mint'" = { output = "mint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"mont'" = { output = "mont'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"mop'" = { output = "mop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"mp'" = { output = "mp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"mstrip'" = { output = "mstrip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"mup'" = { output = "mup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"mvent'" = { output = "mvent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"nant'" = { output = "nant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"nap'" = { output = "nap'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ncap'" = { output = "ncap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"neap'" = { output = "neap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"nent'" = { output = "nent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"nip'" = { output = "nip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"nstep'" = { output = "nstep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"nstrap'" = { output = "nstrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"nup'" = { output = "nup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"nvent'" = { output = "nvent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"octs" = { output = "op's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"OCtS" = { output = "OP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"oint'" = { output = "oint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"oop'" = { output = "oop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"oprop'" = { output = "oprop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"orp'" = { output = "orp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"orthc" = { output = "orthc", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"paint'" = { output = "paint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"pant'" = { output = "pant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"parent'" = { output = "parent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"pects" = { output = "pep's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"PECtS" = { output = "PEP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"pent'" = { output = "pent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"picts" = { output = "pip's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"PICtS" = { output = "PIP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"pint'" = { output = "pint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"pop'" = { output = "pop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"pp'" = { output = "pp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"prep'" = { output = "prep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"procts" = { output = "prop's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"PROCtS" = { output = "PROP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"ptrap'" = { output = "ptrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"pulp'" = { output = "pulp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"pup'" = { output = "pup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"quaeda" = { output = "qaeda", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"quantas" = { output = "qantas", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"quatar" = { output = "qatar", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"quin'" = { output = "qin'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"quing" = { output = "qing", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"raint'" = { output = "raint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rant'" = { output = "rant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rap'" = { output = "rap'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"raqi" = { output = "raqi", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rattrap'" = { output = "rattrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rects" = { output = "rep's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"RECtS" = { output = "REP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"rent'" = { output = "rent'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ricts" = { output = "rip's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"RICtS" = { output = "RIP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"rint'" = { output = "rint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rlap'" = { output = "rlap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rlip'" = { output = "rlip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rnt'" = { output = "rnt'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ront'" = { output = "ront'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"roup'" = { output = "roup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rrent'" = { output = "rrent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rrup'" = { output = "rrup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rstep'" = { output = "rstep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"rvent'" = { output = "rvent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"saint'" = { output = "saint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"sant'" = { output = "sant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"sap'" = { output = "sap'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"scant'" = { output = "scant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"scap'" = { output = "scap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"sent'" = { output = "sent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"setrap'" = { output = "setrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"shc" = { output = "shc", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"shep'" = { output = "shep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"sip'" = { output = "sip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"slap'" = { output = "slap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"slip'" = { output = "slip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"snap'" = { output = "snap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"soap'" = { output = "soap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"sop'" = { output = "sop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"soup'" = { output = "soup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"sp'" = { output = "sp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"sstep'" = { output = "sstep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ssup'" = { output = "ssup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"step'" = { output = "step'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"strap'" = { output = "strap'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"sucts" = { output = "sup's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"SUCtS" = { output = "SUP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"taint'" = { output = "taint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tant'" = { output = "tant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tarp'" = { output = "tarp'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tcap'" = { output = "tcap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tent'" = { output = "tent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tint'" = { output = "tint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tip'" = { output = "tip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tnap'" = { output = "tnap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"top'" = { output = "top'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"toup'" = { output = "toup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tprop'" = { output = "tprop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"trent'" = { output = "trent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"trep'" = { output = "trep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"trip'" = { output = "trip'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"trop'" = { output = "trop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tstep'" = { output = "tstep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tstrap'" = { output = "tstrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tstrip'" = { output = "tstrip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tsup'" = { output = "tsup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tup'" = { output = "tup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"uaint'" = { output = "uaint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"uant'" = { output = "uant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"uent'" = { output = "uent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"uint'" = { output = "uint'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"uip'" = { output = "uip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ulep'" = { output = "ulep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ulip'" = { output = "ulip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"undup'" = { output = "undup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"unt'" = { output = "unt'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"up'" = { output = "up'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"urp'" = { output = "urp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"urqa" = { output = "urqa", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"vant'" = { output = "vant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"vent'" = { output = "vent'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"verent'" = { output = "verent'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"verup'" = { output = "verup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"victs" = { output = "vip's", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"VICtS" = { output = "VIP'S", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"vp'" = { output = "vp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"want'" = { output = "want'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"wap'" = { output = "wap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"warp'" = { output = "warp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"went'" = { output = "went'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"windup'" = { output = "windup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"wlap'" = { output = "wlap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"wop'" = { output = "wop'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"wrap'" = { output = "wrap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"wup'" = { output = "wup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"xant'" = { output = "xant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"yant'" = { output = "yant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"yap'" = { output = "yap'", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ycap'" = { output = "ycap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"yep'" = { output = "yep'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"yip'" = { output = "yip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"yp'" = { output = "yp'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"yrup'" = { output = "yrup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"yup'" = { output = "yup'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"zant'" = { output = "zant'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"zap'" = { output = "zap'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"zip'" = { output = "zip'", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
 
 
 
@@ -281,7 +568,7 @@ sx = "SX ➜ SK"
 # ==================
 
 [[hc]]
-"hc" = { output = "wh", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "fr", "it"] }
+"hc" = { output = "wh", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "fr", "it"] }
 
 
 
@@ -337,3 +624,4 @@ sx = "SX ➜ SK"
 
 [[sx]]
 "sx" = { output = "sk", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"xlsx" = { output = "xlsx", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }

@@ -28,6 +28,13 @@
 ;    unreadable store refuses every operation and is never replaced. The
 ;    fingering profile and the editor's workspace (its tabs and unsaved edits)
 ;    are JSON documents of their own in the same folder, kept as given.
+; 7. A saved source carries what the page compiled from it for the Windows
+;    emulation (or that Windows cannot emulate it), kept beside it in its
+;    compiled file, so the « Layout to emulate » picker lists every saved
+;    source under its own name the next time it opens (SourceStore_Saved) and
+;    emulates the chosen one through the composer (SourceStore_SavedPayload,
+;    checked there again). A source saved without it has its stale compiled
+;    file removed and is listed greyed, never left out.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -62,7 +69,9 @@ global SOURCE_STORE_EXPORT_NAME := "^[A-Za-z0-9][A-Za-z0-9_.-]*\.([a-z]+)$"
  * Validates the [source] table of the shared layout defaults.
  * @param {Map} LayoutDefaults - Decoded _shared/layouts/data/defaults.json.
  * @returns {Map} folder, last_file, max_file_bytes, max_name_length, nav_file (the navigation export,
- *   never reopened as a source), export_extensions (a set of the downloads' file types),
+ *   never reopened as a source), compiled_suffix, compiled_format and compiled_version (the file
+ *   beside each saved source holding what the page compiled from it),
+ *   export_extensions (a set of the downloads' file types),
  *   max_export_suffix (the last « name (n).ext » a download tries) and
  *   failures (the codes of source_store.lua: invalid, write).
  * @throws {Error} When the table is missing or one of its fields is not valid.
@@ -74,7 +83,11 @@ SourceStore_Settings(LayoutDefaults) {
 	for Field in ["folder", "last_file", "nav_file"]
 		if !(Source.Get(Field, 0) is String) || !RegExMatch(Source[Field], "^[A-Za-z0-9._-]+$")
 			throw Error("The source " . Field . " is not a plain name.")
-	for Field in ["max_file_bytes", "max_name_length", "max_export_suffix"]
+	if !(Source.Get("compiled_suffix", 0) is String) || !RegExMatch(Source["compiled_suffix"], "^\.[a-z][a-z.]*\.json$")
+		throw Error("The source compiled_suffix is not a .json suffix.")
+	if !(Source.Get("compiled_format", 0) is String) || !RegExMatch(Source["compiled_format"], "^[a-z][a-z-]*$")
+		throw Error("The source compiled_format is not a format name.")
+	for Field in ["max_file_bytes", "max_name_length", "max_export_suffix", "compiled_version"]
 		if !(Source.Get(Field, 0) is Integer) || Source[Field] <= 0
 			throw Error("The source " . Field . " is not a positive integer.")
 	Extensions := Map()
@@ -91,7 +104,9 @@ SourceStore_Settings(LayoutDefaults) {
 			throw Error("The source failures name no " . Code . " code.")
 	return Map("folder", Source["folder"], "last_file", Source["last_file"],
 		"max_file_bytes", Source["max_file_bytes"], "max_name_length", Source["max_name_length"],
-		"nav_file", Source["nav_file"], "export_extensions", Extensions,
+		"nav_file", Source["nav_file"], "compiled_suffix", Source["compiled_suffix"],
+		"compiled_format", Source["compiled_format"], "compiled_version", Source["compiled_version"],
+		"export_extensions", Extensions,
 		"max_export_suffix", Source["max_export_suffix"], "failures", Map("invalid", Failures["invalid"], "write", Failures["write"]))
 }
 
@@ -262,6 +277,53 @@ SourceStore_IsSource(Name, Settings := unset) {
 	return Name != Settings["nav_file"] && RegExMatch(Name, "\.toml$") > 0
 }
 
+/**
+ * Checks what the page compiled from a saved source for the Windows emulation:
+ * keylayout and an optional emulation as text, or refused alone (JSON true).
+ * @param {Map} Settings - From SourceStore_Settings.
+ * @param {Any} Compiled
+ * @returns {String} Why it is refused, "" when it is accepted.
+ */
+SourceStore_CheckCompiled(Settings, Compiled) {
+	if !(Compiled is Map)
+		return "the compiled form is not a table"
+	if Compiled.Has("refused") {
+		Refused := Compiled["refused"]
+		if !(Refused is Integer) || Refused != 1 || Compiled.Has("keylayout") || Compiled.Has("emulation")
+			return "a refused compiled form carries refused = true alone"
+		return ""
+	}
+	for Field in ["keylayout", "emulation"] {
+		if Field == "emulation" && !Compiled.Has(Field)
+			continue
+		Text := Compiled.Get(Field, 0)
+		if !(Text is String) || Text == "" || StrPut(Text, "UTF-8") - 1 > Settings["max_file_bytes"]
+				|| !SourceStore_TextIsUtf8(Text)
+			return "the compiled " . Field . " is not UTF-8 text within its bound"
+	}
+	return ""
+}
+
+/**
+ * The name of a saved source's compiled file.
+ * @param {Map} Settings - From SourceStore_Settings.
+ * @param {String} Name - A source name (SourceStore_IsSource).
+ * @returns {String}
+ */
+SourceStore_CompiledName(Settings, Name) => RegExReplace(Name, "\.toml$") . Settings["compiled_suffix"]
+
+; The compiled file's JSON text, its fields in a fixed order.
+_SourceStore_CompiledJson(Settings, Compiled) {
+	Text := "{" . JsonStringLiteral("format") . ":" . JsonStringLiteral(Settings["compiled_format"])
+		. "," . JsonStringLiteral("version") . ":" . Settings["compiled_version"]
+	if Compiled.Has("refused")
+		return Text . "," . JsonStringLiteral("refused") . ":true}"
+	Text .= "," . JsonStringLiteral("keylayout") . ":" . JsonStringLiteral(Compiled["keylayout"])
+	if Compiled.Has("emulation")
+		Text .= "," . JsonStringLiteral("emulation") . ":" . JsonStringLiteral(Compiled["emulation"])
+	return Text . "}"
+}
+
 
 
 
@@ -286,8 +348,20 @@ _SourceStore_DiskPorts() {
 	return Map(
 		"exists", (Path) => FileExist(Path) != "" && !InStr(FileExist(Path), "D"),
 		"read", (Path, MaxBytes) => FSReadUtf8ExactBounded(Path, MaxBytes),
-		"write", _SourceStore_Write
+		"write", _SourceStore_Write,
+		"delete", FSDelete,
+		"list", _SourceStore_ListSources
 	)
+}
+
+; The .toml files of a folder, by name; none when the folder does not exist.
+_SourceStore_ListSources(Folder) {
+	Names := []
+	if !InStr(FileExist(Folder), "D")
+		return Names
+	loop files Folder . "*.toml", "F"
+		Names.Push(A_LoopFileName)
+	return Names
 }
 
 ; The production ports of a download: the Downloads known folder, which is
@@ -352,13 +426,17 @@ SourceStore_Open(Settings, ConfigDir, Ports := 0) {
  * Stores one file of the editor.
  * @param {Map} Settings - From SourceStore_Settings.
  * @param {String} ConfigDir - Configuration folder, with its trailing backslash.
- * @param {Map} Payload - filename and text.
- * @param {Map} Ports - As SourceStore_Open.
+ * @param {Map} Payload - filename and text, and for a source compiled (SourceStore_CheckCompiled).
+ * @param {Map} Ports - As SourceStore_Open, with "delete" (Path) -> Boolean.
  * @returns {Map} ok, code, detail and filename, the page's sourceResult.
  */
 SourceStore_Save(Settings, ConfigDir, Payload, Ports := 0) {
 	Ports := _SourceStore_Ports(Ports)
 	Refusal := SourceStore_Check(Settings, Payload)
+	if Refusal == "" && Payload.Has("compiled") {
+		Refusal := SourceStore_IsSource(Payload["filename"], Settings)
+			? SourceStore_CheckCompiled(Settings, Payload["compiled"]) : "only a layout source carries a compiled form"
+	}
 	if Refusal != "" {
 		LoggerWarn("LayoutSource", "Refused a layout editor file: {1}.", Refusal)
 		return Map("ok", false, "code", Settings["failures"]["invalid"], "detail", Refusal, "filename", "")
@@ -372,6 +450,18 @@ SourceStore_Save(Settings, ConfigDir, Payload, Ports := 0) {
 		return Map("ok", false, "code", Settings["failures"]["write"], "detail", Err.Message, "filename", Name)
 	}
 	if SourceStore_IsSource(Name, Settings) {
+		; What the page compiled belongs to this text: an older one is removed, so
+		; the picker never emulates another version of the source.
+		CompiledPath := Folder . SourceStore_CompiledName(Settings, Name)
+		try {
+			if Payload.Has("compiled")
+				Ports["write"].Call(CompiledPath, _SourceStore_CompiledJson(Settings, Payload["compiled"]))
+			else if Ports["exists"].Call(CompiledPath) && !Ports["delete"].Call(CompiledPath)
+				throw Error("cannot delete " . CompiledPath)
+		} catch as Err {
+			LoggerError("LayoutSource", "The compiled form of {1} could not be kept: {2}.", Path, Err.Message)
+			return Map("ok", false, "code", Settings["failures"]["write"], "detail", Err.Message, "filename", Name)
+		}
 		try Ports["write"].Call(Folder . Settings["last_file"], Name . "`n")
 		catch as Err {
 			LoggerError("LayoutSource", "The last layout source could not be recorded: {1}.", Err.Message)
@@ -380,6 +470,109 @@ SourceStore_Save(Settings, ConfigDir, Payload, Ports := 0) {
 	}
 	LoggerInfo("LayoutSource", "Layout editor file saved: {1}.", Path)
 	return Map("ok", true, "code", "", "detail", Path, "filename", Name)
+}
+
+; Reads one saved source's compiled file: a Map (refused, or keylayout and
+; emulation), "" when there is none; throws why a present one is unusable.
+_SourceStore_ReadCompiled(Settings, Folder, Name, Ports) {
+	Path := Folder . SourceStore_CompiledName(Settings, Name)
+	if !Ports["exists"].Call(Path)
+		return ""
+	; The two compiled texts, each within the file bound, and their JSON escapes.
+	Text := Ports["read"].Call(Path, Settings["max_file_bytes"] * 4)
+	if !(Text is String)
+		throw Error("unreadable")
+	try Compiled := JsonParse(Text)
+	catch
+		throw Error("not JSON")
+	if !(Compiled is Map) || Compiled.Get("format", "") !== Settings["compiled_format"]
+			|| Compiled.Get("version", 0) !== Settings["compiled_version"]
+		throw Error("not a compiled form of version " . Settings["compiled_version"])
+	Compiled.Delete("format"), Compiled.Delete("version")
+	Refusal := SourceStore_CheckCompiled(Settings, Compiled)
+	if Refusal != ""
+		throw Error(Refusal)
+	return Compiled
+}
+
+/**
+ * Every saved source, for the « Layout to emulate » picker: its name (the
+ * source's layout.name, else its file name when it cannot be read) and whether
+ * Windows can emulate it, else why not. Read afresh at each call.
+ * @param {Map} Settings - From SourceStore_Settings.
+ * @param {String} ConfigDir - Configuration folder, with its trailing backslash.
+ * @param {String} ComposedText - The source stored in the composer's slot, "" when none.
+ * @param {Map} Ports - As SourceStore_Open, with "list" (Folder) -> Array of names.
+ * @returns {Array} Maps file, name, emulable, reason ("", "not_compiled", "refused" or
+ *   "unreadable") and composed (whether it is the composer's source).
+ */
+SourceStore_Saved(Settings, ConfigDir, ComposedText, Ports := 0) {
+	Ports := _SourceStore_Ports(Ports)
+	Folder := SourceStore_Folder(Settings, ConfigDir)
+	Entries := []
+	for Name in Ports["list"].Call(Folder) {
+		if !SourceStore_IsSource(Name, Settings) || SourceStore_Check(Settings, Map("filename", Name, "text", "x")) != ""
+			continue
+		Entry := Map("file", Name, "name", Name, "emulable", false, "reason", "", "composed", false)
+		Text := Ports["read"].Call(Folder . Name, Settings["max_file_bytes"])
+		Title := ""
+		if Text is String {
+			try {
+				Read := _TOML_DocumentLookup(TOML_ParseDocument(Text), ["layout", "name"])
+				if Read["found"] && (Read["value"] is String)
+					Title := Read["value"]
+			}
+		}
+		if Trim(Title) == "" {
+			Entry["reason"] := "unreadable"
+			LoggerWarn("LayoutSource", "The saved layout source {1} is unreadable or has no name.", Name)
+		} else {
+			Entry["name"] := Title
+			Entry["composed"] := Text == ComposedText
+			try Compiled := _SourceStore_ReadCompiled(Settings, Folder, Name, Ports)
+			catch as Err {
+				LoggerWarn("LayoutSource", "The compiled form of {1} is unusable: {2}.", Name, Err.Message)
+				Compiled := ""
+			}
+			if !(Compiled is Map)
+				Entry["reason"] := "not_compiled"
+			else if Compiled.Has("refused")
+				Entry["reason"] := "refused"
+			else
+				Entry["emulable"] := true
+		}
+		Entries.Push(Entry)
+	}
+	return Entries
+}
+
+/**
+ * What the composer needs to emulate one saved source.
+ * @param {Map} Settings - From SourceStore_Settings.
+ * @param {String} ConfigDir - Configuration folder, with its trailing backslash.
+ * @param {String} Name - The source's file name, as SourceStore_Saved lists it.
+ * @param {Map} Ports - As SourceStore_Saved.
+ * @returns {Map} source, keylayout and, when compiled, emulation: a composer_emulate payload.
+ * @throws {Error} Why it cannot be emulated.
+ */
+SourceStore_SavedPayload(Settings, ConfigDir, Name, Ports := 0) {
+	Ports := _SourceStore_Ports(Ports)
+	if !(Name is String) || !SourceStore_IsSource(Name, Settings)
+			|| SourceStore_Check(Settings, Map("filename", Name, "text", "x")) != ""
+		throw ValueError("not a saved layout source name")
+	Folder := SourceStore_Folder(Settings, ConfigDir)
+	Text := Ports["read"].Call(Folder . Name, Settings["max_file_bytes"])
+	if !(Text is String)
+		throw Error("the saved layout source " . Name . " is unreadable")
+	Compiled := _SourceStore_ReadCompiled(Settings, Folder, Name, Ports)
+	if !(Compiled is Map)
+		throw Error("the saved layout source " . Name . " has no compiled form")
+	if Compiled.Has("refused")
+		throw Error("Windows cannot emulate " . Name)
+	Payload := Map("source", Text, "keylayout", Compiled["keylayout"])
+	if Compiled.Has("emulation")
+		Payload["emulation"] := Compiled["emulation"]
+	return Payload
 }
 
 /**

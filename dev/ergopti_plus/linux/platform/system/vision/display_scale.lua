@@ -7,7 +7,7 @@
 --- many pixels a toolkit draws per logical unit. A library image of the
 --- anti-sleep auto-clicker records it when a button is captured, and the
 --- matcher resizes the image by the ratio of the scale it is matched at to it
---- (docs/design/screen-vision.md).
+--- ({ergoptia.docs}/design/screen-vision.md).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Four explicit sources, in this order, the first that answers wins:
@@ -26,6 +26,7 @@
 --- ==============================================================================
 
 local M = {}
+local SystemCommands = require("core.process.engine.system_commands")
 
 -- The pixels per inch X toolkits take as a scale of 1.
 local X_DEFAULT_DPI = 96
@@ -44,13 +45,13 @@ function M.read(ports)
 		if value and value > 0 then return value, name end
 	end
 	local gnome = nil
-	local ok, output = ports.exec("gsettings get org.gnome.desktop.interface scaling-factor 2>/dev/null")
+	local ok, output = ports.exec(SystemCommands.path("gsettings") .. " get org.gnome.desktop.interface scaling-factor 2>/dev/null")
 	if ok then
 		local value = tonumber(tostring(output):match("(%d+)%s*$") or "")
 		if value and value >= 2 then return value, "gsettings" end
 		gnome = value
 	end
-	ok, output = ports.exec("xrdb -query 2>/dev/null")
+	ok, output = ports.exec(SystemCommands.path("xrdb") .. " -query 2>/dev/null")
 	if ok then
 		local dpi = tonumber(tostring(output):match("Xft%.dpi:%s*([%d%.]+)") or "")
 		if dpi and dpi > 0 then return dpi / X_DEFAULT_DPI, "Xft.dpi" end

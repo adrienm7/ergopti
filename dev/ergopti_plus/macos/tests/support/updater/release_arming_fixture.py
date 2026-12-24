@@ -30,7 +30,7 @@ package.preload['core.fs.adapters.json_codec']=function() return Json end
 package.preload['core.process.adapters.shell_runner']=function() return {} end
 local installer=require('updater.engine.release_installer')
 installer._getenv=function(name)
-    if name=='ERGOPTI_LAUNCHER_EXECUTABLE' then return app..'/Contents/MacOS/ErgoptiPlus' end
+    if name=='ERGOPTI_LAUNCHER_EXECUTABLE' then return app..'/Contents/MacOS/Ergoptia' end
     if name=='ERGOPTI_LAUNCHER_PID' then return pid end
 end
 if override~='' then installer.SWAP_SCRIPT=override end
@@ -129,7 +129,7 @@ def run_case(driver, temporary, mode, lua):
     with tempfile.TemporaryDirectory(prefix="arming-", dir=temporary) as folder:
         root = Path(folder)
         app = root / "Installed ' literal.app"
-        staged = root / "stage/app/ErgoptiPlus.app"
+        staged = root / "stage/app/Ergoptia.app"
         app.mkdir()
         staged.mkdir(parents=True)
         (app / "marker").write_text("installed")

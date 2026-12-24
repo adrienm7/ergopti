@@ -1,4 +1,4 @@
---- static/ergopti_plus/macos/tests/unit/platform/system/test_visible_window_inventory.lua
+--- apps/ergoptia/src/macos/tests/unit/platform/system/test_visible_window_inventory.lua
 --- Tests the native visible-window inventory used by both window ports.
 local helpers = require("tests.helpers")
 

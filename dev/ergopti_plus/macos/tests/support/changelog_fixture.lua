@@ -34,6 +34,7 @@ local function with_changelog(callback)
 			"core.fs.adapters.file_system",
 			"core.fs.adapters.json_codec",
 			"core.network.adapters.http_client",
+			"core.network.adapters.managed_http_worker",
 			"core.events.timer_scheduler",
 			"core.timing.engine.deferred_work",
 			"core.i18n.engine.i18n",
@@ -48,6 +49,7 @@ local function with_changelog(callback)
 				dev_body = '[{"tag_name":"dev-release","prerelease":true}]',
 				callbacks = {},
 				urls_requested = {},
+				worker_options = {},
 				deadlines = {},
 				bridges = {},
 				urls = {},
@@ -104,6 +106,32 @@ local function with_changelog(callback)
 			end
 			_G.hs = hs_stub
 			package.loaded["hs"] = hs_stub
+			-- The release fetch goes through the launcher's worker, as the manual
+			-- check does (maintainer report 2026-12-18): its failed transfer carries
+			-- a native receipt. A case answers callbacks[n](status, body, headers,
+			-- receipt); a status of 0 or below is a failed transfer.
+			package.loaded["core.network.adapters.managed_http_worker"] = {
+				new = function(options)
+					state.worker_options[#state.worker_options + 1] = options
+					return {
+						get = function(url, headers, on_result)
+							state.urls_requested[#state.urls_requested + 1] = {
+								url = url, headers = headers, method = "GET", transport = "managed_http_worker",
+							}
+							state.callbacks[#state.callbacks + 1] = function(status, body, response_headers, receipt)
+								if status <= 0 then
+									on_result({ ok = false, status = 0, headers = {}, error = tostring(body),
+										failure_receipt = receipt })
+								else
+									on_result({ ok = status >= 200 and status <= 299, status = status, body = body,
+										headers = response_headers or {} })
+								end
+							end
+							return true
+						end,
+					}
+				end,
+			}
 
 			local bridge_callback
 			hs_stub.webview.usercontent.new = function()
@@ -208,9 +236,11 @@ local function with_changelog(callback)
 					GH_REPO = shared_github.repo,
 					is_local_source = function() return false end,
 					current_version = function() return "0.0.0-dev.140" end,
+					system_version = function() return "11.7.10" end,
+					system_refusal = function() return nil end,
 				},
 				backup = { owner = function() return { latest = function() return nil end } end },
-				installer = {},
+				installer = { app_folder_updatable = function() return true end },
 				coordinator = {},
 			}
 			callback(changelog, state, function(message)

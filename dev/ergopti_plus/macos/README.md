@@ -4,7 +4,7 @@ The macOS implementation of ErgoptiPlus.
 
 > **The three driver trees do not currently mirror each other** (18.9 % tree
 > identity, measured). Use the cross-driver path table in
-> [`docs/ERGOPTI_PLUS.md`](../../../docs/ERGOPTI_PLUS.md) §2.1 to locate the
+> [`docs/ERGOPTI_PLUS.md`](../../../../docs/ERGOPTI_PLUS.md) §2.1 to locate the
 > counterpart of a file; making the trees identical is invariant I1, measured
 > and ratcheted by `tools/test/test-driver-tree-parity.cjs`.
 >
@@ -18,19 +18,19 @@ The macOS implementation of ErgoptiPlus.
 Releases are published as casks in the
 [`adrienm7/homebrew-ergopti`](https://github.com/adrienm7/homebrew-ergopti) tap,
 one cask per update channel of
-[`_shared/updater/data/channels.json`](../_shared/updater/data/channels.json):
+[`packages/services/updater/catalog/common/channels.json`](../_shared/updater/data/channels.json):
 
 ```bash
 brew tap adrienm7/ergopti
-brew install --cask ergoptiplus        # main (stable) channel
-brew install --cask ergoptiplus@dev   # dev channel: every X.Y.Z-dev.N prerelease
+brew install --cask ergoptia           # main (stable) channel
+brew install --cask ergoptia@dev      # dev channel: every X.Y.Z-dev.N prerelease
 ```
 
 - **Channel.** The cask installs that channel's newest build, and a build
   follows its own channel until another one is picked in the app's About menu.
-  The two casks conflict: to switch, `brew uninstall --cask ergoptiplus@dev`
-  then `brew install --cask ergoptiplus` (or the reverse); the settings in
-  `~/.config/ergopti/` stay. A channel chosen in
+  The two casks conflict: to switch, `brew uninstall --cask ergoptia@dev`
+  then `brew install --cask ergoptia` (or the reverse); the settings in
+  `~/.config/ergoptia/` stay. A channel chosen in
   the About menu is kept in `config.toml` and wins over the installed build's
   channel. The stable cask
   exists once the first stable release is published.
@@ -42,16 +42,19 @@ brew install --cask ergoptiplus@dev   # dev channel: every X.Y.Z-dev.N prereleas
   since brew only knows the version it installed itself.
 - **Gatekeeper.** The app is not notarised; the cask clears its quarantine
   flag after installing, as the manual `xattr` step does.
-- **Uninstall.** `brew uninstall --cask ergoptiplus` removes the app;
+- **Rename (1.2.0).** The casks were `ergoptiplus` and `ergoptiplus@dev` before
+  the app became Ergoptia. The release job writes `cask_renames.json` to the tap,
+  so `brew upgrade` moves an installed old cask to `ergoptia` or `ergoptia@dev`.
+- **Uninstall.** `brew uninstall --cask ergoptia` removes the app;
   `--zap` also removes the Ergopti folders
-  (`~/Library/Application Support/Ergopti/`, `~/.config/ergopti/`,
-  `~/Library/Logs/Ergopti/`, `~/Library/Caches/Ergopti/`), the owned Karabiner
-  runtime's per-user folder while it keeps its compiled name, and the
-  launcher's preferences and caches.
+  (`~/Library/Application Support/Ergoptia/`, `~/.config/ergoptia/`,
+  `~/Library/Logs/Ergoptia/`, `~/Library/Caches/Ergoptia/`, which also holds the
+  owned Karabiner runtime's per-user `karabiner` folder), and the launcher's
+  preferences and caches.
 
 The release job (`Publish Homebrew cask` in
-[`ci-release.yml`](../../../.github/workflows/ci-release.yml)) renders the released channel's
-cask with [`tools/build/homebrew-cask.cjs`](../../../tools/build/homebrew-cask.cjs)
+[`ci-release.yml`](../../../../.github/workflows/ci-release.yml)) renders the released channel's
+cask with [`tools/build/homebrew-cask.cjs`](../../../../tools/build/homebrew-cask.cjs)
 and pushes it to the tap. It needs the `HOMEBREW_TAP_TOKEN` repository secret:
 a fine-grained token with _Contents: read and write_ on
 `adrienm7/homebrew-ergopti` only. Without it the release still publishes and
@@ -98,15 +101,15 @@ lua tests/run.lua
 ```
 
 Pure-Lua unit/meta tests run headlessly with stubbed `hs.*`. The canonical
-commands for every layer live in [`../../../docs/TESTING.md`](../../../docs/TESTING.md).
+commands for every layer live in [`../../../../docs/TESTING.md`](../../../../docs/TESTING.md).
 
 ## Conventions
 
-Repository-wide delivery rules live in [`AGENTS.md`](../../../AGENTS.md), macOS
+Repository-wide delivery rules live in [`AGENTS.md`](../../../../AGENTS.md), macOS
 semantics in the
-[`hammerspoon-driver` skill](../../../.agents/skills/hammerspoon-driver/SKILL.md),
+[`hammerspoon-driver` skill](../../../../.agents/skills/hammerspoon-driver/SKILL.md),
 and logging in the shared [`logger contract`](../_shared/core/logger/data/SPEC.md).
 Hard-won gotchas live in
-[`../../../docs/memory/README.md`](../../../docs/memory/README.md). Work that is
+[`../../../../docs/memory/README.md`](../../../../docs/memory/README.md). Work that is
 known but not done lives in the gate that measures it: each ratchet under
 `tools/test/` carries its own count and, in its header, what would move it.

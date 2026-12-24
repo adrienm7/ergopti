@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerWorkerCompletionTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerWorkerCompletionTests.swift
 //
 // Qualifies the actual worker and completion predicate through Darwin osascript.
 // This source is a scratch regression candidate, pending root integration.
@@ -10,7 +10,7 @@ import XCTest
 final class NativeAppClonerWorkerCompletionTests: XCTestCase {
 	private static var repositoryURL: URL {
 		var root = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { root.deleteLastPathComponent() }
+		for _ in 0..<8 { root.deleteLastPathComponent() }
 		return root
 	}
 

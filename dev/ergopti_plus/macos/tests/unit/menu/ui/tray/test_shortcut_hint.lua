@@ -5,11 +5,14 @@
 --- DESCRIPTION:
 --- The tray shows, beside « Suspendre », « Recharger » and « Quitter », the
 --- chord bound to the same action (maintainer, 2026-11-24), named as the
---- Shortcuts submenu names it, in the secondary label colour; no hint when no
---- chord runs the action. Replays the shared hint vectors first.
+--- Shortcuts submenu names it, in the secondary label colour, ending on one
+--- right-aligned tab stop at the menu's right edge; no hint when no chord runs
+--- the action. Replays the shared hint vectors first.
 ---
 --- ROOT CAUSE ENCODED: the three rows showed their caption only, so the chord
---- that pauses, reloads or quits was written nowhere in the tray.
+--- that pauses, reloads or quits was written nowhere in the tray; then the
+--- hint followed its label after four spaces (maintainer, 2026-12-21), where
+--- Windows draws it in a right-aligned accelerator column.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -30,6 +33,42 @@ Styled.__tostring = function(self)
 	for index, span in ipairs(self.spans) do parts[index] = span.text end
 	return table.concat(parts)
 end
+Styled.getString = Styled.__tostring
+
+-- Points per byte the text measure double gives, so a longer text is wider.
+local POINTS_PER_BYTE = 7
+
+--- Runs `fn` with styled text and text measure doubles in place.
+--- @param fn function
+--- @param measure function|nil Text -> width, the byte-count measure by default.
+--- @return boolean ok
+--- @return any result
+local function with_doubles(fn, measure)
+	local saved_new, saved_size = hs.styledtext.new, hs.drawing.getTextDrawingSize
+	hs.styledtext.new = function(text, attributes)
+		return setmetatable({ spans = { { text = text, attributes = attributes } } }, Styled)
+	end
+	hs.drawing.getTextDrawingSize = function(text)
+		-- AppKit lays a right-tabbed line out to its stop: a hint row is as wide
+		-- as the stop its first span carries.
+		if getmetatable(text) == Styled then
+			local paragraph = text.spans[1].attributes.paragraphStyle
+			return { w = paragraph.tabStops[1].location, h = 17 }
+		end
+		return { w = measure and measure(text) or #text * POINTS_PER_BYTE, h = 17 }
+	end
+	local ok, result = pcall(fn)
+	hs.styledtext.new, hs.drawing.getTextDrawingSize = saved_new, saved_size
+	return ok, result
+end
+
+--- Loads the hint module afresh against the hs stub of this load.
+--- @return table Hint
+local function load_hint()
+	package.loaded["core.ui.adapters.styled_title"] = nil
+	package.loaded["menu.ui.builder.shortcut_hint"] = nil
+	return helpers.load_with_stubs("menu.ui.builder.shortcut_hint")
+end
 
 --- Builds the real tray root with recorded styled titles.
 --- @param control table The script-control double.
@@ -44,15 +83,12 @@ local function root(control, paused, spy)
 	local builder = helpers.load_with_stubs("menu.ui.builder.builder")
 	local i18n = require("core.i18n.engine.i18n")
 	i18n.build_language_menu_items = function() return {} end
-	local saved = hs.styledtext.new
-	hs.styledtext.new = function(text, attributes)
-		return setmetatable({ spans = { { text = text, attributes = attributes } } }, Styled)
-	end
 	local restore = spy and spy(package.loaded["menu.ui.builder.canvas_badge"]) or nil
-	local ok, rows = pcall(builder.generate, { paused = paused == true, script_control = control }, {},
-		{ reload = function() end, quit = function() end })
+	local ok, rows = with_doubles(function()
+		return builder.generate({ paused = paused == true, script_control = control }, {},
+			{ reload = function() end, quit = function() end })
+	end)
 	if restore then restore() end
-	hs.styledtext.new = saved
 	if not ok then error(rows, 0) end
 	return rows
 end
@@ -132,6 +168,90 @@ helpers.describe("macOS tray shortcut hints (script-chord-tray-hint)", function(
 		helpers.assert_eq(type(row_for(rows, "menu.global.reload_macos").title), "string", "an unbound action has no hint")
 	end)
 
+	-- 2026-12-21: the hints stood four spaces after their labels; Windows ends
+	-- them together at the menu's right edge (its "\t" accelerator column).
+	helpers.it("ends every hint on one right tab stop at the title column (the pill's image)", function()
+		local column
+		local rows = root(control(PRESETS), false, function(badge)
+			local prepend = badge.prepend_to
+			badge.prepend_to = function(...)
+				column = prepend(...)
+				return column
+			end
+			return function() badge.prepend_to = prepend end
+		end)
+		helpers.assert_eq(type(column), "number", "the badge publishes the title column's width")
+		local i18n = require("core.i18n.engine.i18n")
+		for _, key in ipairs({ "menu.global.suspend", "menu.global.reload_macos", "menu.global.quit_macos" }) do
+			local spans = row_for(rows, key).title.spans
+			helpers.assert_eq(spans[1].text, i18n.get(key), key .. ": the label comes first")
+			helpers.assert_eq(spans[2].text:sub(1, 1), "\t", key .. ": a tab, not spaces, leads to the hint")
+			for index, span in ipairs(spans) do
+				local stops = span.attributes.paragraphStyle and span.attributes.paragraphStyle.tabStops
+				helpers.assert_eq(type(stops), "table", key .. " span " .. index .. " carries the tab stop")
+				helpers.assert_eq(#stops, 1, key .. ": one stop")
+				helpers.assert_eq(stops[1].tabStopType, "right", key .. ": the hint ends on the stop")
+				helpers.assert_eq(stops[1].location, column, key .. ": the stop is the menu's title column")
+			end
+		end
+	end)
+
+	helpers.it("never sets the stop inside the widest hinted row", function()
+		local Hint = load_hint()
+		local i18n = require("core.i18n.engine.i18n")
+		local suspend = { title = i18n.get("menu.global.suspend") }
+		local quit = { title = i18n.get("menu.global.quit_macos"), disabled = true }
+		local ok, count = with_doubles(function()
+			return Hint.decorate({ suspend, { title = "-" }, quit }, control(PRESETS), { column = 10 })
+		end)
+		helpers.assert_true(ok, tostring(count))
+		helpers.assert_eq(count, 2)
+		local widest = 0
+		for _, row in ipairs({ suspend, quit }) do
+			local spans = row.title.spans
+			local hint = spans[2].text:sub(2)
+			widest = math.max(widest, (#spans[1].text + #hint) * POINTS_PER_BYTE + Hint.min_gap())
+		end
+		for _, row in ipairs({ suspend, quit }) do
+			helpers.assert_eq(row.title.spans[1].attributes.paragraphStyle.tabStops[1].location, widest,
+				"a column narrower than a hinted row yields to the row's width")
+		end
+		helpers.assert_eq(quit.title.spans[2].attributes.color.name, "disabledControlTextColor",
+			"a disabled row stays grey")
+	end)
+
+	helpers.it("measures the stop in the reading font the rows take", function()
+		local Hint = load_hint()
+		local faces = {}
+		local suspend = { title = require("core.i18n.engine.i18n").get("menu.global.suspend") }
+		local face = { name = "AtkinsonHyperlegible-Regular", size = 14 }
+		local ok, err = with_doubles(function()
+			local real = hs.drawing.getTextDrawingSize
+			hs.drawing.getTextDrawingSize = function(text, style)
+				faces[#faces + 1] = style.font
+				return real(text, style)
+			end
+			return Hint.decorate({ suspend }, control(PRESETS), { font = face })
+		end)
+		helpers.assert_true(ok, tostring(err))
+		helpers.assert_true(#faces > 0, "the widths were measured")
+		for _, name in ipairs(faces) do helpers.assert_eq(name, face.name) end
+		helpers.assert_eq(suspend.title.spans[1].attributes.font.name, face.name)
+	end)
+
+	helpers.it("logs and shows no hint when a width cannot be measured", function()
+		local Hint = load_hint()
+		local suspend = { title = require("core.i18n.engine.i18n").get("menu.global.suspend") }
+		local caption = suspend.title
+		local ok, count = with_doubles(function()
+			hs.drawing.getTextDrawingSize = function() error("no font") end
+			return Hint.decorate({ suspend }, control(PRESETS))
+		end)
+		helpers.assert_true(ok, tostring(count))
+		helpers.assert_eq(count, 0)
+		helpers.assert_eq(suspend.title, caption, "the row keeps its caption")
+	end)
+
 	helpers.it("shows no hint while the chords' switch is off", function()
 		local rows = root(control(PRESETS, false))
 		for _, key in ipairs({ "menu.global.suspend", "menu.global.reload_macos", "menu.global.quit_macos" }) do
@@ -140,14 +260,10 @@ helpers.describe("macOS tray shortcut hints (script-chord-tray-hint)", function(
 	end)
 
 	helpers.it("greys the whole styled title of a disabled row", function()
-		package.loaded["core.ui.adapters.styled_title"] = nil
-		local Hint = helpers.load_with_stubs("menu.ui.builder.shortcut_hint")
-		local saved = hs.styledtext.new
-		hs.styledtext.new = function(text, attributes)
-			return setmetatable({ spans = { { text = text, attributes = attributes } } }, Styled)
-		end
-		local ok, title = pcall(Hint.title, "Reload", "Hint", true)
-		hs.styledtext.new = saved
+		local Hint = load_hint()
+		local ok, title = with_doubles(function()
+			return Hint.title("Reload", "Hint", true, { name = ".AppleSystemUIFont", size = 14 }, 200)
+		end)
 		helpers.assert_true(ok, tostring(title))
 		helpers.assert_eq(title.spans[1].attributes.color.name, "disabledControlTextColor")
 		helpers.assert_eq(title.spans[2].attributes.color.name, "disabledControlTextColor")
@@ -178,78 +294,33 @@ helpers.describe("macOS tray shortcut hints (script-chord-tray-hint)", function(
 	end)
 
 	helpers.it("previews the hinted titles without changing the rows", function()
-		package.loaded["core.ui.adapters.styled_title"] = nil
-		package.loaded["menu.ui.builder.shortcut_hint"] = nil
-		local Hint = helpers.load_with_stubs("menu.ui.builder.shortcut_hint")
+		local Hint = load_hint()
 		local i18n = require("core.i18n.engine.i18n")
-		local saved = hs.styledtext.new
-		hs.styledtext.new = function(text, attributes)
-			return setmetatable({ spans = { { text = text, attributes = attributes } } }, Styled)
-		end
 		local suspend = { title = i18n.get("menu.global.suspend") }
 		local other = { title = "Other" }
-		local ok, titles = pcall(Hint.preview, { suspend, other, { title = "-" } }, control(PRESETS))
-		hs.styledtext.new = saved
+		local ok, titles = with_doubles(function()
+			return Hint.preview({ suspend, other, { title = "-" } }, control(PRESETS))
+		end)
 		helpers.assert_true(ok, tostring(titles))
 		helpers.assert_eq(suspend.title, i18n.get("menu.global.suspend"), "the row keeps its caption")
 		helpers.assert_eq(type(titles[suspend]), "table", "the hinted row has its drawn title")
 		helpers.assert_true(tostring(titles[suspend]):find(i18n.get("sg_labels.script_ropt_return"), 1, true) ~= nil)
 		helpers.assert_eq(titles[other], nil, "a row without a hint has no preview")
-	end)
-
-	-- v1.1.1 tray of 2026-12-03: « Option droit + Entrée » was shown while the
-	-- Karabiner rules were not in force, so only right Command + Enter paused.
-	helpers.it("names the right Command key while the Karabiner rules are not in force", function()
-		local rows = root(control(PRESETS, true, "right_command"))
-		local i18n = require("core.i18n.engine.i18n")
-		for key, label in pairs({
-			["menu.global.suspend"] = "sg_labels.script_rcmd_return",
-			["menu.global.reload_macos"] = "sg_labels.script_rcmd_backspace",
-			["menu.global.quit_macos"] = "sg_labels.script_rcmd_escape",
-		}) do
-			local hint = row_for(rows, key).title.spans[2].text
-			helpers.assert_true(hint:find(i18n.get(label), 1, true) ~= nil, key .. " names the right Command chord")
-			helpers.assert_true(i18n.get(label) ~= i18n.get((label:gsub("rcmd", "ropt"))),
-				label .. " differs from its right Option name")
-		end
-	end)
-
-	helpers.it("rebuilds the menu once when the chord key changes after a build", function()
-		package.loaded["core.ui.adapters.styled_title"] = nil
-		package.loaded["menu.ui.builder.shortcut_hint"] = nil
-		local Hint = helpers.load_with_stubs("menu.ui.builder.shortcut_hint")
-		local i18n = require("core.i18n.engine.i18n")
-		local saved = hs.styledtext.new
-		hs.styledtext.new = function(text, attributes)
-			return setmetatable({ spans = { { text = text, attributes = attributes } } }, Styled)
-		end
-		local double = control(PRESETS)
-		local rebuilds = 0
-		local ok, err = pcall(Hint.decorate, { { title = i18n.get("menu.global.suspend") } }, double,
-			function() rebuilds = rebuilds + 1 end)
-		hs.styledtext.new = saved
-		helpers.assert_true(ok, tostring(err))
-		Hint._holder_watch.check()
-		helpers.assert_eq(rebuilds, 0, "the same key rebuilds nothing")
-		double.holder = "right_command"
-		Hint._holder_watch.check()
-		Hint._holder_watch.check()
-		helpers.assert_eq(rebuilds, 1, "the new key rebuilds the menu once")
-		Hint._holder_watch.stop()
+		-- Drawn at its narrowest, so the pill's next image cannot grow from it.
+		local spans = titles[suspend].spans
+		helpers.assert_eq(spans[1].attributes.paragraphStyle.tabStops[1].location,
+			(#spans[1].text + #spans[2].text - 1) * POINTS_PER_BYTE + Hint.min_gap())
 	end)
 end)
 
 helpers.describe("macOS script chord key (script_control.chord_holder)", function()
-	helpers.it("is the right Option key only while the Karabiner rules are in force", function()
+	-- 2026-12-19: the tray named « Cmd droit + Entrée » without Karabiner. The
+	-- chord is the right Option key the system receives, whatever physical key
+	-- sends it (the advised remap sends it from the right Command key).
+	helpers.it("is the right Option key the system receives, Karabiner or not", function()
 		local script = require("shortcuts.engine.script_control")
-		helpers.assert_eq(script.holder_for({ rules_in_force = function() return true end }),
-			script.CHORD_HOLDER.RIGHT_OPTION)
-		helpers.assert_eq(script.holder_for({ rules_in_force = function() return false end }),
-			script.CHORD_HOLDER.RIGHT_COMMAND)
-		helpers.assert_eq(script.holder_for(nil), script.CHORD_HOLDER.RIGHT_COMMAND,
-			"without a remap facade only the right Command fallback runs a chord")
-		helpers.assert_eq(script.holder_for({ rules_in_force = function() error("unreadable") end }),
-			script.CHORD_HOLDER.RIGHT_COMMAND, "an unreadable state names the fallback key")
+		helpers.assert_eq(script.chord_holder(), script.CHORD_HOLDER.RIGHT_OPTION)
+		helpers.assert_eq(script.CHORD_HOLDER.RIGHT_COMMAND, nil, "no chord is named with the right Command key")
 	end)
 
 	helpers.it("names the shortcuts module's live key through script control", function()

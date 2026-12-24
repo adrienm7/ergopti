@@ -39,6 +39,7 @@ local Shell = require("core.process.adapters.shell_runner")
 local Logger = require("core.logger.engine.shim")
 local NativePath = require("core.fs.engine.native_path")
 local ConfigKeys = require("settings.engine.keys")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.legacy_hotstring_storage"
 
@@ -289,7 +290,7 @@ function M.import(options)
 		end
 		local rows = LeafRows.prepare(content or "", operations)
 		local directory = NativePath.dirname(options.path)
-		if status == "absent" and not Shell.run("mkdir -p " .. Shell.quote(directory) .. " 2>/dev/null") then
+		if status == "absent" and not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(directory) .. " 2>/dev/null") then
 			return false, "the configuration folder cannot be created"
 		end
 		local written, reason = Writer.batch_write(options.path, rows, nil, { status = status, content = content })

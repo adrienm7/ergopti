@@ -41,6 +41,13 @@
 ;    why, and the folder of its partial report.
 ; 6. Nothing is pushed or committed: the results stay in the session folder.
 ; 7. One run at a time: a click while it runs only says so.
+; 8. One aggregate per run (maintainer, 2026-12-21: one JSON file per step meant
+;    opening each one to share a run): report.json, built from the accepted,
+;    result and done files the session wrote, and report.txt, the text « Copy
+;    the report » copies, both named by the shared protocol's report section
+;    (as _shared/diagnostics/engine/field_check/field_report.lua writes them on
+;    macOS and Linux). « Show in Explorer » selects report.json, and the window
+;    shows under each step that did not pass its own report lines.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -202,11 +209,41 @@ _FieldReport_Heading(Title, Step, Points) {
 }
 
 /**
+ * Each step's own report lines, as the text shows them under its heading: a
+ * step a Tests row also runs alone reads as that row's sentences, another step
+ * as its closed codes; a step without any has none.
+ * @param {Map} Summary - From FieldReport_Summary.
+ * @param {Func} TranslateFn - Locale key -> text.
+ * @returns {Map} Step id -> Array of lines.
+ */
+FieldReport_StepDetails(Summary, TranslateFn) {
+	Details := Map()
+	for Result in Summary["results"] {
+		Row := Summary["rows"].Get(Result["step"], "")
+		Report := Result["report"]
+		Lines := []
+		if (Row != "") && (Report is Map) && Report.Has("steps") {
+			; The row's own text, without its verdict line and the blank line after it
+			RowLines := StrSplit(ComposerCheck_Text(Report, TranslateFn), "`n")
+			loop RowLines.Length - 2
+				Lines.Push(RowLines[A_Index + 2])
+		} else if Result["codes"].Length > 0 {
+			Joined := ""
+			for Code in Result["codes"]
+				Joined .= (Joined == "" ? "" : ", ") . Code
+			Lines.Push(Joined)
+		}
+		if Lines.Length > 0
+			Details[Result["step"]] := Lines
+	}
+	return Details
+}
+
+/**
  * The window and clipboard text: the verdict and the counts, each step with its
- * title, its field points and its own report beneath it, the steps not run
- * with their reason and points, the rows to run separately and the folder. A
- * step a Tests row also runs alone reads as that row's sentences; another step
- * reads as its closed codes under its own title.
+ * title, its field points and its own report beneath it
+ * (FieldReport_StepDetails), the steps not run with their reason and points,
+ * the rows to run separately and the folder.
  * @param {Map} Summary - From FieldReport_Summary.
  * @param {Func} TranslateFn - Locale key -> text.
  * @returns {String}
@@ -214,6 +251,7 @@ _FieldReport_Heading(Title, Step, Points) {
 FieldReport_Text(Summary, TranslateFn) {
 	global FIELD_REPORT_VERDICTS
 	Indent := "    "
+	Details := FieldReport_StepDetails(Summary, TranslateFn)
 	Key := Summary["interrupted"] ? "field_check.all.interrupted"
 		: Summary["passed"] ? "field_check.all.verdict_pass" : "field_check.all.verdict_fail"
 	Counts := ""
@@ -228,18 +266,8 @@ FieldReport_Text(Summary, TranslateFn) {
 		Title := TranslateFn.Call(Row == "" ? "field_report.step_title." . Result["step"] : "menu.debug." . Row)
 		Heading := _FieldReport_Heading(Title, Result["step"], Summary["points"].Get(Result["step"], []))
 		Text .= "`n`n" . _FieldReport_Mark(Result["verdict"]) . " " . Heading
-		Report := Result["report"]
-		if (Row != "") && (Report is Map) && Report.Has("steps") {
-			; The row's own text, without its verdict line and the blank line after it
-			Lines := StrSplit(ComposerCheck_Text(Report, TranslateFn), "`n")
-			loop Lines.Length - 2
-				Text .= "`n" . Indent . Lines[A_Index + 2]
-		} else if Result["codes"].Length > 0 {
-			Joined := ""
-			for Code in Result["codes"]
-				Joined .= (Joined == "" ? "" : ", ") . Code
-			Text .= "`n" . Indent . Joined
-		}
+		for Line in Details.Get(Result["step"], [])
+			Text .= "`n" . Indent . Line
 	}
 	if Summary["not_run"].Length > 0 {
 		Text .= "`n`n" . TranslateFn.Call("field_check.all.not_run_header")
@@ -262,9 +290,109 @@ FieldReport_Text(Summary, TranslateFn) {
 
 
 
+; ================================
+; ================================
+; ======= 3/ The aggregate =======
+; ================================
+; ================================
+
+; One JSON document of the run's folder; an absent one is 0 unless it is required.
+_FieldReport_ReadRunFile(Dir, Name, Required) {
+	Path := Dir . "\" . Name
+	if !FileExist(Path) {
+		if Required
+			throw Error("Field report: the run has no " . Name . ".")
+		return 0
+	}
+	Text := FSReadUtf8Exact(Path)
+	if !(Text is String)
+		throw Error("Field report: " . Name . " could not be read.")
+	Document := JsonParse(Text)
+	if !(Document is Map)
+		throw Error("Field report: " . Name . " is not a JSON object.")
+	return Document
+}
+
+; A step's title in the aggregate: its localized title, else its id.
+_FieldReport_TitleOr(TitleFn, Id) {
+	Title := TitleFn.Call(Map("id", Id))
+	return Title == "" ? Id : Title
+}
+
+/**
+ * Builds the run's report.json document from the files its session wrote: the
+ * accepted steps in order, each with its whole result document, title, field
+ * points and report lines; an accepted step without a result file is
+ * unfinished (an interrupted run). Its keys are the shared protocol's
+ * report.keys, as the macOS and Linux one (field_report.lua M.aggregate).
+ * @param {Map} Summary - From FieldReport_Summary.
+ * @param {Map} Details - From FieldReport_StepDetails.
+ * @param {Map} Spec - The shared protocol (FieldRun_LoadProtocol).
+ * @param {Func} TitleFn - Step -> localized title, or "" for its id.
+ * @returns {Map}
+ * @throws {Error} When the accepted or done file is unreadable, or a result file does not parse.
+ */
+FieldReport_Aggregate(Summary, Details, Spec, TitleFn) {
+	Dir := Summary["dir"]
+	Accepted := _FieldReport_ReadRunFile(Dir, Spec["files"]["accepted"], true)
+	Done := _FieldReport_ReadRunFile(Dir, Spec["files"]["done"], true)
+	if !(Accepted.Get("steps", 0) is Array)
+		throw Error("Field report: the accepted file lists no steps.")
+	Steps := [], Unfinished := []
+	for Index, Id in Accepted["steps"] {
+		StepFile := Format("{1:02d}_{2}.json", Index, Id)
+		Result := _FieldReport_ReadRunFile(Dir, StepFile, false)
+		if !IsObject(Result) {
+			Unfinished.Push(Id)
+			continue
+		}
+		Steps.Push(Map("file", StepFile, "title", _FieldReport_TitleOr(TitleFn, Id),
+			"points", Summary["points"].Get(Id, []), "details", Details.Get(Id, []), "result", Result))
+	}
+	NotRun := []
+	for Item in Summary["not_run"]
+		NotRun.Push(Map("step", Item["step"], "title", _FieldReport_TitleOr(TitleFn, Item["step"]),
+			"reason", Item["reason"], "points", Summary["points"].Get(Item["step"], [])))
+	Report := Spec["report"]
+	Document := Map("schema", Report["schema"], "request_id", Summary["request_id"], "driver", "windows",
+		"verdict", Summary["interrupted"] ? "interrupted" : Summary["passed"] ? "pass" : "fail",
+		"interrupted", FieldRunJsonLiteral(Summary["interrupted"] ? "true" : "false"),
+		"started_at", Accepted.Get("started_at", ""), "finished_at", Done.Get("finished_at", ""),
+		"counts", Summary["counts"], "steps", Steps, "unfinished", Unfinished, "not_run", NotRun,
+		"separate", Summary["separate"], "text_file", Report["text"])
+	if Done.Get("cause", 0) is Map
+		Document["cause"] := Done["cause"]
+	return Document
+}
+
+/**
+ * Writes the run's report.txt (the text the window copies) and report.json
+ * beside its result files, each replaced whole.
+ * @param {Map} Summary - From FieldReport_Summary.
+ * @param {String} Text - From FieldReport_Text.
+ * @param {Map} Details - From FieldReport_StepDetails.
+ * @param {Map} Spec - The shared protocol.
+ * @param {Func} TitleFn - Step -> localized title, or "".
+ * @param {Integer} Pid - The writer, which names the staged copies.
+ * @returns {String} The report.json written.
+ * @throws {Error} When a file cannot be built or written.
+ */
+FieldReport_SaveAggregate(Summary, Text, Details, Spec, TitleFn, Pid) {
+	Report := Spec["report"]
+	Document := FieldReport_Aggregate(Summary, Details, Spec, TitleFn)
+	JsonPath := Summary["dir"] . "\" . Report["json"]
+	FieldRun_PublishText(Summary["dir"] . "\" . Report["text"], Text . "`n", Pid)
+	FieldRun_PublishText(JsonPath, FieldRun_Json(Document) . "`n", Pid)
+	return JsonPath
+}
+
+
+
+
+
 ; ====================================
 ; ====================================
-; ======= 3/ The page messages =======
+; ======= 4/ The page messages =======
 ; ====================================
 ; ====================================
 
@@ -303,14 +431,24 @@ FieldReport_StepJson(Id, State) {
 	return '{"type":"step","id":' . JsonStringLiteral(Id) . ',"state":' . JsonStringLiteral(State) . "}"
 }
 
-; The end of the run: its verdict, its counts and its folder.
+; The end of the run: its verdict, its counts, its folder, its aggregate's
+; report.json ("" when it could not be saved) and each step's report lines.
 FieldReport_DoneJson(Summary) {
 	Counts := ""
 	for Verdict, Count in Summary["counts"]
 		Counts .= (Counts == "" ? "" : ",") . JsonStringLiteral(Verdict) . ":" . Count
+	Details := ""
+	for Step, Lines in Summary.Get("details", Map()) {
+		Joined := ""
+		for Line in Lines
+			Joined .= (Joined == "" ? "" : ",") . JsonStringLiteral(Line)
+		Details .= (Details == "" ? "" : ",") . JsonStringLiteral(Step) . ":[" . Joined . "]"
+	}
 	return '{"type":"done","passed":' . (Summary["passed"] ? "true" : "false")
 		. ',"interrupted":' . (Summary["interrupted"] ? "true" : "false")
-		. ',"counts":{' . Counts . '},"folder":' . JsonStringLiteral(Summary["dir"]) . "}"
+		. ',"counts":{' . Counts . '},"folder":' . JsonStringLiteral(Summary["dir"])
+		. ',"report_file":' . JsonStringLiteral(Summary.Get("report_file", ""))
+		. ',"details":{' . Details . "}}"
 }
 
 ; The outcome of an action.
@@ -324,7 +462,7 @@ FieldReport_ActionJson(Action, Ok) {
 
 ; ===============================
 ; ===============================
-; ======= 4/ The progress =======
+; ======= 5/ The progress =======
 ; ===============================
 ; ===============================
 
@@ -332,7 +470,8 @@ FieldReport_ActionJson(Action, Ok) {
 ; replayed to a page that loads late, and the actions of its buttons.
 class FieldReportProgress {
 	/**
-	 * @param {Map} Effects - "open_folder" (Dir) -> Boolean, "copy" (Text) -> Boolean,
+	 * @param {Map} Effects - "open_folder" (Dir, File) -> Boolean showing the folder with
+	 *   File selected ("" for none), "copy" (Text) -> Boolean,
 	 *   "issue" (Line, Text) -> Boolean (HealthCheck_ReportFieldRun).
 	 * @param {Func} TitleFn - Step -> localized title, or "".
 	 * @param {Func} CancelFn - () -> Boolean, the session's CancelInApp.
@@ -548,7 +687,8 @@ class FieldReportProgress {
 			case "open_folder":
 				if !IsObject(this.Summary)
 					throw Error("the run has no results folder yet")
-				return this.Effects["open_folder"].Call(this.Summary["dir"]) ? true : false
+				return this.Effects["open_folder"].Call(this.Summary["dir"], this.Summary.Get("report_file", ""))
+					? true : false
 			case "copy":
 				if !IsObject(this.Summary)
 					throw Error("the run has no report yet")
@@ -575,7 +715,7 @@ class FieldReportProgress {
 
 ; =============================
 ; =============================
-; ======= 5/ The window =======
+; ======= 6/ The window =======
 ; =============================
 ; =============================
 
@@ -683,7 +823,7 @@ class FieldReportWindow extends WebViewHost {
 
 ; ==========================
 ; ==========================
-; ======= 6/ The run =======
+; ======= 7/ The run =======
 ; ==========================
 ; ==========================
 
@@ -699,21 +839,47 @@ _FieldReport_DefaultDeps() {
 		"front", () => FieldReportWindow.BringToFront(),
 		"ask", FieldReport_Ask,
 		"show", 0,
+		"save", _FieldReport_SaveRun,
 		"effects", Map(
 			"open_folder", _FieldReport_OpenFolder,
 			"copy", CB_Write,
 			"issue", (Line, Text) => HealthCheck_ReportFieldRun(Line, Text)))
 }
 
-; Opens the results folder in Explorer.
-_FieldReport_OpenFolder(Dir) {
+; Opens the results folder in Explorer, with the run's report.json selected
+; when it was saved.
+_FieldReport_OpenFolder(Dir, File := "") {
 	global FIELD_REPORT_TAG
-	try ShellRunner_OpenFolder(Dir)
-	catch as Err {
+	try {
+		if (File != "") && FileExist(File)
+			ShellRunner_RevealFile(File)
+		else
+			ShellRunner_OpenFolder(Dir)
+	} catch as Err {
 		LoggerWarn(FIELD_REPORT_TAG, "Explorer could not open the results folder: {1}", Err.Message)
 		return false
 	}
 	return true
+}
+
+/**
+ * Saves the run's aggregate beside its result files; a run whose aggregate
+ * cannot be saved is still shown, and the log says why.
+ * @param {Object} Session - The field run session (its Spec).
+ * @param {Map} Summary
+ * @param {String} Text
+ * @param {Map} Details
+ * @returns {String} The report.json written, "" when it could not be.
+ */
+_FieldReport_SaveRun(Session, Summary, Text, Details) {
+	global FIELD_REPORT_TAG
+	try Path := FieldReport_SaveAggregate(Summary, Text, Details, Session.Spec, _FieldReport_StepTitle, ProcessExist())
+	catch as Err {
+		LoggerError(FIELD_REPORT_TAG, "The field report aggregate could not be saved: {1}", Err.Message)
+		return ""
+	}
+	LoggerInfo(FIELD_REPORT_TAG, "Field report aggregate saved: {1}.", Path)
+	return Path
 }
 
 /**
@@ -777,7 +943,7 @@ FieldReport_Command(Deps := 0, *) {
 		Real["busy"].Call(t("field_check.all.unavailable"))
 		return false
 	}
-	State := {Results: [], Run: 0, Windowed: false}
+	State := {Results: [], Run: 0, Windowed: false, Session: Session}
 	Progress := 0
 	Ports := Map(
 		; From a fresh thread: the close box and the page's message would wait on it
@@ -810,8 +976,9 @@ FieldReport_Command(Deps := 0, *) {
 	return true
 }
 
-; Logs the evidence line and hands the report to the window once the run ended,
-; or to the one-click checks' dialog when no window opened.
+; Logs the evidence line, saves the run's aggregate and hands the report to the
+; window once the run ended, or to the one-click checks' dialog when no window
+; opened.
 _FieldReport_Finish(Deps, Progress, State, Points, Done, Dir) {
 	global FIELD_REPORT_TAG, FIELD_REPORT_TITLE
 	_FieldReport_SetBusy(false)
@@ -820,6 +987,9 @@ _FieldReport_Finish(Deps, Progress, State, Points, Done, Dir) {
 	LoggerSuccess(FIELD_REPORT_TAG, "In-app field report finished: {1}.",
 		Summary["interrupted"] ? "interrupted" : Summary["passed"] ? "pass" : "fail")
 	Text := FieldReport_Text(Summary, t)
+	Details := FieldReport_StepDetails(Summary, t)
+	Summary["details"] := Details
+	Summary["report_file"] := Deps["save"].Call(State.Session, Summary, Text, Details)
 	Progress.Finished(Summary, Text)
 	if !State.Windowed {
 		LoggerWarn(FIELD_REPORT_TAG, "The field report window is not open; the report opens in a dialog.")
@@ -852,7 +1022,7 @@ _FieldReport_SetBusy(Value) {
 
 ; ================================================
 ; ================================================
-; ======= 7/ The run its driver died under =======
+; ======= 8/ The run its driver died under =======
 ; ================================================
 ; ================================================
 

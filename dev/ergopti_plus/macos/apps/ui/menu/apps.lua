@@ -115,7 +115,7 @@ local APP_DESCRIPTION_KEYS = {
 --- @param ctx table|nil Menu build context.
 --- @return string|nil The path, or nil if it cannot be determined.
 local function apps_dir(ctx)
-	-- Primary source: menu context base_dir points at .../static/ergopti_plus/macos/
+	-- Primary source: menu context base_dir points at .../apps/ergoptia/src/macos/
 	-- in both repo and deployed setups where the apps bundles are colocated.
 	local base = ctx and type(ctx.base_dir) == "string" and ctx.base_dir or nil
 	if base and base ~= "" then
@@ -392,6 +392,8 @@ function M.build(ctx)
 							if task then M._active_tasks[task] = nil end  -- task captured by closure; clears the GC-root pin
 							if code ~= 0 then
 								Logger.error(LOG, "open '%s' exited %d: %s.", app_name, code, stderr)
+							else
+								M._bring_to_front(app_path)
 							end
 						end,
 						function() return false end,
@@ -448,6 +450,52 @@ end
 
 --- Invalidates the discovered-apps cache. Exposed for unit tests.
 function M._invalidate_apps_cache() _apps_cache = nil end
+
+--- Attempts and spacing of the bring-to-front after a launch: an applet takes
+--- a moment to register, and 2 s bounds the wait.
+M.FRONT_ATTEMPTS = 20
+M.FRONT_INTERVAL_SECONDS = 0.1
+
+--- Brings the app a menu row just opened to the front, with its windows.
+--- macOS lets a background app's `open` start another app without activating
+--- it (cooperative activation), so the app only showed in the Dock until it
+--- was clicked there (field report 2026-12-19, Encryptor). The newest running
+--- copy of that bundle is activated, retried until it has registered.
+--- @param app_path string The bundle that was opened.
+--- @param ports table|nil { running() -> apps, after(seconds, fn) } (tests); defaults to the running-application adapter and the scheduler.
+--- @return nil
+function M._bring_to_front(app_path, ports)
+	ports = ports or {
+		running = require("platform.focus.running_application").all,
+		after = function(seconds, fn) return require("core.events.timer_scheduler").after(seconds, fn) end,
+	}
+	local wanted = (tostring(app_path):gsub("/+$", ""))
+	local attempt = 0
+	local function try()
+		attempt = attempt + 1
+		local newest, newest_pid
+		for _, app in ipairs(ports.running() or {}) do
+			local ok, path = pcall(function() return app:path() end)
+			if ok and type(path) == "string" and path:gsub("/+$", "") == wanted then
+				local pid = app:pid()
+				if not newest_pid or pid > newest_pid then newest, newest_pid = app, pid end
+			end
+		end
+		if newest then
+			local ok, activated = pcall(function() return newest:activate(true) end)
+			if ok and activated then
+				Logger.debug(LOG, "'%s' brought to the front after %d attempt(s).", wanted, attempt)
+				return
+			end
+		end
+		if attempt >= M.FRONT_ATTEMPTS then
+			Logger.warn(LOG, "'%s' was opened but could not be brought to the front.", wanted)
+			return
+		end
+		ports.after(M.FRONT_INTERVAL_SECONDS, try)
+	end
+	try()
+end
 
 --- Warms the apps cache off the menu-open path. Called from ui.menu.init once
 --- boot settles so the first click renders instantly instead of paying the

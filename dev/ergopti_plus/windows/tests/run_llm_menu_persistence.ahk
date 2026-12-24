@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/run_llm_menu_persistence.ahk
+﻿; apps/ergoptia/src/windows/tests/run_llm_menu_persistence.ahk
 #Requires AutoHotkey v2.0+
 SetWorkingDir(A_ScriptDir)
 #Warn VarUnset, Off

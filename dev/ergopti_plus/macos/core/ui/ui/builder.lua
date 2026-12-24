@@ -22,6 +22,7 @@ local NativePath = require("core.fs.engine.native_path")
 local TextUtils = require("core.text.engine.utils_core")
 local I18nSeed = require("core.ui.engine.webview.i18n_seed")
 local DeferredWork = require("core.timing.engine.deferred_work")
+local FirstPaint = require("core.ui.adapters.first_paint")
 local TimerScheduler = require("core.events.timer_scheduler")
 local JsonCodec = require("core.fs.adapters.json_codec")
 local OwnWindow = require("core.ui.adapters.own_window")
@@ -140,7 +141,7 @@ local function close_webkit_warmup(session)
 	return true
 end
 
--- Absolute file:// URL to the shared static/ergopti_plus/_shared/core/i18n/data/locales/ directory.
+-- Absolute file:// URL to the shared {i18n}/data/locales/ directory.
 -- Computed once at module-load time from this file's own path.
 -- Injected into every webview as window.__i18n_base so that the browser-side
 -- i18n.js fetch() resolves locale JSON files correctly even when the HTML is
@@ -1199,7 +1200,8 @@ end
 
 --- The window chrome every Ergopti webview window gets: a native title bar and
 --- close button, the drop shadow that gives it a visible edge over a white page
---- (Hammerspoon webviews have none by default), and the normal window level.
+--- (Hammerspoon webviews have none by default), the normal window level, and no
+--- white flash before a dark page (core/ui/adapters/first_paint.lua).
 --- An Ergopti window is raised and focused when it opens (force_focus), never
 --- kept above other apps: at the floating level the diagnostics window stayed
 --- over every window the user opened afterwards. The level step runs after the
@@ -1232,6 +1234,7 @@ function M.window_chrome_steps(wv, opts)
 		{ name = "windowStyle", apply = function() wv:windowStyle(style) end },
 		{ name = "shadow",      apply = function() wv:shadow(true) end },
 		{ name = "level",       apply = function() wv:level(level) end },
+		{ name = "firstPaint",  apply = function() FirstPaint.hold(wv) end },
 	}
 end
 

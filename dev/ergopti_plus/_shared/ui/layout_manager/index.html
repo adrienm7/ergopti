@@ -5,6 +5,7 @@
 		<meta charset="utf-8" />
 		<title data-i18n="layout_manager.window_title"></title>
 		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../a11y_prefs.js"></script>
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="style.css" />
@@ -47,6 +48,14 @@
 			</footer>
 		</main>
 
+		<!-- The layout editor's compiler, which builds a layout's Windows DLL images
+		     for « Install for all users » (LayoutSourceIO.windowsImages). -->
+		<script src="../layout_composer/source_model.js"></script>
+		<script src="../layout_editor/_generated/key_tables.js"></script>
+		<script src="../layout_editor/toml_prelude.js"></script>
+		<script src="../vendor/smol-toml.js"></script>
+		<script src="../layout_editor/_generated/kbd_dll_writer.js"></script>
+		<script src="../layout_editor/source_io.js"></script>
 		<script src="script.js"></script>
 	</body>
 </html>

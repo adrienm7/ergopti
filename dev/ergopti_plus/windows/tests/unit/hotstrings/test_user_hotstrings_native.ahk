@@ -38,7 +38,7 @@ _UCHDeferredPublicationFences() {
 	Assert(_HSE_BeginOwnedTerminalTransaction(Owner, _THTO_Schedule) is Map)
 	AssertEqual(false, _THTO_Runner.Call())
 	AssertEqual(0, _THTO_Payloads.Length, "Recheck at the actual sender after the native key-delay boundary")
-	OutputHostResolverConfigure()
+	_Stub_ResetOutputHost()
 }
 Test("programmable hotstrings: actual deferred terminal owner fences source control enable and late publication", _UCHDeferredPublicationFences)
 
@@ -265,7 +265,7 @@ _UCHActualSourceAdmission() {
 	}
 	WaitForActualLoader() {
 		Started := A_TickCount
-		while _UserHotstringsJobs.Count && TickElapsed(Started) < 10000
+		while _UserHotstringsJobs.Count && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(0, _UserHotstringsJobs.Count, "the actual packaged loader and all stages must retire")
 		AssertFalse(IsObject(_UserHotstringsLoader))
@@ -307,7 +307,7 @@ _UCHReloadRestoresConfiguredAdmission() {
 			Assert(FSWriteCreateDurable(Path, Valid))
 			Assert(UserHotstringsReload(), "the repaired source reload starts")
 			Started := A_TickCount
-			while _UserHotstringsJobs.Count && TickElapsed(Started) < 10000
+			while _UserHotstringsJobs.Count && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertEqual(0, _UserHotstringsJobs.Count)
 			AssertTrue(_UserHotstringsOwner.ready, "the repaired source is published")
@@ -388,7 +388,7 @@ _UCHMissingSourceBody() {
 
 		Create["action"].Call()
 		Started := A_TickCount
-		while _UserHotstringsJobs.Count && TickElapsed(Started) < 10000
+		while _UserHotstringsJobs.Count && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(0, _UserHotstringsJobs.Count, "the example loader retires")
 		AssertTrue(FSStrictExists(UserHotstringsSourcePath()), "the example was created")
@@ -428,7 +428,7 @@ _UCHNativePrivacyAndPause() {
 		HSE_Buffer := "@clock", Suspend(false)
 		Window.Show("w310 h120")
 		WinActivate("ahk_id " . Window.Hwnd)
-		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , 2), "native privacy fixture requires the actual foreground window")
+		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "native privacy fixture requires the actual foreground window")
 		Normal.Focus()
 		SFD_InvalidateFocus()
 		AssertFalse(SFD_IsSecureField(), "the actual native Edit style is conclusively ordinary")

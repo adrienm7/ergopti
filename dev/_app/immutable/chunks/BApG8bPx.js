@@ -1,0 +1,1 @@
+import{H as e,L as t,Ot as n,W as r,ct as i,ft as a,h as o}from"./CghdLerU.js";var s=r(`<section class="scroll" tabindex="0"><!></section>`);function c(r,c){var l=s(),u=a(l);t(u,()=>c.children),n(l),i(()=>o(l,`aria-label`,c.label)),e(r,l)}export{c as t};

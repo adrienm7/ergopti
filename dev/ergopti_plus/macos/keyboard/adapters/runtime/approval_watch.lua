@@ -14,6 +14,9 @@
 --- 2. Bounded: one watch per launch, polled at a fixed pace and given up after
 ---    a deadline, with the pane left for the user and the menu row explaining.
 --- 3. Ports Only: listing, timer, pane opener and reload are ports.
+--- 4. Visible Wait: the optional `progress` port hears the approval step, the
+---    approval itself and a deadline passed, so the user sees what macOS waits
+---    for instead of a silent 15-minute watch (field report 2026-12-16).
 --- ==============================================================================
 
 local M = {}
@@ -29,20 +32,28 @@ M.APPROVAL_POLL_SEC = 3
 --- Seconds the user has to allow the driver before the watch gives up.
 M.APPROVAL_TIMEOUT_SEC = 900
 
+--- The progress reasons of a watch that ended without the approval.
+local Reasons = require("keyboard.engine.runtime_install_names").APPROVAL_REASON
+M.REASON_TIMEOUT = Reasons.TIMEOUT
+M.REASON_STOPPED = Reasons.STOPPED
+
 --- Creates a watch bound to its ports.
 --- Port contracts:
 ---   listing(fn(text|nil)) is `systemextensionsctl list`;
 ---   now() -> monotonic seconds, so slow listings and late timers spend the budget;
 ---   after(seconds, fn) -> handle, committed; cancel(handle);
 ---   open_settings(url) -> true when the System Settings pane opened; reload() reloads the driver;
----   version() -> the pinned driver version or nil.
---- @param ports table listing, now, after, cancel, open_settings, reload, version.
+---   version() -> the pinned driver version or nil;
+---   progress (optional) a reporter of keyboard/engine/runtime/install_progress.lua.
+--- @param ports table listing, now, after, cancel, open_settings, reload, version, progress.
 --- @return table watch { start, active }.
 function M.new(ports)
 	assert(type(ports) == "table", "Missing approval watch ports")
 	for _, name in ipairs({ "listing", "now", "after", "cancel", "open_settings", "reload", "version" }) do
 		assert(type(ports[name]) == "function", "Missing approval watch port: " .. name)
 	end
+	require("keyboard.engine.runtime.install_progress").check_reporter(ports.progress, "approval watch")
+	local progress = ports.progress
 	local watch = {}
 	local started, running, handle = false, false, nil
 	local deadline
@@ -59,6 +70,8 @@ function M.new(ports)
 		if ports.now() < deadline then return false end
 		stop()
 		Logger.warn(LOG, "The driver was not allowed within %d s; the Tap-Holds menu keeps explaining it.", M.APPROVAL_TIMEOUT_SEC)
+		if progress then progress.failed(M.REASON_TIMEOUT, "the driver was not allowed within "
+			.. M.APPROVAL_TIMEOUT_SEC .. " s") end
 		return true
 	end
 
@@ -70,6 +83,7 @@ function M.new(ports)
 			if type(version) == "string" and Vhid.assess(Vhid.parse(text), version).ok then
 				stop()
 				Logger.success(LOG, "The driver is now allowed; reloading to start the owned runtime.")
+				if progress then progress.done() end
 				return ports.reload()
 			end
 			local committed
@@ -77,6 +91,7 @@ function M.new(ports)
 			if committed ~= true then
 				stop()
 				Logger.error(LOG, "The approval watch could not schedule its next look; it stops.")
+				if progress then progress.failed(M.REASON_STOPPED, "the next look could not be scheduled") end
 			end
 		end)
 	end
@@ -87,6 +102,7 @@ function M.new(ports)
 		if started then return false end
 		started, running, deadline = true, true, ports.now() + M.APPROVAL_TIMEOUT_SEC
 		Logger.start(LOG, "Opening the driver approval pane and watching for the approval…")
+		if progress then progress.step("approval") end
 		-- The native opener answers a boolean: false is a refusal, not a success.
 		local called, opened = pcall(ports.open_settings, require("keyboard.adapters.karabiner.ke_paths").EXTENSIONS_SETTINGS_URL)
 		if not called then

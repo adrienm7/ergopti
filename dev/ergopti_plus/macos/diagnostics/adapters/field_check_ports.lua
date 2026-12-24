@@ -196,7 +196,8 @@ local function tap_hold_threshold_facts()
 		local key_code = type(key.from) == "table" and key.from.key_code
 		if type(key_code) == "string" then
 			local own = Remap.get_tap_timeout(key.id)
-			facts.expected[key_code] = { id = key.id, ms = deployed[key.id] or ((own and own > 0) and own or global) }
+			local term_ms = (own and own > 0) and own or global
+			facts.expected[key_code] = { id = key.id, ms = deployed[key.id] or term_ms, term_ms = term_ms }
 		end
 	end
 	local runtime = KePaths.selected_runtime()
@@ -348,7 +349,7 @@ local function relay_executable()
 end
 
 --- Probes the relay the route plan selected for the registry, as the daemon's
---- start would (docs/design/proxy-auth-relay.md). The answer is the shared
+--- start would ({ergoptia.docs}/design/proxy-auth-relay.md). The answer is the shared
 --- policy's: not needed, required with its scheme, or a closed refusal.
 --- @param upstream string Plain http relay (policy.upstream()).
 --- @param callback function fn(answer|nil, reason|nil).
@@ -390,7 +391,7 @@ end
 local function app_path()
 	local launcher = require("keyboard.adapters.karabiner.lease_helper").resolve()
 	if not launcher then return nil end
-	return (launcher:gsub("/Contents/MacOS/ErgoptiPlus$", ""))
+	return (launcher:gsub("/Contents/MacOS/Ergoptia$", ""))
 end
 
 --- Reads the login item state of the application from its own launcher, which is
@@ -426,7 +427,8 @@ end
 --- whether the installed-source module can be reached (it is loaded, never
 --- acquired), and what a close of the official Karabiner would meet. Nothing is started, closed or changed.
 --- @param callback function fn({ unpinned = integer|nil, source = boolean, helper_present = boolean,
----   active = integer|nil, virtual_hid_version = string|nil }).
+---   active = integer|nil, virtual_hid_version = string|nil, launcher_identity = string,
+---   launcher_probe = string|nil }).
 local function owned_readiness(callback)
 	local source_available = require("layouts.adapters.installed_physical_source").new().available()
 	require("keyboard.adapters.karabiner.coexistence").new().describe(function(facts)
@@ -452,7 +454,13 @@ local function owned_readiness(callback)
 				tostring(output or "") .. "\n" .. tostring(errors or ""))
 			readiness.launcher_identity = (code == 0 or identity == "unsigned") and identity
 				or (code == nil and "timeout" or ("exit_" .. tostring(code)))
-			callback(readiness)
+			-- A signed launcher can still be refused by its location, its seal or a folder above it (field report
+			-- 2026-12-20): the report carries the facts the launcher's own proof reads, and the log their detail.
+			local Diagnostic = require("keyboard.adapters.runtime.launcher_identity_diagnostic")
+			Diagnostic.diagnose(exec, bundle, Diagnostic.account(), nil, function(result)
+				readiness.launcher_probe = Diagnostic.verdict(result)
+				callback(readiness)
+			end)
 		end)
 	end)
 end

@@ -17,6 +17,7 @@ local Fakes = require("tests.fakes")
 local ProfilesFixture = require("tests.support.ai.profiles_fixture")
 local Json = require("core.text.engine.json")
 local PreferencesFixture = require("tests.support.ai.preferences_fixture")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 -- The key the user stored for Cerebras
 M.ENTRY = { id = "cerebras-1", provider = "cerebras", label = "Cerebras", token = "k", model = "", base_url = "" }
@@ -169,7 +170,7 @@ function M.run(opts, body)
 			end,
 			utc_stamp = function() return "20260929T120500Z" end,
 			random_hex = function() return "0123456789abcdef" end,
-			tools_dir = function() return "/home/user/.config/ergopti/agent_tools" end,
+			tools_dir = function() return "/home/user/.config/" .. APP_FOLDER .. "/agent_tools" end,
 			list_executables = function() return world.tools end,
 			clock = function() return 0 end,
 		})

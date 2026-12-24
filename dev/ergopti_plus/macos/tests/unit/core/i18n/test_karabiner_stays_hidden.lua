@@ -150,7 +150,7 @@ helpers.describe("no macOS tray text names Karabiner, in any locale", function()
 
 	for _, code in ipairs(LOCALE_CODES) do
 		helpers.it(code .. ".json shows no Karabiner in the macOS tray", function()
-			local locale = hs.json.decode(read(helpers.shared("core/i18n/data/locales/" .. code .. ".json")))
+			local locale = require("core.i18n.engine.product_names").fill_catalogue(hs.json.decode(read(helpers.shared("core/i18n/data/locales/" .. code .. ".json"))))
 			helpers.assert_true(type(locale) == "table", code .. ".json must decode")
 			for _, key in ipairs(tray_keys()) do
 				local value = locale[key]

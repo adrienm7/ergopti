@@ -177,21 +177,28 @@ end
 ---   exec(executable, args, timeout, fn(code|nil, stdout, stderr)) runs one command;
 ---   expand(path) -> absolute path;
 ---   network_command(curl_args) -> executable, args, describe(code, stderr) | nil, err
----     wraps the download behind the system network route (NET-001).
---- @param ports table exec, expand, network_command.
+---     wraps the download behind the system network route (NET-001);
+---   progress (optional) a reporter of keyboard/engine/runtime/install_progress.lua, told the
+---     steps of `update` only: `fetch` is one step of the owned runtime install, which reports it.
+--- @param ports table exec, expand, network_command, progress.
 --- @return table updater { update }.
 function M.new(ports)
 	assert(type(ports) == "table", "Missing VirtualHIDDevice update ports")
 	for _, name in ipairs({ "exec", "expand", "network_command" }) do
 		assert(type(ports[name]) == "function", "Missing VirtualHIDDevice update port: " .. name)
 	end
+	require("keyboard.engine.runtime.install_progress").check_reporter(ports.progress, "VirtualHIDDevice update")
 	local updater = {}
 	local waiters
+	-- The reporter of the running update, nil while a fetch runs or nothing does.
+	local progress
 
 	--- Settles every waiter of the running update once.
 	local function settle(ok, reason, detail, kind)
 		local pending = waiters
+		local reporter = progress
 		waiters = nil
+		progress = nil
 		if ok and kind == "fetched" then
 			Logger.success(LOG, "VirtualHIDDevice driver downloaded and verified for the first install.")
 		elseif ok then
@@ -200,6 +207,13 @@ function M.new(ports)
 			Logger.info(LOG, "VirtualHIDDevice driver update cancelled at the administrator prompt.")
 		else
 			Logger.error(LOG, "VirtualHIDDevice driver update refused (%s): %s", tostring(reason), tostring(detail))
+		end
+		if reporter and ok then
+			reporter.done()
+		elseif reporter and reason == REASON.CANCELLED then
+			reporter.cancelled()
+		elseif reporter then
+			reporter.failed(reason, detail)
 		end
 		for _, waiter in ipairs(pending or {}) do
 			local called, failure = pcall(waiter, ok, reason, detail)
@@ -290,13 +304,17 @@ function M.new(ports)
 	function updater.update(pin, callback)
 		if not begin(pin, callback) then return end
 		Logger.start(LOG, "Updating the VirtualHIDDevice driver to %s on the user's request…", pin.version)
+		progress = ports.progress
+		if progress then progress.step("download") end
 		download(pin, function(package)
+		if progress then progress.step("install") end
 		ports.exec("/usr/bin/osascript", M.install_args(package, pin), M.INSTALL_TIMEOUT_SEC,
 			function(code, _, stderr)
 			if code ~= 0 then
 				return settle(false, M.install_reason(stderr),
 					"the privileged install did not complete (" .. failure("/usr/bin/osascript", code, stderr) .. ")")
 			end
+		if progress then progress.step("activate") end
 		step(M.MANAGER, { "forceActivate" }, STEP_TIMEOUT_SEC, REASON.ACTIVATE,
 			"macOS was not asked to activate the new driver", function()
 			settle(true)

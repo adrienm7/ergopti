@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/wait_a11y_bus.py
+# apps/ergoptia/src/linux/tests/hardware/wait_a11y_bus.py
 """Wait until the session bus serves the accessibility bus address.
 
 A GTK application asks org.a11y.Bus for the accessibility bus once, when it

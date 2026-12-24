@@ -394,6 +394,26 @@ local function optional_service_failure(request, result)
 		and receipt.failure_provenance == "verified" and (request.exit_code == 0 or request.exit_code == 22)
 end
 
+--- Recognizes a missing network or a failing server from original native
+--- facts: no HTTP answer because the host name did not resolve, the connection
+--- was refused or the transfer timed out (curl exits 6, 7 and 28 at the connect
+--- stage), or a verified HTTP 5xx. A caller that asked for the "info" level
+--- classifies and logs these itself (the updater's check), so they are no
+--- error here; anything else keeps the ERROR line.
+--- @param request table
+--- @param result table
+--- @return boolean
+local function connectivity_failure(request, result)
+	local receipt = result.failure_receipt
+	if type(receipt) ~= "table" or receipt.backend ~= "curl" or receipt.failure_provenance ~= "verified"
+		or receipt.curl_exit ~= request.exit_code or receipt.http_status ~= result.status then return false end
+	if result.status == 0 then
+		return receipt.stage == "connect"
+			and (request.exit_code == 6 or request.exit_code == 7 or request.exit_code == 28)
+	end
+	return result.status >= 500 and result.status <= 599 and receipt.stage == "http"
+end
+
 --- Publishes one terminal result and makes all stale callbacks inert.
 --- @param request table
 --- @param result table
@@ -458,6 +478,8 @@ local function finish(request, result, suppress_callback, transport_failure)
 	elseif result.error ~= "cancelled" then
 		if transport_failure == true and request.failure_log_level == "warn" and optional_service_failure(request, result) then
 			Logger.warn(LOG, "HTTP request failed: %s.", tostring(result.error))
+		elseif transport_failure == true and request.failure_log_level == "info" and connectivity_failure(request, result) then
+			Logger.info(LOG, "HTTP request failed: %s (the caller names the cause).", tostring(result.error))
 		else
 			Logger.error(LOG, "HTTP request failed: %s.", tostring(result.error))
 		end
@@ -601,6 +623,12 @@ local function curl_args(url, headers, body, options)
 		args[#args + 1] = "--output"
 		args[#args + 1] = options.output_path
 	end
+	-- curl asks for the rest of the file and exits 33, before any byte, when the
+	-- server answers with the whole one (a proxy may drop the Range header).
+	if options.resume_from and options.resume_from > 0 then
+		args[#args + 1] = "--continue-at"
+		args[#args + 1] = string.format("%d", options.resume_from)
+	end
 	if options.max_download_bytes then
 		args[#args + 1] = "--max-filesize"
 		args[#args + 1] = tostring(options.max_download_bytes)
@@ -623,7 +651,7 @@ local function curl_args(url, headers, body, options)
 		private_trailer = "%{stderr}\n" .. PROXY_MARKER .. "%{http_connect}:"
 			.. (options.proxy_metrics_available and "%{proxy_used}" or "?") .. "\n"
 	end
-	args[#args + 1] = (options.single_hop_redirect and RedirectReceipt.write_out() or "") .. private_trailer
+	args[#args + 1] = (options.single_hop_redirect and RedirectReceipt.write_out((options.resume_from or 0) > 0) or "") .. private_trailer
 		.. (options.buffered and (private_trailer ~= "" and "%{stdout}" or "") or "%{stderr}")
 		.. "\n" .. STATUS_MARKER .. "%{http_code}\n"
 	-- Headers, body and URL go through a config read from stdin. On the command
@@ -640,7 +668,7 @@ local function curl_args(url, headers, body, options)
 			-- Kerberos ticket, as Windows' WinHTTP answers with the signed-in user
 			-- (NET-002). Only for a proxy URL without its own credentials, which an
 			-- empty proxy-user would replace, and a curl that reports SPNEGO;
-			-- NTLM stays refused (docs/design/proxy-auth-relay.md).
+			-- NTLM stays refused ({ergoptia.docs}/design/proxy-auth-relay.md).
 			local authority = tostring(selection.proxy):match("^[%a][%w+.-]*://([^/?#]*)") or ""
 			if options.proxy_negotiate_available == true and not authority:find("@", 1, true) then
 				lines[#lines + 1] = "proxy-anyauth"
@@ -706,6 +734,14 @@ local function native_receipt(request, result)
 	elseif result.status and result.status > 0 then stage, provenance = "http", "verified"
 	elseif request.exit_code == 7 and connect ~= nil and request.proxy_metrics_available and used == "1" then
 		stage, provenance = "proxy_connect", "verified"
+	elseif (request.exit_code == 6 or request.exit_code == 7) and request.proxy_selection.mode == "direct" then
+		-- The admitted route is direct, so no proxy stood between: the host's own
+		-- name failed to resolve, or the host refused the connection
+		-- (managed_network.json curl_host_unreachable)
+		stage, provenance = "connect", "verified"
+	elseif request.exit_code == 28 and (result.status or 0) == 0 then
+		-- No answer within the deadline (managed_network.json curl_timeout)
+		stage, provenance = "connect", "verified"
 	end
 	result.failure_receipt = {
 		stage = stage, backend = "curl", failure_provenance = provenance,
@@ -801,6 +837,7 @@ local function maybe_complete(request)
 		request.stderr_text = request.stderr_text:gsub("\n" .. PROXY_MARKER .. "%d%d%d:[01?]\n", "")
 	end
 	if output_write_pending(request) then return end
+	RedirectReceipt.settle_exit(request)
 	if request.output_failure then
 		finish(request, { ok = false, status = 0, body = "", error = "archive output write failed",
 			failure_receipt = request.output_failure })
@@ -955,7 +992,7 @@ local function admit_metadata(url, headers, body, options)
 	if type(options) ~= "table" then return nil, "native HTTP options are invalid" end
 	local failure_log_level = rawget(options, "failure_log_level")
 	if failure_log_level == nil then failure_log_level = "error" end
-	if failure_log_level ~= "error" and failure_log_level ~= "warn" then
+	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info" then
 		return nil, "HTTP failure log level is invalid"
 	end
 	if type(headers) ~= "table" then return nil, "native HTTP headers are invalid" end
@@ -1002,6 +1039,10 @@ local function admit_metadata(url, headers, body, options)
 			or limit % 1 ~= 0 or limit > MAX_SAFE_INTEGER then
 			return nil, "native archive output target is invalid"
 		end
+	end
+	if options.resume_from ~= nil and (options.output_path == nil or type(options.resume_from) ~= "number"
+		or options.resume_from < 0 or options.resume_from % 1 ~= 0 or options.resume_from > MAX_SAFE_INTEGER) then
+		return nil, "native download offset is invalid"
 	end
 	for _, key in ipairs({ "etag_compare", "etag_save", "etag_expected_url", "etag_expected_value" }) do
 		local value = options[key]
@@ -1050,6 +1091,7 @@ local function admit_metadata(url, headers, body, options)
 		output_target = output_target,
 		-- Told the bytes an owned archive output received, for its progress (UPD-07)
 		on_progress = output_target ~= nil and type(options.on_progress) == "function" and options.on_progress or nil,
+		resume_from = output_target ~= nil and OutputTarget.base(output_target) or options.resume_from,
 		max_download_bytes = options.max_download_bytes,
 		receive_idle_timeout_ms = options.receive_idle_timeout_ms,
 		proxy_selection = options.proxy_selection,
@@ -1274,6 +1316,7 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 	request.proxy_selection = request_options.proxy_selection
 	request.proxy_metrics_available = request_options.proxy_metrics_available
 	request.single_hop_redirect = request_options.single_hop_redirect
+	request.resumed = (request_options.resume_from or 0) > 0
 	request.single_hop_receipt_bytes = request_options.single_hop_receipt_bytes
 	request.single_hop_url_bytes = request_options.single_hop_url_bytes
 	request.conditional, request.url, request.follow_redirects = request_options.conditional, url, request_options.follow_redirects
@@ -1304,7 +1347,7 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 		return false
 	end
 	if request_options.output_target then
-		request.output_bytes, request.max_download_bytes = 0, request_options.max_download_bytes
+		request.output_bytes, request.max_download_bytes = request_options.resume_from or 0, request_options.max_download_bytes
 		request.on_progress = request_options.on_progress
 		if not bind_output_target(request, request_options.output_target) then
 			finish(request, { ok = false, status = 0, body = "", error = "archive output binding refused" })

@@ -29,8 +29,7 @@ helpers.describe("Keyboard layout row build stages", function()
 		-- number_row is timed inside its own builder, so the provider call
 		-- shapes the menu parity proofs read stay as they are.
 		helpers.assert_eq(stopped, {
-			"menu_keyboard_layout.sources", "menu_keyboard_layout.bundles",
-			"menu_keyboard_layout.variants", "menu_keyboard_layout.number_row",
+			"menu_keyboard_layout.sources", "menu_keyboard_layout.number_row",
 			"menu_keyboard_layout.rows",
 		})
 		-- The field run's menu step reads this list to name the costly stage.

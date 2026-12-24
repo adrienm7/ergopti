@@ -4,7 +4,7 @@
 ; MODULE: Notifier Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the Notifier port contract defined in
-; static/ergopti_plus/_shared/core/ports/Notifier.spec.js. Wraps Windows TrayTip
+; apps/ergoptia/src/_shared/core/ports/Notifier.spec.js. Wraps Windows TrayTip
 ; behind the canonical NotifierSend function so domain modules can surface
 ; system notifications without calling TrayTip directly. It is the driver's only
 ; TrayTip call (pinned by test_notifier_single_owner.ahk): a direct call showed
@@ -72,7 +72,7 @@ _NotifierKindToFlag(Kind) {
 NotifierSend(Message, Opts, DisplayFn := 0) {
 	global _NotifierDisplaySink, NOTIFIER_MUTE_FLAG
 	; A notice whose caller names no title shows the product name of the port
-	; contract, which docs/design/studio-glossary.md keeps the same in every
+	; contract, which apps/lab/docs/studio-glossary.md keeps the same in every
 	; locale. "ErgoptiPlus" is the program file's name, never a label.
 	Title := Identifiers.App.DISPLAY_NAME
 	Level := "info"
@@ -145,6 +145,27 @@ NotifyFeature(Label, Enabled, SendFn := 0) {
 	On := (Enabled is Integer) && Enabled != 0
 	try LoggerInfo("Menu", "Feature toggled from the menu: '{1}' " . Chr(0x2192) . " {2}.", Label, On ? "enabled" : "disabled")
 	_NotifierDeliver(Label, On ? "success" : "error", "Feature toggle", SendFn)
+}
+
+; Tells the confirmed start at login change, with the contract of
+; _shared/menu/engine/feature_notice.lua start_at_login: one log line first,
+; enabled is "success" and disabled "error". A Startup-folder shortcut makes
+; Windows say nothing, so without it either click looked dead (field report
+; 2026-12-19, seen first on macOS's disable).
+; @param Enabled {Boolean} The confirmed new state.
+; @param SendFn {Func|Integer} Replaces NotifierSend (tests only).
+NotifyStartAtLogin(Enabled, SendFn := 0) {
+	On := (Enabled is Integer) && Enabled != 0
+	try LoggerInfo("Startup", "Start at login changed from the menu: {1}.", On ? "enabled" : "disabled")
+	; The change is committed: a missing string must not reach the toggle's
+	; failure dialog, so it is logged like a refused balloon.
+	try {
+		Text := t(On ? "notify.start_at_login.enabled" : "notify.start_at_login.disabled")
+	} catch as Err {
+		try LoggerWarn("Notifier", "Start at login notification failed: {1}.", Err.Message)
+		return
+	}
+	_NotifierDeliver(Text, On ? "success" : "error", "Start at login", SendFn)
 }
 
 ; Tells the user that Quit was refused: a refusal used to reach only the log, so

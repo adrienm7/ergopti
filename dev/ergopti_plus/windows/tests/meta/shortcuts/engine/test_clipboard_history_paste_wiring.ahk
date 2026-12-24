@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/shortcuts/engine/test_clipboard_history_paste_wiring.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/shortcuts/engine/test_clipboard_history_paste_wiring.ahk
 
 ; ==============================================================================
 ; MODULE: Clipboard-history LCtrl wiring regression

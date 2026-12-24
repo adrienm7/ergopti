@@ -10,7 +10,8 @@ local EXPECTED_BRIDGES = {
   "model_browser_bridge", "numeric_prompt_bridge", "prompt_bridge",
   "healthcheck", "error_dialog", "config_cleanup_bridge", "layout_manager_bridge",
   "layout_editor_window_bridge", "update_check_bridge", "field_report", "emulation_picker_bridge",
-  "hsWorkflows", "hsKeepAwake",
+  "hsWorkflows", "hsKeepAwake", "ergotype_bridge", "keyboard_map_bridge",
+  "hotstring_palette_bridge", "shortcut_sequences_bridge",
 }
 
 -- This independently authored contract rejects missing, duplicate and foreign names.
@@ -28,7 +29,7 @@ end
 
 -- Resolve the driver root so we can test path resolution against real directories.
 -- helpers.driver_root() returns .../linux; the _shared/ui/ dir is at
--- .../ergopti_plus/_shared/ui/ relative to the linux driver.
+-- the app folder's _shared/ui/, relative to the linux driver.
 local DRIVER_ROOT = helpers.driver_root()
 
 helpers.describe("core.ui.ui.webkit_host", function()
@@ -279,13 +280,15 @@ helpers.describe("core.ui.ui.webkit_host", function()
 
 		helpers.it("builds both metrics pages from pinned local chart code", function()
 			local ui_root = WH.resolve_ui_root(DRIVER_ROOT)
-			for _, app_name in ipairs({ "metrics_apps", "metrics_typing" }) do
+			-- The screen-time window draws its own charts and loads no library.
+			local chart_code = { metrics_apps = "var CardCharts =", metrics_typing = "Chart.js v4.4.9" }
+			for app_name, code in pairs(chart_code) do
 				local app_dir = WH.resolve_app_dir(ui_root, app_name)
 				local html = WH.build_injected_html(app_dir)
 				helpers.assert_true(html:find("Build error", 1, true) == nil,
 					app_name .. " must build with every committed vendor present")
-				helpers.assert_true(html:find("Chart.js v4.4.9", 1, true) ~= nil,
-					app_name .. " must contain the reviewed local Chart.js bytes")
+				helpers.assert_true(html:find(code, 1, true) ~= nil,
+					app_name .. " must contain the reviewed local chart code")
 				helpers.assert_true(html:find('src="https://', 1, true) == nil)
 				helpers.assert_true(html:find('src="http://', 1, true) == nil)
 			end
@@ -293,7 +296,7 @@ helpers.describe("core.ui.ui.webkit_host", function()
 
 		helpers.it("fails closed when a required local vendor is absent", function()
 			local ui_root = WH.resolve_ui_root(DRIVER_ROOT)
-			local app_dir = WH.resolve_app_dir(ui_root, "metrics_apps")
+			local app_dir = WH.resolve_app_dir(ui_root, "metrics_typing")
 			local reader = require("core.fs.engine.regular_file_reader")
 			local original_read = reader.read_source
 			reader.read_source = function(path)
@@ -322,6 +325,42 @@ helpers.describe("core.ui.ui.webkit_host", function()
 			local _, closes = script:gsub("</script>", "")
 			helpers.assert_eq(closes, 1, "a filename must never terminate the inline script")
 			helpers.assert_contains(script, 'window._i18n_strings={"greeting":"Hello"};')
+		end)
+
+		helpers.it("encodes the strings once for windows that show the same ones, and again for any difference", function()
+			local Json = require("core.text.engine.json")
+			local original, encoded = Json.encode, 0
+			Json.encode = function(value, ...)
+				if type(value) == "table" and value.seed_reuse then encoded = encoded + 1 end
+				return original(value, ...)
+			end
+			local seen = {}
+			local ok, err = pcall(function()
+				local function script(strings)
+					local built = WH.build_i18n_boot_script("/locales", "en", strings)
+					seen[#seen + 1] = { built:match("window%._i18n_strings=(.-);</script>"), encoded }
+				end
+				script({ seed_reuse = "one", other = "x" })
+				script({ other = "x", seed_reuse = "one" })
+				script({ seed_reuse = "two", other = "x" })
+				script({ seed_reuse = "two" })
+				script({ seed_reuse = "two", added = "y" })
+				local reused = { seed_reuse = "in place" }
+				script(reused)
+				reused.seed_reuse = "changed in place"
+				script(reused)
+			end)
+			Json.encode = original
+			assert(ok, err)
+			helpers.assert_eq(seen, {
+				{ '{"other":"x","seed_reuse":"one"}', 1 },
+				{ '{"other":"x","seed_reuse":"one"}', 1 },
+				{ '{"other":"x","seed_reuse":"two"}', 2 },
+				{ '{"seed_reuse":"two"}', 3 },
+				{ '{"added":"y","seed_reuse":"two"}', 4 },
+				{ '{"seed_reuse":"in place"}', 5 },
+				{ '{"seed_reuse":"changed in place"}', 6 },
+			}, "a changed, removed or added string must reach the page, and only then is the seed encoded again")
 		end)
 
     helpers.it("builds a script tag with locale and base URL", function()

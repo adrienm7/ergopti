@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/core/network/adapters/test_http_get_operation.lua
+--- apps/ergoptia/src/linux/tests/unit/core/network/adapters/test_http_get_operation.lua
 
 --- Actual public wrapper + actual Managed coordinator; child/timer ports below
 --- are independent models, not libuv/native runtime qualification.

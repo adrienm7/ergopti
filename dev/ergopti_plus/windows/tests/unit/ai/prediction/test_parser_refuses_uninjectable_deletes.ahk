@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/prediction/test_parser_refuses_uninjectable_deletes.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_parser_refuses_uninjectable_deletes.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — a prediction needing an erasure reaches the tooltip on

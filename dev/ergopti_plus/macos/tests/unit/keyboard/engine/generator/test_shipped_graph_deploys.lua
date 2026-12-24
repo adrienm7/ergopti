@@ -274,9 +274,17 @@ helpers.describe("the shipped rule graph deploys (json-shared-tables)", function
 	end)
 
 	helpers.it("a graph whose manipulators share a table is refused where it is built (json-shared-tables)", function()
-		-- The codec as it was: hs.json.decode's graph passed through unchanged.
+		-- A codec whose graph shares a table: two of capsword.json's Caps Lock exits.
 		local sharing_codec = {
-			decode = function(raw) return hs.json.decode(raw), nil end,
+			decode = function(raw)
+				local graph = hs.json.decode(raw)
+				local exit = nil
+				for _, manipulator in ipairs(type(graph) == "table" and graph.manipulators or {}) do
+					if manipulator.from.key_code == "caps_lock" then exit = manipulator end
+				end
+				if exit then table.insert(graph.manipulators, exit) end
+				return graph, nil
+			end,
 			encode = function(value) return hs.json.encode(value), nil end,
 		}
 		with_generator(nil, sharing_codec, function(env)
@@ -320,7 +328,7 @@ helpers.describe("Shipped graph declared input-source convention (iso-consumer-m
 				helpers.assert_eq(virtual, "ansi")
 				local snapshot = require("layouts.engine.registry.registry").snapshot()
 				local entry = assert(require("layouts.engine.registry.registry_core").find_entry(snapshot.index, scenario.id))
-				local xml = SourceFile.read(helpers.shared("../../layouts/registry/" .. entry.file))
+				local xml = SourceFile.read(helpers.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/" .. entry.file))
 				-- Independently authored, never the production tables: the usage the
 				-- keyboard of the layout's form reports (an ISO keyboard sends 0x64 left
 				-- of 1 and 0x35 left of Z), and what each product types for a usage.

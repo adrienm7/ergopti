@@ -21,7 +21,7 @@ end
 
 local KEYCODES = Json.decode(read_all(helpers.shared("layouts/data/mac_keycodes.json")))
 local REGISTRY = Json.decode_lossless(read_all(helpers.shared("layouts/data/keycodes/physical_keys.json")))
-local INDEX = Json.decode(read_all(helpers.shared("../../layouts/registry/index.json")))
+local INDEX = Json.decode(read_all(helpers.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/index.json")))
 
 -- macOS virtual key codes of the keys the cases press (ANSI numbering).
 local KC_Q, KC_D, KC_C, KC_BACKSLASH, KC_DELETE, KC_ISO_PAIR = 12, 2, 8, 42, 51, 10
@@ -49,7 +49,7 @@ local function fixture(layout, form, source_override)
 		source = source_override or function(id)
 			for _, entry in ipairs(INDEX.layouts) do
 				if entry.id == id then
-					return { id = id, text = read_all(helpers.shared("../../layouts/registry/" .. entry.file)),
+					return { id = id, text = read_all(helpers.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/" .. entry.file)),
 						convention = entry.keycode_convention, composer = false }
 				end
 			end

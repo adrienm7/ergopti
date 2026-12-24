@@ -39,6 +39,25 @@ helpers.describe("macOS hotstrings: typed languages gate would_fire", function()
 		LanguageFilter.publish({})
 	end)
 
+	helpers.it("(language-conflicts-match) replays the shared match cases on the typed sentence", function()
+		local file = assert(io.open(helpers.shared("tests/corpus/hotstrings/language_conflicts_vectors.json"), "rb"))
+		local cases = require("core.text.engine.json").decode(file:read("*a")).match
+		file:close()
+		for _, case in ipairs(cases) do
+			LanguageFilter.publish({ typed_languages = case.languages })
+			local screen = case.typed
+			for _, rule in ipairs(case.rules) do
+				local plain = Expander.would_fire(mapping(rule.trigger, rule.output, rule.conflicts), case.typed)
+				if plain then
+					screen = case.typed:sub(1, #case.typed - #rule.trigger) .. plain
+					break
+				end
+			end
+			helpers.assert_eq(screen .. " ", case.expect, case.name)
+		end
+		LanguageFilter.publish({})
+	end)
+
 	helpers.it("(language-conflicts-per-app) the bundle identifier in front switches the list", function()
 		local m = mapping("diner", "dîner", { "en" })
 		LanguageFilter.publish({ typed_languages = {}, typed_languages_apps = { ["com.apple.mail"] = { "en" } } })
@@ -61,7 +80,7 @@ helpers.describe("macOS hotstrings: typed languages gate would_fire", function()
 		local m = mapping("chaine", "chaîne")
 		LanguageFilter.publish({ disabled_apps = { "com.apple.Terminal" } })
 		LanguageFilter.set_front("com.apple.Terminal")
-		helpers.assert_eq(LanguageFilter.hotstrings_off(), true)
+		helpers.assert_eq(LanguageFilter.runs(true), false)
 		helpers.assert_eq(Expander.would_fire(m, "chaine"), nil, "Terminal is listed: nothing fires")
 		LanguageFilter.set_front("com.apple.terminal")
 		helpers.assert_eq(Expander.would_fire(m, "chaine"), "chaîne", "a bundle identifier is exact on macOS")

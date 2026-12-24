@@ -9,6 +9,27 @@
 
 local M = {}
 
+--- Every copy of a file's descriptor names the same file and belongs to its owner alone.
+--- @param helpers table Test helpers.
+--- @param Files table The module under test.
+local function assert_identity_is_kept(helpers, Files)
+	local components = { "Folder", "identity-once.toml" }
+	local first = Files.describe(components)
+	helpers.assert_eq(first.id, "personal-file:466f6c646572:6964656e746974792d6f6e63652e746f6d6c")
+	components[1], first.components[1] = "Moved", "Other"
+	helpers.assert_eq(Files.is_descriptor(first), false)
+	local again = Files.describe({ "Folder", "identity-once.toml" })
+	helpers.assert_eq(again.id, first.id)
+	helpers.assert_eq(again.components, { "Folder", "identity-once.toml" })
+	helpers.assert_eq(Files.is_descriptor(Files.copy(again)), true)
+	helpers.assert_eq(Files.describe({ "folder", "identity-once.toml" }).id == again.id, false)
+	for _ = 1, 2 do
+		helpers.assert_eq(pcall(Files.describe, { "Folder/identity-once.toml" }), false)
+		helpers.assert_eq(pcall(Files.describe, { "Folder", "identity-once.txt" }), false)
+		helpers.assert_eq(pcall(Files.describe, { "Folder", "bad\255.toml" }), false)
+	end
+end
+
 --- Register literal expected adoption decisions without deriving them from production.
 --- @param helpers table
 --- @param corpus table
@@ -47,6 +68,10 @@ function M.run(helpers, corpus)
 		end)
 		-- A scoped reset copied every personal file to <stem>.backup-<stamp>.toml in
 		-- the scanned folder; discovery then loaded each copy as one more source.
+		helpers.it("(personal-source-identity-once) a file keeps its identity and every copy stays its owner's", function()
+			assert_identity_is_kept(helpers, Files)
+		end)
+
 		helpers.it("(personal-file-backups) writer backups are never personal sources", function()
 			for _, name in ipairs({ "words.backup-20261017-190645.toml",
 					"words.backup-20261017-190645-1330382656.toml", "dir/WORDS.BACKUP-20260625-004901.TOML",

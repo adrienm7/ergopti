@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/engine/test_stale_cache_survives_reset_and_pause.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/engine/test_stale_cache_survives_reset_and_pause.ahk
 
 ; ==============================================================================
 ; MODULE: Stale-Cache Reset/Pause Regression Test

@@ -1537,7 +1537,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 			withIntermediateDirectories: true,
 			attributes: [.posixPermissions: 0o700]
 		)
-		let executable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus"
+		let executable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia"
 		let expectedPlist = try XCTUnwrap(legacyGuardianPlist(
 			executablePath: executable
 		).data(using: .utf8))
@@ -1571,8 +1571,8 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 			withIntermediateDirectories: true,
 			attributes: [.posixPermissions: 0o700]
 		)
-		let staleExecutable = "/Applications/ErgoptiPlus-old.app/Contents/MacOS/ErgoptiPlus"
-		let currentExecutable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus"
+		let staleExecutable = "/Applications/ErgoptiPlus-old.app/Contents/MacOS/Ergoptia"
+		let currentExecutable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia"
 		let plistURL = launchAgents.appendingPathComponent(kRemapGuardianPlistName)
 		try XCTUnwrap(legacyGuardianPlist(
 			executablePath: staleExecutable
@@ -3041,7 +3041,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 	/// Proves the public worker accepts only the final mode/tombstone argv shape.
 	func testWorkerIdentityUsesOneModeAndOneTombstone() {
 		let arguments = [
-			"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus",
+			"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia",
 			kKarabinerLeaseWorkerFlag,
 			kCanonicalKarabinerCLIPath,
 			"ergopti_mode_\(token)",
@@ -3258,7 +3258,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 	/// Proves invalid identity data fails before any executable can be launched.
 	func testIdentityRejectsMismatchedNamesAndUnboundedHeartbeat() {
 		let base = [
-			"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus",
+			"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia",
 			kKarabinerLeaseWorkerFlag,
 			kCanonicalKarabinerCLIPath,
 			"ergopti_mode_\(token)",
@@ -3278,7 +3278,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 			)
 		}
 		let innerBase = [
-			"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus",
+			"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia",
 			kKarabinerLeaseInnerFlag,
 			kCanonicalKarabinerCLIPath,
 			"ergopti_mode_\(token)",
@@ -3302,7 +3302,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 	func testEveryRoleAdmitsTheOwnedRuntimeEndpointAndNamesItsRuntime() {
 		XCTAssertEqual(
 			kOwnedKarabinerCLIPath,
-			"/Library/Application Support/ErgoptiPlus/Runtime/bin/ergoptiplus_remap_cli",
+			"/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime/bin/ergoptia_remap_cli",
 			"the Lua owner (ke_paths.lua) must name this exact tool"
 		)
 		let roles: [(LeaseInvocationRole, String, [String])] = [
@@ -3313,7 +3313,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 		for (role, flag, suffix) in roles {
 			for runtime in LeaseRuntime.allCases {
 				let arguments = [
-					"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus",
+					"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia",
 					flag,
 					runtime.cliPath,
 					"ergopti_mode_\(token)",
@@ -3332,22 +3332,22 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 
 	/// Proves the owned runtime's other binaries and look-alike paths are refused.
 	func testIdentityRejectsEveryOwnedRuntimeExecutableExceptItsCLI() {
-		let runtimeDirectory = "/Library/Application Support/ErgoptiPlus/Runtime/"
+		let runtimeDirectory = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime/"
 		let forbiddenPaths = [
-			runtimeDirectory + "ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",
+			runtimeDirectory + "Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
 			runtimeDirectory
-				+ "ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console",
-			runtimeDirectory + "bin/ergoptiplus_remap_cli ",
-			runtimeDirectory + "bin/../bin/ergoptiplus_remap_cli",
-			runtimeDirectory + "bin/ergoptiplus_remap_cli\u{0}",
-			"/Library/Application Support/ErgoptiPlus/bin/ergoptiplus_remap_cli",
+				+ "Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",
+			runtimeDirectory + "bin/ergoptia_remap_cli ",
+			runtimeDirectory + "bin/../bin/ergoptia_remap_cli",
+			runtimeDirectory + "bin/ergoptia_remap_cli\u{0}",
+			"/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/bin/ergoptia_remap_cli",
 			// A per-user look-alike of the root-owned runtime folder.
-			"~/Library/Application Support/" + kMacOSOwnedRuntimeFolderName + "/Runtime/bin/ergoptiplus_remap_cli",
-			"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus",
+			"~/Library/Application Support/" + kMacOSOwnedRuntimeFolderName + "/Runtime/bin/ergoptia_remap_cli",
+			"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia",
 		]
 		for forbiddenPath in forbiddenPaths {
 			let arguments = [
-				"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus",
+				"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia",
 				kKarabinerLeaseWorkerFlag,
 				forbiddenPath,
 				"ergopti_mode_\(token)",
@@ -3415,7 +3415,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 			paths: fixture.paths,
 			executor: executor,
 			cliPath: "/shared/stand-in/karabiner_cli",
-			ownedCLIPath: "/owned/stand-in/ergoptiplus_remap_cli",
+			ownedCLIPath: "/owned/stand-in/ergoptia_remap_cli",
 			terminateProcess: failUnexpectedGuardianTermination
 		)
 		XCTAssertTrue(runtime?.processRecordsOnceForTesting() == true)
@@ -3424,7 +3424,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 		let snapshot = executor.snapshot()
 		XCTAssertEqual(
 			snapshot.paths,
-			["/owned/stand-in/ergoptiplus_remap_cli", "/owned/stand-in/ergoptiplus_remap_cli"],
+			["/owned/stand-in/ergoptia_remap_cli", "/owned/stand-in/ergoptia_remap_cli"],
 			"an owned-runtime lease must never be revoked through the shared tool"
 		)
 		runtime = nil
@@ -3458,7 +3458,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 		]
 		for (role, flag, suffix) in roles {
 			let arguments = [
-				"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus",
+				"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia",
 				flag,
 				kCanonicalKarabinerCLIPath,
 				"ergopti_mode_\(token)",
@@ -3473,7 +3473,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 		for forbiddenPath in forbiddenPaths {
 			for (role, flag, suffix) in roles {
 				let arguments = [
-					"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus",
+					"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia",
 					flag,
 					forbiddenPath,
 					"ergopti_mode_\(token)",

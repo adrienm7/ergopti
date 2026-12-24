@@ -1,4 +1,4 @@
-// static/ergopti_plus/windows/platform/native/hook_trace.c
+// apps/ergoptia/src/windows/platform/native/hook_trace.c
 /** @file hook_trace.c @brief Disabled-default bounded hook evidence storage. */
 #include "hook_trace.h"
 #include <string.h>

@@ -8,6 +8,12 @@
 	},
 	"points": [
 		{
+			"id": "offline_update_check",
+			"title": "Offline update check is a calm notice",
+			"checks": [],
+			"not_testable": "Needs the network cut by hand on a real machine and the window read by a person; the classification, the page phases and the log levels are unit-tested (check_session_contract offline vectors, test_offline_update_check, test_update_auto_check offline-update-check, test_only_fallback offline-update-check)."
+		},
+		{
 			"id": "game_chat_vision",
 			"title": "Chat detection on screen in a listed game",
 			"checks": [],
@@ -560,10 +566,76 @@
 			"not_testable": "A person reads the desktop notification and rebinds the action; the unit suite pins the notice key and test-keep-awake-text-names-no-key.cjs its text in the 21 locales."
 		},
 		{
+			"id": "typography_while_typing",
+			"title": "Typography while typing in real applications",
+			"checks": [],
+			"not_testable": "A person types and reads the marks in real applications, and the log withholds typed text; the daemon callbacks, the settings and the shared rules are unit-tested (test_typography_daemon, test_typography_settings, test_typography_contract)."
+		},
+		{
 			"id": "address_bar_retitle_keeps_word",
 			"title": "A title change keeps the word being typed",
 			"checks": [],
 			"not_testable": "A person types in a real browser address bar while it retitles; the retitle decision is unit-tested (test_word_reset, test_daemon_smoke)."
+		},
+		{
+			"id": "arch_kde_core_inactive",
+			"title": "Arch KDE Plasma 6 tester rerun of the Discord report",
+			"checks": [],
+			"not_testable": "A tester's machine and a person answering the pkexec prompt and logging out; no field run reaches it."
+		},
+		{
+			"id": "paste_until_taken",
+			"title": "A pasted character no longer holds the keyboard",
+			"checks": [],
+			"not_testable": "A person types fast in several applications and compares the texts."
+		},
+		{
+			"id": "focus_keys_no_wait",
+			"title": "Keys never wait for the accessibility focus",
+			"checks": [],
+			"not_testable": "A person types in Brave and Discord, then in a password field."
+		},
+		{
+			"id": "layout_manager_stays_open",
+			"title": "A layout install keeps the layout manager open",
+			"checks": [],
+			"not_testable": "A person installs and removes a system layout from the layout manager window."
+		},
+		{
+			"id": "appimage_self_update",
+			"title": "AppImage self-update on a real release",
+			"checks": [],
+			"not_testable": "Needs a real AppImage under FUSE and a published release to update to."
+		},
+		{
+			"id": "feed_only_update_install",
+			"title": "Feed-only update install with the real key",
+			"checks": [],
+			"not_testable": "Needs the provisioned public key and a real release on the feed."
+		},
+		{
+			"id": "game_keys_held",
+			"title": "Game keys held in a real game",
+			"checks": [],
+			"not_testable": "Needs a real game (Unciv, SDL) and a person moving in it."
+		},
+		{
+			"id": "repeat_magic_emulation",
+			"title": "Repeat and magic keys of a real layout",
+			"checks": [],
+			"not_testable": "Needs a layout with a repeat and a magic key and a person typing."
+		},
+		{
+			"id": "repeat_magic_text_bound",
+			"title": "A 256-character repeat or magic rule through the uinput burst",
+			"checks": [],
+			"not_testable": "Needs a composed layout with a 256-character rule typed by a person; the bound itself is unit-tested."
+		},
+		{
+			"id": "optimot_download",
+			"title": "Optimot downloaded, then typed",
+			"checks": [],
+			"not_testable": "A person installs the layout from the layout manager and types its dead keys, XKB's one-character locked modes included; the greyed row and the download are unit-tested."
 		}
 	]
 }

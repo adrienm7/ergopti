@@ -266,7 +266,7 @@ _LMBCM_ToggleRuntimeBeforeRepaint() {
 		Quiesced := false
 		AssertTrue(Task.start())
 		Started := A_TickCount
-		while !State["done"] && ((A_TickCount - Started) & 0xFFFFFFFF) < 5000
+		while !State["done"] && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(State["done"], "the exact six recording states must finish within the child budget")
 		AssertEqual(0, State["exit"], State["output"])
@@ -425,6 +425,8 @@ _MI_StageQuit() => 0
 ; The keyboard core runs in this child: its status row stages nothing.
 _MI_StageKeyboardCoreStatus() => 0
 _MI_StageErgoptiStudio() => 0
+_MI_StageTypingTrainer() => 0
+_MI_StageKeyboardMap() => 0
 _MI_StageDebug() => 0
 _MI_StageMetrics() {
  global _LMPC_State
@@ -551,12 +553,22 @@ _LMPC_ReceiveRootComposition() {
 	try {
 		Script := Directory "\projection.ahk", Receipt := Directory "\results.tap"
 		Body := _LMPC_ProjectionScript(A_ScriptDir "\test_framework.ahk", Receipt)
+		; Every top-level builder the real root names needs its stub here: an
+		; unstubbed one leaves an unset name that stops the child before it reports.
+		; Read off the real table this process loaded, not off its source.
+		Stubs := 0
+		for _, Builder in _MI_TopLevelBuilders() {
+			AssertTrue(RegExMatch(Body, "m)^\Q" . Builder.Name . "\E\(") > 0,
+				"the isolated child must stub the top-level builder " . Builder.Name)
+			Stubs += 1
+		}
+		AssertTrue(Stubs > 0, "the real top-level builder table must name its stage builders")
 		AssertTrue(FSWriteCreateDurable(Script, Body))
 		Task := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut", Script], Completed, , , 65536)
 		Quiesced := false
 		AssertTrue(Task.start())
 		Started := A_TickCount
-		while !State["done"] && ((A_TickCount - Started) & 0xFFFFFFFF) < 5000
+		while !State["done"] && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(State["done"], "the exact isolated root composition must exit naturally")
 		AssertEqual(0, State["exit"], State["output"])

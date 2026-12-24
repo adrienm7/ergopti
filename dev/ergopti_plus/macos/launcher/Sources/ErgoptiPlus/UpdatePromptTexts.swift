@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdatePromptTexts.swift
+// apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdatePromptTexts.swift
 //
 // Every text of the in-app update flow, resolved from the shared 21-locale
 // catalog in the user's chosen language. Sparkle's own interface ships its
@@ -45,10 +45,7 @@ struct UpdatePromptTexts {
 		"updater.update_dialog_install",
 		"updater.update_dialog_later",
 		"updater.skip_version",
-		"updater.ready_to_install_body",
-		"updater.install_and_restart",
-		"updater.install_on_quit",
-		"updater.up_to_date",
+		"updater.install_error_no_macos_archive",
 		"updater.no_connection",
 		"updater.install_error",
 		"updater.install_error_signature",
@@ -83,23 +80,11 @@ struct UpdatePromptTexts {
 		return value
 	}
 
-	/// The offer of a found update, by Sparkle's stage of that update.
-	func updateFound(version: String, stage: SPUUserUpdateStage, informationOnly: Bool) -> UpdateOffer {
+	/// The offer of an update found but not yet staged. A staged one
+	/// (SPUUserUpdateStage.installing) is never offered again: the user already
+	/// chose to install it, so CatalogUpdateUserDriver installs it at once.
+	func updateFound(version: String, informationOnly: Bool) -> UpdateOffer {
 		let title = text("updater.available_window_title")
-		switch stage {
-		case .installing:
-			// Already staged: "later" still installs it when ErgoptiPlus quits.
-			return UpdateOffer(
-				prompt: UpdatePrompt(
-					title: title,
-					message: text("updater.ready_to_install_body"),
-					buttons: [text("updater.install_and_restart"), text("updater.install_on_quit")]),
-				choices: [.install, .dismiss])
-		case .notDownloaded, .downloaded:
-			break
-		@unknown default:
-			break
-		}
 		let message = text("updater.update_found_body", [version])
 		if informationOnly {
 			return UpdateOffer(
@@ -121,21 +106,12 @@ struct UpdatePromptTexts {
 			choices: [.install, .dismiss, .skip])
 	}
 
-	/// The downloaded update waits for a restart.
-	func readyToInstall() -> UpdateOffer {
-		return UpdateOffer(
-			prompt: UpdatePrompt(
-				title: text("updater.window_title"),
-				message: text("updater.ready_to_install_body"),
-				buttons: [text("updater.install_and_restart"), text("updater.install_on_quit")]),
-			choices: [.install, .dismiss])
-	}
-
-	/// A user-initiated check found nothing newer.
-	func upToDate(currentVersion: String) -> UpdatePrompt {
+	/// The release the driver offered is not in the feed for this Mac: it has
+	/// no macOS archive, and nothing was installed.
+	func noMacArchive(currentVersion: String) -> UpdatePrompt {
 		return UpdatePrompt(
 			title: text("updater.window_title"),
-			message: text("updater.up_to_date", [currentVersion]),
+			message: text("updater.install_error_no_macos_archive", [currentVersion]),
 			buttons: [text("updater.close")])
 	}
 

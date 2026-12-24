@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/bench_parity_process_prediction.ahk
+﻿; apps/ergoptia/src/windows/tests/bench_parity_process_prediction.ahk
 
 ; ==============================================================================
 ; MODULE: process_prediction Cross-Driver Parity Probe (AHK side)

@@ -20,7 +20,7 @@ local function historical_child_scope(source)
 end
 local function composition_child()
 	local root = assert(arg[3])
-	local original = root .. "/static/ergopti_plus/macos/tests/unit/metrics/engine/physical/test_history_persistence.lua"
+	local original = root .. "/apps/ergoptia/src/macos/tests/unit/metrics/engine/physical/test_history_persistence.lua"
 	local file = assert(io.open(original, "r")); local source = file:read("*a"); file:close()
 	local media_suffix
 	source, media_suffix = historical_child_scope(source)
@@ -407,7 +407,7 @@ helpers.describe("fresh-lease baseline through real managed source writers", fun
 	helpers.it("consumes each real baseline without changing persistence, holds or bounded shutdown/recovery", function()
 		local driver = helpers.driver_root()
 		local source = assert(debug.getinfo(1, "S").source):gsub("^@", "")
-		local root = driver .. "../../.."
+		local root = driver .. require("core.text.engine.repo_root").UP
 		local python = [[
 import importlib.util, os, sys, tempfile
 from pathlib import Path
@@ -466,8 +466,8 @@ end)
 
 helpers.describe("historical bootstrap fixture source scope", function()
 	helpers.it("preserves the separate media child and rejects ambiguous scope boundaries", function()
-		local root = helpers.driver_root() .. "../../.."
-		local original = root .. "/static/ergopti_plus/macos/tests/unit/metrics/engine/physical/test_history_persistence.lua"
+		local root = helpers.driver_root() .. require("core.text.engine.repo_root").UP
+		local original = root .. "/apps/ergoptia/src/macos/tests/unit/metrics/engine/physical/test_history_persistence.lua"
 		local file = assert(io.open(original, "rb")); local source = assert(file:read("*a")); assert(file:close())
 		local prefix, suffix = historical_child_scope(source)
 		helpers.assert_eq(prefix .. suffix, source)
@@ -494,7 +494,7 @@ helpers.describe("historical bootstrap fixture source scope", function()
 	end)
 
 	helpers.it("executes the unchanged media child through the composed real SQLite dispatch", function()
-		local root = helpers.driver_root() .. "../../.."
+		local root = helpers.driver_root() .. require("core.text.engine.repo_root").UP
 		local source = assert(debug.getinfo(1, "S").source):gsub("^@", "")
 		local python = [[
 import importlib.util, os, sys, tempfile

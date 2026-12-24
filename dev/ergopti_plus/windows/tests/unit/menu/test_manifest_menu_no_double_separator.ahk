@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/menu/test_manifest_menu_no_double_separator.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/menu/test_manifest_menu_no_double_separator.ahk
 
 ; ==============================================================================
 ; MODULE: Manifest Menu Double Separator Regression

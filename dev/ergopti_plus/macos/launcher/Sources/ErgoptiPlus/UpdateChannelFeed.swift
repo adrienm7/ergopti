@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdateChannelFeed.swift
+// apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateChannelFeed.swift
 
 /**
  ==============================================================================

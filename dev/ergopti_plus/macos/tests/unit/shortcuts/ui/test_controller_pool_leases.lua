@@ -39,6 +39,17 @@ helpers.describe("usercontent pool keeps authority outside the native controller
 		end)
 	end)
 
+	helpers.it("admits the permissions assistant's role on its own bridge (permission-assistant-role)", function()
+		with_pool(function(pool, h)
+			local Assistant = require("onboarding.ui.permission_dialog.assistant")
+			local token, controller = pool.reserve("permission_assistant")
+			helpers.assert_not_nil(token, "the assistant's role must be admitted: " .. tostring(controller))
+			helpers.assert_eq(#h.controllers, 1)
+			helpers.assert_true(pool.release(token))
+			helpers.assert_eq(Assistant.bridge_name, "permission_assistant_bridge")
+		end)
+	end)
+
 	helpers.it("keeps a terminal A release inert after B reuses the same controller", function()
 		with_pool(function(pool, h)
 			local first, controller = h.activate({}, function() end)

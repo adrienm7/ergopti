@@ -1,7 +1,7 @@
 # _shared/tests/corpus/config_migrations/shipped_retired_hotstring_sections_fan_out_on_lua/expected.toml
 
 [_meta]
-schema_version = 28
+schema_version = 31
 
 [hotstrings.groups]
 french_autocorrection = true
@@ -47,3 +47,6 @@ text_expansion_git = true
 
 [hotstrings.modules.english_magickey]
 abbreviations = true
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

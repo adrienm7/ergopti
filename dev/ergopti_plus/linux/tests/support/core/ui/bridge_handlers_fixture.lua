@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 -- Real private source publication exercises the displayed model's consent boundary.
 local OPENING_SOURCE = '[_meta]\nsections_order = ["english"]\n[english]\n"old" = { output = "original", is_word = true, final_result = false }\n'
@@ -76,7 +77,6 @@ local function with_opening_file(callback)
 end
 
 local function build_mock_state()
-  local metrics_suspended = false
   return {
     engine    = { loaded = true },
     keystats = require("tests.fakes.metrics_keystats").synchronous({
@@ -107,10 +107,6 @@ local function build_mock_state()
       is_suppressed     = function() return false end,
       suppress          = function() end,
       unsuppress        = function() end,
-      suspend_collection = function() metrics_suspended = true end,
-      resume_collection = function() metrics_suspended = false end,
-      is_collection_suspended = function() return metrics_suspended end,
-      reset_session     = function() return true end,
       export_json       = function() return '{"keystrokes":42}' end,
     }),
     config = {
@@ -126,7 +122,7 @@ local function build_mock_state()
       reload         = function() return 10 end,
       mapping_count  = function() return 50 end,
       parse_error_count = function() return 2 end,
-      get_config_dir = function() return "/home/user/.config/ergopti/hotstrings" end,
+      get_config_dir = function() return "/home/user/.config/" .. APP_FOLDER .. "/hotstrings" end,
     },
     llm = {
       is_enabled        = function() return true end,

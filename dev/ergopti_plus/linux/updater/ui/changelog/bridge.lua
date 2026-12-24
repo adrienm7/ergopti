@@ -47,6 +47,7 @@ local RepositoryUrl = require("updater.engine.repository_url")
 local Parser = require("updater.engine.release_parser")
 local ReleaseInstall = require("updater.engine.release_install")
 local VersionOrder = require("updater.engine.version_core")
+local MinimumSystem = require("updater.engine.minimum_system")
 local NetworkFailure = require("core.network.engine.failure")
 local Paths = require("core.fs.engine.paths")
 local FileSystem = require("core.fs.adapters.file_system")
@@ -59,6 +60,7 @@ local APP_NAME = "changelog"
 local HTTP_OWNER = "changelog"
 -- Feeds carry the rendered notes of ten releases (about 0.5 MB today).
 local MAX_CHANGELOG_BYTES = require("core.timing.engine.timings").count("limits", "changelog_source_bytes")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local _fetch_generation = 0
 local _sources = nil
@@ -71,6 +73,10 @@ local _install_session = nil
 local _pending_observer = nil
 local _daemon_state = nil
 local _page_epoch, _page_document = nil, nil
+-- The canonical managed-network contract: the install session and the release
+-- fetch classify their native failure receipts with it.
+local failure_contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end,
+	function(path) return FileSystem.read(path) end)
 
 --- Returns whether a URL belongs to the repository's HTTPS surface: the root
 --- itself, or a path, query or fragment below it, never a longer name.
@@ -200,14 +206,15 @@ end
 --- @param url string
 --- @param headers table
 --- @param timeout_ms number
---- @param callback function Receives status, body, err.
+--- @param callback function Receives status, body, err and the failed
+---   transfer's native receipt (release_sources classifies it).
 local function default_http_get(url, headers, timeout_ms, callback)
 	local HttpClient = require("core.network.adapters.http_client")
 	local completed = false
-	local function finish(status, body, err)
+	local function finish(status, body, err, receipt)
 		if completed then return end
 		completed = true
-		callback(status, body, err)
+		callback(status, body, err, receipt)
 	end
 	local started = HttpClient.get(url, headers, {
 		owner = HTTP_OWNER,
@@ -215,9 +222,13 @@ local function default_http_get(url, headers, timeout_ms, callback)
 		max_body_bytes = MAX_CHANGELOG_BYTES,
 		follow_redirects = true,
 		https_only = true,
+		-- An offline PC is no error: the page shows its network notice, and no
+		-- ERROR line may raise the error dialog for it
+		failure_log_level = "info",
 	}, function(result)
 		result = type(result) == "table" and result or {}
-		finish(result.status, result.body, result.ok == true and nil or result.error)
+		finish(result.status, result.body, result.ok == true and nil or result.error,
+			result.ok ~= true and type(result.failure_receipt) == "table" and result.failure_receipt or nil)
 	end)
 	if started == false then finish(nil, nil, "HTTP request refused") end
 end
@@ -301,7 +312,8 @@ function M.start_fetch(channel)
 			return
 		end
 		if result.error then
-			Logger.done(LOG, "Release fetch ended with an error (channel=%s).", channel)
+			Logger.done(LOG, "Release fetch ended %s (channel=%s).", result.offline and "offline" or "with an error",
+				channel)
 			if not fetch_current() then return end
 			_last_list = nil
 			push({ action = "releases_error", channel = channel, error_key = result.error_key })
@@ -313,7 +325,7 @@ function M.start_fetch(channel)
 		local payload = { action = "releases", channel = channel }
 		if result.kind == "feed" then payload.feed = result.body else payload.json = result.body end
 		push(payload)
-	end)
+	end, function(receipt) return failure_contract().classify(receipt, {}) end)
 	return generation
 end
 
@@ -394,7 +406,7 @@ local function restorable_backup()
 end
 
 --- What this build can install, for the page's buttons and restore banner.
---- @return table context { installed, blocked_key, backup }
+--- @return table context { installed, blocked_key, backup, pending, system }
 function M._install_context()
 	local manager = updater()
 	local blocked = install_blocked(manager)
@@ -404,6 +416,7 @@ function M._install_context()
 		backup = restorable_backup(),
 		-- An installed release whose daemon restart was refused, for a window opened later.
 		pending = _install_session and _install_session.pending() or nil,
+		system = { name = MinimumSystem.WEBKITGTK, version = manager and manager.webkit_version() or "" },
 	}
 end
 
@@ -432,9 +445,11 @@ local function find_feed_release(manager, tag, channel)
 	if not list then return nil, ReleaseInstall.REASON.unknown_release end
 	local chunks, tags = Parser.split_releases_array(list), {}
 	for index, chunk in ipairs(chunks) do tags[index] = Parser.parse_tag(chunk) end
-	local best = registry.pick_latest(tags, channel)
-	local newest = best and tags[best] or nil
 	local wanted = VersionOrder.normalize_tag(tag)
+	local best = registry.pick_latest_with(tags, channel, function(index)
+		return manager.system_refusal(chunks[index]) == nil
+	end)
+	local newest = best and tags[best] or nil
 	if not newest or VersionOrder.normalize_tag(newest) ~= wanted
 		or not registry.should_offer(newest, manager.current_version(), channel, manager.installed_channel()) then
 		for _, listed in ipairs(tags) do
@@ -463,7 +478,10 @@ local function find_release(tag, channel)
 	end
 	local wanted = VersionOrder.normalize_tag(tag)
 	for _, chunk in ipairs(Parser.split_releases_array(_last_list.body)) do
-		if VersionOrder.normalize_tag(Parser.parse_tag(chunk)) == wanted then return chunk, nil end
+		if VersionOrder.normalize_tag(Parser.parse_tag(chunk)) == wanted then
+			if manager.system_refusal(chunk) then return nil, ReleaseInstall.REASON.system end
+			return chunk, nil
+		end
 	end
 	return nil, ReleaseInstall.REASON.unknown_release
 end
@@ -478,9 +496,6 @@ local function trusted_page_epoch(context)
 		or host.document_owner_current(context.document_owner) ~= true then return nil end
 	return host.current_epoch(APP_NAME) == context.epoch and host.is_visible(APP_NAME) == true and context.epoch or nil
 end
-
-local failure_contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end,
-	function(path) return FileSystem.read(path) end)
 
 --- Captures actual admitted document and pause owners, privately.
 local function failure_owner()
@@ -840,7 +855,7 @@ function M.on_message(payload, state, context)
 			Logger.error(LOG, "xdg-open is unavailable — the release URL cannot be opened.")
 			return { action = "open_url", opened = false, error = "xdg-open is unavailable." }
 		end
-		local opened = Shell.run("xdg-open " .. Shell.quote(payload.url) .. " >/dev/null 2>&1 &")
+		local opened = Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(payload.url) .. " >/dev/null 2>&1 &")
 		if opened then
 			Logger.info(LOG, "Opened changelog release URL.")
 		else

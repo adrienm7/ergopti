@@ -30,7 +30,7 @@
 // NOTE: This target could not be built or executed in the environment this
 // fix was authored in (no Xcode / macOS Swift toolchain available). Written
 // carefully against the existing file's style; verify with
-// `swift test --package-path static/ergopti_plus/macos/launcher` on macOS.
+// `swift test --package-path apps/ergoptia/src/macos/launcher` on macOS.
 // ==============================================================================
 
 import XCTest
@@ -42,14 +42,14 @@ final class BundleValidationTests: XCTestCase {
 	// ==================================================
 
 	/// Builds a throwaway directory tree mirroring the shape of a real
-	/// .app bundle's Contents/Resources/static/ergopti_plus/macos/ Lua root,
+	/// .app bundle's Contents/Resources/apps/ergoptia/src/macos/ Lua root,
 	/// mirroring bundledConfigDir()/bundledInitLuaPath() in main.swift.
 	/// - Parameter includeInitLua: When true, writes a stub init.lua file so
 	///   the fixture represents a healthy bundle instead of a broken one.
 	/// - Returns: The fixture bundle's root directory path.
 	private func makeFixtureBundle(includeInitLua: Bool) throws -> String {
 		let root = NSTemporaryDirectory() + "ErgoptiPlusTests-\(UUID().uuidString).app"
-		let luaDir = root + "/Contents/Resources/static/ergopti_plus/macos"
+		let luaDir = root + "/Contents/Resources/apps/ergoptia/src/macos"
 		try FileManager.default.createDirectory(atPath: luaDir, withIntermediateDirectories: true)
 
 		if includeInitLua {
@@ -61,7 +61,7 @@ final class BundleValidationTests: XCTestCase {
 	}
 
 	private func bundledInitLuaPath(forBundleRoot root: String) -> String {
-		return root + "/Contents/Resources/static/ergopti_plus/macos/init.lua"
+		return root + "/Contents/Resources/apps/ergoptia/src/macos/init.lua"
 	}
 
 

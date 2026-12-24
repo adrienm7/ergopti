@@ -3,8 +3,9 @@
 --- ==============================================================================
 --- MODULE: Feature And Refusal Notices
 --- DESCRIPTION:
---- The one behaviour of the menu's « feature switched on/off » notices and of the
---- « cannot quit right now » refusal, shared by the macOS and Linux menus. The
+--- The one behaviour of the menu's « feature switched on/off » notices, of the
+--- « start at login » change and of the « cannot quit right now » refusal,
+--- shared by the macOS and Linux menus. The
 --- Windows `NotifyFeature` (windows/platform/system/notifier.ahk) has the same contract.
 ---
 --- FEATURES & RATIONALE:
@@ -30,6 +31,11 @@ M.LEVEL_DISABLED = "error"
 M.LEVEL_REFUSAL = "error"
 --- The locale key of the quit refusal text.
 M.QUIT_REFUSED_KEY = "notify.quit_refused"
+--- The locale keys of the confirmed login startup change, by new state.
+M.START_AT_LOGIN_KEYS = {
+	enabled = "notify.start_at_login.enabled",
+	disabled = "notify.start_at_login.disabled",
+}
 
 --- Checks the injected ports once.
 --- @param ports table { send = function(text, level), info = function(fmt, ...), warn = function(fmt, ...) }
@@ -63,6 +69,21 @@ function M.feature(ports, label, enabled)
 	local on = enabled == true
 	ports.info("Feature toggled from the menu: '%s' → %s.", tostring(label), on and "enabled" or "disabled")
 	deliver(ports, tostring(label), on and M.LEVEL_ENABLED or M.LEVEL_DISABLED, "Feature toggle")
+end
+
+--- Tells the user that the start at login setting was changed. The change is
+--- read back from the operating system before this runs, so the notice never
+--- claims a state the system did not confirm; its levels are a feature switch's.
+--- @param ports table { send, info, warn } injected by the driver.
+--- @param translate function Locale lookup: key -> localized text.
+--- @param enabled boolean The confirmed new state.
+function M.start_at_login(ports, translate, enabled)
+	check(ports)
+	assert(type(translate) == "function", "the start at login notice needs the locale lookup")
+	local on = enabled == true
+	ports.info("Start at login changed from the menu: %s.", on and "enabled" or "disabled")
+	deliver(ports, translate(on and M.START_AT_LOGIN_KEYS.enabled or M.START_AT_LOGIN_KEYS.disabled),
+		on and M.LEVEL_ENABLED or M.LEVEL_DISABLED, "Start at login")
 end
 
 --- Tells the user that Quit was refused because another operation is running.

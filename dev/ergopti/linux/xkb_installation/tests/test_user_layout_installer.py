@@ -26,7 +26,8 @@ from pathlib import Path
 from unittest import mock
 
 INSTALLATION_DIR = Path(__file__).resolve().parents[1]
-GENERATION_DIR = INSTALLATION_DIR.parent / "xkb_generation"
+from checkout_paths import GENERATION_DIR, repo  # noqa: E402
+
 sys.path.insert(0, str(INSTALLATION_DIR))
 sys.path.insert(0, str(GENERATION_DIR))
 
@@ -35,9 +36,9 @@ import user_layout_installer as installer  # noqa: E402
 import desktop_activation  # noqa: E402
 from desktop_activation import LayoutSpec, libxkbcommon_version  # noqa: E402
 
-STATIC_DIR = INSTALLATION_DIR.parents[2]
-REGISTRY_DIR = STATIC_DIR / "layouts" / "registry"
-KEYCODES = STATIC_DIR / "ergopti_plus" / "_shared" / "layouts" / "data" / "mac_keycodes.json"
+# The layout registry, through the repository path resolver (checkout_paths).
+REGISTRY_DIR = repo("layouts.registry")
+KEYCODES = repo("ergoptia.shared", "layouts", "data", "mac_keycodes.json")
 
 
 def convert(layout_id: str, out_dir: Path) -> None:

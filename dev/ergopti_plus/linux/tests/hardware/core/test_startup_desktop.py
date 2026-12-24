@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/test_startup_desktop.py
+# apps/ergoptia/src/linux/tests/hardware/core/test_startup_desktop.py
 #
 # Exercise the platform desktop-entry parser and launch only an inert executable
 # in a private temporary directory. Quoting must preserve both decoding layers.

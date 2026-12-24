@@ -5,6 +5,8 @@ local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local driver = assert(source:match("^(.*)/tests/fixtures/core/native_storage_recovery_fifo_race%.lua$"))
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. driver .. "/../_shared/?.lua;"
 	.. driver .. "/../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local path = root .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/storage.json"
 local backup = path .. ".corrupt"
 local function write(target, bytes)

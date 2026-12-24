@@ -380,7 +380,7 @@ helpers.describe("SQLite terminal flush retry fence", function()
 	it("cannot acquire another child after committed cleanup dispatch is refused", function()
 		local name, calls = "core.fs.engine.sqlite_batch_process", 0
 		local previous = package.loaded[name]
-		package.loaded[name] = { is_available = function() return true end,
+		package.loaded[name] = { is_available = function() return true end, close = function() return true end,
 			start = function()
 				calls = calls + 1
 				if calls == 3 then return nil end -- No marker-GC child acquired.

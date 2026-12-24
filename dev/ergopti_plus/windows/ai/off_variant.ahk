@@ -6,7 +6,7 @@
 ; Chooses which AI graph the next start parses and keeps the snapshot of the IA
 ; and agent submenus the variant without the AI runtime shows. The entry loads
 ; ai/graph.ahk unless _generated/ai_off/ai/graph.ahk exists, a forwarder to
-; ai/graph_off.ahk (docs/design/windows-ai-parse-split.md).
+; ai/graph_off.ahk ({ergoptia.docs}/design/windows-ai-parse-split.md).
 ;
 ; FEATURES & RATIONALE:
 ; 1. The variant serves the AI switch off and the agent mode off: the agent
@@ -84,6 +84,17 @@ AiOffVariant_Clear() {
 	}
 }
 
+/**
+ * The forwarder the next start parses instead of the full AI graph. It is an
+ * AutoHotkey source like any other, so it carries the UTF-8 BOM (without it
+ * AutoHotkey reads the file in the ANSI code page) and LF line endings.
+ * @returns {String} The forwarder text, BOM first.
+ */
+AiOffVariant_ForwarderText() {
+	return Chr(0xFEFF) . "; Written by ai/off_variant.ahk: the next start parses the AI-off port.`n"
+		. "#Include %A_ScriptDir%\ai\graph_off.ahk`n"
+}
+
 ; Writes the forwarder folder under a temporary name, then moves it in place.
 _AiOffVariant_Select() {
 	Final := AiOffVariant_Dir()
@@ -93,8 +104,7 @@ _AiOffVariant_Select() {
 	if DirExist(Staging)
 		DirDelete(Staging, true)
 	DirCreate(Staging . "\ai")
-	if !FSWrite(Staging . "\ai\graph.ahk", "; Written by ai/off_variant.ahk: the next start parses the AI-off port.`n"
-			. "#Include %A_ScriptDir%\ai\graph_off.ahk`n")
+	if !FSWrite(Staging . "\ai\graph.ahk", AiOffVariant_ForwarderText())
 		throw OSError("the AI-off forwarder could not be written to " . Staging)
 	DirMove(Staging, Final, "R")
 	LoggerInfo("AiOffVariant", "The next start loads the AI-off variant.")

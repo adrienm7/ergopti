@@ -29,7 +29,7 @@ local function state()
 	return tonumber(out[0].group), tonumber(out[0].latched_group)
 end
 local function wait_for(done)
-	local deadline = uv.hrtime() + 10000000000
+	local deadline = uv.hrtime() + 60e9
 	while not done() and uv.hrtime() < deadline do uv.run("once") end
 	assert(done(), "owned switch did not settle before its deadline")
 end

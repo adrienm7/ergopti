@@ -169,10 +169,11 @@ local _wrap_pairs_getter = nil
 --- only replace the preference callback above; the live eventtap resolves that
 --- slot at delivery time, so a state refresh never tears down or duplicates a
 --- native owner.
+--- @param typed string The character the key types.
 --- @return table|nil pairs
-local function get_live_wrap_pairs()
+local function get_live_wrap_pairs(typed)
 	local getter = _wrap_pairs_getter
-	if type(getter) == "function" then return getter() end
+	if type(getter) == "function" then return getter(typed) end
 	return nil
 end
 

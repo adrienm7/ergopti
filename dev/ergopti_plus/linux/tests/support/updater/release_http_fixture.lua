@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/support/updater/release_http_fixture.lua
+--- apps/ergoptia/src/linux/tests/support/updater/release_http_fixture.lua
 
 --- Explicit portable ownership for the pre-existing scripted release GETs.
 --- These synchronous effect producers acquire no native child or descriptor;

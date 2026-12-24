@@ -171,7 +171,7 @@ helpers.describe("onboarding commit() honours the retarget", function()
 				package.loaded["core.i18n.engine.i18n"].persist_locale = function() return true end
 				helpers.assert_true(onboarding.run(OLD_CONFIG_PATH))
 				state.receiver({ body = { action = "finish", answers = {
-					locale = "en", config_dir = NEW_DIR,
+					locale = "en", import_now = false, config_dir = NEW_DIR,
 					operations = { { path = "hotstrings.trigger_char", value = "X" } },
 				} } })
 				helpers.assert_eq(#writes, 1)

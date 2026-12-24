@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/test_updater.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/test_updater.ahk
 
 ; ==============================================================================
 ; MODULE: Updater Channel Replacement and Operation Leasing Tests

@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/hardware/updater/run_archive_pipeline.lua
+--- apps/ergoptia/src/linux/tests/hardware/updater/run_archive_pipeline.lua
 
 --- Real installed Manager/Transfer/HTTP/C/EVP/tar/DEFAULT_OPS first-chain probe.
 --- No production I/O, registry, digest, timer or installer port is substituted.
@@ -10,6 +10,10 @@ local driver = root .. "/linux"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
  .. root .. "/_shared/?.lua;" .. root .. "/_shared/?/init.lua;" .. package.path
 assert(type(jit) == "table" and jit.os == "Linux", "Actual Linux LuaJIT required")
+-- This process owns the trusted command resolver. Its modules are the installed
+-- tree's, which ships no tests/, so it starts the resolver itself.
+local SystemCommands = require("core.process.engine.system_commands")
+SystemCommands.init(SystemCommands.production_deps())
 local compat = require("core.lifecycle.engine.compat.utf8"); compat.install()
 local uv = require("luv")
 local Manager = require("updater.engine.manager")
@@ -22,7 +26,7 @@ local function check(value, name)
  print("PIPELINE_PASS " .. mode .. " " .. name)
 end
 local function await(predicate)
- local deadline = uv.hrtime() + 30000000000
+ local deadline = uv.hrtime() + 60e9
  repeat
   uv.run("nowait")
   if predicate() then return true end

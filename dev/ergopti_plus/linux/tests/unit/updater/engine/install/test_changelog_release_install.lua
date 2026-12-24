@@ -254,10 +254,11 @@ local function harness(opts)
 	opts = opts or {}
 	local ctx = { events = {}, pushes = {}, restarts = {}, installs = {} }
 	local function event(name) ctx.events[#ctx.events + 1] = name end
-	local saved = {}
-	for _, name in ipairs({ "updater.engine.version", "updater.engine.manager", "updater.ui.changelog.bridge" }) do
-		saved[name] = package.loaded[name]
-	end
+	-- A name that was not loaded yet is put back to absent, or its double outlives
+	-- the module whenever no earlier test file of the run had loaded it.
+	local restore_loaded = helpers.keep_loaded({
+		"updater.engine.version", "updater.engine.manager", "updater.ui.changelog.bridge",
+	})
 	local RealVersion = require("updater.engine.version")
 	package.loaded["updater.engine.version"] = setmetatable({ VERSION = opts.version or "0.0.0-dev.140" },
 		{ __index = RealVersion })
@@ -374,7 +375,7 @@ local function harness(opts)
 		ctx.native_fixture.close()
 		Installer.install = ctx.real_install
 		Installation.is_source_run = real_is_source_run
-		for name, value in pairs(saved) do package.loaded[name] = value end
+		restore_loaded()
 	end
 	-- The window opens and loads the list (feed-only when opts.feed: the stub
 	-- API fails, and the feed stub below serves the Atom text).
@@ -496,6 +497,15 @@ helpers.describe("changelog_bridge: one-click release install", function()
 		helpers.assert_eq(last.phase, "failed")
 		helpers.assert_eq(last.reason_key, "changelog_window.install_error_no_asset")
 		helpers.assert_eq(last.backup_path, "/cfg/backups/pre-install-x")
+	end)
+
+	helpers.it("refuses a release this system cannot run, without a backup (minimum-system)", function()
+		local ctx = harness()
+		ctx.manager.system_refusal = function() return { name = "WebKitGTK", minimum = "2.36", current = "2.34.6" } end
+		ctx.bridge.on_message({ action = "install_release", tag = "v0.0.0-dev.139", channel = "dev" }, ctx.state)
+		ctx.restore_modules()
+		helpers.assert_eq(#ctx.events, 0)
+		helpers.assert_eq(progress(ctx)[1].reason_key, "changelog_window.install_error_system")
 	end)
 
 	helpers.it("never installs an archive whose checksum does not match", function()
@@ -637,10 +647,9 @@ end)
 helpers.describe("updater: nothing installs without a click (Linux)", function()
 	helpers.it("a background check announces a newer release and downloads nothing", function()
 		local Fakes = helpers.load_module("tests.fakes")
-		local saved = {}
-		for _, name in ipairs({ "core.events.timer_scheduler", "core.fs.adapters.storage", "updater.engine.manager" }) do
-			saved[name] = package.loaded[name]
-		end
+		local restore_loaded = helpers.keep_loaded({
+			"core.events.timer_scheduler", "core.fs.adapters.storage", "updater.engine.manager",
+		})
 		local timers = {}
 		package.loaded["core.events.timer_scheduler"] = {
 			HAS_ASYNC = true,
@@ -694,7 +703,7 @@ helpers.describe("updater: nothing installs without a click (Linux)", function()
 		Installation.is_source_run = real_is_source_run
 		pcall(M.stop_background_checks)
 		pcall(os.remove, config_path)
-		for name, value in pairs(saved) do package.loaded[name] = value end
+		restore_loaded()
 		helpers.assert_true(ok, tostring(err))
 		helpers.assert_eq(table.concat(announced, ","), "v0.0.0-dev.999", "the newer release is announced")
 		helpers.assert_eq(#effects, 0, "no download, digest or install without a click: " .. table.concat(effects, ","))

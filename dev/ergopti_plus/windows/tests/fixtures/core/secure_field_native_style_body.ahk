@@ -33,7 +33,7 @@ _SFS_Main(Mode) {
 		Receiver := Window.AddEdit("w320", "non_sensitive_probe")
 		Window.Show("w360 h100")
 		WinActivate("ahk_id " . Window.Hwnd)
-		_SFS_Require(WinWaitActive("ahk_id " . Window.Hwnd, , 2), "The private receiver must become active.")
+		_SFS_Require(WinWaitActive("ahk_id " . Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The private receiver must become active.")
 		Receiver.Focus()
 		_SFS_Require(SFD_EnsureFocusTracking(), "The actual native WinEvent focus hook must be acquired.")
 		Sleep(100)

@@ -109,7 +109,7 @@ LayoutRegistry_Settings() {
 /**
  * The [composer] table of _shared/layouts/data/defaults.json: the reserved
  * id the per-layer composer's layout is installed under, the folder that keeps
- * the user's composition and its bounds (docs/design/layout-composer.md).
+ * the user's composition and its bounds (packages/layout/editor/docs/layout-composer.md).
  * @returns {Map}
  */
 LayoutRegistry_Composer() {
@@ -164,7 +164,7 @@ LayoutRegistry_RawUrl(RelativePath) {
 
 /**
  * Download URL of a file of another folder of the registry's repository, on
- * the registry's branch: Ergopti Studio's built-in corpus texts (static/corpus).
+ * the registry's branch: Ergopti Studio's built-in corpus texts (the corpus folder).
  * @param {string} Folder - Repository folder ("static").
  * @param {string} RelativePath - Path inside that folder.
  * @returns {string}
@@ -386,6 +386,22 @@ LayoutRegistry_Request(Url, Partial, Headers, TimeoutMs, MaxBytes, Transport, On
 	return Job
 }
 
+/**
+ * The presentation kind of an unanswered managed download's network report,
+ * read once from its download owner.
+ * @param {Object|Integer} OutputOwner - The owner OnSettled received.
+ * @param {Func} IsCurrentFn - Whether the caller still owns the operation.
+ * @returns {string} "offline", "unavailable" or "error"; "" when the request was
+ *   answered or left no native receipt.
+ */
+LayoutRegistry_NetworkKind(OutputOwner, IsCurrentFn) {
+	if !(IsObject(OutputOwner) && OutputOwner.HasProp("UnansweredRequest") && IsObject(OutputOwner.UnansweredRequest))
+		return ""
+	Request := OutputOwner.UnansweredRequest
+	OutputOwner.UnansweredRequest := 0
+	return ManagedNetworkFailureWindows_Kind(ManagedNetworkFailureWindows_FromTransport(Request, IsCurrentFn))
+}
+
 _LayoutRegistrySettle(Job, Status, Etag, Err) {
 	if Job.Settled
 		return
@@ -500,6 +516,11 @@ _LayoutRegistryPoll(Job, Req, Polls) {
 		return
 	}
 	Status := Req.Status
+	; An unanswered managed request stays readable on the download owner: the
+	; catalogue classifies its native receipt, so an offline PC is told from a
+	; fault by the report's kind, not by status 0 (maintainer report 2026-12-18)
+	if (Status == 0 && IsObject(Job.OutputOwner) && Job.Transport.Get("managed", false))
+		Job.OutputOwner.UnansweredRequest := Req
 	_LayoutRegistrySettle(Job, Status, (Status == 0) ? "" : Req.GetResponseHeader("ETag"),
 		(Status == 0) ? "no HTTP response for " . Job.Url . " (network, proxy or timeout)" : "")
 }

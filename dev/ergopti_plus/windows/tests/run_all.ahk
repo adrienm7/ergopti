@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/run_all.ahk
+﻿; apps/ergoptia/src/windows/tests/run_all.ahk
 
 ; ==============================================================================
 ; MODULE: Test Runner Entry Point
@@ -57,8 +57,10 @@ global _AHK_INTERACTIVE := false
 global _AHK_QUALIFICATION_PROFILE := ""
 global _AHK_MODULE := ""
 global _AHK_LIST_FILE := ""
+global _AHK_FILES_LIST := ""
 global _AHK_DUMP_PLAN := ""
 global _AHK_REVERSE := false
+global _AHK_SHUFFLE := 0
 _riArgIndex := 1
 while (_riArgIndex <= A_Args.Length) {
 	_riArg := A_Args[_riArgIndex]
@@ -68,6 +70,13 @@ while (_riArgIndex <= A_Args.Length) {
 		_AHK_INTERACTIVE := true
 	else if (_riArg == "--reverse")
 		_AHK_REVERSE := true
+	else if (SubStr(_riArg, 1, 10) == "--shuffle=") {
+		if _AHK_SHUFFLE
+			_RejectRunnerArguments("--shuffle may be supplied only once")
+		if !RegExMatch(_riArg, "^--shuffle=[1-9]\d{0,9}$") || Integer(SubStr(_riArg, 11)) >= 2147483647
+			_RejectRunnerArguments("--shuffle requires a whole number from 1 to 2147483646")
+		_AHK_SHUFFLE := Integer(SubStr(_riArg, 11))
+	}
 	else if (SubStr(_riArg, 1, 24) == "--qualification-profile=") {
 		if _AHK_QUALIFICATION_PROFILE != ""
 			_RejectRunnerArguments("--qualification-profile may be supplied only once")
@@ -88,6 +97,13 @@ while (_riArgIndex <= A_Args.Length) {
 		_AHK_LIST_FILE := SubStr(_riArg, 8)
 		if !FileExist(_AHK_LIST_FILE)
 			_RejectRunnerArguments("--list requires an existing file")
+	}
+	else if (SubStr(_riArg, 1, 8) == "--files=") {
+		if _AHK_FILES_LIST != ""
+			_RejectRunnerArguments("--files may be supplied only once")
+		_AHK_FILES_LIST := SubStr(_riArg, 9)
+		if !FileExist(_AHK_FILES_LIST)
+			_RejectRunnerArguments("--files requires an existing file")
 	}
 	else if (SubStr(_riArg, 1, 12) == "--dump-plan=") {
 		if _AHK_DUMP_PLAN != ""
@@ -125,6 +141,11 @@ _TestResultsBeginRun()
 ; AppState fields directly, and before any infra/ file that reads AppState.
 #Include ../core/lifecycle/engine/app_state.ahk
 #Include support/core/native_cli_diagnostics.ahk
+#Include support/core/process_residue.ahk
+#Include support/core/fixed_focus.ahk
+#Include support/core/idle_child.ahk
+#Include support/ai/provider_listings.ahk
+#Include support/raw_callback_fixture.ahk
 #Include support/receiving_profile.ahk
 #Include support/core/native_keyboard_walk.ahk
 #Include support/pixel_probe.ahk
@@ -178,7 +199,15 @@ OnError(_FatalErrorHandler)
 #Include ../tray/state_tip.ahk
 #Include ../tray/adapters/startup_click.ahk
 #Include ../tray/adapters/startup_commands.ahk
+#Include ../_generated/second_launch.ahk
+#Include ../platform/system/second_launch.ahk
+#Include ../core/lifecycle/engine/reload/second_launch.ahk
 #Include ../core/lifecycle/engine/reload/single_instance_gate.ahk
+#Include ../core/lifecycle/engine/reload/take_over.ahk
+; The tests run in a process that owns its session: nothing waits here.
+ReloadTakeOver("tests")
+#Include ../core/lifecycle/engine/reload/prepared_files.ahk
+#Include ../core/lifecycle/engine/reload/handover.ahk
 #Include ../core/lifecycle/engine/legacy_exe_rename.ahk
 #Include ../ai/ui/menu/build_coordinator.ahk
 #Include ../_generated/window_titles.ahk
@@ -190,7 +219,7 @@ OnError(_FatalErrorHandler)
 #Include ../settings/engine/migration/legacy_folder_migration.ahk
 #Include ../core/logger/engine/logger.ahk
 ; The logs folder every logger test writes to: a private temp folder, never the
-; user's real %LOCALAPPDATA%\Ergopti\logs\ (boot.ahk sets it in the driver). It
+; user's real %LOCALAPPDATA%\<app folder>\logs\ (boot.ahk sets it in the driver). It
 ; ends in the application folder name, as a resolved LogsDirPath always does.
 global _LogsDir := A_Temp . "\ergopti_test_logs\" . AppDirsFolderName() . "\"
 global _DefaultLogsDir := _LogsDir
@@ -303,6 +332,10 @@ global _DefaultLogsDir := _LogsDir
 #Include ../settings/engine/scope/global_scope.ahk
 #Include ../hotstrings/ui/personal_toml_editor.ahk
 #Include ../hotstrings/ui/personal_toml_editor_webview.ahk
+#Include ../platform/system/session_end_watch.ahk
+#Include ../hotstrings/ui/hotstring_editor_shortcut.ahk
+#Include ../hotstrings/ui/hotstring_palette.ahk
+#Include ../hotstrings/ui/hotstring_choice.ahk
 ; Pure helpers (no boot-time side effects) — CountDynamicSection is exercised
 ; by the dynamic-hotstrings corpus parity test.
 #Include ../menu/engine/helpers.ahk
@@ -352,6 +385,8 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 #Include ../updater/updater.ahk
 #Include ../core/lifecycle/engine/shutdown/uninstall.ahk
 #Include ../onboarding/engine/start_at_login.ahk
+#Include ../onboarding/engine/import_request.ahk
+#Include ../hotstrings/engine/import_detection.ahk
 ; json.ahk must precede locale.ahk — _I18nLoadLocaleMap delegates to JsonParse.
 #Include ../settings/engine/registry.ahk
 #Include ../core/text/engine/json.ahk
@@ -375,6 +410,8 @@ TestQualificationRegisterParser(JsonParse)
 #Include ../hotstrings/engine/magic_key_rules.ahk
 #Include ../core/i18n/engine/locale.ahk
 #Include ../_generated/gesture_emit_actions.ahk
+#Include ../_generated/terminal_chords.ahk
+#Include ../gestures/engine/terminal_chords.ahk
 #Include ../_generated/action_catalogue.ahk
 #Include ../_generated/locale_table.ahk
 #Include ../core/i18n/engine/i18n.ahk
@@ -388,12 +425,16 @@ InstallHotstringHooks()
 
 ; ── Adapter contract: include all port adapters so contract vector tests can call them ──
 #Include ../platform/system/notifier.ahk
+#Include ../platform/system/app_identity.ahk
 #Include ../platform/system/accessibility.ahk
 #Include ../core/ui/engine/font_scale.ahk
+#Include ../core/lifecycle/engine/shutdown/key_release.ahk
 #Include ../core/lifecycle/engine/shutdown/quit_admission.ahk
+#Include ../core/lifecycle/engine/shutdown/quit_confirmation.ahk
 #Include ../core/events/timer_scheduler.ahk
 #Include ../core/fs/adapters/file_system.ahk
 #Include ../platform/focus/window_info.ahk
+#Include ../core/ui/engine/caret_geometry.ahk
 #Include ../core/process/adapters/uia_worker.ahk
 #Include ../tray/adapters/menu.ahk
 #Include ../platform/input/text_sender.ahk
@@ -432,6 +473,7 @@ InstallHotstringHooks()
 #Include ../apps/cloner_core.ahk
 #Include ../apps/bundled_apps.ahk
 #Include ../core/network/adapters/info.ahk
+#Include ../core/network/adapters/wifi_probe.ahk
 #Include ../platform/focus/window_manager.ahk
 #Include ../platform/system/control.ahk
 #Include ../shortcuts/adapters/mouse_control.ahk
@@ -457,12 +499,13 @@ SFD_ConfigureUiaWorker(
 #Include ../platform/input/hook_dispatcher.ahk
 ; CapsWord auto-off listeners: definitions only (capsword.ahk, with its
 ; hotkeys, stays out of the runner; the stubs stand in for DisableCapsWord).
+#Include ../shortcuts/engine/capsword_touch.ahk
 #Include ../shortcuts/engine/capsword_auto_off.ahk
 #Include ../keyboard/engine/capsword_state.ahk
 #Include ../platform/input/keyboard_hook.ahk
 #Include ../core/ui/ui/editors.ahk
 
-; Lock _AHK_SendText / _AHK_SendInput to no-ops AFTER the adapter has been
+; Lock _AHK_SendText / _AHK_SendBatch to no-ops AFTER the adapter has been
 ; included (the adapter sets them to real lambdas; InstallSendNoOps overwrites
 ; them so no keystroke can escape into the OS during test execution).
 InstallSendNoOps()
@@ -470,12 +513,14 @@ InstallSendNoOps()
 ; ── Per-module test files (each registers Test() cases) ──
 #Include unit/platform/system/test_adapter_compliance.ahk
 #Include unit/core/fs/test_ports.ahk
+#Include unit/core/fs/test_write_gate.ahk
 #Include unit/settings/engine/persistence/test_feature_io_locator.ahk
 #Include meta/settings/persistence/test_feature_io_impl_no_global.ahk
 #Include meta/suite/test_isset_no_property_arg.ahk
 #Include unit/platform/system/test_adapter_contract_vectors.ahk
 #Include unit/platform/system/test_adapter_contract_vectors_system.ahk
 #Include unit/platform/system/test_notifier_send.ahk
+#Include unit/platform/system/test_app_identity.ahk
 #Include unit/platform/input/test_clipboard_paste_transaction_ownership.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
@@ -487,6 +532,7 @@ InstallSendNoOps()
 #Include unit/core/lifecycle/engine/test_siho_boot_window.ahk
 #Include unit/core/ui/windows/test_manager_force_foreground.ahk
 #Include unit/core/ui/windows/test_manager_present_window.ahk
+#Include unit/core/ui/windows/test_windows_left_at_exit.ahk
 #Include unit/core/ui/windows/test_native_dialog_titles.ahk
 #Include unit/core/ui/windows/test_input_box_single_instance.ahk
 #Include unit/core/ui/windows/test_app_picker_names.ahk
@@ -553,7 +599,6 @@ InstallSendNoOps()
 #Include unit/core/ui/tooltip/test_border_pool.ahk
 #Include unit/core/ui/tooltip/test_border_zorder.ahk
 #Include unit/core/ui/tooltip/test_border_ring_region.ahk
-#Include unit/core/ui/tooltip/test_latency_diagnostics.ahk
 #Include unit/core/ui/tooltip/test_first_display_budget.ahk
 #Include unit/core/ui/tooltip/test_border_gdi_ownership.ahk
 #Include unit/core/ui/tooltip/test_measure_gdi_ownership.ahk
@@ -561,6 +606,8 @@ InstallSendNoOps()
 #Include unit/core/ui/tooltip/test_dequeue_contract.ahk
 #Include unit/core/ui/tooltip/test_position_cache_receipt.ahk
 #Include unit/core/ui/tooltip/test_position_refinement.ahk
+#Include unit/core/ui/tooltip/test_caret_sources.ahk
+#Include unit/core/ui/tooltip/test_caret_follow.ahk
 #Include unit/ai/tooltip/test_grace.ahk
 #Include unit/ai/tooltip/test_render.ahk
 #Include unit/ai/tooltip/test_layout.ahk
@@ -576,6 +623,9 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_root_coordinator.ahk
 #Include unit/hotstrings/engine/engine/test_terminal_hotstring_pacing.ahk
 #Include unit/hotstrings/engine/engine/test_terminal_hotstring_transaction_owner.ahk
+#Include unit/hotstrings/engine/engine/test_insertion_policy.ahk
+#Include unit/hotstrings/engine/engine/test_app_scope.ahk
+#Include unit/hotstrings/engine/engine/test_secure_field_withholds.ahk
 #Include unit/hotstrings/engine/engine/test_output_host_resolver_independent_of_metrics.ahk
 #Include unit/gestures/engine/test_modifier_release_ownership.ahk
 #Include unit/gestures/engine/test_unhook_ownership.ahk
@@ -630,6 +680,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/test_terminator_builtin_state.ahk
 #Include unit/hotstrings/engine/catalogue/test_terminator_admission.ahk
 #Include unit/hotstrings/engine/personal/test_toml_editor.ahk
+#Include unit/hotstrings/engine/personal/test_editor_requests.ahk
 #Include unit/menu/test_helpers.ahk
 #Include unit/shortcuts/engine/test_physical_shortcut_delivery.ahk
 #Include unit/menu/test_manifest_menu_resolve_disabled_when_failclosed.ahk
@@ -653,6 +704,8 @@ InstallSendNoOps()
 #Include unit/metrics/ui/test_wpm_position_receiving.ahk
 #Include ../metrics/ui/wpm/gdiplus_ownership.ahk
 #Include ../metrics/ui/wpm/widget.ahk
+#Include ../metrics/ui/wpm/edit.ahk
+#Include unit/metrics/ui/test_wpm_edit_placement.ahk
 #Include ../metrics/ui/wpm/category_color.ahk
 #Include ../metrics/ui/wpm/produced_text.ahk
 #Include unit/metrics/ui/test_wpm_color_resolution.ahk
@@ -690,6 +743,7 @@ InstallSendNoOps()
 #Include unit/settings/engine/scope/test_tap_hold_scope.ahk
 #Include unit/settings/engine/scope/test_restore_recommended_no_confirm.ahk
 #Include unit/keyboard/engine/tap_hold/test_hand_sections.ahk
+#Include unit/keyboard/engine/tap_hold/test_copilot_chord.ahk
 #Include unit/settings/engine/persistence/test_io_feature_section_resolution.ahk
 #Include unit/hotstrings/engine/catalogue/test_full.ahk
 #Include unit/hotstrings/engine/catalogue/test_handler.ahk
@@ -699,6 +753,7 @@ InstallSendNoOps()
 #Include unit/keyboard/engine/tap_hold/test_overlay_and_modifiers.ahk
 #Include unit/core/i18n/test_i18n.ahk
 #Include unit/core/i18n/test_neutral_value.ahk
+#Include unit/core/i18n/test_product_names.ahk
 #Include unit/core/i18n/test_probe_is_silent.ahk
 #Include unit/platform/focus/test_window_utils.ahk
 #Include unit/core/network/test_external_url_policy.ahk
@@ -715,9 +770,9 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/prefix/test_deferred_pause.ahk
 #Include unit/hotstrings/engine/engine/test_synthetic_sends_declare_buffer_effect.ahk
 #Include unit/keyboard/engine/keys/test_capsword_taphold_unlatch.ahk
-#Include unit/shortcuts/engine/test_caps_word_auto_off_policy.ahk
-#Include unit/shortcuts/engine/test_capsword_auto_off.ahk
-#Include unit/shortcuts/engine/test_capsword_state.ahk
+#Include unit/shortcuts/engine/capsword/test_caps_word_auto_off_policy.ahk
+#Include unit/shortcuts/engine/capsword/test_capsword_auto_off.ahk
+#Include unit/shortcuts/engine/capsword/test_capsword_state.ahk
 #Include meta/keyboard/tap_hold/test_suspend_boundary.ahk
 #Include unit/test_updater.ahk
 #Include unit/updater/engine/test_release_fetch.ahk
@@ -738,8 +793,11 @@ InstallSendNoOps()
 #Include meta/core/lifecycle/engine/shutdown/test_uninstall_shutdown_gate.ahk
 #Include meta/core/lifecycle/engine/shutdown/test_exit_retires_native_hooks.ahk
 #Include unit/updater/engine/test_channel_registry.ahk
+#Include unit/updater/engine/test_minimum_system.ahk
 #Include unit/updater/engine/test_schedule_vectors.ahk
 #Include unit/updater/engine/test_version_label_vectors.ahk
+#Include unit/updater/engine/test_last_check_vectors.ahk
+#Include unit/updater/engine/test_network_document_url.ahk
 #Include unit/updater/engine/test_check_interval_snap.ahk
 #Include unit/updater/engine/test_check_schedule.ahk
 #Include unit/updater/engine/test_balloon_click_ownership.ahk
@@ -747,7 +805,10 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_release_list_budget.ahk
 #Include unit/updater/engine/test_check_only_fallback.ahk
 #Include unit/updater/engine/test_check_session_vectors.ahk
+#Include unit/updater/engine/test_offline_update_check.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_key_release.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_admission.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_quit_confirmation.ahk
 ; The About row actions; menu_init.ahk is included with the tray root below.
 #Include ../menu/ui/builder/actions.ahk
 #Include unit/updater/engine/test_about_menu_channel_rows.ahk
@@ -761,7 +822,8 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_swap_shutdown.ahk
 #Include unit/updater/engine/test_swap_recovery.ahk
 #Include unit/updater/engine/test_swap_cleanup.ahk
-#Include unit/gestures/engine/test_emit_actions.ahk
+#Include unit/gestures/engine/actions/test_emit_actions.ahk
+#Include unit/gestures/engine/actions/test_terminal_chords.ahk
 #Include unit/gestures/engine/test_incremental_rule.ahk
 #Include unit/gestures/engine/test_incremental_direction_matrix.ahk
 #Include unit/shortcuts/engine/test_auto_click_matcher.ahk
@@ -778,6 +840,7 @@ InstallSendNoOps()
 #Include unit/shortcuts/engine/workflows/test_screen.ahk
 #Include unit/gestures/adapters/test_touchpad_hid.ahk
 #Include unit/gestures/adapters/test_raw_touchpad_owner.ahk
+#Include unit/shortcuts/engine/capsword/test_capsword_touch.ahk
 #Include unit/gestures/engine/test_swipe_slot_menu.ahk
 #Include unit/updater/engine/test_constants_single_source.ahk
 #Include unit/core/lifecycle/engine/test_runtime_contract_version.ahk
@@ -804,6 +867,7 @@ InstallSendNoOps()
 #Include ../metrics/engine/shortcuts.ahk
 #Include ../metrics/ui/menu/metrics.ahk
 #Include ../metrics/ui/menu/actions.ahk
+#Include ../metrics/ui/menu/vault.ahk
 #Include unit/metrics/engine/metrics/test_shortcut_named_key.ahk
 #Include unit/settings/engine/persistence/test_shortcuts_types.ahk
 #Include unit/metrics/engine/metrics/test_preferences_global_barrier.ahk
@@ -882,6 +946,7 @@ _LLM_Deps_State := "ready"
 #Include unit/metrics/engine/journal/test_sql_native_write.ahk
 #Include unit/metrics/engine/journal/test_sql_write_compensation.ahk
 #Include unit/metrics/engine/journal/test_flush_retry.ahk
+#Include unit/metrics/engine/journal/test_ledger_row_format.ahk
 #Include unit/metrics/engine/journal/test_owner.ahk
 #Include unit/metrics/engine/journal/test_owner_validation.ahk
 #Include unit/metrics/engine/journal/test_scope.ahk
@@ -972,8 +1037,12 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_extension_menu.ahk
 #Include unit/layouts/engine/registry/test_extension_refresh.ahk
 #Include unit/hotstrings/engine/catalogue/test_ergopti_extension_hotstrings.ahk
+#Include unit/hotstrings/engine/catalogue/test_extension_live.ahk
 #Include ../layouts/ui/layout_manager/init.ahk
 #Include ../layouts/ui/layout_manager/editor_window.ahk
+#Include ../layouts/ui/typing_trainer_window.ahk
+#Include ../keyboard/engine/keyboard_map.ahk
+#Include ../keyboard/ui/keyboard_map_window.ahk
 #Include ../layouts/ui/layout_manager/composer.ahk
 #Include ../layouts/ui/layout_manager/composer_check.ahk
 #Include ../layouts/ui/layout_manager/source_store.ahk
@@ -984,12 +1053,19 @@ _LLM_Deps_State := "ready"
 #Include ../core/network/proxy_override.ahk
 #Include ../layouts/ui/menu/layout.ahk
 #Include unit/layouts/engine/registry/test_manager_host.ahk
+#Include unit/layouts/engine/registry/test_manager_system_install.ahk
 #Include unit/layouts/engine/emulation/test_quick_picker.ahk
+#Include unit/hotstrings/ui/test_hotstring_palette.ahk
+#Include unit/hotstrings/ui/test_hotstring_editor_shortcut.ahk
+#Include unit/hotstrings/engine/catalogue/test_caret_word.ahk
+#Include unit/hotstrings/engine/catalogue/test_typed_word.ahk
 #Include unit/layouts/engine/registry/test_composer_host.ahk
 #Include unit/layouts/engine/registry/test_composer_stage_ownership.ahk
 #Include unit/layouts/engine/registry/test_composer_check.ahk
 #Include unit/layouts/engine/registry/test_source_store.ahk
 #Include unit/layouts/engine/registry/test_composer_source.ahk
+#Include unit/layouts/test_typing_trainer_window.ahk
+#Include unit/keyboard/engine/test_keyboard_map.ahk
 #Include unit/hotstrings/engine/expander/test_kbd_register.ahk
 #Include unit/layouts/engine/registry/test_source_emulation.ahk
 #Include unit/diagnostics/ui/test_network_check.ahk
@@ -1143,7 +1219,10 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_finish_payload.ahk
 #Include unit/onboarding/test_answers.ahk
 #Include unit/onboarding/test_metrics_path.ahk
+#Include unit/onboarding/test_import_request.ahk
+#Include unit/hotstrings/test_import_detection.ahk
 #Include unit/gestures/engine/test_gestures.ahk
+#Include unit/gestures/engine/test_menu_command_action.ahk
 #Include unit/gestures/engine/test_binding_identity.ahk
 #Include unit/gestures/engine/test_menu_status.ahk
 #Include unit/settings/engine/persistence/test_keyboard_binding_identity.ahk
@@ -1355,11 +1434,15 @@ global _AhkSubDir := ""
 ; keystats_text_cipher.ahk (KL_Enc_* at-rest encryption) is pure definitions
 ; with no top-level hotkeys, and keystats_sql.ahk now calls it, so it must load
 ; before the SQL builders.
+#Include ../metrics/engine/privacy/vault.ahk
 #Include ../metrics/engine/privacy/text_cipher.ahk
 ; keystats_text_migration.ahk (the data.sql rewrite that converts rows stored
 ; before the setting changed) is likewise pure definitions: its only side effect
 ; is armed by a timer from KL_Init, which the runner never calls.
 #Include ../metrics/engine/privacy/text_migration.ahk
+#Include ../metrics/adapters/transfer_files.ahk
+#Include ../metrics/engine/transfer/transfer.ahk
+#Include ../metrics/engine/transfer/backup.ahk
 #Include ../metrics/engine/journal/sql.ahk
 #Include unit/metrics/engine/journal/test_ingest_encryption_retry.ahk
 #Include unit/metrics/engine/journal/test_ingest_network_quiet.ahk
@@ -1406,6 +1489,8 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_sql.ahk
 #Include unit/metrics/engine/journal/test_sql_literal_controls.ahk
 #Include unit/metrics/engine/privacy/test_text_cipher.ahk
+#Include unit/metrics/engine/privacy/test_vault.ahk
+#Include unit/metrics/engine/privacy/test_transfer.ahk
 #Include unit/metrics/engine/journal/test_sealing.ahk
 #Include unit/metrics/engine/privacy/test_text_migration.ahk
 #Include unit/settings/engine/migration/test_native_write.ahk
@@ -1452,6 +1537,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_klr_cache_admission.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_offsets.ahk
 #Include unit/hotstrings/engine/catalogue/test_count_units.ahk
+#Include unit/metrics/engine/reader/test_hotstring_usage.ahk
 #Include unit/metrics/engine/context/test_system_missing_durations.ahk
 #Include unit/metrics/engine/context/test_system_duration_accounting.ahk
 #Include unit/metrics/engine/metrics/test_system_manifest.ahk
@@ -1520,6 +1606,7 @@ global _AhkSubDir := ""
 #Include unit/tray/test_notify_icon.ahk
 #Include unit/tray/test_menu_font.ahk
 #Include unit/tray/test_menu_font_pixels.ahk
+#Include unit/tray/test_menu_style.ahk
 #Include unit/metrics/engine/system/test_network_transitions.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
@@ -1532,9 +1619,12 @@ global _AhkSubDir := ""
 ; registry reader plus the keystats-walker and tap-hold reassign-at-boot loaders.
 #Include ../keyboard/engine/keys/constants.ahk
 #Include ../tap_hold/engine/roll.ahk
+#Include ../tap_hold/engine/tap_dance.ahk
 #Include ../keyboard/engine/keys/altgr_criteria.ahk
+#Include ../keyboard/engine/keys/copilot/copilot_chord.ahk
 #Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
 #Include unit/keyboard/engine/tap_hold/test_key_history.ahk
+#Include unit/keyboard/engine/tap_hold/test_one_shot_second_tap.ahk
 #Include unit/keyboard/engine/tap_hold/test_owned_press.ahk
 #Include unit/keyboard/engine/tap_hold/test_prior_key.ahk
 #Include unit/keyboard/engine/tap_hold/test_tap_keeps_held_modifiers.ahk
@@ -1542,6 +1632,7 @@ global _AhkSubDir := ""
 #Include unit/keyboard/engine/tap_hold/test_lone_tap.ahk
 #Include unit/keyboard/engine/tap_hold/test_one_shot_timeout.ahk
 #Include unit/keyboard/engine/tap_hold/test_shared_file.ahk
+#Include unit/keyboard/engine/tap_hold/test_tap_dance.ahk
 #Include unit/keyboard/engine/keys/test_timings_config.ahk
 _LogBootProgress("keystats modules + tests included")
 
@@ -1553,6 +1644,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/suite/test_host_capability_probes.ahk
 #Include meta/suite/test_runner_failure_ergonomics.ahk
 #Include unit/suite/test_qualification_parser_owner.ahk
+#Include unit/suite/test_process_residue.ahk
 #Include meta/suite/test_ahk_os_purity_ratchet.ahk
 #Include meta/suite/test_ahk_os_purity_inputs.ahk
 #Include meta/core/logger/test_pairing.ahk
@@ -1801,6 +1893,7 @@ _LogBootProgress("keystats modules + tests included")
 ; Regression: every section header titles real rows, drawn by the shared format.
 #Include unit/menu/test_manifest_menu_section_headers.ahk
 #Include unit/menu/test_category_off_rule.ahk
+#Include unit/menu/test_capability_gate.ahk
 ; Regression: every category switch is a first-row checkbox with one label.
 #Include unit/hotstrings/engine/catalogue/test_category_toggle_checkbox.ahk
 #Include unit/menu/test_choice_row.ahk
@@ -1808,8 +1901,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/catalogue/test_bulk_checkboxes.ahk
 ; Regression: Shortcuts submenu block separator and screenshot key label.
 #Include unit/shortcuts/engine/test_menu_blocks.ahk
-#Include unit/shortcuts/engine/test_personal_data_frame.ahk
-#Include unit/shortcuts/engine/test_personal_data_native_port.ahk
 #Include unit/shortcuts/engine/test_extension_results.ahk
 #Include unit/shortcuts/engine/test_menu_groups_unique.ahk
 #Include unit/shortcuts/engine/test_keyboard_slot_group_scope.ahk
@@ -1824,6 +1915,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/shortcuts/engine/test_wrap_symbols_catalogue.ahk
 #Include unit/shortcuts/engine/test_wrap_symbols_global_transaction.ahk
 #Include unit/shortcuts/engine/test_wrap_symbols_single_symbol.ahk
+#Include unit/shortcuts/engine/test_wrap_symbols_default_off.ahk
+#Include unit/shortcuts/engine/test_wrap_symbol_add_dialog.ahk
 ; ── Cross-driver corpus consumers ──
 #Include support/settings/toml_corpus_values.ahk
 #Include meta/corpus/test_corpus_hotstrings.ahk
@@ -1837,10 +1930,12 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_hotstrings_config_resolve.ahk
 #Include meta/corpus/test_corpus_hotstring_family_samples.ahk
 #Include meta/corpus/test_corpus_hotstring_backspace_steps.ahk
+#Include meta/hotstrings/engine/engine/test_opportunity_corpus.ahk
 #Include meta/corpus/test_corpus_inline_completion_erase.ahk
 #Include meta/corpus/test_corpus_hotstring_override_parse.ahk
 #Include meta/corpus/test_corpus_tap_hold.ahk
 #Include meta/corpus/test_corpus_tap_hold_decisions.ahk
+#Include meta/keyboard/tap_hold/test_corpus_tap_dance.ahk
 #Include meta/corpus/test_corpus_keymap_layers.ahk
 #Include meta/corpus/test_corpus_hotstring_matcher.ahk
 ; LLM parser corpus -- tests LLM_ParseOllamaResponse and _LLMRemoteParseResponse
@@ -1868,6 +1963,12 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk
 #Include unit/keyboard/engine/key_combinations/test_slot_win_space.ahk
 #Include unit/keyboard/engine/key_combinations/test_slot_neutral_roles.ahk
+#Include ../shortcuts/engine/sequences/runtime.ahk
+#Include unit/shortcuts/engine/sequences/test_sequences_corpus.ahk
+#Include unit/shortcuts/engine/sequences/test_release_chord.ahk
+#Include unit/shortcuts/engine/sequences/test_sequences_listing.ahk
+#Include ../shortcuts/ui/sequences_editor.ahk
+#Include unit/shortcuts/ui/test_sequences_editor.ahk
 #Include unit/ai/actions/test_trigger_shortcut_retired.ahk
 #Include unit/ai/navigation/test_hotkey_identity.ahk
 #Include unit/ai/navigation/test_nav_event_owner.ahk
@@ -1917,6 +2018,7 @@ _LogBootProgress("keystats modules + tests included")
 ; Tooltip layout corpus -- validates _TooltipClampToScreen against shared
 ; cross-driver vectors.
 #Include meta/corpus/test_corpus_tooltip_layout.ahk
+#Include meta/corpus/test_corpus_tooltip_caret.ahk
 ; TOML coercion corpus
 #Include meta/corpus/test_corpus_toml_batch_write.ahk
 #Include meta/corpus/test_corpus_updater_redirect.ahk
@@ -2214,8 +2316,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/dictionary/test_dictionary.ahk
 #Include unit/dictionary/test_dictionary_layer.ahk
 #Include unit/dictionary/test_dictionary_menu_rows.ahk
+#Include unit/hotstrings/engine/engine/test_reminder.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
+#Include unit/hotstrings/engine/template/test_several_results.ahk
+#Include unit/hotstrings/engine/template/test_choices.ahk
 #Include unit/hotstrings/engine/template/test_chord_keys.ahk
 #Include unit/hotstrings/engine/template/test_counter_store.ahk
 #Include unit/hotstrings/engine/template/test_value_sources.ahk
@@ -2407,6 +2512,10 @@ _LogBootProgress("keystats modules + tests included")
 ; The local reload control rides the Diagnostics endpoint owner above.
 #Include ../core/lifecycle/engine/driver_control.ahk
 #Include unit/diagnostics/engine/control/test_driver_control.ahk
+#Include unit/core/lifecycle/engine/reload/test_second_launch.ahk
+#Include unit/core/lifecycle/engine/reload/test_take_over.ahk
+#Include unit/core/lifecycle/engine/reload/test_prepared_files.ahk
+#Include unit/core/lifecycle/engine/reload/test_handover.ahk
 #Include unit/diagnostics/engine/control/test_driver_control_cli.ahk
 #Include ../diagnostics/ui/healthcheck/collection.ahk
 #Include unit/core/ui/webview/test_warm_hosts.ahk
@@ -2419,12 +2528,15 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/keyboard/engine/altgr/test_kana_altgr_lift_respects_owner.ahk
 #Include unit/keyboard/engine/altgr/test_kana_altgr_ctrl_chords.ahk
 #Include ../diagnostics/ui/error_dialog.ahk
+#Include ../diagnostics/ui/report_shortcut.ahk
+#Include unit/diagnostics/ui/test_report_shortcut.ahk
 #Include unit/core/ui/windows/test_error_dialog.ahk
 #Include unit/core/ui/webview/test_reading_preferences.ahk
 #Include unit/core/ui/windows/test_hcw_palette_generated.ahk
 #Include unit/core/ui/webview/test_onboarding_open_generation.ahk
 #Include unit/core/ui/webview/test_changelog_open_generation.ahk
 #Include unit/core/ui/webview/test_changelog_restore_authority.ahk
+#Include unit/core/ui/webview/test_page_background.ahk
 #Include unit/core/ui/windows/test_title_captions.ahk
 #Include ../updater/ui/update_check.ahk
 #Include unit/updater/engine/test_result_dialog_states.ahk
@@ -2592,6 +2704,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_repeat_key_honours_rebuild_fence.ahk
 #Include unit/hotstrings/engine/engine/test_repeat_activation_window.ahk
 #Include unit/hotstrings/engine/engine/test_backspace_undo.ahk
+#Include unit/hotstrings/engine/dynamic/test_typography.ahk
+#Include unit/hotstrings/engine/dynamic/test_typography_layer.ahk
 #Include unit/core/process/shell_runner/test_legacy_state_machine.ahk
 #Include unit/core/process/shell_runner/test_multiline_arg.ahk
 #Include unit/core/process/shell_runner/test_tree_owned.ahk
@@ -2667,6 +2781,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/menu/test_tray_suspend_checkmark_survives_rebuild.ahk
 #Include meta/menu/test_paused_handlers_never_silent.ahk
 #Include meta/menu/test_hotstring_menu_has_no_section_order.ahk
+#Include meta/menu/test_personal_row_family_check.ahk
 #Include meta/platform/focus/uia/test_clamp_every_probe_site.ahk
 #Include meta/platform/focus/uia/test_poll_segment_bounded.ahk
 #Include meta/hotstrings/engine/catalogue/test_hcw_reset_all_republishes.ahk
@@ -2707,4 +2822,7 @@ SetTimer(_WatchdogFire, -_SUITE_TIMEOUT_MS)
 ; Drive everything. RunTests prints a TAP-style report to stdout and exits
 ; with the appropriate code — control never returns from this call.
 
+TEST_RESIDUE_PROBE := ProcessResidueHeld
+TEST_STATE_PUT_BACK := ProcessStatePutBack
+_LLM_RemoteCapabilities := TestProviderListingsRead()
 RunTests()

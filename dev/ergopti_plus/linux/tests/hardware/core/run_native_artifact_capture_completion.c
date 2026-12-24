@@ -1,4 +1,4 @@
-/* static/ergopti_plus/linux/tests/hardware/core/run_native_artifact_capture_completion.c */
+/* apps/ergoptia/src/linux/tests/hardware/core/run_native_artifact_capture_completion.c */
 #define _GNU_SOURCE
 /* Actual public native API regression; no native call or owner is substituted. */
 #include "archive_publication.h"

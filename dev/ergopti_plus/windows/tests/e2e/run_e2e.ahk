@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/e2e/run_e2e.ahk
+﻿; apps/ergoptia/src/windows/tests/e2e/run_e2e.ahk
 
 ; ==============================================================================
 ; MODULE: E2E Virtual-Keyboard Test Harness (AutoHotkey)
@@ -76,9 +76,10 @@ _TestResultsBeginRun()
 #Include ../../metrics/engine/capture/hook.ahk
 #Include ../test_stubs.ahk
 ; The stubs place the roots for tests/; this harness runs one folder deeper.
-global _StaticDir := A_ScriptDir . "\..\..\..\.."
-global _SharedDir := _StaticDir . "\ergopti_plus\_shared"
-global _DriverDir := _StaticDir . "\ergopti_plus\windows"
+global _AppDir := A_ScriptDir . "\..\..\.."
+global _StaticDir := _AppDir . "\..\.."
+global _SharedDir := _AppDir . "\_shared"
+global _DriverDir := _AppDir . "\windows"
 
 ; Production engine dependencies (same order as run_all.ahk).
 #Include ../../core/text/engine/json.ahk
@@ -112,6 +113,7 @@ global HSE_CONSUMED_DELIMITERS := HSE_TerminatorDefaultConsumedDelimiters()
 #Include ../../platform/input/key_state.ahk
 #Include ../../keyboard/engine/keys/constants.ahk
 #Include ../../tap_hold/engine/roll.ahk
+#Include ../../tap_hold/engine/tap_dance.ahk
 ; The number row (test_e2e_number_row.ahk): the modules the number-row hotkeys
 ; of layouts/engine/layout.ahk read and run, in run_all.ahk's order. None of
 ; them registers a hotkey at load; layout.ahk itself, which does, stays out.
@@ -463,7 +465,7 @@ _E2E_TextSenderNulReceiver(Position, FromJson := false) {
         ; display. No physical driver hotkey module or output seam is installed.
         Window.Show()
         Control.Focus()
-        AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , 1), "the private receiver must become foreground")
+        AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the private receiver must become foreground")
         AssertEqual(Window.Hwnd, DllCall("GetForegroundWindow", "Ptr"), "the exact private window must own the foreground")
         AssertEqual(Control.Hwnd, DllCall("GetFocus", "Ptr"), "the exact private Edit must own keyboard focus")
         AssertEqual(DllCall("GetCurrentProcessId", "UInt"), WinGetPID(Control.Hwnd), "the receiver must belong to this runner")
@@ -476,7 +478,7 @@ _E2E_TextSenderNulReceiver(Position, FromJson := false) {
         TextSend(Text, Map("mode", "direct"), _E2E_TextSenderComplete.Bind(State))
         if Legal {
             Started := A_TickCount
-            while Control.Value != Before . Text && A_TickCount - Started < 1000
+            while Control.Value != Before . Text && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
                 Sleep(10)
         } else
             Sleep(50)
@@ -520,11 +522,13 @@ Test("e2e[native-text] legal Unicode reaches the actual receiver (native-text-nu
 ; ==============================
 ; ==============================
 
-; Safety watchdog: kill the process if RunTests does not exit within 30 s.
+; Safety watchdog: kill the process if RunTests does not exit in time. The corpus
+; itself takes 28 s under Wine, so the limit stands well above a whole run.
 ; This prevents the CI job from hanging indefinitely if AHK's message loop
 ; stays alive after ExitApp (e.g. a pending one-shot SetTimer keeps the
 ; process persistent on some CI runners).
-SetTimer(_E2E_Watchdog, -30000)
+global _E2E_WATCHDOG_MS := 90000
+SetTimer(_E2E_Watchdog, -_E2E_WATCHDOG_MS)
 
 ; E2E owns its two registering files without joining the unit shard inventory.
 _E2E_PlanModuleOf(File) {
@@ -537,7 +541,8 @@ _E2E_PlanModuleOf(File) {
 }
 
 _E2E_Watchdog() {
-    try FileAppend("WATCHDOG: forced exit after 30 s`r`n", "*")
+    global _E2E_WATCHDOG_MS
+    try FileAppend("WATCHDOG: forced exit after " . _E2E_WATCHDOG_MS . " ms`r`n", "*")
     ExitApp(2)
 }
 

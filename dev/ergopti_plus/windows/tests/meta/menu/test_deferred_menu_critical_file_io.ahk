@@ -17,27 +17,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-_DMCFIO_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Guard assertion =======================
+; ======= 1/ Guard assertion =======================
 ; ==================================================
 ; ==================================================
 
 _DMCFIO_PrescanRunsOutsideCritical() {
-	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("BuildTrayMenuDeferred")
 	Assert(Seg != "", "BuildTrayMenuDeferred() must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "_HS_PreScanPersonal()") > 0,

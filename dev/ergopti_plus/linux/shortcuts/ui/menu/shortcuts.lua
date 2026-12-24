@@ -19,6 +19,8 @@ local TextPrompt = require("core.ui.ui.text_prompt")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
+local _build_keep_awake = require("menu.ui.builder.keep_awake").build
+
 local _fill = require("menu.ui.builder.dialogs")._fill
 local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
 local show_error = require("menu.ui.builder.dialogs").show_error
@@ -26,6 +28,8 @@ local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 local assign_parameterized_action = require("menu.ui.builder.dialogs").assign_parameterized_action
 local open_action_picker = require("menu.ui.builder.dialogs").open_action_picker
 local slot_binding_rows = require("menu.ui.builder.dialogs").slot_binding_rows
+
+local MenuCounts = require("shortcuts.engine.menu_counts")
 
 local LOG = "shortcuts.ui.menu.shortcuts"
 
@@ -113,7 +117,13 @@ local function _extension_shortcut_rows()
 					-- with `title`/`fn`), and that is a published surface. This row —
 					-- the pack's own entry — is ours, so it is provider data.
 					local external_rows = _as_provider_row_list(collected)
-					if external_rows then rows[#rows + 1] = { label = pack.name or id, items = external_rows } end
+					if external_rows then
+						-- « <extension> (n) »: the admitted entries of its menu,
+						-- separators and greyed rows aside (maintainer, 2026-12-21,
+						-- as every Shortcuts submenu counts), never the raw items.
+						local entries = MenuCounts.extension_entries(external_rows)
+						rows[#rows + 1] = { label = (pack.name or id) .. " (" .. entries .. ")", items = external_rows }
+					end
 				end
 			end
 		end
@@ -122,16 +132,9 @@ local function _extension_shortcut_rows()
 	return rows
 end
 
---- Exactly one Unicode scalar, or nil: a wrap symbol is one character.
---- @param raw any
---- @return string|nil
-local function single_symbol(raw)
-	if type(raw) ~= "string" or raw == "" then return nil end
-	local ok, length = pcall(require("core.lifecycle.engine.compat.utf8").len, raw)
-	return ok and length == 1 and raw or nil
-end
-
---- Asks for one wrap symbol, again until the user types exactly one character.
+--- Asks for one wrap symbol: OK stays disabled until the field holds exactly
+--- one user-perceived character (or nothing, when allowed), and the answer is
+--- checked again here, so two characters never reach the add path.
 --- Asynchronous: the daemon keeps reading the keyboard, so the emulation types
 --- in the dialog like in any window.
 --- @param title_key string
@@ -140,14 +143,29 @@ end
 --- @param on_symbol function Receives the symbol; never called when cancelled.
 --- @return boolean opened
 local function ask_symbol(title_key, prompt_key, allow_empty, on_symbol)
-	return prompt_text_async(i18n_safe(title_key), i18n_safe(prompt_key), "", function(raw)
+	return TextPrompt.ask_async(i18n_safe(title_key), i18n_safe(prompt_key), "", false, nil, function(raw)
 		if raw == nil then return end
-		if allow_empty and raw == "" then return on_symbol("") end
-		local symbol = single_symbol(raw)
-		if symbol then return on_symbol(symbol) end
+		if require("keyboard.engine.wrap_symbol_input").accepts(raw, allow_empty) then return on_symbol(raw) end
 		show_error(i18n_safe("dialog.shortcuts.wrap_symbol_invalid"), i18n_safe(title_key))
 		ask_symbol(title_key, prompt_key, allow_empty, on_symbol)
-	end) == true
+	end, allow_empty and "symbol-or-empty" or "symbol") == true
+end
+
+--- How many symbols wrap a selection now: the catalogue symbols switched on
+--- plus every user-added custom pair (a custom pair has no off state), the
+--- rows the wrap-symbol submenu ticks. « Symboles encadrants (n) » shows it.
+--- @param sc table The shortcuts manager.
+--- @return integer
+local function wrap_symbol_count(sc)
+	local WrapPair = require("keyboard.engine.wrap_pair")
+	local choices = type(sc.get_wrap_choices) == "function" and sc.get_wrap_choices() or nil
+	-- The same states the rows tick: with no choices, the catalogue defaults.
+	local states = choices and choices.states or {}
+	local count = 0
+	for _, pair in ipairs(sc.get_wrap_pair_list()) do
+		if WrapPair.is_enabled(pair, states) then count = count + 1 end
+	end
+	return count + #(choices and choices.custom or {})
 end
 
 --- The rows of the wrap-symbol submenu.
@@ -156,6 +174,7 @@ end
 --- @return table rows
 local function wrap_symbol_rows(ctx, sc)
 	if not ManifestMenu then return {} end
+	local WrapPair = require("keyboard.engine.wrap_pair")
 	if type(sc.get_wrap_choices) ~= "function" or type(sc.commit_wrap_choices) ~= "function"
 		or type(sc.get_wrap_groups) ~= "function" then
 		-- A shortcuts owner without wrap choices: the controls are drawn greyed.
@@ -174,18 +193,17 @@ local function wrap_symbol_rows(ctx, sc)
 		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		return true
 	end
-	local function set_all(lefts, enabled)
+	local function set_all(members, enabled)
 		return mutate(function(candidate)
-			for _, left in ipairs(lefts) do candidate.wrap_symbol_states[left] = enabled end
+			for _, pair in ipairs(members) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, enabled) end
 			return true
 		end)
 	end
-	local all_lefts = {}
-	for _, pair in ipairs(sc.get_wrap_pair_list()) do all_lefts[#all_lefts + 1] = pair.left end
+	local all_pairs = sc.get_wrap_pair_list()
 	local getters = { wrap_symbols_ready = function() return ready end }
 	local rows = ManifestMenu.template_rows("wrap_symbols_global_controls", {
-		[COMMAND.WRAP_SYMBOLS_ENABLE_ALL] = function() return set_all(all_lefts, true) end,
-		[COMMAND.WRAP_SYMBOLS_DISABLE_ALL] = function() return set_all(all_lefts, false) end,
+		[COMMAND.WRAP_SYMBOLS_ENABLE_ALL] = function() return set_all(all_pairs, true) end,
+		[COMMAND.WRAP_SYMBOLS_DISABLE_ALL] = function() return set_all(all_pairs, false) end,
 		[COMMAND.WRAP_SYMBOLS_RESTORE] = function()
 			return mutate(function(candidate)
 				candidate.wrap_symbol_states, candidate.custom_wrap_symbols = {}, {}
@@ -196,64 +214,70 @@ local function wrap_symbol_rows(ctx, sc)
 	if not rows then return {} end
 
 	for _, group in ipairs(type(sc.get_wrap_groups) == "function" and sc.get_wrap_groups() or {}) do
-		local lefts, all_on = {}, true
+		local all_on, on = true, 0
 		for _, pair in ipairs(group.pairs) do
-			lefts[#lefts + 1] = pair.left
-			if states[pair.left] == false then all_on = false end
+			if WrapPair.is_enabled(pair, states) then on = on + 1 else all_on = false end
 		end
 		local items = ManifestMenu.template_rows("wrap_symbols_group_controls", {
-			[COMMAND.WRAP_SYMBOLS_ENABLE_GROUP] = function() return set_all(lefts, true) end,
-			[COMMAND.WRAP_SYMBOLS_DISABLE_GROUP] = function() return set_all(lefts, false) end,
+			[COMMAND.WRAP_SYMBOLS_ENABLE_GROUP] = function() return set_all(group.pairs, true) end,
+			[COMMAND.WRAP_SYMBOLS_DISABLE_GROUP] = function() return set_all(group.pairs, false) end,
 		}, getters)
 		if not items then return {} end
 		for _, pair in ipairs(group.pairs) do
-			local left = pair.left
 			items[#items + 1] = {
-				label = pair.left == pair.right and pair.left or (pair.left .. " … " .. pair.right),
-				checked = states[left] ~= false,
+				label = WrapPair.label(pair),
+				checked = WrapPair.is_enabled(pair, states),
 				disabled = not ready or nil,
 				action = ready and function()
 					return mutate(function(candidate)
-						candidate.wrap_symbol_states[left] = candidate.wrap_symbol_states[left] == false
+						local chosen = candidate.wrap_symbol_states
+						WrapPair.set_enabled(chosen, pair, not WrapPair.is_enabled(pair, chosen))
 						return true
 					end)
 				end or nil,
 			}
 		end
 		rows[#rows + 1] = {
-			label = i18n_safe(group.i18n or "menu.shortcuts.wrap_symbols_title"),
+			-- The group's name with the count of its symbols switched on
+			-- (maintainer, 2026-12-21, as every Shortcuts submenu counts), then
+			-- sample symbols generated from its own pairs.
+			label = WrapPair.group_label(i18n_safe(group.i18n or "menu.shortcuts.wrap_symbols_title")
+				.. " (" .. on .. ")", group.pairs),
 			items = items,
 			checked = all_on,
 		}
 	end
 
-	if #custom > 0 then
-		local separator = ManifestMenu.template_rows("wrap_symbols_custom_separator", {}, getters)
-		if not separator then return {} end
-		for _, row in ipairs(separator) do rows[#rows + 1] = row end
-		for index, pair in ipairs(custom) do
-			local left, right = pair.left, pair.right
-			local controls = ManifestMenu.template_rows("wrap_symbols_custom_controls", {
-				[COMMAND.WRAP_SYMBOLS_DELETE_CUSTOM] = function()
-					return mutate(function(candidate)
-						local current = candidate.custom_wrap_symbols[index]
-						-- The list may have changed since this menu was drawn.
-						if not current or current.left ~= left or current.right ~= right then return false end
-						table.remove(candidate.custom_wrap_symbols, index)
-						return true
-					end)
-				end,
-			}, getters)
-			if not controls then return {} end
-			local label = left == right and left or (left .. " … " .. right)
-			rows[#rows + 1] = {
-				label = string.format("%s (%s)", label, i18n_safe("menu.shortcuts.wrap_symbols_custom_label")),
-				items = controls,
-			}
-		end
+	-- The custom section is always drawn: a separator then its title (the first
+	-- add control), each custom symbol as just itself with its delete submenu,
+	-- then the add row directly under them.
+	local separator = ManifestMenu.template_rows("wrap_symbols_custom_separator", {}, getters)
+	if not separator then return {} end
+	for _, row in ipairs(separator) do rows[#rows + 1] = row end
+	local custom_rows = {}
+	for index, pair in ipairs(custom) do
+		local left, right = pair.left, pair.right
+		local controls = ManifestMenu.template_rows("wrap_symbols_custom_controls", {
+			[COMMAND.WRAP_SYMBOLS_DELETE_CUSTOM] = function()
+				return mutate(function(candidate)
+					local current = candidate.custom_wrap_symbols[index]
+					-- The list may have changed since this menu was drawn.
+					if not current or current.left ~= left or current.right ~= right then return false end
+					table.remove(candidate.custom_wrap_symbols, index)
+					return true
+				end)
+			end,
+		}, getters)
+		if not controls then return {} end
+		-- A custom pair always wraps: its mark is the same as Windows's.
+		custom_rows[#custom_rows + 1] = {
+			label = left == right and left or (left .. " … " .. right),
+			checked = true,
+			items = controls,
+		}
 	end
 
-	local add = ManifestMenu.template_rows("wrap_symbols_add_controls", {
+	local add_controls = ManifestMenu.template_rows("wrap_symbols_add_controls", {
 		[COMMAND.WRAP_SYMBOLS_ADD_CUSTOM] = function()
 			if not ready then return false end
 			return ask_symbol("dialog.shortcuts.wrap_symbol_title", "dialog.shortcuts.wrap_symbol_prompt", false,
@@ -269,8 +293,11 @@ local function wrap_symbol_rows(ctx, sc)
 				end)
 		end,
 	}, getters)
-	if not add then return {} end
-	for _, row in ipairs(add) do rows[#rows + 1] = row end
+	if not add_controls or #add_controls < 2 then return {} end
+	-- The section title first, the custom rows under it, then the add row.
+	rows[#rows + 1] = add_controls[1]
+	for _, row in ipairs(custom_rows) do rows[#rows + 1] = row end
+	for index = 2, #add_controls do rows[#rows + 1] = add_controls[index] end
 	return rows
 end
 
@@ -458,9 +485,10 @@ local function _build_shortcuts(ctx)
 			return rows
 		end
 		for _, group in ipairs(Keyboard.SLOT_GROUPS) do
-			local rows = {}
+			local rows, assigned = {}, 0
 			for _, slot in ipairs(Keyboard.available_slots(group.prefix)) do
 				local bound = Keyboard.get_action(slot) or "none"
+				if bound ~= "none" then assigned = assigned + 1 end
 				local reason
 				if slot == require("shortcuts.engine.star_slot_core").slot("linux").id then
 					local gate = ctx.input_capture_gate
@@ -470,7 +498,8 @@ local function _build_shortcuts(ctx)
 				end
 				local slot_label = Keyboard.get_slot_label(slot, reason)
 				local choices = slot_binding_rows(slot_label, bound, Keyboard.binding_id(slot),
-					function(option, picked) return assign_slot(slot, option, picked) end)
+					function(option, picked) return assign_slot(slot, option, picked) end,
+					{ family = "shortcut", slot = slot })
 				rows[#rows + 1] = {
 					label = slot_label
 						.. " → " .. binding_label(Gestures.get_action_label(bound),
@@ -485,7 +514,12 @@ local function _build_shortcuts(ctx)
 					local scope_rows = group_scope_rows(group.prefix)
 					for index = #scope_rows, 1, -1 do table.insert(rows, 1, scope_rows[index]) end
 				end
-				out[#out + 1] = { label = Keyboard.get_group_label(group), items = rows }
+				-- « Raccourcis Ctrl (n) »: how many of its slots run an action,
+				-- counted as « Hotstrings (3 459) » is (maintainer, 2026-12-21).
+				-- Required here, not at the top: a module-level import of a part
+				-- is folded into the composed tray root, which its gates refuse.
+				local count = require("menu.engine.labels").fmt_count(assigned)
+				out[#out + 1] = { label = Keyboard.get_group_label(group) .. " (" .. count .. ")", items = rows }
 			else
 				skipped[#skipped + 1] = group.prefix
 			end
@@ -522,7 +556,8 @@ local function _build_shortcuts(ctx)
 				label = name .. " → " .. (bound ~= "none" and binding_label(
 					Gestures.get_action_label(bound), Gestures, TapKeys.binding_id(key.id), bound)
 					or i18n_safe("menu.shortcuts.tap_keys.unassigned")),
-				items = slot_binding_rows(name, bound, TapKeys.binding_id(key.id), assign),
+				items = slot_binding_rows(name, bound, TapKeys.binding_id(key.id), assign,
+					{ family = "tap_key", id = key.id }),
 			}
 		end
 		return rows
@@ -585,6 +620,10 @@ local function _build_shortcuts(ctx)
 					end
 					-- A backend is picked from a list, as on the action picker page.
 					if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
+					-- A row of the tray, listed by its menu path (menu/ui/command.lua).
+					if spec == "menu_item" then
+						return require("menu.ui.command").ask(title, gestures.get_action_parameter_prompt(action), prior)
+					end
 					return TextPrompt.await(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
 				end
 				local finished, outcome = false, nil
@@ -622,7 +661,8 @@ local function _build_shortcuts(ctx)
 				rows[#rows + 1] = {
 					label = name .. " → " .. binding_label(Gestures.get_action_label(bound),
 						Gestures, Chords.binding_id(slot.id), bound),
-					items = slot_binding_rows(name, bound, Chords.binding_id(slot.id), assign),
+					items = slot_binding_rows(name, bound, Chords.binding_id(slot.id), assign,
+						{ family = "script", slot = slot.id }),
 				}
 			end
 			return rows
@@ -666,6 +706,28 @@ local function _build_shortcuts(ctx)
 	-- the hotstring catalogue (in its order, with its separators and labels) and
 	-- one per declared pointer kind. Each change is published, then cached, and
 	-- applies to the CapsWord running now from its next event.
+	-- « Raccourcis personnels », declared by personal_shortcuts_group: one
+	-- switch per part the personal file registered
+	-- (shortcuts/engine/personal_features.lua), or one greyed hint row when it
+	-- registered none. « ↳ Éditer le fichier… » is its child row here.
+	group_builders["personal_shortcuts"] = function()
+		return ManifestMenu.build("personal_shortcuts_group", "Shortcuts", nil, nil, ctx, {
+			["personal_shortcut_parts"] = function()
+				local Personal = require("shortcuts.engine.personal_features")
+				local rows = {}
+				for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
+					rows[#rows + 1] = { label = part.label, checked = part.checked,
+						action = function() return Personal.toggle(part.name) end }
+				end
+				if #rows > 0 then return rows end
+				return ManifestMenu.status_rows("personal_shortcuts_group", "personal_shortcut_parts", "none_registered")
+			end,
+		})
+	end
+
+	-- « Anti-veille », in the « Actions et automatisations » section since
+	-- 2026-12-20 (maintainer): its rows are the keep-awake part's, unchanged.
+	group_builders["keep_awake"] = function() return _build_keep_awake() end
 	group_builders["caps_word_auto_off"] = function()
 		local ok_settings, AutoOff = pcall(require, "shortcuts.engine.caps_word_auto_off")
 		local ok_policy, Policy = pcall(require, "keyboard.engine.caps_word_auto_off")
@@ -718,6 +780,15 @@ local function _build_shortcuts(ctx)
 		cw_ctx.state_getters[require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS] = function()
 			return settings.idle_timeout_seconds
 		end
+		providers_cw["caps_word_key_kinds"] = function()
+			local rows = {}
+			for _, entry in ipairs(AutoOff.key_kind_rows()) do
+				local kind = entry.kind
+				rows[#rows + 1] = { label = i18n_safe(entry.label_key), checked = settings.key_kinds[kind] == true,
+					action = function() return changed(AutoOff.set_key_kind(kind, not settings.key_kinds[kind])) end }
+			end
+			return rows
+		end
 		-- One checkbox per kind the manifest declares, in its order; a kind
 		-- this driver cannot see is drawn greyed with its own reason.
 		providers_cw["caps_word_pointer_kinds"] = function()
@@ -741,9 +812,20 @@ local function _build_shortcuts(ctx)
 	-- 2026-08-06 while this driver had been drawing it all along; it is a shared
 	-- `list` row now, in the same position on all three drivers.
 	providers["wrap_symbols_menu"] = function()
-		return ManifestMenu.template_rows("shortcut_wrap_frame", {}, {}, {
+		return ManifestMenu.template_rows("shortcut_wrap_frame", {}, {
+			shortcut_count_present = function() return true end,
+			shortcut_wrap_total = function() return wrap_symbol_count(sc) end,
+		}, {
 			shortcut_wrap_symbols_linux = function() return wrap_items end,
 		})
+	end
+
+	-- The system switches the layout with the keys of a bound release shortcut.
+	providers["shortcut_sequences_notices"] = function()
+		local bound = require("shortcuts.engine.sequences").release_pairs()
+		if not require("shortcuts.engine.layout_switch").meets(bound) then return {} end
+		return assert(ManifestMenu.template_rows("shortcut_sequences_layout_switch_rows", {}, {}, {}),
+			"the layout switch rows are not declared")
 	end
 
 	providers["selection_operations"] = function()
@@ -822,9 +904,21 @@ local function _build_shortcuts(ctx)
 	end
 	sc_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do sc_ctx.state_getters[key] = value end
+	-- « Éditer le fichier… » runs the catalogue's open_personal_shortcuts, the
+	-- action AltGr+Delete runs: the file is created from its template first.
+	sc_ctx.commands[require("settings.engine.keys").COMMAND.EDIT_SHORTCUTS] = function()
+		-- A catalogue action id, not a program: the owned-runtimes scan reads a
+		-- literal passed straight to an execute_* call as a program it starts.
+		local action_id = "open_personal_shortcuts"
+		return require("gestures.engine.manager").execute_action(action_id)
+	end
 	-- The user's workflows open in their shared window (ui/user_workflows_bridge).
 	sc_ctx.commands[require("settings.engine.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
 		return require("shortcuts.ui.user_workflows_bridge").open()
+	end
+	-- The double taps and sequences open in their shared window.
+	sc_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUT_SEQUENCES_OPEN] = function()
+		return require("shortcuts.ui.sequences_editor").open()
 	end
 	sc_ctx.state_getters["shortcuts_enabled"] = function() return enabled end
 	sc_ctx.state_getters["key_combinations_enabled"] = function()
@@ -834,6 +928,29 @@ local function _build_shortcuts(ctx)
 	sc_ctx.state_getters["script_control_enabled"] = function()
 		local ok_chords, Chords = pcall(require, "shortcuts.engine.script_chords")
 		return ok_chords and Chords.chords_enabled() == true
+	end
+	-- The counts the three submenus of that group show in parentheses
+	-- (caption_count_policy, maintainer 2026-12-21): what each has set.
+	sc_ctx.state_getters["shortcut_count_present"] = function() return true end
+	sc_ctx.state_getters["key_combinations_total"] = function()
+		return require("keyboard.ui.menu_key_combinations").assigned_count(ctx)
+	end
+	sc_ctx.state_getters["script_control_total"] = function()
+		local ok_chords, Chords = pcall(require, "shortcuts.engine.script_chords")
+		if not ok_chords then return 0 end
+		local count = 0
+		for _, slot in ipairs(Chords.slots()) do
+			if (Chords.get_action(slot.id) or "none") ~= "none" then count = count + 1 end
+		end
+		return count
+	end
+	sc_ctx.state_getters["personal_shortcuts_total"] = MenuCounts.personal_parts
+	-- « Anti-veille (n) »: the presets its list holds, the user's own included;
+	-- « CapsWord (n) »: the delimiters and pointer kinds that end it, the rows
+	-- its submenu ticks (maintainer, 2026-12-21), as on Windows and macOS.
+	sc_ctx.state_getters["keep_awake_total"] = MenuCounts.awake_preset_count
+	sc_ctx.state_getters["caps_word_auto_off_total"] = function()
+		return require("shortcuts.engine.caps_word_auto_off").enabled_count()
 	end
 	-- The manifest's `feature` row for wrap-on-type, drawn where the manifest
 	-- hangs it (just above the wrap-symbol picker). Its label is the feature's

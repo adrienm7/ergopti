@@ -6,6 +6,8 @@
 ; Revokes unpublished word telemetry when encryption is requested. An append
 ; already claimed keeps its exact existing journal owner until flush or rollback
 ; acknowledges it; numeric savings and durable historical events are unchanged.
+; That is the version 1 option, which does not seal these words. An open vault
+; seals them, in the journal and in data.sql, and they are collected under it.
 ; ==============================================================================
 
 class KLRoiPrivacy {
@@ -21,9 +23,12 @@ KL_Roi_IsTextEntry(Entry) {
 		|| Entry.Get("type", "") == "trigger_halflife")
 }
 
-; The requested preference and effective cipher must both be known off. A missing
-; provider or malformed setting cannot turn encryption failure into plaintext.
+; The requested preference and effective cipher must both be known off, or the
+; vault open. A missing provider or malformed setting cannot turn encryption
+; failure into plaintext.
 KL_Roi_TextPostureOff() {
+	if _KL_Enc_VaultPresent()
+		return KL_VAULT_State == "unlocked"
 	if !KLRoiPrivacy.canonical_known || !IsSet(MetricsFilters) || !MetricsFilters.HasOwnProp("encrypt")
 		return false
 	Requested := MetricsFilters.encrypt
@@ -77,7 +82,7 @@ KL_Roi_RequestEncryption(Requested) {
 		KL_Roi_BlockText()
 		return false
 	}
-	if Requested
+	if Requested && !_KL_Enc_VaultPresent()
 		KL_Roi_BlockText()
 	return true
 }

@@ -41,8 +41,15 @@ _KGS_RowsOpenWithRestoreAndClear() {
 				Names .= (Names == "" ? "" : " + ") . t("key_name." . Modifier)
 			AssertEqual(StrReplace(t(KEYBOARD_SLOT_GROUPS[Index]["add_key"]), "{1}", Names), Items[Items.Length]["label"],
 				Row["label"] . " keeps its Add row")
-			AssertEqual(StrReplace(t(KEYBOARD_SLOT_GROUPS[Index]["group_key"]), "{1}", Names), Row["label"],
-				"the group heading names " . Names)
+			; « Raccourcis Alt (n) » (maintainer, 2026-12-21): the heading counts
+			; the group's slots that run an action, as « Hotstrings (3 459) » counts.
+			Assigned := 0
+			for Slot, Action in KeyboardShortcutAssignments
+				if KeyboardSlotGroupOf(Slot) == KEYBOARD_SLOT_GROUPS[Index]["prefix"] && Action != "none"
+					Assigned += 1
+			AssertEqual(StrReplace(t(KEYBOARD_SLOT_GROUPS[Index]["group_key"]), "{1}", Names)
+				. " (" . FmtCount(Assigned) . ")", Row["label"],
+				"the group heading names " . Names . " and counts its shortcuts")
 			for Text in [Row["label"], Items[Items.Length]["label"]]
 				AssertFalse(InStr(Text, "{1}") || InStr(Text, "^") || InStr(Text, "⊞") || InStr(Text, "Ctrl+Shift"),
 					"a group caption reads as text: " . Text)

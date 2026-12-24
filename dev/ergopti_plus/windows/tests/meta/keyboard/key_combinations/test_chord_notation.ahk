@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/keyboard/key_combinations/test_chord_notation.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/keyboard/key_combinations/test_chord_notation.ahk
 
 ; ==============================================================================
 ; MODULE: Chord Notation Corpus Consumer (AHK)

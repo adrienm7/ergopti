@@ -6,6 +6,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local Json = require("core.text.engine.json")
 local root = assert(os.getenv("OWN_NGRAM_COLLECTOR_ROOT"))
@@ -14,8 +16,9 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", root .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-local cfg = assert(io.open(root .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+local cfg = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(cfg:write("[metrics]\nenabled = true\n") and cfg:close())
 local K = require("metrics.engine.keystats")
 local W = require("metrics.engine.journal.sqlite_writer")
@@ -54,7 +57,7 @@ local filtered = R.read_ngrams(db, today, today, { "absent-owned" })
 local excluded = R.read_ngrams(db, "1900-01-01", "1900-01-01", { "owned-collector" })
 assert(W.exec_sql("VACUUM INTO '" .. root .. "/accepted.sqlite';"))
 local sqlite_version = assert(W.query_rows("SELECT sqlite_version();"))[1]
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 print(Json.encode({ root = root, today = today, reader = reader, split = split,
 	public_range = public_range, dashboard = dashboard, words = words,
 	split_words = split_words, filtered = filtered, excluded = excluded,

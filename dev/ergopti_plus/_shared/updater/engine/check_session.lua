@@ -134,6 +134,8 @@ function M.new(opts)
 			current = answer.current,
 			latest  = answer.latest,
 			others  = answer.others or {},
+			-- A newer release this system cannot run, and what it needs
+			withheld = answer.withheld,
 		}
 		-- An offer read from the Atom feed: the page shows no Update button for it
 		if answer.state == "available" and answer.check_only == true then page.check_only = true end
@@ -147,7 +149,7 @@ function M.new(opts)
 				opts.log("error", "The repository identity is unavailable for the release notes: %s.", tostring(repository))
 			end
 		end
-		if answer.state == "error" then
+		if CheckResult.FAILURE_STATES[answer.state] then
 			-- Only a reason or a classified network cause reaches the page (UPD-06)
 			if CheckResult.admits_reason_key(answer.reason_key) then
 				page.reason_key = answer.reason_key
@@ -155,6 +157,10 @@ function M.new(opts)
 				opts.log("error", "Refused the update-check failure key '%s'.", tostring(answer.reason_key))
 				page.reason_key = CheckResult.REASONS.unexpected
 			end
+		end
+		-- A missing network or an unavailable service is no error: the page
+		-- offers neither Report nor today's log for it
+		if answer.state == "error" then
 			local ok, path = pcall(opts.log_path)
 			if ok and type(path) == "string" then
 				page.log_path = path

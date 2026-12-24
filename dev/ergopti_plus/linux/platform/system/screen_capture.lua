@@ -29,6 +29,7 @@ local M = {}
 local Errors = require("diagnostics.engine.adapter_errors")
 local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "platform.system.screen_capture"
 
@@ -83,7 +84,7 @@ M.UNSCALED_MARKER = "ergopti-unscaled"
 -- Wayland (platform/system/portal_screenshot.lua): GNOME 42+ and Plasma 6 ship
 -- none of the tools above. Its exit codes are the script's: 0 captured, 3 the
 -- user cancelled.
-local PORTAL_GUARD = '[ -n "$WAYLAND_DISPLAY" ] && has gdbus && has gio'
+local PORTAL_GUARD = '[ -n "$WAYLAND_DISPLAY" ] && has @{gdbus} && has @{gio}'
 local function portal_command(interactive)
 	return require("platform.system.portal_screenshot").command(interactive) .. ' "$out"'
 end
@@ -95,29 +96,29 @@ M.SCRIPT = table.concat({
 	'has() { command -v "$1" >/dev/null 2>&1; }',
 	'shot() {',
 	'	if [ "$mode" = region ]; then',
-	'		if [ -n "$WAYLAND_DISPLAY" ] && has slurp && has grim; then',
-	'			if g=$(slurp 2>"$out"); then rm -f -- "$out" || return 1; grim -g "$g" "$out"; return; fi',
+	'		if [ -n "$WAYLAND_DISPLAY" ] && has @{slurp} && has @{grim}; then',
+	'			if g=$(@{slurp} 2>"$out"); then @{rm} -f -- "$out" || return 1; @{grim} -g "$g" "$out"; return; fi',
 	'			g=; while IFS= read -r line || [ -n "$line" ]; do g="$g$line"; done < "$out"',
-	'			rm -f -- "$out" || return 1',
+	'			@{rm} -f -- "$out" || return 1',
 	'			case "$g" in *ancel*) return ' .. M.EXIT_CANCELLED .. ';; esac',
 	'		fi',
-	'		if has gnome-screenshot; then gnome-screenshot -a -f "$out"; return; fi',
-	'		if has spectacle; then spectacle -b -n -r -o "$out"; return; fi',
+	'		if has @{gnome-screenshot}; then @{gnome-screenshot} -a -f "$out"; return; fi',
+	'		if has @{spectacle}; then @{spectacle} -b -n -r -o "$out"; return; fi',
 	'		if ' .. PORTAL_GUARD .. '; then ' .. portal_command(true) .. '; p=$?; [ "$p" -eq 0 ] && return 0;'
 		.. ' [ "$p" -eq ' .. M.EXIT_CANCELLED .. ' ] && return ' .. M.EXIT_CANCELLED .. '; fi',
-	'		if has maim; then',
-	'			m=$(maim -s "$out" 2>&1) && return 0',
+	'		if has @{maim}; then',
+	'			m=$(@{maim} -s "$out" 2>&1) && return 0',
 	'			case "$m" in *ancel*) return ' .. M.EXIT_CANCELLED .. ';; esac',
 	'			return 1',
 	'		fi',
 	'		return ' .. M.EXIT_NO_TOOL,
 	'	fi',
 	'	tried=0',
-	'	if has grim; then tried=1; grim "$out" 2>/dev/null && return 0; fi',
-	'	if has spectacle; then tried=1; spectacle -b -n -m -o "$out" && return 0; fi',
-	'	if has gnome-screenshot; then tried=1; gnome-screenshot -f "$out" && return 0; fi',
+	'	if has @{grim}; then tried=1; @{grim} "$out" 2>/dev/null && return 0; fi',
+	'	if has @{spectacle}; then tried=1; @{spectacle} -b -n -m -o "$out" && return 0; fi',
+	'	if has @{gnome-screenshot}; then tried=1; @{gnome-screenshot} -f "$out" && return 0; fi',
 	'	if ' .. PORTAL_GUARD .. '; then tried=1; ' .. portal_command(false) .. ' && return 0; fi',
-	'	if has maim; then tried=1; maim "$out" && return 0; fi',
+	'	if has @{maim}; then tried=1; @{maim} "$out" && return 0; fi',
 	'	[ "$tried" = 1 ] && return 1',
 	'	return ' .. M.EXIT_NO_TOOL,
 	'}',
@@ -128,11 +129,11 @@ M.SCRIPT = table.concat({
 	-- A complete PNG ends with its IEND chunk and that chunk's fixed CRC.
 	-- ImageMagick 7 (Ubuntu 26.04) exits 0 after a refused write (EFBIG), so
 	-- its status alone would let a truncated resize replace the original.
-	'whole_png() { [ "$(tail -c 8 -- "$1" | od -An -tx1 | tr -d \' \\n\')" = 49454e44ae426082 ]; }',
-	'if has magick; then magick "$out" -resize "${edge}x${edge}>" "$scaled" && whole_png "$scaled" && mv -f -- "$scaled" "$out" && exit 0',
-	'elif has convert; then convert "$out" -resize "${edge}x${edge}>" "$scaled" && whole_png "$scaled" && mv -f -- "$scaled" "$out" && exit 0',
+	'whole_png() { [ "$(@{tail} -c 8 -- "$1" | @{od} -An -tx1 | @{tr} -d \' \\n\')" = 49454e44ae426082 ]; }',
+	'if has @{magick}; then @{magick} "$out" -resize "${edge}x${edge}>" "$scaled" && whole_png "$scaled" && @{mv} -f -- "$scaled" "$out" && exit 0',
+	'elif has @{convert}; then @{convert} "$out" -resize "${edge}x${edge}>" "$scaled" && whole_png "$scaled" && @{mv} -f -- "$scaled" "$out" && exit 0',
 	'fi',
-	'rm -f -- "$scaled" || exit 1',
+	'@{rm} -f -- "$scaled" || exit 1',
 	'echo ' .. M.UNSCALED_MARKER,
 }, "\n")
 
@@ -193,7 +194,7 @@ local function private_dir()
 	-- mktemp prints one protocol newline after the complete literal path.
 	-- exec_line would cut at CR/LF inside a valid Linux directory name.
 	local created, output = ShellRunner.exec_checked(
-		"mktemp -d " .. ShellRunner.quote(base .. "/ergopti-screen.XXXXXXXX"), { output_dir = base })
+		SystemCommands.path("mktemp") .. " -d " .. ShellRunner.quote(base .. "/ergopti-screen.XXXXXXXX"), { output_dir = base })
 	if not created or type(output) ~= "string" then return nil end
 	local path = output:gsub("\n$", "")
 	return path ~= "" and path or nil
@@ -247,7 +248,7 @@ function M.capture(mode, max_edge, on_done)
 		if not called or accepted ~= true then cleanup_owner.registered = false; return false end
 		return true
 	end
-	local called, run, reason, cleanup = pcall(ShellRunner.run_async, "sh", { "-c", M.SCRIPT, "sh", path, tostring(max_edge), mode },
+	local called, run, reason, cleanup = pcall(ShellRunner.run_async, "/bin/sh", { "-c", SystemCommands.fill(M.SCRIPT), "sh", path, tostring(max_edge), mode },
 		{ timeout_ms = mode == "region" and REGION_TIMEOUT_MS or FULL_TIMEOUT_MS }, function(result)
 			local failure = result.error
 			if result.code == 0 and result.ok ~= true and failure == nil then failure = "capture completion was not acknowledged" end

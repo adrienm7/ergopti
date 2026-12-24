@@ -10,6 +10,8 @@
 --- or removed.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 package.loaded["ai.ui.menu.ollama_runtime"] = nil
@@ -46,7 +48,7 @@ local function fixture(world)
 				return true, "settled"
 			end,
 		},
-		install_dir = function() return "/Users/u/Library/Application Support/Ergopti/ollama-native-http" end,
+		install_dir = function() return "/Users/u/Library/Application Support/" .. APP_FOLDER .. "/ollama-native-http" end,
 		spawn = function(executable, args, on_done)
 			world.spawned[#world.spawned + 1] = { executable = executable, args = args }
 			return {
@@ -98,7 +100,7 @@ helpers.describe("macOS managed Ollama uninstall (oll-11)", function()
 		helpers.assert_true(world.retired)
 		helpers.assert_eq(world.spawned[1].executable, "/bin/rm")
 		helpers.assert_eq(world.spawned[1].args,
-			{ "-R", "--", "/Users/u/Library/Application Support/Ergopti/ollama-native-http" })
+			{ "-R", "--", "/Users/u/Library/Application Support/" .. APP_FOLDER .. "/ollama-native-http" })
 		helpers.assert_true(results[1].ok)
 		helpers.assert_eq(notices[1], { body = "ollama.uninstall.done_models", level = "success" })
 	end)

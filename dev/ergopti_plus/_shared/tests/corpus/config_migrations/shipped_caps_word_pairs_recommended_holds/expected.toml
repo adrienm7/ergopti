@@ -1,0 +1,13 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_recommended_holds/expected.toml
+
+[_meta]
+schema_version = 31
+
+[tap_holds]
+enabled = true
+
+[mod_combos.config.left_command_then_caps_lock]
+tap = "caps_word"
+
+[mod_combos.config.right_command_then_caps_lock]
+tap = "caps_word"

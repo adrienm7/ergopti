@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/layouts/run_phys_vm.sh
+# apps/ergoptia/src/linux/tests/hardware/layouts/run_phys_vm.sh
 #
 # Boots a disposable Ubuntu 24.04 cloud VM under QEMU and runs
 # phys_live_guest.sh in it as root, then copies its receipts back.
@@ -23,7 +23,11 @@
 set -euo pipefail
 RECEIPTS="${1:?usage: run_phys_vm.sh <receipts_dir>}"
 IMAGE_URL="${ERGOPTI_PHYS_IMAGE:-https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img}"
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../.." && pwd -P)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+while [ ! -f "${REPO_ROOT}/manifest/paths.json" ]; do
+	[ -n "${REPO_ROOT}" ] || { echo "no manifest/paths.json above ${BASH_SOURCE[0]}" >&2; exit 2; }
+	REPO_ROOT="${REPO_ROOT%/*}"
+done
 WORK="${ERGOPTI_PHYS_VM_DIR:-$(mktemp -d)}"
 SSH_PORT="${ERGOPTI_PHYS_SSH_PORT:-2222}"
 need() {
@@ -83,14 +87,14 @@ fi
 guest 'apt-get update -qq'
 
 # Only what the installer and the scenarios read from a checkout.
-tar -C "${REPO_ROOT}" -czf src.tgz static/ergopti_plus/linux static/ergopti_plus/_shared \
-	static/layouts/registry package.json tools/build/build-linux-native-output.sh tools/control
+tar -C "${REPO_ROOT}" -czf src.tgz apps/ergoptia/src/linux apps/ergoptia/src/_shared \
+	packages/layout/layouts/catalog/common package.json tools/build/build-linux-native-output.sh tools/control
 scp "${SSH_OPTS[@]}" -P "${SSH_PORT}" src.tgz root@127.0.0.1:/root/src.tgz
 guest 'rm -rf /src && mkdir /src && tar -xzf /root/src.tgz -C /src'
 
 set +e
 guest "https_proxy='${GUEST_PROXY}' HTTPS_PROXY='${GUEST_PROXY}' ERGOPTI_PHYS_RECEIPTS=/root/phys-receipts \
-	bash /src/static/ergopti_plus/linux/tests/hardware/layouts/phys_live_guest.sh"
+	bash /src/apps/ergoptia/src/linux/tests/hardware/layouts/phys_live_guest.sh"
 STATUS=$?
 set -e
 scp "${SSH_OPTS[@]}" -P "${SSH_PORT}" -r 'root@127.0.0.1:/root/phys-receipts/*' "${RECEIPTS}/" || true

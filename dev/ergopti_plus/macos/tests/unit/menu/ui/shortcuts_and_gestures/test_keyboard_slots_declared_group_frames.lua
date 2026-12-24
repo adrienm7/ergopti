@@ -116,9 +116,11 @@ helpers.describe("menu_keyboard_slots: complete declared group frame", function(
 					helpers.assert_true(add:find("{1}", 1, true) ~= nil, locale .. " Add caption is a template")
 					helpers.assert_eq(rows[index].items[#rows[index].items].label,
 						(add:gsub("{1}", function() return joined end)), locale .. " Add row names " .. joined)
-					helpers.assert_eq(rows[index].label,
-						(heading:gsub("{1}", function() return group.glyphs .. " " .. joined end)),
-						locale .. " heading names " .. joined)
+					-- « Raccourcis Alt (n) »: the heading then counts its assigned slots.
+					local named = heading:gsub("{1}", function() return group.glyphs .. " " .. joined end)
+					helpers.assert_eq(rows[index].label:sub(1, #named), named, locale .. " heading names " .. joined)
+					helpers.assert_true(rows[index].label:sub(#named + 1):match("^ %(%d+%)$") ~= nil,
+						locale .. " heading counts its shortcuts: " .. rows[index].label)
 					helpers.assert_true(not rows[index].label:find("⎇", 1, true)
 						and not rows[index].label:find("Ctrl+Shift", 1, true), locale .. " heading reads as text")
 				end

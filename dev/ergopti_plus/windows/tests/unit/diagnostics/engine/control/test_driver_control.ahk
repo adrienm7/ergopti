@@ -80,7 +80,7 @@ Test("driver-control: a pending record is claimed, completed or timed out exactl
 
 _TDC_Folder() {
 	Spec := _TDC_Spec()
-	AssertEqual("C:\Users\u\AppData\Local\Ergopti\control", DriverControl_Folder(Spec, "C:\Users\u\AppData\Local\"))
+	AssertEqual("C:\Users\u\AppData\Local\" . AppDirsFolderName() . "\control", DriverControl_Folder(Spec, "C:\Users\u\AppData\Local\"))
 	AssertThrows(() => DriverControl_Folder(Spec, ""), "an unset base refuses the control")
 }
 Test("driver-control: the control folder follows the declared Windows base", _TDC_Folder)
@@ -146,6 +146,22 @@ _TDC_SessionPublishes() {
 	}
 }
 Test("driver-control: a session publishes its token for an active endpoint", _TDC_SessionPublishes)
+
+; The boot publishes this file while the driver serves the keys: a flush held its thread
+; for up to 0.6 s, and Windows let the key through beside the driver's own.
+_TDC_PublishesWithoutAFlush() {
+	_TDC_World(Body)
+	Body(World) {
+		Phases := []
+		AssertTrue(World.Session.FlushFn = DriverControl_LeaveUnflushed, "a session leaves its bytes to Windows")
+		World.Session.FlushFn := (Handle, Phase, *) => (Phases.Push(Phase), DriverControl_LeaveUnflushed(Handle, Phase))
+		World.Session.Start()
+		AssertEqual(2, Phases.Length, "both flushes of a publication go through the session's own")
+		AssertEqual("stage", Phases[1])
+		AssertTrue(FileExist(World.Folder . "\session.json") != "", "and the publication is accepted")
+	}
+}
+Test("driver-control: publishing holds no key for the disk (driver-control-flush)", _TDC_PublishesWithoutAFlush)
 
 _TDC_AuthenticatedRequest() {
 	_TDC_World(Body)

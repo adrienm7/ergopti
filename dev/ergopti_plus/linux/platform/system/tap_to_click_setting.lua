@@ -38,6 +38,7 @@ local Shell = require("core.process.adapters.shell_runner")
 local DisplayServer = require("core.ui.engine.display_server")
 local TapDetector = require("gestures.engine.tap_detector")
 local json = require("core.text.engine.json")
+local SystemCommands = require("core.process.engine.system_commands")
 
 -- Seconds each tool call may take (see FEATURES 1).
 local TOOL_TIMEOUT_S = 1
@@ -65,7 +66,7 @@ end
 --- @param cmd string
 --- @return string|nil output, string|nil reason
 local function query(cmd)
-	local ok, output, err = Shell.exec_checked("timeout " .. TOOL_TIMEOUT_S .. " " .. cmd .. " 2>/dev/null")
+	local ok, output, err = Shell.exec_checked(SystemCommands.path("timeout") .. " " .. TOOL_TIMEOUT_S .. " " .. cmd .. " 2>/dev/null")
 	if not ok then return nil, cmd .. " failed: " .. tostring(err) end
 	return output, nil
 end
@@ -111,7 +112,7 @@ function M.parse_xinput(text, path)
 			if enabled then block.enabled = enabled end
 		end
 	end
-	if not block or block.node ~= path then return unknown("xinput lists no device on " .. path) end
+	if not block or block.node ~= path then return unknown(SystemCommands.path("xinput") .. " lists no device on " .. path) end
 	if not block.tapping then
 		-- A synaptics or evdev Xorg driver: libinput does not tap that pad.
 		return unknown("the X driver of " .. path .. " is not libinput")
@@ -220,23 +221,24 @@ function M.read(device)
 	local kind = DisplayServer.kind()
 	if kind == DisplayServer.X11 then
 		if not Shell.has_command("xinput", true) then return unknown("xinput is not installed") end
-		local text, err = query("sh -c " .. Shell.quote(
-			"for id in $(xinput list --id-only); do xinput list-props \"$id\"; done"))
+		local xinput = SystemCommands.path("xinput")
+		local text, err = query("/bin/sh -c " .. Shell.quote(
+			"for id in $(" .. xinput .. " list --id-only); do " .. xinput .. " list-props \"$id\"; done"))
 		if not text then return unknown(err) end
 		return M.parse_xinput(text, device.path)
 	end
 	if kind ~= DisplayServer.WAYLAND then return unknown("no display server is known") end
 	if env("HYPRLAND_INSTANCE_SIGNATURE") or DisplayServer.desktop_is("hyprland") then
 		if not Shell.has_command("hyprctl", true) then return unknown("hyprctl is not installed") end
-		local tap, err = query("hyprctl -j getoption input:touchpad:tap-to-click")
+		local tap, err = query(SystemCommands.path("hyprctl") .. " -j getoption input:touchpad:tap-to-click")
 		if not tap then return unknown(err) end
-		local map, map_err = query("hyprctl -j getoption input:touchpad:tap_button_map")
+		local map, map_err = query(SystemCommands.path("hyprctl") .. " -j getoption input:touchpad:tap_button_map")
 		if not map then return unknown(map_err) end
 		return M.parse_hyprland(tap, map)
 	end
 	if env("SWAYSOCK") or DisplayServer.desktop_is("sway") then
 		if not Shell.has_command("swaymsg", true) then return unknown("swaymsg is not installed") end
-		local text, err = query("swaymsg -t get_inputs -r")
+		local text, err = query(SystemCommands.path("swaymsg") .. " -t get_inputs -r")
 		if not text then return unknown(err) end
 		return M.parse_sway(text, device.name)
 	end
@@ -253,16 +255,16 @@ function M.read(device)
 	end
 	if DisplayServer.desktop_is("gnome") then
 		if not Shell.has_command("gsettings", true) then return unknown("gsettings is not installed") end
-		local keys, err = query("gsettings list-keys " .. GNOME_SCHEMA)
+		local keys, err = query(SystemCommands.path("gsettings") .. " list-keys " .. GNOME_SCHEMA)
 		if not keys then return unknown(err) end
-		local tap = query("gsettings get " .. GNOME_SCHEMA .. " tap-to-click")
+		local tap = query(SystemCommands.path("gsettings") .. " get " .. GNOME_SCHEMA .. " tap-to-click")
 		-- A GNOME older than 40 has no tap-button-map key and leaves libinput's map.
 		local map = nil
 		if (("\n" .. keys .. "\n"):find("\ntap%-button%-map%s*\n")) then
-			map = query("gsettings get " .. GNOME_SCHEMA .. " tap-button-map")
+			map = query(SystemCommands.path("gsettings") .. " get " .. GNOME_SCHEMA .. " tap-button-map")
 			if not map then return unknown("gsettings did not report tap-button-map") end
 		end
-		local send = query("gsettings get " .. GNOME_SCHEMA .. " send-events")
+		local send = query(SystemCommands.path("gsettings") .. " get " .. GNOME_SCHEMA .. " send-events")
 		return M.parse_gnome(tap, map, send)
 	end
 	return unknown("this Wayland compositor exposes no tap setting")

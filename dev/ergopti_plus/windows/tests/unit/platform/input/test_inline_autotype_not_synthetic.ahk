@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/platform/input/test_inline_autotype_not_synthetic.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/platform/input/test_inline_autotype_not_synthetic.ahk
 
 ; ==============================================================================
 ; MODULE: Inline Auto-type Synthetic-Tag Regression Test

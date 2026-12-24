@@ -15,33 +15,13 @@ local Timings = require("core.timing.engine.timings")
 local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
 local AtspiFocus = require("platform.focus.atspi_focus")
+local AtspiCaret = require("platform.focus.atspi_caret")
+local Frames = require("platform.focus.atspi.frames")
 local Logger = require("core.logger.engine.shim")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local LOG = "platform.focus.atspi_focus_watch"
 local MAX_FOCUS_OUTPUT_BYTES = require("ai.engine.policy.process_limits").defaults().max_output_bytes
 local MAX_FRAMES = 128
-
--- The command that turns the session's accessibility switch back off. The
--- worker turns it on when it finds it off ("enabled_now"); every application
--- then publishes its accessibility tree for the rest of the session, which
--- costs memory and CPU for nothing once Ergopti has stopped.
-local A11Y_RESTORE_ARGS = { "call", "--session", "--timeout", "2", "--dest", "org.a11y.Bus",
-	"--object-path", "/org/a11y/bus", "--method", "org.freedesktop.DBus.Properties.Set",
-	"org.a11y.Status", "IsEnabled", "<false>" }
-
---- Turns the session's accessibility switch back off through gdbus.
---- @return boolean restored
---- @return string|nil reason Why it could not be restored.
-local function restore_accessibility_switch()
-	local ShellRunner = require("core.process.adapters.shell_runner")
-	if not ShellRunner.has_command("gdbus", true) then return false, "gdbus is not installed" end
-	local words = { "gdbus" }
-	for _, argument in ipairs(A11Y_RESTORE_ARGS) do words[#words + 1] = ShellRunner.quote(argument) end
-	if ShellRunner.run(table.concat(words, " ") .. " >/dev/null 2>&1") ~= true then
-		return false, "the accessibility bus refused the change"
-	end
-	return true
-end
 
 --- Allocates only daemon-owned FIFO endpoints with close-on-exec descriptors.
 --- @return table transport
@@ -55,6 +35,10 @@ local function native_transport()
 		long write(int fd, const void *buffer, unsigned long count);
 		int close(int fd);
 	]])
+	-- evdev_reader declares the same structure; whichever loads second is refused.
+	pcall(ffi.cdef, "struct pollfd { int fd; short events; short revents; };")
+	ffi.cdef("int poll(struct pollfd *fds, unsigned long nfds, int timeout);")
+	local awaited = ffi.new("struct pollfd[1]")
 	local directory = assert(uv.fs_mkdtemp("/tmp/ergopti-focus-XXXXXX"))
 	local transport = { directory = directory, events_path = directory .. "/events", control_path = directory .. "/control" }
 	local events_fd, control_fd = nil, nil
@@ -112,6 +96,11 @@ local function native_transport()
 		if code == 4 then return "" end -- EINTR retries within the pump's work bound.
 		return nil, "read failed"
 	end
+	--- Sleeps until the worker writes, or for `longest_ms`.
+	function transport.wait(longest_ms)
+		awaited[0].fd, awaited[0].events = events_fd or -1, 1 -- POLLIN; a negative descriptor only times out.
+		ffi.C.poll(awaited, 1, longest_ms)
+	end
 	function transport.request(request, selection)
 		if control_fd == nil then return false end
 		local encoded = (selection == true and "S" or "R") .. tostring(request) .. "\n"
@@ -127,29 +116,28 @@ local function native_transport()
 	return transport
 end
 
---- Creates one independently owned native focus watcher.
---- Test transports model native ownership without requiring LuaJIT or libatspi.
---- @param options table|nil { now_ms?, create_transport?, start_process?, restore_accessibility? }
+--- Creates one independently owned native focus watcher. Test transports model native ownership without requiring LuaJIT or libatspi.
+--- @param options table|nil { now_ms?, create_transport?, start_process?, restore_accessibility?,
+---   on_session_left? = fn(), called when the session locks or sleeps }
 --- @return table watcher
 function M.new(options)
 	options = options or {}
 	local now_ms = options.now_ms or Monotonic.now_ms
+	local on_session_left = options.on_session_left or function() end
 	local create_transport = options.create_transport or native_transport
 	local start_process = options.start_process or OwnedProcess.start
-	local restore_accessibility = options.restore_accessibility or restore_accessibility_switch
+	local restore_accessibility = options.restore_accessibility or require("platform.focus.atspi_switch").restore
 	local lease_ms = Timings.ms("privacy", "atspi_probe_timeout_ms")
 	local barrier_ms = Timings.ms("privacy", "focus_barrier_timeout_ms")
-	local pause = options.pause or function()
-		require("luv").sleep(Timings.ms("privacy", "focus_pump_sleep_ms"))
-	end
 	local watcher = {}
 	local transport, operation, callback = nil, nil, nil
+	--- Waits for the worker's next message: an expansion waits here before its
+	--- erase and again before its text, so the answer itself ends the wait.
+	local pause = options.pause or function(longest_ms) transport.wait(longest_ms) end
 	local active, ready, failed = false, false, false
 	local receipt, last_at, sequence, request = nil, nil, 0, 0
 	local pending, received = "", false
 	local answered_request, answered_at = -1, nil
-	-- When the latest request was sent, so poll() renews one left unanswered.
-	local requested_at = nil
 	-- The kind of the answer to answered_request: "snapshot", "unknown" or
 	-- "absent" (the focused window is on no application of the bus).
 	local answered_kind = nil
@@ -163,6 +151,10 @@ function M.new(options)
 	-- on ("enabled") only because this one turned it on.
 	local switched_on = false
 	local cleanup_ok = true
+	-- Whether a caret frame arrived since take_caret_move() last answered.
+	local caret_moved = false
+	-- The field of the last receipt, which the published caret belongs to.
+	local caret_field = nil
 
 	local function publish(snapshot)
 		local changed = (receipt == nil) ~= (snapshot == nil)
@@ -170,7 +162,22 @@ function M.new(options)
 				and (receipt.bus ~= snapshot.bus or receipt.path ~= snapshot.path or receipt.role ~= snapshot.role))
 		receipt = snapshot
 		AtspiFocus._publish_resident_snapshot(snapshot)
+		-- The caret goes with its field, not with one receipt: a refresh withdraws
+		-- the receipt and then confirms the same field, whose worker has no caret
+		-- move to report again. AtspiCaret.cached() answers for the live receipt only.
+		if snapshot and (caret_field == nil or caret_field.bus ~= snapshot.bus or caret_field.path ~= snapshot.path) then
+			AtspiCaret.publish(nil)
+			caret_field, caret_moved = { bus = snapshot.bus, path = snapshot.path }, false
+		end
 		if callback and changed then callback(snapshot) end
+	end
+	--- Passes the active window's new title on with the live receipt it belongs
+	--- to. A title of another field than the receipt's means the focus moved: the
+	--- receipt is withdrawn, as for any focus change.
+	local function publish_title(message)
+		if not receipt then return end
+		if message.bus ~= receipt.bus or message.path ~= receipt.path then publish(nil); return end
+		if callback then callback({ role = receipt.role, bus = receipt.bus, path = receipt.path }, message.title) end
 	end
 	local function cleanup()
 		if operation and not operation:is_settled() then return false end
@@ -201,7 +208,8 @@ function M.new(options)
 	end
 
 	--- Registers the single privacy owner before starting the native listener.
-	--- @param listener function Receives a detached native receipt or nil.
+	--- @param listener function Receives a detached native receipt or nil; with a
+	---   second argument, the receipt is unchanged and its window took that title.
 	function watcher.on_change(listener)
 		assert(callback == nil and not active and type(listener) == "function", "focus watcher listener already initialized")
 		callback = listener
@@ -214,8 +222,10 @@ function M.new(options)
 		active, ready, failed = true, false, false
 		operation = nil
 		receipt, last_at, sequence, request, pending, received = nil, nil, 0, 0, "", false
-		answered_request, answered_at, answered_kind, requested_at = -1, nil, nil, nil
+		answered_request, answered_at, answered_kind = -1, nil, nil
 		answered_selected = nil
+		-- A new worker reads the caret itself: none of an earlier one is kept.
+		caret_field, caret_moved = nil, false
 		watcher.started_at = now_ms()
 		local ok, owned = pcall(create_transport)
 		if not ok or type(owned) ~= "table" then fail("transport unavailable"); return false end
@@ -245,19 +255,9 @@ function M.new(options)
 			or type(message.request) ~= "number" or message.request % 1 ~= 0 or message.request < 0
 			or message.request > request then return false end
 		if last_at and message.at_ms < last_at then return false end
-		local kind, candidate = message.kind, nil
-		if kind == "snapshot" then
-			if not ready or type(message.role) ~= "number" or message.role < 0 or message.role % 1 ~= 0
-				or type(message.active_scope) ~= "boolean" then return false end
-			if message.selected ~= nil and (type(message.selected) ~= "number" or message.selected < 0
-				or message.selected % 1 ~= 0) then return false end
-			if message.active_scope == true and type(message.bus) == "string" and message.bus:match("^:%d+%.%d+$")
-				and type(message.path) == "string" and message.path:match("^/[%w_/]+$") then
-				candidate = { role = message.role, bus = message.bus, path = message.path }
-			end
-		elseif kind ~= "ready" and kind ~= "heartbeat" and kind ~= "unknown" and kind ~= "absent" then return false end
-		if kind == "ready" and message.accessibility ~= nil and message.accessibility ~= "enabled"
-			and message.accessibility ~= "enabled_now" and message.accessibility ~= "unavailable" then return false end
+		local kind = message.kind
+		local valid, candidate = Frames.admit(message, ready)
+		if not valid then return false end
 		sequence, last_at = message.sequence, message.at_ms
 		if kind == "ready" then
 			-- Both ends are open now. Unlink the private names before admitting
@@ -265,6 +265,7 @@ function M.new(options)
 			if transport.cleanup() ~= true then return false end
 			ready = true
 			accessibility = message.accessibility
+			if message.session_signals == false then Logger.warn(LOG, "logind's lock and sleep signals are not available.") end
 			if accessibility == "enabled_now" then
 				switched_on = true
 				Logger.info(LOG, "Accessibility (AT-SPI) was off in this session: switched on, so applications report their focused field.")
@@ -272,6 +273,7 @@ function M.new(options)
 				Logger.warn(LOG, "The session's accessibility switch (org.a11y.Status) could not be read; applications that report fields only while it is on stay unchecked.")
 			end
 		end
+		if kind == "session_left" then on_session_left(); return true end -- However late it is read.
 		if now - message.at_ms > lease_ms then
 			-- A busy daemon can accumulate honest old frames while its resident
 			-- remains healthy. Retire their authority, retaining the exact owner
@@ -279,6 +281,15 @@ function M.new(options)
 			publish(nil)
 			return true
 		end
+		if kind == "caret" then
+			-- Kept with the field it belongs to; a caret without a live focus
+			-- receipt has no field to belong to.
+			AtspiCaret.publish(receipt and { x = message.x, y = message.y, w = message.w,
+				h = message.h, bus = receipt.bus, path = receipt.path } or nil)
+			caret_moved = receipt ~= nil
+			return true
+		end
+		if kind == "title" then publish_title(message); return true end
 		if kind == "ready" or message.request ~= request or kind == "heartbeat" then return true end
 		answered_request, answered_at, answered_kind = request, message.at_ms, kind
 		answered_selected = kind == "snapshot" and message.selected or nil
@@ -329,12 +340,23 @@ function M.new(options)
 		return ready and not failed and fresh
 	end
 
+	--- Whether the focused field's caret moved since the last call. Frames only
+	--- set this flag: they are drained on the keystroke path too (barrier), where
+	--- no window may be moved. The event loop asks here once its keys are
+	--- pumped, and however many moves were drained make one tooltip move.
+	--- @return boolean moved
+	function watcher.take_caret_move()
+		local moved = caret_moved
+		caret_moved = false
+		return moved
+	end
+
 	--- Invalidates locally before requesting a fresh resident traversal.
 	--- @return boolean requested
 	function watcher.invalidate()
 		publish(nil)
 		if not active or failed or not transport then return false end
-		request, requested_at = request + 1, now_ms()
+		request = request + 1
 		if not transport.request(request) then fail("refresh request refused"); return false end
 		return true
 	end
@@ -348,7 +370,7 @@ function M.new(options)
 			and budget_ms % 1 == 0 and budget_ms <= lease_ms), "focus barrier budget refused")
 		watcher.pump()
 		if not ready or failed or not transport then return false end
-		request, requested_at = request + 1, now_ms()
+		request = request + 1
 		if not transport.request(request, selection) then fail("admission request refused"); return false end
 		local deadline = now_ms() + (budget_ms or barrier_ms)
 		while true do
@@ -361,20 +383,23 @@ function M.new(options)
 				if answered_at <= deadline and now_ms() - answered_at <= lease_ms then return true end
 				break
 			end
-			if now_ms() > deadline then break end
-			pause()
+			local left_ms = deadline - now_ms()
+			-- A listener told of a changed field may have stopped this watcher.
+			if left_ms < 0 or not transport then break end
+			pause(math.max(1, math.ceil(left_ms)))
 		end
 		publish(nil)
 		return false
 	end
 
-	--- Obtains a causally fresh resident answer before logical input collection.
+	--- Obtains a causally fresh resident answer, off the key path: a physical
+	--- key reads snapshot() and never waits here (decided 2026-11-25).
 	--- Timeout withholds logical collection and never starts a second process.
-	--- An input callback keeps the short default budget, since a physical key
-	--- waits on it. An output boundary may pass a longer one, up to the lease of
-	--- a receipt: the application is then still busy with the keys just sent to
-	--- it, and a refusal there aborts the whole injection.
-	--- @param budget_ms number|nil Answer deadline; nil for the input budget.
+	--- The focus refresh keeps the short default budget, since it runs on the
+	--- loop that reads the keyboard. An output boundary may pass a longer one,
+	--- up to the lease of a receipt: the application is then still busy with
+	--- the keys just sent to it, and a refusal there aborts the whole injection.
+	--- @param budget_ms number|nil Answer deadline; nil for the short default.
 	--- @return table|nil receipt
 	function watcher.barrier(budget_ms)
 		if not await(budget_ms, false) then return nil end
@@ -393,31 +418,6 @@ function M.new(options)
 		return answered_selected
 	end
 
-	--- Answers without waiting, for an input callback once the worker let a
-	--- barrier's budget pass: drains what it sent and returns the receipt of a
-	--- fresh answer to the latest request. With none, one request stays
-	--- outstanding, renewed after a lease, so a later key finds its answer.
-	--- @return table|nil receipt The fresh answer's receipt.
-	--- @return boolean answered Whether the latest request has a fresh answer.
-	function watcher.poll()
-		watcher.pump()
-		if not ready or failed or not transport then return nil, false end
-		if answered_request == request then
-			if answered_at ~= nil and now_ms() - answered_at <= lease_ms then return watcher.snapshot(), true end
-		elseif requested_at ~= nil and now_ms() - requested_at <= lease_ms then
-			return nil, false
-		end
-		request, requested_at = request + 1, now_ms()
-		if not transport.request(request) then fail("admission request refused") end
-		return nil, false
-	end
-
-	--- Whether the latest request has a fresh answer, from RAM only.
-	--- @return boolean answered
-	function watcher.answered()
-		return answered_request == request and answered_at ~= nil and now_ms() - answered_at <= lease_ms
-	end
-
 	--- Returns the last live, exact focused-control receipt without native work.
 	--- @return table|nil receipt
 	function watcher.snapshot()
@@ -426,15 +426,18 @@ function M.new(options)
 	end
 
 	--- Says, from RAM only, what authority the watcher holds over the focus.
+	--- Like snapshot(), it is the worker's last answer while its frames stay
+	--- fresh: a focus event makes the worker send a new one, and a key asks
+	--- for none (decided 2026-11-25).
 	--- @return string "field" (a fresh exact receipt), "absent" (the worker's
-	--- fresh answer to the latest request: the focused window is on no
-	--- application of the bus), "unanswered" (no fresh answer to the latest
-	--- request, or an inconclusive one) or "unavailable" (no running worker).
+	--- last answer to the latest request: the focused window is on no
+	--- application of the bus), "unanswered" (no answer to the latest request,
+	--- or an inconclusive one) or "unavailable" (no running worker).
 	function watcher.authority()
 		if not active or failed or not transport or not ready then return "unavailable" end
 		if watcher.snapshot() then return "field" end
-		if answered_request == request and answered_kind == "absent" and answered_at ~= nil
-			and now_ms() - answered_at <= lease_ms then return "absent" end
+		if answered_request == request and answered_kind == "absent" and last_at ~= nil
+			and now_ms() - last_at <= lease_ms then return "absent" end
 		return "unanswered"
 	end
 

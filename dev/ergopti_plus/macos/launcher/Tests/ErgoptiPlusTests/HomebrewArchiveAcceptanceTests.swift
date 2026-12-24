@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/HomebrewArchiveAcceptanceTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/HomebrewArchiveAcceptanceTests.swift
 //
 // Real Brew ZIP installation and XZ upgrade in a private native write sandbox.
 // Missing native prerequisites fail acceptance; portable controls are separate.
@@ -15,7 +15,7 @@ final class HomebrewArchiveAcceptanceTests: XCTestCase {
 
 	private static var repositoryURL: URL {
 		var url = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { url.deleteLastPathComponent() }
+		for _ in 0..<8 { url.deleteLastPathComponent() }
 		return url
 	}
 

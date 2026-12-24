@@ -17,19 +17,12 @@ from __future__ import annotations
 import json
 import unittest
 
-from support import KEYCODES_PATH, STATIC_DIR, keylayout_to_xkb
+from support import KEYCODES_PATH, SHARED_DIR, keylayout_to_xkb
 from test_registry_conversion import parse_compose
 
-VECTORS_PATH = (
-    STATIC_DIR
-    / "ergopti_plus"
-    / "_shared"
-    / "tests"
-    / "corpus"
-    / "keylayout"
-    / "xkb_conversion_vectors.json"
-)
+VECTORS_PATH = SHARED_DIR / "tests" / "corpus" / "keylayout" / "xkb_conversion_vectors.json"
 CHAINED_LAYOUT_ID = "chained"
+LOOPING_LAYOUT_ID = "looping"
 
 # What macOS types for each sequence of the fixture, by the keysym each key
 # sends on Linux: the circumflex key sends dead_circumflex, the diaeresis key
@@ -112,6 +105,37 @@ class ChainedDeadKeyTests(unittest.TestCase):
 
     def test_a_plain_key_and_a_dead_key_with_one_base_keysym_do_not_collide(self):
         self.assertEqual(self.result.conflicts, [])
+
+
+class LoopingDeadKeyTests(unittest.TestCase):
+    """Dead keys that lead back to one another, and one that types and stays.
+
+    Optimot has both: the converter chained them without end and never wrote a
+    file. The fixture's acute and grave replace each other, 1 after acute raises
+    what follows and stays raised, and a after that enters a state three keys
+    deep.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        vector = next(v for v in load_vectors() if v["layout_id"] == LOOPING_LAYOUT_ID)
+        cls.result = convert_vector(vector)
+        cls.compose = parse_compose(cls.result.compose_text)
+        cls.vector = vector
+
+    def test_a_dead_key_replaces_another_once(self):
+        self.assertEqual(self.compose.get(("dead_acute", "a")), "á")
+        self.assertEqual(self.compose.get(("dead_acute", "dead_grave", "a")), "à")
+        self.assertNotIn(("dead_acute", "dead_grave", "dead_acute", "a"), self.compose)
+
+    def test_a_state_no_short_sequence_enters_keeps_its_shortest_one(self):
+        self.assertEqual(self.compose.get(("dead_acute", "1", "a", "a")), "ᵈ")
+
+    def test_a_mode_types_once_and_is_reported(self):
+        self.assertEqual(self.compose.get(("dead_acute", "1", "1")), "¹")
+        self.assertNotIn(("dead_acute", "1", "1", "1"), self.compose)
+        self.assertEqual(self.result.unheld_states, ["raised"])
+        self.assertEqual(self.vector["unheld_states"], ["raised"])
 
 
 class SharedVectorTests(unittest.TestCase):

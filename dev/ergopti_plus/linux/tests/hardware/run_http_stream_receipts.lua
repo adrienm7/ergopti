@@ -17,6 +17,8 @@ if not ok_luv then
 	io.stderr:write("ENVIRONMENT: native lua-luv for this Lua ABI is required\n")
 	os.exit(2)
 end
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 
 local Http = require("core.network.adapters.http_client")
@@ -78,7 +80,10 @@ server:listen(16, function(err)
 	server:accept(socket)
 	local input, handled = "", false
 	socket:read_start(function(read_error, chunk)
-		if read_error then failures[#failures + 1] = tostring(read_error); close(socket); return end
+		-- A cancelled request ends its curl with bytes still unread: the kernel then resets the
+		-- answered connection, which is the client leaving, not a failure of the exchange.
+		if read_error and handled and tostring(read_error):find("ECONNRESET", 1, true) then close(socket); return end
+		if read_error then failures[#failures + 1] = "server read: " .. tostring(read_error); close(socket); return end
 		if not chunk then close(socket); return end
 		if handled then return end
 		input = input .. chunk
@@ -399,7 +404,10 @@ close(drain_guard)
 uv.run("nowait")
 check(not uv.loop_alive(), "all native process, pipe and server owners settle after cancellation")
 if #failures > 0 then
+	-- os.exit drops buffered output, and with it the assertion that failed.
+	io.stdout:flush()
 	io.stderr:write(string.format("FAIL native HTTP streaming receipts: %d/%d failed\n", #failures, checks))
+	for _, failure in ipairs(failures) do io.stderr:write("  " .. failure .. "\n") end
 	os.exit(1)
 end
 print(string.format("PASS native HTTP streaming receipts: %d checks", checks))

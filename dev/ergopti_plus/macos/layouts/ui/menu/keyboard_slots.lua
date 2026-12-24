@@ -38,6 +38,8 @@ local ShortcutUtils = require("shortcuts.ui.menu.utils")
 local KbShortcuts  = require("shortcuts.engine")
 local InputSourceConflict = require("shortcuts.engine.input_source_conflict")
 local ManifestMenu = require("menu.engine.manifest_menu")
+local SettingEditors = require("keyboard.engine.setting_editors")
+local Labels       = require("menu.engine.labels")
 local ShellRunner  = require("core.process.adapters.shell_runner")
 local dialog       = require("core.ui.engine.dialog_util")
 
@@ -242,7 +244,8 @@ end
 --- @param disabled boolean|nil Whether the rows should render greyed out.
 --- @param fixed_rows table|nil The driver's built-in shortcuts on this modifier,
 ---     drawn first so one submenu holds every shortcut of that modifier.
---- @return table rows
+--- @return table|nil rows
+--- @return integer|nil assigned How many of the group's slots run an action.
 local function build_group_rows(group, ctx, disabled, fixed_rows)
 	local fixed = type(fixed_rows) == "table" and fixed_rows or {}
 	local assigned = {}
@@ -303,10 +306,12 @@ local function build_group_rows(group, ctx, disabled, fixed_rows)
 			action_label = ParameterLabel.for_binding(gestures.get_action_label(slot.action) or slot.action,
 				gestures, KbShortcuts.keyboard_binding_id(slot.id), slot.action)
 		end
+		local function pick() choose_action_for(slot.id, ctx) end
+		SettingEditors.offer({ family = "shortcut", slot = slot.id }, pick)
 		assigned[#assigned + 1] = {
 			label    = LabelValue.compose(i18n.get, KbShortcuts.get_keyboard_slot_label(slot.id), action_label),
 			disabled = disabled or nil,
-			action   = function() choose_action_for(slot.id, ctx) end,
+			action   = pick,
 		}
 	end
 
@@ -325,7 +330,7 @@ local function build_group_rows(group, ctx, disabled, fixed_rows)
 		Logger.error(LOG, "Declared keyboard group frame refused for '%s'.", tostring(group.prefix))
 		return nil
 	end
-	return rows
+	return rows, #assigned
 end
 
 --- The list provider for the manifest's "keyboard_slots" entry.
@@ -340,10 +345,12 @@ function M.provide_rows(ctx, disabled, fixed_by_prefix)
 	local rows = {}
 	for _, group in ipairs(KbShortcuts.get_keyboard_slot_groups()) do
 		local fixed = type(fixed_by_prefix) == "table" and fixed_by_prefix[group.prefix] or nil
-		local items = build_group_rows(group, ctx, disabled, fixed)
+		local items, assigned = build_group_rows(group, ctx, disabled, fixed)
 		if not items then return {} end
 		rows[#rows + 1] = {
-			label    = KbShortcuts.get_keyboard_group_label(group),
+			-- « Raccourcis Ctrl (n) »: how many of its slots run an action, counted
+			-- as « Hotstrings (3 459) » is (maintainer, 2026-12-21).
+			label    = KbShortcuts.get_keyboard_group_label(group) .. " (" .. Labels.fmt_count(assigned) .. ")",
 			disabled = disabled or nil,
 			items    = items,
 		}

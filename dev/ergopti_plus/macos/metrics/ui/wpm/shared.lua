@@ -44,7 +44,8 @@ local _canon = nil
 --- @return table|nil
 function M.canon()
 	if _canon then return _canon end
-	local canon, err = WPMModel.load(Paths.shared("metrics/data/wpm_widget/constants.toml"), TomlCodec.decode)
+	local canon, err = WPMModel.load(Paths.shared("metrics/data/wpm_widget/constants.toml"), TomlCodec.decode,
+		require("core.fs.adapters.file_system").read)
 	if not canon then
 		Logger.error(LOG, "The WPM canon is unusable (%s).", tostring(err))
 		return nil
@@ -53,13 +54,21 @@ function M.canon()
 	return _canon
 end
 
+-- The dictionary's [ledger], read once for both Lua drivers (WPMModel.colour_group).
+local function ledger()
+	return require("metrics.engine.wpm.ledger").get(require("core.fs.adapters.file_system").read, Paths.shared)
+end
+
 --- A hotstring group's colour: its TOML _meta.color plus any user override.
+--- A dictionary source takes its category's colour (WPMModel.colour_group).
 --- @param group string
 --- @return string|nil
 function M.resolve_group_hex(group)
 	local ok, hs_cfg = pcall(require, "hotstrings.engine.catalogue.config")
 	if not ok or not hs_cfg or type(hs_cfg.resolve) ~= "function" then return nil end
-	local resolved = hs_cfg.resolve(group, nil)
+	local owners = ledger()
+	if not owners then return nil end
+	local resolved = hs_cfg.resolve(WPMModel.colour_group(group, owners), nil)
 	return resolved and resolved.color or nil
 end
 
@@ -67,6 +76,12 @@ end
 --- @return string
 function M.unit_label()
 	return require("core.i18n.engine.i18n").get("menu.metrics.wpm_unit")
+end
+
+--- The done button's label on the widget while it is being placed.
+--- @return string
+function M.edit_done_label()
+	return require("core.i18n.engine.i18n").get("menu.metrics.wpm_widget_edit_done")
 end
 
 

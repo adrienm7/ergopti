@@ -25,7 +25,7 @@ _KFPO_EmbeddableOwnerSource(Owner) {
 _KFPO_ChildSource() {
 	global _DriverDir
 	Source := "#Requires AutoHotkey v2.0`n#NoTrayIcon`n#SingleInstance Off`n#Warn All, StdOut`n#Warn VarUnset, Off`n"
-	for Symbol in ["MF_ShouldFilter", "TimerAfter", "WallClockTimestamp", "_KL_DetachBufferSnapshot"] {
+	for Symbol in ["MF_ShouldFilter", "TimerAfter", "WallClockTimestamp", "_KL_DetachBufferSnapshot", "KL_HotstringFamily"] {
 		Owner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(Owner != "", "The child needs the unique actual owner of " . Symbol)
 		Source .= "#Include " . Owner . "`n"
@@ -57,12 +57,9 @@ _KFPO_ChildSource() {
 			"Lifecycle state must use its real declaration: " . Name)
 		Source .= Declaration[0] . "`n"
 	}
-	; KL_AppendLog and the hook sources ask the capture gate (Suspend or the
-	; metrics pause) that the collection module owns.
-	GateOwner := _DriverProductionFileForSymbol("KL_CaptureHeld", _DriverDir)
-	AssertTrue(RegExMatch(FileRead(GateOwner, "UTF-8"), "ms)^class KLCollection \{.*?^\}", &GateClass) > 0,
-		"The child must use the actual capture gate class KLCollection")
-	Source .= GateClass[0] . "`n" . _DriverFuncBody("KL_CaptureHeld") . "`n"
+	; KL_AppendLog and the hook sources ask the capture gate (Suspend) that the
+	; collection module owns.
+	Source .= _DriverFuncBody("KL_CaptureHeld") . "`n"
 	return Source . "#Include " . _DriverDir . "\tests\fixtures\metrics\fire_publication_owner_body.ahk`n"
 }
 
@@ -86,7 +83,7 @@ _KFPO_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KFPO_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

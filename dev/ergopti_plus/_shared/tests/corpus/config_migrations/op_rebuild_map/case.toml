@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/op_rebuild_map/case.toml
+
+[case]
+description = "rebuild_map joins an application identifier written bare (read back as nested tables) into one map key and writes the map as one value; a map without a table below it, and a map holding a member it cannot address, stay as they are."
+drivers = ["ahk", "hs", "linux"]
+outcome = "migrated"
+from_version = 1
+to_version = 2

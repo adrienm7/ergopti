@@ -4,10 +4,6 @@
    the configuration clean-up window does: both are small lists over one
    decision, and should read as the same application. */
 
-:root {
-	color-scheme: light dark;
-}
-
 html,
 body {
 	height: 100%;
@@ -23,25 +19,25 @@ header {
 	display: flex;
 	flex: none;
 	flex-direction: column;
-	gap: 6px;
-	padding: 18px 18px 0;
+	gap: 0.375rem;
+	padding: 1.125rem 1.125rem 0;
 }
 h1 {
 	color: var(--text);
-	font-size: 17px;
-	margin: 0 0 6px;
+	font-size: 1.0625rem;
+	margin: 0 0 0.375rem;
 }
 label {
 	color: var(--muted);
 	font-weight: 600;
 }
-#search {
+.search {
 	background: var(--panel);
-	border: 1px solid var(--border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
 	color: var(--text);
 	font: inherit;
-	padding: 8px 10px;
+	padding: 0.5rem 0.625rem;
 }
 main {
 	display: flex;
@@ -49,12 +45,12 @@ main {
 	flex-direction: column;
 	min-height: 0;
 	overflow: hidden;
-	padding: 12px 18px 0;
+	padding: 0.75rem 1.125rem 0;
 }
-#choices {
+.choices {
 	background: var(--panel);
-	border: 1px solid var(--border);
-	border-radius: 8px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.5rem;
 	flex: 1;
 	list-style: none;
 	margin: 0;
@@ -63,42 +59,53 @@ main {
 	padding: 0;
 	scrollbar-gutter: stable;
 }
-#choices li {
+.choices li {
 	align-items: center;
-	border-bottom: 1px solid var(--border);
+	border-bottom: 0.0625rem solid var(--border);
 	cursor: pointer;
 	display: flex;
-	gap: 8px;
+	gap: 0.5rem;
 	justify-content: space-between;
 	/* 44 px: a row is a target of its own (WCAG 2.5.5). */
-	min-height: 44px;
-	padding: 8px 12px;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
 }
-#choices:focus-visible li.active {
-	outline: 2px solid var(--text);
-	outline-offset: -4px;
+:focus-visible > .active {
+	outline: 0.125rem solid var(--text);
+	outline-offset: -0.25rem;
 }
-#choices li:last-child {
+.choices li:last-child {
 	border-bottom: 0;
 }
-#choices li.active {
+/* A saved layout this system cannot emulate: shown with why, never chosen.
+   Highlighted, its name reads on the accent as the others do. */
+.choices li.disabled {
+	--name-text: var(--muted);
+	cursor: default;
+}
+.choices li.active {
+	--name-text: var(--accent-text);
 	background: var(--accent);
 	color: var(--accent-text);
 }
 .name {
+	color: var(--name-text, inherit);
 	overflow-wrap: anywhere;
+}
+.reason {
+	font-size: 0.75rem;
 }
 .current {
 	flex: none;
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-style: italic;
 }
-#status {
+.picker-status {
 	color: var(--muted);
-	margin: 8px 0 0;
+	margin: 0.5rem 0 0;
 	min-height: 1.2em;
 }
 .buttons button {
-	min-height: 44px;
-	min-width: 44px;
+	min-height: 2.75rem;
+	min-width: 2.75rem;
 }

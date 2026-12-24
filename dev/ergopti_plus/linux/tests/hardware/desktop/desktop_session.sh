@@ -1,4 +1,4 @@
-# static/ergopti_plus/linux/tests/hardware/desktop/desktop_session.sh
+# apps/ergoptia/src/linux/tests/hardware/desktop/desktop_session.sh
 #
 # Sourced by the tests/hardware/desktop/run_*.sh container proofs: an owned Xvfb display
 # with openbox, a private session bus, a private HOME with pinned XDG roots,

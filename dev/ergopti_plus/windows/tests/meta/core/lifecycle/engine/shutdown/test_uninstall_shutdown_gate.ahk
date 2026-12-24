@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/core/lifecycle/engine/shutdown/test_uninstall_shutdown_gate.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/shutdown/test_uninstall_shutdown_gate.ahk
 ;
 ; ==============================================================================
 ; MODULE: Uninstall Shutdown Gate Contract

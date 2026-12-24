@@ -9,7 +9,7 @@
 --- matches on every keypress.
 ---
 --- Implements the matching algorithm defined in:
----   static/ergopti_plus/_shared/core/text/data/domain/HotstringMatcher.spec.js
+---   apps/ergoptia/src/_shared/core/text/data/domain/HotstringMatcher.spec.js
 ---
 --- FEATURES & RATIONALE:
 --- 1. Tail-char bucketing: mappings are indexed by the last codepoint of their
@@ -57,9 +57,11 @@ local Logger = require("core.logger.engine.shim")
 local text_utils = require("core.text.engine.utils_core")
 local TableUtil = require("core.text.engine.table_util")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
+local AppGate = require("hotstrings.engine.matcher.app_gate")
 local Cascade = require("hotstrings.engine.matcher.cascade")
 local InjectionPlan = require("hotstrings.engine.matcher.injection_plan")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local SuffixIndex = require("hotstrings.engine.matcher.suffix_index")
 -- Lua 5.4 only: LuaJIT has no integer subtype, so the guarded use stays inert there.
 local math_type = math.type
 
@@ -125,6 +127,22 @@ local function utf8_codepoints(s)
 	end
 	return cps, #cps
 end
+
+--- Whether utf8_codepoints would return the string itself: the byte count its
+--- first byte announces is the whole string.
+--- @param s string Not empty.
+--- @return boolean
+local function is_single_codepoint(s)
+	local size = #s
+	if size == 1 then return true end
+	if size > 4 then return false end
+	local first = s:byte(1)
+	if first < 0xC0 then return false end
+	return size <= (first < 0xE0 and 2 or first < 0xF0 and 3 or 4)
+end
+
+-- The options of a caller that passes none; read, never written.
+local NO_OPTIONS = {}
 
 -- ===============================================
 -- ===============================================
@@ -245,7 +263,6 @@ end
 --- @return boolean|nil is_noop True when it matched but would replace text with itself.
 function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 	if type(mapping) ~= "table" or type(buf_cps) ~= "table" then return nil end
-	if M.language_blocked(mapping) then return nil end
 	local tlen = mapping.tlen
 	if type(tlen) ~= "number" or type(body_len) ~= "number" or body_len < tlen then return nil end
 
@@ -255,35 +272,30 @@ function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 	local prev_char = body_len > tlen and buf_cps[body_len - tlen] or nil
 
 	local eff, is_noop = M.decide(mapping, mapping.replacement, typed, prev_char, start_is_boundary)
+	if (eff or is_noop) and not AppGate.allows(mapping, buf_cps, body_len - tlen) then return nil end
 	if not eff then return nil, nil, is_noop end
 	return eff, typed
 end
 
--- « Je tape aussi en » (_shared/hotstrings/engine/language_conflicts.lua): the
--- set of languages in force for the application in front, nil while none is
--- typed. Module state, set by the one engine owner (the Linux daemon follows the
--- focus); macOS decides through its own would_fire and never sets it.
-local _blocked_languages = nil
+-- The suffix index of each bucket, built the first time a key asks for it and
+-- gone with its bucket: a catalogue load publishes new buckets and edits none.
+local _suffix_indexes = setmetatable({}, { __mode = "k" })
 
---- Sets the languages in force; nil or an empty set blocks nothing.
---- @param set table|nil language code -> true
-function M.set_blocked_languages(set)
-	_blocked_languages = (type(set) == "table" and next(set) ~= nil) and set or nil
-end
-
---- Whether a mapping's `conflicts` tag meets the languages in force. Every
---- candidate of firing, cascade and preview passes through mapping_fires, so a
---- blocked mapping is absent there and a lower one can still win; an untagged
---- mapping or no typed language answers on the first test.
---- @param mapping table
---- @return boolean
-function M.language_blocked(mapping)
-	local conflicts = mapping.conflicts
-	if conflicts == nil or _blocked_languages == nil then return false end
-	for i = 1, #conflicts do
-		if _blocked_languages[conflicts[i]] then return true end
+--- The mappings of one tail bucket whose trigger can still end at `body_len`, in
+--- the bucket's order. A common last letter holds hundreds of triggers.
+--- @param buf_cps table Array of UTF-8 codepoint strings.
+--- @param buckets table Tail-char buckets.
+--- @param body_len number
+--- @return table|nil mappings
+local function candidates_ending_at(buf_cps, buckets, body_len)
+	local bucket = buckets[text_utils.trig_fold(buf_cps[body_len])]
+	if not bucket then return nil end
+	local index = _suffix_indexes[bucket]
+	if not index then
+		index = SuffixIndex.new(bucket)
+		_suffix_indexes[bucket] = index
 	end
-	return false
+	return SuffixIndex.candidates_before(index, buf_cps, body_len)
 end
 
 --- Finds the best mapping ending at `body_len`, among those selected by
@@ -315,7 +327,7 @@ function M.best_match_at(buf_cps, buckets, body_len, want_auto, start_is_boundar
 	if type(buf_cps) ~= "table" or type(buckets) ~= "table" then return nil end
 	if type(body_len) ~= "number" or body_len < 1 then return nil end
 
-	local bucket = buckets[text_utils.trig_fold(buf_cps[body_len])]
+	local bucket = candidates_ending_at(buf_cps, buckets, body_len)
 	if not bucket then return nil end
 
 	-- The bucket is sorted priority-first, then longest-first, so the first
@@ -347,7 +359,7 @@ end
 --- @param auto_map table The immediate candidate.
 --- @return boolean
 function M.final_end_outranks(buf_cps, buckets, body_len, start_is_boundary, auto_map)
-	local bucket = buckets[text_utils.trig_fold(buf_cps[body_len])]
+	local bucket = candidates_ending_at(buf_cps, buckets, body_len)
 	if not bucket then return false end
 	for _, mapping in ipairs(bucket) do
 		if not mapping.auto_expand and mapping.final_result
@@ -409,9 +421,9 @@ function M.candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)
 
 	for _, mapping in ipairs(bucket) do
 		if limit and #out >= limit then break end
-		-- A language-blocked mapping is not offered at all, not even struck through.
-		if M.language_blocked(mapping) then goto next_candidate end
 		local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
+		-- A mapping blocked in this application is not offered at all, not even struck through.
+		if not eff and not is_noop and AppGate.blocks(mapping) then goto next_candidate end
 		local fires = false
 		if eff and mapping.auto_expand and not winner_found then
 			fires = true
@@ -618,6 +630,10 @@ function M.new()
 	-- known boundary, and every other reset and the rolling-window eviction
 	-- clear it.
 	local _start_is_line_start = false
+	-- How many of the buffer's last codepoints the user typed one by one since the
+	-- last expansion, undo or caret move: the only text the missed-hotstring
+	-- reminder (matcher/reminder.lua) may call hand-typed.
+	local _hand_typed = 0
 
 	local engine = {}
 
@@ -714,7 +730,7 @@ function M.new()
 				-- the field — "ya" must not fire in the middle of "yaourt".
 				auto_expand  = source.auto_expand == true,
 				final_result = source.final_result == true,
-				-- The languages in which a word fires it (M.language_blocked).
+				-- The languages in which a word fires it (matcher/app_gate.lua).
 				conflicts    = source.conflicts,
 				-- Collision priority, already through the cascade by the time it gets
 				-- here (the loader owns the source tier, because only it knows which
@@ -893,6 +909,36 @@ function M.new()
 		return require("metrics.engine.privacy.trigger_roi").known_trigger(_trigger_index, word)
 	end
 
+	--- The live entries, as the missed-hotstring index takes them
+	--- (matcher/opportunity.lua M.build).
+	--- @return table Array of detached records.
+	function engine:opportunity_entries()
+		local entries = {}
+		for _, bucket in pairs(_buckets) do
+			for _, mapping in ipairs(bucket) do
+				entries[#entries + 1] = {
+					trigger = mapping.trigger, output = mapping.replacement, mode = mapping.match_mode,
+					priority = mapping.priority, seq = mapping.seq, conflicts = mapping.conflicts,
+					is_private = mapping.is_private, group = mapping.group, personal_source = mapping.personal_source,
+					opaque = mapping.has_key_tokens or mapping.action ~= nil or mapping.template ~= nil,
+				}
+			end
+		end
+		return entries
+	end
+
+	--- How many of the buffer's last codepoints were typed by hand.
+	--- @return number
+	function engine:hand_typed()
+		return _hand_typed
+	end
+
+	--- Ends the hand-typed run without touching the buffer: the caret moved or
+	--- the text changed in a way the word-reset options leave in the buffer.
+	function engine:forget_hand_typed()
+		_hand_typed = 0
+	end
+
 	--- Returns detached metadata for the last successfully published catalogue.
 	--- @return table Generation and mapping, compiled entry, and bucket counts.
 	function engine:mapping_state()
@@ -925,12 +971,9 @@ function M.new()
 	---   nothing won, which claims its text against the next end character.
 	local function select_match(cps, is_terminator, text_is_claimed)
 		local buf_len = #cps
-		local function best_match(body_len, want_auto)
-			return M.best_match_at(cps, _buckets, body_len, want_auto, _start_is_boundary)
-		end
-
 		-- Path A — auto_expand: fires on the trigger's own last character.
-		local auto_map, auto_len, auto_repl, auto_noop = best_match(buf_len, true)
+		local auto_map, auto_len, auto_repl, auto_noop =
+			M.best_match_at(cps, _buckets, buf_len, true, _start_is_boundary)
 		if auto_map and M.final_end_outranks(cps, _buckets, buf_len, _start_is_boundary, auto_map) then
 			auto_map, auto_len, auto_repl, auto_noop = nil, nil, nil, false
 		end
@@ -961,7 +1004,8 @@ function M.new()
 					nbsp_stripped = true
 				end
 			end
-			end_map, end_len, end_repl, end_noop = best_match(body_len, false)
+			end_map, end_len, end_repl, end_noop =
+				M.best_match_at(cps, _buckets, body_len, false, _start_is_boundary)
 			if not end_map then nbsp_stripped = false end
 		end
 
@@ -1136,16 +1180,26 @@ function M.new()
 	---                    Nil when no trigger matched.
 	function engine:on_char(ch, opts)
 		if type(ch) ~= "string" or ch == "" then return nil end
-		local options            = type(opts) == "table" and opts or {}
+		local options            = type(opts) == "table" and opts or NO_OPTIONS
 		local terminator_consumed = options.terminator_consumed == true
 		local typed_at_ms         = tonumber(options.typed_at_ms) or false
 
 		-- Append every codepoint of ch to the rolling buffer.
-		local cps, _ = utf8_codepoints(ch)
-		for _, cp in ipairs(cps) do
-			_buf_cps[#_buf_cps + 1] = cp
+		-- One character is the ordinary key: it is appended as it is, without the
+		-- array a longer text is split into.
+		local appended = 1
+		if is_single_codepoint(ch) then
+			_buf_cps[#_buf_cps + 1] = ch
 			_buf_times[#_buf_times + 1] = typed_at_ms
+		else
+			local cps
+			cps, appended = utf8_codepoints(ch)
+			for index = 1, appended do
+				_buf_cps[#_buf_cps + 1] = cps[index]
+				_buf_times[#_buf_times + 1] = typed_at_ms
+			end
 		end
+		_hand_typed = math.min(_hand_typed + appended, BUFFER_MAX_CHARS)
 		-- Enforce the rolling window.
 		while #_buf_cps > BUFFER_MAX_CHARS do
 			table.remove(_buf_cps, 1)
@@ -1268,6 +1322,7 @@ function M.new()
 	function engine:reset(at_boundary, at_line_start)
 		_buf_cps = {}
 		_buf_times = {}
+		_hand_typed = 0
 		-- A plain reset happens at a boundary — focus change, Escape, a
 		-- final_result expansion — so what follows genuinely starts a word.
 		_start_is_boundary = at_boundary ~= false
@@ -1304,6 +1359,7 @@ function M.new()
 	--- (keymap) apply the same rules.
 	function engine:backspace()
 		_final_noop_pending = false
+		_hand_typed = math.max(0, _hand_typed - 1)
 		if #_buf_cps == 0 then
 			if _start_is_line_start and _start_is_boundary then return end
 			_start_is_boundary = false
@@ -1328,6 +1384,7 @@ function M.new()
 	--- @param result table The table returned by on_char.
 	function engine:apply_expansion(result)
 		if type(result) ~= "table" then return end
+		_hand_typed = 0
 		local replacement_time = _buf_times[#_buf_times] or false
 		local consumed = tonumber(result.backspace_count) or 0
 		for _ = 1, consumed do
@@ -1375,6 +1432,7 @@ function M.new()
 		end
 		_buf_cps = {}
 		_buf_times = {}
+		_hand_typed = 0
 		for _, cp in ipairs((utf8_codepoints(text))) do
 			_buf_cps[#_buf_cps + 1] = cp
 			_buf_times[#_buf_times + 1] = typed_at_ms
@@ -1397,6 +1455,11 @@ function M.new()
 	--- @return string The concatenated codepoints currently in the buffer.
 	function engine:current_buffer()
 		return table.concat(_buf_cps)
+	end
+
+	--- @return number The codepoints currently in the buffer.
+	function engine:buffer_length()
+		return #_buf_cps
 	end
 
 	--- Returns this exact input owner's rolling-buffer start boundary.

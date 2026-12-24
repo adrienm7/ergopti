@@ -12,11 +12,11 @@ final class OwnedRuntimeInstallOwner {
 	}
 	// Fixed native product identity, rather than selectable paths or application defaults.
 	private static let products = [
-		Product(path: "ErgoptiPlus-Remap-Core.app", identifier: Identifiers.SigningIds.remapCore, executableRelative: "Contents/MacOS/ErgoptiPlus-Remap-Core"),
-		Product(path: "ErgoptiPlus-Remap-Console.app", identifier: Identifiers.SigningIds.remapConsole, executableRelative: "Contents/MacOS/ErgoptiPlus-Remap-Console"),
-		Product(path: "bin/ergoptiplus_remap_cli", identifier: Identifiers.SigningIds.remapCli, executableRelative: nil)
+		Product(path: "Ergoptia-Remap-Core.app", identifier: Identifiers.SigningIds.remapCore, executableRelative: "Contents/MacOS/Ergoptia-Remap-Core"),
+		Product(path: "Ergoptia-Remap-Console.app", identifier: Identifiers.SigningIds.remapConsole, executableRelative: "Contents/MacOS/Ergoptia-Remap-Console"),
+		Product(path: "bin/ergoptia_remap_cli", identifier: Identifiers.SigningIds.remapCli, executableRelative: nil)
 	]
-	private static let parent = URL(fileURLWithPath: "/Library/Application Support/ErgoptiPlus", isDirectory: true)
+	private static let parent = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private let lock = NSLock()
 	private let publisher: OwnedRuntimePublisherIdentity
 	private let principal: SecCode, leaf: Data, payload: URL, source: OwnedRuntimeInstallTree
@@ -88,7 +88,7 @@ final class OwnedRuntimeInstallOwner {
 		let names = Set(try FileManager.default.contentsOfDirectory(atPath: contents.path))
 		let required: Set<String> = ["Info.plist", "MacOS", "Resources", "_CodeSignature"]
 		guard names == required || names == required.union(["PkgInfo"]),
-			try FileManager.default.contentsOfDirectory(atPath: contents.appendingPathComponent("MacOS").path) == ["ErgoptiPlus-Runtime-Installer"],
+			try FileManager.default.contentsOfDirectory(atPath: contents.appendingPathComponent("MacOS").path) == ["Ergoptia-Runtime-Installer"],
 			try FileManager.default.contentsOfDirectory(atPath: contents.appendingPathComponent("Resources").path) == ["OwnedRuntime"] else {
 			throw OwnedRuntimeInstallFailure.traced(.signature)
 		}
@@ -101,16 +101,16 @@ final class OwnedRuntimeInstallOwner {
 			SecRequirementCreateWithString(expression as CFString, [], &requirement) == errSecSuccess, let requirement,
 			SecStaticCodeCheckValidity(code, strict, requirement) == errSecSuccess,
 			leafOf(code, identifier: identifier) == leaf,
-			universalExecutable(try Data(contentsOf: contents.appendingPathComponent("MacOS/ErgoptiPlus-Runtime-Installer"))) else {
+			universalExecutable(try Data(contentsOf: contents.appendingPathComponent("MacOS/Ergoptia-Runtime-Installer"))) else {
 			throw OwnedRuntimeInstallFailure.traced(.signature)
 		}
 		try validateSignedProductsForBuild(at: contents.appendingPathComponent("Resources/OwnedRuntime", isDirectory: true), leaf: leaf)
 	}
 	private static func validateProducts(at directory: URL, leaf: Data) throws {
-		guard Set(try FileManager.default.contentsOfDirectory(atPath: directory.path)) == Set(["ErgoptiPlus-Remap-Core.app", "ErgoptiPlus-Remap-Console.app", "bin"]) else {
+		guard Set(try FileManager.default.contentsOfDirectory(atPath: directory.path)) == Set(["Ergoptia-Remap-Core.app", "Ergoptia-Remap-Console.app", "bin"]) else {
 			throw OwnedRuntimeInstallFailure.traced(.signature)
 		}
-		guard try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("bin").path) == ["ergoptiplus_remap_cli"] else {
+		guard try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("bin").path) == ["ergoptia_remap_cli"] else {
 			throw OwnedRuntimeInstallFailure.traced(.signature)
 		}
 		for product in products {

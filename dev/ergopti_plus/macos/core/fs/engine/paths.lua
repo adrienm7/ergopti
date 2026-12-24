@@ -97,7 +97,7 @@ function M.find_from_configdir(relative_target, max_steps, required_mode)
 	-- Script-relative fallback: walk up from core/fs/engine/paths.lua's directory.
 	-- This handles setups where hs.configdir = ~/.hammerspoon (a symlink to
 	-- the macos/ sub-tree) and therefore does not reach the repo root that
-	-- holds ergopti_plus/_shared/.
+	-- holds the app folder's _shared/.
 	if _script_dir ~= "" then
 		Logger.debug(LOG, "find_from_configdir('%s'): retrying from script dir '%s'.", relative_target, _script_dir)
 		result = M.find_upward(_script_dir, relative_target, max_steps, required_mode)
@@ -126,9 +126,9 @@ local _shared_root = nil
 --- Returns the absolute path of the _shared/ tree (memoised). Resolution walks up
 --- from hs.configdir and from this module's own directory looking for the bare
 --- ``_shared`` directory name — deliberately NOT the full
---- ``static/ergopti_plus/_shared`` path — so it resolves identically across a dev
+--- ``apps/ergoptia/src/_shared`` path — so it resolves identically across a dev
 --- checkout, the packaged .app (which now mirrors the repo layout under
---- ``Contents/Resources/static/ergopti_plus/_shared``), and ~/.hammerspoon symlink
+--- ``Contents/Resources/apps/ergoptia/src/_shared``), and ~/.hammerspoon symlink
 --- setups where hs.configdir is the macos/ subtree. Returns nil only when the
 --- shared tree is genuinely unreachable.
 --- @return string|nil

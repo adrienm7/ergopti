@@ -185,6 +185,8 @@ _MI_StageQuit() => 0
 ; The keyboard core runs in this child: its status row stages nothing.
 _MI_StageKeyboardCoreStatus() => 0
 _MI_StageErgoptiStudio() => 0
+_MI_StageTypingTrainer() => 0
+_MI_StageKeyboardMap() => 0
 _MI_StageDebug() => 0
 _MI_StageMetrics() => TrayMenuStage_Add("metrics", Menu())
 ; A root build publishes the IA child deferred, built at its first open; this
@@ -283,7 +285,18 @@ _LMCC_FullRootReusesTheCallerChild() {
 	Task := 0, Quiesced := true
 	try {
 		Script := Directory "\caller_child.ahk", Receipt := Directory "\results.tap"
-		AssertTrue(FSWriteCreateDurable(Script, _LMCC_Script(A_ScriptDir "\test_framework.ahk", Receipt)))
+		Body := _LMCC_Script(A_ScriptDir "\test_framework.ahk", Receipt)
+		; Every top-level builder the real root names needs its stub here: an
+		; unstubbed one leaves an unset name that stops the child before it reports.
+		; Read off the real table this process loaded, not off its source.
+		Stubs := 0
+		for _, Builder in _MI_TopLevelBuilders() {
+			AssertTrue(RegExMatch(Body, "m)^\Q" . Builder.Name . "\E\(") > 0,
+				"the isolated child must stub the top-level builder " . Builder.Name)
+			Stubs += 1
+		}
+		AssertTrue(Stubs > 0, "the real top-level builder table must name its stage builders")
+		AssertTrue(FSWriteCreateDurable(Script, Body))
 		Task := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut", Script], Completed, , , 65536)
 		Quiesced := false
 		AssertTrue(Task.start())

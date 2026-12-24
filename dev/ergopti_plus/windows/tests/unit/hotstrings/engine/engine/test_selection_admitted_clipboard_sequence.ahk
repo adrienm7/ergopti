@@ -239,7 +239,7 @@ _SCAS_Ready(Mode, State, Ports) {
 		State["extra_timers"].Push(RecoveryTimer)
 		SetTimer(RecoveryTimer, -1)
 		Started := A_TickCount
-		while CBClipboardOwner.restore_debt && A_TickCount - Started < 2000
+		while CBClipboardOwner.restore_debt && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertFalse(CBClipboardOwner.restore_debt, "the real central retry timer must settle")
 	}
@@ -311,6 +311,18 @@ for _SCAS_Boundary in ["sequence", "read", "post-sequence"]
 		Test("selection sequence: " . _SCAS_Action . " during " . _SCAS_Boundary . " admission (selection-admitted-sequence)",
 			_SCAS_WithFixture.Bind(_SCAS_ReentrantRead.Bind(_SCAS_Boundary, _SCAS_Action)))
 
+; Runs a step that leaves a restore debt, and keeps the debt for the case to read.
+; The driver retries it by itself CB_RESTORE_RETRY_MS later: on a busy machine that
+; retry ran first, and the case found its debt already settled.
+_SCAS_HeldDebt(Step) {
+	PreviousCritical := Critical("On")
+	try {
+		Result := Step.Call()
+		SetTimer(CB_RetryRestoreDebt, 0)
+		return Result
+	} finally Critical(PreviousCritical)
+}
+
 _SCAS_ReadFailure(Action, State, Ports) {
 	global _SelectionCaptureJob
 	Job := State["job"]
@@ -321,8 +333,9 @@ _SCAS_ReadFailure(Action, State, Ports) {
 		State["read_action"] := _SCAS_RecoverSequence.Bind(State, 0)
 	else if Action != "none"
 		State["read_action"] := _SCAS_Reenter.Bind(State, Ports, Action)
-	Completed := _SelectionCaptureReadReady(Job, _SCAS_Read.Bind(State), Ports["sequence"],
+	Ready := () => _SelectionCaptureReadReady(Job, _SCAS_Read.Bind(State), Ports["sequence"],
 		Ports["restore"], (J) => Map("foreground", 101, "control", J["control"], "physical_generation", J["physical_generation"]))
+	Completed := Action == "unavailable" ? _SCAS_HeldDebt(Ready) : Ready.Call()
 	AssertEqual(1, State["reads"], "the failing getter must actually run")
 	AssertEqual(0, State["delivered"].Length, "a failed getter never delivers partial or foreign text")
 	AssertEqual(43, Job["owned_sequence"], "error cleanup retains the sequence admitted before the getter")
@@ -369,7 +382,7 @@ _SCAS_CancelFromNativeTimer(State, Ports) {
 	State["extra_timers"].Push(Timer)
 	SetTimer(Timer, -1)
 	Started := A_TickCount
-	while !State["timer_ran"] && !IsObject(State["timer_error"]) && A_TickCount - Started < 2000
+	while !State["timer_ran"] && !IsObject(State["timer_error"]) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(10)
 	if IsObject(State["timer_error"])
 		throw State["timer_error"]
@@ -421,7 +434,11 @@ _SCEO_Case(Mode, State, Ports) {
 	Reason := Mode == "cancelled" ? "cancelled" : "timeout"
 	Context := (J) => Map("foreground", 101, "control", Mode == "focus-changed" ? 202 : 201,
 		"physical_generation", J["physical_generation"])
-	_SelectionCaptureFinish(Job, "", false, Reason, Ports["restore"], Ports["sequence"], Context)
+	Finish := () => _SelectionCaptureFinish(Job, "", false, Reason, Ports["restore"], Ports["sequence"], Context)
+	if Mode == "restore-refusal"
+		_SCAS_HeldDebt(Finish)
+	else
+		Finish.Call()
 	Expected := Mode == "owned" || Mode == "foreign" || Mode == "successor" ? 1 : 0
 	AssertEqual(Expected, State["empty_calls"], "Only a context-current settled timeout owns its one empty continuation")
 	AssertEqual(0, State["delivered"].Length, "An empty timeout never calls the successful-selection continuation")
@@ -451,6 +468,34 @@ _SCEO_Case(Mode, State, Ports) {
 for _SCEO_Mode in ["owned", "foreign", "restore-refusal", "cancelled", "focus-changed", "paused", "cancel-during-restore", "successor"]
 	Test("selection private empty continuation: " . _SCEO_Mode . " (selection-on-empty-owner)",
 		_SCAS_WithFixture.Bind(_SCEO_Case.Bind(_SCEO_Mode)))
+
+; A caller that only asks whether anything is selected waits less than the driver's
+; own bound, and its unanswered copy settles on time through the real poll.
+_SCEO_ShorterWait(State, Ports) {
+	global _SelectionCaptureJob, GET_SELECTION_TIMEOUT_SEC
+	SavedClipboard := ClipboardAll()
+	try {
+		A_Clipboard := ""
+		Foreground := WinExist("A")
+		Ports["foreground"] := () => Foreground
+		for Wait in [0, 40] {
+			_SCAS_Finish(State, Ports, "shorter-wait setup")
+			Ports["timeout_ms"] := Wait
+			Job := _SCAS_Begin(State, Ports)
+			State["job"] := Job
+			Job["started"] := A_TickCount
+			_SelectionCapturePoll(Job)
+			AssertTrue(_SelectionCaptureJob == Job, "an answer is waited for")
+			Job["started"] := A_TickCount - 60
+			_SelectionCapturePoll(Job)
+			AssertEqual(Wait == 0, _SelectionCaptureJob == Job, "after 60 ms, with a wait of " . Wait)
+		}
+		AssertEqual("timeout", Job["end_reason"])
+		AssertTrue(GET_SELECTION_TIMEOUT_SEC * 1000 > 60)
+	} finally A_Clipboard := SavedClipboard
+}
+Test("selection private empty continuation: a caller may wait less (selection-on-empty-owner)",
+	_SCAS_WithFixture.Bind(_SCEO_ShorterWait))
 
 _SCEO_InvalidOption(State, Ports) {
 	global _SelectionCaptureJob, _SelectionCaptureNextId

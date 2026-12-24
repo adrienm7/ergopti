@@ -97,6 +97,7 @@ _FTI_Inventory() {
 		"_UIA_SelectionPollTimer",      "500",   ; cross-process COM round-trip
 		"WPMWidget_Tick",               "200",   ; only armed while the WPM widget is visible; timings [ui] wpm_widget_update_ms, the macOS rate
 		"BoundFn",                      "?",     ; generic scheduler adapter, period is the caller's
+		"LoggerTimerFn",                "?",     ; the logger's one native arming line, period is the caller's: every _LoggerArmTimer call is a site of its own
 		"_SuspendStateWatchdog",        "500",   ; lifecycle transitions and one-shot boot restore
 		"SimulateActivity",             "?",     ; randomised interval, awake mode only
 		"_RawTouchpadWatchdog",         "300",     ; only armed while a swipe shortcut waits for its touch to end; timings [gestures] incremental_handoff_ms (300), no OS call
@@ -210,7 +211,7 @@ _FTI_ResolvePeriod(Src, Expr) {
 	return ""
 }
 
-; Every repeating SetTimer or TimerSetCallback site in the driver.
+; Every repeating SetTimer, TimerSetCallback or _LoggerArmTimer site in the driver.
 ; One-shots (a negative period) and cancels (period 0) are excluded: neither can
 ; become a background poller.
 ; @returns {Array} { Callback, Period } — Period is "" when unresolved.
@@ -222,8 +223,10 @@ _FTI_RepeatingSites() {
 	Sites := []
 	; Production arms most timers through the TimerSetCallback adapter, which
 	; keeps SetTimer's period semantics; a scan of SetTimer alone would let a
-	; poller moved behind the adapter leave the inventory unseen.
-	for Needle in ["SetTimer(", "TimerSetCallback("] {
+	; poller moved behind the adapter leave the inventory unseen. The logger loads
+	; before that adapter and arms its flusher and its one-shot read retry through
+	; its own _LoggerArmTimer, which keeps the same semantics.
+	for Needle in ["SetTimer(", "TimerSetCallback(", "_LoggerArmTimer("] {
 		Pos := 1
 		while (Pos := InStr(Src, Needle, true, Pos)) {
 			OpenPos := Pos + StrLen(Needle) - 1

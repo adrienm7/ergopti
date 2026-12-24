@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/settings/test_registry.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/settings/test_registry.ahk
 
 ; ==============================================================================
 ; MODULE: Windows Registry Abstraction Tests

@@ -66,8 +66,8 @@ _HCH_Run(Callback) {
 }
 
 _HCH_Body(Callback) {
-	global HSE_CascadeMaxArrows, _AHK_SendInput, _SendHook, _HotstringRegistrar, _HCH_Screen, _HCH_Bursts
-	SavedInput := _AHK_SendInput
+	global HSE_CascadeMaxArrows, _AHK_SendBatch, _SendHook, _HotstringRegistrar, _HCH_Screen, _HCH_Bursts
+	SavedInput := _AHK_SendBatch
 	SavedHook := _SendHook
 	SavedRegistrar := _HotstringRegistrar
 	SavedLevel := A_SendLevel
@@ -76,7 +76,7 @@ _HCH_Body(Callback) {
 	_HCH_Bursts := 0
 	_SendHook := 0
 	_HotstringRegistrar := 0
-	_AHK_SendInput := _HCH_SendInput
+	_AHK_SendBatch := _HCH_SendInput
 	; One arrow is a single expansion: this contract is that no output re-enters
 	; the watcher; the in-engine cascade is pinned by test_cascade.ahk.
 	HSE_CascadeMaxArrows := 1
@@ -87,7 +87,7 @@ _HCH_Body(Callback) {
 		Callback.Call()
 	finally {
 		SendLevel(SavedLevel)
-		_AHK_SendInput := SavedInput
+		_AHK_SendBatch := SavedInput
 		_SendHook := SavedHook
 		_HotstringRegistrar := SavedRegistrar
 		HSE_CascadeMaxArrows := SavedArrows
@@ -258,7 +258,7 @@ _HCH_RealSpaceTapLike() {
 	} finally Critical(PreviousCritical)
 }
 
-_HCH_RealSettle(Edit, Timeout := 6000) {
+_HCH_RealSettle(Edit, Timeout := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	global _HCH_SettleMs
 	Started := A_TickCount
 	Last := Edit.Value
@@ -282,8 +282,8 @@ _HCH_RealSettle(Edit, Timeout := 6000) {
 ; @param Tap {String} Text typed after a Space tap-hold completion, "" for none.
 ; @return {Map} doc, buffer, then the document and buffer after one Backspace.
 _HCH_RealSession(Primitive, Typed, Gap, Tap := "") {
-	global _PrefixInputHook, _SendHook, _HotstringRegistrar, _AHK_SendInput
-	SavedInput := _AHK_SendInput
+	global _PrefixInputHook, _SendHook, _HotstringRegistrar, _AHK_SendBatch
+	SavedInput := _AHK_SendBatch
 	SavedHook := _SendHook
 	SavedRegistrar := _HotstringRegistrar
 	Window := Gui("+AlwaysOnTop", "Ergopti hotstring chaining test")
@@ -292,7 +292,7 @@ _HCH_RealSession(Primitive, Typed, Gap, Tap := "") {
 	try {
 		Window.Show("w460 h130")
 		WinActivate("ahk_id " . Window.Hwnd)
-		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , 3),
+		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000),
 			"the owned window must take the foreground before keys are injected")
 		Edit.Focus()
 		for Key in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
@@ -300,9 +300,9 @@ _HCH_RealSession(Primitive, Typed, Gap, Tap := "") {
 		_SendHook := 0
 		_HotstringRegistrar := 0
 		if (Primitive == "SendInput")
-			_AHK_SendInput := (Keys) => SendInput(Keys)
+			_AHK_SendBatch := (Keys) => SendInput(Keys)
 		else
-			_AHK_SendInput := (Keys) => SendEvent(Keys)
+			_AHK_SendBatch := (Keys) => SendEvent(Keys)
 		HSE_RegistryClear()
 		HSE_HardReset()
 		HSE_FeedReset(true)
@@ -336,7 +336,7 @@ _HCH_RealSession(Primitive, Typed, Gap, Tap := "") {
 			_PrefixInputHook := 0
 		}
 	} finally {
-		_AHK_SendInput := SavedInput
+		_AHK_SendBatch := SavedInput
 		_SendHook := SavedHook
 		_HotstringRegistrar := SavedRegistrar
 		HSE_RegistryClear()

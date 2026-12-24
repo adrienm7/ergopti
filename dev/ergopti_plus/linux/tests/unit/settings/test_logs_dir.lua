@@ -3,19 +3,19 @@
 --- ==============================================================================
 --- MODULE: Logs Folder Resolution (Linux)
 --- DESCRIPTION:
---- The daemon's logs folder is ${XDG_STATE_HOME:-~/.local/state}/ergopti/logs,
+--- The daemon's logs folder is ${XDG_STATE_HOME:-~/.local/state}/<app folder>/logs,
 --- or the LogsDirPath override kept in bootstrap storage. The sink's
 --- log_dir(), main_log_path(), errors_log_path() and crash_reports_dir() are
 --- the one resolver every consumer asks: the tray, the gesture actions, the
 --- health check and the crash reporter.
 ---
 --- ROOT CAUSES ENCODED (logs-dir-resolver):
---- 1. The folder was $XDG_DATA_HOME/ergopti/logs: logs are state in the XDG
+--- 1. The folder was $XDG_DATA_HOME/<app folder>/logs: logs are state in the XDG
 ---    layout, and the folder had a different name on every driver.
 --- 2. It could not be moved; the override now can, and a folder the user
 ---    merely picked gets an application subfolder so the retention purge never
 ---    deletes in the user's own folder.
---- 3. Crash dumps went to ~/.local/share/ergopti/crashes, away from the log
+--- 3. Crash dumps went to ~/.local/share/<app folder>/crashes, away from the log
 ---    that explains them.
 --- 4. The resolver read the saved override while the sink kept writing the
 ---    folder it was installed with: after a save in the paths editor, which
@@ -70,14 +70,15 @@ helpers.describe("logs folder resolution (logs-dir-resolver)", function()
 		with_paths({ XDG_STATE_HOME = "/state" }, {}, function(paths, _, values)
 			for _, root in ipairs({ "/", "///" }) do
 				helpers.assert_true(paths.set_logs_dir(root))
-				helpers.assert_eq(values["paths.logs_dir"], "/ergopti")
-				helpers.assert_eq(paths.get_logs_dir(), "/ergopti")
+				local app = "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+				helpers.assert_eq(values["paths.logs_dir"], app)
+				helpers.assert_eq(paths.get_logs_dir(), app)
 			end
 		end)
 	end)
 	helpers.it("linux-logs-dir-nul: refuses a NUL override when reading and saving", function()
 		with_paths({ XDG_STATE_HOME = "/state" }, { ["paths.logs_dir"] = "/tmp\0/other" }, function(paths, _, values)
-			helpers.assert_eq(paths.get_logs_dir(), "/state/ergopti/logs")
+			helpers.assert_eq(paths.get_logs_dir(), "/state/" .. FOLDER .. "/logs")
 			local saved = paths.set_logs_dir("/tmp\0/new")
 			helpers.assert_eq(saved, false)
 			helpers.assert_eq(values["paths.logs_dir"], "/tmp\0/other", "refusal must not replace the stored value")
@@ -85,10 +86,10 @@ helpers.describe("logs folder resolution (logs-dir-resolver)", function()
 	end)
 	-- Pins the exact spelling on purpose: the maintainer chose one lowercase
 	-- `ergopti` folder under each XDG base (2026-11-03).
-	helpers.it("defaults to $XDG_STATE_HOME/ergopti/logs", function()
+	helpers.it("defaults to $XDG_STATE_HOME/<app folder>/logs", function()
 		with_paths({ XDG_STATE_HOME = "/state", HOME = "/home/u" }, {}, function(ConfigPaths, Sink)
-			helpers.assert_eq(ConfigPaths.default_logs_dir(), "/state/ergopti/logs")
-			helpers.assert_eq(Sink.log_dir(), "/state/ergopti/logs")
+			helpers.assert_eq(ConfigPaths.default_logs_dir(), "/state/" .. FOLDER .. "/logs")
+			helpers.assert_eq(Sink.log_dir(), "/state/" .. FOLDER .. "/logs")
 		end)
 	end)
 

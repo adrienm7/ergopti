@@ -20,7 +20,7 @@ local M = {}
 
 -- A test file run on its own, without tests/run.lua, still loads these helpers
 -- first: isolating here keeps its logs and config away from the account's own
--- ~/Library/Logs/Ergopti. Idempotent, the runner already isolated.
+-- ~/Library/Logs/<app folder>. Idempotent, the runner already isolated.
 require("tests.lua.core.runner_home").isolate()
 
 --- English formats of the keys a caption with several getters (caption_getters) reads.
@@ -31,11 +31,21 @@ require("tests.lua.core.runner_home").isolate()
 --- their key followed by the modifiers they are filled with.
 M.I18N_PLACEHOLDER_FORMATS = {
 	["menu.llm.server_port_label"] = "%s server port: %s",
+	["menu.tapholds.key_dance_tap"] = "Tap ×%s → %s",
+	["menu.tapholds.key_dance_hold"] = "Tap ×%s then hold → %s",
 	["menu.shortcuts.alt_add"] = "menu.shortcuts.alt_add {1}",
 	["menu.shortcuts.ctrl_add"] = "menu.shortcuts.ctrl_add {1}",
 	["menu.shortcuts.ctrl_shift_add"] = "menu.shortcuts.ctrl_shift_add {1}",
 	["menu.shortcuts.cmd_add"] = "menu.shortcuts.cmd_add {1}",
 	["menu.shortcuts.cmd_shift_add"] = "menu.shortcuts.cmd_shift_add {1}",
+	-- A group counted in its title (caption_count_policy) refuses an untranslated
+	-- title, so the Shortcuts groups that count their entries carry their English.
+	["menu.shortcuts.key_combinations"] = "Key combinations",
+	["menu.shortcuts.script_shortcuts"] = "Script management shortcuts",
+	["menu.shortcuts.personal"] = "Personal shortcuts",
+	["menu.shortcuts.wrap_symbols"] = "Wrapping symbols",
+	["menu.keep_awake.title"] = "☕ Keep awake",
+	["menu.caps_word.title"] = "Caps Word",
 }
 
 --- The shared timing registry, built from the real file on first use. A fixture that virtualises
@@ -208,7 +218,8 @@ end
 local CASE_TWIN_KEY = "dialog.config_save.case_twin"
 setmetatable(M.I18N_PLACEHOLDER_FORMATS, { __index = function(formats, key)
 	if key ~= CASE_TWIN_KEY then return nil end
-	local english = require("core.text.engine.json").decode(SourceFile.read(M.shared("core/i18n/data/locales/en.json")))
+	local english = require("core.i18n.engine.product_names").fill_catalogue(
+		require("core.text.engine.json").decode(SourceFile.read(M.shared("core/i18n/data/locales/en.json"))))
 	rawset(formats, key, assert(english[key], "the case-twin notice is localized"))
 	return formats[key]
 end })
@@ -514,6 +525,9 @@ function M.load_with_stubs(module_name, hs_overrides)
 	loaded["keyboard.adapters.one_shot_shift"] = nil
 	-- The console owner captures the native API and must follow the current stub.
 	loaded["diagnostics.ui.console_window"] = nil
+	-- The header pill's centring owner keeps one started session and its
+	-- measured widths: a fresh menu fixture must not inherit a previous one.
+	loaded["menu.ui.builder.badge_measure"] = nil
 	-- The Accessibility adapter remembers which application left a read
 	-- unanswered and captures hs: each test starts with no cooldown.
 	loaded["onboarding.adapters.accessibility_permission"] = nil
@@ -602,8 +616,8 @@ function M.load_with_stubs(module_name, hs_overrides)
 		shared_root     = function() return M.shared() end,
 		shared_llm_path = function(name) return M.shared("ai/data/" .. name) end,
 		find_from_configdir = function(relative_target)
-			-- relative_target is usually "static/ergopti_plus/_shared/core/i18n/data/locales"
-			-- M.driver_root() is .../static/ergopti_plus/macos/
+			-- relative_target is usually "{i18n}/data/locales"
+			-- M.driver_root() is .../apps/ergoptia/src/macos/
 			-- We want to return .../relative_target
 			return M.driver_root() .. "../../" .. relative_target
 		end,

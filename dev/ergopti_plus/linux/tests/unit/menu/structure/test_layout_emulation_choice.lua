@@ -26,7 +26,7 @@ local function read_all(path)
 	return text
 end
 
-local INDEX = Json.decode(read_all(Paths.shared("../../layouts/registry/index.json")))
+local INDEX = Json.decode(read_all(Paths.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/index.json")))
 
 --- The running emulation, reading the same config.toml the menu writes.
 --- @return table emulation
@@ -39,7 +39,7 @@ local function started_emulation()
 		source = function(id)
 			for _, entry in ipairs(INDEX.layouts) do
 				if entry.id == id then
-					return { id = id, text = read_all(Paths.shared("../../layouts/registry/" .. entry.file)),
+					return { id = id, text = read_all(Paths.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/" .. entry.file)),
 						convention = entry.keycode_convention, composer = false }
 				end
 			end
@@ -79,7 +79,7 @@ end
 --- @return table row
 local function choice_row(Emulation, opened)
 	return EmulationRows.choice_rows({
-		t = function(key) return key end,
+		t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" },
 		settings = Preferences.settings(),
 		status = Emulation.status(),
 		snapshot = { index = INDEX },
@@ -143,7 +143,7 @@ helpers.describe("layout to emulate: one choice, None turns it off (layout-emula
 			else
 				-- Not among the quick choices: « Others… » offers it.
 				local offered = false
-				for _, entry in ipairs(EmulationRows.picker_choices({ t = function(key) return key end,
+				for _, entry in ipairs(EmulationRows.picker_choices({ t = function(key) return key end, saved = { list = function() return {} end, choose = function() return false end, composer_id = "composed" },
 					settings = Preferences.settings(), snapshot = { index = INDEX },
 					fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared) })) do
 					offered = offered or entry.id == choice

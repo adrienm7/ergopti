@@ -58,6 +58,7 @@ local NoReplaceMove = require("core.fs.engine.no_replace_move")
 local Version   = require("updater.engine.version_core")
 local Parser    = require("updater.engine.release_parser")
 local CheckResult = require("updater.engine.check_result")
+local HostSystem = require("updater.engine.host_system")
 local RateLimit = require("updater.engine.rate_limit")
 local Channels  = require("updater.engine.channels")
 local Schedule  = require("updater.engine.schedule")
@@ -312,6 +313,7 @@ local _started_at      = nil       -- wall clock of the schedule start or of the
 local _armed_at        = nil       -- wall clock when the schedule timer was last armed
 local _armed_for       = nil       -- its delay in seconds
 local _is_paused       = nil       -- pause predicate injected by init()
+local _on_checked      = nil       -- "a background check ended" callback injected by init()
 local _on_available    = nil       -- "a new release was found" callback injected by init()
 local _check_interval  = DEFAULT_INTERVAL_SEC
 local _channel         = nil       -- registry channel id; resolved at the end of this file
@@ -580,6 +582,14 @@ function M.release_api_url()
 	return CHECK_RELEASES_URL
 end
 
+--- The document that lists every host the application contacts.
+--- @return string url As the installed version shipped it.
+function M.network_document_url()
+	local RepositoryUrl = require("updater.engine.repository_url")
+	return RepositoryUrl.document_url(GH_OWNER, GH_REPO, require("updater.engine.version").identity(),
+		RepositoryUrl.NETWORK_DOCUMENT)
+end
+
 --- Returns the public releases page URL shown to the user.
 function M.releases_page_url()
 	return "https://" .. Identifiers.hosts.github .. "/" .. GH_OWNER .. "/" .. GH_REPO .. "/releases"
@@ -601,6 +611,9 @@ local function _build_fetch_request(channel, page)
 		max_body_bytes = MAX_RELEASE_BODY_BYTES,
 		follow_redirects = true,
 		https_only = true,
+		-- A missing network or a failing GitHub is not the app's error: the
+		-- transport logs it at INFO and the check logs its classified phase
+		failure_log_level = "info",
 	}
 	-- curl cannot create an ETag cache parent. Use conditional requests only
 	-- when the standard cache directory already exists; never shell out to make
@@ -789,6 +802,8 @@ local function _fetch_releases(channel, callback)
 				end
 				finish(nil, status, limited or result and result.error or "empty HTTP result", "no_connection",
 					{ rate_limited = limited ~= nil,
+						-- GitHub answered but is failing: the service is unavailable, the app is fine
+						server_unavailable = status >= 500 and status <= 599,
 						receipt = result and type(result.failure_receipt) == "table" and result.failure_receipt or nil })
 				return
 			else
@@ -959,6 +974,12 @@ local function _release_carries_linux(chunk)
 end
 
 M._release_carries_linux = _release_carries_linux
+M.webkit_version = HostSystem.version
+
+--- Why this system cannot run a release, from the minimum its notes state.
+--- @param chunk string Raw release object JSON.
+--- @return table|nil refusal updater.engine.minimum_system refusal(), or nil.
+function M.system_refusal(chunk) return HostSystem.refusal(chunk, M.webkit_version()) end
 
 --- Logs, at info level, the newer releases of a channel a check passed over
 --- because they carry no Linux artifact.
@@ -974,9 +995,9 @@ end
 --- Returns the JSON object of a channel's latest release in the release list,
 --- chosen by the registry's tag rule and semver order (GitHub lists by publish
 --- date, so a later stable must not hide a higher dev build or the reverse).
---- An API list offers the newest release that carries a Linux artifact
---- (CHANNELS.pick_latest_with); a feed list names tags only, so it keeps the
---- channel's newest tag, announced and never installed.
+--- An API list offers the newest release that carries a Linux artifact; a feed
+--- list names tags only, so it keeps the channel's newest tag, announced and never
+--- installed. Neither offers a release this system cannot run.
 --- @param body string Raw releases array JSON.
 --- @param channel string Registry channel id.
 --- @param check_only boolean|nil The list comes from the public Atom feed.
@@ -986,16 +1007,12 @@ local function _select_channel_release(body, channel, check_only)
 	local chunks = Parser.split_releases_array(body)
 	local tags = {}
 	for index, chunk in ipairs(chunks) do tags[index] = Parser.parse_tag(chunk) end
-	if check_only == true then
-		local best = CHANNELS.pick_latest(tags, channel)
-		return best and chunks[best] or nil
-	end
-	local best, skipped = CHANNELS.pick_latest_with(tags, channel, function(index)
-		return _release_carries_linux(chunks[index])
-	end)
-	local skipped_tags = {}
-	for position, index in ipairs(skipped) do skipped_tags[position] = tags[index] end
-	log_skipped_releases(skipped_tags, channel)
+	local best, withheld = CheckResult.select(chunks, tags, {
+		registry = CHANNELS, channel = channel, current = M.current_version(), installed = M.installed_channel(),
+		carries = check_only ~= true and _release_carries_linux or nil, system_refusal = M.system_refusal,
+		on_skipped = function(names) log_skipped_releases(names, channel) end,
+	})
+	if withheld then Logger.info(LOG, "%s", CheckResult.withheld_line(withheld)) end
 	return best and chunks[best] or nil
 end
 
@@ -1302,8 +1319,8 @@ local _network_contract = nil
 --- The evidence a failed check names (updater.check_result failure_key): the
 --- API's exhausted rate limit, and the managed-network cause the shared
 --- contract classifies from the fetch's native receipt. No receipt, no cause.
---- @param evidence table|nil { rate_limited = boolean, receipt = table|nil }
---- @return table|nil { rate_limited, report }
+--- @param evidence table|nil { rate_limited = boolean, server_unavailable = boolean, receipt = table|nil }
+--- @return table|nil { rate_limited, server_unavailable, report }
 function M._check_evidence(evidence)
 	if type(evidence) ~= "table" then return nil end
 	local report = nil
@@ -1318,7 +1335,8 @@ function M._check_evidence(evidence)
 		if classified then report = value
 		else Logger.error(LOG, "The check's failure receipt could not be classified: %s.", tostring(value)) end
 	end
-	return { rate_limited = evidence.rate_limited == true, report = report }
+	return { rate_limited = evidence.rate_limited == true,
+		server_unavailable = evidence.server_unavailable == true, report = report }
 end
 
 --- Checks the GitHub API for a newer release without blocking the event loop.
@@ -1349,14 +1367,27 @@ function M.check_for_updates(channel, callback)
 	local function publish_failure(status, fetch_error, reason, evidence)
 		_cached_release = known
 		_state = known and "available" or "idle"
-		Logger.warn(LOG, "Check failed (HTTP %d): %s.", status or 0,
-			tostring(fetch_error or "empty body"))
 		-- A failure the fetch did not classify is not claimed as a network one
 		if reason == nil then
 			Logger.error(LOG, "The release fetch failed without a reason; the check reports it as unexpected.")
 		end
-		publish_check(callback, known ~= nil, known, fetch_error or "empty body",
-			CheckResult.failure(base, reason or "unexpected", fetch_error or "empty body", M._check_evidence(evidence)))
+		local result = CheckResult.failure(base, reason or "unexpected", fetch_error or "empty body",
+			M._check_evidence(evidence))
+		-- When the background checks last succeeded: an unreadable record was
+		-- logged by its reader and leaves the answer without it.
+		local record = M._load_check_state()
+		if record then
+			CheckResult.with_health(result, Schedule.check_health(record, M._now(), M.get_check_interval(), TIMING))
+		end
+		-- An offline PC is no fault: INFO keeps the errors file for real ones
+		if result.state == "offline" then
+			Logger.info(LOG, "Check failed: offline, GitHub unreachable (HTTP %d): %s.", status or 0,
+				tostring(fetch_error or "empty body"))
+		else
+			Logger.warn(LOG, "Check failed (%s, HTTP %d): %s.", result.state, status or 0,
+				tostring(fetch_error or "empty body"))
+		end
+		publish_check(callback, known ~= nil, known, fetch_error or "empty body", result)
 	end
 	--- Publishes a list: the API's, or the public feed's when check_only.
 	local function publish_list(body, check_only)
@@ -1367,7 +1398,7 @@ function M.check_for_updates(channel, callback)
 		local result = CheckResult.classify(body, {
 			registry = CHANNELS, channel = channel, check_only = check_only,
 			current = base.current, installed = M.installed_channel(),
-			carries = _release_carries_linux,
+			carries = _release_carries_linux, system_refusal = M.system_refusal,
 		})
 		if available then
 			-- A source checkout is offered the channel's latest release too.
@@ -1461,6 +1492,10 @@ local function _complete_background_check(ok, available, release, generation)
 	_save_check_state(state)
 	Logger.info(LOG, "Background check recorded: %s (consecutive failures: %d).",
 		ok and "success" or "failure", state.failures)
+	if type(_on_checked) == "function" then
+		local ok_checked, checked_err = pcall(_on_checked)
+		if not ok_checked then Logger.error(LOG, "The end of a background check could not be shown: %s.", tostring(checked_err)) end
+	end
 	-- A failed check still hands back the release already known; as on
 	-- Windows, only a successful check announces one (UPL-001).
 	if not ok or not available or not release then return end
@@ -2488,6 +2523,15 @@ function M._test_set_verified_archive(path)
 	_state = "available"
 end
 
+--- Returns a copy of the automatic checks' record, for the About row that says
+--- when they last ran; nil when it cannot be read.
+--- @return table|nil record { last_check_at, last_success_at, failures }
+function M.check_record()
+	local state = _load_check_state()
+	if not state then return nil end
+	return { last_check_at = state.last_check_at, last_success_at = state.last_success_at, failures = state.failures }
+end
+
 --- Returns a user-facing label for the check row of the Updates submenu.
 --- The row always runs a check, so a found release never renames it: the
 --- separate "Download and install <tag>" row names and installs that release.
@@ -2524,6 +2568,7 @@ function M.init(opts)
 	end
 	_is_paused = opts.is_paused
 	_on_available = opts.on_available
+	_on_checked = opts.on_checked
 
 	_config_path = opts.config_path or require("settings.engine.paths").config("config.toml")
 	_load_persisted()

@@ -13,10 +13,10 @@
 --- 1. Never blocks the runloop that feeds the keyboard tap: every process is an
 ---    owned asynchronous child of actions_aux_owner, under the parent that
 ---    dispatched the action, so PAUSE of that parent stops it.
---- 2. The command is run by /bin/sh -l -c: a login shell's environment
----    (/etc/profile, which runs path_helper, and ~/.profile), not the bare
----    environment the driver inherited from launchd. A PATH set only in
----    ~/.zprofile or ~/.zshrc is not read; the README says so.
+--- 2. The command is run by /bin/sh -c, never a login or interactive shell:
+---    a profile would load the user's aliases and PATH, which must never
+---    change what the driver runs (maintainer decision of 2026-12-20). The
+---    README tells users to name programs by their absolute paths.
 --- 3. The command text is user configuration: it never reaches the log, the
 ---    native task log (run_private) or an AppleScript source. The Terminal
 ---    window receives it as an osascript argument of a fixed run handler.
@@ -70,16 +70,18 @@ M.TERMINAL_SCRIPT = {
 	"end run",
 }
 
---- The argument vector of a hidden command: a login /bin/sh running it.
+--- The argument vector of a hidden command: a plain /bin/sh running it. Never a
+--- login shell, which would read the user's profile and its aliases.
 --- @param command string The user's command line.
 --- @return table args
 function M.shell_args(command)
-	return { "-l", "-c", command }
+	return { "-c", command }
 end
 
 --- The osascript argument vector that runs a command in a new Terminal window.
---- Terminal types the line into the user's interactive shell, which starts the
---- same login /bin/sh as a hidden run; the window stays open afterwards.
+--- Terminal types the line into the user's interactive shell: the window is the
+--- user's own terminal, where their shell is what they asked for; it stays
+--- open afterwards.
 --- @param command string The user's command line.
 --- @return table args
 function M.terminal_args(command)
@@ -88,7 +90,7 @@ function M.terminal_args(command)
 		args[#args + 1] = "-e"
 		args[#args + 1] = line
 	end
-	args[#args + 1] = M.SHELL_BIN .. " -l -c " .. text_utils.shell_quote(command)
+	args[#args + 1] = M.SHELL_BIN .. " -c " .. text_utils.shell_quote(command)
 	return args
 end
 
@@ -173,7 +175,7 @@ local function finish_hidden(result, fields, max_typed)
 	if result.overflow then return Parameter.report_output_overflow(Logger, LOG, M.notify, M.MAX_OUTPUT_BYTES) end
 	if result.code ~= 0 then
 		Logger.error(LOG, "The command of a run_command binding exited with code %s.", tostring(result.code))
-		return Parameter.notify_command_failed(M.notify, tostring(result.code), result.stderr)
+		return Parameter.notify_command_failed(M.notify, result.code, result.stderr)
 	end
 	Logger.success(LOG, "The command of a run_command binding exited with code 0.")
 	M.deliver_output(result.stdout, fields.output, max_typed, "The command of a run_command binding")

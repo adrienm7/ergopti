@@ -39,4 +39,4 @@ Beside them, one evidence entry point (`LoggerEvidence` / `Logger.evidence`, SPE
 
 [`SPEC.md`](SPEC.md) is the normative logging contract. Repository-wide
 language and delivery rules live in
-[`AGENTS.md`](../../../../../../AGENTS.md).
+[`AGENTS.md`](../../../../../../../AGENTS.md).

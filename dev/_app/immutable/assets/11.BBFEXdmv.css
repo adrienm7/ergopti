@@ -1,0 +1,1 @@
+@layer page{.rankings.svelte-5y1itd{gap:var(--gap-large);grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));margin-block-start:var(--gap-large);display:grid}h3.svelte-5y1itd{font-size:var(--title-small);margin-block-start:3rem}.ours.svelte-5y1itd th:where(.svelte-5y1itd){color:var(--accent);font-weight:700}td.svelte-5y1itd{font-variant-numeric:tabular-nums}}

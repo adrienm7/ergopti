@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_store_publication.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_store_publication.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Store Publication Tests

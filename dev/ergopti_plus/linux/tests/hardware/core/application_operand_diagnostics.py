@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/application_operand_diagnostics.py
+# apps/ergoptia/src/linux/tests/hardware/core/application_operand_diagnostics.py
 """Capture one acquired GTK launch, without changing application admission."""
 
 import hashlib

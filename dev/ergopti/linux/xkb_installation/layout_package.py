@@ -1,3 +1,4 @@
+# layouts/adapters/xkb_installation/layout_package.py
 """Shared core for the Ergopti XKB layout installers.
 
 This module owns every rule that the clean and legacy installers must apply:

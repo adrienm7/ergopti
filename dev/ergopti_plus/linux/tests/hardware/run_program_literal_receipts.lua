@@ -5,6 +5,8 @@
 local uv, ffi = require("luv"), require("ffi")
 ffi.cdef[[ int prctl(int option, unsigned long arg2, unsigned long arg3, unsigned long arg4, unsigned long arg5); ]]
 assert(ffi.C.prctl(36, 1, 0, 0, 0) == 0, "literal program fixture requires owned child-subreaper support")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Runner = require("core.process.adapters.program_runner")
 local Owner = require("gestures.engine.program_owner")
 local Shell = require("core.process.adapters.shell_runner")
@@ -34,7 +36,7 @@ local function read(path)
 	local bytes = assert(file:read("*a")); assert(file:close()); return bytes
 end
 local function await(predicate)
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if predicate() then return true end

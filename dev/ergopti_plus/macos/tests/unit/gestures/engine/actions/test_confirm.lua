@@ -114,7 +114,7 @@ helpers.describe("action confirmation (macOS)", function()
 		with_confirm(function(Confirm, alerts)
 			local got = {}
 			Confirm.ask("x", function(acted_from) got[#got + 1] = acted_from end)
-			focus.front = { pid = 500, bundle_id = "com.ergoptiplus.app" }
+			focus.front = { pid = 500, bundle_id = "fr.ergopti.ergoptia" }
 			helpers.assert_eq(#focus.activated, 0, "the focus stays with the alert while it asks")
 			alerts[1][3]("dialog.confirm_action.confirm")
 			helpers.assert_eq(got, { safari })

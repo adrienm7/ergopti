@@ -11,11 +11,13 @@
 --- (maintainer report, 2026-12-01).
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local XDG_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
 local PNG = "\137PNG\r\n\26\n" .. "fake button"
-local CONFIG = "/Users/test/.config/ergopti"
+local CONFIG = "/Users/test/.config/" .. XDG_FOLDER
 
 local STUBBED = {
 	"menu.ui.keep_awake_library",

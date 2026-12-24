@@ -15,7 +15,7 @@ import (
 
 func resolveWorker() (string, error) {
 	path := os.Getenv("ERGOPTI_LAUNCHER_EXECUTABLE")
-	if !strings.HasSuffix(path, "/Contents/MacOS/ErgoptiPlus") {
+	if !strings.HasSuffix(path, "/Contents/MacOS/Ergoptia") {
 		return "", fail("unavailable")
 	}
 	observed, err := os.Lstat(path)

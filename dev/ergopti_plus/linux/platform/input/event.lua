@@ -61,6 +61,12 @@ M.ABS_X     = 0x00
 M.ABS_Y     = 0x01
 M.BTN_TOUCH = 0x14a
 
+-- The multitouch axes that tell a new contact and what touches: a tracking id of
+-- 0 or more is a finger landing, -1 its lift; a device may name a palm.
+M.ABS_MT_TOOL_TYPE = 0x37
+M.ABS_MT_TRACKING_ID = 0x39
+M.MT_TOOL_PALM = 2
+
 -- The EV_REL axes of a pointer movement and of a classic wheel notch.
 M.REL_X      = 0x00
 M.REL_Y      = 0x01

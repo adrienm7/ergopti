@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/platform/input/test_text_sender_modifiers.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/platform/input/test_text_sender_modifiers.ahk
 
 ; ==============================================================================
 ; MODULE: TextPressKey Modifier-String Regression Tests
@@ -25,15 +25,15 @@
 ; ==========================================
 ; ==========================================
 
-; Temporarily swaps _AHK_SendInput for a capturing lambda, calls TextPressKey,
+; Temporarily swaps _AHK_SendBatch for a capturing lambda, calls TextPressKey,
 ; restores the original primitive and returns the captured payload string.
 _TSM_Capture(Key, Modifiers) {
-	global _AHK_SendInput
-	Prev := _AHK_SendInput
+	global _AHK_SendBatch
+	Prev := _AHK_SendBatch
 	Box := { val: "" }
-	_AHK_SendInput := (Keys) => (Box.val := Keys)
+	_AHK_SendBatch := (Keys) => (Box.val := Keys)
 	TextPressKey(Key, Modifiers)
-	_AHK_SendInput := Prev
+	_AHK_SendBatch := Prev
 	return Box.val
 }
 

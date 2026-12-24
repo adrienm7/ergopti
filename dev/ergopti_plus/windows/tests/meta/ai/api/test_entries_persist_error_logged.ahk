@@ -23,26 +23,13 @@
 
 
 
-; =================================================
-; =================================================
-; ======= 1/ Source scan helpers ==================
-; =================================================
-; =================================================
-
-_APEL_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
 ; ===================================================
 ; ===================================================
-; ======= 2/ Test implementations ===================
+; ======= 1/ Test implementations ===================
 ; ===================================================
 ; ===================================================
 
 _APEL_CheckCatchBlockExists() {
-	Src := _APEL_ReadSource("api_entries.ahk")
-	Assert(Src != "", "ai/ui/menu/api_entries.ahk must be readable")
 
 	Body := _DriverFuncBody("_LLM_Menu_PersistApiEntriesNonCritical")
 	Assert(Body != "", "the strict API-entry writer must be present in menu_api_entries.ahk")
@@ -55,8 +42,6 @@ _APEL_CheckCatchBlockExists() {
 }
 
 _APEL_CheckCatchLogsError() {
-	Src := _APEL_ReadSource("api_entries.ahk")
-	Assert(Src != "", "ai/ui/menu/api_entries.ahk must be readable")
 
 	Body := _DriverFuncBody("_LLM_Menu_PersistApiEntriesNonCritical")
 	Assert(Body != "", "the strict API-entry writer must be present in menu_api_entries.ahk")

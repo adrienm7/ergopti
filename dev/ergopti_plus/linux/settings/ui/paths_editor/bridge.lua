@@ -228,6 +228,14 @@ function M.on_message(payload, state, context)
 			else
 				Logger.warn(LOG, "Configuration directory saved; daemon reload is unavailable.")
 			end
+			if not reloaded then
+				-- No restart follows to check the new folder at its start.
+				local volume = dependency(state, "folder_volume", "settings.engine.folder_volume")
+				if volume then
+					volume.check(config_paths.get_config_dir(),
+						{ notifier = dependency(state, "notifier", "platform.focus.application_notifier") })
+				end
+			end
 			local hidden = false
 			if reloaded and page_current() then
 				hidden = hide(state, context)

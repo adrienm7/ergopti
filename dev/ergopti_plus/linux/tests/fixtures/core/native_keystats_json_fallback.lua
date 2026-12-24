@@ -11,6 +11,8 @@ local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local root = assert(source:match("^(.*)/tests/fixtures/core/native_keystats_json_fallback%.lua$"))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+local SystemCommands = require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local folder, kind = assert(arg[1]), assert(arg[2])
 for _, key in ipairs({ "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR" }) do
@@ -24,20 +26,23 @@ end
 local function read(path)
 	local file = assert(open(path, "rb")); local bytes = assert(file:read("*a")); assert(file:close()); return bytes
 end
-local bin, logs = folder .. "/bin", folder .. "/logs"
-assert(uv.fs_mkdir(bin, 448)); assert(uv.fs_mkdir(logs, 448))
-for _, program in ipairs({ "mkdir" }) do
-	local found, path = Shell.exec_checked("command -v " .. program)
-	assert(found and path:sub(1, 1) == "/"); assert(uv.fs_symlink(path:gsub("\n$", ""), bin .. "/" .. program))
+local logs = folder .. "/logs"
+assert(uv.fs_mkdir(logs, 448))
+-- Programs resolve in the trusted system folders, never through PATH: the
+-- resolver itself answers that this host has no sqlite3.
+local resolve = SystemCommands.resolve
+SystemCommands.resolve = function(name)
+	if name == "sqlite3" then return nil, "absent in this fixture" end
+	return resolve(name)
 end
-assert(uv.os_setenv("PATH", bin)); assert(Shell.has_command("sqlite3") == false)
+assert(Shell.has_command("sqlite3") == false)
 local Writer = require("core.fs.engine.regular_file_writer")
 local native_open = Writer.open
 local Keystats, Sqlite = require("metrics.engine.keystats"), require("metrics.engine.journal.sqlite_writer")
 require("tests.support.metrics.preferences_fixture").with(function()
 	Keystats.init({ log_dir = logs, sqlite_path = folder .. "/metrics.sqlite" })
 	assert(Sqlite.is_available() == false and Sqlite.get_db_path() == nil, "the actual SQLite store must be unavailable")
-	assert(Keystats.set_enabled(true)); Keystats.reset_session()
+	assert(Keystats.set_enabled(true))
 	local app = "fixture.json.fallback"
 	Keystats.on_app_focus(app, 1000); Keystats.on_keydown("a", 1100, app)
 	local range = assert(Keystats.get_range_payload(nil, nil, nil))

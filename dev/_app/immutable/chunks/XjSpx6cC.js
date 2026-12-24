@@ -1,0 +1,1 @@
+import{A as e,B as t,H as n,Ot as r,W as i,ct as a,et as o,j as s,mt as c}from"./CghdLerU.js";var l=i(`<kbd> </kbd>`),u=i(`<kbd class="keys"></kbd>`);function d(i,d){var f=u();e(f,21,()=>d.keys,s,(e,r)=>{var i=l(),s=c(i,!0);a(()=>t(s,o(r))),n(e,i)}),r(f),n(i,f)}export{d as t};

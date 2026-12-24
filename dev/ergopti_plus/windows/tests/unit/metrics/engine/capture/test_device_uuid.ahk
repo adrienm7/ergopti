@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/capture/test_device_uuid.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/capture/test_device_uuid.ahk
 
 ; ==============================================================================
 ; MODULE: Keystats Device UUID Tests

@@ -46,9 +46,22 @@ enum OwnedRuntimeInstallTrail {
 	/// The refusal is `refused-<case>[-<check>]:<file>:<line>`. An `@` before the file read as an e-mail address
 	/// to the diagnostics redaction, which turned the cause into `<email>:62` (field report 2026-11-23).
 	static func refusal(_ failure: OwnedRuntimeInstallFailure, _ check: String?, file: StaticString, line: UInt) {
+		let cause = String(describing: failure) + (check.map { "-" + $0 } ?? "")
+		Thread.current.threadDictionary[lastRefusalKey] = cause
 		guard writesRefusals else { return }
 		let source = String(describing: file).split(separator: "/").last.map(String.init) ?? String(describing: file)
-		note("refused-" + String(describing: failure) + (check.map { "-" + $0 } ?? "") + ":" + source + ":" + String(line))
+		note("refused-" + cause + ":" + source + ":" + String(line))
+	}
+	/// The calling thread's latest refusal, kept in every process: the launcher's own publisher identity names
+	/// the tree check that refused it (field report 2026-12-20: a refused folder above the app read
+	/// `launcher_unsigned`). Per thread, so a concurrent check never lends its cause.
+	private static let lastRefusalKey = Identifiers.BundleIds.launcher + ".owned-runtime.last-refusal"
+	static func clearLastRefusal() { Thread.current.threadDictionary.removeObject(forKey: lastRefusalKey) }
+	/// - Parameter error: The error the refused check threw.
+	/// - Returns: `<case>[-<check>]` of the latest traced refusal on this thread, or the error itself when the
+	///   throw was not traced (a Foundation error).
+	static func lastRefusal(or error: Error) -> String {
+		(Thread.current.threadDictionary[lastRefusalKey] as? String) ?? "untraced-" + String(describing: error)
 	}
 }
 
@@ -238,21 +251,43 @@ final class OwnedRuntimeInstallTree {
 			&& a.st_ctimespec.tv_sec == b.st_ctimespec.tv_sec && a.st_ctimespec.tv_nsec == b.st_ctimespec.tv_nsec
 	}
 	private func protection(_ descriptor: Int32, _ value: stat) throws {
-		guard value.st_mode & 0o022 == 0, value.st_mode & 0o6000 == 0,
-			!protected || value.st_uid == 0 else { throw OwnedRuntimeInstallFailure.traced(.protection) }
-		try aclProtection(descriptor)
+		guard value.st_mode & 0o022 == 0, value.st_mode & 0o6000 == 0 else {
+			throw OwnedRuntimeInstallFailure.traced(.protection, "mode-" + String(value.st_mode & 0o7777, radix: 8))
+		}
+		guard !protected || value.st_uid == 0 else { throw OwnedRuntimeInstallFailure.traced(.protection, "owner-" + String(value.st_uid)) }
+		try aclProtection(descriptor, denyOnly: false)
 	}
-	private func aclProtection(_ descriptor: Int32) throws {
+	/// Refuses an extended ACL that could let another account change the node.
+	/// - Parameters:
+	///   - descriptor: The node.
+	///   - denyOnly: Admits an ACL whose every entry is a deny entry. A deny entry only takes rights away, so it
+	///     cannot let anyone change the node. Every home folder on macOS carries `group:everyone deny delete`
+	///     (with ~/Desktop, ~/Documents, ~/Library…): the launcher in ~/Applications, where the start moves an
+	///     app the account cannot update (UserOwnedLocationRelocation), was refused for it (field report
+	///     2026-12-20). Only an unprotected tree's ancestors admit it; protected trees and every node of a tree
+	///     still need the empty ACL.
+	private func aclProtection(_ descriptor: Int32, denyOnly: Bool) throws {
 		errno = 0
 		guard let acl = acl_get_fd_np(descriptor, ACL_TYPE_EXTENDED) else {
 			if errno == ENOENT { return } // Libc answers NULL/ENOENT for a file without an extended ACL (filesec_get_property): that is the empty ACL, not a refusal.
-			throw OwnedRuntimeInstallFailure.traced(.protection)
+			throw OwnedRuntimeInstallFailure.traced(.protection, "acl-read-errno-" + String(errno))
 		}
 		defer { acl_free(UnsafeMutableRawPointer(acl)) }
-		guard acl_valid(acl) == 0 else { throw OwnedRuntimeInstallFailure.traced(.protection) }
-		var entry: acl_entry_t?; errno = 0
-		let result = acl_get_entry(acl, Int32(ACL_FIRST_ENTRY.rawValue), &entry), observedError = errno
-		guard result == -1, observedError == EINVAL else { throw OwnedRuntimeInstallFailure.traced(.protection) }
+		guard acl_valid(acl) == 0 else { throw OwnedRuntimeInstallFailure.traced(.protection, "acl-invalid") }
+		var entry: acl_entry_t?, index = Int32(ACL_FIRST_ENTRY.rawValue), count = 0
+		while true {
+			errno = 0
+			let result = acl_get_entry(acl, index, &entry), observedError = errno
+			if result == -1 && observedError == EINVAL { return }
+			guard result == 0, let entry else { throw OwnedRuntimeInstallFailure.traced(.protection, "acl-entry-errno-" + String(observedError)) }
+			guard denyOnly else { throw OwnedRuntimeInstallFailure.traced(.protection, "acl-entries") }
+			var tag = ACL_UNDEFINED_TAG
+			guard acl_get_tag_type(entry, &tag) == 0 else { throw OwnedRuntimeInstallFailure.traced(.protection, "acl-tag-errno-" + String(errno)) }
+			guard tag == ACL_EXTENDED_DENY else { throw OwnedRuntimeInstallFailure.traced(.protection, "acl-allow-entry") }
+			count += 1
+			guard count <= 128 else { throw OwnedRuntimeInstallFailure.traced(.protection, "acl-entry-limit") }
+			index = Int32(ACL_NEXT_ENTRY.rawValue)
+		}
 	}
 	private func pinRoot() throws {
 		guard root.isFileURL, root.path.hasPrefix("/"), !root.path.contains("\0"), !root.path.contains("//") else {
@@ -353,7 +388,7 @@ final class OwnedRuntimeInstallTree {
 			var current = stat()
 			guard fstat(descriptor, &current) == 0 else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
 			if protected { try protection(descriptor, current) }
-			else { try aclProtection(descriptor) }
+			else { try aclProtection(descriptor, denyOnly: true) }
 		}
 		for ancestor in ancestorNames {
 			var current = stat()

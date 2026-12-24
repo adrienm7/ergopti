@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/ai/api/test_semantic_config_class.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/ai/api/test_semantic_config_class.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Semantic Configuration Class Guard

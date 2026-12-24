@@ -38,11 +38,6 @@
 ; ==================================================
 ; ==================================================
 
-_SWNPK_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
 
 ; Counts non-overlapping occurrences of Needle in Hay.
 _SWNPK_CountOccurrences(Hay, Needle) {
@@ -104,7 +99,6 @@ Test("suspend-watchdog meta-test: an explanatory comment must not inflate the Su
 
 ; Invariant 2: ToggleSuspend drains the prefix before flipping Suspend.
 _SWNPK_ToggleDrainsBeforeSuspend() {
-	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("ToggleSuspend")
 	Assert(Seg != "", "ToggleSuspend(*) must exist in Ergoptia.ahk")
 	ClearPos := InStr(Seg, "_SuspendPrefixesAreClear()")
@@ -173,9 +167,9 @@ Test("lifecycle: _ReleasePhantomModifiers releases AltGr/SC138 at boot (suspend-
 ; so a Reload-borne phantom modifier is cleared before the first keystrokes.
 _SWNPK_BootCallsRelease() {
 	Src := _DriverSourceConcat()
-	Calls := _SWNPK_CountOccurrences(Src, "_ReleasePhantomModifiers()")
-	Assert(Calls >= 2,
-		"_ReleasePhantomModifiers() must be CALLED at boot, not only defined — found " . Calls . " occurrence(s) of the bare call token in the driver tree")
+	Calls := _SWNPK_CountOccurrences(Src, "ReloadTakeOver_OwnKeys(_ReleasePhantomModifiers)")
+	Assert(Calls == 1,
+		"_ReleasePhantomModifiers must be handed to the boot's take-over, not only defined — found " . Calls . " time(s) in the driver tree")
 }
 Test("ErgoptiPlus: boot calls _ReleasePhantomModifiers (suspend-watchdog-no-prefix-keywait)", _SWNPK_BootCallsRelease)
 

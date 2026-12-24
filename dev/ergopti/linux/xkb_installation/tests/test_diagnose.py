@@ -16,7 +16,7 @@ from pathlib import Path
 from unittest import mock
 
 INSTALLER_DIR = Path(__file__).resolve().parents[1]
-LAYOUT_VERSION_DIR = INSTALLER_DIR.parent / "v2_2_1"
+
 sys.path.insert(0, str(INSTALLER_DIR))
 
 import xkb_diagnose as diagnose  # noqa: E402

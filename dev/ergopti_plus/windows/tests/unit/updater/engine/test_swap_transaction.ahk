@@ -13,7 +13,10 @@
 global _USTX_TransactionCounter := 0
 ; Allowance for the fixture's own steps only. A worker phase is bounded by the
 ; production deadline that governs it, never by this shorter fixture guess.
-global USTX_WAIT_TIMEOUT_MS := 10000
+global USTX_WAIT_TIMEOUT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
+; A boot slowed by a loaded host, inside the worker's own boot-ready deadline. It is
+; not derived from the suite's wait bound, which only says when a test gives up.
+global USTX_SLOW_BOOT_MS := 11000
 global USTX_FIXTURE_SETTLE_MS := 1400
 global USTX_PROCESS_TERMINATE := 0x0001
 global USTX_DIAGNOSTIC_CHAR_LIMIT := 2048
@@ -472,13 +475,13 @@ Test("updater swap transaction: interrupted Bak without Current is restored and 
 	_USTX_InterruptedCurrentBakIsAdoptedForRecovery)
 
 ; A loaded host stretches worker phases without breaking the production
-; contract: boot-ready may outlast the fixture's own step allowance, and the
+; contract: boot-ready may take many times its usual delay, and the
 ; worker may observe the relaunched child long after it signaled. Both must
 ; still complete, or the fixture fails where the updater would not.
 _USTX_SlowWorkerPhaseCompletes(Phase) {
-	global USTX_WAIT_TIMEOUT_MS, UPDATER_SWAP_BOOT_READY_TIMEOUT_MS, UPDATER_SWAP_PROBATION_MS
+	global USTX_SLOW_BOOT_MS, UPDATER_SWAP_BOOT_READY_TIMEOUT_MS, UPDATER_SWAP_PROBATION_MS
 	if Phase = "boot" {
-		BootDelayMs := USTX_WAIT_TIMEOUT_MS + 1000
+		BootDelayMs := USTX_SLOW_BOOT_MS
 		Assert(BootDelayMs < UPDATER_SWAP_BOOT_READY_TIMEOUT_MS,
 			"positive control: the slow boot must stay inside the worker boot-ready deadline")
 		_USTX_RunSwapCase(true, false, false, 0, BootDelayMs)

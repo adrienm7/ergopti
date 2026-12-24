@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/desktop/notification_server.py
+# apps/ergoptia/src/linux/tests/hardware/desktop/notification_server.py
 #
 # The part of a desktop that shows notifications: owns
 # org.freedesktop.Notifications on the session bus, as GNOME Shell, KDE Plasma,

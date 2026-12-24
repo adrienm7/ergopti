@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/support/document_fixture.lua
+--- apps/ergoptia/src/linux/tests/support/document_fixture.lua
 
 --- Controlled native boundary for the ACTUAL manager and document lease.
 --- Runs actual load hooks, async nonce-result admission, ACK/close-ACK/ready and

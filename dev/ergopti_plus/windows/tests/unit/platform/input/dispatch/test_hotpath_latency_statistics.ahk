@@ -28,6 +28,27 @@ _HPLS_RecordsFastAndSlowSamples() {
 Test("hotpath: aggregate fast and slow samples without callback content (hotpath-latency-statistics)",
 	_HPLS_RecordsFastAndSlowSamples)
 
+; Production records a usual sample without entering Record: both must leave the
+; same statistics, at every boundary where one hands over to the other.
+_HPLS_FastPathMatchesTheRecord() {
+	Owner := _HotPathStatisticsOwner()
+	Saved := Owner.Stats
+	Reference := HotPathLatencyStatistics(4)
+	try {
+		Owner.Stats := HotPathLatencyStatistics(4)
+		; [milliseconds, slow threshold]: a first sample, faster, slower, at and past
+		; one millisecond, and a threshold below a sample shorter than that.
+		for Pair in [[0.3, 5], [0.1, 5], [0.9, 5], [0.999, 5], [1, 5], [4, 5], [6, 5], [60, 5], [0.5, 0.4], [0.2, 0.2], [0, 5]] {
+			HotPath_RecordLatency("fast", Pair[1], Pair[2])
+			Reference.Record("fast", Pair[1], Pair[2])
+			for Name, Value in Reference.Series["fast"].OwnProps()
+				AssertEqual(Value, Owner.Stats.Series["fast"].%Name%, Format("{1} after {2} ms", Name, Pair[1]))
+		}
+	} finally Owner.Stats := Saved
+}
+Test("hotpath: the usual sample is counted as the full record counts it (hotpath-latency-statistics)",
+	_HPLS_FastPathMatchesTheRecord)
+
 _HPLS_BoundsLabelMemory() {
 	Stats := HotPathLatencyStatistics(1)
 	AssertTrue(Stats.Record("first", 0.2, 5))
@@ -84,20 +105,44 @@ _HPLS_ReentrantFlushOwnsNextWindow() {
 Test("hotpath: reentrant summaries retain the next window and close one timer (hotpath-latency-statistics)",
 	_HPLS_ReentrantFlushOwnsNextWindow)
 
+; Drives the real measured segment, sub-step and exit flush: each sample must
+; land in the live window, and the exit flush must publish it and stop the timer.
 _HPLS_ProductionOwnershipIsWired() {
-	Record := _DriverFuncBody("HotPath_LogIfSlow")
-	Exit := _DriverFuncBody("_LoggerOnExitFlush")
-	Flush := _DriverFuncBody("HotPath_FlushStatistics")
-	Assert(Record != "" && Exit != "" && Flush != "", "all production owners must exist")
-	AssertContains(Record, "HotPath_RecordLatency(Label, ElapsedMs, SlowMs)")
-	Breakdown := _DriverFuncBody("_HotPathBreakdown")
-	Assert(Breakdown != "", "the substep measurement owner must exist")
-	AssertContains(Breakdown, 'HotPath_RecordLatency("Substep." . Label, ElapsedMs, _HOTPATH_SLOW_MS)')
-	AssertContains(Exit, "HotPath_StopStatistics()")
-	AssertContains(Flush, "Snapshot := Owner.Stats")
-	AssertContains(Flush, "Owner.Stats := HotPathLatencyStatistics(Snapshot.Limit)")
-	Assert(InStr(Flush, "Critical(PreviousCritical)") < InStr(Flush, "LoggerInfo("),
-		"logging starts only after releasing the snapshot transaction")
+	_Scenario(Lines, SetTime) {
+		Owner := _HotPathStatisticsOwner()
+		AssertFalse(Owner.Started, "the headless fixture must own an inactive statistics scheduler")
+		SavedStats := Owner.Stats
+		try {
+			Owner.Stats := HotPathLatencyStatistics(8)
+			HotPath_LogIfSlow("hpls.segment", HotPath_Now())
+			AssertEqual(1, Owner.Stats.Series.Get("hpls.segment", { Count: 0 }).Count,
+				"a closed segment records its latency")
+			Marks := HotPath_BreakdownBegin()
+			HotPath_BreakdownMark("hpls.step", HotPath_Now(), Marks)
+			AssertEqual(1, Owner.Stats.Series.Get("Substep.hpls.step", { Count: 0 }).Count,
+				"a sub-step records its latency under its Substep label")
+			HotPath_StartStatistics()
+			AssertTrue(Owner.Timer == HotPath_FlushStatistics, "the summary timer runs the flush")
+			CriticalAtLog := -1
+			LoggerSetTestSink((Line) => (Lines.Push(Line),
+				InStr(Line, "Latency 'hpls.segment':") ? CriticalAtLog := A_IsCritical : 0))
+			_LoggerOnExitFlush("Exit", 0)
+			AssertFalse(Owner.Started, "the exit flush stops the summary timer")
+			AssertEqual(0, Owner.Timer)
+			AssertEqual(0, CriticalAtLog, "logging starts only after releasing the snapshot transaction")
+			Text := ""
+			for Line in Lines
+				Text .= Line . "`n"
+			AssertContains(Text, "Latency 'hpls.segment': count=1", "the exit publishes the open window")
+			AssertEqual(0, Owner.Stats.Series.Count, "the published window is replaced by an empty one")
+		} finally {
+			if Owner.Started
+				HotPath_StopStatistics()
+			Owner.Stats := SavedStats
+		}
+	}
+	_TLRC_WithDrivenLogger(_Scenario)
+	; The scheduling period and priority cannot be observed without waiting.
 	Start := _DriverFuncBody("HotPath_StartStatistics")
 	Assert(Start != "", "the summary scheduler must exist")
 	AssertContains(Start, 'SetTimer(Owner.Timer, TimingsGet("logger", "hotpath_statistics_interval_ms"), -1)')

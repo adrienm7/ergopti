@@ -30,6 +30,12 @@
 --- 8. First Install On Request: the runtime is installed only through
 ---    keyboard/adapters/runtime/install.lua, which the « not installed » row
 ---    starts after the user's confirmation.
+--- 9. Visible Install: the artifact fetch, the install, the driver update and
+---    the approval watch each get a reporter of
+---    keyboard/engine/runtime/install_progress.lua, so every step reaches the
+---    progress window and the menu bar (field report 2026-12-16). The parts
+---    that run without a dialog of their own offer « Retry » as a reload,
+---    which starts them again; a field run gets no modal offer.
 --- ==============================================================================
 
 local M = {}
@@ -37,6 +43,10 @@ local M = {}
 local FileSystem = require("core.fs.adapters.file_system")
 local FieldCheckPorts = require("diagnostics.adapters.field_check_ports")
 local NativePath = require("core.fs.engine.native_path")
+local Logger = require("core.logger.engine.logger")
+local Origin = require("keyboard.engine.runtime_install_names").ORIGIN
+
+local LOG = "remap.runtime_owner_ports"
 
 -- Seconds an observation may take before it is a failure rather than an answer.
 local COMMAND_TIMEOUT = 5
@@ -104,6 +114,23 @@ function M.artifact_receipt_state()
 	return FileSystem.read(receipt) == runtime.sha256 .. "\n" and ("fetched:" .. runtime.version) or "mismatch"
 end
 
+--- Whether a developer field run drives the runtime: it must get no modal dialog.
+--- @return boolean active
+local function field_run()
+	return os.getenv(require("core.text.engine.identifiers").field_report.environment) ~= nil
+		or require("core.lifecycle.engine.dev_source").is_active()
+end
+
+--- A progress reporter for one part of the install.
+--- @param origin string The part (artifact_fetch, install, driver_update, approval).
+--- @param retry_by_reload boolean Whether a failure offers « Retry » as a reload.
+--- @return table reporter
+local function reporter(origin, retry_by_reload)
+	local retry = nil
+	if retry_by_reload and not field_run() then retry = function() hs.reload() end end
+	return require("keyboard.engine.runtime.install_progress").reporter(origin, retry)
+end
+
 local fetcher
 
 --- Downloads and verifies the pinned artifact the first time, then reuses it.
@@ -123,11 +150,32 @@ function M.fetch_artifact(callback)
 		read = FileSystem.read,
 		write = function(path, content) return FileSystem.write(path, content) == true end,
 		expand = FileSystem.expand_path,
+		-- The first-start fetch runs by itself at launch: an offline Mac must
+		-- still start without a modal dialog (the boot contract the E2E boot
+		-- holds). The progress window and the Tap-Holds menu name the failure.
+		progress = reporter(Origin.ARTIFACT_FETCH, false),
 	})
 	fetcher.ensure(manifest.runtime, callback)
 end
 
 local vhid_updater
+
+--- The one VirtualHIDDevice updater, created on first use for the driver-only
+--- update and the first install's driver fetch alike. The update path once built
+--- it without its network port, which vhid_update.lua requires, so the
+--- driver-only update threw before any step and the user saw nothing.
+--- @return table updater { update, fetch } (keyboard/adapters/runtime/vhid_update.lua).
+local function driver_updater()
+	vhid_updater = vhid_updater or require("keyboard.adapters.runtime.vhid_update").new({
+		exec = FieldCheckPorts.exec,
+		expand = FileSystem.expand_path,
+		network_command = function(curl_args)
+			return require("keyboard.engine.network_download").command("VIRTUAL-HID", curl_args)
+		end,
+		progress = reporter(Origin.DRIVER_UPDATE, false),
+	})
+	return vhid_updater
+end
 
 --- Replaces the installed VirtualHIDDevice with the pinned driver, once the
 --- user confirmed it (keyboard/adapters/runtime/vhid_update.lua).
@@ -138,11 +186,7 @@ function M.update_virtual_hid(callback)
 	if not manifest then
 		return callback(false, Update.REASON.UNPINNED, "the runtime manifest could not be read")
 	end
-	vhid_updater = vhid_updater or Update.new({
-		exec = FieldCheckPorts.exec,
-		expand = FileSystem.expand_path,
-	})
-	vhid_updater.update(manifest.virtual_hid_device, callback)
+	driver_updater().update(manifest.virtual_hid_device, callback)
 end
 
 local runtime_installer
@@ -158,12 +202,12 @@ local function installer()
 			local Update = require("keyboard.adapters.runtime.vhid_update")
 			local manifest = load_manifest()
 			if not manifest then return fetched(false, Update.REASON.UNPINNED, "the runtime manifest could not be read") end
-			vhid_updater = vhid_updater or Update.new({ exec = FieldCheckPorts.exec, expand = FileSystem.expand_path,
-				network_command = function(curl_args)
-					return require("keyboard.engine.network_download").command("VIRTUAL-HID", curl_args)
-				end })
-			vhid_updater.fetch(manifest.virtual_hid_device, fetched)
+			driver_updater().fetch(manifest.virtual_hid_device, fetched)
 		end,
+		diagnose_launcher = function(token)
+			require("keyboard.adapters.runtime.launcher_identity_diagnostic").run_once(token)
+		end,
+		progress = reporter(Origin.INSTALL, false),
 	})
 	return runtime_installer
 end
@@ -192,6 +236,37 @@ function M.marker()
 			return FileSystem.prepare_parent_for_create(path) == true and FileSystem.write(path, "closed\n") == true
 		end,
 		clear = function() return FileSystem.delete(path) == true end,
+	}
+end
+
+--- The persisted journal of the last confirmed install attempt: `<count>|<outcome>`.
+--- @return table journal { read() -> { count, outcome }|nil, write(count, outcome) -> ok, clear() -> ok }.
+function M.install_journal()
+	local path = FileSystem.expand_path(require("keyboard.adapters.karabiner.ke_paths").OWNED.INSTALL_JOURNAL)
+	local outcomes = require("ai.ui.owned_runtime_install").OUTCOME
+	local known = {}
+	for _, outcome in pairs(outcomes) do known[outcome] = true end
+	return {
+		read = function()
+			if FileSystem.exists(path) ~= true then return nil end
+			local text = FileSystem.read(path)
+			local count, outcome = type(text) == "string" and text:match("^(%d+)|(%l+)\n?$")
+			count = math.tointeger(tonumber(count))
+			if not count or not known[outcome] then
+				Logger.warn(LOG, "The owned runtime install journal is unreadable; it counts as no attempt.")
+				return nil
+			end
+			return { count = count, outcome = outcome }
+		end,
+		write = function(count, outcome)
+			assert(math.type(count) == "integer" and count > 0 and known[outcome], "Invalid install journal record")
+			return FileSystem.prepare_parent_for_create(path) == true
+				and FileSystem.write(path, string.format("%d|%s\n", count, outcome)) == true
+		end,
+		clear = function()
+			if FileSystem.exists(path) ~= true then return true end
+			return FileSystem.delete(path) == true
+		end,
 	}
 end
 
@@ -236,37 +311,45 @@ local function approval()
 		open_settings = function(url) return hs.urlevent.openURL(url) end,
 		reload = function() hs.reload() end,
 		version = M.virtual_hid_extension_version,
+		progress = reporter(Origin.APPROVAL, true),
 	})
 	return approval_watch
 end
 
---- Builds the owner's state observer with the automatic steps of the first
---- install (WP8): a missing runtime offers the install once by itself (one
---- confirmation, then the macOS administrator prompt), and a driver waiting
---- for approval opens its System Settings pane and reloads once it is allowed.
---- Every other block keeps the one notice of M.block_notice.
+--- Builds the owner's state observer with the automatic steps of an install
+--- the user started: a driver waiting for approval opens its System Settings
+--- pane and reloads once it is allowed, and a working runtime closes the
+--- attempt journal. The install itself is never offered by a launch: the
+--- Tap-Holds menu stays greyed with its « Installer » row until the runtime
+--- works (maintainer, 2026-12-19: an employee without administrator rights met
+--- the administrator prompt at the first start). Every block keeps the one
+--- notice of M.block_notice but a runtime that was never installed: someone who
+--- does not want it is not told at every launch; the greyed menu says it.
 --- @param notify function fn(text) showing a notice.
 --- @return function observer fn(state, reason).
 function M.automatic_observer(notify)
 	local notice = M.block_notice(notify)
-	local offered = false
+	local never_installed = {
+		[require("keyboard.adapters.runtime.owner").REASON.NOT_INSTALLED] = true,
+		[require("keyboard.adapters.runtime.vhid").REASON_ABSENT] = true,
+	}
 	-- A field run drives the install itself (diagnostics/engine/field_check/owned_activation.lua
-	-- install): a modal offer would hold the run, and the watch's reload would cut it.
+	-- install), and the approval watch's reload would cut it.
 	local field_run = os.getenv(require("core.text.engine.identifiers").field_report.environment) ~= nil
 		or require("core.lifecycle.engine.dev_source").is_active()
 	return function(state, reason)
 		if field_run then return notice(state, reason) end
-		-- A refused identity settles as failed, after the capture was requested.
-		if (state == "unavailable" or state == "failed") and not offered
-			and require("keyboard.engine").OWNED_INSTALL_REASONS[reason] == true then
-			offered = true
-			local committed = require("core.timing.engine.deferred_work").after(0, function()
-				require("ai.ui.owned_runtime_install").open(require("keyboard.engine"))
-			end, "owned_runtime_install.offer")
-			if committed == true then return end
-		elseif state == "unavailable" and reason == require("keyboard.adapters.runtime.vhid").REASON_NOT_ACTIVE then
+		if state == "admitted" or state == "ready" then
+			-- The runtime works: an earlier attempt needs no explanation any more.
+			if M.install_journal().clear() ~= true then
+				Logger.error(LOG, "The owned runtime install journal could not be cleared after admission.")
+			end
+			return
+		end
+		if state == "unavailable" and reason == require("keyboard.adapters.runtime.vhid").REASON_NOT_ACTIVE then
 			approval().start()
 		end
+		if never_installed[reason] then return end
 		notice(state, reason)
 	end
 end
@@ -320,6 +403,9 @@ function M.new()
 		artifact = {
 			pinned = pinned_artifact,
 			fetch = M.fetch_artifact,
+			installed_matches = function(payload, callback)
+				require("keyboard.adapters.runtime.artifact_fetch").installed_matches(payload, exec, callback)
+			end,
 		},
 		capture = require("diagnostics.adapters.runtime_capture_port").new(),
 		timer = require("core.events.timer_scheduler"),

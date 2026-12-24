@@ -3,11 +3,11 @@
   "runtime": {
     "upstream_repository": "pqrs-org/Karabiner-Elements",
     "upstream_revision": "9312593e1a3bf72b94c63c524ebabe2637442e8a",
-    "version": "16.3.0-ergopti.7",
-    "file_name": "ErgoptiPlus-Remap-Runtime-16.3.0-ergopti.7.tar.gz",
-    "source_url": "https://github.com/adrienm7/ergopti/releases/download/remap-runtime-v16.3.0-ergopti.7/ErgoptiPlus-Remap-Runtime-16.3.0-ergopti.7.tar.gz",
-    "sha256": "a5933fb503f7f2639956bdcbe9245b4f922bc69dd6895d4afb24f2295a822ef2",
-    "size": 12409097
+    "version": "16.3.0-ergoptia.9",
+    "file_name": "Ergoptia-Remap-Runtime-16.3.0-ergoptia.9.tar.gz",
+    "source_url": "https://github.com/adrienm7/ergopti/releases/download/remap-runtime-v16.3.0-ergoptia.9/Ergoptia-Remap-Runtime-16.3.0-ergoptia.9.tar.gz",
+    "sha256": "2a04e9859d725b7e8ea6f64e41f08a0a7a66ffb0661a57e290a65f79e8fe17cc",
+    "size": 12415117
   },
   "virtual_hid_device": {
     "version": "8.5.0",
@@ -19,7 +19,7 @@
     "size": 2089117
   },
   "capture": {
-    "requirement": "identifier \"com.ergoptiplus.app\" and certificate leaf = H\"759d8aae58886bac8886d834f9eeae52274051bc\"",
+    "requirement": "identifier \"fr.ergopti.ergoptia\" and certificate leaf = H\"759d8aae58886bac8886d834f9eeae52274051bc\"",
     "batch_limit": 64,
     "frame_limit": 65536,
     "history_capacity": 4096

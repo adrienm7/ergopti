@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_prefetch_orphans.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_prefetch_orphans.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Prefetch Orphan Tests

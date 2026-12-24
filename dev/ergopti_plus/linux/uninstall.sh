@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/uninstall.sh
+# apps/ergoptia/src/linux/uninstall.sh
 #
 # Removes an explicitly confirmed standalone installation. Native packages are
 # removed by their package manager so its ownership database stays consistent.
-# Personal configuration, credentials, metrics and dependencies are retained.
+# Personal configuration, credentials, metrics and dependencies are retained,
+# unless the menu's erase-everything choice names the data folders
+# (--erase-data): they and the stored credentials are erased once the removal
+# succeeded, and anything left behind is reported.
 
 set -euo pipefail
 
@@ -31,6 +34,12 @@ UNINSTALL_FINALIZED=false
 SNAPSHOT_SOURCES=()
 SNAPSHOT_DIGESTS=()
 SOURCE_PRESENT=false
+ERASE=false
+ERASE_FOLDERS=()
+ERASE_NAMES=
+ERASE_SECRET_ATTRIBUTE=
+ERASE_SECRET_VALUE=
+GUI_ERASE_INCOMPLETE=
 declare -A DIRECTORY_CATALOGS=()
 declare -A DIRECTORY_ENTRIES=()
 
@@ -47,6 +56,19 @@ while [ "$#" -gt 0 ]; do
 				case "$gui_value" in ''|--yes|--check|--wait-owner|--gui|--prefix) exit 64 ;; esac
 			done
 			GUI_TITLE="$2"; GUI_ERROR="$3"; GUI_MISSING="$4"; shift 4 ;;
+		--erase-data)
+			[ "$#" -ge 2 ] || exit 64
+			case "$2" in /*) ;; *) exit 64 ;; esac
+			ERASE=true; ERASE_FOLDERS+=("$2"); shift 2 ;;
+		--erase-names)
+			[ "$#" -ge 2 ] && [ -n "$2" ] || exit 64
+			ERASE_NAMES="$2"; shift 2 ;;
+		--erase-secrets)
+			[ "$#" -ge 3 ] && [ -n "$2" ] && [ -n "$3" ] || exit 64
+			ERASE_SECRET_ATTRIBUTE="$2"; ERASE_SECRET_VALUE="$3"; shift 3 ;;
+		--erase-incomplete)
+			[ "$#" -ge 2 ] || exit 64
+			GUI_ERASE_INCOMPLETE="$2"; shift 2 ;;
 		--prefix)
 			[ "$#" -ge 2 ] || { ergopti_msg uninstall.missing_prefix_value >&2; exit 64; }
 			# Use ./-name or an absolute path for a prefix beginning with '-'.
@@ -83,6 +105,36 @@ show_failure_dialog() {
 uninstall_record() {
 	local record="[uninstall] code=$1 role=$2"
 	printf '%s path=%q\n' "$record" "$3" >&2
+}
+
+# Hashes files in one process per argument list instead of one per file, which
+# took most of an uninstallation, and fills FILE_DIGESTS in the given order.
+# Fails unless every file was read: a digest is matched to its file by place.
+FILE_DIGESTS=()
+hash_files() {
+	FILE_DIGESTS=()
+	[ "$#" -gt 0 ] || return 0
+	local position line
+	# The last line says that every file was hashed: `wait` sometimes lost the
+	# status of the ended process.
+	mapfile -t FILE_DIGESTS < <(printf '%s\0' "$@" | /usr/bin/xargs -0 sha256sum -- && echo complete)
+	[ "${#FILE_DIGESTS[@]}" -eq $(($# + 1)) ] && [ "${FILE_DIGESTS[-1]}" = complete ] || return 1
+	unset 'FILE_DIGESTS[-1]'
+	for position in "${!FILE_DIGESTS[@]}"; do
+		# A leading backslash only marks an escaped spelling of the name.
+		line="${FILE_DIGESTS[$position]#\\}"
+		FILE_DIGESTS[$position]="${line%% *}"
+	done
+}
+
+# Whether a folder is its own physical path, asked once per folder while the
+# sources are admitted and nothing has been changed yet.
+declare -A DIRECT_FOLDERS=()
+is_direct_folder() {
+	if [ -z "${DIRECT_FOLDERS["$1"]:-}" ]; then
+		[ "$(cd -- "$1" && pwd -P)" = "$1" ] || return 1
+		DIRECT_FOLDERS["$1"]=true
+	fi
 }
 
 # A source refusal keeps the existing startup diagnostic shape on every path.
@@ -253,7 +305,8 @@ finish_uninstall() {
 }
 
 prepare_uninstall_snapshots() {
-	local index original actual candidate
+	local index original candidate
+	local -a copies=()
 	# Refused allocation output cannot grant ownership of a recovery directory.
 	if ! candidate="$(mktemp -d "$LIBRARY/.ergopti-uninstall.XXXXXX")"; then return 1; fi
 	UNINSTALL_RECOVERY="$candidate"
@@ -264,20 +317,68 @@ prepare_uninstall_snapshots() {
 	for index in "${!SNAPSHOT_SOURCES[@]}"; do
 		original="${SNAPSHOT_SOURCES[$index]}"
 		cp -p -- "$original" "$UNINSTALL_RECOVERY/$index"
-		actual="$(sha256sum < "$UNINSTALL_RECOVERY/$index")"
-		if [ "${actual%% *}" != "${SNAPSHOT_DIGESTS[$index]}" ]; then
+		copies+=("$UNINSTALL_RECOVERY/$index")
+	done
+	if ! hash_files "${copies[@]}"; then
+		uninstall_record snapshot-refused snapshot "$UNINSTALL_RECOVERY"
+		exit 1
+	fi
+	for index in "${!SNAPSHOT_SOURCES[@]}"; do
+		original="${SNAPSHOT_SOURCES[$index]}"
+		if [ "${FILE_DIGESTS[$index]}" != "${SNAPSHOT_DIGESTS[$index]}" ]; then
 			uninstall_record snapshot-refused original "$original"
 			exit 1
 		fi
 	done
 }
 
+# Erases the data folders the menu named, then the stored credentials, and
+# prints every item left behind, one per line. A folder is erased only when it
+# is an absolute, normalized path named after the application (current or
+# former name), a real directory owned by this user, and does not hold this
+# script: a configuration folder moved to a folder of another name is reported,
+# never emptied. rm -r removes a link it meets without following it.
+erase_personal_data() {
+	local folder name
+	for folder in "${ERASE_FOLDERS[@]}"; do
+		name="${folder##*/}"
+		case "$folder/" in /*//*|*/./*|*/../*) printf '%s\n' "$folder"; continue ;; esac
+		case ":$ERASE_NAMES:" in *":$name:"*) ;; *) printf '%s\n' "$folder"; continue ;; esac
+		if [ -z "$name" ] || [ "$folder" = "${HOME:-}" ]; then printf '%s\n' "$folder"; continue; fi
+		case "$SCRIPT_DIR/" in "$folder"/*) printf '%s\n' "$folder"; continue ;; esac
+		if [ ! -e "$folder" ] && [ ! -L "$folder" ]; then continue; fi
+		if [ -L "$folder" ] || [ ! -d "$folder" ] || [ ! -O "$folder" ]; then
+			printf '%s\n' "$folder"
+			continue
+		fi
+		rm -rf -- "$folder" || true
+		if [ -e "$folder" ] || [ -L "$folder" ]; then printf '%s\n' "$folder"; fi
+	done
+	# Only the secret service holds the keys, and only through secret-tool: with
+	# no secret-tool, no key was ever stored.
+	if [ -n "$ERASE_SECRET_ATTRIBUTE" ] && command -v secret-tool >/dev/null 2>&1; then
+		secret-tool clear "$ERASE_SECRET_ATTRIBUTE" "$ERASE_SECRET_VALUE" \
+			|| printf '%s\n' "$ERASE_SECRET_ATTRIBUTE=$ERASE_SECRET_VALUE"
+	fi
+}
+
 # EX_UNAVAILABLE names a missing program: the menu passes a localized message
 # whose {1} is that program, so the dialog says what to install.
 report_exit() {
-	local status=$?
+	local status=$? remaining item
 	trap - EXIT
 	if ! finish_uninstall; then status=1; fi
+	# Only after a removal that succeeded: a refused one keeps every file.
+	if [ "$status" -eq 0 ] && "$ERASE" && ! "$CHECK_ONLY"; then
+		remaining="$(erase_personal_data)"
+		if [ -n "$remaining" ]; then
+			status=1
+			while IFS= read -r item; do
+				printf '[uninstall] code=erase-incomplete path=%q\n' "$item" >&2
+			done <<< "$remaining"
+			GUI_ERROR="${GUI_ERASE_INCOMPLETE//\{1\}/$remaining}"
+		fi
+	fi
 	if [ "$status" -eq 69 ] && [ -n "$MISSING_PROGRAM" ] && [ -n "$GUI_MISSING" ]; then
 		GUI_ERROR="${GUI_MISSING//\{1\}/$MISSING_PROGRAM}"
 	fi
@@ -292,6 +393,8 @@ if ! resolve_selected_config_root; then
 	uninstall_invalid_source "$CONFIG_ROOT"
 	exit 1
 fi
+
+if "$ERASE" && [ -z "$ERASE_NAMES" ]; then exit 64; fi
 
 if ! "$CONFIRMED" && ! "$CHECK_ONLY"; then
 	ergopti_msg uninstall.confirmation_required >&2
@@ -415,6 +518,8 @@ AUTOSTART="$CONFIG_ROOT/autostart/ergopti-hotstrings.desktop"
 [ -f "$MANIFEST" ] && [ ! -L "$MANIFEST" ] && [ -s "$MANIFEST" ] || { ergopti_msg uninstall.manifest_missing >&2; exit 1; }
 OWNED=()
 OWNED_DIGESTS=()
+RECEIPT_FILES=()
+RECEIPT_DIGESTS=()
 REMOVE_UNIT=false
 declare -A SEEN=()
 while IFS=$'\t' read -r digest relative || [ -n "$digest$relative" ]; do
@@ -439,18 +544,22 @@ while IFS=$'\t' read -r digest relative || [ -n "$digest$relative" ]; do
 	fi
 	if "$SOURCE_PRESENT"; then
 		[ ! -L "$owned" ] && [ -f "$owned" ] \
-			&& [ "$(cd -- "$(dirname -- "$owned")" && pwd -P)" = "$(dirname -- "$owned")" ] \
+			&& is_direct_folder "${owned%/*}" \
 			|| { ergopti_msg uninstall.owned_file_replaced >&2; exit 1; }
-		actual="$(sha256sum < "$owned")"
-		# A modified shipped file might contain personal data. Keep it, just as
-		# we keep files absent from the installer's payload manifest.
-		if [ "${actual%% *}" = "$digest" ]; then
-			OWNED+=("$owned")
-			OWNED_DIGESTS+=("$digest")
-			if [ "$owned" = "$UNIT" ]; then REMOVE_UNIT=true; fi
-		fi
+		RECEIPT_FILES+=("$owned")
+		RECEIPT_DIGESTS+=("$digest")
 	fi
 done < "$MANIFEST"
+hash_files "${RECEIPT_FILES[@]}" || exit 1
+for position in "${!RECEIPT_FILES[@]}"; do
+	# A modified shipped file might contain personal data. Keep it, just as
+	# we keep files absent from the installer's payload manifest.
+	if [ "${FILE_DIGESTS[$position]}" = "${RECEIPT_DIGESTS[$position]}" ]; then
+		OWNED+=("${RECEIPT_FILES[$position]}")
+		OWNED_DIGESTS+=("${RECEIPT_DIGESTS[$position]}")
+		if [ "${RECEIPT_FILES[$position]}" = "$UNIT" ]; then REMOVE_UNIT=true; fi
+	fi
+done
 
 for entry in "$UNIT" "$AUTOSTART"; do
 	if admit_source_path "$entry"; then :
@@ -495,7 +604,8 @@ fi
 # never unlinked and a new session cannot start midway through removal.
 lock_root="${XDG_RUNTIME_DIR:-${HOME:+$HOME/.cache}}"
 case "$lock_root" in /*) ;; *) uninstall_record invalid-source lock "$lock_root"; exit 1 ;; esac
-lock_root="$lock_root/ergopti"
+# The application's XDG folder, as install/launch.sh names it.
+lock_root="$lock_root/ergoptia"
 install -d -m 700 "$lock_root"
 exec 9<>"$lock_root/ergopti.lock"
 if [ ! -f /proc/self/fd/9 ]; then

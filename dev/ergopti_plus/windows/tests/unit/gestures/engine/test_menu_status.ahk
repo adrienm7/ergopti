@@ -418,33 +418,52 @@ Test("Gestures availability: the status submenu is absent from the Windows menu"
 
 ; The explanation was a menu row: a paragraph in the tray, and a French row
 ; AutoHotkey dropped (Menu.Add refuses more than 260 UTF-16 units). The menu now
-; shows « Infos… » and the native message box carries the Windows reason.
+; shows « Infos… » and a native dialog carries the Windows reason. The reason
+; tells to assign the shortcuts automatically or by hand, so the dialog offers
+; both as buttons beside OK, running the commands of the menu rows of those
+; names; a message box cannot label its buttons (maintainer, 2026-12-21).
 _GSS_InfoOpensTheWindowsReason() {
 	for Item in _MR_GetMenuDef("gestures_menu")
 		if _MR_IsForAhk(Item)
 			AssertTrue(Item.Get("type", "") != "label", "the Gestures menu shows no explanation row")
 	AssertContains(_DriverFuncBody("BuildGesturesMenu"), "_GES_MenuCommands(",
 		"the Gestures menu registers its commands from one table")
-	AssertContains(_DriverFuncBody("_GES_MenuCommands"),
-		"MenuStartupUiCommand((*) => GestureShowRecommendedInfo(), MenuStartupDiagnosticsReady)",
-		"the Infos row opens the explanation dialog")
-	InfoShown := []
-	try {
-		_GSS_WithState((State) => (GestureSystemRefresh(_GSS_FullReader()),
-			TestMsgBoxResponder((Text, Title, Options) => (InfoShown.Push(Map("text", Text, "title", Title, "options", Options)), "OK")),
-			GestureShowRecommendedInfo()))
-	} finally {
-		TestMsgBoxResponder("")
-	}
-	AssertEqual(1, InfoShown.Length, "one native message box opens")
-	AssertEqual(t("menu.gestures.recommended_reason_windows"), InfoShown[1]["text"],
+	; _DriverFuncBody reads each MenuCommand constant as the quoted id it stands
+	; for, so the pins below name the ids the setup rows register.
+	Commands := _DriverFuncBody("_GES_MenuCommands")
+	AssertContains(Commands, "MenuStartupUiCommand((*) => GestureShowRecommendedInfo(AutoConfigure, ManualTutorial, "
+		. "ChoiceQuestion_AskAmong),", "the Infos row opens the explanation dialog with the setup rows' commands")
+	AssertContains(Commands, '"auto_configure", AutoConfigure,', "the dialog's button is the row's command")
+	AssertContains(Commands, '"manual_tutorial", ManualTutorial,', "the dialog's button is the row's command")
+	Asked := []
+	Ran := []
+	_GSS_WithState((State) => (GestureSystemRefresh(_GSS_FullReader()),
+		GestureShowRecommendedInfo((*) => Ran.Push("auto"), (*) => Ran.Push("manual"),
+			(Title, Text, Labels, Done) => (Asked.Push({Title: Title, Text: Text, Labels: Labels, Done: Done}), "dialog"))))
+	AssertEqual(1, Asked.Length, "one dialog opens")
+	AssertEqual(t("menu.gestures.recommended_reason_windows"), Asked[1].Text,
 		"with every slot assigned the dialog holds the Windows reason alone")
-	AssertTrue(InStr(InfoShown[1]["title"], t("menu.gestures.notify_title")), "the dialog is titled Gestures")
-	AssertTrue(InStr(InfoShown[1]["options"], "Iconi"), "it is an information dialog")
-	AssertFalse(InStr(InfoShown[1]["text"], t("menu.gestures.recommended_note")),
+	; Titled after Windows' own gestures, not the « Gestes » notification title
+	; it used to borrow, and laid out in paragraphs and bullets, not one block.
+	AssertEqual(t("menu.gestures.info_title_windows"), Asked[1].Title, "the dialog is titled Windows gesture information")
+	AssertTrue(InStr(Asked[1].Text, "`n`n") && InStr(Asked[1].Text, "`n• "),
+		"the Windows reason is split into paragraphs and lists the two ways to assign the shortcuts")
+	AssertFalse(InStr(Asked[1].Text, t("menu.gestures.recommended_note")),
 		"Windows takes the system assignment over itself: no remove-it-first advice")
+	Labels := Asked[1].Labels
+	AssertEqual(3, Labels.Length, "OK and the two setup actions")
+	AssertEqual(t("button.ok"), Labels[1], "OK is first, the default: Enter only closes the dialog")
+	AssertEqual(t("menu.gestures.auto_configure"), Labels[2], "the button reads like the auto-configure row")
+	AssertEqual(t("menu.gestures.manual_tutorial"), Labels[3], "the button reads like the tutorial row")
+	Done := Asked[1].Done
+	Done.Call(t("button.ok"))
+	Done.Call("")
+	AssertEqual(0, Ran.Length, "OK, Escape and the close box run no setup action")
+	Done.Call(Labels[2])
+	Done.Call(Labels[3])
+	AssertEqual("auto,manual", Ran.Length = 2 ? Ran[1] . "," . Ran[2] : "", "each button runs its own row's command")
 }
-Test("Gestures menu: Infos opens the Windows reason in a message box", _GSS_InfoOpensTheWindowsReason)
+Test("Gestures menu: Infos shows the Windows reason with the setup actions as buttons", _GSS_InfoOpensTheWindowsReason)
 
 ; A greyed row shows only « label — not configured »: the recovery step it
 ; used to carry (« use Auto-configure », « open this menu again ») is in the
@@ -502,24 +521,33 @@ _GSS_InfoOpensAtOnce(Owner, State) {
 	global _DriverUiCleanupReady, _DriverMenuReady
 	SavedCleanup := IsSet(_DriverUiCleanupReady) ? _DriverUiCleanupReady : unset
 	SavedMenu := IsSet(_DriverMenuReady) ? _DriverMenuReady : unset
-	Shown := []
+	Caption := WindowTitle(t("menu.gestures.info_title_windows")) . " ahk_class AutoHotkeyGUI ahk_pid "
+		. DllCall("GetCurrentProcessId", "UInt")
+	Hwnd := 0
 	try {
 		; The configured tray is published, input registration is not done yet.
 		_DriverUiCleanupReady := true, _DriverMenuReady := true
 		Command := _GES_MenuCommands(Map())["gesture_recommended_info"]
 		AssertTrue(Command is MenuStartupUiCommand, "Infos is a startup UI command")
-		TestMsgBoxResponder((Text, *) => (Shown.Push(Text), "OK"))
+		AssertEqual(0, WinExist(Caption), "no Infos dialog is open before the click")
 		MenuCommandRun(Command, [])
-		AssertEqual(1, Shown.Length, "the dialog opens before input initialization completes")
+		Hwnd := WinExist(Caption)
+		AssertTrue(Hwnd != 0, "the dialog opens before input initialization completes")
 		AssertEqual(0, Owner.Pending.Length, "the click is not retained")
-		AssertEqual(GestureRecommendedInfoText(), Shown[1])
+		Shown := WinGetText("ahk_id " . Hwnd)
+		for Key in ["button.ok", "menu.gestures.auto_configure", "menu.gestures.manual_tutorial"]
+			AssertTrue(InStr(Shown, t(Key)), "the dialog shows the button " . Key)
 	} finally {
-		TestMsgBoxResponder("")
+		if Hwnd && WinExist("ahk_id " . Hwnd) {
+			WinClose("ahk_id " . Hwnd)
+			WinWaitClose("ahk_id " . Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
+		}
 		_DriverUiCleanupReady := IsSet(SavedCleanup) ? SavedCleanup : unset
 		_DriverMenuReady := IsSet(SavedMenu) ? SavedMenu : unset
 	}
+	AssertEqual(0, WinExist(Caption), "Escape or the close box closes the dialog")
 	for Name in ["GestureShowRecommendedInfo", "GestureRecommendedInfoText", "GestureSystemUnavailableReasons",
-			"GestureSystemUnavailableReasonKey"] {
+			"GestureSystemUnavailableReasonKey", "ChoiceQuestion_AskAmong", "_ChoiceQuestion_Show"] {
 		Body := _DriverFuncBody(Name)
 		Assert(Body != "", "the Infos path must exist: " . Name)
 		for _, Slow in ["GestureSystemRefresh", "GestureSystemReadSnapshot", "RegRead", "RebuildTrayMenu",
@@ -566,7 +594,7 @@ _GSS_RetiresTheDismissedEntries() {
 	AssertEqual("gesture_conflict_dismissed.tap_2", Deleted[2])
 	AssertEqual(0, GestureSystemRetireDismissals((*) => Records, (*) => false),
 		"a refused deletion is not counted and raises nothing")
-	Assert(InStr(FSReadUtf8Exact(A_ScriptDir . "\..\Ergoptia.ahk"), "`nGestureSystemRetireDismissals()`n"),
+	Assert(InStr(FSReadUtf8Exact(A_ScriptDir . "\..\Ergoptia.ahk"), "`nReloadTakeOver_Own(GestureSystemRetireDismissals)`n"),
 		"the boot runs the sweep")
 }
 Test("Gestures availability: boot removes the retired notice entries and nothing else", _GSS_RetiresTheDismissedEntries)

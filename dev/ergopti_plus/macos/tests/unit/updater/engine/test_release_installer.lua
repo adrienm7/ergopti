@@ -17,9 +17,9 @@ local helpers = require("tests.helpers")
 
 local TAG = "v0.0.0-dev.139"
 local DIGEST = string.rep("ab", 32)
-local URL = "https://github.com/adrienm7/ergopti/releases/download/" .. TAG .. "/ErgoptiPlus.app.zip"
-local IDS = { owner = "adrienm7", repo = "ergopti", asset = "ErgoptiPlus.app.zip",
-	archives = { { name = "ErgoptiPlus.app.zip", format = "zip" } } }
+local URL = "https://github.com/adrienm7/ergopti/releases/download/" .. TAG .. "/Ergoptia.app.zip"
+local IDS = { owner = "adrienm7", repo = "ergopti", asset = "Ergoptia.app.zip",
+	archives = { { name = "Ergoptia.app.zip", format = "zip" } } }
 
 --- Runs a shell command and returns its exit status and output.
 --- @param command string
@@ -89,7 +89,7 @@ helpers.describe("release_installer: the authenticated asset", function()
 	helpers.it("refuses an archive without its digest, at another URL, or absent", function()
 		helpers.assert_nil(Installer.find_asset(release({ name = IDS.asset, browser_download_url = URL }), IDS))
 		helpers.assert_nil(Installer.find_asset(release({ name = IDS.asset,
-			browser_download_url = "https://evil.example/ErgoptiPlus.app.zip", digest = "sha256:" .. DIGEST }), IDS))
+			browser_download_url = "https://evil.example/Ergoptia.app.zip", digest = "sha256:" .. DIGEST }), IDS))
 		helpers.assert_nil(Installer.find_asset(release({ name = IDS.asset, browser_download_url = URL,
 			digest = "md5:0" }), IDS))
 		helpers.assert_nil(Installer.find_asset({ tag_name = TAG, assets = {} }, IDS))
@@ -120,14 +120,14 @@ end)
 helpers.describe("release_installer: staging and replacement dispatch", function()
 	local Installer = fresh_installer()
 	local env = {
-		ERGOPTI_LAUNCHER_EXECUTABLE = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus",
+		ERGOPTI_LAUNCHER_EXECUTABLE = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia",
 		ERGOPTI_LAUNCHER_PID = "4242",
 		TMPDIR = "/private/tmp/user",
 	}
 	Installer._getenv = function(name) return env[name] end
 
 	helpers.it("reads the installed app and the launcher from the launcher's environment", function()
-		helpers.assert_eq(Installer.app_bundle(), "/Applications/ErgoptiPlus.app")
+		helpers.assert_eq(Installer.app_bundle(), "/Applications/Ergoptia.app")
 		helpers.assert_eq(Installer.launcher_pid(), "4242")
 	end)
 
@@ -146,13 +146,13 @@ helpers.describe("release_installer: staging and replacement dispatch", function
 		helpers.assert_eq(call.args[4], URL)
 		helpers.assert_eq(call.args[5], DIGEST)
 		helpers.assert_eq(call.args[7], "0.0.0-dev.139")
-		helpers.assert_eq(call.args[8], "/Applications/ErgoptiPlus.app")
+		helpers.assert_eq(call.args[8], "/Applications/Ergoptia.app")
 		helpers.assert_true(call.args[6]:match("^/Applications/%.ergopti%-release%-install%-%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d%-%d+$") ~= nil, "the private stage belongs to the destination parent, regardless of TMPDIR")
-		call.on_done(0, "READY " .. call.args[6] .. "/app/ErgoptiPlus.app\n", "")
+		call.on_done(0, "READY " .. call.args[6] .. "/app/Ergoptia.app\n", "")
 		call.on_done(10, "FAILED native:offline\n", "curl: (6) Could not resolve host")
 		call.on_done(21, "", "")
 		call.on_done(27, "", "code object is not signed")
-		helpers.assert_eq(results[1][1], call.args[6] .. "/app/ErgoptiPlus.app")
+		helpers.assert_eq(results[1][1], call.args[6] .. "/app/Ergoptia.app")
 		helpers.assert_eq(results[2][2], "download")
 		-- UPD-11: the download failure keeps its receipt for the Versions window
 		helpers.assert_eq(results[2][4].network_status, "disconnected", "upd-11: the failure receipt is handed on")
@@ -206,7 +206,7 @@ helpers.describe("release_installer: staging and replacement dispatch", function
 		end
 		local asset = { tag = TAG, version = "0.0.0-dev.139", url = URL, digest = DIGEST, format = "zip" }
 		helpers.assert_true(Installer.stage(asset, function(...) result = { ... } end))
-		callback(0, "READY /private/tmp/foreign/app/ErgoptiPlus.app\n", "")
+		callback(0, "READY /private/tmp/foreign/app/Ergoptia.app\n", "")
 		helpers.assert_nil(result[1], "a foreign receipt must not reach the swap owner")
 		helpers.assert_eq(result[2], "verify")
 	end)
@@ -261,7 +261,7 @@ helpers.describe("release_installer: staging and replacement dispatch", function
 			ran[#ran + 1] = { executable = executable, args = args, completed = completed }
 			return true
 		end
-		helpers.assert_true(Installer.arm_swap("/private/tmp/user/x/app/ErgoptiPlus.app", function(armed)
+		helpers.assert_true(Installer.arm_swap("/private/tmp/user/x/app/Ergoptia.app", function(armed)
 			observed[#observed + 1] = armed
 		end))
 		helpers.assert_eq(observed, {}, "dispatch alone must not acknowledge the detached installer")
@@ -272,9 +272,9 @@ helpers.describe("release_installer: staging and replacement dispatch", function
 		helpers.assert_true(args[2]:find("nohup", 1, true) ~= nil, "the replacement outlives this process")
 		helpers.assert_eq(args[4], Installer.SWAP_SCRIPT)
 		helpers.assert_eq(args[5], "4242")
-		helpers.assert_eq(args[6], "/Applications/ErgoptiPlus.app")
-		helpers.assert_eq(args[7], "/private/tmp/user/x/app/ErgoptiPlus.app")
-		helpers.assert_eq(args[8], "/Applications/ErgoptiPlus.app.previous")
+		helpers.assert_eq(args[6], "/Applications/Ergoptia.app")
+		helpers.assert_eq(args[7], "/private/tmp/user/x/app/Ergoptia.app")
+		helpers.assert_eq(args[8], "/Applications/Ergoptia.app.previous")
 		helpers.assert_eq(args[9], "/private/tmp/user/x/swap.log")
 		helpers.assert_eq(select(1, Installer.arm_swap("/etc/passwd", function() end)), false, "only a staged app is accepted")
 	end)
@@ -283,7 +283,7 @@ helpers.describe("release_installer: staging and replacement dispatch", function
 		env.ERGOPTI_LAUNCHER_EXECUTABLE = nil
 		helpers.assert_nil(Installer.app_bundle())
 		helpers.assert_eq(Installer.stage({ tag = TAG }, function() end), false)
-		helpers.assert_eq(select(1, Installer.arm_swap("/private/tmp/user/x/app/ErgoptiPlus.app", function() end)), false)
+		helpers.assert_eq(select(1, Installer.arm_swap("/private/tmp/user/x/app/Ergoptia.app", function() end)), false)
 	end)
 end)
 
@@ -303,12 +303,12 @@ helpers.describe("release_installer: the staging script under /bin/sh", function
 			.. ' [ "$1" = "--output" ] && out=$2; shift; done; '
 			.. (opts.curl_fails and "exit 22" or "cp " .. quote(payload) .. ' "$out"'))
 		local shasum = fake(tools, "shasum", 'sha256sum "$3"')
-		local ditto = fake(tools, "ditto", 'echo ditto >> ' .. quote(calls) .. '\nmkdir -p "$4/ErgoptiPlus.app/Contents"')
+		local ditto = fake(tools, "ditto", 'echo ditto >> ' .. quote(calls) .. '\nmkdir -p "$4/Ergoptia.app/Contents"')
 		local tar = fake(tools, "tar", 'echo tar >> ' .. quote(calls) .. '\n'
-			.. (opts.extract_fails and "exit 1" or 'mkdir -p "$4/ErgoptiPlus.app/Contents"'))
+			.. (opts.extract_fails and "exit 1" or 'mkdir -p "$4/Ergoptia.app/Contents"'))
 		local plist = fake(tools, "PlistBuddy", 'echo ' .. quote(opts.version or "0.0.0-dev.139"))
 		local codesign = fake(tools, "codesign", 'echo "codesign $1" >> ' .. quote(calls)
-			.. '\nif [ "$1" = "-d" ]; then echo "designated => identifier \\"com.ergoptiplus.app\\""; exit 0; fi\n'
+			.. '\nif [ "$1" = "-d" ]; then echo "designated => identifier \\"fr.ergopti.ergoptia\\""; exit 0; fi\n'
 			.. (opts.unsigned and "exit 1" or "exit 0"))
 		local script = Installer.STAGE_SCRIPT
 			:gsub("/usr/bin/curl", curl):gsub("/usr/bin/shasum", shasum):gsub("/usr/bin/ditto", ditto)
@@ -321,8 +321,8 @@ helpers.describe("release_installer: the staging script under /bin/sh", function
 		-- The archive bounds the installer reads from the shared updater defaults.
 		local status, output = sh("ERGOPTI_RELEASE_STAGE_TIMEOUT_MS=1200000 ERGOPTI_RELEASE_STAGE_IDLE_MS=600000 sh -c "
 			.. quote(script) .. " stage " .. quote(URL) .. " " .. quote(digest)
-			.. " " .. quote(dir .. "/stage") .. " 0.0.0-dev.139 /Applications/ErgoptiPlus.app "
-			.. quote(opts.format or "zip") .. " " .. quote(opts.bundle or "ErgoptiPlus.app"))
+			.. " " .. quote(dir .. "/stage") .. " 0.0.0-dev.139 /Applications/Ergoptia.app "
+			.. quote(opts.format or "zip") .. " " .. quote(opts.bundle or "Ergoptia.app"))
 		if opts.parent_readonly then assert(sh("chmod 700 " .. quote(dir)) == 0) end
 		local called = read(calls) or ""
 		local retained_archive = read(dir .. "/stage/release." .. (opts.format or "zip"))
@@ -376,14 +376,14 @@ helpers.describe("release_installer: the staging script under /bin/sh", function
 	helpers.it("prints READY only after the digest, the version and the signature pass", function()
 		local status, output, called = stage({})
 		helpers.assert_eq(status, 0, output)
-		helpers.assert_true(output:match("^READY /.+/stage/app/ErgoptiPlus%.app") ~= nil, output)
+		helpers.assert_true(output:match("^READY /.+/stage/app/Ergoptia%.app") ~= nil, output)
 		helpers.assert_eq(called, "curl\nditto\ncodesign -d\ncodesign --verify\n")
 	end)
 
 	helpers.it("uses only the declared tar extractor after integrity verification", function()
 		local status, output, called = stage({ format = "tar.xz" })
 		helpers.assert_eq(status, 0, output)
-		helpers.assert_true(output:match("^READY /.+/stage/app/ErgoptiPlus%.app") ~= nil, output)
+		helpers.assert_true(output:match("^READY /.+/stage/app/Ergoptia%.app") ~= nil, output)
 		helpers.assert_eq(called, "curl\ntar\ncodesign -d\ncodesign --verify\n")
 		local rejected, text, before = stage({ format = "tar.xz", digest = string.rep("0", 64) })
 		helpers.assert_eq(rejected, 21)
@@ -407,7 +407,7 @@ helpers.describe("release_installer: the staging script under /bin/sh", function
 
 	helpers.it("refuses undeclared formats and foreign bundle paths before download", function()
 		for _, options in ipairs({ { format = "tar.gz" }, { format = "unowned" },
-			{ bundle = "../ErgoptiPlus.app" }, { bundle = "/ErgoptiPlus.app" }, { bundle = "" },
+			{ bundle = "../Ergoptia.app" }, { bundle = "/Ergoptia.app" }, { bundle = "" },
 			{ bundle = "." }, { bundle = "foreign" } }) do
 			local status, output, called = stage(options)
 			helpers.assert_eq(status, 20)
@@ -457,7 +457,7 @@ helpers.describe("release_installer: the download failure receipt (upd-11)", fun
 		for _, case in ipairs({
 			{ "FAILED native:offline\n", "offline" }, { "FAILED native:certificate\n", "certificate" },
 			{ "FAILED native:proxy\n", "proxy" }, { "FAILED native:file_write\n", "unknown" },
-			{ "FAILED native:connect\n", "unknown" }, { "FAILED curl:5\n", "proxy" },
+			{ "FAILED native:connect\n", "unreachable" }, { "FAILED curl:5\n", "proxy" },
 			{ "FAILED curl:60\n", "certificate" }, { "FAILED curl:22\n", "unknown" },
 			{ "FAILED native:forged\n", "unknown" }, { "", "unknown" }, { "READY /x\n", "unknown" },
 		}) do
@@ -474,7 +474,7 @@ helpers.describe("release_installer: the replacement script under /bin/sh", func
 
 	local function swap(opts)
 		local dir = scratch()
-		local app, staged, previous = dir .. "/ErgoptiPlus.app", dir .. "/stage/app/ErgoptiPlus.app", dir .. "/ErgoptiPlus.app.previous"
+		local app, staged, previous = dir .. "/Ergoptia.app", dir .. "/stage/app/Ergoptia.app", dir .. "/Ergoptia.app.previous"
 		assert(sh("mkdir -p " .. quote(app) .. " " .. quote(staged)) == 0)
 		write(app .. "/marker", "installed")
 		write(staged .. "/marker", "chosen")
@@ -693,11 +693,11 @@ helpers.describe("release_installer: declared archive preference and historical 
 		-- The Linux bundle keeps the tarball stem of the current app name.
 		local stem = require("core.text.engine.repo_paths").products["app.tarball_stem"]
 		helpers.assert_eq(defaults.release_assets.linux_bundle, stem .. "-linux.tar.gz")
-		helpers.assert_eq(defaults.release_assets.macos_bundle, "ErgoptiPlus.app.zip", "current producers retain ZIP")
+		helpers.assert_eq(defaults.release_assets.macos_bundle, "Ergoptia.app.zip", "current producers retain ZIP")
 		local identity = assert(Archives.resolve(defaults))
 		helpers.assert_eq(identity.archives, {
-			{ name = "ErgoptiPlus.app.tar.xz", format = "tar.xz" },
-			{ name = "ErgoptiPlus.app.zip", format = "zip" },
+			{ name = "Ergoptia.app.tar.xz", format = "tar.xz" },
+			{ name = "Ergoptia.app.zip", format = "zip" },
 		})
 		for _, mutate in ipairs({
 			function(value) value.release_install.macos_archives[1].format = "unowned" end,
@@ -719,7 +719,7 @@ helpers.describe("release_installer: declared archive preference and historical 
 
 	helpers.it("passes the admitted format to the actual native stage and refuses unknown formats before dispatch", function()
 		local environment = {
-			ERGOPTI_LAUNCHER_EXECUTABLE = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus",
+			ERGOPTI_LAUNCHER_EXECUTABLE = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia",
 			TMPDIR = "/private/tmp/user",
 		}
 		Installer._getenv = function(name) return environment[name] end
@@ -732,7 +732,7 @@ helpers.describe("release_installer: declared archive preference and historical 
 			local asset = { tag = TAG, version = "0.0.0-dev.139", url = URL, digest = DIGEST, format = format }
 			helpers.assert_eq(Installer.stage(asset, function() end), true)
 			helpers.assert_eq(calls[#calls].args[9], format)
-			helpers.assert_eq(calls[#calls].args[10], "ErgoptiPlus.app")
+			helpers.assert_eq(calls[#calls].args[10], "Ergoptia.app")
 		end
 		for _, format in ipairs({ "unowned", false, 2 }) do
 			helpers.assert_eq(Installer.stage({ tag = TAG, format = format }, function() end), false)
@@ -745,7 +745,7 @@ end)
 helpers.describe("release_installer: the native stage request", function()
 	local Installer = fresh_installer()
 	Installer._getenv = function(name)
-		if name == "ERGOPTI_LAUNCHER_EXECUTABLE" then return "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus" end
+		if name == "ERGOPTI_LAUNCHER_EXECUTABLE" then return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia" end
 		if name == "TMPDIR" then return "/private/tmp/user" end
 	end
 

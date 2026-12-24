@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/run_daemon_live.sh
+# apps/ergoptia/src/linux/tests/hardware/run_daemon_live.sh
 #
 # A desktop for run_daemon_live.lua: an X server, a session bus, the
 # accessibility bus, a window manager, a focused GTK text field (the fail-closed
@@ -83,10 +83,10 @@ if [ "${CUSTODY}" = "0" ]; then
 		if [ -z "${RUNNER_TEMP:-}" ]; then CUSTODY=2; fi
 		receipt="${RUNNER_TEMP:-}/stable-linux-simultaneous-native.json"
 		if [ "$CUSTODY" = "0" ]; then
-			node ../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt "$receipt" || CUSTODY=$?
+			node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt "$receipt" || CUSTODY=$?
 		fi
 		if [ "$CUSTODY" = "0" ]; then
-			mode="$(node ../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?
+			mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?
 		fi
 	else
 		mode=full
@@ -166,7 +166,7 @@ if ! kill -0 "${EDITOR_PID}" 2>/dev/null; then
 	kill ${PIDS} "${HOST}" 2>/dev/null
 	exit 2
 fi
-PATH="${SECRET_TOOL_SHIM}:${PATH}" luajit tests/hardware/run_daemon_live.lua
+ERGOPTI_FIXTURE_COMMANDS="${SECRET_TOOL_SHIM}" luajit tests/hardware/run_daemon_live.lua
 TYPED=$?
 kill -TERM "${HOST}" 2>/dev/null
 wait "${HOST}"

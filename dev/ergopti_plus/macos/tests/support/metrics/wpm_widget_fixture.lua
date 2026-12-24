@@ -8,12 +8,13 @@ local helpers = require("tests.helpers")
 --- @param callback function Receives the widget and its native state.
 --- @param position table|nil Persisted coordinates keyed by storage setting.
 local function with_widget(callback, position)
-	helpers.with_stub_scope({ "metrics.ui.wpm.widget", "metrics.ui.wpm.shared", "core.ui.ui.tooltip",
+	helpers.with_stub_scope({ "metrics.ui.wpm.widget", "metrics.adapters.dock_frame", "platform.focus.running_application", "metrics.ui.wpm.shared",
+		"core.ui.ui.tooltip",
 		"metrics.engine", "core.logger.engine.logger", "core.fs.engine.paths", "core.timing.engine.timings", "core.events.timer_scheduler",
 		"core.ui.adapters.graphics_renderer", "core.fs.adapters.storage",
 		"core.ui.adapters.system_accessibility" }, function()
 		local state = { timers = {}, taps = {}, canvases = {}, logs = {}, now = 1, last_input = 1, preview = false,
-			wpm = 42, spoken = {} }
+			wpm = 42, spoken = {}, stored = {}, deleted = {} }
 		local function phase(name)
 			if state.on_phase then state.on_phase(name) end
 		end
@@ -26,8 +27,10 @@ local function with_widget(callback, position)
 		end
 		package.loaded["core.logger.engine.logger"] = logger
 		package.loaded["core.fs.engine.paths"] = { shared = helpers.shared }
+		-- Writes and deletions are recorded in state.stored / state.deleted.
 		package.loaded["core.fs.adapters.storage"] = { get = function(key) return position and position[key] end,
-			set = function() end, delete = function() end }
+			set = function(key, value) state.stored[key] = value end,
+			delete = function(key) state.deleted[key] = true end }
 		package.loaded["metrics.engine"] = { get_live_stats = function()
 			phase("stats")
 			if state.stats_failure then error("PRIVATE_DETAIL") end
@@ -38,7 +41,8 @@ local function with_widget(callback, position)
 			return true
 		end }
 		package.loaded["metrics.ui.wpm.shared"] = { get_active_source = function() return "manual" end,
-			resolve_group_hex = function() return nil end, unit_label = function() return "WPM" end }
+			resolve_group_hex = function() return nil end, unit_label = function() return "WPM" end,
+			edit_done_label = function() return "Done" end }
 		package.loaded["core.ui.ui.tooltip"] = { is_visible = function() phase("tooltip"); return state.preview end }
 		package.loaded["core.events.timer_scheduler"] = {
 			every = function(_, run)
@@ -63,6 +67,11 @@ local function with_widget(callback, position)
 					if name == "hide" then self.hidden = true end
 					return self
 				end
+			end
+			local replace = canvas.replaceElements
+			function canvas:replaceElements(elements)
+				self.elements = elements
+				return replace(self)
 			end
 			function canvas:show()
 				helpers.assert_eq(self.deleted, false, "retired canvas cannot be shown")
@@ -91,10 +100,38 @@ local function with_widget(callback, position)
 		local widget = helpers.load_with_stubs("metrics.ui.wpm.widget", {
 			timer = { absoluteTime = function() return state.now * 1000000000 end },
 			processInfo = { processID = 4242 },
-			screen = { mainScreen = function()
-				phase("screen")
-				return { fullFrame = function() return { x = 0, y = 0, w = 1600, h = 1000 } end }
+			-- state.dock_frame is the Dock tile list's AXFrame; nil = no Dock running.
+			application = { applicationsForBundleID = function(bundle_id)
+				state.dock_reads = (state.dock_reads or 0) + 1
+				helpers.assert_eq(bundle_id, "com.apple.dock")
+				return state.dock_frame and { { bundle = bundle_id } } or {}
 			end },
+			axuielement = { applicationElement = function()
+				local function element(attributes)
+					local el = {}
+					function el:setTimeout(seconds) state.dock_timeout = seconds; return self end
+					function el:attributeValue(name) return attributes[name] end
+					return el
+				end
+				local list = element({ AXRole = "AXList", AXFrame = state.dock_frame })
+				return element({ AXChildren = { element({ AXRole = "AXMenuBar" }), list } })
+			end },
+			screen = {
+				mainScreen = function()
+					phase("screen")
+					local full = state.full_frame or { x = 0, y = 0, w = 1600, h = 1000 }
+					return { fullFrame = function() return full end,
+						frame = function() return state.visible_frame or full end }
+				end,
+				-- state.screens lists extra displays' frames, beside the main one.
+				allScreens = function()
+					local screens = {}
+					for index, frame in ipairs(state.screens or {}) do
+						screens[index] = { frame = function() return frame end }
+					end
+					return screens
+				end,
+			},
 			eventtap = {
 				event = {
 					types = { mouseMoved = 1, leftMouseDown = 2, rightMouseDown = 3, scrollWheel = 4,

@@ -1,1 +1,0 @@
-import{wt as e}from"./CFanQ2AK.js";e();

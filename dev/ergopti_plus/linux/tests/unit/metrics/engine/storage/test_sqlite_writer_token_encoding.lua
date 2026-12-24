@@ -26,6 +26,12 @@ local function migrate(answers)
 	local uv = require("luv")
 	local created_dirs, mkdtemp = {}, uv.fs_mkdtemp
 	os.execute = function() return 0 end
+	-- The sqlite3 CLI is present for the trusted resolver; io.popen stands in for it.
+	local SystemCommands = require("core.process.engine.system_commands")
+	SystemCommands._set_available(function(name, question)
+		if question == "has" then return name == "sqlite3" end
+		return nil
+	end)
 	io.popen = function(command)
 		local content, status = "", 0
 		if command:find("SELECT sql FROM sqlite_master", 1, true) then
@@ -106,6 +112,7 @@ local function migrate(answers)
 		return first
 	end, debug.traceback)
 	os.execute, io.popen = previous_execute, previous_popen
+	SystemCommands._set_available(nil)
 	uv.fs_mkdtemp = mkdtemp
 	local observations = { dirs = #created_dirs }
 	if answers.existing_backup then
@@ -118,7 +125,7 @@ local function migrate(answers)
 	if answers.fifo then
 		os.remove(backup)
 		assert(uv.fs_mkdir(backup, 448))
-		while not exited do uv.run("once") end
+		while process and not exited do uv.run("once") end
 		os.remove(backup)
 	end
 	if answers.existing_backup then os.remove(backup) end

@@ -4,7 +4,7 @@
 --- refused recovery names its failing step.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/static/ergopti_plus/macos', root .. '/static/ergopti_plus/_shared'
+ local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/_shared'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
@@ -124,7 +124,7 @@ helpers.describe('durable day settlement during real SQLite rebuild', function()
 import importlib.util,os,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/'static/ergopti_plus/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 os.environ['ERGOPTI_REBUILD_CASE']='wifi'
@@ -135,7 +135,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-wifi-') as tmp:
 print('PASS')
 ]]
   local lua = os.getenv('LUA') or arg[-1]
-  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. '../../..') .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
+  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
   local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
   helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS\n')
  end)
@@ -146,7 +146,7 @@ print('PASS')
 import importlib.util,os,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/'static/ergopti_plus/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 os.environ['ERGOPTI_REBUILD_CASE']=sys.argv[4]
@@ -161,7 +161,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-day-settle-') as tmp:
 print('PASS: replay settled one prior-day word')
 ]]
    local lua = os.getenv('LUA') or arg[-1]
-   local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. '../../..') .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' ' .. quote(case) .. ' 2>&1'
+   local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' ' .. quote(case) .. ' 2>&1'
    local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
    helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS: replay settled one prior-day word\n')
   end)
@@ -175,7 +175,7 @@ print('PASS: replay settled one prior-day word')
 import importlib.util,os,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/'static/ergopti_plus/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 os.environ['ERGOPTI_REBUILD_CASE']='changed'
@@ -188,7 +188,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-recovery-cause-') as tmp:
 print('PASS: recovery refusal names its step')
 ]]
   local lua = os.getenv('LUA') or arg[-1]
-  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. '../../..') .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
+  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
   local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
   helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS: recovery refusal names its step\n')
  end)

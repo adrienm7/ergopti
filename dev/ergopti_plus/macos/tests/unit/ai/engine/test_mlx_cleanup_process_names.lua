@@ -37,7 +37,7 @@ local function receive_launcher(commands, kind, options)
 	if kind == "pid" then
 		first, last = 'if [ -f "$MLX_PID_FILE" ]; then ', 'PGREP_PIDS='
 	else
-		first, last = 'PGREP_PIDS=', 'sleep 3; '
+		first, last = 'PGREP_PIDS=', '/bin/sleep 3; '
 	end
 	return fixture.receive(fixture.region(commands.launcher, first, last), options)
 end

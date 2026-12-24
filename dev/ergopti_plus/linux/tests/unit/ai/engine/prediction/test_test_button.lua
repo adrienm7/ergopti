@@ -91,7 +91,9 @@ helpers.describe("Linux test prediction engine", function()
 		if not ok then error(err, 0) end
 	end)
 
-	helpers.it("shows but does not log the backend's untrusted failure text", function()
+	-- The backend's text is untrusted English detail: neither the log nor the
+	-- localized notice carries it (i18n-raw-reason-2026-12-16).
+	helpers.it("neither shows nor logs the backend's untrusted failure text", function()
 		local logger = assert(dofile(require("core.fs.engine.paths").shared("core/logger/engine/init.lua")))
 		local logs = {}
 		logger.set_level("trace")
@@ -100,7 +102,7 @@ helpers.describe("Linux test prediction engine", function()
 		local ok, err = pcall(function()
 			engine.test_prediction()
 			seen.chats[1].on_done(nil, "HTTP 400: private_echo_892")
-			helpers.assert_true(latest(seen):find("private_echo_892", 1, true) ~= nil, "notice retains diagnostic")
+			helpers.assert_eq(latest(seen), require("core.i18n.engine.i18n").get("llm.test_prediction.failed"))
 			local output = table.concat(logs, "\n")
 			helpers.assert_nil(output:find("private_echo_892", 1, true))
 			helpers.assert_true(output:find("HTTP 400", 1, true) ~= nil)
@@ -109,12 +111,13 @@ helpers.describe("Linux test prediction engine", function()
 		if not ok then error(err, 0) end
 	end)
 
-	helpers.it("shows the backend's failure", function()
+	helpers.it("tells the backend's failure in the user's language", function()
 		local engine, seen = fixture({ model = "local-a" })
 		local ok, err = pcall(function()
 			engine.test_prediction()
 			seen.chats[1].on_done(nil, "quota exceeded")
-			helpers.assert_true(latest(seen):find("quota exceeded", 1, true) ~= nil)
+			helpers.assert_eq(latest(seen), require("core.i18n.engine.i18n").get("llm.test_prediction.failed"))
+			helpers.assert_nil(latest(seen):find("quota exceeded", 1, true))
 		end)
 		restore()
 		if not ok then error(err, 0) end

@@ -21,7 +21,7 @@
 //
 // NOTE: This target could not be built or executed in the environment this fix
 // was authored in (no Xcode / macOS Swift toolchain available). Verify with
-// `swift test --package-path static/ergopti_plus/macos/launcher` on macOS.
+// `swift test --package-path apps/ergoptia/src/macos/launcher` on macOS.
 // ==============================================================================
 
 import Darwin

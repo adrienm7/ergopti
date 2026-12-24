@@ -13,6 +13,7 @@ local ShellRunner = require("core.process.adapters.shell_runner")
 local Scheduler = require("core.events.timer_scheduler")
 local Logger = require("core.logger.engine.logger")
 local TableUtil = require("core.text.engine.table_util")
+local Identifiers = require("core.text.engine.identifiers")
 local runtime = hs
 local LOG = "healthcheck.appleevents"
 local active = {}
@@ -53,7 +54,7 @@ local function identity()
 	local path, executable, bundle = info.bundlePath, info.executablePath, info.bundleID
 	if type(path) ~= "string" or path:sub(1, 1) ~= "/" or path:sub(-4) ~= ".app"
 		or path:find("%c") or type(bundle) ~= "string" or bundle == ""
-		or executable ~= path .. "/Contents/MacOS/Hammerspoon" then return nil end
+		or executable ~= path .. "/Contents/MacOS/" .. Identifiers.app.engine_executable then return nil end
 	return { pid = info.processID, path = path, executable = executable, bundle = bundle }
 end
 

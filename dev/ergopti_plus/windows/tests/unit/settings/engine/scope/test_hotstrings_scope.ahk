@@ -22,7 +22,7 @@ _HotstringsScopeFixture(PersonalCount := 1, InitialSuffix := "") {
 	Fixture.options["personal_path"] := Fixture.personal[1]
 	Fixture.options["catalogue"] := (*) => Fixture.catalogue
 	Fixture.options["sections"] := (*) => [{ Name: "words" }]
-	Fixture.options["language_paths"] := (*) => []
+	Fixture.options["category_gate_paths"] := (*) => []
 	; The cohort, refusal and rollback cases below exercise the journal every
 	; reloading scope shares; _HotstringsScopeAppliesLive takes the live path.
 	Fixture.options["live"] := 0
@@ -686,6 +686,32 @@ _HotstringsScopeMeasuredDelayRoundTrip() {
 }
 Test("hotstrings-scope: recommended and clear both leave every measured family on its declared delay and restore exact stores on refusal",
 	_HotstringsScopeMeasuredDelayRoundTrip)
+
+; Every category gate the boot seeds is restored on, the native groups without a
+; static row included: « Réduction des distances » of the French plus-layer
+; hotstrings kept its gate off, because only the language packs were listed
+; (hotstrings-restore-ticks). The shared plan of macOS and Linux names every group.
+_HotstringsScopeRestoresEveryCategoryGate() {
+	Seeded := Map()
+	HotstringsSeedLanguageCategoryGates(Seeded)
+	Gates := _HotstringsScopeCategoryGatePaths()
+	Inventory := ManifestScopeInventory("hotstrings", Map("catalogue", (*) => Gates))
+	Rows := ManifestScopePlan("hotstrings", "recommended", Inventory).operations
+	Restored := Map()
+	for Row in Rows {
+		if Row.Section == ConfigLeaf.CATEGORY_ENABLED && !(Row.HasOwnProp("Delete") && Row.Delete)
+			Restored[Row.Key] := Row.Value
+	}
+	Assert(Seeded.Count >= 10, "the boot seeds the native and language category gates")
+	for Category in Seeded {
+		Key := _CategoryEnabledKey(Category)
+		Assert(Restored.Has(Key), "the restore writes no row for category_enabled." . Key)
+		AssertEqual(true, Restored[Key], "category_enabled." . Key . " is restored on")
+	}
+	Assert(Restored.Has("french_distancesreduction"), "the French distance reduction gate is restored")
+}
+Test("hotstrings-scope: the restore turns every seeded category gate on (hotstrings-restore-ticks)",
+	_HotstringsScopeRestoresEveryCategoryGate)
 
 
 ; Native phase timing for the unchanged capacity subject. The real test clock

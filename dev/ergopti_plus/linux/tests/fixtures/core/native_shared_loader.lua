@@ -8,6 +8,8 @@
 
 local source, installed, module, target, mode, receipt = arg[1], arg[2], arg[3], arg[4], arg[5], arg[6]
 package.path = installed .. '/?.lua;' .. source .. '/?.lua;' .. source .. '/?/init.lua;' .. source .. '/../_shared/?.lua;' .. source .. '/../_shared/?/init.lua;' .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
 local uv, Json = require('luv'), require('core.text.engine.json')
 local Paths = require('core.fs.engine.paths')

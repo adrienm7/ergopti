@@ -44,6 +44,12 @@
 local M = {}
 local TextUtils = require("core.text.engine.utils_core")
 local Separators = require("menu.engine.separators")
+local MenuItemRef = require("menu.engine.item_ref")
+
+-- Built row -> the menu item reference naming it, shared by every instance.
+local _row_refs = require("menu.engine.row_refs")
+-- What each OS capability a feature requires answers now, shared by every instance.
+local Capabilities = require("menu.engine.capabilities")
 
 --- Captures plain source records and callback maps before a reasoned group calls native owners.
 local function reasoned_group_snapshot(value, seen)
@@ -356,6 +362,37 @@ function M.new(deps)
 	-- Parsed manifest for the session — invalidated by R.invalidate_cache().
 	local _cache = nil
 
+	--- Tags a built row or provider row with the reference that names it.
+	--- @param row table|nil The row.
+	--- @param menu_key string Owning menu declaration.
+	--- @param name string|nil Row id, or the config path of a feature row.
+	--- @param value any|nil The value of one choice of a choice row.
+	--- @return table|nil row The same row.
+	local function tag_row(row, menu_key, name, value)
+		if type(row) == "table" and type(name) == "string" and name ~= "" then
+			_row_refs[row] = menu_key .. "/" .. name .. (value ~= nil and "=" .. tostring(value) or "")
+		end
+		return row
+	end
+
+	--- The menu item reference of a row this renderer built, or nil.
+	--- @param row table A built row or provider row.
+	--- @return string|nil key « menu_key/row » or « menu_key/row=value ».
+	function R.row_ref(row)
+		return type(row) == "table" and _row_refs[row] or nil
+	end
+
+	--- Gives a row a driver rebuilt from a provider row the same reference.
+	--- @param target table Row the driver built.
+	--- @param source table Provider row it was built from.
+	--- @return table target
+	function R.carry_row_ref(target, source)
+		if type(target) == "table" and type(source) == "table" and _row_refs[source] ~= nil then
+			_row_refs[target] = _row_refs[source]
+		end
+		return target
+	end
+
 
 
 
@@ -406,6 +443,25 @@ function M.new(deps)
 			return {}
 		end
 		return arr
+	end
+
+
+
+
+	--- Checks a menu item reference against the manifest this renderer reads.
+	--- @param text any The reference (menu/engine/item_ref.lua).
+	--- @return table|nil resolved
+	--- @return string|nil code A closed MenuItemRef.ERRORS code, or "manifest" when unreadable.
+	function R.resolve_menu_ref(text)
+		local root = get_manifest_root()
+		if type(root) ~= "table" then return nil, "manifest" end
+		return MenuItemRef.resolve(root, platform, text)
+	end
+
+	--- Every row a menu item reference may name, in manifest order.
+	--- @return table entries See MenuItemRef.bindable_rows.
+	function R.bindable_menu_rows()
+		return MenuItemRef.bindable_rows(get_manifest_root())
 	end
 
 
@@ -536,7 +592,8 @@ function M.new(deps)
 	---   grey for another cause and still owes the reason; "plain" owes it unless
 	---   already grey, as a caption or a row naming its own reason is.
 	local function off_rule_role(item)
-		if item.submenu_off_reason_key ~= nil or item.readable_when_off == true then return "live" end
+		if item.submenu_off_reason_key ~= nil or item.readable_when_off == true
+			or item.independent_of_category == true then return "live" end
 		if item.disabled_when ~= nil and item.disabled_reason_key == nil and is_for_platform(item) then
 			return "unreasoned"
 		end
@@ -559,6 +616,87 @@ function M.new(deps)
 					if row.tooltip == nil then row.tooltip = reason end
 				end
 				row.disabled = true
+				row.fn = nil
+				row.menu = nil
+			end
+		end
+	end
+
+	--- The first capability a menu's enable row requires that this driver's
+	--- probe answers unavailable. A capability this platform does not probe,
+	--- an unregistered one and an unanswered probe leave the menu as built.
+	--- @param manifest_key string Menu definition key.
+	--- @param menu_def table The menu's declaration.
+	--- @return string|nil name The unavailable capability.
+	--- @return table|nil declaration Its `[menu.capabilities]` entry.
+	local function unavailable_capability(manifest_key, menu_def)
+		for _, item in ipairs(menu_def) do
+			if type(item) == "table" and item.type == "toggle" and item.requires ~= nil and is_for_platform(item) then
+				local root = get_manifest_root()
+				local declared = type(root) == "table" and type(root.capabilities) == "table" and root.capabilities or {}
+				for _, name in ipairs(item.requires) do
+					local declaration = declared[name]
+					if type(declaration) ~= "table" or type(declaration.reason_key) ~= "string" then
+						Logger.error(LOG, "'%s' requires the undeclared capability '%s' — its rows stay live.",
+							manifest_key, tostring(name))
+					elseif is_for_platform(declaration) then
+						local available, err = Capabilities.read(name)
+						if err ~= nil then
+							Logger.error(LOG, "The '%s' capability probe gave no answer (%s) — '%s' stays live.",
+								name, err, manifest_key)
+						end
+						if available == false then return name, declaration end
+					end
+				end
+			end
+		end
+		return nil, nil
+	end
+
+	--- The references of every declared row that fixes a capability: the way
+	--- out stays clickable while the capability is missing.
+	--- @param name string Capability name.
+	--- @return table refs Set of « menu_key/row_id ».
+	local function capability_fix_refs(name)
+		local refs = {}
+		local root = get_manifest_root()
+		if type(root) ~= "table" then return refs end
+		for key, rows in pairs(root) do
+			if type(rows) == "table" and rows[1] ~= nil then
+				for _, row in ipairs(rows) do
+					if type(row) == "table" and type(row.fixes) == "table" and type(row.id) == "string" then
+						for _, fixed in ipairs(row.fixes) do
+							if fixed == name then refs[key .. "/" .. row.id] = true end
+						end
+					end
+				end
+			end
+		end
+		return refs
+	end
+
+	--- Greys a finished submenu whose feature lacks a capability it requires:
+	--- every row, the switch included and unticked, since nothing set here can
+	--- take effect, except the rows that fix it. Declared on the feature's
+	--- enable row in the manifest, so no driver lists the rows (maintainer,
+	--- 2026-12-20). It replaces the category-off rule: a switch the user cannot
+	--- use must not be the row the reason points to.
+	--- @param rows table Finished rows.
+	--- @param roles table Finished row -> off_rule_role.
+	--- @param reason_key string Locale key of the capability's reason.
+	--- @param fix_refs table Set of the references of the rows left live.
+	local function apply_capability_gate(rows, roles, reason_key, fix_refs)
+		local reason = i18n.get(reason_key)
+		local suffix = " — " .. reason_head(reason)
+		for _, row in ipairs(rows) do
+			local ref = _row_refs[row]
+			if row.title ~= "-" and not (ref ~= nil and fix_refs[ref]) then
+				if (not row.disabled or roles[row] == "unreasoned") and type(row.title) == "string" then
+					row.title = row.title .. suffix
+					if row.tooltip == nil then row.tooltip = reason end
+				end
+				row.disabled = true
+				row.checked = nil
 				row.fn = nil
 				row.menu = nil
 			end
@@ -693,6 +831,7 @@ function M.new(deps)
 				-- joins the reload in flight (menu/engine/click_intent.lua).
 				if row.joins_reload == true then entry.joins_reload = true end
 				if row.bypasses_reload == true then entry.bypasses_reload = true end
+				if _row_refs[row] ~= nil then _row_refs[entry] = _row_refs[row] end
 				if type(row.items) == "table" then
 					entry.menu = render_rows(row.items, list_id, depth + 1)
 				elseif type(row.submenu) == "table" then
@@ -784,6 +923,7 @@ function M.new(deps)
 				else
 					row = { label = title, action = action, checked = checked, disabled = disabled, image = image,
 						joins_reload = joins_reload, bypasses_reload = bypasses_reload, radio = radio, tooltip = tooltip }
+					if _row_refs[child] ~= nil then _row_refs[row] = _row_refs[child] end
 					if subtree ~= nil then
 						row.items = convert(subtree, depth + 1)
 						if row.items == nil then return nil end
@@ -1004,12 +1144,12 @@ function M.new(deps)
 			if current == value then
 				current_label = choice.current_i18n and i18n.get(choice.current_i18n) or label
 			end
-			sub[#sub + 1] = {
+			sub[#sub + 1] = tag_row({
 				label   = label,
 				checked = current == value,
 				radio   = true,
 				action  = function() return fn(value) end,
-			}
+			}, manifest_key, row_id, value)
 		end
 		-- An open catalogue closes its presets with a free-entry row whose command
 		-- prompts natively; it carries the tick when the stored value is no preset.
@@ -1054,9 +1194,10 @@ function M.new(deps)
 		-- and names its reason: no driver repeats that policy. Without a reason
 		-- it stays navigable, as before.
 		if disabled and type(item.disabled_reason_key) == "string" then
-			return { label = title, disabled = true, disabled_reason_key = item.disabled_reason_key }
+			return tag_row({ label = title, disabled = true, disabled_reason_key = item.disabled_reason_key },
+				manifest_key, row_id)
 		end
-		return { label = title, items = sub, disabled = disabled or nil }
+		return tag_row({ label = title, items = sub, disabled = disabled or nil }, manifest_key, row_id)
 	end
 
 	--- Supplies one declared choice as provider data, without a private row policy.
@@ -1106,7 +1247,20 @@ function M.new(deps)
 	--- @param commands table Native command owners.
 	--- @param getters table Native state readers.
 	--- @return table|nil row
+	local command_item_untagged
+
+	--- Builds the shared native shape for a declared command or checkbox, tagged
+	--- with the reference that names it.
+	--- @param item table Canonical declaration.
+	--- @param manifest_key string Owning menu declaration.
+	--- @param commands table Native command owners.
+	--- @param getters table Native state readers.
+	--- @return table|nil row
 	local function command_item(item, manifest_key, commands, getters)
+		return tag_row(command_item_untagged(item, manifest_key, commands, getters), manifest_key, item.id)
+	end
+
+	command_item_untagged = function(item, manifest_key, commands, getters)
 		local prefix = command_literal_prefix(item)
 		if prefix == nil then
 			Logger.error(LOG, "Invalid literal command prefix — row refused.")
@@ -1215,14 +1369,14 @@ function M.new(deps)
 			local built = command_item(item, manifest_key, commands, getters)
 			if not built then return nil end
 			local action = built.fn
-			return {
+			return tag_row({
 				label = built.title, disabled = built.disabled,
 				tooltip = built.disabled and built.tooltip or nil,
 				action = type(action) == "function" and function(...)
 					if R.resolve_disabled_when(manifest_key, row_id, getters) then return false end
 					return action(...)
 				end or nil,
-			}
+			}, manifest_key, row_id)
 		end
 		Logger.error(LOG, "Missing declared command '%s.%s' — provider row refused.", manifest_key, row_id)
 		return nil
@@ -1671,14 +1825,14 @@ function M.new(deps)
 			local built = command_item(item, manifest_key, commands, getters)
 			if not built then return nil end
 			local action = built.fn
-			return {
+			return tag_row({
 				label = built.title, checked = built.checked, disabled = built.disabled,
 				tooltip = built.disabled and built.tooltip or nil,
 				action = type(action) == "function" and function(...)
 					if R.resolve_disabled_when(manifest_key, row_id, getters) then return false end
 					return action(...)
 				end or nil,
-			}
+			}, manifest_key, row_id)
 		end
 		Logger.error(LOG, "Missing declared checkbox '%s.%s' — provider row refused.", manifest_key, row_id)
 		return nil
@@ -1759,7 +1913,8 @@ function M.new(deps)
 				-- wants it seen: a disabled stand-in with the short form of its
 				-- reason, the full one staying in the health check.
 				if item.unavailable == "grey" then
-					local stand_in = greyed_stand_in(manifest_key, item)
+					local stand_in = tag_row(greyed_stand_in(manifest_key, item), manifest_key,
+						(item.type == "feature" and item.path) or item.id)
 					if stand_in then
 						if rawget(item, "label_prefix") ~= nil then stand_in.title = prefix .. stand_in.title end
 						flush_sep()
@@ -1816,13 +1971,13 @@ function M.new(deps)
 						fn = nil
 					end
 					flush_sep()
-					table.insert(result, {
+					table.insert(result, tag_row({
 						title    = title,
 						fn       = fn,
 						checked  = R.resolve_checked_when(manifest_key, toggle_id, getters),
 						disabled = disabled or nil,
 						tooltip  = disabled and reason or nil,
-					})
+					}, manifest_key, item.id))
 					item_count = item_count + 1
 				end
 
@@ -1845,7 +2000,7 @@ function M.new(deps)
 						local rendered = render_rows({ row }, path, 1)
 						if rendered[1] then
 							flush_sep()
-							table.insert(result, rendered[1])
+							table.insert(result, tag_row(rendered[1], manifest_key, path))
 							item_count = item_count + 1
 						end
 					end
@@ -2075,7 +2230,12 @@ function M.new(deps)
 		settle_previous_item()
 
 		local finished = normalize_separators(result)
-		if off_reason_key ~= nil then apply_category_off(finished, roles, off_reason_key) end
+		local missing, capability = unavailable_capability(manifest_key, menu_def)
+		if missing ~= nil then
+			apply_capability_gate(finished, roles, capability.reason_key, capability_fix_refs(missing))
+		elseif off_reason_key ~= nil then
+			apply_category_off(finished, roles, off_reason_key)
+		end
 		return finished
 	end
 
@@ -2587,7 +2747,7 @@ end
 --- @return string|nil
 local function fold_header_title(row)
 	if row.disabled ~= true or row.fn ~= nil or row.menu ~= nil or type(row.title) ~= "string" then return nil end
-	local Header = require("menu.engine.section_header_data")
+	local Header = require("menu.engine._generated.section_header_data")
 	local prefix, suffix = Header.prefix, Header.suffix
 	local title = row.title
 	if #title <= #prefix + #suffix or title:sub(1, #prefix) ~= prefix or title:sub(-#suffix) ~= suffix then

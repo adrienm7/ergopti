@@ -34,6 +34,7 @@ local Terminators = require("layouts.engine.layers.terminators")
 local ConfigKeys = require("settings.engine.keys")
 local KEY = ConfigKeys.KEY
 local NativePath = require("core.fs.engine.native_path")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.matcher.preferences"
 
@@ -293,7 +294,7 @@ local function set_many(values, on_notice)
 		end
 		local rows = LeafRows.prepare(source.content or "", operations)
 		local directory = NativePath.dirname(file())
-		if source.status == "absent" and not Shell.run("mkdir -p " .. Shell.quote(directory) .. " 2>/dev/null") then
+		if source.status == "absent" and not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(directory) .. " 2>/dev/null") then
 			return false, "the configuration folder cannot be created"
 		end
 		local written, why, content = Writer.batch_write(file(), rows, nil, source, nil, nil, on_notice)

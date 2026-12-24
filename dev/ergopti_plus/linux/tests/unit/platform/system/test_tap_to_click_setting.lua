@@ -26,9 +26,13 @@ local function in_session(session, body)
 		if name == "HYPRLAND_INSTANCE_SIGNATURE" or name == "SWAYSOCK" then return (session.env or {})[name] end
 		return real_getenv(name)
 	end
+	-- session.tools names the tools the trusted resolver finds.
+	local SystemCommands = require("core.process.engine.system_commands")
+	SystemCommands._set_available(function(tool, question)
+		if question ~= "has" then return nil end
+		return (session.tools or {})[tool] == true
+	end)
 	Shell._set_runner(function(cmd)
-		local tool = cmd:match("^command %-v '([^']+)'")
-		if tool then return (session.tools or {})[tool] == true end
 		commands[#commands + 1] = cmd
 		for needle, answer in pairs(session.answers or {}) do
 			if cmd:find(needle, 1, true) then
@@ -41,6 +45,7 @@ local function in_session(session, body)
 	package.loaded[MODULE] = nil
 	local ok, err = pcall(function() body(require(MODULE), commands) end)
 	Shell._reset_runner()
+	SystemCommands._set_available(nil)
 	os.getenv = real_getenv
 	Display._set_for_test(nil, nil)
 	if not ok then error(err, 0) end
@@ -68,7 +73,11 @@ helpers.describe("tap-to-click setting: each desktop's answer", function()
 		in_session({ kind = "x11", desktop = "gnome", tools = { xinput = true }, answers = { ["xinput"] = XINPUT } },
 			function(Setting, commands)
 				helpers.assert_eq(Setting.read(PAD), { known = true, enabled = true, map = "lrm", source = "xinput" })
-				helpers.assert_true(commands[1]:find("^timeout 1 ") ~= nil, "every query is bounded")
+				helpers.assert_true(commands[1]:find("^/usr/bin/timeout 1 ") ~= nil, "every query is bounded")
+				local xinput = require("core.process.engine.system_commands").path("xinput")
+				helpers.assert_true(commands[1]:find("$(" .. xinput .. " list --id-only)", 1, true) ~= nil
+					and commands[1]:find("do " .. xinput .. " list-props", 1, true) ~= nil,
+					"both calls run the trusted xinput, not PATH's: " .. commands[1])
 			end)
 		local Setting = require(MODULE)
 		helpers.assert_eq(Setting.parse_xinput(XINPUT:gsub("Enabled %(302%):\t1", "Enabled (302):\t0"), PAD.path).enabled, false)

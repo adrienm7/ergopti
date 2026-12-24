@@ -49,7 +49,7 @@ native_bootstrap_interrupted() {
 native_bootstrap_python() {
 	local root="$1" work rc uv_path uv_url uv_sha256 native_arch
 	case "$root" in
-		"$HOME/Library/Application Support/Ergopti/native-bootstrap") ;;
+		"$HOME/Library/Application Support/Ergoptia/native-bootstrap") ;;
 		*) return 78 ;;
 	esac
 	native_arch="${ERGOPTI_NATIVE_ARCH:-$(/usr/bin/uname -m)}"

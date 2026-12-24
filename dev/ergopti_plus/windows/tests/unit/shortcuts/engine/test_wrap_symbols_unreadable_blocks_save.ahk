@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/shortcuts/engine/test_wrap_symbols_unreadable_blocks_save.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/shortcuts/engine/test_wrap_symbols_unreadable_blocks_save.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — an unreadable wrap_symbols.toml must not be overwritten

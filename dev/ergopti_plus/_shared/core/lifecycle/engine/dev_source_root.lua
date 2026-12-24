@@ -26,7 +26,7 @@ M.ENVIRONMENT = Identifiers.dev_source.environment
 --- Resolves the clone root of a developer run.
 --- @param getenv function Environment reader.
 --- @param driver_dir string|nil Absolute folder of the running driver.
---- @param driver_subpath string The driver folder inside a clone, e.g. "/static/ergopti_plus/linux".
+--- @param driver_subpath string The driver folder inside a clone, e.g. "/apps/ergoptia/src/linux".
 --- @return string|nil root Clone root, or nil for an ordinary run.
 function M.resolve(getenv, driver_dir, driver_subpath)
 	local root = getenv(M.ENVIRONMENT)

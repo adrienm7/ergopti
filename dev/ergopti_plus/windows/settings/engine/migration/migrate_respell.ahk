@@ -38,11 +38,12 @@
 ; ============================
 
 ; The ops that address a plain table path through ``section`` and
-; ``to_section``. The other ops own their source shapes (chord tables, variant
-; witnesses, companions, prefixes) and keep them byte for byte.
+; ``to_section``; rebuild_map addresses the map below ``section.key``. The other
+; ops own their source shapes (chord tables, variant witnesses, companions,
+; prefixes) and keep them byte for byte.
 _ConfigMigrateRespelledOps() {
 	static Ops := Map("rename", true, "copy_if_absent", true, "delete", true, "delete_when", true,
-		"map_value", true, "set_if_absent", true)
+		"map_value", true, "set_if_absent", true, "set_if_absent_when", true)
 	return Ops
 }
 
@@ -55,12 +56,23 @@ ConfigMigrateRespellAddressed(Registry, Driver, FromVersion) {
 		if (Step["from"] < FromVersion) || !Step["drivers"].Has(Driver)
 			continue
 		for Op in Step["ops"] {
+			; The bare identifiers below a rebuilt map are dotted keys: they become
+			; headers the op reads. A map already written as one inline value is
+			; no source and stays as written.
+			if Op["op"] == "rebuild_map" {
+				Tables[Op["section"] . "." . Op["key"]] := true
+				continue
+			}
 			if !_ConfigMigrateRespelledOps().Has(Op["op"])
 				continue
 			; set_if_absent only writes its section: a value already there, inline
 			; included, is the user's and stays as written.
-			if Op["op"] != "set_if_absent"
+			if Op["op"] != "set_if_absent" && Op["op"] != "set_if_absent_when"
 				Sources[Op["section"]] := true
+			for Condition in Op.Get("when", []) {
+				if !Condition.Has("file")
+					Sources[Condition["section"]] := Tables[Condition["section"]] := true
+			}
 			Tables[Op["section"]] := true
 			Tables[Op.Has("to_section") ? Op["to_section"] : Op["section"]] := true
 		}

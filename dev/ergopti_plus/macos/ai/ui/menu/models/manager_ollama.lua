@@ -1800,9 +1800,25 @@ function M.new(deps, presets, ram_getter)
 					last_line = string.format("OLLAMA_PULL_ERROR %s after %s", managed_error, tostring(managed_stage))
 				end
 				local pull_cause = last_line ~= "" and last_line:sub(1, 300) or "no output"
+				-- A pull that filled the disk or found no network names it, as the
+				-- runtime install does (OLL-14); its level says whether it is a fault.
+				local install_key, install_level = nil, nil
+				if managed_error ~= nil then
+					local key, _, level = require("ai.engine.ollama.install_error_messages").for_pull(managed_error)
+					install_key, install_level = key, level
+				end
+				-- An offline Mac is no fault (maintainer report 2026-12-18): INFO and a
+				-- calm notice, as the update check does for the same report kind. The
+				-- receipt decides when there is one; else Ollama's own error class.
+				local offline = type(network_report) == "table" and network_report.kind == "offline"
+					or (network_report == nil and install_level == "info")
 				if requires_upgrade then
 					Logger.warn(LOG, "The Ollama pull of %s was refused: the installed Ollama is too old (code %s): %s.",
 						tostring(target_model), tostring(code), pull_cause)
+				elseif offline then
+					Logger.info(LOG, "The Ollama pull of %s found no network (cause %s, code %s): %s.",
+						tostring(target_model), network_report and tostring(network_report.cause) or tostring(managed_error),
+						tostring(code), pull_cause)
 				else
 					Logger.error(LOG, "The Ollama pull of %s failed (code %s): %s.", tostring(target_model),
 						tostring(code), pull_cause)
@@ -1813,13 +1829,10 @@ function M.new(deps, presets, ram_getter)
 				-- (field run 2026-10-31: a fresh 366 MB layer failed its check).
 				local digest_mismatch = pull_output:find("OLLAMA_PULL_ERROR digest_mismatch", 1, true) ~= nil
 				local digest_retried = type(opts) == "table" and opts.digest_mismatch_retried == true
-				-- A pull that filled the disk names it, as the runtime install does (OLL-14).
-				local install_key = managed_error ~= nil
-					and (require("ai.engine.ollama.install_error_messages").for_pull(managed_error)) or nil
 
 				if network_report then
 					pcall(notifications.notify, i18n.get("ollama.fail_title"),
-						i18n.get(network_report.message_key), "error")
+						i18n.get(network_report.message_key), offline and "info" or "error")
 					complete_progress_ui(owner, false, target_model)
 				elseif requires_upgrade then
 					pcall(notifications.notify, i18n.get("ollama.upgrade_required_title"),
@@ -1848,7 +1861,7 @@ function M.new(deps, presets, ram_getter)
 					complete_progress_ui(owner, false, target_model)
 				elseif install_key then
 					pcall(notifications.notify, i18n.get("ollama.fail_title"),
-						string.format(i18n.get(install_key), target_model), "error")
+						string.format(i18n.get(install_key), target_model), install_level == "info" and "info" or "error")
 					complete_progress_ui(owner, false, target_model)
 				elseif pac_fallback then
 					-- Both causes: the PAC could not be used, then the direct try failed too.
@@ -2559,7 +2572,10 @@ function M.new(deps, presets, ram_getter)
 					Logger.info(LOG, string.format("Ollama model %s deleted successfully.", model_name))
 					return true
 				end
-				pcall(notifications.notify, i18n.get("ollama.delete_fail_title"), string.format(i18n.get("ollama.delete_error"), model_name, tostring(stdout)), "error")
+				-- Ollama's own output is English detail: the log keeps it.
+				Logger.error(LOG, "Ollama could not delete %s (exit %s): %s", model_name, tostring(code), tostring(stdout))
+				pcall(notifications.notify, i18n.get("ollama.delete_fail_title"), string.format(i18n.get("ollama.delete_error"), model_name,
+					i18n.get("ollama.delete_reason_failed")), "error")
 				return false
 			end
 			task = TaskLifecycle.native("Ollama model delete", bin, function(code, stdout)
@@ -2687,10 +2703,12 @@ function M.new(deps, presets, ram_getter)
 		end, function(reason)
 			local authorized = operation.is_authorized() == true
 			operation.finish(nil, "Ollama model deletion readiness refusal")
+			-- The readiness code is English detail: the log keeps it.
+			Logger.error(LOG, "Ollama was not ready to delete %s: %s.", model_name, tostring(reason))
 			if authorized then
 				pcall(notifications.notify, i18n.get("ollama.delete_fail_title"),
 					string.format(i18n.get("ollama.delete_error"), model_name,
-						tostring(reason or i18n.get("ollama.delete_reason_readiness"))), "error")
+						i18n.get("ollama.delete_reason_readiness")), "error")
 			end
 			return true
 		end, {

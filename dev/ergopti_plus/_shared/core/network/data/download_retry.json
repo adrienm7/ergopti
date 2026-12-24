@@ -1,0 +1,11 @@
+{
+	"schema_version": 1,
+	"_comment": "When a managed download (Ollama, a private runtime, the app's own update) that stopped half way is taken up again. Linux: core/network/engine/download_retry.lua; Windows: vendor/ergopti_download_retry.ps1; macOS: ai/engine/download_retry.py. All three answer tests/corpus/network/download_retry_vectors.json. A download that never received an answer is not tried again: the computer is offline or the route refuses it, and the person must be told at once. A stream that sends nothing for idle_timeout_ms is a broken one. The absolute deadline and the final SHA-256 of each download stay the caller's.",
+	"max_failures_without_progress": 5,
+	"max_attempts": 20,
+	"first_delay_ms": 2000,
+	"max_delay_ms": 30000,
+	"idle_timeout_ms": 60000,
+	"http_statuses": [408, 429, 500, 502, 503, 504],
+	"refused_reasons": ["file", "certificate", "cancelled", "integrity"]
+}

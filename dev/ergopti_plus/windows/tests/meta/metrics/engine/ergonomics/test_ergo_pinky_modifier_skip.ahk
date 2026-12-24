@@ -21,18 +21,7 @@
 
 #Requires AutoHotkey v2.0
 
-_TEPMS_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
-_TEPMS_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
 
 
 ; =====================================================================
@@ -42,8 +31,6 @@ _TEPMS_StripLineComments(Src) {
 ; =====================================================================
 
 _TEPMS_ModifierVkEarlyReturn() {
-	Src := _TEPMS_StripLineComments(_TEPMS_ReadSource("ergonomics.ahk"))
-	Assert(Src != "", "metrics/engine/ergonomics.ahk must be readable")
 
 	Body := _DriverFuncBody("KL_Ergo_UpdatePinky")
 	Assert(Body != "", "KL_Ergo_UpdatePinky must be defined in metrics/engine/ergonomics.ahk")

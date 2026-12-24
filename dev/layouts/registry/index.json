@@ -29,13 +29,13 @@
 				"name": "bépo",
 				"version": "1.1.0",
 				"description": {},
-				"sha256": "72cf07f08d9303dbc63cbe0cfead5876115e56396d69b0837c30687daf274438",
+				"sha256": "8e8dc2a719d021d57894d7a263d167fe9cef5a4723fa761bcf4015fc807bf6cd",
 				"files": [
 					{
 						"path": "LICENSE",
 						"file": "bepo/LICENSE",
-						"size": 22602,
-						"sha256": "ffc536051779cef3914d7e20d0fa2abf1ecb6a5342d65499fd0ea5aca8fd40f4"
+						"size": 22617,
+						"sha256": "9d9af31acd9a56157f810f5a6e647f2fe8c14c45b3879d053f157834386ab1a1"
 					},
 					{
 						"path": "bepo.keylayout",
@@ -46,8 +46,8 @@
 					{
 						"path": "manifest.toml",
 						"file": "bepo/manifest.toml",
-						"size": 140,
-						"sha256": "cc319a1acd45bd716606fa3422020a362dcd8ad994b06092dd322ee6e125a066"
+						"size": 155,
+						"sha256": "b9fb4e093bfff29b2f61213634b547ca9411f995c4d826d10b9d8e773dda60d7"
 					}
 				]
 			},
@@ -84,7 +84,7 @@
 				"name": "Ergo-L",
 				"version": "1.0.2",
 				"description": {},
-				"sha256": "855cfd7c0cee17fefb4773a655babead9cf2f8c7e5dea06f2982550ca21b7d8b",
+				"sha256": "e675d7d483d26fbbfa374580e9838a2d9030ee38b8927f149ce3f3f890786f0c",
 				"files": [
 					{
 						"path": "LICENSE",
@@ -101,8 +101,8 @@
 					{
 						"path": "manifest.toml",
 						"file": "ergol/manifest.toml",
-						"size": 146,
-						"sha256": "c0e980a2c9d57b5babeb1e3610dcbdd515ac03183765e204f5aa609ec0a0c0e7"
+						"size": 161,
+						"sha256": "eeb889e008ad32430e3544c41070428ea2910cbe84faa278f044c3411a021c5b"
 					}
 				]
 			},
@@ -136,13 +136,13 @@
 				"windows"
 			],
 			"keycode_convention": "iso",
-			"source_url": "https://github.com/adrienm7/ergopti/tree/main/static/ergopti/macos/bundles/Ergopti_v2.2.2.bundle",
+			"source_url": "https://github.com/adrienm7/ergopti/tree/main/packages/layout/layouts/catalog/platforms/macos/bundles/Ergopti_v2.2.2.bundle",
 			"extension": {
 				"id": "ergopti",
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "a490ca605840161a39cf96fe342271810f7939066d1b7e9b4b2ff949f352393c",
+				"sha256": "be0bdd2a28a5fc8860a61014aa7b533c799f5d70c4c26730dbe0b2d439c6a108",
 				"files": [
 					{
 						"path": "ergopti.keylayout",
@@ -153,38 +153,38 @@
 					{
 						"path": "hotstrings/distancesreduction.toml",
 						"file": "ergopti/hotstrings/distancesreduction.toml",
-						"size": 26257,
-						"sha256": "e47b9feafa4e28da5d16c00c28dfb78f4f3d1618fa79639c8f587df00481a019"
+						"size": 26272,
+						"sha256": "65deab417e76f21cfe6fd00fc120e152777971b940a8cabaf5ae62199f4ec699"
 					},
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3743,
-						"sha256": "0bae769a852df4aab956bd2f377c49e12d3c1350d97636f6d514113d2d5a22f8"
+						"size": 3698,
+						"sha256": "888c11a13a4e439fe5c4ac5610022fb9115389563a0a166efe85971c6cf23c98"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9619,
-						"sha256": "a3ebb46d3543e3903842d2476f9cc8ae383a9acd2e544b8e342b8436efb6c45a"
+						"size": 44061,
+						"sha256": "01bab65642f018837e637b2ec757c5b59132221e4621dc61bc2924a6186491dc"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
 						"file": "ergopti/hotstrings/sfbsreduction.toml",
-						"size": 12412,
-						"sha256": "49b1c8c33d7ad580d8f42bf4f7bf8af0fb376998fd2b745088c4a032eb41d891"
+						"size": 12427,
+						"sha256": "7c69eff1a1f987573896f9a6b749ed4d83f5741dedc524f8f0114ac15b18e42a"
 					},
 					{
 						"path": "hotstrings/suffixes_a.toml",
 						"file": "ergopti/hotstrings/suffixes_a.toml",
-						"size": 5768,
-						"sha256": "471bf0e5602c3a17dcddabda7bcc23a87629138a2fad8447c8cd6888b09ba909"
+						"size": 5783,
+						"sha256": "0611050683634375946ed26857f0eefe9590d50940162309e7f3674483a62dbe"
 					},
 					{
 						"path": "manifest.toml",
 						"file": "ergopti/manifest.toml",
-						"size": 1223,
-						"sha256": "381bd5b7923341606c869871ccc3951bbffb725907cd8e6433dff6bd7ae9a67a"
+						"size": 1238,
+						"sha256": "4cffc886561108b898661997ec152ef0f37d42a03bb429cde3896956540f1ad0"
 					}
 				]
 			},
@@ -248,13 +248,13 @@
 				"windows"
 			],
 			"keycode_convention": "iso",
-			"source_url": "https://github.com/adrienm7/ergopti/tree/main/static/ergopti/macos/bundles/Ergopti_v2.2.2.bundle",
+			"source_url": "https://github.com/adrienm7/ergopti/tree/main/packages/layout/layouts/catalog/platforms/macos/bundles/Ergopti_v2.2.2.bundle",
 			"extension": {
 				"id": "ergopti",
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "415721966d3cc8ac37b336b524b37220afc2e1523405eddf31c9a9a6d42397ed",
+				"sha256": "23ab415d30cb76ccedc390c1a959b6dcee69c06e444bbffaaab7328e94c98358",
 				"files": [
 					{
 						"path": "ergopti_ansi.keylayout",
@@ -265,38 +265,38 @@
 					{
 						"path": "hotstrings/distancesreduction.toml",
 						"file": "ergopti/hotstrings/distancesreduction.toml",
-						"size": 26257,
-						"sha256": "e47b9feafa4e28da5d16c00c28dfb78f4f3d1618fa79639c8f587df00481a019"
+						"size": 26272,
+						"sha256": "65deab417e76f21cfe6fd00fc120e152777971b940a8cabaf5ae62199f4ec699"
 					},
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3743,
-						"sha256": "0bae769a852df4aab956bd2f377c49e12d3c1350d97636f6d514113d2d5a22f8"
+						"size": 3698,
+						"sha256": "888c11a13a4e439fe5c4ac5610022fb9115389563a0a166efe85971c6cf23c98"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9619,
-						"sha256": "a3ebb46d3543e3903842d2476f9cc8ae383a9acd2e544b8e342b8436efb6c45a"
+						"size": 44061,
+						"sha256": "01bab65642f018837e637b2ec757c5b59132221e4621dc61bc2924a6186491dc"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
 						"file": "ergopti/hotstrings/sfbsreduction.toml",
-						"size": 12412,
-						"sha256": "49b1c8c33d7ad580d8f42bf4f7bf8af0fb376998fd2b745088c4a032eb41d891"
+						"size": 12427,
+						"sha256": "7c69eff1a1f987573896f9a6b749ed4d83f5741dedc524f8f0114ac15b18e42a"
 					},
 					{
 						"path": "hotstrings/suffixes_a.toml",
 						"file": "ergopti/hotstrings/suffixes_a.toml",
-						"size": 5768,
-						"sha256": "471bf0e5602c3a17dcddabda7bcc23a87629138a2fad8447c8cd6888b09ba909"
+						"size": 5783,
+						"sha256": "0611050683634375946ed26857f0eefe9590d50940162309e7f3674483a62dbe"
 					},
 					{
 						"path": "manifest.toml",
 						"file": "ergopti/manifest.toml",
-						"size": 1223,
-						"sha256": "381bd5b7923341606c869871ccc3951bbffb725907cd8e6433dff6bd7ae9a67a"
+						"size": 1238,
+						"sha256": "4cffc886561108b898661997ec152ef0f37d42a03bb429cde3896956540f1ad0"
 					}
 				]
 			},
@@ -360,13 +360,13 @@
 				"windows"
 			],
 			"keycode_convention": "iso",
-			"source_url": "https://github.com/adrienm7/ergopti/tree/main/static/ergopti/macos/bundles/Ergopti_v2.2.2.bundle",
+			"source_url": "https://github.com/adrienm7/ergopti/tree/main/packages/layout/layouts/catalog/platforms/macos/bundles/Ergopti_v2.2.2.bundle",
 			"extension": {
 				"id": "ergopti",
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "962c6920faf4285a83a21882c0ec9daa7572dbeeb3956cb3e315da33d6da7321",
+				"sha256": "5281a3d53f7641d92e3e41425e95f3f62531ddcfb5a141724b6ff667b17bbb89",
 				"files": [
 					{
 						"path": "ergopti_plus.keylayout",
@@ -377,38 +377,38 @@
 					{
 						"path": "hotstrings/distancesreduction.toml",
 						"file": "ergopti/hotstrings/distancesreduction.toml",
-						"size": 26257,
-						"sha256": "e47b9feafa4e28da5d16c00c28dfb78f4f3d1618fa79639c8f587df00481a019"
+						"size": 26272,
+						"sha256": "65deab417e76f21cfe6fd00fc120e152777971b940a8cabaf5ae62199f4ec699"
 					},
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3743,
-						"sha256": "0bae769a852df4aab956bd2f377c49e12d3c1350d97636f6d514113d2d5a22f8"
+						"size": 3698,
+						"sha256": "888c11a13a4e439fe5c4ac5610022fb9115389563a0a166efe85971c6cf23c98"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9619,
-						"sha256": "a3ebb46d3543e3903842d2476f9cc8ae383a9acd2e544b8e342b8436efb6c45a"
+						"size": 44061,
+						"sha256": "01bab65642f018837e637b2ec757c5b59132221e4621dc61bc2924a6186491dc"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
 						"file": "ergopti/hotstrings/sfbsreduction.toml",
-						"size": 12412,
-						"sha256": "49b1c8c33d7ad580d8f42bf4f7bf8af0fb376998fd2b745088c4a032eb41d891"
+						"size": 12427,
+						"sha256": "7c69eff1a1f987573896f9a6b749ed4d83f5741dedc524f8f0114ac15b18e42a"
 					},
 					{
 						"path": "hotstrings/suffixes_a.toml",
 						"file": "ergopti/hotstrings/suffixes_a.toml",
-						"size": 5768,
-						"sha256": "471bf0e5602c3a17dcddabda7bcc23a87629138a2fad8447c8cd6888b09ba909"
+						"size": 5783,
+						"sha256": "0611050683634375946ed26857f0eefe9590d50940162309e7f3674483a62dbe"
 					},
 					{
 						"path": "manifest.toml",
 						"file": "ergopti/manifest.toml",
-						"size": 1223,
-						"sha256": "381bd5b7923341606c869871ccc3951bbffb725907cd8e6433dff6bd7ae9a67a"
+						"size": 1238,
+						"sha256": "4cffc886561108b898661997ec152ef0f37d42a03bb429cde3896956540f1ad0"
 					}
 				]
 			},
@@ -472,13 +472,13 @@
 				"windows"
 			],
 			"keycode_convention": "iso",
-			"source_url": "https://github.com/adrienm7/ergopti/tree/main/static/ergopti/macos/bundles/Ergopti_v2.2.2.bundle",
+			"source_url": "https://github.com/adrienm7/ergopti/tree/main/packages/layout/layouts/catalog/platforms/macos/bundles/Ergopti_v2.2.2.bundle",
 			"extension": {
 				"id": "ergopti",
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "a70f5e60ab6855a4a9884d4fcbaa26eb533d955103c40e6eac38ec2e83318d91",
+				"sha256": "5facaad269ad902620634830ea97b925e09106e4e2d88978222994d00b6d043c",
 				"files": [
 					{
 						"path": "ergopti_plus_ansi.keylayout",
@@ -489,38 +489,38 @@
 					{
 						"path": "hotstrings/distancesreduction.toml",
 						"file": "ergopti/hotstrings/distancesreduction.toml",
-						"size": 26257,
-						"sha256": "e47b9feafa4e28da5d16c00c28dfb78f4f3d1618fa79639c8f587df00481a019"
+						"size": 26272,
+						"sha256": "65deab417e76f21cfe6fd00fc120e152777971b940a8cabaf5ae62199f4ec699"
 					},
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3743,
-						"sha256": "0bae769a852df4aab956bd2f377c49e12d3c1350d97636f6d514113d2d5a22f8"
+						"size": 3698,
+						"sha256": "888c11a13a4e439fe5c4ac5610022fb9115389563a0a166efe85971c6cf23c98"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9619,
-						"sha256": "a3ebb46d3543e3903842d2476f9cc8ae383a9acd2e544b8e342b8436efb6c45a"
+						"size": 44061,
+						"sha256": "01bab65642f018837e637b2ec757c5b59132221e4621dc61bc2924a6186491dc"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
 						"file": "ergopti/hotstrings/sfbsreduction.toml",
-						"size": 12412,
-						"sha256": "49b1c8c33d7ad580d8f42bf4f7bf8af0fb376998fd2b745088c4a032eb41d891"
+						"size": 12427,
+						"sha256": "7c69eff1a1f987573896f9a6b749ed4d83f5741dedc524f8f0114ac15b18e42a"
 					},
 					{
 						"path": "hotstrings/suffixes_a.toml",
 						"file": "ergopti/hotstrings/suffixes_a.toml",
-						"size": 5768,
-						"sha256": "471bf0e5602c3a17dcddabda7bcc23a87629138a2fad8447c8cd6888b09ba909"
+						"size": 5783,
+						"sha256": "0611050683634375946ed26857f0eefe9590d50940162309e7f3674483a62dbe"
 					},
 					{
 						"path": "manifest.toml",
 						"file": "ergopti/manifest.toml",
-						"size": 1223,
-						"sha256": "381bd5b7923341606c869871ccc3951bbffb725907cd8e6433dff6bd7ae9a67a"
+						"size": 1238,
+						"sha256": "4cffc886561108b898661997ec152ef0f37d42a03bb429cde3896956540f1ad0"
 					}
 				]
 			},
@@ -556,6 +556,62 @@
 					"★"
 				]
 			}
+		},
+		{
+			"id": "optimot",
+			"name": "Optimot",
+			"family": "optimot",
+			"keyboard_name": "Optimot",
+			"version": "1.8.1",
+			"file": "optimot/optimot.keylayout",
+			"sha256": "fba5d33da074f6906da920a8fa7d51c5b7b16cb7d1edfe9fac35671094da6d0c",
+			"size": 279075,
+			"licence": "CC-BY-NC-SA-4.0",
+			"homepage": "https://optimot.fr",
+			"author": "Patrick Jamet",
+			"languages": [
+				"fr",
+				"en"
+			],
+			"variants": [],
+			"platforms": [
+				"linux",
+				"macos",
+				"windows"
+			],
+			"keycode_convention": "iso",
+			"source_url": "https://optimot.fr/downloads/Optimot_1.8/mac/Optimot_181_Mac.zip",
+			"extension": {
+				"id": "optimot",
+				"name": "Optimot",
+				"version": "1.8.1",
+				"description": {},
+				"sha256": "bf07a08b506feb126b894aa4a715671d9a9f7701e2276aafcf7ea696c88f7708",
+				"files": [
+					{
+						"path": "LICENSE",
+						"file": "optimot/LICENSE",
+						"size": 21087,
+						"sha256": "bf27d534bb34adc4b6ac7e9ea0e899b15c91c9d0f65bcb104ec8d47911f36a12"
+					},
+					{
+						"path": "manifest.toml",
+						"file": "optimot/manifest.toml",
+						"size": 151,
+						"sha256": "d5c7ba3ce3abe066e0c3929114878b952ecf5f95f797eda49985b93dc92781a4"
+					},
+					{
+						"path": "optimot.keylayout",
+						"file": "optimot/optimot.keylayout",
+						"size": 279075,
+						"sha256": "fba5d33da074f6906da920a8fa7d51c5b7b16cb7d1edfe9fac35671094da6d0c"
+					}
+				]
+			},
+			"geometry": "iso",
+			"source_sha256": "fba5d33da074f6906da920a8fa7d51c5b7b16cb7d1edfe9fac35671094da6d0c",
+			"licence_file": "LICENSE",
+			"distribution": "download"
 		}
 	]
 }

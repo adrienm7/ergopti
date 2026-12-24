@@ -45,7 +45,7 @@ unset ERGOPTI_BOOTSTRAP_PYTHON
 printf '%s\n' 'OLLAMA_INSTALLING'
 if [ ! -x "${ERGOPTI_BOOTSTRAP_PYTHON:-}" ]; then
 	bootstrap_stage python_bootstrap
-	native_bootstrap_python "$HOME/Library/Application Support/Ergopti/native-bootstrap"
+	native_bootstrap_python "$HOME/Library/Application Support/Ergoptia/native-bootstrap"
 fi
 bootstrap_stage runtime_install
 # The original PTY guardian's 30-minute deadline remains earliest through the

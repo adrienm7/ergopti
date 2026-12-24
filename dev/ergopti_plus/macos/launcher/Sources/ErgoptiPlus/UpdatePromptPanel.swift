@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdatePromptPanel.swift
+// apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdatePromptPanel.swift
 //
 // Non-modal windows of the in-app update flow. A modal alert would block the
 // launcher's main queue, which supervises the embedded Hammerspoon process

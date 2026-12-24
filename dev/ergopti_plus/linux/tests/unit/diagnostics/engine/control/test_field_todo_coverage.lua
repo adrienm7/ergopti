@@ -16,7 +16,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
 local DRIVER = helpers.driver_root()
-local REPO = DRIVER .. "/../../.."
+local REPO = DRIVER .. "/" .. require("core.text.engine.repo_root").UP
 
 local function read(path)
 	local file = assert(io.open(path, "rb"), "cannot read " .. path)
@@ -31,7 +31,7 @@ local GUIDED = Json.decode(read(DRIVER .. "/diagnostics/data/field_guided_steps.
 
 -- The report step labels: every step a daemon check writes is shown under one
 -- (_shared/diagnostics/engine/field_check/report.lua format_text)
-local EN = Json.decode(read(DRIVER .. "/../_shared/core/i18n/data/locales/en.json"))
+local EN = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(DRIVER .. "/../_shared/core/i18n/data/locales/en.json")))
 
 -- Every declared step, with the report steps it can write: a collector step
 -- writes one report step per probe, a daemon check the steps its report labels.

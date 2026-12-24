@@ -168,6 +168,22 @@ helpers.describe("shortcuts feature toggle keeps the script-control tap alive", 
 		cleanup()
 	end)
 
+	helpers.it("tells the sequences of the switch, never of a pause (sequences-feature-switch)", function()
+		local Shortcuts = load_with_counting_submodules()
+		local name, told = "shortcuts.engine.sequences", {}
+		local previous = package.loaded[name]
+		package.loaded[name] = { set_feature = function(on) told[#told + 1] = on end }
+		Shortcuts.pause_bindings("script_control")
+		Shortcuts.resume_bindings("script_control")
+		local after_pause = #told
+		Shortcuts.pause_bindings("feature_toggle")
+		Shortcuts.resume_bindings("feature_toggle")
+		package.loaded[name] = previous
+		cleanup()
+		helpers.assert_eq(after_pause, 0, "a pause leaves the Karabiner rules alone")
+		helpers.assert_eq(told, { false, true })
+	end)
+
 	helpers.it("keeps a menu-OFF claim fenced across ScriptControl resume", function()
 		local Shortcuts, calls = load_with_counting_submodules()
 		helpers.assert_eq(Shortcuts.pause_bindings(), true)

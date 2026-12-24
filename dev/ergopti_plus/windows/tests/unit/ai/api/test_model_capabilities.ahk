@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/api/test_model_capabilities.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/api/test_model_capabilities.ahk
 
 ; ==============================================================================
 ; MODULE: Model Capabilities In Windows Cloud Requests

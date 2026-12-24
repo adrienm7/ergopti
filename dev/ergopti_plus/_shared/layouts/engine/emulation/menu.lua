@@ -6,8 +6,10 @@
 --- The row data macOS and Linux draw for the layout emulation in the Keyboard
 --- layout menu: the « Layout to emulate » submenu (none, the layouts chosen
 --- last, « Others… »), the choices of the picker window « Others… » opens (the
---- built-in Ergopti variants, the registry layouts), the switch rows of its
---- layers and rows, and the « Touches de jeu » choices.
+--- built-in Ergopti variants, the layouts the user saved from the layout
+--- editor, the registry layouts), the switch rows of its layers and rows, and
+--- the « Touches de jeu » choices. A saved layout this driver cannot emulate
+--- is listed greyed with why, never left out.
 --- Pure data: the drivers' renderers materialise the rows and own the writes.
 --- ==============================================================================
 
@@ -24,6 +26,53 @@ M.BUILTIN = {
 	{ value = "ergopti_plus", label_key = "onboarding.layout.emulated_ergopti_plus" },
 }
 
+-- The picker id of a saved layout source: this prefix and its file name, which
+-- no registry id can spell (registry ids hold no colon).
+M.SAVED_PREFIX = "saved:"
+
+-- Why a saved layout source is greyed in the picker (source_store.lua saved).
+M.SAVED_REASONS = {
+	not_compiled = "emulation_picker.reason.not_compiled",
+	refused = "emulation_picker.reason.refused",
+	unreadable = "emulation_picker.reason.unreadable",
+}
+
+-- Why a registry layout the app only downloads is greyed until it is installed:
+-- the layout manager shows its author and licence before the download.
+local DOWNLOAD_FIRST_KEY = "emulation_picker.reason.download_first"
+
+--- Checks the saved-sources port of the menu.
+--- @param saved any { list = function() -> source_store.lua saved entries,
+---   choose = function(file) -> committed, composer_id = the composed layout's id }
+local function check_saved(saved)
+	if type(saved) ~= "table" or type(saved.list) ~= "function" or type(saved.choose) ~= "function"
+		or type(saved.composer_id) ~= "string" then
+		error("The layout to emulate needs its saved layout sources port: list, choose and composer_id.")
+	end
+end
+
+--- The picker choices of the saved layout sources, read afresh, by name.
+--- @param opts table The menu options (t, fold, saved).
+--- @param current string The choice in force.
+--- @return table choices Array of { id, label, current, disabled?, reason? }.
+local function saved_choices(opts, current)
+	check_saved(opts.saved)
+	local result = {}
+	for _, entry in ipairs(opts.saved.list()) do
+		local choice = { id = M.SAVED_PREFIX .. entry.file, label = entry.name,
+			current = current == opts.saved.composer_id and entry.composed == true }
+		if entry.emulable ~= true then
+			local key = M.SAVED_REASONS[entry.reason]
+			if key == nil then error("A saved layout source is greyed for an unknown reason: " .. tostring(entry.reason)) end
+			choice.current, choice.disabled, choice.reason = false, true, opts.t(key)
+		end
+		result[#result + 1] = choice
+	end
+	table.sort(result, FoldCollation.comparator(opts.fold,
+		function(choice) return choice.label end, function(choice) return choice.id end))
+	return result
+end
+
 --- The current choice of the settings, in the vocabulary of the choices.
 --- @param settings table layouts/engine/emulation/settings.lua's resolve result.
 --- @param emulated_layout string|nil The registry id chosen outside the built-in variants.
@@ -38,18 +87,21 @@ end
 --- Every choice, the choice in force and its label.
 --- @param opts table { t, settings, snapshot = layout registry snapshot,
 ---   fold = text_fold.json's folding map, which orders the registry layouts }
---- @return table choices Array of { value, label }, « None » first.
+--- @return table choices Array of { value, label, download_first? }, « None » first;
+---   download_first: a layout the app does not ship and the user has not installed.
 --- @return string current The choice in force.
 --- @return string shown The label of the choice in force.
 local function all_choices(opts)
 	local t, settings, snapshot = opts.t, opts.settings, opts.snapshot or {}
 	local registry_ids = {}
+	local installed = type(snapshot.installed) == "table" and snapshot.installed or {}
 	for _, entry in ipairs(type(snapshot.index) == "table" and snapshot.index.layouts or {}) do
 		if type(entry) == "table" and type(entry.id) == "string" and entry.id ~= "ergopti" and entry.id ~= "ergopti_plus" then
-			registry_ids[#registry_ids + 1] = { id = entry.id, name = type(entry.name) == "string" and entry.name or entry.id }
+			registry_ids[#registry_ids + 1] = { id = entry.id, name = type(entry.name) == "string" and entry.name or entry.id,
+				download_first = entry.distribution == "download" and installed[entry.id] == nil }
 		end
 	end
-	for id, entry in pairs(type(snapshot.installed) == "table" and snapshot.installed or {}) do
+	for id, entry in pairs(installed) do
 		local listed = false
 		for _, known in ipairs(registry_ids) do listed = listed or known.id == id end
 		if not listed and id ~= "ergopti" and id ~= "ergopti_plus" then
@@ -64,18 +116,19 @@ local function all_choices(opts)
 		and settings.id or nil
 	local current = current_choice(settings, emulated_layout)
 	local choices, shown = {}, nil
-	local function add(value, label)
+	local function add(value, label, download_first)
 		if value == current then shown = label end
-		choices[#choices + 1] = { value = value, label = label }
+		choices[#choices + 1] = { value = value, label = label, download_first = download_first == true }
 	end
 	for _, choice in ipairs(M.BUILTIN) do add(choice.value, t(choice.label_key)) end
-	for _, entry in ipairs(registry_ids) do add(entry.id, entry.name) end
+	for _, entry in ipairs(registry_ids) do add(entry.id, entry.name, entry.download_first) end
+	local fallback = false
 	if shown == nil then
 		-- A stored layout absent from the catalogue stays named, never "none".
-		shown = current
+		shown, fallback = current, true
 		add(current, current)
 	end
-	return choices, current, shown
+	return choices, current, shown, fallback
 end
 
 --- The « Layout to emulate » submenu: one radio group of « None » and the
@@ -96,10 +149,13 @@ function M.choice_rows(opts)
 	end
 	local t = opts.t
 	local choices, current, shown = all_choices(opts)
-	local labels = {}
-	for _, choice in ipairs(choices) do labels[choice.value] = choice.label end
+	local labels, offered = {}, {}
+	for _, choice in ipairs(choices) do
+		labels[choice.value] = choice.label
+		offered[choice.value] = not choice.download_first or choice.value == current
+	end
 	local recents = type(opts.settings.recents) == "table" and opts.settings.recents or {}
-	local quick = Recents.quick(current, recents, function(id) return labels[id] ~= nil end)
+	local quick = Recents.quick(current, recents, function(id) return offered[id] == true end)
 	local items = {}
 	local function add(value)
 		-- One choice of several: drawn as a radio where the tray has one.
@@ -108,8 +164,13 @@ function M.choice_rows(opts)
 	end
 	add("none")
 	for _, id in ipairs(quick) do add(id) end
+	check_saved(opts.saved)
 	local others = opts.others_rows(function()
-		return opts.open_picker({ choices = function() return M.picker_choices(opts) end, choose = opts.choose })
+		return opts.open_picker({ choices = function() return M.picker_choices(opts) end, choose = function(id)
+			-- A saved layout source is emulated through the composer's slot.
+			if id:sub(1, #M.SAVED_PREFIX) == M.SAVED_PREFIX then return opts.saved.choose(id:sub(#M.SAVED_PREFIX + 1)) end
+			return opts.choose(id)
+		end })
 	end)
 	if type(others) ~= "table" then error("The menu manifest refused layout_emulation_others_commands.") end
 	for _, row in ipairs(others) do items[#items + 1] = row end
@@ -120,15 +181,31 @@ function M.choice_rows(opts)
 end
 
 --- The choices of the emulation picker window (_shared/ui/emulation_picker):
---- every layout the menu could emulate, « None » left to the menu's first row.
---- @param opts table { t, settings, snapshot = layout registry snapshot, fold = text_fold.json's folding map }
---- @return table choices Array of { id, label, current }.
+--- every layout the menu could emulate, « None » left to the menu's first row:
+--- the built-in variants, the layouts saved from the layout editor (read at
+--- each opening, so one saved a moment ago is there), then the registry ones.
+--- @param opts table { t, settings, snapshot = layout registry snapshot, fold = text_fold.json's folding map,
+---   saved = { list, choose, composer_id } }
+--- @return table choices Array of { id, label, current, disabled?, reason? }.
 function M.picker_choices(opts)
-	local choices, current = all_choices(opts)
+	local choices, current, _, fallback = all_choices(opts)
+	local saved = saved_choices(opts, current)
+	local saved_current = false
+	for _, choice in ipairs(saved) do saved_current = saved_current or choice.current end
 	local result = {}
-	for _, choice in ipairs(choices) do
-		if choice.value ~= "none" then
-			result[#result + 1] = { id = choice.value, label = choice.label, current = choice.value == current }
+	for index, choice in ipairs(choices) do
+		-- The composed layout in force is named by the saved source it types.
+		local unnamed = fallback and index == #choices and saved_current
+		if choice.value ~= "none" and not unnamed then
+			result[#result + 1] = { id = choice.value, label = choice.label, current = choice.value == current
+				and not (saved_current and choice.value == opts.saved.composer_id) }
+			if choice.download_first then
+				local row = result[#result]
+				row.current, row.disabled, row.reason = false, true, opts.t(DOWNLOAD_FIRST_KEY)
+			end
+		end
+		if index == #M.BUILTIN then
+			for _, entry in ipairs(saved) do result[#result + 1] = entry end
 		end
 	end
 	return result

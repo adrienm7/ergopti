@@ -38,7 +38,6 @@ local function exercise_failure(site)
 		sources.list_active_keyboard_layouts = function()
 			return { { id = "French", name = "French", selected = false } }
 		end
-		sources.build_kl_name_to_tis_id = function() return {} end
 		sources.resolve_installed_ergopti_version = function() return nil end
 		sources.set_input_source_async = function(_, _, callback)
 			dispatched = dispatched + 1
@@ -46,7 +45,6 @@ local function exercise_failure(site)
 			business_done = callback
 			return true
 		end
-		install.pick_latest_bundle = function() return nil end
 		install.highest_installed = function() return nil end
 		package.loaded["core.ui.engine.notifications"] = { notify = function() return true end }
 
@@ -63,7 +61,6 @@ local function exercise_failure(site)
 			build = function(_, _, _, _, _, providers) return providers.active_layouts() end,
 		}
 		local menu = require("layouts.ui.menu.keyboard_layout").build({
-			base_dir = "/tmp/ergopti/",
 			updateMenu = function()
 				refreshed = refreshed + 1
 				error(marker)

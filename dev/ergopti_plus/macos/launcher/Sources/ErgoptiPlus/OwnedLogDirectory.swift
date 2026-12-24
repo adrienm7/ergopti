@@ -151,7 +151,10 @@ enum OwnedLogDirectoryResolver {
 	/// one this resolver may restrict to its owner.
 	/// - Parameter normalizedPath: Folder as configured, after normalization.
 	static func isApplicationFolder(_ normalizedPath: String) -> Bool {
-		return (normalizedPath as NSString).lastPathComponent == kAppFolderName
+		// A former name (products.json app.former) is the application's too: the
+		// driver uses a LogsDirPath ending in it as it is (2026-12-16).
+		let leaf = (normalizedPath as NSString).lastPathComponent
+		return leaf == kAppFolderName || kMacOSFormerAppFolderNames.contains(leaf)
 	}
 
 	/// Normalizes one absolute directory without admitting a NUL or parent escape.

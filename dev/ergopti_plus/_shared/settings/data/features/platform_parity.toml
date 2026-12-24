@@ -1,5 +1,5 @@
 # _shared/settings/data/features/platform_parity.toml
-# What the platform parity table (docs/platform-parity-table.md) cannot derive
+# What the platform parity table ({ergoptia.docs}/platform-parity-table.md) cannot derive
 # from the catalogues by itself. tools/lib/platform-parity.cjs reads it and
 # tools/test/test-linux-feature-parity.cjs fails on any entry that is missing,
 # unused or untrue. Regenerate the table with
@@ -23,13 +23,31 @@
 #   [owners.<os>."<entry path, or prefix*>"]   one entry or a family of entries
 #   [section_owners.<os>."<feature section>"]  the generic reader of a section
 #   [kind_owners.<os>.<feature|action|layer|menu>]  the reader of a whole catalogue
-# Each names `file` and a `token` that must appear in a code line of that file
+# Each names `file` (from the root, or from a manifest/paths.json id such as
+# `{ergoptia.linux}/…`) and a `token` that must appear in a code line of that file
 # (comments and module names do not count), and each must serve a cell.
 #
 # [unowned.<os>."<entry path>"]
 #   A supported cell no code of that driver reads: a real gap, ratcheted. Each
-#   names its PPT-nn finding of docs/platform-parity-audit.md. An entry goes
+#   names its PPT-nn finding of {ergoptia.docs}/platform-parity-audit.md. An entry goes
 #   away when the gap is fixed or the declaration is corrected.
+
+
+
+# =========================================
+# =========================================
+# ======= 0. Platform release status =======
+# =========================================
+# =========================================
+
+# [platform_status.<os>]
+#   The release status of the app on an OS still short of the others, shown
+#   as a badge beside the OS name wherever the site lists the three systems
+#   (tools/codegen/codegen-site-content.cjs reads it; the badge links to that
+#   OS's real parity gaps: the rows of kind not_yet and the unowned ledger).
+#   An OS without an entry carries no badge.
+[platform_status.linux]
+status = "beta"
 
 
 
@@ -81,7 +99,7 @@ technical = "A macOS .keylayout carries its own Command and Control layers, so C
 
 [reasons."platform_reason.layout_bundle_and_menubar_are_macos"]
 kind = "os_concept"
-technical = "The .bundle keyboard layout, its user and system install scopes (TIS input sources) and the menubar icon are macOS concepts; Windows installs a .klc DLL through its installer and Linux an XKB layout, and neither has a menubar."
+technical = "The macOS input sources (TIS) these rows list and select, and the menubar icon, are macOS concepts; Windows and Linux list their layouts with their own rows, and neither has a menubar."
 
 [reasons."platform_reason.remap_engine_is_per_driver"]
 kind = "os_concept"
@@ -155,6 +173,10 @@ technical = "The navigation layer switch is a Karabiner-Elements variable on mac
 kind = "os_concept"
 technical = "Cmd+Delete deletes to the line edge in Cocoa text fields; Windows and Linux text controls have no such key binding."
 
+[reasons."platform_reason.action_copilot_is_windows"]
+kind = "os_concept"
+technical = "Microsoft Copilot and its key exist only on Windows: the key's firmware chord (LWin, LShift, F23) opens what the Windows Copilot key setting names; macOS and Linux have no such target, so the assistant there is bound as an app or a keystroke."
+
 [reasons."platform_reason.layer_spotlight_is_macos"]
 kind = "os_concept"
 technical = "Spotlight is the macOS search; Windows and Linux desktops bind their own search key, bound as a keystroke there."
@@ -162,14 +184,6 @@ technical = "Spotlight is the macOS search; Windows and Linux desktops bind thei
 [reasons."platform_reason.llm_lists_are_inline_on_linux"]
 kind = "menu_layout"
 technical = "These rows list the models and generation settings inline in the Linux tray; macOS and Windows declare the same choices behind their own submenu rows."
-
-[reasons."platform_reason.layout_system_install_is_windows"]
-kind = "os_concept"
-technical = "The row downloads the unsigned MSKLC-built keyboard layout installer for Windows, which needs administrator rights; macOS installs its .bundle and Linux its XKB layout from their own rows."
-
-[reasons."platform_reason.layout_user_install_is_linux"]
-kind = "os_concept"
-technical = "The rows run the Linux layout registry's user XKB install, activation and removal without the WebKitGTK layout manager window, whose lgi and WebKitGTK a system can lack; macOS installs its .bundle and Windows its system layout from their own rows."
 
 [reasons."platform_reason.component_status_rows_are_linux"]
 kind = "os_concept"
@@ -217,7 +231,15 @@ technical = "Windows and the Linux notification daemons let no application dismi
 
 [reasons."platform_reason.ai_benchmark_runs_on_macos"]
 kind = "not_yet"
-technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (tools/bench/ai-keystroke measures it from a checkout)."
+technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (the ai-keystroke benchmark measures it from a checkout)."
+
+[reasons."platform_reason.privacy_permission_lists_are_macos"]
+kind = "os_concept"
+technical = "macOS keeps one TCC list per privacy service (Accessibility, Input Monitoring, Screen Recording) that the user fills app by app in System Settings; the macOS assistant (macos/onboarding/ui/permission_dialog/assistant.lua) walks them. Windows grants a desktop app its input hooks without a list, and the Linux launcher adds the user to the input and uinput groups with one pkexec prompt (linux/install/launch.sh)."
+
+[reasons."platform_reason.dock_icon_is_macos"]
+kind = "os_concept"
+technical = "A macOS accessory app (LSUIElement) has neither a Dock icon nor a Cmd+Tab entry; macos/core/ui/engine/dock_icon.lua switches both on while a window is open. A top-level window of the Windows driver gets its taskbar button from the shell, and a Linux window is listed by the desktop's panel, so neither has anything to switch."
 
 [reasons."platform_reason.input_probe_is_autohotkey_specific"]
 kind = "os_concept"
@@ -226,6 +248,10 @@ technical = "These checks measure AutoHotkey's synthetic key sending and its low
 [reasons."platform_reason.alt_gr_is_kana_remap"]
 kind = "os_concept"
 technical = "KbdEdit and MSKLC layouts can reassign AltGr to VK_KANA, a Windows keyboard-driver virtual key with no macOS or Linux counterpart."
+
+[reasons."platform_reason.prepared_reload_is_windows"]
+kind = "os_concept"
+technical = "A Windows reload is a new process that waits for the previous one, so it can boot first (core/lifecycle/engine/reload/handover.ahk). hs.reload() rebuilds the Lua state inside the one Hammerspoon process, and the Linux daemon owns an exclusive evdev grab that a second daemon cannot share."
 
 [reasons."platform_reason.hotstrings_master_is_macos_engine"]
 kind = "driver_storage"
@@ -250,10 +276,6 @@ technical = "A macOS AI-menu preference; Windows and Linux choose their predicti
 [reasons."platform_reason.wrap_selection_is_a_shortcut_key_on_macos"]
 kind = "driver_storage"
 technical = "macOS lists the option among its Ctrl and Cmd shortcuts and stores it as shortcuts.keys.wrap_text_if_selected."
-
-[reasons."platform_reason.caps_word_gestures_stay_with_windows"]
-kind = "os_api"
-technical = "Windows keeps Precision Touchpad gestures to the system and passes no touch to applications, so a gesture cannot end CapsWord there; two-finger scrolling still counts as a scroll."
 
 [reasons."platform_reason.proxy_override_is_native_settings"]
 kind = "driver_storage"
@@ -287,13 +309,13 @@ technical = "macOS greys this reason under the Hotstrings switch while AXFocused
 kind = "menu_layout"
 technical = "macOS embeds the URL editor below its Ctrl+G shortcut and Windows keeps a GPT shortcut setting; only Linux shows it as a separate row."
 
-[reasons."platform_reason.no_personal_shortcuts_file_on_linux"]
-kind = "os_concept"
-technical = "macOS (Lua) and Windows (AutoHotkey) run a personal shortcuts script; the Linux daemon binds shortcuts to actions in config.toml slots and has no script to edit."
-
 [reasons."platform_reason.only_linux_lacks_metric_sources"]
 kind = "os_api"
 technical = "Under Wayland a client gets no global cursor position, and the current desktop only from sway, Hyprland or KDE Plasma; Windows and macOS measure both on every session."
+
+[reasons."platform_reason.tooltip_caret_needs_x11"]
+kind = "os_api"
+technical = "Wayland clients get surface-local coordinates only, so AT-SPI screen extents are window-relative there and no caret can be placed on the screen; X11, Windows and macOS report it on every session."
 
 [reasons."platform_reason.only_linux_migrates_in_the_background"]
 kind = "os_concept"
@@ -303,9 +325,9 @@ technical = "The Linux daemon converts stored metrics to encrypted form in the b
 kind = "os_concept"
 technical = "Compose sequences come from ~/.XCompose, which GTK 3 reads only in part without an input method; macOS and Windows type through their own layouts."
 
-[reasons."platform_reason.layout_install_is_the_macos_bundle"]
+[reasons."platform_reason.macos_switches_input_sources_with_a_key"]
 kind = "os_concept"
-technical = "The row installs the macOS .bundle layout; Windows and Linux install Ergopti from their own rows."
+technical = "Windows reads its layout hotkey from HKCU\\Keyboard Layout\\Toggle and XKB from the grp: options, and both can be Ctrl+Shift alone; the macOS input source shortcut is a key chord or the Globe key."
 
 [reasons."platform_reason.base_layout_is_the_linux_decode_table"]
 kind = "os_concept"
@@ -342,187 +364,206 @@ technical = "Linux applies the number-row choice live only where the session let
 # Layer entries are data: each driver's layer engine resolves the keystroke the
 # vocabulary gives for its OS.
 [kind_owners.windows.layer]
-file = "static/ergopti_plus/windows/keyboard/engine/layers/loader.ahk"
+file = "apps/ergoptia/src/windows/keyboard/engine/layers/loader.ahk"
 token = '== "keystroke:"'
 
 [kind_owners.macos.layer]
-file = "static/ergopti_plus/_shared/layouts/engine/layers/layers.lua"
+file = "apps/ergoptia/src/_shared/layouts/engine/layers/layers.lua"
 token = '== "keystroke:"'
 
 [kind_owners.linux.layer]
-file = "static/ergopti_plus/_shared/layouts/engine/layers/layers.lua"
+file = "apps/ergoptia/src/_shared/layouts/engine/layers/layers.lua"
 token = '== "keystroke:"'
+
+# The kinds of key are the shared policy's: Windows reads the section as a whole.
+[section_owners.windows."shortcuts.caps_word.keys"]
+file = "{ergoptia.windows}/shortcuts/engine/capsword_auto_off.ahk"
+token = '_CapsWordAutoOffDeclaredKinds("shortcuts.caps_word.keys")'
 
 # Hotstring sections are toggled by name: the catalogue loader of each Lua
 # driver asks for any section, so no file spells each one.
 [section_owners.macos."hotstrings.autocorrection"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.distances_reduction"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.sfbs_reduction"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.rolls"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.magic_key"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.french_distancesreduction"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.french_autocorrection"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.french_magickey"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.english_autocorrection"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.english_magickey"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.personal"]
-file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.linux."hotstrings.distances_reduction"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.sfbs_reduction"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.rolls"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.magic_key"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.french_distancesreduction"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.french_autocorrection"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.french_magickey"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.english_autocorrection"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.english_magickey"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.personal"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.autocorrection"]
-file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 # The Windows driver registers each catalogue section in its file's [_meta]
 # order (2026-12-04), so no file spells the sections one by one either.
 [section_owners.windows."hotstrings.autocorrection"]
-file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/autocorrection.ahk"
 token = "HotstringsSectionFeature(Category, Section) {"
 
 [section_owners.windows."hotstrings.french_autocorrection"]
-file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/autocorrection.ahk"
 token = "HotstringsSectionFeature(Category, Section) {"
 
 [section_owners.windows."hotstrings.english_autocorrection"]
-file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/autocorrection.ahk"
 token = "HotstringsSectionFeature(Category, Section) {"
 
 [section_owners.windows."hotstrings.magic_key"]
-file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/helpers.ahk"
+file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/helpers.ahk"
 token = "_RegisterTextExpansionSections() {"
 
 [section_owners.windows."hotstrings.french_magickey"]
-file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/helpers.ahk"
+file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/helpers.ahk"
 token = "_RegisterTextExpansionSections() {"
 
 [section_owners.windows."hotstrings.english_magickey"]
-file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/helpers.ahk"
+file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/helpers.ahk"
 token = "_RegisterTextExpansionSections() {"
 
 [section_owners.windows."hotstrings.personal"]
-file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/personal.ahk"
+file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal.ahk"
 token = '_PersonalGroup := Features["hotstrings"]["personal"]'
 
 # The dynamic families are the manifest's rule families, read in one list.
 [section_owners.linux."hotstrings.dynamic"]
-file = "static/ergopti_plus/linux/hotstrings/engine/dynamic/manager.lua"
+file = "apps/ergoptia/src/linux/hotstrings/engine/dynamic/manager.lua"
 token = "get_dynamic_hotstring_families()"
 
 # Shortcut slots are named by per-OS prefixes, never one by one.
 [section_owners.windows."shortcuts.keyboard"]
-file = "static/ergopti_plus/windows/settings/engine/io.ahk"
+file = "apps/ergoptia/src/windows/settings/engine/io.ahk"
 token = "KeyboardShortcutAssignments[Slot] := Action"
 
 [section_owners.macos."shortcuts.keyboard"]
-file = "static/ergopti_plus/_shared/shortcuts/engine/slot_roles_data.lua"
+file = "apps/ergoptia/src/_shared/shortcuts/engine/slot_roles_data.lua"
 token = '{ driver = "macos", prefix = "secondary_", roles = { "secondary" } }'
 
 [section_owners.linux."shortcuts.keyboard"]
-file = "static/ergopti_plus/_shared/shortcuts/engine/slot_roles_data.lua"
+file = "apps/ergoptia/src/_shared/shortcuts/engine/slot_roles_data.lua"
 token = '{ driver = "linux", prefix = "primary_", roles = { "primary" } }'
 
+# The triggers bound out of the box are read whole, by their section: the shared
+# binding reader on macOS and Linux, its port in the Windows runtime.
+[section_owners.windows."shortcuts.sequences"]
+file = "{ergoptia.windows}/shortcuts/engine/sequences/runtime.ahk"
+token = 'ManifestFeaturesForSection(ConfigKey.SHORTCUTS_SEQUENCES)'
+
+[section_owners.macos."shortcuts.sequences"]
+file = "{ergoptia.shared}/shortcuts/engine/sequences/config.lua"
+token = 'manifest_rows(KEY.SHORTCUTS_SEQUENCES)'
+
+[section_owners.linux."shortcuts.sequences"]
+file = "{ergoptia.shared}/shortcuts/engine/sequences/config.lua"
+token = 'manifest_rows(KEY.SHORTCUTS_SEQUENCES)'
+
 [section_owners.macos."shortcuts.tap_keys"]
-file = "static/ergopti_plus/macos/shortcuts/engine/tap_keys.lua"
+file = "apps/ergoptia/src/macos/shortcuts/engine/tap_keys.lua"
 token = 'keys_rel_path = "shortcuts/data/actions/tap_keys.json",'
 
 [section_owners.linux."shortcuts.tap_keys"]
-file = "static/ergopti_plus/linux/shortcuts/engine/tap_keys.lua"
+file = "apps/ergoptia/src/linux/shortcuts/engine/tap_keys.lua"
 token = 'keys_rel_path = "shortcuts/data/actions/tap_keys.json",'
 
 [section_owners.windows."shortcuts.key_combination_taps"]
-file = "static/ergopti_plus/windows/core/text/engine/toml/config_loader.ahk"
+file = "apps/ergoptia/src/windows/core/text/engine/toml/config_loader.ahk"
 token = 'SectionPath == "shortcuts.key_combination_taps"'
 
 [section_owners.linux."shortcuts.key_combination_taps"]
-file = "static/ergopti_plus/_shared/tap_hold/engine/key_combinations.lua"
+file = "apps/ergoptia/src/_shared/tap_hold/engine/key_combinations.lua"
 token = 'TAP_SECTION = "shortcuts.key_combination_taps",'
 
 # Gesture slots come from the shared slot catalogue.
 [section_owners.linux.gestures]
-file = "static/ergopti_plus/linux/gestures/engine/manager.lua"
+file = "apps/ergoptia/src/linux/gestures/engine/manager.lua"
 token = "M.SINGLE_SLOTS = copy_list(Catalogue.slots.single)"
 
 [section_owners.linux."gestures.modes"]
-file = "static/ergopti_plus/linux/gestures/engine/manager.lua"
+file = "apps/ergoptia/src/linux/gestures/engine/manager.lua"
 token = "local _modes, _sensitivities = {}, {}"
 
 [section_owners.linux."gestures.sensitivities"]
-file = "static/ergopti_plus/linux/gestures/engine/manager.lua"
+file = "apps/ergoptia/src/linux/gestures/engine/manager.lua"
 token = "local _modes, _sensitivities = {}, {}"
 
 # The four emulated rows are read by a name built from the row id.
 [owners.windows."layout.pause_switch_enabled"]
-file = "static/ergopti_plus/windows/layouts/engine/emulation/pause_layout_switch.ahk"
+file = "apps/ergoptia/src/windows/layouts/engine/emulation/pause_layout_switch.ahk"
 token = "PauseSwitchPolicyTarget(PauseLayoutSwitch_Settings(Features), Event)"
 
 

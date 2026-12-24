@@ -43,7 +43,7 @@ _TCV_DriveTypeDecides() {
 	Asked := []
 	Fn := _TCV_Drives(Map("Z:\", 4, "C:\", 3, "E:\", 2), Asked)
 	AssertTrue(ConfigVolumeIsRemote("z:\Ergopti\config\", Fn), "a mapped network drive is remote")
-	AssertFalse(ConfigVolumeIsRemote("C:\Users\me\AppData\Local\Ergopti\config\", Fn), "a fixed drive is local")
+	AssertFalse(ConfigVolumeIsRemote("C:\Users\me\AppData\Local\" . AppDirsFolderName() . "\config\", Fn), "a fixed drive is local")
 	AssertFalse(ConfigVolumeIsRemote("E:\config", Fn), "a removable drive is local")
 	AssertTrue(ConfigVolumeIsRemote("\\?\Z:\config", Fn), "a long-path drive letter asks the drive table")
 	AssertEqual("Z:\", Asked[1], "the drive root is asked, upper-cased")

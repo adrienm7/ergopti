@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/updater/engine/test_constants_single_source.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/updater/engine/test_constants_single_source.ahk
 
 ; ==============================================================================
 ; MODULE: Updater Constants Single-Source Tests

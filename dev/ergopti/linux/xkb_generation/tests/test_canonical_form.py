@@ -16,14 +16,14 @@ import unittest
 
 from support import (
     KEYCODES_PATH,
-    STATIC_DIR,
+    SHARED_DIR,
     keylayout_to_xkb,
     registry_entries,
     registry_keylayout,
 )
 
-CORPUS_DIR = STATIC_DIR / "ergopti_plus" / "_shared" / "tests" / "corpus" / "keylayout"
-COMPOSER_DIR = STATIC_DIR / "ergopti_plus" / "_shared" / "tests" / "corpus" / "layouts" / "composer"
+CORPUS_DIR = SHARED_DIR / "tests" / "corpus" / "keylayout"
+COMPOSER_DIR = SHARED_DIR / "tests" / "corpus" / "layouts" / "composer"
 
 
 def through_canonical(text: str):

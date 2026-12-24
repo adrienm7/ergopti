@@ -4,8 +4,8 @@ param([Parameter(Mandatory=$true)][string]$Checkout, [Parameter(Mandatory=$true)
 $ErrorActionPreference='Stop'
 $taskRoot=(Join-Path ([IO.Path]::GetTempPath()) 'ergopti-collector-controls-')+[Guid]::NewGuid().ToString('N')
 [IO.Directory]::CreateDirectory($taskRoot)|Out-Null
-$taskWorker=Join-Path $Checkout 'static/ergopti_plus/windows/vendor/ergopti_diagnostics.ps1'
-$taskContract=Join-Path $Checkout 'static/ergopti_plus/_shared/diagnostics/data/collection.json'
+$taskWorker=Join-Path $Checkout 'apps/ergoptia/src/windows/vendor/ergopti_diagnostics.ps1'
+$taskContract=Join-Path $Checkout 'apps/ergoptia/src/_shared/diagnostics/data/collection.json'
 $taskPowerShell=Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
 $taskProofs=New-Object Collections.Generic.List[object]
 $taskSentinel='sk-'+('A'*32)
@@ -90,10 +90,10 @@ if ($Name -ceq 'progress.json' -and !(Test-Path -LiteralPath (Join-Path $taskRoo
   [IO.File]::WriteAllText($taskRunWorker,$taskSource,[Text.UTF8Encoding]::new($false))
  }
  $taskComponents=@(
-  @{id='driver';path=(Join-Path $Checkout 'static/ergopti_plus/windows/Ergoptia.ahk')},
+  @{id='driver';path=(Join-Path $Checkout 'apps/ergoptia/src/windows/Ergoptia.ahk')},
   @{id='runtime';path=$Runtime},
-  @{id='native_owner';path=(Join-Path $Checkout 'static/ergopti_plus/windows/vendor/ergopti_nav_owner.dll')},
-  @{id='native_manifest';path=(Join-Path $Checkout 'static/ergopti_plus/windows/vendor/ergopti_nav_owner.manifest.json')},
+  @{id='native_owner';path=(Join-Path $Checkout 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.dll')},
+  @{id='native_manifest';path=(Join-Path $Checkout 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json')},
   @{id='collector';path=$taskRunWorker},@{id='contract';path=$taskRunContract})
  $taskRequest=@{schema_version=1;redaction_verified=$true;compiled=0;evidence_origin='worker_control';version='local';source_sha=$taskSourceSha;architecture='x64';runtime=$taskRuntimeVersion;contract_path=$taskRunContract;components=$taskComponents}
  if($taskCase -eq 'missing-component'){$taskRequest.components[0].path=Join-Path $taskDirectory 'missing.ahk'}

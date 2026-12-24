@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_delivery_sequence.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_delivery_sequence.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Delivery Sequence Tests

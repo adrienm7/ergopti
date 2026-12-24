@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/core/run_keyring_receipts.sh
+# apps/ergoptia/src/linux/tests/hardware/core/run_keyring_receipts.sh
 #
 # A real secret service for run_keyring_receipts.lua: a private session bus,
 # an X server with a window manager (the unlock prompt is a window), and

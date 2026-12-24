@@ -101,7 +101,7 @@ function M.free_disk_gb(path)
 	return bytes and bytes / 1e9 or nil
 end
 
---- The logs folder (LogsDirPath, or ~/Library/Logs/Ergopti/).
+--- The logs folder (LogsDirPath, or ~/Library/Logs/<app folder>/).
 --- @return string|nil folder
 function M.logs_dir()
 	return Logger.logs_dir()

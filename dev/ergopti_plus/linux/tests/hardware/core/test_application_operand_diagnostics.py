@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/test_application_operand_diagnostics.py
+# apps/ergoptia/src/linux/tests/hardware/core/test_application_operand_diagnostics.py
 """Constructed ownership controls; these never substitute native GTK evidence."""
 
 import copy

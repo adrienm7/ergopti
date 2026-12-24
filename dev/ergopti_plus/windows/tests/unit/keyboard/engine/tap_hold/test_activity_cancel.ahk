@@ -195,7 +195,9 @@ _THAC_AllKeyCases() {
 		{Id: "right_shift",Vk: 0xA1, Sc: 0x036},
 		{Id: "enter",      Vk: 0x0D, Sc: 0x01C},
 		{Id: "backspace",  Vk: 0x08, Sc: 0x00E},
-		{Id: "delete",     Vk: 0x2E, Sc: 0x153}
+		{Id: "delete",     Vk: 0x2E, Sc: 0x153},
+		{Id: "copilot",    Vk: 0x86, Sc: 0x06E},
+		{Id: "context_menu", Vk: 0x5D, Sc: 0x15D}
 	]
 }
 

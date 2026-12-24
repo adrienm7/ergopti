@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/run_native_desktop.ahk
+﻿; apps/ergoptia/src/windows/tests/run_native_desktop.ahk
 
 ; ==============================================================================
 ; MODULE: Native Desktop Cohort Entry Point

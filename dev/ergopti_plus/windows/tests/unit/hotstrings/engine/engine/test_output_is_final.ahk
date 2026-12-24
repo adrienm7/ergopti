@@ -20,7 +20,7 @@
 ;
 ; SCOPE:
 ;   1/ Headless (CI): the level and the primitive of every expansion output,
-;      with the injectable _AHK_SendInput standing in for the keyboard.
+;      with the injectable _AHK_SendBatch standing in for the keyboard.
 ;   2/ Interactive (--interactive): the real engine, the real prefix watcher
 ;      InputHook and the real SendInput or SendEvent, typing into a window the
 ;      test owns. The same chain of three hotstrings, entered from the watcher
@@ -56,8 +56,8 @@ _HOF_Run(Callback) {
 }
 
 _HOF_Body(Callback) {
-	global HSE_CascadeMaxArrows, _AHK_SendInput, _SendHook, _HotstringRegistrar, _HOF_Sends
-	SavedInput := _AHK_SendInput
+	global HSE_CascadeMaxArrows, _AHK_SendBatch, _SendHook, _HotstringRegistrar, _HOF_Sends
+	SavedInput := _AHK_SendBatch
 	SavedHook := _SendHook
 	SavedRegistrar := _HotstringRegistrar
 	SavedLevel := A_SendLevel
@@ -65,7 +65,7 @@ _HOF_Body(Callback) {
 	_HOF_Sends := []
 	_SendHook := 0
 	_HotstringRegistrar := 0
-	_AHK_SendInput := _HOF_SendInput
+	_AHK_SendBatch := _HOF_SendInput
 	; One arrow is a single expansion: this contract is that no output re-enters
 	; the watcher; the in-engine cascade is pinned by test_cascade.ahk.
 	HSE_CascadeMaxArrows := 1
@@ -76,7 +76,7 @@ _HOF_Body(Callback) {
 		Callback.Call()
 	finally {
 		SendLevel(SavedLevel)
-		_AHK_SendInput := SavedInput
+		_AHK_SendBatch := SavedInput
 		_SendHook := SavedHook
 		_HotstringRegistrar := SavedRegistrar
 		HSE_CascadeMaxArrows := SavedArrows
@@ -204,13 +204,13 @@ _HOF_AltGrFamilies() {
 ; A Notepad expansion is native (a paste-like edit): it injects no key at all,
 ; so nothing can come back through the watcher, and it is not chained either.
 _HOF_NotepadImpl() {
-	global _HOF_Sends, _AHK04_SendCalls, _AHK_SendInput, _SendHook
+	global _HOF_Sends, _AHK04_SendCalls, _AHK_SendBatch, _SendHook
 	global HSE_Buffer, _PrefixBuffer, _LLM_Bridge_Buffer
 	HSE_Buffer := "xxab"
 	_PrefixBuffer := "xxab"
 	_LLM_Bridge_Buffer := "xxab"
 	_SendHook := 0
-	_AHK_SendInput := _HOF_SendInput
+	_AHK_SendBatch := _HOF_SendInput
 	_HOF_Sends := []
 	Spec := _AHK04_NormalSpec()
 	Spec.Replacement := "foo qzy"
@@ -227,13 +227,12 @@ _HOF_PastedOutputIsNotFedBack() {
 	_HNP_Run(_HOF_NotepadImpl)
 }
 
-; The two hotstrings that still decide at fire time (the ellipsis and the ê dead
-; key) used to type with SendEvent at the caller's level.
+; The raw callbacks (the fixture, and the driver's own ê dead key) used to type with SendEvent at the caller's level.
 _HOF_RawCallbacksImpl() {
 	global _HOF_Sends
 	_LSCResetFrom(["a", ".", ".", "."])
 	SendLevel(2)
-	Verdict := _EllipsisRawCallback("")
+	Verdict := _RCF_DotsAfterALetter("")
 	AssertTrue(Verdict.Ok, "the ellipsis callback must report its expansion")
 	AssertEqual(1, _HOF_Sends.Length, "the ellipsis is one burst")
 	AssertEqual("{BackSpace 3}…", _HOF_Sends[1].Keys, "the ellipsis must erase the dots and type …")
@@ -400,21 +399,21 @@ _HOF_RaceSendEvent(Keys) {
 }
 
 _HOF_RaceRun(Struck, Refuse, Callback) {
-	global _HOF_Race, _AHK_SendInput, _AHK_SendEvent, _AHK_InputHookFactory, _HSE_BurstInputHook
-	SavedInput := _AHK_SendInput
+	global _HOF_Race, _AHK_SendBatch, _AHK_SendEvent, _AHK_InputHookFactory, _HSE_BurstInputHook
+	SavedInput := _AHK_SendBatch
 	SavedEvent := _AHK_SendEvent
 	SavedHook := _AHK_InputHookFactory
 	SavedCapture := _HSE_BurstInputHook
 	_HOF_Race := { Struck: Struck, Refuse: Refuse, Screen: [], Captures: [], Replays: [], Built: 0,
 		Serial: 0, StruckDuringReplay: "", StruckAtStop: [] }
-	_AHK_SendInput := _HOF_RaceSendInput
+	_AHK_SendBatch := _HOF_RaceSendInput
 	_AHK_SendEvent := _HOF_RaceSendEvent
 	_AHK_InputHookFactory := (Options) => _HOF_RaceCapture(Options)
 	_HSE_BurstInputHook := 0
 	try
 		Callback.Call()
 	finally {
-		_AHK_SendInput := SavedInput
+		_AHK_SendBatch := SavedInput
 		_AHK_SendEvent := SavedEvent
 		_AHK_InputHookFactory := SavedHook
 		_HSE_BurstInputHook := SavedCapture
@@ -691,7 +690,7 @@ _HOF_RealSpaceTapLike() {
 }
 
 ; Waits until the control holds the same text for the settle time.
-_HOF_RealSettle(Edit, Timeout := 4000) {
+_HOF_RealSettle(Edit, Timeout := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	global _HOF_TrailingSettleMs
 	Started := A_TickCount
 	Last := Edit.Value
@@ -762,8 +761,8 @@ Test("hotstring output: the interactive session arms one cascade arrow (hotstrin
 ;        the trigger is typed, a level-2 hotkey thread completes it.
 ; @return {Map} document, buffer, document and buffer after one Backspace.
 _HOF_RealSession(Primitive, Origin) {
-	global _PrefixInputHook, _SendHook, _HotstringRegistrar, _AHK_SendInput, HSE_CascadeMaxArrows
-	SavedInput := _AHK_SendInput
+	global _PrefixInputHook, _SendHook, _HotstringRegistrar, _AHK_SendBatch, HSE_CascadeMaxArrows
+	SavedInput := _AHK_SendBatch
 	SavedHook := _SendHook
 	SavedRegistrar := _HotstringRegistrar
 	SavedArrows := HSE_CascadeMaxArrows
@@ -773,7 +772,7 @@ _HOF_RealSession(Primitive, Origin) {
 	try {
 		Window.Show("w460 h130")
 		WinActivate("ahk_id " . Window.Hwnd)
-		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , 3),
+		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000),
 			"the owned window must take the foreground before keys are injected")
 		Edit.Focus()
 		for Key in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
@@ -782,9 +781,9 @@ _HOF_RealSession(Primitive, Origin) {
 		_HotstringRegistrar := 0
 		; The runner locks the injectable to a no-op: name the real primitive.
 		if (Primitive == "SendInput")
-			_AHK_SendInput := (Keys) => SendInput(Keys)
+			_AHK_SendBatch := (Keys) => SendInput(Keys)
 		else
-			_AHK_SendInput := (Keys) => SendEvent(Keys)
+			_AHK_SendBatch := (Keys) => SendEvent(Keys)
 		_HOF_RealArm(Origin)
 		_StartInputHook()
 		try {
@@ -807,7 +806,7 @@ _HOF_RealSession(Primitive, Origin) {
 			_PrefixInputHook := 0
 		}
 	} finally {
-		_AHK_SendInput := SavedInput
+		_AHK_SendBatch := SavedInput
 		_SendHook := SavedHook
 		_HotstringRegistrar := SavedRegistrar
 		HSE_CascadeMaxArrows := SavedArrows

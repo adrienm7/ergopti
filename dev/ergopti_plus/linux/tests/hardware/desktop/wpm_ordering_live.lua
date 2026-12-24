@@ -28,6 +28,8 @@ local function abort(message)
 end
 
 if not os.getenv("DISPLAY") then abort("no display server") end
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local ok_lgi, lgi = pcall(require, "lgi")
 if not ok_lgi then abort("lgi is not installed") end

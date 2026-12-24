@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/engine/test_live_toggle.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/engine/test_live_toggle.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Live-Toggle Classification Tests

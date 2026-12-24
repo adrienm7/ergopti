@@ -3,10 +3,10 @@
 --- ==============================================================================
 --- MODULE: macOS Menu « Anti-veille » Submenu
 --- DESCRIPTION:
---- Builds the rows of the « Anti-veille » submenu of Configuration: the presets
+--- Builds the rows of the « Anti-veille » submenu of Shortcuts: the presets
 --- list and the active preset's options list are
 --- shortcuts/engine/actions/auto_click.lua's row providers; this part renders
---- them through the manifest's keep_awake_menu, and the Configuration builder
+--- them through the manifest's keep_awake_menu, and the Shortcuts builder
 --- hangs them under its keep_awake group.
 --- ==============================================================================
 

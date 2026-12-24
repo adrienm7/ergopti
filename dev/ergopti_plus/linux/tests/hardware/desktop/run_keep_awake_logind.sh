@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/desktop/run_keep_awake_logind.sh
+# apps/ergoptia/src/linux/tests/hardware/desktop/run_keep_awake_logind.sh
 #
 # A real system bus and a real systemd-logind, then run_keep_awake_logind.lua
 # twice: under an X11 session (Xvfb :81 with openbox) and under a Wayland one

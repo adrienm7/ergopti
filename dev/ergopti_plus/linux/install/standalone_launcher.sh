@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install/standalone_launcher.sh
+# apps/ergoptia/src/linux/install/standalone_launcher.sh
 #
 # Copied to the standalone bundle's bin directory. Keeping this launcher in
 # the payload makes updates and rollback select the matching startup policy.

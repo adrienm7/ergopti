@@ -33,6 +33,9 @@ _SFS_ChildSource() {
 		AssertTrue(RegExMatch(Candidate, "m)^global SFD_SECURE_APP_ROOT := .+$", &Root),
 			"The detector must retain its per-window secure-application cache")
 		Source .= Root[0] . "`n"
+		AssertTrue(RegExMatch(Candidate, "m)^global SFD_VERDICT_LISTENER := .+$", &Listener),
+			"The detector must declare who it tells")
+		Source .= Listener[0] . "`n"
 	}
 	AssertEqual(1, Owners, "One actual adapter owns the detector cache")
 	; The child's windows belong to AutoHotkey, never a secure application: the
@@ -62,7 +65,7 @@ _SFS_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, "--allow-owned-native-password-style-probe"], _SFS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The private native detector child must start")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed64(Started) < 10000 {
+		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

@@ -250,7 +250,7 @@ helpers.describe("update-check window bridge (Linux)", function()
 				.. "get_channel=function()return 'dev' end,download_update=function()return true end};"
 				.. "assert(require('updater.ui.update_check').download_offered(u,release,{on_open_today_log=function()end}));"
 				.. "assert(window.can_open_diagnostics()==" .. tostring(kind == "regular") .. ")"
-			local status = os.execute("timeout 3 " .. quote(assert(require("luv").exepath())) .. " -e " .. quote(source))
+			local status = os.execute("/usr/bin/timeout 3 " .. quote(assert(require("luv").exepath())) .. " -e " .. quote(source))
 			assert(os.remove(path))
 			helpers.assert_true(status == true or status == 0, "special logs must be refused without waiting")
 		end)
@@ -488,10 +488,10 @@ helpers.describe("update-check window bridge (Linux)", function()
 				bridge.open(context.ctx)
 				local url = "https://github.com/adrienm7/ergopti/releases/tag/v0.0.0-dev.150"
 				bridge.on_message({ action = "open_url", url = url })
-				helpers.assert_eq(commands, { "xdg-open '" .. url .. "' >/dev/null 2>&1 &" })
+				helpers.assert_eq(commands, { "/usr/bin/xdg-open '" .. url .. "' >/dev/null 2>&1 &" })
 				helpers.assert_eq(last(context), { type = "action", action = "open_url", ok = true, missing = false })
 				bridge.on_message({ action = "open_url", url = "https://example.com/" })
-				bridge.on_message({ action = "open_url", url = "https://github.com/adrienm7/ergopti'; rm -rf ~ #" })
+				bridge.on_message({ action = "open_url", url = "https://github.com/adrienm7/ergopti'; /usr/bin/rm -rf ~ #" })
 				helpers.assert_eq(#commands, 1, "a link outside the repository never reaches the shell")
 				helpers.assert_eq(last(context).ok, false)
 			end)

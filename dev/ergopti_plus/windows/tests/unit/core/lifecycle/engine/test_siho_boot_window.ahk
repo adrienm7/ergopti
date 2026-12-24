@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/test_siho_boot_window.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/test_siho_boot_window.ahk
 
 ; ============================================================================
 ; MODULE: Suppressive-Hook Boot Window Regression Test

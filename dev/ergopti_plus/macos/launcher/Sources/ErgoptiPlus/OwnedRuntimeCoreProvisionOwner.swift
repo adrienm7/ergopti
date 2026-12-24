@@ -7,8 +7,8 @@ import Security
 
 final class OwnedRuntimeCoreProvisionOwner {
 	private static let identifier = "\(Identifiers.BundleIds.launcher).runtime-installer"
-	private static let runtimeURL = URL(fileURLWithPath: "/Library/Application Support/ErgoptiPlus/Runtime", isDirectory: true)
-	private static let dataURL = URL(fileURLWithPath: "/Library/Application Support/ErgoptiPlus/RemapRuntime", isDirectory: true)
+	private static let runtimeURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime", isDirectory: true)
+	private static let dataURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/RemapRuntime", isDirectory: true)
 	private static let target = "system/\(Identifiers.ServiceLabels.macosCore)"
 	private let creator = getpid()
 	private let publisher: OwnedRuntimePublisherIdentity
@@ -54,7 +54,7 @@ final class OwnedRuntimeCoreProvisionOwner {
 			step = "payload-match"
 			guard try payload.matchesBytes(of: runtime) else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			step = "idle-revision"
-			guard idleRevision(try Data(contentsOf: runtimeURL.appendingPathComponent("ErgoptiPlus-Remap-Core.app/Contents/Info.plist"))) else { throw OwnedRuntimeInstallFailure.traced(.source) }
+			guard idleRevision(try Data(contentsOf: runtimeURL.appendingPathComponent("Ergoptia-Remap-Core.app/Contents/Info.plist"))) else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			step = "signed-products"
 			try OwnedRuntimeInstallOwner.validateSignedProductsForBuild(at: runtimeURL, leaf: leaf)
 			step = "verify"
@@ -88,7 +88,7 @@ final class OwnedRuntimeCoreProvisionOwner {
 		return true
 	}
 	private static func plistBytes() throws -> Data {
-		let fields: [String: Any] = ["Label": Identifiers.ServiceLabels.macosCore, "ProgramArguments": [runtimeURL.path + "/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core"],
+		let fields: [String: Any] = ["Label": Identifiers.ServiceLabels.macosCore, "ProgramArguments": [runtimeURL.path + "/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core"],
 			"UserName": "root", "RunAtLoad": false, "KeepAlive": false]
 		return try PropertyListSerialization.data(fromPropertyList: fields, format: .xml, options: 0)
 	}

@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/meta/corpus/test_corpus_logger_behaviour.lua
+--- apps/ergoptia/src/linux/tests/meta/corpus/test_corpus_logger_behaviour.lua
 
 --- ==============================================================================
 --- MODULE: Logger Behaviour Corpus Consumer (Linux)

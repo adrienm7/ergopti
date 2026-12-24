@@ -1,4 +1,4 @@
---- static/ergopti_plus/macos/tests/unit/menu/ui/about/test_log_level_emojis.lua
+--- apps/ergoptia/src/macos/tests/unit/menu/ui/about/test_log_level_emojis.lua
 ---
 --- DESCRIPTION:
 --- « Detailed log » replaced the log-level selector of the Debug menu

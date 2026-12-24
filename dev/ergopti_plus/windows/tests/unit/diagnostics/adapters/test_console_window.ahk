@@ -16,8 +16,10 @@ class _ConsoleTestNative {
 	static RefuseOpen := false
 	static RefuseActivate := false
 	static ThrowFrame := false
+	static TitleText := ""
 	static Reset() {
 		this.Calls := []
+		this.TitleText := ""
 		this.Rect := {x: 10, y: 20, w: 300, h: 200}
 		this.RefuseMove := false
 		this.RefuseOpen := false
@@ -27,6 +29,11 @@ class _ConsoleTestNative {
 	static Open(Kind) {
 		this.Calls.Push(Kind)
 		return !this.RefuseOpen
+	}
+	static Title(Hwnd, Text) {
+		AssertEqual(A_ScriptHwnd, Hwnd, "only the owned debug window is titled")
+		this.TitleText := Text
+		return true
 	}
 	static Frame(Hwnd) {
 		AssertEqual(A_ScriptHwnd, Hwnd, "placement must target the script window")
@@ -62,6 +69,9 @@ _ConsoleTest_OpensAndPlaces() {
 		AssertEqual(250, _ConsoleTestNative.Rect.x, "centering includes screen origin")
 		AssertEqual(150, _ConsoleTestNative.Rect.y, "centering includes screen origin")
 		AssertEqual("activate", _ConsoleTestNative.Calls[3], "the placed view comes forward")
+		; Maintainer request 2026-12-21: AutoHotkey titled the window with its own name.
+		AssertEqual(Identifiers.App.DISPLAY_NAME, _ConsoleTestNative.TitleText, "the window names the application")
+		AssertFalse(InStr(_ConsoleTestNative.TitleText, "AutoHotkey"), "the window names no runtime")
 	}
 }
 Test("Console: both debug views use owned centered geometry (native-console)", _ConsoleTest_OpensAndPlaces)
@@ -136,7 +146,7 @@ _ConsoleCapture_Run(Kind, Operation, ProbePath := "", Ownership := 0) {
 			["/ErrorStdOut", ProbePath, Kind, Operation], OnDone)
 		AssertTrue(Handle.start(), "the exact native capture child must start")
 		Started := A_TickCount
-		while !Receipt.Calls && TickElapsed(Started) < 15000 {
+		while !Receipt.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -487,7 +497,7 @@ _ConsoleCapture_ParseChild(Source, Root, Mode, Ownership) {
 			["/ErrorStdOut", CnpProbePath, "list_vars", "cached"], CnpOnDone)
 		AssertTrue(CnpHandle.start(), "the exactly owned native parse child must start")
 		CnpStarted := A_TickCount
-		while !CnpReceipt.Calls && TickElapsed(CnpStarted) < 15000 {
+		while !CnpReceipt.Calls && TickElapsed(CnpStarted) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

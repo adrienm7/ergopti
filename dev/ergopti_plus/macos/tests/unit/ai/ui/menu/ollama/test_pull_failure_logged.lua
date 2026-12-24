@@ -54,6 +54,48 @@ helpers.describe("Ollama pull failure logging", function()
 		end)
 	end)
 
+	-- Maintainer report 2026-12-18: an offline Mac got an ERROR line and an
+	-- error notice for a model pull although nothing had failed. The pull's
+	-- network report now picks the surface from its kind.
+	for _, case in ipairs({
+		{ kind = "offline", cause = "unreachable", level = "info" },
+		{ kind = "error", cause = "certificate", level = "error" },
+	}) do
+		helpers.it("offline-model-download: a " .. case.cause .. " pull is announced at " .. case.level, function()
+			local real = require("ai.engine.api.opaque_network_admission")
+			local port = setmetatable({
+				new = function()
+					return { push = function() end, finish = function() return { synthetic = true } end }
+				end,
+				report = function()
+					return { cause = case.cause, kind = case.kind, message_key = "network.failure." .. case.cause }
+				end,
+			}, { __index = real })
+			with_fixture({ network_admission = port }, function(f)
+				helpers.assert_true(f.manager.pull_model("granite4:350m-h", "granite4:350m-h",
+					function() return true end, function() return true end,
+					{ is_current = function() return true end }))
+				f.pulls[1].on_done(1, "Error: pull model manifest: dial tcp: lookup registry.ollama.ai: no such host\n", "")
+				local record = f.notification_records[#f.notification_records]
+				helpers.assert_not_nil(record, "the failure is announced")
+				helpers.assert_eq(record[2], "network.failure." .. case.cause, "the notice names the cause")
+				helpers.assert_eq(record[3], case.level)
+				local logged_error = false
+				for _, line in ipairs(f.error_records) do
+					if line:find("The Ollama pull of", 1, true) then logged_error = true end
+				end
+				helpers.assert_eq(logged_error, case.level == "error", "only a fault is an ERROR")
+				if case.level == "info" then
+					local calm = false
+					for _, line in ipairs(f.info_records) do
+						if line:find("found no network", 1, true) then calm = true end
+					end
+					helpers.assert_true(calm, "an offline Mac is logged at INFO")
+				end
+			end)
+		end)
+	end
+
 	-- OLL-14: a pull that filled the disk showed the generic download failure.
 	helpers.it("a pull that fills the disk names the full disk (ollama-pull-disk-full)", function()
 		with_fixture({}, function(f)
@@ -67,6 +109,33 @@ helpers.describe("Ollama pull failure logging", function()
 			local record = f.notification_records[#f.notification_records]
 			helpers.assert_not_nil(record, "the failure is announced")
 			helpers.assert_eq(record[2], "ollama.pull_error.disk_full", "the notice names the full disk")
+			helpers.assert_eq(record[3], "error", "a full disk stays an error notice")
+		end)
+	end)
+
+	-- Maintainer report 2026-12-18: without a network receipt, the managed pull's
+	-- own class names the missing network, calmly as the receipt would.
+	helpers.it("offline-model-download: a managed pull that finds no host is announced at info", function()
+		with_fixture({}, function(f)
+			local cancels = 0
+			helpers.assert_true(f.manager.pull_model("granite4:350m-h", "granite4:350m-h",
+				function() return true end, function() cancels = cancels + 1; return true end,
+				{ is_current = function() return true end }))
+			f.pulls[1].on_done(1, "OLLAMA_PULL_STATUS pulling_manifest\nOLLAMA_PULL_ERROR dns\nOLLAMA_PULL_OUTCOME error_row\n", "")
+			helpers.assert_eq(#f.pulls, 1, "a missing network is not pulled again")
+			helpers.assert_eq(cancels, 1)
+			local record = f.notification_records[#f.notification_records]
+			helpers.assert_not_nil(record, "the failure is announced")
+			helpers.assert_eq(record[2], "ollama.pull_error.offline", "the notice names the missing network")
+			helpers.assert_eq(record[3], "info", "a missing network is no error notice")
+			for _, line in ipairs(f.error_records) do
+				helpers.assert_true(not line:find("The Ollama pull of", 1, true), "a missing network is no ERROR: " .. line)
+			end
+			local calm = false
+			for _, line in ipairs(f.info_records) do
+				if line:find("found no network", 1, true) and line:find("dns", 1, true) then calm = true end
+			end
+			helpers.assert_true(calm, "an offline Mac is logged at INFO with its class")
 		end)
 	end)
 

@@ -71,6 +71,9 @@ local _binding_catalogue = nil
 -- manifest defaults; nil until then.
 local _assignments = nil
 local _chords_on = nil
+-- The load owner, built below read_assignments(): every AltGr chord asks on
+-- the key path, so a failed read is kept and retried off it (config_load).
+local _loader
 
 -- Injected by init(): whether the daemon is paused, and the next-tick queue.
 local function NEVER_PAUSED() return false end
@@ -242,8 +245,7 @@ local function resolve(decoded, catalogue, written)
 end
 
 --- Reads every slot and the switch from config.toml, or the manifest defaults.
-local function load_assignments()
-	if _assignments then return end
+local function read_assignments()
 	local path = require("settings.engine.paths").config("config.toml")
 	local content, status, detail = TomlWriter.read_classified(path)
 	if status ~= "ok" and status ~= "absent" then
@@ -259,6 +261,25 @@ local function load_assignments()
 	end
 	_assignments, _chords_on = resolve(decoded, action_catalogue())
 	Logger.info(LOG, "Script chords loaded (%s).", _chords_on and "on" or "off")
+end
+
+_loader = require("shortcuts.engine.config_load").new({
+	log = LOG, label = "Script chords", read = read_assignments,
+	loaded = function() return _assignments ~= nil end,
+})
+
+--- Loads the chords once. A failed read raises on every call without
+--- reading; the daemon's tick retries it off the key path.
+local function load_assignments()
+	_loader.load()
+end
+
+--- Reads config.toml again after a failed load, when due and while the keyboard
+--- is quiet (shortcuts/engine/config_load.lua). Called from the daemon's tick.
+--- @param now_ms number|nil Monotonic instant (the clock's own by default).
+--- @return boolean recovered
+function M.retry_failed_load(now_ms)
+	return _loader.retry(now_ms)
 end
 
 --- The action a slot runs, or "none".
@@ -508,6 +529,7 @@ function M._reset()
 	_catalogue = nil
 	_binding_catalogue = nil
 	_assignments = nil
+	_loader.clear()
 	_chords_on = nil
 	_paused_live = nil
 	_is_paused = NEVER_PAUSED
@@ -575,8 +597,13 @@ function M.apply_configuration(owner, state)
 		slots[slot.id], copy[slot.id] = true, action
 	end
 	for id in pairs(state.assignments) do if not slots[id] then return false end end
-	load_assignments()
-	keep_live_chords_for_pause()
+	if _loader.failed() then
+		-- Nothing was loaded, so no chord was live when a pause began.
+		_loader.clear()
+	else
+		load_assignments()
+		keep_live_chords_for_pause()
+	end
 	_assignments, _chords_on = copy, state.chords_on
 	_dispatch_generation = _dispatch_generation + 1
 	return true

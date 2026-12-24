@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/run_native_artifact_cleanup_retry.py
+# apps/ergoptia/src/linux/tests/hardware/core/run_native_artifact_cleanup_retry.py
 # Actual additive opaque C ABI; no fake kernel, compiler, child or process owner.
 import argparse
 import ctypes
@@ -348,7 +348,7 @@ def main():
         "Canonical fixture parent required"
     )
     inputs_ledger = Ledger()
-    source = Path(args.source_root) / "static/ergopti_plus/linux/updater/native"
+    source = Path(args.source_root) / "apps/ergoptia/src/linux/updater/native"
     inputs = [
         regular_input(inputs_ledger, source / "archive_publication.c", SOURCE_C, "native-source"),
         regular_input(inputs_ledger, source / "archive_publication.h", SOURCE_H, "native-header"),

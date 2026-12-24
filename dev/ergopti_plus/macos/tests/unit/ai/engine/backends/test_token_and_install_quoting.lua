@@ -11,9 +11,9 @@
 ---       keeps cleartext in a private cache and metadata entries stay immutable.
 ---
 ---   M3  THE PRIVILEGED INSTALL WAS NOT QUOTED. The shell-quoting campaign
----       routed 41 sites through text_utils.shell_quote, but install_system
----       kept raw %s inside hand-written single quotes and path_exists kept
----       Lua's %q. %q escapes for a LUA literal: it leaves $, backticks and !
+---       routed 41 sites through text_utils.shell_quote, but the former
+---       system install kept raw %s inside hand-written single quotes and
+---       path_exists kept Lua's %q. %q escapes for a LUA literal: it leaves $, backticks and !
 ---       untouched, every one of which /bin/sh expands. An apostrophe in a
 ---       relocated bundle path — or a user directory like /Users/O'Brien —
 ---       closed the quoted run early and broke a command run WITH ADMINISTRATOR
@@ -55,34 +55,12 @@ end)
 -- =========================================================================
 -- =========================================================================
 
-helpers.describe("layout_install: user installation is POSIX-quoted", function()
-	helpers.it("install_user quotes every interpolated path", function()
-		local saved_helper, saved_dir, saved_fs = package.loaded["keyboard.adapters.karabiner.lease_helper"],
-			package.loaded["core.fs.engine.dir"], package.loaded["core.fs.adapters.file_system"]
-		package.loaded["keyboard.adapters.karabiner.lease_helper"] = { resolve = function() return "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus" end }
-		package.loaded["core.fs.engine.dir"] = { try_entries = function() return {}, true end }
-		package.loaded["core.fs.adapters.file_system"] = { classify_no_follow = function() return { mode = "directory" }, "ok" end }
-		local ok, err = xpcall(function()
-			local dispatched
-			local install = helpers.load_with_stubs("layouts.engine.registry.install", {
-				execute = function(command) dispatched = command; return "", false end,
-			})
-			local text_utils = require("core.text.engine.utils")
-			local source_dir, bundle_name = "/tmp/O'Brien/$cache/`layout`/", "Ergopti_v2.0.0.bundle"
-			install.install_user(source_dir, bundle_name)
-			helpers.assert_type(dispatched, "string")
-			helpers.assert_true(dispatched:find("source=" .. text_utils.shell_quote(source_dir .. bundle_name) .. ";", 1, true) ~= nil)
-			helpers.assert_true(dispatched:find("target=" .. text_utils.shell_quote(install.USER_LAYOUTS_DIR:gsub("/+$", "")) .. ";", 1, true) ~= nil)
-		end, debug.traceback)
-		package.loaded["keyboard.adapters.karabiner.lease_helper"], package.loaded["core.fs.engine.dir"], package.loaded["core.fs.adapters.file_system"] = saved_helper, saved_dir, saved_fs
-		if not ok then error(err, 0) end
-	end)
-
+helpers.describe("layout_install: bundle probes are POSIX-quoted", function()
 	helpers.it("path_exists does not shell out with %q", function()
 		-- Resolve the translation unit by its unique install helper. A whole-tree
 		-- search for `path_exists` also matches filesystem adapter helpers such as
 		-- path_exists_no_follow, making this test inspect an unrelated function.
-		local src = helpers.read_driver_unit("local function install_system")
+		local src = helpers.read_driver_unit("local function report_duplicate_bundles")
 		helpers.assert_true(src ~= nil and src ~= "",
 			"layout_install must be locatable by its path_exists symbol")
 

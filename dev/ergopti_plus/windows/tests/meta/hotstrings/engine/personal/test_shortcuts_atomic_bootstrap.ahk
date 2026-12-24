@@ -187,7 +187,7 @@ Test("personal shortcuts: compiled bootstrap keeps the current process before re
 _PSAB_NativeOwner(Symbol) {
 	global _StaticDir
 	Owners := []
-	Loop Files, _StaticDir . "\ergopti_plus\windows\*.ahk", "R" {
+	Loop Files, _AppDir . "\windows\*.ahk", "R" {
 		if !_DriverIsProductionSource(A_LoopFileFullPath)
 			continue
 		Source := FileRead(A_LoopFileFullPath, "UTF-8")
@@ -214,7 +214,7 @@ _PSAB_RunChild(Harness, Arguments, Ownership) {
 	try {
 		AssertTrue(Handle.start(), "the exact bootstrap child starts")
 		Started := A_TickCount
-		while !Receipt.Calls && TickElapsed(Started) < 15000 {
+		while !Receipt.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

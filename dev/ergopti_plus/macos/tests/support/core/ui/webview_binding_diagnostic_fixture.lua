@@ -22,10 +22,10 @@ local function with_diagnostic(scenario)
 		local output = os.tmpname()
 		assert(os.remove(output)); assert(lfs.mkdir(output))
 		local driver = helpers.driver_root()
-		local root = assert(driver:match("^(.*)/static/ergopti_plus/macos/$"))
+		local root = assert(driver:match("^(.*)/apps/ergoptia/src/macos/$"))
 		local h = { now = 0, timers = {}, views = {}, posts = {}, writes = {}, states = {}, sequence = 0 }
 		local config = { output_dir = output, expected_version = "1.1.1", nonce = "execution-owned",
-			source_revision = string.rep("a", 40), production_root = root .. "/static/ergopti_plus" }
+			source_revision = string.rep("a", 40), production_root = root .. "/apps/ergoptia/src" }
 		local function timer(delay, callback)
 			h.sequence = h.sequence + 1
 			local t = { due = h.now + delay, sequence = h.sequence, callback = callback, active = false }

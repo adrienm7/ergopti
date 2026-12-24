@@ -31,6 +31,7 @@ _PKCB_KeyOnWord(VK, SC, Word, Down*) {
 		_OnPrefixKeyDown(0, VK, SC)
 		return { Engine: HSE_Buffer, Preview: _PrefixBuffer }
 	} finally {
+		_PrefixInvalidateDeferredEffects()
 		_PrefixModifierIsDown := (*) => false
 		HSE_Buffer := SavedEngine
 		_PrefixBuffer := SavedPreview
@@ -95,9 +96,8 @@ _PKCB_FocusedControlGenerationIsWiredToLiveCallbacks() {
 	Invalidate := _DriverFuncBody("_PrefixInvalidateInputContext")
 	Commit := _DriverFuncBody("_PrefixCommitInputContext")
 	OnKeyDown := _DriverFuncBody("_OnPrefixKeyDown")
-	Chord := _DriverFuncBody("_PrefixHandleCtrlContextChord")
 	Assert(OnChar != "" and Ensure != "" and Invalidate != "" and Commit != ""
-		and OnKeyDown != "" and Chord != "",
+		and OnKeyDown != "",
 		"input-context generation helpers and both live InputHook callbacks must be readable")
 
 	ProbePos := InStr(Ensure, "WIGetFocusedControlToken()")
@@ -109,7 +109,7 @@ _PKCB_FocusedControlGenerationIsWiredToLiveCallbacks() {
 		"OnChar must verify the focused-control generation before feeding a character to HSE")
 
 	CriticalPos := InStr(Invalidate, 'Critical("On")')
-	CommitCallPos := InStr(Invalidate, "_PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart)", true, CriticalPos)
+	CommitCallPos := InStr(Invalidate, "_PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart, WordCaret)", true, CriticalPos)
 	RestorePos := InStr(Invalidate, "Critical(PreviousCritical)", true, CommitCallPos)
 	EngineResetPos := InStr(Commit, "HSE_FeedReset(")
 	PreviewResetPos := InStr(Commit, '_PrefixSetBuffer("")')

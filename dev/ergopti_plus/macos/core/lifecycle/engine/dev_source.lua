@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Developer Source Mode
 --- DESCRIPTION:
---- Answers whether this runtime belongs to a developer ErgoptiPlus.app that runs
+--- Answers whether this runtime belongs to a developer Ergoptia.app that runs
 --- the Lua of a repository clone (ERGOPTI_DEV_SOURCE=1 bash
 --- tools/build/build_macos_app.sh), and resolves the few things such a runtime
 --- still reads from its own application bundle.
@@ -32,10 +32,10 @@ local M = {}
 --- Environment variable naming the clone root, set only by a developer launcher.
 M.ENVIRONMENT = DevSourceRoot.ENVIRONMENT
 --- The driver folder inside a clone or a bundle's Resources.
-M.DRIVER_SUBPATH = "/static/ergopti_plus/macos"
+M.DRIVER_SUBPATH = "/apps/ergoptia/src/macos"
 
--- The embedded runtime lives at <app>/Contents/Frameworks/Hammerspoon.app.
-local EMBEDDED_RUNTIME_SUFFIX = "/Contents/Frameworks/Hammerspoon.app"
+-- The embedded runtime lives at <app>/Contents/Frameworks/<app.engine_bundle>.
+local EMBEDDED_RUNTIME_SUFFIX = "/Contents/Frameworks/" .. Identifiers.app.engine_bundle
 local LAUNCHER_SUFFIX = "/Contents/MacOS/" .. Identifiers.app.name
 local PAYLOAD_SUFFIX = "/Contents/Resources" .. M.DRIVER_SUBPATH
 

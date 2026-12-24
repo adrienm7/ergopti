@@ -118,9 +118,12 @@ helpers.describe("updater.engine.manager", function()
 			assert(read_file(helpers.driver_root() .. "/install/ownership.sh")))
 		write_file(install_root .. "/linux/install/ownership_schema.sh",
 			assert(read_file(helpers.driver_root() .. "/install/ownership_schema.sh")))
+		-- The updater's smoke starts this wrapper under the runner's poisoned PATH
+		-- (runner_poisoned_path.lua), so it checks the activated tree with bash
+		-- builtins only: a bare grep would reach the poisoned fake.
 		write_file(wrapper, "#!/usr/bin/env bash\nset -euo pipefail\n"
-			.. "grep -q 'version=4.0.0' " .. shell_quote(install_root .. "/_shared/build_stamp.txt") .. "\n"
-			.. "grep -q 'new-shared' " .. shell_quote(install_root .. "/_shared/sentinel.lua") .. "\n"
+			.. "[[ \"$(< " .. shell_quote(install_root .. "/_shared/build_stamp.txt") .. ")\" == *version=4.0.0* ]]\n"
+			.. "[[ \"$(< " .. shell_quote(install_root .. "/_shared/sentinel.lua") .. ")\" == *new-shared* ]]\n"
 			.. "test ! -e " .. shell_quote(install_root .. "/linux/linux") .. "\n"
 			.. "exec bash " .. shell_quote(install_root .. "/bin/ergopti-hotstrings") .. "\n")
 		helpers.assert_true(command_ok("chmod +x " .. shell_quote(wrapper)

@@ -68,7 +68,7 @@ _USBP_SelectionIsPolledInBackground() {
 
 	Root := _USBP_ReadSource("Ergoptia.ahk")
 	ReadyPos := InStr(Root, '_DriverBootPhase := "ready"')
-	WarmPos := InStr(Root, "SetTimer(UIASW_Start, -1)")
+	WarmPos := InStr(Root, "SetTimer(UIASW_WarmStart, -1)")
 	Assert(ReadyPos > 0 && WarmPos > ReadyPos,
 		"the persistent worker must warm immediately after ready so the first wrap action cannot race a cold full-driver child")
 	StartBody := _DriverFuncBody("UIASW_Start")
@@ -88,7 +88,6 @@ Test("layout: UIA selection is polled in background (uia-selection-blocks-keyboa
 ; paused (« pause = tout éteint ») and skip the COM work when its only consumer
 ; (WrapTextIfSelected, gated on wrap_text_if_selected) is disabled.
 _USBP_PollTickSuspendAndFeatureGated() {
-	Src := _USBP_ReadSource("layouts/engine/layout.ahk")
 	TickBody := _DriverFuncBody("_UIA_SelectionPollTick")
 	Assert(TickBody != "", "_UIA_SelectionPollTick must exist in layouts/engine/layout.ahk")
 	Assert(InStr(TickBody, "A_IsSuspended") > 0,
@@ -101,7 +100,7 @@ _USBP_PollTickSuspendAndFeatureGated() {
 	Assert(ShutdownBody != "" && InStr(ShutdownBody, 'UIASW_Stop("canceled")') > 0,
 		"driver shutdown must retire and terminate the persistent UIA worker so Reload/ExitApp cannot orphan it")
 	ResumeBody := _DriverFuncBody("Ergopti_OnSuspendResume")
-	Assert(ResumeBody != "" && InStr(ResumeBody, "SetTimer(UIASW_Start, -1)") > 0,
+	Assert(ResumeBody != "" && InStr(ResumeBody, "SetTimer(UIASW_WarmStart, -1)") > 0,
 		"resume must warm the worker that suspend terminated before the next wrap action")
 }
 Test("layout: UIA selection poll is gated by suspend + the wrap feature flag (uia-poll-bypasses-suspend)", _USBP_PollTickSuspendAndFeatureGated)

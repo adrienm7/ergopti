@@ -32,6 +32,7 @@ local Logger = require("core.logger.engine.shim")
 local NativePath = require("core.fs.engine.native_path")
 local Shell = require("core.process.adapters.shell_runner")
 local Storage = require("core.fs.adapters.storage")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "core.timing.engine.reload_timing"
 
@@ -56,7 +57,7 @@ end
 --- @return boolean stamped
 function M.mark()
 	local path = M.path()
-	local made, acknowledged = pcall(Shell.run, "mkdir -p -- " .. Shell.quote(NativePath.dirname(path)) .. " 2>/dev/null")
+	local made, acknowledged = pcall(Shell.run, SystemCommands.path("mkdir") .. " -p -- " .. Shell.quote(NativePath.dirname(path)) .. " 2>/dev/null")
 	local written = made and acknowledged == true
 		and Files.write(path, string.format(STAMP_FORMAT, math.floor(_clock())))
 	if written ~= true then

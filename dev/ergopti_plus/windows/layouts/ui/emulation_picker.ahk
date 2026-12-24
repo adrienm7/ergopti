@@ -25,15 +25,16 @@ class EmulationPickerSession {
 	Offered := 0
 
 	/**
-	 * @param {Array} Choices Maps { id, label, current }.
+	 * @param {Func} ChoicesFn () => Array of Maps { id, label, current, disabled?, reason? },
+	 *   read at each « ready », so a layout saved since the menu was built is listed.
 	 * @param {Func} ChooseFn (Id) => whether the choice was applied.
 	 */
-	__New(Choices, ChooseFn) {
-		if !(Choices is Array) || !HasMethod(ChooseFn, "Call")
+	__New(ChoicesFn, ChooseFn) {
+		if !HasMethod(ChoicesFn, "Call") || !HasMethod(ChooseFn, "Call")
 			throw TypeError("The emulation picker needs its choices and choose ports.")
 		EmulationPickerSession.Sequence += 1
 		this.Token := "emulation-picker-" . EmulationPickerSession.Sequence
-		this.Choices := Choices
+		this.ChoicesFn := ChoicesFn
 		this.ChooseFn := ChooseFn
 	}
 
@@ -49,7 +50,10 @@ class EmulationPickerSession {
 		if (Message is String) {
 			if Message != "ready"
 				return Ignored
-			this.Offered := this.Choices
+			Offered := this.ChoicesFn.Call()
+			if !(Offered is Array)
+				throw TypeError("The emulation picker choices are not a list.")
+			this.Offered := Offered
 			return Map("reply", this.Json(false), "close", false)
 		}
 		if !(Message is Map)
@@ -64,9 +68,10 @@ class EmulationPickerSession {
 		if Action != "choose" || Token !== this.Token || !(this.Offered is Array)
 			return Ignored
 		Id := Message.Get("id", "")
+		; A greyed choice (a saved layout Windows cannot emulate) is shown, never chosen.
 		Offered := false
 		for Choice in this.Offered
-			Offered := Offered || (Id is String && Choice["id"] == Id)
+			Offered := Offered || (Id is String && Choice["id"] == Id && !Choice.Get("disabled", false))
 		if !Offered
 			return Ignored
 		this.Busy := true
@@ -94,7 +99,9 @@ class EmulationPickerSession {
 		for Choice in this.Offered
 			Rows .= (Rows == "" ? "" : ",") . "{" . JsonStringLiteral("id") . ":" . JsonStringLiteral(Choice["id"])
 				. "," . JsonStringLiteral("label") . ":" . JsonStringLiteral(Choice["label"])
-				. "," . JsonStringLiteral("current") . ":" . (Choice["current"] ? "true" : "false") . "}"
+				. "," . JsonStringLiteral("current") . ":" . (Choice["current"] ? "true" : "false")
+				. (Choice.Get("disabled", false) ? "," . JsonStringLiteral("disabled") . ":true,"
+					. JsonStringLiteral("reason") . ":" . JsonStringLiteral(Choice["reason"]) : "") . "}"
 		return "{" . JsonStringLiteral("session") . ":" . JsonStringLiteral(this.Token)
 			. "," . JsonStringLiteral("choices") . ":[" . Rows . "]"
 			. (Refused ? "," . JsonStringLiteral("refused") . ":true" : "") . "}"
@@ -103,16 +110,17 @@ class EmulationPickerSession {
 
 /**
  * Opens the picker, or brings forward the one already open with its session.
- * @param {Array} Choices Maps { id, label, current }, « None » left to the menu.
+ * @param {Func} ChoicesFn () => Array of Maps { id, label, current, disabled?, reason? },
+ *   « None » left to the menu; read when the page is ready.
  * @param {Func} ChooseFn (Id) => whether the choice was applied.
  * @param {Func} OpenFn Test seam: OpenFn(Opts) with WebViewHost.TryOpen's result.
  * @returns {Boolean} Whether a window is open.
  */
-EmulationPicker_Open(Choices, ChooseFn, OpenFn := 0) {
+EmulationPicker_Open(ChoicesFn, ChooseFn, OpenFn := 0) {
 	if !HasMethod(OpenFn, "Call")
 		OpenFn := (Opts) => WebViewHost.TryOpen("emulation_picker", Opts)
-	Session := EmulationPickerSession(Choices, ChooseFn)
-	LoggerInfo("EmulationPicker", "Opening the emulation picker with {1} layout(s).", Choices.Length)
+	Session := EmulationPickerSession(ChoicesFn, ChooseFn)
+	LoggerInfo("EmulationPicker", "Opening the emulation picker.")
 	; The emulated layout is configuration: it is chosen while paused, as from the
 	; menu (EDD-1). The page owns Escape, as Cancel.
 	Host := OpenFn.Call(Map("RunsWhilePaused", true,

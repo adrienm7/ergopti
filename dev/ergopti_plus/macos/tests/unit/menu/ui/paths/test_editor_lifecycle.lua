@@ -25,7 +25,7 @@ helpers.describe("paths editor owns its boot lifecycle", function()
 				if refused then error("native deletion refused") end
 			end }
 			local editor, calls = load_fixture(view)
-			helpers.assert_true(editor.init("/Applications/ErgoptiPlus.app/", function() end))
+			helpers.assert_true(editor.init("/Applications/Ergoptia.app/", function() end))
 			helpers.assert_true(editor.open_editor())
 			require("tests.support.core.webview_focus_fixture").check(view,
 				function() return editor.open_editor() end,
@@ -40,7 +40,7 @@ helpers.describe("paths editor owns its boot lifecycle", function()
 		-- This is the exact gate in menu/ui/init.lua. Delegating is_initialized()
 		-- to ConfigPaths used to skip the editor's own dependency injection.
 		if not MenuPaths.is_initialized() then
-			helpers.assert_true(MenuPaths.init("/Applications/ErgoptiPlus.app/", function() end))
+			helpers.assert_true(MenuPaths.init("/Applications/Ergoptia.app/", function() end))
 		end
 
 		helpers.assert_true(MenuPaths.open_editor())
@@ -64,7 +64,7 @@ helpers.describe("paths editor owns its boot lifecycle", function()
 
 	helpers.it("reports a refused webview creation and stays retryable", function()
 		local MenuPaths, calls = load_fixture(false)
-		helpers.assert_true(MenuPaths.init("/Applications/ErgoptiPlus.app/", function() end))
+		helpers.assert_true(MenuPaths.init("/Applications/Ergoptia.app/", function() end))
 
 		helpers.assert_eq(MenuPaths.open_editor(), false)
 		helpers.assert_eq(MenuPaths.open_editor(), false)
@@ -76,7 +76,7 @@ helpers.describe("paths editor owns its boot lifecycle", function()
 
 	helpers.it("file-logs a native construction throw instead of escaping the callback", function()
 		local MenuPaths, calls = load_fixture("throw")
-		helpers.assert_true(MenuPaths.init("/Applications/ErgoptiPlus.app/", function() end))
+		helpers.assert_true(MenuPaths.init("/Applications/Ergoptia.app/", function() end))
 
 		helpers.assert_eq(MenuPaths.open_editor(), false)
 		helpers.assert_eq(calls.webviews, 1)
@@ -87,7 +87,7 @@ helpers.describe("paths editor owns its boot lifecycle", function()
 
 	helpers.it("does not publish an editor closed synchronously during construction", function()
 		local MenuPaths, calls = load_fixture("close_once")
-		helpers.assert_true(MenuPaths.init("/Applications/ErgoptiPlus.app/", function() end))
+		helpers.assert_true(MenuPaths.init("/Applications/Ergoptia.app/", function() end))
 
 		helpers.assert_eq(MenuPaths.open_editor(), false,
 			"a synchronously closed construction candidate must not report success")
@@ -99,7 +99,7 @@ helpers.describe("paths editor owns its boot lifecycle", function()
 
 	helpers.it("blocks paths editor reuse until an ambiguous delete settles", function()
 		local MenuPaths, calls = load_fixture()
-		helpers.assert_true(MenuPaths.init("/Applications/ErgoptiPlus.app/", function() end))
+		helpers.assert_true(MenuPaths.init("/Applications/Ergoptia.app/", function() end))
 		helpers.assert_true(MenuPaths.open_editor())
 		helpers.assert_type(calls.bridge_callback, "function")
 		calls.delete_throws = true

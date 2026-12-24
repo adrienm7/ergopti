@@ -295,7 +295,7 @@ _HCCfgT_LocalProbeRun() {
 		HealthCheck_StartProbes(1, Schema, Publish, true, Map("path_of", (Id) => Root . "\" . Id . ".toml"))
 		AssertEqual(0, Published.Length, "nothing is published before the timer runs")
 		Waited := 0
-		while Published.Length < 1 && Waited < 3000 {
+		while Published.Length < 1 && Waited < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			Sleep(25)
 			Waited += 25
 		}

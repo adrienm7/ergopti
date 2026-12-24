@@ -4,7 +4,7 @@
 --- MODULE: Dictionary Layer (Linux)
 --- DESCRIPTION:
 --- The Linux owner of the offline autocorrection and word completion of
---- docs/design/dictionary-autocorrect.md. The decisions are the shared
+--- {ergoptia.docs}/design/dictionary-autocorrect.md. The decisions are the shared
 --- engine's (_shared/dictionary/engine/); this module owns when it is loaded,
 --- when it is asked and what its answers become in the daemon: a correction is
 --- an autocorrection hotstring result the daemon commits like any other, a
@@ -404,7 +404,7 @@ function M.handle_shortcut(detail)
 			completion.language, erase, codepoints(text))
 		return true
 	end
-	_ports.engine:reset(false)
+	_ports.engine:reset(false, nil, nil, "gone")
 	Logger.error(LOG, "Completion not typed; the word buffer is reset: %s.",
 		tostring(called and type(delivery) == "table" and delivery.error or delivery))
 	return true

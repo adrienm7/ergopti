@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/meta/architecture/test_logger_shim_only.lua
+--- apps/ergoptia/src/linux/tests/meta/architecture/test_logger_shim_only.lua
 
 --- ==============================================================================
 --- MODULE: Logger-Shim-Only Invariant Test (Linux driver)

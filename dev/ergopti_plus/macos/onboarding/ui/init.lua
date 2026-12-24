@@ -40,6 +40,7 @@ local DeferredWork = require("core.timing.engine.deferred_work")
 local ManifestReader = require("menu.engine.manifest_reader")
 local FileSystem    = require("core.fs.adapters.file_system")
 local Answers       = require("onboarding.engine.answers")
+local ImportRequest = require("onboarding.engine.import_request")
 local Json          = require("core.text.engine.json")
 local LOG          = "onboarding"
 
@@ -219,21 +220,9 @@ end
 --- @return table index From onboarding_answers.load.
 local catalogue = Answers.catalogue_loader(read_shared, CATALOGUE_DRIVER)
 
---- The complete string table of a locale, straight from its locale file: the
---- page resolves every label the catalogue names, so no hand-kept subset can
---- drop one.
---- @param code string Locale code.
---- @return table|nil strings
-local function locale_strings(code)
-	local text, detail = read_shared("core/i18n/data/locales/" .. tostring(code) .. ".json")
-	local strings = text and Json.decode(text) or nil
-	if type(strings) ~= "table" then
-		Logger.error(LOG, "Onboarding locale '%s' is unavailable (%s).", tostring(code),
-			tostring(text and "invalid JSON" or detail))
-		return nil
-	end
-	return strings
-end
+--- The complete string table of a locale, filled, or nil (logged): the page
+--- resolves every label the catalogue names, so no hand-kept subset can drop one.
+local locale_strings = require("onboarding.engine.locale_strings").reader(read_shared, LOG)
 
 --- The language the wizard speaks: the one chosen on its first step, else the
 --- running script's.
@@ -480,6 +469,9 @@ local function inject_init_data(owner, view, config_path)
 		return
 	end
 
+	local import_detected = require("hotstrings.engine.catalogue.import_sources").detected()
+	if not publication_is_current(owner, view) or _config_path ~= config_path then return end
+
 	Logger.debug(LOG, "Injecting initData into onboarding webview…")
 	local _, admitted = submit_data(owner, view, "initData", {
 		platform           = CATALOGUE_DRIVER,
@@ -503,6 +495,8 @@ local function inject_init_data(owner, view, config_path)
 		magic_key_default  = magic_key_default,
 		current            = values,
 		metrics_path       = metrics_path,
+		-- The tools the import step names: existence checks only.
+		import_detected    = import_detected,
 	}, config_path)
 	-- initData resets the page to the current locale; keep the window in step.
 	retitle(owner, view, strings[WINDOW_TITLE_KEY] or WINDOW_TITLE_KEY)
@@ -803,9 +797,10 @@ local function commit_owned(answers, publication)
 	else
 		refusal = index
 	end
-	if not rows or not known_locale(answers.locale) or type(answers.config_dir) ~= "string" then
+	local import_now, import_refusal = ImportRequest.wanted(answers)
+	if not rows or import_now == nil or not known_locale(answers.locale) or type(answers.config_dir) ~= "string" then
 		Logger.error(LOG, "Onboarding answers refused: %s.",
-			tostring(refusal or "the language or the folder is invalid"))
+			tostring(refusal or import_refusal or "the language or the folder is invalid"))
 		fail_commit("onboarding.error.title", wizard_text("onboarding.error.invalid_answers"))
 		return
 	end
@@ -916,11 +911,15 @@ local function commit_owned(answers, publication)
 	})
 	if not committed then
 		Logger.error(LOG, "commit: the configuration batch failed — %s.", tostring(err))
-		fail_published("onboarding.error.title", i18n.get("onboarding.error.write_failed") .. "\n\n" .. tostring(err))
+		-- The batch's refusal is English detail: the log line above keeps it.
+		fail_published("onboarding.error.title", i18n.get("onboarding.error.write_failed"))
 		return
 	end
 
 	Logger.success(LOG, "Onboarding answers committed (%d configuration row(s)).", #rows)
+	-- The reloaded driver opens the import dialog. An answer that cannot be
+	-- stored (logged) never holds the finished setup back.
+	ImportRequest.record(require("core.fs.adapters.storage"), import_now)
 	close_webview()
 
 	local function schedule_reload()

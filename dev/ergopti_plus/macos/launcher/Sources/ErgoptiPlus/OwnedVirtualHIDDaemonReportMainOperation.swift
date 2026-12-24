@@ -30,7 +30,7 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 				let values = OwnedRuntimePublisherSignature.codeDirectoryHashes(fields), Set(values) == hashes,
 				SecCodeCopyPath(code, [], &path) == errSecSuccess, let path else { return false }
 			let actual = (path as URL).standardizedFileURL
-			return (actual == stage || actual == stage.appendingPathComponent("Contents/MacOS/ErgoptiPlus-Runtime-Installer")) && issuer.current()
+			return (actual == stage || actual == stage.appendingPathComponent("Contents/MacOS/Ergoptia-Runtime-Installer")) && issuer.current()
 		}
 	}
 	private static let rootsLock = NSLock(); private static var roots: [OwnedVirtualHIDDaemonReportMainOperation] = []
@@ -97,13 +97,13 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 				let certificates = fields[kSecCodeInfoCertificates as String] as? [SecCertificate], let certificate = certificates.first,
 				SecCertificateCopyData(certificate) as Data == publisher?.leaf,
 				let hashes = OwnedRuntimePublisherSignature.codeDirectoryHashes(fields) else { markRefused(); return }
-			let bytes = try Data(contentsOf: helper.appendingPathComponent("Contents/MacOS/ErgoptiPlus-Runtime-Installer"))
+			let bytes = try Data(contentsOf: helper.appendingPathComponent("Contents/MacOS/Ergoptia-Runtime-Installer"))
 			guard OwnedRuntimeInstallOwner.systemClosedExecutableForInstaller(bytes) else { markRefused(); return }; try source.verify()
 			guard queryPurpose(helper: helper, hashes: Set(hashes)), sourceCurrent(), let leaf = publisher?.leaf else { markRefused(); return }
 			let issuer = Issuer(self), channel = OwnedVirtualHIDDaemonReportRequestChannel.Main.acquire(from: issuer)
 			lock.lock(); self.channel = channel; let stopped = self.stopped; lock.unlock()
 			guard !stopped, channel.current() else { markRefused(); return }
-			let generation = UUID().uuidString, stage = URL(fileURLWithPath: "/Library/Application Support/ErgoptiPlus/.runtime-installer-" + generation + "/Helper.app")
+			let generation = UUID().uuidString, stage = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/.runtime-installer-" + generation + "/Helper.app")
 			let expectation = HelperExpectation(issuer: issuer, channel: channel, hashes: Set(hashes), stage: stage)
 			guard let slices = OwnedRuntimeInstallMainOperation.sliceCodeHashes(helper) else { markRefused(); return }
 			let requirement = OwnedRuntimeInstallMainOperation.stagedRequirement(leaf: leaf, slices: slices)
@@ -124,7 +124,7 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 		// No child or administrator operation has been acquired before isolation.
 		guard getsid(0) == creator || ergopti_owned_program_create_private_session() == 0,
 			getsid(0) == creator, getpgid(0) == creator, sourceCurrent() else { return false }
-		let executable = helper.appendingPathComponent("Contents/MacOS/ErgoptiPlus-Runtime-Installer").path
+		let executable = helper.appendingPathComponent("Contents/MacOS/Ergoptia-Runtime-Installer").path
 		func inputsCurrent() -> Bool {
 			lock.lock(); let stopped = self.stopped; lock.unlock()
 			guard !stopped, sourceCurrent(), OwnedVirtualHIDDaemonReportClock.remains(began) else { return false }
@@ -258,8 +258,8 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 	/// directory | invalid requirement specification » at stage_signature (field report 2026-11-08, issue #106).
 	static func testRequirementArgument(_ requirement: String) -> String { "=" + requirement }
 	static func stagedHelperProgram(source: String, stage: URL, requirement: String, digest: String, then command: (String) -> String) -> String {
-		let parent = "/Library/Application Support/ErgoptiPlus", directory = stage.deletingLastPathComponent().path
-		let executable = stage.appendingPathComponent("Contents/MacOS/ErgoptiPlus-Runtime-Installer").path
+		let parent = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", directory = stage.deletingLastPathComponent().path
+		let executable = stage.appendingPathComponent("Contents/MacOS/Ergoptia-Runtime-Installer").path
 		let program = """
 		set -eu
 		task_step=start

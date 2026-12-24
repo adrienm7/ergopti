@@ -11,13 +11,16 @@
 ---
 --- ROOT CAUSE ENCODED: the same three rules Windows follows since 2026-12-12.
 --- 1. The stacked canvas survives a change of row count (replaceElements).
---- 2. A burst of keystrokes arms one render, [tooltip] preview_render_throttle_ms
----    later, which draws the latest rows.
+--- 2. The first keystroke is drawn on the next runloop tick; the ones that follow
+---    within [tooltip] preview_render_throttle_ms of a draw fold into one render
+---    of the latest rows at its end (maintainer decision 2026-12-22, which
+---    replaces the fixed wait before every draw).
 --- 3. A keystroke that asked for a new preview does not hide the rows: the
 ---    render replaces or hides them. One that did not still dismisses them.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local PreviewFixture = require("tests.support.ai.engine.prediction.bridge_preview_fixture")
 
 local THROTTLE_MS = require("core.timing.engine.timings").ms("tooltip", "preview_render_throttle_ms")
 local THROTTLE_SEC = THROTTLE_MS / 1000
@@ -88,122 +91,52 @@ end)
 -- ==================================================================
 
 helpers.describe("llm_bridge: preview renders are throttled", function()
-	helpers.it("folds three keystrokes into one render of the latest rows", function()
-		local dependency_names = {
-			"platform.input.synthetic_input",
-			"core.events.timer_scheduler",
-			"hotstrings.engine.expander.utils",
-			"ai.engine",
-			"ai.engine.prediction.engine",
-			"metrics.engine",
-			"core.ui.ui.tooltip",
-			"core.ui.ui.tooltip.preview_requests",
-			"ai.engine.bridge",
-		}
-		local previous = {}
-		for _, name in ipairs(dependency_names) do previous[name] = package.loaded[name] end
-
-		local scheduled = {}
-		local shown = {}
-		local action_epoch = {}
-		package.loaded["platform.input.synthetic_input"] = {
-			current_action_epoch = function() return action_epoch end,
-		}
-		local timer_scheduler = { hotstring_time = function() return _G.hs.timer.secondsSinceEpoch() end }
-		function timer_scheduler.cancel(handle)
-			if handle.timer == nil then return true end
-			handle.timer = nil
-			for _, observer in ipairs(handle.observers) do observer() end
-			handle.observers = {}
-			return true
-		end
-		function timer_scheduler.onSettled(handle, observer)
-			if handle.timer == nil then observer(); return true end
-			handle.observers[#handle.observers + 1] = observer
-			return true
-		end
-		function timer_scheduler.after(delay, fn)
-			local handle = { timer = {}, delay = delay, observers = {} }
-			-- The native order: the handle settles, then the callback runs.
-			handle.fn = function()
-				timer_scheduler.cancel(handle)
-				fn()
-			end
-			scheduled[#scheduled + 1] = handle
-			return handle, true
-		end
-		package.loaded["core.events.timer_scheduler"] = timer_scheduler
-		package.loaded["hotstrings.engine.expander.utils"] = {
-			tokens_from_repl = function(value) return value end,
-			plain_text = function(value) return value end,
-		}
-		package.loaded["ai.engine"] = {
-			DEFAULT_STATE = { llm_after_hotstring = false, llm_reset_on_nav = true },
-		}
-		package.loaded["ai.engine.prediction.engine"] = {
-			set_runtime_guard = function() end,
-			init = function() return true end,
-			get_llm_enabled = function() return false end,
-			reset = function() return true end,
-		}
-		package.loaded["metrics.engine"] = {}
-		package.loaded["core.ui.ui.tooltip"] = {
-			set_runtime_guard = function() end,
-			set_accept_callback = function() end,
-			set_cancel_callback = function() end,
-			set_on_show_callback = function() end,
-			set_timeout = function() end,
-			tint = function() return {} end,
-			glyph = function() return nil, nil end,
-			show_stacked = function(rows) shown[#shown + 1] = rows; return true end,
-		}
-		package.loaded["core.ui.ui.tooltip.preview_requests"] = nil
-
+	helpers.it("draws the first keystroke at once and folds the next ones into one render", function()
+		local preview = PreviewFixture.open()
 		local ok, err = pcall(function()
-			local Bridge = helpers.load_with_stubs("ai.engine.bridge")
-			local Requests = require("core.ui.ui.tooltip.preview_requests")
-			local state = {
-				buffer = "abc",
-				mappings = {},
-				groups = {},
-				magic_key = "★",
-				no_rescan_until = 0,
-				DELAYS = { dynamichotstrings = 1 },
-				preview_providers = { function(buf) return "repl:" .. buf end },
-				is_repeat_feature_enabled = function() return false end,
-			}
-			require("ai.engine.api.context").seed(state, state.buffer or "", "")
-			Bridge.init(state, { preview_star_enabled = true, preview_autocorrect_enabled = true })
+			local serial = preview.requests.serial()
+			preview.request("a")
+			helpers.assert_eq(preview.waits(), { 0 }, "the first preview waits for nothing but the next runloop tick")
+			helpers.assert_eq(#preview.draws, 0, "nothing is drawn inside the keyboard callback")
+			preview.advance(0)
+			helpers.assert_eq(preview.draws, { "a" })
 
-			local serial = Requests.serial()
-			for _, buf in ipairs({ "a", "ab", "abc" }) do
-				state.buffer = buf
-				Bridge.update_preview(buf)
-			end
-			helpers.assert_eq(#scheduled, 1,
-				"three keystrokes inside the window must arm a single render, not one per key")
-			helpers.assert_eq(scheduled[1].delay, THROTTLE_SEC,
-				"the render waits the shared [tooltip] preview_render_throttle_ms")
+			for _, typed in ipairs({ "ab", "abc", "abcd" }) do preview.request(typed) end
+			helpers.assert_eq(preview.waits(), { THROTTLE_SEC },
+				"keystrokes inside the window arm a single render, at its end")
 			helpers.assert_eq(THROTTLE_MS, 30, "the window is 30 ms (maintainer decision 2026-12-12)")
-			helpers.assert_eq(Requests.serial() - serial, 3,
+			helpers.assert_eq(preview.requests.serial() - serial, 4,
 				"every keystroke's request is noted for the keyDown dismissal")
-			helpers.assert_eq(#shown, 0, "nothing is drawn inside the keyboard callback")
+			preview.advance(THROTTLE_MS)
+			helpers.assert_eq(preview.draws, { "a", "abcd" }, "the window draws exactly once, the latest rows")
 
-			scheduled[1].fn()
-			helpers.assert_eq(#shown, 1, "the window draws exactly once")
-			local text = shown[1][1] and shown[1][1].text or ""
-			helpers.assert_true(tostring(text):find("abc", 1, true) ~= nil,
-				"the single render draws the latest buffer's row, got " .. tostring(text))
-
-			state.buffer = "abcd"
-			Bridge.update_preview("abcd")
-			helpers.assert_eq(#scheduled, 2, "a keystroke after the render arms the next window")
+			preview.advance(THROTTLE_MS)
+			preview.request("abcde")
+			helpers.assert_eq(preview.waits(), { 0 }, "a keystroke after the window is drawn at once again")
 		end)
+		preview.close()
+		if not ok then error(err, 0) end
+	end)
 
-		for _, name in ipairs(dependency_names) do package.loaded[name] = previous[name] end
+	helpers.it("lets a draw the surface refused hold back nothing", function()
+		local preview = PreviewFixture.open()
+		local ok, err = pcall(function()
+			preview.refuse_draws = true
+			preview.request("a")
+			preview.advance(0)
+			helpers.assert_eq(#preview.draws, 0)
+			preview.refuse_draws = false
+			preview.request("ab")
+			helpers.assert_eq(preview.waits(), { 0 }, "only pixels on screen open a window")
+			preview.advance(0)
+			helpers.assert_eq(preview.draws, { "ab" })
+		end)
+		preview.close()
 		if not ok then error(err, 0) end
 	end)
 end)
+
+require("tests.lua.core_ui.tooltip_draw_throttle_contract").register(helpers, helpers.shared, PreviewFixture.open)
 
 
 

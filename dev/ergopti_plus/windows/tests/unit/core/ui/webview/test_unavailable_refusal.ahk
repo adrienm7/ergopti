@@ -98,7 +98,7 @@ Test("webview-refusal: a failed current runtime says to install or repair WebVie
 _WVUR_NoSimpleFormPromise() {
 	global _SharedDir
 	for Lang in StrSplit("ar cs da de en es fr he hi it ja ko nl no pl pt ru sv tr uk zh", " ") {
-		Data := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\" . Lang . ".json", "UTF-8"))
+		Data := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . Lang . ".json", "UTF-8")))
 		AssertContains(Data["webview.runtime_too_old"], "https://go.microsoft.com/fwlink/p/?LinkId=2124703",
 			Lang . ": the old-runtime message must say where to update")
 	}

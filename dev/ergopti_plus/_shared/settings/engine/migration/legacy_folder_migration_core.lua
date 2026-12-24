@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Legacy Folder Migration Core
 --- DESCRIPTION:
---- The one-time move of the folders of the builds before the single folder name
---- (`Ergopti` on macOS and Windows, `ergopti` under XDG on Linux) into the new
---- root, shared by the macOS and Linux drivers. A driver builds the plan from the
+--- The move of the folders of every former application name (products.json
+--- app.former, newest first) into the folders of the current one, shared by the
+--- macOS and Linux drivers. A driver builds the plan from the
 --- generated app_dirs table and owns every native effect through the ports; this
 --- module owns what is moved, what is refused and what the report says.
 ---
@@ -33,10 +33,9 @@
 ---    names). When the new text cannot be published, the configuration folder
 ---    moves back to the folder the file still names, so boot never selects an
 ---    empty folder while the user's one sits elsewhere.
---- 5. Minimal by Decision: no build was ever published to users with the old
----    folders (project memory, 2026-09-23), so only the maintainer's machines
----    have them. The migration covers the folders those machines hold and is
----    meant to be deleted once they are moved; it is not a compatibility layer.
+--- 5. Permanent by Decision (maintainer decision, 2026-12-17): the migration
+---    is rename infrastructure, kept for good and driven only by the products
+---    manifest, so a later rename moves the folders of the name it replaces.
 --- 6. Deferred Logging: the drivers run it before their logger opens its folder
 ---    (the logs folder is one of the moved entries), so the result is a report
 ---    the driver logs once its logger is ready.
@@ -613,6 +612,33 @@ local PATHS_FILE_REFUSALS = {
 	backup_refused = "its backup could not be written",
 	write_refused = "its new text could not be written (the backup beside it holds the previous text)",
 }
+
+--- The kept reasons that are a refused move rather than a clash: the old entry
+--- is still where it was because the system refused to move it (or to store
+--- the setting naming it), so the application would start on the new, empty
+--- folder while the user's data sits in the old one. A taken backup slot
+--- (backup_exists) and an emptied folder left behind (remove_failed) keep no
+--- data away from the new folder and stay warnings.
+local FAILED_MOVES = {
+	rename_failed = true,
+	parent_unavailable = true,
+	list_failed = true,
+	restore_failed = true,
+	refused = true,
+}
+
+--- The rows of a report whose move failed, for the driver's blocking message
+--- (maintainer decision, 2026-12-16: fail fast, never start on an empty folder).
+--- @param report table Report from apply (and publish_paths_file).
+--- @return table failures Array of the kept rows { from, to, reason, detail }.
+function M.failures(report)
+	assert(type(report) == "table" and type(report.kept) == "table", "legacy folder migration needs a report")
+	local out = {}
+	for _, entry in ipairs(report.kept) do
+		if FAILED_MOVES[entry.reason] then out[#out + 1] = entry end
+	end
+	return out
+end
 
 --- Logs a migration report through the driver's logger.
 --- @param logger table Logger with info and warn.

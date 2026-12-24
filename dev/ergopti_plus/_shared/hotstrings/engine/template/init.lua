@@ -21,7 +21,7 @@
 ---    fetches it however it must, then `render` runs synchronously on the
 ---    fetched values (see `values_provider`).
 ---
---- Contract: docs/design/hotstring-templates.md.
+--- Contract: packages/features/hotstrings/docs/hotstring-templates.md.
 --- Pure: no logger, no clock, no platform, runs on Lua 5.4 and LuaJIT.
 --- ==============================================================================
 
@@ -57,12 +57,40 @@ function M.new(data)
 	--- @return table requirements { { name, argument }... }
 	--- @return boolean acts True when the template presses keys or touches the desktop.
 	function engine.requirements(compiled)
-		return Renderer.requirements(compiled.nodes)
+		return Renderer.requirements(registry, compiled.nodes)
+	end
+
+	--- The provider calls a preview needs: only values already in memory.
+	--- @param compiled table A successful `compile` result.
+	--- @return table requirements { { name, argument }... }
+	function engine.preview_requirements(compiled)
+		return (Renderer.requirements(registry, compiled.nodes, true))
+	end
+
+	--- One line that shows what a template would type now. A variable the registry marks
+	--- `preview = "name"` (a password, a random draw, a counter, the selection) shows its
+	--- name between ‹ › instead of a value, and nothing is counted or drawn.
+	--- @param compiled table A successful `compile` result.
+	--- @param env table As for `render`.
+	--- @return string|nil text nil when the template would be refused.
+	--- @return string|nil reason The render refusal.
+	function engine.preview(compiled, env)
+		local result = Renderer.render(registry, compiled.nodes, setmetatable({ preview = true }, { __index = env }))
+		if not result.ok then return nil, result.reason end
+		return Renderer.describe(result.ops)
+	end
+
+	--- Whether a template draws a secret (a password): the driver then keeps its
+	--- text out of the statistics, the histories and the AI context.
+	--- @param compiled table A successful `compile` result.
+	--- @return boolean
+	function engine.is_secret(compiled)
+		return compiled.secret == true
 	end
 
 	--- Renders a compiled template.
 	--- @param compiled table A successful `compile` result.
-	--- @param env table See docs/design/hotstring-templates.md, "The env contract".
+	--- @param env table See packages/features/hotstrings/docs/hotstring-templates.md, "The env contract".
 	--- @return table result { ok = true, ops, commits } or { ok = false, reason, name }
 	function engine.render(compiled, env)
 		local result = Renderer.render(registry, compiled.nodes, env)

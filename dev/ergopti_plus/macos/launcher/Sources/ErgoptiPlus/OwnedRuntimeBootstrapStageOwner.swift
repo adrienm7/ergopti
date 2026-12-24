@@ -6,7 +6,7 @@ import Foundation
 import Security
 
 final class OwnedRuntimeBootstrapStageOwner {
-	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/ErgoptiPlus", isDirectory: true)
+	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private let publication: OwnedRuntimeFirstInstallOwner
 	private let creator = getpid()
 	private let plan: OwnedRuntimeBootstrapStagePlan
@@ -64,7 +64,7 @@ private final class OwnedRuntimeBootstrapStagePlan {
 	private var closeRefused = false, started = false, completed = false, parentClosed = false
 	#if ERGOPTI_GUARDIAN_TEST_SUPPORT
 	private final class InitializerRetirementObservation { var result: [OwnedRuntimeBootstrapStageOwner.InitializerCloseResult]? }
-	private static let observationKey = "com.ergoptiplus.tests.bootstrap-stage-initializer-retirement"
+	private static let observationKey = "fr.ergopti.tests.bootstrap-stage-initializer-retirement"
 	private var initializerObservation: InitializerRetirementObservation?
 	#endif
 	init(stage: URL, protected: Bool) throws {

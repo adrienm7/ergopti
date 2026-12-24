@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/metrics/engine/metrics/test_delta_lifecycle.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/metrics/engine/metrics/test_delta_lifecycle.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Delta Lifecycle Tests

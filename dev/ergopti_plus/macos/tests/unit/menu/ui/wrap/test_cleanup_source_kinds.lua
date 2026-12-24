@@ -1,4 +1,4 @@
--- static/ergopti_plus/macos/tests/unit/menu/ui/wrap/test_cleanup_source_kinds.lua
+-- apps/ergoptia/src/macos/tests/unit/menu/ui/wrap/test_cleanup_source_kinds.lua
 
 --- Explicit cleanup retains admitted Wrap source kinds through the real file writer.
 local helpers = require("tests.helpers")

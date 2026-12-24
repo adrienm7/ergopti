@@ -1,4 +1,4 @@
-/* _shared/ui/layout_analysis/fingering_editor.css */
+/* packages/analysis/analyzer/src/web/fingering_editor.css */
 
 /*
  * ==============================================================================
@@ -17,14 +17,14 @@
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
-	margin: 8px 0;
+	gap: 0.5rem;
+	margin: 0.5rem 0;
 }
 
 /* The board keeps its key size and scrolls inside this box, never the page
    (WCAG 1.4.10 reflow at 320 px). */
 .la-fingering-scroll {
-	margin: 8px 0;
+	margin: 0.5rem 0;
 	max-width: 100%;
 	overflow-x: auto;
 }
@@ -40,7 +40,7 @@
 .la-file {
 	align-items: center;
 	display: inline-flex;
-	gap: 8px;
+	gap: 0.5rem;
 	max-width: 100%;
 	min-height: var(--theme-target-min);
 	position: relative;
@@ -49,23 +49,23 @@
 .la-file input[type='file'] {
 	border: 0;
 	clip-path: inset(50%);
-	height: 1px;
-	margin: -1px;
+	height: 0.0625rem;
+	margin: -0.0625rem;
 	min-block-size: 0;
 	min-inline-size: 0;
 	overflow: hidden;
 	padding: 0;
 	position: absolute;
 	white-space: nowrap;
-	width: 1px;
+	width: 0.0625rem;
 }
 
 .la-file-button {
 	background: var(--theme-surface);
-	border: 1px solid var(--theme-separator);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.375rem;
 	cursor: pointer;
-	padding: 5px 8px;
+	padding: 0.3125rem 0.5rem;
 }
 
 .la-file-button:hover {
@@ -73,8 +73,8 @@
 }
 
 .la-file:focus-within {
-	outline: 2px solid var(--theme-accent);
-	outline-offset: 1px;
+	outline: 0.125rem solid var(--theme-accent);
+	outline-offset: 0.0625rem;
 }
 
 /* The reset, export and import buttons: a paragraph spaced as the row it replaced. */
@@ -82,71 +82,56 @@
 	margin: 0;
 }
 
-.la-fingering-map {
-	flex: none;
-	position: relative;
+/* A key to give a finger is a target: a pitch of 3.1rem draws the 44 px of
+   WCAG 2.5.5 (this sheet loads after the heat maps' own in the Comparer). */
+.la-fingering-map .keyviz-root {
+	--keyviz-key-min: 3.1rem;
 }
 
-.la-fingering-map .la-fingering-key {
-	align-items: center;
-	border: 1px solid var(--theme-separator);
-	border-radius: 6px;
-	color: var(--theme-text);
-	cursor: pointer;
-	display: flex;
-	font-size: 0.75em;
-	font-weight: 600;
-	height: 36px;
-	justify-content: center;
-	padding: 0;
-	position: absolute;
-	width: 36px;
+/* A keyviz board (board/keyviz_board.js), each key printed with its finger,
+   so the colour is never the only cue. Each finger takes a categorical hue of
+   the chart look in its fixed order from the pinky, as its keys' edge and,
+   mixed into the surface, their tint (test-app-colour-contrast.cjs); the
+   selected key is keyviz's pressed key, each finger's home key carries a
+   thick edge of the text colour. */
+.la-fingering-map .keyviz-key {
+	--keyviz-text: var(--theme-text);
+	--keyviz-text-secondary: var(--theme-text);
+	--keyviz-key-top: transparent;
 }
 
-/* One hue per finger, the same on both hands, thumbs neutral: the chart
-   look's categorical hues in their fixed order from the pinky (theme.css),
-   validated in light and dark. The full hue is the key's edge; the key's
-   tint keeps its printed finger at text contrast; the finger is printed on
-   every key, so the colour is never the only cue. */
-.la-fingering-map .la-fingering-key[data-finger] {
-	background: color-mix(in oklab, var(--la-finger, var(--theme-surface)) 22%, var(--theme-surface));
-	border: 2px solid var(--la-finger, var(--theme-separator));
-}
-
-.la-fingering-map .la-fingering-key[data-finger='lp'],
-.la-fingering-map .la-fingering-key[data-finger='rp'] {
+.la-fingering-map .keyviz-finger-pinky {
 	--la-finger: var(--theme-chart-cat-1);
 }
 
-.la-fingering-map .la-fingering-key[data-finger='lr'],
-.la-fingering-map .la-fingering-key[data-finger='rr'] {
+.la-fingering-map .keyviz-finger-ring {
 	--la-finger: var(--theme-chart-cat-2);
 }
 
-.la-fingering-map .la-fingering-key[data-finger='lm'],
-.la-fingering-map .la-fingering-key[data-finger='rm'] {
+.la-fingering-map .keyviz-finger-middle {
 	--la-finger: var(--theme-chart-cat-3);
 }
 
-.la-fingering-map .la-fingering-key[data-finger='li'],
-.la-fingering-map .la-fingering-key[data-finger='ri'] {
+.la-fingering-map .keyviz-finger-index {
 	--la-finger: var(--theme-chart-cat-4);
 }
 
-.la-fingering-map .la-fingering-home {
-	box-shadow: inset 0 -4px 0 var(--theme-text);
-	font-weight: 700;
+.la-fingering-map .keyviz-key:not(.keyviz-pressed) .keyviz-cap {
+	fill: color-mix(in oklab, var(--la-finger, var(--theme-surface)) 22%, var(--theme-surface));
+	stroke: var(--la-finger, var(--theme-separator));
+	stroke-width: 0.125rem;
 }
 
-.la-fingering-map .la-fingering-key.la-selected {
-	outline: 2px solid var(--theme-accent);
+.la-fingering-map .keyviz-key.la-fingering-home .keyviz-cap {
+	stroke: var(--theme-text);
+	stroke-width: 0.25rem;
 }
 
 /* The « Undo » line after a restore: no room taken while empty, but kept in
    the page so a screen reader hears it when it is filled. */
 .la-undo {
 	color: var(--theme-text);
-	margin: 4px 0;
+	margin: 0.25rem 0;
 }
 
 .la-undo:empty {
@@ -154,5 +139,5 @@
 }
 
 .la-undo .la-undo-button {
-	margin-inline-start: 4px;
+	margin-inline-start: 0.25rem;
 }

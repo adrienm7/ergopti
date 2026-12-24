@@ -59,12 +59,15 @@ local function load_with(kind, answers, env, group, native_dump)
 		return package.loaded["layouts.adapters.keyboard_layout"].build(text, group)
 	end, group)
 	local Shell = helpers.load_module("core.process.adapters.shell_runner")
+	-- env["has:<tool>"] = true declares a tool the trusted resolver finds;
+	-- commands.probed records each tool it is asked about.
+	commands.probed = {}
+	require("core.process.engine.system_commands")._set_available(function(binary)
+		commands.probed[binary] = true
+		return env and env["has:" .. binary] == true or nil
+	end)
 	Shell._set_runner(function(cmd)
 		commands[#commands + 1] = cmd
-		if cmd:match("^command %-v") then
-			local binary = cmd:match("command %-v '?([%w%-]+)")
-			return env and env["has:" .. tostring(binary)] == true or false
-		end
 		for _, answer in ipairs(answers) do
 			if cmd:find(answer[1], 1, true) then return answer[2] end
 		end
@@ -91,6 +94,7 @@ end
 
 local function cleanup(Shell)
 	Shell._reset_runner()
+	require("core.process.engine.system_commands")._set_available(nil)
 	package.loaded["layouts.adapters.xkb_source_probe"] = nil
 	package.loaded["layouts.adapters.xkb_capture"] = nil
 	package.loaded["layouts.adapters.keyboard_layout"] = nil
@@ -172,7 +176,8 @@ helpers.describe("keyboard_layout: keymap sources on Wayland", function()
 		local bounded = false
 		for _, cmd in ipairs(commands) do
 			if cmd:find("dump-keymap-wayland", 1, true) then
-				bounded = cmd:find("^timeout " .. seconds .. " xkbcli dump%-keymap%-wayland") ~= nil
+				bounded = cmd:find(helpers.program("timeout") .. " " .. seconds .. " " .. helpers.program("xkbcli")
+					.. " dump-keymap-wayland", 1, true) == 1
 			end
 		end
 		helpers.assert_true(bounded, "the dump runs under timeout " .. seconds)
@@ -326,14 +331,10 @@ helpers.describe("keyboard_layout: keymap sources on X11", function()
 			{ "compile-keymap --layout fr --variant bepo", plausible_keymap() },
 		})
 		with_env({ DISPLAY = ":0", HOME = "/nonexistent-home" }, function() layout.refresh(nil) end)
-		local probed = false
 		for _, command in ipairs(commands) do
 			helpers.assert_true(not command:find("localectl status", 1, true), "localectl ran without its probe: " .. command)
-			if command:find("command -v 'localectl'", 1, true) or command:find("command -v localectl", 1, true) then
-				probed = true
-			end
 		end
-		helpers.assert_true(probed, "the absent localectl must be probed, not assumed")
+		helpers.assert_true(commands.probed.localectl == true, "the absent localectl must be probed, not assumed")
 		cleanup(Shell)
 	end)
 

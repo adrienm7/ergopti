@@ -4,12 +4,15 @@
 // MODULE: Confirmed Application Uninstall Worker
 // DESCRIPTION:
 // Moves only its own validated application bundle to the Trash after an explicit
-// stdin commit and a clean kernel-observed parent exit. Personal data is retained.
+// stdin commit and a clean kernel-observed parent exit. Personal data is retained,
+// unless the user chose to erase everything: then the application folders, its
+// preferences and its Keychain credentials are removed after the bundle.
 // ==============================================================================
 
 import AppKit
 import Darwin
 import Foundation
+import Security
 import ServiceManagement
 
 /// A failed ownership proof never authorizes filesystem removal.
@@ -27,13 +30,14 @@ enum UninstallFailure: Error {
 /// user's own approval in System Settings.
 enum OwnedRuntimeUninstall {
 	/// The root-owned folder that holds the Runtime and the helper's transaction ledgers.
-	static let ownedFolder = "/Library/Application Support/ErgoptiPlus"
-	static let runtimeDirectory = "/Library/Application Support/ErgoptiPlus/Runtime"
+	static let ownedFolder = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)"
+	static let runtimeDirectory = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime"
 	/// The ledgers a first install leaves when it stops half-way: the install journal
-	/// (OwnedRuntimeInstallJournal), which the next helper's exclusive create refuses to find, and the Core plist's
-	/// ledger (OwnedRuntimeCorePlistCustody.Job.core), which names a plist the stale step removes. The install
-	/// journal is listed last: it is removed last, so an interrupted retirement is still seen as debt.
-	static let staleLedgers = [".runtime-service-journal", ".runtime-install-journal"]
+	/// (OwnedRuntimeInstallJournal), which the next helper's exclusive create refuses to find, and the two plist
+	/// ledgers (OwnedRuntimeCorePlistCustody.Job.core and .virtualHID), which name the plists the stale step removes,
+	/// so a helper that found one would read it as debt and stop at cleanup pending. The install journal is listed
+	/// last: it is removed last, so an interrupted retirement is still seen as debt.
+	static let staleLedgers = [".runtime-service-journal", ".runtime-vhid-service-journal", ".runtime-install-journal"]
 	/// The helper's copy stage, `.runtime-install-` and an upper-case UUID (OwnedRuntimeFirstInstallOwner). The
 	/// shell's own staged helper, `.runtime-installer-<UUID>`, does not match it.
 	static let installStagePattern = ".runtime-install-????????-????-????-????-????????????"
@@ -48,10 +52,45 @@ enum OwnedRuntimeUninstall {
 		(Identifiers.ServiceLabels.macosVirtualHid, "/Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosVirtualHid).plist"),
 	]
 
-	/// True when any owned runtime file is present, however partly.
+	/// The root-owned folders of the runtimes before the application-named one: 1.1.x's (ErgoptiPlus) and the
+	/// 16.3.0-ergopti.8 dev runtime's (Ergopti), each with its Runtime and RemapRuntime trees, its ledgers and any
+	/// abandoned `.runtime-installer-<UUID>` stage.
+	static let formerFolders = kMacOSFormerOwnedRuntimeSystemFolderNames.map { "/Library/Application Support/" + $0 }
+	/// The jobs those runtimes registered, under their former labels. All must go before the rebuilt runtime's
+	/// jobs start: a former Core still holds the keyboards, and two VirtualHIDDevice jobs would race for pqrs'
+	/// daemon.
+	static let formerJobs: [(label: String, plist: String)] = [
+		Identifiers.MacosFormer.coreLabel, Identifiers.MacosFormer.virtualHidLabel,
+		Identifiers.MacosFormer.interimCoreLabel, Identifiers.MacosFormer.interimVirtualHidLabel,
+	].map { ($0, "/Library/LaunchDaemons/\($0).plist") }
+
+	/// True when any owned runtime file is present, however partly, the former runtime's included.
 	/// - Parameter exists: Path probe, injectable for tests.
 	static func installed(exists: (String) -> Bool) -> Bool {
-		return exists(runtimeDirectory) || jobs.contains(where: { exists($0.plist) })
+		return exists(runtimeDirectory) || jobs.contains(where: { exists($0.plist) }) || formerInstalled(exists: exists)
+	}
+
+	/// True when a runtime of the builds before the Ergoptia rename is still on disk.
+	/// - Parameter exists: Path probe, injectable for tests.
+	static func formerInstalled(exists: (String) -> Bool) -> Bool {
+		return formerFolders.contains(where: exists) || formerJobs.contains(where: { exists($0.plist) })
+	}
+
+	/// Retires the runtime the builds before the Ergoptia rename installed (1.1.x to 1.2.0): each former job is
+	/// booted out by its label when loaded and its job file removed, then the whole former folder goes, a link in
+	/// its place refusing at `former_runtime`. It runs in the same administrator shell as the install, so the
+	/// user meets one prompt. Each step ends with `; ` for the program that follows.
+	static func formerRuntimeProgram() -> String {
+		var steps = ["task_step=former_runtime"]
+		for job in formerJobs {
+			steps.append("if /bin/launchctl print system/\(job.label) >/dev/null 2>&1; then /bin/launchctl bootout system/\(job.label); fi")
+			steps.append("/bin/rm -f \(job.plist)")
+		}
+		for folder in formerFolders {
+			steps.append("if [ -L '\(folder)' ]; then exit 77; fi")
+			steps.append("/bin/rm -rf '\(folder)'")
+		}
+		return steps.map { $0 + "; " }.joined()
 	}
 
 	/// Stops each job by its label, removes its job file, then removes the Runtime folder. It names only the
@@ -71,15 +110,18 @@ enum OwnedRuntimeUninstall {
 
 	/// The one fixed shell command run with administrator rights, which fails at the first error.
 	static func script() -> String {
-		return (["set -e"] + retirementSteps(jobs)).joined(separator: "; ")
+		return (["set -e"] + retirementSteps(jobs)).joined(separator: "; ") + "; " + formerRuntimeProgram()
 	}
 
 	/// Retires what an earlier install left at the Runtime path before the first install runs: the helper refuses
 	/// an existing Runtime or Core job by design, and the driver offers the install only when an installed file is
 	/// missing or unreadable, so a half-published or older Runtime refused every retry at `refused-destination`
-	/// with no way out (field report 2026-11-23). It retires the Core job and the Runtime folder with the uninstall's
-	/// own steps; the VirtualHIDDevice job is left to the install helper, which bootstraps an exact plist already
-	/// on disk. Each step ends with `; ` for the staged program that follows.
+	/// with no way out (field report 2026-11-23). It retires both owned jobs and the Runtime folder with the
+	/// uninstall's own steps. The VirtualHIDDevice job goes too: the first-install helper refuses a loaded one
+	/// (`OwnedRuntimeVirtualHIDProvisionOwner`, `.destination`) after it has published the files and started the
+	/// Core, so every reinstall over a complete install, the one the identity refusal offers, ended
+	/// `files-published-service-cleanup-pending` (field report 2026-12-16). Each step ends with `; ` for the staged
+	/// program that follows.
 	///
 	/// It then retires the transaction an earlier helper left (stale_install). Field report 2026-11-24: an install
 	/// that stopped after its publication intent kept `.runtime-install-journal`, which no helper ever recovers
@@ -88,7 +130,9 @@ enum OwnedRuntimeUninstall {
 	/// stuck. Removing it is safe only when no helper holds it: a live helper keeps it open for its whole
 	/// transaction, so the shell first asks `lsof`, before it stops anything, and refuses (status 77) at
 	/// `install_busy` unless lsof answers 1 (no process has it open), so a missing lsof refuses too, and when a
-	/// ledger is not a plain file; a stage that is not a plain folder refuses at `stale_install`.
+	/// ledger is not a plain file; a stage that is not a plain folder refuses at `stale_install`. The runtime of the
+	/// builds before the Ergoptia rename (former_runtime) is retired right after that check, so a busy install
+	/// refuses before anything, the former runtime included, is stopped.
 	static func staleRuntimeProgram() -> String {
 		let busy = staleLedgers.map { ledger in
 			"task_debt='\(ownedFolder)/\(ledger)'; if [ -e \"$task_debt\" ] || [ -L \"$task_debt\" ]; then "
@@ -99,8 +143,8 @@ enum OwnedRuntimeUninstall {
 			+ "if [ -e \"$task_stage\" ] || [ -L \"$task_stage\" ]; then "
 			+ "[ -d \"$task_stage\" ] && [ ! -L \"$task_stage\" ] || exit 77; /bin/rm -rf \"$task_stage\"; fi; done; "
 		let ledgers = staleLedgers.map { "/bin/rm -f '\(ownedFolder)/\($0)'; " }.joined()
-		return "task_step=\(busyStep); " + busy
-			+ "task_step=stale_runtime; " + retirementSteps([coreJob]).map { $0 + "; " }.joined()
+		return "task_step=\(busyStep); " + busy + formerRuntimeProgram()
+			+ "task_step=stale_runtime; " + retirementSteps(jobs).map { $0 + "; " }.joined()
 			+ "task_step=stale_install; " + stages + ledgers
 	}
 
@@ -122,6 +166,90 @@ enum OwnedRuntimeUninstall {
 	}
 }
 
+/// The erase-everything choice names the folders the driver resolved (its
+/// configuration, logs, cache and support root, overrides included). The worker
+/// does not trust that list: it removes a folder only when the folder is an
+/// absolute, normalized path strictly inside the home folder, is a real directory
+/// owned by this user (never a link), and is named after the application, current
+/// or former, so a configuration folder the user pointed at ~/Documents is never
+/// emptied. What it refuses or fails to remove is reported, never skipped.
+struct UninstallDataRemaining: Error {
+	let paths: [String]
+}
+
+enum UninstallDataErasure {
+	/// The most folders one uninstall may name.
+	static let maximumFolders = 8
+
+	/// Folder names the application owns: the current one, its lower-case XDG form, and every former name.
+	static var applicationFolderNames: Set<String> {
+		Set([kAppFolderName, kAppFolderName.lowercased()] + kMacOSFormerAppFolderNames)
+	}
+
+	/// Files macOS keeps for the bundle identifier, as the Homebrew cask zap lists them.
+	/// - Parameter home: The home folder.
+	static func bundleIdentifierPaths(home: String) -> [String] {
+		return [
+			"\(home)/Library/Preferences/\(kErgoptiBundleId).plist",
+			"\(home)/Library/Caches/\(kErgoptiBundleId)",
+			"\(home)/Library/HTTPStorages/\(kErgoptiBundleId)",
+		]
+	}
+
+	/// True when a caller-named folder may be erased at all, before any file is read.
+	/// - Parameters:
+	///   - path: The folder the driver named.
+	///   - home: The absolute home folder.
+	static func admits(_ path: String, home: String) -> Bool {
+		guard home.hasPrefix("/"), home != "/", path.hasPrefix(home + "/"),
+			!path.hasSuffix("/"),
+			(path as NSString).standardizingPath == path,
+			!path.contains("\0")
+		else { return false }
+		return applicationFolderNames.contains((path as NSString).lastPathComponent)
+	}
+
+	/// Erases every admitted folder, the bundle-identifier files and the Keychain credentials.
+	/// - Parameters:
+	///   - folders: The folders the driver named.
+	///   - home: The absolute home folder.
+	///   - inspect: lstat probe: nil when absent, else (is a directory, owned by this user).
+	///   - remove: Removes one path permanently.
+	///   - deleteCredentials: Deletes every Keychain item of the application; false on failure.
+	/// - Throws: UninstallDataRemaining naming every path or store left behind.
+	static func erase(
+		folders: [String],
+		home: String,
+		inspect: (String) -> (directory: Bool, owned: Bool)?,
+		remove: (String) throws -> Void,
+		deleteCredentials: () -> Bool
+	) throws {
+		var remaining: [String] = []
+		for folder in folders {
+			guard admits(folder, home: home) else { remaining.append(folder); continue }
+			guard let found = inspect(folder) else { continue }
+			guard found.directory, found.owned else { remaining.append(folder); continue }
+			do { try remove(folder) } catch { remaining.append(folder) }
+		}
+		for path in bundleIdentifierPaths(home: home) where inspect(path) != nil {
+			do { try remove(path) } catch { remaining.append(path) }
+		}
+		if !deleteCredentials() { remaining.append(kKeychainTokenService) }
+		if !remaining.isEmpty { throw UninstallDataRemaining(paths: remaining) }
+	}
+
+	/// Deletes every generic password of the token service, one item per call until none is left.
+	/// - Parameter delete: SecItemDelete over the service query.
+	static func deleteKeychainItems(delete: () -> OSStatus) -> Bool {
+		for _ in 0..<256 {
+			let status = delete()
+			if status == errSecItemNotFound { return true }
+			if status != errSecSuccess { return false }
+		}
+		return false
+	}
+}
+
 /// Revalidates the immutable bundle target without following aliases or accepting
 /// a source checkout. Environment identity comes from the running outer launcher.
 func validateUninstallBundle(
@@ -130,7 +258,7 @@ func validateUninstallBundle(
 	environment: [String: String],
 	expectedIdentity: (device: String, inode: String)?
 ) throws {
-	let executable = bundle.appendingPathComponent("Contents/MacOS/ErgoptiPlus").path
+	let executable = bundle.appendingPathComponent("Contents/MacOS/Ergoptia").path
 	var attributes = stat()
 	guard bundleIdentifier == kErgoptiBundleId,
 		bundle.pathExtension == "app",
@@ -177,7 +305,8 @@ func performConfirmedUninstall(
 	checkLeaseRetirement: () throws -> Void = {},
 	retireOwnedRuntime: () throws -> Void = {},
 	unregister: () throws -> Void,
-	trash: () throws -> Void
+	trash: () throws -> Void,
+	eraseData: () throws -> Void = {}
 ) throws {
 	try validate()
 	guard try authorize() else { throw UninstallFailure.invalidProtocol }
@@ -188,6 +317,8 @@ func performConfirmedUninstall(
 	try unregister()
 	try validate()
 	try trash()
+	// Only once the application itself is gone: a refused step above keeps every file.
+	try eraseData()
 }
 
 /// Pins the callback result across the kernel monitor's background queue.
@@ -213,14 +344,28 @@ private final class UninstallExitObservation {
 
 /// Headless role of the signed launcher; no caller-selected deletion path exists.
 enum UninstallWorker {
+	static let keepDataFlag = "--uninstall"
+	static let eraseAllFlag = "--uninstall-erase-all"
+
 	static func handles(arguments: [String]) -> Bool {
-		arguments.dropFirst().first == "--uninstall"
+		let flag = arguments.dropFirst().first
+		return flag == keepDataFlag || flag == eraseAllFlag
+	}
+
+	/// The erase-everything request: its incomplete-erasure text and its folders, or nil for keep-data.
+	/// - Returns: nil for a malformed vector, else (erase, incomplete text, folders).
+	static func parse(arguments: [String]) -> (erase: Bool, incomplete: String, folders: [String])? {
+		guard arguments.count >= 4 else { return nil }
+		if arguments[1] == keepDataFlag { return arguments.count == 4 ? (false, "", []) : nil }
+		guard arguments[1] == eraseAllFlag, arguments.count >= 6,
+			arguments.count - 5 <= UninstallDataErasure.maximumFolders else { return nil }
+		return (true, arguments[4], Array(arguments[5...]))
 	}
 
 	static func run(arguments: [String]) -> Int32 {
-		guard arguments.count == 4 else { return 64 }
+		guard let request = parse(arguments: arguments) else { return 64 }
 		let bundle = Bundle.main.bundleURL.standardizedFileURL
-		let executable = bundle.appendingPathComponent("Contents/MacOS/ErgoptiPlus").path
+		let executable = bundle.appendingPathComponent("Contents/MacOS/Ergoptia").path
 		let environment = ProcessInfo.processInfo.environment
 		let expectedIdentity = launcherExecutableFileIdentity(at: executable)
 		let observation = UninstallExitObservation()
@@ -291,8 +436,27 @@ enum UninstallWorker {
 				}
 			}, trash: {
 				try FileManager.default.trashItem(at: bundle, resultingItemURL: nil)
+			}, eraseData: {
+				guard request.erase else { return }
+				let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL.path
+				try UninstallDataErasure.erase(folders: request.folders, home: home, inspect: { path in
+					var attributes = stat()
+					guard Darwin.lstat(path, &attributes) == 0 else { return nil }
+					return ((attributes.st_mode & S_IFMT) == S_IFDIR, attributes.st_uid == getuid())
+				}, remove: { path in
+					try FileManager.default.removeItem(atPath: path)
+				}, deleteCredentials: {
+					UninstallDataErasure.deleteKeychainItems(delete: {
+						SecItemDelete([
+							kSecClass: kSecClassGenericPassword,
+							kSecAttrService: kKeychainTokenService,
+						] as CFDictionary)
+					})
+				})
 			})
-			LauncherLog.write("Confirmed uninstall completed; personal data retained")
+			LauncherLog.write(request.erase
+				? "Confirmed uninstall completed; personal data erased"
+				: "Confirmed uninstall completed; personal data retained")
 			return 0
 		} catch {
 			LauncherLog.write("Uninstall refused: \(error)")
@@ -301,7 +465,13 @@ enum UninstallWorker {
 			app.activate(ignoringOtherApps: true)
 			let alert = NSAlert()
 			alert.messageText = arguments[2]
-			alert.informativeText = arguments[3]
+			if let remaining = error as? UninstallDataRemaining {
+				// The application is gone; name what is left so it can be removed by hand.
+				alert.informativeText = request.incomplete.replacingOccurrences(
+					of: "{1}", with: remaining.paths.joined(separator: "\n"))
+			} else {
+				alert.informativeText = arguments[3]
+			}
 			alert.alertStyle = .critical
 			alert.runModal()
 			return 70

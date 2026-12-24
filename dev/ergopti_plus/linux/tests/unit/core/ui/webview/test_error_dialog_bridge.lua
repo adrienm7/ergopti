@@ -382,6 +382,31 @@ helpers.describe("error window bridge (linux): policy and deferral (error-dialog
 		end)
 	end)
 
+	for _, cause in ipairs({ "shutdown", "restart" }) do
+		helpers.it("(error-dialog-ending) a window due during a requested " .. cause .. " stays closed", function()
+			with_bridge(nil, function(bridge, context)
+				local restarter = require("updater.engine.restarter")
+				local original, ending = restarter.own_stop_requested, false
+				local function answer() return ending end
+				if cause == "shutdown" then bridge.shutdown_requested = answer else restarter.own_stop_requested = answer end
+				local ok, err = pcall(function()
+					bridge.init()
+					bridge.on_error("reload", "Refused: %s", "Refused: busy")
+					ending = true
+					run_deferred(context)
+					helpers.assert_eq(context.shown, 0, "no window opens in a process that is ending")
+					helpers.assert_eq(#context.notified, 0, "nor is it announced: the log keeps the error")
+					ending = false
+					bridge.on_error("menu", "Other", "Other")
+					run_deferred(context)
+					helpers.assert_eq(context.shown, 1, "the policy is free when the process lives on")
+				end)
+				restarter.own_stop_requested = original
+				if not ok then error(err, 0) end
+			end)
+		end)
+	end
+
 	helpers.it("the same signature opens once; errors while pending or open are folded (error-dialog-linux)", function()
 		with_bridge(nil, function(bridge, context)
 			bridge.init()
@@ -458,7 +483,7 @@ helpers.describe("error window bridge (linux): page and actions (error-dialog-li
 			helpers.assert_eq(init.kind, "error")
 			helpers.assert_eq(init.message, "Flush failed: ~/notes.txt", "the message is redacted")
 			helpers.assert_eq(init.log_path, "~/.local/state/" .. FOLDER .. "/logs/Ergoptia_errors_2026-09-24.log")
-			helpers.assert_true(init.text:find("# ErgoptiPlus diagnostics", 1, true) ~= nil, "the report is sent")
+			helpers.assert_true(init.text:find("# Ergoptia diagnostics", 1, true) ~= nil, "the report is sent")
 			helpers.assert_true(init.text:find(HOME, 1, true) == nil, "the report is redacted")
 		end)
 	end)
@@ -482,7 +507,7 @@ helpers.describe("error window bridge (linux): page and actions (error-dialog-li
 			helpers.assert_eq(report.fields.title, nil, "a shared title never contains free error text")
 			-- The report owner derives the attachment name from its retained snapshot.
 			helpers.assert_eq(report.name, nil, "a report names no file to save")
-			helpers.assert_true(report.fields.diagnostics:find("# ErgoptiPlus diagnostics", 1, true) == 1,
+			helpers.assert_true(report.fields.diagnostics:find("# Ergoptia diagnostics", 1, true) == 1,
 				"the report field is the compact report built from the same snapshot")
 			helpers.assert_true(report.fields.diagnostics:find("Flush failed: disk full", 1, true) == nil, "the compact report excludes free error text")
 			helpers.assert_true(report.fields.diagnostics:find("```json", 1, true) == nil, "the compact report has no JSON block")
@@ -542,7 +567,7 @@ helpers.describe("error window sharing uses the real report sink", function()
 			helpers.assert_type(context.saved, "table", "the issue owns a complete local attachment")
 			helpers.assert_eq(context.saved.text, context.copied)
 			helpers.assert_eq(context.revealed, context.saved.dir .. "/" .. context.saved.name)
-			helpers.assert_contains(context.saved.text, "# ErgoptiPlus diagnostics")
+			helpers.assert_contains(context.saved.text, "# Ergoptia diagnostics")
 		end)
 		with_bridge({ real_report = true, copy = false }, function(bridge, context)
 			helpers.assert_eq(reported(bridge, { kind = "error", module = "synthetic", message = "CANARY", time = "local" }), false)

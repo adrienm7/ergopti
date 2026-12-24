@@ -28,6 +28,23 @@ for Value in [1.2345678901234567, 1.0, 0.0, -0.0, -1.0, 1.0e-20, 1.0e20,
 	Test("TOML: Float bits survive " . Format("{:.17g}", Value) . " (toml-float-render)",
 		_TFR_Render.Bind(Value))
 
+; Seventeen digits always round trip but wrote 0.35 as 0.34999999999999998 in
+; the user's tap_hold.toml; the shortest text that reads back is written, as the
+; Lua drivers write it, and still keeps every bit.
+_TFR_ShortestText() {
+	for Pair in [[0.35, "0.35"], [0.1, "0.1"], [0.3, "0.3"], [2.5, "2.5"],
+			[0.30000000000000004, "0.30000000000000004"], [1.2345678901234567, "1.2345678901234567"]] {
+		Value := Pair[1], Expected := Pair[2]
+		AssertEqual(Expected, TOML_RenderValue(Value), "the shortest round-trip text of " . Expected)
+		_TFR_Render(Value)
+	}
+	AssertEqual("time_activation_seconds = 0.35", _TH_TomlFormatLine("time_activation_seconds", 0.35),
+		"the tap-hold writer spells a delay the way the user typed it")
+	AssertEqual("count = 3", _TH_TomlFormatLine("count", 3), "an Integer stays an Integer")
+}
+Test("TOML: a Float is written with its shortest round-trip digits (toml-float-shortest)",
+	_TFR_ShortestText)
+
 _TFR_ExponentGrammar() {
 	for Raw, Expected in Map("1e3", 1000.0, "-2E-2", -0.02, "+3.5e+2", 350.0) {
 		AssertTrue(TOML_TryParseFloat(Raw, &Actual))

@@ -14,7 +14,10 @@ local PREFIX = "__ERGOPTI_OPAQUE_ADMISSION_V1__:"
 M.accepted_line = PREFIX .. "accepted"
 M.refusal_prefix = PREFIX .. "refused:"
 M.refusal_exit_code = 78 -- EX_CONFIG, shared with the shell admission protocol.
-local MAX_FRAME_BYTES = 256
+-- Longest admission line the wrapper may print. Read from the dependency-free
+-- limits table, so the phase never loads the timing registry or the hs-bound
+-- path resolver that reader needs.
+local ADMISSION_FRAME_MAX_BYTES = require("_generated.registry_limits").count("limits", "opaque_admission_frame_bytes")
 local _contract
 
 --- Creates one bounded receiver for one exact physical wrapper task.
@@ -30,10 +33,10 @@ function M.new()
 		while true do
 			local newline = buffer:find("\n", 1, true)
 			if not newline then
-				if #buffer > MAX_FRAME_BYTES then state, buffer, receipt = "invalid", "", nil end
+				if #buffer > ADMISSION_FRAME_MAX_BYTES then state, buffer, receipt = "invalid", "", nil end
 				return state ~= "invalid"
 			end
-			if newline - 1 > MAX_FRAME_BYTES then state, buffer, receipt = "invalid", "", nil; return false end
+			if newline - 1 > ADMISSION_FRAME_MAX_BYTES then state, buffer, receipt = "invalid", "", nil; return false end
 			local line = buffer:sub(1, newline - 1)
 			buffer = buffer:sub(newline + 1)
 			if line == M.accepted_line then

@@ -1,0 +1,903 @@
+{
+	"schema": 1,
+	"description": "What each driver does with an expansion, per system and application: `output` is parsed by the output grammar (output_token_vectors.json), then planned by the insertion policy over the shipped insertion_policy.json. A step is `route:text` (type, paced, paste), `break:chord` or `key:id`; `typed` holds the steps played instead of the first paste when the clipboard cannot be borrowed. `untypable` stands for a text the layout cannot type. macOS and Linux replay it through hotstrings.engine.matcher.insertion_policy, Windows through hotstrings/engine/matcher/insertion_policy.ahk.",
+	"vectors": [
+		{
+			"id": "windows-whatsapp-short",
+			"platform": "windows",
+			"app": "WhatsApp.exe",
+			"output": "bjr",
+			"steps": ["paced:bjr"]
+		},
+		{
+			"id": "windows-whatsapp-lines",
+			"platform": "windows",
+			"app": "WhatsApp.exe",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["paced:Bonjour,", "break:shift_enter", "paced:à demain"]
+		},
+		{
+			"id": "windows-whatsapp-raw-line-feed",
+			"platform": "windows",
+			"app": "WhatsApp.exe",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "windows-whatsapp-trailing-enter-never-sends",
+			"platform": "windows",
+			"app": "WhatsApp.exe",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["paced:ok", "break:shift_enter"]
+		},
+		{
+			"id": "windows-whatsapp-at-threshold",
+			"platform": "windows",
+			"app": "WhatsApp.exe",
+			"output": "Bonjour à tout monde",
+			"steps": ["paced:Bonjour à tout monde"]
+		},
+		{
+			"id": "windows-whatsapp-above-threshold",
+			"platform": "windows",
+			"app": "WhatsApp.exe",
+			"output": "Bonjour à tout mondes",
+			"steps": ["paste:Bonjour à tout mondes"],
+			"typed": ["paced:Bonjour à tout mondes"]
+		},
+		{
+			"id": "windows-whatsapp-2-short",
+			"platform": "windows",
+			"app": "WhatsApp.Root.exe",
+			"output": "bjr",
+			"steps": ["paced:bjr"]
+		},
+		{
+			"id": "windows-whatsapp-2-lines",
+			"platform": "windows",
+			"app": "WhatsApp.Root.exe",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["paced:Bonjour,", "break:shift_enter", "paced:à demain"]
+		},
+		{
+			"id": "windows-whatsapp-2-raw-line-feed",
+			"platform": "windows",
+			"app": "WhatsApp.Root.exe",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "windows-whatsapp-2-trailing-enter-never-sends",
+			"platform": "windows",
+			"app": "WhatsApp.Root.exe",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["paced:ok", "break:shift_enter"]
+		},
+		{
+			"id": "windows-whatsapp-2-at-threshold",
+			"platform": "windows",
+			"app": "WhatsApp.Root.exe",
+			"output": "Bonjour à tout monde",
+			"steps": ["paced:Bonjour à tout monde"]
+		},
+		{
+			"id": "windows-whatsapp-2-above-threshold",
+			"platform": "windows",
+			"app": "WhatsApp.Root.exe",
+			"output": "Bonjour à tout mondes",
+			"steps": ["paste:Bonjour à tout mondes"],
+			"typed": ["paced:Bonjour à tout mondes"]
+		},
+		{
+			"id": "windows-slack-short",
+			"platform": "windows",
+			"app": "slack.exe",
+			"output": "bjr",
+			"steps": ["paced:bjr"]
+		},
+		{
+			"id": "windows-slack-lines",
+			"platform": "windows",
+			"app": "slack.exe",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["paced:Bonjour,", "break:shift_enter", "paced:à demain"]
+		},
+		{
+			"id": "windows-slack-raw-line-feed",
+			"platform": "windows",
+			"app": "slack.exe",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "windows-slack-trailing-enter-never-sends",
+			"platform": "windows",
+			"app": "slack.exe",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["paced:ok", "break:shift_enter"]
+		},
+		{
+			"id": "windows-slack-at-threshold",
+			"platform": "windows",
+			"app": "slack.exe",
+			"output": "Bonjour à tout monde",
+			"steps": ["paced:Bonjour à tout monde"]
+		},
+		{
+			"id": "windows-slack-above-threshold",
+			"platform": "windows",
+			"app": "slack.exe",
+			"output": "Bonjour à tout mondes",
+			"steps": ["paste:Bonjour à tout mondes"],
+			"typed": ["paced:Bonjour à tout mondes"]
+		},
+		{
+			"id": "windows-telegram-short",
+			"platform": "windows",
+			"app": "Telegram.exe",
+			"output": "bjr",
+			"steps": ["type:bjr"]
+		},
+		{
+			"id": "windows-telegram-lines",
+			"platform": "windows",
+			"app": "Telegram.exe",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["type:Bonjour,", "break:shift_enter", "type:à demain"]
+		},
+		{
+			"id": "windows-telegram-raw-line-feed",
+			"platform": "windows",
+			"app": "Telegram.exe",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["type:a", "break:shift_enter", "type:b"]
+		},
+		{
+			"id": "windows-telegram-trailing-enter-never-sends",
+			"platform": "windows",
+			"app": "Telegram.exe",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["type:ok", "break:shift_enter"]
+		},
+		{
+			"id": "windows-browser-short",
+			"platform": "windows",
+			"app": "chrome.exe",
+			"output": "bjr",
+			"steps": ["type:bjr"]
+		},
+		{
+			"id": "windows-browser-lines",
+			"platform": "windows",
+			"app": "chrome.exe",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["type:Bonjour,", "break:shift_enter", "type:à demain"]
+		},
+		{
+			"id": "windows-browser-raw-line-feed",
+			"platform": "windows",
+			"app": "chrome.exe",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["type:a", "break:shift_enter", "type:b"]
+		},
+		{
+			"id": "windows-browser-trailing-enter-is-pressed",
+			"platform": "windows",
+			"app": "chrome.exe",
+			"output": "ok{Enter}",
+			"steps": ["type:ok", "break:enter"]
+		},
+		{
+			"id": "windows-terminal-lines",
+			"platform": "windows",
+			"app": "WindowsTerminal.exe",
+			"output": "ls{Enter}pwd",
+			"steps": ["type:ls", "break:enter", "type:pwd"]
+		},
+		{
+			"id": "windows-terminal-trailing",
+			"platform": "windows",
+			"app": "WindowsTerminal.exe",
+			"output": "ls{Enter}",
+			"steps": ["type:ls", "break:enter"]
+		},
+		{
+			"id": "windows-terminal-long",
+			"platform": "windows",
+			"app": "WindowsTerminal.exe",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": [
+				"type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			]
+		},
+		{
+			"id": "windows-remote-lines",
+			"platform": "windows",
+			"app": "mstsc.exe",
+			"output": "ls{Enter}pwd",
+			"steps": ["type:ls", "break:enter", "type:pwd"]
+		},
+		{
+			"id": "windows-remote-trailing",
+			"platform": "windows",
+			"app": "mstsc.exe",
+			"output": "ls{Enter}",
+			"steps": ["type:ls", "break:enter"]
+		},
+		{
+			"id": "windows-remote-long",
+			"platform": "windows",
+			"app": "mstsc.exe",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": [
+				"type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			]
+		},
+		{
+			"id": "macos-whatsapp-short",
+			"platform": "macos",
+			"app": "net.whatsapp.WhatsApp",
+			"output": "bjr",
+			"steps": ["paced:bjr"]
+		},
+		{
+			"id": "macos-whatsapp-lines",
+			"platform": "macos",
+			"app": "net.whatsapp.WhatsApp",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["paced:Bonjour,", "break:alt_enter", "paced:à demain"]
+		},
+		{
+			"id": "macos-whatsapp-raw-line-feed",
+			"platform": "macos",
+			"app": "net.whatsapp.WhatsApp",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:alt_enter", "paced:b"]
+		},
+		{
+			"id": "macos-whatsapp-trailing-enter-never-sends",
+			"platform": "macos",
+			"app": "net.whatsapp.WhatsApp",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["paced:ok", "break:alt_enter"]
+		},
+		{
+			"id": "macos-whatsapp-at-threshold",
+			"platform": "macos",
+			"app": "net.whatsapp.WhatsApp",
+			"output": "Bonjour à tout monde",
+			"steps": ["paced:Bonjour à tout monde"]
+		},
+		{
+			"id": "macos-whatsapp-above-threshold",
+			"platform": "macos",
+			"app": "net.whatsapp.WhatsApp",
+			"output": "Bonjour à tout mondes",
+			"steps": ["paste:Bonjour à tout mondes"],
+			"typed": ["paced:Bonjour à tout mondes"]
+		},
+		{
+			"id": "macos-messages-short",
+			"platform": "macos",
+			"app": "com.apple.MobileSMS",
+			"output": "bjr",
+			"steps": ["paced:bjr"]
+		},
+		{
+			"id": "macos-messages-lines",
+			"platform": "macos",
+			"app": "com.apple.MobileSMS",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["paced:Bonjour,", "break:shift_enter", "paced:à demain"]
+		},
+		{
+			"id": "macos-messages-raw-line-feed",
+			"platform": "macos",
+			"app": "com.apple.MobileSMS",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "macos-messages-trailing-enter-never-sends",
+			"platform": "macos",
+			"app": "com.apple.MobileSMS",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["paced:ok", "break:shift_enter"]
+		},
+		{
+			"id": "macos-messages-at-threshold",
+			"platform": "macos",
+			"app": "com.apple.MobileSMS",
+			"output": "Bonjour à tout monde",
+			"steps": ["paced:Bonjour à tout monde"]
+		},
+		{
+			"id": "macos-messages-above-threshold",
+			"platform": "macos",
+			"app": "com.apple.MobileSMS",
+			"output": "Bonjour à tout mondes",
+			"steps": ["paste:Bonjour à tout mondes"],
+			"typed": ["paced:Bonjour à tout mondes"]
+		},
+		{
+			"id": "macos-things-short",
+			"platform": "macos",
+			"app": "com.culturedcode.ThingsMac",
+			"output": "bjr",
+			"steps": ["paced:bjr"]
+		},
+		{
+			"id": "macos-things-lines",
+			"platform": "macos",
+			"app": "com.culturedcode.ThingsMac",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["paced:Bonjour,", "break:shift_enter", "paced:à demain"]
+		},
+		{
+			"id": "macos-things-raw-line-feed",
+			"platform": "macos",
+			"app": "com.culturedcode.ThingsMac",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "macos-things-trailing-enter-is-pressed",
+			"platform": "macos",
+			"app": "com.culturedcode.ThingsMac",
+			"output": "ok{Enter}",
+			"steps": ["paced:ok", "break:enter"]
+		},
+		{
+			"id": "macos-things-at-threshold",
+			"platform": "macos",
+			"app": "com.culturedcode.ThingsMac",
+			"output": "Bonjour à tout monde",
+			"steps": ["paced:Bonjour à tout monde"]
+		},
+		{
+			"id": "macos-things-above-threshold",
+			"platform": "macos",
+			"app": "com.culturedcode.ThingsMac",
+			"output": "Bonjour à tout mondes",
+			"steps": ["paste:Bonjour à tout mondes"],
+			"typed": ["paced:Bonjour à tout mondes"]
+		},
+		{
+			"id": "macos-slack-short",
+			"platform": "macos",
+			"app": "com.tinyspeck.slackmacgap",
+			"output": "bjr",
+			"steps": ["paced:bjr"]
+		},
+		{
+			"id": "macos-slack-lines",
+			"platform": "macos",
+			"app": "com.tinyspeck.slackmacgap",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["paced:Bonjour,", "break:shift_enter", "paced:à demain"]
+		},
+		{
+			"id": "macos-slack-raw-line-feed",
+			"platform": "macos",
+			"app": "com.tinyspeck.slackmacgap",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "macos-slack-trailing-enter-never-sends",
+			"platform": "macos",
+			"app": "com.tinyspeck.slackmacgap",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["paced:ok", "break:shift_enter"]
+		},
+		{
+			"id": "macos-slack-at-threshold",
+			"platform": "macos",
+			"app": "com.tinyspeck.slackmacgap",
+			"output": "Bonjour à tout monde",
+			"steps": ["paced:Bonjour à tout monde"]
+		},
+		{
+			"id": "macos-slack-above-threshold",
+			"platform": "macos",
+			"app": "com.tinyspeck.slackmacgap",
+			"output": "Bonjour à tout mondes",
+			"steps": ["paste:Bonjour à tout mondes"],
+			"typed": ["paced:Bonjour à tout mondes"]
+		},
+		{
+			"id": "macos-telegram-short",
+			"platform": "macos",
+			"app": "ru.keepcoder.Telegram",
+			"output": "bjr",
+			"steps": ["type:bjr"]
+		},
+		{
+			"id": "macos-telegram-lines",
+			"platform": "macos",
+			"app": "ru.keepcoder.Telegram",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["type:Bonjour,", "break:shift_enter", "type:à demain"]
+		},
+		{
+			"id": "macos-telegram-raw-line-feed",
+			"platform": "macos",
+			"app": "ru.keepcoder.Telegram",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["type:a", "break:shift_enter", "type:b"]
+		},
+		{
+			"id": "macos-telegram-trailing-enter-never-sends",
+			"platform": "macos",
+			"app": "ru.keepcoder.Telegram",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["type:ok", "break:shift_enter"]
+		},
+		{
+			"id": "macos-browser-short",
+			"platform": "macos",
+			"app": "com.apple.Safari",
+			"output": "bjr",
+			"steps": ["type:bjr"]
+		},
+		{
+			"id": "macos-browser-lines",
+			"platform": "macos",
+			"app": "com.apple.Safari",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["type:Bonjour,", "break:shift_enter", "type:à demain"]
+		},
+		{
+			"id": "macos-browser-raw-line-feed",
+			"platform": "macos",
+			"app": "com.apple.Safari",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["type:a", "break:shift_enter", "type:b"]
+		},
+		{
+			"id": "macos-browser-trailing-enter-is-pressed",
+			"platform": "macos",
+			"app": "com.apple.Safari",
+			"output": "ok{Enter}",
+			"steps": ["type:ok", "break:enter"]
+		},
+		{
+			"id": "macos-terminal-lines",
+			"platform": "macos",
+			"app": "com.apple.Terminal",
+			"output": "ls{Enter}pwd",
+			"steps": ["type:ls", "break:enter", "type:pwd"]
+		},
+		{
+			"id": "macos-terminal-trailing",
+			"platform": "macos",
+			"app": "com.apple.Terminal",
+			"output": "ls{Enter}",
+			"steps": ["type:ls", "break:enter"]
+		},
+		{
+			"id": "macos-terminal-long",
+			"platform": "macos",
+			"app": "com.apple.Terminal",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": ["paste:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+			"typed": ["type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+		},
+		{
+			"id": "linux-whatsapp-short",
+			"platform": "linux",
+			"app": "com.rtosta.zapzap",
+			"output": "bjr",
+			"steps": ["paced:bjr"]
+		},
+		{
+			"id": "linux-whatsapp-lines",
+			"platform": "linux",
+			"app": "com.rtosta.zapzap",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["paced:Bonjour,", "break:shift_enter", "paced:à demain"]
+		},
+		{
+			"id": "linux-whatsapp-raw-line-feed",
+			"platform": "linux",
+			"app": "com.rtosta.zapzap",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "linux-whatsapp-trailing-enter-never-sends",
+			"platform": "linux",
+			"app": "com.rtosta.zapzap",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["paced:ok", "break:shift_enter"]
+		},
+		{
+			"id": "linux-whatsapp-at-threshold",
+			"platform": "linux",
+			"app": "com.rtosta.zapzap",
+			"output": "Bonjour à tout monde",
+			"steps": ["paced:Bonjour à tout monde"]
+		},
+		{
+			"id": "linux-whatsapp-above-threshold",
+			"platform": "linux",
+			"app": "com.rtosta.zapzap",
+			"output": "Bonjour à tout mondes",
+			"steps": ["paste:Bonjour à tout mondes"],
+			"typed": ["paced:Bonjour à tout mondes"]
+		},
+		{
+			"id": "linux-whatsapp-2-short",
+			"platform": "linux",
+			"app": "wasistlos",
+			"output": "bjr",
+			"steps": ["paced:bjr"]
+		},
+		{
+			"id": "linux-whatsapp-2-lines",
+			"platform": "linux",
+			"app": "wasistlos",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["paced:Bonjour,", "break:shift_enter", "paced:à demain"]
+		},
+		{
+			"id": "linux-whatsapp-2-raw-line-feed",
+			"platform": "linux",
+			"app": "wasistlos",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "linux-whatsapp-2-trailing-enter-never-sends",
+			"platform": "linux",
+			"app": "wasistlos",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["paced:ok", "break:shift_enter"]
+		},
+		{
+			"id": "linux-whatsapp-2-at-threshold",
+			"platform": "linux",
+			"app": "wasistlos",
+			"output": "Bonjour à tout monde",
+			"steps": ["paced:Bonjour à tout monde"]
+		},
+		{
+			"id": "linux-whatsapp-2-above-threshold",
+			"platform": "linux",
+			"app": "wasistlos",
+			"output": "Bonjour à tout mondes",
+			"steps": ["paste:Bonjour à tout mondes"],
+			"typed": ["paced:Bonjour à tout mondes"]
+		},
+		{
+			"id": "linux-slack-short",
+			"platform": "linux",
+			"app": "com.slack.Slack",
+			"output": "bjr",
+			"steps": ["paced:bjr"]
+		},
+		{
+			"id": "linux-slack-lines",
+			"platform": "linux",
+			"app": "com.slack.Slack",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["paced:Bonjour,", "break:shift_enter", "paced:à demain"]
+		},
+		{
+			"id": "linux-slack-raw-line-feed",
+			"platform": "linux",
+			"app": "com.slack.Slack",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "linux-slack-trailing-enter-never-sends",
+			"platform": "linux",
+			"app": "com.slack.Slack",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["paced:ok", "break:shift_enter"]
+		},
+		{
+			"id": "linux-slack-at-threshold",
+			"platform": "linux",
+			"app": "com.slack.Slack",
+			"output": "Bonjour à tout monde",
+			"steps": ["paced:Bonjour à tout monde"]
+		},
+		{
+			"id": "linux-slack-above-threshold",
+			"platform": "linux",
+			"app": "com.slack.Slack",
+			"output": "Bonjour à tout mondes",
+			"steps": ["paste:Bonjour à tout mondes"],
+			"typed": ["paced:Bonjour à tout mondes"]
+		},
+		{
+			"id": "linux-telegram-short",
+			"platform": "linux",
+			"app": "org.telegram.desktop._1a2b3c",
+			"output": "bjr",
+			"steps": ["type:bjr"]
+		},
+		{
+			"id": "linux-telegram-lines",
+			"platform": "linux",
+			"app": "org.telegram.desktop._1a2b3c",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["type:Bonjour,", "break:shift_enter", "type:à demain"]
+		},
+		{
+			"id": "linux-telegram-raw-line-feed",
+			"platform": "linux",
+			"app": "org.telegram.desktop._1a2b3c",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["type:a", "break:shift_enter", "type:b"]
+		},
+		{
+			"id": "linux-telegram-trailing-enter-never-sends",
+			"platform": "linux",
+			"app": "org.telegram.desktop._1a2b3c",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["type:ok", "break:shift_enter"]
+		},
+		{
+			"id": "linux-browser-short",
+			"platform": "linux",
+			"app": "org.mozilla.firefox",
+			"output": "bjr",
+			"steps": ["type:bjr"]
+		},
+		{
+			"id": "linux-browser-lines",
+			"platform": "linux",
+			"app": "org.mozilla.firefox",
+			"output": "Bonjour,{Enter}à demain",
+			"steps": ["paste:Bonjour,\nà demain"],
+			"typed": ["type:Bonjour,", "break:shift_enter", "type:à demain"]
+		},
+		{
+			"id": "linux-browser-raw-line-feed",
+			"platform": "linux",
+			"app": "org.mozilla.firefox",
+			"output": "a\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["type:a", "break:shift_enter", "type:b"]
+		},
+		{
+			"id": "linux-browser-trailing-enter-is-pressed",
+			"platform": "linux",
+			"app": "org.mozilla.firefox",
+			"output": "ok{Enter}",
+			"steps": ["type:ok", "break:enter"]
+		},
+		{
+			"id": "linux-terminal-lines",
+			"platform": "linux",
+			"app": "org.kde.konsole",
+			"output": "ls{Enter}pwd",
+			"steps": ["type:ls", "break:enter", "type:pwd"]
+		},
+		{
+			"id": "linux-terminal-trailing",
+			"platform": "linux",
+			"app": "org.kde.konsole",
+			"output": "ls{Enter}",
+			"steps": ["type:ls", "break:enter"]
+		},
+		{
+			"id": "linux-terminal-long",
+			"platform": "linux",
+			"app": "org.kde.konsole",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": [
+				"type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			]
+		},
+		{
+			"id": "linux-remote-lines",
+			"platform": "linux",
+			"app": "org.remmina.Remmina",
+			"output": "ls{Enter}pwd",
+			"steps": ["type:ls", "break:enter", "type:pwd"]
+		},
+		{
+			"id": "linux-remote-trailing",
+			"platform": "linux",
+			"app": "org.remmina.Remmina",
+			"output": "ls{Enter}",
+			"steps": ["type:ls", "break:enter"]
+		},
+		{
+			"id": "linux-remote-long",
+			"platform": "linux",
+			"app": "org.remmina.Remmina",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": [
+				"type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			]
+		},
+		{
+			"id": "windows-default-at-threshold",
+			"platform": "windows",
+			"app": "code.exe",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": [
+				"type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			]
+		},
+		{
+			"id": "windows-default-above-threshold",
+			"platform": "windows",
+			"app": "code.exe",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": [
+				"paste:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			],
+			"typed": [
+				"type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			]
+		},
+		{
+			"id": "macos-default-at-threshold",
+			"platform": "macos",
+			"app": "com.apple.TextEdit",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": ["type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+		},
+		{
+			"id": "macos-default-above-threshold",
+			"platform": "macos",
+			"app": "com.apple.TextEdit",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": ["paste:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+			"typed": ["type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+		},
+		{
+			"id": "linux-default-at-threshold",
+			"platform": "linux",
+			"app": "org.gnome.TextEditor",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": [
+				"type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			]
+		},
+		{
+			"id": "linux-default-above-threshold",
+			"platform": "linux",
+			"app": "org.gnome.TextEditor",
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"steps": [
+				"paste:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			],
+			"typed": [
+				"type:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			]
+		},
+		{
+			"id": "windows-notepad-keeps-its-editor",
+			"platform": "windows",
+			"app": "Notepad.exe",
+			"output": "a{Enter}b",
+			"steps": ["type:a", "break:enter", "type:b"]
+		},
+		{
+			"id": "untypable-is-pasted",
+			"platform": "linux",
+			"app": "org.gnome.TextEditor",
+			"output": "🙂",
+			"untypable": true,
+			"steps": ["paste:🙂"],
+			"typed": ["type:🙂"]
+		},
+		{
+			"id": "unknown-app",
+			"platform": "windows",
+			"app": "",
+			"output": "a{Enter}b",
+			"steps": ["paste:a\nb"],
+			"typed": ["type:a", "break:shift_enter", "type:b"]
+		},
+		{
+			"id": "other-keys-split-the-text",
+			"platform": "windows",
+			"app": "chrome.exe",
+			"output": "user{Tab}pass{Enter}",
+			"steps": ["type:user", "key:tab", "type:pass", "break:enter"]
+		},
+		{
+			"id": "other-keys-in-a-chat-app",
+			"platform": "windows",
+			"app": "WhatsApp.exe",
+			"output": "a{Enter}b{Left}{Enter}",
+			"steps": ["paste:a\nb", "key:left", "break:shift_enter"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "line-breaks-alone-in-a-chat-app",
+			"platform": "macos",
+			"app": "com.apple.MobileSMS",
+			"output": "{Enter 2}",
+			"steps": ["break:shift_enter", "break:shift_enter"]
+		},
+		{
+			"id": "line-breaks-alone-are-enter",
+			"platform": "linux",
+			"app": "org.gnome.TextEditor",
+			"output": "{Enter}",
+			"steps": ["break:enter"]
+		},
+		{
+			"id": "blank-lines-are-kept",
+			"platform": "linux",
+			"app": "com.slack.Slack",
+			"output": "a{Enter 2}b",
+			"steps": ["paste:a\n\nb"],
+			"typed": ["paced:a", "break:shift_enter", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "carriage-returns-are-one-break",
+			"platform": "windows",
+			"app": "slack.exe",
+			"output": "a\r\nb",
+			"steps": ["paste:a\nb"],
+			"typed": ["paced:a", "break:shift_enter", "paced:b"]
+		},
+		{
+			"id": "empty-output",
+			"platform": "windows",
+			"app": "slack.exe",
+			"output": "",
+			"steps": []
+		},
+		{
+			"id": "app-names-ignore-case",
+			"platform": "windows",
+			"app": "WHATSAPP.EXE",
+			"output": "ok{Enter}",
+			"steps": ["paste:ok\n"],
+			"typed": ["paced:ok", "break:shift_enter"]
+		}
+	]
+}

@@ -37,6 +37,8 @@
 --- Exit 0 = every assertion held. 1 = a failure. 2 = xkbcli is not installed.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local KeyboardLayout = require("layouts.adapters.keyboard_layout")
 
 -- Below this many typable characters the driver treats a keymap as a failed
@@ -316,8 +318,9 @@ end
 print("--- ergopti (v2.2.1 plus) ---")
 do
 	local here = debug.getinfo(1, "S").source:gsub("^@", ""):gsub("[^/]+$", "")
-	-- tests/hardware/layouts/ climbs five folders to static/.
-	local repo_linux = here .. "../../../../../ergopti/linux/v2_2_1/"
+	-- tests/hardware/layouts/ climbs three folders to the driver root.
+	local repo_linux = here .. "../../../" .. require("core.text.engine.repo_root").id_from_tree("ergopti.linux")
+		.. "/v2_2_1/"
 	-- A wrong climb must name the missing file, not surface as an XKB include error.
 	for _, name in ipairs({ "Ergopti_v2_2_1_plus.xkb", "xkb_types.txt" }) do
 		local source = io.open(repo_linux .. name, "rb")

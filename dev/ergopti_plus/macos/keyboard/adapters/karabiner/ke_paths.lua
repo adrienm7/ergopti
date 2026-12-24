@@ -71,11 +71,11 @@ M.NON_PRIVILEGED_AGENTS = SUPPORT_DIR
 M.RUNTIME_SHARED = "shared"
 M.RUNTIME_OWNED = "owned"
 
--- The owned runtime is compiled with its own folder name (app_dirs
--- owned_runtime), kept until the runtime is rebuilt; everything else Ergopti
--- writes lives in the one Ergopti root.
+-- The owned runtime is compiled with two folder names (app_dirs owned_runtime):
+-- its root-owned system tree is the application's own name, its per-user
+-- configuration home stays in the Ergopti data root.
 local OWNED_FOLDER = AppDirs.owned_runtime.macos_folder_name
-local OWNED_RUNTIME_DIR = "/Library/Application Support/" .. OWNED_FOLDER .. "/Runtime"
+local OWNED_RUNTIME_DIR = "/Library/Application Support/" .. AppDirs.owned_runtime.macos_system_folder_name .. "/Runtime"
 local OWNED_CONFIG_HOME = "~/Library/Application Support/" .. OWNED_FOLDER
 local OWNED_CONFIG_DIR = OWNED_CONFIG_HOME .. "/" .. AppDirs.owned_runtime.macos_user_config_folder
 local SUPPORT_HOME = "~/" .. AppDirs.macos.support_relative
@@ -89,9 +89,9 @@ local SUPPORT_HOME = "~/" .. AppDirs.macos.support_relative
 --- and never the user's ~/.config/karabiner.
 M.OWNED = {
 	RUNTIME_DIR = OWNED_RUNTIME_DIR,
-	CLI = OWNED_RUNTIME_DIR .. "/bin/ergoptiplus_remap_cli",
-	CORE_SERVICE = OWNED_RUNTIME_DIR .. "/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",
-	CONSOLE = OWNED_RUNTIME_DIR .. "/ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console",
+	CLI = OWNED_RUNTIME_DIR .. "/bin/ergoptia_remap_cli",
+	CORE_SERVICE = OWNED_RUNTIME_DIR .. "/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
+	CONSOLE = OWNED_RUNTIME_DIR .. "/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",
 	CORE_JOB_FILE = "/Library/LaunchDaemons/" .. Identifiers.service_labels.macos_core .. ".plist",
 	CORE_LABEL = Identifiers.service_labels.macos_core,
 	VIRTUAL_HID_LABEL = Identifiers.service_labels.macos_virtual_hid,
@@ -100,6 +100,10 @@ M.OWNED = {
 	-- The downloaded, verified runtime artifact, one folder per pinned version
 	-- (keyboard/adapters/runtime/artifact_fetch.lua). Never /Applications.
 	ARTIFACT_HOME = SUPPORT_HOME .. "/RemapRuntime",
+	-- The last confirmed install attempt and what became of it, so a launch that
+	-- still finds the runtime blocked explains it instead of looping
+	-- (ai/ui/owned_runtime_install.lua).
+	INSTALL_JOURNAL = SUPPORT_HOME .. "/RemapRuntime/install-attempt",
 	-- Written when Ergopti closed the user's own Karabiner, cleared once it was
 	-- given back (keyboard/adapters/runtime/activation.lua).
 	CLOSED_OTHER_MARKER = OWNED_CONFIG_DIR .. "/closed-other-karabiner",

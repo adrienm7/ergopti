@@ -8,6 +8,18 @@
 	},
 	"points": [
 		{
+			"id": "offline_update_check",
+			"title": "Offline update check is a calm notice",
+			"checks": [],
+			"not_testable": "Needs the network cut by hand on a real machine and the window read by a person; the classification, the page phases and the log levels are unit-tested (check_session_contract offline vectors, test_offline_update_check, test_update_auto_check offline-update-check, test_only_fallback offline-update-check)."
+		},
+		{
+			"id": "one_folder_name",
+			"title": "App-named folders: the old folders moved at the first start of 1.2.1",
+			"checks": [],
+			"not_testable": "The migration moves the person's own old folders, which a field run cannot recreate without touching the real profile: a person checks the folders listed in the handoff."
+		},
+		{
 			"id": "live_tray_tap_holds",
 			"title": "Tap-hold, gesture and Win slot tray commands without a reload",
 			"checks": [],
@@ -87,6 +99,12 @@
 			"title": "Keyboard hook stall alarm",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: the driver's process suspended in Process Explorer while typing; the guard is unit-tested with a simulated slow callback."
+		},
+		{
+			"id": "stall_memory_pressure",
+			"title": "No stall from the UIA worker or the metrics warm-up on a PC out of memory",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a day of typing with the memory above 90 % in use, which no step can reproduce; the spawn and warm-up gates are unit-tested with a simulated memory load."
 		},
 		{
 			"id": "browser_address_bar_stall",
@@ -739,7 +757,7 @@
 		},
 		{
 			"id": "exe_details",
-			"title": "Exe details of a CI-built Ergoptia.exe",
+			"title": "File details of a CI-built executable",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: a CI-built exe's Properties dialog read."
 		},
@@ -815,10 +833,148 @@
 			"not_testable": "Needs a person at the PC: Narrator and NVDA heard with the row ticked and unticked."
 		},
 		{
+			"id": "typography_while_typing",
+			"title": "Typography while typing in real applications",
+			"checks": [],
+			"not_testable": "A person types and reads the marks in real applications, and the log withholds typed text; the prefix watcher layer and the rules are unit-tested (test_typography_layer, test_typography)."
+		},
+		{
 			"id": "address_bar_retitle_keeps_word",
 			"title": "A title change keeps the word being typed",
 			"checks": [],
 			"not_testable": "A person types in a real browser address bar while it retitles; the focused-control rule is unit-tested (test_idle_click_reset)."
+		},
+		{
+			"id": "tray_menu_style",
+			"title": "Rounded, theme-following tray menus",
+			"checks": [],
+			"not_testable": "A person looks at the menu's corners, border and dark rows on Windows 11 and Windows 10; the DWM and uxtheme calls are unit-tested."
+		},
+		{
+			"id": "log_export_after_flush",
+			"title": "Log export right after a flush",
+			"checks": [],
+			"not_testable": "Needs a person to click the export as the tray menu closes after an ERROR line; the deferred read is unit-tested (LoggerReadAfterFlush)."
+		},
+		{
+			"id": "field_report_aggregate",
+			"title": "One aggregated field report",
+			"checks": [],
+			"not_testable": "The field run writes report.json itself; Explorer selecting it and the copied text are read by a person."
+		},
+		{
+			"id": "toast_names_ergoptia",
+			"title": "Notifications name the application",
+			"checks": [],
+			"not_testable": "The notification header and icon are drawn by Windows and read by a person; the AppUserModelID registration is unit-tested."
+		},
+		{
+			"id": "copilot_key",
+			"title": "Copilot key tap, hold and action",
+			"checks": [],
+			"not_testable": "Needs a physical Copilot key, whose firmware chord no field run step can press, and a person to see Start stay closed."
+		},
+		{
+			"id": "personal_shortcuts_submenu",
+			"title": "Personal shortcuts submenu and counts",
+			"checks": [],
+			"not_testable": "A person opens the Shortcuts menu and reads its rows and counts; the counts are unit-tested on the three drivers."
+		},
+		{
+			"id": "custom_layout_resave",
+			"title": "Re-save the Lab's custom layout for the emulation picker",
+			"checks": [],
+			"not_testable": "A person saves the layout again in the Lab and picks it in the emulation menu."
+		},
+		{
+			"id": "deferred_submenu_probe",
+			"title": "Probe lines of the slow AI and layout submenus",
+			"checks": [],
+			"not_testable": "Needs the maintainer's configuration and a person opening the submenus; the probe lines are read from the exported log."
+		},
+		{
+			"id": "game_keys_split_event",
+			"title": "Game keys, the split event seen by a probe window",
+			"checks": [],
+			"not_testable": "Needs a probe window with DirectInput8 and raw input on the PC; no field run step reads a game's input APIs."
+		},
+		{
+			"id": "game_keys_held",
+			"title": "Game keys held in a scan-code game",
+			"checks": [],
+			"not_testable": "Needs a real scan-code game and a person moving in it."
+		},
+		{
+			"id": "repeat_magic_emulation",
+			"title": "Repeat and magic keys of a real layout",
+			"checks": [],
+			"not_testable": "Needs a layout with a repeat and a magic key and a person typing; the AutoHotkey cases were written from source."
+		},
+		{
+			"id": "ai_off_variant_reload",
+			"title": "AI-off variant live reload timing",
+			"checks": [],
+			"not_testable": "A timing on the maintainer's loaded PC, compared by a person across reloads with the AI off and on."
+		},
+		{
+			"id": "reload_access_violation",
+			"title": "No access violation at reload",
+			"checks": [],
+			"not_testable": "An intermittent AutoHotkey crash seen once in seven reloads; only a day of real reloads can show it again."
+		},
+		{
+			"id": "release_quiet_pc",
+			"title": "Release gates on a quiet PC",
+			"checks": [],
+			"not_testable": "The full suites and live checks run by the maintainer before a release, not a field run step."
+		},
+		{
+			"id": "feed_only_update_install",
+			"title": "Feed-only update install with the real key",
+			"checks": [],
+			"not_testable": "Needs the provisioned public key and a real release on the feed."
+		},
+		{
+			"id": "real_scene_clips",
+			"title": "Re-record the film's Real scene clips",
+			"checks": [],
+			"not_testable": "A screen recording made with the installed driver, a maintainer task rather than a driver behaviour."
+		},
+		{
+			"id": "studio_speed_bounds",
+			"title": "Studio speed bounds measured on a quiet PC",
+			"checks": [],
+			"not_testable": "A measurement of the Studio tests on a quiet PC, not a driver behaviour."
+		},
+		{
+			"id": "layout_dll_signing",
+			"title": "Sign the generated layout DLLs",
+			"checks": [],
+			"not_testable": "Needs SignPath or the release PFX, an account action of the maintainer."
+		},
+		{
+			"id": "msvc_native_rebuild",
+			"title": "Rebuild the native binaries with MSVC",
+			"checks": [],
+			"not_testable": "A rebuild in the official MSVC environment by the maintainer, not a driver behaviour."
+		},
+		{
+			"id": "provider_flags_live_key",
+			"title": "Provider thinking flags with a live key",
+			"checks": [],
+			"not_testable": "Needs a live SambaNova and Chutes API key, which no field run holds."
+		},
+		{
+			"id": "plain_language_ja_zh",
+			"title": "Japanese and Chinese plain language read by a native speaker",
+			"checks": [],
+			"not_testable": "A native speaker's judgement of the Studio catalogue, not a driver behaviour."
+		},
+		{
+			"id": "optimot_download",
+			"title": "Optimot downloaded, then typed",
+			"checks": [],
+			"not_testable": "A person installs the layout from the layout manager and types its dead keys and locked modes; the greyed row and the download are unit-tested."
 		}
 	]
 }

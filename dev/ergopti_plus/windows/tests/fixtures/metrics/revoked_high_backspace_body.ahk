@@ -37,7 +37,7 @@ _KSX_Exercise() {
 	try {
 		_KID.Window.Show()
 		WinActivate("ahk_id " . _KID.Window.Hwnd)
-		_KSD_Require(WinWaitActive("ahk_id " . _KID.Window.Hwnd, , 2), "The child-owned receiver must become active.")
+		_KSD_Require(WinWaitActive("ahk_id " . _KID.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The child-owned receiver must become active.")
 		_KID.Edit.Focus()
 		_KID_Target()
 		_KSD_Require(!(DllCall("GetAsyncKeyState", "Int", 0x08, "Short") & 0x8000), "No pre-existing Backspace may be held.")
@@ -118,7 +118,7 @@ _KSX_Exercise() {
 			if _KSX.OwedUp
 				_KSX_SendBackspace(true)
 			StartedUp := A_TickCount
-			while (DllCall("GetAsyncKeyState", "Int", 0x08, "Short") & 0x8000) && TickElapsed64(StartedUp) < 1000
+			while (DllCall("GetAsyncKeyState", "Int", 0x08, "Short") & 0x8000) && TickElapsed64(StartedUp) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(5)
 			_KSD_Require(!(DllCall("GetAsyncKeyState", "Int", 0x08, "Short") & 0x8000), "The exact injected Backspace must be logically released before receiver retirement.")
 		} finally {

@@ -7,6 +7,8 @@
 --- the configuration folder is on a network volume (config-folder-network).
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local XDG_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 local helpers = require("tests.helpers")
 local VolumeLocality = require("core.fs.engine.volume_locality")
 
@@ -26,7 +28,7 @@ end
 
 helpers.describe("volume locality (config-folder-network)", function()
 	helpers.it("keeps a folder on the local APFS volume local", function()
-		helpers.assert_eq(VolumeLocality.classify("/Users/me/.config/ergopti/", volumes()), "local")
+		helpers.assert_eq(VolumeLocality.classify("/Users/me/.config/" .. XDG_FOLDER .. "/", volumes()), "local")
 		helpers.assert_eq(VolumeLocality.classify("/Volumes/USB/cfg", volumes()), "local")
 	end)
 

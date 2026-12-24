@@ -7,8 +7,8 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -16,7 +16,7 @@
 			"expected": {
 				"tag": "v1.2.3",
 				"version": "1.2.3",
-				"url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+				"url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 				"digest": "abababababababababababababababababababababababababababababababab",
 				"format": "zip"
 			},
@@ -28,8 +28,8 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.tar.xz",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz",
+						"name": "Ergoptia.app.tar.xz",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -37,7 +37,7 @@
 			"expected": {
 				"tag": "v1.2.3",
 				"version": "1.2.3",
-				"url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz",
+				"url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz",
 				"digest": "abababababababababababababababababababababababababababababababab",
 				"format": "tar.xz"
 			},
@@ -49,13 +49,13 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					},
 					{
-						"name": "ErgoptiPlus.app.tar.xz",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz",
+						"name": "Ergoptia.app.tar.xz",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -63,7 +63,7 @@
 			"expected": {
 				"tag": "v1.2.3",
 				"version": "1.2.3",
-				"url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz",
+				"url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz",
 				"digest": "abababababababababababababababababababababababababababababababab",
 				"format": "tar.xz"
 			},
@@ -75,13 +75,13 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.tar.xz",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz",
+						"name": "Ergoptia.app.tar.xz",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					},
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -89,7 +89,7 @@
 			"expected": {
 				"tag": "v1.2.3",
 				"version": "1.2.3",
-				"url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz",
+				"url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz",
 				"digest": "abababababababababababababababababababababababababababababababab",
 				"format": "tar.xz"
 			},
@@ -104,8 +104,8 @@
 						"name": "future-format.bin"
 					},
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -113,7 +113,7 @@
 			"expected": {
 				"tag": "v1.2.3",
 				"version": "1.2.3",
-				"url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+				"url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 				"digest": "abababababababababababababababababababababababababababababababab",
 				"format": "zip"
 			},
@@ -125,12 +125,12 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.tar.xz",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz"
+						"name": "Ergoptia.app.tar.xz",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz"
 					},
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -144,13 +144,13 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.tar.xz",
-						"browser_download_url": "https://foreign.example/ErgoptiPlus.app.tar.xz",
+						"name": "Ergoptia.app.tar.xz",
+						"browser_download_url": "https://foreign.example/Ergoptia.app.tar.xz",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					},
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -164,13 +164,13 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.tar.xz",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz",
+						"name": "Ergoptia.app.tar.xz",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz",
 						"digest": "md5:abababababababababababababababababababababababababababababababab"
 					},
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -184,13 +184,13 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.tar.xz",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz",
+						"name": "Ergoptia.app.tar.xz",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz",
 						"digest": "sha256:abcd"
 					},
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -204,18 +204,18 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.tar.xz",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz",
+						"name": "Ergoptia.app.tar.xz",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					},
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					},
 					{
-						"name": "ErgoptiPlus.app.tar.xz",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.tar.xz",
+						"name": "Ergoptia.app.tar.xz",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.tar.xz",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -229,13 +229,13 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					},
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]
@@ -262,8 +262,8 @@
 				"tag_name": "v1.2.3",
 				"assets": [
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip"
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip"
 					}
 				]
 			},
@@ -277,8 +277,8 @@
 				"assets": [
 					false,
 					{
-						"name": "ErgoptiPlus.app.zip",
-						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/ErgoptiPlus.app.zip",
+						"name": "Ergoptia.app.zip",
+						"browser_download_url": "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/Ergoptia.app.zip",
 						"digest": "sha256:abababababababababababababababababababababababababababababababab"
 					}
 				]

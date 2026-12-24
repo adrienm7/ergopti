@@ -101,7 +101,7 @@ end)
 helpers.describe("combo press: when it must not write", function()
 
 	helpers.it("writes nothing for a key name it cannot map", function()
-		local events, ok = press("ctrl+Insert")
+		local events, ok = press("ctrl+Pause")
 		helpers.assert_true(not ok, "an unmapped name must be refused")
 		helpers.assert_eq(#events, 0,
 			"and refused BEFORE anything is written: a chord half-emitted leaves the "
@@ -303,6 +303,15 @@ helpers.describe("combo press: foreign carrier modifiers retain their original s
 			end)
 		end
 	end
+	-- Under a held Shift, Ctrl+Insert reaches a terminal as Ctrl+Shift+Insert, which
+	-- copies nothing; under a held Super it is no chord of it at all (terminal-chord-alone).
+	helpers.it("a terminal's copy arrives alone under a held Shift and Super", function()
+		with_owners(nil, function(s, combo)
+			s.queue("a", 42, 1, 1); s.queue("a", 125, 1, 1); s.pump(); local count = #s.rows
+			helpers.assert_true(combo.press(require("_generated.terminal_chords").unnamed))
+			helpers.assert_eq(wire_after(s, count), "42:0 125:0 29:1 110:1 110:0 29:0 125:1 42:1")
+		end)
+	end)
 	helpers.it("does not borrow AltGr as the requested ordinary Alt family", function()
 		with_owners(nil, function(s, combo)
 			s.queue("a", 100, 1, 1); s.pump(); local count = #s.rows

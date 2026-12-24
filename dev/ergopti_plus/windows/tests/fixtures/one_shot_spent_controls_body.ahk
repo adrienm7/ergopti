@@ -9,7 +9,7 @@ if !(A_Args[2] == "enter" || A_Args[2] == "tab" || A_Args[2] == "escape" || A_Ar
 global _SharedDir := A_Args[3], _TapHoldOneShotCache := 0, _TH_SyntheticEpoch := 0
 global ScriptInformation := Map("MagicKey", Chr(0x2605)), OneShotShiftEnabled := false
 global ONE_SHOT_SHIFT_TIMEOUT_SEC := 2, _SendHook := 0, TEXT_SENDER_SEND_LEVEL := 0
-global _EMIT_SUPPRESSING_HOOKS := [], _AHK_SendInput := SendInput
+global _EMIT_SUPPRESSING_HOOKS := [], _AHK_SendBatch := SendInput
 global _OSPC := {Mode: A_Args[2], Window: 0, A: 0, B: 0, Hook: 0, ReadyAt: 0, Attempts: 0,
 	ControlSent: 0, FollowingSent: 0, PendingAfterControl: -1, NativeKeys: [], FocusSteps: [], Escapes: 0,
 	Subclass: 0, Outputs: [], Rings: [], Logs: [], Failure: 0, Armed: false}
@@ -126,7 +126,7 @@ _OSPC_Main() {
 	try {
 		_OSPC.Window.Show()
 		WinActivate("ahk_id " . _OSPC.Window.Hwnd)
-		_OSPC_Require(WinWaitActive("ahk_id " . _OSPC.Window.Hwnd, , 2), "The owned receiver window must become active before original control injection.")
+		_OSPC_Require(WinWaitActive("ahk_id " . _OSPC.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The owned receiver window must become active before original control injection.")
 		_OSPC.A.Focus()
 		DllCall("SendMessageW", "Ptr", _OSPC.A.Hwnd, "UInt", 0xB1, "Ptr", -1, "Ptr", -1)
 		_OSPC_Target()
@@ -146,7 +146,7 @@ _OSPC_Main() {
 		if _OSPC.Mode != "escape-native"
 			OneShotShift()
 		Started := A_TickCount
-		while !_OSPC.FollowingSent && !IsObject(_OSPC.Failure) && A_TickCount - Started < 1500
+		while !_OSPC.FollowingSent && !IsObject(_OSPC.Failure) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		Sleep(50)
 		if IsObject(_OSPC.Failure)

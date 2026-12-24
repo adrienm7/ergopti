@@ -23,28 +23,13 @@
 
 
 
-; ======================================
-; ======================================
-; ======= 1/ Source scan helpers =======
-; ======================================
-; ======================================
-
-_SHT_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-
 ; ==================================================
 ; ==================================================
-; ======= 2/ IsObject / HasOwnProp assertion =======
+; ======= 1/ IsObject / HasOwnProp assertion =======
 ; ==================================================
 ; ==================================================
 
 _SHT_AssertHandleTypeCheck() {
-	Src := _SHT_ReadSource("ollama.ahk")
 	Body := _DriverFuncBody("_LLM_Ollama_RemoveStreamHandle")
 	Assert(Body != "", "_LLM_Ollama_RemoveStreamHandle declaration must exist in api_ollama.ahk")
 
@@ -69,12 +54,11 @@ Test("api_ollama: _LLM_Ollama_RemoveStreamHandle uses IsObject/HasOwnProp, not '
 
 ; ==============================================================
 ; ==============================================================
-; ======= 3/ Object-reference filtering assertion ==============
+; ======= 2/ Object-reference filtering assertion ==============
 ; ==============================================================
 ; ==============================================================
 
 _SHT_AssertObjectReferenceComparison() {
-	Src := _SHT_ReadSource("ollama.ahk")
 	Body := _DriverFuncBody("_LLM_Ollama_RemoveStreamHandle")
 	Assert(Body != "", "_LLM_Ollama_RemoveStreamHandle declaration must exist in api_ollama.ahk")
 

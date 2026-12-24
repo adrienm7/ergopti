@@ -626,14 +626,14 @@ end)
 -- ===========================================
 -- ===========================================
 
-helpers.describe("keystats idle persistence uses the timing registry", function()
-	helpers.it("flushes a typing run only after the configured auto-flush threshold", function()
+helpers.describe("keystats idle persistence uses the shared row rule", function()
+	helpers.it("flushes a typing row once idle for the shared cut (ledger-row-format)", function()
+		local cut = require("metrics.engine.journal.row_format").IDLE_CUT_MS
 		with_fixture({
-			now_ms = 1000,
+			now_ms = 800 + cut - 1,
 			timings = {
-				micro_idle_timeout_ms = 100,
-				auto_flush_idle_ms = 200,
-				session_timeout_ms = 500,
+				micro_idle_timeout_ms = cut * 6,
+				session_timeout_ms = cut * 60,
 				system_load_poll_ms = 100000,
 			},
 		}, function(watchers, fixture, state)
@@ -643,12 +643,12 @@ helpers.describe("keystats idle persistence uses the timing registry", function(
 
 			watchers.check_idle()
 			helpers.assert_eq(fixture.flush_calls, 0,
-				"the exact threshold must retain the active typing run")
+				"a row idle for less than the cut stays open")
 
-			fixture.now_ms = 1001
+			fixture.now_ms = 800 + cut
 			watchers.check_idle()
 			helpers.assert_eq(fixture.flush_calls, 1,
-				"the registry value must drive the live auto-flush boundary")
+				"the shared cut drives the live idle flush")
 			helpers.assert_eq(state.session_last_active, 800,
 				"auto-flush must not falsely terminate the active session")
 		end)
@@ -729,69 +729,7 @@ end)
 
 -- =============================================================
 -- =============================================================
--- ======= 3/ User Metrics Pause (HS-004 / MM-001) =============
--- =============================================================
--- =============================================================
-
-helpers.describe("keystats sensors stay silent during the user's metrics pause (HS-004)", function()
-	helpers.it("records no space change while collection is suspended", function()
-		with_fixture({}, function(watchers, fixture, state)
-			helpers.assert_eq(watchers.init_hardware_watchers(), true)
-			local spaces = fixture.watchers.spaces
-			state.collection_suspended = true
-			spaces.callback(7)
-			helpers.assert_eq(#fixture.system_events, 0,
-				"a paused collection must not log identifying space changes")
-			state.collection_suspended = false
-			spaces.callback(8)
-			helpers.assert_eq(#fixture.system_events, 1)
-			helpers.assert_eq(fixture.system_events[1].kind, "space_change")
-		end)
-	end)
-
-	helpers.it("never credits pointer travel made during the pause after resume", function()
-		with_fixture({}, function(watchers, fixture, state)
-			helpers.assert_eq(watchers.init_hardware_watchers(), true)
-			fixture.mouse_position = { x = 0, y = 0 }
-			watchers.perform_maintenance()
-			state.collection_suspended = true
-			fixture.mouse_position = { x = 600, y = 800 }
-			watchers.perform_maintenance()
-			helpers.assert_eq(state.mouse_distance_px, 0)
-			state.collection_suspended = false
-			watchers.perform_maintenance()
-			helpers.assert_eq(state.mouse_distance_px, 0,
-				"the first sample after resume reseeds instead of crediting paused travel")
-			fixture.mouse_position = { x = 603, y = 804 }
-			watchers.perform_maintenance()
-			helpers.assert_eq(state.mouse_distance_px, 5)
-		end)
-	end)
-
-	helpers.it("opens no passive interval that spans the pause", function()
-		with_fixture({}, function(watchers, fixture, state)
-			helpers.assert_eq(watchers.init_hardware_watchers(), true)
-			state.collection_suspended = true
-			fixture.now_ms = 1000
-			watchers.caffeinate_cb(hs.caffeinate.watcher.screensDidLock)
-			state.collection_suspended = false
-			fixture.now_ms = 9000
-			watchers.caffeinate_cb(hs.caffeinate.watcher.screensDidUnlock)
-			helpers.assert_eq(#fixture.passive_periods, 0)
-			helpers.assert_eq(#fixture.system_events, 1,
-				"only the post-pause unlock edge is recorded")
-		end)
-	end)
-end)
-
-
-
-
-
-
--- =============================================================
--- =============================================================
--- ======= 4/ Nested Passive Intervals (HS-007 / MM-004) =======
+-- ======= 5/ Nested Passive Intervals (HS-007 / MM-004) =======
 -- =============================================================
 -- =============================================================
 

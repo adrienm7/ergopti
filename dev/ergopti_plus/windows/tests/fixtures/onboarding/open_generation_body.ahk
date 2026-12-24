@@ -110,7 +110,7 @@ _OWOC_ShowCloseProbe(State, WParam, LParam, Msg, Hwnd) {
 		Before := _OnbWeb_SessionEpoch
 		DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Ptr")
 		Started := A_TickCount
-		while _OnbWeb_SessionEpoch == Before && TickElapsed(Started) < 500
+		while _OnbWeb_SessionEpoch == Before && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(1)
 		State.CloseEntered := _OnbWeb_SessionEpoch != Before
 	} catch Any as Failure {

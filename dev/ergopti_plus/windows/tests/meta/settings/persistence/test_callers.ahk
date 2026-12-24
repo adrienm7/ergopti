@@ -255,7 +255,13 @@ _CPC_EveryDirectTomlWriterConsumesItsBoolean() {
 	; 59: the AI-off variant's switch (AiOffVariant_CommitAndReload) returns
 	; false and neither clears the variant nor reloads when the commit refuses;
 	; driven for real by the startup smoke's ai-and-agent-off fixture.
-	AssertEqual(55, Calls,
+	; 60: the Quit question's switch (QuitConfirmation_SetEnabled) returns false
+	; and neither publishes nor redraws the menu on a refusal; driven for real by
+	; test_quit_confirmation.ahk.
+	; 61: the shortcut sequence editor (_SequenceEditorWrite) returns false and
+	; reloads nothing when the commit refuses, driven for real by
+	; test_sequences_editor.ahk.
+	AssertEqual(57, Calls,
 		"the production TOML writer/transaction-gateway inventory changed; audit every added or removed caller before updating the expected census")
 }
 Test("AHK-15-persistence: every TOML writer and transaction gateway consumes its boolean",

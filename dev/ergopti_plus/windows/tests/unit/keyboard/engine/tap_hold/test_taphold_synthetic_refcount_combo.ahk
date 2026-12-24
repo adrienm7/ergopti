@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/keyboard/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/keyboard/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — synthetic-modifier refcount survives combination holds
@@ -22,7 +22,7 @@
 ;
 ; SCOPE: behavioural. TapHoldSyntheticKeyDown/Up live in the tap-hold constants
 ; module, which the headless runner includes; the send primitive is swapped for
-; a recorder (the _AHK_SendInput injection point test_stubs.ahk already owns) so
+; a recorder (the _AHK_SendBatch injection point test_stubs.ahk already owns) so
 ; the real emitted key events are asserted rather than the internal map.
 ; ==============================================================================
 
@@ -41,7 +41,7 @@
 global _TSRC_Sent := []   ; Every payload handed to the send primitive, in order
 global _TSRC_FatalCapsLedSyncCount := 0
 
-; Stands in for _AHK_SendInput so "{LCtrl Down}" / "{LCtrl Up}" can be counted.
+; Stands in for _AHK_SendBatch so "{LCtrl Down}" / "{LCtrl Up}" can be counted.
 _TSRC_Record(Keys) {
 	global _TSRC_Sent
 	_TSRC_Sent.Push(Keys)
@@ -49,20 +49,20 @@ _TSRC_Record(Keys) {
 }
 
 _TSRC_Begin() {
-	global _AHK_SendInput, _TSRC_Sent
+	global _AHK_SendBatch, _TSRC_Sent
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys
 	_TSRC_Sent := []
 	_TH_SyntheticHeldKeys := Map()
 	_TH_SyntheticReleasePendingKeys := Map()
-	_AHK_SendInput := _TSRC_Record
+	_AHK_SendBatch := _TSRC_Record
 }
 
 ; Restores the suite-wide no-op installed by InstallSendNoOps and leaves no
 ; synthetic key logically held for the next test.
 _TSRC_End() {
-	global _AHK_SendInput
+	global _AHK_SendBatch
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys
-	_AHK_SendInput := (Keys) => 0
+	_AHK_SendBatch := (Keys) => 0
 	_TH_SyntheticHeldKeys := Map()
 	_TH_SyntheticReleasePendingKeys := Map()
 }
@@ -240,11 +240,11 @@ _TSRC_UntrackedReleaseStillBalancesEveryKeyOfACombo() {
 ; scalar sends. A failure on LShift therefore returned true, skipped the
 ; sender's Array rollback, and left two fictional owners over one OS Down.
 _TSRC_FailedComboDownRollsBackBeforePublishing() {
-	global _AHK_SendInput, _TSRC_Sent
+	global _AHK_SendBatch, _TSRC_Sent
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys
 	_TSRC_Begin()
 	try {
-		_AHK_SendInput := _TSRC_FailSecondDown
+		_AHK_SendBatch := _TSRC_FailSecondDown
 		Ok := TapHoldSyntheticKeyDown(["LCtrl", "LShift"])
 
 		AssertEqual(false, Ok,
@@ -274,11 +274,11 @@ _TSRC_FailedComboDownRollsBackBeforePublishing() {
 ; the tap-hold owner must retain it for lifecycle cleanup without publishing a
 ; fictional active refcount.
 _TSRC_FailedComboRollbackRemainsReleasePending() {
-	global _AHK_SendInput, _TSRC_Sent
+	global _AHK_SendBatch, _TSRC_Sent
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys
 	_TSRC_Begin()
 	try {
-		_AHK_SendInput := _TSRC_FailSecondDownAndRollback
+		_AHK_SendBatch := _TSRC_FailSecondDownAndRollback
 		Ok := TapHoldSyntheticKeyDown(["LCtrl", "LShift"])
 
 		AssertEqual(false, Ok,
@@ -296,7 +296,7 @@ _TSRC_FailedComboRollbackRemainsReleasePending() {
 		AssertTrue(!_TH_SyntheticReleasePendingKeys.Has("LShift"),
 			"the uncertain failed Down's acknowledged Up has already retired its release debt")
 
-		_AHK_SendInput := _TSRC_Record
+		_AHK_SendBatch := _TSRC_Record
 		AssertEqual(true, TapHoldReleaseSyntheticKeys(),
 			"a later lifecycle cleanup must retry and prove the retained rollback Up")
 		AssertEqual(4 + TAPHOLD_SYNTHETIC_RELEASE_MAX_ATTEMPTS, _TSRC_Sent.Length,
@@ -316,14 +316,14 @@ _TSRC_FailedComboRollbackRemainsReleasePending() {
 ; needed release. Exhaust the bounded retry twice, then prove a later cleanup
 ; retains and drains the same pending owner.
 _TSRC_FailedFinalUpStaysPendingUntilCleanupProvesRelease() {
-	global _AHK_SendInput
+	global _AHK_SendBatch
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys
 	global TAPHOLD_SYNTHETIC_RELEASE_MAX_ATTEMPTS
 	_TSRC_Begin()
 	try {
 		AssertEqual(true, TapHoldSyntheticKeyDown("LCtrl"),
 			"the fixture must first prove the synthetic Down")
-		_AHK_SendInput := _TSRC_FailEveryUp
+		_AHK_SendBatch := _TSRC_FailEveryUp
 
 		Ok := TapHoldSyntheticKeyUp("LCtrl")
 		AssertEqual(false, Ok,
@@ -345,7 +345,7 @@ _TSRC_FailedFinalUpStaysPendingUntilCleanupProvesRelease() {
 		AssertTrue(_TH_SyntheticReleasePendingKeys.Has("LCtrl"),
 			"failed lifecycle retries must retain ownership for the next cleanup")
 
-		_AHK_SendInput := _TSRC_Record
+		_AHK_SendBatch := _TSRC_Record
 		AssertEqual(true, TapHoldReleaseSyntheticKeys(),
 			"a later lifecycle retry must drain the retained owner once Up succeeds")
 		AssertEqual(TAPHOLD_SYNTHETIC_RELEASE_MAX_ATTEMPTS * 2 + 1,
@@ -363,14 +363,14 @@ _TSRC_FailedFinalUpStaysPendingUntilCleanupProvesRelease() {
 ; release must retain every failed Up independently; stopping after the first
 ; failure would recreate the original partial-combo leak for the later keys.
 _TSRC_FailedComboUpRetainsEveryKey() {
-	global _AHK_SendInput
+	global _AHK_SendBatch
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys
 	global TAPHOLD_SYNTHETIC_RELEASE_MAX_ATTEMPTS
 	_TSRC_Begin()
 	try {
 		AssertEqual(true, TapHoldSyntheticKeyDown(["LCtrl", "LShift"]),
 			"the fixture must prove both synthetic Downs before failing release")
-		_AHK_SendInput := _TSRC_FailEveryUp
+		_AHK_SendBatch := _TSRC_FailEveryUp
 
 		AssertEqual(false, TapHoldSyntheticKeyUp(["LCtrl", "LShift"]),
 			"a combination release must report failure when either Up is unproven")
@@ -384,7 +384,7 @@ _TSRC_FailedComboUpRetainsEveryKey() {
 				"each key's immediate retry loop must have the same named bound: " . Name)
 		}
 
-		_AHK_SendInput := _TSRC_Record
+		_AHK_SendBatch := _TSRC_Record
 		AssertEqual(true, TapHoldReleaseSyntheticKeys(),
 			"later lifecycle cleanup must drain every retained combination key")
 		for _, Name in ["LCtrl", "LShift"]

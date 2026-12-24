@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/run_native_path_literal_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/core/run_native_path_literal_receipts.py
 #
 # Copy the real loader into actual sibling/child filesystem layouts. Native Lua
 # source localization, working directories, file reads and updater default probes

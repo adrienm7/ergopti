@@ -27,6 +27,22 @@
 			"min_height": 320,
 			"vhost": "ergopti.configcleanup"
 		},
+		"hotstring_palette": {
+			"title_key": "hotstring_palette.title",
+			"width": 600,
+			"height": 480,
+			"min_width": 400,
+			"min_height": 320,
+			"vhost": "ergopti.hotstringpalette"
+		},
+		"shortcut_sequences_editor": {
+			"title_key": "menu.shortcuts.sequences",
+			"width": 720,
+			"height": 720,
+			"min_width": 420,
+			"min_height": 360,
+			"vhost": "ergopti.shortcutsequences"
+		},
 		"action_picker": {
 			"title_key": "dialog.action_picker.label",
 			"width": 460,
@@ -152,6 +168,22 @@
 			"min_height": 620,
 			"maximized": true,
 			"vhost": "ergopti.layouteditor"
+		},
+		"ergotype": {
+			"title_key": "typing_trainer.title",
+			"width": 1100,
+			"height": 860,
+			"min_width": 720,
+			"min_height": 560,
+			"vhost": "ergopti.typingtrainer"
+		},
+		"keyboard_map": {
+			"title_key": "keyboard_map.window_title",
+			"width": 1280,
+			"height": 860,
+			"min_width": 640,
+			"min_height": 560,
+			"vhost": "ergopti.keyboardmap"
 		},
 		"layout_manager": {
 			"title_key": "layout_manager.window_title",

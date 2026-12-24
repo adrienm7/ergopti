@@ -10,12 +10,15 @@
 
 local M = {}
 
+local Identifiers = require("core.text.engine.identifiers")
+
 local MANAGED_KEYS = {
 	"ERGOPTI_KEYBOARD_GEOMETRY_V1",
 	"ERGOPTI_LAUNCHER_PID",
 	"ERGOPTI_LAUNCHER_BUNDLE_ID",
 	"ERGOPTI_LOG_PORT",
 	"ERGOPTI_LOG_TOKEN",
+	Identifiers.macos_host.update_consent_token_env,
 }
 
 local MANAGED_KEY_SET = {}

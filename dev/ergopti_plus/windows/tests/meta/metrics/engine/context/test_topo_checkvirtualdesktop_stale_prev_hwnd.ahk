@@ -60,7 +60,6 @@ Test("topo: KL_Topo_IsLikelyDesktopSwitch pure helper exists (topo-checkvirtuald
 ; The caller must capture incoming_last_seen BEFORE overwriting seen_hwnds, and
 ; pass both the outgoing prev_hwnd and that captured value into the check.
 _TCSP_PreCaptureBeforeWrite() {
-	Src := _TCSP_ReadSource("window_topology.ahk")
 	Seg := _DriverFuncBody("KL_Topo_Tick")
 	Assert(Seg != "", "KL_Topo_Tick() declaration must exist")
 	CapIdx := InStr(Seg, "incoming_last_seen := KLTopo.seen_hwnds.Has(hwnd)")

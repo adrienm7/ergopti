@@ -81,6 +81,21 @@
 #       Moves a present scalar into its own [section.key] table as to_key (a
 #       bare `date = true` becomes [section.date] enabled = true). A table, an
 #       array or an absent key is left as is, so a replay changes nothing.
+#   { op = "rebuild_map", section, key, member_fields? }
+#       Rebuilds the map [section] key that a writer split into nested tables:
+#       an application identifier written bare (com.apple.Safari = ["en"]) is
+#       a dotted key, read back as tables. Every key at or below
+#       [section.key] becomes one map key, its path below [section.key]
+#       joined by dots, and the whole map one inline value of [section] key.
+#       Only a map with a table below it is rebuilt; a member that is not a
+#       scalar or an array of scalars, a key that is not bare or a record the
+#       text cannot address leaves the whole map as it is (the driver's
+#       outdated-entry warning still names it), so a replay changes nothing.
+#       With member_fields (distinct bare keys), each member is a table of
+#       those fields instead: every section below [section.key] is one member,
+#       its whole path below the map its identifier and its keys its fields; a
+#       key outside the fields, a value that is not a scalar or a key right
+#       under [section.key] leaves the whole map as it is.
 #   { op = "delete", section, key? }
 #       Deletes one key, or without ``key`` a section and every section
 #       below it.
@@ -91,6 +106,14 @@
 #   { op = "set_if_absent", section, key, value }
 #       Writes a value only where the key is absent (freezes an old default
 #       before the default changes).
+#   { op = "set_if_absent_when", section, key, value, when = [{ file?, section, key, value | absent = true }, ...] }
+#       Writes a scalar only where the key is absent (the copy_if_absent rule)
+#       and every condition holds: the named key holds exactly that scalar
+#       (same type), or is absent. A condition reads config.toml, or with
+#       ``file`` a companion file named bare, which stays unchanged. An absent
+#       or malformed companion holds nothing, the neutral state its driver
+#       starts from then; one that cannot be read refuses the migration.
+#       Several ops on one key are its alternatives: the first that holds wins.
 #   { op = "import_companion", file, section, to_section, key? }
 #       Copies into config.toml what the driver kept in another file of its
 #       configuration folder, named bare (``file``: tap_hold.toml): the value
@@ -124,7 +147,7 @@
 # tools/test/test-config-migrations.cjs.
 
 [registry]
-current_version = 28
+current_version = 31
 unstamped_version = 2
 oldest_version = 20
 
@@ -454,4 +477,71 @@ ops = [
 	{ op = "delete", section = "shortcuts.a_grave", key = "enabled" },
 	{ op = "delete_when", section = "shortcuts.star", key = "letter", when_key = "enabled", when_value = false },
 	{ op = "delete", section = "shortcuts.star", key = "enabled" },
+]
+
+[steps.v28_to_v29]
+from = 28
+to = 29
+drivers = ["hs"]
+reason = "The macOS preferences save of 1.1.3 to 1.1.5 wrote each application of an application-keyed map as its own row, the bundle identifier bare: com.apple.Safari = [\"en\"] read back as nested tables, so the driver reported the map as outdated and asked to choose every application's languages again. The map is rebuilt from the table path."
+# Windows always quoted these keys and Linux wrote each map as one value, so
+# only macOS files carry the nested shape. game_chat_vision maps an
+# application to a table, which a nested path cannot tell from the
+# identifier's own segments: v29_to_v30 rebuilds it from its fields.
+ops = [
+	{ op = "rebuild_map", section = "hotstrings", key = "typed_languages_apps" },
+	{ op = "rebuild_map", section = "layout", key = "game_keys_apps" },
+	{ op = "rebuild_map", section = "layout", key = "game_chat_keys" },
+]
+
+[steps.v29_to_v30]
+from = 29
+to = 30
+drivers = ["hs"]
+reason = "The macOS preferences save of 1.1.3 to 1.1.5 wrote each game of layout.game_chat_vision as its own table, the bundle identifier bare: [layout.game_chat_vision.com.mojang.minecraft] read back as nested tables, so the driver reported the map as outdated and the chat references were lost. Each table below the map is one game, its fields those of a chat reference."
+# v28_to_v29 left this map out: its members are tables, which a nested path
+# cannot tell from the identifier's segments without knowing the reference's
+# fields (_shared/layouts/engine/emulation/game_chat_vision.lua valid_ref).
+ops = [
+	{ op = "rebuild_map", section = "layout", key = "game_chat_vision", member_fields = ["image", "x", "y", "width", "height", "threshold", "detector"] },
+]
+
+[steps.v30_to_v31]
+from = 30
+to = 31
+drivers = ["hs"]
+reason = "macOS started CapsWord on Caps Lock under any key holding the navigation layer or AltGr, whatever that key's pair with Caps Lock said. The pair's own setting decides now, so a pair that starts CapsWord today and has no value of its own is given that value once: nobody loses the shortcut, and « none », chosen later, stays."
+# Two ops per key, one for each hold; right Option, which is AltGr by itself,
+# also without a tap-hold of its own or with the Tap-Holds off. A fresh
+# installation has no older file and runs no step.
+ops = [
+	{ op = "set_if_absent_when", section = "mod_combos.config.escape_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.escape", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.escape_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.escape_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.escape_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.escape", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.escape_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.escape_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.tab_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.tab", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.tab_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.tab_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.tab_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.tab", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.tab_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.tab_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.left_shift_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.left_shift", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.left_shift_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.left_shift_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.left_shift_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.left_shift", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.left_shift_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.left_shift_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.fn_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.fn", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.fn_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.fn_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.fn_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.fn", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.fn_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.fn_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.left_ctrl_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.left_ctrl", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.left_ctrl_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.left_ctrl_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.left_ctrl_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.left_ctrl", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.left_ctrl_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.left_ctrl_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.left_option_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.left_option", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.left_option_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.left_option_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.left_option_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.left_option", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.left_option_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.left_option_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.left_command_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.left_command", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.left_command_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.left_command_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.left_command_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.left_command", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.left_command_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.left_command_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.space_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.space", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.space_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.space_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.space_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.space", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.space_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.space_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.right_command_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_command", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.right_command_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_command_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.right_command_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_command", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.right_command_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_command_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.right_option_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_option", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.right_option_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.right_option_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_option", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.right_option_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.right_shift_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_shift", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.right_shift_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_shift_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.right_shift_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_shift", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.right_shift_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_shift_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.enter_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.enter", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.enter_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.enter_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.enter_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.enter", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.enter_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.enter_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.backspace_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.backspace", key = "hold_layer", value = "nav" }, { section = "mod_combos.config.backspace_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.backspace_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.backspace_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.backspace", key = "hold_modifier", value = "alt_gr" }, { section = "mod_combos.config.backspace_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.backspace_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.right_option_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.right_option_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = false }, { section = "mod_combos.config.right_option_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "mod_combos.config.right_option_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_option", key = "tap_action", absent = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_option", key = "hold_modifier", absent = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_option", key = "hold_layer", absent = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_option", key = "hold_action", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "hold", absent = true }] },
 ]

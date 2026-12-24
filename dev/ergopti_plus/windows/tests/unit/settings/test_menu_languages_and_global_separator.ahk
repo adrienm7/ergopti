@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/settings/test_menu_languages_and_global_separator.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/settings/test_menu_languages_and_global_separator.ahk
 
 ; ============================================================================
 ; MODULE: Hotstring Language Header And Global Actions Separator Tests
@@ -49,8 +49,6 @@ _MLG_LanguageRowCarriesItsFlag() {
 			"the French flag icon must be the one the language selector draws, got " . Path)
 		AssertTrue(FileExist(Path) != "", "the French flag icon must ship at " . Path)
 		AssertEqual("", I18nFlagIconPath("xx"), "a locale without a flag icon draws none")
-		Body := _DriverFuncBody("_HS_LanguageRows")
-		AssertTrue(Body != "", "_HS_LanguageRows must be found")
 		; Empty category menus avoid borrowing native category/count ownership;
 		; the real language switch and declared parent still render for every pack.
 		Packs := HotstringsLanguageCategories()
@@ -63,13 +61,13 @@ _MLG_LanguageRowCarriesItsFlag() {
 			AssertTrue(Row is Map, "each declared language parent must be a row")
 			AssertEqual(HotstringsLanguageName(Pack["locale"]) . " (" . FmtCount(0) . ")",
 				Row.Get("label", ""), "the parent must belong to the corresponding locale")
-			ExpectedIcon := I18nFlagIconPath(Pack["locale"])
-			AssertTrue(ExpectedIcon != "" && FileExist(ExpectedIcon) != "",
+			FlagPath := I18nFlagIconPath(Pack["locale"])
+			AssertTrue(FlagPath != "" && FileExist(FlagPath) != "",
 				"each declared language pack must ship its locale's flag icon")
 			AssertTrue(Row.Has("icon") && Type(Row["icon"]) == "String",
 				"each language pack row must carry its locale's flag icon")
-			AssertEqual(ExpectedIcon, Row["icon"],
-				"the real language row must carry its own locale's flag icon")
+			AssertEqual(I18nFlagMenuIcon(Pack["locale"]), Row["icon"],
+				"the real language row must carry its own locale's loaded flag")
 		}
 	} finally {
 		SubMenus := IsSet(SavedMenus) ? SavedMenus : unset
@@ -80,10 +78,128 @@ _MLG_LanguageRowCarriesItsFlag() {
 Test("menu layout: each hotstring language row carries its locale's flag (menu-languages-flag)",
 	_MLG_LanguageRowCarriesItsFlag)
 
+; A language's category is checked by the family rule of the neutral ones: its
+; gate open with every section off reads « (0) » unchecked, never checked by its
+; gate alone, as the English pack did after a restore (hotstrings-restore-ticks).
+_MLG_LanguageCategoryFollowsTheFamilyRule() {
+	global SubMenus, _FmtCountCache, _I18nFlagExistsCache, _V1CatToV2CatMap, Features, CategoryEnabled
+	SavedMenus := IsSet(SubMenus) ? SubMenus : unset
+	SavedCounts := IsSet(_FmtCountCache) ? _FmtCountCache : unset
+	SavedFlags := IsSet(_I18nFlagExistsCache) ? _I18nFlagExistsCache : unset
+	SavedMap := IsSet(_V1CatToV2CatMap) ? _V1CatToV2CatMap : unset
+	SavedRoot := Features.Has("hotstrings") ? Features["hotstrings"] : unset
+	SavedGates := CategoryEnabled.Clone()
+	Category := HotstringsLanguageCategories()[1]["categories"][1]
+	try {
+		SubMenus := Map(Category["v1"], Menu()), _FmtCountCache := Map(), _I18nFlagExistsCache := Map()
+		_V1CatToV2CatMap := Map(Category["v1"], Category["v2"])
+		Features["hotstrings"] := Map(Category["v2"], Map("first", Map("enabled", false)))
+		CategoryEnabled["Hotstrings"] := true, CategoryEnabled[Category["v1"]] := true
+		Wanted := GetCategoryTitle(Category["v1"]) . " (" . FmtCount(0) . ")"
+		Found := _MLG_FindRow(_HS_LanguageRows(), Wanted)
+		AssertTrue(Found is Map, "the language draws its category row " . Wanted)
+		AssertEqual(false, Found["checked"], "an open category with no active hotstring is unchecked")
+	} finally {
+		SubMenus := IsSet(SavedMenus) ? SavedMenus : unset
+		_FmtCountCache := IsSet(SavedCounts) ? SavedCounts : unset
+		_I18nFlagExistsCache := IsSet(SavedFlags) ? SavedFlags : unset
+		_V1CatToV2CatMap := IsSet(SavedMap) ? SavedMap : unset
+		if IsSet(SavedRoot)
+			Features["hotstrings"] := SavedRoot
+		else
+			Features.Delete("hotstrings")
+		CategoryEnabled := SavedGates
+	}
+}
+Test("menu layout: a language category is checked by the family rule (hotstrings-restore-ticks)",
+	_MLG_LanguageCategoryFollowsTheFamilyRule)
+
+; The first row labelled ``Label`` in a provider's nested row data, or 0.
+_MLG_FindRow(Rows, Label) {
+	for Row in Rows {
+		if !(Row is Map)
+			continue
+		if Row.Get("label", "") == Label
+			return Row
+		for _, Value in Row {
+			if Value is Array {
+				Found := _MLG_FindRow(Value, Label)
+				if Found is Map
+					return Found
+			}
+		}
+	}
+	return 0
+}
+
+; (menu-flag-loaded-once) A flag row carried the bitmap's path, so every row of
+; every build had the file opened, decoded and scaled again: the twenty rows of
+; the language selector made a slow leaf (« Slow Menu.populate_leaf … list=
+; locales; rows=20 », maintainer's log 2026-12-21). The flag is loaded once per
+; session and every row reuses the handle.
+; The sink keeps the flag's own line only: the first line a test logs also
+; closes the logger's open streak, so an ERROR an earlier test repeated writes
+; its « identical lines suppressed » summary, at ERROR, during this one.
+; The logger would drop a second identical line, so the loads are what prove
+; that a flag which could not be read is not read again.
+_MLG_FlagIsLoadedOnce() {
+	Cache := I18nFlagMenuIconCache()
+	Saved := Cache.Clone()
+	Lines := []
+	LoggerSetTestSink((Line) => InStr(Line, "[ERROR] [i18n] The flag of locale") ? Lines.Push(Line) : 0)
+	try {
+		Cache.Clear()
+		Loads := []
+		CountingLoad(Path, Options) {
+			Loads.Push(Path)
+			return _I18nLoadFlagBitmap(Path, Options)
+		}
+		Icon := I18nFlagMenuIcon("fr", CountingLoad)
+		; A handle is a signed integer here, and AutoHotkey reads it back signed.
+		AssertTrue(RegExMatch(Icon, "^HBITMAP:\*-?[1-9]\d*$"), "the French flag is a loaded bitmap handle, got " . Icon)
+		AssertEqual(Icon, I18nFlagMenuIcon("fr", CountingLoad), "a second build reuses the loaded flag")
+		AssertEqual(1, Loads.Length, "the flag file is read once")
+		AssertEqual(I18nFlagIconPath("fr"), Loads[1], "from the flag the selector ships")
+		Probe := Menu()
+		Probe.Add("probe", (*) => 0)
+		Probe.SetIcon("probe", Icon)
+		Probe.SetIcon("probe", Icon)
+		AssertTrue(DllCall("gdi32\GetObjectType", "Ptr", Integer(SubStr(Icon, 10)), "UInt") != 0,
+			"the menu draws a copy: the cached handle stays valid")
+		for Row in I18n_LocaleRows() {
+			AssertTrue(Row.Has("icon") && (Row["icon"] == "" || InStr(Row["icon"], "HBITMAP:*") == 1),
+				"a locale row carries a loaded flag or none: " . Row["label"])
+		}
+		; The locale rows above loaded and cached every shipped flag, German
+		; included: start from an empty cache so the failing loader is called.
+		Cache.Clear()
+		AssertEqual("", I18nFlagMenuIcon("xx", CountingLoad), "a locale without a flag draws none")
+		AssertEqual("HBITMAP:*-553318049", I18nFlagMenuIcon("de", (*) => -553318049), "a handle with its sign bit set is kept")
+		Cache.Clear()
+		Refusals := []
+		RefusingLoad(Path, Options) {
+			Refusals.Push(Path)
+			return 0
+		}
+		AssertEqual("", I18nFlagMenuIcon("de", RefusingLoad), "an unreadable flag draws none")
+		AssertEqual("", I18nFlagMenuIcon("de", RefusingLoad), "nor on the next build")
+		AssertEqual(1, Refusals.Length, "the unreadable flag is not read again")
+		AssertEqual(1, Lines.Length, "the unreadable flag is logged once")
+	} finally {
+		LoggerClearTestSink()
+		Cache.Clear()
+		for Key, Value in Saved
+			Cache[Key] := Value
+	}
+}
+Test("menu layout: a flag is loaded once and reused by every row (menu-flag-loaded-once)",
+	_MLG_FlagIsLoadedOnce)
+
 ; The rows one manifest menu draws on Windows, ids, separators and section
-; headers (which carry no id), joined in order. A row split per driver (the
-; reading font names the menus on Windows and macOS only) declares one entry
-; per platform list, so the entries for other drivers are skipped.
+; headers (which carry no id), joined in order; a feature row has no id and is
+; named by its config path, as menu item references name it. A row split per
+; driver (the reading font names the menus on Windows and macOS only) declares
+; one entry per platform list, so the entries for other drivers are skipped.
 _MLG_Order(MenuName) {
 	Order := ""
 	for _, Entry in _MM_GetManifestRoot()[MenuName] {
@@ -91,7 +207,8 @@ _MLG_Order(MenuName) {
 			continue
 		Kind := Entry.Get("type", "")
 		Order .= (Order == "" ? "" : ", ") . (Kind == "---" ? "---"
-			: Kind == "section_header" && !Entry.Has("id") ? "header " . Entry["i18n"] : Entry["id"])
+			: Kind == "section_header" && !Entry.Has("id") ? "header " . Entry["i18n"]
+			: Kind == "feature" ? Entry["path"] : Entry["id"])
 	}
 	return Order
 }
@@ -100,17 +217,17 @@ _MLG_Order(MenuName) {
 ; cleanup, a separator, then configuration windows, then a separator and the
 ; download proxy (moved from Debug on 2026-11-03), with no separator left
 ; dangling at its end, then the windows' reading font and spacing
-; (2026-11-20), then the « Anti-veille » submenu (moved from the top level on
-; 2026-11-26). The Windows-only touchpad restore was merged into the
+; (2026-11-20). The « Anti-veille » submenu, here from 2026-11-26, moved to
+; the Shortcuts menu on 2026-12-20. The Windows-only touchpad restore was merged into the
 ; Gestures clear (2026-11-03). The macOS-only Karabiner rows left with the owned
 ; runtime default (ADR 011).
 _MLG_ConfigurationRowsInOrder() {
 	; Each group under its « — Title — » header (maintainer, 2026-11-24)
 	AssertEqual("header menu.configuration.header_reset, scope_restore, scope_clear, ---, "
 		. "header menu.configuration.header_files, clean_unused_keys, config_folder, setup_wizard, ---, "
-		. "header menu.configuration.header_network, proxy_override, ---, "
+		. "header menu.configuration.header_network, proxy_override, network_connections, ---, "
 		. "header menu.configuration.header_accessibility, reading_font, reading_spacing, ---, "
-		. "header menu.configuration.header_sleep, keep_awake",
+		. "header menu.configuration.header_quit, confirm_quit",
 		_MLG_Order("configuration_menu"), "configuration_menu must declare its rows in this order")
 	; The download proxy is configuration, not debugging (maintainer, 2026-11-03).
 	AssertFalse(InStr(_MLG_Order("debug_menu"), "proxy_override"), "Debug no longer declares the proxy row")
@@ -129,15 +246,60 @@ _MLG_ConfigurationRowsInOrder() {
 			["config_folder", "FilePathsEditor"],
 			["setup_wizard", "Onboarding_ShowFromMenu"],
 			["proxy_override", "ProxyOverride_Command"],
+			["network_connections", "Updater_OpenNetworkDocument"],
 			["reading_font", "\(Value, \*\) => ReadingPrefs_Set"],
-			["reading_spacing", "\(Value, \*\) => ReadingPrefs_Set"]]
+			["reading_spacing", "\(Value, \*\) => ReadingPrefs_Set"],
+			["confirm_quit", "\(\*\) => QuitConfirmation_SetEnabled"]]
 		AssertTrue(RegExMatch(Body, '"' . Pair[1] . '",\s+' . Pair[2]) > 0,
 			"the Configuration menu must dispatch " . Pair[1] . " to " . Pair[2])
 	AssertEqual(0, InStr(Body, "ShowUninstallErgopti"), "Configuration no longer offers Uninstall")
 	AssertEqual(0, InStr(Body, "start_at_login"), "Configuration no longer offers login startup")
+	AssertEqual(0, InStr(Body, "_MI_BuildKeepAwakeMenu"), "Configuration no longer builds « Anti-veille »")
 }
 Test("menu layout: the Configuration rows rewrite first, then open windows (menu-configuration)",
 	_MLG_ConfigurationRowsInOrder)
+
+; The Shortcuts submenu opens with its switch, restore and clear, then the
+; « — Actions et automatisations — » section (maintainer, 2026-12-20): the
+; workflows editor, « Anti-veille » (moved from Configuration) and « Caps Word »,
+; before a separator. The keep_awake group is built by the same keep-awake builder.
+_MLG_ShortcutsActionsSection() {
+	Expected := "shortcuts_toggle, scope_restore, scope_clear, ---, "
+		. "header menu.shortcuts.header_actions, user_workflows_editor, keep_awake, caps_word_auto_off, ---, "
+	Order := _MLG_Order("shortcuts_menu")
+	AssertEqual(Expected, SubStr(Order, 1, StrLen(Expected)),
+		"shortcuts_menu must open with its first group, then the actions section")
+	AssertEqual(0, InStr(Order, "user_workflows_editor", , , 2), "the workflows editor is declared once")
+	AssertEqual(0, InStr(Order, "keep_awake", , , 2), "« Anti-veille » is declared once")
+	AssertEqual(0, InStr(Order, "caps_word_auto_off", , , 2), "« Caps Word » is declared once")
+	AssertTrue(t("menu.shortcuts.header_actions") != "menu.shortcuts.header_actions",
+		"the section title must be translated")
+	Builders := _SC_GroupBuilders()
+	Assert(Builders.Has("keep_awake"), "the Shortcuts menu must declare a builder for « Anti-veille »")
+	AssertTrue(Builders["keep_awake"] == _MI_BuildKeepAwakeMenu,
+		"the Shortcuts menu must build « Anti-veille » with the keep-awake builder")
+}
+Test("menu layout: Shortcuts opens with the actions section (menu-actions-section)",
+	_MLG_ShortcutsActionsSection)
+
+; « Anti-veille » does not depend on the Shortcuts switch (maintainer,
+; 2026-12-20): its manifest row declares independent_of_category, so the
+; category-off rule leaves it live while every other row of the menu greys.
+_MLG_KeepAwakeIgnoresShortcutsSwitch() {
+	Row := ""
+	for _, Entry in _MM_GetManifestRoot()["shortcuts_menu"] {
+		if Entry.Get("id", "") == "keep_awake"
+			Row := Entry
+	}
+	Assert(Row is Map, "shortcuts_menu must declare the keep_awake group")
+	AssertTrue(Row.Get("independent_of_category", false) == true,
+		"the keep_awake group must declare independent_of_category")
+	AssertEqual("live", _MR_OffRuleRole(Row), "the category-off rule must leave « Anti-veille » live")
+	AssertEqual("plain", _MR_OffRuleRole(Map("type", "group", "id", "probe", "i18n", "x")),
+		"an undeclared group still follows its category's switch")
+}
+Test("menu layout: « Anti-veille » stays live while Shortcuts is off (menu-category-independent)",
+	_MLG_KeepAwakeIgnoresShortcutsSwitch)
 
 ; Runs Body under one shipped locale, then restores the translation cache.
 _MLG_WithLocale(Code, Body) {
@@ -145,7 +307,7 @@ _MLG_WithLocale(Code, Body) {
 	HadCache := IsSet(_I18nCache), OldCache := HadCache ? _I18nCache : false
 	HadLoaded := IsSet(_I18nCacheLoaded), OldLoaded := HadLoaded ? _I18nCacheLoaded : false
 	try {
-		_I18nCache := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\" . Code . ".json", "UTF-8"))
+		_I18nCache := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . Code . ".json", "UTF-8")))
 		_I18nCacheLoaded := true
 		Body.Call()
 	} finally {
@@ -173,13 +335,23 @@ _MLG_ConfigurationCorpus() {
 
 _MLG_CheckConfigurationCorpus(Code, Expected) {
 	AssertEqual(Expected["parent"], t("menu.configuration.title"), Code . ": the parent caption _MI_StageConfiguration adds")
+	; A macOS-only row (the permissions assistant) is hidden on Windows
+	; (corpus macos_only, hidden_row_reasons.json).
+	MacOnly := Map()
+	if Expected.Has("macos_only")
+		for _, Caption in Expected["macos_only"]
+			MacOnly[Caption] := true
+	Children := []
+	for _, Caption in Expected["children"]
+		if !MacOnly.Has(Caption)
+			Children.Push(Caption)
 	Built := _MI_BuildConfigurationMenu()
 	try {
 		Labels := _MLG_NativeLabels(Built)
-		AssertEqual(Expected["children"].Length, Labels.Length, Code . ": one native row per corpus row")
+		AssertEqual(Children.Length, Labels.Length, Code . ": one native row per corpus row")
 		; The corpus holds the visible caption; a native menu stores each literal
 		; "&" doubled (manifest_menu.ahk), the renderer's own encoding.
-		for Position, Caption in Expected["children"]
+		for Position, Caption in Children
 			AssertEqual(Caption == "-" ? "" : StrReplace(Caption, "&", "&&"), Labels[Position],
 				Code . ": Configuration row " . Position)
 	} finally _CTC_ReleaseMenu(Built)
@@ -202,7 +374,10 @@ _MLG_RowsFollowTheRequestedOrder() {
 	Assert(InStr(Debug, ", header menu.debug.header_feedback, report_bug, suggest_feature, ---, ") > 0,
 		"the Bugs and suggestions title heads reporting a bug and suggesting a feature: " . Debug)
 	Assert(InStr(Debug, ", ---, header menu.debug.header_diagnostics, healthcheck, field_report, debug_tests, ") > 0,
-		"the Diagnostic group closes Debug with the diagnostics, the field report and Tests: " . Debug)
+		"the Diagnostic group holds the diagnostics, the field report and Tests: " . Debug)
+	; « Outils développeur » closes the menu (maintainer, 2026-12-19)
+	Assert(InStr(Debug, ", debug_tests, ---, header menu.debug.header_developer_tools, window_spy, list_vars, key_history, ") > 0,
+		"the developer tools follow Tests under their own title: " . Debug)
 }
 Test("menu layout: Versions, Configuration, Language; the error window opens the Logs (menu-order-2026-11-24)",
 	_MLG_RowsFollowTheRequestedOrder)
@@ -254,12 +429,18 @@ _MLG_DebugTestsCloseTheMenu() {
 		AssertTrue(Report >= 0 && Report < Suggest && Suggest < Logs && Logs < Diagnostics,
 			"report and suggest come first, then the logs, then the diagnostics: " . Report . " " . Suggest
 			. " " . Logs . " " . Diagnostics)
-		Last := TrayMenuItemCount(Built) - 1
-		AssertEqual(t("menu.debug.tests"), Labels[Last + 1], "the Tests submenu closes Debug")
+		; « Outils développeur » follows Tests (maintainer, 2026-12-19): a
+		; separator, its title, then Window Spy, the variables and key history.
+		Developer := ["", MenuSectionTitle(t("menu.debug.header_developer_tools")), t("menu.debug.window_spy"),
+			t("menu.debug.list_vars"), t("menu.debug.key_history")]
+		Last := TrayMenuItemCount(Built) - 1 - Developer.Length
+		for Position, Label in Developer
+			AssertEqual(Label, Labels[Last + 1 + Position], "the developer tools close Debug at " . Position)
+		AssertEqual(t("menu.debug.tests"), Labels[Last + 1], "the Tests submenu closes the Diagnostic group")
 		AssertEqual(t("menu.debug.field_report"), Labels[Last], "the field report row stands just before Tests")
-		AssertEqual(Last - 2, Diagnostics, "the diagnostics window opens the last group")
+		AssertEqual(Last - 2, Diagnostics, "the diagnostics window opens the Diagnostic group")
 		AssertEqual(MenuSectionTitle(t("menu.debug.header_diagnostics")), Labels[Last - 2],
-			"the Diagnostic title heads the last group")
+			"the Diagnostic title heads its group")
 		AssertEqual("", Labels[Last - 3], "one separator sets the Diagnostic group apart")
 		AssertEqual(MenuSectionTitle(t("menu.debug.header_feedback")), Labels[Report],
 			"the Bugs and suggestions title heads reporting a bug")
@@ -282,7 +463,7 @@ _MLG_DebugTestsCloseTheMenu() {
 			AssertEqual(-1, _MLG_RowStarting(Built, Key), "no check stays among the Debug rows: " . Key)
 	} finally _CTC_ReleaseMenu(Built)
 }
-Test("menu layout: the user-facing Debug rows come first and Tests closes the menu (debug-tests-submenu)",
+Test("menu layout: the user-facing Debug rows come first, Tests closes Diagnostic (debug-tests-submenu)",
 	_MLG_DebugTestsCloseTheMenu)
 
 ; With no check for Windows, Debug draws no empty Tests submenu and leaves no
@@ -303,9 +484,11 @@ _MLG_DebugDrawsNoEmptyTests() {
 Test("menu layout: Debug draws no empty Tests submenu (debug-tests-submenu-empty)",
 	_MLG_DebugDrawsNoEmptyTests)
 
-; The shared corpus captions the Debug parent and its closing Tests submenu in
-; English and French; its row lists belong to macOS and Linux, whose Debug
-; rows differ from the Windows ones by declaration.
+; The shared corpus captions the Debug parent and the Tests submenu closing its
+; Diagnostic group in English and French; its row lists belong to macOS and
+; Linux, whose Debug rows differ from the Windows ones by declaration. Since
+; 2026-12-19 the developer tools follow Tests under their own title, so Tests
+; is the row just above the separator that heads them, not the last row.
 _MLG_DebugCorpus() {
 	global _SharedDir
 	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\menus\debug_parent.json", "UTF-8"))
@@ -320,7 +503,13 @@ _MLG_CheckDebugCorpus(Code, Expected) {
 	Built := _MI_BuildDebuggingMenu()
 	try {
 		Labels := _MLG_NativeLabels(Built)
-		AssertEqual(Expected["tests"], Labels[Labels.Length], Code . ": the Tests submenu closes Debug")
+		Header := 0
+		for Position, Label in Labels
+			if (Label == MenuSectionTitle(t("menu.debug.header_developer_tools")))
+				Header := Position
+		AssertTrue(Header > 2, Code . ": the developer tools title follows the Diagnostic group")
+		AssertEqual("", Labels[Header - 1], Code . ": a separator sets the developer tools apart")
+		AssertEqual(Expected["tests"], Labels[Header - 2], Code . ": the Tests submenu closes the Diagnostic group")
 	} finally _CTC_ReleaseMenu(Built)
 }
 Test("menu layout: the Debug parent and its Tests submenu keep their corpus captions (debug-parent)",

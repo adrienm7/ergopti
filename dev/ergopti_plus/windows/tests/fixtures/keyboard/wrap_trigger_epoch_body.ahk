@@ -69,7 +69,7 @@ _WTE_Main() {
 	try {
 		_WTE.Window.Show()
 		WinActivate("ahk_id " . _WTE.Window.Hwnd)
-		_WTE_Require(WinWaitActive("ahk_id " . _WTE.Window.Hwnd, , 2), "The owned receiver window must become active before the public trigger runs.")
+		_WTE_Require(WinWaitActive("ahk_id " . _WTE.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The owned receiver window must become active before the public trigger runs.")
 		_WTE.Edit.Focus()
 		_WTE_Target()
 		for Key in [0x10, 0x11, 0x12, 0x5B, 0x5C]
@@ -89,7 +89,7 @@ _WTE_Main() {
 			_WTE.Registered := true
 			SetTimer(_WTE_Inject, -50)
 			Started := A_TickCount
-			while !_WTE.Calls && !IsObject(_WTE.Failure) && A_TickCount - Started < 2000
+			while !_WTE.Calls && !IsObject(_WTE.Failure) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(5)
 		}
 		if IsObject(_WTE.Failure)

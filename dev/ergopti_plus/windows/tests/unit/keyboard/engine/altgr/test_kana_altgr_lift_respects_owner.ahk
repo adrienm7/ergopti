@@ -43,11 +43,11 @@ _KALO_KeyIsDown(Name, Mode) {
 ; delivered physical hold: logically and physically down) or "suppressed" (a
 ; physical press a hotkey swallowed). Returns the globals it replaced.
 _KALO_Begin(Kana, Holder := "") {
-	global _AHK_SendInput, _AHK_SendEvent, _KALO_Sent, _TapHoldKeyIsDown
+	global _AHK_SendBatch, _AHK_SendEvent, _KALO_Sent, _TapHoldKeyIsDown
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _TH_SyntheticUserHeldKeys
 	global _KALO_Logical, _KALO_Physical
 	Saved := {
-		SendInput: _AHK_SendInput, SendEvent: _AHK_SendEvent, Family: _TestSetAltGrFamily(Kana), KeyIsDown: _TapHoldKeyIsDown,
+		SendInput: _AHK_SendBatch, SendEvent: _AHK_SendEvent, Family: _TestSetAltGrFamily(Kana), KeyIsDown: _TapHoldKeyIsDown,
 		Held: _TH_SyntheticHeldKeys, Pending: _TH_SyntheticReleasePendingKeys,
 		UserHeld: _TH_SyntheticUserHeldKeys
 	}
@@ -60,7 +60,7 @@ _KALO_Begin(Kana, Holder := "") {
 	_KALO_Logical := (Holder == "tap-hold" or Holder == "user")
 	_KALO_Physical := (Holder == "user" or Holder == "suppressed")
 	_TapHoldKeyIsDown := _KALO_KeyIsDown
-	_AHK_SendInput := (Keys) => _KALO_Sent.Push(Keys)
+	_AHK_SendBatch := (Keys) => _KALO_Sent.Push(Keys)
 	; The RAlt of a standard AltGr layout goes out with SendEvent
 	; (_TextSenderSustainedViaEvent): one ordered list for both.
 	_AHK_SendEvent := (Keys) => _KALO_Sent.Push(Keys)
@@ -68,9 +68,9 @@ _KALO_Begin(Kana, Holder := "") {
 }
 
 _KALO_End(Saved) {
-	global _AHK_SendInput, _AHK_SendEvent, _TapHoldKeyIsDown
+	global _AHK_SendBatch, _AHK_SendEvent, _TapHoldKeyIsDown
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _TH_SyntheticUserHeldKeys
-	_AHK_SendInput := Saved.SendInput
+	_AHK_SendBatch := Saved.SendInput
 	_AHK_SendEvent := Saved.SendEvent
 	_TestRestoreAltGrFamily(Saved.Family)
 	_TapHoldKeyIsDown := Saved.KeyIsDown
@@ -233,10 +233,10 @@ _KALO_RecordReleasingOnDown(Keys) {
 }
 
 _KALO_UserReleaseRacingTheRepressIsUndone() {
-	global _AHK_SendInput
+	global _AHK_SendBatch
 	Saved := _KALO_Begin(true, "user")
 	try {
-		_AHK_SendInput := _KALO_RecordReleasingOnDown
+		_AHK_SendBatch := _KALO_RecordReleasingOnDown
 		_HSE_SendWithAltGrUp(_KALO_Burst)
 		AssertEqual("{Blind}{vkDF Up}|burst|{Blind}{vkDF Down}|{Blind}{vkDF Up}", _KALO_Joined(),
 			"a release that lands between the check and the re-press must be undone, or AltGr stays down with nobody holding it")
@@ -467,7 +467,7 @@ Test("kana altgr lift: no raw AltGr release bypasses the owner (kana-altgr-lift-
 
 
 _KALO_RacedRepressRetainsReleaseDebt(RepairByAcquisition) {
-	global _AHK_SendInput, _KALO_Sent, _KALO_Physical
+	global _AHK_SendBatch, _KALO_Sent, _KALO_Physical
 	global _TH_SyntheticReleasePendingKeys, _TH_SyntheticHeldKeys
 	_TSUH_Begin(Map(), Map())
 	Saved := _KALO_Begin(true, "user")
@@ -485,7 +485,7 @@ _KALO_RacedRepressRetainsReleaseDebt(RepairByAcquisition) {
 	}
 	try {
 		Suspend(false)
-		_AHK_SendInput := Transport
+		_AHK_SendBatch := Transport
 		_HSE_SendWithAltGrUp(_KALO_Burst)
 		AssertTrue(Repressed, "The actual expansion must first re-press the user-held Kana AltGr")
 		AssertEqual(1, DeliveredUps, "Only the initial lift succeeded; the balancing Up was refused")

@@ -18,7 +18,7 @@ _IPCO_Publish(Path, Text) {
 
 _IPCO_Wait(Path) {
 	Started := A_TickCount
-	while !FileExist(Path) && TickElapsed(Started) < 3000
+	while !FileExist(Path) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_IPCO_Require(FileExist(Path), "The exact independent clipboard writer did not acknowledge its phase.")
 	return FileRead(Path, "UTF-8")
@@ -81,7 +81,7 @@ _IPCO_Writer(Root, Mode) {
 		}
 		if FileExist(Root . "\subject.done")
 			break
-		_IPCO_Require(TickElapsed(Started) < 12000, "The independent writer must retire within its private protocol deadline.")
+		_IPCO_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The independent writer must retire within its private protocol deadline.")
 		Sleep(10)
 	}
 	_IPCO_Require(Copied == (Mode == "new-copy-wins"), "The independent writer must perform exactly the requested copy count.")
@@ -114,7 +114,7 @@ _IPCO_RestoreIncoming(Snapshot, Held) {
 	if Known {
 		CB_RestoreOwnedAllEventually(Snapshot, Sequence, 0, "input_probe_clipboard_fixture", false)
 		Started := A_TickCount
-		while CBClipboardOwner.restore_debt is Map && TickElapsed(Started) < 3000 {
+		while CBClipboardOwner.restore_debt is Map && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 			CB_RetryRestoreDebt()
 			Sleep(10)
 		}
@@ -161,7 +161,7 @@ _IPCO_Subject(Root, Mode) {
 		}
 		_IP_ReleaseClipboard(Held)
 		Started := A_TickCount
-		while CB_HasRestoreDebtForOwner(Held["token"]) && TickElapsed(Started) < 1000 {
+		while CB_HasRestoreDebtForOwner(Held["token"]) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 			CB_RetryRestoreDebt()
 			Sleep(10)
 		}

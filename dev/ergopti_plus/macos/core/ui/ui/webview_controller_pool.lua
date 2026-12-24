@@ -14,6 +14,7 @@ local ROLE_PORTS = {
 	layout_editor_window = "layout_editor_window_bridge",
 	layout_manager = "layout_manager_bridge",
 	permission_dialog = "permission_dialog_bridge",
+	permission_assistant = "permission_assistant_bridge",
 }
 local LOG = "ui_builder"
 

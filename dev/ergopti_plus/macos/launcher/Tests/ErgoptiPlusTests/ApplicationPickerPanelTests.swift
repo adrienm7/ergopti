@@ -1,4 +1,4 @@
-// static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ApplicationPickerPanelTests.swift
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ApplicationPickerPanelTests.swift
 //
 // Runs the actual Lua panel-construction template against native AppKit.
 // This does not open a modal or claim a completed Hammerspoon user selection.
@@ -12,14 +12,14 @@ final class ApplicationPickerPanelTests: XCTestCase {
 
 	private static var repositoryURL: URL {
 		var url = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { url.deleteLastPathComponent() }
+		for _ in 0..<8 { url.deleteLastPathComponent() }
 		return url
 	}
 
 	/// Interpolates only original template slots, so inserted percent signs stay data.
 	private func constructionScript(title: String, message: String) throws -> String {
 		let source = try String(contentsOf: Self.repositoryURL.appendingPathComponent(
-			"static/ergopti_plus/macos/core/ui/engine/dialog_util.lua"), encoding: .utf8)
+			"apps/ergoptia/src/macos/core/ui/engine/dialog_util.lua"), encoding: .utf8)
 		let owner = try XCTUnwrap(source.range(of: "function M.application_picker_script(message, title)"))
 		let body = source[owner.upperBound...]
 		let start = try XCTUnwrap(body.range(of: "text_utils.applescript_format([["))

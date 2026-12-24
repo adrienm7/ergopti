@@ -66,8 +66,9 @@ end
 local function install_shell(opts)
 	crypto_options = opts or {}
 	local seen = {}
+	-- Every tool the migration probes is present for the trusted resolver.
+	require("core.process.engine.system_commands")._set_available(function() return true end)
 	Shell()._set_runner(function(cmd)
-		if cmd:find("command -v", 1, true) then return true end
 		seen[#seen + 1] = cmd
 		local head = command_line(cmd)
 		if head:find("pbkdf2", 1, true) then
@@ -376,6 +377,7 @@ helpers.describe("text_migration — enabling encrypts the rows already stored",
 			helpers.assert_eq(cipher.decrypt(row.values.events_json), originals[index].events_json)
 		end
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 	end)
 
 	helpers.it("gives each row and each column its own IV", function()
@@ -389,6 +391,7 @@ helpers.describe("text_migration — enabling encrypts the rows already stored",
 		migration.start(Plan.MODE_ENCRYPT, DEVICE)
 		drain(migration)
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 
 		local seen = {}
 		for _, row in ipairs(store.rows) do
@@ -411,6 +414,7 @@ helpers.describe("text_migration — enabling encrypts the rows already stored",
 		migration.start(Plan.MODE_ENCRYPT, DEVICE)
 		drain(migration)
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 
 		local derivations = 0
 		for _, cmd in ipairs(seen) do
@@ -428,6 +432,7 @@ helpers.describe("text_migration — enabling encrypts the rows already stored",
 		migration.start(Plan.MODE_ENCRYPT, DEVICE)
 		drain(migration)
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 
 		for column in pairs(store.assigned) do
 			helpers.assert_true(Plan.is_migratable_column(column),
@@ -468,6 +473,7 @@ helpers.describe("text_migration — disabling decrypts the rows in place", func
 		helpers.assert_true(migration.start(Plan.MODE_DECRYPT, DEVICE))
 		drain(migration)
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 
 		for index, row in ipairs(store.rows) do
 			helpers.assert_eq(row.values.text, originals[index].text,
@@ -533,6 +539,7 @@ helpers.describe("text_migration — an interrupted pass converges", function()
 		-- cipher pointed back at the real shell answers "" to everything, which
 		-- would make every one of them pass without proving anything.
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 	end)
 
 	helpers.it("re-running a finished pass converts nothing and loses nothing", function()
@@ -555,6 +562,7 @@ helpers.describe("text_migration — an interrupted pass converges", function()
 		helpers.assert_eq(migration.get_progress().converted, 0)
 		helpers.assert_eq(cipher.decrypt(store.rows[1].values.text), originals[1].text)
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 	end)
 
 	helpers.it("resumes nothing when no pass was ever started in that direction", function()
@@ -564,6 +572,7 @@ helpers.describe("text_migration — an interrupted pass converges", function()
 		helpers.assert_eq(migration.resume(Plan.MODE_ENCRYPT, DEVICE), false,
 			"a full re-scan at every daemon start would read a year of history for nothing")
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 	end)
 
 	helpers.it("reads in bounded batches rather than the whole table", function()
@@ -580,6 +589,7 @@ helpers.describe("text_migration — an interrupted pass converges", function()
 		local pumps = drain(migration)
 		Plan.DEFAULT_BATCH_SIZE = original_batch
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 
 		helpers.assert_true(store.max_batch <= 3,
 			"a batch must never exceed the configured size — memory is the whole point")
@@ -614,6 +624,7 @@ helpers.describe("text_migration — failure never leaves data behind", function
 		migration.start(Plan.MODE_ENCRYPT, DEVICE)
 		migration.pump()
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 
 		helpers.assert_eq(migration.is_running(), false,
 			"a failing pass must stop, not spin writing empty columns")
@@ -639,10 +650,12 @@ helpers.describe("text_migration — failure never leaves data behind", function
 
 		-- The native provider refuses after a previously acknowledged encryption pass.
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 		install_shell({ fail_crypto = true })
 		migration.start(Plan.MODE_DECRYPT, DEVICE)
 		migration.pump()
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 
 		helpers.assert_eq(migration.is_running(), false)
 		helpers.assert_eq(store.rows[1].values.text, encrypted,
@@ -663,6 +676,7 @@ helpers.describe("text_migration — failure never leaves data behind", function
 		migration.start(Plan.MODE_ENCRYPT, DEVICE)
 		migration.pump()
 		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
 
 		helpers.assert_eq(migration.is_running(), false)
 		helpers.assert_eq(store.cursor, Plan.MODE_ENCRYPT .. ":0",
@@ -673,7 +687,10 @@ end)
 
 require("tests.lua.core.text_migration_durability").register(helpers, {
 	make_store = make_store, load = load_runner, install = install_shell,
-	restore = function() Shell()._reset_runner() end, drain = drain,
+	restore = function()
+		Shell()._reset_runner()
+		require("core.process.engine.system_commands")._set_available(nil)
+	end, drain = drain,
 	logger = function() return require("core.logger.engine.shim") end,
 	log_tag = "metrics.engine.privacy.text_migration", device = DEVICE,
 	resume = function(migration, mode) return migration.resume(mode, DEVICE) end,

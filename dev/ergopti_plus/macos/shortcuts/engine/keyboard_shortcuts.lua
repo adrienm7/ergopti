@@ -280,6 +280,13 @@ function M.physical_slot_descriptor(slot)
 	return physical_model().parse(slot)
 end
 
+--- Names the key of a macOS keycode, for the keyboard map window.
+--- @param keycode integer
+--- @return string|nil code Its W3C code; nil for a modifier or an unlisted key.
+function M.physical_code(keycode)
+	return physical_model().code_for(keycode, "hs")
+end
+
 local function physical_modifiers(mods)
 	local native = {}
 	for _, name in ipairs(PhysicalSlots.modifiers()) do

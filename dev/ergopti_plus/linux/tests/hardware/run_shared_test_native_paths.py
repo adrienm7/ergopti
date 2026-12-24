@@ -11,7 +11,7 @@ parser.add_argument("driver", type=Path)
 parser.add_argument("lua", type=Path)
 parser.add_argument("luv", type=Path)
 args = parser.parse_args()
-repository = args.driver.parent.parent.parent
+repository = args.driver.parents[3]
 consumer = args.driver / "tests/hardware/run_shared_test_native_paths.lua"
 assert args.lua.is_file() and args.luv.is_file()
 assert args.luv.read_bytes()[:4] == b"\x7fELF", "the provider must be the actual native ELF module"

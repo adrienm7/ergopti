@@ -1,5 +1,6 @@
 --- tests/unit/core/process/test_owned_process_running.lua
 
+local Errors = require("diagnostics.engine.adapter_errors")
 local helpers = require("tests.helpers")
 
 --- Creates a controllable native backend with independently acknowledged handles.
@@ -151,4 +152,19 @@ test("missing native dispatch cannot manufacture a running process", function(ow
 	local op = owner.start("fixture", {}, { owner = "running-missing" }, function() end)
 	assert(not op.started and not op:is_running())
 	state.acknowledge(); assert(op:is_settled() and not op:is_running())
+end)
+test("a program name starts its trusted file, and one with none is ENOENT (owned-process-trusted-program)", function(owner, _, state)
+	local SystemCommands = require("core.process.engine.system_commands")
+	SystemCommands._set_available(function(name) return name ~= "absent-tool" end)
+	local ran, failure = pcall(function()
+		local absent = owner.start("absent-tool", {}, { owner = "absent" }, function() end)
+		assert(not absent.started and absent.not_found == true and absent.spawn_error_code == "ENOENT")
+		assert(absent.error == Errors.PROCESS_DISPATCH_FAILED and state.spawns == 0, "PATH is never searched")
+		owner.start("sometool", {}, { owner = "named" }, function() end)
+		assert(state.executable == SystemCommands.path("sometool") and state.executable:sub(1, 1) == "/")
+		owner.start("/opt/exact/tool", {}, { owner = "path" }, function() end)
+		assert(state.executable == "/opt/exact/tool", "a path the caller owns is started as given")
+	end)
+	SystemCommands._set_available(nil)
+	assert(ran, failure)
 end)

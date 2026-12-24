@@ -23,7 +23,7 @@
 ; ==========================
 ; ==========================
 
-_LMH_Index() => JsonParse(FileRead(_StaticDir . "\layouts\registry\index.json", "UTF-8-RAW"))
+_LMH_Index() => JsonParse(FileRead(RepoPaths.Abs("layouts.registry") . "\index.json", "UTF-8-RAW"))
 
 _LMH_ReadyOncePerEpoch() {
 	global _LayMgrWeb_SessionEpoch, _LayMgrWeb_ReadyEpoch, _LayoutCatalogueLast
@@ -263,30 +263,108 @@ _LMH_JoinLog(Log) {
 	return Joined
 }
 
-; An uninstall of the chosen layout keeps the stored choice and reloads, so the
-; emulation stops; the boot that follows never reinstalls it (keylayout boot test).
+; An uninstall of the chosen layout keeps the stored choice and reloads its
+; emulation in place when the extension packs on disk did not change, so the
+; layout manager stays open; the tray follows (layout-change-in-place).
 _LMH_UninstallKeepsChoice() {
 	Directory := _LMH_TempDir()
 	try {
 		LocalDir := LayoutRegistry_LocalDir(Directory)
 		DirCreate(LocalDir)
-		Reloads := 0, Result := "pending"
+		Reloads := 0, Emulations := [], Rebuilds := 0, Result := "pending"
 		Reload(Success, Owner, Refused) {
 			Reloads += 1
 			Success.Call()
 			return true
 		}
-		Options := Map("local_dir", LocalDir, "selected", (*) => "ergol", "packs", (*) => [], "reload", Reload)
+		ReloadEmulation(Id) {
+			Emulations.Push(Id)
+			return true
+		}
+		Rebuild(*) {
+			Rebuilds += 1
+		}
+		Options := Map("local_dir", LocalDir, "selected", (*) => "ergol", "packs", (*) => [],
+			"scan", (*) => [], "reload", Reload, "reload_emulation", ReloadEmulation, "rebuild", Rebuild)
 		AssertTrue(_LayMgrWeb_After("ergol", "uninstall", (Ok) => Result := Ok, Options))
-		AssertEqual(1, Reloads, "the emulation reloads without the uninstalled layout")
+		AssertEqual(0, Reloads, "unchanged packs never reload the driver")
+		AssertEqual(1, Emulations.Length, "the emulation reloads without the uninstalled layout")
+		AssertEqual("ergol", Emulations[1])
+		AssertEqual(1, Rebuilds, "the tray names the layout's new state")
 		AssertEqual(true, Result)
 		Body := _DriverFuncBody("_LayMgrWeb_After")
 		Assert(Body != "", "_LayMgrWeb_After must exist")
 		AssertFalse(InStr(Body, "LAYOUT_EMULATED_LAYOUT") > 0, "the uninstall never rewrites the stored choice")
 	} finally DirDelete(Directory, true)
 }
-Test("layout manager: uninstalling the chosen layout keeps the choice and reloads (keep-emulated-layout)",
+Test("layout manager: uninstalling the chosen layout keeps the choice and reloads its emulation in place (keep-emulated-layout)",
 	_LMH_UninstallKeepsChoice)
+
+; A boot that cannot reload the emulation in place (nothing or another layout
+; registered at boot, the composed layout) falls back to the driver reload; a
+; changed pack list reloads the driver even for a layout that is not selected.
+_LMH_LayoutChangeFallsBackToReload() {
+	Directory := _LMH_TempDir()
+	try {
+		LocalDir := LayoutRegistry_LocalDir(Directory)
+		DirCreate(LocalDir)
+		Reloads := 0, Emulations := 0, Rebuilds := 0, Scans := 0, Result := "pending"
+		Reload(Success, Owner, Refused) {
+			Reloads += 1
+			Success.Call()
+			return true
+		}
+		Scan(Packs) {
+			Scans += 1
+			return Packs
+		}
+		Pack(Dir) => ({id: "ergol", name: "Ergo-L", dir: Dir, toml_files: [{path: Dir . "\hotstrings\a.toml"}], bound_files: []})
+		Options := Map("local_dir", LocalDir, "selected", (*) => "ergol", "packs", (*) => [], "scan", (*) => Scan([]),
+			"reload", Reload, "reload_emulation", (Id) => (Emulations += 1, false), "rebuild", (*) => Rebuilds += 1,
+			"apply_packs", (*) => false)
+		AssertTrue(_LayMgrWeb_After("ergol", "install", (Ok) => Result := Ok, Options))
+		AssertEqual(0, Scans, "a layout without packs or an extension never scans the packs")
+		AssertEqual(1, Emulations)
+		AssertEqual(1, Reloads, "a refused in-place reload falls back to the driver reload")
+		AssertEqual(0, Rebuilds)
+		AssertEqual(true, Result)
+		Options["selected"] := (*) => "other"
+		Options["packs"] := (*) => [Pack("C:\x\gen1")]
+		Options["scan"] := (*) => Scan([Pack("C:\x\gen2")])
+		Result := "pending"
+		AssertTrue(_LayMgrWeb_After("ergol", "update", (Ok) => Result := Ok, Options))
+		AssertEqual(1, Scans, "a layout whose packs were loaded scans them again")
+		AssertEqual(2, Reloads, "packs only a boot can apply reload the driver")
+		AssertEqual(1, Emulations, "a changed pack list never tries the emulation alone")
+		AssertEqual(true, Result)
+		Options["scan"] := (*) => Scan([Pack("C:\X\GEN1")])
+		Result := "pending"
+		AssertTrue(_LayMgrWeb_After("ergol", "install", (Ok) => Result := Ok, Options))
+		AssertEqual(2, Reloads, "the same packs, folders and files need no reload")
+		AssertEqual(true, Result)
+		Options["scan"] := (*) => Scan([Pack("C:\x\gen2")])
+		Options["apply_packs"] := (Found) => (Applied := Found, true)
+		Applied := [], Result := "pending"
+		AssertTrue(_LayMgrWeb_After("ergol", "update", (Ok) => Result := Ok, Options))
+		AssertEqual(2, Reloads, "packs applied live keep the driver, and its window")
+		AssertEqual("C:\x\gen2", Applied[1].dir, "with the generation found on disk")
+		AssertEqual(true, Result)
+		Options["apply_packs"] := (*) => _LMH_ThrowScan()
+		Result := "pending"
+		AssertTrue(_LayMgrWeb_After("ergol", "update", (Ok) => Result := Ok, Options))
+		AssertEqual(3, Reloads, "an error while applying them reloads")
+		Options["scan"] := (*) => _LMH_ThrowScan()
+		Result := "pending"
+		AssertTrue(_LayMgrWeb_After("ergol", "install", (Ok) => Result := Ok, Options))
+		AssertEqual(4, Reloads, "an unreadable pack catalogue reloads, and the boot reports it")
+	} finally DirDelete(Directory, true)
+}
+Test("layout manager: a layout change the process cannot apply reloads the driver (layout-change-in-place)",
+	_LMH_LayoutChangeFallsBackToReload)
+
+_LMH_ThrowScan() {
+	throw Error("damaged manifest")
+}
 
 
 
@@ -602,7 +680,7 @@ _LMOC_Case(Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root], _LMOC_Done.Bind(State))
 		AssertTrue(Handle.start(), "The exact layout opening component must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed64(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

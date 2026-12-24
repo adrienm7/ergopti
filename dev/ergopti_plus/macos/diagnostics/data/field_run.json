@@ -1,5 +1,5 @@
 {
-	"_comment": "Developer field run: tools/dev/collect-macos-field-report.sh asks a developer ErgoptiPlus.app (core/lifecycle/engine/dev_source.lua) to run every Debug field check, the diagnostics collection and the AI download flows, then copies the results it wrote. Read at run time by diagnostics/engine/field_run/field_run.lua, which starts only in developer source mode, and by the collector through plutil. The folder is relative to the clone root; a step's deadline is in seconds and never exceeds what is left of the request's own deadline. An AI step with progress_max_seconds is a download: its deadline is the longest it may stay without progress, each window with progress grants another, and progress_max_seconds bounds it; the default request deadline covers every step at its bound, and the collector waits that long plus its own grace. A step that needs a person is reported with that verdict and its reason, never run with a stand-in. Each step's proves line says in one sentence what its pass shows; docs/memory/macos-hammerspoon.md (project-macos-field-run-step-details) keeps each step's codes and reading notes.",
+	"_comment": "Developer field run: tools/dev/collect-macos-field-report.sh asks a developer Ergoptia.app (core/lifecycle/engine/dev_source.lua) to run every Debug field check, the diagnostics collection and the AI download flows, then copies the results it wrote. Read at run time by diagnostics/engine/field_run/field_run.lua, which starts only in developer source mode, and by the collector through plutil. The folder is relative to the clone root; a step's deadline is in seconds and never exceeds what is left of the request's own deadline. An AI step with progress_max_seconds is a download: its deadline is the longest it may stay without progress, each window with progress grants another, and progress_max_seconds bounds it; the default request deadline covers every step at its bound, and the collector waits that long plus its own grace. A step that needs a person is reported with that verdict and its reason, never run with a stand-in. Each step's proves line says in one sentence what its pass shows; {ergoptia.docs}/memory/macos-hammerspoon.md (project-macos-field-run-step-details) keeps each step's codes and reading notes.",
 	"schema": 1,
 	"folder": "build/field-run",
 	"files": {
@@ -325,7 +325,7 @@
 			"kind": "field_check",
 			"check": "apple_shortcuts",
 			"deadline_seconds": 35,
-			"proves": "The run_apple_shortcut action lists the Shortcuts library through its owner and command-line transport, and runs the shortcut named Ergopti Field Test end to end when the library holds one (skipped by name otherwise)."
+			"proves": "The run_apple_shortcut action lists the Shortcuts library through its owner and command-line transport, and runs the shortcut named {@app} Field Test end to end when the library holds one (skipped by name otherwise)."
 		},
 		{
 			"id": "guided_window_topology",
@@ -682,7 +682,7 @@
 			"check": "permissions",
 			"gesture_seconds": 420,
 			"deadline_seconds": 480,
-			"gesture": "With a build/macos copy registered beside the /Applications prerelease: the Accessibility dialog names …/build/macos/ErgoptiPlus.app with no tccutil reset; trash that copy, switch the entry on: the boot resumes once.",
+			"gesture": "With a build/macos copy registered beside the /Applications prerelease: the Accessibility dialog names …/build/macos/Ergoptia.app with no tccutil reset; trash that copy, switch the entry on: the boot resumes once.",
 			"proves": "Two copies share one Accessibility switch and the boot resumes once the stray copy is trashed."
 		},
 		{

@@ -9,6 +9,7 @@ local Display = require("core.ui.engine.display_server")
 local Shell = require("core.process.adapters.shell_runner")
 local Paths = require("core.fs.engine.paths")
 local Timings = require("core.timing.engine.timings")
+local SystemCommands = require("core.process.engine.system_commands")
 local loaded, Native = pcall(require, "luv")
 if not loaded then Native = nil end
 local TOOLS = { "timeout", "xdotool", "xrandr", "xprop", "xwininfo", "sha256sum" }
@@ -27,7 +28,7 @@ function M.available()
 	-- BusyBox timeout exists on Alpine but cannot preserve the owned worker group.
 	-- Capability admission needs only an exit status, never a captured stdout
 	-- receipt and its temporary file, readers and extra shell processes.
-	local checked, admitted = pcall(Shell.run, "timeout --foreground 1 sh -c ':' >/dev/null 2>&1")
+	local checked, admitted = pcall(Shell.run, SystemCommands.path("timeout") .. " --foreground 1 /bin/sh -c ':' >/dev/null 2>&1")
 	if not checked or admitted ~= true then return false, "dialog.action_picker.requires_tool", "GNU timeout" end
 	return true
 end

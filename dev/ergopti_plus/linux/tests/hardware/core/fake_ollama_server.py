@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/fake_ollama_server.py
+# apps/ergoptia/src/linux/tests/hardware/core/fake_ollama_server.py
 """A stand-in for the Ollama daemon, speaking its HTTP API on a real port.
 
 The container proofs cannot download the pinned Ollama release, so this

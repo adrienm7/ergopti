@@ -1,4 +1,4 @@
-<!-- _shared/ui/layout_editor/index.html -->
+<!-- apps/lab/src/web/layout_editor/index.html -->
 <!doctype html>
 <html lang="fr">
 	<head>
@@ -6,14 +6,20 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title data-i18n="layout_editor.title"></title>
 		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
+		<link rel="stylesheet" href="../keyviz.css" />
+		<link rel="stylesheet" href="../layout_analysis/board/keyviz_board.css" />
 		<script src="../a11y_prefs.js"></script>
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="style.css" />
 		<link rel="stylesheet" href="../layout_analysis/analysis_panel.css" />
 		<link rel="stylesheet" href="../layout_analysis/info_popover.css" />
 		<link rel="stylesheet" href="../layout_analysis/board/worst_groups.css" />
+		<link rel="stylesheet" href="../layout_analysis/board/best_swaps.css" />
 		<link rel="stylesheet" href="../layout_analysis/fingering_editor.css" />
 		<script src="../theme_choice.js"></script>
+		<script src="../_generated/identifiers.js"></script>
+		<script>window.__i18n_base = '../../core/i18n/data/locales/pages/layout_editor/';</script>
 		<script src="../i18n.js"></script>
 		<script src="../_generated/key_legend.js"></script>
 		<script src="../layer_editor/_generated/layer_data.js"></script>
@@ -44,20 +50,26 @@
 		<script src="../layout_analysis/analyser_scores.js"></script>
 		<script src="../layout_analysis/info_popover.js"></script>
 		<script src="../layout_analysis/undo_offer.js"></script>
+		<script src="../_generated/keyviz_bundle.js"></script>
+		<script src="../layout_analysis/board/keyviz_board.js"></script>
 		<script src="../layout_analysis/fingering_editor.js"></script>
 		<script src="../layout_analysis/pdf_text.js"></script>
 		<script src="../layout_analysis/_generated/hotstring_catalogue.js"></script>
 		<script src="../layout_analysis/shortcut_typing/shortcut_typing.js"></script>
 		<script src="../layout_analysis/shortcut_typing/shortcut_option.js"></script>
+		<script src="../page_turn.js"></script>
 		<script src="../layout_analysis/corpus_files.js"></script>
 		<script src="../layout_analysis/score_settings.js"></script>
+		<script src="../layout_analysis/board/library_ranking.js"></script>
+		<script>window.LAYOUT_ANALYSIS_RANKING_FILE = {"script":"../layout_analysis/_generated/library_ranking_default.js","hash":"1b524d71"};</script>
+		<script src="../layout_analysis/board/published_ranking.js"></script>
 		<script src="../layout_optimizer/optimizer_core.js"></script>
 		<script src="../layout_analysis/board/worst_groups.js"></script>
 		<script src="../layout_analysis/board/best_swaps.js"></script>
 		<script src="../layout_analysis/board/board_image.js"></script>
 		<script src="../layout_analysis/analysis_panel.js"></script>
 		<script src="../layout_analysis/layout_formats.js"></script>
-		<script src="../key_shape.js"></script>
+		<script src="board_keys.js"></script>
 		<script src="editor_page.js"></script>
 	</head>
 	<body>

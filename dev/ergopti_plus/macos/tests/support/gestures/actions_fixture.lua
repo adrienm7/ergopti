@@ -108,6 +108,8 @@ local OWNERS = {
 	-- The Shortcuts entry loads the layer wheel's own lifecycle owner at require time.
 	"shortcuts.engine.layer_wheel",
 	"shortcuts.engine.script_control",
+	"shortcuts.engine.timed_pause",
+	"shortcuts.engine.timed_pause_owner",
 	"platform.input.send_input",
 	"core.text.engine.utils_core",
 	-- text_utils builds its case tables from this generated data at require time.

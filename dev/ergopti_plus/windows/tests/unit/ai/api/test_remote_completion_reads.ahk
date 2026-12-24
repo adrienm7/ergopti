@@ -106,7 +106,7 @@ _RemoteCompletionReads_Case(Boundary, Outcome, Interrupt) {
 			AssertFalse(_LLM_Remote_Async.Has(ReqId), "terminal or cancelled reads must release their slot")
 		if Interrupt == "cancel" {
 			Started := A_TickCount
-			while State["aborts"] == 0 && A_TickCount - Started < 1000
+			while State["aborts"] == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(1)
 			AssertTrue(State["aborts"] > 0, "public cancellation must retain its deferred HTTP abort")
 		}

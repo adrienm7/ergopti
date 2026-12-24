@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local M = {}
+local Identifiers = require("core.text.engine.identifiers")
 local Json = require("core.text.engine.json")
 local TableUtil = require("core.text.engine.table_util")
 
@@ -511,7 +512,7 @@ function M.document(snapshot, schema, notice, with_day_log)
 	assert(type(cut) == "string" and cut ~= "", "English export full report note unavailable")
 	local versions = safe.sections and safe.sections.versions or {}
 	local stamp = safe.generated_at or "unknown"
-	local head = "# ErgoptiPlus diagnostics\n\n" .. notice .. "\n\n" .. readable(safe, schema)
+	local head = "# " .. Identifiers.app.display_name .. " diagnostics\n\n" .. notice .. "\n\n" .. readable(safe, schema)
 	return {
 		snapshot = safe,
 		summary = "A diagnostic attachment was saved locally. Attach that file here after reviewing it; no attachment is uploaded automatically.\n"

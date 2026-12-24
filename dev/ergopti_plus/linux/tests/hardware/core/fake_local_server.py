@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/fake_local_server.py
+# apps/ergoptia/src/linux/tests/hardware/core/fake_local_server.py
 """A stand-in for a local OpenAI-compatible model server.
 
 The container proof cannot install llama.cpp, vLLM, Lemonade or KoboldCpp

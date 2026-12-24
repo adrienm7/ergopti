@@ -20,8 +20,9 @@ _L4RefreshNonselected() {
 			Writes += 1
 			return true
 		}
+		Scan := (*) => HotstringExtensions_Scan(HotstringExtensions_Roots(Directory, Directory . "missing", Directory . "missing-registry\"))
 		Options := Map("local_dir", LocalDir, "selected", (*) => "other", "packs", (*) => [],
-			"reload", Reload, "write_selection", Write)
+			"scan", Scan, "apply_packs", (*) => false, "reload", Reload, "write_selection", Write)
 		Done(Ok) => Result := Ok
 		Assert(%Refresh%("ergol", "install", Done, Options))
 		AssertEqual(Calls, 1, "a nonselected extension requires the same successor discovery")
@@ -46,6 +47,7 @@ _L4RefreshNonselected() {
 		Result := "pending"
 		Assert(%Refresh%("ergol", "uninstall", Done, Options))
 		AssertEqual(Result, true, "an operation with no selected layout or extension needs no reload")
+		AssertEqual(Calls, 2, "packs unchanged on disk need no reload")
 		Restarted := HotstringExtensions_Prepare(ManifestBuildFeaturesMap(),
 			HotstringExtensions_Roots(Directory, Directory . "missing", Directory . "missing-registry\"))
 		AssertEqual(Restarted.Length, 0)

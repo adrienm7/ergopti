@@ -81,13 +81,13 @@ local function new_world()
 	world.owner = owner
 	world.native = { acquire = function()
 		world.acquisitions = world.acquisitions + 1
-		if world.refuse_acquire then return nil, world.refuse_code end
+		if world.refuse_acquire then return nil, world.refuse_code, world.refuse_check end
 		return owner
 	end }
 	return world
 end
 
-local LAUNCHER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local LAUNCHER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 --- Loads the port over the modelled world.
 --- @param tweak function|nil Receives the world before the port is built.
@@ -148,7 +148,7 @@ helpers.describe("installed source port: the closed task set", function()
 		package.loaded["layouts.adapters.installed_physical_source"] = nil
 		local Source = require("layouts.adapters.installed_physical_source")
 		helpers.assert_eq(Source.module_path(LAUNCHER),
-			"/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so")
+			"/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos/adapters/native/installed_physical_source.so")
 		helpers.assert_nil(Source.module_path("/usr/local/bin/ErgoptiPlus"))
 		helpers.assert_nil(Source.module_path(nil))
 	end)
@@ -168,7 +168,8 @@ helpers.describe("installed source port: the closed task set", function()
 		local port, world = load_port()
 		for _, case in ipairs({
 			{ "/bin/sh", { "-c", "true" } },
-			{ "/Library/Application Support/ErgoptiPlus/Runtime/ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console", {} },
+			{ "/Library/Application Support/" .. require("core.fs.engine.app_dirs").owned_runtime.macos_system_folder_name
+				.. "/Runtime/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console", {} },
 			{ LAUNCHER .. "x", { "--installed-physical-source" } },
 			{ LAUNCHER, {} },
 			{ LAUNCHER, { "--installed-physical-source", "extra" } },
@@ -248,6 +249,36 @@ helpers.describe("installed source port: the closed task set", function()
 			helpers.assert_eq(why, Source.ACQUIRE_REASONS[code])
 			helpers.assert_eq(transient, false, code .. " is not retried")
 		end
+		-- Field report 2026-12-16: « identity » alone could not tell a stale runtime from a broken app seal.
+		world.refuse_code, world.refuse_check = "identity", "app_signature"
+		local code, proof
+		held, why, transient, code, proof = port.acquire()
+		helpers.assert_eq(why, Source.ACQUIRE_REASONS.identity .. " (failed proof: app_signature)")
+		helpers.assert_eq(code, "identity")
+		helpers.assert_eq(proof, "app_signature", "the caller tells a broken app seal from a stale runtime")
+		-- Field report 2026-12-19: the runtime proof names no node, so its refusal lists the tree into the log.
+		-- Field report 2026-12-20: the same proof fails for a refused launcher identity, so its facts are logged too.
+		local diagnosed, launcher_diagnosed = {}, 0
+		local previous = package.loaded["keyboard.adapters.runtime.custody_diagnostic"]
+		local previous_launcher = package.loaded["keyboard.adapters.runtime.launcher_identity_diagnostic"]
+		package.loaded["keyboard.adapters.runtime.custody_diagnostic"] = {
+			run_once = function(dir) diagnosed[#diagnosed + 1] = dir; return true end,
+		}
+		package.loaded["keyboard.adapters.runtime.launcher_identity_diagnostic"] = {
+			run_once = function() launcher_diagnosed = launcher_diagnosed + 1; return true end,
+		}
+		world.refuse_check = "runtime"
+		held, why = port.acquire()
+		package.loaded["keyboard.adapters.runtime.custody_diagnostic"] = previous
+		package.loaded["keyboard.adapters.runtime.launcher_identity_diagnostic"] = previous_launcher
+		helpers.assert_eq(why, Source.ACQUIRE_REASONS.identity .. " (failed proof: runtime)")
+		helpers.assert_eq(diagnosed, { require("keyboard.adapters.karabiner.ke_paths").OWNED.RUNTIME_DIR })
+		helpers.assert_eq(launcher_diagnosed, 1, "the runtime proof also logs the launcher's identity facts")
+		world.refuse_check = "not a token"
+		held, why, transient, code, proof = port.acquire()
+		helpers.assert_eq(why, Source.ACQUIRE_REASONS.identity)
+		helpers.assert_nil(proof, "a malformed proof name is not passed on")
+		world.refuse_check = nil
 		world.refuse_code = "unknown"
 		held, why, transient = port.acquire()
 		helpers.assert_eq(why, Source.ACQUIRE_REFUSED .. " (unknown)")

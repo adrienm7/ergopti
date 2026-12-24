@@ -100,8 +100,11 @@ helpers.describe("macOS keyboard group submenus open with their restore and clea
 			{ key = "menu.shortcuts.cmd_group", prefix = "primary_" },
 			{ key = "menu.shortcuts.cmd_shift_group", prefix = "primary_shift_" },
 		}) do
+			-- « Raccourcis Ctrl (n) » (maintainer, 2026-12-21): the title counts
+			-- the group's slots that run an action.
+			local title = group.key .. " (" .. tostring(#require("shortcuts.engine").assigned_keyboard_slots(group.prefix)) .. ")"
 			for _, entry in ipairs(rows) do
-				if entry.title == group.key then
+				if entry.title == title then
 					seen = seen + 1
 					local menu = entry.menu
 					helpers.assert_true(type(menu) == "table" and #menu >= 4, group.key .. " must render its rows")

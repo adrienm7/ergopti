@@ -28,16 +28,16 @@ global _ATIL_Sent := []
 ; release wait lets AltGr arrive (Arrive) mid-hold before the key comes up.
 ; Returns the wire, the owner's verdict and the ledger it left.
 _ATIL_Press(Kana, AltGrLevel, ModKey, Arrive, AsAltGr := true, KeyId := "left_ctrl") {
-	global _AHK_SendInput, _TapHoldKeyIsDown, _ATIL_Sent
+	global _AHK_SendBatch, _TapHoldKeyIsDown, _ATIL_Sent
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _TH_SyntheticUserHeldKeys
-	Saved := { Send: _AHK_SendInput, KeyIsDown: _TapHoldKeyIsDown, Held: _TH_SyntheticHeldKeys,
+	Saved := { Send: _AHK_SendBatch, KeyIsDown: _TapHoldKeyIsDown, Held: _TH_SyntheticHeldKeys,
 		Pending: _TH_SyntheticReleasePendingKeys, UserHeld: _TH_SyntheticUserHeldKeys,
 		Family: _TestSetAltGrFamily(Kana, AltGrLevel) }
 	_ATIL_Sent := []
 	_TH_SyntheticHeldKeys := Map()
 	_TH_SyntheticReleasePendingKeys := Map()
 	_TH_SyntheticUserHeldKeys := Map()
-	_AHK_SendInput := (Keys) => _ATIL_Sent.Push(Keys)
+	_AHK_SendBatch := (Keys) => _ATIL_Sent.Push(Keys)
 	; SC01D physically down (the fake LCtrl this press began with), nothing
 	; else down.
 	_TapHoldKeyIsDown := (Name, Mode) => (Name == "SC01D" and Mode == "P")
@@ -54,7 +54,7 @@ _ATIL_Press(Kana, AltGrLevel, ModKey, Arrive, AsAltGr := true, KeyId := "left_ct
 		return { Wire: Wire, Tap: Result["tap"], Released: Result["released"],
 			Left: _TH_SyntheticHeldKeys.Count + _TH_SyntheticReleasePendingKeys.Count }
 	} finally {
-		_AHK_SendInput := Saved.Send
+		_AHK_SendBatch := Saved.Send
 		_TapHoldKeyIsDown := Saved.KeyIsDown
 		_TH_SyntheticHeldKeys := Saved.Held
 		_TH_SyntheticReleasePendingKeys := Saved.Pending

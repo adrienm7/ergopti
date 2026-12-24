@@ -1,8 +1,8 @@
-﻿; static/ergopti_plus/windows/_generated/llm_profiles_data.ahk
+﻿; apps/ergoptia/src/windows/_generated/llm_profiles_data.ahk
 
 ; ==========================================
 ; AUTO-GENERATED — do not edit manually
-; Sources: static/ergopti_plus/_shared/ai/data/legacy_ids.json, static/ergopti_plus/_shared/ai/data/profiles.json
+; Sources: apps/ergoptia/src/_shared/ai/data/legacy_ids.json, apps/ergoptia/src/_shared/ai/data/profiles.json
 ; Run: npm run codegen:llm-profiles-data:ahk
 ; ==========================================
 

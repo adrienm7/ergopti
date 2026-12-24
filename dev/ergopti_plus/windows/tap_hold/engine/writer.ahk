@@ -46,7 +46,7 @@
 
 ; Ordered list of physical keys exposed in the tap-hold tray submenu.
 ; Each entry: Map("id" => v2_key_id, "i18n" => label_i18n_key,
-;                 "hand" => "left"|"right").
+;                 "hand" => "left"|"right", "combinations" => Boolean).
 ;
 ; Built from the shared key catalogue, the ``ahk`` column of [tap_hold.catalog]
 ; in _shared/tap_hold/data/defaults.toml, in catalogue order. It was a hardcoded
@@ -86,7 +86,18 @@ _TH_BuildKeyDefs() {
 		}
 		if !Entry.Has("ahk")
 			continue
-		Out.Push(Map("id", Entry["ahk"], "i18n", KeyNameI18n(Entry["id"]), "hand", Hand))
+		; `combinations = false` keeps the key out of « Combinaisons de touches »
+		; (the Copilot and Menu keys arm no pair hotkey); any other value is a
+		; broken catalogue, as the shared Lua reader refuses it.
+		Pairs := true
+		if Entry.Has("combinations") {
+			if !(Entry["combinations"] is Integer) || Entry["combinations"] != false {
+				try LoggerError("TapHoldWriter", "[tap_hold.catalog] key '{1}' sets combinations to something other than false — left out.", Entry["id"])
+				continue
+			}
+			Pairs := false
+		}
+		Out.Push(Map("id", Entry["ahk"], "i18n", KeyNameI18n(Entry["id"]), "hand", Hand, "combinations", Pairs))
 	}
 	return Out
 }
@@ -387,6 +398,59 @@ WriteTapHoldTap(KeyId, ActionId, WriterFn := 0, ReplaceFn := 0,
 	return _TH_CommitTapHoldMutation("tap",
 		_TH_BuildTapCandidate.Bind(KeyId, ActionId),
 		WriterFn, ReplaceFn, DeleteFn, AuthorizeFn)
+}
+
+/**
+ * Persists one tap-dance slot of a key (TapDanceTapFields, TapDanceHoldFields):
+ * a tap action, or for a hold slot a hold-picker id or an action. "" removes
+ * the slot, so the key no longer waits for that count.
+ * @param {String} KeyId Shared physical-key identifier.
+ * @param {String} Field One of the tap-dance fields.
+ * @param {String} Value What the slot does, "" for nothing.
+ * @returns {Integer|Boolean} Strict1 after publication, or false after refusal.
+ */
+WriteTapDanceSlot(KeyId, Field, Value, WriterFn := 0, ReplaceFn := 0,
+		DeleteFn := 0, AuthorizeFn := 0) {
+	InheritedCritical := A_IsCritical
+	if InheritedCritical {
+		Critical("Off")
+		try return WriteTapDanceSlot(KeyId, Field, Value, WriterFn, ReplaceFn, DeleteFn, AuthorizeFn)
+		finally Critical(InheritedCritical)
+	}
+	Known := false, IsHold := false
+	for _, Name in TapDanceTapFields()
+		Known := Known || Name == Field
+	for _, Name in TapDanceHoldFields()
+		IsHold := IsHold || Name == Field
+	if !(KeyId is String) || KeyId == "" || !(Value is String) || !(Known || IsHold) {
+		try LoggerError("TapHoldWriter", "Refusing an invalid tap-dance slot update.")
+		return false
+	}
+	IsHoldChoice := false
+	if (IsHold && Value != "") {
+		_TapHoldHoldModifierParts(Value, &Invalid)
+		IsHoldChoice := Invalid.Length == 0 || Value == "nav"
+	}
+	if (Value != "" && !IsHoldChoice && !GestureActionIsAssignable(Value, true)) {
+		try LoggerError("TapHoldWriter", "Refusing unknown tap-dance action '{1}' for key '{2}'.", Value, KeyId)
+		return false
+	}
+	return _TH_CommitTapHoldMutation("tap-dance",
+		_TH_BuildTapDanceCandidate.Bind(KeyId, Field, Value),
+		WriterFn, ReplaceFn, DeleteFn, AuthorizeFn)
+}
+
+_TH_BuildTapDanceCandidate(KeyId, Field, Value, Candidate) {
+	if !_TH_CandidateEntry(Candidate, KeyId, &Entry)
+		return false
+	; An empty slot is absent, except over inherited defaults: absent, the shipped
+	; slot would come back.
+	if (Value != "" || Candidate.Get("inherit_defaults", false))
+		Entry[Field] := Value
+	else if Entry.Has(Field)
+		Entry.Delete(Field)
+	_TH_RebindEnables(Entry)
+	return 1
 }
 
 /**
@@ -1449,7 +1513,9 @@ _TH_TomlFormatLine(Key, Value) {
 	; Check numeric types first — integer 0 satisfies (Value = false) in AHK v2,
 	; so the Type() guard must come before any boolean comparison
 	if (Type(Value) == "Integer" or Type(Value) == "Float") {
-		return Key . " = " . Value
+		; A Float concatenated as is spells seventeen digits (0.35 became
+		; 0.34999999999999998 in tap_hold.toml): it goes through the TOML renderer.
+		return Key . " = " . (Type(Value) == "Float" ? TOML_RenderValue(Value) : Value)
 	}
 	if (Value == true) {
 		return Key . " = true"

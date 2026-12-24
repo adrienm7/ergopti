@@ -27,29 +27,13 @@
 
 
 
-; ==================================================
-; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-; Reads a file by path relative to the windows/ driver root.
-; A_ScriptDir is the tests/ directory; its parent is windows/.
-_TACT_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
 ; ====================================================
 ; ====================================================
-; ======= 2/ Timer-cancellation assertions ===========
+; ======= 1/ Timer-cancellation assertions ===========
 ; ====================================================
 ; ====================================================
 
 _TACT_CancelTimerCalledAfterTryAcceptTab() {
-	Src := _TACT_ReadSource("bridge.ahk")
 	Body := _DriverFuncBody("LLM_Bridge_FeedKeyDownIfActive")
 	Assert(Body != "",
 		"LLM_Bridge_FeedKeyDownIfActive must exist in ai/engine/bridge.ahk")

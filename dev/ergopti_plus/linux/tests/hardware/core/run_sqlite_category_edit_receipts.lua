@@ -12,6 +12,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-category-transactions-XXXXXX"))
 local previous_xdg = {}
@@ -28,8 +30,9 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv(variable, root .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-write(root .. "/config/ergopti/config.toml", "[metrics]\nenabled = true\n")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+write(root .. "/config/" .. APP_FOLDER .. "/config.toml", "[metrics]\nenabled = true\n")
 
 local Writer = require("metrics.engine.journal.sqlite_writer")
 local Bridge = require("metrics.ui.metrics_apps.bridge")
@@ -50,7 +53,7 @@ end
 
 local Store = require("metrics.engine.apps.category_store")
 local Json = require("core.text.engine.json")
-local category_path = root .. "/config/ergopti/" .. Store.FILE_NAME
+local category_path = root .. "/config/" .. APP_FOLDER .. "/" .. Store.FILE_NAME
 
 local function read_category_file()
 	local file = io.open(category_path, "rb")

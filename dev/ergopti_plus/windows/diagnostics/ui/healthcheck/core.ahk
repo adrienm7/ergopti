@@ -323,7 +323,7 @@ HealthCheck_Config() {
 	English := JsonParse(FSReadStrict(_SharedDir . "\core\i18n\data\locales\en.json"))
 	for Key, Value in English
 		if SubStr(Key, 1, 12) == "healthcheck."
-			Schema["export_strings"][Key] := Value
+			Schema["export_strings"][Key] := I18nFillProductNames(Value)
 	RawSchema := _HC_ValueToJson(Schema)
 	_HC_Config := Map(
 		"schema",        Schema,
@@ -753,6 +753,7 @@ HealthCheck_ShowWindow() {
 			G.Show()
 		} else {
 			G := _HC_NewWindow()
+			WebView_DressWindow(G)
 			G.MarginX := 0
 			G.MarginY := 0
 			ContentCtl := G.Add("Text", "x0 y0 w" . HC_WIDTH . " h" . HC_HEIGHT, "")

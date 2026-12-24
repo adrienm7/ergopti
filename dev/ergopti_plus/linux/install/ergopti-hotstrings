@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/install/ergopti-hotstrings
+# apps/ergoptia/src/linux/install/ergopti-hotstrings
 #
 # Wrapper shell script for the Ergopti hotstring expansion daemon.
 #
@@ -114,7 +114,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 ERGOPTI_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd -P)"
 
 DRIVER_ROOT="${ERGOPTI_ROOT}/linux"
-# _shared, with the underscore. The tree is static/ergopti_plus/_shared in a
+# _shared, with the underscore. The tree is apps/ergoptia/src/_shared in a
 # checkout and ${INSTALL_ROOT}/_shared once installed, and both install.sh and
 # the package builder spell it that way. This line said "shared" for a long time
 # and nobody noticed, because the daemon rebuilds package.path from its own
@@ -149,7 +149,7 @@ Options :
   --help            Affiche ce message d'aide
 
 Variables d'environnement :
-  ERGOPTI_CONFIG    Répertoire de configuration (défaut : ~/.config/ergopti)
+  ERGOPTI_CONFIG    Répertoire de configuration (défaut : ~/.config/ergoptia)
 HELP
 		exit 0
 		;;

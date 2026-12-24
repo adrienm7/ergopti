@@ -11,6 +11,7 @@
 --- USAGE:
 ---     lua tests/run.lua                  # Run from the hammerspoon driver root
 ---     lua tests/run.lua --module=meta    # One CI shard (tests/support/module_groups.lua)
+---     lua tests/run.lua --files=list.txt # The listed test files (verify-change feature tests)
 ---
 --- The runner exits non-zero when at least one assertion fails so it can be
 --- wired into CI without further glue.
@@ -27,7 +28,7 @@ if package.config:sub(1, 1) == "\\" then native_path = native_path:gsub("\\", "/
 local driver_root = assert(native_path:match("^(.*)/tests/run%.lua$"), "the unit runner is outside its driver root")
 
 -- The _shared/ Lua libraries live one level above the HS driver root
--- (i.e. in static/ergopti_plus/_shared/). The shims in infra/ need this
+-- (i.e. in apps/ergoptia/src/_shared/). The shims in infra/ need this
 -- entry to resolve lib.toml.codec, lib.toml.reader, and lib.toml.writer modules.
 local drivers_root  = driver_root:match("^(.*)/[^/]+$") or driver_root
 local shared_lua    = drivers_root .. "/_shared"
@@ -52,6 +53,10 @@ package.path = table.concat({
 -- real HOME is replaced by a scratch directory for this process (see
 -- _shared/tests/lua/core/runner_home.lua). Done before any module resolves a path.
 require("tests.lua.core.runner_home").isolate()
+-- Production spawns run with poisoned fakes first on PATH: a command that
+-- names a program without its absolute path fails the run
+-- (_shared/tests/lua/core/runner_poisoned_path.lua).
+require("tests.lua.core.runner_poisoned_path").install(drivers_root)
 
 local helpers = require("tests.helpers")
 local shell_quote = require("core.text.engine.utils_core").shell_quote
@@ -61,20 +66,30 @@ local ModuleIsolation = require("tests.support.module_isolation")
 local OnlySelector = require("tests.support.only_selector")
 local ModuleGroups = require("tests.support.module_groups")
 local Discovery = require("tests.lua.core.runner_discovery")
+local RunnerFiles = require("tests.lua.core.runner_files")
+local RunnerRedFile = require("tests.lua.core.runner_red_file")
 
 -- --only accepts an exact test module path/name or a historical case-name
 -- substring, so one file or behaviour can be re-run from a red message
 -- arg is the global Lua args table.
 -- --module selects one domain group so CI can shard the suite.
+-- --files names a list of test files, the tests of the features a change touches
+-- (or ERGOPTI_TEST_FILES, below).
+-- --red-file writes which modules are red (runner_red_file.lua).
+-- --shuffle runs the modules in the order of a seed (runner_files.lua).
 local only_filter = nil
 local module_group = nil
+local files_list = nil
+local red_file = nil
+local shuffle_seed = nil
 if arg then
 	local index = 1
 	while index <= #arg do
 		local option, value = arg[index]:match("^(%-%-[%w%-]+)=(.*)$")
 		local separated = option == nil
 		option = option or arg[index]
-		if option ~= "--only" and option ~= "--module" then
+		if option ~= "--only" and option ~= "--module" and option ~= "--files" and option ~= "--red-file"
+			and option ~= "--shuffle" then
 			io.stderr:write("tests/run.lua: unknown argument " .. tostring(arg[index]) .. "\n")
 			os.exit(2)
 		end
@@ -83,9 +98,20 @@ if arg then
 			io.stderr:write("tests/run.lua: " .. option .. " requires a nonempty value\n")
 			os.exit(2)
 		end
-		if option == "--only" then only_filter = value else module_group = value end
+		if option == "--only" then only_filter = value
+		elseif option == "--files" then files_list = value
+		elseif option == "--red-file" then red_file = value
+		elseif option == "--shuffle" then shuffle_seed = value
+		else module_group = value end
 		index = index + (separated and 2 or 1)
 	end
+end
+-- ERGOPTI_TEST_FILES names the same list as --files: CI passes the Unit rows
+-- the change impact plan scoped this way, so the qualified command stays one
+-- reviewed line. An argument wins; an empty value means the whole group.
+if files_list == nil then
+	local listed = os.getenv("ERGOPTI_TEST_FILES")
+	if listed ~= nil and listed ~= "" then files_list = listed end
 end
 
 -- Inject the hs stub as a global before any test loads source modules
@@ -153,6 +179,15 @@ if module_group then
 		string.format("no test modules discovered for group %q", module_group))
 	print(string.format("Module group %q: %d of %d module(s)", module_group, #discovered_modules, total))
 end
+if files_list then
+	local total = #discovered_modules
+	discovered_modules = RunnerFiles.select(discovered_modules, files_list)
+	print(string.format("--files: %d of %d module(s)", #discovered_modules, total))
+end
+if shuffle_seed then
+	discovered_modules = RunnerFiles.shuffle(discovered_modules, shuffle_seed)
+	print("--shuffle=" .. shuffle_seed)
+end
 local modules_to_load, narrowed, case_filter = OnlySelector.select_modules(
 	discovered_modules,
 	only_filter,
@@ -174,8 +209,10 @@ if only_filter and only_filter ~= "" then
 end
 
 local total_modules = 0
+local drop_test_modules = ModuleIsolation.capture_test_library(driver_root, shared_lua)
 for _, mod_name in ipairs(modules_to_load) do
 	total_modules = total_modules + 1
+	drop_test_modules()
 	ModuleIsolation.purge(driver_root, shared_lua)
 	print(string.format("\n>>> Loading %s", mod_name))
 	local ok, err = helpers.measure_module(mod_name, function() return require(mod_name) end)
@@ -195,6 +232,8 @@ print(string.format(
 	"\n========================================\nOVERALL RESULTS:\nTotal modules: %d\nPassed tests:  %d\nFailed tests:  %d\n========================================",
 	total_modules, r.passed, r.failed
 ))
+
+RunnerRedFile.publish(red_file, total_modules, r, helpers.timing_failed())
 
 if r.failed > 0 then
 	print("\n--- DETAILED FAILURES ---")

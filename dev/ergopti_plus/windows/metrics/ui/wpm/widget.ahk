@@ -38,29 +38,42 @@ _WPMWidget_DarkenHex(hex) {
 }
 
 
+; The one factory of the widget's frameless, always-on-top windows: the compact
+; pill, the graph and the edit bar (edit.ahk). Keeping a single Gui call here keeps
+; every such window in the one file admitted to drop its frame.
+; @param Title {String} The branded window title.
+; @param Layered {Boolean} True for a surface painted by UpdateLayeredWindow; the
+;   edit bar holds plain controls and must not be layered.
+; @returns {Gui} The new, hidden window.
+_WPMWidget_NewOverlayGui(Title, Layered) {
+		return Gui("+AlwaysOnTop -Caption +ToolWindow -DPIScale" . (Layered ? " +E0x80000" : ""), Title)
+}
+
+
 WPMWidget_BuildCompact() {
 		Existing := WPMWidget._gui
-		w       := WPMWidgetConst.W
-		h       := WPMWidgetConst.H
-		h_num   := WPMWidgetConst.H_NUMBER
-		h_gap   := WPMWidgetConst.H_GAP
-		h_unit  := WPMWidgetConst.H_UNIT
+		; Every length at the widget's size (WPMWidget.scale, edit.ahk).
+		w       := WPMWidget_Px(WPMWidgetConst.W)
+		h       := WPMWidget_Px(WPMWidgetConst.H)
+		h_num   := WPMWidget_Px(WPMWidgetConst.H_NUMBER)
+		h_gap   := WPMWidget_Px(WPMWidgetConst.H_GAP)
+		h_unit  := WPMWidget_Px(WPMWidgetConst.H_UNIT)
 		strip_y := h_num + h_gap
 		dark_bg := _WPMWidget_DarkenHex(WPMWidgetConst.COLOR_BG_IDLE)
 
-		g := Gui("+AlwaysOnTop -Caption +ToolWindow +E0x80000 -DPIScale", "Ergoptia WPM")
+		g := _WPMWidget_NewOverlayGui(Identifiers.ProductNames.ByName["app"] . " WPM", true)
 		try {
 			g.BackColor := WPMWidgetConst.COLOR_BG_IDLE
 			g.MarginX   := 0
 			g.MarginY   := 0
 			; Large WPM number — vertically centred in the upper zone.
-			g.SetFont("s" . WPMWidgetConst.NUMBER_FONT_SIZE . " w700 c" . WPMWidgetConst.COLOR_TXT_IDLE, "Segoe UI")
+			g.SetFont("s" . WPMWidget_Px(WPMWidgetConst.NUMBER_FONT_SIZE) . " w700 c" . WPMWidgetConst.COLOR_TXT_IDLE, "Segoe UI")
 			lbl_wpm := g.AddText("x0 y0 w" . w . " h" . h_num . " Center BackgroundTrans +0x200", "—")
 			; Darker strip behind the unit label (drawn before the label so it appears below it).
 			g.SetFont("s1", "Segoe UI")
 			lbl_strip := g.AddText("x0 y" . strip_y . " w" . w . " h" . h_unit . " Background" . dark_bg, "")
 			; Unit label text drawn on top of the strip.
-			g.SetFont("s" . WPMWidgetConst.UNIT_FONT_SIZE . " w600 c" . WPMWidgetConst.COLOR_TXT_IDLE, "Segoe UI")
+			g.SetFont("s" . WPMWidget_Px(WPMWidgetConst.UNIT_FONT_SIZE) . " w600 c" . WPMWidgetConst.COLOR_TXT_IDLE, "Segoe UI")
 			lbl_unit := g.AddText("x0 y" . strip_y . " w" . w . " h" . h_unit . " Center BackgroundTrans",
 					t("menu.metrics.wpm_unit"))
 			lbl_wpm.OnEvent("Click",   WPMWidget_DragStart)
@@ -71,7 +84,7 @@ WPMWidget_BuildCompact() {
 			OnMessage(0x0232, WPMWidget_DragEnd, 1)
 			; Rounded corners of the canon's radius, as on macOS and Linux: the pill
 			; used to be the only square one.
-			Diameter := 2 * WPMWidgetConst.CORNER_R
+			Diameter := 2 * WPMWidget_Px(WPMWidgetConst.CORNER_R)
 			_WPMWidget_ApplyRoundedRegion(g.Hwnd, w, h, Diameter)
 		} catch Any as Err {
 			try g.Destroy()
@@ -164,7 +177,7 @@ _WPMWidget_NameForReaders(GuiRef, Value, ScreenReaderFn := 0, NameFn := 0) {
 
 WPMWidget_BuildGraph() {
 		Existing := WPMWidget._graph_gui
-		g := Gui("+AlwaysOnTop -Caption +ToolWindow +E0x80000 -DPIScale", "Ergoptia WPM Graph")
+		g := _WPMWidget_NewOverlayGui(Identifiers.ProductNames.ByName["app"] . " WPM Graph", true)
 		try {
 			g.BackColor := WPMWidgetConst.COLOR_BG_IDLE
 			g.MarginX   := 0
@@ -178,8 +191,8 @@ WPMWidget_BuildGraph() {
 			; the same entry point the three compact labels give the compact mode.
 			; UpdateLayeredWindow paints the window from its own bitmap and never renders
 			; child controls, so this one is invisible and serves purely as a hit target.
-			drag_area := g.AddText("x0 y0 w" . WPMWidgetConst.GRAPH_W
-					. " h" . WPMWidgetConst.GRAPH_H . " BackgroundTrans", "")
+			drag_area := g.AddText("x0 y0 w" . WPMWidget_Px(WPMWidgetConst.GRAPH_W)
+					. " h" . WPMWidget_Px(WPMWidgetConst.GRAPH_H) . " BackgroundTrans", "")
 			drag_area.OnEvent("Click", WPMWidget_DragStart)
 			g.OnEvent("Close", WPMWidget_Close)
 			OnMessage(0x0232, WPMWidget_DragEnd, 1)
@@ -322,11 +335,12 @@ WPMWidget_RenderGraph(Label, AccentHex, Native := _WPMGdipFrameNative) {
 				}
 				; Snapshot history so a concurrent WPMWidget_Push cannot mutate it mid-draw.
 				Hist := WPMWidget._graph_hist.Clone()
-				; The Gui is -DPIScale (physical pixels); render in logical coordinates.
+				; The Gui is -DPIScale (physical pixels); render in logical coordinates,
+				; magnified by the size the user gave the widget (edit.ahk).
 				dpi := DllCall("GetDpiForWindow", "Ptr", g.Hwnd, "UInt")
 				if (dpi < 72)
 						dpi := 96
-				Scale := dpi / 96.0
+				Scale := dpi / 96.0 * WPMWidget.scale
 
 				DrawFn(MemDC, W, H) {
 						FrameResult := _WPMGdipRunFrame(MemDC,
@@ -567,8 +581,8 @@ WPMWidget_DragEnd(WParam := 0, LParam := 0, Message := 0, Hwnd := 0,
 		gui_ref.GetPos(&fx, &fy)
 		if WPMWidget.show_graph {
 				; bottom-right = graph top-left + graph size; compact top-left = bottom-right - compact size
-				NewX := fx + WPMWidgetConst.GRAPH_W - WPMWidgetConst.W
-				NewY := fy + WPMWidgetConst.GRAPH_H - WPMWidgetConst.H
+				NewX := fx + WPMWidget_Px(WPMWidgetConst.GRAPH_W) - WPMWidget_Px(WPMWidgetConst.W)
+				NewY := fy + WPMWidget_Px(WPMWidgetConst.GRAPH_H) - WPMWidget_Px(WPMWidgetConst.H)
 		} else {
 				NewX := fx
 				NewY := fy

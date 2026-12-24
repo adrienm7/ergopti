@@ -129,6 +129,10 @@ function Invoke-OllamaArchiveEntry {
 		$failure = [ordered]@{ ok = $false; phase = 'refused'; cleanup_pending = $true;
 			ticket = $entryRequest.ticket; error = 'native_archive_download_refused'; exception_type = $_.Exception.GetType().FullName;
 			failure_evidence = $evidence }
+		# Only the typed fields of managed_network.json, never a message or a URL.
+		if ($data.Contains('ollama_network_receipt') -and $data['ollama_network_receipt'] -is [hashtable]) {
+			$failure.network_receipt = $data['ollama_network_receipt']
+		}
 		if ($_.Exception.Data.Contains('ollama_creation_receipt')) { $failure.creation_receipt = $_.Exception.Data['ollama_creation_receipt'] }
 		elseif ($null -ne $retainedReceipt) { $failure.creation_receipt = $retainedReceipt }
 		$completion.receipt = $failure

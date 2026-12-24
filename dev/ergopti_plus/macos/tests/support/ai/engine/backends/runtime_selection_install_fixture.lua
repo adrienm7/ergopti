@@ -8,15 +8,17 @@
 --- leaks from one file to the next.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 local HOME = "/Users/fixture"
 local PATH_DIR = "/fixture/path/bin"
-local MANAGED_DIR = HOME .. "/Library/Application Support/Ergopti/ollama"
+local MANAGED_DIR = HOME .. "/Library/Application Support/" .. APP_FOLDER .. "/ollama"
 local MANAGED_BIN = MANAGED_DIR .. "/ollama"
-local NATIVE_DIR = HOME .. "/Library/Application Support/Ergopti/ollama-native-http"
+local NATIVE_DIR = HOME .. "/Library/Application Support/" .. APP_FOLDER .. "/ollama-native-http"
 local NATIVE_BIN = NATIVE_DIR .. "/ollama"
-local MLX_VENV = HOME .. "/Library/Application Support/Ergopti/mlx-venv"
+local MLX_VENV = HOME .. "/Library/Application Support/" .. APP_FOLDER .. "/mlx-venv"
 
 local CANDIDATES = {
 	{ path = "/Applications/Ollama.app/Contents/Resources/ollama", source = "app" },
@@ -57,7 +59,7 @@ end
 local DEFAULT_ENV = {
 	HOME = HOME,
 	PATH = PATH_DIR,
-	ERGOPTI_CONFIG_DIR = "/Applications/ErgoptiPlus.app/Contents/Resources/static",
+	ERGOPTI_CONFIG_DIR = "/Applications/Ergoptia.app/Contents/Resources/apps",
 	ERGOPTI_OLLAMA_BIN = false,
 }
 

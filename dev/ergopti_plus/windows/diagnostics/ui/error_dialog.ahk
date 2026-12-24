@@ -46,7 +46,7 @@ global ED_HOST_ACCESS_ALLOW := 1
 global ED_SETTING_SECTION := "script"
 global ED_SETTING_KEY     := ConfigLeaf.SHOW_ERROR_DIALOG
 
-; How often a window decided during boot checks again whether the driver is ready
+; How often a window decided during a boot or a reload looks again whether it may open
 global ED_BOOT_RETRY_MS := 500
 
 ; Arms the one-shot timers of ErrorDialog_OnError; a test captures them instead
@@ -304,7 +304,7 @@ ErrorDialog_Report(Record, PerformFn := 0) {
 ; ==============================
 ; ==============================
 
-; Opens the window for a decided error, once the driver is ready. Runs on a
+; Opens the window for a decided error, once the driver is ready and stays. Runs on a
 ; timer thread, never on the logging call's.
 ; @param Record {Map} { kind, module, message, time }
 _ErrorDialog_Present(Record) {
@@ -312,7 +312,9 @@ _ErrorDialog_Present(Record) {
 	global _ED_PendingRecord, _ED_TimerFn
 	if _ED_PendingRecord != Record
 		return
-	if (!IsSet(_DriverBootPhase) || _DriverBootPhase != "ready") {
+	; A reload under way would wait for the window it opens in the driver that ends. The
+	; log has the error, and a refused reload shows it.
+	if (!IsSet(_DriverBootPhase) || _DriverBootPhase != "ready" || ReloadTerminalHandoffActive()) {
 		_ED_TimerFn.Call(_ErrorDialog_Present.Bind(Record), -ED_BOOT_RETRY_MS)
 		return
 	}
@@ -396,6 +398,9 @@ _ErrorDialog_Open(Record) {
 		G := _ErrorDialog_NewWindow()
 		Host := {Window: G, Controller: 0, WebView: 0, Subscription: 0, Session: Fields,
 			Pending: 0, Building: true, Closing: false, Cancelled: false, Epoch: Epoch}
+		if !_ErrorDialog_IsCurrent(Epoch)
+			return false
+		WebView_DressWindow(G)
 		if !_ErrorDialog_IsCurrent(Epoch)
 			return false
 		G.MarginX := 0

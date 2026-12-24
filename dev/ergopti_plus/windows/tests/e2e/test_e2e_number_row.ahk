@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/e2e/test_e2e_number_row.ahk
+﻿; apps/ergoptia/src/windows/tests/e2e/test_e2e_number_row.ahk
 
 ; ==============================================================================
 ; MODULE: E2E Number Row (headless)

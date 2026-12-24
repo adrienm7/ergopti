@@ -1,4 +1,4 @@
-# Ergopti layout source fixture (docs/design/layout-source-format.md).
+# Ergopti layout source fixture (packages/layout/format/schema/layout-source-format.md).
 # It holds what a .keylayout carries natively (layers with left/right and
 # optional modifiers, a ligature, chained dead keys, a dead key pressed inside
 # another, compose identities, a native remap, the ANSI derivation) and records

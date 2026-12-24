@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# static/ergopti_plus/linux/tests/hardware/core/run_atspi_focus.sh
+# apps/ergoptia/src/linux/tests/hardware/core/run_atspi_focus.sh
 #
 # The secure-field probe against a real accessibility bus, a real window
 # manager and real GTK applications — the only setting in which the defect it

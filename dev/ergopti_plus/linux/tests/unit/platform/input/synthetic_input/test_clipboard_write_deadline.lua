@@ -29,20 +29,22 @@ end
 --- @param route string Desktop clipboard executable.
 --- @param body function Receives clipboard and the private process state.
 local function with_backend(route, body)
-	local names = { "clipboard.adapters.clipboard", "core.process.adapters.shell_runner", "core.ui.engine.display_server" }
+	local names = { "clipboard.adapters.clipboard", "core.process.adapters.shell_runner", "core.ui.engine.display_server",
+		"core.process.engine.system_commands" }
 	local previous = {}
 	for _, name in ipairs(names) do previous[name] = package.loaded[name] end
 	local root = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-clipboard-bound-XXXXXX"))
 	local state = { commands = {}, root = root }
-	local command = route == "wl-copy" and "wl-copy"
-		or route == "xclip" and "xclip -selection clipboard -in" or "xsel --clipboard --input"
+	local private = root .. "/" .. route
+	local command = route == "wl-copy" and private
+		or route == "xclip" and private .. " -selection clipboard -in" or private .. " --clipboard --input"
 	local okay, detail = xpcall(function()
 		write(root .. "/current", "saved")
-		write(root .. "/" .. route, "#!/bin/sh\nset -eu\ncat > " .. Shell.quote(root .. "/stdin")
-			.. "\nif [ -f " .. Shell.quote(root .. "/delayed") .. " ]; then sleep 2; fi\n"
-			.. "cat " .. Shell.quote(root .. "/stdin") .. " > " .. Shell.quote(root .. "/current")
+		write(root .. "/" .. route, "#!/bin/sh\nset -eu\n/bin/cat > " .. Shell.quote(root .. "/stdin")
+			.. "\nif [ -f " .. Shell.quote(root .. "/delayed") .. " ]; then /bin/sleep 2; fi\n"
+			.. helpers.program("cat") .. " " .. Shell.quote(root .. "/stdin") .. " > " .. Shell.quote(root .. "/current")
 			.. "\nprintf done > " .. Shell.quote(root .. "/completed") .. "\n")
-		assert(Shell.run("chmod 700 " .. Shell.quote(root .. "/" .. route)))
+		assert(Shell.run(helpers.program("chmod") .. " 700 " .. Shell.quote(root .. "/" .. route)))
 		package.loaded["core.process.adapters.shell_runner"] = {
 			has_command = function(name)
 				return name == route or (route == "wl-copy" and name == "wl-paste")
@@ -55,18 +57,19 @@ local function with_backend(route, body)
 				state.commands[#state.commands + 1] = selected
 				return Shell.with_exact_stdin(selected, text)
 			end,
-			run = function(selected)
-				-- Only this child gets the private backend, never the process environment.
-				return Shell.run("env PATH=" .. Shell.quote(root .. ":" .. assert(os.getenv("PATH")))
-					.. " sh -c " .. Shell.quote(selected))
-			end,
+			run = function(selected) return Shell.run(selected) end,
 		}
+		-- The trusted resolver names the private backend; nothing reads PATH.
+		local resolver = previous["core.process.engine.system_commands"]
+		package.loaded["core.process.engine.system_commands"] = setmetatable({
+			path = function(name) if name == route then return private end; return resolver.path(name) end,
+		}, { __index = resolver })
 		package.loaded["core.ui.engine.display_server"] = {
 			is_wayland = function() return route == "wl-copy" end,
 			is_x11 = function() return route ~= "wl-copy" end,
 		}
 		package.loaded["clipboard.adapters.clipboard"] = nil
-		state.expected = "timeout 1 " .. command
+		state.expected = "/usr/bin/timeout 1 " .. command
 		state.delay = function(enabled)
 			if enabled then write(root .. "/delayed", "yes") else os.remove(root .. "/delayed") end
 		end
@@ -75,7 +78,7 @@ local function with_backend(route, body)
 		body(require("clipboard.adapters.clipboard"), state)
 	end, debug.traceback)
 	for _, name in ipairs(names) do package.loaded[name] = previous[name] end
-	local cleaned = Shell.run("rm -rf " .. Shell.quote(root))
+	local cleaned = Shell.run(helpers.program("rm") .. " -rf " .. Shell.quote(root))
 	if not okay then error(detail, 0) end
 	assert(cleaned, "private clipboard process files must be removed")
 end

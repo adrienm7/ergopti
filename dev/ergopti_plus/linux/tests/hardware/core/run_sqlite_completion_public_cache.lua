@@ -8,11 +8,14 @@
 
 -- Independent real-SQLite public cache proof. Software output only.
 local uv=require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local root=assert(uv.fs_mkdtemp("/tmp/ergopti-cache-independent-XXXXXX"))
 for _, name in ipairs({"CONFIG","DATA","CACHE","STATE"}) do assert(uv.os_setenv("XDG_"..name.."_HOME",root.."/"..name:lower())) end
-assert(uv.fs_mkdir(root.."/config",448)); assert(uv.fs_mkdir(root.."/config/ergopti",448))
-local config=assert(io.open(root.."/config/ergopti/config.toml","w")); assert(config:write("[metrics]\nenabled = true\n") and config:close())
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root.."/config",448)); assert(uv.fs_mkdir(root.."/config/" .. APP_FOLDER,448))
+local config=assert(io.open(root.."/config/" .. APP_FOLDER .. "/config.toml","w")); assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local K=require("metrics.engine.keystats")
 local W=require("metrics.engine.journal.sqlite_writer")
 K.init({sqlite_path=root.."/metrics.sqlite",log_dir=root.."/logs"})
@@ -68,7 +71,7 @@ for _,tbl in ipairs({"agg_app_day","agg_app_day_errors","agg_app_day_session"}) 
  if ok then print("PASS independent public cache "..tbl) else failures=failures+1; io.stderr:write("FAIL independent public cache "..tbl..": "..err.."\n") end
 end
 assert(checks==3,"independent public cache subject floor")
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove_owned(p)
  local st=assert(uv.fs_lstat(p))
  if st.type=="directory" then for n in uv.fs_scandir_next,assert(uv.fs_scandir(p)) do remove_owned(p.."/"..n) end; assert(uv.fs_rmdir(p)) else assert(uv.fs_unlink(p)) end

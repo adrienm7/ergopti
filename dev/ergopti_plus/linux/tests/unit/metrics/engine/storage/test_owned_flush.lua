@@ -3,6 +3,7 @@
 --- Logical ownership regressions. Native SQLite/pipe/process receipts are covered
 --- by run_sqlite_owned_flush_receipts.lua; these ports deliberately stage ACKs.
 local helpers = require("tests.helpers")
+local Await = require("tests.support.core.await")
 local it = require("tests.support.metrics.preferences_fixture").it
 local Fakes = require("tests.fakes")
 local function assert_false(value) helpers.assert_eq(value, false) end
@@ -45,7 +46,8 @@ helpers.describe("native metrics fixture SQLite admission", function()
 		for _, name in ipairs({ "fs_mkdtemp", "os_getenv", "os_setenv", "os_unsetenv", "fs_open", "fs_write", "fs_close", "kill", "walk" }) do
 			helpers.assert_eq(debug.getinfo(uv[name], "S").what, "C", "the regression requires the actual native " .. name)
 		end
-		helpers.assert_eq(debug.getinfo(io.popen, "S").what, "C", "the real native child pipe must execute")
+		local native_popen = require("tests.lua.core.runner_poisoned_path").native(io.popen)
+		helpers.assert_eq(debug.getinfo(native_popen, "S").what, "C", "the real native child pipe must execute")
 		local directory = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-sqlite-witness-XXXXXX"))
 		local original_path = assert(uv.os_getenv("PATH"), "the test runner must declare PATH")
 		local original_tmp = uv.os_getenv("TMPDIR")
@@ -92,7 +94,7 @@ helpers.describe("native metrics fixture SQLite admission", function()
 end)
 
 helpers.describe("native metrics fixture construction deadlines", function()
-	for _, action in ipairs({ "stop", "reset", "flush" }) do
+	for _, action in ipairs({ "stop", "flush" }) do
 		for _, constructor in ipairs({ 1, 2 }) do
 			it("native-fixture-deadline: " .. action .. " observes constructor " .. constructor .. " after blocking work", function()
 				local uv = require("luv")
@@ -104,13 +106,16 @@ helpers.describe("native metrics fixture construction deadlines", function()
 				local directory = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-fixture-deadline-XXXXXX"))
 				local database = directory .. "/metrics.sqlite"
 				local armed, delayed, starts, collector = false, 0, 0, nil
+				local original_hrtime, skew_ns = uv.hrtime, 0
+				uv.hrtime = function() return original_hrtime() + skew_ns end
 				batch.start = function(...)
 					helpers.assert_eq(select(3, ...).timeout_ms, operation_ms, "every real child keeps its canonical deadline")
 					if armed and starts + 1 == constructor then
 						armed, delayed = false, delayed + 1
 						-- Construction can block before the genuine operation starts its
-						-- own unchanged deadline. No native receipt is synthesized here.
-						uv.sleep(operation_ms)
+						-- own unchanged deadline. The clock moves by that time, nothing
+						-- waits for it. No native receipt is synthesized here.
+						skew_ns = skew_ns + operation_ms * 1000000
 					end
 					starts = starts + 1
 					return original_start(...)
@@ -122,16 +127,13 @@ helpers.describe("native metrics fixture construction deadlines", function()
 						require("tests.support.metrics.consent_fixture").enable(owner)
 						owner.on_keydown("x", 1000, "fixture-deadline")
 						armed = true
-						if action == "reset" then
-							native.reset(owner)
-							helpers.assert_eq(owner.get_session_stats().keystrokes, 0, "only actual COMMIT resets the session")
-						elseif action == "flush" then
+						if action == "flush" then
 							native.flush(owner)
 							helpers.assert_eq(owner.get_session_stats().keystrokes, 1, "a COMMIT must preserve the live session")
 						end
 					end)
 				end, debug.traceback)
-				batch.start = original_start
+				batch.start, uv.hrtime = original_start, original_hrtime
 				-- Keep the regression's negative run from abandoning its real child
 				-- when the unfixed fixture rejects a freshly acquired operation.
 				local until_ns = uv.hrtime() + operation_ms * 1000000
@@ -165,24 +167,17 @@ helpers.describe("native metrics fixture retirement observation", function()
 		local native = require("tests.support.metrics.native_fixture")
 		local batch = require("core.fs.engine.sqlite_batch_process")
 		local operation_ms = require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms")
-		local original_spawn, original_timer_start, original_start = uv.spawn, uv.timer_start, batch.start
-		for _, name in ipairs({ "spawn", "timer_start", "run", "sleep", "new_check", "check_start", "walk" }) do
+		local original_spawn, original_start = uv.spawn, batch.start
+		local original_hrtime, skew_ns = uv.hrtime, 0
+		uv.hrtime = function() return original_hrtime() + skew_ns end
+		for _, name in ipairs({ "spawn", "run", "sleep", "new_check", "check_start", "walk" }) do
 			helpers.assert_eq(debug.getinfo(uv[name], "S").what, "C", "the regression requires the actual native " .. name)
 		end
 		local before = {}
 		uv.walk(function(handle) before[handle] = true end)
 		local directory = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-fixture-retirement-XXXXXX"))
 		local collector, child, pid, check
-		local armed, deadline_fired, blocked, exited = false, false, false, false
-		uv.timer_start = function(handle, timeout, repeat_ms, callback)
-			if armed and not pid and timeout == operation_ms and repeat_ms == 0 then
-				return original_timer_start(handle, timeout, repeat_ms, function(...)
-					deadline_fired = true
-					return callback(...)
-				end)
-			end
-			return original_timer_start(handle, timeout, repeat_ms, callback)
-		end
+		local armed, blocked, exited = false, false, false
 		uv.spawn = function(executable, options, callback)
 			if armed and not pid and options.args and tostring(options.args[1]):find("sqlite_process_worker.lua", 1, true) then
 				local handle, actual_pid, code = original_spawn(executable, options, function(...)
@@ -191,7 +186,7 @@ helpers.describe("native metrics fixture retirement observation", function()
 				end)
 				if handle then
 					pid = actual_pid
-					assert(uv.kill(pid, "sigstop") == 0)
+					assert(Await.stop(pid), "the child must have stopped before anything else reaches it")
 				end
 				return handle, actual_pid, code
 			end
@@ -208,8 +203,9 @@ helpers.describe("native metrics fixture retirement observation", function()
 					uv.close(check)
 					blocked = true
 					-- A real callback can cross the execution deadline before native
-					-- exit and close receipts get their next observation turn.
-					uv.sleep(operation_ms)
+					-- exit and close receipts get their next observation turn. The
+					-- clock moves by that time, nothing waits for it.
+					skew_ns = skew_ns + operation_ms * 1000000
 				end) == 0)
 			end
 			return request
@@ -223,7 +219,7 @@ helpers.describe("native metrics fixture retirement observation", function()
 				armed = true
 			end)
 		end, debug.traceback)
-		uv.spawn, uv.timer_start, batch.start = original_spawn, original_timer_start, original_start
+		uv.spawn, batch.start, uv.hrtime = original_spawn, original_start, original_hrtime
 		if check and not uv.is_closing(check) then uv.check_stop(check); uv.close(check) end
 		-- The negative baseline must also retire its exact real child. Preserve
 		-- its failed assertion while independently draining the acquired owner.
@@ -242,7 +238,7 @@ helpers.describe("native metrics fixture retirement observation", function()
 		for name in uv.fs_scandir_next, assert(uv.fs_scandir(directory)) do assert(uv.fs_unlink(directory .. "/" .. name)) end
 		assert(uv.fs_rmdir(directory))
 		helpers.assert_true(retired, "even the negative baseline must physically retire its child")
-		helpers.assert_true(blocked and deadline_fired and exited, "the actual callback, unchanged execution timeout and native exit must execute")
+		helpers.assert_true(blocked and exited, "the actual callback and native exit must execute")
 		helpers.assert_eq(absent, nil)
 		helpers.assert_eq(absence_code, "ESRCH", "the exact owned native PID must be gone")
 		helpers.assert_eq(residual, 0, "no newly acquired native handle may survive the scenario")
@@ -259,8 +255,9 @@ helpers.describe("native metrics fixture retirement observation", function()
 			local budget = require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms") * 1000000
 			local now, calls = 0, 0
 			local modeled = {
-				reset_session = function() calls = calls + 1; return false end,
-				pump_flush = function() end,
+				flush = function() return false end,
+				has_flush_debt = function() return true end,
+				pump_flush = function() calls = calls + 1 end,
 				get_flush_status = function() return { phase = phase, generation = 1 } end,
 			}
 			local modeled_uv = {
@@ -272,16 +269,16 @@ helpers.describe("native metrics fixture retirement observation", function()
 			local previous = package.loaded[module_name]
 			local called, ok, detail = pcall(function()
 				local fixture = helpers.load_module_with_dependency(module_name, "luv", modeled_uv)
-				return pcall(fixture.reset, modeled)
+				return pcall(fixture.flush, modeled)
 			end)
 			package.loaded[module_name] = previous
 			helpers.assert_true(called, ok)
 			helpers.assert_eq(ok, false, "an unchanged phase must never renew indefinitely")
-			helpers.assert_contains(detail, "native COMMIT and cleanup must acknowledge the reset")
+			helpers.assert_contains(detail, "the snapshot must commit before its projection is readable")
 			local physical = phase == "reservation" or phase == "commit" or phase == "resolve" or phase == "cleanup"
 			local windows = physical and 2 or 1
 			helpers.assert_eq(now, windows * budget, "only a physical phase receives one bounded retirement observation window")
-			helpers.assert_eq(calls, 1 + windows * 4, "each bounded observation must drive its original public owner")
+			helpers.assert_eq(calls, windows * 4, "each bounded observation must drive its original public owner")
 		end)
 	end
 end)
@@ -289,7 +286,7 @@ end)
 helpers.describe("native metrics fixture finite observation contract", function()
 	for _, scenario in ipairs({
 		{ name = "stable ownership expires", frozen = true, phases = { "reservation", "reservation", "reservation" }, generations = { 1, 1, 1 },
-			error = "native COMMIT and cleanup must acknowledge the reset" },
+			error = "the snapshot must commit before its projection is readable" },
 		{ name = "a phase cannot be revisited", phases = { "reservation", "commit", "reservation" }, generations = { 1, 1, 1 },
 			error = "revisited an acknowledged phase" },
 		{ name = "only one closing generation is admitted", phases = { "reservation", "reservation", "reservation" }, generations = { 1, 2, 3 },
@@ -300,7 +297,7 @@ helpers.describe("native metrics fixture finite observation contract", function(
 	}) do
 		it("native-fixture-deadline-model: " .. scenario.name, function()
 			local real = require("metrics.engine.keystats")
-			for _, name in ipairs({ "reset_session", "pump_flush", "get_flush_status" }) do
+			for _, name in ipairs({ "flush", "has_flush_debt", "pump_flush", "get_flush_status" }) do
 				helpers.assert_eq(type(real[name]), "function", "the model must mirror the real public methods")
 			end
 			local uv = require("luv")
@@ -309,11 +306,14 @@ helpers.describe("native metrics fixture finite observation contract", function(
 			end
 			local budget = require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms") * 1000000
 			local now, calls = 0, 0
+			local function settled() return not scenario.frozen and calls >= #scenario.phases end
 			local modeled = {
-				reset_session = function() calls = calls + 1; return not scenario.frozen and calls > #scenario.phases end,
-				pump_flush = function() end,
+				flush = function() return false end,
+				has_flush_debt = function() return not settled() end,
+				pump_flush = function() calls = calls + 1 end,
 				get_flush_status = function()
-					local index = scenario.frozen and math.min(calls, #scenario.phases) or calls
+					if settled() then return { phase = "idle", generation = 1, committed = true } end
+					local index = scenario.frozen and math.min(calls + 1, #scenario.phases) or calls + 1
 					return { phase = assert(scenario.phases[index]), generation = assert(scenario.generations[index]) }
 				end,
 			}
@@ -329,7 +329,7 @@ helpers.describe("native metrics fixture finite observation contract", function(
 			local previous = package.loaded[module_name]
 			local called, ok, detail = pcall(function()
 				local native = helpers.load_module_with_dependency(module_name, "luv", modeled_uv)
-				return pcall(native.reset, modeled)
+				return pcall(native.flush, modeled)
 			end)
 			package.loaded[module_name] = previous
 			helpers.assert_true(called, ok)
@@ -338,7 +338,6 @@ helpers.describe("native metrics fixture finite observation contract", function(
 				helpers.assert_contains(detail, scenario.error)
 			else
 				helpers.assert_true(ok, detail)
-				helpers.assert_eq(detail, true)
 			end
 		end)
 	end
@@ -410,85 +409,6 @@ helpers.describe("logical-sqlite-flush-fake-contract", function()
 end)
 
 helpers.describe("owned SQLite collector flush", function()
-	for _, phase in ipairs({ "pending", "rollback", "stopping", "healthy" }) do
-		it("rendered session reset preserves its real " .. phase .. " acknowledgement", function()
-			with_collector(function(k, ops)
-				local Logger, I18n = require("core.logger.engine.shim"), require("core.i18n.engine.i18n")
-				local startup, menu_name = "onboarding.ui.menu_start_at_login", "menu.ui.builder.builder"
-				local old_startup, old_menu = package.loaded[startup], package.loaded[menu_name]
-				package.loaded[startup] = { command_available = function() return false end,
-					enabled = function() return false end,
-					snapshot = function() return { command_available = false, enabled = false } end }
-				local info, failure = Logger.info, Logger.error
-				local successes, refusals = 0, 0
-				Logger.info = function(tag, message, ...)
-					if message == "Metrics session reset." then successes = successes + 1 end
-					return info(tag, message, ...)
-				end
-				Logger.error = function(tag, message, ...)
-					if message == "Metrics session reset was refused; the session is unchanged." then refusals = refusals + 1 end
-					return failure(tag, message, ...)
-				end
-				local ok, err = xpcall(function()
-					k.on_keydown("a", 1000, "owned")
-					if phase ~= "healthy" then
-						assert_false(k.flush())
-						if phase == "rollback" then
-							ops[1].outcome, ops[1].physical = "abort", true
-							assert_false(k.pump_flush())
-						elseif phase == "stopping" then assert_false(k.stop()) end
-						helpers.assert_true(k.has_flush_debt())
-					end
-					local menu = helpers.load_module("menu.ui.builder.builder").build({ keystats = k })
-					local reset
-					for _, parent in ipairs(menu) do
-						if parent.title == I18n.get("menu.metrics.title") then
-							for _, row in ipairs(parent.menu or {}) do
-								if row.title == I18n.get("menu.metrics.reset_session") then reset = row end
-							end
-						end
-					end
-					helpers.assert_true(type(reset) == "table" and type(reset.fn) == "function")
-					helpers.assert_eq(reset.disabled == true, false)
-					local generation = k.get_flush_status().generation
-					local result = reset.fn()
-					helpers.assert_eq(k._pending_buffer_count_for_test(), 1)
-					helpers.assert_true(k.has_flush_debt())
-					helpers.assert_eq(successes, 0, "An unacknowledged reset must not announce success")
-					if phase == "healthy" then
-						helpers.assert_true(result, "one healthy click owns its asynchronous completion")
-						helpers.assert_eq(refusals, 0, "accepted native work is not a refusal")
-						helpers.assert_true(k.get_flush_status().generation > generation)
-						ops[1].outcome, ops[1].physical = "commit", true
-						helpers.assert_true(k.pump_flush())
-						helpers.assert_eq(k.get_session_stats().keystrokes, 0)
-						helpers.assert_eq(successes, 1)
-						helpers.assert_eq(refusals, 0)
-					else
-						assert_false(result)
-						helpers.assert_eq(refusals, 1)
-						helpers.assert_eq(k.get_flush_status().generation, generation)
-						if phase ~= "stopping" then
-							ops[1].outcome, ops[1].physical = "commit", true
-							helpers.assert_true(k.pump_flush())
-							k.on_keydown("b", 1100, "owned")
-							helpers.assert_true(reset.fn(), "a fresh user request owns new input after the old write settles")
-							helpers.assert_eq(ops[2].payload.raw.typing[1].text, "b")
-							ops[2].outcome, ops[2].physical = "commit", true
-							helpers.assert_true(k.pump_flush())
-							helpers.assert_eq(k._pending_buffer_count_for_test(), 0)
-							helpers.assert_eq(successes, 1)
-							helpers.assert_eq(refusals, 1)
-						end
-					end
-				end, debug.traceback)
-				Logger.info, Logger.error = info, failure
-				package.loaded[startup], package.loaded[menu_name] = old_startup, old_menu
-				if not ok then error(err, 0) end
-			end)
-		end)
-	end
-
 	it("never publishes staged COMMIT before exact physical ACK", function()
 		with_collector(function(k, ops)
 			k.on_keydown("a", 1000, "owned")
@@ -517,7 +437,6 @@ helpers.describe("owned SQLite collector flush", function()
 			k.pump_flush()
 			helpers.assert_true(k.get_flush_status().read_safe)
 			helpers.assert_true(k.has_flush_debt())
-			assert_false(k.reset_session())
 			local range = assert(k.get_range_payload())
 			helpers.assert_eq(range.today.owned.c.a.c, 1)
 			helpers.assert_eq(range.today.owned.c.b.c, 1)
@@ -533,7 +452,7 @@ helpers.describe("owned SQLite collector flush", function()
 		end)
 	end)
 
-	it("blocks reset, migration, re-init and category edits through retained debt", function()
+	it("blocks migration, re-init and category edits through retained debt", function()
 		with_collector(function(k, ops)
 			k.on_keydown("a", 1000, "owned"); k.flush()
 			assert_false(k.init({ sqlite_path = "/tmp/other.sqlite" }))
@@ -545,7 +464,6 @@ helpers.describe("owned SQLite collector flush", function()
 			ops[1].outcome, ops[1].physical = "abort", true
 			k.pump_flush()
 			assert_false(k.clear_cache())
-			assert_false(k.reset_session())
 		end)
 	end)
 
@@ -722,21 +640,6 @@ helpers.describe("owned SQLite collector flush", function()
 		if not ok then error(err, 0) end
 	end)
 
-	it("healthy reset returns a real ACK and retires its UI generation", function()
-		with_collector(function(k, operations)
-			local generation = k.get_flush_status().generation
-			k.on_keydown("a", 1000, "owned")
-			assert_false(k.reset_session())
-			helpers.assert_eq(operations[1].payload.raw.typing[1].text, "a")
-			helpers.assert_eq(k.get_session_stats().keystrokes, 1)
-			operations[1].outcome, operations[1].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_true(k.reset_session())
-			helpers.assert_true(k.get_flush_status().generation > generation)
-			helpers.assert_eq(k._pending_buffer_count_for_test(), 0)
-			helpers.assert_eq(k.get_session_stats().keystrokes, 0)
-		end)
-	end)
 end)
 
 helpers.describe("linux-open-session-crash-recovery", function()
@@ -863,569 +766,6 @@ helpers.describe("linux-open-session-crash-recovery", function()
 	end)
 end)
 
-helpers.describe("session reset preserves committed and pending history", function()
-	it("reset-preserves-history: waits for close COMMIT before clearing live counters", function()
-		with_collector(function(k, operations)
-			k.on_keydown("a", 1000, "owned")
-			k.on_keydown("b", 1100, "owned")
-			assert_false(k.reset_session())
-			helpers.assert_eq(k.get_session_stats().keystrokes, 2, "pending reset cannot clear live counters")
-			helpers.assert_eq(operations[1].payload.raw.typing[1].text, "ab")
-			helpers.assert_eq(#operations[1].payload.raw.sessions, 2)
-			helpers.assert_eq(operations[1].payload.raw.sessions[1].kind, "session_start")
-			helpers.assert_eq(operations[1].payload.raw.sessions[2].kind, "session_end")
-			helpers.assert_eq(operations[1].payload.raw.sessions[2].duration_ms, 100)
-			assert_false(k.reset_session())
-			helpers.assert_eq(#operations, 1, "an unacknowledged reset cannot launch another writer")
-			operations[1].outcome, operations[1].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_true(k.pump_flush())
-			local generation = k.get_flush_status().generation
-			helpers.assert_true(k.reset_session())
-			helpers.assert_eq(k.get_session_stats().keystrokes, 0)
-			helpers.assert_eq(k.get_flush_status().generation, generation + 1)
-			helpers.assert_eq(#operations, 1, "acknowledged closing history must not be written twice")
-			helpers.assert_true(k.flush())
-			helpers.assert_eq(#operations, 1, "a later flush cannot replay reset history")
-			helpers.assert_eq(k.get_app_stats().owned.keystrokes, 2, "the daily app history is not a live session counter")
-		end)
-	end)
-
-	it("reset-preserves-history: retains input arriving during an outstanding reset", function()
-		with_collector(function(k, operations)
-			k.on_keydown("a", 1000, "owned")
-			assert_false(k.reset_session())
-			k.on_keydown("b", 1100, "owned")
-			helpers.assert_eq(operations[1].payload.raw.typing[1].text, "a", "the original reset snapshot stays immutable")
-			operations[1].outcome, operations[1].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_eq(k._pending_buffer_count_for_test(), 1, "successor input remains independently owned")
-			assert_false(k.reset_session())
-			helpers.assert_eq(#operations, 2)
-			helpers.assert_eq(operations[2].payload.raw.typing[1].text, "b")
-			helpers.assert_eq(#operations[2].payload.raw.sessions, 2)
-			operations[2].outcome, operations[2].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_true(k.reset_session())
-			helpers.assert_eq(k.get_app_stats().owned.keystrokes, 2)
-			helpers.assert_eq(k.get_session_stats().keystrokes, 0)
-			helpers.assert_eq(k._pending_buffer_count_for_test(), 0)
-			k.on_keydown("c", 1200, "owned")
-			assert_false(k.flush())
-			helpers.assert_eq(operations[3].payload.raw.typing[1].text, "c")
-			local added_chars = 0
-			for _, entry in ipairs(operations[3].payload.upserts) do
-				if entry.kind == "app_day" then added_chars = added_chars + entry.args[3].chars end
-			end
-			helpers.assert_eq(added_chars, 1, "daily COMMIT watermarks prevent recrediting the old session")
-		end)
-	end)
-
-	it("reset-preserves-history: a refused writer retains the source and live figures", function()
-		with_collector(function(k)
-			k.on_keydown("a", 1000, "owned")
-			assert_false(k.reset_session())
-			helpers.assert_eq(k.get_session_stats().keystrokes, 1)
-			helpers.assert_eq(k._pending_buffer_count_for_test(), 1)
-			assert_false(k.has_flush_debt(), "refusal acquired no native owner")
-			assert_false(k.reset_session())
-			helpers.assert_eq(k._pending_buffer_count_for_test(), 1, "retry cannot discard the original input")
-		end, function() return nil end)
-	end)
-
-	it("reset-preserves-history: closes a paused session without ending its pause", function()
-		with_collector(function(k, operations)
-			k.on_keydown("a", 1000, "owned")
-			k.suspend_collection()
-			assert_false(k.reset_session())
-			helpers.assert_eq(operations[1].payload.raw.typing[1].text, "a")
-			helpers.assert_eq(operations[1].payload.raw.sessions[2].kind, "session_end")
-			operations[1].outcome, operations[1].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_true(k.reset_session())
-			helpers.assert_true(k.is_collection_suspended())
-		end)
-	end)
-end)
-
-helpers.describe("session reset receipt currency", function()
-	it("reset-preserves-history: an ordinary successor flush cannot reuse the old reset receipt", function()
-		with_collector(function(k, operations)
-			local now = math.floor(require("core.logger.engine.monotonic").now_ms())
-			k.on_keydown("a", now, "owned")
-			assert_false(k.reset_session())
-			operations[1].outcome, operations[1].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			k.on_keydown("b", now + 100, "owned")
-			assert_false(k.flush())
-			operations[2].outcome, operations[2].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_eq(k._pending_buffer_count_for_test(), 0, "the ordinary flush has stored the successor text")
-			assert_false(k.reset_session())
-			helpers.assert_eq(#operations, 3, "the successor's open session needs its own closing transaction")
-			helpers.assert_eq(#operations[3].payload.raw.typing, 0)
-			helpers.assert_eq(operations[3].payload.raw.sessions[1].kind, "session_end")
-			local settled_sessions = 0
-			for _, entry in ipairs(operations[3].payload.upserts) do
-				if entry.kind == "session" then settled_sessions = settled_sessions + entry.args[1].count_total end
-			end
-			helpers.assert_eq(settled_sessions, 1, "the old successful reset cannot suppress aggregate settlement")
-			operations[3].outcome, operations[3].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_true(k.reset_session())
-		end)
-	end)
-end)
-
-helpers.describe("session reset inline capture", function()
-	it("reset-preserves-history: synchronous COMMIT retains input admitted inside dispatch", function()
-		local committed_writer, launches = Fakes.sqlite_writer(), 0
-		with_collector(function(k)
-			k.on_keydown("a", 1000, "owned")
-			assert_false(k.reset_session())
-			helpers.assert_eq(k.get_session_stats().keystrokes, 2, "inline successor input must keep its live session")
-			helpers.assert_eq(k._pending_buffer_count_for_test(), 1)
-			helpers.assert_true(k.reset_session())
-			helpers.assert_eq(k.get_session_stats().keystrokes, 0)
-			helpers.assert_eq(k.get_app_stats().owned.keystrokes, 2)
-		end, function(k, device, payload)
-			launches = launches + 1
-			if launches == 1 then k.on_keydown("b", 1100, "owned") end
-			return committed_writer.start_flush(device, payload)
-		end)
-		helpers.assert_eq(#committed_writer.typing, 2)
-		helpers.assert_eq(committed_writer.typing[1].row.text, "a")
-		helpers.assert_eq(committed_writer.typing[2].row.text, "b")
-		helpers.assert_eq(#committed_writer.session_events, 4, "each admitted session retains both lifecycle markers")
-	end)
-end)
-
-helpers.describe("session reset refusal keeps exact session ownership", function()
-	for _, reentrant in ipairs({ false, true }) do
-		it("reset-refusal-owner: retains the original session with reentrant=" .. tostring(reentrant), function()
-			local writer, admitted, launches = Fakes.sqlite_writer(), false, 0
-			local clock = require("core.logger.engine.monotonic")
-			local calendar = require("metrics.engine.calendar")
-			local previous_now, previous_capture = clock.now_ms, calendar.capture
-			local now, initial = math.floor(clock.now_ms()), calendar.capture()
-			local initial_now = now
-			clock.now_ms = function() return now end
-			-- Module isolation can give Calendar a different clock table. Both
-			-- capture coordinates must advance with this fixture's elapsed time.
-			calendar.capture = function()
-				local wall = initial.wall_ms + now - initial_now
-				return { wall_ms = wall, mono_ms = now,
-					date = os.date("%Y-%m-%d", math.floor(wall / 1000)),
-					ts = os.date("!%Y-%m-%d %H:%M:%S", math.floor(wall / 1000)) }
-			end
-			local ok, err = pcall(function()
-				with_collector(function(k)
-					k.on_keydown("a", now, "owned")
-					assert_false(k.reset_session())
-					assert_false(k.has_flush_debt(), "a refused constructor acquired no native owner")
-					now = now + 100
-					k.on_keydown("c", now, "owned")
-					admitted = true
-					helpers.assert_true(k.flush())
-					local kinds = {}
-					for _, event in ipairs(writer.session_events) do kinds[#kinds + 1] = event.row.kind end
-					local expected = reentrant and { "session_start", "idle_start", "idle_end" } or { "session_start" }
-					helpers.assert_eq(kinds, expected, "the refused reset must publish neither a close nor a successor start")
-					helpers.assert_eq(k.get_session_stats().keystrokes, reentrant and 3 or 2)
-					helpers.assert_eq(writer.typing[1].row.text, reentrant and "abc" or "ac")
-				end, function(k, device, payload)
-					launches = launches + 1
-					if not admitted then
-						if reentrant then
-							now = now + 100
-							k.on_keydown("b", now, "owned")
-							now = now + require("core.timing.engine.timings").ms("keystats", "micro_idle_timeout_ms") + 1
-							assert_false(k.flush())
-						end
-						assert_false(k.reset_session(), "nested construction cannot replace the original reset owner")
-						return nil
-					end
-					return writer.start_flush(device, payload)
-				end)
-			end)
-			clock.now_ms, calendar.capture = previous_now, previous_capture
-			if not ok then error(err, 0) end
-			helpers.assert_eq(launches, 2, "nested reset cannot acquire another constructor")
-		end)
-	end
-end)
-
-helpers.describe("session reset construction reentry", function()
-	it("reset-refusal-owner: nested reset cannot enter before native reservation", function()
-		local writer, launches, nested = Fakes.sqlite_writer(), 0, nil
-		local previous_date, intercept, collector = os.date, false, nil
-		os.date = function(...)
-			if intercept then
-				intercept = false
-				assert_false(collector.has_flush_debt(), "the nested call precedes native reservation")
-				nested = collector.reset_session()
-			end
-			return previous_date(...)
-		end
-		local ok, err = pcall(function()
-			with_collector(function(k)
-				collector = k
-				k.on_keydown("a", 1000, "owned")
-				intercept = true
-				helpers.assert_true(k.reset_session())
-				assert_false(nested, "the original construction owner must refuse a second reset")
-				helpers.assert_eq(k.get_session_stats().keystrokes, 0)
-			end, function(_, device, payload)
-				launches = launches + 1
-				return writer.start_flush(device, payload)
-			end)
-		end)
-		os.date = previous_date
-		if not ok then error(err, 0) end
-		helpers.assert_eq(launches, 1)
-		helpers.assert_eq(#writer.session_events, 2)
-		helpers.assert_eq(writer.session_events[1].row.kind, "session_start")
-		helpers.assert_eq(writer.session_events[2].row.kind, "session_end")
-	end)
-end)
-
-helpers.describe("session reset construction frame retirement", function()
-	it("reset-frame-throw: a failed timestamp restores the source owner and permits retry", function()
-		local writer, intercept = Fakes.sqlite_writer(), false
-		local previous_date = os.date
-		os.date = function(...)
-			if intercept then intercept = false; error("controlled reset timestamp failure") end
-			return previous_date(...)
-		end
-		local ok, err = pcall(function()
-			with_collector(function(k)
-				local now = math.floor(require("core.logger.engine.monotonic").now_ms())
-				k.on_keydown("a", now, "owned")
-				intercept = true
-				helpers.assert_eq(pcall(k.reset_session), false)
-				assert_false(k.has_flush_debt())
-				k.on_keydown("b", now + 100, "owned")
-				helpers.assert_true(k.reset_session(), "a failed constructor cannot keep owning the next reset")
-			end, function(_, device, payload) return writer.start_flush(device, payload) end)
-		end)
-		os.date = previous_date
-		if not ok then error(err, 0) end
-		helpers.assert_eq(writer.typing[1].row.text, "ab")
-		helpers.assert_eq(#writer.session_events, 2)
-		helpers.assert_eq(writer.session_events[2].row.duration_ms, 100)
-	end)
-
-	it("reset-frame-throw: a throwing native observation retires the temporary dual branch", function()
-		local module_name = "metrics.engine.system.session_events"
-		local original = require(module_name)
-		local tracker_inputs = {}
-		local wrapped = {}
-		for key, value in pairs(original) do wrapped[key] = value end
-		wrapped.new = function(options)
-			local tracker = original.new(options)
-			local index = #tracker_inputs + 1
-			tracker_inputs[index] = 0
-			local input = tracker.input
-			tracker.input = function(...)
-				tracker_inputs[index] = tracker_inputs[index] + 1
-				return input(...)
-			end
-			return tracker
-		end
-		package.loaded[module_name] = wrapped
-		local foreign = setmetatable({}, { __tostring = function() error("must not format a foreign error") end })
-		local first, launches, observe = nil, 0, false
-		local writer = Fakes.sqlite_writer()
-		local ok, err = pcall(function()
-			with_collector(function(k)
-				local now = math.floor(require("core.logger.engine.monotonic").now_ms())
-				k.on_keydown("a", now, "owned")
-				local called, failure = pcall(k.reset_session)
-				helpers.assert_eq(called, false)
-				helpers.assert_true(failure == foreign, "the original error object must propagate without formatting")
-				helpers.assert_true(k.has_flush_debt(), "uncertain native ownership must remain retained")
-				k.on_keydown("b", now + 100, "owned")
-				helpers.assert_eq(tracker_inputs[1], 1, "the retired rollback branch cannot receive later input")
-				helpers.assert_eq(tracker_inputs[2], 1, "the successor remains the sole live capture owner")
-				observe, first.result = true, { committed = true }
-				helpers.assert_true(k.pump_flush())
-				helpers.assert_true(k.reset_session())
-			end, function(_, device, payload)
-				launches = launches + 1
-				if launches > 1 then return writer.start_flush(device, payload) end
-				first = { pump = function() return observe end, is_settled = function() return observe end,
-					is_retryable = function() return false end, phase = function() return "commit" end,
-					cancel = function() return false end,
-					is_read_safe = function() if not observe then error(foreign, 0) end; return true end }
-				return first
-			end)
-		end)
-		package.loaded[module_name] = original
-		if not ok then error(err, 0) end
-	end)
-end)
-
-helpers.describe("one-click owned metrics session reset", function()
-	it("reset-one-click: completes once after its exact native ACK with an opaque receipt", function()
-		with_collector(function(k, operations)
-			k.on_keydown("a", 1000, "owned")
-			local origin, replies, receipt = k.get_flush_status().generation, {}, nil
-			helpers.assert_true(k.request_session_reset(function(success, completed)
-				replies[#replies + 1], receipt = success, completed
-			end))
-			helpers.assert_eq(#replies, 0)
-			assert_false(k.reset_session(), "a borrowed synchronous reset cannot replace the user request")
-			assert_false(k.request_session_reset(function() error("duplicate callback") end))
-			operations[1].outcome = "commit"
-			assert_false(k.pump_flush())
-			helpers.assert_eq(#replies, 0, "SQLite COMMIT without physical cleanup is not completion")
-			operations[1].physical = true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_eq(replies, { true })
-			helpers.assert_eq(k.get_session_stats().keystrokes, 0)
-			local generation, success = k.reset_receipt_generation(receipt, origin)
-			helpers.assert_eq(generation, k.get_flush_status().generation)
-			helpers.assert_eq(success, true)
-			receipt.generation = -1
-			helpers.assert_eq(k.reset_receipt_generation(receipt, origin), generation, "caller fields carry no authority")
-			helpers.assert_nil(k.reset_receipt_generation({}, origin))
-			helpers.assert_nil(k.reset_receipt_generation(receipt, origin + 1))
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_eq(#replies, 1)
-			helpers.assert_true(k.reset_session())
-			helpers.assert_nil(k.reset_receipt_generation(receipt, origin), "a later generation retires the old receipt")
-		end)
-	end)
-
-	it("reset-one-click: automatically closes fresh input before completing the same request", function()
-		with_collector(function(k, operations)
-			local replies = {}
-			k.on_keydown("a", 1000, "owned")
-			helpers.assert_true(k.request_session_reset(function(success) replies[#replies + 1] = success end))
-			k.on_keydown("b", 1100, "owned")
-			operations[1].outcome, operations[1].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_eq(#operations, 1, "receipt pumping must not acquire fresh successor work")
-			for _ = 1, 3 do helpers.assert_true(k.pump_flush()) end
-			helpers.assert_eq(#operations, 1, "idle pumping leaves fresh dispatch to the periodic scheduler")
-			assert_false(k.flush())
-			helpers.assert_eq(#operations, 2, "the periodic dispatcher closes the same request without another click")
-			helpers.assert_eq(#replies, 0)
-			helpers.assert_eq(operations[2].payload.raw.typing[1].text, "b")
-			operations[2].outcome, operations[2].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_eq(replies, { true })
-			helpers.assert_eq(k.get_app_stats().owned.keystrokes, 2)
-			helpers.assert_eq(k.get_session_stats().keystrokes, 0)
-		end)
-	end)
-
-	it("reset-one-click: a refused constructor completes false without altering its session", function()
-		local admitted, writer = false, Fakes.sqlite_writer()
-		with_collector(function(k)
-			local now = math.floor(require("core.logger.engine.monotonic").now_ms())
-			k.on_keydown("a", now, "owned")
-			local origin, replies, receipt = k.get_flush_status().generation, {}, nil
-			helpers.assert_true(k.request_session_reset(function(success, completed)
-				replies[#replies + 1], receipt = success, completed
-			end))
-			helpers.assert_eq(replies, { false })
-			local _, success = k.reset_receipt_generation(receipt, origin)
-			helpers.assert_eq(success, false)
-			k.on_keydown("b", now + 100, "owned")
-			admitted = true
-			helpers.assert_true(k.flush())
-			helpers.assert_eq(#writer.session_events, 1, "a refused request cannot close its original session")
-			helpers.assert_eq(writer.typing[1].row.text, "ab")
-		end, function(_, device, payload)
-			if not admitted then return nil end
-			return writer.start_flush(device, payload)
-		end)
-	end)
-end)
-
-helpers.describe("one-click rendered reset with native SQLite", function()
-	it("reset-one-click-native: one menu action finishes after COMMIT without a refusal ERROR", function()
-		local database = os.tmpname()
-		os.remove(database)
-		local native = require("tests.support.metrics.native_fixture")
-		local logger, i18n = require("core.logger.engine.shim"), require("core.i18n.engine.i18n")
-		local previous_info, previous_error = logger.info, logger.error
-		local startup = "onboarding.ui.menu_start_at_login"
-		local previous_startup = package.loaded[startup]
-		local successes, refusals = 0, 0
-		logger.info = function(tag, message, ...)
-			if message == "Metrics session reset." then successes = successes + 1 end
-			return previous_info(tag, message, ...)
-		end
-		logger.error = function(tag, message, ...)
-			if message == "Metrics session reset was refused; the session is unchanged." then refusals = refusals + 1 end
-			return previous_error(tag, message, ...)
-		end
-		package.loaded[startup] = { command_available = function() return false end, enabled = function() return false end,
-			snapshot = function() return { command_available = false, enabled = false } end }
-		local ok, err = pcall(function()
-			native.with(function(k)
-				k.init({ sqlite_path = database })
-				require("tests.support.metrics.consent_fixture").enable(k)
-				k.on_keydown("a", math.floor(require("core.logger.engine.monotonic").now_ms()), "owned")
-				local menu = helpers.load_module("menu.ui.builder.builder").build({ keystats = k })
-				local reset
-				for _, parent in ipairs(menu) do
-					if parent.title == i18n.get("menu.metrics.title") then
-						for _, row in ipairs(parent.menu or {}) do
-							if row.title == i18n.get("menu.metrics.reset_session") then reset = row end
-						end
-					end
-				end
-				helpers.assert_true(reset ~= nil and type(reset.fn) == "function")
-				helpers.assert_true(reset.fn(), "one rendered click accepts its healthy native operation")
-				helpers.assert_eq(successes, 0)
-				helpers.assert_eq(refusals, 0)
-				helpers.assert_eq(k.get_session_stats().keystrokes, 1, "no live reset before its actual COMMIT")
-				native.flush(k)
-				helpers.assert_eq(k.get_session_stats().keystrokes, 0)
-				helpers.assert_eq(successes, 1)
-				helpers.assert_eq(refusals, 0)
-				helpers.assert_eq(require("metrics.engine.journal.sqlite_writer").query_rows("SELECT COUNT(*) FROM events_typing;"), { "1" })
-			end)
-		end)
-		logger.info, logger.error, package.loaded[startup] = previous_info, previous_error, previous_startup
-		os.remove(database)
-		if not ok then error(err, 0) end
-	end)
-end)
-
-helpers.describe("owned reset bridge completion", function()
-	for _, mode in ipairs({ "current", "closed", "replacement", "forged", "rebound", "duplicate" }) do
-		it("reset-owned-page: " .. mode .. " keeps its exact source and document receipt", function()
-			with_collector(function(k, operations)
-				local bridge = helpers.load_module("metrics.ui.metrics_apps.bridge")
-				bridge._reset()
-				local epoch, reads, pushed = 1, 0, {}
-				k.get_dashboard_payload = function()
-					reads = reads + 1
-					return { metrics_manifest = { witness = 17 }, app_icons = {}, _prefetch_data = {}, driver_meta = { os = "linux" } }
-				end
-				if mode == "forged" or mode == "duplicate" then
-					local start = k.request_session_reset
-					k.request_session_reset = function(complete)
-						return start(function(success, receipt)
-							if mode == "forged" then complete(success, { generation = k.get_flush_status().generation })
-							else complete(success, receipt); complete(success, receipt) end
-						end)
-					end
-				end
-				local state = { keystats = k, webview_manager = {
-					page_current = function(app, owner) return app == "metrics_apps" and owner == epoch end,
-				} }
-				bridge._push = function(reply) pushed[#pushed + 1] = reply; return true end
-				k.on_keydown("a", 1000, "owned")
-				local generation = k.get_flush_status().generation
-				helpers.assert_nil(bridge.on_message({ action = "reset" }, state, { app_name = "metrics_apps", epoch = 1 }))
-				helpers.assert_eq(reads, 0)
-				helpers.assert_eq(#pushed, 0)
-				if mode == "closed" then bridge.on_window_closed(1); epoch = 2 end
-				if mode == "replacement" then state.keystats = {} end
-				if mode == "rebound" then k.reset_receipt_generation = function() error("replacement verifier must not run") end end
-				operations[1].outcome, operations[1].physical = "commit", true
-				helpers.assert_true(k.pump_flush())
-				helpers.assert_eq(k.get_session_stats().keystrokes, 0, "the admitted business request finishes independently of page publication")
-				helpers.assert_eq(k.get_flush_status().generation, generation + 2)
-				local expected = (mode == "current" or mode == "duplicate") and 1 or 0
-				helpers.assert_eq(#pushed, expected)
-				helpers.assert_eq(reads, expected, "invalid ownership cannot even read a replacement page's payload")
-				if expected == 1 then
-					helpers.assert_eq(pushed[1].reset, true)
-					helpers.assert_eq(pushed[1].metrics_manifest.witness, 17)
-				end
-				bridge._reset()
-			end)
-		end)
-	end
-end)
-
-helpers.describe("owned reset native bridge", function()
-	it("reset-one-click-native: the real async writer sends one complete page reply", function()
-		local database = os.tmpname()
-		os.remove(database)
-		local native = require("tests.support.metrics.native_fixture")
-		local ok, err = pcall(function()
-			native.with(function(k)
-				k.init({ sqlite_path = database })
-				require("tests.support.metrics.consent_fixture").enable(k)
-				k.on_keydown("a", math.floor(require("core.logger.engine.monotonic").now_ms()), "owned")
-				local bridge = helpers.load_module("metrics.ui.metrics_apps.bridge")
-				bridge._reset()
-				local pushed = {}
-				bridge._push = function(reply) pushed[#pushed + 1] = reply; return true end
-				local state = { keystats = k, webview_manager = { page_current = function(app, epoch)
-					return app == "metrics_apps" and epoch == 1
-				end } }
-				helpers.assert_nil(bridge.on_message({ action = "reset" }, state, { app_name = "metrics_apps", epoch = 1 }))
-				helpers.assert_eq(#pushed, 0)
-				native.flush(k)
-				helpers.assert_eq(#pushed, 1)
-				helpers.assert_eq(pushed[1].reset, true)
-				helpers.assert_eq(pushed[1].metrics_manifest[os.date("%Y-%m-%d")].owned.chars, 1)
-				helpers.assert_eq(k.get_session_stats().keystrokes, 0)
-				bridge._reset()
-			end)
-		end)
-		os.remove(database)
-		if not ok then error(err, 0) end
-	end)
-end)
-
-helpers.describe("owned reset admission and shutdown", function()
-	it("reset-one-click: pre-existing debt refuses without a hidden continuation", function()
-		with_collector(function(k, operations)
-			k.on_keydown("a", 1000, "owned")
-			assert_false(k.flush())
-			local callbacks = 0
-			assert_false(k.request_session_reset(function() callbacks = callbacks + 1 end))
-			operations[1].outcome, operations[1].physical = "commit", true
-			helpers.assert_true(k.pump_flush())
-			helpers.assert_eq(callbacks, 0)
-			helpers.assert_eq(k.get_session_stats().keystrokes, 1, "an unrelated COMMIT cannot finish a refused request")
-		end)
-	end)
-
-	it("reset-one-click: shutdown cancels its callback once without a success receipt", function()
-		with_collector(function(k, operations)
-			k.on_keydown("a", 1000, "owned")
-			local origin, replies, receipt = k.get_flush_status().generation, {}, nil
-			helpers.assert_true(k.request_session_reset(function(success, completed)
-				replies[#replies + 1], receipt = success, completed
-			end))
-			assert_false(k.stop())
-			helpers.assert_eq(replies, { false })
-			helpers.assert_nil(k.reset_receipt_generation(receipt, origin), "a stopping collector cannot authorize a page reply")
-			operations[1].outcome, operations[1].physical = "commit", true
-			helpers.assert_true(k.stop())
-			helpers.assert_eq(replies, { false })
-		end)
-	end)
-end)
-
-helpers.describe("native sampled reset acknowledgement", function()
-	it("reset-sampled-native-ack: consumes the exact committed reset source once", function()
-		local quote = require("core.text.engine.utils_core").shell_quote
-		local root = helpers.driver_root()
-		local fixture = root .. "/tests/hardware/metrics/run_reset_ack.lua"
-		local runtime, provider = "luajit", ""
-		if rawget(_G, "jit") then
-			-- Distribution suites compile real luv outside the default C search path.
-			runtime = assert(require("core.process.interpreter").from_arguments(arg))
-			provider = " LUA_CPATH=" .. quote(package.cpath)
-		end
-		-- A stock-Lua parent cannot lend its native-module ABI to the JIT child.
-		local status = os.execute("env -u LUA_PATH -u LUA_CPATH" .. provider .. " " .. quote(runtime) .. " "
-			.. quote(fixture) .. " " .. quote(root))
-		helpers.assert_true(status == true or status == 0, "actual sampled reset must finish once after COMMIT and cleanup")
-	end)
-end)
-
 helpers.describe("dashboard export and purge through the owning writer", function()
 	local function tombstones(op)
 		local found = {}
@@ -1513,12 +853,12 @@ helpers.describe("dashboard export and purge through the owning writer", functio
 			"tests/corpus/keystats/metrics_maintenance_vectors.json"), "rb"))
 		local vectors = require("core.text.engine.json").decode(handle:read("*a"))
 		handle:close()
-		local tombstone = Maintenance.tombstone(vectors.tombstone.epoch)
+		local tombstone = Maintenance.tombstone(vectors.tombstone.epoch, require("core.timing.host_zone"))
 		helpers.assert_eq(tombstone.action, vectors.tombstone.action)
 		helpers.assert_eq(tombstone.metadata.utc, vectors.tombstone.utc)
 		helpers.assert_eq(tombstone.ts:sub(-4), vectors.tombstone.millis)
 		helpers.assert_eq(tombstone.ts:sub(1, 10), tombstone.date)
-		local name = Maintenance.export_file_name(vectors.tombstone.epoch)
+		local name = Maintenance.export_file_name(vectors.tombstone.epoch, require("core.timing.host_zone"))
 		helpers.assert_eq(name:sub(1, #vectors.export.prefix), vectors.export.prefix)
 		helpers.assert_eq(name:sub(-#vectors.export.extension), vectors.export.extension)
 		helpers.assert_true(name:match("^ergopti%-metrics%-%d%d%d%d%-%d%d%-%d%d_%d%d%-%d%d%-%d%d%.sqlite$") ~= nil)

@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/unit/ai/engine/ollama/test_retained_files.lua
+--- apps/ergoptia/src/linux/tests/unit/ai/engine/ollama/test_retained_files.lua
 --- Independent original file-port model, copied without altering original corpus.
 local helpers = require("tests.helpers")
 local original_files = package.loaded["ai.engine.ollama.install_files"]

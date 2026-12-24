@@ -227,6 +227,9 @@ _LAG_ZoneIdReadsTheStream() {
 		FileAppend("[ZoneTransfer]`r`nZoneId=3`r`nHostUrl=https://example.invalid/`r`n", Path . ":Zone.Identifier")
 		AssertEqual(3, SystemControl().ZoneId(Path), "a downloaded file carries the internet zone")
 	} finally {
+		; Under Wine the stream is a file of its own, which outlives the script and
+		; meets the next process that gets the same id.
+		try FileDelete(Path . ":Zone.Identifier")
 		try FileDelete(Path)
 	}
 }
@@ -689,7 +692,7 @@ _LAGNN_Run(Position) {
 				"Int", false, "UInt", State.Pid, "Ptr")
 			AssertTrue(State.Process != 0, "SETUP: retain the actual native child for independent joining")
 			Started := A_TickCount
-			while !FileExist(Root . "\ready") && TickElapsed(Started) < 5000
+			while !FileExist(Root . "\ready") && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertTrue(FileExist(Root . "\ready") != "", "SETUP: the actual tool script must run and report readiness")
 			Identity := StrSplit(FSReadUtf8Exact(Root . "\ready"), "|")
@@ -840,7 +843,7 @@ _LAGICS_Run(DoSecond) {
 		AssertTrue(_LAGICS_Wait(Root . "\result"), "SETUP: reader publishes its exact file result")
 		Outcome := FSReadUtf8Exact(Root . "\result")
 		Start := A_TickCount
-		while !State["done"] && TickElapsed(Start) < 10000 {
+		while !State["done"] && TickElapsed(Start) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -864,7 +867,7 @@ _LAGICS_Run(DoSecond) {
 			; or accept only its dispatched completion after accounting reached zero.
 			try State["task"].requestTerminate()
 			RetireStart := A_TickCount
-			while !State["done"] && TickElapsed(RetireStart) < 5000 {
+			while !State["done"] && TickElapsed(RetireStart) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 				Retired := false
 				try Retired := State["task"].terminate()
 				if (Retired is Integer) && Retired == 1 {

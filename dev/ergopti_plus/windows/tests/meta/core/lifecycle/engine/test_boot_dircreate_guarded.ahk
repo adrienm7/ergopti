@@ -16,9 +16,9 @@
 ; gracefully instead of crashing the script.
 ;
 ; This test asserts that each call site in Ergoptia.ahk uses the try form:
-;   try DirCreate(_ConfigDir . _AhkSubDir)
-;   try DirCreate(_ConfigDir . "hotstrings")
-;   try FileAppend("", _PersonalTomlBootstrap)
+;   try FSEnsureDirectoryStrict(_ConfigDir . _AhkSubDir)
+;   try FSEnsureDirectoryStrict(_ConfigDir . "hotstrings")
+;   FSWrite(_PersonalTomlBootstrap, "")
 ;
 ; SCOPE: source introspection of Ergoptia.ahk.
 ; ==============================================================================
@@ -30,20 +30,7 @@
 
 ; ================================================
 ; ================================================
-; ======= 1/ Source scan helpers =================
-; ================================================
-; ================================================
-
-_BDG_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &WindowsDir)
-	Path := WindowsDir . "\" . StrReplace(RelPath, "/", "\")
-	return FileRead(Path)
-}
-
-
-; ================================================
-; ================================================
-; ======= 2/ Test implementations ================
+; ======= 1/ Test implementations ================
 ; ================================================
 ; ================================================
 
@@ -52,10 +39,10 @@ _BDG_CheckDirCreateGuarded() {
 	Assert(Src != "", "Ergoptia.ahk must be readable")
 
 	; The two boot DirCreate calls must be try-wrapped (MED-03).
-	Assert(InStr(Src, "try DirCreate(_ConfigDir . _AhkSubDir)"),
-		"DirCreate(_ConfigDir . _AhkSubDir) in Ergoptia.ahk must be try-wrapped (MED-03)")
-	Assert(InStr(Src, "try DirCreate(_ConfigDir . " . Chr(34) . "hotstrings" . Chr(34) . ")"),
-		"DirCreate(_ConfigDir . hotstrings) in Ergoptia.ahk must be try-wrapped (MED-03)")
+	Assert(InStr(Src, "try FSEnsureDirectoryStrict(_ConfigDir . _AhkSubDir)"),
+		"FSEnsureDirectoryStrict(_ConfigDir . _AhkSubDir) in Ergoptia.ahk must be try-wrapped (MED-03)")
+	Assert(InStr(Src, "try FSEnsureDirectoryStrict(_ConfigDir . " . Chr(34) . "hotstrings" . Chr(34) . ")"),
+		"FSEnsureDirectoryStrict(_ConfigDir . hotstrings) in Ergoptia.ahk must be try-wrapped (MED-03)")
 
 	; The bare form must NOT appear at boot (outside any existing try block).
 	; We assert the try form is present (already done above), which is sufficient.
@@ -65,9 +52,9 @@ _BDG_CheckFileAppendGuarded() {
 	Src := _DriverSourceConcat()
 	Assert(Src != "", "Ergoptia.ahk must be readable")
 
-	; The bootstrap FileAppend call must be try-wrapped (MED-03).
-	Assert(InStr(Src, "try FileAppend(" . Chr(34) . Chr(34) . ", _PersonalTomlBootstrap)"),
-		"Bootstrap FileAppend in Ergoptia.ahk must be try-wrapped (MED-03)")
+	; The adapter reports a refused write instead of throwing (MED-03).
+	Assert(InStr(Src, "!FSWrite(_PersonalTomlBootstrap, " . Chr(34) . Chr(34) . ")"),
+		"The bootstrap file must be written through the adapter, whose refusal is a value (MED-03)")
 }
 
 

@@ -9,14 +9,17 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-raw-batches-XXXXXX"))
 for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", root .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-local config = assert(io.open(root .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 
 local Keystats = require("metrics.engine.keystats")
@@ -130,7 +133,7 @@ local function hex(value)
 end
 
 for _, fixture in ipairs(fixtures) do
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	assert(Writer.open_db(root .. "/" .. fixture.table_name .. ".sqlite"))
 	assert(Writer.exec_sql("CREATE TABLE owned_side_effect (payload TEXT);"))
 	for _, timing in ipairs({ "AFTER", "BEFORE" }) do
@@ -163,7 +166,7 @@ check("empty public raw batches preserve existing admission and reservation stat
 	assert(Writer.get_meta("linux_next_event_id") == cursor)
 end)
 
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned(path)
 	local stat = assert(uv.fs_lstat(path))
 	if stat.type == "directory" then

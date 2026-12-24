@@ -1,3 +1,4 @@
+# layouts/adapters/xkb_installation/user_layout_installer.py
 """User-level installer for the keyboard layouts of the registry (no sudo).
 
 libxkbcommon reads ``$XDG_CONFIG_HOME/xkb`` (default ``~/.config/xkb``)
@@ -15,7 +16,7 @@ The ErgoptiPlus daemon runs this module to install what it converted, in Lua
 (``layouts/xkb_converter.lua``), from a registry ``.keylayout``:
 
     user_layout_installer.py install --layout-id ergol --display-name "Ergo-L" \
-        --source-dir ~/.config/ergopti/layouts/ergol
+        --source-dir ~/.config/<app folder>/layouts/ergol
     user_layout_installer.py uninstall --layout-id ergol
     user_layout_installer.py activate --layout-id ergol
 

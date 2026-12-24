@@ -95,15 +95,15 @@ helpers.describe("trusted normal-loader source spelling preserves constructor id
 		-- Packages ship _shared inside the driver root; matching only the
 		-- checkout layout refused config.toml and killed the packaged daemon.
 		local inside = require("settings.engine.migration.migrate")._native_adapter_in_layout
-		local own_checkout = "@/repo/static/ergopti_plus/_shared/settings/engine/migration/migrate.lua"
+		local own_checkout = "@/repo/apps/ergoptia/src/_shared/settings/engine/migration/migrate.lua"
 		local own_package = "@/usr/lib/ergopti/_shared/settings/engine/migration/migrate.lua"
 		local own_appimage = "@/tmp/.mount_Ergo12/usr/lib/ergopti/_shared/settings/engine/migration/migrate.lua"
-		helpers.assert_eq(inside("@/repo/static/ergopti_plus/linux/core/fs/adapters/file_system.lua", own_checkout, "linux"), true)
+		helpers.assert_eq(inside("@/repo/apps/ergoptia/src/linux/core/fs/adapters/file_system.lua", own_checkout, "linux"), true)
 		helpers.assert_eq(inside("@/usr/lib/ergopti/core/fs/adapters/file_system.lua", own_package, "linux"), true)
 		helpers.assert_eq(inside("@/tmp/.mount_Ergo12/usr/lib/ergopti/core/fs/adapters/file_system.lua", own_appimage, "linux"), true)
 		helpers.assert_eq(inside("@/tmp/elsewhere/core/fs/adapters/file_system.lua", own_package, "linux"), false,
 			"an adapter outside this module's own root is never admitted")
-		helpers.assert_eq(inside("@/repo/static/ergopti_plus/macos/core/fs/adapters/file_system.lua", own_checkout, "linux"), false)
+		helpers.assert_eq(inside("@/repo/apps/ergoptia/src/macos/core/fs/adapters/file_system.lua", own_checkout, "linux"), false)
 		helpers.assert_eq(inside(nil, own_package, "linux"), false)
 	end)
 

@@ -249,7 +249,9 @@ _KLRLlmAccepted_RetrySnapshotNeverMergesIntoLiveInput() {
 		"an old snapshot must never merge into newer live text")
 	Assert(InStr(FlushBody, "Keystats._retry_snapshots.RemoveAt(1)") > 0,
 		"flush must drain the oldest reserved-id snapshot first")
-	Assert(InStr(FlushBody, "return KL_FlushBuffer(PublishGuard?)") > 0,
+	Assert(InStr(FlushBody, "ClosedOnly := false,") > 0,
+		"a caller asking for a flush gets the live input too, unless it asks for the closed rows only")
+	Assert(InStr(FlushBody, "return KL_FlushBuffer(PublishGuard?, , ClosedOnly, &Dropped)") > 0,
 		"a successful retry must drain later live input in the same flush request")
 }
 Test("Keystats journal: invalidated snapshots stay separate from newer input (llm-accepted-metrics)",

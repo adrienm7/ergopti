@@ -79,10 +79,9 @@ _NNWF_SuiteAnswersNativeModals() {
 	for Name in ["MsgBox", "InputBox"]
 		Assert(RegExMatch(Code, "m)^" . Name . "\(Prompt|^" . Name . "\(Text"),
 			"the suite must answer " . Name . " itself rather than show it")
-	Started := A_TickCount
 	Answer := Ui_InputBox("Census probe", "Census", "T5")
-	Assert(A_TickCount - Started < 2000 && Answer.Result == "Cancel",
-		"an unanswered production InputBox must return at once as Cancel")
+	AssertEqual("Cancel", Answer.Result,
+		"an unanswered production InputBox reads as Cancel; a real one left alone would answer Timeout")
 }
 Test("webview fallbacks: the suite answers native modals instead of showing them (webview-no-native-fallback)",
 	_NNWF_SuiteAnswersNativeModals)

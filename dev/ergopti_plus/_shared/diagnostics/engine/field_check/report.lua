@@ -131,7 +131,27 @@ local VALUE_FAMILIES = {
 	{ pattern = "^http_(%d+)_direct$", key = "http_n_direct" },
 	{ pattern = "^http_(%d+)$", key = "http_n" },
 	{ pattern = "^required_(%w+)$", key = "required_scheme" },
+	-- tap_copy: taps without a copy past or within the lone tap window, and how long a key was held.
+	{ pattern = "^past_(%d+)$", key = "past_n" },
+	{ pattern = "^within_(%d+)$", key = "within_n" },
+	{ pattern = "^held_(%d+)$", key = "held_n" },
 }
+
+--- The translate function a report is rendered with: a step label must exist
+--- (a miss is logged), while a value token may be an open code (a memory region
+--- or an event name read from the system), which is shown as « code … » and
+--- probed without a missing-translation warning (field report 2026-12-19:
+--- dozens of « No translation for field_check.value.__TEXT » lines).
+--- @param get function key → localized text, logging a miss.
+--- @param has function key → whether the catalogue holds it.
+--- @return function translate
+function M.translator(get, has)
+	assert(type(get) == "function" and type(has) == "function", "report.translator(): get and has are required")
+	return function(key)
+		if key:sub(1, #M.VALUE_KEY_PREFIX) == M.VALUE_KEY_PREFIX and not has(key) then return key end
+		return get(key)
+	end
+end
 
 --- The text of a locale key, nil when the catalogue does not hold it (the
 --- lookup answers with the key itself and has already reported the miss).

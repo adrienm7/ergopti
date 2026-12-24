@@ -32,6 +32,7 @@ local Shell     = require("core.process.adapters.shell_runner")
 local Model     = require("metrics.engine.wpm_widget_model")
 local Widget    = require("metrics.ui.wpm.widget")
 local ConfigKeys = require("settings.engine.keys")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "metrics.ui.wpm.tray_readout"
 
@@ -204,7 +205,7 @@ end
 --- @return string|nil
 local function write_icon(frame)
 	local dir = icon_dir()
-	if not Shell.run("mkdir -p " .. Shell.quote(dir)) then
+	if not Shell.run(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(dir)) then
 		Logger.error(LOG, "Cannot create '%s' — no tray readout icon.", dir)
 		return nil
 	end

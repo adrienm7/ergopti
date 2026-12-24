@@ -1,0 +1,23 @@
+# _shared/tests/corpus/config_migrations/op_rebuild_map/input.toml
+
+[hotstrings]
+enabled = true
+
+# The identifiers a 1.1.3 save wrote bare, beside one without a dot.
+[hotstrings.typed_languages_apps]
+com.apple.Safari = ["en"]
+firefox = ["de", "en"]
+
+[hotstrings.typed_languages_apps.com.microsoft]
+vscode = []
+
+[layout.game_keys_apps]
+com.valve.cs2 = "letters"
+
+# A map with no table below it is already one map.
+[layout.game_chat_keys]
+steam = ["KeyT", "Enter"]
+
+# A quoted member is not one the text can address: the map stays.
+[layout.game_chat_vision.com.blizzard]
+"Big Game" = ["KeyT"]

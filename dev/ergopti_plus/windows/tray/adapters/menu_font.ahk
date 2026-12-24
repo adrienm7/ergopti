@@ -29,9 +29,9 @@
 ; 3. Native look: with visual styles, the MENU theme class draws the row's
 ;    background, hot and disabled states and check mark, and gives the text
 ;    colour; without them (classic, high contrast) the system colours do, and
-;    the check is Marlett's. The driver does not opt its menus into dark mode,
-;    so there is no dark menu to keep; a themed dark menu would come through
-;    the same MENU class.
+;    the check is Marlett's. When tray/adapters/menu_style.ahk draws the menus
+;    dark, the rows are painted with the dark popup menu's theme class, so an
+;    owner-drawn row matches the dark rows Windows draws.
 ; 4. Explicit failure: a face that cannot be named, read or loaded is logged
 ;    once per font and the menu keeps the system font; an item whose item data
 ;    is already in use is left to Windows.
@@ -44,6 +44,8 @@
 #Include %A_LineFile%\..\..\..\core\text\engine\json.ahk
 ; FSReadStrict reads it from disk.
 #Include %A_LineFile%\..\..\..\core\fs\adapters\file_system.ahk
+; TrayMenuStyle_IsDark says which theme class the rows are painted with.
+#Include %A_LineFile%\..\menu_style.ahk
 
 ; Window messages this module answers.
 global TRAY_MENU_FONT_WM_DRAWITEM := 0x002B
@@ -86,7 +88,9 @@ TrayMenuFont_Init() {
 		Font: 0,
 		CheckFont: 0,
 		Theme: 0,
-		ThemeOpened: false
+		ThemeOpened: false,
+		ThemeDark: false,    ; whether Theme is the dark popup menu's class
+		DarkRefused: false   ; the dark class could not be opened, logged once
 	}
 	OnMessage(TRAY_MENU_FONT_WM_MEASUREITEM, TrayMenuFont_OnMeasureItem)
 	OnMessage(TRAY_MENU_FONT_WM_DRAWITEM, TrayMenuFont_OnDrawItem)
@@ -211,15 +215,33 @@ _TrayMenuFont_Handle(Family) {
 	return Handle
 }
 
-; The MENU visual style of the script window, 0 without visual styles.
+; The menu visual style of the script window, 0 without visual styles: the
+; dark popup menu's class while the menus are drawn dark, MENU otherwise. A
+; change of theme reopens it.
 _TrayMenuFont_Theme() {
-	global _TrayMenuFont
-	if !_TrayMenuFont.ThemeOpened {
-		_TrayMenuFont.ThemeOpened := true
-		_TrayMenuFont.Theme := DllCall("uxtheme\IsThemeActive", "int")
-			? DllCall("uxtheme\OpenThemeData", "ptr", A_ScriptHwnd, "wstr", "MENU", "ptr") : 0
+	global _TrayMenuFont, TRAY_MENU_STYLE_DARK_THEME_CLASS
+	Dark := TrayMenuStyle_IsDark()
+	if _TrayMenuFont.ThemeOpened && (_TrayMenuFont.ThemeDark != Dark)
+		_TrayMenuFont_ReleaseTheme()
+	if _TrayMenuFont.ThemeOpened
+		return _TrayMenuFont.Theme
+	_TrayMenuFont.ThemeOpened := true
+	_TrayMenuFont.ThemeDark := Dark
+	if !DllCall("uxtheme\IsThemeActive", "int")
+		return _TrayMenuFont.Theme := 0
+	if Dark {
+		_TrayMenuFont.Theme := DllCall("uxtheme\OpenThemeData", "ptr", A_ScriptHwnd,
+			"wstr", TRAY_MENU_STYLE_DARK_THEME_CLASS, "ptr")
+		if _TrayMenuFont.Theme
+			return _TrayMenuFont.Theme
+		; Logged once: the rows of every later opening are drawn light the same way.
+		if !_TrayMenuFont.DarkRefused {
+			_TrayMenuFont.DarkRefused := true
+			LoggerError("TrayMenuFont", "The theme class {1} could not be opened; the reading-font rows are drawn light.",
+				TRAY_MENU_STYLE_DARK_THEME_CLASS)
+		}
 	}
-	return _TrayMenuFont.Theme
+	return _TrayMenuFont.Theme := DllCall("uxtheme\OpenThemeData", "ptr", A_ScriptHwnd, "wstr", "MENU", "ptr")
 }
 
 _TrayMenuFont_ReleaseTheme() {
@@ -518,7 +540,8 @@ _TrayMenuFont_Paint(Dc, Rect, Row) {
 		Color := 0
 		if DllCall("uxtheme\GetThemeColor", "ptr", Theme, "int", MENU_POPUPITEM, "int", ItemState,
 				"int", TMT_TEXTCOLOR, "uint*", &Color, "int") != 0
-			Color := DllCall("GetSysColor", "int", Row.Disabled ? COLOR_GRAYTEXT : COLOR_MENUTEXT, "uint")
+			Color := _TrayMenuFont.ThemeDark ? TrayMenuStyle_DarkTextColor(Row.Disabled)
+				: DllCall("GetSysColor", "int", Row.Disabled ? COLOR_GRAYTEXT : COLOR_MENUTEXT, "uint")
 	} else {
 		Highlight := Row.Selected && !Row.Disabled
 		DllCall("FillRect", "ptr", Dc, "ptr", Rect,

@@ -8,6 +8,8 @@ ffi.cdef[[
 	int waitpid(int pid, int *status, int options);
 ]]
 assert(ffi.C.prctl(36, 1, 0, 0, 0) == 0, "private program fixture requires child-subreaper support")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Runner = require("core.process.adapters.program_runner")
 local Owner = require("gestures.engine.program_owner")
 local Shell = require("core.process.adapters.shell_runner")
@@ -39,7 +41,7 @@ os._exit(0)
 ]])); assert(source:close())
 
 local function await(predicate)
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if predicate() then return true end

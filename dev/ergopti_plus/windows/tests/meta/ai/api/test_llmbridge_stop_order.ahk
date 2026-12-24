@@ -20,18 +20,7 @@
 
 #Requires AutoHotkey v2.0
 
-_TLBSO_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
-_TLBSO_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
 
 
 ; ====================================================================
@@ -41,8 +30,6 @@ _TLBSO_StripLineComments(Src) {
 ; ====================================================================
 
 _TLBSO_StopBeforeDisable() {
-	Src := _TLBSO_StripLineComments(_TLBSO_ReadSource("bridge.ahk"))
-	Assert(Src != "", "ai/engine/bridge.ahk must be readable")
 
 	Body := _DriverFuncBody("LLM_Bridge_Stop")
 	Assert(Body != "", "LLM_Bridge_Stop must be defined in ai/engine/bridge.ahk")

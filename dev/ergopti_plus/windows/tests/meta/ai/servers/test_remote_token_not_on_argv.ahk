@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/ai/servers/test_remote_token_not_on_argv.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/ai/servers/test_remote_token_not_on_argv.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — the provider token must never reach the curl command line

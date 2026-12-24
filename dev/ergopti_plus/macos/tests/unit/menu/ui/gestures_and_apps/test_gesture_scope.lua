@@ -143,7 +143,7 @@ helpers.describe("macOS complete gesture scope", function()
 		end
 		local dialogs, opened, deferred = {}, 0, {}
 		local saved = {}
-		for _, name in ipairs({ "core.ui.engine.dialog_util", "core.timing.engine.deferred_work" }) do saved[name] = package.loaded[name] end
+		for _, name in ipairs({ "core.ui.engine.dialog_util", "core.timing.engine.deferred_work" }) do saved[name] = package.loaded[name] or false end
 		package.loaded["core.ui.engine.dialog_util"] = { block_alert = function(_, message, first)
 			dialogs[#dialogs + 1] = message
 			return first
@@ -163,7 +163,7 @@ helpers.describe("macOS complete gesture scope", function()
 			for _, fn in ipairs(deferred) do fn() end
 			helpers.assert_eq(#dialogs, 0, "no dialog when macOS takes none of them")
 		end)
-		for name, value in pairs(saved) do package.loaded[name] = value end
+		for name, value in pairs(saved) do package.loaded[name] = value or nil end
 		if not ok then error(err, 0) end
 	end)
 
@@ -371,8 +371,10 @@ end
 
 helpers.describe("macOS two-finger neutral recommendations", function()
 	for _, restore in ipairs({ true, false }) do
+		-- Field report 2026-12-19: a pair is the native scroll, so a stored
+		-- two-finger binding stays as written but is greyed and never fires.
 		local title = restore and "clear then recommended leaves every two-contact gesture to the OS"
-			or "an explicit custom two-contact binding remains unchanged and emits its tagged key"
+			or "an explicit custom two-contact binding remains stored, greyed and never fires"
 		helpers.it(title, function()
 			local previous_files = package.loaded["core.fs.adapters.file_system"]
 			helpers.with_stub_scope({
@@ -406,11 +408,14 @@ helpers.describe("macOS two-finger neutral recommendations", function()
 					end
 					helpers.assert_eq(core.enabled, true)
 					local _, providers = actual_menu_frame(owner, gestures, state)
-					local expected_label = restore and "gesture.slots.swipe_2_left: sg_actions.none"
-						or "gesture.slots.swipe_2_left: arrow_up"
+					local expected_label = (restore and "gesture.slots.swipe_2_left: sg_actions.none"
+						or "gesture.slots.swipe_2_left: arrow_up") .. " — menu.gestures.slot_taken_by_macos"
 					local found = 0
 					for _, row in ipairs(providers.gesture_slots_2()) do
-						if row.label == expected_label then found = found + 1 end
+						if row.label == expected_label then
+							found = found + 1
+							helpers.assert_eq(row.disabled, true, "macOS scrolls with two fingers: the row is greyed")
+						end
 					end
 					helpers.assert_eq(found, 1, "the actual UI must describe the same owner's effective binding")
 					local scroll_tap
@@ -443,21 +448,11 @@ helpers.describe("macOS two-finger neutral recommendations", function()
 						frame(100 + movement[1], 100 + movement[2])
 						frame(0, 0, true)
 					end
-					if restore then
-						local after = recording.synthetic.stats()
-						helpers.assert_eq(after.action_handoffs, before.action_handoffs, "none must not dispatch an action")
-						helpers.assert_eq(after.pending, before.pending, "none must not enqueue a key")
-					else
-						local events, down, up = recording.drain("test.trackpad.custom")
-						helpers.assert_eq(#events, 2)
-						helpers.assert_eq(events[1].key, "up")
-						helpers.assert_eq(events[2].key, "up")
-						helpers.assert_eq(events[1].isDown, true)
-						helpers.assert_eq(events[2].isDown, false)
-						helpers.assert_eq(#events[1].mods, 0)
-						helpers.assert_eq(#events[2].mods, 0)
-						helpers.assert_eq(down.effect, "action")
-						helpers.assert_eq(up.effect, "action")
+					local after = recording.synthetic.stats()
+					helpers.assert_eq(after.action_handoffs, before.action_handoffs, "no two-finger swipe dispatches an action")
+					helpers.assert_eq(after.pending, before.pending, "no two-finger swipe enqueues a key")
+					if not restore then
+						helpers.assert_eq(core.ga.swipe_2_left, "arrow_up", "the stored binding is never deleted")
 					end
 				end, debug.traceback)
 				_G.ERGOPTI_GESTURES_RECEIVED_FIRST_FRAME = prior_first_frame

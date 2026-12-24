@@ -22,7 +22,6 @@ calls:core ai/engine/ollama/webview.ahk 2
 calls:core apps/engine/picker.ahk 5
 calls:core core/fs/engine/sqlite3.ahk 41
 calls:core core/i18n/engine/locale.ahk 2
-calls:core core/lifecycle/engine/boot.ahk 1
 calls:core core/lifecycle/engine/bundle.ahk 2
 calls:core core/lifecycle/engine/dev_source.ahk 2
 calls:core core/lifecycle/engine/master_gates.ahk 1
@@ -31,7 +30,7 @@ calls:core core/logger/engine/boot_profiler.ahk 3
 calls:core core/logger/engine/logger.ahk 9
 calls:core core/logger/engine/wall_clock.ahk 1
 calls:core core/text/engine/source_text_codec.ahk 2
-calls:core core/text/engine/toml/helpers.ahk 4
+calls:core core/text/engine/toml/helpers.ahk 3
 calls:core core/text/engine/toml/loader.ahk 1
 calls:core core/ui/engine/native_dialogs.ahk 1
 calls:core core/ui/engine/webview/utils.ahk 1
@@ -87,7 +86,7 @@ calls:ui hotstrings/ui/personal_toml_editor.ahk 1
 calls:ui menu/ui/builder/actions.ahk 1
 calls:ui menu/ui/builder/rebuild.ahk 1
 calls:ui updater/ui/changelog/init.ahk 3
-calls:ui shortcuts/ui/menu/shortcuts.ahk 2
+calls:ui shortcuts/ui/menu/shortcuts.ahk 1
 calls:ui onboarding/ui/answers.ahk 1
 calls:ui onboarding/ui/webview.ahk 3
 calls:ui metrics/ui/wpm/category_color.ahk 1
@@ -129,7 +128,7 @@ families:core keyboard/engine/keys/altgr_family.ahk 2
 families:core metrics/engine/perf/hotpath_profiler.ahk 2
 families:core keyboard/engine/keys/combinations.ahk 3
 families:core keyboard/engine/layers/nav_layer_helpers.ahk 1
-families:core keyboard/engine/script_altgr_hotkeys.ahk 6
+families:core keyboard/engine/script_altgr_hotkeys.ahk 3
 families:core keyboard/engine/suppressive_inputhook_ownership.ahk 2
 families:core keyboard/engine/tap_keys.ahk 1
 families:core shortcuts/engine/user_actions.ahk 1
@@ -151,7 +150,7 @@ families:core metrics/engine/capture/clipboard.ahk 1
 families:core metrics/engine/capture/hook.ahk 5
 families:core metrics/engine/capture/mouse.ahk 10
 families:core metrics/engine/system/network.ahk 3
-families:core metrics/engine/capture/password.ahk 4
+families:core metrics/engine/capture/password.ahk 3
 families:core metrics/engine/journal/prefetch.ahk 3
 families:core metrics/engine/capture/sensors.ahk 2
 families:core metrics/engine/system/shutdown.ahk 2
@@ -172,6 +171,8 @@ families:core keyboard/engine/keys/altgr.ahk 9
 families:core keyboard/engine/keys/backspace.ahk 8
 families:core keyboard/engine/keys/capslock.ahk 10
 families:core keyboard/engine/keys/constants.ahk 3
+families:core keyboard/engine/keys/context_menu.ahk 8
+families:core keyboard/engine/keys/copilot/copilot.ahk 8
 families:core keyboard/engine/keys/delete.ahk 8
 families:core keyboard/engine/keys/enter.ahk 10
 families:core keyboard/engine/keys/escape.ahk 8
@@ -219,7 +220,7 @@ families:ui menu/ui/builder/actions.ahk 6
 families:ui menu/ui/builder/engine.ahk 1
 families:ui menu/ui/builder/menu_init.ahk 2
 families:ui settings/ui/paths_editor/init.ahk 5
-families:ui shortcuts/ui/action_picker_webview.ahk 4
+families:ui shortcuts/ui/action_picker_webview.ahk 2
 families:ui updater/ui/changelog/init.ahk 6
 families:ui updater/ui/download_window/init.ahk 1
 families:ui layouts/ui/layout_manager/composer_check.ahk 1
@@ -230,5 +231,5 @@ families:ui onboarding/ui/gesture_registration.ahk 4
 families:ui onboarding/ui/webview.ahk 9
 families:ui updater/ui/update_check.ahk 1
 families:ui metrics/ui/wpm/display.ahk 6
-families:ui metrics/ui/wpm/widget.ahk 2
+families:ui metrics/ui/wpm/widget.ahk 1
 families:entry Ergoptia.ahk 9

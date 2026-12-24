@@ -79,11 +79,11 @@ helpers.describe("file_watchers Personal topology", function()
 		for key, value in pairs(fixture_filesystem) do scan_port[key] = value end
 		for key, value in pairs(actual_shell) do shell_port[key] = value end
 		function shell_port.exec_checked(command)
-			if command:find("ls -1A ", 1, true) == 1 and state.command_refusal then
+			if command:find(helpers.program("ls") .. " -1A ", 1, true) == 1 and state.command_refusal then
 				state.checked_refusals = (state.checked_refusals or 0) + 1
 				return actual_shell.exec_checked("printf 'partial.toml\n'; exit 23")
 			end
-			if command:find("ls -1A ", 1, true) == 1 and state.capture_refusal then
+			if command:find(helpers.program("ls") .. " -1A ", 1, true) == 1 and state.capture_refusal then
 				local original_popen = io.popen
 				io.popen = function(...)
 					local pipe = assert(original_popen(...))

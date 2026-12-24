@@ -288,7 +288,7 @@ _CTIM_BootSelectionPrecedesConfigFilesystem() {
 	Probe := _CTIM_BootUniqueCodeMatch(Boot,
 		"i)\bDirExist\s*\(\s*_ConfigDir\s*\)", "boot config-root probe")
 	Create := _CTIM_BootUniqueCodeMatch(Boot,
-		"i)\bDirCreate\s*\(\s*_ConfigDir\s*\)", "boot config-root creation")
+		"i)\bFSEnsureDirectoryStrict\s*\(\s*_ConfigDir\s*\)", "boot config-root creation")
 	Assert(Selected > Read && Probe > Selected && Create > Selected,
 		"selection must follow locator parsing and precede config-root I/O")
 }

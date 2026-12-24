@@ -22,12 +22,15 @@ local function listed(body)
 					return false
 				end,
 				current_version = function() return "0.0.0-dev.140" end,
+				system_version = function() return "11.7.10" end,
+				system_refusal = function() return nil end,
 			},
 			backup = { owner = function() return {
 				latest = function() return nil end,
 				create = function() state.backups = state.backups + 1; return { path = "/cfg/backup" } end,
 			} end },
 			installer = {
+				app_folder_updatable = function() return true end,
 				find_asset = function() return { url = "https://fixture.invalid/app", digest = "literal", version = TAG } end,
 				stage = function(_, done) state.stages[#state.stages + 1] = done; return true end,
 				arm_swap = function(_, done)
@@ -198,7 +201,7 @@ helpers.describe("Versions native managed admission (macOS)", function()
 		listed(function(_, state, post)
 			install(post)
 			state.paused = true
-			state.stages[1]("/staged/ErgoptiPlus.app")
+			state.stages[1]("/staged/Ergoptia.app")
 			helpers.assert_eq(state.arms, 1)
 			helpers.assert_eq(state.exits, 1)
 		end)
@@ -212,7 +215,7 @@ helpers.describe("Versions native managed admission (macOS)", function()
 			post("ready")
 			local successor = state.view
 			state.paused = true
-			state.stages[1]("/staged/ErgoptiPlus.app")
+			state.stages[1]("/staged/Ergoptia.app")
 			helpers.assert_eq(state.arms, 1)
 			helpers.assert_eq(state.exits, 1)
 			helpers.assert_eq(progress_count(state, successor), 0)
@@ -231,7 +234,7 @@ helpers.describe("Versions native managed admission (macOS)", function()
 			helpers.assert_eq(progress_count(state, successor), 0)
 			helpers.assert_eq(state.backups, 1)
 			helpers.assert_eq(#state.stages, 1)
-			state.stages[1]("/staged/ErgoptiPlus.app")
+			state.stages[1]("/staged/Ergoptia.app")
 			helpers.assert_eq(state.arms, 1)
 			helpers.assert_eq(state.exits, 1)
 		end)

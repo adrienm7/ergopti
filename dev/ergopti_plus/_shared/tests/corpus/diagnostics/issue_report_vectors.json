@@ -51,7 +51,7 @@
 				"err_count": 0
 			},
 			"body": "version: 2.1.0",
-			"expected": "# ErgoptiPlus diagnostics\n\n| Field | Value |\n| --- | --- |\n| Version | 2.1.0 |\n| Commit | f58d15798 (build) |\n| OS | Linux \\| Fedora 41 |\n| Driver | linux |\n| Generated (UTC) | 2026-09-23T10:00:00Z |\n| Warnings / errors this session | 2 / 0 |\n\n```text\nversion: 2.1.0\n```\n"
+			"expected": "# Ergoptia diagnostics\n\n| Field | Value |\n| --- | --- |\n| Version | 2.1.0 |\n| Commit | f58d15798 (build) |\n| OS | Linux \\| Fedora 41 |\n| Driver | linux |\n| Generated (UTC) | 2026-09-23T10:00:00Z |\n| Warnings / errors this session | 2 / 0 |\n\n```text\nversion: 2.1.0\n```\n"
 		},
 		{
 			"id": "fence_outgrows_backticks",
@@ -65,7 +65,7 @@
 				"err_count": 0
 			},
 			"body": "last_error: a ```` fenced ``` value",
-			"expected": "# ErgoptiPlus diagnostics\n\n| Field | Value |\n| --- | --- |\n| Version | 2.1.0 |\n| Commit |  |\n| OS | macOS |\n| Driver | macos |\n| Generated (UTC) | 2026-09-23T10:00:00Z |\n| Warnings / errors this session | 0 / 0 |\n\n`````text\nlast_error: a ```` fenced ``` value\n`````\n"
+			"expected": "# Ergoptia diagnostics\n\n| Field | Value |\n| --- | --- |\n| Version | 2.1.0 |\n| Commit |  |\n| OS | macOS |\n| Driver | macos |\n| Generated (UTC) | 2026-09-23T10:00:00Z |\n| Warnings / errors this session | 0 / 0 |\n\n`````text\nlast_error: a ```` fenced ``` value\n`````\n"
 		}
 	],
 	"file_name_vectors": [

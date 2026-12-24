@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/test_runtime_contract_version.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/test_runtime_contract_version.ahk
 
 ; ==============================================================================
 ; MODULE: AutoHotkey runtime contract version test

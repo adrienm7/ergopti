@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/hotstrings/engine/engine/test_synthetic_sends_declare_buffer_effect.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/hotstrings/engine/engine/test_synthetic_sends_declare_buffer_effect.ahk
 
 ; ==============================================================================
 ; MODULE: Regression — every synthetic key press declares its buffer effect
@@ -19,7 +19,7 @@
 ; funnel without it. Hardening any of the existing reset sites could not have
 ; helped: the emission bypasses all of them by construction.
 ;
-; The fix declares at _TextSenderSendInput, the single funnel every TextPressKey
+; The fix declares at _TextSenderSendBatch, the single funnel every TextPressKey
 ; emission passes through, so a new caller is covered the day it is written.
 ;
 ; The NEGATIVE cases matter as much as the positive one. The engine's own
@@ -56,11 +56,11 @@ global _SSDB_SendBoundary := 0
 ; @returns {Object} Final buffers, action verdict and send-boundary snapshot.
 _SSDB_BufferAfter(Start, Action, ThrowAtSend := false) {
 	global HSE_Buffer, HSE_Suppressed, _PrefixBuffer
-	global _AHK_SendInput, _AHK_SendText, _SSDB_SendBoundary
-	SavedInput := _AHK_SendInput
+	global _AHK_SendBatch, _AHK_SendText, _SSDB_SendBoundary
+	SavedInput := _AHK_SendBatch
 	SavedText := _AHK_SendText
 	; Never let a test fire a real keystroke at the developer's desktop.
-	_AHK_SendInput := (Keys) => _SSDB_RecordSendBoundary(Keys, ThrowAtSend)
+	_AHK_SendBatch := (Keys) => _SSDB_RecordSendBoundary(Keys, ThrowAtSend)
 	_AHK_SendText := (Text) => true
 	HSE_Suppressed := 0
 	HSE_Buffer := Start
@@ -69,7 +69,7 @@ _SSDB_BufferAfter(Start, Action, ThrowAtSend := false) {
 	try {
 		ActionResult := Action()
 	} finally {
-		_AHK_SendInput := SavedInput
+		_AHK_SendBatch := SavedInput
 		_AHK_SendText := SavedText
 	}
 	return {
@@ -220,9 +220,9 @@ _SSDB_ReturnSendVerdict(SendVerdict) {
 ; states WHY the fix generalises: it lives at the funnel, not at the call sites,
 ; so the ~40 emissions that never declared are covered without being touched.
 _SSDB_DeclarationLivesAtTheFunnel() {
-	Funnel := _DriverFuncBody("_TextSenderSendInput")
+	Funnel := _DriverFuncBody("_TextSenderSendBatch")
 	Owner := _DriverFuncBody("HS_RunSyntheticInputTransaction")
-	Assert(Funnel != "", "_TextSenderSendInput() must exist in the driver source")
+	Assert(Funnel != "", "_TextSenderSendBatch() must exist in the driver source")
 	Assert(Owner != "", "HS_RunSyntheticInputTransaction() must exist in the driver source")
 
 	Assert(InStr(Funnel, "HS_RunSyntheticInputTransaction(") > 0,

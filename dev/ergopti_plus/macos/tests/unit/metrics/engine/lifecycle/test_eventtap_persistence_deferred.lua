@@ -31,7 +31,8 @@ local KEYCODE_CAPS_LOCK = 57
 local KEYCODE_F1 = 122
 local KEYCODE_LEFT = 123
 local KEYCODE_LEFT_COMMAND = 55
-local BUFFER_EVENT_CAP = 1024
+local RowFormat = require("metrics.engine.journal.row_format")
+local BUFFER_EVENT_CAP = RowFormat.MAX_EVENTS
 
 local RESET_MODULES = {
 	"diagnostics.adapters.event_provenance", "core.fs.adapters.file_system",
@@ -256,7 +257,6 @@ local function load_fixture(options)
 				wpm_min_duration_ms = 2000,
 				idle_check_interval_ms = 1000,
 				maintenance_interval_ms = 1000,
-				auto_flush_idle_ms = 120000,
 				max_keystroke_delay_ms = 5000,
 			}
 			return values[key] or 1000
@@ -361,6 +361,8 @@ local function load_fixture(options)
 		hook_event_types = hook_event_types,
 		set_paused = function(value) paused = value end,
 		set_wall_time = function(value) wall_time = value end,
+		-- Moves the monotonic clock, as a silence between two keystrokes does.
+		advance_ms = function(ms) now_ns = now_ns + ms * 1000000 end,
 	}
 	function fixture.dispatch(event)
 		callback_active = true
@@ -433,15 +435,18 @@ end
 
 
 helpers.describe("keystats persistence stays outside eventtaps", function()
-	helpers.it("requires a Shift flag before using the cached side, while preserving Caps Lock (keystats-shift-flag)", function()
+	helpers.it("records only the shared compact metadata, whatever the modifiers (ledger-row-format)", function()
 		with_fixture({ shift_side = "left" }, function(fixture)
 			local types = fixture.hs.eventtap.event.types
 			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "a", {}))
 			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "A", { shift = true }))
 			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "A", { capslock = true }))
-			helpers.assert_eq(fixture.state.buffer_events[1][3].ss, "none")
-			helpers.assert_eq(fixture.state.buffer_events[2][3].ss, "left")
-			helpers.assert_eq(fixture.state.buffer_events[3][3].ss, "capslock")
+			helpers.assert_eq(#fixture.state.buffer_events, 3)
+			for index, event in ipairs(fixture.state.buffer_events) do
+				helpers.assert_eq(table.concat(RowFormat.unknown_meta_keys(event[3]), ","), "",
+					"keystroke " .. index .. " must hold no key outside the shared schema")
+				helpers.assert_eq(event[3].s, nil, "a typed keystroke carries no false synthetic flag")
+			end
 		end)
 	end)
 	helpers.it("bins a deferred midnight tail by its first keystroke", function()
@@ -451,10 +456,11 @@ helpers.describe("keystats persistence stays outside eventtaps", function()
 		with_fixture({ wall_time = before_midnight }, function(fixture)
 			local types = fixture.hs.eventtap.event.types
 			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "a"))
+			-- A key after midnight would open its own row (ledger-row-date)
+			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_ENTER, "\n"))
 			fixture.set_wall_time(before_midnight + 20)
-			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_SPACE, " "))
 			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "a"))
-			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_SPACE, " "))
+			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_ENTER, "\n"))
 			fixture.set_wall_time(before_midnight + 30)
 			helpers.assert_true(fixture.fire_next_deferred())
 
@@ -487,7 +493,7 @@ helpers.describe("keystats persistence stays outside eventtaps", function()
 
 			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "a"))
 			fixture.dispatch(physical_event(fixture, types.keyUp, KEYCODE_A, "a"))
-			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_SPACE, " "))
+			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_ENTER, "\n"))
 			helpers.assert_true(fixture.fire_next_deferred())
 
 			local typing = entries_of_type(fixture.appended, "typing")
@@ -588,7 +594,7 @@ helpers.describe("keystats persistence stays outside eventtaps", function()
 		end)
 	end)
 
-	helpers.it("(typing-dashboard-single-owner) flushes plain typing only while the canonical dashboard is open", function()
+	helpers.it("(typing-dashboard-single-owner) cuts the same rows whether the dashboard is open (ledger-row-format)", function()
 		helpers.with_fresh_modules({ "metrics.ui.metrics_typing", "metrics.ui.metrics_typing.init" }, function()
 			package.loaded["metrics.ui.metrics_typing.init"] = nil
 			for _, open in ipairs({ false, true }) do
@@ -596,25 +602,55 @@ helpers.describe("keystats persistence stays outside eventtaps", function()
 					package.loaded["metrics.ui.metrics_typing"] = { _wv = open and {} or nil }
 					local types = fixture.hs.eventtap.event.types
 					fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "a"))
-					helpers.assert_eq(#fixture.state.buffer_events, open and 0 or 1,
-						"the canonical window owner must control immediate typing flushes")
-					if open then
-						fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "a"))
-						helpers.assert_true(fixture.fire_next_deferred())
-						local typing = entries_of_type(fixture.appended, "typing")
-						helpers.assert_eq(#typing, 2)
-						helpers.assert_true(typing[2].events[1][2] > 0,
-							"dashboard flushes must preserve the next inter-key delay")
-					end
+					fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "a"))
+					helpers.assert_eq(#fixture.state.buffer_events, 2,
+						"an open dashboard must not cut a row a keystroke long")
 				end)
 			end
 		end)
 	end)
 
+	helpers.it("opens a new row after a silence of the shared idle cut (ledger-row-format)", function()
+		with_fixture({}, function(fixture)
+			local types = fixture.hs.eventtap.event.types
+			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "a"))
+			fixture.advance_ms(RowFormat.IDLE_CUT_MS - 50)
+			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "a"))
+			helpers.assert_eq(#fixture.state.buffer_events, 2, "a silence under the cut keeps the row")
+			fixture.advance_ms(RowFormat.IDLE_CUT_MS)
+			fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "b"))
+			helpers.assert_eq(#fixture.state.buffer_events, 1, "the late key opens the next row")
+			helpers.assert_eq(fixture.state.buffer_events[1][1], "b")
+			helpers.assert_eq(fixture.state.buffer_text, "b", "the late key's text opens the next row too")
+			helpers.assert_true(fixture.fire_next_deferred())
+			local typing = entries_of_type(fixture.appended, "typing")
+			helpers.assert_eq(#typing, 1)
+			helpers.assert_eq(#typing[1].events, 2)
+			helpers.assert_eq(typing[1].text, "aa")
+		end)
+	end)
+
+	helpers.it("dates a row by its first key and opens a new one at midnight (ledger-row-date)", function()
+		with_fixture({}, function(fixture)
+			local types = fixture.hs.eventtap.event.types
+			local midnight = os.time({ year = 2026, month = 12, day = 22, hour = 0 })
+			for _, key in ipairs({ { -0.5, "a" }, { -0.25, "b" }, { 0.25, "c" }, { 2, "d" } }) do
+				fixture.set_wall_time(midnight + key[1])
+				fixture.advance_ms(200)
+				fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, key[2]))
+			end
+			fixture.set_wall_time(midnight + 60)
+			package.loaded["metrics.engine.journal.log_manager"].flush_buffer()
+			helpers.assert_true(fixture.fire_next_deferred())
+			local typing = entries_of_type(fixture.appended, "typing")
+			helpers.assert_eq(#typing, 2, "no row counts keys of two days")
+			helpers.assert_eq({ typing[1].text, typing[1].timestamp }, { "ab", "2026-12-21 23:59:59.500" })
+			helpers.assert_eq({ typing[2].text, typing[2].timestamp }, { "cd", "2026-12-22 00:00:00.250" })
+		end)
+	end)
+
 	helpers.it("preserves the next delay across every keystroke flush boundary", function()
 		for _, boundary in ipairs({
-			{ label = "space", keycode = KEYCODE_SPACE, chars = " " },
-			{ label = "punctuation", keycode = KEYCODE_A, chars = "." },
 			{ label = "tab", keycode = KEYCODE_TAB, chars = "\t" },
 			{ label = "escape", keycode = KEYCODE_ESCAPE, chars = "\27" },
 			{ label = "enter", keycode = KEYCODE_ENTER, chars = "\n" },
@@ -627,7 +663,7 @@ helpers.describe("keystats persistence stays outside eventtaps", function()
 				fixture.dispatch(physical_event(
 					fixture, types.keyDown, boundary.keycode, boundary.chars))
 				fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_A, "a"))
-				fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_SPACE, " "))
+				fixture.dispatch(physical_event(fixture, types.keyDown, KEYCODE_ENTER, "\n"))
 				helpers.assert_true(fixture.fire_next_deferred())
 
 				local typing = entries_of_type(fixture.appended, "typing")
@@ -637,6 +673,20 @@ helpers.describe("keystats persistence stays outside eventtaps", function()
 					boundary.label .. " must re-seed the next inter-key delay")
 			end)
 		end
+	end)
+
+	helpers.it("keeps a row open across spaces and punctuation (ledger-row-format)", function()
+		with_fixture({}, function(fixture)
+			local types = fixture.hs.eventtap.event.types
+			for _, key in ipairs({ { KEYCODE_A, "a" }, { KEYCODE_SPACE, " " }, { KEYCODE_A, "." },
+				{ KEYCODE_A, "b" }, { KEYCODE_ENTER, "\n" } }) do
+				fixture.dispatch(physical_event(fixture, types.keyDown, key[1], key[2]))
+			end
+			helpers.assert_true(fixture.fire_next_deferred())
+			local typing = entries_of_type(fixture.appended, "typing")
+			helpers.assert_eq(#typing, 1, "only Enter closes the row")
+			helpers.assert_eq(#typing[1].events, 5)
+		end)
 	end)
 
 	helpers.it("defers every physical and acceptance branch in exact FIFO order", function()
@@ -662,7 +712,7 @@ helpers.describe("keystats persistence stays outside eventtaps", function()
 
 			fixture.from_tap(function()
 				fixture.keystats.notify_synthetic("é", "hotstring", 1, "case", "é", false)
-				fixture.keystats.log_hotstring("teh", "the", "autocorrect")
+				fixture.keystats.log_hotstring("teh", "the", "Clients secrets")
 				fixture.keystats.notify_synthetic("go", "llm", 0, "remote", "go", false)
 				fixture.keystats.log_llm_accepted(
 					"go", nil, { "go", "gone" }, 1, 0, "")
@@ -686,6 +736,11 @@ helpers.describe("keystats persistence stays outside eventtaps", function()
 			helpers.assert_true(fixture.fire_next_deferred(),
 				"accepted keystats work must own a deferred drain")
 			helpers.assert_true(#fixture.appended > 0)
+			local families = {}
+			for _, entry in ipairs(fixture.appended) do
+				if entry.type == "hotstring" then families[#families + 1] = entry.h_type end
+			end
+			helpers.assert_eq(families, { "personal" }, "a group the user named is stored as their own (hotstring-ranking)")
 			helpers.assert_true(fixture.counters.wpm > 0)
 			helpers.assert_eq(fixture.counters.rotation, #fixture.appended)
 			helpers.assert_eq(fixture.counters.json, #fixture.appended)

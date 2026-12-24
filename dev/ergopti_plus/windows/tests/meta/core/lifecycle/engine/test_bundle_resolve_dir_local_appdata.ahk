@@ -28,19 +28,7 @@
 
 ; ===================================================
 ; ===================================================
-; ======= 1/ Source scan helpers ====================
-; ===================================================
-; ===================================================
-
-_BRDL_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Test implementations ===================
+; ======= 1/ Test implementations ===================
 ; ===================================================
 ; ===================================================
 
@@ -54,12 +42,14 @@ _BRDL_CheckResolveDirExecutesAndReturnsPath() {
 	BundleDir := _Bundle_ResolveDir()
 	AssertTrue(BundleDir != "", "_Bundle_ResolveDir() must return a non-empty path — got empty "
 		. "(Local AppData could not be resolved in this environment)")
-	AssertContains(BundleDir, "\Ergopti\bundle", "_Bundle_ResolveDir() must end with \Ergopti\bundle")
-	; The prefix before "\Ergopti\bundle" must be a real filesystem root
+	; The app-owned folder is named after the application (AppDirsFolderName).
+	Suffix := "\" . AppDirsFolderName() . "\bundle"
+	AssertContains(BundleDir, Suffix, "_Bundle_ResolveDir() must end with " . Suffix)
+	; The prefix before the suffix must be a real filesystem root
 	; (drive letter or UNC), not an empty/garbage prefix — this is exactly
 	; what the unassigned-variable bug used to produce once caught by a bare
 	; try (empty string concatenated with the suffix).
-	Prefix := StrReplace(BundleDir, "\Ergopti\bundle", "")
+	Prefix := StrReplace(BundleDir, Suffix, "")
 	AssertTrue(Prefix != "", "_Bundle_ResolveDir() prefix (Local AppData root) must not be empty")
 	AssertTrue(RegExMatch(Prefix, "^[A-Za-z]:\\") || SubStr(Prefix, 1, 2) == "\\",
 		"_Bundle_ResolveDir() prefix must look like a real path, got: " . Prefix)
@@ -76,8 +66,6 @@ _BRDL_CheckResolveLocalAppDataDirMatchesEnv() {
 }
 
 _BRDL_CheckNoDoubleDot() {
-	Src := _BRDL_ReadSource("bundle.ahk")
-	Assert(Src != "", "core/lifecycle/engine/bundle.ahk must be readable")
 
 	Body := _DriverFuncBody("_Bundle_ResolveDir")
 	Assert(Body != "", "_Bundle_ResolveDir must be present in core/lifecycle/engine/bundle.ahk")
@@ -90,8 +78,6 @@ _BRDL_CheckNoDoubleDot() {
 ; must delegate to the shared, EnvGet-based resolver rather than referencing
 ; the nonexistent A_LocalAppData built-in directly.
 _BRDL_CheckUsesSharedResolver() {
-	Src := _BRDL_ReadSource("bundle.ahk")
-	Assert(Src != "", "core/lifecycle/engine/bundle.ahk must be readable")
 
 	Body := _DriverFuncBody("_Bundle_ResolveDir")
 	Assert(Body != "", "_Bundle_ResolveDir must be present in core/lifecycle/engine/bundle.ahk")

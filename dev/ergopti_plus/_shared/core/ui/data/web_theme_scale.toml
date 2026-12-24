@@ -1,0 +1,416 @@
+# _shared/core/ui/data/web_theme_scale.toml
+#
+# The base hues of the app windows' colour scale and the lightness of each
+# role, in OKLCH. Every colour of the scale derives from these values:
+# changing a hue re-themes every window that reads the scale, and the
+# contracts below hold for any hue ({tools.test}/test-web-theme-scale.cjs sweeps
+# the whole wheel).
+#
+# Generated into _shared/ui/_generated/theme_scale.css by
+# {tools.codegen}/codegen-web-theme-scale.cjs as plain hex values: the oldest
+# WebViews the app supports (WebView2 87, macOS 11, WebKitGTK 2.32) know
+# neither oklch() nor color-mix(). Edit this file, then run `npm run gen`.
+
+# The two base hues (degrees) and their chroma. The neutral greys carry a
+# trace of the neutral hue; the accent is the windows' one brand colour.
+[base]
+accent_hue = 255
+accent_chroma = 0.14
+neutral_hue = 255
+neutral_chroma = 0.012
+
+# Status colours are not decoration: a passed and a failed check must read as
+# green and red whatever the brand hue, so they keep fixed hues and take
+# their lightness from the same steps as the accent.
+[status]
+ok_hue = 145
+fail_hue = 27
+chroma = 0.13
+
+# One row per role: its family (accent, neutral, ok or fail), and its
+# lightness and chroma share (of the family's chroma) in each appearance.
+# `accent` is the accent read as text (links, marks); it flips with the
+# appearance to stay at 7:1.
+[[role]]
+name = "surface"
+family = "neutral"
+light = [0.985, 0.5]
+dark = [0.2, 0.8]
+
+[[role]]
+name = "raised"
+family = "neutral"
+light = [1.0, 0.0]
+dark = [0.25, 1.0]
+
+# A window's canvas and the panels set on it: a panel is a shade darker than
+# the canvas in the light appearance and a shade lighter in the dark one.
+[[role]]
+name = "canvas"
+family = "neutral"
+light = [1.0, 0.0]
+dark = [0.235, 0.5]
+
+[[role]]
+name = "panel"
+family = "neutral"
+light = [0.973, 0.3]
+dark = [0.275, 0.5]
+
+# The dashboards' cards sit on a grey page: a card is lighter than the page in
+# both appearances. A table's head and a hovered row are the steps between.
+[[role]]
+name = "page"
+family = "neutral"
+light = [0.973, 0.3]
+dark = [0.235, 0.5]
+
+[[role]]
+name = "card"
+family = "neutral"
+light = [1.0, 0.0]
+dark = [0.29, 0.5]
+
+# Set into a card: a second ground, between the page and the card.
+[[role]]
+name = "inset"
+family = "neutral"
+light = [0.979, 0.3]
+dark = [0.262, 0.5]
+
+[[role]]
+name = "card-edge"
+family = "neutral"
+light = [0.87, 1.0]
+dark = [0.4, 1.0]
+
+[[role]]
+name = "head"
+family = "neutral"
+light = [0.945, 0.8]
+dark = [0.31, 0.8]
+
+[[role]]
+name = "head-hover"
+family = "neutral"
+light = [0.92, 1.0]
+dark = [0.345, 0.8]
+
+[[role]]
+name = "row-hover"
+family = "neutral"
+light = [0.962, 0.8]
+dark = [0.325, 0.8]
+
+[[role]]
+name = "strong"
+family = "neutral"
+light = [0.24, 1.0]
+dark = [1.0, 0.0]
+
+# A tooltip and the details window stay dark in both appearances.
+[[role]]
+name = "night"
+family = "neutral"
+light = [0.27, 0.8]
+dark = [0.2, 0.8]
+
+[[role]]
+name = "on-night"
+family = "neutral"
+light = [0.96, 0.5]
+dark = [0.96, 0.5]
+
+[[role]]
+name = "on-night-muted"
+family = "neutral"
+light = [0.84, 1.0]
+dark = [0.84, 1.0]
+
+# A shadow under a card and the shade behind an open dialog: a page lays its
+# channels at the opacity it needs.
+[[role]]
+name = "shadow"
+family = "neutral"
+light = [0.0, 0.0]
+dark = [0.0, 0.0]
+
+[[role]]
+name = "text"
+family = "neutral"
+light = [0.24, 1.0]
+dark = [0.96, 0.5]
+
+[[role]]
+name = "muted"
+family = "neutral"
+light = [0.4, 1.0]
+dark = [0.86, 1.0]
+
+[[role]]
+name = "separator"
+family = "neutral"
+light = [0.9, 1.0]
+dark = [0.34, 1.0]
+
+[[role]]
+name = "border"
+family = "neutral"
+light = [0.6, 1.5]
+dark = [0.58, 1.5]
+
+[[role]]
+name = "code-background"
+family = "neutral"
+light = [0.22, 0.5]
+dark = [0.16, 0.5]
+
+[[role]]
+name = "code-text"
+family = "neutral"
+light = [0.88, 0.5]
+dark = [0.88, 0.5]
+
+[[role]]
+name = "accent"
+family = "accent"
+light = [0.41, 1.0]
+dark = [0.83, 0.75]
+
+# A filled control (the primary button) keeps one look in both appearances:
+# white on the deep accent. The maintainer rejected a dark variant of dark
+# text on a pale accent ({tools}/test/test-report-button-contrast.cjs).
+[[role]]
+name = "accent-fill"
+family = "accent"
+light = [0.42, 1.0]
+dark = [0.42, 1.0]
+
+[[role]]
+name = "on-accent-fill"
+family = "neutral"
+light = [1.0, 0.0]
+dark = [1.0, 0.0]
+
+[[role]]
+name = "accent-soft"
+family = "accent"
+light = [0.945, 0.25]
+dark = [0.3, 0.35]
+
+[[role]]
+name = "ok"
+family = "ok"
+light = [0.42, 1.0]
+dark = [0.82, 1.0]
+
+[[role]]
+name = "fail"
+family = "fail"
+light = [0.42, 1.0]
+dark = [0.82, 1.0]
+
+# The hues that tell one measure from another on the dashboards. Like the
+# status colours they mean something, so they keep fixed hues whatever the
+# brand; each is one line here, and `steps` derives all it is painted with.
+[categories.hue]
+red = 27
+orange = 60
+amber = 78
+yellow = 95
+lime = 125
+green = 147
+teal = 188
+cyan = 222
+sky = 240
+blue = 253
+indigo = 277
+purple = 306
+fuchsia = 325
+pink = 356
+# A warm grey: its own share of the chroma.
+stone = 60
+
+[categories.share]
+stone = 0.08
+
+# What a category is painted with, [lightness, chroma] in each appearance:
+#   series - a chart's line and fill, a card's tint and edge (its channels, so
+#            a tint is rgba(var(--scale-red-series-rgb), a)); not text;
+#   title  - a card's heading and headline value: large text, 4.5:1;
+#   ink    - its small figures: 7:1;
+#   deep   - a tooltip's ground under white text.
+[categories.steps.series]
+light = [0.57, 0.2]
+dark = [0.64, 0.22]
+
+[categories.steps.title]
+light = [0.4, 0.17]
+dark = [0.715, 0.2]
+
+[categories.steps.ink]
+light = [0.38, 0.17]
+dark = [0.88, 0.1]
+
+[categories.steps.deep]
+light = [0.38, 0.09]
+dark = [0.4, 0.09]
+
+# Colours chosen as a set, not derived: a chart's palette was picked with the
+# dataviz palette validator for colour-blind separation, which a computed
+# lightness would undo. [light, dark]; theme.css says what each set was chosen
+# for, and the contracts below measure them like any role.
+[fixed]
+chart-gain = ["#2a78d6", "#3987e5"]
+chart-loss = ["#eb6834", "#d95926"]
+chart-ramp-low = ["#e6effb", "#2a3442"]
+chart-ramp-high = ["#104281", "#9ec5f4"]
+chart-ramp-edge = ["#5f86bf", "#6d8fbd"]
+chart-ramp-ink-strong = ["#ffffff", "#0d1a2b"]
+chart-cat-1 = ["#2a78d6", "#3987e5"]
+chart-cat-2 = ["#eb6834", "#d95926"]
+chart-cat-3 = ["#1baf7a", "#199e70"]
+chart-cat-4 = ["#eda100", "#c98500"]
+chart-cat-5 = ["#e87ba4", "#d55181"]
+chart-cat-6 = ["#008300", "#0ca30c"]
+mark-1 = ["#2a78d6", "#3987e5"]
+mark-2 = ["#c4501f", "#d95926"]
+mark-3 = ["#0b8a5c", "#199e70"]
+mark-4 = ["#9a6700", "#c98500"]
+mark-5 = ["#c2457a", "#d55181"]
+mark-6 = ["#008300", "#0ca30c"]
+good-text = ["#0f5f27", "#5fd37a"]
+bad-text = ["#951a13", "#ffb3ae"]
+cvd-bad-text = ["#8a3700", "#ffb877"]
+cvd-good-text = ["#004a99", "#9ccaff"]
+
+# The contrasts every category must reach over each ground. `veil` is the
+# strongest tint of the category's own series a page lays between the two, in
+# the light and the dark appearance.
+[[categories.contract]]
+fore = "ink"
+back = ["page", "card"]
+veil = [0.1, 0.16]
+min = 7
+
+# The windows lay a stronger tint under a button's label, the most on hover.
+[[categories.contract]]
+fore = "ink"
+back = ["canvas"]
+veil = [0.22, 0.28]
+min = 7
+
+[[categories.contract]]
+fore = "title"
+back = ["page", "card"]
+veil = [0.05, 0.1]
+min = 4.5
+
+[[categories.contract]]
+fore = "series"
+back = ["page", "card"]
+veil = [0, 0]
+min = 3
+
+# The contrasts every appearance must reach, for any base hue: WCAG 2.2 AAA
+# for text (1.4.6, 7:1) and the non-text floor for control edges (1.4.11, 3:1).
+[[contract]]
+fore = "text"
+back = ["surface", "raised", "canvas", "panel", "accent-soft", "page", "card", "inset", "head", "head-hover", "row-hover"]
+min = 7
+
+[[contract]]
+fore = "muted"
+back = ["surface", "raised", "canvas", "panel", "page", "card", "inset", "head", "head-hover", "row-hover"]
+min = 7
+
+[[contract]]
+fore = "accent"
+back = ["surface", "raised", "canvas", "panel", "page", "card", "inset", "head", "row-hover", "accent-soft"]
+min = 7
+
+[[contract]]
+fore = "on-accent-fill"
+back = ["accent-fill"]
+min = 7
+
+[[contract]]
+fore = "code-text"
+back = ["code-background"]
+min = 7
+
+[[contract]]
+fore = "on-night"
+back = ["night"]
+min = 7
+
+[[contract]]
+fore = "on-night-muted"
+back = ["night"]
+min = 7
+
+[[contract]]
+fore = "strong"
+back = ["page", "card", "inset", "head", "row-hover", "accent-soft"]
+min = 7
+
+[[contract]]
+fore = "ok"
+back = ["surface", "raised", "canvas", "panel"]
+min = 7
+
+[[contract]]
+fore = "fail"
+back = ["surface", "raised", "canvas", "panel"]
+min = 7
+
+[[contract]]
+fore = "border"
+back = ["surface", "raised", "canvas", "panel"]
+min = 3
+
+# A mark and a chart's edge are read as shapes (1.4.11); a status text is text.
+[[contract]]
+fore = "chart-ramp-edge"
+back = ["card"]
+min = 3
+
+[[contract]]
+fore = "good-text"
+back = ["card", "inset"]
+min = 7
+
+[[contract]]
+fore = "bad-text"
+back = ["card", "inset"]
+min = 7
+
+[[contract]]
+fore = "mark-1"
+back = ["page", "card", "inset"]
+min = 3
+
+[[contract]]
+fore = "mark-2"
+back = ["page", "card", "inset"]
+min = 3
+
+[[contract]]
+fore = "mark-3"
+back = ["page", "card", "inset"]
+min = 3
+
+[[contract]]
+fore = "mark-4"
+back = ["page", "card", "inset"]
+min = 3
+
+[[contract]]
+fore = "mark-5"
+back = ["page", "card", "inset"]
+min = 3
+
+[[contract]]
+fore = "mark-6"
+back = ["page", "card", "inset"]
+min = 3

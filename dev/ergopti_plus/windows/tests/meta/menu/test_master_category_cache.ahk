@@ -144,23 +144,24 @@ Test("menu: the real manifest has no master_gates key, so the hardcoded defaults
 ; is asserted where the disk read and the cache write actually live, and the
 ; delegation itself is asserted so the second decode cannot quietly come back.
 _MMCC_CheckAccessorDoesNotCacheFailure() {
-	Entry := _DriverFuncBody("_MR_GetManifestRoot")
-	Assert(Entry != "", "_MR_GetManifestRoot must exist in the driver source")
-	Assert(!InStr(Entry, "FileRead(") and !InStr(Entry, "JsonParse("),
-		"_MR_GetManifestRoot must not read or decode menu_manifest.json itself -- one decode of the 12.5 KB manifest benches at ~44 ms and the shared accessor has already paid it")
-	Assert(InStr(Entry, "_MM_GetManifestRoot") > 0,
-		"_MR_GetManifestRoot must resolve the manifest through the single shared accessor _MM_GetManifestRoot()")
-
-	Body := _DriverFuncBody("_MM_GetManifestRoot")
-	Assert(Body != "", "_MM_GetManifestRoot must exist in the driver source")
-
-	AssignPos := InStr(Body, "_MM_MANIFEST_ROOT_CACHE := Root")
-	Assert(AssignPos > 0,
-		"the shared accessor must publish the parsed root into its cache")
-
-	FailPos := InStr(Body, "return false")
-	Assert(FailPos > 0 and FailPos < AssignPos,
-		"the shared accessor must return false on failure BEFORE writing the cache -- caching a failed load would freeze the whole session into the fallback defaults with no retry")
+	global _SharedDir, _MM_MANIFEST_ROOT_CACHE
+	Root := _MM_GetManifestRoot()
+	Assert(Root is Map, "the shared manifest must load")
+	AssertTrue(_MR_GetManifestRoot() == Root,
+		"_MR_GetManifestRoot must resolve the manifest through the single shared accessor, never decode it again")
+	SavedShared := _SharedDir
+	try {
+		_MM_MANIFEST_ROOT_CACHE := false
+		_SharedDir := A_Temp . "\ergopti_mmcc_no_manifest_" . A_TickCount
+		AssertFalse(_MR_GetManifestRoot(), "a missing manifest is a failure")
+		AssertFalse(_MM_MANIFEST_ROOT_CACHE, "a failed load is never cached")
+		_SharedDir := SavedShared
+		Retried := _MR_GetManifestRoot()
+		AssertTrue(Retried is Map, "the next call retries and loads the manifest")
+	} finally {
+		_SharedDir := SavedShared
+		_MM_MANIFEST_ROOT_CACHE := Root
+	}
 }
 Test("menu: _MR_GetManifestRoot caches only successful loads, so a transient failure stays retryable (menu-master-category-reparse)",
 	_MMCC_CheckAccessorDoesNotCacheFailure)

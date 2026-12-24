@@ -40,7 +40,11 @@ local function build(latest, pending)
 		end,
 	}
 	package.loaded["updater.adapters.update_launcher"] = {
-		request_check = function(channel) recorded.requests[#recorded.requests + 1] = channel; return true end,
+		request_check = function(channel) recorded.requests[#recorded.requests + 1] = "check:" .. channel; return true end,
+		request_install = function(channel, tag)
+			recorded.requests[#recorded.requests + 1] = "install:" .. channel .. ":" .. tag
+			return true
+		end,
 		select_channel = function() return true end,
 	}
 	local Updater = require("updater.engine")
@@ -146,12 +150,16 @@ helpers.describe("menu_about: the check row (macOS)", function()
 		if not ok then error(err, 0) end
 	end)
 
+	-- Field report 2026-12-20 (v1.2.1-dev.7): the row « Mettre à jour vers
+	-- vX » sent a plain check, so Sparkle asked « Installer / Plus tard /
+	-- Ignorer » again. The click is the decision: it sends install, not check.
 	helpers.it("a row that names a found release installs it through Sparkle", function()
 		local recorded = build({ tag = "v0.0.0-dev.150", channel = "dev" })
 		local ok, err = pcall(function()
 			helpers.assert_not_nil(recorded.row, "the row names the found release")
 			recorded.row.fn()
-			helpers.assert_eq(recorded.requests, { "dev" }, "Sparkle installs from the release's channel")
+			helpers.assert_eq(recorded.requests, { "install:dev:v0.0.0-dev.150" },
+				"the row installs the release it names, with no second Sparkle prompt")
 			helpers.assert_eq(#recorded.opens, 0, "no second check before the consented install")
 		end)
 		recorded.restore()
@@ -188,11 +196,13 @@ local function with_source_row(alternative, callback)
 		local defaults_file = assert(io.open(helpers.shared("updater/data/defaults.json"), "rb"))
 		local defaults = assert(require("core.fs.adapters.json_codec").decode(assert(defaults_file:read("*a"))))
 		assert(defaults_file:close())
-		package.loaded["updater.engine.auto_check"] = { stored_interval = function()
-			return defaults.timing.default_check_interval_sec
-		end }
+		package.loaded["updater.engine.auto_check"] = {
+			stored_interval = function() return defaults.timing.default_check_interval_sec end,
+			load_config = function() return { timing = defaults.timing } end,
+		}
 		package.loaded["updater.ui.changelog"] = { open = effect }
-		package.loaded["updater.adapters.update_launcher"] = { request_check = effect, select_channel = effect }
+		package.loaded["updater.adapters.update_launcher"] = { request_check = effect, request_install = effect,
+			select_channel = effect }
 		package.loaded["onboarding.ui.menu_start_at_login"] = { enabled = function() return false end }
 		local renderer = require("menu.engine.manifest_menu")
 		local declaration = renderer.get_array("about_source_menu")
@@ -254,7 +264,7 @@ helpers.describe("About retained release consent", function()
 		with_retained_offer({ tag = "v0.0.0-dev.150", channel = "dev" }, function(recorded)
 			local accepted = recorded.row.fn()
 			helpers.assert_eq(accepted, true)
-			helpers.assert_eq(recorded.requests, { "dev" })
+			helpers.assert_eq(recorded.requests, { "install:dev:v0.0.0-dev.150" })
 			helpers.assert_eq(#recorded.opens, 0)
 		end)
 	end)
@@ -312,7 +322,7 @@ helpers.describe("About retained release consent", function()
 	for _, outcome in ipairs({ "false", "nil", "number", "text", "throw" }) do
 		helpers.it("returns strict refusal from the actual launcher port: " .. outcome, function()
 			with_retained_offer({ tag = "v0.0.0-dev.150", channel = "dev" }, function(recorded)
-				package.loaded["updater.adapters.update_launcher"].request_check = function(channel)
+				package.loaded["updater.adapters.update_launcher"].request_install = function(channel)
 					recorded.requests[#recorded.requests + 1] = channel
 					if outcome == "throw" then error("inert launcher refusal") end
 					if outcome == "number" then return 1 end

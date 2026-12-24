@@ -1,4 +1,4 @@
--- static/ergopti_plus/macos/tests/unit/core/text/toml/test_source_shape_publication.lua
+-- apps/ergoptia/src/macos/tests/unit/core/text/toml/test_source_shape_publication.lua
 
 --- Actual-file source-kind retention and exact prepared-row publication ownership.
 local helpers = require("tests.helpers")

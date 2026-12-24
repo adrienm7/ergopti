@@ -18,7 +18,7 @@
 ;    emulation registers its hotkeys.
 ; 3. Singleton window; every WebView2 callback is fenced by a session epoch,
 ;    so a late callback of a closed window never writes into its successor.
-; 4. The unified layout editor (docs/design/layout-editor.md « Windows host »)
+; 4. The unified layout editor (packages/layout/editor/docs/layout-editor.md « Windows host »)
 ;    has its own window (editor_window.ahk): the page's « Layout editor » button
 ;    posts open_editor and opens it on its editor tab, and the tray root's
 ;    « Ergopti Studio… » opens it directly. LayoutManager_HandleEditorAction answers the editor's actions:
@@ -26,6 +26,12 @@
 ;    source and composer_emulate to composer.ahk, nav_save to the navigation
 ;    layer editor's own save; WebView2's own file chooser opens files, so
 ;    source_pick is refused here.
+; 5. « Install for all users » registers the layout's Windows DLLs, which also
+;    adds it to the input sources: the page builds the four images from the
+;    layout source the driver ships (<id>\sources\<id>.toml) with the layout
+;    editor's own compiler, and the composer's elevated registration installs
+;    them (LayoutComposer_InstallDll, one UAC prompt), as the editor's
+;    « Install » does.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -70,7 +76,8 @@ global LAYMGR_HOST_ACCESS_ALLOW := 1
 ; same list; tools/test/test-layout-manager-page.cjs pins the three). The
 ; layout editor's own window has its list in editor_window.ahk.
 global LAYMGR_ACTIONS := Map("ready", true, "refresh", true, "install", true, "update", true,
-	"uninstall", true, "select", true, "open_homepage", true, "close", true, "open_editor", true)
+	"uninstall", true, "select", true, "install_system", true, "add_source", true,
+	"open_homepage", true, "close", true, "open_editor", true)
 
 ; The actions that change the installed or selected layout, refused while a
 ; runtime refresh is pending.
@@ -238,8 +245,86 @@ LayoutManager_PageState(LocalDir := unset, Registry := 0) {
 		"active", LayoutManager_ActiveId(),
 		"busy", (Busy is Map) ? Busy : JSON_NULL,
 		"result", (_LayMgrWeb_Result is Map) ? _LayMgrWeb_Result : JSON_NULL,
-		"record_error", RecordError
+		"record_error", RecordError,
+		"capabilities", LayoutManager_Capabilities()
 	)
+}
+
+/**
+ * What the page offers beside install and select (the shape every host
+ * declares, _shared/layouts/engine/manager_bridge.lua). « Install for all
+ * users » registers the layout's Windows DLLs, which the page builds from the
+ * layout source the driver ships beside it: it is offered for every Windows
+ * layout of the shipped catalogue that has one, the others are greyed. That
+ * registration adds the layout to the input sources, so Windows declares no
+ * separate « add to the input sources »; an emulated layout is never added
+ * to the keyboard list.
+ * @param {Func} HasSourceFn Optional port: HasSourceFn(Id) is true when the
+ *   driver ships that layout's source; the shipped files by default.
+ * @returns {Map}
+ */
+LayoutManager_Capabilities(HasSourceFn := 0) {
+	if !HasMethod(HasSourceFn, "Call")
+		HasSourceFn := (Id) => FileExist(LayoutManager_SystemSourcePath(Id)) != ""
+	Ids := []
+	Index := LayoutCatalogue_BundledIndex()
+	if (Index is Map) && Index.Has("layouts") && (Index["layouts"] is Array)
+		for Entry in Index["layouts"]
+			if (Entry is Map) && LayoutRegistry_IsValidId(Entry.Get("id", "")) && _LayoutComposer_Supports(Entry)
+					&& HasSourceFn.Call(Entry["id"])
+				Ids.Push(Entry["id"])
+	return Map(
+		"install_system", Map("scope", "listed", "ids", Ids,
+			"reason", "layout_manager.reason_system_install_windows"),
+		"add_source", Map("scope", "none", "reason", "layout_manager.reason_add_source_windows")
+	)
+}
+
+/**
+ * Where the driver ships the layout source of a catalogue layout, the one the
+ * page builds its Windows DLL images from.
+ * @param {String} Id - Registry id.
+ * @returns {String}
+ * @throws {ValueError} When Id is not a registry id.
+ */
+LayoutManager_SystemSourcePath(Id) {
+	if !LayoutRegistry_IsValidId(Id)
+		throw ValueError("Invalid registry layout id.", -1, Id)
+	return LayoutRegistry_BundledDir() . Id . "\sources\" . Id . ".toml"
+}
+
+/**
+ * The layout source the driver ships for a catalogue layout.
+ * @param {String} Id - Registry id.
+ * @returns {String} The TOML text.
+ * @throws {Error} When the source is missing, unreadable or larger than a source may be.
+ */
+LayoutManager_SystemSource(Id) {
+	Path := LayoutManager_SystemSourcePath(Id)
+	Text := FSReadUtf8ExactBounded(Path, LayoutRegistry_Composer()["max_source_bytes"])
+	if !(Text is String)
+		throw Error("Cannot read the layout source " . Path . " (missing, unreadable or larger than its bound).")
+	return Text
+}
+
+/**
+ * Whether a declared capability covers one layout.
+ * @param {Map} Capability - { scope, ids? } from LayoutManager_Capabilities.
+ * @param {String} Id
+ * @returns {Boolean}
+ */
+LayoutManager_CapabilityCovers(Capability, Id) {
+	if !(Capability is Map)
+		return false
+	Scope := Capability.Get("scope", "")
+	if (Scope == "all")
+		return true
+	if (Scope != "listed")
+		return false
+	for Listed in Capability["ids"]
+		if (Listed == Id)
+			return true
+	return false
 }
 
 ; The translated strings the page shows (strings.json next to the page).
@@ -270,7 +355,9 @@ _LayMgrWeb_Strings() {
  * layout the catalogue or the installed record does not know, is refused.
  * @param {Map} Payload - Decoded message.
  * @param {Map} Deps - "local_dir", "push" (FunctionName, Payload), "install",
- *   "uninstall", "select", "refresh", "open_url", "close"; the production ones by default.
+ *   "uninstall", "select", "system_source" (Id) -> the layout source text,
+ *   "install_system" (Native) -> Map ok, code, detail (LayoutComposer_InstallDll),
+ *   "refresh", "open_url", "close"; the production ones by default.
  * @param {Integer} SessionEpoch - The scheduling session; the current one for direct callers.
  * @returns {boolean} Whether the message was accepted.
  */
@@ -346,6 +433,23 @@ LayoutManager_HandleMessage(Payload, Deps := 0, SessionEpoch := unset) {
 			return false
 		return Deps["open_url"].Call(Homepage)
 	}
+	; Windows declares no « add to the input sources »: « Install for all
+	; users » adds the layout there.
+	if (Action == "add_source") {
+		LoggerWarn("LayoutManager", "Refused to add '{1}' to the input sources: this host does not offer it.", Id)
+		return false
+	}
+	; The declared action: refused for a layout outside the declaration, even
+	; when the page offered the button.
+	if (Action == "install_system") {
+		if !LayoutManager_CapabilityCovers(State["capabilities"][Action], Id) || !(Entry is Map) {
+			LoggerWarn("LayoutManager", "Refused to {1} '{2}': this host does not offer it for that layout.", Action, Id)
+			return false
+		}
+		if !_LayMgrWeb_CommandCurrent(SessionEpoch, Action)
+			return false
+		return _LayMgrWeb_InstallSystem(Deps, Id, Payload)
+	}
 	if (Action == "install" || Action == "update") {
 		if !(Entry is Map) {
 			LoggerWarn("LayoutManager", "Refused to {1} '{2}': the catalogue does not list it.", Action, Id)
@@ -378,6 +482,56 @@ LayoutManager_HandleMessage(Payload, Deps := 0, SessionEpoch := unset) {
 	if !_LayMgrWeb_CommandCurrent(SessionEpoch, Action)
 		return false
 	Deps["select"].Call(Id)
+	return true
+}
+
+/**
+ * « Install for all users » of one catalogue layout, in two messages. The
+ * first, without images, hands the page the layout source the driver ships
+ * (compileSystemLayout); the second carries the four DLL images the page built
+ * from it, checked here against that same shipped source, then staged and
+ * registered elevated (one UAC prompt), which adds the layout to the input
+ * sources. The page words the result; a cancelled prompt is elevation_refused
+ * and nothing is retried or downloaded in its place.
+ * @param {Map} Deps - "push", "system_source" (Id) -> the source text and
+ *   "install_system" (Native) -> Map ok, code, detail.
+ * @param {String} Id - A layout the declared capability covers.
+ * @param {Map} Payload - The page's message.
+ * @returns {Boolean} Whether the message was accepted.
+ */
+_LayMgrWeb_InstallSystem(Deps, Id, Payload) {
+	global LAYOUT_COMPOSER_FAILURE_INVALID
+	Action := "install_system"
+	Fail(Code, Detail) {
+		_LayMgrWeb_PublishResult(Deps, Map("id", Id, "action", Action, "ok", false, "code", Code, "detail", Detail))
+		_LayMgrWeb_PushState(Deps)
+		return true
+	}
+	try Source := Deps["system_source"].Call(Id)
+	catch as Err {
+		LoggerError("LayoutManager", "The layout source of '{1}' cannot be read: {2}", Id, Err.Message)
+		return Fail(LAYOUT_COMPOSER_FAILURE_INVALID, Err.Message)
+	}
+	if !Payload.Has("dlls") {
+		LoggerInfo("LayoutManager", "Sending the page the layout source of '{1}' to build its Windows images.", Id)
+		_LayMgrWeb_PushPayload(Deps, "compileSystemLayout", Map("id", Id, "source", Source))
+		return true
+	}
+	; The images must be the ones the shipped source names, whatever the page sent.
+	try Native := LayoutComposer_CheckNative(Payload, TOML_ParseDocument(Source))
+	catch as Err {
+		LoggerError("LayoutManager", "The Windows images of '{1}' were refused: {2}", Id, Err.Message)
+		return Fail(LAYOUT_COMPOSER_FAILURE_INVALID, Err.Message)
+	}
+	LoggerStart("LayoutManager", "Installing '{1}' for all users ({2}.dll)…", Id, Native["dll"])
+	Outcome := Deps["install_system"].Call(Native)
+	if !Outcome["ok"] {
+		LoggerError("LayoutManager", "'{1}' was not installed for all users ({2}).", Id, Outcome["code"])
+		return Fail(Outcome["code"], Outcome["detail"])
+	}
+	LoggerSuccess("LayoutManager", "Installed '{1}' for all users.", Id)
+	_LayMgrWeb_PublishResult(Deps, Map("id", Id, "action", Action, "ok", true))
+	_LayMgrWeb_PushState(Deps)
 	return true
 }
 
@@ -627,8 +781,12 @@ LayoutManager_HandleEditorAction(Action, Payload, Deps) {
 			LoggerWarn("LayoutManager", "Refused a layout editor save without its file name and text.")
 			return false
 		}
-		Result := SourceStore_Save(SourceStore_SharedSettings(), _LayMgrWeb_ConfigDir(Deps),
-			Map("filename", Payload["filename"], "text", Payload["text"]), Deps.Get("source_ports", 0))
+		Save := Map("filename", Payload["filename"], "text", Payload["text"])
+		; What the page compiled from a source for the emulation picker (source_store.ahk).
+		if Payload.Has("compiled")
+			Save["compiled"] := Payload["compiled"]
+		Result := SourceStore_Save(SourceStore_SharedSettings(), _LayMgrWeb_ConfigDir(Deps), Save,
+			Deps.Get("source_ports", 0))
 		Result["ok"] := LayMgrJsonBool_Of(Result["ok"])
 		_LayMgrWeb_PushPayload(Deps, "sourceResult", Result)
 		return true
@@ -781,32 +939,70 @@ _LayMgrWeb_SelectionOperations(Id, Path, Expected, SnapshotFn) {
 	return [ManifestSparseOperation(ConfigKey.LAYOUT_EMULATED_LAYOUT, Id), Recents]
 }
 
-; The successor discovers committed extension roots even for nonselected layouts.
-; A launch acknowledgement is deliberately separate from terminal completion.
+; Applies what an installed, updated or removed layout changes, in place when it
+; can, as macOS and Linux do (maintainer decision, 2026-11-25: a layout install
+; keeps the layout manager open). The extension packs found on disk now are
+; compared with the boot's (_HotstringExtensionPacks), on the pack ids, folders
+; and files as macOS compares its generations (extension_packs.same): an
+; unchanged catalogue needs no reload, the case of an Ergopti layout whose pack
+; ships with the app. Only a layout that had loaded packs or whose installed
+; record names an extension can change them, so no other layout scans. A changed one
+; is applied live (HotstringExtensions_ApplyLive); a refusal or an error reloads
+; the driver, whose boot discovers the committed roots, even for a layout that is
+; not selected. A changed emulated layout reloads its emulation
+; in place and the tray follows; a boot that cannot (KeylayoutEmulation_ReloadInPlace)
+; reloads the driver. A launch acknowledgement is deliberately separate from
+; terminal completion.
 _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
-	global Features, _ConfigDir, _HotstringExtensionPacks
+	global _ConfigDir, _HotstringExtensionPacks
 	if !IsSet(Options)
 		Options := Map()
 	LocalDir := Options.Has("local_dir") ? Options["local_dir"] : LayoutRegistry_LocalDir(_ConfigDir)
 	Selected := Options.Get("selected", KeylayoutEmulation_SelectedId).Call() == Id
-	Packs := Options.Has("packs") ? Options["packs"].Call() : _HotstringExtensionPacks
-	NeedsRefresh := Selected
-	for Pack in Packs {
+	Committed := Options.Has("packs") ? Options["packs"].Call() : _HotstringExtensionPacks
+	HadPacks := false
+	for Pack in Committed {
 		if Pack.id == Id
-			NeedsRefresh := true
+			HadPacks := true
 	}
 	Installed := LayoutCatalogue_ReadInstalled(LocalDir)
-	if Installed.Has(Id) && Installed[Id].Has("extension")
-		NeedsRefresh := true
-	if !NeedsRefresh {
-		OnDone.Call(true)
-		return true
+	MayChangePacks := HadPacks || (Installed.Has(Id) && Installed[Id].Has("extension"))
+	PacksChanged := false, PacksApplied := false
+	try {
+		if MayChangePacks {
+			Found := Options.Get("scan", _LayMgrWeb_ScanPacks).Call()
+			PacksChanged := !LayoutManager_SamePacks(Committed, Found)
+			if PacksChanged
+				PacksApplied := Options.Get("apply_packs", _LayMgrWeb_ApplyPacks).Call(Found) == true
+		}
+	} catch as Err {
+		; The boot that follows reads the packs again and reports the damaged one.
+		LoggerError("LayoutManager", "The extension packs could not be applied after the '{1}' layout changed ({2}); reloading.",
+			Id, Err.Message)
+		PacksChanged := true
 	}
 	; The stored choice is kept (decided on 2026-11-12, as macOS and Linux): the
-	; reload stops the emulation, the menu names the layout « cannot be emulated »,
-	; and installing it again resumes it. The boot never reinstalls it.
+	; emulation stops, the menu names the layout « cannot be emulated », and
+	; installing it again resumes it. Neither path ever reinstalls it.
 	if Selected && Action == "uninstall"
 		LoggerInfo("LayoutManager", "The emulated '{1}' layout was uninstalled; it stays chosen and is no longer emulated.", Id)
+	if !PacksChanged || PacksApplied {
+		if PacksApplied
+			LoggerSuccess("LayoutManager", "The '{1}' layout's extension packs were applied without a reload.", Id)
+		if !Selected {
+			OnDone.Call(true)
+			return true
+		}
+		if Options.Get("reload_emulation", KeylayoutEmulation_ReloadInPlace).Call(Id) {
+			Options.Get("rebuild", RebuildTrayMenu).Call()
+			LoggerSuccess("LayoutManager", "The '{1}' layout's change was applied without a reload.", Id)
+			OnDone.Call(true)
+			return true
+		}
+		LoggerInfo("LayoutManager", "The emulation of '{1}' cannot change in this process; reloading.", Id)
+	} else {
+		LoggerInfo("LayoutManager", "The '{1}' layout's extension packs need a boot; reloading.", Id)
+	}
 	Refused(Reason) {
 		LoggerError("LayoutManager", "Runtime refresh refused after catalogue publication: {1}.", Reason)
 		OnDone.Call(false)
@@ -820,6 +1016,46 @@ _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
 	return true
 }
 
+; The packs the extension roots hold now, as the next boot discovers them.
+_LayMgrWeb_ScanPacks() => HotstringExtensions_Scan(_HotstringExtensions_CurrentRoots())
+
+; Uses the packs found now in this process; the menu forgets the ones it listed.
+_LayMgrWeb_ApplyPacks(Packs) {
+	return HotstringExtensions_ApplyLive(Packs,
+		() => (_HS_InvalidatePersonalCache(), _HS_InvalidateCaches(), RebuildHotstringsLive()))
+}
+
+/**
+ * Whether two discovered pack lists hold the same packs, folders and files, the
+ * signature macOS compares (extension_packs.same): an installed generation is a
+ * new folder, so an update reads as a change too.
+ * @param {Array} A Packs from HotstringExtensions_Scan.
+ * @param {Array} B Packs from HotstringExtensions_Scan.
+ * @returns {Boolean}
+ */
+LayoutManager_SamePacks(A, B) {
+	if !(A is Array) || !(B is Array)
+		throw TypeError("Comparing extension packs requires two pack lists.")
+	return _LayMgrWeb_PackSignature(A) == _LayMgrWeb_PackSignature(B)
+}
+
+; The scan lists packs from a Map, so the signature sorts them by id.
+_LayMgrWeb_PackSignature(Packs) {
+	Rows := []
+	for Pack in Packs {
+		Row := Pack.id . "`t" . StrLower(Pack.dir)
+		for PackFile in Pack.toml_files
+			Row .= "`tt:" . StrLower(PackFile.path)
+		for PackFile in (Pack.HasOwnProp("bound_files") ? Pack.bound_files : [])
+			Row .= "`tb:" . StrLower(PackFile.path)
+		Rows.Push(Row)
+	}
+	Joined := ""
+	for Row in Rows
+		Joined .= Row . "`n"
+	return Sort(Joined)
+}
+
 _LayMgrWeb_DefaultDeps() {
 	global _ConfigDir
 	return Map(
@@ -829,6 +1065,8 @@ _LayMgrWeb_DefaultDeps() {
 		"install", (Id, OnDone) => LayoutCatalogue_Install(Id, LayoutRegistry_LocalDir(_ConfigDir), OnDone),
 		"uninstall", (Id) => LayoutCatalogue_Uninstall(Id, LayoutRegistry_LocalDir(_ConfigDir)),
 		"select", LayoutManager_Select,
+		"system_source", LayoutManager_SystemSource,
+		"install_system", (Native) => LayoutComposer_InstallDll(0, Native),
 		"open_url", (Url) => ExternalUrl_OpenHttp(Url),
 		"close", _LayMgrWeb_Close,
 		"after", _LayMgrWeb_After
@@ -885,7 +1123,7 @@ LayoutManager_Open(*) {
 	SessionEpoch := _LayMgrWeb_SessionEpoch
 	_LayMgrWeb_ResetDone := false
 	g := _LayMgrWeb_NewWindow()
-	g.BackColor := "0x1e1e1e"
+	WebView_DressWindow(g)
 	g.MarginX := 0
 	g.MarginY := 0
 	Placeholder := g.Add("Text", "x0 y0 w720 h560", "")

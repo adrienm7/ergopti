@@ -27,7 +27,7 @@ end
 --- @param corpus table Decoded independent failure_vectors.json.
 --- @param helpers table The driver's test registration and assertion helpers.
 function M.run(policy, corpus, helpers)
-	assert(corpus.schema_version == 1 and #corpus.vectors == 53, "independent network failure inventory")
+	assert(corpus.schema_version == 1 and #corpus.vectors == 64, "independent network failure inventory")
 	local contract = Failure.new(policy)
 	for _, vector in ipairs(corpus.vectors) do
 		helpers.it("managed network receipt: " .. vector.id, function()
@@ -43,8 +43,11 @@ function M.run(policy, corpus, helpers)
 				end
 			end
 			if vector.evidence then helpers.assert_eq(report.evidence, vector.evidence, vector.id .. " evidence") end
+			if vector.kind then helpers.assert_eq(report.kind, vector.kind, vector.id .. " kind") end
+			helpers.assert_eq(report.kind, contract.kind(report.cause), vector.id .. " kind of its cause")
 			for key in pairs(report) do
-				helpers.assert_true(key == "cause" or key == "message_key" or key == "evidence" or key == "actions",
+				helpers.assert_true(key == "cause" or key == "message_key" or key == "kind" or key == "evidence"
+					or key == "actions",
 					"failure report must not copy URLs, stderr, paths or credentials")
 			end
 		end)
@@ -57,6 +60,27 @@ function M.run(policy, corpus, helpers)
 		local actions = contract.actions("unknown", current)
 		helpers.assert_eq(#actions, 1)
 		helpers.assert_eq(actions[1].id, "diagnostics")
+	end)
+
+	helpers.it("managed network policy refuses a cause without a declared kind", function()
+		local malformed = copy(policy)
+		malformed.causes.offline.kind = nil
+		helpers.assert_eq(pcall(Failure.new, malformed), false)
+		malformed = copy(policy)
+		malformed.causes.offline.kind = "calm"
+		helpers.assert_eq(pcall(Failure.new, malformed), false)
+		malformed = copy(policy)
+		malformed.kinds = nil
+		helpers.assert_eq(pcall(Failure.new, malformed), false)
+	end)
+
+	helpers.it("managed network offline and timeout causes have their kinds", function()
+		helpers.assert_eq(contract.kind("offline"), "offline")
+		helpers.assert_eq(contract.kind("unreachable"), "offline")
+		helpers.assert_eq(contract.kind("timeout"), "unavailable")
+		helpers.assert_eq(contract.kind("certificate"), "error")
+		helpers.assert_eq(contract.kind("unknown"), "error")
+		helpers.assert_eq(pcall(contract.kind, "imaginary"), false)
 	end)
 
 	helpers.it("managed network policy refuses unknown receipt fields", function()
@@ -122,6 +146,33 @@ function M.run_alternatives(policy, corpus, helpers)
 	end
 end
 
+--- Registers the one reading of a failed transfer's receipt every caller shares.
+--- @param policy table Decoded canonical managed_network.json.
+--- @param helpers table The driver's test registration and assertion helpers.
+function M.run_report(policy, helpers)
+	local lines = {}
+	local logger = { error = function(tag, message, ...) lines[#lines + 1] = tag .. ": " .. string.format(message, ...) end }
+	local function report(contract, receipt) return Failure.report(contract, receipt, logger, "owner", "registry") end
+	helpers.it("managed network report: a receipt gives the contract's own classification", function()
+		local contract = Failure.new(policy)
+		local receipt = { backend = "dotnet", stage = "tls", failure_provenance = "verified",
+			tls_verification = "enforced", tls_status = "untrusted_certificate" }
+		helpers.assert_eq(report(function() return contract end, receipt), contract.classify(receipt, {}))
+		helpers.assert_eq(lines, {})
+	end)
+	helpers.it("managed network report: no receipt proves no cause and reads no policy", function()
+		local function unread() error("the policy must not be read") end
+		for _, receipt in ipairs({ false, "stderr text", {} }) do helpers.assert_eq(report(unread, receipt), nil) end
+		helpers.assert_eq(report(unread, nil), nil)
+		helpers.assert_eq(lines, {})
+	end)
+	helpers.it("managed network report: a refused receipt is logged once under its owner", function()
+		helpers.assert_eq(report(function() error("the policy is unreadable", 0) end, { backend = "curl" }), nil)
+		helpers.assert_eq(lines,
+			{ "owner: The registry failure receipt could not be classified: the policy is unreadable." })
+	end)
+end
+
 --- Registers both fixed corpora through the caller's existing resource owner.
 --- @param read function Reads and decodes one shared resource relative path.
 --- @param helpers table The driver's test registration and assertion helpers.
@@ -129,6 +180,7 @@ function M.register(read, helpers)
 	local policy = read("core/network/data/managed_network.json")
 	M.run(policy, read("tests/corpus/network/failure_vectors.json"), helpers)
 	M.run_alternatives(policy, read("tests/corpus/network/alternative_capability_vectors.json"), helpers)
+	M.run_report(policy, helpers)
 end
 
 return M

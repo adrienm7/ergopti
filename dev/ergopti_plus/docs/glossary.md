@@ -24,8 +24,8 @@ within each group. Cross-references appear as **→ Term**.
 A **→ Hotstring** expansion mode where the expansion fires the instant the
 full trigger is typed, without waiting for a **→ Terminator** keystroke. Enabled
 by the `auto` flag on a hotstring entry. Implemented in
-`static/ergopti_plus/macos/hotstrings/engine/expander/expander.lua` and
-`static/ergopti_plus/windows/lib/hotstrings/hotstring_engine.ahk`.
+`packages/features/hotstrings/src/macos/engine/expander/expander.lua` and
+`apps/ergoptia/src/windows/lib/hotstrings/hotstring_engine.ahk`.
 
 **Buffer (Typing Buffer)**
 The rolling in-memory string that records the characters the user has typed
@@ -157,7 +157,7 @@ key, or combining vowel + modifier into a single typed sequence. Stored in
 **Dynamic Hotstrings**
 Hotstrings whose replacement is computed at expansion time rather than being
 a static string. Implemented in
-`static/ergopti_plus/macos/hotstrings/engine/dynamic/`. Examples include
+`packages/features/hotstrings/src/macos/engine/dynamic/`. Examples include
 the `{date}` and `{time}` template tokens.
 
 **`final` Flag**
@@ -307,7 +307,7 @@ LLM-specific logic here.
 **Profile**
 A named LLM system-prompt template that determines how the LLM is instructed
 to behave. Built-in profiles (`raw`, `basic`, `advanced`, `batch_advanced`)
-are defined in `_shared/ai/data/profiles.json`. The active profile is selected via
+are defined in `packages/services/ai/catalog/common/profiles.json`. The active profile is selected via
 `modules/llm/profiles.lua`. See also **→ ProfileSelector**.
 
 **ProfileSelector**
@@ -332,9 +332,9 @@ Managed by `modules/llm/streaming_handler.lua`. Controlled by the
 The pass that colours the LLM prediction for display in the tooltip: green for
 corrected tail words, orange for new continuation words, and no colour (gray)
 for unchanged text. Implemented by `process_prediction` in the shared Lua canon
-`_shared/ai/engine/api/parser_core.lua` (Hammerspoon shim `modules/llm/parser.lua`, AHK port
-`windows/ai/engine/api/parser.ahk`), pinned cross-driver by
-`_shared/tests/corpus/llm/process_prediction_vectors.json`. (Superseded the
+`packages/services/ai/src/common/engine/api/parser_core.lua` (Hammerspoon shim `modules/llm/parser.lua`, AHK port
+`packages/services/ai/src/windows/engine/api/parser.ahk`), pinned cross-driver by
+`packages/services/ai/tests/common/unit/process_prediction_vectors.json`. (Superseded the
 removed `TokenParser.js` word-level reference, 2026-06-13.)
 
 ---
@@ -426,7 +426,7 @@ synced (listed in the auto-generated `.gitignore`). See `KEYSTATS_SPEC.md`
 **Adapter**
 A driver-specific implementation of a **→ Port** contract. Each driver (macOS,
 Windows, Linux) provides its own set of adapters for the twenty OS-facing
-interfaces. Adapters live under `static/ergopti_plus/<driver>/adapters/`. See
+interfaces. Adapters live under `apps/ergoptia/<driver>/adapters/`. See
 ADR-001.
 
 **Codegen (Code Generation)**
@@ -446,7 +446,7 @@ corpus automatically exercises every driver. See ADR-006.
 A self-contained integration of Ergoptia for a specific OS runtime:
 `hammerspoon` (macOS), `autohotkey` (Windows), `linux` (LuaJIT+libinput).
 Each driver implements the **→ Port** adapters it needs and consumes the
-shared domain modules. All live under `static/ergopti_plus/<driver>/`.
+shared domain modules. All live under `apps/ergoptia/<driver>/`.
 
 **Domain Module**
 A pure, platform-agnostic module in `_shared/core/text/data/domain/` that contains only

@@ -422,7 +422,7 @@ _UIASW_RealWorkerEntryStartsAndStops() {
 		Assert(UIASW_Stop("canceled"),
 			"the live worker must be claimed for asynchronous shutdown")
 		StoppedTick := A_TickCount
-		while ProcessExist(WorkerPid) && TickElapsed(StoppedTick) < 3000
+		while ProcessExist(WorkerPid) && TickElapsed(StoppedTick) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		Assert(!ProcessExist(WorkerPid),
 			"asynchronous tree termination must actually reap the real UIA worker")
@@ -584,3 +584,137 @@ _UIASW_StoppedReadyOwnerCannotLaunch() {
 }
 Test("UIA worker process: stopped READY owner cannot launch afterward (shellrunner-async-prestart)",
 	_UIASW_StoppedReadyOwnerCannotLaunch)
+
+
+
+
+
+; ==========================================
+; ==========================================
+; ======= 4/ Quiet spawn admission =========
+; ==========================================
+; ==========================================
+
+; Field log of 2026-12-17 18:59:48: the selection poll created the worker on the
+; thread of the keyboard hook while the PC had 98 % of its memory in use, and the
+; process start held that thread 655 ms past LowLevelHooksTimeout. The poll now
+; asks UIASW_StartWhenQuiet, which refuses the spawn under memory pressure or
+; while the person types, and repeated failed starts back off exponentially.
+_UIASW_QuietSpawnSaved() {
+	Saved := Map()
+	for Field in ["handle", "worker_hwnd", "worker_process_handle", "worker_generation",
+			"pending", "start_deadline_fn", "start_failure_tick", "start_failures",
+			"spawn_deferral_logged", "starting_generation", "start_diagnostic",
+			"spawn_fn", "open_process_fn", "terminate_process_fn", "close_process_fn",
+			"memory_load_fn", "idle_ms_fn"]
+		Saved[Field] := UIASWState.%Field%
+	return Saved
+}
+
+_UIASW_QuietSpawnReset() {
+	for Field in ["handle", "worker_hwnd", "worker_process_handle", "pending",
+			"start_deadline_fn", "start_failure_tick", "start_failures", "starting_generation"]
+		UIASWState.%Field% := 0
+	UIASWState.spawn_deferral_logged := false
+	UIASWState.spawn_fn := _UIASW_TestSpawn
+	UIASWState.open_process_fn := _UIASW_TestOpenProcess
+	UIASWState.terminate_process_fn := _UIASW_TestTerminateProcess
+	UIASWState.close_process_fn := _UIASW_TestCloseProcess
+}
+
+_UIASW_QuietSpawnRefusesPressureAndTyping() {
+	global _UIASW_TestSpawnCount, UIASW_SPAWN_MAX_MEMORY_LOAD_PCT, UIASW_SPAWN_IDLE_MS
+	AssertEqual(RegistryEarlyGet("adapters", "uia_worker_spawn_max_memory_load_pct"), UIASW_SPAWN_MAX_MEMORY_LOAD_PCT,
+		"the spawn's memory limit is the shared timing registry's, not a driver copy")
+	AssertEqual(RegistryEarlyGet("adapters", "uia_worker_spawn_idle_ms"), UIASW_SPAWN_IDLE_MS,
+		"the spawn's idle wait is the shared timing registry's")
+	Saved := _UIASW_QuietSpawnSaved()
+	try {
+		_UIASW_QuietSpawnReset()
+		Load := UIASW_SPAWN_MAX_MEMORY_LOAD_PCT
+		Idle := UIASW_SPAWN_IDLE_MS
+		UIASWState.memory_load_fn := () => Load
+		UIASWState.idle_ms_fn := () => Idle
+		_UIASW_TestSpawnCount := 0
+		AssertFalse(UIASW_StartWhenQuiet(),
+			"a system memory load at the limit must defer the worker spawn")
+		AssertFalse(UIASW_StartWhenQuiet(false),
+			"the memory gate applies to a start the person asked for too")
+		AssertEqual(0, _UIASW_TestSpawnCount,
+			"no process may be created on the keyboard thread while memory is exhausted")
+		AssertTrue(UIASWState.spawn_deferral_logged,
+			"the deferral is logged once, not on every 500 ms tick")
+		AssertEqual(0, UIASWState.start_failure_tick,
+			"a deferral is not a failed start to back off from")
+
+		Load := UIASW_SPAWN_MAX_MEMORY_LOAD_PCT - 1
+		Idle := UIASW_SPAWN_IDLE_MS - 1
+		AssertFalse(UIASW_StartWhenQuiet(),
+			"the idle poll must not spawn the worker while the person is typing")
+		AssertEqual(0, _UIASW_TestSpawnCount)
+
+		Idle := UIASW_SPAWN_IDLE_MS
+		AssertTrue(UIASW_StartWhenQuiet(),
+			"with memory available and input paused, the poll admits the spawn")
+		AssertEqual(1, _UIASW_TestSpawnCount)
+		AssertFalse(UIASWState.spawn_deferral_logged,
+			"admission ends the logged deferral so the next one is reported")
+		AssertTrue(UIASW_StartWhenQuiet(),
+			"a worker already starting is reported as admitted")
+		AssertEqual(1, _UIASW_TestSpawnCount,
+			"a second call must not create a second worker")
+	} finally {
+		UIASW_Stop("canceled")
+		for Field, Value in Saved
+			UIASWState.%Field% := Value
+	}
+}
+
+Test("UIA worker: the spawn waits for free memory and paused input (uia-spawn-quiet)",
+	_UIASW_QuietSpawnRefusesPressureAndTyping)
+
+_UIASW_StartBackoffDoubles() {
+	global UIASW_START_BACKOFF_MS, UIASW_START_BACKOFF_MAX_MS, _UIASW_TestSpawnCount
+	AssertEqual(RegistryEarlyGet("adapters", "uia_worker_start_backoff_max_ms"), UIASW_START_BACKOFF_MAX_MS,
+		"the backoff bound is the shared timing registry's")
+	Saved := _UIASW_QuietSpawnSaved()
+	try {
+		_UIASW_QuietSpawnReset()
+		UIASWState.memory_load_fn := () => 0
+		UIASWState.idle_ms_fn := () => 1000000
+		UIASW_NoteStartFailure()
+		AssertEqual(UIASW_START_BACKOFF_MS, UIASW_StartBackoffMs(),
+			"the first failed start keeps the base backoff")
+		UIASW_NoteStartFailure()
+		AssertEqual(UIASW_START_BACKOFF_MS * 2, UIASW_StartBackoffMs(),
+			"a second consecutive failure doubles it")
+		UIASW_NoteStartFailure()
+		AssertEqual(UIASW_START_BACKOFF_MS * 4, UIASW_StartBackoffMs())
+		loop 30
+			UIASW_NoteStartFailure()
+		AssertEqual(UIASW_START_BACKOFF_MAX_MS, UIASW_StartBackoffMs(),
+			"the backoff is bounded")
+		_UIASW_TestSpawnCount := 0
+		AssertFalse(UIASW_StartWhenQuiet(),
+			"a backed-off start is refused before any native call")
+		AssertEqual(0, _UIASW_TestSpawnCount)
+
+		; The failure is old enough: the start is admitted, and the ready
+		; handshake resets the consecutive count.
+		UIASWState.start_failures := 1
+		UIASWState.start_failure_tick := A_TickCount - UIASW_START_BACKOFF_MS - 1
+		AssertTrue(UIASW_StartWhenQuiet(), "an expired backoff admits the next start")
+		Generation := UIASWState.worker_generation
+		AssertTrue(UIASW_WorkerSendReady(A_ScriptHwnd, Generation),
+			"the fake worker completes its ready handshake")
+		AssertEqual(0, UIASWState.start_failures,
+			"a ready worker resets the consecutive failure count")
+	} finally {
+		UIASW_Stop("canceled")
+		for Field, Value in Saved
+			UIASWState.%Field% := Value
+	}
+}
+
+Test("UIA worker: consecutive failed starts double the backoff (uia-spawn-quiet)",
+	_UIASW_StartBackoffDoubles)

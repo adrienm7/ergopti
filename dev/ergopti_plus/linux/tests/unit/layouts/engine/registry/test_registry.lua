@@ -18,17 +18,19 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local REGISTRY_DIR = helpers.driver_root() .. "/../../layouts/registry/"
+local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 local CHANNEL = require("updater.engine.manager").installed_channel()
-local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/static/layouts/registry/index.json"
-local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/static/layouts/registry/ergol/ergol.keylayout"
+local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/index.json"
+local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/ergol/ergol.keylayout"
 local PYTHON_MESSAGE = "translated: layouts.linux_needs_python"
 -- The interpreter the managed Python dependency answers with.
-local MANAGED_PYTHON = "/data/ergopti/runtime/python/cpython-3.11.16+20260929-x86_64-gnu/python/bin/python3"
+local MANAGED_PYTHON = "/data/ergopti/runtime/python/cpython-3.11.18+20261215-x86_64-gnu/python/bin/python3"
 local LOCAL_DIR = "/cfg/layouts/"
-local SHIPPED_DIR = "/pkg/linux/static/layouts/registry/"
+local SHIPPED_DIR = "/pkg/linux/packages/layout/layouts/catalog/common/"
 local CONVERTER_DATA = "/pkg/linux/xkb_generation/data"
-local DATA_SOURCE = helpers.driver_root() .. "/../../ergopti/linux/xkb_generation/data/"
+local XKB_GENERATION = require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_generation"]
+local XKB_INSTALLATION = require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_installation"]
+local DATA_SOURCE = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").from_tree(XKB_GENERATION) .. "/data/"
 local KEYCODES_PATH = "/pkg/_shared/layouts/data/mac_keycodes.json"
 local INSTALLER = "/pkg/linux/xkb_installation/user_layout_installer.py"
 
@@ -432,7 +434,7 @@ helpers.describe("layout manager (Linux): installing", function()
 		end }
 		local ok, err = pcall(function() Registry._managed_python_for_probe()(function() end) end)
 		package.loaded["layouts.engine.managed_python"] = previous
-		os.execute("rm -rf '" .. parent .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. parent .. "'")
 		if not ok then error(err, 0) end
 	end)
 
@@ -445,7 +447,7 @@ helpers.describe("layout manager (Linux): installing", function()
 		local saved = { download = Http.download, run = Process.run, settled = Process.is_settled,
 			shell = Shell.run, exists = Files.exists, data = Paths.data }
 		local root = assert(require("luv").fs_mkdtemp("/tmp/ergopti-python-registry-XXXXXX"))
-		local executed = os.execute("mkdir -p '" .. root .. "/runtime/python'"); assert(executed == true or executed == 0)
+		local executed = os.execute(helpers.program("mkdir") .. " -p '" .. root .. "/runtime/python'"); assert(executed == true or executed == 0)
 		local calls = 0
 		local operation = { started = false }
 		function operation:is_settled() return true end
@@ -468,7 +470,7 @@ helpers.describe("layout manager (Linux): installing", function()
 		Managed._reset_for_test()
 		Http.download, Process.run, Process.is_settled = saved.download, saved.run, saved.settled
 		Shell.run, Files.exists, Paths.data = saved.shell, saved.exists, saved.data
-		os.execute("rm -rf '" .. root .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. root .. "'")
 		if not ok then error(err, 0) end
 	end)
 
@@ -1014,24 +1016,24 @@ helpers.describe("layout manager (Linux): what the package ships", function()
 		local present = {
 			["/pkg/linux/xkb_generation/data/key_sym.json"] = true,
 			["/pkg/linux/xkb_installation/user_layout_installer.py"] = true,
-			["/pkg/linux/static/layouts/registry/index.json"] = true,
+			["/pkg/linux/packages/layout/layouts/catalog/common/index.json"] = true,
 		}
 		local function exists(path) return present[path] == true end
 		helpers.assert_eq(LayoutRegistry.converter_data_path("/pkg/linux", exists), CONVERTER_DATA)
 		helpers.assert_eq(LayoutRegistry.installer_path("/pkg/linux", exists), INSTALLER)
 		helpers.assert_eq(LayoutRegistry.bundled_dir("/pkg/linux", settings, exists), SHIPPED_DIR)
 		local checkout = {
-			["/repo/static/ergopti_plus/linux/../../ergopti/linux/xkb_installation/user_layout_installer.py"] = true,
-			["/repo/static/ergopti_plus/linux/../../../static/layouts/registry/index.json"] = true,
+			["/repo/apps/ergoptia/src/linux/" .. require("core.text.engine.repo_root").from_tree(XKB_INSTALLATION) .. "/user_layout_installer.py"] = true,
+			["/repo/apps/ergoptia/src/linux/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry", "index.json")] = true,
 		}
 		local function in_checkout(path) return checkout[path] == true end
-		checkout["/repo/static/ergopti_plus/linux/../../ergopti/linux/xkb_generation/data/key_sym.json"] = true
-		helpers.assert_contains(LayoutRegistry.converter_data_path("/repo/static/ergopti_plus/linux", in_checkout),
-			"/ergopti/linux/xkb_generation/data")
-		helpers.assert_contains(LayoutRegistry.installer_path("/repo/static/ergopti_plus/linux", in_checkout),
-			"/ergopti/linux/xkb_installation/user_layout_installer.py")
-		helpers.assert_contains(LayoutRegistry.bundled_dir("/repo/static/ergopti_plus/linux", settings, in_checkout),
-			"/static/layouts/registry/")
+		checkout["/repo/apps/ergoptia/src/linux/" .. require("core.text.engine.repo_root").from_tree(XKB_GENERATION) .. "/data/key_sym.json"] = true
+		helpers.assert_contains(LayoutRegistry.converter_data_path("/repo/apps/ergoptia/src/linux", in_checkout),
+			XKB_GENERATION .. "/data")
+		helpers.assert_contains(LayoutRegistry.installer_path("/repo/apps/ergoptia/src/linux", in_checkout),
+			XKB_INSTALLATION .. "/user_layout_installer.py")
+		helpers.assert_contains(LayoutRegistry.bundled_dir("/repo/apps/ergoptia/src/linux", settings, in_checkout),
+			"/packages/layout/layouts/catalog/common/")
 		helpers.assert_nil(LayoutRegistry.installer_path("/nowhere", function() return false end))
 		helpers.assert_nil(LayoutRegistry.converter_data_path("/nowhere", function() return false end))
 	end)
@@ -1066,6 +1068,16 @@ helpers.describe("layout manager (Linux): what the package ships", function()
 		end
 	end)
 end)
+
+require("tests.lua.layouts.offline_install_contract")(helpers, {
+	manager = manager,
+	run = run,
+	index_url = INDEX_URL,
+	index_text = INDEX_TEXT,
+	layout_url = ERGOL_URL,
+	layout_text = registry_file("ergol/ergol.keylayout"),
+	logger = "core.logger.engine.shim",
+})
 
 require("tests.lua.layouts.installed_manager_contract")(helpers, Json, {
 	manager = manager,
@@ -1310,7 +1322,7 @@ helpers.describe("native installed-layout record publication", function()
 		helpers.it("(layout-record-publication) preserves the production registry on " .. kind, function()
 			local Shell = require("core.process.adapters.shell_runner")
 			local folder = os.tmpname()
-			assert(os.remove(folder)); assert(Shell.run("mkdir -m 700 -- " .. Shell.quote(folder)))
+			assert(os.remove(folder)); assert(Shell.run(helpers.program("mkdir") .. " -m 700 -- " .. Shell.quote(folder)))
 			local okay, detail = xpcall(function()
 				local environment, directories = { "env" }, {}
 				for _, pair in ipairs({ { "XDG_CONFIG_HOME", "config" }, { "XDG_DATA_HOME", "data" },
@@ -1318,7 +1330,7 @@ helpers.describe("native installed-layout record publication", function()
 					directories[#directories + 1] = Shell.quote(folder .. "/" .. pair[2])
 					environment[#environment + 1] = pair[1] .. "=" .. Shell.quote(folder .. "/" .. pair[2])
 				end
-				assert(Shell.run("mkdir -m 700 -- " .. table.concat(directories, " ")))
+				assert(Shell.run(helpers.program("mkdir") .. " -m 700 -- " .. table.concat(directories, " ")))
 				local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_layout_registry_record.lua"
 				helpers.assert_true(Shell.run(table.concat(environment, " ") .. " timeout --kill-after=2 10 "
 					.. Shell.quote(assert(arg[-1])) .. " " .. Shell.quote(fixture) .. " " .. Shell.quote(folder) .. " " .. Shell.quote(kind)),
@@ -1326,7 +1338,7 @@ helpers.describe("native installed-layout record publication", function()
 				local file = assert(io.open(folder .. "/complete", "rb"))
 				helpers.assert_eq(file:read("*a"), "complete"); assert(file:close())
 			end, debug.traceback)
-			assert(Shell.run("rm -rf -- " .. Shell.quote(folder)))
+			assert(Shell.run(helpers.program("rm") .. " -rf -- " .. Shell.quote(folder)))
 			if not okay then error(detail, 0) end
 		end)
 	end

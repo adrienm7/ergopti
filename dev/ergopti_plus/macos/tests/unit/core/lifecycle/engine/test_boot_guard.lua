@@ -96,7 +96,7 @@ helpers.describe("boot guard", function()
 	helpers.it("names the running boot stage and the stack in the fatal report", function()
 		local previous = {}
 		for _, name in ipairs({ "diagnostics.adapters.boot_fatal", "core.logger.engine.boot_profiler",
-			"core.i18n.engine.i18n" }) do previous[name] = package.loaded[name] end
+			"core.i18n.engine.i18n" }) do previous[name] = package.loaded[name] or false end
 		local call = nil
 		package.loaded["diagnostics.adapters.boot_fatal"] = { report = function(stage, detail, message)
 			call = { stage = stage, detail = detail, message = message }
@@ -105,12 +105,47 @@ helpers.describe("boot guard", function()
 		package.loaded["core.logger.engine.boot_profiler"] = { current_stage = function() return "Core module requires" end }
 		package.loaded["core.i18n.engine.i18n"] = { get = function(key) return "text:" .. key end }
 		local ok, notified = pcall(BootGuard.report, "probe", "probe\nstack traceback: here")
-		for name, value in pairs(previous) do package.loaded[name] = value end
+		for name, value in pairs(previous) do package.loaded[name] = value or nil end
 		helpers.assert_eq(ok, true, tostring(notified))
 		helpers.assert_eq(notified, true)
 		helpers.assert_eq(call.stage, "Core module requires")
 		helpers.assert_contains(call.detail, "stack traceback")
 		helpers.assert_eq(call.message, "text:dialog.fatal_error.cannot_start")
+	end)
+
+	helpers.it("pauses the collector for the boot, and starts it again however the boot ends (hs-perf-boot-collector)", function()
+		local during = nil
+		--- @param finish function|nil What the entry point does last.
+		local function boot(finish, load)
+			during = nil
+			return pcall(BootGuard.run, "/app/macos/init.lua", {
+				loadfile = load or function()
+					return function()
+						during = collectgarbage("isrunning")
+						if finish then finish() end
+					end
+				end,
+				report = function() return false end,
+			})
+		end
+		local was_running = collectgarbage("isrunning")
+		collectgarbage("restart")
+		local ok, err = pcall(function()
+			helpers.assert_eq(boot(), true)
+			helpers.assert_eq(during, false, "a boot must not pay for collections")
+			helpers.assert_eq(collectgarbage("isrunning"), true, "a finished boot must collect again")
+			helpers.assert_eq(boot(function() error("probe", 0) end), false)
+			helpers.assert_eq(collectgarbage("isrunning"), true, "a failed boot must collect again")
+			local loaded, message = boot(nil, function() return nil, "init.lua does not compile" end)
+			helpers.assert_eq(loaded, false)
+			helpers.assert_contains(tostring(message), "does not compile")
+			helpers.assert_eq(collectgarbage("isrunning"), true, "an entry point that does not load must too")
+			collectgarbage("stop")
+			boot()
+			helpers.assert_eq(collectgarbage("isrunning"), false, "a host that had stopped it keeps its choice")
+		end)
+		collectgarbage(was_running and "restart" or "stop")
+		if not ok then error(err, 0) end
 	end)
 
 	helpers.it("is entered by init.lua before its first module load", function()

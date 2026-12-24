@@ -15,6 +15,19 @@ PROBE = r"""
 local root = arg[1]
 package.path = root .. '/?.lua;' .. root .. '/?/init.lua;'
   .. root .. '/../_shared/?.lua;' .. root .. '/../_shared/?/init.lua;' .. package.path
+-- This process owns the trusted command resolver (no test helpers here). The
+-- driver names mktemp by its resolved path, never through PATH, so the
+-- case's private mktemp is the resolver's one answer for that name.
+local SystemCommands = require('tests.support.core.system_commands_init')
+local private_mktemp = assert(os.getenv('ERGOPTI_PROBE_PRIVATE_MKTEMP'), 'the private mktemp is required')
+package.loaded['core.process.engine.system_commands'] = setmetatable({
+  path = function(name) return name == 'mktemp' and private_mktemp or SystemCommands.path(name) end,
+  has = function(name) return name == 'mktemp' or SystemCommands.has(name) end,
+  resolve = function(name)
+    if name == 'mktemp' then return private_mktemp end
+    return SystemCommands.resolve(name)
+  end,
+}, { __index = SystemCommands })
 local sink = require('core.logger.engine.sink')
 assert(package.loaded['core.process.adapters.shell_runner'] == nil, 'cold sink must not import the shell adapter')
 local ok, reason = sink.prepare_dir(arg[2])
@@ -67,6 +80,7 @@ class LoggerProbeExitTests(unittest.TestCase):
                     XDG_CACHE_HOME=str(root),
                     XDG_RUNTIME_DIR=str(root),
                     TMPDIR=str(root / "unavailable-tmp"),
+                    ERGOPTI_PROBE_PRIVATE_MKTEMP=str(executable),
                 )
                 if mode != "healthy":
                     witness = subprocess.run(

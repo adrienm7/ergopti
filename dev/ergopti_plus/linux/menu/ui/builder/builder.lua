@@ -204,6 +204,10 @@ local _build_layouts = require("layouts.ui.menu.layouts").build
 
 local _build_ergopti_studio = require("menu.ui.ergopti_studio").build
 
+local _build_typing_trainer = require("menu.ui.typing_trainer").build
+
+local _build_keyboard_map = require("menu.ui.keyboard_map").build
+
 local _build_hotstrings = require("hotstrings.ui.menu.hotstrings").build
 
 local _build_llm = require("ai.ui.menu.llm").build
@@ -330,6 +334,8 @@ function M.build(ctx)
 	local builders = {
 		["keyboard_layout"] = _build_layouts,
 		["ergopti_studio"]  = _build_ergopti_studio,
+		["typing_trainer"]  = _build_typing_trainer,
+		["keyboard_map"]    = _build_keyboard_map,
 		["hotstrings"]      = _build_hotstrings,
 		["llm"]             = _build_llm,
 		["agent"]           = _build_agent,

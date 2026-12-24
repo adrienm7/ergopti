@@ -16,6 +16,9 @@ local Receipt = require("core.lifecycle.engine.core.managed_ollama_pull_receipt"
 local Logger = require("core.logger.engine.logger")
 local hs = hs
 local LOG = "ai.adapters.managed_ollama_pull"
+--- Isolated mode, and no bytecode written beside the bundled scripts.
+M.PYTHON_FLAGS = "-IB"
+local PYTHON_FLAGS = M.PYTHON_FLAGS
 
 local function fixed_failure()
 	Logger.error(LOG, "Managed model pull source or receipt operation refused.")
@@ -103,7 +106,11 @@ function M.prepare(model, port, python_bin)
 	if not admission or not idle or not retirement then return nil, false end
 	-- Invoke the native interpreter directly. No shell startup file can run
 	-- before source admission; inherited explicit relay/trust variables survive.
-	local arguments = { "-I", script, "--admission-timeout", string.format("%.0f", admission),
+	-- `-B` too: isolated mode ignores the launcher's PYTHONDONTWRITEBYTECODE, and
+	-- the script's importlib loads would write `__pycache__` into the app bundle,
+	-- breaking the sealed signature every identity proof checks (field report
+	-- 2026-11-05 met the same seal break).
+	local arguments = { PYTHON_FLAGS, script, "--admission-timeout", string.format("%.0f", admission),
 		"--idle-timeout", string.format("%.0f", idle), "--retirement-timeout", string.format("%.0f", retirement),
 		"--maximum-bytes", string.format("%.0f", maximum_bytes) }
 	local generated, nonce = pcall(function() return hs.host.uuid() end)
@@ -517,7 +524,7 @@ function M.prepare_cleanup(original_task)
 	local attempted, bound, state, callback, acknowledgement, material = false, nil, nil, nil, nil, nil
 	local script = context.arguments[2]:gsub("/managed_ollama_pull%.py$", "/managed_ollama_cleanup.py")
 	local handle = { executable = context.python,
-		arguments = { "-I", script, "--mode", "explicit-cleanup", "--timeout", context.arguments[8] } }
+		arguments = { PYTHON_FLAGS, script, "--mode", "explicit-cleanup", "--timeout", context.arguments[8] } }
 	local expected = { nonce = nonce, original_nonce = context.nonce, operation = proof.operation,
 		authority_sha256 = anchor.authority.sha256, window_sha256 = anchor.window.sha256 }
 	function handle.bind_input(task)

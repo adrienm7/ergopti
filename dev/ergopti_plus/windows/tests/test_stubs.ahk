@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/test_stubs.ahk
+﻿; apps/ergoptia/src/windows/tests/test_stubs.ahk
 
 ; ==============================================================================
 ; MODULE: Test Stubs
@@ -90,7 +90,7 @@ global DriverPid := DllCall("GetCurrentProcessId", "UInt")
 ; Features directly.
 ;
 ; The fixture below mirrors the manifest defaults — extend it alongside
-; any new feature added to static/ergopti_plus/_shared/settings/data/features/manifest.toml
+; any new feature added to apps/ergoptia/src/_shared/settings/data/features/manifest.toml
 ; so existing tests don't break when a new HotIf reads Features["…"].
 global Features := Map(
     "layout", Map(
@@ -159,6 +159,7 @@ global Features := Map(
             "sx",                       Map("enabled", true),
             "cx",                       Map("enabled", true),
             "english_negation",         Map("enabled", true),
+            "english_words",            Map("enabled", true),
             "ez",                       Map("enabled", true),
             "ct",                       Map("enabled", true),
             "close_chevron_tag",        Map("enabled", true),
@@ -199,6 +200,7 @@ global Features := Map(
             "text_expansion_emojis",        Map("enabled", true),
             "text_expansion_symbols",       Map("enabled", true),
             "text_expansion_symbols_typst", Map("enabled", true),
+            "text_expansion_emoji_shortcodes", Map("enabled", true),
         ),
         "dynamic", Map(
             "date",                              Map("enabled", true),
@@ -297,7 +299,7 @@ global ConfigurationFile := A_ScriptDir . "\test_config.ini"
 global _PathsFile := A_Temp . "\ergopti_test_paths_" . A_ScriptHwnd . ".toml"
 global SpaceAroundSymbols := ""
 
-; ``_StaticDir`` is normally computed by Ergoptia.ahk and read by
+; ``_AppDir`` and ``_StaticDir`` are normally computed by Ergoptia.ahk and read by
 ; core/i18n/engine/i18n.ahk to build the path to the locale JSON files. Without this stub,
 ; the very first t() call (e.g. from modules/gestures.ahk's top-level
 ; GESTURE_SLOT_LABELS builder) raised "global variable has not been assigned a
@@ -306,8 +308,7 @@ global SpaceAroundSymbols := ""
 ; headless CI runner, which is the root cause of the recurring "5-minute
 ; timeout" failures of the AHK test suite.
 ;
-; Points at the real ``static/`` tree (three levels up from the tests folder)
-; so:
+; Points at the real app folder (two levels up from the tests folder) so:
 ;   - i18n.ahk resolves real locale JSONs and t() returns translated strings
 ;   - the gesture tests resolve the production catalogue's labels and
 ;     headings (_generated/action_catalogue.ahk) through t().
@@ -315,13 +316,18 @@ global SpaceAroundSymbols := ""
 ; The hotstrings-config tests guard against picking up the bundled
 ; rolls.toml / autocorrection.toml metadata by pre-caching empty entries in
 ; ``HotstringGroupConfig`` from ``_HCfgTestReset`` — see test_hotstrings_config.ahk.
-global _StaticDir := A_ScriptDir . "\..\..\.."
-global _SharedDir := _StaticDir . "\ergopti_plus\_shared"
-global _DriverDir := _StaticDir . "\ergopti_plus\windows"
+global _AppDir := A_ScriptDir . "\..\.."
+global _StaticDir := _AppDir . "\..\.."
+global _SharedDir := _AppDir . "\_shared"
+global _DriverDir := _AppDir . "\windows"
 ; Mirrors the entry point's sub-root for extension packs. Any new pre-pump global
 ; in Ergoptia.ahk must be mirrored here or the first read from a unit test
 ; raises "global variable has not been assigned a value".
-global _ExtensionsDir := _StaticDir . "\ergopti_plus\extensions"
+global _ExtensionsDir := _AppDir . "\extensions"
+; The site's image folder (logos, flags, app icons), found as the entry point
+; finds it in a source run.
+#Include %A_LineFile%\..\..\_generated\repo_paths.ahk
+global _ImgDir := RepoPaths.Abs("site_img", A_LineFile)
 
 ; Hotstring engine globals normally maintained by layouts/engine/layout.ahk.
 ; The LastSentCharacters ring buffer is defined in infra/hotstring_engine.ahk;
@@ -495,6 +501,12 @@ OneShotShift() {
     _Stub_SentText.Push({ kind: "one_shot_shift" })
 }
 
+OneShotShiftRestart() {
+    global _Stub_SentText
+    _Stub_SentText.Push({ kind: "one_shot_shift_restart" })
+    return true
+}
+
 DisableCapsWord() {
     global CapsWordEnabled
     CapsWordEnabled := false
@@ -555,8 +567,9 @@ UninstallHotstringHooks() {
 ; assigning to the name makes AHK treat KLHook as a global variable, and the
 ; class declaration then fails to load with "conflicts with an existing global
 ; variable" — a parse error, so the whole suite dies before test one.
-global _Stub_OutputHostExe := "test.exe"
-global _Stub_OutputHostTitle := "Test App"
+global STUB_OUTPUT_HOST_EXE := "test.exe", STUB_OUTPUT_HOST_TITLE := "Test App"
+global _Stub_OutputHostExe := STUB_OUTPUT_HOST_EXE
+global _Stub_OutputHostTitle := STUB_OUTPUT_HOST_TITLE
 
 _Stub_OutputHostIdentity() {
 	return Map("Hwnd", 4242, "Pid", 4343)
@@ -572,12 +585,36 @@ _Stub_OutputHostTitleProbe(Hwnd, Pid) {
 	return Map("Ok", true, "Title", _Stub_OutputHostTitle, "TimedOut", false)
 }
 
+; Runs Fn with the focused window stated, then gives the resolver back as it was:
+; a test of what Copy, Cut or Paste sends states its window, never the machine's.
+; @param Exe {String} Its program, "" for a window nobody can name.
+_Stub_WithOutputHost(Exe, Fn, ClassName := "fixture") {
+	global _OUTPUT_HOST_CACHE, _OUTPUT_HOST_IDENTITY_PROBE, _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE
+	Saved := [_OUTPUT_HOST_IDENTITY_PROBE, _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE]
+	SavedCache := _OUTPUT_HOST_CACHE
+	OutputHostResolverConfigure(() => Exe == "" ? Map("Hwnd", 0, "Pid", 0) : _Stub_OutputHostIdentity(),
+		(*) => Map("Exe", Exe, "Class", ClassName), _Stub_OutputHostTitleProbe)
+	try
+		return Fn.Call()
+	finally {
+		OutputHostResolverConfigure(Saved*)
+		_OUTPUT_HOST_CACHE := SavedCache
+	}
+}
+
 _Stub_SetOutputHost(Exe, Title) {
 	global _Stub_OutputHostExe, _Stub_OutputHostTitle
 	_Stub_OutputHostExe := Exe
 	_Stub_OutputHostTitle := Title
 	OutputHostResolverConfigure(_Stub_OutputHostIdentity,
 		_Stub_OutputHostMetadata, _Stub_OutputHostTitleProbe)
+}
+
+; The foreground application every test starts with, and gives back. Left on the
+; real probes, an output took the route of whichever window the desktop had in
+; front: a test sent nothing when that was Notepad.
+_Stub_ResetOutputHost() {
+	_Stub_SetOutputHost(STUB_OUTPUT_HOST_EXE, STUB_OUTPUT_HOST_TITLE)
 }
 
 SimulateNotepadActive() {
@@ -610,13 +647,13 @@ SimulateMicrosoftOffice() {
 ; Replaces the injectable send primitives from platform/input/text_sender.ahk with
 ; no-ops so no real keystroke ever reaches the OS while tests are running.
 ; This mirrors the _SendHook pattern used for hotstring engine tests.
-; _AHK_SendText and _AHK_SendInput are declared as globals in text_sender.ahk
+; _AHK_SendText and _AHK_SendBatch are declared as globals in text_sender.ahk
 ; and re-assigned here (test_stubs.ahk is loaded before the adapter in run_all.ahk,
 ; so these globals are declared here first and overwritten when text_sender.ahk
 ; loads — we therefore install the no-op AFTER the adapter is included, via a
 ; dedicated function called from run_all.ahk's body).
 global _AHK_SendText  := (Text) => 0   ; no-op — never reaches SendText()
-global _AHK_SendInput := (Keys) => 0   ; no-op — never reaches SendInput()
+global _AHK_SendBatch := (Keys) => 0   ; no-op — never reaches SendInput()
 global _AHK_SendEvent := (Keys) => 0   ; no-op — never reaches SendEvent()
 global _AHK_InputHookFactory := (Options) => _NoOpInputHook()
 
@@ -636,9 +673,9 @@ class _NoOpInputHook {
 ; InstallSendNoOps must be called AFTER #Include text_sender.ahk in run_all.ahk
 ; to win the last-assignment race and lock every primitive to a no-op.
 InstallSendNoOps() {
-    global _AHK_SendText, _AHK_SendInput, _AHK_SendEvent, _AHK_InputHookFactory
+    global _AHK_SendText, _AHK_SendBatch, _AHK_SendEvent, _AHK_InputHookFactory
     _AHK_SendText  := (Text) => 0
-    _AHK_SendInput := (Keys) => 0
+    _AHK_SendBatch := (Keys) => 0
     _AHK_SendEvent := (Keys) => 0
     _AHK_InputHookFactory := (Options) => _NoOpInputHook()
 }
@@ -905,7 +942,8 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset, PublishC
 	return _Stub_AppendLogAccept
 }
 
-KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false) {
+KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false,
+		&Dropped := false) {
 	global _Stub_FlushBufferCalls, _Stub_FlushBufferMutates
 	global _Stub_FlushBufferDeferred
 	DeferredByActiveFlush := _Stub_FlushBufferDeferred
@@ -989,6 +1027,10 @@ class Keystats {
 	static health_privacy_hits := 0
 	static _retry_snapshots := []
 	static _flush_in_progress := false
+	; The open row's last activity tick, read by the flush tick (journal/row_format.ahk).
+	static row_activity_tick := 0
+	; Timestamp of the open row's first keystroke (journal/row_format.ahk).
+	static row_opened_at := ""
     ; Ledger location + lifecycle flag, read by metrics/engine/
     ; keystats_text_migration.ahk. AHK v2 THROWS on an undeclared static, so a
     ; missing field here is a crash in the migration test rather than a skip.

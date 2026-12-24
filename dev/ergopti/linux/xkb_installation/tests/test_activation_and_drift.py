@@ -25,7 +25,7 @@ from layout_package import (  # noqa: E402
 import desktop_activation  # noqa: E402
 import xkb_files_installer_clean as clean_installer  # noqa: E402
 
-LAYOUT_DIR = Path(__file__).resolve().parents[2]
+from checkout_paths import GENERATION_DIR, LAYOUT_DIR, repo  # noqa: E402
 
 
 class GSettingsMergeTests(unittest.TestCase):
@@ -131,13 +131,7 @@ class GnomeLiveSelectTests(unittest.TestCase):
 
     def test_the_extension_constants_match_the_shipped_extension(self):
         extension = (
-            Path(__file__).resolve().parents[4]
-            / "ergopti_plus"
-            / "linux"
-            / "platform"
-            / "desktop_focus"
-            / "gnome"
-            / "extension.js"
+            repo("ergoptia.linux") / "platform" / "desktop_focus" / "gnome" / "extension.js"
         ).read_text(encoding="utf-8")
         self.assertIn(
             "const INPUT_SOURCE_PATH = '%s';" % desktop_activation.GNOME_SWITCH_PATH, extension
@@ -220,7 +214,7 @@ class OwnedXComposeTests(unittest.TestCase):
 class TypesFileDriftGuard(unittest.TestCase):
     """data/xkb_types.txt is the generator source for every shipped copy."""
 
-    DATA_TYPES = LAYOUT_DIR / "xkb_generation" / "data" / "xkb_types.txt"
+    DATA_TYPES = GENERATION_DIR / "data" / "xkb_types.txt"
 
     def test_data_template_exists_and_is_namespaced(self):
         content = self.DATA_TYPES.read_text(encoding="utf-8")

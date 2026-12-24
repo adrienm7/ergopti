@@ -559,14 +559,24 @@ _MLA_GesturesSwitchIsLive() {
 		ConfigurationFile := Fixture.path
 		ReloadsBefore := _MLA_ReloadCount()
 		Features["gestures"]["enabled"] := false
+		Logged := []
+		LoggerSetTestSink((Line) => Logged.Push(Line))
 		AssertTrue(ToggleGesturesEnabled((On) => Seen.Push(On), CountRebuild), "the switch is committed")
 		AssertTrue(Features["gestures"]["enabled"], "the next gesture reads it on")
 		AssertTrue(ToggleGesturesEnabled((On) => Seen.Push(On), CountRebuild), "and back off")
 		AssertFalse(Features["gestures"]["enabled"], "the next gesture reads it off")
+		LoggerClearTestSink()
+		Joined := ""
+		for Line in Logged
+			Joined .= Line . "`n"
+		Notice := "Feature toggled from the menu: '" . t("menu.gestures.notify_title") . "' " . Chr(0x2192)
+		AssertContains(Joined, Notice . " enabled.", "switching on is announced")
+		AssertContains(Joined, Notice . " disabled.", "switching off is announced")
 		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the Gestures switch never reloads")
 		AssertEqual("1,0", _MLA_Join(Seen), "the raw touchpad reader follows the switch")
 		AssertEqual(2, Rebuilds, "the tray is rebuilt for each switch")
 	} finally {
+		LoggerClearTestSink()
 		Features["gestures"]["enabled"] := Saved
 		ConfigurationFile := IsSet(OldConfig) ? OldConfig : unset
 		_ScopeOwnerCleanup(Fixture)

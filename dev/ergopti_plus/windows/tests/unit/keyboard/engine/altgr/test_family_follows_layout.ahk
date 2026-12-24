@@ -320,7 +320,7 @@ _AFFL_NoRegistrationReadsTheFamily() {
 		for Name, Lines in Buckets {
 			Registers := false
 			for _, Line in Lines {
-				if RegExMatch(Line, "(^|[^\w.])Hotkey\(")
+				if RegExMatch(Line, "(^|[^\w.])(Hotkey|ReloadTakeOver_BindExempt)\(")
 					Registers := true
 			}
 			if !Registers
@@ -338,7 +338,7 @@ _AFFL_NoRegistrationReadsTheFamily() {
 	; The registrar takes every chord and criterion from the plan, which binds the
 	; Kana twin to a criterion reading the family per press (script-chord-slot-2026-09-30).
 	Body := _StripFullLineComments(_DriverFuncBody("_RegisterScriptAltGrHotkeys"))
-	AssertTrue(InStr(Body, "ScriptAltGrChordPlan(") > 0 and InStr(Body, 'HotIf(Row["criterion"])') > 0,
+	AssertTrue(InStr(Body, "ScriptAltGrChordPlan(") > 0 and InStr(Body, '_SCRIPT_ALTGR_HOTKEY_LEVEL, Row["criterion"])') > 0,
 		"the script chords must be registered from the plan, each under its own criterion")
 	Plan := _StripFullLineComments(_DriverFuncBody("ScriptAltGrChordPlan"))
 	AssertTrue(InStr(Plan, '"$" . Sc') > 0 and InStr(Plan, "ScriptAltGrKanaChordRunsSlot.Bind(Slot)") > 0,

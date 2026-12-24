@@ -46,7 +46,7 @@ M.CLOCK_ROLE = "--hs274-clock"
 --- The only external executable this port forwards to the shell runner.
 M.CODESIGN = "/usr/bin/codesign"
 --- The loadable module's name inside the bundle and its entry point.
-M.MODULE_RELATIVE = "/Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so"
+M.MODULE_RELATIVE = "/Contents/Resources/apps/ergoptia/src/macos/adapters/native/installed_physical_source.so"
 M.MODULE_ENTRY = "luaopen_ergopti_installed_source_native"
 --- Seconds between two pumps of an open stream. The producer polls every 25 ms.
 M.SOURCE_PUMP_INTERVAL_SEC = 0.025
@@ -68,7 +68,7 @@ M.ACQUIRE_REASONS = {
 	allocation = "the native owner's Lua handle could not be allocated",
 }
 
-local LAUNCHER_SUFFIX = "/Contents/MacOS/ErgoptiPlus"
+local LAUNCHER_SUFFIX = "/Contents/MacOS/Ergoptia"
 
 --- Every native owner a port of this Lua VM holds, for the VM's final shutdown.
 local live_owners = setmetatable({}, { __mode = "k" })
@@ -84,7 +84,7 @@ local live_owners = setmetatable({}, { __mode = "k" })
 -- =============================
 
 --- Derives the bundle's native module path from the bundle-bound launcher path.
---- @param launcher string Absolute launcher path ending in Contents/MacOS/ErgoptiPlus.
+--- @param launcher string Absolute launcher path ending in Contents/MacOS/Ergoptia.
 --- @return string|nil path Module path.
 --- @return string|nil reason Stable refusal text.
 function M.module_path(launcher)
@@ -418,17 +418,34 @@ function M.new(dependencies)
 	--- @return table|nil owner
 	--- @return string|nil reason
 	--- @return boolean transient True when a later attempt may succeed.
+	--- @return string|nil code The native refusal token.
+	--- @return string|nil proof The identity proof that failed, when the module names one.
 	local function native_owner()
 		if owner then return owner end
 		local value, reason = resolution()
 		if not value then return nil, reason, false, nil end
-		local candidate, code = value.native.acquire()
+		local candidate, code, check = value.native.acquire()
 		if candidate == nil then
+			local proof = nil
 			local text = M.ACQUIRE_REASONS[code]
 			if text == nil then
 				text = code == nil and M.ACQUIRE_REFUSED or (M.ACQUIRE_REFUSED .. " (" .. tostring(code) .. ")")
+			elseif code == "identity" and type(check) == "string" and check:match("^[%l_]+$") then
+				-- The module names the proof that failed (field report 2026-12-16), so the log tells a stale
+				-- runtime (`runtime`) apart from an app bundle whose seal broke (`app_signature` and the like).
+				text = text .. " (failed proof: " .. check .. ")"
+				proof = check
+				-- The runtime proof does not say which node broke custody: list the tree into the log
+				-- once, so nobody types ls in a Terminal (field report 2026-12-19).
+				if check == "runtime" then
+					require("keyboard.adapters.runtime.custody_diagnostic").run_once(
+						require("keyboard.adapters.karabiner.ke_paths").OWNED.RUNTIME_DIR)
+					-- The same proof refuses a launcher whose own identity fails (field report 2026-12-20):
+					-- its facts go to the log beside the tree's.
+					require("keyboard.adapters.runtime.launcher_identity_diagnostic").run_once(nil)
+				end
 			end
-			return nil, text, code == "retiring", code
+			return nil, text, code == "retiring", code, proof
 		end
 		owner = candidate
 		live_owners[owner] = true
@@ -451,10 +468,11 @@ function M.new(dependencies)
 	--- @return string|nil reason Why it is not held, from `M.ACQUIRE_REASONS` or the resolution.
 	--- @return boolean transient True only for `M.ACQUIRE_RETIRING`, which a later attempt may pass.
 	--- @return string|nil code The native refusal token (a key of `M.ACQUIRE_REASONS`), nil otherwise.
+	--- @return string|nil proof The failed identity proof (`runtime`, `app_signature`...) when named.
 	function port.acquire()
-		local source, why, transient, code = native_owner()
+		local source, why, transient, code, proof = native_owner()
 		if source ~= nil then return true end
-		return false, why, transient == true, code
+		return false, why, transient == true, code, proof
 	end
 
 	--- The `spawn` port physical_capture expects.

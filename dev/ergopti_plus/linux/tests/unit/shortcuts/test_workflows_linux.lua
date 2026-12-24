@@ -26,7 +26,7 @@ local CONFIG = {}
 local function fixture(session)
 	package.loaded["shortcuts.engine.workflows"] = nil
 	local Workflows = require("shortcuts.engine.workflows")
-	local world = { runs = {}, sent = {}, typed = {}, notices = {}, timers = {}, files = CONFIG }
+	local world = { runs = {}, sent = {}, typed = {}, notices = {}, timers = {}, files = CONFIG, menu = {} }
 	Workflows.init({
 		shell = { run_async = function(program, args, options, callback)
 			world.runs[#world.runs + 1] = { program = program, args = args, options = options }
@@ -62,6 +62,10 @@ local function fixture(session)
 		gestures = function() return { is_runnable = function() return true end,
 			get_action_parameter_spec = function() return nil end, execute_action = function() return true end,
 			region_screenshot_command = function(path) return "draw > " .. path end } end,
+		menu_command = function() return { run = function(reference)
+			world.menu[#world.menu + 1] = reference
+			return reference ~= "debug_menu/open_logs"
+		end } end,
 		clipboard = { read_checked = function() return true, "clip" end, write = function() return true end },
 		notifier = { send = function(text) world.notices[#world.notices + 1] = text; return true end },
 		window_info = { getFocused = function() return { appId = "org.mozilla.firefox" } end },
@@ -109,8 +113,10 @@ helpers.describe("workflows on Linux (workflows-linux)", function()
 		local Workflows, world = fixture()
 		helpers.assert_eq(Workflows.run({ id = "wf_1" }), true)
 		helpers.assert_eq(world.sent[1], "ctrl+a")
-		helpers.assert_eq(world.runs[1].program, "env")
-		helpers.assert_eq(table.concat(world.runs[1].args, "|"), "ERGOPTI_VAR_n=x y|/bin/sh|-l|-c|echo \"$ERGOPTI_VAR_n\"")
+		-- Absolute programs and no login shell: a profile or PATH entry of the
+		-- user's must not change what the step runs (maintainer decision 2026-12-20).
+		helpers.assert_eq(world.runs[1].program, "/usr/bin/env")
+		helpers.assert_eq(table.concat(world.runs[1].args, "|"), "ERGOPTI_VAR_n=x y|/bin/sh|-c|echo \"$ERGOPTI_VAR_n\"")
 		helpers.assert_eq(world.typed[1], "hello!")
 		helpers.assert_eq(CONFIG["/tmp/ergopti-workflows-test/workflow_approvals.json"], nil, "no prompt, no approval")
 		Workflows.stop()
@@ -185,6 +191,21 @@ helpers.describe("workflows on Linux (workflows-linux)", function()
 		local Workflows, world = fixture()
 		Workflows.run({ id = "wf_1" })
 		helpers.assert_eq(world.notices[1], "front")
+		Workflows.stop()
+	end)
+
+	helpers.it("a menu command step runs its tray row and a refusal stops the run (workflows-linux)", function()
+		store({ { kind = "menu_command", item = "hotstrings_menu/hotstrings_toggle", switch = "off" },
+			{ kind = "menu_command", item = "configuration_menu/reading_spacing", value = "wide" },
+			{ kind = "menu_command", item = "debug_menu/open_logs" }, { kind = "type_text", text = "never" } })
+		local Workflows, world = fixture()
+		Workflows.run({ id = "wf_1" })
+		helpers.assert_eq(table.concat(world.menu, " "),
+			"hotstrings_menu/hotstrings_toggle:off configuration_menu/reading_spacing=wide debug_menu/open_logs",
+			"each step hands its row, with its mode or value, to the menu command runner")
+		helpers.assert_eq(#world.typed, 0, "the refused row stops the run")
+		helpers.assert_true(world.notices[#world.notices]:find("workflows.notice.failed", 1, true) ~= nil,
+			"the run's failure is told: " .. tostring(world.notices[#world.notices]))
 		Workflows.stop()
 	end)
 

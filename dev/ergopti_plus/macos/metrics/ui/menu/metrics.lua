@@ -322,6 +322,11 @@ function M.build(ctx)
 		wpm_widget_visible     = function() return state.keystats_float_wpm end,
 		metrics_widget_colors  = function() return state.keystats_float_colors end,
 		metrics_widget_graph   = function() return state.keystats_float_graph end,
+		-- The edit is the running widget's own runtime state, never a preference.
+		wpm_widget_editing     = function()
+			local WpmWidget = require("metrics.ui.wpm.widget")
+			return type(WpmWidget.is_editing) == "function" and WpmWidget.is_editing() == true
+		end,
 		wpm_menubar_visible    = function() return state.keystats_menubar_wpm end,
 		metrics_filter_private = function() return state.keystats_private_filter_enabled end,
 		metrics_filter_secure  = function() return state.keystats_secure_filter_enabled end,
@@ -330,10 +335,8 @@ function M.build(ctx)
 		-- the tick through these instead of the handler setting it.
 		metrics_menubar_wpm    = function() return state.keystats_menubar_wpm end,
 		metrics_menubar_colors = function() return state.keystats_menubar_colors end,
+		metrics_vault_absent = function() return require("metrics.adapters.transfer_host").vault_absent() end,
 		metrics_encrypt_enabled = function() return require("metrics.engine.privacy.text_cipher").is_enabled() == true end,
-		-- The user's pause is a runtime state of the keystats module, never a stored
-		-- preference: the tick reads the module itself.
-		metrics_suspended = function() return kl_mod.is_collection_suspended() end,
 	}
 
 	-- `command` rows since 2026-08-07: the label and the greying are the
@@ -341,19 +344,6 @@ function M.build(ctx)
 	local function cmd_show_typing()
 		local Keystats = require("metrics.engine")
 		Keystats.show_metrics()
-	end
-
-	--- Pauses or resumes metrics collection. The pause is not persisted, so the
-	--- click changes the running module and repaints the tick.
-	local function cmd_metrics_suspend()
-		if kl_mod.is_collection_suspended() then kl_mod.resume_collection() else kl_mod.suspend_collection() end
-		updateMenu()
-		return true
-	end
-
-	--- Ends the typing session and restarts the live figures; stored data is kept.
-	local function cmd_metrics_reset_session()
-		return kl_mod.reset_session() ~= false
 	end
 
 	local function cmd_show_apps()
@@ -505,6 +495,15 @@ function M.build(ctx)
 	local function cmd_reset_wpm_position()
 		local WpmWidget = require("metrics.ui.wpm.widget")
 		if type(WpmWidget.reset_position) == "function" then WpmWidget.reset_position() end
+	end
+
+	-- The same row starts and ends placing the widget by hand; the widget's own
+	-- done button ends it too, and the tick reads the widget at the next open.
+	local function cmd_edit_wpm_widget()
+		local WpmWidget = require("metrics.ui.wpm.widget")
+		local committed = WpmWidget.set_editing(not WpmWidget.is_editing())
+		updateMenu()
+		return committed
 	end
 
 	local function cmd_encryption()
@@ -717,30 +716,41 @@ function M.build(ctx)
 	local render_ctx = {}
 	for key, value in pairs(ctx) do render_ctx[key] = value end
 	render_ctx.state_getters = STATE_GETTERS
-	render_ctx.commands = {
-		[require("settings.engine.keys").COMMAND.METRICS_TOGGLE] = toggle_metrics,
-		[require("settings.engine.keys").COMMAND.WPM_WIDGET] = cmd_wpm_widget,
-		[require("settings.engine.keys").COMMAND.WIDGET_COLORS] = cmd_widget_colors,
-		[require("settings.engine.keys").COMMAND.INCLUDE_REALTIME] = cmd_include_realtime,
-		[require("settings.engine.keys").COMMAND.FILTER_PRIVATE] = cmd_filter_private,
-		[require("settings.engine.keys").COMMAND.FILTER_SECURE]  = cmd_filter_secure,
-		[require("settings.engine.keys").COMMAND.FILTER_SYSAUTH] = cmd_filter_sysauth,
-		["encryption"]     = cmd_encryption,
-		[require("settings.engine.keys").COMMAND.RESET_WPM_POSITION] = cmd_reset_wpm_position,
-		[require("settings.engine.keys").COMMAND.SHOW_TYPING]    = cmd_show_typing,
-		[require("settings.engine.keys").COMMAND.SHOW_APPS]      = cmd_show_apps,
-		[require("settings.engine.keys").COMMAND.METRICS_SUSPEND] = cmd_metrics_suspend,
-		[require("settings.engine.keys").COMMAND.METRICS_RESET_SESSION] = cmd_metrics_reset_session,
-		[require("settings.engine.keys").COMMAND.WPM_MENUBAR]    = cmd_wpm_menubar,
-		[require("settings.engine.keys").COMMAND.MENUBAR_COLORS] = cmd_menubar_colors,
-	}
 	-- The restore alone: the maintainer retired the Metrics clear on 2026-09-30.
 	-- The Configuration clear still composes the metrics scope owner.
 	-- A pause does not refuse it: a pause stops typing, not configuration (EDD-1).
-	render_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function()
+	local function restore_metrics_scope()
 		if type(ctx.apply_preference_scope) ~= "function" then return false end
 		return ctx.apply_preference_scope("metrics", "recommended")
 	end
+	-- This driver's ports; the command ids they answer are wired once, in
+	-- _shared/metrics/engine/view/menu_commands.lua.
+	local wpm_widget_port = {
+		toggle = cmd_wpm_widget,
+		toggle_colors = cmd_widget_colors,
+		toggle_graph = cmd_include_realtime,
+		reset_position = cmd_reset_wpm_position,
+		toggle_editing = cmd_edit_wpm_widget,
+	}
+	local wpm_menubar_port = { toggle = cmd_wpm_menubar, toggle_colors = cmd_menubar_colors }
+	local filter_port = { private = cmd_filter_private, secure = cmd_filter_secure, sysauth = cmd_filter_sysauth }
+	--- One vault row: the service is built when a row is used, not with the menu.
+	local TransferHost = require("metrics.adapters.transfer_host")
+	TransferHost.set_on_changed(updateMenu)
+	local function vault(name)
+		return function() TransferHost.service().commands[name]() end
+	end
+	render_ctx.commands = require("metrics.engine.view.menu_commands").build({
+		collection = { toggle = toggle_metrics },
+		scope = { restore = restore_metrics_scope },
+		encryption = { toggle = cmd_encryption },
+		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
+			backup = vault("backup") },
+		filters = filter_port,
+		windows = { typing = cmd_show_typing, apps = cmd_show_apps },
+		wpm_widget = wpm_widget_port,
+		wpm_readout = wpm_menubar_port,
+	})
 
 	local menu = ManifestMenu.build("metrics_menu", "Metrics", dyn_handlers, nil, render_ctx, list_providers)
 

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/ai/servers/test_remote_parse_first_content_match.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/servers/test_remote_parse_first_content_match.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Remote Parser Multi-Block Regression Tests

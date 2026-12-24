@@ -17,10 +17,42 @@
 # nobody can read.
 set -Eeuo pipefail
 
+# The scenarios compare installed files byte for byte.
+command -v cmp >/dev/null 2>&1 || { echo "cmp (diffutils) is required" >&2; exit 1; }
+
 TEST_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 INSTALLER_DIR=$(dirname "$TEST_DIR")
-LINUX_DIR=$(dirname "$INSTALLER_DIR")
+# The checkout root holds the generated paths manifest, which names the
+# layout's version folders and this installer's folder.
+PATHS_ENV_REL=$(sed -n 's/^PATHS_ENV_REL="\(.*\)"$/\1/p' "$INSTALLER_DIR/install.sh")
+[ -n "$PATHS_ENV_REL" ] || { echo "install.sh names no PATHS_ENV_REL" >&2; exit 1; }
+# The repository install.sh clones, which the test redirects to a local one.
+REPO_URL=$(sed -n 's/^REPO_URL="\(.*\)"$/\1/p' "$INSTALLER_DIR/install.sh")
+[ -n "$REPO_URL" ] || { echo "install.sh names no REPO_URL" >&2; exit 1; }
+REPO_ROOT="$INSTALLER_DIR"
+while [ "$REPO_ROOT" != "/" ] && [ ! -f "$REPO_ROOT/$PATHS_ENV_REL" ]; do
+    REPO_ROOT=$(dirname "$REPO_ROOT")
+done
+# shellcheck source=/dev/null
+. "$REPO_ROOT/$PATHS_ENV_REL"
+LINUX_DIR="$REPO_ROOT/${P_ERGOPTI_LINUX:?}"
 TMP_ROOT=$(mktemp -d -t ergopti-install-entrypoint.XXXXXX)
+
+# Lays out a packaged copy at $1: the installer folder beside the version
+# folders, as install/xkb_helpers.sh ships it below xkb_system/.
+stage_sibling_tree() {
+    mkdir -p "$1"
+    cp -R "$LINUX_DIR"/v* "$1/"
+    cp -R "$INSTALLER_DIR" "$1/xkb_installation"
+}
+
+# Seeds a repository at $1 with the paths manifest and the installer at the
+# folder it names, the two files a downloaded install.sh fetches first.
+stage_source_repo() {
+    mkdir -p "$1/$(dirname "$PATHS_ENV_REL")" "$1/$(dirname "$P_ERGOPTI_LINUX_XKB_INSTALLATION")"
+    cp "$REPO_ROOT/$PATHS_ENV_REL" "$1/$PATHS_ENV_REL"
+    cp -R "$INSTALLER_DIR" "$1/$P_ERGOPTI_LINUX_XKB_INSTALLATION"
+}
 
 cleanup() {
     rm -rf -- "$TMP_ROOT"
@@ -151,7 +183,7 @@ run_debian_detector() {
     # added there later cannot re-open the leak without a stub.
     local probes probe
     probes=$(grep -oE 'probe_version [a-z0-9-]+' \
-        "$INSTALLER_DIR/detect_installation_method.sh" | awk '{ print $2 }' | sort -u)
+        "$INSTALLER_DIR/detect_installation_method.sh" | sed 's/^probe_version //' | sort -u)
     # A renamed helper would produce an empty list and silently restore the
     # leak this stubbing exists to close.
     if ! grep -qx 'xkbcli' <<< "$probes"; then
@@ -259,6 +291,23 @@ sandbox_env() {
         "$@"
 }
 
+# The interpreter the harness was given, as an absolute path. e2e_distro.sh
+# exports PYTHON for hosts whose `python3` is below the installer's floor
+# (openSUSE Leap 15.6 ships 3.6 under that name), so no scenario may take
+# `python3` from PATH itself: the installer would refuse it.
+harness_python() {
+    local python
+    if ! python=$(command -v "${PYTHON:-python3}"); then
+        printf 'no interpreter %s on PATH\n' "${PYTHON:-python3}" >&2
+        return 1
+    fi
+    if ! "$python" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)'; then
+        printf 'the harness interpreter %s is below the installer floor\n' "$python" >&2
+        return 1
+    fi
+    printf '%s\n' "$python"
+}
+
 run_non_interactive_legacy_install() {
     local sandbox="$TMP_ROOT/legacy-install"
     local local_linux="$sandbox/local tree/linux"
@@ -268,7 +317,7 @@ run_non_interactive_legacy_install() {
     cp "$sandbox/system/types/extra" "$sandbox/pristine-extra"
     printf "[('xkb', 'us')]\n" > "$sandbox/gsettings.state"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     if ! sandbox_env "$sandbox" \
         XDG_CURRENT_DESKTOP="GNOME" \
         XDG_SESSION_TYPE="x11" \
@@ -326,7 +375,7 @@ run_non_interactive_install() {
     # an empty list, appending and prepending produce the same value.
     printf "[('xkb', 'us')]\n" > "$sandbox/gsettings.state"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     : > "$sandbox/system/rules/evdev"
     if ! sandbox_env "$sandbox" \
         XDG_CURRENT_DESKTOP="GNOME" \
@@ -360,6 +409,71 @@ run_non_interactive_install() {
     grep -q 'Installation terminée' "$output"
 }
 
+# The app runs the installer through pkexec, which strips the session from
+# the environment: the files are installed with --skip-activation (as root),
+# the layout activated with --activate-only (as the user), both --offline so
+# nothing is downloaded or installed as root
+# (linux/layouts/engine/registry/system_install.lua).
+run_offline_split_install() {
+    local sandbox="$TMP_ROOT/offline-split"
+    local local_linux="$sandbox/local tree/linux"
+    local python
+    python=$(harness_python)
+    mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions"
+    printf "[('xkb', 'us')]\n" > "$sandbox/gsettings.state"
+    mkdir -p "$(dirname "$local_linux")"
+    stage_sibling_tree "$local_linux"
+    : > "$sandbox/system/rules/evdev"
+    local phase
+    for phase in --skip-activation --activate-only; do
+        if ! sandbox_env "$sandbox" \
+            env -u ERGOPTI_INSTALL_LOG PKEXEC_UID=65534 \
+            XDG_CURRENT_DESKTOP="GNOME" \
+            XDG_SESSION_TYPE="wayland" \
+            bash "$local_linux/xkb_installation/install.sh" \
+                --installation-method clean --version v2_2_1 --variant ergopti \
+                --yes --offline --python "$python" "$phase" > "$sandbox/output$phase.log" 2>&1; then
+            cat "$sandbox/output$phase.log" >&2
+            return 1
+        fi
+        # No log at a fixed name in the shared /tmp for a pkexec run.
+        ! grep -q 'Journal de cette exécution' "$sandbox/output$phase.log"
+        if [ "$phase" = --skip-activation ]; then
+            test -f "$sandbox/extensions/ergopti/symbols/ergopti"
+            # The session was not touched: the user activates in the next phase.
+            test ! -e "$sandbox/gsettings.log"
+            grep -q 'activation non demandée' "$sandbox/output$phase.log"
+        fi
+    done
+    test ! -e "$sandbox/fzf-called"
+    test ! -e "$sandbox/gsettings-elevated"
+    grep -qx "\[('xkb', 'ergopti'), ('xkb', 'us')\]" "$sandbox/gsettings.state"
+    grep -q 'Installation terminée' "$sandbox/output--activate-only.log"
+    ! grep -q "Exécution de l'installeur" "$sandbox/output--activate-only.log"
+
+    # Without local layout files an offline run refuses, never downloads.
+    local bare="$sandbox/bare/linux"
+    mkdir -p "$bare"
+    cp -R "$INSTALLER_DIR" "$bare/xkb_installation"
+    if sandbox_env "$sandbox" bash "$bare/xkb_installation/install.sh" \
+            --version v2_2_1 --variant ergopti --yes --offline > "$sandbox/bare.log" 2>&1; then
+        printf 'an offline run without local files unexpectedly succeeded\n' >&2
+        return 1
+    fi
+    grep -q -- '--offline : aucun fichier de disposition local' "$sandbox/bare.log"
+    # The phases exclude each other, and the interpreter is an absolute path.
+    if sandbox_env "$sandbox" bash "$local_linux/xkb_installation/install.sh" \
+            --skip-activation --activate-only > "$sandbox/both.log" 2>&1; then
+        return 1
+    fi
+    grep -q -- '--skip-activation est incompatible avec --activate-only' "$sandbox/both.log"
+    if sandbox_env "$sandbox" bash "$local_linux/xkb_installation/install.sh" \
+            --python python3 > "$sandbox/relative.log" 2>&1; then
+        return 1
+    fi
+    grep -q -- "--python requiert le chemin absolu" "$sandbox/relative.log"
+}
+
 # find lists a directory in on-disk order, which differs between file systems:
 # Debian 13 listed Ergopti_v2_2_1_plus.xkb first and the standard variant
 # installed Ergopti+. A stand-in lists the version folder in reverse order, so
@@ -386,7 +500,7 @@ EOF
         output="$sandbox/output.log"
         mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions" \
             "$(dirname "$local_linux")"
-        cp -R "$LINUX_DIR" "$local_linux"
+        stage_sibling_tree "$local_linux"
         : > "$sandbox/system/rules/evdev"
         local form_flag=()
         [ "$form" = ansi ] && form_flag=(--ansi)
@@ -417,7 +531,7 @@ run_cleanup_failure_is_not_fatal() {
     local output="$sandbox/output.log"
     mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions" "$sandbox/home" "$sandbox/tmp"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     # The checkout being copied may carry caches from earlier local runs.
     rm -rf "$local_linux/xkb_installation/__pycache__"
     local status=0
@@ -452,7 +566,7 @@ run_dead_layout_is_refused() {
     local output="$sandbox/output.log"
     mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions" "$sandbox/home"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     local status=0
     sandbox_env "$sandbox" \
         FAKE_KEYMAP="$DEAD_KEYMAP" \
@@ -483,7 +597,7 @@ run_diagnose_mode() {
     mkdir -p "$sandbox/system/rules" "$sandbox/extensions/ergopti/symbols" "$sandbox/home"
     printf 'installed\n' > "$sandbox/extensions/ergopti/symbols/ergopti"
     mkdir -p "$(dirname "$local_linux")"
-    cp -R "$LINUX_DIR" "$local_linux"
+    stage_sibling_tree "$local_linux"
     # No terminal on stdout and no --yes: the diagnostic must still run, it is
     # what a user pipes into a file for a bug report.
     if ! sandbox_env "$sandbox" \
@@ -501,6 +615,25 @@ run_diagnose_mode() {
     grep -q 'Fin du diagnostic' "$sandbox/install.log"
     test ! -e "$sandbox/gsettings-elevated"
     ! grep -q 'Installation terminée' "$output"
+}
+
+# A checkout keeps the installer and the version folders apart; the script
+# finds the version folders through the checkout's paths manifest.
+run_checkout_layout_diagnose() {
+    local sandbox="$TMP_ROOT/checkout"
+    local output="$sandbox/output.log"
+    mkdir -p "$sandbox/system/rules" "$sandbox/extensions/ergopti/symbols" "$sandbox/home"
+    printf 'installed\n' > "$sandbox/extensions/ergopti/symbols/ergopti"
+    if ! sandbox_env "$sandbox" \
+        XDG_CURRENT_DESKTOP="Hyprland" \
+        XDG_SESSION_TYPE="wayland" \
+        bash "$INSTALLER_DIR/install.sh" --diagnose > "$output" 2>&1; then
+        cat "$output" >&2
+        return 1
+    fi
+    grep -q 'Mode local détecté' "$output"
+    grep -qF "$LINUX_DIR" "$output"
+    grep -q 'Fin du diagnostic' "$output"
 }
 
 run_python_floor_guard() {
@@ -528,16 +661,8 @@ EOF
     grep -q 'requiert Python >= 3.8' "$output"
     grep -q 'PYTHON=python3.11' "$output"
     # The override names another interpreter and the same run then succeeds.
-    # `python3` is not that interpreter everywhere: openSUSE Leap 15.6 ships
-    # 3.6 under that name, which is the very version the guard above refuses,
-    # so honour the interpreter the harness was given -- e2e_distro.sh exports
-    # it as PYTHON precisely for hosts whose default is below the floor.
     local above_floor
-    above_floor=$(command -v "${PYTHON:-python3}")
-    if ! "$above_floor" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)'; then
-        printf 'the override interpreter %s is itself below the floor\n' "$above_floor" >&2
-        return 1
-    fi
+    above_floor=$(harness_python)
     if ! sandbox_env "$sandbox" PATH="$old_bin:$FAKE_BIN:$PATH" PYTHON="$above_floor" \
         bash "$INSTALLER_DIR/install.sh" --diagnose > "$sandbox/override.log" 2>&1; then
         cat "$sandbox/override.log" >&2
@@ -605,7 +730,7 @@ make_local_origin_home() {
     mkdir -p "$home"
     {
         printf '[url "file://%s"]\n' "$source_repo"
-        printf '\tinsteadOf = https://github.com/adrienm7/ergopti.git\n'
+        printf '\tinsteadOf = %s\n' "$REPO_URL"
     } > "$home/.gitconfig"
 }
 
@@ -619,9 +744,8 @@ run_downloaded_install_on_git_without_implicit_partial_clone() {
     local downloaded="$sandbox/install.sh"
     local old_git_bin="$sandbox/old-git-bin"
     local output="$sandbox/output.log"
-    mkdir -p "$source_repo/static/ergopti/linux" "$old_git_bin" \
-        "$sandbox/extensions/ergopti/symbols" "$sandbox/system/rules"
-    cp -R "$INSTALLER_DIR" "$source_repo/static/ergopti/linux/xkb_installation"
+    mkdir -p "$old_git_bin" "$sandbox/extensions/ergopti/symbols" "$sandbox/system/rules"
+    stage_source_repo "$source_repo"
     git -C "$source_repo" init -q
     git -C "$source_repo" config user.email tests@example.invalid
     git -C "$source_repo" config user.name tests
@@ -674,8 +798,7 @@ run_downloaded_uninstall() {
     local sandbox="$TMP_ROOT/downloaded"
     local source_repo="$sandbox/source-repo"
     local downloaded="$sandbox/install.sh"
-    mkdir -p "$source_repo/static/ergopti/linux"
-    cp -R "$INSTALLER_DIR" "$source_repo/static/ergopti/linux/xkb_installation"
+    stage_source_repo "$source_repo"
     git -C "$source_repo" init -q
     git -C "$source_repo" config user.email tests@example.invalid
     git -C "$source_repo" config user.name tests
@@ -803,14 +926,35 @@ EOF
     ! grep -q 'Désinstallation terminée' "$sandbox/noop-output.log"
 }
 
+# A `python3` below the floor first on PATH, as on openSUSE Leap 15.6: the
+# harness must use the PYTHON it was given, and refuse when it has none.
+run_harness_python_ignores_old_path_python() {
+    local old_bin="$TMP_ROOT/harness-old-python"
+    mkdir -p "$old_bin"
+    printf '#!/bin/sh\nexit 1\n' > "$old_bin/python3"
+    chmod +x "$old_bin/python3"
+    local given
+    given=$(harness_python)
+    test "$(PATH="$old_bin:$PATH" PYTHON="$given" harness_python)" = "$given"
+    if (PATH="$old_bin:$PATH"; unset PYTHON; harness_python) > /dev/null 2>&1; then
+        printf 'a python3 below the floor was taken from PATH\n' >&2
+        return 1
+    fi
+    # Every scenario goes through harness_python, never PATH's python3.
+    ! grep -n 'command -v python[3]' "${BASH_SOURCE[0]}"
+}
+
 run_help
+run_harness_python_ignores_old_path_python
 run_debian_detector
 run_non_interactive_install
 run_non_interactive_legacy_install
+run_offline_split_install
 run_variant_file_ignores_listing_order
 run_cleanup_failure_is_not_fatal
 run_dead_layout_is_refused
 run_diagnose_mode
+run_checkout_layout_diagnose
 run_python_floor_guard
 run_unsupported_host_guard
 run_uninstall_without_artifacts_fails

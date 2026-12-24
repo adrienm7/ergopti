@@ -8,7 +8,7 @@ _SICS_ChildSource() {
 		AssertTrue(Owner != "", "the real capture dependency must have one owner: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
 	}
-	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "DeadKey", "OneShotShift", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable", "TapHoldOneShotResult", "TapHoldOneShotEndKeys"] {
+	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "DeadKey", "OneShotShift", "OneShotShiftRestart", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable", "TapHoldOneShotResult", "TapHoldOneShotEndKeys"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "the genuine capture function must exist: " . Name)
 		if Name == "DeadKey" || Name == "OneShotShift" {
@@ -45,7 +45,7 @@ _SICS_Case(Owner, Mode) {
 			_SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "the genuine capture child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 10000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -102,7 +102,7 @@ _SICU_ChildSource() {
 		AssertTrue(Owner != "", "the native capture dependency requires its real owner: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
 	}
-	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "DeadKey", "OneShotShift", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable", "TapHoldOneShotResult", "TapHoldOneShotEndKeys", "_LLM_TerminalOutputSendInputNative",
+	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "DeadKey", "OneShotShift", "OneShotShiftRestart", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable", "TapHoldOneShotResult", "TapHoldOneShotEndKeys", "_LLM_TerminalOutputPacketNative",
 		"MagicKeyEditor", "_MagicKeyEditorClose", "_MagicKeyEditorStopOwned"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "the native capture function requires its genuine body: " . Name)
@@ -131,7 +131,7 @@ _SICU_Case(Owner, Mode) {
 			_SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "the exact native capture child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 30000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -297,13 +297,14 @@ for _SICS_DecodeName in ["BMP", "punctuation", "open-brace", "close-brace", "sup
 _SICS_PrewarmBeforeConfiguredAdmission() {
 	global _DriverDir
 	BootOwner := "", Entry := "", BootOwners := 0, EntryOwners := 0
-	Loop Files, _DriverDir . "\*.ahk", "FR" {
-		if !_DriverIsProductionSource(A_LoopFileFullPath)
-			continue
-		Source := FileRead(A_LoopFileFullPath, "UTF-8")
+	; The census resolves the root as the file paths spell it: _DriverDir keeps
+	; its ".." segments, so its length would cut the include path anywhere.
+	Census := _DriverProductionSourceCensus(_DriverDir)
+	for Path in Census.Paths {
+		Source := FileRead(Path, "UTF-8")
 		Code := _DriverMaskNonCode(&Source)
 		if RegExMatch(Code, "m)^TapHoldsLoadTimings\(\)\s*\n_SIHO_ScalarEndKeys\(\)\s*\nLLMApiLoadTimings\(\)") {
-			BootOwner := A_LoopFileFullPath
+			BootOwner := Path
 			BootOwners += 1
 		}
 		if RegExMatch(Code, "m)^global TapHold := LoadTapHoldToml\(") {
@@ -313,8 +314,14 @@ _SICS_PrewarmBeforeConfiguredAdmission() {
 	}
 	AssertEqual(1, BootOwners, "one actual shared-timings boot owner must warm the scalar cache")
 	AssertEqual(1, EntryOwners, "the configured tap-hold admission must have one entry owner")
-	RelativeOwner := StrReplace(SubStr(BootOwner, StrLen(_DriverDir) + 2), "\", "/")
-	Boot := InStr(Entry, "#Include " . RelativeOwner, true)
+	Root := RTrim(Census.Root, "\") . "\"
+	AssertEqual(Root, SubStr(BootOwner, 1, StrLen(Root)), "the boot owner must lie under the census root")
+	RelativeOwner := StrReplace(SubStr(BootOwner, StrLen(Root) + 1), "\", "/")
+	; An empty or cut path would match the first #Include of any entry point.
+	AssertTrue(RegExMatch(RelativeOwner, "^[A-Za-z0-9_]+(/[A-Za-z0-9_]+)*\.ahk$") > 0,
+		"the boot owner must have a whole driver-relative path, got " . RelativeOwner)
+	; _StripFullLineComments leaves every line ending in a lone LF.
+	Boot := RegExMatch(Entry, "m`n)^#Include[ \t]+\Q" . RelativeOwner . "\E[ \t]*$")
 	Admission := InStr(Entry, "global TapHold := LoadTapHoldToml(", true)
 	AssertTrue(Boot > 0 && Admission > Boot, "the actual boot owner must run before configured static tap-hold criteria become eligible")
 }
@@ -348,7 +355,7 @@ _SNR_ChildSource() {
 		AssertTrue(Owner != "", "The genuine scalar capture dependency must exist: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
 	}
-	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "DeadKey", "OneShotShift", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs",
+	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "DeadKey", "OneShotShift", "OneShotShiftRestart", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs",
 		"_TapHoldOneShotTable", "TapHoldOneShotResult", "TapHoldOneShotEndKeys"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "The unchanged scalar producer must exist: " . Name)
@@ -373,7 +380,7 @@ _SNR_NativeCase(Owner, Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-edit-scalar-nontext", Owner, Mode, _SharedDir], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine scalar receiving child must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -429,9 +436,9 @@ _OSPC_ChildSource() {
 		AssertTrue(Owner != "", "The real one-shot/control dependency must exist: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
 	}
-	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "OneShotShift", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable",
+	for Name in ["TapHoldNewOwner", "TapHoldOwnerCurrent", "OneShotShift", "OneShotShiftRestart", "OneShotShiftFix", "TapHoldOneShotHookTimeoutOption", "TapHoldValidOneShotTimeoutMs", "TapHoldOneShotTimeoutMs", "_TapHoldOneShotTable",
 		"TapHoldOneShotResult", "TapHoldOneShotEndKeys", "_SendVerdictSucceeded", "_EmitReachedScreen", "_TextSenderAtSendLevel",
-		"KS_AltGrKeyName", "KS_AltGrSendKey", "KS_AltGrAddsFakeLCtrl", "KS_IsMenuModifier", "TapHoldSyntheticKeyDown", "TapHoldSyntheticKeyUp", "TapHoldReleaseSyntheticKeys", "_TH_KeysIncludeAltGr", "_TH_ReleaseStrayAltGrLCtrl", "TapCopyCheckStop", "_TH_MaskMenuModifierRelease", "_TH_SyntheticKeyList", "_TH_SyntheticKeyLabel", "_TH_UserHoldsDeliveredKey", "_TH_SyntheticReleaseStaysWithUser", "_TH_ForgetSyntheticKeyForUser", "_TH_MarkSyntheticKeyReleasePending", "_TH_RetrySyntheticKeyRelease", "TextPressKey", "TextSendMenuMask", "_TextSenderNormalizeModifierKey", "_TextSenderModifierPrefix", "_TextSenderModifierWords", "_TextSenderKeystroke", "_TextSenderSustainedKey", "_TextSenderSustainedViaEvent", "_TextSenderSendInput"] {
+		"KS_AltGrKeyName", "KS_AltGrSendKey", "KS_AltGrAddsFakeLCtrl", "KS_IsMenuModifier", "TapHoldSyntheticKeyDown", "TapHoldSyntheticKeyUp", "TapHoldReleaseSyntheticKeys", "_TH_KeysIncludeAltGr", "_TH_ReleaseStrayAltGrLCtrl", "TapCopyCheckStop", "_TH_MaskMenuModifierRelease", "_TH_SyntheticKeyList", "_TH_SyntheticKeyLabel", "_TH_UserHoldsDeliveredKey", "_TH_SyntheticReleaseStaysWithUser", "_TH_ForgetSyntheticKeyForUser", "_TH_MarkSyntheticKeyReleasePending", "_TH_RetrySyntheticKeyRelease", "TextPressKey", "TextSendMenuMask", "_TextSenderNormalizeModifierKey", "_TextSenderModifierPrefix", "_TextSenderModifierWords", "_TextSenderKeystroke", "_TextSenderSustainedKey", "_TextSenderSustainedViaEvent", "_TextSenderSendBatch"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "The unchanged one-shot owner must exist: " . Name)
 		Code .= Definition . "`n"
@@ -475,7 +482,7 @@ _OSPC_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-one-shot-controls", Mode, _SharedDir], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine one-shot control child must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -546,7 +553,7 @@ _OSCF_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-one-shot-control-flags", Mode, _SharedDir], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine one-shot control child must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

@@ -36,8 +36,9 @@ local TimerScheduler   = require("core.events.timer_scheduler")
 
 local LOG = "login_items_guide"
 
--- The dialog kinds this guide shows, and the one it must wait behind.
-local KIND = "login_items"
+-- The dialog kind this guide must wait behind. The kind it shows is its key
+-- in PermissionDialog.KINDS, "login_items", named where the dialog is called
+-- as permission_dialog/init.lua names its own kinds.
 local ACCESSIBILITY = "accessibility_copies"
 
 -- Guardian states read from platform.remap.guardian_state(): the one the steps
@@ -118,7 +119,7 @@ local function finish(guide, close_dialog)
 	guide.close_dialog = guide.close_dialog or close_dialog
 	guide.finishing = true
 	if guide.close_dialog then
-		local ok, closed = pcall(PermissionDialog.close, KIND)
+		local ok, closed = pcall(PermissionDialog.close, "login_items")
 		if not ok or closed ~= true then
 			guide.finishing = false
 			Logger.warn(LOG, "The Login Items steps did not close; their original poll retains the retry.")
@@ -165,7 +166,7 @@ local function present(guide)
 	end
 	guide.queued = false
 	local shown = PermissionDialog.show({
-		kind          = KIND,
+		kind          = "login_items",
 		open_settings = settings_opener(guide.remap),
 		on_closed     = function() on_steps_closed(guide) end,
 	})

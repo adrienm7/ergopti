@@ -48,6 +48,8 @@ if mode ~= "native" then
 	return
 end
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local uv = require("luv")
 assert(debug.getinfo(uv.new_fs_event, "S").what == "C", "actual native watchers required")
 local watcher = require("core.fs.engine.file_watchers")

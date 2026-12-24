@@ -13,8 +13,8 @@
 ; FEATURES & RATIONALE:
 ; 1. Data-only steps, read at runtime with the driver's own TOML reader. A
 ;    step is a list of ops from a closed set (rename, rename_prefix,
-;    move_section, merge_into, map_value, wrap_value, encode_value, delete,
-;    delete_when, set_if_absent, import_companion)
+;    move_section, merge_into, map_value, wrap_value, rebuild_map, encode_value, delete,
+;    delete_when, set_if_absent, set_if_absent_when, import_companion)
 ;    and this file holds their only Windows semantics. The corpus under _shared/tests/corpus/config_migrations is
 ;    replayed here, by the Lua engine and by the JS reference, so the three
 ;    cannot drift; _shared/tests/corpus/config_migration_registries pins which
@@ -154,6 +154,16 @@ _ConfigMigrateValidateOp(Op, Where) {
 		if Op["section"] == Op["to_section"]
 			throw Error(Where . ": move_chord_action must change section")
 	}
+	if (Op["op"] == "rebuild_map") && Op.Has("member_fields") {
+		if !(Op["member_fields"] is Array) || Op["member_fields"].Length == 0
+			throw Error(Where . ": rebuild_map member_fields must be a non-empty array")
+		Seen := Map()
+		for Field in Op["member_fields"] {
+			if !_ConfigMigrateIsBareKey(Field) || Seen.Has(Field)
+				throw Error(Where . ": rebuild_map member_fields must be distinct bare keys")
+			Seen[Field] := true
+		}
+	}
 	if (Op["op"] == "map_value") {
 		if !(Op["map"] is Array) || Op["map"].Length == 0
 			throw Error(Where . ": map_value needs a non-empty map")
@@ -168,6 +178,16 @@ _ConfigMigrateValidateOp(Op, Where) {
 			throw Error(Where . ": delete_when compares a scalar when_value")
 		if !_ConfigMigrateIsBareKey(Op["when_key"]) || Op["when_key"] == Op["key"]
 			throw Error(Where . ": delete_when needs a bare when_key other than its key")
+	}
+	if (Op["op"] == "set_if_absent_when") {
+		if !_ConfigMigrateIsScalar(Op["value"])
+			throw Error(Where . ": set_if_absent_when writes a scalar")
+		if !(Op["when"] is Array) || Op["when"].Length == 0
+			throw Error(Where . ": set_if_absent_when needs a non-empty when")
+		for Condition in Op["when"] {
+			if !_ConfigMigrateIsCondition(Condition)
+				throw Error(Where . ": each when entry is { file?, section, key, value | absent = true }")
+		}
 	}
 	; A companion is named bare: the driver resolves its path, never the registry.
 	if (Op["op"] == "import_companion") && !((Op["file"] is String) && RegExMatch(Op["file"], "^[A-Za-z0-9_-]+\.toml$"))
@@ -538,6 +558,76 @@ _ConfigMigrateMoveChordAction(Model, Op, Context) {
 	}
 }
 
+; An application-keyed map a writer split into nested tables (a bundle
+; identifier written bare is a dotted key) becomes one value again: every key
+; at or below [section.key] is a member, its path below the map joined by dots.
+; Only a map with a table below it is rebuilt. A member that is not a scalar or
+; an array of scalars, or a key that is not bare (a quoted one the text cannot
+; address), leaves the whole map, so the driver's outdated-entry warning still
+; names it and a replay is a no-op. With member_fields, each member is a table
+; of those fields: every section below [section.key] is one member named by its
+; path below the map, and a key outside the fields, a value that is not a
+; scalar or a key right under [section.key] leaves the whole map.
+_ConfigMigrateRebuildMap(Model, Op) {
+	Root := Op["section"] . "." . Op["key"]
+	Names := _ConfigMigrateSectionsAtOrBelow(Model, Root)
+	Nested := false
+	for Name in Names {
+		if !(Name == Root)
+			Nested := true
+	}
+	if !Nested || (Model.Has(Op["section"]) && Model[Op["section"]].Has(Op["key"]))
+		return
+	if Op.Has("member_fields") {
+		Fields := Map()
+		for Field in Op["member_fields"]
+			Fields[Field] := true
+		Records := Map()
+		for Name in Names {
+			if (Name == Root) {
+				if Model[Name].Count > 0
+					return
+				continue
+			}
+			Record := Map()
+			for Key, Value in Model[Name] {
+				if !Fields.Has(Key) || !_ConfigMigrateIsScalar(Value)
+					return
+				Record[Key] := Value
+			}
+			Records[SubStr(Name, StrLen(Root) + 2)] := Record
+		}
+		for Name in Names
+			Model.Delete(Name)
+		if !Model.Has(Op["section"])
+			Model[Op["section"]] := Map()
+		Model[Op["section"]][Op["key"]] := Records
+		return
+	}
+	Members := Map()
+	for Name in Names {
+		Prefix := Name == Root ? "" : SubStr(Name, StrLen(Root) + 2) . "."
+		for Key, Value in Model[Name] {
+			if !_ConfigMigrateIsBareKey(Key)
+				return
+			if !_ConfigMigrateIsScalar(Value) {
+				if !(Value is Array)
+					return
+				for Item in Value {
+					if !_ConfigMigrateIsScalar(Item)
+						return
+				}
+			}
+			Members[Prefix . Key] := Value
+		}
+	}
+	for Name in Names
+		Model.Delete(Name)
+	if !Model.Has(Op["section"])
+		Model[Op["section"]] := Map()
+	Model[Op["section"]][Op["key"]] := Members
+}
+
 ; A non-empty array of tables becomes the encoded string of its new key. An
 ; occupied target wins (the source stays for the cleanup), and anything the
 ; encoding cannot carry stays where it is: not encoded means not deleted.
@@ -594,6 +684,61 @@ _ConfigMigrateCompanionSections(Context, FileName) {
 	if !(Companion.Get("status", "") == "ok") || !(Companion.Get("content", 0) is String)
 		throw Error("config_migrate: the companion " . FileName . " could not be read")
 	return _ConfigMigrateParse(Companion["content"], FileName)
+}
+
+; Whether a value is one condition of set_if_absent_when: a key of config.toml (or
+; of a companion file) that holds one scalar, or that is absent.
+_ConfigMigrateIsCondition(Value) {
+	if !(Value is Map) || !_ConfigMigrateIsSectionPath(Value.Get("section", ""))
+			|| !_ConfigMigrateIsBareKey(Value.Get("key", ""))
+		return false
+	if Value.Has("file") && !((Value["file"] is String) && RegExMatch(Value["file"], "^[A-Za-z0-9_-]+\.toml$"))
+		return false
+	for Field in Value {
+		if !(Field == "file" || Field == "section" || Field == "key" || Field == "value" || Field == "absent")
+			return false
+	}
+	if Value.Has("absent")
+		return !Value.Has("value") && ConfigMigrateSameValue(Value["absent"], TOML_Bool(true))
+	return Value.Has("value") && _ConfigMigrateIsScalar(Value["value"])
+}
+
+; Writes a value only where the key is absent and every condition holds, each
+; read from config.toml or from a companion file. A companion that is absent or
+; malformed holds nothing, as the driver itself starts from its neutral state
+; then; one the driver did not hand throws, like import_companion.
+_ConfigMigrateSetIfAbsentWhen(Model, Op, Context) {
+	if !_ConfigMigrateCopyDestinationAbsent(Model, Op["section"], Op["key"])
+		return
+	for Condition in Op["when"] {
+		Source := Condition.Has("file") ? _ConfigMigrateConditionCompanion(Context, Condition["file"]) : Model
+		Held := Source.Has(Condition["section"]) && Source[Condition["section"]].Has(Condition["key"])
+		if Condition.Has("absent") {
+			if Held
+				return
+			continue
+		}
+		if !Held
+			return
+		Witness := Source[Condition["section"]][Condition["key"]]
+		if !_ConfigMigrateIsScalar(Witness) || !ConfigMigrateSameValue(Condition["value"], Witness)
+			return
+	}
+	if !Model.Has(Op["section"])
+		Model[Op["section"]] := Map()
+	Model[Op["section"]][Op["key"]] := Op["value"]
+}
+
+; The companion's sections, none when its text does not parse.
+_ConfigMigrateConditionCompanion(Context, FileName) {
+	Handed := (Context is Map) && (Context.Get("companions", 0) is Map) ? Context["companions"].Get(FileName, 0) : 0
+	if (Handed is Map) && Handed.Get("status", "") == "ok" && (Handed.Get("content", 0) is String) {
+		try
+			return _ConfigMigrateParse(Handed["content"], FileName)
+		catch
+			return Map()
+	}
+	return _ConfigMigrateCompanionSections(Context, FileName)
 }
 
 ; Copies values the driver kept in a companion file into config.toml where it
@@ -679,6 +824,8 @@ _ConfigMigrateApplyOp(Model, Op, Context := 0) {
 				return
 			_ConfigMigrateMove(Model, Section, Op["key"], Section . "." . Op["key"], Op["to_key"])
 			_ConfigMigrateDropIfEmpty(Model, Section)
+		case "rebuild_map":
+			_ConfigMigrateRebuildMap(Model, Op)
 		case "encode_value":
 			_ConfigMigrateEncodeValue(Model, Op)
 		case "delete":
@@ -704,6 +851,8 @@ _ConfigMigrateApplyOp(Model, Op, Context := 0) {
 				Model[Section] := Map()
 			if !Model[Section].Has(Op["key"])
 				Model[Section][Op["key"]] := Op["value"]
+		case "set_if_absent_when":
+			_ConfigMigrateSetIfAbsentWhen(Model, Op, Context)
 		case "import_companion":
 			_ConfigMigrateImportCompanion(Model, Op, Context)
 		default:
@@ -1106,7 +1255,7 @@ ConfigMigrateRun(FilePath, Registry := 0, Stamp := "", BackupFn := 0, PublishFn 
 		try {
 			VersionSource := FSReadStrict(FilePath)
 			VersionScan := _ConfigMigrateRecordScan(VersionSource)
-			VersionDocument := TOML_ParseDocument(VersionSource)
+			VersionDocument := TOML_ParseDocumentShared(VersionSource)
 			Outcome := _ConfigMigrateClassifyDocument(VersionDocument, Registry, &Version)
 			_ConfigMigrateRecordValidateModel(VersionScan, Before, Outcome == "current", VersionDocument)
 			if !ConfigMigrateSameModel(Before, _ConfigMigrateParse(VersionSource, "the version snapshot"))
@@ -1331,9 +1480,9 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 	static Native := {
 		exists: FSStrictExists, read: FSConfigReadUtf8Exact, generic_read: FSReadUtf8Exact, load_registry: ConfigMigrateLoadRegistry,
 		registry_path: ConfigMigrateRegistryPath, registry: ConfigMigrateShippedRegistry,
-		decode: TOML_ParseDocument, classify: _ConfigMigrateClassifyDocument,
+		decode: TOML_ParseDocumentShared, classify: _ConfigMigrateClassifyDocument,
 		migrate: ConfigMigrateRun, key: FileReadActivityKey,
-		clone: ManifestCloneValue, same: ConfigMigrateSameValue, same_registry: ConfigMigrateSameRegistry,
+		same: ConfigMigrateSameValue, same_registry: ConfigMigrateSameRegistry,
 		terminal_owns: _ConfigWriteTerminalOwnsExact, variant_refusal: _ConfigMigrateVariantBootRefusal,
 		move: FSConfigAtomicMoveReplace, generic_move: FSAtomicMoveReplace, noop: FSNativeAcknowledge, settlement_port: ConfigTransitionProductionPort, settlement_inspect: ConfigTransitionInspect, settlement_result: ConfigTransitionResultIs, settlement_matches: FSUtf8ExactMatches, settlement_debt: _ConfigPublicationHasRecoveryDebt, settlement_refusal: TOML_WriteRefusal, settlement_bounds: _ConfigTransitionPresenceHashIsValid, config_write: TOML_ConfigBatchWrite, generic_write: TOML_BatchWrite, recovery_images: _ConfigTransitionNativeRecoveryImages
 	}
@@ -1346,13 +1495,13 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 			&& Native.load_registry == ConfigMigrateLoadRegistry
 			&& Native.registry_path == ConfigMigrateRegistryPath
 			&& Native.registry == ConfigMigrateShippedRegistry
-			&& Native.decode == TOML_ParseDocument && Native.classify == _ConfigMigrateClassifyDocument
+			&& Native.decode == TOML_ParseDocumentShared && Native.classify == _ConfigMigrateClassifyDocument
 			&& Native.settlement_port == ConfigTransitionProductionPort && Native.settlement_inspect == ConfigTransitionInspect
 			&& Native.settlement_result == ConfigTransitionResultIs && Native.settlement_matches == FSUtf8ExactMatches
 			&& Native.settlement_debt == _ConfigPublicationHasRecoveryDebt && Native.settlement_refusal == TOML_WriteRefusal
 			&& Native.settlement_bounds == _ConfigTransitionPresenceHashIsValid
 			&& Native.migrate == ConfigMigrateRun && Native.key == FileReadActivityKey
-			&& Native.clone == ManifestCloneValue && Native.same == ConfigMigrateSameValue
+			&& Native.same == ConfigMigrateSameValue
 			&& Native.same_registry == ConfigMigrateSameRegistry
 			&& Native.terminal_owns == _ConfigWriteTerminalOwnsExact
 			&& Native.variant_refusal == _ConfigMigrateVariantBootRefusal
@@ -1642,9 +1791,11 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 			if !ConfigMigrateSameRegistry(FreshRegistry, Row.registry)
 				throw Error("The default registry differs from its native source")
 			; Rows built from the same registry source share one private shadow,
-			; so a proof scope compares the live registry with it only once.
+			; so a proof scope compares the live registry with it only once. The
+			; loader builds FreshRegistry for this call alone (a copy of its own
+			; pristine model, or a parse), so it is that shadow without another copy.
 			if !(SharedShadow is Map) || !ConfigMigrateSameRegistry(FreshRegistry, SharedShadow)
-				SharedShadow := Native.clone.Call(FreshRegistry)
+				SharedShadow := FreshRegistry
 			PerfStage_End("ConfigMigrate.row_compare_and_shadow", StageTicks)
 			Row.registry_shadow := SharedShadow
 			if !RegistryLive(Row)
@@ -2124,7 +2275,7 @@ _ConfigMigrateVariantBootRefusal(Result, FilePath) {
 		Source := FSReadUtf8Exact(FilePath)
 		if !(Source is String)
 			return ""
-		Document := TOML_ParseDocument(Source)
+		Document := TOML_ParseDocumentShared(Source)
 		Legacy := _TOML_DocumentLookup(Document, ["layout", "ergopti_plus"])
 		Variant := _TOML_DocumentLookup(Document, ["layout", ConfigLeaf.ERGOPTI_VARIANT])
 	} catch {

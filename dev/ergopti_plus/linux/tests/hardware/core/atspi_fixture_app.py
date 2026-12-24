@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/core/atspi_fixture_app.py
+# apps/ergoptia/src/linux/tests/hardware/core/atspi_fixture_app.py
 #
 # A GTK window whose single text field takes focus, for run_atspi_focus.sh.
 # Usage: atspi_fixture_app.py <title> [password] [--lifetime-seconds N]

@@ -21,6 +21,7 @@ global GESTURE_ACTIONS := Map(
 		"run_program", { Fn: (BindingId := "") => ProgramActions_Run(BindingId) },
 		"run_command", { Fn: (BindingId := "") => UserActions_RunCommand(BindingId) },
 		"run_workflow", { Fn: (BindingId := "") => WorkflowsRunBinding(BindingId) },
+		"menu_command", { Fn: (BindingId := "") => GestureRunMenuCommand(BindingId) },
 		"open_path", { Fn: (BindingId := "") => UserActions_OpenPath(BindingId) },
 		"none", {
 				Fn: (*) => 0,
@@ -134,7 +135,8 @@ global GESTURE_ACTIONS := Map(
 				Fn: (*) => GestureToggleOrFocusUI("metrics_apps"),
 		},
 		"open_hotstrings_editor", {
-				Fn: (*) => GestureToggleOrFocusUI("hotstrings_editor"),
+				; The text selected at the press starts a new hotstring.
+				Fn: (*) => HotstringEditorShortcut_Run(() => GestureToggleOrFocusUI("hotstrings_editor")),
 		},
 		"open_paths_editor", {
 				Fn: (*) => GestureToggleOrFocusUI("paths_editor"),
@@ -145,8 +147,14 @@ global GESTURE_ACTIONS := Map(
 		"open_layout_manager", {
 				Fn: (*) => GestureToggleOrFocusUI(MenuCommand.LAYOUT_MANAGER),
 		},
+		"open_typing_trainer", {
+				Fn: (*) => GestureToggleOrFocusUI(MenuCommand.TYPING_TRAINER),
+		},
 		"open_layer_editor", {
 				Fn: (*) => GestureToggleOrFocusUI("studio_nav"),
+		},
+		"open_keyboard_map", {
+				Fn: (*) => GestureToggleOrFocusUI(MenuCommand.KEYBOARD_MAP),
 		},
 		"open_model_browser", {
 				Fn: (*) => GestureToggleOrFocusUI("model_browser"),
@@ -220,6 +228,9 @@ global GESTURE_ACTIONS := Map(
 		},
 		"take_note", {
 				Fn: (BindingId := "") => GestureTakeNote(BindingId),
+		},
+		"hotstring_palette", {
+				Fn: (*) => HotstringPalette_Open(),
 		},
 		"activity_simulation", {
 				Fn: (*) => (
@@ -344,7 +355,7 @@ for _EmitId, _Emit in GestureEmitActionsData() {
 				; Raw send sequence — no portable key/modifier form exists for it.
 				GESTURE_ACTIONS[_EmitId] := { Fn: _GestureMakeSeqEmitter(_Emit.Seq, GESTURE_CARET_MOVING_EMITS.Has(_EmitId)) }
 		} else {
-				GESTURE_ACTIONS[_EmitId] := { Fn: _GestureMakeKeyEmitter(_Emit.Key, _Emit.Mods, _EmitId == "paste"),
+				GESTURE_ACTIONS[_EmitId] := { Fn: _GestureMakeKeyEmitter(_Emit.Key, _Emit.Mods, _EmitId),
 						Key: _Emit.Key, Mods: _Emit.Mods }
 		}
 }
@@ -392,9 +403,12 @@ GestureActionIsAssignable(ActionName, AllowNative := false) {
 ; captures the LOOP VARIABLE, so every handler would end up emitting whatever
 ; the last iteration happened to leave there. Passing the values as parameters
 ; gives each closure its own copy.
-_GestureMakeKeyEmitter(Key, Mods, OwnClipboard := false) {
-		if OwnClipboard
-				return (*) => _GestureWithPasteAdmission(TextPressKey.Bind(Key, Mods))
+_GestureMakeKeyEmitter(Key, Mods, ActionId) {
+		; A terminal takes Copy, Cut and Paste by other keys (terminal_chords.ahk).
+		if ActionId == "paste"
+				return (*) => _GestureWithPasteAdmission(TerminalChordPress.Bind(ActionId, Key, Mods))
+		if ActionId == "copy" || ActionId == "cut"
+				return (*) => TerminalChordPress(ActionId, Key, Mods)
 		return (*) => TextPressKey(Key, Mods)
 }
 
@@ -558,6 +572,18 @@ GestureTranslateContext(BindingId := "", FireFn := 0) {
 
 GestureTranslateSelection(BindingId := "") {
 		return LLM_Translate_Trigger(GestureGetActionParameter(BindingId, "llm_translate_selection"))
+}
+
+; Runs the tray row a binding names (menu/engine/item_ref.ahk): exactly
+; what a click on it does, through the same dispatch.
+GestureRunMenuCommand(BindingId := "") {
+		Reference := GestureGetActionParameter(BindingId, "menu_command")
+		ErrorText := ""
+		if !GestureValidateActionParameter("menu_command", Reference, &ErrorText) {
+				LoggerWarn("gestures", "menu_command ignored for binding '{1}': {2}", BindingId, ErrorText)
+				return false
+		}
+		return MenuItemRef_Run(Reference)
 }
 
 GestureOpenConfiguredURL(BindingId := "") {
@@ -1089,6 +1115,18 @@ _GestureToggleUIPage(which) {
 								Hwnd: () => WebViewHost._Instances.Has("layout_editor_window")
 										? _GestureGuiHwnd(WebViewHost._Instances["layout_editor_window"].Gui) : 0,
 								Open: () => LayoutEditorWindow_OpenOnNav(),
+						}
+				case MenuCommand.TYPING_TRAINER:
+						return {
+								Hwnd: () => WebViewHost._Instances.Has(TYPING_TRAINER_APP_ID)
+										? _GestureGuiHwnd(WebViewHost._Instances[TYPING_TRAINER_APP_ID].Gui) : 0,
+								Open: () => TypingTrainer_Open(),
+						}
+				case MenuCommand.KEYBOARD_MAP:
+						return {
+								Hwnd: () => WebViewHost._Instances.Has(KEYBOARD_MAP_APP_ID)
+										? _GestureGuiHwnd(WebViewHost._Instances[KEYBOARD_MAP_APP_ID].Gui) : 0,
+								Open: () => KeyboardMap_Open(),
 						}
 				case "model_browser":
 						return {

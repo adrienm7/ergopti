@@ -127,7 +127,7 @@ _ActPickWeb_TryOpen(Title, Current, Items, OnConfirm, ShowNative := false, Bindi
 		g.Destroy()
 		return true
 	}
-	g.BackColor := "0x1e1e1e"
+	WebView_DressWindow(g)
 	g.MarginX   := 0
 	g.MarginY   := 0
 	Placeholder := g.Add("Text", "x0 y0 w" . ACTPICK_WIDTH . " h" . ACTPICK_HEIGHT, "")
@@ -415,10 +415,13 @@ _ActPickWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 	Action := Payload.Has("action") ? Payload["action"] : ""
 	; A pause stops typing, not configuration (EDD-1): a paused driver still
 	; saves the picked action, which its gesture or shortcut runs at the resume.
+	; Each action binds its session-owned step; one timer defers whichever it is.
 	if (Action == "ready") {
-		SetTimer(_ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_PushInit), -1)
+		Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_PushInit)
 	} else if (Action == "cancel") {
-		SetTimer(_ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_Close), -1)
+		Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_Close)
+	} else if (Action == "new_workflow") {
+		Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_NewWorkflow)
 	} else if (Action == "confirm") {
 		if !_ActPickWeb_ConfirmedId(Payload, &Id)
 			return
@@ -427,9 +430,89 @@ _ActPickWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 		Parameter := HasParameter ? Payload["parameter"] : ""
 		HasProvider := Payload.Has("providerKey")
 		Provider := HasProvider ? ProgramProviderMessage(Msg) : false
-		SetTimer(_ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_Confirm,
-			Id, HasParameter, Parameter, HasProvider, Provider), -1)
+		Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_Confirm,
+			Id, HasParameter, Parameter, HasProvider, Provider)
+	} else {
+		return
 	}
+	SetTimer(Deferred, -1)
+}
+
+; « New workflow… »: the picker closes and the workflow editor opens; the
+; workflow the user saves there is bound to this picker's target, through the
+; same assignment as a picked run_workflow with its id.
+_ActPickWeb_NewWorkflow() {
+	global _ActPickWeb_OnConfirm, _ActPickWeb_AfterClose
+	Callback := _ActPickWeb_OnConfirm
+	; A slot picker commits rows without a parameter: it offers no workflow section.
+	if HasMethod(_ActPickWeb_AfterClose, "Call") || Callback == 0 || Callback == ""
+		return false
+	LoggerInfo("ActionPicker", "Action picker asked for a new workflow.")
+	_ActPickWeb_ProgramRetire()
+	_ActPickWeb_Close()
+	return WorkflowsEditorOpenForBinding(_ActPickWeb_BindCreatedWorkflow.Bind(Callback))
+}
+
+; Binds the workflow the editor just created, as a picked run_workflow with its id.
+_ActPickWeb_BindCreatedWorkflow(Callback, Id) {
+	GestureOfferPickedParameter("run_workflow", Id)
+	try Callback("run_workflow")
+	catch Any as Failure
+		LoggerError("ActionPicker", "The new workflow could not be bound ({1}).", Type(Failure))
+	finally GestureClearPickedParameter()
+}
+
+; The catalogue's items, then the user's workflows and the tray's rows as
+; presets (_shared/shortcuts/engine/actions/picker_sections.lua): a section is
+; listed only when the picker offers its action enabled.
+; @param {Array} Items The catalogue's picker items.
+; @returns {Array} A new array.
+_ActPickWeb_AppendSections(Items) {
+	global MENU_ITEM_REF_SWITCHES
+	Out := [], Offered := Map()
+	for _, It in Items {
+		Out.Push(It)
+		if It.Type == "action" && !(It.HasOwnProp("Hint") && It.Hint != "")
+			Offered[It.Id] := true
+	}
+	if Offered.Has("run_workflow") {
+		Out.Push({Type: "heading", Level: 1, Text: t("dialog.action_picker.workflows_section")})
+		Choices := WorkflowsChoices()
+		if Choices is Array
+			for Choice in Choices
+				Out.Push({Type: "preset", Action: "run_workflow", Value: Choice["value"], Label: Choice["label"],
+					Disabled: false, Hint: ""})
+		Out.Push({Type: "new_workflow", Label: t("dialog.action_picker.new_workflow")})
+	}
+	if !Offered.Has("menu_command")
+		return Out
+	Rows := MenuItemRef_TrayChoices()
+	if !Rows.Length
+		return Out
+	Out.Push({Type: "heading", Level: 1, Text: t("dialog.action_picker.menu_section")})
+	Open := []
+	for Row in Rows {
+		; The submenus above the row, opened as headings where they differ from
+		; the previous row's: tray order keeps each submenu's rows together.
+		Path := Row["path"], Common := 0
+		while Common < Open.Length && Common < Path.Length && Open[Common + 1] == Path[Common + 1]
+			Common++
+		Open.Length := Common
+		Loop Path.Length - Common {
+			Open.Push(Path[Common + A_Index])
+			Out.Push({Type: "heading", Level: Common + A_Index + 1, Text: Path[Common + A_Index]})
+		}
+		if !MENU_ITEM_REF_SWITCHES.Has(Row["type"]) {
+			Out.Push({Type: "preset", Action: "menu_command", Value: Row["value"], Label: Row["leaf"],
+				Disabled: Row["disabled"], Hint: Row["hint"]})
+			continue
+		}
+		for Mode in ["on", "off", "toggle"]
+			Out.Push({Type: "preset", Action: "menu_command", Value: Row["value"] . ":" . Mode,
+				Label: LabelValue(Row["leaf"], t("menu_command.mode." . Mode)), Disabled: Row["disabled"],
+				Hint: Row["hint"]})
+	}
+	return Out
 }
 
 ; Reads the action id of a confirmation, as macOS and Linux read it: a missing,
@@ -567,10 +650,21 @@ _ActPickWeb_Confirm(Id, HasParameter := false, Parameter := "", HasProvider := f
 ; Build the `init({...})` call string consumed by the frontend.
 _ActPickWeb_BuildInitJs(Title, Current, Items, ShowNative, BindingId := "") {
 	ItemsJson := ""
-	for _, It in Items {
+	for _, It in _ActPickWeb_AppendSections(Items) {
 		if (ItemsJson != "")
 			ItemsJson .= ","
-		if (It.Type == "heading") {
+		if (It.Type == "preset") {
+			ItemsJson .= "{"
+				. _ActPickWeb_Kv("type", "preset") . ","
+				. _ActPickWeb_Kv("action", It.Action) . ","
+				. _ActPickWeb_Kv("value", It.Value) . ","
+				. _ActPickWeb_Kv("label", It.Label)
+				. (It.Disabled ? ',"disabled":true' : "")
+				. (It.Hint != "" ? ',"hint":' . JsonStringLiteral(It.Hint) : "")
+				. "}"
+		} else if (It.Type == "new_workflow") {
+			ItemsJson .= "{" . _ActPickWeb_Kv("type", "new_workflow") . "," . _ActPickWeb_Kv("label", It.Label) . "}"
+		} else if (It.Type == "heading") {
 			ItemsJson .= "{"
 				. _ActPickWeb_Kv("type", "heading") . ","
 				. '"level":' . It.Level . ","

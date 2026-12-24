@@ -73,3 +73,30 @@ _KLRCSC_SaveCadence(Mode) {
 for Mode in ["recent", "expired", "future", "invalid", "refused"]
 	Test("KLR cache cadence: " . Mode . " timestamp and publication (klr-cache-save-cadence)",
 		_KLRDC_CheckTeardown.Bind(_KLRCSC_SaveCadence.Bind(Mode)))
+
+
+; Field log of 2026-12-17: every idle warm-up worker attached the 1.1 GB reader
+; image, applied a few kilobytes of ledger and saved the whole image again (48 s,
+; working set 0.4 -> 1.0 GB), because a 5 min cadence is shorter than the time
+; between warm-ups. The cadence is an hour now, and only a large unsaved tail
+; saves sooner (klr-cache-save-cadence-hour).
+_KLRCSC_SaveDueRule() {
+	Now := A_Now
+	HalfHour := DateAdd(Now, -1800, "Seconds")
+	AssertFalse(KLR_CacheSaveDue(HalfHour, Now, 5637),
+		"an image saved 30 min ago with a few KB of new ledger is not rewritten")
+	AssertTrue(KLR_CacheSaveDue(HalfHour, Now, KLR_CACHE_MAX_UNSAVED_BYTES),
+		"a large unsaved tail saves before the interval")
+	AssertTrue(KLR_CacheSaveDue(DateAdd(Now, -KLR_CACHE_MIN_SAVE_INTERVAL_S, "Seconds"), Now, 0),
+		"an image as old as the interval is saved")
+	AssertTrue(KLR_CacheSaveDue("", Now, 0), "a never-saved image is saved")
+	AssertTrue(KLR_CacheSaveDue("invalid", Now, 0), "an unreadable stamp is saved")
+	AssertTrue(KLR_CacheSaveDue(DateAdd(Now, 3600, "Seconds"), Now, 0), "a future stamp is saved")
+	AssertTrue(KLR_CACHE_MIN_SAVE_INTERVAL_S >= 3600,
+		"the cadence must outlast the idle warm-up interval, or every warm-up rewrites the image")
+	AssertEqual(600, KLR_CacheUnsavedBytes(Map("a", 1000, "b", 50), Map("a", 400, "b", 50, "c", 9)))
+	AssertEqual(30, KLR_CacheUnsavedBytes(Map("new", 30), Map()), "a ledger the image never saw counts whole")
+	AssertEqual(0, KLR_CacheUnsavedBytes(Map("a", 10), Map("a", 20)), "a smaller offset adds nothing")
+}
+
+Test("KLR cache cadence: an hour, or a large unsaved tail (klr-cache-save-cadence-hour)", _KLRCSC_SaveDueRule)

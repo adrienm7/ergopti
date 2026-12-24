@@ -236,7 +236,7 @@ _MKTB_Native(Data) {
 		_UNC_Admit()
 		_UNC_Require(!_UNC.Cancelled, "The exact native fixture was cancelled before admission.")
 		_UNC.Debt := true, _UNC.Injected := true, _UNC.Calls += 1
-		_UNC.Inserted := _LLM_TerminalOutputSendInputNative(_UNC.Units.Length * 2, Packets, 40)
+		_UNC.Inserted := _LLM_TerminalOutputPacketNative(_UNC.Units.Length * 2, Packets, 40)
 		_UNC_Require(_UNC.Inserted == _UNC.Units.Length * 2, "The exact native batch was not fully inserted.")
 	} finally Critical(PreviousCritical)
 	_UNC_Drain()

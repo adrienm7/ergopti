@@ -28,7 +28,7 @@ local function harness(overrides)
 	h.permission = {
 		is_trusted = function() return h.trusted end,
 		request_prompt = function() event("prompt"); return true end,
-		bundle_id = function() return "com.ergoptiplus.app.hammerspoon" end,
+		bundle_id = function() return "fr.ergopti.ergoptia.hammerspoon" end,
 		reset_grant = function(bundle_id, on_done)
 			event("reset:" .. bundle_id)
 			h.reset_done = on_done
@@ -50,6 +50,12 @@ local function harness(overrides)
 		permission = h.permission,
 		every = function(_, fn) h.ticks = fn; return "timer", true end,
 		cancel = function(handle) h.cancelled = handle; return true end,
+		-- Runs the deferred continuation at once unless a case holds it.
+		defer = function(fn)
+			event("defer")
+			if h.hold_deferred then h.deferred = fn else fn() end
+			return true
+		end,
 		watch_reopen = function(on_reopen)
 			h.reopen = on_reopen
 			return function() event("unwatch") end
@@ -59,14 +65,12 @@ local function harness(overrides)
 			return function() event("close_guide") end
 		end,
 		on_trusted = function() event("trusted") end,
-		on_timeout = function(elapsed) event("timeout:" .. tostring(elapsed)) end,
 		install_identity = "0.0.0-dev.162:16777230:4242",
 		reset_memory = {
 			get = function() return h.remembered end,
 			set = function(identity) event("remember:" .. identity); h.remembered = identity; return true end,
 		},
 		poll_seconds = 1,
-		deadline_seconds = 3,
 	}
 	--- @param name string Event to look up.
 	--- @return integer|nil index
@@ -103,6 +107,21 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 			"the steps close before the boot resumes")
 	end)
 
+	helpers.it("resumes the boot after the poll callback returns, not inside it", function()
+		-- Field report 2026-12-18: the rest of the boot ran inside this poll's
+		-- timer callback and held the main thread for 1185 ms.
+		local h = harness()
+		h.hold_deferred = true
+		h.wait.start(h.opts)
+		h.reset_done(true)
+		h.trusted = true
+		h.ticks()
+		helpers.assert_nil(h.index("trusted"), "the poll callback must not run the boot continuation")
+		helpers.assert_true(h.index("defer") ~= nil)
+		h.deferred()
+		helpers.assert_true(h.index("trusted") ~= nil)
+	end)
+
 	helpers.it("a reopen before the copy probe answers leaves the steps to its answer", function()
 		local h = harness()
 		h.copies_pending = true
@@ -119,7 +138,7 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		helpers.assert_eq(h.wait.start(h.opts), true)
 		helpers.assert_eq(h.index("prompt"), nil, "no prompt before the stale entry is cleared")
 		h.reset_done(true)
-		local reset_at = h.index("reset:com.ergoptiplus.app.hammerspoon")
+		local reset_at = h.index("reset:fr.ergopti.ergoptia.hammerspoon")
 		helpers.assert_true(reset_at ~= nil and reset_at < h.index("prompt")
 			and h.index("prompt") < h.index("settings"), table.concat(h.events, ","))
 		helpers.assert_eq(h.remembered, "0.0.0-dev.162:16777230:4242", "the reset is remembered by install")
@@ -208,12 +227,34 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		helpers.assert_true(h.index("trusted") ~= nil)
 	end)
 
-	helpers.it("gives up with the elapsed time at the deadline", function()
+	-- The wait ended the app after ten minutes; every update to a renamed build
+	-- goes through it, and a user can be away or decide later.
+	helpers.it("waits as long as the user needs, then resumes (accessibility-wait-no-deadline)", function()
 		local h = harness()
 		h.wait.start(h.opts)
-		h.ticks(); h.ticks(); h.ticks()
-		helpers.assert_true(h.index("timeout:3") ~= nil, table.concat(h.events, ","))
+		h.reset_done(true)
+		for _ = 1, 24 * 60 * 60 do h.ticks() end
+		helpers.assert_eq(h.wait.is_waiting(), true)
 		helpers.assert_eq(h.index("trusted"), nil)
+		h.trusted = true
+		h.ticks()
+		helpers.assert_eq(count_prefix(h, "trusted"), 1)
+		helpers.assert_eq(h.wait.is_waiting(), false)
+	end)
+
+	helpers.it("shows the prompt and the steps again from the menu, only while it waits", function()
+		local h = harness()
+		helpers.assert_eq(h.wait.ask_again(), false)
+		h.wait.start(h.opts)
+		h.reset_done(true)
+		helpers.assert_eq(count_prefix(h, "guide:"), 1)
+		helpers.assert_eq(h.wait.ask_again(), true)
+		helpers.assert_eq(count_prefix(h, "prompt"), 2)
+		helpers.assert_eq(count_prefix(h, "guide:"), 2)
+		h.trusted = true
+		h.ticks()
+		helpers.assert_eq(h.wait.ask_again(), false)
+		helpers.assert_eq(count_prefix(h, "prompt"), 2)
 	end)
 
 	helpers.it("refuses a second concurrent wait and invalid options", function()
@@ -270,11 +311,11 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		h.ticks()
 		helpers.assert_nil(h.index("trusted"), "the probe can still lead to a reset that revokes trust")
 		h.trusted = false
-		h.copies_done({ "/Applications/ErgoptiPlus.app", "/Users/me/build/macos/ErgoptiPlus.app" })
+		h.copies_done({ "/Applications/Ergoptia.app", "/Users/me/build/macos/Ergoptia.app" })
 		helpers.assert_eq(h.reset_done, nil, "resetting erased the switch the other copy holds, at every reload")
 		helpers.assert_eq(h.remembered, nil)
 		helpers.assert_true(h.index("prompt") ~= nil and h.index("settings") ~= nil, table.concat(h.events, ","))
-		helpers.assert_true(h.index("guide:/Applications/ErgoptiPlus.app,/Users/me/build/macos/ErgoptiPlus.app") ~= nil,
+		helpers.assert_true(h.index("guide:/Applications/Ergoptia.app,/Users/me/build/macos/Ergoptia.app") ~= nil,
 			table.concat(h.events, ","))
 		h.reopen()
 		helpers.assert_eq(count_prefix(h, "guide:/"), 2, "reopening ErgoptiPlus shows the copies again")
@@ -306,23 +347,11 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		h.copies_pending = true
 		h.opts.show_guide = function() error("WebKit unavailable") end
 		h.wait.start(h.opts)
-		h.copies_done({ "/Applications/ErgoptiPlus.app" })
+		h.copies_done({ "/Applications/Ergoptia.app" })
 		helpers.assert_true(h.index("prompt") ~= nil and h.index("settings") ~= nil)
 		h.trusted = true
 		h.ticks()
 		helpers.assert_true(h.index("trusted") ~= nil)
-	end)
-
-	helpers.it("ignores a probe that answers after the wait ended", function()
-		local h = harness()
-		h.copies_pending = true
-		h.opts.deadline_seconds = 1
-		h.wait.start(h.opts)
-		h.ticks()
-		helpers.assert_true(h.index("timeout:1") ~= nil, table.concat(h.events, ","))
-		h.copies_done({ "/Applications/ErgoptiPlus.app" })
-		helpers.assert_nil(h.index("prompt"), "a finished wait prompts nothing")
-		helpers.assert_eq(h.reset_done, nil)
 	end)
 
 	helpers.it("reports a timer that did not arm without side effects", function()

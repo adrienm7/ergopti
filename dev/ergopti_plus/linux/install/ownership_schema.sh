@@ -1,4 +1,4 @@
-# static/ergopti_plus/linux/install/ownership_schema.sh
+# apps/ergoptia/src/linux/install/ownership_schema.sh
 # Canonical receipt constants for the Bash writer and native Lua verifier.
 # Keep assignments literal: the verifier never executes shell schema bytes.
 OWNERSHIP_MANIFEST='.ergopti-owned-files'

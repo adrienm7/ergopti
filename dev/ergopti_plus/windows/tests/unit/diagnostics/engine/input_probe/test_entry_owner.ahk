@@ -18,8 +18,10 @@ _IPET_Complete(State, Code, Output, ErrorText) {
 _IPET_Overlay(Source, &Count) {
 	Masked := _DriverMaskNonCode(&Source)
 	Offsets := [], Position := 1
-	while RegExMatch(Masked, "i)(?<![A-Za-z0-9_.])(SendInput|SendEvent)(?=\s*\()", &Token, Position) {
-		Offsets.Push({Position: Token.Pos, Width: Token.Len, Name: Token[1]})
+	; The probe's Input-mode sends go through TextSender_SendBatch, observed as SendInput.
+	while RegExMatch(Masked, "i)(?<![A-Za-z0-9_.])(SendInput|SendEvent|TextSender_SendBatch)(?=\s*\()", &Token, Position) {
+		Offsets.Push({Position: Token.Pos, Width: Token.Len,
+			Name: Token[1] = "TextSender_SendBatch" ? "SendInput" : Token[1]})
 		Position := Token.Pos + Token.Len
 	}
 	AssertTrue(Offsets.Length > 0, "The complete real probe must have a nonempty native send census")
@@ -75,7 +77,7 @@ _IPET_Case(Mode, Source := 0) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory, _SharedDir], _IPET_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine public input probe child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

@@ -14,8 +14,8 @@ local helpers = require("tests.helpers")
 local HELPER_ENV = "ERGOPTI_LAUNCHER_EXECUTABLE"
 local HELPER_DEVICE_ENV = "ERGOPTI_LAUNCHER_DEVICE"
 local HELPER_INODE_ENV = "ERGOPTI_LAUNCHER_INODE"
-local DRIVER_ROOT = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos"
-local EXPECTED_HELPER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local DRIVER_ROOT = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos"
+local EXPECTED_HELPER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 local EXPECTED_DEVICE = "16777234"
 local EXPECTED_INODE = "987654321"
 
@@ -113,15 +113,15 @@ helpers.describe("karabiner lease helper: bundle-owned identity", function()
 			root = function() return "/Users/dev/ergopti" end,
 			launcher_executable = function(bundle)
 				asked = bundle
-				return bundle == "/Users/dev/ergopti/build/macos/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app"
+				return bundle == "/Users/dev/ergopti/build/macos/Ergoptia.app/Contents/Frameworks/Hammerspoon.app"
 					and EXPECTED_HELPER or nil
 			end,
 		}
 		local ok, resolved, detail = pcall(resolve_candidate, EXPECTED_HELPER, { dev_source = dev_source,
 			no_override_root = true,
-			process_info = { bundlePath = "/Users/dev/ergopti/build/macos/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app" } })
+			process_info = { bundlePath = "/Users/dev/ergopti/build/macos/Ergoptia.app/Contents/Frameworks/Hammerspoon.app" } })
 		assert(ok, resolved)
-		helpers.assert_eq(asked, "/Users/dev/ergopti/build/macos/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app")
+		helpers.assert_eq(asked, "/Users/dev/ergopti/build/macos/Ergoptia.app/Contents/Frameworks/Hammerspoon.app")
 		helpers.assert_eq(resolved, EXPECTED_HELPER, detail)
 	end)
 
@@ -248,13 +248,13 @@ local function resolve_relocated(driver_root, exported, files, resolved)
 end
 
 local SAME = { dev = tonumber(EXPECTED_DEVICE), ino = tonumber(EXPECTED_INODE) }
-local SUFFIX = "/Contents/Resources/static/ergopti_plus/macos"
+local SUFFIX = "/Contents/Resources/apps/ergoptia/src/macos"
 
 helpers.describe("karabiner lease helper: relocated launcher (mlc-005-relocated-launcher)", function()
 	helpers.it("accepts a translocated app whose two spellings name one file", function()
-		local private = "/private/var/folders/xy/T/AppTranslocation/4F2C/d/ErgoptiPlus.app"
-		local public = "/var/folders/xy/T/AppTranslocation/4F2C/d/ErgoptiPlus.app"
-		local helper = "/Contents/MacOS/ErgoptiPlus"
+		local private = "/private/var/folders/xy/T/AppTranslocation/4F2C/d/Ergoptia.app"
+		local public = "/var/folders/xy/T/AppTranslocation/4F2C/d/Ergoptia.app"
+		local helper = "/Contents/MacOS/Ergoptia"
 		local path, detail = resolve_relocated(private .. SUFFIX, public .. helper,
 			{ [private .. helper] = SAME, [public .. helper] = SAME }, private .. helper)
 		helpers.assert_eq(path, public .. helper, tostring(detail))
@@ -263,25 +263,25 @@ helpers.describe("karabiner lease helper: relocated launcher (mlc-005-relocated-
 	helpers.it("accepts a spaced, accented folder spelled NFC on one side and NFD on the other", function()
 		local nfc = "/Users/lea/Applications de L\u{e9}a/Ergopti Plus.app"
 		local nfd = "/Users/lea/Applications de Le\u{301}a/Ergopti Plus.app"
-		local helper = "/Contents/MacOS/ErgoptiPlus"
+		local helper = "/Contents/MacOS/Ergoptia"
 		local path, detail = resolve_relocated(nfd .. SUFFIX, nfc .. helper,
 			{ [nfc .. helper] = SAME, [nfd .. helper] = SAME }, nfd .. helper)
 		helpers.assert_eq(path, nfc .. helper, tostring(detail))
 	end)
 
 	helpers.it("accepts an app reached through a symlinked Applications folder", function()
-		local link = "/Users/lea/Applications/ErgoptiPlus.app"
-		local real = "/Volumes/Apps/ErgoptiPlus.app"
-		local helper = "/Contents/MacOS/ErgoptiPlus"
+		local link = "/Users/lea/Applications/Ergoptia.app"
+		local real = "/Volumes/Apps/Ergoptia.app"
+		local helper = "/Contents/MacOS/Ergoptia"
 		local path, detail = resolve_relocated(real .. SUFFIX, link .. helper,
 			{ [link .. helper] = SAME, [real .. helper] = SAME }, real .. helper)
 		helpers.assert_eq(path, link .. helper, tostring(detail))
 	end)
 
 	helpers.it("still refuses another file under a relocated spelling", function()
-		local private = "/private/var/folders/xy/T/AppTranslocation/4F2C/d/ErgoptiPlus.app"
-		local helper = "/Contents/MacOS/ErgoptiPlus"
-		local other = "/tmp/elsewhere/ErgoptiPlus.app" .. helper
+		local private = "/private/var/folders/xy/T/AppTranslocation/4F2C/d/Ergoptia.app"
+		local helper = "/Contents/MacOS/Ergoptia"
+		local other = "/tmp/elsewhere/Ergoptia.app" .. helper
 		local path = resolve_relocated(private .. SUFFIX, other,
 			{ [private .. helper] = SAME, [other] = { dev = SAME.dev, ino = SAME.ino + 1 } }, private .. helper)
 		helpers.assert_nil(path, "a second ErgoptiPlus file is not the running launcher")

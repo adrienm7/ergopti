@@ -11,6 +11,7 @@ class WPMWidgetConst {
 	static STORE_PAIR := ""
 	static CFG_COLORS := "wpm_widget_colors"
 	static CFG_GRAPH := "wpm_widget_graph"
+	static STORE_SCALE := ""
 }
 
 class WPMWidget {
@@ -22,6 +23,10 @@ class WPMWidget {
 	static show_graph := false
 	static _gdip_font := 0
 	static _gdip_fmt := 0
+	static scale := 1.0
+	static user_scale := 0
+	static editing := false
+	static _edit_gui := false
 }
 
 ; The notification-area readout's two persisted choices, read by the same

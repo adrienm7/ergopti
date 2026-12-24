@@ -40,7 +40,7 @@ $ErrorActionPreference = "Stop"
 $LayoutsKey = "HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layouts"
 $ArchitectureKey = "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment"
 # The registry Layout Display Name reads string 1000 of the DLL's resources
-# (tools/codegen/lib/windows-keyboard-layout.cjs writes it).
+# (packages/layout/generator/src/common/windows-keyboard-layout.cjs writes it).
 $DisplayNameResource = 1000
 
 

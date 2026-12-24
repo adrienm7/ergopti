@@ -20,6 +20,11 @@
 ; and correct return types rather than observable side effects.
 ; ==============================================================================
 
+; The site image folder the tray vectors draw from (RepoPaths.Abs), found from
+; the checkout root as a source run finds it; standalone fixtures include this
+; file without the runner's stubs.
+#Include %A_LineFile%\..\..\..\..\..\_generated\repo_paths.ahk
+
 
 
 
@@ -406,7 +411,7 @@ _RunTrayMenuContractVectors() {
 	; The setIcon vectors read A_IconFile, the icon AutoHotkey draws: the earlier
 	; spec's setIcon('active') passed because the adapter ignored the string, so
 	; nothing a setIcon did could fail (TRAY-04).
-	Logo := A_ScriptDir . "\..\..\..\img\logo\logo_simple.ico"
+	Logo := RepoPaths.Abs("site_img", A_LineFile) . "\logo\logo_simple.ico"
 	_Result_set_icon_draws_the_image() {
 		try {
 			Assert(FileExist(Logo) != "", "the fixture logo must exist: " . Logo)

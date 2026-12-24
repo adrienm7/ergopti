@@ -1,7 +1,7 @@
 {
 	"source_git": "616befd1c989d071bda0affd5d1f0f9cd3b1a146",
 	"original_header_source_sha256": "08f5a7decb35a0a74a343db74ca10e512a6b883d699725a321fe0eef55122e29",
-	"active_brand": "Ergopti",
+	"active_brand": "Ergoptia",
 	"joiner": " — ",
 	"locales": {
 		"ar": {
@@ -92,33 +92,27 @@
 	"versions": [
 		{
 			"input": "0.0.0-dev.12",
-			"formatted": "v0.0.0-dev.12",
-			"active_title": "Ergopti — v0.0.0-dev.12"
+			"formatted": "v0.0.0-dev.12"
 		},
 		{
 			"input": "local",
-			"formatted": "local",
-			"active_title": "Ergopti — local"
+			"formatted": "local"
 		},
 		{
 			"input": "unknown",
-			"formatted": "unknown",
-			"active_title": "Ergopti — unknown"
+			"formatted": "unknown"
 		},
 		{
 			"input": "v1.2",
-			"formatted": "v1.2",
-			"active_title": "Ergopti — v1.2"
+			"formatted": "v1.2"
 		},
 		{
 			"input": "",
-			"formatted": "",
-			"active_title": "Ergopti — "
+			"formatted": ""
 		},
 		{
 			"input": "%s 50%",
-			"formatted": "%s 50%",
-			"active_title": "Ergopti — %s 50%"
+			"formatted": "%s 50%"
 		}
 	],
 	"original_behavior": {

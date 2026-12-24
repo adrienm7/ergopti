@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# static/ergopti_plus/linux/tests/hardware/run_version_source_receipts.py
+# apps/ergoptia/src/linux/tests/hardware/run_version_source_receipts.py
 #
 # Resolve release versions through real native build-stamp endpoints. No file
 # adapter, process, or stream syscall is mocked. A FIFO with a readable peer must

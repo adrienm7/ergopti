@@ -132,6 +132,12 @@ local _native_backend, _native_ports = nil, nil
 local _busy, _native_debt = false, false
 local _generation = 0
 local _events = setmetatable({}, { __mode = "kv" })
+-- A receipt keeps its record, and the hook keeps an event's receipt for as long
+-- as the event lives. The record therefore refers to its event weakly: held
+-- strongly, the three kept one another alive and every key typed since the
+-- daemon started stayed in memory, about 2.6 KB each. Lua's weak keys do not
+-- break a cycle through their own values.
+local WEAK_VALUES = { __mode = "v" }
 local _receipts = setmetatable({}, { __mode = "k" })
 local _held_receipts = setmetatable({}, { __mode = "k" })
 local _source_owners = setmetatable({}, { __mode = "k" })
@@ -233,7 +239,7 @@ local function build_ffi_backend()
 	end
 
 	local ok_cdef, cdef_err = pcall(ffi.cdef, [[
-		int open(const char *pathname, int flags);
+		int open(const char *pathname, int flags, ...);
 		int close(int fd);
 		int ioctl(int fd, unsigned long request, ...);
 		long read(int fd, void *buf, unsigned long count);
@@ -367,7 +373,11 @@ local function build_ffi_backend()
 					slot = slot + 1
 				end
 			end
-			return rc > 0
+			local input = false
+			for index = 0, count - 1 do
+				if many[index].revents ~= 0 then input = true; break end
+			end
+			return rc > 0, input
 		end,
 		close = function(fd)
 			if native_close(fd) == 0 then return true end
@@ -802,12 +812,17 @@ end
 --- @param timeout_ms integer Milliseconds; 0 returns at once.
 --- @param companions table|nil Other event sources polled in the same wait (the
 ---   event loop's libuv descriptor, the tray's GLib main context), an array of
----   { begin() -> pollfd-shaped records, count; finish() }. A companion that
----   raises once is retired for the process; the others stay polled.
+---   { begin() -> pollfd-shaped records, count, limit_ms; finish() }. limit_ms is
+---   how soon the companion has work no descriptor announces (a GLib timer), nil
+---   or negative for never; it shortens a longer wait, so a companion whose
+---   work can always be due gives it a floor. A companion that raises once is
+---   retired for the process; the others stay polled.
 --- @return boolean|nil ready True when a source is readable (or in error, so the
 ---   pump sees and retires it); false on timeout; nil when no wait is possible
 ---   (busy reader, no open source, or a backend without a multi-descriptor wait),
 ---   so the caller yields another way instead of treating it as a quiet wait.
+--- @return boolean|nil input Whether an input device is what woke it, not a
+---   companion; nil when the backend cannot say.
 function M.wait_any_readable(timeout_ms, companions)
 	if _busy or _native_debt or not _backend then return nil end
 	local many = rawget(_backend, "poll_many")
@@ -833,13 +848,16 @@ function M.wait_any_readable(timeout_ms, companions)
 	local opened = 0
 	for _, companion in ipairs(companions or NO_COMPANIONS) do
 		if not _refused_companions[companion] then
-			local begun, records, records_count = pcall(companion.begin)
+			local begun, records, records_count, limit_ms = pcall(companion.begin)
 			if begun then
 				opened = opened + 1
 				_wait_opened[opened] = companion
 				local group = _wait_groups[opened]
 				if not group then group = {}; _wait_groups[opened] = group end
 				group.records, group.count = records, records and records_count or 0
+				if type(limit_ms) == "number" and limit_ms >= 0 and limit_ms < timeout_ms then
+					timeout_ms = limit_ms
+				end
 			else
 				-- Retired after one report: the input wait alone stays correct. Its
 				-- finish still runs, so a half-opened begin releases what it took.
@@ -851,7 +869,7 @@ function M.wait_any_readable(timeout_ms, companions)
 	end
 	for index = opened + 1, #_wait_opened do _wait_opened[index] = nil end
 	_busy = true
-	local ok, ready = pcall(many, _wait_fds, count, timeout_ms, opened > 0 and _wait_groups or nil, opened)
+	local ok, ready, input = pcall(many, _wait_fds, count, timeout_ms, opened > 0 and _wait_groups or nil, opened)
 	_busy = false
 	for index = 1, opened do
 		local companion = _wait_opened[index]
@@ -863,7 +881,7 @@ function M.wait_any_readable(timeout_ms, companions)
 		end
 	end
 	if not ok or type(ready) ~= "boolean" then return nil end
-	return ready
+	return ready, input
 end
 
 --- Checks private provider/session identity, not an unobserved kernel state lease.
@@ -1144,17 +1162,28 @@ function M.reconcile_sources(slots, restore, originals)
 	return transaction.committed == true
 end
 
---- Rejects replaced, remapped or mutated decoded objects without metatable callbacks.
---- @param record table Private original event record.
---- @return boolean original
-local function original_row(record)
-	local event = record.event
+--- Whether a live decoded object is still the plain row the wire gave.
+--- @param event table Decoded event.
+--- @param row table Private copy of the wire's fields.
+--- @return boolean plain
+local function plain_row(event, row)
 	if getmetatable(event) ~= nil then return false end
 	for field in pairs(event) do if EVENT_FIELD_SET[field] ~= true then return false end end
 	for _, field in ipairs(EVENT_FIELDS) do
-		if rawget(event, field) ~= record.row[field] then return false end
+		if rawget(event, field) ~= row[field] then return false end
 	end
 	return true
+end
+
+--- Rejects replaced, remapped or mutated decoded objects without metatable callbacks.
+--- A collected object can no longer be presented or changed: it keeps the verdict
+--- it last had, so one seen altered is never accepted again.
+--- @param record table Private original event record.
+--- @return boolean original
+local function original_row(record)
+	local event = record.refs.event
+	if event ~= nil then record.original = plain_row(event, record.row) end
+	return record.original == true
 end
 
 --- Reads one event and classifies the absence of one.
@@ -1221,7 +1250,7 @@ function M.read_event(slot)
 	_busy = false
 	if row.type == _codec.EV_KEY and row.code >= 1 and row.code <= 0x2ff
 		and (row.value == 0 or row.value == 1 or row.value == 2) then
-		local record = { event = event, row = row, state = st, slot = slot or M.KEYBOARD,
+		local record = { refs = setmetatable({ event = event }, WEAK_VALUES), row = row, state = st, slot = slot or M.KEYBOARD,
 			backend = backend, fd = fd, generation = generation, read_epoch = read_epoch, path = path }
 		if native_session_current(record) and original_row(record) then
 			st.pending_record = record
@@ -1266,10 +1295,10 @@ function M.capture_event(event, slot)
 	local record = _events[event]
 	if not record or not rawequal(record.slot, slot or M.KEYBOARD) or record.read_epoch ~= record.state.read_epoch
 		or not native_session_current(record) or not original_row(record) then return nil end
-	local capability = record.capability and record.capability[1] or nil
+	local capability = record.refs.capability
 	if capability == nil then
 		capability = {}
-		record.capability = setmetatable({ capability }, { __mode = "v" })
+		record.refs.capability = capability
 		_receipts[capability] = record
 	end
 	return capability
@@ -1280,7 +1309,7 @@ end
 --- @return boolean current
 function M.event_current(capability)
 	local record = _receipts[capability]
-	return record ~= nil and rawequal(capability, record.capability[1])
+	return record ~= nil and rawequal(capability, record.refs.capability)
 		and record.read_epoch == record.state.read_epoch
 		and native_session_current(record) and original_row(record)
 end
@@ -1290,7 +1319,7 @@ end
 --- @return table|nil view Never exposes the descriptor or backend.
 function M.event_view(capability)
 	local record = _receipts[capability]
-	if not record or not rawequal(capability, record.capability[1])
+	if not record or not rawequal(capability, record.refs.capability)
 		or record.read_epoch ~= record.state.read_epoch
 		or not native_session_current(record) or not original_row(record) then return nil end
 	local view = { source = record.path, slot = record.slot, generation = record.generation,
@@ -1311,7 +1340,7 @@ end
 --- @return boolean current
 function M.source_current(capability, lease, observer, capture, current, retire)
 	local record = _receipts[capability]
-	local valid = record ~= nil and rawequal(capability, record.capability[1])
+	local valid = record ~= nil and rawequal(capability, record.refs.capability)
 		and native_session_current(record) and original_row(record)
 	if lease == nil and observer == nil and capture == nil and current == nil and retire == nil then return valid end
 	if not valid then return false end

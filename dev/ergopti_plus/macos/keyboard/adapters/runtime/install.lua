@@ -38,10 +38,15 @@
 ---    2026-11-24). A journal a live helper still holds stops it at the
 ---    `install_busy` step, reported under the reason of the same name, so the
 ---    user is told another install is running.
+--- 10. Visible Steps: the optional `progress` port hears each step (driver
+---    download, administrator install, activation) and the outcome, so the
+---    user watches the install instead of waiting on a silent background run
+---    (keyboard/engine/runtime/install_progress.lua, field report 2026-12-16).
 --- ==============================================================================
 
 local M = {}
 
+local AdapterErrors = require("diagnostics.engine.adapter_errors")
 local Logger = require("core.logger.engine.logger")
 local Update = require("keyboard.adapters.runtime.vhid_update")
 
@@ -78,25 +83,62 @@ M.REPAIR_RESULT = {
 	PENDING = "service-repair-pending",
 }
 
---- Stable reasons of a refused install.
+--- Stable reasons of a refused install, the closed ids of vocabulary.json adapter_errors.
 M.REASON = {
-	LAUNCHER = "install_launcher_unavailable",
-	REFUSED = "install_refused",
-	CANCELLED = "install_cancelled",
-	FAILED = "install_failed",
-	CLEANUP_PENDING = "install_cleanup_pending",
-	UNANSWERED = "install_unanswered",
-	ACTIVATE = "install_activation_failed",
+	LAUNCHER = AdapterErrors.INSTALL_LAUNCHER_UNAVAILABLE,
+	REFUSED = AdapterErrors.INSTALL_REFUSED,
+	CANCELLED = AdapterErrors.INSTALL_CANCELLED,
+	FAILED = AdapterErrors.INSTALL_FAILED,
+	CLEANUP_PENDING = AdapterErrors.INSTALL_CLEANUP_PENDING,
+	UNANSWERED = AdapterErrors.INSTALL_UNANSWERED,
+	ACTIVATE = AdapterErrors.INSTALL_ACTIVATION_FAILED,
 	-- pqrs' driver package could not be downloaded, verified or installed.
-	DRIVER = "install_driver_failed",
+	DRIVER = AdapterErrors.INSTALL_DRIVER_FAILED,
 	-- The facade refused to start: the owned runtime is not blocked by a missing install.
-	NOT_OFFERED = "install_not_offered",
+	NOT_OFFERED = AdapterErrors.INSTALL_NOT_OFFERED,
 	-- The repair restarted part of the services and left the rest for a retry.
-	REPAIR_PENDING = "repair_pending",
+	REPAIR_PENDING = AdapterErrors.REPAIR_PENDING,
 	-- A live helper still holds the journal of another install, so nothing was stopped or removed.
-	BUSY = "install_busy",
+	BUSY = AdapterErrors.INSTALL_BUSY,
+	-- The launcher refused to vouch for the helper (OwnedRuntimePublisherRefusal): one reason per thing to fix.
+	LAUNCHER_UNSIGNED = AdapterErrors.INSTALL_LAUNCHER_UNSIGNED,
+	LAUNCHER_SIGNATURE = AdapterErrors.INSTALL_LAUNCHER_SIGNATURE,
+	LAUNCHER_IDENTITY = AdapterErrors.INSTALL_LAUNCHER_IDENTITY,
+	LAUNCHER_CHANGED = AdapterErrors.INSTALL_LAUNCHER_CHANGED,
+	LAUNCHER_LOCATION = AdapterErrors.INSTALL_LAUNCHER_LOCATION,
+	LAUNCHER_TRANSLOCATED = AdapterErrors.INSTALL_LAUNCHER_TRANSLOCATED,
+	-- The helper published the runtime, but the readmitted owner still refuses it (field report 2026-12-20:
+	-- « installed » while the capture's proof refused the fresh tree): never a success.
+	NOT_ADMITTED = AdapterErrors.INSTALL_NOT_ADMITTED,
+	-- The readmitted owner reached no verdict before its own ready deadline.
+	UNCONFIRMED = AdapterErrors.INSTALL_UNCONFIRMED,
 }
 local REASON = M.REASON
+
+--- The launcher's refusal tokens (OwnedRuntimePublisherRefusal.token, the part before the first `-`) and the
+--- reason each one gives. Field report 2026-12-20: a dozen guards all answered `launcher_unsigned`, which was
+--- false for a CI-signed app whose home folder the tree check refused.
+M.LAUNCHER_REFUSAL = {
+	launcher_unsigned = REASON.LAUNCHER_UNSIGNED,
+	launcher_signature_invalid = REASON.LAUNCHER_SIGNATURE,
+	launcher_code_unavailable = REASON.LAUNCHER_SIGNATURE,
+	launcher_requirement_unavailable = REASON.LAUNCHER_SIGNATURE,
+	launcher_requirement_mismatch = REASON.LAUNCHER_IDENTITY,
+	launcher_identifier_mismatch = REASON.LAUNCHER_IDENTITY,
+	launcher_not_app_bundle = REASON.LAUNCHER_IDENTITY,
+	launcher_process_identity = REASON.LAUNCHER_IDENTITY,
+	launcher_stage_location = REASON.LAUNCHER_IDENTITY,
+	launcher_leaf_changed = REASON.LAUNCHER_CHANGED,
+	launcher_image_changed = REASON.LAUNCHER_CHANGED,
+	launcher_path_mismatch = REASON.LAUNCHER_LOCATION,
+	launcher_tree_refused = REASON.LAUNCHER_LOCATION,
+	launcher_executable_refused = REASON.LAUNCHER_LOCATION,
+	launcher_path_translocated = REASON.LAUNCHER_TRANSLOCATED,
+}
+
+-- The reasons a launcher refusal gives, which the launcher identity diagnostic explains.
+local LAUNCHER_REASONS = {}
+for _, reason in pairs(M.LAUNCHER_REFUSAL) do LAUNCHER_REASONS[reason] = true end
 
 --- The administrator shell's step that finds another install's journal still
 --- held (OwnedRuntimeUninstall.busyStep, UninstallWorker.swift).
@@ -105,6 +147,9 @@ M.BUSY_STEP = REASON.BUSY
 -- The administrator shell's exit statuses the helper uses (InstallerMain.swift).
 local HELPER_REFUSED = 77
 local HELPER_CLEANUP = 75
+
+-- The role's own exit status of a refusal before any prompt (OwnedRuntimeInstallMainOperation.refuse).
+local ROLE_REFUSED = 77
 
 
 
@@ -171,17 +216,32 @@ end
 local function parse_role(role, code, stdout)
 	local line = type(stdout) == "string" and stdout:match("^([^\n]*)\n?$") or nil
 	if line == nil then return false, REASON.UNANSWERED, "no answer line" end
-	local result = line:match("^" .. role.kind .. "|1|([%w%-]+)$")
+	local result, relayed = line:match("^" .. role.kind .. "|1|([%w%-]+)|([%w%._@:%+,%-]+)$")
+	if not result then result = line:match("^" .. role.kind .. "|1|([%w%-]+)$") end
 	if result and code == 0 then
 		local settled = role.results[result]
-		if settled == true then return true end
-		if settled then return false, settled[1], settled[2] end
-		return false, REASON.UNANSWERED, "unknown helper result " .. result
+		if settled == true and relayed == nil then return true end
+		-- Field report 2026-12-16: a half-finished result said only « a service step did not finish »; the launcher
+		-- now relays the helper's trail after it, which names that step.
+		if type(settled) == "table" then
+			return false, settled[1], settled[2] .. (relayed and (", trail " .. relayed) or ""), M.trail_cause(relayed)
+		end
+		return false, REASON.UNANSWERED, "unknown helper result " .. line:sub(#role.kind + 4)
 	end
 	local request = role.kind .. "_REQUEST|1|"
 	if line == request .. "cancelled" then return false, REASON.CANCELLED, nil end
 	local refused = line:match("^" .. request .. "refused|([%w_%-]+)$")
-	if refused then return false, REASON.REFUSED, refused end
+	if refused then
+		local family = refused:match("^([%l_]+)")
+		if family:sub(1, 9) == "launcher_" then
+			-- The launcher and this port ship together: a token outside the table is a contract break, not a
+			-- refusal to soften into « the engine failed its checks ».
+			local reason = M.LAUNCHER_REFUSAL[family]
+			if not reason then return false, REASON.UNANSWERED, "unknown launcher refusal " .. refused, refused end
+			return false, reason, refused, refused
+		end
+		return false, REASON.REFUSED, refused, refused
+	end
 	local status, step, trail = line:match("^" .. request .. "failed|(%-?[%w]+)|([%l_]+)|([%w%._@:%+,%-]+)$")
 	if not status then status, step = line:match("^" .. request .. "failed|(%-?[%w]+)|([%l_]+)$") end
 	if not status then status = line:match("^" .. request .. "failed|(%-?[%w]+)$") end
@@ -250,15 +310,49 @@ end
 ---   exec(executable, args, timeout, fn(code|nil, stdout, stderr), environment) runs one command;
 ---   exists(path) -> boolean;
 ---   fetch_driver(fn(ok, reason|nil, detail|nil)) downloads and verifies pqrs' pinned package into
----     Ergopti's folder (vhid_update.lua fetch), which the role installs when no driver is.
---- @param ports table launcher, exec, exists, fetch_driver.
+---     Ergopti's folder (vhid_update.lua fetch), which the role installs when no driver is;
+---   diagnose_launcher(token) collects and logs the launcher's identity facts after it refused
+---     (keyboard/adapters/runtime/launcher_identity_diagnostic.lua);
+---   progress (optional) a reporter of keyboard/engine/runtime/install_progress.lua.
+--- @param ports table launcher, exec, exists, fetch_driver, diagnose_launcher, progress.
 --- @return table installer { install, repair }.
 function M.new(ports)
 	assert(type(ports) == "table", "Missing owned runtime install ports")
-	for _, name in ipairs({ "launcher", "exec", "exists", "fetch_driver" }) do
+	for _, name in ipairs({ "launcher", "exec", "exists", "fetch_driver", "diagnose_launcher" }) do
 		assert(type(ports[name]) == "function", "Missing owned runtime install port: " .. name)
 	end
+	require("keyboard.engine.runtime.install_progress").check_reporter(ports.progress, "owned runtime install")
+	local progress = ports.progress
+	local Notes = require("keyboard.engine.runtime.install_progress").NOTES
 	local installer = {}
+
+	--- Notes one action inside the current step, when the reporter takes notes.
+	--- @param name string One of install_progress.NOTES.
+	--- @param outcome string running, done or failed.
+	local function note(name, outcome)
+		if progress and progress.note then progress.note(name, outcome) end
+	end
+
+	--- Notes what the administrator shell did, from its answer: the line that
+	--- stays running is the action a failure stopped at (field report 2026-12-18).
+	--- @param installed boolean The helper's full success.
+	--- @param reason string|nil Stable reason when not installed.
+	--- @param code any The role's exit status.
+	local function note_answer(installed, reason, code)
+		if reason == REASON.CANCELLED or reason == REASON.LAUNCHER or reason == REASON.UNANSWERED then return end
+		-- A refusal before the prompt asked for no password: field report 2026-12-20 showed the password done and
+		-- the old runtime retired for a launcher the role had refused first.
+		if code == ROLE_REFUSED then return end
+		note(Notes.ADMIN_PASSWORD, "done")
+		if reason == REASON.BUSY then return end
+		note(Notes.OLD_RUNTIME_RETIRED, "done")
+		if installed or reason == REASON.CLEANUP_PENDING then
+			note(Notes.FILES_COPIED, "done")
+			note(Notes.SERVICES_STARTED, installed and "done" or "running")
+			return
+		end
+		note(Notes.FILES_COPIED, "running")
+	end
 	local waiters
 	local repair_waiters
 
@@ -270,13 +364,20 @@ function M.new(ports)
 			Logger.success(LOG, "Owned runtime installed and the driver activation requested.")
 		elseif reason == REASON.CANCELLED then
 			Logger.info(LOG, "Owned runtime install cancelled at the administrator prompt.")
+			if progress then progress.cancelled() end
 		else
 			Logger.error(LOG, "Owned runtime install refused (%s): %s", tostring(reason), tostring(detail))
+			-- The maintainer runs no Terminal diagnostics: the app collects the launcher's facts itself.
+			if LAUNCHER_REASONS[reason] then ports.diagnose_launcher(detail) end
+			if progress then progress.failed(reason, detail) end
 		end
 		for _, waiter in ipairs(pending or {}) do
 			local called, failure = pcall(waiter, ok, reason, detail, cause)
 			if not called then Logger.error(LOG, "Owned runtime install callback failed: %s.", tostring(failure)) end
 		end
+		-- Ended after the waiters: one that admits the runtime in place continues the session instead
+		-- (install_progress.hand_over), so its admission shows in the same step log.
+		if ok and progress then progress.done() end
 	end
 
 	--- Asks pqrs' manager to activate the driver the package staged.
@@ -284,6 +385,7 @@ function M.new(ports)
 		if ports.exists(Update.MANAGER) ~= true then
 			return settle(false, REASON.ACTIVATE, "pqrs' VirtualHIDDevice manager is not installed")
 		end
+		if progress then progress.step("activate") end
 		ports.exec(Update.MANAGER, { "activate" }, M.ACTIVATE_TIMEOUT_SEC, function(code, _, stderr)
 			if code ~= 0 then
 				return settle(false, REASON.ACTIVATE, "the manager answered status " .. tostring(code)
@@ -312,14 +414,19 @@ function M.new(ports)
 		if not executable then return settle(false, REASON.LAUNCHER, detail) end
 		Logger.start(LOG, "Installing Ergopti's own Karabiner runtime on the user's request…")
 		local function run_role()
+			-- One step: the role asks for the administrator password, then its helper installs.
+			if progress then progress.step("install") end
+			note(Notes.ADMIN_PASSWORD, "running")
 			ports.exec(executable, { M.FLAG }, M.INSTALL_TIMEOUT_SEC, function(code, stdout)
 				local installed, reason, why, cause = M.parse(code, stdout)
+				note_answer(installed, reason, code)
 				if not installed then return settle(false, reason, why, cause) end
 				activate()
 			end, environment)
 		end
 		if ports.exists(M.DAEMON) == true then return run_role() end
 		-- No pqrs driver yet: the role installs the pinned package in the same administrator prompt.
+		if progress then progress.step("download") end
 		ports.fetch_driver(function(fetched, reason, why)
 			if fetched ~= true then
 				return settle(false, REASON.DRIVER, tostring(reason) .. ": " .. tostring(why))

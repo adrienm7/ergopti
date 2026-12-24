@@ -5,10 +5,14 @@
 ; DESCRIPTION:
 ; Opens either debug view with the shared minimum geometry. Already-large
 ; windows keep their placement, and growing one dimension never shrinks another.
+; The window is titled with the application's name: AutoHotkey titles it with
+; the script path and its own name, a program the user never installed
+; (maintainer request of 2026-12-21; macOS hides its engine's console title).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\..\..\_generated\identifiers.ahk
 #Include ../adapters/console_window.ahk
 
 ; Reads the shared native-window geometry; missing or invalid data is an error.
@@ -36,6 +40,8 @@ ConsoleWindow_Open(Kind, Native := ConsoleWindowNative) {
 		Ratios := ConsoleWindow_ReadRatios()
 		if Native.Open(Kind) != true
 			throw Error("Console opening was refused.")
+		if Native.Title(A_ScriptHwnd, Identifiers.App.DISPLAY_NAME) != true
+			throw Error("Console titling was refused.")
 		Current := Native.Frame(A_ScriptHwnd)
 		Bounds := Native.Screen()
 		Width := Max(Current.w, Round(Bounds.w * Ratios["width_ratio"]))

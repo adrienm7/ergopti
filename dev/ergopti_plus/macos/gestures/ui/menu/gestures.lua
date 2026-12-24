@@ -20,8 +20,10 @@ local Manifest = require("menu.engine.manifest_reader")
 local MenuUtils = require("menu.ui.builder.utils")
 local dialog        = require("core.ui.engine.dialog_util")
 local i18n          = require("core.i18n.engine.i18n")
+local WindowTitles  = require("core.ui.engine.window_titles")
 local LabelValue = require("core.i18n.engine.label_value")
 local ManifestMenu  = require("menu.engine.manifest_menu")
+local SettingEditors = require("keyboard.engine.setting_editors")
 local ActionPicker  = require("shortcuts.ui.action_picker")
 local shortcut_utils = require("shortcuts.ui.menu.utils")
 local Logger         = require("core.logger.engine.logger")
@@ -430,13 +432,14 @@ function M.build(ctx)
 			and i18n.get("menu.gestures.mode_incremental")
 			or  i18n.get("menu.gestures.mode_single")
 
+		local function pick() open_action_chooser(slot, names(), current) end
+		SettingEditors.offer({ family = "gesture", slot = slot }, pick)
 		local slot_commands = {
 			[require("settings.engine.keys").COMMAND.GESTURE_SLOT_CHANGE_ACTION] = function()
 				-- A refused schedule is reported; an accepted one only opens the
 				-- picker later, so it is not a publication receipt.
 				if DeferredWork.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"),
-					function() open_action_chooser(slot, names(), current) end,
-					"menu_gestures.action_chooser") ~= true then return false end
+					pick, "menu_gestures.action_chooser") ~= true then return false end
 			end,
 		}
 		local slot_getters = {
@@ -520,12 +523,21 @@ function M.build(ctx)
 
 	--- Shows the recommended-defaults rule and the macOS reason behind the
 	--- menu's « Infos… » row: several sentences do not fit a menu row.
+	--- The text tells to turn macOS gestures off in Trackpad settings, so the
+	--- alert offers the system gesture settings row's own command
+	--- beside OK, the default. Windows offers its auto-configure and tutorial
+	--- rows there instead; macOS has neither, since it reads the trackpad itself.
 	--- @return boolean shown
 	local function cmd_recommended_info()
-		dialog.block_alert(i18n.get("menu.gestures.notify_title"),
+		local settings = i18n.get("menu.gestures.system_settings")
+		local clicked = dialog.block_alert(WindowTitles.compose(i18n.get("menu.gestures.info_title_macos")),
 			i18n.get("menu.gestures.recommended_note") .. "\n\n"
-				.. i18n.get("menu.gestures.recommended_reason_macos"),
-			i18n.get("button.ok"), nil, "informational")
+				.. i18n.get("menu.gestures.recommended_reason_macos") .. "\n\n"
+				.. i18n.get("menu.gestures.recommended_reason_macos_two_fingers"),
+			i18n.get("button.ok"), settings, "informational")
+		if clicked == settings and gestures.open_system_gestures() ~= true then
+			Logger.error(LOG, "Trackpad settings could not open from the gesture info dialog.")
+		end
 		return true
 	end
 

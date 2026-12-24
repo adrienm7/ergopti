@@ -4,57 +4,57 @@
 	"assemblies": [
 		{
 			"source": "ergopti_native_proxy_ex.cs",
-			"output": "static/ergopti_plus/windows/vendor/ergopti_native_proxy_ex.dll",
-			"script": "static/ergopti_plus/windows/vendor/ergopti_native_proxy_ex.ps1",
+			"output": "apps/ergoptia/src/windows/vendor/ergopti_native_proxy_ex.dll",
+			"script": "apps/ergoptia/src/windows/vendor/ergopti_native_proxy_ex.ps1",
 			"type": "ErgoptiNativeProxyEx",
 			"references": ["System.dll", "System.Core.dll"]
 		},
 		{
 			"source": "ergopti_network_pac.cs",
-			"output": "static/ergopti_plus/windows/vendor/ergopti_network_pac.dll",
-			"script": "static/ergopti_plus/windows/vendor/ergopti_network_pac.ps1",
+			"output": "apps/ergoptia/src/windows/vendor/ergopti_network_pac.dll",
+			"script": "apps/ergoptia/src/windows/vendor/ergopti_network_pac.ps1",
 			"type": "ErgoptiNetworkPac",
 			"references": ["System.dll", "System.Core.dll"]
 		},
 		{
 			"source": "ergopti_updater_clock.cs",
-			"output": "static/ergopti_plus/windows/vendor/ergopti_updater_clock.dll",
-			"script": "static/ergopti_plus/windows/vendor/ergopti_updater_download.ps1",
+			"output": "apps/ergoptia/src/windows/vendor/ergopti_updater_clock.dll",
+			"script": "apps/ergoptia/src/windows/vendor/ergopti_updater_download.ps1",
 			"type": "ErgoptiUpdaterMonotonicClock",
 			"references": ["System.dll", "System.Core.dll"]
 		},
 		{
 			"source": "ergopti_windows_proxy_config.cs",
-			"output": "static/ergopti_plus/windows/vendor/ergopti_windows_proxy_config.dll",
-			"script": "static/ergopti_plus/windows/vendor/ergopti_windows_proxy_config.ps1",
+			"output": "apps/ergoptia/src/windows/vendor/ergopti_windows_proxy_config.dll",
+			"script": "apps/ergoptia/src/windows/vendor/ergopti_windows_proxy_config.ps1",
 			"type": "ErgoptiWindowsProxyConfig",
 			"references": ["System.dll", "System.Core.dll"]
 		},
 		{
 			"source": "ergopti_winhttp_transport.cs",
-			"output": "static/ergopti_plus/windows/vendor/ergopti_winhttp_transport.dll",
-			"script": "static/ergopti_plus/windows/vendor/ergopti_winhttp_transport.ps1",
+			"output": "apps/ergoptia/src/windows/vendor/ergopti_winhttp_transport.dll",
+			"script": "apps/ergoptia/src/windows/vendor/ergopti_winhttp_transport.ps1",
 			"type": "ErgoptiWinHttpTransport",
 			"references": ["System.dll", "System.Core.dll"]
 		},
 		{
 			"source": "ergopti_relay_hop.cs",
-			"output": "static/ergopti_plus/windows/vendor/ergopti_relay_hop.dll",
-			"script": "static/ergopti_plus/windows/vendor/ergopti_network_routes.ps1",
+			"output": "apps/ergoptia/src/windows/vendor/ergopti_relay_hop.dll",
+			"script": "apps/ergoptia/src/windows/vendor/ergopti_network_routes.ps1",
 			"type": "ErgoptiRelayHop",
 			"references": ["System.dll", "System.Core.dll"]
 		},
 		{
 			"source": "ergopti_diagnostics_file_identity.cs",
-			"output": "static/ergopti_plus/windows/vendor/ergopti_diagnostics_file_identity.dll",
-			"script": "static/ergopti_plus/windows/vendor/ergopti_diagnostics.ps1",
+			"output": "apps/ergoptia/src/windows/vendor/ergopti_diagnostics_file_identity.dll",
+			"script": "apps/ergoptia/src/windows/vendor/ergopti_diagnostics.ps1",
 			"type": "ErgoptiDiagnosticPrivate.FileIdentityV1",
 			"references": ["System.dll", "System.Core.dll"]
 		},
 		{
 			"source": "ergopti_diagnostics_uia_proxy.cs",
-			"output": "static/ergopti_plus/windows/vendor/ergopti_diagnostics_uia_proxy.dll",
-			"script": "static/ergopti_plus/windows/vendor/ergopti_diagnostics.ps1",
+			"output": "apps/ergoptia/src/windows/vendor/ergopti_diagnostics_uia_proxy.dll",
+			"script": "apps/ergoptia/src/windows/vendor/ergopti_diagnostics.ps1",
 			"type": "ErgoptiDiagnosticUiaProxy",
 			"references": [
 				"System.dll",
@@ -65,15 +65,15 @@
 		},
 		{
 			"source": "ergopti_ollama_runtime_observation.cs",
-			"output": "static/ergopti_plus/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
-			"script": "static/ergopti_plus/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
+			"output": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
+			"script": "apps/ergoptia/src/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
 			"type": "Ergopti.Ollama.RuntimeObservation",
 			"references": ["System.dll", "System.Core.dll"]
 		},
 		{
 			"source": "ergopti_ollama_managed_native.cs",
-			"output": "static/ergopti_plus/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
-			"script": "static/ergopti_plus/windows/ai/engine/ollama/ollama_managed_files.ps1",
+			"output": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
+			"script": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_files.ps1",
 			"type": "Ergopti.Ollama.ManagedNative",
 			"references": ["System.dll", "System.Core.dll"]
 		}

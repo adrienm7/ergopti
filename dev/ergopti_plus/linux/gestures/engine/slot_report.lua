@@ -12,6 +12,11 @@
 ---    the hardware must never take a working gesture away.
 --- 2. The two-finger slots are named apart, because every Linux desktop reads
 ---    the same ungrabbed touches as scrolling or a secondary click.
+--- 3. Those slots are held, never fired (maintainer, 2026-12-19, as on macOS):
+---    two-finger scrolling is every desktop's default, and no portable read
+---    tells, while the menu is built, whether the desktop turned it or tap to
+---    click off, so an unverified slot is held, the macOS rule for an
+---    unverified read. The binding stays stored.
 --- ==============================================================================
 
 local M = {}
@@ -37,6 +42,14 @@ end
 function M.slot_is_two_finger(slot)
 	slot = tostring(slot)
 	return slot:match("^swipe_2_") ~= nil or slot == "tap_2"
+end
+
+--- Whether the desktop owns a slot's touches, so the menu greys it and the
+--- dispatcher holds it back however it is bound (FEATURES 3).
+--- @param slot string
+--- @return boolean
+function M.slot_held_by_desktop(slot)
+	return M.slot_is_two_finger(slot)
 end
 
 --- Names the slots this hardware cannot reach and the bound slots that compete

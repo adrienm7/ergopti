@@ -3,7 +3,7 @@
 This folder is the catalogue of keyboard layouts ErgoptiPlus can install or
 emulate. The drivers download `index.json` and the chosen `.keylayout` straight
 from this folder of the repository (the URL template, branch and folder are
-declared once in `static/ergopti_plus/_shared/layouts/data/defaults.json`).
+declared once in `apps/ergoptia/src/_shared/layouts/data/defaults.json`).
 
 ## Contents
 
@@ -12,11 +12,15 @@ declared once in `static/ergopti_plus/_shared/layouts/data/defaults.json`).
 <id>/meta.toml        name, family, version, author, licence, homepage, languages,
                       variants, source_url, platforms, keycode_convention
 <id>/LICENSE          the licence text, required when it is not MIT
+<id>/sources/*.toml   the layout written in the Ergopti source format, when it
+                      has one; tools/test/test-layout-sources.cjs proves it
+                      builds the same .keylayout
 index.json            generated catalogue: id, checksum, size, licence, ...
 ```
 
-One layout is one `.keylayout`, and that file is its only source. Nothing
-derived from it is stored here:
+One layout is one `.keylayout`, and that file is what every driver reads; a
+`sources/` file is the editable form it was built from. Nothing derived from
+the `.keylayout` is stored here:
 
 - macOS installs the `.keylayout` as it is, in `~/Library/Keyboard Layouts`,
   and adds it to the enabled input sources
@@ -35,9 +39,9 @@ derived from it is stored here:
   file here changes what Windows types too;
 - Linux converts the `.keylayout` to XKB symbols and an XCompose file on the
   device (`linux/layouts/engine/registry/registry.lua`), with the converter of
-  `static/ergopti/linux/xkb_generation` that the Linux package ships, and
+  `packages/layout/generator/src/linux/xkb_generation` that the Linux package ships, and
   installs them in the user XKB tree without sudo
-  (`static/ergopti/linux/xkb_installation/user_layout_installer.py`); it needs
+  (`apps/ergoptia/src/linux/layouts/adapters/xkb_installation/user_layout_installer.py`); it needs
   python3 (3.8 or newer), like every Linux layout installer of this project.
   The package ships this folder, so its layouts install offline.
 

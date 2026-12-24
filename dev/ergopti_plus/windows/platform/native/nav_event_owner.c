@@ -1,4 +1,4 @@
-// static/ergopti_plus/windows/platform/native/nav_event_owner.c
+// apps/ergoptia/src/windows/platform/native/nav_event_owner.c
 /**
  * @file nav_event_owner.c
  * @brief Native atomic owner for Windows LLM navigation keyboard events.

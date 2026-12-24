@@ -1,4 +1,4 @@
--- static/ergopti_plus/macos/tests/unit/menu/ui/configuration/test_config_unused_source_shapes.lua
+-- apps/ergoptia/src/macos/tests/unit/menu/ui/configuration/test_config_unused_source_shapes.lua
 
 --- Source-bound receipt forwarding keeps historical two-argument readers valid.
 local helpers = require("tests.helpers")

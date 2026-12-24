@@ -1,0 +1,11 @@
+# _shared/tests/corpus/config_migrations/shipped_game_chat_vision_rebuilt_on_macos/expected.toml
+
+[_meta]
+schema_version = 31
+
+[layout]
+game_chat_vision_interval_ms = 500
+game_chat_vision = { "com.mojang.minecraft" = { height = 0.05, image = "com.mojang.minecraft.png", width = 0.4, x = 0.05, y = 0.9 } }
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

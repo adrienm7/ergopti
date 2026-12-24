@@ -21,18 +21,7 @@
 
 #Requires AutoHotkey v2.0
 
-_THCA_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
-_THCA_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
 
 
 
@@ -45,8 +34,6 @@ _THCA_StripLineComments(Src) {
 ; ===============================================================
 
 _THCA_AbortBeforeZero() {
-	Src := _THCA_StripLineComments(_THCA_ReadSource("http_client.ahk"))
-	Assert(Src != "", "core/network/adapters/http_client.ahk must be readable")
 
 	Body := _DriverFuncBody("HTTPCancel")
 	Assert(Body != "", "HTTPCancel must be defined in core/network/adapters/http_client.ahk")

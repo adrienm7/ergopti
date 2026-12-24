@@ -61,7 +61,6 @@ _MDCUG_PruneHelperExists() {
 Test("menu_dispatcher: MenuDispatcher_PruneMenu prune helper exists (menu-dispatch-callbacks-unbounded-growth)", _MDCUG_PruneHelperExists)
 
 _MDCUG_PruneDeletesMapEntries() {
-	Src := _MDCUG_ReadSource("dispatcher.ahk")
 	Seg := _DriverFuncBody("MenuDispatcher_PruneMenu")
 	Assert(Seg != "", "MenuDispatcher_PruneMenu(MenuObj) declaration must exist in menu_dispatcher.ahk")
 	Assert(InStr(Seg, "_MenuDispatchCallbacks.Delete(") > 0,
@@ -84,7 +83,6 @@ Test("menu_dispatcher: PruneMenu deletes dead entries from both dispatch Maps (m
 ; ==========================================
 
 _MDCUG_BuildCallsPrune() {
-	Src := _MDCUG_ReadSource("menu_main.ahk")
 	Seg := _DriverFuncBody("LLM_Menu_Build")
 	Assert(Seg != "", "LLM_Menu_Build() declaration must exist in menu_main.ahk")
 	Assert(InStr(Seg, "MenuDispatcher_PruneMenu(_LLM_Menu_Handle)") > 0,

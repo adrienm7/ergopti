@@ -1,0 +1,1 @@
+var REMAP_IMPORT=(function(parts){"use strict";return Object.freeze({KIND:parts.KIND,REASON:parts.REASON,registerFormat:parts.registerFormat,catalogue:parts.catalogue,parseSexp:parts.parseSexp,detect:parts.detect,reports:parts.reports,parse:parts.parse,judge:parts.judge,fragment:parts.fragment,get formats(){return parts.formats.slice()}})})(REMAP_IMPORT_PARTS);

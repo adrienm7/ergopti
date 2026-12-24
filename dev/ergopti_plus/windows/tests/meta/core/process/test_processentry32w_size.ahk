@@ -12,13 +12,8 @@
 
 #Requires AutoHotkey v2.0
 
-_PE32_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
 _PE32_SourceScanCheck() {
-	Src := _PE32_ReadSource("av_state.ahk")
-	Assert(Src != "", "Source file keystats_av_state.ahk must exist")
 
 	Body := _DriverFuncBody("_KL_AV_FindCaptureExeSnapshot")
 	Assert(Body != "", "_KL_AV_FindCaptureExeSnapshot must exist in keystats_av_state.ahk")

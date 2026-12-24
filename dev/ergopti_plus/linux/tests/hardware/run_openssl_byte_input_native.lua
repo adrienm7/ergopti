@@ -1,4 +1,4 @@
---- static/ergopti_plus/linux/tests/hardware/run_openssl_byte_input_native.lua
+--- apps/ergoptia/src/linux/tests/hardware/run_openssl_byte_input_native.lua
 --- ==============================================================================
 --- MODULE: Actual Native OpenSSL Byte Input Witnesses
 --- DESCRIPTION:

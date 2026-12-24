@@ -9,7 +9,7 @@ cleanup() {
 	rm -rf "$dir"
 }
 trap cleanup EXIT
-folder="$dir/ergopti/control"
+folder="$dir/ergoptia/control"
 mkdir -p "$folder"
 cat > "$dir/daemon.sh" <<'EOF'
 #!/bin/sh

@@ -203,7 +203,7 @@ _LHDP_NativeSchedule(Calls, Callback, Delay) {
 
 _LHDP_WaitForDelivery(Calls, Count) {
 	Started := A_TickCount
-	while Calls.Deliveries < Count && A_TickCount - Started < 2000
+	while Calls.Deliveries < Count && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(1)
 	AssertEqual(Count, Calls.Deliveries, "the actual queued timer must deliver its callback within the fixture deadline")
 }

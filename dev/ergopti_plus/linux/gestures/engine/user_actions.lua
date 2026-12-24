@@ -13,9 +13,10 @@
 --- 1. Never blocks the daemon's event loop: a hidden command is a libuv child
 ---    (ShellRunner.run_async), bounded by run_command_timeout_ms and by
 ---    user_action_output_bytes, both notified when they stop it.
---- 2. The command is run by /bin/sh -l -c: a login shell's environment
----    (/etc/profile and ~/.profile), not the daemon's own environment. A PATH
----    set only in ~/.bashrc or ~/.zshrc is not read; the README says so.
+--- 2. The command is run by /bin/sh -c, never a login or interactive shell:
+---    a profile would load the user's aliases and PATH, which must never
+---    change what the driver runs (maintainer decision of 2026-12-20). The
+---    README tells users to name programs by their absolute paths.
 --- 3. The terminal is the session's own: $TERMINAL when it names a known
 ---    terminal, else the first of TERMINALS on PATH (x-terminal-emulator, the
 ---    Debian alternative, first). It is detached and not bounded: the window
@@ -34,6 +35,7 @@ local ShellRunner = require("core.process.adapters.shell_runner")
 local FileSystem = require("core.fs.adapters.file_system")
 local Unicode = require("core.lifecycle.engine.compat.utf8")
 local Parameter = require("shortcuts.engine.actions.user_action_parameter")
+local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "gestures.engine.user_actions"
 
@@ -63,7 +65,7 @@ M.OPENERS = {
 	{ binary = "gio", args = { "open" } },
 }
 
--- The program a terminal window runs: a login /bin/sh runs the command, then
+-- The program a terminal window runs: a plain /bin/sh runs the command, then
 -- the user's own shell keeps the window open on its result. The command is
 -- the positional argument $1, never part of this source.
 M.TERMINAL_SCRIPT = '/bin/sh -c "$1"; exec "${SHELL:-/bin/sh}"'
@@ -164,11 +166,12 @@ end
 -- ================================
 -- ================================
 
---- The argument vector of a hidden command: a login /bin/sh running it.
+--- The argument vector of a hidden command: a plain /bin/sh running it. Never a
+--- login shell, which would read the user's profile and its aliases.
 --- @param command string
 --- @return table args
 function M.shell_args(command)
-	return { "-l", "-c", command }
+	return { "-c", command }
 end
 
 --- The terminal a command window opens in: $TERMINAL when it names a known
@@ -196,7 +199,7 @@ end
 function M.terminal_argv(terminal, command)
 	local argv = { terminal.binary }
 	for _, value in ipairs(terminal.exec) do argv[#argv + 1] = value end
-	for _, value in ipairs({ M.SHELL_BIN, "-l", "-c", M.TERMINAL_SCRIPT, "ergopti", command }) do
+	for _, value in ipairs({ M.SHELL_BIN, "-c", M.TERMINAL_SCRIPT, "ergopti", command }) do
 		argv[#argv + 1] = value
 	end
 	return argv
@@ -209,7 +212,7 @@ end
 function M.detached_command(argv)
 	local quoted = {}
 	for index, value in ipairs(argv) do quoted[index] = ShellRunner.quote(value) end
-	return "setsid " .. table.concat(quoted, " ") .. " </dev/null >/dev/null 2>&1 &"
+	return SystemCommands.path("setsid") .. " " .. table.concat(quoted, " ") .. " </dev/null >/dev/null 2>&1 &"
 end
 
 --- Starts a detached program without waiting for it: the shell returns as soon
@@ -233,7 +236,7 @@ local function finish_hidden(answer, fields, max_typed, publication)
 	if answer.overflow then return Parameter.report_output_overflow(Logger, LOG, M.notify, M.MAX_OUTPUT_BYTES) end
 	if answer.ok ~= true then
 		Logger.error(LOG, "The command of a run_command binding failed (%s).", tostring(answer.code or answer.error))
-		return Parameter.notify_command_failed(M.notify, tostring(answer.code or answer.error), answer.stderr)
+		return Parameter.notify_command_failed(M.notify, answer.code, answer.stderr)
 	end
 	Logger.info(LOG, "The command of a run_command binding exited with code 0.")
 	M.deliver_output(answer.stdout, fields.output, max_typed, publication)
@@ -289,7 +292,7 @@ function M.run_command(fields, max_typed)
 			pcall(cleanup.on_settled, function() _handles[token] = nil; publish_settled() end)
 		end
 		Logger.error(LOG, "The command of a run_command binding could not start: %s.", tostring(refusal))
-		M.notify("user_actions.command_failed", tostring(refusal))
+		M.notify("user_actions.command_not_started")
 		return false
 	end
 	-- A child that settled during admission has already reported itself

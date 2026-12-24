@@ -195,8 +195,6 @@ _HPT_FloorComesFromTheRegistry() {
 		_TimingsCache := Saved
 		_HOTPATH_SLOW_MS := SavedSlow
 	}
-	Boot := _DriverFuncBody("HotPath_LoadTimings")
-	Assert(Boot != "", "HotPath_LoadTimings must exist")
 	Src := _DriverSourceNoComments()
 	LoadAt := InStr(Src, "`nTimingsLoadShared()`n")
 	Assert(LoadAt > 0, "boot must load the registry")

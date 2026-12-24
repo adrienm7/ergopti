@@ -58,14 +58,15 @@ helpers.describe("document fixture: transactional construction", function()
 	end)
 
 	helpers.it("leaves the real timings registry usable after a failure", function()
+		local lgi_before = package.loaded.lgi
 		pcall(DocumentFixture.new, "", { bridge_name = "fixture" }, nil)
 		local Timings = require("core.timing.engine.timings")
 		local read_ok, timeout_ms = pcall(Timings.ms, "ui", "document_initialization_ack_timeout_ms")
 		helpers.assert_true(read_ok and type(timeout_ms) == "number" and timeout_ms > 0,
 			"the real registry still answers: " .. tostring(timeout_ms))
-		helpers.assert_true(package.loaded.lgi == nil or package.loaded.lgi.WebKit2 == nil
-			or package.loaded.lgi.WebKit2.WebView == nil
-			or debug.getinfo(package.loaded.lgi.WebKit2.WebView, "S").source:find("document_fixture", 1, true) == nil,
+		-- Compared by identity: the real library loads a namespace on first access,
+		-- which raises where that namespace is not installed.
+		helpers.assert_true(rawequal(package.loaded.lgi, lgi_before),
 			"the fixture's lgi double is not left installed")
 	end)
 end)

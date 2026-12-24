@@ -76,6 +76,7 @@ local function host_for(view)
 		push = function(function_name, payload) push(view, function_name, payload) end,
 		translate = function(key) return i18n.get(key) end,
 		action_ids = action_ids,
+		menu_items = function() return require("gestures.engine.actions").menu_item_rows() end,
 		save_path = function(default_name) return Panel.save_file(i18n.get("workflows.editor.export"), default_name) end,
 		open_path = function(kind)
 			return Panel.choose_file(i18n.get(kind == "png" and "workflows.editor.add_image" or "workflows.editor.import"),
@@ -92,11 +93,16 @@ local function host_for(view)
 end
 
 --- Opens the window, or focuses the open one (the Shortcuts menu row).
+--- @param opts table|nil { on_created = function(id) }: the action picker's
+---   « New workflow… », called once with the id of the workflow the next save
+---   adds, to bind it where it was asked for.
 --- @return boolean opened
-function M.open()
+function M.open(opts)
 	local ui_builder = require("core.ui.ui.builder")
+	local on_created = type(opts) == "table" and opts.on_created or nil
 	if _webview then
 		ui_builder.force_focus(_webview, false, { is_current = function() return _webview ~= nil end })
+		if on_created and _host then _host.watch_creation(on_created) end
 		return true
 	end
 	local Channel = require("core.ui.adapters.webview_channel")
@@ -141,6 +147,7 @@ function M.open()
 		close()
 		return false
 	end
+	if on_created then _host.watch_creation(on_created) end
 	Logger.info(LOG, "Workflow editor opened.")
 	return true
 end

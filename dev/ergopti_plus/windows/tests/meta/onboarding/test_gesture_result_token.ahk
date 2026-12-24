@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/meta/onboarding/test_gesture_result_token.ahk
+﻿; apps/ergoptia/src/windows/tests/meta/onboarding/test_gesture_result_token.ahk
 
 ; ==============================================================================
 ; MODULE: Onboarding Gesture Result-Token Meta Test

@@ -17,8 +17,9 @@ local MARKER = "ERGOPTI_SESSION_LOCK_FD"
 local LOCK_FD = 9
 local F_GETFD, F_SETFD, FD_CLOEXEC = 1, 2, 1
 
--- Same file as install/launch.sh: $XDG_RUNTIME_DIR (else $HOME/.cache)/ergopti.
-local LOCK_FOLDER, LOCK_NAME = "ergopti", "ergopti.lock"
+-- Same file as install/launch.sh: $XDG_RUNTIME_DIR (else $HOME/.cache)/<app folder>,
+-- the application's XDG folder name of the generated app_dirs table.
+local LOCK_FOLDER, LOCK_NAME = require("core.fs.engine.app_dirs").linux.folder_name, "ergopti.lock"
 local FALLBACK_ROOT = "/.cache"
 local FOLDER_MODE, FILE_MODE = 448, 384 -- 0700, 0600
 local O_RDWR, O_CREAT, O_CLOEXEC = 2, 64, 524288

@@ -1,4 +1,4 @@
-﻿; static/ergopti_plus/windows/tests/unit/shortcuts/engine/test_clipboard_history_paste.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/shortcuts/engine/test_clipboard_history_paste.ahk
 
 ; ==============================================================================
 ; MODULE: Clipboard-history LCtrl ownership regression

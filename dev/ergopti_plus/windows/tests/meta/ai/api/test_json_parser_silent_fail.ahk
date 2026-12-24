@@ -8,9 +8,6 @@
 
 #Requires AutoHotkey v2.0
 
-_TLJ_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
 _TLJ_Check() {
 	; Move-resilient: the Ollama JSON response parser used to live directly in

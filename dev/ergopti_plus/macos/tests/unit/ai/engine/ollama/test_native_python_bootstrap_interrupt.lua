@@ -10,6 +10,8 @@
 --- real bash, with only the download port replaced, and send the real signal to
 --- the real process group, in both allocation stages.
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 local function quote(value) return "'" .. value:gsub("'", "'\\''") .. "'" end
@@ -60,7 +62,7 @@ managed_bootstrap_download() {
 }
 if [ -n "${CALLER_TERM:-}" ]; then trap 'printf caller > "$FX/caller-term"; exit 143' TERM; fi
 trap 'printf "%s" "$BOOTSTRAP_STAGE" > "$FX/exit-stage"' EXIT
-native_bootstrap_python "$HOME/Library/Application Support/Ergopti/native-bootstrap"
+native_bootstrap_python "$HOME/Library/Application Support/]] .. APP_FOLDER .. [[/native-bootstrap"
 ]]
 
 local DRIVER = [[

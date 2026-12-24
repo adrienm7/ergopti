@@ -24,11 +24,11 @@ local SourceFile = require("tests.support.source_file")
 local CommandLines = require("tests.support.command_lines")
 
 local DRIVER_ROOT = helpers.driver_root()
--- Climb from macos/ root up to repo root (static/ergopti_plus/macos/ -> repo root)
-local REPO_ROOT = DRIVER_ROOT:gsub("[/\\]static[/\\]ergopti_plus[/\\]macos[/\\]?$", "")
+-- Climb from macos/ root up to repo root (apps/ergoptia/src/macos/ -> repo root)
+local REPO_ROOT = require("core.text.engine.repo_root").above(DRIVER_ROOT, "ergoptia.macos")
 -- Single source of truth for the shared tree in this meta test; the ports/
 -- domain dirs below derive from it so a future rename of the _shared/ tree is one edit.
-local SHARED_DIR = REPO_ROOT .. "/static/ergopti_plus/_shared"
+local SHARED_DIR = REPO_ROOT .. "/apps/ergoptia/src/_shared"
 
 -- Additional suspend/pause coverage note for meta
 -- All adapters must be usable under pause; no OS calls when paused.
@@ -196,8 +196,8 @@ end)
 
 helpers.describe("meta: domain spec test coverage", function()
 	local domain_dir = SHARED_DIR .. "/core/text/data/domain"
-	local ahk_tests  = REPO_ROOT .. "/static/ergopti_plus/windows/tests"
-	local hs_tests   = REPO_ROOT .. "/static/ergopti_plus/macos/tests"
+	local ahk_tests  = REPO_ROOT .. "/apps/ergoptia/src/windows/tests"
+	local hs_tests   = REPO_ROOT .. "/apps/ergoptia/src/macos/tests"
 
 	local domain_specs  = list_files(domain_dir, "js")
 	local all_ahk_tests = list_files(ahk_tests,  "ahk")

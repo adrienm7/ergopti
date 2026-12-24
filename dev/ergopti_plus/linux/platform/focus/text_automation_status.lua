@@ -189,7 +189,7 @@ function M.tick(now_ms)
 end
 
 
---- Names a KWin that does not run the Ergopti focus script: the focused
+--- Names a KWin that does not run the application's focus script: the focused
 --- application then stays unknown, so the password-app list and the
 --- per-application rules cannot judge it (field report, Plasma 6.8 Wayland,
 --- 2026-11-25: the script was enabled but never loaded, in silence).

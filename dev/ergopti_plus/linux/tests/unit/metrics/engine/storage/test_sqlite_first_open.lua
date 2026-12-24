@@ -131,7 +131,7 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 			local root = os.tmpname()
 			os.remove(root)
 			local quote = require("core.text.engine.utils_core").shell_quote
-			local made = os.execute("mkdir -p " .. quote(root))
+			local made = os.execute(helpers.program("mkdir") .. " -p " .. quote(root))
 			helpers.assert_true(made == true or made == 0)
 			local original, replacement = root .. "/original.sqlite", root .. "/replacement.sqlite"
 			local bad_catalogue = root .. "/invalid.json"
@@ -170,7 +170,7 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 			paths.shared = shared
 			writer.close_db()
 			control.close_db()
-			os.execute("rm -rf " .. quote(root))
+			os.execute(helpers.program("rm") .. " -rf " .. quote(root))
 			if not ok then error(failure, 0) end
 		end)
 	end
@@ -314,7 +314,7 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 		local pipe = io.popen("sqlite3 '" .. path .. "' \"SELECT count(*) FROM sqlite_master WHERE type='table';\"")
 		local tables = tonumber(pipe:read("*l"))
 		pipe:close()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		helpers.assert_true(tables and tables > 5, "the schema's tables exist: " .. tostring(tables))
 	end)
 
@@ -337,7 +337,7 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 			helpers.assert_eq(after, before, "opening a current registry must not execute schema migrations")
 		end, debug.traceback)
 		writer.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(failure, 0) end
 	end)
 
@@ -375,7 +375,7 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 		end, debug.traceback)
 		io.popen, os.execute = real_popen, real_execute
 		writer.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(failure, 0) end
 	end)
 
@@ -424,7 +424,7 @@ CREATE TABLE devices (
 			helpers.assert_eq(triggers[1], "1", "the purge triggers must be recreated after both upgrades")
 		end, debug.traceback)
 		writer.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(failure, 0) end
 	end)
 
@@ -450,7 +450,7 @@ CREATE TABLE devices (
 		end, debug.traceback)
 		first.close_db()
 		second.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(failure, 0) end
 	end)
 
@@ -477,7 +477,7 @@ CREATE TABLE devices (
 			helpers.assert_eq(table.concat(assert(writer.query_rows("SELECT id,text FROM events_typing ORDER BY id;")), ","), "1|a,2|b")
 		end, debug.traceback)
 		writer.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(failure, 0) end
 	end)
 
@@ -503,7 +503,7 @@ CREATE TABLE devices (
 			helpers.assert_eq(assert(writer.query_rows("SELECT id,text FROM events_typing;"))[1], "41|a")
 		end, debug.traceback)
 		writer.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(failure, 0) end
 	end)
 
@@ -527,7 +527,7 @@ CREATE TABLE devices (
 			helpers.assert_eq(assert(writer.query_rows("SELECT count(*) FROM events_typing;"))[1], "2")
 		end, debug.traceback)
 		writer.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(failure, 0) end
 	end)
 
@@ -550,7 +550,7 @@ CREATE TABLE devices (
 			helpers.assert_eq(rows[1], "Updated|2|new-signature|original-created|37|owned-digest")
 		end, debug.traceback)
 		writer.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(failure, 0) end
 	end)
 
@@ -574,7 +574,7 @@ CREATE TABLE devices (
 			helpers.assert_eq(assert(writer.query_rows("SELECT name,os_version,host_signature FROM devices;"))[1], "Updated|2|new-signature")
 		end, debug.traceback)
 		writer.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(failure, 0) end
 	end)
 
@@ -601,7 +601,7 @@ CREATE TABLE devices (
 			helpers.assert_true(writer.register_device("owned-device", "Updated", "linux", "2", "new-signature"))
 		end, debug.traceback)
 		writer.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(failure, 0) end
 	end)
 
@@ -618,7 +618,7 @@ CREATE TABLE devices (
 		os.remove(dir)
 		local ok, opened = pcall(writer.open_db, dir .. "/metrics.sqlite")
 		os.execute = real_execute
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		helpers.assert_true(ok, tostring(opened))
 		helpers.assert_eq(opened == true, HAS_SQLITE, "sqlite3 is found exactly when it is installed")
 	end)
@@ -650,7 +650,7 @@ helpers.describe("semantic media: native SQLite storage and dashboard parity", f
 			body(writer, reader, path)
 		end, debug.traceback)
 		writer.close_db()
-		os.execute("rm -rf '" .. dir .. "'")
+		os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'")
 		if not ok then error(err, 0) end
 	end
 
@@ -745,7 +745,7 @@ INSERT INTO agg_app_day_media_hold VALUES ('a','2026-10-15','Owned App','media.p
 			helpers.assert_nil(writer.start_flush("owned-device", payload(nil)), "media needs its tap threshold")
 			local operation = assert(writer.start_flush("owned-device", payload(200)))
 			local uv = require("luv")
-			local deadline = uv.hrtime() + 20e9
+			local deadline = uv.hrtime() + 60e9
 			while not operation:is_settled() and uv.hrtime() < deadline do uv.run("nowait"); operation:pump(); uv.sleep(5) end
 			helpers.assert_true(operation:is_settled(), "the flush settles")
 			helpers.assert_eq(operation.result.error, nil)

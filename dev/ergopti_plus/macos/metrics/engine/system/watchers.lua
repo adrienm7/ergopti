@@ -30,6 +30,7 @@ local InitGuard = require("core.lifecycle.engine.init_guard")
 local Timings = require("core.timing.engine.timings")
 local TaskLifecycle = require("core.process.adapters.task_lifecycle")
 local TimerScheduler = require("core.events.timer_scheduler")
+local NetworkInfo = require("core.network.adapters.info")
 local LOG     = "keystats.watchers"
 
 -- GC root for live hs.task objects. A task not referenced from a GC root can be
@@ -44,8 +45,9 @@ local _active_tasks = {}
 -- keystatss stay in sync; mirrored from keystats/init.lua.
 -- Typing session idle threshold before a "micro-idle" event is logged (30 s)
 local MICRO_IDLE_TIMEOUT_MS      = Timings.ms("keystats", "micro_idle_timeout_ms")
--- Detach an unfinished typing run after two idle minutes, before session end.
-local AUTO_FLUSH_IDLE_MS         = Timings.ms("keystats", "auto_flush_idle_ms")
+-- An unfinished typing row is detached once idle for the shared row rule's cut,
+-- the silence after which Windows and Linux close it too.
+local RowFormat                  = require("metrics.engine.journal.row_format")
 -- Typing session idle threshold before the session is considered fully ended (5 min)
 local SESSION_TIMEOUT_MS         = Timings.ms("keystats", "session_timeout_ms")
 -- Minimum gap between system-load polls to avoid spawning top too often (5 min)
@@ -128,7 +130,6 @@ local function hardware_callback_allowed(generation)
 		and generation == _hardware_generation
 		and _state ~= nil
 		and _state.is_enabled == true
-		and _state.collection_suspended ~= true
 		and not _is_paused()
 end
 
@@ -169,13 +170,6 @@ end
 --- Polls mouse position and accumulates the physical travel distance.
 --- Called every second via the maintenance timer.
 local function poll_mouse_distance()
-	-- The user's metrics pause owns every sensor, not only typing. Forgetting the
-	-- last sample makes the first sample after resume a fresh seed, so travel made
-	-- while paused is never credited to the next admitted entry.
-	if _state.collection_suspended == true then
-		_state.last_mouse_pos = nil
-		return
-	end
 	local current_pos = hs.mouse.absolutePosition()
 	if _state.last_mouse_pos then
 		local dx   = current_pos.x - _state.last_mouse_pos.x
@@ -247,7 +241,7 @@ function M.check_idle()
 	if _state.session_last_active > 0 then
 		local idle_ms = now - _state.session_last_active
 		-- The typing run is stored before its session can end.
-		if (idle_ms > AUTO_FLUSH_IDLE_MS or idle_ms > SESSION_TIMEOUT_MS) and #_state.buffer_events > 0 then
+		if (RowFormat.is_idle(idle_ms) or idle_ms > SESSION_TIMEOUT_MS) and #_state.buffer_events > 0 then
 			LogManager.flush_buffer()
 		end
 		local transition = SessionMachine.tick(_state, append_session_log, SESSION_LIMITS, now)
@@ -629,12 +623,6 @@ function M.caffeinate_cb(event)
 		if _state.is_enabled ~= true or _hardware_watchers_enabled ~= true or _is_paused() then
 			return true
 		end
-		-- A passive interval must not straddle the user's metrics pause: the edge
-		-- that would close it later would credit time that was never collected.
-		if _state.collection_suspended == true then
-			_state.passive_started_at, _state.passive_kind = nil, nil
-			return true
-		end
 		local now = hs.timer.absoluteTime() / 1000000
 		local passive_now = TimerScheduler.hotstring_time() * 1000
 		if event == hs.caffeinate.watcher.systemWillSleep
@@ -739,11 +727,11 @@ function M.init_hardware_watchers()
 			if not start_object_watcher("Wi-Fi", function()
 				return hs.wifi.watcher.new(function()
 					run_hardware_callback("Wi-Fi", generation, function()
-						local ssid = hs.wifi.currentNetwork()
-						LogManager.log_system_event("wifi_change", {
-							ssid = ssid or "Disconnected",
-						})
-						Logger.debug(LOG, "Wi-Fi changed: %s.", ssid or "Disconnected")
+						-- A network's name says where the user is: only its hash is kept, as
+						-- on Windows, and the log says no more than that the network changed.
+						local ssid_hash = NetworkInfo.getSsidHash()
+						LogManager.log_system_event("wifi_change", { ssid_hash = ssid_hash })
+						Logger.debug(LOG, "Wi-Fi changed (network known: %s).", tostring(ssid_hash ~= nil))
 					end)
 				end)
 			end, function(candidate) _wifi_watcher = candidate end) then
@@ -854,7 +842,7 @@ function M.init_hardware_watchers()
 
 	_hardware_watchers_enabled = true
 	-- The whole privacy context (private window, secure field, system-auth
-	-- prompt, disabled app, metrics pause), as every other keystats sink.
+	-- prompt, disabled app), as every other keystats sink.
 	local function logging_refused() return not PrivacyContext.allows_logging(_state) end
 	if not TopologyWatcher.is_running() then
 		TopologyWatcher.start({

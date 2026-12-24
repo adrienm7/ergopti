@@ -15,6 +15,9 @@ ffi.cdef[[
 	int getrlimit(int resource, struct ergopti_capture_rlimit *limit);
 	int setrlimit(int resource, const struct ergopti_capture_rlimit *limit);
 ]]
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
+local SystemCommands = require("core.process.engine.system_commands")
 local Logger = require("core.logger.engine.shim")
 local CANARY = "ERGOPTI_SYNTHETIC_PRIVATE_CAPTURE_CANARY"
 local checks, failures = 0, 0
@@ -106,8 +109,13 @@ check("native receipt transmitter failure cannot certify complete stdout", funct
 	local descriptor = assert(uv.fs_open(path, "w", 448))
 	assert(uv.fs_write(descriptor, '#!/bin/sh\n/bin/cat "$@" || exit $?\nexit 17\n', 0))
 	assert(uv.fs_close(descriptor))
-	local previous_path = assert(os.getenv("PATH"))
-	assert(uv.os_setenv("PATH", directory .. ":" .. previous_path))
+	-- The frame runs each program by its trusted path and never consults PATH,
+	-- so the failing utility is what the resolver answers for this one name.
+	local trusted_resolve = SystemCommands.resolve
+	SystemCommands.resolve = function(name)
+		if name == "cat" then return path end
+		return trusted_resolve(name)
+	end
 	local ok, err = xpcall(function()
 		local accepted, output, reason = fresh_shell().exec_checked("printf '%s' " .. CANARY)
 		assert(not accepted, "failed native receipt transmitter certified success")
@@ -115,7 +123,7 @@ check("native receipt transmitter failure cannot certify complete stdout", funct
 		assert(type(reason) == "string" and reason ~= "", "transmitter failure lost its diagnostic")
 		assert(not reason:find(CANARY, 1, true), "transmitter failure exposed caller bytes")
 	end, debug.traceback)
-	assert(uv.os_setenv("PATH", previous_path))
+	SystemCommands.resolve = trusted_resolve
 	assert(uv.fs_unlink(path))
 	assert(uv.fs_rmdir(directory))
 	assert(ok, err)
