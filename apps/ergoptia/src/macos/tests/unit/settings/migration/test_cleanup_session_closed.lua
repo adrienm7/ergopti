@@ -6,4 +6,4 @@
 --- Runs the shared contract of a session its own adoption closes.
 --- ==============================================================================
 
-require("tests.lua.settings.cleanup_session_closed_contract").register(require("tests.helpers"))
+require("tests.lua.core_ui.cleanup_session_closed_contract").register(require("tests.helpers"))

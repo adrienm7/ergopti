@@ -1,4 +1,4 @@
---- tests/lua/settings/cleanup_session_closed_contract.lua
+--- tests/lua/core_ui/cleanup_session_closed_contract.lua
 
 --- ==============================================================================
 --- MODULE: Cleanup Session Closed While It Cleans
