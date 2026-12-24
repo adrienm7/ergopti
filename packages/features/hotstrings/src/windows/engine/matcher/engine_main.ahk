@@ -236,25 +236,9 @@ global HSE_RuntimeDecisionGeneration := 0
 ; other's Boolean fence. Matchers decline while either fence is active.
 global HSE_RegistryTransitionDepth := 0
 
-; Flat array of all star-trigger Spec objects. Maintained alongside
-; HSE_RegistryByLastChar so _HSE_StarTriggerCoversBody can scan only star
-; triggers without iterating the full registry — avoids an O(all_triggers)
-; walk on every word-terminator keystroke.
+; Flat array of all star-trigger Spec objects, maintained alongside
+; HSE_RegistryByLastChar: the by-trigger index is rebuilt from it.
 global HSE_StarSpecs := []
-
-; Pre-computed prefix map for O(1) star-trigger cover check. For each star
-; trigger registered, every strict prefix (length 1 to len-1) is stored as
-; a key mapping to the set of characters that immediately follow that prefix
-; in the registered star trigger(s). This lets _HSE_StarTriggerCoversBody
-; verify that the typed end-char can actually extend toward the star trigger
-; — suppression only happens when EndChar ∈ nextChars[prefix], preventing
-; false suppression of end-char triggers (e.g. "ia" → "IA") by unrelated
-; star triggers (e.g. "ia★") whose next char is the magic key, not space.
-; Two maps: CI for case-insensitive triggers (lowercased keys), CS for
-; case-sensitive triggers (exact-cased keys). Populated atomically in
-; HSE_Register alongside HSE_StarSpecs; reset in HSE_RegistryClear.
-global HSE_StarPrefixSetCI := Map()   ; prefix → Map(nextChar → candidate specs), CI
-global HSE_StarPrefixSetCS := Map()   ; prefix → Map(nextChar → candidate specs), CS
 
 ; Star triggers indexed by FULL trigger string, for an O(buffer-suffix) match
 ; in HSE_FindMatchAtEnd instead of an O(all-star-triggers) bucket scan. Every
@@ -350,6 +334,8 @@ global HSE_PersonalInfoCombosEnabled := true
 ; dispatcher reads this to add +1 to the BackSpace count so the NNBSP is
 ; erased together with the trigger and the end-char.
 global HSE_TypoNbspStripped := false
+; The winner of the last search that changes nothing (HSE_FindMatchAtEnd), or "".
+global HSE_MaskFound := ""
 
 
 
@@ -468,7 +454,7 @@ HSE_InvalidateRuntimeDecisionProjection() {
 ; PrevCharKey, IsRepeat, Category, Section). When absent the Spec can still
 ; be exercised by unit tests that pass a bare Callback.
 HSE_Register(Flags, Trigger, Callback, Meta := unset) {
-		global HSE_RegistryByLastChar, HSE_StarSpecs, HSE_StarPrefixSetCI, HSE_StarPrefixSetCS
+		global HSE_RegistryByLastChar, HSE_StarSpecs
 		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_SeqCounter, HSE_PRIORITY_COMMON
 		global HSE_RegistryGeneration
 		if (Trigger == "") {
@@ -591,11 +577,8 @@ HSE_Register(Flags, Trigger, Callback, Meta := unset) {
 								HSE_RegistryByLastChar[LookupKey] := []
 						}
 						HSE_RegistryByLastChar[LookupKey].Push(Spec)
-						; Maintain the flat star-spec index and the O(1) prefix set so
-						; _HSE_StarTriggerCoversBody never has to scan on every terminator keystroke.
 						if Spec.Star {
 								HSE_StarSpecs.Push(Spec)
-								_HSE_IndexStarPrefixes(Spec)
 								_HSE_IndexStarTrigger(Spec)
 						} else {
 								_HSE_IndexEndTrigger(Spec)
@@ -620,7 +603,7 @@ HSE_Register(Flags, Trigger, Callback, Meta := unset) {
 ; engine never needs it because Reload re-runs the registration code from
 ; scratch with a fresh module state.
 HSE_RegistryClear() {
-		global HSE_RegistryByLastChar, HSE_StarSpecs, HSE_StarPrefixSetCI, HSE_StarPrefixSetCS
+		global HSE_RegistryByLastChar, HSE_StarSpecs
 		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_SeqCounter
 		global HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_MaxStarTriggerLen
 		global HSE_EndByTriggerCI, HSE_EndByTriggerCS, HSE_MaxEndTriggerLen
@@ -629,8 +612,6 @@ HSE_RegistryClear() {
 		try {
 				HSE_RegistryByLastChar := Map()
 				HSE_StarSpecs := []
-				HSE_StarPrefixSetCI := Map()
-				HSE_StarPrefixSetCS := Map()
 				HSE_StarByTriggerCI := Map()
 				HSE_StarByTriggerCS := Map()
 				HSE_MaxStarTriggerLen := 0
@@ -947,7 +928,7 @@ _HSE_DeferredRowsDone(Job) {
 }
 
 ; Return all active mappings whose trigger ends with TailChar, sorted
-; highest-priority first, then longest-trigger-first (then GroupOrder
+; longest-trigger first, then highest-priority-first (then GroupOrder
 ; ascending, then Seq ascending): the _HSE_Beats order.
 ; Mirrors Registry.spec.js mappingsForTail(tailChar).
 ;
@@ -975,7 +956,7 @@ HSE_MappingsForTail(TailChar) {
 						Out.Push(Spec)
 				}
 		}
-		; Sort: Priority desc, then longest trigger first, then GroupOrder asc, then
+		; Sort: longest trigger first, then Priority desc, then GroupOrder asc, then
 		; Seq asc, which mirrors the HSE_FindMatchAtEnd order (_HSE_Beats) exactly.
 		Len := Out.Length
 		loop (Len - 1) {
@@ -989,14 +970,14 @@ HSE_MappingsForTail(TailChar) {
 						APrio := A.HasOwnProp("Priority") ? A.Priority : HSE_PRIORITY_COMMON
 						BPrio := B.HasOwnProp("Priority") ? B.Priority : HSE_PRIORITY_COMMON
 						Swap := false
-						if (APrio < BPrio) {
+						if (A.Length < B.Length) {
 								Swap := true
-						} else if (APrio == BPrio) {
-								if (A.Length < B.Length) {
+						} else if (A.Length == B.Length) {
+								if (APrio < BPrio) {
 										Swap := true
-								} else if (A.Length == B.Length and A.GroupOrder > B.GroupOrder) {
+								} else if (APrio == BPrio and A.GroupOrder > B.GroupOrder) {
 										Swap := true
-								} else if (A.Length == B.Length and A.GroupOrder == B.GroupOrder and A.Seq > B.Seq) {
+								} else if (APrio == BPrio and A.GroupOrder == B.GroupOrder and A.Seq > B.Seq) {
 										Swap := true
 								}
 						}
@@ -1012,7 +993,7 @@ HSE_MappingsForTail(TailChar) {
 ; Remove all mappings in Group from the live index. They remain stored in
 ; HSE_RegistryByGroup so HSE_EnableGroup can restore them later.
 HSE_DisableGroup(Group) {
-		global HSE_RegistryByLastChar, HSE_StarSpecs, HSE_StarPrefixSetCI, HSE_StarPrefixSetCS
+		global HSE_RegistryByLastChar, HSE_StarSpecs
 		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_RegistryGeneration
 		if !HSE_RegistryByGroup.Has(Group) {
 				PreviousCritical := Critical("On")
@@ -1061,13 +1042,7 @@ HSE_DisableGroup(Group) {
 								HSE_StarSpecs := NewStarSpecs
 						}
 				}
-				; Rebuild the prefix sets and the by-trigger index from the remaining star
-				; specs — both derive from HSE_StarSpecs, which was just spliced above.
-				HSE_StarPrefixSetCI := Map()
-				HSE_StarPrefixSetCS := Map()
-				for _, S in HSE_StarSpecs {
-						_HSE_IndexStarPrefixes(S)
-				}
+				; Rebuild the by-trigger index from the remaining star specs, just spliced above.
 				_HSE_RebuildStarTriggerIndex()
 				_HSE_RebuildEndTriggerIndex()
 				HSE_RegistryGeneration += 1
@@ -1079,7 +1054,7 @@ HSE_DisableGroup(Group) {
 
 ; Restore all mappings in Group to the live index.
 HSE_EnableGroup(Group) {
-		global HSE_RegistryByLastChar, HSE_StarSpecs, HSE_StarPrefixSetCI, HSE_StarPrefixSetCS
+		global HSE_RegistryByLastChar, HSE_StarSpecs
 		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_RegistryGeneration
 		if !HSE_RegistryByGroup.Has(Group) {
 				PreviousCritical := Critical("On")
@@ -1129,7 +1104,6 @@ HSE_EnableGroup(Group) {
 								}
 								if !AlreadyStar {
 										HSE_StarSpecs.Push(Spec)
-										_HSE_IndexStarPrefixes(Spec)
 										_HSE_IndexStarTrigger(Spec)
 								}
 						} else if !AlreadyIn {
@@ -1248,7 +1222,7 @@ _HSE_TrimBufferToCapacity() {
 HSE_FeedChar(Char, IsPhysical := false) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_MAX_BUFFER_LEN
 		global HSE_LastMatch, HSE_LastEndChar, HSE_Suppressed
-		global HSE_FinalNoOpPending, HSE_FinalNoOpFound
+		global HSE_FinalNoOpPending, HSE_FinalNoOpFound, HSE_LongerRecord, HSE_LongerWin
 		global TypedWordTick, TypedWordField
 		HSE_LastMatch := ""
 		HSE_LastEndChar := ""
@@ -1265,11 +1239,20 @@ HSE_FeedChar(Char, IsPhysical := false) {
 		if StrLen(HSE_Buffer) > HSE_MAX_BUFFER_LEN
 				_HSE_TrimBufferToCapacity()
 
+		; A longer hotstring over the one that fired wins over anything its text completes.
+		HSE_LongerWin := ""
+		if IsObject(HSE_LongerRecord) and IsObject(Match := _HSE_LongerPress(Char)) {
+				HSE_FinalNoOpPending := false
+				return HSE_LastMatch := Match
+		}
+
 		; A final entry that changed nothing claims its text for one key only, so
 		; typing on (a longer word, another trigger) is judged afresh.
 		TextIsClaimed := HSE_FinalNoOpPending
 		Match := HSE_FindMatchAtEnd(Char, TextIsClaimed)
 		HSE_FinalNoOpPending := HSE_FinalNoOpFound
+		if HSE_LongerIsWaiting()
+				Match := _HSE_LongerSettle(Char, Match)
 		HSE_LastMatch := Match
 		return Match
 }
@@ -1299,6 +1282,7 @@ HSE_FeedBackspace(IsPhysical := false, ErasesTypedText := false) {
 				return
 		}
 		HSE_FinalNoOpPending := false
+		HSE_LongerForget()
 		if (HSE_Buffer != "") {
 				HSE_Buffer := SubStr(HSE_Buffer, 1, StrLen(HSE_Buffer) - _TextTailCodeUnits(HSE_Buffer, 1))
 				if (HSE_Buffer == "" and ErasesTypedText)
@@ -1331,6 +1315,7 @@ HSE_FeedReset(KnownTerminatorBefore := false, IsPhysical := false, AtLineStart :
 				return
 		}
 		TypedWord_Leave(WordCaret)
+		HSE_LongerForget()
 		HSE_FinalNoOpPending := false
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
@@ -1365,6 +1350,7 @@ HSE_HardReset() {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_FinalNoOpPending
 		global HSE_PrivateAncestry
 		TypedWord_Leave("unsure")
+		HSE_LongerForget()
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
 		HSE_StartIsWordBoundary := false
@@ -1876,7 +1862,8 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_LastMatch, HSE_LastEndChar
 		global HSE_TypoNbspStripped, HSE_RegistryGeneration, HSE_RuntimeDecisionGeneration
 		global HSE_RegistryTransitionDepth
-		global HSE_RebuildInProgress, ScriptInformation, HSE_FinalNoOpPending
+		global HSE_RebuildInProgress, ScriptInformation, HSE_FinalNoOpPending, HSE_LongerRecord, HSE_LongerWin
+		global HSE_LongerWaiting
 		if !(Buffer is String) or !(NextChar is String) or NextChar == ""
 				return ""
 
@@ -1895,6 +1882,7 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 		SavedLastEndChar := HSE_LastEndChar
 		SavedTypoNbsp := HSE_TypoNbspStripped
 		SavedFinalNoOpPending := HSE_FinalNoOpPending
+		SavedLongerRecord := HSE_LongerRecord, SavedLongerWin := HSE_LongerWin, SavedLongerWaiting := HSE_LongerWaiting
 		RegistryGeneration := HSE_RegistryGeneration
 		RuntimeDecisionGeneration := HSE_RuntimeDecisionGeneration
 		Match := ""
@@ -1903,6 +1891,9 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 		SimulatedTypoNbsp := false
 		try {
 				HSE_Buffer := Buffer
+				; The character is added to the letters under a shorter hotstring's text.
+				if IsObject(HSE_LongerRecord)
+						HSE_LongerRecord := HSE_LongerRecord.Clone()
 				Match := HSE_FeedChar(NextChar, true)
 				MagicKey := (IsSet(ScriptInformation) and ScriptInformation.Has("MagicKey"))
 						? ScriptInformation["MagicKey"] : ""
@@ -1914,7 +1905,8 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 						Match := UserHotstringsPreviewSpec(Buffer, NextChar)
 				if (Match == "" and NextChar == MagicKey)
 						Match := HSE_TryRepeatKey(MagicKey)
-				SimulatedBuffer := HSE_Buffer
+				; The case and the delay of a longer one are judged on those letters.
+				SimulatedBuffer := IsObject(HSE_LongerWin) ? HSE_LongerWin.Record.Raw : HSE_Buffer
 				SimulatedEndChar := HSE_LastEndChar
 				SimulatedTypoNbsp := HSE_TypoNbspStripped
 		} finally {
@@ -1925,6 +1917,7 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 				HSE_LastEndChar := SavedLastEndChar
 				HSE_TypoNbspStripped := SavedTypoNbsp
 				HSE_FinalNoOpPending := SavedFinalNoOpPending
+				HSE_LongerRecord := SavedLongerRecord, HSE_LongerWin := SavedLongerWin, HSE_LongerWaiting := SavedLongerWaiting
 				Critical(PreviousCritical)
 		}
 		if !IsObject(Match)
@@ -1986,3 +1979,4 @@ HSE_PreviewNextMatch(Buffer, NextChar) {
 #Include %A_LineFile%\..\..\expander\insertion_output.ahk
 #Include dispatch.ahk
 #Include cascade.ahk
+#Include %A_LineFile%\..\..\expander\longer_match.ahk

@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18464,
-		"complex_function": 3171,
+		"files": 4194,
+		"total": 18456,
+		"complex_function": 3170,
 		"dead_export": 873,
-		"long_function": 4938,
-		"duplicate_block": 3367,
-		"long_file": 5797,
+		"long_function": 4937,
+		"duplicate_block": 3363,
+		"long_file": 5795,
 		"import_cycle": 318
 	},
 	"files": {
@@ -4024,9 +4024,6 @@
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/hotstrings/engine/engine/test_collision_priority.lua": {
-			"duplicate_block": 1
-		},
 		"apps/ergoptia/src/linux/tests/unit/hotstrings/engine/engine/test_delay_resolver.lua": {
 			"long_function": 1
 		},
@@ -4039,7 +4036,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/hotstrings/engine/engine/test_final_result.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/hotstrings/engine/engine/test_output_token_vectors.lua": {
 			"duplicate_block": 1,
@@ -9090,7 +9087,7 @@
 			"duplicate_block": 3
 		},
 		"apps/ergoptia/src/macos/tests/unit/hotstrings/engine/expander/expansion/test_collision_priority.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/hotstrings/engine/expander/expansion/test_emit_tokens_multi_paste.lua": {
 			"long_function": 1
@@ -9107,7 +9104,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/hotstrings/engine/expander/expansion/test_final_result.lua": {
-			"duplicate_block": 3
+			"duplicate_block": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/hotstrings/engine/expander/expansion/test_multi_paste_fifo_handoff.lua": {
 			"long_function": 1
@@ -11616,9 +11613,9 @@
 			"long_function": 1
 		},
 		"packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"duplicate_block": 1,
-			"long_file": 6,
+			"long_file": 4,
 			"long_function": 1
 		},
 		"packages/analysis/analyzer/src/web/analysis_panel.js": {
@@ -11978,7 +11975,7 @@
 			"complex_function": 9,
 			"import_cycle": 1,
 			"long_file": 16,
-			"long_function": 8
+			"long_function": 7
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/game_chat_mode.lua": {
 			"dead_export": 3,

@@ -4918,7 +4918,7 @@
 						"name": "final_end_outranks",
 						"kind": "function",
 						"signature": "final_end_outranks(buf_cps, buckets, body_len, start_is_boundary, auto_map)",
-						"description": "Whether a final end-character entry holds an immediate candidate back.\n\nThe immediate entry would fire on the last letter, before the end character\nthat the final entry of strictly higher priority is waiting for, so priority\nalone could never reach it. Priority comes before length, so the final entry\nholds it back whatever its trigger length. Windows `_HSE_FinalEndOutranks`\nand macOS `final_end_outranks` apply the same rule.",
+						"description": "Whether a final end-character entry holds an immediate candidate back.\n\nThe immediate entry would fire on the last letter, before the end character\nthat the final entry is waiting for. A final entry of strictly higher priority,\nand not shorter, holds it back. Windows `_HSE_FinalEndOutranks` and macOS\n`final_end_outranks` apply the same rule.",
 						"params": [
 							{
 								"name": "buf_cps",
@@ -4963,7 +4963,7 @@
 						"name": "end_beats_auto",
 						"kind": "function",
 						"signature": "end_beats_auto(end_map, auto_map)",
-						"description": "Whether an end-character winner beats the immediate winner of the same\nkeystroke: a strictly higher priority, or an equal priority and a strictly\nlonger trigger. The immediate entry keeps a full tie. Windows\n`_HSE_EndCharBeats` and the macOS `end_beats_auto` apply the same rule.",
+						"description": "Whether an end-character winner beats the immediate winner of the same\nkeystroke: a strictly longer trigger, or an equal length and a strictly\nhigher priority. The immediate entry keeps a full tie. Windows\n`_HSE_EndCharBeats` and the macOS `end_beats_auto` apply the same rule.",
 						"params": [
 							{
 								"name": "end_map",
@@ -4987,156 +4987,6 @@
 						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
 					},
 					{
-						"name": "candidates_at",
-						"kind": "function",
-						"signature": "candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)",
-						"description": "Every mapping the engine would CONSIDER at this position, not just the winner.\n\nWHY THIS EXISTS SEPARATELY FROM best_match_at:\nThe preview bubble is not a completion list. It shows what the driver is about\nto do, which is the only way a user can learn a trigger they half-remember and\nthe only way they can tell \"nothing happened\" from \"something else won\". So it\nneeds the losers as well as the winner, in the order the engine ranked them,\nand it needs to know WHY each loser lost.\n\nbest_match_at returns on the first survivor by design — it is the hot path, and\ncollecting the rest there would allocate a table on every keystroke for a\nresult nothing reads when no preview is drawn.",
-						"params": [
-							{
-								"name": "buf_cps",
-								"type": "table",
-								"optional": false,
-								"description": "Array of UTF-8 codepoint strings (the rolling buffer)."
-							},
-							{
-								"name": "buckets",
-								"type": "table",
-								"optional": false,
-								"description": "Tail-char buckets, longest-trigger-first within each."
-							},
-							{
-								"name": "body_len",
-								"type": "number",
-								"optional": false,
-								"description": "Index in `buf_cps` the candidate trigger must end at."
-							},
-							{
-								"name": "start_is_boundary",
-								"type": "boolean",
-								"optional": false,
-								"description": "Whether the buffer's start abuts a terminator."
-							},
-							{
-								"name": "limit",
-								"type": "number|nil",
-								"optional": false,
-								"description": "Stop after this many; the panel shows a handful."
-							}
-						],
-						"returns": {
-							"type": "table",
-							"description": "Array of { trigger, replacement, group, section, fires, blocked }."
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "within_expansion_delay",
-						"kind": "function",
-						"signature": "within_expansion_delay(result, delay_sec, resolution_ms, multiplier)",
-						"description": "Whether a timed match stayed within its configured expansion delay: the time\nbetween the LAST LETTER OF THE INPUT and the EXPANDER, to decide whether to\ngive the output (the expander is the magic key when the trigger ends with it,\notherwise the end character that completes the trigger).\nA zero delay disables expiry. A positive delay fails closed when the caller\ndid not provide monotonic timestamps for the letter and its expander.\n\nA gap is the difference of two clock readings, which overstates the real\npause by up to the clock's resolution: on a whole-second clock two keys\ntyped a millisecond apart read 1000 ms apart when the second turns over\nbetween them, and a 0.75 s delay then dropped the trigger. So only a pause\nthat exceeds the delay by more than the resolution expires the match.",
-						"params": [
-							{
-								"name": "result",
-								"type": "table",
-								"optional": false,
-								"description": "Match returned by engine:on_char()."
-							},
-							{
-								"name": "delay_sec",
-								"type": "number",
-								"optional": false,
-								"description": "Maximum last-letter-to-expander pause in seconds; zero disables it."
-							},
-							{
-								"name": "resolution_ms",
-								"type": "number",
-								"optional": false,
-								"description": "Resolution of the clock that stamped the keys; zero when exact."
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "complex_delay_multiplier",
-						"kind": "function",
-						"signature": "complex_delay_multiplier(expander_complex, reference_complex, gap_ms, multiplier, carry_ms, widenable)",
-						"description": "The factor that widens the expansion delay for a complex keystroke (PAR-7).\n\nA Shift, Alt or AltGr/Option keystroke is slower than a bare letter, so the\nallowed delay is multiplied when the EXPANDER keystroke is complex, or when\nthe REFERENCE keystroke (the last letter of the input) was complex and the\ngap to the expander is at most `carry_ms` (the lag between releasing Shift\nand pressing the next key). The factor and the carry are the shared timing\nregistry's `[hotstrings] complex_key_delay_multiplier` / `complex_key_carry_ms`,\npassed in by each driver; this function owns the rule, never the values.\nAutocorrections are not widened: they fire on letter combinations.",
-						"params": [
-							{
-								"name": "expander_complex",
-								"type": "boolean",
-								"optional": false,
-								"description": "Shift/Alt/AltGr was held on the expander keystroke."
-							},
-							{
-								"name": "reference_complex",
-								"type": "boolean",
-								"optional": false,
-								"description": "Shift/Alt/AltGr was held on the reference keystroke."
-							},
-							{
-								"name": "gap_ms",
-								"type": "number|nil",
-								"optional": false,
-								"description": "Reference-to-expander gap in milliseconds; nil when unknown."
-							},
-							{
-								"name": "multiplier",
-								"type": "number",
-								"optional": false,
-								"description": "The registry's complex_key_delay_multiplier (at least 1)."
-							},
-							{
-								"name": "carry_ms",
-								"type": "number",
-								"optional": false,
-								"description": "The registry's complex_key_carry_ms (not negative)."
-							},
-							{
-								"name": "widenable",
-								"type": "boolean|nil",
-								"optional": false,
-								"description": "False for a category that is never widened (autocorrection)."
-							}
-						],
-						"returns": {
-							"type": "number",
-							"description": "factor `multiplier` or 1."
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "valid_idle_reset_seconds",
-						"kind": "function",
-						"signature": "valid_idle_reset_seconds(value)",
-						"description": "Whether a value is a valid `hotstrings.idle_reset_seconds`: a finite\nnon-negative number of seconds, 0 meaning the reset is disabled.",
-						"params": [
-							{
-								"name": "value",
-								"type": "any",
-								"optional": false,
-								"description": "Candidate read from config.toml or a menu prompt."
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
 						"name": "valid_cascade_max_arrows",
 						"kind": "function",
 						"signature": "valid_cascade_max_arrows(value)",
@@ -5147,45 +4997,6 @@
 								"type": "any",
 								"optional": false,
 								"description": "Candidate read from config.toml or a menu."
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/src/common/matcher/init.lua"
-					},
-					{
-						"name": "idle_resets_word",
-						"kind": "function",
-						"signature": "idle_resets_word(last_ms, now_ms, idle_seconds, resolution_ms)",
-						"description": "Whether the pause before the current keystroke starts a new word.\n\nWithout it the buffer kept the last word for as long as the user stayed\naway, so the first key typed after a pause was read as the middle of that\nword and every word-start hotstring stayed silent until a delimiter. The\ncaller resets its buffer at a known word boundary when this is true. The\nWindows engine applies the same rule in HSE_IdleResetsWord.\nAs in within_expansion_delay, a gap read on a coarse clock overstates the\nreal pause by up to its resolution, so only a gap that still reaches the\ndelay once the resolution is taken off starts a new word: two keys typed\ntogether across a whole-second turnover must not split a word.",
-						"params": [
-							{
-								"name": "last_ms",
-								"type": "number|nil",
-								"optional": false,
-								"description": "Monotonic time of the previous keystroke, nil before any."
-							},
-							{
-								"name": "now_ms",
-								"type": "number",
-								"optional": false,
-								"description": "Monotonic time of the current keystroke."
-							},
-							{
-								"name": "idle_seconds",
-								"type": "number",
-								"optional": false,
-								"description": "`hotstrings.idle_reset_seconds`; 0 disables the reset."
-							},
-							{
-								"name": "resolution_ms",
-								"type": "number",
-								"optional": false,
-								"description": "Resolution of the clock that stamped the keys; zero when exact."
 							}
 						],
 						"returns": {
@@ -5271,7 +5082,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.ts`, plus the editor at\n`src/web/HotstringEditor.svelte`; npm receives both compiled in `dist/`, with\ntheir types. Nothing else of the package may be imported\nfrom outside it.\n\n```ts\nimport {\n\tHotstringMatcher,\n\tExpansionUndo,\n\texpandOutput,\n\tparseHotstrings,\n\tserializeHotstrings\n} from '@ergopti/hotstrings-web';\n\nconst { hotstrings, errors } = parseHotstrings(tomlText);\nconst matcher = new HotstringMatcher(hotstrings); // options: { terminators, consumed, magicKey }\nconst undo = new ExpansionUndo(500);\n\n// On each key: `before` is the line's text before the caret.\nconst e = matcher.match(before, key); // key: a character, 'Enter', 'Tab' or a key name\nif (e) {\n\tconst { text, cursor } = expandOutput(e.insert, { selection, values: { title: 'My Book' } });\n\t// remove e.deleteCount UTF-16 units before the caret, insert `text`,\n\t// do not insert the key when e.consumedKey is true\n\tundo.record({ trigger: e.restore, insert: text, at: performance.now() });\n} else if (key === 'Backspace') {\n\tconst edit = undo.backspace(performance.now()); // null: delete one character as usual\n} else {\n\tundo.clear();\n}\n```\n\n- `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`\n  reads v2 and Ergopti's v1 personal format; `serializeHotstrings(list): string` writes v2.\n- `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null` where\n  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`.\n- `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.\n- `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.\n- `HotstringEditor.svelte` (entry `@ergopti/hotstrings-web/HotstringEditor.svelte`): props\n  `hotstrings` (bindable), `labels` (partial, English defaults in `DEFAULT_LABELS`), `onchange`.\n  Its rules are exported as plain functions (`validateDraft`, `saveDraft`, `importToml`, ...).\n\n### Semantics (Ergopti's contract)\n\n- **When it fires.** `expand = \"terminator\"` (default) fires on a terminator typed after the\n  trigger: Ergopti's defaults are space, Tab, Enter, `★`, `,` `;` `.` `!` `?` `:`.\n  `immediate` fires on the trigger's own last character; `enter`, `tab`, `key` only on that key.\n  The higher `priority` wins, then the longest trigger, then the first listed, so a shorter\n  trigger of higher priority beats a longer one. When an immediate and a terminator trigger\n  both fire, the terminator one wins on a higher priority, or at equal priority only when it is\n  strictly longer.\n- **Terminator.** `echo` (default) types it after the output, `consume` swallows it. The magic\n  key `★` is always consumed. A no-break or narrow no-break space before `:` or `;` is tolerated.\n  An echoed key with no character (a custom key such as `F2`) comes back with\n  `consumedKey: false`, so the caller lets the key do its usual work.\n- **Case.** By default the trigger fires typed in lower, Title or UPPER case and the output follows\n  (`ppt` → `PowerPoint`, `Ppt` → `PowerPoint`, `PPT` → `POWERPOINT`); another casing fires nothing.\n  `conform_case = false` folds the case and keeps the output verbatim (acronyms: `Adn` → `ADN`).\n  `case_sensitive = true` fires only on the casing written. Placeholders are never re-cased.\n- **Word start.** With `word_start = true` the character before the trigger must not be an ASCII\n  letter, a digit, `_`, `@` or any non-ASCII character (the magic key included).\n- An output equal to the typed trigger fires nothing.\n\n### The Backspace rule\n\nWithin the window (500 ms by default, inclusive) after an expansion, a Backspace removes the\ninserted text and gives back what was typed: the trigger as typed, casing included, without a\nfinal magic key, then the terminator when it was echoed (`adn` + Space → `ADN ` → Backspace →\n`adn `). A consumed terminator was never typed and does not come back (`btw★` → `btw`). Past the\nwindow, after one undo, or after any other key (`clear()`), Backspace deletes only the output's\nlast character. This is `_shared/hotstrings/engine/backspace_restore.lua`.\n\n### TOML v2\n\n```toml\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\nexpand = \"terminator\"     # terminator | immediate | enter | tab | key\nterminator = \"echo\"       # echo | consume\ncase_sensitive = false\nword_start = true\ntags = [\"common\"]\n\n[[hotstring]]\ntrigger = \"sig\"\noutput = \"Best regards,\\n{cursor}\"\nexpand = \"key\"\nkey = \"F2\"\nterminator = \"consume\"\ncase_sensitive = false\nconform_case = false      # optional, default true\nword_start = false\npriority = 50             # optional\ndescription = \"Mail signature\"\n```\n\nOmitted fields take the defaults above; an unknown key or a wrong type is reported with its line\nand the entry is skipped. A file without `format` is read as v1 (`personal_hotstrings.toml`):\n`is_word` → `word_start`, `auto_expand` → `immediate`, `is_case_sensitive_strict` →\n`case_sensitive`, `is_case_sensitive` alone → `conform_case = false`, the section → a tag;\n`final_result` (cascades) is not kept.\n\n### Placeholders\n\n`{cursor}` (caret position, removed), `{selection}`, `{date}` (yyyy-mm-dd), `{date:DD/MM/YYYY}`\n(tokens YYYY, MM, DD), `{value:NAME}` from `values`, `{{` and `}}` for literal braces. Anything\nelse, such as Typst `#mention(\"id\")[Name]`, is plain text."
+						"markdown": "The public entry is `src/web/index.ts`, plus the editor at\n`src/web/HotstringEditor.svelte`; npm receives both compiled in `dist/`, with\ntheir types. Nothing else of the package may be imported\nfrom outside it.\n\n```ts\nimport {\n\tHotstringMatcher,\n\tExpansionUndo,\n\texpandOutput,\n\tparseHotstrings,\n\tserializeHotstrings\n} from '@ergopti/hotstrings-web';\n\nconst { hotstrings, errors } = parseHotstrings(tomlText);\nconst matcher = new HotstringMatcher(hotstrings); // options: { terminators, consumed, magicKey }\nconst undo = new ExpansionUndo(500);\n\n// On each key: `before` is the line's text before the caret.\nconst e = matcher.match(before, key); // key: a character, 'Enter', 'Tab' or a key name\nif (e) {\n\tconst { text, cursor } = expandOutput(e.insert, { selection, values: { title: 'My Book' } });\n\t// remove e.deleteCount UTF-16 units before the caret, insert `text`,\n\t// do not insert the key when e.consumedKey is true\n\tundo.record({ trigger: e.restore, insert: text, at: performance.now() });\n} else if (key === 'Backspace') {\n\tconst edit = undo.backspace(performance.now()); // null: delete one character as usual\n} else {\n\tundo.clear();\n}\n```\n\n- `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`\n  reads v2 and Ergopti's v1 personal format; `serializeHotstrings(list): string` writes v2.\n- `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null` where\n  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`, and `applied(before)`.\n- `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.\n- `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.\n- `HotstringEditor.svelte` (entry `@ergopti/hotstrings-web/HotstringEditor.svelte`): props\n  `hotstrings` (bindable), `labels` (partial, English defaults in `DEFAULT_LABELS`), `onchange`.\n  Its rules are exported as plain functions (`validateDraft`, `saveDraft`, `importToml`, ...).\n\n### Semantics (Ergopti's contract)\n\n- **When it fires.** `expand = \"terminator\"` (default) fires on a terminator typed after the\n  trigger: Ergopti's defaults are space, Tab, Enter, `★`, `,` `;` `.` `!` `?` `:`.\n  `immediate` fires on the trigger's own last character; `enter`, `tab`, `key` only on that key.\n  The longest trigger wins, then the higher `priority`, then the first listed. When an immediate\n  and a terminator trigger both fire, the terminator one wins when it is strictly longer, or at\n  equal length on a higher priority.\n- **The longer one wins.** With `ab` and `abc`, `ab` fires at once; typing `c` right after takes\n  its text back and writes the one of `abc`. The matcher keeps the letters typed for this, as long\n  as `before` reads what its last answer left: a Backspace, a click or an edit elsewhere ends it.\n  When you insert another text than `insert` (a placeholder filled in), tell it with\n  `applied(before)`.\n- **Terminator.** `echo` (default) types it after the output, `consume` swallows it. The magic\n  key `★` is always consumed. A no-break or narrow no-break space before `:` or `;` is tolerated.\n  An echoed key with no character (a custom key such as `F2`) comes back with\n  `consumedKey: false`, so the caller lets the key do its usual work.\n- **Case.** By default the trigger fires typed in lower, Title or UPPER case and the output follows\n  (`ppt` → `PowerPoint`, `Ppt` → `PowerPoint`, `PPT` → `POWERPOINT`); another casing fires nothing.\n  `conform_case = false` folds the case and keeps the output verbatim (acronyms: `Adn` → `ADN`).\n  `case_sensitive = true` fires only on the casing written. Placeholders are never re-cased.\n- **Word start.** With `word_start = true` the character before the trigger must not be an ASCII\n  letter, a digit, `_`, `@` or any non-ASCII character (the magic key included).\n- An output equal to the typed trigger fires nothing.\n\n### The Backspace rule\n\nWithin the window (500 ms by default, inclusive) after an expansion, a Backspace removes the\ninserted text and gives back what was typed: the trigger as typed, casing included, without a\nfinal magic key, then the terminator when it was echoed (`adn` + Space → `ADN ` → Backspace →\n`adn `). A consumed terminator was never typed and does not come back (`btw★` → `btw`). Past the\nwindow, after one undo, or after any other key (`clear()`), Backspace deletes only the output's\nlast character. This is `_shared/hotstrings/engine/backspace_restore.lua`.\n\n### TOML v2\n\n```toml\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\nexpand = \"terminator\"     # terminator | immediate | enter | tab | key\nterminator = \"echo\"       # echo | consume\ncase_sensitive = false\nword_start = true\ntags = [\"common\"]\n\n[[hotstring]]\ntrigger = \"sig\"\noutput = \"Best regards,\\n{cursor}\"\nexpand = \"key\"\nkey = \"F2\"\nterminator = \"consume\"\ncase_sensitive = false\nconform_case = false      # optional, default true\nword_start = false\npriority = 50             # optional\ndescription = \"Mail signature\"\n```\n\nOmitted fields take the defaults above; an unknown key or a wrong type is reported with its line\nand the entry is skipped. A file without `format` is read as v1 (`personal_hotstrings.toml`):\n`is_word` → `word_start`, `auto_expand` → `immediate`, `is_case_sensitive_strict` →\n`case_sensitive`, `is_case_sensitive` alone → `conform_case = false`, the section → a tag;\n`final_result` (cascades) is not kept.\n\n### Placeholders\n\n`{cursor}` (caret position, removed), `{selection}`, `{date}` (yyyy-mm-dd), `{date:DD/MM/YYYY}`\n(tokens YYYY, MM, DD), `{value:NAME}` from `values`, `{{` and `}}` for literal braces. Anything\nelse, such as Typst `#mention(\"id\")[Name]`, is plain text."
 					},
 					{
 						"heading": "Data",
@@ -5329,7 +5140,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/web/index.ts`, auquel s’ajoute l’éditeur,\n`src/web/HotstringEditor.svelte` ; npm reçoit les deux compilés dans `dist/`, avec leurs types.\nRien d’autre ne doit être importé depuis l’extérieur du paquet.\n\n```ts\nimport {\n\tHotstringMatcher,\n\tExpansionUndo,\n\texpandOutput,\n\tparseHotstrings,\n\tserializeHotstrings\n} from '@ergopti/hotstrings-web';\n\nconst { hotstrings, errors } = parseHotstrings(tomlText);\nconst matcher = new HotstringMatcher(hotstrings); // options: { terminators, consumed, magicKey }\nconst undo = new ExpansionUndo(500);\n\n// On each key: `before` is the line's text before the caret.\nconst e = matcher.match(before, key); // key: a character, 'Enter', 'Tab' or a key name\nif (e) {\n\tconst { text, cursor } = expandOutput(e.insert, { selection, values: { title: 'My Book' } });\n\t// remove e.deleteCount UTF-16 units before the caret, insert `text`,\n\t// do not insert the key when e.consumedKey is true\n\tundo.record({ trigger: e.restore, insert: text, at: performance.now() });\n} else if (key === 'Backspace') {\n\tconst edit = undo.backspace(performance.now()); // null: delete one character as usual\n} else {\n\tundo.clear();\n}\n```\n\n- `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`\n  lit le format v2 et le format personnel v1 d’Ergopti ; `serializeHotstrings(list): string` écrit\n  du v2.\n- `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null`, où\n  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`.\n- `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.\n- `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.\n- `HotstringEditor.svelte` (point d’entrée `@ergopti/hotstrings-web/HotstringEditor.svelte`) a pour\n  props `hotstrings` (bindable), `labels` (partiel, avec les valeurs anglaises par défaut de\n  `DEFAULT_LABELS`) et `onchange`. Ses règles sont exportées sous forme de simples fonctions\n  (`validateDraft`, `saveDraft`, `importToml`, …).\n\n### Sémantique (le contrat d’Ergopti)\n\n- **Le déclenchement.** Avec `expand = \"terminator\"` (par défaut), il a lieu sur un caractère de\n  fin tapé après l’abréviation. Ceux d’Ergopti sont par défaut l’espace, Tab, Entrée, `★`, `,` `;`\n  `.` `!` `?` `:`. Avec `immediate`, il a lieu sur le dernier caractère de l’abréviation elle-même ;\n  avec `enter`, `tab` et `key`, seulement sur cette touche. La `priority` la plus haute l’emporte,\n  puis l’abréviation la plus longue, puis la première de la liste. Une abréviation plus courte\n  mais de priorité plus haute passe donc avant une plus longue. Une abréviation immédiate et une\n  abréviation à caractère de fin peuvent se déclencher en même temps. La seconde l’emporte alors\n  si sa priorité est plus haute ou, à priorité égale, seulement si elle est strictement plus\n  longue.\n- **Le caractère de fin.** `echo` (par défaut) le tape après le texte développé, `consume` l’absorbe.\n  La touche magique `★` est toujours absorbée. Une espace insécable, fine ou non, est tolérée avant\n  `:` ou `;`. Une touche en `echo` qui n’a pas de caractère (une touche choisie, comme `F2`) revient\n  avec `consumedKey: false`, pour que l’appelant lui laisse faire son travail habituel.\n- **La casse.** Par défaut, l’abréviation se déclenche en minuscules, avec une majuscule initiale\n  ou tout en majuscules, et le texte développé suit (`ppt` → `PowerPoint`, `Ppt` → `PowerPoint`,\n  `PPT` → `POWERPOINT`). Une autre casse ne déclenche rien. Avec `conform_case = false`, la casse\n  est ignorée et le texte développé reste tel quel (pour les sigles : `Adn` → `ADN`). Avec\n  `case_sensitive = true`, seule la casse écrite est acceptée. La casse des variables n’est jamais\n  modifiée.\n- **Le début de mot.** Avec `word_start = true`, le caractère qui précède l’abréviation ne doit être\n  ni une lettre ASCII, ni un chiffre, ni `_`, ni `@`, ni un caractère non ASCII (touche magique\n  comprise).\n- Un texte développé identique à l’abréviation tapée ne déclenche rien.\n\n### La règle du Retour arrière\n\nPendant un court délai après un développement (500 ms par défaut, bornes comprises), Retour\narrière enlève le texte inséré et rend ce qui avait été tapé. L’abréviation revient telle quelle,\navec sa casse mais sans la touche magique finale, suivie du caractère de fin s’il avait été écrit\n(`adn` + Espace → `ADN ` → Retour arrière → `adn `). Un caractère de fin absorbé n’a jamais été\nécrit et ne revient pas (`btw★` → `btw`). Une fois le délai passé, après une première annulation\nou après toute autre touche (`clear()`), Retour arrière n’efface que le dernier caractère du texte\ndéveloppé. C’est la règle de `_shared/hotstrings/engine/backspace_restore.lua`.\n\n### TOML v2\n\n```toml\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\nexpand = \"terminator\"     # terminator | immediate | enter | tab | key\nterminator = \"echo\"       # echo | consume\ncase_sensitive = false\nword_start = true\ntags = [\"common\"]\n\n[[hotstring]]\ntrigger = \"sig\"\noutput = \"Best regards,\\n{cursor}\"\nexpand = \"key\"\nkey = \"F2\"\nterminator = \"consume\"\ncase_sensitive = false\nconform_case = false      # optional, default true\nword_start = false\npriority = 50             # optional\ndescription = \"Mail signature\"\n```\n\nUn champ omis prend la valeur par défaut donnée plus haut ; une clé inconnue ou un mauvais type est\nsignalé avec sa ligne, et l’entrée est ignorée. Un fichier sans `format` est lu comme du v1\n(`personal_hotstrings.toml`) : `is_word` → `word_start`, `auto_expand` → `immediate`,\n`is_case_sensitive_strict` → `case_sensitive`, `is_case_sensitive` seul → `conform_case = false`, la\nsection → une étiquette ; `final_result` (les cascades) n’est pas conservé.\n\n### Variables\n\n`{cursor}` (la position du curseur, retirée du texte), `{selection}`, `{date}` (yyyy-mm-dd),\n`{date:DD/MM/YYYY}` (avec les éléments YYYY, MM et DD), `{value:NAME}`, lu dans `values`. Pour de\nvraies accolades, il faut écrire `{{` et `}}`. Tout le reste, comme `#mention(\"id\")[Name]` en\nTypst, est du simple texte."
+							"markdown": "Le point d’entrée public est `src/web/index.ts`, auquel s’ajoute l’éditeur,\n`src/web/HotstringEditor.svelte` ; npm reçoit les deux compilés dans `dist/`, avec leurs types.\nRien d’autre ne doit être importé depuis l’extérieur du paquet.\n\n```ts\nimport {\n\tHotstringMatcher,\n\tExpansionUndo,\n\texpandOutput,\n\tparseHotstrings,\n\tserializeHotstrings\n} from '@ergopti/hotstrings-web';\n\nconst { hotstrings, errors } = parseHotstrings(tomlText);\nconst matcher = new HotstringMatcher(hotstrings); // options: { terminators, consumed, magicKey }\nconst undo = new ExpansionUndo(500);\n\n// On each key: `before` is the line's text before the caret.\nconst e = matcher.match(before, key); // key: a character, 'Enter', 'Tab' or a key name\nif (e) {\n\tconst { text, cursor } = expandOutput(e.insert, { selection, values: { title: 'My Book' } });\n\t// remove e.deleteCount UTF-16 units before the caret, insert `text`,\n\t// do not insert the key when e.consumedKey is true\n\tundo.record({ trigger: e.restore, insert: text, at: performance.now() });\n} else if (key === 'Backspace') {\n\tconst edit = undo.backspace(performance.now()); // null: delete one character as usual\n} else {\n\tundo.clear();\n}\n```\n\n- `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`\n  lit le format v2 et le format personnel v1 d’Ergopti ; `serializeHotstrings(list): string` écrit\n  du v2.\n- `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null`, où\n  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`, et `applied(before)`.\n- `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.\n- `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.\n- `HotstringEditor.svelte` (point d’entrée `@ergopti/hotstrings-web/HotstringEditor.svelte`) a pour\n  props `hotstrings` (bindable), `labels` (partiel, avec les valeurs anglaises par défaut de\n  `DEFAULT_LABELS`) et `onchange`. Ses règles sont exportées sous forme de simples fonctions\n  (`validateDraft`, `saveDraft`, `importToml`, …).\n\n### Sémantique (le contrat d’Ergopti)\n\n- **Le déclenchement.** Avec `expand = \"terminator\"` (par défaut), il a lieu sur un caractère de\n  fin tapé après l’abréviation. Ceux d’Ergopti sont par défaut l’espace, Tab, Entrée, `★`, `,` `;`\n  `.` `!` `?` `:`. Avec `immediate`, il a lieu sur le dernier caractère de l’abréviation elle-même ;\n  avec `enter`, `tab` et `key`, seulement sur cette touche. L’abréviation la plus longue l’emporte,\n  puis la `priority` la plus haute, puis la première de la liste. Une abréviation immédiate et une\n  abréviation à caractère de fin peuvent se déclencher en même temps. La seconde l’emporte alors\n  si elle est strictement plus longue ou, à longueur égale, si sa priorité est plus haute.\n- **La plus longue l’emporte.** Avec `ab` et `abc`, `ab` se développe tout de suite. Si `c` est tapé\n  juste après, son texte est repris et remplacé par celui de `abc`. Pour cela, le moteur garde les\n  lettres tapées tant que `before` est le texte laissé par sa dernière réponse. Un retour arrière,\n  un clic ou une modification ailleurs y met fin. Un texte inséré différent de `insert` (une\n  variable remplie) se signale avec `applied(before)`.\n- **Le caractère de fin.** `echo` (par défaut) le tape après le texte développé, `consume` l’absorbe.\n  La touche magique `★` est toujours absorbée. Une espace insécable, fine ou non, est tolérée avant\n  `:` ou `;`. Une touche en `echo` qui n’a pas de caractère (une touche choisie, comme `F2`) revient\n  avec `consumedKey: false`, pour que l’appelant lui laisse faire son travail habituel.\n- **La casse.** Par défaut, l’abréviation se déclenche en minuscules, avec une majuscule initiale\n  ou tout en majuscules, et le texte développé suit (`ppt` → `PowerPoint`, `Ppt` → `PowerPoint`,\n  `PPT` → `POWERPOINT`). Une autre casse ne déclenche rien. Avec `conform_case = false`, la casse\n  est ignorée et le texte développé reste tel quel (pour les sigles : `Adn` → `ADN`). Avec\n  `case_sensitive = true`, seule la casse écrite est acceptée. La casse des variables n’est jamais\n  modifiée.\n- **Le début de mot.** Avec `word_start = true`, le caractère qui précède l’abréviation ne doit être\n  ni une lettre ASCII, ni un chiffre, ni `_`, ni `@`, ni un caractère non ASCII (touche magique\n  comprise).\n- Un texte développé identique à l’abréviation tapée ne déclenche rien.\n\n### La règle du Retour arrière\n\nPendant un court délai après un développement (500 ms par défaut, bornes comprises), Retour\narrière enlève le texte inséré et rend ce qui avait été tapé. L’abréviation revient telle quelle,\navec sa casse mais sans la touche magique finale, suivie du caractère de fin s’il avait été écrit\n(`adn` + Espace → `ADN ` → Retour arrière → `adn `). Un caractère de fin absorbé n’a jamais été\nécrit et ne revient pas (`btw★` → `btw`). Une fois le délai passé, après une première annulation\nou après toute autre touche (`clear()`), Retour arrière n’efface que le dernier caractère du texte\ndéveloppé. C’est la règle de `_shared/hotstrings/engine/backspace_restore.lua`.\n\n### TOML v2\n\n```toml\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\nexpand = \"terminator\"     # terminator | immediate | enter | tab | key\nterminator = \"echo\"       # echo | consume\ncase_sensitive = false\nword_start = true\ntags = [\"common\"]\n\n[[hotstring]]\ntrigger = \"sig\"\noutput = \"Best regards,\\n{cursor}\"\nexpand = \"key\"\nkey = \"F2\"\nterminator = \"consume\"\ncase_sensitive = false\nconform_case = false      # optional, default true\nword_start = false\npriority = 50             # optional\ndescription = \"Mail signature\"\n```\n\nUn champ omis prend la valeur par défaut donnée plus haut ; une clé inconnue ou un mauvais type est\nsignalé avec sa ligne, et l’entrée est ignorée. Un fichier sans `format` est lu comme du v1\n(`personal_hotstrings.toml`) : `is_word` → `word_start`, `auto_expand` → `immediate`,\n`is_case_sensitive_strict` → `case_sensitive`, `is_case_sensitive` seul → `conform_case = false`, la\nsection → une étiquette ; `final_result` (les cascades) n’est pas conservé.\n\n### Variables\n\n`{cursor}` (la position du curseur, retirée du texte), `{selection}`, `{date}` (yyyy-mm-dd),\n`{date:DD/MM/YYYY}` (avec les éléments YYYY, MM et DD), `{value:NAME}`, lu dans `values`. Pour de\nvraies accolades, il faut écrire `{{` et `}}`. Tout le reste, comme `#mention(\"id\")[Name]` en\nTypst, est du simple texte."
 						},
 						{
 							"heading": "Données",
@@ -5352,7 +5163,8 @@
 					"date": null,
 					"entries": [
 						"First version: the matcher, the placeholders, the Backspace undo, the typography engine, the TOML reader and writer and the Svelte editor, compiled to JavaScript with type declarations.",
-						"A rule whose output is its own trigger masks the shorter rules under it, as in the desktop drivers."
+						"A rule whose output is its own trigger masks the shorter rules under it, as in the desktop drivers.",
+						"The longest trigger wins whatever the priorities, and takes back the text of a shorter one that fired on its first letters."
 					]
 				}
 			],
@@ -35262,7 +35074,7 @@
 			"question",
 			"colon"
 		],
-		"total": 8145,
+		"total": 8156,
 		"families": [
 			{
 				"id": "autocorrection",
@@ -36502,7 +36314,7 @@
 				"languages": [
 					"fr"
 				],
-				"count": 2176,
+				"count": 2187,
 				"sections": [
 					{
 						"id": "french_autocorrection.circumflex",
@@ -36808,7 +36620,7 @@
 						"language": "fr",
 						"label": "Elisions with a typographic apostrophe: l' = l’, ju' = jusqu’, …",
 						"priority": 10,
-						"count": 10,
+						"count": 18,
 						"examples": [
 							{
 								"trigger": "c'",
@@ -37064,7 +36876,7 @@
 						"language": "fr",
 						"label": "Apostrophe acts as a hyphen: ai’je = ai-je, a’t’il = a-t-il, …",
 						"priority": 10,
-						"count": 22,
+						"count": 25,
 						"examples": [
 							{
 								"trigger": "a't",
@@ -37083,11 +36895,11 @@
 								"output": "a-t-o"
 							},
 							{
-								"trigger": "a-t’e",
+								"trigger": "a-t'e",
 								"output": "a-t-e"
 							},
 							{
-								"trigger": "a-t’i",
+								"trigger": "a-t'i",
 								"output": "a-t-i"
 							}
 						]
@@ -50833,7 +50645,7 @@
 		}
 	},
 	"counts": {
-		"hotstrings": 8145,
+		"hotstrings": 8156,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
 		"actions": 334,

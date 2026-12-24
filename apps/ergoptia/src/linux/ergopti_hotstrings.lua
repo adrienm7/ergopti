@@ -1851,13 +1851,15 @@ local function main()
 		local hotstrings_on = require("layouts.engine.game_keys_focus").hotstrings_on(scancode,
 			require("hotstrings.engine.catalogue.language_settings").disabled_apps(), _cached_app_id)
 		if not hotstrings_on then result = nil end
+		-- A hotstring that waits for the next key keeps every lower layer out.
+		local waiting = engine:is_waiting()
 
 		-- The magic-key repeat, when nothing else matched: `po★` gives `poo`. A real
 		-- match always wins, which is why this is tested against `result` being nil
 		-- rather than run before the engine.
 		-- A dynamic rule the magic key completes (« dt★ », « @p★ ») is a match the
 		-- dynamic engine owns below: the repeat, never the user's own, must not claim it.
-		if not result and hotstrings_on and RepeatKey.is_enabled()
+		if not (result or waiting) and hotstrings_on and RepeatKey.is_enabled()
 			and not require("hotstrings.engine.catalogue.language_settings").personal_only() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
 			and dyn_hotstrings.claims(engine:current_buffer(), engine:buffer_starts_at_word_boundary())) then
 			local repeated = RepeatKey.resolve(engine:current_buffer(), MagicKey.get(), engine:buffer_starts_at_word_boundary())
@@ -1886,7 +1888,7 @@ local function main()
 		end
 
 		-- hotstrings.reminder_mode shows the text: only in a field whose verdict is known.
-		if not result and hotstrings_on and _metrics_admitted then
+		if not (result or waiting) and hotstrings_on and _metrics_admitted then
 			result = require("hotstrings.engine.expander.reminder").on_char(ch, _cached_app_id)
 		end
 
@@ -1895,7 +1897,7 @@ local function main()
 		-- burst, Backspace undo and ledger below). A dynamic rule claiming the
 		-- buffer and a preview row on offer both outrank it
 		-- (dictionary/engine/dictionary_layer.lua).
-		if not result and is_terminator and require("dictionary.engine.dictionary_layer").is_ready()
+		if not (result or waiting) and is_terminator and require("dictionary.engine.dictionary_layer").is_ready()
 			and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
 			and dyn_hotstrings.claims(engine:current_buffer(), engine:buffer_starts_at_word_boundary())) then
 			result = require("dictionary.engine.dictionary_layer").correction({
@@ -1907,7 +1909,7 @@ local function main()
 
 		-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
 		-- dashes (design page typography.md), never in a field nobody could read.
-		if not result and hotstrings_on then
+		if not (result or waiting) and hotstrings_on then
 			result = require("hotstrings.engine.dynamic.typography.typography_result").of(ch, engine, _cached_app_id,
 				_metrics_admitted and not secure_focus_guard.blocks_text())
 		end
@@ -2042,22 +2044,15 @@ local function main()
 			end
 		end
 
-		-- The preview bubble, which nothing drew until 2026-08-05.
-		--
-		-- core/ui/ui/tooltip/preview.lua was complete — it gates on the four toggles,
-		-- resolves the accent, builds the rows and calls the renderer — and
-		-- `M.show` had no caller anywhere in the driver. So the whole preview
-		-- surface was inert on every desktop and in every configuration, even with
-		-- lgi installed and the renderer reporting itself available, and the four
-		-- toggles above it governed nothing.
-		--
-		-- Hidden at once when an expansion just fired: the bubble describes what
-		-- is ABOUT to happen, and after a match the buffer no longer says that.
-		if tooltip_preview and result then tooltip_preview.hide() end
-		if tooltip_preview and not result then
+		-- The preview bubble (core/ui/ui/tooltip/preview.lua gates it on its toggles).
+		-- When an expansion just fired, only a longer hotstring that can still take
+		-- its text back is offered: the bubble describes what is ABOUT to happen.
+		if tooltip_preview then
 			local ok_preview, err_preview = pcall(function()
 				-- Nothing is offered where nothing fires (hotstrings.disabled_apps).
-				local candidates = hotstrings_on and engine:candidates(PREVIEW_MAX_CANDIDATES) or {}
+				local candidates, over = {}, 0
+				if hotstrings_on then candidates, over = engine:candidates(PREVIEW_MAX_CANDIDATES, MagicKey.get()) end
+				if result then for index = #candidates, over + 1, -1 do candidates[index] = nil end end
 				-- The @-family's SECOND candidate source. `engine:candidates()` reads
 				-- the static matcher's buckets, and no @-tag has ever been in them:
 				-- the single-letter tags live in the dynamic engine and the
@@ -2068,7 +2063,7 @@ local function main()
 				-- Prepended, not appended: this row is the one the magic key will
 				-- actually deliver (the static matcher has nothing for "@…"), and the
 				-- bubble renders the first row undimmed.
-				if hotstrings_on and dyn_hotstrings and type(dyn_hotstrings.preview_candidates) == "function" then
+				if hotstrings_on and not result and dyn_hotstrings and type(dyn_hotstrings.preview_candidates) == "function" then
 					local extra = dyn_hotstrings.preview_candidates(engine:current_buffer(),
 						engine:buffer_starts_at_word_boundary())
 					for index = #extra, 1, -1 do
@@ -2085,7 +2080,8 @@ local function main()
 				-- "star" while the last character typed is the magic key, since that
 				-- is the family about to validate; "autocorrect" otherwise. The kind
 				-- decides which of the four toggles gates the bubble.
-				local kind = (ch == MagicKey.get()) and "star" or "autocorrect"
+				local magic_next = over > 0 and candidates[1].by_magic
+				local kind = (magic_next or over == 0 and ch == MagicKey.get()) and "star" or "autocorrect"
 				-- Drawn once the throttle window closes, off this keystroke. Only a
 				-- drawn offer is counted: one refused (a toggle, the category or the
 				-- renderer) or replaced by the next key before its draw was never
@@ -2144,7 +2140,7 @@ local function main()
 			-- @-tag expansion (e.g. "@p★" → first name, "td★" → date).
 			-- Must run AFTER the static hotstring matcher so explicit triggers
 			-- take precedence over dynamic expansions.
-			if not opts.dry_run and hotstrings_on and dyn_hotstrings and dyn_hotstrings.is_enabled() and not result then
+			if not opts.dry_run and hotstrings_on and dyn_hotstrings and dyn_hotstrings.is_enabled() and not (result or waiting) then
 				-- The built-in dates, @-tags and @-combos honour the expansion delay
 				-- like every other source: the tail they would erase, the trigger
 				-- included, is timed by this engine and judged by the same gate.

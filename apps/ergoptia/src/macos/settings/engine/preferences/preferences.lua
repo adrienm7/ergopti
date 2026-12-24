@@ -78,6 +78,7 @@ local AppProfileOverrides = require("ai.engine.policy.app_profile_overrides")
 local ProfileRegistry = require("ai.engine.settings.profile_registry_codec")
 local NEVER_MS = require("ai.engine.request_plan.debounce").NEVER_MS
 local HotstringCore = require("hotstrings.engine.matcher.engine")
+local DelayRules = require("hotstrings.engine.matcher.delay_rules")
 local WrapPreferences = require("menu.engine.wrap_preferences")
 local UserModels = require("settings.engine.publication.user_models")
 local CapsWordPolicy = require("keyboard.engine.caps_word_auto_off")
@@ -625,7 +626,7 @@ local SCALAR_VALUE_RULES = {
 	end,
 	-- The engine's own rule: a finite non-negative number of seconds, 0 = never.
 	idle_reset_seconds = function(value)
-		if HotstringCore.valid_idle_reset_seconds(value) then return true end
+		if DelayRules.valid_idle_reset_seconds(value) then return true end
 		return false, "the idle reset is not a finite non-negative number of seconds"
 	end,
 	-- The engine's own rule: a whole number from 1 (no cascade) to 10.

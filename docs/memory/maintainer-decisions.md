@@ -884,12 +884,22 @@ Studio port:
 
 - An identity rule (output equal to the trigger) is a mask on every OS: it wins
   with no edit and blocks shorter rules, as Windows always did.
-- Priority first, then trigger length: the higher effective priority (entry >
-  section > file > source tier) wins even against a longer trigger; at equal
-  priority the longer trigger wins; then group order, then registration order.
-  The end-character/immediate rule follows the same order, and a final
-  end-character entry of strictly higher priority holds an immediate one back
-  whatever its length. Mechanisms: `text-input-and-config.md`,
+- Order of priority and length: replaced on 2026-12-24, below.
+
+## Overlapping hotstrings: the longer one wins (2026-12-24)
+
+Decided by the maintainer on 2026-12-24, for Windows, macOS, Linux and the web
+engines, in place of « priority first » (2026-12-04):
+
+- When two hotstrings cover the same letters (`ab` and `ab` with a space), the
+  longer trigger wins, whatever the priorities. Priority decides between equal
+  lengths, then group order, then registration order.
+- The short one fires at once, so nothing is lost when no key follows. When the
+  longer one completes on the letters typed, it takes back what the short one
+  wrote. Nothing depends on the typing speed.
+- A Backspace, a click, an arrow or a change of window ends the longer one's
+  chance. Only a result that cannot be taken back (an action, a pressed key)
+  waits for the next key instead. Mechanisms: `text-input-and-config.md`,
   `project-hotstring-collision-order`.
 
 ## Studio: shortcut typing models the cascade, magic tables stand alone (2026-11-26)
