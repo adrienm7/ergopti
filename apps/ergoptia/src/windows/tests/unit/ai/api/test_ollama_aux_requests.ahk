@@ -362,6 +362,10 @@ _LOAR_Results(World) {
 	Retired := _LORA_CustodyOwner(Asked := [], [(*) => LLM_AuxInvalidate()])
 	AssertEqual(false, _LLM_OllamaInvokeAuxResult(Retired, _LOAR_Receive.Bind(World), 1))
 	AssertEqual(0, World["results"].Length)
+	Gone := _LORA_CustodyOwner(Asked := [], [])
+	LLM_AuxInvalidate()
+	AssertEqual(false, _LLM_OllamaInvokeAuxResult(Gone, _LOAR_Receive.Bind(World), 1))
+	AssertEqual(0, Asked.Length, "a retired request no longer reads its address")
 
 	AssertEqual(true, _LLM_OllamaAuxDeletePaths(["busy"], (*) => false), "the curl ledger owns a locked file")
 	AssertEqual(1, _LLM_CurlCleanupDebt.Count)
