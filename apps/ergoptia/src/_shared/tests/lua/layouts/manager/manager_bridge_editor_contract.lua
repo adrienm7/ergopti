@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/manager_bridge_editor_contract.lua
+--- _shared/tests/lua/layouts/manager/manager_bridge_editor_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Editor Bridge Contract
@@ -15,7 +15,7 @@
 
 local M = {}
 
-local World = require("tests.lua.layouts.manager_bridge_world")
+local World = require("tests.lua.layouts.manager.manager_bridge_world")
 
 local LAST_SOURCE = { filename = "mine.toml", text = "x" }
 
@@ -118,7 +118,7 @@ local function register_entries(helpers)
 		{ show = "show_tab", take = "take_tab", answer = "studioTab", value = "edit" },
 		{ show = "show_nav", take = "take_nav", answer = "studioNav", value = { text = "[layers]", hold = "caps" } },
 	}
-	helpers.describe("Ergopti Studio entries (shared contract)", function()
+	helpers.describe("Studio entries (shared contract)", function()
 		for _, case in ipairs(cases) do
 			helpers.it("hands over what " .. case.take .. " holds once the page is ready", function()
 				local world = World.new({ editor_window = true })

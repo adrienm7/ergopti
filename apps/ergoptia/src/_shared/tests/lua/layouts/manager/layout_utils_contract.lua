@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layout_utils_contract.lua
+--- _shared/tests/lua/layouts/manager/layout_utils_contract.lua
 
 --- ==============================================================================
 --- MODULE: Keymap Utilities Contract

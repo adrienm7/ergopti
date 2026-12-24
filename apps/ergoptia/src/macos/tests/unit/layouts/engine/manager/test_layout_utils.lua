@@ -1,4 +1,4 @@
---- tests/unit/layouts/engine/test_layout_utils.lua
+--- tests/unit/layouts/engine/manager/test_layout_utils.lua
 
 --- ==============================================================================
 --- MODULE: Shared Keymap Utilities
@@ -9,5 +9,5 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.layouts.layout_utils_contract").register(helpers,
+require("tests.lua.layouts.manager.layout_utils_contract").register(helpers,
 	helpers.shared("shortcuts/data/actions/send_keys.json"))
