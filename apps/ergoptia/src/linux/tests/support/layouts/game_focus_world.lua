@@ -74,9 +74,12 @@ end
 
 --- The driver's logger, each error counted in world.errors and the level of
 --- each line kept in world.lines.
-local function counting_logger(world)
+--- @param world table
+--- @return table logger
+function M.counting_logger(world)
+	world.errors, world.lines = 0, {}
 	local real, double = require(LOGGER), {}
-	for _, level in ipairs({ "info", "start", "success", "error" }) do
+	for _, level in ipairs({ "info", "start", "success", "warn", "error", "debug" }) do
 		double[level] = function(tag, ...)
 			assert(tag ~= "", "a log line names its module")
 			world.lines[#world.lines + 1] = level
@@ -93,7 +96,7 @@ end
 --- @return table Focus The module, initialised.
 --- @return table world
 function M.build(changes)
-	local world = { journal = {}, pending = {}, broken = {}, refused = {}, held = {}, held_reads = 0, errors = 0, lines = {},
+	local world = { journal = {}, pending = {}, broken = {}, refused = {}, held = {}, held_reads = 0,
 		settings = { choice = "physical", apps = { game = "physical" } },
 		chat_settings = { default_keys = { "Enter" }, apps = {}, resync_key = "Backquote" },
 		emulation = { active = true, ergopti = true },
@@ -116,7 +119,7 @@ function M.build(changes)
 		waiting.done(ok, "refused by the desktop")
 	end
 	local Focus
-	M.with_modules({ [LOGGER] = counting_logger(world) }, function()
+	M.with_modules({ [LOGGER] = M.counting_logger(world) }, function()
 		package.loaded[MODULE] = nil
 		Focus = require(MODULE)
 	end)

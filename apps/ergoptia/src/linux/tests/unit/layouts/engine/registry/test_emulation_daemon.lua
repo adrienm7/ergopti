@@ -238,6 +238,7 @@ local function file_cases()
 
 	helpers.it("decodes the shipped keycodes and physical keys", function()
 		with_daemon({}, function(M)
+			helpers.assert_eq(M.status(), { active = false, ergopti = false, number_row = false }, "nothing runs before the start")
 			local deps = M.production_deps({})
 			helpers.assert_eq(deps.registry().keys.KeyA.evdev, 30)
 			helpers.assert_eq(type(deps.keycodes()), "table")

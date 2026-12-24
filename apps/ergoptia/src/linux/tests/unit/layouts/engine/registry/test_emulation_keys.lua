@@ -24,6 +24,14 @@ local function ergopti(leaves, changes)
 	return World.build(layout, changes)
 end
 
+--- Calls a function that must raise at its caller, here; answers the error.
+local function raised(fn, argument)
+	local ok, err = pcall(function() local result = fn(argument); return result end)
+	helpers.assert_eq(ok, false)
+	helpers.assert_true(tostring(err):find("test_emulation_keys.lua", 1, true) ~= nil, tostring(err))
+	return tostring(err)
+end
+
 local function start_cases()
 	helpers.it("names each collaborator it is missing", function()
 		local M, world = ergopti()
@@ -32,24 +40,24 @@ local function start_cases()
 			M._reset_for_test()
 			local deps = World.deps(world)
 			deps[name] = nil
-			local ok, err = pcall(M.init, deps)
-			helpers.assert_eq(ok, false, name)
-			helpers.assert_true(tostring(err):find("needs " .. name, 1, true) ~= nil, tostring(err))
+			local err = raised(M.init, deps)
+			helpers.assert_true(err:find("needs " .. name, 1, true) ~= nil, err)
 			helpers.assert_eq(M.reload_if_started(), nil, "a refused start leaves nothing behind")
 		end
 	end)
 
 	helpers.it("refuses a missing table, a registry without keys and a second start", function()
 		local M, world = ergopti()
-		helpers.assert_eq(pcall(M.init, World.deps(world)), false, "already started")
+		local twice = raised(M.init, World.deps(world))
+		helpers.assert_true(twice:find("already initialized", 1, true) ~= nil, twice)
 		M._reset_for_test()
-		helpers.assert_eq(pcall(M.init, nil), false)
+		local missing = raised(M.init, nil)
+		helpers.assert_true(missing:find("needs its collaborators", 1, true) ~= nil, missing)
 		for _, registry in ipairs({ false, {}, { keys = "none" } }) do
 			local deps = World.deps(world)
 			deps.registry = function() return registry end
-			local ok, err = pcall(M.init, deps)
-			helpers.assert_eq(ok, false)
-			helpers.assert_true(tostring(err):find("physical-key registry", 1, true) ~= nil, tostring(err))
+			local err = raised(M.init, deps)
+			helpers.assert_true(err:find("physical-key registry", 1, true) ~= nil, err)
 		end
 	end)
 
@@ -73,7 +81,8 @@ local function start_cases()
 	helpers.it("answers nothing and takes no key until it is started", function()
 		local M = ergopti()
 		M._reset_for_test()
-		helpers.assert_eq(pcall(M.reload), false)
+		local early = raised(M.reload)
+		helpers.assert_true(early:find("needs M.init first", 1, true) ~= nil, early)
 		helpers.assert_eq(M.legend("KeyQ"), nil)
 		helpers.assert_eq(M.legend_for_evdev(KEY.KeyQ), nil)
 		helpers.assert_eq(M.levels(), nil)
@@ -120,18 +129,39 @@ local function menu_cases()
 		helpers.assert_eq(base({ ergopti_variant = 3, emulated_layout = "ergol", ergopti_base = true }), true,
 			"an outdated leaf is passed over")
 	end)
+end
 
+local function letter_cases()
 	helpers.it("names the layout's own letter for an accented key of the Ergopti family alone", function()
 		local M, world = ergopti()
 		helpers.assert_eq(M.accented_layout_letter("e_grave"), "z")
 		helpers.assert_eq(M.accented_layout_letter("star"), nil, "this variant types no ★")
-		local ok, err = pcall(M.accented_layout_letter, "e_umlaut")
-		helpers.assert_eq(ok, false)
-		helpers.assert_true(tostring(err):find("unknown accented shortcut e_umlaut", 1, true) ~= nil, tostring(err))
+		local unknown = raised(M.accented_layout_letter, "e_umlaut")
+		helpers.assert_true(unknown:find("unknown accented shortcut e_umlaut", 1, true) ~= nil, unknown)
 		world.config.layout.emulated_layout = "ergol"
 		M.reload()
 		helpers.assert_eq(M.status().ergopti, false)
 		helpers.assert_eq(M.accented_layout_letter("e_grave"), nil)
+	end)
+
+	helpers.it("defines no letter for another family that types the same accents", function()
+		local M, world = ergopti({}, { source = function(id)
+			local source = World.shipped(id)
+			source.family = "other"
+			return source
+		end })
+		helpers.assert_eq(M.legend("KeyQ"), "è")
+		helpers.assert_eq(M.accented_layout_letter("e_grave"), nil)
+		helpers.assert_eq(world.lines, { "info", "info" }, "started, then loaded without a warning")
+	end)
+
+	helpers.it("warns of a family that cannot be read", function()
+		local _, world = ergopti({}, { family = function() error("no registry", 0) end, source = function(id)
+			local source = World.shipped(id)
+			source.family = nil
+			return source
+		end })
+		helpers.assert_eq(world.lines, { "info", "warn", "info" })
 	end)
 
 	helpers.it("takes a layout without a family for no Ergopti one, whatever the family answers", function()
@@ -193,6 +223,7 @@ local function route_cases()
 		world.typable = false
 		helpers.assert_eq(M.on_key(event("KeyD", { altgr = true, shift = true })), false)
 		helpers.assert_eq(world.take(), "type:^", "the character path hears of nothing")
+		helpers.assert_eq(world.errors, 1)
 		world.typable = true
 		M.on_key(event("KeyD"))
 		helpers.assert_eq(world.take(), "type:e char:e@32", "the superscript does not land on the next key")
@@ -214,7 +245,9 @@ local function route_cases()
 		helpers.assert_eq(held("KeyD", { shift = true }), 18)
 		helpers.assert_eq(held("KeyD"), nil, "the step needs a Shift the hand does not hold")
 	end)
+end
 
+local function refused_cases()
 	helpers.it("passes every key it cannot name and every press it cannot read", function()
 		local M, world = ergopti()
 		helpers.assert_eq(M.on_key(nil), false)
@@ -240,6 +273,13 @@ local function route_cases()
 		helpers.assert_eq(consumed, false)
 		helpers.assert_eq(on_repeat, nil)
 		helpers.assert_eq(world.take(), "chord:ctrl+shift+z@16")
+		helpers.assert_eq(world.errors, 1)
+		world.pressable = true
+		for _, mod in ipairs({ "alt", "meta" }) do
+			helpers.assert_eq(M.on_key(event("KeyQ", { [mod] = true })), true)
+			helpers.assert_eq(world.take(), "chord:" .. mod .. "+z@16")
+		end
+		helpers.assert_eq(world.errors, 1)
 	end)
 end
 
@@ -295,5 +335,7 @@ end
 
 helpers.describe("layout emulation: starting", start_cases)
 helpers.describe("layout emulation: what the menu reads", menu_cases)
+helpers.describe("layout emulation: the letters of the accented keys", letter_cases)
 helpers.describe("layout emulation: the route of a press", route_cases)
+helpers.describe("layout emulation: the presses it leaves alone", refused_cases)
 helpers.describe("layout emulation: repeats", repeat_cases)
