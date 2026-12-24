@@ -23,7 +23,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '../../..');
+const { rel, REPO_ROOT: ROOT } = require('../../lib/repo-paths.cjs');
 const mutant = process.env.__STRYKER_ACTIVE_MUTANT__;
 
 /** Gives a vm context the active mutant, which instrumented code reads there. */
@@ -49,7 +49,7 @@ async function main() {
 	for (const script of target.existing) {
 		const child = spawnSync(
 			process.execPath,
-			['-r', __filename, path.join(ROOT, 'tools/test', script)],
+			['-r', __filename, path.join(ROOT, rel('tools.test'), script)],
 			{ cwd: ROOT, stdio: 'ignore' }
 		);
 		if (child.status !== 0) throw new Error(`${script} failed`);

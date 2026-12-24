@@ -429,4 +429,4 @@ function createDocument() {
 	return document;
 }
 
-module.exports = { createDocument, makeEvent };
+module.exports = { createDocument };

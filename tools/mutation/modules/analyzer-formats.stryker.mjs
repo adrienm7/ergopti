@@ -8,19 +8,21 @@
  * every mutant to be killed.
  *
  * USAGE:
- *   MUTATION_TARGET=board_image npx stryker run \
- *       tools/mutation/modules/analyzer-formats.stryker.mjs
+ *   MUTATION_TARGET=board_image npx stryker run <this file>
  * ==============================================================================
  */
 
 import os from 'node:os';
+import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 import paths from '../../lib/paths.cjs';
 
 const require = createRequire(import.meta.url);
 const TARGETS = require('./analyzer-formats.targets.cjs');
 
+const HARNESS = fileURLToPath(new URL('./analyzer-formats.harness.cjs', import.meta.url));
 const name = process.env.MUTATION_TARGET;
 // Two runs of one target side by side (two line ranges) must not share their files.
 const run = process.env.MUTATION_RUN ? `${name}-${process.env.MUTATION_RUN}` : name;
@@ -33,7 +35,8 @@ const config = {
 	// Stryker would head every script with a comment, which a byte-exact check of a vendored file refuses.
 	disableTypeChecks: false,
 	commandRunner: {
-		command: 'node --max-old-space-size=1500 tools/mutation/modules/analyzer-formats.harness.cjs'
+		// Relative to the working folder, which is Stryker's sandbox when the command runs.
+		command: `node --max-old-space-size=1500 ${path.relative(process.cwd(), HARNESS)}`
 	},
 	mutate: [paths.sharedRel(`ui/layout_analysis/${target.script}`)],
 	reporters: ['clear-text', 'json'],

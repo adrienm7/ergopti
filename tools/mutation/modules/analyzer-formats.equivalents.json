@@ -1,7 +1,7 @@
 {
 	"equivalents": [
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/board_image.js",
+			"file": "board/board_image.js",
 			"line": 44,
 			"source": ".replace(/^-+|-+$/g, '')",
 			"original": "/^-+|-+$/g",
@@ -9,7 +9,7 @@
 			"reason": "The previous replace turns each run of non-alphanumerics, dashes included, into one dash, so ^-+ and ^- match the same text."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/board_image.js",
+			"file": "board/board_image.js",
 			"line": 44,
 			"source": ".replace(/^-+|-+$/g, '')",
 			"original": "/^-+|-+$/g",
@@ -17,7 +17,7 @@
 			"reason": "At most one trailing dash exists after the previous replace, so -+$ and -$ match the same text."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/board_image.js",
+			"file": "board/board_image.js",
 			"line": 46,
 			"source": ".replace(/-+$/, '');",
 			"original": "/-+$/",
@@ -25,7 +25,7 @@
 			"reason": "slice() takes a prefix of a string without adjacent dashes, so it ends in at most one dash."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"file": "board/best_swaps.js",
 			"line": 78,
 			"source": "const slotOf = [];",
 			"original": "[]",
@@ -33,7 +33,7 @@
 			"reason": "start is a permutation of all unit indices, so index 0 is overwritten before any read."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"file": "board/best_swaps.js",
 			"line": 86,
 			"source": "for (let i = 0; i < movable.length; i++)",
 			"original": "i < movable.length",
@@ -41,7 +41,7 @@
 			"reason": "At i == length the inner loop starts past the end and never runs."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"file": "board/best_swaps.js",
 			"line": 103,
 			"source": "const order = (x, y) => y.gain - x.gain || (x.codes.join() < y.codes.join() ? -1 : 1);",
 			"original": "x.codes.join() < y.codes.join()",
@@ -49,7 +49,7 @@
 			"reason": "No two listed moves have the same codes, so the joins are never equal."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"file": "board/best_swaps.js",
 			"line": 113,
 			"source": "for (const u of [a, b]) if (!(unitBest.get(u) >= gain)) unitBest.set(u, gain);",
 			"original": "unitBest.get(u) >= gain",
@@ -57,7 +57,7 @@
 			"reason": "Differs only when equal, where it sets the same value again and keeps the Map order."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"file": "board/best_swaps.js",
 			"line": 120,
 			"source": "return found",
 			"original": "found.slice()",
@@ -65,7 +65,7 @@
 			"reason": "found is only read by best(), which sorts with a total order and returns a new slice."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"file": "board/best_swaps.js",
 			"line": 134,
 			"source": "for (let i = 0; i < keys.length; i++)",
 			"original": "i < keys.length",
@@ -73,7 +73,7 @@
 			"reason": "At i == length the j loop starts past the end."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"file": "board/best_swaps.js",
 			"line": 135,
 			"source": "for (let j = i + 1; j < keys.length; j++)",
 			"original": "j < keys.length",
@@ -81,7 +81,7 @@
 			"reason": "At j == length the k loop starts past the end."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"file": "board/best_swaps.js",
 			"line": 158,
 			"source": "return kept",
 			"original": "kept.slice()",
@@ -89,7 +89,7 @@
 			"reason": "kept is only read by best(), which sorts with a total order and returns a new slice."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"file": "board/best_swaps.js",
 			"line": 186,
 			"source": "if (className) node.className = className;",
 			"original": "className",
@@ -97,7 +97,7 @@
 			"reason": "Every el() call in this file passes a non-empty class."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/best_swaps.js",
+			"file": "board/best_swaps.js",
 			"line": 187,
 			"source": "if (text !== undefined) node.textContent = text;",
 			"original": "text !== undefined",
@@ -105,7 +105,7 @@
 			"reason": "el() text is only assigned when given; textContent = undefined on a new childless node leaves it empty."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/worst_groups.js",
+			"file": "board/worst_groups.js",
 			"line": 50,
 			"source": "if (text !== undefined) node.textContent = text;",
 			"original": "text !== undefined",
@@ -113,7 +113,7 @@
 			"reason": "el() text is only assigned when given; textContent = undefined on a new childless node leaves it empty."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/worst_groups.js",
+			"file": "board/worst_groups.js",
 			"line": 68,
 			"source": "if (base && typeof base === 'object') {",
 			"original": "typeof base === 'object'",
@@ -121,7 +121,7 @@
 			"reason": "A cell is null, a string or {dead}: a truthy value left after the string case is an object."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/worst_groups.js",
+			"file": "board/worst_groups.js",
 			"line": 88,
 			"source": "(codes || []).forEach((code, index) => {",
 			"original": "[]",
@@ -129,7 +129,7 @@
 			"reason": "When codes is null the marks built are discarded: mark() is then passed null."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/worst_groups.js",
+			"file": "board/worst_groups.js",
 			"line": 191,
 			"source": "found.id = `la-ngram-words-${++wordsSerial}`;",
 			"original": "++wordsSerial",
@@ -137,7 +137,7 @@
 			"reason": "Only the uniqueness of the ids and the aria-controls link are used."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/board/worst_groups.js",
+			"file": "board/worst_groups.js",
 			"line": 249,
 			"source": "if (target) target.focus();",
 			"original": "target",
@@ -145,7 +145,7 @@
 			"reason": "The redraw keeps more rows than the limit, so both the button and the row always exist."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"file": "score_settings.js",
 			"line": 105,
 			"source": "return value && typeof value === 'object' ? value : {};",
 			"original": "value && typeof value === 'object'",
@@ -153,7 +153,7 @@
 			"reason": "parse(), the only consumer of stored(), turns every non-object into {} and reads an object unchanged."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"file": "score_settings.js",
 			"line": 105,
 			"source": "return value && typeof value === 'object' ? value : {};",
 			"original": "value && typeof value === 'object'",
@@ -161,7 +161,7 @@
 			"reason": "Differs only for non-objects and null, which parse() turns into {}."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"file": "score_settings.js",
 			"line": 105,
 			"source": "return value && typeof value === 'object' ? value : {};",
 			"original": "typeof value === 'object'",
@@ -169,7 +169,7 @@
 			"reason": "Differs only for truthy primitives, which parse() reads as having no settings."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"file": "score_settings.js",
 			"line": 106,
 			"source": "} catch {",
 			"original": "catch block returning {}",
@@ -177,7 +177,7 @@
 			"reason": "stored() then returns undefined, and parse(undefined) equals parse({})."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"file": "score_settings.js",
 			"line": 114,
 			"source": "if (value === undefined || value === null) return fallback();",
 			"original": "value === undefined",
@@ -185,7 +185,7 @@
 			"reason": "Each of the five engine checks, given undefined, returns the same defaults as its fallback without warning."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"file": "score_settings.js",
 			"line": 134,
 			"source": "const value = saved && typeof saved === 'object' ? saved : {};",
 			"original": "typeof saved === 'object'",
@@ -193,7 +193,7 @@
 			"reason": "Numbers, strings, booleans and functions have none of the saved setting keys."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/score_settings.js",
+			"file": "score_settings.js",
 			"line": 173,
 			"source": "return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);",
 			"original": "keys.length === Object.keys(b).length",
@@ -201,7 +201,7 @@
 			"reason": "Every compared pair has the same key set: the engine refuses a missing or extra key."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"file": "shortcut_typing/shortcut_option.js",
 			"line": 66,
 			"source": "const kept = new Set(Array.isArray(ids) ? ids : []);",
 			"original": "[]",
@@ -209,7 +209,7 @@
 			"reason": "The result is filtered to catalogue section ids, and no section has that id."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"file": "shortcut_typing/shortcut_option.js",
 			"line": 98,
 			"source": "} catch {",
 			"original": "catch block throwing hotstrings_unreadable",
@@ -217,7 +217,7 @@
 			"reason": "read stays undefined, so the next check throws the same refusal."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"file": "shortcut_typing/shortcut_option.js",
 			"line": 143,
 			"source": "if (url === null || typeof Worker !== 'function') throw new Error('no worker');",
 			"original": "typeof Worker !== 'function'",
@@ -225,7 +225,7 @@
 			"reason": "new Worker on a non-function throws inside the same try and takes the same on-page fallback."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"file": "shortcut_typing/shortcut_option.js",
 			"line": 143,
 			"source": "if (url === null || typeof Worker !== 'function') throw new Error('no worker');",
 			"original": "'no worker'",
@@ -233,7 +233,7 @@
 			"reason": "The error is caught just below and its message is never read."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"file": "shortcut_typing/shortcut_option.js",
 			"line": 215,
 			"source": "return cells && typeof cells[0] === 'string' ? cells[0] : null;",
 			"original": "typeof cells[0] === 'string'",
@@ -241,7 +241,7 @@
 			"reason": "The only caller compares the value with === to catalogue strings, so a non-string matches nothing, like null."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js",
+			"file": "shortcut_typing/shortcut_option.js",
 			"line": 335,
 			"source": "if (text !== undefined) node.textContent = text;",
 			"original": "text !== undefined",
