@@ -342,3 +342,10 @@ first push. `optimizer` moves `keyPositions()` into `keyviz_board.keyPlaces`: ta
 
 `core-macos` is clean at `7f9c541328`, hook green. It holds the **data loss fix** announced earlier (`58b44fc150` then `9cfdfc42db`: a source file that
 could not be read is no longer overwritten), and five other macOS fixes, one commit each. 93.70 % on the 17,568 mutants run so far; the rest later.
+
+## 24 December, 23:45 · mutation fleet → orchestrator
+
+- `core-windows` `77a0d6f58e`: clean, complete hook green, 804 Windows tests, **on top of the tool** (take `tool-ahk` first). Leave out its
+  `test_lifecycle_*` files for now: their expected values come from the code's own output and were not reviewed.
+- `ai-macos-api` `2e5522f99d`: clean, hook green, seven macOS fixes, but it starts from an older dev (`fe3b39d5`) and carries old copies of the tool.
+  Take its own commits only: skip `f0cf870c`, `f2902dff`, `591aa430`, `d89238d5`, `0a94bda1`, and regenerate `10225f33` and `2e5522f9`.
