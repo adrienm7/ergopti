@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: Run Every Generator Mutation Suite
  * DESCRIPTION:
- * Pins `npm run gen` (tools/build/gen-all.cjs) over a fake registry: the listing,
+ * Pins `npm run gen` (gen-all.cjs) over a fake registry: the listing,
  * the order of the runs, what each failure prints and the exit code; and the
- * launcher it calls (tools/build/run-generator.cjs). No generator runs.
+ * launcher it calls (run-generator.cjs). No generator runs.
  * ==============================================================================
  */
 
@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 
-import { FAKE_BUILD, fakeConsole, loadScript } from './lib/load-script.js';
+import { FAKE_BUILD, FAKE_TOOLS, fakeConsole, loadScript } from './lib/load-script.js';
 
 const RED = '\x1b[31m';
 const GREEN = '\x1b[32m';
@@ -22,8 +22,8 @@ const RESET = '\x1b[0m';
 const ONE = { script: 'codegen/one.cjs', outputs: ['out/one.lua', 'out/shared.lua'] };
 const TWO = { script: 'build/two.js', note: 'runs last', outputs: ['out/two.js'] };
 const ON_DISK = [
-	'/repo/tools/codegen/one.cjs',
-	'/repo/tools/build/two.js',
+	`${FAKE_TOOLS}/codegen/one.cjs`,
+	`${FAKE_BUILD}/two.js`,
 	'/repo/out/one.lua',
 	'/repo/out/shared.lua',
 	'/repo/out/two.js'
@@ -155,7 +155,7 @@ test('a failure with one stream missing still shows the other', () => {
 
 test('a declared output nothing produced fails the run once, naming each file', () => {
 	const disk = ON_DISK.filter((target) => !/shared\.lua|two\.js$/.test(target));
-	disk.push('/repo/tools/build/two.js');
+	disk.push(`${FAKE_BUILD}/two.js`);
 	const { exits, lines } = runAll({ disk });
 	assert.deepEqual(exits, [1]);
 	assert.deepEqual(lines.slice(2), [
@@ -191,7 +191,7 @@ test('a generator runs in Node from the root, under the write preload', () => {
 	assert.deepEqual(calls, [
 		[
 			'/bin/node',
-			['--require', '/repo/tools/build/generated-writes.cjs', '/repo/tools/codegen/one.cjs'],
+			['--require', `${FAKE_BUILD}/generated-writes.cjs`, `${FAKE_TOOLS}/codegen/one.cjs`],
 			{ cwd: '/repo', stdio: 'pipe' }
 		]
 	]);
@@ -199,7 +199,7 @@ test('a generator runs in Node from the root, under the write preload', () => {
 
 test('the environment gains the preload after the options it already has', () => {
 	const { generatorEnvironment } = launcher();
-	const preload = '--require "/repo/tools/build/generated-writes.cjs"';
+	const preload = `--require "${FAKE_BUILD}/generated-writes.cjs"`;
 	assert.deepEqual(generatorEnvironment(), { HOME: '/me', NODE_OPTIONS: preload });
 	const own = Object.freeze({ A: '1', NODE_OPTIONS: '--no-deprecation' });
 	assert.deepEqual(generatorEnvironment(own), {
@@ -210,9 +210,9 @@ test('the environment gains the preload after the options it already has', () =>
 });
 
 test('a Windows path reaches NODE_OPTIONS with forward slashes', () => {
-	const { generatorEnvironment } = launcher('C:\\repo\\tools\\build');
+	const { generatorEnvironment } = launcher(`C:${FAKE_BUILD.replaceAll('/', '\\')}`);
 	assert.equal(
 		generatorEnvironment({}).NODE_OPTIONS,
-		'--require "C:/repo/tools/build/generated-writes.cjs"'
+		`--require "C:${FAKE_BUILD}/generated-writes.cjs"`
 	);
 });

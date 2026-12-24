@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Build Script Loader
  * DESCRIPTION:
- * Runs one script of tools/build/ from the tree the test sits in, with its
+ * Runs one build script (tools, folder build) from the tree the test sits in, with its
  * modules, console and process replaced, and hands back its private functions.
  *
  * FEATURES & RATIONALE:
@@ -23,8 +23,11 @@ import vm from 'node:vm';
 
 const BUILD = path.resolve(import.meta.dirname, '../../../../../build');
 
+/** The tools folder of the repository a loaded script believes it belongs to. */
+export const FAKE_TOOLS = '/repo/tools';
+
 /** The folder a loaded script believes it sits in. */
-export const FAKE_BUILD = '/repo/tools/build';
+export const FAKE_BUILD = `${FAKE_TOOLS}/build`;
 
 /**
  * Turns the module statements of a script into plain statements.
@@ -47,7 +50,7 @@ function asFunctionBody(source) {
 }
 
 /**
- * Loads a script of tools/build/.
+ * Loads a build script.
  * @param {string} name File name.
  * @param {object} options
  * @param {Record<string, object>} options.modules Every module it may load, by specifier.
@@ -95,11 +98,11 @@ export function fakeConsole() {
  * An in-memory fs holding text files only: a read or a write outside UTF-8, or
  * of an unknown file, throws.
  * @param {Record<string, string>} files Content by absolute path.
+ * @param {unknown[][]} [events] Where to list the changes, for a script that throws.
  * @returns {{readFileSync: Function, writeFileSync: Function, mkdirSync: Function,
  *   events: unknown[][], reads: string[]}} `events` lists the folders made and files written.
  */
-export function fakeTextFs(files) {
-	const events = [];
+export function fakeTextFs(files, events = []) {
 	const reads = [];
 	return {
 		events,
