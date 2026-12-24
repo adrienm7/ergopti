@@ -264,10 +264,10 @@ footer {
 	padding: 0;
 	width: var(--ke-target);
 }
-.list tbody tr {
+tbody tr {
 	cursor: pointer;
 }
-.list tbody tr:hover {
+tbody tr:hover {
 	background: var(--scale-row-hover);
 }
 .list button {
