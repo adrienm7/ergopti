@@ -1,0 +1,7 @@
+<!-- packages/services/clipboard/CHANGELOG.md -->
+
+# @ergopti/clipboard
+
+## Unreleased
+
+- Moved out of the application: each driver's clipboard access.

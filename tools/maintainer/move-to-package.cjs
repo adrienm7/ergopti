@@ -60,7 +60,7 @@ const CODE_DIR = 'src';
 /** Counted where the application holds the file, its mount, so a move leaves it alone. */
 const MOUNT_BASELINE = 'hex-literal-baseline.json';
 /** Prepared files copied to the package root when present. */
-const OPTIONAL_FILES = Object.freeze(['competitors.json']);
+const OPTIONAL_FILES = Object.freeze(['README.fr.md', 'competitors.json', 'competitors.fr.json']);
 
 /**
  * Assigns every tracked file of the moved folders its place in the package.

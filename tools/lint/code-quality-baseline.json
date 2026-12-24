@@ -4,8 +4,8 @@
 		"files": 4196,
 		"total": 18490,
 		"complex_function": 3172,
-		"long_function": 4942,
 		"dead_export": 880,
+		"long_function": 4942,
 		"duplicate_block": 3380,
 		"long_file": 5798,
 		"import_cycle": 318
@@ -1449,29 +1449,6 @@
 		},
 		"apps/ergoptia/src/linux/apps/ui/chooser.lua": {
 			"complex_function": 1,
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/clipboard.lua": {
-			"complex_function": 4,
-			"dead_export": 1,
-			"import_cycle": 1,
-			"long_file": 6,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/owner.lua": {
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/owner_worker.lua": {
-			"complex_function": 2,
-			"duplicate_block": 1,
-			"long_file": 1,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/selection_transaction.lua": {
-			"complex_function": 3,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/wayland_selection_counter.lua": {
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/events/input_activity.lua": {
@@ -5526,9 +5503,6 @@
 			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
-			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/core/events/timer_scheduler.lua": {
 			"complex_function": 2,
@@ -12718,6 +12692,32 @@
 		"packages/services/ai/src/macos/engine/settings/profiles.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
+		},
+		"packages/services/clipboard/src/linux/adapters/clipboard.lua": {
+			"complex_function": 4,
+			"dead_export": 1,
+			"import_cycle": 1,
+			"long_file": 6,
+			"long_function": 2
+		},
+		"packages/services/clipboard/src/linux/adapters/owner.lua": {
+			"import_cycle": 1
+		},
+		"packages/services/clipboard/src/linux/adapters/owner_worker.lua": {
+			"complex_function": 2,
+			"duplicate_block": 1,
+			"long_file": 1,
+			"long_function": 2
+		},
+		"packages/services/clipboard/src/linux/adapters/selection_transaction.lua": {
+			"complex_function": 3,
+			"long_function": 2
+		},
+		"packages/services/clipboard/src/linux/adapters/wayland_selection_counter.lua": {
+			"import_cycle": 1
+		},
+		"packages/services/clipboard/src/macos/adapters/clipboard.lua": {
+			"complex_function": 1
 		},
 		"packages/services/i18n/src/common/core.lua": {
 			"complex_function": 1

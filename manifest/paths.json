@@ -80,7 +80,8 @@
 		"layouts.macos_archive": "{layouts}/catalog/platforms/macos/archive",
 		"site.assets": "{site}/static",
 		"dictionary.package": "{packages}/features/dictionary",
-		"apps.package": "{packages}/features/apps"
+		"apps.package": "{packages}/features/apps",
+		"clipboard.package": "{packages}/services/clipboard"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -728,6 +729,18 @@
 		{
 			"to": "{ergoptia.linux}/apps/strings.lua",
 			"from": ["{apps.package}/src/linux/strings.lua"]
+		},
+		{
+			"to": "{ergoptia.windows}/clipboard",
+			"from": ["{clipboard.package}/src/windows"]
+		},
+		{
+			"to": "{ergoptia.macos}/clipboard",
+			"from": ["{clipboard.package}/src/macos"]
+		},
+		{
+			"to": "{ergoptia.linux}/clipboard",
+			"from": ["{clipboard.package}/src/linux"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],

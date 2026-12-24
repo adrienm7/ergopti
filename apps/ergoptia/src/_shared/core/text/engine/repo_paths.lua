@@ -90,6 +90,7 @@ return {
 		["layouts.macos_archive"] = "packages/layout/layouts/catalog/platforms/macos/archive",
 		["dictionary.package"] = "packages/features/dictionary",
 		["apps.package"] = "packages/features/apps",
+		["clipboard.package"] = "packages/services/clipboard",
 	},
 	products = {
 		["reverse_dns"] = "fr.ergopti",
