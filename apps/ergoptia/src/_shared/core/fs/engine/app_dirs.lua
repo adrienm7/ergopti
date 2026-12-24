@@ -64,6 +64,7 @@ return {
 		macos_folder_name = "Ergoptia",
 		macos_user_config_folder = "karabiner",
 		macos_system_folder_name = "Ergoptia",
+		macos_former_system_folder_names = { "Ergopti", "ErgoptiPlus" },
 	},
 	migration = {
 		backup_suffix = ".before-folder-migration",
