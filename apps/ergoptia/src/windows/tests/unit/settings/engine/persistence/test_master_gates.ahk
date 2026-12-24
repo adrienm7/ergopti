@@ -340,6 +340,15 @@ _A1_DesiredMenu() {
 Test("master intent: disabled masters retain editable checked children (a1-desired)",
 	_A1_WithDesiredFixture.Bind(_A1_DesiredMenu))
 
+; A second initialization would record the disabled runtime as the user's intent.
+_A1_SecondInitializationIsRefused() {
+	global Features, TapHold
+	AssertThrows(() => MasterGateInitialize(Features, TapHold, IsCategoryGated), "the desired state has one initialization")
+	AssertEqual(true, MasterGateState()["features"]["layout"]["number_row_reorder_edges"], "the retained intent is untouched")
+}
+Test("master intent: a second initialization is refused and keeps the first intent (a1-desired)",
+	_A1_WithDesiredFixture.Bind(_A1_SecondInitializationIsRefused))
+
 _A1_DesiredWrite() {
 	global Features
 	Observed := { updates: [] }

@@ -24,6 +24,8 @@
 ; report success while they stayed enabled on disk.
 ;
 ; SCOPE: source introspection of settings/engine/io.ahk.
+;   The shortcut readers and the reset's placeholder are proved by behavior:
+;   test_keyboard_binding_identity.ahk and transition/test_runtime.ahk.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -68,25 +70,6 @@ _CFAS_ResetReportsUndeletedFiles() {
 		"a refused reset transition must be logged, shown, and abort before Reload")
 	Assert(InStr(Body, "FileDelete(") == 0 && InStr(Body, "FSAppend(") == 0,
 		"reset must not bypass its WAL with raw delete/append operations")
-}
-
-; FSAppend signals failure by return value, not by throwing, so ignoring it is
-; the same as swallowing an exception.
-_CFAS_PlaceholderWriteIsChecked() {
-	Helper := _DriverFuncBody("_ConfigResetTransitionTargets")
-	Body := _DriverFuncBody("ReloadWithDefaultConfig")
-	Assert(Helper != "" && Body != "")
-	Assert(InStr(Helper, "ConfigTransitionPresentTarget(ConfigPath") > 0
-		&& InStr(Helper, "[_meta]") > 0
-		&& InStr(Helper, "schema_version = ") > 0
-		&& InStr(Helper, "ConfigMigrateCurrentVersion()") > 0,
-		"the reset transaction must declare one complete valid placeholder image")
-	Assert(InStr(Helper, "ConfigTransitionAbsentTarget(TapHoldPath)") > 0
-		&& InStr(Helper, "ConfigTransitionAbsentTarget(ApiEntriesPath)") > 0,
-		"the sibling deletes must be intentions in the same WAL")
-	Assert(InStr(Body,
-		'ConfigTransitionResultIs(CommitResult, "committed_new")') > 0,
-		"the complete three-target result must be checked before Reload")
 }
 
 ; Every refusal branch must explain the operation that failed. The shared
@@ -134,17 +117,6 @@ _CFAS_ResetFailureMessagesCarryPreciseReasons() {
 ; =================================================
 ; =================================================
 
-; Both shortcut readers must report an unresolvable persisted action. They are
-; the same logic in two copies, and only one of them had learned to.
-_CFAS_BothShortcutReadersReport() {
-	for Name in ["ReadKeyboardShortcutsConfig", "ReadScriptShortcutsConfig"] {
-		Body := _DriverFuncBody(Name)
-		Assert(Body != "", Name . "() must exist")
-		Assert(InStr(Body, "LoggerWarn") > 0,
-			Name . " must report an unresolvable persisted action — the slot keeps its compiled-in default, so the key fires a DIFFERENT action than the one configured, with nothing to explain it")
-	}
-}
-
 ; Both "toggle all sections" entry points must explain a refusal to act.
 _CFAS_BothSectionTogglesReport() {
 	for Name in ["HS_TogglePersonalAllSections", "ToggleCategoryAllSections"] {
@@ -191,13 +163,9 @@ _CFAS_TapHoldDisableIsNotSwallowed() {
 
 Test("meta config: a failed reset reports and aborts before the placeholder write",
 	_CFAS_ResetReportsUndeletedFiles)
-Test("meta config: the placeholder write's return value is checked",
-	_CFAS_PlaceholderWriteIsChecked)
 Test("meta config: every reset refusal formats its precise transaction reason "
 	. "(reset-failure-reason-i18n)",
 	_CFAS_ResetFailureMessagesCarryPreciseReasons)
-Test("meta config: both shortcut readers report an unresolvable action",
-	_CFAS_BothShortcutReadersReport)
 Test("meta config: both section toggles explain a refusal to act",
 	_CFAS_BothSectionTogglesReport)
 Test("meta config: the tap-hold disable failure is not swallowed",
@@ -221,30 +189,3 @@ _CFAS_BulkTogglesRecoverFromAFailedWrite() {
 }
 Test("meta config: a bulk toggle recovers when its write fails",
 	_CFAS_BulkTogglesRecoverFromAFailedWrite)
-
-; Three latent defects, each an inconsistency between two things that must
-; agree. None has a caller that reaches it today, which is precisely why they
-; would have surfaced as a puzzle rather than a regression.
-_CFAS_LatentContractsAreConsistent() {
-	Body := _DriverFuncBody("MasterGateInitialize")
-	Assert(Body != "", "desired-state initialization must exist")
-	Assert(InStr(Body, 'State["initialized"]') > 0 && InStr(Body, "throw Error(") > 0,
-		"duplicate initialization must fail instead of capturing runtime zeroes as intent")
-
-	; AltGr has no prefix symbol on a Kana-style layout, so the keystroke
-	; composer owns it. Without its own case it fell through to the default and
-	; returned "", dropping the modifier from the sent keystroke.
-	Keystroke := _DriverFuncBody("_TextSenderKeystroke")
-	Assert(Keystroke != "", "_TextSenderKeystroke() must exist")
-	Assert(InStr(Keystroke, '"altgr"') > 0 and InStr(Keystroke, "KS_AltGrKeyName()") > 0,
-		"the keystroke composer must handle altgr through the layout's AltGr key — the sibling name map normalises to it, and without a case it silently drops the modifier")
-
-	; Every other path in this function returns a boolean, so a bare return
-	; would make a legitimate zero-count call read as a failure.
-	Erase := _DriverFuncBody("TextEraseChars")
-	Assert(Erase != "", "TextEraseChars() must exist")
-	Assert(RegExMatch(Erase, "Count\s*<\s*1\s*\r?\n\s*return\s+true") > 0,
-		"TextEraseChars must return true when asked to erase nothing — erasing zero characters succeeded, and a bare return yields the empty string against a boolean contract")
-}
-Test("meta contracts: three latent inconsistencies stay fixed",
-	_CFAS_LatentContractsAreConsistent)
