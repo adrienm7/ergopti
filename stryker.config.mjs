@@ -87,6 +87,7 @@ const config = {
 		// the worker share: the case rules, the registration variants, the
 		// end-character and cascade selection, and the planner that types only
 		// the replacement it can prove a driver would type back.
+		sharedRel('ui/layout_analysis/shortcut_typing/forward_typing.js'),
 		sharedRel('ui/layout_analysis/shortcut_typing/shortcut_typing.js'),
 		// The PDF text reader the Comparer reads a .pdf through: its lexer, its
 		// dictionaries and fonts, and the pen that follows the text operators,

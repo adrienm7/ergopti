@@ -216,7 +216,7 @@ helpers.describe("pressing ★ validates the tooltip on every expansion branch",
 	helpers.it("routes magic dispatch through the shared resolver with the ordinary timing policy", function()
 		local src = dispatch_source()
 		helpers.assert_true(src:find(
-			"Expander%.resolve_magic_action%(%s*before_magic,%s*ordinary_magic_auto_allowed,%s*chars%s*%)") ~= nil,
+			"Expander%.expand_magic%(%s*chars,%s*char_len,%s*ordinary_magic_auto_allowed%s*%)") ~= nil,
 			"the eventtap must ask the same resolver as the tooltip while supplying its exact "
 			.. "ordinary-auto timing decision and physical payload; omitting the policy drops literal autos after a "
 			.. "magic-key change, while applying it to true stars revives the slow-star bug")
@@ -240,18 +240,18 @@ helpers.describe("the repeat-key fallback runs only after every expansion attemp
 		-- Anchor on the CALL, not the bare name: the branch chain is documented in
 		-- prose above it, and matching the name alone finds the comment first.
 		local auto_at   = src:find("Expander%.try_auto_expand")
-		local term_at   = src:find("Expander%.try_terminator_expand")
+		local magic_at  = src:find("Expander%.expand_magic")
 		local repeat_at = src:find("Expander%.try_repeat_feature")
 
 		helpers.assert_true(auto_at ~= nil,   "the auto-expand branch must be locatable")
-		helpers.assert_true(term_at ~= nil,   "the terminator branch must be locatable")
+		helpers.assert_true(magic_at ~= nil,  "the magic-key branch must be locatable")
 		helpers.assert_true(repeat_at ~= nil, "the repeat-key fallback must be locatable")
 
 		helpers.assert_true(auto_at < repeat_at,
 			"the repeat-key fallback must come AFTER the auto-expand branch — it is what the "
 			.. "engine does when no hotstring matched, never a competitor to one that did")
-		helpers.assert_true(term_at < repeat_at,
-			"the repeat-key fallback must come AFTER the terminator branch, for the same reason")
+		helpers.assert_true(magic_at < repeat_at,
+			"the repeat-key fallback must come AFTER the magic-key branch, for the same reason")
 	end)
 end)
 
@@ -267,11 +267,11 @@ end)
 
 helpers.describe("the tooltip's star preview does not second-guess the engine's timing", function()
 	helpers.it("collects star matches without consulting the typing-speed delay", function()
-		local src = helpers.read_driver_source("function M.resolve_magic_action")
+		local src = helpers.read_driver_source("function M.resolve(engine")
 		helpers.assert_true(src ~= nil, "the shared prospective resolver must be locatable")
 		if not src then return end
 
-		local resolver_at = src:find("function M.resolve_magic_action", 1, true)
+		local resolver_at = src:find("function M.resolve(engine", 1, true)
 		local window = src:sub(resolver_at, resolver_at + 6500)
 
 		helpers.assert_true(window:find("mapping_fires") == nil,
@@ -320,6 +320,8 @@ helpers.describe("magic validation through the real keymap eventtap", function()
 			is_case_sensitive = true,
 			is_case_sensitive_strict = true,
 		})
+		Keymap.add("coeur", "HEART_WORD", { auto_expand = true })
+		Keymap.add("coeur" .. STAR, "HEART_SIGN", { auto_expand = true })
 		Keymap.add("plain", "PLAIN_END", {
 			auto_expand = false,
 			is_case_sensitive = true,
@@ -419,6 +421,23 @@ helpers.describe("magic validation through the real keymap eventtap", function()
 				"the slow magic key must commit one hotstring, not the repeat fallback")
 			helpers.assert_eq(effects.emitted[1], SLOW_REPLACEMENT,
 				"the delayed eventtap output must equal the previewed star replacement")
+
+			-- A hotstring that fires at once, and a longer one the magic key completes
+			-- over it: the bubble announces it, and the key takes the text back.
+			reset_context()
+			for _, character in ipairs({ "c", "o", "e", "u", "r" }) do press(character) end
+			drain_immediate_timers(hs_stub)
+			helpers.assert_eq(effects.emitted, { "HEART_WORD" }, "the shorter one fires at once")
+			helpers.assert_true(type(effects.rows) == "table" and effects.rows[1].text == "HEART_SIGN",
+				"the bubble must say that the longer one is still possible")
+			local taken, taken_events = press(STAR)
+			helpers.assert_eq(taken, true)
+			local erased = 0
+			for _, event in ipairs(taken_events or {}) do
+				if event.isDown and event.key == "delete" then erased = erased + 1 end
+			end
+			helpers.assert_eq(erased, #"HEART_WORD", "what the shorter one wrote is erased")
+			helpers.assert_eq(effects.emitted, { "HEART_WORD", "HEART_SIGN" }, "the longer one wins")
 
 			-- The remaining scenarios isolate literal-mapping timing/provenance.
 			-- Repeat was the positive fallback for the true-star scenario above;

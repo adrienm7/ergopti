@@ -33,6 +33,7 @@ local Logger     = require("core.logger.engine.logger")
 local Keycodes   = require("platform.input.keycodes")
 local Manifest   = require("menu.engine.manifest_reader")
 local HotstringCore = require("hotstrings.engine.matcher.engine")
+local DelayRules = require("hotstrings.engine.matcher.delay_rules")
 local TextSender = require("platform.input.text_sender")
 local AppFilter  = require("ai.engine.prediction.app_filter")
 
@@ -153,7 +154,7 @@ local BUFFER_TRIM_BYTE_GATE = BUFFER_MAX_CHARS
 -- longer finger-path time than a bare letter, so the expansion window widens
 -- for them by this factor. Declared once for the three drivers in the shared
 -- timing registry ([hotstrings] complex_key_delay_multiplier, complex_key_carry_ms);
--- the rule is the shared engine's complex_delay_multiplier.
+-- the rule is the shared delay_rules.complex_delay_multiplier.
 local COMPLEX_DELAY_MULT = require("core.timing.engine.timings").ms("hotstrings", "complex_key_delay_multiplier")
 
 -- How long after a complex keystroke the bonus multiplier still applies to
@@ -574,7 +575,7 @@ end
 --- @param secs number hotstrings.idle_reset_seconds; 0 disables the reset.
 --- @return boolean committed False for a value that is not a non-negative number.
 function M.set_idle_reset_seconds(secs)
-	if not HotstringCore.valid_idle_reset_seconds(secs) then
+	if not DelayRules.valid_idle_reset_seconds(secs) then
 		Logger.error(LOG, "Idle reset refused: '%s' is not a non-negative number of seconds.", tostring(secs))
 		return false
 	end
@@ -1598,7 +1599,8 @@ local function run_trigger_checks()
 			if LLMBridge.owns_visible_magic_action(mapping, before_magic) then return true end
 			return mapping_fires(mapping)
 		end, chars)
-		for _, action in ipairs(resolution and resolution.attempts or {}) do
+		-- Over a shorter one, fired or waiting, expand_typed below decides.
+		for _, action in ipairs(resolution and not resolution.over and not CoreState.longer_wait and resolution.attempts or {}) do
 			if action.kind ~= "autocorrect" and Expander.try_auto_expand(
 				action.mapping, text_utils.utf8_len(chars), false, before_magic .. chars) then
 				return true
@@ -1614,30 +1616,9 @@ local function run_trigger_checks()
 			if LLMBridge.owns_visible_magic_action(mapping, before_magic) then return true end
 			return mapping_fires(mapping)
 		end
-		local logical_buffer = before_magic .. CoreState.magic_key
-		local logical_char_len = text_utils.utf8_len(CoreState.magic_key)
-		local resolution = Expander.resolve_magic_action(
-			before_magic, ordinary_magic_auto_allowed, chars)
-		if resolution then
-			for _, action in ipairs(resolution.attempts) do
-				local fired
-				if action.kind == "autocorrect" then
-					fired = Expander.try_terminator_expand(
-						action.mapping, chars, char_len, false, true)
-				else
-					-- Both true star mappings and ordinary autos whose literal suffix
-					-- became the configured magic key commit through the auto emitter.
-					-- Its explicit match buffer avoids mutating shared state while the
-					-- physical NBSP/NNBSP payload is still needed by fallbacks/errors.
-					fired = Expander.try_auto_expand(
-						action.mapping, logical_char_len, false, logical_buffer)
-				end
-				if fired then return true end
-				-- A no-op (a mask) wins without an edit: returning immediately keeps
-				-- it masking the repeat fallback.
-				if action.is_noop then return false end
-			end
-		end
+		local fired, masked = Expander.expand_magic(chars, char_len, ordinary_magic_auto_allowed)
+		if fired then return true end
+		if masked then return false end
 
 		local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult
 		if (star_allowed == 0 or _tc_dt <= star_allowed)
@@ -1647,7 +1628,7 @@ local function run_trigger_checks()
 		return false
 	end
 
-	-- The typed character's arbitration over both paths (priority, then length,
+	-- The typed character's arbitration over both paths (length, then priority,
 	-- a mask blocking every lower candidate) is owned by Expander.expand_typed,
 	-- which try_expand and the corpus replays reach too. An expired winner fires
 	-- nothing else, but the repeat fallback below still applies; a mask ends the
@@ -2013,7 +1994,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- so that word stays in the buffer for it ("ab", a pause, Backspace,
 	-- Backspace, "c★" expands). An empty buffer at a word start has nothing to
 	-- forget and keeps the empty line a terminal Return left.
-	if HotstringCore.idle_resets_word(previous_key_ms, now * 1000, CoreState.WORD_TIMEOUT_SEC, 0) then
+	if DelayRules.idle_resets_word(previous_key_ms, now * 1000, CoreState.WORD_TIMEOUT_SEC, 0) then
 		local edits_word = keyCode == Keycodes.BACKSPACE
 			and not (flags.cmd or flags.ctrl or flags.alt)
 		if not edits_word and (CoreState.buffer ~= "" or not CoreState.start_is_word_boundary) then
@@ -2252,7 +2233,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- and we must not stretch an expansion delay across that gap.
 	local is_complex       = (flags.shift or flags.alt) and true or false
 	-- The shared rule (autocorrections are excluded later, by the mapping's group).
-	local complex_mult     = HotstringCore.complex_delay_multiplier(is_complex,
+	local complex_mult     = DelayRules.complex_delay_multiplier(is_complex,
 		CoreState.last_key_was_complex == true, dt * 1000, COMPLEX_DELAY_MULT, COMPLEX_CARRY_MS, true)
 	CoreState.last_key_was_complex = is_complex
 

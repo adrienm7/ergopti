@@ -148,7 +148,7 @@ TestPrefixWatcher_PreviewWinnerByPriority() {
 Test("prefix watcher: higher priority wins the preview (matches the engine fire winner)",
 	TestPrefixWatcher_PreviewWinnerByPriority)
 
-TestPrefixWatcher_PreviewPriorityBeatsLength() {
+TestPrefixWatcher_PreviewLengthBeatsPriority() {
 	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_Suppressed, ScriptInformation
 	MK := ScriptInformation["MagicKey"]
 	HSE_RegistryClear()
@@ -156,10 +156,10 @@ TestPrefixWatcher_PreviewPriorityBeatsLength() {
 	HSE_Suppressed := 0
 	HSE_FeedReset(true)
 	try {
-		ShortSpec := HSE_Register("*?", "bc" . MK, 0,
+		HSE_Register("*?", "bc" . MK, 0,
 			Map("Replacement", "short", "Priority", 99,
 				"Category", "test", "Section", "short"))
-		HSE_Register("*?", "abc" . MK, 0,
+		LongSpec := HSE_Register("*?", "abc" . MK, 0,
 			Map("Replacement", "long", "Priority", 10,
 				"Category", "test", "Section", "long"))
 		HSE_Buffer := "abc"
@@ -168,17 +168,17 @@ TestPrefixWatcher_PreviewPriorityBeatsLength() {
 		Rows := _PrefixCollectCandidates()
 		AssertEqual(1, Rows.Length,
 			"the collector must expose only the engine's suffix winner")
-		AssertEqual("short", Rows[1].Output,
-			"a higher-priority shorter suffix outranks a longer trigger (priority first)")
-		Assert(ObjPtr(Rows[1].FireDecision.Spec) == ObjPtr(ShortSpec),
+		AssertEqual("long", Rows[1].Output,
+			"a longer trigger outranks a shorter suffix of higher priority")
+		Assert(ObjPtr(Rows[1].FireDecision.Spec) == ObjPtr(LongSpec),
 			"the visible row must carry the winning live Spec")
 	} finally {
 		HSE_RegistryClear()
 		HSE_HardReset()
 	}
 }
-Test("prefix watcher: a higher-priority shorter trigger wins the preview over a longer one",
-	TestPrefixWatcher_PreviewPriorityBeatsLength)
+Test("prefix watcher: a longer trigger wins the preview over a shorter one of higher priority",
+	TestPrefixWatcher_PreviewLengthBeatsPriority)
 
 TestPrefixWatcher_PreviewStableOnTie() {
 	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_Suppressed, ScriptInformation

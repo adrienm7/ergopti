@@ -53,6 +53,7 @@ const SCRIPTS = [
 	'../layout_analysis/_generated/analysis_data.js',
 	'../layout_analysis/board/library_layouts.js',
 	'../layout_analysis/info_popover.js',
+	'../layout_analysis/shortcut_typing/forward_typing.js',
 	'../layout_analysis/shortcut_typing/shortcut_typing.js',
 	'../layout_analysis/corpus_files.js',
 	'../metrics_wpm.js',

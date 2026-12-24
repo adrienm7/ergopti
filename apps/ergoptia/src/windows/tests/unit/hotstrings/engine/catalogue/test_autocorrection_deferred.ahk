@@ -41,7 +41,7 @@ _ACD_EnableAllAutocorrection() {
 ; absolute sequence numbers a reserved block shifts.
 _ACD_MatcherTable() {
 	global HSE_RegistryByGroup, HSE_EndByTriggerCI, HSE_EndByTriggerCS
-	global HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_StarPrefixSetCI, HSE_StarPrefixSetCS
+	global HSE_StarByTriggerCI, HSE_StarByTriggerCS
 	global HSE_MaxEndTriggerLen, HSE_MaxStarTriggerLen
 	BySeq := Map()
 	for Group, Specs in HSE_RegistryByGroup
@@ -68,9 +68,6 @@ _ACD_MatcherTable() {
 			Lines.Push(Line)
 		}
 	}
-	for Name, Set in Map("prefix_ci", HSE_StarPrefixSetCI, "prefix_cs", HSE_StarPrefixSetCS)
-		for Key in Set
-			Lines.Push(Name . "|" . Key)
 	Lines.Push("max|" . HSE_MaxEndTriggerLen . "|" . HSE_MaxStarTriggerLen)
 	Text := ""
 	for Line in Lines
