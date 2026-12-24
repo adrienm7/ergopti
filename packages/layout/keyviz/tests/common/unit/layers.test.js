@@ -197,6 +197,9 @@ test('legends take the type scale and shrink to fit, never overflowing', () => {
 	assert.equal(short.length, null);
 	const slot = fitLegend({ slot: 'base', kind: 'text', text: 'a' }, 20, unit);
 	assert.ok(slot.size < short.size, 'slot legends are smaller than a lone character');
+	// A per ten thousand sign, 1.75 em wide in DejaVu Sans, once left its key.
+	const wide = fitLegend({ slot: 'shift_option', kind: 'text', text: '‱' }, 20, unit);
+	assert.ok(wide.length !== null || wide.size * 1.75 <= 20, 'a wide sign stays in its room');
 	const long = fitLegend({ slot: 'single', kind: 'function', text: 'CapsWord' }, 40, unit);
 	assert.ok(long.size < TYPE_SCALE.word * unit, 'a long word shrinks');
 	const huge = fitLegend(
