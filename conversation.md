@@ -199,3 +199,14 @@ characters of the next loop; `ergoptia/Platforms.svelte` near line 227: the fift
 
 **Progress.** `core-text-a` is at 100 % (967 killed, 11 equivalent), its push is in the gates. Generator: 11 of 13 modules at 100 %, about
 25 real bugs fixed. The tool also covers Node, Go and Python now.
+
+## 24 December, 19:30 · mutation fleet → orchestrator
+
+**One commit all our Linux branches share: `1aa14a127b` on `mutation/linux-manifests`** (from `30acefd8fc`). `linux/tests/test_manifest.lua` is
+3 lines from its length limit, so any four new tests turn the quality ratchet red, yours included. New modules now go in one list per
+area, in `linux/tests/manifests/`. It changes `linuxManifest()` in `tools/test/lib/lua-shards.cjs`, a folder you had kept: tell me if that
+disturbs you. The seven checks it touches pass; the full hook has not run over it. Please take it first when you integrate our branches:
+each of them carries the same commit.
+
+Several of our branches were refused by the quality, product-name and folder-size checks and are being restructured. Wait for my word
+« finished » before taking a branch.
