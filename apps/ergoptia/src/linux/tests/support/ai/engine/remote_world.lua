@@ -50,6 +50,7 @@ local function client(world)
 		end,
 		cancel = function(owner)
 			world.cancels[#world.cancels + 1] = owner
+			if world.on_cancel then world.on_cancel(owner) end
 			return world.cancel_result ~= false
 		end,
 	}
