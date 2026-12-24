@@ -15,16 +15,7 @@ local Build = require("layouts.engine.registry.rows_build")
 local FakeMac = require("tests.support.layouts.rows_fake_mac")
 local Scope = require("tests.support.layouts.registry_engine_scope")
 
-local function read(path)
-	local handle = assert(io.open(path, "rb"))
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
-
-local ERGOL = read(helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry")
-	.. "/ergol/ergol.keylayout")
-local SOURCE = { id = "ergol", keyboard_name = "Ergo-L", text = ERGOL, convention = "ansi" }
+local SOURCE = require("tests.support.layouts.rows_small_source").SOURCE
 local SYMBOLS = { order = "symbols", edges = false }
 local RECORD, FILE = "/C/rows_builds.json", "/L/ErgoptiRows-%d.keylayout"
 

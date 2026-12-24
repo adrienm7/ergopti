@@ -18,10 +18,7 @@ local Scope = require("tests.support.layouts.registry_engine_scope")
 local MODULE = "layouts.engine.registry.rows_build"
 local RECORD = "/C/rows_builds.json"
 
-local handle = assert(io.open(helpers.driver_root() .. "/"
-	.. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/ergol/ergol.keylayout", "rb"))
-local SOURCE = { id = "ergol", keyboard_name = "Ergo-L", text = handle:read("*a"), convention = "ansi" }
-handle:close()
+local SOURCE = require("tests.support.layouts.rows_small_source").SOURCE
 
 local function replace(deps)
 	local answers = {}
