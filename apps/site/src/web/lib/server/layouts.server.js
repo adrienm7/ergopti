@@ -12,7 +12,7 @@
 
 import { buildViewModel, getGeometry, renderActionLegend, renderSvg } from '@ergopti/keyviz';
 import { measuredLayout, metricTable } from './data.server.js';
-import { pictureOf } from './layout-keys.server.js';
+import { modelOfKeys, pictureOf } from './layout-keys.server.js';
 
 /** The text each language is measured on, and the layout most people type it with. */
 const MEASURED_ON = {
@@ -39,22 +39,12 @@ const LETTER_ROWS = ['QWERTYUIOP', 'ASDFGHJKL;', 'ZXCVBNM,./'].map((row) =>
 /** A measured layout and the keyboard sold where its language is typed, as keyviz takes them. */
 function measuredBoard(id) {
 	const { name, language, keys } = measuredLayout(id);
-	const legend = (typed) =>
-		typeof typed === 'string'
-			? { kind: 'text', text: typed }
-			: { kind: 'dead', state: 'dead', terminator: typed.dead };
-	const model = {
+	return {
 		name,
-		convention: 'iso',
-		layers: ['base'],
-		combinations: {},
-		deadKeys: {},
-		unmappedCodes: [],
-		keys: Object.fromEntries(
-			Object.entries(keys).map(([code, typed]) => [code, { base: legend(typed) }])
-		)
+		keys,
+		model: modelOfKeys(name, keys),
+		geometry: language === 'fr' ? 'iso' : 'ansi'
 	};
-	return { name, keys, model, geometry: language === 'fr' ? 'iso' : 'ansi' };
 }
 
 /** What a key of a measured layout types, a dead key as its own sign. */
