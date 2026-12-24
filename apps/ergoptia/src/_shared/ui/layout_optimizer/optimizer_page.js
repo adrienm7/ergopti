@@ -2727,7 +2727,16 @@
 		/** Puts back the saved choices; a value this page no longer knows is skipped. */
 		function restore() {
 			const saved = readStored(STORAGE_KEY);
-			if (!saved || typeof saved !== 'object') return;
+			if (saved && typeof saved === 'object') restoreChoices(saved);
+			const text = readStored(TEXT_KEY);
+			if (text && typeof text.text === 'string') {
+				$('lo-text').value = text.text;
+				useText(text.text);
+			}
+		}
+
+		/** Puts the saved choices back, field by field. */
+		function restoreChoices(saved) {
 			const choose = (id, value) => {
 				const select = $(id);
 				if (Array.from(select.options).some((option) => option.value === value))
@@ -2776,11 +2785,6 @@
 				$('lo-change-max').value = saved.changeMax;
 			syncChange();
 			choose('lo-get-format', saved.exportFormat);
-			const text = readStored(TEXT_KEY);
-			if (text && typeof text.text === 'string') {
-				$('lo-text').value = text.text;
-				useText(text.text);
-			}
 		}
 
 		// ============================

@@ -258,14 +258,14 @@ test('a change cost or a limit that is no text of digits in its range is skipped
 	assert.deepEqual(kept(3, undefined), ['1', '6']);
 });
 
-test('choices or a text that cannot be read open the page as a first visit does', () => {
+test('what cannot be read is as on a first visit, and the text kept beside it stays', () => {
 	const text = JSON.stringify({ text: TEXT });
 	const opened = (choices, own) => {
 		const page = openPage({ local: { [keys.choices]: choices, [keys.text]: own } });
 		assert.deepEqual(page.local.json(keys.choices), FIRST_VISIT);
 		return page.$('lo-text').value;
 	};
-	assert.equal(opened('{"seed":', text), '');
-	assert.equal(opened('5', text), '');
+	assert.equal(opened('{"seed":', text), TEXT);
+	assert.equal(opened('5', text), TEXT);
 	assert.equal(opened('{}', '{"text":5}'), '');
 });
