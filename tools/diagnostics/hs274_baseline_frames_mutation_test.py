@@ -284,6 +284,12 @@ class KeyMutationTests(FrameCase):
             with self.subTest(values):
                 self.refused(message, lambda: self.one(**values))
 
+    def test_historical_keys_are_keyboard_usages(self):
+        rows = [device(keyboard_type=None), key(page=None, usage=256)]
+        self.refused(
+            "Invalid capture integer: baseline usage", lambda: self.accept(rows, version=1)
+        )
+
     def test_pressed_values(self):
         message = "Invalid baseline key value"
         self.refused(message, lambda: self.one(down=1))

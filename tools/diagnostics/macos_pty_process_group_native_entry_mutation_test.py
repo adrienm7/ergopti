@@ -124,7 +124,7 @@ class Main(unittest.TestCase):
 
     def receipt(self):
         (container,) = self.output.iterdir()
-        self.assertTrue(container.name.startswith("pty-native-"))
+        self.assertRegex(container.name, "^pty-native-[a-z0-9_]{8}$")
         self.assertEqual(container.stat().st_mode & 0o777, 0o700)
         return container, json.loads((container / "receipt.json").read_bytes())
 

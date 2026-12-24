@@ -213,6 +213,11 @@ class Phases(Product):
             ],
         )
 
+    def test_outer_verification_rechecks_the_state(self):
+        self.sealed()
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "2"}):
+            self.refused("stale_ci_state", P.verify_outer, self.root, self.directory, self.app)
+
     def test_resources_folder_may_exist(self):
         (self.app / "Contents/Resources").mkdir()
         self.sealed()
@@ -353,12 +358,15 @@ class Native(unittest.TestCase):
             group = self.group = Group()
             setattr(group, flag, True)
 
-            def reap(_, group=group):
+            waits = []
+
+            def reap(_, group=group, waits=waits):
+                waits.append(1)
                 group.reaped = True
 
             with mock.patch.object(P.time, "sleep", reap):
                 self.run_native()
-            self.assertEqual(group.settles, 0)
+            self.assertEqual((group.settles, waits), (0, [1]))
 
 
 class Group:

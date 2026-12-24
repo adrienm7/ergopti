@@ -164,6 +164,7 @@ class Qualification(Base):
             {"worker_pid": 0, "group_id": 0},
             {"group_id": 712},
             {"group_id": 711.0},
+            {"worker_pid": 711.0},
         )
         for function, folder, _, label in self.both():
             suffix = (
@@ -177,8 +178,10 @@ class Qualification(Base):
                 with self.subTest(label=label, change=change):
                     self.failed(function, folder, incomplete, observe=self.hooked(after=after))
             gone = lambda receipt, *_: receipt.update(native_owner=None)
-            with self.assertRaises(BaseException):
-                self.qualify(function, observe=self.hooked(after=gone))
+            self.failed(function, folder, incomplete, observe=self.hooked(after=gone))
+            # PID 1 is a complete retirement; the receipt of child 711 then differs.
+            first = lambda receipt, *_: receipt["native_owner"].update(worker_pid=1, group_id=1)
+            self.failed(function, folder, "differ", observe=self.hooked(after=first))
 
     def test_observation_facts_are_each_required(self):
         cases = (
@@ -257,6 +260,9 @@ class Qualification(Base):
         for function, folder, _, _ in self.both():
             receipt = self.failed(function, folder, None, observe=interrupted)
             self.assertEqual(receipt["qualification_error"], "KeyboardInterrupt")
+            # The retained receipt names its source even when nothing was observed.
+            self.assertEqual(receipt["source_revision"], REVISION)
+            self.assertIn("unmeasured; ", receipt["ucc_userdata_gc"])
             self.assertEqual(
                 receipt["log_admission_error"], "Native runtime log unavailable: launch.stdout"
             )

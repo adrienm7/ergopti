@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import runpy
 import signal
 import sys
 import unittest
@@ -41,6 +42,10 @@ class OwnerLoad(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "^Process guardian redirects$"):
             RECEIVE._load_owner(repository)
         target.unlink()
+        target.mkdir()
+        with self.assertRaisesRegex(RuntimeError, "^Process guardian redirects$"):
+            RECEIVE._load_owner(repository)
+        target.rmdir()
         target.write_bytes(real.read_bytes() + b"\n")
         with self.assertRaisesRegex(RuntimeError, "^Original process guardian changed$"):
             RECEIVE._load_owner(repository)
@@ -50,6 +55,24 @@ class OwnerLoad(unittest.TestCase):
             self.addCleanup(sys.modules.pop, "core_sdk_original_native_process_guardian", None)
             with self.assertRaisesRegex(RuntimeError, "^Guardian changed during loading$"):
                 RECEIVE._load_owner(repository)
+
+
+class SourceOwner(unittest.TestCase):
+    def test_a_source_owner_replaced_while_read_is_not_executed(self):
+        real = Path.read_bytes
+        owner = RECEIVE._source_path
+
+        def read(path):
+            data = real(path)
+            if path == owner:
+                os.utime(path, ns=(1, 1))
+            return data
+
+        stat = owner.stat()
+        self.addCleanup(os.utime, owner, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+        with mock.patch.object(Path, "read_bytes", read):
+            with self.assertRaisesRegex(RuntimeError, "^Fixed operational source owner changed$"):
+                runpy.run_path(RECEIVE.__file__)
 
 
 class Phase(AttemptCase):

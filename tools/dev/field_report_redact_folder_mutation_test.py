@@ -36,6 +36,7 @@ class FolderTests(unittest.TestCase):
             (folder / "sub" / "zed.txt").write_bytes(b"ok")
             (folder / "leak.bin").write_bytes(b"\xff zed")
             (folder / "safe.bin").write_bytes(b"\xff abc zed2")
+            (folder / "r.txt").write_bytes(b"zed")
             before = (folder / "clean.txt").stat().st_mtime_ns
             with contextlib.redirect_stderr(io.StringIO()) as err:
                 self.assertEqual(MODULE.redact_folder(folder, PAIRS), [])
@@ -64,6 +65,7 @@ class DiffTests(unittest.TestCase):
     def test_diff_paths(self) -> None:
         self.assertEqual(MODULE._diff_path("b/a/x y\t"), "a/x y")
         self.assertEqual(MODULE._diff_path("/dev/null"), "/dev/null")
+        self.assertEqual(MODULE._diff_path("b/fileX"), "fileX")
         self.assertEqual(MODULE._diff_path('"b/caf\\303\\251"'), "café")
         self.assertEqual(MODULE._diff_path('"'), '"')
         self.assertEqual(MODULE._diff_path('"open'), '"open')
@@ -79,6 +81,7 @@ class DiffTests(unittest.TestCase):
 
         self.assertIs(ignored("a.PDF", "~", "<< /zq 1"), True)
         self.assertIs(ignored("a.pdf", "~", "/zq"), True)
+        self.assertIs(ignored("a.pdf", "~", "/zqX"), True)
         self.assertIs(ignored("a.pdf", "~", "/zq/x"), False)
         self.assertIs(ignored("a.pdf", "~", "/zq\\x"), False)
         self.assertIs(ignored("a.pdf", "<user>", "/zq 1"), False)

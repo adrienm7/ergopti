@@ -240,6 +240,10 @@ class Preparation(unittest.TestCase):
         self.pack({**MEMBERS, name: b""})
         self.refused("Pinned Duktape member receipt refused")
 
+    def test_a_truncated_member_is_refused(self):
+        with mock.patch.object(tarfile.TarFile, "extractfile", lambda *a: io.BytesIO(b"x")):
+            self.refused("Pinned Duktape member receipt refused")
+
     def test_configuration_preimage(self):
         name = "duktape-2.7.0/src/duk_config.h"
         for config in (b"nothing\n", MEMBERS[name] + b"#undef DUK_USE_INTERRUPT_COUNTER\n"):

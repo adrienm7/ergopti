@@ -257,6 +257,16 @@ class GoTests(Base):
             "Native Go retirement observation failed", kind=PRODUCER.NativeGoRetirementDebt
         )
 
+    def test_a_signal_during_settlement_waits_for_the_acknowledgement(self):
+        class Signalled(Group):
+            def settle(inner):
+                signal.getsignal(signal.SIGTERM)(signal.SIGTERM, None)
+                return super().settle()
+
+        self.group = Signalled()
+        self.refused_run("Owned native Go receiving was cancelled", kind=PRODUCER.NativeGoCancelled)
+        self.assertEqual(self.group.settled, 1)
+
     def test_live_run_is_bounded_in_time_and_bytes(self):
         expired = "The native Go receiving bound expired"
         self.group = Group(polls=99)

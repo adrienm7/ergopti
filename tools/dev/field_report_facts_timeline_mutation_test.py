@@ -55,7 +55,7 @@ class Folder(unittest.TestCase):
 class ResultTests(Folder):
     def test_iso_epoch(self) -> None:
         self.assertEqual(MODULE.iso_epoch("2026-01-01T00:00:00Z"), EPOCH)
-        for text in (None, "", "yesterday"):
+        for text in (None, "", "yesterday", "2026-01-01T00:00:00X"):
             self.assertIsNone(MODULE.iso_epoch(text))
         with mock.patch.dict(os.environ, {"TZ": "Europe/Paris"}):
             time.tzset()
@@ -149,7 +149,10 @@ class EventTests(Folder):
             "e\tk\t1\tx\tok\t1",
             "f\tk\t1\t2\tok\tx",
         ]
+        rows.append("g\tname\t1\t2\t\ufffd\t1")
         self.write("step_times.tsv", "\n".join(rows))
+        path = self.folder / "step_times.tsv"
+        path.write_bytes(path.read_bytes().replace("\ufffd".encode(), b"\xff"))
         self.write("0_main/step_times.tsv", "z\tk\t1\t2\tok\t1\n")
         events = MODULE.read_step_times(self.folder)
 
@@ -172,6 +175,7 @@ class EventTests(Folder):
                 event("phase", "b", 10.0, 12.0, 2.0, "ok", 2.0, True),
                 event("k", "c", 10.0, 11.9999, 2.0, "1", 2.0, False),
                 event("k", "f", 1.0, 2.0, 1.0, "ok", None, False),
+                event("name", "g", 1.0, 2.0, 1.0, "\ufffd", 1.0, True),
             ],
         )
         (self.folder / "step_times.tsv").unlink()
@@ -235,6 +239,36 @@ class EventTests(Folder):
         unmeasured = MODULE.result_events([run(started_at=stamp(0))])[0]
         self.assertEqual((unmeasured["duration_s"], unmeasured["over"]), (0.0, False))
 
+    def test_result_precision_and_a_short_deadline(self) -> None:
+        event = MODULE.result_events(
+            [
+                {
+                    "step": "s",
+                    "_attempt": "a",
+                    "started_at": stamp(0),
+                    "elapsed_ms": 1.5,
+                    "deadline_ms": 1,
+                }
+            ]
+        )[0]
+        self.assertEqual((event["duration_s"], event["over"]), (0.002, True))
+
+    def test_every_timed_spelling_and_precision(self) -> None:
+        bodies = [
+            "Boot completed with 2 warnings",
+            "Boot CPU: of process",
+            "Main-thread hold of 1.5 ms",
+            "[HotPath] segment fiX",
+        ]
+        path = self.folder / "a.log"
+        path.write_bytes(
+            b"".join(b"2026-01-01 00:00:00 [INFO] " + b.encode() + b"\r\n" for b in bodies)
+            + b"2026-01-01 00:00:00 [INFO] Slow \xff\r\n"
+        )
+        events = MODULE.driver_events(self.folder, None, None)
+        self.assertEqual(sorted(e["name"] for e in events), sorted([*bodies, "Slow \ufffd"]))
+        self.assertEqual(events[0]["duration_s"], 0.002)
+
     def test_driver_lines(self) -> None:
         def line(clock, body, level="INFO"):
             return f"2026-01-01 {clock}:123 [{level}] {body}"
@@ -296,7 +330,8 @@ class TimelineTests(Folder):
         self.write(
             "step_times.tsv",
             f"first\t\t{start}\t{start + 30}\tok\t20\n"
-            f"second\tphase\t{start + 30}\t{start + 31.25}\tok\t0\n",
+            f"second\tphase\t{start + 30}\t{start + 31.25}\tok\t0\n"
+            f"third\tcollector\t{start + 31.25}\t{start + 31.5}\tok\t0\n",
         )
         results = [
             {
@@ -313,11 +348,13 @@ class TimelineTests(Folder):
         self.assertEqual(document["schema"], 1)
         self.assertEqual(document["span"], {"start": start, "end": start + 42, "seconds": 42.0})
         self.assertEqual(
-            [e["name"][:5] for e in document["events"]], ["first", "Over ", "secon", "r"]
+            [e["name"][:5] for e in document["events"]], ["first", "Over ", "secon", "third", "r"]
         )
-        self.assertEqual([e["name"] for e in document["slowest"]], ["first", "r", "second"])
+        self.assertEqual(
+            [e["name"] for e in document["slowest"]], ["first", "r", "second", "third"]
+        )
         self.assertEqual([e["source"] for e in document["over_budget"]], ["collector", "driver"])
-        self.assertEqual(document["collector_seconds"], 30.0)
+        self.assertEqual(document["collector_seconds"], 30.2)
         self.assertEqual(
             text,
             "# Timeline of field report report-x\n\n"
@@ -325,7 +362,8 @@ class TimelineTests(Folder):
             "## Slowest steps\n\n"
             " 1.      30.0 s  [collector] first  (budget 20 s)  OVER BUDGET\n"
             " 2.       2.0 s  [field_run] r\n"
-            " 3.       1.2 s  [phase] second\n\n"
+            " 3.       1.2 s  [phase] second\n"
+            " 4.       0.2 s  [collector] third\n\n"
             "## Over budget\n\n"
             "- [collector] first: 30.0 s (budget 20 s)\n"
             "- [driver] Over budget: y took 7000 ms.: 7.0 s\n\n"
@@ -334,8 +372,14 @@ class TimelineTests(Folder):
             "2026-01-01 00:00:05     +5 s  [driver] Over budget: y took 7000 ms.  7.0 s  warning"
             "  OVER BUDGET\n"
             "2026-01-01 00:00:30    +30 s  [phase] second  1.2 s  ok\n"
+            "2026-01-01 00:00:31    +31 s  [collector] third  0.2 s  ok\n"
             "2026-01-01 00:00:40    +40 s  [field_run] r  2.0 s  pass\n",
         )
+
+    def test_the_span_and_the_collector_total_keep_one_decimal(self) -> None:
+        self.write("step_times.tsv", "a\t\t0\t2.25\tok\t0\n")
+        document, _ = MODULE.build_timeline(self.folder, [])
+        self.assertEqual((document["span"]["seconds"], document["collector_seconds"]), (2.2, 2.2))
 
     def test_an_empty_timeline(self) -> None:
         document, text = MODULE.build_timeline(self.folder, [])
@@ -393,7 +437,7 @@ class BuildTests(Folder):
             self.assertNotIn(b"\r", data)
             self.assertTrue(data.endswith(b"\n"))
         text = (self.folder / "env.json").read_text(encoding="utf-8")
-        self.assertIn('\n "cpu": [],\n', text)
+        self.assertTrue(text.startswith('{\n "cpu": [],\n'), text)
         self.assertIn('"name": "é"', text)
         self.assertEqual(json.loads(text)["os"], "win")
         self.assertEqual(
@@ -401,6 +445,15 @@ class BuildTests(Folder):
             "[field-report] Facts: 1 driver instance(s) at most at once, 1 remapper fact(s),"
             " 2 permission fact(s), 0 timed step(s); see env.json and timeline.txt.\n",
         )
+
+    def test_every_os_is_accepted_and_the_commands_are_described(self) -> None:
+        for os_tag in ("linux", "win"):
+            self.assertEqual(run_script(SCRIPT, "build", str(self.folder), "--os", os_tag)[0], 0)
+        text = " ".join(run_script(SCRIPT, "-h")[1].split())
+        self.assertIn("Field report facts, environment summary and timeline positional", text)
+        self.assertIn("build write env.json, timeline.json and timeline.txt karabiner", text)
+        self.assertIn("karabiner summarise a Karabiner-Elements configuration hid", text)
+        self.assertIn("hid list the keyboards of an ioreg -a IOHIDDevice dump options:", text)
 
     def test_the_build_command(self) -> None:
         code, _, _ = run_script(SCRIPT, "build", str(self.folder), "--os", "mac")

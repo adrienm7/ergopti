@@ -148,6 +148,21 @@ class AccountTests(unittest.TestCase):
         ):
             self.assertEqual(MODULE._posix_accounts(), ({"u1"}, {"Full 1"}))
 
+    def test_an_unknown_first_account_is_skipped(self) -> None:
+        import pwd
+
+        def entry(uid):
+            if uid == 1:
+                raise KeyError(uid)
+            return mock.Mock(pw_name="second", pw_gecos="")
+
+        with (
+            mock.patch.object(MODULE.os, "getuid", return_value=1),
+            mock.patch.object(MODULE.os, "stat", return_value=mock.Mock(st_uid=2)),
+            mock.patch.object(pwd, "getpwuid", entry),
+        ):
+            self.assertEqual(MODULE._posix_accounts(), ({"second"}, {""}))
+
     def test_without_a_password_database(self) -> None:
         with mock.patch.dict(sys.modules, {"pwd": None}):
             self.assertEqual(MODULE._posix_accounts(), (set(), set()))
@@ -271,6 +286,7 @@ class IdentityTests(unittest.TestCase):
 class SerialTests(unittest.TestCase):
     def serials(self, system, run="", files=None):
         def read(path, encoding=None):
+            self.assertEqual(encoding, "utf-8")
             if str(path) not in (files or {}):
                 raise OSError(str(path))
             return files[str(path)]
@@ -299,11 +315,14 @@ class SerialTests(unittest.TestCase):
         files = {
             base + "product_serial": " P1 \n",
             base + "product_uuid": "P2",
-            base + "board_serial": "Default String",
+            base + "board_serial": "P3",
+            base + "extra": "Default String",
             base + "chassis_serial": "P4",
             "/etc/machine-id": "P5",
         }
-        self.assertEqual(self.serials("Linux", files=files), {"P1", "P2", "P4", "P5"})
+        self.assertEqual(self.serials("Linux", files=files), {"P1", "P2", "P3", "P4", "P5"})
+        files[base + "board_serial"] = "Default String"
+        self.assertNotIn("Default String", self.serials("Linux", files=files))
         self.assertEqual(self.serials("Linux", files={}), set())
 
     def test_windows_and_elsewhere(self) -> None:
