@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keystroke Benchmark Tests
  * DESCRIPTION:
- * tools/dev/bench-ahk-keystroke.cjs with a fake interpreter and a fake private
+ * dev/bench-ahk-keystroke.cjs with a fake interpreter and a fake private
  * code copy: the command line, the files it writes, the command and environment
  * it starts, its failures and its cleanup.
  * ==============================================================================

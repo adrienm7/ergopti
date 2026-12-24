@@ -41,29 +41,29 @@ function shape(node) {
 const tree = (html) => parseHtml(html).children.map(shape);
 
 test('every named entity and both numeric forms decode', () => {
-	const named = {
-		amp: '&',
-		lt: '<',
-		gt: '>',
-		quot: '"',
-		apos: "'",
-		nbsp: '\u00a0',
-		rsquo: '\u2019',
-		lsquo: '\u2018',
-		rdquo: '\u201d',
-		ldquo: '\u201c',
-		laquo: '\u00ab',
-		raquo: '\u00bb',
-		hellip: '\u2026',
-		mdash: '\u2014',
-		ndash: '\u2013',
-		copy: '\u00a9',
-		eacute: '\u00e9',
-		egrave: '\u00e8',
-		agrave: '\u00e0',
-		ccedil: '\u00e7'
-	};
-	for (const [name, value] of Object.entries(named)) {
+	const named = [
+		['amp', '&'],
+		['lt', '<'],
+		['gt', '>'],
+		['quot', '"'],
+		['apos', "'"],
+		['nbsp', '\u00a0'],
+		['rsquo', '\u2019'],
+		['lsquo', '\u2018'],
+		['rdquo', '\u201d'],
+		['ldquo', '\u201c'],
+		['laquo', '\u00ab'],
+		['raquo', '\u00bb'],
+		['hellip', '\u2026'],
+		['mdash', '\u2014'],
+		['ndash', '\u2013'],
+		['copy', '\u00a9'],
+		['eacute', '\u00e9'],
+		['egrave', '\u00e8'],
+		['agrave', '\u00e0'],
+		['ccedil', '\u00e7']
+	];
+	for (const [name, value] of named) {
 		assert.equal(decodeEntities(`a&${name};b`), `a${value}b`, name);
 		assert.equal(decodeEntities(`&${name.toUpperCase()};`), value, name);
 	}

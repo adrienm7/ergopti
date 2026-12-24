@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Parse-Cost Benchmark Tests
  * DESCRIPTION:
- * tools/dev/bench-ahk-parse.cjs with a fake interpreter, clock and private
+ * dev/bench-ahk-parse.cjs with a fake interpreter, clock and private
  * copy: the variants it writes, the interleaved runs, the figures it prints,
  * its command line and its failures.
  * ==============================================================================
@@ -17,11 +17,12 @@ import path from 'node:path';
 import test from 'node:test';
 import loader from '../lib/load.cjs';
 import identifiers from '../../../../lib/identifiers.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { load, fakeProcess, TOOLS } = loader;
 const SCRIPT = 'dev/bench-ahk-parse.cjs';
 const APP = identifiers.app.ahk;
-const WINDOWS = path.resolve(TOOLS, '..', 'apps/ergoptia/src/windows');
+const WINDOWS = repoPaths.abs('ergoptia.windows');
 
 const INCLUDED = {
 	ai: [

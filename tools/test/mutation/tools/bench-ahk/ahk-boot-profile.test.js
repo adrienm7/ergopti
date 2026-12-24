@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Boot Function Profile Tests
  * DESCRIPTION:
- * The marks tools/dev/lib/ahk-boot-profile.cjs writes into a private driver
+ * The marks dev/lib/ahk-boot-profile.cjs writes into a private driver
  * copy, the AutoHotkey runtime it appends, and the figures it reads back.
  * ==============================================================================
  */

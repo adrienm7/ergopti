@@ -16,6 +16,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { describe, test } from 'node:test';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { loadConfig } from '../../../../site-seo/lib/config.js';
 import { folder } from './lib/fixtures.js';
 
@@ -54,7 +55,7 @@ function cli(args, { cwd, env = {} } = {}) {
 	});
 }
 
-const USAGE = 'usage: node tools/site-seo/cli.js generate|gate|budget|indexnow …';
+const USAGE = `usage: node ${repoPaths.rel('tools', 'site-seo', 'cli.js')} generate|gate|budget|indexnow …`;
 
 /** A sitemap of these URLs. */
 const sitemap = (...urls) => urls.map((url) => `<url><loc>${url}</loc></url>`).join('');
@@ -109,7 +110,9 @@ describe('the command line', { concurrency: true }, () => {
 		assert.equal((await cli(['generate', other, '--csp=no'])).out.length, 1);
 		assert.equal(read(other, 'index.html'), page('/'));
 	});
+});
 
+describe('the command line: gate and budget', { concurrency: true }, () => {
 	test('gate prints findings and exits 1, or says it passed', async (t) => {
 		const hidden = '<head><meta name="robots" content="noindex"></head>';
 		const root = folder(t, { 'build/n.html': hidden });
@@ -160,7 +163,9 @@ describe('the command line', { concurrency: true }, () => {
 			]);
 		}
 	});
+});
 
+describe('the command line: indexnow', { concurrency: true }, () => {
 	test('indexnow needs both sitemaps and submits the difference', async (t) => {
 		const { origin, indexnow } = loadConfig();
 		const [a, b] = [`${origin}/a`, `${origin}/b`];

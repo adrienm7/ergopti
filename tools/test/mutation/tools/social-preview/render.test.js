@@ -48,7 +48,7 @@ function load({ main = false, chromium, drawn = null, fail } = {}) {
 		'node:fs': fakeFs,
 		'node:path': path,
 		'#paths': { abs: (...parts) => parts.join('/') },
-		'tools/site-seo/seo.config.json': { repository: 'https://forge.test/r' },
+		[['tools', 'site-seo', 'seo.config.json'].join('/')]: { repository: 'https://forge.test/r' },
 		'./page.cjs': {
 			SIZE,
 			pageHtml: async () => {

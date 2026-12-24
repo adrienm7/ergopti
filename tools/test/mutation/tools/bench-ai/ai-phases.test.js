@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: AI Benchmark Workload Phase Tests
  * DESCRIPTION:
- * tools/bench/ai-keystroke/lib/phases.cjs with a virtual clock and fake
+ * bench/ai-keystroke/lib/phases.cjs with a virtual clock and fake
  * requests: the word triggers, the sampled prefixes, the replay's cadence and
  * aborts, the sweep cells and the cache probes.
  * ==============================================================================

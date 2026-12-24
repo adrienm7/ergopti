@@ -119,9 +119,10 @@ export function config(change = () => {}) {
 export function folder(t, files = {}) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-mut-'));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-	for (const [name, content] of Object.entries(files)) {
-		fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
-		fs.writeFileSync(path.join(root, name), content);
-	}
+	Object.entries(files).forEach(([name, content]) => {
+		const file = path.join(root, name);
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		fs.writeFileSync(file, content);
+	});
 	return root;
 }

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: AI Benchmark Mock Server Tests
  * DESCRIPTION:
- * tools/bench/ai-keystroke/lib/mock-server.cjs on 127.0.0.1 with its delays
+ * bench/ai-keystroke/lib/mock-server.cjs on 127.0.0.1 with its delays
  * recorded instead of waited: the exact streams of its routes, its counters,
  * bounds, slot cache, slot queue and what a disconnect stops.
  * ==============================================================================

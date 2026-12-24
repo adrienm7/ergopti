@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: AI Benchmark Request Builder Tests
  * DESCRIPTION:
- * tools/bench/ai-keystroke/lib/app-request.cjs on written configurations: the
+ * bench/ai-keystroke/lib/app-request.cjs on written configurations: the
  * variant temperatures at each threshold, the prompt, the context cap, the
  * stops and the refusals.
  * ==============================================================================
