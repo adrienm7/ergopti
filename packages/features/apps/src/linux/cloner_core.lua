@@ -363,8 +363,10 @@ local function write_file(path, text)
 	local file, err = io.open(path, "wb")
 	if not file then return false, err end
 	local ok, write_err = file:write(text)
-	file:close()
+	-- The last bytes leave the stream buffer at the close, where a full disk shows.
+	local closed, close_err = file:close()
 	if not ok then return false, write_err end
+	if not closed then return false, close_err end
 	return true
 end
 
@@ -393,9 +395,10 @@ function M.write(plan)
 		end
 	end
 	local ok, err = write_file(plan.launcher_path, plan.launcher_text)
-	if not ok or not succeeded(SystemCommands.path("chmod") .. " 755 " .. quote(plan.launcher_path)) then
-		undo() return false, "cannot write the launcher: " .. tostring(err)
+	if ok and not succeeded(SystemCommands.path("chmod") .. " 755 " .. quote(plan.launcher_path)) then
+		ok, err = false, plan.launcher_path .. " could not be made executable"
 	end
+	if not ok then undo() return false, "cannot write the launcher: " .. tostring(err) end
 	ok, err = write_file(plan.desktop_path, plan.desktop_text)
 	if not ok then undo() return false, "cannot write the desktop entry: " .. tostring(err) end
 	-- Menus refresh from the folder; the cache update is a courtesy where installed.
