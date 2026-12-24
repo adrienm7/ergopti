@@ -229,8 +229,20 @@ function M.seal(cipher, device_id, iv_event_id, value)
 		if type(plain) ~= "string" or plain == "" then return nil, true end
 	end
 	local sealed = cipher.encrypt(device_id, iv_event_id, plain)
-	if not VaultCodec.is_envelope(sealed) or cipher.decrypt(sealed) ~= plain then return nil end
+	if not M.opens_to(cipher, sealed, plain) then return nil end
 	return sealed
+end
+
+--- Whether an envelope of the vault opens to exactly what a stored value says.
+--- @param cipher table The driver's text cipher.
+--- @param sealed any The stored envelope.
+--- @param value string The clear or version 1 value it replaces.
+--- @return boolean
+function M.opens_to(cipher, sealed, value)
+	if not VaultCodec.is_envelope(sealed) then return false end
+	local plain = value
+	if TextCrypto.is_encrypted(value) then plain = cipher.decrypt(value) end
+	return type(plain) == "string" and plain ~= "" and cipher.decrypt(sealed) == plain
 end
 
 

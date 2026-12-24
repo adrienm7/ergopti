@@ -70,6 +70,7 @@ local function with_mac(scenario)
 						mac.stage = mac.stage:sub(1, offset) .. text .. mac.stage:sub(offset + #text + 1)
 						return true
 					end,
+					read_stage = function(offset, count) return mac.stage:sub(offset + 1, offset + count) end,
 					publish = function()
 						mac.recorded_before_publication = mac.meta.ledger_vault_id ~= nil
 						mac.ledger, mac.published = mac.stage, (mac.published or 0) + 1
