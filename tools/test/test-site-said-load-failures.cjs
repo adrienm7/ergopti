@@ -127,13 +127,15 @@ check(async () => {
 	assert.deepEqual(search.focused, ['/p10']);
 
 	// A page of results cut after a newer search is not said over it.
+	const cuts = [];
 	const late = await searchPage([
 		...hits.slice(0, 10),
-		{ data: () => new Promise((resolve, reject) => setTimeout(reject, 50, new Error('late'))) }
+		{ data: () => new Promise((resolve, reject) => cuts.push(reject)) }
 	]);
 	await late.next();
 	await late.ask();
-	await new Promise((resolve) => setTimeout(resolve, 80));
+	cuts[0](new Error('late'));
+	await settle();
 	assert.equal(late.errors[0][1].message, 'late');
 	assert.equal(late.status.textContent, '11 found');
 

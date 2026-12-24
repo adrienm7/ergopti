@@ -11,12 +11,15 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { posix, resolve } from 'node:path';
 import { test } from 'node:test';
 import { ROOT, WEB, i18nDouble, loadSite, siteGlob } from './support/site-routes-loader.mjs';
 import repoPaths from '../lib/repo-paths.cjs';
 
 const CONTENT = resolve(ROOT, WEB, 'content');
+const MODULE = 'lib/server/legal.server.js';
+/** The content folder as the module's imports write it. */
+const FROM_MODULE = posix.relative(posix.dirname(MODULE), 'content');
 const NBSP = '\u00a0';
 const read = (path) => readFileSync(resolve(CONTENT, path), 'utf8');
 
@@ -25,16 +28,16 @@ async function legal() {
 	const files = {};
 	for (const language of ['en', 'fr'])
 		for (const name of readdirSync(resolve(CONTENT, 'legal', language)))
-			files[`../../content/legal/${language}/${name}`] = read(`legal/${language}/${name}`);
+			files[`${FROM_MODULE}/legal/${language}/${name}`] = read(`legal/${language}/${name}`);
 	siteGlob(files);
-	return loadSite('lib/server/legal.server.js', {
+	return loadSite(MODULE, {
 		'node:fs': { existsSync: () => true },
 		'$app/paths': { resolve: (href) => href },
-		'../../content/data/_history/site_history.json': { default: { last_updated: {} } },
-		'../../content/legal/facts.json': {
+		[`${FROM_MODULE}/data/_history/site_history.json`]: { default: { last_updated: {} } },
+		[`${FROM_MODULE}/legal/facts.json`]: {
 			default: { ...JSON.parse(read('legal/facts.json')), email: 'me@example.test' }
 		},
-		'../../content/legal/storage.json': {
+		[`${FROM_MODULE}/legal/storage.json`]: {
 			default: [{ key: 'k', en: 'theme: dark', fr: 'thème : sombre' }]
 		},
 		'#manifest/products.json': {
