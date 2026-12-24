@@ -151,6 +151,18 @@ class Integrity(DownloadCase):
         )
         self.refuses("deadline", self.module._file_digest, stream, 100.0)
 
+    def test_the_digest_never_holds_more_than_a_mebibyte_of_the_file(self):
+        asked = []
+
+        class Recorded(io.BytesIO):
+            def read(self, size=-1):
+                asked.append(size)
+                return super().read(size)
+
+        self.module._file_digest(Recorded(bytes(3 * 1024 * 1024)), 200.0)
+        self.assertTrue(asked)
+        self.assertTrue(all(0 < size <= 1024 * 1024 for size in asked), asked)
+
     def test_a_deadline_reached_between_two_chunks_stops_the_reading(self):
         def late():
             self.clock.now = 200.0
@@ -367,6 +379,13 @@ class Resumption(DownloadCase):
 
     def test_an_unknown_total_accepts_the_one_the_server_names(self):
         self.receive(self.cut(), self.part(4, PAYLOAD[4:], "987", "content-RANGE"), size=None)
+        self.assertEqual(self.ranges(), [None, "bytes=4-"])
+        self.assertEqual(self.output.read_bytes(), PAYLOAD)
+
+    def test_the_other_headers_of_a_partial_answer_are_not_ranges(self):
+        part = self.part(4, PAYLOAD[4:])
+        part.headers = [("Server", "proxy"), *part.headers, ("Content-Length", "6")]
+        self.receive(self.cut(), part)
         self.assertEqual(self.ranges(), [None, "bytes=4-"])
         self.assertEqual(self.output.read_bytes(), PAYLOAD)
 

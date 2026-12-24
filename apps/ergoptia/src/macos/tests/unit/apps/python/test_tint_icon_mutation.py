@@ -197,6 +197,11 @@ class DrawingTests(TintCase):
                 )
                 self.assertEqual(Path(self.dst).read_text(), "tinted")
 
+    def test_digits_past_the_colour_do_not_change_it(self):
+        cocoa = FakeCocoa()
+        self.assertEqual(self.tint(cocoa, color="#FF8A33CC"), (0, ""))
+        self.assertIn(("fill color", "rgb", 1.0, 138 / 255, 51 / 255, 1.0), cocoa.log)
+
     def test_bw_drains_the_saturation(self):
         cocoa = FakeCocoa()
         self.assertEqual(self.tint(cocoa, mode="bw"), (0, ""))

@@ -204,6 +204,14 @@ class ResolveTests(BundleCase):
         self.tools(name="Named", plist_status=1)
         self.assertEqual(self.resolve(), str(self.resources / "other.icns"))
 
+    def test_a_failed_lookup_prefers_no_file_name(self):
+        self.add("first.icns", "mutated.icns")
+        self.listing("first.icns", "mutated.icns")
+        for options in ({"plist_status": 1}, {"name": OSError("no PlistBuddy")}):
+            with self.subTest(options=options):
+                with mock.patch.object(subprocess, "run", Tools(**options).run):
+                    self.assertEqual(self.resolve(), str(self.resources / "first.icns"))
+
     def test_empty_name_does_not_pick_a_hidden_dot_icns(self):
         self.add("a.icns", ".icns")
         self.listing("a.icns", ".icns")
