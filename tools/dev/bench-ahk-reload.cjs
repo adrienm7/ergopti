@@ -206,7 +206,14 @@ function evidence(log, report, logDir) {
 	);
 	const early = path.join(logDir, AppDirs.data.logs.files.bootstrap_log);
 	if (fs.existsSync(early)) lines.push(...fs.readFileSync(early, 'utf8').split(/\r?\n/));
-	return [...lines.slice(-EVIDENCE_LINES), ...[...dialogs].slice(0, EVIDENCE_LINES)].join('\n');
+	// The last lines whatever their level: a driver that falls silent says where.
+	const last = log.trimEnd().split(/\r?\n/).slice(-EVIDENCE_LINES);
+	return [
+		...lines.slice(-EVIDENCE_LINES),
+		...[...dialogs].slice(0, EVIDENCE_LINES),
+		'The last lines of the log:',
+		...last
+	].join('\n');
 }
 
 /**
@@ -323,8 +330,9 @@ async function runReloads(
 		};
 		// The first driver ends at the first reload; the typist outlives them all.
 		let firstEnd = 'still running';
+		const startedAt = Date.now();
 		start(executable ? { ahk: executable } : { ahk, wrapper: driver }).once('exit', (code) => {
-			firstEnd = `ended with ${code}`;
+			firstEnd = `ended with ${code} after ${Date.now() - startedAt} ms`;
 		});
 		await ended(start({ ahk, wrapper: typist }));
 		const { logDir } = benchmarkFixturePaths(fixture);
@@ -332,7 +340,9 @@ async function runReloads(
 		const typed = fs.readFileSync(report, 'utf8');
 		if (!fs.existsSync(`${ledger}.end`))
 			throw new Error(
-				`The driver did not complete its reloads before the deadline; the first process: ${firstEnd}.\n` +
+				`The driver did not complete its reloads before the deadline: ` +
+					`${fs.existsSync(ledger) ? fs.statSync(ledger).size : 0} of ${reloads} asked for; ` +
+					`the first process: ${firstEnd}.\n` +
 					evidence(log, typed, logDir)
 			);
 		const gaps = readGaps(typed);
