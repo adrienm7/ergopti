@@ -10,6 +10,9 @@
 	import { pageTranslator } from '#lib/i18n/page.js';
 	import { COMPARISONS, ROUTES } from '#lib/navigation.js';
 
+	/** Past this many letters, a column's title needs more room to stay under five lines. */
+	const LONG_TITLE = 30;
+
 	let { data } = $props();
 	const { t, number, link } = pageTranslator();
 	const families = Object.entries(COMPARISONS).filter(([, route]) => route !== ROUTES.compare);
@@ -61,7 +64,9 @@
 						<th scope="col">{t('compare.layouts.layout')}</th>
 						<th class="amount" scope="col">{t('compare.layouts.score')}</th>
 						{#each table.metrics as metric (metric.id)}
-							<th class="amount" scope="col">{metric.name} ({metric.unit})</th>
+							<th class="amount" class:long={metric.name.length > LONG_TITLE} scope="col"
+								>{metric.name} ({metric.unit})</th
+							>
 						{/each}
 					</tr>
 				</thead>

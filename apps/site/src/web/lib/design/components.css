@@ -941,6 +941,10 @@
 		min-inline-size: 9rem;
 	}
 
+	.matrix thead .long {
+		min-inline-size: 9rem;
+	}
+
 	.matrix tbody th {
 		min-inline-size: 8rem;
 	}
