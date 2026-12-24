@@ -452,10 +452,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       probe `_shared/build_stamp.txt` in what they download: the 2.0.0 packages keep that one file at its old place, and
       an update from each published version is proven on the real packages. It then ends the one exception to the
       `src/common` of the module template.
-- [ ] **Site package imports that stay inside a package** (maintainer, 2026-12-19). `#lib/*` is declared once, by
-      `apps/site/package.json`, since 2026-12-24. Left: its `#manifest/*`, `#site-seo/*` and `#layouts-registry/*` target
-      `../../…`, which Vite accepts and Node refuses. Node accepts a package name there, so `manifest/`,
-      `tools/site-seo/` and the layout catalogue each need to be reachable as a workspace package; no import changes.
 - [ ] **Runtime module roots through the module mount** (maintainer, 2026-12-19; restructure plan section 9.8). The
       `hotstrings`, `ai`, `updater`, `i18n` and `lab.ui` anchors are clear of tool literals but stay out of `movable`:
       the drivers reach them as `_shared/<name>` through Lua module names, AHK includes and page URL hops. Once the
