@@ -13,7 +13,7 @@
 
 const assert = require('node:assert/strict');
 const { corpusOf, someLayouts } = require('../lib/comparer-mount.cjs');
-const { t, open, run } = require('./duel-helpers.cjs');
+const { HOUSE, t, open, run } = require('./duel-helpers.cjs');
 
 const LONG_TITLE = 'Correspondance professionnelle archivée depuis longtemps';
 
@@ -31,14 +31,14 @@ async function checkRestored() {
 	};
 	const page = await open({
 		saved: {
-			selected: ['ergopti', 'ergol'],
+			selected: [HOUSE, 'ergol'],
 			corpus: 'long',
 			table,
 			pick: { origin: 'registry', language: 'fr' },
 			weights: { sfb: 77 }
 		},
 		// A link may name a layout that is not compared, and compare one with itself.
-		search: '?details=bepo&versus=ergopti',
+		search: `?details=bepo&versus=${HOUSE}`,
 		host: { corpora: [{ ...corpusOf('long'), title: LONG_TITLE }] }
 	});
 	const fields = {
@@ -63,7 +63,7 @@ async function checkRestored() {
 	assert.equal(page.text('la-now-score'), t('layout_analysis.presets.own_settings'));
 	// A detailed layout that is gone gives way to the first one, never compared with itself.
 	assert.equal(page.$('la-frame-main').value, page.results[0].layout.id);
-	assert.equal(page.results[0].layout.id, 'ergopti');
+	assert.equal(page.results[0].layout.id, HOUSE);
 	assert.equal(page.$('la-frame-comp').value, '');
 	assert.equal(page.all('#la-chart .la-versus').length, 0);
 	page.restoreConsole();
@@ -71,7 +71,7 @@ async function checkRestored() {
 
 /** One layout has nothing to face; none leaves the page empty. */
 async function checkFewLayouts() {
-	const one = await open({ saved: { selected: ['ergopti'], tab: 'duel' } });
+	const one = await open({ saved: { selected: [HOUSE], tab: 'duel' } });
 	const bare = async (page) => {
 		assert.equal(page.text('la-frame-diff-label'), t('layout_analysis.frame.diff_title_none'));
 		assert.equal(page.$('la-frame-diff-none').hidden, false);
