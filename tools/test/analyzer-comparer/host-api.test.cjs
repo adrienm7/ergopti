@@ -12,6 +12,7 @@
 
 const assert = require('node:assert/strict');
 const {
+	own,
 	open,
 	read,
 	corpusOf,
@@ -85,7 +86,7 @@ async function corpora() {
 	assert.equal(item(page, 'Ergo-L').querySelector('.la-plus input').disabled, false);
 	assert.deepEqual(
 		seen.results.map((r) => r.layout.name).sort(),
-		['Ergo-L', 'Ergo-L+', 'Ergopti', 'bépo'].sort()
+		['Ergo-L', 'Ergo-L+', own.name, 'bépo'].sort()
 	);
 }
 
