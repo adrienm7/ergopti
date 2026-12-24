@@ -41,7 +41,7 @@ _LRCA_Load(Text := unset, LocalText := unset) {
 	Published := _RemoteCatalog_SnapshotPublished()
 	SavedDir := _SharedDir
 	SavedEncoding := A_FileEncoding
-	Root := A_Temp . "\ergopti-catalogue-admission-" . DllCall("GetCurrentProcessId") . "-" . Serial
+	Root := A_Temp . "\catalogue-admission-" . DllCall("GetCurrentProcessId") . "-" . Serial
 	Lines := [], Failure := ""
 	try {
 		DirCreate(Root . "\ai\data")

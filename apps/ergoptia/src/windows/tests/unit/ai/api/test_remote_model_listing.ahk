@@ -200,11 +200,7 @@ _LRML_Run(Body) {
 			_LLM_AuxOwners := Map()
 			Body(Posts, Lines)
 		} finally {
-			Left := []
-			for Kind, Owner in _LLM_AuxOwners
-				Left.Push(Owner)
-			for Owner in Left
-				_LLM_AuxRetireOwner(Owner, false)
+			_LRRP_RetireOwners()
 			_LLM_AuxOwners := SavedOwners
 			LLM_REMOTE_READY_PING_DEADLINE_MS := SavedBudget
 		}
