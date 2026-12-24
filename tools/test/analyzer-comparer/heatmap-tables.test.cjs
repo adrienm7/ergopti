@@ -14,21 +14,7 @@
 
 const assert = require('node:assert/strict');
 const { dom } = require('../lib/comparer-mount.cjs');
-const { say, run } = require('./heatmap-fixtures.cjs');
-
-// A layout of four letter keys and two dead keys, one of them typing nothing alone.
-const MINI = {
-	id: 'mini',
-	name: 'Mini',
-	rows: {
-		KeyA: ['a', 'A', null, null],
-		KeyS: ['s', 'S', null, null],
-		KeyD: [{ dead: 'x' }, null, null, null],
-		KeyF: [{ dead: 'y' }, null, null, null],
-		AltRight: ['é', 'É', null, null]
-	},
-	dead: { x: { a: 'á' }, y: { ' ': '¨', a: 'ä' } }
-};
+const { MINI, say, run } = require('./heatmap-fixtures.cjs');
 
 /** QWERTY with F holding a « nav » level when held, typing when tapped. */
 function tapHoldLayout(qwerty) {
@@ -40,13 +26,11 @@ function tapHoldLayout(qwerty) {
 		id: 'tap_hold',
 		name: 'Holds',
 		rows,
-		levels: [
-			{ id: 'base' },
-			{ id: 'shift', shift: true },
-			{ id: 'altgr', hold: ['altgr'] },
-			{ id: 'shift_altgr', shift: true, hold: ['altgr'] },
-			{ id: 'nav', hold: ['nav'] }
-		],
+		levels: ['base', 'shift', 'altgr', 'shift_altgr', 'nav'].map((id) => ({
+			id,
+			shift: id.startsWith('shift'),
+			hold: id === 'nav' ? ['nav'] : id.endsWith('altgr') ? ['altgr'] : []
+		})),
 		modifiers: {
 			altgr: { label: 'AltGr', for_left_hand: ['AltRight'], for_right_hand: ['AltRight'] },
 			nav: { label: 'Nav', tap_keys: ['KeyF'], for_left_hand: ['KeyF'], for_right_hand: ['KeyF'] }
