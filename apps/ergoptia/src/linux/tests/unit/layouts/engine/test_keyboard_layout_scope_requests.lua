@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Logged = require("tests.support.layouts.engine.logged_module")
 local Stage = require("tests.support.layouts.engine.keyboard_layout_scope_stage")
 
 local SETTLING = { false, "the layout scope request is still settling" }
@@ -35,7 +36,7 @@ local function direct_requests()
 				helpers.assert_true(options.backup_path:match("^/cfg/config%.toml%.layout%-%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d%-"
 					.. sequence .. "%.bak$") ~= nil, options.backup_path)
 			end
-			helpers.assert_eq(stage.errors, 0)
+			helpers.assert_eq(Logged.counts(stage.logged, "start", "success", "error"), { 2, 2, 0 })
 			Scope._reset_for_test()
 			Scope.apply("clear")
 			helpers.assert_true(stage.built[3].backup_path:match("%-1%.bak$") ~= nil, "a fresh owner counts from one")
@@ -48,7 +49,7 @@ local function direct_requests()
 			helpers.assert_eq(#stage.built, 0)
 			stage.apply = { false, "the file changed" }
 			helpers.assert_eq({ Scope.apply("clear") }, { false, "the file changed" })
-			helpers.assert_eq(stage.errors, 1)
+			helpers.assert_eq(Logged.counts(stage.logged, "start", "success", "error"), { 1, 0, 1 })
 		end)
 	end)
 
@@ -162,6 +163,8 @@ local function participant_apply()
 				helpers.assert_eq(answers, { { false,
 					"the session did not load the layout: the layout manager refused the request" } })
 				helpers.assert_eq(stage.calls[2], "revert")
+				helpers.assert_eq(#stage.logged.error, 1)
+				helpers.assert_contains(stage.logged.error[1], case[2] == 2 and "true" or "the file changed")
 				helpers.assert_eq(stage.reloads, case[2], "the emulation follows the rows only when they moved back")
 			end)
 		end
@@ -311,6 +314,16 @@ local function participant_retry()
 			helpers.assert_eq(answers[4], { true })
 			participant.revert(done)
 			helpers.assert_eq(answers[5], NO_COMMIT)
+		end)
+	end)
+
+	helpers.it("warns that the rows are stored where no session can load them", function()
+		Stage.run(function(Scope, stage)
+			package.loaded["layouts.engine.emulation.number_row_live"].available = function() return false, "session_unsupported" end
+			local answers, done = Stage.answers()
+			Scope.request("clear", done)
+			helpers.assert_eq(answers, { { true, "session_unsupported" } })
+			helpers.assert_eq({ #stage.logged.warn, stage.loads }, { 1, 0 })
 		end)
 	end)
 

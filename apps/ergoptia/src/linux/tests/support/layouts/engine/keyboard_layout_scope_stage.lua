@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Logged = require("tests.support.layouts.engine.logged_module")
 
 local M = {}
 
@@ -18,8 +19,8 @@ local M = {}
 --- @return table doubles
 local function doubles_of(stage)
 	local function called(name) stage.calls[#stage.calls + 1] = name end
-	local logger = helpers.make_logger_stub()
-	logger.error = function() stage.errors = stage.errors + 1 end
+	local logger, logged = Logged.logger()
+	stage.logged = logged
 	return {
 		["core.logger.engine.shim"] = logger,
 		["settings.engine.paths"] = { config = function(name) return "/cfg/" .. name end },
@@ -54,11 +55,11 @@ end
 --- Runs a body with a fresh scope over scripted collaborators.
 --- @param body function body(Scope, stage). stage holds the answers the test
 ---   sets (pending, retry, revert, apply, dispatched, rows) and what happened
----   (built, calls, reloads, loads, errors, probe); stage.answer(ok, code) ends
+---   (built, calls, reloads, loads, logged, probe); stage.answer(ok, code) ends
 ---   the last load.
 function M.run(body)
 	local stage = { pending = false, retry = true, revert = { true }, apply = { true }, dispatched = true,
-		built = {}, calls = {}, reloads = 0, loads = 0, errors = 0,
+		built = {}, calls = {}, reloads = 0, loads = 0,
 		rows = { { order = "digits", edges = true }, { order = "native", edges = false } } }
 	local doubles, previous = doubles_of(stage), {}
 	for name, double in pairs(doubles) do previous[name], package.loaded[name] = package.loaded[name], double end
