@@ -18,7 +18,12 @@ const F = load('layout_formats.js', 'LAYOUT_FORMATS');
 const dof = (main, extra = {}) => F.fromDof({ board: 'ortho', layers: { main }, ...extra });
 const cells = (result, code) => result.layout.rows[code];
 
-module.exports = async () => {
+// ====================================
+// ======= 1/ Keys ====================
+// ====================================
+
+/** The kinds of key and the made Shift layer. */
+function keyKinds() {
 	// The kinds of key, on the ortho board anchored at its top left.
 	const kinds = dof([
 		'a ~ * \\~ \\* #th \\#x \\@y \\&z a#b',
@@ -56,7 +61,14 @@ module.exports = async () => {
 		assert.equal(dof(['a'], { name }).layout.name, 'DOF layout', String(name));
 	assert.equal(dof(['a'], { name: 'N', fingering: 'angle' }).layout.name, 'N');
 	assert.equal(dof(['a'], { fingering: 'angle' }).layout.fingering, 'angle');
+}
 
+// ====================================
+// ======= 2/ Placement ===============
+// ====================================
+
+/** Anchors, layers and what falls off the board. */
+function placement() {
 	// Off the board: characters are reported, keys that type nothing are not.
 	const off = dof(['a b c d e f g h i j m', '', '&r &r', 'tab @x space', 'q', 'z']);
 	assert.deepStrictEqual(off.unmapped, [
@@ -94,7 +106,14 @@ module.exports = async () => {
 		layers: { main: ['q'], altgr: ['', '', '', '~ ~ y'] }
 	});
 	assert.deepStrictEqual(cells(spaceAltgr, 'Space'), [' ', null, 'y', null]);
+}
 
+// ====================================
+// ======= 3/ Boards ==================
+// ====================================
+
+/** Rules, relative boards and unsupported boards. */
+function rulesAndBoards() {
 	// Combos and magic rules are named once each; what holds no rules is passed over.
 	const rules = dof(['a'], {
 		combos: { one: { 'a b': 'c' }, two: null, three: 'no' },
@@ -127,7 +146,14 @@ module.exports = async () => {
 		code: 'format_invalid',
 		detail: 'board'
 	});
+}
 
+// ====================================
+// ======= 4/ Refusals ================
+// ====================================
+
+/** Damaged documents and blank rows. */
+function damaged() {
 	// Damaged documents say where.
 	const refused = [
 		[null, 'layers'],
@@ -154,4 +180,11 @@ module.exports = async () => {
 		layers: { main: ['a'] }
 	});
 	assert.equal(cells(noted, 'Backquote')[0], 'a');
+}
+
+module.exports = async () => {
+	keyKinds();
+	placement();
+	rulesAndBoards();
+	damaged();
 };
