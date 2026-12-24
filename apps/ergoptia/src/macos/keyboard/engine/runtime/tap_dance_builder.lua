@@ -179,7 +179,8 @@ end
 --- @param key_def table Entry from TAP_HOLD_KEYS.
 --- @param dance table From M.of.
 --- @param timing table { tap, hold = the resolved actions of the single press, term_ms,
----   first_tap_max_ms = the key's own tap timeout, one_shot_key_taps_shift = see build_tap_hold_rule }
+---   first_tap_max_ms = the key's own tap timeout, one_shot_key_taps_shift = see build_tap_hold_rule,
+---   own_count = a suffix of the variables, for a dance counted apart (one keyboard's) }
 --- @return table rule Karabiner rule object.
 function M.build(ports, key_def, dance, timing)
 	local native = { key_code = key_def.from.key_code }
@@ -187,7 +188,7 @@ function M.build(ports, key_def, dance, timing)
 	local key = { dance = dance, tap = timing.tap, native = native, first_hold = first_hold,
 		at_once = Defaults.tap_dance_at_once_keys[key_def.id] == true,
 		early = early_counts(ports, dance, timing.tap, first_hold),
-		names = TapDanceRules.names(ports.held_var_name(native.key_code)) }
+		names = TapDanceRules.names(ports.held_var_name(native.key_code) .. (timing.own_count or "")) }
 	local manipulators, description = {}, nil
 	for count = dance.last, 1, -1 do
 		description = append_press(ports, key, key_def, timing, count, manipulators)

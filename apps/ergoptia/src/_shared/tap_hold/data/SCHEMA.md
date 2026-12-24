@@ -104,7 +104,7 @@ warn once and hold nothing on a key that holds them, and keep its tap.
 ### `[keyboards.<keyboard>]`
 
 The keyboards whose keys do something else than on the other keyboards. Linux
-runs it (macOS next); Windows names a key's keyboard only once the key is
+and macOS run it; Windows names a key's keyboard only once the key is
 delivered, so it cannot, and leaves the table as it is.
 
 | Field    | Type   | Meaning                                                                                                            |
@@ -128,8 +128,9 @@ delivered, so it cannot, and leaves the table as it is.
 - An action runs under the binding `tap_hold__<keyboard>__<key>`, so its
   parameter is that keyboard's own.
 - The table needs no new file version: a build that does not know it keeps it
-  through its own writes. Linux runs the keys of the tap-hold catalogue; it
-  leaves the other keys and the chords in the file and says so in the log.
+  through its own writes. Linux and macOS run the keys of their tap-hold
+  catalogue; they leave the other keys and the chords in the file and say so in
+  the log.
 
 `_shared/tap_hold/engine/keyboards.lua` owns these names.
 
