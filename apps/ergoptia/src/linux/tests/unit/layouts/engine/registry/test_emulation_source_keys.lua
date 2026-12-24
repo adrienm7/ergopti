@@ -74,7 +74,9 @@ local function virtual_cases()
 		helpers.assert_eq(on_repeat(event("F1")), false)
 		helpers.assert_eq(world.take(), "")
 	end)
+end
 
+local function hold_end_cases()
 	helpers.it("holds the modifier through a dropped accent and leaves it up after a reset", function()
 		for _, last in ipairs({ "reset", "reload" }) do
 			local M, world = under_shift()
@@ -87,6 +89,17 @@ local function virtual_cases()
 			helpers.assert_eq(M.on_key(event("F1")), false, last)
 			helpers.assert_eq(world.take(), "", last)
 		end
+	end)
+
+	helpers.it("starts again with no modifier held", function()
+		local M, world = under_shift()
+		M.on_key(event("F1"))
+		M._reset_for_test()
+		M.init(World.deps(world))
+		M.reload()
+		world.take()
+		helpers.assert_eq(M.on_key(event("F1")), false)
+		helpers.assert_eq(world.take(), "")
 	end)
 
 	helpers.it("lifts the modifier with its key", function()
@@ -122,6 +135,7 @@ local function output_cases()
 		local M, world = World.build_source({ pressable = false, typable = false })
 		local consumed, on_repeat, release = M.on_key(event("KeyX"))
 		helpers.assert_eq({ consumed, on_repeat == nil, release == nil }, { false, true, true })
+		helpers.assert_eq(world.errors, 1)
 		M.on_key(event("Insert"))
 		world.take()
 		helpers.assert_eq(M.on_key(event("KeyA")), false)
@@ -176,9 +190,14 @@ local function repeat_cases()
 
 	helpers.it("swallows the repeats of a tap-hold", function()
 		local M, world = World.build_source()
-		local _, on_repeat = M.on_key(event("Space"))
+		local _, on_repeat, release = M.on_key(event("Space"))
 		helpers.assert_eq(on_repeat(event("Space")), true)
 		helpers.assert_eq(world.take(), "")
+		release({ code = KEY.Space })
+		world.take()
+		helpers.assert_eq(on_repeat(event("Space")), true, "one late repeat starts no new hold")
+		world.now = 1000
+		helpers.assert_eq(M.on_key(event("F1")), false)
 	end)
 end
 
@@ -251,6 +270,7 @@ local function modifier_key_cases()
 end
 
 helpers.describe("layout emulation: a modifier a tap-hold holds", virtual_cases)
+helpers.describe("layout emulation: the end of a held modifier", hold_end_cases)
 helpers.describe("layout emulation: the outputs of a layout source", output_cases)
 helpers.describe("layout emulation: the repeats of a source key", repeat_cases)
 helpers.describe("layout emulation: the releases of a source key", release_cases)

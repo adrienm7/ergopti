@@ -13,6 +13,7 @@
 local Paths = require("core.fs.engine.paths")
 local Json = require("core.text.engine.json")
 local Files = require("core.fs.adapters.file_system")
+local FocusWorld = require("tests.support.layouts.game_focus_world")
 
 local M = {}
 
@@ -112,8 +113,11 @@ function M.build(layout, changes)
 		world.journal = {}
 		return taken
 	end
-	package.loaded[MODULE] = nil
-	local Emulation = require(MODULE)
+	local Emulation
+	FocusWorld.with_modules({ ["core.logger.engine.shim"] = FocusWorld.counting_logger(world) }, function()
+		package.loaded[MODULE] = nil
+		Emulation = require(MODULE)
+	end)
 	Emulation.init(M.deps(world))
 	world.reloaded = Emulation.reload()
 	return Emulation, world
