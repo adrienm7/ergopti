@@ -3,16 +3,13 @@
 --- ==============================================================================
 --- MODULE: Typed-Text Migration Plan (shared)
 --- DESCRIPTION:
---- The one definition of what it means to convert ALREADY-STORED events_typing
---- rows between clear text and the at-rest envelope, shared by the Linux and
---- macOS drivers and mirrored by the AutoHotkey driver.
+--- The one definition of what it means to seal rows that were stored before the
+--- metrics vault opened, in clear or in version 1, shared by the Linux and macOS
+--- drivers and mirrored by the AutoHotkey driver.
 ---
 --- WHY A MIGRATION EXISTS AT ALL:
---- Turning the setting on only ever protected rows written from that moment on,
---- so the promise made to a user with a year of logs was empty exactly where it
---- mattered most. Turning it off had the mirror problem: the rows stayed
---- encrypted, readable only by the machine that wrote them. This module is the
---- plan both directions follow.
+--- Sealing only what is written from now on would leave a year of logs readable by
+--- whoever takes the disk, exactly where it matters most.
 ---
 --- WHY ONLY THE LOCAL DEVICE'S ROWS:
 --- The key derives from the machine id, so a row imported from another device
@@ -22,10 +19,10 @@
 --- own. Foreign rows are left exactly as they arrived.
 ---
 --- FEATURES & RATIONALE:
---- 1. Idempotent by construction. needs_conversion() answers "is this value
----    already in the target state?", so a migration interrupted halfway and
----    restarted converges instead of double-wrapping. Restart-safety is then a
----    property of the plan rather than a bookkeeping file that can go stale.
+--- 1. Idempotent by construction. needs_seal() answers « is this value already in
+---    the target state? », so a migration interrupted halfway and restarted
+---    converges instead of double-wrapping. Restart-safety is then a property of
+---    the plan rather than a bookkeeping file that can go stale.
 --- 2. Batched by construction. select_batch_sql() takes a cursor and a limit, so
 ---    no caller can accidentally load a year of keystrokes into memory.
 --- 3. The IV rule lives in ONE place. The writers derive it from (device_id, id)
@@ -70,7 +67,7 @@ M.COLUMNS = {
 
 --- Formatted copy of the typed text that no reader decrypts. An encrypted
 --- database keeps it NULL: the writers store nothing there while encryption is
---- on, and an encrypt pass clears the rows written before (clear_rich_text_sql).
+--- on, and the pass clears the rows written before (clear_rich_text_sql).
 M.RICH_TEXT_COLUMN = "rich_text"
 
 --- Every table of the ledger whose text a vault seals: the columns, with the IV
@@ -90,16 +87,8 @@ M.SEALED_TABLES = {
 	} },
 }
 
---- The tables a pass converts, in order. The version 1 option keeps its scope,
---- the typed rows.
-local TYPED_TABLES = { M.TABLE }
-local VAULT_TABLES = { M.TABLE, "events_hotstring", "events_roi", "events_llm" }
-
---- @param mode string One of M.MODES.
---- @return table names
-function M.tables_for(mode)
-	return mode == M.MODE_VAULT and VAULT_TABLES or TYPED_TABLES
-end
+--- The tables a pass converts, in order.
+M.TABLES = { M.TABLE, "events_hotstring", "events_roi", "events_llm" }
 
 --- The convertible columns of one table.
 local function columns_of(name)
@@ -109,24 +98,6 @@ end
 --- Makes SQLite overwrite the bytes a rewrite replaces: an UPDATE alone would
 --- leave the old text readable in the database file's free space.
 M.SECURE_DELETE_SQL = "PRAGMA secure_delete = ON;"
-
---- The directions a migration can run in. A vault pass (vault_keyring.lua) seals
---- every clear or version 1 value under the vault's folder key; once a vault
---- exists it is the only one, since the vault stays on.
-M.MODE_ENCRYPT = "encrypt"
-M.MODE_DECRYPT = "decrypt"
-M.MODE_VAULT = require("metrics.engine.privacy.vault_data").migration.mode
-M.MODES = { [M.MODE_ENCRYPT] = true, [M.MODE_DECRYPT] = true, [M.MODE_VAULT] = true }
-
---- The pass that brings stored rows to the posture in force.
---- @param encrypt_enabled boolean Whether at-rest encryption is on.
---- @param vault_state string|nil The keyring's state.
---- @return string|nil mode nil while the vault is locked: no pass can run.
-function M.mode_for(encrypt_enabled, vault_state)
-	if vault_state == "unlocked" then return M.MODE_VAULT end
-	if vault_state == "locked" then return nil end
-	return encrypt_enabled and M.MODE_ENCRYPT or M.MODE_DECRYPT
-end
 
 --- Rows fetched per batch. Small enough that a machine with a year of logs never
 --- holds more than a few hundred rows in memory, large enough that the per-batch
@@ -181,29 +152,6 @@ function M.iv_event_id(row_id, column, table_name)
 	end
 	return nil
 end
-
---- Decides whether one stored value still has to be converted.
---- This is the whole of the restart-safety story: a value already in the target
---- state is skipped, so re-running a half-finished migration converges instead of
---- double-wrapping an envelope or "decrypting" text that was never encrypted.
---- @param mode         string   One of M.MODES.
---- @param value        any      The stored column value.
---- @param is_encrypted function Version 1 envelope test, supplied by the codec.
---- @param is_sealed    function|nil Vault envelope test; a vault pass needs it.
---- @return boolean True when the value must be rewritten.
-function M.needs_conversion(mode, value, is_encrypted, is_sealed)
-	if type(value) ~= "string" or value == "" then return false end
-	if type(is_encrypted) ~= "function" then return false end
-	local sealed = type(is_sealed) == "function" and is_sealed(value) == true
-	if mode == M.MODE_VAULT then return type(is_sealed) == "function" and not sealed end
-	local wrapped = sealed or is_encrypted(value) == true
-	if mode == M.MODE_ENCRYPT then return not wrapped end
-	if mode == M.MODE_DECRYPT then return wrapped end
-	return false
-end
-
-
-
 
 --- Whether a stored value still has to be sealed by the vault.
 --- @param value any
@@ -262,25 +210,23 @@ function M.sql_quote(value)
 	return SqliteLiteral.escape(value)
 end
 
---- Seals a new row's texts before it is written, when a vault exists.
+--- Seals a new row's texts before it is written, under an open vault. A text that
+--- cannot be sealed stays in clear: the row is never lost for it.
 --- @param cipher table The driver's text cipher.
 --- @param table_name string One of M.SEALED_TABLES.
 --- @param device_id string The local device.
 --- @param row_id number
 --- @param values table Column values, changed in place.
---- @return boolean|nil sealed nil when a text cannot be sealed: the row must not be written.
 function M.seal_row(cipher, table_name, device_id, row_id, values)
-	if cipher.vault_state() == "absent" then return true end
+	if not cipher.is_sealing() then return end
 	for _, spec in ipairs(columns_of(table_name)) do
 		local value = values[spec.name]
 		if type(value) == "string" and value ~= "" then
 			local iv_event_id = M.iv_event_id(row_id, spec.name, table_name)
-			local sealed = iv_event_id and cipher.encrypt(device_id, iv_event_id, value)
-			if not VaultCodec.is_envelope(sealed) then return nil end
-			values[spec.name] = sealed
+			-- A text that may not be written in clear leaves its row, not its counts
+			if iv_event_id then values[spec.name] = cipher.encrypt(device_id, iv_event_id, value) or "" end
 		end
 	end
-	return true
 end
 
 --- Counts the rows of one table this migration is allowed to touch, so progress
@@ -296,9 +242,9 @@ function M.count_sql(device_id, table_name)
 end
 
 --- Clears the formatted copy of the typed text for the local device.
---- An encrypt pass runs it first: the columns above are encrypted in place,
+--- The pass runs it first: the columns above are sealed in place,
 --- while this one has no reader that could decrypt it, so it is emptied instead.
---- Idempotent, and a decrypt pass never restores it.
+--- Idempotent.
 --- @param device_id string The LOCAL device; foreign rows are never touched.
 --- @return string One UPDATE statement.
 function M.clear_rich_text_sql(device_id)

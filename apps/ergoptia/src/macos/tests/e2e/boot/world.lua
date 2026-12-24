@@ -580,6 +580,8 @@ local function machine_answer(path, args, helper, environment, launcher_environm
 		if args[1] == "--keyboard-source-probe" then return keyboard_source_answer(args, _selected_layout) end
 		if args[1] == "--karabiner-lease-worker" then return { interactive = lease_worker } end
 		if args[1] == "--karabiner-lease-revoke" then return { code = 0 } end
+		local kept = require("tests.e2e.boot.keychain").answer(args)
+		if kept then return kept end
 		local answer = HELPER_ROLE_ANSWERS[args[1]]
 		if answer then return { code = 0, stdout = answer } end
 	end
@@ -1030,7 +1032,7 @@ local function install_natives(hs, env, arch, machine_root)
 		local stream = type(stream_or_args) == "function" and stream_or_args or nil
 		local args = type(stream_or_args) == "table" and stream_or_args or maybe_args or {}
 		next_pid = next_pid + 1
-		local running, environment, pid, on_input = false, {}, next_pid, nil
+		local running, environment, pid, on_input, queued_input = false, {}, next_pid, nil, nil
 		local task = handle({})
 		local function finish(code, stdout, stderr)
 			if not running then return end
@@ -1059,13 +1061,15 @@ local function install_natives(hs, env, arch, machine_root)
 					exit = function(code) hs.timer.doAfter(0.02, function() finish(code, "", "") end) end,
 				}
 				on_input = answer.interactive(api)
+				if queued_input then on_input(queued_input) end
 			else
 				hs.timer.doAfter(0.05, function() finish(answer.code, answer.stdout, answer.stderr) end)
 			end
 			return self
 		end
 		task.setInput = function(self, data)
-			if running and on_input then on_input(data) end
+			-- Input given before the start waits for it, as hs.task keeps it
+			if not running then queued_input = data elseif on_input then on_input(data) end
 			return self
 		end
 		task.closeInput = function(self) return self end

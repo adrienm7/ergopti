@@ -607,7 +607,7 @@ M.features = {
 		path = "metrics.system_auth_filter_enabled", id = "system_auth_filter_enabled", section = "metrics", default = true, type = "boolean", description_key = "menu.metrics.system_auth_filter_enabled", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{
-		path = "metrics.encrypt", id = "encrypt", section = "metrics", default = false, type = "boolean", description_key = "menu.metrics.encrypt_toggle", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
+		path = "metrics.never_clear", id = "never_clear", section = "metrics", default = false, type = "boolean", description_key = "menu.metrics.never_clear", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
 	},
 	{
 		path = "metrics.disabled_apps", id = "disabled_apps", section = "metrics", default = {  }, type = "array", description_key = "menu.metrics.metrics_disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",

@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/vault_transfer.lua
+--- _shared/metrics/engine/transfer/vault_transfer.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Transfer (Shared)

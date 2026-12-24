@@ -53,7 +53,6 @@ local _pending_activation = nil
 M.DEFAULT_STATE = {
 	keystats_enabled                = kl_mod.DEFAULT_STATE.keystats_enabled,
 	keystats_disabled_apps          = kl_mod.DEFAULT_STATE.keystats_disabled_apps,
-	keystats_encrypt                = kl_mod.DEFAULT_STATE.keystats_encrypt,
 	keystats_menubar_wpm            = kl_mod.DEFAULT_STATE.keystats_menubar_wpm,
 	keystats_menubar_colors         = kl_mod.DEFAULT_STATE.keystats_menubar_colors,
 	keystats_float_wpm              = kl_mod.DEFAULT_STATE.keystats_float_wpm,
@@ -62,6 +61,7 @@ M.DEFAULT_STATE = {
 	keystats_private_filter_enabled     = kl_mod.DEFAULT_STATE.keystats_private_filter_enabled,
 	keystats_secure_filter_enabled      = kl_mod.DEFAULT_STATE.keystats_secure_filter_enabled,
 	keystats_system_auth_filter_enabled = kl_mod.DEFAULT_STATE.keystats_system_auth_filter_enabled,
+	keystats_never_clear                = kl_mod.DEFAULT_STATE.keystats_never_clear,
 }
 
 
@@ -335,8 +335,6 @@ function M.build(ctx)
 		-- the tick through these instead of the handler setting it.
 		metrics_menubar_wpm    = function() return state.keystats_menubar_wpm end,
 		metrics_menubar_colors = function() return state.keystats_menubar_colors end,
-		metrics_vault_absent = function() return require("metrics.adapters.transfer_host").vault_absent() end,
-		metrics_encrypt_enabled = function() return require("metrics.engine.privacy.text_cipher").is_enabled() == true end,
 	}
 
 	-- `command` rows since 2026-08-07: the label and the greying are the
@@ -506,49 +504,6 @@ function M.build(ctx)
 		return committed
 	end
 
-	local function cmd_encryption()
-		-- This entry used to call two empty stubs: it ticked its box, persisted
-		-- the setting, and encrypted nothing, while docs/security told users to
-		-- enable it. It also collected *.log.gz files — a storage format retired
-		-- when persistence moved to SQLite. It is now a plain toggle over the
-		-- real backend, and it refuses to tick when no key can be derived.
-		local TextCipher = require("metrics.engine.privacy.text_cipher")
-		local want = not state.keystats_encrypt
-		if want and TextCipher.prepare_roi_encryption() ~= true then
-			dialog.block_alert(i18n.get("dialog.metrics.encrypt_confirm_title"),
-				i18n.get("dialog.metrics.encryption_pending_write"), i18n.get("button.ok"))
-			return false
-		end
-		if want and not TextCipher.is_available() then
-			TextCipher.abandon_roi_encryption(state.keystats_encrypt)
-			dialog.block_alert(
-				i18n.get("dialog.metrics.encryptor_error_title"),
-				i18n.get("dialog.metrics.encryption_unavailable"),
-				i18n.get("button.ok"))
-			return false
-		end
-		if TextCipher.set_enabled(want) ~= true then
-			dialog.block_alert(i18n.get("dialog.metrics.encrypt_confirm_title"),
-				i18n.get("dialog.metrics.encryption_pending_write"), i18n.get("button.ok"))
-			return false
-		end
-		state.keystats_encrypt = want
-		if save_prefs() ~= true then return false end
-		local Keystats = require("metrics.engine")
-		if type(Keystats.set_options) == "function" then
-			if Keystats.set_options({ encrypt = want }) ~= true then return false end
-		end
-		-- The rows already stored predate this click, and the setting is
-		-- worthless to a user with a year of logs unless they are converted
-		-- too. The cipher is flipped FIRST: encrypt() returns the plaintext
-		-- untouched while the toggle is off, so a pass started before it
-		-- would convert nothing and report success.
-		require("metrics.engine.privacy.text_migration").start_for_posture(want)
-		updateMenu()
-		return true
-	end
-
-
 	-- =============================================
 	-- ===== 3.2) Manifest-Driven Menu Assembly =====
 	-- =============================================
@@ -559,6 +514,11 @@ function M.build(ctx)
 	local list_providers = {
 		metrics_accessibility = require("menu.ui.builder.accessibility_rows").provider("metrics_menu", "metrics_accessibility"),
 		exclude_apps = rows_exclude_apps,
+		[require("settings.engine.keys").COMMAND.VAULT_NOTICE] = function()
+			return require("metrics.adapters.transfer_host").notice_rows(function(commands, getters)
+				return ManifestMenu.template_rows("metrics_vault_notice_rows", commands, getters)
+			end)
+		end,
 	}
 
 	--- Starts the keystats engine and the WPM producers once Metrics is ON,
@@ -658,7 +618,7 @@ function M.build(ctx)
 
 		if state.keystats_enabled then
 			if Keystats and type(Keystats.set_options) == "function" then
-				pcall(Keystats.set_options, { encrypt = state.keystats_encrypt })
+				pcall(Keystats.set_options, { never_clear = state.keystats_never_clear })
 			end
 			if Keystats and type(Keystats.set_disabled_apps) == "function" then
 				pcall(Keystats.set_disabled_apps, state.keystats_disabled_apps or {})
@@ -744,7 +704,6 @@ function M.build(ctx)
 	render_ctx.commands = require("metrics.engine.view.menu_commands").build({
 		collection = { toggle = toggle_metrics },
 		scope = { restore = restore_metrics_scope },
-		encryption = { toggle = cmd_encryption },
 		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
 			backup = vault("backup") },
 		filters = filter_port,

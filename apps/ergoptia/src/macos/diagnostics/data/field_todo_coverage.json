@@ -1454,6 +1454,12 @@
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
 			"not_testable": "A person installs the layout from the layout manager and types its dead keys, installed as an input source too; the greyed row and the download are unit-tested."
+		},
+		{
+			"id": "metrics_vault",
+			"title": "Metrics vault created, kept across a restart, and a refused Keychain",
+			"checks": [],
+			"not_testable": "A person updates a Mac that has a 1.2 history and answers the login Keychain; the vault, its migration and a refused key are unit-tested over a scripted Keychain."
 		}
 	]
 }

@@ -19485,15 +19485,15 @@
 					}
 				},
 				{
-					"path": "metrics.encrypt",
-					"id": "encrypt",
+					"path": "metrics.never_clear",
+					"id": "never_clear",
 					"family": "setting",
 					"type": "boolean",
 					"default": false,
 					"recommended": false,
 					"active_by_default": false,
-					"label": "Encrypt typed text (it can no longer be read back; only totals stay)",
-					"label_key": "menu.metrics.encrypt_toggle",
+					"label": "Never write the typed text in clear",
+					"label_key": "menu.metrics.never_clear",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -50717,9 +50717,9 @@
 		],
 		"tests": {
 			"js_checks": 999,
-			"windows_ahk_files": 2116,
+			"windows_ahk_files": 2115,
 			"macos_lua_files": 2511,
-			"linux_lua_files": 1164,
+			"linux_lua_files": 1163,
 			"shared_lua_files": 2
 		}
 	},

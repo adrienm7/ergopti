@@ -660,6 +660,12 @@
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
 			"not_testable": "A person installs the layout from the layout manager and types its dead keys, XKB's one-character locked modes included; the greyed row and the download are unit-tested."
+		},
+		{
+			"id": "metrics_vault",
+			"title": "Metrics vault with each key store, and without one",
+			"checks": [],
+			"not_testable": "A person runs a session with GNOME Keyring, one with KWallet and one without a store; the vault, its migration and a locked store are unit-tested over a scripted store."
 		}
 	]
 }

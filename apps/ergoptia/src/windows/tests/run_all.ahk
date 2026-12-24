@@ -1454,6 +1454,8 @@ global _AhkSubDir := ""
 #Include ../metrics/engine/privacy/text_migration_sql.ahk
 #Include ../metrics/engine/privacy/text_migration_check.ahk
 #Include ../metrics/engine/privacy/text_migration.ahk
+#Include ../metrics/engine/privacy/vault_keeper.ahk
+#Include support/metrics/open_vault.ahk
 #Include ../metrics/adapters/transfer_files.ahk
 #Include ../metrics/engine/transfer/transfer.ahk
 #Include ../metrics/engine/transfer/backup.ahk

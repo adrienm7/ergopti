@@ -2632,26 +2632,15 @@ disabled_when = ["keystats_enabled"]
 [[menu.metrics_menu]]
 type = "---"
 
-# `check` since 2026-08-07, and the conversion settled a divergence nobody could
-# see: this row read "Encrypt logs on disk (Security)" on Windows and macOS and
-# "Encrypt data at rest" on Linux. Two labels for one switch, because each driver
-# picked its own key from a declaration that named neither.
-#
-# `menu.metrics.encrypt_toggle` wins because it says WHAT is encrypted — the logs
-# on disk — where the other names a category. `checked_when` closes the second
-# half of the same gap: the row had no predicate, so all three computed the tick
-# themselves, which the Linux builder had a comment apologising for.
+# The metrics vault is always on (maintainer decision 2026-12-24): no row turns
+# encryption on or off. `list`, because the row exists only while there is
+# something to say: the recovery code is still to be noted, this computer needs
+# the code of another one, or the statistics are recorded in clear.
 [[menu.metrics_menu]]
-type = "check"
-id = "encryption"
-i18n = "menu.metrics.encrypt_toggle"
-checked_when = ["metrics_encrypt_enabled"]
-# A vault stays on: once there is one, the row shows it and cannot turn it off.
-disabled_when = ["keystats_enabled", "metrics_vault_absent"]
-disabled_reason_key = "menu.metrics.encrypt_vault_reason"
+type = "list"
+id = "vault_notice"
+disabled_when = ["keystats_enabled"]
 
-# The metrics vault (option « Coffre + code », maintainer decision 2026-12-21).
-# The first row also creates the vault, the first time it is used.
 [[menu.metrics_menu]]
 type = "command"
 id = "vault_show_code"
@@ -4204,6 +4193,48 @@ id = "linux_gestures_unavailable"
 i18n = "menu.gestures.unavailable"
 platforms = ["linux"]
 unavailable = "hide"
+
+# What is still to be done for the metrics vault, one row at a time: the driver says
+# which (vault_notice of metrics_menu).
+[[menu.metrics_vault_notice_rows]]
+type = "include"
+section = "metrics_vault_notice_code_rows"
+present_when = "vault_notice_is_code"
+
+[[menu.metrics_vault_notice_rows]]
+type = "include"
+section = "metrics_vault_notice_recovery_rows"
+present_when = "vault_notice_is_recovery"
+
+[[menu.metrics_vault_notice_rows]]
+type = "include"
+section = "metrics_vault_notice_clear_rows"
+present_when = "vault_notice_is_clear"
+
+[[menu.metrics_vault_notice_rows]]
+type = "include"
+section = "metrics_vault_notice_former_rows"
+present_when = "vault_notice_is_former"
+
+[[menu.metrics_vault_notice_code_rows]]
+type = "command"
+id = "vault_notice"
+i18n = "menu.metrics.vault_notice_code"
+
+[[menu.metrics_vault_notice_recovery_rows]]
+type = "command"
+id = "vault_notice"
+i18n = "menu.metrics.vault_notice_recovery"
+
+[[menu.metrics_vault_notice_clear_rows]]
+type = "command"
+id = "vault_notice"
+i18n = "menu.metrics.vault_notice_clear"
+
+[[menu.metrics_vault_notice_former_rows]]
+type = "command"
+id = "vault_notice"
+i18n = "menu.metrics.vault_notice_former"
 
 # Linux's idle/unavailable migration readouts are inert, not dummy commands.
 # The native provider retains progress-state selection and the running callback.

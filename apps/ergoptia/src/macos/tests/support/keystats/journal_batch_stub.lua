@@ -4,7 +4,7 @@
 --- MODULE: Journal Batch Stub
 --- DESCRIPTION:
 --- Gives a per-row today.log stub (append_log) the batch surface the deferred
---- drain writes through: append_batch, pending_entries and has_pending_entry.
+--- drain writes through: append_batch and pending_entries.
 --- A refused row keeps the batch pending with its accepted prefix, as the real
 --- journal keeps a refused write's verified prefix, so a retry of the exact
 --- batch never records a row twice.
@@ -41,12 +41,6 @@ function M.complete(stub)
 		local copy = {}
 		for index, entry in ipairs(pending) do copy[index] = entry end
 		return copy
-	end
-	stub.has_pending_entry = stub.has_pending_entry or function(entry)
-		for _, owned in ipairs(pending or {}) do
-			if owned == entry then return true end
-		end
-		return false
 	end
 	return stub
 end

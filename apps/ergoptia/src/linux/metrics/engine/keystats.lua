@@ -70,7 +70,7 @@ local function new_live_tracker()
 end
 local _live = new_live_tracker()
 local Roi = { owner = require("metrics.engine.privacy.trigger_roi"), pending = {} }
-Roi.state = Roi.owner.new(Monotonic.now_ms(), false)
+Roi.state = Roi.owner.new(Monotonic.now_ms(), true)
 
 -- The typing session's start and end and its idle spans (events_session), the
 -- state machine macOS and Windows run, ticked by the periodic flush.
@@ -343,7 +343,6 @@ local _DEFAULTS = {
 	private_filter_enabled     = Manifest.default_for(KEY.METRICS_PRIVATE_FILTER_ENABLED),
 	secure_filter_enabled      = Manifest.default_for(KEY.METRICS_SECURE_FILTER_ENABLED),
 	system_auth_filter_enabled = Manifest.default_for(KEY.METRICS_SYSTEM_AUTH_FILTER_ENABLED),
-	encrypt                    = Manifest.default_for(KEY.METRICS_ENCRYPT),
 }
 
 -- Seeded from the manifest at LOAD, and re-seeded from config.toml inside M.init().
@@ -364,7 +363,6 @@ local _enabled                    = _DEFAULTS.enabled
 local _private_filter_enabled     = _DEFAULTS.private_filter_enabled
 local _secure_filter_enabled      = _DEFAULTS.secure_filter_enabled
 local _system_auth_filter_enabled = _DEFAULTS.system_auth_filter_enabled
-local _encrypt_enabled            = _DEFAULTS.encrypt
 
 -- Applications the user excluded from recording, as a lower-cased set; the
 -- configured list is `metrics.disabled_apps`.
@@ -798,42 +796,16 @@ function M.init(opts)
 		end
 	end
 
-	-- The stored encryption choice, read before the cipher is configured below:
-	-- the migration this block launches depends on which posture is in force, so
-	-- reading it afterwards would resume the wrong direction on the first start
-	-- after the user changed it.
-	_encrypt_enabled = preferences[KEY.METRICS_ENCRYPT]
-	-- The metrics vault (option « Coffre + code ») decides which envelope the
-	-- cipher writes, so it opens before the posture is pushed. A second init in
-	-- the same process keeps the keyring the first one attached.
+	-- The metrics vault decides what is sealed. A vault that exists opens once the
+	-- system's key store answers; the rows typed meanwhile wait (dispatch_flush).
+	-- A second init in the same process keeps the keyring the first one attached.
 	local Vault = require("metrics.engine.privacy.vault")
-	TransferHost.attach({ vault_opened = M.vault_opened, is_vault_sealed = M.is_vault_sealed })
+	TransferHost.attach({ vault_opened = M.vault_opened, is_vault_sealed = M.is_vault_sealed, is_enabled = M.is_enabled })
+	TextCipher.set_never_clear(preferences[KEY.METRICS_NEVER_CLEAR])
 	if not Vault.keyring() then
-		local opened, failure = pcall(Vault.open, options.metrics_dir or ConfigPaths.config("metrics"), TextCipher)
+		local opened, failure = pcall(Vault.open, options.metrics_dir or ConfigPaths.config("metrics"), TextCipher,
+			function(state) if state == "unlocked" then M.vault_opened() end end)
 		if not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
-	end
-
-	-- Push the configured posture into the cipher. Without this the cipher stayed
-	-- off while get_privacy_state() reported the manifest's value, which is the
-	-- "the box is ticked and nothing is encrypted" defect this feature replaced.
-	if _encrypt_enabled and not TextCipher.is_available() then
-		Logger.error(LOG, "At-rest encryption is configured on but unavailable — retaining ON and refusing plaintext persistence.")
-	end
-	TextCipher.set_enabled(_encrypt_enabled)
-	Roi.sync(true)
-	-- Resume only a pass a previous run left unfinished. Starting one
-	-- unconditionally would re-read every stored row at every daemon start, on
-	-- machines that may never have enabled the setting at all.
-	if sqlite_available() then
-		local mode = MigrationPlan.mode_for(_encrypt_enabled, TextCipher.vault_state())
-		local device = _device_id
-		after_admission[#after_admission + 1] = function()
-			if mode == nil or not sqlite_available() then return end
-			-- A vault pass always starts: a daemon stopped between the opening of a
-			-- vault and its first batch left no cursor to resume, and a finished
-			-- pass only reads the rows added after its cursor.
-			if mode == MigrationPlan.MODE_VAULT then TextMigration.start(mode, device) else TextMigration.resume(mode, device) end
-		end
 	end
 
 	-- The user's stored choices, applied over the manifest defaults. Here rather
@@ -1329,39 +1301,6 @@ function M.record_suggestion(app_id, kind, timestamp_ms)
 	Logger.debug(LOG, "Suggestion offered (%s).", field)
 end
 
---- Purges newly collected text while preserving cumulative numerical snapshots.
-function Roi.close_text()
-	Roi.owner.set_text_enabled(Roi.state, false)
-	for index = #Roi.pending, 1, -1 do
-		if Roi.pending[index].kind ~= "roi_snapshot" then table.remove(Roi.pending, index) end
-	end
-	-- During allocation the payload still aliases this provisional source. A
-	-- reentrant activation retires it before the writer can begin a new append.
-	-- After allocation returns, uncertain or acquired owners retain their debt.
-	if _flush_state and _flush_state.constructing == true then
-		local events = _flush_state.snapshot.buffers.roi
-		for index = #events, 1, -1 do
-			if events[index].kind ~= "roi_snapshot" then table.remove(events, index) end
-		end
-	end
-end
-
---- Applies the requested and effective cipher policy without reopening old text.
---- @param current boolean|nil Re-read canonical policy outside input callbacks.
-function Roi.sync(current)
-	local policy = require("metrics.engine.privacy.roi_policy")
-	if current == true then Roi.canonical_off = policy.current() end
-	local known_off = Roi.canonical_off == true
-	-- A refused activation with an unsettled owner must not reopen capture.
-	-- Only an off-input canonical observation after retirement can release it.
-	if current == true and Roi.activation_blocked and known_off and _encrypt_enabled == false
-		and not M.has_flush_debt() and not _flush_stopping then Roi.activation_blocked = false end
-	local enabled = not Roi.activation_blocked and policy.text_enabled(_encrypt_enabled)
-		and known_off
-	if enabled then Roi.owner.set_text_enabled(Roi.state, true) else Roi.close_text() end
-	return enabled
-end
-
 --- Transfers admitted ROI events to the same owned flush queue as other raw rows.
 function Roi.queue(clock)
 	return Roi.owner.drain(Roi.state, function(event)
@@ -1379,7 +1318,6 @@ end
 
 --- Counts only a completed expansion admitted by record_hotstring.
 function Roi.record_hotstring(app_id, trigger, replacement, timestamp_ms, is_private, clock)
-	Roi.sync()
 	Roi.owner.hotstring(Roi.state, trigger, replacement, is_private, timestamp_ms or clock.mono_ms, app_id, clock.ts)
 	Roi.queue(clock)
 end
@@ -1394,9 +1332,8 @@ end
 --- @return table|nil Portable context stamped at this observation.
 --- @return table|nil Capture clock, only after policy and identity admit the input.
 function Roi.context(context)
-	-- Cipher synchronisation must still retire pending text when another gate
-	-- refuses capture. Neither refusal may consult physical or calendar owners.
-	if not Roi.sync() or not may_record() or type(context) ~= "table" or M.is_unrecorded_app(context.app_id) then
+	-- A refusal consults neither the physical nor the calendar owners.
+	if not may_record() or type(context) ~= "table" or M.is_unrecorded_app(context.app_id) then
 		Roi.owner.discard(Roi.state)
 		return nil
 	end
@@ -1437,7 +1374,7 @@ function M.record_roi_key(key, detail, context, known_trigger)
 		pageup = "PageUp", pagedown = "PageDown", home = "Home", ["end"] = "End",
 		left = "Left", right = "Right", up = "Up", down = "Down", delete = "Delete", insert = "Delete" }
 	local mods = type(detail) == "table" and type(detail.mods) == "table" and detail.mods or {}
-	if key == "shortcut" or mods.ctrl or mods.alt or mods.meta then Roi.sync(); Roi.owner.discard(Roi.state); return false end
+	if key == "shortcut" or mods.ctrl or mods.alt or mods.meta then Roi.owner.discard(Roi.state); return false end
 	local portable, clock = Roi.context(context)
 	if not portable then return false end
 	local admitted = Roi.owner.key(Roi.state, names[key], portable, known_trigger)
@@ -2686,63 +2623,21 @@ function M.set_system_auth_filter_enabled(enabled)
 	return true
 end
 
---- Toggles at-rest encryption of the typed-text columns.
---- Refuses to report success when no key can be derived on this machine: a
---- setting that claims to encrypt and does not is the defect this replaced.
---- @param enabled boolean
---- @return boolean The posture actually in force after the call.
-function M.set_encrypt_enabled(enabled)
-	local want = (enabled == true)
-	if not want and TextCipher.vault_state() ~= "absent" then
-		Logger.warn(LOG, "At-rest encryption stays on: this device's metrics have a vault.")
-		return true
-	end
-	-- The version 1 option does not seal word candidates; a vault does
-	if want and TextCipher.vault_state() == "absent" then Roi.activation_blocked = true; Roi.close_text() end
-	if M.has_flush_debt() or _flush_stopping then return false end
-	if not Preferences.admit() then return false end
-	if want and not TextCipher.is_available() then
-		Logger.error(LOG, "At-rest encryption requested but no key can be derived — keeping the current posture.")
-		Roi.sync(true)
-		return false
-	end
-	if not store_bool(KEY.METRICS_ENCRYPT, want) then
-		Logger.error(LOG, "At-rest encryption state was not persisted — it was not changed.")
-		Roi.sync(true)
-		return false
-	end
-	local changed = (want ~= _encrypt_enabled)
-	_encrypt_enabled = want
-	-- The cipher is flipped BEFORE the migration starts: encrypt() returns the
-	-- plaintext untouched while the toggle is off, so an encrypting pass launched
-	-- first would convert nothing and report success.
-	TextCipher.set_enabled(want)
-	Roi.sync(true)
-	-- Persisted like its siblings. This one matters most of the three: a user who
-	-- turned encryption ON and found it off after a reboot would have a database
-	-- half encrypted and half not, with nothing saying when the posture changed.
-	Logger.debug(LOG, "At-rest encryption: %s.", tostring(_encrypt_enabled))
-	if changed then M.migrate_stored_text() end
-	return _encrypt_enabled
-end
-
---- Starts (or resumes) the conversion of rows written before the current
---- posture. Idempotent: a pass over an already-converted table skips every row.
+--- Starts (or resumes) the sealing of the rows stored before the vault opened.
+--- Idempotent: a pass over sealed rows skips every one.
 --- @return boolean True when a pass is in flight.
 function M.migrate_stored_text()
 	if M.has_flush_debt() or _flush_stopping or not sqlite_available() then return false end
 	if not Preferences.admit() then return false end
 	TextMigration.cancel()
-	local mode = MigrationPlan.mode_for(_encrypt_enabled, TextCipher.vault_state())
-	return mode ~= nil and TextMigration.start(mode, _device_id)
+	return TextMigration.start(_device_id)
 end
 
---- Applies a vault that was just created or opened: typed text may be collected
---- again under it, and the rows stored before it are sealed.
+--- Applies a vault that was just created or opened: the rows stored before it are
+--- sealed. A finished pass only reads the rows added after its cursor.
 function M.vault_opened()
-	Roi.activation_blocked = false
-	Roi.sync(true)
 	VaultPass.request(M.migrate_stored_text)
+	DeviceLedger.vault_opened()
 end
 
 --- Whether no stored row of this device is left outside the vault, in the
@@ -2758,6 +2653,7 @@ end
 --- the daemon where that cost would be felt as input lag.
 function M.pump_migration()
 	if M.has_flush_debt() or not sqlite_available() then return end
+	TransferHost.service().keeper.tick()
 	VaultPass.retry(M.migrate_stored_text)
 	TextMigration.pump()
 end
@@ -2791,12 +2687,6 @@ function M.cancel_migration()
 	TextMigration.cancel()
 end
 
---- Returns whether at-rest encryption is active.
---- @return boolean
-function M.is_encrypt_enabled()
-	return _encrypt_enabled
-end
-
 --- Captures configuration without transient focus state or historical data.
 --- @return table|nil Detached posture; nil during conversion, owned flush or shutdown.
 function M.configuration_snapshot()
@@ -2810,8 +2700,6 @@ function M.configuration_snapshot()
 		private_filter_enabled = _private_filter_enabled,
 		secure_filter_enabled = _secure_filter_enabled,
 		system_auth_filter_enabled = _system_auth_filter_enabled,
-		encrypt = _encrypt_enabled,
-		cipher_enabled = TextCipher.is_enabled(),
 		disabled_apps = M.get_disabled_apps(),
 	}
 end
@@ -2821,39 +2709,20 @@ end
 --- @param candidate table Configuration snapshot to apply or restore.
 --- @return boolean acknowledged
 function M.apply_configuration(candidate)
-	if type(candidate) == "table" and (candidate.encrypt == true or candidate.cipher_enabled == true)
-		and TextCipher.vault_state() == "absent" then
-		Roi.activation_blocked = true
-		Roi.close_text()
-	end
 	if M.has_flush_debt() or _flush_stopping then return false end
 	if type(candidate) ~= "table" or TextMigration.is_running() then return false end
 	for _, key in ipairs({ LEAF.ENABLED, LEAF.PRIVATE_FILTER_ENABLED, LEAF.SECURE_FILTER_ENABLED,
-		LEAF.SYSTEM_AUTH_FILTER_ENABLED, LEAF.ENCRYPT, "cipher_enabled" }) do
+		LEAF.SYSTEM_AUTH_FILTER_ENABLED }) do
 		if type(candidate[key]) ~= "boolean" then return false end
 	end
 	if type(candidate.disabled_apps) ~= "table" then return false end
 	for _, app in ipairs(candidate.disabled_apps) do
 		if type(app) ~= "string" then return false end
 	end
-	-- A vault stays on whatever a restored or recommended configuration says
-	if TextCipher.vault_state() == "absent" and TextCipher.is_enabled() ~= candidate.cipher_enabled then
-		if candidate.cipher_enabled and not TextCipher.is_available() then
-			Logger.error(LOG, "Collector configuration requires an unavailable cipher.")
-			return false
-		end
-		local called, acknowledged = pcall(TextCipher.set_enabled, candidate.cipher_enabled)
-		if not called or acknowledged ~= true or TextCipher.is_enabled() ~= candidate.cipher_enabled then
-			Logger.error(LOG, "Collector configuration cipher transition was not acknowledged.")
-			return false
-		end
-	end
 	_enabled = candidate.enabled
 	_private_filter_enabled = candidate.private_filter_enabled
 	_secure_filter_enabled = candidate.secure_filter_enabled
 	_system_auth_filter_enabled = candidate.system_auth_filter_enabled
-	_encrypt_enabled = candidate.encrypt
-	Roi.sync(true)
 	_disabled_list = {}
 	for index, app in ipairs(candidate.disabled_apps) do _disabled_list[index] = app end
 	_disabled_apps = exclusion_set(_disabled_list)
@@ -2871,7 +2740,6 @@ function M.get_privacy_state()
 		private_filter_enabled     = _private_filter_enabled,
 		secure_filter_enabled      = _secure_filter_enabled,
 		system_auth_filter_enabled = _system_auth_filter_enabled,
-		encrypt                    = _encrypt_enabled or TextCipher.vault_state() ~= "absent",
 		vault                      = TextCipher.vault_state(),
 		private_window             = _verdict.private_window,
 		secure_field               = _verdict.secure_field,
@@ -2996,7 +2864,6 @@ end
 
 --- Composes one immutable snapshot without advancing public watermarks.
 local function capture_flush()
-	Roi.sync(true)
 	local clock = observe_calendar()
 	local date = clock.date
 	local calendar_snapshot = snapshot_calendar(clock)
@@ -3438,14 +3305,6 @@ local function restore_flush_buffers(buffers)
 	_raw_pending.window_topo = prepend(buffers.window_topo, _raw_pending.window_topo)
 	_raw_pending.av = prepend(buffers.av, _raw_pending.av)
 	_clipboard.pending = prepend(buffers.clipboard, _clipboard.pending)
-	-- A reentrant activation can retire text while this source is detached.
-	-- Nil acquisition owns no append: purge before clearing the reservation or
-	-- a subsequent known-OFF observation would resurrect the revoked source.
-	if not Roi.sync(true) then
-		for index = #buffers.roi, 1, -1 do
-			if buffers.roi[index].kind ~= "roi_snapshot" then table.remove(buffers.roi, index) end
-		end
-	end
 	Roi.pending = prepend(buffers.roi, Roi.pending)
 	_pending_window_switch_events = prepend(buffers.windows, _pending_window_switch_events)
 	_pending_session_events = prepend(buffers.sessions, _pending_session_events)
@@ -3467,6 +3326,10 @@ local function dispatch_flush(periodic)
 		warn_flush_unavailable()
 		return false
 	end
+	-- The key store of the system answers in a moment: until then the rows wait in
+	-- memory, and the last flush of the daemon does not
+	if TextCipher.is_waiting(_flush_stopping) then return false end
+	if not TextCipher.is_enabled() then VaultPass.recording_in_clear() end
 	local held = periodic == true and not _flush_stopping
 		and OpenRows.hold(_pending_typing_events, Monotonic.now_ms()) or {}
 	local captured, snapshot, reason = pcall(capture_flush)
@@ -3582,7 +3445,6 @@ end
 --- @return boolean True only after durable COMMIT and native cleanup ACK.
 function M.flush(options)
 	if _flush_stopping then return false end
-	Roi.sync(true)
 	local clock = observe_calendar()
 	-- The periodic flush is the session's idle check (timings ingest_tick_ms).
 	if may_record() then
@@ -3624,7 +3486,6 @@ end
 --- @return boolean True once no flush is left to wait for.
 local function settle_final_flush()
 	if not _flush_stopping then
-		Roi.sync(true)
 		local clock = observe_calendar()
 		-- The open session ends with the daemon, before the final flush takes it.
 		if may_record() then queue_session_events(_session.stop(), clock) end

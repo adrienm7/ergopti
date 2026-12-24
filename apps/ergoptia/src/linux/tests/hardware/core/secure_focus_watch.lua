@@ -40,7 +40,7 @@ local uv = require("luv")
 local PASTE_WATCH_MS = 1000
 local root = assert(arg[1], "private native fixture directory required")
 package.loaded["metrics.engine.preferences"] = require("tests.support.metrics.preferences_fixture").new({ initial = {
-	["metrics.enabled"] = true, ["metrics.secure_filter_enabled"] = true, ["metrics.encrypt"] = false,
+	["metrics.enabled"] = true, ["metrics.secure_filter_enabled"] = true,
 } })
 local Keystats = require("metrics.engine.keystats")
 assert(Keystats.init({ log_dir = root, sqlite_path = root .. "/metrics.sqlite3" }) ~= false)

@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4189,
-		"total": 18426,
-		"complex_function": 3165,
+		"files": 4188,
+		"total": 18410,
+		"complex_function": 3161,
 		"dead_export": 872,
-		"long_function": 4929,
-		"duplicate_block": 3357,
-		"long_file": 5785,
+		"long_function": 4925,
+		"duplicate_block": 3355,
+		"long_file": 5779,
 		"import_cycle": 318
 	},
 	"files": {
@@ -4523,9 +4523,6 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/menu/test_privacy_toggle_publication.lua": {
-			"long_function": 1
-		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/aggregation/test_aggregate_walker_ngram_nine_families.lua": {
 			"duplicate_block": 1,
 			"long_file": 3,
@@ -4585,7 +4582,6 @@
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/core/test_trigger_roi.lua": {
-			"long_file": 2,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/core/test_window_switches.lua": {
@@ -4617,13 +4613,13 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/test_text_crypto.lua": {
-			"long_file": 3,
+			"long_file": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/test_text_migration.lua": {
-			"duplicate_block": 7,
+			"duplicate_block": 6,
 			"long_file": 2,
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/test_window_titles.lua": {
 			"duplicate_block": 1,
@@ -10430,9 +10426,8 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/metrics/engine/lifecycle/test_text_migration.lua": {
-			"duplicate_block": 7,
-			"long_file": 1,
-			"long_function": 2
+			"duplicate_block": 6,
+			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/metrics/engine/lifecycle/test_watchers_lifecycle_transaction.lua": {
 			"duplicate_block": 6,
@@ -10536,7 +10531,7 @@
 		},
 		"apps/ergoptia/src/macos/tests/unit/metrics/engine/physical/test_configuration_observation.lua": {
 			"long_file": 1,
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/metrics/engine/physical/test_context.lua": {
 			"long_function": 1
@@ -12858,9 +12853,9 @@
 			"long_function": 2
 		},
 		"packages/services/metrics/src/linux/engine/keystats.lua": {
-			"complex_function": 15,
+			"complex_function": 13,
 			"dead_export": 2,
-			"long_file": 34,
+			"long_file": 33,
 			"long_function": 2
 		},
 		"packages/services/metrics/src/linux/engine/ledger.lua": {
@@ -12953,9 +12948,9 @@
 			"long_function": 5
 		},
 		"packages/services/metrics/src/macos/engine/init.lua": {
-			"complex_function": 5,
+			"complex_function": 4,
 			"duplicate_block": 5,
-			"long_file": 23,
+			"long_file": 22,
 			"long_function": 6
 		},
 		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
@@ -12966,7 +12961,7 @@
 			"long_function": 6
 		},
 		"packages/services/metrics/src/macos/engine/journal/rotation.lua": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"long_file": 2,
 			"long_function": 1
 		},
