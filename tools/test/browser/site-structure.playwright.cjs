@@ -1061,6 +1061,16 @@ function recordFailures(context, origin, errors, unanswered) {
 	});
 }
 
+/**
+ * Whether an error is only WebKit cutting a request of the site as its page is left. It then
+ * names « access control checks », which no request to the page's own origin can fail; a file
+ * the server refuses is named by its status and by the server.
+ */
+function cutByLeaving(error, origin, unanswered) {
+	const [, path] = /\/\/?[\d.]+:\d+(\/\S+) due to access control checks/.exec(error) ?? [];
+	return path !== undefined && unanswered.some((request) => request.startsWith(origin + path));
+}
+
 /** Serve the built site on loopback and run the structure checks in one engine. */
 async function runEngine(engine, site, basePath) {
 	const serverErrors = [];
@@ -1114,11 +1124,12 @@ async function runEngine(engine, site, basePath) {
 				await context.close();
 			}
 		});
+		const failures = errors.filter((error) => !cutByLeaving(error, origin, unanswered));
 		assert.deepEqual(
-			errors,
+			failures,
 			[],
 			'Browser or local resource failures: ' +
-				errors.join('\n') +
+				failures.join('\n') +
 				'\nRequests without an answer (a page that is left cuts its own):\n' +
 				unanswered.join('\n')
 		);
@@ -1159,6 +1170,7 @@ module.exports = {
 	exerciseOtherLayoutKeyboard,
 	directorySlash,
 	directorySlashTargets,
+	cutByLeaving,
 	runEngine,
 	main
 };
