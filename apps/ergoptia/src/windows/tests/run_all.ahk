@@ -875,6 +875,7 @@ InstallSendNoOps()
 #Include ../metrics/ui/menu/actions.ahk
 #Include ../metrics/ui/menu/vault.ahk
 #Include unit/metrics/engine/metrics/test_shortcut_named_key.ahk
+#Include unit/metrics/engine/metrics/test_next_driver_ingest.ahk
 #Include unit/settings/engine/persistence/test_shortcuts_types.ahk
 #Include unit/metrics/engine/metrics/test_preferences_global_barrier.ahk
 #Include unit/metrics/engine/metrics/test_master_live.ahk
@@ -1438,6 +1439,7 @@ global _AhkSubDir := ""
 ; Event-ID recovery is a pure module extracted from keystats.ahk so its real
 ; tail parser can be exercised without loading the OS-hooking entry module.
 #Include ../metrics/engine/journal/event_id.ahk
+#Include ../metrics/engine/journal/next_driver.ahk
 #Include unit/metrics/engine/journal/test_event_id.ahk
 #Include unit/metrics/engine/capture/test_device_uuid.ahk
 #Include unit/metrics/engine/test_full_id_recovery.ahk
