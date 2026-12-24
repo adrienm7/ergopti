@@ -5155,3 +5155,16 @@ a signed native program to start it. No CI had ever run it, its 23 tests are in 
 cost one more commit for each batch that touched the updater, the settings or the test harness. Action: propose no new
 seal of driver sources and no launcher for a diagnostic script; keep the updater's PowerShell named by its whole System32
 path, which `test_staging_transport.ahk` checks.
+
+## Four open questions closed for 2.0.0 (2026-12-24)
+
+Closed by the coordination of 2.0.0; the maintainer can reopen any of them.
+
+- A tray setting says its effect in its own label. No help window, tooltip or second row is added.
+- One `SendInput` stays in the compiled Windows script: the Win32 call that types an accepted prediction in a terminal.
+  It counts the packets Windows really inserted, which AutoHotkey's `Send` does not report. Hiding its name would look
+  worse to an antivirus than the call.
+- The Linux package keeps the files the updaters of v1.0.9 and older look for. They leave in a release after 2.0.0.
+- A `layout.game_chat_vision` table that macOS 1.1.3 split is not rebuilt: its entry is ignored with a warning.
+
+Action: add no `SendInput` call, and remove the Linux probes only in a release after 2.0.0.
