@@ -14,7 +14,7 @@
 require('./state-fast-ids.cjs');
 const assert = require('node:assert/strict');
 const { mount, read } = require('../lib/comparer-mount.cjs');
-const { ticked, boxOf, resave, nameOf, IDLE } = require('./state-helpers.cjs');
+const { ticked, boxOf, resave, nameOf, IDLE, twins } = require('./state-helpers.cjs');
 
 /** Nothing saved, or nothing readable: the examples, the registry’s choices. */
 async function savedAbsent() {
@@ -90,7 +90,7 @@ async function defaultTicks() {
 	const p = await mount({ saved: { corpus: 'custom', selectionChosen: false } });
 	const E = read('LAYOUT_ANALYSIS');
 	const all = E.libraryLayouts();
-	const [iso, ansi] = [nameOf('ergopti'), nameOf('ergopti_ansi')];
+	const [iso, ansi] = twins().map((layout) => layout.name);
 	const bare = all.filter((l) => l.geometry === '').length;
 	const check = (keyboard, isoTicked, ansiTicked) => {
 		assert.equal(boxOf(p, iso).checked, isoTicked, `${keyboard}: ${iso}`);
