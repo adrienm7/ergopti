@@ -582,9 +582,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
   - [ ] 1. (first, URGENT) A monorepo task runner with a dependency graph and a cache (Turborepo or Nx), so local runs
        and CI run only the affected modules (maintainer: « 2 h of CI each time is untenable »). Plan: section 9.11.
     - [x] Step 1 (2026-12-18): `tools/ci/change-impact.cjs` runs only the native lanes a dev push or a pull request
-          affects, shared with verify-change; nightly full dev run (`ci-nightly.yml`); reasons in the run summary.
-    - [ ] Check the first narrowed dev runs: the summary table, a skipped lane's Release preflight, and the first
-          nightly dispatch (01:30 UTC).
+          affects, shared with verify-change; reasons in the run summary.
+    - [ ] Check the first narrowed dev runs: the summary table and a skipped lane's Release preflight.
+    - [ ] Check the first complete run (2026-12-24, `ci-complete.yml`): its screen readers, rename drill, layout
+          installer and macOS updates in one run, how long it takes, and that `rerun-unstarted.yml` follows it.
     - [x] Pre-push verdict reuse (2026-12-18): a passing verdict is reused for the same patches rebased onto commits
           that leave their files alone, and a remote that moved during the run gets the rebased commits
           (`tools/test/push-verdict.cjs`).
@@ -628,7 +629,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
       `site_img` and `corpus` joined `benchmarks`, `site_documents` and `site_demo` (a served root moves inside the
       folder that serves it, and the corpus URLs come from the public map); `.github/workflows/rename-drill.yml`
-      moves on Linux nightly and on `dev` pushes that touch `manifest/`, `tools/maintainer/` or the drill, then
+      moves on Linux in every complete run and on `dev` pushes that touch `manifest/`, `tools/maintainer/` or the drill, then
       runs the Windows gates (PowerShell native builds, AutoHotkey load gate and meta group) and the macOS gates
       (Lua meta group, launcher `swift build`) in the moved tree. Left: `ergopti` (68 literals: the release
       actions, `pyproject.toml`, the XKB Python tests that climb out of the root, `install.sh`), `layouts` (~185:

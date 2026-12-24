@@ -188,6 +188,7 @@ jobs:
       tail_linux: ${{ steps.scope.outputs.tail_linux }}
       common_site: ${{ steps.scope.outputs.common_site }}
       common_scope: ${{ steps.scope.outputs.common_scope }}
+      complete: ${{ steps.scope.outputs.complete }}
 
     steps:
       # A depth-1 clone without tags, which the checks below expect.
@@ -516,9 +517,9 @@ jobs:
       # run that proved that part green (job-ledger.cjs), so a job green on the
       # same inputs is not run again; a part a newer run left red runs whole
       # until it is green, and the plan names it. Shared infrastructure and
-      # unclassified paths run everything; main, manual and publishing runs keep
-      # everything, and the nightly full run (ci-nightly.yml) catches what a
-      # narrowed run left out. Inside a running lane, a change made only of
+      # unclassified paths run everything. main, manual and publishing runs are
+      # complete: they keep everything and add what no dev push waits for
+      # (complete-only.cjs lists it, and the run summary names it). Inside a running lane, a change made only of
       # feature sources and tests runs the Unit rows of those features' tests
       # alone (unit-scope.cjs), and the later stages run only when a change can
       # reach a package. A waiting push that a newer one replaces ran no job, so
@@ -681,6 +682,61 @@ jobs:
       prerelease: ${{ needs.validate.outputs.prerelease }}
       channel: ${{ needs.validate.outputs.channel }}
 
+  # ─────────────────────────────────────────────────
+  # 2.5) What only a complete run checks
+  # ─────────────────────────────────────────────────
+  complete:
+    name: 'Complete checks'
+    needs: [validate]
+    if: needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'
+    uses: ./.github/workflows/ci-complete.yml
+    with:
+      release: ${{ needs.validate.outputs.release == 'true' }}
+
+  # Beside the release and not before it: a test that is red in some rounds only
+  # is no fault of the commit, but the run says so.
+  unstable:
+    name: 'Unstable tests'
+    needs: [validate]
+    if: needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'
+    uses: ./.github/workflows/unstable-tests.yml
+
+  # GitHub runs no job again before its run has ended, so another workflow waits
+  # for this one and then asks again for the Macs GitHub did not have. A dev push
+  # uses no machine that is rarely served and starts no such wait.
+  follow:
+    name: 'Watch for jobs GitHub never starts'
+    needs: [validate]
+    if: needs.validate.outputs.complete == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the workflow that runs them again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/rerun-unstarted.yml/dispatches" \
+              -f ref="$GITHUB_REF_NAME" -f "inputs[run_id]=$GITHUB_RUN_ID"
+
+  # The site goes out as soon as Common has passed it, while the other lanes still
+  # run: their red never held it back (maintainer, 2026-11-14). main publishes from
+  # a whole green run instead, by itself (deploy-site.yml).
+  dev-site:
+    name: 'Publish the development site'
+    needs: [validate, core]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the publication of the site this run tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-site.yml/dispatches" \
+              -f ref="$GITHUB_REF_NAME" -f "inputs[run_id]=$GITHUB_RUN_ID"
+
   # ========================================================
   # ========================================================
   # ======= 3/ Release — verify every lane, publish ========
@@ -699,6 +755,7 @@ jobs:
       - windows
       - linux
       - core
+      - complete
     if: always() && !cancelled()
     uses: ./.github/workflows/ci-release.yml
     permissions:

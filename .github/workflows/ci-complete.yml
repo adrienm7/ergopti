@@ -1,0 +1,41 @@
+# .github/workflows/ci-complete.yml
+#
+# The checks only a complete run of CI makes, beside its lanes: real screen
+# readers, the rename drill, the Linux layout installer on every distribution and
+# the update of the published macOS applications. A dev push never waits for them.
+# ci.yml calls this on main, when a prerelease was requested and on a manual run
+# (tools/ci/change-impact.cjs decides and tells a dev push what it leaves out), and
+# Publish waits for all of them.
+
+name: 'Complete checks'
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        description: True when this run publishes; Release then proves the macOS updates itself
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  readers:
+    name: 'Screen readers'
+    uses: ./.github/workflows/accessibility.yml
+
+  rename:
+    name: 'Rename drill'
+    uses: ./.github/workflows/rename-drill.yml
+
+  layout:
+    name: 'Linux layout installer'
+    uses: ./.github/workflows/linux-layout.yml
+
+  macos-update:
+    name: 'Update the published applications'
+    if: ${{ !inputs.release }}
+    uses: ./.github/workflows/macos-update-proof.yml
+    with:
+      publishing_tag: ''

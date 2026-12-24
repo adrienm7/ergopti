@@ -1,25 +1,24 @@
 # .github/workflows/unstable-tests.yml
 #
-# Names the tests whose answer depends on the host. Every night each suite runs
-# several times on dev, each round in another order and under two conditions of a
-# poor host (busy processor, full memory, slow disk, another time zone or
-# language, no IPv6, no network). A test red in some rounds only is a defect of
-# the test, or a race of the product that the test found: the job goes red, its
-# summary names the test, and the printed seed replays the same rounds
-# (skill verify-change, references/unstable-tests.md).
+# Names the tests whose answer depends on the host. In a complete run of CI and
+# by hand, each suite runs several times, each round in another order and under
+# two conditions of a poor host (busy processor, full memory, slow disk, another
+# time zone or language, no IPv6, no network). A test red in some rounds only is
+# a defect of the test, or a race of the product that the test found: the job
+# goes red, its summary names the test, and the printed seed replays the same
+# rounds (skill verify-change, references/unstable-tests.md).
 #
 # A second job reloads the Windows driver on a real Windows while a key is pressed at a
 # typing pace, each key made slow to serve as on a loaded PC. No press may be lost:
 # before the fix of 2026-12-24, one reload in three lost one there.
 #
-# It blocks no push: the change that runs beside it did not cause what it finds.
+# It blocks no push and no release: the change that runs beside it did not cause
+# what it finds.
 
 name: Unstable tests
 
 on:
-  schedule:
-    # 22:20 UTC, 23:20 or 00:20 in Paris, before the nightly full CI.
-    - cron: '20 22 * * *'
+  workflow_call:
   workflow_dispatch:
     inputs:
       seed:
@@ -31,7 +30,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: unstable-tests
+  # A manual run alone waits for the one before it.
+  group: unstable-tests-${{ github.workflow == 'Unstable tests' && 'manual' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -48,10 +48,8 @@ jobs:
           - { suite: windows, rounds: 2 }
           - { suite: js, rounds: 3 }
     steps:
-      # A scheduled run starts from the default branch's workflow; it tests dev.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
           # Some JS checks read the history and the base branch.
           fetch-depth: 0
 
