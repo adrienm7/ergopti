@@ -372,7 +372,7 @@ _LXE_ReadingDefaults() {
 	_Body(World) {
 		Bare := Map("ctx", LXD_CONTEXT, "requested", 2)
 		AssertEqual("marché", _LXE_Read(Bare, "marché`n===`nparc"), "one prediction unless the state is a batch")
-		AssertEqual(1, Bare["dedup_stats"]["kept"], "the counters are created")
+		AssertEqual(0, Bare["dedup_stats"]["kept"], "the counters are created, for the slot step to fill")
 		AssertEqual(0, Bare["rewrite_edits"].Count)
 		AssertEqual("a b c d e f g h i j k l m n o", _LXE_Read(Bare, "a b c d e f g h i j k l m n o p"),
 			"fifteen words by default")
