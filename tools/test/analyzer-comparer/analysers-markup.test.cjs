@@ -77,6 +77,7 @@ function tabBar() {
 /** Every step leads to a view of its own tab, in that tab's hue. */
 function mountedViews(page) {
 	for (const [tab, views] of Object.entries(VIEWS)) {
+		assert.equal(page.$(`la-group-${tab}`).getAttribute('data-tab-of'), tab);
 		const steps = page.one(`nav[data-steps-of="${tab}"]`);
 		assert.ok(steps.classList.contains(HUE[tab]), tab);
 		assert.equal(steps.getAttribute('aria-labelledby'), `la-group-${tab}`);
