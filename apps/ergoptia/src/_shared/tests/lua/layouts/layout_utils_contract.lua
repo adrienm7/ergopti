@@ -168,7 +168,7 @@ local function register_joins(helpers)
 	}
 	for name, last in pairs({
 		["a space"] = " ", ["a tab"] = "\t", ["a no-break space"] = NBSP, ["a narrow no-break space"] = NNBSP,
-		["a straight apostrophe"] = "'", ["a hyphen"] = "-", ["an opening parenthesis"] = "(", ["an opening bracket"] = "[",
+		["a straight apostrophe"] = "'", ["a typographic apostrophe"] = CURLY, ["a hyphen"] = "-", ["an opening parenthesis"] = "(", ["an opening bracket"] = "[",
 	}) do
 		cases[#cases + 1] = { "drops the space after " .. name, "mot" .. last, 0, " suite", 0, "suite" }
 	end
