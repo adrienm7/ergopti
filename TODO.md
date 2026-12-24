@@ -617,7 +617,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        forces a major bump.
   - [ ] 4. Versioned formats (the Ergopti source format, the metrics journal, the catalogs) with written evolution and
        migration rules.
-  - [ ] 8. A generated documentation site (ergopti.fr/docs) built from the module READMEs and how-tos.
   - [ ] 9. Supply chain: built and gated (`test-supply-chain.cjs`: npm provenance, the release's SBOM, Dependabot
        grouped per lockfile, the Scorecard badge). Check once 2.0.0 is on main: `ergoptia-sbom.cdx.json` is among the
        release's files and the first Scorecard run fills the badge.

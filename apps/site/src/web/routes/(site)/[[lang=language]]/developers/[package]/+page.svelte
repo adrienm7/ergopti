@@ -14,7 +14,7 @@
 
 <svelte:head>{@html data.head}</svelte:head>
 
-<article class="wrap reference">
+<article class="wrap reference" data-pagefind-filter="section:docs">
 	<header>
 		<p class="crumb"><a {...link(ROUTES.developers)}>{t('nav.developers')}</a></p>
 		<h1>{data.name}</h1>

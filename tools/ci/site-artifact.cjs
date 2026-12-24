@@ -89,6 +89,8 @@ const SITE_ROUTES = Object.freeze([
 	'/lab/comparer',
 	'/lab/essayer',
 	'/lab/ergotype',
+	'/docs',
+	'/docs/add-a-language',
 	...TRANSLATED_ROUTES.map((route) => (route === '/' ? '/fr' : `/fr${route}`))
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);

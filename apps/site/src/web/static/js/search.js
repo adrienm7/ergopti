@@ -11,6 +11,7 @@
  * 1. Plain elements: results are links in a list, their count is a status a
  *    screen reader announces, and the focus never moves while typing.
  * 2. The query is in the address, so a search can be linked and reloaded.
+ *    So is its scope: the documentation alone when the box is ticked.
  * 3. A failure is said on the page: the index is a file that can be blocked.
  * ==============================================================================
  */
@@ -21,6 +22,7 @@ const TYPING_PAUSE_MS = 150;
 const root = document.querySelector('search[data-index]');
 const form = root.querySelector('form');
 const input = root.querySelector('input');
+const scope = root.querySelector('input[name=in]');
 const status = root.querySelector('[role=status]');
 const list = root.querySelector('ol');
 const more = root.querySelector(':scope > button');
@@ -86,9 +88,12 @@ async function run() {
 	const address = new URL(location.href);
 	if (query) address.searchParams.set('q', query);
 	else address.searchParams.delete('q');
+	if (scope.checked) address.searchParams.set(scope.name, scope.value);
+	else address.searchParams.delete(scope.name);
 	history.replaceState(null, '', address);
 	try {
-		const results = query ? (await (await load()).search(query)).results : [];
+		const filters = scope.checked ? { section: scope.value } : {};
+		const results = query ? (await (await load()).search(query, { filters })).results : [];
 		if (search !== latest) return;
 		found = results;
 		list.replaceChildren();
@@ -109,6 +114,7 @@ input.addEventListener('input', () => {
 	clearTimeout(pause);
 	pause = setTimeout(run, TYPING_PAUSE_MS);
 });
+scope.addEventListener('change', run);
 form.addEventListener('submit', (event) => {
 	event.preventDefault();
 	clearTimeout(pause);
@@ -116,5 +122,7 @@ form.addEventListener('submit', (event) => {
 });
 more.addEventListener('click', () => show(latest, true));
 
-input.value = new URL(location.href).searchParams.get('q') ?? '';
+const { searchParams } = new URL(location.href);
+input.value = searchParams.get('q') ?? '';
+scope.checked = searchParams.get(scope.name) === scope.value;
 if (input.value) run();

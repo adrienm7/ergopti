@@ -73,6 +73,7 @@ const MIME = Object.freeze({
 	// The search index; GitHub Pages has no type for its files either.
 	'.pagefind': 'application/octet-stream',
 	'.pf_meta': 'application/octet-stream',
+	'.pf_filter': 'application/octet-stream',
 	'.pf_index': 'application/octet-stream',
 	'.pf_fragment': 'application/octet-stream'
 });

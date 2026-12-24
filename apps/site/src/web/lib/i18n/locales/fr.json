@@ -171,7 +171,8 @@
 		"changelog": "Versions",
 		"download": "Télécharger",
 		"search": "Rechercher",
-		"playground": "Essai en ligne"
+		"playground": "Essai en ligne",
+		"docs": "Documentation"
 	},
 	"home": {
 		"title": "{@layout} : disposition de clavier ergonomique pour le français",
@@ -1083,6 +1084,33 @@
 			"lead": "Aucun n’est encore sur npm : pour les utiliser, il faut cloner le dépôt."
 		}
 	},
+	"docs": {
+		"title": "Documentation : recettes et modules de {@layout} et {@app}",
+		"description": "Comment ajouter une langue, une disposition ou un paquet à {@app}, et ce que fait chaque application et chaque paquet du dépôt, d’après les fichiers du code.",
+		"heading": "À construire ensemble.",
+		"lead": "Écrite à côté du code, et publiée depuis lui.",
+		"search": {
+			"label": "Chercher dans la documentation",
+			"submit": "Chercher"
+		},
+		"recipes": {
+			"kicker": "Recettes",
+			"title": "Une tâche, étape par étape.",
+			"lead": "Les fichiers à modifier et les vérifications à lancer."
+		},
+		"apps": {
+			"kicker": "Applications",
+			"title": "Ce que le projet publie."
+		},
+		"packages": {
+			"kicker": "Paquets",
+			"title": "Les parties, une par une.",
+			"lead": "Chacune a sa page, avec ses fonctions et ses changements."
+		},
+		"start": "Comment contribuer",
+		"source": "Cette page sur GitHub",
+		"app_title": "{name} : application du projet {@layout}"
+	},
 	"changelog": {
 		"title": "Versions d’{@app} et d’{@layout}, avec leurs dates",
 		"description": "Les versions stables d’{@app} et d’{@layout} avec leurs dates, de la plus récente à la plus ancienne, chacune avec ses notes et ses fichiers.",
@@ -1401,7 +1429,8 @@
 		"one": "1 page trouvée.",
 		"other": "# pages trouvées.",
 		"failed": "La recherche n’a pas pu être chargée. Il faut vérifier la connexion, puis réessayer.",
-		"noscript": "La recherche demande JavaScript. Pas ces listes :"
+		"noscript": "La recherche demande JavaScript. Pas ces listes :",
+		"docs": "Documentation seulement"
 	},
 	"expansion": {
 		"name": "Abréviations",

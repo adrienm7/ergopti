@@ -301,6 +301,30 @@ async function exercisePlayground(page, origin, basePath) {
 	);
 }
 
+/** The documentation's search leads to the search page, which answers with its pages alone until told otherwise. */
+async function exerciseDocumentation(page, origin, basePath) {
+	await visit(page, origin, basePath, '/docs');
+	await page.locator('#docs-query').fill('layout');
+	await page.locator('main search button').click();
+	const scope = page.locator('search input[name=in]');
+	await scope.waitFor({ state: 'visible' });
+	assert.ok(await scope.isChecked(), 'The search opens on the documentation');
+	const results = page.locator('search ol a');
+	await results.first().waitFor({ state: 'visible' });
+	const outside = (await results.evaluateAll((links) => links.map((link) => link.pathname))).filter(
+		(path) => !/\/(?:docs|developers)\//.test(path)
+	);
+	assert.deepEqual(outside, [], 'Only pages of the documentation answer');
+	const count = page.locator('search [role=status]');
+	const narrow = Number.parseInt(await count.textContent(), 10);
+	await scope.uncheck();
+	await page.waitForFunction(
+		(before) =>
+			Number.parseInt(document.querySelector('search [role=status]').textContent, 10) > before,
+		narrow
+	);
+}
+
 /** The keyboard package's page draws its layout without a script, then mounts the package itself. */
 async function exerciseKeyboardPackage(page, origin, basePath) {
 	await visit(page, origin, basePath, '/developers/keyviz');
@@ -466,6 +490,7 @@ module.exports = {
 	exerciseHome,
 	exerciseNewPages,
 	exercisePlayground,
+	exerciseDocumentation,
 	exerciseKeyboardPackage,
 	exercisePhone,
 	exerciseStillness,

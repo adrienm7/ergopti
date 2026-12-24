@@ -450,6 +450,7 @@ function buildModel() {
 		products: productNames,
 		packages: all.filter((entry) => entry.kind === 'package'),
 		apps: all.filter((entry) => entry.kind === 'app'),
+		recipes: extract.recipes(repoPaths.rel('docs', 'howto'), readRepo),
 		modules,
 		actions: actionRows,
 		hotstrings: hotstringSummary,
