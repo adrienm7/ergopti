@@ -5723,7 +5723,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/session.lua": {
-			"complex_function": 4,
+			"complex_function": 3,
 			"dead_export": 10
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/tap_copy.lua": {
