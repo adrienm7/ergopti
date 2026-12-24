@@ -112,6 +112,7 @@ helpers.describe("runtime source: the write it asks for", function()
 		eq(world.publish(), true)
 		eq(world.prepared, { path = "/fixture/config.toml", preimage = { status = "ok", content = "original" },
 			rows = { { path = World.ENABLED, value = true } } })
+		helpers.assert_nil(world.prepared.adapter, "the writer keeps its own file adapter")
 		eq(world.enable_image, { status = "ok", content = "original" })
 		eq(world.admissions, { { revision = 5, app_epoch = 2, enabled = false } })
 		eq(world.published, { revision = 5, app_epoch = 2 })
@@ -180,21 +181,25 @@ helpers.describe("runtime source: the application proof", function()
 	helpers.it("gives the proof to its own ticket and origin, once, before the acknowledgement ends", function()
 		local world = captured()
 		local origin = world.handle.origin
-		local take, kept = world.source.app_capture, nil
+		-- A raise inside the acknowledgement is caught: answers are judged after it.
+		local take, kept, seen = world.source.app_capture, nil, {}
 		eq(world.publish(function(proof)
 			kept = proof
-			helpers.assert_nil(take(proof, { origin = origin }, world.runtime, origin), "another ticket")
-			helpers.assert_nil(take(proof, world.handle, world.runtime, "http://127.0.0.1:1"), "another origin")
-			helpers.assert_nil(take({}, world.handle, world.runtime, origin), "another proof")
+			seen.ticket = take(proof, { origin = origin }, world.runtime, origin) ~= nil
+			seen.origin = take(proof, world.handle, world.runtime, "http://127.0.0.1:1") ~= nil
+			seen.proof = take({}, world.handle, world.runtime, origin) ~= nil
 			return true
 		end), true)
+		eq(seen, { ticket = false, origin = false, proof = false })
 		helpers.assert_nil(take(kept, world.handle, world.runtime, origin), "after the acknowledgement")
-		world = captured()
-		world.publish(function(proof)
-			helpers.assert_not_nil(world.source.app_capture(proof, world.handle, world.runtime, origin))
-			helpers.assert_nil(world.source.app_capture(proof, world.handle, world.runtime, origin), "a second time")
+		world, seen = captured(), {}
+		eq(world.publish(function(proof)
+			for _ = 1, 2 do
+				seen[#seen + 1] = world.source.app_capture(proof, world.handle, world.runtime, origin) ~= nil
+			end
 			return true
-		end)
+		end), true)
+		eq(seen, { true, false })
 	end)
 	helpers.it("keeps the lease to its own runtime and origin", function()
 		local world = captured()
@@ -236,6 +241,14 @@ helpers.describe("runtime source: retirement", function()
 		helpers.assert_nil(world.published)
 		eq(world.source.compensate(world.handle), false)
 	end)
+	helpers.it("never publishes natively a source saved again after its write", function()
+		local world = captured()
+		world.after_enable = function() world.revision = world.revision + 1 end
+		eq(world.publish(), false)
+		helpers.assert_nil(world.published)
+		eq(world.source.compensate(world.handle), false)
+		eq(world.writes, { true }, "the newer enable is not undone")
+	end)
 	helpers.it("never acknowledges a ticket retired by its native publication", function()
 		local world, called = captured(), 0
 		world.after_publish = function() world.source.retire(world.handle) end
@@ -244,11 +257,13 @@ helpers.describe("runtime source: retirement", function()
 	end)
 	helpers.it("refuses a proof retired inside its acknowledgement", function()
 		local world = captured()
+		local taken = "not asked"
 		eq(world.publish(function(proof)
 			world.source.retire(world.handle)
-			helpers.assert_nil(world.source.app_capture(proof, world.handle, world.runtime, world.handle.origin))
+			taken = world.source.app_capture(proof, world.handle, world.runtime, world.handle.origin)
 			return true
 		end), false)
+		helpers.assert_nil(taken)
 	end)
 	helpers.it("ends the ticket and its notice", function()
 		local world = captured()
@@ -304,6 +319,14 @@ helpers.describe("runtime source: undoing its own enable", function()
 			local world = declined()
 			for key, value in pairs(change) do world[key] = value end
 			eq(world.source.compensate(world.handle), false, name)
+		end
+	end)
+	helpers.it("never overwrites bytes it did not save, even under its own revision", function()
+		for _, image in ipairs({ { status = "ok", content = "foreign" }, { status = "absent" } }) do
+			local world = declined()
+			world.image = image
+			eq(world.source.compensate(world.handle), false)
+			helpers.assert_nil(world.disable_image)
 		end
 	end)
 	helpers.it("refuses a retired ticket", function()

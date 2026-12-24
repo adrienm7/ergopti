@@ -9,116 +9,46 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Discovery = require("ai.engine.local_servers.discovery")
+local World = require("tests.support.ai.ui.local_server_rows_world")
+local with_world = World.with_world
+local activate = World.activate
+local live = World.live
 
-local SWAPPED = { "ai.engine.local_servers.local_servers", "ai.engine.api.api_remote",
-	"ai.engine.settings.api_entries", "core.i18n.engine.i18n", "core.logger.engine.shim",
-	"platform.focus.application_notifier", "ai.ui.menu.local_server_rows" }
-
-local TEMPLATES = {
-	["dialog.local_servers.address_prompt"] = "address of {1} at {2}",
-	["dialog.local_servers.key_prompt"] = "key of {1} at {2}",
-	["llm.local_servers.invalid_address"] = "bad address, example {1}{3}",
-	["menu.llm.local_servers.address"] = "Address {1}",
-	["menu.llm.local_servers.needs_key"] = "{1} needs key",
+local inert = {
+	["the AI is off"] = function(w) w.enabled = false end,
+	["the AI switch cannot be read"] = function(w) w.llm.is_enabled = nil end,
+	["the AI switch raises"] = function(w) w.llm.is_enabled = function() error("x") end end,
+	["the AI switch is only truthy"] = function(w) w.enabled = "yes" end,
+	["there is no context"] = function(w) w.context = false end,
+	["the pause reader is missing"] = function(w) w.context = {} end,
+	["the pause is untyped"] = function(w) w.paused = "no" end,
+	["the engine has no scope check"] = function(w) w.llm.can_configure_local_servers = nil end,
+	["the scope is refused"] = function(w) w.scope = false end,
+	["the scope is only truthy"] = function(w) w.scope = 1 end,
+	["the scope check raises"] = function(w) w.llm.can_configure_local_servers = function() error("x") end end,
+	["the pause holds the verdicts"] = function(w) w.held = true end,
+	["the page is stale"] = function(w) w.context.page_current = function() return false end end,
+	["the page probe raises"] = function(w) w.context.page_current = function() error("gone") end end,
+	["the page probe is only truthy"] = function(w) w.context.page_current = function() return 1 end end,
+	["the page is retired by the pause read"] = function(w)
+		local owned = true
+		w.context.page_current = function() return owned end
+		w.context.is_paused = function() owned = false; return false end
+	end,
+	["the page is retired by the scope check"] = function(w)
+		local owned = true
+		w.context.page_current = function() return owned end
+		w.llm.can_configure_local_servers = function() owned = false; return true end
+	end,
 }
 
---- Builds the fake world and runs a body against a private module instance.
-local function with_world(body)
-	local previous = {}
-	for _, name in ipairs(SWAPPED) do previous[name] = package.loaded[name] end
-	local world = { rescans = {}, applied = {}, warnings = {}, notices = {}, prompts = {}, errors = {},
-		backends = {}, redraws = 0, stale = false, paused = false, enabled = true, scope = true, held = false,
-		current = true, selected = true, source_current = true, source = { "source" }, sent = true }
-	local servers = { lm = { label = "LM Studio", base_url = "http://127.0.0.1:1234/v1" },
-		vl = { label = "vLLM", base_url = "http://127.0.0.1:8000/v1" } }
-	local verdicts = { lm = { status = Discovery.STATUS_UP, base_url = servers.lm.base_url, models = { "m1" } } }
-	world.servers = servers
-	package.loaded["ai.engine.local_servers.local_servers"] = {
-		order = function() return { "lm", "vl" } end,
-		servers = function() return servers end,
-		detected = function() return { "lm" } end,
-		result = function(id) return verdicts[id] end,
-		is_sweeping = function() return false end,
-		is_stale = function() return world.stale end,
-		is_held = function() return world.held end,
-		target = function(id) return { id = id, entry_id = "entry_" .. id, base_url = "http://stored/" .. id } end,
-		capture = function(id) return { id = id } end,
-		is_current = function(receipt) return world.current and receipt ~= nil end,
-		apply = function(receipt, fields, admit)
-			if world.on_apply then world.on_apply() end
-			if not admit() then return nil end
-			world.applied[#world.applied + 1] = { id = receipt.id, fields = fields }
-			if world.apply_refused then return nil end
-			return { saved = true, entry = { id = "saved_" .. receipt.id } }
-		end,
-		rescan = function(admit, on_done)
-			world.rescans[#world.rescans + 1] = { admit = admit, done = on_done }
-			return "sweep-started"
-		end,
-	}
-	package.loaded["ai.engine.api.api_remote"] = { normalize_base_url = function(value)
-		if value:match("^https?://") then return value end
-		return nil
-	end }
-	package.loaded["ai.engine.settings.api_entries"] = {
-		capture_source = function() return world.source end,
-		source_is_current = function(source) return source == world.source and world.source_current end,
-		active = function() return world.active end,
-	}
-	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return TEMPLATES[key] or key end }
-	local logger = helpers.make_logger_stub()
-	logger.warn = function(_, message) world.warnings[#world.warnings + 1] = message end
-	package.loaded["core.logger.engine.shim"] = logger
-	package.loaded["platform.focus.application_notifier"] = { send = function(message, options)
-		if world.notice_raises then error("no bus") end
-		world.notices[#world.notices + 1] = { message = message, options = options }
-		return world.sent
-	end }
-	package.loaded["ai.ui.menu.local_server_rows"] = nil
-	world.module = require("ai.ui.menu.local_server_rows")
-	world.llm = {
-		can_configure_local_servers = function() return world.scope end,
-		is_enabled = function() return world.enabled end,
-		get_backend = function() return "ollama" end,
-		set_backend = function(backend, selection_current)
-			world.backends[#world.backends + 1] = { backend, selection_current() }
-			world.selection_current = selection_current
-			return world.selected
-		end,
-	}
-	world.dialogs = {
-		prompt = function(title, text, initial, hidden)
-			world.prompts[#world.prompts + 1] = { title = title, text = text, initial = initial, hidden = hidden }
-			if world.on_prompt then world.on_prompt() end
-			return world.answer
-		end,
-		error = function(text, label) world.errors[#world.errors + 1] = { text, label } end,
-	}
-	world.context = { is_paused = function() return world.paused end }
-	function world.page(context)
-		local rows, tools = world.module.page_rows(world.llm, world.dialogs,
-			function() world.redraws = world.redraws + 1 end, context or world.context)
-		local out = { rows = rows, tools = tools }
-		function out.tool(id)
-			for _, tool in ipairs(tools) do if tool.id == id then return tool end end
-		end
-		function out.action(id)
-			for _, action in ipairs(rows[1].actions) do if action.id == id then return action end end
-		end
-		return out
-	end
-	local ok, err = xpcall(function() body(world) end, debug.traceback)
-	for _, name in ipairs(SWAPPED) do package.loaded[name] = previous[name] end
-	if not ok then error(err, 0) end
-end
-
---- Makes the entry store report the saved lm entry as active with a model.
-local function activate(world, id, model)
-	world.active = { id = id or "saved_lm", model = model or "m1" }
-end
-
-local function live(page) return page.tool("rescan") ~= nil end
+local unselected = {
+	["no entry source could be captured"] = function(w) w.source = nil end,
+	["the source moved on"] = function(w) w.source_current = false end,
+	["no entry is active"] = function(w) w.active = nil end,
+	["another entry is active"] = function(w) activate(w, "other") end,
+	["another model is active"] = function(w) activate(w, "saved_lm", "m2") end,
+}
 
 helpers.describe("local server rows: when the actions are live", function()
 	helpers.it("are live with the AI on, a readable pause and an owning scope", function()
@@ -137,33 +67,6 @@ helpers.describe("local server rows: when the actions are live", function()
 		end)
 	end)
 
-	local inert = {
-		["the AI is off"] = function(w) w.enabled = false end,
-		["the AI switch cannot be read"] = function(w) w.llm.is_enabled = nil end,
-		["the AI switch raises"] = function(w) w.llm.is_enabled = function() error("x") end end,
-		["the AI switch is only truthy"] = function(w) w.enabled = "yes" end,
-		["there is no context"] = function(w) w.context = false end,
-		["the pause reader is missing"] = function(w) w.context = {} end,
-		["the pause is untyped"] = function(w) w.paused = "no" end,
-		["the engine has no scope check"] = function(w) w.llm.can_configure_local_servers = nil end,
-		["the scope is refused"] = function(w) w.scope = false end,
-		["the scope is only truthy"] = function(w) w.scope = 1 end,
-		["the scope check raises"] = function(w) w.llm.can_configure_local_servers = function() error("x") end end,
-		["the pause holds the verdicts"] = function(w) w.held = true end,
-		["the page is stale"] = function(w) w.context.page_current = function() return false end end,
-		["the page probe raises"] = function(w) w.context.page_current = function() error("gone") end end,
-		["the page probe is only truthy"] = function(w) w.context.page_current = function() return 1 end end,
-		["the page is retired by the pause read"] = function(w)
-			local owned = true
-			w.context.page_current = function() return owned end
-			w.context.is_paused = function() owned = false; return false end
-		end,
-		["the page is retired by the scope check"] = function(w)
-			local owned = true
-			w.context.page_current = function() return owned end
-			w.llm.can_configure_local_servers = function() owned = false; return true end
-		end,
-	}
 	for name, arrange in pairs(inert) do
 		helpers.it("are inert when " .. name, function()
 			with_world(function(world)
@@ -245,7 +148,7 @@ helpers.describe("local server rows: sweeps", function()
 	end
 end)
 
-helpers.describe("local server rows: selecting a model", function()
+helpers.describe("local server rows: selecting a model (1/2)", function()
 	helpers.it("saves the model, selects the api backend, redraws and sweeps again", function()
 		with_world(function(world)
 			activate(world)
@@ -259,13 +162,6 @@ helpers.describe("local server rows: selecting a model", function()
 		end)
 	end)
 
-	local unselected = {
-		["no entry source could be captured"] = function(w) w.source = nil end,
-		["the source moved on"] = function(w) w.source_current = false end,
-		["no entry is active"] = function(w) w.active = nil end,
-		["another entry is active"] = function(w) activate(w, "other") end,
-		["another model is active"] = function(w) activate(w, "saved_lm", "m2") end,
-	}
 	for name, arrange in pairs(unselected) do
 		helpers.it("keeps the previous backend when " .. name, function()
 			with_world(function(world)
@@ -322,7 +218,9 @@ helpers.describe("local server rows: selecting a model", function()
 			helpers.assert_eq(#world.rescans, 0)
 		end)
 	end)
+end)
 
+helpers.describe("local server rows: selecting a model (2/2)", function()
 	helpers.it("writes nothing once the scope is gone", function()
 		with_world(function(world)
 			local page = world.page()
@@ -341,7 +239,7 @@ helpers.describe("local server rows: selecting a model", function()
 	end)
 end)
 
-helpers.describe("local server rows: address and key prompts", function()
+helpers.describe("local server rows: address and key prompts (1/2)", function()
 	helpers.it("asks for the address showing the stored one in clear text", function()
 		with_world(function(world)
 			world.answer = "http://new:1/v1"
@@ -411,7 +309,9 @@ helpers.describe("local server rows: address and key prompts", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("local server rows: address and key prompts (2/2)", function()
 	helpers.it("rechecks the scope after the blocking dialog", function()
 		with_world(function(world)
 			world.answer = "bad"
