@@ -709,6 +709,7 @@
 		"test:check-scans": "node ./tools/test/test-check-scans.cjs",
 		"record:check-scans": "node ./tools/test/record-check-scans.cjs",
 		"test:accepted-advisories": "node ./tools/test/test-accepted-advisories.cjs",
+		"test:dev-site-publication": "node ./tools/test/test-dev-site-publication.cjs",
 		"test:rerun-unstarted": "node ./tools/test/test-rerun-unstarted.cjs",
 		"test:parallel-runners": "node ./tools/test/test-parallel-runners.cjs",
 		"test:lua-shards": "node ./tools/test/test-lua-shards.cjs",

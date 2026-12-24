@@ -221,6 +221,7 @@ function checksScanning(checks, files, sourcesOf) {
 }
 
 module.exports = {
+	Coverage,
 	RECORD,
 	checksScanning,
 	createSelection,

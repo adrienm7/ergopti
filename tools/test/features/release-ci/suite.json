@@ -511,6 +511,14 @@
 			"args": ["tools/test/test-macos-apple-verdict.cjs"],
 			"repro": "npm run test:macos-apple-verdict",
 			"requires": ["python3"]
+		},
+		{
+			"id": "dev-site-publication",
+			"ordinal": 980,
+			"name": "a dev run publishes the site it tested, once, with the workflow of dev",
+			"cmd": "node",
+			"args": ["tools/test/test-dev-site-publication.cjs"],
+			"repro": "npm run test:dev-site-publication"
 		}
 	]
 }

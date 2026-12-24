@@ -26,6 +26,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const Guard = require('./lib/read-guard.cjs');
+const Modules = require('./lib/module-reads.cjs');
 const Recorder = require('./record-check-scans.cjs');
 const { filesRead, knownPlaces, mayReadAdded, readEntries, census } = Recorder;
 
@@ -160,6 +161,22 @@ assert.deepEqual(knownPlaces([...tree, 'top.ahk']), [
 ]);
 assert.ok(mayReadAdded(sources, ['planted/three/*.ahk']), 'a folder added since is looked at');
 assert.ok(!mayReadAdded(sources, ['planted/three/*.toml']) && !mayReadAdded(sources, []));
+
+// 6b/ An entry is incomplete once a script it holds loads a module it leaves out: the
+// check that runs the script did not change, so its own source says nothing.
+const program = rel('tools.ci', 'program.cjs');
+const loaded = Modules.modulesOf(
+	program,
+	"const a = require('./added.cjs');\nconst b = require('node:fs');\n\tconst c = require('./late.cjs');"
+);
+assert.deepEqual(loaded, [rel('tools.ci', 'added.cjs')], 'what it loads as it starts');
+const incomplete = (scans, source = '') =>
+	Modules.unrecordedModule(scans, [{ source }], (name) => (name === program ? loaded : []));
+assert.equal(incomplete([program]), loaded[0]);
+assert.equal(incomplete([program, loaded[0]]), null, 'recorded by its path');
+assert.equal(incomplete([program, rel('tools.ci', '*.cjs')]), null, 'recorded by its folder');
+assert.equal(incomplete([program], 'runs added.cjs'), null, 'named by the check');
+assert.equal(incomplete([rel('tools.ci', 'other.cjs')]), null, 'a script the check never opened');
 
 // 7/ The record is JSON with one line for each check.
 const text = Recorder.recordText({ description: 'd', known: ['./*.md'], checks: { a: fresh } });

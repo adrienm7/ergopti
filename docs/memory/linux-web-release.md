@@ -1119,9 +1119,19 @@ GitHub Pages deployment source can be branch-based or workflow-based. Verify the
 repository setting before changing CI; workflow files alone do not prove the
 active deployment mode.
 
+### project-dev-site-is-published-by-dispatch
+
+GitHub reads a `workflow_run` workflow from the default branch alone. The
+publication of ergopti.fr/dev therefore ran the tools of `main`, weeks older,
+which looked for `static/CNAME` where dev had moved it: the site stood still from
+18 to 24 December 2026 behind runs that looked like ordinary reds. A dev run is
+now sent by dispatch with dev's own workflow (`tools/ci/dev-site-publication.cjs`).
+Action: never give a dev task to a `workflow_run` or `schedule` trigger; start it
+from a workflow of the push.
+
 ### project-deploy-site-runs-on-every-ci-completion
 
-`deploy-site.yml` listens to `workflow_run` completions of CI on main and dev,
+`deploy-site.yml` listened to `workflow_run` completions of CI on main and dev,
 and GitHub labels every such run with the default branch (main) whatever the
 producer's branch. A failed or cancelled dev push therefore looked like a red
 "site deployment on main" at the admission step ("event must be a completed
