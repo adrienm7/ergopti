@@ -70,6 +70,23 @@ local _lifetime = { outages = 0, restarts = 0, exhausted = 0 }
 -- =====================================
 -- =====================================
 
+--- Refuses options the supervisor cannot work with, in its caller's name.
+--- @param options table As given to new().
+--- @return table hook
+--- @return function restart
+--- @return function now_ms
+local function accepted_options(options)
+	if type(options) ~= "table" then error("hook_supervisor: options are required", 3) end
+	local hook, restart, now_ms = options.hook, options.restart, options.now_ms
+	if type(hook) ~= "table" or type(hook.isRunning) ~= "function" or type(hook.isRecovering) ~= "function"
+		or type(hook.last_stop) ~= "function" then
+		error("hook_supervisor: hook must expose isRunning, isRecovering and last_stop", 3)
+	end
+	if type(restart) ~= "function" then error("hook_supervisor: restart must be a function", 3) end
+	if type(now_ms) ~= "function" then error("hook_supervisor: now_ms must be a function", 3) end
+	return hook, restart, now_ms
+end
+
 --- Creates the supervisor of one keyboard hook.
 --- @param options table {
 ---   hook = table      the keyboard hook (isRunning, isRecovering, last_stop),
@@ -77,15 +94,7 @@ local _lifetime = { outages = 0, restarts = 0, exhausted = 0 }
 ---   now_ms = function() -> number   monotonic clock }
 --- @return table supervisor { poll, attempts }
 function M.new(options)
-	if type(options) ~= "table" then error("hook_supervisor: options are required", 2) end
-	local hook, restart, now_ms = options.hook, options.restart, options.now_ms
-	if type(hook) ~= "table" or type(hook.isRunning) ~= "function" or type(hook.isRecovering) ~= "function"
-		or type(hook.last_stop) ~= "function" then
-		error("hook_supervisor: hook must expose isRunning, isRecovering and last_stop", 2)
-	end
-	if type(restart) ~= "function" then error("hook_supervisor: restart must be a function", 2) end
-	if type(now_ms) ~= "function" then error("hook_supervisor: now_ms must be a function", 2) end
-
+	local hook, restart, now_ms = accepted_options(options)
 	local backoff = M.RESTART_BACKOFF_MS
 	local supervisor = {}
 	local attempts, outage, restarted_at, exhausted = 0, nil, nil, false
@@ -94,6 +103,17 @@ function M.new(options)
 	--- @return integer
 	function supervisor.attempts()
 		return attempts
+	end
+
+	--- Spends the budget for good: no pause is left to wait.
+	--- @param text string Log line format, given the cause and the attempts.
+	--- @param why string
+	--- @return string state
+	local function give_up(text, why)
+		exhausted = true
+		_lifetime.exhausted = _lifetime.exhausted + 1
+		Logger.error(LOG, text, why, attempts)
+		return "exhausted"
 	end
 
 	--- Observes the hook once; called from the daemon's idle tick whenever the
@@ -111,17 +131,21 @@ function M.new(options)
 		if not outage then
 			local stop = hook.last_stop()
 			if stop and stop.deliberate then return "stopped" end
-			if attempts > 0 and restarted_at and now - restarted_at >= M.STABLE_RESET_MS then
+			if restarted_at and now - restarted_at >= M.STABLE_RESET_MS then
 				Logger.info(LOG, "The last restart held for %.0f s; the restart budget is restored.",
 					(now - restarted_at) / 1000)
 				attempts = 0
 			end
 			restarted_at = nil
-			outage = { due = now + backoff[attempts + 1] }
 			_lifetime.outages = _lifetime.outages + 1
+			local cause = tostring(stop and (stop.detail or stop.reason) or "no cause recorded")
+			if attempts >= #backoff then
+				-- Every restart succeeded and none held.
+				return give_up("Keyboard hook stopped again (%s); giving up after %d restart(s) that did not hold.", cause)
+			end
+			outage = { due = now + backoff[attempts + 1] }
 			Logger.error(LOG, "Keyboard hook stopped unexpectedly (%s) — restarting it in %.1f s (attempt %d of %d).",
-				tostring(stop and (stop.detail or stop.reason) or "no cause recorded"), backoff[attempts + 1] / 1000,
-				attempts + 1, #backoff)
+				cause, backoff[attempts + 1] / 1000, attempts + 1, #backoff)
 			return "waiting"
 		end
 		if now < outage.due then return "waiting" end
@@ -135,10 +159,7 @@ function M.new(options)
 		end
 		local why = called and tostring(reason or "start refused") or ("restart raised: " .. tostring(started))
 		if attempts >= #backoff then
-			exhausted = true
-			_lifetime.exhausted = _lifetime.exhausted + 1
-			Logger.error(LOG, "Keyboard hook restart failed (%s); giving up after %d attempt(s).", why, attempts)
-			return "exhausted"
+			return give_up("Keyboard hook restart failed (%s); giving up after %d attempt(s).", why)
 		end
 		outage.due = now + backoff[attempts + 1]
 		Logger.error(LOG, "Keyboard hook restart failed (%s) — next attempt in %.1f s (%d of %d).",
