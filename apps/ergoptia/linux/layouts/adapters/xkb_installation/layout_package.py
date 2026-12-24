@@ -104,7 +104,7 @@ def parse_gsettings_sources(text: str) -> list[tuple[str, str]] | None:
     value was not understood and must never be overwritten.
     """
     stripped = (text or "").strip()
-    if not stripped or stripped in ("@a(ss) []", "[]"):
+    if not stripped:
         return []
     if stripped.startswith("@a(ss) "):
         stripped = stripped[len("@a(ss) ") :].strip()
@@ -222,9 +222,8 @@ def parse_localectl_x11(text: str | None) -> LayoutSpec | None:
             layout = value
         elif key == "x11 variant":
             variant = value
-    if not layout:
-        return None
     try:
+        # A status without any X11 layout is refused here as well.
         validate_component_identifier(layout)
         if variant:
             validate_component_identifier(variant)
@@ -789,19 +788,14 @@ def find_stale_bridge_links(system_root: Path) -> list[Path]:
         if not component_dir.is_dir():
             continue
         for entry in component_dir.iterdir():
-            name_lower = entry.name.lower()
-            if PACKAGE_NAME not in name_lower and "ergopti" not in name_lower:
+            if PACKAGE_NAME not in entry.name.lower():
                 continue
             try:
-                resolved_str = str(entry.resolve()).lower()
+                resolved = str(entry.resolve()).lower()
             except OSError:
-                resolved_str = ""
+                continue
             if entry.is_symlink() or entry.is_file():
-                if (
-                    PACKAGE_NAME in resolved_str
-                    or "ergopti" in resolved_str
-                    or "xkeyboard-config.d" in resolved_str
-                ):
+                if PACKAGE_NAME in resolved or "xkeyboard-config.d" in resolved:
                     stale.append(entry)
     return stale
 
@@ -814,8 +808,6 @@ def strip_legacy_evdev_patch(system_root: Path) -> int:
     is — the extensions-directory mechanism does not depend on this file).
     """
     rules_path = system_root / "rules" / "evdev"
-    if not rules_path.is_file():
-        return 0
     try:
         original = rules_path.read_text(encoding="utf-8")
     except OSError:
@@ -910,9 +902,8 @@ def remove_generation_two_links(system_root: Path) -> int:
     removed = 0
     for entry in find_stale_bridge_links(system_root):
         try:
-            if entry.is_symlink() or entry.is_file():
-                entry.unlink()
-                removed += 1
+            entry.unlink()
+            removed += 1
         except OSError:
             continue
     return removed
@@ -1036,7 +1027,7 @@ IM_AUTOSTART_TEXT = (
 # Process names (as /proc/<pid>/comm spells them) of input methods other than IBus.
 OTHER_INPUT_METHODS = ("fcitx5", "fcitx", "uim-xim", "kime", "nimf", "scim", "hime", "gcin")
 # GTK_IM_MODULE values that are GTK's own built-in method, not an input method.
-GTK_BUILTIN_MODULES = ("", "simple", "gtk-im-context-simple")
+GTK_BUILTIN_MODULES = ("simple", "gtk-im-context-simple")
 
 # The states publish_compose_input_method reports.
 IM_STATE_NONE = "none"

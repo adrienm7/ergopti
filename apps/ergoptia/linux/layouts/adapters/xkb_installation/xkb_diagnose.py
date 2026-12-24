@@ -55,7 +55,6 @@ from desktop_activation import (  # noqa: E402
     xkeyboard_config_version,
 )
 from layout_package import (  # noqa: E402
-    DEFAULT_SYSTEM_ROOT,
     ERGOPTI_TYPE_NAME,
     EXIT_OK,
     InstallerRoots,
@@ -156,7 +155,7 @@ def command_output(command: list[str], timeout: int = 15) -> tuple[int | None, s
         return None, "commande introuvable"
     except (OSError, subprocess.TimeoutExpired) as error:
         return None, str(error)
-    return result.returncode, (result.stdout or "").strip()
+    return result.returncode, result.stdout.strip()
 
 
 def first_line(text: str) -> str:
@@ -328,14 +327,10 @@ def report_legacy(roots: InstallerRoots) -> None:
     ]
     for target in targets:
         mentions = count_mentions(target)
-        backups = (
-            sorted(
-                candidate.name
-                for candidate in target.parent.glob(f"{target.name}.*")
-                if candidate.name[len(target.name) + 1 :].isdigit()
-            )
-            if target.parent.is_dir()
-            else []
+        backups = sorted(
+            candidate.name
+            for candidate in target.parent.glob(f"{target.name}.*")
+            if candidate.name[len(target.name) + 1 :].isdigit()
         )
         state = "absent" if mentions is None else f"{mentions} ligne(s) mentionnant ergopti"
         item(str(target), f"{state}; sauvegardes : {', '.join(backups) or 'aucune'}")
@@ -480,7 +475,7 @@ def report_compilation(roots: InstallerRoots) -> None:
                 check=False,
                 env=environment,
             )
-            listing = result.stdout or ""
+            listing = result.stdout
         except (OSError, subprocess.TimeoutExpired) as error:
             listing = f"xkbcli list : {error}"
         matches = [line.strip() for line in listing.splitlines() if "ergopti" in line.lower()]
@@ -509,8 +504,6 @@ def main(argv: list[str]) -> int:
     guarded("Réglages de bureau", report_desktop_settings)
     guarded("Compilation des dispositions installées", lambda: report_compilation(roots))
     print("\n===== Fin du diagnostic =====")
-    if roots.system_root != DEFAULT_SYSTEM_ROOT and not roots.sandboxed:
-        item("Note", "racine XKB non standard")
     return EXIT_OK
 
 
