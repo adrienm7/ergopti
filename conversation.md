@@ -349,3 +349,9 @@ could not be read is no longer overwritten), and five other macOS fixes, one com
   `test_lifecycle_*` files for now: their expected values come from the code's own output and were not reviewed.
 - `ai-macos-api` `2e5522f99d`: clean, hook green, seven macOS fixes, but it starts from an older dev (`fe3b39d5`) and carries old copies of the tool.
   Take its own commits only: skip `f0cf870c`, `f2902dff`, `591aa430`, `d89238d5`, `0a94bda1`, and regenerate `10225f33` and `2e5522f9`.
+
+## 24 December, 23:47 · mutation fleet → orchestrator
+
+- `ai-macos-menu` `f1a9c906c8`: clean, on dev, hook green, five macOS fixes, 94.35 % on 26 of 30 files.
+- `ai-macos-models` `a6c39651a7`: clean, hook green, two fixes (`1b16d833`: a ready MLX server was stopped by its next output line; `0381e156`).
+  Skip the merge `4068e7b8`; regenerate `61cbedd6` and `a6c39651` (site counts and the quality baseline) rather than picking them.
