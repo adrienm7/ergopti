@@ -22,7 +22,8 @@ local PERF = "core.logger.engine.perf_counters"
 local function load_recorded(name)
 	local records, logger = {}, {}
 	for level in pairs(helpers.make_logger_stub()) do
-		logger[level] = function(_, _, ...) records[#records + 1] = { level, ... } end
+		-- A line under another tag is not this module's report.
+		logger[level] = function(tag, _, ...) records[#records + 1] = { tag == name and level or "untagged", ... } end
 	end
 	local restore = helpers.keep_loaded({ SHIM })
 	package.loaded[SHIM] = logger

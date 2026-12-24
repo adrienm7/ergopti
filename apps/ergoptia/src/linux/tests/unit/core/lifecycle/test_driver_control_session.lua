@@ -13,6 +13,8 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local Policy = require("diagnostics.engine.control_driver_control")
 
+local MODULE = "core.lifecycle.engine.driver_control"
+local THIS_FILE = "test_driver_control_session.lua:"
 local SHIM = "core.logger.engine.shim"
 local FOLDER, PID, NOW = "/run/app/control", 4242, 1700000000
 local SESSION, REQUEST, RESULT = FOLDER .. "/session.json", FOLDER .. "/reload.request", FOLDER .. "/reload.result"
@@ -31,15 +33,18 @@ local TOKEN = string.rep("0a", SPEC.token_hex_length / 2)
 
 --- Loads a private control module whose log levels are recorded.
 --- @return table module
---- @return table levels
+--- @return table levels Level names in call order; `last` holds the arguments of the last line.
 local function load_control()
 	local levels, logger = {}, {}
 	for level in pairs(helpers.make_logger_stub()) do
-		logger[level] = function() levels[#levels + 1] = level end
+		-- A line under another tag is not this module's report.
+		logger[level] = function(tag, _, ...)
+			levels[#levels + 1], levels.last = tag == MODULE and level or "untagged", { ... }
+		end
 	end
 	local restore = helpers.keep_loaded({ SHIM })
 	package.loaded[SHIM] = logger
-	local ok, module = pcall(helpers.fresh_module, "core.lifecycle.engine.driver_control")
+	local ok, module = pcall(helpers.fresh_module, MODULE)
 	restore()
 	if not ok then error(module, 0) end
 	return module, levels
@@ -94,6 +99,15 @@ local function ringing(opts)
 	return session, world
 end
 
+--- The levels of the lines written, in order.
+--- @param world table
+--- @return table
+local function spoken(world)
+	local copy = {}
+	for index, level in ipairs(world.levels) do copy[index] = level end
+	return copy
+end
+
 --- The pending record a replaced daemon leaves.
 --- @param deadline number
 --- @return string
@@ -128,24 +142,26 @@ helpers.describe("driver control session: start", function()
 		local session, world = build()
 		session:start()
 		helpers.assert_eq(world.private, { "/run/app", FOLDER })
-		local ok, detail = pcall(session.start, session)
+		local ok, detail = pcall(function() session:start(); return true end)
 		helpers.assert_eq(ok, false)
-		helpers.assert_contains(detail, "twice")
+		helpers.assert_contains(detail, "cannot be started twice")
+		helpers.assert_contains(detail, THIS_FILE, "the error points at the caller")
 	end)
 
 	helpers.it("publishes nothing without private folders or a token", function()
 		for label, case in pairs({
-			parent = { function(ports) ports.private_dir = function(path) return path ~= "/run/app" end end, "private" },
-			folder = { function(ports) ports.private_dir = function(path) return path ~= FOLDER end end, "private" },
-			token = { function(ports) ports.random_hex = function() return nil end end, "random" },
+			parent = { function(ports) ports.private_dir = function(path) return path ~= "/run/app" end end, "the control folder could not be made private: " .. FOLDER },
+			folder = { function(ports) ports.private_dir = function(path) return path ~= FOLDER end end, "the control folder could not be made private: " .. FOLDER },
+			token = { function(ports) ports.random_hex = function() return nil end end, "the system random generator gave no token" },
 		}) do
 			local session, world = build()
 			case[1](session.ports)
 			local ok, detail = pcall(session.start, session)
-			helpers.assert_eq(ok, false, label)
-			helpers.assert_contains(detail, case[2], label)
+			helpers.assert_eq({ ok, detail }, { false, case[2] }, label)
 			helpers.assert_eq(world.files, {}, label)
-			helpers.assert_eq(session:handle(), false, label .. ": a session that did not start answers no ring")
+			world.files[REQUEST] = "waiting"
+			helpers.assert_eq({ session:handle(), #world.reloads, world.files[REQUEST] }, { false, 0, "waiting" },
+				label .. ": a session that did not start answers no ring")
 		end
 		local rootless = build({ folder = "control" })
 		local ok, detail = pcall(rootless.start, rootless)
@@ -157,10 +173,10 @@ helpers.describe("driver control session: start", function()
 		for label, case in pairs({
 			["no boot outcome"] = { nil, "completed", nil, "success" },
 			ready = { function() return true end, "completed", nil, "success" },
-			refused = { function() return false, "refused" end, "refused", "refused", "warn" },
-			["unknown reason"] = { function() return false, "exploded" end, "refused", "failed", "warn" },
-			["no reason"] = { function() return nil end, "refused", "failed", "warn" },
-			raised = { function() error("busy", 0) end, "refused", "failed", "warn" },
+			refused = { function() return false, "refused" end, "refused", "refused", "warn", "refused" },
+			["unknown reason"] = { function() return false, "exploded" end, "refused", "failed", "warn", "exploded" },
+			["no reason"] = { function() return nil end, "refused", "failed", "warn", "failed" },
+			raised = { function() error("busy", 0) end, "refused", "failed", "warn", "failed" },
 		}) do
 			local session, world = build({ boot = case[1], files = { [RESULT] = pending(NOW) } })
 			session:start()
@@ -170,7 +186,8 @@ helpers.describe("driver control session: start", function()
 			local last = world.results[2]
 			helpers.assert_eq({ last.state, last.driver_pid, last.request_id, last.reason }, { case[2], PID, "r1", case[3] }, label)
 			if case[2] == "completed" then helpers.assert_eq(last.successor_pid, PID, label) end
-			helpers.assert_eq(world.levels, { "info", case[4] }, label)
+			helpers.assert_eq({ world.levels[1], world.levels[2], #spoken(world) }, { "info", case[4], 2 }, label)
+			if case[5] then helpers.assert_eq(world.levels.last, { case[5] }, label .. ": the boot's own reason is logged") end
 		end
 	end)
 
@@ -181,7 +198,7 @@ helpers.describe("driver control session: start", function()
 			local session, world = build({ boot = function() error("the boot is not asked") end, files = { [RESULT] = case[1] } })
 			session:start()
 			helpers.assert_eq({ #world.results, world.results[1].state }, { 1, state })
-			helpers.assert_eq(world.levels, { case[2] }, state)
+			helpers.assert_eq({ world.levels[1], #spoken(world) }, { case[2], 1 }, state)
 		end
 	end)
 end)
@@ -208,7 +225,7 @@ helpers.describe("driver control session: publication", function()
 				ports.stage = function() return receipt or nil, "disk full" end
 			end)
 			helpers.assert_eq({ ok, files }, { false, {} }, label)
-			helpers.assert_contains(detail, "session file could not be staged: disk full", label)
+			helpers.assert_eq(detail, "the session file could not be staged: disk full", label)
 		end
 	end)
 
@@ -223,7 +240,7 @@ helpers.describe("driver control session: publication", function()
 				end
 			end)
 			helpers.assert_eq({ ok, files }, { false, { [STAGE] = "foreign" } }, label)
-			helpers.assert_contains(detail, "session staging image changed", label)
+			helpers.assert_eq(detail, "the session staging image changed", label)
 		end
 	end)
 
@@ -241,9 +258,8 @@ helpers.describe("driver control session: publication", function()
 					return owned
 				end
 			end)
-			helpers.assert_eq(ok, false, label)
-			helpers.assert_contains(detail, "session file could not be published", label)
-			helpers.assert_eq(detail:find("cleanup remains pending", 1, true) ~= nil, case[3], label)
+			helpers.assert_eq({ ok, detail }, { false, "the session file could not be published"
+				.. (case[3] and "; owned stage cleanup remains pending" or "") }, label)
 			helpers.assert_eq(files[STAGE] ~= nil, case[3], label)
 		end
 	end)
@@ -253,7 +269,7 @@ helpers.describe("driver control session: stop", function()
 	helpers.it("has nothing to withdraw before it started", function()
 		local session, world = build()
 		session.ports.read_status = function() error("nothing is inspected") end
-		helpers.assert_eq({ session:stop(), world.levels }, { true, {} })
+		helpers.assert_eq({ session:stop(), spoken(world) }, { true, {} })
 	end)
 
 	helpers.it("withdraws its own session file and answers no further ring", function()
@@ -261,7 +277,7 @@ helpers.describe("driver control session: stop", function()
 		helpers.assert_eq(session:stop(), true)
 		helpers.assert_nil(world.files[SESSION])
 		helpers.assert_eq(session:handle(), false)
-		helpers.assert_eq({ #world.reloads, world.files[REQUEST] ~= nil, world.levels }, { 0, true, { "warn" } })
+		helpers.assert_eq({ #world.reloads, world.files[REQUEST] ~= nil, spoken(world) }, { 0, true, { "warn" } })
 		helpers.assert_eq(session:stop(), true, "an absent file is already withdrawn")
 	end)
 
@@ -274,7 +290,7 @@ helpers.describe("driver control session: stop", function()
 			local session, world = ringing()
 			session.ports.read_status = answer
 			helpers.assert_eq(session:stop(), false, label)
-			helpers.assert_eq({ world.files[SESSION] ~= nil, world.levels }, { true, { "error" } }, label)
+			helpers.assert_eq({ world.files[SESSION] ~= nil, spoken(world) }, { true, { "error" } }, label)
 		end
 	end)
 
@@ -287,9 +303,17 @@ helpers.describe("driver control session: stop", function()
 	helpers.it("reports a refused withdrawal, and removes no other session's file", function()
 		local session, world = ringing()
 		session.ports.remove = function() return false end
-		helpers.assert_eq({ session:stop(), world.levels }, { false, { "error" } })
-		world.files[SESSION] = '{"token":"another"}'
-		helpers.assert_eq(session:stop(), true, "a successor's file is not this session's to remove")
+		helpers.assert_eq({ session:stop(), spoken(world) }, { false, { "error" } })
+		for _, foreign in ipairs({ '{"token":"another"}', '{"previous":"' .. TOKEN .. '"}', '{"token":"' .. TOKEN .. 'ff"}' }) do
+			world.files[SESSION] = foreign
+			helpers.assert_eq(session:stop(), true, "a successor's file is not this session's to remove")
+		end
+	end)
+
+	helpers.it("finds its token wherever the file holds it", function()
+		local session, world = ringing()
+		world.files[SESSION] = '"token":"' .. TOKEN .. '"'
+		helpers.assert_eq({ session:stop(), world.files[SESSION] == nil }, { true, true })
 	end)
 end)
 
@@ -297,14 +321,14 @@ helpers.describe("driver control session: request", function()
 	helpers.it("ignores a ring without a request", function()
 		local session, world = ringing()
 		world.files[REQUEST] = nil
-		helpers.assert_eq({ session:handle(), #world.results, #world.reloads, world.levels }, { false, 0, 0, { "warn" } })
+		helpers.assert_eq({ session:handle(), #world.results, #world.reloads, spoken(world) }, { false, 0, 0, { "warn" } })
 	end)
 
 	helpers.it("refuses a request it cannot consume, so none can run twice", function()
 		local session, world = ringing()
 		session.ports.remove = function() return false end
 		helpers.assert_eq(session:handle(), false)
-		helpers.assert_eq({ #world.reloads, world.levels }, { 0, { "error" } })
+		helpers.assert_eq({ #world.reloads, spoken(world) }, { 0, { "error" } })
 		helpers.assert_eq({ world.results[1].state, world.results[1].reason }, { "refused", "failed" })
 	end)
 
@@ -316,7 +340,7 @@ helpers.describe("driver control session: request", function()
 			local session, world = ringing()
 			world.files[REQUEST] = case[1] or "present"
 			if not case[1] then session.ports.read = function() return nil end end
-			helpers.assert_eq({ session:handle(), #world.reloads, world.levels }, { false, 0, { "warn" } }, label)
+			helpers.assert_eq({ session:handle(), #world.reloads, spoken(world) }, { false, 0, { "warn" } }, label)
 			helpers.assert_eq(world.files[RESULT], '{"schema":1,"request_id":' .. case[3]
 				.. ',"state":"refused","driver_pid":4242,"reason":"' .. case[2] .. '"}\n', label)
 		end
@@ -329,28 +353,82 @@ helpers.describe("driver control session: request", function()
 		helpers.assert_eq({ seen, #world.results }, { 1, 1 })
 		helpers.assert_eq({ world.results[1].state, world.results[1].deadline }, { "requested", NOW + SPEC.pending_ttl_seconds })
 		helpers.assert_eq(world.reloads, { "the local reload control" }, "the reload owner is told who asks")
-		helpers.assert_eq(world.levels, { "info", "info" })
+		helpers.assert_eq(spoken(world), { "info", "info" })
 	end)
 
 	helpers.it("starts no reload when the pending record cannot be written", function()
 		local session, world = ringing()
 		session.ports.rename = function() return false end
-		helpers.assert_eq({ session:handle(), #world.reloads, world.levels }, { false, 0, { "info", "error" } })
+		helpers.assert_eq({ session:handle(), #world.reloads, spoken(world) }, { false, 0, { "info", "error" } })
 	end)
 
 	helpers.it("maps each answer of the reload owner to its declared reason", function()
 		for label, case in pairs({
-			postponed = { function() return false, "postponed" end, "busy" },
-			failed = { function() return false, "failed" end, "failed" },
-			declined = { function() return false, "refused" end, "refused" },
-			unacknowledged = { function() return nil end, "refused" },
-			raised = { function() error("postponed", 0) end, "failed" },
+			postponed = { function() return false, "postponed" end, "busy", "postponed" },
+			failed = { function() return false, "failed" end, "failed", "failed" },
+			declined = { function() return false, "policy" end, "refused", "policy" },
+			unacknowledged = { function() return nil end, "refused", "nil" },
+			raised = { function() error("postponed", 0) end, "failed", "postponed" },
 		}) do
 			local session, world = ringing({ reload = case[1] })
 			helpers.assert_eq(session:handle(), false, label)
 			local last = world.results[2]
 			helpers.assert_eq({ last.request_id, last.state, last.reason }, { "r1", "refused", case[2] }, label)
-			helpers.assert_eq(world.levels, { "info", "warn" }, label)
+			helpers.assert_eq({ world.levels[1], world.levels[2], #spoken(world) }, { "info", "warn", 2 }, label)
+			helpers.assert_eq(world.levels.last, { "r1", case[2], case[3] }, label)
+		end
+	end)
+end)
+
+helpers.describe("driver control: daemon start", function()
+	--- Starts the control from a declaration stream double.
+	--- @param stream table
+	--- @param runtime string|nil Runtime folder.
+	--- @return table|nil session
+	--- @return string|nil detail
+	--- @return table levels
+	local function start(stream, runtime)
+		local Reader, getenv = require("core.fs.engine.regular_file_reader"), os.getenv
+		local open, Control, levels = Reader.open, load_control()
+		Reader.open = function() return stream end
+		os.getenv = function(name) if name == SPEC.folders.linux.base then return runtime end return getenv(name) end
+		-- The session itself is covered above: a start that reaches it is granted.
+		Control.new = function(opts) return { start = function(self) self.opts = opts end } end
+		local ok, session, detail = pcall(Control.start, { pid = PID, reload = print, declaration = "/declaration" })
+		Reader.open, os.getenv = open, getenv
+		if not ok then error(session, 0) end
+		return session, detail, levels
+	end
+	local TEXT = Json.encode((function()
+		local copy = {}
+		for key, value in pairs(SPEC) do if key ~= "state_set" and key ~= "reason_set" then copy[key] = value end end
+		return copy
+	end)())
+
+	helpers.it("reports its start and its outcome as one pair", function()
+		local stream = { read = function() return TEXT end, close = function() return true end }
+		local session, _, levels = start(stream, "/run/user/1")
+		helpers.assert_eq({ session.opts.pid, session.opts.folder }, { PID, "/run/user/1/"
+			.. require("core.fs.engine.app_dirs").linux.folder_name .. "/control" })
+		helpers.assert_eq({ levels[1], levels[2], #levels }, { "start", "success", 2 })
+		local refused, detail
+		refused, detail, levels = start(stream, nil)
+		helpers.assert_eq({ refused == nil, detail }, { true, SPEC.folders.linux.base .. " is not set" })
+		helpers.assert_eq({ levels[1], levels[2], #levels }, { "start", "error", 2 })
+	end)
+
+	helpers.it("refuses a declaration it could not read whole or close", function()
+		local function text() return TEXT end
+		local function yes() return true end
+		for label, case in pairs({
+			["raised read"] = { function() error(TEXT, 0) end, yes, "could not be read" },
+			["no bytes"] = { function() return nil end, yes, "could not be read" },
+			["raised close"] = { text, function() error(true) end, "close was not acknowledged" },
+			["refused close"] = { text, function() return false end, "close was not acknowledged" },
+		}) do
+			local session, detail = start({ read = case[1], close = case[2] }, "/run/user/1")
+			helpers.assert_nil(session, label)
+			helpers.assert_contains(detail, "the control declaration " .. case[3], label)
 		end
 	end)
 end)
