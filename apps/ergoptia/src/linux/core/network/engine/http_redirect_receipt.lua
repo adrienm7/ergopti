@@ -9,7 +9,7 @@
 --- Private curl single-hop metadata on the existing bounded stderr owner.
 local M = {}
 local MARKER = "ERGOPTI_GET_REDIRECT_JSON:"
-local RESUMED_MARKER = "ERGOPTI_RESUMED_LOCATION:"
+local RESUMED_MARKER = "RESUMED_HOP_LOCATION:"
 -- curl's exit code for a server that ignored the range (man curl, EXIT CODES).
 local EXIT_RANGE_REFUSED = 33
 local HTTP_REDIRECT_FIRST, HTTP_REDIRECT_LAST = 300, 399

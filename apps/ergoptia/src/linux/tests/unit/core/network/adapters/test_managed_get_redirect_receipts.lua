@@ -44,7 +44,7 @@ helpers.describe("private completed native single-hop receipt", function()
 	helpers.it("(curl-redirect-on-resume) admits the exit 33 a recent curl gives a redirected resumption", function()
 		local function resumed(status, was_resumed, location)
 			local json = JSON:gsub('"redirect_url":.*', '"redirect_url":null}'):gsub('"http_code":302', '"http_code":' .. status):gsub('"exitcode":0', '"exitcode":33')
-			local native = request("\nERGOPTI_RESUMED_LOCATION:" .. (location or "https://cdn.example/final")
+			local native = request("\nRESUMED_HOP_LOCATION:" .. (location or "https://cdn.example/final")
 				.. frame(json, nil, "") .. "\nERGOPTI_HTTP_STATUS:" .. status .. "\n")
 			native.exit_code, native.resumed = 33, was_resumed
 			Receipt.settle_exit(native)
