@@ -20,7 +20,6 @@ local removals = setmetatable({}, { __mode = "k" })
 local transitions = {}
 
 local function prefix(path, wanted)
-	if #path > #wanted then return false end
 	for index, value in ipairs(path) do if value ~= wanted[index] then return false end end
 	return true
 end
@@ -118,12 +117,11 @@ function M.capture(source)
 						for _, key in ipairs(member.segments) do candidate[#candidate + 1] = key end
 						if prefix(candidate, Models.PATH) then
 							assert(not matched, "saved model inline parent is ambiguous")
-							matched = { path = candidate, first = first + member.value_first - 1,
-								last = first + member.value_last - 1, raw = member.value_source }
+							matched = { path = candidate, first = first + member.value_first - 1, raw = member.value_source }
 						end
 					end
 					assert(matched, "saved model inline parent cannot address the list")
-					path, first, last, raw = matched.path, matched.first, matched.last, matched.raw
+					path, first, raw = matched.path, matched.first, matched.raw
 				end
 				local spans = assert(Codec.array_element_spans(raw), "saved model array has no canonical source spans")
 				result.kind, result.first, result.last = "array", first + spans.first - 1, first + spans.last - 1
@@ -171,7 +169,6 @@ local function desired_rows(rows)
 		assert(type(key) == "number" and key >= 1 and key % 1 == 0 and Models.fits(row), "saved model candidate has an invalid record")
 		count = count + 1
 	end
-	assert(count == #rows, "saved model candidate is not dense")
 	for index = 1, count do assert(rows[index], "saved model candidate is not dense") end
 end
 
@@ -300,6 +297,53 @@ local function changed_fragment(capture, index, row)
 	return splice(element.raw, edits)
 end
 
+--- Ends the unended last line of a record that something new follows.
+local function end_lines(capture, kept)
+	-- Only the end of the file can leave a record's last line unended. Another
+	-- record or a foreign line written after it needs that line ended, also
+	-- when the record returns from an earlier removal.
+	local final_element = capture.elements[#capture.elements]
+	local list_end = final_element and final_element.last or capture.insert - 1
+	for position, entry in ipairs(kept) do
+		local following = kept[position + 1]
+		-- Two source records, or a source record and the foreign line after
+		-- it, are already separated by the bytes the file holds.
+		local followed
+		if entry.original then followed = following and not following.original
+		else followed = following or list_end < #capture.source end
+		if followed and entry.raw:sub(-1) ~= "\n" then
+			entry.raw, entry.ending = entry.raw .. "\n", "\n"
+		end
+	end
+end
+
+--- Writes the kept array-of-tables records back over the source records.
+local function render_tables(capture, kept, restored)
+	local edits = {}
+	for index, element in ipairs(capture.elements) do
+		local value = ""
+		for _, kept_element in ipairs(kept) do
+			if kept_element.original == index then value = kept_element.raw; break end
+		end
+		local leading = {}
+		for _, entry in ipairs(restored[index] or {}) do leading[#leading + 1] = entry.raw end
+		edits[#edits + 1] = { first = element.first, last = element.last, value = table.concat(leading) .. value }
+	end
+	local appended = {}
+	for _, element in ipairs(kept) do if element.row and not element.restored then appended[#appended + 1] = element.raw end end
+	local trailing = {}
+	for _, entry in ipairs(restored[#capture.elements + 1] or {}) do trailing[#trailing + 1] = entry.raw end
+	if #trailing > 0 then table.insert(appended, 1, table.concat(trailing)) end
+	if #appended > 0 then
+		if #edits == 0 then
+			edits[1] = { first = capture.insert, last = capture.insert - 1, value = "" }
+		end
+		local final = edits[#edits]
+		final.value = final.value .. table.concat(appended)
+	end
+	return splice(capture.source, edits), kept
+end
+
 local function render(capture, desired, mapping, removed)
 	local kept, targets, new_rows, restored = {}, {}, {}, {}
 	for position, index in ipairs(mapping) do
@@ -312,7 +356,8 @@ local function render(capture, desired, mapping, removed)
 	for index, element in ipairs(capture.elements) do
 		for _, entry in ipairs(restored[index] or {}) do kept[#kept + 1] = entry end
 		if not removed[index] and (not element.valid or targets[index]) then
-			kept[#kept + 1] = { original = index, raw = targets[index] and changed_fragment(capture, index, targets[index]) or element.raw }
+			kept[#kept + 1] = { original = index, ending = "",
+				raw = targets[index] and changed_fragment(capture, index, targets[index]) or element.raw }
 		end
 	end
 	for _, entry in ipairs(restored[#capture.elements + 1] or {}) do kept[#kept + 1] = entry end
@@ -326,45 +371,8 @@ local function render(capture, desired, mapping, removed)
 	local fragments = {}; for _, element in ipairs(kept) do fragments[#fragments + 1] = element.raw end
 	local replacement
 	if capture.kind == "aot" then
-		-- Only the end of the file can leave a record's last line unended. Another
-		-- record or a foreign line written after it needs that line ended, also
-		-- when the record returns from an earlier removal.
-		local final_element = capture.elements[#capture.elements]
-		local list_end = final_element and final_element.last or capture.insert - 1
-		for position, entry in ipairs(kept) do
-			local following = kept[position + 1]
-			-- Two source records, or a source record and the foreign line after
-			-- it, are already separated by the bytes the file holds.
-			local followed
-			if entry.original then followed = following and not following.original
-			else followed = following or list_end < #capture.source end
-			if followed and entry.raw:sub(-1) ~= "\n" then
-				entry.raw, entry.ending = entry.raw .. "\n", "\n"
-			end
-		end
-		local edits = {}
-		for index, element in ipairs(capture.elements) do
-			local value = ""
-			for _, kept_element in ipairs(kept) do
-				if kept_element.original == index then value = kept_element.raw; break end
-			end
-			local leading = {}
-			for _, entry in ipairs(restored[index] or {}) do leading[#leading + 1] = entry.raw end
-			edits[#edits + 1] = { first = element.first, last = element.last, value = table.concat(leading) .. value }
-		end
-		local appended = {}
-		for _, element in ipairs(kept) do if element.row and not element.restored then appended[#appended + 1] = element.raw end end
-		local trailing = {}
-		for _, entry in ipairs(restored[#capture.elements + 1] or {}) do trailing[#trailing + 1] = entry.raw end
-		if #trailing > 0 then table.insert(appended, 1, table.concat(trailing)) end
-		if #appended > 0 then
-			if #edits == 0 then
-				edits[1] = { first = capture.insert, last = capture.insert - 1, value = "" }
-			end
-			local final = edits[#edits]
-			final.value = final.value .. table.concat(appended)
-		end
-		return splice(capture.source, edits), kept
+		end_lines(capture, kept)
+		return render_tables(capture, kept, restored)
 	else
 		replacement = "[" .. table.concat(fragments, ",")
 		if capture.trailing ~= "" and #fragments > 0 then replacement = replacement .. "," end
@@ -412,7 +420,7 @@ local function validate_rendered(content, kept, desired, mapping, original)
 				and capture.rows[index].name == wanted.name and extras(capture.rows[index]) == extras(wanted),
 				"saved model candidate differs from its requested owned fields or source kinds")
 		else
-			assert(not capture.elements[index].valid and capture.elements[index].raw == original.elements[element.original].raw .. (element.ending or ""),
+			assert(not capture.elements[index].valid and capture.elements[index].raw == original.elements[element.original].raw .. element.ending,
 				"saved model candidate changed an opaque invalid record")
 		end
 	end
@@ -491,7 +499,7 @@ function M.cleanup_entries(source, outdated, file_path)
 		if not element.valid and outdated["llm.models.user_models." .. index] then
 			local entry = { section = ConfigKeys.KEY.LLM_MODELS_USER_MODELS, key = tostring(index), kind = "saved_model_record",
 				path = { "llm", "models", ConfigKeys.LEAF.USER_MODELS, tostring(index) }, value = Codec.encode_value_with_shapes(capture.rows[index], capture.shapes, capture.rows, index), source_record = {} }
-			removals[entry] = { source = source, index = index, raw = element.raw, path = entry.path, file_path = file_path, token = entry.source_record, value = entry.value }
+			removals[entry] = { source = source, index = index, path = entry.path, file_path = file_path, token = entry.source_record, value = entry.value }
 			entries[#entries + 1] = entry
 		end
 	end
