@@ -50,6 +50,7 @@ local function with_pull(body)
 			end,
 			classify_no_follow = function(path)
 				if world.classify_raise then error("refused") end
+				if world.answer then return world.answer[1], world.answer[2] end
 				local file = world.files[path]
 				if not file then return nil, "absent" end
 				return { mode = file.mode, dev = file.dev, ino = file.ino, size = file.size or #file.bytes },
@@ -329,6 +330,108 @@ helpers.describe("managed pull task registry", function()
 	end)
 end)
 
+helpers.describe("managed pull exactness", function()
+	helpers.it("keeps the leading slash of its scripts and accepts the smallest odd proxy limits", function()
+		for _, limit in ipairs({ 1, 4097 }) do
+			with_pull(function(adapter, world)
+				world.policy = '{"max_proxy_bytes":' .. limit .. "}"
+				local handle = prepare(adapter)
+				helpers.assert_eq(handle.arguments[10], tostring(limit))
+				helpers.assert_eq(handle.arguments[2]:sub(1, 1), "/")
+			end)
+		end
+		with_pull(function(adapter, world)
+			world.retry = RETRY:gsub("=30", "=9007199254740992")
+			helpers.assert_nil(prepare(adapter))
+		end)
+	end)
+
+	helpers.it("stays unprepared when the request cannot be encoded", function()
+		helpers.with_stub_scope({ "core.text.engine.json" }, function()
+			package.loaded["core.text.engine.json"] = { decode = Json.decode, encode = function() error("refused") end }
+			with_pull(function(adapter)
+				local handle, ready = prepare(adapter)
+				helpers.assert_eq(ready, false)
+				helpers.assert_nil(handle.input)
+			end)
+		end)
+	end)
+
+	helpers.it("binds nothing after dispatch and treats a rolled back handle as settled", function()
+		with_pull(function(adapter)
+			local handle = prepare(adapter)
+			handle.mark_start_attempted()
+			helpers.assert_eq(handle.bind_input(task()), false)
+		end)
+		with_pull(function(adapter, world)
+			local handle = prepare(adapter)
+			world.remove = function() return false end
+			helpers.assert_eq(handle.rollback(), false)
+			world.remove = nil
+			helpers.assert_eq(handle.rollback(), true)
+			helpers.assert_eq(handle.rollback(), true)
+			helpers.assert_eq(handle.settle(0), true)
+			helpers.assert_eq(#world.removals, 2)
+		end)
+	end)
+
+	helpers.it("forgets a retired task", function()
+		with_pull(function(adapter, world)
+			local handle = prepare(adapter)
+			local exact = task()
+			handle.bind_input(exact)
+			adapter.mark_start_attempted(exact)
+			world.files[receipt_path(handle)].bytes = proof(nonce_of(handle))
+			helpers.assert_eq(adapter.retire(exact, 0), true)
+			helpers.assert_eq(adapter.mark_start_attempted(exact), true)
+			helpers.assert_eq(prepare(adapter).bind_input(exact), true)
+		end)
+	end)
+
+	helpers.it("stays clean once removal is proven, whatever takes the path later", function()
+		for _, capability in ipairs({ true, false }) do
+			with_pull(function(adapter, world)
+				local handle = prepare(adapter)
+				handle.mark_start_attempted()
+				local path = receipt_path(handle)
+				world.files[path].bytes = proof(nonce_of(handle))
+				world.remove = function()
+					return false, "pending", { removed = true }, capability and function() return true end or nil
+				end
+				helpers.assert_eq(handle.settle(0), false)
+				world.files[path] = nil
+				helpers.assert_eq(handle.settle(0), true)
+				world.files[path] = { bytes = "foreign", ino = 5, dev = 1, mode = "file" }
+				helpers.assert_eq(handle.settle(0), true)
+			end)
+		end
+	end)
+
+	helpers.it("ignores a removal capability that is not a function", function()
+		with_pull(function(adapter, world)
+			local handle = prepare(adapter)
+			world.remove = function() return false, "pending", nil, "not callable" end
+			helpers.assert_eq(handle.rollback(), false)
+			world.remove = nil
+			helpers.assert_eq(handle.rollback(), true)
+		end)
+	end)
+
+	helpers.it("requires positive absence after an owned unlink", function()
+		for _, answer in ipairs({ { nil, "error" }, { {}, "absent" } }) do
+			with_pull(function(adapter, world)
+				local handle = prepare(adapter)
+				world.remove = function() return false, "pending", { removed = true } end
+				helpers.assert_eq(handle.rollback(), false)
+				world.answer = answer
+				helpers.assert_eq(handle.rollback(), false)
+				world.answer, world.files = nil, {}
+				helpers.assert_eq(handle.rollback(), true)
+			end)
+		end
+	end)
+end)
+
 helpers.describe("managed pull retirement", function()
 	--- Prepares, binds and dispatches one handle.
 	local function dispatched(body)
@@ -389,6 +492,8 @@ helpers.describe("managed pull retirement", function()
 				source_admitted = false }) end, 1)
 		retires_with("receipt_not_retired(state=retired, worker_status=invalid, callback=0, admitted=true, retired=true)",
 			function(file, nonce) file.bytes = proof(nonce, { worker_status = "x" }) end)
+		retires_with("receipt_not_retired(state=retired, worker_status=1, callback=0, admitted=true, retired=true)",
+			function(file, nonce) file.bytes = proof(nonce, { worker_status = 1 }) end)
 		retires_with("receipt_not_retired(state=retired, worker_status=0, callback=0, admitted=true, retired=true)",
 			function(file) file.bytes = proof("ffffffff-abcd-4321-abcd-123456789abc") end)
 	end)

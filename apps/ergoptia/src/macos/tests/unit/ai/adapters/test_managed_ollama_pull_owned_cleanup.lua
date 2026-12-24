@@ -26,10 +26,11 @@ end
 
 local function with_pull(body)
 	helpers.with_stub_scope(SCOPE, function()
-		local world = { files = {}, temps = 0, nonces = 0, inode = 100, removals = {}, rmdirs = {} }
+		local world = { files = {}, temps = 0, nonces = 0, inode = 100, removals = {}, rmdirs = {}, device = 1,
+			read_status = {}, remove_calls = 0 }
 		function world.put(path, bytes, changes)
 			world.inode = world.inode + 1
-			local file = { bytes = bytes, ino = world.inode, dev = 1, mode = "file", uid = UID, nlink = 1,
+			local file = { bytes = bytes, ino = world.inode, dev = world.device, mode = "file", uid = UID, nlink = 1,
 				permissions = "rw-------" }
 			for key, value in pairs(changes or {}) do file[key] = value end
 			world.files[path] = file
@@ -60,23 +61,31 @@ local function with_pull(body)
 				end
 				local file = world.files[path]
 				if not file then return nil, "absent" end
-				return file.bytes, "ok"
+				local bytes, status = file.bytes, world.read_status[path] or "ok"
+				if world.raw and world.raw[path] then bytes = world.raw[path] end
+				if world.on_read then world.on_read(path) end
+				return bytes, status
 			end,
 			create_secure_temp_file = function()
 				world.temps = world.temps + 1
 				if world.temp_refused == world.temps then error("refused") end
-				local path = "/private/r" .. world.temps
+				local path = world.paths and world.paths[world.temps] or "/private/r" .. world.temps
 				world.put(path, "", world.temp_shape and world.temp_shape[world.temps])
 				return path
 			end,
 			classify_no_follow = function(path)
+				if world.on_classify then world.on_classify(path) end
+				if world.classify and world.classify[path] then return table.unpack(world.classify[path], 1, 2) end
 				local file = world.files[path]
 				if not file then return nil, "absent" end
 				return { mode = file.mode, dev = file.dev, ino = file.ino, uid = file.uid, nlink = file.nlink,
 					permissions = file.permissions, size = file.size or #(file.bytes or "") }, "ok"
 			end,
 			remove_if_unchanged = function(path, expected, _, fence)
+				world.remove_calls = world.remove_calls + 1
 				if world.refuse_removal == path then return false end
+				if world.on_remove then world.on_remove(path) end
+				if world.remove and world.remove[path] then return world.remove[path]() end
 				local file = world.files[path]
 				if not file or file.bytes ~= expected.content or not fence() then return false end
 				world.removals[#world.removals + 1] = path
@@ -196,7 +205,7 @@ helpers.describe("owned pull preparation", function()
 
 	helpers.it("requires fresh private files before sealing version two", function()
 		local shapes = { { permissions = "rw-r--r--" }, { nlink = 2 }, { uid = -1 }, { uid = 1.5 }, { dev = -1 },
-			{ ino = 0 }, { ino = 1.5 }, { dev = 9007199254740992.0 }, { size = 1 }, { size = -1 }, { mode = "link" } }
+			{ ino = 0 }, { ino = 1.5 }, { dev = 9007199254740992.0 }, { size = 1 }, { size = -1 }, { size = "0" }, { mode = "link" } }
 		for index, shape in ipairs(shapes) do
 			with_pull(function(adapter, world)
 				world.temp_shape = { nil, shape }
@@ -628,6 +637,556 @@ helpers.describe("explicit managed cleanup", function()
 			helpers.assert_eq(adapter.finish_cleanup(pull.task, worker, 0), false)
 			helpers.assert_eq(world.removals, {})
 		end)
+	end)
+end)
+
+--- Dispatches one owned pull over a sealed directory and an accepted receipt.
+local function sealed(body, arrange)
+	with_pull(function(adapter, world)
+		if arrange then arrange(world) end
+		local pull = dispatched(adapter, world)
+		pull.seal()
+		pull.receipt_write()
+		body(adapter, world, pull)
+	end)
+end
+
+local function unsettled(adapter, pull)
+	helpers.assert_eq(adapter.retire(pull.task, 0), false)
+end
+
+helpers.describe("owned identity boundaries", function()
+	helpers.it("accepts device, owner and inode at their lowest and highest exact values", function()
+		for _, shape in ipairs({ { dev = 0 }, { uid = 0 }, { ino = 1 }, { dev = 9007199254740991 } }) do
+			with_pull(function(adapter, world)
+				world.temp_shape = { shape, shape }
+				local _, ready = adapter.prepare_owned("m", 11434, PYTHON)
+				helpers.assert_eq(ready, true)
+			end)
+		end
+	end)
+
+	helpers.it("settles and cleans up on device zero", function()
+		with_pull(function(adapter, world)
+			world.device = 0
+			local pull = dispatched(adapter, world)
+			helpers.assert_eq(Json.decode(pull.handle.input).anchor.device, "0")
+			pull.seal({ value = function(value)
+				value.directory.device, value.authority.device, value.window.device = "0", "0", "0"
+			end })
+			pull.receipt_write({ state = "pending", worker_status = 78, daemon_operation_retired = false })
+			adapter.retire(pull.task, 78)
+			local handle, ready = adapter.prepare_cleanup(pull.task)
+			helpers.assert_eq(ready, true)
+			helpers.assert_eq(Json.decode(handle.input).anchor.device, "0")
+		end)
+		with_pull(function(adapter, world)
+			world.device = 0
+			local pull = dispatched(adapter, world)
+			pull.seal({ value = function(value)
+				value.directory.device, value.authority.device, value.window.device = "0", "0", "0"
+			end })
+			pull.receipt_write()
+			helpers.assert_eq(adapter.retire(pull.task, 0), true)
+			helpers.assert_eq(world.rmdirs, { pull.directory })
+		end)
+	end)
+
+	helpers.it("accepts a receipt and material files at their exact size limits", function()
+		sealed(function(adapter, world, pull)
+			local file = world.files[pull.receipt]
+			file.bytes = file.bytes .. string.rep(" ", 4096 - #file.bytes)
+			helpers.assert_eq(adapter.retire(pull.task, 0), true)
+		end)
+		with_pull(function(adapter, world)
+			local pull = dispatched(adapter, world)
+			local content = string.rep("w", 16384)
+			pull.seal({ value = function(value)
+				world.files[value.window.path].bytes = content
+				value.window.sha256 = digest(content)
+			end })
+			pull.receipt_write()
+			helpers.assert_eq(adapter.retire(pull.task, 0), true)
+		end)
+	end)
+
+	helpers.it("refuses an undispatched owned task", function()
+		with_pull(function(adapter, world)
+			local handle = adapter.prepare_owned("m", 11434, PYTHON)
+			local exact = task()
+			handle.bind_input(exact)
+			local settled, reason = adapter.retire(exact, 0)
+			helpers.assert_eq(settled, false)
+			helpers.assert_eq(reason, "not_dispatched")
+			helpers.assert_eq(world.removals, {})
+		end)
+	end)
+
+	helpers.it("binds no dispatched or unprepared owned handle", function()
+		with_pull(function(adapter)
+			local handle = adapter.prepare_owned("m", 11434, PYTHON)
+			handle.mark_start_attempted()
+			helpers.assert_eq(handle.bind_input(task()), false)
+		end)
+		with_pull(function(adapter, world)
+			world.temp_shape = { nil, { nlink = 2 } }
+			local handle = adapter.prepare_owned("m", 11434, PYTHON)
+			local exact = task()
+			helpers.assert_eq(handle.bind_input(exact), false)
+			helpers.assert_nil(exact.input)
+		end)
+	end)
+
+	helpers.it("caps the version two input at 65535 bytes", function()
+		local function prepared(length)
+			local handle, ready
+			with_pull(function(adapter)
+				handle, ready = adapter.prepare_owned(string.rep("m", length), 11434, PYTHON)
+			end)
+			return handle, ready
+		end
+		local base = #prepared(1).input - 1
+		local exact, ready = prepared(65535 - base + 1)
+		helpers.assert_eq(ready, true)
+		helpers.assert_eq(#exact.input, 65536)
+		local over, over_ready = prepared(65535 - base + 2)
+		helpers.assert_eq(over_ready, false)
+		helpers.assert_eq(Json.decode(over.input or "{}").version, nil)
+	end)
+
+	helpers.it("caps the cleanup input at 65535 bytes", function()
+		local function prepared(length)
+			local handle, ready
+			with_pull(function(adapter, world)
+				world.paths = { nil, nil, "/private/" .. string.rep("c", length) }
+				local pull = dispatched(adapter, world)
+				pull.seal()
+				pull.receipt_write({ state = "pending", worker_status = 78, daemon_operation_retired = false })
+				adapter.retire(pull.task, 78)
+				handle, ready = adapter.prepare_cleanup(pull.task)
+			end)
+			return handle, ready
+		end
+		local base = #prepared(1).input - 1
+		local exact, ready = prepared(65535 - base + 1)
+		helpers.assert_eq(ready, true)
+		helpers.assert_eq(#exact.input, 65536)
+		local over, over_ready = prepared(65535 - base + 2)
+		helpers.assert_eq(over_ready, false)
+		helpers.assert_nil(over.input)
+	end)
+
+	helpers.it("stays unprepared when the private JSON cannot be encoded or decoded", function()
+		local function over(codec, body)
+			helpers.with_stub_scope({ "core.text.engine.json" }, function()
+				package.loaded["core.text.engine.json"] = codec
+				with_pull(body)
+			end)
+		end
+		for _, version in ipairs({ 1, 2 }) do
+			over({ decode = Json.decode, encode = function(value)
+				if value.version == version then error("refused") end
+				return Json.encode(value)
+			end }, function(adapter)
+				local handle, ready = adapter.prepare_owned("m", 11434, PYTHON)
+				helpers.assert_eq(ready, false)
+				helpers.assert_nil(handle.input)
+			end)
+		end
+		for _, broken in ipairs({ function() error("refused") end, function() return "text" end }) do
+			over({ encode = Json.encode, decode = function(raw)
+				if raw:find("receipt_path", 1, true) then return broken() end
+				return Json.decode(raw)
+			end }, function(adapter, world)
+				local _, ready = adapter.prepare_owned("m", 11434, PYTHON)
+				helpers.assert_eq(ready, false)
+				helpers.assert_eq(world.temps, 1, "no anchor is reserved")
+			end)
+		end
+		local refuse = false
+		over({ decode = Json.decode, encode = function(value)
+			if refuse then error("refused") end
+			return Json.encode(value)
+		end }, function(adapter, world)
+			local pull = dispatched(adapter, world)
+			pull.seal()
+			pull.receipt_write({ state = "pending", worker_status = 78, daemon_operation_retired = false })
+			adapter.retire(pull.task, 78)
+			refuse = true
+			local handle, ready = adapter.prepare_cleanup(pull.task)
+			refuse = false
+			helpers.assert_eq(ready, false)
+			helpers.assert_nil(handle.input)
+		end)
+	end)
+end)
+
+helpers.describe("owned reads and removals under interference", function()
+	helpers.it("refuses a receipt read with a failing status, or swapped or grown while read", function()
+		for _, arrange in ipairs({ function(w, p) w.read_status[p.receipt] = "error" end,
+			function(w, p) w.read_status[p.anchor] = "error" end,
+			function(w, p) w.raw = { [p.receipt] = w.files[p.receipt].bytes .. " " } end }) do
+			sealed(function(adapter, world, pull)
+				arrange(world, pull)
+				unsettled(adapter, pull)
+				helpers.assert_eq(world.removals, {})
+			end)
+		end
+	end)
+
+	helpers.it("refuses material that changes while it is captured", function()
+		local function extra(world, pull) world.put(pull.directory .. "/extra", "x") end
+		local cases = {
+			function(w, p) w.read_status[p.window] = "error" end,
+			function(w, p) w.raw = { [p.window] = "window content " } end,
+			function(w, p) w.raw = { [p.window] = 5 } end,
+			function(w, p) w.on_read = function(path) if path == p.window then w.files[path].ino = 4242 end end end,
+			function(w, p) w.on_read = function(path)
+				if path == p.window then w.files[p.directory].permissions = "rwxr-xr-x" end
+			end end,
+			function(w, p) w.digest = function(bytes)
+				if bytes == "window content" then w.files[p.directory].permissions = "rwxr-xr-x" end
+				return digest(bytes)
+			end end,
+			function(w, p) w.digest = function(bytes)
+				if bytes == "window content" then extra(w, p) end
+				return digest(bytes)
+			end end,
+		}
+		for index, arrange in ipairs(cases) do
+			sealed(function(adapter, world, pull)
+				arrange(world, pull)
+				local settled, reason = adapter.retire(pull.task, 0)
+				helpers.assert_eq(settled, false, "case " .. index)
+				helpers.assert_eq(reason, "operation_files_mismatch", "case " .. index)
+				helpers.assert_eq(world.removals, {})
+			end)
+		end
+	end)
+
+	helpers.it("refuses a census whose names differ from the two owned files", function()
+		for _, names in ipairs({ { "authority.json", "other" }, { "authority.json" } }) do
+			sealed(function(adapter, world, pull)
+				world.listing = function() return { names = names, truncated = false } end
+				unsettled(adapter, pull)
+				helpers.assert_eq(world.removals, {})
+			end)
+		end
+		sealed(function(adapter, world, pull)
+			world.listing = function() return nil end
+			unsettled(adapter, pull)
+		end)
+	end)
+
+	helpers.it("never reports retirement when the census or directory turns foreign at any step", function()
+		for step = 1, 9 do
+			sealed(function(adapter, world, pull)
+				local calls = 0
+				world.listing = function(path)
+					calls = calls + 1
+					local names = {}
+					for _, name in ipairs({ "authority.json", "window.json" }) do
+						if world.files[path .. "/" .. name] then names[#names + 1] = name end
+					end
+					if calls >= step then names[#names + 1] = "extra" end
+					return { names = names, truncated = false }
+				end
+				local settled = adapter.retire(pull.task, 0)
+				if calls >= step then
+					helpers.assert_eq(settled, false, "step " .. step)
+					helpers.assert_eq(world.rmdirs, {}, "step " .. step)
+					helpers.assert_true(world.files[pull.receipt] ~= nil)
+				end
+			end)
+		end
+		for step = 1, 40 do
+			sealed(function(adapter, world, pull)
+				local calls = 0
+				world.on_classify = function(path)
+					if path ~= pull.directory or not world.files[path] then return end
+					calls = calls + 1
+					if calls >= step then world.files[path].permissions = "rwxr-xr-x" end
+				end
+				local settled = adapter.retire(pull.task, 0)
+				if calls >= step then
+					helpers.assert_eq(settled, false, "step " .. step)
+					helpers.assert_eq(world.rmdirs, {}, "step " .. step)
+				end
+			end)
+		end
+	end)
+
+	helpers.it("keeps the files when an entry appears between two settlement attempts", function()
+		sealed(function(adapter, world, pull)
+			world.refuse_removal = pull.authority
+			unsettled(adapter, pull)
+			world.refuse_removal = nil
+			world.put(pull.directory .. "/extra", "x")
+			local settled, reason = adapter.retire(pull.task, 0)
+			helpers.assert_eq(settled, false)
+			helpers.assert_eq(reason, "operation_files_not_removed")
+			helpers.assert_eq(world.removals, {})
+		end)
+		sealed(function(adapter, world, pull)
+			world.on_remove = function(path)
+				if path == pull.authority then world.put(pull.directory .. "/extra", "x") end
+			end
+			unsettled(adapter, pull)
+			helpers.assert_eq(world.removals, { pull.authority })
+		end)
+	end)
+
+	helpers.it("fences each unlink on the exact file and directory", function()
+		for _, arrange in ipairs({
+			function(w, p) w.files[p.directory].permissions = "rwxr-xr-x" end,
+			function(w, p) w.files[p.authority].ino = 4242 end,
+		}) do
+			sealed(function(adapter, world, pull)
+				world.on_remove = function(path) if path == pull.authority then arrange(world, pull) end end
+				unsettled(adapter, pull)
+				helpers.assert_eq(world.removals, {})
+			end)
+		end
+		with_pull(function(adapter, world)
+			local handle = adapter.prepare_owned("m", 11434, PYTHON)
+			local exact = task()
+			handle.bind_input(exact)
+			world.on_remove = function(path) world.files[path].ino = 4242 end
+			helpers.assert_eq(adapter.rollback(exact), false)
+			helpers.assert_eq(world.removals, {})
+		end)
+	end)
+
+	helpers.it("asks for no unlink of a replaced file and answers false", function()
+		with_pull(function(adapter, world)
+			local handle = adapter.prepare_owned("m", 11434, PYTHON)
+			world.files["/private/r1"].ino = 4242
+			helpers.assert_eq(handle.rollback(), false)
+			helpers.assert_eq(world.remove_calls, 0)
+			world.files["/private/r1"].ino = 101
+			world.refuse_removal = "/private/r2"
+			helpers.assert_eq(handle.rollback(), false)
+		end)
+	end)
+
+	helpers.it("refuses to remove the directory without a working native rmdir", function()
+		for _, arrange in ipairs({ function() hs.fs = nil end, function() hs.fs.rmdir = nil end,
+			function() hs.fs.rmdir = function() error("refused") end end }) do
+			sealed(function(adapter, _, pull)
+				arrange()
+				local settled, reason = adapter.retire(pull.task, 0)
+				helpers.assert_eq(settled, false)
+				helpers.assert_eq(reason, "operation_files_not_removed")
+			end)
+		end
+	end)
+
+	helpers.it("requires positive absence of the directory and of each removed file", function()
+		for _, answer in ipairs({ { nil, "error" }, { { mode = "directory" }, "absent" } }) do
+			sealed(function(adapter, world, pull)
+				hs.fs.rmdir = function(path)
+					world.files[path] = nil
+					world.classify = { [path] = answer }
+					return true
+				end
+				unsettled(adapter, pull)
+				world.classify = nil
+				helpers.assert_eq(adapter.retire(pull.task, 0), true)
+			end)
+			sealed(function(adapter, world, pull)
+				world.remove = { [pull.receipt] = function()
+					world.files[pull.receipt] = nil
+					world.classify = { [pull.receipt] = answer }
+					return false, "pending", { removed = true }, function() return true end
+				end }
+				unsettled(adapter, pull)
+				unsettled(adapter, pull)
+				world.classify = nil
+				helpers.assert_eq(adapter.retire(pull.task, 0), true)
+			end)
+		end
+	end)
+end)
+
+helpers.describe("owned retained removal capabilities", function()
+	--- Makes the first unlink of `path` answer with a retained capability.
+	local function refuse_once(world, path, unlink, receipt, answers)
+		local retries = { count = 0 }
+		world.remove = { [path] = function()
+			world.remove = nil
+			if unlink then world.files[path] = nil end
+			return false, "pending", receipt, function()
+				retries.count = retries.count + 1
+				local answer = answers[retries.count] or answers[#answers]
+				if answer == "raise" then error("refused") end
+				return table.unpack(answer, 1, 3)
+			end
+		end }
+		return retries
+	end
+
+	helpers.it("resumes the capability until it closes, then proves absence", function()
+		for _, variant in ipairs({ { { removed = true }, { true } }, { { removed = false }, { true, nil, true } },
+			{ nil, { true, nil, true } } }) do
+			sealed(function(adapter, world, pull)
+				local retries = refuse_once(world, pull.receipt, true, variant[1], { "raise", { false, nil, true }, variant[2] })
+				unsettled(adapter, pull)
+				unsettled(adapter, pull)
+				unsettled(adapter, pull)
+				helpers.assert_eq(adapter.retire(pull.task, 0), true)
+				helpers.assert_eq(retries.count, 3)
+			end)
+		end
+	end)
+
+	helpers.it("removes afresh after a capability that released without unlinking", function()
+		sealed(function(adapter, world, pull)
+			local retries = refuse_once(world, pull.receipt, false, { removed = false }, { { true } })
+			unsettled(adapter, pull)
+			unsettled(adapter, pull)
+			helpers.assert_true(world.files[pull.receipt] ~= nil)
+			helpers.assert_eq(adapter.retire(pull.task, 0), true)
+			helpers.assert_eq(retries.count, 1)
+		end)
+	end)
+
+	helpers.it("records an unlink the refusal already reports", function()
+		sealed(function(adapter, world, pull)
+			world.remove = { [pull.receipt] = function()
+				world.remove, world.files[pull.receipt] = nil, nil
+				return false, "release", { removed = true }
+			end }
+			unsettled(adapter, pull)
+			helpers.assert_eq(adapter.retire(pull.task, 0), true)
+		end)
+	end)
+
+	helpers.it("ignores a capability that is not a function", function()
+		sealed(function(adapter, world, pull)
+			world.remove = { [pull.receipt] = function()
+				world.remove = nil
+				return false, "pending", nil, "not callable"
+			end }
+			unsettled(adapter, pull)
+			helpers.assert_eq(adapter.retire(pull.task, 0), true)
+		end)
+	end)
+
+	helpers.it("resumes a material lock before counting the directory entries", function()
+		sealed(function(adapter, world, pull)
+			local lock = pull.directory .. "/authority.lock"
+			local closed = false
+			world.remove = { [pull.authority] = function()
+				world.remove, world.files[pull.authority] = nil, nil
+				world.put(lock, "")
+				return false, "pending", { removed = true }, function()
+					if not closed then return false end
+					world.files[lock] = nil
+					return true
+				end
+			end }
+			unsettled(adapter, pull)
+			unsettled(adapter, pull)
+			helpers.assert_true(world.files[pull.window] ~= nil)
+			closed = true
+			helpers.assert_eq(adapter.retire(pull.task, 0), true)
+			helpers.assert_eq(world.rmdirs, { pull.directory })
+		end)
+	end)
+end)
+
+helpers.describe("cleanup worker isolation", function()
+	local function pending_pull(adapter, world)
+		local pull = dispatched(adapter, world)
+		pull.seal()
+		pull.receipt_write({ state = "pending", worker_status = 78, daemon_operation_retired = false })
+		adapter.retire(pull.task, 78)
+		return pull
+	end
+
+	local function retired_answer(world, pull, handle)
+		local input = Json.decode(handle.input)
+		world.files[input.receipt_path].bytes = Json.encode({ version = 1, nonce = input.nonce,
+			original_nonce = pull.nonce, original_worker_status = 78, operation = OPERATION,
+			authority_sha256 = digest("authority content"), window_sha256 = digest("window content"), state = "retired",
+			worker_status = 0, request_reaped = true, daemon_operation_retired = true, source_admitted = true,
+			listener_bound = true })
+	end
+
+	helpers.it("accepts no answer before dispatch and no worker of another pull", function()
+		with_pull(function(adapter, world)
+			local first, second = pending_pull(adapter, world), pending_pull(adapter, world)
+			local workers = { task(), task() }
+			local handles = {}
+			for index, pull in ipairs({ first, second }) do
+				handles[index] = adapter.prepare_cleanup(pull.task)
+				handles[index].bind_input(workers[index])
+				retired_answer(world, pull, handles[index])
+			end
+			helpers.assert_eq(adapter.finish_cleanup(second.task, workers[2], 0), false, "undispatched")
+			handles[2].mark_start_attempted()
+			helpers.assert_eq(adapter.finish_cleanup(first.task, workers[2], 0), false, "foreign worker")
+			helpers.assert_eq(world.removals, {})
+			helpers.assert_eq(adapter.finish_cleanup(second.task, workers[2], 0), true)
+		end)
+	end)
+
+	helpers.it("frees the closed worker for a successor and closes nothing on a mismatch", function()
+		with_pull(function(adapter, world)
+			local pull = pending_pull(adapter, world)
+			local handle = adapter.prepare_cleanup(pull.task)
+			local worker = task()
+			handle.bind_input(worker)
+			handle.mark_start_attempted()
+			retired_answer(world, pull, handle)
+			world.files[pull.window].bytes = "changed"
+			local retired, closed = adapter.finish_cleanup(pull.task, worker, 0)
+			helpers.assert_eq(retired, false)
+			helpers.assert_eq(closed, false)
+			world.files[pull.window].bytes = "window content"
+			helpers.assert_eq(adapter.finish_cleanup(pull.task, worker, 0), true)
+		end)
+		with_pull(function(adapter, world)
+			local pull = pending_pull(adapter, world)
+			local handle = adapter.prepare_cleanup(pull.task)
+			local worker = task()
+			handle.bind_input(worker)
+			handle.mark_start_attempted()
+			retired_answer(world, pull, handle)
+			local receipt = world.files[Json.decode(handle.input).receipt_path]
+			receipt.bytes = receipt.bytes:gsub('"state":"retired"', '"state":"pending"')
+				:gsub('"worker_status":0', '"worker_status":78')
+				:gsub('"daemon_operation_retired":true', '"daemon_operation_retired":false')
+			local retired, closed = adapter.finish_cleanup(pull.task, worker, 78)
+			helpers.assert_eq(retired, false)
+			helpers.assert_eq(closed, true)
+			helpers.assert_eq(adapter.prepare_cleanup(pull.task).bind_input(worker), true)
+		end)
+	end)
+
+	helpers.it("refuses a request whose anchor or receipt moves while it is hashed", function()
+		for _, name in ipairs({ "anchor", "receipt" }) do
+			with_pull(function(adapter, world)
+				local pull = pending_pull(adapter, world)
+				world.digest = function(bytes)
+					world.files[pull[name]].bytes = world.files[pull[name]].bytes .. " "
+					return digest(bytes)
+				end
+				local handle, ready = adapter.prepare_cleanup(pull.task)
+				helpers.assert_nil(handle, name)
+				helpers.assert_eq(ready, false)
+			end)
+		end
+		for _, name in ipairs({ "anchor", "receipt" }) do
+			with_pull(function(adapter, world)
+				local pull = pending_pull(adapter, world)
+				adapter.prepare_cleanup(pull.task)
+				world.files[pull[name]].bytes = world.files[pull[name]].bytes .. " "
+				local handle, ready = adapter.prepare_cleanup(pull.task)
+				helpers.assert_nil(handle)
+				helpers.assert_eq(ready, false)
+			end)
+		end
 	end)
 end)
 
