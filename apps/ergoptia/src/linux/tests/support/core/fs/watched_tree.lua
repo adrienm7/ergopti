@@ -194,6 +194,7 @@ function M.run(options, body)
 	if options.backend == "luv" then replaced.luv = luv_port(world) end
 	if options.backend == "posix" then replaced.posix = posix_port() end
 	for _, name in ipairs({ "luv", "posix" }) do
+		if options[name] and not replaced[name] then replaced[name] = {} end
 		for method, native in pairs(options[name] or {}) do replaced[name][method] = native or nil end
 	end
 	for name, module in pairs(options.modules or {}) do replaced[name] = module end
@@ -221,6 +222,22 @@ function M.run(options, body)
 	end
 	remove_tree(world.root)
 	if not ok then error(err, 0) end
+end
+
+--- Runs a case on a personal folder p/{a.toml,note.txt,sub/b.toml}.
+--- @param options table|nil World options, plus `prepare` (runs before the
+---   start) and `suffix` (added to the folder's path).
+--- @param body function Receives the started world.
+function M.run_personal(options, body)
+	local merged = { backend = "luv" }
+	for name, value in pairs(options or {}) do merged[name] = value end
+	M.run(merged, function(world)
+		world.mkdir("p"); world.mkdir("p/sub")
+		world.write("p/a.toml"); world.write("p/note.txt"); world.write("p/sub/b.toml")
+		if merged.prepare then merged.prepare(world) end
+		world.started = world.start({ personal_dir = world.at("p") .. (merged.suffix or "") })
+		body(world)
+	end)
 end
 
 return M

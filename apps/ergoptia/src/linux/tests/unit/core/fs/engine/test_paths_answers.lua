@@ -118,6 +118,34 @@ helpers.describe("paths: the driver's own root", function()
 		helpers.assert_eq(loaded_as("@paths.lua").driver_root(), uv.cwd())
 	end)
 
+	helpers.it("anchors a relative path to the working directory, and leaves an absolute one alone", function()
+		for _, case in ipairs({
+			{ "/a/b", "linux", "/a/b/linux" }, { "/a/b", "./linux/x", "/a/b/linux/x" }, { "/a/b", ".", "/a/b" }, { "/", ".", "/" },
+			{ "/", "./x", "/x" }, { "/a/b//", ".x", "/a/b/.x" }, { "/a/b", "/opt/x", "/opt/x" }, { "/a/b", "C:/x", "C:/x" },
+			{ "/a/b", "x/C:/y", "/a/b/x/C:/y" },
+		}) do
+			local answer = with_doubles({ luv = { cwd = function() return case[1] end } }, no_popen, function()
+				return Paths._absolute_for_test(case[2])
+			end)
+			helpers.assert_eq(answer, case[3])
+		end
+	end)
+
+	helpers.it("stays relative when the working directory cannot be asked", function()
+		helpers.assert_eq(with_doubles({ luv = false, ffi = false }, function() return nil end, function()
+			return Paths._absolute_for_test("linux")
+		end), "linux")
+	end)
+
+	helpers.it("reads a backslash as a separator on a Windows host alone", function()
+		local config = package.config
+		helpers.assert_eq({ Paths.normalize_native_separators("a\\b/c") }, { "a\\b/c" })
+		package.config = "\\" .. config:sub(2)
+		local ok, answer = pcall(function() return { Paths.normalize_native_separators("a\\b\\c") } end)
+		package.config = config
+		helpers.assert_eq({ ok, answer }, { true, { "a/b/c" } })
+	end)
+
 	helpers.it("refuses a path that is not text", function()
 		local ok, err = pcall(Paths.normalize_native_separators, 12)
 		helpers.assert_eq(ok, false)
@@ -142,6 +170,42 @@ helpers.describe("paths: the shared tree", function()
 		for _, probe in ipairs({ false, "probe" }) do
 			helpers.assert_eq(Paths.shared_root_from(root, probe), Paths.shared_root())
 			helpers.assert_nil(Paths.shared_root_from("/nonexistent/ergopti", probe))
+		end
+	end)
+
+	helpers.it("believes a real probe only once its file closed", function()
+		local Reader = require("core.fs.engine.regular_file_reader")
+		local original, closes = Reader.open_source, 0
+		for _, case in ipairs({ { function() return true end, "/d/../_shared", 1 }, { function() return nil, "EIO" end, nil, 2 },
+			{ function() return 1 end, nil, 2 }, { function() error("raised") end, nil, 2 } }) do
+			closes = 0
+			Reader.open_source = function() return { close = function() closes = closes + 1; return case[1]() end } end
+			local ok, root = pcall(Paths.shared_root_from, "/d")
+			Reader.open_source = original
+			helpers.assert_eq({ ok, root, closes }, { true, case[2], case[3] })
+		end
+	end)
+
+	helpers.it("is looked for once when found, and named in both places when it is not", function()
+		local Reader = require("core.fs.engine.regular_file_reader")
+		local original, probes, errors = Reader.open_source, 0, {}
+		Reader.open_source = function(path) probes = probes + 1; return original(path) end
+		local logger = setmetatable({ error = function(tag, format, ...) errors[#errors + 1] = { tag, format:format(...) } end },
+			{ __index = require("core.logger.engine.shim") })
+		local ok, err = pcall(with_doubles, { ["core.logger.engine.shim"] = logger }, nil, function()
+			local Fresh = helpers.fresh_module(MODULE)
+			local first = Fresh.shared_root()
+			helpers.assert_eq(first, Fresh.driver_root() .. "/../_shared")
+			helpers.assert_eq(Fresh.shared_root(), first)
+			helpers.assert_eq({ probes, #errors }, { 1, 0 })
+			local Lost = assert(loadstring(assert(helpers.read_module_source(MODULE)), "@/nonexistent/linux/core/fs/engine/paths.lua"))()
+			helpers.assert_nil(Lost.shared_root())
+		end)
+		Reader.open_source = original
+		if not ok then error(err, 0) end
+		helpers.assert_eq({ #errors, errors[1][1] }, { 1, "paths" })
+		for _, place in ipairs({ "/nonexistent/linux/../_shared", "/nonexistent/linux/_shared", "core/i18n/data/locales/en.json" }) do
+			helpers.assert_contains(errors[1][2], place)
 		end
 	end)
 
