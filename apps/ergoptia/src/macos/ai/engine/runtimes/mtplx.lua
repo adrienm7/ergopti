@@ -337,7 +337,7 @@ function M.pull(repo, on_progress, on_done, options)
 			Logger.error(LOG, "The MTPLX pull of %s failed (exit %s): %s.", repo, tostring(status),
 				tostring(job.failed_message))
 		end
-		settle(ok, ok and nil or (job.failed_message or "exit " .. tostring(status)))
+		settle(ok, not ok and (job.failed_message or "exit " .. tostring(status)) or nil)
 	end, function(line)
 		local percent, event = M.parse_progress(line)
 		if percent and percent ~= job.percent then
