@@ -5966,7 +5966,6 @@
 				t,
 				locale: INFO.locale()
 			});
-			$('la-corpus').classList.toggle('la-corpus-mine', state.corpus === MY_TYPING_ID);
 			showCorpusInfo();
 			fillBlend();
 		}
@@ -6113,6 +6112,7 @@
 		function showCorpusInfo() {
 			const corpus = corpora.find((c) => c.id === state.corpus);
 			$('la-custom').hidden = corpus.id !== CUSTOM_ID;
+			$('la-corpus').classList.toggle('la-corpus-mine', corpus.id === MY_TYPING_ID);
 			$('la-file-formats').textContent = t('layout_analysis.corpus.file_formats', {
 				formats: window.LAYOUT_ANALYSIS_FILES.FILE_EXTENSIONS.map((extension) =>
 					extension.toUpperCase()
