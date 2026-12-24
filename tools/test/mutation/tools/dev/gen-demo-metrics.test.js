@@ -47,7 +47,7 @@ const LIBRARY = `var LAYOUT_ANALYSIS_DATA = ${JSON.stringify({
 })};`;
 
 /** Runs the generator with the given options. */
-function generate(options = {}, today) {
+function generate(options = {}, today, extra) {
 	const fs = fakeFs({ [DATA]: LIBRARY, [KEYS]: JSON.stringify({ keys }) });
 	fs.statSync = (p) => ({ size: p.endsWith('typing_prefetch.json') ? 2048 : 3584 });
 	const console_ = fakeConsole();
@@ -59,7 +59,8 @@ function generate(options = {}, today) {
 				super(...(args.length ? args : [today]));
 			}
 		};
-	load(tool('dev', 'gen-demo-metrics.cjs'), {
+	const loaded = load(tool('dev', 'gen-demo-metrics.cjs'), {
+		extra,
 		console: console_,
 		process: fakeProcess(),
 		globals,
@@ -81,7 +82,7 @@ function generate(options = {}, today) {
 	const writes = fs.log.filter((entry) => entry[0] === 'write');
 	const [typing, apps] = writes.map((entry) => JSON.parse(entry[2]));
 	const digest = writes.map((w) => crypto.createHash('sha256').update(w[2]).digest('hex'));
-	return { fs, typing, apps, digest, out: console_.out, asked, writes };
+	return { fs, typing, apps, digest, out: console_.out, asked, writes, exports: loaded.exports };
 }
 
 const main = generate({ end: '2026-01-10', days: '90' });
@@ -169,15 +170,15 @@ test('the flat cache and the per-app counters keep their invariants', () => {
 
 const DIGESTS = {
 	'90 days to 2026-01-10': [
-		'8bd97ff69e949f1590e49b9ea6ca4ba3666f4befbf8bc301c65796e396ac96e0',
+		'5ea2144cac8c04443126f51b6fdad350cac583d53f3aeb81de9ec82b6994c88d',
 		'22a48e065071cc8dc6841e284aa53c3878ab284c13207fd48bc065a917dc06fc'
 	],
 	'2 days to 2026-03-01': [
-		'91def77e19dad62bc5ebdb7994f4a3b335e50484ef7ad64defbd84f1551779d4',
+		'096fafc905083ce005e72866363803e1a4ea6e33566c1ce116da54ca6c5fdf40',
 		'cca2641e2b64c6e14e2b9c067750ea1bdfd06c1bc884289249bb5e85ea744174'
 	],
 	'120 days to 2025-06-15':
-		'f1705f41b568a8f5f36df240e6d103a7a99d9774f4d2fd5b25479b487a5e1213 1c117e70319a90e7174d25fdace07f567e19ca312e512a1b0552c83efb1fc405'
+		'caa06b3d1e84797e5c31d8656f7373ae2ee16380e468f03738a66715d19433a5 1c117e70319a90e7174d25fdace07f567e19ca312e512a1b0552c83efb1fc405'
 };
 
 test('the seeded model writes the same bytes, window by window', () => {
@@ -190,4 +191,17 @@ test('the seeded model writes the same bytes, window by window', () => {
 		generate({ end: '2025-06-15', days: '120' }).digest.join(' '),
 		DIGESTS['120 days to 2025-06-15']
 	);
+});
+
+// The noise was jitter(0, 1), zero whatever was drawn: every count sat on its share
+test('a token count moves around its share of the total', () => {
+	const { exports } = generate(
+		{ end: '2026-01-10', days: '2' },
+		undefined,
+		';module.exports.build_dict = build_dict;'
+	);
+	const weights = Object.fromEntries(Array.from({ length: 50 }, (_, index) => [`t${index}`, 1]));
+	const counts = Object.values(exports.build_dict(weights, 500000, {})).map((item) => item.c);
+	assert.ok(new Set(counts).size > 1, 'every token got the same count');
+	for (const count of counts) assert.ok(Math.abs(count - 10000) <= 10, String(count));
 });
