@@ -61,6 +61,8 @@ local Layout = require("layouts.engine.layout")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
 local CapsWordRule = require("keyboard.engine.runtime.capsword_rule")
+local HomeRowKeys = require("tap_hold.engine.home_row_keys")
+local HomeRowRules = require("keyboard.engine.runtime.home_row_rules")
 
 local LOG = "karabiner"
 
@@ -106,6 +108,7 @@ M.REQUIREMENT_STATE_FEATURES = {
 	-- A tap's command is led by the word-reset marker (tap_hold_marker).
 	tap_hold_config           = { "tap_holds.enabled", "hotstrings.tap_hold_resets_word" }, -- config-key-literal-ok: a manifest feature selector
 	keyboards_apart           = { "tap_holds.enabled" }, -- config-key-literal-ok: a manifest feature selector
+	home_row                  = { "tap_holds.enabled" }, -- config-key-literal-ok: a manifest feature selector
 	tap_hold_timeout_ms       = { "tap_holds.enabled" }, -- config-key-literal-ok: a manifest feature selector
 	lone_modifier_tap_max_ms  = { "tap_holds.lone_modifier_tap_max_ms" }, -- config-key-literal-ok: a manifest feature selector
 	key_combinations_enabled  = { "category_enabled.key_combinations" }, -- config-key-literal-ok: a manifest feature selector
@@ -500,7 +503,9 @@ local function apply_managed_timing_parameters(
 						)
 					end
 					local threshold = manipulator.parameters["basic.to_if_alone_timeout_milliseconds"]
-					if manipulator.to_if_held_down and manipulator.to_delayed_action
+					if manipulator.parameters["basic.to_if_held_down_threshold_milliseconds"] ~= nil then
+						-- A rule with a hold delay of its own (the home row) set all of its timers.
+					elseif manipulator.to_if_held_down and manipulator.to_delayed_action
 						and manipulator.to_delayed_action.to_if_canceled then
 						-- A rollover key: its hold and its cancelled native tap share the threshold.
 						manipulator.parameters["basic.to_if_held_down_threshold_milliseconds"] = threshold
@@ -2705,6 +2710,11 @@ function M.build_karabiner_json(
 		tap_hold_rules[key.rule], tap_dance_rules[key.rule] = true, key.dance or nil
 	end
 	all_rules = KeyboardRules.chords_first(TapDanceBuilder.first(all_rules, tap_dance_rules, tap_hold_rules), apart_keys)
+	local home_row = state.tap_holds_enabled ~= false and HomeRowKeys.machine(state.home_row, state.lone_modifier_tap_max_ms)
+	if home_row then
+		all_rules = HomeRowRules.place(all_rules, HomeRowRules.build(home_row, "layer_active"), home_row,
+			{ layer = nav_rule, tap_holds = tap_hold_rules, dances = tap_dance_rules, apart = apart_keys, owned = tap_hold_feature_rules })
+	end
 
 	-- Only a script chord that runs an action keeps its sentinel rule: an
 	-- unassigned slot, or every slot while the chords' switch is off, leaves
