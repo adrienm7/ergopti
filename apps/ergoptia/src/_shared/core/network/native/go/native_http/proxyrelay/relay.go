@@ -148,6 +148,8 @@ func (s *Server) handle(conn net.Conn) {
 		return
 	}
 	tunnel, err := OpenTunnel(context.Background(), s.Upstream, request.Host, s.Auth, s.Timings)
+	// The upstream may have used up the first deadline; the answer needs its own.
+	conn.SetDeadline(time.Now().Add(s.Timings.Handshake))
 	if err != nil {
 		reason := ReasonOf(err)
 		status := http.StatusBadGateway
