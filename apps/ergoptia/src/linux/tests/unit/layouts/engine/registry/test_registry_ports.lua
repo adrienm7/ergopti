@@ -149,6 +149,27 @@ local function files()
 		helpers.assert_eq({ deps.write(Stage.DIR .. "a", "x") }, { true, "ENOSPC" }, "any other file is written plainly")
 	end)
 
+	helpers.it("runs every operation on the daemon's own collaborators when it is given none", function()
+		local R, stage = Stage.new()
+		stage.with(nil, function()
+			helpers.assert_eq({ R.snapshot().installed, R.snapshot().capabilities.install_system.scope }, { {}, "listed" })
+			local ABSENT = "the layout 'ergol' "
+			for name, case in pairs({
+				install = { { "../x" }, "unknown_layout", "'../x' is not a registry layout id" },
+				install_system = { { "ergol" }, "unsupported_platform", "'ergol' cannot be installed for all users here" },
+				uninstall = { { "ergol" }, "not_installed", ABSENT .. "was not installed here" },
+				select = { { "ergol" }, "not_installed", ABSENT .. "is not installed" },
+				install_local = { { {}, "text" }, "unknown_layout", "'nil' is not a layout id" },
+			}) do
+				local answers, done = Stage.answers()
+				local arguments = case[1]
+				arguments[#arguments + 1] = done
+				helpers.assert_eq(R[name](arguments[1], arguments[2], arguments[3]), false, name)
+				helpers.assert_eq({ #answers, answers[1][1], answers[1][2], answers[1][3] }, { 1, false, case[2], case[3] }, name)
+			end
+		end)
+	end)
+
 	helpers.it("lists the files of a folder, and tells an absent folder from an unreadable one", function()
 		local _, stage = Stage.new()
 		local deps = stage.deps()
@@ -181,8 +202,25 @@ local function files()
 		helpers.assert_eq({ deps.install_kind, stage.resolved }, { "package", "/driver/updater/engine/manager.lua" })
 	end)
 
+	helpers.it("ships nothing below a folder that holds nothing, and needs the paths manifest", function()
+		local R = Stage.new()
+		local asked = {}
+		helpers.assert_nil(R.bundled_dir("/root", { folder = "a/b", index_file = "index.json" }, function(path) asked[#asked + 1] = path end))
+		helpers.assert_eq(asked[1], "/root/a/b/index.json")
+		local RepoPaths = require("core.text.engine.repo_paths")
+		for _, lost in ipairs({ "ergoptia.linux", "ergopti.linux.xkb_generation", "ergopti.linux.xkb_installation" }) do
+			local ids = {}
+			for id, path in pairs(RepoPaths.ids) do if id ~= lost then ids[id] = path end end
+			package.loaded["core.text.engine.repo_paths"] = { ids = ids }
+			local loaded, problem = pcall(helpers.fresh_module, "layouts.engine.registry.registry")
+			package.loaded["core.text.engine.repo_paths"] = RepoPaths
+			helpers.assert_eq(loaded, false, lost)
+			helpers.assert_contains(tostring(problem), "the paths manifest names no Linux driver or ergopti.linux.xkb_", lost)
+		end
+	end)
+
 	helpers.it("names an unknown installation once, and asks for its kind once", function()
-		for _, installer in ipairs({ "not a module", { resolve = "absent" } }) do
+		for _, installer in ipairs({ 7, { resolve = "absent" } }) do
 			local _, stage = Stage.new()
 			helpers.assert_eq(stage.deps({ ["updater.engine.installer"] = installer }).install_kind, "unknown")
 			helpers.assert_eq(stage.deps().install_kind, "unknown")
@@ -208,7 +246,7 @@ local function settings()
 			helpers.assert_contains(tostring(problem), "test_registry_ports.lua", "the typo's own line is named")
 			return tostring(problem)
 		end
-		raised()
+		helpers.assert_eq(raised():sub(-25), " registry.failures.nobody", "a readable file is given no other cause")
 		local path = require("core.fs.engine.paths").shared("layouts/data/defaults.json")
 		for _, text in ipairs({ '{"registry": {"failures": {"nobody": "Not A Code"}}}', '{"registry": {"failures": {"nobody": 3}}}',
 			'{"registry": {}}', '{"registry": 1}' }) do
@@ -216,7 +254,7 @@ local function settings()
 			raised()
 		end
 		stage.files[path] = false
-		helpers.assert_contains(raised(), "unreadable")
+		helpers.assert_contains(raised(), "failures.nobody: _shared/layouts/data/defaults.json is unreadable")
 	end)
 
 	helpers.it("answers why the settings cannot be resolved", function()
@@ -236,6 +274,7 @@ local function settings()
 			stage.with({ ["updater.engine.manager"] = updater }, function()
 				local resolved, problem = R.settings()
 				helpers.assert_nil(resolved)
+				helpers.assert_contains(problem, "updater")
 				helpers.assert_contains(problem, "no installed_channel")
 			end)
 		end

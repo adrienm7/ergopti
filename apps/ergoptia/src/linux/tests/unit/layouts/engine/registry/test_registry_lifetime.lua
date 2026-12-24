@@ -43,8 +43,16 @@ local function shutdown()
 			local outcome = Stage.ask(function(done) return call(R, done, deps) end)
 			helpers.assert_eq({ outcome.dispatched, outcome.answers, #stage.runs }, { false, {}, 0 }, name)
 		end
-		local R, deps = machine({ session = "x11", files = { [Stage.SELECTION] = "ergol\n" } })
+		local R, deps, stage = machine({ session = "x11", files = { [Stage.SELECTION] = "ergol\n" } })
 		R.shutdown()
+		local settings = R.settings
+		R.settings = function() return nil, "unreadable" end
+		for name, call in pairs(OPERATIONS) do helpers.assert_eq(call(R, function() end, nil), false, name) end
+		R.restore_session_selection(nil, nil)
+		R.watch_session_reloads(nil)
+		R.composer_open(function() end, nil)
+		R.settings = settings
+		helpers.assert_eq(#stage.logged.error, 0, "a stopped registry has nothing to complain about")
 		local refused = function() error("a stopped registry answers nobody") end
 		helpers.assert_eq({ R.refresh(refused, deps), R.restore_session_selection(refused, deps), R.watch_session_reloads(deps),
 			R.composer_open(refused, deps) }, { false, false, false, false })
@@ -264,6 +272,7 @@ local function shown()
 		helpers.assert_eq(R.refresh(function(outcome) seen = outcome end, deps), true)
 		helpers.assert_eq({ seen.source, seen.error.code }, { "bundled", "http" })
 		helpers.assert_eq(R.snapshot(deps).error, seen.error)
+		helpers.assert_eq(R.refresh(nil, deps), true, "nobody has to wait for it")
 		deps.bundled_index = false
 		local bare = Stage.new()
 		helpers.assert_eq({ bare.snapshot(deps).source, bare.snapshot(deps).index }, { "none" })
