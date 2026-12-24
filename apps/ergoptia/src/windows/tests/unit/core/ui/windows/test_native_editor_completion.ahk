@@ -593,14 +593,12 @@ _NECP_Exports() {
 	return Exports
 }
 
-_NECP_WaitFile(State, Path, Boundary) {
-	Started := A_TickCount
-	while !FileExist(Path) && State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
-		_SR_TreePoll()
-		Sleep(10)
-	}
-	AssertTrue(FileExist(Path) != "", Boundary . ": exact receiver receipt missing: "
+; @returns {String} The receipt, read whole: its name exists before the child lets go of it.
+_NECP_AwaitReceipt(State, Path, Boundary) {
+	Receipt := TestAwaitChildReceiptUtf8(Path, () => State.Calls > 0)
+	AssertTrue(Receipt is String, Boundary . ": exact receiver receipt missing: "
 		. State.Output . State.ErrorText)
+	return Receipt
 }
 
 _NECP_Phase(Exports, Token, Minimum) {
@@ -682,8 +680,7 @@ _NECP_Run(Delayed) {
 				Root, Delayed ? "delay" : "positive", BaseName, String(ProcessExist())],
 			_NECP_Done.Bind(State), , _NECP_Adopt.Bind(State))
 		AssertTrue(Task.start(), "SETUP: start the exact owned receiver process")
-		_NECP_WaitFile(State, Root . "\ready", "SETUP")
-		Ready := StrSplit(FSReadUtf8Exact(Root . "\ready"), "|")
+		Ready := StrSplit(_NECP_AwaitReceipt(State, Root . "\ready", "SETUP"), "|")
 		AssertEqual(3, Ready.Length, "SETUP: complete receiver identity receipt")
 		AssertEqual(State.Pid, Integer(Ready[1]), "SETUP: native launch and receiver PID agree")
 		AssertTrue(State.Pid != ProcessExist(), "SETUP: the production ABI requires another process")
@@ -737,8 +734,7 @@ _NECP_Run(Delayed) {
 			AssertFalse(FileExist(Root . "\settled"), "BUSINESS: receiver has not consumed replacement before release")
 			AssertTrue(DllCall("Kernel32\SetEvent", "Ptr", Events[2], "Int"), "BUSINESS: release the exact blocked receiver")
 		}
-		_NECP_WaitFile(State, Root . "\settled", "BUSINESS")
-		AssertEqual("1|8|8", FSReadUtf8Exact(Root . "\settled"), "BUSINESS: one replacement and exact DWORD caret receipt")
+		AssertEqual("1|8|8", _NECP_AwaitReceipt(State, Root . "\settled", "BUSINESS"), "BUSINESS: one replacement and exact DWORD caret receipt")
 		AssertEqual("left " . Inserted . " tail", FSReadUtf8Exact(Root . "\text"), "BUSINESS: independent receiver text is complete")
 		Passed := true
 	} catch Any as Err {
