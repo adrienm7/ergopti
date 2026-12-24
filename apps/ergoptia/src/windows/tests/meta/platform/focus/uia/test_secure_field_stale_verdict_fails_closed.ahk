@@ -65,6 +65,16 @@ _SFSV_CachedVerdictIsGuardedByFreshness() {
 ; ================================================
 ; ================================================
 
+; Runs a case on a copy of the field cache: the verdict and the focus tracking it
+; writes there are not the driver's.
+_SFSV_OnItsOwnCache(Body) {
+	global SFD_FIELD_CACHE
+	Saved := SFD_FIELD_CACHE
+	SFD_FIELD_CACHE := Saved.Clone()
+	try Body()
+	finally SFD_FIELD_CACHE := Saved
+}
+
 ; Drives the real function. The positive control runs FIRST and deliberately
 ; asserts the opposite outcome, so the guard below cannot be satisfied by a
 ; detector that has degenerated into `return true`.
@@ -93,7 +103,7 @@ _SFSV_ExpiredVerdictFailsClosedAtRuntime() {
 Test("meta secure-field: a cached verdict is served only while it is fresh",
 	_SFSV_CachedVerdictIsGuardedByFreshness)
 Test("meta secure-field: an expired cached verdict fails closed at runtime",
-	_SFSV_ExpiredVerdictFailsClosedAtRuntime)
+	_SFSV_OnItsOwnCache.Bind(_SFSV_ExpiredVerdictFailsClosedAtRuntime))
 
 
 
@@ -127,7 +137,7 @@ _SFSV_SiblingFieldsDoNotShareFreshNegativeVerdicts() {
 }
 
 Test("secure-field: fresh negative cache is focused-element scoped (AHK-051)",
-	_SFSV_SiblingFieldsDoNotShareFreshNegativeVerdicts)
+	_SFSV_OnItsOwnCache.Bind(_SFSV_SiblingFieldsDoNotShareFreshNegativeVerdicts))
 
 
 
