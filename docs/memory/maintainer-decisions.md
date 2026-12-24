@@ -4186,11 +4186,26 @@ dev prerelease' --trailer 'Dev-Prerelease: yes'`); the maintainer did not want
 one release per commit. The publication path stays push-only (the persisted
 plan, the qualification policies and the changelog all bind to `push`), so the
 request is a trailer, not a `workflow_dispatch` input. Any other value fails
-the plan; `main` ignores the line. The request carries until a dev tag exists,
+the plan, except a version (next decision); `main` ignores the line. The request carries until a dev tag exists,
 so a red or cancelled requested run is published by the next push. Action: ask
 for a prerelease before the complete field report, which installs one
 (`collect-macos-field-report.sh --installed`); keep the opt-in pinned by
 `test-ci-release-reruns.cjs`.
+
+## A dev prerelease can name a higher version (2026-12-24)
+
+The maintainer wanted a prerelease called 2.0.0, which the "next patch" rule
+could never number. `Dev-Prerelease: 2.0.0` requests one: the tag is
+`v2.0.0-dev.1`, and later `yes` requests stay on the highest core the series
+reached (`v2.0.0-dev.2`) until a stable release reaches it (after `v2.0.0`:
+`v2.0.1-dev.1`). The version is `MAJOR.MINOR.PATCH`, strictly greater than the
+last stable tag and never lower than the newest dev core; anything else fails
+the plan until a newer commit names a valid one. `Release-As` stays `main`'s
+only. Consequence: people on the dev channel then run `2.0.0-dev.N`, so a
+stable 1.2.x hotfix published later is older to all three updaters and never
+reaches them (the `major_dev_*` vectors of `channel_vectors.json`). Action: name
+a version only when `main` will release at least it, and publish a dev
+prerelease beside any hotfix of the former series.
 
 ## The field report tests the branch; --installed adds Karabiner (2026-11-08)
 
