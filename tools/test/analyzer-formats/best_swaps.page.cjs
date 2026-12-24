@@ -46,23 +46,8 @@ const say = (key, values) => (values ? `${key} ${JSON.stringify(values)}` : key)
 const word = (name, values) => say(`layout_analysis.${name}`, values);
 const codeOf = (u) => `Key${u}`;
 
-/**
- * A mounted block over one key per character. gainOf receives a move as
- * « a>b,b>a » (a now on b's key); each scoring costs `cost` ms of the clock.
- */
-function setup({
-	chars = ['a', 'b', 'c', 'd'],
-	gainOf = () => -1,
-	cost = 0,
-	context,
-	prefix,
-	onFound = true
-} = {}) {
-	const document = page();
-	const timers = [];
-	const clock = { now: 1000, reads: 0 };
-	const log = { problems: [], analyses: [], applied: [], found: [], asked: 0 };
-	const units = chars.map((c) => ({ cells: [c, 'S'], kind: 'letter' }));
+/** The fake optimiser over one key per unit; a `refusal` set on it is thrown. */
+function fakeOptimizer({ units, gainOf, cost, clock, log }) {
 	const rows = () =>
 		Object.fromEntries(units.map((unit, u) => [codeOf(u), [...unit.cells, null, null]]));
 	const before = rows();
@@ -93,6 +78,11 @@ function setup({
 		},
 		allowed: () => true
 	};
+	return optimizer;
+}
+
+/** The fake engine, which records what it is asked to analyse. */
+function fakeEngine(log) {
 	const engine = {
 		analyse(layout, tables, analysis) {
 			log.analyses.push({ layout, tables, analysis });
@@ -101,6 +91,58 @@ function setup({
 		// A mark linear in the score, offset so that a gain is mark(g) - mark(0).
 		markIndex: (total, reference) => 40 + total * reference
 	};
+	return engine;
+}
+
+/** The parts of the mounted block a reader sees. */
+function viewOf(box) {
+	const $ = (selector) => box.querySelector(selector);
+	return {
+		run: $('.la-swaps-run'),
+		stop: $('.la-swaps-stop'),
+		bar: $('progress'),
+		status: $('.la-swaps-status'),
+		list: box.querySelectorAll('ol')[0],
+		cycles: box.querySelectorAll('ol')[1],
+		titles: box.querySelectorAll('h4')
+	};
+}
+
+/** Runs the pending timers, one or all. */
+function runner(timers) {
+	/** Runs the next timer. */
+	const tick = async () => {
+		assert.ok(timers.length > 0, 'a timer is pending');
+		await timers.shift()();
+	};
+	const flush = async () => {
+		for (let n = 0; timers.length > 0; n++) {
+			assert.ok(n < 500, 'the search ends');
+			await tick();
+		}
+	};
+	return { tick, flush };
+}
+
+/**
+ * A mounted block over one key per character. gainOf receives a move as
+ * « a>b,b>a » (a now on b's key); each scoring costs `cost` ms of the clock.
+ */
+function setup({
+	chars = ['a', 'b', 'c', 'd'],
+	gainOf = () => -1,
+	cost = 0,
+	context,
+	prefix,
+	onFound = true
+} = {}) {
+	const document = page();
+	const timers = [];
+	const clock = { now: 1000, reads: 0 };
+	const log = { problems: [], analyses: [], applied: [], found: [], asked: 0 };
+	const units = chars.map((c) => ({ cells: [c, 'S'], kind: 'letter' }));
+	const optimizer = fakeOptimizer({ units, gainOf, cost, clock, log });
+	const engine = fakeEngine(log);
 	const window = {
 		LAYOUT_ANALYSIS_INFO: { t: say, format: (value, digits) => value.toFixed(digits) },
 		LAYOUT_OPTIMIZER: optimizer,
@@ -134,26 +176,8 @@ function setup({
 	if (onFound) options.onFound = (found) => log.found.push(found);
 	const block = swaps.mount(box, options);
 	const $ = (selector) => box.querySelector(selector);
-	const view = {
-		run: $('.la-swaps-run'),
-		stop: $('.la-swaps-stop'),
-		bar: $('progress'),
-		status: $('.la-swaps-status'),
-		list: box.querySelectorAll('ol')[0],
-		cycles: box.querySelectorAll('ol')[1],
-		titles: box.querySelectorAll('h4')
-	};
-	/** Runs the next timer. */
-	const tick = async () => {
-		assert.ok(timers.length > 0, 'a timer is pending');
-		await timers.shift()();
-	};
-	const flush = async () => {
-		for (let n = 0; timers.length > 0; n++) {
-			assert.ok(n < 500, 'the search ends');
-			await tick();
-		}
-	};
+	const view = viewOf(box);
+	const { tick, flush } = runner(timers);
 	return { document, box, block, view, log, timers, tick, flush, optimizer, window, given, $ };
 }
 
