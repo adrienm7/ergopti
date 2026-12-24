@@ -89,12 +89,13 @@ helpers.describe("preview surface: when it may be used", function()
 	helpers.it("settles a debt on an exact acknowledgement only", function()
 		for name, answer in pairs({ ["false"] = function() return false end, ["one"] = function() return 1 end,
 			raised = function() error(true, 0) end }) do
-			local hidden = 0
+			local hidden, busy = 0, nil
 			Fixture.run({ init = { on_hidden = function() hidden = hidden + 1 end } }, function(preview, state)
 				owe(preview, state)
 				state.hide = answer
-				state.hooks.hide = function() helpers.assert_eq(state.guard.cleanup_busy, true, name) end
+				state.hooks.hide = function() busy = state.guard.cleanup_busy end
 				helpers.assert_eq(preview.retry_render_cleanup(), false, name)
+				helpers.assert_eq(busy, true, name .. ": the surface is busy inside the native call")
 				helpers.assert_eq({ hidden, state.guard.cleanup_busy, state.guard.debt ~= nil }, { 0, false, true }, name)
 				state.hide = function() return true end
 				helpers.assert_eq(preview.retry_render_cleanup(), true, name)
@@ -339,11 +340,12 @@ helpers.describe("preview surface: how a preview leaves", function()
 	end)
 
 	helpers.it("reports the expiry of a preview hidden late, for the same preview and observer only", function()
+		local others = 0
 		for name, case in pairs({
 			same = { 1, function() end },
 			["a newer preview"] = { 0, function(preview, state) show(preview, state, "newer") end },
 			["another observer"] = { 0, function(preview, state)
-				preview.init({ style = Fixture.STYLE, config = state.config, on_expire = function() error("not mine", 0) end })
+				preview.init({ style = Fixture.STYLE, config = state.config, on_expire = function() others = others + 1 end })
 			end },
 		}) do
 			local expired, hidden = 0, nil
@@ -356,7 +358,7 @@ helpers.describe("preview surface: how a preview leaves", function()
 					helpers.assert_eq(expired, 0, name .. ": it is still on screen")
 					state.hide = function() return true end
 					helpers.assert_eq(preview.retry_render_cleanup(), true, name)
-					helpers.assert_eq(expired, case[1], name)
+					helpers.assert_eq({ expired, others }, { case[1], 0 }, name)
 				end)
 		end
 	end)
@@ -382,7 +384,8 @@ helpers.describe("preview surface: how a preview leaves", function()
 				show(preview, state, "one")
 				state.hooks.hide = function() state.guard.debt = debt or nil end
 				state.timers[1].fn()
-				helpers.assert_eq(state.guard.debt, debt or nil, name)
+				helpers.assert_true(rawequal(state.guard.debt, debt or nil), name)
+				helpers.assert_nil((debt or {}).expiry, name)
 				helpers.assert_eq(state.hides, 1)
 			end)
 		end

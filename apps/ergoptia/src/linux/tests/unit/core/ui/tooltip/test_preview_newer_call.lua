@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.core.ui.preview_fixture")
 
-local show, owe = Fixture.show, Fixture.owe
+local candidate, show, owe = Fixture.candidate, Fixture.show, Fixture.owe
 
 helpers.describe("preview surface: the newer call wins", function()
 	--- The calls that settle a debt first, each with what it must not do after.
@@ -72,6 +72,7 @@ helpers.describe("preview surface: the newer call wins", function()
 			helpers.assert_eq(preview.init(), nil)
 			helpers.assert_eq(Fixture.logged(state, "error"), 1, "a preview without a style is reported")
 			helpers.assert_eq(show(preview, state, "one"), false)
+			helpers.assert_nil(preview.build_rows({ candidate("one") }, { kind = "star" })[1].accent)
 			preview.init({ style = Fixture.STYLE, config = state.config })
 			helpers.assert_eq(Fixture.logged(state, "error"), 1)
 			state.available = false

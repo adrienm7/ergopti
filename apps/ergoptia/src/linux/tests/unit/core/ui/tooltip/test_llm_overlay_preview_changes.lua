@@ -99,6 +99,19 @@ helpers.describe("AI overlay: a preview that is not ready", function()
 		end)
 	end)
 
+	helpers.it("leaves the window alone in the call that revokes the offer", function()
+		for _, call in ipairs({ "redraw", "hide" }) do
+			local ready = true
+			with_shared({ ready = function() return ready end, prepare = function() return true end,
+				showing = function() return false end }, function(overlay, scene)
+				overlay.show(offer("a"))
+				ready = false
+				helpers.assert_eq(overlay[call](), false, call)
+				helpers.assert_eq({ #scene.draws, scene.hides }, { 1, 0 }, call)
+			end)
+		end
+	end)
+
 	helpers.it("forgets the selection with the offer", function()
 		local ready = true
 		with_shared({ ready = function() return ready end, prepare = function() return true end }, function(overlay)
@@ -194,7 +207,9 @@ helpers.describe("AI overlay: a preview whose revision moves", function()
 				helpers.assert_eq(overlay.init(scene.options), true, name .. ": no draw is left pending")
 				helpers.assert_eq(overlay.show(offer("c")), true, name)
 				state.broken = true
+				local anchors = scene.anchors
 				helpers.assert_eq(overlay.redraw(), false, name .. ": unreadable from the start")
+				helpers.assert_eq(scene.anchors, anchors, name .. ": no place is looked for")
 				helpers.assert_eq({ #scene.draws, scene.hides, overlay.active_index() }, { 2, 0, 1 }, name)
 				helpers.assert_eq(overlay.init(scene.options), true, name)
 			end)
@@ -270,6 +285,20 @@ helpers.describe("AI overlay: hiding asks who holds the window", function()
 				helpers.assert_eq(scene.hides, case.hides, case.name)
 			end)
 		end
+	end)
+
+	helpers.it("refuses, without raising, when the preview goes while its rows are read", function()
+		local leaving, overlay_ref, scene_ref = false, nil, nil
+		with_shared({ showing = function() return true end, redraw = function() return true end, rows = function()
+			if leaving then overlay_ref.init({ style = {}, renderer = scene_ref.renderer }) end
+			return { { text = "one" } }
+		end }, function(overlay, scene)
+			overlay_ref, scene_ref = overlay, scene
+			overlay.show(offer("a"))
+			leaving = true
+			helpers.assert_eq(overlay.hide(), false)
+			helpers.assert_eq({ overlay.is_showing(), scene.hides }, { false, 0 })
+		end)
 	end)
 
 	helpers.it("destroys nothing once the preview changes its answer after the hide", function()

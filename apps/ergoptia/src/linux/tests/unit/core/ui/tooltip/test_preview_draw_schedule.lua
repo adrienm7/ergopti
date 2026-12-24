@@ -195,7 +195,7 @@ helpers.describe("preview expiry", function()
 	end)
 
 	helpers.it("needs no observer, and warns about one that raises", function()
-		for _, case in ipairs({ { nil, 0 }, { "not a function", 0 }, { function() error("observer", 0) end, 1 } }) do
+		for _, case in ipairs({ { nil, 0 }, { "not a function", 0 }, { function() end, 0 }, { function() error("observer", 0) end, 1 } }) do
 			Fixture.run({ init = { on_expire = case[1] } }, function(preview, state)
 				state.delay = 1
 				preview.show({ candidate("one") }, "star")
