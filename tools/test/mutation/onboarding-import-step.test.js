@@ -99,6 +99,7 @@ test('detected tools are named once, in the catalogue order', () => {
 	assert.deepEqual(page.names('import-detected-list'), items('Alpha', 'Beta'));
 	assert.deepEqual(page.names('import-supported-list'), items('Alpha', 'Beta', 'Five'));
 	assert.equal(page.hidden('import-detected'), false);
+	assert.equal(page.el('import-detected-list').own, '');
 });
 
 test('a host that could not look only loses the detected list', () => {

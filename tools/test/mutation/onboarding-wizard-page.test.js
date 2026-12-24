@@ -637,3 +637,51 @@ test('a page left alone or answered No is never blocked', () => {
 	proposed.next();
 	assert.equal(proposed.el('step-bar').attrs['aria-valuenow'], '3');
 });
+
+test("only a locked key is greyed, and it is named as set only when it is the user's", () => {
+	const groups = [
+		{ items: [item('plain'), item('key', { value: 'rec', customised_value: 'mine' })] }
+	];
+	const current = { plain: true, key: 'rec' };
+	const strings = { 'onboarding.checklist.customised': '{1} (yours)' };
+	const page = on(makePage('x', { groups }), { data: { current, strings } });
+	const rows = page.el('page-checklist-body').kids[0].kids;
+	assert.deepEqual(
+		rows.map((row) => [row.textContent, row.kids[0].checked, row.kids[0].disabled]),
+		[
+			['plain', true, false],
+			['key', true, true]
+		]
+	);
+});
+
+test('No counts nothing ticked, whatever is configured', () => {
+	const groups = [{ items: [item('a')] }];
+	const strings = { 'onboarding.checklist.summary': '{1}/{2}' };
+	const definition = makePage('x', { master: { path: 'm', default: false }, groups });
+	const page = on(definition, { data: { strings, current: { a: true } } });
+	assert.equal(page.text('page-checklist-summary'), '0/1');
+	answer(page, true);
+	assert.equal(page.text('page-checklist-summary'), '1/1');
+});
+
+test('a page with nothing to import writes no summary', () => {
+	const page = on(makePage('x'));
+	assert.equal(page.text('page-checklist-summary'), '');
+	assert.equal(page.hidden('page-checklist-inactive'), true);
+});
+
+test('redrawn containers hold their rows and no stray text', () => {
+	const definition = makePage('x', {
+		master: { path: 'm', default: true },
+		controls: [control('lay', 'choice')],
+		magic_key: magic(),
+		groups: [{ items: [item('a')] }]
+	});
+	const page = on(definition);
+	const ids = ['step-bar', 'page-controls', 'page-magic-options', 'page-checklist-body'];
+	for (const id of ids) assert.equal(page.el(id).own, '', id);
+	page.back();
+	page.back();
+	assert.equal(page.el('lang-list').own, '');
+});
