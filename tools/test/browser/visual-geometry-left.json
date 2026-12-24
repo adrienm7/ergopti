@@ -8,7 +8,8 @@
 	"lists": {
 		"app": {
 			"metrics_apps": [
-				"text-clipped | dt > button.tooltip > small.tooltiptext",
+				"figure-source | small#kpi-tx-recovery-app-detail",
+				"figure-source | ul#app_modal_assist > li",
 				"two-looks | button#app_modal_close",
 				"two-looks | button#btn-compare-prev",
 				"two-looks | figure.page-card > figcaption > p.mode-group > button.filter-btn",
@@ -17,6 +18,10 @@
 			],
 			"metrics_typing": [
 				"figure-line | p#rep_val > span",
+				"figure-source | div#hour_weekday_heatmap_container > figure.page-card > figcaption > p",
+				"figure-source | dl#lexical_details > div.split-col > dt.split-label",
+				"figure-source | main.page-main > header.answer.subject-blue > p.answer-figure > small",
+				"figure-source | p#wpm_words_sub > span.stat-unit",
 				"two-looks | button#app_filter_btn",
 				"two-looks | div#app_modal > section.modal-content > button.tab-btn",
 				"two-looks | section#view_errors > section.chart-row-block > header.chart-row-block-header > button.tab-btn",
@@ -25,7 +30,7 @@
 			]
 		},
 		"site-fr": {
-			"/": ["two-looks | main#content > div.hero.wrap > div.actions > a.button"],
+			"/accessibilite": ["former-name | html"],
 			"/compare": [
 				"cut-word | table.matrix > thead > tr > th",
 				"narrow-column | table.matrix > tbody > tr > th",
@@ -35,20 +40,27 @@
 			"/compare/apps": ["narrow-column | table.matrix > tbody > tr > td"],
 			"/developers": ["orphan-card | section.band.alt > div.wrap > ul.bento > li.card"],
 			"/ergopti/benchmarks": [
+				"former-name | html",
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg"
 			],
 			"/ergopti/informations": [
 				"empty-room | div#main-content > main > section > p.encadre",
+				"former-name | html",
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg"
 			],
 			"/ergopti/installation": [
+				"former-name | div#main-content > main > p > code",
+				"former-name | div#main-content > main > pre > code",
+				"former-name | div#main-content > main > ul > li",
+				"former-name | html",
 				"shared-edge | div#main-content > main > code",
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg"
 			],
 			"/ergopti/presentation": [
+				"former-name | html",
 				"narrow-column | section.bloc-introduction > section > ul.cards.space-before-tiny > li.card",
 				"shared-edge | div#keyboard_controle > div > div.keyviz-root > div.keyviz-board",
 				"shared-edge | div#keyboard_frequences > div > div.keyviz-root > div.keyviz-board",
@@ -71,6 +83,7 @@
 				"table-column | table.matrix > tbody > tr > td"
 			],
 			"/{app.route}/fonctionnalites": [
+				"former-name | html",
 				"narrow-column | div#ep-dash-panel > div.frame-shell.ep-window.os-linux > div.chrome > span.chrome-title",
 				"narrow-column | div#ep-dash-panel > div.frame-shell.ep-window.os-linux.reveal > div.chrome > span.chrome-title",
 				"narrow-column | section.widget-live.ep-card.reveal > div.live > figure.live-widget > figcaption.live-hint",
@@ -81,12 +94,14 @@
 				"two-looks | h3#layer-navigation-maintenir-lalt"
 			],
 			"/{app.route}/installation": [
+				"former-name | html",
 				"narrow-column | div.ep-wrap > ol.steps-grid > li.ep-card.step-card.reveal > p",
 				"narrow-column | tbody > tr > td > small.behavior-note",
 				"two-looks | h3#vous-utilisez-linux-on-vous-cherche"
 			],
 			"/{app.route}/presentation": [
 				"empty-room | details#ep-film-transcript",
+				"former-name | html",
 				"narrow-column | div.ep-wrap > div.bigram-grid > article.ep-card.bigram-card.reveal > p.bigram-lead",
 				"narrow-column | div.ep-wrap > div.super-grid > article.ep-card.super-card.reveal > p",
 				"orphan-card | section#ep-ergopti > div.ep-wrap > div.bigram-grid > article.ep-card.bigram-card.reveal",
@@ -94,11 +109,6 @@
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg"
 			],
 			"/{app.route}/settings": ["table-column | table.matrix > tbody > tr > td"],
-			"/{app.route}/text-expansion/french-autocorrection": [
-				"empty-room | main#content > details.wrap.part",
-				"shared-edge | main#content > details.wrap.part > summary > small"
-			],
-			"/fr": ["two-looks | main#content > div.hero.wrap > div.actions > a.button"],
 			"/fr/compare": [
 				"cut-word | table.matrix > thead > tr > th",
 				"narrow-column | table.matrix > thead > tr > th",
@@ -111,15 +121,16 @@
 				"table-column | table.matrix > tbody > tr > td"
 			],
 			"/fr/{app.route}/settings": ["table-column | table.matrix > tbody > tr > td"],
-			"/fr/{app.route}/text-expansion/french-autocorrection": [
-				"empty-room | main#content > details.wrap.part",
-				"shared-edge | main#content > details.wrap.part > summary > small"
-			],
 			"/fr/learn/what-are-home-row-mods": [
 				"cut-word | summary#contents",
 				"narrow-column | article.reading.wrap > div.prose > ul > li",
 				"narrow-column | details > ol > li > a"
 			],
+			"/lab": ["former-name | html"],
+			"/lab/comparer": ["former-name | html"],
+			"/lab/ergotype": ["former-name | html"],
+			"/lab/essayer": ["former-name | html"],
+			"/lab/optimiser": ["former-name | html"],
 			"/learn/blog/rolls-or-alternation": [
 				"cut-word | summary#contents",
 				"narrow-column | details > ol > li > a",
@@ -141,6 +152,10 @@
 				"empty-room | section#view_trigrams > section.page-card",
 				"figure-line | ol#la-ngrams-list-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
 				"figure-line | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
+				"figure-source | p#la-ideal-sum",
+				"figure-source | table#la-movement > thead > tr > th",
+				"figure-source | table#la-rhythm > thead > tr > th",
+				"figure-source | table#la-trace-events > thead > tr > th",
 				"lone-group | figure#la-heatmap",
 				"narrow-column | h2#answer_title",
 				"narrow-column | section#la-results > header.answer.subject-blue > p.answer-note",
@@ -157,14 +172,7 @@
 				"empty-room | details#la-live-panel > div.la-panel-body > div.la-panel-column > section.la-panel-swaps.la-swaps",
 				"figure-line | ol#la-panel-ngrams-lsb-list > li > button.la-ngram > data.la-ngram-share",
 				"figure-line | ol#la-panel-ngrams-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
-				"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share",
-				"narrow-column | div.la-panel-column > table.la-panel-metrics.la-panel-analysers > tr > td",
-				"shared-edge | details#la-live-panel > div.la-panel-body > div.la-panel-column > table.la-panel-metrics",
-				"shared-edge | div.la-panel-body > div.la-panel-column > section.la-panel-fingering > p.la-fingering-row.la-fingering-key-line",
-				"two-looks | h2#le-layers-label",
-				"two-looks | h3#la-swaps-title",
-				"two-looks | h3#le-magnifier-title",
-				"uneven-padding | div#le-try"
+				"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share"
 			],
 			"layout_optimizer": [
 				"empty-room | section#lo-swaps",
@@ -173,7 +181,10 @@
 				"two-looks | button#lo-settings-edit",
 				"two-looks | button#lo-swaps-run"
 			],
-			"metrics_typing": ["two-looks | button#app_filter_btn"],
+			"metrics_typing": [
+				"figure-source | main.page-main > header.answer.subject-blue > p.answer-figure > small",
+				"two-looks | button#app_filter_btn"
+			],
 			"site header": [
 				"shared-edge | div#page > header > label.menu-icon",
 				"shared-edge | nav#site-menu"
@@ -188,6 +199,10 @@
 				"empty-room | section#view_trace > section.page-card",
 				"empty-room | section#view_trigrams > section.page-card",
 				"figure-line | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
+				"figure-source | p#la-ideal-sum",
+				"figure-source | table#la-movement > thead > tr > th",
+				"figure-source | table#la-rhythm > thead > tr > th",
+				"figure-source | table#la-trace-events > thead > tr > th",
 				"lone-group | figure#la-heatmap",
 				"narrow-column | h2#answer_title",
 				"narrow-column | section#la-results > header.answer.subject-blue > p.answer-note",
@@ -207,13 +222,7 @@
 			],
 			"layout_editor": [
 				"empty-room | details#la-live-panel > div.la-panel-body > div.la-panel-column > section.la-panel-swaps.la-swaps",
-				"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share",
-				"shared-edge | details#la-live-panel > div.la-panel-body > div.la-panel-column > table.la-panel-metrics",
-				"shared-edge | div.la-panel-body > div.la-panel-column > section.la-panel-fingering > p.la-fingering-row.la-fingering-key-line",
-				"two-looks | h2#le-layers-label",
-				"two-looks | h3#la-swaps-title",
-				"two-looks | h3#le-magnifier-title",
-				"uneven-padding | div#le-try"
+				"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share"
 			],
 			"layout_optimizer": [
 				"empty-room | section#lo-swaps",
@@ -233,6 +242,10 @@
 				"empty-room | section#view_trigrams > section.page-card",
 				"figure-line | ol#la-ngrams-list-lsb-list > li > button.la-ngram > data.la-ngram-share",
 				"figure-line | ol#la-ngrams-list-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
+				"figure-source | p#la-ideal-sum",
+				"figure-source | table#la-movement > thead > tr > th",
+				"figure-source | table#la-rhythm > thead > tr > th",
+				"figure-source | table#la-trace-events > thead > tr > th",
 				"lone-group | figure#la-heatmap",
 				"narrow-column | h2#answer_title",
 				"narrow-column | section#la-results > header.answer.subject-blue > p.answer-note",
@@ -249,13 +262,7 @@
 				"figure-line | ol#la-panel-ngrams-lsb-list > li > button.la-ngram > data.la-ngram-share",
 				"figure-line | ol#la-panel-ngrams-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
 				"figure-line | ol#la-panel-ngrams-scissors-list > li > button.la-ngram > data.la-ngram-share",
-				"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share",
-				"shared-edge | details#la-live-panel > div.la-panel-body > div.la-panel-column > table.la-panel-metrics",
-				"shared-edge | div.la-panel-body > div.la-panel-column > section.la-panel-fingering > p.la-fingering-row.la-fingering-key-line",
-				"two-looks | h2#le-layers-label",
-				"two-looks | h3#la-swaps-title",
-				"two-looks | h3#le-magnifier-title",
-				"uneven-padding | div#le-try"
+				"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share"
 			],
 			"layout_optimizer": [
 				"empty-room | section#lo-swaps",
