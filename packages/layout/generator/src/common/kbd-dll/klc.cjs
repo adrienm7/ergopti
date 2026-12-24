@@ -122,19 +122,19 @@ function cellOf(token, line) {
  */
 function fromKlc(bytes, options = {}) {
 	const lines = decode(bytes).split(/\r?\n/);
+	// The KBD and LOCALEID lines name the DLL and its language: without them
+	// the model's check refuses null.
 	const model = {
 		format: Model.FORMAT,
 		version: Model.VERSION,
-		dll_name: '',
+		dll_name: null,
 		layout_text: '',
 		locale_name: '',
-		lcid: '',
+		lcid: null,
 		version_string: '1.0',
 		copyright: '',
 		company: '',
-		flags: [],
 		columns: [],
-		scancodes: [],
 		keys: [],
 		dead_keys: [],
 		key_names: [],
@@ -164,7 +164,7 @@ function fromKlc(bytes, options = {}) {
 			else if (head === 'COMPANY') model.company = parts[1] || '';
 			else if (head === 'LOCALENAME') model.locale_name = parts[1] || '';
 			else if (head === 'LOCALEID') {
-				if (!/^0000[0-9a-fA-F]{4}$/.test(parts[1] || ''))
+				if (!/^0000[0-9a-fA-F]{4}$/.test(parts[1]))
 					throw new KlcError('LOCALEID is not 0000xxxx', number);
 				model.lcid = parts[1].slice(4).toLowerCase();
 			} else if (head === 'VERSION') model.version_string = parts[1] || '1.0';
@@ -225,7 +225,6 @@ function fromKlc(bytes, options = {}) {
 				return;
 			}
 			case 'DEADKEY': {
-				if (!dead) throw new KlcError('rule outside a DEADKEY', number);
 				const chained = parts[1] && parts[1].endsWith('@');
 				const rule = {
 					base: hexUnit(head, number),
