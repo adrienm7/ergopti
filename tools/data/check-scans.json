@@ -8458,6 +8458,10 @@
 				"{tools}/diagnostics/native_global_switcher/*.py"
 			]
 		},
+		"js-compact-bundle-sources": {
+			"source": "b5c58550d1ac3dca",
+			"scans": ["{ergoptia.shared}/core/*.toml", "{ergoptia}/*.css", "{lab.ui}/*.js"]
+		},
 		"js-compact-lua-payload": {
 			"source": "9c6cd31f5e4b3441",
 			"scans": [

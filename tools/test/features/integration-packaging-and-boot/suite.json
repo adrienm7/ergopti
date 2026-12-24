@@ -384,6 +384,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-windows-update-proof.cjs"],
 			"repro": "npm run test:windows-update-proof"
+		},
+		{
+			"id": "js-compact-bundle-sources",
+			"ordinal": 978,
+			"name": "bundled scripts, styles and data without comments keep their code and lines",
+			"cmd": "node",
+			"args": ["tools/test/test-compact-bundle-sources.cjs"],
+			"repro": "npm run test:compact-bundle-sources"
 		}
 	]
 }
