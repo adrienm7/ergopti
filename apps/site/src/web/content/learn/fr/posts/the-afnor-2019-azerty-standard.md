@@ -110,8 +110,7 @@ demande un effort d’adaptation plus important.
 Voilà un compromis honnête, inscrit dans une norme nationale. C’est aussi une
 affirmation de la norme, et non une conclusion médicale de notre part. En cas de douleur
 pendant la frappe, il faut consulter un professionnel de santé ; l’état des
-connaissances est présenté dans [Ergonomie du clavier et RSI : que disent les études
-?](article:typing-ergonomics-and-rsi).
+connaissances est présenté dans [Mal au poignet et TMS au clavier](article:typing-ergonomics-and-rsi).
 
 ## Ce qui change au clavier
 

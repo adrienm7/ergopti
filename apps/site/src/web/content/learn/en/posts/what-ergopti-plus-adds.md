@@ -71,9 +71,8 @@ Two keys make this possible:
 - The **comma** key also helps reduce SFBs.
 
 The ★ key sits under the left index, in a spot chosen with Ergopti+ in mind;
-[Ergopti's known compromises in key placement](post:ergopti-known-compromises-in-key-placement)
-explains why. The SFBs that Ergopti+ removes are listed in
-[Ergopti's known compromises](post:ergopti-known-compromises-in-key-placement).
+[Ergopti's known compromises](post:ergopti-known-compromises-in-key-placement)
+explains why, and lists the SFBs that Ergopti+ removes.
 
 ## Ideas borrowed from other layouts
 
