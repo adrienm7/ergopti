@@ -9,7 +9,7 @@
 --- replaced; the default one succeeds.
 --- ==============================================================================
 
-local helpers = require("tests.helpers")
+local Logged = require("tests.support.layouts.engine.logged_module")
 
 local M = {}
 
@@ -72,15 +72,9 @@ end
 --- @return table trace Every effect in order, then "done <ok> <value> <detail>" per answer.
 --- @return table Managed The module that ran.
 --- @return table deps
---- @return table logged How many lines each level got: { error, success }.
+--- @return table logged The lines of each level (logged_module.lua).
 function M.install(overrides)
-	local logged = { error = 0, success = 0 }
-	local logger, previous = helpers.make_logger_stub(), package.loaded["core.logger.engine.shim"]
-	for level in pairs(logged) do logger[level] = function() logged[level] = logged[level] + 1 end end
-	package.loaded["core.logger.engine.shim"] = logger
-	local loaded, Managed = pcall(helpers.fresh_module, "layouts.engine.managed_python")
-	package.loaded["core.logger.engine.shim"] = previous
-	assert(loaded, Managed)
+	local Managed, logged = Logged.load("layouts.engine.managed_python")
 	local trace = {}
 	local deps = M.deps(trace, overrides)
 	Managed.ensure(deps, M.recorder(trace))

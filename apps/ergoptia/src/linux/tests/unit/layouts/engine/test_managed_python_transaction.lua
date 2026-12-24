@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Logged = require("tests.support.layouts.engine.logged_module")
 local Trace = require("tests.support.layouts.engine.managed_python_trace")
 
 local ARCHIVE = Trace.STAGE .. "/archive.tar.gz"
@@ -61,7 +62,7 @@ end
 local function publication()
 	helpers.it("publishes after every check, in order, then answers once", function()
 		local trace, _, _, logged = Trace.install()
-		helpers.assert_eq(logged, { error = 0, success = 1 }, "nothing went wrong")
+		helpers.assert_eq(Logged.counts(logged, "start", "success", "error"), { 1, 1, 0 }, "one download, started and ended")
 		helpers.assert_eq(trace, { "confirm 100", "stage " .. Trace.ROOT, DOWNLOAD, "size " .. ARCHIVE,
 			"sha256 " .. ARCHIVE, "unpack " .. ARCHIVE .. " " .. Trace.STAGE, "delete " .. ARCHIVE,
 			"rename " .. Trace.STAGE .. " " .. Trace.ROOT, "list " .. Trace.PARENT, DONE })
@@ -106,7 +107,7 @@ local function publication()
 		}) do
 			local trace, _, _, logged = Trace.install(case[1])
 			helpers.assert_eq(Trace.from(trace, REMOVE), { REMOVE, "done false " .. case[2] }, name)
-			helpers.assert_eq(logged, { error = 1, success = 0 }, name)
+			helpers.assert_eq(Logged.counts(logged, "error", "success"), { 1, 0 }, name)
 		end
 	end)
 end
@@ -172,13 +173,16 @@ local function superseded()
 			pending[2].done(removed)
 			helpers.assert_eq(#pending, 2)
 			helpers.assert_eq(Trace.from(trace, "done"), { DONE }, "a folder that stays does not refuse the install")
-			helpers.assert_eq(logged, removed and { error = 0, success = 3 } or { error = 2, success = 1 })
+			helpers.assert_eq(Logged.counts(logged, "start", "success", "error"), removed and { 3, 3, 0 } or { 3, 1, 2 })
 		end
 	end)
 
 	helpers.it("installs even when the earlier builds cannot be listed", function()
-		for name, list in pairs({ raised = raises, refused = function() return nil, "EACCES" end }) do
-			local trace = Trace.install({ list = list })
+		for cause, list in pairs({ ["refused by the fixture"] = raises, EACCES = function() return nil, "EACCES" end }) do
+			local name = cause
+			local trace, _, _, logged = Trace.install({ list = list })
+			helpers.assert_eq(#logged.error, 1, name)
+			helpers.assert_contains(logged.error[1], cause)
 			helpers.assert_eq(trace[#trace], DONE, name)
 			helpers.assert_eq(#Trace.from(trace, "remove"), 0, name)
 		end
