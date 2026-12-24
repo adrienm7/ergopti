@@ -1200,7 +1200,7 @@
 		},
 		{
 			"id": "site-compared-pairs",
-			"ordinal": 996,
+			"ordinal": 997,
 			"name": "the site's layout comparisons type no figure by hand, claim nothing the data contradicts and never share a sentence",
 			"cmd": "node",
 			"args": ["tools/test/test-site-compared-pairs.cjs"],
@@ -1208,7 +1208,7 @@
 		},
 		{
 			"id": "visual-geometry",
-			"ordinal": 997,
+			"ordinal": 998,
 			"name": "every rule of the visual geometry gate has its planted page and its list only names walked screens",
 			"cmd": "node",
 			"args": ["tools/test/test-visual-geometry.cjs"],
@@ -1216,7 +1216,7 @@
 		},
 		{
 			"id": "layout-letters-type-alone",
-			"ordinal": 998,
+			"ordinal": 999,
 			"name": "in every published layout of the three systems, a letter types itself at once and is never a dead key",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-letters-type-alone.cjs"],
@@ -1224,7 +1224,7 @@
 		},
 		{
 			"id": "ui-pages-behaviour",
-			"ordinal": 1002,
+			"ordinal": 1003,
 			"name": "the shared pages, page scripts and page strings behave as their tests state",
 			"cmd": "node",
 			"args": ["tools/test/test-ui-pages-behaviour.cjs"],
@@ -1232,7 +1232,7 @@
 		},
 		{
 			"id": "layouts-format-behaviour",
-			"ordinal": 1003,
+			"ordinal": 1004,
 			"name": "the layouts web emulation and the layout source loader keep the behaviour their unit tests state",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -1244,7 +1244,7 @@
 		},
 		{
 			"id": "corpus-package",
-			"ordinal": 1004,
+			"ordinal": 1005,
 			"name": "@ergopti/corpus names the languages, folders and files its catalog holds, lists every licensed code text and refuses an unknown language",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/analysis/corpus/tests/common/unit/*.test.js"],
@@ -1252,7 +1252,7 @@
 		},
 		{
 			"id": "optimizer-package",
-			"ordinal": 1005,
+			"ordinal": 1006,
 			"name": "@ergopti/optimizer: the real Optimiser page, its runner, worker and answers act as a reader sees them, and the search keeps its rules from one trial to the next",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/analysis/optimizer/tests/*/unit/*.test.js"],
@@ -1260,7 +1260,7 @@
 		},
 		{
 			"id": "analyzer-comparer-behaviour",
-			"ordinal": 1006,
+			"ordinal": 1007,
 			"name": "the Comparer's real page shows, saves and hands over what its reader asks",
 			"cmd": "node",
 			"args": ["tools/test/test-analyzer-comparer-behaviour.cjs"],
@@ -1268,7 +1268,7 @@
 		},
 		{
 			"id": "analyzer-package",
-			"ordinal": 1007,
+			"ordinal": 1008,
 			"name": "@ergopti/analyzer measures, plans and scores small layouts as its documentation defines, metric by metric and analyser by analyser",
 			"cmd": "node",
 			"args": ["--test", "packages/analysis/analyzer/tests/common/unit/*/*.test.cjs"],
@@ -1276,7 +1276,7 @@
 		},
 		{
 			"id": "ergotype-behaviour",
-			"ordinal": 1008,
+			"ordinal": 1009,
 			"name": "the typing trainer and the diagnostics, versions and first-run pages keep every behaviour their tests state",
 			"cmd": "node",
 			"args": ["tools/test/test-ergotype-behaviour.cjs"],
@@ -1284,7 +1284,7 @@
 		},
 		{
 			"id": "editor-package",
-			"ordinal": 1009,
+			"ordinal": 1010,
 			"name": "the layout editor package sources behave as their formats and docs say",
 			"cmd": "node",
 			"args": ["tools/test/test-editor-package.cjs"],

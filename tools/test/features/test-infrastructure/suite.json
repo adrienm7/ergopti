@@ -888,6 +888,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-analyzer-formats-behaviour.cjs"],
 			"repro": "npm run test:analyzer-formats-behaviour"
+		},
+		{
+			"id": "js-driver-mutation",
+			"ordinal": 993,
+			"name": "the driver mutation tool lists every Lua and AutoHotkey mutant and reads every module configuration",
+			"cmd": "node",
+			"args": ["tools/test/test-driver-mutation.cjs"],
+			"repro": "npm run test:driver-mutation-tool"
 		}
 	]
 }
