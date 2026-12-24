@@ -592,9 +592,14 @@ local function register_journal(helpers)
 				eq(writer.preparation_admission("/virtual/other.toml", source, content), false, "another destination")
 				eq(writer.preparation_admission(TARGET, source, content .. "\n"), false, "another candidate")
 				eq(writer.preparation_admission(TARGET, { status = "ok", content = BEFORE }, content), false, "a forged copy")
+				for _, missing in ipairs({ false, "text" }) do
+					eq(writer.preparation_admission(TARGET, missing, content), false, "no receipt at all")
+				end
+				eq(writer.preparation_admission(TARGET, nil, content), false, "a missing receipt is refused, not raised")
 			end)
 			Fixture.with_writer({}, function(writer)
 				eq(pack(writer.preparation_admission(TARGET, { status = "ok", content = BEFORE }, AFTER)), { count = 1, nil }, "a data file has no journal")
+				eq(pack(writer.preparation_admission(TARGET, nil, AFTER)), { count = 1, nil }, "with or without a source")
 			end)
 			for index, change in ipairs({
 				function(source) source.status = "absent" end,

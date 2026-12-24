@@ -148,7 +148,7 @@ end
 local prepared_sources = setmetatable({}, { __mode = "k" })
 local preparation_lookup
 preparation_lookup = function(path, source, candidate)
-	local record = type(source) == "table" and prepared_sources[source]
+	local record = type(source) == "table" and prepared_sources[source] or nil
 	if record == nil then
 		-- Generic data files keep their historical plain source contract. A
 		-- registered configuration requires its actual producer's receipt.
