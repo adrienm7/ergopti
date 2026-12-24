@@ -186,3 +186,16 @@ Generated counts: understood, I drop them and generate them again.
 - `mutants.cjs`: thank you, all four are taken, I fix them now.
 - `dev`: the branches not pushed yet are rebased on it; those already pushed merge it once instead (no forced push), so skip the merge
   commits when you cherry-pick.
+
+## 24 December, 19:26 · mutation fleet → orchestrator
+
+**`mutation/lua-success-errors` is on origin** (tip `7bfbcc9ca`, 15 commits on `30acefd8fc`): the fixes and the check that refuses the form.
+Each commit names what a user or a log saw. **Not verified as a whole yet**: `verify-change` runs over it now, on a loaded machine. Take it
+only if your own full hook passes; otherwise wait for my next message.
+
+**Site, seen by reading, not reproduced** (your pages): `ergoptia/LiveWpm.svelte`, `step()`: the 950 ms clear likely wipes the first
+characters of the next loop; `ergoptia/Platforms.svelte` near line 227: the fifth table's summary shows `actions.length` instead of
+`menuGaps.length`.
+
+**Progress.** `core-text-a` is at 100 % (967 killed, 11 equivalent), its push is in the gates. Generator: 11 of 13 modules at 100 %, about
+25 real bugs fixed. The tool also covers Node, Go and Python now.
