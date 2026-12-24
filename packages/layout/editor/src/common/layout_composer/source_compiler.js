@@ -910,6 +910,15 @@ var LayoutSourceCompiler = (function () {
 			return false;
 		};
 		const reported = (ids) => ids.every((id) => custom.has(id) || REPORTED.has(id));
+		// Kana is no reported modifier either; it only has a native level, so the reason
+		// is what keeps the layer off it: Alt, an unreported side, else a custom modifier.
+		const unselectableReason = (ids) => {
+			if (!ids.includes('kana')) return 'sided_modifier_not_emulated';
+			if (usesAlt(source)) return 'kana_level_taken_by_alt';
+			return reported(ids.filter((id) => id !== 'kana'))
+				? 'modifier_not_in_keylayout'
+				: 'sided_modifier_not_emulated';
+		};
 
 		// Every custom modifier is listed, keyless when none of its keys can be seen:
 		// a tap-hold can still hold it, and the engine refuses an undeclared id.
@@ -951,10 +960,7 @@ var LayoutSourceCompiler = (function () {
 			const ids = selectors.flatMap((selector) => [...selector.required, ...selector.optional]);
 			const entry = { id: layer.id, selectors, native, keys: {} };
 			if (!native && !reported(ids)) {
-				skip(
-					`layers.${layer.id}`,
-					ids.includes('kana') ? 'kana_level_taken_by_alt' : 'sided_modifier_not_emulated'
-				);
+				skip(`layers.${layer.id}`, unselectableReason(ids));
 				entry.selectable = false;
 				return entry;
 			}
