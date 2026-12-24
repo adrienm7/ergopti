@@ -12,8 +12,8 @@
 local helpers = require("tests.helpers")
 
 local NAME = "layouts.adapters.installed_physical_source"
-local LAUNCHER = "/Apps/E.app/Contents/MacOS/Ergoptia"
-local BUNDLE_MODULE = "/Apps/E.app/Contents/Resources/apps/ergoptia/src/macos/adapters/native/installed_physical_source.so"
+local APP = require("core.text.engine.repo_paths").products["app.file_stem"]
+local LAUNCHER = "/Apps/E.app/Contents/MacOS/" .. APP
 
 --- Loads a fresh port module with a logger that counts its errors.
 --- @return table Source
@@ -158,19 +158,21 @@ end
 helpers.describe("installed source port: loading the bundled module", function()
 	helpers.it("loads the bundle's module by its entry symbol and keeps the launcher", function()
 		local asked
+		local relative = fresh_source().MODULE_RELATIVE
+		helpers.assert_contains(relative, "/adapters/native/installed_physical_source.so")
 		local available, reason, launcher = resolve_bundle(LAUNCHER, nil, function(path, entry)
 			asked = { path, entry }
 			return function() return { acquire = function() end } end
 		end)
 		helpers.assert_eq({ available, reason, launcher }, { true, nil, LAUNCHER })
-		helpers.assert_eq(asked, { BUNDLE_MODULE, "luaopen_ergopti_installed_source_native" })
+		helpers.assert_eq(asked, { "/Apps/E.app" .. relative, "luaopen_ergopti_installed_source_native" })
 	end)
 
 	helpers.it("answers unavailable, with a cause, at each step that fails", function()
 		local function loads(loader) return function() return loader, "dlopen says no" end end
 		local cases = {
 			{ label = "no launcher", launcher = nil, why = "no helper", expected = "no helper" },
-			{ label = "not a bundle", launcher = "/usr/bin/ergoptia" },
+			{ label = "not a bundle", launcher = "/usr/bin/launcher" },
 			{ label = "load failure", launcher = LAUNCHER, loadlib = loads(nil), expected = "dlopen says no" },
 			{ label = "raising entry", launcher = LAUNCHER, loadlib = loads(function() error("boom") end) },
 			{ label = "no table", launcher = LAUNCHER, loadlib = loads(function() return true end) },
@@ -187,7 +189,7 @@ helpers.describe("installed source port: loading the bundled module", function()
 
 	helpers.it("says why a launcher path names no bundle module", function()
 		local Source = fresh_source()
-		local path, reason = Source.module_path("/usr/bin/ergoptia")
+		local path, reason = Source.module_path("/usr/bin/launcher")
 		helpers.assert_nil(path)
 		helpers.assert_type(reason, "string")
 	end)
