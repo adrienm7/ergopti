@@ -23,7 +23,7 @@ M.BINARY = "/opt/ollama/bin/ollama"
 M.TIMEOUT, M.POLL = 1000, 100
 
 --- @return table receipt A readiness answer of a serving runtime.
-function M.ready_receipt()
+local function ready_receipt()
 	return { ok = true, status = 200, body = '{"version":"0.24.0"}' }
 end
 
@@ -157,7 +157,7 @@ local function add_drivers(w)
 	end
 	function w:last(kind) return self.ops[kind] and self.ops[kind][#self.ops[kind]] end
 	function w:count(kind) return self.ops[kind] and #self.ops[kind] or 0 end
-	function w:ready() self:last("probe"):answer(M.ready_receipt()) end
+	function w:ready() self:last("probe"):answer(ready_receipt()) end
 	--- A repair driven all the way to an acknowledged running application.
 	function w:running()
 		self:start()

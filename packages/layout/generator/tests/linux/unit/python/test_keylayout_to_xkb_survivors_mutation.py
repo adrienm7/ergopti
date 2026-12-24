@@ -98,19 +98,25 @@ _RUN = (
 )
 
 
+# The import contract of the script, rebuilt in a throwaway tree: the marker file
+# that names a repository root and the package its path resolver is imported from.
+MARKER_FOLDER, MARKER_NAME = "manifest", "paths.json"
+PACKAGE, SUBPACKAGE = "tools", "lib"
+
+
 class ScriptImportTests(unittest.TestCase):
     def test_the_script_prefers_its_sibling_and_the_root_path_resolver(self):
         with tempfile.TemporaryDirectory() as folder:
             top = Path(folder).resolve()
-            scripts = top / "root" / "scripts"
-            self._write(top / "root" / "manifest" / "paths.json", "{}")
-            for base, origin in ((top / "root", "root"), (scripts, "beside")):
-                self._write(base / "tools" / "__init__.py", "")
-                self._write(base / "tools" / "lib" / "__init__.py", "")
-                self._write(
-                    base / "tools" / "lib" / "paths.py",
-                    "def repo(*parts):\n    return %r\n" % origin,
-                )
+            root = top / "root"
+            scripts = root / "scripts"
+            self._write(root / MARKER_FOLDER / MARKER_NAME, "{}")
+            for base, origin in ((root, "root"), (scripts, "beside")):
+                package = base / PACKAGE
+                library = package / SUBPACKAGE
+                self._write(package / "__init__.py", "")
+                self._write(library / "__init__.py", "")
+                self._write(library / "paths.py", "def repo(*parts):\n    return %r\n" % origin)
             for base, origin in ((scripts, "sibling"), (top / "decoy", "decoy")):
                 self._write(base / "keylayout_to_xkb.py", "ORIGIN = %r\n" % origin)
             script = scripts / "generate_xkb_files.py"
