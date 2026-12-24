@@ -96,16 +96,8 @@ DeadKey(Mapping) {
 		; and nothing composes later (maintainer decision, dead-key lifecycle).
 		if Capture.Kind == "timeout"
 			return
-		PressedKey := Capture.Text
-		if Mapping.Has(PressedKey) {
-			SendNewResult(Mapping[PressedKey])
-		} else {
-			; Standard OS behaviour: emit the dead-key base char (mapped to " ")
-			; then the untransformed key, so ¨ + q produces ¨q, not just q.
-			if Mapping.Has(" ")
-				SendNewResult(Mapping[" "])
-			SendNewResult(PressedKey)
-		}
+		for Output in DeadKeyOutputs(Mapping, Capture.Text)
+			SendNewResult(Output)
 		; Re-send EndKeys (Enter, BackSpace, Delete) consumed by the InputHook.
 		; Without the "V" option the hook swallows them; the user's newline,
 		; delete or erase would disappear silently after a dead-key sequence.
