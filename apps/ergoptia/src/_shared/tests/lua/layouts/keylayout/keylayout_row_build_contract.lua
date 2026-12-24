@@ -256,6 +256,8 @@ local function refusal_cases(helpers)
 			{ Fixture.file({ selects = Fixture.SELECTS:gsub('keys="caps"/>', 'keys="caps command?"/>'), maps = without(2) }), "keyMap index 2 is not in the text" },
 			{ unclosed(Fixture.SELECTS:gsub('keys="caps"/>', 'keys="caps command?"/>')), "keyMap index 2 is not in the text" },
 			{ Fixture.file():gsub('modifiers="m"', ""):gsub('modifierMap id="m"', 'modifierMap id=""'), 'no <layout first="0"> modifiers or keyMapSet' },
+			-- The reader gives the selects after an empty modifierMap to it; there is no place to add one.
+			{ Fixture.file():gsub('<modifierMap id="m" defaultIndex="0">', '<modifierMap id="m"/>'):gsub("</modifierMap>", ""), "modifierMap 'm' is empty" },
 			{ Fixture.file():gsub("</keyMapSet>", ""), "the keyMapSet 's' is not closed" },
 		}
 		for index, case in ipairs(cases) do
