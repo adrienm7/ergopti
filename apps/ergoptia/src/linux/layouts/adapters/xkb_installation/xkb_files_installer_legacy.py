@@ -138,36 +138,40 @@ def backup_file(
     """Copy ``file_path`` to the next free ``file_path.N``; ``None`` if absent."""
     if not file_path.exists():
         return None
+    temporary = None
+    try:
+        descriptor, name = tempfile.mkstemp(
+            prefix=f".{file_path.name}.ergopti-backup-", dir=file_path.parent
+        )
+        temporary = Path(name)
+        os.close(descriptor)
+        shutil.copy(file_path, temporary)
+        backup_path = link_first_free_number(temporary, file_path)
+    except OSError as error:
+        raise LegacyInstallError(f"Failed to create backup for {file_path}: {error}") from error
+    finally:
+        if temporary is not None:
+            temporary.unlink()
+    logging.info("Created backup: %s", backup_path)
+    if rollback is not None:
+        rollback.append((file_path, backup_path))
+    return backup_path
+
+
+def link_first_free_number(complete: Path, file_path: Path) -> Path:
+    """Publish complete bytes as ``file_path.N``, never over an existing number.
+
+    Linking fails on a taken number, so a backup a concurrent invocation has
+    just claimed is kept too.
+    """
     version = 1
     while True:
         backup_path = file_path.with_suffix(f"{file_path.suffix}.{version}")
-        if not backup_path.exists():
-            temporary = None
-            try:
-                descriptor, name = tempfile.mkstemp(
-                    prefix=f".{file_path.name}.ergopti-backup-", dir=file_path.parent
-                )
-                temporary = Path(name)
-                os.close(descriptor)
-                shutil.copy(file_path, temporary)
-                # Publish only complete bytes, without replacing a backup a
-                # concurrent invocation may have claimed after the exists check.
-                os.link(temporary, backup_path)
-            except FileExistsError:
-                version += 1
-                continue
-            except OSError as error:
-                raise LegacyInstallError(
-                    f"Failed to create backup for {file_path}: {error}"
-                ) from error
-            finally:
-                if temporary is not None:
-                    temporary.unlink(missing_ok=True)
-            logging.info("Created backup: %s", backup_path)
-            if rollback is not None:
-                rollback.append((file_path, backup_path))
+        try:
+            os.link(complete, backup_path)
             return backup_path
-        version += 1
+        except FileExistsError:
+            version += 1
 
 
 def find_backups(target: Path) -> list[Path]:
@@ -429,7 +433,6 @@ def install_xcompose_file(xcompose_file: Path, force: bool = True) -> None:
                 return
         backup_file(dest_xcompose)
     try:
-        home_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy(xcompose_file, dest_xcompose)
         chown = getattr(os, "chown", None)
         if callable(chown) and uid is not None and gid is not None:
@@ -512,7 +515,7 @@ def xkbcomp_check(roots: InstallerRoots, spec: LayoutSpec) -> Optional[bool]:
         for line in result.diagnostics.strip().splitlines()[:12]:
             logging.error("   %s", line)
         return False
-    problems = inspect_keymap(result.keymap or "", ERGOPTI_TYPE_NAME)
+    problems = inspect_keymap(result.keymap, ERGOPTI_TYPE_NAME)
     if problems:
         logging.error("xkbcomp compiled the layout but it is unusable:")
         for problem in problems:
