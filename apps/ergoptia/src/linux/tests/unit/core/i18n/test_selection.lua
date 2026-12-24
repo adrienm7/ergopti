@@ -14,6 +14,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Doubles = require("tests.support.core.module_doubles")
 
 local MODULE = "core.i18n.engine.i18n"
 
@@ -34,10 +35,7 @@ local function with_i18n(setup, body)
 		strings = { ["menu.title"] = "Titre", empty = "" }, missed = {}, providers = {},
 	}
 	for key, value in pairs(setup) do W[key] = value end
-	local logger = {}
-	for _, level in ipairs({ "info", "warn", "error", "debug" }) do
-		logger[level] = function(_, format, ...) W.log[#W.log + 1] = { level, format:format(...) } end
-	end
+	local logger = Doubles.logger(W.log, { "info", "warn", "error", "debug" })
 	local backend = {
 		set_locale = function(code) W.set[#W.set + 1] = code end,
 		current_locale = function() return W.set[#W.set] end,
@@ -93,15 +91,10 @@ local function with_i18n(setup, body)
 			end,
 		},
 	}
-	local saved, previous = {}, package.loaded[MODULE]
-	for name, double in pairs(doubles) do saved[name] = package.loaded[name]; package.loaded[name] = double end
-	package.loaded[MODULE] = nil
 	local getenv = os.getenv
 	os.getenv = function(name) return W.env[name] end
-	local ok, err = xpcall(function() body(require(MODULE), W) end, debug.traceback)
+	local ok, err = pcall(Doubles.run, MODULE, doubles, function(i18n) body(i18n, W) end)
 	os.getenv = getenv
-	package.loaded[MODULE] = previous
-	for name in pairs(doubles) do package.loaded[name] = saved[name] end
 	if not ok then error(err, 0) end
 end
 
@@ -109,11 +102,7 @@ end
 --- @param W table
 --- @param level string
 --- @return table messages
-local function logged(W, level)
-	local found = {}
-	for _, line in ipairs(W.log) do if line[1] == level then found[#found + 1] = line[2] end end
-	return found
-end
+local function logged(W, level) return Doubles.messages(W.log, level) end
 
 
 

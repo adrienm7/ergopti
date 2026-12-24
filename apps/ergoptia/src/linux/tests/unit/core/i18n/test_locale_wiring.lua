@@ -9,30 +9,25 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-
-local NAMES = { "core.i18n.engine.locale", "core.i18n.engine.core", "core.fs.engine.paths", "core.logger.engine.shim" }
+local Doubles = require("tests.support.core.module_doubles")
 
 --- Runs one case with a freshly wired locale module over its own catalogues.
 --- @param shared function|nil Replaces Paths.shared.
 --- @param body function Receives (locale, log, asked).
 local function with_locale(shared, body)
-	local saved = {}
-	for _, name in ipairs(NAMES) do saved[name] = package.loaded[name] end
 	local path = os.tmpname()
 	local file = assert(io.open(path, "w"))
 	assert(file:write('{"hello":"Bonjour","star":"key ★","blank":""}'))
 	assert(file:close())
 	local log, asked = {}, {}
-	local logger = {}
-	for _, level in ipairs({ "debug", "warn", "error", "info" }) do
-		logger[level] = function(section, format, ...) log[#log + 1] = { level, section, format:format(...) } end
-	end
-	package.loaded["core.logger.engine.shim"] = logger
-	package.loaded["core.fs.engine.paths"] = { shared = shared and function(relative) return shared(relative, path) end
-		or function(relative) asked[#asked + 1] = relative; return path end }
-	package.loaded["core.i18n.engine.locale"] = nil
-	local ok, err = xpcall(function() body(require("core.i18n.engine.locale"), log, asked) end, debug.traceback)
-	for _, name in ipairs(NAMES) do package.loaded[name] = saved[name] end
+	local logger = Doubles.logger(log, { "debug", "warn", "error", "info" })
+	local ports = {
+		["core.logger.engine.shim"] = logger,
+		["core.i18n.engine.core"] = package.loaded["core.i18n.engine.core"],
+		["core.fs.engine.paths"] = { shared = shared and function(relative) return shared(relative, path) end
+			or function(relative) asked[#asked + 1] = relative; return path end },
+	}
+	local ok, err = pcall(Doubles.run, "core.i18n.engine.locale", ports, function(Locale) body(Locale, log, asked) end)
 	os.remove(path)
 	if not ok then error(err, 0) end
 end
@@ -69,7 +64,7 @@ helpers.describe("linux-locale-wiring", function()
 			helpers.assert_eq(Locale.catalogue().star, "key ★")
 			helpers.assert_eq(Locale.missing("absent"), "absent")
 			helpers.assert_eq(log[#log][1], "warn")
-			helpers.assert_eq(log[#log][2], "i18n")
+			helpers.assert_eq(log[#log][3], "i18n")
 			Locale.set_display_provider(function(text, key) return text .. "|" .. key end)
 			helpers.assert_eq(Locale.get("star"), "key ★|star")
 		end)
@@ -83,7 +78,7 @@ helpers.describe("linux-locale-wiring", function()
 			with_locale(shared, function(Locale, log)
 				helpers.assert_eq(Locale.get("hello"), "", label)
 				helpers.assert_eq(log[1][1], "error", label)
-				helpers.assert_contains(log[1][3], "cannot resolve", label)
+				helpers.assert_contains(log[1][2], "cannot resolve", label)
 			end)
 		end
 		with_locale(nil, function(Locale, log)
