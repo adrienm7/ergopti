@@ -1094,7 +1094,7 @@ local MODULES = {
 	"tests.unit.diagnostics.ui.test_report_shortcut",
 	"tests.unit.diagnostics.engine.field_run.test_field_run_broken_declaration",
 }
-for _, module_name in ipairs(require("tests.manifests.all")) do MODULES[#MODULES + 1] = module_name end
+for _, module_name in ipairs(require("tests.manifests.area_lists")) do MODULES[#MODULES + 1] = module_name end
 for _, module_name in ipairs(require("tests.test_manifest_meta")) do MODULES[#MODULES + 1] = module_name end
 
 return MODULES
