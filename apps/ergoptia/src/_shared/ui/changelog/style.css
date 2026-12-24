@@ -69,7 +69,7 @@ body {
 	color: var(--scale-muted);
 	cursor: pointer;
 	flex: 1;
-	font-size: 0.6875rem;
+	font-size: 0.75rem;
 	font-weight: 500;
 	padding: 0.3125rem 0.5rem;
 	transition:
@@ -220,7 +220,8 @@ body {
 	flex-wrap: wrap;
 	font-size: 0.75rem;
 	gap: 0.625rem;
-	padding: 0.5rem 1.25rem;
+	/* On the edge of the notes under it (.release-body). */
+	padding: 0.5rem 1.75rem;
 }
 
 .subscribe-text,
@@ -285,7 +286,7 @@ body {
 .btn-github {
 	background: rgba(var(--scale-green-series-rgb), 0.1);
 	border: 0.0625rem solid rgba(var(--scale-green-series-rgb), 0.4);
-	border-radius: 0.4375rem;
+	border-radius: 0.375rem;
 	color: var(--scale-green-ink);
 	cursor: pointer;
 	display: none;
@@ -305,7 +306,7 @@ body {
 .btn-install {
 	background: rgba(var(--scale-blue-series-rgb), 0.14);
 	border: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.5);
-	border-radius: 0.4375rem;
+	border-radius: 0.375rem;
 	color: var(--scale-blue-ink);
 	cursor: pointer;
 	display: none;
@@ -345,7 +346,8 @@ body {
 	flex-wrap: wrap;
 	font-size: 0.75rem;
 	gap: 0.625rem;
-	padding: 0.5rem 1.25rem;
+	/* On the edge of the notes under it (.release-body). */
+	padding: 0.5rem 1.75rem;
 }
 
 .install-panel.failed,
@@ -600,8 +602,7 @@ td > a:only-child {
 	cursor: pointer;
 	font-size: 1rem;
 	font-weight: 600;
-	margin-bottom: 0.75rem;
-	padding-bottom: 0.375rem;
+	padding-block: var(--theme-target-room);
 }
 
 .release-section-body > :first-child {
@@ -623,7 +624,14 @@ td > a:only-child {
 	cursor: pointer;
 	font-size: 0.8125rem;
 	font-weight: 600;
+}
+
+.release-body details[open] > summary {
 	margin-bottom: 0.375rem;
+}
+
+.release-body .release-section[open] > summary {
+	margin-bottom: 0.75rem;
 }
 
 /* ========================================= */
@@ -705,7 +713,7 @@ td > a:only-child {
 .btn-releases-page {
 	background: rgba(var(--scale-blue-series-rgb), 0.12);
 	border: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.45);
-	border-radius: 0.4375rem;
+	border-radius: 0.375rem;
 	color: var(--scale-blue-ink);
 	cursor: pointer;
 	font-size: 0.75rem;
