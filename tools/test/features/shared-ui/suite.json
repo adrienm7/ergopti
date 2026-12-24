@@ -1237,6 +1237,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-visual-geometry.cjs"],
 			"repro": "npm run test:visual-geometry"
+		},
+		{
+			"id": "ergotype-behaviour",
+			"ordinal": 989,
+			"name": "the typing trainer and the diagnostics, versions and first-run pages keep every behaviour their tests state",
+			"cmd": "node",
+			"args": ["tools/test/test-ergotype-behaviour.cjs"],
+			"repro": "npm run test:ergotype-behaviour"
 		}
 	]
 }
