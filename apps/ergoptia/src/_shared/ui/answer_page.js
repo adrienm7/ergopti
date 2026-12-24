@@ -23,7 +23,6 @@ var AnswerPage = (function () {
 	'use strict';
 
 	var DRAWING_HEIGHT = 180;
-	var NARROW = 520;
 	// The letters of an all-large block are this much wider (answer_page.css).
 	var LARGE_LETTERS = 1.45;
 	var MAX_RESULTS = 12;
@@ -65,7 +64,7 @@ var AnswerPage = (function () {
 	 * @param {object} options
 	 * @param {function(string, object): (object|null)} options.answer - Gives a
 	 *     view's {title, note?, figure?, unit?, draw?} for {width, height,
-	 *     letters, narrow}; `draw(size)` returns markup.
+	 *     letters}; `draw(size)` returns markup.
 	 * @param {function(string): void} [options.onShow] - Told once a view is on screen.
 	 * @param {Element} [options.root] - The page, in a window of two.
 	 * @param {string} [options.measures] - What the search finds; none, no search.
@@ -102,11 +101,14 @@ var AnswerPage = (function () {
 		function refresh() {
 			var width = Math.round(block.clientWidth - 48);
 			if (width <= 0) return;
+			// A reader may space the letters out.
+			var spacing = parseFloat(getComputedStyle(block).letterSpacing) || 0;
 			var size = {
 				width: width,
 				height: DRAWING_HEIGHT,
-				letters: block.classList.contains('subject-orange') ? LARGE_LETTERS : 1,
-				narrow: width < NARROW
+				letters:
+					(block.classList.contains('subject-orange') ? LARGE_LETTERS : 1) +
+					spacing / AnswerDrawing.LETTER
 			};
 			var answer = options.answer(shown, size);
 			if (!answer) return;

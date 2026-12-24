@@ -158,6 +158,13 @@
 	// The class of a table's layout-name cells (the ranking's and every
 	// heat table's), the column that stays in view while it scrolls sideways.
 	const NAME_COLUMN = 'la-name-col';
+	// A filter's button names the text in this many letters at most.
+	const SHORT_TITLE = 28;
+	/** A long title cut after a whole word, so its button never cuts a letter. */
+	const shortTitle = (title) =>
+		title.length > SHORT_TITLE
+			? `${title.slice(0, SHORT_TITLE).replace(/[\s,;:]+\S*$/, '')}…`
+			: title;
 	// How many metrics a key's score tooltip names, worst first.
 	const HEAT_SCORE_PARTS = 3;
 	// The bigram classes and trigram classes shown as shares (engine metrics and
@@ -2650,7 +2657,9 @@
 		/** Writes on each filter's button what it is set to. */
 		function fillNow() {
 			const chosen = $('la-corpus').selectedOptions[0];
-			$('la-now-text').textContent = chosen ? chosen.textContent : '';
+			const title = chosen ? chosen.textContent : '';
+			$('la-now-text').textContent = shortTitle(title);
+			$('la-now-text').title = title;
 			$('la-now-board').textContent = t(`layout_analysis.keyboard.${state.keyboard}`);
 			$('la-now-layouts').textContent = t('layout_analysis.answer.of', {
 				k: format(shownRows().length, 0),
