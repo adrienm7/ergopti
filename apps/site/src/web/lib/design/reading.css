@@ -155,7 +155,9 @@
 		align-items: center;
 		color: var(--muted);
 		display: flex;
+		hyphens: auto;
 		min-block-size: var(--target);
+		overflow-wrap: anywhere;
 		padding-block: 0.25rem;
 		text-decoration: none;
 	}
