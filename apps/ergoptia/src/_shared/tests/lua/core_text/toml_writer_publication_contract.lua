@@ -437,12 +437,17 @@ local function register_stages(helpers)
 					{ "rename", answer(nil, "busy"), "rename failed: busy", at_rename },
 					{ "rename", answer(1, "unproven"), "rename failed: unproven", at_rename },
 					{ "rename", raiser("rename broke"), "rename failed: rename broke", at_rename },
+					-- An unreadable source proves nothing, even to a caller whose own read failed.
+					{ "source_open", answer(nil, "Permission denied", 13), "source changed before publication: source open failed: Permission denied",
+						{ opened, "write", "close", dropped }, { status = "error" } },
+					{ "source_open", answer(nil, "Permission denied", 13), "source changed before publication: source open failed: Permission denied",
+						{ opened, "write", "close", dropped }, { status = "absent" } },
 					-- A raised value is never read as the step's own answer.
 					{ "rename", raiser(true), "rename failed: true", at_rename },
 				}
 				for index, case in ipairs(cases) do
 					local label = case[1] .. " fault, case " .. index
-					local result, disk = publish(mode, { [case[1]] = case[2] })
+					local result, disk = publish(mode, { [case[1]] = case[2] }, { expected = case[5] })
 					eq(result, { count = 2, false, case[3] }, label)
 					eq(disk.trace, case[4], label .. ": steps")
 					eq(disk.files, { [TARGET] = "old" }, label .. ": the live file stays and the stage goes")
@@ -698,6 +703,8 @@ local function register_adapters(helpers)
 				{ function() return nil, "absent" end, ok, "source changed before publication: absent" },
 				{ function() return nil, "error", "locked" end, ok, "source changed before publication: locked" },
 				{ function() return "old", "ok" end, { status = "absent" }, "source changed before publication: ok" },
+				{ function() return nil, "error", "locked" end, { status = "error" }, "source changed before publication: locked" },
+				{ function() return nil, "error", "locked" end, { status = "error", content = "old" }, "source changed before publication: locked" },
 			}) do
 				local adapter, calls = M.recording_adapter(nil, { read_with_status = case[1], write = true })
 				eq(publish(adapter, case[2]), { count = 2, false, case[3] }, "case " .. index)
