@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18468,
+		"files": 4193,
+		"total": 18452,
 		"complex_function": 3171,
-		"dead_export": 873,
+		"dead_export": 857,
 		"long_function": 4941,
 		"duplicate_block": 3367,
 		"long_file": 5798,
@@ -567,7 +567,6 @@
 		},
 		"apps/ergoptia/src/_shared/settings/engine/migration/migrate.lua": {
 			"complex_function": 14,
-			"dead_export": 3,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 15,
@@ -581,13 +580,11 @@
 		},
 		"apps/ergoptia/src/_shared/settings/engine/migration/respell.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/settings/engine/migration/unused_keys.lua": {
 			"complex_function": 6,
-			"dead_export": 3,
 			"import_cycle": 1,
 			"long_file": 5,
 			"long_function": 2
@@ -1444,9 +1441,6 @@
 			"complex_function": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/apps/ui/bundled_apps.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/linux/apps/ui/chooser.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
@@ -2215,8 +2209,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/settings/engine/migration/legacy_folder_migration.lua": {
-			"complex_function": 1,
-			"dead_export": 2
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/linux/settings/engine/paths.lua": {
 			"import_cycle": 1
@@ -5499,7 +5492,6 @@
 		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
@@ -6242,9 +6234,6 @@
 			"long_file": 5,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/onboarding/adapters/privacy_settings_drag_panel.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/macos/onboarding/adapters/privacy_settings_probe.lua": {
 			"import_cycle": 1
 		},
@@ -6254,7 +6243,6 @@
 		},
 		"apps/ergoptia/src/macos/onboarding/ui/init.lua": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 9,
 			"long_function": 3
@@ -6265,7 +6253,6 @@
 		},
 		"apps/ergoptia/src/macos/onboarding/ui/permission_dialog/assistant.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 1
 		},
@@ -6351,7 +6338,6 @@
 		},
 		"apps/ergoptia/src/macos/settings/engine/preferences/preferences.lua": {
 			"complex_function": 13,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 20,
 			"long_function": 3
@@ -11692,8 +11678,7 @@
 			"duplicate_block": 1
 		},
 		"packages/features/apps/src/linux/cloner_core.lua": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"packages/features/apps/src/linux/encryptor.lua": {
 			"duplicate_block": 1

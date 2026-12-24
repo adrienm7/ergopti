@@ -50,7 +50,6 @@
 			"macos/tests/fixtures/llm_responses",
 			"macos/tests/fixtures/toml_samples",
 			"macos/tests/stubs",
-			"macos/tests/support/apps",
 			"macos/tests/support/core/fs",
 			"macos/tests/support/core/lifecycle",
 			"macos/tests/support/core/network",
