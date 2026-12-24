@@ -159,6 +159,62 @@ helpers.describe("Ollama request outcomes", function()
 		end
 	end)
 
+	helpers.it("reads a separator inside a single answer as its text", function()
+		World.run(nil, function(world)
+			local parsed = {}
+			local parser = require("ai.engine.api.parser")
+			local process = parser.process_prediction
+			parser.process_prediction = function(full, tail, raw)
+				parsed[#parsed + 1] = raw
+				return process(full, tail, raw)
+			end
+			local text = "one\n===\ntwo"
+			batch(world)
+			world.infer.answer(World.chat(text))
+			batch(world, nil, true)
+			finish(world.tasks[1], text)
+			parser.process_prediction = process
+			helpers.assert_eq(parsed, { text, text })
+		end)
+	end)
+
+	helpers.it("counts each candidate of a strategy once in its summary", function()
+		for _, strategy in ipairs({ "fetch_parallel", "fetch_sequential" }) do
+			for _, streaming in ipairs({ false, true }) do
+				World.run(nil, function(world)
+					world.api[strategy]("typed context", "context", "m", 0.1, 8, 2, { system = "x" }, World.recorder().fn,
+						nil, nil, streaming, nil, function() return 0.1 end)
+					for index, text in ipairs({ "first words", "second words" }) do
+						if streaming then
+							finish(world.tasks[index], text)
+						else
+							local client = strategy == "fetch_parallel" and world["candidate" .. index] or world.infer
+							client.answer(World.chat(text))
+						end
+					end
+					local summary = world.logs[#world.logs].text
+					helpers.assert_true(summary:find("demandées=2, candidates=2, doublons=0, retenues=2", 1, true) ~= nil,
+						strategy .. ": " .. summary)
+				end)
+			end
+		end
+	end)
+
+	helpers.it("sends one attempt per prediction without a retry multiplier", function()
+		for _, strategy in ipairs({ "fetch_parallel", "fetch_sequential" }) do
+			World.run({ configure = function()
+				require("ai.engine.api.common").get_retry_policy = function() return nil, 0.5, 7 end
+			end }, function(world)
+				local fail = World.recorder()
+				world.api[strategy]("typed context", "context", "m", 0.1, 8, 1, { system = "x" }, nil, fail.fn, nil,
+					false, nil, function() return 0.1 end)
+				local client = strategy == "fetch_parallel" and world.candidate1 or world.infer
+				client.answer({ status = 500 })
+				helpers.assert_eq({ #client.requests, #fail.calls }, { 1, 1 }, strategy)
+			end)
+		end
+	end)
+
 	helpers.it("blames the caller that gave no temperature ladder", function()
 		World.run(nil, function(world)
 			for _, strategy in ipairs({ "fetch_parallel", "fetch_sequential" }) do

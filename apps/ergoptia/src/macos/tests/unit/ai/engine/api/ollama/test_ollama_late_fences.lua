@@ -35,6 +35,16 @@ local function chat(world)
 	return calls
 end
 
+--- Sends one agent request up to its post, listing the models only when needed.
+--- @param world table
+--- @return table calls { text, fail } recorders.
+local function posted_chat(world)
+	local calls = chat(world)
+	if world.vision.requests[#world.vision.requests].method == "GET" then world.vision.answer(World.tags("phi")) end
+	helpers.assert_eq(world.vision.requests[#world.vision.requests].method, "POST")
+	return calls
+end
+
 --- Moves the endpoint at its Nth read from now, and keeps what was done by then.
 --- @param world table
 --- @param nth number
@@ -222,6 +232,110 @@ helpers.describe("Ollama listing identity", function()
 			helpers.assert_eq({ #world.vision.requests, world.vision.requests[2].method }, { 2, "POST" })
 			world.vision.answer(World.chat("the answer"))
 			helpers.assert_eq({ #calls.text.calls, #calls.fail.calls }, { 1, 0 })
+		end)
+	end)
+
+	helpers.it("tells every waiter why the read failed, even once the inventory is forgotten", function()
+		World.run(nil, function(world)
+			local later = World.recorder()
+			world.api.refresh_local_models(function() world.api.forget_local_models() end)
+			world.api.refresh_local_models(later.fn)
+			world.listing.answer({ status = 503, body = "down" })
+			helpers.assert_eq({ later.calls[1][1], later.calls[1][2] }, { false, "http_503" })
+			world.listing.on_send = function(request)
+				request.callback({ status = 502, body = "down" })
+				return true, true
+			end
+			local done = refresh(world)
+			helpers.assert_eq({ #done.calls, done.calls[1][1], done.calls[1][2] }, { 1, false, "http_502" },
+				"a failure delivered inside the request keeps its reason")
+		end)
+	end)
+
+	helpers.it("does not read the body of a stale answer", function()
+		World.run(nil, function(world)
+			local decoded, clocked = 0, 0
+			local function count()
+				world.on_decode = function() decoded = decoded + 1 end
+				world.on_now = function() clocked = clocked + 1 end
+			end
+			refresh(world)
+			world.api.forget_local_models()
+			count()
+			world.listing.answer({ status = 500, body = "{}" })
+			helpers.assert_eq({ decoded, clocked }, { 0, 0 }, "a forgotten listing")
+
+			for _, answer in ipairs({ World.chat("late"), { status = 500, body = "{}" } }) do
+				local calls = posted_chat(world)
+				count()
+				decoded, clocked = 0, 0
+				world.origin = OTHER_ORIGIN
+				world.vision.answer(answer)
+				helpers.assert_eq({ decoded, clocked, #calls.fail.calls }, { 0, 0, 1 }, "a request of another endpoint")
+				world.origin = World.ORIGIN
+
+				calls = posted_chat(world)
+				decoded = 0
+				world.on_now = function() world.origin = OTHER_ORIGIN end
+				world.vision.answer(answer)
+				helpers.assert_eq({ decoded, #calls.fail.calls }, { 0, 1 }, "moved while the answer was timed")
+				world.origin, world.on_now = World.ORIGIN, nil
+			end
+		end)
+	end)
+
+	helpers.it("describes no unreadable list that went stale while it was read", function()
+		World.run({ configure = function()
+			local policy = require("ai.engine.ollama.local_model_policy")
+			local read = policy.list_receipt
+			policy.list_receipt = function(...)
+				local outcome = table.pack(read(...))
+				policy.list_receipt = read
+				package.loaded[World.MODULE].forget_local_models()
+				return table.unpack(outcome, 1, outcome.n)
+			end
+		end }, function(world)
+			local done = refresh(world)
+			world.listing.answer({ status = 200, body = "{" })
+			helpers.assert_eq({ done.calls[1][1], done.calls[1][2] }, { false, STALE })
+			world.expect_logs({})
+		end)
+	end)
+
+	helpers.it("does not call a model missing from a list a newer read replaced", function()
+		World.run(nil, function(world)
+			local calls = chat(world)
+			world.on_log = function(_, text)
+				if not text:find("readable model list", 1, true) then return end
+				world.on_log = nil
+				refresh(world)
+			end
+			world.logs = {}
+			world.vision.answer(World.tags("other"))
+			helpers.assert_eq({ #calls.fail.calls, calls.fail.calls[1][1] }, { 1, STALE })
+			world.expect_logs({ "debug: readable" })
+		end)
+	end)
+
+	helpers.it("prepares no post for an inventory forgotten during any check", function()
+		sweep_reads(2, false, function(nth)
+			local forgotten = false
+			World.run(nil, function(world)
+				local calls = chat(world)
+				local reads, clocked = 0, 0
+				world.on_origin = function()
+					reads = reads + 1
+					if reads ~= nth then return end
+					forgotten = #world.vision.requests == 1
+					world.on_now = function() clocked = clocked + 1 end
+					world.api.forget_local_models()
+				end
+				world.vision.answer(World.tags("phi"))
+				if not forgotten then return end
+				helpers.assert_eq({ #world.vision.requests, #calls.fail.calls, calls.fail.calls[1][1], clocked },
+					{ 1, 1, STALE, 0 }, "read " .. nth)
+			end)
+			return forgotten
 		end)
 	end)
 

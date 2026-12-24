@@ -150,6 +150,56 @@ helpers.describe("Ollama replaced requests", function()
 		end
 	end)
 
+	helpers.it("leaves the stream started inside a refused start alone", function()
+		World.run(nil, function(world)
+			local ok, partial = World.recorder(), World.recorder()
+			local function stream()
+				world.api.fetch_batch("typed context", "context", "m", 0.4, 8, 1, { system = "x" }, ok.fn, nil, nil, true,
+					partial.fn)
+			end
+			world.on_spawn = function(task)
+				world.on_spawn = nil
+				task.on_start = function() stream(); return false end
+				return task
+			end
+			stream()
+			helpers.assert_eq({ #world.tasks, world.tasks[2].terminations, world.api.migration_idle() }, { 2, 0, false })
+			helpers.assert_eq(world.tasks[2].on_chunk(world.tasks[2], World.record("new ", false), ""), true)
+			finish(world.tasks[2], "words")
+			helpers.assert_eq({ #ok.calls, partial.calls[1][1], partial.calls[2][1] }, { 1, "new ", "new words" })
+		end)
+	end)
+
+	helpers.it("silences a finished stream and a group in flight once a single stream starts", function()
+		World.run(nil, function(world)
+			local partial = World.recorder()
+			local function stream()
+				world.api.fetch_batch("typed context", "context", "m", 0.4, 8, 1, { system = "x" }, nil, nil, nil, true,
+					partial.fn)
+			end
+			stream()
+			finish(world.tasks[1], "old words")
+			local group = fetch(world, "fetch_parallel", { count = 1 })
+			stream()
+			helpers.assert_eq(world.tasks[1].on_chunk(world.tasks[1], World.record("late", false), ""), false)
+			world.candidate1.answer(World.chat("late words"))
+			helpers.assert_eq({ #group.ok, #group.fail.calls, #partial.calls }, { 0, 0, 1 })
+			finish(world.tasks[2], "new words")
+			stream()
+			helpers.assert_eq(world.tasks[2].on_chunk(world.tasks[2], World.record("late", false), ""), false)
+		end)
+	end)
+
+	helpers.it("reports no row for a buffered candidate that failed", function()
+		World.run(nil, function(world)
+			local partial = World.recorder()
+			local calls = fetch(world, "fetch_parallel", { count = 1, partial = partial.fn })
+			world.candidate1.answer({ status = 500 })
+			world.candidate1.answer({ status = 500 })
+			helpers.assert_eq({ #partial.calls, #calls.fail.calls }, { 0, 1 })
+		end)
+	end)
+
 	helpers.it("streams a candidate for a single answer in line mode", function()
 		World.run(nil, function(world)
 			fetch(world, "fetch_parallel", { count = 2, streaming = true })
