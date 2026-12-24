@@ -1342,7 +1342,14 @@
 					start: (request) => worker.postMessage({ type: 'start', request }),
 					scan: (request) => worker.postMessage({ type: 'library', request }),
 					stop: () => worker.postMessage({ type: 'stop' }),
-					end: () => worker.terminate()
+					// The run's own end holds, whatever becomes of its worker.
+					end: () => {
+						try {
+							worker.terminate();
+						} catch (error) {
+							console.error('[layout_optimizer] a runner could not be ended:', error);
+						}
+					}
 				};
 			} catch {
 				// A page the host inlines has no URL to load a worker from: run here.
@@ -1518,14 +1525,7 @@
 			console.error(`[layout_optimizer] the run failed at its ${stage} stage:`, error);
 			const running = state.running;
 			state.running = null;
-			if (running)
-				for (const runner of running.runners) {
-					try {
-						runner.end();
-					} catch (failure) {
-						console.error('[layout_optimizer] a runner could not be ended:', failure);
-					}
-				}
+			if (running) for (const runner of running.runners) runner.end();
 			const message = error && error.message ? error.message : String(error);
 			const strings = window._i18n_strings || {};
 			// A refusal the Optimiser or the engine words (the mark's, on settings

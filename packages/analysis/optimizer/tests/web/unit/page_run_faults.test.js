@@ -44,3 +44,14 @@ test('a library scan that cannot start says so, and the result stays', async () 
 	assert.equal(page.$('lo-score-best').textContent, '110.00');
 	assert.deepEqual(launch(page).shown, ['lo-run']);
 });
+
+test('a worker that cannot be ended does not take the result away', async () => {
+	const page = open({ threads: 2 });
+	const [worker] = await startRun(page);
+	worker.terminate = () => {
+		throw new Error('already gone');
+	};
+	page.done(110);
+	assert.match(status(page).text, /^layout_optimizer\.status\.done\|/);
+	assert.equal(page.$('lo-open-editor').disabled, false);
+});
