@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/test_terminal_stop_scope.ahk
+﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_stop_scope.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Stop Scope

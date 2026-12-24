@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/test_terminal_route_receipts.ahk
+﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_route_receipts.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Route Receipts

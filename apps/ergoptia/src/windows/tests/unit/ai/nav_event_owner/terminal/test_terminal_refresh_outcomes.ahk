@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/test_terminal_refresh_outcomes.ahk
+﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_refresh_outcomes.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Refresh Outcomes

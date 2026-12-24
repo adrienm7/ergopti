@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/test_terminal_candidate_witness.ahk
+﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_candidate_witness.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Candidate Witness

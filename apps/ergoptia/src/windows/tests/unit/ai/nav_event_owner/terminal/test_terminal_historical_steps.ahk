@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/test_terminal_historical_steps.ahk
+﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_historical_steps.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Historical Steps
