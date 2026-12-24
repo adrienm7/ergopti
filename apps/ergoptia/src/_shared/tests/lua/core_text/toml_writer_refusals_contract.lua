@@ -503,8 +503,11 @@ local function register_journal(helpers)
 				package.loaded[WRITER] = {}
 				local adapter, calls = Fixture.recording_adapter("old", { write = true })
 				eq({ writer.read_classified(TARGET, adapter) }, { "old", "ok" })
-				eq((writer.write(TARGET, {}, adapter)), true); eq((writer.write(TARGET, {}, adapter, true)), true)
-				eq(Fixture.call_names(calls), "read_with_status write write")
+				eq((writer.write(TARGET, {}, adapter)), true)
+				eq(Fixture.call_names(calls), "read_with_status write")
+				adapter, calls = Fixture.recording_adapter(nil, { write = true })
+				eq((writer.write(TARGET, {}, adapter, true)), true)
+				eq(Fixture.call_names(calls), "read_with_status write")
 			end)
 		end)
 
