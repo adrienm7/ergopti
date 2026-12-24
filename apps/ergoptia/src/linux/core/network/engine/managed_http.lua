@@ -106,7 +106,10 @@ function M.new(dependencies)
 	local function public_result(result)
 		if type(result) ~= "table" or (result.redirect_receipt == nil and result.etag_receipt == nil) then return result end
 		local copy = {}
-		for key, value in pairs(result) do if key ~= "redirect_receipt" then copy[key] = key == "etag_receipt" and copy_etag(value) or value end end
+		for key, value in pairs(result) do
+			if key == "etag_receipt" then copy[key] = copy_etag(value)
+			elseif key ~= "redirect_receipt" then copy[key] = value end
+		end
 		return copy
 	end
 
