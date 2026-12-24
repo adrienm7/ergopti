@@ -149,7 +149,7 @@ function M.register(helpers)
 
 		helpers.it("(toml-reader-documents) reads one section's metadata in either form", function()
 			local document = accepted(table.concat({
-				"[_meta.sections]", 'one = "First"', 'two = { en = "Second" }', '"with space" = "Third"', 'tight="Fourth"', 'long = """Fi"fth"""',
+				"[_meta.sections]", 'one = "First"', 'two = { en = "Second" }', '"with space" = "Third"', 'tight="Fourth"', 'with-dash = "Dash"', 'long = """Fi"fth"""',
 				'= "x"', '"" = "x"',
 				"number = 5", "broken = { x }", "junk",
 				"[_meta.sections.one]", "delay = 0.25", 'color = "red"', "show_tooltip = true", "priority = 3", 'glyph = "x"', "junk",
@@ -157,14 +157,14 @@ function M.register(helpers)
 				"[_meta.sections.bare]",
 				"[_meta.sections.wrong]", "description = 5", 'delay = "x"', "color = 5", 'show_tooltip = "x"', 'priority = "x"',
 				"[_meta.sections.map]", 'description = { fr = "Carte" }',
-				"[_meta.section_delays]", "one = 0.5", '"with space" = 2', 'two = "x"', "junk",
+				"[_meta.section_delays]", "one = 0.5", "with-dash = 3", '"with space" = 2', 'two = "x"', "junk",
 			}, "\n") .. "\n")
 			helpers.assert_eq(document.meta, {
-				description = "", sections_order = {}, section_delays = { one = 0.5, ["with space"] = 2 },
+				description = "", sections_order = {}, section_delays = { one = 0.5, ["with-dash"] = 3, ["with space"] = 2 },
 				sections = {
 					one = { description = "First", delay = 0.25, color = "red", show_tooltip = true, priority = 3 },
 					two = { description = { en = "Second" } },
-					["with space"] = { description = "Third" }, tight = { description = "Fourth" }, long = { description = 'Fi"fth' },
+					["with space"] = { description = "Third" }, tight = { description = "Fourth" }, ["with-dash"] = { description = "Dash" }, long = { description = 'Fi"fth' },
 					["a.b"] = { description = "Quoted" },
 					bare = { description = "" }, wrong = { description = "" }, map = { description = { fr = "Carte" } },
 				},

@@ -407,7 +407,7 @@ local function parse_kv_string(line)
 		if key == nil then return nil, PARSE_ERROR end
 	else
 		j = i
-		while j <= #line and line:sub(j, j):match("[%w_]") do j = j + 1 end
+		while j <= #line and line:sub(j, j):match("[%w_%-]") do j = j + 1 end
 		key = line:sub(i, j - 1)
 	end
 
@@ -447,7 +447,7 @@ local function parse_kv_value(line)
 		if key == nil then return nil, PARSE_ERROR end
 	else
 		j = i
-		while j <= #line and line:sub(j, j):match("[%w_]") do j = j + 1 end
+		while j <= #line and line:sub(j, j):match("[%w_%-]") do j = j + 1 end
 		key = line:sub(i, j - 1)
 	end
 
