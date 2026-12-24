@@ -10,6 +10,7 @@
 ---    number (0.30/0.48/0.66), while every driver sends 0.10/0.44/0.68.
 --- 2. A cancel stored the sample it interrupted, so a run stopped during the
 ---    primer reported a median of 0 ms over one request.
+--- 3. The first primer was the first byte of the text, half of an accented letter.
 --- ==============================================================================
 
 local M = {}
@@ -94,6 +95,11 @@ function M.run(helpers)
 				helpers.assert_eq(run.cells[1] and run.cells[1].samples or {}, case[3])
 			end)
 		end
+
+		helpers.it("the first primer is a whole character", function()
+			helpers.assert_eq(sweep("Émile dort").sent[1], "É")
+			helpers.assert_eq(sweep("Il dort").sent[1], "I")
+		end)
 	end)
 end
 
