@@ -359,27 +359,26 @@ def report_desktop_settings() -> None:
             item(f"kxkbrc {key}", output if code == 0 else f"échec (code {code})")
     else:
         item("kxkbrc", "kreadconfig absent (pas de KDE Plasma)")
-    if shutil.which("localectl"):
-        code, output = command_output(["localectl", "status"])
-        for line in output.splitlines():
-            if "X11" in line or "Keymap" in line:
-                item("localectl", line.strip())
-        # The persistent system keymap is a different thing from the session
-        # layout, and issue #84 came back through it: a machine still carrying
-        # `X11 Variant: Ergopti_v2_2_1` from an older release loads the OLD
-        # symbols, with no custom type, so Shift and AltGr are dead again.
-        stale = stale_x11_keymap(output, LayoutSpec(PACKAGE_NAME, PACKAGE_NAME))
-        if stale is not None:
-            pair = f"{stale.layout} + {stale.variant}" if stale.variant else stale.layout
-            item(
-                "localectl (obsolete)",
-                f"le clavier systeme pointe encore sur {pair} : ancienne installation "
-                "Ergopti, ses couches Shift/AltGr sont mortes",
-            )
-            item(
-                "  correction",
-                f"sudo localectl set-x11-keymap {PACKAGE_NAME} pc105 {PACKAGE_NAME}",
-            )
+    code, output = command_output(["localectl", "status"])
+    for line in output.splitlines():
+        if "X11" in line or "Keymap" in line:
+            item("localectl", line.strip())
+    # The persistent system keymap is a different thing from the session
+    # layout, and issue #84 came back through it: a machine still carrying
+    # `X11 Variant: Ergopti_v2_2_1` from an older release loads the OLD
+    # symbols, with no custom type, so Shift and AltGr are dead again.
+    stale = stale_x11_keymap(output, LayoutSpec(PACKAGE_NAME, PACKAGE_NAME))
+    if stale is not None:
+        pair = f"{stale.layout} + {stale.variant}" if stale.variant else stale.layout
+        item(
+            "localectl (obsolete)",
+            f"le clavier systeme pointe encore sur {pair} : ancienne installation "
+            "Ergopti, ses couches Shift/AltGr sont mortes",
+        )
+        item(
+            "  correction",
+            f"sudo localectl set-x11-keymap {PACKAGE_NAME} pc105 {PACKAGE_NAME}",
+        )
     if shutil.which("setxkbmap") and os.environ.get("DISPLAY"):
         code, output = command_output(["setxkbmap", "-query"])
         summary = (
@@ -399,7 +398,7 @@ def report_desktop_settings() -> None:
     if compose.is_file():
         for line in compose.read_text(encoding="utf-8", errors="replace").splitlines():
             if "include" in line or "Ergopti" in line:
-                item("  ", line.strip())
+                item("", line.strip())
 
 
 def report_compilation(roots: InstallerRoots) -> None:
