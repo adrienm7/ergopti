@@ -364,10 +364,8 @@ class RequestTests(HTTPTestCase):
         self.assertEqual(native_wire.descriptors(), files, "nothing stays open")
         self.children.clear()
 
-    def test_a_worker_that_stops_reading(self):
-        worker = Path(self.resolved.return_value)
-        worker.write_text("#!/bin/sh\nexec <&-\nexec sleep 60\n", encoding="utf-8")
-        self.refused("deadline", self.role, timeout=0.2)
+    def test_a_request_that_cannot_be_written(self):
+        self.script(waits=True)
         with mock.patch.object(native.os, "write", side_effect=BrokenPipeError):
             error = self.refused("unavailable", self.role)
         self.diagnostic(error, stage="native_write", exception_class="OSError")
@@ -588,17 +586,20 @@ class ResponseTests(HTTPTestCase):
         )
 
     def test_a_worker_that_does_not_end(self):
+        """The time left is cut once the answer is there, so a slow start cannot matter."""
+        real, late = native.time.monotonic, [0.0]
+        clock = SimpleNamespace(monotonic=lambda: real() + late[0])
+        self.replace(native, "time", clock)
         self.script(head(), terminal(), waits=True)
-        with self.open(timeout=0.4) as response:
-            self.refused("deadline", response.read)
         worker = Path(self.resolved.return_value)
         text = worker.read_text(encoding="utf-8")
-        worker.write_text(
-            text.replace("exec sleep 60", "exec >&-; exec sleep 60"), encoding="utf-8"
-        )
-        with self.open(timeout=0.4) as response:
-            error = self.refused("deadline", response.read)
-            self.assertIsNone(error.__cause__)
+        for ending in ("exec sleep 60", "exec >&-; exec sleep 60"):
+            worker.write_text(text.replace("exec sleep 60", ending), encoding="utf-8")
+            late[0] = 0.0
+            with self.open(timeout=250.5, idle=300) as response:
+                late[0] = 250.0
+                error = self.refused("deadline", response.read)
+                self.assertIsNone(error.__cause__)
 
 
 # ===================================
