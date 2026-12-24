@@ -34,22 +34,6 @@ _LPTT_Visible(Text) {
 	return StrReplace(StrReplace(Text, Chr(0x00A0), "~"), Chr(0x202F), "^")
 }
 
-; Diff operations as "=[same] -[removed] +[added] [old>new]".
-_LPTT_Operations(Operations) {
-	Line := ""
-	for Operation in Operations {
-		Line .= (Line == "") ? "" : " "
-		switch Operation["type"] {
-			case "equal": Line .= "=[" . Operation["t1"] . "]" . (Operation["t2"] == Operation["t1"] ? "" : "?")
-			case "del": Line .= "-[" . Operation["t1"] . "]"
-			case "ins": Line .= "+[" . Operation["t2"] . "]"
-			case "sub": Line .= "[" . Operation["t1"] . ">" . Operation["t2"] . "]"
-			default: throw ValueError("unknown operation " . Operation["type"])
-		}
-	}
-	return Line
-}
-
 ; Display chunks as "=[as typed] +[corrected]".
 _LPTT_Chunks(Chunks) {
 	Line := ""
@@ -187,15 +171,15 @@ _LPTT_Tokens() {
 Test("LLM parser tokens: words keep their apostrophes, punctuation stands alone", _LPTT_Tokens)
 
 _LPTT_Differences() {
-	for Row in [
-		["", "", ""], ["le chat", "", "-[le] -[ ] -[chat]"], ["", "le chat", "+[le] +[ ] +[chat]"],
-		["le chat", "le chat", "=[le] =[ ] =[chat]"], ["Salut, le chat", "le chat", "-[Salut] -[,] -[ ] =[le] =[ ] =[chat]"],
-		["je envoit", "je envoie", "=[je] =[ ] [envoit>envoie]"], ["je vais", "je ne vais", "=[je] +[ ] +[ne] =[ ] =[vais]"],
-		["il a a dit", "il a dit", "=[il] -[ ] -[a] =[ ] =[a] =[ ] =[dit]"],
-		["le chat dort", "le chat dort ici", "=[le] =[ ] =[chat] =[ ] =[dort] +[ ] +[ici]"],
-		["Le chat", "le chat", "[Le>le] =[ ] =[chat]"], ["(vais", "(je vais", "=[(] +[je] +[ ] =[vais]"]
-	]
-		AssertEqual(Row[3], _LPTT_Operations(_LLM_Parser_TokenDiffOps(Row[1], Row[2])), "<" . Row[1] . "> to <" . Row[2] . ">")
+	; What the user reads afterwards, whichever alignment finds it, and how much is erased at most
+	for Row in [["je envoit", "TAIL_CORRECTED: je envoie`nNEXT_WORDS: une lettre", "je envoie une lettre", 1],
+			["je vais", "TAIL_CORRECTED: je ne vais`nNEXT_WORDS: pas", "je ne vais pas", 5],
+			["Salut, le chat", "TAIL_CORRECTED: le chat`nNEXT_WORDS: dort", "Salut, le chat dort", 0]] {
+		Prediction := LLM_Parser_ProcessPrediction(Row[1], Row[1], Row[2], 1, 15)
+		AssertTrue(Prediction is Map, Row[1] . ": a prediction")
+		AssertEqual(Row[3], SubStr(Row[1], 1, StrLen(Row[1]) - Prediction["deletes"]) . Prediction["to_type"])
+		AssertTrue(Prediction["deletes"] <= Row[4], Row[1] . ": nothing more is erased")
+	}
 	for Row in [
 		["messieu", "messieurs", "=[messieu] +[rs]"], ["prefere", "préfère", "=[pr] +[éfè] =[re]"], ["aa", "aaa", "=[aa] +[a]"],
 		["aaa", "aa", "=[aa]"], ["ab", "b", "=[b]"], ["b", "ab", "+[a] =[b]"], ["a", "b", "+[b]"], ["ca", "Ca", "+[C] =[a]"],
@@ -203,7 +187,7 @@ _LPTT_Differences() {
 	]
 		AssertEqual(Row[3], _LPTT_Chunks(_LLM_Parser_IntraWordDiff(Row[1], Row[2])), Row[1] . " inside " . Row[2])
 }
-Test("LLM parser tokens: a correction is the least change, context before it is free", _LPTT_Differences)
+Test("LLM parser tokens: a correction is the least change, the context it leaves out stays", _LPTT_Differences)
 
 
 
