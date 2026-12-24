@@ -79,12 +79,16 @@ function M.journal(package_existed, script_existed)
 end
 
 --- Builds a logger that keeps the rendered warnings and errors of a rig.
---- @param rig table Rig that owns `levels`, `messages` and `log_throws`.
+--- @param rig table Rig that owns `lines`, `levels`, `messages` and `log_throws`.
 --- @return table logger Logger double.
 local function recording_logger(rig)
 	local logger = helpers.make_logger_stub()
+	for _, level in ipairs({ "debug", "info" }) do
+		logger[level] = function(tag) rig.lines[#rig.lines + 1] = level .. " " .. tag end
+	end
 	for _, level in ipairs({ "warn", "error" }) do
-		logger[level] = function(_, format, ...)
+		logger[level] = function(tag, format, ...)
+			rig.lines[#rig.lines + 1] = level .. " " .. tag
 			rig.levels[#rig.levels + 1] = level
 			rig.messages[#rig.messages + 1] = string.format(format, ...)
 			if rig.log_throws then
@@ -188,7 +192,8 @@ end
 --- @param files table|nil Initial content by short name.
 --- @return table rig `files` by short name, `refuse(step, reply)`, `install()`.
 function M.load_rig(files)
-	local rig = { files = files or {}, levels = {}, messages = {}, notices = 0, steps = {}, replies = {} }
+	local rig = { files = files or {}, levels = {}, messages = {}, lines = {}, notices = 0,
+		steps = {}, replies = {} }
 	package.loaded["core.logger.engine.logger"] = recording_logger(rig)
 	package.loaded["core.ui.engine.notifications"] = {
 		notify = function() rig.notices = rig.notices + 1 end,
@@ -209,7 +214,7 @@ function M.load_rig(files)
 	--- @return table steps Steps of this run alone.
 	--- @return boolean returned Whether the install returned instead of raising.
 	function rig.install()
-		rig.steps, rig.levels, rig.messages = {}, {}, {}
+		rig.steps, rig.levels, rig.messages, rig.lines = {}, {}, {}, {}
 		local saved = { io.open, os.execute, os.rename, os.remove }
 		io.open, os.execute, os.rename, os.remove = disk.open, disk.execute, disk.rename, disk.remove
 		local returned, result = pcall(bridge.install_extension)
@@ -296,6 +301,16 @@ function M.installed_files()
 	local rig = M.load_rig()
 	helpers.assert_eq(rig.install(), true, "the reference install must succeed")
 	return rig.files
+end
+
+--- Asserts that the log of the last install names each failed operation.
+--- @param rig table Rig.
+--- @param fragments table Literal fragments of the messages.
+--- @param label string Case label.
+function M.assert_logged(rig, fragments, label)
+	for _, fragment in ipairs(fragments) do
+		helpers.assert_contains(table.concat(rig.messages, "\n"), fragment, label)
+	end
 end
 
 --- Returns the steps up to and including one step.
