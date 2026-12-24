@@ -498,3 +498,26 @@ _LSPB_Settled() {
 	_LSPB_Result(Result, true, 8000, "config", "kept", "http://127.0.0.1:8000/v1", false)
 }
 Test("local server ports: a settled result ignores the listening ports", _LSPB_Settled)
+
+
+
+
+
+; ======================================
+; ======================================
+; ======= 8/ Line And Word Edges =======
+; ======================================
+; ======================================
+
+_LSPB_LineEdges() {
+	AssertEqual("7@127.0.0.1#1;", _LSPB_Rows(LocalServerPortsParseLsof("p7`r`nn127.0.0.1:1`r`n")),
+		"a carriage return does not hide the process")
+	AssertEqual("3@127.0.0.1#5;", _LSPB_Rows(LocalServerPortsParseSs("L 0 128 127.0.0.1:5 pid=3")),
+		"the first column counts even when one character long")
+	AssertEqual("4@127.0.0.1#5;", _LSPB_Rows(LocalServerPortsParseSs("pid=4 0 128 127.0.0.1:5")),
+		"the owner is found anywhere on the line")
+	Found := _LocalServerPortsFromCommand(_LSPB_Descriptor(), "--port 7")
+	Assert(Found is Map, "the first word of a command is read whole")
+	AssertEqual(7, Found["port"])
+}
+Test("local server ports: rows and command lines are read from their first character", _LSPB_LineEdges)
