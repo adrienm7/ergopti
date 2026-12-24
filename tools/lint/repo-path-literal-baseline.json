@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2189,
-		"total": 10249,
-		"slash": 8793,
-		"hop": 951,
+		"files": 2175,
+		"total": 10012,
+		"slash": 8560,
+		"hop": 947,
 		"piecewise": 466,
 		"backslash": 39
 	},
@@ -1821,40 +1821,13 @@
 		"apps/lab/src/web/layout_try/try_page.js": {
 			"slash": 1
 		},
-		"apps/site/src/web/lib/components/A11ySettings.svelte": {
-			"slash": 1
-		},
-		"apps/site/src/web/lib/components/Header.svelte": {
-			"slash": 1
-		},
-		"apps/site/src/web/lib/components/LegacyShell.svelte": {
-			"slash": 2
-		},
-		"apps/site/src/web/lib/css/accessibility.css": {
-			"slash": 1
-		},
-		"apps/site/src/web/lib/css/spacing.css": {
-			"slash": 1
-		},
-		"apps/site/src/web/lib/css/titles.css": {
-			"slash": 1
-		},
-		"apps/site/src/web/lib/css/typography.css": {
-			"slash": 1
-		},
 		"apps/site/src/web/lib/js/comparerLink.js": {
 			"slash": 1
 		},
 		"apps/site/src/web/lib/js/driverWindowHost.js": {
 			"slash": 3
 		},
-		"apps/site/src/web/lib/js/getGitHubRelease.js": {
-			"slash": 1
-		},
 		"apps/site/src/web/lib/js/tryLink.js": {
-			"slash": 1
-		},
-		"apps/site/src/web/routes/accessibilite/+page.svelte": {
 			"slash": 1
 		},
 		"apps/site/src/web/routes/ergopti-plus/+page.js": {
@@ -1881,15 +1854,6 @@
 		"apps/site/src/web/routes/ergopti-plus/presentation/+page.js": {
 			"slash": 1
 		},
-		"apps/site/src/web/routes/ergoptia/action-platforms.js": {
-			"slash": 1
-		},
-		"apps/site/src/web/routes/ergoptia/ergoptia.css": {
-			"slash": 1
-		},
-		"apps/site/src/web/routes/ergoptia/site-data.server.js": {
-			"slash": 4
-		},
 		"apps/site/src/web/routes/studio/+page.js": {
 			"slash": 1
 		},
@@ -1905,11 +1869,8 @@
 		"apps/video/src/common/components/DriverWindow.tsx": {
 			"hop": 1
 		},
-		"apps/video/src/common/scripts/prepare.mjs": {
-			"slash": 1
-		},
-		"apps/video/src/common/styles.ts": {
-			"hop": 3
+		"apps/video/src/common/scripts/driver-facts.mjs": {
+			"slash": 2
 		},
 		"packages/analysis/analyzer/catalog/common/analyser_models.json": {
 			"slash": 1
@@ -4103,7 +4064,7 @@
 			"hop": 1
 		},
 		"tools/test/browser/site-accessibility.playwright.cjs": {
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/browser/site-artifact-smoke.playwright.cjs": {
 			"slash": 3
@@ -4653,7 +4614,7 @@
 			"slash": 2
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"slash": 207
+			"slash": 36
 		},
 		"tools/test/structure-folder-bounds-ledger.json": {
 			"slash": 2
@@ -5165,10 +5126,6 @@
 		"tools/test/test-encryptor-shared-vectors.cjs": {
 			"slash": 1
 		},
-		"tools/test/test-ergopti-plus-languages.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
 		"tools/test/test-ergopti-shortcut-letters.cjs": {
 			"slash": 3
 		},
@@ -5671,7 +5628,7 @@
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
 			"hop": 1,
-			"slash": 47
+			"slash": 41
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
 			"hop": 1,
@@ -5729,7 +5686,7 @@
 		"tools/test/test-linux-feature-parity.cjs": {
 			"hop": 1,
 			"piecewise": 2,
-			"slash": 22
+			"slash": 11
 		},
 		"tools/test/test-linux-field-report-contract.cjs": {
 			"slash": 26
@@ -5972,7 +5929,7 @@
 		},
 		"tools/test/test-locale-order-single-source.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/test/test-locale-resolution-single-source.cjs": {
 			"hop": 1,
@@ -6623,7 +6580,7 @@
 		"tools/test/test-release-notes-assets-are-uploaded.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 7
+			"slash": 6
 		},
 		"tools/test/test-release-packaging-workflow.cjs": {
 			"slash": 2
@@ -6763,10 +6720,13 @@
 		},
 		"tools/test/test-showcase-action-platforms.cjs": {
 			"hop": 1,
-			"slash": 4
+			"slash": 1
 		},
 		"tools/test/test-site-accessibility-ratchet.cjs": {
-			"slash": 8
+			"slash": 3
+		},
+		"tools/test/test-site-build-identity.cjs": {
+			"slash": 2
 		},
 		"tools/test/test-site-directory-redirect.cjs": {
 			"slash": 3
@@ -6775,12 +6735,9 @@
 			"hop": 1,
 			"slash": 1
 		},
-		"tools/test/test-site-github-release.cjs": {
-			"slash": 5
-		},
 		"tools/test/test-site-languages.cjs": {
 			"hop": 1,
-			"slash": 19
+			"slash": 4
 		},
 		"tools/test/test-site-video-captions.cjs": {
 			"slash": 2

@@ -15,54 +15,22 @@
 
 'use strict';
 
-const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { spawnSync } = require('node:child_process');
-const { pathToFileURL } = require('node:url');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
 const { buildParityRows, summarize } = require('./linux-feature-parity.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
-// Import the actual dictionary: apparent mappings inside JSDoc are not exports.
-const inventoryText = [
-	'Options de menu propres à certains systèmes',
-	'Option',
-	'Touches tap-hold par système',
-	'Inventaire des actions configurables',
-	'Action',
-	'Trois systèmes, un projet.',
-	'Inventaire des réglages et fonctionnalités',
-	'Fonctionnalité ou réglage',
-	'✓ déclaré pour ce système',
-	'— entrée non déclarée pour ce système'
-];
-const dictionaryUrl = pathToFileURL(
-	path.join(ROOT, 'apps/site/src/web/routes/ergoptia/locales/en.js')
-).href;
-const dictionaryResult = spawnSync(
-	process.execPath,
-	[
-		'--input-type=module',
-		'-e',
-		`import dictionary from ${JSON.stringify(dictionaryUrl)}; console.log(JSON.stringify(${JSON.stringify(inventoryText)}.map(key => [key, dictionary[key] ?? null])));`
-	],
-	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
-);
-assert.ifError(dictionaryResult.error);
-assert.strictEqual(dictionaryResult.status, 0, dictionaryResult.stderr);
-const exportedInventoryText = Object.fromEntries(JSON.parse(dictionaryResult.stdout));
-for (const key of inventoryText)
-	assert.ok(
-		typeof exportedInventoryText[key] === 'string' && exportedInventoryText[key].length > 0,
-		`The actual English dictionary must export the inventory label: ${key}`
-	);
-assert.strictEqual(exportedInventoryText['Fonctionnalité ou réglage'], 'Feature or setting');
 const inventory = require('../codegen/codegen-feature-inventory.cjs');
 const { CATALOGUE, projectBehaviors } = require('../lib/behavior-capabilities.cjs');
 inventory.check();
+// The files a reviewer reads, beside the rows the website's content reads.
+const projection = (...sources) => ({
+	...inventory.render(...sources),
+	...inventory.project(...sources)
+});
 // Both projections must react to a change in a platform declaration.
 const featureModel = require('../build/build-features-manifest.js').loadFeatureModel();
 const inventoryModel = inventory.withSectionReasons(
@@ -99,16 +67,16 @@ const inventoryActions = require('smol-toml').parse(
 const inventoryMenu = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json'), 'utf8')
 );
-const beforeInventory = inventory.render(
+const beforeInventory = projection(
 	inventoryModel,
 	inventoryLocales,
 	inventoryActions,
 	inventoryMenu
 );
 // Hidden rows resolve their translation key through the registry, not reason_key.
-const hiddenProfileRow = JSON.parse(
-	beforeInventory['apps/site/src/web/routes/ergoptia/menu-gaps.json']
-).find((row) => row.path === 'llm_custom_profile_controls.llm_profile_shortcut');
+const hiddenProfileRow = beforeInventory.menu.find(
+	(row) => row.path === 'llm_custom_profile_controls.llm_profile_shortcut'
+);
 assert.ok(hiddenProfileRow, 'the restricted profile shortcut row must be inventoried');
 const hiddenProfileReasons = JSON.parse(
 	fs.readFileSync(
@@ -179,7 +147,7 @@ const inventoryGenerator = generators.find(
 assert.ok(inventoryGenerator, 'normal regeneration must include the public inventory');
 assert.deepStrictEqual(
 	[...inventoryGenerator.outputs].sort(),
-	Object.keys(beforeInventory).sort(),
+	Object.keys(inventory.render(...inventory.readSources())).sort(),
 	'normal drift guard must own every inventory output'
 );
 const prebuild = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts
@@ -196,21 +164,9 @@ assert.ok(
 const changedModel = structuredClone(inventoryModel);
 changedModel[0].platforms = ['ahk'];
 changedModel[0].reason_key = 'platform_reason.alt_gr_is_kana_remap';
-const afterInventory = inventory.render(
-	changedModel,
-	inventoryLocales,
-	inventoryActions,
-	inventoryMenu
-);
-for (const file of Object.keys(beforeInventory).filter(
-	(name) =>
-		!name.endsWith('action-inventory.json') &&
-		!name.endsWith('menu-gaps.json') &&
-		!name.endsWith('input-inventory.json') &&
-		!name.endsWith('behavior-inventory.json') &&
-		!name.endsWith('behavior-inventory.md')
-)) {
-	assert.notStrictEqual(
+const afterInventory = projection(changedModel, inventoryLocales, inventoryActions, inventoryMenu);
+for (const file of ['features', repoPaths.rel('ergoptia.docs', 'feature-inventory.md')]) {
+	assert.notDeepStrictEqual(
 		beforeInventory[file],
 		afterInventory[file],
 		`${file} must reflect platform changes`
@@ -221,11 +177,9 @@ for (const file of Object.keys(beforeInventory).filter(
 // either source must reach its own projections without silently changing the other.
 const behaviorCatalogue = JSON.parse(fs.readFileSync(path.join(ROOT, CATALOGUE), 'utf8'));
 const behaviorRows = projectBehaviors(behaviorCatalogue, ROOT, inventoryLocales);
-const behaviorOutputs = [
-	'apps/site/src/web/routes/ergoptia/behavior-inventory.json',
-	repoPaths.rel('ergoptia.docs', 'behavior-inventory.md')
-];
-for (const file of behaviorOutputs) assert.strictEqual(beforeInventory[file], afterInventory[file]);
+const behaviorOutputs = ['behaviors', repoPaths.rel('ergoptia.docs', 'behavior-inventory.md')];
+for (const file of behaviorOutputs)
+	assert.deepStrictEqual(beforeInventory[file], afterInventory[file]);
 assert.ok(behaviorRows.length >= 2);
 assert.deepStrictEqual(
 	behaviorRows.find((row) => row.path === 'hotstrings.backspace_restore').platforms,
@@ -242,8 +196,7 @@ for (const behavior of behaviorCatalogue.behaviors) {
 			const expected = inventoryLocales[lang][behavior.platforms[os].note_key];
 			assert.strictEqual(projected.notes[os][lang], expected);
 			assert.strictEqual(
-				JSON.parse(beforeInventory[behaviorOutputs[0]]).find((row) => row.path === behavior.id)
-					.notes[os][lang],
+				beforeInventory.behaviors.find((row) => row.path === behavior.id).notes[os][lang],
 				expected
 			);
 			if (lang === 'en') assert.ok(beforeInventory[behaviorOutputs[1]].includes(expected));
@@ -252,7 +205,7 @@ for (const behavior of behaviorCatalogue.behaviors) {
 }
 const changedBehavior = structuredClone(behaviorCatalogue);
 changedBehavior.behaviors[1].platforms.linux.declared = false;
-const afterBehavior = inventory.render(
+const afterBehavior = projection(
 	inventoryModel,
 	inventoryLocales,
 	inventoryActions,
@@ -262,11 +215,8 @@ const afterBehavior = inventory.render(
 	projectBehaviors(changedBehavior, ROOT, inventoryLocales)
 );
 for (const file of behaviorOutputs)
-	assert.notStrictEqual(beforeInventory[file], afterBehavior[file]);
-assert.strictEqual(
-	beforeInventory['apps/site/src/web/routes/ergoptia/feature-inventory.json'],
-	afterBehavior['apps/site/src/web/routes/ergoptia/feature-inventory.json']
-);
+	assert.notDeepStrictEqual(beforeInventory[file], afterBehavior[file]);
+assert.deepStrictEqual(beforeInventory.features, afterBehavior.features);
 for (const [mutate, message] of [
 	[
 		(doc) => {
@@ -412,17 +362,14 @@ function build(config = evidenceConfig) {
 
 const expandedActions = structuredClone(inventoryActions);
 expandedActions.sg_actions.lookup = { platform: 'all' };
-const expandedInventory = inventory.render(
+const expandedInventory = projection(
 	inventoryModel,
 	inventoryLocales,
 	expandedActions,
 	inventoryMenu
 );
-for (const file of [
-	'apps/site/src/web/routes/ergoptia/action-inventory.json',
-	repoPaths.rel('ergoptia.docs', 'feature-inventory.md')
-]) {
-	assert.notStrictEqual(
+for (const file of ['actions', repoPaths.rel('ergoptia.docs', 'feature-inventory.md')]) {
+	assert.notDeepStrictEqual(
 		beforeInventory[file],
 		expandedInventory[file],
 		`${file} must reflect action changes`
@@ -445,17 +392,14 @@ Object.assign(
 		reason_key: 'platform_reason.input_probe_is_autohotkey_specific'
 	}
 );
-const expandedMenuInventory = inventory.render(
+const expandedMenuInventory = projection(
 	inventoryModel,
 	inventoryLocales,
 	inventoryActions,
 	changedMenu
 );
-for (const file of [
-	'apps/site/src/web/routes/ergoptia/menu-gaps.json',
-	repoPaths.rel('ergoptia.docs', 'feature-inventory.md')
-]) {
-	assert.notStrictEqual(
+for (const file of ['menu', repoPaths.rel('ergoptia.docs', 'feature-inventory.md')]) {
+	assert.notDeepStrictEqual(
 		beforeInventory[file],
 		expandedMenuInventory[file],
 		`${file} must reflect menu changes`
@@ -471,17 +415,14 @@ const hiddenCommand = hiddenMenu.configuration_menu.find(
 );
 assert.ok(hiddenCommand && !hiddenCommand.platforms.includes('linux'));
 hiddenCommand.platforms.push('linux');
-const hiddenMenuInventory = inventory.render(
+const hiddenMenuInventory = projection(
 	inventoryModel,
 	inventoryLocales,
 	inventoryActions,
 	hiddenMenu
 );
-for (const file of [
-	'apps/site/src/web/routes/ergoptia/menu-gaps.json',
-	repoPaths.rel('ergoptia.docs', 'feature-inventory.md')
-]) {
-	assert.notStrictEqual(
+for (const file of ['menu', repoPaths.rel('ergoptia.docs', 'feature-inventory.md')]) {
+	assert.notDeepStrictEqual(
 		beforeInventory[file],
 		hiddenMenuInventory[file],
 		`${file} must reflect hidden menu changes`
@@ -494,24 +435,20 @@ const layerVocabulary = require('smol-toml').parse(
 		'utf8'
 	)
 );
-const withLayers = inventory.render(
+const withLayers = projection(
 	inventoryModel,
 	inventoryLocales,
 	inventoryActions,
 	inventoryMenu,
 	layerVocabulary
 );
-const layerRows = JSON.parse(
-	withLayers['apps/site/src/web/routes/ergoptia/action-inventory.json']
-).filter((row) => row.path.startsWith('layers.'));
+const layerRows = withLayers.actions.filter((row) => row.path.startsWith('layers.'));
+const siteContent = JSON.parse(
+	fs.readFileSync(repoPaths.abs('site', 'content/data/_generated/site_content.json'), 'utf8')
+);
 assert.ok(layerRows.length >= 40, 'layer vocabulary must be projected');
 assert.ok(
-	JSON.parse(
-		fs.readFileSync(
-			path.join(ROOT, 'apps/site/src/web/routes/ergoptia/action-inventory.json'),
-			'utf8'
-		)
-	).filter((row) => row.path.startsWith('layers.')).length >= 40,
+	siteContent.actions.filter((row) => row.path.startsWith('layers.')).length >= 40,
 	'published inventory must contain the layer vocabulary'
 );
 assert.strictEqual(
@@ -532,9 +469,7 @@ assert.throws(
 	/Missing layer reason/
 );
 
-const inputInventory = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'apps/site/src/web/routes/ergoptia/input-inventory.json'), 'utf8')
-);
+const inputInventory = inventory.project(...inventory.readSources()).inputs;
 const tapDefaults = require('smol-toml').parse(
 	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/src/_shared/tap_hold/data/defaults.toml'), 'utf8')
 );

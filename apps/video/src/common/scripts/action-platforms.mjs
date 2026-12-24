@@ -1,13 +1,13 @@
-// apps/site/src/web/routes/ergoptia/action-platforms.js
+// apps/video/src/common/scripts/action-platforms.mjs
 
 /**
  * ==============================================================================
- * MODULE: Ergoptia Page — Action Platform Filter
+ * MODULE: Action Platform Filter
  * DESCRIPTION:
- * Decides whether a catalogue action is listed for the page's OS toggle. The
+ * Decides whether a catalogue action counts for a system. The
  * shared actions.toml `platform` field is "all" or a comma-separated list of
- * driver keys ("ahk", "hs,ahk", …), the form
- * tools/codegen/codegen-action-catalogue.cjs validates for the drivers.
+ * driver keys ("ahk", "hs,ahk", …), the form the generator of the drivers'
+ * action catalogue validates.
  * ==============================================================================
  */
 

@@ -29,8 +29,8 @@ dialog, fills it and applies each change; its button shows only when it can.
 		colors: 'cvd',
 		motion: 'reduce'
 	};
-	/** The page of the former one-page site's sections, for the home page's old anchors. */
-	const FORMER_SECTIONS = '/ergopti/presentation';
+	/** The page about the layout, for the home page's old anchors: its sections were about it. */
+	const FORMER_SECTIONS = '/fr/ergopti';
 </script>
 
 <dialog

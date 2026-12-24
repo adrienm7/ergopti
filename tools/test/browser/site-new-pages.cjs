@@ -19,7 +19,6 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/products.cjs');
-const { isNewPage } = require('../lib/site-frames.cjs');
 const drawings = require('./site-drawings.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 
@@ -63,7 +62,7 @@ const APP_PAGES = Object.freeze([
 	'/help'
 ]);
 // The new pages this check visits: the home page and those of the header.
-const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)].filter(isNewPage);
+const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)];
 // New pages checked for motion, and how long each is watched.
 const STILL_ROUTES = Object.freeze(['/', ROUTE.layout, ROUTE.app, '/learn']);
 /** The scripts of every new page: the kept look before the first paint, then the settings. */
@@ -82,19 +81,14 @@ const STILL_MS = 1500;
 /** The pages with a wide table of named products. */
 const TABLE_PAGES = Object.freeze(['/compare/apps', '/compare/trainers']);
 
-/** The header menu a route must have: the new pages' or the former frame's. */
-function menuOf(route) {
-	return isNewPage(route) ? '#site-menu' : '#menu-pages';
-}
+/** The menu of every page's header. */
+const MENU = '#site-menu';
 
 /** Visit a route and wait for the header of its frame. */
 async function visit(page, origin, basePath, route) {
 	const response = await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
 	assert.ok(response?.ok(), 'Route refused: ' + route);
-	await page.locator(menuOf(route)).waitFor({ state: 'attached' });
-	// The former frame marks its entry, and answers, once its scripts have run.
-	if (!isNewPage(route))
-		await page.locator('#menu-pages > a[aria-current="page"]').waitFor({ state: 'attached' });
+	await page.locator(MENU).waitFor({ state: 'attached' });
 }
 
 /**
@@ -389,7 +383,7 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	await lab.waitFor({ state: 'hidden' });
 	await page.locator('.menu-button').click();
 	await Promise.all([page.waitForURL(origin + basePath + ROUTE.lab), lab.click()]);
-	// A new page opens the former frame as a document: it settles before it is left.
+	// The Lab brings its own frame: it settles before it is left.
 	await page.waitForLoadState('networkidle');
 	const open = (route) => visit(page, origin, basePath, route);
 	await drawings.expectWholeKeyboard(page, open, ['/', ROUTE.layout]);
@@ -469,7 +463,7 @@ module.exports = {
 	exerciseKeyboardPackage,
 	exercisePhone,
 	exerciseStillness,
-	menuOf,
+	MENU,
 	siteLayoutModel,
 	visit
 };

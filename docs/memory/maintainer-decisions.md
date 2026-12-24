@@ -1916,6 +1916,10 @@ the site shows ★ as written in the data. The Studio tab stays layout only.
 
 ## The site reads in English where Ergopti+ does (2026-11-21)
 
+Superseded on 2026-12-24: every page of the site is in English and in French, its
+words in the two files of `apps/site/src/web/lib/i18n/locales/`, and the pages this
+entry names forward to them. Kept for its reasons.
+
 The maintainer chose to translate now. The ten Ergopti+ sections that were
 French only, the accessibility statement (`/accessibilite`) and its settings
 dialog (`A11ySettings.svelte`) go through the Ergopti+ `t()` dictionary
@@ -1923,8 +1927,7 @@ dialog (`A11ySettings.svelte`) go through the Ergopti+ `t()` dictionary
 them carries a section-level `lang="fr"` any more (French example words keep
 their own). The statement restores the Ergopti+ language choice and offers its
 toggle; the dialog follows it with `lang={i18n.lang}` inside the French site
-header. `tools/test/test-ergopti-plus-languages.cjs`
-and `tools/test/test-site-languages.cjs` fail when a French-only section comes
+header. `tools/test/test-site-languages.cjs` fails when a French-only section comes
 back under the English page, so a new section is written through `t()` from the
 start. The rest of the site keeps no locale system; the 21 locales stay the
 apps' own.
@@ -4486,8 +4489,8 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   44 px minimum for every control over raising each window as it is next
   reworked. Mechanism: one zero-specificity rule in
   `apps/ergoptia/src/_shared/ui/theme.css` (token `--theme-target-min`) for
-  the app windows and the Studio frames, and its twin in
-  `apps/site/src/web/lib/css/accessibility.css` (`--site-target-min`) for the site. A
+  the app windows and the Studio frames, and the token `--target` of
+  `apps/site/src/web/lib/design/base.css` for the site. A
   `min-*-size` wins over a page's own height, so a page that wants a smaller
   control must write its own minimum, which the `target-size-enhanced` rows of
   the two accessibility ratchets refuse. A native checkbox or radio button

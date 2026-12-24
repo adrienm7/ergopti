@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2367,
-		"total": 13954,
-		"app": 13349,
+		"files": 2318,
+		"total": 13499,
+		"app": 12922,
 		"reverse_dns": 224,
-		"lab": 381
+		"lab": 353
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -58,7 +58,7 @@
 			"app": 2
 		},
 		".prettierignore": {
-			"app": 24
+			"app": 15
 		},
 		".signpath/artifact-configuration.xml": {
 			"app": 5
@@ -3428,30 +3428,6 @@
 		"apps/lab/src/web/layout_try/try_page.js": {
 			"lab": 1
 		},
-		"apps/site/src/web/lib/components/A11ySettings.svelte": {
-			"app": 3,
-			"lab": 2
-		},
-		"apps/site/src/web/lib/components/ErgoptiPlus.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/lib/components/Ergoptia.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/lib/components/LegacyShell.svelte": {
-			"app": 1,
-			"lab": 1
-		},
-		"apps/site/src/web/lib/components/SubNav.svelte": {
-			"app": 1,
-			"lab": 1
-		},
-		"apps/site/src/web/lib/css/accessibility.css": {
-			"app": 1
-		},
-		"apps/site/src/web/lib/css/ergopti_name.css": {
-			"app": 1
-		},
 		"apps/site/src/web/lib/js/comparerLink.js": {
 			"app": 1
 		},
@@ -3461,25 +3437,15 @@
 		"apps/site/src/web/lib/js/frameTheme.js": {
 			"lab": 1
 		},
-		"apps/site/src/web/lib/js/getGitHubRelease.js": {
-			"app": 2
-		},
 		"apps/site/src/web/lib/js/getVersions.js": {
 			"app": 2
 		},
 		"apps/site/src/web/lib/js/siteNavigation.js": {
-			"app": 33,
-			"lab": 6
+			"app": 6,
+			"lab": 3
 		},
 		"apps/site/src/web/lib/js/tryLink.js": {
 			"app": 1
-		},
-		"apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonPlus.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/accessibilite/+page.svelte": {
-			"app": 11,
-			"lab": 7
 		},
 		"apps/site/src/web/routes/editeur/+page.svelte": {
 			"lab": 1
@@ -3511,137 +3477,28 @@
 		"apps/site/src/web/routes/ergopti-plus/presentation/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergopti/presentation/+page.svelte": {
-			"app": 3
-		},
-		"apps/site/src/web/routes/ergopti/presentation/alternance_mains.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/chiffres_acces_direct.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/ergopti_plus.svelte": {
-			"app": 7
-		},
-		"apps/site/src/web/routes/ergopti/presentation/espace_insecable_automatique.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/introduction_ergopti.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/minimisation_sfbs.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/placement_logique_touches.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/utilisation_une_main.svelte": {
-			"app": 6
-		},
 		"apps/site/src/web/routes/ergopti/utilisation/+page.svelte": {
 			"lab": 1
-		},
-		"apps/site/src/web/routes/ergoptia/+layout.svelte": {
-			"app": 10
-		},
-		"apps/site/src/web/routes/ergoptia/Compare.svelte": {
-			"app": 8
-		},
-		"apps/site/src/web/routes/ergoptia/DriverFrame.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte": {
-			"app": 5
-		},
-		"apps/site/src/web/routes/ergoptia/KeyboardPower.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/LangToggle.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/LiveWpm.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/MetricsSection.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergoptia/Personas.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/Platforms.svelte": {
-			"app": 7
-		},
-		"apps/site/src/web/routes/ergoptia/Steps.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/StickyCta.svelte": {
-			"app": 3
-		},
-		"apps/site/src/web/routes/ergoptia/Trackpad.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/WindowChrome.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/action-platforms.js": {
-			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/configuration/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergoptia/countup.js": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/ergoptia.css": {
-			"app": 4
-		},
 		"apps/site/src/web/routes/ergoptia/faq/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergoptia/fonctionnalites/+page.server.js": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/fonctionnalites/+page.svelte": {
-			"app": 4
+			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/hotstrings/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergoptia/i18n.svelte.js": {
-			"app": 3
-		},
 		"apps/site/src/web/routes/ergoptia/ia/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergoptia/installation/+page.server.js": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/installation/+page.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergoptia/locales/en.js": {
-			"app": 52,
-			"lab": 14
+			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/presentation/+page.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergoptia/reveal.js": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/site-data.server.js": {
-			"app": 6
-		},
-		"apps/site/src/web/routes/ergoptia/state.svelte.js": {
-			"app": 3
-		},
-		"apps/site/src/web/routes/ergoptia/tabs.js": {
 			"app": 1
 		},
 		"apps/site/src/web/routes/studio/+page.svelte": {
@@ -3659,17 +3516,17 @@
 		"apps/site/src/web/static/img/logo/studio.svg": {
 			"lab": 1
 		},
+		"apps/video/src/common/scripts/driver-facts.mjs": {
+			"app": 2
+		},
 		"apps/video/src/common/scripts/prepare.mjs": {
-			"app": 3
+			"app": 1
 		},
 		"apps/video/src/common/scripts/render-gifs.mjs": {
 			"app": 1
 		},
-		"apps/video/src/common/styles.ts": {
-			"app": 2
-		},
 		"package.json": {
-			"app": 5
+			"app": 3
 		},
 		"packages/analysis/analyzer/catalog/common/analysis_model.json": {
 			"app": 2
@@ -4302,7 +4159,7 @@
 			"app": 2
 		},
 		"tools/build/generators.cjs": {
-			"app": 12
+			"app": 7
 		},
 		"tools/build/homebrew-cask.cjs": {
 			"app": 5
@@ -4440,7 +4297,7 @@
 			"app": 5
 		},
 		"tools/ci/site-artifact.cjs": {
-			"app": 5
+			"app": 2
 		},
 		"tools/ci/windows-exe-av-sites.json": {
 			"app": 2
@@ -4482,7 +4339,7 @@
 			"app": 3
 		},
 		"tools/codegen/codegen-feature-inventory.cjs": {
-			"app": 10
+			"app": 5
 		},
 		"tools/codegen/codegen-file-system-ports.cjs": {
 			"app": 1
@@ -5166,15 +5023,15 @@
 			"app": 1
 		},
 		"tools/test/browser/site-accessibility.playwright.cjs": {
-			"app": 4,
+			"app": 3,
 			"lab": 2
 		},
 		"tools/test/browser/site-artifact-smoke.playwright.cjs": {
-			"app": 4,
+			"app": 3,
 			"lab": 1
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
-			"app": 62
+			"app": 42
 		},
 		"tools/test/browser/studio-controls.cjs": {
 			"app": 4
@@ -5210,7 +5067,7 @@
 			"lab": 1
 		},
 		"tools/test/features/shared-ui/suite.json": {
-			"app": 8,
+			"app": 4,
 			"lab": 2
 		},
 		"tools/test/fixtures/badge-root-predecessor/macos_menu_ui_init.lua.txt": {
@@ -5553,7 +5410,7 @@
 			"app": 1
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"app": 118
+			"app": 7
 		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
 			"app": 1
@@ -5594,9 +5451,6 @@
 		},
 		"tools/test/support/windows-startup-log-runtime.cjs": {
 			"app": 1
-		},
-		"tools/test/test-action-catalogue-codegen.cjs": {
-			"app": 3
 		},
 		"tools/test/test-action-catalogue-shared-projection.cjs": {
 			"app": 1
@@ -5891,9 +5745,6 @@
 		"tools/test/test-encryptor-shared-vectors.cjs": {
 			"app": 1
 		},
-		"tools/test/test-ergopti-plus-languages.cjs": {
-			"app": 10
-		},
 		"tools/test/test-ergopti-shortcut-letters.cjs": {
 			"app": 3
 		},
@@ -6167,7 +6018,7 @@
 			"app": 5
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
-			"app": 20
+			"app": 16
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
 			"app": 3
@@ -6206,7 +6057,7 @@
 			"app": 9
 		},
 		"tools/test/test-linux-feature-parity.cjs": {
-			"app": 21
+			"app": 10
 		},
 		"tools/test/test-linux-field-report-contract.cjs": {
 			"app": 11
@@ -6367,10 +6218,10 @@
 			"app": 5
 		},
 		"tools/test/test-locale-names-single-source.cjs": {
-			"app": 4
+			"app": 1
 		},
 		"tools/test/test-locale-order-single-source.cjs": {
-			"app": 6
+			"app": 4
 		},
 		"tools/test/test-locale-resolution-single-source.cjs": {
 			"app": 6
@@ -6803,7 +6654,7 @@
 			"app": 1
 		},
 		"tools/test/test-release-notes-assets-are-uploaded.cjs": {
-			"app": 6
+			"app": 5
 		},
 		"tools/test/test-release-packaging-workflow.cjs": {
 			"app": 62
@@ -6887,20 +6738,17 @@
 			"app": 1
 		},
 		"tools/test/test-showcase-action-platforms.cjs": {
-			"app": 5
+			"app": 1
 		},
 		"tools/test/test-site-accessibility-ratchet.cjs": {
 			"app": 7
 		},
 		"tools/test/test-site-former-routes.cjs": {
-			"app": 9,
+			"app": 6,
 			"lab": 1
 		},
-		"tools/test/test-site-github-release.cjs": {
-			"app": 4
-		},
 		"tools/test/test-site-languages.cjs": {
-			"app": 6,
+			"app": 3,
 			"lab": 1
 		},
 		"tools/test/test-slot-roles-single-source.cjs": {

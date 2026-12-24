@@ -128,7 +128,6 @@ async function run() {
 			assert.equal(smoke.githubFixture(url), null);
 	});
 	function pagePort({
-		unhydrated = false,
 		http = false,
 		invisible = false,
 		foreignNavigation = false,
@@ -206,7 +205,7 @@ async function run() {
 						if (selector === smoke.NAVIGATION_LINK) {
 							url = navigationTarget;
 							navigationWait();
-						} else if (!unhydrated) visible = !visible;
+						}
 					},
 					async getAttribute(name) {
 						if (selector === '#input-text') {
@@ -240,15 +239,14 @@ async function run() {
 							assert.equal(emulationBusy, 'false', 'Emulation is busy');
 							return;
 						}
-						if (selector === '#clavier-ref') assert.equal(visible, state === 'visible');
-						else assert.equal(invisible, false);
+						assert.equal(invisible, false);
 					}
 				};
 			}
 		};
 	}
 	await check(
-		'actual browser assertion body visits all authored routes and toggles twice',
+		'actual browser assertion body visits all authored routes and follows one link',
 		async () => {
 			const page = pagePort();
 			await smoke.exercisePage(page, 'http://127.0.0.1:12345', '/dev', { local: [], page: [] });
@@ -256,11 +254,7 @@ async function run() {
 				page.routes,
 				smoke.SITE_ROUTES.map((route) => 'http://127.0.0.1:12345/dev' + route)
 			);
-			assert.equal(
-				page.clicks.length,
-				smoke.SITE_ROUTES.filter(smoke.isLayoutRoute).length * 2 + 1,
-				'the reference keyboard toggles twice on each layout page, plus one navigation'
-			);
+			assert.deepEqual(page.clicks, [smoke.NAVIGATION_LINK], 'one navigation');
 		}
 	);
 	await check('a followed link retains the target prefix', async () => {
@@ -341,8 +335,6 @@ async function run() {
 			assert.ok(
 				page.heads.every((url) => url.startsWith('http://127.0.0.1:1' + base + '/documents/'))
 			);
-			await smoke.exerciseDownloads(page, 'http://127.0.0.1:1', base, smoke.PLUS_DOWNLOADS_ROUTE);
-			assert.equal(page.heads.length, 2, 'remote binaries are never fetched');
 		}
 		for (const options of [{ wrongDownload: true }, { missingDownload: true }]) {
 			const page = pagePort(options);
@@ -353,8 +345,8 @@ async function run() {
 			assert.equal(page.disposed, options.missingDownload ? 1 : 0);
 		}
 	});
-	await check('unhydrated/absent UI, HTTP, page and resource errors cannot qualify', async () => {
-		for (const options of [{ unhydrated: true }, { http: true }, { invisible: true }])
+	await check('absent UI, HTTP, page and resource errors cannot qualify', async () => {
+		for (const options of [{ http: true }, { invisible: true }])
 			await assert.rejects(() =>
 				smoke.exercisePage(pagePort(options), 'http://127.0.0.1:1', '', { local: [], page: [] })
 			);
@@ -692,17 +684,14 @@ async function run() {
 		assert.equal(closed, 1, 'actual withBrowser retires the recording context owner');
 		assert.deepEqual(options, { serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
 		const sourceRoot = path.resolve(path.dirname(sourceFile), '../../..');
-		const header = fs.readFileSync(
-			path.join(sourceRoot, 'apps/site/src/web/lib/components/Header.svelte'),
+		const styles = fs.readFileSync(
+			path.join(sourceRoot, 'apps/site/src/web/lib/design/components.css'),
 			'utf8'
 		);
-		assert.match(header, /@media\s*\(max-width:\s*1280px\)/);
-		assert.match(
-			header,
-			/header \.menu-btn:not\(\[aria-expanded='true'\]\) ~ #menu\s*\{\s*height: 0;/
-		);
+		// The menu of a narrow window: its links are behind a button there.
+		const [, narrow] = styles.match(/@media \(max-width: ([\d.]+)rem\) \{\s*\.top-row/);
 		assert.ok(
-			options.viewport.width > 1280,
+			options.viewport.width > narrow * 16,
 			'desktop navigation stays outside the closed mobile menu'
 		);
 	});
@@ -712,10 +701,7 @@ async function run() {
 		const sourceFile = path.join(__dirname, '../browser/site-artifact-smoke.playwright.cjs');
 		const source = fs.readFileSync(sourceFile, 'utf8');
 		const sourceRoot = path.resolve(path.dirname(sourceFile), '../../..');
-		// The shared template, then what LegacyShell adds to the former pages.
-		const html = ['app.html', 'lib/legacy-head.html']
-			.map((file) => fs.readFileSync(path.join(sourceRoot, 'apps/site/src/web', file), 'utf8'))
-			.join('');
+		const html = fs.readFileSync(path.join(sourceRoot, 'apps/site/src/web/app.html'), 'utf8');
 		const { startTags } = require('../lib/html-scan.cjs');
 		const authored = [];
 		for (const element of startTags(html, ['link', 'script'])) {

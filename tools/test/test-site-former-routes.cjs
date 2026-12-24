@@ -41,15 +41,21 @@ const SCRIPT_CLOSE = '</scr' + 'ipt>';
 // The app's former section: its overview and each sub-page under the old name.
 const APP = `/${products.name('app', 'route')}`;
 const OLD_APP = '/ergopti-plus';
-const APP_SUB_PAGES = ['presentation', 'hotstrings', 'fonctionnalites', 'installation'];
-// The app pages an English page of the new site replaced, under both names of the section.
-const REPLACED = { hotstrings: 'text-expansion', ia: 'ai', configuration: 'settings', faq: 'help' };
+// Each French sub-page of the app, under both names of the section, and the page that says it now.
+const APP_SUB_PAGES = Object.freeze({
+	presentation: APP,
+	hotstrings: `${APP}/text-expansion`,
+	ia: `${APP}/ai`,
+	fonctionnalites: `${APP}/keys`,
+	configuration: `${APP}/settings`,
+	installation: '/download',
+	faq: `${APP}/help`
+});
 const FORMER = Object.freeze({
 	[OLD_APP]: APP,
-	...Object.fromEntries(APP_SUB_PAGES.map((sub) => [`${OLD_APP}/${sub}`, `${APP}/${sub}`])),
 	...Object.fromEntries(
-		Object.entries(REPLACED).flatMap(([former, page]) =>
-			[APP, OLD_APP].map((section) => [`${section}/${former}`, `${APP}/${page}`])
+		Object.entries(APP_SUB_PAGES).flatMap(([former, page]) =>
+			[APP, OLD_APP].map((section) => [`${section}/${former}`, page])
 		)
 	),
 	[OLD_APP + '-old']: APP,
@@ -64,7 +70,9 @@ const FORMER = Object.freeze({
 	'/ergopti/informations': '/fr/learn/layouts/ergopti',
 	'/utilisation': '/fr/download#layout',
 	'/ergopti/installation': '/fr/download#layout',
-	'/ergopti/utilisation': '/fr/lab/essayer?layout=ergopti'
+	'/ergopti/utilisation': '/fr/lab/essayer?layout=ergopti',
+	'/ergopti/presentation': '/fr/ergopti',
+	'/accessibilite': '/fr/accessibility'
 });
 
 // A link to one of the renamed sections, in a string, an attribute or a URL.
@@ -225,13 +233,10 @@ async function main() {
 		['#linux', '/fr/download#linux'],
 		['#linux-solutions', '/fr/download/linux#problems']
 	]) {
-		const hash = visited.startsWith('#') ? visited : '';
 		assert.equal(
 			forward('/ergopti/installation', `https://x/ergopti/installation${visited}`),
 			landed
 		);
-		if (!visited.startsWith('?'))
-			assert.equal(nav.legacyTarget(nav.LEGACY_PAGES['/ergopti/installation'], hash), landed);
 	}
 	assert.equal(
 		forward('/studio/essayer', 'https://x/dev/studio/essayer?layout=ergopti#input-text'),
@@ -240,17 +245,19 @@ async function main() {
 	);
 	assert.equal(
 		forward(OLD_APP + '/installation', `https://x${OLD_APP}/installation#ep-telecharger`),
-		'/ergoptia/installation#ep-telecharger'
+		'/download#ep-telecharger'
 	);
-	for (const [anchor, sub] of [
-		['ep-ia', 'ai'],
-		['ep-telecharger', 'installation'],
-		['ep-faq', 'help'],
-		['ep-pourqui', 'presentation']
+	for (const [anchor, page] of [
+		['ep-ia', `${APP}/ai#ep-ia`],
+		['ep-telecharger', '/download#ep-telecharger'],
+		['ep-faq', `${APP}/help#ep-faq`],
+		['ep-pourqui', `${APP}#ep-pourqui`],
+		// An anchor of the new page takes the place of the visited one.
+		['ep-tapholds', `${APP}/keys#tap-holds`]
 	])
 		assert.equal(
 			forward(OLD_APP, `https://x${OLD_APP}#${anchor}`),
-			`/ergoptia/${sub}#${anchor}`,
+			page,
 			`the one-page anchor #${anchor}`
 		);
 	assert.equal(forward(OLD_APP, `https://x${OLD_APP}#ep-demo`), '/ergoptia#ep-demo');
@@ -287,8 +294,6 @@ async function main() {
 		});
 	}
 	assert.deepEqual(offenders, [], 'links to a former app or Lab address');
-	for (const entry of [...nav.PRODUCTS, ...nav.LAYOUT_PAGES, ...nav.ERGOPTIA_PAGES])
-		assert.ok(isRealPage(entry.route), `navigation entry ${entry.route} is a real page`);
 
 	console.log(
 		`test-site-former-routes: OK (${Object.keys(FORMER).length} former addresses forward, ${files.length} site files link to none)`

@@ -566,7 +566,7 @@
 		{
 			"id": "generators-registered",
 			"always": true,
-			"ordinal": 718,
+			"ordinal": 717,
 			"name": "every file-writing codegen script is in the generator registry, and the pre-commit hook regenerates before formatting",
 			"cmd": "node",
 			"args": ["tools/test/test-generators-registered.cjs"],
@@ -574,7 +574,7 @@
 		},
 		{
 			"id": "js-0548",
-			"ordinal": 722,
+			"ordinal": 721,
 			"name": "Windows native test waits read the shared settle bound, children included",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-native-settle-bound.cjs"],
@@ -582,7 +582,7 @@
 		},
 		{
 			"id": "js-0552",
-			"ordinal": 752,
+			"ordinal": 751,
 			"name": "The Windows C# matcher corpus replay stays wired after the assembly build",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-screen-vision-replay-contract.cjs"],
@@ -590,7 +590,7 @@
 		},
 		{
 			"id": "js-0553",
-			"ordinal": 753,
+			"ordinal": 752,
 			"name": "The report-sharing Windows replay selection matches the AutoHotkey test names",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-report-sharing-selection.cjs"],
@@ -622,7 +622,7 @@
 		},
 		{
 			"id": "js-fixture-git-isolation",
-			"ordinal": 796,
+			"ordinal": 795,
 			"name": "a hook's GIT_DIR never reaches a fixture repository, and every repository-creating fixture isolates its git calls",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-fixture-git-isolation.cjs"],
@@ -630,7 +630,7 @@
 		},
 		{
 			"id": "js-pre-push-hook",
-			"ordinal": 797,
+			"ordinal": 796,
 			"name": "the pre-push hook lets a push through only on a verify-change pass and aborts it when interrupted",
 			"cmd": "node",
 			"args": ["tools/test/test-pre-push-hook.cjs"],
@@ -638,7 +638,7 @@
 		},
 		{
 			"id": "js-change-verdict",
-			"ordinal": 798,
+			"ordinal": 797,
 			"name": "verify-change blocks only on reds a change introduces: missing prerequisites skip, reds also red on the base pass",
 			"cmd": "node",
 			"args": ["tools/test/test-change-verdict.cjs"],
@@ -646,7 +646,7 @@
 		},
 		{
 			"id": "js-0562",
-			"ordinal": 802,
+			"ordinal": 801,
 			"name": "The change impact planner runs a feature's lanes only, no native lane for docs, and every lane for shared infrastructure",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-change-impact.cjs"],
@@ -662,7 +662,7 @@
 		},
 		{
 			"id": "js-0564",
-			"ordinal": 810,
+			"ordinal": 809,
 			"name": "A lane's Unit stage runs only the tests of the features a change touches, every row for anything else",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-unit-scope.cjs"],
@@ -678,7 +678,7 @@
 		},
 		{
 			"id": "js-contributor-templates",
-			"ordinal": 848,
+			"ordinal": 847,
 			"name": "CODEOWNERS has one catch-all owner and the pull request template carries the delivery sections",
 			"cmd": "node",
 			"args": ["tools/test/test-contributor-templates.cjs"],
@@ -686,7 +686,7 @@
 		},
 		{
 			"id": "js-doctor",
-			"ordinal": 853,
+			"ordinal": 852,
 			"name": "npm run doctor reports every host problem with its fix and mise.toml keeps the single version pins",
 			"cmd": "node",
 			"args": ["tools/test/test-doctor.cjs"],
@@ -694,7 +694,7 @@
 		},
 		{
 			"id": "js-howto-recipes",
-			"ordinal": 887,
+			"ordinal": 886,
 			"name": "every docs/howto recipe is indexed and names only existing paths and npm scripts",
 			"cmd": "node",
 			"args": ["tools/test/test-howto-recipes.cjs"],
@@ -702,7 +702,7 @@
 		},
 		{
 			"id": "js-shared-config",
-			"ordinal": 890,
+			"ordinal": 887,
 			"name": "lint, format and TypeScript settings live once at the root and every module extends them",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-config.cjs"],
@@ -710,7 +710,7 @@
 		},
 		{
 			"id": "js-deprecations",
-			"ordinal": 891,
+			"ordinal": 888,
 			"name": "a deprecated module export or npm script warns for a whole major version before its removal",
 			"cmd": "node",
 			"args": ["tools/test/test-deprecations.cjs"],
@@ -719,7 +719,7 @@
 		{
 			"id": "agent-skills-references",
 			"always": true,
-			"ordinal": 892,
+			"ordinal": 889,
 			"name": "Agent Skills name only paths, scripts, links and memory entries that exist",
 			"cmd": "node",
 			"args": ["tools/test/test-agent-skills-references.cjs"],
@@ -727,7 +727,7 @@
 		},
 		{
 			"id": "js-parallel-runners",
-			"ordinal": 893,
+			"ordinal": 890,
 			"name": "concurrent JS checks share the host's cores and keep every red of a sequential run",
 			"cmd": "node",
 			"args": ["tools/test/test-parallel-runners.cjs"],
@@ -736,7 +736,7 @@
 		},
 		{
 			"id": "js-lua-shards",
-			"ordinal": 894,
+			"ordinal": 891,
 			"name": "the sharded Lua suites run every listed file and name each red one",
 			"cmd": "node",
 			"args": ["tools/test/test-lua-shards.cjs"],
@@ -745,7 +745,7 @@
 		},
 		{
 			"id": "js-derived-cache",
-			"ordinal": 895,
+			"ordinal": 892,
 			"name": "a cached computation is reused only for the exact inputs that made it",
 			"cmd": "node",
 			"args": ["tools/test/test-derived-cache.cjs"],
@@ -753,7 +753,7 @@
 		},
 		{
 			"id": "js-gate-evidence",
-			"ordinal": 896,
+			"ordinal": 894,
 			"name": "a gate that passed is reused only on the exact commit, history, host and files",
 			"cmd": "node",
 			"args": ["tools/test/test-gate-evidence.cjs"],
@@ -761,7 +761,7 @@
 		},
 		{
 			"id": "js-browser-scenarios",
-			"ordinal": 897,
+			"ordinal": 895,
 			"name": "page test scenarios all run, one per browser, and every fault is reported",
 			"cmd": "node",
 			"args": ["tools/test/test-browser-scenarios.cjs"],
@@ -769,7 +769,7 @@
 		},
 		{
 			"id": "js-ahk-wine-suite",
-			"ordinal": 908,
+			"ordinal": 905,
 			"name": "a Linux host runs the Windows suite under Wine, and the ledger of what Wine cannot pass only shrinks",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-wine-suite.cjs"],
@@ -777,7 +777,7 @@
 		},
 		{
 			"id": "js-0570",
-			"ordinal": 921,
+			"ordinal": 918,
 			"name": "AHK reserved words (no variable named after a word AutoHotkey refuses at load, which ends the whole suite)",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reserved-words.cjs"],
@@ -785,7 +785,7 @@
 		},
 		{
 			"id": "js-ci-part-plan",
-			"ordinal": 925,
+			"ordinal": 922,
 			"name": "a dev push runs only what its files can break, carries every older red until it is green, and leaves no path unclassified",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-part-plan.cjs"],
@@ -793,7 +793,7 @@
 		},
 		{
 			"id": "ahk-reload-while-typing",
-			"ordinal": 934,
+			"ordinal": 931,
 			"name": "typing through a Windows reload loses no key and always leaves a driver (real driver, under Wine)",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-while-typing.cjs"],
@@ -801,7 +801,7 @@
 		},
 		{
 			"id": "ahk-reload-prepared-boot",
-			"ordinal": 940,
+			"ordinal": 937,
 			"name": "a Windows boot that has not taken over yet writes nothing and owns nothing",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-prepared-boot.cjs"],
@@ -809,7 +809,7 @@
 		},
 		{
 			"id": "ahk-reload-prepared",
-			"ordinal": 946,
+			"ordinal": 943,
 			"name": "a prepared Windows reload hands the keys over while typing, and every fallback ends with a driver",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-prepared.cjs"],
@@ -817,7 +817,7 @@
 		},
 		{
 			"id": "js-stress-plan",
-			"ordinal": 947,
+			"ordinal": 944,
 			"name": "a stress run is replayable from its seed, runs every file and names the tests that give two answers",
 			"cmd": "node",
 			"args": ["tools/test/test-stress-plan.cjs"],
@@ -825,7 +825,7 @@
 		},
 		{
 			"id": "js-unstable-tests",
-			"ordinal": 948,
+			"ordinal": 945,
 			"name": "no test gains a wait, a budget or a sleep that answers for the host instead of the code (ratchet)",
 			"cmd": "node",
 			"args": ["tools/test/find-unstable-tests.cjs"],
@@ -834,7 +834,7 @@
 		},
 		{
 			"id": "js-unstable-tests-detector",
-			"ordinal": 949,
+			"ordinal": 946,
 			"name": "the unstable-test detector finds each shape that failed a correct driver and leaves its replacement alone",
 			"cmd": "node",
 			"args": ["tools/test/test-find-unstable-tests.cjs"],
@@ -842,7 +842,7 @@
 		},
 		{
 			"id": "js-linux-session-bench",
-			"ordinal": 986,
+			"ordinal": 983,
 			"name": "Linux session bench: the pasted expansions have a daemon of their own and their own budgets",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-session-bench.cjs"],
@@ -850,7 +850,7 @@
 		},
 		{
 			"id": "js-find-order-culprit",
-			"ordinal": 987,
+			"ordinal": 984,
 			"name": "the search for the earlier test that turns one red names exactly the tests that are needed",
 			"cmd": "node",
 			"args": ["tools/test/test-find-order-culprit.cjs"],
@@ -858,7 +858,7 @@
 		},
 		{
 			"id": "js-letters-in-every-language",
-			"ordinal": 988,
+			"ordinal": 985,
 			"name": "no shell script or shared page compares letters by the user's language (Turkish leaves i out of a-z and turns I into ı)",
 			"cmd": "node",
 			"args": ["tools/test/test-letters-in-every-language.cjs"],
@@ -867,7 +867,7 @@
 		},
 		{
 			"id": "ahk-home-row-live",
-			"ordinal": 991,
+			"ordinal": 988,
 			"name": "the home row modifiers of the real Windows driver type timed streams right, on the system layout and the emulated one",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-home-row-live.cjs"],

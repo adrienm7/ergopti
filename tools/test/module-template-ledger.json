@@ -23,6 +23,7 @@
 		"i18n:common/core.lua": "Reads the locale file itself; the drivers must hand their file reader in.",
 		"updater:common/engine/rate_limit.lua": "Formats an epoch with the C library calendar; it needs the shared civil-date arithmetic.",
 		"video:common/scripts/check-flicker.mjs": "Node build scripts of an independent project, never run by the app; its template split leaves them here.",
+		"video:common/scripts/driver-facts.mjs": "Node build scripts of an independent project, never run by the app; its template split leaves them here.",
 		"video:common/scripts/keyviz-webpack.mjs": "Node build scripts of an independent project, never run by the app; its template split leaves them here.",
 		"video:common/scripts/make-audio.mjs": "Node build scripts of an independent project, never run by the app; its template split leaves them here.",
 		"video:common/scripts/poster.mjs": "Node build scripts of an independent project, never run by the app; its template split leaves them here.",
@@ -40,11 +41,6 @@
 		"video:windows": "Two capture scripts an independent project starts by path."
 	},
 	"generated": {
-		"site:web/routes/{app.slug}/action-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
-		"site:web/routes/{app.slug}/behavior-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
-		"site:web/routes/{app.slug}/feature-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
-		"site:web/routes/{app.slug}/input-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
-		"site:web/routes/{app.slug}/menu-gaps.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/static/img/apps/app-cloner.ico": "A public file: its folder is its URL, so it cannot sit in _generated/.",
 		"site:web/static/img/apps/encryptor.ico": "A public file: its folder is its URL, so it cannot sit in _generated/.",
 		"site:web/static/img/logo/logo_macos_app_icon.png": "A public file: its folder is its URL, so it cannot sit in _generated/.",

@@ -93,10 +93,6 @@ const TRANSLATED_ROUTES = Object.freeze([
 ]);
 const SITE_ROUTES = Object.freeze([
 	...TRANSLATED_ROUTES,
-	'/ergopti/presentation',
-	'/ergoptia/presentation',
-	'/ergoptia/fonctionnalites',
-	'/ergoptia/installation',
 	'/docs',
 	'/docs/add-a-language',
 	...TRANSLATED_ROUTES.map((route) => (route === '/' ? '/fr' : `/fr${route}`))
