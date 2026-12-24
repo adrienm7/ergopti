@@ -168,7 +168,9 @@ local function describe_projection(helpers)
 		helpers.assert_eq(report.modifier_differences, {})
 		helpers.assert_eq(report.empty_cells, {})
 	end)
+end
 
+local function describe_projection_reports(helpers)
 	helpers.it("compares the fifth level too when the source holds one", function()
 		local canonical = Builder.layout({ maps = { [0] = { "a" }, [1] = { "b" } },
 			selects = { { index = 1, modifiers = { { required = { "level5" }, optional = {} } } } } })
@@ -275,6 +277,7 @@ function M.register(helpers)
 		describe_level_plan(helpers)
 		describe_types(helpers)
 		describe_projection(helpers)
+		describe_projection_reports(helpers)
 		describe_convert(helpers)
 	end)
 end
