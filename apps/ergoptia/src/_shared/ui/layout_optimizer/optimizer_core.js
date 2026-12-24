@@ -1295,7 +1295,7 @@ var LAYOUT_OPTIMIZER = (function () {
 						const trial = tryPair(r, a, b);
 						swap(r.assignment, r.slotOf, a, b);
 						// A unit that never moved has no hold: undefined is past no move.
-						const tabu = r.tabuUntil.get(a) > r.moves || r.tabuUntil.get(b) > r.moves;
+						const tabu = pair.some((unit) => r.tabuUntil.get(unit) > r.moves);
 						if (
 							(!tabu || trial.value > best.score) &&
 							(!list.best || trial.value > list.best.value)

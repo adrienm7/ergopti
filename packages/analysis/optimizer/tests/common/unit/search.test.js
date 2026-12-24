@@ -145,18 +145,70 @@ test('a tabu move holds its two characters for a quarter of the movable ones', (
 	});
 	const p = O.problem(E, start);
 	assert.equal(p.movable.length, 24);
-	O.run(p, { objective: scored, method: 'tabu', seed: 5, iterations: 24 * 60 });
+	const search = O.createSearch(p, {
+		objective: scored,
+		method: 'tabu',
+		seed: 5,
+		iterations: 2400
+	});
 	const lastMove = new Map();
 	const rests = [];
-	for (let move = 1; move < scored.stood.length; move++) {
-		const [before, now] = [scored.stood[move - 1], scored.stood[move]];
+	let before = letters.join('');
+	// A move is drawn from 24 trials; one whose candidates were all held moves nothing.
+	for (let move = 1; move <= 100; move++) {
+		search.step(24);
+		const now = scored.stood.at(-1);
 		for (const char of letters)
 			if (before.indexOf(char) !== now.indexOf(char)) {
 				if (lastMove.has(char)) rests.push(move - lastMove.get(char));
 				lastMove.set(char, move);
 			}
+		before = now;
 	}
 	assert.equal(Math.min(...rests), 7, 'free again on the seventh move, not before');
+});
+
+/** How many trades of two characters lead from one text to another. */
+function tradesBetween(from, to) {
+	const seen = new Set();
+	let cycles = 0;
+	for (const start of from) {
+		if (!seen.has(start)) cycles += 1;
+		for (let char = start; !seen.has(char); char = to[from.indexOf(char)]) seen.add(char);
+	}
+	return from.length - cycles;
+}
+
+test('a climb that ends is kicked from the best optimum so far, not from the last', () => {
+	const letters = 'abcdefghijkl';
+	const keys = Object.keys(E.libraryLayouts().find(({ id }) => id === 'qwerty').rows)
+		.filter((code) => /^Key/.test(code))
+		.slice(0, letters.length);
+	const score = (text) =>
+		Array.from(text).reduce(
+			(sum, char, i) => sum + ((char.codePointAt(0) * (i + 3) * 37) % 101),
+			0
+		);
+	const scored = objective(score);
+	const start = layout(Object.fromEntries(keys.map((code, i) => [code, letters[i]])));
+	O.run(O.problem(E, start), {
+		objective: scored,
+		method: 'hill_climbing',
+		seed: 2,
+		iterations: 6000
+	});
+	let best = null;
+	let fromAnEarlierOne = 0;
+	for (let i = 1; i < scored.stood.length; i++) {
+		const [before, now] = [scored.stood[i - 1], scored.stood[i]];
+		// A climb makes one trade and gains by it; anything else is a kick.
+		if (score(now) > score(before) && tradesBetween(before, now) === 1) continue;
+		if (best === null || score(before) > score(best)) best = before;
+		else if (score(before) < score(best)) fromAnEarlierOne += 1;
+		assert.ok(tradesBetween(best, now) <= 3, `kick ${i} leaves ${best} for ${now}`);
+	}
+	assert.notEqual(best, letters);
+	assert.ok(fromAnEarlierOne > 0, 'some climb ended lower than the best');
 });
 
 // ============================
