@@ -68,6 +68,7 @@ helpers.describe("MLX HuggingFace login PAUSE (1)", function()
 			task:complete(0)
 			helpers.assert_eq(fx.notes(), {}, "the joined task's late terminal is inert")
 			helpers.assert_eq(fx.terminals, {})
+			helpers.assert_eq(#fx.finishes, 0, "a joined flow owes no terminal")
 		end)
 	end)
 

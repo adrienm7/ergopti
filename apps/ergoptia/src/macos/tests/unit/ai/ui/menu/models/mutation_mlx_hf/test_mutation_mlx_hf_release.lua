@@ -176,6 +176,7 @@ helpers.describe("MLX HuggingFace token window release (3)", function()
 				fx.validate("hf_typed")
 				helpers.assert_eq(fx.labels(),
 					{ "HuggingFace token-processing dispatch refusal" })
+				helpers.assert_eq(fx.terminals, { false })
 				helpers.assert_eq(fx.settles, 1)
 			end)
 		end)

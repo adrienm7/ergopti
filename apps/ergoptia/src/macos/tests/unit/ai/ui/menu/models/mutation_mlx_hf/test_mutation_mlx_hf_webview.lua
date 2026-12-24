@@ -217,6 +217,7 @@ helpers.describe("MLX HuggingFace token window failures (1)", function()
 				fx.ucc_hook = hook
 				fx.open_prompt()
 				helpers.assert_eq(fx.labels(), { BRIDGE_FAILURE })
+				helpers.assert_eq(fx.terminals, { false })
 				helpers.assert_eq(#fx.of("show_webview"), 0)
 				helpers.assert_eq(#fx.of("setCallback"), 0)
 				helpers.assert_eq(fx.settles, 1)
@@ -228,6 +229,7 @@ helpers.describe("MLX HuggingFace token window failures (1)", function()
 				fx.set_callback_hook = function(_, fn) if fn then return hook() end end
 				fx.open_prompt()
 				helpers.assert_eq(fx.labels(), { CALLBACK_REFUSAL })
+				helpers.assert_eq(fx.terminals, { false })
 				helpers.assert_eq(#fx.of("show_webview"), 0)
 				helpers.assert_eq(fx.settles, 1)
 			end)
@@ -251,6 +253,12 @@ helpers.describe("MLX HuggingFace token window failures (1)", function()
 				fx.show_hook = hook
 				fx.open_prompt()
 				helpers.assert_eq(fx.labels(), { VIEW_FAILURE })
+				helpers.assert_eq(fx.terminals, { false })
+				local kinds = {}
+				for _, kind in ipairs(fx.kinds()) do
+					if kind == "on_done" or kind == "settle" then kinds[#kinds + 1] = kind end
+				end
+				helpers.assert_eq(kinds, { "on_done", "settle" }, "the terminal precedes settlement")
 				helpers.assert_eq(fx.errors, {})
 				helpers.assert_eq(fx.settles, 1)
 			end)
@@ -311,6 +319,7 @@ helpers.describe("MLX HuggingFace token window failures (2)", function()
 			end
 			fx.open_prompt()
 			helpers.assert_eq(fx.webview.deletes, 2)
+			helpers.assert_eq(#fx.errors, 3, "a settled rollback reports nothing more")
 			helpers.assert_eq(fx.terminals, { false })
 			helpers.assert_eq(fx.settles, 1)
 		end)
@@ -369,14 +378,16 @@ helpers.describe("MLX HuggingFace token window failures (3)", function()
 
 	helpers.it("honours a close reported before the window was published", function()
 		with(nil, function(fx)
+			local early
 			fx.show_hook = function(options)
 				local view = fixture.new_webview(fx, options)
 				options.on_close()
-				helpers.assert_eq(fx.settles, 0)
+				early = { fx.settles, #fx.of("setCallback"), #fx.terminals }
 				options.on_webview_created(view)
 				return view
 			end
 			fx.open_prompt()
+			helpers.assert_eq(early, { 0, 1, 0 }, "nothing is released before publication")
 			helpers.assert_eq(fx.labels(), { CLOSE })
 			helpers.assert_eq(fx.settles, 1)
 		end)
@@ -384,14 +395,16 @@ helpers.describe("MLX HuggingFace token window failures (3)", function()
 
 	helpers.it("releases at once a window closed after publication", function()
 		with(nil, function(fx)
+			local released
 			fx.show_hook = function(options)
 				local view = fixture.new_webview(fx, options)
 				options.on_webview_created(view)
 				options.on_close()
-				helpers.assert_eq(fx.of("setCallback")[2], { "setCallback", "nil" })
+				released = fx.of("setCallback")[2]
 				return view
 			end
 			fx.open_prompt()
+			helpers.assert_eq(released, { "setCallback", "nil" })
 			helpers.assert_eq(fx.settles, 1)
 			helpers.assert_eq(#fx.labels(), 1)
 		end)

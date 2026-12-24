@@ -210,6 +210,10 @@ helpers.describe("MLX HuggingFace login program", function()
 		end)
 	end
 
+	helpers.it("validates a one-character token like any other", function()
+		helpers.assert_eq(one(execute("ok", "x", false), "saved"), "x")
+	end)
+
 	helpers.it("refuses a blank stdin line without any request", function()
 		local report = execute("ok", "   ", false)
 		helpers.assert_eq(one(report, "exit"), "1")

@@ -106,7 +106,7 @@ local function add_tasks(world, modules)
 			function task.emit(stdout, stderr) return on_stream(task, stdout, stderr) end
 			function task.terminate(self)
 				helpers.assert_eq(self, task, "a signal addresses its own task")
-				return world.event("task terminate " .. kind, true)
+				return world.event("task terminate " .. kind, task)
 			end
 			function task.isRunning(self)
 				helpers.assert_eq(self, task, "a probe addresses its own task")

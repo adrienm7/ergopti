@@ -169,6 +169,48 @@ helpers.describe("MLX reattached download pause accounting", function()
 		end)
 	end)
 
+	helpers.it("counts a timer armed while another one is armed by the resume", function()
+		run({}, function(world)
+			world.reattached()
+			world.obj.pause_reattached_download()
+			world.fire(3)
+			local settled
+			world.once("timer arm 3", function(...)
+				world.task("tail").finish(0, "", "")
+				settled = world.obj.pause_reattached_download()
+				return ...
+			end)
+			eq(world.obj.resume_reattached_download(), false)
+			eq(settled, false, "the resumed poll is still being armed")
+		end)
+	end)
+
+	helpers.it("keeps every parked timer when a pause interrupts the resume", function()
+		run({}, function(world)
+			world.reattached()
+			world.task("tail").finish(0, "", "")
+			world.obj.pause_reattached_download()
+			world.fire(3)
+			world.fire(0.5)
+			local paused = false
+			for _, delay in ipairs({ 3, 0.5 }) do
+				world.on["timer arm " .. delay] = function(...)
+					if not paused then
+						paused = true
+						world.obj.pause_reattached_download()
+					end
+					return ...
+				end
+			end
+			eq(world.obj.resume_reattached_download(), false)
+			eq(world.armed(), "")
+			eq(world.obj.resume_reattached_download(), true)
+			eq(world.armed(), "0.5 3")
+		end)
+	end)
+end)
+
+helpers.describe("MLX reattached download interrupted poll", function()
 	helpers.it("parks a poll that a pause interrupts while it is armed again", function()
 		run({}, function(world)
 			world.reattached()

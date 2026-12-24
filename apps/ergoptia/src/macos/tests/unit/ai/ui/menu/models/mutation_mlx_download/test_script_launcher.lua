@@ -46,7 +46,8 @@ local function launch(root)
 	local launcher = generate({ python = root .. "/python" }, root, function(world)
 		world.on.prelude = function() return "export PRELUDE=admitted", nil end
 	end)
-	local code = shell("HOME=" .. quote(root .. "/home") .. " PATH=/usr/bin:/bin /bin/bash "
+	eq(read(launcher):match("[^\n]*"), "#!/bin/bash", "the task launches the file itself, without a shell")
+	local code = shell("/usr/bin/env -i HOME=" .. quote(root .. "/home") .. " PATH=/usr/bin:/bin /bin/bash "
 		.. quote(launcher) .. " > " .. quote(root .. "/out") .. " 2>&1")
 	-- The detached interpreter outlives the launcher: its last write ends the run.
 	for _ = 1, 200 do
