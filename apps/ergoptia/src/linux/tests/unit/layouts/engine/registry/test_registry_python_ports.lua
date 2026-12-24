@@ -219,6 +219,17 @@ local function consent()
 		helpers.assert_contains(tostring(problem), "consent is a function")
 	end)
 
+	helpers.it("names the size of the download rounded up to a whole megabyte", function()
+		local asked = {}
+		local deps, stage = ports_of()
+		stage.with({ ["menu.ui.builder.dialogs"] = { plain_markup = function(text) return text end,
+			ask_yes_no = function(_, text) asked[#asked + 1] = text:match("%d+"); return true end } }, function()
+			local megabyte = 1024 * 1024
+			for _, bytes in ipairs({ 30 * megabyte, 30 * megabyte + 1 }) do helpers.assert_eq(deps.confirm(bytes), true) end
+		end)
+		helpers.assert_eq(asked, { "30", "31" })
+	end)
+
 	helpers.it("installs for the field report with the consent it was given", function()
 		local R, stage = Stage.new()
 		local function noop() end
