@@ -45,7 +45,7 @@ ce qui a été vu.
 11. **Journaux.** Débogage › « Exporter les logs (zip) ». Attendu : une notification dit que les logs sont dans
     `~/Téléchargements` (ou `~/Downloads`), le gestionnaire de fichiers montre le fichier `Ergopti-logs_<date>.zip` et
     son chemin est dans le presse-papiers. À joindre à la fin : ce seul fichier `.zip` (les logs des trois derniers
-    jours, sans le texte tapé) et `journalctl --user -u ergopti-hotstrings -b > ~/ergopti-journal.txt`.
+    jours, sans le texte tapé) et `journalctl --user -u ergoptia -b > ~/ergopti-journal.txt`.
 
 ## To confirm on Linux
 
@@ -377,15 +377,15 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       the desktop (no window) and on a fullscreen video.
 - [ ] <!-- field-point: wm_session_startup --> Startup without graphical-session.target (fixed 2026-11-25): on Xfce,
       Cinnamon, Openbox and i3 (X11) and on sway without uwsm, run `install.sh` from the session: it prints that the
-      session never starts graphical-session.target, leaves `~/.config/autostart/ergopti-hotstrings.desktop` and no
-      enabled unit (`systemctl --user is-enabled ergopti-hotstrings` says disabled). Log out and in: the tray icon
-      appears on Xfce, Cinnamon and Openbox; on i3 and sway it appears once `exec ~/.local/bin/ergopti-hotstrings`
+      session never starts graphical-session.target, leaves `~/.config/autostart/ergoptia-standalone.desktop` and no
+      enabled unit (`systemctl --user is-enabled ergoptia` says disabled). Log out and in: the tray icon
+      appears on Xfce, Cinnamon and Openbox; on i3 and sway it appears once `exec ~/.local/bin/ergoptia`
       is in their configuration. `systemctl --user show-environment` lists the session's DISPLAY (and
       WAYLAND_DISPLAY on sway only), and a later GNOME login on the same account starts one daemon, not two.
 - [ ] <!-- field-point: unit_start_limit --> Bounded restarts (fixed 2026-11-25): with the .deb installed, unload
       uinput and block it (`sudo modprobe -r uinput`, then a `blacklist uinput` file) and log in: the notification
       naming /dev/uinput appears at most five times in two minutes, then `systemctl --user status
-      ergopti-hotstrings` shows the unit failed with « start request repeated too quickly ». Clicking Quit in a
+      ergoptia` shows the unit failed with « start request repeated too quickly ». Clicking Quit in a
       healthy session brings no icon back.
 - [ ] <!-- field-point: opensuse_rpm --> The .rpm on openSUSE (fixed 2026-11-25): on Tumbleweed and on Leap 15.6
       (GNOME), `sudo zypper install ./ErgoptiPlus-linux-x86_64.rpm` resolves without a missing-package problem and

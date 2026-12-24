@@ -8,7 +8,7 @@ set -euo pipefail
 # Load localized user-facing messages before any mutation.
 source "$(dirname -- "${BASH_SOURCE[0]}")/messages.sh"
 DRIVER_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
-source "$DRIVER_ROOT/install/desktop_entry.sh"
+source "$DRIVER_ROOT/install/startup/desktop_entry.sh"
 source "$DRIVER_ROOT/install/config_home.sh"
 ergopti_resolve_config_home CONFIG_ROOT
 ACTION="${1:-status}"
@@ -16,6 +16,8 @@ case "$ACTION" in status|enable|disable|migrate) ;; *) exit 64 ;; esac
 
 # The arguments the entry passes its launcher; empty is the installed form.
 LAUNCH_ARGUMENTS=
+UNIT_NAME=ergoptia.service
+LOGIN_RECORD=@login
 if [ -n "${ERGOPTI_APPIMAGE_FILE:-}" ]; then
 	# An AppImage runs from a /tmp/.mount_* squashfs that disappears with the
 	# process that mounted it: its entry starts the .AppImage file the user
@@ -41,8 +43,16 @@ elif [ "$DRIVER_ROOT" = /usr/lib/ergopti ]; then
 	FORMER_LAUNCHER=/usr/bin/ergopti
 	receipt_allowed=false
 elif [[ "$DRIVER_ROOT" = */lib/ergopti/linux ]]; then
-	DESKTOP_NAME=ergopti-hotstrings.desktop
-	LAUNCHER="${DRIVER_ROOT%/lib/ergopti/linux}/bin/ergopti-hotstrings"
+	LAUNCHER="${DRIVER_ROOT%/lib/ergopti/linux}/bin/ergoptia"
+	DESKTOP_NAME=ergoptia-standalone.desktop
+	if [ ! -f "$LAUNCHER" ]; then
+		# public_names.sh has not renamed this installation: an update's first
+		# start waits for the next one, and a foreign file stops it.
+		LAUNCHER="${DRIVER_ROOT%/lib/ergopti/linux}/bin/ergopti-hotstrings"
+		DESKTOP_NAME=ergopti-hotstrings.desktop
+		UNIT_NAME=ergopti-hotstrings.service
+		LOGIN_RECORD=@autostart
+	fi
 	receipt_allowed=true
 elif [ -f "$DRIVER_ROOT/install/ergopti-hotstrings" ] && [ -f "$DRIVER_ROOT/../_shared/core/i18n/data/locales/en.json" ]; then
 	# A source run starts its own checkout by absolute path, as Windows registers
@@ -67,6 +77,10 @@ DESKTOP_FILE="$CONFIG_ROOT/autostart/$DESKTOP_NAME"
 # the package's entry. An entry this menu did not write stays the user's.
 if [ "$ACTION" = migrate ]; then
 	[ -n "${FORMER_DESKTOP_NAME:-}" ] || exit 0
+	# The package's unit was named ergopti-hotstrings up to 1.2.x. Its link in
+	# /usr/lib still starts it, but systemd calls a unit wanted only through a
+	# link disabled: the wish moves to the unit's own name.
+	"$BASH" "$DRIVER_ROOT/install/startup/public_names.sh" package "$CONFIG_ROOT"
 	former="$CONFIG_ROOT/autostart/$FORMER_DESKTOP_NAME"
 	[ -f "$former" ] && [ ! -L "$former" ] || exit 0
 	ergopti_desktop_entry_owned "$former" "$FORMER_LAUNCHER" || exit 0
@@ -77,7 +91,7 @@ if [ "$ACTION" = migrate ]; then
 	printf '[startup] code=migrated path=%q\n' "$former" >&2
 	exit 0
 fi
-USER_UNIT="$CONFIG_ROOT/systemd/user/ergopti-hotstrings.service"
+USER_UNIT="$CONFIG_ROOT/systemd/user/$UNIT_NAME"
 
 # systemd expands %h from the account database, not from an arbitrary HOME in
 # this process. Admit the documented manual unit only when that physical prefix
@@ -93,7 +107,7 @@ startup_manual_unit_matches() {
 	[ -n "$name" ] && [ "$account_uid" = "$uid" ] || return 1
 	case "$account_home" in /*) ;; *) return 1 ;; esac
 	IFS= read -r -d '' prefix < <(CDPATH= cd -Pe -- "$account_home/.local" && printf '%s\0' "$PWD") || return 1
-	[ "$prefix/bin/ergopti-hotstrings" = "$LAUNCHER" ]
+	[ "$prefix/bin/$1" = "$LAUNCHER" ]
 }
 
 # A same-named user unit can belong to a second installation. Never disable it
@@ -108,7 +122,9 @@ startup_unit_compatible() {
 				count=$((count + 1))
 				case "$line" in
 					"$expected"|"ExecStart=$LAUNCHER --tray"|"ExecStart=$LAUNCHER --service --tray") ;;
-					'ExecStart=%h/.local/bin/ergopti-hotstrings --tray') startup_manual_unit_matches || return 1 ;;
+					'ExecStart=%h/.local/bin/ergoptia --tray') startup_manual_unit_matches ergoptia || return 1 ;;
+					'ExecStart=%h/.local/bin/ergopti-hotstrings --tray')
+						startup_manual_unit_matches ergopti-hotstrings || return 1 ;;
 					*) return 1 ;;
 				esac ;;
 		esac
@@ -142,7 +158,7 @@ if [ "$ACTION" = status ]; then
 		exit 0
 	fi
 	# A separately enabled unit starts even if the XDG entry is hidden.
-	if systemctl --user is-enabled --quiet ergopti-hotstrings.service 2>/dev/null; then
+	if systemctl --user is-enabled --quiet "$UNIT_NAME" 2>/dev/null; then
 		printf 'enabled\n'
 	elif [ -f "$DESKTOP_FILE" ] && ergopti_desktop_entry_disabled "$DESKTOP_FILE"; then
 		printf 'disabled\n'
@@ -311,7 +327,7 @@ if "$receipt_present"; then
 	while IFS=$'\t' read -r digest relative || [ -n "$digest$relative" ]; do
 		[[ "$digest" =~ ^[0-9a-f]{64}$ ]] || { startup_record invalid-receipt receipt "$manifest"; exit 78; }
 		case "$relative" in
-			linux/*|_shared/*|bin/ergopti-hotstrings|@wrapper|@unit|@autostart) ;;
+			linux/*|_shared/*|bin/ergopti-hotstrings|@wrapper|@unit|@autostart|@command|@service|@login) ;;
 			*) startup_record invalid-receipt receipt "$manifest"; exit 78 ;;
 		esac
 		case "/$relative/" in
@@ -320,7 +336,7 @@ if "$receipt_present"; then
 		[ -z "${receipt_seen[$relative]:-}" ] || { startup_record invalid-receipt receipt "$manifest"; exit 78; }
 		receipt_seen["$relative"]=1
 		((receipt_count += 1))
-		if [ "$relative" = @autostart ]; then
+		if [ "$relative" = "$LOGIN_RECORD" ]; then
 			if [ -z "$desktop_previous" ] || [ "$digest" = "$previous_desktop_digest" ]; then
 				update_desktop_receipt=true
 			else
@@ -333,7 +349,7 @@ if "$receipt_present"; then
 	[ "$receipt_count" -gt 0 ] || { startup_record invalid-receipt receipt "$manifest"; exit 78; }
 	if "$update_desktop_receipt"; then
 		digest="$(sha256sum < "$desktop_tmp")"
-		printf '%s\t@autostart\n' "${digest%% *}" >> "$receipt_tmp"
+		printf '%s\t%s\n' "${digest%% *}" "$LOGIN_RECORD" >> "$receipt_tmp"
 	fi
 	mv -f -- "$receipt_tmp" "$manifest"
 	receipt_published=true
@@ -350,10 +366,10 @@ if command -v systemctl >/dev/null 2>&1; then
 	unit_files="$(SYSTEMD_COLORS=0 systemctl --user --no-pager --no-legend list-unit-files)"
 	unit_present=false
 	while read -r unit_name unit_state unit_metadata; do
-		if [ "$unit_name" = ergopti-hotstrings.service ]; then unit_present=true; break; fi
+		if [ "$unit_name" = "$UNIT_NAME" ]; then unit_present=true; break; fi
 	done <<< "$unit_files"
 	if "$unit_present"; then
-		if unit_properties="$(SYSTEMD_COLORS=0 systemctl --user show ergopti-hotstrings.service --all -p FragmentPath -p DropInPaths 2>/dev/null)"; then
+		if unit_properties="$(SYSTEMD_COLORS=0 systemctl --user show "$UNIT_NAME" --all -p FragmentPath -p DropInPaths 2>/dev/null)"; then
 			fragment= dropins= fragment_count=0 dropin_count=0
 			while IFS='=' read -r property value; do
 				case "$property" in
@@ -366,9 +382,9 @@ if command -v systemctl >/dev/null 2>&1; then
 				startup_record foreign-unit unit "$fragment"
 				exit 78
 			fi
-			systemctl --user --no-reload disable ergopti-hotstrings.service
+			systemctl --user --no-reload disable "$UNIT_NAME"
 		elif [ "$unit_state" != disabled ] || { ! "$receipt_allowed" && [ "$ACTION" = enable ]; }; then
-			startup_record unit-unverified unit ergopti-hotstrings.service
+			startup_record unit-unverified unit "$UNIT_NAME"
 			exit 78
 		fi
 	fi

@@ -388,8 +388,7 @@
 			"CATALOGUE_REL_PATH #2",
 			"INDICATOR_ID",
 			"WORK_PREFIX",
-			"USER_AGENT #2",
-			"UNIT"
+			"USER_AGENT #2"
 		]
 	},
 	"macos+linux.lua_function": {

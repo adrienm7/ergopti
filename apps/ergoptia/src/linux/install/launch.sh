@@ -64,6 +64,12 @@ APP_CLONE="${ERGOPTI_APP_CLONE:-}"
 if "$DAEMON_LAUNCH" && "$SESSION_START" && ! "$SERVICE_MODE" && ! "$PORTABLE_LAUNCH" && [ -z "$APP_CLONE" ] \
 	&& [ "$#" -eq 1 ] && [ "$1" = --tray ] && command -v systemctl >/dev/null 2>&1 \
 	&& systemctl --user show-environment >/dev/null 2>&1; then
+	# A standalone installation that public_names.sh has not renamed yet has its
+	# unit under the name of 1.2.x.
+	UNIT_NAME=ergoptia.service
+	if [[ "$DRIVER_ROOT" = */lib/ergopti/linux ]] && [ ! -f "${DRIVER_ROOT%/lib/ergopti/linux}/bin/ergoptia" ]; then
+		UNIT_NAME=ergopti-hotstrings.service
+	fi
 	# The packaged unit remains the sole startup owner when systemd is present.
 	# XDG only starts the daemon directly on non-systemd desktops.
 	systemctl --user daemon-reload
@@ -84,12 +90,12 @@ if "$DAEMON_LAUNCH" && "$SESSION_START" && ! "$SERVICE_MODE" && ! "$PORTABLE_LAU
 	fi
 	# A relaunch from the application menu restarts a running unit; systemd stops
 	# it with SIGTERM, the daemon's controlled exit (MLC-003).
-	if ! "$AUTOSTART" && systemctl --user is-active --quiet ergopti-hotstrings.service; then
+	if ! "$AUTOSTART" && systemctl --user is-active --quiet "$UNIT_NAME"; then
 		ergopti_msg launch.restarting >&2
-		systemctl --user restart ergopti-hotstrings.service
+		systemctl --user restart "$UNIT_NAME"
 		exit 0
 	fi
-	systemctl --user start ergopti-hotstrings.service
+	systemctl --user start "$UNIT_NAME"
 	exit 0
 fi
 
@@ -313,6 +319,14 @@ if "$DAEMON_LAUNCH"; then
 	# and is reported by the script; the daemon starts either way.
 	if [ "$DRIVER_ROOT" = /usr/lib/ergopti ]; then
 		bash "$DRIVER_ROOT/install/start_at_login.sh" migrate 9>&- || true
+	fi
+	# A standalone installation takes the application's name at a later start
+	# than an update's first one: the update watcher may still put the previous
+	# version back, which knows only the former names.
+	if [[ "$DRIVER_ROOT" = */lib/ergopti/linux ]] && [ -z "${ERGOPTI_UPDATER_BOOT_READY:-}" ]; then
+		( source "$DRIVER_ROOT/install/config_home.sh" \
+			&& ergopti_resolve_config_home names_config \
+			&& exec "$BASH" "$DRIVER_ROOT/install/startup/public_names.sh" rename "${DRIVER_ROOT%/lib/ergopti/linux}" "$names_config" ) 9>&- || true
 	fi
 fi
 

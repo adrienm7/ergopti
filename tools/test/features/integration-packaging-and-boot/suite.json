@@ -411,6 +411,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-compact-bundle-sources.cjs"],
 			"repro": "npm run test:compact-bundle-sources"
+		},
+		{
+			"id": "linux-public-names",
+			"ordinal": 988,
+			"name": "a standalone Linux installation takes the application's command, unit and login entry, its start at login neither lost nor doubled",
+			"cmd": "node",
+			"args": ["tools/test/test-linux-public-names.cjs"],
+			"repro": "npm run test:linux-public-names"
 		}
 	]
 }

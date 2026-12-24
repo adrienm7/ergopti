@@ -1224,7 +1224,7 @@
 		},
 		{
 			"id": "site-compared-pairs",
-			"ordinal": 988,
+			"ordinal": 989,
 			"name": "the site's layout comparisons type no figure by hand, claim nothing the data contradicts and never share a sentence",
 			"cmd": "node",
 			"args": ["tools/test/test-site-compared-pairs.cjs"],
@@ -1232,7 +1232,7 @@
 		},
 		{
 			"id": "visual-geometry",
-			"ordinal": 989,
+			"ordinal": 990,
 			"name": "every rule of the visual geometry gate has its planted page and its list only names walked screens",
 			"cmd": "node",
 			"args": ["tools/test/test-visual-geometry.cjs"],
