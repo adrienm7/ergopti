@@ -119,6 +119,42 @@ helpers.describe("input source broker: the native slot", function()
 	end)
 end)
 
+helpers.describe("input source broker: repairing a doubtful slot", function()
+	helpers.it("installs again after an installation that failed", function()
+		local context = broker_context({ fail = true })
+		helpers.assert_eq(context.broker.subscribe("a", print), false)
+		context.fail = false
+		helpers.assert_eq(context.broker.subscribe("a", print), true)
+		helpers.assert_eq({ context.calls, context.errors }, { 2, 1 })
+	end)
+
+	helpers.it("installs again after a removal it could not perform", function()
+		for index, lose in ipairs({
+			function(context) context.fail = true end,
+			function(context) context.keycodes.inputSourceChanged = nil end,
+			function() _G.hs.keycodes = nil end,
+		}) do
+			local context = broker_context()
+			local setter = context.keycodes.inputSourceChanged
+			context.broker.subscribe("a", print)
+			lose(context)
+			helpers.assert_eq(context.broker.unsubscribe("a"), false, "case " .. index)
+			helpers.assert_eq(context.errors, 1, "case " .. index)
+			context.fail, context.keycodes.inputSourceChanged, _G.hs.keycodes = false, setter, context.keycodes
+			local before = context.calls
+			helpers.assert_eq(context.broker.subscribe("b", print), true, "case " .. index)
+			helpers.assert_eq(context.calls, before + 1, "case " .. index)
+		end
+	end)
+
+	helpers.it("logs nothing for subscribers that succeed", function()
+		local context = broker_context()
+		context.broker.subscribe("a", function() end)
+		context.native()
+		helpers.assert_eq(context.errors, 0)
+	end)
+end)
+
 --- Loads the command builder over a helper resolver answering as told.
 --- @param answer function Returns what the resolver returns.
 --- @return table selector
@@ -137,6 +173,7 @@ helpers.describe("input source commands: refusals", function()
 		local executable, arguments, _, reason = selector.command(identifier)
 		helpers.assert_eq({ executable, arguments[2], reason }, { "/bin/launcher", identifier, nil })
 		helpers.assert_nil((selector.command(identifier .. "i")))
+		helpers.assert_eq(select(4, selector.command("\0leading")), "invalid_source")
 		helpers.assert_eq(select(4, selector.command_named("French", identifier .. "i")), "invalid_source")
 	end)
 
@@ -162,6 +199,12 @@ helpers.describe("input source commands: refusals", function()
 			helpers.assert_eq(select(4, selector.upgrade(entries)), "invalid_entries", "case " .. index)
 		end
 		helpers.assert_eq(select(4, selector.upgrade(nil)), "invalid_entries")
+		-- A constructor hole keeps the length, so only the per-key rules refuse these.
+		for index, entries in ipairs({ { pair, nil, pair }, { pair, nil, pair, [1.5] = pair },
+			{ pair, nil, pair, [0] = pair }, { pair, nil, pair, name = pair },
+			{ { old_id = "", new_id = "b" } } }) do
+			helpers.assert_eq(select(4, selector.upgrade(entries)), "invalid_entries", "hole case " .. index)
+		end
 	end)
 end)
 
