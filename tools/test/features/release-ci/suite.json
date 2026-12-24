@@ -497,7 +497,7 @@
 		},
 		{
 			"id": "js-managed-ollama-reuse",
-			"ordinal": 979,
+			"ordinal": 980,
 			"name": "outside a release, Build packages the Apple silicon Ollama of an earlier run for the very same sources only",
 			"cmd": "node",
 			"args": ["tools/test/test-managed-ollama-reuse.cjs"],
@@ -505,7 +505,7 @@
 		},
 		{
 			"id": "js-macos-apple-verdict",
-			"ordinal": 980,
+			"ordinal": 981,
 			"name": "the Apple silicon cells of an unpublished run hold no stage, and one no Mac ran is named, never green",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-apple-verdict.cjs"],
@@ -514,7 +514,7 @@
 		},
 		{
 			"id": "dev-site-publication",
-			"ordinal": 981,
+			"ordinal": 982,
 			"name": "a dev run publishes the site it tested, once, with the workflow of dev",
 			"cmd": "node",
 			"args": ["tools/test/test-dev-site-publication.cjs"],

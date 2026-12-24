@@ -842,7 +842,7 @@
 		},
 		{
 			"id": "js-linux-session-bench",
-			"ordinal": 982,
+			"ordinal": 983,
 			"name": "Linux session bench: the pasted expansions have a daemon of their own and their own budgets",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-session-bench.cjs"],
@@ -850,7 +850,7 @@
 		},
 		{
 			"id": "js-find-order-culprit",
-			"ordinal": 983,
+			"ordinal": 984,
 			"name": "the search for the earlier test that turns one red names exactly the tests that are needed",
 			"cmd": "node",
 			"args": ["tools/test/test-find-order-culprit.cjs"],

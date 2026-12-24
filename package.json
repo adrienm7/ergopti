@@ -275,6 +275,7 @@
 		"test:structure-optional-includes": "node ./tools/test/test-structure-optional-includes.cjs",
 		"test:shared-literal-inventory": "node ./tools/test/test-shared-literal-inventory.cjs",
 		"test:product-name-literals": "node ./tools/test/test-product-name-literals.cjs",
+		"test:product-name-occurrences": "node ./tools/test/test-product-name-occurrences.cjs",
 		"test:css-quality-ratchet": "node ./tools/test/test-css-quality-ratchet.cjs",
 		"test:code-quality-ratchet": "node ./tools/test/test-code-quality-ratchet.cjs",
 		"test:css-px-to-rem": "node ./tools/test/test-css-px-to-rem.cjs",
