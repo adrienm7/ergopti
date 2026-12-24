@@ -1,0 +1,45 @@
+// tools/mutation/modules/analyzer-formats.stryker.mjs
+
+/**
+ * ==============================================================================
+ * MODULE: Stryker Configuration of the Lot analyzer-formats
+ * DESCRIPTION:
+ * Mutates one layout analysis script, named by MUTATION_TARGET, and requires
+ * every mutant to be killed.
+ *
+ * USAGE:
+ *   MUTATION_TARGET=board_image npx stryker run \
+ *       tools/mutation/modules/analyzer-formats.stryker.mjs
+ * ==============================================================================
+ */
+
+import os from 'node:os';
+import { createRequire } from 'node:module';
+
+import paths from '../../lib/paths.cjs';
+
+const require = createRequire(import.meta.url);
+const TARGETS = require('./analyzer-formats.targets.cjs');
+
+const name = process.env.MUTATION_TARGET;
+const target = TARGETS[name];
+if (!target) throw new Error(`MUTATION_TARGET must be one of ${Object.keys(TARGETS).join(', ')}`);
+
+/** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
+const config = {
+	testRunner: 'command',
+	commandRunner: { command: 'node tools/mutation/modules/analyzer-formats.harness.cjs' },
+	mutate: [paths.sharedRel(`ui/layout_analysis/${target.script}`)],
+	reporters: ['clear-text', 'json'],
+	jsonReporter: { fileName: `reports/mutation/analyzer-formats/${name}.json` },
+	thresholds: { break: 100, low: 100, high: 100 },
+	timeoutMS: 20000,
+	concurrency: Number(process.env.MUTATION_WORKERS || Math.max(1, os.availableParallelism() - 1)),
+	tempDirName: `.stryker-tmp/${name}`,
+	cleanTempDir: true,
+	incremental: true,
+	incrementalFile: `.mutation-cache/analyzer-formats/${name}.json`,
+	ignorePatterns: ['node_modules', 'reports', '.stryker-tmp', '.claude', '.git']
+};
+
+export default config;
