@@ -945,10 +945,15 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/api/test_remote_async_registry.ahk
 #Include unit/ai/api/test_remote_requests.ahk
 #Include unit/ai/api/test_remote_catalog_refusals.ahk
+#Include unit/ai/api/test_remote_fixtures.ahk
 #Include unit/ai/api/test_remote_request_launch.ahk
+#Include unit/ai/api/test_remote_managed_dispatch.ahk
+#Include unit/ai/api/test_remote_reservations.ahk
 #Include unit/ai/api/test_remote_curl_launch.ahk
+#Include unit/ai/api/test_remote_transport_cleanup.ahk
 #Include unit/ai/api/test_remote_catalogue_values.ahk
 #Include unit/ai/api/test_remote_poll_outcomes.ahk
+#Include unit/ai/api/test_remote_cancel_evict.ahk
 #Include unit/ai/api/test_remote_backboard_steps.ahk
 #Include unit/ai/api/test_remote_access_wait.ahk
 #Include unit/ai/api/test_remote_readiness_probe.ahk
@@ -971,6 +976,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/servers/test_local_server_auth_boundaries.ahk
 #Include unit/ai/servers/test_local_server_discovery_policy.ahk
 #Include unit/ai/servers/test_local_server_discovery_boundaries.ahk
+#Include unit/ai/servers/test_local_server_discovery_publication.ahk
 #Include unit/ai/servers/test_local_server_models.ahk
 #Include unit/ai/servers/test_local_server_models_timer.ahk
 #Include unit/ai/servers/test_local_server_models_contract.ahk
@@ -982,6 +988,8 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/servers/test_local_server_write_contract.ahk
 #Include unit/ai/servers/test_local_server_ports.ahk
 #Include unit/ai/servers/test_local_server_ports_ipv6.ahk
+#Include unit/ai/servers/test_local_server_ports_boundaries.ahk
+#Include unit/ai/servers/test_local_server_ports_resolution.ahk
 #Include unit/ai/servers/test_local_server_scan_contract.ahk
 #Include unit/ai/servers/test_local_server_fingerprint.ahk
 #Include unit/ai/servers/test_local_server_fingerprint_repeat.ahk
@@ -1407,6 +1415,8 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/actions/test_agent_flow_custody.ahk
 #Include unit/ai/actions/test_agent_flow_outcomes.ahk
 #Include unit/ai/actions/test_agent_automatic_admission.ahk
+#Include unit/ai/actions/test_agent_triage_and_withdrawal.ahk
+#Include unit/ai/actions/test_agent_prompt_context.ahk
 #Include unit/ai/actions/test_agent_transports.ahk
 #Include unit/ai/actions/test_agent_ai_off.ahk
 #Include unit/ai/actions/test_agent_plan_corpus.ahk
