@@ -14,6 +14,7 @@ const CI_COMMON = `${repoPaths.rel('github.workflows')}/ci-common.yml`;
 const assert = require('node:assert/strict');
 const YAML = require('yaml');
 const macRole = require('./fixtures/macos-stage-source.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const macPlans = require('../ci/macos-stage-roles.cjs');
 const { projectScopedSteps } = require('./fixtures/ci-scoped-full-branches.cjs');
 const ROOT = raw.ROOT;
@@ -80,8 +81,8 @@ const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'integration-hs', 'inputs.tail'],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-ollama-build', null],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-hs', macRole.E2E_CONDITION],
-	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'package-macos', null],
-	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'launch', null],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'package-macos', START['package-macos']],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'launch', START['launch']],
 	// The Apple silicon cells beside the stages of a run that publishes nothing.
 	...Object.entries(macRole.APPLE_CONDITIONS).map((row) => [
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
@@ -96,8 +97,16 @@ const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'test-ahk', null],
 	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'integration-ahk', 'inputs.tail'],
 	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'e2e-ahk', null],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'package-windows', null],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'launch-windows', null],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
+		'package-windows',
+		START['package-windows']
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
+		'launch-windows',
+		START['launch-windows']
+	],
 	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'windows-ok', 'always() && inputs.tail'],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
@@ -107,8 +116,8 @@ const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'test-linux', null],
 	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'integration-linux', 'inputs.tail'],
 	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'e2e-linux', null],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'package-linux', null],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'install-linux', null],
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'package-linux', START['package-linux']],
+	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'install-linux', START['install-linux']],
 	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'linux-ok', 'always() && inputs.tail'],
 	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'linux-rows-ok', 'always() && !inputs.tail']
 ];

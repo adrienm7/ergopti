@@ -1026,6 +1026,9 @@ jobs:
   package-windows:
     name: 'Build (Ergoptia.exe and layout installer)'
     needs: [e2e-ahk]
+    # Outside a release a red test never hides whether the application starts: Build
+    # and Install and launch still run, and the verdict stays red (ci-stage-status.cjs).
+    if: ${{ !cancelled() && inputs.tail && (needs.e2e-ahk.result == 'success' || !inputs.release) }}
     runs-on: windows-latest
     # The SignPath action hands this job's token to SignPath, which reads the
     # job details and downloads the unsigned artifact with it.
@@ -1053,6 +1056,7 @@ jobs:
         shell: bash
         env:
           NEEDS: ${{ toJSON(needs) }}
+          RELEASE: ${{ inputs.release }}
         run: node tools/ci/ci-stage-status.cjs admit-build windows
 
       # The build itself is the shared build-windows action, which
@@ -1080,6 +1084,7 @@ jobs:
   launch-windows:
     name: 'Install and launch (Compiled Ergoptia.exe)'
     needs: [package-windows]
+    if: ${{ !cancelled() && needs.package-windows.result == 'success' }}
     runs-on: windows-latest
     outputs:
       ci_predecessors: ${{ toJSON(needs) }}

@@ -91,6 +91,17 @@ stable tag):
 
 ---
 
+## A red test never hides whether the application starts
+
+In a run that publishes nothing, Build and Install and launch run even when an
+earlier stage failed, and say so in a warning. The lane's verdict stays red: it
+still requires every stage. A release keeps the strict chain, where a build
+needs every test before it.
+
+On macOS, Build carries the managed Ollama archives, so it still needs the jobs
+that compile them. An archive whose qualifying cell failed, or found no Mac, is
+packaged unqualified in such a run, with a warning.
+
 ## Website deployment
 
 [`deploy-site.yml`](../../.github/workflows/deploy-site.yml) publishes the site to

@@ -2366,7 +2366,7 @@ jobs:
 
   package-macos:
     name: Build (Ergoptia.app, macOS 26)
-    # Runs only after every E2E cell of its stage succeeded. It reads this run's jobs and
+    # In a release, runs only after every E2E cell of its stage succeeded. It reads this run's jobs and
     # artifacts for the qualified native inputs and the native qualification
     # receipts those cells uploaded. It builds, packages and signs; the
     # launcher XCTest and the native probes of macOS 26 are the E2E cell
@@ -2380,9 +2380,14 @@ jobs:
     needs:
       - e2e-ollama-build
       - e2e-hs
+    # Outside a release a red cell never hides whether the application starts: Build,
+    # which needs the Ollama archives alone, and every launch still run. They hand on
+    # no receipt, so the verdict stays red (macos-stage-roles.cjs brokenChain).
+    if: ${{ !cancelled() && inputs.tail && needs.e2e-ollama-build.result == 'success' && (needs.e2e-hs.result == 'success' || !inputs.release) }}
     runs-on: ${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}
     timeout-minutes: 45
     outputs:
+      proven: ${{ steps.stage-admission.outputs.proven }}
       scenarios: ${{ steps.profile.outputs.scenarios }}
       testbuild_matrix: ${{ steps.stage-plan.outputs.testbuild_matrix }}
       apple_launch_matrix: ${{ steps.stage-plan.outputs.apple_launch_matrix }}
@@ -2485,7 +2490,7 @@ jobs:
         run: node tools/ci/managed-ollama-reuse.cjs await-qualified
         timeout-minutes: 40
       - name: Receive both source-qualified native producer inputs
-        if: ${{ steps.stage-admission.outcome == 'success' }}
+        if: ${{ steps.stage-admission.outcome == 'success' && steps.qualified-inputs.outputs.pattern != '' }}
         uses: actions/download-artifact@v4
         with:
           pattern: ${{ steps.qualified-inputs.outputs.pattern }}
@@ -2522,13 +2527,13 @@ jobs:
           MACOS_LAUNCH_SCENARIOS: ${{ steps.profile.outputs.scenarios }}
         run: node tools/ci/macos-stage-roles.cjs plan testbuild
       - name: Record actual stage role outcome
-        if: always()
+        if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         env:
           MACOS_STAGE_CELL: ${{ format('{{"role":"package-macos","runner":"{0}","architecture":"{1}","timeout_minutes":45,"scenario":""}}', inputs.release && 'macos-latest' || 'macos-26-intel', inputs.release && 'host' || 'host_amd64') }}
           MACOS_STAGE_RESULT: ${{ job.status }}
         run: node tools/ci/macos-stage-roles.cjs record build "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
-        if: always()
+        if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-stage-build-package-macos-${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}-default-${{ github.run_id }}
@@ -2541,6 +2546,7 @@ jobs:
     name: Install and launch
     needs:
       - package-macos
+    if: ${{ !cancelled() && needs.package-macos.result == 'success' }}
     runs-on: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}
     timeout-minutes: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].timeout_minutes }}
     strategy:
@@ -2993,13 +2999,13 @@ jobs:
             ${{ runner.temp }}/native-cold-bootstrap/cold-bootstrap-evidence.json
 
       - name: Record actual stage role outcome — ${{ matrix.lot }}
-        if: always()
+        if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         env:
           MACOS_STAGE_CELL: ${{ env.MACOS_STAGE_CELL }}
           MACOS_STAGE_RESULT: ${{ job.status }}
         run: node tools/ci/macos-stage-roles.cjs record testbuild "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
-        if: always()
+        if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-stage-testbuild-${{ env.MACOS_STAGE_ROLE }}-${{ env.MACOS_STAGE_RUNNER }}-${{ env.MACOS_STAGE_SCENARIO || 'default' }}-${{ github.run_id }}
@@ -3067,7 +3073,7 @@ jobs:
     continue-on-error: ${{ github.ref_name != 'main' }}
     needs:
       - package-macos
-    if: ${{ !inputs.release }}
+    if: ${{ !cancelled() && !inputs.release && needs.package-macos.result == 'success' }}
     runs-on: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}
     timeout-minutes: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].timeout_minutes }}
     strategy:

@@ -550,6 +550,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		'integration-hs': 'inputs.tail',
 		// Its cells wait for the native builds to end, whatever their result.
 		'e2e-hs': require('./fixtures/macos-stage-source.cjs').E2E_CONDITION,
+		...require('./fixtures/lane-start-conditions.cjs'),
 		...require('./fixtures/macos-stage-source.cjs').APPLE_CONDITIONS,
 		'integration-linux': 'inputs.tail',
 		'windows-ok': 'always() && inputs.tail',
