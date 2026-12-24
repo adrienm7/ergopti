@@ -83,7 +83,7 @@ function M.verdict(summary, is_fallback_stage)
 		if not is_fallback_stage(stage) then unlisted[#unlisted + 1] = stage end
 	end
 	table.sort(unlisted)
-	if #unlisted > 0 then return FAIL, "unlisted_stage:" .. table.concat(unlisted, ",") end
+	if #unlisted > 0 then return FAIL, "unlisted_stage:" .. table.concat(unlisted, "+") end
 	if summary.warnings == 0 and summary.worked == 0 and summary.failed == 0 then return INFO, "no_pac_failure" end
 	if summary.worked + summary.failed == 0 then return FAIL, "no_outcome" end
 	if summary.worked == 0 then return FAIL, "direct_failed" end
@@ -108,7 +108,7 @@ function M.pac_fallback(ports, report, finish)
 		end
 		report.step("pac_fallback_log", PASS)
 		local stages = TableUtil.sorted_keys(summary.stages)
-		report.step("pac_fallback_stages", INFO, #stages > 0 and table.concat(stages, ",") or "none")
+		report.step("pac_fallback_stages", INFO, #stages > 0 and table.concat(stages, "+") or "none")
 		report.step("pac_fallback_counts", INFO, summary.warnings .. ":" .. summary.worked .. ":" .. summary.failed)
 		local state, value = M.verdict(summary, is_fallback_stage)
 		report.step("pac_fallback_outcome", state, value)
