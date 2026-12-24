@@ -2,7 +2,7 @@
 type: article
 slug: what-are-ortholinear-and-split-keyboards
 locale: fr
-translates: '1bf0927c240c'
+translates: '1af35dfd24ec'
 title: Claviers orthogonaux, à colonnes décalées et en deux parties
 summary: 'Sur la plupart des claviers, les rangées sont décalées, un héritage des machines à écrire. D’autres alignent les touches en grille, décalent les colonnes selon la longueur des doigts ou séparent les mains. Certains modèles améliorent la posture des poignets, mais les preuves qu’ils évitent la douleur sont limitées.'
 description: Rangées décalées, grille ou colonnes décalées, claviers en deux parties et en tente, touches de pouce, QMK et ZMK, apprentissage, et ce que disent les études.

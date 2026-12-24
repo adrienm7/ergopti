@@ -2,7 +2,7 @@
 type: article
 slug: how-to-type-french-on-a-keyboard
 locale: fr
-translates: '690f2840c1af'
+translates: '980e6b8f280f'
 title: Comment taper les accents français au clavier ?
 summary: 'Sur un clavier AZERTY, é, è, à, ç et ù ont leur touche, et une touche morte ajoute ^ ou ¨. Mais É, Ç, œ et les guillemets « » sont difficiles à taper ou absents de l’ancienne disposition. Une touche morte, AltGr, une touche Compose ou une disposition conçue pour le français comblent ces manques.'
 description: 'Taper é, è, ç, œ et « » sur Windows, macOS et Linux : touches mortes, AltGr, Compose, AZERTY de l’AFNOR et dispositions conçues pour le français.'

@@ -2,7 +2,7 @@
 type: term
 slug: azerty
 locale: fr
-translates: 'c1974f09f8cb'
+translates: 'c7d3b8eae000'
 title: AZERTY
 term: AZERTY
 aliases: [clavier AZERTY, disposition AZERTY, clavier français]

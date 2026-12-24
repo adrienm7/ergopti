@@ -2,7 +2,7 @@
 type: term
 slug: home-row
 locale: fr
-translates: '487b85da07af'
+translates: '0af213213642'
 title: Rangée de repos
 term: Rangée de repos
 aliases: [rangée du milieu, rangée de base, home row, middle row]

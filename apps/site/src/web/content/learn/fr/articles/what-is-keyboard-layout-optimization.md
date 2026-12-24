@@ -1,8 +1,8 @@
 ---
 type: article
-slug: what-is-keyboard-layout-optimisation
+slug: what-is-keyboard-layout-optimization
 locale: fr
-translates: '2042e006dc9d'
+translates: '82afb90a3c0f'
 title: Comment optimise-t-on une disposition de clavier ?
 summary: Optimiser une disposition de clavier, c’est choisir la place de chaque lettre pour taper ses textes habituels avec moins d’effort. On compte les suites de deux et trois lettres d’un grand texte et on donne un coût à chaque type de mouvement. On cherche ensuite la disposition au total le plus bas.
 description: Comment on mesure et optimise les dispositions de clavier, de l’histoire de QWERTY et du brevet de Dvorak aux analyseurs, mesures et méthodes d’aujourd’hui.
@@ -174,7 +174,7 @@ dispositions modernes mêlent encore conception à la main et analyse.
 
 ### La recherche locale et le recuit simulé
 
-Un [optimiseur de disposition](term:layout-optimiser) part d’une disposition, échange deux touches et garde l’échange si
+Un [optimiseur de disposition](term:layout-optimizer) part d’une disposition, échange deux touches et garde l’échange si
 la note s’améliore. À elle seule, cette méthode reste bloquée sur un « optimum local ». Le
 [recuit simulé](term:simulated-annealing) y remédie : il accepte parfois un moins bon échange au début, puis devient de
 plus en plus exigeant, comme un métal qui refroidit lentement. L’optimiseur de Dario Götz s’en sert pour construire des

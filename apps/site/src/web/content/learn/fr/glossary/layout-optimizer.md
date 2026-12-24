@@ -1,8 +1,8 @@
 ---
 type: term
-slug: layout-optimiser
+slug: layout-optimizer
 locale: fr
-translates: '45f7f3f6d618'
+translates: 'ad21a340b416'
 title: Optimiseur de dispositions
 term: Optimiseur de dispositions
 aliases: [optimiseur, générateur de dispositions, layout optimiser, layout optimizer]

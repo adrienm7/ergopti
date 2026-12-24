@@ -2,7 +2,7 @@
 type: post
 slug: same-finger-skipgrams-after-sfb
 locale: fr
-translates: 'a4ddf8774ec3'
+translates: '3c41669e5bfa'
 title: 'Skipgrammes de même doigt : la mesure qui est venue après le SFB'
 summary: Longtemps, on n’a regardé que les paires de touches tapées de suite par un même doigt. En 2021, Semimak a aussi pénalisé le doigt qui ressert une touche plus tard. D’où vient cette idée, quel poids genkey et Oxeylyzer donnent aux écarts plus longs, et ce que notre analyseur sait et ne sait pas encore mesurer.
 description: Pourquoi Semimak a compté les skipgrammes de même doigt (SFS), comment genkey et Oxeylyzer pèsent les écarts, et ce que mesure l’analyseur d’Ergopti.

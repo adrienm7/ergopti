@@ -83,7 +83,7 @@ That takes a lot of time. First you have to understand what makes a good
 layout. Then you have to rearrange the keys to make one at least as good as
 those already out there, if not better. Finally you have to test it yourself,
 because some flaws do not show up in a theoretical
-[layout analyser](term:layout-analyser). And to test it, you have to relearn
+[layout analyzer](term:layout-analyzer). And to test it, you have to relearn
 typing from scratch, every time you try a new layout.
 
 ## Optim7, a set of Optimot variants
@@ -91,7 +91,7 @@ typing from scratch, every time you try a new layout.
 The first versions of the project were called
 [Optim7](https://bepo.fr/wiki/Utilisateur:Adrien_Moyaux). They were direct
 offshoots of Optimot. The first goal was to raise the scores on layout
-analysers and to fix choices that did not suit me. For example, I wanted the
+analyzers and to fix choices that did not suit me. For example, I wanted the
 digits without Shift, which Optimot does not offer: its creator preferred to
 put symbols there. How Ergopti later handled digits and symbols is told in
 [Symbols on AltGr, digits without Shift](post:ergopti-altgr-symbols-and-direct-numbers).
@@ -99,21 +99,21 @@ put symbols there. How Ergopti later handled digits and symbols is told in
 ## Growing apart: rolls first
 
 Ergopti soon moved away from Optimot on several basic points. A key one was my
-wish to optimise [rolls](term:roll): two keys of one hand, on different
+wish to optimize [rolls](term:roll): two keys of one hand, on different
 fingers, pressed in one smooth motion. That meant many trials of letter orders
 for the [home row](term:home-row), mostly on the right side, with the
 consonants.
 
 One major choice was the order **S N T R** on the right home row, instead of
 the **T S R N** of BÉPO and Optimot. NT is the most frequent
-consonant–consonant pair, so it makes sense to put it on neighbouring fingers.
+consonant–consonant pair, so it makes sense to put it on neighboring fingers.
 On top of that, NTR is typed as a roll too.
 
 The final order of these four letters was designed to get as many consonant
 pairs as possible as rolls, for a smooth way of typing. Only ST and TS (as in
 "STATS") miss out, because it was impossible to have everything at once.
 
-In short, Ergopti was **designed from the start to maximise rolls without
+In short, Ergopti was **designed from the start to maximize rolls without
 giving up [hand alternation](term:alternation)**. It has the same hand
 alternation as BÉPO or Optimot, and much more frequent rolls for the letters
 that do not alternate. The method behind it is in
@@ -154,9 +154,9 @@ About a month after the layout's public release (version 1.1, in October 2024,
 according to the version history), HyperTexte was renamed **Ergopti**, its
 final name.
 
-The name reflects both the ergonomics and the optimisation of the layout, with
+The name reflects both the ergonomics and the optimization of the layout, with
 the letter O joining the two: ergo[nomie] and opti[misation] in French, the
-same roots as "ergonomics" and "optimisation" in English. It is also
+same roots as "ergonomics" and "optimization" in English. It is also
 short, at an ideal length of 7 letters, and rare online. Once the new name was
 found, the domain [ergopti.fr](https://ergopti.fr) was registered at the same
 time.
@@ -165,4 +165,4 @@ time.
 
 Ergopti, BÉPO and Optimot can be compared side by side on the same text in
 [Compare layouts in Ergopti Lab](page:lab-compare). Each layout makes its own
-trade-offs; the analyser shows them, it does not pick a winner.
+trade-offs; the analyzer shows them, it does not pick a winner.

@@ -2,7 +2,7 @@
 type: article
 slug: typing-ergonomics-and-rsi
 locale: fr
-translates: '11774103cda9'
+translates: '1de5b19e1477'
 title: 'Ergonomie du clavier et RSI : que disent les études ?'
 summary: Les RSI sont des douleurs dues à des gestes répétés, comme la frappe. Répétition, mauvaise posture, force et manque de pauses sont les risques cités. On conseille un poste bien réglé et des pauses fréquentes. Les preuves qu’un clavier ou une disposition ergonomique évite la douleur sont limitées et mitigées.
 description: RSI, syndrome du canal carpien, facteurs de risque, réglage du poste de travail et pauses, et ce que disent les études sur les claviers ergonomiques.

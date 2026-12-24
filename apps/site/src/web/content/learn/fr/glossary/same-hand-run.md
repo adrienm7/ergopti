@@ -2,7 +2,7 @@
 type: term
 slug: same-hand-run
 locale: fr
-translates: '435603c9fcd6'
+translates: 'e5aa202ac56a'
 title: Suite d’une même main
 term: Suite d’une même main
 aliases: [suite de frappes d’une main, enchaînement d’une main, same-hand run, hand run]

@@ -35,5 +35,5 @@ later, common words and letter pairs start to flow. In between, your
 
 The research behind this is more than a century old and was about telegraphy,
 so take it as a useful picture, not a precise law for typing. While you
-practise, keep an eye on your [accuracy](term:typing-accuracy) as well as your
+practice, keep an eye on your [accuracy](term:typing-accuracy) as well as your
 speed.

@@ -83,11 +83,11 @@ author first moved away from Optimot (see
 
 Once the digits are typed without Shift, you notice the huge gain in comfort,
 and you wonder why you did not have it sooner. Yet even BÉPO, already far more
-optimised than AZERTY, does not offer it, and neither does Optimot.
+optimized than AZERTY, does not offer it, and neither does Optimot.
 
 Outside French layouts, most alternative layouts type digits without Shift,
 such as Dvorak, Colemak and Neo. Even US QWERTY does, which the author finds
-ironic for one of the least optimised layouts in the world.
+ironic for one of the least optimized layouts in the world.
 
 ## The trade-off
 

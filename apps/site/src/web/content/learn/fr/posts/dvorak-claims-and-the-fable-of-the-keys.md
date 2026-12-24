@@ -2,7 +2,7 @@
 type: post
 slug: dvorak-claims-and-the-fable-of-the-keys
 locale: fr
-translates: '2575354e9f4a'
+translates: '6984e15ffde3'
 title: 'Dvorak est-il plus rapide que QWERTY ? Ce que disent les études'
 summary: 'Aucune étude solide ne montre que le Dvorak fait taper beaucoup plus vite. La disposition repose sur des comptages soigneux, mais ses promesses de vitesse viennent d’un test de la Navy lié à Dvorak lui-même (1944). Une étude officielle (1956) et un article d’économie (1990) concluent tout autrement.'
 description: Ce que disent de la vitesse du Dvorak l’étude de la Navy (1944), celle de la GSA (1956) et l’article de Liebowitz et Margolis (1990).

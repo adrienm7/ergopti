@@ -2,7 +2,7 @@
 type: term
 slug: karabiner-elements
 locale: fr
-translates: 'd4b06a0dda05'
+translates: '8f556fbe8c86'
 title: Karabiner-Elements
 term: Karabiner-Elements
 aliases: [Karabiner, remapper le clavier d’un Mac]

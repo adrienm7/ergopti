@@ -16,7 +16,7 @@ related:
   - post:how-ergopti-began
   - post:why-ergopti-puts-e-where-it-is
   - post:ergopti-known-compromises-in-key-placement
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
 keywords:
   - how to design a keyboard layout
   - vowels on the left hand keyboard layout
@@ -108,5 +108,5 @@ Others are compromises the author lists openly, in
 [Ergopti's known compromises in key placement](post:ergopti-known-compromises-in-key-placement).
 
 If you want to try this kind of search yourself, with a computer doing the
-swapping, [Optimise a layout in Ergopti Lab](page:lab-optimise) searches key
-arrangements for a corpus and keeps the one the analyser scores best.
+swapping, [Optimize a layout in Ergopti Lab](page:lab-optimise) searches key
+arrangements for a corpus and keeps the one the analyzer scores best.

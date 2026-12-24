@@ -2,7 +2,7 @@
 type: post
 slug: what-ergopti-is-not-built-for
 locale: fr
-translates: '0d497394cd30'
+translates: '6ca9e8c401c3'
 title: Ce pour quoi Ergopti n’est pas faite
 summary: Ergopti utilise toutes les touches d’un clavier standard. Elle ne convient donc pas aux claviers très compacts et n’est pas 1DFH. Elle a peu de touches mortes et de couches de symboles, et n’a été optimisée que pour le français et l’anglais. D’autres langues seront peut-être mieux servies ailleurs.
 description: Les limites de la disposition Ergopti, inadaptée aux claviers très compacts, pas 1DFH, et optimisée seulement pour le français et l’anglais.

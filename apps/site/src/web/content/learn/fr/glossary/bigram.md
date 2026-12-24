@@ -2,7 +2,7 @@
 type: term
 slug: bigram
 locale: fr
-translates: 'f8126938a9e6'
+translates: '0235c9d72c59'
 title: Bigramme
 term: Bigramme
 aliases: [digramme, '2-gramme', bigram, digram]

@@ -19,7 +19,7 @@ related_terms:
   - bigram
   - corpus
 related:
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
   - post:column-composition
   - post:rolls-or-alternation
   - article:most-used-keys-on-a-keyboard

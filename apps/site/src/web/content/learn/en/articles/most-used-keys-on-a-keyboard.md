@@ -20,7 +20,7 @@ related_terms:
   - corpus
   - home-row
 related:
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
   - article:how-to-choose-a-keyboard-layout
   - post:corpora-decide-layouts
 keywords:

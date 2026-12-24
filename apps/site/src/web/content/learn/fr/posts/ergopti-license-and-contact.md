@@ -1,8 +1,8 @@
 ---
 type: post
-slug: ergopti-licence-and-contact
+slug: ergopti-license-and-contact
 locale: fr
-translates: '5b091ff10ff8'
+translates: '735690349840'
 title: 'Ergopti : la licence MIT et comment joindre son auteur'
 summary: La disposition Ergopti, ses pilotes et le site ergopti.fr sont sous licence MIT, et leur code source est sur GitHub. Chacun peut les utiliser, les modifier et les partager, même commercialement, s’il garde les mentions de droits d’auteur et de licence. Les questions se posent sur GitHub ou le Discord BÉPO.
 description: Ce que la licence MIT de la disposition de clavier Ergopti autorise et demande, et où poser une question à son auteur ou signaler un problème.

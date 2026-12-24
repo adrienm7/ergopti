@@ -177,13 +177,13 @@ not a good fit for very [compact keyboards](term:compact-keyboard).
 | One dead key (Ergo-L ★)             | 2                            | Dead key then letter could share a finger, so placement matters | One rule for all accents       |
 | Multi-table dead key (Optimot `^`)  | 2, or 3 for the second table | Same as above                                                   | Tables to learn                |
 
-Dead keys also change the counts an analyser makes. The Ergo-L glossary
+Dead keys also change the counts an analyzer makes. The Ergo-L glossary
 notes that the same-key rate can rise with dead-key use
 ([Ergo-L glossary](https://ergol.org/ressources/glossaire/)): pressing ★ twice
-is a key repeat. A fair analyser must count the dead-key press as a real
+is a key repeat. A fair analyzer must count the dead-key press as a real
 press, or it will flatter dead-key layouts.
 
-Our analyser does that: it types every dead key, Shift and AltGr press. Here
+Our analyzer does that: it types every dead key, Shift and AltGr press. Here
 is what it measures on the French Wikipedia sample:
 
 | Layout  | Dead-key presses                                         | AltGr held                                            | SFB                                           | Fits compact boards                                   |
@@ -195,8 +195,8 @@ is what it measures on the French Wikipedia sample:
 
 "Fits compact boards" is our `compact_fit` metric: the share of the text
 still typed when the keys of smaller boards are missing. The numbers come
-from our analyser and our sample; Ergo-L's own figures come from its own
-analyser and corpus, and the two cannot be compared directly. How SFB is
+from our analyzer and our sample; Ergo-L's own figures come from its own
+analyzer and corpus, and the two cannot be compared directly. How SFB is
 counted here is in [How we measure SFB](post:how-we-measure-sfb).
 
 ## Which one fits you?
@@ -221,4 +221,4 @@ Try them on your own text in [Compare layouts in Ergopti Lab](page:lab-compare).
   the accents on their own keys and is not 1DFH.
 - Ergo-L's authors put their own cost at 2.5% to 4.0% more keystrokes in
   French.
-- An analyser must count dead-key presses, or its numbers favour dead keys.
+- An analyzer must count dead-key presses, or its numbers favor dead keys.

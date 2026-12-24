@@ -1,10 +1,10 @@
 ---
 type: article
-slug: what-is-keyboard-layout-optimisation
+slug: what-is-keyboard-layout-optimization
 locale: en
-title: What is keyboard layout optimisation?
-summary: Keyboard layout optimisation means choosing where each letter goes so that typing your usual text takes less effort. You count the letter pairs and triples of a large text and give each kind of movement a cost. Then you add the costs up and search for the layout with the lowest total.
-description: How keyboard layouts are measured and optimised, from QWERTY's history and Dvorak's patent to modern analysers, metrics and search methods.
+title: What is keyboard layout optimization?
+summary: Keyboard layout optimization means choosing where each letter goes so that typing your usual text takes less effort. You count the letter pairs and triples of a large text and give each kind of movement a cost. Then you add the costs up and search for the layout with the lowest total.
+description: How keyboard layouts are measured and optimized, from QWERTY's history and Dvorak's patent to modern analyzers, metrics and search methods.
 sources:
   - title: Typewriter keyboard, US patent 2,040,248 (August Dvorak and William L. Dealey)
     url: https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/2040248
@@ -85,8 +85,8 @@ sources:
 last_reviewed: 2026-12-21
 related_terms:
   - keyboard-layout
-  - layout-analyser
-  - layout-optimiser
+  - layout-analyzer
+  - layout-optimizer
   - corpus
   - n-gram
   - same-finger-bigram
@@ -104,7 +104,7 @@ related:
   - post:how-ergopti-scores-a-layout
   - post:how-we-measure-sfb
 keywords:
-  - keyboard layout optimisation
+  - keyboard layout optimization
   - keyboard layout optimization
   - how are keyboard layouts designed
   - why is qwerty the way it is
@@ -123,7 +123,7 @@ pages:
 A [keyboard layout](term:keyboard-layout) is the map from each key to the
 character it types. The keys of your keyboard do not change; the layout is
 only a setting of the computer. So you can move letters around for free, and
-the question is where each one should go. Keyboard layout optimisation is the
+the question is where each one should go. Keyboard layout optimization is the
 craft of answering that question with numbers rather than habit.
 
 ## What is a keyboard layout?
@@ -161,21 +161,21 @@ it.
 
 ## How do you measure a keyboard layout?
 
-You cannot measure a layout without text. An analyser starts from a
+You cannot measure a layout without text. An analyzer starts from a
 [corpus](term:corpus): a large sample of the text you want to type, such as
 novels, news, Wikipedia articles or source code. It then counts
 [n-grams](term:n-gram): single characters, [bigrams](term:bigram) (two
 characters in a row) and [trigrams](term:trigram) (three in a row). It also
 counts [skipgrams](term:skipgram), pairs with one character in between.
 
-With these counts, the analyser places every character on its key and finger
+With these counts, the analyzer places every character on its key and finger
 and asks how the hand moves. Each kind of movement becomes a metric, usually
 the percentage of bigrams or trigrams that show it:
 
 - [Same-finger bigrams](term:same-finger-bigram) (SFB): two different keys in
   a row on one finger, such as `ed` on QWERTY, both typed by the left middle
   finger. The finger has to travel before it can press again. A large study of
-  168,000 online typists summarises earlier research showing that pairs on the
+  168,000 online typists summarizes earlier research showing that pairs on the
   same finger are much slower than pairs on different hands.
 - [Same-finger skipgrams](term:same-finger-skipgram) (SFS): the same problem,
   one character apart.
@@ -198,7 +198,7 @@ each metric a plain definition, a QWERTY example and the reason it matters.
 
 ::demo{name="layout-compare"}
 
-## How do analysers turn many metrics into one score?
+## How do analyzers turn many metrics into one score?
 
 A list of twenty percentages does not tell you which layout is better. So most
 tools build an [effort model](term:effort-model): each metric gets a weight,
@@ -207,7 +207,7 @@ its weight. Rewards such as rolls count with the opposite sign to penalties
 such as SFBs.
 
 The weights are a judgement, not a law of nature. One tool may say an SFB
-costs five times a scissor; another may say three. Each analyser makes its own
+costs five times a scissor; another may say three. Each analyzer makes its own
 choices, and they disagree:
 
 - The [Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)
@@ -217,14 +217,14 @@ choices, and they disagree:
   with adjustable weights; its author used it to make the Semimak layout.
 - [Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer) analyses layouts and can
   generate new ones or improve an existing one for a chosen language.
-- [cmini](https://github.com/Apsu/cmini) is a layout analyser in the form of a
+- [cmini](https://github.com/Apsu/cmini) is a layout analyzer in the form of a
   Discord bot. It shows statistics for a layout rather than one total.
 - The [Keyboard Layout Optimizer](https://github.com/dariogoetz/keyboard_layout_optimizer)
   by Dario Götz, first built for the German Neo family of layouts, scores
   layouts with many weighted criteria on unigrams, bigrams and trigrams.
 - [keycraft](https://github.com/rbscholtus/keycraft) is a command-line tool
-  to analyse, rank and optimise layouts with configurable weights.
-- The [Ergo-L analyser](https://ergol.org/stats/) deliberately gives no global
+  to analyze, rank and optimize layouts with configurable weights.
+- The [Ergo-L analyzer](https://ergol.org/stats/) deliberately gives no global
   score. Its authors judge a layout by its worst criterion, and warn, quoting
   Goodhart's law, that a metric turned into a target stops being a good
   metric.
@@ -259,7 +259,7 @@ No single layout wins for everyone. Several trade-offs get in the way:
   which means accepting a little more effort in each language.
 - **Corpus.** Code, chat and literature have different n-grams. A layout tuned
   on novels may handle brackets and symbols poorly.
-- **Metric weights.** Two honest analysers with different weights can rank
+- **Metric weights.** Two honest analyzers with different weights can rank
   the same two layouts in opposite orders.
 - **Learning cost.** A layout far from QWERTY or AZERTY takes longer to learn.
   Some designs, like [Colemak](term:colemak), deliberately move few keys.
@@ -270,14 +270,14 @@ No single layout wins for everyone. Several trade-offs get in the way:
   [ortholinear](term:ortholinear-keyboard) one and a
   [columnar-staggered](term:columnar-stagger) one change which movements are
   easy. Mods such as the [angle mod](term:angle-mod) exist because of this.
-- **Speed is not proven.** Analysers measure movement, not words per minute.
+- **Speed is not proven.** Analyzers measure movement, not words per minute.
   Whether any alternative makes people type much faster than QWERTY has long
   been debated.
 
 The article [How to choose a keyboard layout](article:how-to-choose-a-keyboard-layout)
 turns these trade-offs into questions you can answer for yourself.
 
-## How does an optimiser search for a better layout?
+## How does an optimizer search for a better layout?
 
 There are far too many ways to place thirty letters to try them all. Three
 approaches are common.
@@ -291,23 +291,23 @@ still mix hand design with analysis.
 
 ### Local search and simulated annealing
 
-A [layout optimiser](term:layout-optimiser) starts from a layout, swaps two
+A [layout optimizer](term:layout-optimizer) starts from a layout, swaps two
 keys, and keeps the swap if the score improves. On its own this gets stuck in
 a "local best". [Simulated annealing](term:simulated-annealing) fixes that by
 sometimes accepting a worse swap early on, then becoming stricter over time,
-like metal cooling slowly. Dario Götz's optimiser uses simulated annealing to
+like metal cooling slowly. Dario Götz's optimizer uses simulated annealing to
 build layouts from scratch.
 
 ### Genetic search and other methods
 
 A genetic algorithm keeps a population of layouts, mixes them and keeps the
-best children. Dario Götz's optimiser uses one to improve an existing layout
+best children. Dario Götz's optimizer uses one to improve an existing layout
 while keeping it close to the original; keycraft uses a method called
-Breakout Local Search. Ergopti Lab's [Optimiser](page:lab-optimise) offers
+Breakout Local Search. Ergopti Lab's [Optimizer](page:lab-optimise) offers
 both simulated annealing and a genetic search, and lets you pin keys, keep
 the shortcut letters where they are, or limit how many keys may move.
 
-An optimiser is only as good as its score. If the weights are odd, it will
+An optimizer is only as good as its score. If the weights are odd, it will
 find a layout that is excellent at the wrong thing. Always look at the result
 with your own hands, not only at its number.
 
@@ -326,17 +326,17 @@ with your own hands, not only at its number.
   the Ctrl+Z, X, C and V shortcuts, to make switching easier.
 - **2010: Workman.** OJ Bucao published the [Workman](term:workman) layout in
   September 2010, aiming to reduce sideways movement of the index fingers to
-  the centre columns.
+  the center columns.
 - **Colemak-DH.** The [Colemak-DH](term:colemak-dh) mod moves D and H out of
-  the centre columns to the bottom row, where the index finger can curl in to
+  the center columns to the bottom row, where the index finger can curl in to
   reach them.
 - **BÉPO.** A French layout based on a statistical study of French, with the
-  most frequent letters on the home row. [BÉPO](term:bepo) was standardised by
+  most frequent letters on the home row. [BÉPO](term:bepo) was standardized by
   AFNOR in 2019 as NF Z71-300, an annex of the French keyboard standard.
 - **Ergo-L.** [Ergo-L](term:ergo-l) was built by members of the
   QWERTY-Lafayette and BÉPO projects for French, English and code, keeping the
   main shortcuts and direct access to digits.
-- **Optimot.** [Optimot](term:optimot), by Patrick Jamet, is optimised for
+- **Optimot.** [Optimot](term:optimot), by Patrick Jamet, is optimized for
   French and English and designed for both traditional and ortholinear boards.
 - **Today.** Community tools such as genkey, Oxeylyzer, cmini, keycraft and the
   Keyboard Layout Optimizer let anyone measure and generate layouts. Hundreds of
@@ -350,7 +350,7 @@ The fairest comparison uses the same corpus, the same keyboard and the same
 weights for every layout. In the [Comparer](page:lab-compare) of Ergopti Lab
 you pick a corpus in your language, a keyboard format and a list of layouts,
 and see every metric side by side. You can paste your own text, so the
-numbers describe what you actually type. The [Optimiser](page:lab-optimise)
+numbers describe what you actually type. The [Optimizer](page:lab-optimise)
 then lets you start from any layout and search for a better one under your
 own rules. If you want to build one by hand, read
 [How to make a custom keyboard layout](article:how-to-make-a-custom-keyboard-layout).
@@ -360,11 +360,11 @@ own rules. If you want to build one by hand, read
 - A layout is just a setting; letters can go anywhere.
 - QWERTY grew out of 1870s typewriter and telegraph history. The "designed to
   slow typists" story is disputed by historians.
-- Analysers count letter pairs and triples in a corpus and turn movements into
+- Analyzers count letter pairs and triples in a corpus and turn movements into
   metrics such as SFB, rolls, redirects and finger load.
-- A single score depends on weights that people choose. Different analysers
+- A single score depends on weights that people choose. Different analyzers
   disagree, and some refuse to give one score at all.
-- Optimisers search by swapping keys, often with simulated annealing or a
+- Optimizers search by swapping keys, often with simulated annealing or a
   genetic algorithm, and are only as good as their score.
 - There is no best layout for everyone: language, text, shortcuts, hardware and
   learning time all matter.

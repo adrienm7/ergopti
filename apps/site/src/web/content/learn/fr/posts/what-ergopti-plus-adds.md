@@ -2,7 +2,7 @@
 type: post
 slug: what-ergopti-plus-adds
 locale: fr
-translates: 'b8895c8aaf06'
+translates: '4ed861ba2e70'
 title: Ce qu’Ergopti+ apporte, et d’où viennent ses idées
 summary: Ergopti+ prolonge la disposition Ergopti. Sa touche ★ répète la touche précédente et sa touche virgule réduit les paires de même doigt, si bien qu’une fois maîtrisée, elle n’en laisse presque plus. La touche de répétition vient de dispositions anglophones, et l’usage d’AutoHotkey de la disposition Boo.
 description: Comment Ergopti+ supprime presque tous les bigrammes de même doigt avec une touche de répétition, et à quelles dispositions, dont Boo, elle emprunte ses idées.

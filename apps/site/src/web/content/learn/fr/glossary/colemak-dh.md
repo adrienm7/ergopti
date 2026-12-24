@@ -2,7 +2,7 @@
 type: term
 slug: colemak-dh
 locale: fr
-translates: 'c9e35e0754ef'
+translates: '69b2e7710d0c'
 title: Colemak-DH
 term: Colemak-DH
 aliases: [Colemak DH, Colemak Mod-DH, Mod-DH, Colemak-DHm]

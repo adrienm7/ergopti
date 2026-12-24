@@ -85,7 +85,7 @@ complete. It does not include every alphabet of European languages, as
 very easy-to-reach spots for very rare use. The room this freed is described
 in [Symbols on AltGr, digits without Shift](post:ergopti-altgr-symbols-and-direct-numbers).
 
-Ergopti was also optimised for French and English. It was not designed for
+Ergopti was also optimized for French and English. It was not designed for
 other languages. So if you write in a language other than French and English,
 Ergopti is probably not the best layout for you.
 [How to choose a keyboard layout](article:how-to-choose-a-keyboard-layout)

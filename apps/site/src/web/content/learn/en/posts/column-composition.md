@@ -143,7 +143,7 @@ treated in [finger strength weights](post:finger-strength-weights).
 ## Gallium: columns without a write-up
 
 Gallium, the same designer's earlier layout, gives fewer numbers. Its README
-names no analyser and no corpus. But the method is visible in its choices. It
+names no analyzer and no corpus. But the method is visible in its choices. It
 puts `H` as "the root vowel hand index letter" to change roll and alternation
 balance. The left ring finger holds `R` and `L` together. Its later swaps,
 like `X` with `Q` because `QX` "never occurs", are column reasoning in
@@ -183,7 +183,7 @@ French frequencies give a few hints:
   "créée", so `e` and `é` on one finger is a column choice with a real cost.
 
 We are not drawing a finished French layout here. You can count your own pairs
-on any text with the analyser's counter:
+on any text with the analyzer's counter:
 
 ::demo{name="ngram-counter"}
 
@@ -199,5 +199,5 @@ on any text with the analyser's counter:
 
 The [Comparer in Ergopti Lab](page:lab-compare) shows the same-finger pairs of
 any layout on the built-in corpora, and the
-[Optimiser](page:lab-optimise) can search column choices for a French or
+[Optimizer](page:lab-optimise) can search column choices for a French or
 English corpus.

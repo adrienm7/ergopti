@@ -235,7 +235,7 @@ one, ask:
 
 A text expander only knows what it has seen you type, so it can lose track.
 
-- **You clicked or moved the cursor.** AutoHotkey resets its recogniser on a
+- **You clicked or moved the cursor.** AutoHotkey resets its recognizer on a
   mouse click, and when the active window changes. TextExpander says that a
   click or the arrow keys stop an abbreviation from expanding.
 - **Secure Input is stuck (macOS).** Espanso's documentation says this mode can

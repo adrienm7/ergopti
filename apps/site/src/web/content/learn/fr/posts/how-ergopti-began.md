@@ -2,7 +2,7 @@
 type: post
 slug: how-ergopti-began
 locale: fr
-translates: '5c3c91379b2a'
+translates: '4310e4e3dea9'
 title: La genèse d’Ergopti, et d’où vient son nom
 summary: Ergopti est née début 2022, quand son auteur a préféré créer sa propre disposition plutôt que d’en apprendre une de plus. D’abord nommée Optim7, elle s’est éloignée d’Optimot pour gagner des roulements. Après HyperTexte, un mot trop courant, elle a tiré son nom de l’ergonomie et de l’optimisation.
 description: Les origines de la disposition de clavier Ergopti, racontées par son auteur, du bépo et d’Optimot à Optim7, puis HyperTexte, et ce que veut dire le nom Ergopti.
@@ -45,7 +45,7 @@ Cela demande beaucoup de temps. Il faut d’abord comprendre ce qui fait une bon
 disposition. On réarrange ensuite les touches pour en créer une au moins aussi bonne que
 celles qui existent déjà, si ce n’est meilleure. Enfin, il faut la tester soi-même,
 car certains défauts n’apparaissent pas sur un
-[analyseur de disposition](term:layout-analyser) théorique. Et pour la tester, il
+[analyseur de disposition](term:layout-analyzer) théorique. Et pour la tester, il
 faut réapprendre à taper depuis le début, à chaque nouvelle disposition essayée.
 
 ## Optim7, une série de variantes d’Optimot

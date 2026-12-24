@@ -28,10 +28,10 @@ user, discovered [Optimot](term:optimot) and decided to build a layout tuned
 to his own needs. The first versions, called Optim7, were close variants of
 Optimot. The layout drifted further from it over time, was briefly named
 HyperTexte, then took its final name: "ergo" for ergonomics, "opti" for
-optimisation.
+optimization.
 
 Its design goals are to cut finger travel, avoid
-[same-finger bigrams](term:same-finger-bigram), favour hand alternation and
+[same-finger bigrams](term:same-finger-bigram), favor hand alternation and
 [rolls](term:roll), and place symbols logically. Digits stay on the top row,
 and a [symbol layer](term:symbol-layer) on AltGr brings symbols under the
 fingers. The common shortcuts `Ctrl+A`, `C`, `V`, `X` and `Z` stay on the left
@@ -44,6 +44,6 @@ not the index, so as not to overload the index, which already covers six
 keys. Results on
 [benchmarks](page:ergopti-benchmarks) depend on the corpus.
 
-Ergopti is under the MIT licence. [Ergoptia](page:ergoptia), a separate app,
+Ergopti is under the MIT license. [Ergoptia](page:ergoptia), a separate app,
 adds hotstrings and tap-holds on top of any layout. Read more on the
 [Ergopti page](page:ergopti).

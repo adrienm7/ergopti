@@ -2,7 +2,7 @@
 type: term
 slug: same-finger-bigram
 locale: fr
-translates: '34257aff597a'
+translates: '843fff244b48'
 title: Bigramme de même doigt
 term: Bigramme de même doigt
 aliases: [bigrammes de même doigt, same-finger bigram, SFB, SFU]
@@ -13,7 +13,7 @@ description: Ce qu’est un bigramme de même doigt (SFB), pourquoi les disposit
 Le doigt doit quitter une touche et se déplacer vers la suivante avant de pouvoir
 appuyer à nouveau : les deux frappes ne peuvent donc pas se chevaucher. C’est ce qui
 rend les bigrammes de même doigt lents et, à grande vitesse, souvent sources
-d’erreurs. Pour la plupart des [analyseurs de dispositions](term:layout-analyser),
+d’erreurs. Pour la plupart des [analyseurs de dispositions](term:layout-analyzer),
 c’est la première chose à réduire.
 
 En voici deux exemples, avec le doigté habituel de la frappe à l’aveugle. En QWERTY

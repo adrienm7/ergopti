@@ -2,7 +2,7 @@
 type: article
 slug: what-are-home-row-mods
 locale: fr
-translates: 'f1f293c4efc9'
+translates: '038ada08c5b1'
 title: Que sont les modificateurs sur la rangée de repos ?
 summary: 'Les modificateurs sur la rangée de repos (home-row mods) donnent un second rôle aux lettres sous les doigts. Un appui bref sur A tape « a », un appui long donne Ctrl, Maj, Alt ou la touche système. Les mains ne bougent plus, mais taper vite peut déclencher un modificateur par erreur : les délais comptent donc.'
 description: 'Les home-row mods expliqués : touches tap-hold, mod-tap, ordres GACS et CAGS, déclenchements par erreur, et réglages dans QMK, ZMK, kanata et Karabiner.'

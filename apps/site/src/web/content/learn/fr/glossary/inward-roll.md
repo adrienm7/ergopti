@@ -2,7 +2,7 @@
 type: term
 slug: inward-roll
 locale: fr
-translates: '3bf7531ae717'
+translates: '50c20d15d55d'
 title: Roulement vers l’intérieur
 term: Roulement vers l’intérieur
 aliases: [roulement intérieur, inward roll, inroll, in-roll]

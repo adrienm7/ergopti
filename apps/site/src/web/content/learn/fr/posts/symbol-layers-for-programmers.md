@@ -2,7 +2,7 @@
 type: post
 slug: symbol-layers-for-programmers
 locale: fr
-translates: 'af89cc384412'
+translates: '30409719f043'
 title: Les symboles du code méritent une couche conçue pour eux
 summary: Parenthèses, opérateurs et guillemets ne s’enchaînent pas comme des lettres. Mieux vaut donc concevoir leur couche comme un problème à part, avec ses textes et ses règles. Ce billet montre comment Arensito, la norme française de l’AFNOR et Ergopti ont placé leurs symboles, et comment nous les mesurons sur du code.
 description: Comment Arensito, l’AZERTY de l’AFNOR et Ergopti ont placé les symboles de programmation, et pourquoi leur couche demande un corpus et des règles à part.

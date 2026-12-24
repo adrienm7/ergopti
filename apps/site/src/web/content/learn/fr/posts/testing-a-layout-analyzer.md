@@ -1,8 +1,8 @@
 ---
 type: post
-slug: testing-a-layout-analyser
+slug: testing-a-layout-analyzer
 locale: fr
-translates: '1dcf9f744835'
+translates: 'e4d53a641b75'
 title: Comment nous testons un analyseur de dispositions
 summary: L’erreur d’un analyseur se cache derrière un pourcentage crédible. Pour vérifier celui d’Ergopti, nous comptons à la main de tout petits textes. Nous retournons aussi une disposition ou un texte, pour contrôler ce qui doit rester identique. Enfin, nous comparons avec les valeurs publiées par d’autres outils.
 description: Comment nous vérifions l’analyseur d’Ergopti avec des exemples comptés à la main, des dispositions en miroir, des textes à l’envers et d’autres outils.
@@ -15,7 +15,7 @@ keywords:
   - pourquoi les analyseurs de clavier diffèrent
 ---
 
-Un [analyseur de dispositions](term:layout-analyser) affiche des chiffres comme « 1,2 %
+Un [analyseur de dispositions](term:layout-analyzer) affiche des chiffres comme « 1,2 %
 de bigrammes de même doigt »{en: 1.2 % same-finger bigrams}. Il s’agit de paires de
 touches différentes, tapées à la suite par le même doigt. Personne ne peut vérifier un
 tel chiffre à l’œil. Si le code range une paire de touches dans la mauvaise classe, le

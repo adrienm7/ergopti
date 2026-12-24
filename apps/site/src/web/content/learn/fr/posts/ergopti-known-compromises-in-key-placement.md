@@ -2,7 +2,7 @@
 type: post
 slug: ergopti-known-compromises-in-key-placement
 locale: fr
-translates: '7439a2501892'
+translates: '8a35886fbefb'
 title: 'Ergopti : ses compromis assumés, place des touches et même doigt'
 summary: L’auteur d’Ergopti dresse lui-même la liste de ses points faibles. K est loin sur un clavier ISO, Q et Z étirent l’auriculaire, J et W ont des places que d’autres lettres pourraient réclamer. Un même doigt tape encore CT, PT et, en anglais, EO et OE. Ergopti+ résout ces paires.
 description: Ce que l’auteur d’Ergopti présente comme des compromis, la place de K, Q, Z, J, W, À et È, et les bigrammes de même doigt qui restent.

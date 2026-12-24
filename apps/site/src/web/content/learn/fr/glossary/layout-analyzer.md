@@ -1,8 +1,8 @@
 ---
 type: term
-slug: layout-analyser
+slug: layout-analyzer
 locale: fr
-translates: '069264768a9b'
+translates: 'b2ff0037bc20'
 title: Analyseur de dispositions
 term: Analyseur de dispositions
 aliases: [analyseur, analyseur de clavier, layout analyser, layout analyzer]

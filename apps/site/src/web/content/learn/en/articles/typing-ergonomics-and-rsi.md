@@ -141,7 +141,7 @@ Health and safety agencies agree on a short list. HSE names these causes of uppe
 - "sustained or excessive force";
 - "carrying out a task for a long time without suitable rest breaks".
 
-HSE adds that the working environment, the way work is organised (such as workload) and differences
+HSE adds that the working environment, the way work is organized (such as workload) and differences
 between people matter too, and that several risk factors together make problems more likely.
 NIOSH gives a similar list, including repetitive motion, awkward postures, force, and higher work
 intensity or duration. It also lists psychosocial stress.
@@ -226,8 +226,8 @@ We found no systematic review showing that an alternative layout such as [Dvorak
 [Colemak](term:colemak), [BÉPO](term:bepo) or [Ergopti](term:ergopti) prevents or treats RSI.
 Layout designers measure things like finger travel and
 [same-finger bigrams](term:same-finger-bigram). Those numbers describe movement, and many people
-find an optimised layout more comfortable. But a comfort or effort score is not a medical outcome.
-This site's analyser and [comparer](page:lab-compare) measure layouts; they do not measure health.
+find an optimized layout more comfortable. But a comfort or effort score is not a medical outcome.
+This site's analyzer and [comparer](page:lab-compare) measure layouts; they do not measure health.
 
 ## What can you reasonably do?
 

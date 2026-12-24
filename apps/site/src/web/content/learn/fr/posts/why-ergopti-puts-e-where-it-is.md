@@ -2,7 +2,7 @@
 type: post
 slug: why-ergopti-puts-e-where-it-is
 locale: fr
-translates: 'd68c8dbe6c3c'
+translates: '2e8c908dc100'
 title: Pourquoi Ergopti place le E sur le majeur et non sur l’index
 summary: Le E est la lettre la plus fréquente en français et en anglais, mais Ergopti le place sous le majeur gauche, pas sous l’index, plus fort. L’auteur donne trois raisons, moins de paires de même doigt, de meilleurs roulements et un index moins chargé, et dit ce qu’il y perd. Ce billet distingue ce qui est écrit du reste.
 description: Pourquoi Ergopti met le E sous le majeur gauche et les voyelles à gauche, d’après les notes de l’auteur et les anciens fichiers de la disposition.

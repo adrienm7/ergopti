@@ -20,7 +20,7 @@ last_reviewed: 2026-12-21
 Kanata runs on the computer, between the keyboard and the rest of the system.
 It reads each key press, applies your configuration, and sends new key events.
 Its README lists "multiple layers of key functionality" and advanced
-behaviours such as [tap-hold](term:tap-hold), macros and Unicode output. That
+behaviors such as [tap-hold](term:tap-hold), macros and Unicode output. That
 makes it a way to get many features of [QMK](term:qmk) or [ZMK](term:zmk)
 firmware on a laptop or any keyboard that cannot be reflashed.
 

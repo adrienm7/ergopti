@@ -18,7 +18,7 @@ related_terms:
   - bigram
   - corpus
 related:
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
   - post:column-composition
   - post:rolls-or-alternation
   - post:same-finger-skipgrams-after-sfb

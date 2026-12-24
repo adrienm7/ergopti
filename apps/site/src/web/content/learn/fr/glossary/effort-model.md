@@ -2,7 +2,7 @@
 type: term
 slug: effort-model
 locale: fr
-translates: '49f103af29b2'
+translates: '190e53310dae'
 title: Modèle d’effort
 term: Modèle d’effort
 aliases: [effort de frappe, grille d’effort, coût des touches, effort model, effort grid]
@@ -10,7 +10,7 @@ summary: Un modèle d’effort est un ensemble de règles qui donne à chaque to
 description: Ce qu’est un modèle d’effort de frappe, comment Carpalx et Colemak Mod-DH construisent le leur et comment Ergopti estime l’effort.
 ---
 
-Avant de comparer des dispositions, un [analyseur](term:layout-analyser) doit
+Avant de comparer des dispositions, un [analyseur](term:layout-analyzer) doit
 avoir une idée de ce qui est difficile. D’après Carpalx, le résultat d’une
 recherche de disposition dépend du texte de départ, du modèle d’effort et de
 l’algorithme de recherche. Des trois, c’est le modèle qui est le plus subjectif.

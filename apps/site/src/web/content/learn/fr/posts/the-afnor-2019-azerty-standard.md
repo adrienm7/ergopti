@@ -2,7 +2,7 @@
 type: post
 slug: the-afnor-2019-azerty-standard
 locale: fr
-translates: '26495ed1f16b'
+translates: 'fa41976e30dc'
 title: 'La norme AFNOR de 2019 : comment la France a optimisé l’AZERTY'
 summary: En 2019, la France a publié sa première norme de clavier, la NF Z71-300. Elle définit un AZERTY amélioré, qui garde la place des lettres et des chiffres mais déplace les caractères spéciaux. Un optimiseur a choisi leur place à partir de milliards de caractères et de frappes chronométrées. Elle normalise aussi le bépo.
 description: Comment la norme française de clavier NF Z71-300 a été élaborée, pourquoi son AZERTY a gardé la place des lettres, et ce qui change pour la frappe.

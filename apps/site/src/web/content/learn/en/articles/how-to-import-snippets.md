@@ -179,7 +179,7 @@ carefully before you confirm.
 - **Breevy**: give the importer your `.bvy` library. Its trigger key has no
   equivalent, so snippets that rely on it are flagged.
 
-## What if your file is not recognised?
+## What if your file is not recognized?
 
 The importer then shows a structure report: key names, element names, and row
 and column counts. It never includes a trigger, a text or a value, so you can

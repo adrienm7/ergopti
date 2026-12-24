@@ -2,7 +2,7 @@
 type: post
 slug: corpora-decide-layouts
 locale: fr
-translates: 'cb1064e7be41'
+translates: '5bfc6d4720c2'
 title: 'Le corpus fait le classement : quand le texte change les notes'
 summary: La note d’une disposition se mesure sur un texte, le corpus. Quand il change, les chiffres changent, et parfois le classement aussi. Beaucoup de résultats publiés ne nomment aucun corpus, ou un corpus introuvable. Ergopti Lab fournit les siens avec leurs licences et montre un même classement sur plusieurs d’entre eux.
 description: Pourquoi le texte mesuré change la note d’une disposition de clavier, quels corpus publiés se téléchargent, et un classement refait sur quatre corpus.

@@ -117,7 +117,7 @@ as tied to the constraints of mechanical typewriters.
 
 In 1977 Lillian Malt timed experienced typists keying short sequences for ten
 seconds and counted keystrokes per second (kps). Malt calls same-hand
-neighbours "lateral" keying and alternating hands "contra-lateral". These are
+neighbors "lateral" keying and alternating hands "contra-lateral". These are
 the paper's own numbers.
 
 Two-finger pairs (Tables 1 and 2, the electric-keyboard rows):
@@ -168,8 +168,8 @@ Dickens was careful: "It would be premature to draw conclusions from these
 data." It is one typist. Common trigrams are also typed faster just because
 they are common, which Dickens measured too.
 
-Still, the pattern pointed somewhere. The optimiser's cost table rewards an
-inward roll (−40) and slightly penalises an outward one (+5). In 2010 Dickens
+Still, the pattern pointed somewhere. The optimizer's cost table rewards an
+inward roll (−40) and slightly penalizes an outward one (+5). In 2010 Dickens
 had already asked whether designers were "mistaken all along" to put finger
 travel first. The generator had just traded distance for inward rolls and very
 low same-finger use.
@@ -195,7 +195,7 @@ shows what happens when a generator pushes rolls hard.
 ## Ergopti: rolls without losing alternation
 
 Ergopti takes a middle road, in its author's words. The layout's site says it
-was "designed from the start to maximise rolls, but without sacrificing hand
+was "designed from the start to maximize rolls, but without sacrificing hand
 alternation" (our translation). Its vowels sit on the left, like bépo and
 Optimot, so it keeps their level of alternation. Its right-hand home row,
 `S N T R`, was chosen so that `NT`, the most frequent French consonant pair,
@@ -226,7 +226,7 @@ Honestly, nobody knows for sure. The evidence is:
 
 - Malt: two operators and ten seconds per run, with mixed results;
 - Dickens: one typist, on their own layouts;
-- everything else: designers' experience and analyser scores, which reward
+- everything else: designers' experience and analyzer scores, which reward
   whatever their authors already believed.
 
 What the data does suggest is narrower. Pairs on the strong fingers (index and

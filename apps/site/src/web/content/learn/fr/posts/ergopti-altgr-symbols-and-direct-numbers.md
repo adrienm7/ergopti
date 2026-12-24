@@ -2,7 +2,7 @@
 type: post
 slug: ergopti-altgr-symbols-and-direct-numbers
 locale: fr
-translates: 'af245575b76e'
+translates: '7073a8a061e6'
 title: Les symboles d’Ergopti en AltGr et les chiffres en accès direct
 summary: Ergopti place tous ses symboles sur la couche AltGr, sur les trois rangées de lettres. Parenthèses, guillemets et signes mathématiques tombent ainsi sous les doigts. La plupart des caractères rares et des touches mortes du bépo et d’Optimot leur ont cédé la place, et les chiffres se tapent sans Maj.
 description: Pourquoi Ergopti garde peu de touches mortes, met tous les symboles sur la couche AltGr et tape les chiffres sans Maj, à la différence du bépo et d’Optimot.

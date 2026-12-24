@@ -2,7 +2,7 @@
 type: post
 slug: magic-keys-adaptive-keys-and-combos
 locale: fr
-translates: '4271ea5e837f'
+translates: 'ea9b27848f63'
 title: Touches magiques, adaptatives et combinaisons contre les SFB
 summary: Dans toute disposition, il reste quelques paires tapées d’un même doigt qu’aucun échange de lettres ne supprime. Certains concepteurs les corrigent par la logique du clavier, avec une touche qui change selon la lettre d’avant ou deux touches pressées ensemble. Hands Down, Focal et Ergopti+ comparées, coûts compris.
 description: Comment les touches adaptatives de Hands Down, la combinaison TH de Focal et la touche ★ d’Ergopti suppriment les derniers SFB, et à quel prix.
@@ -154,7 +154,7 @@ doigts vers la mémoire et vers un logiciel.
 
 ## Ce qu’un analyseur peut compter
 
-La plupart des [analyseurs de disposition](term:layout-analyser) lisent une
+La plupart des [analyseurs de disposition](term:layout-analyzer) lisent une
 correspondance fixe entre touches et caractères. Ils ne voient donc ni une touche
 dont le résultat dépend du contexte, ni une paire de Maj hors norme. Reiser l’écrit
 sans détour. « Les analyseurs ne savent pas gérer les fonctions avancées comme les

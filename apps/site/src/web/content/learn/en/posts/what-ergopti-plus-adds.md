@@ -84,7 +84,7 @@ Other ideas were borrowed too. One is the use of
 [AutoHotkey](term:autohotkey) (AHK) in the
 [Boo layout](https://ballerboo.github.io/boolayout/) to change what key
 combinations do. This lets you get even more [rolls](term:roll) on
-neighbouring keys whose pairs do not form usual bigrams.
+neighboring keys whose pairs do not form usual bigrams.
 
 ## CH, WH and OW as rolls
 

@@ -45,5 +45,5 @@ current AZERTY keyboards do not let you easily type accented capitals such as
 `É`, the ligatures `œ` and `æ`, or [guillemets](term:guillemets). On Windows,
 this layout is now listed as "French (Legacy, AZERTY)".
 
-The French standard of 2019 added a modernised version, the
+The French standard of 2019 added a modernized version, the
 [AFNOR AZERTY](term:afnor-azerty), and also describes [BÉPO](term:bepo).

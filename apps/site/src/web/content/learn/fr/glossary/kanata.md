@@ -2,7 +2,7 @@
 type: term
 slug: kanata
 locale: fr
-translates: '2db8d1dbb717'
+translates: 'c82ff5c432aa'
 title: Kanata
 term: Kanata
 aliases: [outil de remappage kanata, kanata keyboard remapper]

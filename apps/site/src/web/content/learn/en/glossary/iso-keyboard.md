@@ -34,7 +34,7 @@ last_reviewed: 2026-12-22
 [AZERTY](term:azerty), German [QWERTZ](term:qwertz) and UK keyboards are all
 usually ISO boards.
 
-You can recognise one by two details:
+You can recognize one by two details:
 
 - **The Enter key** is tall: it covers two rows, so its outline looks like an
   upside-down L.

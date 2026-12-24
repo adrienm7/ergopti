@@ -2,7 +2,7 @@
 type: term
 slug: redirect
 locale: fr
-translates: 'ac8dcdb64259'
+translates: '0ae14e27481d'
 title: Redirection
 term: Redirection
 aliases: [changement de direction, redirect, redir]

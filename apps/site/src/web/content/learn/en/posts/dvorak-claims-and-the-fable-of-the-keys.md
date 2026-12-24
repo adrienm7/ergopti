@@ -97,7 +97,7 @@ well, and anyone can check it on a [corpus](term:corpus) today.
 
 The best-known evidence for Dvorak's speed is a US Navy study from 1944. Here
 is how Stan Liebowitz and Stephen Margolis, who later obtained a copy,
-summarise it in _Reason_
+summarize it in _Reason_
 ([Typing Errors](https://reason.com/archives/1996/06/01/typing-errors)):
 
 - 14 Navy typists retrained on Dvorak, two hours a day, for 83 hours. Their
@@ -121,7 +121,7 @@ is fast.
 In the mid-1950s, Earle Strong of the US General Services Administration ran
 another test. The report is on the
 [Internet Archive](https://archive.org/details/AComparativeExperimentInSimplifiedKeyboardRetrainingAndStandardKeyboardSupplementaryTraining).
-As _Reason_ summarises it, 10 government typists needed "well over 25 days"
+As _Reason_ summarizes it, 10 government typists needed "well over 25 days"
 of four-hour training to get back to their old QWERTY speed. Then a matched
 group of 10 QWERTY typists started a parallel training. The Dvorak group
 improved more slowly. Strong concluded that retraining would never pay for
@@ -166,7 +166,7 @@ pinky by putting L on QWERTY's P key, and makes the right hand do too much
 work ([Colemak FAQ](https://colemak.com/FAQ)). Those are claims anyone can
 test on a text.
 
-Here is our analyser on the same English Wikipedia sample:
+Here is our analyzer on the same English Wikipedia sample:
 
 | Metric                                         | QWERTY                                                  | Dvorak                                                  |
 | ---------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------- |
@@ -194,7 +194,7 @@ So a layout project, Ergopti included, should:
 1. **State its goals in measurable terms**, as Dvorak did with his digraph
    counts.
 2. **Publish the corpus, the tool and the definitions** behind every number.
-   That is why the numbers on this site come from the analyser, never typed
+   That is why the numbers on this site come from the analyzer, never typed
    by hand. Try them yourself in
    [Compare layouts in Ergopti Lab](page:lab-compare).
 3. **Not promise speed.** A new layout costs weeks of slow typing, and any

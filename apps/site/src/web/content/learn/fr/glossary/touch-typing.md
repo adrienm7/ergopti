@@ -2,7 +2,7 @@
 type: term
 slug: touch-typing
 locale: fr
-translates: '78c26b4cb739'
+translates: '4a95ad7a6183'
 title: Frappe à l’aveugle
 term: Frappe à l’aveugle
 aliases:

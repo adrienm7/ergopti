@@ -2,7 +2,7 @@
 type: article
 slug: what-is-a-hotstring
 locale: fr
-translates: '4fcd71068ddc'
+translates: 'c72c8775d03c'
 title: Qu’est-ce qu’un hotstring ?
 summary: Un hotstring est une abréviation qu’un programme remplace par un texte plus long. Taper « rdv » fait apparaître « rendez-vous ». C’est autant de frappes et de fautes en moins, mais le programme voit passer tout ce qui est tapé.
 description: 'Hotstrings et abréviations expliqués : caractère déclencheur, majuscules, autocorrection, extraits, outils de Windows et de macOS, vie privée.'
