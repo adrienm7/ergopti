@@ -152,9 +152,7 @@ helpers.describe("network declarations are read once", function()
 			refused(entry, { files = { [entry.file] = "{}" } }, entry.invalid, 1, 1, "empty object")
 			refused(entry, { files = { [entry.file] = "[1]" } }, entry.invalid, 1, 1, "array")
 			refused(entry, { files = { [entry.file] = "7" } }, entry.invalid, 1, 1, "number")
-			-- Raising the decoded table itself proves that only the raise refuses it.
-			refused(entry, { files = { [entry.file] = bytes }, decode = function(text) error(Json.decode(text)) end },
-				entry.invalid, 1, 1, "decoder")
+			refused(entry, { files = { [entry.file] = "{" } }, entry.invalid, 1, 1, "truncated text")
 		end)
 	end
 	helpers.it("the proxy declarations refuse a native step that raises", function()
