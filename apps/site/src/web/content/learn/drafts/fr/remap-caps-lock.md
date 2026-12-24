@@ -3,9 +3,9 @@ type: article
 slug: remap-caps-lock
 locale: fr
 translates: none
-title: Transformer Verr. Maj. en Ctrl, en Échap, ou en les deux
+title: Transformer Verr. Maj en Ctrl, en Échap, ou en les deux
 summary: Sur Mac, un menu des réglages du clavier suffit. Sous Linux, c’est une option de la disposition. Sous Windows, PowerToys, un outil gratuit de Microsoft, s’en charge. Pour obtenir deux touches en une, Échap sur un appui bref et Ctrl sur un appui long, il faut un outil comme kanata, Karabiner-Elements ou Ergoptia.
-description: 'Donner à Verr. Maj. le rôle de Ctrl, d’Échap, de Retour arrière ou de deux touches à la fois : les étapes sous Windows 11, sur Mac et sous Linux.'
+description: 'Donner à Verr. Maj le rôle de Ctrl, d’Échap, de Retour arrière ou de deux touches à la fois : les étapes sous Windows 11, sur Mac et sous Linux.'
 sources:
   - title: Keyboard Manager utility for Windows
     url: https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager
@@ -40,7 +40,7 @@ pages:
   - ergoptia-features
 ---
 
-Verr. Maj. occupe l’une des meilleures places du clavier, juste à côté du Q, pour un rôle que presque personne n’utilise. Voici
+Verr. Maj occupe l’une des meilleures places du clavier, juste à côté du Q, pour un rôle que presque personne n’utilise. Voici
 comment lui en donner un autre.
 
 ## Quel nouveau rôle choisir ?
@@ -58,7 +58,7 @@ En cas d’hésitation, Ctrl est un bon début : il sert dans tous les logiciels
 
 1. Installer **PowerToys**, de Microsoft, puis l’ouvrir.
 2. Choisir **Gestionnaire de clavier**, l’activer, puis cliquer sur **Remapper une touche**.
-3. Sélectionner Verr. Maj. comme touche à changer, et Ctrl gauche comme touche à envoyer.
+3. Sélectionner Verr. Maj comme touche à changer, et Ctrl gauche comme touche à envoyer.
 4. Enregistrer. Le changement est immédiat, et dure tant que PowerToys est ouvert.
 
 Microsoft signale deux limites. Le changement n’atteint pas un logiciel lancé en administrateur, sauf si PowerToys l’est aussi. Et
@@ -76,7 +76,7 @@ Rien n’est à installer. La liste ne contient que les touches de modification 
 
 Les dispositions y ont des options toutes prêtes :
 
-- `ctrl:nocaps` fait de Verr. Maj. une touche Ctrl ;
+- `ctrl:nocaps` fait de Verr. Maj une touche Ctrl ;
 - `caps:escape` en fait une touche Échap ;
 - `caps:backspace` en fait un Retour arrière ;
 - `caps:digits_row` lui fait écrire les chiffres de la rangée du haut, ce qui vise justement l’AZERTY.
@@ -88,7 +88,7 @@ Avec KDE, elles se cochent dans les options avancées du clavier. Avec GNOME, el
 Avec un outil qui distingue [l’appui bref de l’appui long](term:tap-hold).
 
 - [Karabiner-Elements](term:karabiner-elements) sur Mac, et [kanata](term:kanata) sur les trois systèmes, le font en quelques lignes de réglage.
-- [Ergoptia](page:ergoptia-features) l’a déjà : dès l’installation, Verr. Maj. donne Entrée sur un appui bref et Ctrl sur un appui long (Commande sur
+- [Ergoptia](page:ergoptia-features) l’a déjà : dès l’installation, Verr. Maj donne Entrée sur un appui bref et Ctrl sur un appui long (Commande sur
   Mac). Le menu sert à choisir d’autres touches.
 
 ## Et pour écrire en capitales ?

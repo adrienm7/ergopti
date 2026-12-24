@@ -44,7 +44,7 @@ Rarely. In a million sentences of English Wikipedia, capitals are {{data:capital
 | A word in capitals | Shift held all along, or pressed again for each hand | 2 extra presses, whatever the length |
 
 For a single capital, Shift wins. For a word such as _WARNING_, Shift ties up one hand while the other types, so Caps Lock is
-more comfortable. The tipping point is around three letters.
+more comfortable. If you press Shift again for each letter, the two cost the same for two capitals, and Caps Lock wins beyond that.
 
 Caps Lock has another cost, which does not show in the count: you can forget it. A press too many, and the next
 sentence COMES OUT LIKE THIS, or a password is refused for no visible reason.

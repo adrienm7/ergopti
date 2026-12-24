@@ -499,7 +499,7 @@
 				"caption": "La place des lettres {letters} avec {layout}."
 			},
 			"letter_fingers": {
-				"table": "Le doigt qui tape chaque lettre de {letters}"
+				"table": "Le doigt qui tape chacune des lettres {letters}"
 			},
 			"same_keys": {
 				"table": "Ce qu’écrivent, avec chaque disposition, les touches {letters} d’un clavier américain",
