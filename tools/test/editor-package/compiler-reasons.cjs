@@ -23,7 +23,8 @@ const {
 	base,
 	layer,
 	document,
-	compile
+	compile,
+	refuses
 } = require('../lib/editor-mutation-compiler.cjs');
 
 // ==================================
@@ -61,5 +62,25 @@ const {
 	])
 		assert.equal(reasons(required, [], 'linux')[0], 'sided_modifier_not_emulated');
 }
+
+// ================================
+// ======= 2/ Named targets =======
+// ================================
+
+// The canonical form is a converter's: a call naming no converter is refused, not
+// compiled with the macOS keys, whose mappings and sides XKB and KLC do not have.
+for (const [options, path] of [
+	[{}, 'undefined'],
+	[{ platform: undefined }, 'undefined'],
+	[{ platform: null }, 'null'],
+	[{ platform: '' }, ''],
+	[{ platform: 'toString' }, 'toString'],
+	[{ platform: 'macos' }, 'macos']
+])
+	refuses(
+		() => Compiler.compileCanonical(document([base]), TABLES, options),
+		'source_platform',
+		path
+	);
 
 console.log('layout source compiler reasons: ok');

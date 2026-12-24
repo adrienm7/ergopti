@@ -723,7 +723,7 @@ var LayoutSourceCompiler = (function () {
 	 */
 	function compileCanonical(source, tables, options) {
 		// The macOS target reads the .keylayout itself: its compilation is that text.
-		if (TARGETS[options.platform] && TARGETS[options.platform].disabledCharacterCell)
+		if (!own(TARGETS, options.platform) || TARGETS[options.platform].disabledCharacterCell)
 			fail('source_platform', String(options.platform));
 		const model = compileModel(source, tables, options);
 		const stateOf = stateResolver(source);
