@@ -389,10 +389,8 @@ function fromSource(source, options) {
 	// A key's shortcut_key: it takes the named key's virtual key, which Windows
 	// matches its shortcuts on (shortcut-keys.cjs). Only a plain, non-keypad key
 	// with its own row can move; two keys of one virtual key share one row.
-	const movable = placedCodes.filter((code) => {
-		const sc = byCode.get(code);
-		return e0Of(sc) === undefined && !keypad(sc);
-	});
+	const plain = (sc) => e0Of(sc) === undefined && !keypad(sc);
+	const movable = placedCodes.filter((code) => plain(byCode.get(code)));
 	const firstOfVk = new Map();
 	for (const code of movable)
 		if (!firstOfVk.has(ownVk.get(code))) firstOfVk.set(ownVk.get(code), code);
@@ -452,13 +450,13 @@ function fromSource(source, options) {
 		const kinds = pairs.map((low) =>
 			unchanged(low) && unchanged(low | C.MOD_BITS.shift)
 				? null
-				: swapped(low) && (low === 0 || (altgr && low === ALTGR))
+				: swapped(low) && (low === 0 || low === ALTGR)
 					? 'swap'
 					: 'row'
 		);
 		if (kinds.includes('row')) {
 			attributes |= C.ATTRIBUTES.sgcaps;
-			capsCells = columns.map((mask) => capsAt(mask));
+			capsCells = columns.map(capsAt);
 			if (capsCells.some((cell) => cell && (own(cell, 'dead') || own(cell, 'ligature'))))
 				fail('source_caps_lock_row_dead_or_ligature', `keys.${code}`);
 			if (cells.some((cell) => cell && own(cell, 'dead')))
