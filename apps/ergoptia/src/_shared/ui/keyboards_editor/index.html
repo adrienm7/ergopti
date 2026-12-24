@@ -25,94 +25,103 @@
 	<body>
 		<header>
 			<h1 data-i18n="keyboards_editor.title"></h1>
-			<p class="note" data-i18n="keyboards_editor.intro"></p>
 			<p id="status" class="status" role="status" aria-live="polite"></p>
+			<p class="intro note" data-i18n="keyboards_editor.intro"></p>
 		</header>
 		<main>
-			<section aria-labelledby="keyboards-title">
-				<h2 id="keyboards-title" data-i18n="keyviz.geometry_selector"></h2>
+			<section class="bar" aria-labelledby="keyboards-title">
 				<p id="keyboards-empty" class="note" data-i18n="keyboards_editor.empty" hidden></p>
-				<p id="keyboard-field" class="field">
-					<select id="keyboard" aria-labelledby="keyboards-title"></select>
-				</p>
-				<p id="name-field" class="field">
-					<label for="name" data-i18n="keyboards_editor.name"></label>
-					<input type="text" id="name" maxlength="50" autocomplete="off" />
-				</p>
-				<p id="forget-row" class="row">
+				<div id="current" class="group">
+					<p class="field">
+						<label id="keyboards-title" for="keyboard" data-i18n="keyviz.geometry_selector"></label>
+						<select id="keyboard"></select>
+					</p>
+					<p id="name-field" class="field name">
+						<label for="name" data-i18n="keyboards_editor.name"></label>
+						<input type="text" id="name" maxlength="50" autocomplete="off" />
+					</p>
 					<button
 						type="button"
 						id="forget"
 						aria-describedby="keyboard"
 						data-i18n="keyboards_editor.forget"
 					></button>
-				</p>
-				<p id="connected-field" class="field">
-					<label for="connected" data-i18n="keyboards_editor.add"></label>
-					<select id="connected"></select>
-				</p>
-				<p id="none-connected" class="note" data-i18n="keyboards_editor.none_connected" hidden></p>
-				<p id="add-row" class="row">
+				</div>
+				<div id="adding" class="group">
+					<p class="field">
+						<label for="connected" data-i18n="keyboards_editor.add"></label>
+						<select id="connected"></select>
+					</p>
 					<button
 						type="button"
 						id="add"
 						aria-describedby="connected"
 						data-i18n="keyboards_editor.add_button"
 					></button>
-				</p>
+				</div>
+				<p id="none-connected" class="note" data-i18n="keyboards_editor.none_connected" hidden></p>
 			</section>
 			<section id="keys-section" aria-labelledby="keys-title" hidden>
 				<h2 id="keys-title" data-i18n="keyboards_editor.pick"></h2>
-				<p class="row">
+				<div class="tools">
 					<button
 						type="button"
 						id="press"
 						aria-describedby="press-note"
 						data-i18n="keyboards_editor.press"
 					></button>
-					<small id="press-note" class="note" data-i18n="keyboards_editor.press_note"></small>
-				</p>
-				<fieldset id="modifiers" class="modifiers">
-					<legend data-i18n="keyboard_map.with"></legend>
-				</fieldset>
-				<p class="field">
-					<label for="form" data-i18n="keyboards_editor.drawing"></label>
-					<select id="form"></select>
-				</p>
+					<div id="modifiers" class="modifiers" role="group" aria-labelledby="modifiers-title">
+						<span id="modifiers-title" data-i18n="keyboard_map.with"></span>
+					</div>
+					<p class="drawing">
+						<label for="form" data-i18n="keyboards_editor.drawing"></label>
+						<select id="form"></select>
+					</p>
+				</div>
+				<p id="press-note" class="note press-note" data-i18n="keyboards_editor.press_note"></p>
 				<figure id="board" class="board"></figure>
-				<section id="chosen" class="chosen" aria-labelledby="chosen-title" hidden>
-					<h3 id="chosen-title"></h3>
-					<p id="chosen-tap"></p>
-					<p id="modifier-note" class="note" data-i18n="keyboards_editor.modifier_note"></p>
-					<p id="hold-field" class="field">
-						<label for="hold" data-i18n="keyboards_editor.hold"></label>
-						<select id="hold"></select>
-					</p>
-					<p class="row">
-						<button
-							type="button"
-							id="choose"
-							class="primary"
-							aria-describedby="chosen-title"
-							data-i18n="shortcut_sequences.editor.choose"
-						></button>
-						<button
-							type="button"
-							id="plain"
-							aria-describedby="chosen-title"
-							data-i18n="keyboards_editor.make_plain"
-						></button>
-						<button
-							type="button"
-							id="clear"
-							aria-describedby="chosen-title"
-							data-i18n="keyboards_editor.clear"
-						></button>
-					</p>
-				</section>
-				<h3 id="list-title" data-i18n="keyboards_editor.list_title"></h3>
-				<p id="list-empty" class="note" data-i18n="keyboard_map.empty" hidden></p>
-				<ul id="list" class="list" aria-labelledby="list-title"></ul>
+				<div class="columns">
+					<section id="chosen" class="chosen" aria-labelledby="chosen-title" hidden>
+						<h3 id="chosen-title"></h3>
+						<p id="chosen-tap"></p>
+						<p id="hold-field" class="field">
+							<label for="hold" data-i18n="keyboards_editor.hold"></label>
+							<select id="hold"></select>
+						</p>
+						<div class="group">
+							<button
+								type="button"
+								id="choose"
+								class="primary"
+								aria-describedby="chosen-title"
+								data-i18n="shortcut_sequences.editor.choose"
+							></button>
+							<button
+								type="button"
+								id="plain"
+								aria-describedby="chosen-title"
+								data-i18n="keyboards_editor.make_plain"
+							></button>
+							<button
+								type="button"
+								id="clear"
+								aria-describedby="chosen-title"
+								data-i18n="keyboards_editor.clear"
+							></button>
+						</div>
+						<p id="modifier-note" class="note" data-i18n="keyboards_editor.modifier_note"></p>
+					</section>
+					<section aria-labelledby="list-title">
+						<h3 id="list-title" data-i18n="keyboards_editor.list_title"></h3>
+						<p id="list-empty" class="note" data-i18n="keyboard_map.empty" hidden></p>
+						<p id="columns" class="line heads" aria-hidden="true">
+							<span data-i18n="keyviz.key"></span>
+							<span data-i18n="keyviz.tap"></span>
+							<span data-i18n="keyviz.hold"></span>
+						</p>
+						<ul id="list" class="list" aria-labelledby="list-title"></ul>
+					</section>
+				</div>
 			</section>
 		</main>
 		<footer>

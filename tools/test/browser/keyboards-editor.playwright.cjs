@@ -56,7 +56,9 @@ const CASES = [
 	[
 		'lists what is set, as the keyboard’s layout names the keys',
 		async ({ page }) => {
-			const lines = await page.locator('#list button').allTextContents();
+			const lines = await page
+				.locator('#list li > button:first-child')
+				.evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')));
 			assert.equal(lines.length, 4);
 			assert.match(lines[0], /^A: Copy, Hold: Ctrl$/);
 			assert.match(lines[1], /^S: The key itself$/);
@@ -81,6 +83,30 @@ const CASES = [
 			assert.equal(await page.inputValue('#hold'), 'modifier:ctrl');
 			await page.click('#clear');
 			assert.deepEqual(await last(), asked('clear', { key: 'KeyA' }));
+		}
+	],
+	[
+		'a line shows the key, its tap and its hold, and takes the setting away',
+		async ({ page, last }) => {
+			const line = page.locator('#list li').first();
+			assert.deepEqual(await line.locator('button, span').allTextContents(), [
+				'A',
+				'Copy',
+				'Ctrl',
+				'×'
+			]);
+			await line.locator('.remove').click();
+			assert.deepEqual(await last(), asked('clear', { key: 'KeyA' }));
+			assert.equal(await page.isVisible('#chosen'), false, 'taking away is not choosing');
+			await page.focus('#remove-KeyA');
+			await page.evaluate(() => {
+				const [pad, ...others] = window.lastState.keyboards;
+				const keys = pad.keys.filter((one) => one.code !== 'KeyA');
+				window.receiveKeyboards({ ...window.lastState, keyboards: [{ ...pad, keys }, ...others] });
+			});
+			assert.equal(await page.evaluate(() => document.activeElement.id), 'set-KeyS');
+			await line.locator('.tap').click();
+			assert.equal(await text(page, '#chosen-title'), 'S');
 		}
 	],
 	[
@@ -160,7 +186,7 @@ const CASES = [
 	[
 		'the focus stays on the control used when the host answers',
 		async ({ page }) => {
-			await page.locator('#list button').nth(2).click();
+			await page.click('#set-F13');
 			await page.evaluate(() => window.receiveKeyboards({ ...window.lastState, notice: 'saved' }));
 			assert.equal(await page.evaluate(() => document.activeElement.id), 'set-F13');
 			assert.equal(await text(page, '#status'), 'Saved.');
