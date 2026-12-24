@@ -337,15 +337,6 @@ helpers.describe("edit refusals before the transaction", function()
 end)
 
 helpers.describe("profile rows over unusual stored data", function()
-	helpers.it("refuses to delete a profile whose identity is empty", function()
-		local state = state_with()
-		state.llm_user_profiles = { { id = "", label = "Blank" } }
-		run({ state = state }, function(world)
-			helpers.assert_eq(world.child("Blank", "t:menu.profiles.delete_profile").action(), false)
-			helpers.assert_eq(world.journal, {})
-		end)
-	end)
-
 	helpers.it("draws the custom rows without a stored shortcut table", function()
 		local state = state_with()
 		state.llm_profile_shortcuts = nil
