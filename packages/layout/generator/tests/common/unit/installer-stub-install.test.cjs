@@ -142,3 +142,25 @@ test('a nine-character file name is refused before the install', () => {
 	assert.equal(install(host).abortedIn, '.onInit');
 	assert.deepEqual(host.messages, ['layout.ini names no valid layout file.']);
 });
+for (const [name, preload, left] of [
+	['the only Preload entry', [['1', 'd0010409']], {}],
+	[
+		'one of two Preload entries',
+		[
+			['1', '0000040c'],
+			['2', 'd0010409']
+		],
+		{ 1: '0000040c' }
+	]
+])
+	test(`an uninstall removes the substitute named by ${name}`, () => {
+		const host = packaged();
+		assert.equal(install(host).aborted, false);
+		const substitutes = 'Keyboard Layout\\Substitutes';
+		host.registry.write('HKCU', substitutes, 'd0010409', 'a001040c');
+		for (const [value, data] of preload)
+			host.registry.write('HKCU', 'Keyboard Layout\\Preload', value, data);
+		assert.equal(uninstall(host).aborted, false);
+		assert.deepEqual(host.registry.values('HKCU', substitutes), {});
+		assert.deepEqual(host.registry.values('HKCU', 'Keyboard Layout\\Preload'), left);
+	});
