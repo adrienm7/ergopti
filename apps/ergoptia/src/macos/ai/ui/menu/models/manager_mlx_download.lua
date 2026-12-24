@@ -2701,9 +2701,7 @@ function M.install(ctx)
 			Logger.callback(LOG, "MLX reattached exit-file removal", os.remove, exit_path)
 			owner.remove_session()
 			local success = exit_code == 0
-			local failure = nil
-			if not success then failure = "process_failed" end
-			settle_reattached(success, failure, false)
+			settle_reattached(success, not success and "process_failed" or nil, false)
 			Logger.info(LOG, "Reattach: download finished (exit=%d).", exit_code)
 			return success
 		end
