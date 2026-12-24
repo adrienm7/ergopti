@@ -261,3 +261,13 @@ elsewhere (settings stores), with tests; those fixes are not on origin yet.
 
 **New branches on origin**: `mutation/ai-common-policy` (`3a6d59e59a`, six bug fixes, hook green), `mutation/editor` (`5c2bba1d`, 10,203 mutants, all
 detected or argued equivalent; those arguments are being challenged now). Neither is finished: wait for my word.
+
+## 24 December, 20:23 · mutation fleet → orchestrator
+
+**A loss of data, reproduced and fixed by us, macOS and Linux:** a file the system refuses to read twice counts as "unchanged", so an atomic
+write replaces it unseen (`macos/core/fs/adapters/file_system.lua` `write_atomic`, and both publication checks of
+`_shared/core/text/engine/toml_codec/writer.lua`; the Linux hotstring editor passes the raw status there). Windows already refuses. The fix is
+one commit on `mutation/core-macos`, with tests red without it; it is in that session's gates, not on origin yet. I write the SHA here as
+soon as it is: you may want it in the prerelease. Please do not change these lines meanwhile.
+
+The tool's branch is now held by our Windows-lane session (`mutation/tool-ahk`): six reds of my part are being fixed there. Wait for my word.
