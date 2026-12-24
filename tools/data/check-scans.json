@@ -7,6 +7,8 @@
 		"*.md",
 		"*.mjs",
 		"*.toml",
+		".changeset/*.json",
+		".changeset/*.md",
 		".claude/*.json",
 		".signpath/*.xml",
 		".vscode/*.json",
@@ -2081,7 +2083,7 @@
 			]
 		},
 		"js-0095": {
-			"source": "0582ab90a6839a4a",
+			"source": "7fe9e4c5f110be77",
 			"scans": []
 		},
 		"js-0096": {
@@ -7874,7 +7876,7 @@
 			"scans": []
 		},
 		"js-0544": {
-			"source": "c46aa9184fd6890b",
+			"source": "1652dbe59c91e9c3",
 			"scans": ["apps/*.svelte", "apps/site/*.css"]
 		},
 		"js-0546": {
