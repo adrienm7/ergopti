@@ -91,7 +91,9 @@ def relative_name(name):
         or "\0" in name
         or PurePosixPath(name).is_absolute()
         or str(PurePosixPath(name)) != name
-        or any(part in (".", "..") for part in PurePosixPath(name).parts)
+        # "." names the folder itself and has no part to check.
+        or not PurePosixPath(name).parts
+        or ".." in PurePosixPath(name).parts
     ):
         raise RuntimeRefusal("metadata")
     return name
