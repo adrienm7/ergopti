@@ -3,7 +3,7 @@
 	"targets": [
 		{
 			"lane": "linux",
-			"mutate": ["packages/services/ai/src/linux/**/*.lua", "{ergoptia.linux}/ai/ui/**/*.lua"],
+			"mutate": ["{ai.package}/src/linux/**/*.lua", "{ergoptia.linux}/ai/ui/**/*.lua"],
 			"tests": [
 				"{ergoptia.linux}/tests/unit/ai/**/*.lua",
 				"{ergoptia.linux}/tests/unit/menu/**/*.lua",
