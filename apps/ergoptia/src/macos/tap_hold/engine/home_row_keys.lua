@@ -8,20 +8,15 @@
 --- ==============================================================================
 
 local Codec = require("core.text.engine.toml_codec")
-local FileSystem = require("core.fs.adapters.file_system")
 local Json = require("core.text.engine.json")
 local Outdated = require("settings.engine.migration.outdated")
-local Paths = require("core.fs.engine.paths")
 local Settings = require("tap_hold.engine.home_row_settings")
+local SharedFile = require("tap_hold.adapters.shared_file")
 
 local M = {}
 
-local function read_shared(path)
-	return assert(FileSystem.read(Paths.shared(path)), "the shared file " .. path .. " is unreadable")
-end
-
 local function read_board()
-	return Codec.decode(read_shared(Settings.DATA_PATH))
+	return Codec.decode(SharedFile.read(Settings.DATA_PATH))
 end
 
 --- Reads the settings, defaults included.
@@ -42,7 +37,7 @@ end
 ---   `codes`, the keys that wait behind a letter. Nil when nothing is on.
 function M.machine(settings, lone_tap_ms)
 	if settings == nil or (not settings.enabled and not settings.layer_one_shots) then return nil end
-	local board, keys = read_board(), Json.decode(read_shared("layouts/data/keycodes/physical_keys.json")).keys
+	local board, keys = read_board(), Json.decode(SharedFile.read("layouts/data/keycodes/physical_keys.json")).keys
 	local function native(code)
 		local karabiner = keys[code] and keys[code].karabiner
 		return karabiner and karabiner.key_code or nil
