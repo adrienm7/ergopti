@@ -532,6 +532,7 @@ local function parse_lines(lines)
 	local semantic_ok      = true
 	local section_definitions = {}
 	local value_depth, value_quote = 0, nil
+	local value_lines = {}   -- The lines of the open value, without their comments
 
 	local function claim_section_definition(section, key)
 		local seen = section_definitions[section]
@@ -554,15 +555,26 @@ local function parse_lines(lines)
 
 			-- A table-looking physical line inside an assignment is value data.
 			-- Share the writer's lexical state instead of interpreting it as a header.
+			-- The lines of one value are read together once it closes: its first line
+			-- alone would give a list without its names.
+			local fragment, comment = raw_line, nil
 			if value_depth > 0 or value_quote ~= nil then
-				value_depth, value_quote = RecordScanner.advance(raw_line, value_depth, value_quote)
+				value_depth, value_quote, comment = RecordScanner.advance(raw_line, value_depth, value_quote)
+			elseif not line or line == "" or line:sub(1, 1) == "#" then
+				-- Skip blank lines and TOML comments outside an open value.
 				goto continue
-			end
-			-- Skip blank lines and TOML comments outside an open value.
-			if not line or line == "" or line:sub(1, 1) == "#" then goto continue end
-			if line:sub(1, 1) ~= "[" then
+			elseif line:sub(1, 1) ~= "[" then
 				local _, value = RecordScanner.split_assignment(line)
-				if value then value_depth, value_quote = RecordScanner.advance(value, 0, nil) end
+				if value then
+					value_depth, value_quote, comment = RecordScanner.advance(value, 0, nil)
+					fragment, comment = line, comment and #line - #value + comment
+				end
+			end
+			if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then
+				value_lines[#value_lines + 1] = comment and fragment:sub(1, comment - 1) or fragment
+				if value_depth > 0 or value_quote ~= nil then goto continue end
+				line = trim_line(table.concat(value_lines, "\n"))
+				value_lines = {}
 			end
 
 			-- Only a line that opens with a bracket can be a header: an entry, of which
