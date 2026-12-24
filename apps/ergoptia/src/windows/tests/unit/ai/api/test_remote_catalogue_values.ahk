@@ -159,6 +159,9 @@ _LRV_ResolvedEntry() {
 		AssertEqual("true", Resolved["RequestFields"]["cache"], "the provider's fields")
 		AssertTrue(Resolved["ThinkingDialect"].Has("effort"), "the provider's thinking dialect")
 		AssertFalse(Resolved.Has("StoredKey"), "a key sent as it is")
+		Unaddressed := _LRL_Entry()
+		Unaddressed.Delete("BaseUrl")
+		AssertEqual("https://fx.invalid/v1", _LLMRemoteResolveEntry(Unaddressed)["BaseUrl"], "an entry stored without an address")
 		Other := _LLMRemoteResolveEntry(_LRL_Entry("fx", "another"))
 		AssertEqual(0, Other["Extras"].Count, "extras belong to one model")
 		Own := _LRL_Entry("fx_anthropic")
@@ -278,6 +281,8 @@ _LRV_Terminals() {
 		"a terminal without a body")
 	AssertEqual("transport", _LLMRemoteClassifyTerminal("openai", Map("exit", 7))["reason"],
 		"a terminal that says only its exit code")
+	AssertEqual("empty_body", _LLMRemoteClassifyTerminal("openai", Map("exit", 0, "status", 500, "body_read", true))["reason"],
+		"an answered refusal that carries nothing")
 }
 Test("Remote values: what each terminal means", _LRV_Terminals)
 

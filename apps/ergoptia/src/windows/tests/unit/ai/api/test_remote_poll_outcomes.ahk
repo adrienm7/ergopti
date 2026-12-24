@@ -108,7 +108,7 @@ _LRP_CurlFailures() {
 				"curl response for req_id=301 carried no completion (reason=provider_error, status=200, body_chars=28, server_msg=busy)."]]
 		_LRL_Run(_Body.Bind(Row))
 	_Body(Row, Fx) {
-		_LRP_Curl(Fx)
+		_LRP_Curl(Fx).Delete("model_id_at_dispatch")
 		_LRP_Receipt(Fx, Row[1], Row[2], Row[3], Row[4])
 		_LLMRemote_PollCurl(301, Fx.Port)
 		_LRL_AssertFailed(Fx, Row[5], Row[7], Row[2], Row[6])
