@@ -2231,7 +2231,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/text/test_toml_coerce_quoted_commas.ahk
 #Include meta/core/i18n/test_setlocale_resets_fallback.ahk
 #Include meta/shortcuts/engine/test_ws_save_atomic.ahk
-#Include meta/keyboard/tap_hold/test_tapholdwriter_int_before_bool.ahk
 #Include meta/ai/menu/test_toggle_reentrancy.ahk
 #Include meta/ai/menu/test_tab_source_hwnd.ahk
 #Include meta/keyboard/keys/test_space_taphold_configurable.ahk
@@ -2394,7 +2393,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/servers/test_deps_installer_pid_captured.ahk
 #Include meta/ai/api/test_parse_billions_null_guard.ahk
 #Include meta/keyboard/keys/test_toggle_capslock_calls_disable_capsword.ahk
-#Include meta/keyboard/tap_hold/test_writer_inherit_defaults.ahk
 #Include meta/keyboard/tap_hold/test_persist_before_publish.ahk
 #Include meta/keyboard/tap_hold/test_global_transaction.ahk
 #Include meta/ai/navigation/test_nav_loop_ten.ahk
