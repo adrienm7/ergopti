@@ -770,7 +770,8 @@ local function parse_lines(lines)
 							semantic_ok = false
 							return
 						end
-						result.sections[current_sec][key] = val
+						-- The section keeps its entry list under this name.
+						if key ~= "entries" then result.sections[current_sec][key] = val end
 					end
 				end
 			end
