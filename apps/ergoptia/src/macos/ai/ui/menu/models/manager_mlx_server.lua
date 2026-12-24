@@ -329,8 +329,15 @@ function M.install(ctx)
 	--- @return table intent
 	local function install_server_intent(owner, intent)
 		local previous = owner.intent
+		local epoch = obj._server_transition_epoch
 		if type(previous) == "table" and previous ~= intent then
 			cancel_server_intent(previous, "superseded")
+		end
+		-- The cancellation callback requested another transition: that newer one
+		-- stays, or its caller would never hear from it.
+		if obj._server_transition_epoch ~= epoch then
+			cancel_server_intent(intent, "superseded")
+			return intent
 		end
 		intent.epoch = next_server_transition_epoch()
 		owner.intent = intent
@@ -629,6 +636,8 @@ function M.install(ctx)
 			on_settled = on_stopped,
 			on_cancel = type(opts) == "table" and opts.on_cancel or nil,
 		})
+		-- A nested request already took over and was handled there
+		if intent.cancelled then return true end
 
 		if owner.phase == "adopted" then owner.phase = "cleanup" end
 		if owner.phase == "cleanup" then
