@@ -240,7 +240,7 @@ export function legacyForwardScript(from) {
 		',l=location,b=l.pathname.replace(/\\/+$/,"");b=b.slice(0,b.length-p.length);' +
 		sharedForward +
 		'var h=l.hash.slice(1),k=h;try{k=decodeURIComponent(h)}catch(e){}' +
-		'var m=h&&a[k],d=m||t,i=d.indexOf("#"),e=i<0?"":d.slice(i),q=l.search;if(e)d=d.slice(0,i);' +
+		'var m=h&&Object.prototype.hasOwnProperty.call(a,k)?a[k]:"",d=m||t,i=d.indexOf("#"),e=i<0?"":d.slice(i),q=l.search;if(e)d=d.slice(0,i);' +
 		'if(q&&d.indexOf("?")>=0)q="&"+q.slice(1);' +
 		'window.__ergoptiLegacyRedirect=true;l.replace(b+d+q+(m&&e||l.hash||e))})();</scr' +
 		'ipt>'
@@ -278,7 +278,7 @@ export function isInSection(pathname, sectionPath) {
 export function legacyTarget(legacy, hash) {
 	const anchor = decodeURIComponent(String(hash).replace(/^#/, ''));
 	if (!anchor) return legacy.target;
-	const moved = legacy.anchors[anchor];
+	const moved = Object.hasOwn(legacy.anchors, anchor) ? legacy.anchors[anchor] : undefined;
 	if (moved?.includes('#')) return moved;
 	return (moved ?? legacy.target).split('#')[0] + '#' + encodeURIComponent(anchor);
 }
