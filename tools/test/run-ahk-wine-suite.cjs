@@ -401,7 +401,7 @@ async function main() {
 	}
 }
 
-module.exports = { allFiles, runFiles };
+module.exports = { BATCH_FILES, LISTED, allFiles, runFiles };
 
 if (require.main === module)
 	main().then(
