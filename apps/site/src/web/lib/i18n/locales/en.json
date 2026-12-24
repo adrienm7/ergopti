@@ -335,6 +335,7 @@
 			"alt_tap": "Backspace",
 			"alt_hold": "Arrows and navigation",
 			"mac": "On a Mac, Caps Lock held is Command, and the left Command key does the job of left Alt. Every key, action and delay can be changed.",
+			"letters": "The letters of the home row can also be Ctrl, Shift or another modifier when held, on every system. This is off at first.",
 			"kicker": "Tap-hold keys",
 			"link": "Every key and gesture"
 		},

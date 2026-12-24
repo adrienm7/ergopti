@@ -335,6 +335,7 @@
 			"alt_tap": "Retour arrière",
 			"alt_hold": "Flèches et navigation",
 			"mac": "Sur un Mac, Verr. Maj maintenue devient Commande, et la touche Commande de gauche fait le travail d’Alt gauche. Chaque touche, action et délai se règle.",
+			"letters": "Maintenues, les lettres de la rangée de repos peuvent aussi devenir Ctrl, Maj ou un autre modificateur, sur tous les systèmes. Ce réglage est désactivé au départ.",
 			"kicker": "Tap-holds",
 			"link": "Toutes les touches et tous les gestes"
 		},

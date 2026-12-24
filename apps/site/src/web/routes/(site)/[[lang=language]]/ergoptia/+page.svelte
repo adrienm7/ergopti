@@ -75,6 +75,7 @@
 >
 	<TapHold threshold={data.threshold} />
 	<p class="note">{t('app.taphold.mac')}</p>
+	<p class="note">{t('app.taphold.letters')}</p>
 	<p class="next-page"><a class="more" {...link(ROUTES.keys)}>{t('app.taphold.link')}</a></p>
 </Section>
 
