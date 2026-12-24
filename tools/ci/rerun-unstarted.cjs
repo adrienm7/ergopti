@@ -49,7 +49,8 @@ const Handoff = require('./managed-ollama-handoff.cjs');
 
 const NOT_ACQUIRED = /not acquired by Runner of type hosted/;
 // Jobs that run whatever happened before them and only report it.
-const REPORTS = / \/ (?:Verdict \(All mandatory results\)|Verify all lanes and original plan)$/;
+const REPORTS =
+	/ \/ (?:Verdict \((?:All mandatory results|Apple silicon|Not proven on Apple silicon)\)|Verify all lanes and original plan)$/;
 const GREEN = new Set(['success', 'skipped', 'neutral']);
 // How a run ends once it has tested the code; a cancelled one has not.
 const FINISHED = new Set(['success', 'failure']);
@@ -116,7 +117,7 @@ function neverStarted(job, annotationsOf, refusals) {
 function planRerun(run, runs, jobs, annotationsOf, refusals) {
 	const none = (reason, left = []) => ({ kind: 'none', reason, jobs: [], left });
 	if (run.event !== 'push' || run.head_branch !== 'dev') return none('not a push to dev');
-	if (run.status !== 'completed' || run.conclusion !== 'failure')
+	if (run.status !== 'completed' || !FINISHED.has(run.conclusion))
 		return none(`the run ended as ${run.conclusion}`);
 	const red = jobs.filter((job) => !GREEN.has(job.conclusion) && !REPORTS.test(job.name));
 	const unstarted = red.filter((job) => neverStarted(job, annotationsOf, refusals));
@@ -127,7 +128,9 @@ function planRerun(run, runs, jobs, annotationsOf, refusals) {
 	const spent = `every one was already run again ${MAX_RERUNS} times`;
 	const starved = red.filter((job) => receivesMissingBuild(job, unstarted));
 	const failed = red.filter((job) => !unstarted.includes(job) && !starved.includes(job));
-	if (failed.length === 0) {
+	// A run stays green without its Apple silicon cells, and « failed jobs » are then
+	// none: each missing one is asked for by itself.
+	if (failed.length === 0 && run.conclusion === 'failure') {
 		if (!unstarted.some(maySpend)) return none(spent, unstarted);
 		return {
 			kind: 'failed-jobs',
@@ -136,7 +139,10 @@ function planRerun(run, runs, jobs, annotationsOf, refusals) {
 			left: []
 		};
 	}
-	const reason = `${failed.length} job(s) ran and failed, and those are never run again`;
+	const reason =
+		failed.length === 0
+			? 'only Macs GitHub did not have are missing'
+			: `${failed.length} job(s) ran and failed, and those are never run again`;
 	const redLanes = new Set(failed.map(laneOf));
 	const useful = unstarted.filter((job) => !redLanes.has(laneOf(job)));
 	if (useful.length === 0) return none(reason, unstarted);
