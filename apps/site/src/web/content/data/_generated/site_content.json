@@ -45187,10 +45187,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 977,
+			"js_checks": 978,
 			"windows_ahk_files": 2108,
-			"macos_lua_files": 2494,
-			"linux_lua_files": 1149,
+			"macos_lua_files": 2495,
+			"linux_lua_files": 1151,
 			"shared_lua_files": 2
 		}
 	},

@@ -1,0 +1,117 @@
+# _shared/tap_hold/data/home_row.toml
+# The home row modifiers: which keys may be one, which hand each key is under,
+# the ready-made orders, and the times with their bounds.
+#
+# READ AT RUNTIME BY EVERY DRIVER AND BY THE WINDOW. The user's choices are the
+# [home_row] table of tap_hold.toml (SCHEMA.md); _shared/tap_hold/engine/
+# home_row_settings.lua lays them over this file, windows/tap_hold/engine/
+# home_row_settings.ahk ports it, and home_row.lua beside it is the machine.
+#
+# Keys are W3C KeyboardEvent.code values: physical places, whatever the layout.
+
+
+
+
+
+# ===============================
+# ===============================
+# ======= 1. The settings =======
+# ===============================
+# ===============================
+
+# What a file that does not say otherwise means. Off until the user turns it on:
+# a letter that waits must be a choice.
+[defaults]
+enabled = false
+# The one-shot modifiers on a layer (« Callum mods »): they replace what the layer
+# does on those keys, so they have their own switch and their own hand.
+layer_one_shots = false
+one_shot_hand = "left"
+opposite_hand = true
+# A nested press decides before this delay, so only a modifier held alone (for a
+# click) waits for it; long enough for a slow letter not to be one.
+hold_ms = 250
+# ZMK's documented home row recipe and QMK's suggested Flow Tap term.
+prior_idle_ms = 150
+quick_tap_ms = 175
+
+# The bounds of each time, in ms. 0 turns prior_idle_ms or quick_tap_ms off.
+[bounds]
+hold_ms = [100, 1000]
+prior_idle_ms = [0, 500]
+quick_tap_ms = [0, 500]
+
+
+
+
+
+# ==========================
+# ==========================
+# ======= 2. The keys =======
+# ==========================
+# ==========================
+
+# The home row, from the little finger to the index of each hand. A preset gives
+# one modifier per finger, so both hands mirror each other.
+[fingers]
+left = ["KeyA", "KeyS", "KeyD", "KeyF"]
+right = ["Semicolon", "KeyL", "KeyK", "KeyJ"]
+
+# The keys of each hand, split between T and Y, G and H, B and N: the middle
+# columns belong to the index that reaches them. [home_row.hands] of the user's
+# file moves a key to the other hand. A key in neither list (Space, the arrows,
+# the function keys, the keypad) is for both hands.
+[hands]
+left = [
+	"Backquote", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5",
+	"Tab", "KeyQ", "KeyW", "KeyE", "KeyR", "KeyT",
+	"CapsLock", "KeyA", "KeyS", "KeyD", "KeyF", "KeyG",
+	"IntlBackslash", "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB",
+]
+right = [
+	"Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal", "Backspace",
+	"KeyY", "KeyU", "KeyI", "KeyO", "KeyP", "BracketLeft", "BracketRight", "Backslash",
+	"KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon", "Quote", "Enter",
+	"KeyN", "KeyM", "Comma", "Period", "Slash", "IntlRo", "IntlYen",
+]
+
+# The keys struck in the flow of text, which prior_idle_ms counts from: those of
+# [hands] but these, and Space.
+[flow]
+except = ["Tab", "CapsLock"]
+also = ["Space"]
+
+# The real modifier keys: they are never what a home row modifier is for.
+[modifier_keys]
+codes = [
+	"ShiftLeft", "ShiftRight", "ControlLeft", "ControlRight",
+	"AltLeft", "AltRight", "MetaLeft", "MetaRight",
+]
+
+
+
+
+
+# =============================
+# =============================
+# ======= 3. The orders =======
+# =============================
+# =============================
+
+# What each finger holds, from the little finger to the index. `super` is the
+# Windows key, Super, or Cmd.
+[presets]
+gacs = ["super", "alt", "ctrl", "shift"]
+gasc = ["super", "alt", "shift", "ctrl"]
+cags = ["ctrl", "alt", "super", "shift"]
+sacg = ["shift", "alt", "ctrl", "super"]
+
+# The order a system starts with: Cmd takes on macOS the finger Ctrl has elsewhere.
+[default_preset]
+windows = "gacs"
+linux = "gacs"
+macos = "cags"
+
+# The modifiers a key may hold, in the order the window offers them.
+[modifiers]
+order = ["ctrl", "shift", "alt", "super"]

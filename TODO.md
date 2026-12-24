@@ -754,6 +754,11 @@ Each names the default kept meanwhile; an answer moves into the item or into
       by its number, on a Mac and by pressing it on Linux; the media keys of a USB keyboard on Linux; two keyboards on
       Linux; two on a Mac, one of them the built-in one, with the typing delay measured while every tap-hold key is set
       apart (71 rules more per keyboard); and `keyboard_device_windows_probe.ps1 -Physical` on a PC with two keyboards.
+- [ ] **109. Home row modifiers** (asked on 2026-12-24, for 2.0.0; branch `v2-per-device`). Letters of the home row that
+      are modifiers while held, for the keys of the other hand, and one-shot modifiers on a layer (« Callum mods »).
+      Done: the settings (`tap_hold.toml` `[home_row]`, no menu yet), the shared decision machine with its corpus
+      (`_shared/tests/corpus/home_row/`) and Linux. Left: Windows, macOS, the window, then the hand checks on real
+      keyboards.
 - [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
       The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
       first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native

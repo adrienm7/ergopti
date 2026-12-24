@@ -5,7 +5,6 @@
 	"description": "JSON Schema for _shared/tap_hold/data/defaults.toml AND for the user's tap_hold.toml, one layout on every OS (_shared/tap_hold/data/SCHEMA.md): the keys and the global delay. The Tap-Holds switch, the one-shot and lone-tap timings and the key combinations are config.toml rows (config.schema.json [tap_holds], [mod_combos]) since schema v22. The shared defaults are read at runtime on every boot; the user file is laid over them key by key on Windows, and on Linux when it sets [tap_hold] inherit_defaults = true.",
 	"type": "object",
 	"additionalProperties": false,
-
 	"properties": {
 		"_meta": {
 			"type": "object",
@@ -36,7 +35,9 @@
 					"type": "boolean",
 					"description": "Retired. No driver reads or writes it; the v0_to_v1 migration (_shared/tap_hold/data/migrations.toml) uses it once, to leave the delays of a flagged file alone, and removes it."
 				},
-				"keys": { "$ref": "#/$defs/keys_map" }
+				"keys": {
+					"$ref": "#/$defs/keys_map"
+				}
 			}
 		},
 		"keyboards": {
@@ -44,7 +45,84 @@
 			"additionalProperties": false,
 			"description": "The keyboards whose keys do something else than on the others, by model (USB or Bluetooth vendor and product ids) or built_in. Windows cannot tell keyboards apart and leaves this table as it is.",
 			"patternProperties": {
-				"^(?:[0-9a-f]{4}_[0-9a-f]{4}|built_in)$": { "$ref": "#/$defs/keyboard" }
+				"^(?:[0-9a-f]{4}_[0-9a-f]{4}|built_in)$": {
+					"$ref": "#/$defs/keyboard"
+				}
+			}
+		},
+		"home_row": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "The home row modifiers: letters that are modifiers while held, and one-shot modifiers on a layer. Defaults, bounds and the keys of each hand: _shared/tap_hold/data/home_row.toml.",
+			"properties": {
+				"enabled": {
+					"type": "boolean"
+				},
+				"layer_one_shots": {
+					"type": "boolean"
+				},
+				"one_shot_hand": {
+					"enum": ["left", "right", "both"]
+				},
+				"opposite_hand": {
+					"type": "boolean"
+				},
+				"hold_ms": {
+					"type": "integer",
+					"minimum": 100,
+					"maximum": 1000
+				},
+				"prior_idle_ms": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 500
+				},
+				"quick_tap_ms": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 500
+				},
+				"preset": {
+					"enum": ["gacs", "gasc", "cags", "sacg"]
+				},
+				"keys": {
+					"type": "object",
+					"additionalProperties": false,
+					"description": "The modifier of each home row key, in place of a preset; an empty string holds nothing.",
+					"properties": {
+						"KeyA": {
+							"$ref": "#/$defs/home_row_modifier"
+						},
+						"KeyS": {
+							"$ref": "#/$defs/home_row_modifier"
+						},
+						"KeyD": {
+							"$ref": "#/$defs/home_row_modifier"
+						},
+						"KeyF": {
+							"$ref": "#/$defs/home_row_modifier"
+						},
+						"KeyJ": {
+							"$ref": "#/$defs/home_row_modifier"
+						},
+						"KeyK": {
+							"$ref": "#/$defs/home_row_modifier"
+						},
+						"KeyL": {
+							"$ref": "#/$defs/home_row_modifier"
+						},
+						"Semicolon": {
+							"$ref": "#/$defs/home_row_modifier"
+						}
+					}
+				},
+				"hands": {
+					"type": "object",
+					"additionalProperties": {
+						"enum": ["left", "right"]
+					},
+					"description": "The keys of the typing block typed with the other hand than the shared board says."
+				}
 			}
 		},
 		"karabiner": {
@@ -68,14 +146,16 @@
 			}
 		}
 	},
-
 	"$defs": {
 		"keyboard": {
 			"description": "One keyboard model set apart. A key it names is the whole key there: nothing of [tap_hold.keys] is laid under it.",
 			"type": "object",
 			"additionalProperties": false,
 			"properties": {
-				"name": { "type": "string", "description": "What the menu calls it." },
+				"name": {
+					"type": "string",
+					"description": "What the menu calls it."
+				},
 				"keys": {
 					"type": "object",
 					"additionalProperties": false,
@@ -102,9 +182,10 @@
 		"keys_map": {
 			"description": "Map of physical-key names to tap-hold configuration.",
 			"type": "object",
-			"additionalProperties": { "$ref": "#/$defs/key_definition" }
+			"additionalProperties": {
+				"$ref": "#/$defs/key_definition"
+			}
 		},
-
 		"key_definition": {
 			"type": "object",
 			"additionalProperties": false,
@@ -176,19 +257,28 @@
 					]
 				}
 			},
-
 			"allOf": [
 				{
 					"description": "hold_layer, hold_modifier and hold_action are mutually exclusive.",
 					"not": {
 						"anyOf": [
-							{ "required": ["hold_layer", "hold_modifier"] },
-							{ "required": ["hold_layer", "hold_action"] },
-							{ "required": ["hold_modifier", "hold_action"] }
+							{
+								"required": ["hold_layer", "hold_modifier"]
+							},
+							{
+								"required": ["hold_layer", "hold_action"]
+							},
+							{
+								"required": ["hold_modifier", "hold_action"]
+							}
 						]
 					}
 				}
 			]
+		},
+		"home_row_modifier": {
+			"type": "string",
+			"enum": ["", "ctrl", "shift", "alt", "super"]
 		}
 	}
 }

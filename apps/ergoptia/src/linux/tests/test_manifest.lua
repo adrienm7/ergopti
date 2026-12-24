@@ -489,6 +489,7 @@ local MODULES = {
 	"tests.unit.menu.shortcuts.test_tap_hold_edit_owner",
 	"tests.unit.menu.shortcuts.test_tap_hold_menu_holds",
 	"tests.unit.menu.shortcuts.test_tap_hold_menu_native_per_key",
+	"tests.unit.keyboard.tap_hold.test_home_row",
 	"tests.unit.keyboard.tap_hold.test_integration",
 	"tests.unit.keyboard.tap_hold.test_release_partner",
 	"tests.unit.keyboard.tap_hold.test_roll",

@@ -754,6 +754,7 @@
 		"test:tap-hold-hold-options-parity": "node ./tools/test/test-tap-hold-hold-options-parity.cjs",
 		"test:tap-hold-key-catalog-single-source": "node ./tools/test/test-tap-hold-key-catalog-single-source.cjs",
 		"test:tap-hold-one-shot-results-single-source": "node ./tools/test/test-tap-hold-one-shot-results-single-source.cjs",
+		"test:home-row-single-source": "node ./tools/test/test-home-row-single-source.cjs",
 		"test:tap-dance-fields-single-source": "node ./tools/test/test-tap-dance-fields-single-source.cjs",
 		"test:terminal-copy-never-interrupts": "node ./tools/test/test-terminal-copy-never-interrupts.cjs",
 		"test:tap-hold-migrations": "node ./tools/test/test-tap-hold-migrations.cjs",

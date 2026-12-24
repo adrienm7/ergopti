@@ -1140,6 +1140,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-map-view.cjs"],
 			"repro": "npm run test:keyboard-map-view"
+		},
+		{
+			"id": "home-row-single-source",
+			"ordinal": 978,
+			"name": "home row modifiers: one board of keys, hands, orders and bounds, and a schema that says the same",
+			"cmd": "node",
+			"args": ["tools/test/test-home-row-single-source.cjs"],
+			"repro": "node tools/test/test-home-row-single-source.cjs"
 		}
 	]
 }
