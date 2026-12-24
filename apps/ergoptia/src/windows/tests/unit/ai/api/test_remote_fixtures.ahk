@@ -347,7 +347,7 @@ _LRL_ResolveProxy(Fx, Url, OnRoute) {
 _LRL_DeletedKinds(Fx) {
 	Kinds := ""
 	for Path in Fx.Deleted
-		Kinds .= (Kinds == "" ? "" : " ") . RegExReplace(Path, "^Z:\\private\\ergopti_remote_\w+")
+		Kinds .= (Kinds == "" ? "" : " ") . RegExReplace(Path, "^Z:\\private\\[a-z]+_remote_\w+")
 	return Kinds
 }
 
