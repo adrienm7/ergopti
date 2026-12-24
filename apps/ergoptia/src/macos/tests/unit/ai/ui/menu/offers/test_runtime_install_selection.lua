@@ -56,7 +56,7 @@ local function with_router(scenario)
 			runtime_available = function() return world.available end,
 			is_task_running = function() return world.task_running end,
 			provisioning_idle = function() return world.provisioning end,
-			check_and_install_deps = function(done) world.checks[#world.checks + 1] = done; return world.check_result end,
+			check_and_install_deps = function(done) world.checks[#world.checks + 1] = done or "no caller"; return world.check_result end,
 			install_native_for_selection = function(decision, source, kind, target, store, done)
 				world.installs[#world.installs + 1] = { decision = decision, source = source, kind = kind,
 					target = target, store = store, done = done }
@@ -137,6 +137,15 @@ helpers.describe("Ollama selection: without a question", function()
 		end
 	end)
 
+	helpers.it("does not even ask the caller while a model is still in use", function()
+		with_router(function(Offer, world)
+			world.manager_idle = function() return false end
+			local asked = 0
+			helpers.assert_eq(Offer.select_ollama(done, { is_current = function() asked = asked + 1; return true end }), false)
+			helpers.assert_eq(asked, 0)
+		end)
+	end)
+
 	helpers.it("takes the install button as the consent", function()
 		with_router(function(Offer, world)
 			helpers.assert_eq(Offer.install_ollama(done), true)
@@ -160,9 +169,7 @@ helpers.describe("Ollama selection: the offer", function()
 			with_router(function(Offer, world)
 				world.env.OLLAMA_MODELS = store
 				world.on_alert = function() return INSTALL end
-				package.loaded["core.i18n.engine.i18n"].get = function(key)
-					return key == "ollama.native_offer_body" and "Ollama %s" or key
-				end
+				world.texts["ollama.native_offer_body"] = "Ollama %s"
 				local asked = 0
 				helpers.assert_eq(Offer.select_ollama(done, { is_current = function() asked = asked + 1; return true end }), true)
 				helpers.assert_eq(world.alerts,
