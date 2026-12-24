@@ -40,6 +40,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const products = require('../../lib/products.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const newPages = require('./site-new-pages.cjs');
 const reading = require('./site-reading.cjs');
@@ -54,6 +55,9 @@ const targetSize = require('../lib/target-size.cjs');
 // HTML_CodeSniffer's WCAG2AAA errors, the second automated AAA scanner.
 const htmlcs = require('../lib/htmlcs.cjs');
 const { compared, openSheet, openView, shownView, viewNames } = require('./comparer-frame.cjs');
+
+// The address of the app's section holds its name.
+const APP_ROUTE = products.name('app', 'route');
 
 // Pages audited: every real page of the site, plus the pages the artifact
 // smoke list does not carry (the Optimiser tab, the accessibility statement).
@@ -87,8 +91,9 @@ const UNFOLDED_DISCLOSURES = Object.freeze({
 	'/ergopti/presentation': 'details.keyviz-details, details.keyviz-key-legend',
 	'/download/windows': 'details.fold',
 	'/download/linux': 'details.fold, details.unsure',
-	'/ergoptia/ai': 'details.providers',
-	'/ergoptia/text-expansion/french-autocorrection': 'details.part'
+	[`/${APP_ROUTE}/ai`]: 'details.providers',
+	[`/${APP_ROUTE}/text-expansion/french-autocorrection`]: 'details.part',
+	[`/${APP_ROUTE}/actions`]: 'details.part'
 });
 // A phone, for the reflow checks (WCAG 1.4.10 asks for 320 CSS pixels).
 const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });

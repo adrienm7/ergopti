@@ -298,7 +298,7 @@
 			"gestures": {
 				"title": "Raccourcis et gestes",
 				"text": "{count} actions à placer sur une touche ou sur un geste du pavé tactile. Chacune indique les systèmes qui l’ont.",
-				"link": "Ce qui peut se régler"
+				"link": "Toutes les actions"
 			},
 			"metrics": {
 				"title": "Statistiques de frappe",
@@ -1547,6 +1547,49 @@
 				}
 			}
 		}
+	},
+	"actions": {
+		"name": "Actions",
+		"title": "Toutes les actions d’{@app}, par touche ou par geste",
+		"description": "Les {count} actions qu’une touche, un raccourci ou un geste peut lancer dans {@app} : fenêtres, texte, captures, IA, son. Et les systèmes qui les ont.",
+		"heading": "Une touche. Toutes les actions.",
+		"lead": "{count} actions à donner à une touche, à un raccourci ou à un geste, choisies dans un menu.",
+		"ways": {
+			"kicker": "Comment les lancer",
+			"title": "Trois façons de lancer une action.",
+			"items": {
+				"keys": {
+					"title": "Une touche",
+					"text": "Un appui bref sur Verr. Maj, Espace ou une autre touche autour des lettres lance une action. Maintenue, la même touche fait autre chose."
+				},
+				"shortcuts": {
+					"title": "Un raccourci",
+					"text": "Deux touches ensemble, ou l’une après l’autre. Une fenêtre les enregistre pendant qu’on les presse."
+				},
+				"gestures": {
+					"title": "Un geste",
+					"text": "Un appui ou un glissement de deux à cinq doigts sur le pavé tactile. Le système décide de ceux que {@app} peut utiliser."
+				}
+			}
+		},
+		"find": {
+			"label": "Une action, ou un système",
+			"results": "Actions trouvées",
+			"none": "Aucune action ne contient ces mots.",
+			"one": "1 action trouvée.",
+			"other": "# actions trouvées.",
+			"first": "# actions trouvées. Les % premières sont affichées.",
+			"failed": "La liste n’a pas pu être lue. Il faut recharger la page.",
+			"tries": ["capture", "fenêtre", "volume"]
+		},
+		"columns": {
+			"action": "Action",
+			"systems": "Systèmes"
+		},
+		"to_set": "à régler",
+		"own_part": "{@app} : {part}",
+		"sliding": "Glissements qui suivent le doigt",
+		"sticky": "Modificateur rémanent : Maj, Ctrl, Alt ou plusieurs, pour la touche suivante"
 	},
 	"ai": {
 		"name": "IA locale",

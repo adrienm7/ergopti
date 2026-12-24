@@ -298,7 +298,7 @@
 			"gestures": {
 				"title": "Shortcuts and gestures",
 				"text": "{count} actions to put on a key or a trackpad gesture. Each one says which systems have it.",
-				"link": "What you can change"
+				"link": "All the actions"
 			},
 			"metrics": {
 				"title": "Typing metrics",
@@ -1547,6 +1547,49 @@
 				}
 			}
 		}
+	},
+	"actions": {
+		"name": "Actions",
+		"title": "Every action {@app} can run from a key or a gesture",
+		"description": "The {count} actions a key, a shortcut or a trackpad gesture can run in {@app}: windows, text, screenshots, AI, sound. With the systems that have each one.",
+		"heading": "One key. Any action.",
+		"lead": "{count} actions to give to a key, a shortcut or a gesture, chosen from a menu.",
+		"ways": {
+			"kicker": "How to run them",
+			"title": "Three ways to start an action.",
+			"items": {
+				"keys": {
+					"title": "A key",
+					"text": "Tap Caps Lock, Space or another key around the letters to run an action. Held, the same key does something else."
+				},
+				"shortcuts": {
+					"title": "A shortcut",
+					"text": "Two keys together, or one after the other. A window records them while you press them."
+				},
+				"gestures": {
+					"title": "A gesture",
+					"text": "A tap or a swipe with two to five fingers on the trackpad. Your system decides which ones {@app} can use."
+				}
+			}
+		},
+		"find": {
+			"label": "An action, or a system",
+			"results": "Actions found",
+			"none": "No action holds these words.",
+			"one": "1 action found.",
+			"other": "# actions found.",
+			"first": "# actions found. The first % are shown.",
+			"failed": "The list could not be read. Reload the page.",
+			"tries": ["screenshot", "window", "volume"]
+		},
+		"columns": {
+			"action": "Action",
+			"systems": "Systems"
+		},
+		"to_set": "you set what",
+		"own_part": "{@app}: {part}",
+		"sliding": "Swipes that follow the finger",
+		"sticky": "Sticky modifier: Shift, Ctrl, Alt or several, for the next key"
 	},
 	"ai": {
 		"name": "Local AI",

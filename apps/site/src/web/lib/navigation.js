@@ -22,6 +22,7 @@ export const ROUTES = Object.freeze({
 	app: APP,
 	expansion: `${APP}/text-expansion`,
 	variables: `${APP}/text-expansion/variables`,
+	actions: `${APP}/actions`,
 	ai: `${APP}/ai`,
 	settings: `${APP}/settings`,
 	help: `${APP}/help`,

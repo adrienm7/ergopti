@@ -35,6 +35,7 @@ const APP_PAGES = [
 	'text-expansion',
 	'text-expansion/french-autocorrection',
 	'text-expansion/variables',
+	'actions',
 	'ai',
 	'settings',
 	'help'

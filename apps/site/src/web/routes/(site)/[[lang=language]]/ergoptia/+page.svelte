@@ -17,7 +17,7 @@
 	const { t, list, number, link } = pageTranslator();
 	const FEATURES = ['autocorrect', 'ai', 'gestures', 'metrics'];
 	/** The features that have a page of their own. */
-	const PAGES = { autocorrect: 'expansion', ai: 'ai', gestures: 'settings' };
+	const PAGES = { autocorrect: 'expansion', ai: 'ai', gestures: 'actions' };
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
