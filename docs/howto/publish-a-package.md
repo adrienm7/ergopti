@@ -51,7 +51,8 @@ does not see it: bump its version and write its `CHANGELOG.md` entry by hand.
 npm accepts a trusted publisher only on a package that exists, so the maintainer
 publishes each first version from their own account, with two-factor
 authentication and no token. The commit that removes `"private": true` must be on
-`dev`, and not yet on `main`, where the workflow would try first.
+`dev`. Should it reach `main` first, nothing breaks: the workflow leaves out a package
+npm does not know, with a notice, and exits without an error.
 
 1. In a new folder, take that exact commit and the pinned tools:
 

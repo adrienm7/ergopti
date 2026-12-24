@@ -22,7 +22,11 @@
  *    publishConfig, still private) is held to the same rules before its day.
  * 3. Version-driven releases: a package is published once per version, when
  *    that version reaches main; bumping the version is the release request.
- * 4. Pure core: planPublication() takes the registry and a file reader, so
+ * 4. A first version is no failure: npm accepts a trusted publisher only on a
+ *    package it knows, so one it does not know is left out of the list with a
+ *    notice, and the maintainer publishes it by hand (GUIDE). PyPI needs no
+ *    such exception, as its pending publishers create the project.
+ * 5. Pure core: planPublication() takes the registry and a file reader, so
  *    the gate's self-tests feed it planted modules without touching the tree.
  * ==============================================================================
  */
@@ -40,6 +44,9 @@ const PRIVATE_CLASSIFIER = 'Private :: Do Not Upload';
 // The registries the plan reads to tell a released version from a new one.
 const NPM_REGISTRY = 'https://registry.npmjs.org';
 const PYPI_JSON = 'https://pypi.org/pypi';
+
+// How the maintainer publishes the first version of a package.
+const GUIDE = repoPaths.rel('docs', 'howto', 'publish-a-package.md');
 
 // A SemVer 2.0 version, the form both registries accept from this repository.
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
@@ -157,22 +164,25 @@ async function registryHolds(url) {
 /**
  * Keeps only the entries whose version their registry does not hold.
  * @param {ReturnType<typeof planPublication>} plan The whole plan.
- * @returns {Promise<ReturnType<typeof planPublication>>} The versions still to publish.
+ * @returns {Promise<ReturnType<typeof planPublication> & {byHand: string[]}>} The versions
+ *   still to publish, and the packages npm does not know, which only a person can create.
  */
 async function unpublished(plan) {
 	const npm = [];
-	for (const entry of plan.npm)
-		if (
-			!(await registryHolds(`${NPM_REGISTRY}/${entry.name.replace('/', '%2F')}/${entry.version}`))
-		)
-			npm.push(entry);
+	const byHand = [];
+	for (const entry of plan.npm) {
+		const document = `${NPM_REGISTRY}/${entry.name.replace('/', '%2F')}`;
+		if (await registryHolds(`${document}/${entry.version}`)) continue;
+		if (await registryHolds(document)) npm.push(entry);
+		else byHand.push(entry.name);
+	}
 	const pypi = [];
 	for (const entry of plan.pypi)
 		if (
 			!(await registryHolds(`${PYPI_JSON}/${encodeURIComponent(entry.name)}/${entry.version}/json`))
 		)
 			pypi.push(entry);
-	return { npm, pypi };
+	return { npm, pypi, byHand };
 }
 
 /**
@@ -190,7 +200,14 @@ async function main(argv) {
 		return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
 	};
 	const whole = planPublication(loadModules(root), readFile);
-	const plan = argv.includes('--unpublished') ? await unpublished(whole) : whole;
+	const { byHand, ...plan } = argv.includes('--unpublished')
+		? await unpublished(whole)
+		: { ...whole, byHand: [] };
+	// GitHub shows a « ::notice:: » line on the run's page; the plan alone goes to stdout.
+	for (const name of byHand)
+		process.stderr.write(
+			`::notice::${name}: npm does not know this package yet, so nothing is sent; its first version is published by hand (${GUIDE}).\n`
+		);
 	if (argv.includes('--github-output')) {
 		const target = process.env.GITHUB_OUTPUT;
 		if (!target) throw new Error('--github-output needs GITHUB_OUTPUT');
@@ -213,5 +230,6 @@ module.exports = Object.freeze({
 	REPOSITORY_URL,
 	readPyProject,
 	planPublication,
-	registryHolds
+	registryHolds,
+	unpublished
 });
