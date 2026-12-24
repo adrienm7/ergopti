@@ -3,7 +3,7 @@
 /**
  * ==============================================================================
  * MODULE: Diagnostics Mutation Harness
- * DESCRIPTION: Shared fakes for the tools/diagnostics behavioural tests: fresh
+ * DESCRIPTION: Shared fakes for the diagnostics behavioural tests: fresh
  * module loading with stubbed dependencies, owned temporary directories, a fake
  * git and serial XCTest transcripts. Nothing here reaches git or the network.
  * ==============================================================================
@@ -14,6 +14,15 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const childProcess = require('node:child_process');
+const { rel, abs } = require('#paths');
+const products = require('#products');
+
+// The Swift module still carries the application's former name.
+const MODULE = products.manifest.products.app.former.find((entry) => !entry.folder_only).file_stem;
+const BUNDLE = `${MODULE}PackageTests.xctest`;
+const LAUNCHER = rel('ergoptia.macos', 'launcher');
+const SWIFT_TESTS = `${LAUNCHER}/Tests/${MODULE}Tests`;
+const SWIFT_SOURCES = `${LAUNCHER}/Sources/${MODULE}`;
 
 // Installed before any source loads, as the sources destructure execFileSync.
 // Without an installed fake every command is refused: no test runs a real one.
@@ -23,9 +32,9 @@ childProcess.execFileSync = (command, args, options) => {
 	return commandFake(command, args, options);
 };
 
-const TOOLS = path.resolve(__dirname, '../../../../..');
-const diagnostics = (name) => path.join(TOOLS, 'diagnostics', name);
-const QUALIFICATION = path.join(TOOLS, 'ci', 'dev-release-qualification.cjs');
+const TOOLS = abs('tools');
+const diagnostics = (name) => abs('tools', 'diagnostics', name);
+const QUALIFICATION = abs('tools.ci', 'dev-release-qualification.cjs');
 
 /** Replaces one resolved module in the require cache with a fake. */
 function stubModule(file, exports) {
@@ -133,7 +142,7 @@ function gitAnswers(state) {
 const SUITE_LINE = (name, state) => `Test Suite '${name}' ${state} at 2026-12-24 10:00:00.000.`;
 const COUNT_LINE = (count) =>
 	`\t Executed ${count} test${count === 1 ? '' : 's'}, with 0 failures (0 unexpected) in 1.000 (1.001) seconds`;
-const caseName = (suite, method) => `-[ErgoptiPlusTests.${suite} ${method}]`;
+const caseName = (suite, method) => `-[${MODULE}Tests.${suite} ${method}]`;
 
 /**
  * Builds the serial transcript of one successful selected (or full) XCTest run.
@@ -143,7 +152,7 @@ const caseName = (suite, method) => `-[ErgoptiPlusTests.${suite} ${method}]`;
 function run(methods, { root = 'Selected tests', seconds = '0.001', bundle = true } = {}) {
 	const total = Object.values(methods).reduce((sum, list) => sum + list.length, 0);
 	const lines = [SUITE_LINE(root, 'started')];
-	if (bundle) lines.push(SUITE_LINE('ErgoptiPlusPackageTests.xctest', 'started'));
+	if (bundle) lines.push(SUITE_LINE(BUNDLE, 'started'));
 	for (const [suite, list] of Object.entries(methods)) {
 		lines.push(SUITE_LINE(suite, 'started'));
 		for (const method of list)
@@ -153,7 +162,7 @@ function run(methods, { root = 'Selected tests', seconds = '0.001', bundle = tru
 			);
 		lines.push(SUITE_LINE(suite, 'passed'), COUNT_LINE(list.length));
 	}
-	if (bundle) lines.push(SUITE_LINE('ErgoptiPlusPackageTests.xctest', 'passed'), COUNT_LINE(total));
+	if (bundle) lines.push(SUITE_LINE(BUNDLE, 'passed'), COUNT_LINE(total));
 	lines.push(SUITE_LINE(root, 'passed'), COUNT_LINE(total));
 	return lines;
 }
@@ -186,6 +195,11 @@ function cli(name, args, { preload = [], env = {}, cwd } = {}) {
 }
 
 module.exports = {
+	MODULE,
+	BUNDLE,
+	LAUNCHER,
+	SWIFT_TESTS,
+	SWIFT_SOURCES,
 	TOOLS,
 	QUALIFICATION,
 	diagnostics,
@@ -197,7 +211,6 @@ module.exports = {
 	consoleLines,
 	fakeGit,
 	gitAnswers,
-	zlist,
 	SUITE_LINE,
 	COUNT_LINE,
 	caseName,

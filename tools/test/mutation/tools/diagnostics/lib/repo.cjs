@@ -9,14 +9,21 @@
  */
 'use strict';
 
+const { MODULE } = require('./harness.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
-const { tmp, write, fakeGit, gitAnswers, patch } = require('./harness.cjs');
+const {
+	tmp,
+	write,
+	fakeGit,
+	gitAnswers,
+	patch,
+	LAUNCHER,
+	SWIFT_TESTS: TESTS
+} = require('./harness.cjs');
 
 const CANDIDATE = 'c'.repeat(40);
-const LAUNCHER = 'apps/ergoptia/src/macos/launcher';
-const TESTS = LAUNCHER + '/Tests/ErgoptiPlusTests';
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 /** Swift test class text declaring the given methods. */
@@ -62,10 +69,16 @@ function boundedReader(t, admitted, maximum, { utf8 = true, windows = true } = {
 	assert.equal(admitted(directory), false, 'directory');
 	const binary = write(directory, 'binary', Buffer.from([0x61, 0xff]));
 	assert.equal(admitted(binary), !utf8, 'not UTF-8');
+	const probe = { t, admitted, file, over, lied: liar(t, admitted, file) };
+	probeStats(probe);
+	probeDescriptor(probe);
+	if (windows) probeWindows(probe);
+}
 
-	const real = { fstatSync: fs.fstatSync, lstatSync: fs.lstatSync, closeSync: fs.closeSync };
-	/** Alters the Nth stat of the probed file, then reads it. */
-	const lied = (method, nth, change) => {
+/** Builds a probe that alters the Nth stat of one file, then reads it. */
+function liar(t, admitted, file) {
+	const real = { fstatSync: fs.fstatSync, lstatSync: fs.lstatSync };
+	return (method, nth, change) => {
 		let seen = 0;
 		const mock = t.mock.method(fs, method, (...args) => {
 			const stat = real[method].apply(fs, args);
@@ -79,14 +92,20 @@ function boundedReader(t, admitted, maximum, { utf8 = true, windows = true } = {
 			mock.mock.restore();
 		}
 	};
-	const other = (key) => (stat) => ({ [key]: stat[key] + 1 });
-	assert.equal(lied('lstatSync', 0, other('dev')), false, 'named device');
-	assert.equal(lied('lstatSync', 0, other('ino')), false, 'named inode');
-	assert.equal(lied('lstatSync', 1, other('dev')), false, 'final device');
-	assert.equal(lied('lstatSync', 1, other('ino')), false, 'final inode');
-	assert.equal(lied('fstatSync', 1, other('size')), false, 'size changed');
-	assert.equal(lied('fstatSync', 1, other('mtimeMs')), false, 'time changed');
-	assert.equal(lied('fstatSync', 0, other('size')), false, 'short read');
+}
+
+const bumped = (key) => (stat) => ({ [key]: stat[key] + 1 });
+
+/** Every stat that disagrees with the opened file refuses it. */
+function probeStats({ t, admitted, file, lied }) {
+	const real = { fstatSync: fs.fstatSync };
+	assert.equal(lied('lstatSync', 0, bumped('dev')), false, 'named device');
+	assert.equal(lied('lstatSync', 0, bumped('ino')), false, 'named inode');
+	assert.equal(lied('lstatSync', 1, bumped('dev')), false, 'final device');
+	assert.equal(lied('lstatSync', 1, bumped('ino')), false, 'final inode');
+	assert.equal(lied('fstatSync', 1, bumped('size')), false, 'size changed');
+	assert.equal(lied('fstatSync', 1, bumped('mtimeMs')), false, 'time changed');
+	assert.equal(lied('fstatSync', 0, bumped('size')), false, 'short read');
 	assert.equal(
 		lied('lstatSync', 0, () => ({ dev: 0 })),
 		false,
@@ -100,7 +119,11 @@ function boundedReader(t, admitted, maximum, { utf8 = true, windows = true } = {
 	});
 	assert.equal(admitted(file), false, 'fewer bytes than both stats announce');
 	both.mock.restore();
+}
 
+/** A refused file leaves no descriptor open. */
+function probeDescriptor({ t, admitted, over }) {
+	const real = { closeSync: fs.closeSync };
 	const open = new Set();
 	const openSync = fs.openSync;
 	const opening = t.mock.method(fs, 'openSync', (...args) => {
@@ -117,9 +140,10 @@ function boundedReader(t, admitted, maximum, { utf8 = true, windows = true } = {
 	assert.equal(open.size, 0, 'the descriptor is closed after a refusal');
 	opening.mock.restore();
 	closing.mock.restore();
+}
 
-	if (!windows) return;
-	// On Windows the path stat leaves the device at zero: the inode carries identity.
+/** On Windows the path stat leaves the device at zero: the inode carries identity. */
+function probeWindows({ t, lied }) {
 	patch(t, process, { platform: 'win32' });
 	assert.equal(
 		lied('lstatSync', 0, () => ({ dev: 0 })),
@@ -131,10 +155,50 @@ function boundedReader(t, admitted, maximum, { utf8 = true, windows = true } = {
 		true,
 		'zero final device'
 	);
-	assert.equal(lied('lstatSync', 0, other('dev')), false, 'foreign device on Windows');
+	assert.equal(lied('lstatSync', 0, bumped('dev')), false, 'foreign device on Windows');
+}
+
+/** Argument lists every epoch reader must refuse, one defect each. */
+function refusedEpochs() {
+	const sha40 = CANDIDATE;
+	return [
+		['x', '1', '1', 'arm64'],
+		[sha40.slice(1), '1', '1', 'arm64'],
+		['x' + sha40, '1', '1', 'arm64'],
+		[sha40 + 'x', '1', '1', 'arm64'],
+		[sha40, '0', '1', 'arm64'],
+		[sha40, 'x1', '1', 'arm64'],
+		[sha40, '1x', '1', 'arm64'],
+		[sha40, '1' + '0'.repeat(20), '1', 'arm64'],
+		[sha40, '1', '0', 'arm64'],
+		[sha40, '1', 'x1', 'arm64'],
+		[sha40, '1', '1x', 'arm64'],
+		[sha40, '1', '1000000', 'arm64'],
+		[sha40, '1', '1', 'x64']
+	];
+}
+
+/**
+ * A begin receipt is bounded at 1 MiB and a transcript at 16 MiB, both inclusive.
+ * @param {string} out Scratch directory.
+ * @param {string} before The accepted begin receipt.
+ * @param {string} body An accepted transcript.
+ * @param {(transcript: string, receipt: string, name: string) => number} judged Runs main.
+ */
+function captureBounds(out, before, body, judged) {
+	const log = write(out, 'bounded-log', body);
+	const text = fs.readFileSync(before, 'utf8');
+	const pad = (size) => write(out, 'p' + size, text + ' '.repeat(size - Buffer.byteLength(text)));
+	const big = (size) => write(out, 't' + size, body + 'x'.repeat(size - Buffer.byteLength(body)));
+	assert.equal(judged(log, pad(1048576), 'b'), 0);
+	assert.equal(judged(log, pad(1048577), 'c'), 1);
+	assert.equal(judged(big(16777216), before, 'e'), 0);
+	assert.equal(judged(big(16777217), before, 'f'), 1);
 }
 
 module.exports = {
+	refusedEpochs,
+	captureBounds,
 	CANDIDATE,
 	LAUNCHER,
 	TESTS,

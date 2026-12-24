@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { MODULE } = require('./lib/harness.cjs');
 const { TOOLS, fresh, run, text, caseName } = require('./lib/harness.cjs');
 const { EXPIRY, SOURCE, STABLE_ID, fakeQualification } = require('./lib/fake-qualification.cjs');
 
@@ -295,26 +296,26 @@ test('executing a deferred case is refused under each spelling', () => {
 			f.message.startsWith('A deferred')
 		);
 	for (const name of [
-		'-[ErgoptiPlusTests.ManagedHTTPWireTests testNew]',
-		'ErgoptiPlusTests.ManagedHTTPWPADWireTests.testNew',
-		'ErgoptiPlusTests.ManagedHTTPWorkerTests/testNew',
-		'-[ErgoptiPlusTests.ManagedBootstrapDownloadTests testActualNativeBootstrapTLSFullURLPACAndArtifactPublication]',
-		'ErgoptiPlusTests.ManagedBootstrapDownloadTests.testActualNativeBootstrapTLSFullURLPACAndArtifactPublication',
-		'ErgoptiPlusTests.ManagedBootstrapDownloadTests/testActualNativeBootstrapTLSFullURLPACAndArtifactPublication'
+		`-[${MODULE}Tests.ManagedHTTPWireTests testNew]`,
+		`${MODULE}Tests.ManagedHTTPWPADWireTests.testNew`,
+		`${MODULE}Tests.ManagedHTTPWorkerTests/testNew`,
+		`-[${MODULE}Tests.ManagedBootstrapDownloadTests testActualNativeBootstrapTLSFullURLPACAndArtifactPublication]`,
+		`${MODULE}Tests.ManagedBootstrapDownloadTests.testActualNativeBootstrapTLSFullURLPACAndArtifactPublication`,
+		`${MODULE}Tests.ManagedBootstrapDownloadTests/testActualNativeBootstrapTLSFullURLPACAndArtifactPublication`
 	])
 		assert.deepEqual(started(name, admission), [message], name);
 	for (const name of [
-		'-[ErgoptiPlusTests.ManagedHTTPWireTestsMore testNew]',
-		'ErgoptiPlusTests.ManagedHTTPWireTestsMore/testNew',
-		'x ErgoptiPlusTests.ManagedHTTPWireTests.testNew',
-		'-[ErgoptiPlusTests.ManagedBootstrapDownloadTests testOther]'
+		`-[${MODULE}Tests.ManagedHTTPWireTestsMore testNew]`,
+		`${MODULE}Tests.ManagedHTTPWireTestsMore/testNew`,
+		`x ${MODULE}Tests.ManagedHTTPWireTests.testNew`,
+		`-[${MODULE}Tests.ManagedBootstrapDownloadTests testOther]`
 	])
 		assert.deepEqual(started(name, admission), [], name);
 	const narrow = pac('deferred');
-	assert.deepEqual(started('ErgoptiPlusTests.P.testPac', narrow), [message]);
-	assert.deepEqual(started('ErgoptiPlusTests.ManagedHTTPWireTests.testNew', narrow), []);
-	assert.deepEqual(started('ErgoptiPlusTests.P.testPac', pac('full')), []);
-	assert.deepEqual(started('ErgoptiPlusTests.P.testPac'), []);
+	assert.deepEqual(started(`${MODULE}Tests.P.testPac`, narrow), [message]);
+	assert.deepEqual(started(`${MODULE}Tests.ManagedHTTPWireTests.testNew`, narrow), []);
+	assert.deepEqual(started(`${MODULE}Tests.P.testPac`, pac('full')), []);
+	assert.deepEqual(started(`${MODULE}Tests.P.testPac`), []);
 });
 
 test('executing a deferred Brew or owned-runtime case names its own scope', () => {
@@ -322,8 +323,8 @@ test('executing a deferred Brew or owned-runtime case names its own scope', () =
 	const admission = brew('deferred', { Own: ['testOwn'] });
 	const result = judge(
 		[
-			"Test Case 'ErgoptiPlusTests.BrewT.testBrew' started.",
-			"Test Case 'ErgoptiPlusTests.Own/testOwn' started."
+			`Test Case '${MODULE}Tests.BrewT.testBrew' started.`,
+			`Test Case '${MODULE}Tests.Own/testOwn' started.`
 		],
 		full,
 		admission
@@ -345,7 +346,7 @@ test('executing a deferred Brew or owned-runtime case names its own scope', () =
 		profile_id: STABLE_ID,
 		expires_at: EXPIRY
 	});
-	const quiet = judge(["Test Case 'ErgoptiPlusTests.BrewT.testBrew' started."], full, brew('full'));
+	const quiet = judge([`Test Case '${MODULE}Tests.BrewT.testBrew' started.`], full, brew('full'));
 	assert.equal(quiet.owned_runtime_qualification, undefined);
 	assert(!quiet.failures.some((f) => f.message.startsWith('A deferred')));
 });
@@ -367,7 +368,7 @@ test('the reported summary keeps every digit and only a real summary line', () =
 
 test('every suite and every method of a deferral is matched', () => {
 	const admission = pac('deferred', STABLE_ID, { P: ['testOne', 'testTwo'], Q: ['testThree'] });
-	for (const name of ['ErgoptiPlusTests.P.testTwo', 'ErgoptiPlusTests.Q/testThree']) {
+	for (const name of [`${MODULE}Tests.P.testTwo`, `${MODULE}Tests.Q/testThree`]) {
 		const failures = judge([`Test Case '${name}' started.`], admission).failures;
 		assert(
 			failures.some((f) => f.message === 'A deferred PAC case was unexpectedly executed.'),

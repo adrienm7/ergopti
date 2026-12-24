@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { MODULE } = require('./lib/harness.cjs');
 const { fresh, tmp, write, cli, text, patch } = require('./lib/harness.cjs');
 const {
 	EXPIRY,
@@ -27,10 +28,8 @@ const FAKE = require.resolve('./lib/fake-qualification.cjs');
 const state = fakeQualification({ owned: null });
 const swift = fresh('swift_xctest_evidence.cjs');
 
-const BREW =
-	'-[ErgoptiPlusTests.HomebrewArchiveAcceptanceTests testRealBrewZIPInstallXZUpgradeAndRefusalsPreserveInstalledState]';
-const SPARKLE =
-	'-[ErgoptiPlusTests.SparkleArchiveUpdateAcceptanceTests testActualSparkleTarXZUpdateRefusesWrongKeyPreservesOldAppAndRetriesThroughRelaunch]';
+const BREW = `-[${MODULE}Tests.HomebrewArchiveAcceptanceTests testRealBrewZIPInstallXZUpgradeAndRefusalsPreserveInstalledState]`;
+const SPARKLE = `-[${MODULE}Tests.SparkleArchiveUpdateAcceptanceTests testActualSparkleTarXZUpdateRefusesWrongKeyPreservesOldAppAndRetriesThroughRelaunch]`;
 
 /** A serial transcript of [name, result] cases with a chosen summary. */
 function transcript(cases, { root = 'All tests', verdict = 'passed', count } = {}) {
@@ -237,14 +236,11 @@ test('a deferred Brew case is reported with its qualification', () => {
 	});
 	assert.equal(result[1].outcome, 'PASS');
 	assert.equal(result[1].qualification, undefined);
-	const executed = transcript(
-		[['ErgoptiPlusTests.HomebrewArchiveAcceptanceTests.testRealBrewZIP']],
-		{
-			root: 'Selected tests'
-		}
-	);
+	const executed = transcript([[`${MODULE}Tests.HomebrewArchiveAcceptanceTests.testRealBrewZIP`]], {
+		root: 'Selected tests'
+	});
 	assert.deepEqual(both(executed, 0, 0, pac('full'), brew('deferred')), UNAVAILABLE);
-	const pacCase = transcript([['ErgoptiPlusTests.ManagedHTTPWireTests.testX']], {
+	const pacCase = transcript([[`${MODULE}Tests.ManagedHTTPWireTests.testX`]], {
 		root: 'Selected tests'
 	});
 	assert.deepEqual(both(pacCase, 0, 0, pac('deferred')), UNAVAILABLE);
@@ -459,10 +455,10 @@ test('the command line prints the skip patterns and judges transcripts', (t) => 
 		env: { DIAG_FAKE_QUALIFICATION: '{"owned":null}', GITHUB_SHA: SOURCE }
 	};
 	const call = (...args) => cli('swift_xctest_evidence.cjs', args, options);
-	const joined = '^ErgoptiPlusTests[.](?:P/testP$|B/testB$)';
+	const joined = `^${MODULE}Tests[.](?:P/testP$|B/testB$)`;
 	for (const [args, stdout] of [
 		[['--package-skip-pattern', pacFile, brewFile], joined],
-		[['--pac-skip-pattern', pacFile], '^ErgoptiPlusTests[.](?:P/testP$)'],
+		[['--pac-skip-pattern', pacFile], `^${MODULE}Tests[.](?:P/testP$)`],
 		[['--pac-skip-pattern', pacFile, '--brew-qualification-receipt', brewFile], joined]
 	]) {
 		const result = call(...args);

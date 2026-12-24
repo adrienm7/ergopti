@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { MODULE } = require('./lib/harness.cjs');
 const { fresh, tmp, write, patch } = require('./lib/harness.cjs');
 const { EXPIRY, SOURCE, STABLE_ID, fakeQualification } = require('./lib/fake-qualification.cjs');
 
@@ -224,7 +225,7 @@ test('Brew and owned-runtime provenance are exact and absent when nothing is def
 	assert.equal(swift.packageSkipPattern(full, brew('full')), '');
 	assert.equal(
 		swift.pacSkipPattern(full, brew('deferred')),
-		'^ErgoptiPlusTests[.](?:BrewTests/testBrewArchive$)'
+		`^${MODULE}Tests[.](?:BrewTests/testBrewArchive$)`
 	);
 });
 
@@ -257,27 +258,27 @@ test('the owned-runtime provenance names its own profile and expiry', () => {
 	const admission = brew('full', { owned: { ...OWNED, id: 'owned-id', expires_at: 'later' } });
 	assert.equal(
 		swift.packageSkipPattern(full, admission),
-		'^ErgoptiPlusTests[.](?:OwnedSuite/testOwned$)'
+		`^${MODULE}Tests[.](?:OwnedSuite/testOwned$)`
 	);
 	assert.equal(
 		swift.pacSkipPattern(full, admission),
-		'^ErgoptiPlusTests[.](?:OwnedSuite/testOwned$)'
+		`^${MODULE}Tests[.](?:OwnedSuite/testOwned$)`
 	);
 });
 
 test('the skip pattern names exactly the deferred methods', () => {
 	assert.equal(
 		swift.pacSkipPattern(pac('deferred')),
-		'^ErgoptiPlusTests[.](?:ManagedHTTPWireTests/testWire$|Other/testA$|Other/testB$)'
+		`^${MODULE}Tests[.](?:ManagedHTTPWireTests/testWire$|Other/testA$|Other/testB$)`
 	);
 	assert.equal(
 		swift.pacSkipPattern(pac('deferred', 'auto')),
-		'^ErgoptiPlusTests[.](?:(?:ManagedHTTPWorkerTests|ManagedHTTPWireTests|ManagedHTTPWPADWireTests)/|' +
+		`^${MODULE}Tests[.](?:(?:ManagedHTTPWorkerTests|ManagedHTTPWireTests|ManagedHTTPWPADWireTests)/|` +
 			'ManagedBootstrapDownloadTests/testActualNativeBootstrapTLSFullURLPACAndArtifactPublication$)'
 	);
 	assert.equal(
 		swift.pacSkipPattern(pac('deferred'), brew('deferred', { owned: OWNED })),
-		'^ErgoptiPlusTests[.](?:ManagedHTTPWireTests/testWire$|Other/testA$|Other/testB$' +
+		`^${MODULE}Tests[.](?:ManagedHTTPWireTests/testWire$|Other/testA$|Other/testB$` +
 			'|BrewTests/testBrewArchive$|OwnedSuite/testOwned$)'
 	);
 });

@@ -13,31 +13,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { envelope, ROOT, BUNDLE, open, close, start, pass } = require('./lib/envelope.cjs');
 const h = require('./lib/harness.cjs');
-const pac = h.fresh('native_pac_source_evidence.cjs');
-
-const CLASS = 'ManagedPACSourceTests';
-const METHODS = [
-	'testStrictUTF8AndBOMAdmission',
-	'testStrictUTF16RejectsMalformedSurrogatesAndNUL',
-	'testAuthorityScopeIncludesCanonicalSchemeHostEffectivePort',
-	'testBindingEscapesRequestDataAndRefusesInvalidSource',
-	'testRealPACSourceDecodersRetireEverySession',
-	'testRealPACSourceStatusSizeAndEncodingRefusalsRetire',
-	'testRealPACSourceRedirectsHaveFreshCredentialFreeOwners',
-	'testRealPACSourceTrustAnchorsPreserveHostnameAndDowngradeRefusal',
-	'testRealPACSourceDeadlineRefusesAndRetiresBeforeReplacement',
-	'testOriginalLookupBudgetIncludesSettingsPreparation'
-];
-const NAMES = METHODS.map((m) => h.caseName(CLASS, m));
-const PASSING = () => h.run({ [CLASS]: METHODS });
-const judge = (lines, swift = 0, capture = 0) => pac.evaluate(h.text(lines), swift, capture);
-const ROOT = 'Selected tests';
-const BUNDLE = 'ErgoptiPlusPackageTests.xctest';
-const open = (name) => h.SUITE_LINE(name, 'started');
-const close = (name, verdict = 'passed') => h.SUITE_LINE(name, verdict);
-const start = (name) => `Test Case '${name}' started.`;
-const pass = (name) => `Test Case '${name}' passed (0.1 seconds).`;
+const { pac, CLASS, METHODS, NAMES, PASSING, judge } = require('./lib/pac-source.cjs');
 const [A, B] = NAMES;
 
 test('the frozen inventory is exactly the reviewed one', () => {
@@ -174,17 +152,19 @@ test('case durations and verdict words are exact', () => {
 	}
 });
 
+/** The passing frames with the class opening in the head and its closing in the tail. */
+function parts() {
+	const { head, blocks, tail } = envelope({ [CLASS]: METHODS });
+	const [block] = blocks;
+	return {
+		head: [...head, block[0]],
+		cases: block.slice(1, -2),
+		tail: [...block.slice(-2), ...tail]
+	};
+}
+
 test('the envelope refuses reordered or foreign structure', () => {
-	const head = [open(ROOT), open(BUNDLE), open(CLASS)];
-	const tail = [
-		close(CLASS),
-		h.COUNT_LINE(10),
-		close(BUNDLE),
-		h.COUNT_LINE(10),
-		close(ROOT),
-		h.COUNT_LINE(10)
-	];
-	const cases = NAMES.flatMap((name) => [start(name), pass(name)]);
+	const { head, cases, tail } = parts();
 	const good = [...head, ...cases, ...tail];
 	assert.deepEqual(judge(good).errors, []);
 	const variants = {
@@ -244,4 +224,44 @@ test('a failed case is refused', () => {
 		lines[i] = lines[i].replace(' passed ', ` ${verdict} `);
 		assert.deepEqual(judge(lines).errors, ['incomplete-failed-or-skipped', 'serial-native-cohort']);
 	}
+});
+
+test('the serial cohort alone refuses these envelopes', () => {
+	const { head, cases, tail } = parts();
+	const good = [...head, ...cases, ...tail];
+	for (const [label, lines] of Object.entries({
+		'suite closed during the last case': [
+			...head,
+			...cases.slice(0, -1),
+			...tail.slice(0, 2),
+			cases.at(-1),
+			...tail.slice(2)
+		],
+		'second root closing': [...good, close(ROOT), h.COUNT_LINE(10)],
+		'suite closing without a suite': [...good, close(CLASS)],
+		'start over a running case': [...head, start(A), start(B), pass(B), ...cases.slice(4), ...tail],
+		'case before its suite': [
+			...head.slice(0, 2),
+			...cases.slice(0, 2),
+			head[2],
+			...cases.slice(2),
+			...tail
+		],
+		'a case never run': [...head, ...cases.slice(2), ...tail],
+		'a start with trailing text': [...head, `${start(A)} x`, ...cases.slice(1), ...tail],
+		'a finish with trailing text': [...head, start(A), `${pass(A)} x`, ...cases.slice(2), ...tail]
+	}))
+		serialRefused(lines, label);
+	for (const line of [open('Other'), close('Other'), start(A), pass(A)])
+		assert.deepEqual(judge([...head, ...cases, 'x ' + line, ...tail]).errors, [], line);
+});
+
+test('a missing root frame is not a Selected run', () => {
+	for (const needle of [open(ROOT), close(ROOT)])
+		assert(judge(PASSING().filter((line) => line !== needle)).errors.includes('selected-root'));
+});
+
+test('either failed status is a pipeline error', () => {
+	assert(judge(PASSING(), 3, 0).errors.includes('pipeline-status'));
+	assert(judge(PASSING(), 0, 3).errors.includes('pipeline-status'));
 });

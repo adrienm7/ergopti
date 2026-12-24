@@ -14,32 +14,16 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { rel } = require('#paths');
 const h = require('./lib/harness.cjs');
 const r = require('./lib/repo.cjs');
 const { checkout } = require('./lib/repo-scoped.cjs');
-const pac = h.fresh('native_pac_source_evidence.cjs');
-
-const CLASS = 'ManagedPACSourceTests';
-const METHODS = [
-	'testStrictUTF8AndBOMAdmission',
-	'testStrictUTF16RejectsMalformedSurrogatesAndNUL',
-	'testAuthorityScopeIncludesCanonicalSchemeHostEffectivePort',
-	'testBindingEscapesRequestDataAndRefusesInvalidSource',
-	'testRealPACSourceDecodersRetireEverySession',
-	'testRealPACSourceStatusSizeAndEncodingRefusalsRetire',
-	'testRealPACSourceRedirectsHaveFreshCredentialFreeOwners',
-	'testRealPACSourceTrustAnchorsPreserveHostnameAndDowngradeRefusal',
-	'testRealPACSourceDeadlineRefusesAndRetiresBeforeReplacement',
-	'testOriginalLookupBudgetIncludesSettingsPreparation'
-];
-const NAMES = METHODS.map((m) => h.caseName(CLASS, m));
-const PASSING = () => h.run({ [CLASS]: METHODS });
-const judge = (lines, swift = 0, capture = 0) => pac.evaluate(h.text(lines), swift, capture);
+const { pac, CLASS, METHODS, PASSING, judge } = require('./lib/pac-source.cjs');
 const EXTRA = [
-	'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json',
-	'apps/ergoptia/src/macos/tests/support/core/native_pac_source_fixture.py',
-	'tools/diagnostics/native_pac_source_evidence.cjs',
-	'tools/diagnostics/swift_xctest_evidence.cjs'
+	rel('ergoptia.shared', 'core', 'network', 'data', 'proxy_policy.json'),
+	rel('ergoptia.macos', 'tests', 'support', 'core', 'native_pac_source_fixture.py'),
+	rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
+	rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs')
 ];
 const SOURCE_FILE = `${r.TESTS}/${CLASS}.swift`;
 const EPOCH = { candidate: r.CANDIDATE, run_id: '9', run_attempt: '1', architecture: 'amd64' };
@@ -77,9 +61,7 @@ test('the source receipt adds the PAC inputs to the tracked inventory', (t) => {
 	const receipt = pac.sourceReceipt(root, { ...EPOCH });
 	const { schema, scope, sources, ...epoch } = receipt;
 	assert.deepEqual([schema, scope, epoch], [1, 'native-pac-source-only', EPOCH]);
-	const expected = state.tracked.filter(
-		(file) => !file.startsWith('apps/ergoptia/src/_shared/core')
-	);
+	const expected = state.tracked.filter((file) => !file.startsWith(rel('ergoptia.shared', 'core')));
 	for (const file of [...expected, ...EXTRA])
 		if (sources[file]) assert.equal(sources[file], r.hashes(root, [file])[file], file);
 	for (const file of EXTRA) assert(sources[file], file);
@@ -191,6 +173,16 @@ test('judge refuses a changed source and oversized captures', (t) => {
 	const before = out + '/before';
 	pac.main(['begin', ...epoch, before], root);
 	const log = h.write(out, 'log', h.text(PASSING()));
+	// Only the exact verb with the exact arity is accepted.
+	const full = ['judge', log, '0', '0', ...epoch, before, out + '/n'];
+	for (const args of [
+		['x', ...epoch, out + '/n'],
+		['begin', ...epoch, out + '/n', 'x'],
+		['x', ...full.slice(1)],
+		[...full, 'x']
+	])
+		assert.equal(pac.main(args, root), 1, args.join(' '));
+	assert(!fs.existsSync(out + '/n'));
 	const text = fs.readFileSync(before, 'utf8');
 	const pad = (size) => h.write(out, 'p' + size, text + ' '.repeat(size - Buffer.byteLength(text)));
 	const judged = (transcript, receipt, name) =>
