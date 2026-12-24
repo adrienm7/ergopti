@@ -68,6 +68,19 @@ class ProgramTests(unittest.TestCase):
                 self.assertEqual(result.returncode, code, result.stderr)
                 self.assertNotEqual(result.stdout + result.stderr, "")
 
+    def test_the_legacy_installer_writes_its_steps(self):
+        legacy = str(INSTALLER_DIR / "xkb_files_installer_legacy.py")
+        self.assertEqual(
+            self.run_python(legacy, "--activate-only").stderr,
+            "ERROR: --activate-only requires --layout-id.\n",
+        )
+        result = self.run_python(
+            "-c",
+            "import sys; sys.path.insert(0, %r); import xkb_files_installer_legacy as l, logging; "
+            "logging.debug('hidden'); logging.info('shown')" % str(INSTALLER_DIR),
+        )
+        self.assertEqual(result.stderr, "INFO: shown\n")
+
     def test_the_daemon_reads_one_report(self):
         result = self.run_python(
             str(INSTALLER_DIR / "user_layout_installer.py"), "activate", "--layout-id", "9"
