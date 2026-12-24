@@ -30,7 +30,7 @@
  *    run's corpus and settings in slices (the worker too), each score and
  *    similarity the engine's; the summary's verdict reads the best existing
  *    layout's gap, in % of its mark, against the small gap; the library card renders its
- *    verdict, the gauge and bars with their numbers in words, a score gap
+ *    verdict, the best score and bars with their numbers in words, a score gap
  *    per layout and labelled buttons that open each layout.
  * ==============================================================================
  */
@@ -750,12 +750,11 @@ if (typeof RUNNER.librarySummary === 'function') {
 			Boolean(verdict) && textOf(verdict).includes(best.name),
 			'library card: the verdict names the best existing layout'
 		);
-		const gauge = all.find((node) => node.className === 'lo-gauge');
+		// Its score is its large figure: a ring that read « 0.0 % » alike drew the eye to a zero.
+		const score = all.find((node) => node.className === 'lo-library-score');
 		check(
-			Boolean(gauge) &&
-				gauge.style.props['--lo-gauge'] === String(best.similarity.weighted.sameKey) &&
-				gauge.attributes['aria-hidden'] === 'true',
-			'library card: the gauge shows the best layout’s similarity, hidden from assistive technology'
+			Boolean(score) && textOf(score).includes(best.mark.toFixed(1)),
+			'library card: the best layout shows its score first'
 		);
 		check(
 			text.includes(
@@ -764,7 +763,7 @@ if (typeof RUNNER.librarySummary === 'function') {
 					best.similarity.weighted.sameKey.toFixed(1)
 				)
 			),
-			'library card: the gauge’s value is also in words'
+			'library card: how alike it is comes in words'
 		);
 		const items = all.filter((node) => hasClass(node, 'lo-library-item'));
 		check(
@@ -874,6 +873,7 @@ check(
 			number: String,
 			evaluations: () => 0,
 			setStatus() {},
+			showLaunch() {},
 			t: (key) => key,
 			PREFIX: 'layout_optimizer.',
 			window: { ErgoptiA11yPrefs: { reducedMotion: () => reduced } }

@@ -230,7 +230,12 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 		cycleList.id = `${prefix}-cycles-list`;
 		const actions = el('p', 'la-swaps-actions');
 		actions.append(run, stop);
-		box.replaceChildren(title, note, actions, bar, status, swapsTitle, list, cycleTitle, cycleList);
+		// The swaps and the cycles, side by side where the block is wide enough.
+		const pairs = el('section', 'la-swaps-kind');
+		pairs.append(swapsTitle, list);
+		const loops = el('section', 'la-swaps-kind');
+		loops.append(cycleTitle, cycleList);
+		box.replaceChildren(title, note, actions, bar, status, pairs, loops);
 		box.classList.add('la-swaps');
 		box.setAttribute('aria-labelledby', title.id);
 		let job = 0;
@@ -306,9 +311,20 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 			return item;
 		}
 
-		function show(ranking, cycles) {
-			const best = ranking.best();
-			const loops = cycles.best();
+		/** The moves with their gain in points of the mark, the scale the page shows. */
+		function marked(moves, context) {
+			const { reference } = window.LAYOUT_ANALYSIS.analyse(
+				context.layout,
+				context.tables,
+				context.analysis
+			).score;
+			const mark = (total) => window.LAYOUT_ANALYSIS.markIndex(total, reference);
+			return moves.map((move) => ({ ...move, gain: mark(move.gain) - mark(0) }));
+		}
+
+		function show(ranking, cycles, context) {
+			const best = marked(ranking.best(), context);
+			const loops = marked(cycles.best(), context);
 			list.replaceChildren(...best.map(moveItem));
 			cycleList.replaceChildren(...loops.map(moveItem));
 			swapsTitle.hidden = best.length === 0;
@@ -343,8 +359,9 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 			setTimeout(async () => {
 				if (mine !== job) return;
 				let ranking;
+				let context;
 				try {
-					const context = await asked;
+					context = await asked;
 					if (mine !== job) return;
 					ranking = createRanking(
 						window.LAYOUT_OPTIMIZER,
@@ -375,7 +392,7 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 						return;
 					}
 					if (cycles) {
-						show(ranking, cycles);
+						show(ranking, cycles, context);
 						return;
 					}
 					cycles = ranking.cycles();

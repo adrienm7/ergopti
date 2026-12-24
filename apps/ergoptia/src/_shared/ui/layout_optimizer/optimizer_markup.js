@@ -40,20 +40,18 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 		<p class="answer-figure"><strong></strong> <small></small></p>
 		<figure class="answer-drawing"></figure>
 	</header>
-	<section class="lo-launch subject-teal" aria-labelledby="lo-run">
-		<p class="lo-buttons lo-run-buttons">
-			<button type="button" id="lo-run" class="lo-primary" data-i18n="layout_optimizer.run"></button>
-			<button type="button" id="lo-stop" data-i18n="layout_optimizer.stop" disabled></button>
-			<button type="button" id="lo-retry" data-i18n="layout_optimizer.retry" hidden></button>
-		</p>
-		<progress id="lo-progress" max="1" value="0" aria-labelledby="lo-status"></progress>
+	<section class="lo-launch subject-teal is-ready" aria-labelledby="lo-run">
+		<button type="button" id="lo-run" class="lo-primary" data-i18n="layout_optimizer.run"></button>
+		<button type="button" id="lo-stop" data-i18n="layout_optimizer.stop" disabled hidden></button>
+		<button type="button" id="lo-retry" class="lo-primary" data-i18n="layout_optimizer.retry" hidden></button>
 		<p id="lo-status" class="lo-muted" role="status" aria-live="polite"></p>
+		<progress id="lo-progress" max="1" value="0" aria-labelledby="lo-status"></progress>
 	</section>
 	<section class="page-view lo-view subject-teal" id="lo-view_prepare" data-tab="optimize" aria-labelledby="lo-answer-title">
 		<section class="page-card is-half" aria-labelledby="lo-setup-title">
-			<h3 id="lo-setup-title" data-i18n="layout_optimizer.setup.title"></h3>
-			<label for="lo-start" data-i18n="layout_optimizer.start.label"></label>
-			<select id="lo-start"></select>
+			<h3 id="lo-setup-title" data-i18n="layout_optimizer.result.start"></h3>
+			<p class="lo-field"><label for="lo-start" data-i18n="layout_optimizer.start.label"></label>
+				<select id="lo-start"></select></p>
 			<fieldset class="lo-radios">
 				<legend data-i18n="layout_optimizer.start.mode"></legend>
 				<input type="radio" name="lo-start-mode" id="lo-start-mode-layout" value="layout" checked />
@@ -68,13 +66,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 					<input id="lo-file" type="file" accept=".txt,.md,.csv,.tsv,.html,.htm,.json,.tex,.docx,.odt,.pdf" /></p>
 				<p id="lo-text-status" class="lo-muted" role="status" aria-live="polite"></p>
 			</fieldset>
-			<div id="lo-shortcuts-box" class="lo-field lo-shortcuts">
-				<p id="lo-shortcuts-magic" class="lo-muted" hidden></p>
-			</div>
-		</section>
-		<section class="page-card is-half" aria-labelledby="lo-run-title">
-			<h3 id="lo-run-title" data-i18n="layout_optimizer.run_title"></h3>
-			<p class="lo-method">
+			<p class="lo-field lo-method">
 				<label for="lo-method" data-i18n="layout_optimizer.method.label"></label>
 				<select id="lo-method" aria-describedby="lo-method-help"></select>
 			</p>
@@ -98,12 +90,15 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 				</div>
 				<p class="lo-muted" data-i18n="layout_optimizer.budget.help"></p>
 			</details>
-			<section class="lo-settings" aria-labelledby="lo-settings-title">
-				<h4 id="lo-settings-title" data-i18n="layout_optimizer.settings.title"></h4>
-				<p class="lo-muted" data-i18n="layout_optimizer.settings.help"></p>
-				<ul id="lo-settings-list" class="lo-settings-list"></ul>
-				<button type="button" id="lo-settings-edit" data-i18n="layout_optimizer.settings.edit"></button>
-			</section>
+		</section>
+		<section class="page-card is-half lo-settings" aria-labelledby="lo-settings-title">
+			<h3 id="lo-settings-title" data-i18n="layout_optimizer.settings.title"></h3>
+			<p class="lo-muted" data-i18n="layout_optimizer.settings.help"></p>
+			<ul id="lo-settings-list" class="lo-settings-list"></ul>
+			<button type="button" id="lo-settings-edit" data-i18n="layout_optimizer.settings.edit"></button>
+			<div id="lo-shortcuts-box" class="lo-field lo-shortcuts">
+				<p id="lo-shortcuts-magic" class="lo-muted" hidden></p>
+			</div>
 		</section>
 		<section class="page-card" aria-labelledby="lo-place-title">
 			<h3 id="lo-place-title" data-i18n="layout_optimizer.place.title"></h3>
@@ -146,13 +141,14 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 			<p class="lo-muted" data-i18n="layout_optimizer.constraints.fixed"></p>
 			<ul id="lo-switches" class="lo-switches"></ul>
 		</section>
-		<section class="page-card is-half">
-			<fieldset id="lo-change" class="lo-change">
-				<legend data-i18n="layout_optimizer.change.title"></legend>
-				<p class="lo-muted" data-i18n="layout_optimizer.change.help"></p>
+		<section class="page-card" aria-labelledby="lo-change-title">
+			<h3 id="lo-change-title" data-i18n="layout_optimizer.change.title"></h3>
+			<p class="lo-muted" data-i18n="layout_optimizer.change.help"></p>
+			<fieldset id="lo-change" class="lo-change" aria-labelledby="lo-change-title">
 				<fieldset id="lo-change-presets" class="lo-radios lo-change-presets">
 					<legend data-i18n="layout_optimizer.change.presets"></legend>
 				</fieldset>
+				<section class="lo-change-exact" aria-labelledby="lo-change-title">
 				<p class="lo-change-row">
 					<label for="lo-change-weight" data-i18n="layout_optimizer.change.weight"></label>
 					<input id="lo-change-weight" type="range" min="0" step="0.1" aria-describedby="lo-change-weight-help" />
@@ -167,9 +163,10 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 					<label id="lo-change-max-unit" for="lo-change-max" data-i18n="layout_optimizer.change.limit_unit"></label>
 				</p>
 				<p class="lo-muted lo-note" data-i18n="layout_optimizer.change.limit_help"></p>
+				</section>
 			</fieldset>
 		</section>
-		<details id="lo-help" class="page-card is-half lo-help">
+		<details id="lo-help" class="page-card lo-help">
 			<summary><h3 id="lo-help-title" data-i18n="layout_optimizer.help.title"></h3></summary>
 			<p class="lo-muted" data-i18n="layout_optimizer.help.intro"></p>
 			<section class="lo-help-topic" aria-labelledby="lo-help-setup">
@@ -262,27 +259,35 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 					</details>
 				</figure>
 			</section>
-			<section id="lo-tradeoff" class="page-card is-half lo-tradeoff" aria-labelledby="lo-tradeoff-title">
+			<section id="lo-tradeoff" class="page-card page-wide lo-tradeoff" aria-labelledby="lo-tradeoff-title">
 				<h3 id="lo-tradeoff-title" data-i18n="layout_optimizer.tradeoff.title"></h3>
-				<dl id="lo-tradeoff-facts" class="lo-tradeoff-facts"></dl>
-				<meter id="lo-tradeoff-meter" class="lo-tradeoff-meter" min="0" max="100" value="0" aria-hidden="true"></meter>
-				<h4 id="lo-tradeoff-moved-title" data-i18n="layout_optimizer.tradeoff.moved_title"></h4>
-				<ol id="lo-tradeoff-list" class="lo-tradeoff-list" aria-labelledby="lo-tradeoff-moved-title"></ol>
+				<section class="lo-tradeoff-sum" aria-labelledby="lo-tradeoff-title">
+					<dl id="lo-tradeoff-facts" class="lo-tradeoff-facts"></dl>
+					<meter id="lo-tradeoff-meter" class="lo-tradeoff-meter" min="0" max="100" value="0" aria-hidden="true"></meter>
+				</section>
+				<section aria-labelledby="lo-tradeoff-moved-title">
+					<h4 id="lo-tradeoff-moved-title" data-i18n="layout_optimizer.tradeoff.moved_title"></h4>
+					<ol id="lo-tradeoff-list" class="lo-tradeoff-list" aria-labelledby="lo-tradeoff-moved-title"></ol>
+				</section>
 			</section>
-			<section id="lo-get" class="page-card is-half lo-get" aria-labelledby="lo-get-title">
+			<section id="lo-get" class="page-card page-wide lo-get" aria-labelledby="lo-get-title">
 				<h3 id="lo-get-title" data-i18n="layout_optimizer.get.title"></h3>
-				<p class="lo-muted" data-i18n="layout_optimizer.get.help"></p>
+				<section aria-labelledby="lo-get-title">
 				<p class="lo-buttons">
 					<label for="lo-get-format" data-i18n="layout_editor.export.format"></label>
 					<select id="lo-get-format"></select>
 					<button type="button" id="lo-get-download" class="lo-primary" data-i18n="layout_editor.export.download" disabled></button>
 				</p>
+				<p class="lo-muted" data-i18n="layout_optimizer.get.help"></p>
+				</section>
+				<section aria-labelledby="lo-get-title">
 				<p class="lo-buttons">
 					<button type="button" id="lo-get-install" data-i18n="layout_editor.btn.install" aria-describedby="lo-get-install-note" disabled></button>
 					<button type="button" id="lo-get-emulate" data-i18n="layout_editor.btn.emulate" aria-describedby="lo-get-emulate-note" disabled></button>
 				</p>
 				<p id="lo-get-install-note" class="lo-muted lo-note"></p>
 				<p id="lo-get-emulate-note" class="lo-muted lo-note"></p>
+				</section>
 			</section>
 			<section class="page-card page-wide">
 				<h3 data-i18n="layout_optimizer.result.metrics"></h3>

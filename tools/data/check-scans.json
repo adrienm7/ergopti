@@ -6619,8 +6619,8 @@
 			]
 		},
 		"js-0455": {
-			"source": "ad04486c809c6e36",
-			"scans": ["{layouts.registry}/*.keylayout"]
+			"source": "13a74fee05fd8e5c",
+			"scans": []
 		},
 		"js-0456": {
 			"source": "93a48d153b82aa79",
@@ -7264,7 +7264,7 @@
 			"scans": ["apps/*.toml"]
 		},
 		"js-0474": {
-			"source": "2b6b7258eae47b15",
+			"source": "88262607b3888944",
 			"scans": [
 				"apps/*.swift",
 				"{ai}/*.json",
@@ -9897,7 +9897,7 @@
 			"scans": ["{packages}/features/keyboard-web/*.js"]
 		},
 		"keyboards-use-keyviz": {
-			"source": "66c398f676701971",
+			"source": "ac409fe411c80baa",
 			"scans": [
 				"apps/*.mjs",
 				"apps/*.svelte",
@@ -9916,6 +9916,7 @@
 				"{lab}/*.js",
 				"{layouts}/src/*.js",
 				"{metrics}/src/*.js",
+				"{optimizer}/src/web/*.js",
 				"{packages}/features/emulator/src/*.js",
 				"{packages}/features/keyboard-web/src/*.js",
 				"{packages}/features/tap-hold/src/*.js",
@@ -10004,7 +10005,7 @@
 			"scans": ["{i18n}/*.json"]
 		},
 		"layout-analysis-engine": {
-			"source": "39866d23e3f3fbe9",
+			"source": "ebe9c16f03631733",
 			"scans": ["{lab.ui}/layout_analysis/_generated/*.js"]
 		},
 		"layout-analysis-properties": {
@@ -10074,7 +10075,7 @@
 			"scans": []
 		},
 		"layout-optimizer-page": {
-			"source": "0e5c4c8129033219",
+			"source": "cdfa3af02ff6c012",
 			"scans": ["{i18n}/*.json"]
 		},
 		"layout-optimizer-search": {

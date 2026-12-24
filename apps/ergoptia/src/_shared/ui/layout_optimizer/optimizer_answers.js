@@ -23,7 +23,7 @@ window.LAYOUT_OPTIMIZER_ANSWERS = (function () {
 		const { t, number } = page;
 		const say = (key, values) => t(`layout_optimizer.answer.${key}`, values);
 		const mark = (value) => number(value, 1);
-		/** Columns of marks: each layout beside QWERTY, which reads 100. */
+		/** Bars of marks: each layout beside QWERTY, which reads 100. */
 		const marks = (points) => (size) =>
 			AnswerCharts.columns(
 				{
@@ -31,9 +31,8 @@ window.LAYOUT_OPTIMIZER_ANSWERS = (function () {
 					head: [t('layout_analysis.table.layout'), t('layout_analysis.table.score')],
 					points: points.map(({ name, value }) => ({ name, value: Math.max(0, value) })),
 					format: mark,
-					axis: (value) => number(value, 0),
 					valuesLabel: t('common.chart_values'),
-					every: true
+					rows: true
 				},
 				size
 			);
@@ -85,11 +84,11 @@ window.LAYOUT_OPTIMIZER_ANSWERS = (function () {
 			figure: mark(best.mark),
 			unit: scoreOf(best.name),
 			draw: marks(
-				[
-					{ name: t('layout_optimizer.result.best_board'), value: page.markOf(state.bestTotal) }
-				].concat(
-					existing.slice(0, TOP - 1).map((entry) => ({ name: entry.name, value: entry.mark }))
-				)
+				[{ name: t('layout_optimizer.result.best_board'), value: page.markOf(state.bestTotal) }]
+					.concat(
+						existing.slice(0, TOP - 1).map((entry) => ({ name: entry.name, value: entry.mark }))
+					)
+					.sort((a, b) => b.value - a.value)
 			)
 		};
 	}
@@ -116,9 +115,8 @@ window.LAYOUT_OPTIMIZER_ANSWERS = (function () {
 						head: [t('layout_analysis.swaps.pairs_title'), unit],
 						points,
 						format: gain,
-						axis: (value) => number(value, 1),
 						valuesLabel: t('common.chart_values'),
-						every: true
+						rows: true
 					},
 					size
 				)

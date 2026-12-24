@@ -21,7 +21,7 @@
 
 'use strict';
 
-const { exerciseFrame, exerciseResize } = require('./optimizer-frame.cjs');
+const { exerciseFrame, exerciseLaunch, exerciseResize, launch } = require('./optimizer-frame.cjs');
 const { fillCatalogue } = require('../../lib/products.cjs');
 
 const assert = require('node:assert/strict');
@@ -511,8 +511,8 @@ async function exerciseSearchMethod(browser, origin) {
 	);
 	await shortBudget(page);
 	for (const [method, name] of [
-		['tabu', 'Tabu search'],
-		['genetic', 'Genetic algorithm']
+		['tabu', 'No going back (Tabu search)'],
+		['genetic', 'By mixing layouts (Genetic algorithm)']
 	]) {
 		await showView(page, 'prepare');
 		await page.selectOption('#lo-method', method);
@@ -604,14 +604,14 @@ async function exerciseChangePenalty(browser, origin) {
 	assert.equal(await page.inputValue('#lo-change-weight'), '0');
 	assert.equal(
 		await page.textContent('#lo-change-weight-value'),
-		'0.0\u00a0points per % of the typed characters moved'
+		'0.0\u00a0per % of the typed characters moved'
 	);
 	assert.equal(await page.isDisabled('#lo-change-max'), true, 'the limit waits for its switch');
 	await page.check('input[name="lo-change-preset"][value="few"]');
 	assert.equal(await page.inputValue('#lo-change-weight'), '3', 'a preset sets the slider');
 	assert.equal(
 		await page.getAttribute('#lo-change-weight', 'aria-valuetext'),
-		'3.0\u00a0points per % of the typed characters moved'
+		'3.0\u00a0per % of the typed characters moved'
 	);
 	// A value of its own ticks no preset.
 	await page.$eval('#lo-change-weight', (input) => {
@@ -1255,7 +1255,7 @@ async function main() {
 				`a failing stage says so: ${status}`
 			);
 			assert.equal(await page.locator('#lo-retry').isVisible(), true, '« Try again » shows');
-			assert.equal(await page.locator('#lo-run').isDisabled(), false, 'Optimize is back');
+			assert.deepEqual((await launch(page)).shown, ['lo-retry'], 'in the place of Optimize');
 			await page.evaluate(() => {
 				document.querySelector('#lo-status').textContent = '';
 			});
@@ -1287,7 +1287,7 @@ async function main() {
 			await page.selectOption('#lo-corpus', other.id);
 			await shortBudget(page);
 			const status = await runToEnd(page);
-			assert.match(status, /^The corpus could not be loaded: /, `a corpus failure: ${status}`);
+			assert.match(status, /^The text could not be loaded: /, `a corpus failure: ${status}`);
 			assert.equal(await page.locator('#lo-retry').isVisible(), true, '« Try again » shows');
 			assert.deepEqual(errors, [], 'a corpus failure raises no page error');
 			await context.close();
@@ -1391,6 +1391,8 @@ async function main() {
 		}
 
 		// ======= 4e/ The search's progress as a live chart =======
+		await exerciseLaunch({ open }, browser, origin);
+		console.log('ok - one-launch-button');
 		await exerciseProgressChart(browser, origin);
 
 		// ======= 4f/ The thumb keys' switch =======

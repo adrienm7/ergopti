@@ -569,20 +569,6 @@
 		},
 		{
 			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
-			"element": "div.lo-gauge",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "A decorative conic ring hidden from assistive technology (aria-hidden); the same percentage is said in words beside it, and a meter cannot be drawn as a ring."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
-			"element": "span.lo-gauge-value",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "The number drawn in the decorative ring, hidden with it; the same value is said in words beside it."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_page.js",
 			"element": "div.lo-library-best-text",
 			"count": 1,
 			"kind": "layout",

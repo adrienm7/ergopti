@@ -16,6 +16,17 @@
 	width: 100%;
 }
 
+/* Two lists of moves: abreast where each has its room. */
+.la-swaps {
+	column-gap: 1.5rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+
+.la-swaps > :not(.la-swaps-kind) {
+	grid-column: 1 / -1;
+}
+
 .la-swaps-list {
 	display: flex;
 	flex-direction: column;
@@ -47,11 +58,7 @@
 	color: var(--theme-sub);
 }
 
-/* A cycle of three keys: its own accent stripe, the loop mark in the accent. */
-.la-cycle {
-	border-left: 0.25rem solid var(--theme-accent);
-}
-
+/* A cycle of three keys: the loop mark in the accent. */
 .la-cycle-back {
 	color: var(--theme-accent);
 	font-weight: 700;
@@ -61,4 +68,21 @@
 	color: var(--theme-good-text);
 	font-variant-numeric: tabular-nums;
 	font-weight: 600;
+}
+
+/* A narrow screen: a cycle's gain goes under its keys, and « Apply » stays whole. */
+@media (max-width: 35em) {
+	.la-cycle {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.la-cycle .la-swap-gain {
+		grid-column: 1;
+		grid-row: 2;
+	}
+
+	.la-cycle .la-swap-apply {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+	}
 }
