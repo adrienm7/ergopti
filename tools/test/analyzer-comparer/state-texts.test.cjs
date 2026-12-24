@@ -13,7 +13,7 @@
 
 require('./state-fast-ids.cjs');
 const assert = require('node:assert/strict');
-const { mount, corpusOf, read } = require('../lib/comparer-mount.cjs');
+const { mount, corpusOf, read, SAMPLE } = require('../lib/comparer-mount.cjs');
 const { say, ticked, nameOf, typeText, IDLE } = require('./state-helpers.cjs');
 
 /** The pasted text is counted once, with its words and its analysers' counts. */
@@ -140,12 +140,49 @@ async function shortcuts() {
 	assert.deepEqual(site.saved().plusSections, [box.value]);
 }
 
+/** The word figure reads the chosen corpus's own word table. */
+async function corpusWords() {
+	const bare = corpusOf('bare', 'abc abc');
+	delete bare.tables.words;
+	const custom = { hash: 'h', tables: corpusOf('x', SAMPLE).tables, words: { yak: 2 } };
+	const p = await mount({
+		saved: { selected: ['qwerty'], tab: 'trace', custom },
+		host: { corpora: [corpusOf('sample', `zebra zebra gnu ${SAMPLE}`), bare] }
+	});
+	const shown = () =>
+		Array.from(p.all('#la-words tbody td.la-keys'), (cell) => cell.textContent).sort();
+	const hidden = () => p.$('la-words-body').hidden;
+	assert.equal(hidden(), false);
+	assert.ok(shown().includes('zebra'), 'the host corpus’s words');
+	await p.choose('la-corpus', 'bare');
+	assert.equal(hidden(), true, 'a corpus without a word table has no word figure');
+	await p.choose('la-corpus', 'custom');
+	assert.deepEqual([hidden(), shown()], [false, ['yak']], 'the pasted text’s words');
+	await p.choose('la-corpus', 'fr_swann');
+	const book = read('window.LAYOUT_ANALYSIS_CORPORA').fr_swann.words;
+	assert.equal(hidden(), false);
+	for (const word of shown()) assert.ok(word in book, word);
+}
+
+/** A blend offers the own texts that have tables, then the built-in corpora. */
+async function blendParts() {
+	const p = await mount({ saved: IDLE });
+	const offered = () => Array.from(p.$('la-blend-corpus-0').options, (option) => option.value);
+	assert.deepEqual(offered().slice(0, 2), ['sample', 'fr_don_quichotte']);
+	await typeText(p, 'a pasted text');
+	assert.deepEqual(offered().slice(0, 3), ['sample', 'custom', 'fr_don_quichotte']);
+	await typeText(p, '');
+	assert.equal(offered().includes('custom'), false);
+}
+
 async function main() {
 	// The first mount loads the page scripts the helpers read.
 	await mount({ saved: IDLE });
 	await pastedText();
 	await textModes();
 	await shortcuts();
+	await corpusWords();
+	await blendParts();
 	console.log('[OK] the Comparer’s texts');
 }
 
