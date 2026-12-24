@@ -1056,7 +1056,7 @@ local ALL = {}
 for _, part in ipairs({
 	require("tests.test_manifest_network"),
 	MODULES,
-	require("tests.manifests.all"),
+	require("tests.manifests.area_lists"),
 	require("tests.test_manifest_meta"),
 }) do
 	for _, module_name in ipairs(part) do ALL[#ALL + 1] = module_name end
