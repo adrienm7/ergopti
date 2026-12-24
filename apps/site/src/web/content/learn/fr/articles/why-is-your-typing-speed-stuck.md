@@ -43,8 +43,7 @@ pages:
   - ergotype
 ---
 
-Des heures de clavier chaque jour, et le résultat du test n’a pas bougé depuis un an. C’est le cas de presque tout le
-monde, et cela s’explique assez bien.
+Des heures de clavier chaque jour, et le résultat du test n’a pas bougé depuis un an. Le cas est courant, et il s’explique assez bien.
 
 ## Pourquoi l’habitude ne suffit-elle pas ?
 

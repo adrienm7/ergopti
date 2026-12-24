@@ -36,8 +36,7 @@ même. Le nombre de gestes ne l’est pas.
 ## Les capitales vont-elles souvent par plusieurs ?
 
 Non. Dans un million de phrases de Wikipédia en français, elles forment {{data:capitals.fr_wikipedia_1m.share}} des caractères. Parmi elles,
-{{data:capitals.fr_wikipedia_1m.after_capital}} seulement suivent une autre capitale, comme dans _SNCF_. Toutes les autres ouvrent
-une phrase ou un nom.
+{{data:capitals.fr_wikipedia_1m.after_capital}} seulement suivent une autre capitale, comme dans _SNCF_. Presque toutes les autres ouvrent une phrase ou un nom.
 
 ## Que coûte chaque méthode ?
 
@@ -60,7 +59,7 @@ qui fonctionne peut donc rester en place.
 Une chose de plus que sur un clavier américain. Sous Windows, avec l’AZERTY français, la touche agit comme si Maj restait enfoncée,
 y compris sur la rangée du haut. Elle écrit donc les chiffres, ce qui rend service pour une longue série.
 
-L’envers est connu de tous : la touche du « é » donne alors un 2, et non un « É ». Les
+Mais il y a un revers : la touche du « é » donne alors un 2, et non un « É ». Les
 [majuscules accentuées](article:how-to-type-french-on-a-keyboard) demandent un autre moyen.
 
 ## Quelle touche Maj utiliser ?

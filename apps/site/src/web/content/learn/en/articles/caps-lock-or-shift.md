@@ -34,8 +34,7 @@ letter. The difference is in how many capitals come in a row.
 ## How often do capitals come in a row?
 
 Rarely. In a million sentences of English Wikipedia, capitals are {{data:capitals.en_wikipedia_1m.share}} of all characters. Only
-{{data:capitals.en_wikipedia_1m.after_capital}} of them come right after another capital, as in _USA_. The others stand alone, at the
-start of a sentence or a name.
+{{data:capitals.en_wikipedia_1m.after_capital}} of them come right after another capital, as in _USA_. Nearly all the others start a sentence or a name.
 
 ## What does each one cost?
 
