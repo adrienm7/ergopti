@@ -313,6 +313,23 @@ local function redact_bearer(text, rules)
 	end)
 end
 
+--- Returns the index of the last byte of a quoted value: the one before its
+--- closing quote, spaces and escaped quotes included. A value whose quote never
+--- closes (a shortened log line) ends with its line, never sooner: the rest of
+--- the line may still be the secret.
+--- @param source string
+--- @param from number Just after the opening quote.
+--- @param quote string The opening quote.
+--- @return number The value's last index, from - 1 when it is empty.
+local function quoted_value_end(source, from, quote)
+	local i = from
+	while i <= #source and source:sub(i, i) ~= quote and not byte_is(source, i, "[\r\n]") do
+		local escapes = byte_is(source, i, "\\") and i < #source and not byte_is(source, i + 1, "[\r\n]")
+		i = i + (escapes and 2 or 1)
+	end
+	return i - 1
+end
+
 --- Replaces the value of a key=value or "key": "value" secret, keeping the key.
 --- @param text string
 --- @param rules table
@@ -328,10 +345,15 @@ local function redact_key_values(text, rules)
 			i = run_end(source, i, "[ \t]") + 1
 			if not byte_is(source, i, "[=:]") then return nil end
 			i = run_end(source, i + 1, "[ \t]") + 1
-			if byte_is(source, i, "[\"']") then i = i + 1 end
-			local stop = i
-			while stop <= #source and not byte_is(source, stop, VALUE_STOP) do stop = stop + 1 end
-			stop = stop - 1
+			local stop
+			if byte_is(source, i, "[\"']") then
+				i = i + 1
+				stop = quoted_value_end(source, i, source:sub(i - 1, i - 1))
+			else
+				stop = i
+				while stop <= #source and not byte_is(source, stop, VALUE_STOP) do stop = stop + 1 end
+				stop = stop - 1
+			end
 			if code_point_count(source:sub(i, stop)) < rules.secret_value_min_length then return nil end
 			return source:sub(first, i - 1) .. rules.secret_placeholder, stop
 		end)

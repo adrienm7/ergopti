@@ -82,6 +82,9 @@
 	// Quotes around a key or a value
 	var QUOTE = /^["']$/;
 
+	// The end of a line, where a quoted value that never closes ends
+	var LINE_BREAK = /^[\r\n]$/;
+
 	// The characters that end an unquoted key=value secret. Spelled out rather
 	// than \s: a JavaScript \s also matches a no-break space, Lua's %s does not
 	var VALUE_STOP = /^[ \t\n\v\f\r"',;)}&]$/;
@@ -390,6 +393,25 @@
 	}
 
 	/**
+	 * Returns the index of the last character of a quoted value: the one before
+	 * its closing quote, spaces and escaped quotes included. A value whose quote
+	 * never closes (a shortened log line) ends with its line, never sooner: the
+	 * rest of the line may still be the secret.
+	 * @param {string} source
+	 * @param {number} from 0-based, just after the opening quote.
+	 * @param {string} quote The opening quote.
+	 * @returns {number} The value's last index, from - 1 when it is empty.
+	 */
+	function quotedValueEnd(source, from, quote) {
+		var i = from;
+		while (i < source.length && source.charAt(i) !== quote && !charIs(source, i, LINE_BREAK)) {
+			var escapes = source.charAt(i) === '\\' && i + 1 < source.length;
+			i += escapes && !charIs(source, i + 1, LINE_BREAK) ? 2 : 1;
+		}
+		return i - 1;
+	}
+
+	/**
 	 * Replaces the value of a key=value or "key": "value" secret, keeping the key.
 	 * @param {string} text
 	 * @param {object} rules
@@ -405,10 +427,15 @@
 				i = runEnd(source, i, BLANK) + 1;
 				if (!charIs(source, i, /^[=:]$/)) return null;
 				i = runEnd(source, i + 1, BLANK) + 1;
-				if (charIs(source, i, QUOTE)) i++;
-				var stop = i;
-				while (stop < source.length && !charIs(source, stop, VALUE_STOP)) stop++;
-				stop--;
+				var stop;
+				if (charIs(source, i, QUOTE)) {
+					i++;
+					stop = quotedValueEnd(source, i, source.charAt(i - 1));
+				} else {
+					stop = i;
+					while (stop < source.length && !charIs(source, stop, VALUE_STOP)) stop++;
+					stop--;
+				}
 				if (codePointCount(source.substring(i, stop + 1)) < rules.secret_value_min_length)
 					return null;
 				return { text: source.substring(first, i) + rules.secret_placeholder, last: stop };

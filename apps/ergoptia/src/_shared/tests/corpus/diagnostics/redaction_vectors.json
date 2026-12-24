@@ -330,6 +330,30 @@
 			},
 			"input": "Read /home/jdoe/.config/ergoptia/hotstrings/constructor/__proto__ and ~/.config/ergoptia/toString/valueOf/hasOwnProperty",
 			"expected": "Read <config>/hotstrings/<name>/<name> and <config>/<name>/<name>/<name>"
+		},
+		{
+			"id": "quoted_secret_is_removed_to_its_closing_quote",
+			"context": {},
+			"input": "password=\"my long phrase\" x=1; {\"token\": \"ab, cd; ef\", \"n\": 2} secret = 'it is (very) \"long\" & odd'.",
+			"expected": "password=\"<secret>\" x=1; {\"token\": \"<secret>\", \"n\": 2} secret = '<secret>'."
+		},
+		{
+			"id": "quoted_secret_with_escaped_quotes",
+			"context": {},
+			"input": "{\"password\": \"my \\\"best\\\" phrase\", \"n\": 2}",
+			"expected": "{\"password\": \"<secret>\", \"n\": 2}"
+		},
+		{
+			"id": "quoted_secret_without_its_closing_quote_ends_with_the_line",
+			"context": {},
+			"input": "password=\"my long phrase\nnext line\r\ntoken='cut short\\\nlast line",
+			"expected": "password=\"<secret>\nnext line\r\ntoken='<secret>\nlast line"
+		},
+		{
+			"id": "quoted_secret_too_short_is_kept",
+			"context": {},
+			"input": "token=\"a b\" and password='' then \"more\" text",
+			"expected": "token=\"a b\" and password='' then \"more\" text"
 		}
 	]
 }

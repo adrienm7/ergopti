@@ -45,7 +45,8 @@
 ;   name chosen by a person: the path characters plus every non-ASCII one, the
 ;   ellipsis a log appends to a shortened path excepted), "name_end" (what can
 ;   follow a complete name: a path separator, a quote, a line break),
-;   "name_end_line" (a separator or a line break) or "path_separator".
+;   "name_end_line" (a separator or a line break), "line_break" or
+;   "path_separator".
 ; @returns {Boolean}
 _Redact_CharIs(Text, Index, Class) {
 	if (Index < 1 || Index > StrLen(Text))
@@ -78,6 +79,8 @@ _Redact_CharIs(Text, Index, Class) {
 			return Code = 0x5C || Code = 0x2F || Code = 0x22 || Code = 0x27 || Code = 0x0D || Code = 0x0A
 		case "name_end_line":
 			return Code = 0x5C || Code = 0x2F || Code = 0x0D || Code = 0x0A
+		case "line_break":
+			return Code = 0x0D || Code = 0x0A
 		case "path_separator":
 			return Code = 0x5C || Code = 0x2F
 		case "at":
@@ -303,6 +306,24 @@ _Redact_AcceptBearer(Rules, Text, First, Last) {
 	return Map("text", SubStr(Text, First, Spaces - First + 1) . Rules["secret_placeholder"], "last", Stop)
 }
 
+; Returns the index of the last character of a quoted value: the one before its
+; closing quote, spaces and escaped quotes included. A value whose quote never
+; closes (a shortened log line) ends with its line, never sooner: the rest of
+; the line may still be the secret.
+; @param Text {String}
+; @param From {Integer} Just after the opening quote.
+; @param Quote {String} The opening quote.
+; @returns {Integer} The value's last index, From - 1 when it is empty.
+_Redact_QuotedValueEnd(Text, From, Quote) {
+	Index := From
+	while (Index <= StrLen(Text) && SubStr(Text, Index, 1) !== Quote && !_Redact_CharIs(Text, Index, "line_break")) {
+		Escapes := SubStr(Text, Index, 1) == "\" && Index < StrLen(Text)
+			&& !_Redact_CharIs(Text, Index + 1, "line_break")
+		Index += Escapes ? 2 : 1
+	}
+	return Index - 1
+}
+
 ; Accepts key=value / "key": "value" and keeps the key and separator.
 _Redact_AcceptKeyValue(Rules, Text, First, Last) {
 	if _Redact_CharIs(Text, First - 1, "word") || _Redact_CharIs(Text, Last + 1, "word")
@@ -314,12 +335,15 @@ _Redact_AcceptKeyValue(Rules, Text, First, Last) {
 	if !_Redact_CharIs(Text, Index, "separator")
 		return 0
 	Index := _Redact_RunEnd(Text, Index + 1, "space") + 1
-	if _Redact_CharIs(Text, Index, "quote")
+	if _Redact_CharIs(Text, Index, "quote") {
 		Index += 1
-	Stop := Index
-	while (Stop <= StrLen(Text) && !_Redact_CharIs(Text, Stop, "value_stop"))
-		Stop += 1
-	Stop -= 1
+		Stop := _Redact_QuotedValueEnd(Text, Index, SubStr(Text, Index - 1, 1))
+	} else {
+		Stop := Index
+		while (Stop <= StrLen(Text) && !_Redact_CharIs(Text, Stop, "value_stop"))
+			Stop += 1
+		Stop -= 1
+	}
 	if (_Redact_CodePointCount(SubStr(Text, Index, Stop - Index + 1)) < Rules["secret_value_min_length"])
 		return 0
 	return Map("text", SubStr(Text, First, Index - First) . Rules["secret_placeholder"], "last", Stop)
