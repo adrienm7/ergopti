@@ -264,6 +264,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
+- [ ] **A stopped digit-producer test leaves `apps/ergoptia/src/windows/tests/.digit_producer_*.tmp`** (seen 2026-12-23,
+      three gate runs under Wine). `_DDP_Run` (`test_number_row_native_hkl.ahk`) writes its child beside the tests and
+      moves it away only once the child ended, so a runner stopped or retried before that leaves it. The tree then reads
+      dirty, and the pre-push hook runs every gate again. The runner should remove it once its processes have ended.
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
   served within 0.2 to 0.3 s, 0.63 s at worst (143 compiled reloads, one press that gave two characters). The first
   ordinary reload takes 1.2 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was
