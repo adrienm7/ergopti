@@ -635,13 +635,15 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 	if is_advanced {
 		tc := ""
 		nw := ""
+		; Only spaces of the label's own line are skipped: an empty value must not
+		; take the next line, which holds another label or a comment of the model.
 		if is_rewrite {
-			if RegExMatch(block, "REWRITE:\s*(.*?)(?:\r?\n|$)", &m)
+			if RegExMatch(block, "REWRITE:\h*(.*?)(?:\r?\n|$)", &m)
 				tc := _LLM_Parser_Trim(m[1])
 		} else {
-			if RegExMatch(block, "i)TAIL_CORRECTED\s*:\s*(.*?)(?:\r?\n|$)", &m)
+			if RegExMatch(block, "i)TAIL_CORRECTED\s*:\h*(.*?)(?:\r?\n|$)", &m)
 				tc := _LLM_Parser_Trim(m[1])
-			if RegExMatch(block, "i)NEXT_WORDS\s*:\s*(.*?)(?:\r?\n|$)", &m)
+			if RegExMatch(block, "i)NEXT_WORDS\s*:\h*(.*?)(?:\r?\n|$)", &m)
 				nw := _LLM_Parser_Trim(m[1])
 		}
 		tc := RegExReplace(tc, "\s*\]$", "")

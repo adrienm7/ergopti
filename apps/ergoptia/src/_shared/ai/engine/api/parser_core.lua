@@ -764,12 +764,14 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		-- response must not spend unbounded work there, even with a long word.
 		local budget = { remaining = MAX_ALIGNMENT_WORK }
 		local tc, nw
+		-- Only blanks of the label's own line are skipped: an empty value must not
+		-- take the next line, which holds another label or a comment of the model.
 		if is_rewrite then
-			tc = block:match("REWRITE:%s*(.-)[\r\n]+") or block:match("REWRITE:%s*(.-)$") or ""
+			tc = block:match("REWRITE:[ \t]*(.-)[\r\n]+") or block:match("REWRITE:[ \t]*(.-)$") or ""
 			nw = ""
 		else
-			tc = block:match("TAIL_CORRECTED%s*:%s*(.-)[\r\n]+") or block:match("TAIL_CORRECTED%s*:%s*(.-)$") or ""
-			nw = block:match("NEXT_WORDS%s*:%s*(.-)[\r\n]+") or block:match("NEXT_WORDS%s*:%s*(.-)$") or ""
+			tc = block:match("TAIL_CORRECTED%s*:[ \t]*(.-)[\r\n]+") or block:match("TAIL_CORRECTED%s*:[ \t]*(.-)$") or ""
+			nw = block:match("NEXT_WORDS%s*:[ \t]*(.-)[\r\n]+") or block:match("NEXT_WORDS%s*:[ \t]*(.-)$") or ""
 		end
 
 		tc = utils.trim((tc:gsub("%s*%]$", ""):gsub("^\"", ""):gsub("\"$", "")))
