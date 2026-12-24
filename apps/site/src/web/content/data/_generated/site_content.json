@@ -12317,6 +12317,30 @@
 			"sections": []
 		},
 		{
+			"name": "change-a-format",
+			"source": "docs/howto/change-a-format.md",
+			"title": "Change a data format",
+			"summary": "A format is the set of fields a file may hold: the Ergopti layout source, and\nevery catalog a package ships. Each one has a version in\n`manifest/formats.json`, and `manifest/format-shapes.json` records the fields of\nthat version with the types they hold. A reader and its files do not always\ntravel together: a published package, an app of last month or a file somebody\nkept can meet the other half later. So a format changes by these rules.",
+			"sections": [
+				{
+					"heading": "Which change needs what",
+					"markdown": "| Change                                         | What it needs                                   |\n| ---------------------------------------------- | ----------------------------------------------- |\n| Add a field a reader may ignore                | Record the shape                                |\n| Remove or rename a field                       | The next version and its migration              |\n| Give a field a new type                        | The next version and its migration              |\n| Change what a value means, its unit or default | The next version and its migration              |\n| Make a field of every record optional          | The next version, unless every reader allows it |\n| Add an entry to a table keyed by data          | Nothing                                         |\n\nThe gate sees fields and types. It cannot see a new meaning, nor a field that\nsome records stopped carrying: those two rows are yours to judge."
+				},
+				{
+					"heading": "Steps",
+					"markdown": "1. Change the files and their readers in one commit. A reader accepts an unknown\n   field without failing, unless its format says that it is strict.\n2. A change that breaks a reader raises `version` in `manifest/formats.json`,\n   and in the files when the entry has a `field`. Write under `migrations`, by\n   the new version, what a reader does with a file of the version before.\n3. A format with `user_kept` is one people save and exchange. Its reader keeps\n   reading every version it ever wrote: it migrates the document in memory, one\n   version at a time, and writes the newest one at the next save. A reader that\n   meets a newer version refuses it and says to update the app. It never guesses,\n   and never overwrites the file.\n4. A catalog of a published package follows the package's own version: a new\n   version of the format is a major change of the package\n   ([Publish a package](publish-a-package.md)).\n5. Record the shape. The command refuses a change that breaks a reader while its\n   version has not moved:\n\n   ```sh\n   npm run formats:record\n   ```"
+				},
+				{
+					"heading": "Add a format",
+					"markdown": "Add an entry to `manifest/formats.json`, then record it. A file no entry covers\nturns the gate red. Name in `data_keys` the tables whose keys are data (a\nlanguage, an id), so that a new entry is not read as a new field. A file in\nanother tool's format, or only read by the tests, goes under `unversioned` with\nits reason."
+				},
+				{
+					"heading": "Check",
+					"markdown": "```sh\nnpm run test:format-versions\n```"
+				}
+			]
+		},
+		{
 			"name": "publish-a-package",
 			"source": "docs/howto/publish-a-package.md",
 			"title": "Publish a package",
@@ -50692,7 +50716,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 997,
+			"js_checks": 998,
 			"windows_ahk_files": 2116,
 			"macos_lua_files": 2507,
 			"linux_lua_files": 1164,

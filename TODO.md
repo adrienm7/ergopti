@@ -582,11 +582,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
         scopes are allowed, comma-separated (`feat(ci,docs,hotstrings): …`), each from the list, at most 3 and in
         alphabetical order (gate); atomic commits stay the rule. Generate from the same source a commitlint
         configuration and the VS Code and Zed conventional-commit scope lists, so editors offer a dropdown.
-  - [x] 3. (done 2026-12-24: `tools/lib/package-api.cjs`, `npm run ci:package-api-release`, gate
-       `test-package-api.cjs`) A controlled public API: published types (typed JSDoc, no `any` in a prepared
-       package) and breaking-change detection that forces a major bump.
-  - [ ] 4. Versioned formats (the Ergopti source format, the metrics journal, the catalogs) with written evolution and
-       migration rules.
+  - [ ] 4. Versioned formats: the Ergopti source format and the catalogs are registered in `manifest/formats.json`, with
+       written rules ([Change a data format](docs/howto/change-a-format.md)) and a gate. Left: the metrics journal.
   - [ ] 9. Supply chain: built and gated (`test-supply-chain.cjs`: npm provenance, the release's SBOM, Dependabot
        grouped per lockfile, the Scorecard badge). Check once 2.0.0 is on main: `ergoptia-sbom.cdx.json` is among the
        release's files and the first Scorecard run fills the badge.

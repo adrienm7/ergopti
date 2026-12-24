@@ -1372,6 +1372,14 @@
 			"args": ["tools/test/test-product-name-occurrences.cjs"],
 			"repro": "npm run test:product-name-occurrences",
 			"always": true
+		},
+		{
+			"id": "format-versions",
+			"ordinal": 989,
+			"name": "every data format of the packages has a version, and a change that breaks its readers has the next one with a written migration",
+			"cmd": "node",
+			"args": ["tools/test/test-format-versions.cjs"],
+			"repro": "npm run test:format-versions"
 		}
 	]
 }
