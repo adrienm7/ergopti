@@ -1553,6 +1553,62 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-site-static-variables.cjs"],
 			"repro": "node tools/test/test-mutation-site-static-variables.cjs"
+		},
+		{
+			"id": "mutation-video-audio",
+			"ordinal": 1027,
+			"name": "Video Audio Synthesis Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-video-audio.cjs"],
+			"repro": "node tools/test/test-mutation-video-audio.cjs"
+		},
+		{
+			"id": "mutation-video-components",
+			"ordinal": 1028,
+			"name": "Video Drawing Component Tests",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-video-components.cjs"],
+			"repro": "node tools/test/test-mutation-video-components.cjs"
+		},
+		{
+			"id": "mutation-video-lib",
+			"ordinal": 1029,
+			"name": "Video Library, Film Assembly And Typing Tests",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-video-lib.cjs"],
+			"repro": "node tools/test/test-mutation-video-lib.cjs"
+		},
+		{
+			"id": "mutation-video-prepare",
+			"ordinal": 1030,
+			"name": "Video Data Preparation Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-video-prepare.cjs"],
+			"repro": "node tools/test/test-mutation-video-prepare.cjs"
+		},
+		{
+			"id": "mutation-video-scenes-keys",
+			"ordinal": 1031,
+			"name": "Video Scene Tests (shortcuts, gestures, menu, AI, keyboard)",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-video-scenes-keys.cjs"],
+			"repro": "node tools/test/test-mutation-video-scenes-keys.cjs"
+		},
+		{
+			"id": "mutation-video-scenes-story",
+			"ordinal": 1032,
+			"name": "Video Scene Tests (hotstrings, windows, tap-holds, closing)",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-video-scenes-story.cjs"],
+			"repro": "node tools/test/test-mutation-video-scenes-story.cjs"
+		},
+		{
+			"id": "mutation-video-scripts",
+			"ordinal": 1033,
+			"name": "Video Render Script Tests",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-video-scripts.cjs"],
+			"repro": "node tools/test/test-mutation-video-scripts.cjs"
 		}
 	]
 }
