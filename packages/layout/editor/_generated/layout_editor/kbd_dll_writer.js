@@ -1396,8 +1396,13 @@ function toSource(model, options) {
 	const { bySc } = scanTable(options.physicalKeys);
 	// Effective scan code -> virtual key, the layout's moves applied.
 	const vkOfSc = new Map();
-	for (let sc = 1; sc < 0x80; sc++) if (defaultVk(sc)) vkOfSc.set(sc, defaultVk(sc));
-	for (const move of model.scancodes) vkOfSc.set(move.sc, move.vk);
+	for (const sc of C.DEFAULT_SCANCODES.keys()) vkOfSc.set(sc, defaultVk(sc));
+	const movedVks = new Set();
+	model.scancodes.forEach((move, index) => {
+		if (movedVks.has(move.vk)) fail('source_scancode_shared', `scancodes[${index}]`);
+		movedVks.add(move.vk);
+		vkOfSc.set(move.sc, move.vk);
+	});
 	const scOfVk = new Map();
 	for (const [sc, vk] of vkOfSc)
 		if (!scOfVk.has(vk) || model.scancodes.some((m) => m.sc === sc)) scOfVk.set(vk, sc);

@@ -343,3 +343,16 @@ test('a dead key writes its chains, and its rules on another dead key twice', ()
 test('an invalid model is refused before it is converted', () => {
 	assert.throws(() => describe({ columns: [1] }), { code: 'kbd_columns_base', path: 'columns[0]' });
 });
+
+test('two scan codes moved to one virtual key are refused: a source key has one place', () => {
+	const moves = (...pairs) => ({ scancodes: pairs.map(([sc, vk]) => ({ sc, vk })) });
+	const keys = [{ vk: 0x41, attributes: 0, cells: [{ char: 0x61 }, null] }];
+	assertRefused(
+		() => describe({ keys, ...moves([0x10, 0x41], [0x1e, 0x51], [0x2c, 0x41]) }),
+		'source_scancode_shared',
+		'scancodes[2]'
+	);
+	assert.deepEqual(Object.keys(describe({ keys, ...moves([0x10, 0x41]) }).layers[0].keys), [
+		'KeyQ'
+	]);
+});
