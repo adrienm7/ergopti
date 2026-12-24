@@ -233,8 +233,8 @@ _LPTT_PolicyRefusals() {
 			File.Close()
 			Seen[Policy] := "accepted"
 			try _LLM_Parser_DiffWithinLimits("", "")
-			catch ValueError as Refusal
-				Seen[Policy] := Refusal.Message
+			catch Any as Refusal
+				Seen[Policy] := Type(Refusal) . ": " . Refusal.Message
 		}
 	} finally {
 		_SharedDir := Saved
@@ -244,8 +244,8 @@ _LPTT_PolicyRefusals() {
 }
 
 _LPTT_MalformedPolicy(Seen) {
-	Bytes := "Invalid shared parser limit: max_operand_bytes"
-	Cells := "Invalid shared parser limit: max_grid_cells"
+	Bytes := "ValueError: Invalid shared parser limit: max_operand_bytes"
+	Cells := "ValueError: Invalid shared parser limit: max_grid_cells"
 	for Policy, Expected in Map('[]', Bytes, '{}', Bytes, '{"max_operand_bytes":8}', Cells,
 			'{"max_operand_bytes":0,"max_grid_cells":8}', Bytes, '{"max_operand_bytes":"8","max_grid_cells":8}', Bytes,
 			'{"max_operand_bytes":8.5,"max_grid_cells":8}', Bytes, '{"max_operand_bytes":1,"max_grid_cells":0}', Cells,
