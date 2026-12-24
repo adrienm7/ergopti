@@ -86,11 +86,13 @@ local function add_receiving_ports(state)
 end
 
 --- Runs body(capture, state) over a loaded native keymap and a receiving device.
-function M.with_device(body)
+--- @param body function
+--- @param options table|nil The options of the fixture keymap.
+function M.with_device(body, options)
 	Native.with_native(function(capture, state)
 		state.target_current, state.retired, state.retire_answer = true, 0, true
 		watch_library(state)
-		helpers.assert_eq(capture.load(Native.keymap(), "en_US.UTF-8"), true)
+		helpers.assert_eq(capture.load(Native.keymap(options), "en_US.UTF-8"), true)
 		state.scope = { keymap = state.keymap, state = watch_updates(state), group = 0, caps = false, locked = 0,
 			depressed = 0, latched = 0, shift_mask = SHIFT_MASK, device = 7, attachment = 3, raw_map = "device-map" }
 		add_receiving_ports(state)
@@ -99,14 +101,14 @@ function M.with_device(body)
 end
 
 --- with_device over the ports of one receiving row owner.
-function M.with_ports(body)
+function M.with_ports(body, options)
 	M.with_device(function(capture, state)
 		-- The driver publishes its injection table before it owns a row, which is
 		-- the first time the capture's group is observed.
 		assert(capture.inverse_table())
 		local token = capture.capture_receiving_rows("writer")
 		body(assert(capture.receiving_row_ports(token)), state, capture)
-	end)
+	end, options)
 end
 
 return M

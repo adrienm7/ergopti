@@ -102,8 +102,13 @@ local function numbered_source()
 					local _, _, current = capture.source_generation()
 					helpers.assert_eq(current(), true)
 					local function apply() change(capture, state, backend) end
-					if inside then Session.during(state, "seal", 1, apply) else apply() end
+					local asked = 0
+					if inside then Session.during(state, "seal", 1, apply) else
+						apply()
+						state.on.seal = function() asked = asked + 1 end
+					end
 					helpers.assert_eq(current(), false)
+					helpers.assert_eq(asked, 0, "a lost owner's seal is not asked")
 				end)
 			end
 		end)

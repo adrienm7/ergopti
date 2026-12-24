@@ -16,6 +16,8 @@ package.loaded["tests.support.layouts.adapters.xkb_receiving_fixture"] = nil
 local Receiving = require("tests.support.layouts.adapters.xkb_receiving_fixture")
 local Native, helpers, codes = Receiving.Native, Receiving.helpers, Receiving.codes
 
+local Keysym = require("platform.input.keysym")
+
 --- Plans one key and returns its token and observed action.
 local function planned(ports, mode, position)
 	local plan = assert(ports.prepare(codes(), mode, position, false))
@@ -80,6 +82,52 @@ local function committing()
 			helpers.assert_eq({ commit(ports, "digits", 1) }, { true, "1", "1" })
 		end)
 	end)
+end
+
+helpers.describe("xkb_capture receiving: committing", committing)
+
+local function composing()
+	helpers.it("types nothing for a digit inside a longer sequence", function()
+		Receiving.with_ports(function(ports, _, capture)
+			capture.process(Native.CODE.latch, 1)
+			local ok, text, identity = commit(ports, "digits", 1)
+			helpers.assert_eq(ok, true)
+			helpers.assert_nil(text)
+			helpers.assert_eq(identity, "1")
+			helpers.assert_eq({ commit(ports, "digits", 2) }, { true, "½", "2" })
+		end, { extra = " replace key <FK02> {[Multi_key]};" })
+	end)
+
+	helpers.it("types no text for a dead key whose sequence is cancelled", function()
+		Receiving.with_ports(function(ports, state)
+			local plan, action = planned(ports, "symbols", 6)
+			local resets = 0
+			state.override.xkb_compose_state_get_status = function() return 3 end
+			state.override.xkb_compose_state_reset = function(real, native)
+				resets = resets + 1
+				return real.xkb_compose_state_reset(native)
+			end
+			local ok, text = ports.commit(plan, action, 7, 1, true)
+			helpers.assert_eq(ok, true)
+			helpers.assert_nil(text)
+			helpers.assert_eq(resets, 1, "the sequence is forgotten")
+		end)
+	end)
+
+	helpers.it("never returns to an earlier physical moment", function()
+		for _, step in ipairs({
+			function(ports) commit(ports, "digits", 1) end,
+			function(ports) ports.release(2) end,
+			function(ports) ports.suppress(planned(ports, "digits", 1), 2) end,
+		}) do
+			Receiving.with_ports(function(ports, _, capture)
+				local still = moment(capture)
+				step(ports)
+				capture.process(42, 0)
+				helpers.assert_eq(still(), false)
+			end)
+		end
+	end)
 
 	helpers.it("types the symbol that cannot compose and forgets the dead key", function()
 		Receiving.with_ports(function(ports)
@@ -102,7 +150,7 @@ local function committing()
 	end)
 end
 
-helpers.describe("xkb_capture receiving: committing", committing)
+helpers.describe("xkb_capture receiving: composing", composing)
 
 
 
@@ -130,7 +178,25 @@ local REFUSED = {
 
 -- The native calls of a commit after which the owner may be gone.
 local NATIVE_CALLS = { "xkb_compose_state_feed", "xkb_compose_state_get_status", "xkb_compose_state_get_utf8",
-	"xkb_compose_state_reset", "xkb_state_update_key" }
+	"xkb_compose_state_reset", "xkb_state_update_key", "from_id" }
+
+--- Counts the native calls of a commit, losing the probe inside one of them.
+local function lose_and_count(state, lost)
+	local order = {}
+	local function reached(name)
+		order[#order + 1] = name
+		if name == lost then package.loaded[Native.PROBE] = {} end
+	end
+	for index = 1, 4 do
+		local name = NATIVE_CALLS[index]
+		state.override[name] = function(real, ...)
+			if order[#order] ~= name then reached(name) end
+			return real[name](...)
+		end
+	end
+	state.on_update = function() reached("xkb_state_update_key") end
+	return order, function() reached("from_id") end
+end
 
 --- Loses the probe inside the next call of one native function.
 local function lose_inside(state, name)
@@ -166,15 +232,24 @@ local function refusing()
 		end)
 	end
 
-	for _, name in ipairs(NATIVE_CALLS) do
-		helpers.it("refuses when its owner is lost inside " .. name, function()
+	for index, name in ipairs(NATIVE_CALLS) do
+		helpers.it("calls nothing after its owner is lost inside " .. name, function()
 			Receiving.with_ports(function(ports, state)
 				commit(ports, "symbols", 6)
 				local plan, action = planned(ports, "digits", 1)
-				state.updates = {}
-				lose_inside(state, name)
-				helpers.assert_eq({ ports.commit(plan, action, 2, 1, true) }, { false })
-				helpers.assert_eq(#state.updates, name == "xkb_state_update_key" and 1 or 0)
+				local order, identified = lose_and_count(state, name)
+				local from_id = Keysym.from_id
+				Keysym.from_id = function(...)
+					-- Reading the row asks for texts too, before Compose is fed.
+					if #order > 0 then identified() end
+					return from_id(...)
+				end
+				local called, committed = pcall(ports.commit, plan, action, 2, 1, true)
+				Keysym.from_id = from_id
+				helpers.assert_eq({ called, committed }, { true, false })
+				local expected = {}
+				for step = 1, index do expected[step] = NATIVE_CALLS[step] end
+				helpers.assert_eq(order, expected)
 			end)
 		end)
 	end
@@ -223,6 +298,28 @@ local function previewing()
 			lose_inside(state, "xkb_compose_state_get_status")
 			helpers.assert_nil(ports.preview(plan))
 			helpers.assert_nil(ports.preview(plan))
+		end)
+	end)
+
+	helpers.it("does not ask Compose for a preview whose owner is lost", function()
+		Receiving.with_ports(function(ports, state)
+			local plan = planned(ports, "digits", 1)
+			local asked, looked_up = 0, 0
+			state.override.xkb_compose_state_get_status = function(real, native)
+				asked = asked + 1
+				return real.xkb_compose_state_get_status(native)
+			end
+			local from_id = Keysym.from_id
+			Keysym.from_id = function(...)
+				looked_up = looked_up + 1
+				-- Forty texts read the row; the next one identifies the key.
+				if looked_up == 41 then package.loaded[Native.PROBE] = {} end
+				return from_id(...)
+			end
+			local called, preview = pcall(ports.preview, plan)
+			Keysym.from_id = from_id
+			helpers.assert_eq({ called, looked_up, asked }, { true, 41, 0 })
+			helpers.assert_nil(preview)
 		end)
 	end)
 

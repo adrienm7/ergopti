@@ -417,8 +417,13 @@ local function receipts()
 					local receipt = capture.chord_sources(request())
 					helpers.assert_eq(capture.chord_source_current(receipt), true)
 					local function apply() change(capture, state, backend) end
-					if inside then Session.during(state, "seal", 1, apply) else apply() end
+					local asked = 0
+					if inside then Session.during(state, "seal", 1, apply) else
+						apply()
+						state.on.seal = function() asked = asked + 1 end
+					end
 					helpers.assert_eq(capture.chord_source_current(receipt), false)
+					helpers.assert_eq(asked, 0, "a lost owner's seal is not asked")
 				end)
 			end
 		end

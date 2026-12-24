@@ -117,6 +117,24 @@ helpers.describe("xkb_capture session: loading", loading)
 -- =========================================
 
 local function resetting()
+	helpers.it("numbers a change of the capture's group, and only that", function()
+		Session.with_backend(function(capture, state)
+			helpers.assert_nil(capture._capture_source_generation_for_test())
+			capture.clear()
+			helpers.assert_eq(state.calls, {}, "without a session there is nothing to read or release")
+			capture.load("keymap", "C")
+			local first, group = capture._capture_source_generation_for_test()
+			helpers.assert_eq(group, 0)
+			helpers.assert_eq({ capture._capture_source_generation_for_test() }, { first, 0 })
+			state.capture_group = 1
+			local second, moved = capture._capture_source_generation_for_test()
+			helpers.assert_true(second > first)
+			helpers.assert_eq(moved, 1)
+			state.answer.capture_group = Session.raise("lost")
+			helpers.assert_nil(capture._capture_source_generation_for_test())
+		end)
+	end)
+
 	helpers.it("rebuilds the same keymap in the same locale", function()
 		Session.with_backend(function(capture, state)
 			helpers.assert_eq(capture.load("keymap", "fr_FR.UTF-8"), true)
@@ -141,7 +159,11 @@ local function resetting()
 			helpers.assert_eq(capture.peek_text(30), "text")
 		end)
 	end)
+end
 
+helpers.describe("xkb_capture session: resetting", resetting)
+
+local function numbering()
 	helpers.it("has nothing to rebuild once cleared or given another backend", function()
 		for _, forget in ipairs({ "clear", "_reset_backend" }) do
 			Session.with_session(function(capture, state)
@@ -181,7 +203,7 @@ local function resetting()
 	end)
 end
 
-helpers.describe("xkb_capture session: resetting", resetting)
+helpers.describe("xkb_capture session: clearing and numbering", numbering)
 
 
 
