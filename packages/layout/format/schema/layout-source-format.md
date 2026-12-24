@@ -394,6 +394,8 @@ Decided by the agent on 2026-11-13, to review by the maintainer.
 
 The rest is left out with a stable reason (`xkb_level5_taken`,
 `modifier_key_cannot_hold_xkb_level5`, `modifier_key_not_in_klc`,
+`modifier_key_taken_in_klc` (another modifier's bit is on that key, whose scan code
+a KLC names once),
 `locked_modifier_not_in_klc`, `klc_modifier_bits_taken`, `kana_level_taken_by_alt`,
 and the `.keylayout`'s own reasons spelled for the format, such as
 `shortcut_output_not_in_xkb`), and the driver's emulation table performs it. A
