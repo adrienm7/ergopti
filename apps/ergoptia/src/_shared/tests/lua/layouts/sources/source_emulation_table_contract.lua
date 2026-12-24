@@ -105,7 +105,7 @@ local function magic_cases(helpers, Engine)
 		for _, entry in ipairs({ 5, { fallback = "" }, { rules = {} }, { rules = "x", fallback = "" }, { rules = {}, fallback = 5 } }) do
 			assert_refused(helpers, Engine, with_magic(entry, 2), "malformed magic key at magic.m.")
 		end
-		assert_refused(helpers, Engine, with_magic({ rules = {}, fallback = "ééé" }, 2), "fallback longer than 2 characters")
+		assert_refused(helpers, Engine, with_magic({ rules = {}, fallback = "ééé" }, 2), "fallback longer than 2 characters at magic.m.")
 		for _, rule in ipairs({ 5, { types = "b" }, { after = 5, types = "b" }, { after = "", types = "b" }, { after = "a" },
 			{ after = "a", types = 5 }, { after = "a", types = "" }, { after = "a", types = "ééé" } }) do
 			assert_refused(helpers, Engine, with_magic({ rules = { { after = "a", types = "b" }, rule }, fallback = "" }, 2),
@@ -218,7 +218,7 @@ local function record_cases(helpers, Engine)
 			{ table_of({ modifiers = { { id = "m" } } }), "malformed custom modifier" },
 			{ table_of({ modifiers = { { id = "m", mode = "toggle" } } }), "malformed custom modifier" },
 			{ table_of({ modifiers = { { id = "m", mode = "held", keys = { "F1" } }, { id = "n", mode = "held", keys = { "F1" } } } }),
-				"share the key F1" },
+				"share the key F1." },
 			{ layer(function(l) l.id = nil end), "malformed layer" }, { layer(function(l) l.selectors = nil end), "malformed layer" },
 			{ layer(function(l) l.keys = nil end), "malformed layer" },
 			{ layer(function(l) l.selectors[1].required = nil end), "no modifier list at layers[1].selectors[1]." },
@@ -256,10 +256,10 @@ local function tap_hold_cases(helpers, Engine)
 		for _, case in ipairs({
 			{ function(entry) entry.key = nil end, "malformed tap-hold at tap_holds[1] (no key)" },
 			{ function(entry) entry.threshold_ms = nil end, "malformed tap-hold at tap_holds[1]" },
-			{ function(entry) entry.hold_modifier = nil end, "needs one hold at tap_holds[1]" },
-			{ function(entry) entry.hold_layer = "base" end, "needs one hold at tap_holds[1]" },
-			{ function(entry) entry.hold_modifier, entry.hold_layer = nil, "none" end, "unknown layer 'none'" },
-			{ function(entry) entry.hold_modifier = "hyper" end, "unknown modifier 'hyper'" },
+			{ function(entry) entry.hold_modifier = nil end, "needs one hold at tap_holds[1]." },
+			{ function(entry) entry.hold_layer = "base" end, "needs one hold at tap_holds[1]." },
+			{ function(entry) entry.hold_modifier, entry.hold_layer = nil, "none" end, "unknown layer 'none'." },
+			{ function(entry) entry.hold_modifier = "hyper" end, "unknown modifier 'hyper'." },
 			{ function(entry) entry.tap = nil end, "malformed mapping at tap_holds[1].tap." },
 			-- A tap is typed at its release: nothing says what was typed before it.
 			{ function(entry) entry.tap = { ["repeat"] = 1 } end, "malformed mapping at tap_holds[1].tap." },
@@ -274,9 +274,9 @@ local function tap_hold_cases(helpers, Engine)
 	helpers.it("gives a key one role", function()
 		local source = with_tap_hold(function() end)
 		source.tap_holds[2] = source.tap_holds[1]
-		assert_refused(helpers, Engine, source, "The key Space has two roles")
+		assert_refused(helpers, Engine, source, "The key Space has two roles in the emulation table.")
 		source = with_tap_hold(function() end, { modifiers = { { id = "m", mode = "held", keys = { "Space" } } } })
-		assert_refused(helpers, Engine, source, "The key Space has two roles")
+		assert_refused(helpers, Engine, source, "The key Space has two roles in the emulation table.")
 	end)
 end
 
