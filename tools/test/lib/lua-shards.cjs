@@ -90,7 +90,7 @@ function wslPath(file) {
  * @returns {string[]}
  */
 function linuxManifest(driverRoot) {
-	return ['test_manifest.lua', 'test_manifest_meta.lua']
+	return ['test_manifest.lua', 'test_manifest_network.lua', 'test_manifest_meta.lua']
 		.map((name) => path.join(driverRoot, 'tests', name))
 		.filter((file) => path.basename(file) === 'test_manifest.lua' || fs.existsSync(file))
 		.flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/^\s*"(tests\.[^"]+)"/gm)])

@@ -4,7 +4,8 @@
 --- MODULE: Linux Unit Test Module Manifest
 --- DESCRIPTION:
 --- Exact checked inventory of every test module the Linux runner must discover:
---- the unit modules here, then those of test_manifest_meta.lua.
+--- the unit modules here, then those of test_manifest_network.lua and
+--- test_manifest_meta.lua.
 --- Adding, removing or renaming a test requires updating this list in the same
 --- change so partial discovery can never masquerade as a green suite.
 --- ==============================================================================
@@ -140,32 +141,6 @@ local MODULES = {
 	"tests.unit.menu.shortcuts.test_key_combination_pair_rows",
 	"tests.unit.settings.scope.test_key_combinations_scope_acknowledged_ordered_pair",
 	"tests.unit.settings.scope.test_key_combinations_scope_declared_simultaneous_publication",
-	"tests.unit.core.network.engine.test_http_headers",
-	"tests.unit.core.network.engine.test_native_prepared_headers",
-	"tests.unit.core.network.adapters.test_managed_prepared_queue",
-	"tests.unit.core.network.engine.test_managed_construction_terminal",
-	"tests.unit.core.network.engine.test_native_descriptor_cancel",
-	"tests.unit.core.network.engine.test_managed_descriptor_cancel",
-	"tests.unit.core.network.engine.test_curl_identity_exact",
-	"tests.unit.core.network.adapters.test_system_proxy_exact_identity",
-	"tests.unit.core.network.adapters.test_system_proxy_probe_policy_limits",
-	"tests.unit.core.network.adapters.test_pac_runtime",
-	"tests.unit.core.network.adapters.test_system_proxy_probe_stdout",
-	"tests.unit.core.network.adapters.test_managed_http_exact_forwarding",
-	"tests.unit.core.network.adapters.test_curl_identity_helper",
-	"tests.unit.core.network.adapters.test_managed_http_public",
-	"tests.unit.core.network.adapters.test_http_failure_log_level",
-	"tests.unit.core.network.adapters.test_http_get_operation",
-	"tests.unit.core.network.adapters.test_http_not_modified_answer",
-	"tests.unit.core.network.adapters.test_managed_get_redirect_boundaries",
-	"tests.unit.core.network.adapters.test_managed_get_redirect_policy",
-	"tests.unit.core.network.adapters.test_managed_get_redirect_receipts",
-	"tests.unit.core.network.adapters.test_managed_etag_receipts",
-	"tests.unit.core.network.adapters.test_managed_get_redirects",
-	"tests.unit.core.network.adapters.test_managed_owned_authorization",
-	"tests.unit.core.network.adapters.test_system_proxy_callbacks",
-	"tests.unit.core.network.adapters.test_system_proxy_runtime_executable",
-	"tests.unit.core.network.engine.test_curl_identity_forwarding",
 	"tests.unit.updater.engine.archive.test_output",
 	"tests.unit.updater.engine.archive.test_output_input",
 	"tests.unit.updater.engine.archive.test_fd_sha256",
@@ -174,24 +149,9 @@ local MODULES = {
 	"tests.unit.updater.engine.install.test_transfer_budget",
 	"tests.unit.updater.engine.archive.test_http_output_target",
 	"tests.unit.updater.engine.archive.test_native_output_target",
-	"tests.unit.core.network.engine.test_cancelled_boolean_successor",
-	"tests.unit.core.network.adapters.test_public_cancelled_boolean_successor",
 	"tests.unit.updater.engine.archive.test_output_continuations",
 	"tests.unit.updater.engine.archive.test_managed_output_hops",
 	"tests.unit.updater.engine.archive.test_native_output_transport_completion",
-	"tests.unit.core.network.engine.test_managed_http",
-	"tests.unit.core.network.engine.test_managed_http_cancelled_admission",
-	"tests.unit.core.network.engine.test_managed_fractional_budget",
-	"tests.unit.core.network.engine.test_managed_http_deadline",
-	"tests.unit.core.network.engine.test_managed_http_deadline_native",
-	"tests.unit.core.network.engine.test_managed_http_queued_deadline",
-	"tests.unit.core.network.engine.test_proxy_policy_contract",
-	"tests.unit.core.network.engine.test_download_resume_native",
-	"tests.unit.core.network.engine.test_download_retry_contract",
-	"tests.unit.core.network.engine.test_route_plan_contract",
-	"tests.unit.core.network.engine.test_proxy_auth_relay",
-	"tests.unit.core.network.engine.test_proxy_override_contract",
-	"tests.unit.core.network.adapters.test_tcp_probe",
 	"tests.unit.gestures.engine.programs.test_native_worker_owner",
 	"tests.unit.layouts.adapters.test_physical_chord_source_currency",
 	"tests.unit.layouts.adapters.test_number_row_native_levels_shared_typed_facts",
@@ -460,12 +420,6 @@ local MODULES = {
 	"tests.unit.hotstrings.engine.catalogue.test_language_conflicts",
 	"tests.unit.hotstrings.engine.catalogue.test_language_menu",
 	"tests.unit.hotstrings.engine.catalogue.test_studio_ports",
-	"tests.unit.core.network.adapters.test_http_client_curl_native_post_redirect",
-	"tests.unit.core.network.adapters.test_http_client_curl_asynchronous_ownership",
-	"tests.unit.core.network.adapters.test_http_client_curl_file_digest_asynchronous",
-	"tests.unit.core.network.adapters.test_http_client_curl_native_private_managed",
-	"tests.unit.core.network.adapters.test_http_client_curl_captured_owned_source",
-	"tests.unit.core.network.engine.test_managed_network_failure",
 	"tests.unit.core.i18n.test_persistence",
 	"tests.unit.core.i18n.test_native_presentation_receiver",
 	"tests.unit.hotstrings.engine.injector.test_commands",
@@ -675,7 +629,6 @@ local MODULES = {
 	"tests.unit.menu.llm.test_trigger_app_exclusion_rows",
 	"tests.unit.metrics.engine.storage.test_llm_events",
 	"tests.unit.updater.engine.check.test_manager_resolves_complete_standalone",
-	"tests.unit.core.network.engine.test_release_check_physical_join",
 	"tests.unit.updater.engine.check.test_release_json_admission",
 	"tests.unit.updater.engine.check.test_channel_and_recheck",
 	"tests.unit.updater.engine.install.test_restart",
@@ -839,8 +792,6 @@ local MODULES = {
 	"tests.unit.diagnostics.engine.field_check.test_setup_check",
 	"tests.unit.diagnostics.engine.field_check.test_tray_check",
 	"tests.unit.diagnostics.engine.field_check.test_session_check",
-	"tests.unit.core.network.adapters.test_check",
-	"tests.unit.core.network.adapters.test_policy_read_admission",
 	"tests.unit.updater.engine.test_asset_signature",
 	"tests.unit.layouts.engine.registry.test_selection_owner",
 	"tests.unit.layouts.engine.registry.test_channel",
@@ -1096,6 +1047,8 @@ local MODULES = {
 	"tests.unit.diagnostics.engine.field_check.test_values_translated",
 	"tests.unit.diagnostics.ui.test_report_shortcut",
 }
-for _, module_name in ipairs(require("tests.test_manifest_meta")) do MODULES[#MODULES + 1] = module_name end
+for _, part in ipairs({ require("tests.test_manifest_network"), require("tests.test_manifest_meta") }) do
+	for _, module_name in ipairs(part) do MODULES[#MODULES + 1] = module_name end
+end
 
 return MODULES
