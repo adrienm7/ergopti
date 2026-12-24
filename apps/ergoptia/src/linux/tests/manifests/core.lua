@@ -178,5 +178,6 @@ return {
 	"tests.unit.core.ui.webview.test_window_construction",
 	"tests.unit.core.ui.webview.test_window_journal",
 	"tests.unit.core.ui.webview.test_window_lifecycle",
+	"tests.unit.core.ui.webview.test_window_reentry",
 	"tests.unit.core.ui.webview.test_window_unavailable_answers",
 }
