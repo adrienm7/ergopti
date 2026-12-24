@@ -1363,6 +1363,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-key-use.cjs"],
 			"repro": "npm run test:key-use"
+		},
+		{
+			"id": "lua-and-nil-or",
+			"always": true,
+			"ordinal": 989,
+			"name": "Lua `and nil or` is no ternary (a success never carries the error text of its failure)",
+			"cmd": "node",
+			"args": ["tools/test/test-lua-and-nil-or.cjs"],
+			"repro": "npm run test:lua-and-nil-or"
 		}
 	]
 }

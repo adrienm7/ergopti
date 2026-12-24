@@ -331,6 +331,7 @@
 		"test:boot-smoke": "node ./tools/test/test-feature-state-boot-smoke.cjs",
 		"test:vector-traceability": "node ./tools/test/test-port-vector-traceability.cjs",
 		"test:gsub-single-return": "node ./tools/test/test-lua-gsub-single-return.cjs",
+		"test:lua-and-nil-or": "node ./tools/test/test-lua-and-nil-or.cjs",
 		"test:tooltip-positioning": "node ./tools/test/test-tooltip-positioning-reach.cjs",
 		"test:tooltip-style-single-source": "node ./tools/test/test-tooltip-style-single-source.cjs",
 		"test:tooltip-timing-single-source": "node ./tools/test/test-tooltip-timing-single-source.cjs",
