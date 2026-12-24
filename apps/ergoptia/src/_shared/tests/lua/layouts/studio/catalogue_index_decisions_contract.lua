@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/catalogue_index_decisions_contract.lua
+--- _shared/tests/lua/layouts/studio/catalogue_index_decisions_contract.lua
 
 --- ==============================================================================
 --- MODULE: Catalogue Index Decisions Contract

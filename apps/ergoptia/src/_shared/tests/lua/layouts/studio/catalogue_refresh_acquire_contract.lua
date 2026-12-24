@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/catalogue_refresh_acquire_contract.lua
+--- _shared/tests/lua/layouts/studio/catalogue_refresh_acquire_contract.lua
 
 --- ==============================================================================
 --- MODULE: Catalogue Refresh and Acquire Contract

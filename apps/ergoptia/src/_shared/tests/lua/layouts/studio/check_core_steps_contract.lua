@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/check_core_steps_contract.lua
+--- _shared/tests/lua/layouts/studio/check_core_steps_contract.lua
 
 --- ==============================================================================
 --- MODULE: Composer Check Steps Contract

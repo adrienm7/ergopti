@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/studio_store_operations_contract.lua
+--- _shared/tests/lua/layouts/studio/studio_store_operations_contract.lua
 
 --- ==============================================================================
 --- MODULE: Studio Store Operations Contract
@@ -13,7 +13,7 @@ local M = {}
 
 local StudioStore = require("layouts.engine.composer.studio_store")
 local Json = require("core.text.engine.json")
-local Disk = require("tests.lua.layouts.studio_store_disk")
+local Disk = require("tests.lua.layouts.studio.studio_store_disk")
 
 local SETTINGS = {
 	folder = "src", file = "layouts.json", id_pattern = "^user_[a-z]+$", id_max_length = 20, max_layouts = 2,

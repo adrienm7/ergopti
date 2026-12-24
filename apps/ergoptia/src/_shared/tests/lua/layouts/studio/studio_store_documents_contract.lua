@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/studio_store_documents_contract.lua
+--- _shared/tests/lua/layouts/studio/studio_store_documents_contract.lua
 
 --- ==============================================================================
 --- MODULE: Studio Store Documents Contract
@@ -13,7 +13,7 @@ local M = {}
 
 local StudioStore = require("layouts.engine.composer.studio_store")
 local Json = require("core.text.engine.json")
-local Disk = require("tests.lua.layouts.studio_store_disk")
+local Disk = require("tests.lua.layouts.studio.studio_store_disk")
 
 local SETTINGS = {
 	folder = "src", file = "layouts.json", profile_file = "profile.json", max_profile_bytes = 30,
