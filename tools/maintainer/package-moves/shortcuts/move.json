@@ -1,0 +1,133 @@
+{
+	"id": "shortcuts",
+	"dir": "{packages}/features/shortcuts",
+	"needs": "actions.catalog",
+	"moves": [
+		{
+			"from": "{ergoptia.shared}/shortcuts/data",
+			"to": "catalog/common",
+			"except": ["*.ahk"]
+		},
+		{
+			"from": "{ergoptia.shared}/shortcuts/data",
+			"to": "{src}/windows/shared",
+			"only": ["*.ahk"]
+		},
+		{
+			"from": "{ergoptia.shared}/shortcuts/engine",
+			"to": "{src}/common/engine",
+			"except": ["slot_roles_data.lua", "sequences/sequences_data.lua"]
+		},
+		{
+			"from": "{ergoptia.shared}/shortcuts/engine",
+			"to": "_generated/common",
+			"only": ["slot_roles_data.lua", "sequences/sequences_data.lua"],
+			"generated": true
+		},
+		{
+			"from": "{ergoptia.shared}/tests/corpus/shortcuts",
+			"to": "tests/common/unit/shortcuts"
+		},
+		{
+			"from": "{ergoptia.shared}/tests/corpus/keep_awake",
+			"to": "tests/common/unit/keep_awake"
+		},
+		{
+			"from": "{ergoptia.windows}/shortcuts/shortcuts.ahk",
+			"to": "{src}/windows/shortcuts.ahk"
+		},
+		{
+			"from": "{ergoptia.windows}/shortcuts/engine",
+			"to": "{src}/windows/engine"
+		},
+		{
+			"from": "{ergoptia.macos}/shortcuts/engine",
+			"to": "{src}/macos/engine"
+		},
+		{
+			"from": "{ergoptia.macos}/shortcuts/adapters",
+			"to": "{src}/macos/adapters"
+		},
+		{
+			"from": "{ergoptia.linux}/shortcuts/engine",
+			"to": "{src}/linux/engine"
+		}
+	],
+	"changelog": "Moved out of the application: the shortcuts a user assigns, the double taps and sequences, the anti-sleep mode and the timed pause.",
+	"internal": "The shortcuts that run the actions; {ergoptia} compares them with the remappers and the macro apps.",
+	"edits": [
+		{
+			"file": "{tools.build}/shortcut-generators.cjs",
+			"replace": [
+				[
+					"{ergoptia.shared}/shortcuts/engine/slot_roles_data.lua",
+					"{shortcuts}/_generated/common/slot_roles_data.lua"
+				],
+				[
+					"{ergoptia.shared}/shortcuts/engine/sequences/sequences_data.lua",
+					"{shortcuts}/_generated/common/sequences/sequences_data.lua"
+				]
+			]
+		},
+		{
+			"file": "{tools}/codegen/codegen-slot-roles.cjs",
+			"replace": [
+				[
+					"require('../lib/paths.cjs');\n",
+					"require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');\n"
+				],
+				[
+					"shared('shortcuts', 'engine', 'slot_roles_data.lua')",
+					"repoPaths.abs('shortcuts', '_generated', 'common', 'slot_roles_data.lua')"
+				]
+			]
+		},
+		{
+			"file": "{tools}/codegen/codegen-shortcut-sequences.cjs",
+			"replace": [
+				[
+					"require('../lib/paths.cjs');\n",
+					"require('../lib/paths.cjs');\nconst repoPaths = require('../lib/repo-paths.cjs');\n"
+				],
+				[
+					"const LUA_OUT = shared('shortcuts', 'engine', 'sequences', 'sequences_data.lua');",
+					"const LUA_OUT = repoPaths.abs('shortcuts', '_generated', 'common', 'sequences', 'sequences_data.lua');\n/** The place the drivers load it from, a mount of the package. */\nconst LUA_MOUNT = shared('shortcuts', 'engine', 'sequences', 'sequences_data.lua');"
+				],
+				["below(LUA_OUT)", "below(LUA_MOUNT)"]
+			]
+		}
+	],
+	"module": {
+		"description": "Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause.",
+		"entry": "{src}/common/engine/assignment.lua",
+		"test": "npm run test:shortcut-sequences-corpus && npm run test:auto-click-resize-vectors",
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true,
+			"web": "A browser page only hears the keys typed in it, so it holds no shortcut for the whole computer."
+		},
+		"where": [
+			{
+				"task": "Change how a shortcut sequence is recognised",
+				"path": "{src}/common/engine/sequences/engine.lua"
+			},
+			{
+				"task": "Change the anti-sleep presets",
+				"path": "catalog/common/keep_awake_presets.json"
+			},
+			{
+				"task": "Change a shortcut on Windows",
+				"path": "{src}/windows/engine/physical_slots.ahk"
+			},
+			{
+				"task": "Change a shortcut on macOS",
+				"path": "{src}/macos/engine/keyboard_shortcuts.lua"
+			},
+			{
+				"task": "Change a shortcut on Linux",
+				"path": "{src}/linux/engine/keyboard_shortcuts.lua"
+			}
+		]
+	}
+}

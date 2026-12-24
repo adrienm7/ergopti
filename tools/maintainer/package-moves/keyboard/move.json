@@ -59,10 +59,61 @@
 		{
 			"from": "{ergoptia.linux}/keyboard/engine",
 			"to": "{src}/linux/engine"
+		},
+		{
+			"from": "{ergoptia.windows}/shortcuts/engine/capsword.ahk",
+			"to": "{src}/windows/shortcuts/capsword.ahk"
+		},
+		{
+			"from": "{ergoptia.windows}/shortcuts/engine/capsword_auto_off.ahk",
+			"to": "{src}/windows/shortcuts/capsword_auto_off.ahk"
+		},
+		{
+			"from": "{ergoptia.windows}/shortcuts/engine/capsword_touch.ahk",
+			"to": "{src}/windows/shortcuts/capsword_touch.ahk"
+		},
+		{
+			"from": "{ergoptia.linux}/shortcuts/engine/caps_word_auto_off.lua",
+			"to": "{src}/linux/shortcuts/caps_word_auto_off.lua"
+		},
+		{
+			"from": "{ergoptia.linux}/shortcuts/engine/caps_word_contacts.lua",
+			"to": "{src}/linux/shortcuts/caps_word_contacts.lua"
+		},
+		{
+			"from": "{ergoptia.linux}/shortcuts/engine/key_combinations.lua",
+			"to": "{src}/linux/shortcuts/key_combinations.lua"
+		},
+		{
+			"from": "{ergoptia.linux}/shortcuts/engine/layout_switch.lua",
+			"to": "{src}/linux/shortcuts/layout_switch.lua"
+		},
+		{
+			"from": "{ergoptia.linux}/shortcuts/engine/wrap_on_type.lua",
+			"to": "{src}/linux/shortcuts/wrap_on_type.lua"
+		},
+		{
+			"from": "{ergoptia.linux}/shortcuts/engine/wrap_symbol_settings.lua",
+			"to": "{src}/linux/shortcuts/wrap_symbol_settings.lua"
+		},
+		{
+			"from": "{ergoptia.macos}/shortcuts/native",
+			"to": "{src}/macos/native"
 		}
 	],
 	"changelog": "Moved out of the application: CapsWord, the layers, the key combinations and each driver's key remapping.",
 	"internal": "The application's own keyboard functions; {ergoptia} compares them with the remappers.",
+	"edits": [
+		{
+			"file": "{packages}/features/keyboard/{src}/macos/native/SystemSwitcherState.swift",
+			"replace": [
+				[
+					"// @{ergoptia.macos}/shortcuts/native/SystemSwitcherState.swift",
+					"// shortcuts/native/SystemSwitcherState.swift"
+				]
+			]
+		}
+	],
 	"module": {
 		"description": "What the keyboard does beyond typing: CapsWord, the navigation layer, key combinations, keys tapped twice, and the remapping each system needs for them.",
 		"entry": "{src}/common/engine/caps_word_auto_off.lua",
