@@ -15,7 +15,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const YAML = require('yaml');
-const { abs } = require('../lib/repo-paths.cjs');
+const { abs, rel } = require('../lib/repo-paths.cjs');
 const { admitProducer } = require('../ci/site-deploy-admission.cjs');
 const { fixture, reader, producerPlan } = require('./fixtures/site-deploy-admission-controls.cjs');
 
@@ -94,6 +94,17 @@ function wiring() {
 		job.steps[0].run,
 		/-f ref="\$GITHUB_REF_NAME" -f "inputs\[run_id\]=\$GITHUB_RUN_ID"/
 	);
+
+	// What a complete run adds: it is called with no secret, and the watch of the Macs
+	// GitHub did not have runs no code of the commit with its token either.
+	const { complete, follow } = read('ci.yml').jobs;
+	assert.equal(complete.uses, `./${rel('github.workflows', 'ci-complete.yml')}`);
+	assert.deepEqual(complete.with, {
+		release: "${{ needs.validate.outputs.release == 'true' }}"
+	});
+	assert.equal(complete.secrets, undefined);
+	assert.deepEqual(follow.permissions, { actions: 'write' });
+	assert.equal(follow.steps.length, 1);
 
 	const deploy = read('deploy-site.yml');
 	assert.deepEqual(deploy.on.workflow_run.branches, ['main']);

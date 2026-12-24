@@ -87,7 +87,8 @@ function unrecordedModules({ scans, unread = [] }, sources, addedModules) {
 		.filter((scan) => !isPattern(scan) && !isName(scan) && SCRIPT.test(scan))
 		.flatMap((scan) => addedModules(expand(scan)));
 	return [...new Set(added)].filter(
-		(file) => held.ownersOf(file) === null && !isNamed(file) && !unread.includes(file)
+		(file) =>
+			held.ownersOf(file) === null && !isNamed(file) && !unread.some((one) => expand(one) === file)
 	);
 }
 

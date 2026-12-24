@@ -28,6 +28,7 @@ const { execFileSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
 const { createCarrier, reachOf, readsHistory } = require('./lib/carried-evidence.cjs');
+const { runStaticFirst, staticPart } = require('./lib/static-gates.cjs');
 const { writeJournal } = require('./lib/journal-fixture.cjs');
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-evidence-'));
@@ -191,7 +192,10 @@ function carriedUnits() {
 	const unsure = [
 		['a commit this checkout lost', { changedSince: () => null }],
 		['a changed dependency', { changedSince: () => ['b.txt', 'package-lock.json'] }],
-		['a changed test runner', { changedSince: () => ['b.txt', 'tools/test/run-js-suite.cjs'] }],
+		[
+			'a changed test runner',
+			{ changedSince: () => ['b.txt', repoPaths.rel('tools.test', 'run-js-suite.cjs')] }
+		],
 		['a file that run did not count', { files: ['a.txt', 'b.txt', 'c.txt'] }]
 	];
 	for (const [why, options] of unsure) {
@@ -282,30 +286,29 @@ function baseResults() {
 
 /** What only reads the tree runs first, and its red ends the run there. */
 function staticFirst() {
-	const { afterStaticGates, selectGates, staticPart } = require('./verify-change.cjs');
+	const { selectGates } = require('./verify-change.cjs');
 	const driver = repoPaths.rel('ergoptia.macos');
 	const gates = selectGates([
 		`${driver}/tests/meta/test_no_such.lua`,
 		`${driver}/init.lua`,
 		repoPaths.rel('tools.test', 'verify-change.cjs')
 	]);
-	const first = staticPart(gates);
-	const always = first.get('js').checks;
-	assert.ok(always.length > 20 && always.length < gates.get('js').checks.length);
-	assert.ok(always.every((id) => gates.get('js').checks.includes(id)));
+	const always = gates.get('js').checks.slice(0, 2);
+	const first = staticPart(gates, always);
+	assert.deepEqual(first.get('js').checks, always);
 	const [meta, all] = [first, gates].map((selected) => selected.get('hs')?.files ?? []);
 	assert.ok(meta.length > 0 && meta.length < all.length, `${meta.length} of ${all.length}`);
 	assert.ok(meta.every((file) => file.includes('/tests/meta/')));
 
 	const runs = [];
 	const runner = (code) => (selected) => (runs.push([...selected.keys()]), code);
-	assert.equal(afterStaticGates(gates, {}, runner(1)), 1);
+	assert.equal(runStaticFirst(gates, { isKept: true, always, run: runner(1) }), 1);
 	assert.deepEqual(runs, [[...first.keys()]], 'a static red lets nothing else run');
 	runs.length = 0;
-	assert.equal(afterStaticGates(gates, {}, runner(0)), 0);
+	assert.equal(runStaticFirst(gates, { isKept: true, always, run: runner(0) }), 0);
 	assert.deepEqual(runs, [[...first.keys()], [...gates.keys()]]);
 	runs.length = 0;
-	afterStaticGates(gates, null, runner(0));
+	runStaticFirst(gates, { isKept: false, always, run: runner(0) });
 	assert.equal(runs.length, 1, 'without evidence the same gates would run twice');
 }
 

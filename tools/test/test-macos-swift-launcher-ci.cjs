@@ -65,6 +65,7 @@ const macPlans = require('../ci/macos-stage-roles.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { isBeside } = require('./lib/ci-beside-jobs.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;
@@ -766,7 +767,7 @@ check(
 		JSON.stringify([{ id: 'publication', uses: `./${RELEASE_REL}` }]),
 	`ci.yml must call Release once, as publication, got ${JSON.stringify(publicationCalls)}`
 );
-const callers = pipeline.calls().filter((call) => call.id !== 'publication');
+const callers = pipeline.calls().filter((call) => call.id !== 'publication' && !isBeside(call.id));
 check(
 	rootCallersMatch(callers),
 	`ci.yml must call exactly Common and the three OS lanes, got ${JSON.stringify(callers)}`
@@ -795,8 +796,8 @@ check(
 );
 check(
 	JSON.stringify(pipeline.needsOf(pipeline.job('publication')).sort()) ===
-		JSON.stringify(['core', 'macos', 'windows', 'linux'].sort()),
-	'publication admission requires the four actual lane results'
+		JSON.stringify(['core', 'macos', 'windows', 'linux', 'complete'].sort()),
+	'publication admission requires the four actual lane results and the complete checks'
 );
 check(
 	pipeline
