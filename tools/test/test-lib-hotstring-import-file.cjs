@@ -64,6 +64,18 @@ try {
 		assert.equal(mac(), expected, text);
 	}
 
+	const elsewhere = [local, APP, 'paths.toml'].join('\\');
+	const disk = { exists: fs.existsSync, read: fs.readFileSync };
+	fs.existsSync = (file) => file === elsewhere;
+	fs.readFileSync = (file, ...rest) =>
+		file === elsewhere ? "ConfigDirPath = 'E:\\mine'" : disk.read(file, ...rest);
+	try {
+		assert.equal(windows({ LOCALAPPDATA: local }), ['E:\\mine', ...TAIL].join('\\'));
+	} finally {
+		fs.existsSync = disk.exists;
+		fs.readFileSync = disk.read;
+	}
+
 	// =====================================
 	// ======= 2/ Which tools are here =====
 	// =====================================
@@ -71,6 +83,7 @@ try {
 	const source = (id, locations) => ({ id, name: `Tool ${id}`, locations });
 	const seen = new Set([
 		'/home/me/a/match',
+		'/home/me/lib/apple',
 		'/home/me/lib',
 		'/home/me/lib/app-2',
 		'/home/me/lib/app-1/x',
@@ -87,7 +100,7 @@ try {
 				exists: (file) => seen.has(file),
 				list: (folder) => {
 					assert.equal(folder, '/home/me/lib', 'only an existing folder is listed');
-					return ['other', 'app-2', 'app-1'];
+					return ['other', 'app-2', 'apple', 'app-1'];
 				},
 				...extra
 			}
@@ -265,6 +278,19 @@ try {
 		'[_meta]\r\n[[a]]\r\n',
 		'the line ends of the file are kept'
 	);
+
+	const inside = (text, change) => File.editText(text, [change], Import);
+	const row = '"n" = { output = "v" }';
+	const head = '[_meta]\nsections_order = ["a"]\n';
+	for (const [text, expected] of [
+		['[[a]]\nx=[["v"]]\n', `[[a]]\nx=[["v"]]\n${row}\n`],
+		['[[a]]\nx = """\n[[b]] text\n"""\n', `[[a]]\nx = """\n[[b]] text\n"""\n${row}\n`],
+		['[[a]]\n  \n[[b]]\n', `[[a]]\n${row}\n  \n[[b]]\n`],
+		['  [[a]]\n', `  [[a]]\n${row}\n`]
+	])
+		assert.equal(inside(head + text, add('a', 'n', 'v')), head + expected, text);
+	assert.throws(() => inside(`${head}[a] # [[\nx = 1\n`, remove('a', 'x')), /« x »/);
+	assert.ok(inside(head, section('b', 'B')).startsWith('[_meta]\nsections_order = ["a", "b"]\n'));
 
 	const holding = (...triggers) => ({
 		sections: [{ entries: triggers.map((name) => entry(name, '')) }]
