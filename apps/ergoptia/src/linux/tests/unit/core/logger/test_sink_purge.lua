@@ -10,7 +10,19 @@
 local helpers = require("tests.helpers")
 local World = require("tests.support.core.logger_sink_world")
 
+local AppDirs = require("core.fs.engine.app_dirs")
+
 local DIR = World.DIR
+local MAIN, ERRORS, EXT = AppDirs.files.unified_prefix, AppDirs.files.errors_prefix, AppDirs.files.extension
+-- The former app's daily prefixes (errors first) and one retired topical file.
+local OLD_ERRORS, OLD_MAIN = AppDirs.files.retired_prefixes[1], AppDirs.files.retired_prefixes[2]
+local TOPICAL = AppDirs.files.retired_topical_logs[1]
+
+--- A daily log name.
+--- @param day string
+--- @param prefix string|nil The main prefix by default.
+--- @return string
+local function daily(day, prefix) return (prefix or MAIN) .. day .. EXT end
 
 --- A regular file entry.
 --- @param name string
@@ -56,14 +68,12 @@ helpers.describe("linux-logger-sink-purge-selection", function()
 		end
 		local old, recent = ago(20), ago(13)
 		local removed = {
-			"Ergoptia_" .. old .. ".log", "Ergoptia_errors_" .. old .. ".log", "ErgoptiPlus_" .. recent .. ".log",
-			"ErgoptiPlus_errors_" .. recent .. ".log", "ErgoptiPlus_hotstrings.log",
+			daily(old), daily(old, ERRORS), daily(recent, OLD_MAIN), daily(recent, OLD_ERRORS), TOPICAL,
 		}
 		local kept = {
-			"Ergoptia_" .. recent .. ".log", "Ergoptia_errors_" .. recent .. ".log", "Ergoptia_2001-02-30.log",
-			"Ergoptia_" .. old .. ".log.bak", "Ergoptia_" .. old .. ".txt", "Ergoptia_.log", "xrgoptia_" .. old .. ".log",
-			"other_2000-01-01.log", "Ergoptia_x" .. old .. ".log", "Ergoptia_" .. old .. "x.log", "Ergoptia_20-02-28.log",
-			"Ergoptia_2001-13-01.log", "notes.log",
+			daily(recent), daily(recent, ERRORS), daily("2001-02-30"), daily(old) .. ".bak", MAIN .. old .. ".txt",
+			daily(""), "x" .. daily(old):sub(2), daily("2000-01-01", "other_"), daily("x" .. old), daily(old .. "x"),
+			daily("20-02-28"), daily("2001-13-01"), "notes.log",
 		}
 		sweep(function(W)
 			for _, name in ipairs(removed) do W.entries[#W.entries + 1] = file(name) end
@@ -77,15 +87,15 @@ helpers.describe("linux-logger-sink-purge-selection", function()
 	helpers.it("a link or folder is never removed, whatever the listing or the second look says", function()
 		sweep(function(W)
 			W.entries = {
-				{ name = "Ergoptia_2000-01-01.log", kind = "link" },
-				{ name = "Ergoptia_2000-01-02.log", kind = "directory" },
-				file("Ergoptia_2000-01-03.log"), file("ErgoptiPlus_hotstrings.log"), file("Ergoptia_2000-01-04.log"),
+				{ name = daily("2000-01-01"), kind = "link" },
+				{ name = daily("2000-01-02"), kind = "directory" },
+				file(daily("2000-01-03")), file(TOPICAL), file(daily("2000-01-04")),
 			}
-			W.stats[DIR .. "/Ergoptia_2000-01-03.log"] = { kind = "link" }
-			W.stats[DIR .. "/ErgoptiPlus_hotstrings.log"] = { kind = "directory" }
-			W.stats[DIR .. "/Ergoptia_2000-01-01.log"] = { kind = "file" }
+			W.stats[DIR .. "/" .. daily("2000-01-03")] = { kind = "link" }
+			W.stats[DIR .. "/" .. TOPICAL] = { kind = "directory" }
+			W.stats[DIR .. "/" .. daily("2000-01-01")] = { kind = "file" }
 		end, function(_, W)
-			helpers.assert_eq(W.removed, paths({ "Ergoptia_2000-01-04.log" }))
+			helpers.assert_eq(W.removed, paths({ daily("2000-01-04") }))
 		end)
 	end)
 
@@ -93,9 +103,9 @@ helpers.describe("linux-logger-sink-purge-selection", function()
 		for _, days in ipairs({ 0, -3, "14", false }) do
 			sweep(function(W)
 				W.days = days or nil
-				W.entries = { file("Ergoptia_2000-01-01.log"), file("ErgoptiPlus_hotstrings.log") }
+				W.entries = { file(daily("2000-01-01")), file(TOPICAL) }
 			end, function(_, W)
-				helpers.assert_eq(W.removed, paths({ "ErgoptiPlus_hotstrings.log" }), "days " .. tostring(days))
+				helpers.assert_eq(W.removed, paths({ TOPICAL }), "days " .. tostring(days))
 			end)
 		end
 	end)
@@ -104,19 +114,22 @@ helpers.describe("linux-logger-sink-purge-selection", function()
 		local yesterday, before = os.date("*t"), os.date("*t")
 		yesterday.day, before.day = yesterday.day - 1, before.day - 2
 		yesterday.hour, before.hour, yesterday.isdst, before.isdst = 12, 12, nil, nil
-		local kept = "Ergoptia_" .. os.date("%Y-%m-%d", os.time(yesterday)) .. ".log"
-		local gone = "Ergoptia_" .. os.date("%Y-%m-%d", os.time(before)) .. ".log"
+		local kept = daily(os.date("%Y-%m-%d", os.time(yesterday)))
+		local gone = daily(os.date("%Y-%m-%d", os.time(before)))
 		sweep(function(W) W.days = 1; W.entries = { file(kept), file(gone) } end, function(_, W)
 			helpers.assert_eq(W.removed, paths({ gone }))
 		end)
 	end)
 
+end)
+
+helpers.describe("linux-logger-sink-purge-dates", function()
 	helpers.it("retired_dated_name answers only for a dated log of a former name", function()
 		World.run(function(Sink)
 			for name, expected in pairs({
-				["ErgoptiPlus_2030-01-01.log"] = true, ["ErgoptiPlus_errors_2030-01-01.log"] = true,
-				["Ergoptia_2030-01-01.log"] = false, ["ErgoptiPlus_2030-13-01.log"] = false,
-				["ErgoptiPlus_notes.log"] = false,
+				[daily("2030-01-01", OLD_MAIN)] = true, [daily("2030-01-01", OLD_ERRORS)] = true,
+				[daily("2030-01-01")] = false, [daily("2030-13-01", OLD_MAIN)] = false,
+				[daily("notes", OLD_MAIN)] = false,
 			}) do
 				helpers.assert_eq(Sink.retired_dated_name(name), expected, name)
 			end
@@ -152,8 +165,9 @@ helpers.describe("linux-logger-sink-purge-refusals", function()
 			sweep(function(W) W.list_error = case[1] end, function(Sink, W)
 				helpers.assert_eq(#W.stderr, case[2], case[1])
 				if case[2] == 1 then
-					helpers.assert_contains(W.stderr[1], DIR)
-					helpers.assert_contains(W.stderr[1], "listing refused")
+					helpers.assert_contains(W.stderr[1], "[logger_sink]")
+					helpers.assert_contains(W.stderr[1], "list " .. DIR .. ": listing refused")
+					helpers.assert_eq(W.stderr[1]:sub(-1), "\n")
 				end
 				helpers.assert_eq(Sink.is_file_sink_active(), true)
 			end)
@@ -165,16 +179,16 @@ helpers.describe("linux-logger-sink-purge-refusals", function()
 	end)
 
 	helpers.it("an entry that cannot be inspected is kept; only a real refusal is reported", function()
-		local path = DIR .. "/ErgoptiPlus_hotstrings.log"
+		local path = DIR .. "/" .. TOPICAL
 		for _, case in ipairs({ { { code = "EACCES" }, 1, "stat refused" }, { { code = "ENOENT" }, 0 },
 			{ "raise", 1, "stat raised" } }) do
 			sweep(function(W)
-				W.entries, W.stats[path] = { file("ErgoptiPlus_hotstrings.log") }, case[1]
+				W.entries, W.stats[path] = { file(TOPICAL) }, case[1]
 			end, function(_, W)
 				helpers.assert_eq(#W.removed, 0)
 				helpers.assert_eq(#W.stderr, case[2])
 				if case[2] == 1 then
-					helpers.assert_contains(W.stderr[1], path)
+					helpers.assert_contains(W.stderr[1], "inspect " .. path)
 					helpers.assert_contains(W.stderr[1], case[3])
 				end
 			end)
@@ -185,11 +199,11 @@ helpers.describe("linux-logger-sink-purge-refusals", function()
 		for _, case in ipairs({ { "remove_refused", "remove refused" }, { "remove_raises", "remove raised" } }) do
 			sweep(function(W)
 				W[case[1]] = true
-				W.entries = { file("Ergoptia_2000-01-01.log"), file("Ergoptia_2000-01-02.log") }
+				W.entries = { file(daily("2000-01-01")), file(daily("2000-01-02")) }
 			end, function(_, W)
 				helpers.assert_eq(#W.removed, 2)
 				helpers.assert_eq(#W.stderr, 2)
-				helpers.assert_contains(W.stderr[1], "Ergoptia_2000-01-01.log")
+				helpers.assert_contains(W.stderr[1], daily("2000-01-01"))
 				helpers.assert_contains(W.stderr[1], case[2])
 			end)
 		end

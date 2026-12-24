@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Doubles = require("tests.support.core.module_doubles")
 
 local MODULE = "core.logger.engine.bootstrap_log"
 
@@ -39,15 +40,10 @@ local function with_bootstrap(setup, body)
 			}
 		end },
 	}
-	local saved, previous = {}, package.loaded[MODULE]
-	for name, double in pairs(doubles) do saved[name] = package.loaded[name]; package.loaded[name] = double end
-	package.loaded[MODULE] = nil
 	local execute = os.execute
 	os.execute = function(command) state.commands[#state.commands + 1] = command; return 0 end
-	local ok, err = xpcall(function() body(require(MODULE), state) end, debug.traceback)
+	local ok, err = pcall(Doubles.run, MODULE, doubles, function(Bootstrap) body(Bootstrap, state) end)
 	os.execute = execute
-	package.loaded[MODULE] = previous
-	for name in pairs(doubles) do package.loaded[name] = saved[name] end
 	if not ok then error(err, 0) end
 end
 
