@@ -25,7 +25,7 @@
 		</p>
 	</header>
 
-	{#if data.board}<LiveBoard svg={data.board} />{/if}
+	{#if data.board}<LiveBoard {...data.board} />{/if}
 
 	{#each data.sections as { heading, html } (heading)}
 		<section>

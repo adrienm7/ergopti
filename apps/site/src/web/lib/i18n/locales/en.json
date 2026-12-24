@@ -761,7 +761,10 @@
 				"title": "Then the ones that matter to you.",
 				"lead": "We chose the weights of the score, so read the measures too. Bold marks the best value of a column."
 			},
-			"facts_lead": "From their own pages, with the day we read them."
+			"facts_lead": "From their own pages, with the day we read them.",
+			"names": {
+				"qwerty_fr_us_dead": "QWERTY French (US with dead keys)"
+			}
 		},
 		"analyzers": {
 			"title": "Keyboard layout analyzers compared, with what each lacks",
@@ -1060,7 +1063,18 @@
 			"lead": "Choose a keyboard and a layer. A press on Shift, on Option or on a dead key shows what it gives.",
 			"layout": "{@layout}",
 			"drawing": "The {@layout} layout drawn on a compact Mac keyboard",
-			"other": "This is a library for web pages. It is not Keyviz, the desktop app that shows the keys you press."
+			"other": "This is a library for web pages. It is not Keyviz, the desktop app that shows the keys you press.",
+			"boards": {
+				"iso_laptop": "ISO (laptop)",
+				"ansi_laptop": "ANSI (laptop)",
+				"apple_iso_keypad": "Apple ISO (with keypad)",
+				"apple_ansi_keypad": "Apple ANSI (with keypad)",
+				"ortho_4x12": "Ortholinear 4×12 (Planck)",
+				"ortho_5x12": "Ortholinear 5×12 (Preonic)",
+				"split_3x6_3": "Split 3×6+3 (Corne)",
+				"split_4x6_5": "Split 4×6+5 (Lily58, Sofle)",
+				"ergo": "Ergo (ortholinear, Ergo-L)"
+			}
 		},
 		"code_title": "Draw any layout as an accessible SVG",
 		"start": {

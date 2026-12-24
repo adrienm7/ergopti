@@ -761,7 +761,10 @@
 				"title": "Puis celles qui comptent pour chacun.",
 				"lead": "Nous avons choisi les poids de la note : les mesures méritent donc d’être lues aussi. Le gras marque la meilleure valeur d’une colonne."
 			},
-			"facts_lead": "D’après leurs propres pages, avec le jour où nous les avons lues."
+			"facts_lead": "D’après leurs propres pages, avec le jour où nous les avons lues.",
+			"names": {
+				"qwerty_fr_us_dead": "QWERTY français (US avec touches mortes)"
+			}
 		},
 		"analyzers": {
 			"title": "Analyseurs de disposition de clavier : le comparatif",
@@ -1060,7 +1063,18 @@
 			"lead": "Le clavier et la couche se choisissent. Un appui sur Maj, sur Option ou sur une touche morte montre ce qu’elle donne.",
 			"layout": "{@layout}",
 			"drawing": "La disposition {@layout} dessinée sur un clavier de Mac compact",
-			"other": "C’est une bibliothèque pour les pages web, pas Keyviz, l’application de bureau qui montre les touches pressées."
+			"other": "C’est une bibliothèque pour les pages web, pas Keyviz, l’application de bureau qui montre les touches pressées.",
+			"boards": {
+				"iso_laptop": "ISO (portable)",
+				"ansi_laptop": "ANSI (portable)",
+				"apple_iso_keypad": "Apple ISO (avec pavé numérique)",
+				"apple_ansi_keypad": "Apple ANSI (avec pavé numérique)",
+				"ortho_4x12": "Ortholinéaire 4×12 (Planck)",
+				"ortho_5x12": "Ortholinéaire 5×12 (Preonic)",
+				"split_3x6_3": "Scindé 3×6+3 (Corne)",
+				"split_4x6_5": "Scindé 4×6+5 (Lily58, Sofle)",
+				"ergo": "Ergo (ortholinéaire, Ergo-L)"
+			}
 		},
 		"code_title": "Dessiner n’importe quelle disposition en SVG accessible",
 		"start": {
