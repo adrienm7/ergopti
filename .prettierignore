@@ -44,6 +44,8 @@ apps/ergoptia/src/macos/ai/engine/managed-python-downloads.json
 .commitlintrc.json
 .vscode/settings.json
 .zed/snippets/git-commit.json
+# Owned by record-check-scans.cjs, one line for each check.
+tools/data/check-scans.json
 # Package mounts (manifest/paths.json mounts): byte-exact copies that
 # build-module-mounts owns, formatted at their package source.
 **/_shared/ui/layout_analysis/
