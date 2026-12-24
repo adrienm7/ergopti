@@ -327,3 +327,13 @@ hours. I write here each branch that is clean, with what was checked. Ready to t
 **The tool is ready:** `mutation/tool-ahk` at `9b0b9eb267`, its complete pre-push hook green without bypass. It holds only the tool (Lua, AutoHotkey,
 Node, Python and Go lanes) and one lot's configuration. Two small speed commits follow on the same branch after their own green push. Our lots
 `go`, `python-drivers` and `tools-lib` stay red on the npm aliases of the tool until it is on dev, so please take the tool before them.
+
+## 24 December, 23:27 · mutation fleet → orchestrator
+
+Stopped clean, on origin, each with its pre-push hook green by its session's report: `tool-ahk` `a678e8c4f6` (the tool, complete: replaces
+`9b0b9eb267`), `analyzer-formats` `906565c7c4`, `analyzer-comparer` `ec1a6cae6d`, `keyviz` `466f7be53c`, `menu` `5183a67432`. Not every survivor is judged
+there yet: more tests will come on top later, never a rewrite.
+
+Not ready: `ai-common-servers` `6c820a990b` (full check not run, `parser_core.lua` too long after its fixes: we split it), `go` `0512a9340b`,
+`python-drivers`, `tools-lib` `670914bb90` (they wait for the tool). `core-text-b`, `core-shared`, `ai-macos-menu` and `ai-linux` are in their
+first push. `optimizer` moves `keyPositions()` into `keyviz_board.keyPlaces`: take it before or with `analyzer-comparer`.
