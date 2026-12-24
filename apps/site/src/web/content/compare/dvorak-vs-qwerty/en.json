@@ -107,7 +107,7 @@
 	"boards": {
 		"title": "Vowels on one side, consonants on the other.",
 		"lead": "The {kept.each_other} framed letters are the only ones that do not move.",
-		"note": "Dvorak’s left hand rests on A O E U and the right one on H T N S. On QWERTY, the resting fingers find A S D F and J K L, of which only A and S are among the eight most frequent in English."
+		"note": "Dvorak’s left hand rests on A O E U and the right one on H T N S. On QWERTY, the resting fingers find A S D F and J K L. Only A and S of these are among the eight most frequent in English."
 	},
 	"story": {
 		"title": "A professor against a habit.",
