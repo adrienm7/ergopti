@@ -44,13 +44,6 @@ _LRL_Patch(World, Fn, Handler) {
 	Fn.DefineProp("Call", {Call: Handler})
 }
 
-; Calls the function a handler replaced, then puts the handler back.
-_LRL_CallOriginal(Fn, Handler, Args*) {
-	Fn.DeleteProp("Call")
-	try return Fn.Call(Args*)
-	finally Fn.DefineProp("Call", {Call: Handler})
-}
-
 _LRL_RecordTimer(World, Self, Fn, Period) {
 	World["timers"].Push(Map("callback", Fn, "period", Period, "critical", A_IsCritical))
 	if World["timer_error"] is Error
