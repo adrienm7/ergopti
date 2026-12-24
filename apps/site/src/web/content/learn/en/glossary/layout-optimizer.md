@@ -52,3 +52,6 @@ Ergopti's optimizer, in [Ergopti Lab](page:lab-optimise), scores every trial
 with the analyzer and swaps keys with their Shift level as one unit. Its
 default search is late-acceptance hill climbing; simulated annealing, hill
 climbing, a genetic algorithm and tabu search are options.
+
+[What is keyboard layout optimization?](article:what-is-keyboard-layout-optimization)
+explains the whole method, from the text to the search.

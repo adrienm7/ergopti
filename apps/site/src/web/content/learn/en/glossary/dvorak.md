@@ -45,3 +45,6 @@ variants for one-handed typing. Its trade-offs are real: common shortcuts like
 dislike how it loads the weaker fingers of the right hand. Later
 layouts such as [Colemak](term:colemak) and [Workman](term:workman) were
 partly designed as answers to those points.
+
+As for its speed, [the studies on Dvorak](post:dvorak-claims-and-the-fable-of-the-keys)
+reach very different conclusions.

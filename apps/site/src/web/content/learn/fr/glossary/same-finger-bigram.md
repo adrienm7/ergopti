@@ -2,7 +2,7 @@
 type: term
 slug: same-finger-bigram
 locale: fr
-translates: '843fff244b48'
+translates: 'd517c014815a'
 title: Bigramme de même doigt
 term: Bigramme de même doigt
 aliases: [bigrammes de même doigt, same-finger bigram, SFB, SFU]
@@ -34,5 +34,9 @@ différentes tapées par un même doigt, et se mesure en part des
 comptent aussi. Son coût dépend du nombre de rangées franchies, et son
 [trajet](term:same-finger-travel) est compté à part. Ergoptia propose aussi des
 [hotstrings](term:hotstring) destinés à en éviter certains.
+
+L’article [sur les SFB et la façon d’en avoir
+peu](article:how-to-avoid-same-finger-bigrams) montre les plus fréquents, et ce que
+change l’échange de deux lettres.
 
 ::demo{name="sfb-highlighter"}

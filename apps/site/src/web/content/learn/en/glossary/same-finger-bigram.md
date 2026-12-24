@@ -47,4 +47,7 @@ count too. Its cost is graded by the rows the finger crosses, and its
 [travel](term:same-finger-travel) is priced apart. Ergoptia also offers
 [hotstrings](term:hotstring) meant to avoid some of them.
 
+[How to avoid same-finger bigrams](article:how-to-avoid-same-finger-bigrams) shows the
+most frequent ones and what moving two letters changes.
+
 ::demo{name="sfb-highlighter"}

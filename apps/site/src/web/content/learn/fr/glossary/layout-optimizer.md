@@ -2,7 +2,7 @@
 type: term
 slug: layout-optimizer
 locale: fr
-translates: 'ad21a340b416'
+translates: 'a1b619024de9'
 title: Optimiseur de dispositions
 term: Optimiseur de dispositions
 aliases: [optimiseur, générateur de dispositions, layout optimiser, layout optimizer]
@@ -37,3 +37,7 @@ défaut, il recherche par escalade à acceptation tardive
 (<span lang="en">late-acceptance hill climbing</span>) ; le recuit simulé,
 l’escalade simple, un algorithme génétique et la recherche tabou sont aussi
 proposés.
+
+L’article [sur l’optimisation d’une
+disposition](article:what-is-keyboard-layout-optimization) explique toute la méthode, du
+texte de départ jusqu’à la recherche.

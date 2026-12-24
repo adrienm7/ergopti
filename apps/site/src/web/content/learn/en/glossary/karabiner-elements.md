@@ -42,3 +42,6 @@ people use other programs such as [Hammerspoon](term:hammerspoon).
 Other tools rely on part of it: the [kanata](term:kanata) README asks macOS
 users to install the Karabiner driver first. Windows users looking for
 something similar often use [AutoHotkey](term:autohotkey).
+
+Ergoptia can read a Karabiner-Elements configuration: [How to move key
+remaps](article:how-to-import-key-remaps) says what it can reproduce.

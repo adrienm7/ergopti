@@ -2,7 +2,7 @@
 type: term
 slug: colemak-dh
 locale: fr
-translates: '69b2e7710d0c'
+translates: 'c0bd5da544f2'
 title: Colemak-DH
 term: Colemak-DH
 aliases: [Colemak DH, Colemak Mod-DH, Mod-DH, Colemak-DHm]
@@ -26,3 +26,7 @@ les claviers [ISO](term:iso-keyboard), [ANSI](term:ansi-keyboard) et matriciels,
 comme les [claviers orthogonaux](term:ortholinear-keyboard) ; la version
 matricielle s’appelait autrefois Colemak-DHm. Le site officiel de Colemak
 présente Mod-DH comme une variante non officielle.
+
+Le billet [Pourquoi Colemak-DH a déplacé le D et le
+H](post:why-colemak-dh-moved-d-and-h) raconte à quelle critique elle répond, et sur quel
+modèle d’effort elle s’appuie.

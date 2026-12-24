@@ -44,3 +44,6 @@ Layout analyzers measure this as [home-row usage](term:home-row-usage).
 The home row is also prime real estate for other tricks, such as
 [home-row mods](term:home-row-mods), which turn these keys into modifiers when
 held.
+
+The place where the fingers wait between two keystrokes, thumbs included, is the [home
+position](term:home-position).

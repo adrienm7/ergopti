@@ -2,7 +2,7 @@
 type: term
 slug: kanata
 locale: fr
-translates: 'c82ff5c432aa'
+translates: '6efbdf2f6765'
 title: Kanata
 term: Kanata
 aliases: [outil de remappage kanata, kanata keyboard remapper]
@@ -36,3 +36,6 @@ kanata et une disposition installée dans le système. Parmi les autres logiciel
 figurent [AutoHotkey](term:autohotkey) sur Windows et
 [Karabiner-Elements](term:karabiner-elements) sur macOS. L’application
 [Ergoptia](page:ergoptia) fait un travail semblable avec ses propres pilotes.
+
+Elle sait aussi lire une configuration de kanata, comme l’explique l’article [sur la
+reprise des remappages](article:how-to-import-key-remaps).

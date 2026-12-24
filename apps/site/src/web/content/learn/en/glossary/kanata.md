@@ -39,3 +39,6 @@ the system. Other software options include
 [AutoHotkey](term:autohotkey) on Windows and
 [Karabiner-Elements](term:karabiner-elements) on macOS. The Ergoptia app does
 similar work with its own drivers; see [Ergoptia](page:ergoptia).
+
+It can also read a kanata configuration, as [How to move key
+remaps](article:how-to-import-key-remaps) explains.

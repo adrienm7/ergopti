@@ -2,7 +2,7 @@
 type: term
 slug: home-row
 locale: fr
-translates: '0af213213642'
+translates: '2a0d0b940644'
 title: Rangée de repos
 term: Rangée de repos
 aliases: [rangée du milieu, rangée de base, home row, middle row]
@@ -30,3 +30,6 @@ l’[usage de la rangée de repos](term:home-row-usage).
 Un si bon emplacement se prête aussi à d’autres astuces, comme les
 [modificateurs sur la rangée de repos](term:home-row-mods), qui transforment ces
 touches en modificateurs quand on les maintient.
+
+L’endroit où les doigts attendent entre deux frappes, pouces compris, s’appelle la
+[position de repos](term:home-position).

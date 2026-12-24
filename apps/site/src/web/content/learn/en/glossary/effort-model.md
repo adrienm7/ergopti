@@ -48,4 +48,8 @@ Ergopti's analyzer follows the third design: its effort is the
 also gives each frequent word an effort, the points the score would take off a
 text made of that word only.
 
+These designs can disagree about the same layout: [SFB against
+effort](post:sfb-versus-effort) shows two that won on one kind of model and lose on the
+other.
+
 ::demo{name="layout-compare"}

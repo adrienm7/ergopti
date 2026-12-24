@@ -145,7 +145,7 @@ AZERTY's letter arrangement.
 ## Ergopti: all symbols on AltGr, close to home
 
 [Ergopti](page:ergopti) puts all its symbols on the AltGr layer, on the three
-letter rows, so brackets, quotes and maths signs sit under the fingers. To
+letter rows, so brackets, quotes and math signs sit under the fingers. To
 make room, it dropped most of the rare characters and dead keys of BÉPO and
 Optimot. Its digits stay on the base layer, without Shift. The details are in
 [a post of their own](post:ergopti-altgr-symbols-and-direct-numbers).
