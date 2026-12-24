@@ -28,7 +28,9 @@ const { selectGates, GATE_COMMANDS } = require('./verify-change.cjs');
 function state(needs) {
 	return {
 		platform: 'macos',
-		release: false,
+		// Only a release's stages hold the canvas cell; « Verdict (Apple silicon) »
+		// judges it for any other run.
+		release: true,
 		sha: 'a'.repeat(40),
 		scenarios: ['clean', 'karabiner_config', 'upgraded'],
 		evidence: [],
@@ -37,7 +39,7 @@ function state(needs) {
 		guardian: guardianRecordsForPlan(
 			'a'.repeat(40),
 			['clean', 'karabiner_config', 'upgraded'],
-			false
+			true
 		),
 		needs
 	};
@@ -118,7 +120,8 @@ assert.equal(
 );
 for (const release of [false, true])
 	for (const event_name of ['push', 'pull_request', 'workflow_dispatch']) {
-		const cells = macPlans.plan('e2e', {
+		// Its cell stands in the stage of a release, and beside it for any other run.
+		const cells = (release ? macPlans.plan : macPlans.applePlan)('e2e', {
 			source_sha: 'a'.repeat(40),
 			run_id: '1',
 			event_name,
