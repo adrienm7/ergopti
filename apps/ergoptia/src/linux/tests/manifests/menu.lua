@@ -9,4 +9,5 @@
 return {
 	"tests.unit.menu.renderer.test_renderer_malformed_entry",
 	"tests.unit.menu.renderer.test_native_caption_parent",
+	"tests.unit.platform.system.test_tray_host_untyped_owner",
 }
