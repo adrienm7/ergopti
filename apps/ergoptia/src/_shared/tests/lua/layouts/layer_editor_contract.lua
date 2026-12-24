@@ -117,10 +117,10 @@ local function register_reads(helpers, Editor)
 			helpers.assert_eq(opened, { { path = "/bad", mode = "rb", closed = 1 } })
 		end)
 		helpers.it("a shipped file must exist", function()
-			Store.with_shipped({ ["/a"] = "x" }, function()
-				helpers.assert_eq(Editor.read_shipped("/a"), "x")
-				helpers.assert_eq({ pcall(Editor.read_shipped, "/none") }, { false, "layer file: shipped file missing: /none" })
+			local _, _, answers = Store.with_shipped({ ["/a"] = "x" }, function()
+				return { { pcall(Editor.read_shipped, "/a") }, { pcall(Editor.read_shipped, "/none") } }
 			end)
+			helpers.assert_eq(answers, { { true, "x" }, { false, "layer file: shipped file missing: /none" } })
 		end)
 		helpers.it("loads the shipped registry and vocabulary with the shared decoders", function()
 			local vocabulary = '[_meta]\nlayers_schema_version = 7\nuser_file = "mine.toml"\nplatforms = ["linux"]\nmodifier_order = ["ctrl"]\n'

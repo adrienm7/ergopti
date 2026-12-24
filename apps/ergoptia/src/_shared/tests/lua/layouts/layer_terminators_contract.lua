@@ -24,8 +24,9 @@ local function recorder()
 	local logger = { lines = {} }
 	for _, level in ipairs({ "debug", "trace", "done", "info", "start", "success", "evidence", "warn", "error" }) do
 		logger[level] = function(tag, format, ...)
-			-- A format its arguments do not fit would lose the line in production.
-			assert(string.format(format, ...))
+			-- A format its arguments do not fit would lose the line in production,
+			-- and an empty one says nothing.
+			assert(string.format(format, ...) ~= "", "an empty log line")
 			logger.lines[#logger.lines + 1] = { level, tag, ... }
 		end
 	end
@@ -127,6 +128,8 @@ local function register_events(helpers)
 			{ "a no-break space alone", NBSP, false, false },
 			{ "a malformed event", "\128 ", false, false },
 			{ "a truncated event", "x\194", false, false },
+			{ "a terminator before malformed text", " \255", true, false },
+			{ "a value that is not text", { " " }, false, false },
 		}
 		for _, row in ipairs(rows) do
 			helpers.it(row[1], function() helpers.assert_eq(answers(fresh(), row[2]), { row[3], row[4] }) end)
