@@ -52,6 +52,11 @@ _APIENT_NameRules() {
 	for Index, Name in Expected
 		AssertEqual(Name, Names[Index], "name " . Index)
 	AssertEqual(0, _LLM_ApiEntryNames([]).Length)
+	; "xy" at "z" and "x" at "yz" are two names, though they read alike joined.
+	Joined := _LLM_ApiEntryNames([_APIENT_Resolved("q", "x", "yz"), _APIENT_Resolved("q", "x", "o"),
+		_APIENT_Resolved("q", "xy", "z"), _APIENT_Resolved("q", "xy", "o")])
+	AssertEqual("q/x (yz)", Joined[1])
+	AssertEqual("q/xy (z)", Joined[3])
 }
 Test("api_entries mutation: shared names read apart by host, then by order", _APIENT_NameRules)
 

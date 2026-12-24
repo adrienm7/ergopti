@@ -324,3 +324,23 @@ _PRF_Slugs() {
 		AssertEqual(Vector[2], LLM_Menu_Slugify(Vector[1]), Vector[1])
 }
 Test("profiles: a label becomes a lowercase ASCII slug", _PRF_Slugs)
+
+_PRF_SharedCaptionsBody() {
+	global _LLM_Menu
+	; The tone ladder rows have no hint, so a custom profile past the ninth key can repeat one.
+	Twin := t("llm.profile.tone_familiar.label")
+	_LLM_Menu["user_profiles"] := [_PRF_Profile("u1"), _PRF_Profile("u2"), _PRF_Profile("u3"),
+		_PRF_Profile("u4"), _PRF_Profile("u5", Twin)]
+	Count := 0, Suffixed := 0
+	for Row in _LLM_Menu_ProfileRows() {
+		if !(Row is Map)
+			continue
+		if Row.Get("label", "") == Twin
+			Count += 1
+		if Row.Get("label", "") == Twin . " #2"
+			Suffixed += 1
+	}
+	AssertEqual(1, Count)
+	AssertEqual(1, Suffixed, "built-in and custom rows share one caption register")
+}
+Test("profiles: a custom row never repeats a built-in caption", _PRF_With.Bind(_PRF_SharedCaptionsBody))

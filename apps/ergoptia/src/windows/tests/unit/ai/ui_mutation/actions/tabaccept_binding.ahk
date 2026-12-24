@@ -259,7 +259,8 @@ _TACC_UnprovenCloseFails() {
 		Message := "Navigation HotIf reset could not be proven"
 		Seam.Fail["close"] := [Error("refused close"), 2]
 		Seam.Fail["reset"] := [Error("refused reset"), 1]
-		_TACC_AssertError(Error, Message, "refused reset", () => _TACC_Prepare(Seam, _TACC_Menu("ctrl", "ctrl")))
+		_TACC_AssertError(Error, Message, "refused reset", "_LLM_Menu_NavCloseHotIf",
+			() => _TACC_Prepare(Seam, _TACC_Menu("ctrl", "ctrl")))
 		AssertEqual("slot2 " . _TACC_Steps("On", _TACC_NativeSpecs("^", "^")) . " "
 			. _TACC_Steps("Off", _TACC_NativeSpecs("!", "")) . " close close reset", _TACC_Join(Seam.Events))
 		_TACC_AssertRefusal(Seam, Message, "external")
@@ -452,6 +453,7 @@ _TACC_PublicationRefusals() {
 	Refuse("features that are no map", Good, [])
 	Refuse("a menu that is no map", Good, , [])
 	Refuse("an owner that is no map", [])
+	Refuse("no owner", 0)
 	Refuse("an owner without a slot", Map("plan", Plan))
 	Refuse("an owner without a plan", Map("slot", 1))
 	Refuse("a slot that does not exist", Map("slot", 3, "plan", Plan))

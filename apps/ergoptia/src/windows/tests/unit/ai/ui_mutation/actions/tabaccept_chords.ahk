@@ -174,9 +174,9 @@ _TACC_CycleActions() {
 	}
 	LLM_Menu_NavShiftTabCycle("LShift")
 	_TACC_AssertArgs([-1, 0], Cycles.Pop(), "LShift without a seam")
-	_TACC_AssertError(ValueError, "A prediction cycle needs an arrow key.", "Home",
+	_TACC_AssertError(ValueError, "A prediction cycle needs an arrow key.", "Home", "LLM_Menu_NavCycleChord",
 		() => LLM_Menu_NavCycleChord("Home", Repaint))
-	_TACC_AssertError(ValueError, "A Shift+Tab cycle needs the left or right Shift.", "Shift",
+	_TACC_AssertError(ValueError, "A Shift+Tab cycle needs the left or right Shift.", "Shift", "LLM_Menu_NavShiftTabCycle",
 		() => LLM_Menu_NavShiftTabCycle("Shift", Repaint))
 	AssertEqual(0, Cycles.Length, "a refused key cycles nothing")
 }
@@ -399,6 +399,7 @@ _TACC_VariantIsActive() {
 	}
 	Source.Value := { Slots: [] }
 	AssertEqual(true, Active("^Up"))
+	AssertEqual(true, Active("^Down"), "an arrow without a jump needs no slot")
 	AssertEqual(false, Active("^1"), "no slot to jump to")
 	Source.Throws := true
 	AssertEqual(false, Active("^Up"), "an unreadable prediction owns nothing")

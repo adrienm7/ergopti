@@ -9,12 +9,11 @@
 
 #Requires AutoHotkey v2.0
 
-#Include browser_support.ahk
-#Include browser_page_payload.ahk
-#Include browser_page_actions.ahk
-#Include browser_page_session.ahk
-#Include browser_page_window.ahk
-#Include panel_fixture.ahk
-#Include panel_construction.ahk
-#Include panel_rows.ahk
-#Include panel_actions.ahk
+#Include browser/browser_support.ahk
+#Include browser/browser_page_payload.ahk
+#Include browser/browser_page_actions.ahk
+#Include browser/browser_page_session.ahk
+#Include browser/browser_page_window.ahk
+#Include browser/panel_fixture.ahk
+#Include browser/panel_construction.ahk
+#Include browser/panel_rows.ahk

@@ -9,3 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include transactions/transactions_support.ahk
+#Include transactions/transactions_helpers.ahk
+#Include transactions/transactions_commit.ahk
+#Include transactions/transactions_api.ahk
+#Include transactions/transactions_retained.ahk

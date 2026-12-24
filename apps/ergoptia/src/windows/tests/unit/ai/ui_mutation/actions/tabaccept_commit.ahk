@@ -86,8 +86,9 @@ _TACC_AssertArgs(Expected, Actual, Label) {
 		AssertEqual(Value, Actual[Index], Label . ": argument " . Index)
 }
 
-; The error Body throws, which must be a Class with exactly Message and Extra.
-_TACC_AssertError(Class, Message, Extra, Body) {
+; The error Body throws: a Class with exactly Message and Extra, which names Origin
+; as the function that refused.
+_TACC_AssertError(Class, Message, Extra, Origin, Body) {
 	Caught := 0
 	try Body()
 	catch as Err
@@ -96,6 +97,7 @@ _TACC_AssertError(Class, Message, Extra, Body) {
 	AssertEqual(Class.Prototype.__Class, Type(Caught), "the error class (" . Caught.Message . ")")
 	AssertEqual(Message, Caught.Message, "the error message")
 	AssertEqual(Extra, Caught.Extra, "the error detail")
+	AssertEqual(Origin, Caught.What, "the function the error names")
 	return Caught
 }
 
