@@ -44,9 +44,9 @@ const isTest = (file) => TEST_NAME.test(path.posix.basename(file));
 const limitOf = (ms) => Math.max(MIN_LIMIT_S, (ms * LIMIT_FACTOR) / 1000);
 
 /** The digest of every source by path, tests left out. */
-function sourceDigests(files) {
+function sourceDigests(files, tree) {
 	const chosen = files.filter((file) => SOURCE_NAME.test(file) && !isTest(file));
-	return new Map(chosen.map((file) => [file, sha256(fs.readFileSync(path.join(REPO_ROOT, file)))]));
+	return new Map(chosen.map((file) => [file, sha256(fs.readFileSync(path.join(tree, file)))]));
 }
 
 /**
@@ -97,13 +97,13 @@ class Server {
 
 /** The Python tests of a module, in the sandboxes. */
 class PythonLane {
-	constructor({ files, roots, cache }) {
-		Object.assign(this, { roots, cache });
+	constructor({ files, roots, cache, tree }) {
+		Object.assign(this, { roots, cache, tree });
 		this.python = pythonExecutable();
 		const able = spawnSync(this.python, ['-c', REQUIREMENT], { encoding: 'utf8' });
 		if (able.status !== 0) throw new Error('the python lane needs CPython 3.12+ on a POSIX host');
 		this.base = path.dirname(roots[0]);
-		this.digests = sourceDigests(files);
+		this.digests = sourceDigests(files, tree);
 		this.sources = sha256(JSON.stringify([...this.digests]));
 		this.contents = new Map();
 		this.coverage = new Map();
@@ -115,7 +115,7 @@ class PythonLane {
 	hashOf(file) {
 		const known = this.contents.get(file);
 		if (known) return known;
-		const hash = sha256(fs.readFileSync(path.join(REPO_ROOT, file))).slice(0, 16);
+		const hash = sha256(fs.readFileSync(path.join(this.tree, file))).slice(0, 16);
 		this.contents.set(file, hash);
 		return hash;
 	}
@@ -251,11 +251,11 @@ class PythonLane {
 
 /**
  * Prepares the lane: measures what each test executes.
- * @param {{tests: (file: string) => boolean, files: string[], roots: string[], cache: object, each: Function}} options
+ * @param {{tests: (file: string) => boolean, files: string[], roots: string[], cache: object, each: Function, tree?: string}} options `tree` is the checkout the sandboxes copy.
  * @returns {Promise<PythonLane>}
  */
 async function openPythonLane(options) {
-	const lane = new PythonLane(options);
+	const lane = new PythonLane({ tree: REPO_ROOT, ...options });
 	const chosen = options.files.filter((file) => isTest(file) && options.tests(file));
 	if (chosen.length === 0) throw new Error('the python lane selects no test file');
 	try {
