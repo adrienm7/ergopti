@@ -48,7 +48,7 @@ end
 --- Ordinary model tables cannot create array receipts by resembling empty arrays.
 function M.decode_source(content)
 	local document, shapes = Codec.decode_with_shapes(content)
-	if not document then return nil, nil end
+	-- A refused source is nil here, which retains nothing and is returned as nil.
 	local function retain(value, path)
 		if type(value) ~= "table" then return end
 		provenance[value] = { source = content, path = path, array = shapes.arrays[value] == true,
@@ -175,7 +175,8 @@ local function apply_inside(root, rest, operation)
 		ancestry[#ancestry + 1] = { parent = target, key = rest[index] }
 		target = child
 	end
-	if operation.delete then target[rest[#rest]] = nil else target[rest[#rest]] = clone(operation.value) end
+	-- A deletion carries no value, so it clears the leaf.
+	target[rest[#rest]] = clone(operation.value)
 	for index = #ancestry, 1, -1 do
 		local node = ancestry[index]
 		if next(node.parent[node.key]) ~= nil then break end
@@ -211,25 +212,22 @@ function M.prepare(content, operations)
 	end
 
 	-- A new inline container is chosen once per absent ancestor, so a bare
-	-- sibling cannot create a table header that duplicates it.
+	-- sibling cannot create a table header that duplicates it. An ancestor below
+	-- an inline table may be listed too: planning meets the inline table first.
 	local created = {}
 	for _, operation in ipairs(operations) do
 		local path = operation.path
 		if not operation.delete and not is_bare(path[#path]) then
-			local anchor, folded = nil, false
-			for depth = 1, #path - 1 do
-				if inline[identity(path, depth)] then folded = true; break end
-			end
 			for depth = 2, #path - 1 do
-				if folded then break end
-				if lookup(decoded, path, depth) == nil then anchor = depth; break end
+				if lookup(decoded, path, depth) == nil then created[identity(path, depth)] = true; break end
 			end
-			if anchor then created[identity(path, anchor)] = anchor end
 		end
 	end
 
 	local candidates, order, rows = {}, {}, {}
-	-- Every path, parents included, an earlier set of this batch gave a value.
+	-- Every path, parents included, an earlier operation of this batch planned. A
+	-- removal lists nothing new: it is planned only where the source or an
+	-- earlier set holds the leaf, and so every parent of it.
 	local written = {}
 	local function fold(anchor_path, operation)
 		local key = identity(anchor_path)
@@ -252,10 +250,9 @@ function M.prepare(content, operations)
 		-- One an earlier operation of this batch wrote is held by then: skipping
 		-- its removal would write a value the caller took back.
 		if operation.delete and lookup(decoded, path) == nil and not written[identity(path)] then return end
-		if not operation.delete then
-			for depth = 1, #path do written[identity(path, depth)] = true end
-		end
-		for depth = 1, #path - 1 do
+		-- Containers and leaves sit below a table: no path of one segment counts.
+		for depth = 2, #path do written[identity(path, depth)] = true end
+		for depth = 2, #path - 1 do
 			if inline[identity(path, depth)] or created[identity(path, depth)] then anchor = depth; break end
 		end
 		if anchor then
