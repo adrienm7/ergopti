@@ -642,6 +642,7 @@
 			"layouts": "Layouts",
 			"analyzers": "Analyzers",
 			"optimizers": "Optimizers",
+			"expanders": "Text expansion",
 			"apps": "Apps",
 			"trainers": "Typing trainers"
 		},
@@ -651,6 +652,7 @@
 			"lead": "The programs around the keyboard, each with what it does well and what it lacks.",
 			"analyzers": "They measure a layout on a text.",
 			"optimizers": "They search for a better layout.",
+			"expanders": "They replace an abbreviation with a whole text.",
 			"apps": "They expand text, remap keys or automate.",
 			"trainers": "They teach a layout and train the fingers."
 		},
@@ -700,6 +702,14 @@
 			"heading": "Tools that search for a layout.",
 			"lead": "An optimizer moves keys, measures, and keeps what scores best. It finds what its measures reward, no more.",
 			"next": "Tools that measure a layout"
+		},
+		"expanders": {
+			"title": "Text expanders compared: strengths, limits, prices",
+			"description": "Text expansion programs for Windows, macOS and Linux: what each does well, what it lacks, its price, and which one suits which use.",
+			"heading": "Programs that write the rest.",
+			"lead": "A text expander replaces a short abbreviation with the whole text.",
+			"ours": "All the abbreviations of {@app}",
+			"next": "All the keyboard apps"
 		},
 		"family": {
 			"choose": {
@@ -785,7 +795,13 @@
 			"single_score": "One score",
 			"share_link": "Link to share",
 			"desktop_app": "Desktop window",
-			"pinned_keys": "Pin keys"
+			"pinned_keys": "Pin keys",
+			"palette": "Search window",
+			"dynamic_variables": "Dates",
+			"fill_in_forms": "Forms",
+			"scripts": "Scripts",
+			"case_propagation": "Follows capitals",
+			"sync": "Sync"
 		},
 		"os": {
 			"windows": "Windows",

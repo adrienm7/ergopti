@@ -58,6 +58,7 @@ const TRANSLATED_ROUTES = Object.freeze([
 	'/compare/optimot-vs-ergopti',
 	'/compare/analyzers',
 	'/compare/optimizers',
+	'/compare/text-expanders',
 	'/learn',
 	'/learn/blog',
 	'/learn/glossary',

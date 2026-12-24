@@ -642,6 +642,7 @@
 			"layouts": "Dispositions",
 			"analyzers": "Analyseurs",
 			"optimizers": "Optimiseurs",
+			"expanders": "Abréviations",
 			"apps": "Applications",
 			"trainers": "Entraînement"
 		},
@@ -651,6 +652,7 @@
 			"lead": "Les programmes autour du clavier, avec ce que chacun fait bien et ce qui lui manque.",
 			"analyzers": "Ils mesurent une disposition sur un texte.",
 			"optimizers": "Ils cherchent une meilleure disposition.",
+			"expanders": "Ils remplacent une abréviation par un texte entier.",
 			"apps": "Elles remplacent du texte, changent des touches ou automatisent.",
 			"trainers": "Ils apprennent une disposition et entraînent les doigts."
 		},
@@ -700,6 +702,14 @@
 			"heading": "Les outils qui cherchent une disposition.",
 			"lead": "Un optimiseur déplace des touches, mesure, et garde ce qui obtient la meilleure note. Il trouve ce que ses mesures récompensent, rien de plus.",
 			"next": "Les outils qui mesurent une disposition"
+		},
+		"expanders": {
+			"title": "Logiciels d’abréviations : le comparatif",
+			"description": "Les logiciels d’abréviations pour Windows, macOS et Linux : ce que chacun fait bien, ce qui lui manque, son prix et lequel choisir selon l’usage.",
+			"heading": "Les logiciels qui écrivent la suite.",
+			"lead": "Un logiciel d’abréviations remplace quelques lettres par le texte entier.",
+			"ours": "Toutes les abréviations de {@app}",
+			"next": "Toutes les applications pour le clavier"
 		},
 		"family": {
 			"choose": {
@@ -785,7 +795,13 @@
 			"single_score": "Note unique",
 			"share_link": "Lien de partage",
 			"desktop_app": "Fenêtre de bureau",
-			"pinned_keys": "Touches fixées"
+			"pinned_keys": "Touches fixées",
+			"palette": "Fenêtre de recherche",
+			"dynamic_variables": "Dates",
+			"fill_in_forms": "Formulaires",
+			"scripts": "Scripts",
+			"case_propagation": "Suit les majuscules",
+			"sync": "Synchronisation"
 		},
 		"os": {
 			"windows": "Windows",

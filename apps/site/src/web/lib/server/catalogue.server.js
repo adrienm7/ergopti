@@ -96,11 +96,16 @@ export function catalogueEntries(lang, categories, shown = []) {
 	return entries.sort((a, b) => a.name.localeCompare(b.name, language));
 }
 
+const COMPUTERS = ['windows', 'macos', 'linux'];
+const IN_LAB = { product: 'lab', platforms: ['web', ...COMPUTERS] };
 /** The product of ours each family of tools compares with, by its module, and where it runs. */
-const OURS = { analyzer: 'lab', optimizer: 'lab' };
+const OURS = {
+	analyzer: IN_LAB,
+	optimizer: IN_LAB,
+	hotstrings: { product: 'app', platforms: COMPUTERS }
+};
 /** Every tool of ours is free and its source is public. */
 const OUR_TERMS = { licence: 'open-source', price: 'free' };
-const OUR_PLATFORMS = ['web', 'windows', 'macos', 'linux'];
 
 /** The features a table shows, each « yes », « partial », « no » or null. */
 function supportOf(features, shown) {
@@ -119,15 +124,16 @@ const judgementOf = ({ description, strengths, weaknesses, best_for: best }, say
 /** Our own tool of a family, by the rules of the others. */
 function ourTool(module, shown, { t, say }) {
 	const ours = content.comparison_ours.find((entry) => entry.module === module);
+	const { product, platforms } = OURS[module];
 	return {
 		...judgementOf(ours, say),
 		id: 'ours',
-		name: products.products[OURS[module]].current.display,
+		name: products.products[product].current.display,
 		ours: true,
-		route: ROUTES[OURS[module]],
+		route: ROUTES[product],
 		licence: OUR_TERMS.licence,
 		price: say(OUR_TERMS.price),
-		systems: OUR_PLATFORMS.map((platform) => t(`compare.os.${platform}`)),
+		systems: platforms.map((platform) => t(`compare.os.${platform}`)),
 		features: supportOf(ours.features, shown)
 	};
 }

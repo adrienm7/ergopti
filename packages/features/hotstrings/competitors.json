@@ -18,8 +18,64 @@
 			"support": "yes",
 			"fact": "A dictionary layer autocorrects and completes words as you type.",
 			"source": "{dictionary.package}/module.json"
+		},
+		{
+			"key": "palette",
+			"support": "yes",
+			"fact": "Has a window that searches the texts.",
+			"source": "{hotstrings}/README.md"
+		},
+		{
+			"key": "fill-in-forms",
+			"support": "no",
+			"fact": "No form asks for a value during the expansion.",
+			"source": "{hotstrings}/docs/hotstring-templates.md"
+		},
+		{
+			"key": "dynamic-variables",
+			"support": "yes",
+			"fact": "A text can hold the current date.",
+			"source": "{hotstrings}/docs/hotstring-templates.md"
+		},
+		{
+			"key": "scripts",
+			"support": "yes",
+			"fact": "A text can run a script.",
+			"source": "{hotstrings}/docs/programmable-hotstrings.md"
+		},
+		{
+			"key": "case-propagation",
+			"support": "yes",
+			"fact": "The text follows the capitals that were typed.",
+			"source": "{hotstrings}/README.md"
+		},
+		{
+			"key": "per-application-rules",
+			"support": "yes",
+			"fact": "Can be limited to chosen applications, or kept out of them.",
+			"source": "{i18n}/locales/en.json"
+		},
+		{
+			"key": "sync",
+			"support": "no",
+			"fact": "Has no sync of its own.",
+			"source": "{hotstrings}/README.md"
 		}
 	],
+	"ours": {
+		"description": "Text expansion inside {@app}, our own app.",
+		"strengths": [
+			"Ready-made corrections and abbreviations in French and English, each family with its own switch.",
+			"The same files on Windows, macOS and Linux, free and open source.",
+			"Backspace right after an expansion gives back what was typed."
+		],
+		"weaknesses": [
+			"No form can ask for a value while the text expands.",
+			"No sync service and no shared library for teams: the files have to be copied.",
+			"No version for phones."
+		],
+		"best_for": "French and English typing on several systems, corrections included."
+	},
 	"competitors": [
 		{
 			"id": "circut",
@@ -55,7 +111,16 @@
 				"licence": "proprietary",
 				"price": "one-time €39 lifetime licence; 14-day free trial without account",
 				"source": "https://circut.app/fr/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"description": "A text expander for Mac, out of its private beta with version 1.0.",
+				"strengths": [
+					"Tells when a text was typed in full although it has an abbreviation.",
+					"Imports from many other tools, and from CSV files.",
+					"Sets French quotation marks and no-break spaces during typing."
+				],
+				"weaknesses": ["Mac only.", "Not free after the 14-day trial."],
+				"best_for": "Writing in French on a Mac.",
+				"category": "text-expander"
 			},
 			"features": [
 				{
@@ -117,6 +182,12 @@
 					"support": "no",
 					"fact": "Paid once (€39) after a 14-day trial.",
 					"source": "https://circut.app/fr/"
+				},
+				{
+					"key": "sync",
+					"support": "yes",
+					"fact": "The texts are kept in sync between computers.",
+					"source": "https://circut.app/fr/details/#data"
 				}
 			],
 			"better": [
@@ -200,11 +271,17 @@
 				"category": "text-expander",
 				"released": "2026-09-02",
 				"strengths": [
-					"Free, open-source text expander that runs on Windows, macOS and Linux.",
-					"Plain YAML matches are easy to version-control and share via the Espanso Hub.",
-					"Forms, scripts and app-specific configurations go beyond simple replacements."
+					"Free and open source, on Windows, macOS and Linux.",
+					"Forms, scripts and regular expressions.",
+					"Packages of abbreviations shared by its users on Espanso Hub."
 				],
-				"notes": ["Cross-platform, written in Rust."]
+				"notes": ["Cross-platform, written in Rust."],
+				"description": "A free text expander set up with text files.",
+				"weaknesses": [
+					"Set up in YAML files: we found no settings window.",
+					"On Linux under Wayland, its rules per application do not work."
+				],
+				"best_for": "People at ease with text files, on several systems."
 			},
 			"features": [
 				{
@@ -314,6 +391,18 @@
 					"support": "yes",
 					"fact": "Config format: YAML",
 					"source": "https://github.com/espanso/espanso"
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "yes",
+					"fact": "A text can ask for values in a form.",
+					"source": "https://espanso.org/"
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "yes",
+					"fact": "A text can hold the current date.",
+					"source": "https://espanso.org/"
 				}
 			],
 			"better": [
@@ -376,13 +465,20 @@
 				],
 				"category": "text-expander",
 				"strengths": [
-					"Polished, team-oriented snippet sharing across Mac, Windows, Chrome and iOS.",
-					"Built-in AI help for writing and finding snippets."
+					"A library shared by a team, with the Business plan.",
+					"Runs on Mac, Windows, iPhone and Android.",
+					"Forms, scripts, and AI to write the texts."
 				],
 				"notes": [
 					"Free plan with no time limit; new accounts get a 30-day preview of advanced features.",
 					"A 2026 community report describes part of the trigger left behind on macOS 26.4."
-				]
+				],
+				"description": "A paid service for people and teams, on computers, phones and the web.",
+				"weaknesses": [
+					"A subscription: the free plan stops at 5 active texts.",
+					"No Linux version."
+				],
+				"best_for": "Teams that send the same answers."
 			},
 			"features": [
 				{
@@ -474,6 +570,30 @@
 					"support": "yes",
 					"fact": "TextExpander AI creates and edits snippets through conversation and suggests snippets.",
 					"source": "https://textexpander.com/"
+				},
+				{
+					"key": "palette",
+					"support": "yes",
+					"fact": "Has a window that searches the texts.",
+					"source": "https://textexpander.com/learn/using/preferences/expansion-settings"
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "yes",
+					"fact": "A text can hold the current date.",
+					"source": "https://textexpander.com/learn/using/snippets/more-advanced-functions"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "Can be limited to chosen applications, or kept out of them.",
+					"source": "https://textexpander.com/learn/using/preferences/expansion-settings"
+				},
+				{
+					"key": "sync",
+					"support": "yes",
+					"fact": "The texts are kept in sync between computers.",
+					"source": "https://textexpander.com/"
 				}
 			],
 			"better": [
@@ -525,8 +645,15 @@
 				],
 				"category": "text-expander",
 				"released": "2024-07-09",
-				"strengths": ["Very low-cost text expander covering both Windows and macOS."],
-				"notes": ["Syncs snippets between Windows and macOS."]
+				"strengths": [
+					"Paid by the year or once for good.",
+					"Inserts images, formatted text and attachments.",
+					"Syncs through ordinary online storage, such as Dropbox or iCloud Drive."
+				],
+				"notes": ["Syncs snippets between Windows and macOS."],
+				"description": "A low-cost text expander for Mac and Windows.",
+				"weaknesses": ["Not free after the 21-day trial.", "No Linux version."],
+				"best_for": "One person who works on both Mac and Windows."
 			},
 			"features": [
 				{
@@ -600,6 +727,30 @@
 					"support": "yes",
 					"fact": "Config format: GUI",
 					"source": "https://www.trankynam.com/atext/"
+				},
+				{
+					"key": "palette",
+					"support": "yes",
+					"fact": "Has a window that searches the texts.",
+					"source": "https://trankynam.com/atext/doc/"
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "yes",
+					"fact": "A text can ask for values in a form.",
+					"source": "https://www.trankynam.com/atext/"
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "yes",
+					"fact": "A text can hold the current date.",
+					"source": "https://www.trankynam.com/atext/"
+				},
+				{
+					"key": "scripts",
+					"support": "yes",
+					"fact": "A text can run a script.",
+					"source": "https://www.trankynam.com/atext/"
 				}
 			],
 			"better": [
@@ -652,8 +803,16 @@
 				],
 				"category": "text-expander",
 				"strengths": [
-					"System-wide expansion of text, images, dates, formulas and code on Mac, Windows and iOS."
-				]
+					"Images, dates and formulas as well as text.",
+					"Each abbreviation can wait for the end of the word or expand at once.",
+					"Regular expressions on Mac."
+				],
+				"description": "A long-standing text expander for Mac, now on Windows too.",
+				"weaknesses": [
+					"The Windows version is new: 1.0 came out on November 30, 2026.",
+					"Windows, iPhone and iPad need a yearly plan."
+				],
+				"best_for": "Mac users who want fine settings for each abbreviation."
 			},
 			"features": [
 				{
@@ -721,6 +880,30 @@
 					"support": "yes",
 					"fact": "Config format: GUI",
 					"source": "https://www.ergonis.com/products/typinator/"
+				},
+				{
+					"key": "palette",
+					"support": "yes",
+					"fact": "Has a window that searches the texts.",
+					"source": "https://www.ergonis.com/products/typinator/"
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "yes",
+					"fact": "A text can ask for values in a form.",
+					"source": "https://www.ergonis.com/products/typinator/"
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "yes",
+					"fact": "A text can hold the current date.",
+					"source": "https://www.ergonis.com/products/typinator/"
+				},
+				{
+					"key": "sync",
+					"support": "yes",
+					"fact": "The texts are kept in sync between computers.",
+					"source": "https://www.ergonis.com/products/typinator/"
 				}
 			],
 			"better": [
@@ -770,11 +953,21 @@
 				],
 				"category": "text-expander",
 				"released": "2022-12-31",
-				"strengths": ["Free, MIT-licensed, simple GUI text expander for Windows."],
+				"strengths": [
+					"Free and open source, with a portable version.",
+					"A simple window to create abbreviations.",
+					"Stores no typing, and its only connection looks for updates."
+				],
 				"notes": [
 					"README says the project is in maintenance mode: major fixes only, no new features.",
 					"It has been in maintenance mode since about June 2023, with fixes for Windows breakage only."
-				]
+				],
+				"description": "A small, free text expander for Windows.",
+				"weaknesses": [
+					"In maintenance mode: major fixes only, no new features.",
+					"Windows only, and every text goes through the clipboard."
+				],
+				"best_for": "A few personal abbreviations on Windows."
 			},
 			"features": [
 				{
@@ -874,10 +1067,18 @@
 				],
 				"category": "text-expander",
 				"strengths": [
-					"Feature-rich expander with free personal use and one-time commercial licences.",
-					"Integrates many cloud and local AI models."
+					"Free for personal use.",
+					"Forms, and a question before the text expands when wanted.",
+					"Works with online and local AI models."
 				],
-				"notes": ["Personal use is free; professional use requires a licence after 30 days."]
+				"notes": ["Personal use is free; professional use requires a licence after 30 days."],
+				"description": "A text library for people and companies, on Windows, Mac and iPhone.",
+				"weaknesses": [
+					"Professional use needs a paid license.",
+					"An abbreviation has 32 characters at most.",
+					"No Linux version."
+				],
+				"best_for": "Companies with many standard texts."
 			},
 			"features": [
 				{
@@ -957,6 +1158,18 @@
 					"support": "yes",
 					"fact": "Summarise/rewrite phrases with cloud or local language models.",
 					"source": "https://www.phraseexpress.com/"
+				},
+				{
+					"key": "palette",
+					"support": "yes",
+					"fact": "Has a window that searches the texts.",
+					"source": "https://phraseexpress.com/doc/edit/trigger"
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "yes",
+					"fact": "A text can ask for values in a form.",
+					"source": "https://www.phraseexpress.com/"
 				}
 			],
 			"better": [
@@ -984,7 +1197,15 @@
 				"licence": "proprietary",
 				"price": "free; Pro $2.99/month billed yearly; Business $6.99/user/month billed yearly",
 				"source": "https://blaze.today/plans",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"description": "A text expander for the browser, with apps for Windows and Mac.",
+				"strengths": [
+					"A text can follow rules, such as if and then, with the Pro plan.",
+					"Has a free plan."
+				],
+				"weaknesses": ["Complete forms need the Pro plan."],
+				"best_for": "Messages written in the browser.",
+				"category": "text-expander"
 			},
 			"features": [
 				{
@@ -997,6 +1218,12 @@
 					"key": "conditional-logic",
 					"support": "yes",
 					"fact": "Pro adds if/then rules inside snippets.",
+					"source": "https://blaze.today/plans"
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "partial",
+					"fact": "Complete forms are in the Pro plan.",
 					"source": "https://blaze.today/plans"
 				}
 			],
@@ -1015,7 +1242,15 @@
 				"licence": "proprietary",
 				"price": "free up to 10 snippets; Pro one-time in-app purchase (USD 19.95 on macOS)",
 				"source": "https://witt-software.com/rockettypist/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"description": "A text expander for Mac, iPhone and iPad.",
+				"strengths": [
+					"Paid once, without a subscription.",
+					"Imports from TextExpander, TypeIt4Me, Typinator and CSV files on Mac."
+				],
+				"weaknesses": ["The free version stops at 10 texts.", "Neither Windows nor Linux."],
+				"best_for": "Apple users who prefer to pay once.",
+				"category": "text-expander"
 			},
 			"features": [
 				{
@@ -1053,7 +1288,20 @@
 						"url": "https://www.alfredapp.com/powerpack/",
 						"why": "Price of the paid tier that includes auto-expansion"
 					}
-				]
+				],
+				"description": "Abbreviations inside a launcher for Mac.",
+				"strengths": [
+					"Never expands in password fields.",
+					"Dates, date calculations and the clipboard inside a text.",
+					"Chosen applications can be left out."
+				],
+				"weaknesses": [
+					"Abbreviations need the paid Powerpack.",
+					"Capitals are not carried over to the text.",
+					"Mac only."
+				],
+				"best_for": "People who already use Alfred.",
+				"category": "text-expander"
 			},
 			"features": [
 				{
@@ -1103,6 +1351,24 @@
 					"support": "partial",
 					"fact": "An advanced option slows down key events for apps that drop them.",
 					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "palette",
+					"support": "yes",
+					"fact": "Has a window that searches the texts.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "Can be limited to chosen applications, or kept out of them.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "sync",
+					"support": "yes",
+					"fact": "The texts are kept in sync between computers.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
 				}
 			],
 			"better": [
@@ -1150,10 +1416,14 @@
 				],
 				"category": "launcher",
 				"strengths": [
-					"Snippets with auto-expansion are free inside a launcher many people already use.",
-					"Dynamic placeholders and per-app exclusions out of the box."
+					"Abbreviations are in the free plan.",
+					"Imports from TextExpander, aText, Espanso, PhraseExpress, Alfred and macOS.",
+					"Leaves 1Password and Keychain Access alone from the start."
 				],
-				"notes": ["A launcher; snippets are one core feature among many."]
+				"notes": ["A launcher; snippets are one core feature among many."],
+				"description": "Abbreviations inside a launcher for Mac and Windows.",
+				"weaknesses": ["On Windows, nothing expands inside a word.", "No Linux version."],
+				"best_for": "People who already use Raycast."
 			},
 			"features": [
 				{
@@ -1239,6 +1509,18 @@
 					"support": "yes",
 					"fact": "AI is in paid plans only; the free plan has no AI.",
 					"source": "https://www.raycast.com/core-features/ai"
+				},
+				{
+					"key": "palette",
+					"support": "yes",
+					"fact": "Has a window that searches the texts.",
+					"source": "https://manual.raycast.com/snippets.md"
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "yes",
+					"fact": "A text can hold the current date.",
+					"source": "https://manual.raycast.com/snippets.md"
 				}
 			],
 			"better": [
@@ -1300,14 +1582,21 @@
 				"category": "automation",
 				"released": "2026-12-19",
 				"strengths": [
-					"Complete Windows automation language: remaps, hotkeys, hotstrings and arbitrary logic in one script.",
-					"Per-window context via #HotIf.",
-					"Free, GPL-licensed, with a large community and long history."
+					"One script can expand text, change keys and automate windows.",
+					"Fine rules for each abbreviation: capitals, end of word, application.",
+					"Free and open source, with a large community."
 				],
 				"notes": [
 					"A full scripting language, not only a remapper.",
 					"Abbreviations are limited to 40 characters, and the first matching definition wins."
-				]
+				],
+				"description": "A Windows automation language that also expands abbreviations.",
+				"weaknesses": [
+					"Everything is written as code.",
+					"Windows only.",
+					"Undoing an expansion with Backspace is not built in."
+				],
+				"best_for": "People who like to write scripts, on Windows."
 			},
 			"features": [
 				{
@@ -1405,6 +1694,30 @@
 					"support": "yes",
 					"fact": "Config format: AutoHotkey script (.ahk)",
 					"source": "https://www.autohotkey.com/docs/v2/misc/Remap.htm"
+				},
+				{
+					"key": "palette",
+					"support": "no",
+					"fact": "Has no window that searches the texts.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "partial",
+					"fact": "A form has to be written as a script.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "partial",
+					"fact": "A date has to be written as a script.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "scripts",
+					"support": "yes",
+					"fact": "A text can run a script.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
 				}
 			],
 			"better": [
@@ -1460,7 +1773,18 @@
 						"url": "https://www.macstadium.com/blog/science-confirmed-text-replacements-do-not-sync",
 						"why": "iCloud sync reliability"
 					}
-				]
+				],
+				"description": "The abbreviations built into macOS.",
+				"strengths": [
+					"Already there, with nothing to install.",
+					"Shared with other Apple devices through iCloud."
+				],
+				"weaknesses": [
+					"Not available in all applications, as Apple says.",
+					"Fixed text only: no date, form or script."
+				],
+				"best_for": "A few short abbreviations in Apple applications.",
+				"category": "text-expander"
 			},
 			"features": [
 				{
@@ -1492,6 +1816,24 @@
 					"support": "partial",
 					"fact": "Replacements sync through iCloud, which users report as unreliable.",
 					"source": "https://www.macstadium.com/blog/science-confirmed-text-replacements-do-not-sync"
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "no",
+					"fact": "Only fixed text.",
+					"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac"
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "no",
+					"fact": "Only fixed text.",
+					"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac"
+				},
+				{
+					"key": "scripts",
+					"support": "no",
+					"fact": "Only fixed text.",
+					"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac"
 				}
 			],
 			"better": [],

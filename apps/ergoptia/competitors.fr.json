@@ -94,5 +94,6 @@
 	"Keyboard, trackpad, mouse and Touch Bar customisation in one polished app, without code.": "Clavier, pavé tactile, souris et Touch Bar réglés dans une seule application soignée, sans code.",
 	"A low one-time price.": "Un petit prix payé une seule fois.",
 	"{@app} is free and open source, and its gestures, tap-holds and hotstrings also run on Windows and Linux.": "{@app} est gratuite et libre, et ses gestes, ses tap-holds et ses abréviations fonctionnent aussi sur Windows et Linux.",
-	"Hammerspoon 2 (beta, JavaScript, macOS 27); Hammerspoon 1.4.27 (Lua)": "Hammerspoon 2 (bêta, JavaScript, macOS 27) ; Hammerspoon 1.4.27 (Lua)"
+	"Hammerspoon 2 (beta, JavaScript, macOS 27); Hammerspoon 1.4.27 (Lua)": "Hammerspoon 2 (bêta, JavaScript, macOS 27) ; Hammerspoon 1.4.27 (Lua)",
+	"Didactic onboarding and keyboard-only UI across the whole app.": "Une prise en main guidée, et toute l’application s’utilise au clavier."
 }

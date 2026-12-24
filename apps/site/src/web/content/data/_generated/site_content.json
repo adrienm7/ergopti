@@ -37544,6 +37544,19 @@
 					"why": "Price of the paid tier that includes auto-expansion"
 				}
 			],
+			"description": "Abbreviations inside a launcher for Mac.",
+			"strengths": [
+				"Never expands in password fields.",
+				"Dates, date calculations and the clipboard inside a text.",
+				"Chosen applications can be left out."
+			],
+			"weaknesses": [
+				"Abbreviations need the paid Powerpack.",
+				"Capitals are not carried over to the text.",
+				"Mac only."
+			],
+			"best_for": "People who already use Alfred.",
+			"category": "text-expander",
 			"modules": [
 				{
 					"module": "hotstrings",
@@ -37608,6 +37621,30 @@
 							"key": "timing-knobs",
 							"support": "partial",
 							"fact": "An advanced option slows down key events for apps that drop them.",
+							"source": "https://www.alfredapp.com/help/features/snippets/",
+							"version": "Alfred 6",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "palette",
+							"support": "yes",
+							"fact": "Has a window that searches the texts.",
+							"source": "https://www.alfredapp.com/help/features/snippets/",
+							"version": "Alfred 6",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "per-application-rules",
+							"support": "yes",
+							"fact": "Can be limited to chosen applications, or kept out of them.",
+							"source": "https://www.alfredapp.com/help/features/snippets/",
+							"version": "Alfred 6",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "sync",
+							"support": "yes",
+							"fact": "The texts are kept in sync between computers.",
 							"source": "https://www.alfredapp.com/help/features/snippets/",
 							"version": "Alfred 6",
 							"checked": "2026-12-21"
@@ -37899,11 +37936,19 @@
 			"category": "text-expander",
 			"released": "2024-07-09",
 			"strengths": [
-				"Very low-cost text expander covering both Windows and macOS."
+				"Paid by the year or once for good.",
+				"Inserts images, formatted text and attachments.",
+				"Syncs through ordinary online storage, such as Dropbox or iCloud Drive."
 			],
 			"notes": [
 				"Syncs snippets between Windows and macOS."
 			],
+			"description": "A low-cost text expander for Mac and Windows.",
+			"weaknesses": [
+				"Not free after the 21-day trial.",
+				"No Linux version."
+			],
+			"best_for": "One person who works on both Mac and Windows.",
 			"modules": [
 				{
 					"module": "dictionary",
@@ -38021,6 +38066,38 @@
 							"source": "https://www.trankynam.com/atext/",
 							"version": "aText 3.21 (macOS), 1.41 (Windows)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "palette",
+							"support": "yes",
+							"fact": "Has a window that searches the texts.",
+							"source": "https://trankynam.com/atext/doc/",
+							"version": "aText 3.21 (macOS), 1.41 (Windows)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "fill-in-forms",
+							"support": "yes",
+							"fact": "A text can ask for values in a form.",
+							"source": "https://www.trankynam.com/atext/",
+							"version": "aText 3.21 (macOS), 1.41 (Windows)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "dynamic-variables",
+							"support": "yes",
+							"fact": "A text can hold the current date.",
+							"source": "https://www.trankynam.com/atext/",
+							"version": "aText 3.21 (macOS), 1.41 (Windows)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "scripts",
+							"support": "yes",
+							"fact": "A text can run a script.",
+							"source": "https://www.trankynam.com/atext/",
+							"version": "aText 3.21 (macOS), 1.41 (Windows)",
+							"checked": "2026-12-21"
 						}
 					],
 					"they_do_better": [
@@ -38079,14 +38156,21 @@
 			"category": "automation",
 			"released": "2026-12-19",
 			"strengths": [
-				"Complete Windows automation language: remaps, hotkeys, hotstrings and arbitrary logic in one script.",
-				"Per-window context via #HotIf.",
-				"Free, GPL-licensed, with a large community and long history."
+				"One script can expand text, change keys and automate windows.",
+				"Fine rules for each abbreviation: capitals, end of word, application.",
+				"Free and open source, with a large community."
 			],
 			"notes": [
 				"A full scripting language, not only a remapper.",
 				"Abbreviations are limited to 40 characters, and the first matching definition wins."
 			],
+			"description": "A Windows automation language that also expands abbreviations.",
+			"weaknesses": [
+				"Everything is written as code.",
+				"Windows only.",
+				"Undoing an expansion with Backspace is not built in."
+			],
+			"best_for": "People who like to write scripts, on Windows.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -38291,6 +38375,38 @@
 							"support": "yes",
 							"fact": "Config format: AutoHotkey script (.ahk)",
 							"source": "https://www.autohotkey.com/docs/v2/misc/Remap.htm",
+							"version": "AutoHotkey v2.0.35 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "palette",
+							"support": "no",
+							"fact": "Has no window that searches the texts.",
+							"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm",
+							"version": "AutoHotkey v2.0.35 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "fill-in-forms",
+							"support": "partial",
+							"fact": "A form has to be written as a script.",
+							"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm",
+							"version": "AutoHotkey v2.0.35 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "dynamic-variables",
+							"support": "partial",
+							"fact": "A date has to be written as a script.",
+							"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm",
+							"version": "AutoHotkey v2.0.35 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "scripts",
+							"support": "yes",
+							"fact": "A text can run a script.",
+							"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm",
 							"version": "AutoHotkey v2.0.35 (git tag)",
 							"checked": "2026-12-21"
 						}
@@ -38567,12 +38683,20 @@
 			"category": "text-expander",
 			"released": "2022-12-31",
 			"strengths": [
-				"Free, MIT-licensed, simple GUI text expander for Windows."
+				"Free and open source, with a portable version.",
+				"A simple window to create abbreviations.",
+				"Stores no typing, and its only connection looks for updates."
 			],
 			"notes": [
 				"README says the project is in maintenance mode: major fixes only, no new features.",
 				"It has been in maintenance mode since about June 2023, with fixes for Windows breakage only."
 			],
+			"description": "A small, free text expander for Windows.",
+			"weaknesses": [
+				"In maintenance mode: major fixes only, no new features.",
+				"Windows only, and every text goes through the clipboard."
+			],
+			"best_for": "A few personal abbreviations on Windows.",
 			"modules": [
 				{
 					"module": "hotstrings",
@@ -39313,6 +39437,18 @@
 			"price": "one-time €39 lifetime licence; 14-day free trial without account",
 			"source": "https://circut.app/fr/",
 			"checked": "2026-12-21",
+			"description": "A text expander for Mac, out of its private beta with version 1.0.",
+			"strengths": [
+				"Tells when a text was typed in full although it has an abbreviation.",
+				"Imports from many other tools, and from CSV files.",
+				"Sets French quotation marks and no-break spaces during typing."
+			],
+			"weaknesses": [
+				"Mac only.",
+				"Not free after the 14-day trial."
+			],
+			"best_for": "Writing in French on a Mac.",
+			"category": "text-expander",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -39410,6 +39546,14 @@
 							"support": "no",
 							"fact": "Paid once (€39) after a 14-day trial.",
 							"source": "https://circut.app/fr/",
+							"version": "Circut 1.0 (build 2000)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "sync",
+							"support": "yes",
+							"fact": "The texts are kept in sync between computers.",
+							"source": "https://circut.app/fr/details/#data",
 							"version": "Circut 1.0 (build 2000)",
 							"checked": "2026-12-21"
 						}
@@ -40732,13 +40876,19 @@
 			"category": "text-expander",
 			"released": "2026-09-02",
 			"strengths": [
-				"Free, open-source text expander that runs on Windows, macOS and Linux.",
-				"Plain YAML matches are easy to version-control and share via the Espanso Hub.",
-				"Forms, scripts and app-specific configurations go beyond simple replacements."
+				"Free and open source, on Windows, macOS and Linux.",
+				"Forms, scripts and regular expressions.",
+				"Packages of abbreviations shared by its users on Espanso Hub."
 			],
 			"notes": [
 				"Cross-platform, written in Rust."
 			],
+			"description": "A free text expander set up with text files.",
+			"weaknesses": [
+				"Set up in YAML files: we found no settings window.",
+				"On Linux under Wayland, its rules per application do not work."
+			],
+			"best_for": "People at ease with text files, on several systems.",
 			"modules": [
 				{
 					"module": "hotstrings",
@@ -40885,6 +41035,22 @@
 							"support": "yes",
 							"fact": "Config format: YAML",
 							"source": "https://github.com/espanso/espanso",
+							"version": "Espanso 2.4.1 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "fill-in-forms",
+							"support": "yes",
+							"fact": "A text can ask for values in a form.",
+							"source": "https://espanso.org/",
+							"version": "Espanso 2.4.1 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "dynamic-variables",
+							"support": "yes",
+							"fact": "A text can hold the current date.",
+							"source": "https://espanso.org/",
 							"version": "Espanso 2.4.1 (git tag)",
 							"checked": "2026-12-21"
 						}
@@ -44420,6 +44586,17 @@
 					"why": "iCloud sync reliability"
 				}
 			],
+			"description": "The abbreviations built into macOS.",
+			"strengths": [
+				"Already there, with nothing to install.",
+				"Shared with other Apple devices through iCloud."
+			],
+			"weaknesses": [
+				"Not available in all applications, as Apple says.",
+				"Fixed text only: no date, form or script."
+			],
+			"best_for": "A few short abbreviations in Apple applications.",
+			"category": "text-expander",
 			"modules": [
 				{
 					"module": "hotstrings",
@@ -44461,6 +44638,30 @@
 							"support": "partial",
 							"fact": "Replacements sync through iCloud, which users report as unreliable.",
 							"source": "https://www.macstadium.com/blog/science-confirmed-text-replacements-do-not-sync",
+							"version": "macOS 27",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "fill-in-forms",
+							"support": "no",
+							"fact": "Only fixed text.",
+							"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
+							"version": "macOS 27",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "dynamic-variables",
+							"support": "no",
+							"fact": "Only fixed text.",
+							"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
+							"version": "macOS 27",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "scripts",
+							"support": "no",
+							"fact": "Only fixed text.",
+							"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
 							"version": "macOS 27",
 							"checked": "2026-12-21"
 						}
@@ -45583,12 +45784,20 @@
 			],
 			"category": "text-expander",
 			"strengths": [
-				"Feature-rich expander with free personal use and one-time commercial licences.",
-				"Integrates many cloud and local AI models."
+				"Free for personal use.",
+				"Forms, and a question before the text expands when wanted.",
+				"Works with online and local AI models."
 			],
 			"notes": [
 				"Personal use is free; professional use requires a licence after 30 days."
 			],
+			"description": "A text library for people and companies, on Windows, Mac and iPhone.",
+			"weaknesses": [
+				"Professional use needs a paid license.",
+				"An abbreviation has 32 characters at most.",
+				"No Linux version."
+			],
+			"best_for": "Companies with many standard texts.",
 			"modules": [
 				{
 					"module": "hotstrings",
@@ -45694,6 +45903,22 @@
 							"key": "ai-features",
 							"support": "yes",
 							"fact": "Summarise/rewrite phrases with cloud or local language models.",
+							"source": "https://www.phraseexpress.com/",
+							"version": "PhraseExpress v18",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "palette",
+							"support": "yes",
+							"fact": "Has a window that searches the texts.",
+							"source": "https://phraseexpress.com/doc/edit/trigger",
+							"version": "PhraseExpress v18",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "fill-in-forms",
+							"support": "yes",
+							"fact": "A text can ask for values in a form.",
 							"source": "https://www.phraseexpress.com/",
 							"version": "PhraseExpress v18",
 							"checked": "2026-12-21"
@@ -46450,12 +46675,19 @@
 			],
 			"category": "launcher",
 			"strengths": [
-				"Snippets with auto-expansion are free inside a launcher many people already use.",
-				"Dynamic placeholders and per-app exclusions out of the box."
+				"Abbreviations are in the free plan.",
+				"Imports from TextExpander, aText, Espanso, PhraseExpress, Alfred and macOS.",
+				"Leaves 1Password and Keychain Access alone from the start."
 			],
 			"notes": [
 				"A launcher; snippets are one core feature among many."
 			],
+			"description": "Abbreviations inside a launcher for Mac and Windows.",
+			"weaknesses": [
+				"On Windows, nothing expands inside a word.",
+				"No Linux version."
+			],
+			"best_for": "People who already use Raycast.",
 			"modules": [
 				{
 					"module": "site",
@@ -46580,6 +46812,22 @@
 							"source": "https://www.raycast.com/core-features/ai",
 							"version": "Raycast for Windows v2.18.1.0; Mac version not shown",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "palette",
+							"support": "yes",
+							"fact": "Has a window that searches the texts.",
+							"source": "https://manual.raycast.com/snippets.md",
+							"version": "Raycast for Windows v2.18.1.0; Mac version not shown",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "dynamic-variables",
+							"support": "yes",
+							"fact": "A text can hold the current date.",
+							"source": "https://manual.raycast.com/snippets.md",
+							"version": "Raycast for Windows v2.18.1.0; Mac version not shown",
+							"checked": "2026-12-21"
 						}
 					],
 					"they_do_better": [
@@ -46611,6 +46859,17 @@
 			"price": "free up to 10 snippets; Pro one-time in-app purchase (USD 19.95 on macOS)",
 			"source": "https://witt-software.com/rockettypist/",
 			"checked": "2026-12-21",
+			"description": "A text expander for Mac, iPhone and iPad.",
+			"strengths": [
+				"Paid once, without a subscription.",
+				"Imports from TextExpander, TypeIt4Me, Typinator and CSV files on Mac."
+			],
+			"weaknesses": [
+				"The free version stops at 10 texts.",
+				"Neither Windows nor Linux."
+			],
+			"best_for": "Apple users who prefer to pay once.",
+			"category": "text-expander",
 			"modules": [
 				{
 					"module": "hotstrings",
@@ -46835,6 +47094,16 @@
 			"price": "free; Pro $2.99/month billed yearly; Business $6.99/user/month billed yearly",
 			"source": "https://blaze.today/plans",
 			"checked": "2026-12-21",
+			"description": "A text expander for the browser, with apps for Windows and Mac.",
+			"strengths": [
+				"A text can follow rules, such as if and then, with the Pro plan.",
+				"Has a free plan."
+			],
+			"weaknesses": [
+				"Complete forms need the Pro plan."
+			],
+			"best_for": "Messages written in the browser.",
+			"category": "text-expander",
 			"modules": [
 				{
 					"module": "hotstrings",
@@ -46851,6 +47120,14 @@
 							"key": "conditional-logic",
 							"support": "yes",
 							"fact": "Pro adds if/then rules inside snippets.",
+							"source": "https://blaze.today/plans",
+							"version": "web, no version",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "fill-in-forms",
+							"support": "partial",
+							"fact": "Complete forms are in the Pro plan.",
 							"source": "https://blaze.today/plans",
 							"version": "web, no version",
 							"checked": "2026-12-21"
@@ -46898,13 +47175,20 @@
 			],
 			"category": "text-expander",
 			"strengths": [
-				"Polished, team-oriented snippet sharing across Mac, Windows, Chrome and iOS.",
-				"Built-in AI help for writing and finding snippets."
+				"A library shared by a team, with the Business plan.",
+				"Runs on Mac, Windows, iPhone and Android.",
+				"Forms, scripts, and AI to write the texts."
 			],
 			"notes": [
 				"Free plan with no time limit; new accounts get a 30-day preview of advanced features.",
 				"A 2026 community report describes part of the trigger left behind on macOS 26.4."
 			],
+			"description": "A paid service for people and teams, on computers, phones and the web.",
+			"weaknesses": [
+				"A subscription: the free plan stops at 5 active texts.",
+				"No Linux version."
+			],
+			"best_for": "Teams that send the same answers.",
 			"modules": [
 				{
 					"module": "hotstrings",
@@ -47026,6 +47310,38 @@
 							"key": "ai-features",
 							"support": "yes",
 							"fact": "TextExpander AI creates and edits snippets through conversation and suggests snippets.",
+							"source": "https://textexpander.com/",
+							"version": "current release, no version shown",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "palette",
+							"support": "yes",
+							"fact": "Has a window that searches the texts.",
+							"source": "https://textexpander.com/learn/using/preferences/expansion-settings",
+							"version": "current release, no version shown",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "dynamic-variables",
+							"support": "yes",
+							"fact": "A text can hold the current date.",
+							"source": "https://textexpander.com/learn/using/snippets/more-advanced-functions",
+							"version": "current release, no version shown",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "per-application-rules",
+							"support": "yes",
+							"fact": "Can be limited to chosen applications, or kept out of them.",
+							"source": "https://textexpander.com/learn/using/preferences/expansion-settings",
+							"version": "current release, no version shown",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "sync",
+							"support": "yes",
+							"fact": "The texts are kept in sync between computers.",
 							"source": "https://textexpander.com/",
 							"version": "current release, no version shown",
 							"checked": "2026-12-21"
@@ -47356,8 +47672,16 @@
 			],
 			"category": "text-expander",
 			"strengths": [
-				"System-wide expansion of text, images, dates, formulas and code on Mac, Windows and iOS."
+				"Images, dates and formulas as well as text.",
+				"Each abbreviation can wait for the end of the word or expand at once.",
+				"Regular expressions on Mac."
 			],
+			"description": "A long-standing text expander for Mac, now on Windows too.",
+			"weaknesses": [
+				"The Windows version is new: 1.0 came out on November 30, 2026.",
+				"Windows, iPhone and iPad need a yearly plan."
+			],
+			"best_for": "Mac users who want fine settings for each abbreviation.",
 			"modules": [
 				{
 					"module": "hotstrings",
@@ -47447,6 +47771,38 @@
 							"key": "config-format",
 							"support": "yes",
 							"fact": "Config format: GUI",
+							"source": "https://www.ergonis.com/products/typinator/",
+							"version": "current release, no version shown",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "palette",
+							"support": "yes",
+							"fact": "Has a window that searches the texts.",
+							"source": "https://www.ergonis.com/products/typinator/",
+							"version": "current release, no version shown",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "fill-in-forms",
+							"support": "yes",
+							"fact": "A text can ask for values in a form.",
+							"source": "https://www.ergonis.com/products/typinator/",
+							"version": "current release, no version shown",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "dynamic-variables",
+							"support": "yes",
+							"fact": "A text can hold the current date.",
+							"source": "https://www.ergonis.com/products/typinator/",
+							"version": "current release, no version shown",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "sync",
+							"support": "yes",
+							"fact": "The texts are kept in sync between computers.",
 							"source": "https://www.ergonis.com/products/typinator/",
 							"version": "current release, no version shown",
 							"checked": "2026-12-21"
@@ -48561,6 +48917,63 @@
 					"support": "yes"
 				}
 			]
+		},
+		{
+			"module": "hotstrings",
+			"description": "Text expansion inside Ergoptia, our own app.",
+			"strengths": [
+				"Ready-made corrections and abbreviations in French and English, each family with its own switch.",
+				"The same files on Windows, macOS and Linux, free and open source.",
+				"Backspace right after an expansion gives back what was typed."
+			],
+			"weaknesses": [
+				"No form can ask for a value while the text expands.",
+				"No sync service and no shared library for teams: the files have to be copied.",
+				"No version for phones."
+			],
+			"best_for": "French and English typing on several systems, corrections included.",
+			"features": [
+				{
+					"key": "free",
+					"support": "yes"
+				},
+				{
+					"key": "cross-platform",
+					"support": "yes"
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes"
+				},
+				{
+					"key": "palette",
+					"support": "yes"
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "no"
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "yes"
+				},
+				{
+					"key": "scripts",
+					"support": "yes"
+				},
+				{
+					"key": "case-propagation",
+					"support": "yes"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes"
+				},
+				{
+					"key": "sync",
+					"support": "no"
+				}
+			]
 		}
 	],
 	"comparison_translations": {
@@ -48573,6 +48986,7 @@
 			"21-day free trial; $4.99/year or $29.99 lifetime": "essai gratuit de 21 jours ; 4,99 $ par an ou 29,99 $ à vie",
 			"A Discord bot that gives the figures of thousands of layouts shared by their authors.": "Un robot Discord qui donne les chiffres de milliers de dispositions partagées par leurs auteurs.",
 			"A French layout designed to answer criticisms of Bépo.": "Une disposition française conçue pour répondre aux critiques faites au bépo.",
+			"A Windows automation language that also expands abbreviations.": "Un langage d’automatisation pour Windows qui remplace aussi des abréviations.",
 			"A choice of 38 languages and variants, French included.": "Un choix de 38 langues et variantes, dont le français.",
 			"A clear editor for the finger of each key, and a link that shares the result.": "Un éditeur clair pour choisir le doigt de chaque touche, et un lien qui partage le résultat.",
 			"A clear example of a search that imitates evolution.": "Un exemple clair de recherche qui imite l’évolution.",
@@ -48589,8 +49003,11 @@
 			"A deep macOS automation tool.": "Un outil d’automatisation très complet pour macOS.",
 			"A desktop app whose measures are data files that anyone can add to.": "Une application de bureau dont les mesures sont des fichiers que chacun peut compléter.",
 			"A feature-rich commercial text expander.": "Un logiciel d’abréviations commercial aux nombreuses fonctions.",
+			"A few personal abbreviations on Windows.": "Quelques abréviations personnelles sur Windows.",
+			"A few short abbreviations in Apple applications.": "Quelques abréviations courtes dans les applications d’Apple.",
 			"A first look at well-known layouts on a text of one’s own.": "Un premier aperçu de dispositions connues, sur un texte personnel.",
 			"A free desktop tutor for any layout.": "Un logiciel d’entraînement gratuit pour ordinateur, avec toutes les dispositions.",
+			"A free text expander set up with text files.": "Un logiciel d’abréviations libre, réglé par des fichiers texte.",
 			"A free trainer for browser and desktop.": "Un outil d’entraînement gratuit, dans le navigateur et sur ordinateur.",
 			"A free, simple text expander for Windows.": "Un logiciel d’abréviations gratuit et simple pour Windows.",
 			"A general, battle-tested rule system for any remapping on macOS, with a GUI for simple cases and a large set of importable rules.": "Un système de règles général et très éprouvé pour tout remappage sur macOS, avec une interface pour les cas simples et beaucoup de règles à importer.",
@@ -48599,22 +49016,34 @@
 			"A larger version of the same analyzer, with twelve layouts and about 85 texts.": "Une version plus large du même analyseur, avec douze dispositions et environ 85 textes.",
 			"A launcher whose snippets come free with it.": "Un lanceur d’applications dont les extraits sont gratuits.",
 			"A layout has to be described with all its layers, which takes longer.": "Une disposition se décrit avec toutes ses couches, ce qui prend plus de temps.",
+			"A library shared by a team, with the Business plan.": "Une bibliothèque partagée par toute une équipe, avec la formule Business.",
 			"A long-running community, standardised by AFNOR (1.1) and built into Linux and Windows 11.": "Une communauté de longue date, une norme AFNOR (1.1), et une présence d’origine dans Linux et Windows 11.",
+			"A long-standing text expander for Mac, now on Windows too.": "Un logiciel d’abréviations de longue date sur Mac, désormais aussi sur Windows.",
 			"A low one-time price.": "Un petit prix payé une seule fois.",
+			"A low-cost text expander for Mac and Windows.": "Un logiciel d’abréviations bon marché pour Mac et Windows.",
 			"A mature remapper in the same family as Kanata.": "Un outil de remappage mûr, de la même famille que Kanata.",
 			"A minimal evdev pipeline for Linux plugins.": "Une chaîne d’outils evdev minimale, faite de modules pour Linux.",
 			"A modern French layout built for shortcuts and compact keyboards.": "Une disposition française moderne, pensée pour les raccourcis et les claviers compacts.",
 			"A one-page board: move a key and every figure changes at once.": "Un tableau de bord sur une page : une touche déplacée, et tous les chiffres changent aussitôt.",
 			"A one-time price with no subscription.": "Un prix payé une fois, sans abonnement.",
+			"A paid service for people and teams, on computers, phones and the web.": "Un service payant pour les particuliers et les équipes, sur ordinateur, téléphone et web.",
 			"A polished test with many modes and themes, a large community and leaderboards.": "Un test soigné, avec beaucoup de modes et de thèmes, une grande communauté et des classements.",
 			"A ranking of layouts, by family, with a drill to try one.": "Un classement de dispositions, par famille, avec un exercice pour en essayer une.",
 			"A shared package hub and plain YAML files that are easy to version and share.": "Une bibliothèque de paquets partagée et de simples fichiers YAML, faciles à versionner et à partager.",
 			"A short INI-like file is enough for layers, overloads and chords.": "Un court fichier de type INI suffit pour les couches, le tap-hold et les combinaisons.",
 			"A simple effort model: how hard each key is, and which pairs are awkward.": "Un modèle d’effort simple : la difficulté de chaque touche, et les paires inconfortables.",
 			"A simple guided course for beginners.": "Un cours guidé simple pour les débutants.",
+			"A simple window to create abbreviations.": "Une fenêtre simple pour créer les abréviations.",
 			"A small command-line optimizer that also penalizes twists between fingers.": "Un petit optimiseur en ligne de commande qui pénalise aussi les torsions entre les doigts.",
 			"A small web page that measures thirty letter keys in many languages.": "Une petite page web qui mesure trente touches de lettres dans de nombreuses langues.",
+			"A small, free text expander for Windows.": "Un petit logiciel d’abréviations gratuit pour Windows.",
 			"A structured, gamified curriculum.": "Un parcours structuré, présenté comme un jeu.",
+			"A subscription: the free plan stops at 5 active texts.": "Un abonnement : la formule gratuite s’arrête à 5 textes actifs.",
+			"A text can follow rules, such as if and then, with the Pro plan.": "Un texte peut suivre des règles, comme « si » et « alors », avec la formule Pro.",
+			"A text expander for Mac, iPhone and iPad.": "Un logiciel d’abréviations pour Mac, iPhone et iPad.",
+			"A text expander for Mac, out of its private beta with version 1.0.": "Un logiciel d’abréviations pour Mac, sorti de sa bêta privée avec la version 1.0.",
+			"A text expander for the browser, with apps for Windows and Mac.": "Un logiciel d’abréviations pour le navigateur, avec des applications pour Windows et Mac.",
+			"A text library for people and companies, on Windows, Mac and iPhone.": "Une bibliothèque de textes pour particuliers et entreprises, sur Windows, Mac et iPhone.",
 			"A typing exercise shows what another layout feels like, without installing it.": "Un exercice de frappe fait découvrir une autre disposition, sans rien installer.",
 			"A very large character repertoire for scientific and literary text.": "Un très grand choix de caractères pour les textes scientifiques et littéraires.",
 			"A very large community and decades of examples.": "Une très grande communauté et des décennies d’exemples.",
@@ -48626,12 +49055,18 @@
 			"AFNOR press kit": "Dossier de presse de l’AFNOR",
 			"AZERTY AFNOR (NF Z71-300) NF Z71-300": "AZERTY AFNOR (NF Z71-300) NF Z71-300",
 			"AZERTY AFNOR does not move letters, while Ergopti reorganises all letters to cut same-finger bigrams.": "L’AZERTY AFNOR ne déplace pas les lettres, alors qu’Ergopti les réorganise toutes pour réduire les bigrammes de même doigt.",
+			"Abbreviations are in the free plan.": "Les abréviations font partie de la formule gratuite.",
+			"Abbreviations inside a launcher for Mac and Windows.": "Des abréviations dans un lanceur pour Mac et Windows.",
+			"Abbreviations inside a launcher for Mac.": "Des abréviations dans un lanceur pour Mac.",
+			"Abbreviations need the paid Powerpack.": "Les abréviations demandent le Powerpack, payant.",
 			"Accented capitals still need AltGr+Shift, while Ergopti gives direct French accented letters.": "Les majuscules accentuées demandent toujours AltGr+Maj, alors qu’Ergopti donne les lettres accentuées du français en accès direct.",
 			"Advanced functions": "Fonctions avancées",
 			"Alfred 6": "Alfred 6",
 			"Already on every keyboard and computer in France: nothing to learn or install.": "Déjà sur tous les claviers et tous les ordinateurs de France : rien à apprendre ni à installer.",
+			"Already there, with nothing to install.": "Déjà là, sans rien installer.",
 			"An AutoHotkey correction is a pair written by hand; ours also corrects mistakes nobody listed.": "Une correction AutoHotkey est une règle écrite à la main ; la nôtre corrige aussi des fautes que personne n’a listées.",
 			"An English layout that penalises lateral stretches.": "Une disposition pour l’anglais qui pénalise les extensions latérales.",
+			"An abbreviation has 32 characters at most.": "Une abréviation a 32 caractères au plus.",
 			"An all-in-one input customiser for macOS.": "Un outil tout-en-un pour personnaliser clavier, souris et pavé tactile sur macOS.",
 			"An analyzer and generator with a desktop app, many languages and very fast scoring.": "Un analyseur et générateur avec une application de bureau, de nombreuses langues et un calcul très rapide.",
 			"An application-aware remapper for Linux.": "Un outil de remappage pour Linux qui tient compte de l’application.",
@@ -48644,6 +49079,7 @@
 			"Anything macOS exposes can be scripted, for people who want to build their own tools.": "Tout ce que macOS rend accessible peut être automatisé, pour qui veut fabriquer ses propres outils.",
 			"App polish": "Finitions de l’application",
 			"Apple support": "Assistance Apple",
+			"Apple users who prefer to pay once.": "Les personnes équipées en Apple qui préfèrent payer une fois.",
 			"Archived code and data": "Code et données archivés",
 			"Arensito needs a contoured keyboard with thumb clusters, while Ergopti targets ordinary ISO keyboards.": "Arensito demande un clavier creusé avec des touches de pouce, alors qu’Ergopti vise les claviers ISO ordinaires.",
 			"Author's distance comparison": "Comparaison des distances par l’auteur",
@@ -48652,6 +49088,7 @@
 			"AutoHotkey v2.0.35 (git tag)": "AutoHotkey v2.0.35 (tag git)",
 			"Autotext trigger options": "Options de déclenchement des textes automatiques",
 			"Available both online and offline on all three systems.": "Disponible en ligne et hors ligne, sur les trois systèmes.",
+			"Backspace right after an expansion gives back what was typed.": "Retour arrière, juste après un remplacement, rend ce qui était tapé.",
 			"Beeftext 16.0 (git tag)": "Beeftext 16.0 (tag git)",
 			"Beeftext wiki": "Wiki de Beeftext",
 			"Beginner-friendly course with certificates and classroom integration.": "Un cours facile à suivre pour débuter, avec des certificats et des outils pour la classe.",
@@ -48676,6 +49113,7 @@
 			"Canary is English only, while Ergopti targets French and English.": "Canary ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Canary v1.0 (git tag)": "Canary v1.0 (tag git)",
 			"Canary was made by a community collaboration, while Ergopti has a single designer.": "Canary est le fruit d’un travail collectif, alors qu’Ergopti a un seul concepteur.",
+			"Capitals are not carried over to the text.": "Les majuscules tapées ne sont pas reportées sur le texte.",
 			"Capitals, digits and the Shift key are not counted.": "Les majuscules, les chiffres et la touche Maj ne sont pas comptés.",
 			"Carnac 2.3.13": "Carnac 2.3.13",
 			"Carpalx 0.12": "Carpalx 0.12",
@@ -48683,6 +49121,7 @@
 			"Case options": "Options de casse",
 			"Changelog": "Journal des versions",
 			"Choosing an existing layout, then trying it.": "Choisir une disposition existante, puis l’essayer.",
+			"Chosen applications can be left out.": "Des applications peuvent être mises à l’écart.",
 			"Circut 1.0 (build 2000)": "Circut 1.0 (build 2000)",
 			"Circut has no streaks or gamification, no AI, no account and no cloud of its own; Ergoptia ships local AI and typing metrics, so compare honestly on those axes.": "Circut n’a ni séries ni récompenses, ni IA, ni compte, ni nuage à lui. Ergoptia a une IA locale et des statistiques de frappe : la comparaison doit rester honnête sur ces points.",
 			"Circut is macOS-only; Ergoptia covers Windows, macOS and Linux.": "Circut n’existe que sur macOS ; Ergoptia fonctionne sur Windows, macOS et Linux.",
@@ -48693,10 +49132,12 @@
 			"Commit history": "Historique des commits",
 			"Community tap-hold library used by the remapper entry": "Bibliothèque de tap-hold de la communauté, utilisée par la fiche de l’outil de remappage",
 			"Community workaround for keys typed during expansion": "Solution de la communauté pour les touches tapées pendant le développement",
+			"Companies with many standard texts.": "Les entreprises qui ont beaucoup de textes types.",
 			"Comparing complete keymaps of a small split keyboard.": "Comparer des configurations complètes d’un petit clavier séparé.",
 			"Comparing layouts of the Colemak-DH family.": "Comparer des dispositions de la famille Colemak-DH.",
 			"Comparison applet": "Outil de comparaison",
 			"Comparison tables with Dvorak": "Tableaux de comparaison avec Dvorak",
+			"Complete forms need the Pro plan.": "Les formulaires complets demandent la formule Pro.",
 			"Composable, tiny and independent of the display server.": "Modulaire, minuscule et indépendant du serveur d’affichage.",
 			"Configuration options": "Options de configuration",
 			"Counts the no-break space U+00A0 as a word separator, so a word trigger fires after it.": "Compte l’espace insécable U+00A0 comme un séparateur de mots : une abréviation limitée aux mots entiers se déclenche après elle.",
@@ -48707,6 +49148,7 @@
 			"CurlAngle standard for row-stagger": "Norme CurlAngle pour les rangées décalées",
 			"Cursor macro, fill-ins and script snippets": "Position du curseur, champs à remplir et extraits avec script",
 			"D/H centre-column criticism": "Critique des colonnes centrales de D et H",
+			"Dates, date calculations and the clipboard inside a text.": "Des dates, des calculs de date et le presse-papiers dans un texte.",
 			"Dead keys inside dead keys, on any text file.": "Les touches mortes imbriquées, sur n’importe quel fichier texte.",
 			"Defining a new measure.": "Définir une nouvelle mesure.",
 			"Design claims and conceded limits": "Objectifs annoncés et limites reconnues",
@@ -48729,6 +49171,7 @@
 			"Designing the letters of a layout and seeing each effect.": "Concevoir les lettres d’une disposition en voyant l’effet de chaque choix.",
 			"Designing the letters of a layout, then generating variants.": "Concevoir les lettres d’une disposition, puis en générer des variantes.",
 			"Development history": "Histoire de la conception",
+			"Didactic onboarding and keyboard-only UI across the whole app.": "Une prise en main guidée, et toute l’application s’utilise au clavier.",
 			"Didactic onboarding and migration from nine other tools.": "Une prise en main qui explique, et la reprise des extraits de neuf autres outils.",
 			"Distinguishes best and current confidence and focuses the weakest key.": "Distingue la meilleure maîtrise et la maîtrise actuelle, et insiste sur la touche la plus faible.",
 			"Distributed through Keyman; the research did not list the platforms, so none is listed.": "Distribuée par Keyman ; nos recherches n’ont pas relevé les systèmes : aucun n’est donc indiqué.",
@@ -48736,6 +49179,7 @@
 			"Dvorak buys high alternation at the cost of few rolls, while Ergopti maximises rolls without sacrificing alternation.": "Dvorak obtient beaucoup d’alternance au prix de peu de roulements, alors qu’Ergopti maximise les roulements sans sacrifier l’alternance.",
 			"Dvorak is English only, while Ergopti targets French and English.": "Dvorak ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Dynamic placeholders and per-app exclusions with no setup.": "Des variables et des exclusions par application, sans aucun réglage.",
+			"Each abbreviation can wait for the end of the word or expand at once.": "Chaque abréviation peut attendre la fin du mot ou agir aussitôt.",
 			"Each measure has a threshold under which it costs nothing, so no single one takes over.": "Chaque mesure a un seuil sous lequel elle ne coûte rien : aucune ne prend le dessus.",
 			"Each score is relative to QWERTY and to the preset chosen.": "Chaque note est relative à QWERTY et au préréglage choisi.",
 			"Editor details": "Détails de l’éditeur",
@@ -48811,6 +49255,7 @@
 			"Ergotype trains on the user's own layout and links to the project's layout analysis; Monkeytype is the better pure speed test.": "Ergotype entraîne sur la disposition de chacun et mène à l’analyse des dispositions du projet ; pour mesurer seulement sa vitesse, Monkeytype est meilleur.",
 			"Espanso 2.4.1 (git tag)": "Espanso 2.4.1 (tag git)",
 			"Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.": "Espanso se règle dans des fichiers YAML ; Ergopti fournit son catalogue et un menu, sans fichier à modifier.",
+			"Everything is written as code.": "Tout s’écrit sous forme de code.",
 			"Exact behaviour at exactly the term boundary is not documented.": "Son comportement exactement à la limite du délai n’est pas documenté.",
 			"Excludes password managers by default.": "Exclut par défaut les gestionnaires de mots de passe.",
 			"Exhaustive: nothing is missed among the keys chosen.": "Exhaustif : rien n’est oublié parmi les touches choisies.",
@@ -48824,22 +49269,32 @@
 			"Fast, with weights that can be changed and a picture of the heat map.": "Rapide, avec des poids modifiables et une image de la carte de chaleur.",
 			"Finding out whether a figure is good or bad.": "Savoir si un chiffre est bon ou mauvais.",
 			"Finding the sequences that are slow for one person.": "Trouver les suites lentes pour une personne précise.",
+			"Fine rules for each abbreviation: capitals, end of word, application.": "Des règles fines pour chaque abréviation : majuscules, fin de mot, application.",
 			"Firmware for wireless custom keyboards.": "Un micrologiciel pour les claviers sans fil sur mesure.",
 			"Firmware is listed as the official form; the OS bundles are not detailed per system in the research.": "Le micrologiciel est indiqué comme forme officielle ; nos recherches ne détaillent pas les paquets système par système.",
 			"Five search methods, and a seed that gives the same result again.": "Cinq méthodes de recherche, et une graine qui redonne le même résultat.",
+			"Fixed text only: no date, form or script.": "Du texte fixe seulement : ni date, ni formulaire, ni script.",
 			"Focused n-gram drills.": "Des exercices ciblés sur des suites de lettres.",
 			"Follows a layout as it is really typed: Shift, AltGr and chained dead keys included.": "Suit une disposition telle qu’on la tape vraiment : Maj, AltGr et touches mortes enchaînées compris.",
 			"Follows dead keys exactly, even when one leads to another.": "Suit exactement les touches mortes, même quand l’une mène à une autre.",
+			"Forms, and a question before the text expands when wanted.": "Des formulaires et, au choix, une question avant le remplacement.",
 			"Forms, scripts and per-app configurations for advanced snippets.": "Des formulaires, des scripts et des réglages par application pour les extraits avancés.",
+			"Forms, scripts and regular expressions.": "Formulaires, scripts et expressions régulières.",
+			"Forms, scripts, and AI to write the texts.": "Formulaires, scripts, et IA pour rédiger les textes.",
 			"Free": "Gratuit",
 			"Free $0/month; Pro $12/member/month billed annually ($30 monthly); Enterprise via sales": "Gratuit 0 $ par mois ; Pro 12 $ par membre et par mois, facturé à l’année (30 $ au mois) ; Enterprise sur demande",
 			"Free and Pro plans": "Offres gratuite et Pro",
+			"Free and open source, on Windows, macOS and Linux.": "Libre et gratuit, sur Windows, macOS et Linux.",
+			"Free and open source, with a large community.": "Libre et gratuit, avec une grande communauté.",
+			"Free and open source, with a portable version.": "Libre et gratuit, avec une version portable.",
 			"Free for personal use with many integrations, including cloud and local AI models.": "Gratuit pour un usage personnel, avec beaucoup d’intégrations, dont des modèles d’IA en ligne et locaux.",
+			"Free for personal use.": "Gratuit pour un usage personnel.",
 			"Free plan; Premium paid (price not shown); Teams available": "Offre gratuite ; Premium payant (prix non affiché) ; Teams disponible",
 			"Free teacher portal and real-time reporting for schools.": "Un espace enseignant gratuit et des résultats en direct pour les écoles.",
 			"Free, with a paid PLUS tier": "Gratuit, avec une offre payante PLUS",
 			"Freemium: free with limits; paid unlimited access (Ratatype Plus) and paid ad removal": "Gratuit avec des limites ; accès illimité payant (Ratatype Plus) et retrait de la publicité payant",
 			"Freemium: free; Core $12/year (turns off ads); Premium $19/year": "Gratuit ; Core 12 $ par an (sans publicité) ; Premium 19 $ par an",
+			"French and English typing on several systems, corrections included.": "Écrire en français et en anglais sur plusieurs systèmes, corrections comprises.",
 			"French lesson series.": "Des leçons en français.",
 			"Gallium is English only, while Ergopti targets French and English.": "Gallium ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Gallium puts more work on pinky and ring fingers than Colemak, per its README.": "Gallium fait plus travailler les auriculaires et les annulaires que Colemak, d’après son README.",
@@ -48856,6 +49311,7 @@
 			"Hands Down Neu": "Hands Down Neu",
 			"Hands Down is English first, while Ergopti is French first.": "Hands Down est d’abord pour l’anglais, alors qu’Ergopti est d’abord pour le français.",
 			"Hands Down's full benefit needs programmable firmware, while Ergopti works as an OS-level layout.": "Pour en profiter pleinement, Hands Down demande un micrologiciel programmable, alors qu’Ergopti s’installe dans le système.",
+			"Has a free plan.": "Propose une formule gratuite.",
 			"Has a prior-idle rule (Flow Tap) so a key struck mid-word is always a tap.": "A une règle de pause préalable (Flow Tap) : une touche pressée en plein mot est toujours un appui bref.",
 			"Has a prior-idle rule.": "A une règle de pause préalable.",
 			"Has a search bar to pick a snippet by name.": "A une barre de recherche pour choisir un extrait par son nom.",
@@ -48875,15 +49331,21 @@
 			"Hotstring function": "Fonction Hotstring",
 			"Hotstrings": "Hotstrings",
 			"Hundreds of guided lessons and strong classroom tooling.": "Des centaines de leçons guidées et de bons outils pour la classe.",
+			"Images, dates and formulas as well as text.": "Des images, des dates et des formules, en plus du texte.",
 			"Importers from other text expanders": "Reprise des extraits d’autres logiciels d’abréviations",
+			"Imports from TextExpander, TypeIt4Me, Typinator and CSV files on Mac.": "Importe depuis TextExpander, TypeIt4Me, Typinator et des fichiers CSV, sur Mac.",
+			"Imports from TextExpander, aText, Espanso, PhraseExpress, Alfred and macOS.": "Importe depuis TextExpander, aText, Espanso, PhraseExpress, Alfred et macOS.",
+			"Imports from many other tools, and from CSV files.": "Importe les textes de nombreux autres logiciels, et des fichiers CSV.",
 			"Imports many formats and exports layouts for Windows, macOS and Linux.": "Importe de nombreux formats et exporte les dispositions pour Windows, macOS et Linux.",
 			"Imports snippets from aText and TextExpander.": "Importe les extraits d’aText et de TextExpander.",
 			"Imports snippets from several other expanders.": "Importe les extraits de plusieurs autres logiciels d’abréviations.",
 			"Improving an existing layout with a few changes.": "Améliorer une disposition existante en quelques changements.",
+			"In maintenance mode: major fixes only, no new features.": "En simple entretien : corrections majeures seulement, aucune nouveauté.",
 			"Independent criticism of pinky and index load": "Critique indépendante de la charge de l’auriculaire et de l’index",
 			"Independent right-pinky measurement": "Mesure indépendante de l’auriculaire droit",
 			"Inexpensive and simple on both Windows and macOS.": "Peu cher et simple, sur Windows comme sur macOS.",
 			"Initial commit and macOS bundle": "Premier commit et paquet pour macOS",
+			"Inserts images, formatted text and attachments.": "Insère des images, du texte mis en forme et des pièces jointes.",
 			"Interception Tools 0.6.8": "Interception Tools 0.6.8",
 			"It also handles keys (tap-holds, layers) and gestures, which Espanso does not.": "Elle gère aussi les touches (tap-holds, couches) et les gestes, ce qu’Espanso ne fait pas.",
 			"It bundles text features (hotstrings, predictions) that KMonad leaves to other tools.": "Elle contient des fonctions de texte (abréviations, prédictions) que KMonad laisse à d’autres outils.",
@@ -48987,6 +49449,7 @@
 			"Launch article": "Article de lancement",
 			"Layouts Wiki entry": "Page du Layouts Wiki",
 			"Learning how such a search works.": "Apprendre comment fonctionne une telle recherche.",
+			"Leaves 1Password and Keychain Access alone from the start.": "N’agit pas dans 1Password ni dans Trousseaux d’accès, dès l’installation.",
 			"Length limit, boundary, confirmation and case options": "Limite de longueur, début des mots, confirmation et casse",
 			"Lets a tap then a hold repeat the tap key.": "Un appui bref suivi d’un appui long peut répéter la touche.",
 			"Letter tables for German and English are included, and others can be given.": "Des tables de lettres pour l’allemand et l’anglais sont fournies, et d’autres peuvent être ajoutées.",
@@ -49008,6 +49471,8 @@
 			"Low switching cost from QWERTY and built into all three systems.": "Peu à réapprendre depuis le QWERTY, et présente d’origine dans les trois systèmes.",
 			"MIT licence and a long track record.": "Une licence MIT et une longue histoire.",
 			"MSKLC 1.4": "MSKLC 1.4",
+			"Mac only.": "Sur Mac uniquement.",
+			"Mac users who want fine settings for each abbreviation.": "Les personnes sur Mac qui veulent régler finement chaque abréviation.",
 			"MacStadium blog": "Blog de MacStadium",
 			"Main critique of its evidence": "Principale critique de ses preuves",
 			"Maintenance mode notice": "Annonce du passage en maintenance",
@@ -49027,6 +49492,7 @@
 			"Measuring a Kalamine layout on one’s own files.": "Mesurer une disposition Kalamine sur ses propres fichiers.",
 			"Measuring a complete layout, in French or English, then installing it.": "Mesurer une disposition complète, en français ou en anglais, puis l’installer.",
 			"Measuring the same letters in several languages.": "Mesurer les mêmes lettres dans plusieurs langues.",
+			"Messages written in the browser.": "Les messages écrits dans le navigateur.",
 			"Method and analyser critique": "Méthode et critique des analyseurs",
 			"Microsoft advises against using it in games because it affects frame rate.": "Microsoft déconseille de l’utiliser dans les jeux, car il fait baisser le nombre d’images par seconde.",
 			"Microsoft's official tool for real Windows layouts.": "L’outil officiel de Microsoft pour créer de vraies dispositions Windows.",
@@ -49034,19 +49500,28 @@
 			"More Variations": "Autres variantes",
 			"Mozilla bug": "Bogue Mozilla",
 			"Needs a suitable graphics card and a command line.": "Demande une carte graphique compatible et la ligne de commande.",
+			"Neither Windows nor Linux.": "Ni Windows ni Linux.",
 			"Neo 2 2": "Neo 2 2",
+			"Never expands in password fields.": "N’agit jamais dans les champs de mot de passe.",
 			"Never expands in secure password fields on its platform.": "Ne développe jamais rien dans les champs de mot de passe sécurisés de son système.",
+			"No Linux version.": "Aucune version Linux.",
 			"No change to its code since May 2021.": "Aucune modification du code depuis mai 2021.",
 			"No chosen weights: the cost of a sequence is the time it really takes.": "Aucun poids choisi : le coût d’une suite est le temps qu’elle prend vraiment.",
 			"No dead keys and no layers beyond the main one.": "Pas de touches mortes ni d’autre couche que la principale.",
+			"No form can ask for a value while the text expands.": "Aucun formulaire ne peut demander une valeur au moment du remplacement.",
 			"No layers, dead keys or text of one’s own.": "Ni couches, ni touches mortes, ni texte personnel.",
 			"No overall score, and no web version.": "Pas de note globale, ni de version web.",
 			"No overall score, and the search grows very fast with the number of keys.": "Pas de note globale, et la recherche s’allonge très vite avec le nombre de touches.",
 			"No price stated; some server features have daily usage limits": "Aucun prix indiqué ; certaines fonctions qui passent par un serveur ont une limite par jour",
 			"No relearning for QWERTY typists, built into every system.": "Rien à réapprendre depuis le QWERTY, et présent d’origine dans tous les systèmes.",
+			"No sync service and no shared library for teams: the files have to be copied.": "Ni synchronisation ni bibliothèque d’équipe : les fichiers se copient à la main.",
 			"No text of one’s own.": "Pas de texte personnel.",
 			"No truncation in WhatsApp, Messages and Things (reported by users).": "Pas de texte coupé dans WhatsApp, Messages et Things (d’après des utilisateurs).",
+			"No version for phones.": "Aucune version pour téléphone.",
 			"Non-US layouts must be declared in keyboard_layout on Linux.": "Sur Linux, une disposition autre que l’américaine doit être déclarée dans keyboard_layout.",
+			"Not available in all applications, as Apple says.": "Absentes de certaines applications, comme l’indique Apple.",
+			"Not free after the 14-day trial.": "Payant après 14 jours d’essai.",
+			"Not free after the 21-day trial.": "Payant après 21 jours d’essai.",
 			"Obsidian forum": "Forum d’Obsidian",
 			"Offers a leader key, tap dance and a one-shot tap toggle.": "Propose une touche leader, le tap dance et la bascule d’une touche rémanente.",
 			"Offers fill-in fields inside snippets.": "Propose des champs à remplir dans les extraits.",
@@ -49057,14 +49532,18 @@
 			"Official, signed and easy: a GUI remap applies immediately.": "Officiel, signé et facile : un remappage fait dans la fenêtre s’applique aussitôt.",
 			"Offline desktop app with user-defined layouts.": "Une application hors ligne qui accepte des dispositions personnelles.",
 			"Ollama v0.40.25": "Ollama v0.40.25",
+			"On Linux under Wayland, its rules per application do not work.": "Sous Linux avec Wayland, ses règles par application ne fonctionnent pas.",
 			"On Windows, Win+L locks before its hook can act, and the issue was closed as not planned.": "Sur Windows, Win+L verrouille la session avant que Kanata puisse agir ; le problème signalé a été fermé, sans correction prévue.",
+			"On Windows, nothing expands inside a word.": "Sur Windows, rien n’est remplacé à l’intérieur d’un mot.",
 			"On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.": "Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.",
 			"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.": "Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.",
 			"One cross-platform config format for layers and tap-hold.": "Un seul format de configuration sur tous les systèmes, pour les couches et le tap-hold.",
 			"One layer, without dead keys.": "Une seule couche, sans touches mortes.",
 			"One of the widest sets of measures, and an active project.": "L’un des ensembles de mesures les plus larges, et un projet actif.",
+			"One person who works on both Mac and Windows.": "Une personne qui travaille à la fois sur Mac et sur Windows.",
 			"One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.": "Un seul fichier texte décrit, sur les trois systèmes, ce que fait un micrologiciel : couches, tap-hold, combinaisons, macros, touches leader.",
 			"One readable ranking, and a picture of any keyboard.": "Un classement facile à lire, et une image de n’importe quel clavier.",
+			"One script can expand text, change keys and automate windows.": "Un même script peut remplacer du texte, changer des touches et piloter des fenêtres.",
 			"One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.": "Un simple fichier texte donne des dispositions natives pour Windows, macOS, Linux et le web ; licence MIT.",
 			"Only a macOS bundle is recorded in the research.": "Nos recherches n’ont relevé qu’un paquet pour macOS.",
 			"Open source, with French alternative layouts built in, Ergopti among them.": "Libre, avec des dispositions françaises alternatives intégrées, dont Ergopti.",
@@ -49083,10 +49562,17 @@
 			"Output methods and licensing (search extract)": "Méthodes d’écriture et licences (extrait de recherche)",
 			"Oxeylyzer v0.2.0 (git tag)": "Oxeylyzer v0.2.0 (tag git)",
 			"PCWorld review": "Test de PCWorld",
+			"Packages of abbreviations shared by its users on Espanso Hub.": "Des paquets d’abréviations partagés par ses utilisateurs sur Espanso Hub.",
+			"Paid by the year or once for good.": "Payé à l’année ou une fois pour toutes.",
+			"Paid once, without a subscription.": "Payé une seule fois, sans abonnement.",
 			"Palette behaviour": "Comportement de la palette",
 			"Part of a suite many Windows users already install.": "Fait partie d’un ensemble d’outils que beaucoup d’utilisateurs de Windows ont déjà.",
 			"Patorjk’s analyzer with an effort model in place of the plain distance.": "L’analyseur de Patorjk avec un modèle d’effort à la place de la simple distance.",
 			"Patorjk’s analyzer with every weight open to change.": "L’analyseur de Patorjk avec tous les poids modifiables.",
+			"People at ease with text files, on several systems.": "Les personnes à l’aise avec les fichiers texte, sur plusieurs systèmes.",
+			"People who already use Alfred.": "Les personnes qui utilisent déjà Alfred.",
+			"People who already use Raycast.": "Les personnes qui utilisent déjà Raycast.",
+			"People who like to write scripts, on Windows.": "Les personnes qui aiment écrire des scripts, sur Windows.",
 			"Per-application remapping that works on Wayland.": "Un remappage par application qui fonctionne sous Wayland.",
 			"Per-set defaults (search extract)": "Réglages par défaut de chaque groupe (extrait de recherche)",
 			"Perl requirements and layout files": "Modules Perl requis et fichiers de disposition",
@@ -49103,6 +49589,7 @@
 			"Price of the paid tier that includes auto-expansion": "Prix de l’offre payante qui contient le développement automatique",
 			"Pricing": "Prix",
 			"Produces native, installable Windows layouts with an official tool.": "Produit des dispositions Windows natives, prêtes à installer, avec un outil officiel.",
+			"Professional use needs a paid license.": "L’usage professionnel demande une licence payante.",
 			"Project status": "État du projet",
 			"Project timeline": "Chronologie du projet",
 			"Projects how many lessons remain per key.": "Estime combien de leçons il reste pour chaque touche.",
@@ -49126,11 +49613,13 @@
 			"Raycast for Windows v2.18.1.0; Mac version not shown": "Raycast pour Windows v2.18.1.0 ; version Mac non affichée",
 			"Reading how a typing effort model is built.": "Lire comment se construit un modèle d’effort.",
 			"Reads Kalamine layouts only.": "Ne lit que les dispositions Kalamine.",
+			"Ready-made corrections and abbreviations in French and English, each family with its own switch.": "Des corrections et des abréviations toutes prêtes en français et en anglais, chaque famille avec son interrupteur.",
 			"Recommended family": "Famille recommandée",
 			"Refuses a single score on purpose, to avoid a misleading ranking.": "Refuse volontairement la note unique, pour éviter un classement trompeur.",
 			"Regex abbreviations": "Abréviations en expressions régulières",
 			"Regex buffer limit and named groups": "Limite de la mémoire des expressions régulières et groupes nommés",
 			"Regex triggers": "Déclencheurs en expressions régulières",
+			"Regular expressions on Mac.": "Expressions régulières sur Mac.",
 			"Release notes": "Notes de version",
 			"Releases": "Versions publiées",
 			"Reloads its configuration live from a watched JSON file.": "Recharge à chaud sa configuration, dès que son fichier JSON change.",
@@ -49147,6 +49636,7 @@
 			"Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.": "Il tourne dans le micrologiciel : chaque changement demande de reprogrammer le clavier, et il n’y a pas de règles par application.",
 			"Runs in keyboard firmware, wireless first, with runtime edits only through the alpha ZMK Studio.": "Il tourne dans le micrologiciel, d’abord pour le sans-fil, et ne se modifie à chaud que par ZMK Studio, encore en alpha.",
 			"Runs leaderboards with server-side anti-cheat checks.": "Tient des classements, avec un contrôle contre la triche sur le serveur.",
+			"Runs on Mac, Windows, iPhone and Android.": "Fonctionne sur Mac, Windows, iPhone et Android.",
 			"Runs on the keyboard, so nothing is installed on the host; runtime keymap editing with ZMK Studio.": "Tourne dans le clavier : rien à installer sur l’ordinateur ; les touches se modifient à chaud avec ZMK Studio.",
 			"Runtime options such as EndChars and MouseReset": "Options réglables pendant l’exécution, comme EndChars et MouseReset",
 			"SFU tables and design goals": "Tableaux de SFU et objectifs de conception",
@@ -49155,9 +49645,12 @@
 			"Separators, Backspace handling, backends and timing defaults": "Séparateurs, Retour arrière, méthodes d’écriture et délais par défaut",
 			"Serves the test itself as its home page, so visitors can try it at once.": "Son test est sa page d’accueil : on peut l’essayer tout de suite.",
 			"Set settings": "Réglages des groupes",
+			"Set up in YAML files: we found no settings window.": "Réglé dans des fichiers YAML : nous n’avons pas trouvé de fenêtre de réglages.",
+			"Sets French quotation marks and no-break spaces during typing.": "Pose les guillemets français et les espaces insécables pendant la frappe.",
 			"Settling the last few keys of a layout.": "Trancher la place des dernières touches d’une disposition.",
 			"Several languages, French included.": "Plusieurs langues, dont le français.",
 			"Several shapes of keyboard, and chords.": "Plusieurs formes de clavier, et les accords de touches.",
+			"Shared with other Apple devices through iCloud.": "Partagées avec les autres appareils Apple par iCloud.",
 			"Short code, easy to read and to change.": "Un code court, facile à lire et à modifier.",
 			"Shortcut sequences": "Suites de raccourcis",
 			"Shows a diagram comparing its flavours against the term.": "Montre un schéma qui compare ses variantes par rapport au délai.",
@@ -49179,6 +49672,7 @@
 			"Sparkle 2.11.0": "Sparkle 2.11.0",
 			"Standardised by ANSI and built into every system.": "Normalisée par l’ANSI et présente d’origine dans tous les systèmes.",
 			"Statistics": "Statistiques",
+			"Stores no typing, and its only connection looks for updates.": "N’enregistre rien de la frappe, et sa seule connexion cherche les mises à jour.",
 			"Studies partial changes to QWERTY as well as full layouts.": "Étudie des changements partiels de QWERTY autant que des dispositions complètes.",
 			"Suggests the swaps that improve a given layout.": "Propose les échanges de touches qui améliorent une disposition donnée.",
 			"Summary of the user manual and release notes": "Résumé du mode d’emploi et des notes de version",
@@ -49187,11 +49681,15 @@
 			"Supports regex abbreviations on Mac.": "Accepte les abréviations en expressions régulières sur Mac.",
 			"Supports regex triggers.": "Accepte des déclencheurs écrits en expressions régulières.",
 			"Switches automatically to clipboard paste for long replacements.": "Passe de lui-même par le presse-papiers pour les longs textes.",
+			"Syncs through ordinary online storage, such as Dropbox or iCloud Drive.": "Se synchronise par un stockage en ligne ordinaire, comme Dropbox ou iCloud Drive.",
 			"TapHoldManager": "TapHoldManager",
 			"Team libraries and sharing for companies.": "Des bibliothèques d’équipe et le partage pour les entreprises.",
 			"Team sharing, administration and a polished cross-device experience, including mobile.": "Partage et gestion d’équipe, et une expérience soignée sur tous les appareils, mobiles compris.",
+			"Teams that send the same answers.": "Les équipes qui envoient les mêmes réponses.",
+			"Tells when a text was typed in full although it has an abbreviation.": "Signale un texte tapé en entier alors qu’il a une abréviation.",
 			"Testimonials": "Témoignages",
 			"Testing how much a ranking depends on the weights.": "Tester à quel point un classement dépend des poids.",
+			"Text expansion inside Ergoptia, our own app.": "Les abréviations de Ergoptia, notre propre application.",
 			"Text in 13 languages and a library of about eight hundred layouts.": "Des textes dans 13 langues et une bibliothèque d’environ huit cents dispositions.",
 			"TextExpander is a cloud subscription; Ergopti is free and local.": "TextExpander est un abonnement en ligne ; Ergopti est gratuite et reste sur l’ordinateur.",
 			"The Ergo-L analyzer as a command-line tool, for Kalamine layouts.": "L’analyseur d’Ergo-L sous forme d’outil en ligne de commande, pour les dispositions Kalamine.",
@@ -49202,6 +49700,8 @@
 			"The Windows automation language Ergoptia itself uses on Windows.": "Le langage d’automatisation qu’Ergoptia utilise elle-même sur Windows.",
 			"The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script.": "Le pilote Windows est construit sur AutoHotkey ; la comparaison porte sur le fait d’écrire ses hotstrings soi-même dans un script.",
 			"The Windows release is new, and its feature parity with the Mac version is not documented.": "La version Windows est récente, et rien ne dit si elle a toutes les fonctions de celle du Mac.",
+			"The Windows version is new: 1.0 came out on November 30, 2026.": "La version Windows est récente : la 1.0 date du 30 novembre 2026.",
+			"The abbreviations built into macOS.": "Les abréviations intégrées à macOS.",
 			"The address of the page holds the layout, so copying it shares the work.": "L’adresse de la page contient la disposition : la copier suffit pour partager son travail.",
 			"The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.": "L’analyseur que cite la communauté AKL sur Discord, avec 18 corpus déjà préparés.",
 			"The analyzer used to design Ergo-L, in French; Kalamine includes the same one.": "L’analyseur qui a servi à concevoir Ergo-L, en français ; Kalamine contient le même.",
@@ -49212,6 +49712,7 @@
 			"The ending-character set is global rather than per entry.": "Les caractères de fin sont les mêmes pour toutes les entrées, sans choix par entrée.",
 			"The exact trigger rule is not documented by Apple.": "Apple ne documente pas la règle exacte de déclenchement.",
 			"The former engram.dev domain now serves an online casino; never link it. Design rationale and criticisms: packages/layout/layouts/docs/research/engram.md Design rationale and criticisms: packages/layout/layouts/docs/research/engram.md": "L’ancien domaine engram.dev mène maintenant à un casino en ligne ; ne jamais y faire de lien. Choix de conception et critiques : packages/layout/layouts/docs/research/engram.md Choix de conception et critiques : packages/layout/layouts/docs/research/engram.md",
+			"The free version stops at 10 texts.": "La version gratuite s’arrête à 10 textes.",
 			"The genetic program that produced the Halmak layout.": "Le programme génétique qui a produit la disposition Halmak.",
 			"The global reference.": "La référence mondiale.",
 			"The improved AZERTY of the French standard.": "L’AZERTY amélioré de la norme française.",
@@ -49236,6 +49737,7 @@
 			"The research did not record official installers, so no platform is listed.": "Nos recherches n’ont pas relevé d’installateurs officiels : aucun système n’est donc indiqué.",
 			"The richest feature set for custom keyboards.": "L’ensemble de fonctions le plus riche pour les claviers sur mesure.",
 			"The same features run on Windows and Linux too.": "Les mêmes fonctions existent aussi sur Windows et Linux.",
+			"The same files on Windows, macOS and Linux, free and open source.": "Les mêmes fichiers sur Windows, macOS et Linux, dans un logiciel libre et gratuit.",
 			"The scripting bridge Ergoptia uses on macOS.": "Le pont de script qu’utilise Ergoptia sur macOS.",
 			"The weights of its score were chosen by the author of the Ergopti layout, which it also ranks.": "Les poids de sa note ont été choisis par l’auteur de la disposition Ergopti, qu’il classe aussi.",
 			"The whole result is visible beside the keyboard, with the worst pairs of each measure.": "Tout le résultat est visible à côté du clavier, avec les pires paires de chaque mesure.",
@@ -49252,6 +49754,7 @@
 			"Unchanged since 2016, and the text it learned from is not published.": "Inchangé depuis 2016, et le texte dont il s’est servi n’est pas publié.",
 			"Understanding where Halmak comes from.": "Comprendre d’où vient Halmak.",
 			"Understanding why Colemak-DH moved its keys.": "Comprendre pourquoi Colemak-DH a déplacé ses touches.",
+			"Undoing an expansion with Backspace is not built in.": "Annuler un remplacement avec Retour arrière n’est pas prévu d’origine.",
 			"Uniform statistics": "Statistiques uniformes",
 			"Universal, and assumed by shortcuts and programming documentation.": "Universel, et supposé par les raccourcis et la documentation de programmation.",
 			"Up to five layouts side by side, on any text.": "Jusqu’à cinq dispositions côte à côte, sur n’importe quel texte.",
@@ -49274,12 +49777,17 @@
 			"Windows 2.0": "Windows 2.0",
 			"Windows changelog v0.58": "Journal des versions pour Windows, v0.58",
 			"Windows general availability": "Sortie de la version Windows pour tous",
+			"Windows only, and every text goes through the clipboard.": "Sur Windows uniquement, et chaque texte passe par le presse-papiers.",
+			"Windows only.": "Sur Windows uniquement.",
+			"Windows, iPhone and iPad need a yearly plan.": "Windows, iPhone et iPad demandent une formule annuelle.",
 			"Word break or match": "Séparation des mots ou correspondance",
 			"Word lists in 14 languages, French included.": "Des listes de mots dans 14 langues, dont le français.",
 			"Workman author critique": "Critique par l’auteur de Workman",
 			"Workman is English only and moves the shortcut letters that Ergopti keeps on the left.": "Workman ne vise que l’anglais et déplace les lettres des raccourcis, qu’Ergopti garde à gauche.",
 			"Works identically on any computer with no software installed, including locked-down machines.": "Fonctionne de la même façon sur tout ordinateur, sans rien installer, même sur les postes verrouillés.",
 			"Works on X11, Wayland and the console with very little overhead.": "Fonctionne sur X11, Wayland et la console, pour un coût minime.",
+			"Works with online and local AI models.": "Fonctionne avec des modèles d’IA en ligne et locaux.",
+			"Writing in French on a Mac.": "Écrire en français sur un Mac.",
 			"ZMK needs a programmable, usually wireless, keyboard; Ergoptia runs on any keyboard.": "ZMK demande un clavier programmable, le plus souvent sans fil ; Ergoptia fonctionne avec tous les claviers.",
 			"ZMK v0.3": "ZMK v0.3",
 			"Zenodo archive": "Archive Zenodo",
