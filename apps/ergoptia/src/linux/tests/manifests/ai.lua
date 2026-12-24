@@ -148,6 +148,7 @@ return {
 	"tests.unit.ai.ui.test_backend_rows_entries_outcomes",
 	"tests.unit.ai.ui.test_backend_rows_gaps_outcomes",
 	"tests.unit.ai.ui.test_backend_rows_local_outcomes",
+	"tests.unit.ai.ui.test_backend_rows_reply_cut_outcomes",
 	"tests.unit.ai.ui.test_local_server_rows_outcomes",
 	"tests.unit.ai.ui.test_model_browser_page_actions_outcomes",
 	"tests.unit.ai.ui.test_model_browser_payload_outcomes",
