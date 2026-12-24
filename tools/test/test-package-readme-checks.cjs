@@ -60,7 +60,11 @@ const RAW = `https://raw.githubusercontent.com${SLUG}`;
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-readme-links-'));
 const dir = path.join(root, 'packages', 'one');
 /** The dead links of a planted package. */
-function dead(readme, pkg = {}, isPage = (address) => ['/', '/learn'].includes(address)) {
+function dead(
+	readme,
+	pkg = {},
+	isPage = (address) => ['/', '/learn', '/learn/deep'].includes(address)
+) {
 	fs.writeFileSync(path.join(dir, 'README.md'), readme);
 	fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
 	return Links.deadLinks(dir, { isPage, root });
@@ -79,6 +83,8 @@ try {
 		`${SITE}/`,
 		`${SITE}/learn`,
 		`${SITE}/learn/`,
+		`${SITE}/learn/deep/`,
+		`https://example.org${SLUG}/main/none`,
 		`${SITE}/learn#part`,
 		REPO,
 		`${REPO}/`,
@@ -94,6 +100,9 @@ try {
 	const DEAD = {
 		'docs/none.md': 'no such file',
 		'none.md#part': 'no such file',
+		'docs/a:b.md': 'no such file',
+		[`${REPO}/x/blob/main/packages/one`]: 'no such file of the repository on main',
+		[`${RAW}/x/main/packages/one`]: 'no such file of the repository on main',
 		[`${SITE}/none`]: 'no such page of the site',
 		[`${SITE}/learn/none/`]: 'no such page of the site',
 		[`${REPO}/wiki`]: 'no such file of the repository on main',
@@ -115,6 +124,16 @@ try {
 		['one', 'two', 'five', 'six'].map((link) => `${link}: no such file`),
 		'every link outside code, in order'
 	);
+	for (const [readme, links] of [
+		['```\na ``` b\n[x](one)\n```\n[y](two)', ['two']],
+		['a ```\n[x](one)\n```\n[y](two)\n```', ['one']],
+		['```\n[x](one)\n```b\n[y](two)\n```', []]
+	])
+		assert.deepEqual(
+			dead(readme),
+			links.map((link) => `${link}: no such file`),
+			'only whole lines open and close a block'
+		);
 	assert.deepEqual(dead('No link.', { homepage: `${SITE}/none`, bugs: `${REPO}/none` }), [
 		`${SITE}/none: no such page of the site`,
 		`${REPO}/none: no such file of the repository on main`
