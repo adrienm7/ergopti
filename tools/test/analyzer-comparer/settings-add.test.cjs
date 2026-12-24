@@ -263,8 +263,12 @@ async function hostStore() {
 	assert.ok(saved().selected.includes(stored[0]));
 	assert.ok($('la-layout-list').querySelector(`[data-layout="${stored[0]}"]`));
 	HOST.store = { save: () => Promise.reject(Object.assign(new Error('full'), { code: 'FULL' })) };
+	const listed = () => [...$('la-layout-list').querySelectorAll('input')].length;
+	const [count, ticked] = [listed(), saved().selected];
 	await choose(paste(), THREE_ROWS);
 	await press(add());
+	assert.equal(listed(), count, 'a layout the host did not keep is not listed');
+	assert.deepEqual(saved().selected, ticked);
 	assert.equal(report().textContent, 'This file could not be read as a layout (FULL).');
 	assert.equal(report().className, 'la-import-report la-error');
 	delete HOST.store;

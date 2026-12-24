@@ -7387,10 +7387,11 @@
 				let id = `user_${layout.id}`;
 				for (let n = 2; byId.has(id); n++) id = `user_${layout.id}_${n}`;
 				layout.id = id;
-				layouts.push(layout);
-				byId.set(id, layout);
+				// Listed only once it is kept: a refused save leaves no layout behind.
 				if (HOST.store) await HOST.store.save(layout);
 				else imported.push(layout);
+				layouts.push(layout);
+				byId.set(id, layout);
 				own.add(id);
 				state.selected.add(id);
 				history.label({ key: 'edit_history.step.import', values: { name: layout.name } });
