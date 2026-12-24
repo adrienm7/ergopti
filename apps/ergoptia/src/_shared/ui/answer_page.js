@@ -26,7 +26,7 @@ var AnswerPage = (function () {
 	// The letters of an all-large block are this much wider (answer_page.css).
 	var LARGE_LETTERS = 1.45;
 	var MAX_RESULTS = 12;
-	var NARROW = 520;
+	var NARROW = 660;
 
 	/** Text without case or accents, for the search. */
 	function plain(text) {
