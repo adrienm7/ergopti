@@ -28,6 +28,22 @@ local function words(entries)
 	return table.concat(out, " ")
 end
 
+helpers.describe("xkb_keymap: what the log says of a text", function()
+	helpers.it("warns of each missing block and summarizes a parse", function()
+		local logged = {}
+		local logger = helpers.make_logger_stub()
+		for _, level in ipairs({ "warn", "debug" }) do
+			logger[level] = function(tag) logged[#logged + 1] = level .. (tag ~= "" and "" or " without its module") end
+		end
+		local parser = helpers.load_module_with_dependency("layouts.engine.xkb_keymap", "core.logger.engine.shim", logger)
+		parser.parse("nothing here")
+		helpers.assert_eq(logged, { "warn", "warn", "debug" })
+		logged = {}
+		parser.parse(dump("<A> = 38;", "key <A> { [ a ] };"))
+		helpers.assert_eq(logged, { "debug" })
+	end)
+end)
+
 helpers.describe("xkb_keymap: levels and their modifiers", function()
 	helpers.it("names the modifiers of the four levels a key press can reach", function()
 		helpers.assert_eq(Keymap.LEVEL_MODIFIERS, { {}, { "shift" }, { "altgr" }, { "shift", "altgr" } })
@@ -158,6 +174,11 @@ helpers.describe("xkb_keymap: the active group", function()
 			helpers.assert_eq(ok, false, "group " .. tostring(group))
 			helpers.assert_true(tostring(err):find("got " .. tostring(group), 1, true) ~= nil, tostring(err))
 		end
+	end)
+
+	helpers.it("places that error at the caller, whose group it is", function()
+		local _, err = pcall(function() local entries = Keymap.parse(TEXT, 0); return entries end)
+		helpers.assert_true(tostring(err):find("test_xkb_keymap_grammar.lua", 1, true) ~= nil, tostring(err))
 	end)
 
 	helpers.it("names the groups the layout declares, in both spellings", function()
