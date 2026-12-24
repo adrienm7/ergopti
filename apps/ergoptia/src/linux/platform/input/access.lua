@@ -100,7 +100,7 @@ function M.setup_command(deps)
 			handle:close()
 			return content
 		end)("/.flatpak-info")
-		local app_path = type(info) == "string" and info:match("\n%[Instance%]\n[^%[]-\napp%-path=([^\n]+)") or nil
+		local app_path = type(info) == "string" and info:match("\n%[Instance%][^%[]-\napp%-path=([^\n]+)") or nil
 		assert(type(app_path) == "string" and app_path:sub(1, 1) == "/",
 			"a Flatpak without its host deployment path in /.flatpak-info")
 		local driver = require("core.lifecycle.engine.installation").packaged_root(app_path)
