@@ -502,10 +502,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       compte des problèmes que quand on lance la CI »).** Done: the pre-push hook runs verify-change over the pushed
       range and its own reds block; the driver suites, their JS checks and the format run on what the change touches;
       a Windows PC boots the driver to ready (`full AHK startup smoke`), a Mac builds and tests the launcher
-      (`swift-launcher`); each check names the tools it cannot run without (`requires`, 2026-12-24). Left:
-      (a) on a Linux host, where Wine already runs the AutoHotkey suite, the startup smoke is still skipped;
-      (b) the Lua suites through WSL read the checkout over the slow Windows file bridge (Linux tap-hold: 25 modules
-      in 13 min, macOS: 16 in 11 min on this PC); find a fast path that keeps no repository copy in WSL.
+      (`swift-launcher`), a Linux host boots the driver to ready under Wine in three user states (`ahk-parse`); each
+      check names the tools it cannot run without (`requires`). The last two date from 2026-12-24. Left:
+      the Lua suites through WSL read the checkout over the slow Windows file bridge (Linux tap-hold: 25 modules in
+      13 min, macOS: 16 in 11 min on this PC); find a fast path that keeps no repository copy in WSL.
 - [ ] **Every app-meaning « Ergopti » takes the application's name** (maintainer, 2026-12-17: check every
       occurrence of the layout's name in the code base; about 90 % of them should name the application).
       `node tools/audit/product-name-occurrences.cjs` classifies each occurrence with the data rules of

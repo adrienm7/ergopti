@@ -104,7 +104,7 @@ function classifyRed(report, { retry, baseline }) {
 			(base?.loadFailures.some((failure) => failure.file === file)
 				? verdict.preExisting
 				: verdict.blocking
-			).push(`${file} does not load`);
+			).push(`${file} does not load or start`);
 		return verdict;
 	}
 	const filesOf = (tests) => [...new Set(tests.map((test) => test.file))];
