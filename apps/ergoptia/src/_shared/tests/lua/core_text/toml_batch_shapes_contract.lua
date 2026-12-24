@@ -418,6 +418,40 @@ local function register_models(helpers)
 		end
 	end)
 
+	it("batch shapes add a table above a saved model list that ends the file", function()
+		local record = '[[llm.models.user_models]]\nbackend = "b"\nname = "n" # mine'
+		local other = '[[llm.models.user_models]]\nbackend = "c"\nname = "m"\n'
+		local same, more = { { backend = "b", name = "n" } }, { { backend = "b", name = "n" }, { backend = "c", name = "m" } }
+		local mark = "\239\187\191"
+		for _, case in ipairs({
+			{ "the list unchanged", "[z]\nk = 1\n\n" .. record .. "\n", same, "[z]\nk = 1\n\n[a]\nx = 1\n\n" .. record .. "\n" },
+			{ "one more record", "[z]\nk = 1\n" .. record .. "\n", more, "[z]\nk = 1\n\n[a]\nx = 1\n\n" .. record .. "\n" .. other },
+			{ "no record left", "[z]\nk = 1\n" .. record .. "\n", {}, "[z]\nk = 1\n\n[a]\nx = 1\n\n" },
+			{ "no line ending at the end", "[z]\n" .. record, same, "[z]\n\n[a]\nx = 1\n\n" .. record },
+			{ "the comment of the list stays with it", "[z]\nk = 1\n\n# my models\n# two lines\n" .. record .. "\n", same,
+				"[z]\nk = 1\n\n[a]\nx = 1\n\n# my models\n# two lines\n" .. record .. "\n" },
+			{ "a comment on the first line", "# mine\n" .. record .. "\n", same, "[a]\nx = 1\n\n# mine\n" .. record .. "\n" },
+			{ "a value that looks like a comment is none", '[z]\nk = """\n# text"""\n' .. record .. "\n", same,
+				'[z]\nk = """\n# text"""\n\n[a]\nx = 1\n\n' .. record .. "\n" },
+			{ "the list alone in the file", record .. "\n", same, "[a]\nx = 1\n\n" .. record .. "\n" },
+			{ "the first line keeps its mark", mark .. record .. "\n", same, mark .. "[a]\nx = 1\n\n" .. record .. "\n" },
+			{ "several records", "[z]\n" .. record .. "\n" .. other, more, "[z]\n\n[a]\nx = 1\n\n" .. record .. "\n" .. other },
+			{ "a list in two places", record .. "\n[z]\n" .. other, more, record .. "\n[z]\n\n[a]\nx = 1\n\n" .. other },
+			{ "a record with a table of its own", "[z]\n" .. record .. "\n[llm.models.user_models.more]\nv = 1\n",
+				false, "[z]\n\n[a]\nx = 1\n\n" .. record .. "\n[llm.models.user_models.more]\nv = 1\n" },
+			{ "another table after the list", record .. "\n[z]\n", same, record .. "\n[z]\n\n[a]\nx = 1\n" },
+		}) do
+			local desired = case[3] or LeafRows.clone_value(LeafRows.decode_source(case[2]).llm.models.user_models)
+			local result = prepare(Writer, case[2], { assert(Records.prepare(case[2], desired, PATH)), set("a", "x", 1) })
+			eq({ result[1], tostring(result[2]), result[3] }, { true, "nil", case[4] }, case[1])
+		end
+		eq(prepare(Writer, record .. "\n", { set("a", "x", 1) })[3], record .. "\n\n[a]\nx = 1\n", "a save that leaves the list alone still appends")
+		-- Every new table goes there, in the usual order.
+		local source = record .. "\n"
+		eq(prepare(Writer, source, { assert(Records.prepare(source, same, PATH)), set("b", "x", 1), set("a", "y", 2) })[3],
+			"[a]\ny = 2\n\n[b]\nx = 1\n\n" .. source)
+	end)
+
 	it("batch shapes restore a removed model into a file left absent", function()
 		local path = "/controlled/restored.toml"
 		local source = '[[llm.models.user_models]]\nbackend = "b"\nname = "n"\n'
