@@ -66,6 +66,11 @@ local function recorded(state, name, plain)
 	end
 end
 
+--- Adds one recorded function to a backend, for the readers a test models itself.
+function M.install(state, backend, name, answer)
+	backend[name] = recorded(state, name, answer)
+end
+
 --- Runs body over a fresh capture and controlled backend, without a keymap.
 --- @param body function body(capture, state, backend)
 function M.with_backend(body)
@@ -109,7 +114,7 @@ function M.raise(message)
 end
 
 --- Replaces one backend function by an equivalent one: same answers, another owner.
-local function replace_function(name)
+function M.replace_function(name)
 	return function(_, _, backend)
 		local original = backend[name]
 		backend[name] = function(...) return original(...) end
@@ -121,9 +126,9 @@ end
 M.CHANGES = {
 	["the session"] = function(capture) helpers.assert_eq(capture.load("keymap", "C"), true) end,
 	["the native map"] = function(_, state) state.session.identity = "another-map" end,
-	["the enumerator"] = replace_function("inverse"),
-	["the capture reader"] = replace_function("capture_group"),
-	["the desktop reader"] = replace_function("source_group"),
+	["the enumerator"] = M.replace_function("inverse"),
+	["the capture reader"] = M.replace_function("capture_group"),
+	["the desktop reader"] = M.replace_function("source_group"),
 }
 
 --- Runs `change` inside the `nth` call of the backend function `name` from now on.
