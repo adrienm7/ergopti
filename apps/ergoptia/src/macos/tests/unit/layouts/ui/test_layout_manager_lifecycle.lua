@@ -133,6 +133,9 @@ helpers.describe("layout manager window: refused native steps", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("layout manager window: pending and repeated retirements", function()
 	helpers.it("settles a window that will not go before opening another", function()
 		for _, refusal in ipairs({ "delete", "release" }) do
 			for _, how in ipairs({ "throw", "false" }) do
