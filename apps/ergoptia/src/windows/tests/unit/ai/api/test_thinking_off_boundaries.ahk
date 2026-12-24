@@ -174,6 +174,7 @@ _LTOB_DialectIsReadAsItsSource() {
 	Every := LLM_ThinkingOffParseDialect('{"anthropic_thinking":{"a":"$level"},"anthropic_effort":{"b":"$level"},'
 		. '"gemini_budget":{"c":"$level"},"gemini_level":{"d":"$level"}}')
 	AssertEqual(4, Every.Count)
+	AssertThrows(LLM_ThinkingOffParseDialectSpan.Bind("toggle"), "a span that is neither a tree nor absent")
 }
 Test("LLM thinking off bounds: a dialect keeps the exact source of each template", _LTOB_DialectIsReadAsItsSource)
 
