@@ -237,6 +237,10 @@ class SharedFilesTests(TreeTestCase):
             "</xkbConfigRegistry>\n",
         )
 
+    def test_the_registry_lists_the_layouts_one_after_the_other(self):
+        two = installer.build_registry({"a": {"name": "A"}, "b": {"name": "B"}})
+        self.assertIn("    </layout>\n    <layout>\n", two)
+
     def test_the_language_codes(self):
         self.assertEqual(
             installer.ISO639_2,
