@@ -952,6 +952,7 @@
 		"test:browser:prompt-editor-initialization": "node ./tools/test/browser/prompt-editor-initialization.playwright.cjs",
 		"test:browser:keep-awake-library-add": "node ./tools/test/browser/keep-awake-library-add.playwright.cjs",
 		"test:browser:shortcut-sequences-editor": "node ./tools/test/browser/shortcut-sequences-editor.playwright.cjs",
+		"test:browser:home-row": "node ./tools/test/browser/home-row.playwright.cjs",
 		"test:browser:keyboards-editor": "node ./tools/test/browser/keyboards-editor.playwright.cjs",
 		"test:browser:personal-info-editor": "node ./tools/test/browser/personal-info-editor.playwright.cjs",
 		"test:browser:field-report-window": "node ./tools/test/browser/field-report-window.playwright.cjs",

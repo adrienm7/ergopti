@@ -612,6 +612,8 @@ local MODULES = {
 	"tests.unit.keyboard.tap_hold.test_migration",
 	"tests.unit.keyboard.tap_hold.test_shared_file",
 	"tests.unit.keyboard.tap_hold.test_keyboards_apart",
+	"tests.unit.keyboard.tap_hold.test_home_row_editor",
+	"tests.unit.keyboard.tap_hold.test_home_row_window",
 	"tests.unit.keyboard.tap_hold.test_keyboards_editor",
 	"tests.unit.keyboard.tap_hold.test_keyboards_editor_window",
 	"tests.unit.keyboard.tap_hold.test_keyboards_apart_every_key",

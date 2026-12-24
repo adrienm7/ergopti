@@ -665,9 +665,12 @@ Each names the default kept meanwhile; an answer moves into the item or into
       apart (71 rules more per keyboard); and `keyboard_device_windows_probe.ps1 -Physical` on a PC with two keyboards.
 - [ ] **109. Home row modifiers** (asked on 2026-12-24, for 2.0.0; branch `v2-per-device`). Letters of the home row that
       are modifiers while held, for the keys of the other hand, and one-shot modifiers on a layer (« Callum mods »).
-      Done: the settings (`tap_hold.toml` `[home_row]`, no menu yet), the shared decision machine with its corpus
-      (`_shared/tests/corpus/home_row/`), and the three drivers. Left: the window, then the hand checks on real
-      keyboards.
+      Done: the settings (`tap_hold.toml` `[home_row]`), the shared decision machine with its corpus
+      (`_shared/tests/corpus/home_row/`), the three drivers and the window (Tap-Holds menu, `_shared/ui/home_row`). Left,
+      by hand on a real PC, Mac and Linux machine: write a page of text fast, with no wrong shortcut; Ctrl+C, Ctrl+V and a
+      two-modifier shortcut with each hand; hold a letter and click; tap then hold a letter, which repeats; the one-shots
+      on the navigation layer; the test field of the window; lock the screen while a letter is held; two keyboards at
+      once. To confirm by the maintainer: the one-shots take the left hand of the navigation layer by default.
 - [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
       The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
       first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native

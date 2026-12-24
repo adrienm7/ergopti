@@ -332,11 +332,12 @@ local function commit(what, mutate, guard)
 	return in_force
 end
 
---- Changes the `[keyboards]` tables, for their editor (tap_hold/ui/keyboards_editor.lua).
+--- Changes the tables a window of their own edits: `[keyboards]` (tap_hold/ui/
+--- keyboards_editor.lua) and `[home_row]` (tap_hold/ui/home_row.lua).
 --- @param what string For the logs.
 --- @param mutate function (document) Edits the decoded document in place.
 --- @return boolean True when the change is saved and in force.
-function M.edit_keyboards(what, mutate)
+function M.edit_document(what, mutate)
 	return commit(what, function(document) mutate(document) end)
 end
 

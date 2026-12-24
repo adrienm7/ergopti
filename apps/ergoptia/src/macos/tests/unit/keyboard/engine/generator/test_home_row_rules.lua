@@ -15,7 +15,7 @@ local KarabinerModel = require("tests.support.karabiner_model")
 local SourceFile = require("tests.support.source_file")
 local Json = require("core.text.engine.json")
 local Contract = require("tests.lua.keyboard.home_row_contract")
-local HomeRowRules = require("keyboard.engine.runtime.home_row_rules")
+local HomeRowRules = require("tap_hold.engine.home_row_rules")
 
 local corpus = assert(Json.decode(SourceFile.read(helpers.shared("tests/corpus/home_row/vectors.json"))))
 local physical = assert(Json.decode(SourceFile.read(helpers.shared("layouts/data/keycodes/physical_keys.json")))).keys
@@ -165,6 +165,17 @@ helpers.describe("home row corpus through the Karabiner rules", function()
 				end
 			end
 		end
+	end)
+
+	helpers.it("(home-row-test-field) leaves the letters to the window while its test field has the focus", function()
+		local engine = KarabinerModel.new(rules_of({ id = "test field" }))
+		engine:advance(100000)
+		engine.variables[require("tap_hold.engine.home_row_events").name("test_field")] = 1
+		engine:down("f")
+		engine:advance(SETTLE_MS)
+		helpers.assert_eq(table.concat(strokes_of(engine), " "), "f", "the page reads the letter at its key-down")
+		engine:up("f", true)
+		helpers.assert_nil(next(engine:pressed()))
 	end)
 
 	helpers.it("replays every case a key event decides", function()

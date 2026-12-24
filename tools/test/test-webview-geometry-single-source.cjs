@@ -248,6 +248,7 @@ const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',
 	hotstring_palette: 'hotstrings/ui/hotstring_palette.lua',
+	home_row: 'tap_hold/ui/home_row.lua',
 	keyboards_editor: 'tap_hold/ui/keyboards_editor.lua',
 	shortcut_sequences_editor: 'shortcuts/ui/sequences_editor.lua',
 	action_picker: 'shortcuts/ui/action_picker/init.lua',
@@ -292,6 +293,14 @@ const MACOS_EXCLUSIONS = {
 // Each app lists RegExp builders; `m` is the manifest entry. Two host forms:
 // literal `w<W> h<H>` (Show/placeholder) and `NAME_WIDTH := <W>` globals. The
 // value is always interpolated from the manifest so this cannot pass on drift.
+/** A window whose WebViewHost base sizes it from the manifest entry it names. */
+const hosted = (file, name) => ({
+	file,
+	checks: () => [
+		new RegExp(`WebViewHost\\.TryOpen\\(\\s*${name.replace('.', '\\.')}[,)]`),
+		/^(?![\s\S]*_Geometry\(\)\s*\{)/
+	]
+});
 const WINDOWS_APPS = {
 	keyboard_map: {
 		file: 'keyboard/ui/keyboard_map_window.ahk',
@@ -399,35 +408,20 @@ const WINDOWS_APPS = {
 			new RegExp(`ACTPICK_HEIGHT\\s*:=\\s*${m.height}\\b`)
 		]
 	},
-	emulation_picker: {
-		file: 'layouts/ui/emulation_picker.ahk',
-		// The WebViewHost base sizes the window from the manifest entry.
-		checks: () => [/WebViewHost\.TryOpen\(\s*"emulation_picker"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
-	},
-	hotstring_palette: {
-		file: 'hotstrings/ui/hotstring_palette.ahk',
-		// The WebViewHost base sizes the window from the manifest entry.
-		checks: () => [/WebViewHost\.TryOpen\(\s*"hotstring_palette"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
-	},
-	shortcut_sequences_editor: {
-		file: 'shortcuts/ui/sequences_editor.ahk',
-		// The WebViewHost base sizes the window from the manifest entry.
-		checks: () => [
-			/WebViewHost\.TryOpen\(\s*"shortcut_sequences_editor"/,
-			/^(?![\s\S]*_Geometry\(\)\s*\{)/
-		]
-	},
+	emulation_picker: hosted('layouts/ui/emulation_picker.ahk', '"emulation_picker"'),
+	hotstring_palette: hosted('hotstrings/ui/hotstring_palette.ahk', '"hotstring_palette"'),
+	home_row: hosted('tap_hold/ui/home_row_window.ahk', 'WindowApp.HOME_ROW'),
+	shortcut_sequences_editor: hosted(
+		'shortcuts/ui/sequences_editor.ahk',
+		'"shortcut_sequences_editor"'
+	),
 	keep_awake_library: {
 		file: 'shortcuts/engine/keep_awake_library_window.ahk',
 		// Opened through WebViewHost.TryOpen under its manifest id; the base
 		// _Geometry reads the manifest.
 		checks: () => [/WebViewHost\.TryOpen\(\s*"keep_awake_library"/]
 	},
-	user_workflows: {
-		file: 'shortcuts/engine/workflows/editor_host.ahk',
-		// The WebViewHost base sizes the window from the manifest entry.
-		checks: () => [/WebViewHost\.TryOpen\(\s*"user_workflows"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
-	},
+	user_workflows: hosted('shortcuts/engine/workflows/editor_host.ahk', '"user_workflows"'),
 	layout_editor_window: {
 		file: 'layouts/ui/layout_manager/editor_window.ahk',
 		// The layout editor's own window, opened through WebViewHost.TryOpen under

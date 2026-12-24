@@ -1480,6 +1480,7 @@ ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 #Include tap_hold/engine/home_row.ahk
 #Include tap_hold/engine/home_row_settings.ahk
 #Include tap_hold/engine/home_row_input.ahk
+#Include tap_hold/ui/home_row_window.ahk
 BootProfile_StageBegin("layout and remaps")
 ; Every dynamic hotkey of the stage is created suspended and the suspension
 ; lifted once: AutoHotkey re-manifests all hotkeys after each enabled creation,

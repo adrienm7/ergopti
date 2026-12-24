@@ -42377,8 +42377,6 @@
 					],
 					"they_do_better": [
 						"One cross-platform config format for layers and tap-hold.",
-						"Supports home-row mods on letter keys.",
-						"Has opposite-hand and prior-idle rules.",
 						"Has an online simulator to test a configuration.",
 						"Reloads its configuration live.",
 						"One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.",
@@ -42519,9 +42517,9 @@
 						},
 						{
 							"key": "prior-idle",
-							"support": "no",
-							"fact": "There is no prior-idle condition without user-managed variables.",
-							"source": "https://gregorias.github.io/posts/home-row-mods-karabiner-elements",
+							"support": "partial",
+							"fact": "No built-in setting; since expression conditions, a rule can compare the time with a variable that every typing key sets.",
+							"source": "https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/expression/",
 							"version": "Karabiner-Elements 17.0.0",
 							"checked": "2026-12-21"
 						},
@@ -43510,8 +43508,6 @@
 						}
 					],
 					"they_do_better": [
-						"Supports home-row mods on letter keys through lettermod.",
-						"Has a prior-idle rule.",
 						"Works on X11, Wayland and the console with very little overhead.",
 						"A short INI-like file is enough for layers, overloads and chords."
 					],
@@ -44436,7 +44432,6 @@
 						}
 					],
 					"they_do_better": [
-						"Supports home-row mods on letter keys.",
 						"QMK-style layers and multi-tap buttons from a single config language on every system.",
 						"MIT licence and a long track record."
 					],
@@ -46653,9 +46648,6 @@
 					],
 					"they_do_better": [
 						"Mature tap-hold tuning (Permissive Hold, Chordal Hold) on the keyboard itself.",
-						"Supports home-row mods on letter keys.",
-						"Has an opposite-hand rule (Chordal Hold).",
-						"Has a prior-idle rule (Flow Tap) so a key struck mid-word is always a tap.",
 						"Lets a tap then a hold repeat the tap key.",
 						"Sends the modifier speculatively for mod-click.",
 						"Offers a leader key, tap dance and a one-shot tap toggle.",
@@ -49216,9 +49208,6 @@
 						}
 					],
 					"they_do_better": [
-						"Supports home-row mods on letter keys.",
-						"Has an opposite-hand rule through positional hold-tap.",
-						"Has a prior-idle rule.",
 						"Lets a tap then a hold repeat the tap key.",
 						"Offers tap dance.",
 						"Shows a diagram comparing its flavours against the term.",
@@ -49261,7 +49250,15 @@
 				},
 				{
 					"key": "home-row-mods",
-					"support": "partial"
+					"support": "yes"
+				},
+				{
+					"key": "opposite-hand",
+					"support": "yes"
+				},
+				{
+					"key": "prior-idle",
+					"support": "yes"
 				},
 				{
 					"key": "layers",
@@ -49848,17 +49845,12 @@
 			"Hands Down is English first, while Ergopti is French first.": "Hands Down est d’abord pour l’anglais, alors qu’Ergopti est d’abord pour le français.",
 			"Hands Down's full benefit needs programmable firmware, while Ergopti works as an OS-level layout.": "Pour en profiter pleinement, Hands Down demande un micrologiciel programmable, alors qu’Ergopti s’installe dans le système.",
 			"Has a free plan.": "Propose une formule gratuite.",
-			"Has a prior-idle rule (Flow Tap) so a key struck mid-word is always a tap.": "A une règle de pause préalable (Flow Tap) : une touche pressée en plein mot est toujours un appui bref.",
-			"Has a prior-idle rule.": "A une règle de pause préalable.",
 			"Has a search bar to pick a snippet by name.": "A une barre de recherche pour choisir un extrait par son nom.",
 			"Has a snippet search UI.": "A une fenêtre de recherche des extraits.",
 			"Has a snippet search hotkey.": "A un raccourci pour chercher un extrait.",
 			"Has a snippet search window.": "A une fenêtre pour chercher un extrait.",
 			"Has an online simulator to test a configuration.": "A un simulateur en ligne pour essayer une configuration.",
-			"Has an opposite-hand rule (Chordal Hold).": "A une règle de la main opposée (Chordal Hold).",
-			"Has an opposite-hand rule through positional hold-tap.": "A une règle de la main opposée, selon la position des touches.",
 			"Has an opposite-shift drill.": "A un exercice sur l’usage du Maj de l’autre main.",
-			"Has opposite-hand and prior-idle rules.": "A les règles de la main opposée et de la pause préalable.",
 			"Has texts of code as well as prose, French included.": "Propose des textes de code en plus de la prose, dont du français.",
 			"Historical Firefox lack of support": "Absence de prise en charge, autrefois, dans Firefox",
 			"History": "Histoire",
@@ -50277,8 +50269,6 @@
 			"Studies partial changes to QWERTY as well as full layouts.": "Étudie des changements partiels de QWERTY autant que des dispositions complètes.",
 			"Suggests the swaps that improve a given layout.": "Propose les échanges de touches qui améliorent une disposition donnée.",
 			"Summary of the user manual and release notes": "Résumé du mode d’emploi et des notes de version",
-			"Supports home-row mods on letter keys through lettermod.": "Accepte les modificateurs sur les lettres de la rangée de repos, avec lettermod.",
-			"Supports home-row mods on letter keys.": "Accepte les modificateurs sur les lettres de la rangée de repos.",
 			"Supports regex abbreviations on Mac.": "Accepte les abréviations en expressions régulières sur Mac.",
 			"Supports regex triggers.": "Accepte des déclencheurs écrits en expressions régulières.",
 			"Swapping a few keys on Windows, without a file.": "Échanger quelques touches sur Windows, sans fichier.",
@@ -50507,9 +50497,9 @@
 		],
 		"tests": {
 			"js_checks": 992,
-			"windows_ahk_files": 2115,
-			"macos_lua_files": 2502,
-			"linux_lua_files": 1159,
+			"windows_ahk_files": 2116,
+			"macos_lua_files": 2506,
+			"linux_lua_files": 1161,
 			"shared_lua_files": 2
 		}
 	},
