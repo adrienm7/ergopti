@@ -354,6 +354,18 @@
 			"context": {},
 			"input": "token=\"a b\" and password='' then \"more\" text",
 			"expected": "token=\"a b\" and password='' then \"more\" text"
+		},
+		{
+			"id": "key_value_key_may_end_a_longer_name",
+			"context": {},
+			"input": "GITHUB_TOKEN=abcdef123456 client_secret=q1w2e3r4 \"db_password\": \"my phrase\" MY_API_KEY: zyxwvu98 _token=aaaaaaaa",
+			"expected": "GITHUB_TOKEN=<secret> client_secret=<secret> \"db_password\": \"<secret>\" MY_API_KEY: <secret> _token=<secret>"
+		},
+		{
+			"id": "key_value_key_inside_a_word_is_kept",
+			"context": {},
+			"input": "mytoken=abcdef123456 2token=abcdef123456 GITHUB_TOKENS=abcdef123456 client_secret_count=123456",
+			"expected": "mytoken=abcdef123456 2token=abcdef123456 GITHUB_TOKENS=abcdef123456 client_secret_count=123456"
 		}
 	]
 }

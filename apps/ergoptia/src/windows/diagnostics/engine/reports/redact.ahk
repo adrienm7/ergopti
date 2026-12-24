@@ -326,7 +326,8 @@ _Redact_QuotedValueEnd(Text, From, Quote) {
 
 ; Accepts key=value / "key": "value" and keeps the key and separator.
 _Redact_AcceptKeyValue(Rules, Text, First, Last) {
-	if _Redact_CharIs(Text, First - 1, "word") || _Redact_CharIs(Text, Last + 1, "word")
+	; An underscore before the key only prefixes it (GITHUB_TOKEN)
+	if _Redact_CharIs(Text, First - 1, "alnum") || _Redact_CharIs(Text, Last + 1, "word")
 		return 0
 	Index := Last + 1
 	if _Redact_CharIs(Text, Index, "quote")
