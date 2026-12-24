@@ -5,7 +5,7 @@
  * MODULE: Comparer Compared Texts Gate
  * DESCRIPTION:
  * Which text each layout types: the « + » layouts on the keys typed, and a
- * corpus typed with the Ergopti+ shortcuts, or refused.
+ * corpus typed with the magic-key shortcuts, or refused.
  * ==============================================================================
  */
 
