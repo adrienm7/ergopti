@@ -1,294 +1,36 @@
-// tools/test/test-editor-mutation-sourceio.cjs
+// tools/test/test-editor-mutation-sourceio-navigation.cjs
 
 /**
  * ==============================================================================
- * MODULE: Layout Editor Source I/O Tests, Documents and Navigation Layer
+ * MODULE: Layout Editor Source I/O Tests, Navigation Layer File
  * DESCRIPTION:
- * Checks the reading, writing and checking of source documents, the hashes
- * and the navigation layer file of packages/layout/editor
- * (src/common/layout_editor/source_io.js), loaded from the package itself.
- *
- * FEATURES & RATIONALE:
- * 1. Expected values come from outside the module: the format document, the
- *    published FNV-1a vectors, and Node's own SHA-256.
- * 2. Refusals are checked by their stable code and path, the pair the page
- *    translates.
+ * Checks how {editor}/src/common/layout_editor/source_io.js turns a layer file
+ * into the navigation layer of a source and writes that layer back, and each
+ * refusal of one, by its stable code and path.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const { loadEditorPackage, scriptPath } = require('./lib/layout-editor-package.cjs');
+const { loadEditorPackage } = require('./lib/layout-editor-package.cjs');
+const { manifest } = require('../lib/products.cjs');
+const {
+	test,
+	runChecks,
+	refuses,
+	clone,
+	structured,
+	PLAIN_XML
+} = require('./lib/editor-mutation-sourceio.cjs');
 
 const { IO, LayerModel, DATA } = loadEditorPackage();
-const SOURCE_IO = scriptPath('src/common/layout_editor/source_io.js');
 const PLATFORMS = ['windows', 'macos', 'linux'];
-
-let checks = 0;
-
-/** Runs one named check. */
-function test(name, run) {
-	try {
-		run();
-	} catch (error) {
-		console.error(`[FAIL] ${name}`);
-		throw error;
-	}
-	checks++;
-}
-
-/** Asserts a refusal of the module: its class name, code, path and message. */
-function refuses(run, code, path) {
-	assert.throws(run, (error) => {
-		assert.equal(error.name, 'SourceIOError');
-		assert.ok(error instanceof IO.SourceIOError);
-		assert.equal(error.code, code);
-		assert.equal(error.path, path);
-		assert.equal(error.message, `${code}: ${path}`);
-		return true;
-	});
-}
-
-/** Runs a step with some page globals replaced, then restores them. */
-function withGlobals(replaced, run) {
-	const before = {};
-	for (const name of Object.keys(replaced)) before[name] = globalThis[name];
-	try {
-		Object.assign(globalThis, replaced);
-		return run();
-	} finally {
-		Object.assign(globalThis, before);
-	}
-}
-
-/** What a step throws, whatever its type. */
-function thrownBy(run) {
-	try {
-		run();
-	} catch (error) {
-		return { thrown: error };
-	}
-	return assert.fail('the step must throw');
-}
-
-const clone = (value) => JSON.parse(JSON.stringify(value));
-
-/** An editable source with some keys on its base layer. */
-function structured(keys = { KeyA: { text: 'a' } }) {
-	const doc = IO.create('demo', 'Demo');
-	doc.layers[0].keys = keys;
-	return doc;
-}
-
-/** A readable .keylayout with one key and no dead key. */
-const PLAIN_XML = [
-	'<?xml version="1.1" encoding="UTF-8"?>',
-	'<keyboard group="126" id="-5" name="Plain">',
-	'<layouts><layout first="0" last="0" mapSet="m" modifiers="mods"/></layouts>',
-	'<modifierMap id="mods" defaultIndex="0">',
-	'<keyMapSelect mapIndex="0"><modifier keys=""/></keyMapSelect>',
-	'</modifierMap>',
-	'<keyMapSet id="m"><keyMap index="0"><key code="0" output="a"/></keyMap></keyMapSet>',
-	'</keyboard>',
-	''
-].join('\n');
-
-// ========================
-// ======= 1/ Codec =======
-// ========================
-
-test('a TOML text reads as its document and writes back to the same data', () => {
-	const doc = structured({ KeyA: { text: 'é🦆' }, KeyB: { action: 'arrow_left' } });
-	const text = IO.serialize(doc);
-	assert.match(text, /^format = "ergopti-layout"$/m);
-	assert.deepEqual(clone(IO.parse(text)), { ok: true, doc: clone(doc) });
-});
-
-test('a written source ends with exactly one newline', () => {
-	const doc = structured();
-	assert.match(IO.serialize(doc), /[^\n]\n$/);
-	const write = (stringify) =>
-		withGlobals({ exports: { ...globalThis.exports, stringify } }, () => IO.serialize(doc));
-	assert.equal(
-		write(() => 'a = 1'),
-		'a = 1\n',
-		'one is added when the codec writes none'
-	);
-	assert.equal(
-		write(() => 'a = 1\n'),
-		'a = 1\n',
-		'none is added after the codec’s own'
-	);
-	assert.throws(() => IO.serialize({ ...doc, format: 'other' }), { code: 'source_format' });
-});
-
-test('a refused text answers a code and a one-line place, never throws', () => {
-	const syntax = IO.parse('format = "ergopti-layout"\nversion = = 1\n');
-	assert.equal(syntax.ok, false);
-	assert.equal(syntax.error.code, 'toml_syntax');
-	assert.deepEqual(Object.keys(syntax.error), ['code', 'path']);
-	assert.match(syntax.error.path, /^Invalid TOML document: [^\n]+$/);
-	assert.deepEqual(clone(IO.parse('format = "other"\nversion = 1\n[layout]\n[physical]\n')), {
-		ok: false,
-		error: { code: 'source_format', path: 'format' }
-	});
-});
-
-test('an error that is no refusal of the format is not turned into one', () => {
-	const failing = (error) => () =>
-		withGlobals(
-			{
-				exports: {
-					...globalThis.exports,
-					parse: () => {
-						throw error;
-					}
-				}
-			},
-			() => IO.parse('')
-		);
-	for (const error of [
-		null,
-		undefined,
-		new TypeError('internal'),
-		Object.assign(new Error('no place'), { code: 'only_a_code' }),
-		Object.assign(new Error('no code'), { path: 'only.a.path' })
-	])
-		assert.equal(thrownBy(failing(error)).thrown, error);
-});
-
-test('a page without a complete TOML codec refuses by name', () => {
-	const { parse, stringify, TomlError } = globalThis.exports;
-	const missing = {
-		ok: false,
-		error: { code: 'toml_codec_missing', path: 'vendor/smol-toml.js' }
-	};
-	const notAnObject = Object.assign(() => {}, { parse, stringify, TomlError });
-	for (const exported of [
-		null,
-		undefined,
-		notAnObject,
-		{ stringify, TomlError },
-		{ parse, TomlError },
-		{ parse: 'parse', stringify, TomlError },
-		{ parse, stringify: 'stringify', TomlError }
-	])
-		assert.deepEqual(
-			withGlobals({ exports: exported }, () => clone(IO.parse(''))),
-			missing
-		);
-	// A page that never loaded the prelude has no `exports` at all. The context
-	// takes `process` because a mutation run selects its mutant there.
-	const bare = vm.createContext({ process, LayoutSource: globalThis.LayoutSource });
-	vm.runInContext(fs.readFileSync(SOURCE_IO, 'utf8'), bare, { filename: SOURCE_IO });
-	assert.deepEqual(clone(vm.runInContext('LayoutSourceIO.parse("")', bare)), missing);
-});
-
-test('a document is checked without being changed', () => {
-	const doc = structured();
-	const before = clone(doc);
-	assert.deepEqual(clone(IO.check(doc)), { ok: true });
-	assert.deepEqual(clone(doc), before);
-	doc.layers[0].keys.KeyA = { dead_key: 'gone' };
-	assert.deepEqual(clone(IO.check(doc)), {
-		ok: false,
-		error: { code: 'source_reference', path: 'layers[0].keys.KeyA.dead_key' }
-	});
-});
-
-// ============================
-// ======= 2/ Documents =======
-// ============================
-
-test('a new source is the smallest document the format accepts', () => {
-	assert.deepEqual(clone(IO.create('my_layout', 'My layout')), {
-		format: 'ergopti-layout',
-		version: 1,
-		layout: { id: 'my_layout', name: 'My layout' },
-		physical: { base: 'iso' },
-		layers: [{ id: 'base', required: [], optional: [], keys: {} }]
-	});
-	assert.throws(() => IO.create('Not an id', 'x'), { code: 'source_invalid', path: 'layout.id' });
-});
-
-test('only a source that keeps its .keylayout is a preserved import', () => {
-	assert.equal(IO.isPreserved(structured()), false);
-	assert.equal(IO.isPreserved(IO.importKeylayout(PLAIN_XML, 'plain', 'iso')), true);
-});
-
-test('the editor always shows the four character levels', () => {
-	assert.deepEqual(clone(IO.LEVEL_LAYERS), [
-		{ id: 'base', required: [] },
-		{ id: 'shift', required: ['shift'] },
-		{ id: 'altgr', required: ['alt'] },
-		{ id: 'shift_altgr', required: ['shift', 'alt'] }
-	]);
-});
-
-test('free text becomes an identifier the format accepts', () => {
-	const cases = [
-		['Bépo Été', 'l', 'bepo_ete'],
-		['Ergo-L  (v2)', 'l', 'ergo_l_v2'],
-		['  Neo 2!! ', 'l', 'neo_2'],
-		['__a__', 'l', 'a'],
-		['2 mains', 'l', 'l_2_mains'],
-		['1 2', 'l', 'l_1_2'],
-		['x9', 'l', 'x9'],
-		['日本', 'l', 'l'],
-		['', 'layout_', 'layout'],
-		[42, 'n', 'n_42']
-	];
-	for (const [text, fallback, id] of cases) {
-		assert.equal(IO.identifierFrom(text, fallback), id, JSON.stringify(text));
-		assert.deepEqual(clone(IO.check(IO.create(id, 'x'))), { ok: true });
-	}
-});
-
-// =========================
-// ======= 3/ Hashes =======
-// =========================
-
-test('SHA-256 is the standard one at every padding boundary', () => {
-	const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
-	assert.equal(
-		IO.sha256Hex(new TextEncoder().encode('abc')),
-		'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
-		'FIPS 180-4 example'
-	);
-	for (let size = 0; size <= 130; size++) {
-		const bytes = new Uint8Array(size).map((_, i) => (i * 31 + size * 7) & 0xff);
-		assert.equal(IO.sha256Hex(bytes), digest(bytes), `${size} bytes`);
-	}
-});
-
-test('FNV-1a hashes the UTF-8 bytes as eight hex digits', () => {
-	// The 32-bit test vectors of the FNV reference (Fowler, Noll, Vo).
-	for (const [text, hash] of [
-		['', '811c9dc5'],
-		['a', 'e40c292c'],
-		['b', 'e70c2de5'],
-		['foobar', 'bf9cf968']
-	])
-		assert.equal(IO.fnv1a32(text), hash, JSON.stringify(text));
-	// Computed with integers of unbounded size, so without the module's 32-bit steps.
-	const reference = (text) => {
-		let hash = 0x811c9dc5n;
-		for (const byte of Buffer.from(text, 'utf8'))
-			hash = ((hash ^ BigInt(byte)) * 0x01000193n) % 2n ** 32n;
-		return hash.toString(16).padStart(8, '0');
-	};
-	for (let index = 0; index < 64; index++)
-		assert.equal(IO.fnv1a32(`é${index}`), reference(`é${index}`));
-	assert.match(IO.fnv1a32('x2'), /^0[0-9a-f]{7}$/, 'a leading zero is kept');
-	assert.equal(IO.fnv1a32('x2'), reference('x2'));
-});
+// The generated file still signs with the former name of the lab.
+const STUDIO = manifest.products.lab.former[0].display;
 
 // ===============================================
-// ======= 4/ Navigation layer from a file =======
+// ======= 1/ Navigation layer from a file =======
 // ===============================================
 
 /** A layers.toml holding some sections of the nav layer. */
@@ -511,7 +253,7 @@ test('a layer file the source cannot hold is refused, naming what', () => {
 });
 
 // =============================================
-// ======= 5/ Navigation layer to a file =======
+// ======= 2/ Navigation layer to a file =======
 // =============================================
 
 /** A source whose nav layer holds some keys. */
@@ -580,7 +322,7 @@ test('a source with no navigation key writes a file with no layer', () => {
 test('the file says which source it comes from and the hash of its body', () => {
 	const text = IO.navLayerFile(withNav({ KeyA: { action: 'arrow_up' } }), DATA);
 	const lines = text.split('\n');
-	assert.equal(lines[0], '# Compiled by Ergopti Studio from the navigation layer of « demo ».');
+	assert.equal(lines[0], `# Compiled by ${STUDIO} from the navigation layer of « demo ».`);
 	assert.deepEqual(lines.slice(1, 3), [
 		'# Edit that layer in the Studio and apply it again: a change made here is',
 		'# replaced the next time it is applied.'
@@ -612,4 +354,4 @@ test('a nav key no layer file can hold is refused, naming it', () => {
 	);
 });
 
-console.log(`[OK] layout editor source I/O, documents and navigation: ${checks} checks`);
+runChecks('navigation layer file');

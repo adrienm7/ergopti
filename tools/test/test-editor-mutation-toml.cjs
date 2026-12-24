@@ -19,7 +19,7 @@ const { runScript, scriptPath } = require('./lib/layout-editor-package.cjs');
 // ======= 1/ Page order ==========
 // ================================
 
-runScript(scriptPath('src/common/layout_editor/toml_prelude.js'));
+runScript(scriptPath(['src', 'common', 'layout_editor', 'toml_prelude.js']));
 const exportsObject = vm.runInThisContext('exports');
 assert.deepEqual(Object.keys(exportsObject), [], 'the prelude starts empty');
 runScript(scriptPath('ui:vendor/smol-toml.js'));
