@@ -168,6 +168,22 @@ helpers.describe("Owned runtime offer: a failed operation", function()
 		end)
 	end)
 
+	helpers.it("keeps each pending result's own text", function()
+		with_offer(function(Offer, world)
+			world.on_alert = accept
+			local remap = install_facade({ { false, "install_failed" }, { false, "install_refused" } })
+			Offer.open(remap, never)
+			Offer.open(remap, never)
+			world.on_alert = nil
+			world.fire()
+			world.fire()
+			helpers.assert_eq({ world.alerts[3][2], world.alerts[4][2] }, {
+				"karabiner.owned_install.failed|karabiner.owned_runtime_reason.failed" .. LOG_HINT,
+				"karabiner.owned_install.failed|karabiner.owned_runtime_reason.refused" .. LOG_HINT,
+			})
+		end)
+	end)
+
 	helpers.it("says what to do next instead of the reason when the offer has its own text for it", function()
 		for _, case in ipairs({
 			{ "install_cleanup_pending", "karabiner.owned_install.failed_cleanup_pending" },
@@ -296,8 +312,8 @@ helpers.describe("Owned runtime offer: the attempt journal", function()
 				"info: Owned runtime install retried by the user after attempt 2 (running).",
 			})
 			local refusal = World.failure_of(function() Offer.open_after_attempt(remap, { count = 1, outcome = "cancelled" }) end)
-			helpers.assert_true(refusal:find(
-				"owned_runtime_install.open_after_attempt(): the attempt needs no explanation", 1, true) ~= nil, refusal)
+			helpers.assert_eq((refusal:gsub("^%S+%.lua:%d+: ", "")),
+				"owned_runtime_install.open_after_attempt(): the attempt needs no explanation")
 			helpers.assert_eq(#world.alerts, 2)
 		end)
 	end)
@@ -318,6 +334,7 @@ helpers.describe("Owned runtime offer: refusal sentences", function()
 				UNCONFIRMED = "unconfirmed",
 			}) do
 				helpers.assert_eq(Offer.reason_sentence(Errors[name]), PREFIX .. sentence, name)
+				helpers.assert_eq(Offer.REASON_TEXT[Errors[name]], PREFIX .. sentence, name)
 			end
 			for reason, sentence in pairs({
 				artifact_x = "download", artifact_ = "download", artifact = "unknown",

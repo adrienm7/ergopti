@@ -8,6 +8,7 @@
 --- 1. A logger that formats and keeps every record, so a wrong level or a
 ---    broken format string is visible.
 --- 2. An i18n that keeps the key and its arguments visible: "key|arg1|arg2".
+---    A key that reaches the user without being translated fails the scenario.
 --- 3. Modal dialogs, notifications and the native timer, each scripted by the
 ---    test and recorded with every argument.
 --- Every cached module and global it replaces is restored when the scenario
@@ -26,6 +27,21 @@ local BOUNDARY = {
 	"core.logger.engine.logger", "core.i18n.engine.i18n", "core.ui.engine.dialog_util",
 	"core.ui.engine.notifications", "core.events.timer_scheduler", "core.timing.engine.deferred_work",
 }
+
+--- Notes every translation key shown to the user that no i18n call resolved.
+--- @param world table Scenario world.
+--- @param ... any What one dialog or notification shows.
+local function note_untranslated(world, ...)
+	for _, shown in ipairs({ ... }) do
+		for _, text in ipairs(type(shown) == "table" and shown or { shown }) do
+			for part in tostring(text):gmatch("[^|\n]+") do
+				if part:find("^%l+%.[%l_]+") and not world.translated[part] then
+					world.untranslated[#world.untranslated + 1] = part
+				end
+			end
+		end
+	end
+end
 
 --- Builds the recording logger.
 --- @param world table Scenario world, its records in `logs`.
@@ -54,11 +70,15 @@ function M.run(extra_modules, scenario)
 	for _, name in ipairs(extra_modules) do names[#names + 1] = name end
 	helpers.with_fresh_modules(names, function()
 		local world = { logs = {}, callbacks = {}, alerts = {}, choices = {}, notices = {}, timers = {},
-			timer_committed = true }
+			timer_committed = true, texts = {}, translated = {}, untranslated = {} }
 		package.loaded["core.logger.engine.logger"] = recording_logger(world)
 		package.loaded["core.i18n.engine.i18n"] = {
-			get = function(key) return key end,
+			get = function(key)
+				world.translated[key] = true
+				return world.texts[key] or key
+			end,
 			format = function(key, ...)
+				world.translated[key] = true
 				local parts = { key }
 				for _, value in ipairs({ ... }) do parts[#parts + 1] = tostring(value) end
 				return table.concat(parts, "|")
@@ -67,16 +87,19 @@ function M.run(extra_modules, scenario)
 		package.loaded["core.ui.engine.dialog_util"] = {
 			block_alert = function(...)
 				world.alerts[#world.alerts + 1] = { ... }
+				note_untranslated(world, ...)
 				return world.on_alert and world.on_alert(...)
 			end,
 			choose = function(...)
 				world.choices[#world.choices + 1] = { ... }
+				note_untranslated(world, ...)
 				return world.on_choose and world.on_choose(...)
 			end,
 		}
 		package.loaded["core.ui.engine.notifications"] = {
 			notify = function(title, body, kind, on_click)
 				world.notices[#world.notices + 1] = { title = title, body = body, kind = kind, on_click = on_click }
+				note_untranslated(world, title, body)
 				if world.on_notify then return world.on_notify() end
 				return true
 			end,
@@ -110,6 +133,7 @@ function M.run(extra_modules, scenario)
 			return timer.delay
 		end
 		scenario(world)
+		helpers.assert_eq(world.untranslated, {}, "every text shown to the user goes through i18n")
 	end)
 end
 

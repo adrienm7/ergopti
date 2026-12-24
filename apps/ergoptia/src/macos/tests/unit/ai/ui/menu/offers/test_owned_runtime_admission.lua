@@ -227,6 +227,9 @@ helpers.describe("Owned runtime admission: progress session", function()
 			helpers.assert_nil(world.progress.current())
 			helpers.assert_eq(world.take_logs(TAG)[2], "success: The installed owned runtime is admitted (ready).",
 				"a handed session is no warning")
+			for _, line in ipairs(world.take_logs("remap.install_progress")) do
+				helpers.assert_nil(line:find("^debug: "), "nothing is reported after the session ended: " .. line)
+			end
 		end)
 		with_install(function(install, world)
 			install({ status = function() return { state = "unavailable", reason = "runtime_not_installed" } end,
