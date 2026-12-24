@@ -37,7 +37,8 @@ helpers.describe("preview surface: the newer call wins", function()
 	end)
 
 	helpers.it("shown while an old lifetime was cancelled, it stays", function()
-		for name, call in pairs({ show = AFTER_SETTLING.show, hide = function(preview) return preview.hide() end,
+		for name, call in pairs({ show = AFTER_SETTLING.show,
+			["show of nothing"] = function(preview) return preview.show({}, "star") end, hide = function(preview) return preview.hide() end,
 			note_covered = AFTER_SETTLING.note_covered, destroy = AFTER_SETTLING.destroy }) do
 			Fixture.run(nil, function(preview, state)
 				show(preview, state, "one")
