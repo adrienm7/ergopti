@@ -77,7 +77,8 @@
 		"layouts.windows_installers": "{layouts}/catalog/platforms/windows",
 		"layouts.macos_bundles": "{layouts}/catalog/platforms/macos/bundles",
 		"layouts.macos_archive": "{layouts}/catalog/platforms/macos/archive",
-		"site.assets": "{site}/static"
+		"site.assets": "{site}/static",
+		"dictionary.package": "{packages}/features/dictionary"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -591,6 +592,30 @@
 		{
 			"to": "{ergoptia.windows}/hotstrings/hotstrings.ahk",
 			"from": ["{hotstrings}/src/windows/hotstrings.ahk"]
+		},
+		{
+			"to": "{ergoptia.shared}/dictionary/engine",
+			"from": ["{dictionary.package}/src/common/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/dictionary/data",
+			"from": ["{dictionary.package}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/dictionary",
+			"from": ["{dictionary.package}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.windows}/dictionary/engine",
+			"from": ["{dictionary.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/dictionary/engine",
+			"from": ["{dictionary.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/dictionary/engine",
+			"from": ["{dictionary.package}/src/linux/engine"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
@@ -656,7 +681,10 @@
 			"task": "Change a CI workflow",
 			"path": "{github.workflows}"
 		},
-		{ "task": "Change the social preview picture", "path": "{tools}/social-preview" },
+		{
+			"task": "Change the social preview picture",
+			"path": "{tools}/social-preview"
+		},
 		{
 			"task": "Change an agent skill",
 			"path": "{agents}/skills"
