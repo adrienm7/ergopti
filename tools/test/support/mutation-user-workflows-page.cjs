@@ -214,12 +214,13 @@ class Element {
 		this.append(...nodes);
 	}
 
-	cloneNode() {
+	cloneNode(deep = false) {
 		const copy = new Element(this.tag, this.ownerDocument);
 		for (const [name, value] of this.attributes) copy.attributes.set(name, value);
-		copy.append(
-			...this.childNodes.map((node) => (node instanceof Element ? node.cloneNode() : node))
-		);
+		if (deep)
+			copy.append(
+				...this.childNodes.map((node) => (node instanceof Element ? node.cloneNode(true) : node))
+			);
 		return copy;
 	}
 
@@ -311,7 +312,7 @@ class Document {
 	}
 
 	getElementById(id) {
-		return this.root.descendants.find((element) => element.id === id) || null;
+		return this.root.descendants.find((element) => id !== '' && element.id === id) || null;
 	}
 
 	querySelectorAll(selector) {
@@ -385,7 +386,9 @@ function outline(element, indent = '') {
 	const attributes = [...element.attributes]
 		.filter(([name]) => name !== 'class' && name !== 'id' && !name.startsWith('data-i18n'))
 		.sort(([a], [b]) => (a < b ? -1 : 1))
-		.map(([name, value]) => (value === '' && name !== 'value' && name !== 'type' ? name : `${name}=${value}`));
+		.map(([name, value]) =>
+			value === '' && name !== 'value' && name !== 'type' ? name : `${name}=${value}`
+		);
 	if (element.tag === 'select') attributes.push(`selected=${element.selectedIndex}`);
 	if (element.tag === 'input' || element.tag === 'textarea')
 		attributes.push(`value=${element.value}`);

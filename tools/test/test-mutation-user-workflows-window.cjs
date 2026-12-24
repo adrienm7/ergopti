@@ -56,6 +56,8 @@ test('the page asks for its data once, as soon as it is loaded', () => {
 
 test('before its data, the window is an empty one with nothing to act on', () => {
 	const page = loadPage();
+	page.window.onRunEnd({ op: 'done' });
+	assert.deepEqual(enabled(page), []);
 	page.window.onImported({ ok: true, workflows: [] });
 	assert.deepEqual(listOf(page), []);
 	assert.equal(page.byId('list-empty').hidden, false);
@@ -203,7 +205,10 @@ test('a new id already in the document is drawn again', () => {
 });
 
 test('Duplicate adds an independent copy under a new id and selects it', () => {
-	const workflows = [workflow([{ ...NOTIFY }], { images: { pic: 'AA' } }), workflow([], { id: 'z' })];
+	const workflows = [
+		workflow([{ ...NOTIFY }], { images: { pic: 'AA' } }),
+		workflow([], { id: 'z' })
+	];
 	const page = openPage(workflows, {}, { random: [0.5] });
 	page.click('btn-duplicate');
 	assert.deepEqual(plain(workflows[2]), {
@@ -493,7 +498,9 @@ test('a picked image is stored under a free identifier of its file name', () => 
 		[long, long.slice(0, 24)],
 		[long, long.slice(0, 20) + '_2']
 	];
-	names.forEach(([name], index) => page.window.onImagePicked({ ok: true, name, data: 'D' + index }));
+	names.forEach(([name], index) =>
+		page.window.onImagePicked({ ok: true, name, data: 'D' + index })
+	);
 	assert.deepEqual(
 		Object.entries(workflows[0].images),
 		names.map(([, stored], index) => [stored, 'D' + index])

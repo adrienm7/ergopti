@@ -62,6 +62,7 @@ test('a click on the header toggles, except on a real control', () => {
 		const control = page.document.createElement(tag);
 		const inner = control.appendChild(page.document.createElement('b'));
 		page.cell('ollama').onclick({ target: control });
+		assert.equal(open(page, 'ollama'), false, tag);
 		page.cell('ollama').onclick({ target: inner });
 		assert.equal(open(page, 'ollama'), false, tag);
 	}
@@ -213,6 +214,7 @@ function header(backend, payload, options) {
 test('the install button captions each state', () => {
 	const cases = [
 		[{ state: 'available' }, 'Install Ollama', false, undefined],
+		[{ state: 'available', reason_key: 'reason.arch' }, 'Install Ollama', false, undefined],
 		[{ state: 'running', percent: 0 }, 'Installing Ollama 0%', true, undefined],
 		[{ state: 'running', percent: null }, 'Installing Ollama', true, undefined],
 		[{ state: 'installed' }, 'model', true, 'Installed <Ollama>'],
@@ -222,6 +224,7 @@ test('the install button captions each state', () => {
 	];
 	for (const [install, text, disabled, title] of cases) {
 		const button = header({ install }).tools().children[0];
+		assert.equal(button.tagName, 'BUTTON');
 		assert.equal(button.type, 'button');
 		assert.equal(button.className, 'act install');
 		assert.equal(button.textContent, install.state === 'installed' ? 'Installed <{name}>' : text);
@@ -686,4 +689,49 @@ test('the footer is set at load, before any payload', () => {
 	const page = loadPage({ strings: null });
 	assert.equal(page.byId['btn-use'].disabled, true);
 	assert.equal(page.byId['btn-disable'].hidden, true);
+});
+
+test('headers and tools are built from the elements a browser expects', () => {
+	const { page } = sectionPage({
+		backends: [
+			{ ...OLLAMA, add_model: true, actions: [{ id: 'p' }], providers: [{ id: 'q' }] },
+			API
+		]
+	});
+	const tags = (elements) => elements.map((el) => el.tagName);
+	assert.equal(page.headRow('ollama').tagName, 'TR');
+	assert.equal(page.sectionToggle('ollama\u0000a').tagName, 'BUTTON');
+	assert.equal(page.sectionToggle('ollama\u0000a').parentNode.parentNode.parentNode.tagName, 'TR');
+	assert.equal(page.toggle('ollama').tagName, 'BUTTON');
+	assert.deepEqual(tags(page.cell('ollama').children), ['H2', 'P', 'P']);
+	assert.deepEqual(tags(page.paragraph('ollama', 'group-tools').children), ['BUTTON']);
+	assert.deepEqual(tags(page.paragraph('ollama', 'group-add').children), [
+		'LABEL',
+		'BUTTON',
+		'OUTPUT',
+		'LABEL',
+		'BUTTON'
+	]);
+	assert.equal(page.paragraph('ollama', 'group-add').children[0].children[0].tagName, 'INPUT');
+});
+
+test('the source button opens the link it was drawn with', () => {
+	const model = { name: 's', backend: 'ollama', url: 'shown' };
+	const { page } = rowPage({ models: [model] });
+	model.url = 'later';
+	press(page, 's', 'source');
+	assert.deepEqual(page.take(), [{ action: 'open_url', url: 'shown' }]);
+});
+
+test('a row without a backend sends a message without one', () => {
+	const page = pageWith({});
+	const sent = [];
+	page.window.webkit.messageHandlers.model_browser_bridge.postMessage = (message) =>
+		sent.push(Object.keys(message));
+	page.context.runAction({ name: 'l', installed: true }, 'use');
+	page.context.runAction({ name: 'l', actions: [{ id: 'z' }] }, 'row', null, '0');
+	assert.deepEqual(sent, [
+		['action', 'name'],
+		['action', 'id', 'name']
+	]);
 });

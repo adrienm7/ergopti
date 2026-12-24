@@ -131,7 +131,10 @@ test('the images are bounded, and the first bad name in order is told', () => {
 	const limits = { images_max: 2 };
 	const image = PNG + 'A';
 	assert.equal(refusal({ images: { a: image, b: image } }, limits), null);
-	assert.equal(refusal({ images: { a: image, b: image, c: image } }, limits), 'too_many_images /images');
+	assert.equal(
+		refusal({ images: { a: image, b: image, c: image } }, limits),
+		'too_many_images /images'
+	);
 	assert.equal(refusal({ images: { z: 1, m: 2, a: image } }), 'bad_type /images/m');
 });
 

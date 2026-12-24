@@ -209,12 +209,7 @@ test('a list of steps draws its own box, and an absent one is created', () => {
 				'  p.field',
 				'    label [for=f-1-condition-type] "<field.type>"'
 			],
-			[
-				'fieldset.nested',
-				'  legend "<field.then>"',
-				'  ol.steps',
-				'    li.add-step'
-			],
+			['fieldset.nested', '  legend "<field.then>"', '  ol.steps', '    li.add-step'],
 			['fieldset.nested', '  legend "<field.else>"', '  ol.steps', '    li.add-step']
 		]
 	);
@@ -408,7 +403,9 @@ test('a target draws its type, then the fields of that type', () => {
 					...values('image', 'text')
 				)
 			),
-			...nested(field('f-1-target-text', 'text', '  input#f-1-target-text [type=text; value=OK]', HINT))
+			...nested(
+				field('f-1-target-text', 'text', '  input#f-1-target-text [type=text; value=OK]', HINT)
+			)
 		]
 	);
 });
@@ -438,9 +435,7 @@ test('a condition draws its type, then the fields it declares', () => {
 				...values('clipboard', 'variable')
 			)
 		),
-		...nested(
-			optional(`${id}-variable`, 'variable', `  input#${id}-variable [type=text; value=]`)
-		),
+		...nested(optional(`${id}-variable`, 'variable', `  input#${id}-variable [type=text; value=]`)),
 		...nested(
 			field(
 				`${id}-op`,
@@ -449,9 +444,7 @@ test('a condition draws its type, then the fields it declares', () => {
 				...values('equals', 'contains', 'starts_with', 'empty')
 			)
 		),
-		...nested(
-			optional(`${id}-value`, 'value', `  textarea#${id}-value [rows=2; value=]`, HINT)
-		)
+		...nested(optional(`${id}-value`, 'value', `  textarea#${id}-value [rows=2; value=]`, HINT))
 	]);
 	page.change(`${id}-variable`, 'seen');
 	assert.equal(condition.variable, 'seen');

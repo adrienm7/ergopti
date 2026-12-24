@@ -159,6 +159,7 @@ test('the search reads name, family and provider, trimmed and case-insensitive',
 	assert.deepEqual(found('qwen'), ['n2']);
 	assert.deepEqual(found('meta'), ['n3']);
 	assert.deepEqual(found('stryker was here'), []);
+	assert.deepEqual(found('stryker'), []);
 	assert.equal(page.byId.empty.style.display, 'block');
 	assert.equal(page.byId.count.textContent, '0/3');
 	assert.equal(page.bodies().length, 0);
@@ -572,4 +573,21 @@ test('a render replaces the previous bodies and keeps other table children', () 
 	page.table.querySelectorAll = undefined;
 	page.context.render();
 	assert.equal(page.table.children.length, 3);
+});
+
+test('a row without a name matches no search', () => {
+	const page = pageWith({ backends: [], models: [{ family: 'f' }] });
+	page.search('stryker');
+	assert.equal(page.rows().length, 0);
+});
+
+test('each half of the split filter lists its backends one after the other', () => {
+	const page = pageWith({ backends: [OLLAMA, MLX, API, API2] });
+	assert.equal(
+		page.byId['backend-filter'].innerHTML,
+		'<option value="">All backends</option><optgroup label="Local">' +
+			'<option value="mlx">🍎 MLX</option><option value="ollama">🦙 Ollama</option>' +
+			'</optgroup><optgroup label="Remote">' +
+			'<option value="api">☁ API</option><option value="api2">Other</option></optgroup>'
+	);
 });

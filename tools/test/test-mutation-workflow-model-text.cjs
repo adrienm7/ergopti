@@ -54,7 +54,8 @@ test('utf8Bytes counts the bytes of each code point width', () => {
 		['\udbff\udfff', 4],
 		['a\u00e9\u20ac\ud83d\ude00z', 11]
 	];
-	for (const [text, bytes] of widths) assert.equal(Model.utf8Bytes(text), bytes, JSON.stringify(text));
+	for (const [text, bytes] of widths)
+		assert.equal(Model.utf8Bytes(text), bytes, JSON.stringify(text));
 });
 
 test('utf8Bytes refuses a lone surrogate wherever it stands', () => {
@@ -174,5 +175,8 @@ test('a text is bounded in bytes, and empty only where the field says so', () =>
 	assert.equal(line('\ud800'), 'bad_text /steps/0/app');
 	assert.equal(line(5), 'bad_type /steps/0/app');
 	assert.equal(refusal({ kind: 'set_variable', name: 'v', value: '' }), null);
-	assert.equal(refusal({ kind: 'set_variable', name: 'v', value: '\u0000' }), 'bad_text /steps/0/value');
+	assert.equal(
+		refusal({ kind: 'set_variable', name: 'v', value: '\u0000' }),
+		'bad_text /steps/0/value'
+	);
 });
