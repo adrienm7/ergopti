@@ -1154,6 +1154,150 @@
 			"cmd": "node",
 			"args": ["tools/test/test-lib-logger-lifecycle-pairing.cjs"],
 			"repro": "node tools/test/test-lib-logger-lifecycle-pairing.cjs"
+		},
+		{
+			"id": "quality-js-facts",
+			"ordinal": 1009,
+			"name": "Quality scan: the functions, complexity and tokens read in JavaScript",
+			"cmd": "node",
+			"args": ["tools/test/test-quality-js-facts.cjs"],
+			"repro": "node tools/test/test-quality-js-facts.cjs"
+		},
+		{
+			"id": "quality-lua-facts",
+			"ordinal": 1010,
+			"name": "Quality scan: the functions, complexity and tokens read in Lua",
+			"cmd": "node",
+			"args": ["tools/test/test-quality-lua-facts.cjs"],
+			"repro": "node tools/test/test-quality-lua-facts.cjs"
+		},
+		{
+			"id": "quality-cross-file",
+			"ordinal": 1011,
+			"name": "Quality scan: clones and import cycles across files",
+			"cmd": "node",
+			"args": ["tools/test/test-quality-cross-file.cjs"],
+			"repro": "node tools/test/test-quality-cross-file.cjs"
+		},
+		{
+			"id": "quality-css-scan",
+			"ordinal": 1012,
+			"name": "Quality scan: colours, pixels and !important counted in styles",
+			"cmd": "node",
+			"args": ["tools/test/test-quality-css-scan.cjs"],
+			"repro": "node tools/test/test-quality-css-scan.cjs"
+		},
+		{
+			"id": "quality-engine-floor",
+			"ordinal": 1013,
+			"name": "Quality scan: syntax and APIs the oldest engines lack",
+			"cmd": "node",
+			"args": ["tools/test/test-quality-engine-floor.cjs"],
+			"repro": "node tools/test/test-quality-engine-floor.cjs"
+		},
+		{
+			"id": "script-source-reader",
+			"ordinal": 1014,
+			"name": "Script source reader: comments, strings and labels of AutoHotkey and Lua",
+			"cmd": "node",
+			"args": ["tools/test/test-script-source-reader.cjs"],
+			"repro": "node tools/test/test-script-source-reader.cjs"
+		},
+		{
+			"id": "onboarding-page-parts",
+			"ordinal": 1015,
+			"name": "Onboarding generators: ticks, options, practice and tap-holds of a page",
+			"cmd": "node",
+			"args": ["tools/test/test-onboarding-page-parts.cjs"],
+			"repro": "node tools/test/test-onboarding-page-parts.cjs"
+		},
+		{
+			"id": "package-readme-checks",
+			"ordinal": 1016,
+			"name": "Published README checks: examples that run and links that resolve",
+			"cmd": "node",
+			"args": ["tools/test/test-package-readme-checks.cjs"],
+			"repro": "node tools/test/test-package-readme-checks.cjs"
+		},
+		{
+			"id": "payload-exclusion-rules",
+			"ordinal": 1017,
+			"name": "Payload exclusions: what each rule leaves out and refuses",
+			"cmd": "node",
+			"args": ["tools/test/test-payload-exclusion-rules.cjs"],
+			"repro": "node tools/test/test-payload-exclusion-rules.cjs"
+		},
+		{
+			"id": "text-and-colour-helpers",
+			"ordinal": 1018,
+			"name": "tools/lib helpers: text escapes, MD4, sentences, OKLCH and TOML values",
+			"cmd": "node",
+			"args": ["tools/test/test-text-and-colour-helpers.cjs"],
+			"repro": "node tools/test/test-text-and-colour-helpers.cjs"
+		},
+		{
+			"id": "tool-owned-readers",
+			"ordinal": 1019,
+			"name": "tools/lib readers: menu source, Python host, shell names and descriptors",
+			"cmd": "node",
+			"args": ["tools/test/test-tool-owned-readers.cjs"],
+			"repro": "node tools/test/test-tool-owned-readers.cjs"
+		},
+		{
+			"id": "site-readers",
+			"ordinal": 1020,
+			"name": "Site content readers: README parts and their translations",
+			"cmd": "node",
+			"args": ["tools/test/test-site-readers.cjs"],
+			"repro": "node tools/test/test-site-readers.cjs"
+		},
+		{
+			"id": "site-js-api-reader",
+			"ordinal": 1021,
+			"name": "Site API reader: the public functions of a package and their documentation",
+			"cmd": "node",
+			"args": ["tools/test/test-site-js-api-reader.cjs"],
+			"repro": "node tools/test/test-site-js-api-reader.cjs"
+		},
+		{
+			"id": "repository-naming-readers",
+			"ordinal": 1022,
+			"name": "Path and product manifests: ids, moved paths, names and placeholders",
+			"cmd": "node",
+			"args": ["tools/test/test-repository-naming-readers.cjs"],
+			"repro": "node tools/test/test-repository-naming-readers.cjs"
+		},
+		{
+			"id": "module-registry-rules",
+			"ordinal": 1023,
+			"name": "Module registry: schema, places, graph, READMEs and template rules",
+			"cmd": "node",
+			"args": ["tools/test/test-module-registry-rules.cjs"],
+			"repro": "node tools/test/test-module-registry-rules.cjs"
+		},
+		{
+			"id": "owned-runtimes-registry",
+			"ordinal": 1024,
+			"name": "Owned runtimes registry: refused rows, tables and regions",
+			"cmd": "node",
+			"args": ["tools/test/test-owned-runtimes-registry.cjs"],
+			"repro": "node tools/test/test-owned-runtimes-registry.cjs"
+		},
+		{
+			"id": "platform-parity-rules",
+			"ordinal": 1025,
+			"name": "Platform parity table: spellings, owners and refusals of the gate",
+			"cmd": "node",
+			"args": ["tools/test/test-platform-parity-rules.cjs"],
+			"repro": "node tools/test/test-platform-parity-rules.cjs"
+		},
+		{
+			"id": "catalogue-label-and-layout-readers",
+			"ordinal": 1026,
+			"name": "Menu label order and the analyzer data the site reads",
+			"cmd": "node",
+			"args": ["tools/test/test-catalogue-label-and-layout-readers.cjs"],
+			"repro": "node tools/test/test-catalogue-label-and-layout-readers.cjs"
 		}
 	]
 }
