@@ -510,7 +510,12 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			'e2e-hs',
 			'package-macos',
 			'launch',
+			'apple-ollama-build',
+			'apple-e2e',
+			'apple-launch',
 			'macos-ok',
+			'apple-ok',
+			'apple-unproven',
 			'macos-rows-ok'
 		],
 		'ci-linux.yml': [
@@ -544,6 +549,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		'integration-hs': 'inputs.tail',
 		// Its cells wait for the native builds to end, whatever their result.
 		'e2e-hs': require('./fixtures/macos-stage-source.cjs').E2E_CONDITION,
+		...require('./fixtures/macos-stage-source.cjs').APPLE_CONDITIONS,
 		'integration-linux': 'inputs.tail',
 		'windows-ok': 'always() && inputs.tail',
 		'macos-ok': 'always() && inputs.tail',
@@ -578,7 +584,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			);
 			assert.equal(
 				pipeline.field(job.body, 'continue-on-error'),
-				null,
+				MacStage.toleranceOf(job.id),
 				job.id + ': a failure cannot be converted into success'
 			);
 			for (const step of pipeline.steps(job.body)) {
@@ -625,8 +631,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			)
 		);
 	}
-	assert.equal(jobs - 1, 42);
-	assert.equal(jobs, 43);
+	assert.equal(jobs - 1, 47);
+	assert.equal(jobs, 48);
 	assert(steps > 150, 'full step inventory cannot be vacuous');
 	const rootSource = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 	const rootJobs = pipeline.jobsOfText(rootSource, '.github/workflows/ci.yml');
