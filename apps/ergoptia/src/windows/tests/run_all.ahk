@@ -1078,6 +1078,12 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/prediction/test_prediction_answer_sequence.ahk
 #Include unit/ai/prediction/test_prediction_final_answer.ahk
 #Include unit/ai/prediction/test_prediction_concurrent_rows.ahk
+#Include unit/ai/prediction/test_prediction_text_origin.ahk
+#Include unit/ai/prediction/test_prediction_model_input.ahk
+#Include unit/ai/prediction/test_prediction_cache_and_floor.ahk
+#Include unit/ai/prediction/test_prediction_ollama_request.ahk
+#Include unit/ai/prediction/test_prediction_paint_owner.ahk
+#Include unit/ai/prediction/test_prediction_stream_and_batch.ahk
 #Include unit/ai/prediction/test_engine_state.ahk
 #Include unit/ai/prediction/test_engine_keystroke_timing.ahk
 #Include unit/ai/prediction/test_engine_chain_and_cancellation.ahk
