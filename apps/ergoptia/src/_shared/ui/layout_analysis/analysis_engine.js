@@ -8983,12 +8983,15 @@ var LAYOUT_ANALYSIS = (function () {
 	function markIndex(total, reference) {
 		if (!Number.isFinite(total) || !Number.isFinite(reference))
 			throw new Error('layout_analysis: a mark needs a finite total and a finite QWERTY total');
-		if (!(reference < 0))
+		if (!(reference < 0)) {
+			// Taken from 0, not negated: a total of 0 costs 0, which a page would write « -0 ».
+			const cost = 0 - reference;
 			throw new AnalysisError(
 				'mark_reference_cost',
-				{ cost: -reference },
-				`QWERTY costs ${-reference} points on these settings; the mark needs it to cost more than 0`
+				{ cost },
+				`QWERTY costs ${cost} points on these settings; the mark needs it to cost more than 0`
 			);
+		}
 		return 100 * (2 - total / reference);
 	}
 
