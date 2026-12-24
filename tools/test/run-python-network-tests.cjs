@@ -45,6 +45,7 @@ const NEEDS = {
 const FILES = {
 	'test_managed_http.py': ['posix', 'httpx2'],
 	'test_native_http.py': ['posix'],
+	'test_native_http_bounds.py': ['posix'],
 	'test_native_ollama_api.py': ['posix'],
 	'test_python_network_proxy_policy.py': [],
 	'test_python_proxy_auth_relay.py': []
