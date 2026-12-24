@@ -107,6 +107,14 @@ _LXN_Homepage(Dir, Log, Deps) {
 }
 Test("exact layout names: a link opened in the browser has no final line break (trailing-newline-2026-12-24)", _LXN_Links)
 
+_LXN_RefusesStudio(Field) {
+	AssertThrows(() => _LSB_SmallStudio(Map(Field, _LSB_Defaults()["studio"][Field] . "`n")), "the studio " . Field)
+}
+
+_LXN_RefusesSource(Field) {
+	AssertThrows(() => _LSB_Small(Map(Field, _LSB_Defaults()["source"][Field] . "`n")), "the source " . Field)
+}
+
 _LXN_StoredNames() {
 	Source := SourceStore_SharedSettings(), Studio := StudioStore_SharedSettings()
 	AssertEqual("", SourceStore_Check(Source, Map("filename", "a.toml", "text", "x")))
@@ -116,8 +124,8 @@ _LXN_StoredNames() {
 	AssertTrue(StudioStore_ValidId(Studio, "user_a"))
 	AssertFalse(StudioStore_ValidId(Studio, "user_a`n"), "the shared pattern is held to the end of the id")
 	for Field in ["corpus_prefix", "setup_stub_file", "file"]
-		AssertThrows(() => _LSB_SmallStudio(Map(Field, _LSB_Defaults()["studio"][Field] . "`n")), "the studio " . Field)
+		_LXN_RefusesStudio(Field)
 	for Field in ["folder", "nav_file", "compiled_suffix", "compiled_format"]
-		AssertThrows(() => _LSB_Small(Map(Field, _LSB_Defaults()["source"][Field] . "`n")), "the source " . Field)
+		_LXN_RefusesSource(Field)
 }
 Test("exact layout names: a stored file or layout has no final line break (trailing-newline-2026-12-24)", _LXN_StoredNames)
