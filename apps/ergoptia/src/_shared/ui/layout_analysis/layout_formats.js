@@ -1401,6 +1401,26 @@ var LAYOUT_FORMATS = (function () {
 	}
 
 	/**
+	 * Names the states of one file's Kalamine dead keys. Names can slug alike
+	 * (*? and *!), so a later key's state is numbered and keeps its own rules.
+	 * @param {Map<string, string>} accents - Filled with state → accent.
+	 * @returns {function(string): string} A dead key id → its state.
+	 */
+	function kalamineStates(accents) {
+		const states = new Map();
+		return (id) => {
+			if (!states.has(id)) {
+				const accent = KALAMINE_DEAD[id] || `dead_${Array.from(id).slice(1).join('')}`;
+				let state = slug(accent);
+				for (let n = 2; accents.has(state); n++) state = `${slug(accent)}_${n}`;
+				accents.set(state, accent);
+				states.set(id, state);
+			}
+			return states.get(id);
+		};
+	}
+
+	/**
 	 * Reads a Kalamine JSON (x-keyboard): keymap code → [base, shift, altgr,
 	 * shift_altgr], dead keys written *^ and the custom one **.
 	 * @param {object} json - The parsed file.
@@ -1411,12 +1431,7 @@ var LAYOUT_FORMATS = (function () {
 		const name = json.name || 'Kalamine layout';
 		const result = start('kalamine_json', slug(name), name);
 		const accents = new Map();
-		const deadState = (id) => {
-			const accent = KALAMINE_DEAD[id] || `dead_${Array.from(id).slice(1).join('')}`;
-			const state = slug(accent);
-			if (!accents.has(state)) accents.set(state, accent);
-			return state;
-		};
+		const deadState = kalamineStates(accents);
 		for (const [code, levels] of Object.entries(json.keymap)) {
 			if (!Array.isArray(levels)) continue;
 			levels.slice(0, LAYERS).forEach((value, layer) => {
@@ -1458,17 +1473,12 @@ var LAYOUT_FORMATS = (function () {
 		const name = doc.name || 'Kalamine layout';
 		const result = start('kalamine_toml', slug(name), name);
 		const accents = new Map();
+		const deadState = kalamineStates(accents);
 		const odk = {};
 		const cell = (line, at) => {
 			const ch = line[at];
 			if (ch === undefined || ch === ' ') return NONE;
-			if (line[at - 1] === '*') {
-				const id = `*${ch}`;
-				const accent = KALAMINE_DEAD[id] || `dead_${ch}`;
-				const state = slug(accent);
-				accents.set(state, accent);
-				return { dead: state };
-			}
+			if (line[at - 1] === '*') return { dead: deadState(`*${ch}`) };
 			return ch;
 		};
 		/** Reads one block: left column into `left` layers, right column into `right`. */
@@ -1610,7 +1620,7 @@ var LAYOUT_FORMATS = (function () {
 			return dead ? { dead: deadName(char.charCodeAt(0).toString(16).padStart(4, '0')) } : char;
 		};
 		for (const raw of lines) {
-			const line = raw.replace(/\/\/.*$/, '').trim();
+			const line = raw.replace(/\/\/.*$/s, '').trim();
 			if (line === '') continue;
 			const words = line.split(/\s+/);
 			const keyword = words[0].toUpperCase();
@@ -1715,7 +1725,7 @@ var LAYOUT_FORMATS = (function () {
 			const text = Array.isArray(row) ? '' : row.trim();
 			const chars = Array.isArray(row)
 				? row
-				: /\s/.test(text)
+				: /[ \t]/.test(text)
 					? text.split(/\s+/)
 					: Array.from(text);
 			chars.forEach((char, c) => {
