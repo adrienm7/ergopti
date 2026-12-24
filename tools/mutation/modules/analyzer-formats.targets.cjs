@@ -42,13 +42,12 @@ module.exports = {
 		'test-mutation-targets.cjs',
 		'test-corpus-office-files.cjs'
 	),
+	// Not the Comparer page nor the lab page turns tests: both grep the panel's source.
 	analysis_panel: target(
 		'analysis_panel.js',
-		'test-layout-comparer-page.cjs',
 		'test-layout-editor-levels.cjs',
 		'test-layout-editor-target-exports.cjs',
-		'test-cognitive-checks.cjs',
-		'test-lab-page-turns.cjs'
+		'test-cognitive-checks.cjs'
 	),
 	fingering_editor: target('fingering_editor.js', ...PAGES, 'test-keyboards-use-keyviz.cjs'),
 	info_popover: target(
