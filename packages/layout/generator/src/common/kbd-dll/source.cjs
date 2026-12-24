@@ -279,11 +279,14 @@ function selectorMask(selector, altgr) {
 function fromSource(source, options) {
 	const windows = source.exports && source.exports.windows;
 	if (!windows) fail('source_windows_metadata', 'exports.windows');
+	// A layer's own mappings for Windows replace those of every system, key by key.
+	const layers = source.layers.map((layer) => ({
+		...layer,
+		keys: { ...layer.keys, ...(layer.platform_keys || {}).windows }
+	}));
 	const altgr =
 		((source.windows && source.windows.flags) || []).includes('altgr') ||
-		source.layers.some(
-			(layer) => layer.required.includes('alt_right') || layer.required.includes('alt')
-		);
+		layers.some((layer) => layer.required.includes('alt_right') || layer.required.includes('alt'));
 	const { byCode } = scanTable(options.physicalKeys);
 	const omitted = [];
 	const columns = [];
@@ -291,7 +294,7 @@ function fromSource(source, options) {
 	// A Caps Lock layer of the base or Shift column becomes the key's CAPLOK or
 	// SGCAPS row, as kbd.h holds Caps Lock: an attribute, not a column.
 	const capsLayers = new Map();
-	for (const layer of source.layers) {
+	for (const layer of layers) {
 		if (!layer.required.includes('caps_lock')) continue;
 		const mask = selectorMask(
 			{ required: layer.required.filter((id) => id !== 'caps_lock'), optional: layer.optional },
@@ -300,7 +303,7 @@ function fromSource(source, options) {
 		if (mask !== null) capsLayers.set(mask, layer);
 	}
 	const capsLayerIds = new Set([...capsLayers.values()].map((layer) => layer.id));
-	for (const layer of source.layers) {
+	for (const layer of layers) {
 		if (capsLayerIds.has(layer.id)) continue;
 		const mask = selectorMask(layer, altgr);
 		(layer.alternatives || []).forEach((alternative, i) => {
