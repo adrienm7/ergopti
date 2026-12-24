@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
+		"files": 4193,
+		"total": 18458,
 		"complex_function": 3172,
-		"dead_export": 873,
+		"dead_export": 860,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -1466,7 +1466,7 @@
 		},
 		"apps/ergoptia/src/linux/core/fs/adapters/file_manager_folder.lua": {
 			"complex_function": 1,
-			"dead_export": 4,
+			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/fs/adapters/file_system.lua": {
@@ -1503,11 +1503,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/bytecode_package.lua": {
-			"complex_function": 1,
-			"dead_export": 3
-		},
-		"apps/ergoptia/src/linux/core/lifecycle/engine/dev_source.lua": {
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/driver_control.lua": {
 			"complex_function": 2,
@@ -1548,7 +1544,6 @@
 		},
 		"apps/ergoptia/src/linux/core/logger/engine/sink.lua": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 4
 		},
@@ -1568,9 +1563,6 @@
 		"apps/ergoptia/src/linux/core/network/adapters/http_client.lua": {
 			"complex_function": 3,
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/core/network/adapters/native_proxy_runtime.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/core/network/adapters/pac_runtime.lua": {
 			"complex_function": 2,
@@ -1641,7 +1633,6 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/proxy_policy.lua": {
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/route_origins.lua": {
@@ -1700,7 +1691,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/ui/engine/gui_stack.lua": {
-			"dead_export": 5,
+			"dead_export": 3,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/ui/ui/choice_prompt.lua": {
@@ -1708,7 +1699,6 @@
 		},
 		"apps/ergoptia/src/linux/core/ui/ui/dialog_host.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 2
 		},
