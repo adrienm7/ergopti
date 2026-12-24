@@ -1002,7 +1002,7 @@
 				"--experimental-strip-types",
 				"--no-warnings",
 				"--test",
-				"packages/features/emulator/tests/web/integration/emulator.test.js"
+				"packages/features/emulator/tests/web/*/*.test.js"
 			],
 			"repro": "npm test --workspace @ergopti/emulator"
 		},
@@ -1265,6 +1265,14 @@
 				"packages/layout/format/tests/common/unit/*.test.cjs"
 			],
 			"repro": "npm run test:layouts-format-behaviour"
+		},
+		{
+			"id": "corpus-package",
+			"ordinal": 1003,
+			"name": "@ergopti/corpus names the languages, folders and files its catalog holds, lists every licensed code text and refuses an unknown language",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["--test", "packages/analysis/corpus/tests/common/unit/*.test.js"],
+			"repro": "npm test --workspace @ergopti/corpus"
 		}
 	]
 }
