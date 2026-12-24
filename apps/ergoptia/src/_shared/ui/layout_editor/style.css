@@ -495,9 +495,8 @@ body {
 	font-weight: 600;
 }
 
-/* The layer bar's heading reads as a label, not as a section title. */
+/* The layer bar's heading reads as a label: the size of a title, without its room. */
 .layout-editor .le-label {
-	font-size: inherit;
 	margin: 0;
 }
 
