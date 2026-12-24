@@ -2511,7 +2511,8 @@ function M.new(deps)
 			return nil
 		end
 		getters = getters or {}
-		local label = i18n.get(selected.i18n)
+		-- A native caption declares no key, and the catalogue raises without one.
+		local label = selected.i18n ~= nil and i18n.get(selected.i18n) or nil
 		local caption_key = rawget(selected, "caption_getter")
 		if selected.caption_count_policy ~= nil then
 			label = read_translated_count_caption(selected, getters, i18n, platform)
