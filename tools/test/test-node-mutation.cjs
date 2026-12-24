@@ -79,42 +79,44 @@ assert.equal(parses('const a = 1;'), true);
 assert.equal(parses('const a = ;'), false);
 
 const TESTS = rel('tools.test');
+// From the checks of the small repository to its root.
+const UP = path.posix.relative(TESTS, '');
 const FILES = {
 	'.gitignore': '.scratch\n',
-	'src/add.cjs': `'use strict';
+	'sample/add.cjs': `'use strict';
 module.exports = (a, b) => (a > 9 ? 'unseen' : a + b);
 `,
-	'src/count.cjs': `'use strict';
+	'sample/count.cjs': `'use strict';
 let left = 3;
 while (left > 0) left--;
 console.log(left);
 `,
-	'src/write.cjs': `'use strict';
+	'sample/write.cjs': `'use strict';
 const fs = require('node:fs');
 fs.writeFileSync('out.txt', String(2 * 2));
 `,
 	'out.txt': '4',
 	[`${TESTS}/test-add.cjs`]: `'use strict';
-if (require('../../src/add.cjs')(1, 2) !== 3) process.exit(1);
+if (require('${UP}/sample/add.cjs')(1, 2) !== 3) process.exit(1);
 `,
 	[`${TESTS}/test-add-text.cjs`]: `'use strict';
-require('../../src/add.cjs')(1, 2);
-const text = require('node:fs').readFileSync('src/add.cjs', 'utf8');
+require('${UP}/sample/add.cjs')(1, 2);
+const text = require('node:fs').readFileSync('sample/add.cjs', 'utf8');
 if (!text.includes("'unseen'")) process.exit(1);
 `,
 	[`${TESTS}/test-count.cjs`]: `'use strict';
 const { execFileSync } = require('node:child_process');
-const said = execFileSync(process.execPath, ['src/count.cjs'], { env: {}, encoding: 'utf8' });
+const said = execFileSync(process.execPath, ['sample/count.cjs'], { env: {}, encoding: 'utf8' });
 if (said !== '0\\n') process.exit(1);
 `,
 	[`${TESTS}/test-write.cjs`]: `'use strict';
 const fs = require('node:fs');
 if (fs.readFileSync('out.txt', 'utf8') !== '4') process.exit(1);
-require('../../src/write.cjs');
+require('${UP}/sample/write.cjs');
 if (fs.readFileSync('out.txt', 'utf8') !== '4') process.exit(1);
 `,
 	[`${TESTS}/test-red.cjs`]: `'use strict';
-require('../../src/add.cjs');
+require('${UP}/sample/add.cjs');
 process.exit(1);
 `
 };
@@ -140,7 +142,7 @@ function memory() {
 /** Judges every mutant of the small repository, one after the other. */
 async function judgeAll(lane, root) {
 	const verdicts = {};
-	for (const file of Object.keys(FILES).filter((name) => name.startsWith('src/'))) {
+	for (const file of Object.keys(FILES).filter((name) => name.startsWith('sample/'))) {
 		const source = fs.readFileSync(path.join(root, file), 'utf8');
 		for (const found of listNodeMutants(source)) {
 			const mutant = { ...found, file, source, paths: [file] };
@@ -150,7 +152,8 @@ async function judgeAll(lane, root) {
 				: { state: 'uncovered' };
 			verdicts[`${file} ${mutant.line}: ${mutant.original} -> ${mutant.replacement}`] = state;
 			lane.annotate([mutant]);
-			const red = file === 'src/add.cjs' ? [`${TESTS}/test-red.cjs (red without any mutant)`] : [];
+			const red =
+				file === 'sample/add.cjs' ? [`${TESTS}/test-red.cjs (red without any mutant)`] : [];
 			assert.deepEqual(mutant.unrun, red);
 		}
 	}
@@ -158,25 +161,25 @@ async function judgeAll(lane, root) {
 }
 
 const EXPECTED = {
-	"src/add.cjs 2: a > 9 ? 'unseen' : a + b -> undefined": 'killed',
-	'src/add.cjs 2: a > 9 -> true': 'killed',
-	'src/add.cjs 2: a > 9 -> false': 'survived',
-	'src/add.cjs 2: > -> >=': 'survived',
-	'src/add.cjs 2: > -> <=': 'killed',
-	'src/add.cjs 2: 9 -> 10': 'survived',
-	"src/add.cjs 2: 'unseen' -> ''": 'uncovered',
-	'src/add.cjs 2: + -> -': 'killed',
-	'src/count.cjs 2: 3 -> 4': 'survived',
-	'src/count.cjs 3: left > 0 -> false': 'killed',
-	'src/count.cjs 3: > -> >=': 'killed',
-	'src/count.cjs 3: > -> <=': 'killed',
-	'src/count.cjs 3: 0 -> 1': 'killed',
-	'src/count.cjs 3: -- -> ++': 'timeout',
-	'src/count.cjs 4: console.log(left) -> void 0': 'killed',
-	"src/write.cjs 3: fs.writeFileSync('out.txt', String(2 * 2)) -> void 0": 'survived',
-	"src/write.cjs 3: 'out.txt' -> ''": 'killed',
-	'src/write.cjs 3: 2 -> 3': 'killed',
-	'src/write.cjs 3: * -> /': 'killed'
+	"sample/add.cjs 2: a > 9 ? 'unseen' : a + b -> undefined": 'killed',
+	'sample/add.cjs 2: a > 9 -> true': 'killed',
+	'sample/add.cjs 2: a > 9 -> false': 'survived',
+	'sample/add.cjs 2: > -> >=': 'survived',
+	'sample/add.cjs 2: > -> <=': 'killed',
+	'sample/add.cjs 2: 9 -> 10': 'survived',
+	"sample/add.cjs 2: 'unseen' -> ''": 'uncovered',
+	'sample/add.cjs 2: + -> -': 'killed',
+	'sample/count.cjs 2: 3 -> 4': 'survived',
+	'sample/count.cjs 3: left > 0 -> false': 'killed',
+	'sample/count.cjs 3: > -> >=': 'killed',
+	'sample/count.cjs 3: > -> <=': 'killed',
+	'sample/count.cjs 3: 0 -> 1': 'killed',
+	'sample/count.cjs 3: -- -> ++': 'timeout',
+	'sample/count.cjs 4: console.log(left) -> void 0': 'killed',
+	"sample/write.cjs 3: fs.writeFileSync('out.txt', String(2 * 2)) -> void 0": 'survived',
+	"sample/write.cjs 3: 'out.txt' -> ''": 'killed',
+	'sample/write.cjs 3: 2 -> 3': 'killed',
+	'sample/write.cjs 3: * -> /': 'killed'
 };
 
 async function main() {
@@ -192,7 +195,7 @@ async function main() {
 		});
 		const files = Object.keys(FILES);
 		const reaching = reachingScripts(source, files);
-		assert.equal(reaching('src/add.cjs').has(`${TESTS}/test-count.cjs`), false);
+		assert.equal(reaching('sample/add.cjs').has(`${TESTS}/test-count.cjs`), false);
 		const lane = await openNodeLane({
 			source,
 			files,
@@ -202,7 +205,7 @@ async function main() {
 				.map((file) => ({ name: file, args: [file], script: file, seconds: 0 })),
 			minTimeoutMs: 3000,
 			tests: () => true,
-			mutated: files.filter((file) => file.startsWith('src/')),
+			mutated: files.filter((file) => file.startsWith('sample/')),
 			coverage: memory(),
 			each: async (items, job) => {
 				for (const item of items) await job(item, 0);
