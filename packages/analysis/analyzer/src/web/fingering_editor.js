@@ -46,6 +46,8 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	const PROFILE_ID = 'custom';
 	// The Lab's keyviz boards (board/keyviz_board.js).
 	const KEYS = window.LAYOUT_KEYVIZ;
+	// How far below the highest key of a row, in keys, another one of it may be centred.
+	const ROW_SPREAD = 0.5;
 	// The class of each finger's home key on the map (fingering_editor.css).
 	const HOME_CLASS = 'la-fingering-home';
 	// The board the key map is drawn on when the page names none.
@@ -294,7 +296,7 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 			homeButton.textContent = t('layout_analysis.fingering.set_home');
 			mapBox.setAttribute('aria-label', t('layout_analysis.fingering.title'));
 			const board = E.keyboard(keyboardId(), profile() || undefined);
-			const places = KEYS.keyPlaces(board, board.codes);
+			const places = keyPlaces(board, board.codes);
 			const cells = {};
 			const keys = {};
 			board.codes.forEach((code, k) => {
@@ -404,6 +406,28 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 		return { draw };
 	}
 
+	/**
+	 * Where each shown key of an engine board is, as { row, column } by code: its
+	 * row from the top, its rank from the left. A row of staggered columns stands
+	 * at several heights: it holds the keys within ROW_SPREAD of its highest.
+	 */
+	function keyPlaces(board, shown) {
+		const keys = shown.map((code) => {
+			const k = board.codes.indexOf(code);
+			return { code, x: board.x[k], y: board.y[k] };
+		});
+		const rows = [];
+		for (const key of keys.sort((a, b) => a.y - b.y)) {
+			const last = rows[rows.length - 1];
+			if (last && key.y - last[0].y <= ROW_SPREAD) last.push(key);
+			else rows.push([key]);
+		}
+		const places = rows.flatMap((row, r) =>
+			row.sort((a, b) => a.x - b.x).map(({ code }, c) => [code, { row: r + 1, column: c + 1 }])
+		);
+		return new Map(places);
+	}
+
 	// The saved profile: the host's first, else this browser's.
 	function start() {
 		const store = host();
@@ -442,5 +466,5 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 		else start();
 	}
 
-	return { current, onChange, onEdit, snapshot, restore, mount };
+	return { current, onChange, onEdit, snapshot, restore, mount, keyPlaces };
 })();

@@ -4410,7 +4410,7 @@
 			});
 			box.style.maxWidth = `${geometry.keys.reduce((w, key) => Math.max(w, key.x + (key.w || 1)), 0) * HEAT_UNIT_PX}px`;
 			box.classList.toggle('la-heatmap-diff', options.other);
-			const position = KEYS.keyPlaces(board, shown);
+			const position = FINGERING.keyPlaces(board, shown);
 			const levelKeyShown = options.level || LEVEL_BASE;
 			const level = levelIndex(layout, levelKeyShown);
 			box.dataset.level = levelKeyShown;

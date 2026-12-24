@@ -57,8 +57,6 @@ var LAYOUT_KEYVIZ = (function () {
 	// The widest a drawn space bar gets, in keys: the engine measures a board's
 	// space bar at its full width, a heat map draws it narrower.
 	const SPACE_UNITS = 6;
-	// How far below the highest key of a row, in keys, another one of it may be centred.
-	const ROW_SPREAD = 0.5;
 	// The engine's finger ids: hand then finger.
 	const HANDS = Object.freeze({ l: 'left', r: 'right' });
 	const FINGERS = Object.freeze({ p: 'pinky', r: 'ring', m: 'middle', i: 'index', t: 'thumb' });
@@ -434,34 +432,6 @@ var LAYOUT_KEYVIZ = (function () {
 		current.controller.update({ options: { ...current.config.options, keys } });
 	}
 
-	/**
-	 * Where each key of a board is, in words a screen reader or a table can say:
-	 * its row from the top and its rank from the left in that row. The keys of
-	 * one row stand at several heights where the columns are staggered, so a row
-	 * holds every key centred within half a key of its highest.
-	 * @param {{codes: string[], x: number[], y: number[]}} board - The engine's board.
-	 * @param {string[]} shown - The codes placed; the others count for nothing.
-	 * @returns {Map<string, {row: number, column: number}>}
-	 */
-	function keyPlaces(board, shown) {
-		const asked = new Set(shown);
-		const keys = board.codes
-			.map((code, k) => ({ code, x: board.x[k], y: board.y[k] }))
-			.filter((key) => asked.has(key.code))
-			.sort((a, b) => a.y - b.y);
-		const rows = [];
-		for (const key of keys) {
-			const last = rows[rows.length - 1];
-			if (last && key.y - last[0].y <= ROW_SPREAD) last.push(key);
-			else rows.push([key]);
-		}
-		return new Map(
-			rows.flatMap((row, r) =>
-				row.sort((a, b) => a.x - b.x).map((key, c) => [key.code, { row: r + 1, column: c + 1 }])
-			)
-		);
-	}
-
 	return Object.freeze({
 		LAYERS,
 		HEAT_CLASS,
@@ -473,7 +443,6 @@ var LAYOUT_KEYVIZ = (function () {
 		usualGeometry,
 		boardGeometry,
 		drawnCodes,
-		keyPlaces,
 		heat,
 		labels,
 		mount,

@@ -1049,11 +1049,11 @@
 			return typeof cell === 'string' ? cell : '';
 		}
 
-		/** Where each drawn key is, in words: « row 2, key 5 » (keyviz_board.js keyPlaces). */
+		/** Where each drawn key is, in words: « row 2, key 5 » (fingering_editor.js keyPlaces). */
 		function keyPlaces(board, modifiers) {
 			const shown = board.codes.filter((code) => !modifiers.has(code));
 			return new Map(
-				Array.from(KEYS.keyPlaces(board, shown), ([code, place]) => [
+				Array.from(window.LAYOUT_ANALYSIS_FINGERING.keyPlaces(board, shown), ([code, place]) => [
 					code,
 					t('layout_analysis.heat.position', place)
 				])

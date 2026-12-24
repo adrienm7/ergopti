@@ -6,9 +6,9 @@
  * DESCRIPTION:
  * A key's name says where it is by the row and the rank a reader sees. Boards
  * whose columns are staggered draw one row at several heights, and each height
- * used to count as a row: Space was on row 23 of the ErgoDox. The rule is the
- * keyboards' own (keyviz_board.js), which the Optimiser, the Comparer and the
- * fingering editor all read.
+ * used to count as a row: Space was on row 23 of the ErgoDox. The rule is one
+ * (fingering_editor.js), which the Optimiser, the Comparer and the fingering editor
+ * all read.
  * ==============================================================================
  */
 
@@ -16,16 +16,16 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { keyOf, nameOf } = require('../support/boards.js');
-const { change, openPage } = require('../support/optimizer_page.js');
+const { keyOf, nameOf } = require('./support/boards.js');
+const { change, openPage } = require('./support/optimizer_page.js');
 
 const page = openPage();
-const KEYS = page.window.LAYOUT_KEYVIZ;
+const { keyPlaces } = page.window.LAYOUT_ANALYSIS_FINGERING;
 
 /** The codes of a board as its rows in words, each from the left. */
 function rowsOf(keyboard, shown = (code) => !code.startsWith('Shift')) {
 	const board = page.E.keyboard(keyboard);
-	const places = KEYS.keyPlaces(board, board.codes.filter(shown));
+	const places = keyPlaces(board, board.codes.filter(shown));
 	const rows = [];
 	for (const [code, { row, column }] of places) (rows[row - 1] ||= [])[column - 1] = code;
 	return rows.map((row) => row.join(' ').replace(/Key|Digit/g, ''));
