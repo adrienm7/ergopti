@@ -125,3 +125,43 @@ helpers.describe("layout registry fence: workflows stopped halfway", function()
 		helpers.assert_eq({ stage.files[Stage.DIR .. "ergol.keylayout"], #stage.logged.error }, { nil, 0 })
 	end)
 end)
+
+helpers.describe("layout registry pages: what each request runs", function()
+	helpers.it("hands each page request to its own operation, once", function()
+		for name, case in pairs({
+			composer_open = { "open" }, composer_save = { "save", true }, composer_emulate = { "store", true }, composer_remove = { "remove" },
+			source_open = { "open" }, source_save = { "save", true }, source_export = { "export", true },
+			studio_list = { "list" }, studio_save = { "save", true }, studio_remove = { "remove", true }, studio_corpus = { "corpus", true },
+		}) do
+			local calls = {}
+			local operations = setmetatable({}, { __index = function(_, asked)
+				return function(...) calls[#calls + 1] = { asked, ... } end
+			end })
+			local R, deps = Stage.new({ operations = operations })
+			local payload, function_given = { "payload" }, function() end
+			local dispatched
+			if case[2] then dispatched = R[name](payload, function_given, deps) else dispatched = R[name](function_given, deps) end
+			helpers.assert_eq({ dispatched, #calls, calls[1][1] }, { true, 1, case[1] }, name)
+			helpers.assert_true(calls[1][case[2] and 3 or 2] == function_given, name .. ": the page is answered")
+			if case[2] then helpers.assert_true(calls[1][2] == payload, name) end
+		end
+	end)
+
+	helpers.it("says so when the composer's own settings are unusable", function()
+		local R, deps, stage = Stage.new({ operations = false })
+		local outcome = Stage.ask(function(done) return R.composer_remove(done, deps) end)
+		helpers.assert_eq({ outcome.dispatched, outcome.answers }, { false, { { false, "write_failed", "no composer table" } } })
+		helpers.assert_eq(#stage.logged.error, 1)
+	end)
+
+	helpers.it("reads the layout stored for the emulation from the configuration folder", function()
+		local R, deps, stage = Stage.new()
+		helpers.assert_eq({ R.composer_copy(deps) }, { "copy", "copy error" })
+		helpers.assert_eq({ stage.copy_asked[1].id, stage.copy_asked[2] }, { "composed", "/cfg/" })
+		helpers.assert_true(stage.copy_asked[3].read == deps.read)
+		helpers.assert_eq(stage.copy_asked[4]("a = 1"), { a = 1 }, "the stored table is TOML")
+		deps.config_dir = nil
+		R.composer_copy(deps)
+		helpers.assert_eq(stage.copy_asked[2], "/home/cfg/")
+	end)
+end)
