@@ -54,13 +54,17 @@
 		"{docs}/*.svg",
 		"{docs}/*.tsv",
 		"{github}/*.md",
+		"{packages}/*.applescript",
 		"{packages}/*.atom",
 		"{packages}/*.c",
+		"{packages}/*.car",
 		"{packages}/*.h",
 		"{packages}/*.html",
 		"{packages}/*.lock",
 		"{packages}/*.mjs",
 		"{packages}/*.pdf",
+		"{packages}/*.rsrc",
+		"{packages}/*.scpt",
 		"{packages}/*.svelte",
 		"{packages}/*.tsv",
 		"{packages}/*.zip",
@@ -217,6 +221,29 @@
 			"source": "d4ba72dcfe53c74b",
 			"scans": []
 		},
+		"bundle-trusted-types": {
+			"source": "432a45e2e8d00869",
+			"scans": [
+				"apps/*.bmp",
+				"apps/*.woff2",
+				"{ai}/*.json",
+				"{ergoptia.shared}/core/*.toml",
+				"{ergoptia.shared}/core/network/data/*.json",
+				"{ergoptia.shared}/diagnostics/*.json",
+				"{ergoptia.shared}/dictionary/*.txt",
+				"{ergoptia.shared}/hotstrings/*.json",
+				"{ergoptia.shared}/hotstrings/*.toml",
+				"{ergoptia.shared}/menu/*.png",
+				"{ergoptia.shared}/metrics/*.json",
+				"{ergoptia.shared}/shortcuts/*.json",
+				"{ergoptia}/*.css",
+				"{ergoptia}/*.html",
+				"{ergoptia}/*.js",
+				"{i18n}/*.json",
+				"{layouts.registry}/ergopti/*.toml",
+				"{site_img}/flags/*.png"
+			]
+		},
 		"capsword-fixed-exits-single-source": {
 			"source": "7f1c64a73357c1fa",
 			"scans": []
@@ -301,8 +328,8 @@
 			"scans": []
 		},
 		"dictionaries": {
-			"source": "c3da97160587cd83",
-			"scans": ["{ergoptia.shared}/dictionary/*.txt"]
+			"source": "ec27cb611838597c",
+			"scans": ["{packages}/features/*.txt"]
 		},
 		"download-sites": {
 			"source": "697d3c0fff00d6c2",
@@ -556,7 +583,7 @@
 			"scans": []
 		},
 		"hotstring-english-misspellings": {
-			"source": "08854e4635a4a21a",
+			"source": "77cafbc15ce0289a",
 			"scans": ["{corpus.languages}/english/*.txt", "{corpus.languages}/french/*.txt"]
 		},
 		"hotstring-english-words": {
@@ -934,7 +961,7 @@
 			"scans": []
 		},
 		"js-0007": {
-			"source": "dd5270c385d5e1ef",
+			"source": "3e6792e8a3c546e0",
 			"scans": []
 		},
 		"js-0008": {
@@ -958,7 +985,7 @@
 			"scans": []
 		},
 		"js-0013": {
-			"source": "76835a87417b58fc",
+			"source": "e9ad71e048ed2462",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0014": {
@@ -1261,7 +1288,7 @@
 			"scans": []
 		},
 		"js-0053": {
-			"source": "2a78f9f36738d5c7",
+			"source": "6f6ff306f9036726",
 			"scans": [
 				"{ergoptia.linux}/_generated/*.lua",
 				"{ergoptia.linux}/ai/*.lua",
@@ -1868,7 +1895,7 @@
 			"scans": []
 		},
 		"js-0075": {
-			"source": "f0cc1e3af71edeff",
+			"source": "3540e7c8287551d5",
 			"scans": []
 		},
 		"js-0076": {
@@ -1920,7 +1947,7 @@
 			"scans": []
 		},
 		"js-0087": {
-			"source": "d2f6d5754be1d6c3",
+			"source": "86eff828843cd9fb",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0088": {
@@ -2082,7 +2109,7 @@
 			]
 		},
 		"js-0095": {
-			"source": "d096c61d72717d99",
+			"source": "020167c5bda88319",
 			"scans": []
 		},
 		"js-0096": {
@@ -2856,7 +2883,7 @@
 			"scans": []
 		},
 		"js-0161": {
-			"source": "c12cdcaeaabd09b6",
+			"source": "a4919b5ec5166fd2",
 			"scans": [
 				"{ergoptia.macos}/ai/*.lua",
 				"{ergoptia.macos}/core/*.lua",
@@ -3049,7 +3076,7 @@
 			]
 		},
 		"js-0172": {
-			"source": "d2229cd06f83669e",
+			"source": "562cdd5e4cab0b24",
 			"scans": [
 				"{ai}/*.lua",
 				"{ergoptia.linux}/_generated/*.lua",
@@ -3509,11 +3536,11 @@
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0203": {
-			"source": "924f9f45475a9761",
+			"source": "09b008c7f7c02bbf",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0204": {
-			"source": "14c1279b7aae9cd2",
+			"source": "10e86a08fea0c177",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0205": {
@@ -3765,7 +3792,7 @@
 			"scans": []
 		},
 		"js-0223": {
-			"source": "bfd307e3a33fb6d4",
+			"source": "a78348fd33f61db5",
 			"scans": [
 				"{ergoptia.linux}/hotstrings/engine/dynamic/*.lua",
 				"{ergoptia.macos}/hotstrings/engine/dynamic/*.lua",
@@ -5959,7 +5986,7 @@
 			"scans": []
 		},
 		"js-0373": {
-			"source": "8168203e8cd33025",
+			"source": "176cfa9953665443",
 			"scans": []
 		},
 		"js-0374": {
@@ -7512,7 +7539,7 @@
 			"scans": []
 		},
 		"js-0478": {
-			"source": "25f259b161ea46a1",
+			"source": "0350d0cc98f319cc",
 			"scans": [
 				"apps/*.msg",
 				"{ergoptia.linux}/*.c",
@@ -7941,11 +7968,11 @@
 			"scans": []
 		},
 		"js-0543": {
-			"source": "4f8ddca66483a234",
+			"source": "e693ce3c28baf843",
 			"scans": []
 		},
 		"js-0544": {
-			"source": "95e2d74e385bbb5f",
+			"source": "113fd8ab6270ff7e",
 			"scans": ["apps/*.svelte", "apps/site/*.css"]
 		},
 		"js-0546": {
@@ -8173,64 +8200,87 @@
 			"scans": ["{ergoptia.windows}/tests/*.ahk"]
 		},
 		"js-0562": {
-			"source": "3873122387cea42c",
+			"source": "b17a0187887abb17",
 			"scans": [
 				"apps/*.ahk",
+				"apps/*.bmp",
 				"apps/*.c",
 				"apps/*.cs",
+				"apps/*.css",
 				"apps/*.csv",
 				"apps/*.gif",
+				"apps/*.go",
 				"apps/*.h",
+				"apps/*.html",
+				"apps/*.ico",
 				"apps/*.js",
 				"apps/*.json",
 				"apps/*.lua",
+				"apps/*.msg",
+				"apps/*.plist",
 				"apps/*.ps1",
 				"apps/*.sh",
+				"apps/*.so",
+				"apps/*.sql",
+				"apps/*.svg",
 				"apps/*.swift",
+				"apps/*.txt",
 				"apps/*.woff2",
 				"apps/*.yml",
+				"apps/*.zip",
+				"apps/site/*.png",
 				"{analyzer}/docs/layout-analysers/benchmarks/0_old/optim7_v25/*.jpg",
-				"{ergopti.linux}/v2_2_0/*.XCompose",
+				"{analyzer}/docs/layout-analysers/benchmarks/0_old/optim7_v27/*.jpg",
+				"{ergopti.linux}/v2_2_0/*.xkb",
+				"{ergopti.linux}/v2_2_1/*.xkb",
 				"{ergoptia.shared}/core/*.toml",
 				"{ergoptia.shared}/hotstrings/*.toml",
 				"{ergoptia.shared}/settings/*.toml",
+				"{ergoptia.shared}/tests/corpus/config_migration_record_bytes/*.toml",
+				"{ergoptia.shared}/tests/corpus/config_migration_registries/*.toml",
 				"{ergoptia.shared}/tests/corpus/config_migrations/op_move_chord_scalar_ancestor/*.toml",
 				"{ergoptia.shared}/tests/corpus/layouts/*.toml",
-				"{ergoptia}/*.css",
-				"{ergoptia}/*.html",
+				"{ergoptia.shared}/tests/corpus/tap_hold_migrations/*.toml",
+				"{ergoptia.shared}/tests/corpus/tap_hold_shared_file/*.toml",
 				"{ergoptia}/*.png",
-				"{ergoptia}/*.txt",
+				"{ergoptia}/src/*.md",
 				"{ergoptia}/src/*.py",
-				"{generator}/src/macos/*.py",
-				"{layouts.kalamine}/1dk/*.xkb_keymap",
-				"{layouts.kalamine}/1dk/*.xkb_symbols",
+				"{layouts.kalamine}/1dk/*.klc",
+				"{packages}/*.XCompose",
+				"{packages}/*.ahk",
 				"{packages}/*.cjs",
-				"{packages}/*.exe",
+				"{packages}/*.css",
 				"{packages}/*.icns",
 				"{packages}/*.js",
 				"{packages}/*.json",
 				"{packages}/*.kbe",
 				"{packages}/*.keylayout",
-				"{packages}/*.klc",
 				"{packages}/*.lua",
 				"{packages}/*.md",
 				"{packages}/*.plist",
 				"{packages}/*.png",
+				"{packages}/*.py",
+				"{packages}/*.sh",
 				"{packages}/*.sql",
 				"{packages}/*.strings",
 				"{packages}/*.svg",
 				"{packages}/*.toml",
 				"{packages}/*.ts",
 				"{packages}/*.txt",
-				"{packages}/layout/*.ahk",
+				"{packages}/*.xkb_keymap",
+				"{packages}/*.xkb_symbols",
 				"{packages}/layout/*.jpg",
-				"{packages}/services/*.ahk",
-				"{packages}/services/*.py",
 				"{site.assets}/*.jpg",
 				"{site.learn}/en/articles/*.md",
-				"{site.routes}/*.svelte",
+				"{site.learn}/fr/articles/*.md",
+				"{site.lib}/*.svelte",
+				"{site.routes}/(site)/[[lang=language]]/learn/*.svelte",
+				"{site.routes}/ergopti/presentation/*.svelte",
+				"{site.routes}/ergoptia/*.svelte",
+				"{site.routes}/lab/*.svelte",
 				"{tools.test}/browser/*.cjs",
 				"{tools.test}/features/*.json",
+				"{tools.test}/lib/visual-geometry/*.cjs",
 				"{tools}/bench/*.cjs",
 				"{tools}/diagnostics/*.sh",
 				"{tools}/diagnostics/apple_shortcuts_installed_target/*.py",
@@ -8289,40 +8339,61 @@
 			]
 		},
 		"js-0564": {
-			"source": "f76689269b243adf",
+			"source": "71318894414853a3",
 			"scans": [
-				"{ai.package}/src/linux/engine/settings/*.lua",
-				"{ai}/engine/settings/*.lua",
-				"{analyzer}/*.json",
-				"{corpus.languages}/english/*.txt",
+				"apps/*.ahk",
+				"apps/*.bmp",
+				"apps/*.jpg",
+				"apps/site/*.png",
+				"apps/site/*.svg",
+				"{apps.package}/*.json",
+				"{corpus.languages}/*.txt",
 				"{corpus.languages}/french/*.json",
-				"{ergoptia.linux}/*.md",
-				"{ergoptia.linux}/tests/*.lua",
-				"{ergoptia.linux}/tests/*.py",
-				"{ergoptia.linux}/updater/ui/*.lua",
+				"{ergopti.linux}/v2_2_0/*.XCompose",
+				"{ergopti.linux}/v2_2_0/*.xkb",
+				"{ergoptia.linux}/*.c",
+				"{ergoptia.linux}/*.lua",
+				"{ergoptia.linux}/*.py",
+				"{ergoptia.linux}/*.yml",
 				"{ergoptia.macos}/*.lua",
-				"{ergoptia.macos}/apps/*.sh",
+				"{ergoptia.macos}/*.plist",
+				"{ergoptia.macos}/keyboard/*.json",
 				"{ergoptia.macos}/tests/*.py",
-				"{ergoptia.shared}/core/network/data/*.json",
-				"{ergoptia.shared}/core/text/*.js",
-				"{ergoptia.windows}/core/logger/*.ahk",
-				"{ergoptia.windows}/tap_hold/*.ahk",
-				"{ergoptia.windows}/tests/*.ahk",
+				"{ergoptia.shared}/core/process/*.lua",
+				"{ergoptia.shared}/hotstrings/*.json",
+				"{ergoptia.shared}/hotstrings/*.toml",
+				"{ergoptia.shared}/hotstrings/engine/catalogue/*.lua",
+				"{ergoptia.shared}/hotstrings/engine/dynamic/*.lua",
+				"{ergoptia.shared}/keyboard/*.lua",
+				"{ergoptia.shared}/layouts/engine/emulation/*.lua",
+				"{ergoptia.shared}/settings/engine/publication/*.lua",
+				"{ergoptia.shared}/shortcuts/engine/actions/*.lua",
+				"{ergoptia.shared}/tests/corpus/metrics/*.json",
+				"{ergoptia.shared}/tests/corpus/tap_hold_migrations/*.toml",
+				"{ergoptia.shared}/tests/corpus/toml/*.json",
+				"{ergoptia.shared}/tests/corpus/tooltip/*.json",
+				"{ergoptia.windows}/tests/fixtures/metrics/*.json",
 				"{ergoptia.windows}/vendor/*.ps1",
-				"{ergotype.engine}/*.js",
-				"{metrics}/src/windows/engine/view/*.ahk",
-				"{packages}/*.kbe",
-				"{packages}/*.ps1",
-				"{packages}/*.ts",
-				"{packages}/features/emulator/*.js",
-				"{site.assets}/*.js",
+				"{generator.kbd_dll}/*.cjs",
+				"{i18n.package}/*.lua",
+				"{keyviz}/*.md",
+				"{keyviz}/*.png",
+				"{lab.ui}/hotstring_import/readers/*.js",
+				"{lab.ui}/layout_analysis/board/*.js",
+				"{layouts.kbdedit}/*.keylayout",
+				"{layouts}/catalog/*.json",
+				"{metrics}/catalog/*.json",
+				"{packages}/*.exe",
+				"{packages}/layout/*.jpg",
+				"{site.learn}/en/layouts/*.md",
 				"{site.learn}/en/posts/*.md",
-				"{site.lib}/components/site/*.svelte",
-				"{site.lib}/design/*.css",
-				"{site.lib}/server/*.js",
+				"{site.lib}/keyboard/*.js",
 				"{site.routes}/lab/*.svelte",
+				"{site}/content/data/*.json",
+				"{site}/content/legal/*.md",
 				"{tools.test}/browser/*.cjs",
 				"{tools.test}/features/*.json",
+				"{tools.test}/lib/visual-geometry/*.cjs",
 				"{tools}/bench/*.cjs",
 				"{tools}/diagnostics/*.sh",
 				"{tools}/diagnostics/apple_shortcuts_installed_target/*.py",
@@ -8331,7 +8402,7 @@
 			]
 		},
 		"js-0565": {
-			"source": "46fdc9949b9c60e4",
+			"source": "c7ad851588fe1011",
 			"scans": []
 		},
 		"js-0566": {
@@ -8381,82 +8452,6 @@
 		"js-change-verdict": {
 			"source": "b0d4919ccda80de5",
 			"scans": []
-		},
-		"js-ci-part-plan": {
-			"source": "c248fb19c97ae385",
-			"scans": [
-				"apps/*.ahk",
-				"apps/*.bmp",
-				"apps/*.c",
-				"apps/*.cs",
-				"apps/*.css",
-				"apps/*.csv",
-				"apps/*.gif",
-				"apps/*.go",
-				"apps/*.h",
-				"apps/*.html",
-				"apps/*.ico",
-				"apps/*.jpg",
-				"apps/*.js",
-				"apps/*.json",
-				"apps/*.lua",
-				"apps/*.msg",
-				"apps/*.plist",
-				"apps/*.ps1",
-				"apps/*.sh",
-				"apps/*.so",
-				"apps/*.sql",
-				"apps/*.svelte",
-				"apps/*.svg",
-				"apps/*.swift",
-				"apps/*.toml",
-				"apps/*.txt",
-				"apps/*.woff2",
-				"apps/*.yml",
-				"apps/*.zip",
-				"apps/site/*.md",
-				"apps/site/*.png",
-				"{analyzer}/docs/layout-analysers/benchmarks/0_old/optim7_v25/*.jpg",
-				"{analyzer}/docs/layout-analysers/benchmarks/0_old/optim7_v27/*.jpg",
-				"{analyzer}/docs/layout-analysers/benchmarks/0_old/optim7_v31/*.jpg",
-				"{ergoptia}/*.png",
-				"{ergoptia}/src/*.md",
-				"{ergoptia}/src/*.py",
-				"{packages}/*.XCompose",
-				"{packages}/*.ahk",
-				"{packages}/*.cjs",
-				"{packages}/*.css",
-				"{packages}/*.exe",
-				"{packages}/*.icns",
-				"{packages}/*.js",
-				"{packages}/*.json",
-				"{packages}/*.kbe",
-				"{packages}/*.keylayout",
-				"{packages}/*.klc",
-				"{packages}/*.lua",
-				"{packages}/*.md",
-				"{packages}/*.plist",
-				"{packages}/*.png",
-				"{packages}/*.ps1",
-				"{packages}/*.py",
-				"{packages}/*.sh",
-				"{packages}/*.sql",
-				"{packages}/*.strings",
-				"{packages}/*.svg",
-				"{packages}/*.toml",
-				"{packages}/*.ts",
-				"{packages}/*.txt",
-				"{packages}/*.xkb",
-				"{packages}/*.xkb_keymap",
-				"{packages}/*.xkb_symbols",
-				"{packages}/layout/*.jpg",
-				"{tools.test}/features/*.json",
-				"{tools}/*.cjs",
-				"{tools}/diagnostics/*.sh",
-				"{tools}/diagnostics/apple_shortcuts_installed_target/*.py",
-				"{tools}/diagnostics/apple_shortcuts_probe/*.py",
-				"{tools}/diagnostics/native_global_switcher/*.py"
-			]
 		},
 		"js-compact-lua-payload": {
 			"source": "9c6cd31f5e4b3441",
@@ -9936,7 +9931,7 @@
 			"scans": []
 		},
 		"js-windows-field-report-contract": {
-			"source": "847bb2e34ab9e1aa",
+			"source": "4458414272e69c28",
 			"scans": []
 		},
 		"js-windows-route-plan": {
@@ -9986,6 +9981,10 @@
 		"key-names-single-source": {
 			"source": "9a6e9e8364d07af9",
 			"scans": ["{i18n}/*.json"]
+		},
+		"key-use": {
+			"source": "daae0e60dfbe95a2",
+			"scans": []
 		},
 		"keyboard-hook-guard-contract": {
 			"source": "a7481321fffe64fa",
@@ -10044,7 +10043,7 @@
 			"scans": ["{packages}/features/keyboard-web/*.js"]
 		},
 		"keyboards-use-keyviz": {
-			"source": "ac409fe411c80baa",
+			"source": "941347c35e3f9dcb",
 			"scans": [
 				"apps/*.mjs",
 				"apps/*.svelte",
@@ -10172,7 +10171,7 @@
 			"scans": ["{i18n}/*.json"]
 		},
 		"layout-comparer-page": {
-			"source": "3e319f698c4d103b",
+			"source": "cb4932abb5438401",
 			"scans": [
 				"{i18n}/*.json",
 				"{lab.ui}/layout_analysis/comparer/*.js",
@@ -10455,7 +10454,7 @@
 			"scans": []
 		},
 		"menu-capability-gating": {
-			"source": "ded881cf84e5ca67",
+			"source": "b9b5516f66f33da2",
 			"scans": [
 				"{ai}/*.lua",
 				"{ergoptia.linux}/ai/*.lua",
@@ -10712,7 +10711,7 @@
 			"scans": []
 		},
 		"move-to-package": {
-			"source": "0b94892e28f05f24",
+			"source": "6538168ba65348d9",
 			"scans": []
 		},
 		"native-missing-acl-is-empty": {
@@ -10874,6 +10873,10 @@
 			"source": "86aaa1c4e8dc1fff",
 			"scans": ["{tools.test}/browser/app-windows-fixtures/*.cjs"]
 		},
+		"scroll-notches-single-source": {
+			"source": "dc7b024998023d9a",
+			"scans": []
+		},
 		"shared-ui-classes-survive-scripts": {
 			"source": "ee5c1fa5372699b9",
 			"scans": [
@@ -11029,8 +11032,12 @@
 				"{lab.ui}/remap_import/*.js"
 			]
 		},
+		"site-compared-pairs": {
+			"source": "150234a431da1a24",
+			"scans": []
+		},
 		"site-content-generators": {
-			"source": "9f808f81bb8ff9e7",
+			"source": "792f5ef82fca0bed",
 			"scans": [
 				"{ai}/*.lua",
 				"{ergoptia.linux}/ai/*.lua",
@@ -11093,6 +11100,7 @@
 				"{ergoptia.windows}/tray/*.ahk",
 				"{ergoptia.windows}/updater/*.ahk",
 				"{i18n}/*.json",
+				"{layouts.registry}/*.keylayout",
 				"{tools.test}/features/*.json",
 				"{updater}/*.lua"
 			]
@@ -11109,16 +11117,12 @@
 			]
 		},
 		"site-directory-redirect": {
-			"source": "cc7dbeec0bf8501d",
+			"source": "a9dc28f8919a8a9b",
 			"scans": []
 		},
 		"site-downloads": {
 			"source": "6423a7fc8ec49167",
 			"scans": []
-		},
-		"site-former-routes": {
-			"source": "249c98b87d13d577",
-			"scans": ["apps/*.svelte", "apps/site/*.css", "apps/site/*.js", "apps/site/*.json"]
 		},
 		"site-hotstring-overlays": {
 			"source": "41a40c043c5e24f5",
@@ -11133,7 +11137,7 @@
 			"scans": ["{keyviz}/src/common/geometries/*.js"]
 		},
 		"site-languages": {
-			"source": "c1fe94794b7ada32",
+			"source": "108b4d32db4710e8",
 			"scans": ["apps/*.svelte"]
 		},
 		"site-layout-library": {
@@ -11141,7 +11145,7 @@
 			"scans": []
 		},
 		"site-learn-content": {
-			"source": "6f44444bedbcba08",
+			"source": "e25f59306a4c64a2",
 			"scans": ["apps/site/*.md"]
 		},
 		"site-library-ranking": {
