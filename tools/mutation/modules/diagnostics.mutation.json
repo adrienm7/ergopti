@@ -1,0 +1,22 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"{ergoptia.shared}/diagnostics/**/*.lua",
+				"{ergoptia.shared}/platform/**/*.lua",
+				"{ergoptia.linux}/diagnostics/**/*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.shared}/diagnostics/**/*.lua",
+				"{ergoptia.shared}/platform/**/*.lua",
+				"{ergoptia.macos}/diagnostics/**/*.lua"
+			]
+		}
+	],
+	"equivalents": []
+}
