@@ -1550,7 +1550,7 @@ local function main()
 	-- Says why text automation is open or withheld: the log, the diagnostics
 	-- page and a red tray row of a lasting condition.
 	local TextAutomationStatus = require("platform.focus.text_automation_status")
-	privacy_owners.watch = require("platform.focus.atspi_focus_watch").new({ on_session_left = engine.forget_typed_word })
+	privacy_owners.watch = require("clipboard.adapters.field_report").attach(require("platform.focus.atspi_focus_watch").new({ on_session_left = engine.forget_typed_word }))
 	local secure_focus_guard = FocusGuard.new({
 		watch      = privacy_owners.watch,
 		detector   = secure_field_detector,

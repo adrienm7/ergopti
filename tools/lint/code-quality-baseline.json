@@ -2,10 +2,10 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4189,
-		"total": 18430,
+		"total": 18428,
 		"complex_function": 3165,
-		"dead_export": 873,
-		"long_function": 4930,
+		"dead_export": 872,
+		"long_function": 4929,
 		"duplicate_block": 3357,
 		"long_file": 5787,
 		"import_cycle": 318
@@ -2098,10 +2098,9 @@
 		},
 		"apps/ergoptia/src/linux/platform/focus/atspi_focus_watch.lua": {
 			"complex_function": 3,
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/platform/focus/atspi_focus_watch_worker.lua": {
-			"dead_export": 1,
 			"duplicate_block": 2,
 			"long_function": 2
 		},
