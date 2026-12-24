@@ -17,12 +17,17 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
+const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const modules = require('../lib/modules.cjs');
+
+// What Git answers when a case plants it; the real Git otherwise.
+const { execFileSync } = childProcess;
+let gitAnswer = null;
+childProcess.execFileSync = (...call) => gitAnswer ?? execFileSync(...call);
 
 // The loader reads this planted repository instead of the real module registry.
 let planted = { files: [], registry: [] };
@@ -121,7 +126,10 @@ refusedFiles(
 );
 assert.ok(
 	competitors
-		.validateFile({ schema: 1, competitors: [own('a', { '(root)': 1 })] }, schema)
+		.validateFile(
+			{ schema: 1, competitors: [own('a', { features: [feature('x', { '(root)': 1 })] })] },
+			schema
+		)
 		.every((error) => error.startsWith('/competitors/0') && error.includes('(root)')),
 	'only the place at the start of a problem is rewritten'
 );
@@ -364,6 +372,21 @@ try {
 		commit: git('rev-parse', 'HEAD'),
 		date: '2026-03-04'
 	});
+	const sha = 'a'.repeat(40);
+	for (const answer of [
+		'',
+		sha,
+		`${sha}b 2026-03-04T00`,
+		`b${sha} 2026-03-04T00`,
+		'HEAD 2026-03-04T00'
+	]) {
+		gitAnswer = answer;
+		assert.throws(
+			() => competitors.ownRevision(root),
+			(error) => error.message.includes(`« ${answer} »`),
+			answer
+		);
+	}
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
 }

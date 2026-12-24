@@ -22,7 +22,8 @@ const path = require('node:path');
 const pairing = require('../lib/logger-lifecycle-pairing.cjs');
 
 const counts = (source, extension) => {
-	const { start, success, trace, done } = pairing.lifecycleCounts(source, extension);
+	const { start, success, trace, done, ...other } = pairing.lifecycleCounts(source, extension);
+	assert.deepEqual(other, {}, 'no other call is counted');
 	return [start, success, trace, done];
 };
 const NONE = [0, 0, 0, 0];
@@ -50,6 +51,10 @@ for (const [source, expected] of [
 	['(Logger.start, LOG)', NONE],
 	['Logger.start "x"', NONE],
 	['Logger.start', NONE],
+	['Logger.start "("', NONE],
+	['Logger."start"(LOG)', NONE],
+	['function M "." Logger.start(LOG)', [1, 0, 0, 0]],
+	['function ).Logger.start(LOG)', [1, 0, 0, 0]],
 	['\uFEFFLogger.start(LOG)', [1, 0, 0, 0]],
 	['function run() Logger.start(LOG) end', [1, 0, 0, 0]],
 	['"function" Logger.start(LOG)', [1, 0, 0, 0]],
@@ -73,6 +78,11 @@ for (const [source, expected] of [
 	['LoggerStart(Tag)\nx := {}', [1, 0, 0, 0]],
 	['LoggerStart(Tag) "{"', [1, 0, 0, 0]],
 	['LoggerStart((1), ")", 2)\n', [1, 0, 0, 0]],
+	['LoggerStart(Tag := ")") {\n}', NONE],
+	['LoggerStart(Tag := "(") {\n}', NONE],
+	['\uFEFFLoggerStart(Tag) {\n}', NONE],
+	['"LoggerStart"("x")', NONE],
+	['LoggerStart + 1', NONE],
 	['LoggerStart(Tag', [1, 0, 0, 0]],
 	['; LoggerStart(Tag)', NONE]
 ])
@@ -148,6 +158,7 @@ try {
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
 }
+assert.ok(pairing.EXEMPT.size > 0);
 for (const [file, why] of pairing.EXEMPT) {
 	assert.match(file, /^(windows|macos|linux)\/.+\.(ahk|lua)$/);
 	assert.ok(why.length > 40, `${file}: an exemption says where its START closes`);
