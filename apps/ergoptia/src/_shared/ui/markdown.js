@@ -244,7 +244,9 @@
 				var imgClose = _findBracketClose(text, i + 1);
 				var imgDest = imgClose !== -1 ? _parseDestination(text, imgClose + 1) : null;
 				if (imgDest) {
-					// Remote images are blocked by CSP; show the alt text instead.
+					// Remote images are blocked by CSP; show the alt text instead,
+					// after the text read before it.
+					flush();
 					_parseInline(text.slice(i + 2, imgClose), parent, options, inLink);
 					i = imgDest.end;
 					continue;
