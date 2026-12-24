@@ -160,6 +160,14 @@ function M.split_assignment(line)
 	return nil, nil
 end
 
+--- The text of a one-line value without its trailing comment.
+--- @param text string One complete value, as a record holds it.
+--- @return string value
+function M.without_comment(text)
+	local _, _, comment_at = M.advance(text, 0, nil)
+	return comment_at and trim(text:sub(1, comment_at - 1)) or text
+end
+
 --- Splits a dotted bare-key path. Returns nil for anything that is not a plain
 --- run of bare segments (quotes, empty segments), which is never offered.
 --- @param text string Key or header body.
@@ -309,6 +317,25 @@ scan_source = function(source, quoted)
 		end
 	end
 	return { lines = lines, headers = headers, records = records }
+end
+
+--- The semantic path of every record, in source order, quoted segments decoded:
+--- a record that is not addressable is named too. An array of tables gives its
+--- own path without a position.
+--- @param source string Complete TOML content whose values all close.
+--- @return table paths One segment list per record; empty when the text names none.
+function M.record_paths(source)
+	local paths = {}
+	for index, record in ipairs(assert(M.scan_records(source, { quoted_headers = true })).records) do
+		local path = {}
+		local key = record.key_text and KeyPath.parse(record.key_text)
+		if key and (record.header == nil or record.header.segments) then
+			for _, segment in ipairs(record.header and record.header.segments or {}) do path[#path + 1] = segment end
+			for _, segment in ipairs(key) do path[#path + 1] = segment end
+		end
+		paths[index] = path
+	end
+	return paths
 end
 
 return M
