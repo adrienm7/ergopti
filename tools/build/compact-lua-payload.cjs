@@ -20,6 +20,8 @@
  * 4. Fail fast: an unterminated string or comment stops the build.
  *
  * USAGE:  node compact-lua-payload.cjs <staged-root>
+ *         node compact-lua-payload.cjs --print <source.lua>
+ *         (what one source becomes in a package, for a reader that compares them)
  * ==============================================================================
  */
 
@@ -131,13 +133,18 @@ function refuseTrackedTree(root) {
 }
 
 if (require.main === module) {
-	if (process.argv.length !== 3) {
-		console.error('Usage: compact-lua-payload.cjs <staged-root>');
+	const [first, source, ...rest] = process.argv.slice(2);
+	const print = first === '--print';
+	if (!first || rest.length > 0 || print !== (source !== undefined)) {
+		console.error('Usage: compact-lua-payload.cjs <staged-root> | --print <source.lua>');
 		process.exit(2);
 	}
-	refuseTrackedTree(process.argv[2]);
-	const { files, before, after } = compactTree(process.argv[2]);
-	console.log(`[compact-lua-payload] ${files} files, ${before} -> ${after} bytes`);
+	if (print) process.stdout.write(compactLua(fs.readFileSync(source, 'utf8')));
+	else {
+		refuseTrackedTree(first);
+		const { files, before, after } = compactTree(first);
+		console.log(`[compact-lua-payload] ${files} files, ${before} -> ${after} bytes`);
+	}
 }
 
 module.exports = { compactLua, compactTree };
