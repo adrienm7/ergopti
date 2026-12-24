@@ -3,9 +3,7 @@
 --- ==============================================================================
 --- MODULE: Linux Test Modules, core text
 --- DESCRIPTION:
---- Test modules added for the shared text core.
+--- Test modules added for the shared text core. test_manifest.lua joins them after its own.
 --- ==============================================================================
 
-return {
-	"tests.unit.core.text.test_toml_save_safety",
-}
+return {}
