@@ -250,7 +250,9 @@ function M.install_journal()
 		read = function()
 			if FileSystem.exists(path) ~= true then return nil end
 			local text = FileSystem.read(path)
-			local count, outcome = type(text) == "string" and text:match("^(%d+)|(%l+)\n?$")
+			local count, outcome
+			-- Not `a and b`: that would keep the first capture only.
+			if type(text) == "string" then count, outcome = text:match("^(%d+)|(%l+)\n?$") end
 			count = math.tointeger(tonumber(count))
 			if not count or not known[outcome] then
 				Logger.warn(LOG, "The owned runtime install journal is unreadable; it counts as no attempt.")
