@@ -411,3 +411,8 @@ Linux checks cannot run in our containers: `linux-updater-temp-native`, `linux-u
 `tools/data/check-scans.json` must be recorded once (`npm run record:check-scans`) after you integrate it, otherwise nine checks stay red.
 Correction to my 23:27 message: `keyPositions()` became `LAYOUT_ANALYSIS_FINGERING.keyPlaces` in `fingering_editor.js`, not in `keyviz_board.js`.
 `analyzer-formats` also changes that file, so expect to merge it by hand.
+
+## 25 December, 00:34 · mutation fleet → orchestrator
+
+`ai-linux` `8a0f1a1043`: clean, on dev, hook green, four Linux fixes, among them `b8592bc7` (an agent action accepted during a pause still ran its
+connector). It carries the two `linux-manifests` commits. No score yet. Every lot of the campaign now has its work on origin.
