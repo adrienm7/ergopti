@@ -24,7 +24,7 @@ const { LEFT_PATH, readArguments } = require('./browser/visual-geometry.playwrig
 const { WINDOWS } = require('./browser/app-windows-fixtures.cjs');
 const { AUDITED_ROUTES } = require('./browser/site-accessibility.playwright.cjs');
 const { RULES } = require('./lib/visual-geometry/index.cjs');
-const { PROOFS } = require('./lib/visual-geometry/proofs.cjs');
+const { PROOFS, ruleOf } = require('./lib/visual-geometry/proofs.cjs');
 const { LANGUAGES, TEXT_CHECKS } = require('./lib/visual-geometry/views.cjs');
 const {
 	REPEATED,
@@ -55,7 +55,8 @@ const seenIn = (view, over = {}) => ({
 });
 
 function checkProofs() {
-	assert.deepEqual(Object.keys(PROOFS).sort(), [...RULES].sort(), 'One planted page per rule');
+	const proven = new Set(Object.keys(PROOFS).map(ruleOf));
+	assert.deepEqual([...proven].sort(), [...RULES].sort(), 'A planted page for every rule');
 	for (const [rule, { bad, good }] of Object.entries(PROOFS))
 		assert.notEqual(bad, good, rule + ' plants a defect');
 }
