@@ -669,6 +669,7 @@
 	"field_check.value.valid": "gültig",
 	"field_check.value.invalid_direct": "ungültig, direkte Verbindung verwendet",
 	"field_check.value.http_n": "HTTP {1}",
+	"field_check.value.more_n": "{1} weitere",
 	"field_check.value.past_n": "{1} nach dem Zeitfenster",
 	"field_check.value.within_n": "{1} im Zeitfenster",
 	"field_check.value.held_n": "{1} ms gehalten",
