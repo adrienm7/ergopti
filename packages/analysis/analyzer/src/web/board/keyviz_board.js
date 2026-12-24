@@ -383,7 +383,13 @@ var LAYOUT_KEYVIZ = (function () {
 	function draw(container, config) {
 		const current = drawn.get(container);
 		if (current && container.contains(current.controller.element)) {
+			// keyviz keeps the state the reader opened (a dead key, a level): one the
+			// new layout does not have goes back to the layout.
+			const { layerStateAvailable, INITIAL_LAYER_STATE } = keyviz();
+			const open = current.controller.layerState();
+			const lost = !layerStateAvailable(config.model, open, config.overlays);
 			current.controller.update({
+				...(lost ? { layerState: INITIAL_LAYER_STATE } : {}),
 				...config,
 				options: {
 					remap: undefined,
