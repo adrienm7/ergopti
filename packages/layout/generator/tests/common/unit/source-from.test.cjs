@@ -429,3 +429,10 @@ test('the key that holds Kana types nothing: its characters are listed, its move
 	assert.deepEqual(model.scancodes, [{ sc: 0x1e, vk: 0xdf }]);
 	assert.deepEqual(omitted, [{ path: 'keys.KeyA', reason: 'key_holds_kana' }]);
 });
+
+test('the flags of the model are its own list', () => {
+	const flags = ['shiftlock'];
+	const { model } = convert({ windows: { flags } });
+	model.flags.push('lrm_rlm');
+	assert.deepEqual(flags, ['shiftlock']);
+});
