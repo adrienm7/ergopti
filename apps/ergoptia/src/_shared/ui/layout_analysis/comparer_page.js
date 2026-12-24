@@ -4323,29 +4323,6 @@
 		}
 
 		/**
-		 * Where each drawn key is, in words a screen reader and the table can
-		 * say: its row from the top and its rank from the left in that row.
-		 * @param {{codes: string[], x: number[], y: number[]}} board
-		 * @param {string[]} shown The drawn codes.
-		 * @returns {Map<string, {row: number, column: number}>}
-		 */
-		function keyPositions(board, shown) {
-			const drawn = new Set(shown);
-			const keys = board.codes
-				.map((code, k) => ({ code, x: board.x[k], y: board.y[k] }))
-				.filter((key) => drawn.has(key.code));
-			const rows = Array.from(new Set(keys.map((key) => key.y))).sort((a, b) => a - b);
-			const out = new Map();
-			rows.forEach((y, r) => {
-				keys
-					.filter((key) => key.y === y)
-					.sort((a, b) => a.x - b.x)
-					.forEach((key, c) => out.set(key.code, { row: r + 1, column: c + 1 }));
-			});
-			return out;
-		}
-
-		/**
 		 * The heatmap's numbers as a table, its text alternative: every drawn
 		 * key with its place, its finger and its value, largest first (by size
 		 * for a difference, its sign written).
@@ -4433,7 +4410,7 @@
 			});
 			box.style.maxWidth = `${geometry.keys.reduce((w, key) => Math.max(w, key.x + (key.w || 1)), 0) * HEAT_UNIT_PX}px`;
 			box.classList.toggle('la-heatmap-diff', options.other);
-			const position = keyPositions(board, shown);
+			const position = KEYS.keyPlaces(board, shown);
 			const levelKeyShown = options.level || LEVEL_BASE;
 			const level = levelIndex(layout, levelKeyShown);
 			box.dataset.level = levelKeyShown;

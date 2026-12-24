@@ -294,19 +294,16 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 			homeButton.textContent = t('layout_analysis.fingering.set_home');
 			mapBox.setAttribute('aria-label', t('layout_analysis.fingering.title'));
 			const board = E.keyboard(keyboardId(), profile() || undefined);
-			const rows = Array.from(new Set(board.y)).sort((a, b) => a - b);
+			const places = KEYS.keyPlaces(board, board.codes);
 			const cells = {};
 			const keys = {};
 			board.codes.forEach((code, k) => {
 				const finger = DATA.model.fingers[board.finger[k]];
 				cells[code] = { base: { kind: 'text', text: finger } };
-				const row = board.y[k];
-				const column =
-					board.codes.filter((_, j) => board.y[j] === row && board.x[j] < board.x[k]).length + 1;
 				keys[code] = {
 					// The visible finger code first (WCAG 2.5.3), then its finger in words
 					// and where the key is, which the drawing shows by place.
-					name: `${finger} — ${t(`layout_analysis.finger.${finger}`)}, ${t('layout_analysis.heat.position', { row: rows.indexOf(row) + 1, column })}`,
+					name: `${finger} — ${t(`layout_analysis.finger.${finger}`)}, ${t('layout_analysis.heat.position', places.get(code))}`,
 					pressed: code === selected,
 					classes: board.homeOf[board.finger[k]] === k ? [HOME_CLASS] : []
 				};

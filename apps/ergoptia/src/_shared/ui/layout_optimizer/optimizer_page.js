@@ -1049,26 +1049,15 @@
 			return typeof cell === 'string' ? cell : '';
 		}
 
-		/**
-		 * Where each drawn key is, in words: its row from the top and its rank
-		 * from the left in that row (the Comparer's heatmap says it the same way).
-		 * @returns {Map<string, string>} code → « row 2, key 5 ».
-		 */
+		/** Where each drawn key is, in words: « row 2, key 5 » (keyviz_board.js keyPlaces). */
 		function keyPlaces(board, modifiers) {
-			const keys = board.codes
-				.map((code, k) => ({ code, x: board.x[k], y: board.y[k] }))
-				.filter((key) => !modifiers.has(key.code));
-			const rows = Array.from(new Set(keys.map((key) => key.y))).sort((a, b) => a - b);
-			const out = new Map();
-			rows.forEach((y, r) =>
-				keys
-					.filter((key) => key.y === y)
-					.sort((a, b) => a.x - b.x)
-					.forEach((key, c) =>
-						out.set(key.code, t('layout_analysis.heat.position', { row: r + 1, column: c + 1 }))
-					)
+			const shown = board.codes.filter((code) => !modifiers.has(code));
+			return new Map(
+				Array.from(KEYS.keyPlaces(board, shown), ([code, place]) => [
+					code,
+					t('layout_analysis.heat.position', place)
+				])
 			);
-			return out;
 		}
 
 		/**
