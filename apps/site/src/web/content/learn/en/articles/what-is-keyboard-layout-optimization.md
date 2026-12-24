@@ -242,7 +242,7 @@ to see how much a "best layout" depends on choices.
 
 No single layout wins for everyone. We compared the {{data:ranks.en.count}} layouts for English in our library on six
 measures: same-finger pairs, distance, redirects, scissors, stretches and pinky load. For {{data:ranks.en.unbeaten}} of them, no
-other layout does at least as well on all six. Each of these is the best choice for somebody.
+other layout does at least as well on all six. Any of them can be the best choice, depending on what you value most.
 
 Several trade-offs get in the way:
 

@@ -9,7 +9,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. A layout is beaten when another does at least as well on every measure and
- *    better on one. The others are all somebody's right choice: that count is
+ *    better on one. Any of the others can be the right choice: that count is
  *    what « there is no best layout » means.
  * 2. No weights: how much each measure matters is left to the reader.
  * ==============================================================================

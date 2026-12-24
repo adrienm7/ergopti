@@ -101,8 +101,7 @@ comprise, d’où des chiffres un peu différents.
 Au moins deux fois, toujours d’après Wikipédia.
 
 - **En 1907**, une commission de vingt experts menée par Albert Navarre propose un clavier pensé pour le
-  français, le ZHJAY. Il arrive trop tard : les dactylos connaissent déjà le QWERTY et l’AZERTY. Il
-  n’avait pourtant rien de ridicule. Parmi les {{data:ranks.fr.count}} dispositions pour le français de notre analyseur,
+  français, le ZHJAY. Il arrive trop tard : les dactylos connaissent déjà le QWERTY et l’AZERTY. Il n’était pourtant pas mauvais. Parmi les {{data:ranks.fr.count}} dispositions pour le français de notre analyseur,
   c’est encore celle qui fait le moins travailler les auriculaires, avec {{data:first.fr.pinky_load.value}} des frappes.
 - **En 1976**, l’AFNOR propose une version du QWERTY adaptée au français. Elle ne s’impose pas davantage.
 
