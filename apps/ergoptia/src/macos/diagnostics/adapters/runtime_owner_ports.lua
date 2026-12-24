@@ -294,6 +294,52 @@ function M.block_notice(notify)
 	end
 end
 
+--- Whether a component of a build before the application was renamed is on disk.
+--- @return boolean present
+local function former_component_present()
+	for _, folder in ipairs(require("keyboard.adapters.karabiner.ke_paths").OWNED.FORMER_DIRS) do
+		if FileSystem.exists(folder) then return true end
+	end
+	return false
+end
+
+--- Whether an earlier version left a component this start's update message may
+--- be about, so no other notice explains the same change of the app first.
+--- @return boolean present
+function M.earlier_component_present()
+	return former_component_present()
+		or FileSystem.exists(require("keyboard.adapters.karabiner.ke_paths").OWNED.RUNTIME_DIR) == true
+end
+
+--- The offer to update the component an earlier version installed
+--- (keyboard/engine/runtime/component_update.lua), bound to this Mac.
+--- @return function observe fn(reason) -> boolean covered.
+local function component_update()
+	local Storage = require("core.fs.adapters.storage")
+	-- Holds the pinned version whose update the user postponed.
+	local postponed_setting = "component_update_postponed"
+	return require("keyboard.engine.runtime.component_update").new({
+		former_present = former_component_present,
+		version = function()
+			local manifest = load_manifest()
+			return manifest and manifest.runtime and manifest.runtime.version or nil
+		end,
+		postponed = {
+			get = function() return Storage.get(postponed_setting) end,
+			set = function(version) return Storage.set(postponed_setting, version) end,
+		},
+		show = function(_, on_postponed)
+			-- Off the owner's own callback, where no modal dialog may run.
+			return require("core.timing.engine.deferred_work").after(0, function()
+				local trusted = require("onboarding.adapters.accessibility_permission").is_trusted()
+				local _, postponed = require("ai.ui.owned_runtime_install").open_update(
+					require("keyboard.engine"), trusted == false)
+				if postponed then on_postponed() end
+			end, "component_update.offer") == true
+		end,
+	})
+end
+
 local approval_watch
 
 --- The one approval watch of this launch (keyboard/adapters/runtime/approval_watch.lua).
@@ -319,8 +365,9 @@ end
 --- Builds the owner's state observer with the automatic steps of an install
 --- the user started: a driver waiting for approval opens its System Settings
 --- pane and reloads once it is allowed, and a working runtime closes the
---- attempt journal. The install itself is never offered by a launch: the
---- Tap-Holds menu stays greyed with its « Installer » row until the runtime
+--- attempt journal. A component an earlier version installed and this one
+--- refuses is told at once, with its update (component_update above). A first
+--- install is never offered by a launch: the Tap-Holds menu stays greyed with its « Installer » row until the runtime
 --- works (maintainer, 2026-12-19: an employee without administrator rights met
 --- the administrator prompt at the first start). Every block keeps the one
 --- notice of M.block_notice but a runtime that was never installed: someone who
@@ -329,6 +376,7 @@ end
 --- @return function observer fn(state, reason).
 function M.automatic_observer(notify)
 	local notice = M.block_notice(notify)
+	local update = component_update()
 	local never_installed = {
 		[require("keyboard.adapters.runtime.owner").REASON.NOT_INSTALLED] = true,
 		[require("keyboard.adapters.runtime.vhid").REASON_ABSENT] = true,
@@ -349,7 +397,7 @@ function M.automatic_observer(notify)
 		if state == "unavailable" and reason == require("keyboard.adapters.runtime.vhid").REASON_NOT_ACTIVE then
 			approval().start()
 		end
-		if never_installed[reason] then return end
+		if update(reason) or never_installed[reason] then return end
 		notice(state, reason)
 	end
 end

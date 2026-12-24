@@ -4778,6 +4778,13 @@ installed (`runtime_not_installed`, `virtual_hid_absent`) raises no launch notic
 raises the one block notice. Action: never schedule the install dialog from `runtime_owner_ports.automatic_observer`
 or any other start path. Windows and Linux install no privileged remap service, so they have no counterpart.
 
+Revised on 2026-12-24 for 2.0, whose users must install a new component whatever its engine is called: a component an
+EARLIER version installed and this one refuses (a former folder, or a failed identity proof) is told at the first
+start, in one message that also announces the Accessibility request, with one button for the update
+(`keyboard/engine/runtime/component_update.lua`). « Later » is remembered for the pinned version; a cancelled prompt
+or a failed install is offered again by the next start. A Mac that never had the component still meets no offer at
+launch.
+
 ## macOS script chords read the right Option key the system receives (2026-12-19)
 
 The maintainer decided that the macOS script-management chords (Suspend, Reload, Quit, the Delete slot) are the right
