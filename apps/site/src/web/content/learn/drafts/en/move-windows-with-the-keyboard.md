@@ -3,7 +3,7 @@ type: article
 slug: move-windows-with-the-keyboard
 locale: en
 title: How do you move and snap windows with the keyboard?
-summary: On Windows, hold the Windows key and press an arrow to snap a window, and add Shift to send it to the next screen. On a Mac, Fn, Control and an arrow do the same since macOS 15, but no shortcut changes screens. On GNOME, use Super and an arrow. Keeping a window on top needs a small extra on Windows and Mac.
+summary: On Windows, hold the Windows key and press an arrow to snap a window, and add Shift to send it to the next screen. On a Mac, Fn, Control and an arrow do the same since macOS 15, but no shortcut changes screens. On GNOME, use Super and an arrow. Keeping a window on top takes a free tool on Windows.
 description: Keyboard shortcuts to snap a window to half the screen, move it to another monitor or keep it on top, on Windows, Mac and Linux, and what to do without one.
 sources:
   - title: Keyboard shortcuts in Windows
@@ -47,13 +47,16 @@ Dragging a window by its title bar takes aim. The keyboard does it in one go, an
 
 ## Which keys snap and move a window?
 
-| To do                      | Windows 11                 | macOS 15 and later    | GNOME                  |
-| -------------------------- | -------------------------- | --------------------- | ---------------------- |
-| Left or right half         | Windows + ← or →           | Fn + Control + ← or → | Super + ← or →         |
-| Top or bottom half         | Windows + Alt + ↑ or ↓     | Fn + Control + ↑ or ↓ | no default             |
-| Whole screen               | Windows + ↑                | Fn + Control + F      | Super + ↑              |
-| Next screen, left or right | Windows + Shift + ← or →   | no default            | Super + Shift + ← or → |
-| Quarter of the screen      | Windows + Z, then a number | no default            | no default             |
+| To do                      | Windows 11                              | macOS 15 and later    | GNOME                  |
+| -------------------------- | --------------------------------------- | --------------------- | ---------------------- |
+| Left or right half         | Windows + ← or →                        | Fn + Control + ← or → | Super + ← or →         |
+| Top or bottom half         | Windows + Alt + ↑ or ↓                  | Fn + Control + ↑ or ↓ | no default             |
+| Whole screen               | Windows + ↑                             | Fn + Control + F      | Super + ↑              |
+| Next screen, left or right | Windows + Shift + ← or →                | no default            | Super + Shift + ← or → |
+| Quarter of the screen      | Windows + ← or →, then Windows + ↑ or ↓ | no default            | no default             |
+
+On Windows, the arrows add up. Windows + ↑ fills the screen, and pressing it a second time leaves the top half. After Windows + ←,
+the same Windows + ↑ gives the top left quarter. We tried these keys on Windows 11.
 
 ## Why does the shortcut do nothing?
 

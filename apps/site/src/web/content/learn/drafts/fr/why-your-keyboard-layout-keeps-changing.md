@@ -75,8 +75,8 @@ cause. Un logiciel qui déplace les touches, ou une touche abîmée, est une mei
 
 Trois causes expliquent la plupart des cas.
 
-1. **Un raccourci.** Windows + Espace passe à la disposition suivante ; Ctrl + Maj fait de même quand
-   plusieurs dispositions sont installées. Ces deux touches se rencontrent souvent en sélectionnant
+1. **Un raccourci.** Windows + Espace passe à la disposition suivante. Alt + Maj fait de même entre deux langues, et
+   Ctrl + Maj entre deux dispositions d’une même langue. Ces touches se rencontrent souvent en sélectionnant
    du texte.
 2. **Une langue venue avec son clavier.** Microsoft signale qu’un changement de langue d’affichage
    peut aussi changer la disposition, y compris sur l’écran de connexion.

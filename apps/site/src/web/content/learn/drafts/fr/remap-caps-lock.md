@@ -57,8 +57,9 @@ En cas d’hésitation, Ctrl est un bon début : il sert dans tous les logiciels
 ## Comment faire sous Windows ?
 
 1. Installer **PowerToys**, de Microsoft, puis l’ouvrir.
-2. Choisir **Gestionnaire de clavier**, l’activer, puis cliquer sur **Remapper une touche**.
-3. Sélectionner Verr. Maj comme touche à changer, et Ctrl gauche comme touche à envoyer.
+2. Choisir **Keyboard Manager**, qui garde son nom anglais, puis l’activer.
+3. Cliquer sur **Ouvrir l’éditeur**, puis ajouter une touche : Verr. Maj comme touche à changer, et Ctrl gauche comme touche à
+   envoyer.
 4. Enregistrer. Le changement est immédiat, et dure tant que PowerToys est ouvert.
 
 Microsoft signale deux limites. Le changement n’atteint pas un logiciel lancé en administrateur, sauf si PowerToys l’est aussi. Et

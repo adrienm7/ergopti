@@ -79,8 +79,8 @@ remapping program or a damaged key instead.
 
 Three causes explain most cases.
 
-1. **A shortcut.** Windows + Space moves to the next layout, and Ctrl + Shift does the same when
-   several layouts are installed. Ctrl + Shift is easy to hit while selecting text.
+1. **A shortcut.** Windows + Space moves to the next layout. Alt + Shift does the same between two languages,
+   and Ctrl + Shift between two layouts of one language. Those keys are easy to hit while selecting text.
 2. **A language that brought its own keyboard.** Microsoft notes that changing the display language
    can change the keyboard layout too, sign-in screen included.
 3. **A layout nobody added.** On Microsoft's own forum, people report layouts that come back after
