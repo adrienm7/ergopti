@@ -380,6 +380,12 @@ test('each column belongs to one modifier combination', () => {
 	assert.deepEqual(layoutOf({ modNumber: [0, 0x0f, 0x0f] }).columns, [0]);
 });
 
+test('every column has a modifier combination that selects it', () => {
+	const fault = 'a column no combination selects';
+	for (const modNumber of [[0, 2], [1], [0, 0x0f, 3, 1]]) refused(small({ modNumber }), fault);
+	assert.deepEqual(layoutOf({ modNumber: [0, 2, 1] }).columns, [0, 2, 1]);
+});
+
 test('the first table has at most one cell a column', () => {
 	const cells = (columns) => oneTable(columns, [0x41, 0, ...[0x61, 0x62, 0x63].slice(0, columns)]);
 	const modNumber = [0, 1];
