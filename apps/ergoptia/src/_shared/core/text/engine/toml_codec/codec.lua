@@ -1036,7 +1036,11 @@ function M.string_value_span(raw)
 	for key in pairs(document) do if key ~= "value" then return nil end end
 	local first = raw:find("%S")
 	if not first then return nil end
-	for last = first, #raw do
+	-- The first two quotes of a multiline string alone read as an empty string:
+	-- its token closes with the third quote of a second run at the earliest.
+	local opening = raw:sub(first, first + 2)
+	local multiline = opening == '"""' or opening == "'''"
+	for last = multiline and first + 5 or first, #raw do
 		local char = raw:sub(last, last)
 		if char == '"' or char == "'" then
 			local candidate = M.decode("value = " .. raw:sub(first, last))
