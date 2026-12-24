@@ -117,12 +117,8 @@ function fakeSpawn(seen, { log, logFiles, report, end, driverExit, spawnFails, b
 	};
 }
 
-/**
- * A fake machine: the private copy, the interpreter and the compiler.
- * @param {object} t The test.
- * @param {object} [options]
- */
-function harness(t, options = {}) {
+/** The options of one fake machine, each with what a healthy run has. */
+function settings(options) {
 	const {
 		reloads = 5,
 		platform = 'win32',
@@ -144,6 +140,30 @@ function harness(t, options = {}) {
 		isMain = false,
 		unsorted = false
 	} = options;
+	return {
+		platform,
+		args,
+		log,
+		logFiles,
+		report,
+		end,
+		entry,
+		dialog,
+		module,
+		compile,
+		writes,
+		env,
+		driverExit,
+		spawnFails,
+		bootstrap,
+		config,
+		isMain,
+		unsorted
+	};
+}
+
+/** The temporary folder holding the interpreter, the bundle and its inventory. */
+function hostFiles(t) {
 	const home = fs.mkdtempSync(path.join(os.tmpdir(), 'reload-test-'));
 	t.after(() => fs.rmSync(home, { recursive: true, force: true }));
 	const ahk = path.join(home, 'ahk.exe');
@@ -151,48 +171,40 @@ function harness(t, options = {}) {
 	fs.writeFileSync(ahk, '');
 	fs.writeFileSync(bundle, 'zip-bytes');
 	fs.writeFileSync(path.join(home, 'bundle_inventory.ahk'), 'inventory');
-	const seen = { spawns: [], compiles: [], fixtures: [], prepared: [], closed: 0, files: {} };
-	const proc = fakeProcess({
-		argv: ['node', 'x', ...args],
-		platform,
-		env: env ?? {
-			ERGOPTI_AHK_EXE: ahk,
-			ERGOPTI_AHK2EXE: 'compiler.exe',
-			ERGOPTI_STATIC_BUNDLE: bundle,
-			KEPT: 'k'
-		}
-	});
-	const stubs = {
-		'../test/lib/ahk-startup-fixture.cjs': {
-			STARTUP_SCRATCH_REMOVAL: { recursive: true, force: true },
-			createStartupCodeFixture: (container, source, extra) => {
-				seen.fixtures.push([container, source, extra]);
-				const windows = path.join(container, 'windows');
-				for (const [file, text] of [
-					[APP, entry],
-					[DIALOG, dialog],
-					[BUNDLE, module]
-				]) {
-					fs.mkdirSync(path.dirname(path.join(windows, file)), { recursive: true });
-					fs.writeFileSync(path.join(windows, file), text);
-				}
-				seen.windows = windows;
-				seen.scratch = path.dirname(container);
-				return { windows, close: () => seen.closed++ };
-			},
-			prepareStartupPersonalInclude: (...all) => seen.prepared.push(all)
+	return { ahk, bundle };
+}
+
+/** The startup fixture: writes the private copy's sources and records its calls. */
+function fakeFixture(seen, { entry, dialog, module }) {
+	return {
+		STARTUP_SCRATCH_REMOVAL: { recursive: true, force: true },
+		createStartupCodeFixture: (container, source, extra) => {
+			seen.fixtures.push([container, source, extra]);
+			const windows = path.join(container, 'windows');
+			for (const [file, text] of [
+				[APP, entry],
+				[DIALOG, dialog],
+				[BUNDLE, module]
+			]) {
+				fs.mkdirSync(path.dirname(path.join(windows, file)), { recursive: true });
+				fs.writeFileSync(path.join(windows, file), text);
+			}
+			seen.windows = windows;
+			seen.scratch = path.dirname(container);
+			return { windows, close: () => seen.closed++ };
 		},
+		prepareStartupPersonalInclude: (...all) => seen.prepared.push(all)
+	};
+}
+
+/** What the benchmark's require() gets instead of the real modules. */
+function machineStubs(seen, options) {
+	const { config, unsorted } = options;
+	const stubs = {
+		'../test/lib/ahk-startup-fixture.cjs': fakeFixture(seen, options),
 		'node:child_process': {
-			spawnSync: fakeCompiler(seen, { writes, compile }),
-			spawn: fakeSpawn(seen, {
-				log,
-				logFiles,
-				report,
-				end,
-				driverExit,
-				spawnFails,
-				bootstrap
-			})
+			spawnSync: fakeCompiler(seen, options),
+			spawn: fakeSpawn(seen, options)
 		}
 	};
 	if (config) {
@@ -208,6 +220,30 @@ function harness(t, options = {}) {
 	// A folder listing in no particular order, as some file systems give it.
 	if (unsorted)
 		stubs['node:fs'] = { ...fs, readdirSync: (...all) => fs.readdirSync(...all).reverse() };
+	return stubs;
+}
+
+/**
+ * A fake machine: the private copy, the interpreter and the compiler.
+ * @param {object} t The test.
+ * @param {object} [options]
+ */
+function harness(t, options = {}) {
+	const machine = settings(options);
+	const { platform, args, env, isMain } = machine;
+	const { ahk, bundle } = hostFiles(t);
+	const seen = { spawns: [], compiles: [], fixtures: [], prepared: [], closed: 0, files: {} };
+	const proc = fakeProcess({
+		argv: ['node', 'x', ...args],
+		platform,
+		env: env ?? {
+			ERGOPTI_AHK_EXE: ahk,
+			ERGOPTI_AHK2EXE: 'compiler.exe',
+			ERGOPTI_STATIC_BUNDLE: bundle,
+			KEPT: 'k'
+		}
+	});
+	const stubs = machineStubs(seen, machine);
 	const logs = [];
 	const errors = [];
 	const loaded = () =>
