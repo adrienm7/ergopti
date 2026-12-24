@@ -29,7 +29,6 @@ _NBW_PullReady(Rig) {
 }
 
 _NBW_NativePullArguments(Rig) {
-	global LLM_OLLAMA_PULL_CAPTURE_BYTES
 	_NBW_PullReady(Rig)
 	Slots := 0, Ends := []
 	Spawn(Values*) {
@@ -48,7 +47,7 @@ _NBW_NativePullArguments(Rig) {
 		"-Model", "qwen3:0.6b"], Slots[2], "pull arguments")
 	AssertEqual(8, Slots.Length)
 	AssertFalse(Slots.Has(4) || Slots.Has(5))
-	AssertEqual(LLM_OLLAMA_PULL_CAPTURE_BYTES, Slots[6])
+	AssertEqual(67108864, Slots[6], "the capture holds hours of progress frames")
 	AssertEqual(true, Slots[7])
 	AssertEqual(true, Slots[8])
 	AssertTrue(IsObject(Rig.Flow.PullTask["task"]))
