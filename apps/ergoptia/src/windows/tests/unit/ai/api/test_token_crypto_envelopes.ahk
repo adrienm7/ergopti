@@ -48,7 +48,8 @@ _LTCE_WithLog(Body) {
 	try {
 		; The logger folds a line repeated within seconds: each run starts afresh
 		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
-		LoggerSetTestSink((Line) => Lines.Push(Line))
+		; The logger may add a line of its own, such as a full queue late in a long run
+		LoggerSetTestSink((Line) => InStr(Line, "[ApiTokenCrypto]", true) ? Lines.Push(Line) : 0)
 		Body(Lines)
 	} finally
 		_LOGGER_TEST_SINK := Saved
