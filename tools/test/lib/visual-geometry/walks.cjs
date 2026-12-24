@@ -21,7 +21,7 @@ const { AUDITED_ROUTES } = require('../../browser/site-accessibility.playwright.
 const { APP_SERVE_ROOT, serveStatic } = require('../app-window-host.cjs');
 const { sizeOf, statesOf, withFilledWindow } = require('../app-window-visit.cjs');
 const { loadSitePage, openSitePage, withSite, withSiteContext } = require('../site-visit.cjs');
-const { LANGUAGES, VIEWS, inFrame, showView } = require('./views.cjs');
+const { LANGUAGES, VIEWS, inFrame, showView, stillness } = require('./views.cjs');
 
 // Longest a frame may stay busy (aria-busy="true") before the walk fails.
 const BUSY_TIMEOUT_MS = 60000;
@@ -152,6 +152,8 @@ const clickNext = (frame, selector, clicked) =>
 				.filter((element) => nameOf(element) && !names.includes(nameOf(element)))
 				.at(-1);
 			if (!next) return null;
+			// Many buttons share a name (« i »): the one clicked is remembered.
+			window.__geometryClicked = next;
 			next.click();
 			return nameOf(next);
 		},
@@ -168,12 +170,30 @@ const closeOpened = (frame, name) =>
 		for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
 	}, name);
 
-/** Looks at the given documents of a page in every view. */
-async function lookAround(page, documents, context, look) {
+/**
+ * Opens a panel again: a reader opens one at the size the window has, and one
+ * placed beside its button stays where the button was before a resize.
+ */
+async function openAgain(frame, name) {
+	await closeOpened(frame, name);
+	await frame.evaluate(() => {
+		const button = window.__geometryClicked;
+		if (button.isConnected && button.checkVisibility({ visibilityProperty: true })) button.click();
+		scrollTo({ top: 0, behavior: 'instant' });
+	});
+	await stillness(frame);
+}
+
+/**
+ * Looks at the given documents of a page in every view.
+ * @param {string} [opener] - The button that opened the panel being looked at.
+ */
+async function lookAround(page, documents, context, look, opener) {
 	for (const [view, settings] of Object.entries(VIEWS)) {
 		await showView(page, settings);
 		for (const { frame, name } of documents) {
 			const lookAt = async () => {
+				if (opener && settings !== VIEWS.computer) await openAgain(frame, opener);
 				await settled(frame);
 				await look({ page, frame, screen: name || context.route, ...context, view });
 			};
@@ -209,9 +229,9 @@ async function openEverything(page, document, where, look, reopen) {
 	const { share, ...context } = where;
 	let shown = document;
 	let states = 0;
-	const lookNow = async (state) => {
+	const lookNow = async (state, opener) => {
 		if (states++ % share.of === share.part)
-			await lookAround(page, [shown], { ...context, state }, look);
+			await lookAround(page, [shown], { ...context, state }, look, opener);
 	};
 	// A tab can open another page (the Comparer's « Optimise »): that page has
 	// its own walk, and this one goes on from where it was.
@@ -227,7 +247,7 @@ async function openEverything(page, document, where, look, reopen) {
 		for (let name; (name = await clickNext(shown.frame, selector, names)) !== null; ) {
 			names.push(name);
 			if (await stayed(page, shown.frame)) {
-				await lookNow(state + name);
+				await lookNow(state + name, close ? name : undefined);
 				if (close) await closeOpened(shown.frame, name);
 			} else await comeBack();
 		}

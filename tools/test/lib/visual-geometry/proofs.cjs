@@ -16,6 +16,7 @@
 
 const assert = require('node:assert/strict');
 const { measureGeometry } = require('./index.cjs');
+const { measureDocument } = require('./views.cjs');
 
 const SHEET = `body{margin:20px;font:16px/1.4 sans-serif;width:700px} *{box-sizing:border-box}
 p,h2,h3,ul,figure,fieldset{margin:0;padding:0;border:0} ul{list-style:none}
@@ -42,6 +43,13 @@ const PROOFS = Object.freeze({
 		good: 'margin-left:24px',
 		page: (style) =>
 			`<div><label style="display:flex;gap:8px"><input type="checkbox" style="margin:0;width:16px">Move the digits</label><p id="planted" style="${style}">The keys that type a digit may change place</p></div>`
+	},
+	// The analyser's tables, pulled out by the padding of their cells.
+	'shared-edge (table)': {
+		bad: 'margin-left:10px',
+		good: 'margin-left:-12px',
+		page: (style) =>
+			`<div class="card" style="padding:16px 40px"><h3>Fingers</h3><section id="planted" style="${style}"><table style="border-spacing:0"><thead style="background:#ddd"><tr><th>Layout</th><th>Left</th></tr></thead><tbody><tr><td>Bépo</td><td>12</td></tr></tbody></table></section></div>`
 	},
 	'row-middle': {
 		bad: 'align-items:flex-start',
@@ -186,6 +194,28 @@ async function proveExceptions(page) {
 }
 
 /**
+ * Fails unless a help panel opened over the page below the window's end is seen
+ * to cover it, and two texts of the page drawn there over each other are told.
+ */
+async function proveCovers(page) {
+	const over = 'position:absolute;top:1200px;left:20px;margin:0;border:0;padding:0';
+	const overlaps = async (panel) => {
+		await page.setContent(
+			documentOf(`<p style="${over}">The method that suits most searches</p>${panel}`)
+		);
+		const { found } = await measureDocument(page);
+		return found.filter(({ rule }) => rule === 'text-overlap').length;
+	};
+	const text = 'Each trial swaps two keys of the layout';
+	assert.equal(
+		await overlaps(`<dialog open style="${over};background:#fff"><p>${text}</p></dialog>`),
+		0,
+		'An open panel covers the page'
+	);
+	assert.equal(await overlaps(`<p style="${over}">${text}</p>`), 1, 'Two texts of a page do not');
+}
+
+/**
  * Proves every rule and the exceptions in a browser.
  * @param {object} browser - A Playwright browser.
  */
@@ -195,6 +225,7 @@ async function proveRules(browser) {
 		const page = await context.newPage();
 		for (const name of Object.keys(PROOFS)) await proveRule(page, name);
 		await proveExceptions(page);
+		await proveCovers(page);
 	} finally {
 		await context.close();
 	}
