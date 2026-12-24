@@ -98,7 +98,9 @@ local function register_probe()
 			settle(world)
 		end)
 	end)
+end
 
+local function register_probe_ends()
 	helpers.it("answers once when the child dies inside the kill", function()
 		World.run({ dies_at_once = true }, function(IS, world)
 			local count = start_probe(IS, true)
@@ -294,6 +296,7 @@ local function register_state()
 end
 
 helpers.describe("input-source reads: menu probe", register_probe)
+helpers.describe("input-source reads: menu probe that will not end", register_probe_ends)
 helpers.describe("input-source reads: one fresh process", register_confirm)
 helpers.describe("input-source reads: confirmation window", register_window)
 helpers.describe("input-source reads: sources state", register_state)

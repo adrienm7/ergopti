@@ -140,7 +140,9 @@ local function register_refusals()
 			world.tasks[1].exit(0, "OK")
 		end)
 	end)
+end
 
+local function register_unavailable()
 	helpers.it("names a busy refusal by its operation", function()
 		World.run(nil, function(IS, world)
 			OPERATIONS.enable.call(IS, nil)
@@ -249,6 +251,7 @@ end
 
 helpers.describe("input-source changes: answers", register_answers)
 helpers.describe("input-source changes: refusals", register_refusals)
+helpers.describe("input-source changes: missing helpers and names", register_unavailable)
 helpers.describe("input-source changes: timeout", register_timeout)
 
 local function register_edit()
@@ -301,7 +304,9 @@ local function register_edit()
 			end
 		end
 	end)
+end
 
+local function register_list_effects()
 	helpers.it("forgets the list it knew only after a change that succeeded", function()
 		for _, name in ipairs({ "enable", "disable", "upgrade" }) do
 			for code, kept in pairs({ [0] = "", [1] = "Old" }) do
@@ -405,4 +410,5 @@ local function register_selection()
 end
 
 helpers.describe("input-source changes: enabled list", register_edit)
+helpers.describe("input-source changes: effects on the known list", register_list_effects)
 helpers.describe("input-source changes: selection", register_selection)
