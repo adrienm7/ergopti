@@ -19,6 +19,9 @@ local MEMO_TEXTS = 4
 local REPEAT_SHARE_MAX = 1 / 8
 local FILLER_LINES = 300
 
+-- Exact on Lua 5.4; LuaJIT only has the nearest double.
+local MAX_INTEGER = 0x7FFFFFFFFFFFFFFF
+
 -- `value = <source>`, then the value it gives.
 local VALUES = {
 	-- Strings, their escapes and the comment after them.
@@ -52,6 +55,10 @@ local VALUES = {
 	{ "0", 0 }, { "-0", 0 }, { "+7", 7 }, { "-17", -17 }, { "10", 10 }, { "1_000", 1000 }, { "1_2_3", 123 },
 	{ "3.14", 3.14 }, { "-0.5", -0.5 }, { "10.0_1", 10.01 }, { "1e3", 1000 }, { "1E+3", 1000 }, { "25e-1", 2.5 }, { "6.5e1_0", 6.5e10 },
 	{ "1e06", 1e6 }, { "0x1f_A0", 8096 }, { "0x9", 9 }, { "0o17", 15 }, { "0b1_01", 5 }, { "0x0", 0 }, { "0x00F", 15 },
+	-- The largest signed 64-bit integer in each radix; leading zeros do not count.
+	{ "0x7FFFFFFFFFFFFFFF", MAX_INTEGER }, { "0x0000_7fff_ffff_ffff_ffff", MAX_INTEGER },
+	{ "0o777777777777777777777", MAX_INTEGER }, { "0o0777777777777777777777", MAX_INTEGER },
+	{ "0b" .. ("1"):rep(63), MAX_INTEGER }, { "0b0" .. ("1"):rep(63), MAX_INTEGER }, { "0x" .. ("0"):rep(40), 0 },
 	{ "inf", math.huge }, { "+inf", math.huge }, { "-inf", -math.huge },
 	-- A bare token that is none of these stays a string.
 	{ "2026-10-05T07:32:00Z", "2026-10-05T07:32:00Z" }, { "07:32:00 # c", "07:32:00" }, { "bare", "bare" },
@@ -98,6 +105,9 @@ local REFUSED = {
 	"a = { b }", "a = { b = }", "a = { = 1 }", "a = { b c = 1 }", "a = { b = 1 } 2", "a = { b = 1 }}", "a = { b = '\\q', c = \"\\q\" }",
 	"a = { b = 1, b = 2 }", "a = { b = 1, 'b' = 2 }", "a = { b = false, b = 2 }", "a = { b = 1, b.c = 2 }",
 	"a = { b = { x = 1 }, b.c = 2 }", "a = { b = [], b.c = 2 }", "a = { b.c = 1, b = 2 }", "a = { b.c = 1, b.c = 2 }",
+	-- Integers no signed 64-bit number holds: any value would be another one.
+	"a = 0x8000000000000000", "a = 0xFFFFFFFFFFFFFFFF", "a = 0x1_0000_0000_0000_0000", "a = 0x0A000000000000000",
+	"a = 0o1000000000000000000000", "a = 0b1" .. ("0"):rep(63), "a = [1, 0xF000000000000000]", "a = { b = 0x8000000000000000 }",
 	-- Duplicate and closed definitions.
 	"a = 1\na = 2", "a = false\na = 2", "a = 1\n'a' = 2", "a = 1\na.b = 2", "a.b = 1\na = 2", "a.b = 1\na.b = 2", "a.b = 1\na.b.c = 2",
 	"a = {}\na.b = 1", "a = []\na.b = 1", "a = { b = {} }\na.b.c = 1", "a = [\n1\n]\na = 2", "a = 1\na = [\n1\n]", "a = '''\n'''\na = 2",
