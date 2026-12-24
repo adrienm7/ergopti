@@ -265,6 +265,7 @@ _TACC_CloseHotIf() {
 	Closes := []
 	Resets := []
 	_TACC_AssertError(Error, "Navigation HotIf reset could not be proven", "injected reset failure",
+		"_LLM_Menu_NavCloseHotIf",
 		() => _LLM_Menu_NavCloseHotIf(Close, Reset))
 	AssertEqual(2, Closes.Length)
 	AssertEqual(1, Resets.Length)
@@ -329,8 +330,9 @@ _TACC_RefusalRecord() {
 	; A closure does not keep the loop variable, so each cause is bound.
 	for Kind in ["", "other", "External"]
 		_TACC_AssertError(ValueError, "A navigation binding refusal must name its cause.", Kind,
+			"_LLM_Menu_LogNavBindingFailure",
 			_LLM_Menu_LogNavBindingFailure.Bind("unnamed", 0, Kind))
-	_TACC_AssertError(ValueError, "A navigation binding refusal must name its cause.", "",
+	_TACC_AssertError(ValueError, "A navigation binding refusal must name its cause.", "", "_LLM_Menu_LogNavBindingFailure",
 		() => _LLM_Menu_LogNavBindingFailure("unnamed"))
 	AssertEqual("written", _LLM_Menu_NavLastRefusal["detail"], "an unnamed cause is not recorded")
 	AssertEqual(1, Logged.Length, "nor logged")

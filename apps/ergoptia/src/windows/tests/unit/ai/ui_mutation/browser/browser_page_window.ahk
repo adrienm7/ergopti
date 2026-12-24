@@ -201,8 +201,13 @@ _BrowserMutOpening(Scope) {
 	global _LLM_MBW_SessionEpoch, _LLM_MBW_ResetDone, _LLM_MBW_Ready, _LLM_MBW_Queue
 	_LLM_MBW_ResetDone := true, _LLM_MBW_Ready := true, _LLM_MBW_Queue := [1]
 	W := _BrowserMutWindowWorld(Scope)
-	Result := W.Open(&Refusal)
+	PreviousCritical := Critical("Off")
+	try {
+		Result := W.Open(&Refusal)
+		Restored := A_IsCritical == 0
+	} finally Critical(PreviousCritical)
 	BrowserMutDrain()
+	AssertTrue(Restored, "the construction leaves interruptibility as it found it")
 	AssertTrue(Result == W.Window)
 	AssertEqual(0, Refusal)
 	AssertEqual(501, _LLM_MBW_SessionEpoch)
@@ -358,6 +363,20 @@ _BrowserMutClosedDuringLog(Scope) {
 }
 Test("browser mutation: a Close during the failure log cancels the refusal", BrowserMutRun.Bind(_BrowserMutClosedDuringLog))
 
+_BrowserMutSuccessorDuringCleanup(Scope) {
+	global _LLM_MBW_SessionEpoch, _LLM_MBW_Gui
+	W := _BrowserMutWindowWorld(Scope)
+	W.FactoryFails := true
+	W.Window.DefineProp("Destroy", {Call: (*) => (_LLM_MBW_SessionEpoch += 1)})
+	AssertTrue(W.Open() == W.Window, "a newer session keeps the old failure silent")
+	_LLM_MBW_SessionEpoch := 500
+	Successor := {}
+	W.Window.DefineProp("Destroy", {Call: (*) => (_LLM_MBW_Gui := Successor)})
+	AssertTrue(W.Open() == W.Window, "a newer window keeps the old failure silent")
+}
+Test("browser mutation: a successor admitted during cleanup owns the outcome",
+	BrowserMutRun.Bind(_BrowserMutSuccessorDuringCleanup))
+
 _BrowserMutCloseBoundary(Scope, Boundary, Absent, Closes) {
 	global _LLM_MBW_Gui, _LLM_MBW_Controller, _LLM_MBW_WebView, _LLM_MBW_MsgSub, _LLM_MBW_SessionEpoch
 	W := _BrowserMutWindowWorld(Scope)
@@ -371,6 +390,8 @@ _BrowserMutCloseBoundary(Scope, Boundary, Absent, Closes) {
 	AssertTrue(W.Window.Destroyed >= 1, "the window is destroyed")
 	AssertEqual(Closes, W.Controller.Closed)
 	AssertFalse(IsSet(_LLM_MBW_Gui))
+	if Boundary == "settings"
+		AssertEqual(true, W.View.Stored.AreDevToolsEnabled, "a closed page is not configured")
 	if Boundary != "fill" && Boundary != "focus" && Boundary != "navigate"
 		AssertFalse(IsSet(_LLM_MBW_Controller))
 }

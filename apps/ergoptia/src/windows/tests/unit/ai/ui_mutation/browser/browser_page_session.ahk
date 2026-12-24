@@ -724,3 +724,54 @@ _BrowserMutSubscribeThrow(Scope) {
 	AssertEqual("Error", Scope.Of("error")[1].args[3])
 }
 Test("browser mutation: an SDK refusal is rethrown only to a current opening", BrowserMutRun.Bind(_BrowserMutSubscribeThrow))
+
+
+
+
+
+; =====================================
+; =====================================
+; ======= 5/ Interruptibility =========
+; =====================================
+; =====================================
+
+_BrowserMutRestoresCritical(Scope) {
+	global _LLM_MBW_Gui, _LLM_MBW_Ready, _LLM_MBW_WebView, _LLM_MBW_ResetDone, _LLM_MBW_SubscriptionOwner
+	Scope.Stub(_LLM_MBW_RunScript, (*) => "")
+	Scope.Stub(WebView_RunScriptAsync, (*) => "")
+	Previous := Critical("Off")
+	try {
+		_LLM_MBW_Eval("a")
+		AssertEqual(0, A_IsCritical, "queueing a script")
+		_LLM_MBW_FlushQueue(500)
+		AssertEqual(0, A_IsCritical, "flushing")
+		_LLM_MBW_WebView := {}
+		_LLM_MBW_RunScript("a", 500)
+		AssertEqual(0, A_IsCritical, "running a script")
+		Log := []
+		_LLM_MBW_Gui := _BrowserMutPassive(Log)
+		Host := _LLM_MBW_BeginSubscriptions(500, _LLM_MBW_Gui, _BrowserMutPassive(Log), _BrowserMutView())
+		AssertEqual(0, A_IsCritical, "claiming the subscription")
+		_LLM_MBW_Subscribe(Host, (*) => 1)
+		AssertEqual(0, A_IsCritical, "subscribing")
+		_LLM_MBW_RetireSubscriptionHost(Host)
+		AssertEqual(0, A_IsCritical, "retiring the host")
+		_LLM_MBW_RetryRetiredHosts()
+		AssertEqual(0, A_IsCritical, "retrying retirements")
+		_LLM_MBW_ResetDone := false, _LLM_MBW_SubscriptionOwner := 0
+		_LLM_MBW_Gui := _BrowserMutPassive(Log)
+		_LLM_MBW_OnClose()
+		AssertEqual(0, A_IsCritical, "closing")
+		_LLM_MBW_ResetDone := false
+		_LLM_MBW_Reset()
+		AssertEqual(0, A_IsCritical, "resetting")
+		Critical("On")
+		Inherited := A_IsCritical
+		_LLM_MBW_Eval("b")
+		AssertEqual(Inherited, A_IsCritical, "an inherited Critical survives")
+		_LLM_MBW_ResetDone := false
+		_LLM_MBW_Reset()
+		AssertEqual(Inherited, A_IsCritical)
+	} finally Critical(Previous)
+}
+Test("browser mutation: session steps leave interruptibility as they found it", BrowserMutRun.Bind(_BrowserMutRestoresCritical))

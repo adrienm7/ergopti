@@ -9,16 +9,16 @@
 
 #Requires AutoHotkey v2.0
 
-#Include api_entries_model.ahk
-#Include api_entries_prompt.ahk
-#Include api2_fixture.ahk
-#Include api2_verdict.ahk
-#Include api2_dispatch.ahk
-#Include api2_load.ahk
-#Include api2_write.ahk
-#Include api3_apply.ahk
-#Include api3_candidate.ahk
-#Include api3_entries.ahk
-#Include api3_failure.ahk
-#Include api3_owner.ahk
-#Include api3_source.ahk
+#Include api_entries/api_entries_model.ahk
+#Include api_entries/api_entries_prompt.ahk
+#Include api_entries/api2_fixture.ahk
+#Include api_entries/api2_verdict.ahk
+#Include api_entries/api2_dispatch.ahk
+#Include api_entries/api2_load.ahk
+#Include api_entries/api2_write.ahk
+#Include api_entries/api3_apply.ahk
+#Include api_entries/api3_candidate.ahk
+#Include api_entries/api3_entries.ahk
+#Include api_entries/api3_failure.ahk
+#Include api_entries/api3_owner.ahk
+#Include api_entries/api3_source.ahk

@@ -185,11 +185,11 @@ Test("panel mutation: formatting and build requests default to the driver's own 
 
 
 
-; ====================================
-; ====================================
-; ======= 2/ Initialization Owner ====
-; ====================================
-; ====================================
+; =======================================
+; =======================================
+; ======= 2/ Initialization Owner =======
+; =======================================
+; =======================================
 
 _PNL_InitRefusals(World) {
 	global _LLM_Menu_Loaded, _LLM_Menu_RuntimeActivated, _LLM_LocalServerPanel, LLM_LOCAL_API_SERVERS
@@ -262,11 +262,11 @@ Test("panel mutation: a failed initialization releases its claim", _PNL_With.Bin
 
 
 
-; =================================
-; =================================
-; ======= 3/ Menu Entry Points ====
-; =================================
-; =================================
+; ====================================
+; ====================================
+; ======= 3/ Menu Entry Points =======
+; ====================================
+; ====================================
 
 class _PNL_EntryPanel extends LLM_LocalServerPanel {
 	__New() {
