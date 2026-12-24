@@ -14,8 +14,8 @@ import (
 
 // A pair of files that changes while it is read is refused, whatever it holds.
 func TestPrivateFilesThatChangeWhileReadAreRefused(t *testing.T) {
-	original := readPrivate
-	defer func() { readPrivate = original }()
+	original := readWhole
+	defer func() { readWhole = original }()
 	for name, change := range map[string]func(*privateBootstrap){
 		"touched":          func(p *privateBootstrap) { os.Chtimes(p.network, time.Unix(1, 0), time.Unix(1, 0)) },
 		"opened to others": func(p *privateBootstrap) { os.Chmod(p.network, 0o644) },
@@ -39,7 +39,7 @@ func TestPrivateFilesThatChangeWhileReadAreRefused(t *testing.T) {
 	} {
 		files := newPrivateBootstrap(t)
 		reads := 0
-		readPrivate = func(source io.Reader) ([]byte, error) {
+		readWhole = func(source io.Reader) ([]byte, error) {
 			data, err := io.ReadAll(source)
 			if reads++; reads == 2 {
 				change(files)
@@ -54,8 +54,8 @@ func TestPrivateFilesThatChangeWhileReadAreRefused(t *testing.T) {
 }
 
 func TestPrivateFilesReadInPartAreRefused(t *testing.T) {
-	original := readPrivate
-	defer func() { readPrivate = original }()
+	original := readWhole
+	defer func() { readWhole = original }()
 	for name, answer := range map[string]func([]byte) ([]byte, error){
 		"shorter than its file": func(data []byte) ([]byte, error) { return data[:len(data)-1], nil },
 		"failed":                func(data []byte) ([]byte, error) { return data, errors.New("input/output error") },
@@ -64,7 +64,7 @@ func TestPrivateFilesReadInPartAreRefused(t *testing.T) {
 		// A final space keeps the shortened answer valid by itself.
 		content, _ := os.ReadFile(files.network)
 		files.write(t, files.network, append(content, ' '))
-		readPrivate = func(source io.Reader) ([]byte, error) {
+		readWhole = func(source io.Reader) ([]byte, error) {
 			data, err := io.ReadAll(source)
 			if err != nil || !strings.HasSuffix(string(data), " ") {
 				return data, err

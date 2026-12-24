@@ -83,7 +83,7 @@ func (event *listenerEvent) publish(ln net.Listener, session *Session, guardian 
 	}
 	// Darwin Go's sysSocket holds syscall.ForkLock across socket+CloseOnExec.
 	// This qualified source path opens no connection before router/cache/GPU init.
-	connection, err := net.DialUnix("unix", nil, &net.UnixAddr{Name: event.path, Net: "unix"})
+	connection, err := net.DialUnix("unix", nil, &net.UnixAddr{Name: event.path})
 	event.connection = connection
 	if err != nil {
 		return listenerRefusal()

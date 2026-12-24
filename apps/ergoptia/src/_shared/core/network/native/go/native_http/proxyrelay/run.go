@@ -20,7 +20,7 @@ func childEnvironment(parent []string, variables []string, proxyURL string) []st
 	for _, name := range variables {
 		named[name] = true
 	}
-	environment := make([]string, 0, len(parent)+len(variables))
+	environment := make([]string, 0, len(parent))
 	for _, row := range parent {
 		name, _, _ := strings.Cut(row, "=")
 		if !named[name] {
