@@ -15,11 +15,27 @@
 const assert = require('node:assert/strict');
 const { load } = require('./load.cjs');
 
-module.exports = async () => {
+const fingers = ['lp', 'ri'];
+// One entry per key: code, centre, row and width.
+const engine = (id, keys) => ({
+	id,
+	codes: keys.map((key) => key[0]),
+	x: keys.map((key) => key[1]),
+	y: keys.map((key) => key[2]),
+	width: keys.map((key) => key[3] ?? 1),
+	finger: keys.map((_, k) => k % 2)
+});
+
+/** keyviz and the board script over one window. */
+function setup() {
 	const K = load('../_generated/keyviz_bundle.js', 'KEYVIZ');
 	const window = { KEYVIZ: K };
 	const board = load('board/keyviz_board.js', 'LAYOUT_KEYVIZ', { window });
+	return { K, window, board };
+}
 
+/** A geometry from key places. */
+function assertPlaces(board) {
 	// ==============================
 	// ======= 1/ From places =======
 	// ==============================
@@ -62,21 +78,14 @@ module.exports = async () => {
 		assert.throws(() => board.placesGeometry('b', [{ code: 'KeyQ', x: 0, y: 0, finger }]), {
 			message: `layout keyboards: KeyQ has the unknown finger ${finger}`
 		});
+}
 
+/** A geometry from an engine board: widths and skipped keys. */
+function assertEngineBoard(board) {
 	// ====================================
 	// ======= 2/ From an engine board ====
 	// ====================================
 
-	const fingers = ['lp', 'ri'];
-	// One entry per key: code, centre, row and width.
-	const engine = (id, keys) => ({
-		id,
-		codes: keys.map((key) => key[0]),
-		x: keys.map((key) => key[1]),
-		y: keys.map((key) => key[2]),
-		width: keys.map((key) => key[3] ?? 1),
-		finger: keys.map((_, k) => k % 2)
-	});
 	const spaces = engine('Iso-105', [
 		['ShiftLeft', 0.5, 1, 2],
 		['KeyQ', 2.5, 1, 2],
@@ -105,7 +114,11 @@ module.exports = async () => {
 	);
 	const narrow = board.boardGeometry(engine('b', [['Space', 2, 1, 4]]), { fingers });
 	assert.equal(narrow.geometry.keys[0].w, 4);
+	return drawn.geometry;
+}
 
+/** Which keys of an engine board share a place. */
+function assertOverlaps(board) {
 	// Two codes on one place are one key; keys that only touch are two.
 	const codes = (keys) =>
 		board.boardGeometry(engine('b', keys), { fingers }).geometry.keys.map((key) => key.id);
@@ -145,7 +158,10 @@ module.exports = async () => {
 	tolerated([2, 1], [2 + 1 - 1e-6, 1]);
 	tolerated([2, 1], [2 - 1 + 1e-6, 1]);
 	tolerated([2, 0], [2, 1 - 1e-6]);
+}
 
+/** A geometry's id and the codes it draws. */
+function assertIdsAndCodes(board, geometry) {
 	for (const [id, expected] of [
 		['105_iso', 'board_105_iso'],
 		['_x', 'board__x'],
@@ -156,8 +172,11 @@ module.exports = async () => {
 			board.boardGeometry(engine(id, [['KeyQ', 1, 1]]), { fingers }).geometry.id,
 			expected
 		);
-	assert.deepStrictEqual(board.drawnCodes(drawn.geometry), new Set(['KeyQ', 'KeyW', 'Space']));
+	assert.deepStrictEqual(board.drawnCodes(geometry), new Set(['KeyQ', 'KeyW', 'Space']));
+}
 
+/** keyviz's own boards. */
+function assertShippedBoards({ K, board }) {
 	// ====================================
 	// ======= 3/ keyviz's own boards =====
 	// ====================================
@@ -182,7 +201,10 @@ module.exports = async () => {
 	assert.equal(board.usualGeometry(), K.platformGeometry('macos'));
 	assert.equal(board.usualGeometry('windows'), K.platformGeometry('windows'));
 	assert.notEqual(K.platformGeometry('windows'), K.platformGeometry('macos'));
+}
 
+/** A key's heat colour. */
+function assertHeat(board) {
 	// ==============================
 	// ======= 4/ Heat ==============
 	// ==============================
@@ -207,7 +229,10 @@ module.exports = async () => {
 		assert.throws(() => board.heat(share), {
 			message: `layout keyboards: a heat share must be 0 to 1, not ${share}`
 		});
+}
 
+/** The boards' words. */
+function assertWords({ window, board }) {
 	// ==============================
 	// ======= 5/ Words =============
 	// ==============================
@@ -238,7 +263,10 @@ module.exports = async () => {
 		deadKey: 'touche morte',
 		geometrySelector: 'Clavier'
 	});
+}
 
+/** What a page without keyviz, or with its drawing alone, is told. */
+function assertWithoutKeyviz() {
 	// ==============================
 	// ======= 6/ Without keyviz ====
 	// ==============================
@@ -255,4 +283,17 @@ module.exports = async () => {
 	assert.throws(() => drawing.mount({}, {}), {
 		message: 'layout keyboards: the page does not load _generated/keyviz_bundle.js'
 	});
+}
+
+module.exports = async () => {
+	const page = setup();
+	const { board } = page;
+	assertPlaces(board);
+	const drawn = assertEngineBoard(board);
+	assertOverlaps(board);
+	assertIdsAndCodes(board, drawn);
+	assertShippedBoards(page);
+	assertHeat(board);
+	assertWords(page);
+	assertWithoutKeyviz();
 };

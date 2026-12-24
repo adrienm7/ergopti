@@ -18,10 +18,8 @@ const { load } = require('./load.cjs');
 const text = (value) => ({ kind: 'text', text: value });
 const dead = (state, terminator) => ({ kind: 'dead', state, terminator });
 
-module.exports = async () => {
-	const K = load('../_generated/keyviz_bundle.js', 'KEYVIZ');
-	const board = load('board/keyviz_board.js', 'LAYOUT_KEYVIZ', { window: { KEYVIZ: K } });
-
+/** The layers and constants. */
+function assertConstants(board) {
 	// =============================
 	// ======= 1/ Constants ========
 	// =============================
@@ -37,7 +35,10 @@ module.exports = async () => {
 	);
 	assert.equal(board.HEAT_CLASS, 'la-heat');
 	assert.equal(board.SPACE_UNITS, 6);
+}
 
+/** The model written from cells. */
+function assertCellsModel(board) {
 	// ==================================
 	// ======= 2/ Model from cells ======
 	// ==================================
@@ -69,7 +70,10 @@ module.exports = async () => {
 	// A page that edits its model does not edit the next one.
 	bare.layers[1].modifiers.push('command');
 	assert.deepStrictEqual(board.cellsModel('n', {}).layers, layers);
+}
 
+/** The model written from a library layout, which keyviz draws. */
+function assertLayoutModel(K, board) {
 	// =====================================
 	// ======= 3/ Model from a layout ======
 	// =====================================
@@ -148,7 +152,10 @@ module.exports = async () => {
 	// What it writes, keyviz draws.
 	const view = K.buildViewModel(model, K.getGeometry('iso'), { deadKey: 'b' });
 	assert.equal(view.deadKey, 'b');
+}
 
+/** The layouts refused. */
+function assertRefusals(board) {
 	// ==============================
 	// ======= 4/ Refusals ==========
 	// ==============================
@@ -168,4 +175,13 @@ module.exports = async () => {
 		assert.throws(() => board.model({ id: 'lay', rows }), {
 			message: 'layout keyboards: lay names the undeclared dead key gone'
 		});
+}
+
+module.exports = async () => {
+	const K = load('../_generated/keyviz_bundle.js', 'KEYVIZ');
+	const board = load('board/keyviz_board.js', 'LAYOUT_KEYVIZ', { window: { KEYVIZ: K } });
+	assertConstants(board);
+	assertCellsModel(board);
+	assertLayoutModel(K, board);
+	assertRefusals(board);
 };

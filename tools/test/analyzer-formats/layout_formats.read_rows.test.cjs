@@ -20,7 +20,8 @@ const chars = (result, codes) => codes.map((code) => keys(result)[code]?.[0]);
 const BLOCK = 'qwertyuiop\nasdfghjkl;\nzxcvbnm,./';
 const THIRTY = BLOCK.replace(/\n/g, '');
 
-module.exports = async () => {
+/** Three rows, on separate lines or one. */
+function assertThreeRows() {
 	// Three rows, Windows line ends and blank lines included.
 	const block = F.fromRows('\r\nqwertyuiop\r\n   \r\nasdfghjkl;\r\nzxcvbnm,./\r\n', 'My Keys');
 	assert.equal(block.format, 'rows');
@@ -47,7 +48,10 @@ module.exports = async () => {
 	const two = F.fromRows(`${THIRTY.slice(0, 12)}\n${THIRTY.slice(12, 30)}`);
 	assert.equal(keys(two).KeyA[0], THIRTY[12]);
 	assert.equal(keys(two).KeyZ, undefined);
+}
 
+/** Spaced rows, extra rows and duplicates. */
+function assertSpacedRows() {
 	// Spaced rows take a word per key; « ~ » and « * » leave a key empty.
 	const spaced = F.fromRows(' th ~  * ß 1 \nb');
 	assert.deepStrictEqual(keys(spaced).KeyQ, ['th', null, null, null]);
@@ -67,7 +71,10 @@ module.exports = async () => {
 		code: 'format_duplicate',
 		values: { char: 'b', row1: 1, column1: 2, row2: 2, column2: 3 }
 	});
+}
 
+/** A cmini document and what is refused. */
+function assertCmini() {
 	// cmini: keys by place; its thumb row has no key here.
 	const cmini = F.fromRows(
 		{
@@ -112,7 +119,10 @@ module.exports = async () => {
 	for (const input of [null, undefined, {}, { keys: [] }, 5])
 		assert.throws(() => F.fromRows(input), { code: 'format_invalid', detail: 'rows' });
 	assert.equal(F.fromRows({ layers: { main: ['a'] }, board: 'ortho' }).format, 'dof');
+}
 
+/** Empty keys, tabs and indented rows. */
+function assertBlanks() {
 	// An empty cmini key stays empty, whatever the others hold.
 	const lone = F.fromRows({ keys: { b: { row: 2, col: 9 } } });
 	assert.deepStrictEqual(Object.keys(keys(lone)).sort(), ['Slash', 'Space']);
@@ -128,4 +138,11 @@ module.exports = async () => {
 	assert.deepStrictEqual(chars(indented, ['KeyA', 'KeyS', 'KeyL']), ['a', 's', 'l']);
 	const tabbed = F.fromRows('q\tw\te\nasd\nzxc');
 	assert.deepStrictEqual(chars(tabbed, ['KeyQ', 'KeyW', 'KeyE']), ['q', 'w', 'e']);
+}
+
+module.exports = async () => {
+	assertThreeRows();
+	assertSpacedRows();
+	assertCmini();
+	assertBlanks();
 };

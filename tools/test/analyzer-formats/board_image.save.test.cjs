@@ -16,7 +16,15 @@ const assert = require('node:assert/strict');
 const { load } = require('./load.cjs');
 const { createDocument } = require('./dom.cjs');
 
-module.exports = async () => {
+const png = Uint8Array.of(137, 80, 78, 71);
+const keyboard = {
+	exportSvg: () => '<svg>é</svg>',
+	exportPng: async () => new Blob([png])
+};
+const options = { words: ['My', 'board'] };
+
+/** The board image script over a document, URLs, timers and console of its own. */
+function setup() {
 	const document = createDocument();
 	const events = [];
 	const timers = [];
@@ -40,7 +48,11 @@ module.exports = async () => {
 		setTimeout: (run, delay) => timers.push({ run, delay }),
 		console: { error: (error) => errors.push(error) }
 	});
+	return { document, events, timers, errors, window, image };
+}
 
+/** The file name written from the words given. */
+function assertFileNames(image) {
 	// ==============================
 	// ======= 1/ File name =========
 	// ==============================
@@ -59,17 +71,13 @@ module.exports = async () => {
 		assert.equal(image.fileName(words, 'png'), expected, String(words));
 	assert.equal(image.fileName(['x'], 'svg'), 'x.svg');
 	assert.deepStrictEqual(image.FORMATS, { png: 'image/png', svg: 'image/svg+xml' });
+}
 
+/** On the site, a browser download. */
+async function assertDownload({ document, events, timers, image }) {
 	// ==============================
 	// ======= 2/ Saving ============
 	// ==============================
-
-	const png = Uint8Array.of(137, 80, 78, 71);
-	const keyboard = {
-		exportSvg: () => '<svg>é</svg>',
-		exportPng: async () => new Blob([png])
-	};
-	const options = { words: ['My', 'board'] };
 
 	// The site: a browser download of those bytes.
 	document.body.addEventListener('click', (event) => {
@@ -94,19 +102,22 @@ module.exports = async () => {
 	assert.equal(timers[0].delay, 0);
 	timers[0].run();
 	assert.deepStrictEqual(events.at(-1), ['revoke', 'blob:1']);
+}
 
+/** In the app the host writes; bad formats and boards are refused. */
+async function assertHostSave({ events, window, image }) {
 	// The app: the host writes the file and says where.
 	const written = [];
 	window.LAYOUT_ANALYSIS_HOST = {
 		saveBinary: async (...args) => {
 			written.push(args);
-			return '/home/x/Downloads/my-board.png';
+			return '/Downloads/my-board.png';
 		}
 	};
 	events.length = 0;
 	assert.deepStrictEqual(await image.save(keyboard, 'png', options), {
 		name: 'my-board.png',
-		path: '/home/x/Downloads/my-board.png'
+		path: '/Downloads/my-board.png'
 	});
 	assert.deepStrictEqual(written, [['my-board.png', png, 'image/png']]);
 	assert.deepStrictEqual(events, [], 'the host saves, the browser does not');
@@ -118,7 +129,10 @@ module.exports = async () => {
 		await assert.rejects(image.save(bad, 'svg', options), {
 			message: 'board_image: the board is not drawn'
 		});
+}
 
+/** The two buttons and what they show. */
+async function assertButtons({ window, errors, image }) {
 	// ==============================
 	// ======= 3/ Buttons ===========
 	// ==============================
@@ -173,4 +187,12 @@ module.exports = async () => {
 	assert.equal(svgButton.disabled, false, 'a failed save can be tried again');
 	assert.equal(errors.length, 1);
 	assert.equal(errors[0].message, 'board_image: the board is not drawn');
+}
+
+module.exports = async () => {
+	const page = setup();
+	assertFileNames(page.image);
+	await assertDownload(page);
+	await assertHostSave(page);
+	await assertButtons(page);
 };

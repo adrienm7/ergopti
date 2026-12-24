@@ -17,7 +17,8 @@ const assert = require('node:assert/strict');
 const { load } = require('./load.cjs');
 const { createDocument } = require('./dom.cjs');
 
-module.exports = async () => {
+/** The board script over a controller of mountKeyviz's shape, which keeps what it is asked. */
+function setup() {
 	const K = load('../_generated/keyviz_bundle.js', 'KEYVIZ');
 	const document = createDocument();
 	const mounted = [];
@@ -52,7 +53,11 @@ module.exports = async () => {
 	const words = board.labels();
 	const model = board.model({ id: 'lay', rows: { KeyQ: ['q'], KeyW: ['w'], KeyE: ['e'] } });
 	const geometry = board.shippedGeometry('iso');
+	return { document, mounted, board, words, model, geometry };
+}
 
+/** What a container is mounted with. */
+function assertMounting({ document, mounted, board, words, model, geometry }) {
 	// ==============================
 	// ======= 1/ Mounting ==========
 	// ==============================
@@ -81,7 +86,10 @@ module.exports = async () => {
 		[true, true, true]
 	);
 	assert.deepStrictEqual(mounted[1].config.options, { labels: { key: 'Touche' }, keycap: true });
+}
 
+/** A redraw updates the board drawn before. */
+function assertDrawing({ document, mounted, board, words, model, geometry }) {
 	// ==============================
 	// ======= 2/ Drawing ===========
 	// ==============================
@@ -114,7 +122,11 @@ module.exports = async () => {
 		single: undefined,
 		labels: words
 	});
+	return { box, drawn };
+}
 
+/** Marks over the page's own key options. */
+function assertMarks({ document, board, model, geometry }, { box, drawn }) {
 	// ==============================
 	// ======= 3/ Marks =============
 	// ==============================
@@ -156,7 +168,11 @@ module.exports = async () => {
 	assert.throws(() => board.mark(document.createElement('div'), null), {
 		message: 'layout keyboards: mark on a container draw() never filled'
 	});
+	return config;
+}
 
+/** An emptied container is mounted again. */
+function assertEmptied(board, { box, drawn }, config) {
 	// ==============================
 	// ======= 4/ Emptied ===========
 	// ==============================
@@ -168,4 +184,12 @@ module.exports = async () => {
 	assert.equal(drawn.destroyed, 1);
 	assert.equal(board.controllerOf(box), again);
 	assert.equal(again.destroyed, 0);
+}
+
+module.exports = async () => {
+	const page = setup();
+	assertMounting(page);
+	const shown = assertDrawing(page);
+	const config = assertMarks(page, shown);
+	assertEmptied(page.board, shown, config);
 };
