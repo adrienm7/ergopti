@@ -774,12 +774,6 @@
 			"not_testable": "Needs a person at the PC: api.github.com blocked on the PC; field_network reaches it as any host."
 		},
 		{
-			"id": "exe_details",
-			"title": "File details of a CI-built executable",
-			"checks": [],
-			"not_testable": "Needs a person at the PC: a CI-built exe's Properties dialog read."
-		},
-		{
 			"id": "github_issue_signed_in",
 			"title": "« Create a GitHub issue » signed in",
 			"checks": [],

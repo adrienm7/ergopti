@@ -178,8 +178,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       « KLR cache saved » in prefetch.log within an hour of the previous one (Débogage › « Niveau de log » à DEBUG). Every remaining
       stall line names a culprit such as `KL.NetWifi`, `KL.IngestTick` or `KL.Sensors`, or « no [HotPath] segment
       explains it » with its window event count: send the errors log, then wrap a selection to check it still works.
-      Stalls 15 s apart naming `KL.NetWifi` point at the Wi-Fi poll (`WlanOpenHandle` on the hook's thread): say so in
-      TODO.md's hook-stall item, which then moves that poll.
+      No stall names `KL.NetWifi`: the Wi-Fi read left the hook's thread on 2026-12-23.
 - [ ] <!-- field-point: ergopti_plus_star_key --> **Ergopti+ ★ key (maintainer, 2026-12-09):** with « Ergopti+ » chosen, the key where Ergopti has j types ★, a
       ★ hotstring fires, the key beside P types j, AltGr+Shift on that key starts the ¨ dead key (¨ then e gives ë);
       with « Ergopti », the first key types j and the second starts ¨.
@@ -713,11 +712,6 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 - [ ] <!-- field-point: updater_install --> Updater: install a build with 5d6beccf83, update: the exe restarts, the three scripts are in
       `%LOCALAPPDATA%\Ergoptia\vendor\`, the command line shows `-File`, no `-EncodedCommand`.
 - [ ] <!-- field-point: github_api_blocked --> api.github.com blocked: the update check's Atom fallback reports the version.
-- [ ] <!-- field-point: exe_details --> Exe details (2026-11-24): right-click a CI-built `ErgoptiPlus.exe` > Properties > Details: « Copyright »
-      reads « Copyright © 2024–<year of the build> Adrien MOYAUX. MIT License. » with the © and the dash intact,
-      « Comments » names https://ergopti.fr and the issue tracker, and « File description », « Product name » and
-      « Company » are filled (`tools/ci/windows-exe-version-info.cjs`; the CI step compares every field, but the
-      Ahk2Exe `Let` regex that ends the years has only run in CI). A local, unstamped compile reads « 2024 » alone.
 - [ ] <!-- field-point: github_issue_signed_in --> "Create a GitHub issue" signed in opens the form with no "Whoops" page (4e63c54c8a).
 - [ ] <!-- field-point: developer_mode --> Developer mode: a source-mode driver ignores `taskkill /PID` without `/F` (2026-11-17; File > Exit closes it
       cleanly), and `run-windows-dev.ps1` closes the exe with the same `taskkill /IM`: check that the exe does close.

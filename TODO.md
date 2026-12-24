@@ -2,7 +2,7 @@
 
 # ErgoptiPlus continuation checklist
 
-Open work only. Latest stable: [v1.1.3](https://github.com/adrienm7/ergopti/releases/tag/v1.1.3). Conventions and
+Open work only. Latest stable: [v1.2.0](https://github.com/adrienm7/ergopti/releases/tag/v1.2.0). Conventions and
 tags: [workflow and verification memory](docs/memory/workflow-and-verification.md#project-todo-checklist-conventions).
 Finished items and their history stay in Git: `git show e20edbf92b:TODO.md` is the long form before the 2026-11-17
 pruning.
@@ -20,7 +20,9 @@ This file lists features and fixes. The checks only real hardware can answer are
 - [ ] **[macOS] The first start on a work Mac whose user is no administrator is tried on a real Mac:** the app copies
       itself to `~/Applications` and opens that copy. It started it the way that left nothing running after an update,
       and now uses the same repaired handover (`CopyHandover.swift`), but no run covers this path.
-- [ ] **CI has installed and launched the built package on the three systems** since the move to `apps/ergoptia/src/`.
+- [ ] **CI has installed and launched the built macOS app** since the move to `apps/ergoptia/src/`. Linux did (20 of 20,
+      run 51370923366) and Windows too (run 51348244415); the macOS job was skipped in every `dev` run from 2026-12-22 to
+      2026-12-24, a macOS end-to-end or build job being red before it.
 
 ## After 2.0: what works without the Accessibility permission (2026-12-23)
 
@@ -87,24 +89,6 @@ method, RFC 1928) is dismissed as a false positive with its reason. CodeQL Go (d
 The 2026-12-16 release broke three times on lanes only `main` runs: every other ref now runs a « Mutation rehearsal »
 lot (`tools/ci/mutation-rehearsal.cjs`) and the macOS release launch observer's unit tests on every build.
 
-- [x] **[macOS, release-blocking for v1.1.4] Every reload refuses the capture owner** (maintainer field log
-      2026-12-09 10:53–11:04, v1.1.3): 15 × 1 s retries then capture_lost and « Ergopti Karabiner lease preparation
-      failed » at every reload of the session. Root cause: the native module's owner is process-global and only a
-      strict retirement released it (capture child exit 0, 74 or 77, after a final shutdown). A child of an earlier
-      VM that ended otherwise (exit 70 or a signal) or blocked on its unread stdout kept it forever, and every refusal
-      was the same reasonless nil. Fix: each Lua VM is stamped with a generation, a collected owner is orphaned (its
-      pipes closed, SIGTERM), acquisition reclaims an earlier VM's owner once its exact child (pid + birth time) is
-      gone (SIGKILL on that exact child after 5 s), each refusal is named and only `retiring` is retried;
-      hs.shutdownCallback asks for the final retirement. Needs the rebuilt native module (next release), then the
-      `owned_karabiner_runtime` reload-takeover steps in TODO-tests-macos.md. The 10:53:54 lines (no retry warning,
-      outdated hotstring keys) match v1.1.2 code still running then.
-- [x] **[macOS] `hotstrings.typed_languages_apps` reported outdated** (same field log, 10:53:52): the sparse preferences
-      save split app-keyed maps into one row per app and wrote the bundle id bare (`com.apple.Safari = ["en"]`), a
-      dotted key read back as nested tables; removing an app or emptying the map never persisted either (also
-      `layout.game_keys_apps` and `game_chat_*`). Manifest maps are now saved as one value, as on Linux and Windows
-      (Windows quotes its keys). The retired `hotstrings.modules.*` keys of that boot were reported by v1.1.2 (no v27
-      step yet): v27 migrates the macOS header shape, no reload of v1.1.3 reported them.
-
 ## Resume here
 
 Any agent can continue from this file alone. Follow [AGENTS.md](AGENTS.md) and the skills it routes; report to the
@@ -154,7 +138,6 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
   v1.2.0 (e3a25fe23f, 2026-12-16).
 - **Follow-ups found on 2026-12-21:**
   - The Lab's home library lists only bundled layouts, not saved ones. Only « Ouvrir… » reaches a saved file.
-  - Windows « Personnels » hotstrings row still ticks by "every section on", not by the family rule.
   - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet; the PC's
     `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
     parts.
@@ -163,13 +146,9 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
         macOS embedded bundle and binary are still named Hammerspoon.app in Activity Monitor and in the permission lists.
         Rename them after the app and carry the users' grants over (the TCC identity changes, so the app guides the
         re-grant once). The Mac check is `embedded_runtime_rename_regrant` in TODO-tests-macos.md.
+  - The start-up shortcut Windows retargets after the exe's rename (`legacy_exe_rename.ahk`) still gets the former
+    description, « Ergopti login startup »; a new one has the application's name.
   - The site's Compare and Platforms pages keep naming AutoHotkey and Hammerspoon (maintainer decision, 2026-12-21).
-- **Shortcut menu follow-ups (from `feat-personal-shortcuts-submenu`):**
-  - The personal shortcuts template (`windows/menu/ui/builder/actions.ahk`) shows
-    `RegisterPersonalFeature("lock_screen", true, …)`. That reads as « on by default », but every personal
-    part starts off.
-  - More submenus could show a count: CapsWord auto-off, Anti-veille, the per-extension submenus and each
-    wrap-symbol family.
 - **Metrics vault, always on:** see the section below.
 
 ## Metrics vault, always on (maintainer decision, 2026-12-24)
@@ -234,21 +213,6 @@ waits for the maintainer's review).
 The [coverage and remaining-work register](apps/ergoptia/docs/platform-parity-audit.md#review-status-at-pause--november-5-2026)
 and the campaign reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) record what is done.
 Native receiving stays unqualified everywhere; the real-machine scenarios are in the TODO-tests files.
-
-- [x] **[CODE] Parity audit continuation.** Closed 2026-12-13: every unit of the
-      [2026-11-19 census](docs/audits/platform-parity/2026-11-19-census/report.md) is covered, its nine campaigns, the
-      timing engines and the re-campaigns for drift are done, and every finding is fixed or decided
-      (`docs/memory/maintainer-decisions.md`), the last ones in the
-      [2026-12-12 report](docs/audits/platform-parity/2026-12-12-parity-continuation/report.md) (TAIL-01: Windows
-      sends an empty TAIL empty; AI-03: macOS MLX switches reasoning off by its request option alone; macOS keeps
-      `hs.http` for corpus texts, why stated there). Not parity work and kept where it belongs: SFC-06 has no fix by
-      process name (field path only), the Linux note settings stay `not_yet`, OLL-06 is a field check in the
-      TODO-tests files, the Swift logger retention replay runs in macOS CI only. Only follow-up: a new census when
-      the code drifts.
-- [x] **[CODE] Pin the unpacked Ollama sizes.** Closed 2026-12-13: `ollama_release.json` holds the measured unpacked
-      sizes of the five v0.40.6 archives (`pin-ollama-release.cjs --write`, every pinned digest and size checked first),
-      and `.github/workflows/ollama-release-pin.yml` downloads them and runs its `--check` on each catalogue or tool
-      change.
 
 ## Carried over from the 1.0.9 requests
 
@@ -372,6 +336,9 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `literal_holders` are rewritten by `rename-product.cjs`, and the product rename drill proves it on the three OS.
       Left: the other literal spellings of the product-name ratchet (asset names, texts) still need deriving or a
       place in `literal_holders` before every surface follows a rename.
+- [ ] **Ship the Encryptor with its current code.** Its compiled `main.scpt` is older than `main.applescript`: the change
+      of 2026-12-07 (7038d09b44) never reached the packaged application. Compile it on a Mac (`osacompile`), in the
+      build itself, so that a source edited elsewhere can never ship uncompiled again.
 - [ ] **Item 31, owned Karabiner runtime** ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md),
       [acceptance pass](apps/ergoptia/docs/tooling/owned-karabiner-runtime.md)). After the maintainer's WP9 pass (`owned_runtime_wp9` in
       TODO-tests-macos.md), delete the shared mode and set the three macOS `follow_up` rows of
@@ -539,7 +506,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       parity in `module.json` matching the folders, an index file per code folder, generated files in `_generated/` only),
       whose ledger `tools/test/module-template-ledger.json` lists what is left to fix, with a reason each, and only shrinks.
       Left: emptying that ledger, the cases-replay gate, and requiring a `module.json` in every `packages/<group>/` child.
-- [ ] **Mutation testing per module at 100 %** (maintainer, 2026-12-18; restructure plan section 9.9). A mutation
+- [ ] **After 2.0: mutation testing per module at 100 %** (postponed by the maintainer on 2026-12-24; 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit
       tests, starting with `hotstrings`, `tapholds`, `updater` and `actions`.
@@ -632,9 +599,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `layout_library.json`, the codegens and tests), `site` (~444, 305 of them in
       `site-semantic-html-allowlist.json`) and the app root (~5,070); `--list` gives the current counts. Runtime
       lookups relative to a base folder (the macOS `base_dir .. "../../img/logo/"`) are invisible to the counter.
-- [ ] **[CI] macOS release cells.** The Ollama Go cell (cda1e10c5e) passes on the release candidate's own source;
-      item 31's lane runs once its runtime build is green. The Developer ID signed run of item 40 is
-      `karabiner_variants_signed` in TODO-tests-macos.md.
+- [ ] **[CI] macOS release cells.** Item 31's lane runs once its runtime build is green.
 
 ## Maintainer decisions pending
 
