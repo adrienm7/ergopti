@@ -75,11 +75,11 @@ const tracedPair = (index, name, d, list) => [
 
 /** An event's row of the table: its count on each layout and their difference. */
 const row = (name, a, b, delta) => [
-	'          tr',
+	'          tr data-figures=',
 	`            th scope=row | ${name}`,
 	`            td class=la-num | ${a}`,
 	`            td class=la-num | ${b}`,
-	`            td class=la-num | ${delta}`
+	`            td class=la-num data-figure-of=difference: td:nth-child(3), td:nth-child(2) | ${delta}`
 ];
 
 // The only pair of the text.

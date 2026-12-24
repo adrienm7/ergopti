@@ -134,7 +134,8 @@ async function typingEvents() {
 }
 
 async function sheets() {
-	const page = await open();
+	// Wide enough for a sheet beside the results.
+	const page = await open({ width: 1280 });
 	const button = (id) => page.one(`.la-open[data-side="${id}"]`);
 	const side = (id) => page.$(`la-side-${id}`);
 	const openSides = () =>
@@ -182,6 +183,23 @@ async function sheets() {
 	await page.fire(inside, 'keydown', { key: 'Escape' });
 	assert.deepEqual(openSides(), []);
 	assert.equal(focused(), button('score'));
+}
+
+/** A narrow page shows the open sheet alone; a resize seats it again. */
+async function narrowSheets() {
+	const page = await open({ width: 959 });
+	const seated = () =>
+		['has-side', 'has-side-alone'].filter((name) => page.root.classList.contains(name));
+	page.api.openSheet('board');
+	assert.deepEqual(seated(), ['has-side-alone']);
+	page.document.boxWidth = 960;
+	window.dispatchEvent(new Event('resize'));
+	assert.deepEqual(seated(), ['has-side'], 'the sheet moves beside the results at 960 px');
+	page.document.boxWidth = 959;
+	window.dispatchEvent(new Event('resize'));
+	assert.deepEqual(seated(), ['has-side-alone']);
+	await page.press(page.one('.la-open[data-side="board"]'));
+	assert.deepEqual(seated(), [], 'no sheet, no seat');
 }
 
 async function sharedViews() {
@@ -234,6 +252,7 @@ async function main() {
 	await languages();
 	await typingEvents();
 	await sheets();
+	await narrowSheets();
 	await sharedViews();
 	await instance();
 	console.log("the comparer's frame: OK");
