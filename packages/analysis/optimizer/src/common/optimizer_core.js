@@ -509,12 +509,11 @@ var LAYOUT_OPTIMIZER = (function () {
 	 * @param {object} engine - LAYOUT_ANALYSIS.
 	 * @param {object} layout - The checked start layout (not changed).
 	 * @param {string[]} letters - Lowercase letters.
-	 * @returns {object} The layout, with its own command map when letters are given.
+	 * @returns {object} The layout, with its own command map.
 	 * @throws {OptimizerError} shortcut_missing when the layout lacks the letter
 	 *   on a base level, or the letter's QWERTY key.
 	 */
 	function withQwertyShortcuts(engine, layout, letters) {
-		if (!letters.length) return layout;
 		const qwertyCode = qwertyCodes(engine);
 		const command = Object.assign({}, layout.command);
 		for (const letter of letters) {
@@ -522,7 +521,7 @@ var LAYOUT_OPTIMIZER = (function () {
 			const typed = Object.values(layout.rows).some((row) => row[0] === letter);
 			// A letter the QWERTY map does not hold (any non-letter included) is
 			// refused here, with the letter it was asked for.
-			if (!target || !layout.rows[target] || !typed)
+			if (!layout.rows[target] || !typed)
 				throw new OptimizerError(
 					'shortcut_missing',
 					{ letter: String(letter) },
@@ -546,18 +545,17 @@ var LAYOUT_OPTIMIZER = (function () {
 		const slot = p.slots[s];
 		// A hole goes anywhere; a zoned character never leaves its zone, not even
 		// for its start key; otherwise a unit may always stay where the start had it.
-		if (unit.kind === 'empty') return true;
 		for (const cell of unit.cells) {
 			const zone = typeof cell === 'string' ? p.options.zones[cell] : undefined;
-			if (zone && (slot.kind === 'dead' || !zone.includes(slot.code))) return false;
+			if (zone && !zone.includes(slot.code)) return false;
 		}
 		if (u === s) return true;
 		if (slot.kind === 'dead') {
 			// A dead key never hides behind a dead key, and the typed letters stay put.
-			if (unit.kind === 'dead' || unit.cells.some(isDead)) return false;
+			if (unit.cells.some(isDead)) return false;
 			if (p.typedLetters.has(u)) return false;
 		} else if (p.typedLetters.has(u) && slot.kind !== 'key') return false;
-		const numberRow = slot.kind !== 'dead' && NUMBER_ROW.has(slot.code);
+		const numberRow = NUMBER_ROW.has(slot.code);
 		if (unit.kind === 'digit' && !p.options.digitsOutsideNumberRow && !numberRow) return false;
 		if (unit.kind === 'letter' && !p.options.lettersOnNumberRow && numberRow) return false;
 		return true;
@@ -791,7 +789,7 @@ var LAYOUT_OPTIMIZER = (function () {
 		p.units.forEach((unit, u) => {
 			if (p.slots[u].kind === 'dead') return;
 			for (const cell of unit.cells) {
-				if (typeof cell === 'string' && !keyUnitOf.has(cell)) keyUnitOf.set(cell, u);
+				if (!keyUnitOf.has(cell)) keyUnitOf.set(cell, u);
 				if (isDead(cell) && !deadUnitOf.has(cell.dead)) deadUnitOf.set(cell.dead, u);
 			}
 		});
@@ -801,10 +799,9 @@ var LAYOUT_OPTIMIZER = (function () {
 		const enteredStates = new Set();
 		for (const row of Object.values(p.layout.rows))
 			for (const cell of row) {
-				if (typeof cell === 'string') typedCells.add(cell);
+				typedCells.add(cell);
 				if (isDead(cell)) enteredStates.add(cell.dead);
 			}
-		const typedKey = (char) => keyUnitOf.has(char) || typedCells.has(char);
 		// The units among a way's dead key and typed letter; a fixed one adds none.
 		const unitsOf = (state, typed) =>
 			[deadUnitOf.get(state), keyUnitOf.get(typed)].filter((u) => u !== undefined);
@@ -813,14 +810,14 @@ var LAYOUT_OPTIMIZER = (function () {
 			if (keyUnitOf.has(char)) return [keyUnitOf.get(char)];
 			if (typedCells.has(char)) return [];
 			for (const slot of p.slots) {
-				if (slot.kind !== 'dead') continue;
+				// A key's or an AltGr place's own characters were answered above.
 				const i = p.units[slot.index].cells.indexOf(char);
 				if (i >= 0) return [slot.index].concat(unitsOf(slot.state, slot.typed[i]));
 			}
 			for (const state of Object.keys(p.layout.dead).sort()) {
 				if (!enteredStates.has(state)) continue;
 				for (const [typed, made] of Object.entries(p.layout.dead[state]))
-					if (made === char && typedKey(typed)) return unitsOf(state, typed);
+					if (made === char && typedCells.has(typed)) return unitsOf(state, typed);
 			}
 			return null;
 		};
@@ -882,6 +879,7 @@ var LAYOUT_OPTIMIZER = (function () {
 				const [na, nb] = after(a, b);
 				const da = na - isAway[a];
 				const db = nb - isAway[b];
+				// Stryker disable next-line ConditionalExpression: spares a walk that would add nothing up
 				if (da === 0 && db === 0) return 0;
 				let delta = 0;
 				stamp += 1;
@@ -941,9 +939,10 @@ var LAYOUT_OPTIMIZER = (function () {
 				const units = changedUnits(p, assignment).map((u) => {
 					let weight = 0;
 					for (const c of charsOf[u]) if (ways[c][0] === u) weight += weights[c];
-					return { u, cells: p.units[u].cells.slice(), weight };
+					return { cells: p.units[u].cells.slice(), weight };
 				});
-				units.sort((x, y) => y.weight - x.weight || x.u - y.u);
+				// Those of one weight stay in the units' order.
+				units.sort((x, y) => y.weight - x.weight);
 				return {
 					share: weigh(movedOf(slotOf)),
 					count: units.length,
@@ -965,8 +964,7 @@ var LAYOUT_OPTIMIZER = (function () {
 		const assignment = p.start.slice();
 		const slotOf = slotsOf(assignment);
 		// Under a change limit the shuffle stays within it, as every swap of the search does.
-		const limit = p.options.maxChanges;
-		const follow = limit === null ? null : homeTracker(p, assignment);
+		const follow = limitTracker(p, assignment);
 		const swaps = SHUFFLE_SWAPS_PER_UNIT * p.movable.length;
 		for (let i = 0; i < swaps; i++) {
 			const pair = pickSwap(p, assignment, slotOf, next, follow);
@@ -977,8 +975,10 @@ var LAYOUT_OPTIMIZER = (function () {
 		return assignment;
 	}
 
-	/** A tracker of the changed units alone (no corpus), for the change limit. */
-	function homeTracker(p, assignment) {
+	/** A tracker of the changed units alone (no corpus) under a change limit, else null. */
+	function limitTracker(p, assignment) {
+		// Stryker disable next-line ConditionalExpression: spares a tracker nothing would ask
+		if (p.options.maxChanges === null) return null;
 		return costOf(p, new Map(), {}).tracker(assignment);
 	}
 
@@ -1007,7 +1007,6 @@ var LAYOUT_OPTIMIZER = (function () {
 	 */
 	function pickSwap(p, assignment, slotOf, next, follow) {
 		const n = p.movable.length;
-		if (n < 2) return null;
 		const limit = p.options.maxChanges;
 		for (let i = 0; i < PICK_ATTEMPTS; i++) {
 			const a = p.movable[Math.floor(next() * n)];
@@ -1036,7 +1035,7 @@ var LAYOUT_OPTIMIZER = (function () {
 	function cycleCrossover(a, b, next) {
 		const slotInA = slotsOf(a);
 		const child = new Array(a.length).fill(-1);
-		for (let s = 0; s < a.length; s++) {
+		for (const s of a.keys()) {
 			if (child[s] !== -1) continue;
 			const from = next() < 0.5 ? a : b;
 			let at = s;
@@ -1154,7 +1153,7 @@ var LAYOUT_OPTIMIZER = (function () {
 		let best = {
 			score: startScore,
 			engine: startEngine,
-			assignment: p.start.slice(),
+			assignment: p.start,
 			restart: -1
 		};
 		let restart = -1;
@@ -1194,7 +1193,7 @@ var LAYOUT_OPTIMIZER = (function () {
 		/** Random valid swaps of an arrangement, in place, within the change limit. */
 		const kicked = (assignment, swaps, next) => {
 			const slotOf = slotsOf(assignment);
-			const follow = p.options.maxChanges === null ? null : homeTracker(p, assignment);
+			const follow = limitTracker(p, assignment);
 			for (let i = 0; i < swaps; i++) {
 				const pair = pickSwap(p, assignment, slotOf, next, follow);
 				if (!pair) continue;
@@ -1243,6 +1242,7 @@ var LAYOUT_OPTIMIZER = (function () {
 					if (!pair) return;
 					const trial = tryPair(r, pair[0], pair[1]);
 					const delta = trial.value - r.current;
+					// Stryker disable next-line EqualityOperator: a draw is no e^x, save 0 once in 2^32
 					if (delta >= 0 || r.next() < Math.exp(delta / r.temperature))
 						keepPair(r, pair[0], pair[1], trial.value, trial.engineScore);
 					else swap(r.assignment, r.slotOf, pair[0], pair[1]);
@@ -1278,7 +1278,7 @@ var LAYOUT_OPTIMIZER = (function () {
 			 */
 			tabu: {
 				begin(r) {
-					r.tabuUntil = Array.from({ length: p.units.length }, () => 0);
+					r.tabuUntil = new Map();
 					r.tenure = Math.min(
 						TABU_TENURE_MAX,
 						Math.max(TABU_TENURE_MIN, Math.floor(p.movable.length / 4))
@@ -1294,7 +1294,8 @@ var LAYOUT_OPTIMIZER = (function () {
 						const [a, b] = pair;
 						const trial = tryPair(r, a, b);
 						swap(r.assignment, r.slotOf, a, b);
-						const tabu = r.tabuUntil[a] > r.moves || r.tabuUntil[b] > r.moves;
+						// A unit that never moved has no hold: undefined is past no move.
+						const tabu = r.tabuUntil.get(a) > r.moves || r.tabuUntil.get(b) > r.moves;
 						if (
 							(!tabu || trial.value > best.score) &&
 							(!list.best || trial.value > list.best.value)
@@ -1308,8 +1309,8 @@ var LAYOUT_OPTIMIZER = (function () {
 					const { a, b, value, engineScore } = list.best;
 					swap(r.assignment, r.slotOf, a, b);
 					keepPair(r, a, b, value, engineScore);
-					r.tabuUntil[a] = r.moves + r.tenure;
-					r.tabuUntil[b] = r.moves + r.tenure;
+					r.tabuUntil.set(a, r.moves + r.tenure);
+					r.tabuUntil.set(b, r.moves + r.tenure);
 				}
 			},
 
