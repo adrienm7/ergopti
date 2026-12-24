@@ -1,4 +1,4 @@
---- tests/unit/layouts/engine/composer/test_keylayout_reading.lua
+--- tests/unit/layouts/engine/composer/keylayout/test_keylayout_reading.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Reading Rules
@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.layouts.keylayout_reading_contract").register(helpers)
+require("tests.lua.layouts.keylayout.keylayout_reading_contract").register(helpers)

@@ -1,4 +1,4 @@
---- tests/unit/layouts/engine/composer/test_keylayout_session.lua
+--- tests/unit/layouts/engine/composer/keylayout/test_keylayout_session.lua
 
 --- ==============================================================================
 --- MODULE: Shared Keylayout Session
@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.layouts.keylayout_session_contract").register(helpers)
+require("tests.lua.layouts.keylayout.keylayout_session_contract").register(helpers)

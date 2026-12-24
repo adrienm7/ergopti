@@ -1,12 +1,12 @@
---- tests/unit/layouts/engine/composer/test_emulation_level_cells.lua
+--- tests/unit/layouts/engine/composer/keylayout/test_keylayout_compile.lua
 
 --- ==============================================================================
---- MODULE: Shared Emulation Level Cells
+--- MODULE: Shared Keylayout Compilation
 --- DESCRIPTION:
---- Runs the keyboard-map level contract of the layout emulation
+--- Runs the compilation contract of the layout emulation
 --- this driver and macOS share.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.layouts.emulation_level_cells_contract").register(helpers)
+require("tests.lua.layouts.keylayout.keylayout_compile_contract").register(helpers)

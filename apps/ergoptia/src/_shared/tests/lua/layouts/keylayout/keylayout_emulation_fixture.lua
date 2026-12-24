@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/keylayout_emulation_fixture.lua
+--- _shared/tests/lua/layouts/keylayout/keylayout_emulation_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Emulation Fixture

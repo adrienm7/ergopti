@@ -1,4 +1,4 @@
---- tests/unit/layouts/engine/composer/test_keylayout_text.lua
+--- tests/unit/layouts/engine/composer/keylayout/test_keylayout_text.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Text Helpers
@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.layouts.keylayout_text_contract").register(helpers)
+require("tests.lua.layouts.keylayout.keylayout_text_contract").register(helpers)

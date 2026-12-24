@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/emulation_level_cells_contract.lua
+--- _shared/tests/lua/layouts/keylayout/emulation_level_cells_contract.lua
 
 --- ==============================================================================
 --- MODULE: Emulation Level Cells Contract
@@ -12,7 +12,7 @@ local M = {}
 
 local Emulation = require("layouts.engine.composer.keylayout_emulation")
 local Levels = require("layouts.engine.composer.emulation_levels")
-local Fixture = require("tests.lua.layouts.keylayout_emulation_fixture")
+local Fixture = require("tests.lua.layouts.keylayout.keylayout_emulation_fixture")
 
 --- Registers the contract on a driver's test helpers.
 --- @param helpers table The driver's test helpers (describe/it/assert_*).
