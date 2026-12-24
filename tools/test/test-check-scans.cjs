@@ -222,15 +222,29 @@ assert.deepEqual(
 	[second],
 	'what a module of this branch loads, though the check names the module'
 );
+// Nor does its source speak of a file added beside those it reads by their paths.
+const scripts = (...names) => names.map((name) => rel('tools.ci', `${name}.py`));
+const beside = new Map([[scripts('new')[0], scripts('a', 'b', 'c')]]);
+const joins = (...names) => Modules.unrecordedNeighbours({ scans: scripts(...names) }, beside);
+assert.deepEqual(joins('a', 'b'), scripts('new'), 'it reads most of them');
+assert.deepEqual(joins('a'), [], 'one of three is a file it names');
+assert.deepEqual(joins('a', 'b', 'new'), [], 'already recorded');
+assert.deepEqual(joins('*'), [], 'the folder is recorded');
+assert.deepEqual(
+	Modules.unrecordedNeighbours({ scans: [] }, new Map([['planted/new.py', []]])),
+	[],
+	'the first file of its folder is judged by the sources'
+);
 // So is no entry of this branch, or the guard of the whole suite says it much later.
 const addedModules = Modules.createAddedModules();
-const lacking = checks.flatMap((check) =>
-	Modules.unrecordedModules(
-		record.checks[check.id] ?? { scans: [] },
-		checkSources(check),
-		addedModules
-	).map((module) => `${check.id} reads ${module}`)
-);
+const added = Modules.addedBeside();
+const lacking = checks.flatMap((check) => {
+	const entry = record.checks[check.id] ?? { scans: [] };
+	return [
+		...Modules.unrecordedModules(entry, checkSources(check), addedModules),
+		...Modules.unrecordedNeighbours(entry, added)
+	].map((file) => `${check.id} reads ${file}`);
+});
 assert.deepEqual(lacking, [], 'run npm run record:check-scans');
 
 // 7/ The record is JSON with one line for each check.
