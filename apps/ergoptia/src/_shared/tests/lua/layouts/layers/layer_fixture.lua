@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layer_fixture.lua
+--- _shared/tests/lua/layouts/layers/layer_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Layer Loader Fixture

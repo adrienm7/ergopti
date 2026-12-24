@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layer_editor_contract.lua
+--- _shared/tests/lua/layouts/layers/layer_editor_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layer File Save Contract
@@ -10,8 +10,8 @@
 
 local M = {}
 
-local Fixture = require("tests.lua.layouts.layer_fixture")
-local Store = require("tests.lua.layouts.layer_store_fixture")
+local Fixture = require("tests.lua.layouts.layers.layer_fixture")
+local Store = require("tests.lua.layouts.layers.layer_store_fixture")
 
 local USER = "/config/mine.toml"
 local VALID = "[_meta]\nschema_version = 7\n[layers.nav.all]\nKeyA = 'once'\n"

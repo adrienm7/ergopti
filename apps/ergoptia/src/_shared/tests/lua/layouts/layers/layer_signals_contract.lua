@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layer_signals_contract.lua
+--- _shared/tests/lua/layouts/layers/layer_signals_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layer Signals and Observation Contract

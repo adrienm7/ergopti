@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layer_binding_contract.lua
+--- _shared/tests/lua/layouts/layers/layer_binding_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layer Binding Contract
@@ -9,7 +9,7 @@
 
 local M = {}
 
-local Fixture = require("tests.lua.layouts.layer_fixture")
+local Fixture = require("tests.lua.layouts.layers.layer_fixture")
 
 local PREFIX = "layouts.engine.layers.layers: "
 

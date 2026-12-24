@@ -9,6 +9,6 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.layouts.layer_file_format_contract").register(helpers)
-require("tests.lua.layouts.layer_context_contract").register(helpers)
-require("tests.lua.layouts.layer_binding_contract").register(helpers)
+require("tests.lua.layouts.layers.layer_file_format_contract").register(helpers)
+require("tests.lua.layouts.layers.layer_context_contract").register(helpers)
+require("tests.lua.layouts.layers.layer_binding_contract").register(helpers)

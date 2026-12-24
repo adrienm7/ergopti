@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layer_store_fixture.lua
+--- _shared/tests/lua/layouts/layers/layer_store_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Layer File Store Fixture

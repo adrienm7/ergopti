@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layer_context_contract.lua
+--- _shared/tests/lua/layouts/layers/layer_context_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layer Loader Context Contract
@@ -10,7 +10,7 @@
 
 local M = {}
 
-local Fixture = require("tests.lua.layouts.layer_fixture")
+local Fixture = require("tests.lua.layouts.layers.layer_fixture")
 
 local PREFIX = "layouts.engine.layers.layers: "
 local THIS_FILE = "layer_context_contract"

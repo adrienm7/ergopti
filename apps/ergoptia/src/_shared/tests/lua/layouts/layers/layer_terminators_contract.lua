@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layer_terminators_contract.lua
+--- _shared/tests/lua/layouts/layers/layer_terminators_contract.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Terminators Contract

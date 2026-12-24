@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.layouts.layer_editor_contract").register(helpers)
+require("tests.lua.layouts.layers.layer_editor_contract").register(helpers)
