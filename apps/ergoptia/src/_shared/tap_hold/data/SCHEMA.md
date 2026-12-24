@@ -127,10 +127,18 @@ delivered, so it cannot, and leaves the table as it is.
 - Combinations and the navigation layer are common to every keyboard.
 - An action runs under the binding `tap_hold__<keyboard>__<key>`, so its
   parameter is that keyboard's own.
+- A key outside the tap-hold catalogue runs its tap at the press, once however
+  long it is held, unless the tap is itself a key. While a modifier is held it
+  is itself: `Ctrl+A` stays `Ctrl+A` when only `KeyA` is set.
+- A chord is exactly its modifiers, held on any keyboard, and its key on this
+  one. `AltGr` picks a level of the layout, so no chord has it; a modifier key
+  ends none.
+- The keys no layout types (F13, a media key) are in `keyboard_only_keys.json`,
+  read only for a file that sets a keyboard apart.
 - The table needs no new file version: a build that does not know it keeps it
-  through its own writes. Linux and macOS run the keys of their tap-hold
-  catalogue; they leave the other keys and the chords in the file and say so in
-  the log.
+  through its own writes. Linux runs every key those two registries name, and
+  the chords; macOS runs the keys of its tap-hold catalogue. What a build does
+  not run stays in the file, and the log says so.
 
 `_shared/tap_hold/engine/keyboards.lua` owns these names.
 

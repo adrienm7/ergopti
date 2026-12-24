@@ -1025,7 +1025,7 @@ end
 --- @return string|nil action
 function M.get_tap_action(key_id)
 	if not M.is_active() or type(key_id) ~= "string" then return nil end
-	return KeyboardsApart.tap_of(_engine, _loaded, key_id)
+	return KeyboardsApart.tap_of(_engine, key_id)
 end
 
 --- Whether a key of the currently active engine has a tap dance. Its native tap

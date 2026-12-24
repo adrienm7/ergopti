@@ -109,6 +109,7 @@ local SWALLOWED_ON_LAYER = { left_alt = { tap = "backspace", layer = "nav" } }
 -- Its hold, taps and dance are then separate from the same key elsewhere, by the
 -- code every table below is keyed on. Evdev codes stop at KEY_MAX, 0x2ff.
 local KEYBOARD_CODE_OFFSET = 0x10000
+M.FIRST_OWN_CODE = KEYBOARD_CODE_OFFSET
 
 --- The evdev code of a key, whichever keyboard it is set apart on. Nothing but
 --- this code may leave the engine or be looked up in a table of evdev codes.
@@ -241,6 +242,7 @@ local function add_key(self, options, roll_keys, key_id, code, binding, config)
 	rule = rule or NO_RULE
 	self.by_code[code] = {
 		id = key_id,
+		key = M.native(code),
 		binding = binding,
 		tap = tap,
 		mods = mods,
@@ -263,23 +265,69 @@ local function add_key(self, options, roll_keys, key_id, code, binding, config)
 	self.by_code[code].lone_modifier = is_lone_modifier(self.by_code[code], roll_keys, rule)
 end
 
+--- Marks the entry of a key outside the tap-hold catalogue, which types: itself
+--- while a modifier is held, so Ctrl+A stays Ctrl+A when only A is set, and its
+--- action runs once a press, whatever the keyboard repeats. A tap that is a key
+--- repeats as that key.
+local function mark_typing(self, code)
+	local entry = self.by_code[code]
+	if not entry then return end
+	entry.typing, entry.native_under_modifier = true, true
+	entry.once = self.ops.KEY_TAPS[entry.tap] == nil
+end
+
+--- The bits of a set of modifiers, nil when AltGr is one: it picks a level of
+--- the layout, never a shortcut.
+--- @param mods table { ctrl, alt, shift, super or meta = true, altgr }
+--- @return integer|nil
+local function modifier_bits(mods)
+	if mods.altgr then return nil end
+	return (mods.ctrl and 1 or 0) + (mods.alt and 2 or 0) + (mods.shift and 4 or 0) + ((mods.super or mods.meta) and 8 or 0)
+end
+
+--- Adds the chords of one keyboard, each an entry of its own that acts at its press.
+--- @param rank integer The first rank no keyboard's code uses.
+--- @return integer rank The next free one.
+local function set_chords_apart(self, options, id, rank)
+	for _, chord in ipairs(options.keyboards[id].chords or {}) do
+		if type(options.held_modifiers) ~= "function" then error("a chord needs held_modifiers", 4) end
+		local own_code = chord.evdev + rank * KEYBOARD_CODE_OFFSET
+		add_key(self, options, {}, chord.binding, own_code, chord.binding, chord.config)
+		mark_typing(self, own_code)
+		self.by_code[own_code].chord = true
+		self.chords = self.chords or {}
+		self.chords[id] = self.chords[id] or {}
+		self.chords[id][chord.evdev] = self.chords[id][chord.evdev] or {}
+		self.chords[id][chord.evdev][modifier_bits(chord.mods)] = own_code
+		rank = rank + 1
+	end
+	return rank
+end
+
 --- Adds the keys that some keyboards set apart, each under a code of its own.
---- Leaves `self.keyboards` nil when there is none, so that engine is the one a
+--- Leaves `self.keyboards` false when there is none, so that engine is the one a
 --- user without the feature has always had.
---- @param options table `keyboards`: id -> { key id -> { config, binding } };
+--- @param options table `keyboards`: id -> { keys = { key id -> { evdev, typing, config,
+---   binding } }, chords = array of { evdev, mods, config, binding } };
 ---   `keyboard_of(source)`: the keyboard a source belongs to, or nil.
 local function set_keyboards_apart(self, options, roll_keys)
 	if options.keyboards == nil or next(options.keyboards) == nil then return end
 	if type(options.keyboard_of) ~= "function" then error("a keyboard set apart needs keyboard_of", 3) end
 	self.keyboards, self.keyboard_of = {}, options.keyboard_of
-	for rank, id in ipairs(TableUtil.sorted_keys(options.keyboards)) do
+	local ids = TableUtil.sorted_keys(options.keyboards)
+	local next_rank = #ids + 1
+	for rank, id in ipairs(ids) do
 		local codes = {}
-		for key_id, own in pairs(options.keyboards[id]) do
-			local code = assert(self.ops.KEY_CODES[key_id], "a key set apart needs a tap-hold key id")
+		for key_id, own in pairs(options.keyboards[id].keys) do
+			local code = assert(own.evdev, "a key set apart needs its evdev code")
 			codes[code] = code + rank * KEYBOARD_CODE_OFFSET
+			-- Struck in the flow of text, it is decided as Space and Backspace are.
+			if own.typing then roll_keys[key_id] = true end
 			add_key(self, options, roll_keys, key_id, codes[code], own.binding, own.config)
+			if own.typing then mark_typing(self, codes[code]) end
 		end
 		self.keyboards[id] = codes
+		next_rank = set_chords_apart(self, options, id, next_rank)
 	end
 end
 
@@ -304,9 +352,35 @@ end
 --- @return integer
 function M.code(self, code, source)
 	if not self.keyboards or source == nil or code >= KEYBOARD_CODE_OFFSET then return code end
+	local pressed = self.chords and self.pressed_as[source]
+	if pressed and pressed[code] then return pressed[code] end
 	local id = self.keyboard_of(source)
 	local codes = id and self.keyboards[id]
 	return codes and codes[code] or code
+end
+
+--- The code of a key's event. On a keyboard with chords, a press is the chord of
+--- the modifiers held at that instant, or the key; its repeats and its release
+--- stay what it was, whichever of the two hands lets go first.
+--- @param self table The engine, some keyboard set apart.
+--- @param code integer As M.code takes it.
+--- @param source string|nil
+--- @param value integer 1 for a press, 0 for a release.
+--- @return integer
+function M.event_code(self, code, source, value)
+	if not self.chords or source == nil or code >= KEYBOARD_CODE_OFFSET then return M.code(self, code, source) end
+	local pressed = self.pressed_as[source] or {}
+	self.pressed_as[source] = pressed
+	if value == 1 then
+		pressed[code] = nil
+		local of_keyboard = self.chords[self.keyboard_of(source) or ""]
+		local of_key = of_keyboard and of_keyboard[code]
+		local bits = of_key and modifier_bits(self.held_modifiers())
+		pressed[code] = bits and of_key[bits] or M.code(self, code, source)
+	end
+	local own_code = M.code(self, code, source)
+	if value == 0 then pressed[code] = nil end
+	return own_code
 end
 
 return M
