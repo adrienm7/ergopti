@@ -72,7 +72,9 @@ local function start_cases()
 		helpers.assert_eq(Focus.consume_resync({ code = World.evdev("Backquote") }), false,
 			"an AltGr pressed before the start is not followed")
 	end)
+end
 
+local function unstarted_cases()
 	helpers.it("answers for no game and does nothing until it is started", function()
 		local Focus, world = quiet()
 		Focus.on_focus("game")
@@ -310,6 +312,7 @@ local function screen_cases()
 end
 
 helpers.describe("game keys focus: starting", start_cases)
+helpers.describe("game keys focus: before the start", unstarted_cases)
 helpers.describe("game keys focus: the application in front", focus_cases)
 helpers.describe("game keys focus: keys", key_cases)
 helpers.describe("game keys focus: the resync chord", resync_cases)
