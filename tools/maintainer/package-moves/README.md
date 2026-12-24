@@ -22,3 +22,7 @@ node tools/maintainer/move-to-package.cjs tools/maintainer/package-moves/workflo
 
 A file added since the preparation stops the move with its name: give it a place
 in `move.json`. A replacement whose old text is gone stops it too.
+
+Once the last move is committed, run `npm run record:check-scans` and commit the
+record on its own: the checks read new folders. It re-observes every check whose
+source moved, about 40 minutes for these five, so run it in the background.
