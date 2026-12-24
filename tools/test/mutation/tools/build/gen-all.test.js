@@ -216,3 +216,15 @@ test('a Windows path reaches NODE_OPTIONS with forward slashes', () => {
 		`--require "C:${FAKE_BUILD}/generated-writes.cjs"`
 	);
 });
+
+// A process that cannot start has no output: the run must report it and go on
+test('a failure with no stream at all still ends the run with every generator tried', () => {
+	const { exits, ran, lines } = runAll({
+		generate: () => {
+			throw new Error('spawn failed');
+		}
+	});
+	assert.deepEqual(exits, [1]);
+	assert.equal(ran.length, 2);
+	assert.equal(lines.at(-1), `error: \n${RED}2 generator step(s) failed.${RESET}`);
+});
