@@ -1239,7 +1239,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 			local called, literal = pcall(require("core.text.engine.toml_codec.leaf_rows").value_literal, value)
 			if not called or type(literal) ~= "string" then return false, "the numeric scalar cannot be encoded exactly" end
 			row.precise_literal = literal
-			finite_owned[#finite_owned + 1] = { path = row_path(row), value = value }
+			finite_owned[#finite_owned + 1] = { row = row, value = value }
 		end
 	end
 	local scanned, scan_error = RecordScanner.scan_records(source, { quoted_headers = true })
@@ -1484,6 +1484,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 					return false, "ambiguous batch key identity"
 				end
 				applied[sl .. "\0" .. kl] = true
+				u.written_under = record.header.segments
 				for index = record.first, record.last do removed[index] = true end
 				if not u.delete then
 					replacements[record.first] = key_text(u.key, u.literal_key) .. " = " .. to_toml_value(u)
@@ -1560,7 +1561,10 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 			for _, section in ipairs(pending_sections) do
 				if pending[section] and section:lower() == header.section:lower() then
 					local entries = insertions[header.index] or {}
-					for _, u in ipairs(pending[section]) do entries[#entries + 1] = u end
+					for _, u in ipairs(pending[section]) do
+						u.written_under = header.segments
+						entries[#entries + 1] = u
+					end
 					insertions[header.index] = entries
 					pending[section] = nil
 				end
@@ -1684,14 +1688,16 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		if not exact then return false, "the root scalar candidate differs from the requested value" end
 	end
 	for _, owned in ipairs(finite_owned) do
+		-- A header of another case still holds the row, under its own spelling.
+		local path = row_path({ segments = owned.row.written_under or owned.row.segments, key = owned.row.key })
 		local actual = content_value
-		for _, segment in ipairs(owned.path) do
+		for _, segment in ipairs(path) do
 			if type(actual) ~= "table" then actual = nil; break end
 			actual = actual[segment]
 		end
 		if type(actual) ~= "number" or actual ~= owned.value
 			or owned.value == 0 and 1 / actual ~= 1 / owned.value
-			or not numeric_source_matches(content_value, candidate_shapes, owned.path, owned.value) then
+			or not numeric_source_matches(content_value, candidate_shapes, path, owned.value) then
 			return false, "the numeric scalar candidate differs from the requested value"
 		end
 	end

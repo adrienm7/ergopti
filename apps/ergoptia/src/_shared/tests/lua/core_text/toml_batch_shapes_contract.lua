@@ -369,6 +369,21 @@ local function register_numbers(helpers)
 		end
 	end)
 
+	it("batch shapes write a number wherever they write text", function()
+		-- Text and numbers take the same place under a header of another case.
+		for _, value in ipairs({ { "s", '"s"' }, { 2, "2" }, { NEGATIVE_ZERO, "-0.0" }, { 2 ^ 53, "9007199254740992" } }) do
+			local given, written = value[1], value[2]
+			check(helpers, Writer, {
+				{ "a new key", "[A]\nk = 1\n", { set("a", "x", given) }, "[A]\nx = " .. written .. "\nk = 1\n" },
+				{ "a changed key", "[A.B]\nk = 1\n", { set("a.b", "k", given) }, "[A.B]\nk = " .. written .. "\n" },
+				{ "a key of another case", "[A]\nK = 1\n", { set("a", "k", given) }, "[A]\nk = " .. written .. "\n" },
+				{ "a changed quoted key", '[A]\n"k" = 1\n', { set("a", "k", given) }, "[A]\nk = " .. written .. "\n" },
+				{ "a table of its own beside a twin of its parent", "[A.c]\nk = 1\n", { set("a.b", "x", given) }, "[A.c]\nk = 1\n\n[a.b]\nx = " .. written .. "\n" },
+				{ "two spellings of one table", "[a]\n", { set("a", "x", given), set("A", "y", given) }, "[a]\nx = " .. written .. "\ny = " .. written .. "\n" },
+			})
+		end
+	end)
+
 	it("batch shapes write a number with the digits that read back as itself", function()
 		check(helpers, Writer, {
 			{ "under a header", "[a]\nn=1\n", { set("a", "n", 0.1 + 0.2) }, "[a]\nn = 0.30000000000000004\n" },

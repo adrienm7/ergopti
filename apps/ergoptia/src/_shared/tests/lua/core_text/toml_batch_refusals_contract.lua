@@ -333,6 +333,7 @@ local function register_candidates(helpers)
 			{ "a lost sign", "a.x=1\n", negative_zero, "0", SCALAR }, { "an invented sign", "a.x=1\n", 0, "-0.0", SCALAR },
 			{ "another text", 'a.x="r"\n', "s", '"t"', SCALAR }, { "inline", "a={x=1}\n", 2, "3", SCALAR },
 			{ "under a header", "[a]\nx=1\n", 2, "3", NUMBER }, { "under a header, text", "[a]\nx=1\n", 2, '"2"', NUMBER },
+			{ "under a header of another case", "[A]\nx=1\n", 2, "3", NUMBER }, { "a new key there", "[A]\n", 2, "3", NUMBER },
 			{ "under a header, a lost sign", "[a]\nx=1\n", negative_zero, "0", NUMBER }, { "a new table", "", 2, "3", NUMBER },
 			{ "digits a double cannot tell apart", "[a]\nx=1\n", 9223372036854775808, "9223372036854775809", NUMBER },
 		}) do
