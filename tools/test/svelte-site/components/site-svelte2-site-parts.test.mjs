@@ -129,7 +129,8 @@ async function layeredBoard() {
 		site.render('lib/components/site/LayeredBoard.svelte', { ...props, ...more });
 	const { html, head } = await render();
 
-	assert.equal(head, '<script type="module" src="/js/board.js"></script>');
+	// The instrumented component writes blanks inside the empty script.
+	assert.match(head, /^<script type="module" src="\/js\/board\.js">\s*<\/script>$/);
 	const [figure] = elements(html, 'figure');
 	assert.equal(figure.attributes.class, 'board layered');
 	assert.equal(figure.attributes['data-source'], '/ergopti/layers');

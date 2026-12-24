@@ -58,9 +58,8 @@ function observe(specifier, file, names) {
 observe('@ergopti/emulator', `${repoPaths.rel('packages')}/features/emulator/src/web/index.js`, [
 	'createEmulator'
 ]);
-observe('@ergopti/tap-hold', `${repoPaths.rel('packages')}/features/tap-hold/src/web/index.js`, [
-	'createTapHoldEngine'
-]);
+const TAP_HOLD = `${repoPaths.rel('packages')}/features/tap-hold/src/web/index.js`;
+observe('@ergopti/tap-hold', TAP_HOLD, ['createTapHoldEngine']);
 
 const board = await load('islands/keyviz/index.js');
 const playground = await load('islands/playground/index.js');
@@ -68,7 +67,9 @@ const engine = await load('islands/playground/engine.js');
 const { SITE_GEOMETRY } = await load('keyboard/siteGeometry.js');
 const layouts = await import('@ergopti/layouts');
 const field = await import('@ergopti/emulator');
-const tapHoldPackage = await import('@ergopti/tap-hold');
+// The copy the engine is served, to compare identities: in a Stryker sandbox the
+// package's name resolves through the linked node_modules to the original checkout.
+const tapHoldPackage = await import(pathToFileURL(path.join(ROOT, TAP_HOLD)).href);
 const keyboard = await import('@ergopti/keyboard-web');
 
 /** A box of the page. */

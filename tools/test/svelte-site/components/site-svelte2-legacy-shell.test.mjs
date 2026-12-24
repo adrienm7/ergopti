@@ -88,7 +88,7 @@ async function rendersEachAddress() {
 	// The head and the closed keyboard, without a browser.
 	{
 		const { html, head } = await siteAt('/ergopti').render(COMPONENT);
-		assert.match(head, /<script src="\/[^"]*a11y_prefs\.js"><\/script>/);
+		assert.match(head, /<script src="\/[^"]*a11y_prefs\.js">\s*<\/script>/);
 		const meta = (property) =>
 			elements(head, 'meta').find((m) => m.attributes.property === property)?.attributes.content;
 		assert.equal(meta('og:image'), 'https://ergopti.fr/img/social-preview.png');
