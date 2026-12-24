@@ -890,8 +890,8 @@ var LayoutSourceIO = (function () {
 		return LayoutSource.validate(next);
 	}
 
-	/** One source mapping as a layers.toml binding, or a refusal. */
-	function navBinding(mapping, data) {
+	/** One source mapping spelled as a layers.toml binding, or a refusal. */
+	function navBindingText(mapping, data) {
 		if (own(mapping, 'action')) {
 			const repeat = REPEAT_ACTION.exec(mapping.action);
 			if (repeat) return `repeat_count:${Number(repeat[1])}`;
@@ -909,6 +909,14 @@ var LayoutSourceIO = (function () {
 			return `keystroke:${tokens.concat([mapping.key]).join('+')}`;
 		}
 		throw new SourceIOError('nav_mapping_unsupported', JSON.stringify(mapping));
+	}
+
+	/** One source mapping as a binding the layers.toml reader accepts, or a refusal. */
+	function navBinding(mapping, data) {
+		const binding = navBindingText(mapping, data);
+		if (LayerModel.parseBinding(binding, data).type === 'invalid')
+			throw new SourceIOError('nav_binding_invalid', binding);
+		return binding;
 	}
 
 	/**
