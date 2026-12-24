@@ -130,6 +130,9 @@ helpers.describe("proxy sign-in relay probe", function()
 			eq(operation.cancels, 1)
 		end)
 	end)
+end)
+
+helpers.describe("proxy sign-in relay refusals", function()
 	helpers.it("refuses a start the owner did not make, without delivering an answer", function()
 		for _, started in ipairs({ false, "yes" }) do
 			with_owner(function(callback) callback(REQUIRED); return child(started, true) end, function(binding, trace)

@@ -10,6 +10,8 @@
 local Fixture = require("tests.support.core.network.http_client_curl_fixture")
 local M = {}
 
+local helpers = require("tests.helpers")
+local URL = "https://api.example/v1"
 local LOGGER = "core.logger.engine.shim"
 local FIRST_FILE_DESCRIPTOR = 500
 
@@ -115,5 +117,57 @@ function M.refuse(name, shape, nth)
 		end
 	end
 end
+
+-- The calls that name one handle or one raw descriptor.
+local HANDLE_PORTS = { close = true, is_closing = true, read_stop = true, timer_stop = true, fs_fstat = true, fs_close = true }
+
+--- The envelope of a request that got no answer.
+--- @param message string
+--- @return table
+function M.failed(message) return { ok = false, status = 0, body = "", error = message } end
+
+--- Asserts each allocated handle was given back exactly once.
+--- @param state table
+function M.assert_all_closed_once(state)
+	for index, handle in ipairs(state.handles) do
+		helpers.assert_eq(M.count(state, "close", handle), 1, "handle " .. index .. " (" .. handle.kind .. ")")
+	end
+	-- libuv frees a closed handle: any later call on it reads freed memory.
+	local closed = {}
+	for index, call in ipairs(state.calls) do
+		if HANDLE_PORTS[call[1]] then
+			helpers.assert_true(call[2] ~= nil, "call " .. index .. " (" .. call[1] .. ") names a handle or a descriptor")
+			helpers.assert_true(not closed[call[2]], "call " .. index .. " (" .. call[1] .. ") comes after the close of its handle")
+			if call[1] == "close" then closed[call[2]] = true end
+		end
+	end
+end
+
+--- Wraps one native call, seeing the state and the original port.
+--- @param name string
+--- @param replacement function (port, state, ...)
+--- @return function hook
+function M.replace(name, replacement)
+	return function(fake, state)
+		local port = fake[name]
+		fake[name] = function(...) return replacement(port, state, ...) end
+	end
+end
+
+--- Sends one request through each of the public dispatch forms.
+--- @param client table
+--- @param form string
+--- @param results table
+--- @return any receipt Boolean for the plain forms, operation for the owned ones.
+function M.send(client, form, results)
+	local function done(result) results[#results + 1] = result end
+	if form == "get" then return client.get(URL, {}, {}, done) end
+	if form == "post" then return client.post(URL, {}, "typed", done, {}) end
+	if form == "get_owned" then return client.get_owned(URL, {}, {}, done) end
+	return client.post_stream_owned(URL, {}, "typed", {}, nil, done)
+end
+
+-- The four public ways to send one request.
+M.FORMS = { "get", "post", "get_owned", "post_stream_owned" }
 
 return M

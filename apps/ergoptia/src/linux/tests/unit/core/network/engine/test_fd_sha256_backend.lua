@@ -115,6 +115,9 @@ helpers.describe("native descriptor digest", function()
 			end
 		end
 	end)
+end)
+
+helpers.describe("native descriptor digest construction", function()
 	helpers.it("frees nothing when no context was allocated", function()
 		for _, absent in ipairs({ function() return nil end, function() return ffi.cast("void *", 0) end }) do
 			local frees = 0

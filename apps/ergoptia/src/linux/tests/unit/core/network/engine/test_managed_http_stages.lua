@@ -243,7 +243,9 @@ helpers.describe("managed HTTP: the proxy lookup", function()
 		state.curls[1].finish("text")
 		helpers.assert_eq({ results[1].error, operation:is_settled() }, { "managed-http-completion-invalid", true })
 	end)
+end)
 
+helpers.describe("managed HTTP: what the lookup proves", function()
 	helpers.it("expires at once when the lookup itself ran out of time", function()
 		local state, _, results = looked_up({ owned_api = false })
 		state.proxies[1].options.on_native_terminal({ error = "proxy-lookup-failed" })
@@ -295,25 +297,25 @@ helpers.describe("managed HTTP: the proxy lookup", function()
 	end)
 end)
 
-helpers.describe("managed HTTP: the ordered choices", function()
-	--- Fails the first of two choices.
-	--- @param options table|nil
-	--- @param result table|nil
-	--- @param prepare function|nil Called with the state before the failure.
-	--- @param overrides table|nil
-	--- @return table state
-	--- @return table results
-	--- @return table result
-	local function first_failed(options, result, prepare, overrides)
-		local state, _, results = looked_up(options, overrides)
-		state.choices, state.retry = { FIRST, SECOND }, true
-		state.proxies[1].finish({ ok = true })
-		if prepare then prepare(state) end
-		result = result or Ports.failure({ proxy_used = true })
-		state.curls[1].finish(result)
-		return state, results, result
-	end
+--- Fails the first of two choices.
+--- @param options table|nil
+--- @param result table|nil
+--- @param prepare function|nil Called with the state before the failure.
+--- @param overrides table|nil
+--- @return table state
+--- @return table results
+--- @return table result
+local function first_failed(options, result, prepare, overrides)
+	local state, _, results = looked_up(options, overrides)
+	state.choices, state.retry = { FIRST, SECOND }, true
+	state.proxies[1].finish({ ok = true })
+	if prepare then prepare(state) end
+	result = result or Ports.failure({ proxy_used = true })
+	state.curls[1].finish(result)
+	return state, results, result
+end
 
+helpers.describe("managed HTTP: the ordered choices", function()
 	helpers.it("tries the next choice with what is left of the budget", function()
 		local state, results, failed = first_failed(nil, nil, function(state) state.now = 400 end)
 		helpers.assert_eq({ #state.curls, #results, state.curls[2].options.timeout_ms }, { 2, 0, 600 })
@@ -358,7 +360,9 @@ helpers.describe("managed HTTP: the ordered choices", function()
 		helpers.assert_eq(#first_failed({ proxy_retry_admit = admit }).curls, 2)
 		helpers.assert_eq(asked, 1, "a page needs no admission")
 	end)
+end)
 
+helpers.describe("managed HTTP: another choice for an owned output", function()
 	helpers.it("moves an owned output on by its lease, from the exact attempt that failed", function()
 		local first, moved, asked = {}, {}, {}
 		local output = { next = function(target, producer, result, disposition, current)

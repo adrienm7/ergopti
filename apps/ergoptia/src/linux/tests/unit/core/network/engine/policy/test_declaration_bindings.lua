@@ -246,6 +246,9 @@ helpers.describe("managed redirect policy", function()
 		collectgarbage(); collectgarbage()
 		eq(next(trace.handles), nil, "a closed handle is released")
 	end)
+end)
+
+helpers.describe("managed redirect declarations", function()
 	helpers.it("refuses a declaration that is not one object, whatever the other holds", function()
 		for _, bytes in ipairs({ "{", "7", '"text"', "{}" }) do
 			for _, file in ipairs({ REDIRECT_FILE, TRANSPORT_FILE }) do

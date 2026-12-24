@@ -31,31 +31,50 @@ local function render(format, values)
 	end):gsub("%%header{location}", function() return values.location or "" end))
 end
 
+--- A table's own copy with some fields replaced.
+--- @param base table
+--- @param change table|nil
+--- @return table
+local function with(base, change)
+	local copy = {}
+	for name, value in pairs(base) do copy[name] = value end
+	for name, value in pairs(change or {}) do copy[name] = value end
+	return copy
+end
+
+--- One JSON value as curl prints it: "null" stands for an explicit null.
+--- @param value any
+--- @return string
+local function literal(value)
+	if type(value) ~= "string" then return tostring(value) end
+	return value == "null" and value or string.format("%q", value)
+end
+
+--- curl's %{json} for one hop, in its order: "absent" leaves a field out.
+--- @param change table|nil Replaced fields.
+--- @return string
+local function packet_json(change)
+	local packet = with({ http_code = 302, response_code = 302, exitcode = 0, num_redirects = 0, url_effective = START,
+		redirect_url = TARGET }, change)
+	local fields = {}
+	for _, name in ipairs({ "http_code", "response_code", "exitcode", "num_redirects", "url_effective", "redirect_url" }) do
+		if packet[name] ~= "absent" then fields[#fields + 1] = string.format('"%s":%s', name, literal(packet[name])) end
+	end
+	return "{" .. table.concat(fields, ",") .. "}"
+end
+
 --- One finished hop: its native request and the result it answers.
---- @param change table|nil Replaced fields: request, result, packet, raw, resumed, trailer.
+--- @param change table|nil Replaced fields: request, packet, json, raw, resumed, location, trailer.
 --- @return table request
 --- @return table result
 local function hop(change)
 	change = change or {}
-	local packet = { http_code = 302, response_code = 302, exitcode = 0, num_redirects = 0,
-		url_effective = START, redirect_url = TARGET }
-	for name, value in pairs(change.packet or {}) do packet[name] = value end
-	local fields = {}
-	for _, name in ipairs({ "http_code", "response_code", "exitcode", "num_redirects", "url_effective", "redirect_url" }) do
-		local value = packet[name]
-		if value ~= "absent" then
-			fields[#fields + 1] = string.format('"%s":%s', name, value == "null" and "null"
-				or type(value) == "string" and string.format("%q", value) or tostring(value))
-		end
-	end
-	local json = change.json or "{" .. table.concat(fields, ",") .. "}"
-	local raw = change.raw or {}
-	local request = { single_hop_redirect = true, single_hop_receipt_bytes = #json, single_hop_url_bytes = #START,
+	local json = change.json or packet_json(change.packet)
+	local printed = with({ effective = START, redirect = TARGET, json = json, location = change.location }, change.raw)
+	local trailer = change.trailer or "\nERGOPTI_PROXY_STATUS:200:1\n\nERGOPTI_HTTP_STATUS:302\n"
+	local request = with({ single_hop_redirect = true, single_hop_receipt_bytes = #json, single_hop_url_bytes = #START,
 		exited = true, stdout_eof = true, stderr_eof = true, exit_code = 0, exit_signal = 0, resumed = change.resumed,
-		stderr_tail = "curl: diagnostic" .. render(Receipt.write_out(change.resumed == true), {
-			effective = raw.effective or START, redirect = raw.redirect or TARGET, json = json, location = change.location,
-		}) .. (change.trailer or "\nERGOPTI_PROXY_STATUS:200:1\n\nERGOPTI_HTTP_STATUS:302\n") }
-	for name, value in pairs(change.request or {}) do request[name] = value end
+		stderr_tail = "curl: diagnostic" .. render(Receipt.write_out(change.resumed == true), printed) .. trailer }, change.request)
 	return request, { ok = false, status = 302, body = "body" }
 end
 
@@ -123,26 +142,29 @@ helpers.describe("single-hop redirect receipt", function()
 		eq(attached({ packet = { redirect_url = false }, raw = { redirect = "" } }), nil)
 		eq(attached({ packet = { redirect_url = "absent" }, raw = { redirect = "" } }), nil)
 	end)
+end)
+
+helpers.describe("single-hop redirect decoder", function()
 	helpers.it("needs a usable JSON decoder and never a guessed packet", function()
 		local real = require("core.text.engine.json")
 		local restore = helpers.keep_loaded({ "core.text.engine.json" })
 		local preload = package.preload["core.text.engine.json"]
 		local ok, err = pcall(function()
-			local function with(json, change)
+			local function decoded_by(json, change)
 				package.loaded["core.text.engine.json"] = json
 				return attached(change)
 			end
-			eq(with({ decode = real.decode }).redirect_url, TARGET, "a decoder without a lossless form still serves")
-			eq(with({ decode = real.decode }, { packet = { redirect_url = "null" }, raw = { redirect = "" } }), nil,
+			eq(decoded_by({ decode = real.decode }).redirect_url, TARGET, "a decoder without a lossless form still serves")
+			eq(decoded_by({ decode = real.decode }, { packet = { redirect_url = "null" }, raw = { redirect = "" } }), nil,
 				"a decoder that cannot tell null from absent proves no missing target")
-			eq(with({ decode = function() error("lossy") end, decode_lossless = real.decode_lossless }).redirect_url, TARGET)
-			eq(with({}), nil)
-			eq(with({ decode = "text" }), nil)
-			eq(with({ decode_lossless = function(text) error(real.decode(text)) end }), nil)
-			eq(with("text"), nil)
-			eq(with(true), nil, "a module that returned nothing is no decoder")
+			eq(decoded_by({ decode = function() error("lossy") end, decode_lossless = real.decode_lossless }).redirect_url, TARGET)
+			eq(decoded_by({}), nil)
+			eq(decoded_by({ decode = "text" }), nil)
+			eq(decoded_by({ decode_lossless = function(text) error(real.decode(text)) end }), nil)
+			eq(decoded_by("text"), nil)
+			eq(decoded_by(true), nil, "a module that returned nothing is no decoder")
 			package.preload["core.text.engine.json"] = function() error("absent decoder") end
-			eq(with(nil), nil)
+			eq(decoded_by(nil), nil)
 		end)
 		package.preload["core.text.engine.json"] = preload
 		restore()

@@ -69,6 +69,9 @@ helpers.describe("OpenSSL command receipts", function()
 		end
 		eq(Command.exec("false | " .. CAT), "")
 	end)
+end)
+
+helpers.describe("OpenSSL command refusals and frames", function()
 	helpers.it("runs nothing for a command, an input or options it cannot frame", function()
 		for _, case in ipairs({
 			{ "invalid OpenSSL command", nil }, { "invalid OpenSSL command", 7 }, { "invalid OpenSSL command", "" },

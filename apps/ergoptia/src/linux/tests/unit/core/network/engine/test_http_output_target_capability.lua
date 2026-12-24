@@ -238,6 +238,9 @@ helpers.describe("output target continuation", function()
 			eq(#world.called("begin_continuation"), case.admitted and 1 or 0)
 		end
 	end)
+end)
+
+helpers.describe("output target successor", function()
 	helpers.it("reserves the attempt before any native step can ask again", function()
 		local world = attached()
 		local inner = "unset"
@@ -317,6 +320,9 @@ helpers.describe("output target completion", function()
 			eq(Target.complete(world.target, world.producer, world.result), nil, "case " .. index)
 		end
 	end)
+end)
+
+helpers.describe("output target completion request", function()
 	helpers.it("refuses a result that is not the exact attempt's success", function()
 		local world = finished()
 		eq(Target.complete({}, world.producer, world.result), nil)

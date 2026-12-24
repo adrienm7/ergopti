@@ -83,83 +83,68 @@ local function new_child(state, kind)
 	return item, item.child
 end
 
---- Builds a coordinator over scripted ports.
---- @param overrides table|nil Dependencies to replace or add.
---- @return table coordinator
---- @return table state
-function M.new(overrides)
-	-- state.event tells on_event of a port the test itself provides.
-	local state = { event = event, now = 0, clocks = 0, route = { mode = "direct" }, choices = { { mode = "direct" } },
-		environment = {}, routes = {}, selections = {}, retries = {}, retry = false,
-		proxies = {}, curls = {}, deadlines = {}, reports = {} }
-	local dependencies = {
-		policy = {
-			route = function(url, environment)
-				state.routes[#state.routes + 1] = { url = url, environment = environment }
-				event(state, "route")
-				hook(state, "on_route")
-				return state.route, state.route_error
-			end,
-			selection = function(result)
-				event(state, "selection")
-				state.selections[#state.selections + 1] = result
-				return state.choices, state.selection_error
-			end,
-			can_retry = function(receipt, context)
-				event(state, "retry")
-				state.retries[#state.retries + 1] = { receipt = receipt, context = context }
-				return state.retry
-			end,
-		},
-		proxy = { lookup_owned = function(url, options, done)
-			if state.no_lookup then return nil, state.no_lookup end
-			local item, child = new_child(state, "proxy")
-			item.url, item.options, item.done = url, options, done
-			--- Delivers the lookup's answer, then its retirement.
-			function item.finish(result) done(result); item.settle() end
-			state.proxies[#state.proxies + 1] = item
-			event(state, "proxy")
-			hook(state, "on_proxy", item)
-			return child
-		end },
-		curl = function(url, headers, body, options, chunk, done)
-			local item, child = new_child(state, "curl")
-			item.url, item.headers, item.body = url, headers, body
-			item.options, item.chunk, item.done, item.logical = options, chunk, done, options.on_native_terminal
-			--- Delivers the transfer's result, then its retirement.
-			function item.finish(result) done(result); item.settle() end
-			state.curls[#state.curls + 1] = item
-			event(state, "curl")
-			hook(state, "on_curl", item)
-			return child
+--- The route policy, answering what the state says.
+--- @param state table
+--- @return table policy
+local function policy_port(state)
+	return {
+		route = function(url, environment)
+			state.routes[#state.routes + 1] = { url = url, environment = environment }
+			event(state, "route")
+			hook(state, "on_route")
+			return state.route, state.route_error
 		end,
-		deadline = function(deadline, expired)
-			local item, child = new_child(state, "deadline")
-			item.deadline, item.expire = deadline, expired
-			state.deadlines[#state.deadlines + 1] = item
-			event(state, "deadline")
-			hook(state, "on_deadline", item)
-			return child
+		selection = function(result)
+			event(state, "selection")
+			state.selections[#state.selections + 1] = result
+			return state.choices, state.selection_error
 		end,
-		clock = function()
-			state.clocks = state.clocks + 1
-			event(state, "clock")
-			hook(state, "on_clock")
-			if state.clock_error then error("clock") end
-			return state.now
+		can_retry = function(receipt, context)
+			event(state, "retry")
+			state.retries[#state.retries + 1] = { receipt = receipt, context = context }
+			return state.retry
 		end,
-		environment = function()
-			event(state, "environment")
-			hook(state, "on_environment")
-			if state.environment_error then error("environment") end
-			return state.environment
-		end,
-		report = function(message) state.reports[#state.reports + 1] = message end,
 	}
-	for name, value in pairs(overrides or {}) do dependencies[name] = value end
-	state.dependencies = dependencies
-	local coordinator = assert(Managed.new(dependencies))
+end
 
+--- The desktop's proxy lookup.
+--- @param state table
+--- @return table proxy
+local function proxy_port(state)
+	return { lookup_owned = function(url, options, done)
+		if state.no_lookup then return nil, state.no_lookup end
+		local item, child = new_child(state, "proxy")
+		item.url, item.options, item.done = url, options, done
+		--- Delivers the lookup's answer, then its retirement.
+		function item.finish(result) done(result); item.settle() end
+		state.proxies[#state.proxies + 1] = item
+		event(state, "proxy")
+		hook(state, "on_proxy", item)
+		return child
+	end }
+end
+
+--- The curl dispatch.
+--- @param state table
+--- @return function curl
+local function curl_port(state)
+	return function(url, headers, body, options, chunk, done)
+		local item, child = new_child(state, "curl")
+		item.url, item.headers, item.body = url, headers, body
+		item.options, item.chunk, item.done, item.logical = options, chunk, done, options.on_native_terminal
+		--- Delivers the transfer's result, then its retirement.
+		function item.finish(result) done(result); item.settle() end
+		state.curls[#state.curls + 1] = item
+		event(state, "curl")
+		hook(state, "on_curl", item)
+		return child
+	end
+end
+
+--- Adds the state's two ways to start a request.
+--- @param coordinator table
+--- @param state table
+local function add_requests(coordinator, state)
 	--- Starts one request and records what its caller is told.
 	--- @param options table|nil Merged over an owned, buffered GET.
 	--- @param more table|nil { url, headers, body, chunk, done, admission }
@@ -194,6 +179,49 @@ function M.new(overrides)
 		for name, value in pairs(options or {}) do request[name] = value end
 		return state.start(options, more)
 	end
+end
+
+--- Builds a coordinator over scripted ports.
+--- @param overrides table|nil Dependencies to replace or add.
+--- @return table coordinator
+--- @return table state
+function M.new(overrides)
+	-- state.event tells on_event of a port the test itself provides.
+	local state = { event = event, now = 0, clocks = 0, route = { mode = "direct" }, choices = { { mode = "direct" } },
+		environment = {}, routes = {}, selections = {}, retries = {}, retry = false,
+		proxies = {}, curls = {}, deadlines = {}, reports = {} }
+	local dependencies = {
+		policy = policy_port(state),
+		proxy = proxy_port(state),
+		curl = curl_port(state),
+		deadline = function(deadline, expired)
+			local item, child = new_child(state, "deadline")
+			item.deadline, item.expire = deadline, expired
+			state.deadlines[#state.deadlines + 1] = item
+			event(state, "deadline")
+			hook(state, "on_deadline", item)
+			return child
+		end,
+		clock = function()
+			state.clocks = state.clocks + 1
+			event(state, "clock")
+			hook(state, "on_clock")
+			if state.clock_error then error("clock") end
+			return state.now
+		end,
+		environment = function()
+			event(state, "environment")
+			hook(state, "on_environment")
+			if state.environment_error then error("environment") end
+			return state.environment
+		end,
+		report = function(message) state.reports[#state.reports + 1] = message end,
+	}
+	for name, value in pairs(overrides or {}) do dependencies[name] = value end
+	state.dependencies = dependencies
+	local coordinator = assert(Managed.new(dependencies))
+
+	add_requests(coordinator, state)
 	return coordinator, state
 end
 

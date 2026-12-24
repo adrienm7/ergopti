@@ -173,6 +173,9 @@ helpers.describe("OpenSSL SHA-256 binding", function()
 			eq(stream.digest(), ABC)
 		end)
 	end)
+end)
+
+helpers.describe("OpenSSL SHA-256 refusals", function()
 	helpers.it("refuses each native step the library refuses", function()
 		isolated(function()
 			for _, status in ipairs({ 0, 2, -1 }) do
@@ -303,6 +306,9 @@ helpers.describe("OpenSSL AES-256-CBC binding", function()
 			end
 		end)
 	end)
+end)
+
+helpers.describe("OpenSSL AES-256-CBC secrets", function()
 	helpers.it("releases the context and wipes the key, vector and output on every outcome", function()
 		isolated(function()
 			for _, case in ipairs({ { key = KEY, value = CIPHERTEXT, freed = 1, wiped = { 16, 32, 80 } },
@@ -346,6 +352,9 @@ helpers.describe("OpenSSL AES-256-CBC binding", function()
 			end
 		end)
 	end)
+end)
+
+helpers.describe("OpenSSL AES-256-CBC native answers", function()
 	helpers.it("refuses lengths the native calls could not have written", function()
 		isolated(function()
 			for _, case in ipairs({ { "EVP_CipherUpdate", -1 }, { "EVP_CipherUpdate", 17 }, { "EVP_CipherFinal_ex", -1 }, { "EVP_CipherFinal_ex", 17 },

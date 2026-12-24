@@ -182,7 +182,9 @@ helpers.describe("curl identity bounds: the native calls", function()
 			helpers.assert_eq(Exact.new(native):observe_regular(case[1]) ~= nil, case[2], "regular " .. index)
 		end
 	end)
+end)
 
+helpers.describe("curl identity bounds: missing native calls", function()
 	helpers.it("(identity-bounds) needs each native call it makes, and no other", function()
 		for _, name in ipairs({ "fs_open", "fs_fstat", "fs_read", "fs_close", "fs_readlink" }) do
 			local native, state = scripted()
@@ -330,7 +332,9 @@ helpers.describe("curl identity bounds: the ledger", function()
 		helpers.assert_not_nil(silent:observe_planned("/bin/curl"))
 		helpers.assert_eq(silent:on_settled(error), true, "no reporter is needed")
 	end)
+end)
 
+helpers.describe("curl identity bounds: ambiguous receipts", function()
 	helpers.it("(identity-bounds) keeps an acquisition it cannot name uncertain", function()
 		local cases = {
 			{ function() return nil, "EMFILE: too many files" end, true }, { function() return nil, nil, "EMFILE" end, true },

@@ -83,6 +83,9 @@ helpers.describe("output sink writes", function()
 			eq(world.sink:consume("abc"), false, "a stopped sink never restarts")
 		end
 	end)
+end)
+
+helpers.describe("output sink write debt", function()
 	helpers.it("clears a chunk refused before any native write and lets the input settle", function()
 		for _, answer in ipairs({ false, 1, function() return nil end }) do
 			local world = attached({ write = answer })

@@ -56,7 +56,7 @@ end
 --- Runs a body over a private folder and removes it, whatever happens.
 --- @param body function Called with a path of the folder.
 local function with_file(body)
-	local directory = assert(uv.fs_mkdtemp((os.getenv("TMPDIR") or "/tmp") .. "/ergopti-resume-unit-XXXXXX"))
+	local directory = assert(uv.fs_mkdtemp((os.getenv("TMPDIR") or "/tmp") .. "/resume-unit-XXXXXX"))
 	local path = directory .. "/part"
 	local ok, reason = pcall(body, path)
 	os.remove(path); os.remove(path .. ".link")
@@ -150,7 +150,9 @@ helpers.describe("managed download resumption: where the next attempt starts", f
 			helpers.assert_eq(resume:answer(record, failure(200, nil)) ~= nil, refused ~= "file", "no exit against " .. refused)
 		end
 	end)
+end)
 
+helpers.describe("managed download resumption: when it asks the policy", function()
 	helpers.it("asks for nothing when the transfer is not a failed file of a known size", function()
 		local broken = failure(200, 56)
 		local target = {}

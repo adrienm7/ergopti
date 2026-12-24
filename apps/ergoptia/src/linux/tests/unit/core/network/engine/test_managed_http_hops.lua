@@ -33,16 +33,17 @@ local function redirecting(decide, overrides)
 	return state, seen, coordinator
 end
 
-helpers.describe("managed HTTP: which requests own their redirects", function()
-	local archive = { output_target = {}, buffered = false, archive_redirects = true }
-	--- Merges fields over a base.
-	local function with(base, fields)
-		local merged = {}
-		for name, value in pairs(base) do merged[name] = value end
-		for name, value in pairs(fields) do merged[name] = value end
-		return merged
-	end
+local ARCHIVE = { output_target = {}, buffered = false, archive_redirects = true }
 
+--- Merges fields over a base.
+local function with(base, fields)
+	local merged = {}
+	for name, value in pairs(base) do merged[name] = value end
+	for name, value in pairs(fields) do merged[name] = value end
+	return merged
+end
+
+helpers.describe("managed HTTP: which requests own their redirects", function()
 	for _, case in ipairs({
 		{ "a followed page", PAGE, true },
 		{ "a page that does not follow", { follow_redirects = false }, false },
@@ -51,10 +52,10 @@ helpers.describe("managed HTTP: which requests own their redirects", function()
 		{ "a GET with a body", PAGE, false, { body = "x" } },
 		{ "a file curl writes", with(PAGE, { output_path = "/file" }), false },
 		{ "a page with an owned output", with(PAGE, { output_target = {} }), false },
-		{ "an archive", archive, true },
-		{ "a buffered archive", with(archive, { buffered = true }), false },
+		{ "an archive", ARCHIVE, true },
+		{ "a buffered archive", with(ARCHIVE, { buffered = true }), false },
 		{ "an archive without its flag", { output_target = {}, buffered = false }, false },
-		{ "an archive flag that is not true", with(archive, { archive_redirects = "yes" }), false },
+		{ "an archive flag that is not true", with(ARCHIVE, { archive_redirects = "yes" }), false },
 		{ "an archive flag without an output", { buffered = false, archive_redirects = true }, false },
 		{ "a page compared and saved by its tag", with(PAGE, { etag_compare = "a", etag_save = "b" }), true },
 		{ "a page only compared", with(PAGE, { etag_compare = "a" }), false },
@@ -62,7 +63,7 @@ helpers.describe("managed HTTP: which requests own their redirects", function()
 		{ "a page saved for its endpoint", with(PAGE, { etag_save = "b", etag_affinity = true }), true },
 		{ "an endpoint flag that is not true", with(PAGE, { etag_save = "b", etag_affinity = "yes" }), false },
 		{ "an endpoint that saves nothing", with(PAGE, { etag_compare = "a", etag_affinity = true }), false },
-		{ "an archive with a tag", with(archive, { etag_compare = "a", etag_save = "b" }), false },
+		{ "an archive with a tag", with(ARCHIVE, { etag_compare = "a", etag_save = "b" }), false },
 		{ "a URL with credentials", PAGE, false, { url = "https://user@host.invalid/" } },
 		{ "a URL with an at sign in its path", PAGE, true, { url = "https://host.invalid/@user" } },
 		{ "a URL with an at sign in its query", PAGE, true, { url = "https://host.invalid?@user" } },
@@ -82,13 +83,15 @@ helpers.describe("managed HTTP: which requests own their redirects", function()
 			helpers.assert_eq({ #seen, results[1].ok }, { case[3] and 1 or 0, true })
 		end)
 	end
+end)
 
+helpers.describe("managed HTTP: the redirect policy it loads", function()
 	helpers.it("leaves the redirects to curl without a policy, and the archive without its lease", function()
 		local _, state = Ports.new()
 		state.start(PAGE)
 		helpers.assert_eq({ state.curls[1].options.single_hop_redirect or false, state.curls[1].options.follow_redirects }, { false, true })
 		state = redirecting()
-		state.start(archive)
+		state.start(ARCHIVE)
 		helpers.assert_nil(state.curls[1].options.single_hop_redirect)
 	end)
 
@@ -193,7 +196,9 @@ helpers.describe("managed HTTP: following a redirect", function()
 				{ 1, "HTTP redirect receipt refused", 1, true }, "case " .. index)
 		end
 	end)
+end)
 
+helpers.describe("managed HTTP: a redirect that is not followed", function()
 	helpers.it("ends in words when the next hop has no route", function()
 		for index, case in ipairs({
 			{ { route = false, route_error = "proxy-environment-invalid" }, "proxy-environment-invalid" },
@@ -304,24 +309,24 @@ helpers.describe("managed HTTP: an output written through its lease", function()
 	end)
 end)
 
-helpers.describe("managed HTTP: a file taken up again", function()
-	--- Starts a file whose first transfer breaks after 30 of 100 bytes.
-	--- @param options table|nil
-	--- @param overrides table|nil
-	--- @return table run { state, seen, operation, results, coordinator }
-	local function file(options, overrides)
-		local resume, seen = Ports.resumption()
-		seen.bytes = 30
-		local dependencies = { resume = resume, output = { next = function(target) return target end, complete = function() return {} end } }
-		for name, value in pairs(overrides or {}) do dependencies[name] = value end
-		local coordinator, state = Ports.new(dependencies)
-		local request = { output_target = {}, max_download_bytes = 100, buffered = false }
-		for name, value in pairs(options or {}) do request[name] = value end
-		if request.output_path then request.output_target = nil end
-		local operation, results = state.start(request, { headers = { Accept = "file" } })
-		return { state = state, seen = seen, operation = operation, results = results, coordinator = coordinator }
-	end
+--- Starts a file whose first transfer breaks after 30 of 100 bytes.
+--- @param options table|nil
+--- @param overrides table|nil
+--- @return table run { state, seen, operation, results, coordinator }
+local function file(options, overrides)
+	local resume, seen = Ports.resumption()
+	seen.bytes = 30
+	local dependencies = { resume = resume, output = { next = function(target) return target end, complete = function() return {} end } }
+	for name, value in pairs(overrides or {}) do dependencies[name] = value end
+	local coordinator, state = Ports.new(dependencies)
+	local request = { output_target = {}, max_download_bytes = 100, buffered = false }
+	for name, value in pairs(options or {}) do request[name] = value end
+	if request.output_path then request.output_target = nil end
+	local operation, results = state.start(request, { headers = { Accept = "file" } })
+	return { state = state, seen = seen, operation = operation, results = results, coordinator = coordinator }
+end
 
+helpers.describe("managed HTTP: a file taken up again", function()
 	helpers.it("waits, then starts from the first URL within the same deadline", function()
 		local asked = {}
 		local loader, hops = Ports.redirects(function(input) return input.result.status == 302 and Ports.follow(input, NEXT) or { action = "terminal" } end)
@@ -348,7 +353,7 @@ helpers.describe("managed HTTP: a file taken up again", function()
 	end)
 
 	helpers.it("counts the delivered bytes of each attempt apart", function()
-		local run = file({ output_path = "/ergopti-no-such-folder/file", proxy_retry_admit = function() return true end },
+		local run = file({ output_path = "/no-such-folder/file", proxy_retry_admit = function() return true end },
 			{ output = { next = function() end } })
 		local state = run.state
 		state.curls[1].chunk("12345")
@@ -396,7 +401,9 @@ helpers.describe("managed HTTP: a file taken up again", function()
 			helpers.assert_true(rawequal(run.results[1], failed))
 		end
 	end)
+end)
 
+helpers.describe("managed HTTP: the end of a file taken up again", function()
 	helpers.it("tells a boolean caller nothing while the file can be taken up, and its end once", function()
 		local run = file({ owned_api = false })
 		run.state.curls[1].logical(Ports.broken())

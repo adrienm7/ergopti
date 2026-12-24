@@ -147,6 +147,9 @@ helpers.describe("descriptor digest admission", function()
 		world.start()
 		eq(#world.reads, 1, "any time before the deadline admits")
 	end)
+end)
+
+helpers.describe("descriptor digest deadline and context", function()
 	helpers.it("opens no context without an armed deadline", function()
 		for label, timer in pairs({ unstarted = { started = false }, inexact = { started = 1 }, unsubscribed = { on_settled = function() return false end },
 			raising = { on_settled = raise } }) do
@@ -272,6 +275,9 @@ helpers.describe("descriptor digest reading", function()
 		failed(world, "an error wins over useful bytes", { stage = "file_read", backend = "native_fs", native_errno_domain = "posix",
 			native_errno = "EIO", failure_provenance = "verified" })
 	end)
+end)
+
+helpers.describe("descriptor digest native steps", function()
 	helpers.it("retires a refused read at once and an unknown one only at its answer", function()
 		local world = world_of({ ports = { read = function() return nil end } })
 		world.start()
@@ -386,6 +392,9 @@ helpers.describe("descriptor digest retirement", function()
 			eq(world.operation:is_settled(), false)
 		end
 	end)
+end)
+
+helpers.describe("descriptor digest delivery", function()
 	helpers.it("waits for the timer's physical close and admits the digest once more there", function()
 		for _, case in ipairs({ { function() end, HEX }, { function(world) world.live = false end }, { function(world) world.live = 1 end },
 			{ function(world) world.current = raise end }, { function(world) world.now = 100 end }, { function(world) world.now = 0 / 0 end },
@@ -433,6 +442,9 @@ helpers.describe("descriptor digest retirement", function()
 		world.close_timer()
 		eq(world.delivered[1].digest, HEX, "a refused cancellation still settles at the native close")
 	end)
+end)
+
+helpers.describe("descriptor digest listeners and owner", function()
 	helpers.it("tells each listener once after the delivery, whatever the others raise", function()
 		local world = world_of()
 		world.start()
