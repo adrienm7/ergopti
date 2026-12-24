@@ -117,6 +117,7 @@ local function start_cases()
 				indicator.show()
 			end
 			helpers.assert_eq(#shown, 1, "an empty notification is not shown")
+			texts["menu.layout.game_chat_indicator"] = "Chat: Ergopti"
 			for _, absent in ipairs({ "none", {} }) do Focus.production_deps(absent).indicator.show() end
 			helpers.assert_eq(#shown, 1)
 		end)
@@ -200,6 +201,7 @@ local function reference_cases()
 		with_daemon({ ["core.fs.adapters.file_system"] = files({ ["lost.png"] = false, ["game.png"] = "bytes" }, {}),
 			["platform.system.vision.png_codec"] = { decode_gray = function() return nil, answer.reason end } }, function(Focus)
 			local template = Focus.look_ports().template
+			answer.reason = "never asked"
 			local function refused(image) return { select("#", template({ image = image })), select(2, template({ image = image })) } end
 			helpers.assert_eq(refused("lost.png"), { 2, "template_unreadable" })
 			answer.reason = "image_too_large"
