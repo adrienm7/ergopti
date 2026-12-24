@@ -69,7 +69,10 @@ const lines = (words) => {
 const english = lines();
 const facts = english.indexOf('') + 1;
 const command = /^run `node (.+)`\.$/.exec(english[facts - 2]);
-assert.ok(fs.existsSync(path.join(REPO_ROOT, command[1])), 'the introduction names the generator');
+assert.ok(
+	fs.statSync(path.join(REPO_ROOT, command[1])).isFile(),
+	'the introduction names the generator'
+);
 assert.equal(section.REGENERATE, `node ${command[1]}`);
 assert.match(english[0], /\[competitors\.json\]\(competitors\.json\)/);
 assert.deepEqual(english.slice(facts), [
