@@ -1,0 +1,11 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.linux}/core/**/*.lua", "!{ergoptia.linux}/core/process/**"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/**/*.lua"]
+		}
+	],
+	"equivalents": []
+}
