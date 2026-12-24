@@ -85,6 +85,9 @@ local function value_cases(helpers)
 		helpers.assert_eq(GameKeys.resolve({ layout = { game_keys = "other", game_keys_apps = 3 } }, default_for).choice,
 			"physical", "no sink is needed")
 		helpers.assert_eq(GameKeys.resolve({ layout = "junk" }, default_for).choice, "physical")
+		reports = {}
+		GameKeys.resolve({ layout = {} }, default_for, report)
+		helpers.assert_eq(#reports, 0, "an absent leaf is not outdated")
 	end)
 
 	helpers.it("refuses to resolve without a configuration, defaults or a valid default", function()

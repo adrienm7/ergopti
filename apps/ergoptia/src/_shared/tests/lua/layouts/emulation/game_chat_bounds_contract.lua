@@ -121,6 +121,7 @@ local function stored_cases(helpers)
 		local settings = { default_keys = { "Enter" }, apps = { ["Game.exe"] = { "KeyT" }, other = { "KeyY" } } }
 		helpers.assert_eq(Chat.keys_for(settings, "linux", "game.exe")[1], "KeyT")
 		helpers.assert_eq(Chat.keys_for(settings, "macos", "game.exe")[1], "Enter")
+		helpers.assert_eq(Chat.keys_for(settings, "macos", "Game.exe")[1], "KeyT")
 		helpers.assert_eq(select(2, Chat.keys_for(settings, "linux", "none")), false)
 		helpers.assert_eq(select(2, Chat.keys_for(settings, "linux", "other")), true)
 		helpers.assert_eq(Chat.keys_for(settings, "linux", nil)[1], "Enter")

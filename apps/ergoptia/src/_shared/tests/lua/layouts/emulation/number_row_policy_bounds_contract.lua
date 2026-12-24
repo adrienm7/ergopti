@@ -51,12 +51,17 @@ local function snapshot_cases(helpers)
 		helpers.assert_eq(Policy.capable("ahk", "other", true), false)
 	end)
 
+	helpers.it("retires a capture made on another platform", function()
+		helpers.assert_eq(Policy.intent(snapshot("platform", "hs"), snapshot("platform", "linux"), "native"), false)
+	end)
+
 	helpers.it("needs a digit string and a text or dead descriptor to resolve a level", function()
 		local digit, symbol = { Kind = "text", Text = "4" }, { Kind = "text", Text = "'" }
 		helpers.assert_eq(Policy.symbols_shift("4", digit, symbol), true)
 		helpers.assert_eq(Policy.symbols_shift("4", symbol, digit), false)
 		for _, case in ipairs({ { 4, digit, symbol }, { "44", digit, symbol }, { "a", digit, symbol },
-			{ "4", digit, { Kind = "text", Text = 5 } }, { "4", digit, { Kind = "text", Text = "" } } }) do
+			{ "4", digit, { Kind = "text", Text = 5 } }, { "4", digit, { Kind = "text", Text = "" } },
+			{ "4", digit, { Kind = "dead", Text = "", State = "s", Action = "a" } } }) do
 			helpers.assert_nil(Policy.symbols_shift(case[1], case[2], case[3]))
 		end
 	end)
@@ -153,7 +158,7 @@ local function native_cases(helpers)
 
 	helpers.it("draws nothing when the renderer draws another shape", function()
 		for index, over in ipairs({
-			{ row = "row" }, { row = { items = "items" } }, { row = { items = { {}, {} } } },
+			{ row = "row" }, { row = { items = "items" } }, { row = { items = "abc" } }, { row = { items = { {}, {} } } },
 			{ row = { items = { {}, "item", {} } } }, { check = "check" }, { check_row = false },
 		}) do
 			local drawn = renderer(over)
