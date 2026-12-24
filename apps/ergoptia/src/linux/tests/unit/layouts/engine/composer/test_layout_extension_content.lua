@@ -1,0 +1,12 @@
+--- tests/unit/layouts/engine/composer/test_layout_extension_content.lua
+
+--- ==============================================================================
+--- MODULE: Shared Layout Extension Content
+--- DESCRIPTION:
+--- Holds the check, download and staging of a layout's extension files to the
+--- contract this driver and macOS share.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+
+require("tests.lua.layouts.layout_extension_content_contract").register(helpers)
