@@ -143,6 +143,9 @@ helpers.describe("layout manager page ports: actions", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("layout manager page ports: what waits for a page or a binding", function()
 	helpers.it("keeps a wanted tab for a window that is not open yet", function()
 		Fixture.with_host(function(host, world)
 			helpers.assert_eq(host.open_editor(), true)
