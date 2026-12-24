@@ -155,22 +155,28 @@ local function resetting()
 		end
 	end)
 
-	helpers.it("numbers each session's source after the previous one", function()
-		Session.with_session(function(capture)
-			local previous = capture.source_generation()
+	helpers.it("numbers each session's source and capture after every earlier one", function()
+		Session.with_session(function(capture, _, backend)
+			local source, reconstructed = capture.source_generation(), capture._capture_source_generation_for_test()
 			local function assert_later(what)
-				local generation = capture.source_generation()
-				helpers.assert_true(generation > previous, what)
-				previous = generation
+				local next_source = capture.source_generation()
+				local next_capture = capture._capture_source_generation_for_test()
+				helpers.assert_true(next_source > source, what)
+				helpers.assert_true(next_capture > reconstructed, what)
+				source, reconstructed = next_source, next_capture
 			end
-			helpers.assert_eq(capture.source_generation(), previous, "reading changes nothing")
+			helpers.assert_eq(capture.source_generation(), source, "reading changes nothing")
 			capture.reset_state()
 			assert_later("reset")
 			capture.load("keymap", "C")
 			assert_later("load")
-			capture.clear()
+			-- Shutdown paths clear more than once: no number may come back.
+			for _ = 1, 3 do capture.clear() end
 			capture.load("keymap", "C")
 			assert_later("clear")
+			for _ = 1, 3 do capture._set_backend(backend) end
+			capture.load("keymap", "C")
+			assert_later("another backend")
 		end)
 	end)
 end

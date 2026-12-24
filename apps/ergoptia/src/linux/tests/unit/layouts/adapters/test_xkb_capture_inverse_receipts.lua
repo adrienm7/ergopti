@@ -117,6 +117,19 @@ local function currency()
 		end)
 	end)
 
+	for what, change in pairs(Session.CHANGES) do
+		if what ~= "the desktop reader" then
+			helpers.it("ends a receipt without a desktop when " .. what .. " changes", function()
+				for _, cached in ipairs({ false, true }) do
+					with_receipt(function(capture, state, backend, receipt)
+						change(capture, state, backend)
+						helpers.assert_eq(capture.inverse_current(receipt, cached), false)
+					end, false)
+				end
+			end)
+		end
+	end
+
 	helpers.it("survives a new desktop reader when no desktop was asked", function()
 		with_receipt(function(capture, state, backend, receipt)
 			Session.CHANGES["the desktop reader"](capture, state, backend)
@@ -188,6 +201,10 @@ local function republishing()
 		for what, change in pairs({
 			["no reset"] = false,
 			["a new keymap"] = Session.CHANGES["the session"],
+			["the same keymap after a clear"] = function(capture)
+				capture.clear()
+				capture.load("keymap", "C")
+			end,
 			["a cleared capture"] = function(capture) capture.clear() end,
 			["another constructor"] = swap("create"), ["another release"] = swap("destroy"),
 			["another enumerator"] = swap("inverse"), ["another capture reader"] = swap("capture_group"),
@@ -289,6 +306,7 @@ local function retargeting()
 				local built, reason, receipt = capture.inverse_retarget(previous)
 				helpers.assert_eq(built, { b = { keycode = 48, level = 1, mods = {} } })
 				helpers.assert_nil(reason)
+				helpers.assert_eq(Session.count(state, "source_group"), 4, "the last seal reads nothing more")
 				helpers.assert_eq({ capture.inverse_receipt_group(receipt) }, { now[2] + 1 })
 				helpers.assert_eq(capture.inverse_current(receipt), true)
 				helpers.assert_eq(capture.inverse_current(previous), false)
@@ -321,6 +339,9 @@ local function retargeting()
 				with_retired(function(capture, state, backend, previous)
 					Session.during(state, moment[1], moment[2], function() change(capture, state, backend) end)
 					assert_refused(RENEWAL, moment[1] .. moment[2], capture.inverse_retarget(previous))
+					if moment[1] .. moment[2] == "source_group1" then
+						helpers.assert_eq(Session.count(state, "inverse"), 0, "a lost owner is not enumerated")
+					end
 				end)
 			end
 		end)
