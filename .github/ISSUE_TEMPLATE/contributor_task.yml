@@ -17,10 +17,14 @@ body:
       label: Module
       description: The part of the repository the work is in. WHERE.md, in docs, says what each one holds.
       options:
+        - actions-catalog
         - ai
         - analyzer
         - app
+        - apps
+        - clipboard
         - corpus
+        - dictionary
         - editor
         - emulator
         - ergotype
