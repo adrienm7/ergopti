@@ -652,8 +652,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
     - [x] Step 2b (2026-12-18): Common's site chain runs only when a changed file reaches a site page or a shared UI
           window, counted from the last green site judge; the Common verdict admits the skip against the persisted
           plan, and the site deployment publishes the site the named green run tested (`site-deploy-admission.cjs`).
-    - [ ] Measure the first narrowed dev runs after step 2 (docs-only, driver-only, hotstrings-only) and record them
-          in `docs/tooling/ci-timing.md`.
     - [ ] Step 3: Turborepo with a GitHub Actions cache once `keyviz`, `metrics` and `corpus` are packages.
   - [x] 2. (first, done 2026-12-24: `.changeset/`, `npm run changeset` and `npm run version:packages`, gate
        `test-package-changesets.cjs`) Per-package versions and changelogs with Changesets, published to npm and PyPI from
