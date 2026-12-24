@@ -46,6 +46,17 @@ const WHOLE = 100;
 /** One attribute of a figure's line. */
 const ATTRIBUTE = /(\w+)="([^"]*)"/g;
 
+/** What stands between two layouts of a line. */
+const LIST = ',';
+/** The keys that tell each shape of keyboard from the others. */
+const TELLTALE = Object.freeze({
+	iso: ['Enter', 'ShiftLeft', 'IntlBackslash'],
+	ansi: ['Enter', 'ShiftLeft', 'Backslash'],
+	jis: ['Enter', 'IntlYen', 'IntlRo', 'NonConvert', 'Convert']
+});
+/** What a Japanese keyboard prints on the two keys no other one has among its letters. */
+const JAPANESE_CAPS = Object.freeze({ IntlYen: '¥', IntlRo: 'ろ' });
+
 /** The board the usual layouts are drawn on, as the analyzer names it. */
 const ISO = 'iso';
 /** The fingers, as the analyzer orders them. */
@@ -245,13 +256,110 @@ function letterPlaces({ layouts }, id, { t, number }) {
 	);
 }
 
+/** A keyboard with some keys coloured, the others pale. */
+const marked = (codes) =>
+	Object.fromEntries(
+		[...new Set([...LAYOUT_CODES, ...codes])].map((code) => [
+			code,
+			{ style: tinted(codes.includes(code) ? DEEPEST_TINT : 0) }
+		])
+	);
+
+/** Where a few letters sit on a layout. */
+function letterKeys({ layout, letters }, id, { t }) {
+	const wanted = [...letters.toUpperCase()];
+	const codes = LAYOUT_CODES.filter((code) => wanted.includes(keycap(layout, code)));
+	if (codes.length !== wanted.length)
+		throw new Error(`learn: ${layout} has no key for each of ${letters}`);
+	const words = { layout: t(`learn.figures.layouts.${layout}`), letters: wanted.join(', ') };
+	return figure(
+		drawKeyboard({ id, layout, keys: marked(codes) }),
+		t('learn.figures.letter_keys.label', words),
+		t('learn.figures.letter_keys.caption', words)
+	);
+}
+
+/** The finger that types each of a few letters, layout by layout. */
+function letterFingers({ layouts, letters }, id, { language, t }) {
+	const app = readLocale(language);
+	const wanted = [...letters];
+	const fingerOf = (layout, letter) =>
+		app[
+			`layout_analysis.finger.${engine.traceText(layoutOf(layout), letter, {}).keys[0].finger}`
+		].toLowerCase();
+	return table(
+		t('learn.figures.letter_fingers.table', { letters: letters.toUpperCase() }),
+		[t('learn.figures.layout'), ...wanted.map((letter) => letter.toUpperCase())],
+		layouts
+			.split(LIST)
+			.map((layout) => [
+				t(`learn.figures.names.${layout}`),
+				...wanted.map((letter) => fingerOf(layout, letter))
+			])
+	);
+}
+
+/** What the keys QWERTY names by a few letters type on other layouts. */
+function sameKeys({ layouts, letters }, id, { t }) {
+	const codes = [...letters.toUpperCase()].map((letter) => `Key${letter}`);
+	return table(
+		t('learn.figures.same_keys.table', { letters: letters.toUpperCase() }),
+		[t('learn.figures.layout'), t('learn.figures.same_keys.typed')],
+		layouts
+			.split(LIST)
+			.map((layout) => [
+				t(`learn.figures.names.${layout}`),
+				codes.map((code) => keycap(layout, code)).join(' ')
+			])
+	);
+}
+
+/** A usual layout with its letters in alphabetical order, row after row. */
+function alphabet({ layout }, id, { t }) {
+	const codes = LAYOUT_CODES.filter((code) =>
+		LETTERS.includes(keycap(layout, code)?.toLowerCase())
+	);
+	const letter = (code) => LETTERS[codes.indexOf(code)]?.toUpperCase();
+	return figure(
+		drawKeyboard({
+			id,
+			layout,
+			keys: marked(codes),
+			legend: (code) => letter(code) ?? keycap(layout, code)
+		}),
+		t('learn.figures.alphabet.label'),
+		t('learn.figures.alphabet.caption', { layout: t(`learn.figures.layouts.${layout}`) })
+	);
+}
+
+/** One of the shapes a keyboard is sold in, with the keys that tell it from the others. */
+function board({ geometry }, id, { t }) {
+	const told = Object.fromEntries(
+		TELLTALE[geometry].map((code) => [
+			code,
+			{ style: tinted(DEEPEST_TINT), classes: ['keyviz-told'], caption: JAPANESE_CAPS[code] }
+		])
+	);
+	const keys = { ...marked([]), ...told };
+	return figure(
+		drawKeyboard({ id, layout: 'qwerty', geometry, keys }),
+		t(`learn.figures.board.${geometry}.label`),
+		t(`learn.figures.board.${geometry}.caption`)
+	);
+}
+
 const FIGURES = Object.freeze({
 	'key-use': keyUse,
 	changes,
 	'same-finger': sameFinger,
 	vowels,
 	fingers,
-	letters: letterPlaces
+	letters: letterPlaces,
+	'letter-keys': letterKeys,
+	'letter-fingers': letterFingers,
+	'same-keys': sameKeys,
+	alphabet,
+	board
 });
 
 /**

@@ -23,5 +23,25 @@
 	"letters": {
 		"description": "How often the layouts made for a language (en, fr) put each letter under a resting finger, most often first.",
 		"options": ["layouts"]
+	},
+	"letter-keys": {
+		"description": "A layout with a few letters colored: where they sit.",
+		"options": ["layout", "letters"]
+	},
+	"letter-fingers": {
+		"description": "A table of the finger that types each of a few letters, a row per layout (ids separated by commas).",
+		"options": ["layouts", "letters"]
+	},
+	"same-keys": {
+		"description": "A table of what the keys QWERTY names by a few letters type on other layouts, a row per layout (ids separated by commas).",
+		"options": ["layouts", "letters"]
+	},
+	"alphabet": {
+		"description": "A usual layout with its 26 letters in alphabetical order, row after row.",
+		"options": ["layout"]
+	},
+	"board": {
+		"description": "A shape of keyboard (iso, ansi, jis) with the keys that tell it from the others colored.",
+		"options": ["geometry"]
 	}
 }

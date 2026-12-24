@@ -432,7 +432,11 @@
 				"azerty": "l’AZERTY français",
 				"qwerty": "le QWERTY américain",
 				"dvorak": "Dvorak",
-				"ergopti": "Ergopti"
+				"ergopti": "Ergopti",
+				"bepo": "le bépo",
+				"colemak": "Colemak",
+				"colemak_dh": "Colemak-DH",
+				"ergol": "Ergo-L"
 			},
 			"corpora": {
 				"fr_wikipedia_1m": "un million de phrases de Wikipédia en français",
@@ -474,6 +478,48 @@
 				"sets": {
 					"en": "{count} dispositions pour l’anglais",
 					"fr": "{count} dispositions pour le français"
+				}
+			},
+			"names": {
+				"qwerty": "QWERTY",
+				"azerty": "AZERTY",
+				"qwertz": "QWERTZ",
+				"bepo": "Bépo",
+				"dvorak": "Dvorak",
+				"colemak": "Colemak",
+				"colemak_dh": "Colemak-DH",
+				"ergol": "Ergo-L",
+				"ergopti": "Ergopti",
+				"optimot": "Optimot"
+			},
+			"layout": "Disposition",
+			"letter_keys": {
+				"label": "Clavier avec {layout}, avec les lettres {letters} en couleur",
+				"caption": "La place des lettres {letters} avec {layout}."
+			},
+			"letter_fingers": {
+				"table": "Le doigt qui tape chaque lettre de {letters}"
+			},
+			"same_keys": {
+				"table": "Ce qu’écrivent, avec chaque disposition, les touches {letters} d’un clavier américain",
+				"typed": "Les quatre mêmes touches"
+			},
+			"alphabet": {
+				"label": "Clavier dont les lettres suivent l’ordre alphabétique, du A en haut à gauche jusqu’au Z",
+				"caption": "Le clavier de notre essai : {layout}, dont les 26 lettres sont remises dans l’ordre alphabétique, rangée après rangée."
+			},
+			"board": {
+				"iso": {
+					"label": "Clavier ISO, avec en couleur la grande touche Entrée, la touche Maj gauche courte et sa voisine",
+					"caption": "ISO. La touche Entrée est haute, la touche Maj gauche est courte, et une touche de plus la suit."
+				},
+				"ansi": {
+					"label": "Clavier ANSI, avec en couleur la touche Entrée plate, la longue touche Maj gauche et la touche au-dessus d’Entrée",
+					"caption": "ANSI. La touche Entrée est plate, la touche Maj gauche est longue, et une touche large surmonte Entrée."
+				},
+				"jis": {
+					"label": "Clavier JIS, avec en couleur la grande touche Entrée et les quatre touches propres aux claviers japonais",
+					"caption": "JIS. La barre d’espace est courte, avec de chaque côté une touche pour convertir le japonais. Deux autres touches précèdent Retour arrière et la touche Maj droite."
 				}
 			}
 		},

@@ -432,7 +432,11 @@
 				"azerty": "French AZERTY",
 				"qwerty": "US QWERTY",
 				"dvorak": "Dvorak",
-				"ergopti": "Ergopti"
+				"ergopti": "Ergopti",
+				"bepo": "BÉPO",
+				"colemak": "Colemak",
+				"colemak_dh": "Colemak-DH",
+				"ergol": "Ergo-L"
 			},
 			"corpora": {
 				"fr_wikipedia_1m": "a million sentences of French Wikipedia",
@@ -474,6 +478,48 @@
 				"sets": {
 					"en": "{count} English layouts",
 					"fr": "{count} French layouts"
+				}
+			},
+			"names": {
+				"qwerty": "QWERTY",
+				"azerty": "AZERTY",
+				"qwertz": "QWERTZ",
+				"bepo": "BÉPO",
+				"dvorak": "Dvorak",
+				"colemak": "Colemak",
+				"colemak_dh": "Colemak-DH",
+				"ergol": "Ergo-L",
+				"ergopti": "Ergopti",
+				"optimot": "Optimot"
+			},
+			"layout": "Layout",
+			"letter_keys": {
+				"label": "Keyboard of {layout} with the letters {letters} colored",
+				"caption": "Where {letters} sit on {layout}."
+			},
+			"letter_fingers": {
+				"table": "The finger that types each letter of {letters}"
+			},
+			"same_keys": {
+				"table": "What the {letters} keys of a US keyboard type on other layouts",
+				"typed": "Same four keys"
+			},
+			"alphabet": {
+				"label": "Keyboard with its letters in alphabetical order, from A at the top left to Z",
+				"caption": "The keyboard we tested: {layout}, with its 26 letters put in alphabetical order, row after row."
+			},
+			"board": {
+				"iso": {
+					"label": "ISO keyboard with its tall Enter, its short left Shift and the key beside it colored",
+					"caption": "ISO. Enter is tall, the left Shift is short, and there is one more key beside it."
+				},
+				"ansi": {
+					"label": "ANSI keyboard with its flat Enter, its long left Shift and the key above Enter colored",
+					"caption": "ANSI. Enter is flat, the left Shift is long, and a wide key sits above Enter."
+				},
+				"jis": {
+					"label": "JIS keyboard with its tall Enter and the four keys only Japanese keyboards have colored",
+					"caption": "JIS. The space bar is short, with a key on each side to convert Japanese text, and two more keys sit before Backspace and the right Shift."
 				}
 			}
 		},
