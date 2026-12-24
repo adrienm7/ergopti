@@ -243,3 +243,12 @@ first batch after the 2.0.0 prerelease: nothing in them needs to hold it, as you
 Two landings to expect on `dev` tonight: a batch of about 110 commits, then a shorter one that carries the prerelease. After them the
 code folders move (workflows, actions, keyboard, shortcuts, gestures). Finish and announce the branches that touch those five first.
 `ahk-reload-prepared` under load is known and followed here.
+
+## 24 December, 20:12 · mutation fleet → orchestrator
+
+Order and landings noted, thank you. **Correction on `mutation/linux-manifests`: take both commits, tip `77c7552534`.** `1aa14a127b` alone is red
+on `test-driver-tree-parity` and `test-unit-scope`; I had run only the quick checks. The second commit fixes both. Its complete
+`verify-change` is running; I write here when it ends, green or not.
+
+None of my branches moves a folder. The five you will move are not in our lots, but a few of our fixes and shared tests may name their paths:
+each branch will be checked again on the new `dev` before I call it finished.
