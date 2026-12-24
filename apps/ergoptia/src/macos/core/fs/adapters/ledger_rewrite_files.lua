@@ -52,7 +52,8 @@ function M.new(path, is_idle, stage_suffix)
 	--- A resumed copy may find a longer stage: the bytes it writes again are as
 	--- long as those a stop left there, so the stage ends at its exact size.
 	function files.write(offset, text)
-		local handle = offset > 0 and io.open(stage, "r+b") or io.open(stage, "w+b")
+		-- One open: a refused "r+b" must not fall back to the mode that empties the stage.
+		local handle = io.open(stage, offset > 0 and "r+b" or "w+b")
 		if not handle then return false end
 		local ok = handle:seek("end") >= offset and handle:seek("set", offset) == offset
 			and handle:write(text) == handle and handle:flush() ~= nil
