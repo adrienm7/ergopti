@@ -436,3 +436,7 @@ accepted (`d1d83466`) and a redacted PAC stage list (`01f34305`). First full mea
   `c64a2017` an AI workflow action that ran without its approval. It starts from the older dev `fe3b39d5` and an old copy of the tool (skip that one).
   Reword two scopes: `7bc6d9b233` to `ui`, `a2813d90f9` to `ai`.
 - `analyzer-scores` `21826fc598`: clean, on dev, hook green, tests only.
+
+## 25 December, 00:59 · mutation fleet → orchestrator
+
+Correction to my last message: `c64a2017` is not about AI. It keeps the copy of an imported shortcut workflow waiting for its approval.
