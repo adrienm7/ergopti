@@ -2673,13 +2673,17 @@ local function post_and_parse_resolved(entry, model_name, system_prompt, full_te
 	end
 
 	local headers = build_headers(provider.format, entry.token or "")
-	-- Sends the payload once more, after a refused thinking field
+	-- Sends the payload once more, after a refused thinking field. Returns true
+	-- when the first answer owes nothing more: the request was sent again, or
+	-- its authority ended and the refusal already failed the caller.
 	thinking_retry.resend = function(callback)
 		local again = JsonCodec.encode(thinking_retry.payload)
-		if not again or not request_authorized("Raw text", current, function(reason)
+		if not again then return false end
+		if request_authorized("Raw text", current, function(reason)
 			if type(on_fail) == "function" then ApiCommon.protected_call(on_fail, "on_fail", reason) end
-		end) then return false end
-		_infer_client.post(url, headers, again, callback)
+		end) then
+			_infer_client.post(url, headers, again, callback)
+		end
 		return true
 	end
 
@@ -2982,11 +2986,14 @@ local function request_prebuilt(client, label, use, provider_id, model, body, on
 		-- at the actual transport boundary, independently of provider selection.
 		if not request_authorized(label, current, fail) then return end
 		--- Sends the body once more, after a refused thinking field.
-		--- @return boolean sent
+		--- @return boolean settled True when the first answer owes nothing more:
+		---   the body was sent again, or a revoked authority already failed the caller.
 		local function resend(callback)
 			local again = JsonCodec.encode(body)
-			if not again or not request_authorized(label, current, fail) then return false end
-			client.post(url, build_headers(provider.format, token), again, callback)
+			if not again then return false end
+			if request_authorized(label, current, fail) then
+				client.post(url, build_headers(provider.format, token), again, callback)
+			end
 			return true
 		end
 		local function on_answer(r)
