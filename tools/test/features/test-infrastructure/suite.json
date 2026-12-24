@@ -858,7 +858,7 @@
 		},
 		{
 			"id": "js-driver-mutation",
-			"ordinal": 984,
+			"ordinal": 989,
 			"name": "the driver mutation tool lists every Lua and AutoHotkey mutant and reads every module configuration",
 			"cmd": "node",
 			"args": ["tools/test/test-driver-mutation.cjs"],
