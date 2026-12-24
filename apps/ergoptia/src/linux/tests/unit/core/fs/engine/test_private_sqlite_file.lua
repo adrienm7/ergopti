@@ -46,11 +46,21 @@ local function luv_with(overrides)
 	return port
 end
 
+--- The real C interface with some of its functions replaced.
+--- @param C table Library calls.
+--- @param replaced table|nil Functions of the interface itself.
+--- @return table
+local function interface(C, replaced)
+	local double = replaced or {}
+	double.C = C
+	return setmetatable(double, { __index = real_ffi })
+end
+
 --- The real C interface with some library calls replaced.
 --- @param overrides table
 --- @return table
 local function ffi_with(overrides)
-	return setmetatable({ C = setmetatable(overrides, { __index = real_ffi.C }) }, { __index = real_ffi })
+	return interface(setmetatable(overrides, { __index = real_ffi.C }))
 end
 
 --- Runs a body in its own folder, then removes the folder.
@@ -98,7 +108,7 @@ local function refused(admitted, failure, name)
 	helpers.assert_true(type(failure) == "string" and failure ~= "", name)
 end
 
-for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {} } }) do
+for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {}, ffi = ffi_with({}) } }) do
 	helpers.describe("private SQLite file through " .. route, function()
 		helpers.it("creates the database private and invents no companion", function()
 			with_folder(function(dir)
@@ -354,10 +364,10 @@ helpers.describe("private SQLite file: the C library's answers", function()
 	helpers.it("refuses on a runtime that can check nothing, and creates nothing", function()
 		for name, ffi in pairs({ absent = false,
 			["another system"] = setmetatable({ os = "OSX" }, { __index = real_ffi }),
-			["no statx"] = setmetatable({ C = setmetatable({}, { __index = function(_, symbol)
+			["no statx"] = interface(setmetatable({}, { __index = function(_, symbol)
 				if symbol == "ergopti_private_statx_query" then error("missing symbol") end
 				return real_ffi.C[symbol]
-			end }) }, { __index = real_ffi }) }) do
+			end })) }) do
 			with_folder(function(dir)
 				with_module({ luv = false, ffi = ffi }, function(Private)
 					local admitted, failure = Private.admit(dir .. "/db")
@@ -427,7 +437,8 @@ helpers.describe("private SQLite file: the C library's answers", function()
 	helpers.it("refuses a record the C compiler laid out otherwise", function()
 		for _, call in ipairs({ "sizeof", "offsetof" }) do
 			with_folder(function(dir)
-				local ffi = setmetatable({ [call] = function() return 27 end }, { __index = real_ffi })
+				local C = setmetatable({}, { __index = real_ffi.C })
+				local ffi = interface(C, { [call] = function() return 27 end })
 				with_module({ luv = {}, ffi = ffi }, function(Private) refused(Private.admit(dir .. "/db")) end)
 			end)
 		end
