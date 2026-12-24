@@ -918,15 +918,6 @@
 			"not_testable": "Needs a Mac whose active driver is older than 8.5.0; field_owned_runtime names the version this Mac has."
 		},
 		{
-			"id": "scpt_recompile",
-			"title": "AppleScript recompile on the field branch",
-			"checks": [
-				{
-					"collector": "scpt_recompile"
-				}
-			]
-		},
-		{
 			"id": "predictions_stop",
 			"title": "Predictions stop on activity",
 			"checks": [
@@ -1300,10 +1291,10 @@
 			"title": "Encryptor's tagged container on the system LibreSSL",
 			"checks": [
 				{
-					"collector": "scpt_recompile"
+					"collector": "droplet_scripts"
 				}
 			],
-			"not_testable": "Encrypting and decrypting are done in the Encryptor with a typed password, which no run drives; the run only recompiles main.scpt. The tagged and former containers are shared vectors replayed on the three drivers."
+			"not_testable": "Encrypting and decrypting are done in the Encryptor with a typed password, which no run drives; the run proves the installed droplet's script comes from its source. The tagged and former containers are shared vectors replayed on the three drivers."
 		},
 		{
 			"id": "mtplx_install",

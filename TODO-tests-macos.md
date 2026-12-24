@@ -227,7 +227,6 @@ Hands needed:
 - [ ] <!-- field-point: vhid_offer --> VirtualHIDDevice offer (3ebab93a17): on a Mac whose active driver is older than 8.5.0, Tap-holds > update row,
       admin prompt, installer, forceActivate; the report names the new version and the remap reloads; cancelling the
       prompt reports `cancelled` and changes nothing.
-- [ ] <!-- field-point: scpt_recompile --> Run the field report once: field report: `scpt_recompile` rebuilds `Encryptor.app/.../main.scpt` from its updated `.applescript` (keystats rename) and commits it on the field branch (710f0a379d); cherry-pick that commit.
 - [ ] <!-- field-point: predictions_stop --> Predictions stop on activity: the cancellations (pointer, scroll, gestures, a key the tooltip did not consume) and Tab, Shift+Tab, arrows and digits acting on it are `test_mouse_tap_pointer_activity`, `test_prediction_cancelled_by_user_activity` and `test_llm_tooltip_chords_consumed`; on the Mac: field report: `field_log_signals` `log_prediction_activity_cancels` (one `User activity (mouseMoved)` per cancellation, at DEBUG). A person still checks Cmd+Tab, a click in another app, F5 and that mouseMoved in the keymap mouse tap adds no visible pointer lag.
 - [ ] <!-- field-point: config_nfd_paths --> Configuration paths in NFD and NFC: put `config.toml` and a personal
       hotstring file in a folder named `Données` once typed composed (NFC) and once created by Finder (decomposed,
@@ -431,8 +430,8 @@ Hands needed:
       the thumb key set to the one-shot Shift, tap it, wait 1 s, type « ab » in TextEdit: « Ab » (the Fn flag of
       Karabiner's F20 no longer hides the tag); field report: `guided_lalt_one_shot` taps the same one-shot through Left
       Command.
-- [ ] <!-- field-point: encryptor_libressl --> **Encryptor on the system LibreSSL (7038d09b44, 2026-12-07):** once
-      `scpt_recompile` is cherry-picked, encrypt a file with the Encryptor, decrypt it with the right password: the
+- [ ] <!-- field-point: encryptor_libressl --> **Encryptor on the system LibreSSL (7038d09b44, 2026-12-07; its
+      compiled script comes from the build since 2026-12-24):** encrypt a file with the Encryptor, decrypt it with the right password: the
       destination matches the source; decrypt with a wrong password: the refusal names the password and the destination
       stays byte for byte; a file of the former format decrypts but never replaces an existing file.
 - [ ] <!-- field-point: mtplx_install --> **MTPLX runtime (cf6cedf9cc, 2026-12-07):** on an Apple silicon Mac with macOS

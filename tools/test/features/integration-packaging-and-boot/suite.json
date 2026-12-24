@@ -411,6 +411,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-compact-bundle-sources.cjs"],
 			"repro": "npm run test:compact-bundle-sources"
+		},
+		{
+			"id": "macos-applescripts",
+			"ordinal": 989,
+			"name": "the bundled macOS apps run AppleScript the build compiled from their source, and none is committed",
+			"cmd": "node",
+			"args": ["tools/test/test-macos-applescripts.cjs"],
+			"repro": "node tools/test/test-macos-applescripts.cjs"
 		}
 	]
 }

@@ -389,20 +389,6 @@ step karabiner sh -c '"/Library/Application Support/org.pqrs/Karabiner-Elements/
 # reasons so a failed signature check names its cause.
 step karabiner_signature sh -c 'codesign --verify --deep --strict --verbose=4 /Applications/Karabiner-Elements.app; echo "codesign exit=$?"; spctl -a -vv /Applications/Karabiner-Elements.app; echo "spctl exit=$?"'
 step memory sh -c 'memory_pressure | tail -1; vm_stat | head -5'
-# Only a Mac compiles AppleScript, so a .applescript edited elsewhere leaves
-# its .scpt stale (the Encryptor comment of the keystats rename). The rebuilt
-# files are committed on the field branch, apart from the report, so the push
-# carries them and the next run starts from a clean tree; cherry-pick that
-# commit to the base. A local run leaves them in the tree and says so.
-step scpt_recompile python3 "${REPO_ROOT}/tools/dev/recompile-applescripts.py" "${REPO_ROOT}"
-if [ "${push}" != true ] && ! git -C "${REPO_ROOT}" diff --quiet -- '*.scpt'; then
-	log "Recompiled AppleScript left uncommitted in the tree (a local run commits nothing)."
-elif ! git -C "${REPO_ROOT}" diff --quiet -- '*.scpt'; then
-	(cd "${REPO_ROOT}" && git add -u -- '*.scpt' \
-		&& git commit -q -m "chore(macos): recompile the AppleScript sources the field run found stale" -- '*.scpt') \
-		&& log "Recompiled AppleScript committed on ${branch}; cherry-pick that commit to ${base}." \
-		|| log "WARNING: the recompiled AppleScript could not be committed; see ${out}/scpt_recompile.txt."
-fi
 # The process names of _shared/ai/data/local_servers.json (discovery) too,
 # so a report shows which local API server runs
 step processes sh -c 'pgrep -ilf "$1|$2|ErgoptiPlus|Hammerspoon|karabiner|ollama|omlx|llama-server|local-ai|LM Studio|llmster|Jan" || true' \
@@ -916,6 +902,9 @@ bstep unified_log 180 field_mac_unified_log "${run_started_epoch}"
 # After the run, on the app it installed: the managed Ollama guardian refuses a
 # launcher whose strict signature fails
 # (OwnedSuspendedImageGuardian); a file written into the bundle breaks it.
+# The droplets of the installed app run the script of the source beside them;
+# nothing is written into the signed app.
+step droplet_scripts sh -c 'python3 "$1" verify "/Applications/$2/Contents/Resources/$3/apps"' sh "${REPO_ROOT}/tools/build/compile-macos-applescripts.py" "${ERGOPTI_APP_BUNDLE}" "${P_ERGOPTIA_MACOS}"
 step app_signature sh -c 'app="/Applications/$1"; verdict=$(codesign --verify --deep --strict "$app" 2>&1); status=$?; printf "%s\n" "$verdict" | sed "s#$HOME#~#g"; echo "codesign exit=$status"; n=$(find "$app/Contents" -name __pycache__ 2>/dev/null | wc -l | tr -d " "); echo "pycache_folders=$n"' sh "${ERGOPTI_APP_BUNDLE}"
 step owned_runtime_files_after sh -c "${OWNED_RUNTIME_FILES}"
 FIELD_STEP_HINT="type your administrator password if sudo asks (the journal is root-only)"
