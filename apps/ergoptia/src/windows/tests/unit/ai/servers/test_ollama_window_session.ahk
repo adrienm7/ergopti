@@ -22,4 +22,5 @@ for _LOWP_Row in [["open", "opens its window, browser and page in order"], ["aga
 	["flush-interrupted", "keeps what changed while its words were read"], ["messages", "obeys the page's buttons"],
 	["message-refused", "ignores a page that changed meanwhile"], ["presenter", "shows an update in its own window only"]]
 	Test("Ollama download window: " . _LOWP_Row[2] . " (ollama-window-session)",
-		_LOCH_Verdict.Bind(_LOWP_Row[1], "OllamaWV_FlushQueue", "ollama_window_session_body.ahk"))
+		_LOCH_Verdict.Bind(_LOWP_Row[1], "OllamaWV_FlushQueue", "ollama_window_session_body.ahk",
+			"#Include " . _DriverDir . "\_generated\identifiers.ahk`n"))
