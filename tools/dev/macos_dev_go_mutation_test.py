@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from script_loading_mutation_test import DEV, ROOT, load_script, rel, run_script
+from script_loading_mutation_test import DEV, ROOT, imports_alone, load_script, rel, run_script
 
 SCRIPT = DEV / "macos_dev_go.py"
 MODULE = load_script(SCRIPT, "macos_dev_go_m")
@@ -86,6 +86,9 @@ class HelperTests(unittest.TestCase):
             stand_in.open.assert_called_once_with("a")
             bundle.extractall.assert_called_once_with("d", **expected)
 
+    def test_it_finds_its_own_imports(self) -> None:
+        self.assertEqual(imports_alone(SCRIPT), (0, ""))
+
     def test_the_declared_paths(self) -> None:
         self.assertEqual(MODULE.ROOT, ROOT)
         self.assertEqual(MODULE.CONTRACT, rel("ai", "data", "managed_ollama_runtime.json"))
@@ -147,7 +150,8 @@ class BootstrapTests(Fixture):
         url, destination = self.fetched[0]
         self.assertEqual(url, "https://h/go.tar.gz")
         self.assertEqual(destination.name, "go.tar.gz")
-        self.assertTrue(destination.parent.name.startswith("go-"))
+        # mkdtemp appends eight random characters to the prefix.
+        self.assertEqual(destination.parent.name[:-8], "go-")
         self.assertEqual(destination.parent.parent, self.root / "build/macos-dev-go")
         self.assertEqual(self.state(), [VERSION])
         self.assertEqual(
@@ -184,6 +188,16 @@ class BootstrapTests(Fixture):
             self.refusal(self.root, VERSION, "arm64", self.fetch), "go.tar.gz holds no go/bin/go"
         )
         self.assertEqual(self.state(), [])
+
+
+class CleanupTests(Fixture):
+    def test_cleaning_up_never_hides_the_failure(self) -> None:
+        def fetch(url, destination):
+            destination.parent.rmdir()
+            raise OSError("the download failed")
+
+        with self.assertRaisesRegex(OSError, "^the download failed$"):
+            MODULE.bootstrap(self.root, VERSION, "arm64", fetch)
 
 
 class ResolveTests(Fixture):

@@ -11,16 +11,12 @@ written: execution is a recording port and every file lives in a temp folder.
 """
 
 from contextlib import contextmanager
-import contextlib
 import errno
 import hashlib
-import io
 import json
 import os
 from pathlib import Path
-import signal
 import stat
-import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace

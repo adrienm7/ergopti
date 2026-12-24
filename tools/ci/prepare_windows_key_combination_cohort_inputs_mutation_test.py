@@ -12,13 +12,9 @@ No AHK, Node or native build runs; everything is written to temporary folders.
 
 from __future__ import annotations
 
-import contextlib
 import hashlib
-import io
-import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -155,6 +151,12 @@ class GitReceiving(unittest.TestCase):
                 {"a b": ("100644", "blob", "aaa"), "dir/é\tz": ("120000", "blob", "bbb")},
             )
         git.assert_called_once_with("root", "ls-tree", "-r", "-z", "commit")
+        # An empty record is skipped wherever it sits, and a path must be UTF-8.
+        with patch.object(owner, "git", return_value=b"\x00100644 blob a\tp\x00"):
+            self.assertEqual(list(owner.tree("root", "commit")), ["p"])
+        with patch.object(owner, "git", return_value=b"100644 blob a\t\xff\x00"):
+            with self.assertRaises(UnicodeDecodeError):
+                owner.tree("root", "commit")
         with patch.object(owner, "git", return_value=b"100644 blob a\tp\0" * 2):
             with self.assertRaisesRegex(ValueError, "^Duplicate Git source path$"):
                 owner.tree("root", "commit")
@@ -351,6 +353,10 @@ class Selection(unittest.TestCase):
         ):
             owner.selected_paths(legacy, rows, self.manifest(), True)
         self.select(ENROLLMENT, require=True)
+        # A tree of the tools alone is enrolled; it then lacks its build inputs.
+        only = {path: row() for path in ENROLLMENT}
+        with self.assertRaisesRegex(ValueError, "^Original build input missing$"):
+            owner.selected_paths(legacy, only, self.manifest(), True)
 
 
 if __name__ == "__main__":

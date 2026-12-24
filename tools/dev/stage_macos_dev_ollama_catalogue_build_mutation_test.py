@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from script_loading_mutation_test import run_script
@@ -92,6 +93,20 @@ class OfficialArchiveTests(Fixture):
         self.assertEqual(other.read_text(), "keep")
         self.assertFalse(self.path().is_symlink())
 
+    def test_a_leftover_partial_download_is_never_reused(self) -> None:
+        self.path().parent.mkdir(parents=True)
+        self.path().with_name(".ollama.tgz.partial").write_bytes(self.official)
+        ports = Ports(self)
+        ports.payload = None
+        with self.assertRaises(Refusal):
+            MODULE.official_archive(self.pins(), ports)
+
+    def test_the_pinned_size_counts_beside_the_digest(self) -> None:
+        self.release["assets"]["mac"]["bytes"] = 1
+        self.write(MODULE.OFFICIAL_RELEASE, json.dumps(self.release))
+        with self.assertRaises(Refusal):
+            MODULE.official_archive(self.pins(), Ports(self))
+
     def test_a_wrong_download_is_refused_and_removed(self) -> None:
         for payload in (b"x", b"X" * len(self.official), None):
             ports = Ports(self)
@@ -130,6 +145,7 @@ class SourceTests(Fixture):
         (pins.state / "source").symlink_to(self.root / "nowhere")
         with self.assertRaises(OSError):
             MODULE.upstream_source(pins, ports)
+        self.assertEqual(ports.fetched, [])
 
     def test_a_wrong_fetch_is_refused(self) -> None:
         ports = Ports(self)
@@ -160,7 +176,7 @@ class BuildTests(Fixture):
             self.assertEqual(go, ("go", "go1.2.3"))
             work = produce[5].parent
             self.assertEqual(work.parent, state)
-            self.assertTrue(work.name.startswith("build-"))
+            self.assertEqual(work.name[:-8], "build-")
             official = state / "official/ollama.tgz"
             self.assertEqual(
                 produce[1:], (self.root, state / "source", official, "/go", work / "assets")
@@ -210,6 +226,34 @@ class BuildTests(Fixture):
         self.assertFalse(output.is_symlink() or output.exists())
         self.assertEqual(link_target.read_text(), "keep")
         self.assertEqual(sorted(os.listdir(self.root / "build/state")), ["official", "source"])
+
+    def test_the_moved_archive_is_admitted_again(self) -> None:
+        pins, ports = self.pins(), Ports(self)
+        pins.state.mkdir(parents=True)
+        real = os.replace
+
+        def lost(source, destination):
+            if Path(destination) != pins.archive:
+                real(source, destination)
+
+        with (
+            mock.patch.object(MODULE.os, "replace", lost),
+            mock.patch.object(MODULE.sys, "version_info", (3, 12)),
+            self.assertRaisesRegex(Refusal, "differs from the catalogue's pin"),
+        ):
+            MODULE.build(pins, ports)
+        self.assertFalse(pins.output.exists())
+
+    def test_a_stale_catalogue_is_removed_and_the_state_folder_made_first(self) -> None:
+        output = self.write(MODULE.OUTPUT, self.catalogue(publication={}))
+        with (
+            mock.patch.object(MODULE, "load_policy", return_value=self.policy),
+            mock.patch.object(MODULE.sys, "version_info", (3, 9, 0)),
+            self.assertRaises(Refusal),
+        ):
+            MODULE.stage(self.root, Ports(self))
+        self.assertFalse(output.exists())
+        self.assertTrue((self.root / "build/state").is_dir())
 
     def test_an_old_interpreter_is_refused_before_anything(self) -> None:
         pins, ports = self.pins(), Ports(self)

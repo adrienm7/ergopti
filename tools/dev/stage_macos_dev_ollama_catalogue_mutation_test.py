@@ -160,7 +160,8 @@ class FileTests(Fixture):
         self.assertEqual(target.read_bytes(), b"data")
         self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o644)
         self.assertEqual(names[0].parent, self.root)
-        self.assertTrue(names[0].name.startswith(".catalogue-"))
+        # mkstemp appends eight random characters to the prefix.
+        self.assertEqual(names[0].name[:-8], ".catalogue-")
         self.assertEqual(synced, [4])
 
     def test_a_failed_write_leaves_nothing(self) -> None:

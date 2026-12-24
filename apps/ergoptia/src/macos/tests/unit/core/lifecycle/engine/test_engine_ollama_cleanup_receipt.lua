@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_engine_ollama_cleanup_receipt.lua
+--- tests/unit/core/lifecycle/engine/test_engine_ollama_cleanup_receipt.lua
 
 --- ==============================================================================
 --- MODULE: Managed Cleanup Receipts Exact Contract

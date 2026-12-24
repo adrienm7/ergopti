@@ -17,6 +17,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 
+import number_row_current_network_causal as network
 import number_row_native_causal as core
 from repo_paths import PRODUCTS, rel
 
@@ -52,6 +53,26 @@ class Refusals(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         return Path(directory.name).resolve()
+
+    def refuses_other_roots_and_members(self, verify):
+        """A projection is an outside regular folder holding exactly its inputs."""
+        root, repo = self.destination, self.world.repo
+        (self.world.root / "link").symlink_to(root)
+        inside = repo / "p"
+        inside.mkdir()
+        for other in (self.world.root / "link", self.world.root / "no", inside, self.world.root):
+            self.refused("outside regular projection required", verify, other)
+        extra = root / "extra"
+        extra.write_bytes(b"")
+        self.refused("exact ninety-nine composed projection inputs required", verify)
+        extra.unlink()
+        os.mkfifo(extra)
+        self.refused("regular projection members required", verify)
+        extra.unlink()
+        extra.symlink_to(root / PRODUCER)
+        self.refused("regular projection members required", verify)
+        extra.unlink()
+        self.refused("original producer detached from actual Git", verify, original=b"other")
 
 
 def controlled_tests():
@@ -183,3 +204,54 @@ class WithWorld(Refusals):
     def approval(self, value):
         path = self.world.put(f"approval-{len(os.listdir(self.world.root))}.json", value)
         return path, sha(path.read_bytes())
+
+
+class Composed(Refusals):
+    """A repository with the two base and four network roles published."""
+
+    def setUp(self):
+        self.world = world = World(self.folder(), network=tuple(network.CURRENT_NETWORK_ROLES))
+        self.base, self.base_sha = self.put("base", world.envelope(REMAP))
+        self.network, self.network_sha = self.put(
+            "network", world.envelope(tuple(network.CURRENT_NETWORK_ROLES))
+        )
+        tuples = {
+            path: (
+                world.blob(world.old[path]),
+                sha(world.old[path]),
+                world.blob(world.new[path]),
+                sha(world.new[path]),
+            )
+            for path in tuple(network.CURRENT_NETWORK_ROLES)
+        }
+        for patch in (
+            world.patches(),
+            mock.patch.object(network, "CURRENT_NETWORK_BASE_APPROVAL_SHA", self.base_sha),
+            mock.patch.object(network, "CURRENT_NETWORK_ROLES", tuples),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        # The auxiliary path is not one of the six roles: it keeps its old bytes.
+        auxiliary = next(p for p in world.new if p.endswith("ManagedHTTPWireTests.swift"))
+        world.write(auxiliary, world.old[auxiliary])
+        world.head = world.commit()
+        self.expected_inputs = {
+            **world.old,
+            **{p: world.new[p] for p in (*REMAP, *tuple(network.CURRENT_NETWORK_ROLES))},
+        }
+
+    def put(self, name, value):
+        path = self.world.put(name + ".json", value)
+        return path, sha(path.read_bytes())
+
+    def contract(self, composition=None, network=None, base_sha=None):
+        path, digest = self.put("changed", network) if network else (self.network, self.network_sha)
+        return network._current_network_contract(
+            core,
+            self.world.recipe_path,
+            self.base,
+            base_sha or self.base_sha,
+            path,
+            digest,
+            composition,
+        )

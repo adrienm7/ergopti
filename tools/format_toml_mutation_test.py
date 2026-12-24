@@ -19,7 +19,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from collections import OrderedDict
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent

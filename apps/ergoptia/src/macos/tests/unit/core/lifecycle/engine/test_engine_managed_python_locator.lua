@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_engine_managed_python_locator.lua
+--- tests/unit/core/lifecycle/engine/test_engine_managed_python_locator.lua
 
 --- ==============================================================================
 --- MODULE: Managed Python Locator Matches Its Release Record

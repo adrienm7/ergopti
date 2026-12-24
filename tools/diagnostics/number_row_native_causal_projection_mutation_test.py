@@ -139,28 +139,9 @@ class Projections(WithWorld):
         self.assertEqual(proof["composition_sha256"], self.composition_sha)
         self.assertEqual(proof["historical_recipe_sha256"], core.MANIFEST_SHA)
 
-    def test_the_root_must_be_an_outside_regular_directory(self):
+    def test_another_root_member_or_image_is_refused(self):
         self.materialize()
-        message = "outside regular projection required"
-        (self.world.root / "link").symlink_to(self.destination)
-        inside = self.world.repo / "p"
-        inside.mkdir()
-        for root in (self.world.root / "link", self.world.root / "no", inside, self.world.root):
-            self.refused(message, self.verify, root)
-
-    def test_extra_missing_irregular_or_changed_members_are_refused(self):
-        self.materialize()
-        extra = self.destination / "extra"
-        extra.write_bytes(b"")
-        self.refused("exact ninety-nine composed projection inputs required", self.verify)
-        extra.unlink()
-        os.mkfifo(extra)
-        self.refused("regular projection members required", self.verify)
-        extra.unlink()
-        extra.symlink_to(self.destination / PRODUCER)
-        self.refused("regular projection members required", self.verify)
-        extra.unlink()
-        self.refused("original producer detached from actual Git", self.verify, original=b"other")
+        self.refuses_other_roots_and_members(self.verify)
         (self.destination / AUXILIARY).write_bytes(b"edited")
         self.refused("composed projection source image refused: " + AUXILIARY, self.verify)
 
