@@ -854,7 +854,7 @@ function M.post_mouse_event(owner)
 		return false, "prepared mouse event is unavailable"
 	end
 	if owner.attempted ~= true then
-		if owner.active ~= true then return false, "prepared mouse event is not active" end
+		if active_prepared_mouse(owner) == nil then return false, "prepared mouse event is not active" end
 		owner.active = false
 		owner.attempted = true
 		owner.handed_off = true
