@@ -1,6 +1,6 @@
 <!-- apps/site/src/web/lib/components/site/PairTable.svelte -->
 
-<!-- Values of two layouts, row by row: the better one is in bold. -->
+<!-- Values of two layouts, row by row: the better one is in bold and green. -->
 
 <script>
 	import Scroller from './Scroller.svelte';
@@ -45,6 +45,10 @@
 			display: block;
 			font-weight: 400;
 			min-inline-size: 8.5rem;
+		}
+
+		td strong {
+			color: var(--good);
 		}
 
 		td {

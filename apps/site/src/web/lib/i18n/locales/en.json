@@ -869,7 +869,7 @@
 			"marks": {
 				"title": "The score on each text",
 				"text": "Text",
-				"caption": "The score of the two layouts on each text; the better one is in bold"
+				"caption": "The score of the two layouts on each text; the better one is in bold and green"
 			},
 			"languages": {
 				"fr": "French",
@@ -890,7 +890,7 @@
 			"measures": {
 				"title": "What the fingers do, on Wikipedia",
 				"measure": "Measure",
-				"caption": "Each measure of the two layouts, in French and in English; the better one is in bold",
+				"caption": "Each measure of the two layouts, in French and in English; the better one is in bold and green",
 				"column": "{layout} ({language})",
 				"sfb": "Two letters in a row with the same finger. Lower is better.",
 				"sfs": "The same finger again, one key later. Lower is better.",

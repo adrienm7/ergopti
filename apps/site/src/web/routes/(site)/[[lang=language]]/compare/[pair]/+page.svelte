@@ -7,6 +7,7 @@
 	import Board from '#lib/components/site/Board.svelte';
 	import CompareNav from '#lib/components/site/CompareNav.svelte';
 	import FingerLoads from '#lib/components/site/FingerLoads.svelte';
+	import MarkedList from '#lib/components/site/MarkedList.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import PairTable from '#lib/components/site/PairTable.svelte';
 	import Section from '#lib/components/site/Section.svelte';
@@ -23,12 +24,6 @@
 
 <svelte:head>{@html data.head}</svelte:head>
 
-{#snippet list(items)}
-	<ul>
-		{#each items as item (item)}<li>{item}</li>{/each}
-	</ul>
-{/snippet}
-
 <PageTitle kicker={t('compare.subnav.label')} title={words.heading} lead={words.lead} />
 <CompareNav />
 
@@ -37,7 +32,7 @@
 		{#each data.layouts as { slug, name } (slug)}
 			<li class="card">
 				<h3>{t('compare.pair.choose', { name })}</h3>
-				{@render list(words.choose.items[slug])}
+				<MarkedList items={words.choose.items[slug]} good />
 			</li>
 		{/each}
 	</ul>
@@ -62,8 +57,8 @@
 			<li class="card">
 				<h3>{name}</h3>
 				{#each Object.entries(words.sides.items[slug]) as [side, items] (side)}
-					<h4 class="side">{t(`compare.pair.${side}`)}</h4>
-					{@render list(items)}
+					<h4 class="side" class:good={side === 'strong'}>{t(`compare.pair.${side}`)}</h4>
+					<MarkedList {items} good={side === 'strong'} />
 				{/each}
 			</li>
 		{/each}
@@ -166,7 +161,14 @@
 
 <style>
 	@layer page {
-		.card ul,
+		.side {
+			color: var(--bad);
+		}
+
+		.side.good {
+			color: var(--good);
+		}
+
 		.sources {
 			display: grid;
 			gap: 0.625rem;

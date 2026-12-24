@@ -2,7 +2,7 @@
 	"title": "Optimot ou {@layout} : quelle disposition de clavier choisir ?",
 	"description": "Optimot et {@layout} sur les mêmes textes français et anglais : confort, code, raccourcis, apprentissage, systèmes, et ce que chacune fait mieux.",
 	"heading": "Optimot ou {@layout} : quelle disposition choisir ?",
-	"lead": "Deux dispositions pour le français et l’anglais, et l’une est née de l’autre. Optimot tape bien plus de caractères et a une version pour les claviers en colonnes. Avec {@layout}, un même doigt tape moins souvent deux lettres de suite, et les chiffres se tapent sans Maj. {@layout} est notre disposition.",
+	"lead": "Optimot pour les caractères rares et les claviers en colonnes, {@layout} pour l’anglais et les chiffres sans Maj.",
 	"choose": {
 		"title": "La réponse courte.",
 		"lead": "Selon notre propre note, les deux sont proches en français : c’est souvent le reste qui décide.",

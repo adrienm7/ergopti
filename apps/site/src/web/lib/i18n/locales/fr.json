@@ -869,7 +869,7 @@
 			"marks": {
 				"title": "La note sur chaque texte",
 				"text": "Texte",
-				"caption": "La note des deux dispositions sur chaque texte ; la meilleure est en gras"
+				"caption": "La note des deux dispositions sur chaque texte ; la meilleure est en gras et en vert"
 			},
 			"languages": {
 				"fr": "français",
@@ -890,7 +890,7 @@
 			"measures": {
 				"title": "Ce que font les doigts, sur Wikipédia",
 				"measure": "Mesure",
-				"caption": "Chaque mesure des deux dispositions, en français et en anglais ; la meilleure est en gras",
+				"caption": "Chaque mesure des deux dispositions, en français et en anglais ; la meilleure est en gras et en vert",
 				"column": "{layout} ({language})",
 				"sfb": "Deux lettres de suite avec le même doigt. Plus bas est mieux.",
 				"sfs": "Le même doigt revient, une touche plus tard. Plus bas est mieux.",
