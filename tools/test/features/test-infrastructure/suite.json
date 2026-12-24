@@ -880,6 +880,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-tools-behaviour.cjs"],
 			"repro": "npm run test:tools-behaviour"
+		},
+		{
+			"id": "js-analyzer-formats-behaviour",
+			"ordinal": 992,
+			"name": "the layout readers, the PDF reader, the corpus list and the analysis widgets keep what they promise",
+			"cmd": "node",
+			"args": ["tools/test/test-analyzer-formats-behaviour.cjs"],
+			"repro": "npm run test:analyzer-formats-behaviour"
 		}
 	]
 }
