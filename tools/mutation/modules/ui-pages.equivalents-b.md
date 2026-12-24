@@ -1,0 +1,140 @@
+# Equivalent mutants of the shared UI pages (part b)
+
+File and current line, mutant (column and replacement), proof.
+
+- apps/ergoptia/src/\_shared/ui/markdown.js:66 col 7 ConditionalExpression `false`: the caller only passes strings, and new URL() rejects '' and 'Stryker was here!' alike, returning null
+- apps/ergoptia/src/\_shared/ui/markdown.js:66 col 7 LogicalOperator `typeof raw !== 'string' && raw === ''`: the caller only passes strings, and new URL() rejects '' and 'Stryker was here!' alike, returning null
+- apps/ergoptia/src/\_shared/ui/markdown.js:66 col 7 ConditionalExpression `false`: the caller only passes strings, and new URL() rejects '' and 'Stryker was here!' alike, returning null
+- apps/ergoptia/src/\_shared/ui/markdown.js:66 col 34 ConditionalExpression `false`: the caller only passes strings, and new URL() rejects '' and 'Stryker was here!' alike, returning null
+- apps/ergoptia/src/\_shared/ui/markdown.js:66 col 42 StringLiteral `"Stryker was here!"`: the caller only passes strings, and new URL() rejects '' and 'Stryker was here!' alike, returning null
+- apps/ergoptia/src/\_shared/ui/markdown.js:129 col 17 StringLiteral `"Stryker was here!"`: `inner` is one character or ''; past the end indexOf(delim, from + 1) is -1 and the function returns -1 anyway
+- apps/ergoptia/src/\_shared/ui/markdown.js:129 col 7 ConditionalExpression `false`: `inner` is one character or ''; past the end indexOf(delim, from + 1) is -1 and the function returns -1 anyway
+- apps/ergoptia/src/\_shared/ui/markdown.js:134 col 8 ConditionalExpression `true`: for a two-character delimiter charAt() (one character) never equals it
+- apps/ergoptia/src/\_shared/ui/markdown.js:152 col 22 EqualityOperator `i <= text.length`: the extra index reads '', which matches no branch
+- apps/ergoptia/src/\_shared/ui/markdown.js:163 col 29 Regex `/\s/`: only the first split piece is read, and split() always yields one; the fallback URL has no scheme, so it is refused like ''
+- apps/ergoptia/src/\_shared/ui/markdown.js:163 col 42 StringLiteral `"Stryker was here!"`: only the first split piece is read, and split() always yields one; the fallback URL has no scheme, so it is refused like ''
+- apps/ergoptia/src/\_shared/ui/markdown.js:175 col 22 EqualityOperator `i <= text.length`: the extra index reads '', which matches no branch
+- apps/ergoptia/src/\_shared/ui/markdown.js:213 col 10 EqualityOperator `i <= text.length`: the extra turn has ch '' and rest '': no branch matches and '' is appended
+- apps/ergoptia/src/\_shared/ui/markdown.js:224 col 15 Regex `/`+/`: rest starts with a backtick, so the first match is at 0 either way
+- apps/ergoptia/src/\_shared/ui/markdown.js:268 col 8 ConditionalExpression `true`: the autolink pattern is anchored on '<', so another character never matches it
+- apps/ergoptia/src/\_shared/ui/markdown.js:278 col 9 ConditionalExpression `true`: BARE_URL is anchored on a lower-case 'h', so the character test cannot change the result
+- apps/ergoptia/src/\_shared/ui/markdown.js:278 col 23 EqualityOperator `ch !== 'H'`: BARE_URL is anchored on a lower-case 'h', so the character test cannot change the result
+- apps/ergoptia/src/\_shared/ui/markdown.js:278 col 23 ConditionalExpression `false`: BARE_URL is anchored on a lower-case 'h', so the character test cannot change the result
+- apps/ergoptia/src/\_shared/ui/markdown.js:278 col 30 StringLiteral `""`: BARE_URL is anchored on a lower-case 'h', so the character test cannot change the result
+- apps/ergoptia/src/\_shared/ui/markdown.js:322 col 10 Regex `/ */`: the first match of / \*/ is at index 0 (possibly empty), as with the anchor
+- apps/ergoptia/src/\_shared/ui/markdown.js:330 col 19 EqualityOperator `i <= trimmed.length`: the extra turn appends charAt(length), which is ''
+- apps/ergoptia/src/\_shared/ui/markdown.js:383 col 22 ArithmeticOperator `lines.length + 1`: an unclosed fence returns length instead of length - 1; \_foldEnd then steps past the end and returns lines.length either way
+- apps/ergoptia/src/\_shared/ui/markdown.js:395 col 23 EqualityOperator `i <= lines.length`: lines[length] is undefined, which matches no fold or fence pattern
+- apps/ergoptia/src/\_shared/ui/markdown.js:419 col 8 ConditionalExpression `true`: with an empty slice \_parseInline appends nothing
+- apps/ergoptia/src/\_shared/ui/markdown.js:419 col 8 EqualityOperator `match.index >= last`: with an empty slice \_parseInline appends nothing
+- apps/ergoptia/src/\_shared/ui/markdown.js:425 col 7 ConditionalExpression `true`: with an empty slice \_parseInline appends nothing
+- apps/ergoptia/src/\_shared/ui/markdown.js:425 col 7 EqualityOperator `last <= text.length`: with an empty slice \_parseInline appends nothing
+- apps/ergoptia/src/\_shared/ui/markdown.js:438 col 10 EqualityOperator `first <= inner.length`: inner[length] is undefined, and /^\s\*$/ does not match 'undefined'
+- apps/ergoptia/src/\_shared/ui/markdown.js:438 col 10 ConditionalExpression `true`: inner[length] is undefined, and /^\s\*$/ does not match 'undefined'
+- apps/ergoptia/src/\_shared/ui/markdown.js:439 col 17 ConditionalExpression `true`: SUMMARY does not match the undefined line past the end, so summary stays null
+- apps/ergoptia/src/\_shared/ui/markdown.js:439 col 17 EqualityOperator `first <= inner.length`: SUMMARY does not match the undefined line past the end, so summary stays null
+- apps/ergoptia/src/\_shared/ui/markdown.js:520 col 12 ConditionalExpression `true`: BLOCKQUOTE does not match 'undefined'
+- apps/ergoptia/src/\_shared/ui/markdown.js:520 col 12 EqualityOperator `i <= lines.length`: BLOCKQUOTE does not match 'undefined'
+- apps/ergoptia/src/\_shared/ui/markdown.js:537 col 5 ConditionalExpression `true`: past the end TABLE_SEPARATOR is tested on 'undefined' and fails, so the next operand is never reached
+- apps/ergoptia/src/\_shared/ui/markdown.js:537 col 5 EqualityOperator `i + 1 <= lines.length`: past the end TABLE_SEPARATOR is tested on 'undefined' and fails, so the next operand is never reached
+- apps/ergoptia/src/\_shared/ui/markdown.js:537 col 5 ArithmeticOperator `i - 1`: past the end TABLE_SEPARATOR is tested on 'undefined' and fails, so the next operand is never reached
+- apps/ergoptia/src/\_shared/ui/markdown.js:539 col 5 ConditionalExpression `true`: a line TABLE_SEPARATOR accepted always holds '-', and indexOf('') is 0
+- apps/ergoptia/src/\_shared/ui/markdown.js:539 col 26 StringLiteral `""`: a line TABLE_SEPARATOR accepted always holds '-', and indexOf('') is 0
+- apps/ergoptia/src/\_shared/ui/markdown.js:618 col 16 ConditionalExpression `true`: past the end the next line neither matches LIST_ITEM nor is indented past baseIndent, so the loop breaks either way
+- apps/ergoptia/src/\_shared/ui/markdown.js:618 col 16 EqualityOperator `i + 1 <= lines.length`: past the end the next line neither matches LIST_ITEM nor is indented past baseIndent, so the loop breaks either way
+- apps/ergoptia/src/\_shared/ui/markdown.js:618 col 16 ArithmeticOperator `i - 1`: past the end the next line neither matches LIST_ITEM nor is indented past baseIndent, so the loop breaks either way
+- apps/ergoptia/src/\_shared/ui/markdown.js:618 col 54 StringLiteral `"Stryker was here!"`: past the end the next line neither matches LIST_ITEM nor is indented past baseIndent, so the loop breaks either way
+- apps/ergoptia/src/\_shared/ui/markdown.js:747 col 9 Regex `/h[1-6]$/i`: the renderer only builds fixed tag names, none of which starts or ends like a heading tag without being one
+- apps/ergoptia/src/\_shared/ui/markdown.js:747 col 9 Regex `/^h[1-6]/i`: the renderer only builds fixed tag names, none of which starts or ends like a heading tag without being one
+- apps/ergoptia/src/\_shared/ui/redact.js:47 col 10 Regex `/[A-Za-z0-9]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:47 col 10 Regex `/^[A-Za-z0-9]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:48 col 9 Regex `/[A-Za-z0-9_]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:48 col 9 Regex `/^[A-Za-z0-9_]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:49 col 14 Regex `/[A-Za-z0-9_-]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:49 col 14 Regex `/^[A-Za-z0-9_-]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:50 col 8 Regex `/[A-Za-z0-9_.-]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:50 col 8 Regex `/^[A-Za-z0-9_.-]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:55 col 18 Regex `/[A-Za-z0-9_]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:55 col 18 Regex `/^[A-Za-z0-9_]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:63 col 18 Regex `/[A-Za-z0-9_.\-\u0080-‥‧-￿]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:58 col 18 Regex `/[A-Za-z0-9_.-]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:58 col 18 Regex `/^[A-Za-z0-9_.-]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:63 col 18 Regex `/^[A-Za-z0-9_.\-\u0080-‥‧-￿]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:66 col 22 Regex `/^[\\/"'\r\n]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:66 col 22 Regex `/[\\/"'\r\n]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:70 col 20 Regex `EMAIL_LOCAL without its end anchor`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:70 col 20 Regex `EMAIL_LOCAL without its start anchor`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:71 col 21 Regex `/^[A-Za-z0-9.-]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:71 col 21 Regex `/[A-Za-z0-9.-]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:72 col 15 Regex `/[A-Za-z]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:72 col 15 Regex `/^[A-Za-z]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:80 col 20 Regex `/^[A-Za-z0-9._~+/=-]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/_shared/ui/redact.js:80 col 20 Regex `/[A-Za-z0-9._~+/=-]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:83 col 14 Regex `/[ \t]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:83 col 14 Regex `/^[ \t]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:86 col 14 Regex `/["']$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:86 col 14 Regex `/^["']/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:93 col 19 Regex `/^[ \t\n\v\f\r"',;)}&]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:93 col 19 Regex `/[ \t\n\v\f\r"',;)}&]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:103 col 7 LogicalOperator `index < 0 && index >= text.length`: out of range charAt() is '', which no one-character class matches
+- apps/ergoptia/src/\_shared/ui/redact.js:103 col 7 ConditionalExpression `false`: out of range charAt() is '', which no one-character class matches
+- apps/ergoptia/src/\_shared/ui/redact.js:103 col 7 ConditionalExpression `false`: out of range charAt() is '', which no one-character class matches
+- apps/ergoptia/src/\_shared/ui/redact.js:103 col 20 ConditionalExpression `false`: out of range charAt() is '', which no one-character class matches
+- apps/ergoptia/src/\_shared/ui/redact.js:103 col 20 EqualityOperator `index > text.length`: out of range charAt() is '', which no one-character class matches
+- apps/ergoptia/src/\_shared/ui/redact.js:230 col 42 BooleanLiteral `true`: the needle has no letters, so ASCII folding changes neither it nor any index
+- apps/ergoptia/src/\_shared/ui/redact.js:248 col 40 BooleanLiteral `true`: the needle has no letters, so ASCII folding changes neither it nor any index
+- apps/ergoptia/src/\_shared/ui/redact.js:253 col 11 ConditionalExpression `true`: at stop == last the character is '@', which [.-] rejects, so the loop stops there anyway
+- apps/ergoptia/src/\_shared/ui/redact.js:253 col 11 EqualityOperator `stop >= last`: at stop == last the character is '@', which [.-] rejects, so the loop stops there anyway
+- apps/ergoptia/src/\_shared/ui/redact.js:253 col 26 Regex `/[.-]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:253 col 26 Regex `/^[.-]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:266 col 8 Regex `/^:[0-9]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:266 col 8 Regex `/:[0-9]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:290 col 8 ConditionalExpression `false`: when ends() holds the next character is not a space, the loop breaks and the final ends() returns stop
+- apps/ergoptia/src/\_shared/ui/redact.js:329 col 17 ConditionalExpression `true`: charAt(-1) is '', and any value that is not a quote is reset to ''
+- apps/ergoptia/src/\_shared/ui/redact.js:329 col 17 EqualityOperator `first >= 0`: charAt(-1) is '', and any value that is not a quote is reset to ''
+- apps/ergoptia/src/\_shared/ui/redact.js:329 col 56 StringLiteral `"Stryker was here!"`: charAt(-1) is '', and any value that is not a quote is reset to ''
+- apps/ergoptia/src/\_shared/ui/redact.js:333 col 30 Regex `/^[\\/]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:333 col 30 Regex `/[\\/]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:339 col 8 EqualityOperator `stop + 1 <= source.length`: the extra steps only move past the end, where substring() clamps and the scan position ends the text either way
+- apps/ergoptia/src/\_shared/ui/redact.js:339 col 8 ArithmeticOperator `stop - 1`: the extra steps only move past the end, where substring() clamps and the scan position ends the text either way
+- apps/ergoptia/src/\_shared/ui/redact.js:340 col 34 Regex `/[\\/\r\n]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:340 col 34 Regex `/^[\\/\r\n]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:435 col 28 Regex `/[=:]$/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:435 col 28 Regex `/^[=:]/`: every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/redact.js:443 col 12 EqualityOperator `stop <= source.length`: the extra steps only move past the end, where substring() clamps and the scan position ends the text either way
+- apps/ergoptia/src/_shared/ui/issue_link.js:45 col 19 Regex `/^[A-Za-z0-9\-._~]/`: every subject is one code unit or one code point without ASCII, so one anchor suffices
+- apps/ergoptia/src/_shared/ui/issue_link.js:45 col 19 Regex `/[A-Za-z0-9\-._~]$/`: every subject is one code unit or one code point without ASCII, so one anchor suffices
+- apps/ergoptia/src/\_shared/ui/issue_link.js:148 col 19 EqualityOperator `i <= parts.length - 1`: the whole value never fits (the marker or an exceeded budget leaves less room than its own cost), so the loop breaks at or before the last part
+- apps/ergoptia/src/\_shared/ui/issue_link.js:148 col 23 ArithmeticOperator `parts.length + 1`: the whole value never fits (the marker or an exceeded budget leaves less room than its own cost), so the loop breaks at or before the last part
+- apps/ergoptia/src/\_shared/ui/issue_link.js:282 col 21 ArrayDeclaration `[]`: prefixBytes[0] is only read when count is 0, which is skipped
+- apps/ergoptia/src/\_shared/ui/issue_link.js:287 col 19 EqualityOperator `k <= lines.length`: k == length costs more than the whole text, which already exceeds maxBytes; its opening-fence case repeats the k - 1 candidate
+- apps/ergoptia/src/\_shared/ui/issue_link.js:285 col 18 BooleanLiteral `true`: bestOpen is read only after best is set, which assigns it
+- apps/ergoptia/src/\_shared/ui/issue_link.js:293 col 32 ArithmeticOperator `k + 1`: count k + 1 reads a prefix not yet computed (NaN never fits); the k - 1 candidate it replaces was already tried at the previous turn
+- apps/ergoptia/src/\_shared/ui/issue_link.js:295 col 8 ConditionalExpression `false`: count 0 can only set best to 0, which throws like -1 and is overwritten by any later fit
+- apps/ergoptia/src/\_shared/ui/layout_editor_window/script.js:148 col 6 ConditionalExpression `true`: Object.assign(payload, undefined) does nothing
+- apps/ergoptia/src/\_shared/ui/layout_editor_window/script.js:165 col 22 BooleanLiteral `true`: setupStub also needs \_hostExports, which only initData sets, together with \_hostSetupStub
+- apps/ergoptia/src/\_shared/ui/layout_editor_window/script.js:351 col 74 ArrayDeclaration `["Stryker was here"]`: a string element has no code or detail, so the same two fallbacks apply
+- apps/ergoptia/src/\_shared/ui/layout_editor_window/script.js:364 col 19 EqualityOperator `at <= bytes.length`: the extra turn converts an empty subarray to ''
+- apps/ergoptia/src/\_shared/ui/layout_editor_window/script.js:452 col 19 EqualityOperator `i <= binary.length`: a write past the end of a Uint8Array is ignored
+- apps/ergoptia/src/\_shared/ui/layout_editor_window/script.js:642 col 74 StringLiteral `"Stryker was here!"`: neither '' nor the mutant string is a key of KEYSTATS_REFUSALS or equals 'keystats_absent'
+- apps/ergoptia/src/\_shared/ui/layout_editor_window/script.js:790 col 21 EqualityOperator `i <= binary.length`: a write past the end of a Uint8Array is ignored
+- apps/ergoptia/src/\_shared/ui/layout_editor_window/script.js:1076 col 28 ArithmeticOperator `at + 1`: STUDIO_TABS has two entries, so (at - 1 + 2) % 2 == (at + 1 + 2) % 2
+- apps/ergoptia/src/\_shared/ui/prompt_editor/script.js:87 col 7 ConditionalExpression `false`: the last branch reads the same textContent for a text node
+- apps/ergoptia/src/\_shared/ui/prompt_editor/script.js:91 col 14 ConditionalExpression `true`: only elements have tagName 'BR'; text nodes are handled above and comments have no tagName
+- apps/ergoptia/src/\_shared/ui/prompt_editor/script.js:134 col 22 BooleanLiteral `false`: setStartAfter() on a fresh range (or past its end) already moves the end to the start, so collapse() is a no-op
+- apps/ergoptia/src/\_shared/ui/prompt_editor/script.js:167 col 22 BooleanLiteral `false`: setStartAfter() on a fresh range (or past its end) already moves the end to the start, so collapse() is a no-op
+- apps/ergoptia/src/\_shared/ui/prompt_editor/script.js:178 col 25 BooleanLiteral `false`: setStartAfter() on a fresh range (or past its end) already moves the end to the start, so collapse() is a no-op
+- apps/ergoptia/src/\_shared/ui/prompt_editor/script.js:220 col 20 BooleanLiteral `false`: setStartAfter() on a fresh range (or past its end) already moves the end to the start, so collapse() is a no-op
+- apps/ergoptia/src/\_shared/ui/prompt_editor/script.js:336 col 14 BooleanLiteral `false`: setStartAfter() on a fresh range (or past its end) already moves the end to the start, so collapse() is a no-op
+- apps/ergoptia/src/\_shared/ui/prompt_editor/script.js:464 col 33 ConditionalExpression `true`: at offset 0 childNodes[-1] is undefined, and the other branch needs a text node while node is the editor element
+- apps/ergoptia/src/\_shared/ui/prompt_editor/script.js:464 col 33 EqualityOperator `offset >= 0`: at offset 0 childNodes[-1] is undefined, and the other branch needs a text node while node is the editor element
+- apps/ergoptia/src/\_shared/ui/prompt_editor/script.js:532 col 21 BooleanLiteral `false`: setStartAfter() on a fresh range (or past its end) already moves the end to the start, so collapse() is a no-op
+- apps/ergoptia/src/\_shared/ui/download_window/network_failure.js:22 col 39 ConditionalExpression `true`: callers only test the result for falsiness, and '' is as falsy as null
+- apps/ergoptia/src/\_shared/ui/download_window/network_failure.js:22 col 39 EqualityOperator `value.length >= 0`: callers only test the result for falsiness, and '' is as falsy as null
+- apps/ergoptia/src/\_shared/ui/download_window/script.js:123 col 62 StringLiteral `""`: kindTitle is never empty for a kind that passed the KIND_MODES guard, so this operand is unreachable
+- apps/ergoptia/src/\_shared/ui/download_window/script.js:159 col 6 LogicalOperator `pct === null && pct === undefined`: without the early return Number(null) || 0 and Number(undefined) || 0 also give 0
+- apps/ergoptia/src/\_shared/ui/download_window/script.js:159 col 6 ConditionalExpression `false`: without the early return Number(null) || 0 and Number(undefined) || 0 also give 0
+- apps/ergoptia/src/\_shared/ui/download_window/script.js:159 col 6 ConditionalExpression `false`: without the early return Number(null) || 0 and Number(undefined) || 0 also give 0
+- apps/ergoptia/src/\_shared/ui/download_window/script.js:159 col 22 ConditionalExpression `false`: without the early return Number(null) || 0 and Number(undefined) || 0 also give 0
+- apps/ergoptia/src/\_shared/ui/download_window/script.js:159 col 41 BlockStatement `{}`: without the early return Number(null) || 0 and Number(undefined) || 0 also give 0
+- apps/ergoptia/src/\_shared/ui/download_window/script.js:367 col 9 ConditionalExpression `false`: update() turns null into 0 through parseInt(percentage) || 0
