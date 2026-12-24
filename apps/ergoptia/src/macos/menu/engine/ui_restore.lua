@@ -408,11 +408,16 @@ arm_poll_timer = function()
 end
 
 --- Arms a one-shot dispatch for a reload queued by a re-entrant callback.
+--- A held one-shot admits no replacement, so its reload runs at once: left
+--- pending it would have no timer, and later requests would only join it.
 --- @return boolean committed True only when the dispatch timer was armed.
 arm_dispatch_timer = function()
 	if _dispatch_timer and _dispatch_timer_committed == true then return true end
 	if _dispatch_timer and not cancel_dispatch_timer() then
-		Logger.error(LOG, "Re-entrant reload dispatch blocked by timer cleanup debt.")
+		Logger.error(LOG, "Re-entrant reload dispatch blocked by timer cleanup debt; firing immediately.")
+		local fn = _pending_reload_fn
+		_pending_reload_fn = nil
+		if fn then invoke_reload(fn, "dispatch cleanup-debt fallback") end
 		return false
 	end
 
