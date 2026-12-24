@@ -76,6 +76,14 @@ assert.deepEqual(
 );
 assert.deepEqual(cloneCounts({ 'a.lua': RUN, 'b.lua': line('s', CLONE_TOKENS) }), {});
 assert.deepEqual(
+	cloneCounts({
+		'a.lua': `${line('r', CLONE_TOKENS - 2)} ab c`,
+		'b.lua': `${line('r', CLONE_TOKENS - 2)} a bc`
+	}),
+	{},
+	'the same letters cut into other tokens are no clone'
+);
+assert.deepEqual(
 	cloneCounts({ 'a.lua': `x y ${RUN}`, 'b.lua': `z\n${RUN}` }),
 	{},
 	'only a run that starts a line is compared'
@@ -174,7 +182,8 @@ const lua = {
 	[`${LINUX}/deep/core/text.lua`]: imports('lua'),
 	[`${LINUX}/core/text.lua`]: imports('lua'),
 	[`${LINUX}/core/menu/init.lua`]: imports('lua'),
-	[`${MACOS}/main.lua`]: imports('lua', 'core.text', 'core.menu'),
+	[`${LINUX}/core/only.lua`]: imports('lua'),
+	[`${MACOS}/main.lua`]: imports('lua', 'core.text', 'core.menu', 'core.only'),
 	[`${MACOS}/core/text.lua`]: imports('lua'),
 	'z.js': imports('js', './core/text.lua')
 };
@@ -186,16 +195,16 @@ assert.deepEqual(luaGraph[`${LINUX}/main.lua`], [
 ]);
 assert.deepEqual(
 	luaGraph[`${MACOS}/main.lua`],
-	[`${MACOS}/core/text.lua`, `${LINUX}/core/menu/init.lua`],
+	[`${MACOS}/core/text.lua`, `${LINUX}/core/menu/init.lua`, `${LINUX}/core/only.lua`],
 	'the tree of the requiring file comes first, another one when it holds none'
 );
 assert.deepEqual(
 	graphOf({
 		'packages/a/one/src/x.lua': imports('lua', 'dep'),
-		'packages/a/one/src/long/dep.lua': imports('lua'),
+		'packages/a/one/other/long/dep.lua': imports('lua'),
 		'packages/a/two/dep.lua': imports('lua')
 	})['packages/a/one/src/x.lua'],
-	['packages/a/one/src/long/dep.lua'],
+	['packages/a/one/other/long/dep.lua'],
 	'a package is its own tree'
 );
 assert.deepEqual(
@@ -253,7 +262,8 @@ const words = new Map([
 ]);
 const exporting = (...names) => ({ exports: names });
 const dead = (facts) => Object.fromEntries(deadExports(new Map(Object.entries(facts)), words));
-assert.deepEqual(dead({ 'a.js': exporting('used') }), {});
+for (const file of words.keys())
+	assert.deepEqual(dead({ [file]: exporting('used') }), {}, `${file}: others spell it`);
 assert.deepEqual(dead({ 'a.js': exporting('used', 'alone', 'alone', 'unspelled') }), { 'a.js': 2 });
 assert.deepEqual(dead({ 'b.js': exporting('alone') }), {}, 'spelled by one other file is alive');
 assert.deepEqual(
