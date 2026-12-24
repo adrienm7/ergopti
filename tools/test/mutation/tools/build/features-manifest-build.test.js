@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
+import products from '../../../../lib/products.cjs';
 import { DIRECT_RUN, loadBuilder } from './lib/features-manifest.js';
 import { FAKE_BUILD } from './lib/load-script.js';
 
@@ -210,7 +211,8 @@ const TEMPLATES = {
 const tables = (text) => text.replace(/^#.*\n/gm, '');
 
 /** A file of the fake repository, below one of the application's trees. */
-const tree = (id, file) => `/repo/${repoPaths.rel(`ergoptia.${id}`)}/${file}`;
+const tree = (id, file) =>
+	`/repo/${repoPaths.rel(`${products.name('app', 'slug')}.${id}`)}/${file}`;
 
 test('a direct run writes the eight files in order, each folder made first', () => {
 	const { events, lines } = loadBuilder({ manifest: TOML, argv: DIRECT_RUN });
@@ -382,7 +384,9 @@ test('the direct templates equal the projections, driver by driver', () => {
 	assert.deepEqual(Object.keys(direct), ['ahk', 'hs', 'linux']);
 	for (const [platform, text] of Object.entries(direct)) {
 		assert.equal(tables(text), TEMPLATES[platform]);
-		assert.ok(text.includes(`config/ergopti_plus/${platform}/`));
+		assert.ok(
+			text.includes(`config/${products.manifest.products.app.former[0].folder}/${platform}/`)
+		);
 	}
 	const { shared, drivers } = builder.configTemplates(builder.loadFeatureModel().features);
 	assert.deepEqual(drivers, direct);

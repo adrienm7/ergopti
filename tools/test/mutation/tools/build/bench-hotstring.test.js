@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Benchmark Mutation Suite
  * DESCRIPTION:
- * Runs tools/build/bench-hotstring.cjs with a scripted clock, random source and
+ * Runs bench-hotstring.cjs ({tools.build}) with a scripted clock, random source and
  * in-memory baseline: the fixture registry, the scan, the statistics, both
  * gates and the baseline rules.
  * ==============================================================================
@@ -18,7 +18,7 @@ import test from 'node:test';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { load, memoryFs } from './lib/load-module.js';
 
-const BASELINE = path.join(repoPaths.REPO_ROOT, 'tools/build/bench-baseline.json');
+const BASELINE = repoPaths.abs('tools.build', 'bench-baseline.json');
 
 /**
  * A clock under which iteration i lasts duration(i) nanoseconds.

@@ -18,6 +18,7 @@ import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
 
 const require = createRequire(import.meta.url);
+const repoPaths = require('#paths');
 const { BUILD, ROOT, load, tmp } = harness;
 const elf = require(path.join(BUILD, 'check-elf-glibc-ceiling.cjs'));
 
@@ -282,7 +283,7 @@ test('the command without a root prints the usage', () => {
 	const got = cli([]);
 	assert.equal(got.proc.exitCode, 2);
 	assert.deepEqual(got.err, [
-		'Usage: node tools/build/check-elf-glibc-ceiling.cjs <file or directory>...'
+		`Usage: node ${repoPaths.rel('tools.build', 'check-elf-glibc-ceiling.cjs')} <file or directory>...`
 	]);
 	assert.deepEqual(got.calls, []);
 });

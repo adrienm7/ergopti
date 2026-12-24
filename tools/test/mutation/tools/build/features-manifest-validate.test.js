@@ -14,6 +14,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { loadBuilder } from './lib/features-manifest.js';
+import products from '../../../../lib/products.cjs';
+
+// The layout variant the builder names beside the plain one: the app's former folder.
+const PLUS_VARIANT = products.manifest.products.app.former[0].folder;
 
 const { validate } = loadBuilder({ violations: () => [] });
 
@@ -307,9 +311,9 @@ test('a superseded reason is for a Windows boolean or the exact layout variant',
 		id: 'ergopti_variant',
 		path: 'layout.ergopti_variant',
 		type: 'enum',
-		enum_values: ['none', 'ergopti', 'ergopti_plus'],
+		enum_values: ['none', 'ergopti', PLUS_VARIANT],
 		default: 'none',
-		recommended: 'ergopti_plus',
+		recommended: PLUS_VARIANT,
 		superseded_reason_key: 'reason.x'
 	};
 	const refusal = (path) =>
@@ -326,7 +330,7 @@ test('a superseded reason is for a Windows boolean or the exact layout variant',
 	for (const change of [
 		{ type: 'string' },
 		{ enum_values: ['none', 'ergopti'] },
-		{ enum_values: 'none,ergopti,ergopti_plus' },
+		{ enum_values: `none,ergopti,${PLUS_VARIANT}` },
 		{ default: 'ergopti' },
 		{ recommended: 'ergopti' }
 	])
@@ -334,7 +338,7 @@ test('a superseded reason is for a Windows boolean or the exact layout variant',
 	refuses({ ...variant, type: 'string', enum_values: undefined }, refusal(variant.path));
 	// A variant whose list only looks like one: join would answer the right text.
 	refuses(
-		{ ...variant, enum_values: { length: 3, join: () => 'none,ergopti,ergopti_plus' } },
+		{ ...variant, enum_values: { length: 3, join: () => `none,ergopti,${PLUS_VARIANT}` } },
 		refusal(variant.path)
 	);
 });

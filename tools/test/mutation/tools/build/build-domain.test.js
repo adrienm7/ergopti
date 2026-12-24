@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Domain Build Pipeline Mutation Suite
  * DESCRIPTION:
- * Runs tools/build/build-domain.cjs with a fake child_process and filesystem:
+ * Runs {tools.build}/build-domain.cjs with a fake child_process and filesystem:
  * every step's command, the drift and existence checks, and the exact report
  * and exit code. No script is ever spawned.
  * ==============================================================================
@@ -15,6 +15,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
+import products from '../../../../lib/products.cjs';
 import { load } from './lib/load-module.js';
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -46,22 +47,25 @@ const STEPS = [
 	['linux', 'build:linux — assemble driver bundle + integrity check']
 ];
 
-const SRC = 'apps/ergoptia/src';
+const SHARED = repoPaths.rel('ergoptia.shared');
+const WINDOWS = repoPaths.rel('ergoptia.windows');
+const MACOS = repoPaths.rel('ergoptia.macos');
+const LINUX = repoPaths.rel('ergoptia.linux');
 const GENERATED = [
-	`${SRC}/_shared/_generated/config_template.toml`,
-	`${SRC}/windows/_generated/features_manifest.ahk`,
-	`${SRC}/windows/_generated/config_template.toml`,
-	`${SRC}/macos/_generated/features_manifest.lua`,
-	`${SRC}/macos/_generated/config_template.toml`,
-	`${SRC}/linux/_generated/config_template.toml`,
-	`${SRC}/windows/_generated/terminators.ahk`,
-	`${SRC}/_shared/layouts/engine/layers/terminators_catalogue.lua`,
-	`${SRC}/windows/_generated/prompt_builder.ahk`,
+	`${SHARED}/_generated/config_template.toml`,
+	`${WINDOWS}/_generated/features_manifest.ahk`,
+	`${WINDOWS}/_generated/config_template.toml`,
+	`${MACOS}/_generated/features_manifest.lua`,
+	`${MACOS}/_generated/config_template.toml`,
+	`${LINUX}/_generated/config_template.toml`,
+	`${WINDOWS}/_generated/terminators.ahk`,
+	`${SHARED}/layouts/engine/layers/terminators_catalogue.lua`,
+	`${WINDOWS}/_generated/prompt_builder.ahk`,
 	repoPaths.rel('ergoptia.docs', 'design/feature-requirements.md'),
-	`${SRC}/windows/_generated/llm_profiles_data.ahk`,
+	`${WINDOWS}/_generated/llm_profiles_data.ahk`,
 	repoPaths.rel('lab.ui', 'metrics_typing/_generated/keycode_data.js'),
-	`${SRC}/_shared/menu/data/menu_manifest.json`,
-	`${SRC}/_shared/menu/data/startup_tray_projection.ahk`
+	`${SHARED}/menu/data/menu_manifest.json`,
+	`${SHARED}/menu/data/startup_tray_projection.ahk`
 ];
 
 /**
@@ -100,7 +104,7 @@ function run({ step = {}, drift = [], missing = [], gitThrows = false } = {}) {
 	return { out: tool.out, exit: tool.exit, calls, checked };
 }
 
-const HEAD = ['\nErgopti+ Domain Build Pipeline', '='.repeat(50)];
+const HEAD = [`\n${products.name('layout', 'display_plus')} Domain Build Pipeline`, '='.repeat(50)];
 const passed = (count) => STEPS.slice(0, count).map(([, name]) => `  ✓  ${name}`);
 const total = (pass, fail) => [
 	'',
@@ -133,7 +137,7 @@ test('each step spawns its npm script, the last one the Linux build', () => {
 	);
 	assert.deepEqual(calls[13], [
 		'/fake/bash',
-		['tools/build/build-linux-driver.sh', '--skip-smoke'],
+		[repoPaths.rel('tools.build', 'build-linux-driver.sh'), '--skip-smoke'],
 		{ cwd: ROOT, encoding: 'utf8', timeout: 60000 }
 	]);
 });

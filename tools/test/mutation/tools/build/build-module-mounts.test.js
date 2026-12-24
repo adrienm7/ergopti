@@ -13,25 +13,17 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
 const { fakeConsole, load } = require('./lib/load-source.cjs');
+const { tmpTree } = require('./lib/tmp-tree.cjs');
 
 const NAME = 'build-module-mounts.cjs';
 
 /** A temporary tree of files, removed when the test ends. */
-function tree(t, files) {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mounts-'));
-	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-	for (const [name, content] of Object.entries(files)) {
-		fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
-		fs.writeFileSync(path.join(root, name), content);
-	}
-	return root;
-}
+const tree = (t, files) => tmpTree(t, 'mounts-', files);
 
 const read = (root, name) => fs.readFileSync(path.join(root, name), 'utf8');
 const exists = (root, name) => fs.existsSync(path.join(root, name));
@@ -105,36 +97,36 @@ test('a malformed mount is refused', () => {
 
 test('outside Git every file is listed but dot entries, links and node_modules', (t) => {
 	const root = tree(t, {
-		'src/b.txt': '1',
-		'src/a/deep/c.txt': '2',
-		'src/.hidden': '3',
-		'src/.cache/x': '4',
-		'src/node_modules/x.js': '5',
-		'src/a/node_modules': '6'
+		'input/b.txt': '1',
+		'input/a/deep/c.txt': '2',
+		'input/.hidden': '3',
+		'input/.cache/x': '4',
+		'input/node_modules/x.js': '5',
+		'input/a/node_modules': '6'
 	});
-	fs.symlinkSync('b.txt', path.join(root, 'src/link'));
+	fs.symlinkSync('b.txt', path.join(root, 'input/link'));
 	const { api, calls } = mounts({ root });
-	assert.deepEqual(api.mountFiles([mount('m', ['src'])], root), [
-		{ source: 'src/a/deep/c.txt', mount: 'm/a/deep/c.txt' },
-		{ source: 'src/a/node_modules', mount: 'm/a/node_modules' },
-		{ source: 'src/b.txt', mount: 'm/b.txt' }
+	assert.deepEqual(api.mountFiles([mount('m', ['input'])], root), [
+		{ source: 'input/a/deep/c.txt', mount: 'm/a/deep/c.txt' },
+		{ source: 'input/a/node_modules', mount: 'm/a/node_modules' },
+		{ source: 'input/b.txt', mount: 'm/b.txt' }
 	]);
 	assert.deepEqual(calls, [
 		[
 			'git',
-			['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src'],
+			['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'input'],
 			{ cwd: root, encoding: 'utf8' }
 		]
 	]);
 });
 
 test('inside Git the listing is what Git names and the disk still holds', (t) => {
-	const root = tree(t, { 'src/b': '1', 'src/a': '2', 'src/ignored': '3' });
-	const git = () => ({ status: 0, stdout: 'src/b\0src/a\0src/deleted\0' });
+	const root = tree(t, { 'input/b': '1', 'input/a': '2', 'input/ignored': '3' });
+	const git = () => ({ status: 0, stdout: 'input/b\0input/a\0input/deleted\0' });
 	const { api } = mounts({ root, git });
-	assert.deepEqual(api.mountFiles([mount('m', ['src'])], root), [
-		{ source: 'src/a', mount: 'm/a' },
-		{ source: 'src/b', mount: 'm/b' }
+	assert.deepEqual(api.mountFiles([mount('m', ['input'])], root), [
+		{ source: 'input/a', mount: 'm/a' },
+		{ source: 'input/b', mount: 'm/b' }
 	]);
 });
 
@@ -184,10 +176,10 @@ test('a pass takes the mounts of its own kind only', () => {
 
 test('writing copies bytes and mode, keeps equal files and removes strays', (t) => {
 	const root = tree(t, {
-		'src/new.sh': 'run',
-		'src/sub/same': 'same',
-		'src/changed': 'new',
-		'src/mode': 'm',
+		'input/new.sh': 'run',
+		'input/sub/same': 'same',
+		'input/changed': 'new',
+		'input/mode': 'm',
 		'm/sub/same': 'same',
 		'm/changed': 'old',
 		'm/mode': 'm',
@@ -195,12 +187,12 @@ test('writing copies bytes and mode, keeps equal files and removes strays', (t) 
 		'm/inner/kept': 'k',
 		'gen/kept': 'k'
 	});
-	fs.chmodSync(path.join(root, 'src/new.sh'), 0o755);
-	fs.chmodSync(path.join(root, 'src/mode'), 0o700);
+	fs.chmodSync(path.join(root, 'input/new.sh'), 0o755);
+	fs.chmodSync(path.join(root, 'input/mode'), 0o700);
 	fs.chmodSync(path.join(root, 'm/mode'), 0o644);
 	const old = new Date(1000000000000);
 	fs.utimesSync(path.join(root, 'm/sub/same'), old, old);
-	const all = [mount('m', ['src']), mount('m/inner', ['gen'], true)];
+	const all = [mount('m', ['input']), mount('m/inner', ['gen'], true)];
 	const { api } = mounts({ root });
 	const result = api.writeMounts(root, all, 'sources');
 	assert.deepEqual(result, {
@@ -222,12 +214,12 @@ test('strays are removed in path order, however they are listed', (t) => {
 		noGit,
 		(_, args) => ({
 			status: 0,
-			stdout: args.at(-1) === 'm' ? 'm/b\0m/a/x\0m/a.txt\0' : 'src/keep\0'
+			stdout: args.at(-1) === 'm' ? 'm/b\0m/a/x\0m/a.txt\0' : 'input/keep\0'
 		})
 	]) {
-		const root = tree(t, { 'src/keep': '', 'm/b': '', 'm/a/x': '', 'm/a.txt': '' });
+		const root = tree(t, { 'input/keep': '', 'm/b': '', 'm/a/x': '', 'm/a.txt': '' });
 		const { api } = mounts({ root, git });
-		assert.deepEqual(api.writeMounts(root, [mount('m', ['src'])]).removed, [
+		assert.deepEqual(api.writeMounts(root, [mount('m', ['input'])]).removed, [
 			'm/a.txt',
 			'm/a/x',
 			'm/b'
@@ -248,11 +240,11 @@ test('a file mount owns its file only and an absent mount folder is left alone',
 
 /** A repository with one mount of each kind, one stray in each. */
 function repository(t) {
-	const root = tree(t, { 'src/a': 'a', 'gen/b': 'b', 'm/old': '', 'g/old': '' });
+	const root = tree(t, { 'input/a': 'a', 'gen/b': 'b', 'm/old': '', 'g/old': '' });
 	const manifest = {
 		ids: {},
 		mounts: [
-			{ to: 'm', from: ['src'] },
+			{ to: 'm', from: ['input'] },
 			{ to: 'g', from: ['gen'], generated: true }
 		]
 	};

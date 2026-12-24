@@ -19,13 +19,17 @@ import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
 
 const require = createRequire(import.meta.url);
+const repoPaths = require('#paths');
+const products = require('#products');
 const { BUILD, ROOT, load } = harness;
 const check = require(path.join(BUILD, 'check-appimage-update.cjs'));
-const { md4 } = require(path.join(ROOT, 'tools/lib/md4.cjs'));
+const { md4 } = require(repoPaths.abs('tools.lib', 'md4.cjs'));
 
-const ASSET = 'Ergoptia-x86_64.AppImage';
-const INFO = 'gh-releases-zsync|adrienm7|ergopti|latest|Ergoptia-*x86_64.AppImage.zsync';
-const OLD_INFO = 'gh-releases-zsync|adrienm7|ergopti|latest|ErgoptiPlus-*x86_64.AppImage.zsync';
+const APP = products.name('app', 'asset_stem');
+const FORMER_APP = products.manifest.products.app.former[0].asset_stem;
+const ASSET = `${APP}-x86_64.AppImage`;
+const INFO = `gh-releases-zsync|adrienm7|ergopti|latest|${APP}-*x86_64.AppImage.zsync`;
+const OLD_INFO = `gh-releases-zsync|adrienm7|ergopti|latest|${FORMER_APP}-*x86_64.AppImage.zsync`;
 const NAMES = Buffer.from('\0.upd_info\0.shstrtab\0', 'latin1');
 
 /**
@@ -334,7 +338,7 @@ test('names and length must match the released asset', () => {
 });
 
 test('an alias is verified against its own name and finder', () => {
-	const asset = 'ErgoptiPlus-x86_64.AppImage';
+	const asset = `${FORMER_APP}-x86_64.AppImage`;
 	const alias = zsync(IMAGE, { Filename: asset, URL: asset });
 	assert.deepEqual(
 		check.verify(IMAGE, alias, { asset, updateInformation: check.FORMER_UPDATE_INFORMATION }),

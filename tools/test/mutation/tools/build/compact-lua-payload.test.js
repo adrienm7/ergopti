@@ -12,26 +12,18 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
 const { ExitError, fakeConsole, fakeProcess, load } = require('./lib/load-source.cjs');
+const { tmpTree } = require('./lib/tmp-tree.cjs');
 
 const NAME = 'compact-lua-payload.cjs';
 const { compactLua, compactTree } = load(NAME).exports;
 
 /** A temporary tree of files, removed when the test ends. */
-function tree(t, files) {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'compact-lua-'));
-	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-	for (const [name, content] of Object.entries(files)) {
-		fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
-		fs.writeFileSync(path.join(root, name), content);
-	}
-	return root;
-}
+const tree = (t, files) => tmpTree(t, 'compact-lua-', files);
 
 /** Checks every [source, expected] pair. */
 function compacts(pairs) {

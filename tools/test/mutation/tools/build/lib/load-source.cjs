@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Build Script Test Loader
  * DESCRIPTION:
- * Evaluates one tools/build script with injected modules, process and console,
+ * Evaluates one {tools.build} script with injected modules, process and console,
  * so a test drives its readers, writers and command-line entry on fake files
  * without touching the repository. The source is found relative to this file,
  * so a copied tree loads its own copy.
@@ -62,7 +62,7 @@ function fakeConsole() {
 
 /**
  * Loads one build script.
- * @param {string} name File name below tools/build.
+ * @param {string} name File name below {tools.build}.
  * @param {object} [options]
  * @param {Record<string, any>} [options.modules] Fakes by the required specifier.
  * @param {boolean} [options.main] Whether the script runs as the command line.
