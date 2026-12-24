@@ -97,7 +97,7 @@ type destinationPolicy struct {
 // network policy, when known, names the loopback hosts that never need DNS.
 func newDestinationPolicy(baseURL string, allowPrivate bool, policy *Policy) destinationPolicy {
 	result := destinationPolicy{allowPrivate: allowPrivate, policy: policy}
-	if base, err := url.Parse(baseURL); baseURL != "" && err == nil {
+	if base, err := url.Parse(baseURL); err == nil {
 		result.exemptHost = base.Hostname()
 	}
 	return result
@@ -165,7 +165,7 @@ func ValidateRedirectTarget(ctx context.Context, location *url.URL, baseURL stri
 	if base, err := url.Parse(baseURL); location.Scheme == "http" && err == nil && base.Scheme == "https" {
 		return errors.Join(errRedirectNotAllowed, errors.New("https registry redirecting to http"))
 	}
-	if err := newDestinationPolicy("", false, nil).check(ctx, location); err != nil {
+	if err := (destinationPolicy{}).check(ctx, location); err != nil {
 		return errors.Join(errRedirectNotAllowed, err)
 	}
 	return nil
@@ -212,10 +212,16 @@ func checkTransport(transport *Transport, baseURL string, allowPrivate bool) {
 	}
 }
 
+// relayDialer dials the hop to a relay with upstream's transfer settings and
+// none of its address checks.
+func relayDialer() *net.Dialer {
+	return &net.Dialer{Timeout: 30 * time.Second, KeepAlive: 3 * time.Minute}
+}
+
 // transferTransport repeats upstream newTransferTransport's settings.
 func transferTransport() *http.Transport {
 	return &http.Transport{
-		DialContext:         (&net.Dialer{Timeout: 30 * time.Second, KeepAlive: 3 * time.Minute}).DialContext,
+		DialContext:         relayDialer().DialContext,
 		MaxIdleConns:        100,
 		MaxIdleConnsPerHost: 100,
 		IdleConnTimeout:     90 * time.Second,

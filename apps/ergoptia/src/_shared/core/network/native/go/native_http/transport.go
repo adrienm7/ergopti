@@ -446,7 +446,7 @@ func (t *Transport) RoundTrip(request *http.Request) (*http.Response, error) {
 					// The checked dialer would see the relay's own address, and
 					// an enterprise relay is usually private: the destination
 					// was already decided above, so the relay hop dials plainly.
-					clone.DialContext = (&net.Dialer{Timeout: 30 * time.Second, KeepAlive: 3 * time.Minute}).DialContext
+					clone.DialContext = relayDialer().DialContext
 				}
 				clone.TLSClientConfig, err = bootstrapTLSConfig(clone.TLSClientConfig, environment)
 				if err != nil {
