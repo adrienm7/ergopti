@@ -1084,6 +1084,7 @@ local MODULES = {
 	"tests.unit.updater.ui.downloads.test_managed_document_retirement",
 	"tests.unit.core.ui.editors.test_config_cleanup_bridge",
 	"tests.unit.core.ui.editors.test_config_cleanup_session",
+	"tests.unit.core.ui.editors.test_config_cleanup_session_closed",
 	"tests.unit.metrics.ui.test_flush_bridge",
 	"tests.unit.metrics.ui.test_hotstring_usage_bridge",
 	"tests.unit.metrics.ui.test_wpm_readouts",
