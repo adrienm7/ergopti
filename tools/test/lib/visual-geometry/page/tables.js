@@ -40,12 +40,7 @@
 
 	/** Which side of its cell a text stands on, the cell's own padding left out. */
 	function sideOf(cell) {
-		const whole = model.rect(cell);
-		const { paddingLeft, paddingRight } = model.style(cell);
-		const box = {
-			left: whole.left + parseFloat(paddingLeft),
-			right: whole.right - parseFloat(paddingRight)
-		};
+		const box = model.room(cell);
 		// With what it holds beside its text: an « i » at its end is its end.
 		const text = model.content(cell);
 		const [left, right] = [text.left - box.left, box.right - text.right];
