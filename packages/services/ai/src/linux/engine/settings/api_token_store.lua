@@ -508,7 +508,9 @@ end
 function M.probe_lock_async(timeout_ms, callback)
 	assert(type(callback) == "function", "probe_lock_async(): a callback is required")
 	if _backend then
-		local locked = type(_backend.locked) == "function" and _backend.locked() or nil
+		-- Not `and ... or nil`: an unlocked keyring answers false, which is an answer
+		local locked
+		if type(_backend.locked) == "function" then locked = _backend.locked() end
 		callback(locked == true and "locked" or locked == false and "unlocked" or "unknown")
 		return
 	end
