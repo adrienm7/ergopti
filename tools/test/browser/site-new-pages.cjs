@@ -92,6 +92,9 @@ async function visit(page, origin, basePath, route) {
 	const response = await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
 	assert.ok(response?.ok(), 'Route refused: ' + route);
 	await page.locator(menuOf(route)).waitFor({ state: 'attached' });
+	// The former frame marks its entry, and answers, once its scripts have run.
+	if (!isNewPage(route))
+		await page.locator('#menu-pages > a[aria-current="page"]').waitFor({ state: 'attached' });
 }
 
 /**

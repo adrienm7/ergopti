@@ -120,8 +120,6 @@ const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 
 /** Header menu: three products in order, each with its icon and the current one marked. */
 async function expectMenu(page, current) {
-	// The former frame marks its entry once its scripts have run.
-	await page.locator('#menu-pages > a[aria-current="page"]').waitFor({ state: 'attached' });
 	const entries = await page.locator('#menu-pages > a').evaluateAll((links) =>
 		links.map((link) => ({
 			product: link.dataset.product,
