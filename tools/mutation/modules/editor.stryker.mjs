@@ -7,7 +7,7 @@
  * Stryker configuration of the lot « editor » (mutation campaign): the sources
  * of the layout editor package, run against their behavioural tests.
  *
- * USAGE: npx stryker run tools/mutation/modules/editor.stryker.mjs [--mutate <file>]
+ * USAGE: npx stryker run {tools.root}/mutation/modules/editor.stryker.mjs [--mutate <file>]
  *
  * FEATURES & RATIONALE:
  * 1. Package sources only: the app mounts are byte copies and `_generated/`
@@ -18,15 +18,23 @@
  */
 
 import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import repoPaths from '../../lib/repo-paths.cjs';
+
+const harness = path
+	.relative(repoPaths.REPO_ROOT, fileURLToPath(new URL('editor.harness.cjs', import.meta.url)))
+	.split(path.sep)
+	.join('/');
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
 	testRunner: 'command',
-	commandRunner: { command: 'node tools/mutation/modules/editor.harness.cjs' },
-	mutate: ['packages/layout/editor/src/**/*.js'],
+	commandRunner: { command: `node ${harness}` },
+	mutate: [repoPaths.rel('editor', 'src/**/*.js')],
 	coverageAnalysis: 'off',
 	reporters: ['clear-text', 'progress', 'json'],
-	jsonReporter: { fileName: 'reports/mutation/editor.json' },
 	thresholds: { break: 100, low: 100, high: 100 },
 	timeoutMS: 30000,
 	concurrency: Math.max(1, os.availableParallelism() - 1),
