@@ -11,6 +11,7 @@
 		"!packages/features/hotstrings-web/**"
 	],
 	"scripts": {
+		"test:generator": "node --test \"packages/layout/generator/tests/*/*/*.test.cjs\"",
 		"test:keyviz": "node --test \"packages/layout/keyviz/tests/*/*/*.test.js\"",
 		"test:metrics-shared-purity": "node ./tools/test/test-metrics-shared-purity.cjs",
 		"test:hotstrings-web-catalogue": "node --test \"packages/features/hotstrings/tests/web/unit/*.test.js\"",

@@ -116,6 +116,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-generated-writes.cjs"],
 			"repro": "npm run test:generated-writes"
+		},
+		{
+			"id": "generator-package",
+			"ordinal": 989,
+			"name": "@ergopti/generator converts a layout source and a KLC, writes the four keyboard DLL images, their C sources and installers, and reads an image back, each refusal by its code",
+			"cmd": "node",
+			"args": ["--test", "packages/layout/generator/tests/*/*/*.test.cjs"],
+			"repro": "npm run test:generator"
 		}
 	]
 }
