@@ -22,7 +22,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { loadAnalysis, createChecks } = require('../lib/layout_analysis_modules.cjs');
+const fs = require('fs');
+const { loadAnalysis, createChecks, SCORES_PATH } = require('../lib/layout_analysis_modules.cjs');
 
 const check = createChecks('analysers: api_results');
 
@@ -57,7 +58,7 @@ const LAYOUT = {
 		KeyA: ['a', 'A', null, null],
 		KeyJ: ['b', 'B', null, null],
 		KeyD: ['c', 'C', 'd', null],
-		KeyQ: ['e', 'E', null, null],
+		KeyQ: ['e', 'E', 'f', 'F'],
 		Space: [' ', ' ', null, null]
 	}
 };
@@ -143,6 +144,31 @@ check('without options the board is ISO and the fingering the analyser one', () 
 		S.score('keycraft', keys, tables).parts,
 		S.score('keycraft', keys, tables, { keyboard: 'ansi' }).parts
 	);
+});
+
+check('a text with its own counts is read as a text', () => {
+	const own = S.textTables('abc');
+	// genkey's one skipgram of « abc », and Oxeylyzer's three characters.
+	assert.deepStrictEqual(own.genkey, { skipgrams: { ac: 1 } });
+	assert.equal(own.oxeylyzer.chars, 3);
+	const plain = E.ngramsFromText(TEXT);
+	const withText = { ...E.ngramsFromText(TEXT), analysers: S.textTables(TEXT) };
+	for (const [tables, corpus] of [
+		[plain, 'tables'],
+		[withText, 'text']
+	]) {
+		const expected = data.analysers.genkey.fidelity[corpus];
+		assert.equal(S.fidelity('genkey', tables), expected, corpus);
+		assert.equal(S.score('genkey', LAYOUT, tables).fidelity, expected, corpus);
+	}
+});
+
+check('a script run with a module object gets the API as its exports', () => {
+	const given = { exports: {} };
+	// The classic script as a CommonJS host runs it, without the engine: that is
+	// only needed by a score.
+	new Function('module', fs.readFileSync(SCORES_PATH, 'utf8'))(given);
+	assert.deepStrictEqual(given.exports.ORDER, S.ORDER);
 });
 
 // =========================

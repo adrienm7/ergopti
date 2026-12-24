@@ -128,10 +128,12 @@ check('a cell of two characters is a text, of one code point a character', () =>
 		id: 't',
 		rows: {
 			KeyF: [cells[0], cells[1], null, null],
-			KeyJ: [cells[2], cells[3], null, null]
+			KeyJ: [cells[2], cells[3], null, null],
+			// Three units that start with a supplementary character are a text too.
+			KeyK: ['\u{1F600}a', null, null, null]
 		}
 	});
 	const { ways, texts } = E.compileWays(layout, E.keyboard('iso'));
-	assert.deepStrictEqual([...texts.keys()].sort(), ['ab', '\uffffa']);
+	assert.deepStrictEqual([...texts.keys()].sort(), ['ab', '\u{1F600}a', '\uffffa']);
 	assert.deepStrictEqual([...ways.keys()].sort(), ['\u{10000}', '\u{1F600}']);
 });

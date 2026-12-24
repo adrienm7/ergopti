@@ -226,8 +226,9 @@ check('trace: nothing is there to repeat at the start of a stretch', () => {
 	const layout = withContext({ repeat: 1 });
 	// « ! » ends the text a lost stretch could be replaced by.
 	layout.rows.KeyD = row('d', null, '!');
-	assert.equal(summary(engine.traceText(layout, '!'))[0], '!:altgr:KeyD');
-	assert.equal(summary(engine.traceText(layout, 'a\n!')).at(-1), '!:altgr:KeyD');
+	const kinds = (text) => engine.traceText(layout, text).chars.map((c) => c.kind);
+	assert.deepEqual(kinds('!!'), ['altgr', 'repeat']);
+	assert.deepEqual(kinds('!!\n!'), ['altgr', 'repeat', null, 'altgr']);
 });
 
 check('trace: the pairs of the last stretch are traced', () => {

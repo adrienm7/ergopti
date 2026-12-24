@@ -51,7 +51,7 @@ const LAYOUT = {
 		KeyS: row('s', null, '4'),
 		KeyE: row('e', { dead: 'sup' })
 	},
-	dead: { sup: { 1: '¹' } },
+	dead: { sup: { 1: '¹', 4: '⁴', u: 'ú' } },
 	levels: LEVELS,
 	modifiers: {
 		nav: {
@@ -70,7 +70,7 @@ const LAYOUT = {
 };
 
 const CORPUS = {
-	chars: { f: 4, a: 1, k: 1, s: 1, d: 2, j: 1, 1: 3, 2: 2, 3: 1, 4: 5, '¹': 2 },
+	chars: { f: 4, a: 1, k: 1, s: 1, d: 2, j: 1, 1: 3, 2: 2, 3: 1, 4: 5, '¹': 2, '⁴': 1, ú: 1 },
 	// f>a: F rolls into its own hand. f>j: other hand. ff: the same key.
 	bigrams: { fa: 3, fj: 2, ff: 1, df: 2, jk: 1, dk: 1, ak: 7 }
 };
@@ -93,12 +93,13 @@ check('tap-hold keys: code to the modifiers it holds, in their order', () => {
 
 check('report: taps, holds and their risks per key', () => {
 	const result = engine.tapHoldReport(LAYOUT, CORPUS, { keyboard: 'ansi' });
-	// Holds: « 1 » (3) and « ¹ » (2, one run of F for both its keys) on F,
-	// « 2 » (2) on D, « 3 » (1) and « 4 » (5) on J. Presses: f4 a1 k1 s1 d2 j1
-	// = 10 single, 1: 3x2, 2: 2x2, 3: 1x2, 4: 5x2, ¹: 2x4.
-	const presses = 10 + 6 + 4 + 2 + 10 + 8;
+	// Holds: « 1 » (3), « ¹ » (2, one run of F for both its keys), « ⁴ » (F
+	// then J) and « ú » (F) give F 7 and, with « 3 » (1) and « 4 » (5), J 7;
+	// « 2 » (2) gives D 2. Presses: f4 a1 k1 s1 d2 j1 = 10 single, 1: 3x2,
+	// 2: 2x2, 3: 1x2, 4: 5x2, ¹: 2x4, ⁴: 1x4, ú: 1x3.
+	const presses = 10 + 6 + 4 + 2 + 10 + 8 + 4 + 3;
 	assert.equal(result.presses, presses);
-	assert.equal(result.holdShare, (100 * 13) / presses);
+	assert.equal(result.holdShare, (100 * 16) / presses);
 	// Board order; ANSI has no IntlBackslash.
 	assert.deepEqual(result.keys, [
 		{
@@ -114,8 +115,8 @@ check('report: taps, holds and their risks per key', () => {
 			code: 'KeyF',
 			holds: ['nav', 'sym'],
 			taps: 4,
-			held: 5,
-			holdShare: (100 * 5) / 9,
+			held: 7,
+			holdShare: (100 * 7) / 11,
 			rollAfterTap: 75,
 			sameHandHold: 100
 		},
@@ -123,11 +124,11 @@ check('report: taps, holds and their risks per key', () => {
 			code: 'KeyJ',
 			holds: ['sym'],
 			taps: 1,
-			held: 6,
-			holdShare: (100 * 6) / 7,
+			held: 7,
+			holdShare: (100 * 7) / 8,
 			rollAfterTap: 100,
 			// Only « 3 » is typed on J's own hand.
-			sameHandHold: (100 * 1) / 6
+			sameHandHold: (100 * 1) / 7
 		}
 	]);
 });

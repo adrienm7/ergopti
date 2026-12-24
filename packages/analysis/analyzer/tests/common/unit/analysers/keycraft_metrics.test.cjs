@@ -123,7 +123,7 @@ check('loads are shares of the three main rows; thumbs count in row 3 only', () 
 	// the bottom row, s on the right pinky's home, t on the space thumb.
 	const got = metrics(
 		{ 0: 'p', 13: 'q', 30: 'r', 22: 's', 39: 't' },
-		{ chars: { p: 45, q: 10, r: 20, s: 25, t: 50 } }
+		{ chars: { p: 90, q: 20, r: 40, s: 50, t: 100 } }
 	);
 	near(got, {
 		H0: 55,
@@ -293,7 +293,7 @@ check('a key the corpus never types makes no pair', () => {
 		{
 			chars: { m: 1, a: 1, q: 1 },
 			bigrams: { mq: 5, ma: 1 },
-			trigrams: { mxq: 5 }
+			trigrams: { myq: 5 }
 		}
 	);
 	near(got, { SFB: 0, LSB: 0, SFS: 0, LSS: 0 });
@@ -306,12 +306,15 @@ check('a key the corpus never types makes no pair', () => {
 // Left: a pinky, b ring, c middle, d and e index, t thumb. Right: f and g
 // index, h middle, i ring, j pinky.
 const HANDS = {
+	// The first key of the grid, a second left pinky.
+	0: 'z',
 	13: 'a',
 	14: 'b',
 	15: 'c',
 	16: 'd',
 	17: 'e',
 	36: 't',
+	39: 'u',
 	18: 'f',
 	19: 'g',
 	20: 'h',
@@ -320,9 +323,9 @@ const HANDS = {
 };
 
 const TRIGRAMS = {
-	'ALT-NML': ['afb', 'afa', 'hai'],
+	'ALT-NML': ['afb', 'afa', 'hai', 'aub'],
 	'ALT-SFS': ['dfe', 'fag'],
-	'3RL-SFB': ['aab', 'abb', 'dec', 'fgh'],
+	'3RL-SFB': ['aab', 'abb', 'dec', 'fgh', 'zab', 'azb', 'baz'],
 	'3RL-IN': ['abc', 'bcd', 'jih', 'ihf'],
 	'3RL-OUT': ['cba', 'dcb', 'hij', 'fhi'],
 	'RED-WEAK': ['acb', 'aba', 'bac', 'hji', 'jhj'],
@@ -356,7 +359,7 @@ check('the class sums, flow and in-to-out ratio', () => {
 		aab: 256,
 		abc: 512,
 		cba: 1024,
-		abz: 2048
+		aby: 2048
 	};
 	const got = metrics(HANDS, { trigrams: counts });
 	const share = (n) => (100 * n) / 4095;
@@ -392,6 +395,15 @@ check('white space is a reset and counts in no total', () => {
 		}
 	);
 	near(got, { H0: 100, SFB: 100, SFS: 0, '3RL-SFB': 100 });
+});
+
+check('a triple ending in white space is no other triple', () => {
+	// « aba » is a weak redirection; « ab » before a no-break space is nothing.
+	const got = metrics(HANDS, {
+		chars: { a: 1, b: 1 },
+		trigrams: { aba: 1, 'ab\u00a0': 7 }
+	});
+	near(got, { ...zeros(CLASSES), 'RED-WEAK': 100 });
 });
 
 check('a corpus without a pair or a triple counts their shares as 0', () => {

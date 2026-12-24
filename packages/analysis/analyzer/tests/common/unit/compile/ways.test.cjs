@@ -104,6 +104,11 @@ check('one key gives one way per level: a press costs 1, each held modifier a ha
 	assert.equal(compiled.context, null);
 });
 
+check('AltGr is held on its one key by both hands', () => {
+	const compiled = compile({ KeyA: [null, null, 'l', null], KeyJ: [null, null, 'r', null] });
+	for (const char of ['l', 'r']) assert.deepEqual(compiled.best.get(char).held, [key('AltRight')]);
+});
+
 check('compileLayout() is the first way of each character', () => {
 	const layout = engine.layoutFromRows({
 		id: 'test',
@@ -311,6 +316,16 @@ check('the levels are read for each board and each set of modifiers', () => {
 		assert.deepEqual(heldOn(ISO, fourth), [['Backslash'], ['IntlBackslash']]);
 		assert.deepEqual(heldOn(ERGODOX, fourth), [['Backslash'], ['LeftOuterHome']]);
 	}
+});
+
+check("the board's first key may hold a modifier", () => {
+	assert.equal(key('Backquote'), 0);
+	const modifiers = {
+		...MODIFIERS,
+		mod4: { label: 'Mod 4', for_left_hand: ['Quote'], for_right_hand: ['Backquote'] }
+	};
+	const compiled = compile({ KeyJ: onLevel(4, 'r') }, { levels: LEVELS, modifiers });
+	assert.deepEqual(compiled.best.get('r').held, [0]);
 });
 
 check('a tap-hold key types nothing on the level it holds itself', () => {
