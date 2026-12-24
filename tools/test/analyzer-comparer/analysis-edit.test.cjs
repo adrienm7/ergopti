@@ -18,8 +18,6 @@ const h = require('./analysis-helpers.cjs');
 
 const say = h.stringsOf('en');
 const LIBRARY = ['qwerty', 'azerty', 'bepo'];
-const HANDOFF_KEY = 'ergopti.studio.editor_handoff.v1';
-const EDITOR_PAGE = 'https://ergopti.test/studio/layout_editor/index.html?lang=en';
 const opened = [];
 const messages = [];
 
@@ -38,7 +36,6 @@ const copyOf = (id) => {
 		origin: 'user'
 	};
 };
-const handed = (page) => JSON.parse(page.sessionStorage.getItem(HANDOFF_KEY));
 
 async function mountEdit() {
 	const saved = { selected: ['qwerty', 'bepo', 'mine_kept'], selectionChosen: true, imported: [] };
@@ -67,7 +64,7 @@ async function checkApp(page) {
 	await page.press(tableRow(page, 'qwerty').button);
 	assert.equal(opened.length, 1);
 	assert.deepEqual(opened[0], copyOf('qwerty'));
-	assert.equal(page.sessionStorage.getItem(HANDOFF_KEY), null);
+	assert.equal(window.LAYOUT_ANALYSIS_FILES.takeEditorHandoff(), null);
 	assert.deepEqual(page.location.navigations, []);
 	assert.deepEqual(page.posted, []);
 }
@@ -76,8 +73,11 @@ async function checkApp(page) {
 async function checkSite(page) {
 	delete window.LAYOUT_ANALYSIS_HOST.openEditor;
 	await page.press(tableRow(page, 'bepo').button);
-	assert.deepEqual(handed(page), JSON.parse(JSON.stringify(copyOf('bepo'))));
-	assert.deepEqual(page.location.navigations, [EDITOR_PAGE]);
+	const handed = window.LAYOUT_ANALYSIS_FILES.takeEditorHandoff();
+	assert.deepEqual(handed, JSON.parse(JSON.stringify(copyOf('bepo'))));
+	// The editor's page stands beside this one, in the page's language.
+	const editor = new URL('../layout_editor/index.html?lang=en', page.location.href);
+	assert.deepEqual(page.location.navigations, [editor.href]);
 	// Framed by the Studio: it is asked to open « Éditer », the frame stays.
 	Object.defineProperty(globalThis, 'parent', {
 		configurable: true,
@@ -86,7 +86,10 @@ async function checkSite(page) {
 	});
 	await page.press(tableRow(page, 'bepo').button);
 	assert.deepEqual(messages, [
-		{ data: { type: 'ergopti-studio:open-editor' }, origin: 'https://ergopti.test' }
+		{
+			data: { type: window.LAYOUT_ANALYSIS_FILES.OPEN_EDITOR_MESSAGE },
+			origin: page.location.origin
+		}
 	]);
 	assert.equal(page.location.navigations.length, 1);
 }
