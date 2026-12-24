@@ -290,6 +290,27 @@ class Document extends Node {
 	}
 }
 
+/** Dispatches an event that bubbles up to the document. */
+function fire(target, type, init = {}) {
+	const event = {
+		type,
+		target,
+		defaultPrevented: false,
+		stopped: false,
+		preventDefault() {
+			this.defaultPrevented = true;
+		},
+		stopPropagation() {
+			this.stopped = true;
+		},
+		...init
+	};
+	for (let node = target; node && !event.stopped; node = node.parentNode) {
+		for (const handler of node.listeners[type] || []) handler(event);
+	}
+	return event;
+}
+
 /** The elements of the loaded page and the gestures a test makes on them. */
 function editorTools(document) {
 	const byId = (id) => document.getElementById(id);
@@ -335,27 +356,6 @@ function editorTools(document) {
 		const range = document.selection.getRangeAt(0);
 		if (!range.collapsed) throw new Error('The selection is not collapsed');
 		return [range.startContainer, range.startOffset];
-	};
-
-	/** Dispatches an event that bubbles up to the document. */
-	const fire = (target, type, init = {}) => {
-		const event = {
-			type,
-			target,
-			defaultPrevented: false,
-			stopped: false,
-			preventDefault() {
-				this.defaultPrevented = true;
-			},
-			stopPropagation() {
-				this.stopped = true;
-			},
-			...init
-		};
-		for (let node = target; node && !event.stopped; node = node.parentNode) {
-			for (const handler of node.listeners[type] || []) handler(event);
-		}
-		return event;
 	};
 
 	/** Text in the editor with the caret at its end, as after typing it. */

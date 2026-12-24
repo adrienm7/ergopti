@@ -19,7 +19,9 @@ const {
 	MLX,
 	OLLAMA,
 	loadPage,
+	pageOfRows,
 	pageWith,
+	plain,
 	open
 } = require('./support/mutation-model-browser-page.cjs');
 
@@ -232,4 +234,27 @@ test('each half of the split filter lists its backends one after the other', () 
 			'</optgroup><optgroup label="Remote">' +
 			'<option value="api">☁ API</option><option value="api2">Other</option></optgroup>'
 	);
+});
+
+test('progress of one backend leaves the same name of a later one alone', () => {
+	const models = [
+		{ name: 'a', backend: 'ollama' },
+		{ name: 'a', backend: 'mlx' }
+	];
+	const page = pageOfRows(models);
+	page.context.injectProgress({ name: 'a', backend: 'ollama', percent: 3 });
+	assert.deepEqual([models[0].progress, models[1].progress], [3, undefined]);
+});
+
+test('brands compare in lowercase, so punctuation sorts before letters', () => {
+	const page = loadPage();
+	page.inject({ models: [], backends: [{ id: 'ab' }, { id: 'a_' }] });
+	assert.deepEqual(plain(page.context.orderedBackends().map((b) => b.id)), ['a_', 'ab']);
+});
+
+test('a backend without an id never claims a row that names none', () => {
+	const page = loadPage();
+	page.inject({ models: [], backends: [{ kind: 'remote', available: false }] });
+	assert.equal(page.context.backendReady({ name: 'n' }), true);
+	assert.equal(page.context.isRemote({ name: 'n' }), false);
 });
