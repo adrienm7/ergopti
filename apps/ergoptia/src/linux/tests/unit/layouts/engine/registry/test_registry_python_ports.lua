@@ -99,6 +99,9 @@ local function children()
 		helpers.assert_eq(answers, { { n = 2, false, "process was not admitted" } })
 		stage.child.answer({ exit_code = 0 })
 		helpers.assert_eq(#answers, 1, "a late answer of a settled child is dropped")
+		answers, done = Stage.answers()
+		ports_of({ child_started = false, immediate_child = { exit_code = 0 } }).unpack("/a", "/s", done)
+		helpers.assert_eq(answers, { { n = 2, false, "process was not admitted" } })
 	end)
 end
 
@@ -134,7 +137,7 @@ local function folders()
 		for _, bound in ipairs({ 0, 2 ^ 53 - 1 }) do
 			helpers.assert_eq((create(nil, { fs_mkdtemp = made, fs_lstat = function() return identity({ ino = bound, dev = bound }) end })("/data/root")), "/s")
 		end
-		local function stat() return identity() end
+		local function stat(path) return assert(path, "a folder never made is not looked at") and identity() end
 		helpers.assert_nil(create(nil, { fs_mkdtemp = function() return nil end, fs_lstat = stat })("/data/root"), "refused")
 		helpers.assert_nil(create(nil, { fs_lstat = stat })("/data/root"), "no mkdtemp")
 		helpers.assert_nil(create(nil, { fs_mkdtemp = made })("/data/root"), "no lstat")
@@ -211,7 +214,9 @@ local function consent()
 		helpers.assert_true((ports_of(nil, nil, mine)).confirm == mine)
 		helpers.assert_type((ports_of()).confirm, "function")
 		local R = Stage.new()
-		helpers.assert_eq(pcall(R._managed_python_for_probe, "yes"), false)
+		local called, problem = pcall(R._managed_python_for_probe, "yes")
+		helpers.assert_eq(called, false)
+		helpers.assert_contains(tostring(problem), "consent is a function")
 	end)
 
 	helpers.it("installs for the field report with the consent it was given", function()

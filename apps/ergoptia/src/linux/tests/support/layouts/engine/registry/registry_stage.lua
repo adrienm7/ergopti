@@ -59,6 +59,7 @@ end
 --- The modules the registry only hands work to, answering from the stage.
 local function doubles_of(stage)
 	return {
+		["settings.engine.paths"] = over("settings.engine.paths", { config = function(name) return "/home/cfg" .. name end }),
 		["layouts.engine.composer.catalogue"] = over("layouts.engine.composer.catalogue", {
 			acquire = function(settings, entry, ports, on_done)
 				stage.acquired = { settings = settings, entry = entry, ports = ports, done = on_done }

@@ -89,6 +89,11 @@ local function conversion()
 		end
 	end)
 
+	helpers.it("names the folder it cannot create", function()
+		assert_refused("no folder", nil, function(deps) deps.ensure_dir = function() return false end end, "write_failed",
+			"cannot create /cfg/layouts", {})
+	end)
+
 	helpers.it("warns of each kind of key it leaves out, and only of those", function()
 		for _, lost in ipairs({ "unplaced", "conflicts", "unheld_states" }) do
 			local result = { unplaced = {}, conflicts = {}, unheld_states = {}, symbols_text = "s", compose_text = "c" }
@@ -112,6 +117,8 @@ local function conversion()
 		helpers.assert_eq(stage.files[Stage.DIR .. "composed/xkb_types.txt"], "types|level5")
 		outcome, stage = install(nil, nil, composed)
 		helpers.assert_eq({ outcome.answers[1][1], stage.parsed }, { true, "text" }, "without a target the .keylayout is")
+		_, stage = install(nil, function(deps) deps.config_dir = nil end, composed)
+		helpers.assert_eq(stage.target_read, { "composed", "/home/cfg/" }, "the daemon's own configuration folder by default")
 		outcome = install({ target = { nil, "the target is damaged" } }, nil, composed)
 		helpers.assert_eq(outcome.answers[1], { false, "conversion_failed", "the target is damaged" })
 	end)
@@ -162,6 +169,7 @@ local function installer()
 				"translated layouts.linux_xorg_session" },
 			last_line = { { exit_code = 1, stderr = "", stdout = '{"ok": true}\nnoise\n  {"ok": false, "detail": "second"}\n' },
 				"installer_failed", "second" },
+			trailing = { { exit_code = 1, stderr = "trace", stdout = '{"ok": false, "detail": "first"}\nnoise\n' }, "installer_failed", "first" },
 			unsure = { Stage.report({ ok = "yes", detail = "unsure" }, { exit_code = 0 }), "installer_failed", "unsure" },
 			stderr = { { exit_code = 1, stdout = "Traceback", stderr = "ImportError", error = "exit 1" }, "installer_failed", "ImportError" },
 			error = { { exit_code = 1, stdout = "", stderr = "", error = "timed out" }, "installer_failed", "timed out" },

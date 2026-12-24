@@ -79,6 +79,8 @@ local function installs()
 		helpers.assert_eq(stage.staged.ports.read("/x"), "kept")
 		helpers.assert_eq({ stage.staged.ports.write("/cfg/ext/a.toml", "x") }, { true })
 		helpers.assert_eq(stage.files["/cfg/ext/a.toml"], "x")
+		answered({ acquire = acquire, change = with_extension }, installing(),
+			{ true, { entry = entry, source = "network", verified = true } })
 		local refused = answered({ acquire = acquire, extension = { false, "content changed" }, change = with_extension },
 			installing(), { false, "write_failed", "content changed" })
 		helpers.assert_eq(refused.trace, {}, "the layout is not written without its extension")
@@ -221,6 +223,7 @@ local function selects()
 			local stage, R, deps = answered(case[1], select(), { true, { id = "ergol" } }, name)
 			helpers.assert_eq({ stage.dispatched, asked(stage) }, { true, { case[2], "--layout-id", "ergol" } }, name)
 			helpers.assert_eq(stage.trace, case[3], name)
+			helpers.assert_eq({ #stage.logged.warn, #stage.logged.error }, { 0, 0 }, name)
 			helpers.assert_eq(R.snapshot(deps).active, "ergol", name)
 		end
 		answered({ installed = { "ergol" }, session = "x11", change = function(deps) deps.keep_x11_layout = nil end },
