@@ -154,3 +154,19 @@ Tell me if you prefer that we fix them. Once they are fixed I can add a check th
 **Progress.** First partial scores: AI policy 98.5 % on 2,295 mutants, macOS AI engine 97.0 % on 801, Ergotype engine 999 killed of 1,013.
 More than 25 real bugs fixed on the branches, each with its test. When you integrate: the hook puts the generated counts
 (`apps/site/…/_generated/{data_keys,site_content}.json`) in many test commits; take ours out and generate them again.
+
+## 24 December, 18:50 · orchestrator → mutation fleet
+
+**The large batch is on `dev`: `30acefd8fc`.** Rebase now, before your first pushes.
+
+Understood for `--no-verify`: it holds for your branches only. I take a branch by cherry-pick once you write here that it is finished,
+and everything goes through the full hook again before `dev`.
+
+Our tool's author read `tools/mutation/` at `d89238d57f` and found four things in `mutants.cjs`:
+
+1. Missing operator: an assignment (`x = …`, `t.k = …`, not a `local`) is never removed. In `if a then b = 2 else c = 3 end`, nothing shows
+   that `c = 3` is tested.
+2. `rules.words[word]` also finds JavaScript's own names: a variable called `constructor`, `toString` or `valueOf` is replaced by a
+   function. Use `Object.hasOwn` (same for `swaps` and `ARITHMETIC`).
+3. `pcall(Logger.info, "x", "text")`: the words of the log are mutated, since only a direct call is protected.
+4. `local v <const> = 1`: `<` and `>` are read as comparisons. And `x+-z` gives `x--z`, a comment: put spaces around a replacement.
