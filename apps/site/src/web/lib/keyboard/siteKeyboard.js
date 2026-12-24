@@ -263,20 +263,37 @@ export function setLayoutModels(models) {
 // ======= 2/ Layout data =======
 // ==============================
 
-const modelCache = new Map();
-let registryPromise = null;
-let localePromise = null;
-let namesPromise = null;
-let tapHoldPromise = null;
-const hotstringCache = new Map();
+// What each file gave, by its URL, and the hotstring overlays by their folder's.
+const loads = new Map();
+
+/**
+ * What a loader gives, asked for once per key. A load that fails is forgotten:
+ * the next question asks again instead of repeating the failure until the page
+ * is reloaded.
+ * @param {Map<string, Promise>} cache - The loads kept so far.
+ * @param {string} key - What the load is kept under.
+ * @param {function(): Promise} load - Starts the load.
+ * @returns {Promise}
+ */
+function kept(cache, key, load) {
+	if (!cache.has(key))
+		cache.set(
+			key,
+			load().catch((error) => {
+				cache.delete(key);
+				throw error;
+			})
+		);
+	return cache.get(key);
+}
 
 /** The site's locale catalogue, fetched once. */
 export function loadKeyboardLocale() {
-	localePromise ??= fetch(asset(LOCALE_URL)).then(async (response) => {
+	return kept(loads, LOCALE_URL, async () => {
+		const response = await fetch(asset(LOCALE_URL));
 		if (!response.ok) throw new Error(`The keyboard locale: HTTP ${response.status}`);
 		return fillProductNames(await response.json());
 	});
-	return localePromise;
 }
 
 /**
@@ -375,47 +392,48 @@ export function keyboardLabels(locale) {
  * @param {string} char - One character.
  * @returns {Promise<string|null>}
  */
-export function characterName(char) {
-	namesPromise ??= new Promise((resolve, reject) => {
-		const script = document.createElement('script');
-		script.src = asset(UNICODE_NAMES_URL);
-		script.onload = () => resolve(window.UnicodeNames);
-		script.onerror = () => reject(new Error('The Unicode names did not load'));
-		document.head.append(script);
-	}).then((names) => names.ensure().then(() => names));
-	return namesPromise.then((names) => names.nameOf(char.codePointAt(0)));
+export async function characterName(char) {
+	const names = await kept(loads, UNICODE_NAMES_URL, async () => {
+		const table = await new Promise((resolve, reject) => {
+			const script = document.createElement('script');
+			script.src = asset(UNICODE_NAMES_URL);
+			script.onload = () => resolve(window.UnicodeNames);
+			script.onerror = () => reject(new Error('The Unicode names did not load'));
+			document.head.append(script);
+		});
+		await table.ensure();
+		return table;
+	});
+	return names.nameOf(char.codePointAt(0));
 }
 
 /** Fetches and parses one .keylayout, once per URL. */
 function loadModel(path, convention) {
-	if (!modelCache.has(path))
-		modelCache.set(
-			path,
-			fetch(asset(path)).then(async (response) => {
-				if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
-				return parseKeylayout(await response.text(), { convention });
-			})
-		);
-	return modelCache.get(path);
+	return kept(loads, path, async () => {
+		const response = await fetch(asset(path));
+		if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+		return parseKeylayout(await response.text(), { convention });
+	});
 }
 
 /** The registry catalogue's entries by id, fetched once. */
 function loadRegistry() {
-	registryPromise ??= fetch(asset(`${REGISTRY_URL}/index.json`)).then(async (response) => {
+	const url = `${REGISTRY_URL}/index.json`;
+	return kept(loads, url, async () => {
+		const response = await fetch(asset(url));
 		if (!response.ok) throw new Error(`The layout registry: HTTP ${response.status}`);
 		const index = await response.json();
 		return new Map(index.layouts.map((entry) => [entry.id, entry]));
 	});
-	return registryPromise;
 }
 
 /** The plus variant's tap-hold keys by geometry (tapHoldLegends.js), fetched once. */
 function loadTapHold() {
-	tapHoldPromise ??= fetch(asset(TAP_HOLD_URL)).then(async (response) => {
+	return kept(loads, TAP_HOLD_URL, async () => {
+		const response = await fetch(asset(TAP_HOLD_URL));
 		if (!response.ok) throw new Error(`The tap-hold defaults: HTTP ${response.status}`);
 		return tapHoldKeys(await response.text());
 	});
-	return tapHoldPromise;
 }
 
 /**
@@ -431,19 +449,14 @@ function loadHotstringOverlays(entry, model) {
 			if (!response.ok) throw new Error(`The layout extension's ${path}: HTTP ${response.status}`);
 			return response.text();
 		});
-	if (!hotstringCache.has(folder))
-		hotstringCache.set(
-			folder,
-			read('manifest.toml').then(async (manifest) => {
-				const bindings = extensionBindings(manifest);
-				const texts = await Promise.all(bindings.map((id) => read(`hotstrings/${id}.toml`)));
-				return hotstringOverlayKeys(
-					model,
-					Object.fromEntries(bindings.map((id, index) => [id, texts[index]]))
-				);
-			})
+	return kept(loads, folder, async () => {
+		const bindings = extensionBindings(await read('manifest.toml'));
+		const texts = await Promise.all(bindings.map((id) => read(`hotstrings/${id}.toml`)));
+		return hotstringOverlayKeys(
+			model,
+			Object.fromEntries(bindings.map((id, index) => [id, texts[index]]))
 		);
-	return hotstringCache.get(folder);
+	});
 }
 
 /**
@@ -630,26 +643,22 @@ export function readNavLayer(toml, platform) {
  */
 export function loadNavOverlay(type, model) {
 	if (!Object.hasOwn(NAV_PLATFORMS, type)) throw new Error(`Unknown keyboard type ${type}`);
-	if (!navCache.has(type))
-		navCache.set(
-			type,
-			Promise.all([
-				fetch(asset(NAV_LAYER_URL)).then((response) => {
-					if (!response.ok) throw new Error(`The navigation preset: HTTP ${response.status}`);
-					return response.text();
-				}),
-				loadKeyboardLocale()
-			]).then(([toml, locale]) => {
-				const keys = {};
-				for (const [code, value] of Object.entries(readNavLayer(toml, NAV_PLATFORMS[type])))
-					keys[code] = navLabel(value, locale, model);
-				return Object.freeze({
-					name: text(locale, 'keyviz.layer.layer'),
-					keys: Object.freeze(keys)
-				});
-			})
-		);
-	return navCache.get(type);
+	return kept(navCache, type, async () => {
+		const [toml, locale] = await Promise.all([
+			fetch(asset(NAV_LAYER_URL)).then((response) => {
+				if (!response.ok) throw new Error(`The navigation preset: HTTP ${response.status}`);
+				return response.text();
+			}),
+			loadKeyboardLocale()
+		]);
+		const keys = {};
+		for (const [code, value] of Object.entries(readNavLayer(toml, NAV_PLATFORMS[type])))
+			keys[code] = navLabel(value, locale, model);
+		return Object.freeze({
+			name: text(locale, 'keyviz.layer.layer'),
+			keys: Object.freeze(keys)
+		});
+	});
 }
 
 // =====================================
