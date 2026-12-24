@@ -349,8 +349,12 @@ _BrowserMutUnknownRow(Scope) {
 		AssertEqual(0, A.Count("set_model"))
 		AssertEqual(0, A.Count("pull"))
 	}
+	global _LLM_MBW_Rows
+	_LLM_MBW_Rows["ollama`n5"] := A.Row("5", "five:1", true, false)
 	A.Run("select_model", "ollama", 5)
 	AssertEqual(0, A.Count("set_model"), "a non-string name names no row")
+	A.Run("select_model", "ollama", "5")
+	AssertEqual(1, A.Count("set_model"))
 }
 Test("browser mutation: an unknown row is refused", BrowserMutRun.Bind(_BrowserMutUnknownRow))
 
@@ -368,6 +372,7 @@ _BrowserMutRowAction(Scope) {
 	AssertEqual(0, A.RowCalls.Length)
 	A.Run("row_action", "api", "Served", 3)
 	AssertEqual(0, A.RowCalls.Length)
+	AssertEqual(0, A.Count("error"), "an unknown row action is ignored, not attempted")
 	AssertEqual(0, A.Selected.Length)
 	AssertEqual(0, A.Count("close"))
 }

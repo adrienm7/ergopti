@@ -17,3 +17,6 @@
 #Include browser/panel_fixture.ahk
 #Include browser/panel_construction.ahk
 #Include browser/panel_rows.ahk
+#Include browser/panel_actions.ahk
+#Include browser/panel_repair.ahk
+#Include browser/panel_models.ahk

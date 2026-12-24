@@ -295,9 +295,9 @@ _EdM_DeferTimer(State) {
 	try {
 		AssertEqual(0, Ran.Length, "never synchronous")
 		Started := A_TickCount
-		while !Ran.Length && A_TickCount - Started < 2000
+		while !Ran.Length && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
-		Sleep(60)
+		Sleep(60) ; host-bound: « exactly once » needs a real window in which a repeating timer would fire again.
 		AssertEqual(1, Ran.Length, "exactly once")
 	} finally SetTimer(Callback, 0)
 }
