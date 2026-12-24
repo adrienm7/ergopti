@@ -270,21 +270,8 @@ const releaseJobsContract = require('./lib/ci-release-jobs.cjs');
 const { RELEASE_NEEDS, RELEASE_ONLY_JOBS, UPDATE_PROOF_BOX } = releaseJobsContract;
 // ci.yml's caller of RELEASE_BOX: it alone needs the lanes and grants write.
 const PUBLICATION = 'publication';
-// The jobs of ci.yml beside the lanes: their names, what they need, and whether
-// Release waits for them. When each runs is in lane-start-conditions.cjs.
-const BESIDE = Object.freeze({
-	complete: { name: 'Complete checks', needs: ['validate'], awaited: true },
-	// A test red in some rounds only is no fault of the commit.
-	unstable: { name: 'Unstable tests', needs: ['validate'], awaited: false },
-	// It starts a watch that outlives the run, and must not hold it.
-	follow: { name: 'Watch for jobs GitHub never starts', needs: ['validate'], awaited: false },
-	'dev-site': {
-		name: 'Publish the development site',
-		needs: ['validate', 'core'],
-		awaited: false
-	}
-});
-const isBeside = (id) => Object.hasOwn(BESIDE, id);
+const repoPaths = require('../lib/repo-paths.cjs');
+const { BESIDE, isBeside } = require('./lib/ci-beside-jobs.cjs');
 // The run graph's single root: the repository-wide checks, then the release
 // plan every lane and release read.
 const ROOT = 'validate';
@@ -4666,7 +4653,7 @@ function topJobProblems(files) {
 							candidate.file === ENTRY && candidate.id === 'windows-load'
 							? LANE_IF('windows')
 							: candidate.file === ENTRY && isBeside(candidate.id)
-								? START[candidate.id]
+								? BESIDE[candidate.id].when
 								: null;
 		const condition = pipeline.field(candidate.body, 'if');
 		if (condition !== expected) {
@@ -6586,7 +6573,7 @@ if (cancellationFor('true', { ref: 'refs/heads/dev', event_name: 'push' }) === f
 // other workflow beside every push (2026-12-24): a complete run makes them, whole.
 {
 	const readers = YAML.parse(
-		fs.readFileSync(path.join(__dirname, '../../.github/workflows/accessibility.yml'), 'utf8'),
+		fs.readFileSync(repoPaths.abs('github.workflows', 'accessibility.yml'), 'utf8'),
 		{ uniqueKeys: true }
 	);
 	if (Object.keys(readers.on).join() !== 'workflow_call,workflow_dispatch')
@@ -6595,9 +6582,12 @@ if (cancellationFor('true', { ref: 'refs/heads/dev', event_name: 'push' }) === f
 		if (!readers.jobs[id] || readers.jobs[id].if !== undefined)
 			errors.push(`the ${id} screen reader walk must run in every complete run`);
 	const complete = YAML.parse(
-		fs.readFileSync(path.join(__dirname, '../../.github/workflows/ci-complete.yml'), 'utf8')
+		fs.readFileSync(repoPaths.abs('github.workflows', 'ci-complete.yml'), 'utf8')
 	).jobs;
-	if (complete.readers?.uses !== './.github/workflows/accessibility.yml' || complete.readers.if)
+	if (
+		complete.readers?.uses !== `./${repoPaths.rel('github.workflows', 'accessibility.yml')}` ||
+		complete.readers.if
+	)
 		errors.push('a complete run must walk every page with the real screen readers');
 }
 

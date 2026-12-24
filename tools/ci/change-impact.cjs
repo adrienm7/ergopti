@@ -1268,7 +1268,6 @@ module.exports = {
 	narrowing,
 	laneToolClosure,
 	quotedReadPort,
-	MAX_GUARDED_NAMES,
 	toolsIndex,
 	repositoryPorts,
 	summaryTable,

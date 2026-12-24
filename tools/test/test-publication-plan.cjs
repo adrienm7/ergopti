@@ -132,30 +132,18 @@ const manual = {
 	CI_PLAN_TAIL_WINDOWS: 'false',
 	CI_PLAN_TAIL_MACOS: 'false'
 };
-const subset = {
-	...jobs,
-	windows: { result: 'skipped' },
-	macos: { result: 'skipped' },
-	complete: { result: 'skipped' }
-};
+const skipped = { result: 'skipped' };
+const subset = { ...jobs, windows: skipped, macos: skipped, complete: skipped };
 assert.equal(receive(create(manual), manual, subset).release, 'false');
 checks++;
 refuses(() => receive(create(manual), manual, jobs));
 // The complete checks run on a manual run of every system, and on no part of one.
 refuses(() => receive(create(manual), manual, { ...subset, complete: { result: 'success' } }));
-{
-	const whole = {
-		...manual,
-		CI_OS_SELECTION: 'all',
-		CI_PLAN_LANE_WINDOWS: 'true',
-		CI_PLAN_LANE_MACOS: 'true',
-		CI_PLAN_TAIL_WINDOWS: 'true',
-		CI_PLAN_TAIL_MACOS: 'true'
-	};
-	assert.equal(receive(create(whole), whole, jobs).release, 'false');
-	refuses(() => receive(create(whole), whole, { ...jobs, complete: { result: 'skipped' } }));
-	checks++;
-}
+const whole = { ...manual, CI_OS_SELECTION: 'all' };
+for (const os of ['WINDOWS', 'MACOS'])
+	Object.assign(whole, { [`CI_PLAN_LANE_${os}`]: 'true', [`CI_PLAN_TAIL_${os}`]: 'true' });
+assert.equal(receive(create(whole), whole, jobs).release, 'false');
+refuses(() => receive(create(whole), whole, { ...jobs, complete: { result: 'skipped' } }));
 // A dev push that publishes nothing may leave any native lane out
 // (change-impact.cjs); it must then be skipped, never run.
 const docsOnly = {
@@ -381,20 +369,6 @@ function validateWorkflow(workflow) {
 	const caller = jobs.publication;
 	assert.equal(caller.uses, './.github/workflows/ci-release.yml');
 	assert.deepEqual(caller.needs, ['macos', 'windows', 'linux', 'core', 'complete']);
-	// Only a complete run of every system makes them, and Release waits for them.
-	const COMPLETE =
-		"needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'";
-	assert.deepEqual(jobs.complete, {
-		name: 'Complete checks',
-		needs: ['validate'],
-		if: COMPLETE,
-		uses: './.github/workflows/ci-complete.yml',
-		with: { release: "${{ needs.validate.outputs.release == 'true' }}" }
-	});
-	assert.equal(jobs.unstable.if, COMPLETE);
-	assert.equal(jobs.follow.if, "needs.validate.outputs.complete == 'true'");
-	assert.deepEqual(jobs.follow.permissions, { actions: 'write' });
-	assert.equal(jobs.follow.steps.length, 1, 'no code of the commit holds that token');
 	assert.equal(caller.if, 'always() && !cancelled()');
 	assert.deepEqual(caller.with, { os_lanes: selection, lane_results: '${{ toJSON(needs) }}' });
 	assert.deepEqual(Object.keys(releaseJobs), [
@@ -478,13 +452,7 @@ for (const mutate of [
 		w.root.jobs.publication.with.lane_results = '{}';
 	},
 	(w) => {
-		w.root.jobs.publication.needs = ['macos', 'windows', 'linux'];
-	},
-	(w) => {
 		w.root.jobs.publication.needs = ['macos', 'windows', 'linux', 'core'];
-	},
-	(w) => {
-		delete w.root.jobs.complete.if;
 	},
 	(w) => {
 		w.root.jobs.publication.if = 'success()';
