@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_managed_http_hops.lua
+--- tests/unit/core/network/engine/managed_http/test_hops.lua
 
 --- ==============================================================================
 --- MODULE: Managed HTTP Redirects, Owned Outputs and Interrupted Files
@@ -249,9 +249,10 @@ helpers.describe("managed HTTP: a redirect that is not followed", function()
 	end)
 end)
 
-helpers.describe("managed HTTP: an output written through its lease", function()
-	local function archive() return { output_target = {}, buffered = false, archive_redirects = true } end
+--- A fresh archive request.
+local function archive() return { output_target = {}, buffered = false, archive_redirects = true } end
 
+helpers.describe("managed HTTP: an output written through its lease", function()
 	helpers.it("hands the completion token over with the answer", function()
 		local token, asked = {}, {}
 		local _, state = Ports.new({ output = { next = function() end, complete = function(...) asked = { n = select("#", ...), ... }; return token end } })
@@ -289,6 +290,33 @@ helpers.describe("managed HTTP: an output written through its lease", function()
 		local _, results = state.start(archive())
 		state.curls[1].finish(Ports.success())
 		helpers.assert_eq({ #results, results[1].error, results.arguments[2] == nil }, { 1, "timeout", true })
+	end)
+end)
+
+helpers.describe("managed HTTP: an output that moves on", function()
+	helpers.it("lets the lease ask whether the request still stands", function()
+		for name, change in pairs({
+			nothing = function() end,
+			cancelled = function(run) run.operation:cancel() end,
+			expired = function(run) run.state.deadlines[1].expire() end,
+			late = function(run) run.state.now = 1000 end,
+			retargeted = function(run) run.options.output_target = {} end,
+		}) do
+			local run, answers = {}, {}
+			local state = redirecting(once, { output = { complete = function() return {} end, next = function(_, _, _, _, current)
+				answers[1] = current()
+				change(run)
+				answers[2] = current()
+				return {}
+			end } })
+			run.state, run.options, state.hold_deadlines = state, archive(), true
+			local results, request
+			run.operation, results, request = state.start(run.options)
+			run.options = request
+			state.curls[1].finish(Ports.failure({ status = 302 }))
+			helpers.assert_eq({ answers[1], answers[2], #state.curls }, { true, name == "nothing", name == "nothing" and 2 or 1 }, name)
+			helpers.assert_true(#results <= 1, name)
+		end
 	end)
 
 	helpers.it("moves to a new output before it follows, or ends", function()

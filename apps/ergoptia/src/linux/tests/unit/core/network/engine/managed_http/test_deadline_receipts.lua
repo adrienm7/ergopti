@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_managed_http_deadline_receipts.lua
+--- tests/unit/core/network/engine/managed_http/test_deadline_receipts.lua
 
 --- ==============================================================================
 --- MODULE: Managed HTTP Deadline Native Receipts

@@ -101,6 +101,24 @@ helpers.describe("curl client: owner names", function()
 		helpers.assert_eq({ second.started, second:is_settled(), asked, answers }, { false, true, 0, 0 })
 	end)
 
+	helpers.it("curl-owner: a start that fails does not forget a request begun meanwhile", function()
+		local client, answers = nil, {}
+		local state
+		client, state = Ports.client({ hook = function(fake)
+			local spawn, used = fake.spawn, 0
+			fake.spawn = function(...)
+				used = used + 1
+				if used > 1 then return spawn(...) end
+				client.get(URL, {}, {}, function(result) answers[#answers + 1] = result end)
+				return nil, "EAGAIN"
+			end
+		end })
+		helpers.assert_eq(client.get(URL, {}, {}, ignore), false)
+		helpers.assert_true(client.isActive(), "the second request still runs")
+		state.complete_request(1, OK_TEXT)
+		helpers.assert_eq(answers, { OK })
+	end)
+
 	helpers.it("curl-owner: cancelling nobody succeeds and signals nothing", function()
 		local client, state = Ports.client()
 		helpers.assert_true(client.cancel("nobody"))

@@ -11,6 +11,8 @@
 
 local Fixture = require("tests.support.core.fs.storage_adapter_fixture")
 local helpers, with_store = Fixture.helpers, Fixture.storage_cohort_fixture
+-- The native half exists under LuaJIT alone; plain Lua only has to load this file.
+if not pcall(require, "ffi") then return end
 local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local Shell = require("core.process.adapters.shell_runner")

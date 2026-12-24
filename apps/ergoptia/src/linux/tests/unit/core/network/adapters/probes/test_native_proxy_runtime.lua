@@ -12,6 +12,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+-- The native half exists under LuaJIT alone; plain Lua only has to load this file.
+if not pcall(require, "ffi") then return end
 local real_ffi = require("ffi")
 local Runtime = helpers.fresh_module("core.network.adapters.native_proxy_runtime")
 

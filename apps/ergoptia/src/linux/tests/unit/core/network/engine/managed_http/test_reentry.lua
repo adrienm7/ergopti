@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_managed_http_reentry.lua
+--- tests/unit/core/network/engine/managed_http/test_reentry.lua
 
 --- ==============================================================================
 --- MODULE: Managed HTTP Interruption at Every Port Call
@@ -14,7 +14,14 @@ local helpers = require("tests.helpers")
 local Ports = require("tests.support.core.managed_http_coordinator_ports")
 
 local NEXT = "https://next.invalid/file"
-local LATE = 5000
+-- The very end of the first budget: the last instant that is already too late.
+local LATE = 1000
+
+-- Ports that read or change something outside: none may be called for a request
+-- that is already over. The route, redirect and retry rules only compute, over
+-- an environment that is only read.
+local ASKS = { prepare = true, ["prepare headers"] = true, redirect = true, address = true,
+	["next output"] = true, ["complete output"] = true, deadline = true }
 
 --- A transfer another hop follows.
 local function moved() return Ports.failure({ status = 302 }) end
@@ -54,7 +61,7 @@ local function build(flow)
 	end
 	if flow.output then
 		overrides.output = {
-			next = function() state.event(state, "next output"); return {} end,
+			next = function() state.moved = (state.moved or 0) + 1; state.event(state, "next output"); return {} end,
 			complete = function() state.event(state, "complete output"); return {} end,
 		}
 	end
@@ -104,7 +111,7 @@ end
 --- @param run table
 local function turn(flow, run)
 	local state = run.state
-	if state.now >= LATE and state.deadlines[1] and not state.deadlines[1].settled then state.deadlines[1].expire() end
+	if state.now >= LATE and not run.timer_is_late and state.deadlines[1] and not state.deadlines[1].settled then state.deadlines[1].expire() end
 	for _, item in ipairs(state.proxies) do if not item.settled then item.finish({ ok = true }) end end
 	for index, item in ipairs(state.curls) do
 		if not item.settled then
@@ -125,10 +132,11 @@ end
 local function play(flow, at, interrupt, options)
 	local run = { calls = 0, authorizations = 0, results = {}, ports = {} }
 	run.coordinator, run.state, run.waits = build(flow)
-	--- Every transfer, lookup and wait started so far.
-	local function started() return #run.state.proxies + #run.state.curls + #run.waits end
+	--- Every transfer, lookup and wait started so far, and every move of the output.
+	local function started() return #run.state.proxies + #run.state.curls + #run.waits + (run.state.moved or 0) end
 	run.state.on_event = function(name, index)
 		run.calls, run.ports[index] = index, name
+		if run.hit and ASKS[name] then run.asked_after = run.asked_after or name end
 		if index ~= at then return end
 		-- A child under construction is already counted.
 		run.hit, run.started = name, started()
@@ -175,6 +183,7 @@ local function silent(run, label)
 	helpers.assert_eq({ #run.results, run.operation:is_settled() }, { 0, true }, label)
 	helpers.assert_eq(run.operation:settled_result().error, "cancelled", label)
 	helpers.assert_eq(run.total, run.started, label .. " starts nothing afterwards")
+	helpers.assert_eq(run.asked_after or "nothing", "nothing", label .. " asks nothing afterwards")
 	helpers.assert_eq({ run.coordinator.is_active(Ports.OWNER), run.coordinator.shutdown() }, { false, true }, label .. " leaves nothing owed")
 	helpers.assert_eq(#run.state.reports, 0, label)
 end
@@ -206,6 +215,14 @@ helpers.describe("managed HTTP: interrupted at every port call", function()
 				helpers.assert_eq(run.total, run.started, label .. " starts nothing afterwards")
 				helpers.assert_eq(run.operation:settled_result().error, "timeout", label)
 				helpers.assert_eq({ run.coordinator.shutdown(), #run.state.reports }, { true, 0 }, label)
+			end)
+		end)
+
+		helpers.it("a passed deadline is told by the clock when its timer is late: " .. flow.name, function()
+			sweep(flow, function(run) run.state.now, run.timer_is_late = LATE, true end, function(run, label)
+				local deadline = run.state.deadlines[1]
+				if deadline and deadline.deadline > LATE then return end
+				helpers.assert_eq({ #run.results, run.results[1].error, run.operation:is_settled(), run.total }, { 1, "timeout", true, run.started }, label)
 			end)
 		end)
 

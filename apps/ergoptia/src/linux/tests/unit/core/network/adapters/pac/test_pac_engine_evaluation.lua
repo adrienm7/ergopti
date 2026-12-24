@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+-- The native half exists under LuaJIT alone; plain Lua only has to load this file.
+if not pcall(require, "ffi") then return end
 local Ports = require("tests.support.core.network.pac_engine_ports")
 
 -- Native callbacks run from this file's calls: a compiled caller would forbid them.

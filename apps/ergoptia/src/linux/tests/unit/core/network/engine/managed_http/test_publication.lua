@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_managed_http_publication.lua
+--- tests/unit/core/network/engine/managed_http/test_publication.lua
 
 --- ==============================================================================
 --- MODULE: Managed HTTP Publication and Cancellation
@@ -73,6 +73,14 @@ helpers.describe("managed HTTP: the final result", function()
 		run.curl.finish(answer)
 		helpers.assert_eq(answer.body, "consumed")
 		helpers.assert_eq(run.operation:settled_result(), { ok = true, status = 200, body = "native" })
+		-- The same holds while the timer still closes, for an answer told as a copy.
+		run = direct({ owned_api = false }, { done = function(result) result.headers.kind = "consumed" end })
+		run.state.hold_deadlines = true
+		answer = { ok = true, status = 200, headers = { kind = "native" }, redirect_receipt = {} }
+		run.curl.logical(answer)
+		run.curl.finish(answer)
+		run.state.deadlines[1].settle()
+		helpers.assert_eq(run.operation:settled_result().headers, { kind = "native" })
 		run = direct({ owned_api = false })
 		run.curl.logical(Ports.success("early"))
 		run.curl.finish(Ports.success("physical"))
@@ -200,6 +208,24 @@ helpers.describe("managed HTTP: the budget", function()
 			helpers.assert_eq({ #run.results, run.curl.cancels }, { 1, 1 }, "a finished request does not expire")
 		end
 	end)
+end)
+
+helpers.describe("managed HTTP: a deadline beside another end", function()
+	helpers.it("does nothing when the timer fires after an end or a cancellation", function()
+		for _, owned in ipairs({ true, false }) do
+			local run = direct({ owned_api = owned })
+			run.curl.finish(Ports.success())
+			run.state.deadlines[1].expire()
+			helpers.assert_eq({ #run.results, run.results[1].ok, run.curl.cancels }, { 1, true, 0 })
+			run = direct({ owned_api = owned })
+			run.operation:cancel()
+			run.state.deadlines[1].expire()
+			helpers.assert_eq({ #run.results, run.curl.cancels }, { 0, 1 })
+			run = direct({ owned_api = owned })
+			run.state.deadlines[1].expire()
+			helpers.assert_eq(run.coordinator.is_active(Ports.OWNER), false, "an expired request is over, whatever the clock says")
+		end
+	end)
 
 	helpers.it("expires on a logical end that comes too late", function()
 		for _, case in ipairs({ { 999, true }, { 1000, false } }) do
@@ -233,6 +259,13 @@ helpers.describe("managed HTTP: the stream", function()
 		run.operation:cancel()
 		run.curl.chunk("cancelled")
 		helpers.assert_eq(bytes, {})
+	end)
+
+	helpers.it("delivers nothing after the timer fired, whatever the clock says", function()
+		local run, bytes = stream(true)
+		run.state.deadlines[1].expire()
+		run.curl.chunk("late")
+		helpers.assert_eq({ bytes, run.curl.cancels }, { {}, 1 })
 	end)
 
 	helpers.it("expires at the first piece past the budget", function()

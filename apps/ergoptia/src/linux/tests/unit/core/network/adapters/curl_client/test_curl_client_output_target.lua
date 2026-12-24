@@ -273,7 +273,15 @@ helpers.describe("curl client: archive reader", function()
 	end)
 
 	helpers.it("curl-archive-reader: cancelling inside a listener settles only after it returned", function()
-		local h = start({ native = { defer_close = true } })
+		-- Only the poll timer answers its close at once: the listener is all that is left.
+		local h = start({ native = { defer_close = true, hook = function(fake)
+			local close = fake.close
+			fake.close = function(handle, callback)
+				if handle.kind ~= "timer" then return close(handle, callback) end
+				handle.closing = true
+				callback()
+			end
+		end } })
 		local inside
 		h.input:on_reader_closed(h.ticket, h.producer, function()
 			h.operation:request_cancel()
