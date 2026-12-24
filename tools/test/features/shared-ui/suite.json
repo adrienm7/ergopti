@@ -1281,6 +1281,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/analysis/optimizer/tests/*/unit/*.test.js"],
 			"repro": "npm run test:optimizer-package"
+		},
+		{
+			"id": "analyzer-comparer-behaviour",
+			"ordinal": 1005,
+			"name": "the Comparer's real page shows, saves and hands over what its reader asks",
+			"cmd": "node",
+			"args": ["tools/test/test-analyzer-comparer-behaviour.cjs"],
+			"repro": "npm run test:analyzer-comparer-behaviour"
 		}
 	]
 }
