@@ -41,6 +41,7 @@
 
 // Kept here on purpose, written from the PE/COFF specification and kbd.h docs.
 const MACHINES = { 0x014c: 'x86', 0x8664: 'x64', 0xaa64: 'arm64' };
+const DIRECTORIES = 16;
 const SCN_EXECUTE = 0x20000000;
 const SCN_WRITE = 0x80000000;
 const SCN_INITIALIZED = 0x00000040;
@@ -81,6 +82,10 @@ function parsePe(bytes) {
 	const characteristics = b.readUInt16LE(pe + 22);
 	if (!(characteristics & 0x2000)) refuse('not a DLL');
 	const opt = pe + 24;
+	const dirOffset = opt + (machine === 'x86' ? 96 : 112);
+	const table = opt + optSize;
+	if (Math.max(dirOffset + 8 * DIRECTORIES, table + 40 * count) > b.length)
+		refuse('truncated headers');
 	const magic = b.readUInt16LE(opt);
 	const plus = magic === 0x20b;
 	if (!plus && magic !== 0x10b) refuse('unknown optional header');
@@ -88,15 +93,13 @@ function parsePe(bytes) {
 	const imageBase = plus ? Number(b.readBigUInt64LE(opt + 24)) : b.readUInt32LE(opt + 28);
 	const entry = b.readUInt32LE(opt + 16);
 	const subsystem = b.readUInt16LE(opt + 68);
-	const dirOffset = opt + (plus ? 112 : 96);
 	const dirs = [];
-	for (let i = 0; i < 16; i++)
+	for (let i = 0; i < DIRECTORIES; i++)
 		dirs.push({
 			rva: b.readUInt32LE(dirOffset + 8 * i),
 			size: b.readUInt32LE(dirOffset + 8 * i + 4)
 		});
 	const sections = [];
-	const table = opt + optSize;
 	for (let i = 0; i < count; i++) {
 		const at = table + 40 * i;
 		sections.push({

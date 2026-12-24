@@ -54,6 +54,35 @@ test('the PE signature and its file header must be in the file', () => {
 	refused(small('x64').put(PE, 4, 0x00004551), 'no PE signature');
 });
 
+test('the optional header, the directories and the section table are in the file', () => {
+	for (const [arch, directories] of [
+		['x86', PE + 24 + 96],
+		['x64', PE + 24 + 112],
+		['arm64', PE + 24 + 112]
+	]) {
+		// Headers alone, without exports or relocations: nothing past them is read.
+		const headers = (optionalSize, sections) => {
+			const image = small(arch)
+				.put(PE + 20, 2, optionalSize)
+				.put(PE + 6, 2, sections);
+			image.bytes.fill(0, directories, directories + 16 * 8);
+			return image.bytes;
+		};
+		const sizes = { x86: 224, x64: 240, arm64: 240 };
+		const cut = (bytes, end) => refuses(() => parsePe(bytes.subarray(0, end)), 'truncated headers');
+		// The section table ends the headers.
+		const usual = headers(sizes[arch], 2);
+		const tableEnd = PE + 24 + sizes[arch] + 2 * 40;
+		for (const end of [PE + 24, PE + 25, directories, directories + 127, tableEnd - 1])
+			cut(usual, end);
+		assert.equal(parse({ bytes: usual.subarray(0, tableEnd) }).sections.length, 2);
+		// A declared size too small for the directories does not hide their end.
+		const short = headers(8, 0);
+		cut(short, directories + 127);
+		assert.equal(parse({ bytes: short.subarray(0, directories + 128) }).dirs.length, 16);
+	}
+});
+
 test('an image is a DLL for a known machine', () => {
 	refused(small('x64').put(PE + 4, 2, 0x01c4), 'unknown machine');
 	// Every characteristic except IMAGE_FILE_DLL.
