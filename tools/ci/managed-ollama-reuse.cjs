@@ -11,6 +11,9 @@
  * same sources: GitHub had no Apple silicon Mac for half the jobs of 2026-12-22
  * and 23, and the application, which builds on Intel, waited for one.
  *
+ * An unpublished run whose qualifying cell failed or found no Mac packages the
+ * archive its build cell made: nothing but that application says whether it starts.
+ *
  * Commands (both read the GitHub Actions environment):
  *   await-qualified  require the inputs of this run, or install the kept Apple
  *                    silicon ones, and output the artifact pattern to download
@@ -33,9 +36,12 @@ const {
 	listAll,
 	members,
 	qualifiedArtifactName,
+	qualifierCell,
 	regular,
+	select,
 	selectQualified,
-	sha256
+	sha256,
+	verify
 } = require('./managed-ollama-handoff.cjs');
 
 const { REPO_ROOT: ROOT } = repoPaths;
@@ -48,6 +54,8 @@ const BUILD_INPUTS = Object.freeze([
 	repoPaths.rel('github') + '/actions/build-managed-ollama/action.yml',
 	repoPaths.rel('ai', 'data/ollama_release.json')
 ]);
+// The archive and its provenance: what a qualifying cell hands to Build.
+const PACKAGED_MEMBERS = 2;
 // How long Build waits for the cells of its own run.
 const WAIT_MINUTES = 40;
 
@@ -177,6 +185,54 @@ async function reuseQualified() {
 	return true;
 }
 
+/**
+ * Chooses what Build packages: the qualified inputs, and for an unpublished run the
+ * sealed build of each architecture whose qualifying cell ended without success.
+ * @param {object[]} jobs Jobs of the run.
+ * @param {object[]} artifacts Its artifacts.
+ * @param {{sha: string, runId: string, attempt: number}} context The build job's run.
+ * @param {string[]} architectures Those this run must provide.
+ * @param {boolean} isPublishable Whether the run may publish what it builds.
+ * @returns {{state: 'wait'}|{state: 'ready', names: string[], unqualified: object[]}}
+ */
+function selectPackaged(jobs, artifacts, context, architectures, isPublishable) {
+	const isRed = (architecture) => {
+		const cell = qualifierCell(jobs, architecture);
+		return !isPublishable && cell?.status === 'completed' && cell.conclusion !== 'success';
+	};
+	const unqualified = architectures.filter(isRed).map((architecture) => ({
+		architecture,
+		...select(jobs, artifacts, { ...context, architecture })
+	}));
+	const others = architectures.filter((architecture) => !isRed(architecture));
+	const qualified =
+		others.length === 0
+			? { state: 'ready', names: [] }
+			: selectQualified(jobs, artifacts, context, others);
+	if (qualified.state !== 'ready' || unqualified.some(({ state }) => state !== 'ready'))
+		return { state: 'wait' };
+	return { state: 'ready', names: qualified.names, unqualified };
+}
+
+/** Installs the sealed build of an architecture nothing qualified. */
+function installUnqualified({ architecture, id, attempt }, run) {
+	const directory = path.join(
+		process.env.RUNNER_TEMP,
+		'managed-ollama-unqualified-' + architecture
+	);
+	fetchArtifact(id, directory);
+	const { files } = verify(directory, { ...run, architecture }, ROOT, attempt);
+	const inputs = path.join(process.env.RUNNER_TEMP, 'managed-ollama-package', 'inputs');
+	fs.mkdirSync(inputs, { recursive: true });
+	for (const member of members(contractOf(ROOT).contract, architecture).slice(0, PACKAGED_MEMBERS))
+		fs.writeFileSync(path.join(inputs, member), files.get(member), { flag: 'wx' });
+	console.log(
+		'::warning::The ' +
+			architecture +
+			' Ollama of this build was not qualified: its cell failed or found no Mac. This run publishes nothing.'
+	);
+}
+
 /** Finds every input Build packages and names those it must download. */
 async function awaitQualified() {
 	const run = {
@@ -188,12 +244,16 @@ async function awaitQualified() {
 	const own = Object.keys(LABELS).filter(
 		(architecture) => !reused || architecture !== REUSED_ARCHITECTURE
 	);
-	const { names } = await awaitArtifact(
+	const isPublishable = process.env.ERGOPTI_DEV_RELEASE_RELEASE === 'true';
+	const { names, unqualified } = await awaitArtifact(
 		run,
 		WAIT_MINUTES,
-		(jobs, artifacts, context) => selectQualified(jobs, artifacts, context, own),
+		(jobs, artifacts, context) => selectPackaged(jobs, artifacts, context, own, isPublishable),
 		'qualified inputs'
 	);
+	for (const build of unqualified) installUnqualified(build, run);
+	// Without a name the next step has nothing to download, and skips.
+	if (names.length === 0) return;
 	console.log('Qualified managed Ollama inputs ready: ' + names.join(', '));
 	// Only what this run must provide: its own Apple silicon inputs, finished
 	// meanwhile, would replace the reused archive under another commit's name.
@@ -211,7 +271,13 @@ async function main(args) {
 	);
 }
 
-module.exports = { mayReuse, reusableArtifactName, selectReusable, verifyReusable };
+module.exports = {
+	mayReuse,
+	reusableArtifactName,
+	selectPackaged,
+	selectReusable,
+	verifyReusable
+};
 if (require.main === module)
 	main(process.argv.slice(2)).catch((error) => {
 		console.error('[FAIL] qualified managed Ollama inputs: ' + error.message);

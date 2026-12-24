@@ -80,6 +80,7 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const BOUND = { timeout: require('./lib/hang-bound.cjs').HANG_BOUND_MS };
 const pipeline = require('./ci-full-default.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const scoped = require('./fixtures/ci-scoped-full-branches.cjs');
@@ -4426,9 +4427,8 @@ const MACOS_BUILD_NEEDS_BLOCK = '    needs:\n      - e2e-ollama-build\n      - e
 const MACOS_BUILD_NEEDS =
 	'      actions: read\n' +
 	MACOS_BUILD_NEEDS_BLOCK +
-	"    runs-on: ${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}\n";
-const MACOS_LAUNCH_NEEDS =
-	'    needs:\n      - package-macos\n    runs-on: ${{ fromJSON(needs.package-macos';
+	'    # Outside a release a red cell never hides whether the application starts';
+const MACOS_LAUNCH_NEEDS = `    needs:\n      - package-macos\n    if: ${START.launch}\n`;
 const MACOS_INTEGRATION_NEEDS = '    needs:\n      - test-hs\n    outputs:\n';
 for (const [what, rel, from, to] of [
 	[

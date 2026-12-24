@@ -179,4 +179,45 @@ assert.deepEqual(Handoff.selectQualified(done, uploaded, RUN, ['amd64']), {
 	names: [uploaded[0].name]
 });
 
+// An unpublished run packages the sealed build of a cell that failed or found no Mac.
+{
+	const cell = (suffix, conclusion) => ({
+		name: suffix,
+		status: conclusion === null ? 'in_progress' : 'completed',
+		conclusion,
+		run_attempt: 1
+	});
+	const sealed = (architecture, id) => ({
+		id,
+		name: Handoff.artifactName({ ...RUN, attempt: 1, architecture }),
+		expired: false
+	});
+	const jobs = (intel, apple) => [
+		cell(Handoff.producerJobSuffix('amd64'), 'success'),
+		cell(Handoff.producerJobSuffix('arm64'), 'success'),
+		cell(Handoff.qualifierJobSuffix('amd64'), intel),
+		cell(Handoff.qualifierJobSuffix('arm64'), apple)
+	];
+	const files = [...uploaded, sealed('amd64', 2), sealed('arm64', 3)];
+	const both = ['arm64', 'amd64'];
+	const chosen = Reuse.selectPackaged(jobs('success', 'cancelled'), files, RUN, both, false);
+	assert.deepEqual(chosen.names, [uploaded[0].name], 'the qualified one is still the one packaged');
+	assert.deepEqual(
+		chosen.unqualified.map(({ architecture, id }) => [architecture, id]),
+		[['arm64', 3]]
+	);
+	const none = Reuse.selectPackaged(jobs('failure', 'failure'), files, RUN, both, false);
+	assert.deepEqual([none.state, none.names, none.unqualified.length], ['ready', [], 2]);
+	assert.equal(
+		Reuse.selectPackaged(jobs(null, 'failure'), files, RUN, both, false).state,
+		'wait',
+		'a cell still running may qualify its archive'
+	);
+	assert.throws(
+		() => Reuse.selectPackaged(jobs('success', 'failure'), files, RUN, both, true),
+		/concluded failure/,
+		'a release packages qualified archives alone'
+	);
+}
+
 console.log('PASS: an earlier run lends its Apple silicon Ollama for the same sources only.');

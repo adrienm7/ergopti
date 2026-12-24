@@ -9,7 +9,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const yaml = require('yaml');
-const { complete, admitBuild } = require('../ci/ci-stage-status.cjs');
+const { brokenChain, complete, admitBuild } = require('../ci/ci-stage-status.cjs');
+const start = require('./fixtures/lane-start-conditions.cjs');
 const { loadPlan } = require('../ci/linux-install-matrix.cjs');
 const installPlan = loadPlan(path.resolve(__dirname, '../..'));
 
@@ -544,7 +545,8 @@ function validateWorkflow(platform, workflow) {
 		build.steps.some(
 			(step) =>
 				step.run === 'node tools/ci/ci-stage-status.cjs admit-build ' + platform &&
-				step.env?.NEEDS === '${{ toJSON(needs) }}'
+				step.env?.NEEDS === '${{ toJSON(needs) }}' &&
+				step.env?.RELEASE === '${{ inputs.release }}'
 		)
 	);
 	if (platform === 'linux') {
@@ -561,8 +563,8 @@ function validateWorkflow(platform, workflow) {
 			'Linux Build must forward the actual complete install metadata'
 		);
 	}
-	// Build carries the default admission of every lane: success of E2E alone.
-	assert.equal(build.if, undefined, 'Build must not carry a manual-dispatch exception');
+	for (const id of [names[platform][I.build], names[platform][I.install]])
+		assert.equal(workflow.jobs[id].if, start[id], id);
 }
 for (const platform of Object.keys(names)) {
 	const workflow = yaml.parse(
@@ -653,5 +655,22 @@ for (const platform of Object.keys(names)) {
 				assert.throws(() => validateWorkflow(platform, changed));
 			});
 	}
+}
+
+// A red test never hides whether the application starts, outside a release alone: Build
+// and Install run, and the verdict still refuses every stage that did not succeed.
+for (const platform of Object.keys(names)) {
+	const e2e = names[platform][I.e2e];
+	const needs = (result, outputs = {}) => JSON.stringify({ [e2e]: { result, outputs } });
+	for (const result of ['failure', 'skipped', 'cancelled'])
+		check(() => {
+			assert.equal(brokenChain(platform, needs(result), 'false'), result);
+			assert.equal(brokenChain(platform, needs(result), 'true'), null, 'a release stays strict');
+			assert.throws(() => admitBuild(platform, needs(result), current));
+			refuse(run(platform, { [I.e2e]: result }), platform);
+		});
+	check(() => assert.equal(brokenChain(platform, needs('success'), 'false'), null));
+	check(() => assert.throws(() => brokenChain(platform, needs('unknown'), 'false')));
+	check(() => assert.throws(() => brokenChain(platform, needs('failure'), undefined)));
 }
 console.log('Adjacent scheduler custody: ' + controls + ' controls passed');

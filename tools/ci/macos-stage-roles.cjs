@@ -573,6 +573,32 @@ function recordLot(stage, selected, result, prior, context, host, attempt, lot, 
 	return record(stage, selected, result, prior, context, host, attempt);
 }
 
+/**
+ * Why a run that is never published builds or launches without the proof of its earlier
+ * stages, or null when the strict chain decides. A red Ollama cell once skipped Build,
+ * and with it every launch of the application, for 32 dev runs in a row (2026-12-24).
+ * Such a job hands on no receipt, so the lane's verdict, which requires them all,
+ * stays red.
+ * @param {string} receiver The receiving stage.
+ * @param {object} needs What GitHub says of the jobs it needs.
+ * @param {object} context The run.
+ * @returns {string|null}
+ */
+function brokenChain(receiver, needs, context) {
+	if (context.release) return null;
+	if (receiver === 'testbuild') {
+		const [build] = STAGE_JOBS.build;
+		return needs[build]?.outputs?.proven === 'false' ? 'an earlier stage failed' : null;
+	}
+	if (receiver !== 'build') return null;
+	const jobs = PREDECESSORS.build.flatMap((stage) => STAGE_JOBS[stage]);
+	fields(needs, jobs);
+	const red = jobs.filter((job) => needs[job].result !== 'success');
+	return red.length === 0
+		? null
+		: red.map((job) => job + ' ended as ' + needs[job].result).join(', ');
+}
+
 function identity(value) {
 	return [value.role, value.runner, value.scenario].join('/');
 }
@@ -867,6 +893,17 @@ function main(args) {
 						),
 				execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8', timeout: 10000 }).trim()
 			);
+		const needs = parseClosedJson(process.env.MACOS_STAGE_NEEDS);
+		const broken = brokenChain(stage, needs, context);
+		fs.appendFileSync(process.env.GITHUB_OUTPUT, 'proven=' + (broken === null) + '\n');
+		if (broken !== null) {
+			console.log(
+				'::warning::' +
+					broken +
+					': this job only shows whether the application installs and starts, and the lane stays red.'
+			);
+			return;
+		}
 		save(
 			output,
 			admit(
@@ -875,7 +912,7 @@ function main(args) {
 				SINGLE_CELL_STAGES.includes(stage)
 					? undefined
 					: parseClosedJson(process.env.MACOS_STAGE_METADATA),
-				parseClosedJson(process.env.MACOS_STAGE_NEEDS),
+				needs,
 				context,
 				Number(process.env.GITHUB_RUN_ATTEMPT),
 				() => readReceipts(input)
@@ -919,6 +956,7 @@ function main(args) {
 }
 
 module.exports = {
+	brokenChain,
 	unitGroups,
 	STAGES,
 	STAGE_JOBS,

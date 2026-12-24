@@ -21,6 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
 const pipeline = require('./ci-pipeline.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const { verifyAggregate } = require('./linux-ci-evidence.cjs');
 
@@ -191,10 +192,9 @@ function problems(text, manifest = MANIFEST) {
 	// Downstream: the build, the verdict and the release wait for every row.
 	if (JSON.stringify(workflow.jobs['package-linux']?.needs) !== JSON.stringify([JOB]))
 		found.push('package-linux must need ' + JOB + ' (the whole matrix)');
-	// No job-level if: the default admission requires the aggregate matrix result
-	// to be a success, on a manual dispatch as well.
-	if (workflow.jobs['package-linux']?.if !== undefined)
-		found.push('package-linux must require the aggregate matrix result alone');
+	// A release requires the aggregate matrix result; another run builds without it.
+	if (workflow.jobs['package-linux']?.if !== START['package-linux'])
+		found.push('package-linux must require the aggregate matrix result in a release');
 	return found;
 }
 
