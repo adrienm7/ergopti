@@ -24,6 +24,7 @@
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
 
 const MODULES = 'node_modules';
 const CACHE = '.cache';
@@ -40,6 +41,8 @@ const NO_NETWORK = 'http://127.0.0.1:9';
 function git(folder, args) {
 	const result = spawnSync('git', args, {
 		cwd: folder,
+		// A hook's GIT_DIR would send these commands to the real repository.
+		env: isolatedGitEnv(),
 		encoding: 'utf8',
 		maxBuffer: OUTPUT_BYTES
 	});
@@ -63,6 +66,7 @@ function openRepository(source, root) {
 	const refs = git(source, ['for-each-ref', '--format=create %(refname) %(objectname)']);
 	const updated = spawnSync('git', ['update-ref', '--stdin'], {
 		cwd: root,
+		env: isolatedGitEnv(),
 		input: refs.replace(/^create (\S+) (\S+)$/gm, 'update $1 $2'),
 		encoding: 'utf8'
 	});

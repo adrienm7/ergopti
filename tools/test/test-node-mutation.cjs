@@ -24,6 +24,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { rel } = require('../lib/repo-paths.cjs');
+const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 const { listNodeMutants, parses } = require('../mutation/node-mutants.cjs');
 const { reachingScripts } = require('../mutation/node-checks.cjs');
 const { openNodeLane } = require('../mutation/node-lane.cjs');
@@ -127,7 +128,8 @@ function writeRepository(root) {
 		fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
 		fs.writeFileSync(path.join(root, file), text);
 	}
-	const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
+	const git = (...args) =>
+		execFileSync('git', args, { cwd: root, env: isolatedGitEnv(), stdio: 'ignore' });
 	git('init', '-q');
 	git('add', '-A');
 	git('-c', 'user.name=a', '-c', 'user.email=a@example.com', 'commit', '-q', '-m', 'sample');
