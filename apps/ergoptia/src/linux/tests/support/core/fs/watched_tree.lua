@@ -1,0 +1,226 @@
+--- tests/support/core/fs/watched_tree.lua
+
+--- ==============================================================================
+--- MODULE: Watched Tree Fixture for the File Watchers Tests
+--- DESCRIPTION:
+--- Loads a private core/fs/engine/file_watchers.lua over a real temporary
+--- folder, with the clock, the keyboard-quiet answer, the native watch handles
+--- and the log in the test's hands.
+---
+--- FEATURES & RATIONALE:
+--- 1. The folder is real, so what a stat, a listing or a `date` answers is
+---    never invented. Only the delivery of the watch events is scripted: a case
+---    chooses which event arrives and when, without a wait.
+--- 2. The three hosts are the three bindings a Linux machine can have: "luv"
+---    (inotify), "posix" (luaposix, polling) and "shell" (neither, polling).
+--- 3. The folder is outside /tmp, whose .lua files the watchers ignore.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+local luv = require("luv")
+
+local M = {}
+
+local MODULE = "core.fs.engine.file_watchers"
+local LEVELS = { "debug", "trace", "done", "info", "start", "success", "warn", "error" }
+
+--- A parent folder the .lua filter does not treat as system noise.
+--- @return string
+local function outside_tmp()
+	local base = os.getenv("TMPDIR")
+	if base and base ~= "" and not (base .. "/"):find("^/tmp/") then return base end
+	return "/var/tmp"
+end
+
+--- Removes a folder and everything in it, without following a link.
+--- @param path string
+local function remove_tree(path)
+	local stat = luv.fs_lstat(path)
+	if not stat then return end
+	if stat.type ~= "directory" then assert(luv.fs_unlink(path)); return end
+	local request = assert(luv.fs_scandir(path))
+	while true do
+		local name = luv.fs_scandir_next(request)
+		if not name then break end
+		remove_tree(path .. "/" .. name)
+	end
+	assert(luv.fs_rmdir(path))
+end
+
+--- The luaposix calls the watchers use, answered from the real folder: a stat
+--- of the link itself and a listing that holds "." and "..".
+--- @return table posix
+local function posix_port()
+	return {
+		stat = function(path)
+			local stat = luv.fs_lstat(path)
+			if not stat then return nil, "No such file or directory", 2 end
+			return { type = stat.type == "file" and "regular" or stat.type, dev = stat.dev, ino = stat.ino,
+				mtime = { sec = stat.mtime.sec, nsec = stat.mtime.nsec } }
+		end,
+		dir = function(path)
+			local request, detail = luv.fs_scandir(path)
+			if not request then return nil, detail end
+			local names = { ".", ".." }
+			while true do
+				local name = luv.fs_scandir_next(request)
+				if not name then break end
+				names[#names + 1] = name
+			end
+			return names
+		end,
+	}
+end
+
+--- The libuv calls the watchers use: real metadata, scripted watch handles.
+--- @param world table
+--- @return table luv
+local function luv_port(world)
+	local port = { constants = {}, fs_stat = luv.fs_stat, fs_lstat = luv.fs_lstat, fs_opendir = luv.fs_opendir }
+	function port.new_fs_event()
+		local handle = { stops = 0, closes = 0 }
+		world.handles[#world.handles + 1] = handle
+		return handle
+	end
+	function port.fs_event_start(handle, path, flags, callback)
+		assert(type(flags) == "table" and type(callback) == "function", "fs_event_start arity")
+		handle.path, handle.flags, handle.fire = path, flags, callback
+		if world.on_start then
+			local answer = { world.on_start(path, handle) }
+			if answer[1] == "refuse" then return answer[2], answer[3] end
+		end
+		handle.started = true
+		return 0
+	end
+	function port.fs_event_stop(handle)
+		handle.stops = handle.stops + 1
+		if world.on_stop then return world.on_stop(handle) end
+		return 0
+	end
+	function port.close(handle, callback)
+		handle.closes = handle.closes + 1
+		if world.on_close then return world.on_close(handle, callback) end
+		handle.closed = true
+		callback()
+	end
+	return port
+end
+
+--- Opens a world, runs a case in it and removes everything it made.
+--- @param options table { backend, luv?, posix?, modules?, tmp? }: extra or
+---   replaced native calls (false removes one) and replaced modules.
+--- @param body function Receives the world.
+function M.run(options, body)
+	local parent = options.tmp and "/tmp" or outside_tmp()
+	local world = { now = 1000, quiet = true, reloads = 0, sources = 0, handles = {}, records = {} }
+	world.root = assert(luv.fs_mkdtemp(parent .. "/ergopti_watched_XXXXXX"))
+
+	function world.at(name) return name == "" and world.root or world.root .. "/" .. name end
+	function world.mkdir(name) assert(luv.fs_mkdir(world.at(name), 448)); return world.at(name) end
+	--- Sets a file's own timestamp, so no case waits for the clock to move.
+	function world.date(name, seconds) assert(luv.fs_utime(world.at(name), seconds, seconds)) end
+	function world.write(name, seconds)
+		local file = assert(io.open(world.at(name), "w"))
+		assert(file:write(name)); assert(file:close())
+		world.date(name, seconds or 100)
+		return world.at(name)
+	end
+	function world.link(target, name) assert(luv.fs_symlink(target, world.at(name))); return world.at(name) end
+	function world.rename(from, to) assert(luv.fs_rename(world.at(from), world.at(to))) end
+	function world.remove(name) remove_tree(world.at(name)) end
+
+	--- Watch handles that were started and not closed, by path relative to the root.
+	function world.armed()
+		local paths = {}
+		for _, handle in ipairs(world.handles) do
+			if handle.started and not handle.closed then
+				local path = handle.path
+				paths[#paths + 1] = path == world.root and "." or path:sub(1, #world.root + 1) == world.root .. "/"
+					and path:sub(#world.root + 2) or path == world.root:match("^(.*)/[^/]+$") and ".." or path
+			end
+		end
+		table.sort(paths)
+		return paths
+	end
+	--- The last live handle on a path.
+	function world.handle(name)
+		for index = #world.handles, 1, -1 do
+			local handle = world.handles[index]
+			if handle.path == world.at(name) and not handle.closed then return handle end
+		end
+		error("no live handle on " .. world.at(name))
+	end
+	--- Delivers one event to every live handle on a path.
+	function world.emit(name, filename, events, err)
+		local reached = {}
+		for _, handle in ipairs(world.handles) do
+			if handle.path == world.at(name) and handle.started and not handle.closed then reached[#reached + 1] = handle end
+		end
+		assert(#reached > 0, "no live handle on " .. world.at(name))
+		for _, handle in ipairs(reached) do handle.fire(err, filename, events) end
+	end
+	--- Moves the clock and runs the daemon's periodic step.
+	function world.pump(milliseconds)
+		world.now = world.now + (milliseconds or 0)
+		world.watcher.pump()
+		return world.reloads
+	end
+	--- Pumps once past the edit window and answers how many reloads that made.
+	function world.settle()
+		local before = world.reloads
+		world.pump(500)
+		return world.reloads - before
+	end
+	function world.start(start_options)
+		local merged = { now_ms = function() return world.now end, input_quiet = function() return world.quiet end,
+			on_reload = function() world.reloads = world.reloads + 1 end }
+		for name, value in pairs(start_options) do merged[name] = value end
+		return world.watcher.start(merged)
+	end
+	--- The texts logged at one level.
+	function world.logged(level)
+		local texts = {}
+		for _, record in ipairs(world.records) do if record.level == level then texts[#texts + 1] = record.text end end
+		return texts
+	end
+
+	local logger = {}
+	for _, level in ipairs(LEVELS) do
+		logger[level] = function(owner, format, ...)
+			world.records[#world.records + 1] = { level = level, owner = owner, text = string.format(format, ...) }
+		end
+	end
+	local replaced = { ["core.logger.engine.shim"] = logger, luv = false, posix = false }
+	if options.backend == "luv" then replaced.luv = luv_port(world) end
+	if options.backend == "posix" then replaced.posix = posix_port() end
+	for _, name in ipairs({ "luv", "posix" }) do
+		for method, native in pairs(options[name] or {}) do replaced[name][method] = native or nil end
+	end
+	for name, module in pairs(options.modules or {}) do replaced[name] = module end
+	-- Loaded on the real bindings first: only the watchers meet the replaced ones.
+	for _, name in ipairs({ "core.fs.adapters.file_system", "core.fs.engine.native_directory", "core.fs.engine.source_tree",
+		"core.process.adapters.shell_runner", "core.lifecycle.engine.reload.gate", "diagnostics.engine.runtime_log",
+		"core.logger.engine.monotonic" }) do require(name) end
+	local names, preloads = {}, {}
+	for name in pairs(replaced) do names[#names + 1] = name; preloads[name] = package.preload[name] end
+	local restore = helpers.keep_loaded(names)
+	for name, module in pairs(replaced) do
+		package.loaded[name] = module or nil
+		if not module then package.preload[name] = function() error("module '" .. name .. "' not found") end end
+	end
+	local loaded, watcher = pcall(helpers.fresh_module, MODULE)
+	for _, name in ipairs(names) do package.preload[name] = preloads[name] end
+	restore()
+
+	local ok, err = loaded, watcher
+	if loaded then
+		world.watcher = watcher
+		ok, err = xpcall(function() body(world) end, function(message) return debug.traceback(message, 2) end)
+		world.on_start, world.on_stop, world.on_close = nil, nil, nil
+		pcall(watcher.stop)
+	end
+	remove_tree(world.root)
+	if not ok then error(err, 0) end
+end
+
+return M
