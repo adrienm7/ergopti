@@ -589,6 +589,7 @@ local MODULES = {
 	"tests.unit.hotstrings.engine.engine.test_collision_report",
 	"tests.unit.hotstrings.engine.engine.test_language_conflicts_match",
 	"tests.unit.hotstrings.engine.engine.test_sentence_language_texts",
+	"tests.unit.hotstrings.engine.engine.test_matcher_edges",
 	"tests.unit.hotstrings.engine.engine.test_output_token_vectors",
 	"tests.unit.hotstrings.engine.engine.test_cascade_net_edit",
 	"tests.unit.hotstrings.engine.engine.test_injection_plan",
