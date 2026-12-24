@@ -123,7 +123,7 @@ local ACTIVE = {
 	{ { { id = "Shared Keys", selected = true } }, false },
 	{ { { id = "x", name = "Shared", selected = true } }, false },
 	{ { { id = "Shared Keys", selected = true }, { id = "Bepo Keys", selected = true } }, false },
-	{ { { id = "x", name = "Ergopti+ v2.2.2", selected = true } }, "plus" },
+	{ { { id = "x", name = "Ergopti v2.2.2", selected = true } }, "plus" },
 	{ { { id = "x", name = "", selected = true } }, "" },
 }
 
@@ -131,7 +131,7 @@ local function active_cases()
 	helpers.it("names the layout typing now by its identifier, then its names, never by guess", function()
 		Fixture.run({ shipped = true }, function(registry, deps, mac)
 			local entries = { { "one", "Shared", "Shared Keys" }, { "two", "Shared", "Shared Keys" },
-				{ "plus", "Ergopti Plus", "Ergopti_v2_2_2_plus" } }
+				{ "plus", "Sample", "Ergopti_v2_2_2" } }
 			for _, entry in ipairs(INSTALLED) do entries[#entries + 1] = entry end
 			record(mac, entries)
 			for index, case in ipairs(ACTIVE) do
