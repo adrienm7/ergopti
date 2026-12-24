@@ -28,6 +28,7 @@ const { RULES } = require('./lib/visual-geometry/index.cjs');
 const { PROOFS, ruleOf } = require('./lib/visual-geometry/proofs.cjs');
 const { settleRequests } = require('./lib/site-visit.cjs');
 const { LANGUAGES, TEXT_CHECKS } = require('./lib/visual-geometry/views.cjs');
+const { together } = require('./lib/visual-geometry/walks.cjs');
 const {
 	REPEATED,
 	collector,
@@ -112,6 +113,8 @@ function checkArguments() {
 	assert.equal(listOfRun('app', '--only=changelog'), null);
 	assert.equal(listOfRun('site', 'build', '--language=de'), 'site-de');
 	assert.equal(listOfRun('site', 'build'), null, 'The site is judged one language at a time');
+	assert.equal(listOfRun('app', '--fonts=wide'), null, 'The list is written in the measured fonts');
+	assert.throws(() => readArguments(['app', '--fonts=xx']), /Unknown fonts/);
 	assert.throws(() => readArguments(['app', '--language=xx']), /Unknown language/);
 	assert.throws(() => readArguments(['site']), /site directory/);
 }
@@ -201,7 +204,15 @@ for (const check of [
 	checkWrittenExceptions
 ])
 	check();
+/** A page that never answers fails its walk by name instead of holding it. */
+const checkFrozenPage = () =>
+	assert.rejects(
+		() => together([{ route: '/frozen', language: 'en' }], 1, () => new Promise(() => {}), 50),
+		/Walk of \/frozen, en: no answer in 50 ms/
+	);
+
 checkSettling()
+	.then(checkFrozenPage)
 	.then(() =>
 		console.log(`Visual geometry: ${ALL_RULES.length} rules, their proofs and the list hold.`)
 	)

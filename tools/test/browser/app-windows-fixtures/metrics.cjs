@@ -370,6 +370,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 				// A figure's explanation opens on keyboard focus, not on hover only,
 				// Escape hides it, and the next figure's opens (WCAG 1.4.13).
 				name: 'card-tip',
+				placed: true,
 				enter: async (page) => {
 					await showsScreenView(page, 'switches');
 					const marks = page.locator('#view_switches .tooltip');

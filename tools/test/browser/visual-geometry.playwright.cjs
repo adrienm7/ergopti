@@ -25,7 +25,7 @@
  *
  * Usage: visual-geometry.playwright.cjs app|site [site-directory base-path]
  * [--only=screen,…] [--language=fr,…] [--report=file.json] [--shots=folder]
- * [--shrink]. The app is judged in every language at once, the site in one
+ * [--fonts=wide] [--shrink]. The app is judged in every language at once, the site in one
  * (--language=fr); any other run prints without comparing.
  * ==============================================================================
  */
@@ -36,7 +36,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { name } = require('../../lib/products.cjs');
-const { proveFonts, withMeasuredFonts } = require('../lib/measured-fonts.cjs');
+const { SETS, proveFonts, withMeasuredFonts } = require('../lib/measured-fonts.cjs');
 const { LANGUAGES, measureDocument } = require('../lib/visual-geometry/views.cjs');
 const { proveRules } = require('../lib/visual-geometry/proofs.cjs');
 const { walkApp, walkSite } = require('../lib/visual-geometry/walks.cjs');
@@ -60,10 +60,12 @@ const SLOWEST = 8;
 
 /**
  * The list a run is judged by: the app's, or the site's in the one language it
- * walked (CI walks them side by side); none for a run of some screens only.
+ * walked (CI walks them side by side); none for a run of some screens only
+ * or in other fonts.
  */
-function listName(part, { only, language = '' }) {
-	if (only || (part === 'app') === Boolean(language) || language.includes(',')) return null;
+function listName(part, { only, fonts, language = '' }) {
+	if (only || fonts || (part === 'app') === Boolean(language) || language.includes(','))
+		return null;
 	return language ? `${part}-${language}` : part;
 }
 
@@ -74,7 +76,7 @@ function readArguments(args) {
 			.map((arg) => {
 				const [, name, value] = /^--([a-z]+)(?:=(.*))?$/.exec(arg) || [];
 				assert.ok(
-					['only', 'language', 'report', 'shots', 'shrink'].includes(name),
+					['only', 'language', 'fonts', 'report', 'shots', 'shrink'].includes(name),
 					'Unknown argument ' + arg
 				);
 				return [name, value ?? true];
@@ -86,8 +88,11 @@ function readArguments(args) {
 	const languages = flags.language ? flags.language.split(',') : Object.keys(LANGUAGES);
 	for (const language of languages)
 		assert.ok(Object.hasOwn(LANGUAGES, language), 'Unknown language ' + language);
+	const { fonts = 'measured' } = flags;
+	assert.ok(Object.hasOwn(SETS, fonts), 'Unknown fonts ' + fonts);
 	return {
 		part,
+		fonts,
 		site: site && path.resolve(site),
 		basePath,
 		languages,
@@ -103,7 +108,7 @@ function readArguments(args) {
 async function measure(options, browser) {
 	const defects = collector();
 	let renderings = 0;
-	await proveFonts(browser);
+	await proveFonts(browser, options.fonts);
 	await proveRules(browser);
 	const walk = options.part === 'app' ? walkApp : walkSite;
 	const times = await walk({ ...options, browser, workers: WORKERS }, async (rendering) => {
@@ -115,7 +120,7 @@ async function measure(options, browser) {
 }
 
 /** Opens a browser with the same fonts on every Linux host while a function uses it. */
-function withBrowser(chromium, use) {
+function withBrowser(chromium, fonts, use) {
 	return withMeasuredFonts(async (env) => {
 		const executablePath = process.env.CHROMIUM_EXECUTABLE;
 		const browser = await chromium.launch({ env, ...(executablePath && { executablePath }) });
@@ -124,7 +129,7 @@ function withBrowser(chromium, use) {
 		} finally {
 			await browser.close();
 		}
-	});
+	}, fonts);
 }
 
 const describeRow = (row) =>
@@ -177,6 +182,7 @@ async function main(args = process.argv.slice(2)) {
 	const started = Date.now();
 	const { defects, renderings, times } = await withBrowser(
 		require('playwright').chromium,
+		options.fonts,
 		(browser) => measure(options, browser)
 	);
 	const rows = defects.rows();
