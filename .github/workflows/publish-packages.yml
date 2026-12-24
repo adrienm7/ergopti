@@ -115,15 +115,21 @@ jobs:
         with:
           python-version: '3.12'
 
-      # A module root holds no LICENSE of its own (the module structure gate),
-      # so the repository's is copied in for the distribution only.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Install the pinned tools
+        run: npm ci --ignore-scripts
+
+      # The same source tree the gate test-package-python.cjs runs.
       - name: Build the distribution
         env:
           PACKAGE_DIR: ${{ matrix.package.dir }}
         run: |
-          cp LICENSE "$PACKAGE_DIR/LICENSE"
+          node tools/ci/pack-python.cjs "$PACKAGE_DIR" "$RUNNER_TEMP/python"
           python -m pip install --upgrade build
-          python -m build "$PACKAGE_DIR" --outdir dist
+          python -m build "$RUNNER_TEMP/python" --outdir dist
 
       - name: Publish through trusted publishing
         uses: pypa/gh-action-pypi-publish@release/v1

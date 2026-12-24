@@ -109,6 +109,10 @@ npm receives `src/node/index.js`: the Windows part, bound to a copy of the
 registry (`readKlc`, `readDll`, `buildDlls`, `checkLayout`, `fromSource`,
 `toSource`).
 
+PyPI receives the Linux converter as `ergopti` (`pip install "ergopti[xkb]"`):
+`pyproject.toml` names its files, `src/linux/xkb_package/` is its entry and
+[docs/pypi.md](docs/pypi.md) its page.
+
 The macOS generator is `src/macos/generate_keylayouts.py`: its `main()` takes
 the KbdEdit export folder and the bundle output folder. In this repository,
 `python3 tools/build/generate_macos_keylayouts.py` passes the exports of

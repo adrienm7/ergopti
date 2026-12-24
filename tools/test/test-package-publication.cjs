@@ -176,11 +176,11 @@ function reader(files) {
 	assert.match(workflow, /node tools\/ci\/pack-package\.cjs "\$PACKAGE_DIR" /);
 	assert.match(workflow, /npm publish "\$TARBALL" --provenance --access public/);
 	assert.match(workflow, /uses: pypa\/gh-action-pypi-publish@release\/v1/);
-	// The npm tarball gets it from the packer, which test-package-tarballs.cjs checks.
-	assert.equal(
-		workflow.match(/cp LICENSE "\$PACKAGE_DIR\/LICENSE"/g)?.length,
-		1,
-		'PyPI receives the repository LICENSE inside the package'
+	// Both packers add the LICENSE, which test-package-tarballs.cjs and test-package-python.cjs check.
+	assert.match(
+		workflow,
+		/pack-python\.cjs "\$PACKAGE_DIR" "\$RUNNER_TEMP\/python"[\s\S]*build "\$RUNNER_TEMP\/python"/,
+		'PyPI receives the tree the Python gate runs'
 	);
 	assert.match(workflow, /environment: pypi/);
 

@@ -7698,7 +7698,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/index.js`. It exports `windowsKeyboardLayout`\n(`buildModel`, `generate`, `encodeKlc` and the rest) and `kbdDll`, one object\nper DLL writer module (`klc`, `model`, `source`, `peWriter`, `build`,\n`installer`, `reader`, `compare` and the rest). No module reads a repository\nfile: `kbdDll.source.toSource` and `fromSource` take the physical-key registry\nas `physicalKeys`. In this repository, `tools/lib/generator.cjs` binds them.\nThe layout editor page bundles the same files through its codegen, so they\nrequire only each other.\n\nnpm receives `src/node/index.js`: the Windows part, bound to a copy of the\nregistry (`readKlc`, `readDll`, `buildDlls`, `checkLayout`, `fromSource`,\n`toSource`).\n\nThe macOS generator is `src/macos/generate_keylayouts.py`: its `main()` takes\nthe KbdEdit export folder and the bundle output folder. In this repository,\n`python3 tools/build/generate_macos_keylayouts.py` passes the exports of\n`@ergopti/layouts` and the bundle folder the site links."
+						"markdown": "The public entry is `src/common/index.js`. It exports `windowsKeyboardLayout`\n(`buildModel`, `generate`, `encodeKlc` and the rest) and `kbdDll`, one object\nper DLL writer module (`klc`, `model`, `source`, `peWriter`, `build`,\n`installer`, `reader`, `compare` and the rest). No module reads a repository\nfile: `kbdDll.source.toSource` and `fromSource` take the physical-key registry\nas `physicalKeys`. In this repository, `tools/lib/generator.cjs` binds them.\nThe layout editor page bundles the same files through its codegen, so they\nrequire only each other.\n\nnpm receives `src/node/index.js`: the Windows part, bound to a copy of the\nregistry (`readKlc`, `readDll`, `buildDlls`, `checkLayout`, `fromSource`,\n`toSource`).\n\nPyPI receives the Linux converter as `ergopti` (`pip install \"ergopti[xkb]\"`):\n`pyproject.toml` names its files, `src/linux/xkb_package/` is its entry and\n[docs/pypi.md](docs/pypi.md) its page.\n\nThe macOS generator is `src/macos/generate_keylayouts.py`: its `main()` takes\nthe KbdEdit export folder and the bundle output folder. In this repository,\n`python3 tools/build/generate_macos_keylayouts.py` passes the exports of\n`@ergopti/layouts` and the bundle folder the site links."
 					},
 					{
 						"heading": "Data",
@@ -7746,7 +7746,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte `windowsKeyboardLayout` (`buildModel`,\n`generate`, `encodeKlc` et les autres) et `kbdDll`. Celui-ci contient un objet par module d’écriture des DLL\n(`klc`, `model`, `source`, `peWriter`, `build`, `installer`, `reader`, `compare` et les autres). Aucun\nmodule ne lit de fichier du dépôt : `kbdDll.source.toSource` et `fromSource` reçoivent le registre des\ntouches physiques dans `physicalKeys`. Dans ce dépôt, c’est `tools/lib/generator.cjs` qui fait le lien. Ces\nmodules ne dépendent que les uns des autres, car la page de l’éditeur de dispositions embarque les mêmes\nfichiers au moyen de son générateur de code.\n\nnpm reçoit `src/node/index.js` : la partie Windows, liée à une copie du registre (`readKlc`,\n`readDll`, `buildDlls`, `checkLayout`, `fromSource`, `toSource`).\n\nLe générateur pour macOS est `src/macos/generate_keylayouts.py` : sa fonction `main()` prend le dossier des\nexports KbdEdit et le dossier où écrire le bundle. Dans ce dépôt,\n`python3 tools/build/generate_macos_keylayouts.py` lui passe les exports de `@ergopti/layouts` et le dossier\nde bundles vers lequel pointe le site."
+							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte `windowsKeyboardLayout` (`buildModel`,\n`generate`, `encodeKlc` et les autres) et `kbdDll`. Celui-ci contient un objet par module d’écriture des DLL\n(`klc`, `model`, `source`, `peWriter`, `build`, `installer`, `reader`, `compare` et les autres). Aucun\nmodule ne lit de fichier du dépôt : `kbdDll.source.toSource` et `fromSource` reçoivent le registre des\ntouches physiques dans `physicalKeys`. Dans ce dépôt, c’est `tools/lib/generator.cjs` qui fait le lien. Ces\nmodules ne dépendent que les uns des autres, car la page de l’éditeur de dispositions embarque les mêmes\nfichiers au moyen de son générateur de code.\n\nnpm reçoit `src/node/index.js` : la partie Windows, liée à une copie du registre (`readKlc`,\n`readDll`, `buildDlls`, `checkLayout`, `fromSource`, `toSource`).\n\nPyPI reçoit le convertisseur pour Linux sous le nom `ergopti` (`pip install \"ergopti[xkb]\"`). Ses fichiers sont\nlistés dans `pyproject.toml`, son point d’entrée est `src/linux/xkb_package/` et sa page est\n[docs/pypi.md](docs/pypi.md).\n\nLe générateur pour macOS est `src/macos/generate_keylayouts.py` : sa fonction `main()` prend le dossier des\nexports KbdEdit et le dossier où écrire le bundle. Dans ce dépôt,\n`python3 tools/build/generate_macos_keylayouts.py` lui passe les exports de `@ergopti/layouts` et le dossier\nde bundles vers lequel pointe le site."
 						},
 						{
 							"heading": "Données",
@@ -7768,6 +7768,7 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
+						"First version on PyPI too: the converter from .keylayout to XKB and XCompose, as `ergopti`.",
 						"First version: the Windows layout DLLs from a .klc file or a layout source and back, with type declarations."
 					]
 				}
@@ -45529,7 +45530,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 979,
+			"js_checks": 980,
 			"windows_ahk_files": 2108,
 			"macos_lua_files": 2487,
 			"linux_lua_files": 1145,
