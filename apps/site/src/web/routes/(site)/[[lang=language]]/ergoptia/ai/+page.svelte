@@ -71,7 +71,7 @@
 				<thead>
 					<tr>
 						<th scope="col">{t('ai.models.maker')}</th>
-						<th scope="col">{t('ai.models.families')}</th>
+						<th class="words" scope="col">{t('ai.models.families')}</th>
 						<th class="amount" scope="col">{t('ai.models.count')}</th>
 						<th scope="col">{t('ai.models.sizes')}</th>
 					</tr>
