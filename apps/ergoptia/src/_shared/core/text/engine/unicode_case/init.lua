@@ -19,8 +19,20 @@
 local M = {}
 
 local Data = require("core.text.engine.unicode_case.data")
+local Utf8 = require("core.lifecycle.engine.compat.utf8")
 
-local UTF8_CHARACTER = "[%z\1-\127\194-\244][\128-\191]*"
+-- A lead byte and every continuation byte after it: one character on well-formed
+-- text, a character followed by stray bytes (or a truncated one) otherwise.
+local UTF8_RUN = "[%z\1-\127\194-\244][\128-\191]*"
+
+--- Cuts a run to the length its lead byte announces, so the stray bytes of
+--- malformed text do not hide the character before them.
+--- @param run string One UTF8_RUN match.
+--- @return string character
+local function leading_character(run)
+	local lead = run:byte(1)
+	return run:sub(1, lead < 0xC2 and 1 or lead < 0xE0 and 2 or lead < 0xF0 and 3 or 4)
+end
 
 M.UNICODE_VERSION = Data.unicode_version
 
@@ -28,14 +40,16 @@ M.UNICODE_VERSION = Data.unicode_version
 --- @param text string
 --- @return boolean
 function M.is_single_character(text)
-	return type(text) == "string" and text:match("^" .. UTF8_CHARACTER .. "$") ~= nil
+	-- The length is nil for malformed bytes and for a value that is not text.
+	return Utf8.len(text) == 1
 end
 
 --- Whether a character ends a CapsWord word (Unicode whitespace or punctuation).
 --- @param character string
 --- @return boolean
 function M.is_word_boundary(character)
-	return M.is_single_character(character) and Data.boundary[character] == true
+	-- The table only holds whole characters, so no other check is needed.
+	return Data.boundary[character] == true
 end
 
 --- Applies one generated mapping without changing invalid or uncased bytes.
@@ -44,8 +58,10 @@ end
 --- @return string
 local function apply(text, mapping)
 	if type(text) ~= "string" then return "" end
-	return (text:gsub(UTF8_CHARACTER, function(character)
-		return mapping[character] or character
+	return (text:gsub(UTF8_RUN, function(run)
+		local character = leading_character(run)
+		local mapped = mapping[character]
+		return mapped and mapped .. run:sub(#character + 1)
 	end))
 end
 
@@ -63,8 +79,8 @@ end
 function M.lower(text)
 	if type(text) ~= "string" then return "" end
 	local characters = {}
-	for character in text:gmatch(UTF8_CHARACTER) do
-		characters[#characters + 1] = character
+	for run in text:gmatch(UTF8_RUN) do
+		characters[#characters + 1] = leading_character(run)
 	end
 	local function is_cased(character)
 		return Data.cased[character] == true
@@ -87,12 +103,14 @@ function M.lower(text)
 		end
 	end
 	local index = 0
-	return (text:gsub(UTF8_CHARACTER, function(character)
+	return (text:gsub(UTF8_RUN, function(run)
 		index = index + 1
+		local character = characters[index]
+		local mapped = Data.lower[character]
 		if character == "Σ" and cased_before[index] and not cased_after[index] then
-			return "ς"
+			mapped = "ς"
 		end
-		return Data.lower[character] or character
+		return mapped and mapped .. run:sub(#character + 1)
 	end))
 end
 
@@ -101,8 +119,8 @@ end
 --- @return boolean
 function M.has_lowercase(text)
 	if type(text) ~= "string" then return false end
-	for character in text:gmatch(UTF8_CHARACTER) do
-		if Data.upper[character] then return true end
+	for run in text:gmatch(UTF8_RUN) do
+		if Data.upper[leading_character(run)] then return true end
 	end
 	return false
 end
@@ -118,14 +136,17 @@ end
 function M.title(text)
 	if type(text) ~= "string" then return "" end
 	local at_word_start = true
-	return (M.lower(text):gsub(UTF8_CHARACTER, function(character)
+	-- Returning nothing keeps the run as it is.
+	return (M.lower(text):gsub(UTF8_RUN, function(run)
+		local character = leading_character(run)
 		if Data.word_separator[character] then
 			at_word_start = true
-			return character
+			return
 		end
-		if not at_word_start or Data.boundary[character] then return character end
+		if not at_word_start or Data.boundary[character] then return end
 		at_word_start = false
-		return Data.title[character] or character
+		local mapped = Data.title[character]
+		return mapped and mapped .. run:sub(#character + 1)
 	end))
 end
 

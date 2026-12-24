@@ -44,6 +44,32 @@ function M.register(helpers)
 			helpers.assert_eq(Case.is_single_character(5), false)
 		end)
 
+		helpers.it("(unicode-case-malformed) a truncated or over-long sequence is not one character", function()
+			for _, broken in ipairs({
+				"\194", "\195", "\226\128", "\244\128\128", "a\128", "\195\169\128", "\224\128\128",
+				"\237\160\128", "\244\144\128\128",
+			}) do
+				helpers.assert_eq(Case.is_single_character(broken), false, string.format("%q", broken))
+				helpers.assert_eq(Case.is_word_boundary(broken), false, string.format("%q", broken))
+			end
+		end)
+
+		helpers.it("(unicode-case-malformed) the character before a stray byte is still converted", function()
+			-- One lead byte of each sequence length, each followed by a stray byte.
+			each(Case.upper, {
+				{ "a\128", "A\128" }, { "\194\181\128", "Μ\128" }, { "é\128\191b", "É\128\191B" },
+				{ "ａ\128", "Ａ\128" }, { "\240\144\144\168\128", "\240\144\144\128\128" }, { "\195", "\195" },
+			})
+			each(Case.lower, { { "A\128", "a\128" }, { "É\128", "é\128" }, { "ΟΣ\128", "ος\128" } })
+			each(Case.title, {
+				{ "ab\128 cd\128", "Ab\128 Cd\128" }, { "a\128b", "A\128b" }, { " \128ab", " \128Ab" },
+				{ "-\128ab", "-\128Ab" }, { "«\128ab", "«\128Ab" }, { "\224\160\176\128ab", "\224\160\176\128Ab" },
+			})
+			helpers.assert_eq(Case.has_lowercase("A a\128"), true)
+			helpers.assert_eq(Case.has_lowercase("é\128"), true)
+			helpers.assert_eq(Case.toggle_upper("ab\128"), "AB\128")
+		end)
+
 		helpers.it("(unicode-case-rules) a word boundary is one space or punctuation character", function()
 			for _, boundary in ipairs({ " ", "\t", "\n", ".", "'", "-", "«" }) do
 				helpers.assert_eq(Case.is_word_boundary(boundary), true, string.format("%q", boundary))
