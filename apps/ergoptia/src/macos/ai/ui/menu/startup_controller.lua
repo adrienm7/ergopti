@@ -401,20 +401,16 @@ function M.new(ctx)
 			Logger.error(LOG, "Startup requirement settlement observation is unavailable.")
 			return
 		end
-		local generation = _startup_check_generation
 		local owner = { installing = true, authorized = true, lease = nil, ready = false }
 		_startup_settlement_observer = owner
 		local function retired()
 			if owner.installing == true then owner.ready = true; return end
 			if _startup_settlement_observer ~= owner then return end
 			if cancel_settlement_observer() ~= true then return end
-			if generation ~= _startup_check_generation or _startup_paused == true
-				or _startup_abort_pending ~= true then return end
-			if arm_startup_timer("settlement", 0, function()
-				if generation == _startup_check_generation and _startup_abort_pending == true then
-					settle_startup_abort()
-				end
-			end) ~= true then
+			-- Not fenced by the check generation: the refused dispatch that delivered
+			-- this terminal bumps it, and the pending abort is still this one.
+			if _startup_paused == true or _startup_abort_pending ~= true then return end
+			if arm_startup_timer("settlement", 0, settle_startup_abort) ~= true then
 				Logger.error(LOG, "Startup original settlement handoff was refused.")
 			end
 		end
