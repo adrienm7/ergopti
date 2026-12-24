@@ -12,6 +12,10 @@
 # typing pace, each key made slow to serve as on a loaded PC. No press may be lost:
 # before the fix of 2026-12-24, one reload in three lost one there.
 #
+# A third job starts the real driver on that desktop and uses it as a person does:
+# menu rows clicked, dialogs answered, keys typed, a quit, a reload
+# (tools/maintainer/windows-live-checks.cjs).
+#
 # It blocks no push and no release: the change that runs beside it did not cause
 # what it finds.
 
@@ -150,3 +154,46 @@ jobs:
           $options = @('--reloads=50', '--every=120', '--slow-keys', '--trace', '--no-loss')
           if ('${{ matrix.prepared }}' -eq 'on') { $options += '--prepared' }
           node tools/dev/bench-ahk-reload.cjs @options
+
+  windows-live:
+    name: 'Windows live checks'
+    runs-on: windows-latest
+    # The 41 checks took 19 minutes on 2026-12-24.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Install the authenticated AutoHotkey runtime
+        uses: ./.github/actions/install-autohotkey
+
+      - name: Build what the driver loads
+        shell: pwsh
+        run: |
+          ./tools/build/build_windows_nav_owner.ps1
+          ./tools/build/build_windows_screen_vision.ps1
+          ./tools/build/build_windows_script_assemblies.ps1
+          npm run build:manifest
+          if ($LASTEXITCODE -ne 0) { throw 'The manifest was not generated.' }
+
+      - name: Use the driver as a person does
+        shell: pwsh
+        run: node tools/maintainer/windows-live-checks.cjs --keep --strict
+
+      - name: Keep the report and the logs of the drivers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-live-checks
+          path: |
+            ~/AppData/Local/Temp/ergopti-live-checks-report.json
+            ~/AppData/Local/Temp/ergopti-live-*/**/logs/**
+            ~/AppData/Local/Temp/ergopti-live-*/**/live/**
+          if-no-files-found: ignore
+          retention-days: 30
