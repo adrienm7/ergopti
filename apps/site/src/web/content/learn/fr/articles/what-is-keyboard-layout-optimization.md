@@ -2,7 +2,7 @@
 type: article
 slug: what-is-keyboard-layout-optimization
 locale: fr
-translates: '82afb90a3c0f'
+translates: '0ecc6ad54c69'
 title: Comment optimise-t-on une disposition de clavier ?
 summary: Optimiser une disposition de clavier, c’est choisir la place de chaque lettre pour taper ses textes habituels avec moins d’effort. On compte les suites de deux et trois lettres d’un grand texte et on donne un coût à chaque type de mouvement. On cherche ensuite la disposition au total le plus bas.
 description: Comment on mesure et optimise les dispositions de clavier, de l’histoire de QWERTY et du brevet de Dvorak aux analyseurs, mesures et méthodes d’aujourd’hui.
@@ -38,20 +38,11 @@ circonflexe suivi de `e` donne `ê`. Tout cela fait partie de la disposition, et
 
 ## Pourquoi les lettres de QWERTY sont-elles dans cet ordre ?
 
-Selon une histoire bien connue, QWERTY aurait été conçu pour ralentir la frappe et éviter que les
-barres à caractères des premières machines à écrire ne se coincent. Des historiens la contestent.
-Koichi et Motoko Yasuoka, de l’université de Kyoto, ont écrit un article intitulé « Sur la
-préhistoire de QWERTY »{en: On the Prehistory of QWERTY}. Ils y qualifient d’absurde l’idée qu’il
-fallait « ralentir l’opérateur »{en: slow down the operator}. Ils montrent que la première machine de Sholes et Glidden
-s’est d’abord vendue à des télégraphistes, qui devaient transcrire le morse aussi vite qu’il
-arrivait. Un clavier qui les aurait ralentis n’aurait servi à rien. D’après eux, l’arrangement a
-changé bien des fois au cours du développement et « est devenu QWERTY par accident, au gré des
-différents besoins »{en: accidentally grew into QWERTY among the different requirements}.
-
-L’article de Wikipédia en anglais sur QWERTY dit à peu près la même chose, et note que l’histoire
-des barres coincées est populaire mais peut-être fausse. Tout le monde s’accorde en revanche sur un
-point : QWERTY n’a pas été choisi en mesurant le mouvement des doigts sur un clavier d’ordinateur
-moderne. Il a été fixé dans les années 1870, puis conservé parce que tout le monde l’avait appris.
+Personne n’a mesuré le mouvement des doigts pour les choisir. Les lettres ont changé plusieurs fois de place entre 1868
+et 1882, sur des machines d’abord vendues à des télégraphistes. L’histoire selon laquelle on les aurait dispersées
+pour ralentir la frappe ne tient pas. L’article [sur l’origine de l’AZERTY et du
+QWERTY](article:why-is-the-keyboard-qwerty) la raconte en entier, avec une comparaison à des milliers de claviers tirés au
+hasard.
 
 ## Comment mesure-t-on une disposition ?
 

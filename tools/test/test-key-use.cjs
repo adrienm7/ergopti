@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Key Use Test
  * DESCRIPTION:
- * Holds key-use.cjs and hand-use.cjs to counts worked out by hand.
+ * Holds key-use.cjs, hand-use.cjs and letter-chance.cjs to counts worked out by hand.
  *
  * ROOT CAUSE ENCODED:
  * A letter's share of a text is not its key's share of the presses: a capital
@@ -19,6 +19,7 @@
 
 const assert = require('node:assert/strict');
 const { letterPairs, oneHandWords, pinkyAtRest, rolls } = require('../lib/hand-use.cjs');
+const { LETTERS, againstChance } = require('../lib/letter-chance.cjs');
 const { keyUse } = require('../lib/key-use.cjs');
 
 {
@@ -77,6 +78,22 @@ const { keyUse } = require('../lib/key-use.cjs');
 	const trace = (char) => board[char] ?? [];
 	assert.equal(pinkyAtRest(trace, { q: 1, a: 3, e: 9, ß: 9 }, ['KeyA']), 25);
 	assert.throws(() => pinkyAtRest(trace, { e: 1 }, ['KeyA']), /nothing/);
+}
+
+{
+	// A letter per finger, in a line: « ab » is one key wide, and chance is wider.
+	const line = LETTERS.map((_, x) => ({ x, y: 0, finger: String(x) }));
+	const apart = againstChance(line, { ab: 3, 'É ': 5, aa: 5 });
+	assert.equal(apart.distance, 1);
+	assert.equal(apart.same_finger, 0);
+	assert.ok(Math.abs(apart.distance_random - 9) < 0.5, String(apart.distance_random));
+	// Two letters on one finger and every other apart: about one draw in 325 does as badly.
+	const pair = line.map((key, i) => (i < 2 ? { ...key, finger: 'shared' } : key));
+	const shared = againstChance(pair, { ab: 1 });
+	assert.equal(shared.same_finger, 100);
+	assert.equal(shared.same_finger_beaten, 0);
+	assert.ok(shared.same_finger_random < 2);
+	assert.throws(() => againstChance(line, { 'a ': 1 }), /no pair/);
 }
 
 console.log('key use: Shift, dead keys, curly apostrophes and missing characters are counted');

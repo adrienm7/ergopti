@@ -629,6 +629,7 @@ const GENERATORS = [
 			'{tools}/codegen/codegen-site-data-keys.cjs',
 			'{tools.lib}/hand-use.cjs',
 			'{tools.lib}/key-use.cjs',
+			'{tools.lib}/letter-chance.cjs',
 			'{tools.lib}/site-keyboard-facts.cjs',
 			'{tools.lib}/site-analyzer-data.cjs'
 		],

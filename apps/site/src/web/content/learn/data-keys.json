@@ -1508,6 +1508,54 @@
 		"key_use.azerty.fr_wikipedia_1m.Shift": {
 			"description": "Share (%) of the presses of fr_wikipedia_1m on azerty that go to Shift.",
 			"status": "generated"
+		},
+		"chance.azerty.fr_wikipedia_1m.distance": {
+			"description": "azerty on fr_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `distance`.",
+			"status": "generated"
+		},
+		"chance.azerty.fr_wikipedia_1m.distance_random": {
+			"description": "azerty on fr_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `distance_random`.",
+			"status": "generated"
+		},
+		"chance.azerty.fr_wikipedia_1m.same_finger": {
+			"description": "azerty on fr_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger`.",
+			"status": "generated"
+		},
+		"chance.azerty.fr_wikipedia_1m.same_finger_random": {
+			"description": "azerty on fr_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger_random`.",
+			"status": "generated"
+		},
+		"chance.qwerty.en_wikipedia_1m.distance": {
+			"description": "qwerty on en_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `distance`.",
+			"status": "generated"
+		},
+		"chance.qwerty.en_wikipedia_1m.distance_random": {
+			"description": "qwerty on en_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `distance_random`.",
+			"status": "generated"
+		},
+		"chance.qwerty.en_wikipedia_1m.same_finger": {
+			"description": "qwerty on en_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger`.",
+			"status": "generated"
+		},
+		"chance.qwerty.en_wikipedia_1m.same_finger_random": {
+			"description": "qwerty on en_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger_random`.",
+			"status": "generated"
+		},
+		"chance_rank.azerty.fr_wikipedia_1m.same_finger_beaten": {
+			"description": "azerty on fr_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger_beaten`.",
+			"status": "generated"
+		},
+		"chance_rank.qwerty.en_wikipedia_1m.same_finger_beaten": {
+			"description": "qwerty on en_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger_beaten`.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyQ": {
+			"description": "Share (%) of the presses of fr_wikipedia_1m on azerty that go to KeyQ.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyA": {
+			"description": "Share (%) of the presses of fr_wikipedia_1m on azerty that go to KeyA.",
+			"status": "generated"
 		}
 	}
 }

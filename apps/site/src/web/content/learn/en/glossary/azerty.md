@@ -47,3 +47,5 @@ this layout is now listed as "French (Legacy, AZERTY)".
 
 The French standard of 2019 added a modernized version, the
 [AFNOR AZERTY](term:afnor-azerty), and also describes [BÉPO](term:bepo).
+
+[Where QWERTY comes from](article:why-is-the-keyboard-qwerty) explains the model it follows.

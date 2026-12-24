@@ -53,6 +53,8 @@ export function dataValue(key) {
 const MEASURE_KEY = /^analysis\.[^.]+\.([^.]+)\.[^.]+$/;
 /** The key families that hold shares, with the decimals each is printed with. */
 const SHARE_DIGITS = Object.freeze({
+	chance: 1,
+	chance_rank: 0,
 	exchange: 2,
 	key_use: 2,
 	letter_pairs: 1,

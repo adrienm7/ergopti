@@ -52118,6 +52118,46 @@
 			"value": 3.05,
 			"unit": "%"
 		},
+		"chance.azerty.fr_wikipedia_1m.distance": {
+			"value": 3.6,
+			"unit": null
+		},
+		"chance.azerty.fr_wikipedia_1m.distance_random": {
+			"value": 3.5,
+			"unit": null
+		},
+		"chance.azerty.fr_wikipedia_1m.same_finger": {
+			"value": 9.3,
+			"unit": "%"
+		},
+		"chance.azerty.fr_wikipedia_1m.same_finger_random": {
+			"value": 11.4,
+			"unit": "%"
+		},
+		"chance.qwerty.en_wikipedia_1m.distance": {
+			"value": 3.4,
+			"unit": null
+		},
+		"chance.qwerty.en_wikipedia_1m.distance_random": {
+			"value": 3.4,
+			"unit": null
+		},
+		"chance.qwerty.en_wikipedia_1m.same_finger": {
+			"value": 7.6,
+			"unit": "%"
+		},
+		"chance.qwerty.en_wikipedia_1m.same_finger_random": {
+			"value": 12.6,
+			"unit": "%"
+		},
+		"chance_rank.azerty.fr_wikipedia_1m.same_finger_beaten": {
+			"value": 69,
+			"unit": "%"
+		},
+		"chance_rank.qwerty.en_wikipedia_1m.same_finger_beaten": {
+			"value": 93,
+			"unit": "%"
+		},
 		"corpus.en_books_words.bigram_share_with.a": {
 			"value": 13.616,
 			"unit": "%"
@@ -73589,6 +73629,8 @@
 		"analysis.model": "packages/analysis/analyzer/_generated/analysis_data.js",
 		"analysis.model.sfs_distance_share": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"analysis.weights": "packages/analysis/analyzer/_generated/analysis_data.js",
+		"chance": "packages/analysis/analyzer/src/common/analysis_engine.js",
+		"chance_rank": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"corpus.en_books_words": "packages/analysis/analyzer/_generated/corpus_en_books_words.js",
 		"corpus.en_news_1m": "packages/analysis/analyzer/_generated/corpus_en_news_1m.js",
 		"corpus.en_subtitles_words": "packages/analysis/analyzer/_generated/corpus_en_subtitles_words.js",

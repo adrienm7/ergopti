@@ -24,6 +24,7 @@ const path = require('node:path');
 const repoPaths = require('./repo-paths.cjs');
 const { letterPairs, oneHandWords, pinkyAtRest, rolls } = require('./hand-use.cjs');
 const { keyUse } = require('./key-use.cjs');
+const { LETTERS, againstChance } = require('./letter-chance.cjs');
 const { loadComposer } = require('./layout-composer.cjs');
 const { ANALYZER_ENGINE } = require('./site-analyzer-data.cjs');
 
@@ -69,6 +70,15 @@ const EXCHANGES = Object.freeze([
 const ONE_HAND = Object.freeze({
 	fr_wikipedia_1m: { azerty: 4, bepo: 1, ergol: 4, ergopti: 1, optimot: 1 },
 	en_wikipedia_1m: { colemak: 4, dvorak: 1, ergopti: 1, qwerty: 4 }
+});
+/** The board the usual layouts are thrown at random on, and how each result is written. */
+const CHANCE_BOARD = 'iso';
+const CHANCE_PRINT = Object.freeze({
+	distance: { digits: 1, unit: null },
+	distance_random: { digits: 1, unit: null },
+	same_finger: { digits: 1, unit: '%' },
+	same_finger_random: { digits: 1, unit: '%' },
+	same_finger_beaten: { digits: 0, unit: '%', family: 'chance_rank' }
 });
 /** The keys the pinkies rest on. */
 const PINKY_REST = Object.freeze({ left: 'KeyA', right: 'Semicolon' });
@@ -139,14 +149,33 @@ function putExchanges(put, engine, tables) {
 	}
 }
 
-/** Whether a layout can type a character. */
-function layoutTypes(engine, layout, char) {
-	try {
-		return engine.traceText(layout, char, {}).keys.length > 0;
-	} catch (error) {
-		if (error instanceof engine.AnalysisError) return false;
-		throw error;
+/** The usual layouts' letters beside the same letters at random. */
+function putChance(put, engine, tables) {
+	const library = new Map(engine.libraryLayouts().map((layout) => [layout.id, layout]));
+	for (const { layout: id, corpus } of KEY_USE) {
+		const layout = library.get(id);
+		const board = engine.layoutKeyboard(layout, CHANCE_BOARD);
+		const keys = LETTERS.map((letter) => {
+			const key = board.index.get(
+				Object.keys(layout.rows).find((code) => layout.rows[code][0] === letter)
+			);
+			return { x: board.x[key], y: board.y[key], finger: board.finger[key] };
+		});
+		for (const [name, value] of Object.entries(againstChance(keys, tables[corpus].bigrams))) {
+			const { digits, unit, family = 'chance' } = CHANCE_PRINT[name];
+			const rounded = Number(value.toFixed(digits));
+			put(`${family}.${id}.${corpus}.${name}`, rounded, unit, ANALYZER_ENGINE, family);
+		}
 	}
+}
+
+/**
+ * The keys a layout presses for each character of a text, none for one it lacks. The
+ * characters are traced together, a line each: the analyzer compiles the layout once a trace.
+ */
+function keysByChar(engine, layout, chars) {
+	const trace = engine.traceText(layout, Object.keys(chars).join('\n'), {});
+	return new Map(trace.chars.map(({ char, keys }) => [char, keys.map((key) => trace.keys[key])]));
 }
 
 /** How a text's vowels and consonants meet, the common words one hand types alone, the rolls, the pinkies. */
@@ -162,7 +191,8 @@ function putHands(put, engine, tables) {
 				'letter_pairs'
 			);
 		for (const [id, count] of Object.entries(layouts)) {
-			const trace = (word) => engine.traceText(library.get(id), word, {}).keys;
+			const typed = keysByChar(engine, library.get(id), tables[corpus].chars);
+			const trace = (word) => [...word].flatMap((char) => typed.get(char));
 			const { share, words } = oneHandWords(trace, tables[corpus].words, ONE_HAND_LETTERS);
 			const { pairs } = engine.bigramMatrix(library.get(id), tables[corpus], {});
 			for (const [kind, value] of Object.entries(rolls(pairs)))
@@ -175,8 +205,7 @@ function putHands(put, engine, tables) {
 				);
 			const layout = library.get(id);
 			const resting = Object.values(PINKY_REST);
-			const keysOf = (char) =>
-				layoutTypes(engine, layout, char) ? engine.traceText(layout, char, {}).keys : [];
+			const keysOf = (char) => typed.get(char);
 			put(
 				`pinky.${id}.${corpus}.rest`,
 				Math.round(pinkyAtRest(keysOf, tables[corpus].chars, resting)),
@@ -243,6 +272,7 @@ function putKeyboardFacts(put, engine, tables) {
 	putSameFinger(put, engine, tables);
 	putExchanges(put, engine, tables);
 	putHands(put, engine, tables);
+	putChance(put, engine, tables);
 }
 
 module.exports = Object.freeze({ putKeyboardFacts });

@@ -143,21 +143,10 @@ be measured.
 
 ## Why is QWERTY arranged the way it is?
 
-A popular story says QWERTY was designed to slow typists down so that the
-type bars of early typewriters would not jam. Historians dispute it. In a
-paper titled "On the Prehistory of QWERTY", Koichi and Motoko Yasuoka of
-Kyoto University call the "slow down the operator" explanation nonsense. They
-show that the early Sholes and Glidden Type-Writer was first sold to
-telegraph operators, who had to copy Morse code as fast as it arrived. A
-keyboard that slowed them down would have been useless. In their account,
-the arrangement changed many times during development and "accidentally
-grew into QWERTY among the different requirements".
-
-The Wikipedia article on QWERTY gives a similar summary and notes that the
-jam story is popular but possibly incorrect. What everyone agrees on is that
-QWERTY was not chosen by measuring how fingers move on a modern computer
-keyboard. It was fixed in the 1870s and kept because everybody had learned
-it.
+Not by measuring how fingers move. The letters were moved several times between 1868 and 1882, for machines
+first sold to telegraph operators, and the story that they were scattered to slow typists down does not hold.
+[Was QWERTY really designed to slow typists down?](article:why-is-the-keyboard-qwerty) tells the whole story,
+with a test against thousands of random keyboards.
 
 ## How do you measure a keyboard layout?
 
