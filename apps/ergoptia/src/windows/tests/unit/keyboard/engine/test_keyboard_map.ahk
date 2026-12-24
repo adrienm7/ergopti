@@ -82,13 +82,14 @@ Test("keyboard map: only the settings whose editor opens carry its reference (ke
 _KMAP_WithSettings(Body, *) {
 	global TapHold, NavLayerWritten, KeyboardShortcutAssignments, GestureAssignments, TapKeyAssignments
 	global ScriptShortcutAssignments, ScriptShortcutChordsOn, SCRIPT_SHORTCUT_SLOTS
-	; Some of them are the boot's, which the suite does not run.
+	; Some of them are the boot's, which the suite does not run: they stay unassigned,
+	; for a full save takes an assigned one as the sign that the boot has run.
 	SavedTapHold := TapHold, SavedLayer := NavLayerWritten, SavedTapKeys := TapKeyAssignments
-	SavedShortcuts := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : Map()
-	SavedGestures := IsSet(GestureAssignments) ? GestureAssignments : Map()
-	SavedChords := IsSet(ScriptShortcutAssignments) ? ScriptShortcutAssignments : Map()
-	SavedChordsOn := IsSet(ScriptShortcutChordsOn) ? ScriptShortcutChordsOn : false
-	SavedSlots := IsSet(SCRIPT_SHORTCUT_SLOTS) ? SCRIPT_SHORTCUT_SLOTS : []
+	SavedShortcuts := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : unset
+	SavedGestures := IsSet(GestureAssignments) ? GestureAssignments : unset
+	SavedChords := IsSet(ScriptShortcutAssignments) ? ScriptShortcutAssignments : unset
+	SavedChordsOn := IsSet(ScriptShortcutChordsOn) ? ScriptShortcutChordsOn : unset
+	SavedSlots := IsSet(SCRIPT_SHORTCUT_SLOTS) ? SCRIPT_SHORTCUT_SLOTS : unset
 	try {
 		TapHold := Map("keys", Map("caps_lock", Map("enabled", true, "tap_action", "enter", "hold_modifier", "ctrl",
 			"tap_action_2", "copy", "hold_after_taps_1", "nav")))
@@ -101,10 +102,12 @@ _KMAP_WithSettings(Body, *) {
 		ScriptShortcutAssignments := Map("script_altgr_enter", "script_reload", "script_altgr_backspace", "none")
 		Body.Call()
 	} finally {
-		TapHold := SavedTapHold, NavLayerWritten := SavedLayer, KeyboardShortcutAssignments := SavedShortcuts
-		GestureAssignments := SavedGestures, TapKeyAssignments := SavedTapKeys
-		ScriptShortcutAssignments := SavedChords, ScriptShortcutChordsOn := SavedChordsOn
-		SCRIPT_SHORTCUT_SLOTS := SavedSlots
+		TapHold := SavedTapHold, NavLayerWritten := SavedLayer
+		KeyboardShortcutAssignments := IsSet(SavedShortcuts) ? SavedShortcuts : unset
+		GestureAssignments := IsSet(SavedGestures) ? SavedGestures : unset, TapKeyAssignments := SavedTapKeys
+		ScriptShortcutAssignments := IsSet(SavedChords) ? SavedChords : unset
+		ScriptShortcutChordsOn := IsSet(SavedChordsOn) ? SavedChordsOn : unset
+		SCRIPT_SHORTCUT_SLOTS := IsSet(SavedSlots) ? SavedSlots : unset
 	}
 }
 
