@@ -1,0 +1,12 @@
+--- tests/unit/layouts/engine/composer/test_keylayout_row_cells.lua
+
+--- ==============================================================================
+--- MODULE: Shared Keylayout Row Cells
+--- DESCRIPTION:
+--- Runs the number-row cell, key code and naming contract
+--- this driver and macOS share.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+
+require("tests.lua.layouts.keylayout_row_cells_contract").register(helpers)
