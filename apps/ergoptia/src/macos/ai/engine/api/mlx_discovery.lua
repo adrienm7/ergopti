@@ -806,6 +806,8 @@ function M.discover(on_done)
 				-- background means its URL gets cached when it eventually responds,
 				-- without blocking the critical path.
 				finish_discovery(true)
+				-- A waiter may have stopped or reset discovery: nothing more is sent then.
+				if my_discovery_gen ~= _discovery_gen then return end
 				probe_one(CHAT_CANDIDATES, 1, nil, "chat", function(found_chat)
 					-- Only update the cached URL — never call finish_discovery here.
 					-- By the time this fires, reset() may have run for a new model;
