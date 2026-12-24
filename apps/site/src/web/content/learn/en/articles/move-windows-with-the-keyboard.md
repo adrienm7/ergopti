@@ -53,7 +53,7 @@ Dragging a window by its title bar takes aim. The keyboard does it in one go, an
 | Top or bottom half         | Windows + Alt + ↑ or ↓                  | Fn + Control + ↑ or ↓ | no default             |
 | Whole screen               | Windows + ↑                             | Fn + Control + F      | Super + ↑              |
 | Next screen, left or right | Windows + Shift + ← or →                | no default            | Super + Shift + ← or → |
-| Quarter of the screen      | Windows + ← or →, then Windows + ↑ or ↓ | no default            | no default             |
+| Quarter of the screen      | Windows + ← or →, then Windows + ↑ or ↓ | Window menu           | no default             |
 
 On Windows, the arrows add up. Windows + ↑ fills the screen, and pressing it a second time leaves the top half. After Windows + ←,
 the same Windows + ↑ gives the top left quarter. We tried these keys on Windows 11.

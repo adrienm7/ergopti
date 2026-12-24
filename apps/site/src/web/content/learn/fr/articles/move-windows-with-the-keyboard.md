@@ -4,7 +4,7 @@ slug: move-windows-with-the-keyboard
 locale: fr
 translates: none
 title: Déplacer et ranger les fenêtres au clavier
-summary: Sous Windows, la touche Windows et une flèche rangent la fenêtre d’un côté, et Maj en plus l’envoie sur l’autre écran. Sur Mac, Fn, Contrôle et une flèche font de même depuis macOS 15, mais rien n’est prévu pour changer d’écran. Avec GNOME, c’est Super et une flèche. Garder une fenêtre devant les autres demande un outil.
+summary: Sous Windows, la touche Windows et une flèche rangent la fenêtre d’un côté. Avec Maj en plus, elle change d’écran. Sur Mac, Fn, Contrôle et une flèche font de même depuis macOS 15, sauf pour changer d’écran. Avec GNOME, c’est Super et une flèche. Garder une fenêtre devant les autres demande un outil.
 description: 'Les raccourcis clavier pour ranger une fenêtre sur une moitié d’écran, la déplacer sur un autre écran ou la garder au premier plan : Windows, Mac et Linux.'
 sources:
   - title: Raccourcis clavier dans Windows
@@ -54,7 +54,7 @@ Attraper une fenêtre par sa barre de titre demande de viser. Au clavier, un seu
 | La moitié haute ou basse   | Windows + Alt + ↑ ou ↓                  | Fn + Contrôle + ↑ ou ↓ | rien par défaut      |
 | Tout l’écran               | Windows + ↑                             | Fn + Contrôle + F      | Super + ↑            |
 | L’écran d’à côté           | Windows + Maj + ← ou →                  | rien par défaut        | Super + Maj + ← ou → |
-| Un quart de l’écran        | Windows + ← ou →, puis Windows + ↑ ou ↓ | rien par défaut        | rien par défaut      |
+| Un quart de l’écran        | Windows + ← ou →, puis Windows + ↑ ou ↓ | menu Fenêtre           | rien par défaut      |
 
 Sous Windows, les flèches s’additionnent. Windows + ↑ occupe tout l’écran, et un second appui ne garde que la moitié haute. Après
 Windows + ←, le même Windows + ↑ donne le quart en haut à gauche. Nous avons essayé ces touches sous Windows 11.
@@ -74,9 +74,8 @@ de la fenêtre propose **Toujours au premier plan**.
 
 ## Peut-on choisir ses propres touches ?
 
-Oui, avec un outil qui attribue une action à une touche. [Ergoptia](page:ergoptia-features) range une fenêtre sur une moitié ou un
-quart de l’écran, la centre, la réduit ou l’envoie sur l’écran d’à côté, depuis une touche, un raccourci ou un geste du pavé
-tactile. Sous Linux, la plupart de ces actions demandent une session X11. Une [couche](article:what-are-keyboard-layers) leur convient bien :
+Oui, avec un outil qui attribue une action à une touche. [Ergoptia](page:ergoptia-features) range une fenêtre sur une moitié ou un quart de l’écran, la centre, la réduit ou l’envoie sur l’écran d’à côté. Une
+touche, un raccourci ou un geste du pavé tactile peut déclencher chacune de ces actions. Sous Linux, la plupart de ces actions demandent une session X11. Une [couche](article:what-are-keyboard-layers) leur convient bien :
 les flèches y déplacent le curseur, et une touche de plus leur fait déplacer la fenêtre.
 
 ## Lesquels retenir en premier ?

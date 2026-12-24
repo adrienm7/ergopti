@@ -25,6 +25,7 @@ related_terms:
   - navigation-layer
   - modifier-key
 related:
+  - article:move-windows-with-the-keyboard
   - article:different-keys-for-each-keyboard
   - article:what-are-keyboard-layers
   - article:caps-lock-or-shift
