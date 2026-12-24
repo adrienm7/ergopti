@@ -1511,6 +1511,7 @@ _LLM_Engine_ParseSlots(raw, state) {
 	; fall back to a fresh stats object so a missing key never throws in the
 	; async callback (which swallows exceptions silently).
 	dedup_ref := state.Has("dedup_stats") ? state["dedup_stats"] : LLM_ApiCommon_NewDedupStats()
+	request_stats := dedup_ref
 	edits     := Map()
 	displays  := Map()
 	result    := LLM_Parser_ParseResponse(
@@ -1525,7 +1526,9 @@ _LLM_Engine_ParseSlots(raw, state) {
 		&edits,
 		&displays
 	)
-	state["dedup_stats"] := dedup_ref
+	; The parser hands back a tally of this answer alone. It is the whole request
+	; for a batch; otherwise _LLM_Engine_KeepSlot counts each answer as it settles.
+	state["dedup_stats"] := is_batch ? dedup_ref : request_stats
 	; Parsing can yield through a refusal diagnostic. The current request may
 	; already own another context's display when that older parser returns.
 	; Revalidate and publish as one bounded memory operation, with all parser
