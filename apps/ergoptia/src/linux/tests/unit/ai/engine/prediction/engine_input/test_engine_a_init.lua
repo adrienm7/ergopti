@@ -278,6 +278,13 @@ end)
 -- ====================================
 -- ====================================
 
+World.it("stops no timer while a settings transaction runs", {}, function(w)
+	w.engine.on_char(" ", TEXT, EDITOR)
+	w.take_scope()
+	helpers.assert_eq(w.engine.init(w.ports), false)
+	helpers.assert_eq(w.scheduler.activeCount(), 1, "the transaction owns what is running")
+end)
+
 --- Every entry point, each asked while the engine must do nothing.
 local ENTRIES = {
 	init = function(w) return w.engine.init({ triggers = { "@@" } }) end,

@@ -83,6 +83,19 @@ helpers.describe("engine runtime: enabling", function()
 end)
 
 helpers.describe("engine runtime: enabling, part 2", function()
+	helpers.it("a cancellation retires the probe first, and stops if it cannot", function()
+		with_engine({ enabled = false }, function(world)
+			world.engine.enable()
+			world.admission_cancel = false
+			helpers.assert_eq(world.engine.cancel(), false)
+			helpers.assert_eq(world.admission_cancels, 1)
+			helpers.assert_nil(world.resets, "the typing buffer is kept")
+			world.admission_cancel = true
+			world.engine.cancel()
+			helpers.assert_eq(world.resets, 1)
+		end)
+	end)
+
 	helpers.it("commits through the profiles, then warms the model", function()
 		with_engine({ enabled = false }, function(world)
 			world.engine.enable()

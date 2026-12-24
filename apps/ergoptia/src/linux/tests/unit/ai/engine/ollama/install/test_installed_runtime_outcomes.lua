@@ -9,29 +9,17 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local PrivateCopy = require("tests.support.ai.private_copy")
 
 local MODULE = "ai.engine.ollama.installed_runtime"
 local ROOT = "/managed/ollama"
 local BINARY, LIBRARIES = ROOT .. "/bin/ollama", ROOT .. "/lib/ollama"
 local LIBRARY = LIBRARIES .. "/libfixture.so"
 
-local function pack(...) return { n = select("#", ...), ... } end
+local pack = PrivateCopy.pack
 
 --- Loads a private copy with luv given, or absent.
-local function load(luv)
-	local restore = helpers.keep_loaded({ "luv" })
-	local preload = package.preload.luv
-	package.loaded.luv = nil
-	package.preload.luv = function()
-		if luv == nil then error("no native binding") end
-		return luv
-	end
-	local ok, module = pcall(helpers.fresh_module, MODULE)
-	package.preload.luv = preload
-	restore()
-	if not ok then error(module, 0) end
-	return module
-end
+local function load(luv) return PrivateCopy.load_with_luv(MODULE, luv) end
 
 local Runtime = load()
 

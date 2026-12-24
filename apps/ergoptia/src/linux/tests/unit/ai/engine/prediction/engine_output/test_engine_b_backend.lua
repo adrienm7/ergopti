@@ -203,7 +203,13 @@ helpers.describe("engine runtime: where a prediction is sent", function()
 			helpers.assert_eq(world.engine.runtime_response_current(receipt, origin), true)
 			world.base_url = nil
 			local _, fallback = world.engine.resolve_backend()
-			helpers.assert_eq(fallback, require("ai.engine.bridge").resolve_base_url() or "")
+			local Bridge = require("ai.engine.bridge")
+			helpers.assert_eq(fallback, Bridge.resolve_base_url())
+			local resolve = Bridge.resolve_base_url
+			Bridge.resolve_base_url = function() return nil end
+			_, fallback = world.engine.resolve_backend()
+			Bridge.resolve_base_url = resolve
+			helpers.assert_eq(fallback, "", "no address at all")
 			world.model = nil
 			helpers.assert_nil(world.engine.resolve_backend())
 			helpers.assert_true(world.logged("warn: predict(): No model selected"))
@@ -239,6 +245,10 @@ helpers.describe("engine runtime: where a prediction is sent, part 2", function(
 			helpers.assert_eq(world.warmed.model, "m1")
 			helpers.assert_eq(world.warmed.receipt, target.receipt)
 			helpers.assert_eq(world.warmed.on_done, on_done)
+			world.model = nil
+			local logs = #world.logs
+			helpers.assert_nil(world.engine.warmup_target())
+			helpers.assert_eq(#world.logs, logs, "a warmup that has nothing to load is silent")
 			for _, model in ipairs({ "", 7 }) do
 				world.model = model
 				helpers.assert_nil(world.engine.warmup_target())
