@@ -1530,6 +1530,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-platform-parity-gate.cjs"],
 			"repro": "node tools/test/test-platform-parity-gate.cjs"
+		},
+		{
+			"id": "lib-feature-requirements-sources",
+			"ordinal": 1056,
+			"name": "tools/lib feature requirements sources: comments, tables and selectors read as written",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-feature-requirements-sources.cjs"],
+			"repro": "node tools/test/test-lib-feature-requirements-sources.cjs"
 		}
 	]
 }
