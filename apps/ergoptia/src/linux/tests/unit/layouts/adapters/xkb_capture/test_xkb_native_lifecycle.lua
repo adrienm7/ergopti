@@ -232,7 +232,11 @@ local function desktop_group()
 			end)
 		end)
 	end
+end
 
+helpers.describe("xkb_capture native: the active group", desktop_group)
+
+local function held_modifiers()
 	helpers.it("keeps a held Shift held, neither latched nor locked", function()
 		Native.with_keymap(function(capture, state)
 			capture.process(CODE.shift, 1)
@@ -247,6 +251,23 @@ local function desktop_group()
 		end)
 	end)
 
+	helpers.it("locks no modifier the user only holds", function()
+		-- The usual Shift key also clears a lock when released; this one does not.
+		Native.with_keymap(function(capture, state)
+			capture.process(CODE.latch, 1)
+			helpers.assert_eq(capture.select_group(1), true)
+			capture.process(CODE.latch, 0)
+			helpers.assert_eq(capture.peek_text(CODE.a), "q")
+			capture.process(CODE.latch, 1)
+			state.desktop = { group = 0, generation = 2 }
+			capture.source_generation()
+			helpers.assert_eq(capture.peek_text(CODE.a), "A", "still held")
+			capture.process(CODE.latch, 0)
+			helpers.assert_eq(capture.peek_text(CODE.a), "a")
+		end, { extra = " replace key <FK02> { type = \"ONE_LEVEL\", symbols[Group1] = [F2],"
+			.. " actions[Group1] = [SetMods(modifiers=Shift)] };" })
+	end)
+
 	helpers.it("reports a selection the native state did not take", function()
 		Native.with_keymap(function(capture, state)
 			state.override.xkb_state_update_mask = function() return 0 end
@@ -257,7 +278,7 @@ local function desktop_group()
 	end)
 end
 
-helpers.describe("xkb_capture native: the active group", desktop_group)
+helpers.describe("xkb_capture native: held modifiers", held_modifiers)
 
 
 
