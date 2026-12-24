@@ -194,7 +194,7 @@ function stripLuaComments(src) {
 			while (j < src.length && src[j] !== ch && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1;
 			out += src.slice(i, j + 1);
 			i = j + 1;
-		} else if (ch === '[' && /^\[=*\[/.test(src.slice(i, i + 8))) {
+		} else if (ch === '[' && /^\[=*\[/.test(src.slice(i))) {
 			const level = src.slice(i).match(/^\[(=*)\[/)[1];
 			const close = src.indexOf(`]${level}]`, i);
 			const end = close < 0 ? src.length : close + level.length + 2;
