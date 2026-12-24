@@ -12,6 +12,8 @@
 
 global DRIVER_BASELINE_PRIORITY_CLASS := "Baseline"
 global _LODV_Set := 0
+; What the module holds before anything was checked.
+global _LODV_AtLoad := _LODV_State() . " " . LLM_DEPS_POLL_TIMEOUT_MS
 
 
 
@@ -97,6 +99,7 @@ _LODV_Installer(Model, Epoch, OnReady?, OnFailed?, Silent := "unset") {
 ; ========================
 
 _LODV_Read() {
+	_LOCH_Equal("pending  0 0 0", _LODV_AtLoad, "nothing is checked, failed or ready at the start")
 	for Row in [["pending", "0 0"], ["ready", "1 0"], ["failed", "0 1"]] {
 		_LODV_Reset(Row[1])
 		_LOCH_Equal(Row[1], LLM_Deps_GetState())
@@ -108,7 +111,7 @@ _LODV_Read() {
 }
 
 _LODV_Checked() {
-	global _LLM_ManagedBootstrap
+	global _LLM_ManagedBootstrap, _LLM_Deps_Epoch
 	for Row in [["pending", "pending"], ["failed", "pending"], ["ready", "ready"]] {
 		_LODV_Reset(Row[1])
 		LLM_Deps_CheckAndInstall("m", _LODV_Told("ready"))
@@ -147,8 +150,18 @@ _LODV_Checked() {
 	_LODV_Reset("pending", true)
 	_LOCH_Equal(false, LLM_Deps_AsyncCheck("m", , , true, 6))
 	_LOCH_Equal(false, LLM_Deps_DoCheck("m", 6))
-	_LOCH_Equal(false, LLM_Deps_AsyncCheck("m"), "without an epoch it is superseded")
+	for Epoch in [7, 1] {
+		_LLM_Deps_Epoch := Epoch
+		_LOCH_Equal(false, LLM_Deps_AsyncCheck("m"), "without an epoch it is superseded")
+	}
 	_LOCH_Equal("", _LOCH_Take())
+	; A check that does not say so is a visible one.
+	_LLM_Deps_Epoch := 7
+	_LLM_ManagedBootstrap := _LODV_Flow(false)
+	LLM_Deps_AsyncCheck("m", , , , 7)
+	_LODV_Set.Answer.Call(true)
+	_LOCH_Equal("probe | warned | error Deps failure: <ollama.deps_failed> | priority Baseline", _LOCH_Take())
+	_LODV_Reset("pending", true)
 	_LOCH_Equal(true, LLM_Deps_AsyncCheck("m", , , true, 7))
 	_LOCH_Equal(true, LLM_Deps_DoCheck("m", 7))
 	_LOCH_Equal("probe | probe", _LOCH_Take())
