@@ -397,7 +397,7 @@ jobs:
               fi
           done <<< "$messages"
           if [ -n "$request_commit" ] && [ "$branch" != "main" ]; then
-              echo "::notice::Release-As '$request' in commit ${request_commit:0:12} applies to main only: dev keeps $tag."
+              echo "::notice::Release-As '$request' in commit ${request_commit:0:12} applies to main only: dev names its version with Dev-Prerelease."
           elif [ -n "$request_commit" ]; then
               number='(0|[1-9][0-9]{0,8})'
               if [[ ! "$request" =~ ^${number}\.${number}\.${number}$ ]]; then
@@ -435,21 +435,39 @@ jobs:
           # --allow-empty it requests one for what dev already holds). Every
           # commit since the last dev tag counts, so a requested run that fails
           # or is cancelled is published by the next push, and once the tag
-          # exists the range starts after it. Any other value fails the plan
-          # rather than guessing. main ignores it: every main push releases.
+          # exists the range starts after it. A version instead of yes,
+          #
+          #     Dev-Prerelease: 2.0.0
+          #
+          # also names the release the series now leads to: the tag is
+          # v2.0.0-dev.1, and later requests stay on that core. The newest
+          # version named wins and a yes never cancels it. Any other value, or
+          # a version the series cannot take, fails the plan rather than
+          # guessing, until a newer commit names a valid version; a line older
+          # than a valid one was corrected by it. main ignores it: every main
+          # push releases.
           dev_request=""
+          dev_version=""
           while IFS= read -r line; do
               line="${line%$'\r'}"
               if [[ "$line" =~ ^[Dd][Ee][Vv]-[Pp][Rr][Ee][Rr][Ee][Ll][Ee][Aa][Ss][Ee]:[[:space:]]*(.*)$ ]]; then
                   value="${BASH_REMATCH[1]}"
                   value="${value%"${value##*[![:space:]]}"}"
-                  if [ "$value" != "yes" ]; then
-                      echo "::error::Dev-Prerelease '$value' is not 'yes'; write 'Dev-Prerelease: yes' or remove the line."
-                      exit 1
-                  fi
                   dev_request="yes"
+                  # The newest commit comes first, so the first version stands.
+                  if [ "$value" != "yes" ] && [ -z "$dev_version" ]; then
+                      dev_version="${value:-(empty)}"
+                  fi
               fi
           done <<< "$messages"
+          if [ "$branch" = "dev" ] && [ -n "$dev_version" ]; then
+              if ! dev_release_series "$dev_version"; then
+                  echo "::error::Dev-Prerelease '$dev_version' $series_error. A newer commit with a valid 'Dev-Prerelease: X.Y.Z' line replaces it."
+                  exit 1
+              fi
+              title="Ergopti ${tag}"
+              echo "::notice::Dev-Prerelease $dev_version names this prerelease $tag."
+          fi
           if [ "$branch" = "main" ] && [ -n "$dev_request" ]; then
               echo "::notice::Dev-Prerelease applies to dev only: main publishes $tag as every push does."
           elif [ "$branch" = "dev" ] && [ -z "$dev_request" ]; then

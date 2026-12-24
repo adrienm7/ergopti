@@ -65,8 +65,10 @@ line per lane; Release also reads the plan from the root.
 
 **Channels:** a push to `main` publishes a stable release (`vX.Y.Z`); a push to
 `dev` publishes a pre-release, `vX.Y.Z-dev.N`: `X.Y.Z` is the patch after the
-last stable tag (`v1.0.10-dev.170` after `v1.0.9`), and `N` is one past the
-highest dev counter, which a stable release never restarts. The pre-releases
+last stable tag (`v1.0.10-dev.170` after `v1.0.9`), and `N` counts the
+pre-releases of that version. A commit line `Dev-Prerelease: yes` requests one;
+`Dev-Prerelease: 2.0.0` requests `v2.0.0-dev.1` and every later one follows it
+(`v2.0.0-dev.2`), until a stable release reaches that version. The pre-releases
 before 8 November 2026 are named `v0.0.0-dev.N`; `v0.0.0-dev.169`, the last of
 them, is the bridge that teaches installed builds the new names, so it is never
 deleted. If the tag already exists, or a tag of its branch already contains the commit (an older
