@@ -28,9 +28,11 @@ function keyNameLabel(spelling, platform) {
 	if (!KEY_NAMES_DATA.platforms.includes(platform))
 		throw new Error('key names: unknown platform ' + platform);
 	const lower = String(spelling).toLowerCase();
-	const id = KEY_NAMES_DATA.keys[lower] ? lower : KEY_NAMES_DATA.aliases[lower];
-	if (!id || !KEY_NAMES_DATA.keys[id]) throw new Error('key names: no key ' + spelling);
-	const key = KEY_NAMES_DATA.keys[id][platform];
+	// Own properties only: every object inherits "constructor" and its siblings.
+	const { keys, aliases } = KEY_NAMES_DATA;
+	const id = Object.hasOwn(keys, lower) ? lower : Object.hasOwn(aliases, lower) && aliases[lower];
+	if (!id || !Object.hasOwn(keys, id)) throw new Error('key names: no key ' + spelling);
+	const key = keys[id][platform];
 	const strings = window._i18n_strings || {};
 	return typeof strings[key] === 'string' && strings[key] !== '' ? strings[key] : key;
 }
