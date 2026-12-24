@@ -1298,6 +1298,182 @@
 			"cmd": "node",
 			"args": ["tools/test/test-catalogue-label-and-layout-readers.cjs"],
 			"repro": "node tools/test/test-catalogue-label-and-layout-readers.cjs"
+		},
+		{
+			"id": "lib-codegen-startup-tray",
+			"ordinal": 1027,
+			"name": "tools/lib startup tray projection: three commands, one title, in every language or not at all",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-codegen-startup-tray.cjs"],
+			"repro": "node tools/test/test-lib-codegen-startup-tray.cjs"
+		},
+		{
+			"id": "lib-config-template-projection",
+			"ordinal": 1028,
+			"name": "tools/lib config template projection: each driver gets back its own view, byte for byte",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-config-template-projection.cjs"],
+			"repro": "node tools/test/test-lib-config-template-projection.cjs"
+		},
+		{
+			"id": "lib-feature-requirements",
+			"ordinal": 1029,
+			"name": "tools/lib feature requirements: every use is credited, and every disagreement is named",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-feature-requirements.cjs"],
+			"repro": "node tools/test/test-lib-feature-requirements.cjs"
+		},
+		{
+			"id": "lib-generator",
+			"ordinal": 1030,
+			"name": "tools/lib generator binding: both conversions receive the key registry of the repository",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-generator.cjs"],
+			"repro": "node tools/test/test-lib-generator.cjs"
+		},
+		{
+			"id": "lib-git-bash",
+			"ordinal": 1031,
+			"name": "tools/lib spawned bash: the right one on each system, and the way a script ended",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-git-bash.cjs"],
+			"repro": "node tools/test/test-lib-git-bash.cjs"
+		},
+		{
+			"id": "lib-git-paths",
+			"ordinal": 1032,
+			"name": "tools/lib git path inventories: complete to the last NUL, or refused",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-git-paths.cjs"],
+			"repro": "node tools/test/test-lib-git-paths.cjs"
+		},
+		{
+			"id": "lib-hotstring-catalogue",
+			"ordinal": 1033,
+			"name": "tools/lib hotstring catalogue paths: each path leads to the package, or is refused",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-hotstring-catalogue.cjs"],
+			"repro": "node tools/test/test-lib-hotstring-catalogue.cjs"
+		},
+		{
+			"id": "lib-hotstring-import-file",
+			"ordinal": 1034,
+			"name": "tools/lib hotstring import file: every other line is kept and a later edit is never undone",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-hotstring-import-file.cjs"],
+			"repro": "node tools/test/test-lib-hotstring-import-file.cjs"
+		},
+		{
+			"id": "lib-hotstring-template-locales",
+			"ordinal": 1035,
+			"name": "tools/lib hotstring template locale shapes: the formats of eight languages as published",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-hotstring-template-locales.cjs"],
+			"repro": "node tools/test/test-lib-hotstring-template-locales.cjs"
+		},
+		{
+			"id": "lib-hotstring-web-replay",
+			"ordinal": 1036,
+			"name": "tools/lib shipped catalogue replay: each rule keeps its switches, each key is typed once",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-hotstring-web-replay.cjs"],
+			"repro": "node tools/test/test-lib-hotstring-web-replay.cjs"
+		},
+		{
+			"id": "lib-hotstring-word-lists",
+			"ordinal": 1037,
+			"name": "tools/lib hotstring word lists: both formats, their forms and their masks",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-hotstring-word-lists.cjs"],
+			"repro": "node tools/test/test-lib-hotstring-word-lists.cjs"
+		},
+		{
+			"id": "lib-identifiers",
+			"ordinal": 1038,
+			"name": "tools/lib tooling identifiers: complete and frozen, or refused at load",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-identifiers.cjs"],
+			"repro": "node tools/test/test-lib-identifiers.cjs"
+		},
+		{
+			"id": "lib-key-names",
+			"ordinal": 1039,
+			"name": "tools/lib key names: every spelling has one key, and each platform its name",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-key-names.cjs"],
+			"repro": "node tools/test/test-lib-key-names.cjs"
+		},
+		{
+			"id": "lib-keyboard-forms",
+			"ordinal": 1040,
+			"name": "tools/lib keyboard forms: a derived board is its base, minus and plus its own keys",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-keyboard-forms.cjs"],
+			"repro": "node tools/test/test-lib-keyboard-forms.cjs"
+		},
+		{
+			"id": "lib-keymap-layers",
+			"ordinal": 1041,
+			"name": "tools/lib keymap layers: the bounds of the format, of each binding and of each system",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-keymap-layers.cjs"],
+			"repro": "node tools/test/test-lib-keymap-layers.cjs"
+		},
+		{
+			"id": "lib-layout-composer",
+			"ordinal": 1042,
+			"name": "tools/lib layout composer: every layout and reference is a source of its own",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-layout-composer.cjs"],
+			"repro": "node tools/test/test-lib-layout-composer.cjs"
+		},
+		{
+			"id": "lib-layout-source",
+			"ordinal": 1043,
+			"name": "tools/lib layout source exports: each target compiles, or gives its reason",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-layout-source.cjs"],
+			"repro": "node tools/test/test-lib-layout-source.cjs"
+		},
+		{
+			"id": "lib-literal-ratchet",
+			"ordinal": 1044,
+			"name": "tools/lib literal ratchet: a rise and an unwritten fall fail, and a baseline only shrinks",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-literal-ratchet.cjs"],
+			"repro": "node tools/test/test-lib-literal-ratchet.cjs"
+		},
+		{
+			"id": "lib-load-cjs-module",
+			"ordinal": 1045,
+			"name": "tools/lib CommonJS loader: the exports as written, or a refusal",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-load-cjs-module.cjs"],
+			"repro": "node tools/test/test-lib-load-cjs-module.cjs"
+		},
+		{
+			"id": "lib-lua-manifest-view",
+			"ordinal": 1046,
+			"name": "tools/lib Lua manifest view: each driver reads its own manifest",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-lua-manifest-view.cjs"],
+			"repro": "node tools/test/test-lib-lua-manifest-view.cjs"
+		},
+		{
+			"id": "menu-declaration-rules",
+			"ordinal": 1047,
+			"name": "Menu declarations: what each row may declare, and each refusal in its words",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-declaration-rules.cjs"],
+			"repro": "node tools/test/test-menu-declaration-rules.cjs"
+		},
+		{
+			"id": "menu-delegation-evidence",
+			"ordinal": 1048,
+			"name": "Shared menu evidence: the calls, renders and wirings that count, lookalikes refused",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-delegation-evidence.cjs"],
+			"repro": "node tools/test/test-menu-delegation-evidence.cjs"
 		}
 	]
 }
