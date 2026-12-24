@@ -1346,12 +1346,6 @@
 			"not_testable": "The characters typed are read on screen: the guided step proves only that the emulation turned on, and the log withholds typed text."
 		},
 		{
-			"id": "update_window_right_margin",
-			"title": "Update window keeps its right margin",
-			"checks": [],
-			"not_testable": "Needs an update on offer and the window read on screen. Every locale's offer and progress windows are measured by an XCTest (CatalogUpdateUserDriverTests)."
-		},
-		{
 			"id": "log_recovery_and_placeholders",
 			"title": "No aggregate recovery failure or printf placeholder in the log",
 			"checks": [],
@@ -1403,12 +1397,6 @@
 			"title": "Recording fields raw under a Karabiner layout",
 			"checks": [],
 			"not_testable": "Needs a Karabiner-driven layout and a person typing in the hotstring editor's trigger field."
-		},
-		{
-			"id": "karabiner_variants_signed",
-			"title": "The eight Karabiner variants on a Developer ID build",
-			"checks": [],
-			"not_testable": "Needs a Developer ID signed build, which only the release signs."
 		},
 		{
 			"id": "config_folder_dot_config",

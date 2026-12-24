@@ -120,8 +120,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       restore and clear, open target, Backspace word start.
 - [ ] <!-- field-point: physical_shortcut_delivery --> Physical shortcut delivery (LIN-004): on a real keyboard under
       the evdev grab, a bound key is suppressed exactly once, no other owner (tap-hold, layer, hotstring, magic key)
-      acts on it, and the action's output reaches the focused window; the editor's capture and save (the picker
-      window) work.
+      acts on it, and the action's output reaches the focused window.
 - [ ] <!-- field-point: predictions_stop --> Predictions stop on activity: with a slow model, during the spinner move
       the mouse, turn the wheel, touch the touchpad (absolute pad and relative pad), switch window (the 250 ms poll),
       press F5: each cancels and hides. The validation digits and the navigation chords keep a shown prediction.
