@@ -10,29 +10,18 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local PrivateCopy = require("tests.support.ai.private_copy")
 
 local MODULE = "ai.engine.ollama.runtime_uninstall_ports"
 local LABEL = "Ergopti's Ollama"
 
-local function pack(...) return { n = select("#", ...), ... } end
+local pack = PrivateCopy.pack
 
 --- Runs a body over a private copy whose dependencies are replaced.
 --- @param doubles table Module name to double.
 --- @param body function Receives (Ports, lines).
 local function with_ports(doubles, body)
-	local lines, logger, names = {}, {}, { "core.logger.engine.shim" }
-	for _, level in ipairs({ "start", "success", "info", "warn", "error" }) do
-		logger[level] = function(tag, template, ...)
-			lines[#lines + 1] = level .. " " .. tag .. " " .. string.format(template, ...)
-		end
-	end
-	for name in pairs(doubles) do names[#names + 1] = name end
-	local restore = helpers.keep_loaded(names)
-	package.loaded["core.logger.engine.shim"] = logger
-	for name, double in pairs(doubles) do package.loaded[name] = double end
-	local ok, err = pcall(function() body(helpers.fresh_module(MODULE), lines) end)
-	restore()
-	if not ok then error(err, 0) end
+	PrivateCopy.with_recorded_log(MODULE, { "start", "success", "info", "warn", "error" }, doubles, body)
 end
 
 --- Collects the answers of one port callback.

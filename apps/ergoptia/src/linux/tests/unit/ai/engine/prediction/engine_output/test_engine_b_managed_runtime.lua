@@ -189,7 +189,7 @@ helpers.describe("engine runtime: stopping and shutting down", function()
 		with_engine({ enabled = false }, function(world)
 			world.build_owner()
 			helpers.assert_eq(world.engine.runtime_pending(), false)
-			world.debt = true
+			world.debt, world.dispatched = true, true
 			helpers.assert_eq(world.engine.runtime_pending(), true)
 			helpers.assert_eq(world.engine.enable(), false, "and nothing is enabled over it")
 		end)

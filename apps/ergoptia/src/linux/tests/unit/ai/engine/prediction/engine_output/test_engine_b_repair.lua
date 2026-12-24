@@ -134,6 +134,7 @@ helpers.describe("engine runtime: the repair chosen in the dialog, part 3", func
 		with_engine({ enabled = false }, function(world)
 			world.request.settled, world.request.retired = false, false
 			world.start_repair()
+			world.dispatched = true
 			helpers.assert_eq(world.engine.runtime_pending(), true)
 			helpers.assert_eq(world.engine.enable(), false)
 			for _, name in ipairs({ "disable", "stop_runtime", "cancel" }) do
@@ -219,6 +220,14 @@ helpers.describe("engine runtime: the repair chosen in the dialog, part 4", func
 			end
 			world.start_repair()
 			helpers.assert_eq(world.request.cancelled, 1, "the app epoch moved")
+		end)
+		with_engine({ enabled = false }, function(world)
+			world.on_start = function()
+				helpers.assert_eq(world.engine.cancel(), false)
+				return world.request
+			end
+			world.start_repair()
+			helpers.assert_eq(world.request.cancelled, 1, "a cancellation, the app epoch unchanged")
 		end)
 	end)
 end)
@@ -355,7 +364,9 @@ helpers.describe("engine runtime: switching the AI off", function()
 	helpers.it("keeps the current state when it cannot be written or a probe cannot be retired", function()
 		with_engine(nil, function(world)
 			world.disable_result = false
+			local revision = world.engine.streaming_revision()
 			helpers.assert_eq(world.engine.disable(), false)
+			helpers.assert_eq(world.engine.streaming_revision(), revision + 1, "earlier admissions are revoked all the same")
 			helpers.assert_eq(world.engine.is_enabled(), true)
 			helpers.assert_true(world.logged("error: Prediction engine disable was not persisted"))
 			world.profiles.disable = nil

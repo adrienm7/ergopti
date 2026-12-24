@@ -20,6 +20,7 @@ helpers.describe("engine runtime: admitting an API entry selection", function()
 			local receipt = world.engine.begin_api_selection()
 			helpers.assert_eq(type(receipt), "table")
 			helpers.assert_eq(world.path_asked, "config.toml")
+			helpers.assert_nil(world.wrong_path)
 			helpers.assert_eq(world.engine.streaming_revision(), revision + 2)
 			helpers.assert_eq(world.engine.can_configure_local_servers(), false)
 			helpers.assert_eq(world.engine.api_selection_is_current(receipt), true)
@@ -44,6 +45,26 @@ helpers.describe("engine runtime: admitting an API entry selection", function()
 			local second = world.engine.begin_api_selection()
 			helpers.assert_eq(world.engine.finish_api_selection(receipt, false, true), false)
 			helpers.assert_eq(world.engine.finish_api_selection(second, false, true), true)
+		end)
+	end)
+
+	helpers.it("a repair that does not stop refuses the selection before anything is revoked", function()
+		with_engine({ enabled = false, prefs = { [BACKEND] = "api" } }, function(world)
+			world.request.retired = false
+			world.start_repair()
+			local revision = world.engine.streaming_revision()
+			helpers.assert_nil(world.engine.begin_api_selection())
+			helpers.assert_eq(world.request.cancelled, 1)
+			helpers.assert_eq(world.engine.streaming_revision(), revision)
+		end)
+	end)
+
+	helpers.it("the admission it hands out is unsettled from the start", function()
+		with_engine({ prefs = { [BACKEND] = "api" } }, function(world)
+			local acquire, pending = world.engine.acquire_configuration, nil
+			world.engine.acquire_configuration = function(owner) pending = owner.pending(); return acquire(owner) end
+			helpers.assert_not_nil(world.engine.begin_api_selection())
+			helpers.assert_eq(pending, true)
 		end)
 	end)
 
@@ -131,10 +152,15 @@ helpers.describe("engine runtime: admitting an API entry selection, part 3", fun
 			taken = function(world) world.on_path = function() world.on_path = nil; CLOSINGS[1](world) end end,
 			shut = function(world) world.on_path = function() world.on_path = nil; CLOSINGS[2](world) end end,
 		}
+		-- A refusal decided on what was read revokes nothing that runs.
+		local unchanged = { paused = true, unknown = true, path = true, failing = true, empty = true, sourceless = true,
+			ollama = true }
 		for name, refuse in pairs(refusals) do
 			with_engine({ prefs = { [BACKEND] = "api" } }, function(world)
 				refuse(world)
+				local revision = world.engine.streaming_revision()
 				helpers.assert_nil(world.engine.begin_api_selection(), name)
+				if unchanged[name] then helpers.assert_eq(world.engine.streaming_revision(), revision, name) end
 			end)
 		end
 	end)
@@ -201,6 +227,7 @@ helpers.describe("engine runtime: a configuration change owns the engine", funct
 		with_engine({ enabled = true, prefs = { ["llm.trigger.debounce_ms"] = 500 } }, function(world)
 			local owner = settled_owner()
 			helpers.assert_eq(world.engine.quiesce_configuration(owner), false, "an owner that holds nothing")
+			helpers.assert_eq(world.selection_cancels, 0, "and cancels nothing")
 			world.engine.on_char(" ", "Bonjour ", { focus = "win-1" })
 			world.engine.translate_selection("de")
 			world.engine.on_char(" ", "Bonjour ", { focus = "win-1" })
@@ -287,6 +314,15 @@ helpers.describe("engine runtime: a configuration change owns the engine, part 3
 			world.engine.acquire_configuration(owner)
 			world.on_selection_cancel = function() world.engine.release_configuration(owner) end
 			helpers.assert_eq(world.engine.quiesce_configuration(owner), false, "released meanwhile")
+		end)
+		with_engine(nil, function(world)
+			local owner, name = settled_owner(), "ai.engine.api.api_remote"
+			world.engine.acquire_configuration(owner)
+			package.loaded[name] = nil
+			package.preload[name] = function() error("missing") end
+			local quiet = world.engine.quiesce_configuration(owner)
+			package.preload[name] = nil
+			helpers.assert_eq(quiet, false, "a backend that cannot be asked to stop")
 		end)
 		for _, armed in ipairs({ "debounce", "interval" }) do
 			with_engine({ prefs = { ["llm.trigger.debounce_ms"] = 500, ["llm.trigger.min_request_interval_ms"] = 5000 } },

@@ -72,7 +72,9 @@ helpers.describe("Ollama pull repeats", function()
 			helpers.assert_eq(world.window.completions[4][2], true, "nor does the old error")
 		end)
 	end)
+end)
 
+helpers.describe("Ollama pull repeats: a closing pull and its consent", function()
 	helpers.it("a retry refused while the transport closes leaves the failure as shown", function()
 		run(function(Download, world)
 			world.transport.owned_http.settled = false
