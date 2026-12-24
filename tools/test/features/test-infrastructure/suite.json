@@ -1428,6 +1428,38 @@
 			"cmd": "node",
 			"args": ["tools/test/test-menu-parent-source-gate.cjs"],
 			"repro": "node tools/test/test-menu-parent-source-gate.cjs"
+		},
+		{
+			"id": "menu-caption-rules",
+			"ordinal": 1052,
+			"name": "Menu captions: which captions a row may declare, and each refusal in its words",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-caption-rules.cjs"],
+			"repro": "node tools/test/test-menu-caption-rules.cjs"
+		},
+		{
+			"id": "menu-include-and-policy-rules",
+			"ordinal": 1053,
+			"name": "Menu includes and fixed policies: what each accepts, and each refusal in its words",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-include-and-policy-rules.cjs"],
+			"repro": "node tools/test/test-menu-include-and-policy-rules.cjs"
+		},
+		{
+			"id": "module-tree-rules",
+			"ordinal": 1054,
+			"name": "Module tree: reads between modules, README sections and allowed folders",
+			"cmd": "node",
+			"args": ["tools/test/test-module-tree-rules.cjs"],
+			"repro": "node tools/test/test-module-tree-rules.cjs"
+		},
+		{
+			"id": "platform-parity-gate",
+			"ordinal": 1055,
+			"name": "Platform parity gate: each refusal of a planted table in its words",
+			"cmd": "node",
+			"args": ["tools/test/test-platform-parity-gate.cjs"],
+			"repro": "node tools/test/test-platform-parity-gate.cjs"
 		}
 	]
 }
