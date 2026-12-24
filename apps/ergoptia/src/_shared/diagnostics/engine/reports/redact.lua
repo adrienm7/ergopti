@@ -68,8 +68,9 @@ local NAME_END_BYTE = "[\\/\"'\r\n]"
 local EMAIL_LOCAL = "[A-Za-z0-9%._%%%+%-]"
 local EMAIL_DOMAIN = "[A-Za-z0-9%.%-]"
 
--- The bytes of the credential in front of the @ of a URL
-local URL_USERINFO = "[A-Za-z0-9%._~%%%+:=!%*%-]"
+-- The bytes that cannot be in the part of a URL that holds the credential and
+-- the host: the path, query or fragment starts there, or the text around the URL
+local URL_AUTHORITY_STOP = "[%s\"/\\?#]"
 
 -- The characters a bearer token is made of
 local BEARER_BYTE = "[A-Za-z0-9%._~%+/=%-]"
@@ -212,14 +213,19 @@ local function redact_tokens(text, rules)
 end
 
 --- Replaces the credential of a URL ("scheme://user:password@host"), keeping
---- the scheme and the host.
+--- the scheme and the host. A password can hold any character, an @ included, so
+--- the credential ends at the last @ before the path, as a browser reads it.
 --- @param text string
 --- @param rules table
 --- @return string
 local function redact_url_credentials(text, rules)
 	return replace_occurrences(text, "://", false, function(source, _, last)
-		local stop = run_end(source, last + 1, URL_USERINFO)
-		if stop <= last or not byte_is(source, stop + 1, "@") then return nil end
+		local stop, i = last, last + 1
+		while i <= #source and not byte_is(source, i, URL_AUTHORITY_STOP) do
+			if byte_is(source, i, "@") then stop = i - 1 end
+			i = i + 1
+		end
+		if stop <= last then return nil end
 		return "://" .. rules.secret_placeholder, stop
 	end)
 end

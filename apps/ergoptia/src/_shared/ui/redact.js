@@ -70,8 +70,10 @@
 	var EMAIL_DOMAIN = /^[A-Za-z0-9.-]$/;
 	var LETTER = /^[A-Za-z]$/;
 
-	// The characters of the credential in front of the @ of a URL
-	var URL_USERINFO = /^[A-Za-z0-9._~%+:=!*-]$/;
+	// The characters that cannot be in the part of a URL that holds the credential
+	// and the host: the path, query or fragment starts there, or the text around
+	// the URL. Spelled out rather than \s, as in VALUE_STOP
+	var URL_AUTHORITY_STOP = /^[ \t\n\v\f\r"\/\\?#]$/;
 
 	// The characters a bearer token is made of
 	var BEARER_CHAR = /^[A-Za-z0-9._~+/=-]$/;
@@ -217,15 +219,18 @@
 
 	/**
 	 * Replaces the credential of a URL ("scheme://user:password@host"), keeping
-	 * the scheme and the host.
+	 * the scheme and the host. A password can hold any character, an @ included,
+	 * so the credential ends at the last @ before the path, as a browser reads it.
 	 * @param {string} text
 	 * @param {object} rules
 	 * @returns {string}
 	 */
 	function redactUrlCredentials(text, rules) {
 		return replaceOccurrences(text, '://', false, function (source, first, last) {
-			var stop = runEnd(source, last + 1, URL_USERINFO);
-			if (stop <= last || !charIs(source, stop + 1, /^@$/)) return null;
+			var stop = last;
+			for (var i = last + 1; i < source.length && !charIs(source, i, URL_AUTHORITY_STOP); i++)
+				if (source.charAt(i) === '@') stop = i - 1;
+			if (stop <= last) return null;
 			return { text: '://' + rules.secret_placeholder, last: stop };
 		});
 	}

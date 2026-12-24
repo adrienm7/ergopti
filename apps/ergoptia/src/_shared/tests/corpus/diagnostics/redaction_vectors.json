@@ -366,6 +366,24 @@
 			"context": {},
 			"input": "mytoken=abcdef123456 2token=abcdef123456 GITHUB_TOKENS=abcdef123456 client_secret_count=123456",
 			"expected": "mytoken=abcdef123456 2token=abcdef123456 GITHUB_TOKENS=abcdef123456 client_secret_count=123456"
+		},
+		{
+			"id": "url_credentials_with_any_password_character",
+			"context": {},
+			"input": "https://jdoe:p$ss@host.test/x https://jdoe:p@ss@host.test ftp://jdoe:a@b@c&d(e),f;'g'@host.test/x@y https://zoé:été@host.test",
+			"expected": "https://<secret>@host.test/x https://<secret>@host.test ftp://<secret>@host.test/x@y https://<secret>@host.test"
+		},
+		{
+			"id": "url_credentials_holding_a_token",
+			"context": {},
+			"input": "https://jdoe:ghp_ABCDEFGHIJKLMNOPQRSTUVWX$x@host.test/r",
+			"expected": "https://<secret>@host.test/r"
+		},
+		{
+			"id": "url_at_sign_after_the_host_is_no_credential",
+			"context": {},
+			"input": "https://a.test?q=1@2 https://a.test#x@2 https://a.test\\x@2 [\"https://a.test\",\"x@2\"] https://a.test\nx@2 https://@host.test",
+			"expected": "https://a.test?q=1@2 https://a.test#x@2 https://a.test\\x@2 [\"https://a.test\",\"x@2\"] https://a.test\nx@2 https://@host.test"
 		}
 	]
 }
