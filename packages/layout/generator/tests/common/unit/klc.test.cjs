@@ -513,6 +513,15 @@ test('a dead key and its rules take four hex digits', () => {
 		refused(klcLines({ extra: ['DEADKEY\t005e', row] }), row, `not a code unit: ${unit}`);
 });
 
+test('a key name starts with a scan code of one or two hex digits', () => {
+	for (const section of ['KEYNAME', 'KEYNAME_EXT'])
+		for (const sc of ['1czz', 'zz1c', '01c', 'Enter']) {
+			const row = `${sc}\tEnter`;
+			refused(klcLines({ extra: [section, row] }), row, `scan code ${sc}`);
+		}
+	assert.deepEqual(read({ extra: ['KEYNAME', 'e\tBack'] }).key_names, [{ sc: 0x0e, name: 'Back' }]);
+});
+
 test('KEYNAME_DEAD names a declared dead key', () => {
 	const row = '00a8\t"DIAERESIS"';
 	const extra = ['DEADKEY\t005e', '0061\t00e2', 'KEYNAME_DEAD', row];

@@ -95,6 +95,12 @@ function hexUnit(text, line) {
 	return parseInt(text, 16);
 }
 
+/** One scan code: one or two hexadecimal digits. */
+function scanCode(text, line) {
+	if (!/^[0-9a-fA-F]{1,2}$/.test(text)) throw new KlcError(`scan code ${text}`, line);
+	return parseInt(text, 16);
+}
+
 /** One LAYOUT cell: -1, %%, a 4-digit hex unit or a one-unit literal, « @ » for dead. */
 function cellOf(token, line) {
 	if (token === '-1') return null;
@@ -190,8 +196,7 @@ function fromKlc(bytes, options = {}) {
 					sgFor = null;
 					return;
 				}
-				const sc = parseInt(head, 16);
-				if (!/^[0-9a-fA-F]{1,2}$/.test(head)) throw new KlcError(`scan code ${head}`, number);
+				const sc = scanCode(head, number);
 				const vk = vkOf(parts[1], number);
 				const cap = parts[2];
 				let attr;
@@ -233,7 +238,7 @@ function fromKlc(bytes, options = {}) {
 			case 'KEYNAME':
 			case 'KEYNAME_EXT': {
 				const list = section === 'KEYNAME' ? model.key_names : model.key_names_ext;
-				list.push({ sc: parseInt(head, 16), name: parts.slice(1).join(' ') });
+				list.push({ sc: scanCode(head, number), name: parts.slice(1).join(' ') });
 				return;
 			}
 			case 'KEYNAME_DEAD': {
