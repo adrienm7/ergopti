@@ -44,13 +44,6 @@ This file lists features and fixes. The checks only real hardware can answer are
       `steps.md`. One module per batch, first those no branch in flight touches, then each other one as soon as its
       branches have landed. Details and the finished moves: « Restructure batches after v1.2.0 » below.
 
-## Website: last English on the French pages (2026-12-23)
-
-- [ ] **The live keyboard of `/fr/developers/keyviz`** shows the package's own English words (layer and keyboard lists,
-      exports). `mountKeyviz` takes `labels`: give it French ones from the site's catalogue.
-- [ ] **One layout name of `/fr/compare`** comes from the analyzer's library in English: « QWERTY French (US with dead
-      keys) ».
-
 ## Handover 2026-12-08 (Windows session, read first; checked 2026-12-09 09:40 Paris)
 
 State: v1.1.3 is the latest release (published 2026-12-09 02:07 Paris). Branch `a11y/tool-limits-plain-language` holds

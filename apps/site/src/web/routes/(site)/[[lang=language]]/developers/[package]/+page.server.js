@@ -3,6 +3,7 @@
 import { error } from '@sveltejs/kit';
 import { board } from '#lib/server/data.server.js';
 import { pageHead } from '#lib/server/head.server.js';
+import { keyboardWords } from '#lib/server/keyboard-words.server.js';
 import { packagesIn } from '#lib/server/packages.server.js';
 import { renderReadme } from '#lib/server/readme.server.js';
 import { translator } from '#lib/i18n/index.js';
@@ -47,7 +48,10 @@ export function load({ params }) {
 			description: summary(entry, t)
 		}),
 		name: entry.package_name,
-		board: entry.name === DRAWS ? board({ single: 'base' }) : null,
+		board:
+			entry.name === DRAWS
+				? { svg: board({ single: 'base' }), words: keyboardWords(params.lang) }
+				: null,
 		description: entry.description,
 		source: `${REPOSITORY}/tree/dev/${entry.dir}`,
 		sections: entry.sections.map(({ heading, markdown }) => ({

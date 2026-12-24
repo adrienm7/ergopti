@@ -56,6 +56,6 @@ export function load({ params }) {
 		fingers: fingerShares(CORPUS, ['ergopti', COMPARED_WITH]),
 		behind: BEHIND.map((id) => ({ id, ...best(CORPUS, id, RANKED) })),
 		facts: Object.entries(FACTS).map(([id, keys]) => ({ id, keys })),
-		french: ranking(CORPUS, RANKED)
+		french: ranking(CORPUS, RANKED, params.lang)
 	};
 }

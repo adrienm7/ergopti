@@ -313,6 +313,14 @@ async function exerciseKeyboardPackage(page, origin, basePath) {
 	assert.equal(await legend(), model.keys.KeyA.shift.text, 'The live board shows the layer chosen');
 	await stage.locator('.keyviz-geometry-control select').selectOption('split_3x6_3');
 	await stage.locator('svg.keyviz-geometry-split_3x6_3').waitFor({ state: 'attached' });
+	// The package's own words are English: another language gives the board its own.
+	const said = (name) => stage.locator(`.keyviz-${name}`).first().textContent();
+	const english = [await said('layer-control'), await said('geometry-control')];
+	await visit(page, origin, basePath, '/fr/developers/keyviz');
+	await stage.scrollIntoViewIfNeeded();
+	await stage.locator('.keyviz-geometry-control select').waitFor({ state: 'visible' });
+	for (const [at, name] of ['layer-control', 'geometry-control'].entries())
+		assert.notEqual(await said(name), english[at], `The French page translates its ${name}`);
 }
 
 /** Phone: the tools stacked, the menu a popover that opens, closes and leads to a page. */
