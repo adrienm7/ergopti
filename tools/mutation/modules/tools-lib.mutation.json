@@ -1,0 +1,10 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": ["{tools.lib}/**/*.cjs", "!**/_generated/**"]
+		}
+	],
+	"equivalents": []
+}
