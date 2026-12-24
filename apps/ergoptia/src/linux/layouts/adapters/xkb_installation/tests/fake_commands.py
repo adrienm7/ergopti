@@ -15,6 +15,8 @@ import subprocess
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
+TIMEOUT = subprocess.TimeoutExpired("tool", 1)
+
 
 def output_of(action, *arguments, **options):
     """Calls ``action``; returns its result and what it printed."""

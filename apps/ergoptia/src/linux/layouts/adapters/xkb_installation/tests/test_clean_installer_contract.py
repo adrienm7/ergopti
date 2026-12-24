@@ -336,6 +336,11 @@ class SwapTests(CleanTestCase):
             self.assertEqual(self.files(), {"share/extensions/ergopti/x": text})
             self.assertFalse(self.rollback.exists())
 
+    def test_a_swap_after_an_interrupted_one_leaves_no_trace(self):
+        self.put(self.rollback, "good")
+        clean.commit_staged_package(self.put(self.folder / "stage", "new"), self.package)
+        self.assertEqual(self.files(), {"share/extensions/ergopti/x": "new"})
+
     def test_a_failed_swap_puts_the_package_back(self):
         real = Path.rename
         for previous in (True, False):
@@ -395,12 +400,12 @@ class ComposeTests(CleanTestCase):
     def test_the_block_is_added_once_and_removed(self):
         added = "   ✅ Inclusion Ergopti ajoutée à ~/.XCompose.\n"
         removed = "   🗑️  Inclusion Ergopti retirée de ~/.XCompose.\n"
-        self.write("home/.XCompose", "# mine é\n")
+        self.write("home/.XCompose", "# mine é\nsecond\n")
         self.target.chmod(0o640)
         install = lambda: output_of(clean.install_user_xcompose, self.source)  # noqa: E731
         remove = lambda: output_of(clean.remove_user_xcompose_include)  # noqa: E731
         self.assertEqual(install(), (True, added))
-        self.assertEqual(self.files("home"), {".XCompose": "# mine é\n" + self.block})
+        self.assertEqual(self.files("home"), {".XCompose": "# mine é\nsecond\n" + self.block})
         self.assertEqual(stat.S_IMODE(self.target.stat().st_mode), 0o640)
         self.assertEqual(self.chown.call_args[0][1:], (12, 34))
         self.assertEqual(install(), (False, "   ℹ️  Inclusion ~/.XCompose déjà en place.\n"))
@@ -409,7 +414,7 @@ class ComposeTests(CleanTestCase):
         self.assertEqual(self.target.read_text(encoding="utf-8").count(MARKER), 1)
         self.chown.reset_mock()
         self.assertEqual(remove(), (CleanupStatus.CHANGED, removed))
-        self.assertEqual(self.files("home"), {".XCompose": "# mine é\n"})
+        self.assertEqual(self.files("home"), {".XCompose": "# mine é\nsecond\n"})
         self.assertEqual(self.chown.call_args[0][1:], (12, 34))
         self.assertEqual(remove(), (CleanupStatus.ABSENT, ""))
 
