@@ -57,6 +57,12 @@ test('a one-way pair moves the named key to the freed virtual key', () => {
 	});
 });
 
+test('a displaced key takes the virtual key its claimer frees, not one a key above keeps', () => {
+	const result = exchange(pair('e', 'w'));
+	assert.deepEqual(result.vks, { q: 'Q', w: 'E', e: 'W', r: 'R' });
+	assert.deepEqual(result.displaced, [{ key: 'w', vk: 'E', by: 'e' }]);
+});
+
 test('a chain displaces only its last key, to the key freed at its head', () => {
 	const result = exchange(pair('q', 'w'), pair('w', 'e'));
 	assert.deepEqual(result.vks, { q: 'W', w: 'E', e: 'Q', r: 'R' });
