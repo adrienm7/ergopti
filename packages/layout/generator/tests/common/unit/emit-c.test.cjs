@@ -7,7 +7,7 @@
  * Pins what the C emitter writes for a tables model:
  * 1. the VK_TO_WCHARS rows and the ModNumber array, on hand-worked models;
  * 2. the complete C text of the smallest and of a richer model, each table
- *    justified against kbd.h in lib/emit-c-fixtures.cjs;
+ *    justified against kbd.h in lib/emit-c-expected.cjs;
  * 3. each optional table alone (ligatures, dead keys, names), read back by an
  *    independent reader of C initializers.
  * The resource script and the module definition are in emit-c-resources.test.cjs.
@@ -20,14 +20,8 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const Emit = require('../../../src/common/kbd-dll/emit-c.cjs');
 const { baseKey } = require('./lib/model-fixtures.cjs');
-const {
-	FULL_C,
-	MINIMAL_C,
-	emptyModel,
-	fullModel,
-	readKbdTables,
-	readTables
-} = require('./lib/emit-c-fixtures.cjs');
+const { FULL_C, MINIMAL_C } = require('./lib/emit-c-expected.cjs');
+const { emptyModel, fullModel, readKbdTables, readTables } = require('./lib/emit-c-fixtures.cjs');
 
 // kbd.h's WCH_NONE.
 const NONE = 0xf000;

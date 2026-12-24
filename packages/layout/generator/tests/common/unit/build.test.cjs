@@ -19,7 +19,8 @@ const path = require('node:path');
 const { test } = require('node:test');
 const Build = require('../../../src/common/kbd-dll/build.cjs');
 const { NO_FAKE_TOOLS, withFakeTools } = require('./lib/build-fixtures.cjs');
-const { MINIMAL_C, emptyModel } = require('./lib/emit-c-fixtures.cjs');
+const { MINIMAL_C } = require('./lib/emit-c-expected.cjs');
+const { emptyModel } = require('./lib/emit-c-fixtures.cjs');
 
 const skip = NO_FAKE_TOOLS;
 
