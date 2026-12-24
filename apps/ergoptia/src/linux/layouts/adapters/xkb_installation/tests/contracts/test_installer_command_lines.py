@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-INSTALLER_DIR = Path(__file__).resolve().parents[1]
+INSTALLER_DIR = Path(__file__).resolve().parents[2]
 MODULES = (
     "desktop_activation",
     "user_layout_installer",

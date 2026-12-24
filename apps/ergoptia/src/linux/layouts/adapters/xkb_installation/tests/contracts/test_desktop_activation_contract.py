@@ -18,13 +18,15 @@ from types import SimpleNamespace
 from unittest import mock
 
 TESTS_DIR = Path(__file__).resolve().parent
+INSTALLER_DIR = TESTS_DIR.parents[1]
 sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(TESTS_DIR.parent))
+sys.path.insert(0, str(INSTALLER_DIR))
 
 import desktop_activation as activation  # noqa: E402
 from desktop_activation import CleanupStatus, CommandCaptureStatus  # noqa: E402
 from fake_commands import Commands, Settings, errors_of, output_of  # noqa: E402
 from layout_package import LayoutSpec  # noqa: E402
+from product_names import BUS_ROOT  # noqa: E402
 
 ERGOPTI = LayoutSpec("ergopti")
 LEGACY = LayoutSpec("fr", "Ergopti_v2_2_1")
@@ -702,7 +704,7 @@ class GnomeTests(ActivationTestCase):
         self.assertEqual(
             commands.calls[-1],
             "gdbus call --session --dest org.gnome.Shell --object-path /fr/ergopti/InputSource "
-            "--method fr.ergopti.InputSource1.Activate 'xkb:ergopti'",
+            f"--method {BUS_ROOT}.InputSource1.Activate 'xkb:ergopti'",
         )
         self.assertEqual(commands.options[-1]["env"], {"LC_ALL": "C", "KEPT": "1"})
         self.assertEqual(commands.options[-1]["timeout"], 15)

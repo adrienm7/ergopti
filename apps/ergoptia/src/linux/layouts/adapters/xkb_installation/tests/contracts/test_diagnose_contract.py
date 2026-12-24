@@ -17,8 +17,9 @@ from pathlib import Path
 from unittest import mock
 
 TESTS_DIR = Path(__file__).resolve().parent
+INSTALLER_DIR = TESTS_DIR.parents[1]
 sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(TESTS_DIR.parent))
+sys.path.insert(0, str(INSTALLER_DIR))
 
 import xkb_diagnose as diagnose  # noqa: E402
 from desktop_activation import XkbcompProbe  # noqa: E402
@@ -301,7 +302,7 @@ class ToolTests(ReportTestCase):
         self.assertEqual(
             self.machine.calls,
             ["%s %s" % pair for pair in self.ASKED.items() if pair[1]]
-            + ["bash %s" % (TESTS_DIR.parent / "detect_installation_method.sh")],
+            + ["bash %s" % (INSTALLER_DIR / "detect_installation_method.sh")],
         )
         with mock.patch.object(Path, "is_file", return_value=False):
             self.assertNotIn("Détecteur", self.report(diagnose.report_tools))

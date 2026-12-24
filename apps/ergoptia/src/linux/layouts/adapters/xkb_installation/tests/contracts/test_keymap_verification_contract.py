@@ -13,8 +13,9 @@ from pathlib import Path
 from unittest import main, mock
 
 TESTS_DIR = Path(__file__).resolve().parent
+INSTALLER_DIR = TESTS_DIR.parents[1]
 sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(TESTS_DIR.parent))
+sys.path.insert(0, str(INSTALLER_DIR))
 
 import desktop_activation as activation  # noqa: E402
 import test_desktop_activation_contract as shared  # noqa: E402

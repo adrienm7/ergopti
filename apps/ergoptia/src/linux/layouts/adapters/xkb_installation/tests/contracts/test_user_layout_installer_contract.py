@@ -21,18 +21,21 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+TESTS_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(TESTS_DIR))
+sys.path.insert(0, str(TESTS_DIR.parents[1]))
 
 import user_layout_installer as installer  # noqa: E402
 from desktop_activation import CleanupStatus  # noqa: E402
 from layout_package import LayoutSpec  # noqa: E402
+from product_names import OWNER, PLUS  # noqa: E402
 
 TYPES = 'xkb_types {\n type "ERGOPTI_SEVEN_LEVEL" { };\n};\n'
-RULES_MARKER = "// ErgoptiPlus managed rules: registry layouts"
-REGISTRY_MARKER = "<!-- ErgoptiPlus managed registry: registry layouts -->"
-XCOMPOSE_MARKER = "# ErgoptiPlus managed layouts XCompose"
-MANIFEST = ".ergopti_plus_layouts.json"
-STATE = ".ergopti_plus_compose_input_method"
+RULES_MARKER = f"// {OWNER} managed rules: registry layouts"
+REGISTRY_MARKER = f"<!-- {OWNER} managed registry: registry layouts -->"
+XCOMPOSE_MARKER = f"# {OWNER} managed layouts XCompose"
+MANIFEST = f".{PLUS}_layouts.json"
+STATE = f".{PLUS}_compose_input_method"
 X11 = {"XDG_SESSION_TYPE": " X11 "}
 
 
@@ -342,11 +345,11 @@ class InstallTests(TreeTestCase):
         self.assertEqual(
             files,
             {
-                "config/xkb/symbols/ergol": "// ErgoptiPlus managed layout: ergol\n"
+                "config/xkb/symbols/ergol": f"// {OWNER} managed layout: ergol\n"
                 + symbols("a")
                 .replace('"source"', '"default"')
                 .replace("partial", "default partial"),
-                "config/xkb/types/ergol": "// ErgoptiPlus managed layout: ergol\n" + TYPES,
+                "config/xkb/types/ergol": f"// {OWNER} managed layout: ergol\n" + TYPES,
                 "config/xkb/compose/ergol.XCompose": '<a> : "x"\n',
                 "config/xkb/rules/evdev": installer.build_rules(["ergol"]),
                 "config/xkb/rules/evdev.xml": installer.build_registry(
@@ -355,7 +358,7 @@ class InstallTests(TreeTestCase):
                 "config/xkb/" + MANIFEST: files["config/xkb/" + MANIFEST],
                 "config/xkb/" + STATE: "no_ibus\n",
                 "home/.XCompose": '%s\ninclude "%%L"\ninclude "%s"\n<a> : "x"\n'
-                "# End of ErgoptiPlus managed layouts XCompose\n" % (XCOMPOSE_MARKER, compose),
+                f"# End of {OWNER} managed layouts XCompose\n" % (XCOMPOSE_MARKER, compose),
             },
         )
         self.assertEqual(
@@ -458,7 +461,7 @@ class InstallTests(TreeTestCase):
             installer.write_text(path, "mine")
             self.assertEqual(
                 self.refused(3, "conflict", self.install),
-                "%s exists and was not installed by ErgoptiPlus" % path,
+                f"%s exists and was not installed by {OWNER}" % path,
             )
             path.unlink()
         for name, marker in (("evdev", RULES_MARKER), ("evdev.xml", REGISTRY_MARKER)):
@@ -466,7 +469,7 @@ class InstallTests(TreeTestCase):
             installer.write_text(path, "mine")
             self.assertEqual(
                 self.refused(3, "conflict", self.install),
-                "%s is your own file; ErgoptiPlus will not replace it" % path,
+                f"%s is your own file; {OWNER} will not replace it" % path,
             )
             self.assertEqual(path.read_text(encoding="utf-8"), "mine")
             installer.write_text(path, marker + "\n")
@@ -620,7 +623,7 @@ class UninstallTests(TreeTestCase):
     def test_refusals(self):
         self.assertEqual(
             self.refused(3, "", installer.uninstall, "ergol", self.root, self.home),
-            "the layout ergol was not installed by ErgoptiPlus",
+            f"the layout ergol was not installed by {OWNER}",
         )
         self.convert()
         self.install()
