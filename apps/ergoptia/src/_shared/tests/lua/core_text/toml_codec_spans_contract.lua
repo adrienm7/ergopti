@@ -87,6 +87,9 @@ function M.register(helpers)
 				{ '"x"', '"x"' }, { " \t'x' # 'x'", "'x'" }, { '""', '""' }, { "'' # c", "''" }, { '"a\\"b"', '"a\\"b"' },
 				{ "\"it's\" # '", "\"it's\"" }, { "'say \"x\"'", "'say \"x\"'" }, { '"""x\ny""" # "', '"""x\ny"""' },
 				{ "'''it's'''", "'''it's'''" }, { '"#" #', '"#"' }, { '"""a"""""', '"""a"""""' },
+				-- An empty multiline string starts with the two quotes of an empty one.
+				{ ' """""" # c', '""""""' }, { "''''''", "''''''" }, { '"""\n""" # "', '"""\n"""' },
+				{ "'''\n'''", "'''\n'''" }, { '"""\\\n  """', '"""\\\n  """' },
 			}
 			for _, case in ipairs(cases) do
 				local span = Codec.string_value_span(case[1])
@@ -144,6 +147,7 @@ function M.register(helpers)
 				{ "{ a = '''x\ny\nz''', b = 'c' }", { a = "'''x\ny\nz'''", b = "'c'" } },
 				{ "{ 'a=b' = '=', 'c.d' = ',' }", { ["a=b"] = "'='", ["c.d"] = "','" } },
 				{ "\r\n{ a = 'x' }", { a = "'x'" } },
+				{ "{ a = \"\"\"\"\"\", b = '''\n''', c = '' }", { a = '""""""', b = "'''\n'''", c = "''" } },
 			}
 			for _, case in ipairs(cases) do
 				local raw = case[1]
