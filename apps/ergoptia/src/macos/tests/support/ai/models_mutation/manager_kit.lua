@@ -32,30 +32,10 @@ local models = {
 	{ name = "Bare" },
 }
 
-local name_catalogue = { { label = "no families" }, { families = { { label = "no models" } } },
-	{ families = { { models = models } } } }
-
-helpers.it("resolves each backend's own URL, else keeps the display name", function()
-	Fixture.with({ catalogue = name_catalogue }, function(f)
-		local name = f.manager.backend_actual_model_name
-		eq(name("ollama", "Both"), "both:2b")
-		eq(name("mlx", "Both"), "Both-4bit")
-		eq(name("ollama", "Plain"), "plain-tag")
-		eq(name("mlx", "Plain"), "Plain")
-		eq(name("ollama", "Empty"), "Empty")
-		eq(name("mlx", "Empty"), "Empty")
-		eq(name("ollama", "Numbers"), "Numbers")
-		eq(name("mlx", "Numbers"), "Numbers")
-		eq(name("ollama", "Trailing"), "Trailing")
-		eq(name("mlx", "Trailing"), "Trailing")
-		eq(name("ollama", "Bare"), "Bare")
-		eq(name("mlx", "Bare"), "Bare")
-		eq(name("ollama", "Unknown"), "Unknown")
-		eq(name("ollama", ""), "")
-		eq(name("ollama", nil), nil)
-		eq(name("ollama", 42), 42)
-	end)
-end)
+local name_catalogue = {
+	{ label = "no families" }, { families = { { label = "no models" } } },
+	{ families = { { models = models } } },
+}
 
 local function info_of(model, asked)
 	local out

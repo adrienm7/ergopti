@@ -57,8 +57,8 @@ end
 local function add_messages(world, modules)
 	modules["core.i18n.engine.i18n"] = {
 		get = function(key)
-			if key:match("_body$") or key == "mlx.model_ready" then return "<" .. key .. " %s>" end
-			return "<" .. key .. ">"
+			local takes_name = key:match("_body$") or key == "mlx.model_ready"
+			return world.answer("text " .. key, "<" .. key .. (takes_name and " %s>" or ">"))
 		end,
 		format = function(key, ...) return "<" .. key .. " " .. render_all(...) .. ">" end,
 	}

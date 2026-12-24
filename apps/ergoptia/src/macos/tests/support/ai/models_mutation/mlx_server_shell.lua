@@ -29,11 +29,11 @@ local GROUPS = {
 	["-o pgid= -p SELF"] = "  700", ["-o pgid= -p PARENT"] = "  600", ["-o pgid= -p PYTHON"] = "  800",
 }
 
--- CPU seconds after which the kernel ends a command that never stops.
-local CPU_SECONDS = 10
+-- Milliseconds after which a command that never stops is ended and reported.
+local DEADLINE_MS = 30000
 
 local PRELUDE = [==[
-ulimit -t @CPU@
+unset HF_HUB_DISABLE_XET HF_HUB_OFFLINE TRANSFORMERS_OFFLINE PYTHONUNBUFFERED
 LOG="$ROOT/calls"
 UNSCRIPTED=1
 name() {
@@ -66,8 +66,14 @@ noise() { printf 'noise of %s\n' "$1" >&2; }
 query() { record "$1"; answer "$1"; }
 fake_ps() { if [ "$1" = "-o" ]; then noise ps; fi; query "ps $(name "$@")"; }
 fake_lsof() { if [ "$1" = "-ti" ]; then noise lsof; fi; query "lsof $(name "$@")"; }
-fake_sleep() { record "sleep $(name "$@")"; }
-fake_date() { record "date $(name "$@")"; printf '12:34:56\n'; }
+fake_sleep() {
+	record "sleep $(name "$@")"
+	if [ -n "$WAIT_SIGNAL" ] && [ "$1" = "0.1" ]; then builtin kill "-$WAIT_SIGNAL" $$; fi
+}
+fake_date() {
+	case $- in *m*) record "job control is still on" ;; esac
+	record "date $(name "$@")"; printf '12:34:56\n'
+}
 fake_mkdir() { if [ -n "$MKDIR_SIGNAL" ]; then builtin kill "-$MKDIR_SIGNAL" $$; fi; /bin/mkdir "$@"; }
 kill() {
 	local call="kill $(name "$@")" target="${!#}" signal="$1" status
@@ -94,6 +100,7 @@ local FAKE_PYTHON = [==[#!/bin/bash
 	printf 'python'; printf ' <%s>' "$@"; printf '\n'
 	printf 'env %s|%s|%s|%s|%s\n' "$HF_HUB_DISABLE_XET" "$HF_HUB_OFFLINE" "$TRANSFORMERS_OFFLINE" \
 		"$PYTHONUNBUFFERED" "${PATH%%:/fixture/path*}"
+	if [ "$(/bin/ps -o pgid= -p $$ | /usr/bin/tr -d ' ')" = "$$" ]; then printf 'env leads its own group\n'; fi
 } >> "$ROOT/calls"
 ]==]
 
@@ -210,13 +217,22 @@ end
 --- @return number status
 local function run_to_exit(command)
 	local uv = require("luv")
-	local status, handle
-	handle = assert(uv.spawn("/bin/bash", { args = { "-c", command } }, function(code)
+	local status, handle, pid
+	local deadline = uv.new_timer()
+	handle, pid = uv.spawn("/bin/bash", { args = { "-c", command }, detached = true }, function(code)
 		status = code
 		handle:close()
-	end))
+		deadline:close()
+	end)
+	assert(handle, pid)
+	local expired = false
+	deadline:start(DEADLINE_MS, 0, function()
+		expired = true
+		uv.kill(-pid, "sigkill")
+	end)
 	while status == nil do uv.run("once") end
 	uv.run("nowait")
+	assert(not expired, "the command did not end by itself")
 	return status
 end
 
@@ -240,7 +256,7 @@ function M.run(root, script, options)
 	end
 	M.shell("/bin/chmod 755 " .. M.quote(root .. "/bin/kill"))
 	if options.no_lsof ~= true then M.shell("/bin/chmod 755 " .. M.quote(root .. "/bin/lsof")) end
-	M.write(root .. "/script", (PRELUDE:gsub("@CPU@", tostring(CPU_SECONDS))) .. rewrite(root, script))
+	M.write(root .. "/script", PRELUDE .. rewrite(root, script))
 	local command = "cd " .. M.quote(root) .. " && ROOT=" .. M.quote(root) .. " HOME=" .. M.quote(root .. "/home")
 		.. " PATH=/fixture/path:$PATH " .. (options.env or "") .. " /bin/bash " .. M.quote(root .. "/script")
 		.. " > " .. M.quote(root .. "/stdout") .. " 2>&1 < /dev/null"

@@ -31,7 +31,9 @@ local UP = "12:34:56 [MLX-SERVER] up\n"
 helpers.describe("MLX launcher ownership of its Python child", function()
 	helpers.it("does not record a group the child shares with Hammerspoon or the shell", function()
 		for _, group in ipairs({ "700", "600", "" }) do
-			Launcher.launch({ python = "exit 0", answers = { ["ps -o pgid= -p PYTHON"] = group } }, function(root, run)
+			-- The answer also leaves a group file behind, as a launch racing this one would.
+			local answer = "!echo 900 > \"$ROOT/tmp/mlx_server.pgid\"; printf '%s\\n' '" .. group .. "'"
+			Launcher.launch({ python = "exit 0", answers = { ["ps -o pgid= -p PYTHON"] = answer } }, function(root, run)
 				helpers.assert_true(run.output:find("[MLX] ⚠️  set -m did not isolate python (MLX_PGID=" .. group
 					.. ", own=700, parent=600) — NOT persisting PGID. Will rely on PID-only kill on next switch.\n",
 					1, true) ~= nil, run.output)
@@ -63,8 +65,20 @@ helpers.describe("MLX launcher ownership of its Python child", function()
 				local parent = Launcher.split_calls(run.calls)
 				helpers.assert_eq(parent:sub(parent:find("kill", 1, true), -1), expected)
 				helpers.assert_eq(run.status, 15)
+				helpers.assert_true(run.output:find("noise", 1, true) == nil, run.output)
 			end)
 	end)
+
+	for _, signal in ipairs({ "TERM", "INT", "HUP" }) do
+		helpers.it("finishes its reaping through a second " .. signal, function()
+			Launcher.launch({ python = interrupted_by("TERM"), env = "STUBBORN=1 WAIT_SIGNAL=" .. signal,
+				answers = { ["alive -800"] = "!return 0" } }, function(_, run)
+				local parent = Launcher.split_calls(run.calls)
+				helpers.assert_eq(parent:sub(-19), "kill -KILL -- -800\n")
+				helpers.assert_eq(run.status, 15)
+			end)
+		end)
+	end
 
 	helpers.it("signals the child alone when its group is not isolated", function()
 		for _, group in ipairs({ "700", "600", "" }) do
@@ -80,7 +94,7 @@ helpers.describe("MLX launcher ownership of its Python child", function()
 
 	for _, signal in ipairs({ "TERM", "INT", "HUP" }) do
 		helpers.it("honours a " .. signal .. " that arrived before the child existed", function()
-			Launcher.launch({ python = "exec /bin/sleep 5", env = "MKDIR_SIGNAL=" .. signal }, function(root, run)
+			Launcher.launch({ python = "exec /bin/sleep 5", env = "MLX_PGID=999 MKDIR_SIGNAL=" .. signal }, function(root, run)
 				helpers.assert_eq(run.status, 15)
 				helpers.assert_eq(run.output, Launcher.HEAD .. Launcher.PORT_FREE .. Launcher.LOCAL_SNAPSHOT .. Launcher.WROTE_REFS)
 				local parent = Launcher.split_calls(run.calls)
