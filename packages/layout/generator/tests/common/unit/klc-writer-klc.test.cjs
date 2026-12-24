@@ -210,3 +210,34 @@ test('a KLC is UTF-16LE with a byte order mark and CRLF', () => {
 		Buffer.from('fffe 6100 0d00 0a00 0d00 0a00 ac20 3dd8 00de'.replaceAll(' ', ''), 'hex')
 	);
 });
+
+test('an omitted sequence that leads to a dead key names its state', () => {
+	const next = (state) => ({ none: { next: state } });
+	const { klc } = sources(
+		{
+			KeyQ: { base: { action: 'acute' } },
+			KeyW: { base: { action: 'grave' } },
+			KeyA: { base: { action: 'pair' } },
+			KeyE: { base: { action: 'text' } }
+		},
+		{
+			layout: {
+				actions: {
+					acute: next('s1_acute'),
+					grave: next('s2_grave'),
+					pair: { none: { output: 'ab' }, s1_acute: { next: 's2_grave' } },
+					// A result spelled as a state in brackets is still a text.
+					text: { none: { output: 'e' }, s1_acute: { output: '(s)' } }
+				},
+				terminators: { s1_acute: '\u00b4', s2_grave: '`' }
+			}
+		}
+	);
+	assert.deepEqual(
+		klc.split('\n').filter((line) => line.startsWith('//   ')),
+		[
+			'//   s1_acute: U+0061 U+0062 -> the dead key s2_grave',
+			'//   s1_acute: U+0065 -> U+0028 U+0073 U+0029'
+		]
+	);
+});

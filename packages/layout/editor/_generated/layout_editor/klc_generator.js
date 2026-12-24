@@ -137,7 +137,8 @@ module.exports = { exchangeVirtualKeys, shortcutPairs };
  *    DLL tables).
  * 4. Fail fast on what a keyboard DLL cannot say and the layout needs (a
  *    Caps Lock that is neither "none" nor "like Shift", two dead keys with one
- *    dead character, a chained dead key loop); a dead-key result Windows cannot
+ *    dead character); a chained dead key may lead back to an earlier one, as
+ *    a table of transitions can say; a dead-key result Windows cannot
  *    type (more than one UTF-16 unit) is left out and listed in `omitted`,
  *    which the generated sources name and the codegen test pins.
  * ==============================================================================
@@ -615,7 +616,11 @@ function buildModel(canonical, keycodeTable, convention, columns = COLUMNS, shor
 				// longer result cannot be typed through a dead key.
 				if (typed.length !== 1 || (result !== null && result.length !== 1)) {
 					if (!omitted.some((seen) => seen.state === state && seen.typed === typed))
-						omitted.push({ state, typed, output: result === null ? `(${when.next})` : result });
+						omitted.push(
+							when.next
+								? { state, typed, output: `(${when.next})`, next: when.next }
+								: { state, typed, output: result }
+						);
 					continue;
 				}
 				const baseUnit = typed.charCodeAt(0);
@@ -724,7 +729,7 @@ function omittedLines(model, commentPrefix) {
 		`${commentPrefix} Dead-key sequences a keyboard DLL cannot type (a key or a result of more than one UTF-16 unit), left out:`,
 		...model.omitted.map(
 			(item) =>
-				`${commentPrefix}   ${item.state}: ${codePoints(item.typed)} -> ${codePoints(item.output)}`
+				`${commentPrefix}   ${item.state}: ${codePoints(item.typed)} -> ${item.next ? `the dead key ${item.next}` : codePoints(item.output)}`
 		)
 	];
 }

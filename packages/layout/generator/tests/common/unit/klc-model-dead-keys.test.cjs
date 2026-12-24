@@ -189,7 +189,7 @@ test('a sequence of more than one unit is omitted with its output text', () => {
 	assert.deepEqual(model.omitted, [
 		{ state: ACUTE, typed: 'a', output: 'a\u0301' },
 		{ state: ACUTE, typed: 'qu', output: 'q' },
-		{ state: CIRCUMFLEX, typed: 'qu', output: '(s1_acute)' },
+		{ state: CIRCUMFLEX, typed: 'qu', output: '(s1_acute)', next: ACUTE },
 		{ state: ACUTE, typed: '\u{1f600}', output: '\u{1f601}' }
 	]);
 	assert.deepEqual(
