@@ -62,13 +62,12 @@ function commentEnd(html, start) {
  * The lower-case name of the tag that starts at `at` with the given prefix
  * ("<" or "</"), when one of the wanted names follows it.
  * @param {string} html Text.
- * @param {number} at Offset of "<".
+ * @param {number} at Offset where the caller found the prefix.
  * @param {string} prefix "<" or "</".
  * @param {Iterable<string>} names Lower-case element names.
  * @returns {string|null} The matched name, or null.
  */
 function tagNameAt(html, at, prefix, names) {
-	if (!html.startsWith(prefix, at)) return null;
 	const from = at + prefix.length;
 	for (const name of names) {
 		const after = from + name.length;
