@@ -50754,11 +50754,11 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1004,
+			"js_checks": 1005,
 			"windows_ahk_files": 2193,
-			"macos_lua_files": 3115,
-			"linux_lua_files": 2010,
-			"shared_lua_files": 3
+			"macos_lua_files": 3121,
+			"linux_lua_files": 2016,
+			"shared_lua_files": 4
 		}
 	},
 	"gaps": {

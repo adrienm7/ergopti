@@ -1253,6 +1253,18 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ui-pages-behaviour.cjs"],
 			"repro": "npm run test:ui-pages-behaviour"
+		},
+		{
+			"id": "layouts-format-behaviour",
+			"ordinal": 1002,
+			"name": "the layouts web emulation and the layout source loader keep the behaviour their unit tests state",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": [
+				"--test",
+				"packages/layout/layouts/tests/web/unit/mutation_*.test.js",
+				"packages/layout/format/tests/common/unit/*.test.cjs"
+			],
+			"repro": "npm run test:layouts-format-behaviour"
 		}
 	]
 }
