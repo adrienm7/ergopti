@@ -351,6 +351,54 @@ local function cancels_the_waiting_retry_when_the_check()
 	end)
 end
 
+local function retries_once_only_after_a_refused_second_download()
+	with_failed(nil, function(w)
+		w.retry()
+		w.binary = { err = "gone" }
+		w.fire(w.timer)
+		w.skip()
+		w.returned(w.retry())
+		w.expect({
+			"=> false",
+		})
+	end)
+end
+
+local function forgets_the_early_end_of_a_refused_timer()
+	local modes = { ["timer.after"] = function(handle) handle.fn(); return handle, false end }
+	with_failed({ modes = modes }, function(w)
+		w.retry()
+		w.modes["timer.after"] = nil
+		w.skip()
+		w.returned(w.retry())
+		first_state(w)
+		w.expect({
+			"timer after 0.05 s",
+			"timer observed",
+			"=> true",
+			"state of 'first download': {authorized=true, callback_status=1, cancel_requested=false, completion_dispatching=false, completion_seen=true, receipt_joining=false, requirement_registered=false, retry_acquiring=false, retry_acquisition_valid=true, retry_awaiting_delivery=true, retry_cancel_requested=false, retry_delivery_seen=false, retry_requested=true, retry_started=false, settled=true, start_attempted=true, start_committed=true, task_settled=true, termination_accepted=false, ui_session=1}",
+		})
+	end)
+end
+
+local function forgets_the_cancellation_of_an_abandoned_timer()
+	with_failed(nil, function(w)
+		w.modes["timer.after"] = function(handle) w.pause(); return handle, true end
+		w.retry()
+		w.modes["timer.after"] = nil
+		w.skip()
+		w.returned(w.retry())
+		first_state(w)
+		w.expect({
+			"timer after 0.05 s",
+			"timer observed",
+			"timer cancel",
+			"=> false",
+			"state of 'first download': {authorized=false, callback_status=1, cancel_requested=false, completion_dispatching=false, completion_seen=true, receipt_joining=false, requirement_registered=false, retry_acquiring=false, retry_acquisition_valid=false, retry_awaiting_delivery=false, retry_cancel_requested=false, retry_delivery_seen=false, retry_requested=false, retry_started=false, settled=true, start_attempted=true, start_committed=true, task_settled=true, termination_accepted=false, ui_session=1}",
+		})
+	end)
+end
+
 helpers.describe("Ollama manager: download retry timer", function()
 	helpers.it("gives up a retry whose timer was not armed", gives_up_a_retry_whose)
 	helpers.it("offers the retry again after one that could not be armed", offers_the_retry_again_after)
@@ -361,4 +409,8 @@ helpers.describe("Ollama manager: download retry timer", function()
 	helpers.it("abandons a retry whose caller left while its timer was armed", abandons_a_retry_whose_caller)
 	helpers.it("reports a retry whose download was refused", reports_a_retry_whose_download)
 	helpers.it("cancels the waiting retry when the check is paused", cancels_the_waiting_retry_when_the_check)
+	helpers.it("retries once only, even when the second download was refused",
+		retries_once_only_after_a_refused_second_download)
+	helpers.it("forgets a timer that ended while it was refused", forgets_the_early_end_of_a_refused_timer)
+	helpers.it("forgets a timer that was cancelled while it was armed", forgets_the_cancellation_of_an_abandoned_timer)
 end)

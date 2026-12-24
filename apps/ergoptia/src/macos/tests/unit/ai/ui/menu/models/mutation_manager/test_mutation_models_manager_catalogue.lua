@@ -1,0 +1,216 @@
+--- tests/unit/ai/ui/menu/models/mutation_manager/test_mutation_models_manager_catalogue.lua
+
+--- ==============================================================================
+--- MODULE: Models Manager Catalogue Behaviour
+--- DESCRIPTION:
+--- Behaviour of the models manager: catalogue. The doubles and shared
+--- assertions live in tests/support/ai/models_mutation/.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+local Fixture = require("tests.support.ai.models_mutation.manager_fixture")
+local Kit = require("tests.support.ai.models_mutation.manager_kit")
+
+local eq, catalogue_of, raises, name_catalogue, info_of, ram_catalogue = Kit.eq, Kit.catalogue_of, Kit.raises, Kit.name_catalogue, Kit.info_of, Kit.ram_catalogue
+
+
+
+
+
+helpers.describe("models manager: catalogue load", function()
+	helpers.it("reads the shared models.json once, whole, closes it and reports the provider count", function()
+		local catalogue = { { families = {} }, { families = {} } }
+		Fixture.with({ catalogue = catalogue }, function(f)
+			eq(f.path_name, "models.json")
+			eq(f.open_mode, "r")
+			eq(f.reads, { "*a" })
+			eq(f.closed, 1)
+			eq(f.decoded_raw, "RAW-CATALOGUE")
+			helpers.assert_true(f.manager.get_all_presets() == catalogue)
+			eq(Fixture.lines(f, "done"), { "Loaded models catalogue (2 providers) from /virtual/mutation/models.json." })
+		end)
+	end)
+
+	helpers.it("fails fast on a missing, unreadable or invalid catalogue", function()
+		local function failing(opts, fragment)
+			opts.no_new = true
+			Fixture.with(opts, function(f)
+				raises(function() f.Manager.new({}) end, fragment)
+				eq(Fixture.lines(f, "done"), {})
+			end)
+		end
+		failing({ path = false }, "[menu_llm.models] ")
+		failing({ path = false }, "models.json not found")
+		failing({ open_fails = true }, "[menu_llm.models] cannot open models.json: /virtual/mutation/models.json")
+		local invalid = "[menu_llm.models] models.json invalid or empty: /virtual/mutation/models.json"
+		failing({ decode = function() return { {} }, "bad byte" end }, invalid)
+		failing({ decode = function() return "a string", nil end }, invalid)
+		failing({ decode = function() return {}, nil end }, invalid)
+		failing({ decode = function() return nil, nil end }, invalid)
+	end)
+
+	helpers.it("hands both backends the same catalogue and dependencies, and Ollama the RAM estimator", function()
+		Fixture.with({}, function(f)
+			eq(f.ollama.new_args.n, 3)
+			helpers.assert_true(f.ollama.new_args[1] == f.deps)
+			helpers.assert_true(f.ollama.new_args[2] == f.catalogue)
+			eq(f.ollama.new_args[3]("big:8b", f.catalogue, true), 7)
+			eq(f.mlx.new_args.n, 2)
+			helpers.assert_true(f.mlx.new_args[1] == f.deps)
+			helpers.assert_true(f.mlx.new_args[2] == f.catalogue)
+		end)
+		Fixture.with({}, function(f)
+			eq(f.ollama.new_args[3]("big:8b", f.catalogue, false), 6)
+		end)
+	end)
+end)
+
+helpers.describe("models manager: backend model names", function()
+	helpers.it("follows the active backend for the display name", function()
+		Fixture.with({ catalogue = name_catalogue }, function(f)
+			eq(f.manager.get_actual_model_name("Both"), "both:2b")
+			f.backend = "mlx"
+			eq(f.manager.get_actual_model_name("Both"), "Both-4bit")
+			f.backend = "api"
+			eq(f.manager.get_actual_model_name("Both"), "both:2b")
+		end)
+	end)
+end)
+
+helpers.describe("models manager: model metadata", function()
+	helpers.it("defaults to an unsized chat model for an unknown or unnamed model", function()
+		local expected = { type = "chat", params = 0, params_total = 0, params_active = 0, is_moe = false,
+			emojis = "", tags = {} }
+		eq(info_of({ name = "m" }, "other"), expected)
+		eq(info_of({ name = "m" }, false), expected)
+		eq(info_of({ name = "m" }), expected)
+	end)
+
+	helpers.it("reads type, parameter counts and MoE shape, under the name or its latest tag", function()
+		local model = { name = "moe", type = "completion", parameters = { total = "30.5B", active = "3B" },
+			capabilities = { tags = {} } }
+		local expected = { type = "completion", params = 30.5, params_total = 30.5, params_active = 3,
+			is_moe = true, emojis = "", tags = {} }
+		eq(info_of(model), expected)
+		eq(info_of(model, "moe:latest"), expected)
+		eq(info_of(model, "moe:other").params, 0)
+	end)
+
+	helpers.it("treats a missing, unreadable or non-string active count as the total", function()
+		for index, active in ipairs({ false, "", "none", ".", 3, "0B" }) do
+			local out = info_of({ name = "m", parameters = { total = "8B", active = active or nil } })
+			eq(out.params_active, 8, index)
+			eq(out.is_moe, false, index)
+		end
+		eq(info_of({ name = "m", parameters = { total = "8B", active = "8B" } }).is_moe, false)
+		eq(info_of({ name = "m", parameters = { total = "8B", active = "9B" } }).is_moe, false)
+		for index, total in ipairs({ "none", ".", 8 }) do
+			local out = info_of({ name = "m", parameters = { total = total, active = "2B" } })
+			eq(out.params_total, 0, index)
+			eq(out.params_active, 2, index)
+			eq(out.is_moe, false, index)
+		end
+	end)
+
+	helpers.it("draws one emoji per capability tag", function()
+		local expected = { best = "⭐", reasoning = "🧠", math = "🧠", code = "💻", completion = "💻",
+			fast = "⚡", tiny = "⚡", ["ultra-tiny"] = "⚡", edge = "⚡", multilingual = "🌐", chinese = "🌐",
+			korean = "🌐", multimodal = "🖼️", ["high-quality"] = "🏆", quality = "🏆" }
+		for tag, emoji in pairs(expected) do
+			local out = info_of({ name = "m", capabilities = { tags = { tag } } })
+			eq(out.emojis, " " .. emoji, tag)
+			eq(out.tags, { tag }, tag)
+		end
+		eq(info_of({ name = "m", capabilities = { tags = { "unheard-of" } } }).emojis, "")
+		eq(info_of({ name = "m", capabilities = { tags = "fast" } }).tags, {})
+		eq(info_of({ name = "m", capabilities = {} }).emojis, "")
+	end)
+
+	helpers.it("orders the emojis by the shared row order and lists each once", function()
+		local tags = { "best", "korean", "multilingual", "quality", "reasoning", "math", "code", "fast", "multimodal" }
+		local out = info_of({ name = "m", capabilities = { tags = tags } })
+		eq(out.emojis, " 🏆⚡🧠💻🌐🖼️⭐")
+	end)
+
+	helpers.it("marks a thinking model by its name and drops the plain reasoning brain", function()
+		for _, name in ipairs({ "Qwen-R1", "x-THINKING", "Reasoning-x" }) do
+			eq(info_of({ name = name }).emojis, " 🧠💭", name)
+			eq(info_of({ name = name, capabilities = { tags = { "reasoning", "math", "fast" } } }).emojis,
+				" ⚡🧠💭", name)
+		end
+		eq(info_of({ name = "r1-plain" }).emojis, "")
+	end)
+
+	helpers.it("takes the first of two same-named entries of a family", function()
+		Fixture.with({ catalogue = catalogue_of({ { name = "d", type = "first" }, { name = "d", type = "second" } }) },
+			function(f) eq(f.manager.get_model_info("d").type, "first") end)
+	end)
+end)
+
+helpers.describe("models manager: model metadata", function()
+	helpers.it("searches every provider and family", function()
+		local catalogue = { {}, { families = { {}, { models = { { name = "other" } } } } },
+			{ families = { { models = { { name = "deep", type = "found", capabilities = { tags = { "fast" } } } } } } } }
+		Fixture.with({ catalogue = catalogue }, function(f)
+			eq(f.manager.get_model_info("deep").type, "found")
+			eq(f.manager.get_model_emojis("deep"), " ⚡")
+		end)
+	end)
+end)
+
+helpers.describe("models manager: RAM estimate", function()
+	helpers.it("answers each model's own figure per engine, its family's for the bare name, else 8", function()
+		Fixture.with({ catalogue = ram_catalogue }, function(f)
+			local ram = f.manager.get_model_ram
+			eq(ram("fam:4b:q"), 3)
+			eq(ram("fam:8b"), 5)
+			eq(ram("fam"), 3)
+			eq(ram("fam:4b"), 8)
+			eq(ram("own"), 4)
+			eq(ram("own:2b"), 2)
+			eq(ram("no-mlx"), 21)
+			eq(ram("no-ollama"), 8)
+			eq(ram("text-ram"), 8)
+			eq(ram("bare"), 8)
+			eq(ram("unknown"), 8)
+			eq(ram(""), 8)
+			eq(ram(nil), 8)
+			eq(ram(5), 8)
+			f.backend = "mlx"
+			eq(ram("fam:4b:q"), 13)
+			eq(ram("fam"), 13)
+			eq(ram("no-mlx"), 8)
+			eq(ram("no-ollama"), 22)
+			eq(ram("fam:8b"), 8)
+		end)
+	end)
+
+	helpers.it("computes each engine's table once", function()
+		local model = { name = "once", hardware_requirements = { ollama = { ram_gb = 3 }, mlx = { ram_gb = 4 } } }
+		Fixture.with({ catalogue = catalogue_of({ model }) }, function(f)
+			eq(f.manager.get_model_ram("once"), 3)
+			model.hardware_requirements.ollama.ram_gb = 30
+			eq(f.manager.get_model_ram("once"), 3)
+			f.backend = "mlx"
+			eq(f.manager.get_model_ram("once"), 4, "the MLX table is its own")
+			model.hardware_requirements.mlx.ram_gb = 40
+			eq(f.manager.get_model_ram("once"), 4)
+		end)
+	end)
+end)
+
+helpers.describe("models manager: df output", function()
+	helpers.it("reads the fourth column of the second non-empty line only", function()
+		Fixture.with({ no_new = true }, function(f)
+			local parse = f.Manager.parse_df_available_gb
+			eq(parse("h a b c d\r\n\r\nfs 1 2 42 9\r\nfs 1 2 77 9\n"), 42)
+			eq(parse("h 1 2 3 4\nfs 1 2 3\n"), 3)
+			eq(parse("h\nfs 1 2 x 9"), 0)
+			eq(parse("h\nfs 1 2\n"), 0)
+			eq(parse("fs 1 2 3 4"), 0)
+			eq(parse(""), 0)
+			eq(parse(12), 0)
+			eq(parse(nil), 0)
+		end)
+	end)
+end)

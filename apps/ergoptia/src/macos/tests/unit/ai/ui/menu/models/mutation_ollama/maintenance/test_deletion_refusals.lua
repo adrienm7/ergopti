@@ -330,6 +330,20 @@ local function stops_the_exact_task_when_its_owner()
 	end)
 end
 
+local function announces_no_deletion_that_had_ended()
+	with_ready(nil, function(w)
+		w.operation.finish(nil, "test revocation")
+		w.skip()
+		w.returned(w.tasks[DELETE].done(0, ""))
+		w.expect({
+			"timer cancel",
+			"settle child -> true",
+			"finish 'Ollama model deletion terminal'",
+			"=> false",
+		})
+	end)
+end
+
 helpers.describe("Ollama manager: refused model deletion", function()
 	helpers.it("reports an Ollama that never became ready", reports_an_ollama_that_never)
 	helpers.it("answers false when the readiness probe itself is refused", answers_false_when_the_readiness)
@@ -344,4 +358,5 @@ helpers.describe("Ollama manager: refused model deletion", function()
 	helpers.it("reports the failure that ended inside an accepted start", reports_the_failure_that_ended)
 	helpers.it("stops a deletion its own start revoked", stops_a_deletion_its_own)
 	helpers.it("stops the exact task when its owner is paused", stops_the_exact_task_when_its_owner)
+	helpers.it("announces no deletion whose request had already ended", announces_no_deletion_that_had_ended)
 end)

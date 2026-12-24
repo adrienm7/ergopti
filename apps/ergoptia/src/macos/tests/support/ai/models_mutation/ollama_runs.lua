@@ -286,4 +286,16 @@ function M.pending(modes, callback, code)
 	end)
 end
 
+--- Builds a freshness predicate that turns false after a number of answers.
+--- @return table fresh `left` answers remain; nil means always current.
+function M.freshness()
+	local fresh = {}
+	function fresh.is_current()
+		if fresh.left == nil then return true end
+		fresh.left = fresh.left - 1
+		return fresh.left >= 0
+	end
+	return fresh
+end
+
 return M

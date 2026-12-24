@@ -262,6 +262,16 @@ local function drops_a_daemon_published_for_callers()
 	end, { is_current = function() return current end })
 end
 
+local function ignores_a_probe_that_ends_again_beside_the_daemon()
+	with_probe(nil, function(w)
+		w.probe.done(7, "")
+		w.daemon.on_acquired({ onSettled = function() return true end })
+		w.skip()
+		w.returned(w.probe.done(7, ""))
+		w.expect({})
+	end)
+end
+
 helpers.describe("Ollama manager: daemon start", function()
 	helpers.it("names each refused start to the user and to its caller", names_each_refused_start_to_the_user)
 	helpers.it("leaves the notice to a caller that reports an unreachable Ollama itself", leaves_the_notice_to_a_caller)
@@ -271,4 +281,5 @@ helpers.describe("Ollama manager: daemon start", function()
 	helpers.it("refuses an acquired daemon it cannot observe", refuses_an_acquired_daemon_it_cannot)
 	helpers.it("revokes the start once no caller is current", revokes_the_start_once_no_caller)
 	helpers.it("drops a daemon published for callers that all left", drops_a_daemon_published_for_callers)
+	helpers.it("ignores a probe that ends again beside the daemon", ignores_a_probe_that_ends_again_beside_the_daemon)
 end)

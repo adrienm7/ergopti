@@ -170,6 +170,18 @@ local function ignores_a_second_terminal_of_the_same()
 	end)
 end
 
+local function lists_the_models_right_after_the_clock_origin()
+	with_enabled({ now = 10 }, function(w)
+		w.returned(w.manager.get_installed_models())
+		w.expect({
+			"task 'Ollama installed-model refresh': /opt/ollama {list}",
+			"adopt 'Ollama installed-model refresh'",
+			"start 'Ollama installed-model refresh' as 'Ollama installed-model refresh'",
+			"=> {}",
+		})
+	end)
+end
+
 helpers.describe("Ollama manager: installed model cache", function()
 	helpers.it("runs nothing of Ollama while the AI is off", runs_nothing_of_ollama_while_the_ai)
 	helpers.it("lists the models once, then answers from the cache for thirty seconds", lists_the_models_once_then)
@@ -178,4 +190,5 @@ helpers.describe("Ollama manager: installed model cache", function()
 	helpers.it("reads a failed or unreadable list as no installed model", reads_a_failed_or_unreadable)
 	helpers.it("answers no model, without an error, when Ollama is not installed", answers_no_model_without_an_error)
 	helpers.it("ignores a second terminal of the same list", ignores_a_second_terminal_of_the_same)
+	helpers.it("lists the models even when the clock starts near zero", lists_the_models_right_after_the_clock_origin)
 end)

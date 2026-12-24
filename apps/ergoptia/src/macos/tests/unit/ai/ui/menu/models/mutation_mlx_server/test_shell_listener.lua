@@ -93,9 +93,22 @@ helpers.describe("MLX listener absence proof", function()
 	proves("accepts a silent success as an absent listener", { "!return 0" },
 		{ status = 0, calls = { QUERY, QUERY } })
 
+	helpers.it("refuses when its diagnostic file is lost between the queries", function()
+		helpers.assert_true(Shell.POSIX, "this suite runs shell commands and needs a POSIX host")
+		local root = Shell.new_root()
+		local ok, err = xpcall(function()
+			local run = Shell.run(root, proof_command(), { answers = {
+				[QUERY] = { "!/bin/rm -rf \"$ROOT/tmp\"; return 1", ABSENT } } })
+			helpers.assert_eq(run.status, 1)
+			helpers.assert_eq(run.calls, QUERY .. "\n")
+		end, debug.traceback)
+		Shell.dispose(root)
+		if not ok then error(err, 0) end
+	end)
+
 	for _, signal in ipairs({ "TERM", "INT", "HUP" }) do
 		proves("still reaches a verdict and cleans up through a " .. signal,
-			{ "!builtin kill -" .. signal .. " $$; return 1", ABSENT }, { status = 0, calls = { QUERY, QUERY } })
+			{ ABSENT, "!builtin kill -" .. signal .. " $$; return 1" }, { status = 0, calls = { QUERY, QUERY } })
 	end
 
 	helpers.it("refuses when its diagnostic file cannot be created", function()
@@ -106,6 +119,7 @@ helpers.describe("MLX listener absence proof", function()
 			local run = Shell.run(root, proof_command(), { answers = { [QUERY] = ABSENT } })
 			helpers.assert_eq(run.status, 1)
 			helpers.assert_eq(run.calls, "")
+			helpers.assert_true(run.output:find("^[^\n]+\n$") ~= nil, "only mktemp speaks: " .. run.output)
 		end, debug.traceback)
 		Shell.dispose(root)
 		if not ok then error(err, 0) end

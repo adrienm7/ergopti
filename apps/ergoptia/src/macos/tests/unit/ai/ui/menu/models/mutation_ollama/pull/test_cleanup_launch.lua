@@ -80,6 +80,8 @@ local function keeps_an_unbound_cleanup_until_it_can_roll_back()
 			w.slots()
 			w.modes["cleanup.bind_input"] = nil
 			w.returned(w.clean())
+			w.tasks[CLEANUP].done(0)
+			w.idle()
 			w.expect({
 				"cleanup.rollback()",
 				"=> false",
@@ -90,6 +92,10 @@ local function keeps_an_unbound_cleanup_until_it_can_roll_back()
 				"cleanup.mark_start_attempted()",
 				"start 'Ollama pending pull cleanup' as 'Ollama pending pull cleanup'",
 				"=> true",
+				"receipt.finish_cleanup(<Ollama model pull>, <Ollama pending pull cleanup>, 0)",
+				"receipt.retire(<Ollama model pull>, 78)",
+				"settle pull owner: true",
+				"idle: true",
 			})
 		end)
 	end
@@ -332,7 +338,37 @@ local function joins_the_pause_once_the_helper_retired_the_download()
 	end)
 end
 
+--- Pauses a download whose helper was signalled after its refused start.
+--- @param signal any Answer of that signal; nil accepts it.
+--- @param expected table Ordered lines.
+local function paused_after_refusal(signal, expected)
+	pending({ [CLEANUP .. ".start"] = false, [CLEANUP .. ".signal"] = signal }, function(w)
+		w.clean()
+		w.skip()
+		w.returned(w.pauses[OWNER]())
+		w.expect(expected)
+	end)
+end
+
+local function signals_a_refused_helper_once()
+	paused_after_refusal(nil, {
+		"terminate 'Ollama model pull'",
+		"=> false",
+	})
+	paused_after_refusal(false, {
+		"terminate 'Ollama pending pull cleanup'",
+		"terminate 'Ollama model pull'",
+		"=> false",
+	})
+	paused_after_refusal(World.RAISE, {
+		"terminate 'Ollama pending pull cleanup'",
+		"terminate 'Ollama model pull'",
+		"=> false",
+	})
+end
+
 helpers.describe("Ollama manager: paused download cleanup", function()
 	helpers.it("stops the helper of a paused download once", stops_the_helper_of_a_paused_download)
 	helpers.it("joins the pause once the helper retired the download", joins_the_pause_once_the_helper_retired_the_download)
+	helpers.it("signals a helper once, unless the first signal was refused", signals_a_refused_helper_once)
 end)

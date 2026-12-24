@@ -268,6 +268,83 @@ local function abandons_the_retry_when_the_check()
 	end)
 end
 
+local function releases_the_first_download_once_the_second_starts()
+	with_failed({ keep_running = true, modes = { ["timer.onSettled"] = false } }, function(w)
+		w.pull_task.done(1, DAMAGED, "")
+		w.skip()
+		w.returned(w.fire(w.timer))
+		w.expect({
+			"-- timer fires",
+			"prelude(OLLAMA-PULL)",
+			"window.show({kind=ollama_model, model=Model, terminal_cmd=ollama pull 'tag'})",
+			"window.update(0, nil, nil, ollama.downloading)",
+			"task 'Ollama model pull': /bin/bash {-c, PRELUDE; exec '/opt/ollama' pull 'tag'} (five arguments)",
+			"adopt 'Ollama requirement pull'",
+			"receipt.mark_start_attempted(<Ollama model pull>)",
+			"start 'Ollama model pull' as 'Ollama model pull'",
+			"settle pull owner: false",
+			"=> true",
+		})
+		w.tasks["Ollama model pull"].done(0, "", "")
+		w.skip()
+		w.http.respond({ status = 200 })
+		w.expect({
+			"notify ollama.model_installed_title | ollama.model_ready(Model) | success",
+			"success()",
+		})
+	end)
+end
+
+--- Fires the retry of a damaged download after one change.
+--- @param change function Receives the world and the freshness of its caller.
+--- @param expected table Ordered lines.
+local function changed_before_the_retry(change, expected)
+	local fresh = Runs.freshness()
+	with_failed({ keep_running = true, opts = { is_current = fresh.is_current } }, function(w)
+		w.pull_task.done(1, DAMAGED, "")
+		w.skip()
+		change(w, fresh)
+		w.returned(w.fire(w.timer))
+		w.expect(expected)
+	end)
+end
+
+local function releases_the_first_download_when_no_second_starts()
+	changed_before_the_retry(function(w) w.window.session = 9 end, {
+		"-- timer fires",
+		"debug: Discarding stale Ollama presentation updates (session=1).",
+		"settle pull owner: true",
+		"=> false",
+	})
+	changed_before_the_retry(function(_, fresh) fresh.left = 0 end, {
+		"-- timer fires",
+		"cancel(stale)",
+		"settle pull owner: true",
+		"=> false",
+	})
+	changed_before_the_retry(function(w) w.binary = { err = "gone" } end, {
+		"-- timer fires",
+		"error: Cannot pull a model because Ollama executable resolution failed: gone",
+		"notify ollama.fail_title | ollama.download_error(Model) | error",
+		"cancel(binary_unavailable)",
+		"settle pull owner: true",
+		"=> false",
+	})
+end
+
+local function settles_a_pause_whose_timer_stops_unobserved()
+	with_failed({ keep_running = true, modes = { ["timer.onSettled"] = false } }, function(w)
+		w.pull_task.done(1, DAMAGED, "")
+		w.skip()
+		w.returned(w.pause())
+		w.expect({
+			"timer cancel",
+			"settle pull owner: true",
+			"=> true",
+		})
+	end)
+end
+
 helpers.describe("Ollama manager: damaged download", function()
 	helpers.it("downloads a damaged layer once more, then gives up", downloads_a_damaged_layer_once)
 	helpers.it("retries a damaged layer without any option", retries_a_damaged_layer_without)
@@ -277,4 +354,10 @@ helpers.describe("Ollama manager: damaged download", function()
 	helpers.it("observes a refused timer stop again when the observation was refused", observes_a_refused_timer_stop)
 	helpers.it("settles the pause of a waiting retry at once when its timer stops", settles_the_pause_of_a_waiting)
 	helpers.it("abandons the retry when the check is paused while its timer is armed", abandons_the_retry_when_the_check)
+	helpers.it("releases the first download once the second one starts",
+		releases_the_first_download_once_the_second_starts)
+	helpers.it("releases the first download when no second one starts",
+		releases_the_first_download_when_no_second_starts)
+	helpers.it("settles a pause whose timer stops without telling its observers",
+		settles_a_pause_whose_timer_stops_unobserved)
 end)

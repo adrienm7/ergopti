@@ -23,7 +23,7 @@ local Launcher = require("tests.support.ai.models_mutation.mlx_server_launcher")
 -- The child waits until the wrapper mirrors its output, signals it, then keeps
 -- running: only the wrapper's handler can end it before the test does.
 local function interrupted_by(signal)
-	return "echo up; until [ -s \"$ROOT/today.log\" ]; do /bin/sleep 0.01; done; "
+	return "echo up; for try in {1..500}; do [ -s \"$ROOT/today.log\" ] && break; /bin/sleep 0.02; done; "
 		.. "builtin kill -" .. signal .. " $PPID; exec /bin/sleep 5"
 end
 local UP = "12:34:56 [MLX-SERVER] up\n"

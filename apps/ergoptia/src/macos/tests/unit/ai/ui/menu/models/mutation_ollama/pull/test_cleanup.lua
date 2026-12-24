@@ -66,6 +66,7 @@ local function runs_one_cleanup_at_a_time()
 		w.clean()
 		w.skip()
 		w.returned(w.clean())
+		w.returned(w.tasks[CLEANUP].done(0))
 		w.expect({
 			"=> false",
 		})
@@ -300,6 +301,72 @@ local function rolls_back_an_unready_preparation_later()
 	})
 end
 
+--- Cleans up after a first attempt that was given up cleanly.
+--- @param modes table Boundary answers of the first attempt.
+--- @param expected table Ordered lines.
+local function tried_again(modes, expected)
+	pending(modes, function(w)
+		w.clean()
+		for key in pairs(modes) do w.modes[key] = nil end
+		w.skip()
+		w.returned(w.clean())
+		w.tasks[CLEANUP].done(0)
+		w.idle()
+		w.expect(expected)
+	end)
+end
+
+local function prepares_anew_after_a_clean_refusal()
+	tried_again({ ["receipt.cleanup_ready"] = false }, {
+		"receipt.prepare_cleanup(<Ollama model pull>)",
+		"task 'Ollama pending pull cleanup': /native/cleanup {-IB, cleanup} (five arguments)",
+		"cleanup.bind_input(<Ollama pending pull cleanup>)",
+		"cleanup.mark_start_attempted()",
+		"start 'Ollama pending pull cleanup' as 'Ollama pending pull cleanup'",
+		"=> true",
+		"receipt.finish_cleanup(<Ollama model pull>, <Ollama pending pull cleanup>, 0)",
+		"receipt.retire(<Ollama model pull>, 78)",
+		"settle pull owner: true",
+		"idle: true",
+	})
+	tried_again({ ["receipt.cleanup_handle"] = {}, ["receipt.cleanup_ready"] = false }, {
+		"receipt.prepare_cleanup(<Ollama model pull>)",
+		"task 'Ollama pending pull cleanup': /native/cleanup {-IB, cleanup} (five arguments)",
+		"cleanup.bind_input(<Ollama pending pull cleanup>)",
+		"cleanup.mark_start_attempted()",
+		"start 'Ollama pending pull cleanup' as 'Ollama pending pull cleanup'",
+		"=> true",
+		"receipt.finish_cleanup(<Ollama model pull>, <Ollama pending pull cleanup>, 0)",
+		"receipt.retire(<Ollama model pull>, 78)",
+		"settle pull owner: true",
+		"idle: true",
+	})
+	tried_again({ [CLEANUP .. ".create"] = World.NIL }, {
+		"receipt.prepare_cleanup(<Ollama model pull>)",
+		"task 'Ollama pending pull cleanup': /native/cleanup {-IB, cleanup} (five arguments)",
+		"cleanup.bind_input(<Ollama pending pull cleanup>)",
+		"cleanup.mark_start_attempted()",
+		"start 'Ollama pending pull cleanup' as 'Ollama pending pull cleanup'",
+		"=> true",
+		"receipt.finish_cleanup(<Ollama model pull>, <Ollama pending pull cleanup>, 0)",
+		"receipt.retire(<Ollama model pull>, 78)",
+		"settle pull owner: true",
+		"idle: true",
+	})
+	tried_again({ ["cleanup.bind_input"] = false }, {
+		"receipt.prepare_cleanup(<Ollama model pull>)",
+		"task 'Ollama pending pull cleanup': /native/cleanup {-IB, cleanup} (five arguments)",
+		"cleanup.bind_input(<Ollama pending pull cleanup>)",
+		"cleanup.mark_start_attempted()",
+		"start 'Ollama pending pull cleanup' as 'Ollama pending pull cleanup'",
+		"=> true",
+		"receipt.finish_cleanup(<Ollama model pull>, <Ollama pending pull cleanup>, 0)",
+		"receipt.retire(<Ollama model pull>, 78)",
+		"settle pull owner: true",
+		"idle: true",
+	})
+end
+
 local function rolls_back_an_unbuilt_cleanup()
 	asked(PENDING, { [CLEANUP .. ".create"] = World.NIL }, {
 		"receipt.prepare_cleanup(<Ollama model pull>)",
@@ -360,5 +427,6 @@ helpers.describe("Ollama manager: refused download cleanup", function()
 	helpers.it("refuses a cleanup while the download runs", refuses_a_cleanup_while_the_download_runs)
 	helpers.it("gives up a cleanup whose preparation is not ready", gives_up_a_cleanup_that_is_not_ready)
 	helpers.it("rolls back an unready preparation on a later request", rolls_back_an_unready_preparation_later)
+	helpers.it("prepares a new helper after one that was given up cleanly", prepares_anew_after_a_clean_refusal)
 	helpers.it("rolls back a cleanup whose task could not be built", rolls_back_an_unbuilt_cleanup)
 end)

@@ -57,7 +57,7 @@ helpers.describe("MLX server output stream", function()
 		local server = launch(world)
 		server.stream("[MLX] Server started with PID 41 PGID 42.\nServer started with PID 1 PGID 2", "")
 		helpers.assert_eq(#world.pgids, 1)
-		helpers.assert_eq(world.pgids[1], 42)
+		helpers.assert_eq(world.pgids[1], "42")
 		world.api.set_active_server_pgid = nil
 		helpers.assert_eq(server.stream("[MLX] Server started with PID 41 PGID 43.", ""), true)
 		helpers.assert_eq(#world.pgids, 1)
@@ -112,7 +112,9 @@ helpers.describe("MLX server output stream", function()
 		helpers.assert_eq(server.stream("line", ""), false)
 		F.expect_list(world.logs, {})
 	end)
+end)
 
+helpers.describe("MLX server output stream (2)", function()
 	F.it("leaves the readiness another server published when a stream handler raises", function(world)
 		local server = launch_wanted(world)
 		world.api.set_active_server_pgid = function() world.obj._server_owner = {} error("pgid", 0) end
@@ -167,6 +169,18 @@ helpers.describe("MLX server load failures", function()
 		end)
 	end
 
+	F.it("gives up on a failure that is the only output", function(world)
+		for _, line in ipairs({ "Unsupported model type", "ModuleNotFoundError" }) do
+			local server = launch(world)
+			server.stream(line, "")
+			F.expect_log(world, GIVING_UP .. line)
+			F.expect_log(world, "error MLX crash for ‘Model-A’ — last 1 line(s) from MLX server stdout (full trace in "
+				.. F.LOG_FILE .. "):")
+			server.complete(1)
+			world.probes[#world.probes].complete(1, "")
+		end
+	end)
+
 	F.it("does not give up on output that proves nothing", function(world)
 		local server = launch(world)
 		server.stream("Exception in thread Thread-1 (_generate)\nReceived many parameters not in model\n"
@@ -201,7 +215,9 @@ helpers.describe("MLX server load failures", function()
 		F.expect_log(world, "warn   |    ", 0)
 		F.expect_log(world, "warn   | ImportError: end")
 	end)
+end)
 
+helpers.describe("MLX server load failures (3)", function()
 	F.it("stays silent for a request that asked for no notification", function(world)
 		for _, silent in ipairs({ true, 1 }) do
 			local server = launch(world, { silent_notifications = silent })

@@ -97,6 +97,7 @@ helpers.describe("switcher power level: preset name pairs", function()
 		{ "a -it name with its plain twin is a chat model", "foo-it", { "foo", "foo-it-it" }, nil, 1 },
 		{ "a _it name with its plain twin is a chat model", "foo_it", { "foo", "foo_it-it" }, nil, 1 },
 		{ "a -it name without its plain twin proves nothing", "foo-it", { "bar" }, "completion", 0 },
+		{ "a -it name without its plain twin stays open to its own twin", "foo-it", { "foo-it-it" }, nil, 0 },
 		{ "a -base name without its plain twin proves nothing", "foo-base", { "bar" }, nil, 1 },
 		{ "a lone name proves nothing", "foo", { "foo" }, nil, 1 },
 		{ "an unrelated suffix proves nothing", "foo-itx", { "foo" }, nil, 1 },
@@ -178,7 +179,9 @@ helpers.describe("switcher profile power warning", function()
 			})
 		end)
 	end
+end)
 
+helpers.describe("switcher profile power warning: threshold", function()
 	--- Tells whether selecting a profile warns for one model power.
 	local function warns(profile_id, model_power)
 		local fx = Fixture.ready({ state = { llm_model_power = model_power } })
@@ -205,6 +208,16 @@ helpers.describe("switcher profile power warning", function()
 		helpers.assert_eq(fx.calls[#fx.calls],
 			'notify("t(menu.llm.profile_power_warning) t(llm.profile.batch_advanced.label)x4'
 			.. '|t(llm.profile.batch_advanced.label)x4", nil, "warning")')
+	end)
+
+	helpers.it("recommends basic when no model is active", function()
+		for _, model in ipairs({ "", 42 }) do
+			local fx = Fixture.ready({ state = { llm_model = model, llm_model_power = -9 } })
+			fx.infos[model] = { params = 4 }
+			fx.switcher.set_llm_profile("advanced")
+			helpers.assert_eq(fx.calls[#fx.calls], 'notify("t(menu.llm.profile_power_warning) '
+				.. 't(llm.profile.basic.label)|t(llm.profile.advanced.label)", nil, "warning")')
+		end
 	end)
 
 	helpers.it("keeps the committed profile when the warning cannot be shown", function()
@@ -245,6 +258,7 @@ helpers.describe("switcher display model name", function()
 		helpers.assert_eq(fx.switcher.get_display_model_name("actual:org/two"), "org/two")
 		helpers.assert_eq(fx.switcher.get_display_model_name("actual:Three"), "Three")
 		helpers.assert_eq(fx.switcher.get_display_model_name("actual:absent"), "actual:absent")
+		helpers.assert_eq(fx.switcher.get_display_model_name("actual:42"), "actual:42", "a name that is not text is skipped")
 	end)
 
 	helpers.it("keeps a name that is already a display name over a later backend match", function()

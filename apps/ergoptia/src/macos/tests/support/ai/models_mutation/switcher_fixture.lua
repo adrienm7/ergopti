@@ -111,7 +111,8 @@ local function build_logger(fx)
 		return function(module_name, message, ...)
 			local text = select("#", ...) > 0 and string.format(message, ...) or message
 			local prefix = module_name == "model_switcher" and "" or "[" .. tostring(module_name) .. "] "
-			fx.logs[#fx.logs + 1] = level .. " " .. prefix .. text:match("^[^\n]*")
+			-- A raised error reads as its first line; the text after its trace stays.
+			fx.logs[#fx.logs + 1] = level .. " " .. prefix .. text:gsub("\nstack traceback:.*: in %?", "")
 		end
 	end
 	for _, level in ipairs({ "debug", "info", "warn", "error" }) do logger[level] = record(level:upper()) end

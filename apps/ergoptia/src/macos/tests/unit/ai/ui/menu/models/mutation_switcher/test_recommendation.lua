@@ -274,7 +274,7 @@ helpers.describe("switcher recommended profile: explicit request", function()
 		helpers.assert_eq(#fx.calls, 2)
 		helpers.assert_eq(#fx.logs, 4, "a raised dialog has no answer to report")
 		helpers.assert_eq(fx.logs[3], "ERROR Callback 'Recommended-profile dialog' raised: block_alert down")
-		helpers.assert_eq(fx.logs[4], "DEBUG Dialog response: ok=false, choice=block_alert down")
+		helpers.assert_eq(fx.logs[4], "DEBUG Dialog response: ok=false, choice=block_alert down.")
 	end)
 end)
 
@@ -371,6 +371,18 @@ helpers.describe("switcher recommended profile: confirmed profile", function()
 			"save[old/1/old-mlx/old-ollama/basic]",
 			"menu[old/1/old-mlx/old-ollama/basic]",
 		})
+	end)
+
+	helpers.it("asks for a chat model the preset names prove, and ignores unreadable options", function()
+		local fx = Fixture.ready()
+		fx.presets = { { families = { { models = { { name = "m" } } } } } }
+		fx.infos["m-it"] = { params = 2 }
+		helpers.assert_eq(fx.switcher.apply_recommended_prompt_profile("m-it", { force_dialog = true }), true)
+		helpers.assert_eq(fx.calls[2],
+			dialog(CHANGE_TITLE, change_body("m-it", "t(menu.llm.power_dense) 2", BASIC, ADVANCED)))
+		fx.clear()
+		helpers.assert_eq(fx.switcher.apply_recommended_prompt_profile("m-it", 42), true)
+		fx.expect_calls({ GATE })
 	end)
 
 	helpers.it("records an accepted recommendation as an explicit choice unless told not to", function()
