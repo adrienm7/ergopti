@@ -3485,6 +3485,10 @@ local function accept_candidate(index, complete)
 	local ok, committed, reason
 	if candidate.on_accept then
 		-- An agent action: its connector runs, nothing is typed.
+		if _is_paused() then
+			Logger.info(LOG, "Agent action refused (paused).")
+			return false
+		end
 		ok, committed = pcall(candidate.on_accept)
 		if ok and committed == true then
 			local agent = context and context.agent or nil
