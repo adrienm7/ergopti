@@ -49,6 +49,13 @@ platforms = ["linux", "hs"]
 id = "blank"
 platforms = []
 
+[[features.a.c]]
+id = "single"
+platforms = ["linux"]
+
+[[features.none.deep]]
+id = "unlisted"
+
 [[features.other]]
 id = "everywhere"
 `;
@@ -61,12 +68,14 @@ assert.deepEqual(
 		['a.c.nearest', 'a.c', ['macos']],
 		['a.c.d.own', 'a.c.d', ['macos', 'linux']],
 		['a.c.blank', 'a.c', ['macos']],
+		['a.c.single', 'a.c', ['linux']],
+		['none.deep.unlisted', 'none.deep', ['macos', 'linux', 'windows']],
 		['other.everywhere', 'other', ['macos', 'linux', 'windows']]
 	]
 );
 assert.equal(JSON.stringify(listed[0].requires), '{"linux":["x"]}');
 assert.equal(listed[1].requires, undefined);
-assert.equal(requirements.loadFeatures(manifest.replaceAll('\n', '\r\n')).length, 6);
+assert.equal(requirements.loadFeatures(manifest.replaceAll('\n', '\r\n')).length, 8);
 assert.throws(() => requirements.loadFeatures('[sections.a]\n'), /no \[\[features/);
 assert.equal(requirements.loadFeatures('[[features.a]]\nid = "x"\n')[0].oses.length, 3);
 
@@ -79,12 +88,18 @@ for (const [ext, source, code] of [
 	['.lua', 'a -- b', 'a '],
 	['.lua', 'x = "-- kept" -- gone', 'x = "-- kept" '],
 	['.lua', "x = '\\'-- kept' --gone", "x = '\\'-- kept' "],
+	['.lua', 'x = "a--b" --c', 'x = "a--b" '],
+	['.lua', "x = 'a\\'--b' --c", "x = 'a\\'--b' "],
 	['.lua', 'x = "open\n-- gone', 'x = "open\n'],
 	['.lua', 'a --[[ b\nc ]] d', 'a  d'],
 	['.lua', 'a --[==[ b ]] c ]==] d', 'a  d'],
 	['.lua', 'a --[[ b', 'a '],
 	['.lua', 'x = [[ -- kept ]] y --z', 'x = [[ -- kept ]] y '],
 	['.lua', 'x = [=[ ]] -- kept ]=] y', 'x = [=[ ]] -- kept ]=] y'],
+	['.lua', 'some_name = [[ -- kept ]]', 'some_name = [[ -- kept ]]'],
+	['.lua', 'x = [[ a --]] y', 'x = [[ a --]] y'],
+	['.lua', 'x = [====[ a --]====] y', 'x = [====[ a --]====] y'],
+	['.lua', 'x = [[a]]--c', 'x = [[a]]'],
 	['.lua', 'x = [[ -- open', 'x = [[ -- open'],
 	['.lua', 't[1] = a - b --c', 't[1] = a - b '],
 	['.ahk', '; a\nb ; c\n\t; d\n"e;f"', '\nb \n\t\n"e;f"'],
@@ -107,12 +122,15 @@ for (const [body, value] of [
 		{ a: '1', b_2: ['x'], 'c.d': { why: 'w' }, e: 'f' }
 	],
 	['{ "a\\"b\\\\", -- "no"\n "c" }', ['a"b\\', 'c']],
+	['{ ["a"]="b" , c="d" ; }', { a: 'b', c: 'd' }],
+	['{ "a" , "b" }', ['a', 'b']],
 	['{{"a"},{}}', [['a'], []]]
 ])
 	assert.deepEqual(table(body), value, body);
 assert.deepEqual(requirements.readLuaTable('M.T={"a"}', 'T'), ['a']);
 for (const [body, said] of [
 	['{ a = 1 }', /only strings and tables are allowed, found "1 }/],
+	['{ call("012345678901234567890") }', /found "call\("01234567890123"$/],
 	['{ f() }', /only strings and tables are allowed, found "f\(\)/],
 	['{ a == "b" }', /found "a ==/],
 	['{ "a" ', /found "return M"/],

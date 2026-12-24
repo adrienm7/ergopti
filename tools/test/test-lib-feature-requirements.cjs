@@ -161,9 +161,12 @@ for (const declared of [undefined, null, 'x', ['karabiner']])
 			s.features[2].requires = declared;
 		}
 	);
-only(/^t\.menu: requires\.linux is declared but .* not available on linux/, (s) => {
-	s.features[1].requires.linux = [];
-});
+only(
+	/^t\.menu: requires\.linux is declared but .* not available on linux \(its platforms and reason_key say so\)$/,
+	(s) => {
+		s.features[1].requires.linux = [];
+	}
+);
 only(/^t\.plain: requires\.linux is missing/, (s) => {
 	delete s.features[2].requires.linux;
 });
@@ -176,6 +179,9 @@ for (const list of [
 	});
 only(/^t\.plain: requires\.windows names "grab", outside the windows vocabulary \(tool\)$/, (s) => {
 	s.features[2].requires.windows = ['grab'];
+});
+only(/^t\.plain: requires\.linux names "karabiner", outside .* vocabulary \(grab, tool\)$/, (s) => {
+	s.features[2].requires.linux = ['karabiner'];
 });
 only(
 	/^t\.keys: reaches tool on linux without declaring it .* evidence: keys\/b\.lua; keys\/tool_a\.lua$/,
@@ -198,7 +204,7 @@ only(
 
 // The signatures.
 only(
-	/^linux\/tool: new\/c\.lua reaches the requirement but is neither an owner nor plumbing/,
+	/^linux\/tool: new\/c\.lua reaches the requirement but is neither an owner nor plumbing .*name the features/,
 	(s) => {
 		s.files.linux['new/c.lua'] = 'run("tool")';
 	}
@@ -372,8 +378,20 @@ assert.deepEqual(
 		.renderTable(narrow)
 		.split('\n')
 		.filter((line) => line.startsWith('|'))
-		.slice(-1),
-	['| `f.x`   | n/a   | —     | n/a     |']
+		.filter((_, index) => [0, 2, 5].includes(index)),
+	[
+		'| Requirement | Kind | OS  | What it is |',
+		'| `a`         | k    |     | s          |',
+		'| `f.x`   | n/a   | —     | n/a     |'
+	]
+);
+
+// A file name alone needs no reading: the driver may hold files of any kind.
+assert.deepEqual(
+	after((s) => {
+		s.files.windows['notes.txt'] = 'text';
+	}),
+	[]
 );
 
 // The real tree is read from its files, with every driver.
