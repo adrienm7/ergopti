@@ -321,7 +321,7 @@
 		grid-column: 1 / -1;
 	}
 
-	.la-panel-analysers tr > :first-child:empty {
+	.la-panel-analysers td:empty {
 		display: none;
 	}
 
