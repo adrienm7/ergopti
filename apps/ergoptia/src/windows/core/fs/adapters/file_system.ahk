@@ -330,6 +330,20 @@ FSFlushFileBuffers(FileObject) {
 		return false
 }
 
+/**
+ * Forces to the disk what the system still holds of a file that nobody writes any more.
+ * @param {String} Path
+ * @returns {Boolean} False when the file could not be opened or forced.
+ */
+FSFlushPath(Path) {
+	try {
+		FileObject := FileOpen(Path, "a", "UTF-8-RAW")
+		try return FSFlushFileBuffers(FileObject)
+		finally FileObject.Close()
+	} catch OSError
+		return false
+}
+
 ; Opens a change notification on a folder (FindFirstChangeNotificationW), read
 ; later without waiting by FSChangeNotificationTaken.
 ; @param Dir {String} Absolute folder path.

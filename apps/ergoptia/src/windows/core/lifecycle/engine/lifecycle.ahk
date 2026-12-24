@@ -1068,6 +1068,7 @@ _LifecycleRefuseShutdown(Gate, RequireNativeRetirement := false, ReloadRetry := 
 	}
 	_LifecycleShutdownVetoAttempts += 1
 	if Honored {
+		try LoggerDeferStableFlush(false)
 		try ExitKeysServeAgain()
 		catch as Err
 			try LoggerError("Lifecycle", "The hooks could not be installed again after a refused exit: {1}.", Err.Message)
@@ -1282,6 +1283,7 @@ Ergopti_OnShutdown(reason, code) {
 		} catch as Err {
 			try LoggerError("Lifecycle", "The hooks could not be removed for the exit: {1}.", Err.Message)
 		}
+		try LoggerDeferStableFlush(true)
 		if _LifecycleReloadExitRetrying {
 			_LifecycleReloadExitRetrying := false
 			reason := "Reload"

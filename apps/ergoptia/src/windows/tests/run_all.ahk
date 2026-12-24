@@ -564,6 +564,7 @@ InstallSendNoOps()
 #Include unit/platform/input/dispatch/test_hook_dispatcher.ahk
 #Include unit/platform/input/test_own_injection_is_not_activity.ahk
 #Include unit/core/logger/test_logger.ahk
+#Include unit/core/logger/test_exit_stable_flush.ahk
 #Include unit/core/logger/test_shutdown_sinks.ahk
 #Include unit/platform/input/dispatch/test_wall_clock_snapshot.ahk
 #Include unit/platform/input/dispatch/test_field_run_utc.ahk
