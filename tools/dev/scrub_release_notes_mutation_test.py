@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from script_loading_mutation_test import DEV, ROOT, load_script, rel, run_script
+from script_loading_mutation_test import DEV, ROOT, imports_alone, load_script, rel, run_script
 
 SCRIPT = DEV / "scrub-release-notes.py"
 MODULE = load_script(SCRIPT, "scrub_release_notes_m")
@@ -30,6 +30,9 @@ class ScrubTests(unittest.TestCase):
 
     def test_only_one_blank_line_goes(self) -> None:
         self.assertEqual(MODULE.scrub("a\n\n\n" + LINE), "a\n")
+
+    def test_it_finds_its_own_imports(self) -> None:
+        self.assertEqual(imports_alone(SCRIPT), (0, ""))
 
     def test_paths_point_into_the_checkout(self) -> None:
         self.assertEqual(MODULE.ROOT, ROOT)

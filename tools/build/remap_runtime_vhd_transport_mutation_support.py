@@ -28,6 +28,10 @@ FORMER = json.loads((REPOSITORY / "manifest" / "products.json").read_text("utf-8
 ]["former"][0]["slug"]
 
 
+# First folder of the upstream tree, not of this repository.
+SRC = "src"
+
+
 SPEC = importlib.util.spec_from_file_location(
     "remap_runtime_vhd_transport_mutation_subject",
     Path(__file__).with_name("remap_runtime_vhd_transport.py"),

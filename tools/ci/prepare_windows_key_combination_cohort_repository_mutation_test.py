@@ -260,8 +260,12 @@ class Repository(unittest.TestCase):
             [sys.executable, str(script)], capture_output=True, text=True, check=False
         )
         self.assertEqual(missing.returncode, 2)
-        for name in ("--checkout", "--actual-commit", "--legacy-inputs", "--output"):
-            self.assertIn(name, missing.stderr)
+        self.assertIn(
+            "the following arguments are required: "
+            "--checkout, --actual-commit, --legacy-inputs, --output\n",
+            missing.stderr,
+        )
+        self.assertNotIn("XX", result.stdout)
 
 
 if __name__ == "__main__":

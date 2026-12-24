@@ -224,3 +224,146 @@ helpers.describe("native switcher retirement", function()
 		eq(held.cap, nil, "the status table holds its keys weakly")
 	end)
 end)
+
+--- A switched operation whose input retirement was refused once.
+local function switched_but_held()
+	local f, cap = admitted()
+	f:ticks(4)
+	f.front, f.input_ack = 101, false
+	f.owner.tick()
+	f.input_ack = true
+	return f, cap
+end
+
+helpers.describe("native switcher reentry and stale checks", function()
+	helpers.it("asks nothing for a finished or cancelled operation", function()
+		local f, cap = admitted()
+		f.input_ack = false
+		f.owner.cancel(cap)
+		local asked = #f.log
+		eq(f.admission(), false)
+		eq(#f.log, asked)
+		local g = switched_but_held()
+		eq(g.owner.retry(g.cap), true)
+		asked = #g.log
+		eq(g.admission(), false)
+		eq(#g.log, asked)
+	end)
+
+	helpers.it("stops checking once a check itself retired the operation", function()
+		for _, observer in ipairs({ "current", "provider", "cached" }) do
+			local f, cap = switched_but_held()
+			local asked
+			f:once(observer, function() eq(f.owner.retry(cap), true); asked = #f.log end)
+			eq(f.admission(), false, observer)
+			for index = asked + 1, #f.log do
+				eq(f.log[index] == "provider" or f.log[index] == "cached", false, observer)
+			end
+		end
+	end)
+
+	helpers.it("retries a switched operation without clock or edge, even past the deadline", function()
+		local f, cap = switched_but_held()
+		f.time = 100
+		local clocks = f:count("now")
+		eq(f.owner.tick(), true)
+		eq(f.owner.status(cap), "switched")
+		eq(f:count("now"), clocks)
+		local g = admitted()
+		g.input_ack = false
+		g.owner.stop()
+		g.input_ack = true
+		clocks = g:count("now")
+		eq(g.owner.tick(), true)
+		eq(g:count("now"), clocks)
+	end)
+
+	helpers.it("does not cancel input it never reserved or already retired", function()
+		local f = fixture()
+		f.front = 0
+		f:start()
+		eq(f.cancelled, 0)
+		local g, cap = admitted()
+		g:ticks(4)
+		g.front, g.timer_ack = 101, false
+		eq(g.owner.tick(), false)
+		eq(g.owner.cancel(cap), false)
+		eq(g.cancelled, 0)
+	end)
+
+	helpers.it("retries only the capability it retains", function()
+		local f, cap = admitted()
+		f.input_ack = false
+		f.owner.cancel(cap)
+		f.input_ack = true
+		eq(f.owner.retry({}), false)
+		eq(f.owner.has_pending(), true)
+		eq(f.retired, 1)
+	end)
+
+	helpers.it("answers false to a tick that leaves the operation pending or already gone", function()
+		local f = admitted(function(x) x.observe = false end)
+		f.owner.tick()
+		eq(f.owner.tick(), false, "waiting for the edge")
+		local g, cap = admitted()
+		g:once("current", function() g.owner.cancel(cap) end)
+		eq(g.owner.tick(), false)
+		eq(g.owner.status(cap), "cancelled")
+	end)
+
+end)
+
+helpers.describe("native switcher stale answers", function()
+	helpers.it("ignores a tick made while the release is being read", function()
+		local f = admitted()
+		f:ticks(4)
+		local inner
+		f:once("released", function() inner = f.owner.tick() end)
+		f.owner.tick()
+		eq(inner, false)
+		eq(f:count("released"), 1)
+	end)
+
+	helpers.it("refuses a source lost by a release or front read that shows nothing new", function()
+		local f, cap = admitted()
+		f:ticks(4)
+		f:once("released", function() f.source = false; return true, false end)
+		f.owner.tick()
+		eq(f.owner.status(cap), "refused")
+		local g, held = admitted()
+		g:ticks(4)
+		g:once("frontmost", function() g.source = false end)
+		g.owner.tick()
+		eq(g.owner.status(held), "refused")
+	end)
+
+	helpers.it("asks no captured function of a changed publication", function()
+		for _, change in ipairs({
+			function(f) setmetatable(f.publication, {}) end,
+			function(f) f.publication.current = function() return true end end,
+			function(f) f.publication.cached = function() return true end end,
+			function(f) f.ports.released = function() return true end end,
+		}) do
+			local f = admitted()
+			change(f)
+			local currents = f:count("current")
+			f.owner.tick()
+			eq(f:count("current"), currents)
+		end
+	end)
+
+	helpers.it("answers false, not nothing, when a port changes while probing", function()
+		local f = fixture()
+		f:once("ready", function() f.ports.post = function() return true end end)
+		eq(f.owner.available(), false)
+	end)
+
+	helpers.it("keeps custody when the timer constructor raises no value", function()
+		for _, raised in ipairs({ { nil }, { false } }) do
+			local f = fixture()
+			f:on("every", function() error(raised[1], 0) end)
+			f:start()
+			eq(f.owner.has_pending(), true)
+		end
+	end)
+end)

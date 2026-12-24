@@ -4,6 +4,7 @@
 import hashlib
 import importlib.util
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -41,6 +42,11 @@ MACOS = rel(SLUG + ".macos")
 
 
 BUILD_REL = rel("tools.build")
+
+
+SWIFT_FOLDER = json.loads((REPOSITORY / "manifest" / "products.json").read_text("utf-8"))[
+    "products"
+]["app"]["former"][0]["file_stem"]
 
 
 SPEC = importlib.util.spec_from_file_location(

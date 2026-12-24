@@ -110,7 +110,10 @@ helpers.describe("native switcher admission", function()
 		eq(f.timer_cancelled, 1)
 		for _, absent in ipairs({ "nil", "false" }) do
 			local g = fixture(function(x) x.committed = false end)
-			g:on("every", function() return true, (absent == "false") and false or nil end)
+			g:on("every", function()
+				if absent == "false" then return true, false end
+				return true, nil
+			end)
 			assert_refused_request(g, "timer " .. absent)
 			eq(g:count("cancel_timer"), 0)
 		end
@@ -229,6 +232,14 @@ helpers.describe("native switcher source checks", function()
 			f.input_ack = true
 			eq(f.owner.retry(cap), true)
 			eq(f.owner.status(cap), "cancelled")
+		end
+	end)
+
+	helpers.it("answers false to the native side for a replaced publication function", function()
+		for _, field in ipairs({ "current", "cached" }) do
+			local f = admitted()
+			f.publication[field] = function() return true end
+			eq(f.admission(), false, field)
 		end
 	end)
 

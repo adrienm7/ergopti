@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_engine_entry_guard_env.lua
+--- tests/unit/core/lifecycle/engine/test_engine_entry_guard_env.lua
 
 --- ==============================================================================
 --- MODULE: Entry Guard Environment On Lua 5.4
