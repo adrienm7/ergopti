@@ -102,6 +102,15 @@ local function refusal_cases()
 		end)
 	end)
 
+	helpers.it("lends nothing before the server confirmed the subscriptions", function()
+		Receiving.captured(function(ports)
+			for _ = 1, 5 do ports.drive() end
+			helpers.assert_nil(ports.inspect(MAP, 2, function() return "value" end))
+			helpers.assert_eq(Receiving.settle(ports), true)
+			helpers.assert_eq(ports.inspect(MAP, 2, function() return "value" end), "value")
+		end)
+	end)
+
 	helpers.it("lends nothing unless both keyboards hold the acknowledged map", function()
 		local cases = {
 			keyboard = function(x) x.device_maps = { [SLAVE] = OTHER } end,
@@ -144,7 +153,9 @@ local function refusal_cases()
 			helpers.assert_eq(limit, size + 1)
 		end
 	end)
+end
 
+local function bound_cases()
 	helpers.it("lends nothing for a state outside its bounds", function()
 		local wide = 4294967295
 		local cases = {
@@ -273,5 +284,6 @@ end
 
 helpers.describe("xkb receiving map: scope", scope_cases)
 helpers.describe("xkb receiving map: refusals", refusal_cases)
+helpers.describe("xkb receiving map: state bounds", bound_cases)
 helpers.describe("xkb receiving map: races", race_cases)
 helpers.describe("xkb receiving map: custody", custody_cases)

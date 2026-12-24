@@ -116,7 +116,10 @@ local function unavailable_cases()
 			no_layout = function(x) x.publish_names("evdev", "pc105", "", ",", "") end,
 			long = function(x) x.publish_names("evdev", long, "us,sample", ",", "") end,
 			unsafe = function(x) x.publish_names("evdev", "pc105", "us,sample", ",", "a b") end,
-			too_many = function(x) x.properties[40].data = x.properties[40].data .. ("\0"):rep(4097) end,
+			too_many = function(x)
+				x.publish_names(("r"):rep(1024), ("m"):rep(1024), "us,sample", ("v"):rep(1024), ("o"):rep(1011))
+				helpers.assert_eq(#x.properties[40].data, 4097)
+			end,
 			unreadable = function(x) x.on.string = function() error("unmapped memory") end end,
 		}
 		for name, prepare in pairs(cases) do
@@ -124,6 +127,7 @@ local function unavailable_cases()
 				prepare(x)
 				helpers.assert_eq(refusal(probe, x), "number-row-native-layout-names-unavailable", name)
 				helpers.assert_nil(x.compiled, name)
+				if name == "no_atom" then helpers.assert_nil(x.property_request, "nothing is read under no name") end
 			end)
 		end
 	end)

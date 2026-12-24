@@ -47,10 +47,12 @@ local function writer_cases()
 			cases[name] = function(x) x.writer[name] = nil end
 		end
 		for name, prepare in pairs(cases) do
+			local opened = false
 			helpers.assert_eq(refused(function(x)
 				prepare(x)
-				x.on.XOpenDisplay = function() error("no display is opened for it") end
+				x.on.XOpenDisplay = function(default, ...) opened = true return default(...) end
 			end, name), 0)
+			helpers.assert_eq(opened, false, "no display is opened for " .. name)
 		end
 	end)
 

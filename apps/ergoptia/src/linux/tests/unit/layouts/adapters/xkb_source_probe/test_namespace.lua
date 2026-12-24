@@ -77,6 +77,8 @@ local function capture_cases()
 			for _, id in ipairs({ "us", "bepo", "Sample", "", 5 }) do
 				helpers.assert_nil(probe.capture_number_row_namespace(id, MAP, 2), tostring(id))
 			end
+			x.publish_names("evdev", "pc105", "us,Sample", ",bepo", "")
+			helpers.assert_nil(probe.capture_number_row_namespace("Sample", MAP, 2), "never an installed id")
 			x.state.group = 0
 			helpers.assert_true(probe.capture_number_row_namespace("us", MAP, 2) ~= nil)
 		end)

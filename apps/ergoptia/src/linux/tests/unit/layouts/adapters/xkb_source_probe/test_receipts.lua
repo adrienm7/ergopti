@@ -195,6 +195,13 @@ local function unavailable_cases()
 		end
 	end)
 
+	helpers.it("names a group race before a keymap it could not serialize", function()
+		Fixture.with({}, function(probe, x)
+			x.on.xkb_keymap_get_as_string = function() x.state.group = 1 return nil end
+			helpers.assert_eq(refused(probe.read, MAP, 2), "native-group-raced")
+		end)
+	end)
+
 	helpers.it("needs both state answers around a download and the one after it", function()
 		for _, failing in ipairs({ 2, 3 }) do
 			Fixture.with({}, function(probe, x)
