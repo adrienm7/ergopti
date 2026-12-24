@@ -184,6 +184,19 @@
 			},
 			"max_bytes": 6557000
 		},
+		"@ergopti/editor": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"dist": {
+					"index.d.mts": true,
+					"index.mjs": true
+				},
+				"package.json": true
+			},
+			"max_bytes": 161000
+		},
 		"@ergopti/emulator": {
 			"max_bytes": 18000,
 			"files": {

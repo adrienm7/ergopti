@@ -21,7 +21,7 @@
 		"url": "git+https://github.com/adrienm7/ergopti.git",
 		"directory": "packages/layout/format"
 	},
-	"license": "MIT",
+	"license": "MIT AND BSD-3-Clause",
 	"type": "commonjs",
 	"main": "src/common/index.js",
 	"exports": {

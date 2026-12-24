@@ -7119,7 +7119,7 @@
 			"parent": null,
 			"dir": "packages/layout/editor",
 			"description": "Edits an Ergopti layout source and compiles it to every target (macOS keylayout, Windows KLC and DLL, Linux XKB). It holds the model, the per-layer composer and the layer editor the Lab assembles.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -7165,7 +7165,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/editor",
-				"summary": "Edits an Ergopti layout source and compiles it to every target (macOS\nkeylayout, Windows KLC and DLL, Linux XKB). It holds the model, the per-layer composer\nand the layer editor the Lab assembles.",
+				"summary": "Edits a keyboard layout in code, checks every change, and exports it to macOS and Windows.\n\n- **Every edit is checked**: a change returns a new layout, or throws a stable code that names what refuses it.\n- **Everything a layout holds**: layers, dead keys, custom modifiers, tap-holds, shortcuts, magic and repeat keys.\n- **Undo and redo**, each step named, and a typist that types through the layout as the keyboard would.\n- **Exports**: the macOS bundle and `.keylayout`, and the four keyboard DLLs of Windows, without a compiler.\n\nIt is the model of the layout editor of [ergopti.fr](https://ergopti.fr), without its page: no DOM and no dependency.\n\n```sh\nnpm install @ergopti/editor\n```\n\n<!-- example -->\n\n```js\nimport { editor, files } from '@ergopti/editor';\n\n// A new layout: two keys, a capital, and a circumflex dead key.\nlet layout = files.create('demo', 'Demo');\nlayout = editor.setMapping(layout, 'base', 'KeyQ', { text: 'a' });\nlayout = editor.addLayer(layout, 'shift', ['shift'], []);\nlayout = editor.setMapping(layout, 'shift', 'KeyQ', { text: 'A' });\nlayout = editor.setDeadKey(layout, 'circumflex', 'Circumflex', '^');\nlayout = editor.setDeadRule(layout, 'circumflex', 'a', { text: 'â' });\nlayout = editor.setMapping(layout, 'base', 'KeyW', { dead_key: 'circumflex' });\n\nconst typed = editor.simulate(layout, [\n\t{ code: 'KeyQ', held: ['shift'] },\n\t{ code: 'KeyW', held: [] },\n\t{ code: 'KeyQ', held: [] }\n]);\nconsole.log(typed.text);\n\nconsole.log(files.keylayoutFile(layout, 'iso').filename);\nconst ready = editor.setExport(layout, 'windows', {\n\tdll_name: 'demo',\n\tlocale: 'fr-FR',\n\tlayout_id: '0000040c'\n});\nconsole.log(Object.keys(files.windowsDlls(ready).dlls).join(' '));\n```\n\nIt prints:\n\n```text\nAâ\ndemo.keylayout\nx86 wow64 x64 arm64\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -7173,7 +7173,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "Every file is a classic script that defines one global. The public entry is\n`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), which\nreads `src/common/layout_composer/source_model.js`, `source_compiler.js`,\n`target_compiler.js` and the generated tables in `_generated/`.\n`src/common/` holds the pure scripts (no DOM, no fetch); `src/web/` holds\nthose that need a browser: `layout_editor/workspace.js` (IndexedDB) and\n`layout_editor/unicode_names.js`, and `layout_composer/target_export.js`\n(downloads). Their relative links to the app's shared UI helpers resolve in\nthe mount."
+						"markdown": "Every file is a classic script that defines one global. The public entry is\n`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), which\nreads `src/common/layout_composer/source_model.js`, `source_compiler.js`,\n`target_compiler.js` and the generated tables in `_generated/`.\n`src/common/` holds the pure scripts (no DOM, no fetch); `src/web/` holds\nthose that need a browser: `layout_editor/workspace.js` (IndexedDB) and\n`layout_editor/unicode_names.js`, and `layout_composer/target_export.js`\n(downloads). Their relative links to the app's shared UI helpers resolve in\nthe mount.\n\nnpm receives the pure scripts joined into one ES module, which exports the\nediting model as `editor` and the reading and export of files as `files`."
 					},
 					{
 						"heading": "Data",
@@ -7194,6 +7194,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/editor"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { editor, files } from '@ergopti/editor';\n\n// A new layout: two keys, a capital, and a circumflex dead key.\nlet layout = files.create('demo', 'Demo');\nlayout = editor.setMapping(layout, 'base', 'KeyQ', { text: 'a' });\nlayout = editor.addLayer(layout, 'shift', ['shift'], []);\nlayout = editor.setMapping(layout, 'shift', 'KeyQ', { text: 'A' });\nlayout = editor.setDeadKey(layout, 'circumflex', 'Circumflex', '^');\nlayout = editor.setDeadRule(layout, 'circumflex', 'a', { text: 'â' });\nlayout = editor.setMapping(layout, 'base', 'KeyW', { dead_key: 'circumflex' });\n\nconst typed = editor.simulate(layout, [\n\t{ code: 'KeyQ', held: ['shift'] },\n\t{ code: 'KeyW', held: [] },\n\t{ code: 'KeyQ', held: [] }\n]);\nconsole.log(typed.text);\n\nconsole.log(files.keylayoutFile(layout, 'iso').filename);\nconst ready = editor.setExport(layout, 'windows', {\n\tdll_name: 'demo',\n\tlocale: 'fr-FR',\n\tlayout_id: '0000040c'\n});\nconsole.log(Object.keys(files.windowsDlls(ready).dlls).join(' '));"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "Aâ\ndemo.keylayout\nx86 wow64 x64 arm64"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:layout-editor-model\nnpm run test:layout-composer-model\nnpm run test:layer-editor-model\nnpm run test:layout-editor-target-exports"
@@ -7202,7 +7217,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Modifie une source de disposition Ergopti et la compile pour chaque cible (keylayout de macOS, KLC et DLL de Windows, XKB de Linux). Le paquet contient le modèle, l’outil qui compose une disposition couche par couche et l’éditeur de couches que le Lab assemble.",
+					"description": "Modifie une source de disposition Ergopti et la compile pour chaque cible (keylayout de macOS, KLC et DLL de Windows, XKB de Linux). Le paquet contient le modèle, l’outil qui compose une disposition couche par couche et l’éditeur de couches que le Lab assemble. Installé depuis npm, il modifie une disposition par le code, vérifie chaque changement et l’exporte pour macOS et Windows, sans page ni compilateur.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -7210,7 +7225,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Chaque fichier est un script classique qui définit une seule variable globale. Le point d’entrée public est\n`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), qui lit\n`src/common/layout_composer/source_model.js`, `source_compiler.js`, `target_compiler.js` et les tables\ngénérées de `_generated/`. Les scripts purs (sans DOM ni fetch) sont dans `src/common/`. Ceux qui ont besoin\nd’un navigateur sont dans `src/web/` : `layout_editor/workspace.js` (IndexedDB),\n`layout_editor/unicode_names.js` et `layout_composer/target_export.js` (téléchargements). Leurs liens\nrelatifs vers les utilitaires d’interface partagés de l’application se résolvent dans le montage."
+							"markdown": "Chaque fichier est un script classique qui définit une seule variable globale. Le point d’entrée public est\n`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), qui lit\n`src/common/layout_composer/source_model.js`, `source_compiler.js`, `target_compiler.js` et les tables\ngénérées de `_generated/`. Les scripts purs (sans DOM ni fetch) sont dans `src/common/`. Ceux qui ont besoin\nd’un navigateur sont dans `src/web/` : `layout_editor/workspace.js` (IndexedDB),\n`layout_editor/unicode_names.js` et `layout_composer/target_export.js` (téléchargements). Leurs liens\nrelatifs vers les utilitaires d’interface partagés de l’application se résolvent dans le montage.\n\nnpm reçoit les scripts purs réunis en un seul module ES. Il exporte le modèle d’édition sous le nom `editor`,\net la lecture et l’export des fichiers sous le nom `files`."
 						},
 						{
 							"heading": "Données",
@@ -7233,10 +7248,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the Lab's layout_editor, layout_composer and layer_editor folders of the app tree."
+						"First version: the editing model, its history and typist, and the exports to macOS and Windows, with type declarations."
 					]
 				}
 			],
@@ -7291,7 +7306,7 @@
 						"name": "layers",
 						"kind": "function",
 						"signature": "layers(doc)",
-						"description": "The layers in declaration order.",
+						"description": "The layers in declaration order. @param {object} doc @returns {{id: string, required: string[], optional: string[]}[]}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7303,7 +7318,14 @@
 						"kind": "function",
 						"signature": "mappingAt(doc, layerId, code, platform)",
 						"description": "What a key does on a layer: the platform override when one is given and\npresent, else the shared mapping.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} layerId @param {string} code @param {'windows'|'macos'|'linux'|null} [platform]"
+							}
+						],
 						"returns": {
 							"type": "{mapping: object, scope: string}|null",
 							"description": ""
@@ -7319,6 +7341,12 @@
 						"description": "Sets or clears what a key does on a layer.",
 						"params": [
 							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} layerId @param {string} code @returns {object}"
+							},
+							{
 								"name": "mapping",
 								"type": "object|null",
 								"optional": false,
@@ -7326,8 +7354,8 @@
 							},
 							{
 								"name": "platform",
-								"type": "string|null",
-								"optional": false,
+								"type": "'windows'|'macos'|'linux'|null",
+								"optional": true,
 								"description": "Null for every OS, else one OS."
 							}
 						],
@@ -7340,7 +7368,7 @@
 						"name": "addLayer",
 						"kind": "function",
 						"signature": "addLayer(doc, id, required, optional)",
-						"description": "Adds a layer reached by holding its required modifiers.",
+						"description": "Adds a layer reached by holding its required modifiers. @param {object} doc @param {string} id @param {string[]} required @param {string[]} optional @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7351,7 +7379,7 @@
 						"name": "removeLayer",
 						"kind": "function",
 						"signature": "removeLayer(doc, id)",
-						"description": "Removes a layer nothing refers to; the base layer stays.",
+						"description": "Removes a layer nothing refers to; the base layer stays. @param {object} doc @param {string} id @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7362,7 +7390,7 @@
 						"name": "references",
 						"kind": "function",
 						"signature": "references(doc, kind, id)",
-						"description": "Every path naming a layer, a modifier or a dead key, for refusals.",
+						"description": "Every path naming a layer, a modifier or a dead key, for refusals. @param {object} doc @param {string} kind @param {string} id @returns {string[]}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7373,7 +7401,7 @@
 						"name": "setModifier",
 						"kind": "function",
 						"signature": "setModifier(doc, id, mode, keys)",
-						"description": "Adds or replaces a user-defined modifier (Kana, Roya, Loya...).",
+						"description": "Adds or replaces a user-defined modifier (Kana, Roya, Loya...). @param {object} doc @param {string} id @param {string} mode @param {string[]} keys @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7382,10 +7410,17 @@
 					},
 					{
 						"name": "removeModifier",
-						"kind": "value",
-						"signature": "removeModifier",
+						"kind": "function",
+						"signature": "removeModifier(doc, id)",
 						"description": "",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7395,7 +7430,7 @@
 						"name": "setDeadKey",
 						"kind": "function",
 						"signature": "setDeadKey(doc, id, name, terminator)",
-						"description": "Adds a dead key, or changes its name and terminator, keeping its rules.",
+						"description": "Adds a dead key, or changes its name and terminator, keeping its rules. @param {object} doc @param {string} id @param {string} name @param {string} terminator @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7408,6 +7443,12 @@
 						"signature": "setDeadRule(doc, id, input, result)",
 						"description": "Sets one composition of a dead key.",
 						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @param {string} input @returns {object}"
+							},
 							{
 								"name": "result",
 								"type": "{text?: string, next?: string}|null",
@@ -7422,10 +7463,17 @@
 					},
 					{
 						"name": "removeDeadKey",
-						"kind": "value",
-						"signature": "removeDeadKey",
+						"kind": "function",
+						"signature": "removeDeadKey(doc, id)",
 						"description": "",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7437,6 +7485,12 @@
 						"signature": "setMagicRule(doc, id, after, types)",
 						"description": "Sets one rule of a magic key's table: after this context, the key types\nthat text.",
 						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							},
 							{
 								"name": "after",
 								"type": "string",
@@ -7459,7 +7513,7 @@
 						"name": "setMagicRules",
 						"kind": "function",
 						"signature": "setMagicRules(doc, id, rules)",
-						"description": "Replaces every rule of a magic key's table at once (an imported table).",
+						"description": "Replaces every rule of a magic key's table at once (an imported table). @param {object} doc @param {string} id @param {{after: string, types: string}[]} rules @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7470,7 +7524,7 @@
 						"name": "setMagicFallback",
 						"kind": "function",
 						"signature": "setMagicFallback(doc, id, fallback)",
-						"description": "What a magic key types when no rule's context ends the text typed.",
+						"description": "What a magic key types when no rule's context ends the text typed. @param {object} doc @param {string} id @param {string} fallback @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7482,7 +7536,14 @@
 						"kind": "function",
 						"signature": "addMagicTable(doc, id)",
 						"description": "Adds an empty magic table, which no key need name.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [
 							"magic_exists for an id the layout already has."
@@ -7495,7 +7556,14 @@
 						"kind": "function",
 						"signature": "removeMagicTable(doc, id)",
 						"description": "Removes a magic table no key names.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [
 							"magic_in_use naming the first key that types it."
@@ -7507,7 +7575,7 @@
 						"name": "setKeyProperties",
 						"kind": "function",
 						"signature": "setKeyProperties(doc, code, properties)",
-						"description": "Sets a key's properties (name, Caps Lock mode...), or clears them with null.",
+						"description": "Sets a key's properties (name, Caps Lock mode...), or clears them with null. @param {object} doc @param {string} code @param {object|null} properties @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7519,7 +7587,14 @@
 						"kind": "function",
 						"signature": "setShortcutKey(doc, code, target)",
 						"description": "Makes every modifier combination of a key but the text levels act as another\nphysical key (keys.<code>.shortcut_key), or clears it with null.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} code @param {string|null} target @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7529,7 +7604,7 @@
 						"name": "setRemap",
 						"kind": "function",
 						"signature": "setRemap(doc, code, target)",
-						"description": "Makes a physical key act as another one ('' disables it), or clears it.",
+						"description": "Makes a physical key act as another one ('' disables it), or clears it. @param {object} doc @param {string} code @param {string|null} target @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7540,7 +7615,7 @@
 						"name": "setShortcut",
 						"kind": "function",
 						"signature": "setShortcut(doc, shortcut)",
-						"description": "Adds or replaces a shortcut that sends another chord than the typed text.",
+						"description": "Adds or replaces a shortcut that sends another chord than the typed text. @param {object} doc @param {object} shortcut @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7549,10 +7624,17 @@
 					},
 					{
 						"name": "removeShortcut",
-						"kind": "value",
-						"signature": "removeShortcut",
+						"kind": "function",
+						"signature": "removeShortcut(doc, key, modifiers)",
 						"description": "",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} key @param {string[]} modifiers @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7562,7 +7644,7 @@
 						"name": "setTapHold",
 						"kind": "function",
 						"signature": "setTapHold(doc, entry)",
-						"description": "Adds or replaces a key's tap-hold (tap mapping, hold layer or modifier).",
+						"description": "Adds or replaces a key's tap-hold (tap mapping, hold layer or modifier). @param {object} doc @param {object} entry @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7571,10 +7653,17 @@
 					},
 					{
 						"name": "removeTapHold",
-						"kind": "value",
-						"signature": "removeTapHold",
+						"kind": "function",
+						"signature": "removeTapHold(doc, key)",
 						"description": "",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} key @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7584,7 +7673,7 @@
 						"name": "setLayout",
 						"kind": "function",
 						"signature": "setLayout(doc, fields)",
-						"description": "Changes the layout metadata (name, description, author).",
+						"description": "Changes the layout metadata (name, description, author). @param {object} doc @param {object} fields @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7596,7 +7685,14 @@
 						"kind": "function",
 						"signature": "setKeyboard(doc, keyboard)",
 						"description": "Sets the keyboard the layout is for beyond ISO (physical.keyboard: 'jis'\nor 'abnt'), or clears it with '' (an ISO keyboard).",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} keyboard @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7606,7 +7702,7 @@
 						"name": "setExport",
 						"kind": "function",
 						"signature": "setExport(doc, target, settings)",
-						"description": "Changes one target's export settings, or clears them with null.",
+						"description": "Changes one target's export settings, or clears them with null. @param {object} doc @param {string|null} target @param {object|null} settings @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7620,9 +7716,15 @@
 						"description": "Moves or copies what a key does on a layer to another key, KbdEdit's drag\nand drop: a move swaps the two keys, a copy leaves the source as it was.",
 						"params": [
 							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} layerId @param {string} from @param {string} to @param {'windows'|'macos'|'linux'|null} [platform] @returns {object}"
+							},
+							{
 								"name": "keep",
 								"type": "boolean",
-								"optional": false,
+								"optional": true,
 								"description": "True copies, false swaps."
 							}
 						],
@@ -7636,7 +7738,14 @@
 						"kind": "function",
 						"signature": "caseLayer(doc, layerId)",
 						"description": "The layer holding the other case of a layer: the same selector with Shift\nadded or removed, or null when the source has none.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} layerId @returns {{id: string, upper: boolean}|null}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7647,7 +7756,14 @@
 						"kind": "function",
 						"signature": "setMappingWithCase(doc, layerId, code, mapping, platform, overwrite)",
 						"description": "KbdEdit's automatic case mapping: sets a mapping and, when it types one\nletter with a one-letter other case, fills that case on the case layer.\nA non-empty partner cell is kept unless `overwrite` is set.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} layerId @param {string} code @param {object|null} mapping @param {'windows'|'macos'|'linux'|null} [platform] @param {boolean} [overwrite]"
+							}
+						],
 						"returns": {
 							"type": "object",
 							"description": "The edited document."
@@ -7661,7 +7777,14 @@
 						"kind": "function",
 						"signature": "transferLayer(doc, from, to, keep)",
 						"description": "KbdEdit's « move all keys »: every shared mapping of a layer goes to\nanother layer, replacing its cells; `keep` copies instead of moving.",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} from @param {string} to @param {boolean} [keep] @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7671,7 +7794,7 @@
 						"name": "setWindowsFlags",
 						"kind": "function",
 						"signature": "setWindowsFlags(doc, flags)",
-						"description": "Replaces the Windows layout flags (KLLF and similar identifiers).",
+						"description": "Replaces the Windows layout flags (KLLF and similar identifiers). @param {object} doc @param {string[]} flags @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7682,7 +7805,7 @@
 						"name": "setNls",
 						"kind": "function",
 						"signature": "setNls(doc, entry)",
-						"description": "Adds or replaces a Windows NLS special function on a key chord.",
+						"description": "Adds or replaces a Windows NLS special function on a key chord. @param {object} doc @param {object} entry @returns {object}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7691,10 +7814,17 @@
 					},
 					{
 						"name": "removeNls",
-						"kind": "value",
-						"signature": "removeNls",
+						"kind": "function",
+						"signature": "removeNls(doc, key, modifiers)",
 						"description": "",
-						"params": [],
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} key @param {string[]} modifiers @returns {object}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7706,6 +7836,12 @@
 						"signature": "layerFor(doc, held)",
 						"description": "The layer a set of held modifiers reaches: a selector (the layer's own or\none of its alternatives) whose required modifiers are all held, with\nnothing held outside required and optional; the most specific wins. Held\nmodifiers may be sided (shift_left) or either-side (shift).",
 						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": ""
+							},
 							{
 								"name": "held",
 								"type": "string[]",
@@ -7728,6 +7864,12 @@
 						"description": "Types a sequence of key presses through the source.",
 						"params": [
 							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": ""
+							},
+							{
 								"name": "presses",
 								"type": "{code: string, held: string[]}[]",
 								"optional": false,
@@ -7735,8 +7877,8 @@
 							},
 							{
 								"name": "platform",
-								"type": "string|null",
-								"optional": false,
+								"type": "'windows'|'macos'|'linux'|null",
+								"optional": true,
 								"description": "The OS whose overrides apply."
 							}
 						],
@@ -7767,7 +7909,10 @@
 								"description": ""
 							}
 						],
-						"returns": null,
+						"returns": {
+							"type": "{owns: (code: string) => boolean, down: (code: string, held: string[], now: number) => TypedEntry[], up: (code: string, now: number) => TypedEntry[], tick: (now: number) => TypedEntry[], pendingThreshold: () => (number|null)}",
+							"description": ""
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/editor/src/common/layout_editor/editor_model.js"
@@ -7776,7 +7921,7 @@
 						"name": "kindOf",
 						"kind": "function",
 						"signature": "kindOf(mapping)",
-						"description": "The kind of a mapping (text, dead_key, action, key, disabled, repeat or magic).",
+						"description": "The kind of a mapping (text, dead_key, action, key, disabled, repeat or magic). @param {object|null} mapping @returns {string|undefined}",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -7815,8 +7960,18 @@
 						"kind": "function",
 						"signature": "createHistory(doc)",
 						"description": "Undo and redo over document snapshots, each step named (the Studio's\none history, _shared/ui/edit_history.js, bounded by its HISTORY_LIMIT).",
-						"params": [],
-						"returns": null,
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "{current: () => object, reset: (next: object) => object, undo: () => object, redo: () => object, canUndo: () => boolean, canRedo: () => boolean, push: (next: object, label: {key: string, values?: object}) => object}",
+							"description": "push: records the document an edit returned, under the name of that edit."
+						},
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/editor/src/common/layout_editor/editor_model.js"

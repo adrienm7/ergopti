@@ -164,13 +164,22 @@ function keepData(data, keep) {
 /**
  * Joins classic scripts into one ES module. Its named exports are the members of
  * their global, or the globals themselves under the names « globals » gives them.
+ * A CommonJS script among them (a vendored library) names in « commonjs » the global
+ * its exports become, and keeps its other names to itself.
  * @param {string} stage The staged package.
- * @param {{scripts: string[], global?: string, globals?: Record<string, string>, data?: {script: string, global: string,
+ * @param {{scripts: string[], global?: string, globals?: Record<string, string>,
+ *   commonjs?: Record<string, string>, data?: {script: string, global: string,
  *   keep: Record<string, true|string[]>}}} classic What publishConfig declares.
  * @returns {string} The module's path inside the package.
  */
-function joinClassicScripts(stage, { scripts, global: name, globals, data }) {
-	const read = (rel) => fs.readFileSync(path.join(stage, rel), 'utf8');
+function joinClassicScripts(stage, { scripts, global: name, globals, commonjs = {}, data }) {
+	const read = (rel) => {
+		const text = fs.readFileSync(path.join(stage, rel), 'utf8');
+		const as = commonjs[rel];
+		return as
+			? `var ${as} = (function () {\nconst exports = {};\n${text}\nreturn exports;\n})();\n`
+			: text;
+	};
 	const context = vm.createContext({});
 	const parts = scripts.map(read);
 	if (data) {

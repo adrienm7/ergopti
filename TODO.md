@@ -198,8 +198,8 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
       repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
       Prepared, still `private`: the first wave (keyviz, tap-hold, hotstrings-web, layouts, analyzer), then keyboard-web,
       emulator, optimizer and layout-optimot, then metrics, updater, ergotype-engine, format and generator (2026-12-24).
-      Then corpus (the frequency tables whose licence is open), i18n and ai. Next: editor, the pip package of the Python
-      parts, then `hotstrings` and `hotstrings-catalog` once their folders have moved and the provenance of the derived
+      Then corpus (the frequency tables whose licence is open), i18n, ai and editor. Next: the pip package of the Python
+      parts (the name `ergopti` is free on PyPI), then `hotstrings` and `hotstrings-catalog` once their folders have moved and the provenance of the derived
       sections is settled, and the modules that leave the app tree.
 
 ## Ergopti Studio
