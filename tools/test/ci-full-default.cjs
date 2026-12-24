@@ -21,6 +21,8 @@ const { projectScopedSteps } = require('./fixtures/ci-scoped-full-branches.cjs')
 const ROOT = raw.ROOT;
 const ENTRY_REL = raw.ENTRY_REL;
 const COMPLETE = "needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'";
+const LINUX_BOX = `${repoPaths.rel('github.workflows')}/ci-linux.yml`;
+const WINDOWS_BOX = `${repoPaths.rel('github.workflows')}/ci-windows.yml`;
 const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'validate', null],
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'core', null],
@@ -97,32 +99,21 @@ const JOBS = [
 		'macos-rows-ok',
 		'always() && !inputs.tail'
 	],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'test-ahk', null],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'integration-ahk', 'inputs.tail'],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'e2e-ahk', null],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
-		'package-windows',
-		START['package-windows']
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
-		'launch-windows',
-		START['launch-windows']
-	],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'windows-ok', 'always() && inputs.tail'],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
-		'windows-rows-ok',
-		'always() && !inputs.tail'
-	],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'test-linux', null],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'integration-linux', 'inputs.tail'],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'e2e-linux', null],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'package-linux', START['package-linux']],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'install-linux', START['install-linux']],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'linux-ok', 'always() && inputs.tail'],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'linux-rows-ok', 'always() && !inputs.tail']
+	[WINDOWS_BOX, 'test-ahk', null],
+	[WINDOWS_BOX, 'integration-ahk', 'inputs.tail'],
+	[WINDOWS_BOX, 'e2e-ahk', START['e2e-ahk']],
+	[WINDOWS_BOX, 'package-windows', START['package-windows']],
+	[WINDOWS_BOX, 'launch-windows', START['launch-windows']],
+	[WINDOWS_BOX, 'windows-ok', 'always() && inputs.tail'],
+	[WINDOWS_BOX, 'windows-rows-ok', 'always() && !inputs.tail'],
+	[LINUX_BOX, 'test-linux', null],
+	[LINUX_BOX, 'integration-linux', 'inputs.tail'],
+	[LINUX_BOX, 'integration-linux-distros', START['integration-linux-distros']],
+	[LINUX_BOX, 'e2e-linux', START['e2e-linux']],
+	[LINUX_BOX, 'package-linux', START['package-linux']],
+	[LINUX_BOX, 'install-linux', START['install-linux']],
+	[LINUX_BOX, 'linux-ok', 'always() && inputs.tail'],
+	[LINUX_BOX, 'linux-rows-ok', 'always() && !inputs.tail']
 ];
 const FULL_STEPS = [
 	[

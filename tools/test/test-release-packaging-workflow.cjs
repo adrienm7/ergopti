@@ -123,36 +123,8 @@ if (windowsUpload !== null && !/^\s+name:\s*assets-windows\s*$/m.test(windowsUpl
 	);
 }
 const packageWindows = pipeline.job(PACKAGE_JOB[WINDOWS_BOX]);
-if (JSON.stringify(pipeline.needsOf(packageWindows)) !== JSON.stringify(['e2e-ahk'])) {
-	errors.push(`${PACKAGE_JOB[WINDOWS_BOX]} must directly await its mandatory E2E predecessor`);
-}
-// Unit -> Integration -> E2E: each link forwards its genuine source-bound result.
-for (const [id, prior] of [
-	['integration-ahk', 'test-ahk'],
-	['e2e-ahk', 'integration-ahk']
-]) {
-	const link = pipeline.job(id);
-	if (
-		JSON.stringify(pipeline.needsOf(link)) !== JSON.stringify([prior]) ||
-		!link.includes('      ci_predecessors: ${{ toJSON(needs) }}') ||
-		!link.includes('      ci_source_sha: ${{ github.sha }}') ||
-		!link.includes('      ci_run_id: ${{ github.run_id }}') ||
-		!link.includes('      ci_attempt: ${{ github.run_attempt }}')
-	) {
-		errors.push(`Windows ${id} must retain the genuine source-bound ${prior} result`);
-	}
-}
-const buildAdmission = pipeline.step(packageWindows, 'Admit genuine preceding scheduler results');
-if (
-	pipeline.runOf(buildAdmission)?.join('\n') !==
-		`node ${repoPaths.rel('tools.ci')}/ci-stage-status.cjs admit-build windows` ||
-	!buildAdmission.includes('          NEEDS: ${{ toJSON(needs) }}') ||
-	pipeline.stepField(buildAdmission, 'if') !== null ||
-	pipeline.stepField(buildAdmission, 'continue-on-error') !== null
-) {
-	errors.push(
-		'Windows packaging must admit both genuine prior suite statuses before native builds'
-	);
+if (!pipeline.needsOf(pipeline.job('windows-ok')).includes(PACKAGE_JOB[WINDOWS_BOX])) {
+	errors.push(`the Windows verdict must read the result of ${PACKAGE_JOB[WINDOWS_BOX]}`);
 }
 const codeOf = (body) =>
 	body

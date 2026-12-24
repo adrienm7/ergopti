@@ -73,6 +73,14 @@ function narrows(c, p) {
 }
 
 /**
+ * Whether a plan is that of a complete run, which leaves nothing out.
+ * @param {{context: object, plan: object}} record A persisted plan.
+ */
+function isComplete(record) {
+	return !narrows(record.context, record.plan);
+}
+
+/**
  * Validates the Unit scopes, the later stages, Common's checks and the site
  * chain decision: everything runs unless the plan narrows, only a narrowed run
  * carries older reds, and a skipped site chain on a dev push names the green
@@ -255,10 +263,10 @@ function receive(record, env, jobs) {
 				);
 	}
 	// A narrowed run and a manual run of some systems leave the complete checks out.
-	const isComplete = !narrows(record.context, record.plan) && record.context.selection === 'all';
+	const isWhole = isComplete(record) && record.context.selection === 'all';
 	assert.equal(
 		complete?.result,
-		isComplete ? 'success' : 'skipped',
+		isWhole ? 'success' : 'skipped',
 		'The complete checks did not reach their required result.'
 	);
 	return record.plan;
@@ -310,4 +318,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { FIELDS, create, receive, validate, read, main };
+module.exports = { FIELDS, create, isComplete, receive, validate, read, main };

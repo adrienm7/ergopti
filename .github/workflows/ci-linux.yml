@@ -75,6 +75,10 @@ on:
         description: True when the change impact plan runs the stages after Unit (always outside a narrowed run)
         required: true
         type: boolean
+      complete:
+        description: True in a complete run, which adds every distribution and package format
+        required: true
+        type: boolean
     secrets:
       UPDATE_SIGNING_KEY:
         description: Update asset signing key, PEM; passed on release runs only
@@ -337,16 +341,14 @@ jobs:
   # child process, the real tap-hold stack on the shipped defaults, the real
   # sqlite3, real files, real signals and timers. native runs the equivalence
   # of the native metrics aggregation and the actual LuaJIT XI2 ABI against a
-  # real libXi under Xvfb. One distro row per archive distribution runs the
-  # same integration group on that distribution's own LuaJIT, in the container
-  # of the Unit stage's distro row. The cross-driver histogram multiplicity
+  # real libXi under Xvfb. integration-linux-distros runs the same group on
+  # each archive distribution. The cross-driver histogram multiplicity
   # check runs in the Common Integration stage because it spans both Lua
   # drivers, and the manual official runtime and model acceptance is an E2E
   # step of the network-ai row. Each row records its evidence; linux-ok
   # requires every row.
   integration-linux:
     name: 'Integration tests'
-    needs: [test-linux]
     if: inputs.tail
     runs-on: ubuntu-latest
     strategy:
@@ -355,25 +357,13 @@ jobs:
         include:
           - group: driver
           - group: native
-          - distro: debian
-          - distro: fedora
-          - distro: arch
-          - distro: alpine
-          - distro: opensuse
     env:
       LINUX_INTEGRATION_GROUP: ${{ matrix.group }}
-      LINUX_INTEGRATION_DISTRO: ${{ matrix.distro }}
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
 
     steps:
       - uses: actions/checkout@v4
 
       - name: Install LuaJIT and native event dependencies
-        if: matrix.group
         run: |
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y luajit lua-luv lua-filesystem sqlite3
           luajit -e 'assert(require("luv"), "native luv integration is mandatory")'
@@ -463,68 +453,7 @@ jobs:
           python3 apps/ergoptia/src/linux/tests/hardware/layouts/run_xkb_group_name_identity.py
         timeout-minutes: 3
 
-      # The integration group on THIS distribution's own LuaJIT, as one row per
-      # distribution with an archive installation lot: the same container,
-      # image, preparation and ordinary user as the Unit stage's distribution
-      # rows (run-linux-distro-unit.sh reads them from the authored map), so
-      # the real module wiring meets musl and each archive's patched
-      # interpreter one stage after its units. No dated suite qualification
-      # covers these rows: they always run, and their counts are their own
-      # evidence.
-      - name: The integration group on this distribution's LuaJIT
-        if: matrix.distro
-        id: distro_integration
-        shell: bash
-        run: |
-          set -euo pipefail
-          suite_log_dir="$RUNNER_TEMP/linux-distro-integration-logs"
-          mkdir -p "$suite_log_dir"
-          suite_log="$suite_log_dir/$LINUX_INTEGRATION_DISTRO.log"
-          set +e
-          bash "$GITHUB_WORKSPACE/tools/test/run-linux-distro-unit.sh" "$LINUX_INTEGRATION_DISTRO" integration 2>&1 | tee "$suite_log"
-          suite_pipeline_status=("${PIPESTATUS[@]}")
-          set -e
-          native_status="${suite_pipeline_status[0]}"
-          set +e
-          python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/apps/ergoptia/src/linux/tests/run.lua" "$LINUX_INTEGRATION_DISTRO" "$native_status" integration
-          diagnostic_status=$?
-          set -e
-          # Diagnostics and tee must never turn a refused native run green.
-          if [[ "$native_status" -ne 0 ]]; then exit "$native_status"; fi
-          if [[ "${suite_pipeline_status[1]}" -ne 0 ]]; then exit "${suite_pipeline_status[1]}"; fi
-          exit "$diagnostic_status"
-        timeout-minutes: 20
-
-      - name: Upload the native distro integration log
-        if: ${{ !cancelled() && matrix.distro }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-distro-integration-log-${{ matrix.distro }}
-          retention-days: 7
-          path: ${{ runner.temp }}/linux-distro-integration-logs/${{ matrix.distro }}.log
-          if-no-files-found: warn
-
-      - name: Record mandatory distro integration evidence
-        if: matrix.distro
-        shell: bash
-        env:
-          DISTRO_INTEGRATION_PASSED: ${{ steps.distro_integration.outputs.passed }}
-          DISTRO_INTEGRATION_INTERPRETER: ${{ steps.distro_integration.outputs.interpreter }}
-        run: |
-          set -euo pipefail
-          node tools/test/linux-ci-evidence.cjs record \
-              --job integration-linux \
-              --shard "$LINUX_INTEGRATION_DISTRO" \
-              --output "$RUNNER_TEMP/linux-ci-evidence/integration-linux-$LINUX_INTEGRATION_DISTRO.json" \
-              --sha "$GITHUB_SHA" \
-              --architecture "$RUNNER_ARCH" \
-              --distro "$LINUX_INTEGRATION_DISTRO" \
-              --session container \
-              --interpreter "$DISTRO_INTEGRATION_INTERPRETER" \
-              --subject "integration-$LINUX_INTEGRATION_DISTRO=$DISTRO_INTEGRATION_PASSED"
-
       - name: Record mandatory integration evidence
-        if: matrix.group
         run: |
           set -euo pipefail
           if [ "$LINUX_INTEGRATION_GROUP" = driver ]; then
@@ -548,14 +477,95 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           overwrite: true
-          name: linux-ci-evidence-integration-linux-${{ matrix.group || matrix.distro }}
+          name: linux-ci-evidence-integration-linux-${{ matrix.group }}
           retention-days: 7
-          path: ${{ runner.temp }}/linux-ci-evidence/integration-linux-${{ matrix.group || matrix.distro }}.json
+          path: ${{ runner.temp }}/linux-ci-evidence/integration-linux-${{ matrix.group }}.json
+          if-no-files-found: error
+
+  # The integration group on each archive distribution's own LuaJIT. Only a complete
+  # run makes it: a dev push runs the group on Ubuntu, and few changes tell the
+  # distributions apart.
+  integration-linux-distros:
+    name: 'Integration tests'
+    if: inputs.tail && inputs.complete
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [debian, fedora, arch, alpine, opensuse]
+    env:
+      LINUX_INTEGRATION_DISTRO: ${{ matrix.distro }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The same container, image, preparation and ordinary user as the Unit stage's
+      # distribution rows (run-linux-distro-unit.sh reads them from the authored
+      # map), so the real module wiring meets musl and each archive's patched
+      # interpreter. No dated suite qualification covers these rows: their counts
+      # are their own evidence.
+      - name: The integration group on this distribution's LuaJIT
+        id: distro_integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          suite_log_dir="$RUNNER_TEMP/linux-distro-integration-logs"
+          mkdir -p "$suite_log_dir"
+          suite_log="$suite_log_dir/$LINUX_INTEGRATION_DISTRO.log"
+          set +e
+          bash "$GITHUB_WORKSPACE/tools/test/run-linux-distro-unit.sh" "$LINUX_INTEGRATION_DISTRO" integration 2>&1 | tee "$suite_log"
+          suite_pipeline_status=("${PIPESTATUS[@]}")
+          set -e
+          native_status="${suite_pipeline_status[0]}"
+          set +e
+          python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/apps/ergoptia/src/linux/tests/run.lua" "$LINUX_INTEGRATION_DISTRO" "$native_status" integration
+          diagnostic_status=$?
+          set -e
+          # Diagnostics and tee must never turn a refused native run green.
+          if [[ "$native_status" -ne 0 ]]; then exit "$native_status"; fi
+          if [[ "${suite_pipeline_status[1]}" -ne 0 ]]; then exit "${suite_pipeline_status[1]}"; fi
+          exit "$diagnostic_status"
+        timeout-minutes: 20
+
+      - name: Upload the native distro integration log
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-distro-integration-log-${{ matrix.distro }}
+          retention-days: 7
+          path: ${{ runner.temp }}/linux-distro-integration-logs/${{ matrix.distro }}.log
+          if-no-files-found: warn
+
+      - name: Record mandatory distro integration evidence
+        shell: bash
+        env:
+          DISTRO_INTEGRATION_PASSED: ${{ steps.distro_integration.outputs.passed }}
+          DISTRO_INTEGRATION_INTERPRETER: ${{ steps.distro_integration.outputs.interpreter }}
+        run: |
+          set -euo pipefail
+          node tools/test/linux-ci-evidence.cjs record \
+              --job integration-linux-distros \
+              --shard "$LINUX_INTEGRATION_DISTRO" \
+              --output "$RUNNER_TEMP/linux-ci-evidence/integration-linux-$LINUX_INTEGRATION_DISTRO.json" \
+              --sha "$GITHUB_SHA" \
+              --architecture "$RUNNER_ARCH" \
+              --distro "$LINUX_INTEGRATION_DISTRO" \
+              --session container \
+              --interpreter "$DISTRO_INTEGRATION_INTERPRETER" \
+              --subject "integration-$LINUX_INTEGRATION_DISTRO=$DISTRO_INTEGRATION_PASSED"
+
+      - name: Upload mandatory distro integration evidence
+        uses: actions/upload-artifact@v4
+        with:
+          overwrite: true
+          name: linux-ci-evidence-integration-linux-${{ matrix.distro }}
+          retention-days: 7
+          path: ${{ runner.temp }}/linux-ci-evidence/integration-linux-${{ matrix.distro }}.json
           if-no-files-found: error
 
   e2e-linux:
     name: 'E2E tests'
-    needs: [integration-linux]
+    if: inputs.tail
     runs-on: ubuntu-latest
     # One row per domain, listed in tools/test/fixtures/linux-e2e-shards.json.
     # Every harness step runs in exactly one row (its if: names the row); the
@@ -575,11 +585,6 @@ jobs:
       LUA_PATH: './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
       # The shard this matrix row runs; the evidence record reads it.
       LINUX_E2E_SHARD: ${{ matrix.shard }}
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
 
     steps:
       - uses: actions/checkout@v4
@@ -5209,10 +5214,7 @@ jobs:
   package-linux:
     name: 'Build (.deb, .rpm, AppImage and archive)'
     runs-on: ubuntu-latest
-    needs: [e2e-linux]
-    # Outside a release a red test never hides whether the application starts: Build
-    # and Install and launch still run, and the verdict stays red (ci-stage-status.cjs).
-    if: ${{ !cancelled() && inputs.tail && (needs.e2e-linux.result == 'success' || !inputs.release) }}
+    if: inputs.tail
     env:
       ERGOPTI_BUILD_VERSION: ${{ inputs.version }}
       LINUX_BUNDLE_ASSET: ${{ inputs.linux_bundle }}
@@ -5220,24 +5222,13 @@ jobs:
     outputs:
       install_matrix: ${{ steps.install-plan.outputs.matrix }}
       install_metadata: ${{ steps.install-plan.outputs.metadata }}
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Admit genuine preceding scheduler results
-        shell: bash
-        env:
-          NEEDS: ${{ toJSON(needs) }}
-          RELEASE: ${{ inputs.release }}
-        run: node tools/ci/ci-stage-status.cjs admit-build linux
-
       # The build itself is the shared build-linux action, which
-      # prerelease-fast.yml runs too; this job adds only the admission above
-      # and the evidence and install plan below.
+      # prerelease-fast.yml runs too; this job adds only the evidence and install
+      # plan below.
       - name: Build, sign and upload every package
         uses: ./.github/actions/build-linux
         with:
@@ -5269,8 +5260,10 @@ jobs:
           path: ${{ runner.temp }}/linux-ci-evidence/package-linux.json
           if-no-files-found: error
 
-      - name: Plan every authored installation lot
+      - name: Plan the authored installation lots of this run
         id: install-plan
+        env:
+          COMPLETE: ${{ inputs.complete }}
         run: node tools/ci/linux-install-matrix.cjs
 
   # ─────────────────────────────────────────────────
@@ -5294,7 +5287,6 @@ jobs:
     name: 'Install and launch'
     runs-on: ubuntu-latest
     needs: [package-linux]
-    if: ${{ !cancelled() && needs.package-linux.result == 'success' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.package-linux.outputs.install_matrix) }}
@@ -5306,11 +5298,6 @@ jobs:
       INSTALL_IMAGE: ${{ fromJSON(needs.package-linux.outputs.install_metadata)[matrix.lot].image }}
       INSTALL_PREP: ${{ fromJSON(needs.package-linux.outputs.install_metadata)[matrix.lot].prep }}
       INSTALL_KNOWN: ${{ fromJSON(needs.package-linux.outputs.install_metadata)[matrix.lot].known }}
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
 
     steps:
       - name: Require a declared installation lot
@@ -6130,7 +6117,13 @@ jobs:
   linux-ok:
     name: 'Verdict (All mandatory results)'
     runs-on: ubuntu-latest
-    needs: [install-linux]
+    needs:
+      - test-linux
+      - integration-linux
+      - integration-linux-distros
+      - e2e-linux
+      - package-linux
+      - install-linux
     if: always() && inputs.tail
 
     steps:
@@ -6157,6 +6150,7 @@ jobs:
       - name: Assert all mandatory subjects ran and passed
         env:
           NEEDS: ${{ toJSON(needs) }}
+          COMPLETE: ${{ inputs.complete }}
           ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
           ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ inputs.prerelease }}
           ERGOPTI_DEV_RELEASE_CHANNEL: ${{ inputs.channel }}

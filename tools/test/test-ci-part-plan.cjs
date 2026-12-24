@@ -194,7 +194,7 @@ held(() => {
 	const run = after(first(new RegExp('^' + APP + '/linux/hotstrings/engine/.+\\.lua$')));
 	assert.deepEqual(Object.keys(run.lanes), ['linux']);
 	assert.equal(run.lanes.linux.tail, true);
-	assert.deepEqual(run.lanes.linux.whole, UnitScope.distroRows('linux'));
+	assert.deepEqual(run.lanes.linux.whole, [], 'the other distributions wait');
 });
 // A shared window's style: the site chain, which renders every window.
 held(() => {
@@ -221,7 +221,10 @@ for (const file of ['package-lock.json', 'manifest/paths.json', 'unknown-root/x.
 	held(() => {
 		const run = after(file);
 		for (const lane of Impact.LANES) {
-			assert.equal(run.lanes[lane].mode, 'full', file);
+			// Everything but the Linux distributions, which wait for the complete run.
+			const { mode, whole } = run.lanes[lane];
+			if (lane === 'linux') assert.deepEqual(whole, UnitScope.allRows(lane), file);
+			else assert.equal(mode, 'full', file);
 			assert.equal(run.lanes[lane].tail, true, file);
 		}
 		assert.equal(run.common.mode, CommonScope.FULL, file);
