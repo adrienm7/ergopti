@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"strconv"
@@ -175,7 +176,7 @@ func (s *Server) handle(conn net.Conn) {
 		return
 	}
 	conn.SetDeadline(time.Time{})
-	limiter.remaining = int(^uint(0) >> 1)
+	limiter.remaining = math.MaxInt
 	splice(conn, reader, tunnel.Conn, tunnel.Reader, s.Timings.Idle)
 }
 
