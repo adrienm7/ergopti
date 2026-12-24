@@ -31,7 +31,8 @@ function holds(known, tests, hashOf) {
 function pending(name, lane, mutants, cache) {
 	const todo = [];
 	for (const mutant of mutants) {
-		if (!mutant.lanes.includes(name) || DEAD.includes(mutant.state)) continue;
+		const settled = mutant.settled || DEAD.includes(mutant.state);
+		if (!mutant.lanes.includes(name) || settled) continue;
 		const tests = lane.select(mutant.paths, mutant);
 		const id = `${name}:${mutant.file}:${mutant.hash}:${mutant.start}:${mutant.end}:${mutant.replacement}`;
 		const known = cache.get(id);
