@@ -322,6 +322,10 @@ class VariantListTests(LegacyTestCase):
                 "! variant\n  a b\n! option\n  Ergopti_v9 x\n",
                 "! variant\n" + self.NEW + "  a b\n! option\n  Ergopti_v9 x\n",
             ),
+            (
+                "! variant\n! option\n  Ergopti_v9 x\n",
+                "! variant\n" + self.NEW + "! option\n  Ergopti_v9 x\n",
+            ),
             ("! variant\n  Ergopti_v9x a\n", "! variant\n" + self.NEW + "  Ergopti_v9x a\n"),
         ):
             with self.subTest(before):
@@ -900,6 +904,12 @@ class InstallTests(LegacyTestCase):
         self.assertIs(legacy.uninstall_legacy(self.roots), True)
         self.assertEqual(self.files("home"), {".XCompose": "mine"})
 
+    def test_a_backup_in_another_encoding_comes_back_byte_for_byte(self):
+        self.write("home/.XCompose", "ours")
+        self.write("home/.XCompose.1", "").write_bytes(b"\xe9\xff")
+        self.assertIs(legacy.uninstall_legacy(self.roots), True)
+        self.assertEqual((self.home / ".XCompose").read_bytes(), b"\xe9\xff")
+
     def test_what_mentions_ergopti(self):
         path = self.folder / "file"
         for content, expected in ((b"xx \xff ERGOPTI", True), (b"ergo\xffpti", False)):
@@ -939,6 +949,10 @@ class InstallTests(LegacyTestCase):
         self.write("xkb/symbols/fr.1", "x")
         (self.system / "symbols/fr").unlink()
         self.assertIs(legacy.uninstall_legacy(self.roots), False)
+        self.assertEqual(
+            self.said()[-1],
+            "ERROR Legacy uninstall incomplete; failed targets retain their recovery backups.",
+        )
         (self.system / "symbols/fr.1").unlink()
         self.write("home/.XCompose.1", "x")
         with mock.patch.object(legacy.shutil, "copy", side_effect=OSError("full")):
