@@ -5,15 +5,15 @@
  * MODULE: Release Channel Resolver Mutation Suite
  * DESCRIPTION:
  * Pins tag ownership, the replaced Sparkle feeds and the whole command line of
- * tools/build/release-channel.cjs against the shared registry.
+ * the release-channel build script against the shared registry.
  * ==============================================================================
  */
 
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import test from 'node:test';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 
-import { cli, ROOT, require, source } from './lib/macos-release.js';
+import { cli, require, source } from './lib/macos-release.js';
 
 const channel = require(source('release-channel.cjs'));
 const compare = await channel.loadCompare();
@@ -21,10 +21,7 @@ const compare = await channel.loadCompare();
 const run = (t, args, preload) => cli(t, 'release-channel.cjs', args, { preload });
 
 test('the registry and the comparison are the shared ones', () => {
-	assert.equal(
-		channel.REGISTRY_PATH,
-		path.join(ROOT, 'apps/ergoptia/src/_shared/updater/data/channels.json')
-	);
+	assert.equal(channel.REGISTRY_PATH, repoPaths.abs('updater', 'data', 'channels.json'));
 	const channels = channel.loadChannels();
 	assert.equal(channels.channelForTag('v1.0.0'), 'main');
 	assert.equal(channels.channelForTag('v1.0.0-dev.2'), 'dev');
@@ -62,14 +59,14 @@ test('an unowned tag fails on stderr only', (t) => {
 });
 
 test('a wrong argument count or an empty tag prints the usage', (t) => {
-	const usage = 'usage: node tools/build/release-channel.cjs <tag>\n';
+	const usage = `usage: node ${repoPaths.rel('tools.build', 'release-channel.cjs')} <tag>\n`;
 	for (const args of [[], [''], ['v1.0.0', 'v1.0.1']])
 		assert.deepEqual(run(t, args), { status: 1, stdout: '', stderr: usage });
 	for (const args of [['feeds'], ['feeds', '']])
 		assert.deepEqual(run(t, args), {
 			status: 1,
 			stdout: '',
-			stderr: 'usage: node tools/build/release-channel.cjs feeds <tag> [<listed tag>...]\n'
+			stderr: `usage: node ${repoPaths.rel('tools.build', 'release-channel.cjs')} feeds <tag> [<listed tag>...]\n`
 		});
 });
 

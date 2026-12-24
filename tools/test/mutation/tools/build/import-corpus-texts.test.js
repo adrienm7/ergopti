@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Corpus Text Import Mutation Suite
  * DESCRIPTION:
- * Pins tools/build/import-corpus-texts.cjs on small pages with an in-memory
+ * Pins the import-corpus-texts build script on small pages with an in-memory
  * filesystem and a fake curl: both extraction rules, every refusal, the
  * downloads and what the command writes. Nothing reaches the network.
  * ==============================================================================

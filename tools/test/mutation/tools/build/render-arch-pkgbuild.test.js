@@ -15,11 +15,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
+import products from '../../../../lib/products.cjs';
 import { createRequire } from 'node:module';
 
 const { BUILD, ROOT, load } = harness;
 const require = createRequire(import.meta.url);
 
+const SLUG = products.name('app', 'slug');
 const SHA = 'a'.repeat(64);
 const PRE = '__MAINTAINER__|__PKGDESC__|__URL__|__DESKTOP_ENTRY__';
 const FULL = `${PRE}|__PKGVER__|__TAG__|__SHA256__`;
@@ -60,9 +62,7 @@ test('metadata fills its four placeholders literally with the autostart entry', 
 		api.renderMetadata(FULL),
 		'M $& <m@x>|Sum|https://h|[Desktop Entry]\nX=1|__PKGVER__|__TAG__|__SHA256__'
 	);
-	assert.deepEqual(api.entries, [
-		[{ exec: 'ergoptia --tray', icon: 'ergoptia', autostart: true }, META]
-	]);
+	assert.deepEqual(api.entries, [[{ exec: `${SLUG} --tray`, icon: SLUG, autostart: true }, META]]);
 });
 
 test('a placeholder that is absent or repeated is refused', () => {
@@ -154,7 +154,7 @@ test('the command writes the recipe and the hook beside each other', () => {
 		['read', path.join(BUILD, 'PKGBUILD'), 'utf8'],
 		['mkdir', '/out', { recursive: true }],
 		['write', path.join('/out', 'PKGBUILD'), recipe],
-		['copy', path.join(BUILD, 'ergoptia.install'), path.join('/out', 'ergoptia.install')]
+		['copy', path.join(BUILD, `${SLUG}.install`), path.join('/out', `${SLUG}.install`)]
 	]);
 	assert.deepEqual(got.log, [
 		`[arch-pkgbuild] 1.2.3-dev.4 (${DIGEST.slice(0, 12)}…) -> /out/PKGBUILD`
@@ -205,6 +205,6 @@ test('the committed template renders for a release', () => {
 		sha256: SHA
 	});
 	assert.ok(text.includes('pkgver=1.2.3\n'));
-	assert.ok(text.includes('Exec=ergoptia --tray\n'));
+	assert.ok(text.includes(`Exec=${SLUG} --tray\n`));
 	assert.ok(text.includes('X-GNOME-Autostart-enabled=true\nDESKTOP\n'));
 });

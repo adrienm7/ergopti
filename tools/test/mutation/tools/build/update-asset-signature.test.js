@@ -17,9 +17,10 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const require = createRequire(import.meta.url);
-const { BUILD, ROOT, load, tmp } = harness;
+const { BUILD, load, tmp } = harness;
 const signing = require(path.join(BUILD, 'update-asset-signature.cjs'));
 
 const PAIR = signing.generateKeyPair();
@@ -90,13 +91,13 @@ test('the verification key must be P-256, and required needs one', () => {
 		{
 			message:
 				'The update signing policy requires signatures but names no public key: ' +
-				'provision the key first (docs/tooling/update-signing.md).'
+				`provision the key first (${repoPaths.rel('docs.tooling', 'update-signing.md')}).`
 		}
 	);
 });
 
 test('the shared policy is loaded and admitted', () => {
-	const file = path.join(ROOT, 'apps/ergoptia/src/_shared/updater/data/asset_signing.json');
+	const file = repoPaths.abs('updater', 'data', 'asset_signing.json');
 	assert.deepEqual(signing.loadPolicy(), JSON.parse(fs.readFileSync(file, 'utf8')));
 });
 
@@ -188,7 +189,7 @@ test('a missing secret fails a provisioned policy', (t) => {
 		assert.equal(
 			got.error.message,
 			'UPDATE_SIGNING_KEY is not set, but the update signing policy expects signed assets: ' +
-				'no updater would accept this release (docs/tooling/update-signing.md).'
+				`no updater would accept this release (${repoPaths.rel('docs.tooling', 'update-signing.md')}).`
 		);
 		assert.deepEqual(got.lines, []);
 	}

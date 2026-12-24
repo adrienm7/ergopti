@@ -5,7 +5,7 @@
  * MODULE: Release Minimum System Mutation Suite
  * DESCRIPTION:
  * Pins the floor declaration checks, the notes line, the version order, the
- * appcast merge and the command line of tools/build/release-minimum-system.cjs.
+ * appcast merge and the command line of the release-minimum-system build script.
  * ==============================================================================
  */
 
@@ -127,6 +127,8 @@ test('a multi-digit minimum is read whole, and dollar signs survive', () => {
 
 test('a feed without an item is published unchanged, over an empty one too', () => {
 	assert.equal(system.mergeAppcast('<channel/>', feed(item('a', '10.0'))), '<channel/>');
+	const literal = '<title>undefined</title>';
+	assert.equal(system.mergeAppcast(literal, feed(item('a', '10.0'))), literal);
 	assert.equal(system.mergeAppcast(feed(item('a', '12.0')), ''), feed(item('a', '12.0')));
 });
 

@@ -15,6 +15,7 @@ import test from 'node:test';
 import zlib from 'node:zlib';
 import loader from './lib/tool-loader.cjs';
 import Analysis from '../../../../codegen/codegen-layout-analysis-data-js.cjs';
+import { tarEntry, zipOf } from './lib/archives.cjs';
 
 const { loadTool, memoryFs } = loader;
 const TOOL = 'import-count-tables.cjs';
@@ -56,35 +57,6 @@ function linesOf(count, ...args) {
 // ======= 1/ Archives =======
 // ===========================
 
-/** A zip archive of { name, data, method, extra, comment } members. */
-function zipOf(entries, tail = '') {
-	const locals = [];
-	const centrals = [];
-	let offset = 0;
-	for (const { name, data, method = 0, extra = '', comment = '' } of entries) {
-		const body = method === 8 ? zlib.deflateRawSync(Buffer.from(data)) : Buffer.from(data);
-		const local = Buffer.alloc(30);
-		local.writeUInt16LE(name.length, 26);
-		local.writeUInt16LE(extra.length, 28);
-		const central = Buffer.alloc(46);
-		central.writeUInt32LE(0x02014b50, 0);
-		central.writeUInt16LE(method, 10);
-		central.writeUInt32LE(body.length, 20);
-		central.writeUInt16LE(name.length, 28);
-		central.writeUInt16LE(extra.length, 30);
-		central.writeUInt16LE(comment.length, 32);
-		central.writeUInt32LE(offset, 42);
-		locals.push(local, Buffer.from(name + extra), body);
-		centrals.push(central, Buffer.from(name + extra + comment));
-		offset += 30 + name.length + extra.length + body.length;
-	}
-	const end = Buffer.alloc(22);
-	end.writeUInt32LE(0x06054b50, 0);
-	end.writeUInt16LE(entries.length, 10);
-	end.writeUInt32LE(offset, 16);
-	return Buffer.concat([...locals, ...centrals, end, Buffer.from(tail)]);
-}
-
 test('a zip member is found past extra fields and comments, stored or deflated', () => {
 	const zip = zipOf(
 		[
@@ -112,20 +84,6 @@ test('a file that is no zip, an empty one and a broken one are told apart', () =
 	});
 });
 
-/** One tar entry: its header block and its padded data. */
-function tarEntry(name, data = '', { type = '0', prefix = '', magic = 'ustar\0', size } = {}) {
-	const header = Buffer.alloc(512);
-	header.write(name, 0, 100);
-	header.write(size ?? `${data.length.toString(8).padStart(11, '0')}\0`, 124, 12);
-	header.write(type, 156, 1);
-	header.write(magic, 257, 6);
-	header.write(prefix, 345, 155);
-	return Buffer.concat([
-		header,
-		Buffer.from(data),
-		Buffer.alloc((512 - (data.length % 512)) % 512)
-	]);
-}
 const tarText = (tar, name) => Import.tarMember(tar, name).toString();
 
 test('a tar member is found by its whole name, whatever stands before it', () => {
