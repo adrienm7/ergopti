@@ -196,7 +196,6 @@ function expandAhkConfigKeys(source) {
 	const token =
 		/"(?:[^"`\n]|`.)*"|'(?:[^'`\n]|`.)*'|(^|\s);[^\n]*|\b(ConfigKey|ConfigLeaf|MenuCommand)\.([A-Z][A-Z0-9_]*)\b/gm;
 	return source.replace(token, (match, _comment, owner, name) => {
-		if (!owner) return match;
 		const value = resolve(AHK_CLASSES[owner], name);
 		return value === undefined ? match : JSON.stringify(value);
 	});
