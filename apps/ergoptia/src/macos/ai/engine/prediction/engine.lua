@@ -1334,7 +1334,10 @@ local function start_inactivity_timer(delay_override, ends_word)
 	local arm = plan_arm(delay_override, ends_word)
 	if arm == nil then return false end
 	if stop_inactivity_timer(true) ~= true then
-		_plan:on_cancel()
+		-- The native stop can let another start in: the plan then holds that newer
+		-- timer's token, which must keep its authority.
+		local owner = _inactivity_timer
+		if not (owner and owner.authorized) then _plan:on_cancel() end
 		return false
 	end
 	local delay = arm.delay_ms / 1000
