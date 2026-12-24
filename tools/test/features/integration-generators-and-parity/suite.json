@@ -119,7 +119,7 @@
 		},
 		{
 			"id": "tools-codegen-behaviour",
-			"ordinal": 988,
+			"ordinal": 989,
 			"name": "every generator and repository tool writes what its unit tests state and refuses bad input",
 			"cmd": "node",
 			"args": ["tools/test/test-tools-codegen-behaviour.cjs"],
@@ -128,7 +128,7 @@
 		},
 		{
 			"id": "generator-package",
-			"ordinal": 989,
+			"ordinal": 990,
 			"name": "@ergopti/generator converts a layout source and a KLC, writes the four keyboard DLL images, their C sources and installers, and reads an image back, each refusal by its code",
 			"cmd": "node",
 			"args": ["--test", "packages/layout/generator/tests/*/*/*.test.cjs"],

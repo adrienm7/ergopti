@@ -842,7 +842,7 @@
 		},
 		{
 			"id": "js-linux-session-bench",
-			"ordinal": 983,
+			"ordinal": 984,
 			"name": "Linux session bench: the pasted expansions have a daemon of their own and their own budgets",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-session-bench.cjs"],
@@ -850,7 +850,7 @@
 		},
 		{
 			"id": "js-find-order-culprit",
-			"ordinal": 984,
+			"ordinal": 985,
 			"name": "the search for the earlier test that turns one red names exactly the tests that are needed",
 			"cmd": "node",
 			"args": ["tools/test/test-find-order-culprit.cjs"],
@@ -858,7 +858,7 @@
 		},
 		{
 			"id": "js-letters-in-every-language",
-			"ordinal": 985,
+			"ordinal": 986,
 			"name": "no shell script or shared page compares letters by the user's language (Turkish leaves i out of a-z and turns I into ı)",
 			"cmd": "node",
 			"args": ["tools/test/test-letters-in-every-language.cjs"],
@@ -867,7 +867,7 @@
 		},
 		{
 			"id": "ahk-home-row-live",
-			"ordinal": 990,
+			"ordinal": 991,
 			"name": "the home row modifiers of the real Windows driver type timed streams right, on the system layout and the emulated one",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-home-row-live.cjs"],
@@ -875,7 +875,7 @@
 		},
 		{
 			"id": "tools-behaviour",
-			"ordinal": 991,
+			"ordinal": 992,
 			"name": "the build, release, developer, site, benchmark and diagnostics scripts keep every behaviour their tests state",
 			"cmd": "node",
 			"args": ["tools/test/test-tools-behaviour.cjs"],
@@ -883,7 +883,7 @@
 		},
 		{
 			"id": "js-analyzer-formats-behaviour",
-			"ordinal": 992,
+			"ordinal": 993,
 			"name": "the layout readers, the PDF reader, the corpus list and the analysis widgets keep what they promise",
 			"cmd": "node",
 			"args": ["tools/test/test-analyzer-formats-behaviour.cjs"],
@@ -891,7 +891,7 @@
 		},
 		{
 			"id": "js-driver-mutation",
-			"ordinal": 993,
+			"ordinal": 994,
 			"name": "the driver mutation tool lists every Lua and AutoHotkey mutant and reads every module configuration",
 			"cmd": "node",
 			"args": ["tools/test/test-driver-mutation.cjs"],
@@ -899,7 +899,7 @@
 		},
 		{
 			"id": "js-node-mutation",
-			"ordinal": 994,
+			"ordinal": 995,
 			"name": "the Node mutation lane lists every mutant and gives the right verdict on a small repository",
 			"cmd": "node",
 			"args": ["tools/test/test-node-mutation.cjs"],
@@ -907,7 +907,7 @@
 		},
 		{
 			"id": "js-go-mutation",
-			"ordinal": 995,
+			"ordinal": 996,
 			"name": "a Go mutant woven behind the switch is listed, reached and judged as its own build would be",
 			"cmd": "node",
 			"args": ["tools/test/test-go-mutation.cjs"],
@@ -915,7 +915,7 @@
 		},
 		{
 			"id": "js-python-mutation",
-			"ordinal": 996,
+			"ordinal": 997,
 			"name": "the Python mutation lane lists every mutant and gives the exact verdict of each kind of test",
 			"cmd": "node",
 			"args": ["tools/test/test-python-mutation.cjs"],

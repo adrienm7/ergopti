@@ -406,7 +406,7 @@
 		},
 		{
 			"id": "js-compact-bundle-sources",
-			"ordinal": 997,
+			"ordinal": 998,
 			"name": "bundled scripts, styles and data without comments keep their code and lines",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-bundle-sources.cjs"],
@@ -414,7 +414,7 @@
 		},
 		{
 			"id": "linux-public-names",
-			"ordinal": 998,
+			"ordinal": 999,
 			"name": "a standalone Linux installation takes the application's command, unit and login entry, its start at login neither lost nor doubled",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-public-names.cjs"],
@@ -422,7 +422,7 @@
 		},
 		{
 			"id": "macos-applescripts",
-			"ordinal": 999,
+			"ordinal": 1000,
 			"name": "the bundled macOS apps run AppleScript the build compiled from their source, and none is committed",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-applescripts.cjs"],
