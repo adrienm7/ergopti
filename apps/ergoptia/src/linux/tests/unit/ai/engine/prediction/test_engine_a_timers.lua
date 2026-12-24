@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.unit.ai.engine.prediction.test_engine_a_world")
+local World = require("tests.support.prediction_engine_world")
 
 local WORD = "Bonjour à tous "
 local EDITOR = { app_id = "kate" }

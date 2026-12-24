@@ -28,7 +28,11 @@ local function operation(world, options)
 	function op.on_settled(received, callback)
 		helpers.assert_true(received == op, "the listener is attached to the exact operation")
 		op.listener = callback
-		if options.settle_immediately then callback() end
+		if options.answer_on_listen then world.callback(options.answer_on_listen) end
+		if options.settle_immediately then
+			if options.move_first then world.live.generation = 2 end
+			callback()
+		end
 	end
 	world.op = op
 	return op
@@ -361,5 +365,51 @@ helpers.describe("enable probe: cancellation", function()
 		world.op.settled_raises, world.op.done = false, true
 		helpers.assert_eq(owner.cancel(), true)
 		helpers.assert_eq(owner.pending(), false)
+	end)
+end)
+
+helpers.describe("enable probe: late and reentrant notifications", function()
+	it("commits nothing when a probe that never started answers on listen",
+		{ started = false, answer_on_listen = GOOD }, function(world, owner)
+			helpers.assert_eq(owner.enable(), false)
+			helpers.assert_eq(#world.commits, 0)
+		end)
+
+	it("reports no dispatch when the listener already finds a moved configuration",
+		{ settle_immediately = true, move_first = true }, function(world, owner)
+			helpers.assert_eq(owner.enable(), false)
+			helpers.assert_eq(owner.pending(), false)
+			helpers.assert_eq(#world.commits + #world.rejects, 0)
+		end)
+
+	it("stays owned when a receipt follows a refused cancellation", {}, function(world, owner)
+		owner.enable()
+		world.op.cancel_raises = true
+		helpers.assert_eq(owner.cancel(), false)
+		world.callback(GOOD)
+		helpers.assert_eq(owner.pending(), true)
+		helpers.assert_eq(#world.commits, 0)
+	end)
+
+	it("reads nothing for a listener of a finished probe", {}, function(world, owner)
+		owner.enable()
+		world.callback(GOOD)
+		local reads = world.snapshots
+		world.op.listener()
+		helpers.assert_eq(world.snapshots, reads)
+	end)
+
+	it("does not cancel a successor started while the listener reads the configuration", {}, function(world, owner)
+		owner.enable()
+		local first = world.op
+		world.on_snapshot = function()
+			world.on_snapshot = nil
+			owner.cancel()
+			owner.enable()
+		end
+		first.listener()
+		helpers.assert_true(world.op ~= first, "a successor was dispatched")
+		helpers.assert_eq(world.op.cancels, 0)
+		helpers.assert_eq(owner.pending(), true)
 	end)
 end)
