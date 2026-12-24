@@ -55,3 +55,12 @@ test('a worker that cannot be ended does not take the result away', async () => 
 	assert.match(status(page).text, /^layout_optimizer\.status\.done\|/);
 	assert.equal(page.$('lo-open-editor').disabled, false);
 });
+
+test('the bar follows the seconds the run was given, not the field edited since', async () => {
+	const page = open({ threads: 2 });
+	await startRun(page, { 'lo-seconds': '30' });
+	await page.clock.advance(3000);
+	change(page.$('lo-seconds'), '3');
+	page.report(100, 1);
+	assert.equal(page.$('lo-progress').value, 0.1);
+});

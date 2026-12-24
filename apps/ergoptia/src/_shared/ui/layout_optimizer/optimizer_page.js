@@ -1487,7 +1487,7 @@
 				shares.push({ firstRestart: first, restarts: count, progress: null, result: null });
 				first += count;
 			}
-			const running = { shares, runners: [], finished: 0, stopped: false };
+			const running = { shares, runners: [], finished: 0, stopped: false, seconds };
 			state.running = running;
 			showLaunch('lo-stop');
 			shares.forEach((part) => {
@@ -1611,10 +1611,9 @@
 				0
 			);
 			const seconds = (Date.now() - began) / 1000;
-			const budget = Number($('lo-seconds').value) || DEFAULT_SECONDS;
 			$('lo-progress').value = Math.max(
 				done / running.shares.length,
-				Math.min(1, seconds / budget)
+				Math.min(1, seconds / running.seconds)
 			);
 			setStatus(
 				t(`${PREFIX}status.running`, {
