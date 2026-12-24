@@ -1298,6 +1298,10 @@ _LogBootProgress("loading menu_llm/persist")
 #Include meta/core/ui/windows/test_app_picker_generation_wiring.ahk
 #Include unit/ai/menu/test_locale_bridge.ahk
 #Include unit/ai/menu/test_off_variant_snapshot_key.ahk
+#Include unit/ai/menu/test_off_variant_selection.ahk
+#Include unit/ai/menu/test_off_variant_menus.ahk
+#Include unit/ai/menu/test_ai_graph_off.ahk
+#Include unit/ai/settings/test_scope_reset_rows.ahk
 #Include meta/ai/menu/test_locale_source.ahk
 #Include unit/ai/servers/test_ollama_port_boundary.ahk
 #Include meta/ai/servers/test_ollama_port_owner.ahk
