@@ -32,6 +32,20 @@ local KEY_DELAY_KEY = ValueCheck.KEY.TAP_HOLD_KEYS_ANY_TIME_ACTIVATION_SECONDS
 local MODIFIER_KEYS = { ShiftLeft = true, ShiftRight = true, ControlLeft = true, ControlRight = true,
 	AltLeft = true, AltRight = true, MetaLeft = true, MetaRight = true }
 
+-- What Karabiner calls the HID pages it takes a number of, by page. The keyboard
+-- page's modifier keys keep their names, whose rules know them as modifiers.
+local FIELD_OF_PAGE = { [0x07] = "key_code", [0x0c] = "consumer_key_code" }
+local FIRST_MODIFIER_USAGE, LAST_MODIFIER_USAGE = 0xe0, 0xe7
+
+--- The definition of a key named by its HID usage: Karabiner takes the number.
+--- @return table|nil
+local function usage_definition(code)
+	local page, usage = Keyboards.parse_usage(code)
+	local field = page and FIELD_OF_PAGE[page]
+	if field == nil or page == 0x07 and usage >= FIRST_MODIFIER_USAGE and usage <= LAST_MODIFIER_USAGE then return nil end
+	return { id = code, label = code, added = true, typing = true, from = { [field] = usage, modifiers = { optional = { "caps_lock" } } } }
+end
+
 --- The Karabiner definition of each key by its physical code: the tap-hold
 --- catalogue's own, whose rules then apply, else one that types. The latter is
 --- itself while a modifier is held, so Command+A stays Command+A when only KeyA
@@ -50,7 +64,7 @@ local function definitions_by_code(key_defs)
 					modifiers = { optional = { MODIFIER_KEYS[code] and "any" or "caps_lock" } } } }
 		end
 	end
-	return by_code
+	return setmetatable(by_code, { __index = function(_, code) return usage_definition(code) end })
 end
 
 --- One key's binding, an empty slot spelled as the generator reads it. A delay

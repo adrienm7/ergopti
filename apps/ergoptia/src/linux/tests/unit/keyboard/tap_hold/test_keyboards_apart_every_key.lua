@@ -130,8 +130,40 @@ helpers.describe("the keys no layout types (keyboards-apart-every-key)", functio
 		end)
 	end)
 
+	helpers.it("takes a key with no name, by its HID usage, a chord of it too (keyboards-apart-usage)", function()
+		local WORD_PROCESSOR = 0x1a5
+		with_pad(own("usage_000c_0184", 'tap_action = "copy"') .. "[keyboards." .. PAD .. ".chords]\nctrl_usage_000c_0184 = \"paste\"\n",
+			function(drive)
+				local down, up = tap(WORD_PROCESSOR, 0, "b")
+				local sent, actions = drive({ down, up })
+				helpers.assert_eq(sent, "")
+				helpers.assert_eq(actions, "copy")
+				down, up = tap(WORD_PROCESSOR, 1000, "a")
+				sent, actions = drive({ down, up })
+				helpers.assert_eq(sent, typed(WORD_PROCESSOR), "the other keyboards keep it")
+				helpers.assert_eq(actions, "")
+				down, up = tap(WORD_PROCESSOR, 2100, "b")
+				_, actions = drive({ { LCTRL, DOWN, 2000, "b" }, down, up, { LCTRL, UP, 2200, "b" } })
+				helpers.assert_eq(actions, "paste")
+			end)
+	end)
+
+	helpers.it("names the key pressed by its usage when it has no code (keyboards-apart-usage)", function()
+		local Apart = require("tap_hold.engine.keyboards_apart")
+		local function read_shared(path)
+			local fh = assert(io.open(require("core.fs.engine.paths").shared(path), "rb"))
+			local text = fh:read("*a")
+			fh:close()
+			return text
+		end
+		helpers.assert_eq(Apart.usage_of(0x1a5, read_shared), "usage_000c_0184")
+		helpers.assert_nil(Apart.usage_of(KEY_A, read_shared), "KeyA has a name")
+		helpers.assert_nil(Apart.usage_of(PLAY, read_shared))
+		helpers.assert_nil(Apart.usage_of(240, read_shared), "the kernel's unknown key is no key in particular")
+	end)
+
 	helpers.it("an unknown key stays the keyboard's, and the others run", function()
-		with_pad(own("usage_000c_0192", 'tap_action = "cut"') .. own("KeyA", 'tap_action = "copy"'), function(drive)
+		with_pad(own("usage_ff00_0192", 'tap_action = "cut"') .. own("KeyA", 'tap_action = "copy"'), function(drive)
 			local down, up = tap(KEY_A, 0, "b")
 			local _, actions = drive({ down, up })
 			helpers.assert_eq(actions, "copy")
@@ -238,6 +270,23 @@ helpers.describe("a chord among the other rules (keyboards-apart-chords)", funct
 end)
 
 helpers.describe("the registry of the keys only a keyboard set apart names (keyboards-apart-registry)", function()
+	helpers.it("gives the usages of the named keys the same evdev codes", function()
+		local decode = require("core.text.engine.json").decode
+		local function keys_of(path)
+			local fh = assert(io.open(require("core.fs.engine.paths").shared(path), "rb"))
+			local keys = decode(fh:read("*a")).keys
+			fh:close()
+			return keys
+		end
+		local usages, typed_keys = keys_of("tap_hold/data/hid_usage_keys.json"), keys_of("layouts/data/keycodes/physical_keys.json")
+		local others = keys_of("tap_hold/data/keyboard_only_keys.json")
+		for usage, code in pairs({ usage_0007_0004 = "KeyA", usage_0007_0039 = "CapsLock", usage_0007_0068 = "F13",
+			usage_000c_00cd = "MediaPlayPause", usage_000c_0192 = "LaunchApp2", usage_000c_0224 = "BrowserBack" }) do
+			helpers.assert_eq(usages[usage], (typed_keys[code] or others[code]).evdev, code)
+		end
+		for usage in pairs(usages) do helpers.assert_true(require("tap_hold.engine.keyboards").parse_usage(usage) ~= nil, usage) end
+	end)
+
 	helpers.it("names no key twice, by its code or by its evdev code", function()
 		local Json, seen = require("core.text.engine.json"), {}
 		local Keyboards = require("tap_hold.engine.keyboards")

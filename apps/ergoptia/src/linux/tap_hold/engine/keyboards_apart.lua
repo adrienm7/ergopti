@@ -53,25 +53,55 @@ function M.path_to(path, field)
 	return at
 end
 
+--- The evdev code of each key named by its HID usage, which has no physical code.
+local function read_usages(read_shared)
+	return require("core.text.engine.json").decode(read_shared("tap_hold/data/hid_usage_keys.json")).keys
+end
+
 --- Every key of a keyboard by its physical code: { CapsLock = { id = "caps_lock",
 --- evdev = 58 }, KeyA = { id = "KeyA", evdev = 30, typing = true } }. The id is the
 --- tap-hold catalogue's where it has the key, whose rules then apply, else the code.
---- The registries are read only for a file that sets a keyboard apart.
+--- The registries are read only for a file that sets a keyboard apart, the one of
+--- the HID usages only for a file that names a key by its own.
 --- @param read_shared function read_shared(path) -> text.
 --- @return table
 local function keys_by_code(read_shared)
 	local ids, by_code = {}, {}
 	for key_id, evdev in pairs(Engine.KEY_CODES) do ids[evdev] = key_id end
 	local decode = require("core.text.engine.json").decode
+	local function entry_of(code, evdev)
+		return { id = ids[evdev] or code, evdev = evdev, typing = ids[evdev] == nil and EvdevCodes.MODIFIER_OF[evdev] == nil }
+	end
 	for _, path in ipairs(KEY_REGISTRIES) do
 		for code, record in pairs(decode(read_shared(path)).keys) do
 			if record.evdev and (record.kind or "key") == "key" then
-				by_code[code] = { id = ids[record.evdev] or code, evdev = record.evdev,
-					typing = ids[record.evdev] == nil and EvdevCodes.MODIFIER_OF[record.evdev] == nil }
+				by_code[code] = entry_of(code, record.evdev)
 			end
 		end
 	end
-	return by_code
+	local usages
+	return setmetatable(by_code, { __index = function(_, code)
+		if Keyboards.parse_usage(code) == nil then return nil end
+		usages = usages or read_usages(read_shared)
+		return usages[code] and entry_of(code, usages[code]) or nil
+	end })
+end
+
+--- The name of a key that has no physical code, by its evdev code.
+--- @param evdev integer
+--- @param read_shared function read_shared(path) -> text.
+--- @return string|nil name Its lowest HID usage; nil for a key named otherwise.
+function M.usage_of(evdev, read_shared)
+	local decode, name = require("core.text.engine.json").decode, nil
+	for _, path in ipairs(KEY_REGISTRIES) do
+		for _, record in pairs(decode(read_shared(path)).keys) do
+			if record.evdev == evdev then return nil end
+		end
+	end
+	for usage, code in pairs(read_usages(read_shared)) do
+		if code == evdev and (name == nil or usage < name) then name = usage end
+	end
+	return name
 end
 
 --- One key's own fields, the unknown ones reported and left out.

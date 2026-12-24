@@ -64,7 +64,8 @@ local _serial = 0
 ---   opened (the shared action picker, whose on_picked(action) gets the file's own
 ---   name of the action); label(action) -> text; holds() -> array of { kind, id,
 ---   label }; layout() -> the layout's name and what its keys type, as « My
----   keyboard » has them; push(state) for an answer that comes later.
+---   keyboard » has them; push(state) for an answer that comes later; and, on a
+---   host that can, hear(on, heard) -> listens for one key and calls heard(name).
 --- @return table session
 function M.new(opts)
 	EditorSession.require_ports(opts, "keyboards editor", "platform", REQUIRED_PORTS)
@@ -260,6 +261,19 @@ function HANDLERS.native(self, message)
 	end)
 end
 
+--- Listens for the next key, on a host that hears one the page has no name for: its
+--- name comes back in the state as `heard`. The page hears the others itself.
+function HANDLERS.listen(self, message)
+	if self.ports.hear == nil then return nil end
+	self.ports.hear(message.on == true, function(name)
+		if self.closed or not (Keyboards.is_key(name) or Keyboards.parse_chord(name)) then return end
+		local state = self:state()
+		state.heard = name
+		self.ports.push(state)
+	end)
+	return nil
+end
+
 --- Gives a key or a chord back to what it does on every keyboard.
 function HANDLERS.clear(self, message)
 	local target = target_of(self, message)
@@ -280,7 +294,10 @@ end
 EditorSession.extend(Session, HANDLERS)
 
 --- Ends the session: later messages are refused.
-function Session:close() self.closed = true end
+function Session:close()
+	self.closed = true
+	if self.ports.hear then self.ports.hear(false) end
+end
 
 --- Opens the editor, or brings forward the one already open.
 --- @param window table core/ui/ui/session_window.lua of the driver.

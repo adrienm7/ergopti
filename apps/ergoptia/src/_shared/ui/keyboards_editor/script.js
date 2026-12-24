@@ -70,10 +70,16 @@
 
 	const modifierWord = (id) => keyNameLabel(Keys.NAMES[state.platform][id], state.platform);
 
+	/** A key's name, or its number when it has none. */
+	function keyWords(code) {
+		const number = Keys.numberOf(code);
+		return number ? t(TEXT + 'numbered', { number }) : say.keyName(code);
+	}
+
 	/** « Ctrl + A », as the keyboard's own layout names the key. */
 	function nameWords(name) {
 		const { code, held } = Keys.parse(name);
-		return [...held.map(modifierWord), say.keyName(code)].join(' + ');
+		return [...held.map(modifierWord), keyWords(code)].join(' + ');
 	}
 
 	function keyboardWords(keyboard) {
@@ -318,10 +324,19 @@
 		);
 	}
 
+	/** Chooses the key heard, by its name in the file. */
+	function pick(name) {
+		listen(false);
+		const { code, held } = Keys.parse(name);
+		choose(code, held);
+	}
+
 	function listen(on) {
 		listening = on ? { lone: null } : null;
 		$('press').setAttribute('aria-pressed', String(on));
 		$('press').textContent = t(on ? LISTENING : TEXT + 'press');
+		// The host hears the keys that reach no window.
+		send({ action: 'listen', on });
 	}
 
 	/** Reads a key while the page listens for one. */
@@ -333,9 +348,7 @@
 		const heard = Keys.read(event, listening.lone);
 		listening.lone = heard.lone;
 		if (!heard.name) return;
-		listen(false);
-		const { code, held } = Keys.parse(heard.name);
-		choose(code, held);
+		pick(heard.name);
 	}
 
 	// ======= The page =======
@@ -360,6 +373,7 @@
 		if (added) Object.assign(chosen, { keyboard: added.id, name: null });
 		draw();
 		if (next.notice) announce(t(NOTICES[next.notice]));
+		if (next.heard && listening) pick(next.heard);
 	};
 
 	/** The four boxes, made once so that the focus stays on the one ticked. */
@@ -399,6 +413,17 @@
 	$('hold').addEventListener('change', () => {
 		const [kind, ...id] = $('hold').value.split(HOLD_SEPARATOR);
 		change('hold', { kind, id: id.join(HOLD_SEPARATOR) });
+	});
+	/** Chooses the key whose number is written, or says that no key has it. */
+	function takeNumber() {
+		const name = Keys.fromNumber($('number').value);
+		$('number').setAttribute('aria-invalid', String(name === null));
+		$('number-refused').hidden = name !== null;
+		if (name) choose(name, heldNow());
+	}
+	$('take-number').addEventListener('click', takeNumber);
+	$('number').addEventListener('keydown', (event) => {
+		if (event.key === 'Enter') takeNumber();
 	});
 	$('choose').addEventListener('click', () => change('assign'));
 	$('plain').addEventListener('click', () => change('native'));

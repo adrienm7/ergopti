@@ -34,6 +34,16 @@ const KeyboardsEditorKeys = (function () {
 	});
 	const MODIFIER_CODE = /^(?:Shift|Control|Alt|Meta)(?:Left|Right)$/;
 	const CODE = /^[A-Z][A-Za-z0-9]*$/;
+	const CODE_AT_END = /[A-Za-z0-9]+$/;
+	// A key that has no code is its HID usage: its page, then its number there.
+	const USAGE = /usage_([0-9a-f]{4})_([0-9a-f]{4})$/;
+	// As Karabiner-EventViewer has its parts, or in one piece as evtest prints it (c0184).
+	const NUMBERS = Object.freeze([
+		/^(?:0x)?([0-9a-f]{1,4})[\s:/]+(?:0x)?([0-9a-f]{1,4})$/i,
+		/^(?:0x)?([0-9a-f]{1,2})([0-9a-f]{4})$/i
+	]);
+	// The keyboard page and the consumer page, which holds the media keys.
+	const KEY_PAGES = Object.freeze([0x07, 0x0c]);
 
 	// The keys that type a character, which only the layout names.
 	const CHARACTER_KEY =
@@ -55,8 +65,27 @@ const KeyboardsEditorKeys = (function () {
 
 	/** A key's or a shortcut's name, taken apart. */
 	function parse(name) {
-		const parts = name.split('_');
-		return { code: parts[parts.length - 1], held: parts.slice(0, -1) };
+		const code = (USAGE.exec(name) || CODE_AT_END.exec(name))[0];
+		return { code, held: name.slice(0, -code.length).split('_').filter(Boolean) };
+	}
+
+	/** The HID number of a key that has no name, as people write it (0C:0184), null for the others. */
+	function numberOf(code) {
+		const usage = USAGE.exec(code);
+		return usage && `${usage[1].slice(-2)}:${usage[2]}`.toUpperCase();
+	}
+
+	/**
+	 * The file's name of a key from its HID number (0C:0184, c0184), null for a
+	 * number that is of no key: only two pages hold the keys of a keyboard.
+	 */
+	function fromNumber(text) {
+		const number = NUMBERS.map((form) => form.exec(text.trim())).find(Boolean);
+		const page = number && parseInt(number[1], 16);
+		const usage = number && parseInt(number[2], 16);
+		if (!KEY_PAGES.includes(page) || !(usage > 0)) return null;
+		const hex = (value) => value.toString(16).padStart(4, '0');
+		return `usage_${hex(page)}_${hex(usage)}`;
 	}
 
 	/**
@@ -95,5 +124,17 @@ const KeyboardsEditorKeys = (function () {
 			(name) => settingOf(keyboard, name)
 		);
 
-	return { MODIFIERS, NAMES, isModifier, nameOf, parse, read, settingOf, settings, typesCharacter };
+	return {
+		MODIFIERS,
+		NAMES,
+		fromNumber,
+		isModifier,
+		nameOf,
+		numberOf,
+		parse,
+		read,
+		settingOf,
+		settings,
+		typesCharacter
+	};
 })();
