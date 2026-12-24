@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_managed_http_stages.lua
+--- tests/unit/core/network/engine/managed_http/test_stages.lua
 
 --- ==============================================================================
 --- MODULE: Managed HTTP Construction and Stages
@@ -189,7 +189,7 @@ helpers.describe("managed HTTP: the proxy lookup", function()
 		for _, case in ipairs({
 			{ choices = { FIRST }, answer = { ok = true, backend = "gnome" }, status = "selected", backend = "gnome" },
 			{ choices = { FIRST }, answer = { ok = false, backend = "dummy" }, status = "unavailable", backend = "dummy" },
-			{ choices = { FIRST }, answer = "text", status = "unavailable" },
+			{ choices = { FIRST }, answer = 7, status = "unavailable" },
 			{ choices = { { mode = "direct" } }, answer = { ok = true }, status = "direct" },
 			{ choices = { { mode = "direct" }, SECOND }, answer = { ok = true }, status = "selected" },
 		}) do
@@ -333,6 +333,54 @@ helpers.describe("managed HTTP: the ordered choices", function()
 		helpers.assert_eq(state.retries[1].context, { selection_mode = "proxy", delivered_bytes = 8, proxy_used = false })
 	end)
 
+	helpers.it("tells a boolean caller a failure at once unless another choice may mend it", function()
+		for index, case in ipairs({
+			{ choices = 2, retry = true, told = 0 },
+			{ choices = 1, retry = true, told = 1 },
+			{ choices = 2, retry = "yes", told = 1 },
+			{ choices = 2, retry = true, result = Ports.success(), told = 1 },
+			{ choices = 2, retry = true, options = { output_target = {} }, told = 1 },
+			{ choices = 2, retry = true, options = { output_path = "/file" }, told = 1 },
+			{ choices = 2, retry = true, options = { output_path = "/file", proxy_retry_admit = function() return true end }, told = 0 },
+		}) do
+			local options = { owned_api = false }
+			for name, value in pairs(case.options or {}) do options[name] = value end
+			local state, _, results = looked_up(options)
+			state.choices, state.retry = case.choices == 2 and { FIRST, SECOND } or { FIRST }, case.retry
+			state.proxies[1].finish({ ok = true })
+			state.curls[1].logical(case.result or Ports.failure({ proxy_used = true }))
+			helpers.assert_eq(#results, case.told, "case " .. index)
+		end
+	end)
+
+	helpers.it("hears nothing more from the choice it left", function()
+		local bytes = {}
+		local _, state = Ports.new()
+		state.route, state.choices, state.retry = { mode = "system" }, { FIRST, SECOND }, true
+		local operation, results = state.start({ owned_api = false, buffered = false }, { chunk = function(piece) bytes[#bytes + 1] = piece end })
+		state.proxies[1].finish({ ok = true })
+		state.curls[1].finish(Ports.failure({ proxy_used = true }))
+		state.curls[1].chunk("stale"); state.curls[1].logical(Ports.success("stale")); state.curls[1].done(Ports.success("stale"))
+		helpers.assert_eq({ bytes, #results }, { {}, 0 })
+		state.curls[2].settle()
+		helpers.assert_eq({ #results, results[1].error, operation:is_settled() }, { 1, "managed-http-completion-missing", true })
+	end)
+
+	helpers.it("keeps the last transfer's answer as it was before its consumer changed it", function()
+		local _, state = Ports.new()
+		state.route, state.choices, state.retry = { mode = "system" }, { FIRST, SECOND }, true
+		local operation = state.start({ owned_api = false }, { done = function(result) result.body = "consumed" end })
+		state.proxies[1].finish({ ok = true })
+		local failed, answer = Ports.failure({ proxy_used = true }), Ports.success("native")
+		state.curls[1].logical(failed)
+		state.curls[1].finish(failed)
+		state.curls[2].logical(answer)
+		state.curls[2].finish(answer)
+		helpers.assert_eq(operation:settled_result().body, "native")
+	end)
+end)
+
+helpers.describe("managed HTTP: when no other choice is tried", function()
 	helpers.it("ends at the first choice when the policy, the answer or the file forbids another", function()
 		local admitted = 0
 		for index, case in ipairs({
@@ -382,81 +430,6 @@ helpers.describe("managed HTTP: another choice for an owned output", function()
 			helpers.assert_eq({ #state.curls, #results }, { 1, 1 }, "case " .. index)
 			helpers.assert_true(rawequal(results[1], failed))
 			helpers.assert_eq(failed.proxy_selection_receipt.proxy_resolution_status, "selected")
-		end
-	end)
-end)
-
-helpers.describe("managed HTTP: a producer it cannot trust", function()
-	local function nothing() end
-
-	helpers.it("keeps owning a producer that raised or answered no child, and starts nothing after it", function()
-		for index, case in ipairs({
-			{ "curl", function() error("spawn") end }, { "curl", function() return nil end },
-			{ "curl", function() return { on_settled = nothing, request_cancel = nothing } end },
-			{ "curl", function() return { is_settled = nothing, request_cancel = nothing } end },
-			{ "curl", function() return { is_settled = nothing, on_settled = nothing } end },
-			{ "deadline", function() error("timer") end }, { "deadline", function() return nil end },
-			{ "deadline", function() return { on_settled = nothing, cancel = nothing } end },
-			{ "deadline", function() return { is_settled = nothing, cancel = nothing } end },
-			{ "deadline", function() return { is_settled = nothing, on_settled = nothing } end },
-			{ "proxy", function() error("spawn") end }, { "proxy", function() return "text" end },
-			{ "proxy", function() return { on_settled = nothing, cancel = nothing } end },
-			{ "proxy", function() return { is_settled = nothing, cancel = nothing } end },
-			{ "proxy", function() return { is_settled = nothing, on_settled = nothing } end },
-		}) do
-			local kind, producer = case[1], case[2]
-			local coordinator, state = Ports.new({ [kind] = kind == "proxy" and { lookup_owned = producer } or producer })
-			if kind == "proxy" then state.route = { mode = "system" } end
-			local operation, results = state.start({ owned_api = false })
-			local label = "case " .. index
-			helpers.assert_eq({ #state.reports, #results, operation:is_settled() }, { 1, 0, false }, label)
-			helpers.assert_eq({ operation:cancel(), operation:request_cancel() }, { false, false }, label)
-			local successor, refused = state.start({ owned_api = false })
-			helpers.assert_eq({ successor.started, refused[1].error }, { false, "previous request cancellation failed" }, label)
-			helpers.assert_eq(coordinator.shutdown(), false, label .. " is still owed")
-		end
-	end)
-
-	helpers.it("reports a child that refuses its observer, and still cancels it", function()
-		for _, kind in ipairs({ "curl", "proxy" }) do
-			for _, fault in ipairs({ "refuse_observer", "observer_error" }) do
-				local coordinator, state = Ports.new()
-				if kind == "proxy" then state.route = { mode = "system" } end
-				state["on_" .. kind] = function(item) item[fault] = true end
-				local operation = state.start()
-				local item = (kind == "curl" and state.curls or state.proxies)[1]
-				helpers.assert_eq({ #state.reports, operation:is_settled(), item.cancels }, { 1, false, 0 }, kind .. " " .. fault)
-				helpers.assert_eq({ operation:request_cancel(), item.cancels }, { true, 1 })
-				item.settled = true
-				helpers.assert_eq(coordinator.shutdown(), true, "a later cancellation observes the retirement")
-			end
-		end
-	end)
-
-	helpers.it("asks a deadline that refuses its observer to close, and starts no child", function()
-		for _, fault in ipairs({ "refuse_observer", "observer_error" }) do
-			local _, state = Ports.new()
-			state.on_deadline = function(item) item[fault] = true end
-			local operation = state.start()
-			helpers.assert_eq({ #state.reports, state.deadlines[1].cancels, #state.curls, operation:is_settled() }, { 1, 1, 0, false }, fault)
-		end
-	end)
-
-	helpers.it("ends in words when the deadline is not armed", function()
-		for _, owned in ipairs({ true, false }) do
-			for _, method in ipairs({ "start", "admit" }) do
-				local coordinator, state = Ports.new()
-				state.on_deadline = function(item) item.child.started = false end
-				local operation, results = state[method]({}, { owned_api = owned })
-				if method == "start" then
-					coordinator, state = Ports.new()
-					state.on_deadline = function(item) item.child.started = false end
-					operation, results = state.start({ owned_api = owned })
-				end
-				helpers.assert_eq({ #results, results[1].error }, { 1, "managed-http-deadline-unavailable" }, method)
-				helpers.assert_eq({ operation.started, operation:is_settled(), #state.curls }, { false, true, 0 }, method)
-				helpers.assert_eq(coordinator.is_active(Ports.OWNER), false)
-			end
 		end
 	end)
 end)

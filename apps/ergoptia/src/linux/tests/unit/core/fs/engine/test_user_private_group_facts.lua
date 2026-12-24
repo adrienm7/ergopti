@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+-- The native half exists under LuaJIT alone; plain Lua only has to load this file.
+if not pcall(require, "ffi") then return end
 local ffi = require("ffi")
 local Group = helpers.fresh_module("core.fs.engine.user_private_group")
 -- Reading the real databases once declares the C structures the cases build.

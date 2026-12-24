@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+-- The native half exists under LuaJIT alone; plain Lua only has to load this file.
+if not pcall(require, "ffi") then return end
 local Native = require("tests.support.core.fs.native_doubles")
 local Aside = require("core.fs.engine.corrupt_aside")
 local Move = require("core.fs.engine.no_replace_move")

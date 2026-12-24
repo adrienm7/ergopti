@@ -56,6 +56,11 @@ helpers.describe("curl client: refused allocations", function()
 				helpers.assert_eq(results, { failed(case.reason) }, case.name)
 				helpers.assert_eq(client.isActive(), false)
 				for index, handle in ipairs(state.handles) do helpers.assert_true(handle.closing, case.name .. ": handle " .. index) end
+				for _, port in ipairs({ "close", "read_stop", "timer_stop" }) do
+					for _, call in ipairs(state.calls) do
+						helpers.assert_true(call[1] ~= port or call[2] ~= nil, case.name .. ": " .. port .. " names a handle that exists")
+					end
+				end
 				table.sort(state.descriptor_closes)
 				helpers.assert_eq(state.descriptor_closes, state.descriptors, case.name .. ": each descriptor is closed once")
 			end

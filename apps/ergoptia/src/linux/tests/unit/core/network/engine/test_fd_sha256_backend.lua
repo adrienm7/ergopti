@@ -8,6 +8,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+-- The native half exists under LuaJIT alone; plain Lua only has to load this file.
+if not pcall(require, "ffi") then return end
 local uv = require("luv")
 local ffi = require("ffi")
 local Clock = require("core.logger.engine.monotonic")

@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_managed_http_resume.lua
+--- tests/unit/core/network/engine/managed_http/test_resume.lua
 
 --- ==============================================================================
 --- MODULE: Managed Download Resumption Decisions
