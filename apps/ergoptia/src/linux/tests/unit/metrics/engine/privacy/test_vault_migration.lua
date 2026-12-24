@@ -42,6 +42,8 @@ local function settle(keystats)
 	for _ = 1, 40 do
 		keystats.pump_migration()
 		keystats.pump_ledger()
+		-- The ledger's flushes answer from the event loop
+		require("luv").run("once")
 	end
 end
 

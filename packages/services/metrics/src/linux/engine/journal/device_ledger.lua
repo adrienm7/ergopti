@@ -148,7 +148,7 @@ function M.start(identity, metrics_dir)
 		metrics_dir = metrics_dir or require("settings.engine.paths").config("metrics"),
 		identity = identity,
 		store = { query_rows = _store.query_rows, get_meta = _store.get_meta, exec_sql = _store.exec_sql },
-		fs = Ledger.native_ports(),
+		fs = Ledger.native_ports(), digest_stream = require("core.network.engine.openssl_digest").stream,
 		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
 		logger = Logger,
 	})

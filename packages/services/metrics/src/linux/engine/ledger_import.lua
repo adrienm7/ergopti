@@ -504,7 +504,7 @@ end
 -- ===================================
 -- ===================================
 
---- The file ports of the daemon: the ledger exporter's, plus stat and ranged reads.
+--- The file ports of the daemon: the ledger exporter's, plus stat.
 --- @return table ports
 function M.native_ports()
 	local uv = require("luv")
@@ -514,15 +514,6 @@ function M.native_ports()
 		if not called or type(stat) ~= "table" or stat.type ~= "file" then return nil end
 		local mtime = type(stat.mtime) == "table" and string.format("%d.%09d", stat.mtime.sec, stat.mtime.nsec) or ""
 		return { size = tonumber(stat.size), ino = stat.ino, mtime = mtime }
-	end
-	function ports.read_range(path, offset, length)
-		local handle = io.open(path, "rb")
-		if not handle then return nil end
-		local positioned = handle:seek("set", offset)
-		local bytes = positioned == offset and handle:read(length) or nil
-		handle:close()
-		if length == 0 then return "" end
-		return bytes
 	end
 	return ports
 end
