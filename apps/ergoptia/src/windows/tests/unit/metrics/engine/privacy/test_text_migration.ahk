@@ -686,8 +686,11 @@ _KLMig_SuspendTickDoesNoIoAndResumeContinuesOnce() {
             "duplicate resume must leave the one scheduled continuation unchanged")
 
         _KLMigTimers[1]["callback"].Call()
+        AssertTrue(IsObject(KLMigration.check), "the continuation copies the retained rows")
+        AssertEqual(2, _KLMigTimers.Length, "it arms one more, which reads the new ledger back")
+        _KLMigTimers[2]["callback"].Call()
         AssertFalse(KL_Mig_IsActive(),
-            "the scheduled continuation must finish the retained pass")
+            "the scheduled continuations must finish the retained pass")
         after := FileRead(Keystats.data_sql_path, "UTF-8")
         AssertEqual("alpha", KL_Enc_Decrypt(_KLMig_FieldOf(after, 1, "text")),
             "resume must continue from the same migration and publish its result")

@@ -1439,6 +1439,8 @@ global _AhkSubDir := ""
 ; keystats_text_migration.ahk (the data.sql rewrite that converts rows stored
 ; before the setting changed) is likewise pure definitions: its only side effect
 ; is armed by a timer from KL_Init, which the runner never calls.
+#Include ../metrics/engine/privacy/text_migration_sql.ahk
+#Include ../metrics/engine/privacy/text_migration_check.ahk
 #Include ../metrics/engine/privacy/text_migration.ahk
 #Include ../metrics/adapters/transfer_files.ahk
 #Include ../metrics/engine/transfer/transfer.ahk
@@ -1493,6 +1495,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/privacy/test_transfer.ahk
 #Include unit/metrics/engine/journal/test_sealing.ahk
 #Include unit/metrics/engine/privacy/test_text_migration.ahk
+#Include unit/metrics/engine/privacy/test_text_migration_check.ahk
 #Include unit/settings/engine/migration/test_native_write.ahk
 #Include unit/settings/engine/migration/test_open_refusal.ahk
 #Include unit/settings/engine/migration/test_keystats_migration_read_refusal.ahk
