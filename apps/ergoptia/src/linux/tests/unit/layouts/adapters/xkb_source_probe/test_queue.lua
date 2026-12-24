@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_source_probe_queue.lua
+--- tests/unit/layouts/adapters/xkb_source_probe/test_queue.lua
 
 --- ==============================================================================
 --- MODULE: XKB Event Queue Of The X11 Source Probe

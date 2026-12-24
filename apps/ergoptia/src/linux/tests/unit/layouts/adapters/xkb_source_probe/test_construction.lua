@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_source_probe_construction.lua
+--- tests/unit/layouts/adapters/xkb_source_probe/test_construction.lua
 
 --- ==============================================================================
 --- MODULE: Connection Lifetime Of The X11 Source Probe
@@ -137,7 +137,9 @@ local function interruption_cases()
 			end)
 		end
 	end)
+end
 
+local function replacement_cases()
 	helpers.it("stops when a bound function is replaced under it", function()
 		Fixture.with({ xi = true }, function(probe, x)
 			local bound = x.x11.XPending
@@ -276,7 +278,9 @@ local function closing_cases()
 			end)
 		end
 	end)
+end
 
+local function switching_cases()
 	helpers.it("opens no other display while the previous one cannot be closed", function()
 		Fixture.with({}, function(probe, x)
 			probe.read(MAP, 2)
@@ -334,5 +338,7 @@ end
 
 helpers.describe("xkb source probe: opening", opening_cases)
 helpers.describe("xkb source probe: interrupted opening", interruption_cases)
+helpers.describe("xkb source probe: opening under a changing host", replacement_cases)
 helpers.describe("xkb source probe: unresolved acquisition", unresolved_cases)
 helpers.describe("xkb source probe: closing", closing_cases)
+helpers.describe("xkb source probe: closing reentrancy", switching_cases)

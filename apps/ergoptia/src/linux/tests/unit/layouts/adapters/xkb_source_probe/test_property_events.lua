@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_source_probe_property_events.lua
+--- tests/unit/layouts/adapters/xkb_source_probe/test_property_events.lua
 
 --- ==============================================================================
 --- MODULE: XInput Property Events Of The X11 Source Probe

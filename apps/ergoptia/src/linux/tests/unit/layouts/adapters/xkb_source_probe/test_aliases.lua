@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_source_probe_aliases.lua
+--- tests/unit/layouts/adapters/xkb_source_probe/test_aliases.lua
 
 --- ==============================================================================
 --- MODULE: Keymap Text Normalization Of The X11 Source Probe
