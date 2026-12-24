@@ -53,9 +53,7 @@ const TIMINGS = { wait_max_ms: 600000 };
  */
 const STRINGS = Object.fromEntries(
 	Object.entries(
-		JSON.parse(
-			fs.readFileSync(repoPaths.abs('i18n.package', 'locales', 'en.json'), 'utf8')
-		)
+		JSON.parse(fs.readFileSync(repoPaths.abs('i18n.package', 'locales', 'en.json'), 'utf8'))
 	)
 		.filter(([key]) => key.startsWith('workflows.'))
 		.map(([key, text]) => {

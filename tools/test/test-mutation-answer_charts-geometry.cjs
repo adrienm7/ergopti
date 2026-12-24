@@ -13,7 +13,13 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { chartMaker, kind, loadAnswerCharts, one, same } = require('./support/mutation-answer-charts.cjs');
+const {
+	chartMaker,
+	kind,
+	loadAnswerCharts,
+	one,
+	same
+} = require('./support/mutation-answer-charts.cjs');
 
 const A = loadAnswerCharts();
 const chart = chartMaker((value) => `${Math.round(value * 1000) / 10}%`);

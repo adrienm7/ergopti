@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Stryker Mutation Testing Configuration (promotional video)
  * DESCRIPTION:
- * Mutates the logic of apps/video: the timing arithmetic and data lookups of
+ * Mutates the logic of the promo film: the timing arithmetic and data lookups of
  * the compositions, and the preparation and render scripts. Run from the
  * repository root:
- *   npx stryker run tools/mutation/modules/video.stryker.mjs
+ *   npx stryker run <this file>
  *
  * FEATURES & RATIONALE:
  * 1. Command runner: each test is a plain Node script that compiles the source
@@ -21,23 +21,27 @@
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
+import repoPaths from '../../lib/repo-paths.cjs';
+
+import { strykerPlugins } from './video-presentation-ignorer.mjs';
+
 const TESTS = ['lib', 'components', 'scenes-story', 'scenes-keys', 'scripts', 'prepare', 'audio'];
+
+const SOURCES = `${repoPaths.rel('video')}/src/common`;
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
 	testRunner: 'command',
 	commandRunner: {
-		command: TESTS.map((name) => `node tools/test/test-mutation-video-${name}.cjs`).join(' && ')
+		command: TESTS.map(
+			(name) => `node ${repoPaths.rel('tools.test')}/test-mutation-video-${name}.cjs`
+		).join(' && ')
 	},
 
-	mutate: [
-		'apps/video/src/common/**/*.{ts,tsx,mjs}',
-		'!apps/video/src/common/**/*.d.ts',
-		'!apps/video/src/common/styles.ts'
-	],
+	mutate: [`${SOURCES}/**/*.{ts,tsx,mjs}`, `!${SOURCES}/**/*.d.ts`, `!${SOURCES}/styles.ts`],
 
 	plugins: [fileURLToPath(new URL('./video-presentation-ignorer.mjs', import.meta.url))],
-	ignorers: ['video-presentation'],
+	ignorers: strykerPlugins.map((plugin) => plugin.name),
 
 	reporters: ['html', 'clear-text', 'progress'],
 	htmlReporter: { fileName: 'reports/mutation/video.html' },

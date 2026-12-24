@@ -274,7 +274,23 @@ function buildDom(options) {
 	document.createElement = (tag) => el(tag);
 	document.addEventListener = (type, listener) =>
 		(document.listeners[type] = document.listeners[type] || []).push(listener);
-	return { document, el, root, toggle, field, input, list, status, outside, tabs, nav, block, figure, views, main };
+	return {
+		document,
+		el,
+		root,
+		toggle,
+		field,
+		input,
+		list,
+		status,
+		outside,
+		tabs,
+		nav,
+		block,
+		figure,
+		views,
+		main
+	};
 }
 
 /**

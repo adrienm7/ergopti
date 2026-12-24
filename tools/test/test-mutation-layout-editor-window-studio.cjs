@@ -17,8 +17,15 @@ const crypto = require('node:crypto');
 const vm = require('node:vm');
 const test = require('node:test');
 
-
-const { exchange, outcome, plain, ready, rejected, resolved, states } = require('./support/mutation-layout-editor-window-page.cjs');
+const {
+	exchange,
+	outcome,
+	plain,
+	ready,
+	rejected,
+	resolved,
+	states
+} = require('./support/mutation-layout-editor-window-page.cjs');
 
 const UNREADABLE = 'layout_editor.studio.keystats.keystats_unreadable';
 const ABSENT = 'layout_editor.studio.keystats.keystats_absent';

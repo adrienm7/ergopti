@@ -13,7 +13,15 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { API, STRINGS, loadPage, plain, LOCAL, REMOTE, pageOfRows } = require('./support/mutation-model-browser-page.cjs');
+const {
+	API,
+	STRINGS,
+	loadPage,
+	plain,
+	LOCAL,
+	REMOTE,
+	pageOfRows
+} = require('./support/mutation-model-browser-page.cjs');
 
 test('ready is posted at once, or when the document finishes loading', () => {
 	assert.deepEqual(loadPage().messages, ['ready']);
@@ -317,7 +325,8 @@ test('model identifiers typed to add a model', () => {
 		for (const id of ids) assert.equal(context.validModelIdentifier(backend, id), true, id);
 	};
 	const invalid = (backend, ids) => {
-		for (const id of ids) assert.equal(context.validModelIdentifier(backend, id), false, String(id));
+		for (const id of ids)
+			assert.equal(context.validModelIdentifier(backend, id), false, String(id));
 	};
 	valid('ollama', [
 		'a',
@@ -401,7 +410,12 @@ test('names sort case-insensitively by default, both ways, ties as sent', () => 
 });
 
 test('the current model leads, and installed ones lead', () => {
-	const models = [{ name: 'a' }, { name: 'b', installed: true }, { name: 'c' }, { name: 'd', installed: true }];
+	const models = [
+		{ name: 'a' },
+		{ name: 'b', installed: true },
+		{ name: 'c' },
+		{ name: 'd', installed: true }
+	];
 	assert.deepEqual(orders(models, 'current', { active: 'c' }), [
 		['c', 'a', 'b', 'd'],
 		['a', 'b', 'd', 'c']

@@ -13,7 +13,7 @@
  * 2. A mounted file is mutated at its package source.
  *
  * USAGE:
- *   MUTATION_GROUP=<name> npx stryker run tools/mutation/modules/ui-pages.stryker.mjs
+ *   MUTATION_GROUP=<name> npx stryker run <this file>
  * ==============================================================================
  */
 
@@ -21,12 +21,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 
 import paths from '../../lib/paths.cjs';
+import repoPaths from '../../lib/repo-paths.cjs';
 
 const { sharedRel } = paths;
 
 const ui = (file) => sharedRel(`ui/${file}`);
+const TESTS = repoPaths.rel('tools.test');
 
-/** Sources of each group, and the test files (tools/test) that must kill their mutants. */
+/** Sources of each group, and the test files that must kill their mutants. */
 export const GROUPS = {
 	model_browser: [[ui('model_browser/script.js')], /^test-mutation-model-browser-/],
 	prompt_editor: [[ui('prompt_editor/script.js')], /^test-mutation-prompt-editor-/],
@@ -69,7 +71,7 @@ export const GROUPS = {
 	key_names: [[ui('key_names.js')], /^test-(mutation-key-names|key-names-inherited-ids)\./],
 	minimum_system: [[ui('minimum_system.js')], /^test-mutation-minimum-system\./],
 	repository_links: [[ui('repository_links.js')], /^test-mutation-repository-links\./],
-	i18n: [['packages/services/i18n/src/web/i18n.js'], /^test-mutation-i18n\./]
+	i18n: [[`${repoPaths.rel('i18n.package')}/src/web/i18n.js`], /^test-mutation-i18n\./]
 };
 
 const name = process.env.MUTATION_GROUP;
@@ -85,7 +87,7 @@ if (tests.length === 0) throw new Error(`no test for the group ${name}`);
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 export default {
 	testRunner: 'command',
-	commandRunner: { command: tests.map((file) => `node tools/test/${file}`).join(' && ') },
+	commandRunner: { command: tests.map((file) => `node ${TESTS}/${file}`).join(' && ') },
 	mutate,
 	reporters: ['clear-text', 'json'],
 	jsonReporter: { fileName: `reports/mutation/ui-pages/${name}.json` },

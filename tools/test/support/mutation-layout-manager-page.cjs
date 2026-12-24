@@ -133,7 +133,7 @@ function makeElement(tag, doc) {
 		getAttribute: (name) => (name in attributes ? attributes[name] : null),
 		addEventListener(type, handler) {
 			(listeners[type] = listeners[type] || []).push(handler);
-		},
+		}
 	};
 	el.classList = makeClassList(el);
 	Object.assign(el, userEvents(el, listeners, doc));

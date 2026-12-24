@@ -19,8 +19,7 @@ const vm = require('node:vm');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { withMutant } = require('./mutant-sandbox.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const UI = path.join(ROOT, repoPaths.rel('lab.ui'));
+const UI = path.join(repoPaths.REPO_ROOT, repoPaths.rel('lab.ui'));
 const RULES_FILE = path.join(UI, '..', 'diagnostics', 'data', 'redaction.json');
 
 /**

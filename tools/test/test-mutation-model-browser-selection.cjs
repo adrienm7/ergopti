@@ -13,7 +13,17 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { API, MLX, OLLAMA, event, loadPage, quietPage, expanded, open, sectionPage } = require('./support/mutation-model-browser-page.cjs');
+const {
+	API,
+	MLX,
+	OLLAMA,
+	event,
+	loadPage,
+	quietPage,
+	expanded,
+	open,
+	sectionPage
+} = require('./support/mutation-model-browser-page.cjs');
 
 /** Two add fields, with selection calls of every input recorded. */
 function draftingPage(selectable = true) {
@@ -88,7 +98,12 @@ const ROWS = [
 
 /** The Ollama group opened over rows of every kind. */
 function rowPage(extra = {}) {
-	const page = quietPage({ active: 'cur', models: ROWS, capabilities: { disable: true }, ...extra });
+	const page = quietPage({
+		active: 'cur',
+		models: ROWS,
+		capabilities: { disable: true },
+		...extra
+	});
 	page.toggle('ollama').onclick();
 	const use = () => page.byId['btn-use'].disabled;
 	const selected = () =>
@@ -138,7 +153,10 @@ test('the footer buttons use the selection and disable the AI', () => {
 
 /** Clicks one action button of a row, as the browser reports it. */
 function press(page, name, act) {
-	const button = page.row(name).querySelectorAll('button').find((b) => b.getAttribute('data-act') === act);
+	const button = page
+		.row(name)
+		.querySelectorAll('button')
+		.find((b) => b.getAttribute('data-act') === act);
 	const ev = event({ target: button });
 	page.row(name).onclick(ev);
 	return ev;
@@ -178,9 +196,16 @@ test('a row action is refused when the row no longer allows it', () => {
 });
 
 test('a backend row action posts its id while the backend can run', () => {
-	const model = { name: 'r', backend: 'ollama', actions: [{ id: 'one' }, { id: 'two', text: 'Two' }] };
+	const model = {
+		name: 'r',
+		backend: 'ollama',
+		actions: [{ id: 'one' }, { id: 'two', text: 'Two' }]
+	};
 	const { page } = rowPage({ models: [model] });
-	const button = page.row('r').querySelectorAll('button').filter((b) => b.getAttribute('data-act') === 'row')[1];
+	const button = page
+		.row('r')
+		.querySelectorAll('button')
+		.filter((b) => b.getAttribute('data-act') === 'row')[1];
 	page.row('r').onclick(event({ target: button }));
 	assert.deepEqual(page.take(), [
 		{ action: 'row_action', id: 'two', name: 'r', backend: 'ollama' }

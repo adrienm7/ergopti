@@ -48,7 +48,11 @@ const refused = [
 ];
 for (const [name, generation, nonce] of refused) {
 	const { api, seen } = page();
-	assert.equal(api.initializeLinuxDocumentBridge('dl_bridge', generation, TOKEN, nonce), false, name);
+	assert.equal(
+		api.initializeLinuxDocumentBridge('dl_bridge', generation, TOKEN, nonce),
+		false,
+		name
+	);
 	assert.deepEqual(seen, { draws: 0, posts: 0 }, name);
 }
 

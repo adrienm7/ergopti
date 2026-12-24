@@ -163,9 +163,7 @@ class Element {
 		this.attributes[name] = String(value);
 	}
 	getAttribute(name) {
-		return Object.hasOwn(this.attributes, name)
-			? this.attributes[name]
-			: null;
+		return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null;
 	}
 	addEventListener(type, fn) {
 		(this.listeners[type] = this.listeners[type] || []).push(fn);
@@ -216,9 +214,12 @@ function tableQueries(byId) {
 	const paragraph = (id, cls) => cell(id).children.find((c) => c.className === cls);
 	const rows = () => table.querySelectorAll('tr[data-key]');
 	const names = () => rows().map((tr) => tr.getAttribute('data-key').split('\u0000')[1]);
-	const row = (name) => rows().find((tr) => tr.getAttribute('data-key').split('\u0000')[1] === name);
+	const row = (name) =>
+		rows().find((tr) => tr.getAttribute('data-key').split('\u0000')[1] === name);
 	const sectionToggle = (key) =>
-		table.querySelectorAll('button[data-section]').find((b) => b.getAttribute('data-section') === key);
+		table
+			.querySelectorAll('button[data-section]')
+			.find((b) => b.getAttribute('data-section') === key);
 	const search = (text) => {
 		byId.search.value = text;
 		byId.search.dispatch('input');
@@ -227,7 +228,20 @@ function tableQueries(byId) {
 		byId['backend-filter'].value = id;
 		byId['backend-filter'].dispatch('change');
 	};
-	return { bodies, group, headRow, cell, toggle, paragraph, rows, names, row, sectionToggle, search, filterTo };
+	return {
+		bodies,
+		group,
+		headRow,
+		cell,
+		toggle,
+		paragraph,
+		rows,
+		names,
+		row,
+		sectionToggle,
+		search,
+		filterTo
+	};
 }
 
 /**
@@ -254,8 +268,7 @@ function loadPage(options = {}) {
 			if (decorate) decorate(el);
 			return el;
 		},
-		querySelectorAll: (selector) =>
-			byId.models ? byId.models.querySelectorAll(selector) : [],
+		querySelectorAll: (selector) => (byId.models ? byId.models.querySelectorAll(selector) : []),
 		addEventListener(type, fn) {
 			(listeners[type] = listeners[type] || []).push(fn);
 		}
@@ -355,4 +368,23 @@ function pageOfRows(models, extra = {}) {
 	return page;
 }
 
-module.exports = { LOCAL, REMOTE, pageOfRows, open, expanded, sectionPage, quietPage, API, API2, MLX, OLLAMA, pageWith, Element, STRINGS, PAGE_IDS, loadPage, event, plain };
+module.exports = {
+	LOCAL,
+	REMOTE,
+	pageOfRows,
+	open,
+	expanded,
+	sectionPage,
+	quietPage,
+	API,
+	API2,
+	MLX,
+	OLLAMA,
+	pageWith,
+	Element,
+	STRINGS,
+	PAGE_IDS,
+	loadPage,
+	event,
+	plain
+};

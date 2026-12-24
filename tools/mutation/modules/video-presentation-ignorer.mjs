@@ -74,7 +74,7 @@ function isStatic(node) {
  * @param {any} path A Babel node path.
  * @returns {string | undefined}
  */
-export function shouldIgnore(path) {
+function shouldIgnore(path) {
 	if (!PRESENTED.test(path.hub?.file?.opts?.filename ?? '')) return undefined;
 	const { node } = path;
 	const name =

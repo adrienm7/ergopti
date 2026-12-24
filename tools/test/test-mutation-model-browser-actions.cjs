@@ -13,8 +13,16 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { MLX, OLLAMA, event, loadPage, quietPage, expanded, open, sectionPage } = require('./support/mutation-model-browser-page.cjs');
-
+const {
+	MLX,
+	OLLAMA,
+	event,
+	loadPage,
+	quietPage,
+	expanded,
+	open,
+	sectionPage
+} = require('./support/mutation-model-browser-page.cjs');
 
 test('a header toggles by click, Enter and Space, and keeps the focus', () => {
 	const page = quietPage({ models: [{ name: 'a', backend: 'ollama' }] });
@@ -174,7 +182,11 @@ test('focus stops at the ends and on what cannot take it', () => {
 /** The tools and adders of the Ollama header. */
 function header(backend, payload, options) {
 	const page = quietPage(
-		{ backends: [{ ...OLLAMA, ...backend }], models: [{ name: 'x', backend: 'ollama' }], ...payload },
+		{
+			backends: [{ ...OLLAMA, ...backend }],
+			models: [{ name: 'x', backend: 'ollama' }],
+			...payload
+		},
 		options
 	);
 	const tools = () => page.paragraph('ollama', 'group-tools');
@@ -190,7 +202,12 @@ test('the install button captions each state', () => {
 		[{ state: 'running', percent: null }, 'Installing Ollama', true, undefined],
 		[{ state: 'installed' }, 'model', true, 'Installed <Ollama>'],
 		[{ state: 'checking' }, 'Checking Ollama', true, undefined],
-		[{ state: 'unsupported', reason_key: 'reason.arch' }, 'Install Ollama', true, 'No Ollama on this machine'],
+		[
+			{ state: 'unsupported', reason_key: 'reason.arch' },
+			'Install Ollama',
+			true,
+			'No Ollama on this machine'
+		],
 		[{ state: 'unsupported' }, 'Install Ollama', true, undefined]
 	];
 	for (const [install, text, disabled, title] of cases) {
@@ -249,7 +266,11 @@ test('installing shows running at once and asks the driver once', () => {
 });
 
 test('backend actions post their id unless disabled or stale', () => {
-	const actions = [{ id: 'port', text: 'Port' }, { id: 'token', disabled: true }, { id: 'odd', disabled: 1 }];
+	const actions = [
+		{ id: 'port', text: 'Port' },
+		{ id: 'token', disabled: true },
+		{ id: 'odd', disabled: 1 }
+	];
 	const { page, tools } = header({ actions });
 	const [port, token, odd] = tools().children;
 	assert.deepEqual(

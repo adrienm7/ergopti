@@ -22,10 +22,7 @@ process.on('unhandledRejection', (error) => {
 	process.exit(1);
 });
 
-const source = fs.readFileSync(
-	repoPaths.abs('i18n.package', 'src', 'web', 'i18n.js'),
-	'utf8'
-);
+const source = fs.readFileSync(repoPaths.abs('i18n.package', 'src', 'web', 'i18n.js'), 'utf8');
 const SCRIPT = 'file:///app/_shared/ui/i18n.js';
 const BASE = 'file:///app/_shared/ui/../core/i18n/data/locales/';
 const url = (code) => `${BASE}${code}.json`;

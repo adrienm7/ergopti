@@ -13,7 +13,15 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { API2, API, MLX, OLLAMA, loadPage, pageWith, open } = require('./support/mutation-model-browser-page.cjs');
+const {
+	API2,
+	API,
+	MLX,
+	OLLAMA,
+	loadPage,
+	pageWith,
+	open
+} = require('./support/mutation-model-browser-page.cjs');
 
 /** The markup of the one row a payload draws. */
 function rowHtml(model, payload = {}) {
@@ -101,7 +109,8 @@ test('an installed row offers use and delete', () => {
 });
 
 test('status of a downloading, unknown or remote row', () => {
-	const status = (model, payload) => /<td class="center">(<data.*?)<\/td>/.exec(rowHtml(model, payload))[1];
+	const status = (model, payload) =>
+		/<td class="center">(<data.*?)<\/td>/.exec(rowHtml(model, payload))[1];
 	assert.equal(
 		status({ name: 'm', pending: 'download', progress: 0 }),
 		'<data class="status pending" value="downloading">Downloading 0%</data>'
@@ -120,7 +129,10 @@ test('status of a downloading, unknown or remote row', () => {
 		'<data class="status remote" value="remote">Online</data>'
 	);
 	// A custom API entry is not a custom local model: no remove, no delete.
-	assert.match(rowHtml(remote, { backends: [API] }), /<td class="col-actions"><button type="button" class="act" data-act="use">Use<\/button><\/td>$/);
+	assert.match(
+		rowHtml(remote, { backends: [API] }),
+		/<td class="col-actions"><button type="button" class="act" data-act="use">Use<\/button><\/td>$/
+	);
 	assert.match(rowHtml({ name: 'm', inventory_unknown: 'yes' }), /Available/);
 });
 
@@ -135,7 +147,10 @@ test('row actions of the backend are offered only while it can run', () => {
 	);
 	assert.equal(column({ name: 'm', pending: 'download', actions }), '');
 	assert.equal(
-		column({ name: 'm', backend: 'ollama', actions }, { backends: [{ ...OLLAMA, available: false }] }),
+		column(
+			{ name: 'm', backend: 'ollama', actions },
+			{ backends: [{ ...OLLAMA, available: false }] }
+		),
 		''
 	);
 	assert.equal(column({ name: 'm', downloadable: false, actions: 'x' }), '');

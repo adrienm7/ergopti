@@ -1,21 +1,21 @@
 # Proven equivalent mutants of the ui-pages lot (part c)
 
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L129, `_focusables = []` initial value -> `["Stryker was here"]`: only read by focusedTarget() before render() replaces it, and the string's `.el` is undefined while document.activeElement is an element or null, so nothing matches.
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L183, `: []` -> `["Stryker was here"]`: a string has no `path`, so it is neither a hotstrings file nor equal to shortcut_menu_path, which layoutRows() requires to be a non-empty string.
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L283, entries `: []` -> `["Stryker was here"]`: the loop skips it, as `typeof "…".id` is not "string".
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L287, `typeof state.active === 'string'` -> `true`: active is only compared with `===` to a row id; a non-string equals no string, and '' would match only an empty id, which Registry.is_valid_id (`^[a-z][a-z0-9_]*$`) refuses.
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L319, native `: []` -> `["Stryker was here"]`: the loop skips it, as `typeof "…".dll` is not "string".
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L424, `install: 'layout_manager.result_installed'` -> `""`: the empty string is falsy and `|| 'layout_manager.result_installed'` gives the same key.
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L425, `update: 'layout_manager.result_installed'` -> `""`: same fallback as L424.
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L429, `add_source: 'layout_manager.result_source_added'` -> `""`: never read, since a successful add_source returns earlier and a failed one returns in the `!result.ok` branch.
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L454, `text !== undefined` -> `true`: assigning undefined to textContent (DOMString?) converts to null and leaves the new element empty.
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L596, `action: 'install_system'` -> `""`: the pending object's action is only compared with 'select', 'add_source' and 'uninstall', none of which either value equals.
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L609, `_focusables = []` in render() -> `["Stryker was here"]`: the string has no `.el` or `.row`, so neither find in focusedTarget() nor restoreFocus() can match it.
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L641, `candidate.action === ''` -> `true`: renderRow() pushes each row's heading (action '') before its buttons, so the first candidate of a row is already the heading.
-- apps/ergoptia/src/_shared/ui/layout_manager/script.js L671, `extra !== undefined` -> `true`: Object.assign(payload, undefined) changes nothing.
-- apps/ergoptia/src/_shared/ui/config_cleanup/script.js L13, `busy = false` -> `true`: while state is null both buttons are disabled by `busy || !state` whatever busy is, and the only assignment of state sets busy to false first.
-- apps/ergoptia/src/_shared/ui/error_dialog/script.js L83, `kind || 'info'` -> `kind || ""`: setStatus is private to the page and every call passes a non-empty kind.
-- apps/ergoptia/src/_shared/ui/error_dialog/script.js L136, `'info'` argument -> `""`: L83 turns the empty kind back into 'info'.
-- apps/ergoptia/src/_shared/ui/error_dialog/script.js L151, `'info'` argument -> `""`: same as L136.
-- apps/ergoptia/src/_shared/ui/error_dialog/script.js L164, `'info'` argument -> `""`: same as L136.
-- apps/ergoptia/src/_shared/ui/personal_info_editor/script.js L75, `data.fields || []` -> `data.fields || ["Stryker was here"]`: L71 has returned unless data.fields is an array, which is truthy, so the fallback is never read.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L129, `_focusables = []` initial value -> `["Stryker was here"]`: only read by focusedTarget() before render() replaces it, and the string's `.el` is undefined while document.activeElement is an element or null, so nothing matches.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L183, `: []` -> `["Stryker was here"]`: a string has no `path`, so it is neither a hotstrings file nor equal to shortcut_menu_path, which layoutRows() requires to be a non-empty string.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L283, entries `: []` -> `["Stryker was here"]`: the loop skips it, as `typeof "…".id` is not "string".
+- apps/ergoptia/src/_shared/ui/layout_manager/script.js L287, `typeof state.active === 'string'` -> `true`: active is only compared with `===` to a row id; a non-string equals no string, and '' would match only an empty id, which Registry.is_valid_id (`^[a-z]a-z0-9_]\*$`) refuses.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L319, native `: []` -> `["Stryker was here"]`: the loop skips it, as `typeof "…".dll` is not "string".
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L424, `install: 'layout_manager.result_installed'` -> `""`: the empty string is falsy and `|| 'layout_manager.result_installed'` gives the same key.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L425, `update: 'layout_manager.result_installed'` -> `""`: same fallback as L424.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L429, `add_source: 'layout_manager.result_source_added'` -> `""`: never read, since a successful add_source returns earlier and a failed one returns in the `!result.ok` branch.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L454, `text !== undefined` -> `true`: assigning undefined to textContent (DOMString?) converts to null and leaves the new element empty.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L596, `action: 'install_system'` -> `""`: the pending object's action is only compared with 'select', 'add_source' and 'uninstall', none of which either value equals.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L609, `_focusables = []` in render() -> `["Stryker was here"]`: the string has no `.el` or `.row`, so neither find in focusedTarget() nor restoreFocus() can match it.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L641, `candidate.action === ''` -> `true`: renderRow() pushes each row's heading (action '') before its buttons, so the first candidate of a row is already the heading.
+- apps/ergoptia/src/\_shared/ui/layout_manager/script.js L671, `extra !== undefined` -> `true`: Object.assign(payload, undefined) changes nothing.
+- apps/ergoptia/src/\_shared/ui/config_cleanup/script.js L13, `busy = false` -> `true`: while state is null both buttons are disabled by `busy || !state` whatever busy is, and the only assignment of state sets busy to false first.
+- apps/ergoptia/src/\_shared/ui/error_dialog/script.js L83, `kind || 'info'` -> `kind || ""`: setStatus is private to the page and every call passes a non-empty kind.
+- apps/ergoptia/src/\_shared/ui/error_dialog/script.js L136, `'info'` argument -> `""`: L83 turns the empty kind back into 'info'.
+- apps/ergoptia/src/\_shared/ui/error_dialog/script.js L151, `'info'` argument -> `""`: same as L136.
+- apps/ergoptia/src/\_shared/ui/error_dialog/script.js L164, `'info'` argument -> `""`: same as L136.
+- apps/ergoptia/src/\_shared/ui/personal_info_editor/script.js L75, `data.fields || []` -> `data.fields || ["Stryker was here"]`: L71 has returned unless data.fields is an array, which is truthy, so the fallback is never read.

@@ -364,7 +364,20 @@ function editorTools(document) {
 		select(node, data.length);
 		return node;
 	};
-	return { editor, popup, placeholder, byId, contents, text, element, fill, select, caret, fire, type };
+	return {
+		editor,
+		popup,
+		placeholder,
+		byId,
+		contents,
+		text,
+		element,
+		fill,
+		select,
+		caret,
+		fire,
+		type
+	};
 }
 
 /**

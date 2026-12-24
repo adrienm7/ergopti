@@ -15,7 +15,13 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const test = require('node:test');
 
-const { exchange, outcome, ready, rejected, resolved } = require('./support/mutation-layout-editor-window-page.cjs');
+const {
+	exchange,
+	outcome,
+	ready,
+	rejected,
+	resolved
+} = require('./support/mutation-layout-editor-window-page.cjs');
 
 // ===================================
 // ===================================

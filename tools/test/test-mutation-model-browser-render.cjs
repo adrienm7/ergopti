@@ -13,8 +13,16 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { API2, API, MLX, OLLAMA, PAGE_IDS, loadPage, pageWith, open } = require('./support/mutation-model-browser-page.cjs');
-
+const {
+	API2,
+	API,
+	MLX,
+	OLLAMA,
+	PAGE_IDS,
+	loadPage,
+	pageWith,
+	open
+} = require('./support/mutation-model-browser-page.cjs');
 
 /** One header cell of the column head, as the page writes it. */
 function th(cls, sort, label, sorted = 'none') {
@@ -160,11 +168,7 @@ test('the search reads name, family and provider, trimmed and case-insensitive',
 
 test('the filter keeps its backend and rows without one', () => {
 	const page = pageWith({
-		models: [
-			{ name: 'o', backend: 'ollama' },
-			{ name: 'a', backend: 'api' },
-			{ name: 'legacy' }
-		]
+		models: [{ name: 'o', backend: 'ollama' }, { name: 'a', backend: 'api' }, { name: 'legacy' }]
 	});
 	page.filterTo('api');
 	assert.equal(page.byId.count.textContent, '2/3');
@@ -225,7 +229,11 @@ test('an empty backend shows only when it has tools and nothing narrows it away'
 		{ id: 'odd', kind: 'local', actions: 'x', providers: 'y' }
 	];
 	const page = pageWith({ backends, models: [] });
-	const shown = () => page.bodies().map((b) => b.getAttribute('data-group')).filter(Boolean);
+	const shown = () =>
+		page
+			.bodies()
+			.map((b) => b.getAttribute('data-group'))
+			.filter(Boolean);
 	assert.deepEqual(shown(), ['mlx', 'ollama', 'api']);
 	page.filterTo('mlx');
 	assert.deepEqual(shown(), ['mlx']);
@@ -296,7 +304,8 @@ test('an unavailable backend is classed and says why', () => {
 	]) {
 		const other = pageWith({ backends: [backend], models: [{ name: 'a', backend: 'ollama' }] });
 		assert.equal(
-			other.paragraph('ollama', 'group-tools').children.filter((c) => c.className === 'reason').length,
+			other.paragraph('ollama', 'group-tools').children.filter((c) => c.className === 'reason')
+				.length,
 			0
 		);
 	}
@@ -318,9 +327,7 @@ test('provider sections: loose rows first, then providers in alphabetical order'
 			.group('ollama')
 			.children.slice(1)
 			.map((tr) =>
-				tr.getAttribute('data-key')
-					? tr.getAttribute('data-key').split('\u0000')[1]
-					: tr.className
+				tr.getAttribute('data-key') ? tr.getAttribute('data-key').split('\u0000')[1] : tr.className
 			);
 	assert.deepEqual(drawn(), [
 		'own',
@@ -366,7 +373,10 @@ test('a section of an unavailable backend is classed, and counts follow the sear
 	});
 	page.search('aa');
 	const toggle = page.sectionToggle('ollama\u0000p');
-	assert.equal(toggle.parentNode.parentNode.parentNode.className, 'group section unavailable expanded');
+	assert.equal(
+		toggle.parentNode.parentNode.parentNode.className,
+		'group section unavailable expanded'
+	);
 	assert.match(toggle.innerHTML, /<small class="group-count">1\/2<\/small>$/);
 });
 
