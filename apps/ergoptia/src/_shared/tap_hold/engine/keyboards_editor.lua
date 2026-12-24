@@ -29,13 +29,15 @@ local TableUtil = require("core.text.engine.table_util")
 -- apps.manifest.json key, and the bridge it posts to (host_bridge.js).
 M.APP_ID = "keyboards_editor"
 M.BRIDGE_NAME = "keyboards_editor_bridge"
+-- The page function that takes the state.
+M.RECEIVE = "receiveKeyboards"
 
 -- The fields that say what a key's hold is: writing one removes the others.
 local HOLD_FIELDS = { modifier = "hold_modifier", layer = "hold_layer" }
 -- The longest name a page may give a keyboard, in bytes.
 local NAME_MAX = 100
 
-local REQUIRED_PORTS = { "read", "write", "connected", "pick", "label", "holds", "push" }
+local REQUIRED_PORTS = { "read", "write", "connected", "pick", "label", "holds", "layout", "push" }
 
 local Session = {}
 Session.__index = Session
@@ -60,7 +62,8 @@ local _serial = 0
 ---   connected() -> array of { id, name }; pick(target, current, on_picked) ->
 ---   opened (the shared action picker, whose on_picked(action) gets the file's own
 ---   name of the action); label(action) -> text; holds() -> array of { kind, id,
----   label }; push(state) for an answer that comes later.
+---   label }; layout() -> the layout's name and what its keys type, as « My
+---   keyboard » has them; push(state) for an answer that comes later.
 --- @return table session
 function M.new(opts)
 	EditorSession.require_ports(opts, "keyboards editor", "platform", REQUIRED_PORTS)
@@ -110,8 +113,9 @@ function Session:state(notice)
 	end
 	local rows = {}
 	for _, id in ipairs(TableUtil.sorted_keys(listed)) do rows[#rows + 1] = listed_keyboard(self, id, listed[id], connected) end
+	local layout, levels = self.ports.layout()
 	return { session = self.token, platform = self.ports.platform, keyboards = rows, connected = others,
-		holds = self.ports.holds(), notice = notice }
+		holds = self.ports.holds(), layout = layout, levels = levels, notice = notice }
 end
 
 
@@ -133,6 +137,9 @@ function Session:commit(id, change)
 		document[Keyboards.SECTION] = section
 		section[id] = section[id] or {}
 		change(section[id], section)
+		-- An empty table says nothing, and a file edited line by line cannot hold one.
+		if section[id] ~= nil and next(section[id]) == nil then section[id] = nil end
+		if next(section) == nil then document[Keyboards.SECTION] = nil end
 	end)
 	return self:state(committed == true and "saved" or "write_refused")
 end

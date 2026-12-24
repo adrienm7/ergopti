@@ -94,4 +94,20 @@ function M.open(karabiner, target, commit)
 	return true
 end
 
+--- Opens the shared picker on the taps of the catalogue, for a key no slot of the
+--- facade names (a keyboard set apart, tap_hold/ui/keyboards_editor.lua).
+--- @param karabiner table Remap facade.
+--- @param target table { suffix, current = the action id now }.
+--- @param on_picked function (action_id) -> boolean Whether the pick was saved.
+--- @return boolean opened
+function M.pick_tap(karabiner, target, on_picked)
+	local items, admitted = slot_picker_items(karabiner, "tap")
+	return require("shortcuts.ui.action_picker").open({
+		presentation_id = "tap_hold_action", presentation_suffix = target.suffix, current = target.current, items = items,
+	}, function(action_id)
+		if type(action_id) ~= "string" or not admitted[action_id] then return false end
+		return on_picked(action_id)
+	end) == true
+end
+
 return M

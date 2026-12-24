@@ -23,11 +23,8 @@ local I18n = require("core.i18n.engine.i18n")
 local KeyboardMap = require("keyboard.engine.keyboard_map")
 local KeyNames = require("platform.input.keycodes.key_names")
 local SessionWindow = require("core.ui.ui.session_window")
-local SystemLayout = require("keyboard.adapters.system_layout")
 
 local OS = "macos"
--- The virtual keycodes of a Mac keyboard's own keys (HIToolbox Events.h).
-local LAST_KEYCODE = 127
 
 local window = SessionWindow.new({ app_id = KeyboardMap.APP_ID, bridge = KeyboardMap.BRIDGE_NAME,
 	name = "keyboard map", receive = KeyboardMap.RECEIVE })
@@ -37,31 +34,7 @@ local window = SessionWindow.new({ app_id = KeyboardMap.APP_ID, bridge = Keyboar
 
 -- ==================================
 -- ==================================
--- ======= 1/ The layout ============
--- ==================================
--- ==================================
-
---- The layout typing uses now: its name and what its keys type.
---- @return string name
---- @return table levels emulation_levels M.of's shape.
-local function layout()
-	local Emulation = require("layouts.engine.registry.emulation")
-	local KeyboardShortcuts = require("shortcuts.engine.keyboard_shortcuts")
-	local base = {}
-	for keycode = 0, LAST_KEYCODE do
-		local character, code = SystemLayout.key(keycode), KeyboardShortcuts.physical_code(keycode)
-		-- A named key reads by its name there (« return »), never by one character.
-		if type(character) == "string" and utf8.len(character) == 1 and code ~= nil then base[code] = character end
-	end
-	return KeyboardMap.over_system(SystemLayout.name(), base, Emulation.status().id, Emulation.levels())
-end
-
-
-
-
--- ==================================
--- ==================================
--- ======= 2/ The settings ==========
+-- ======= 1/ The settings ==========
 -- ==================================
 -- ==================================
 
@@ -125,7 +98,7 @@ function M.snapshot()
 	local live = require("shortcuts.engine.script_control").is_paused() ~= true
 	local definitions = {}
 	for _, action in ipairs(remap.AVAILABLE_ACTIONS) do definitions[action.id] = action end
-	local name, levels = layout()
+	local name, levels = require("keyboard.ui.typed_layout").now()
 	local map = KeyboardMap.new({
 		os = OS, paused = not live, layout = name, levels = levels,
 		label = function(action)
@@ -148,7 +121,7 @@ end
 
 -- ==================================
 -- ==================================
--- ======= 3/ The window ============
+-- ======= 2/ The window ============
 -- ==================================
 -- ==================================
 

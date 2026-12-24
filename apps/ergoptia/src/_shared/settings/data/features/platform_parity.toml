@@ -341,6 +341,10 @@ technical = "The Linux daemon converts stored metrics to encrypted form in the b
 kind = "os_concept"
 technical = "Compose sequences come from ~/.XCompose, which GTK 3 reads only in part without an input method; macOS and Windows type through their own layouts."
 
+[reasons."platform_reason.keyboards_apart_need_the_key_source"]
+kind = "os_api"
+technical = "A low-level keyboard hook blocks a key but does not name its device, and Raw Input names the device only of a key the hook let through; Karabiner matches a device in its rules and evdev reads each device apart."
+
 [reasons."platform_reason.macos_switches_input_sources_with_a_key"]
 kind = "os_concept"
 technical = "Windows reads its layout hotkey from HKCU\\Keyboard Layout\\Toggle and XKB from the grp: options, and both can be Ctrl+Shift alone; the macOS input source shortcut is a key chord or the Globe key."

@@ -48,6 +48,10 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "fr", "no"]
 		},
+		"keyboards_editor.name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
 		"keyboard_map.conflict.title": {
 			"reason": "loanword-or-cognate",
 			"locales": ["nl"]
