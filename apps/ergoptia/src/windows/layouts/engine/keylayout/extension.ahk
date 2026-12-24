@@ -31,8 +31,8 @@ LayoutExtension_Problem(Entry) {
 		if !Allowed || Seen.Has(Path) || !(Item.Get("size", "") is Integer) || Item["size"] < 0
 				|| !RegExMatch(Item.Get("sha256", ""), "D)^[0-9a-f]{64}$")
 			return "invalid or duplicate layout extension file"
-		if (Item.Get("file", "") != Entry["id"] . "/" . Path)
-				&& (Item.Get("file", "") != Extension["id"] . "/" . Path)
+		if (Item.Get("file", "") !== Entry["id"] . "/" . Path)
+				&& (Item.Get("file", "") !== Extension["id"] . "/" . Path)
 			return "extension file is outside its registry folder"
 		Seen[Path] := true
 		Total += Item["size"]
