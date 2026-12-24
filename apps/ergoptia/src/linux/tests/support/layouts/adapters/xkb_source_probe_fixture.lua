@@ -256,7 +256,9 @@ local function xkbcommon(x)
 		context.paths[#context.paths + 1] = "default"
 		return 1
 	end)
-	define("xkb_keymap_new_from_names", function(context, names) return compile_names(x, context, names) end)
+	define("xkb_keymap_new_from_names", function(context, names, flags)
+		return flags == 0 and compile_names(x, context, names) or nil
+	end)
 	define("xkb_keymap_new_from_string", function(context, text, format, flags)
 		M.owned(x, "context", context)
 		if format ~= 1 or flags ~= 0 or text:find("unparsable", 1, true) then return nil end
