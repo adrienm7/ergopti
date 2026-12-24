@@ -348,6 +348,13 @@ var AnswerCharts = (function () {
 				fixed(centre + Math.cos(angle) * radius) + ' ' + fixed(centre + Math.sin(angle) * radius)
 			);
 		};
+		// A whole circle takes two arcs: SVG draws nothing for one whose ends meet.
+		// The hole turns the other way, so it stays empty.
+		var circle = function (radius, sweep) {
+			var half = 'A' + [radius, radius, 0, 0, sweep, ''].join(' ');
+			var top = place(-Math.PI / 2, radius);
+			return 'M' + top + half + place(Math.PI / 2, radius) + half + top + 'Z';
+		};
 		var from = -Math.PI / 2;
 		var marks = '';
 		var parts = chart.points
@@ -355,26 +362,25 @@ var AnswerCharts = (function () {
 				var share = point.value / total;
 				var to = from + share * 2 * Math.PI;
 				var middle = (from + to) / 2;
-				// A full ring has no edge to separate it from another part.
-				var gap = share < 1 ? DONUT_GAP : 1e-4;
-				var start = from + gap;
-				var end = Math.max(start + 1e-3, to - gap);
+				var start = from + DONUT_GAP;
+				var end = Math.max(start + 1e-3, to - DONUT_GAP);
 				var arc = function (radius, sweep) {
 					var large = end - start > Math.PI ? 1 : 0;
 					return 'A' + [radius, radius, 0, large, sweep, ''].join(' ');
 				};
-				marks +=
-					'<path class="part part-' +
-					(i + 1) +
-					'" d="M' +
-					place(start, DONUT_OUTER) +
-					arc(DONUT_OUTER, 1) +
-					place(end, DONUT_OUTER) +
-					'L' +
-					place(end, DONUT_INNER) +
-					arc(DONUT_INNER, 0) +
-					place(start, DONUT_INNER) +
-					'Z"/>';
+				var outline =
+					share < 1
+						? 'M' +
+							place(start, DONUT_OUTER) +
+							arc(DONUT_OUTER, 1) +
+							place(end, DONUT_OUTER) +
+							'L' +
+							place(end, DONUT_INNER) +
+							arc(DONUT_INNER, 0) +
+							place(start, DONUT_INNER) +
+							'Z'
+						: circle(DONUT_OUTER, 1) + circle(DONUT_INNER, 0);
+				marks += '<path class="part part-' + (i + 1) + '" d="' + outline + '"/>';
 				if (share >= DONUT_LABEL_SHARE)
 					marks += text(
 						centre + Math.cos(middle) * DONUT_LABEL,
