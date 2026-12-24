@@ -31,6 +31,7 @@ _LSWC_AssertTarget(Target, EntryId, Provider, BaseUrl, Token, Source) {
 _LSWC_Targets(World) {
 	Default := "http://127.0.0.1:9001/v1", Mine := "http://127.0.0.1:7777/v1"
 	AssertEqual(false, World.Native.Target("ghost"), "an unknown server has no target")
+	AssertEqual(0, World.Count("entry"), "and no private entry is read for it")
 	AssertEqual(false, World.Native._TargetFromEntry("ghost", 0, 0))
 	Target := World.Call("Target", "alpha")
 	AssertEqual("alpha", Target["id"])

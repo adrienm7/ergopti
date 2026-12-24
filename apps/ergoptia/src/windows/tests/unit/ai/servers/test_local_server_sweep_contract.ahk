@@ -376,6 +376,8 @@ _LSWC_Construction(World) {
 		AssertEqual("TypeError", Type(Err))
 		AssertContains(Err.Message, "requires the catalogue discovery descriptors")
 	}
+	Scanning := World.Options("scan_ports", (*) => 0, "discovery", Map())
+	AssertTrue(LocalServersOwner(Scanning) is LocalServersOwner, "a scan with its descriptors is accepted")
 }
 Test("local server sweep contract: construction refuses each missing part by name", _LSWC_With.Bind(_LSWC_Construction))
 
