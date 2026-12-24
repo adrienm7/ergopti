@@ -55,7 +55,6 @@
 			"macos/tests/support/core/network",
 			"macos/tests/support/keymap",
 			"macos/tests/support/network",
-			"macos/tests/support/platform",
 			"macos/tests/support/platform/system"
 		]
 	},
@@ -78,8 +77,7 @@
 			"linux/tests/hardware/keyboard",
 			"linux/tests/support/core/network",
 			"linux/tests/support/e2e",
-			"linux/tests/support/fixtures",
-			"linux/tests/support/platform"
+			"linux/tests/support/fixtures"
 		]
 	},
 	"_shared.code_oversized": {
