@@ -22,7 +22,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { fire, openPage, plain, said } = require('../support/optimizer_page.js');
+const { startRun: startRunOn } = require('../support/answered_run.js');
+const { fire, openPage, said } = require('../support/optimizer_page.js');
 
 const NBSP = '\u00a0';
 const POINTS = `${NBSP}${said('layout_analysis.unit.points')}`;
@@ -42,60 +43,11 @@ function pageFor(threads) {
 	return pages.get(threads);
 }
 
-/**
- * Starts a run whose workers the test answers for; one still going fails first.
- * report(mark, evaluations, at?) is a worker's progress without a new layout,
- * so only the chart follows it.
- */
+/** Starts a run whose workers the test answers for, in a box the width of BOX_WIDTH. */
 async function startRun({ workers = 1 } = {}) {
 	const page = pageFor(workers + 1);
-	if (page.fail) page.fail();
 	page.document.boxWidth = BOX_WIDTH;
-	const before = page.workers.length;
-	page.$('lo-run').click();
-	await page.clock.advance(0);
-	const started = page.workers.slice(before);
-	assert.equal(started.length, workers);
-	const { request } = started[0].sent[0];
-	const { reference } = page.E.analyse(request.start, request.tables, request.analysis).score;
-	/** The engine's total that reads as a mark, QWERTY's total reading 100. */
-	const total = (mark) => reference * (2 - mark / 100);
-	const send = (data, at = 0) => started[at].onmessage({ data });
-	page.fail = () => send({ type: 'error', code: '', message: 'the next test starts' });
-	page.report = (mark, evaluations, at = 0, startMark = 100) =>
-		send(
-			{
-				type: 'progress',
-				progress: {
-					restart: at,
-					iteration: 1,
-					evaluations,
-					best: total(mark),
-					bestEngine: total(mark),
-					startScore: total(startMark)
-				},
-				layout: null,
-				change: null
-			},
-			at
-		);
-	page.done = (mark, evaluations, at = 0) =>
-		send(
-			{
-				type: 'done',
-				result: {
-					method: page.O.DEFAULT_METHOD,
-					score: total(mark),
-					searchScore: total(mark),
-					engineScore: total(mark),
-					restart: at,
-					evaluations,
-					layout: plain(request.start),
-					change: { share: 0, count: 0, units: [] }
-				}
-			},
-			at
-		);
+	assert.equal((await startRunOn(page)).length, workers);
 	return page;
 }
 
@@ -136,8 +88,8 @@ const summed = (best, at, gain, rate) =>
 const rows = ({ $ }) =>
 	$('lo-chart-rows').children.map((row) => {
 		assert.deepEqual(
-			row.children.map((cell) => cell.className),
-			['lo-num', 'lo-num la-cell-mark', 'lo-num']
+			[row, ...row.children].map((node) => `${node.localName} ${node.className}`),
+			['tr ', 'td lo-num', 'td lo-num la-cell-mark', 'td lo-num']
 		);
 		const [at, mark, gain] = row.children.map((cell) => cell.textContent);
 		assert.ok(at.endsWith(SECONDS) && gain.endsWith(POINTS));
@@ -265,7 +217,7 @@ test('the end of a run is a point, however soon after the last', async () => {
 	await page.clock.advance(1000);
 	page.report(104, 10);
 	await page.clock.advance(100);
-	page.done(104, 22);
+	page.done(104, { evaluations: 22 });
 	assert.deepEqual(rows(page), [
 		['1.0', '104.00', '+4.00'],
 		['1.1', '104.00', '+4.00']
@@ -276,16 +228,19 @@ test('the end of a run is a point, however soon after the last', async () => {
 
 test('a run that ends before any report leaves the chart waiting', async () => {
 	const page = await startRun();
-	page.done(104, 20);
+	page.done(104);
 	assert.equal(summary(page), WAITING);
 	assert.deepEqual(drawing(page), []);
+	// The run itself is a success.
+	const ended = said('layout_optimizer.status.done', { evaluations: '20', seconds: '0.0' });
+	assert.equal(page.$('lo-status').textContent, ended);
 });
 
 test('a new run empties the chart of the run before', async () => {
 	const page = await startRun();
 	await page.clock.advance(1000);
 	page.report(104, 10);
-	page.done(104, 20);
+	page.done(104);
 	assert.notDeepEqual(rows(page), []);
 	await startRun();
 	assert.deepEqual(drawing(page), []);
@@ -372,7 +327,10 @@ const guides = (page) =>
 	page
 		.$('lo-chart-svg')
 		.querySelectorAll('.lo-chart-guide')
-		.map((node) => ['x1', 'x2', 'y1', 'y2'].map((name) => Number(node.getAttribute(name))));
+		.map((node) => {
+			assert.equal(node.localName, 'line');
+			return ['x1', 'x2', 'y1', 'y2'].map((name) => Number(node.getAttribute(name)));
+		});
 /** The words beside the point and where they sit, or null when none are shown. */
 function tip({ $ }) {
 	const node = $('lo-chart-tip');

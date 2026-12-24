@@ -14,6 +14,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { startRun } = require('../support/answered_run.js');
 const { openPage } = require('../support/optimizer_page.js');
 
 const LIMIT = 240;
@@ -24,21 +25,11 @@ test('a long run keeps its first and last points and every other one between', a
 	const page = openPage({ workers: true, threads: 2, library: ['azerty', 'qwerty'] });
 	// The plot spans 600 px, from x = 64.
 	page.document.boxWidth = 684;
-	page.$('lo-run').click();
-	await page.clock.advance(0);
-	const [worker] = page.workers;
+	await startRun(page);
 	/** A second later, the same best again: one more point. */
 	const hold = async () => {
 		await page.clock.advance(1000);
-		const progress = {
-			restart: 0,
-			iteration: 1,
-			evaluations: 10,
-			best: -100,
-			bestEngine: -100,
-			startScore: -100
-		};
-		worker.onmessage({ data: { type: 'progress', progress, layout: null, change: null } });
+		page.report(100, 10);
 	};
 	/** The seconds of the points on the line, read from their x. */
 	const seconds = (last) =>
