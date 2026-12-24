@@ -31,7 +31,7 @@ last_reviewed: 2026-12-21
 
 A plain [SFB](term:same-finger-bigram) percentage treats every same-finger pair
 alike. In practice a move to the next key is easier than a jump over the home
-row. The Keyboard Layouts Doc measures the distance between key centres with
+row. The Keyboard Layouts Doc measures the distance between key centers with
 Pythagoras' theorem: on a row-staggered board, QWERTY `fg` is 1 key unit (1U),
 and `my`, from the bottom row to the top row, about 2.66U.
 
@@ -42,7 +42,7 @@ accounts for distance and finger strength. The Keyboard Layout Optimizer has a
 "finger repeats" metric.
 
 Ergopti's `sfb_distance` adds, for every SFB, the distance between the two keys
-in millimetres times a factor for the finger, heavier for the pinky and ring
+in millimeters times a factor for the finger, heavier for the pinky and ring
 finger, per 100 key [bigrams](term:bigram). Half of the same sum over
 [same-finger skipgrams](term:same-finger-skipgram) is added. It is scored
 beside the SFB share, so a long SFB costs more than a short one.

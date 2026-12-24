@@ -32,6 +32,7 @@ return require("shortcuts.engine.actions.catalogue").for_platform("hs", {
 		["space_prev_wrap"] = "desktop_prev_wrap",
 		["sticky_shift"] = "one_shot_shift",
 		["toggle_capslock"] = "caps_lock",
+		["track_play"] = "track_stop",
 		["win_app_prev"] = "win_prev",
 	},
 })

@@ -413,8 +413,8 @@ _WS_BuildSymbolRows() {
 				Lbl .= Format("  U+{:04X}", Ord(L))
 			Enabled := WrapSymbols_IsEnabled(L)
 			; Capture L in the closure so the lambda references the right char
-			GroupRows.Push(Map("label", Lbl, "checked", Enabled,
-				"action", ((Ch) => (*) => _WS_MenuToggle(Ch))(L)))
+			GroupRows.Push(MenuRowEntry_Switch(Map("label", Lbl, "checked", Enabled,
+				"action", ((Ch) => (*) => _WS_MenuToggle(Ch))(L)), L))
 			if Enabled
 				GroupOn += 1
 			else
@@ -425,7 +425,8 @@ _WS_BuildSymbolRows() {
 		; generated from its own pairs.
 		GroupName := (Group["i18n"] != "") ? t(Group["i18n"]) : t("menu.shortcuts.wrap_symbols_title")
 		GroupLabel := WrapSymbols_GroupLabel(GroupName . " (" . FmtCount(GroupOn) . ")", Group["pairs"])
-		Rows.Push(Map("label", GroupLabel, "checked", GroupAllOn, "items", GroupRows))
+		Rows.Push(MenuRowEntry_Mark(Map("label", GroupLabel, "checked", GroupAllOn, "items", GroupRows),
+			Group["i18n"] != "" ? Group["i18n"] : "menu.shortcuts.wrap_symbols_title"))
 	}
 
 	; ── Custom symbols ───────────────────────────────────────────────────────
@@ -446,7 +447,7 @@ _WS_BuildSymbolRows() {
 			MenuCommand.WRAP_SYMBOLS_DELETE_CUSTOM, _WS_ControlRemoveCustom.Bind(Idx)), Getters, Map())
 		if !(CustomControls is Array)
 			return []
-		CustomRows.Push(Map("label", Lbl, "checked", true, "items", CustomControls))
+		CustomRows.Push(MenuRowEntry_Mark(Map("label", Lbl, "checked", true, "items", CustomControls), L))
 	}
 
 	; ── Add custom ───────────────────────────────────────────────────────────

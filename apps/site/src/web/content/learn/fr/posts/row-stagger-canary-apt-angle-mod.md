@@ -2,7 +2,7 @@
 type: post
 slug: row-stagger-canary-apt-angle-mod
 locale: fr
-translates: '00b36df8993a'
+translates: '839348747dde'
 title: Le décalage des rangées selon Canary, APT et l’Angle Mod
 summary: Les rangées de la plupart des claviers sont décalées. Certaines dispositions y voient un défaut à corriger avec l’Angle Mod ; Canary s’en sert aussi, en plaçant des lettres sur les touches que le décalage rapproche. Une disposition faite pour un clavier peut donc moins bien convenir à un autre.
 description: Comment Canary et APT tiennent compte des rangées décalées, ce que change l’Angle Mod, et pourquoi une disposition change de score avec le clavier.
@@ -144,7 +144,7 @@ choisit ISO.
 
 Parmi les tests de propriétés du moteur, deux montrent ce que le décalage change
 vraiment. Ils sont décrits dans le billet [Comment nous testons un analyseur de
-dispositions](post:testing-a-layout-analyser).
+dispositions](post:testing-a-layout-analyzer).
 
 - **Le test du miroir** retourne une disposition de 30 touches de gauche à droite. Sur le
   clavier orthogonal, la disposition et son miroir donnent les mêmes mesures, mains

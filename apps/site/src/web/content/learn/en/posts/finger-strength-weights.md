@@ -93,7 +93,7 @@ one honest post-mortem, and what Ergopti Lab lets you change.
 
 A [finger load](term:finger-load) is the share of all key presses that one
 finger makes. If every finger did the same amount, the pinkies would do as much
-as the index fingers, which almost nobody finds comfortable. So analysers do one
+as the index fingers, which almost nobody finds comfortable. So analyzers do one
 of two things:
 
 - **give each finger a cost**, so a press or a same-finger move on a weak
@@ -107,7 +107,7 @@ somebody chose.
 ## Semimak: weights measured on one typist
 
 Semimak is an English layout released in July 2021 by semi (semilin), made with
-semi's own analyser, genkey. The release post calls Semimak "the pioneer of
+semi's own analyzer, genkey. The release post calls Semimak "the pioneer of
 DSFB and weighted finger dexterity".
 
 The weighting was measured, not guessed. semi used "a basic script that NotGate
@@ -196,11 +196,11 @@ weights exist in the file and play no part in the result.
 
 ## Ergopti: a target you can change
 
-Ergopti's analyser uses both kinds of weight, and makes both visible.
+Ergopti's analyzer uses both kinds of weight, and makes both visible.
 
 **A target load.** Each finger has an ideal share of the presses (thumbs
 aside). The `finger_imbalance` metric is half the sum of the gaps between each
-finger's real share and its ideal. The default targets are in the analyser's model
+finger's real share and its ideal. The default targets are in the analyzer's model
 file. Here is where Ergopti's load falls on the French Wikipedia sample:
 
 | Finger | Left                                                     | Right                                                    |
@@ -224,7 +224,7 @@ the same-finger travel is multiplied by a factor: pinky
 {{data:analysis.model.same_finger_factor.ring}}, middle
 {{data:analysis.model.same_finger_factor.middle}}, index
 {{data:analysis.model.same_finger_factor.index}}. These factors come from the
-Cyanophage optimiser. The post on
+Cyanophage optimizer. The post on
 [how Ergopti scores a layout](post:how-ergopti-scores-a-layout) shows how they
 enter the score.
 
@@ -236,7 +236,7 @@ load is editable under the weights. You set eight targets; the page analyses
 again once they add up to 100%. The engine keeps the order from index down to
 pinky, but the hand shares and the pinkies' targets are your choice. A
 fingering profile can also change which finger presses which key and where
-each finger rests. The [Optimiser](page:lab-optimise) scores with the same
+each finger rests. The [Optimizer](page:lab-optimise) scores with the same
 settings, so a layout searched with your targets is fitted to them.
 
 What the engine does not do yet is fit a cost to your own measured typing
@@ -258,5 +258,5 @@ another way to bring real typists into the model.
 
 If a finger hurts when you type, layout weights are not the answer: see a
 health professional. The article on
-[typing ergonomics and RSI](article:typing-ergonomics-and-rsi) summarises what
+[typing ergonomics and RSI](article:typing-ergonomics-and-rsi) summarizes what
 medical sources say.

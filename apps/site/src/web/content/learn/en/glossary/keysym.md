@@ -24,7 +24,7 @@ last_reviewed: 2026-12-21
 
 On Linux, the [keycode](term:keycode) says which key was pressed. The keysym
 says what it means now. The same key can give several keysyms: libxkbcommon's
-example is the key labelled A, which gives `a`, or `A` with Shift. A keysym can
+example is the key labeled A, which gives `a`, or `A` with Shift. A keysym can
 also stand for a function, such as `Left` for an arrow key, or for a
 [dead key](term:dead-key).
 

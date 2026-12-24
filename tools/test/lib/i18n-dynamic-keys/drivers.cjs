@@ -74,6 +74,7 @@ const MACOS_REMAP = ROOT + 'macos/keyboard/engine/runtime/config.lua';
 const MACOS_INSTALL_PROGRESS = ROOT + 'macos/keyboard/engine/runtime/install_progress.lua';
 const SHARED_INSTALL_NAMES = ROOT + '_shared/keyboard/engine/runtime_install_names.lua';
 const MACOS_INSTALL_PROGRESS_UI = ROOT + 'macos/keyboard/ui/runtime_install_progress.lua';
+const MACOS_SLOT_PICKER = ROOT + 'macos/tap_hold/ui/slot_picker.lua';
 const MACOS_REMAP_ACTIONS = ROOT + 'macos/keyboard/data/actions.json';
 
 const WIN_GESTURE_CONFIG = ROOT + 'windows/gestures/engine/config.ahk';
@@ -581,7 +582,7 @@ module.exports = [
 	},
 	{
 		prefix: 'sg_actions.',
-		files: [LINUX_PREDICTION, LINUX_TAP_HOLDS_MENU, WIN_BRIGHTNESS],
+		files: [LINUX_PREDICTION, LINUX_TAP_HOLDS_MENU, MACOS_SLOT_PICKER, WIN_BRIGHTNESS],
 		source:
 			'the [sg_actions.*] of actions.toml, the VISION_ACTIONS and agent actions of the Linux engine, ' +
 			'and the actions of brightness.json',

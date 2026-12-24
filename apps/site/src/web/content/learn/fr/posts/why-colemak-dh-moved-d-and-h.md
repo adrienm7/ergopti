@@ -2,7 +2,7 @@
 type: post
 slug: why-colemak-dh-moved-d-and-h
 locale: fr
-translates: 'a047229d6e6d'
+translates: '89890d4e6830'
 title: Pourquoi Colemak-DH a déplacé le D et le H
 summary: Colemak gardait le D et le H dans les colonnes centrales, que l’index atteint d’un mouvement de côté. L’auteur de Workman l’a critiqué en 2010, et Colemak-DH les a placés en 2014 là où l’index se replie vers le bas. Un modèle d’effort appuie ce choix, qui vaut aussi pour les consonnes du français.
 description: Pourquoi Colemak a laissé le D et le H au centre, et ce que Workman et Mod-DH y ont changé. Comment un modèle d’effort en juge, et la leçon pour le français.

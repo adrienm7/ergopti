@@ -7,18 +7,21 @@ headings, its contents, the words it uses and its sources.
 
 <script>
 	import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+	import '#lib/design/board.css';
 	import '#lib/design/reading.css';
 	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';
 
-	/** @type {{page: object}} */
-	let { page } = $props();
+	/** @type {{page: object, before?: import('svelte').Snippet, after?: import('svelte').Snippet}}
+	 *   `before` and `after` stand around the page's text, in its column. */
+	let { page, before, after } = $props();
 	const { t, locale, link } = pageTranslator();
 	const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
 	const PARENT = {
 		articles: { route: ROUTES.learn, label: 'learn.name' },
 		glossary: { route: ROUTES.glossary, label: 'learn.glossary' },
-		posts: { route: ROUTES.blog, label: 'learn.blog' }
+		posts: { route: ROUTES.blog, label: 'learn.blog' },
+		layouts: { route: ROUTES.layouts, label: 'learn.layouts.name' }
 	};
 	const day = (iso) => dates.format(new Date(iso));
 </script>
@@ -57,7 +60,11 @@ headings, its contents, the words it uses and its sources.
 		</nav>
 	{/if}
 
-	<div class="prose">{@html page.html}</div>
+	<div class="prose">
+		{@render before?.()}
+		{@html page.html}
+		{@render after?.()}
+	</div>
 
 	<footer>
 		{#if page.quotes.length}

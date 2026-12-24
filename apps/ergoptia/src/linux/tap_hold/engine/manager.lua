@@ -577,6 +577,7 @@ local function _apply()
 		if install(nil) == false then return false end
 	end
 	_installed_engine = _active() and _engine or nil
+	KeyboardsApart.read_every_node(_enabled and _loaded and _loaded.keyboards or nil)
 	for _,record in pairs(managed_options) do
 		if record.owner==_combinations and record.loaded==_loaded then
 			record.engine,record.generation=_installed_engine,_generation
@@ -1025,7 +1026,7 @@ end
 --- @return string|nil action
 function M.get_tap_action(key_id)
 	if not M.is_active() or type(key_id) ~= "string" then return nil end
-	return KeyboardsApart.tap_of(_engine, _loaded, key_id)
+	return KeyboardsApart.tap_of(_engine, key_id)
 end
 
 --- Whether a key of the currently active engine has a tap dance. Its native tap

@@ -2,7 +2,7 @@
 type: term
 slug: outward-roll
 locale: fr
-translates: 'a1d8f1f3eb02'
+translates: 'f621d6eb7589'
 title: Roulement vers l’extérieur
 term: Roulement vers l’extérieur
 aliases: [roulement extérieur, outward roll, outroll, out-roll]

@@ -2,7 +2,7 @@
 type: term
 slug: afnor-azerty
 locale: fr
-translates: '76f4c539b95c'
+translates: '1004f8723b5d'
 title: AZERTY AFNOR
 term: AZERTY AFNOR
 aliases: [NF Z71-300, nouvel AZERTY, AZERTY amélioré, AZERTY optimisé, AZERTY+, AFNOR AZERTY]

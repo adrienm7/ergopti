@@ -14,7 +14,7 @@ related_terms:
   - keyboard-firmware
 related:
   - post:what-ergopti-plus-adds
-  - post:ergopti-remaining-same-finger-bigrams
+  - post:ergopti-known-compromises-in-key-placement
   - post:how-we-measure-sfb
   - post:thumbs-that-type-letters
   - article:what-are-keyboard-layers
@@ -57,11 +57,11 @@ sources:
     publisher: QMK Firmware documentation
     accessed: 2026-12-21
   - title: Ergopti genesis and sources (French)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergopti self-criticism (French)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergoptia site texts (English locale)
@@ -87,7 +87,7 @@ versions of that idea and at what they cost.
 
 Every serious layout author publishes a list of the pairs they could not
 remove. Ergopti's author names `CT` and `PT` in French and `EO`/`OE` in English
-([the full story](post:ergopti-remaining-same-finger-bigrams)). Hands Down's
+([the full story](post:ergopti-known-compromises-in-key-placement)). Hands Down's
 author, Alan Reiser, writes that the `AU` and `EO` vowel pairings cause around
 a third of all same-finger bigrams in the Hands Down Neu family, and that he
 kept them on purpose: swapping them would lose comfortable inward rolls for a
@@ -156,7 +156,7 @@ The ★ key has two jobs, decided as you type:
 2. Otherwise, ★ types the previous letter again. A double letter such as the
    `ll` in « belle » then takes two different fingers.
 
-A double letter is not a same-finger bigram in most analysers: it is a
+A double letter is not a same-finger bigram in most analyzers: it is a
 [same-key repeat](term:same-key-repeat). But the same finger still presses
 twice in a row, and the ★ key spreads that work out. The author put ★ in the
 `U` column on purpose: doubled consonants are rarely followed by `U`, so using
@@ -197,9 +197,9 @@ your memory and to software.
   rules are gone. The base layout must still be usable alone, which is why
   Hands Down and Ergopti both work without them.
 
-## What an analyser can count
+## What an analyzer can count
 
-Most [layout analysers](term:layout-analyser) read a fixed map from keys to
+Most [layout analyzers](term:layout-analyzer) read a fixed map from keys to
 characters. They cannot see a key whose output depends on context, or a
 non-standard Shift pair. Reiser writes it plainly: "The analyzers can't
 handle advanced features like home row mods, combos, and adaptive keys." He
@@ -208,18 +208,18 @@ approximated from the Colemak-DH analysis tool, which cannot handle his
 non-standard Shift bindings, so he combined several runs to estimate them
 ([how to read such numbers](post:reading-a-layout-readme-critically)).
 
-Ergopti's analyser now models repeat and magic keys directly. A layout can
+Ergopti's analyzer now models repeat and magic keys directly. A layout can
 declare a repeat key (type the last character again, or the one before it)
 and magic tables of rules of the form "after this text, this key types that".
 The rules may look back at most two characters, which is all the
-[bigram and trigram](term:n-gram) tables of a corpus can tell. The analyser
+[bigram and trigram](term:n-gram) tables of a corpus can tell. The analyzer
 then chooses, for each pair, whether the context key is the better way to
 type it. The press of the magic or repeat key counts like any other key, so
 [SFB](post:how-we-measure-sfb), rolls and heatmaps include it. A shown-only
 metric gives the share of characters typed through such keys.
 
 Combos pressed at the same moment are a different case, and this post makes
-no claim that the analyser measures them. If a layout's score depends on
+no claim that the analyzer measures them. If a layout's score depends on
 combos, read its numbers with that in mind.
 
 ## What to take away

@@ -15,6 +15,10 @@
 		--muted: #4e4f57;
 		--edge: #868890;
 		--accent: #053ead;
+		--good: #055d29;
+		--good-mark: #0d7f3b;
+		--bad: #a40018;
+		--bad-mark: #cd3336;
 		--hatch: #1b1b1f;
 		--shade: #1b1b1f;
 		--action: #053ead;
@@ -49,6 +53,10 @@
 			--muted: #a8abb3;
 			--edge: #666971;
 			--accent: #90b7fe;
+			--good: #54c071;
+			--good-mark: #54c071;
+			--bad: #fc8a82;
+			--bad-mark: #fc8a82;
 			--hatch: #07080b;
 			--shade: #07080b;
 			--action: #f0f1f3;
@@ -83,6 +91,10 @@
 		--muted: #4e4f57;
 		--edge: #868890;
 		--accent: #053ead;
+		--good: #055d29;
+		--good-mark: #0d7f3b;
+		--bad: #a40018;
+		--bad-mark: #cd3336;
 		--hatch: #1b1b1f;
 		--shade: #1b1b1f;
 		--action: #053ead;
@@ -116,6 +128,10 @@
 		--muted: #a8abb3;
 		--edge: #666971;
 		--accent: #90b7fe;
+		--good: #54c071;
+		--good-mark: #54c071;
+		--bad: #fc8a82;
+		--bad-mark: #fc8a82;
 		--hatch: #07080b;
 		--shade: #07080b;
 		--action: #f0f1f3;
@@ -149,6 +165,10 @@
 		--muted: #a8abb3;
 		--edge: #666971;
 		--accent: #90b7fe;
+		--good: #54c071;
+		--good-mark: #54c071;
+		--bad: #fc8a82;
+		--bad-mark: #fc8a82;
 		--hatch: #07080b;
 		--shade: #07080b;
 		--action: #f0f1f3;

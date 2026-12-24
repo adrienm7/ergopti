@@ -642,6 +642,7 @@ helpers.describe("linux actions: media and brightness keys", function()
 		track_play = { tool = "playerctl", key = "XF86AudioPlay", code = 164 },
 		track_next = { tool = "playerctl", key = "XF86AudioNext", code = 163 },
 		track_prev = { tool = "playerctl", key = "XF86AudioPrev", code = 165 },
+		track_stop = { tool = "playerctl", key = "XF86AudioStop", code = 166 },
 	}
 
 	--- Runs a media action with its tool and the uinput emitter each

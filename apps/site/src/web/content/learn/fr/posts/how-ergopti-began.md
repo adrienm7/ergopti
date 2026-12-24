@@ -2,14 +2,17 @@
 type: post
 slug: how-ergopti-began
 locale: fr
-translates: '32759e6037a6'
-title: La genèse d’Ergopti, du bépo et d’Optimot à sa propre voie
-summary: Ergopti est née début 2022. Son auteur, qui utilisait le bépo depuis des années, a découvert Optimot et préféré créer sa propre disposition plutôt que d’en apprendre une de plus. D’abord série de variantes d’Optimot nommée Optim7, elle s’en est éloignée surtout pour gagner des roulements sur la rangée de repos.
-description: Les origines de la disposition de clavier Ergopti, racontées par son auteur, du bépo et d’Optimot aux variantes Optim7, puis à la version finale.
+translates: '4310e4e3dea9'
+title: La genèse d’Ergopti, et d’où vient son nom
+summary: Ergopti est née début 2022, quand son auteur a préféré créer sa propre disposition plutôt que d’en apprendre une de plus. D’abord nommée Optim7, elle s’est éloignée d’Optimot pour gagner des roulements. Après HyperTexte, un mot trop courant, elle a tiré son nom de l’ergonomie et de l’optimisation.
+description: Les origines de la disposition de clavier Ergopti, racontées par son auteur, du bépo et d’Optimot à Optim7, puis HyperTexte, et ce que veut dire le nom Ergopti.
 keywords:
   - histoire d’ergopti
   - ergopti optimot
   - optim7
+  - ergopti signification
+  - origine du nom ergopti
+  - disposition hypertexte
   - ergopti ou bépo
   - créateur d’ergopti
   - créer sa disposition de clavier
@@ -42,7 +45,7 @@ Cela demande beaucoup de temps. Il faut d’abord comprendre ce qui fait une bon
 disposition. On réarrange ensuite les touches pour en créer une au moins aussi bonne que
 celles qui existent déjà, si ce n’est meilleure. Enfin, il faut la tester soi-même,
 car certains défauts n’apparaissent pas sur un
-[analyseur de disposition](term:layout-analyser) théorique. Et pour la tester, il
+[analyseur de disposition](term:layout-analyzer) théorique. Et pour la tester, il
 faut réapprendre à taper depuis le début, à chaque nouvelle disposition essayée.
 
 ## Optim7, une série de variantes d’Optimot
@@ -95,8 +98,33 @@ d’Ergopti.
 La première version présentée au public a été Ergopti 1.1, en octobre 2024. Elle a
 figé les quelques lettres qui bougeaient encore d’une version de test 1.0.x à
 l’autre. Les versions suivantes figurent dans l’historique des versions de la
-disposition. Le nom Optim7 n’a pas duré non plus, comme le raconte
-[D’où vient le nom d’Ergopti](post:how-ergopti-got-its-name).
+disposition.
+
+## Deux noms avant Ergopti
+
+Le nom Optim7 n’a pas duré. À un certain stade, il est devenu évident que la
+disposition n’était plus une simple variante d’Optimot. Il lui fallait un nom bien à
+elle.
+
+Sur Discord, un utilisateur nommé **Zigmund** a longtemps cherché avec moi un
+nom aussi bien trouvé que celui d’Optimot. C’est grâce à sa suggestion que
+**HyperTexte** a d’abord été retenu.
+
+Ce choix s’est révélé mauvais par la suite, car le mot était déjà utilisé sur de
+nombreux sites. Ce n’est pas étonnant, avec toutes les pages en français qui parlent
+de « lien hypertexte ». Il devenait difficile de découvrir la disposition, notamment
+avec un moteur de recherche : le site de présentation n’apparaissait même pas sur la
+première page de résultats.
+
+Environ un mois après la sortie publique de la disposition (la version 1.1, en
+octobre 2024 d’après l’historique des versions), HyperTexte a été renommée
+**Ergopti**, son nom définitif.
+
+Ce nom reflète à la fois l’ergonomie et l’optimisation de la disposition, et la
+lettre O fait le lien entre les deux : ergo[nomie] et opti[misation]. Les deux mots
+ont d’ailleurs les mêmes racines en anglais. Le nom est aussi court, d’une longueur
+idéale de 7 lettres, et peu présent en ligne. Une fois qu’il a été trouvé, le nom de
+domaine [ergopti.fr](https://ergopti.fr) a été réservé dans la foulée.
 
 ## Pour comparer soi-même
 

@@ -2,7 +2,7 @@
 type: term
 slug: row-jump
 locale: fr
-translates: '63750cfdcedd'
+translates: '442facdfeb1d'
 title: Saut de rangée
 term: Saut de rangée
 aliases: [changement de rangée, skipgram (au sens d’Ergopti), row jump, row skip]

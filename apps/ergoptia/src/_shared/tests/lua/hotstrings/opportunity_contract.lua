@@ -140,6 +140,26 @@ local function answer_cases(helpers, entries, index)
 		helpers.assert_eq(found.typed .. found.tail, "rendez-vous. ")
 	end)
 
+	helpers.it("of two triggers equal in length and priority, the first registered is taught", function()
+		local function entry(trigger, seq)
+			return { trigger = trigger, output = "bonjour", mode = "fold", priority = 0, seq = seq }
+		end
+		for _, order in ipairs({ { 1, 2 }, { 2, 1 } }) do
+			local entries = {}
+			for at, seq in ipairs(order) do entries[at] = entry(seq == 1 and "bj" or "bo", seq) end
+			local built = Opportunity.build(entries, LIMITS.min_saved_chars, LIMITS.max_closing_marks)
+			helpers.assert_eq(Opportunity.find(built, "bonjour ", 8, true).trigger, "bj")
+		end
+	end)
+
+	helpers.it("an index without a positive saving is refused", function()
+		for _, saved in ipairs({ 0, "2" }) do
+			local ok, reason = pcall(Opportunity.build, {}, saved, LIMITS.max_closing_marks)
+			helpers.assert_eq(ok, false)
+			helpers.assert_true(reason:find("min_saved must be a positive number", 1, true) ~= nil, reason)
+		end
+	end)
+
 	helpers.it("an unknown mode is refused", function()
 		local layer = harness(entries)
 		helpers.assert_eq(pcall(layer.set_mode, "loud"), false)

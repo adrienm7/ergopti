@@ -2,7 +2,7 @@
 type: article
 slug: how-to-learn-a-new-keyboard-layout
 locale: fr
-translates: '29a7cd41c453'
+translates: 'c2ec47491071'
 title: Combien de temps pour apprendre une disposition de clavier ?
 summary: Il faut compter de quelques semaines à quelques mois. La vitesse chute d’abord nettement, puis remonte avec un peu de pratique chaque jour. Les études montrent des débuts lents ; les témoignages parlent souvent d’un à deux mois pour la retrouver. On peut aussi garder son ancienne disposition.
 description: 'Apprendre une nouvelle disposition de clavier : durée, changement net ou progressif, entraînement, outils, et comment garder son QWERTY ou son AZERTY.'

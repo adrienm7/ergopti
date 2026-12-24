@@ -29,7 +29,7 @@
  * (site-htmlcs-baseline.json); its warnings and notices only go to the report.
  * The pages and the reading checks are scanned in both languages of the site,
  * English and French (SCAN_LOCALES): the Ergoptia pages and the Studio frames
- * follow the browser's language, so each language has its own three
+ * are shown in it (frameLanguage: the Lab's address asks for French), so each language has its own three
  * baselines (BASELINE_FILES) and neither can regress unseen.
  * ==============================================================================
  */
@@ -45,6 +45,7 @@ const newPages = require('./site-new-pages.cjs');
 const reading = require('./site-reading.cjs');
 const { checkLineCount } = require('./site-reading-check.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
+const { assertFrameLanguage, frameLanguage, withSiteContext } = require('../lib/site-visit.cjs');
 const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
 // WCAG 2.2 level AAA is the target: the tags axe runs (A, AA and AAA).
 const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
@@ -342,6 +343,7 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 			await frame.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
 				timeout: BUSY_TIMEOUT_MS
 			});
+			await assertFrameLanguage(frame);
 			for (const violation of await scanFrame(frame, sources.axe))
 				findings.push({ locale, route, scheme, frame: name, ...violation });
 			// Contrast depends on the scheme: both schemes, like axe.
@@ -833,43 +835,16 @@ async function exerciseLanguageSwitch(context, origin, basePath, inflight) {
  */
 async function withContext(browser, origin, locale, options, visit) {
 	assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown scan locale ' + locale);
-	const context = await browser.newContext({
-		serviceWorkers: 'block',
-		locale: SCAN_LOCALES[locale],
-		viewport: { ...VIEWPORT },
-		...options
-	});
-	try {
+	const settings = { locale: SCAN_LOCALES[locale], viewport: { ...VIEWPORT }, ...options };
+	await withSiteContext(browser, origin, settings, async (context, inflight) => {
 		// Records each notice a timer hides (lib/cognitive-checks.cjs), in the
 		// pages and their frames.
 		await context.addInitScript(cognitive.observeDismissals, {
 			selector: cognitive.NOTICE_SELECTOR,
 			minTimedMs: cognitive.MIN_TIMED_MS
 		});
-		context.setDefaultTimeout(30000);
-		const inflight = new Set();
-		context.on('request', (request) => {
-			if (new URL(request.url()).origin === origin) inflight.add(request);
-		});
-		for (const settled of ['requestfinished', 'requestfailed'])
-			context.on(settled, (request) => inflight.delete(request));
-		await context.route('**/*', async (route) => {
-			const url = route.request().url();
-			if (new URL(url).origin === origin) return route.continue();
-			const fixture = smoke.githubFixture(url);
-			if (fixture !== null)
-				return route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					headers: { 'Access-Control-Allow-Origin': '*' },
-					body: JSON.stringify(fixture)
-				});
-			return route.abort();
-		});
 		await visit(context, inflight);
-	} finally {
-		await context.close();
-	}
+	});
 }
 
 /**
@@ -891,6 +866,7 @@ async function scanReading(browser, origin, basePath, routes, mode, locale) {
 		locale,
 		{ viewport: { ...settings.viewport }, deviceScaleFactor: settings.deviceScaleFactor },
 		async (context, inflight) => {
+			await frameLanguage(context, locale);
 			if (settings.preferences)
 				await context.addInitScript(
 					([key, value]) => window.localStorage.setItem(key, value),
@@ -954,6 +930,7 @@ async function scanReading(browser, origin, basePath, routes, mode, locale) {
 						await frame.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
 							timeout: BUSY_TIMEOUT_MS
 						});
+						await assertFrameLanguage(frame);
 						const inFrame = await frame.evaluate(reading.measureReading, {
 							...options,
 							checks: reading.frameChecks(mode),
@@ -1114,6 +1091,7 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 			const scanLocales = [...new Set(work.scans.map((scan) => scan.locale))];
 			for (const locale of scanLocales)
 				await withContext(browser, origin, locale, {}, async (context, inflight) => {
+					await frameLanguage(context, locale);
 					for (const { route, scheme } of work.scans.filter((scan) => scan.locale === locale)) {
 						const scanned = await timed(locale + ' ' + scheme + ' ' + route, () =>
 							scanRoute(context, origin, basePath, route, scheme, inflight, sources, locale)
@@ -1124,12 +1102,10 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 						raw.htmlcsScans.push(...scanned.htmlcsScans);
 						raw.htmlcsOthers.push(...scanned.htmlcsOthers);
 					}
-					if (work.exercise && locale === EXERCISE_LOCALE) await exercise(context, inflight);
 				});
 			if (work.exercise) {
-				// A scan of the other language alone still walks the same states.
-				if (!scanLocales.includes(EXERCISE_LOCALE))
-					await withContext(browser, origin, EXERCISE_LOCALE, {}, exercise);
+				// In a context of its own, whose frames keep the language their page gives them.
+				await withContext(browser, origin, EXERCISE_LOCALE, {}, exercise);
 				await timed('Studio bar', () => exerciseStudioBar(browser, origin, basePath));
 			}
 			const readingGroups = new Map();

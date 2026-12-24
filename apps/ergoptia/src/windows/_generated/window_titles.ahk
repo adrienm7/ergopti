@@ -41,6 +41,7 @@ class WindowApp {
 	static HOTSTRINGS_CONFIG_WINDOW := "hotstrings_config_window"
 	static KEEP_AWAKE_LIBRARY := "keep_awake_library"
 	static KEYBOARD_MAP := "keyboard_map"
+	static KEYBOARDS_EDITOR := "keyboards_editor"
 	static LAYOUT_EDITOR_WINDOW := "layout_editor_window"
 	static LAYOUT_MANAGER := "layout_manager"
 	static METRICS_APPS := "metrics_apps"

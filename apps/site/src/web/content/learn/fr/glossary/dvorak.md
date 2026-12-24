@@ -2,7 +2,7 @@
 type: term
 slug: dvorak
 locale: fr
-translates: 'e6379ddb1156'
+translates: '229e3197ebc9'
 title: Dvorak
 term: Dvorak
 aliases: [disposition Dvorak, clavier Dvorak, Dvorak Simplified Keyboard, DSK]
@@ -30,3 +30,7 @@ personnes, dont l’auteur de Workman, n’aiment pas la charge qu’elle donne 
 doigts faibles de la main droite. Des dispositions plus récentes, comme
 [Colemak](term:colemak) et [Workman](term:workman), ont été conçues en partie
 pour y répondre.
+
+Quant à sa vitesse, [les études sur le
+Dvorak](post:dvorak-claims-and-the-fable-of-the-keys) arrivent à des conclusions très
+différentes.

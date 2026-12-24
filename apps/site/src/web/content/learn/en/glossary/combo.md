@@ -44,7 +44,7 @@ How the tools set them up:
   rest of the keymap.
 - **[Kanata](term:kanata)** calls them chords.
 
-The cost is accidental triggers: two neighbouring letters struck together in
+The cost is accidental triggers: two neighboring letters struck together in
 fast typing can fire a combo. Picking keys that rarely appear side by side in
 your language helps. [Ergoptia](page:ergoptia-features) has key combinations
 of two modifier or edge keys (such as Escape then Tab) pressed within a short

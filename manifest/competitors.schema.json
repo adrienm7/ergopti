@@ -17,6 +17,9 @@
 				"$ref": "#/$defs/ownFeature"
 			}
 		},
+		"ours": {
+			"$ref": "#/$defs/ours"
+		},
 		"competitors": {
 			"type": "array",
 			"minItems": 1,
@@ -147,7 +150,9 @@
 						"launcher",
 						"layout-editor",
 						"typing-trainer",
-						"layout"
+						"layout",
+						"layout-analyzer",
+						"layout-optimizer"
 					],
 					"description": "What the product is; the site groups its comparison tables by it. Only a layout may leave the price out, when no page states one."
 				},
@@ -192,6 +197,37 @@
 							"checked": {
 								"$ref": "#/$defs/date"
 							}
+						}
+					}
+				},
+				"description": {
+					"$ref": "#/$defs/text",
+					"description": "What the product does, in one sentence. A product with one is described on the page of its family, which then needs its weaknesses and its best use."
+				},
+				"weaknesses": {
+					"$ref": "#/$defs/textList",
+					"description": "What the product does not do or does less well, stated so that its author would agree."
+				},
+				"best_for": {
+					"$ref": "#/$defs/text",
+					"description": "The use it is the right choice for."
+				},
+				"activity": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["when", "source", "checked"],
+					"description": "The last change to the product, when it has no dated release to compare.",
+					"properties": {
+						"when": {
+							"type": "string",
+							"pattern": "^20[0-9]{2}(-(0[1-9]|1[0-2]))?$",
+							"description": "YYYY-MM, or YYYY when the source read gives no month."
+						},
+						"source": {
+							"$ref": "#/$defs/url"
+						},
+						"checked": {
+							"$ref": "#/$defs/date"
 						}
 					}
 				}
@@ -353,6 +389,26 @@
 			"type": "string",
 			"minLength": 3,
 			"description": "The compared version as the source states it (\"Espanso 2.2.1\", \"Circut 1.0\"), or \"web, no version\" for a hosted product checked on a date."
+		},
+		"ours": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["description", "strengths", "weaknesses", "best_for"],
+			"description": "Our own product as the page of its family describes it, by the rules of the others.",
+			"properties": {
+				"description": {
+					"$ref": "#/$defs/text"
+				},
+				"strengths": {
+					"$ref": "#/$defs/textList"
+				},
+				"weaknesses": {
+					"$ref": "#/$defs/textList"
+				},
+				"best_for": {
+					"$ref": "#/$defs/text"
+				}
+			}
 		}
 	}
 }

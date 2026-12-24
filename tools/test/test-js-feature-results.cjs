@@ -99,6 +99,20 @@ function journals(subject = inventory, invocation = context) {
 
 assert.equal(validateFeatureJournals(inventory, journals(), context).checks, 4);
 assert.equal(validateFeatureJournals(inventory, journals().reverse(), context).checks, 4);
+// A push that runs some checks only is whole once those ran (run 51574593557
+// passed all 75 of them and was refused: 940 were expected).
+{
+	const selected = { menus: ['menu-query'], input: [], 'integration-wiring': null };
+	const narrowed = {
+		...inventory,
+		features: ['menus', 'integration-wiring'],
+		checks: inventory.checks.filter(({ id }) => ['menu-query', 'wiring-boot'].includes(id))
+	};
+	const scope = { ...context, selected };
+	assert.equal(validateFeatureJournals(inventory, journals(narrowed), scope).checks, 2);
+	assert.throws(() => validateFeatureJournals(inventory, journals(narrowed).slice(1), scope));
+	assert.throws(() => validateFeatureJournals(inventory, journals(narrowed), context));
+}
 // Several workers interleave their rows; each check still needs its own start
 // and its own later result, within the workers the run declared.
 {

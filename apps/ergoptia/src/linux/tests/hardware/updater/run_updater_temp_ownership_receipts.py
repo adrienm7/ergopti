@@ -223,8 +223,11 @@ def main():
                     else:
                         assert self.path == "/archive"
                         case["archive_requests"] += 1
+                        # A refusal is told at once. A busy server (503) is asked
+                        # again for half a minute (download_retry.json), as
+                        # test_download_resume_native.lua proves.
                         status, body = (
-                            (503, b"Synthetic unavailable archive")
+                            (404, b"Synthetic unavailable archive")
                             if mode == "archive-http"
                             else (200, ARCHIVE)
                         )

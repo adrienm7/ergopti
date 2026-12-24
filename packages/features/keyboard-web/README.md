@@ -74,9 +74,9 @@ modules fed events with their timestamps: no DOM, no timer, no clock.
 - **Repeat and magic key**: the mid-word repeat (`po★` gives `poo`) and the
   magic key's default character per layout family.
 
-It leaves the hotstrings to `packages/features/hotstrings` (its composer calls
-`repeatKey()` when nothing matched), the tap-hold decision (which key holds a
-layer) to `@ergopti/tap-hold`, and typing through a layout to the layout
+It leaves the hotstrings to `packages/features/hotstrings`, whose composer calls
+`repeatKey()` when nothing matched. The tap-hold decision (which key holds a
+layer) belongs to `@ergopti/tap-hold`, and typing through a layout to the layout
 packages. It carries no user-facing text: labels are locale keys.
 
 ## Public API
@@ -198,5 +198,5 @@ generated file to its generator and sources.
 - **A layer binding or action**: edit `layers.recommended.toml` or
   `layer_actions.toml`, then run `node tools/build/gen-keyboard-web-layers.cjs`.
 - **A browser key or pointer event**: extend `BROWSER_KEY_NAMES` or the pointer
-  maps in `src/web/caps_word.js`; the module refuses to load when its maps
-  miss a declared kind or a listed key.
+  maps in `src/web/caps_word.js`. The module refuses to load when its maps miss a
+  declared kind or a listed key.

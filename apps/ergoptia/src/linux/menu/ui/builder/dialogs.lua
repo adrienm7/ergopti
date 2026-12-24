@@ -152,37 +152,9 @@ local function assign_parameterized_action(ctx, gestures, binding, action, assig
 	if type(ctx.prompt_action_parameter) == "function" then
 		return finish(ctx.prompt_action_parameter(binding, action, spec, prior))
 	end
-	--- Collects the parameter inside a prompt sequence: a typed value waits for
-	--- its dialog (text_prompt.await) without blocking the daemon's loop.
-	--- @return string|nil value
-	local function collect()
-		if spec == "app" then
-			-- An application is picked among the desktop entries, never typed.
-			local chosen, why = require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"),
-				gestures.get_action_parameter_prompt(action))
-			if not chosen then Logger.info(LOG, "No application chosen for '%s': %s.", tostring(binding), tostring(why)) end
-			return chosen
-		end
-		local label = type(gestures.get_action_label) == "function"
-			and gestures.get_action_label(action) or action
-		local title = _fill(i18n_safe("dialog.gestures.param_title"), "{1}", label)
-		if require("shortcuts.ui.user_action_editor").KINDS[spec] then
-			-- A command is typed then its options chosen; a path is picked.
-			return require("shortcuts.ui.user_action_editor").ask(spec, title, gestures.get_action_parameter_prompt(action), prior)
-		end
-		-- A backend is picked from a list, as on the action picker page.
-		if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
-		-- A row of the tray, listed by its menu path (menu/ui/command.lua).
-		if spec == "menu_item" then
-			return require("menu.ui.command").ask(title, gestures.get_action_parameter_prompt(action), prior)
-		end
-		-- The prompt belongs to the parameter kind (the gestures manager owns it).
-		-- Escaped: a wrap-pair sample such as <…> would be read as Pango markup.
-		return TextPrompt.await(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
-	end
 	local waiting, outcome = false, nil
 	local ran = TextPrompt.run(function()
-		local committed = finish(collect())
+		local committed = finish(require("shortcuts.ui.user_action_editor").collect(gestures, action, spec, prior))
 		outcome = committed
 		if waiting and type(on_done) == "function" then on_done(committed) end
 		return committed

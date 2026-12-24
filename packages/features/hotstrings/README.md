@@ -292,7 +292,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: Snippets are part of a launcher, and in-word expansion differs between Mac and Windows.
   - Deliberate difference: Ergoptia focuses on typing itself: hotstrings, autocorrection, predictions, tap-holds and metrics.
   - Deliberate difference: It is open source and runs on Linux.
-- **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
+- **[AutoHotkey](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
   - The Windows automation language Ergoptia itself uses on Windows.
   - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm): End characters, options, case conformity and reset rules
   - [Hotstring function](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm): Runtime options such as EndChars and MouseReset

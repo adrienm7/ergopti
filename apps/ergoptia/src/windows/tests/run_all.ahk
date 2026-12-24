@@ -42,6 +42,7 @@ SetWorkingDir(A_ScriptDir)
 ;   --list=<file>    run only the tests named in <file>, one per line, in
 ;                    registry order whatever the file's order; add --reverse
 ;                    to replay the predecessors of a reversed run.
+;   --list-order     run the listed tests in the order of the list instead.
 ;   --dump-plan=<f>  append "group<TAB>file<TAB>name" for each selected test.
 ;   --reverse        run the selected tests backwards to expose tests that rely
 ;                    on state an earlier test left behind.
@@ -57,6 +58,7 @@ global _AHK_INTERACTIVE := false
 global _AHK_QUALIFICATION_PROFILE := ""
 global _AHK_MODULE := ""
 global _AHK_LIST_FILE := ""
+global _AHK_LIST_ORDER := false
 global _AHK_FILES_LIST := ""
 global _AHK_DUMP_PLAN := ""
 global _AHK_REVERSE := false
@@ -70,6 +72,8 @@ while (_riArgIndex <= A_Args.Length) {
 		_AHK_INTERACTIVE := true
 	else if (_riArg == "--reverse")
 		_AHK_REVERSE := true
+	else if (_riArg == "--list-order")
+		_AHK_LIST_ORDER := true
 	else if (SubStr(_riArg, 1, 10) == "--shuffle=") {
 		if _AHK_SHUFFLE
 			_RejectRunnerArguments("--shuffle may be supplied only once")
@@ -215,7 +219,7 @@ ReloadTakeOver("tests")
 #Include ../core/ui/engine/style.ahk
 #Include ../_generated/app_dirs.ahk
 #Include ../_generated/log_export_data.ahk
-#Include ../apps/engine/folders.ahk
+#Include ../core/fs/engine/app_folders.ahk
 #Include ../settings/engine/migration/legacy_folder_migration.ahk
 #Include ../core/logger/engine/logger.ahk
 ; The logs folder every logger test writes to: a private temp folder, never the
@@ -451,6 +455,7 @@ InstallHotstringHooks()
 #Include ../shortcuts/engine/auto_click.ahk
 #Include ../platform/system/vision/screen_vision.ahk
 #Include ../platform/system/vision/region_select.ahk
+#Include ../shortcuts/engine/workflows/step_value.ahk
 #Include ../shortcuts/engine/workflows/model.ahk
 #Include ../shortcuts/engine/workflows/interpreter.ahk
 #Include ../shortcuts/engine/workflows/runner.ahk
@@ -1309,6 +1314,10 @@ _LogBootProgress("loading gestures modules")
 #Include unit/shortcuts/engine/test_wrap_selection_action.ahk
 #Include unit/shortcuts/adapters/test_uia_selection_native64_owner.ahk
 #Include unit/gestures/engine/test_system_actions.ahk
+#Include unit/gestures/engine/actions/test_window_placement.ahk
+#Include unit/gestures/engine/actions/test_power_actions.ahk
+#Include unit/gestures/engine/actions/test_radio_actions.ahk
+#Include unit/gestures/engine/actions/test_speech_actions.ahk
 #Include unit/gestures/engine/test_unblock_selected_root_reparse.ahk
 #Include unit/gestures/engine/test_unblock_selected_file_reparse.ahk
 #Include unit/gestures/engine/test_system_actions_confirmed_targets.ahk

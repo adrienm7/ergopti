@@ -3,6 +3,7 @@
 import { error } from '@sveltejs/kit';
 import { board } from '#lib/server/data.server.js';
 import { pageHead } from '#lib/server/head.server.js';
+import { tableRenderer } from '#lib/server/markdown-table.server.js';
 import { packagesIn } from '#lib/server/packages.server.js';
 import { renderReadme } from '#lib/server/readme.server.js';
 import { translator } from '#lib/i18n/index.js';
@@ -39,6 +40,7 @@ export function load({ params }) {
 	if (!entry) error(404);
 	const link = (href) =>
 		/^https?:/.test(href) ? href : `${REPOSITORY}/blob/dev/${entry.dir}/${href}`;
+	const table = tableRenderer((count) => t('learn.table', { count }));
 	return {
 		head: pageHead({
 			language: params.lang,
@@ -52,7 +54,7 @@ export function load({ params }) {
 		source: `${REPOSITORY}/tree/dev/${entry.dir}`,
 		sections: entry.sections.map(({ heading, markdown }) => ({
 			heading,
-			html: renderReadme(markdown, link, params.lang)
+			html: renderReadme(markdown, link, params.lang, table)
 		})),
 		items: entry.api.items.map((item) => ({
 			...item,

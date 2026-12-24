@@ -1251,9 +1251,30 @@ _LifecycleLogExitRequest(Reason, Code) {
 		Reason, Code, Requester, A_ThisHotkey, A_TimeSinceThisHotkey, ActiveExe)
 }
 
+; Claims a reload whose successor's request may have interrupted the hotkey of a key: it
+; can only end once OnExit has returned, so the same reload is asked again. The retry comes
+; from a timer, which starts after the hotkeys, as a plain exit: it claims nothing here.
+; @param Reason {String} The OnExit reason.
+; @returns {Boolean} Whether the caller must return this claim through a retry.
+_LifecycleReloadMayInterruptKey(Reason) {
+	return ExitMayInterruptKey() && (ReloadTerminalHandoffClaim(Reason) is Map)
+}
+
 Ergopti_OnShutdown(reason, code) {
 		global _LifecycleShutdownReason, _LifecycleAiShutdownAttempt
 		global _LifecycleReloadExitRetrying, _LifecycleExitRetryReason
+		; Before the hooks go: the key this request may have interrupted is served, and those
+		; after it. Nothing has been touched yet, so the driver goes on as it was.
+		KeyInterrupted := false
+		try KeyInterrupted := _LifecycleReloadMayInterruptKey(reason)
+		catch as Err
+			try LoggerError("Lifecycle", "The key the exit may interrupt could not be looked for: {1}.", Err.Message)
+		if KeyInterrupted {
+			_LifecycleShutdownReason := reason
+			try LoggerInfo("Lifecycle", "Reload asked again once the key it may have interrupted is served.")
+			return _LifecycleRefuseShutdown("a key it may have interrupted is not served yet", false,
+				_LifecycleReloadRetry(() => true, code))
+		}
 		; First: a key the hook took from here on would never be served.
 		try {
 			if !ExitKeysLetThrough()

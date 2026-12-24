@@ -41,7 +41,7 @@ The most common skipgram metric is the
 [same-finger skipgram](term:same-finger-skipgram). Some tools also count
 lateral stretch or scissor skipgrams.
 
-A note on names: in Ergopti's analyser, the maintainer's word « skipgram »
+A note on names: in Ergopti's analyzer, the maintainer's word « skipgram »
 means something else, a pair of keys on two different fingers of one hand on
 different rows. That metric is called [row jump](term:row-jump) here to avoid
 confusion.

@@ -2,7 +2,7 @@
 type: article
 slug: what-are-home-row-mods
 locale: fr
-translates: '2f3b52686cb3'
+translates: '038ada08c5b1'
 title: Que sont les modificateurs sur la rangée de repos ?
 summary: 'Les modificateurs sur la rangée de repos (home-row mods) donnent un second rôle aux lettres sous les doigts. Un appui bref sur A tape « a », un appui long donne Ctrl, Maj, Alt ou la touche système. Les mains ne bougent plus, mais taper vite peut déclencher un modificateur par erreur : les délais comptent donc.'
 description: 'Les home-row mods expliqués : touches tap-hold, mod-tap, ordres GACS et CAGS, déclenchements par erreur, et réglages dans QMK, ZMK, kanata et Karabiner.'
@@ -87,7 +87,11 @@ repris tel quel (Maj, Ctrl, GUI, Alt), car il surcharge l’auriculaire. Ce sont
 conventions, pas des règles : le bon ordre est celui qui met les modificateurs les
 plus utilisés sous les doigts les plus sûrs.
 
-## Pourquoi les utilise-t-on ?
+## En valent-ils la peine ?
+
+L’essai en vaut la peine quand les raccourcis occupent une grande part de la journée, quand le clavier
+a peu de touches ou quand ses coins semblent trop loin. Ils conviennent moins à qui tape vite, surtout
+de la prose, ou cherche un réglage qui marche du premier coup. Ceux qui les gardent donnent trois raisons.
 
 - **Moins d’étirements.** Un raccourci ne demande plus de tendre l’auriculaire vers un
   coin, et les deux mains restent sur la rangée de repos.
@@ -222,9 +226,9 @@ D’après la documentation de QMK, il n’existe pas de configuration parfaite 
 Elle propose comme point de départ un délai d’appui de 250 ms, avec Permissive Hold et les
 règles de la main opposée.
 
-## Faut-il un clavier programmable ?
+## Peut-on s’en servir sous Windows ou sur un Mac sans clavier spécial ?
 
-Non, mais cela aide. Ces modificateurs peuvent se trouver à deux endroits.
+Oui, avec un programme comme kanata ou Karabiner-Elements, mais un clavier programmable aide. Ces modificateurs peuvent se trouver à deux endroits.
 
 ### Dans le micrologiciel du clavier
 

@@ -1,0 +1,86 @@
+<!-- packages/features/dictionary/README.md -->
+
+# @ergopti/dictionary
+
+Corrects a finished word that no typed language knows and completes the word
+being typed, offline, from the French and English word lists every driver shares.
+
+## Purpose
+
+The dictionary is the third text layer of the application, behind the
+hand-written hotstrings and before the AI predictions. It restores a missing
+accent, repairs one mistyped letter and offers the most frequent word that
+starts with the letters typed. It never changes a word that exists in a language
+the user types, and it is off by default on Windows, macOS and Linux. The design
+page (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the
+sources of the words and the measures.
+
+The drivers still load these files from the app tree, under `dictionary/` of the
+shared and per-driver folders: each is a generated mount of this package
+(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical,
+so the Lua module names, the AutoHotkey includes and the bundles are unchanged.
+Edit the files here, never a mount; `npm run gen` and the pre-commit hook rewrite
+it. The menu rows stay in the application, with the menu.
+
+## Public API
+
+The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:
+it takes a word and the languages in use, and answers a correction or a
+completion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to
+the same vectors. `src/<os>/engine/` also holds each driver's layer, which
+decides when the engine is asked: after the hotstrings, outside the applications
+where the user wants nothing corrected.
+
+## Data
+
+- `catalog/common/constants.toml`: every threshold and edit cost, read by the
+  build and by the three drivers.
+- `catalog/common/charset.txt`: the letters, their capitals and their base form.
+- `catalog/common/excluded_apps.json`: where the layer stays silent.
+- `catalog/common/dictionaries/`: the word lists with their sources, licences and
+  notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and
+  `catalog/common/keyboard_neighbours.txt`; never edit those three by hand.
+
+## Tests
+
+Run the module's test from the repository root:
+
+```sh
+npm run test:dictionaries
+```
+
+It rebuilds the lists and refuses a changed byte. `tests/common/unit/` holds the
+vectors every driver replays; each driver's own tests still live in its `tests/`
+folder and run on its own system.
+
+## How to add…
+
+- A language: add its source and licence to
+  `catalog/common/dictionaries/sources.json`, teach
+  `tools/build/build-dictionaries.cjs` to read it, then rebuild.
+- A rule: change `src/common/engine/` and `src/windows/engine/dictionary.ahk`
+  together, with its cases in `tests/common/unit/dictionary_vectors.json`.
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/codegen-competitors-readme.cjs`.
+
+- **[aText](https://www.trankynam.com/atext/)**, compared with aText 3.21 (macOS), 1.41 (Windows) on 2026-12-21 (macOS, Windows; proprietary, 21-day free trial; $4.99/year or $29.99 lifetime).
+  Shared facts: [packages/features/hotstrings](../hotstrings/competitors.json).
+  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behaviour
+  - [aText site](https://www.trankynam.com/atext/): Auto-correction and sync features
+  - [Third-party listing](https://techyorker.com/products/atext/): Price figures
+  - Deliberate difference: Our layer looks every word up in a word list and corrects a letter or an accent.
+- **[AutoHotkey](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
+  Shared facts: [packages/features/hotstrings](../hotstrings/competitors.json).
+  - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm): End characters, options, case conformity and reset rules
+  - [Hotstring function](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm): Runtime options such as EndChars and MouseReset
+  - [Changelog](https://www.autohotkey.com/docs/v2/ChangeLog.htm): Hotstring fixes useful as test cases
+  - [Buffered hotstrings (forum)](https://www.autohotkey.com/boards/viewtopic.php?p=549479): Community workaround for keys typed during expansion
+  - [TapHoldManager](https://github.com/evilC/TapHoldManager): Community tap-hold library used by the remapper entry
+  - Deliberate difference: An AutoHotkey correction is a pair written by hand; ours also corrects mistakes nobody listed.
+
+<!-- competitors:end -->

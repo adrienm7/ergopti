@@ -2,7 +2,7 @@
 type: post
 slug: sfb-versus-effort
 locale: fr
-translates: '92f26f35290f'
+translates: '4600e477121a'
 title: 'SFB ou effort : deux façons de dire « difficile à taper »'
 summary: Certains outils jugent une disposition difficile quand les doigts vont loin ou sont faibles, d’autres quand un même doigt tape deux touches de suite. Halmak et BEAKL ont gagné avec le premier type de modèle et perdent avec le second. Ce billet explique chaque modèle et la raison de leur désaccord.
 description: Comment les modèles d’effort (carpalx, BEAKL, Halmak) et les mesures de même doigt (SFB, SFS) jugent les dispositions, et pourquoi leurs classements diffèrent.

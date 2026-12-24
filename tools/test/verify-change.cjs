@@ -50,6 +50,7 @@ const { checksScanning } = require('./lib/check-scans.cjs');
 const { checkSources, checkSourceText } = require('./lib/check-sources.cjs');
 const Features = require('./lib/change-features.cjs');
 const { createNameSearch } = require('./lib/file-naming.cjs');
+const { DriverTestReaders } = require('./lib/driver-test-readers.cjs');
 const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/change-impact.cjs');
 const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
@@ -1163,49 +1164,7 @@ function readTracked(file) {
 	return textCache.get(file);
 }
 
-const nameSearches = new Map();
-/**
- * The runnable test files of a driver that name a file.
- * @param {string} driver windows, macos or linux.
- * @param {string} file Repo-relative path.
- * @returns {string[]} Test files, in order.
- */
-function runnableNaming(driver, file) {
-	const tests = runnableCache.get(driver);
-	if (!nameSearches.has(driver))
-		nameSearches.set(driver, createNameSearch(tests.map(readTracked), basenameCounts));
-	return nameSearches
-		.get(driver)(file)
-		.map((index) => tests[index]);
-}
-
-// The test files a driver's runner does not select: the helpers other tests load.
-const helperCache = new Map();
-/**
- * The runnable tests of a driver that read a file: those that name it, and
- * those that load a test helper reading it, however many helpers lie between.
- * @param {string} driver windows, macos or linux.
- * @param {string} file Repo-relative path.
- * @returns {string[]} Test files.
- */
-function testsReading(driver, file) {
-	if (!helperCache.has(driver)) {
-		const files = Features.driverTestHelpers(trackedFiles(), driver);
-		helperCache.set(driver, {
-			files,
-			naming: createNameSearch(files.map(readTracked), basenameCounts)
-		});
-	}
-	const helpers = helperCache.get(driver);
-	const reached = new Set([file]);
-	const found = new Set();
-	// A set grows while it is walked: each helper reached is asked for in turn.
-	for (const source of reached) {
-		for (const test of runnableNaming(driver, source)) found.add(test);
-		for (const index of helpers.naming(source)) reached.add(helpers.files[index]);
-	}
-	return [...found];
-}
+const readers = new DriverTestReaders({ trackedFiles, readTracked, basenameCounts });
 
 /**
  * The drivers that execute a changed file: shared AutoHotkey only Windows,
@@ -1230,18 +1189,12 @@ function driversOfFile(file) {
  */
 function driverTestScope(files, changedText) {
 	const { domains } = loadFeatureContext();
-	const tracked = trackedFiles();
 	const tests = new Map(DRIVERS.map((driver) => [driver, new Set()]));
 	const unscoped = new Map(DRIVERS.map((driver) => [driver, []]));
-	if (runnableCache === null)
-		runnableCache = new Map(
-			DRIVERS.map((driver) => [
-				driver,
-				tracked.filter((file) => Features.isRunnableTest(file, driver))
-			])
-		);
 	for (const file of files) {
 		if (file.endsWith('.md')) continue;
+		for (const [driver, naming] of readers.testsOfTooling(file))
+			for (const test of naming) tests.get(driver).add(test);
 		const ownDriver = DRIVERS.find((driver) => Features.isRunnableTest(file, driver));
 		if (ownDriver) {
 			if (fs.existsSync(path.join(REPO_ROOT, file))) tests.get(ownDriver).add(file);
@@ -1262,6 +1215,7 @@ function driverTestScope(files, changedText) {
 				: driversOfFile(file);
 		for (const driver of drivers) {
 			const selected = tests.get(driver);
+			for (const test of readers.scanningTests(driver)) selected.add(test);
 			for (const domain of fileDomains)
 				for (const test of featureTestsWithSupport(
 					driver,
@@ -1272,10 +1226,10 @@ function driverTestScope(files, changedText) {
 			// A shared data file is read by tests of other features too: the recommended
 			// navigation layer (layouts) by the tap-hold manager's (2026-12-23).
 			if (Features.isSharedData(file) && !Features.isMultiFeatureData(file))
-				for (const test of testsReading(driver, file)) selected.add(test);
+				for (const test of readers.testsReading(driver, file)) selected.add(test);
 			if (fileDomains.size > 0 || !file.startsWith(`${Features.APP_ROOT}/`)) continue;
 			// No feature owns the file: run the tests of this driver that name it.
-			const naming = testsReading(driver, file);
+			const naming = readers.testsReading(driver, file);
 			for (const test of naming) selected.add(test);
 			if (naming.length === 0) unscoped.get(driver).push(file);
 		}
@@ -1283,7 +1237,15 @@ function driverTestScope(files, changedText) {
 	return { tests, unscoped };
 }
 
-let runnableCache = null;
+/** Adds the suite of every driver with a test that reads a changed file of the tooling. */
+function addToolingGates(selected, files) {
+	for (const [driver, naming] of files.flatMap((file) => readers.testsOfTooling(file))) {
+		const gate = FEATURE_DRIVER_GATES.find((one) => DRIVER_OF_GATE[one] === driver);
+		if (naming.length > 0 && !selected.has(gate))
+			selected.set(gate, { why: 'a test of this driver reads the changed file', sample: naming });
+	}
+}
+
 const featureTestCache = new Map();
 /**
  * The runnable tests of a feature on one driver, with the tests that load the
@@ -1302,7 +1264,8 @@ function featureTestsWithSupport(driver, domain, area) {
 	const helpers = Features.featureDriverTests(tracked, domain)
 		.get(driver)
 		.filter((file) => !Features.isRunnableTest(file, driver));
-	for (const helper of helpers) for (const test of runnableNaming(driver, helper)) tests.add(test);
+	for (const helper of helpers)
+		for (const test of readers.runnableNaming(driver, helper)) tests.add(test);
 	const result = [...tests];
 	featureTestCache.set(key, result);
 	return result;
@@ -1361,6 +1324,7 @@ function selectGates(files, options = {}) {
 		why: 'ratchets, alias parity, i18n keys, structure plan, generated drift and other repository-wide checks run for every change, because a change anywhere can move them',
 		sample: [`${always.length} "always" checks of the JS feature inventory`]
 	});
+	addToolingGates(selected, files);
 	const features = changedFeatures(files, options.changedText);
 	const scanning = checksScanning(
 		inventory.checks.filter((check) => check.always !== true),

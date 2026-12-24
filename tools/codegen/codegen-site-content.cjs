@@ -41,7 +41,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { writeOrCheck } = require('../lib/generated-file.cjs');
 const products = require('../lib/products.cjs');
 const competitors = require('../lib/competitors.cjs');
-const { siteProducts } = require('../lib/competitors-site.cjs');
+const { siteOurs, siteProducts } = require('../lib/competitors-site.cjs');
 const translation = require('../lib/competitors-translation.cjs');
 const { translatedReadme } = require('../lib/readme-translation.cjs');
 const { loadModules } = require('../lib/modules.cjs');
@@ -456,6 +456,7 @@ function buildModel() {
 		layouts: layoutRows,
 		platforms: platformStatus(en),
 		comparisons: siteProducts(files),
+		comparison_ours: siteOurs(files),
 		comparison_translations: texts,
 		counts: counts({ modules, actionRows, hotstringSummary, layoutRows }),
 		gaps: {

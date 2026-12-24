@@ -333,7 +333,7 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 			helpers.assert_eq(h.permission.grant_app_path(), BUNDLE_PATH,
 				"the launcher bundle, not the Hammerspoon.app nested in it")
 			helpers.assert_eq(h.dialog.app_name(BUNDLE_PATH), "Ergoptia")
-			helpers.assert_eq(require("clipboard.adapters.accessibility_copies").app_path("/Applications/Hammerspoon.app"),
+			helpers.assert_eq(require("onboarding.adapters.accessibility_copies").app_path("/Applications/Hammerspoon.app"),
 				"/Applications/Hammerspoon.app", "a runtime that is its own app is named as itself")
 			local ok = pcall(h.dialog.show, { kind = "accessibility", bundle_path = "relative/ErgoptiPlus",
 				open_settings = function() return true end })

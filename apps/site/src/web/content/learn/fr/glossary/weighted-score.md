@@ -2,7 +2,7 @@
 type: term
 slug: weighted-score
 locale: fr
-translates: '9d176e68a5a7'
+translates: 'ca078cdcab87'
 title: Note pondérée
 term: Note pondérée
 aliases: [note globale, score pondéré, note d’une disposition, weighted score, layout score]
@@ -10,7 +10,7 @@ summary: Une note pondérée est un nombre unique qui additionne les mesures d�
 description: Ce qu’est la note pondérée d’une disposition de clavier, pourquoi ses poids sont des choix, et comment Ergopti calcule la sienne.
 ---
 
-Une note sert à classer des dispositions, et à un [optimiseur](term:layout-optimiser) pour
+Une note sert à classer des dispositions, et à un [optimiseur](term:layout-optimizer) pour
 comparer ses essais. Les pénalités, comme les
 [bigrammes de même doigt](term:same-finger-bigram), comptent contre une disposition ; les
 récompenses, comme les [roulements](term:roll), comptent pour elle.

@@ -8,7 +8,7 @@ aliases: ['ngram', 'n-grams', 'unigram', 'monogram']
 category: metrics
 demo: ngram-counter
 summary: 'An n-gram is a sequence of n consecutive items, such as letters, keys or words, taken from a text.'
-description: 'What an n-gram is, how unigrams, bigrams and trigrams are counted, and why layout analysers use them.'
+description: 'What an n-gram is, how unigrams, bigrams and trigrams are counted, and why layout analyzers use them.'
 related_terms: [bigram, trigram, skipgram, corpus, character-frequency]
 sources:
   - title: 'n-gram'
@@ -41,7 +41,7 @@ Bigrams give [same-finger bigrams](term:same-finger-bigram), scissors and
 two-key rolls. Trigrams give redirects, alternation and
 [skipgrams](term:skipgram).
 
-Ergopti's analyser counts character n-grams up to three, keeping case and
+Ergopti's analyzer counts character n-grams up to three, keeping case and
 spaces, and cuts them at line breaks and tabs. It then rebuilds the n-grams of
 keys from them, so a dead key followed by a letter adds its
 own key pairs.

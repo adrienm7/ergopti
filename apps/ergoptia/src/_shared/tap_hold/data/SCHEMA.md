@@ -104,7 +104,7 @@ warn once and hold nothing on a key that holds them, and keep its tap.
 ### `[keyboards.<keyboard>]`
 
 The keyboards whose keys do something else than on the other keyboards. Linux
-runs it (macOS next); Windows names a key's keyboard only once the key is
+and macOS run it; Windows names a key's keyboard only once the key is
 delivered, so it cannot, and leaves the table as it is.
 
 | Field    | Type   | Meaning                                                                                                            |
@@ -120,18 +120,36 @@ delivered, so it cannot, and leaves the table as it is.
 - `<key>` is the physical key's W3C `KeyboardEvent.code` (`CapsLock`, `KeyA`),
   never a catalogue id: the entry is of one physical keyboard, whose keys keep
   their code on every OS, where catalogue ids follow positions. A key without a
-  code is its HID usage: `usage_0007_006a`.
+  code is its HID usage: `usage_000c_0184`, the page then the number, on the
+  keyboard page (`0007`) or the consumer page (`000c`). Karabiner takes the
+  number; Linux reads its evdev code in `hid_usage_keys.json`, and leaves the
+  usages the kernel reports as one unknown key.
 - A key named here is the whole key on that keyboard. Nothing of the general
   key or of the recommendation is laid under it; `enabled = false` gives the key
   back to the keyboard.
 - Combinations and the navigation layer are common to every keyboard.
 - An action runs under the binding `tap_hold__<keyboard>__<key>`, so its
   parameter is that keyboard's own.
+- A key outside the tap-hold catalogue runs its tap at the press, once however
+  long it is held, unless the tap is itself a key. While a modifier is held it
+  is itself: `Ctrl+A` stays `Ctrl+A` when only `KeyA` is set.
+- A chord is exactly its modifiers, held on any keyboard, and its key on this
+  one. `AltGr` picks a level of the layout, so no chord has it; a modifier key
+  ends none.
+- On macOS, where Karabiner runs the keys, an action it has no keys for (play/pause,
+  a screenshot) is relayed: the rule types the action's number on F17 and
+  Hammerspoon runs it (`macos/keyboard/engine/runtime/relayed_actions.lua`). A
+  general tap-hold key keeps the actions of `actions.json`.
+- The keys no layout types (F13, a media key) are in `keyboard_only_keys.json`,
+  read only for a file that sets a keyboard apart. On Linux many keyboards report
+  the media keys on a node of their own: it is read for a keyboard named here.
 - The table needs no new file version: a build that does not know it keeps it
-  through its own writes. Linux runs the keys of the tap-hold catalogue; it
-  leaves the other keys and the chords in the file and says so in the log.
+  through its own writes. Linux and macOS run every key those registries name
+  for them, and the chords. What a build does not run stays in the file, and the
+  log says so.
 
-`_shared/tap_hold/engine/keyboards.lua` owns these names.
+`_shared/tap_hold/engine/keyboards.lua` owns these names. The window that edits
+the table is `_shared/ui/keyboards_editor`, its session `keyboards_editor.lua`.
 
 ## The config.toml rows
 

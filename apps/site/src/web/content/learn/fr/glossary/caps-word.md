@@ -2,7 +2,7 @@
 type: term
 slug: caps-word
 locale: fr
-translates: '5632c20c5264'
+translates: 'd89887ef3717'
 title: Caps Word
 term: Caps Word
 aliases: [CapsWord, caps-word, majuscules pour un mot, CW_TOGG]

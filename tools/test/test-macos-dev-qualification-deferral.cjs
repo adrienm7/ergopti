@@ -117,7 +117,7 @@ function admitNativeSdkSelector(mac) {
 	if (jobs.length !== 1) return null;
 	// Every original role step retains its own admission after job-level gating moved.
 	try {
-		if (stageSource.selected(jobs[0][0], 'managed-ollama-native').length !== 39) return null;
+		if (stageSource.selected(jobs[0][0], 'managed-ollama-native').length !== 41) return null;
 	} catch {
 		return null;
 	}
@@ -223,7 +223,7 @@ function admitNativePacSelector(mac) {
 	if (jobs.length !== 1) return null;
 	// Every original role step retains its own admission after job-level gating moved.
 	try {
-		if (stageSource.selected(jobs[0][0], 'managed-ollama-native').length !== 39) return null;
+		if (stageSource.selected(jobs[0][0], 'managed-ollama-native').length !== 41) return null;
 	} catch {
 		return null;
 	}
@@ -262,7 +262,7 @@ function admitNativeSourceSelector(mac) {
 	if (jobs.length !== 1) return null;
 	// Every original role step retains its own admission after job-level gating moved.
 	try {
-		if (stageSource.selected(jobs[0][0], 'managed-ollama-native').length !== 39) return null;
+		if (stageSource.selected(jobs[0][0], 'managed-ollama-native').length !== 41) return null;
 	} catch {
 		return null;
 	}
@@ -355,7 +355,7 @@ function admitItem36Selector(mac) {
 		pipeline.field(job, 'outputs') !== null
 	)
 		return null;
-	const roles = require('../ci/macos-stage-roles.cjs').plan('e2e', {
+	const roles = require('../ci/macos-stage-roles.cjs').applePlan('e2e', {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'workflow_dispatch',
@@ -479,7 +479,7 @@ function admitNativeNumberRowSelector(mac) {
 	if (jobs.length !== 1) return null;
 	// Every original role step retains its own admission after job-level gating moved.
 	try {
-		if (stageSource.selected(jobs[0][0], 'managed-ollama-native').length !== 39) return null;
+		if (stageSource.selected(jobs[0][0], 'managed-ollama-native').length !== 41) return null;
 	} catch {
 		return null;
 	}

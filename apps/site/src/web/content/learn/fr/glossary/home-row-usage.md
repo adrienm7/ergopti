@@ -2,7 +2,7 @@
 type: term
 slug: home-row-usage
 locale: fr
-translates: '1a4db6317deb'
+translates: '1fe37c265fa2'
 title: Usage de la rangée de repos
 term: Usage de la rangée de repos
 aliases: [taux d’utilisation de la rangée de repos, usage des rangées, home row usage, row usage]

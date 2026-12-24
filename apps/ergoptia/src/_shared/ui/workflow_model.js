@@ -42,11 +42,13 @@
 	const ACTION_PATTERN = /^[a-z][a-z0-9_]{0,63}$/;
 	// A tray row of a menu_command step: « <menu_key>/<row> » of menu_manifest.json,
 	// the grammar of _shared/menu/engine/item_ref.lua without its mode or value.
-	const MENU_ITEM_PATTERN = /^[a-z][a-z0-9_]*\/[A-Za-z0-9_][A-Za-z0-9_.]*$/;
+	const MENU_ITEM_PATTERN = /^[a-z][a-z0-9_]*\/[A-Za-z0-9_][A-Za-z0-9_.]*(?:@[\w.%/-]+)?$/;
 	// Pinned to [limits] menu_item_ref_bytes: a page cannot read the registry.
 	const MENU_ITEM_MAX_BYTES = 256;
 	const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 	const BASE64_QUANTUM = 4;
+	/** The step fields that hold steps, in document order. */
+	const BRANCHES = ['then', 'else', 'steps'];
 
 	/**
 	 * UTF-8 length of a string, or -1 when it holds a lone surrogate.
@@ -275,7 +277,12 @@
 		function checkValue(value, spec, path, state) {
 			switch (spec.type) {
 				case 'text':
-					return checkText(value, spec, path, limits.text_bytes);
+					return checkText(
+						value,
+						spec,
+						path,
+						spec.max_limit === undefined ? limits.text_bytes : bound(spec.max_limit)
+					);
 				case 'shortcut':
 					if (typeof value !== 'string') refuse('bad_type', path);
 					if (parseShortcut(value, context.vocabulary) === null) refuse('bad_shortcut', path);
@@ -349,6 +356,34 @@
 			list.forEach((step, index) => checkStep(step, path + '/' + index, depth, state));
 		}
 
+		/** The { id, path } of each workflow some checked steps run, in document order. */
+		function workflowCalls(steps, path) {
+			return steps.flatMap((step, index) => {
+				const at = path + '/' + index;
+				const runs = step.kind === 'run_action' && step.action === catalogue.workflow_action;
+				const call = runs && step.parameter !== undefined;
+				return (call ? [{ id: step.parameter, path: at + '/parameter' }] : []).concat(
+					...BRANCHES.filter((branch) => step[branch]).map((branch) =>
+						workflowCalls(step[branch], at + '/' + branch)
+					)
+				);
+			});
+		}
+
+		/** Refuses the first step that runs a workflow which comes back to its own. */
+		function checkLoops(workflows, path) {
+			const calls = new Map(
+				workflows.map(({ id, steps }, i) => [id, workflowCalls(steps, `${path}/${i}/steps`)])
+			);
+			for (const [id, own] of calls)
+				for (const call of own) {
+					// A Set visits the ids added during its own walk.
+					const reached = new Set([call.id]);
+					for (const at of reached) (calls.get(at) || []).forEach((next) => reached.add(next.id));
+					if (reached.has(id)) refuse('workflow_loop', call.path);
+				}
+		}
+
 		function checkImages(images, path) {
 			if (!isObject(images)) refuse('not_object', path);
 			const names = Object.keys(images).sort();
@@ -409,6 +444,7 @@
 				if (seen.has(workflow.id)) refuse('duplicate_id', path + '/id');
 				seen.add(workflow.id);
 			});
+			checkLoops(doc.workflows, '/workflows');
 		}
 
 		return { checkFile: checkFile, checkWorkflow: checkWorkflow };

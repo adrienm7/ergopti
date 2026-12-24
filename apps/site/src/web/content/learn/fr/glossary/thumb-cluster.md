@@ -2,7 +2,7 @@
 type: term
 slug: thumb-cluster
 locale: fr
-translates: '7cfbde983c81'
+translates: 'b172f478baf5'
 title: Touches de pouce
 term: Touches de pouce
 aliases: [bloc de pouce, module de pouce, thumb cluster, thumb keys]
@@ -33,3 +33,7 @@ un appui long font deux choses, offrent une solution de rechange. Ensuite, une d
 [bigrammes de même doigt](term:same-finger-bigram), puisque Maj et Entrée quittent les
 auriculaires. Une disposition pour Ergodox ne se compare donc qu’à d’autres dispositions
 pour Ergodox. Les [comparaisons d’Ergopti](page:ergopti-benchmarks) en donnent le détail.
+
+Certaines dispositions vont plus loin et confient une lettre au pouce. Le billet [Des
+lettres sous le pouce](post:thumbs-that-type-letters) dit ce que cela apporte, et ce que
+cela coûte.
