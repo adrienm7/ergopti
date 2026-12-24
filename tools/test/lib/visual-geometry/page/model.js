@@ -301,6 +301,8 @@
 		ground,
 		room,
 		ownLines,
+		mergeLines,
+		textRects,
 		lines,
 		children,
 		flow,

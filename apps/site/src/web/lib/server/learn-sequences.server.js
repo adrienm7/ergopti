@@ -55,10 +55,10 @@ function steps({ rows = [], hotstrings = [] }, { t }) {
 	const body = [...rows, ...shipped]
 		.map(({ keys, writes }) => `<tr><td>${keysHtml(keys)}</td><td>${escape(writes)}</td></tr>`)
 		.join('');
-	const heads = ['press', 'writes'].map(
-		(name) => `<th scope="col">${escape(t(`learn.demos.steps.${name}`))}</th>`
-	);
-	return `<table class="steps"><thead><tr>${heads.join('')}</tr></thead><tbody>${body}</tbody></table>\n`;
+	const titles = ['press', 'writes'].map((name) => escape(t(`learn.demos.steps.${name}`)));
+	const heads = titles.map((title) => `<th scope="col">${title}</th>`).join('');
+	const table = `<table class="steps"><thead><tr>${heads}</tr></thead><tbody>${body}</tbody></table>`;
+	return `<div class="scroll" role="group" tabindex="0" aria-label="${titles.join(', ')}">${table}</div>\n`;
 }
 
 /** Keys going down and up beside the delay that tells a tap from a hold. */

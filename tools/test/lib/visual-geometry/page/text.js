@@ -109,13 +109,23 @@
 			];
 		});
 
+	/** The text of a block and of the code, links and strong words on its lines. */
+	const inlineTexts = (element) =>
+		Array.from(element.childNodes).flatMap((node) => {
+			if (node.nodeType === Node.TEXT_NODE) return node.data.trim() ? [node] : [];
+			if (node.nodeType !== Node.ELEMENT_NODE) return [];
+			return /^inline/.test(model.style(node).display) ? inlineTexts(node) : [];
+		});
+
 	geometry.rules['narrow-column'] = () =>
 		texts()
 			.filter((element) => /block|list-item|flex|table-cell/.test(model.style(element).display))
 			.filter((element) => !element.closest(CODE))
 			.flatMap((element) => {
-				const lines = model.ownLines(element);
-				const length = textNodes(element).reduce((sum, node) => sum + node.data.trim().length, 0);
+				// A line shared with names in code holds their characters too.
+				const nodes = inlineTexts(element);
+				const lines = model.mergeLines(nodes.flatMap(model.textRects));
+				const length = nodes.reduce((sum, node) => sum + node.data.trim().length, 0);
 				if (lines.length < limits.NARROW_LINES) return [];
 				const perLine = length / lines.length;
 				if (perLine >= limits.NARROW_CHARACTERS) return [];

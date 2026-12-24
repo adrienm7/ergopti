@@ -30,7 +30,7 @@
 	{#each data.sections as { heading, html } (heading)}
 		<section>
 			<h2>{heading}</h2>
-			<div class="prose">{@html html}</div>
+			<div class="prose readme">{@html html}</div>
 		</section>
 	{/each}
 

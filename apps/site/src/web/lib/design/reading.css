@@ -278,7 +278,8 @@
 	}
 
 	/* A sentence in a cell keeps room for a few words a line: the table scrolls instead. */
-	.legal td {
+	.legal td,
+	.readme td {
 		min-inline-size: 10rem;
 	}
 
