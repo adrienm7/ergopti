@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18467,
+		"files": 4194,
+		"total": 18436,
 		"complex_function": 3172,
-		"dead_export": 869,
+		"dead_export": 838,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -350,7 +350,7 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/catalogue.lua": {
 			"complex_function": 2,
-			"dead_export": 5,
+			"dead_export": 2,
 			"long_file": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/check_core.lua": {
@@ -358,7 +358,7 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/composer.lua": {
 			"complex_function": 3,
-			"dead_export": 6,
+			"dead_export": 4,
 			"duplicate_block": 2,
 			"long_file": 3,
 			"long_function": 2
@@ -369,14 +369,12 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout.lua": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout_emulation.lua": {
 			"complex_function": 3,
-			"dead_export": 2,
 			"long_file": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout_rows.lua": {
@@ -394,7 +392,6 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/composer/source_store.lua": {
 			"complex_function": 3,
-			"dead_export": 4,
 			"long_file": 1,
 			"long_function": 1
 		},
@@ -411,20 +408,17 @@
 			"long_file": 6
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_chat.lua": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_chat_vision.lua": {
 			"complex_function": 2,
-			"dead_export": 4
+			"dead_export": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_keys.lua": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/menu.lua": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/picker_session.lua": {
 			"complex_function": 1
@@ -437,11 +431,7 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/settings.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layers/control_signals.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/layers/layers.lua": {
 			"complex_function": 6,
@@ -1924,14 +1914,12 @@
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/input_source_switch.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 3,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/keyboard_layout.lua": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 3,
 			"long_function": 1
@@ -1941,7 +1929,6 @@
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua": {
 			"complex_function": 11,
-			"dead_export": 2,
 			"import_cycle": 1,
 			"long_file": 13,
 			"long_function": 1
@@ -1952,7 +1939,6 @@
 			"long_function": 7
 		},
 		"apps/ergoptia/src/linux/layouts/engine/emulation/number_row_live.lua": {
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/layouts/engine/emulation/number_row_preferences.lua": {
@@ -1964,7 +1950,6 @@
 		},
 		"apps/ergoptia/src/linux/layouts/engine/game_keys_focus.lua": {
 			"complex_function": 1,
-			"dead_export": 4,
 			"import_cycle": 1,
 			"long_file": 2
 		},
@@ -4316,7 +4301,6 @@
 		},
 		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_registry.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"duplicate_block": 8,
 			"long_file": 10,
 			"long_function": 5
@@ -6086,8 +6070,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/macos/layouts/engine/probe_leftovers.lua": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua": {
 			"complex_function": 2,
@@ -12221,7 +12204,7 @@
 		},
 		"packages/services/ai/src/common/engine/local_servers/ports_core.lua": {
 			"complex_function": 2,
-			"dead_export": 7,
+			"dead_export": 6,
 			"duplicate_block": 2,
 			"long_file": 3
 		},
