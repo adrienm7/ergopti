@@ -47,6 +47,7 @@ const { MEASURED_PREFIX } = require('./lib/bound-measurements.cjs');
 const { requireCiEquivalentHost } = require('./lib/host-toolchain.cjs');
 const { hostJobs, runPool } = require('./lib/job-slots.cjs');
 const { expectedSeconds } = require('./lib/unit-durations.cjs');
+const { createReadGuard } = require('./lib/read-guard.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 let FULL = false;
@@ -169,6 +170,8 @@ function runSuite() {
 		path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'ergopti-js-suite-')
 	);
 	const timingPath = path.join(timingDirectory, 'timings.ndjson');
+	const readGuard = createReadGuard(timingDirectory);
+	const environmentOf = (check) => readGuard?.environment(check) ?? process.env;
 	const milliseconds = (value) => Math.round(value * 1000) / 1000;
 	// Keep spawnSync's existing default bound explicit in each captured-output receipt.
 	const MAX_CAPTURE_BYTES = 1024 * 1024;
@@ -235,6 +238,7 @@ function runSuite() {
 			const plan = spawnPlan(check, process.execPath);
 			r = spawnSync(plan.command, plan.args, {
 				cwd: ROOT,
+				env: environmentOf(check),
 				encoding: 'utf8',
 				maxBuffer: MAX_CAPTURE_BYTES,
 				shell: plan.shell
@@ -277,7 +281,13 @@ function runSuite() {
 				const child = execFile(
 					plan.command,
 					plan.args,
-					{ cwd: ROOT, encoding: 'utf8', maxBuffer: MAX_CAPTURE_BYTES, shell: plan.shell },
+					{
+						cwd: ROOT,
+						env: environmentOf(check),
+						encoding: 'utf8',
+						maxBuffer: MAX_CAPTURE_BYTES,
+						shell: plan.shell
+					},
 					(error, stdout, stderr) => {
 						const exited = !error || (Number.isInteger(error.code) && !error.signal);
 						done({
@@ -316,7 +326,9 @@ function runSuite() {
 
 	/** Journals and prints the outcome of one check. */
 	function settle(check, ordinal, r, durationMs) {
-		const ok = r.status === 0 && !r.error && !r.signal;
+		const passed = r.status === 0 && !r.error && !r.signal;
+		const refusal = passed ? (readGuard?.refusalOf(check) ?? null) : null;
+		const ok = passed && refusal === null;
 		recordTiming({
 			type: 'result',
 			ordinal,
@@ -344,7 +356,7 @@ function runSuite() {
 			spawnThrew: r.spawnThrew === true,
 			notExecuted,
 			stdout: r.stdout || '',
-			stderr: r.stderr || ''
+			stderr: refusal ?? (r.stderr || '')
 		};
 		results.push(result);
 		if (!ok) reportFailure(result, ordinal);
