@@ -49,6 +49,7 @@ helpers.describe("a window that cannot open (Linux)", function()
 				options = { title = title, level = "warning" },
 			} })
 			helpers.assert_eq(#Double.logged(native, "warn"), 1)
+			helpers.assert_eq(#Double.logged(native, "error"), 1, "only the refused channel: the notice went out")
 		end)
 	end)
 
@@ -65,6 +66,7 @@ helpers.describe("a window that cannot open (Linux)", function()
 				} }, label)
 				local errors = #Double.logged(native, "error")
 				helpers.assert_eq(errors, label == "raising" and 2 or 1, label .. ": the refused channel, and the failed probe")
+				helpers.assert_eq(#Double.logged(native, "warn"), 1, label .. ": why it did not open")
 			end)
 		end
 	end)
@@ -76,9 +78,14 @@ helpers.describe("a window that cannot open (Linux)", function()
 				helpers.assert_eq(opened, false, "there is still no window")
 				helpers.assert_eq(info, { app_name = APP, component = "lgi", locale = "de", detail = "bridge registration failed" })
 				helpers.assert_eq(#native.notices, 0, "the content is the answer")
+				local warned = Double.logged(native, "warn")
+				helpers.assert_eq(#warned, 1)
+				helpers.assert_true(warned[1]:find("lgi", 1, true) ~= nil, warned[1])
 			end)
-		refused({ on_window_unavailable = function(given) info = given; return true end }, function() return "" end, function()
+		refused({ on_window_unavailable = function(given) info = given; return true end }, function() return "" end, function(native)
 			helpers.assert_nil(info.component, "nothing named is missing")
+			local warned = Double.logged(native, "warn")
+			helpers.assert_true(warned[1]:find("bridge registration failed", 1, true) ~= nil, "the refusal is named instead")
 		end)
 	end)
 
@@ -185,8 +192,10 @@ helpers.describe("the reason a tray row is greyed (Linux)", function()
 				helpers.assert_eq(manager.page_unavailable_reason("changelog"), reason)
 			end)
 		end
-		recorded(nil, function(manager)
+		recorded(nil, function(manager, native)
+			local before = #native.log
 			helpers.assert_nil(manager.command_unavailable_reason("about_changelog"), "windows open here")
+			helpers.assert_eq(#native.log, before, "the tray loads no bridge to find that out")
 		end)
 	end)
 
@@ -277,7 +286,7 @@ helpers.describe("the document a window is given (Linux)", function()
 			{ "@/srv/app/core/ui/other/webview_manager.lua", "." },
 			{ "@/srv/app/core/other/ui/webview_manager.lua", "." },
 			{ "@/srv/app/other/ui/ui/webview_manager.lua", "." },
-			{ "@webview_manager.lua", "." },
+			{ "@webview_manager.lua", "." }, { "@core/ui/ui/webview_manager.lua", "." },
 			{ "@/srv/app/core/ui/ui/another.lua", "." },
 		}
 		for _, place in ipairs(places) do

@@ -92,7 +92,7 @@ helpers.describe("a document page's proof (Linux)", function()
 			local epoch = manager.current_epoch(APP)
 			local foreign = { generation = metadata.generation, token = metadata.token, page_nonce = string.rep("b", 36) }
 			for label, message in pairs({
-				["words"] = "ready", ["no proof"] = { payload = "save" }, ["another page's proof"] = { __ergopti_document = foreign, payload = "save" },
+				["words"] = "ready", ["a number"] = 3, ["no proof"] = { payload = "save" }, ["another page's proof"] = { __ergopti_document = foreign, payload = "save" },
 			}) do
 				helpers.assert_nil(manager.route_message(APP, BRIDGE, message, epoch), label)
 			end
@@ -110,6 +110,20 @@ helpers.describe("a document page's proof (Linux)", function()
 end)
 
 helpers.describe("what a document proof lets through (Linux)", function()
+
+	helpers.it("is asked of every page written to later", function()
+		for _, app in ipairs({ "changelog", "download_window", "model_browser", "personal_info_editor" }) do
+			Double.with(nil, function(manager, native)
+				local bridge = Double.bridge(native, app)
+				helpers.assert_eq(manager.show(app, "fr"), true)
+				manager.route_message(app, bridge.bridge_name, "ready", manager.current_epoch(app))
+				helpers.assert_eq(#bridge.messages, 0, app .. " proved nothing yet")
+				manager.hide(app)
+				local answered, result = pcall(manager.route_message, app, bridge.bridge_name, { payload = "ready" })
+				helpers.assert_eq({ answered, result, #bridge.messages }, { true, nil, 0 }, app .. " has no window")
+			end)
+		end
+	end)
 
 	helpers.it("covers the answer and every write until the page loads again", function()
 		Double.with(nil, function(manager, native)
@@ -196,6 +210,25 @@ helpers.describe("how long a document proof lasts (Linux)", function()
 		end)
 	end)
 
+	helpers.it("ends as its window starts to close, and an old window ends no newer proof", function()
+		Double.with(nil, function(manager, native)
+			open(manager, native)
+			Double.admit(native, APP)
+			local lease, retained = manager.capture_document_owner(APP), nil
+			native.on["view.destroy"] = function() retained = manager.document_owner_retained(lease) end
+			helpers.assert_eq(manager.hide(APP), true)
+			helpers.assert_eq(retained, false)
+			native.on = {}
+			open(manager, native)
+			Double.admit(native, APP)
+			lease = manager.capture_document_owner(APP)
+			native.views[1].on_destroy()
+			native.views[1].on_web_process_terminated()
+			native.windows[1].on_destroy()
+			helpers.assert_eq(manager.document_owner_current(lease), true)
+		end)
+	end)
+
 	helpers.it("starts again with each load, by either spelling of WebKit's events", function()
 		Double.with(nil, function(manager, native)
 			open(manager, native)
@@ -229,7 +262,10 @@ helpers.describe("a proof that comes too late (Linux)", function()
 			view.on_load_changed(view, "FINISHED")
 			local answer = Double.calls(native, "view.run_javascript")[1].args[3]
 			manager.hide(APP)
+			local read = 0
+			view.run_javascript_finish = function() read = read + 1 end
 			answer(view, Double.PAGE_NONCE)
+			helpers.assert_eq(read, 0, "a closed window's result is not read")
 			helpers.assert_eq(#scripts(native), 1, "no challenge is sent")
 		end)
 	end)
@@ -316,10 +352,16 @@ helpers.describe("who hears of an unproven document (Linux)", function()
 				open(manager, native)
 				native.views[1].on_load_changed(native.views[1], "STARTED")
 				case[2](native)
+				local before_notice, pause, asked = native.before_notice, native.state.is_paused, 0
+				if before_notice then
+					native.state.is_paused = function() asked = asked + 1; return pause() end
+					native.before_notice = function() before_notice(); asked = 0 end
+				end
 				local ok, failure = pcall(native.timers[1].expired)
 				I18n.get = real_get
 				helpers.assert_true(ok, tostring(failure))
 				helpers.assert_eq(#native.notices, 0, case[1])
+				helpers.assert_eq(asked, case[1] == "paused meanwhile" and 1 or 0, case[1] .. ": the old pause check is over")
 			end)
 		end
 	end)
@@ -344,6 +386,16 @@ helpers.describe("a document page without its window (Linux)", function()
 				helpers.assert_eq(native.notices, later and {} or announced())
 			end)
 		end
+		Double.with(nil, function(manager, native)
+			manager.set_daemon_state({ is_paused = function() return false end })
+			for _, app in ipairs({ APP, "ergotype" }) do
+				Double.bridge(native, app)
+				native.on["window.present"] = function() native.windows[#native.windows]:destroy() end
+				native.on["signal.disconnect"] = function() return false end
+				helpers.assert_eq(manager.show(app, "fr"), false)
+				helpers.assert_eq(native.notices, announced(), app .. ": only the document, even still closing")
+			end
+		end)
 	end)
 
 	helpers.it("has no window at all without a precise clock, the load signal or a page of its own", function()
@@ -363,6 +415,9 @@ helpers.describe("a document page without its window (Linux)", function()
 				Double.bridge(native, APP, { on_window_unavailable = function(info) detail = info.detail; return true end })
 				helpers.assert_eq(manager.show(APP, "fr"), false, label)
 				helpers.assert_eq(detail, "document admission unavailable", label)
+				local errors = Double.logged(native, "error")
+				helpers.assert_eq(#errors, label == "clock" and 1 or 0, label)
+				if errors[1] then helpers.assert_true(errors[1]:find("monotonic clock", 1, true) ~= nil, errors[1]) end
 				helpers.assert_eq(#Double.calls(native, "view.load_html"), 0, label)
 				helpers.assert_eq(manager.open_app_names(), {}, label .. ": no document is left registered")
 				helpers.assert_eq(manager.shutdown(), true, label)
@@ -390,6 +445,41 @@ helpers.describe("a document page's timer (Linux)", function()
 			native.timers[1]:acknowledge()
 			helpers.assert_eq(native.idles[1](), false)
 			helpers.assert_eq(manager.shutdown(), true)
+		end)
+	end)
+
+	helpers.it("is closed after everything the window gives back, whoever ended the window", function()
+		for label, finish in pairs({
+			["asked"] = function(manager) manager.hide(APP) end, ["view"] = function(_, native) native.views[1]:destroy() end,
+			["window"] = function(_, native) native.windows[1]:destroy() end,
+			["web process"] = function(_, native) native.views[1].on_web_process_terminated() end,
+		}) do
+			Double.with(nil, function(manager, native)
+				open(manager, native)
+				native.views[1].on_load_changed(native.views[1], "STARTED")
+				finish(manager, native)
+				local names = Double.names(native)
+				helpers.assert_eq(names[#names], "timer.cancel", label)
+				helpers.assert_eq(#Double.calls(native, "timer.cancel"), 1, label)
+			end)
+		end
+	end)
+
+	helpers.it("that stayed open is closed again by the next stop, one stop at a time", function()
+		Double.with(nil, function(manager, native)
+			native.hold_timers = true
+			open(manager, native)
+			native.views[1].on_load_changed(native.views[1], "STARTED")
+			local nested
+			native.on["timer.cancel"] = function()
+				if nested == nil then nested = true; nested = manager.shutdown() end
+			end
+			helpers.assert_eq(manager.hide(APP), true)
+			helpers.assert_eq(nested, false)
+			local asked = #Double.calls(native, "timer.cancel")
+			native.hold_timers = false
+			helpers.assert_eq(manager.shutdown(), true, "the timer closes this time")
+			helpers.assert_eq(#Double.calls(native, "timer.cancel"), asked + 1)
 		end)
 	end)
 

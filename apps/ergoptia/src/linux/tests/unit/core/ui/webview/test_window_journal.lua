@@ -55,7 +55,13 @@ helpers.describe("the journal of a window (Linux)", function()
 				{ "raised before it exists", function() manager._focus_gtk_window(APP) end, "debug", APP },
 				{ "retitled before it exists", function() manager.set_title(APP, "x") end, "debug", APP },
 				{ "written to before it exists", function() manager.eval_js(APP, "init()") end, "debug", APP },
-				{ "opened", function() manager.show(APP, "fr") end, "debug success info", "1100x860" },
+				{ "opened", function()
+					native.on["window.present"] = function()
+						native.on = {}
+						helpers.assert_eq(written(native, function() manager.show(APP, "fr") end), "", "asked again while opening")
+					end
+					manager.show(APP, "fr")
+				end, "debug success info", "1100x860" },
 				{ "asked again", function() manager.show(APP, "fr") end, "debug debug debug", APP },
 				{ "written to", function() manager.eval_js(APP, "init()") end, "debug", "6" },
 				{ "toggled when covered", function() manager.toggle(APP) end, "debug debug debug", APP },
@@ -95,6 +101,9 @@ helpers.describe("the journal of a window (Linux)", function()
 			Double.bridge(native, APP)
 			manager.show(APP, "fr")
 			native.on["window.destroy"] = function() return false end
+			native.on["view.destroy"] = function()
+				helpers.assert_eq(written(native, function() manager.show(APP, "fr") end), "", "asked again while closing")
+			end
 			follow(native, { { "a refused close", function() manager.hide(APP) end, "error", APP } })
 		end)
 	end)

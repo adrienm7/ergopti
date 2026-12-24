@@ -123,42 +123,42 @@ helpers.describe("storage reentry: the return to the source", function()
 	end)
 end)
 
+local CHANGE = { a = { a = { present = true, value = 2 } }, b = { b = { present = true, value = 2 } } }
+
+--- Runs a body with two owners, of "a" and of "b", and their receipts.
+--- @param body function Receives storage, a publish(name, backup, port), the paths and read.
+local function with_owners(body)
+	with_store('{"a":1,"b":1}', function(storage, files, path, backup, write, read)
+		local owners, receipts = { a = {}, b = {} }, {}
+		for name, owner in pairs(owners) do
+			helpers.assert_eq(storage.acquire_owned(owner, { name }), true)
+			receipts[name] = storage.capture_owned(owner)
+		end
+		body({ storage = storage, files = files, path = path, backup = backup, write = write, read = read,
+			publish = function(name, target, port)
+				return storage.publish_owned(owners[name], receipts[name], CHANGE[name], target, port or files)
+			end,
+			restore = function(name) return storage.restore_owned(owners[name], receipts[name]) end,
+			pending = function(name) return storage.pending_owned(owners[name], receipts[name]) end })
+	end)
+end
+
+--- A file adapter that runs a callback once, around the write of one path.
+--- @param files table
+--- @param target string
+--- @param before function|nil
+--- @param after function|nil
+--- @return table port
+local function around(files, target, before, after)
+	return { delete = files.delete, write_if_unchanged = function(path, ...)
+		if path == target and before then before() end
+		local written, detail, cleanup = files.write_if_unchanged(path, ...)
+		if path == target and after then after() end
+		return written, detail, cleanup
+	end }
+end
+
 helpers.describe("storage reentry: two owners at once", function()
-	local CHANGE = { a = { a = { present = true, value = 2 } }, b = { b = { present = true, value = 2 } } }
-
-	--- Runs a body with two owners, of "a" and of "b", and their receipts.
-	--- @param body function Receives storage, a publish(name, backup, port), the paths and read.
-	local function with_owners(body)
-		with_store('{"a":1,"b":1}', function(storage, files, path, backup, write, read)
-			local owners, receipts = { a = {}, b = {} }, {}
-			for name, owner in pairs(owners) do
-				helpers.assert_eq(storage.acquire_owned(owner, { name }), true)
-				receipts[name] = storage.capture_owned(owner)
-			end
-			body({ storage = storage, files = files, path = path, backup = backup, write = write, read = read,
-				publish = function(name, target, port)
-					return storage.publish_owned(owners[name], receipts[name], CHANGE[name], target, port or files)
-				end,
-				restore = function(name) return storage.restore_owned(owners[name], receipts[name]) end,
-				pending = function(name) return storage.pending_owned(owners[name], receipts[name]) end })
-		end)
-	end
-
-	--- A file adapter that runs a callback once, around the write of one path.
-	--- @param files table
-	--- @param target string
-	--- @param before function|nil
-	--- @param after function|nil
-	--- @return table port
-	local function around(files, target, before, after)
-		return { delete = files.delete, write_if_unchanged = function(path, ...)
-			if path == target and before then before() end
-			local written, detail, cleanup = files.write_if_unchanged(path, ...)
-			if path == target and after then after() end
-			return written, detail, cleanup
-		end }
-	end
-
 	helpers.it("the second cannot take the backup name the first is writing", function()
 		with_owners(function(held)
 			local inner

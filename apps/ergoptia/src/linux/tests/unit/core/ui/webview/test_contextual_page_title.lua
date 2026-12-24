@@ -217,6 +217,29 @@ end)
 
 helpers.describe("a contextual title belongs to one request (Linux)", function()
 
+	helpers.it("is forgotten with its receipt", function()
+		local restore = helpers.keep_loaded({ "core.ui.engine.webview.presentation" })
+		local held = setmetatable({}, { __mode = "v" })
+		package.loaded["core.ui.engine.webview.presentation"] = { prepare_contextual_title = function()
+			local prepared = { title = "T" }
+			held.current = function() return prepared ~= nil end
+			prepared.current = held.current
+			return prepared
+		end }
+		local ok, failure = pcall(Double.with, nil, function(manager)
+			local receipt = manager.prepare_app_contextual_title(CONTEXT, SUFFIX, request())
+			collectgarbage()
+			collectgarbage()
+			helpers.assert_eq(manager.contextual_title_current(receipt), true, "kept while the receipt is")
+			receipt = nil
+			collectgarbage()
+			collectgarbage()
+			helpers.assert_nil(held.current, "a picker opened all day keeps no old title")
+		end)
+		restore()
+		if not ok then error(failure, 0) end
+	end)
+
 	helpers.it("a receipt stops when its request changes", function()
 		Double.with(nil, function(manager)
 			local source = request()
@@ -266,9 +289,16 @@ helpers.describe("a window under a contextual title (Linux)", function()
 			Double.bridge(native, "ergotype")
 			local receipt = manager.prepare_app_contextual_title(CONTEXT, SUFFIX, source)
 			helpers.assert_eq(manager.show("ergotype", "fr", receipt), false, "another page has no such title")
-			helpers.assert_eq(manager._create_gtk_window("ergotype", "<html/>", nil, receipt), false)
+			local created, detail = manager._create_gtk_window("ergotype", "<html/>", nil, receipt)
+			helpers.assert_eq({ created, detail }, { false, "page title admission refused" })
+			helpers.assert_eq(#native.appearance, 0, "nothing was prepared for it")
 			source.title = "Mine"
-			helpers.assert_eq(manager.show("action_picker", "fr", receipt), false, "a stale receipt")
+			local I18n, asked = require("core.i18n.engine.i18n"), 0
+			local get_locale = I18n.get_locale
+			I18n.get_locale = function() asked = asked + 1; return get_locale() end
+			local ok, opened = pcall(manager.show, "action_picker", nil, receipt)
+			I18n.get_locale = get_locale
+			helpers.assert_eq({ ok, opened, asked }, { true, false, 0 }, "a stale receipt is refused first")
 			helpers.assert_eq(#native.pages, 0, "no page is built for a refused title")
 			helpers.assert_eq(#native.windows, 0)
 			source.title = nil
@@ -276,6 +306,25 @@ helpers.describe("a window under a contextual title (Linux)", function()
 			helpers.assert_eq(native.windows[1].properties.title, manager.app_caption("action_picker"),
 				"the window keeps the page's ordinary name")
 		end)
+	end)
+
+	helpers.it("names the title as the reason when it lapses while the window is prepared", function()
+		for _, step in ipairs({ "place", "caption" }) do
+			Double.with(nil, function(manager, native)
+				local source, captions = request(), 0
+				local receipt = manager.prepare_app_contextual_title(CONTEXT, SUFFIX, source)
+				local caption = manager.app_caption
+				manager.app_caption = function(app)
+					captions = captions + 1
+					if step == "caption" then source.title = "Mine" end
+					return caption(app)
+				end
+				manager.set_placement("action_picker", function() if step == "place" then source.title = "Mine" end end)
+				local created, detail = manager._create_gtk_window("action_picker", "<html/>", nil, receipt)
+				helpers.assert_eq({ created, detail }, { false, "page title admission refused" }, step)
+				helpers.assert_eq({ #native.windows, captions }, { 0, step == "caption" and 1 or 0 }, step)
+			end)
+		end
 	end)
 
 	helpers.it("gives up the window at whichever step the request changes", function()
@@ -304,7 +353,8 @@ helpers.describe("a window under a contextual title (Linux)", function()
 			local on_page
 			Double.with({ html = function() if on_page then on_page() end return "<html/>" end }, function(manager, native)
 				local source = request()
-				Double.bridge(native, "action_picker")
+				local acquired = 0
+				Double.bridge(native, "action_picker", { on_window_acquiring = function() acquired = acquired + 1; return true end })
 				local receipt = manager.prepare_app_contextual_title(CONTEXT, SUFFIX, source)
 				local undo = step.install(manager, native, function() source.title = "Mine" end)
 				on_page = native.on_page
@@ -312,6 +362,7 @@ helpers.describe("a window under a contextual title (Linux)", function()
 				if undo then undo() end
 				helpers.assert_eq({ ok, opened }, { true, false }, step[1])
 				helpers.assert_eq(#native.pages, step.pages, step[1] .. ": pages built")
+				if step.creations then helpers.assert_eq(acquired, step.creations, step[1] .. ": the bridge prepared nothing") end
 				helpers.assert_eq(#native.windows, step.windows, step[1] .. ": windows created")
 				helpers.assert_eq(#native.ucms, 0, step[1] .. ": no page channel was opened")
 				helpers.assert_nil(manager.current_epoch("action_picker"), step[1] .. ": nothing is left open")

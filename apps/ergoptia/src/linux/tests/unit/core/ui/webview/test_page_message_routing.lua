@@ -125,6 +125,8 @@ helpers.describe("page messages (Linux)", function()
 			helpers.assert_eq(#scripts(native), #answers, "no answer sends nothing")
 			native.manager._send_response_to_js_for_test(nil, BRIDGE, "word")
 			helpers.assert_eq(#scripts(native), #answers, "no page to answer")
+			native.manager._send_response_to_js_for_test(native.views[1], BRIDGE, nil)
+			helpers.assert_eq(#scripts(native), #answers, "nothing to answer")
 		end)
 	end)
 
@@ -169,6 +171,15 @@ helpers.describe("page messages that fail or come late (Linux)", function()
 end)
 
 helpers.describe("the bridge a page message reaches (Linux)", function()
+
+	helpers.it("of a page withdrawn while it opens are not answered", function()
+		Double.with(nil, function(manager, native)
+			local bridge = Double.bridge(native, APP, { answer = function() manager.hide(APP); return "word" end })
+			native.on["window.present"] = function() post(native, js("string", "ready")) end
+			helpers.assert_eq(manager.show(APP, "fr"), false)
+			helpers.assert_eq({ #bridge.messages, #scripts(native) }, { 1, 0 })
+		end)
+	end)
 
 	helpers.it("reach no bridge but the page's own", function()
 		Double.with(nil, function(manager, native)

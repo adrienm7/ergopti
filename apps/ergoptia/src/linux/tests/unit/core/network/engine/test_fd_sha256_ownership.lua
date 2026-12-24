@@ -245,6 +245,17 @@ helpers.describe("descriptor digest reading", function()
 			eq(world.chunks, { "ab", "c" })
 			eq(#world.delivered, 1)
 		end
+		local world
+		world = world_of({ ports = { read = function(_, ...)
+			world.natural.read(world, ...)
+			if #world.reads > 1 then return {} end
+			world.answer("abc")
+			return nil
+		end } })
+		world.start()
+		eq(#world.delivered, 0, "an answered call is no refusal of the read that followed it")
+		world.answer("")
+		eq(world.delivered[1].digest, HEX)
 	end)
 	helpers.it("refuses a file that is shorter or longer than its committed length", function()
 		for _, parts in ipairs({ { "" }, { "ab", "" }, { "abcd" }, { "ab", "cd" }, { "abc", "d" }, { "abcde" } }) do
