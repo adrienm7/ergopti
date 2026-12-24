@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://ergopti.com/schema/tap_hold.schema.json",
-	"title": "Ergopti+ tap-hold configuration (shared)",
+	"title": "Ergoptia tap-hold configuration (shared)",
 	"description": "JSON Schema for _shared/tap_hold/data/defaults.toml AND for the user's tap_hold.toml, one layout on every OS (_shared/tap_hold/data/SCHEMA.md): the keys and the global delay. The Tap-Holds switch, the one-shot and lone-tap timings and the key combinations are config.toml rows (config.schema.json [tap_holds], [mod_combos]) since schema v22. The shared defaults are read at runtime on every boot; the user file is laid over them key by key on Windows, and on Linux when it sets [tap_hold] inherit_defaults = true.",
 	"type": "object",
 	"additionalProperties": false,

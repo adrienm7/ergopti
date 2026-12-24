@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Keymap Core
 --- DESCRIPTION:
---- Core engine for Ergopti+. Initializes the central eventtap loop, manages
+--- Core engine for Ergoptia. Initializes the central eventtap loop, manages
 --- the typing buffer, and routes interactions to the Registry, LLM Bridge, and
 --- Expander. This module is the single source of truth for all keymap defaults.
 ---

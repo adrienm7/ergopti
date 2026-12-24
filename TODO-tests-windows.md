@@ -508,7 +508,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 - [ ] <!-- field-point: screen_readers --> **Accessibility with Narrator and NVDA** ([audit](docs/audits/accessibility/README.md)): CI now covers the web windows and the native windows' names, roles and states (NVDA in `accessibility.yml`, UI Automation and MSAA in `test_native_keyboard_walk.ahk`) and NVDA hearing the preview notice; this check keeps what needs the running driver: the tray, the real previews while typing, and Narrator's voice. 1. Tray: Win+B
 
-      reaches the icon; its name is « Ergopti+ », and « Ergopti+ (paused) » after a pause from the menu and after
+      reaches the icon; its name is « Ergoptia », and « Ergoptia (paused) » after a pause from the menu and after
       a pause taken while CapsLock holds the navigation layer; the menu opens with Shift+F10 or the menu key; every
       item and submenu is read and runs from the keyboard. 2. Open Studio, the metrics, the hotstring settings and
       the onboarding: the focus lands inside the page when the window opens (else call the WebView2 controller's
@@ -657,9 +657,9 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       no row shows a hint. The hints have no keyboard role: pressing Enter in the open menu still runs the row.
 - [ ] <!-- field-point: cold_tray_language --> Cold tray in the configured language (TRAY-01, 2026-11-20): with Ergopti set to English and Narrator on, start
       the driver and right-click the icon as soon as it appears: Suspend, Reload and Quit read in English, never «
-      Suspendre », « Recharger », « Quitter », and Narrator names the icon « Ergopti+ », never `ErgoptiPlus.exe`. On a
+      Suspendre », « Recharger », « Quitter », and Narrator names the icon « Ergoptia », never `ErgoptiPlus.exe`. On a
       first run (no `config.toml`), the icon shown beside the wizard reads « ErgoptiPlus — Starting… », is named «
-      Ergopti+ », and a click on it brings the wizard forward. Left-click the icon too and note what it does (TRAY-02:
+      Ergoptia », and a click on it brings the wizard forward. Left-click the icon too and note what it does (TRAY-02:
       nothing today, where macOS and Linux open the menu).
 - [ ] <!-- field-point: update_download_window --> Update download window (UPD-05, UPD-07, 2026-11-21): Update from the Updates window opens the download
       window, whose bar follows the bytes received; its Cancel stops the update, its close box does not (the update
@@ -680,7 +680,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       your internet connection »; nothing is replaced.
 - [ ] <!-- field-point: missing_tray_logo --> Missing tray logo (TRAY-05, 2026-11-21): in a copy of the install, move `img\logo\logo_simple_disabled.ico` away
       and start the driver: running, the usual logo; pause: the tray draws the Windows warning sign (user32.dll icon
-      101), not the running logo, Narrator names it « Ergopti+ (paused, icon file missing, reinstall Ergopti+) » in
+      101), not the running logo, Narrator names it « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in
       the configured language, and the log holds one error naming the file, not one per pause; resume: the logo
       comes back. Put the file back.
 - [ ] <!-- field-point: boot_menu_timings --> Boot and menu timings: a toggle must not rebuild 1000 rows; compare base and candidate with interleaved smoke

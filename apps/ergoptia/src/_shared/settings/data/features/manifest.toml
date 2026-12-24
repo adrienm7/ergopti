@@ -1,5 +1,5 @@
 # _shared/settings/data/features/manifest.toml
-# Single source of truth for every Ergopti+ feature toggle and its default value.
+# Single source of truth for every Ergoptia feature toggle and its default value.
 #
 # Consumers:
 #   1. The first-boot config generator: each driver renders the appropriate

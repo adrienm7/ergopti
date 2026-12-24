@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://ergopti.com/schema/config.schema.json",
-	"title": "Ergopti+ user configuration (v2)",
+	"title": "Ergoptia user configuration (v2)",
 	"description": "JSON Schema strict for the unified config.toml consumed by both the AHK and Hammerspoon drivers. Validated at boot — strict in dev (ERGOPTI_DEV=1), warn-only in prod.",
 	"type": "object",
 	"additionalProperties": false,

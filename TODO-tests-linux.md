@@ -93,7 +93,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       the red row « L’extension GNOME Shell d’Ergopti ne signale pas le focus », whose click says to enable it, and the
       log has one « sends no focus report (inactive, state inactive) » line; turn it back on: the row leaves at the
       next menu open and the log says « reports focus again (after inactive) ». On a GNOME newer than the extension's
-      `shell-version` list the row says to update Ergopti+ (out_of_date); right after a first install, before a new
+      `shell-version` list the row says to update Ergoptia (out_of_date); right after a first install, before a new
       login, it says to log out and back in (absent). Note what a GNOME Shell that lists the extension active but
       sends nothing does: the row should appear 10 s after start (silent).
 - [ ] <!-- field-point: physical_acceptance --> Physical acceptance: evdev/uinput grabs, polkit, autostart, Wayland
@@ -126,7 +126,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       the mouse, turn the wheel, touch the touchpad (absolute pad and relative pad), switch window (the 250 ms poll),
       press F5: each cancels and hides. The validation digits and the navigation chords keep a shown prediction.
 - [ ] <!-- field-point: local_server_rows_paused --> Local server rows while paused (EDD-1, `edd1-local-server-rows`):
-      with LM Studio or oMLX running and listed in the model selector page's API group, pause Ergopti+: the server's
+      with LM Studio or oMLX running and listed in the model selector page's API group, pause Ergoptia: the server's
       models stay listed and live; choose one, then set an address (« Local server at another address ») and a key: each
       is saved at once and the page shows the choice, its rows without actions until the resume. « Search for local
       servers again » shows the paused notification once and probes nothing: no « probed » log line while paused, «
@@ -150,12 +150,12 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       owner on this session ».
 - [ ] <!-- field-point: tray_host_missing --> No tray host (TRAY-03, fixed 2026-11-21): on GNOME (Wayland, then X11)
       without the AppIndicator extension, start the daemon with `--tray`: about 15 s after « Tray icon created » a
-      window « Ergopti+ has no tray icon on this desktop » and a notification say it in the configured language and
+      window « Ergoptia has no tray icon on this desktop » and a notification say it in the configured language and
       name `gnome-shell-extension-appindicator`, and the log holds « No tray host (watcher false, host nil, XEmbed tray
       false) ». Then enable the extension, log in again: nothing is said and the log holds « Tray host present ». On
       KDE Plasma and on an X11 panel with only an XEmbed tray (i3bar, an old XFCE panel), nothing is said either. On
-      GNOME and KDE, left-click and right-click the icon (both open the menu?) and let Orca read it: « Ergopti+ », then
-      « Ergopti+ (paused) » after a pause.
+      GNOME and KDE, left-click and right-click the icon (both open the menu?) and let Orca read it: « Ergoptia », then
+      « Ergoptia (paused) » after a pause.
 - [ ] <!-- field-point: update_windows --> Updates and download windows (UPD-02 to UPD-09, 2026-11-21), on a
       standalone install offered a newer release, Orca on: About > Check for updates; Orca reads « Checking for
       updates… » then the answer without a focus move, and Escape closes the window. Click Update: the bar moves with
@@ -191,7 +191,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
 - [ ] <!-- field-point: tray_icon_missing --> Missing tray logo (TRAY-05, 2026-11-21): on a desktop with a tray host,
       in a copy of the install, move `_shared/tray/data/ergopti_tray_paused.png` away and start the daemon with
       `--tray`: running, the usual logo; pause: the panel draws the themed warning sign, not the running logo, Orca
-      reads « Ergopti+ (paused, icon file missing, reinstall Ergopti+) » in the configured language, and the log
+      reads « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in the configured language, and the log
       holds one error naming the file, not one per pause; resume: the logo comes back. Put the file back.
 - [ ] <!-- field-point: pickers_prompts --> Pickers and prompts (PCK-03, PCK-04, PCK-06, PCK-09, 2026-11-21), Orca
       on: AI > Generation > Context length > Other value…, type « 250,5 » then Save: the window stays open and Orca
@@ -296,7 +296,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       menu from the keyboard (GNOME with its extension, KDE): Orca reads « Ergopti+ », and « Ergopti+ (en pause) »
       once paused (the icon's description, set since the third pass); every item runs. 2. The GTK dialogs (text
       entry, entry with choices, list): Orca reads each field with its caption, and a dialog opened without a
-      title is « Ergopti+ » in Alt+Tab. 3. Studio and the other WebKit windows: title read, focus inside the page
+      title is « Ergoptia » in Alt+Tab. 3. Studio and the other WebKit windows: title read, focus inside the page
       on open, Tab walks every control. 4. With the screen reader on (Super+Alt+S, so
       `org.gnome.desktop.a11y.applications screen-reader-enabled` is true): a hotstring preview and an AI
       prediction are spoken when they appear (the window is an AT-SPI notification named by its rows; check

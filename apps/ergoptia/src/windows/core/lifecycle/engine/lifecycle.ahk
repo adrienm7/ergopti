@@ -677,7 +677,7 @@ Ergopti_OnSuspendEnter() {
 		; Pausing ends live mode: it is not resumed with the driver, the user
 		; turns it on again ("pause = tout éteint").
 	_LifecycleRunRequiredStep(Transition, "llm-live-mode",
-		() => LLM_Engine_LiveStop("Ergopti+ was paused"))
+		() => LLM_Engine_LiveStop("Ergoptia was paused"))
 	_LifecycleRunRequiredStep(Transition, "llm-generation-timer", LLM_Engine_CancelTimer)
 		; Stop in-flight generation AND clear the prediction cache so a suggestion
 		; produced before the pause cannot re-render after resume on a rebuilt
