@@ -1192,13 +1192,13 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 			lookup[row.section:lower()][row.key:lower()] = nil
 		else ordinary[#ordinary + 1] = row end
 	end
+	local model_path = { "llm", "models", ConfigKeys.LEAF.USER_MODELS }
 	if model_row then
-		local target = { "llm", "models", ConfigKeys.LEAF.USER_MODELS }
 		for _, row in ipairs(ordinary) do
 			local path_segments = row_path(row)
 			local collides = true
-			for index = 1, math.min(#target, #path_segments) do
-				if target[index] ~= path_segments[index]:lower() then collides = false; break end
+			for index = 1, math.min(#model_path, #path_segments) do
+				if model_path[index] ~= path_segments[index]:lower() then collides = false; break end
 			end
 			if collides then return false, "another batch row collides with saved model record ownership" end
 		end
@@ -1604,7 +1604,43 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 			pending[section] = nil
 		end
 	end
+	--- Appends one header per section no header, dotted line or inline table holds.
+	--- @param joined boolean|nil Whether the first header needs no blank line above it.
+	local function append_new_tables(joined)
+		for _, section in ipairs(TableUtil.sorted_keys(pending)) do
+			lines[#lines + 1] = (joined and "" or "\n") .. "[" .. section .. "]\n"
+			joined = false
+			for _, u in ipairs(pending[section]) do
+				lines[#lines + 1] = key_text(u.key, u.literal_key) .. " = " .. to_toml_value(u) .. "\n"
+			end
+		end
+	end
+	-- The bytes up to the next header belong to a saved model record, so a table
+	-- appended after a list that ends the file would edit its last record. New
+	-- tables then go above the list and the comment lines that introduce it.
+	local above_list = nil
+	if model_row and next(pending) ~= nil then
+		for _, header in ipairs(scanned.headers) do
+			if not has_prefix(header.segments, model_path, false) then above_list = nil
+			else above_list = above_list or header.index end
+		end
+		local held = 0
+		for _, record in ipairs(scanned.records) do
+			if above_list and record.last < above_list then held = record.last end
+		end
+		while above_list and above_list - 1 > held and scanned.lines[above_list - 1].text:find("^[ \t]*#") do
+			above_list = above_list - 1
+		end
+	end
 	for index, line in ipairs(scanned.lines) do
+		if index == above_list then
+			local bare = index == 1 and Bom.strip_prefix(line.text) or line.text
+			local joined = index == 1 or scanned.lines[index - 1].text:find("^[ \t]*$") ~= nil
+			lines[#lines + 1] = line.text:sub(1, #line.text - #bare)
+			append_new_tables(joined)
+			lines[#lines + 1] = "\n"
+			line = { text = bare, eol = line.eol }
+		end
 		if replacements[index] then lines[#lines + 1] = replacements[index]
 		elseif not removed[index] then lines[#lines + 1] = line.text .. line.eol end
 		local ended = line.eol ~= ""
@@ -1620,13 +1656,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		end
 	end
 
-	for _, section in ipairs(TableUtil.sorted_keys(pending)) do
-		local entries = pending[section]
-		lines[#lines + 1] = "\n[" .. section .. "]\n"
-		for _, u in ipairs(entries) do
-			lines[#lines + 1] = key_text(u.key, u.literal_key) .. " = " .. to_toml_value(u) .. "\n"
-		end
-	end
+	if above_list == nil then append_new_tables() end
 
 	local content = table.concat(lines)
 	if model_row then
