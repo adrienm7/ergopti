@@ -1,0 +1,26 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"{ergoptia.shared}/menu/**/*.lua",
+				"{ergoptia.shared}/tray/**/*.lua",
+				"!{ergoptia.shared}/menu/**/_generated/**",
+				"{ergoptia.linux}/menu/**/*.lua",
+				"{ergoptia.linux}/tray/**/*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.shared}/menu/**/*.lua",
+				"{ergoptia.shared}/tray/**/*.lua",
+				"!{ergoptia.shared}/menu/**/_generated/**",
+				"{ergoptia.macos}/menu/**/*.lua",
+				"{ergoptia.macos}/tray/**/*.lua"
+			]
+		}
+	],
+	"equivalents": []
+}
