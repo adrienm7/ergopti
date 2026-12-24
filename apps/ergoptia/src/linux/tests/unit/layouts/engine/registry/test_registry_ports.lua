@@ -13,6 +13,8 @@ local helpers = require("tests.helpers")
 local Stage = require("tests.support.layouts.engine.registry.registry_ports_stage")
 
 local ETAG = Stage.DIR .. ".index.etag.download"
+-- The registry folder the package ships below the driver, as the shared defaults name it.
+local SHIPPED = "/driver/" .. (Stage.new()).settings().folder .. "/"
 local MKDIR = "shell /trusted/mkdir -p '" .. Stage.DIR .. "' 2>/dev/null"
 
 local function requests()
@@ -184,7 +186,7 @@ local function files()
 	end)
 
 	helpers.it("finds what the package ships below the driver, and hands on the rest", function()
-		local _, stage = Stage.new({ source_run = "source run", files = { ["/driver/packages/layout/layouts/catalog/common/index.json"] = "{}",
+		local _, stage = Stage.new({ source_run = "source run", files = { [SHIPPED .. "index.json"] = "{}",
 			["/driver/xkb_generation/data/key_sym.json"] = "{}", ["/driver/xkb_installation/user_layout_installer.py"] = "",
 			["/driver/xkb_system/xkb_installation/install.sh"] = "" } })
 		local kept = nil
@@ -194,7 +196,7 @@ local function files()
 		helpers.assert_eq(kept, "ergol")
 		local deps = stage.deps()
 		helpers.assert_eq({ deps.local_dir, deps.local_source, deps.bundled_dir, deps.converter_data, deps.installer, deps.system_installer },
-			{ Stage.DIR, "source run", "/driver/packages/layout/layouts/catalog/common/", "/driver/xkb_generation/data",
+			{ Stage.DIR, "source run", SHIPPED, "/driver/xkb_generation/data",
 				"/driver/xkb_installation/user_layout_installer.py", "/driver/xkb_system/xkb_installation/install.sh" })
 		helpers.assert_contains(deps.keycodes, "/layouts/data/mac_keycodes.json")
 		stage.trace = {}
@@ -289,13 +291,12 @@ local function settings()
 	end)
 
 	helpers.it("finds the shipped Ergopti extension without the updater", function()
-		local CATALOGUE = "/driver/packages/layout/layouts/catalog/common/"
-		local R, stage = Stage.new({ files = { [CATALOGUE .. "index.json"] = "{}", [CATALOGUE .. "ergopti/manifest.toml"] = "" } })
+		local R, stage = Stage.new({ files = { [SHIPPED .. "index.json"] = "{}", [SHIPPED .. "ergopti/manifest.toml"] = "" } })
 		stage.with({ ["updater.engine.manager"] = "absent" }, function()
-			helpers.assert_eq(R.shipped_extension_root(), { pack = CATALOGUE .. "ergopti" })
+			helpers.assert_eq(R.shipped_extension_root(), { pack = SHIPPED .. "ergopti" })
 		end)
 		helpers.assert_eq(#stage.logged.warn, 0)
-		stage.files[CATALOGUE .. "ergopti/manifest.toml"] = nil
+		stage.files[SHIPPED .. "ergopti/manifest.toml"] = nil
 		helpers.assert_nil(R.shipped_extension_root())
 		helpers.assert_eq(#stage.logged.warn, 1)
 		helpers.assert_eq(R.shipped_extension_root({ settings = { ergopti_family = "fam" }, bundled_dir = "/b/", exists = function() return true end }),
