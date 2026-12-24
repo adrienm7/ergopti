@@ -902,6 +902,8 @@ _LogBootProgress("loading LLM modules")
 #Include ../ai/engine/api/common.ahk
 #Include ../ai/engine/api/token_crypto.ahk
 #Include unit/ai/api/test_common.ahk
+#Include unit/ai/settings/test_inference_constants.ahk
+#Include unit/ai/settings/test_request_policies.ahk
 #Include ../ai/engine/ollama/install_files_port.ahk
 #Include ../ai/engine/ollama/runtime_owner.ahk
 #Include ../ai/engine/ollama/deps_checker.ahk
