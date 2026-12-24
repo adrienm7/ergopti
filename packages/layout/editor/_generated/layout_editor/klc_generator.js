@@ -996,7 +996,11 @@ function renderC(model, context) {
 /** The comma-separated four-part version of a.b.c[.d]. */
 function rcVersion(version) {
 	const parts = String(version).split('.');
-	if (parts.length < 3 || parts.length > 4 || parts.some((part) => !/^\d+$/.test(part)))
+	if (
+		parts.length < 3 ||
+		parts.length > 4 ||
+		parts.some((part) => !/^\d+$/.test(part) || Number(part) > 0xffff)
+	)
 		throw new Error(`layout version '${version}' must be a.b.c[.d]`);
 	while (parts.length < 4) parts.push('0');
 	return parts.join(',');
@@ -1142,6 +1146,12 @@ function renderKlc(model, context) {
 	return lines.join('\n');
 }
 
+// The metadata the sources quote.
+const QUOTED_TEXTS = Object.freeze({
+	meta: ['name', 'author', 'licence'],
+	spec: ['layout_text', 'layout_description', 'locale_name', 'language_name']
+});
+
 /**
  * Every generated source of one layout.
  * @param {object} canonical - Canonical keylayout.
@@ -1158,6 +1168,11 @@ function generate(canonical, context) {
 		);
 	if (!/^[0-9A-F]{4}$/.test(context.spec.language_id))
 		throw new Error(`language_id '${context.spec.language_id}' must be four upper-case hex digits`);
+	// These texts are written between quotes, one a line, in the KLC and the resource script.
+	for (const [part, fields] of Object.entries(QUOTED_TEXTS))
+		for (const field of fields)
+			if (/["\u0000-\u001f]/.test(context[part][field]))
+				throw new Error(`${part}.${field} holds a quote or a control character`);
 	const bits = context.modifierBits || [];
 	const model = buildModel(
 		canonical,
