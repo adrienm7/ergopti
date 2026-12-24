@@ -56,7 +56,7 @@ modules de dispositions, et les noms Unicode des caractères à la page qui l’
 
 ## API publique
 
-<!-- translates: 827a73897832 -->
+<!-- translates: 8a4d9e6119f1 -->
 
 Le point d’entrée public est `src/web/index.js`, importé sous le nom `@ergopti/keyviz` ; la feuille de style est
 `@ergopti/keyviz/keyviz.css`. Rien d’autre ne doit être importé depuis l’extérieur du paquet. Ce point d’entrée réexporte
@@ -111,7 +111,7 @@ textes `name` et `description` disent aux technologies d’assistance ce que la 
 masqué aux technologies d’assistance, la page doit aussi le dire en mots. Une `action` indique ce que lance une touche, par
 exemple `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start', corner: 'q' }`. Le signe est alors dessiné
 au-dessus des mots, et le caractère habituel de la touche dans son coin. Les mots passent à la ligne à une taille lisible
-et ne sont jamais comprimés ; un trait d’union conditionnel indique où en couper un. Un `tooltip` est ce qui s’affiche au
+et ne sont jamais comprimés ; un trait d’union conditionnel indique où en couper un. Le texte `held` ajoute une bande pleine, qui dit ce que fait la touche quand elle est maintenue. Un `tooltip` est ce qui s’affiche au
 survol du pointeur ; une touche dessinée comme une figure n’en a pas. Un éditeur passe `onMove({from, to, copy})` pour que
 l’on puisse faire glisser une touche sur une autre. Son `focusKey` désigne la touche qui porte l’arrêt de tabulation du
 clavier. Avec `layerKeys: false`, c’est la page qui décide de l’effet de toutes les touches, y compris les touches mortes
@@ -131,8 +131,9 @@ const keyboard = mountKeyviz(element, {
 ```
 
 Une page qui affiche un clavier à elle, sans rien monter, importe `@ergopti/keyviz/drawing`. Ce module contient le modèle
-de vue, les moteurs de rendu et les déplacements entre touches. Les géométries fournies, le lecteur de `.keylayout` et le
-clavier interactif n’y sont pas. Il pèse environ moitié moins, pour un dessin identique.
+de vue, les moteurs de rendu et les déplacements entre touches. Les géométries fournies, le lecteur de `.keylayout` et le clavier interactif n’y sont pas, ni la légende des touches qui lancent une `action`. Il pèse environ un tiers de l’ensemble, pour un dessin identique.
+
+Le clavier interactif dessine lui-même ces légendes. Une page qui produit des chaînes de caractères doit fournir la légende : `renderSvg(view, { actionLegend: renderActionLegend })`.
 
 Sans `onLayerState`, le clavier garde l’état lui-même (`nextLayerState` et `layerStateOptions` sont exportées pour les
 pages qui veulent suivre les mêmes règles).

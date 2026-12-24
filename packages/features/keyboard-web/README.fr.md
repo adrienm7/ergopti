@@ -2,9 +2,9 @@
 
 # @ergopti/keyboard-web
 
-<!-- translates: cf3a4668d6a2 -->
+<!-- translates: a2426af6d369 -->
 
-Les adaptateurs des fonctionnalités du clavier pour le navigateur : CapsWord, la couche de navigation, la touche de répétition et la touche magique. Ils rejouent les corpus de test communs aux pilotes.
+CapsWord, une couche de navigation et une touche de répétition pour le navigateur, à partir de simples événements clavier.
 
 ## Rôle
 

@@ -2,10 +2,9 @@
 
 # @ergopti/optimizer
 
-<!-- translates: 0f3451a8909b -->
+<!-- translates: 90b1dd4faf1f -->
 
-Cherche de meilleures dispositions de clavier en échangeant des touches, guidé
-par la note de l’analyseur, pour le Lab et pour la page de l’optimiseur du site.
+Pour trouver une meilleure disposition de clavier à partir de ses propres textes.
 
 ## Rôle
 

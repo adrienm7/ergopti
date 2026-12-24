@@ -2,9 +2,9 @@
 
 # @ergopti/emulator
 
-<!-- translates: 023ba3de3eff -->
+<!-- translates: 829d47305fd1 -->
 
-Réunit les adaptateurs web en une émulation de l’application, qui transforme en direct les appuis physiques en texte tapé, pour le site.
+Pour taper dans une page web comme si un logiciel remappait le clavier. Une disposition avec ses touches mortes, des couches, CapsWord, des touches tap-hold et des abréviations se combinent en simples modifications d’un champ de texte.
 
 ## Rôle
 
