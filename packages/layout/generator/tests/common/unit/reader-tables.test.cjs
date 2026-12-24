@@ -310,6 +310,10 @@ test('the modifiers, the characters and the scan codes are mandatory', () => {
 	refused(small({ modNumber: null }), fault);
 	refused(small({ tables: null }), fault);
 	refused(small({ scan: null }), fault);
+	// The modifiers' own list is one pointer further; an empty list is still a list.
+	const image = small({}, { relocs: { 'slot:pVkToBit': null } });
+	refused(image.poke('slot:pVkToBit', 0, 4, 0).poke('slot:pVkToBit', 4, 4, 0), fault, 'pVkToBit');
+	assert.deepEqual(layoutOf({ bits: [] }).modifiers, []);
 });
 
 test('the keyboard type is 4, or 7 with the 106-key sub-type', () => {
