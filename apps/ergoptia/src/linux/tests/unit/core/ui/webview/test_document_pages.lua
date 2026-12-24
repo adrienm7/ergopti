@@ -55,7 +55,6 @@ local function owned(metadata, code)
 end
 
 helpers.describe("a document page's proof (Linux)", function()
-
 	helpers.it("is a nonce read, a challenge, a confirmation, then its first ready", function()
 		Double.with(nil, function(manager, native)
 			local bridge = open(manager, native)
@@ -110,7 +109,6 @@ helpers.describe("a document page's proof (Linux)", function()
 end)
 
 helpers.describe("what a document proof lets through (Linux)", function()
-
 	helpers.it("is asked of every page written to later", function()
 		for _, app in ipairs({ "changelog", "download_window", "model_browser", "personal_info_editor" }) do
 			Double.with(nil, function(manager, native)
@@ -160,7 +158,6 @@ helpers.describe("what a document proof lets through (Linux)", function()
 end)
 
 helpers.describe("how long a document proof lasts (Linux)", function()
-
 	helpers.it("is current while the page is, and retained while a load is only announced", function()
 		Double.with(nil, function(manager, native)
 			open(manager, native)
@@ -212,7 +209,6 @@ helpers.describe("how long a document proof lasts (Linux)", function()
 end)
 
 helpers.describe("how a document proof ends and starts again (Linux)", function()
-
 	helpers.it("ends as its window starts to close, and an old window ends no newer proof", function()
 		Double.with(nil, function(manager, native)
 			open(manager, native)
@@ -256,7 +252,6 @@ helpers.describe("how a document proof ends and starts again (Linux)", function(
 end)
 
 helpers.describe("a proof that comes too late (Linux)", function()
-
 	helpers.it("ignores a nonce that comes after the window is gone", function()
 		Double.with(nil, function(manager, native)
 			open(manager, native)
@@ -283,7 +278,6 @@ local function announced()
 end
 
 helpers.describe("a document page that never proves itself (Linux)", function()
-
 	helpers.it("is announced once, by its timer or by the windows' idle handler", function()
 		for label, expire in pairs({
 			["timer"] = function(native) native.timers[1].expired() end,
@@ -315,7 +309,6 @@ helpers.describe("a document page that never proves itself (Linux)", function()
 end)
 
 helpers.describe("who hears of an unproven document (Linux)", function()
-
 	helpers.it("is announced only by a running daemon that is still the same", function()
 		local I18n = require("core.i18n.engine.i18n")
 		local real_get = I18n.get
@@ -372,7 +365,6 @@ helpers.describe("who hears of an unproven document (Linux)", function()
 end)
 
 helpers.describe("a document page without its window (Linux)", function()
-
 	helpers.it("lost while its window opens is announced, unless a later window took over", function()
 		for _, later in ipairs({ false, true }) do
 			Double.with(nil, function(manager, native)
@@ -436,7 +428,6 @@ helpers.describe("a document page without its window (Linux)", function()
 end)
 
 helpers.describe("a document page's timer (Linux)", function()
-
 	helpers.it("is closed before the manager is stopped, and the loop stays awake for it", function()
 		Double.with(nil, function(manager, native)
 			native.hold_timers = true
