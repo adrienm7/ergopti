@@ -18,6 +18,10 @@ local M = {}
 -- Prefix of a stored key the fake Keychain resolves on demand
 M.KEYCHAIN_PREFIX = "keychain:"
 
+-- A profile whose answer holds several predictions, and one that asks for one
+M.BATCH_PROFILE = { id = "b", batch = true, system_single = "Base.", system_multi_template = "Give {n} blocks." }
+M.SINGLE_PROFILE = { id = "s", batch = false, system_single = "Base." }
+
 -- api_remote creates its long-lived HTTP clients in this order at load
 local CLIENT_ORDER = { "infer", "check", "listing", "warmup", "vision", "probe", "access" }
 
@@ -157,19 +161,9 @@ end
 -- =====================================
 -- =====================================
 
---- Loads a fresh backend over fresh ports.
---- @return table world { api, clients, sent, timers, reads, logs, metrics, … }
-function M.new()
-	local world = { clients = {}, sent = {}, timers = {}, reads = {}, logs = {}, created = {},
-		metrics = { ok = {}, failed = {} }, stored = {}, clock = 1000, paused = false, epoch = 1 }
-	for name in pairs(package.loaded) do
-		if type(name) == "string" and name:match("^ai%.engine") then package.loaded[name] = nil end
-	end
-	-- The immutable registry is read once, not once per world
-	helpers.provide_timings()
-	-- Bound to the native double of the world that loads it
-	package.loaded["core.fs.adapters.json_codec"] = nil
-	local real_http = require("core.network.adapters.http_client")
+--- Replaces every port but HTTP by its double.
+--- @param world table
+local function install_ports(world)
 	package.loaded["core.logger.engine.logger"] = new_logger(world)
 	package.loaded["core.events.timer_scheduler"] = new_scheduler(world)
 	package.loaded["ai.engine.api.token_crypto"] = new_keychain(world)
@@ -199,7 +193,14 @@ function M.new()
 		get_pause_epoch = function() return world.epoch end,
 		is_paused = function() return world.paused end,
 	}
-	package.loaded["core.network.adapters.http_client"] = {
+end
+
+--- Builds the HTTP module double, its two encoders the real ones.
+--- @param world table
+--- @param real_http table
+--- @return table module
+local function new_http(world, real_http)
+	return {
 		new = function(options)
 			if world.refuse_clients then error(world.refuse_clients, 0) end
 			if world.broken_client ~= nil then return world.broken_client end
@@ -213,12 +214,11 @@ function M.new()
 		encodeForQuery = real_http.encodeForQuery,
 		encodePathSegment = real_http.encodePathSegment,
 	}
-	world.api = helpers.load_with_stubs("ai.engine.api.remote")
-	-- The next world reads the real module again for its two encoders
-	package.loaded["core.network.adapters.http_client"] = real_http
-	world.servers = require("ai.engine.local_servers.local_servers")
-	assert(#world.created == #CLIENT_ORDER, "api_remote creates another set of clients than this fixture names")
+end
 
+--- Gives a world the actions and assertions the suites use.
+--- @param world table
+local function add_methods(world)
 	--- Configures one entry and makes it active.
 	--- @param entry table API entry.
 	--- @return table entry
@@ -273,7 +273,29 @@ function M.new()
 				table.concat(lines, "\n")), 2)
 		end
 	end
+end
 
+--- Loads a fresh backend over fresh ports.
+--- @return table world { api, clients, sent, timers, reads, logs, metrics, … }
+function M.new()
+	local world = { clients = {}, sent = {}, timers = {}, reads = {}, logs = {}, created = {},
+		metrics = { ok = {}, failed = {} }, stored = {}, clock = 1000, paused = false, epoch = 1 }
+	for name in pairs(package.loaded) do
+		if type(name) == "string" and name:match("^ai%.engine") then package.loaded[name] = nil end
+	end
+	-- The immutable registry is read once, not once per world
+	helpers.provide_timings()
+	-- Bound to the native double of the world that loads it
+	package.loaded["core.fs.adapters.json_codec"] = nil
+	local real_http = require("core.network.adapters.http_client")
+	install_ports(world)
+	package.loaded["core.network.adapters.http_client"] = new_http(world, real_http)
+	world.api = helpers.load_with_stubs("ai.engine.api.remote")
+	-- The next world reads the real module again for its two encoders
+	package.loaded["core.network.adapters.http_client"] = real_http
+	world.servers = require("ai.engine.local_servers.local_servers")
+	assert(#world.created == #CLIENT_ORDER, "api_remote creates another set of clients than this fixture names")
+	add_methods(world)
 	return world
 end
 
@@ -347,6 +369,30 @@ function M.assert_raises(call, text)
 	helpers.assert_true(raised:find(text, 1, true) ~= nil, "expected an error holding " .. text .. ", got " .. raised)
 end
 
+--- Asserts that a scenario leaves no new global: a lost local would share one
+--- request's state with every other request.
+--- @param scenario function
+function M.assert_no_new_global(scenario)
+	-- A global an earlier case already leaked would hide this one: every name
+	-- that is no library of Lua or Hammerspoon is set aside for the scenario
+	local aside = {}
+	for name, value in pairs(_G) do
+		local private = type(name) == "string" and name:match("^_%l") ~= nil
+		if private or (type(value) ~= "function" and type(value) ~= "table") then aside[name] = value end
+	end
+	aside._VERSION = nil
+	for name in pairs(aside) do _G[name] = nil end
+	local before = {}
+	for name in pairs(_G) do before[name] = true end
+	local ok, err = xpcall(scenario, debug.traceback)
+	local created
+	for name in pairs(_G) do if not before[name] then created = name end end
+	if created ~= nil then _G[created] = nil end
+	for name, value in pairs(aside) do _G[name] = value end
+	if not ok then error(err, 0) end
+	if created ~= nil then error("the scenario created the global " .. tostring(created), 2) end
+end
+
 --- Returns a callback that raises: its caller must contain and name it.
 --- @return function
 function M.raiser() return function() error("callback broke") end end
@@ -355,5 +401,95 @@ function M.raiser() return function() error("callback broke") end end
 --- @param request table
 --- @return table body
 function M.body(request) return assert(Json.decode(request.body)) end
+
+--- Loads a backend whose active entry is given, else the OpenAI one.
+--- @param entry table|nil
+--- @return table world
+function M.active(entry)
+	local world = M.new()
+	world.use(entry or M.entry())
+	return world
+end
+
+--- Sends one raw request.
+--- @param w table World.
+--- @param spec table|nil { model, system, full, tail, options }.
+--- @return table answers, table failures Recorded callback calls.
+function M.ask(w, spec)
+	spec = spec or {}
+	local answers, on_raw = M.recorder()
+	local failures, on_fail = M.recorder()
+	w.api.request_raw(spec.model, spec.system or "Be brief.", spec.full or "Hello", spec.tail or "lo", 0.3, 50,
+		on_raw, on_fail, spec.options)
+	return answers, failures
+end
+
+--- Asserts a single failure call and its arguments.
+function M.assert_failure(failures, arguments, first)
+	helpers.assert_eq(#failures, 1)
+	helpers.assert_eq(failures[1].n, arguments)
+	if first ~= nil then helpers.assert_eq(failures[1][1], first) end
+end
+
+--- Records on_success with the texts it carried at that moment, since the
+--- strategies hand over a table they keep filling.
+function M.success_recorder()
+	local calls = {}
+	return calls, function(results, ms, final, partial)
+		local texts = {}
+		for index, prediction in ipairs(results) do texts[index] = prediction.to_type end
+		calls[#calls + 1] = { texts = table.concat(texts, "|"), ms = ms, final = final, partial = partial }
+	end
+end
+
+--- The sampling of a sent request.
+function M.sampling(request)
+	local body = M.body(request)
+	return body.temperature, body.max_tokens
+end
+
+--- Asserts two numbers equal but for the last bits.
+function M.near(actual, expected)
+	helpers.assert_true(math.abs(actual - expected) < 1e-9, "expected " .. expected .. ", got " .. tostring(actual))
+end
+
+--- Loads a backend with an active entry and the engine settings its prompts read.
+--- @return table world
+function M.with_engine()
+	local world = M.new()
+	world.load_engine()
+	world.use(M.entry())
+	return world
+end
+
+--- Asserts the only failure of a request.
+function M.assert_failed(outcome, reason)
+	helpers.assert_eq(#outcome.failures, 1)
+	helpers.assert_eq(outcome.failures[1][1], reason)
+	helpers.assert_eq(#(outcome.texts or {}), 0)
+end
+
+--- Loads a backend holding the given entries, none active.
+function M.configured(...)
+	local w = M.new()
+	w.api.set_entries({ ... })
+	return w
+end
+
+--- An LM Studio entry at an address the user typed.
+function M.lmstudio(fields)
+	local entry = { id = "l1", provider = "lmstudio", token = "", model = "", base_url = "http://127.0.0.1:9999/v1" }
+	for key, value in pairs(fields or {}) do entry[key] = value end
+	return entry
+end
+
+--- A generic entry on a loopback port no catalogue server claims.
+--- @param fields table|nil Fields that replace the defaults.
+--- @return table entry
+function M.compat(fields)
+	local entry = { id = "g1", provider = "openai_compat", token = "", model = "m", base_url = "http://127.0.0.1:5555/v1" }
+	for key, value in pairs(fields or {}) do entry[key] = value end
+	return entry
+end
 
 return M

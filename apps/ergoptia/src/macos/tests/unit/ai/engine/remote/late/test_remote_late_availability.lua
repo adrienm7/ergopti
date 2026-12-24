@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_remote_late_availability.lua
+--- tests/unit/ai/engine/remote/late/test_remote_late_availability.lua
 
 --- ==============================================================================
 --- MODULE: Remote API Availability Check
@@ -10,14 +10,9 @@
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.ai.engine.remote_late_fixture")
+local world_of = Fixture.active
 
 local STORED = Fixture.KEYCHAIN_PREFIX .. "e1"
-
-local function world_of(entry)
-	local w = Fixture.new()
-	w.use(entry or Fixture.entry())
-	return w
-end
 
 --- Starts one check and records its three outcomes.
 --- @return table outcome { started, available, missing, cancelled }
@@ -98,6 +93,9 @@ helpers.describe("remote availability: verdicts", function()
 		helpers.assert_eq(outcome.missing[1][2], 0)
 		w.assert_logged("warn", "Availability check failed: provider 'backboard' answered HTTP 0.")
 	end)
+end)
+
+helpers.describe("remote availability: verdicts (part 2)", function()
 
 	helpers.it("reports each refusal before the network", function()
 		for _, case in ipairs({
@@ -113,10 +111,20 @@ helpers.describe("remote availability: verdicts", function()
 			assert_counts(outcome, 0, 1, 0)
 			helpers.assert_eq(outcome.missing[1][1], case.unreachable, case.line)
 			w.assert_logged(case.level, case.line)
+			helpers.assert_eq(w.logged("error", ""), case.level == "error" and 1 or 0, "nothing follows the refusal")
 			helpers.assert_eq(#w.sent, 0)
 		end
 	end)
 end)
+
+--- Starts a check from the cancellation of an older one, which a third check
+--- then supersedes without having seen it.
+local function reentrant(w)
+	local inner
+	w.api.check_availability(nil, nil, nil, function() inner = inner or check(w) end)
+	local outer = check(w)
+	return inner, outer
+end
 
 helpers.describe("remote availability: lost checks", function()
 
@@ -153,15 +161,6 @@ helpers.describe("remote availability: lost checks", function()
 		assert_counts(first, 0, 0, 1)
 	end)
 
-	--- Starts a check from the cancellation of an older one, which a third check
-	--- then supersedes without having seen it.
-	local function reentrant(w)
-		local inner
-		w.api.check_availability(nil, nil, nil, function() inner = inner or check(w) end)
-		local outer = check(w)
-		return inner, outer
-	end
-
 	helpers.it("a check started from a cancellation is superseded before its request", function()
 		local w = world_of(Fixture.entry({ token = STORED }))
 		local inner, outer = reentrant(w)
@@ -183,6 +182,9 @@ helpers.describe("remote availability: lost checks", function()
 		w.sent[3].answer(Fixture.models_answer("a"))
 		assert_counts(outer, 1, 0, 0)
 	end)
+end)
+
+helpers.describe("remote availability: lost checks (part 2)", function()
 
 	helpers.it("gives no verdict when the script paused, its state broke or the entry was swapped", function()
 		for _, change in ipairs({
@@ -196,6 +198,14 @@ helpers.describe("remote availability: lost checks", function()
 			w.sent[1].answer(Fixture.models_answer("a"))
 			assert_counts(outcome, 0, 0, 1)
 			helpers.assert_eq(outcome.cancelled[1][1], "stale_identity")
+			helpers.assert_eq(w.logged("warn", ""), 0)
+
+			local failed = world_of()
+			outcome = check(failed)
+			change(failed)
+			failed.sent[1].answer({ ok = false, status = 500 })
+			assert_counts(outcome, 0, 0, 1)
+			helpers.assert_eq(failed.logged("warn", ""), 0, "a lost check names no failure")
 		end
 	end)
 

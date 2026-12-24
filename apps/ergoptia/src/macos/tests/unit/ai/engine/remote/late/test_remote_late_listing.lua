@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_remote_late_listing.lua
+--- tests/unit/ai/engine/remote/late/test_remote_late_listing.lua
 
 --- ==============================================================================
 --- MODULE: Remote API Model Listing
@@ -10,14 +10,9 @@
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.ai.engine.remote_late_fixture")
+local world_of = Fixture.active
 
 local STORED = Fixture.KEYCHAIN_PREFIX .. "e1"
-
-local function world_of(entry)
-	local w = Fixture.new()
-	w.use(entry or Fixture.entry())
-	return w
-end
 
 --- Asserts one callback call.
 local function assert_done(calls, ok, detail)
@@ -97,6 +92,9 @@ helpers.describe("remote model listing", function()
 			helpers.assert_eq(#w.sent, 0)
 		end
 	end)
+end)
+
+helpers.describe("remote model listing (part 2)", function()
 
 	helpers.it("names a provider it cannot list", function()
 		for _, fields in ipairs({ { provider = "backboard" }, { provider = "ghost" }, { base_url = "ftp://x.test" } }) do

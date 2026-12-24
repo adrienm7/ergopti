@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_remote_late_warmup.lua
+--- tests/unit/ai/engine/remote/late/test_remote_late_warmup.lua
 
 --- ==============================================================================
 --- MODULE: Remote API Warmup Ownership
@@ -10,15 +10,7 @@
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.ai.engine.remote_late_fixture")
-
---- Loads a backend whose active entry is given.
---- @param entry table|nil
---- @return table world
-local function world_of(entry)
-	local w = Fixture.new()
-	w.use(entry or Fixture.entry())
-	return w
-end
+local world_of = Fixture.active
 
 --- Asserts that a refused warmup reported once, sent nothing and left nothing
 --- for a pause to retain: a pause then a resume sends no ping.
@@ -94,6 +86,14 @@ helpers.describe("remote warmup: a sent ping", function()
 		refused.assert_logged("error", "Remote warmup GET acquisition failed: false.")
 		refused.clients.warmup.reply = nil
 		assert_refused(refused, acquired, returned, 1)
+	end)
+
+	helpers.it("keeps the state of a refused dispatch to itself", function()
+		local w = world_of()
+		w.clients.warmup.reply = Fixture.models_answer("a")
+		w.clients.warmup.accept = false
+		w.clients.warmup.on_send = function(request) request.answer({ ok = false, status = 500 }) end
+		Fixture.assert_no_new_global(function() w.api.warmup("m") end)
 	end)
 
 	helpers.it("refuses when the HTTP client raises", function()
@@ -179,6 +179,7 @@ helpers.describe("remote warmup: refusals before any ping", function()
 		local acquired, on_acquired = Fixture.recorder()
 		local returned = w.api.warmup("m", nil, on_acquired)
 		w.assert_logged("warn", "names provider 'ghost'")
+		helpers.assert_eq(w.logged("error", ""), 0, "nothing follows the refusal")
 		assert_refused(w, acquired, returned)
 	end)
 
@@ -187,6 +188,7 @@ helpers.describe("remote warmup: refusals before any ping", function()
 		local acquired, on_acquired = Fixture.recorder()
 		local returned = w.api.warmup("m", nil, on_acquired)
 		w.assert_logged("error", "Remote warmup refused invalid endpoint configuration for provider 'openai' (entry 'e1')")
+		helpers.assert_eq(w.logged("error", ""), 1, "nothing follows the refusal")
 		assert_refused(w, acquired, returned)
 	end)
 
@@ -211,15 +213,16 @@ helpers.describe("remote warmup: refusals before any ping", function()
 			local acquired, on_acquired = Fixture.recorder()
 			local returned = w.api.warmup("m", nil, on_acquired)
 			helpers.assert_eq(w.logged("error", case.line), 1, case.line)
+			helpers.assert_eq(w.logged("error", ""), 1, "one refusal, one line")
 			w.api.resolve_active_entry = resolve
 			assert_refused(w, acquired, returned)
 		end
 	end)
 end)
 
-helpers.describe("remote warmup: a stored key", function()
+local STORED = Fixture.KEYCHAIN_PREFIX .. "e1"
 
-	local STORED = Fixture.KEYCHAIN_PREFIX .. "e1"
+helpers.describe("remote warmup: a stored key", function()
 
 	helpers.it("pings only once the Keychain answered", function()
 		local w = world_of(Fixture.entry({ token = STORED }))
@@ -283,6 +286,9 @@ helpers.describe("remote warmup: a stored key", function()
 		late(true, "sk-stored")
 		helpers.assert_eq(#w.sent, 0)
 	end)
+end)
+
+helpers.describe("remote warmup: a stored key (part 2)", function()
 
 	helpers.it("refuses while the previous read cannot be cancelled", function()
 		local w = world_of(Fixture.entry({ token = STORED }))
@@ -306,6 +312,7 @@ helpers.describe("remote warmup: a stored key", function()
 		helpers.assert_eq(#acquired, 1)
 		helpers.assert_eq(acquired[1][1], false)
 		w.assert_logged("error", "Remote warmup refused over shared Keychain cleanup debt.")
+		helpers.assert_eq(w.logged("debug", "active API token unavailable"), 0, "no key is asked over a debt")
 		helpers.assert_eq(#w.sent, 0)
 		w.reads[1].cancel_result = true
 		Fixture.assert_nothing_to_resume(w)
@@ -314,21 +321,21 @@ helpers.describe("remote warmup: a stored key", function()
 	end)
 end)
 
-helpers.describe("remote warmup: a local server's address", function()
-
-	--- @param fields table|nil
-	--- @return table world, table scans Callbacks of the detections asked.
-	local function local_world(fields, answer)
-		local entry = Fixture.entry({ provider = "lmstudio", token = "" })
-		for key, value in pairs(fields or {}) do entry[key] = value end
-		local w = world_of(entry)
-		local scans = {}
-		w.api.detect_local_servers = function(on_done)
-			scans[#scans + 1] = on_done
-			return answer ~= false
-		end
-		return w, scans, entry
+--- @param fields table|nil
+--- @return table world, table scans Callbacks of the detections asked.
+local function local_world(fields, answer)
+	local entry = Fixture.entry({ provider = "lmstudio", token = "" })
+	for key, value in pairs(fields or {}) do entry[key] = value end
+	local w = world_of(entry)
+	local scans = {}
+	w.api.detect_local_servers = function(on_done)
+		scans[#scans + 1] = on_done
+		return answer ~= false
 	end
+	return w, scans, entry
+end
+
+helpers.describe("remote warmup: a local server's address", function()
 
 	helpers.it("reports the acquisition when the scan starts, and borrows the server's key", function()
 		local w, scans, entry = local_world()
@@ -336,6 +343,7 @@ helpers.describe("remote warmup: a local server's address", function()
 		helpers.assert_eq(w.api.warmup("m", nil, on_acquired), true)
 		helpers.assert_eq(#scans, 1)
 		helpers.assert_eq(acquired[1][1], true, "a resumed warmup must not wait for the scan")
+		w.assert_logged("debug", "warmup: locating local server 'lmstudio' before its ping.")
 		helpers.assert_eq(#w.sent, 0)
 		w.servers.set_port_scans({ lmstudio = { running = true, base_url = "http://127.0.0.1:4242/v1",
 			api_key = "file-key", pids = { 1 }, source = "config" } })
@@ -373,6 +381,9 @@ helpers.describe("remote warmup: a local server's address", function()
 		scans[1](true)
 		helpers.assert_eq(#w.sent, 0)
 	end)
+end)
+
+helpers.describe("remote warmup: a local server's address (part 2)", function()
 
 	helpers.it("reports an absent server and a wanted key once, never a wrong address", function()
 		for _, case in ipairs({

@@ -15,8 +15,8 @@
 --- 2. Real arity: TimerScheduler.after returns (handle, committed) with a
 ---    handle whose timer clears once stopped, and HttpClient answers a boolean,
 ---    as their adapters do.
---- 3. Exact scope: package.loaded and the hs global are restored on exit, even
----    when an assertion raises.
+--- 3. Exact scope: every cached module and the hs global are restored on exit,
+---    even when an assertion raises.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -26,26 +26,12 @@ require("core.logger.engine")
 
 local M = {}
 
--- Modules reloaded for each world and restored afterwards
-local SCOPE = {
-	"ai.engine.api.remote", "ai.engine.api.token_crypto", "metrics.engine",
-	"shortcuts.engine.script_control", "core.network.adapters.http_client",
-	"ai.engine.policy.remote_response_classifier", "ai.engine.local_servers.local_servers",
-	"ai.engine.api.provider_uses", "ai.engine.prediction.progressive_reveal",
-	"ai.engine.api.common", "ai.engine.settings.profiles", "ai.engine.api.parser",
-	"core.logger.engine.logger", "core.events.timer_scheduler", "core.fs.adapters.file_system",
-	"core.fs.adapters.json_codec", "core.fs.adapters.storage", "menu.engine.manifest_reader",
-	"ai.engine.policy.provider_config_policy", "ai.engine.api.remote_formats", "ai.engine.settings.profile_selector",
-	"ai.engine.api.parser_core", "ai.engine.prediction.prompt_builder_core", "ai.engine.local_servers.auth",
-	"ai.engine.policy.thinking_off", "ai.engine.local_servers.discovery", "ai.engine.local_servers.ports",
-	"ai.engine.local_servers.model_capabilities", "ai.engine.api.thinking_families", "ai.engine.api.access_tokens",
-	"core.lifecycle.engine.compat.utf8", "settings.engine.publication.defaults", "diagnostics.engine.operation_reporter",
-	"hotstrings.engine.catalogue.personal_files", "core.fs.engine.dir", "core.text.engine.toml.reader",
-	"core.text.engine.json", "core.fs.engine.paths", "core.text.engine.utils_core",
-	"core.text.engine.toml_codec.basic_string", "core.text.engine.toml_codec.bom",
-	"core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.reader",
-	"core.text.engine.toml_codec.record_scanner",
-}
+local Isolation = require("tests.lua.core_lifecycle.module_isolation")
+
+-- Production modules a world keeps: the logger core has one process identity,
+-- and the timings are read once from their data file
+local KEPT = { ["core.logger.engine"] = true, ["core.timing.engine.timings"] = true }
+
 
 -- The HTTP clients the module creates at load, in creation order
 local CLIENT_NAMES = { "infer", "check", "listing", "warmup", "vision", "probe", "access" }
@@ -72,10 +58,13 @@ end
 --- @param world table
 --- @return table logger
 local function logger_fake(world)
-	local logger = {
-		pcall = function(_, fn, ...) return pcall(fn, ...) end,
-		callback = function(_, _, fn, ...) return pcall(fn, ...) end,
-	}
+	local logger = { pcall = function(_, fn, ...) return pcall(fn, ...) end }
+	-- The real logger names the callback that raised
+	logger.callback = function(tag, label, fn, ...)
+		local results = table.pack(pcall(fn, ...))
+		if not results[1] then logger.error(tag, "Callback '%s' raised: %s.", label, tostring(results[2])) end
+		return table.unpack(results, 1, results.n)
+	end
 	for _, level in ipairs({ "debug", "info", "warn", "error", "trace", "done", "start", "success", "evidence" }) do
 		logger[level] = function(tag, format, ...)
 			world.logs[#world.logs + 1] = { level = level, tag = tag, text = string.format(format, ...) }
@@ -102,6 +91,8 @@ local function scheduler_fake(world)
 		local mode = table.remove(world.after_modes, 1)
 		if mode == "throw" then error("timer acquisition exploded") end
 		if mode == "refuse" then return { committed = false, observers = {} }, false end
+		-- No adapter answers this: an armed timer always comes with its native handle
+		if mode == "hollow" then return { committed = true, observers = {} }, true end
 		local handle = { timer = {}, committed = mode ~= "partial", observers = {} }
 		local timer = { delay = delay, handle = handle }
 		-- The adapter stops the native timer, then runs the work; "stuck" models
@@ -248,60 +239,83 @@ local function add_queries(world)
 	end
 end
 
+--- Runs a callback with no production module loaded yet, then restores every
+--- cached module, even when it raises.
+--- @param callback function
+local function isolated(callback)
+	local driver_root = helpers.driver_root():gsub("/$", "")
+	local shared_root = helpers.shared()
+	local restore = Isolation.capture(driver_root, shared_root)
+	for _, name in ipairs(Isolation.production_modules(driver_root, shared_root)) do
+		if not KEPT[name] then package.loaded[name] = nil end
+	end
+	local outcome = table.pack(xpcall(helpers.with_stub_scope, debug.traceback, {}, callback))
+	restore()
+	if not outcome[1] then error(outcome[2], 0) end
+end
+
+--- Writes a catalogue to a private file and points the path port at it.
+--- @param world table
+--- @param catalogue string|boolean JSON text, false (no such file) or "no_path".
+local function mount_catalogue(world, catalogue)
+	local file = os.tmpname()
+	world.catalogue_file = file
+	if type(catalogue) == "string" and catalogue ~= "no_path" then
+		local handle = assert(io.open(file, "wb"))
+		assert(handle:write(catalogue))
+		assert(handle:close())
+	else
+		os.remove(file)
+	end
+	local paths = require("core.fs.engine.paths")
+	local shared_path = paths.shared_llm_path
+	paths.shared_llm_path = function(name)
+		if name ~= "api_providers.json" then return shared_path(name) end
+		if catalogue == "no_path" then return nil end
+		return file
+	end
+end
+
+--- Installs the port fakes the module captures at load.
+--- @param world table
+--- @param options table
+local function install_ports(world, options)
+	-- Establishes the hs global and the path port; the module itself loads later
+	helpers.load_with_stubs("ai.engine.api.base_url")
+	package.loaded["core.logger.engine.logger"] = logger_fake(world)
+	package.loaded["metrics.engine"] = {}
+	package.loaded["core.events.timer_scheduler"] = scheduler_fake(world)
+	package.loaded["core.network.adapters.http_client"] = http_fake(world)
+	package.loaded["ai.engine.api.token_crypto"] = keychain_fake(world)
+	world.control = {
+		is_paused = function() return answer(world.paused, "pause state") end,
+		get_pause_epoch = function() return answer(world.epoch, "pause epoch") end,
+	}
+	package.loaded["shortcuts.engine.script_control"] = world.control
+	if options.storage then package.loaded["core.fs.adapters.storage"] = options.storage end
+	if options.catalogue ~= nil then mount_catalogue(world, options.catalogue) end
+	if options.prepare then options.prepare(world) end
+end
+
 --- Runs a callback over a freshly loaded remote backend.
 --- @param options table|nil { catalogue = JSON text, false (no such file) or
 ---   "no_path"; storage = fake storage module; prepare = function(world) run
 ---   before the module loads }.
 --- @param callback function Receives the world.
 function M.with(options, callback)
-	options = options or {}
-	helpers.with_stub_scope(SCOPE, function()
+	isolated(function()
 		local world = {
 			logs = {}, timers = {}, requests = {}, reads = {}, clients = {}, client_count = 0,
 			now = 1000, after_modes = {}, timer_cancel = true, timer_cancels = 0, timer_observe = true,
 			read_cancel = true, paused = false, epoch = 0,
 		}
 		add_queries(world)
-		-- Establishes the hs global and the path port; the module itself loads below
-		helpers.load_with_stubs("ai.engine.api.base_url")
-		package.loaded["core.logger.engine.logger"] = logger_fake(world)
-		package.loaded["metrics.engine"] = {}
-		package.loaded["core.events.timer_scheduler"] = scheduler_fake(world)
-		package.loaded["core.network.adapters.http_client"] = http_fake(world)
-		package.loaded["ai.engine.api.token_crypto"] = keychain_fake(world)
-		world.control = {
-			is_paused = function() return answer(world.paused, "pause state") end,
-			get_pause_epoch = function() return answer(world.epoch, "pause epoch") end,
-		}
-		package.loaded["shortcuts.engine.script_control"] = world.control
-		if options.storage then package.loaded["core.fs.adapters.storage"] = options.storage end
-
-		local catalogue_file
-		local paths = require("core.fs.engine.paths")
-		local shared_path = paths.shared_llm_path
-		if options.catalogue ~= nil then
-			catalogue_file = os.tmpname()
-			world.catalogue_file = catalogue_file
-			if type(options.catalogue) == "string" and options.catalogue ~= "no_path" then
-				local handle = assert(io.open(catalogue_file, "wb"))
-				assert(handle:write(options.catalogue))
-				assert(handle:close())
-			else
-				os.remove(catalogue_file)
-			end
-			paths.shared_llm_path = function(name)
-				if name ~= "api_providers.json" then return shared_path(name) end
-				if options.catalogue == "no_path" then return nil end
-				return catalogue_file
-			end
-		end
-		if options.prepare then options.prepare(world) end
 		local ran, failure = xpcall(function()
+			install_ports(world, options or {})
 			world.remote = require("ai.engine.api.remote")
-			world.load_logs = world.logs
 			callback(world)
 		end, debug.traceback)
-		if catalogue_file then os.remove(catalogue_file) end
+		if world.catalogue_file then os.remove(world.catalogue_file) end
 		if not ran then error(failure, 0) end
 	end)
 end

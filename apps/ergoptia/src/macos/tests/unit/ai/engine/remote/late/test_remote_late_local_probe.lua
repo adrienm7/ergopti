@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_remote_late_local_probe.lua
+--- tests/unit/ai/engine/remote/late/test_remote_late_local_probe.lua
 
 --- ==============================================================================
 --- MODULE: Remote API Local Server Probe
@@ -16,8 +16,7 @@ local STORED = Fixture.KEYCHAIN_PREFIX .. "l1"
 --- A backend with one configured LM Studio entry.
 --- @return table world, table entry
 local function world_of(fields)
-	local entry = { id = "l1", provider = "lmstudio", token = "", model = "", base_url = "http://127.0.0.1:9999/v1" }
-	for key, value in pairs(fields or {}) do entry[key] = value end
+	local entry = Fixture.lmstudio(fields)
 	local w = Fixture.new()
 	w.api.set_entries({ entry })
 	return w, entry
@@ -126,6 +125,9 @@ helpers.describe("local server probe: the request", function()
 		client.raise = "socket gone"
 		assert_native_failure(w, probe(w))
 	end)
+end)
+
+helpers.describe("local server probe: the request (part 2)", function()
 
 	helpers.it("names a silent server, and separates a dispatch the native client refused", function()
 		for _, case in ipairs({
@@ -154,25 +156,25 @@ helpers.describe("local server probe: the request", function()
 	end)
 end)
 
-helpers.describe("local server probe: superseded settings", function()
+local CHANGES = {
+	function(_, _, outcome) outcome.ticket.current = false end,
+	function(_, _, outcome) outcome.ticket.current = "maybe" end,
+	function(_, entry) entry.base_url = "http://127.0.0.1:1111/v1" end,
+	function(_, entry) entry.token = "typed" end,
+	function(_, entry) entry.id = "l2" end,
+	function(w) w.api.is_local_server_view = function() return false end end,
+	function(w) w.api.local_server_target = function() return nil end end,
+	function(w)
+		local target_of = w.api.local_server_target
+		w.api.local_server_target = function(id) local target = target_of(id); target.provider = "other"; return target end
+	end,
+	function(w)
+		local target_of = w.api.local_server_target
+		w.api.local_server_target = function(id) local target = target_of(id); target.id = "other"; return target end
+	end,
+}
 
-	local CHANGES = {
-		function(_, _, outcome) outcome.ticket.current = false end,
-		function(_, _, outcome) outcome.ticket.current = "maybe" end,
-		function(_, entry) entry.base_url = "http://127.0.0.1:1111/v1" end,
-		function(_, entry) entry.token = "typed" end,
-		function(_, entry) entry.id = "l2" end,
-		function(w) w.api.is_local_server_view = function() return false end end,
-		function(w) w.api.local_server_target = function() return nil end end,
-		function(w)
-			local target_of = w.api.local_server_target
-			w.api.local_server_target = function(id) local target = target_of(id); target.provider = "other"; return target end
-		end,
-		function(w)
-			local target_of = w.api.local_server_target
-			w.api.local_server_target = function(id) local target = target_of(id); target.id = "other"; return target end
-		end,
-	}
+helpers.describe("local server probe: superseded settings", function()
 
 	helpers.it("drops the answer", function()
 		for index, change in ipairs(CHANGES) do
@@ -254,6 +256,7 @@ helpers.describe("local server probe: an unsettled client", function()
 		local w, client = prepared()
 		client.settled = false
 		client.on_cancel = function() client.settled = true end
+		client.onSettled = function() return false end
 		local outcome = probe(w)
 		helpers.assert_eq(client.cancels, 1)
 		helpers.assert_eq(#w.sent, 2)
@@ -307,6 +310,9 @@ helpers.describe("local server probe: an unsettled client", function()
 			if not case.registered then assert_native_failure(w, outcome) end
 		end
 	end)
+end)
+
+helpers.describe("local server probe: an unsettled client (part 2)", function()
 
 	helpers.it("settles without a request when the settings changed during the wait", function()
 		local w, client, entry = prepared()

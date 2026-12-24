@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_remote_late_warmup_pause.lua
+--- tests/unit/ai/engine/remote/late/test_remote_late_warmup_pause.lua
 
 --- ==============================================================================
 --- MODULE: Remote API Warmup Pause, Resume And Stop
@@ -10,15 +10,9 @@
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.ai.engine.remote_late_fixture")
+local world_of = Fixture.active
 
 local STORED = Fixture.KEYCHAIN_PREFIX .. "e1"
-
---- Loads a backend with an active entry.
-local function world_of(entry)
-	local w = Fixture.new()
-	w.use(entry or Fixture.entry())
-	return w
-end
 
 --- Hands the warmup a token lease whose cancellation the test decides.
 --- @return table lease { cancel_result }
@@ -84,10 +78,22 @@ helpers.describe("remote warmup: stop and pause", function()
 		for _, order in ipairs({ { "pause_warmup", "stop_warmup" }, { "stop_warmup", "pause_warmup" } }) do
 			local w = world_of()
 			w.api.warmup("m")
+			w.clients.warmup.active = order[1] == "stop_warmup"
 			for _, action in ipairs(order) do w.api[action]() end
 			w.api.is_ready()
 			helpers.assert_eq(#w.timers, 0, order[1] .. " then " .. order[2])
 		end
+	end)
+
+	helpers.it("keeps the state of a stop and of a cancelled inference to itself", function()
+		local w = world_of()
+		Fixture.assert_no_new_global(function()
+			w.api.warmup("m")
+			helpers.assert_eq(w.api.stop_warmup(), true)
+			w.api.pause_warmup()
+			w.clients.infer.cancel_result, w.clients.infer.cancel_detail = false, "pending"
+			helpers.assert_eq(w.api.cancel_streaming(), true)
+		end)
 	end)
 
 	helpers.it("two pauses of an answered warmup bring nothing back", function()
@@ -97,6 +103,9 @@ helpers.describe("remote warmup: stop and pause", function()
 		Fixture.assert_nothing_to_resume(w)
 		Fixture.assert_nothing_to_resume(w)
 	end)
+end)
+
+helpers.describe("remote warmup: stop and pause (part 2)", function()
 
 	helpers.it("a key read it settles tells its waiter nothing", function()
 		for _, action in ipairs({ "stop_warmup", "pause_warmup", "resume_warmup" }) do
@@ -161,6 +170,9 @@ helpers.describe("remote warmup: stop and pause", function()
 		helpers.assert_eq(#cancelled, 1)
 		helpers.assert_eq(cancelled[1][1], "paused")
 	end)
+end)
+
+helpers.describe("remote warmup: stop and pause (part 3)", function()
 
 	helpers.it("a check the pause could not cancel blocks the pause, the resume and the next check", function()
 		local w = world_of()
@@ -252,6 +264,9 @@ helpers.describe("remote warmup: resume", function()
 			helpers.assert_eq(#w.sent - refused, cases[index].pings, "case " .. index)
 		end
 	end)
+end)
+
+helpers.describe("remote warmup: resume (part 2)", function()
 
 	helpers.it("waits for every owner the pause left unsettled", function()
 		local w = world_of(Fixture.entry({ token = STORED }))
@@ -321,6 +336,9 @@ helpers.describe("remote warmup: resume", function()
 		w.api.resume_warmup()
 		helpers.assert_eq(#w.sent, 3, "one restart, then one direct attempt")
 	end)
+end)
+
+helpers.describe("remote warmup: resume (part 3)", function()
 
 	helpers.it("reports a restart the HTTP client refuses", function()
 		local w = world_of()
@@ -335,15 +353,15 @@ helpers.describe("remote warmup: resume", function()
 	end)
 end)
 
-helpers.describe("remote warmup: readiness recovers a pending resume", function()
+--- A backend whose pause retained a ping and whose resume never came.
+local function pending_world(entry)
+	local w = world_of(entry)
+	w.api.warmup("m")
+	w.api.pause_warmup()
+	return w
+end
 
-	--- A backend whose pause retained a ping and whose resume never came.
-	local function pending_world(entry)
-		local w = world_of(entry)
-		w.api.warmup("m")
-		w.api.pause_warmup()
-		return w
-	end
+helpers.describe("remote warmup: readiness recovers a pending resume", function()
 
 	helpers.it("stages the retained ping once", function()
 		local w = pending_world()
@@ -408,6 +426,9 @@ helpers.describe("remote warmup: readiness recovers a pending resume", function(
 		w.api.is_ready()
 		helpers.assert_eq(#w.clients.warmup.observers, 1)
 	end)
+end)
+
+helpers.describe("remote warmup: readiness recovers a pending resume (part 2)", function()
 
 	helpers.it("leaves a restart already reading its key alone", function()
 		local w = pending_world(Fixture.entry({ token = STORED }))

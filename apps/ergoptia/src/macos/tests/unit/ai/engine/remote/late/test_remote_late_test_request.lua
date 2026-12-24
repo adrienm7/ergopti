@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/remote/test_remote_late_test_request.lua
+--- tests/unit/ai/engine/remote/late/test_remote_late_test_request.lua
 
 --- ==============================================================================
 --- MODULE: Remote API Test Action
@@ -99,6 +99,9 @@ helpers.describe("remote API test: a chat provider", function()
 		end
 		helpers.assert_eq(w.sent[#w.sent].url, "https://openrouter.ai/api/v1/models")
 	end)
+end)
+
+helpers.describe("remote API test: a chat provider (part 2)", function()
 
 	helpers.it("asks for one prediction with an empty tail", function()
 		local w = Fixture.new()
@@ -166,6 +169,9 @@ helpers.describe("remote API test: a chat provider", function()
 			end
 		end
 	end)
+end)
+
+helpers.describe("remote API test: a chat provider (part 3)", function()
 
 	helpers.it("needs no callback", function()
 		local w = Fixture.new()
@@ -200,7 +206,7 @@ helpers.describe("remote API test: a chat provider", function()
 			end,
 		}
 		local outcome = test(w, Fixture.entry({ base_url = "https://my.test/v1" }), SPEC)
-		w.sent[1].answer({ ok = false, status = 0 })
+		Fixture.assert_no_new_global(function() w.sent[1].answer({ ok = false, status = 0 }) end)
 		package.loaded["core.network.adapters.managed_http_worker"] = nil
 		helpers.assert_eq(#asked, 1)
 		helpers.assert_eq(asked[1], "https://my.test/")
@@ -216,18 +222,18 @@ helpers.describe("remote API test: a chat provider", function()
 	end)
 end)
 
-helpers.describe("remote API test: a provider that exchanges its key", function()
+local function start()
+	local w = Fixture.new()
+	local entry = Fixture.entry({ provider = "watsonx", base_url = "https://us-south.ml.cloud.ibm.com/ml/gateway/v1", token = "ibm-key" })
+	local outcome = test(w, entry, SPEC)
+	while #w.timers > 0 do w.fire_timers() end
+	helpers.assert_eq(outcome.returned, true)
+	helpers.assert_eq(#w.sent, 1)
+	helpers.assert_eq(w.sent[1].client, "access")
+	return w, outcome, entry
+end
 
-	local function start()
-		local w = Fixture.new()
-		local entry = Fixture.entry({ provider = "watsonx", base_url = "https://us-south.ml.cloud.ibm.com/ml/gateway/v1", token = "ibm-key" })
-		local outcome = test(w, entry, SPEC)
-		while #w.timers > 0 do w.fire_timers() end
-		helpers.assert_eq(outcome.returned, true)
-		helpers.assert_eq(#w.sent, 1)
-		helpers.assert_eq(w.sent[1].client, "access")
-		return w, outcome, entry
-	end
+helpers.describe("remote API test: a provider that exchanges its key", function()
 
 	helpers.it("probes with the access token and leaves the entry its key", function()
 		local w, outcome, entry = start()
@@ -249,13 +255,13 @@ helpers.describe("remote API test: a provider that exchanges its key", function(
 	end)
 end)
 
-helpers.describe("remote API test: a decisions provider", function()
+local function decisions_entry(fields)
+	local entry = Fixture.entry({ provider = "typesafe", model = "jev-1" })
+	for key, value in pairs(fields or {}) do entry[key] = value end
+	return entry
+end
 
-	local function decisions_entry(fields)
-		local entry = Fixture.entry({ provider = "typesafe", model = "jev-1" })
-		for key, value in pairs(fields or {}) do entry[key] = value end
-		return entry
-	end
+helpers.describe("remote API test: a decisions provider", function()
 
 	helpers.it("sends the shared questions on its own client and reports the answers", function()
 		local w = Fixture.new()
@@ -307,6 +313,9 @@ helpers.describe("remote API test: a decisions provider", function()
 		test(w, decisions_entry({ base_url = "ftp://x.test" }))
 		w.assert_logged("error", "Remote test refused invalid endpoint")
 	end)
+end)
+
+helpers.describe("remote API test: a decisions provider (part 2)", function()
 
 	helpers.it("reads a stored key, and remembers one the Keychain lost", function()
 		local w = Fixture.new()
