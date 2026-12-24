@@ -62,8 +62,8 @@
 				"text": "On the usual Windows AZERTY, É or Ç needs a numeric code or an automatic correction. The AFNOR version has them on the key of the small letter. French quotes need no modifier, œ and æ take AltGr, and dead keys cover the other languages of Europe."
 			},
 			"code": {
-				"verdict": "The old AZERTY, slightly",
-				"text": "The dollar, the straight double quote and the underscore now take a modifier. The backtick is a dead key. In return, @ and the slash are typed directly. Of {keys.symbols} code symbols, {keys.azerty.base} need no modifier on the old layout, {keys.azerty-afnor.base} on the new one."
+				"verdict": "Level",
+				"text": "On three projects in JavaScript, Python and Rust, the averages are level: {average.azerty.code} and {average.azerty-afnor.code}. The dollar, the straight double quote and the underscore now take Shift or AltGr, and the backtick is a dead key. In return, @ and the slash are typed directly."
 			},
 			"learning": {
 				"verdict": "The old AZERTY",
@@ -117,7 +117,7 @@
 		"title": "A standard, after a century without one.",
 		"text": [
 			"In {quoted.norm_asked}, the Ministry of Culture noted that a keyboard sold in France made correct French almost impossible, and asked AFNOR for a standard. Two demands met there, to change nothing and to change everything.",
-			"The answer, published in {quoted.norm_year}, holds two layouts: this improved AZERTY and bépo. Researchers placed the signs with an optimizer and timed key presses. The standard itself notes that the letters of AZERTY are linked to risks for the muscles."
+			"The answer, published in {quoted.norm_year}, holds two layouts: this improved AZERTY and bépo. Researchers placed the signs with an optimizer and timed key presses. The standard itself notes that the arrangement of AZERTY’s letters has been associated with risks of musculoskeletal disorders."
 		]
 	},
 	"questions": {

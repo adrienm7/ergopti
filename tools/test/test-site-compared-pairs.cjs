@@ -109,6 +109,11 @@ function checkClaims(figures, metrics, pair, layouts) {
 			() => figures.checkAverages(metrics, { [language]: [...order].reverse() }),
 			/does not beat/
 		);
+	const level = pair.level_averages ?? [];
+	figures.checkLevelAverages(metrics, level, both);
+	for (const language of Object.keys(averages))
+		if (averages[language].every((id) => both.some(({ metrics: layout }) => layout === id)))
+			assert.throws(() => figures.checkLevelAverages(metrics, [language], both), /is ahead/);
 	for (const [id, { ahead, average, measure }] of Object.entries(pair.facts))
 		assert.ok(
 			average || measure ? ahead === undefined : [...pair.layouts, undefined].includes(ahead),

@@ -1023,6 +1023,7 @@
 				"rows": {
 					"english_mark": "Score in English, average of five texts",
 					"french_mark": "Score in French, average of five texts",
+					"code_mark": "Score on code, average of three projects",
 					"english_sfb": "Two letters in a row with one finger, in English",
 					"french_sfb": "Two letters in a row with one finger, in French",
 					"english_lsb": "Index in the middle of the keyboard, in English",
@@ -1049,7 +1050,7 @@
 					"commercial": "Selling the layout",
 					"digits": "Digits without Shift",
 					"columns": "Version for column keyboards",
-					"compact": "Compact keyboard",
+					"compact": "Version for compact keyboards",
 					"dead_key": "Dead keys, per hundred characters",
 					"windows": "Comes with Windows",
 					"macos": "Comes with macOS",
@@ -1081,7 +1082,8 @@
 			},
 			"languages": {
 				"fr": "French",
-				"en": "English"
+				"en": "English",
+				"code": "code"
 			},
 			"texts": {
 				"fr_wikipedia_1m": "Wikipedia",
@@ -1093,7 +1095,10 @@
 				"en_news_1m": "News",
 				"en_books_words": "Books (word list, by frequency)",
 				"en_subtitles_words": "Film subtitles (word list, by frequency)",
-				"en_tatoeba_all": "Tatoeba sentences"
+				"en_tatoeba_all": "Tatoeba sentences",
+				"code_javascript": "JavaScript (lodash)",
+				"code_python": "Python (rich)",
+				"code_rust": "Rust (ripgrep)"
 			},
 			"measures": {
 				"title": "What the fingers do, on Wikipedia",

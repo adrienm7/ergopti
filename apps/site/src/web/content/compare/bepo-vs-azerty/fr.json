@@ -55,7 +55,7 @@
 		"items": {
 			"french": {
 				"verdict": "Le bépo, sans hésiter",
-				"text": "Sur les textes français, le bépo a {average.bepo.fr} de moyenne et l’AZERTY {average.azerty.fr}, juste sous QWERTY. Les doigts restent sur leur rangée pour {fr.home_row.bepo} des touches, contre {fr.home_row.azerty}. Leur trajet moyen est de {fr.distance.bepo} par caractère, contre {fr.distance.azerty}."
+				"text": "Sur les textes français, le bépo a {average.bepo.fr} de moyenne et l’AZERTY {average.azerty.fr}, juste sous le QWERTY. Les doigts restent sur leur rangée pour {fr.home_row.bepo} des touches, contre {fr.home_row.azerty}. Leur trajet moyen est de {fr.distance.bepo} par caractère, contre {fr.distance.azerty}."
 			},
 			"accents": {
 				"verdict": "Le bépo",
@@ -91,7 +91,7 @@
 				],
 				"weak": [
 					"Les auriculaires travaillent plus : {fr.pinky_load.bepo} des touches, contre {fr.pinky_load.azerty}.",
-					"Les claviers gravés pour elle sont rares : il faut presque toujours taper sans regarder."
+					"Les claviers gravés pour lui sont rares : il faut presque toujours taper sans regarder."
 				]
 			},
 			"azerty": {
@@ -100,7 +100,7 @@
 					"Les doigts roulent plus souvent vers l’index : {fr.roll_in.azerty} des paires, {fr.roll_in.bepo} en bépo."
 				],
 				"weak": [
-					"Une paire de lettres sur douze tombe sur un seul doigt.",
+					"Un seul doigt tape {fr.sfb.azerty} des paires de lettres.",
 					"Les index font un pas de côté dans {fr.lsb.azerty} des paires, contre {fr.lsb.bepo}.",
 					"Ni majuscules accentuées, ni guillemets français, ni œ."
 				]
@@ -109,7 +109,7 @@
 	},
 	"figures": {
 		"title": "L’un des plus grands écarts mesurés ici.",
-		"lead": "L’échelle part de QWERTY, à {reference.fr}. L’AZERTY en est proche, puisqu’il n’en déplace que quelques lettres."
+		"lead": "L’échelle part du QWERTY, à {reference.fr}. L’AZERTY en est proche, puisqu’il n’en déplace que quelques lettres."
 	},
 	"boards": {
 		"title": "Pas une seule lettre en commun.",
@@ -119,7 +119,7 @@
 	"story": {
 		"title": "Un héritage et un projet.",
 		"text": [
-			"Personne ne sait exactement qui a dessiné l’AZERTY. Il apparaît à la fin du dix-neuvième siècle, en cousin français de QWERTY, et les écoles de dactylographie l’installent.",
+			"Personne ne sait exactement qui a dessiné l’AZERTY. Il apparaît à la fin du dix-neuvième siècle, en cousin français du QWERTY, et les écoles de dactylographie l’installent.",
 			"Le bépo est l’inverse : une disposition dont chaque choix a été discuté en public à partir de {quoted.bepo_start}. Son nom vient simplement de ses premières lettres, B É P O. En {quoted.norm_year}, la norme française de clavier l’accueille, à côté d’un AZERTY amélioré."
 		]
 	},
@@ -140,7 +140,7 @@
 			},
 			{
 				"question": "Existe-t-il des choix plus récents ?",
-				"answer": "Oui : Optimot, Ergo‑L et {@layout} sont parties de ses limites, en anglais et sur les claviers compacts. Aucune n’est une norme."
+				"answer": "Oui : Optimot, Ergo‑L et {@layout} cherchent à dépasser ses limites, chacune à sa façon. Aucune n’est une norme."
 			}
 		]
 	},

@@ -5,7 +5,7 @@
 	"lead": "The same layout but for six letters. Colemak‑DH spares the index in English; Colemak is easier to install and keeps every shortcut.",
 	"choose": {
 		"title": "A small difference.",
-		"lead": "Our score sees none on our ten texts: comfort and practical matters decide.",
+		"lead": "Our score sees none, on any text: comfort and practical matters decide.",
 		"items": {
 			"colemak": [
 				"To use it without installing anything on a recent Windows.",
@@ -59,7 +59,7 @@
 			},
 			"keyboards": {
 				"verdict": "It depends on the shape",
-				"text": "The change was drawn for column keyboards, where the key below the index is close. On a regular slanted keyboard, its authors advise shifting the bottom-left keys by one, the Angle mod. We measured the plain version on a regular ISO keyboard, so the gain for those boards may differ."
+				"text": "The change was drawn for column keyboards, where the key below the index is close. On a regular slanted keyboard, its authors advise shifting the bottom-left keys by one, the Angle Mod. We measured the plain version on a regular ISO keyboard, so the gain for those boards may differ."
 			},
 			"learning": {
 				"verdict": "Colemak, from QWERTY",
@@ -101,7 +101,7 @@
 		}
 	},
 	"figures": {
-		"title": "Ten texts, ten ties.",
+		"title": "Ties everywhere.",
 		"lead": "Equal scores do not mean equal hands: the score adds up gains and losses that cancel out here."
 	},
 	"boards": {
@@ -128,7 +128,7 @@
 				"answer": "Only if the reach for D and H is a nuisance. Six letters take some days to relearn, for a gain that our overall score does not see."
 			},
 			{
-				"question": "What is the Angle mod?",
+				"question": "What is the Angle Mod?",
 				"answer": "A shift of the bottom-left letters by one key, so that the left wrist stays straight on a regular keyboard. It goes with Colemak‑DH but is a separate choice."
 			},
 			{

@@ -111,7 +111,7 @@
 		}
 	},
 	"figures": {
-		"title": "Ahead on ten texts out of ten.",
+		"title": "Ahead on every text.",
 		"lead": "The gap is modest in French and wide in English. QWERTY is at {reference.fr} everywhere."
 	},
 	"boards": {
@@ -131,7 +131,7 @@
 		"items": [
 			{
 				"question": "Is it worth leaving bépo for {@layout}?",
-				"answer": "For French alone, the gain is real but modest, and three letters out of twenty-six keep their key. Much English, or sore little fingers, are better reasons."
+				"answer": "For French alone, the gain is real but modest, and only {kept.each_other} letters of {kept.letters} keep their key. Much English, or sore little fingers, are better reasons."
 			},
 			{
 				"question": "Will {@layout} be in Windows one day?",

@@ -2,10 +2,10 @@
 	"title": "{@layout} vs Ergo-L: which modern French layout?",
 	"description": "{@layout} and Ergo-L, two layouts for French, English and code: accents, rolls, compact keyboards, shortcuts and community, with figures for each.",
 	"heading": "{@layout} or Ergo‑L: which modern layout?",
-	"lead": "{@layout} types accents directly and scores higher. Ergo‑L fits the smallest keyboards, keeps the usual shortcuts and has a larger community.",
+	"lead": "{@layout} types accents directly and does better in French and English. Ergo‑L does better in code, fits the smallest keyboards and has a larger community.",
 	"choose": {
 		"title": "Two answers to one need.",
-		"lead": "Both are recent, open source, and made for French, English and code.",
+		"lead": "Both are recent, open source, and made for French and English alike.",
 		"items": {
 			"ergopti": [
 				"For é, è, ê and à with a single key: Ergo‑L types every accent with a dead key.",
@@ -13,6 +13,7 @@
 				"For one hand that rarely turns back on itself: {fr.redirect.ergopti} of three-letter runs in French, against {fr.redirect.ergo-l}."
 			],
 			"ergo-l": [
+				"For programming: {average.ergo-l.code} on average on three projects of code, against {average.ergopti.code}.",
 				"For a compact keyboard, from {quoted.ergol_keys} keys up.",
 				"To keep Ctrl with Z, X, C and V in the left hand.",
 				"For Linux, which includes it.",
@@ -67,8 +68,8 @@
 				"text": "Ergo‑L sends every French accent through one dead key, the star. The rule is easy to remember, but its authors count {quoted.dead_least} to {quoted.dead_most}% more key presses in French. {@layout} spends four keys on é, è, ê and à; ç, ù and œ take AltGr."
 			},
 			"code": {
-				"verdict": "Close, and unmeasured",
-				"text": "Both type digits without Shift and gather symbols near the resting fingers with AltGr. Ergo‑L arranges its symbol layer in blocks and keeps habits from the US keyboard. We scored no text of code."
+				"verdict": "Ergo‑L, clearly",
+				"text": "On three projects in JavaScript, Python and Rust, Ergo‑L wins every time. In Python, one finger types {code_python.sfb.ergo-l} of its pairs, against {code_python.sfb.ergopti}. {@layout} keeps nearly all its symbols on AltGr: Shift or AltGr is needed for {code_python.modifier_usage.ergopti} of the characters, against {code_python.modifier_usage.ergo-l}. Both give the digits without Shift."
 			},
 			"keyboards": {
 				"verdict": "Ergo‑L",
@@ -91,6 +92,7 @@
 					"Nearly no dead key: {fr.dead_key_usage.ergopti} of characters, against {fr.dead_key_usage.ergo-l}."
 				],
 				"weak": [
+					"Less at ease with code, because its symbols need AltGr.",
 					"More pairs on one finger, in French and in English.",
 					"Heavier little fingers: {fr.pinky_load.ergopti} of the keys, against {fr.pinky_load.ergo-l}.",
 					"No version for small keyboards, and nothing included in Linux yet."
@@ -110,7 +112,7 @@
 		}
 	},
 	"figures": {
-		"title": "A higher score, not a clean sweep.",
+		"title": "Ahead in prose, behind in code.",
 		"lead": "We chose the weights, and they reward alternation. Someone who prefers rolls can change them in {@lab}, and the order may flip."
 	},
 	"boards": {

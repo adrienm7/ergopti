@@ -1,5 +1,5 @@
 {
-	"_description": "The pages that compare two layouts. `layouts`: each layout's address, then its name in the measures (layout_metrics.json), in the sourced catalogue (competitors.json) and in the glossary, and the registry layout its drawing comes from; `facts` says what the registry does not, all of it for a layout it does not hold, whose keys are those the analyzer measures. `pairs`: one page each, in the order of its address; its words are in <first>-vs-<second>/<language>.json and hold no number: `claims` lists what they say of the measures, `half` where they say one layout has at most half of the other's value, `files` what they say of the layouts' files, `averages` which layouts it ranks by their mean score in a language, best first, `facts` the rows of its table of facts, a mean score (`average`), a measure, or its own words with the layout ahead (`lack`: the other does not have it), `quoted` the figures and days read elsewhere. The build stops when the data contradicts one of them.",
+	"_description": "The pages that compare two layouts. `layouts`: each layout's address, then its name in the measures (layout_metrics.json), in the sourced catalogue (competitors.json) and in the glossary, and the registry layout its drawing comes from; `facts` says what the registry does not, all of it for a layout it does not hold, whose keys are those the analyzer measures. `pairs`: one page each, in the order of its address; its words are in <first>-vs-<second>/<language>.json and hold no number: `claims` lists what they say of the measures, `half` where they say one layout has at most half of the other's value, `files` what they say of the layouts' files, `averages` which layouts it ranks by their mean score in a language, best first, `level_averages` where it calls these scores level, `facts` the rows of its table of facts, a mean score (`average`), a measure, or its own words with the layout ahead (`lack`: the other does not have it), `quoted` the figures and days read elsewhere. The build stops when the data contradicts one of them.",
 	"layouts": {
 		"optimot": {
 			"metrics": "optimot",
@@ -93,11 +93,11 @@
 			"facts": {
 				"name": {
 					"en": "AFNOR AZERTY",
-					"fr": "AZERTY Afnor"
+					"fr": "AZERTY AFNOR"
 				},
 				"author": {
 					"en": "the AFNOR committee",
-					"fr": "la commission de l’Afnor"
+					"fr": "la commission de l’AFNOR"
 				},
 				"homepage": "https://norme-azerty.fr/"
 			}
@@ -147,6 +147,7 @@
 				"fr": ["ergopti", "optimot"],
 				"en": ["ergopti", "dvorak", "optimot"]
 			},
+			"level_averages": ["code"],
 			"facts": {
 				"english_mark": {
 					"average": "en"
@@ -156,6 +157,9 @@
 				},
 				"french_mark": {
 					"average": "fr"
+				},
+				"code_mark": {
+					"average": "code"
 				},
 				"license": {
 					"ahead": "ergopti"
@@ -332,11 +336,17 @@
 				"en.sfb": "ergo-l",
 				"fr.roll_in": "ergo-l",
 				"fr.scissors": "ergo-l",
-				"fr.pinky_load": "ergo-l"
+				"fr.pinky_load": "ergo-l",
+				"code_javascript.mark": "ergo-l",
+				"code_python.mark": "ergo-l",
+				"code_rust.mark": "ergo-l",
+				"code_python.sfb": "ergo-l",
+				"code_python.modifier_usage": "ergo-l"
 			},
 			"averages": {
 				"en": ["ergopti", "ergol"],
-				"fr": ["ergopti", "ergol"]
+				"fr": ["ergopti", "ergol"],
+				"code": ["ergol", "ergopti"]
 			},
 			"facts": {
 				"english_mark": {
@@ -344,6 +354,9 @@
 				},
 				"french_mark": {
 					"average": "fr"
+				},
+				"code_mark": {
+					"average": "code"
 				},
 				"french_sfb": {
 					"measure": "fr.sfb"
@@ -463,7 +476,10 @@
 				"en.pinky_load": "ergopti",
 				"fr.home_row": "bepo",
 				"fr.scissors": "bepo",
-				"fr.pinky_ring": "bepo"
+				"fr.pinky_ring": "bepo",
+				"code_javascript.mark": "ergopti",
+				"code_python.mark": "ergopti",
+				"code_rust.mark": "ergopti"
 			},
 			"averages": {
 				"en": ["ergopti", "bepo"],
@@ -475,6 +491,9 @@
 				},
 				"french_mark": {
 					"average": "fr"
+				},
+				"code_mark": {
+					"average": "code"
 				},
 				"french_sfb": {
 					"measure": "fr.sfb"
@@ -547,7 +566,7 @@
 					"read": "2026-12-21"
 				},
 				{
-					"title": "Afnor, dossier de presse « Clavier informatique »",
+					"title": "AFNOR, dossier de presse « Clavier informatique »",
 					"url": "https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf",
 					"language": "fr",
 					"read": "2026-12-22"
@@ -605,7 +624,10 @@
 				"en.scissors": "dvorak",
 				"en.lsb": "dvorak",
 				"en.pinky_load": "qwerty",
-				"en.roll_in": "qwerty"
+				"en.roll_in": "qwerty",
+				"code_javascript.mark": "dvorak",
+				"code_python.mark": "dvorak",
+				"code_rust.mark": "dvorak"
 			},
 			"averages": {
 				"en": ["dvorak", "qwerty"]
@@ -613,6 +635,9 @@
 			"facts": {
 				"english_mark": {
 					"average": "en"
+				},
+				"code_mark": {
+					"average": "code"
 				},
 				"english_sfb": {
 					"measure": "en.sfb"
@@ -779,9 +804,13 @@
 				"en": ["dvorak", "colemak"],
 				"fr": ["colemak", "dvorak"]
 			},
+			"level_averages": ["code"],
 			"facts": {
 				"english_mark": {
 					"average": "en"
+				},
+				"code_mark": {
+					"average": "code"
 				},
 				"english_sfb": {
 					"measure": "en.sfb"
@@ -915,7 +944,10 @@
 				"en.lsb": "colemak-dh",
 				"fr.lsb": "colemak",
 				"en.home_row": "colemak",
-				"en.sfb": "level"
+				"en.sfb": "level",
+				"code_javascript.mark": "level",
+				"code_python.mark": "level",
+				"code_rust.mark": "level"
 			},
 			"facts": {
 				"english_mark": {
@@ -1053,9 +1085,13 @@
 			"averages": {
 				"en": ["azerty_afnor", "azerty"]
 			},
+			"level_averages": ["code"],
 			"facts": {
 				"french_mark": {
 					"average": "fr"
+				},
+				"code_mark": {
+					"average": "code"
 				},
 				"french_sfb": {
 					"measure": "fr.sfb"
@@ -1082,12 +1118,7 @@
 					"ahead": "azerty"
 				}
 			},
-			"files": {
-				"digits": {
-					"azerty": "shift",
-					"azerty-afnor": "shift"
-				}
-			},
+			"files": {},
 			"quoted": {
 				"norm_year": "2019",
 				"norm_kept": 93,
@@ -1097,13 +1128,13 @@
 			},
 			"sources": [
 				{
-					"title": "Afnor, dossier de presse « Clavier informatique »",
+					"title": "AFNOR, dossier de presse « Clavier informatique »",
 					"url": "https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf",
 					"language": "fr",
 					"read": "2026-12-22"
 				},
 				{
-					"title": "Afnor, projet de norme soumis à enquête publique",
+					"title": "AFNOR, projet de norme soumis à enquête publique",
 					"url": "https://lafibre.info/images/doc/201706_afnor_nouveau_clavier_NF_Z_71-300.pdf",
 					"language": "fr",
 					"read": "2026-12-22"
@@ -1115,7 +1146,7 @@
 					"read": "2026-12-22"
 				},
 				{
-					"title": "Next, retour sur la norme volontaire de l’Afnor",
+					"title": "Next, retour sur la norme volontaire de l’AFNOR",
 					"url": "https://next.ink/article/67118/claviers-azerty-ameliore-et-bepo-retour-en-detail-sur-norme-volontaire-afnor",
 					"language": "fr",
 					"read": "2026-12-22"
@@ -1176,7 +1207,11 @@
 				"fr.alternation": "bepo",
 				"fr.lsb": "bepo",
 				"fr.pinky_load": "azerty",
-				"fr.roll_in": "azerty"
+				"fr.roll_in": "azerty",
+				"code_javascript.mark": "bepo",
+				"code_python.mark": "bepo",
+				"code_rust.mark": "bepo",
+				"fr.direct_digits": "level"
 			},
 			"half": {
 				"fr.sfb": "bepo"
@@ -1188,6 +1223,9 @@
 			"facts": {
 				"french_mark": {
 					"average": "fr"
+				},
+				"code_mark": {
+					"average": "code"
 				},
 				"french_sfb": {
 					"measure": "fr.sfb"
@@ -1225,8 +1263,7 @@
 					"bepo": "cvz"
 				},
 				"digits": {
-					"bepo": "shift",
-					"azerty": "shift"
+					"bepo": "shift"
 				}
 			},
 			"quoted": {
@@ -1262,7 +1299,7 @@
 					"read": "2026-12-23"
 				},
 				{
-					"title": "Afnor, dossier de presse « Clavier informatique »",
+					"title": "AFNOR, dossier de presse « Clavier informatique »",
 					"url": "https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf",
 					"language": "fr",
 					"read": "2026-12-22"

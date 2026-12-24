@@ -100,7 +100,7 @@
 					"Fingers roll toward the index more often: {fr.roll_in.azerty} of pairs, {fr.roll_in.bepo} on bépo."
 				],
 				"weak": [
-					"One pair of letters in twelve falls on a single finger.",
+					"A single finger types {fr.sfb.azerty} of the pairs of letters.",
 					"The index fingers step sideways on {fr.lsb.azerty} of pairs, against {fr.lsb.bepo}.",
 					"No accented capitals, no French quotes, no œ."
 				]
@@ -140,7 +140,7 @@
 			},
 			{
 				"question": "Are there more recent choices?",
-				"answer": "Yes: Optimot, Ergo‑L and {@layout} started from its limits, in English and on compact keyboards. None is a standard."
+				"answer": "Yes: Optimot, Ergo‑L and {@layout} try to go beyond its limits, each in its own way. None is a standard."
 			}
 		]
 	},

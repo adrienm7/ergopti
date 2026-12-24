@@ -68,8 +68,8 @@
 				"text": "{@layout}, {@app} and {@lab} are under the MIT license, and all their code is on GitHub: everyone may use it, change it and sell it. Optimot is under {license.optimot}. It may be used at work, changed, and shared under the same license, but selling it needs its author’s written agreement. A license that forbids sale is not open source. Its author provides the script of the AutoHotkey version; we found no public repository."
 			},
 			"code": {
-				"verdict": "Two opposite choices",
-				"text": "We have no score here, because we measured no text of code. The files show two ideas. Optimot gives {keys.optimot.base} of {keys.symbols} symbols with one key, such as ( ) / = and \", and puts the digits on Shift. {@layout} gives the digits with one key and puts {keys.ergopti.option} symbols on AltGr, all on the three letter rows, close to the resting fingers. Optimot’s author measured an English text full of symbols and finds Optimot ahead of English layouts; {@layout} is not in that comparison."
+				"verdict": "Level, by two roads",
+				"text": "On three projects in JavaScript, Python and Rust, the two averages are level: {average.optimot.code} and {average.ergopti.code}. Optimot gives {keys.optimot.base} of {keys.symbols} symbols with one key, such as ( ) / = and \", and puts the digits on Shift. {@layout} does the reverse: digits are direct, and {keys.ergopti.option} symbols take AltGr. In Python, Shift or AltGr is needed for {code_python.modifier_usage.ergopti} of the characters, against {code_python.modifier_usage.optimot}."
 			},
 			"learning": {
 				"verdict": "No answer yet",
@@ -126,7 +126,7 @@
 		}
 	},
 	"figures": {
-		"title": "Ten texts, one method.",
+		"title": "One method for every text.",
 		"lead": "QWERTY scores {reference.fr} on each text; higher is better. We chose the weights of this score, so the measures matter more than the total."
 	},
 	"boards": {

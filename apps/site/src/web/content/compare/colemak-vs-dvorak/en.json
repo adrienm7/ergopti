@@ -54,8 +54,8 @@
 				"text": "Z, X, C and V do not move at all on Colemak. On Dvorak, C, V and Z are on the right. Q and W also stay in place on Colemak, which avoids closing a window by mistake while learning."
 			},
 			"code": {
-				"verdict": "Colemak, for familiar signs",
-				"text": "Colemak leaves the brackets, the slash and the quote where QWERTY has them; only the semicolon moves. Dvorak rearranges most of them. We scored no text of code, so this is about habit, not comfort."
+				"verdict": "Level, and Colemak for habits",
+				"text": "Colemak averages {average.colemak.code} and Dvorak {average.dvorak.code} on three projects in JavaScript, Python and Rust: a tie. Habits stay with Colemak: the brackets, the slash and the quote are where QWERTY has them. Dvorak moves most of them."
 			},
 			"systems": {
 				"verdict": "Dvorak, on older Windows",

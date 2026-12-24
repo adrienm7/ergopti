@@ -94,7 +94,7 @@
 					"Two keys rolled toward the index in one go: {en.roll_in.qwerty} of pairs, {en.roll_in.dvorak} on Dvorak."
 				],
 				"weak": [
-					"Fingers leave the home row for two keys out of three.",
+					"Fingers type only {en.home_row.qwerty} of the keys without leaving their row.",
 					"Index fingers keep reaching for the middle of the keyboard: {en.lsb.qwerty} of pairs, against {en.lsb.dvorak}."
 				]
 			}

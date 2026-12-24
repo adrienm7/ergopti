@@ -1,14 +1,14 @@
 {
 	"title": "Colemak ou Dvorak : laquelle apprendre ?",
-	"description": "Colemak roule, Dvorak alterne. Leurs notes en anglais, la distance avec QWERTY, les raccourcis et les systèmes : ce qui permet de trancher entre les deux.",
+	"description": "Colemak roule, Dvorak alterne. Leurs notes en anglais, la distance avec le QWERTY, les raccourcis et les systèmes : ce qui permet de trancher entre les deux.",
 	"heading": "Colemak ou Dvorak : laquelle apprendre ?",
-	"lead": "Presque à égalité en anglais. Colemak reste proche de QWERTY et garde ses raccourcis ; Dvorak fait alterner les mains.",
+	"lead": "Presque à égalité en anglais. Colemak reste proche du QWERTY et garde ses raccourcis ; Dvorak fait alterner les mains.",
 	"choose": {
 		"title": "Deux façons de taper.",
 		"lead": "La sensation sous les doigts les sépare davantage que la note.",
 		"items": {
 			"colemak": [
-				"Pour venir de QWERTY : {kept.qwerty.colemak} lettres ne bougent pas, contre {kept.qwerty.dvorak} avec Dvorak.",
+				"Pour venir du QWERTY : {kept.qwerty.colemak} lettres ne bougent pas, contre {kept.qwerty.dvorak} avec Dvorak.",
 				"Pour garder annuler, couper, copier et coller sous la main gauche.",
 				"Pour les roulements : deux touches d’une même main, d’un seul geste vers l’index."
 			],
@@ -46,16 +46,16 @@
 				"text": "Les deux sont à égalité sur {ahead.level.en} de nos {ahead.texts.en} textes anglais ; Dvorak gagne sur les autres, des sous-titres de films et des phrases courtes. Colemak répond avec environ deux fois moins de paires sur un même doigt, {en.sfb.colemak} contre {en.sfb.dvorak}. Les doigts y voyagent aussi moins : {en.distance.colemak} par caractère, contre {en.distance.dvorak}."
 			},
 			"learning": {
-				"verdict": "Colemak, depuis QWERTY",
-				"text": "Le site de Colemak compte {quoted.colemak_moved} touches qui bougent par rapport à QWERTY, dont {quoted.colemak_hands} changent de main. Pour Dvorak, il en compte {quoted.dvorak_moved} et {quoted.dvorak_hands}. Pour qui n’a jamais tapé avec tous ses doigts, cet avantage disparaît."
+				"verdict": "Colemak, depuis le QWERTY",
+				"text": "Le site de Colemak compte {quoted.colemak_moved} touches qui bougent par rapport au QWERTY, dont {quoted.colemak_hands} changent de main. Pour Dvorak, il en compte {quoted.dvorak_moved} et {quoted.dvorak_hands}. Pour qui n’a jamais tapé avec tous ses doigts, cet avantage disparaît."
 			},
 			"shortcuts": {
 				"verdict": "Colemak",
 				"text": "Avec Colemak, Z, X, C et V ne bougent pas du tout. Avec Dvorak, C, V et Z passent à droite. Q et W restent aussi en place dans Colemak, ce qui évite de fermer une fenêtre par erreur pendant l’apprentissage."
 			},
 			"code": {
-				"verdict": "Colemak, pour les signes connus",
-				"text": "Colemak laisse les crochets, la barre oblique et le guillemet là où QWERTY les met ; seul le point-virgule change de place. Dvorak en déplace la plupart. Nous n’avons noté aucun texte de code : il s’agit d’habitude, pas de confort."
+				"verdict": "Égalité, et Colemak pour les habitudes",
+				"text": "Colemak a {average.colemak.code} de moyenne et Dvorak {average.dvorak.code} sur trois projets en JavaScript, Python et Rust : c’est une égalité. Les habitudes, elles, restent avec Colemak : les crochets, la barre oblique et le guillemet y sont là où le QWERTY les met. Dvorak en déplace la plupart."
 			},
 			"systems": {
 				"verdict": "Dvorak, sur un Windows ancien",
@@ -75,7 +75,7 @@
 				"strong": [
 					"Peu de paires sur un même doigt : {en.sfb.colemak}, environ la moitié des {en.sfb.dvorak} de Dvorak.",
 					"Des roulements vers l’index plus nombreux : {en.roll_in.colemak} des paires, contre {en.roll_in.dvorak}.",
-					"Des auriculaires plus légers : {en.pinky_load.colemak} des touches, contre {en.pinky_load.dvorak}."
+					"Des auriculaires moins chargés : {en.pinky_load.colemak} des touches, contre {en.pinky_load.dvorak}."
 				],
 				"weak": [
 					"Une même main change souvent de sens : {en.redirect.colemak} des suites de trois lettres, contre {en.redirect.dvorak}.",
@@ -90,24 +90,24 @@
 				],
 				"weak": [
 					"L et S partagent l’auriculaire droit, et se suivent souvent en anglais.",
-					"Il ne reste rien de QWERTY, ni les lettres ni les raccourcis."
+					"Il ne reste rien du QWERTY, ni les lettres ni les raccourcis."
 				]
 			}
 		}
 	},
 	"figures": {
 		"title": "Des notes proches, des mains opposées.",
-		"lead": "Les deux dépassent de loin les {reference.en} de QWERTY ; les mesures montrent par quel chemin."
+		"lead": "Les deux dépassent de loin les {reference.en} du QWERTY ; les mesures montrent par quel chemin."
 	},
 	"boards": {
-		"title": "La même idée, d’autres voisines.",
+		"title": "La même idée, avec d’autres lettres côte à côte.",
 		"lead": "Un cadre marque les {kept.each_other} lettres communes.",
 		"note": "Colemak met A R S T sous la main gauche et N E I O sous la droite : voyelles et consonnes se mêlent, et les doigts roulent. Dvorak garde toutes les voyelles à gauche, et les mains se répondent."
 	},
 	"story": {
 		"title": "La seconde répond à la première.",
 		"text": [
-			"Dvorak date des années {quoted.dvorak_decade_fr} et part d’une page blanche. Shai Coleman publie Colemak en {quoted.colemak_year}, après avoir jugé Dvorak trop difficile à apprendre pour qui connaît QWERTY.",
+			"Dvorak date des années {quoted.dvorak_decade_fr} et part d’une page blanche. Shai Coleman publie Colemak en {quoted.colemak_year}, après avoir jugé Dvorak trop difficile à apprendre pour qui connaît le QWERTY.",
 			"Le nom lui-même fait un clin d’œil à Dvorak. Son auteur a trié ses idées à la main et avec des outils de comparaison, en acceptant une contrainte que Dvorak refusait : bouger le moins possible."
 		]
 	},

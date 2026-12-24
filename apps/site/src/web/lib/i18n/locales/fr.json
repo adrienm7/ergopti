@@ -1023,6 +1023,7 @@
 				"rows": {
 					"english_mark": "Note en anglais, moyenne de cinq textes",
 					"french_mark": "Note en français, moyenne de cinq textes",
+					"code_mark": "Note sur du code, moyenne de trois projets",
 					"english_sfb": "Deux lettres de suite avec le même doigt, en anglais",
 					"french_sfb": "Deux lettres de suite avec le même doigt, en français",
 					"english_lsb": "L’index au milieu du clavier, en anglais",
@@ -1032,7 +1033,7 @@
 					"french_redirect": "Changements de sens d’une même main, en français",
 					"french_home": "Touches de la rangée de repos, en français",
 					"english_home": "Touches de la rangée de repos, en anglais",
-					"english_distance": "Distance des doigts par caractère, en anglais",
+					"english_distance": "Distance parcourue par caractère, en anglais",
 					"english_pinky": "Travail des auriculaires, en anglais",
 					"french_pinky": "Travail des auriculaires, en français",
 					"pinky_ring": "Auriculaire puis annulaire, ou l’inverse, en français",
@@ -1049,7 +1050,7 @@
 					"commercial": "Vente de la disposition",
 					"digits": "Chiffres sans Maj",
 					"columns": "Version pour les claviers en colonnes",
-					"compact": "Clavier compact",
+					"compact": "Version pour clavier compact",
 					"dead_key": "Touches mortes, sur cent caractères",
 					"windows": "Fournie avec Windows",
 					"macos": "Fournie avec macOS",
@@ -1081,7 +1082,8 @@
 			},
 			"languages": {
 				"fr": "français",
-				"en": "anglais"
+				"en": "anglais",
+				"code": "code"
 			},
 			"texts": {
 				"fr_wikipedia_1m": "Wikipédia",
@@ -1093,7 +1095,10 @@
 				"en_news_1m": "Presse",
 				"en_books_words": "Livres (liste de mots, selon leur fréquence)",
 				"en_subtitles_words": "Sous-titres de films (liste de mots, selon leur fréquence)",
-				"en_tatoeba_all": "Phrases de Tatoeba"
+				"en_tatoeba_all": "Phrases de Tatoeba",
+				"code_javascript": "JavaScript (lodash)",
+				"code_python": "Python (rich)",
+				"code_rust": "Rust (ripgrep)"
 			},
 			"measures": {
 				"title": "Ce que font les doigts, sur Wikipédia",
@@ -1131,7 +1136,7 @@
 				"lead": "Une page par paire : la réponse courte, puis les chiffres et les sources."
 			},
 			"page": "La page de la disposition {name}",
-			"near": "En gras et en vert, la meilleure valeur. Un écart de moins de {gap} reste en maigre : c’est presque une égalité."
+			"near": "La meilleure valeur est en gras et en vert. Un écart de moins de {gap} reste en maigre : c’est presque une égalité."
 		}
 	},
 	"developers": {
