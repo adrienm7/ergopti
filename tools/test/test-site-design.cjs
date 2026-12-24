@@ -26,6 +26,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { addressedWords } = require('../lib/french-voice.cjs');
 const { pathToFileURL } = require('node:url');
 
 const products = require('../lib/products.cjs');
@@ -157,6 +158,40 @@ function checkDiscord() {
 /** The slots of a text, or of every text of a list or a plural, as « {name} » in order. */
 const slotsOf = (value) => [...new Set(JSON.stringify(value).match(/\{@?\w+\}/g) ?? [])].sort();
 
+/**
+ * The French texts of the site that say « vous »: the pages on a person's data and rights, where
+ * naming that person is clearer (maintainer, 2026-12-23), and a letter that the variables page
+ * shows as an example.
+ */
+const ADDRESSED_PAGES = Object.freeze(['contact.md', 'licences.md', 'privacy.md']);
+const ADDRESSED_KEYS = Object.freeze(['legal.stored', 'variables.own.start']);
+
+/** The French texts of the site address nobody, but for those named above. */
+function checkVoice(french, keys, at) {
+	const folder = path.join(SITE, 'content', 'legal', 'fr');
+	const texts = [
+		...keys
+			.filter((key) => !ADDRESSED_KEYS.includes(key))
+			.map((key) => [key, JSON.stringify(at(french, key))]),
+		...fs
+			.readdirSync(folder)
+			.filter((name) => !ADDRESSED_PAGES.includes(name))
+			.map((name) => [name, fs.readFileSync(path.join(folder, name), 'utf8')])
+	];
+	assert.deepEqual(
+		texts.map(([name, text]) => [name, addressedWords(text)]).filter(([, words]) => words.length),
+		[],
+		'a French text addresses the reader (content/learn/TRANSLATING.md, « Voice »)'
+	);
+	for (const key of ADDRESSED_KEYS)
+		assert.ok(addressedWords(JSON.stringify(at(french, key))).length, `${key} needs no exception`);
+	for (const name of ADDRESSED_PAGES)
+		assert.ok(
+			addressedWords(fs.readFileSync(path.join(folder, name), 'utf8')).length,
+			`${name} needs no exception`
+		);
+}
+
 /** Both catalogues have the same keys and slots, and the folder of translated pages is the links' list. */
 async function checkLanguages() {
 	const lib = (file) => import(pathToFileURL(path.join(SITE, 'lib', 'i18n', file)).href);
@@ -168,6 +203,7 @@ async function checkLanguages() {
 	const keys = catalogueKeys(english);
 	assert.deepEqual(catalogueKeys(french), keys, 'French has the keys of English, in order');
 	const at = (catalogue, key) => key.split('.').reduce((node, part) => node[part], catalogue);
+	checkVoice(french, keys, at);
 	for (const key of keys) {
 		const [source, translation] = [at(english, key), at(french, key)];
 		const lost = slotsOf(translation).filter((slot) => !slotsOf(source).includes(slot));
