@@ -313,6 +313,14 @@
 				"title": "Statistiques de frappe",
 				"text": "Vitesse, précision et doigts fatigués, sur un tableau de bord privé. Il reste éteint tant que personne ne l’active.",
 				"link": "Ouvrir les tableaux de bord"
+			},
+			"wrap": {
+				"title": "Entourer une sélection",
+				"text": "Une parenthèse ou un guillemet tapé sur du texte sélectionné se place de chaque côté."
+			},
+			"tools": {
+				"title": "Deux petits outils",
+				"text": "L’un fait une seconde copie d’une application, avec son propre profil. L’autre chiffre un fichier avec un mot de passe."
 			}
 		},
 		"taphold": {
@@ -327,7 +335,8 @@
 			"alt_tap": "Retour arrière",
 			"alt_hold": "Flèches et navigation",
 			"mac": "Sur un Mac, Verr. Maj maintenue devient Commande, et la touche Commande de gauche fait le travail d’Alt gauche. Chaque touche, action et délai se règle.",
-			"kicker": "Tap-holds"
+			"kicker": "Tap-holds",
+			"link": "Toutes les touches et tous les gestes"
 		},
 		"privacy": {
 			"title": "Ce qu’elle ne fait pas.",
@@ -376,6 +385,28 @@
 		"figures": {
 			"kicker": "En chiffres",
 			"title": "Prête à l’emploi."
+		},
+		"readers": {
+			"kicker": "Pour qui",
+			"title": "Utile dans plus d’un métier.",
+			"items": {
+				"code": {
+					"title": "Pour le code",
+					"text": "Des modèles, des symboles et une IA qui garde le code sur l’ordinateur."
+				},
+				"writing": {
+					"title": "Pour écrire toute la journée",
+					"text": "Les fautes corrigées au passage, et des phrases entières en quelques lettres."
+				},
+				"languages": {
+					"title": "Pour plusieurs langues",
+					"text": "Les accents et la typographie suivent la langue, et l’application existe en plusieurs langues."
+				},
+				"comfort": {
+					"title": "Pour ménager ses mains",
+					"text": "Moins de touches, des gestes plus courts, et des chiffres qui montrent la différence."
+				}
+			}
 		}
 	},
 	"learn": {
@@ -693,11 +724,29 @@
 				"title": "Les symboles par famille",
 				"text": "Parenthèses, opérateurs et guillemets sont réunis sous AltGr."
 			},
+			"kicker": "La disposition",
+			"rolls": {
+				"title": "Des lettres qui roulent",
+				"text": "Les suites fréquentes passent d’un doigt à son voisin : CH, NT et TR à droite, AI, IE et OU à gauche."
+			},
+			"extended": {
+				"title": "Plus fluide encore avec l’application",
+				"text": "{@layout_plus} ajoute des roulements, une virgule qui écrit J et des flèches pour le code.",
+				"link": "Ce qu’ajoute {@layout_plus}"
+			},
 			"keyboards": {
 				"title": "N’importe quel clavier, tel qu’il est",
 				"text": "Des versions pour les claviers européens (ISO) et américains (ANSI). Rien à acheter."
 			},
-			"kicker": "La disposition"
+			"emulated": {
+				"title": "Sans installer la disposition",
+				"text": "{@app} peut taper en {@layout} par-dessus la disposition déjà en place. Pratique sur un ordinateur géré par quelqu’un d’autre.",
+				"link": "Télécharger l’application"
+			},
+			"borrowed": {
+				"title": "Seulement le meilleur",
+				"text": "En AZERTY, en QWERTY ou en bépo, {@app} peut ajouter les symboles de la couche AltGr et les chiffres sans Maj."
+			}
 		},
 		"honest": {
 			"kicker": "En toute franchise",
@@ -715,6 +764,19 @@
 			"title": "À côté des autres.",
 			"text": "Même texte, même analyseur, mêmes poids. QWERTY vaut 100, plus haut est mieux.",
 			"link": "Toutes les mesures, disposition par disposition"
+		},
+		"punctuation": {
+			"kicker": "Ponctuation",
+			"title": "Maj pour le français. AltGr pour le reste.",
+			"lead": "Le français met une espace insécable devant certains signes. L’anglais et le code, non. À chacun sa touche.",
+			"shift": {
+				"board": "La couche Maj, avec les touches du point-virgule, du deux-points, du point d’interrogation et du point d’exclamation en évidence",
+				"caption": "Avec Maj, les signes ; : ? et ! viennent avec leur espace insécable."
+			},
+			"option": {
+				"board": "La couche AltGr, avec les touches du point-virgule, du deux-points, du point d’interrogation et du point d’exclamation en évidence",
+				"caption": "Avec AltGr (Option sur Mac), les quatre mêmes signes viennent seuls."
+			}
 		}
 	},
 	"compare": {

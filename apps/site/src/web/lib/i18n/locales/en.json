@@ -313,6 +313,14 @@
 				"title": "Typing metrics",
 				"text": "Speed, accuracy and tired fingers, on a private dashboard. Off until you turn it on.",
 				"link": "Open the dashboards"
+			},
+			"wrap": {
+				"title": "Wrap a selection",
+				"text": "Select some text and type a parenthesis or a quote: the text goes between the two."
+			},
+			"tools": {
+				"title": "Two small tools",
+				"text": "One makes a second copy of an app, with its own profile. The other encrypts a file with a password."
 			}
 		},
 		"taphold": {
@@ -327,7 +335,8 @@
 			"alt_tap": "Backspace",
 			"alt_hold": "Arrows and navigation",
 			"mac": "On a Mac, Caps Lock held is Command, and the left Command key does the job of left Alt. Every key, action and delay can be changed.",
-			"kicker": "Tap-hold keys"
+			"kicker": "Tap-hold keys",
+			"link": "Every key and gesture"
 		},
 		"privacy": {
 			"title": "What it does not do.",
@@ -376,6 +385,28 @@
 		"figures": {
 			"kicker": "In numbers",
 			"title": "Ready when you are."
+		},
+		"readers": {
+			"kicker": "For whom",
+			"title": "Useful in more than one job.",
+			"items": {
+				"code": {
+					"title": "Writing code",
+					"text": "Snippets, symbols and an AI that keeps your code on your computer."
+				},
+				"writing": {
+					"title": "Writing all day",
+					"text": "Typos fixed as you go, and whole phrases from a few letters."
+				},
+				"languages": {
+					"title": "Several languages",
+					"text": "Accents and typography follow the language, and the app speaks yours."
+				},
+				"comfort": {
+					"title": "Sparing your hands",
+					"text": "Fewer keys, shorter reaches, and figures that show the difference."
+				}
+			}
 		}
 	},
 	"learn": {
@@ -693,11 +724,29 @@
 				"title": "Symbols by family",
 				"text": "Brackets, operators and quotes sit together under AltGr."
 			},
+			"kicker": "The layout",
+			"rolls": {
+				"title": "Letters that roll",
+				"text": "Frequent sequences run across neighboring fingers: CH, NT and TR on the right, AI, IE and OU on the left."
+			},
+			"extended": {
+				"title": "Even smoother with the app",
+				"text": "{@layout_plus} adds rolls, a comma that writes J and arrows for code.",
+				"link": "What {@layout_plus} adds"
+			},
 			"keyboards": {
 				"title": "Your keyboard, as it is",
 				"text": "Versions for European (ISO) and American (ANSI) keyboards. Nothing to buy."
 			},
-			"kicker": "The layout"
+			"emulated": {
+				"title": "Without installing the layout",
+				"text": "{@app} can type {@layout} on top of the layout already there. Handy on a computer you do not manage.",
+				"link": "Get the app"
+			},
+			"borrowed": {
+				"title": "Only the best parts",
+				"text": "On AZERTY, QWERTY or another layout, {@app} can add the symbols of its AltGr layer and digits without Shift."
+			}
 		},
 		"honest": {
 			"kicker": "Honestly",
@@ -715,6 +764,19 @@
 			"title": "See it next to the others.",
 			"text": "Same text, same analyser, same weights. QWERTY is 100, higher is better.",
 			"link": "All measures, layout by layout"
+		},
+		"punctuation": {
+			"kicker": "Punctuation",
+			"title": "Shift for French. AltGr for everything else.",
+			"lead": "French sets a no-break space before some signs. English and code do not. Each has its own key.",
+			"shift": {
+				"board": "The Shift layer, with the keys of the semicolon, the colon, the question mark and the exclamation mark marked",
+				"caption": "With Shift, ; : ? and ! bring their no-break space."
+			},
+			"option": {
+				"board": "The AltGr layer, with the keys of the semicolon, the colon, the question mark and the exclamation mark marked",
+				"caption": "With AltGr (Option on a Mac), the same four signs come alone."
+			}
 		}
 	},
 	"compare": {

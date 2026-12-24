@@ -28,6 +28,11 @@ const DEEPEST_TINT = 40;
 const FREQUENCY = 'frequency';
 /** How many rolls of each length the list offers. */
 const ROLLS = { trigrams: 3, bigrams: 6 };
+/** The signs each layer types, and whether their no-break space comes with them. */
+const PUNCTUATION = {
+	shift: { signs: ';:?!', spaced: true },
+	option: { signs: ';:?!', spaced: false }
+};
 /** The fingers that roll, from the outside of the hand to the inside. */
 const FINGERS = ['pinky', 'ring', 'middle', 'index'];
 
@@ -123,19 +128,46 @@ function rolls() {
 	});
 }
 
+/** A few keys brought forward on one layer, each with its own mark. */
+function pointedBoard(id, marked, layer) {
+	const marks = Object.fromEntries(
+		Object.keys(keyTexts()).map((code) => [code, { style: tinted(0) }])
+	);
+	for (const [code, mark] of marked) marks[code] = { style: tinted(DEEPEST_TINT), ...mark };
+	return markedBoard(id, marks, layer);
+}
+
 /**
  * Keys numbered in the order they are pressed.
  * @param {{id: string, codes: string[]}} pressed The drawing's own name and the keys.
  * @param {string} [layer] The layer drawn, the keys alone without it.
  * @returns {string} SVG.
  */
-export function rollBoard({ id, codes }, layer) {
-	const marks = Object.fromEntries(
-		Object.keys(keyTexts()).map((code) => [code, { style: tinted(0) }])
+export const rollBoard = ({ id, codes }, layer) =>
+	pointedBoard(
+		id,
+		codes.map((code, i) => [code, { badge: String(i + 1) }]),
+		layer
 	);
-	for (const [i, code] of codes.entries())
-		marks[code] = { style: tinted(DEEPEST_TINT), badge: String(i + 1) };
-	return markedBoard(id, marks, layer);
+
+/**
+ * The two ways to type the signs French sets a space before: with Shift the space comes along,
+ * with AltGr the sign comes alone.
+ * @returns {{id: string, svg: string}[]} The Shift layer, then the AltGr one.
+ * @throws {Error} When a layer no longer types its signs so: the page must stop saying it.
+ */
+export function punctuationBoards() {
+	const texts = Object.entries(keyTexts());
+	return Object.entries(PUNCTUATION).map(([layer, { signs, spaced }]) => {
+		const marked = [...signs].map((sign) => {
+			const typed = spaced ? new RegExp(`^[\\u00a0\\u202f]\\${sign}$`) : new RegExp(`^\\${sign}$`);
+			const key = texts.find(([, text]) => typed.test(text[layer]));
+			if (!key)
+				throw new Error(`board: the ${layer} layer no longer types ${sign} as the page says`);
+			return [key[0], {}];
+		});
+		return { id: layer, svg: pointedBoard(`punctuation-${layer}`, marked, layer) };
+	});
 }
 
 /** The words of one roll. */

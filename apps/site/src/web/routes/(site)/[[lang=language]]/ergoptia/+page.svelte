@@ -16,7 +16,8 @@
 
 	let { data } = $props();
 	const { t, list, number, link } = pageTranslator();
-	const FEATURES = ['autocorrect', 'ai', 'gestures', 'metrics'];
+	const FEATURES = ['autocorrect', 'ai', 'gestures', 'metrics', 'wrap', 'tools'];
+	const READERS = ['code', 'writing', 'languages', 'comfort'];
 	/** The features that have a page of their own. */
 	const PAGES = { autocorrect: 'expansion', ai: 'ai', gestures: 'actions', metrics: 'statistics' };
 </script>
@@ -74,6 +75,7 @@
 >
 	<TapHold threshold={data.threshold} />
 	<p class="note">{t('app.taphold.mac')}</p>
+	<p class="next-page"><a class="more" {...link(ROUTES.keys)}>{t('app.taphold.link')}</a></p>
 </Section>
 
 <Section
@@ -92,7 +94,11 @@
 	</Ideas>
 </Section>
 
-<Section kicker={t('app.figures.kicker')} title={t('app.figures.title')}>
+<Section kicker={t('app.readers.kicker')} title={t('app.readers.title')}>
+	<Ideas path="app.readers.items" ids={READERS} pairs />
+</Section>
+
+<Section tone="alt" kicker={t('app.figures.kicker')} title={t('app.figures.title')}>
 	<Figures
 		items={[
 			...Object.entries(data.counts).map(([id, value]) => ({

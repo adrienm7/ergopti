@@ -1,6 +1,7 @@
 // apps/site/src/web/routes/(site)/[[lang=language]]/ergopti/+page.server.js
 
 import { layeredBoard } from '#lib/server/board-layers.server.js';
+import { punctuationBoards } from '#lib/server/board-use.server.js';
 import {
 	best,
 	fingerShares,
@@ -27,7 +28,11 @@ const FACTS = {
 	digits: keysTyping('base', '12345'),
 	french: keysTyping('base', 'éèêà'),
 	symbols: keysTyping('option', '()[]{}'),
-	keyboards: ['ISO', 'ANSI']
+	rolls: keysTyping('base', 'aient'),
+	extended: [...',e'],
+	keyboards: ['ISO', 'ANSI'],
+	emulated: ['Ctrl', 'Alt'],
+	borrowed: ['AltGr', '(']
 };
 
 /** The layout page's data, read at build time. */
@@ -56,6 +61,7 @@ export function load({ params }) {
 		fingers: fingerShares(CORPUS, ['ergopti', COMPARED_WITH]),
 		behind: BEHIND.map((id) => ({ id, ...best(CORPUS, id, RANKED) })),
 		facts: Object.entries(FACTS).map(([id, keys]) => ({ id, keys })),
+		punctuation: punctuationBoards(),
 		french: ranking(CORPUS, RANKED, params.lang)
 	};
 }
