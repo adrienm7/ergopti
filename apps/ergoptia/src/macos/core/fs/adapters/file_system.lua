@@ -1364,11 +1364,12 @@ function M.create_if_absent(path, content)
 			path, unexpected_err)
 	end
 	if cleanup_completed ~= true then
-		result_detail = cleanup_err
+		result_detail = cleanup_err or "prior staging cleanup remains pending"
 		if not call_ok then
 			-- The raised error is the answer; the retained stage only completes it.
-			created = tostring(created) .. "; " .. tostring(result_detail)
-		elseif created ~= true then
+			created = tostring(created) .. "; " .. result_detail
+		elseif created ~= true or status ~= "created" then
+			created = false
 			status = "error"
 		end
 	end
