@@ -900,7 +900,7 @@ class _Converter:
         text = re.sub(r'xkb_symbols\s+"[^"]+"', 'xkb_symbols "%s"' % layout_id, template)
         text = re.sub(
             r'name\[Group1\]\s*=\s*"[^"]+";',
-            lambda _match: 'name[Group1] = "%s";' % display_name,
+            lambda _match: 'name[Group1] = "%s";' % _xkb_string(display_name),
             text,
         )
         # Optional keys the template has no line for, written after its level3 include.
@@ -1079,6 +1079,11 @@ def compose_string(text: str) -> str:
     """
     escaped = text.replace("\\", "\\\\").replace('"', '\\"')
     return '"%s"' % escaped
+
+
+def _xkb_string(text: str) -> str:
+    """The body of an XKB quoted string holding ``text``."""
+    return text.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def convert(
