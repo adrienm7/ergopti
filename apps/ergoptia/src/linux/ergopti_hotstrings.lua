@@ -2378,9 +2378,9 @@ local function main()
 				return { app = info.appId or "", title = info.windowTitle or "" }
 			end or nil,
 			-- llm_agent_command asks for the command in a native entry.
-			ask_text = function(title, prompt)
-				if opts.dry_run then return nil end
-				return require("core.ui.ui.text_prompt").ask(title, prompt, "")
+			ask_text = function(title, prompt, on_answer)
+				if opts.dry_run then return false end
+				return require("core.ui.ui.text_prompt").ask_async(title, prompt, "", false, nil, on_answer)
 			end,
 			-- The screen actions capture to a private file with the screenshot
 			-- actions' tools; the engine reads and deletes it.
