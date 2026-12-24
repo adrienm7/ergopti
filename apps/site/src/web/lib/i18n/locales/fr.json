@@ -438,7 +438,7 @@
 			},
 			"key_use": {
 				"label": "Clavier de {layout}, chaque touche colorée selon son usage",
-				"caption": "Usage des touches avec {layout}, pour écrire {text}. Plus une touche est foncée, plus elle sert. Les {count} premières reçoivent {share} des frappes.",
+				"caption": "Usage des touches avec {layout}, pour écrire {text}. Plus une touche est colorée, plus elle sert. Les {count} premières reçoivent {share} des frappes.",
 				"table": "Les touches les plus tapées avec {layout}"
 			},
 			"changes": {
@@ -455,7 +455,7 @@
 		},
 		"demos": {
 			"press": "{key} ({finger})",
-			"move": "{keys} : {name}",
+			"move": "{keys} ({name})",
 			"word": {
 				"label": "Clavier {layout}, avec les touches de « {text} » numérotées dans l’ordre",
 				"caption": "« {text} » avec {layout} : {fingers}. Ce que l’analyseur y compte : {moves}."
@@ -493,7 +493,6 @@
 				"caption_2": "Les paires de lettres les plus fréquentes dans {text}",
 				"caption_3": "Les triplets de lettres les plus fréquents dans {text}"
 			},
-			"between": " ; ",
 			"steps": {
 				"press": "Frappe",
 				"writes": "Ce qui s’écrit"
@@ -523,6 +522,12 @@
 				"timed": "Caractères comptés, le premier lançant le chronomètre",
 				"per_second": "Caractères par seconde",
 				"words": "Mots par minute, un mot valant {length} caractères"
+			},
+			"boards": {
+				"ansi": "{layout} sur un clavier ANSI",
+				"iso": "{layout} sur un clavier ISO",
+				"ortho_4x12": "{layout} sur un clavier orthogonal de 4 rangées de 12 touches",
+				"split_3x6_3": "{layout} sur un clavier en deux parties, chacune de 3 rangées de 6 touches et 3 touches de pouce"
 			}
 		}
 	},

@@ -25,6 +25,10 @@ const USUAL_GEOMETRY = Object.freeze({ qwerty: 'ansi' });
 const DEFAULT_GEOMETRY = 'iso';
 /** How much of the accent a marked key takes: more, and its letter would lose its contrast. */
 export const DEEPEST_TINT = 40;
+const WHOLE = 100;
+/** What stands between two entries of a caption, and in one that must not break. */
+export const BETWEEN = '\u00a0· ';
+export const ARROW = '\u00a0→\u00a0';
 
 /**
  * Text made safe between two tags or in an attribute.
@@ -46,13 +50,14 @@ export function layoutOf(id) {
 }
 
 /**
- * A key's face with a share of the accent.
+ * A key's face with a share of the accent, and its edge the whole of it for the deepest
+ * tint: on a dark page the face alone is too close to an unmarked key.
  * @param {number} tint The share, in percent.
  * @returns {Record<string, string>} The custom properties keyviz passes on.
  */
 export const tinted = (tint) => ({
 	'--face': `color-mix(in oklab, var(--accent) ${tint}%, var(--raised))`,
-	'--glow': 'var(--edge)'
+	'--glow': `color-mix(in oklab, var(--accent) ${(tint / DEEPEST_TINT) * WHOLE}%, var(--edge))`
 });
 
 /** The character of a cell: a dead key shows the sign it adds. */

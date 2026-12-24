@@ -20,6 +20,8 @@
 import { LAYOUT_CODES } from '@ergopti/keyviz';
 import { dataValue, requiredValue } from './data.server.js';
 import {
+	ARROW,
+	BETWEEN,
 	DEEPEST_TINT,
 	drawKeyboard,
 	figure,
@@ -92,7 +94,7 @@ function changes({ printed, active }, id, { t }) {
 	const words = {
 		printed: t(`learn.figures.layouts.${printed}`),
 		active: t(`learn.figures.layouts.${active}`),
-		keys: moved.map(({ from, to }) => `${from} → ${to}`).join(', ')
+		keys: moved.map(({ from, to }) => `${from}${ARROW}${to}`).join(BETWEEN)
 	};
 	return figure(
 		drawKeyboard({ id, layout: printed, keys }),

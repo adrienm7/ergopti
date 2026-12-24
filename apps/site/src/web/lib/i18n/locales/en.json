@@ -438,7 +438,7 @@
 			},
 			"key_use": {
 				"label": "{layout} keyboard, each key colored by how often it is pressed",
-				"caption": "{layout}, typing {text}. The darker the key, the more it is pressed. The first {count} keys take {share} of all presses.",
+				"caption": "{layout}, typing {text}. The more color a key has, the more it is pressed. The first {count} keys take {share} of all presses.",
 				"table": "The most pressed keys on {layout}"
 			},
 			"changes": {
@@ -455,7 +455,7 @@
 		},
 		"demos": {
 			"press": "{key} with the {finger} finger",
-			"move": "{keys}: {name}",
+			"move": "{keys} ({name})",
 			"word": {
 				"label": "{layout} keyboard with the keys of “{text}” numbered in order",
 				"caption": "“{text}” on {layout}: {fingers}. What the analyzer counts there: {moves}."
@@ -493,7 +493,6 @@
 				"caption_2": "The most frequent pairs of letters in {text}",
 				"caption_3": "The most frequent triples of letters in {text}"
 			},
-			"between": "; ",
 			"steps": {
 				"press": "Press",
 				"writes": "What appears"
@@ -523,6 +522,12 @@
 				"timed": "Characters counted, the first one starting the clock",
 				"per_second": "Characters per second",
 				"words": "Words per minute, one word being {length} characters"
+			},
+			"boards": {
+				"ansi": "{layout} on an ANSI board",
+				"iso": "{layout} on an ISO board",
+				"ortho_4x12": "{layout} on an ortholinear board, 4×12 keys",
+				"split_3x6_3": "{layout} on a split board, 3×6 keys and 3 thumb keys a side"
 			}
 		}
 	},

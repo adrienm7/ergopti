@@ -20,6 +20,8 @@
 import { hotstring, requiredValue } from './data.server.js';
 import { readJson, repoPaths } from './driver-files.server.js';
 import {
+	ARROW,
+	BETWEEN,
 	drawKeyboard,
 	escape,
 	figure,
@@ -31,6 +33,8 @@ import {
 
 /** The delay after which a pressed key counts as held, in milliseconds. */
 const HOLD_DELAY = requiredValue('tap_hold.ergoptia.default_activation_ms');
+/** How far a timeline goes past its last event, so that the mark of the delay stands clear. */
+const TIMELINE_MARGIN = 1.15;
 /** The characters a typing test counts as one word. */
 const WORD_LENGTH = 5;
 const SECONDS_PER_MINUTE = 60;
@@ -59,7 +63,7 @@ function steps({ rows = [], hotstrings = [] }, { t }) {
 function timeline({ cases }, { t }) {
 	return cases
 		.map(({ presses, result }) => {
-			const end = Math.max(HOLD_DELAY, ...presses.map(({ up }) => up));
+			const end = Math.max(HOLD_DELAY, ...presses.map(({ up }) => up)) * TIMELINE_MARGIN;
 			const share = (time) => `${((time / end) * 100).toFixed(1)}%`;
 			const lines = presses.map(({ key, down, up }) => {
 				const words = t('learn.demos.timeline.press', { key, down, up });
@@ -77,8 +81,8 @@ function overlay({ layout, legends, keep = false, caption }, { id }) {
 		Object.keys(legends).map((code) => [code, { style: tinted(LAYER_TINT) }])
 	);
 	const list = Object.entries(legends)
-		.map(([code, text]) => `${keycap(layout, code)} → ${text}`)
-		.join(', ');
+		.map(([code, text]) => `${keycap(layout, code)}${ARROW}${text}`)
+		.join(BETWEEN);
 	return figure(
 		drawKeyboard({ id, layout, keys, legend }),
 		`${layoutOf(layout).name}: ${list}`,

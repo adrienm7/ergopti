@@ -278,6 +278,10 @@
 		padding: 0;
 	}
 
+	.timeline figcaption {
+		margin-block-start: 0.75rem;
+	}
+
 	/* When a key is down, on a line whose mark is the delay of a hold. */
 	.timeline .bar {
 		background:

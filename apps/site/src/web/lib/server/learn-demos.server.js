@@ -23,6 +23,8 @@ import { analyzer } from './analyzer.server.js';
 import { appText, readLocale } from './driver-files.server.js';
 import { learnFigure } from './learn-figures.server.js';
 import {
+	ARROW,
+	BETWEEN,
 	DEEPEST_TINT,
 	drawKeyboard,
 	engine,
@@ -49,6 +51,15 @@ const plain = () => Object.fromEntries(LAYOUT_CODES.map((code) => [code, { style
 
 /** The words of the app in the page's language, by key. */
 const appWord = (key, language) => readLocale(language)[key];
+
+/**
+ * A name of the app inside a sentence: a capitalized word loses its capital, and the
+ * acronym the app adds between brackets is left out.
+ */
+const inSentence = (name) =>
+	name
+		.replace(/ \(\p{Lu}+\)$/u, '')
+		.replace(/^\p{Lu}(?=\p{Ll})/u, (letter) => letter.toLowerCase());
 
 /** A word typed on a layout: its keys numbered, and the movements the page is about. */
 function word({ layout, text, events }, { id, language, t }) {
@@ -79,13 +90,13 @@ function word({ layout, text, events }, { id, language, t }) {
 		moves: found
 			.map((step) =>
 				t('learn.demos.move', {
-					keys: step.keys.map(letter).join(' → '),
+					keys: step.keys.map(letter).join(ARROW),
 					name: step.events
-						.map((event) => appWord(`layout_analysis.metric.${event}`, language))
+						.map((event) => inSentence(appWord(`layout_analysis.metric.${event}`, language)))
 						.join(', ')
 				})
 			)
-			.join(t('learn.demos.between'))
+			.join(BETWEEN)
 	};
 	return figure(
 		drawKeyboard({ id, layout, keys: marks }),
@@ -99,7 +110,12 @@ const restingKeys = (name) => HOME_KEYS.map((code) => keycap(name, code)).join('
 
 /** A layout on a board, each key in the colour of the finger that types it. */
 function layout({ layout: name, geometry, fingers = 'usual' }, { id, t }) {
-	const words = { layout: layoutOf(name).name, keys: restingKeys(name) };
+	const words = {
+		layout: geometry
+			? t(`learn.demos.boards.${geometry}`, { layout: layoutOf(name).name })
+			: layoutOf(name).name,
+		keys: restingKeys(name)
+	};
 	return figure(
 		drawKeyboard({ id, layout: name, geometry }),
 		t('learn.demos.layout.label', words),
@@ -132,7 +148,7 @@ function layer({ layout: name, layer: id_ }, { id, t }) {
 	};
 	const words = { layout: layoutOf(name).name, layer: t(`learn.demos.layers.${id_}`) };
 	return figure(
-		drawKeyboard({ id, layout: name, legend }),
+		drawKeyboard({ id, layout: name, keys: plain(), legend }),
 		t('learn.demos.layer.label', words),
 		t('learn.demos.layer.caption', words)
 	);
@@ -143,8 +159,9 @@ function dead({ layout: name, dead: sign }, { id, t }) {
 	const { rows, dead: tables } = layoutOf(name);
 	const composed = tables[sign];
 	const opener = Object.keys(rows).find((code) => rows[code][0]?.dead === sign);
-	const legend = (code) => composed[rows[code]?.[0]];
-	const keys = { [opener]: marked() };
+	// The space bar gives the accent alone, which the caption does not speak of.
+	const legend = (code) => (code === 'Space' ? undefined : composed[rows[code]?.[0]]);
+	const keys = { ...plain(), [opener]: marked() };
 	const words = {
 		layout: layoutOf(name).name,
 		key: keycap(name, opener),
