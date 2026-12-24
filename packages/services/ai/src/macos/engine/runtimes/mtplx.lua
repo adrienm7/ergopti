@@ -333,11 +333,12 @@ function M.pull(repo, on_progress, on_done, options)
 		local ok = status == 0 and M.model_installed(repo)
 		if ok then
 			Logger.success(LOG, "The MTPLX pack %s is pulled.", repo)
+			settle(true)
 		else
 			Logger.error(LOG, "The MTPLX pull of %s failed (exit %s): %s.", repo, tostring(status),
 				tostring(job.failed_message))
+			settle(false, job.failed_message or "exit " .. tostring(status))
 		end
-		settle(ok, ok and nil or (job.failed_message or "exit " .. tostring(status)))
 	end, function(line)
 		local percent, event = M.parse_progress(line)
 		if percent and percent ~= job.percent then
