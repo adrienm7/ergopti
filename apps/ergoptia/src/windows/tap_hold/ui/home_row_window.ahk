@@ -136,7 +136,7 @@ class HomeRowWindowSession {
 	 *   Boolean; restart (); watch(Fn) has the driver tell its decisions, ends that with 0.
 	 */
 	__New(Ports) {
-		for Name in ["read", "write", "board", "layout", "push", "fingering", "reason", "needs_restart", "restart", "watch"]
+		for Name in ["read", "write", "board", "layout", "push", "fingering", "needs_restart", "restart", "watch", "reason"]
 			if !(Ports is Map) || !Ports.Has(Name) || !HasMethod(Ports[Name], "Call")
 				throw TypeError("The home row window needs its " . Name . " port.")
 		HomeRowWindowSession.Sequence += 1
@@ -272,7 +272,7 @@ _HomeRowWindowWatch(TellFn) {
 		while Waiting.Length
 			TellFn.Call(Waiting.RemoveAt(1)*)
 	}
-	State["trace"] := (Key, Rest*) => (Waiting.Push([Names[Key], Rest*]), SetTimer(Flush, -1))
+	State["trace"] := (Key, Rest*) => (Waiting.Push([Names[Key], Rest*]), TimerArmOneShotMs(Flush, 1))
 }
 
 _HomeRowWindowBoardPath() {
