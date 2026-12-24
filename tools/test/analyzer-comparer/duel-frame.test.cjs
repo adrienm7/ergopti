@@ -13,7 +13,7 @@
 
 const assert = require('node:assert/strict');
 const { read } = require('../lib/comparer-mount.cjs');
-const { LEADERS, page$, t, texts, measured, openEight, run } = require('./duel-helpers.cjs');
+const { HOUSE, LEADERS, page$, t, texts, measured, openEight, run } = require('./duel-helpers.cjs');
 
 /** The themes' values in the order the face to face lists them, each once. */
 function duelIds(page) {
@@ -104,7 +104,7 @@ function checkDuelTable(page, main, comp) {
 
 async function checkDuel(page) {
 	await page.openView('duel');
-	const verdicts = new Set(checkDuelTable(page, 'ergopti', 'bepo'));
+	const verdicts = new Set(checkDuelTable(page, HOUSE, 'bepo'));
 	assert.ok(verdicts.has('la-verdict la-verdict-better'));
 	assert.ok(verdicts.has('la-verdict la-verdict-worse'));
 	// Two copies of one layout are level everywhere a measure is scored.
@@ -115,12 +115,12 @@ async function checkDuel(page) {
 		new Set(['la-verdict la-verdict-same', 'la-verdict la-verdict-none'])
 	);
 	// No Comparison chosen: the best other layout is taken.
-	await page.choose('la-frame-main', 'ergopti');
+	await page.choose('la-frame-main', HOUSE);
 	await page.choose('la-frame-comp', '');
 	const other = page.results[1].layout.id;
-	assert.equal(page.results[0].layout.id, 'ergopti');
+	assert.equal(page.results[0].layout.id, HOUSE);
 	assert.equal(page.$('la-frame-comp').value, other);
-	checkDuelTable(page, 'ergopti', other);
+	checkDuelTable(page, HOUSE, other);
 }
 
 /** The two frame lists follow the results. */
@@ -129,8 +129,8 @@ function checkFrame(page) {
 	const names = page.results.map((r) => r.layout.name);
 	assert.deepEqual(page.values('la-frame-main'), ids);
 	assert.deepEqual(page.labels('la-frame-main'), names);
-	assert.equal(page.$('la-frame-main').value, 'ergopti');
-	assert.deepEqual(page.values('la-frame-comp'), ['', ...ids.filter((id) => id !== 'ergopti')]);
+	assert.equal(page.$('la-frame-main').value, HOUSE);
+	assert.deepEqual(page.values('la-frame-comp'), ['', ...ids.filter((id) => id !== HOUSE)]);
 	assert.equal(page.labels('la-frame-comp')[0], t('layout_analysis.details.versus_none'));
 	assert.equal(page.$('la-frame-comp').value, 'bepo');
 }
@@ -156,6 +156,6 @@ run('comparer face to face', async () => {
 	const page = await openEight([]);
 	checkFrame(page);
 	await checkDuel(page);
-	await page.choose('la-frame-main', 'ergopti');
+	await page.choose('la-frame-main', HOUSE);
 	await checkTabs(page);
 });
