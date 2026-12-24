@@ -62,6 +62,7 @@ helpers.describe("preview request", function()
 			state.timers[1].fn()
 			helpers.assert_eq(#drawn, 1)
 			helpers.assert_true(rawequal(drawn[1], first))
+			helpers.assert_eq(Fixture.logged(state, "warn"), 0)
 			state.timers[1].fn()
 			helpers.assert_eq({ #drawn, #state.shows }, { 1, 1 }, "a timer that fires again has nothing left to draw")
 			state.show = function() return false end
