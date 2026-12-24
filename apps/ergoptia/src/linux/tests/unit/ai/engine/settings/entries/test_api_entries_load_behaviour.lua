@@ -162,7 +162,8 @@ helpers.describe("api_entries: a file this build reads but never rewrites", func
 	end)
 
 	case("refuses a source that cannot be read", function(world)
-		assert(os.execute(helpers.program("mkdir") .. " '" .. world.path .. "'") == 0)
+		local made = os.execute(helpers.program("mkdir") .. " '" .. world.path .. "'")
+		helpers.assert_true(made == true or made == 0)
 		helpers.assert_eq(ids(world.open()), {})
 		local entries = world.open()
 		helpers.assert_eq(select(2, entries.add(CEREBRAS)), "the API entries file cannot be rewritten")
