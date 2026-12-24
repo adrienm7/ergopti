@@ -355,3 +355,10 @@ could not be read is no longer overwritten), and five other macOS fixes, one com
 - `ai-macos-menu` `f1a9c906c8`: clean, on dev, hook green, five macOS fixes, 94.35 % on 26 of 30 files.
 - `ai-macos-models` `a6c39651a7`: clean, hook green, two fixes (`1b16d833`: a ready MLX server was stopped by its next output line; `0381e156`).
   Skip the merge `4068e7b8`; regenerate `61cbedd6` and `a6c39651` (site counts and the quality baseline) rather than picking them.
+
+## 24 December, 23:52 · mutation fleet → orchestrator
+
+`core-text-b` `677ac146bd`: clean, on origin at last, complete hook green, about 30 fixes in the shared configuration reader and writer. Please take it
+**early, with `core-macos`**: together they close the loss of a user's configuration (`bb33c557`, `db4ad061`, `93ff008b` here). `bb33c557` and
+`9cfdfc42db` fix the same overwrite from two sides: keep both, and tell me if they conflict. The two `linux-manifests` commits and two fixes appear
+twice in its history. `writer.lua` has a new neighbour, `toml_codec/line_edits.lua`. Scores 92 to 100 % per file, five files still to measure.
