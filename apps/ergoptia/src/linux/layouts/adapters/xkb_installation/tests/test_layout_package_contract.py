@@ -67,6 +67,13 @@ class PublishedConstantsTests(unittest.TestCase):
         )
 
 
+class ValueObjectTests(unittest.TestCase):
+    def test_resolved_values_cannot_be_changed_later(self):
+        for value, field in ((package.resolve_roots(), "system_root"), (ERGOPTI, "layout")):
+            with self.assertRaises(AttributeError):
+                setattr(value, field, "other")
+
+
 class RootResolutionTests(unittest.TestCase):
     def resolve(self, **environment):
         with mock.patch.dict(os.environ, environment, clear=True):
@@ -123,6 +130,8 @@ class GSettingsTests(unittest.TestCase):
             "('xkb', 'fr')",
             "{'xkb': 'fr'}",
             "[['xkb', 'fr']]",
+            "(('xkb', 'fr'),)",
+            "5",
             "[('xkb',)]",
             "[('xkb', 'fr', 'x')]",
             "[('xkb', 1)]",
@@ -197,6 +206,7 @@ class LocalectlTests(unittest.TestCase):
             "   X11 Layout: fr\n"
             "    X11 Model: pc105\n"
             "  X11 Variant: Ergopti_v2_2_1\n"
+            "  X11 Options: caps:escape\n"
         )
         self.assertEqual(package.parse_localectl_x11(status), LEGACY)
         self.assertEqual(package.parse_localectl_x11("X11 Layout: us"), LayoutSpec("us"))
@@ -352,6 +362,25 @@ class SymbolsTextTests(unittest.TestCase):
 
 
 class RulesAndRegistryTextTests(unittest.TestCase):
+    def test_the_exact_registry_of_a_plain_layout(self):
+        self.assertEqual(
+            package.build_registry_xml("ergopti", "Français", []),
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<!DOCTYPE xkbConfigRegistry SYSTEM "xkb.dtd">\n'
+            '<xkbConfigRegistry version="1.1">\n'
+            "  <layoutList>\n"
+            "    <layout>\n"
+            "      <configItem>\n"
+            "        <name>ergopti</name>\n"
+            "        <shortDescription>Ergo</shortDescription>\n"
+            "        <description>Français</description>\n"
+            "        <languageList><iso639Id>fra</iso639Id></languageList>\n"
+            "      </configItem>\n"
+            "    </layout>\n"
+            "  </layoutList>\n"
+            "</xkbConfigRegistry>\n",
+        )
+
     def test_the_rules_fragment(self):
         layout_rules = "! layout\t=\ttypes\n  ergopti\t=\t+ergopti\n" + "".join(
             "! layout[%d]\t=\ttypes\n  ergopti\t=\t+ergopti\n" % group for group in (1, 2, 3, 4)
@@ -421,6 +450,22 @@ class RulesAndRegistryTextTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 package.build_registry_xml(*arguments)
+
+
+class RefusalTextTests(unittest.TestCase):
+    """An installer that stops prints this text: it names what is wrong."""
+
+    def test_each_refusal_names_its_cause(self):
+        types = 'type "A" { };'
+        for reason, action, arguments in (
+            ("no xkb_symbols section", package.patch_symbols_default, ("",)),
+            ("no default section to alias", package.add_variant_alias, ("", "a")),
+            ("identifier: 'a b'", package.validate_component_identifier, ("a b",)),
+            ("source types file defines no type", package.insert_type_sections, ("", "")),
+            ("destination types file has no", package.insert_type_sections, ("", types)),
+        ):
+            with self.subTest(reason), self.assertRaisesRegex(ValueError, reason):
+                action(*arguments)
 
 
 class LayoutValidationTests(unittest.TestCase):
@@ -531,6 +576,21 @@ class KeymapInspectionContractTests(unittest.TestCase):
         self.assertEqual(symbols(XKBCOMMON_KEYMAP, "AD99"), [])
         self.assertEqual(symbols(XKBCOMP_KEYMAP, "AD01"), ["a", "A"])
 
+    def test_a_statement_is_never_taken_for_another(self):
+        """Both compilers print actions beside symbols, and modifier pairs."""
+        keymap = (
+            'type "FOUR_SEVEN" { map[Shift]= 9; };\n'
+            'type "SEVEN" {\n'
+            " map[Lock+Shift]= 8;\n map[Shift]= 2;\n preserve[Lock+Shift]= Shift;\n};\n"
+            "alias <AD01> { wrong };\n"
+            "key <AD01> { actions[1]= [ NoAction() ], symbols[1]= [ a ] };\n"
+        )
+        self.assertEqual(package.keymap_key_symbols(keymap, "AD01"), ["a"])
+        self.assertEqual(package.keymap_type_level(keymap, "SEVEN", "Shift"), 2)
+        self.assertIs(package.keymap_type_preserves(keymap, "SEVEN", "Shift"), False)
+        for longer in ('type "FOUR_SEVEN" {', 'type "SEVEN_FOUR" {', 'type "SEVEN";'):
+            self.assertIs(package.keymap_defines_type(longer, "SEVEN"), False)
+
     def test_levels_and_preserved_modifiers(self):
         level, preserves = package.keymap_type_level, package.keymap_type_preserves
         self.assertEqual(level(XKBCOMMON_KEYMAP, "SEVEN", "Shift"), 2)
@@ -603,6 +663,16 @@ class RuleCleanupTests(unittest.TestCase):
                 ("! model = types\n  * = c\n", 2),
             ),
             (
+                "an emptied section right before another",
+                "! layout = types\n  ergopti = x\n! model = types\n  * = c\n",
+                ("! model = types\n  * = c\n", 2),
+            ),
+            (
+                "an emptied section one blank line before another",
+                "! layout = types\n  ergopti = x\n\n! model = types\n  * = c\n",
+                ("! model = types\n  * = c\n", 2),
+            ),
+            (
                 "an emptied section of another kind",
                 "! layout = symbols\n  ergopti = x\n! model = types\n  * = c\n",
                 ("! layout = symbols\n! model = types\n  * = c\n", 1),
@@ -637,6 +707,8 @@ class GenerationTwoTests(SandboxedTestCase):
         target = self.write("xkeyboard-config.d/other/file", "x")
         plain = self.write("tree/symbols/Ergopti_v2", "x")
         self.write("tree/symbols/fr", "x")
+        named_otherwise = self.root / "tree/symbols/other"
+        named_otherwise.symlink_to(target)
         (self.root / "tree/symbols/ergopti_folder").mkdir()
         (self.root / "tree/types").mkdir()
         link = self.root / "tree/types/ergopti_link"
@@ -653,6 +725,7 @@ class GenerationTwoTests(SandboxedTestCase):
         self.assertEqual(package.remove_generation_two_links(tree), 3)
         self.assertEqual(package.find_stale_bridge_links(tree), [])
         self.assertTrue(foreign.is_symlink())
+        self.assertTrue(named_otherwise.is_symlink())
         self.assertTrue(target.exists(), "only the link goes, never what it names")
         self.assertEqual(package.remove_generation_two_links(tree), 0)
 
@@ -731,6 +804,13 @@ class LegacyRetirementTests(SandboxedTestCase):
         self.assertEqual(clean.read_text(encoding="utf-8"), "distribution\n")
         self.assertFalse(snapshot.exists(), "a stale snapshot would claim an installation")
 
+    def test_a_file_that_is_not_utf8_is_still_restored(self):
+        target = self.write("symbols/fr", "")
+        target.write_bytes(b"// \xe9 Ergopti\n")
+        (self.root / "symbols/fr.1").write_bytes(b"// \xe9 pristine\n")
+        self.assertEqual(package.retire_legacy_installation(self.root), ["symbols/fr"])
+        self.assertEqual(target.read_text(encoding="utf-8"), "// \ufffd pristine\n")
+
     def test_a_refused_file_does_not_stop_the_others(self):
         for name in ("symbols/fr", "types/extra"):
             self.write(name, "Ergopti\n")
@@ -804,14 +884,19 @@ class XComposeBlockTests(unittest.TestCase):
         self.assertEqual(
             package.strip_xcompose_block(content, MARKER), (["<u> : x", 'include "/user"'], True)
         )
-        self.assertEqual(
-            package.strip_xcompose_block(MARKER + '\ninclude "/one"', MARKER), ([], True)
-        )
+        for after, kept in (
+            ('include "/one"', []),
+            ("<u> : x", ["<u> : x"]),
+            ('include "/one"\n<u> : x\n<v> : y', ["<u> : x", "<v> : y"]),
+        ):
+            self.assertEqual(
+                package.strip_xcompose_block(MARKER + "\n" + after, MARKER), (kept, True)
+            )
 
     def test_blocks_are_closed_by_the_nearest_end_marker_after_them(self):
-        content = "\n".join([END, "a", MARKER, " " + END, "b", MARKER, "c", END, "d"])
+        content = "\n".join(["a", END, MARKER, " " + END, "b", MARKER, "c", END, "d"])
         self.assertEqual(
-            package.strip_xcompose_block(content, MARKER), ([END, "a", "b", "d"], True)
+            package.strip_xcompose_block(content, MARKER), (["a", END, "b", "d"], True)
         )
 
 
