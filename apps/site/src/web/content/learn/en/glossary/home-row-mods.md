@@ -47,7 +47,7 @@ ZMK documents a "timeless" home-row mods setup that combines these, and both
 projects say the right values depend on your own typing.
 
 Home-row mods are mostly a firmware feature ([QMK](term:qmk), [ZMK](term:zmk))
-or a [kanata](term:kanata) setup. [Ergoptia](page:ergoptia-features) does not
-put tap-holds on letter keys; its tap-holds sit on modifier and edge keys.
+or a [kanata](term:kanata) setup. [Ergoptia](page:ergoptia-features) adds them to any keyboard on Windows, macOS and Linux, off until you turn them on.
+[Callum mods](term:callum-mods) put the same modifiers on a layer instead, so that no letter ever waits.
 
 ::demo{name="home-row-mods-demo"}

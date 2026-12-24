@@ -2,7 +2,7 @@
 type: term
 slug: home-row-mods
 locale: fr
-translates: 'de9e9b606fa8'
+translates: '6706dc5623ed'
 title: Modificateurs sur la rangée de repos (home-row mods)
 term: Modificateurs sur la rangée de repos
 aliases: [home-row mods, home row mods, HRM, modificateurs sur la rangée du milieu]
@@ -40,8 +40,8 @@ rappellent que les bonnes valeurs dépendent de la frappe de chacun.
 
 Ces modificateurs viennent surtout d’un micrologiciel ([QMK](term:qmk),
 [ZMK](term:zmk)) ou d’une configuration [kanata](term:kanata).
-[Ergoptia](page:ergoptia-features) ne met pas sur les lettres de tap-hold, où un
-appui bref et un appui long font deux choses. Les siens sont sur les touches de
-modification et les touches de bord.
+[Ergoptia](page:ergoptia-features) les ajoute à n’importe quel clavier, sur Windows, macOS et Linux ; ils sont éteints
+d’origine. Les [Callum mods](term:callum-mods) placent les mêmes modificateurs sur une couche, et aucune lettre
+n’attend plus.
 
 ::demo{name="home-row-mods-demo"}
