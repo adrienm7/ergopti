@@ -3065,7 +3065,9 @@ var KEYVIZ = (function(exports) {
 		})
 	});
 	function platformGeometry(platform, form = "iso") {
-		const id = Object.prototype.hasOwnProperty.call(PLATFORM_GEOMETRIES, platform) ? PLATFORM_GEOMETRIES[platform][form] : void 0;
+		const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key) ? object[key] : void 0;
+		const forms = own(PLATFORM_GEOMETRIES, platform);
+		const id = forms && own(forms, form);
 		if (!id) throw new Error(`keyviz: no default geometry for « ${platform} », « ${form} »`);
 		return id;
 	}
