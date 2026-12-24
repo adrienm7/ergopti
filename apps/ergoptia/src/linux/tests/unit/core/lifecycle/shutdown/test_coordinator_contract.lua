@@ -11,6 +11,7 @@
 
 local helpers = require("tests.helpers")
 
+local MODULE = "core.lifecycle.engine.shutdown.coordinator"
 local SHIM = "core.logger.engine.shim"
 local THIS_FILE = "test_coordinator_contract.lua:"
 
@@ -21,14 +22,15 @@ local THIS_FILE = "test_coordinator_contract.lua:"
 local function load_coordinator(broken)
 	local records, logger = {}, {}
 	for level in pairs(helpers.make_logger_stub()) do
-		logger[level] = function(_, _, ...)
+		logger[level] = function(tag, _, ...)
 			if broken and broken[level] then error("logger " .. level, 0) end
-			records[#records + 1] = { level, ... }
+			-- A line under another tag is not this module's report.
+			records[#records + 1] = { tag == MODULE and level or "untagged", ... }
 		end
 	end
 	local restore = helpers.keep_loaded({ SHIM })
 	package.loaded[SHIM] = logger
-	local ok, module = pcall(helpers.fresh_module, "core.lifecycle.engine.shutdown.coordinator")
+	local ok, module = pcall(helpers.fresh_module, MODULE)
 	restore()
 	if not ok then error(module, 0) end
 	return module, records

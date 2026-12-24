@@ -162,7 +162,7 @@ helpers.describe("bytecode manifest: rendering and parsing", function()
 	end)
 
 	helpers.it("admits only Lua files below the two application trees", function()
-		for _, relative in ipairs({ "linux/a.lua", "linux/a/b.lua", "_shared/abcde.lua", "linux/a..b.lua" }) do
+		for _, relative in ipairs({ "linux/a.lua", "linux/a/b.lua", "_shared/a.lua", "_shared/init.lua", "linux/a..b.lua" }) do
 			helpers.assert_eq((Package.parse(single(relative), ROOT, RUNTIME, HEX) or {}).count, 1, relative)
 		end
 		for _, relative in ipairs({ "linux/a b.lua", "linux/a\tb.lua", "linux/a\\b.lua", "linux/./a.lua", "linux/../a.lua",

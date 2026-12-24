@@ -21,7 +21,8 @@ local MANAGER, RESTARTER = "updater.engine.manager", "updater.engine.restarter"
 local function load_restart()
 	local records, logger = {}, {}
 	for level in pairs(helpers.make_logger_stub()) do
-		logger[level] = function(_, _, ...) records[#records + 1] = { level, ... } end
+		-- A line under another tag is not this module's report.
+		logger[level] = function(tag, _, ...) records[#records + 1] = { tag == MODULE and level or "untagged", ... } end
 	end
 	local restore = helpers.keep_loaded({ SHIM })
 	package.loaded[SHIM] = logger

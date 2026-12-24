@@ -10,6 +10,7 @@
 
 local helpers = require("tests.helpers")
 
+local MODULE = "core.lifecycle.engine.shutdown.quit_request"
 local SHIM = "core.logger.engine.shim"
 
 --- Loads a private quit request whose log levels are recorded.
@@ -18,11 +19,12 @@ local SHIM = "core.logger.engine.shim"
 local function load_quit()
 	local levels, logger = {}, {}
 	for level in pairs(helpers.make_logger_stub()) do
-		logger[level] = function() levels[#levels + 1] = level end
+		-- A line under another tag is not this module's report.
+		logger[level] = function(tag) levels[#levels + 1] = tag == MODULE and level or "untagged" end
 	end
 	local restore = helpers.keep_loaded({ SHIM })
 	package.loaded[SHIM] = logger
-	local ok, module = pcall(helpers.fresh_module, "core.lifecycle.engine.shutdown.quit_request")
+	local ok, module = pcall(helpers.fresh_module, MODULE)
 	restore()
 	if not ok then error(module, 0) end
 	return module, levels

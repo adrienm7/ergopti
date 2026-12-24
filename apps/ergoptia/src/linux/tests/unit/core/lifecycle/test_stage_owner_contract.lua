@@ -32,7 +32,8 @@ end
 local function load_owner(replaced)
 	local levels, logger = {}, {}
 	for level in pairs(helpers.make_logger_stub()) do
-		logger[level] = function() levels[#levels + 1] = level end
+		-- A line under another tag is not this module's report.
+		logger[level] = function(tag) levels[#levels + 1] = tag == MODULE and level or "untagged" end
 	end
 	replaced = replaced or {}
 	replaced[SHIM] = logger
