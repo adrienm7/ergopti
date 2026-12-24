@@ -66,7 +66,7 @@ headings, its contents, the words it uses and its sources.
 				<ol class="sources">
 					{#each page.quotes as quote, i (i)}
 						<li id="original-{i + 1}">
-							<span lang="en">“{quote}”</span>
+							<q lang="en">{quote}</q>
 							<a href="#quote-{i + 1}">{t('learn.quotes.back', { count: i + 1 })}</a>
 						</li>
 					{/each}
