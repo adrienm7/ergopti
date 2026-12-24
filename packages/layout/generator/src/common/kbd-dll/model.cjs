@@ -33,7 +33,10 @@ const MAX_COLUMNS = 126;
 // A LIGATURE entry's size (cbLgEntry) is a BYTE: 4 + 2 * units must fit, and
 // Windows' own tables never exceed 16 units.
 const MAX_LIGATURE_UNITS = 15;
+// The masks of every modifier bit and every key attribute. Both are runs of
+// bits from the lowest, so a valid value is any integer up to the mask.
 const ALL_BITS = Object.values(C.MOD_BITS).reduce((a, b) => a | b, 0);
+const ALL_ATTRIBUTES = Object.values(C.ATTRIBUTES).reduce((a, b) => a | b, 0);
 
 /** A refused model: a stable code and the path that refuses it. */
 class ModelError extends Error {
@@ -112,7 +115,7 @@ function check(model) {
 		fail('kbd_columns', 'columns');
 	if (columns[0] !== 0) fail('kbd_columns_base', 'columns[0]');
 	columns.forEach((bits, i) => {
-		if (!Number.isInteger(bits) || bits < 0 || (bits & ~ALL_BITS) !== 0)
+		if (!Number.isInteger(bits) || bits < 0 || bits > ALL_BITS)
 			fail('kbd_column_bits', `columns[${i}]`);
 	});
 	if (new Set(columns).size !== columns.length) fail('kbd_column_duplicate', 'columns');
@@ -169,8 +172,7 @@ function check(model) {
 			fail('kbd_vk', `${path}.vk`);
 		if (vks.has(key.vk)) fail('kbd_key_duplicate', path);
 		vks.add(key.vk);
-		const known = Object.values(C.ATTRIBUTES).reduce((a, b) => a | b, 0);
-		if (!Number.isInteger(key.attributes) || (key.attributes & ~known) !== 0)
+		if (!Number.isInteger(key.attributes) || key.attributes < 0 || key.attributes > ALL_ATTRIBUTES)
 			fail('kbd_attributes', `${path}.attributes`);
 		if (!Array.isArray(key.cells) || key.cells.length !== columns.length)
 			fail('kbd_cells_count', `${path}.cells`);
