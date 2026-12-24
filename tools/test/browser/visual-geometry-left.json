@@ -8,8 +8,6 @@
 	"lists": {
 		"app": {
 			"metrics_apps": [
-				"figure-source | small#kpi-tx-recovery-app-detail",
-				"figure-source | ul#app_modal_assist > li",
 				"two-looks | button#app_modal_close",
 				"two-looks | button#btn-compare-prev",
 				"two-looks | figure.page-card > figcaption > p.mode-group > button.filter-btn",
@@ -18,10 +16,6 @@
 			],
 			"metrics_typing": [
 				"figure-line | p#rep_val > span",
-				"figure-source | div#hour_weekday_heatmap_container > figure.page-card > figcaption > p",
-				"figure-source | dl#lexical_details > div.split-col > dt.split-label",
-				"figure-source | main.page-main > header.answer.subject-blue > p.answer-figure > small",
-				"figure-source | p#wpm_words_sub > span.stat-unit",
 				"two-looks | button#app_filter_btn",
 				"two-looks | div#app_modal > section.modal-content > button.tab-btn",
 				"two-looks | section#view_errors > section.chart-row-block > header.chart-row-block-header > button.tab-btn",
@@ -152,10 +146,6 @@
 				"empty-room | section#view_trigrams > section.page-card",
 				"figure-line | ol#la-ngrams-list-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
 				"figure-line | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
-				"figure-source | p#la-ideal-sum",
-				"figure-source | table#la-movement > thead > tr > th",
-				"figure-source | table#la-rhythm > thead > tr > th",
-				"figure-source | table#la-trace-events > thead > tr > th",
 				"lone-group | figure#la-heatmap",
 				"narrow-column | h2#answer_title",
 				"narrow-column | section#la-results > header.answer.subject-blue > p.answer-note",
@@ -181,10 +171,7 @@
 				"two-looks | button#lo-settings-edit",
 				"two-looks | button#lo-swaps-run"
 			],
-			"metrics_typing": [
-				"figure-source | main.page-main > header.answer.subject-blue > p.answer-figure > small",
-				"two-looks | button#app_filter_btn"
-			],
+			"metrics_typing": ["two-looks | button#app_filter_btn"],
 			"site header": [
 				"shared-edge | div#page > header > label.menu-icon",
 				"shared-edge | nav#site-menu"
@@ -199,10 +186,6 @@
 				"empty-room | section#view_trace > section.page-card",
 				"empty-room | section#view_trigrams > section.page-card",
 				"figure-line | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
-				"figure-source | p#la-ideal-sum",
-				"figure-source | table#la-movement > thead > tr > th",
-				"figure-source | table#la-rhythm > thead > tr > th",
-				"figure-source | table#la-trace-events > thead > tr > th",
 				"lone-group | figure#la-heatmap",
 				"narrow-column | h2#answer_title",
 				"narrow-column | section#la-results > header.answer.subject-blue > p.answer-note",
@@ -242,10 +225,6 @@
 				"empty-room | section#view_trigrams > section.page-card",
 				"figure-line | ol#la-ngrams-list-lsb-list > li > button.la-ngram > data.la-ngram-share",
 				"figure-line | ol#la-ngrams-list-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
-				"figure-source | p#la-ideal-sum",
-				"figure-source | table#la-movement > thead > tr > th",
-				"figure-source | table#la-rhythm > thead > tr > th",
-				"figure-source | table#la-trace-events > thead > tr > th",
 				"lone-group | figure#la-heatmap",
 				"narrow-column | h2#answer_title",
 				"narrow-column | section#la-results > header.answer.subject-blue > p.answer-note",

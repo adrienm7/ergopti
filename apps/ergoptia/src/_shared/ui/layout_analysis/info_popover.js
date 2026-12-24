@@ -299,6 +299,25 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 	}
 
 	/**
+	 * A table cell saying how much one column of its row exceeds another, and
+	 * naming both, so that a check redoes the sum on the figures shown.
+	 * @param {HTMLTableRowElement} row - The row it goes to.
+	 * @param {number} delta - The difference, computed before any rounding.
+	 * @param {number} digits - The decimals shown.
+	 * @param {number[]} columns - The column of the figure and the one taken from it, from 1.
+	 * @returns {HTMLTableCellElement}
+	 */
+	function differenceCell(row, delta, digits, columns) {
+		// What rounds to nothing has no sign: « -0.00 » is no difference.
+		const shown = Number(delta.toFixed(digits)) || 0;
+		const cell = el('td', 'la-num', `${shown > 0 ? '+' : ''}${format(shown, digits)}`);
+		row.dataset.figures = '';
+		cell.dataset.figureOf =
+			'difference: ' + columns.map((column) => `td:nth-child(${column})`).join(', ');
+		return cell;
+	}
+
+	/**
 	 * A metric's unit as a table cell writes it beside its value.
 	 * @param {string} id - A LAYOUT_ANALYSIS.METRICS id.
 	 * @returns {string}
@@ -737,6 +756,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 		format,
 		withUnit,
 		measure,
+		differenceCell,
 		metricUnit,
 		metricShort,
 		metricSpoken,

@@ -28,7 +28,9 @@
 	'use strict';
 
 	const { model, words } = geometry;
-	const SOURCE = 'data-figure-of';
+	const ATTRIBUTE = 'data-figure-of';
+	/** A computed figure; an empty source is none. */
+	const SOURCED = `[${ATTRIBUTE}]:not([${ATTRIBUTE}=""])`;
 	const GROUP = '[data-figures]';
 	const SPOKEN = ['aria-label', 'title', 'alt', 'placeholder'];
 	/** How far above a word its whole sentence can be: a link in a sentence in a card. */
@@ -103,19 +105,19 @@
 	// ======= 2/ Figures and sums =========
 	// =====================================
 
-	/** The number a text shows and the value of one unit of its last digit, or null. */
-	function numberOf(text) {
+	/** The number an element shows and the value of one unit of its last digit, or null. */
+	function numberOf(element) {
+		// A number field gives its value with a point in every language.
+		const isField = element.matches('input[type="number"]');
+		const text = element.value ?? model.textOf(element);
 		const found = /[+\-−–]?\s*\d[\d\s\u00a0\u202f.,’']*/.exec(text);
 		if (!found) return null;
-		const decimal = language() === 'en' ? '.' : ',';
+		const decimal = isField || language() === 'en' ? '.' : ',';
 		const written = found[0].replace(/[−–]/, '-').replace(/[^\d\-.,]/g, '');
 		const [whole, digits = ''] = written.replace(/[.,]+$/, '').split(decimal);
 		const value = Number(`${whole.replace(/[.,]/g, '')}.${digits || 0}`);
 		return Number.isNaN(value) ? null : { value, unit: 10 ** -digits.length };
 	}
-
-	/** What an element shows: a field shows its value. */
-	const shownBy = (element) => element.value ?? model.textOf(element);
 
 	const sum = (figures) => figures.reduce((total, { value }) => total + value, 0);
 	/** Each operation: its result, and how much a rounded figure weighs in it. */
@@ -130,7 +132,7 @@
 	/** What a computed figure gets wrong, or null. */
 	function wrongSum(element) {
 		const [, operation, rest] =
-			/^\s*([a-z]+)\s*:\s*(\S.*)$/s.exec(element.getAttribute(SOURCE)) || [];
+			/^\s*([a-z]+)\s*:\s*(\S.*)$/s.exec(element.getAttribute(ATTRIBUTE)) || [];
 		if (operation === 'data')
 			return rest.trim().split(/\s+/).length > 2 ? null : 'gives no reason for its source';
 		if (!Object.hasOwn(OPERATIONS, operation || '')) return 'names no operation it is made by';
@@ -138,8 +140,8 @@
 		const made = rest
 			.split(',')
 			.flatMap((selector) => Array.from(place.querySelectorAll(selector.trim())));
-		const figures = made.map((each) => numberOf(shownBy(each)));
-		const shown = numberOf(shownBy(element));
+		const figures = made.map(numberOf);
+		const shown = numberOf(element);
 		// A dash stands for a figure not known yet: there is nothing to compare.
 		if (shown === null || figures.includes(null)) return null;
 		const { of, weight, least = 2 } = OPERATIONS[operation];
@@ -154,7 +156,7 @@
 	geometry.rules['figure-sum'] = () =>
 		model
 			.elements()
-			.filter((element) => element.hasAttribute(SOURCE))
+			.filter((element) => element.matches(SOURCED))
 			.flatMap((element) => {
 				const detail = wrongSum(element);
 				return detail ? [{ element, detail, boxes: [model.rect(element)] }] : [];
@@ -162,7 +164,7 @@
 
 	const computed = new RegExp(words.computed[language()] || '(?!)', 'iu');
 	const isShownFigure = (element) =>
-		element.matches(`[${SOURCE}]`) ||
+		element.matches(SOURCED) ||
 		(model.lines(element).length === 1 && geometry.selectors.FIGURE.test(model.textOf(element)));
 
 	/** The figures a label names: its row's, its column's or those beside it. */
@@ -194,7 +196,7 @@
 				(each) => each === label || (model.visible(each) && isShownFigure(each))
 			);
 			const said = (figure) =>
-				figure.closest(`[${SOURCE}]`) !== null || figure.querySelector(`[${SOURCE}]`) !== null;
+				figure.closest(SOURCED) !== null || figure.querySelector(SOURCED) !== null;
 			if (!figures.length || figures.some(said)) return [];
 			return [
 				{
