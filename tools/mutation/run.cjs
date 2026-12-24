@@ -22,6 +22,7 @@
  *   node run.cjs modules/<name>.mutation.json
  *       [--file=<repository path or glob>] [--sample=<count>] [--shard=<i>/<n>]
  *       [--workers=<count>] [--budget=<seconds>] [--report=<json>] [--list]
+ *       [--quick] (AutoHotkey lane: skip the second look at the survivors of a batch)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -62,7 +63,7 @@ function parseArguments(argv) {
 			options[name.slice(2)] = Number(value);
 		else if (name === '--shard' && /^[1-9]\d*\/[1-9]\d*$/.test(value))
 			options.shard = value.split('/').map(Number);
-		else if (argument === '--list') options.list = true;
+		else if (['--list', '--quick'].includes(argument)) options[argument.slice(2)] = true;
 		else throw new Error(`unknown or incomplete option ${argument}`);
 	}
 	if (!options.config) throw new Error('name a <name>.mutation.json file');
@@ -158,9 +159,35 @@ async function judge(lane, { mutant, tests }, worker, root) {
 	}
 }
 
+/**
+ * Judges what the lane can judge many at a time, and returns the mutants left.
+ * A survivor is judged again alone, unless the run is a quick one: such a
+ * verdict can only be too severe, so it is reported but never kept.
+ */
+async function settle(name, lane, todo, { cache, deadline, quick }) {
+	if (!lane.settle) return todo;
+	const settled = new Set();
+	let told = Date.now();
+	const record = (job, state) => {
+		const { mutant, id, tests } = job;
+		if (state === 'survived' && !quick) return;
+		settled.add(job);
+		Object.assign(mutant, { state, tests });
+		if (state === 'killed')
+			cache.set(id, { state, tests: tests.map((file) => [file, lane.hashOf(file)]) });
+		if (Date.now() - told > PROGRESS_MS) {
+			told = Date.now();
+			console.log(`  ${name}: ${settled.size} of ${todo.length} mutants settled in batches`);
+		}
+	};
+	await lane.settle(todo, record, deadline);
+	return todo.filter((job) => !settled.has(job));
+}
+
 /** Judges every mutant in one lane, skipping those an earlier lane killed. */
-async function runLane(name, lane, mutants, { cache, roots, each, deadline }) {
-	const todo = pending(name, lane, mutants, cache);
+async function runLane(name, lane, mutants, context) {
+	const { cache, roots, each, deadline } = context;
+	const todo = await settle(name, lane, pending(name, lane, mutants, cache), context);
 	for (let index = 0; index < todo.length; index += LOAD_BATCH) {
 		const batch = todo.slice(index, index + LOAD_BATCH);
 		const loads = lane.loads(batch.map(({ mutant }) => applyMutant(mutant.source, mutant)));
@@ -305,6 +332,7 @@ async function main() {
 		cache,
 		each,
 		roots: sandboxes.roots,
+		quick: options.quick,
 		deadline: options.budget ? Date.now() + options.budget * 1000 : null
 	};
 	try {
@@ -322,7 +350,8 @@ async function main() {
 	} finally {
 		sandboxes.dispose();
 	}
-	const partial = options.file || options.sample || options.shard || options.budget;
+	const partial =
+		options.file || options.sample || options.shard || options.budget || options.quick;
 	const stale = acceptEquivalents(mutants, config.equivalents);
 	return report(mutants, total, partial ? [] : stale, options);
 }

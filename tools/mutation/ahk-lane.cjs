@@ -4,114 +4,223 @@
  * ==============================================================================
  * MODULE: AutoHotkey Mutation Lane
  * DESCRIPTION:
- * Runs the Windows driver's unit tests against one mutant, under Wine.
+ * Runs the Windows driver's unit tests against the mutants of its sources,
+ * under Wine.
  *
  * FEATURES & RATIONALE:
- * 1. AutoHotkey has no line hook, so the tests of a mutant are the unit test
- *    files naming the function around it, else those naming one of its file.
- * 2. A test counts only when it passes without any mutant on this host, so a
- *    test Wine cannot pass never kills one.
- * 3. A mutant whose suite prints no plan did not load: it is discarded.
+ * 1. The tests of a mutant are those measured entering the function around it
+ *    (ahk-coverage.cjs), quickest first, then all of them when the code runs as
+ *    the script loads. Nothing else is compiled (ahk-runner.cjs).
+ * 2. Most mutants are killed many to a process (ahk-batch.cjs). One that is not
+ *    gets a process of its own, where nothing an earlier one left can hide it.
+ * 3. A test counts only when it passes without any mutant, in the same company
+ *    and on this host, so neither a test Wine cannot pass nor one that needs
+ *    an earlier test ever kills a mutant.
+ * 4. A mutant that does not compile is discarded; one that raises while the
+ *    script loads is killed. A process that ends early without a failed test is
+ *    replayed once: Wine itself sometimes ends one.
  * ==============================================================================
  */
 
 'use strict';
 
-const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const wine = require('../test/lib/wine-host.cjs');
-const { allFiles, runFiles } = require('../test/run-ahk-wine-suite.cjs');
+const { BatchJudge } = require('./ahk-batch.cjs');
+const { Coverage, digest } = require('./ahk-coverage.cjs');
+const { runTests } = require('./ahk-process.cjs');
+const { openRunner } = require('./ahk-runner.cjs');
+const { functionAt, listFunctions } = require('./ahk-syntax.cjs');
+const { applyMutant } = require('./mutants.cjs');
+const { twins } = require('./sandbox.cjs');
 
-const DEADLINE_MS = 90000;
-// A common name is in hundreds of files, and each costs time for every mutant.
-const MOST_FILES = 12;
-const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
+// The quickest tests judge first; most mutants never meet the others.
+const FIRST_STAGE_MS = 1000;
+// Test time spent on one mutant at most: the slowest tests beyond it are left out.
+const MOST_MS = 30000;
+// A mutant is given this many times its tests' own time, plus a margin for a busy host.
+const PATIENCE = 4;
+const MARGIN_MS = 15000;
+const BASELINE_LIMIT_MS = 600000;
 
-/** The names a source file defines at its first levels: functions, methods and classes. */
-function definitions(source) {
-	const found = [];
-	source.split('\n').forEach((text, index) => {
-		const match =
-			/^\s*(?:static[ \t]+)?([A-Za-z_]\w*)\([^)]*\)\s*(?:\{|=>)/.exec(text) ||
-			/^\s*class\s+([A-Za-z_]\w*)/i.exec(text);
-		if (match && !/^(?:if|while|for|switch|catch|return|loop)$/i.test(match[1]))
-			found.push({ name: match[1], line: index + 1 });
-	});
-	return found;
+const read = (file) => fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
+
+/** Splits tests, quickest first, into a short first stage and the rest. */
+function stagesOf(tests) {
+	const sorted = [...tests].sort((left, right) => left.ms - right.ms);
+	const stages = [[], []];
+	let spent = 0;
+	for (const test of sorted) {
+		spent += test.ms;
+		if (spent > MOST_MS && stages[0].length > 0) break;
+		stages[spent <= FIRST_STAGE_MS || stages[0].length === 0 ? 0 : 1].push(test);
+	}
+	return stages.filter((stage) => stage.length > 0);
 }
 
-/** Prepares the lane: opens one desktop per worker. */
-async function openAhkLane({ tests, roots }) {
-	const root = rel('ergoptia.windows');
-	const suite = path.posix.join(root, 'tests');
-	const session = wine.openSession(roots.length);
-	const chosen = allFiles(path.join(REPO_ROOT, root))
-		.filter((file) => file.startsWith('unit/'))
-		.map((file) => path.posix.join(suite, file))
-		.filter(tests);
-	if (chosen.length === 0) throw new Error('the windows lane selects no unit test file');
-	const texts = new Map(
-		chosen.map((file) => [file, fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')])
+/** The functions of the mutated files, each with the number it reports. */
+function numberFunctions(mutated, files) {
+	let next = 1;
+	return new Map(
+		mutated.map((file) => {
+			const source = read(file);
+			const functions = listFunctions(source);
+			const ids = functions.map(() => next++);
+			return [file, { paths: twins(file, files), source, functions, ids }];
+		})
 	);
-	const hashes = new Map([...texts].map(([file, text]) => [file, digest(text)]));
-	const naming = new Map();
-	const testsNaming = (word) => {
-		if (!naming.has(word)) {
-			const expression = new RegExp(`(?<![\\w])${word}(?![\\w])`, 'i');
-			naming.set(
-				word,
-				[...texts].filter(([, text]) => expression.test(text)).map(([file]) => file)
+}
+
+/** The state of each test file with everything it runs beside. */
+function hashFiles(suite, chosen, runner) {
+	const texts = new Map();
+	const textHash = (file) => {
+		if (!texts.has(file)) texts.set(file, digest(read(path.posix.join(suite, file))));
+		return texts.get(file);
+	};
+	return new Map(
+		chosen.map((file) => {
+			const beside = runner.dependencies(path.posix.relative(suite, file));
+			return [file, digest(beside.map(textHash).join())];
+		})
+	);
+}
+
+/** The names of the passed tests of a run. */
+const passed = ({ tests }) =>
+	new Set(tests.filter(({ status }) => status === 'pass').map(({ test }) => test));
+
+class AhkLane {
+	/** @param {object} parts session, roots, suite, runner, hashes, sources, coverage and each. */
+	constructor(parts) {
+		Object.assign(this, parts);
+		this.baselines = new Map();
+		this.batches = new BatchJudge({ ...parts, reaching: (mutant) => this.reaching(mutant) });
+	}
+
+	hashOf(file) {
+		return this.hashes.get(file);
+	}
+
+	loads(list) {
+		return list.map(() => true);
+	}
+
+	/**
+	 * The tests a mutant can change: those entering its function, else any of its
+	 * file; then every other one when its code runs as the script loads.
+	 */
+	reaching(mutant) {
+		const { functions, ids } = this.sources.get(mutant.file);
+		const around = functionAt(functions, mutant.start);
+		const wanted = around ? [ids[functions.indexOf(around)]] : ids;
+		const near = new Set(wanted.flatMap((id) => this.coverage.tests.get(id) || []));
+		const loads = !around || this.coverage.loading.has(wanted[0]);
+		return [[...near], loads ? this.coverage.all.filter((test) => !near.has(test)) : []];
+	}
+
+	select(_paths, mutant) {
+		const tests = this.reaching(mutant).flat();
+		return [...new Set(tests.map(({ file }) => file))].sort();
+	}
+
+	/** Judges many mutants to a process; see BatchJudge.settle. */
+	settle(jobs, record, deadline) {
+		return this.batches.settle(jobs, record, deadline);
+	}
+
+	launch(worker, stage, options) {
+		const files = [
+			...new Set(stage.map(({ file }) => path.posix.relative(this.suite, file)))
+		].sort();
+		const name = `mutation_${digest(files.join('\n'))}.ahk`;
+		const file = path.join(this.roots[worker], this.suite, name);
+		if (!fs.existsSync(file)) fs.writeFileSync(file, this.runner.write(files));
+		const names = stage.map(({ test }) => test);
+		return runTests(this.session, this.session.desktops[worker], file, {
+			files,
+			names,
+			...options
+		});
+	}
+
+	/** Measures, without a mutant, which tests of a stage pass here together. */
+	baseline(worker, stage) {
+		const key = stage.map(({ file, test }) => `${file}\t${test}`).join('\n');
+		if (!this.baselines.has(key)) {
+			const run = this.launch(worker, stage, { limitMs: BASELINE_LIMIT_MS });
+			this.baselines.set(
+				key,
+				run.then((result) => ({ names: passed(result), ms: result.ms }))
 			);
 		}
-		return naming.get(word);
-	};
-	const defined = new Map();
-	const green = new Map();
-	const launch = async (worker, files) => {
-		const result = await runFiles(
-			session,
-			session.desktops[worker],
-			path.join(roots[worker], suite),
-			files.map((file) => path.posix.relative(suite, file)),
-			null,
-			Date.now() + DEADLINE_MS
-		);
-		return result;
-	};
-	const passed = (result) =>
-		new Set(result.tests.filter((test) => test.status === 'pass').map((test) => test.test));
+		return this.baselines.get(key);
+	}
 
-	return {
-		hashOf: (file) => hashes.get(file),
-		loads: (list) => list.map(() => true),
-		select(paths, mutant) {
-			const [file] = paths;
-			if (!defined.has(file))
-				defined.set(file, definitions(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')));
-			const names = defined.get(file);
-			const around = names.filter(({ line }) => line <= mutant.line).at(-1);
-			const near = around ? testsNaming(around.name) : [];
-			if (near.length > 0) return near.slice(0, MOST_FILES);
-			return [...new Set(names.flatMap(({ name }) => testsNaming(name)))].slice(0, MOST_FILES);
-		},
-		/** Measures, before any mutant, which tests of a selection pass here. */
-		async baseline(worker, testFiles) {
-			const key = testFiles.join('\n');
-			if (!green.has(key)) green.set(key, launch(worker, testFiles).then(passed));
-			return green.get(key);
-		},
-		async judge(worker, testFiles, expected) {
-			const result = await launch(worker, testFiles);
-			if (result.stopped) return { state: 'timeout', tests: testFiles };
-			if (result.tests.length === 0) return { state: 'invalid', tests: testFiles };
-			const now = passed(result);
-			const lost = [...expected].some((name) => !now.has(name));
-			return { state: lost ? 'killed' : 'survived', tests: testFiles };
-		},
-		dispose: () => session.dispose()
-	};
+	/** Runs one stage against the mutant in place. */
+	async judgeStage(worker, stage, { names, ms }) {
+		const limitMs = ms * PATIENCE + MARGIN_MS;
+		const result = await this.launch(worker, stage, { watched: names, limitMs });
+		if (result.end === 'failure' || result.fatal) return 'killed';
+		if (result.end === 'limit') return 'timeout';
+		if (result.unreadable) return 'invalid';
+		const now = passed(result);
+		return [...names].every((name) => now.has(name)) ? 'survived' : 'lost';
+	}
+
+	/** Gives one mutant its own processes, stage by stage until one kills it. */
+	async judgeMutant(worker, mutant, tests) {
+		const write = (text) => {
+			for (const file of mutant.paths) fs.writeFileSync(path.join(this.roots[worker], file), text);
+		};
+		let state = 'survived';
+		for (const stage of this.reaching(mutant).flatMap(stagesOf)) {
+			const expected = await this.baseline(worker, stage);
+			write(applyMutant(mutant.source, mutant));
+			try {
+				state = await this.judgeStage(worker, stage, expected);
+				if (state === 'lost') state = await this.judgeStage(worker, stage, expected);
+			} finally {
+				write(mutant.source);
+			}
+			if (state !== 'survived') break;
+		}
+		return { state: state === 'lost' ? 'killed' : state, tests };
+	}
+
+	dispose() {
+		this.session.dispose();
+	}
 }
 
-module.exports = { openAhkLane };
+/** Prepares the lane: opens one desktop per worker and measures the coverage. */
+async function openAhkLane({ tests, files, mutated, roots, cache, each }) {
+	const suite = path.posix.join(rel('ergoptia.windows'), 'tests');
+	const chosen = files.filter(
+		(file) =>
+			file.startsWith(`${suite}/unit/`) &&
+			/^test_.*\.ahk$/.test(path.posix.basename(file)) &&
+			tests(file)
+	);
+	if (chosen.length === 0) throw new Error('the windows lane selects no unit test file');
+	const runner = openRunner(
+		path.join(REPO_ROOT, suite),
+		chosen.map((file) => path.posix.relative(suite, file))
+	);
+	const hashes = hashFiles(suite, chosen, runner);
+	const sources = numberFunctions(mutated, files);
+	const session = wine.openSession(roots.length);
+	const parts = { session, roots, suite, runner, hashes, cache, each };
+	const coverage = new Coverage(parts);
+	try {
+		await coverage.measure(chosen, sources);
+	} catch (error) {
+		session.dispose();
+		throw error;
+	}
+	return new AhkLane({ ...parts, sources, coverage });
+}
+
+module.exports = { openAhkLane, stagesOf };

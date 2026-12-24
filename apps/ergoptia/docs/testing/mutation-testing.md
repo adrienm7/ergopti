@@ -116,8 +116,16 @@ npm run test:mutation-drivers -- tools/mutation/modules/shared-dictionary.mutati
   only what that test can change.
 - Meta tests never count: they read the source text and would kill a mutant
   without running the code.
-- The AutoHotkey lane runs under Wine (skill `verify-change`, section 1b) and
-  takes several seconds per mutant.
+- The AutoHotkey lane runs under Wine (skill `verify-change`, section 1b). It
+  measures once which tests enter each function, code run while the script loads
+  included, and keeps that measure. Then one process judges up to 250 mutants of a
+  file: a kill counts when the test fails with the mutant, passes at once
+  without it and fails again with it.
+- A mutant no test kills there gets a process of its own, about one second on
+  four cores, so nothing an earlier mutant left can hide it. `--quick` skips
+  that second look: its survivors may include killed mutants, never the reverse.
+- A mutant meets at most 30 s of tests in that lane, the quickest first. The
+  slower ones beyond are left out: a survivor may then be one they would kill.
 - The Python lane needs CPython 3.12+ on Linux or macOS, and its target names
   its `tests`: unittest files, plain scripts, and the Node or Bash checks
   (`test-*.cjs`, `test_*.sh`) that run Python code. A file whose name does not
