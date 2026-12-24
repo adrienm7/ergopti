@@ -677,7 +677,9 @@ const ALLOWED_JOB_IFS = {
 	'linux-ok': 'always() && inputs.tail',
 	'windows-rows-ok': 'always() && !inputs.tail',
 	'macos-rows-ok': 'always() && !inputs.tail',
-	// Its cells wait for the native builds to end; Build still needs both jobs green.
+	// Build and Install and launch run outside a release whatever the tests said.
+	...require('./fixtures/lane-start-conditions.cjs'),
+	// Its cells wait for the native builds to end.
 	'e2e-hs': require('./fixtures/macos-stage-source.cjs').E2E_CONDITION,
 	// The Apple silicon cells of a run that publishes nothing, and their verdict.
 	...require('./fixtures/macos-stage-source.cjs').APPLE_CONDITIONS,

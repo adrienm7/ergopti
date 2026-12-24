@@ -772,7 +772,8 @@
 					"scenarios": "${{ steps.profile.outputs.scenarios }}",
 					"testbuild_matrix": "${{ steps.stage-plan.outputs.testbuild_matrix }}",
 					"apple_launch_matrix": "${{ steps.stage-plan.outputs.apple_launch_matrix }}",
-					"testbuild_metadata": "${{ steps.stage-plan.outputs.testbuild_metadata }}"
+					"testbuild_metadata": "${{ steps.stage-plan.outputs.testbuild_metadata }}",
+					"proven": "${{ steps.stage-admission.outputs.proven }}"
 				},
 				"env": {
 					"ERGOPTI_DEV_RELEASE_RELEASE": "${{ inputs.release }}",
@@ -780,7 +781,8 @@
 					"ERGOPTI_DEV_RELEASE_CHANNEL": "${{ inputs.channel }}",
 					"ERGOPTI_DEV_RELEASE_TAG": "${{ inputs.tag }}",
 					"ERGOPTI_DEV_RELEASE_VERSION": "${{ inputs.version }}"
-				}
+				},
+				"if": "${{ !cancelled() && inputs.tail && needs.e2e-ollama-build.result == 'success' && (needs.e2e-hs.result == 'success' || !inputs.release) }}"
 			},
 			"steps": [
 				{
@@ -842,7 +844,7 @@
 				{
 					"name": "Receive both source-qualified native producer inputs",
 					"uses": "actions/download-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+					"if": "${{ steps.stage-admission.outcome == 'success' && steps.qualified-inputs.outputs.pattern != '' }}"
 				},
 				{
 					"name": "Build, sign and upload the application",
@@ -967,12 +969,12 @@
 				},
 				{
 					"name": "Record actual stage role outcome",
-					"if": "always()"
+					"if": "${{ always() && steps.stage-admission.outputs.proven != 'false' }}"
 				},
 				{
 					"name": "Retain exact stage role outcome",
 					"uses": "actions/upload-artifact@v4",
-					"if": "always()"
+					"if": "${{ always() && steps.stage-admission.outputs.proven != 'false' }}"
 				}
 			]
 		},
@@ -995,7 +997,8 @@
 					"MACOS_STAGE_RUNNER": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}",
 					"MACOS_STAGE_ARCHITECTURE": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].architecture }}",
 					"MACOS_STAGE_SCENARIO": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].scenario }}"
-				}
+				},
+				"if": "${{ !cancelled() && needs.package-macos.result == 'success' }}"
 			},
 			"steps": [
 				{
@@ -1142,12 +1145,12 @@
 				},
 				{
 					"name": "Record actual stage role outcome — ${{ matrix.lot }}",
-					"if": "always()"
+					"if": "${{ always() && steps.stage-admission.outputs.proven != 'false' }}"
 				},
 				{
 					"name": "Retain exact stage role outcome",
 					"uses": "actions/upload-artifact@v4",
-					"if": "always()"
+					"if": "${{ always() && steps.stage-admission.outputs.proven != 'false' }}"
 				}
 			]
 		},
@@ -1211,7 +1214,7 @@
 				"name": "Install and launch",
 				"continue-on-error": "${{ github.ref_name != 'main' }}",
 				"needs": ["package-macos"],
-				"if": "${{ !inputs.release }}",
+				"if": "${{ !cancelled() && !inputs.release && needs.package-macos.result == 'success' }}",
 				"runs-on": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}",
 				"timeout-minutes": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].timeout_minutes }}",
 				"strategy": {

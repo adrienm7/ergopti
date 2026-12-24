@@ -216,7 +216,8 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 		workflow.jobs['e2e-hs'].if,
 		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
 	);
-	assert.equal(workflow.jobs['package-macos'].if, undefined, 'Build needs both jobs green');
+	const start = require('./fixtures/lane-start-conditions.cjs');
+	for (const id of ['package-macos', 'launch']) assert.equal(workflow.jobs[id].if, start[id], id);
 	const built = (id) =>
 		workflow.jobs[id].steps.filter((step) =>
 			(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'managed-ollama-build'")
@@ -2168,6 +2169,27 @@ check(
 		}
 	}
 );
+// Outside a release, Build and every launch run after a red cell, and hand on no receipt.
+{
+	const unpublished = { release: false };
+	const needs = (tests, archives = 'success') => ({
+		'e2e-ollama-build': { result: archives },
+		'e2e-hs': { result: tests }
+	});
+	assert.equal(roles.brokenChain('build', needs('success'), unpublished), null);
+	assert.match(
+		roles.brokenChain('build', needs('failure'), unpublished),
+		/e2e-hs ended as failure/
+	);
+	assert.equal(roles.brokenChain('build', needs('failure'), { release: true }), null);
+	assert.throws(() => roles.brokenChain('build', { 'e2e-hs': { result: 'failure' } }, unpublished));
+	const built = (proven) => ({ 'package-macos': { result: 'success', outputs: { proven } } });
+	assert.equal(roles.brokenChain('testbuild', built('true'), unpublished), null);
+	assert.match(roles.brokenChain('testbuild', built('false'), unpublished), /earlier stage failed/);
+	assert.equal(roles.brokenChain('testbuild', built('false'), { release: true }), null);
+	// The other stages keep the strict chain: nothing starts the application there.
+	assert.equal(roles.brokenChain('e2e', needs('failure'), unpublished), null);
+}
 assert.equal(controls, 228, 'all prior 227 controls and the Build purity control execute');
 
 console.log('macos-stage-roles: ' + controls + ' controls passed');

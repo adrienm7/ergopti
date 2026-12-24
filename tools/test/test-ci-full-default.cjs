@@ -824,21 +824,16 @@ check('release keeps real full predicates and implicit successful dependency adm
 					}
 	assert.equal(cases, 240);
 });
-check('full Linux package has the default admission and no manual receiving allowance', () => {
-	assert.equal(Raw.field(Raw.job('package-linux'), 'if'), null);
+check('a released Linux package keeps the strict chain and no manual receiving allowance', () => {
+	const seam = require('./fixtures/lane-start-conditions.cjs')['package-linux'];
+	assert.equal(Raw.field(Raw.job('package-linux'), 'if'), seam);
 	const LINUX = '.github/workflows/ci-linux.yml';
-	const seam =
-		"  package-linux:\n    name: 'Build (.deb, .rpm, AppImage and archive)'\n    runs-on: ubuntu-latest\n    needs: [e2e-linux]\n";
 	for (const condition of [
 		'${{ !cancelled() }}',
 		"${{ !cancelled() && (needs.e2e-linux.result == 'success' || github.event_name == 'workflow_dispatch') }}",
 		'always()'
 	])
-		assert.throws(
-			() => Full.fromFiles(changed(LINUX, seam, seam + '    if: ' + condition + '\n')),
-			undefined,
-			condition
-		);
+		assert.throws(() => Full.fromFiles(changed(LINUX, seam, condition)), undefined, condition);
 });
 check('launcher duplicate HTTP receiving scopes only the native wire command', () => {
 	const job = Raw.jobsOfText(source.find((entry) => entry.rel === MAC).text, MAC).find(

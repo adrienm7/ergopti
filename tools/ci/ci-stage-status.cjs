@@ -152,6 +152,23 @@ function admitBuild(platform, raw, current) {
 	return result;
 }
 
+/**
+ * Lets an unpublished run build although an earlier stage failed or never ran. A red
+ * test once skipped Build, and with it the only job that starts the application: in
+ * 32 dev runs in a row nothing said whether the app still opened (2026-12-24). The
+ * lane's verdict still refuses the run, since complete() requires every stage.
+ * @returns {string|null} How E2E ended, or null when the strict chain decides.
+ */
+function brokenChain(platform, raw, release) {
+	assert.ok(Object.hasOwn(JOBS, platform), 'Unknown OS status lane');
+	assert.ok(['true', 'false'].includes(release), 'Unknown release profile');
+	const direct = record(raw);
+	keys(direct, [E2E[platform]]);
+	const { result } = direct[E2E[platform]];
+	assert.ok(RESULTS.includes(result), 'Unknown scheduler result');
+	return release === 'true' || result === 'success' ? null : result;
+}
+
 /** Require every mandatory actual result before passing native evidence onward. */
 function complete(platform, raw, current) {
 	const names = JOBS[platform];
@@ -166,7 +183,7 @@ function complete(platform, raw, current) {
 	return result;
 }
 
-if (require.main === module) {
+function main() {
 	const [command, platform] = process.argv.slice(2);
 	assert.equal(process.argv.length, 4, 'Use complete or admit-build and one OS');
 	const current = {
@@ -176,6 +193,16 @@ if (require.main === module) {
 		event: process.env.GITHUB_EVENT_NAME
 	};
 	assert.ok(command === 'complete' || command === 'admit-build');
+	const broken =
+		command === 'admit-build'
+			? brokenChain(platform, process.env.NEEDS, process.env.RELEASE)
+			: null;
+	if (broken !== null) {
+		console.log(
+			`::warning::E2E ended as ${broken}: this build only shows whether the application installs and starts, and the lane stays red.`
+		);
+		return;
+	}
 	const result = (command === 'complete' ? complete : admitBuild)(
 		platform,
 		process.env.NEEDS,
@@ -184,4 +211,6 @@ if (require.main === module) {
 	process.stdout.write(JSON.stringify(result) + '\n');
 }
 
-module.exports = { JOBS, complete, admitBuild };
+module.exports = { JOBS, brokenChain, complete, admitBuild };
+
+if (require.main === module) main();

@@ -29,6 +29,7 @@ const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
 const karabinerContract = require('../diagnostics/hs_karabiner_config_contract.json');
 const { INSTALLED_ENGINE } = require('./lib/installed-macos-engine.cjs');
 const pipeline = require('./ci-full-default.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const Mac = require('./fixtures/macos-stage-source.cjs');
 const MacRoles = require('../ci/macos-stage-roles.cjs');
 const { guardianReceipt, guardianRecord } = require('./fixtures/macos-guardian-receipt.cjs');
@@ -123,7 +124,11 @@ function macRoleBody(body, role, expectedCount) {
 	assert.equal(pipeline.field(body, 'timeout-minutes'), '${{ ' + selected + '.timeout_minutes }}');
 	assert.equal(
 		pipeline.field(body, 'if'),
-		predecessors.length === 1 ? null : require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+		role === 'cold-bootstrap-native'
+			? START.launch
+			: predecessors.length === 1
+				? null
+				: require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
 	);
 	assert.equal(pipeline.field(body, 'continue-on-error'), null);
 	assert.equal(
@@ -169,7 +174,12 @@ function macRoleBody(body, role, expectedCount) {
 	assert.equal(pipeline.stepField(admission, 'if'), null);
 	assert.equal(pipeline.stepField(admission, 'continue-on-error'), null);
 	const record = pipeline.step(body, 'Record actual stage role outcome — ${{ matrix.lot }}');
-	assert.equal(pipeline.stepField(record, 'if'), 'always()');
+	assert.equal(
+		pipeline.stepField(record, 'if'),
+		stage === 'testbuild'
+			? "${{ always() && steps.stage-admission.outputs.proven != 'false' }}"
+			: 'always()'
+	);
 	assert.ok(
 		pipeline
 			.stepField(record, 'run')
