@@ -13,6 +13,7 @@
 import { DEFAULT_LABELS, GEOMETRIES } from '@ergopti/keyviz';
 import { DEFAULT_LANGUAGE } from '../i18n/languages.js';
 import { translator } from '../i18n/index.js';
+import { withFrenchSpaces } from '../i18n/core.js';
 import { keyboardLabels } from '../keyboard/keyboardLabels.js';
 import { readLocale } from './driver-files.server.js';
 
@@ -41,9 +42,12 @@ export function keyboardWords(language = DEFAULT_LANGUAGE) {
 	const labels = Object.entries(keyboardLabels(readLocale(language))).filter(([key]) =>
 		known.has(key)
 	);
-	const boards = DESCRIBED_BOARDS.map((id) => {
+	for (const id of DESCRIBED_BOARDS)
 		if (!Object.hasOwn(GEOMETRIES, id)) throw new Error(`site: the package has no board ${id}`);
-		return [id, t(`developers.keyviz.boards.${id}`)];
-	});
+	const boards = Object.entries(GEOMETRIES).map(([id, { name }]) => [
+		id,
+		// A name kept as it is still sets its signs apart (« 75 % ») as the page does.
+		DESCRIBED_BOARDS.includes(id) ? t(`developers.keyviz.boards.${id}`) : withFrenchSpaces(name)
+	]);
 	return { ...Object.fromEntries(labels), geometries: Object.fromEntries(boards) };
 }
