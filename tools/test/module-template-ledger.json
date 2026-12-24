@@ -17,8 +17,6 @@
 		"hotstrings:common/dynamic/user_source.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
 		"hotstrings:common/studio_hotstrings.lua": "Reads the limits file through the driver paths; the drivers must pass the parsed limits.",
 		"hotstrings:common/template/entry.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
-		"i18n:common/core.lua": "Reads the locale file itself; the drivers must hand their file reader in.",
-		"updater:common/engine/rate_limit.lua": "Formats an epoch with the C library calendar; it needs the shared civil-date arithmetic.",
 		"video:common/scripts/check-flicker.mjs": "Node build scripts of an independent project, never run by the app; its template split leaves them here.",
 		"video:common/scripts/keyviz-webpack.mjs": "Node build scripts of an independent project, never run by the app; its template split leaves them here.",
 		"video:common/scripts/make-audio.mjs": "Node build scripts of an independent project, never run by the app; its template split leaves them here.",

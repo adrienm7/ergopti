@@ -20,6 +20,7 @@ local M = {}
 local JsonCodec = require("core.fs.adapters.json_codec")
 local Logger  = require("core.logger.engine.logger")
 local Paths   = require("core.fs.engine.paths")
+local FileHead = require("core.fs.engine.file_head")
 
 -- Always start from a clean locale.core — tests may have left mock state
 -- in the module cache (Core.init is idempotent and won't overwrite it).
@@ -28,6 +29,7 @@ local Core    = require("core.i18n.engine.core")
 
 -- Wire the shared module at require-time so callers never call init().
 Core.init({
+	read_file = FileHead.read,
 	json_decode = JsonCodec.decode,
 	resolve_locale_path = function(code)
 		local path = Paths.shared("core/i18n/data/locales/" .. code .. ".json")
