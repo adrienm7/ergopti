@@ -285,7 +285,7 @@ class Element extends FieldNode {
 	}
 
 	set textContent(value) {
-		this.replaceChildren(...(value === null || value === '' ? [] : [String(value)]));
+		this.replaceChildren(...((value ?? '') === '' ? [] : [String(value)]));
 	}
 
 	set innerHTML(markup) {
