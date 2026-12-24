@@ -87,7 +87,9 @@ local function collaborator_cases()
 			helpers.assert_eq(errors, 1)
 		end)
 	end)
+end
 
+local function start_cases()
 	helpers.it("decodes the shipped key registry and refuses to start without it", function()
 		with_daemon({}, function(Focus)
 			local keys = Focus.production_deps().registry().keys
@@ -206,7 +208,9 @@ local function reference_cases()
 			helpers.assert_eq(refused("game.png"), { 2, "template_unreadable" })
 		end)
 	end)
+end
 
+local function match_cases()
 	helpers.it("matches with the shipped defaults, read once, and answers the best hit", function()
 		local reads, asked, seen = {}, {}, {}
 		local service = {
@@ -279,6 +283,8 @@ local function loop_cases()
 end
 
 helpers.describe("game keys focus: the daemon's collaborators", collaborator_cases)
+helpers.describe("game keys focus: the daemon's start", start_cases)
 helpers.describe("game keys focus: the game's window", window_cases)
 helpers.describe("game keys focus: the reference of a chat box", reference_cases)
+helpers.describe("game keys focus: the match of a chat box", match_cases)
 helpers.describe("game keys focus: the looks' clock and settings", loop_cases)
