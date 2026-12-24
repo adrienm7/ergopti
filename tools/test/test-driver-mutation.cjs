@@ -98,6 +98,50 @@ assert.deepEqual(swaps(ahk, 'ahk'), [
 const [first] = listMutants('return a == b\n', 'lua').filter(({ original }) => original === '==');
 assert.equal(applyMutant('return a == b\n', first), 'return a ~= b\n');
 
+// An assignment is removed; a declaration, a table key and a function stay.
+const assignments = (source, language) =>
+	listMutants(source, language)
+		.filter(({ operator }) => operator === 'assignment')
+		.map(({ original }) => original);
+assert.deepEqual(
+	assignments(
+		[
+			'if a then b = 2 else c.d[k] = f(x)',
+			'\tor 3 end',
+			'local e = 1',
+			'x, y = y, x',
+			'M.g = function()',
+			'\th = nil',
+			'end',
+			't = { u = 1; v = 2 }',
+			'w = not z',
+			'local n <const> = 1'
+		].join('\n'),
+		'lua'
+	),
+	['b = 2', 'c.d[k] = f(x)\n\tor 3', 'x, y = y, x', 'h = nil', 't = { u = 1; v = 2 }', 'w = not z']
+);
+assert.deepEqual(
+	assignments(
+		'F(A := 1) {\n\tstatic S := 2\n\tthis.B := A\n\t\t. "c"\n\tC := Map("k", 1)\n\tC.D := true\n\tG()\n\tC.D .= "x"\n}\n',
+		'ahk'
+	),
+	['this.B := A\n\t\t. "c"', 'C := Map("k", 1)', 'C.D := true', 'C.D .= "x"']
+);
+
+// Names every JavaScript object has, wording handed to pcall and attributes are no mutants.
+assert.deepEqual(swaps('local toString <const> = constructor', 'lua'), []);
+assert.deepEqual(swaps('local ok = pcall(Logger.info, LOG, "wording")', 'lua'), []);
+
+// A replacement never merges with its neighbour.
+const applied = (source, replaced) =>
+	applyMutant(
+		source,
+		listMutants(source, 'lua').find(({ original }) => original === replaced)
+	);
+assert.equal(applied('local v = x+-z', '+'), 'local v = x- -z');
+assert.equal(applied('return-x', '-'), 'return x');
+
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-config-'));
 try {
 	const file = path.join(directory, `module${CONFIG_SUFFIX}`);

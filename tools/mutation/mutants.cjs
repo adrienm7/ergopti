@@ -9,7 +9,8 @@
  *
  * FEATURES & RATIONALE:
  * 1. The operators change what the program does: conditions, comparisons,
- *    logic, arithmetic, literals, returned values and called statements.
+ *    logic, arithmetic, literals, returned values, called statements and
+ *    assignments.
  * 2. The words of a log line are left alone (they are wording, not behaviour);
  *    the call that writes it is still removed, so a promised line is pinned.
  * 3. Module names, directives and hotkey lines are left alone: changing them
@@ -59,6 +60,13 @@ const LANGUAGES = {
 	}
 };
 const LOGGER = /^(?:logger|log|_?log(?:ger)?_?\w*)$/i;
+const PROTECTED_CALLS = new Set(['pcall', 'xpcall']);
+const LUA_ATTRIBUTES = new Set(['const', 'close']);
+const LUA_BLOCKS = new Set(['function', 'if', 'do', 'repeat']);
+const LUA_BLOCK_ENDS = new Set(['end', 'until']);
+const ASSIGNMENTS = { lua: new Set(['=']), ahk: new Set([':=', '.=']) };
+// Two of these side by side would be read as one token, or as a comment.
+const JOINING = [/\w/, /[-+*/<>=~!&|:.%^]/];
 const CLOSING = { '(': ')', '[': ']', '{': '}' };
 // A statement starts with a name and never with one of these.
 const KEYWORDS = new Set(
@@ -67,6 +75,12 @@ const KEYWORDS = new Set(
 		'nil true false class static global loop switch case default try catch finally throw continue is as contains'
 	).split(' ')
 );
+const CONSTANTS = /^(?:nil|true|false)$/i;
+
+/** The entry of a rule table, blind to the names every JavaScript object has. */
+function rule(table, key) {
+	return Object.hasOwn(table, key) ? table[key] : undefined;
+}
 
 /** The index of the token closing the bracket at an index, or -1. */
 function closing(tokens, open) {
@@ -110,7 +124,9 @@ function protectedStrings(tokens) {
 		const logs = LOGGER.test(token.text);
 		if (!logs && token.text !== 'require') return;
 		if (token.text === 'require' && tokens[index + 1]?.type === 'string') kept.add(index + 1);
-		const end = callEnd(tokens, index);
+		// pcall(Logger.info, …) hands the same wording to the logger.
+		const guarded = PROTECTED_CALLS.has(tokens[index - 2]?.text) && tokens[index - 1].text === '(';
+		const end = guarded ? closing(tokens, index - 1) : callEnd(tokens, index);
 		for (let inner = index; inner < end; inner += 1)
 			if (tokens[inner].type === 'string') kept.add(inner);
 	});
@@ -178,15 +194,27 @@ function returnEnd(tokens, start) {
 function endsValue(token) {
 	if (!token) return false;
 	if (token.type === 'operator') return [')', ']', '}'].includes(token.text);
-	return !(token.type === 'name' && KEYWORDS.has(token.text));
+	return !(token.type === 'name' && KEYWORDS.has(token.text) && !CONSTANTS.test(token.text));
+}
+
+/** Whether an angle bracket belongs to a Lua attribute, as in `local v <const>`. */
+function inAttribute(tokens, index) {
+	const name = tokens[index].text === '<' ? index + 1 : index - 1;
+	return (
+		LUA_ATTRIBUTES.has(tokens[name]?.text) &&
+		tokens[name - 1]?.text === '<' &&
+		tokens[name + 1]?.text === '>'
+	);
 }
 
 /** Mutants of an operator: comparisons, arithmetic, a sign or a negation. */
-function operatorMutants({ tokens, rules, add }, index) {
+function operatorMutants({ tokens, rules, language, add }, index) {
 	const { text } = tokens[index];
-	for (const swap of rules.swaps[text] || []) add(index, index, swap, 'comparison');
+	if (language === 'lua' && inAttribute(tokens, index)) return;
+	for (const swap of rule(rules.swaps, text) || []) add(index, index, swap, 'comparison');
 	const binary = endsValue(tokens[index - 1]);
-	if (ARITHMETIC[text] && binary) add(index, index, ARITHMETIC[text], 'arithmetic');
+	const opposite = rule(ARITHMETIC, text);
+	if (opposite && binary) add(index, index, opposite, 'arithmetic');
 	if (text === '-' && !binary) add(index, index, '', 'sign');
 	if (rules.negation.has(text)) add(index, index, '', 'negation');
 }
@@ -208,7 +236,7 @@ function wordMutants({ tokens, rules, language, add }, index, word) {
 	const following = tokens[index + 1]?.text;
 	// A table key or a parameter label is a name, not a value.
 	const label = following === '=' || (language === 'ahk' && following === ':');
-	const swap = rules.words[word];
+	const swap = rule(rules.words, word);
 	if (swap && !label) add(index, index, swap, /^(?:and|or)$/.test(word) ? 'logic' : 'boolean');
 	if (rules.negation.has(word)) add(index, index, '', 'negation');
 }
@@ -231,8 +259,27 @@ function returnMutants({ tokens, rules, add }, index, word) {
 	if (end > index + 1 && !plain) add(index + 1, end - 1, rules.nothing, 'return');
 }
 
+/** The tokens standing directly in a Lua table, where a name is a key and `;` separates. */
+function tableTokens(tokens, language) {
+	const inside = new Set();
+	const open = [];
+	if (language !== 'lua') return inside;
+	tokens.forEach(({ type, text }, index) => {
+		if (open.at(-1) === '{') inside.add(index);
+		const word = type === 'name' && !/^[.:]$/.test(tokens[index - 1]?.text);
+		if ((type === 'operator' && CLOSING[text]) || (word && LUA_BLOCKS.has(text))) open.push(text);
+		else if (
+			(type === 'operator' && Object.values(CLOSING).includes(text)) ||
+			(word && LUA_BLOCK_ENDS.has(text))
+		)
+			open.pop();
+	});
+	return inside;
+}
+
 /** Whether a statement can start at a token. */
-function opensStatement({ tokens, rules }, index) {
+function opensStatement({ tokens, rules, tables }, index) {
+	if (tables.has(index)) return false;
 	const before = tokens[index - 1];
 	if (!before || rules.openers.has(before.text)) return true;
 	return before.line < tokens[index].line && endsValue(before);
@@ -246,6 +293,54 @@ function statementMutants(context, index, word) {
 	const next = tokens[end];
 	if (end !== -1 && (!next || next.line > tokens[end - 1].line || next.text === 'end'))
 		add(index, end - 1, language === 'lua' ? 'do end' : '', 'statement');
+}
+
+/** The index of the sign assigning to the targets (a.b[c], d) that start at an index, or -1. */
+function assignmentSign(tokens, start, language) {
+	let index = start + 1;
+	while (index < tokens.length) {
+		const { type, text } = tokens[index];
+		if (type !== 'operator') return -1;
+		if (ASSIGNMENTS[language].has(text)) return index;
+		if (text === '(' || text === '[') {
+			index = closing(tokens, index) + 1;
+			if (index === 0) return -1;
+		} else if (['.', ':', ','].includes(text) && tokens[index + 1]?.type === 'name') index += 2;
+		else return -1;
+	}
+	return -1;
+}
+
+/** The index after an assigned value, or -1 when it holds a function: every call of it would fail. */
+function valueEnd({ tokens, language }, start) {
+	let index = start;
+	while (index < tokens.length) {
+		const { type, text, line } = tokens[index];
+		if (text === 'function' || text === '=>') return -1;
+		if (text === ';' || text === '}') break;
+		const joins = type === 'operator' || /^(?:and|or|not|nil|true|false)$/i.test(text);
+		if (index > start && type === 'name' && !joins && endsValue(tokens[index - 1])) {
+			if (language === 'lua' || line > tokens[index - 1].line) break;
+		}
+		if (type === 'name' && KEYWORDS.has(text) && !joins && language === 'lua') break;
+		if (language === 'ahk' && line > tokens[start].line && /^(?:\+\+|--|!|\{)$/.test(text)) break;
+		if (type === 'operator' && CLOSING[text]) {
+			index = closing(tokens, index);
+			if (index === -1) return -1;
+		}
+		index += 1;
+	}
+	return index;
+}
+
+/** An assignment, removed: a declaration stays, since its name must exist. */
+function assignmentMutants(context, index, word) {
+	const { tokens, language, add } = context;
+	if (KEYWORDS.has(word) || !opensStatement(context, index)) return;
+	const sign = assignmentSign(tokens, index, language);
+	if (sign === -1) return;
+	const end = valueEnd(context, sign + 1);
+	if (end > sign + 1) add(index, end - 1, language === 'lua' ? 'do end' : '', 'assignment');
 }
 
 /** Builds the function that records one replaced run of tokens. */
@@ -271,7 +366,8 @@ function listMutants(source, language) {
 	const tokens = tokenize(source, language);
 	const mutants = [];
 	const add = recorder(source, tokens, rawLines(source, language), mutants);
-	const context = { tokens, rules, language, add, kept: protectedStrings(tokens) };
+	const tables = tableTokens(tokens, language);
+	const context = { tokens, rules, language, add, tables, kept: protectedStrings(tokens) };
 	tokens.forEach(({ type, text }, index) => {
 		if (type === 'operator') return operatorMutants(context, index);
 		if (type !== 'name') return literalMutants(context, index);
@@ -282,14 +378,22 @@ function listMutants(source, language) {
 		conditionMutants(context, index, word);
 		returnMutants(context, index, word);
 		statementMutants(context, index, word);
+		assignmentMutants(context, index, word);
 		return undefined;
 	});
 	return mutants;
 }
 
+/** Joins two pieces of source, apart when they would be read as one token. */
+function join(left, right) {
+	const merges = JOINING.some((kind) => kind.test(left.at(-1)) && kind.test(right[0]));
+	return left && right && merges ? `${left} ${right}` : left + right;
+}
+
 /** Applies one mutant to its source. */
 function applyMutant(source, mutant) {
-	return source.slice(0, mutant.start) + mutant.replacement + source.slice(mutant.end);
+	const before = join(source.slice(0, mutant.start), mutant.replacement);
+	return join(before, source.slice(mutant.end));
 }
 
 module.exports = { listMutants, applyMutant };
