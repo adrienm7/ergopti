@@ -1128,6 +1128,7 @@ _LLM_Deps_State := "ready"
 ; which let a crash in its Levenshtein helper survive — include it + its tests.
 #Include ../ai/engine/api/parser.ahk
 #Include unit/ai/prediction/test_parser.ahk
+#Include unit/ai/prediction/test_parser_correction_start.ahk
 #Include meta/ai/prediction/test_batch_dedup_stats.ahk
 ; Non-blocking installed-tags cache contract + behaviour (menu-build-sync-api-tags-freeze).
 ; Behavioural cases call the real models.ahk cache funcs included just above.
