@@ -456,34 +456,7 @@ local WORKSPACE_ACTIONS = {
 	desktop_next_wrap = { direction = DesktopNavigation.NEXT,     wrap = true },
 }
 
--- How long a media tool may take before its key is pressed instead.
-local MEDIA_TOOL_TIMEOUT_S = 1
-
--- The media and brightness actions: the tool that drives the system, and the
--- media key the desktop binds to the same thing, pressed when the tool is
--- missing or refuses. The fallback was `xdotool key XF86...`, which exits zero
--- and presses nothing under Wayland, so a missing brightnessctl or playerctl
--- left the action dead with no error.
-local BrightnessActions = require("shortcuts.engine.brightness_actions")
-local Brightness = BrightnessActions.load()
---- One brightness tool command, its program named for the trusted resolver.
---- @param action string Brightness action id.
---- @return string
-local function brightness_tool(action)
-	local program = Brightness.linux_program
-	return "@{" .. program .. "}" .. BrightnessActions.linux_command(Brightness, action):sub(#program + 1)
-end
-local MEDIA_ACTIONS = {
-	vol_up          = { tool = "@{pactl} set-sink-volume @DEFAULT_SINK@ +5%", key = "XF86AudioRaiseVolume" },
-	vol_down        = { tool = "@{pactl} set-sink-volume @DEFAULT_SINK@ -5%", key = "XF86AudioLowerVolume" },
-	mute            = { tool = "@{pactl} set-sink-mute @DEFAULT_SINK@ toggle", key = "XF86AudioMute" },
-	brightness_up   = { tool = brightness_tool("brightness_up"), key = Brightness.actions.brightness_up.linux_key },
-	brightness_down = { tool = brightness_tool("brightness_down"), key = Brightness.actions.brightness_down.linux_key },
-	track_play      = { tool = "@{playerctl} play-pause", key = "XF86AudioPlay" },
-	track_next      = { tool = "@{playerctl} next", key = "XF86AudioNext" },
-	track_prev      = { tool = "@{playerctl} previous", key = "XF86AudioPrev" },
-	track_stop      = { tool = "@{playerctl} stop", key = "XF86AudioStop" },
-}
+local MEDIA_ACTIONS = require("gestures.engine.media_actions").ACTIONS
 
 --- The webview window each `open_*` action toggles, by action id: closed
 --- opens it, covered brings it to the front, frontmost closes it
@@ -1002,7 +975,7 @@ local function _execute_action(action_name, go_next, binding)
 		-- The tool on its own, and waited for: only its exit status says whether
 		-- the media key is still needed.
 		local media = MEDIA_ACTIONS[action_name]
-		if not ShellRunner.run(SystemCommands.path("timeout") .. " " .. MEDIA_TOOL_TIMEOUT_S .. " " .. SystemCommands.fill(media.tool) .. " >/dev/null 2>&1") then
+		if not ShellRunner.run(require("gestures.engine.media_actions").command(media)) then
 			_press_combo(media.key)
 		end
 		return

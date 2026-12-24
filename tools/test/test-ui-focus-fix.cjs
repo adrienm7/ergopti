@@ -210,22 +210,17 @@ const ALLOWLIST = [
 	{
 		file: 'windows/gestures/engine/window_placement.ahk',
 		kinds: { 'win.alwaysOnTop': 2 },
-		reason:
-			"not a window of the driver: the always_on_top_toggle action the user binds for another application's " +
-			"window; it refuses the driver's own (test_window_placement.ahk)"
+		reason: "always_on_top_toggle, for another application's window: it refuses the driver's own"
 	},
 	{
 		file: 'windows/platform/system/control.ahk',
 		kinds: { 'win.exTopmost': 2, 'win.topmost': 1 },
-		reason:
-			'not a window of the driver: reads and sets the flag for always_on_top_toggle, its one caller'
+		reason: 'reads and sets the flag for always_on_top_toggle, its one caller'
 	},
 	{
 		file: 'linux/gestures/engine/system_actions.lua',
 		kinds: { 'linux.keepAbove': 1 },
-		reason:
-			"not a window of the driver: always_on_top_toggle on another application's window; " +
-			"ACTIVE_WINDOW_OWNER refuses the daemon's own"
+		reason: "always_on_top_toggle: ACTIVE_WINDOW_OWNER refuses the daemon's own windows"
 	},
 	{
 		file: 'windows/platform/system/vision/region_select.ahk',
