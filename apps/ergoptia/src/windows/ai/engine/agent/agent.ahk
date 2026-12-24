@@ -98,7 +98,7 @@ _LLM_Agent_ValidateConfig(Candidate, Path) {
 			throw ValueError(Path . ": every intent must be a non-empty string.")
 	}
 	Defaults := Candidate.Get("default_models", "")
-	if !(Defaults is Map) || !(Defaults.Get("local", "") is String) || Defaults["local"] == ""
+	if !(Defaults is Map) || !(Defaults.Get("local", "") is String) || Defaults.Get("local", "") == ""
 		throw ValueError(Path . ": default_models.local must be a non-empty string.")
 	System1 := Candidate.Get("system1", "")
 	if !(System1 is Map)
@@ -172,7 +172,7 @@ _LLM_Agent_RequireText(Owner, Key, Where) {
 ; Throws unless Rule is a field rule the validator knows.
 _LLM_Agent_ValidateRule(Rule, Where) {
 	static Types := Map("text", true, "datetime", true, "emails", true, "tool", true)
-	if !(Rule is Map) || !(Rule.Get("type", "") is String) || !Types.Has(Rule["type"])
+	if !(Rule is Map) || !(Rule.Get("type", "") is String) || !Types.Has(Rule.Get("type", ""))
 		throw ValueError(Where . " must name a known field type.")
 	if (Rule["type"] == "text" || Rule["type"] == "emails")
 		_LLM_Agent_RequirePositive(Rule, "max", Where)
