@@ -143,8 +143,10 @@ function M.register(helpers)
 			local alive = setmetatable({}, { __mode = "v" })
 			-- A separate function, so that no local of this one still holds them.
 			local function produce()
-				alive.document = LeafRows.decode_source("[t]\ng = { a = 1 }\n")
-				alive.row = LeafRows.prepare("[t]\ng = { a = 1 }\n", { set(2, "t", "g", "a") })[1]
+				-- The locals hold both until here: a collection may run at any allocation.
+				local document = LeafRows.decode_source("[t]\ng = { a = 1 }\n")
+				local row = LeafRows.prepare("[t]\ng = { a = 1 }\n", { set(2, "t", "g", "a") })[1]
+				alive.document, alive.row = document, row
 				helpers.assert_eq(type(alive.document) .. type(alive.row), "tabletable", "both were produced")
 			end
 			produce()
