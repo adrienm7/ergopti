@@ -111,8 +111,9 @@ end
 --- The children of a node; the caller releases each.
 local function children(node)
 	local slot = ffi.new("void *[1]")
-	local count = tonumber(atspi.atspi_accessible_get_child_count(node, slot))
-	if failed(slot) or not count or count < 0 then return {} end
+	-- A C int: -1 without an error lists nothing below.
+	local count = atspi.atspi_accessible_get_child_count(node, slot)
+	if failed(slot) then return {} end
 	local list = {}
 	for index = 0, count - 1 do
 		local child_slot = ffi.new("void *[1]")
