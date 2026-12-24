@@ -42,6 +42,8 @@ return {
 	"tests.unit.layouts.adapters.xkb_source_probe.test_receipts",
 	"tests.unit.layouts.adapters.xkb_source_probe.test_receiving_capture",
 	"tests.unit.layouts.adapters.xkb_source_probe.test_receiving_drive",
+	"tests.unit.layouts.adapters.xkb_source_probe.test_receiving_events",
+	"tests.unit.layouts.adapters.xkb_source_probe.test_receiving_guards",
 	"tests.unit.layouts.adapters.xkb_source_probe.test_receiving_map",
 	"tests.unit.layouts.adapters.xkb_source_probe.test_receiving_wire",
 	"tests.unit.layouts.engine.composer.keylayout.test_emulation_level_cells",
