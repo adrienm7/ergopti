@@ -315,6 +315,28 @@ class ActionTests(unittest.TestCase):
         )
         self.assertEqual(layout.terminators, {"d": "^", "e": ""})
 
+    def test_an_unknown_element_inside_any_part_changes_nothing(self):
+        layout = converter.parse_keylayout(
+            document(
+                '<keyMapSet id="s"><keyMap index="0"><note/><key code="0" output="a"/><note></note>'
+                '<key code="1" output="b"/></keyMap></keyMapSet>'
+                '<action id="x"><note state="n" output="n"/><when output="1"></when>'
+                '<when state="d" output="2"/></action>'
+                '<terminators><note state="n" output="n"/><when state="d" output="3"></when>'
+                '<when state="e" output="4"/></terminators>',
+                modifiers=(
+                    '<modifierMap id="m"><keyMapSelect mapIndex="1"><note keys="caps"/>'
+                    '<modifier keys="shift"></modifier><modifier keys="option"/>'
+                    "</keyMapSelect></modifierMap>"
+                ),
+            )
+        )
+        self.assertEqual(layout.key_map_sets, {"s": {0: {0: ("output", "a"), 1: ("output", "b")}}})
+        self.assertEqual(layout.actions["x"].whens, {"none": ("1", None), "d": ("2", None)})
+        self.assertEqual(layout.terminators, {"d": "3", "e": "4"})
+        required = [chosen for chosen, _optional in layout.selects[0][1]]
+        self.assertEqual(required, [frozenset({"shift"}), frozenset({"option"})])
+
 
 if __name__ == "__main__":
     unittest.main()
