@@ -14,7 +14,16 @@
 require('./state-fast-ids.cjs');
 const assert = require('node:assert/strict');
 const { mount, read } = require('../lib/comparer-mount.cjs');
-const { value, shownView, ticked, boxOf, resave, ownLayout, IDLE } = require('./state-helpers.cjs');
+const {
+	value,
+	shownView,
+	ticked,
+	boxOf,
+	resave,
+	ownLayout,
+	IDLE,
+	twins
+} = require('./state-helpers.cjs');
 
 /** A visit's conveniences, every one set away from its default. */
 function fullSave() {
@@ -51,7 +60,7 @@ function fullSave() {
 		table: {
 			columns: ['lsb', 'no_metric', 'sfb'],
 			name: 'qw',
-			family: 'ergopti',
+			family: twins()[0].family,
 			origin: 'registry',
 			language: 'fr',
 			complete: 'no',
