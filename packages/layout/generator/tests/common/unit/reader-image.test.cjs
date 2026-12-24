@@ -274,6 +274,31 @@ test('a name index past the function table is refused', () => {
 	refused(small('x64').poke('export ordinals', 0, 2, 3), 'export index out of range');
 });
 
+test('an export name ends inside its own section', () => {
+	const fault = 'unterminated export name';
+	const named = (bytes) => {
+		const extra = [{ name: '.names', flags: FLAGS.readOnlyData, rva: 0x50000, bytes }];
+		return small('x64', { extra }).poke('export names', 0, 4, 0x50000);
+	};
+	// The zero byte may be the section's last one.
+	assert.equal(parse(named([0x41, 0x42, 0])).exports[0].name, 'AB');
+	// Here the next zero byte belongs to the section that follows in the file.
+	refused(named([0x41, 0x42]), fault, 'rva 0x50000');
+	// Here the file itself ends before any zero byte.
+	const image = named([0x41, 0x42]);
+	const end = image.offset(0x50000) + 2;
+	refuses(
+		() => {
+			const cut = Buffer.from(image.bytes.subarray(0, end));
+			// No relocations: their section is no longer in the file.
+			cut.fill(0, image.directories + 8 * 5, image.directories + 8 * 6);
+			return parsePe(cut);
+		},
+		fault,
+		'rva 0x50000'
+	);
+});
+
 test('the export directory and its names stay inside the sections', () => {
 	const image = small('x64');
 	image.put(image.directories, 4, 0x2000);
