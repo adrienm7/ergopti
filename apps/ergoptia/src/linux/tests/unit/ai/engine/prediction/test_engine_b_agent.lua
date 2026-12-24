@@ -130,6 +130,7 @@ local function with_engine(opts, body)
 	package.loaded["ai.engine.agent.connectors"] = {
 		tools = function(config) world.tools_config = config; return world.tools end,
 		run = function(config, action, on_done)
+			if world.connector_raises then error("no launcher") end
 			world.runs[#world.runs + 1] = { config = config, action = action, on_done = on_done }
 		end,
 	}
@@ -182,7 +183,7 @@ local function with_engine(opts, body)
 			hide = function() world.hides = world.hides + 1; world.shown = nil; return true end,
 			active_index = function() return world.active end,
 		},
-		privacy_guard = function() return world.private == true end,
+		privacy_guard = function() if world.on_guard then world.on_guard() end return world.private == true end,
 		on_offer = function(context) world.offer_context = context end,
 		on_agent_mode_change = function(mode)
 			world.modes[#world.modes + 1] = mode
@@ -740,6 +741,33 @@ helpers.describe("engine agent: an accepted action", function()
 				helpers.assert_eq(#world.recorded, 0, "a manual action teaches nothing")
 			end)
 		end
+	end)
+
+	helpers.it("an offer that ends while privacy is checked runs nothing", function()
+		for index, lose in ipairs({ function(world) world.engine.dismiss() end,
+			function(world) world.engine.acquire_configuration({ pending = function() return false end }) end,
+			function(world) world.engine.shutdown_runtime() end }) do
+			with_engine(nil, function(world)
+				world.engine.agent_selection()
+				world.system2.chats[1].on_done(MAIL)
+				world.on_guard = function() world.on_guard = nil; lose(world) end
+				helpers.assert_eq(world.engine.accept(1), false, "case " .. index)
+				helpers.assert_eq(#world.runs, 0)
+			end)
+		end
+	end)
+
+	helpers.it("a connector that raises leaves the action on offer", function()
+		with_engine(nil, function(world)
+			world.connector_raises = true
+			world.engine.agent_selection()
+			world.system2.chats[1].on_done(MAIL)
+			local committed
+			helpers.assert_eq(world.engine.accept(1, function(ack) committed = ack end), false)
+			helpers.assert_eq(committed, false)
+			helpers.assert_eq(world.offered(), "llm.agent.label.mail=Devis")
+			helpers.assert_true(world.logged("error: Prediction acceptance failed", "no launcher"))
+		end)
 	end)
 
 	helpers.it("a connector that fails is told as such", function()
