@@ -25,8 +25,8 @@
 _LAFC_Run(Body, Selection := "") {
 	_LAG_Run(_LAG_Menu("action", "", "cerebras"), _LTN_Screen(Selection), _Ready)
 	_Ready(Fx, Lines, Sent) {
-		global _LOGGER_DEDUP_KEY
-		_LOGGER_DEDUP_KEY := ""
+		global _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		TooltipHide("AgentTest", true)
 		Body.Call(Fx, Lines, Sent)
 	}

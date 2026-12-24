@@ -43,11 +43,11 @@ _LTCE_Envelope(Bytes, Purpose) {
 
 ; Runs Body(Lines), Lines receiving what is logged meanwhile.
 _LTCE_WithLog(Body) {
-	global _LOGGER_TEST_SINK, _LOGGER_DEDUP_KEY
+	global _LOGGER_TEST_SINK, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
 	Saved := _LOGGER_TEST_SINK, Lines := []
 	try {
 		; The logger folds a line repeated within seconds: each run starts afresh
-		_LOGGER_DEDUP_KEY := ""
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		LoggerSetTestSink((Line) => Lines.Push(Line))
 		Body(Lines)
 	} finally

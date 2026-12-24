@@ -247,8 +247,8 @@ Test("LLM agent mode: a refused mode changes nothing and says why", _LASB_ModeRe
 _LASB_ModeChanges() {
 	_LASB_Run("action", "cerebras", "cerebras", _Body)
 	_Body(Fx, Lines, Sent) {
-		global _LLM_Menu, _LLM_Agent_Auto, _LOGGER_DEDUP_KEY
-		_LOGGER_DEDUP_KEY := ""
+		global _LLM_Menu, _LLM_Agent_Auto, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		_LLM_Agent_RememberTriaged("une phrase")
 		AssertTrue(LLM_Agent_ToggleAuto() == true, "on")
 		AssertEqual("auto", _LLM_Menu["agent_mode"])

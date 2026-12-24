@@ -67,7 +67,7 @@ Test("LLM request latency: a model id is cut to its family, a closed code", _LRL
 
 ; Reports one request that took ElapsedMs and returns the lines it logged.
 _LRLA_Report(Backend, ProviderId, Model, ElapsedMs, Outcome, Scans := 0) {
-	global LLM_LOCAL_SERVER_SCANS, _LOGGER_TEST_SINK, _LOGGER_INFO_ENABLED, _LOGGER_DEDUP_KEY
+	global LLM_LOCAL_SERVER_SCANS, _LOGGER_TEST_SINK, _LOGGER_INFO_ENABLED, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
 	Saved := { Scans: LLM_LOCAL_SERVER_SCANS, Sink: _LOGGER_TEST_SINK, Info: _LOGGER_INFO_ENABLED }
 	Lines := []
 	Starts := []
@@ -76,7 +76,7 @@ _LRLA_Report(Backend, ProviderId, Model, ElapsedMs, Outcome, Scans := 0) {
 		LLM_LOCAL_SERVER_SCANS := (Scans is Map) ? Scans : Map()
 		_LOGGER_INFO_ENABLED := true
 		; The logger drops a line equal to the one before it
-		_LOGGER_DEDUP_KEY := ""
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		LoggerSetTestSink((Line) => Lines.Push(Line))
 		TickElapsed.DefineProp("Call", { Call: (Self, StartTick, *) => (Starts.Push(StartTick), ElapsedMs) })
 		LLM_RequestLatency_Report(Backend, ProviderId, Model, 77, Outcome)

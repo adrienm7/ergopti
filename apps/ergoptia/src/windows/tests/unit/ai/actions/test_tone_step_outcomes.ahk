@@ -56,9 +56,9 @@ _LTSO_Run(Body, Enabled := true) {
 	Screen := _LTN_Screen(LTSO_SELECTION)
 	_LTN_Run(_LPP_Menu(Enabled), Screen, _Inner)
 	_Inner(Calls, Lines, Sent) {
-		global _LOGGER_DEDUP_KEY
+		global _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
 		; The logger drops a line equal to the one before it
-		_LOGGER_DEDUP_KEY := ""
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		Body.Call(Screen, Calls, Lines, Sent)
 	}
 }
@@ -420,14 +420,14 @@ Test("LLM tone outcome: the typed rewrite is remembered, a refused one is not", 
 _LTSO_Failures() {
 	_LTSO_Run(_Body)
 	_Body(Screen, Calls, Lines, Sent) {
-		global _LLM_Tone_Generation, _LLM_Menu, _LOGGER_DEDUP_KEY
+		global _LLM_Tone_Generation, _LLM_Menu, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
 		Aux := LLM_AuxGeneration()
 		Physical := KS_GetPhysicalInputGeneration()
 		Fail := _LLM_Tone_OnFail.Bind(_LLM_Tone_Generation, Aux, Physical, "tone_formal")
 		Fail.Call(Map("reason", "timeout"))
 		AssertEqual(1, _LPP_LinesWith(Lines, "WARNING", "Tone step with 'tone_formal' failed (timeout)."), "with its reason")
 		Fail.Call(Map())
-		_LOGGER_DEDUP_KEY := ""
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		Fail.Call()
 		AssertEqual(2, _LPP_LinesWith(Lines, "WARNING", "Tone step with 'tone_formal' failed."), "or without one")
 		Before := Lines.Length

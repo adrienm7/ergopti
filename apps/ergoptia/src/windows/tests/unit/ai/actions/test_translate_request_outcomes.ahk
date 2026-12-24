@@ -59,9 +59,9 @@ _LTRO_Run(Body, Locale := "fr") {
 		_KS_PhysicalInputGeneration := Saved.Physical
 	}
 	_Inner(Calls, Lines, Sent) {
-		global _LOGGER_DEDUP_KEY
+		global _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
 		; The logger drops a line equal to the one before it
-		_LOGGER_DEDUP_KEY := ""
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		World := { Screen: Screen, Calls: Calls, Lines: Lines, Sent: Sent, Notices: [] }
 		_LTRO_With([[_LLM_Menu_ShowManualPredictionNotice, (Self, Key) => (World.Notices.Push(Key), "told")]],
 			() => Body.Call(World))

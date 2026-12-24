@@ -129,7 +129,7 @@ Test("LLM live rules: a live keystroke asks its prompt or stops", _LLMR_Decide)
 ; Runs Body(World) on a copy of the engine with live mode off, its two
 ; cancellations counted and the log lines kept.
 _LLMR_Run(Body) {
-	global _LLM_Engine, _LLM_Live, _LOGGER_TEST_SINK, _LOGGER_INFO_ENABLED, _LOGGER_DEDUP_KEY
+	global _LLM_Engine, _LLM_Live, _LOGGER_TEST_SINK, _LOGGER_INFO_ENABLED, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
 	Saved := { Engine: _LLM_Engine, Live: _LLM_Live, Sink: _LOGGER_TEST_SINK, Info: _LOGGER_INFO_ENABLED }
 	World := { Lines: [], Timers: 0, Requests: 0, Shown: false }
 	Boundaries := [
@@ -145,7 +145,7 @@ _LLMR_Run(Body) {
 		_LLM_Live := Map("active", false, "profile_id", "", "num_predictions", 0)
 		_LOGGER_INFO_ENABLED := true
 		; The logger drops a line equal to the one before it
-		_LOGGER_DEDUP_KEY := ""
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		LoggerSetTestSink((Line) => World.Lines.Push(Line))
 		for Boundary in Boundaries
 			Boundary[1].DefineProp("Call", { Call: Boundary[2] })

@@ -36,13 +36,13 @@ _LACN_Run(Action, Path) {
 
 ; Runs Body with every log line at INFO and above kept, and returns the lines.
 _LACN_Logged(Body) {
-	global _LOGGER_TEST_SINK, _LOGGER_INFO_ENABLED, _LOGGER_DEDUP_KEY
+	global _LOGGER_TEST_SINK, _LOGGER_INFO_ENABLED, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
 	Saved := { Sink: _LOGGER_TEST_SINK, Info: _LOGGER_INFO_ENABLED }
 	Lines := []
 	try {
 		_LOGGER_INFO_ENABLED := true
 		; An earlier test may have logged the same line within the dedup window
-		_LOGGER_DEDUP_KEY := ""
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		LoggerSetTestSink((Line) => Lines.Push(Line))
 		Body.Call()
 	} finally {
