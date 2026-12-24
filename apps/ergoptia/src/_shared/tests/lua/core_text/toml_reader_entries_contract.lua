@@ -75,6 +75,17 @@ local ENTRY_RECORDS = {
 	-- A value that spans lines belongs to its entry, its comments left out.
 	{ '"a" = { conflicts = [ # "xx",\n\t"de",\r\n\n\t# "yy",\n\t"en"# "zz"\n], output = "b" } # note',
 		record("a", { output = "b", conflicts = { "de", "en" } }) },
+	-- A triple-quoted text is the text between its quotes, over one line or more.
+	{ '"a" = { output = """x "y" \\u00e9""", priority = 5 }', record("a", { output = 'x "y" é', priority = 5 }) },
+	{ '"a" = { output = """""", is_word = true }', record("a", { is_word = true }) },
+	{ '"a" = { output = """x"""""} priority = 5', record("a", { output = 'x""' }) },
+	{ '"a" = { output = """\\"""x""" }', record("a", { output = '"""x' }) },
+	{ '"a" = { output = """x\\\\""", pick = """""a"\\"""b""" }', record("a", { output = "x\\", pick = '""a""""b' }) },
+	{ '"a" = { output = """\none # two\r\n[three]\n""", conflicts = ["""de"""] }',
+		record("a", { output = "one # two\n[three]\n", conflicts = { "de" } }) },
+	{ '"a" = { output = """one \\\n   two""" }', record("a", { output = "one two" }) },
+	{ '"a" = """x""" # note', simple_record("a", "x") },
+	{ 'x = """\nb\n"""', simple_record("x", "b\n") },
 	-- The closing brace ends the entry: text after it is never a member.
 	{ '"a" = { output = "b"} priority = 5', record("a", { output = "b" }) },
 	{ '"a" = { output = "b\\\\"} priority = 5', record("a", { output = "b\\" }) },
@@ -99,6 +110,7 @@ local REFUSED_ENTRIES = {
 	'"a\\q" = { output = "b" }', '"a', 'word { output = "b" }', 'word', '"a"',
 	'"a" = { output = "b", conflicts = [1] }', '"a" = { output = "b", conflicts = ["d\\q"] }',
 	'"a" = { output = "b", conflicts = ["de", 1] }', '"a" = { output = "b", conflicts = [, "de"] }',
+	'"a" = { output = """b\\q""" }', '"a" = """b""" x', '"a" = """b""""""', '"""a""" = { output = "b" }',
 	'"a" = { output = "b", is_word = true, is_word = true }', '"a" = { output = "b", pick = "x\\q" }',
 	-- The array comes first: the plain-value reader could not see the damage after it.
 	'"a" = { conflicts = ["de"], output = "b", output = "c" }', '"a" = { conflicts = ["de"], output = "b", output }',
@@ -111,6 +123,9 @@ local PLAIN_VALUES = {
 	{ 'k = ""', "k", "" },
 	{ '"a b" = "text"', "a b", "text" },
 	{ '"a b" = 5', "a b", 5 },
+	{ 'k = """x"y""" # note', "k", 'x"y' },
+	{ 'k = """\n[x]\n"""', "k", "[x]\n" },
+	{ 'k = { a = """x""", b = 1 }', "k", { a = "x", b = 1 } },
 	{ 'Key_9 = -1.5', "Key_9", -1.5 },
 	{ 'k=5', "k", 5 },
 	{ 'k = 5# note', "k", 5 },
@@ -152,7 +167,7 @@ local PLAIN_VALUES = {
 -- Lines of a plain section that refuse the whole document.
 local REFUSED_PLAIN = {
 	'k = "text\\q"', 'k = "text', '"k\\q" = 5', '"k" 5', '"k"',
-	'k = { a = 1, a = 2 }', 'k = { a = "x\\q" }',
+	'k = """b\\q"""', 'k = { a = """b\\q""" }', 'k = { a = 1, a = 2 }', 'k = { a = "x\\q" }',
 }
 
 --- Registers the contract cases.

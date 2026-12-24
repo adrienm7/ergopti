@@ -149,11 +149,11 @@ function M.register(helpers)
 
 		helpers.it("(toml-reader-documents) reads one section's metadata in either form", function()
 			local document = accepted(table.concat({
-				"[_meta.sections]", 'one = "First"', 'two = { en = "Second" }', '"with space" = "Third"', 'tight="Fourth"',
+				"[_meta.sections]", 'one = "First"', 'two = { en = "Second" }', '"with space" = "Third"', 'tight="Fourth"', 'long = """Fi"fth"""',
 				'= "x"', '"" = "x"',
 				"number = 5", "broken = { x }", "junk",
 				"[_meta.sections.one]", "delay = 0.25", 'color = "red"', "show_tooltip = true", "priority = 3", 'glyph = "x"', "junk",
-				'[_meta.sections."a.b"] # note', 'description = "Quoted"',
+				'[_meta.sections."a.b"] # note', 'description = """', 'Quoted"""',
 				"[_meta.sections.bare]",
 				"[_meta.sections.wrong]", "description = 5", 'delay = "x"', "color = 5", 'show_tooltip = "x"', 'priority = "x"',
 				"[_meta.sections.map]", 'description = { fr = "Carte" }',
@@ -164,7 +164,7 @@ function M.register(helpers)
 				sections = {
 					one = { description = "First", delay = 0.25, color = "red", show_tooltip = true, priority = 3 },
 					two = { description = { en = "Second" } },
-					["with space"] = { description = "Third" }, tight = { description = "Fourth" },
+					["with space"] = { description = "Third" }, tight = { description = "Fourth" }, long = { description = 'Fi"fth' },
 					["a.b"] = { description = "Quoted" },
 					bare = { description = "" }, wrong = { description = "" }, map = { description = { fr = "Carte" } },
 				},

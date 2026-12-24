@@ -34,6 +34,7 @@ end
 local LOG    = "toml_reader"
 local Bom    = require("core.text.engine.toml_codec.bom")
 local BasicString = require("core.text.engine.toml_codec.basic_string")
+local Codec = require("core.text.engine.toml_codec.codec")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 local SourceOpen = require("core.text.engine.toml_codec.source_open")
@@ -103,6 +104,27 @@ local function parse_dq_string(s, i)
 	return nil, i
 end
 
+--- Parses a quoted value starting at an index: a one-line string, or a
+--- triple-quoted text, whose first two quotes read alone would be an empty string.
+--- @param s string The input string.
+--- @param i number The starting index.
+--- @return string|nil, number Returns parsed string and next index.
+local function parse_string_value(s, i)
+	if s:sub(i, i + 2) ~= '"""' then return parse_dq_string(s, i) end
+	local j = s:find('[\\"]', i + 3)
+	while j do
+		if s:sub(j, j + 2) == '"""' then
+			local finish = RecordScanner.closing_quote_end(s, j)
+			-- The codec owns the text's grammar: its first newline, continuations, escapes.
+			local document = Codec.decode("text = " .. s:sub(i, finish - 1))
+			if document == nil then return nil, i end
+			return document.text, finish
+		end
+		j = s:find('[\\"]', j + (s:sub(j, j) == "\\" and 2 or 1))
+	end
+	return nil, i
+end
+
 --- Skips whitespace at a position and returns the new position.
 --- @param s string The input string.
 --- @param i number The starting index.
@@ -130,7 +152,7 @@ local function parse_string_array(s)
 		if s:sub(i, i) == "," then
 			i = skip_ws(s, i + 1)
 		elseif s:sub(i, i) == "\"" then
-			local val, ni = parse_dq_string(s, i)
+			local val, ni = parse_string_value(s, i)
 			if val then
 				result[#result + 1] = val
 				i = skip_ws(s, ni)
@@ -159,7 +181,7 @@ local function parse_entry_string_array(s, i)
 		local c = s:sub(i, i)
 		if c == "]" then return list, i + 1 end
 		if c ~= "\"" then return nil, i end
-		local val, ni = parse_dq_string(s, i)
+		local val, ni = parse_string_value(s, i)
 		if val == nil then return nil, i end
 		list[#list + 1] = val
 		i = skip_ws(s, ni)
@@ -214,7 +236,7 @@ local function parse_entry(line, hotstring)
 
 	i = skip_ws(line, i + 1)
 	if hotstring and line:sub(i, i) == "\"" then
-		local output, k = parse_dq_string(line, i)
+		local output, k = parse_string_value(line, i)
 		if output == nil then return PARSE_ERROR end
 		local rest = skip_ws(line, k)
 		if rest <= #line and line:sub(rest, rest) ~= "#" then return PARSE_ERROR end
@@ -244,7 +266,7 @@ local function parse_entry(line, hotstring)
 
 		local first = line:byte(i)
 		if first == QUOTE then
-			local val, ni = parse_dq_string(line, i)
+			local val, ni = parse_string_value(line, i)
 			if val == nil then return PARSE_ERROR end
 			result[key] = val
 			i = ni
@@ -344,7 +366,7 @@ local function parse_inline_table(s, i)
 		local val, ni
 		local c = s:sub(i, i)
 		if c == "\"" then
-			val, ni = parse_dq_string(s, i)
+			val, ni = parse_string_value(s, i)
 			if val == nil then return PARSE_ERROR, i end
 		elseif s:sub(i, i + 3) == "true" then
 			val, ni = true, i + 4
@@ -404,7 +426,7 @@ local function parse_kv_string(line)
 	end
 	if line:sub(i, i) ~= "\"" then return nil, nil end
 
-	local val = select(1, parse_dq_string(line, i))
+	local val = select(1, parse_string_value(line, i))
 	if val == nil then return key, PARSE_ERROR end
 	return key, val
 end
@@ -443,7 +465,7 @@ local function parse_kv_value(line)
 		local tbl = select(1, parse_inline_table(line, i))
 		return key, tbl
 	elseif c == "\"" then
-		local val = select(1, parse_dq_string(line, i))
+		local val = select(1, parse_string_value(line, i))
 		if val == nil then return key, PARSE_ERROR end
 		return key, val
 	elseif line:sub(i, i + 3) == "true" then
