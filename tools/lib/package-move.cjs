@@ -54,6 +54,26 @@ function assignFiles(moves, dir, tracked) {
 }
 
 /**
+ * Refuses a moved folder whose new place also receives files from elsewhere: its
+ * mount copies the whole folder, so they would appear in the old one.
+ * @param {{from: string, to: string}[]} moves The expanded rules.
+ * @param {string} dir The package folder.
+ * @param {{from: string, to: string}[]} files The planned file moves.
+ * @returns {void}
+ * @throws {Error} When a mount would hold a file its folder never had.
+ */
+function refuseStrangers(moves, dir, files) {
+	for (const { from, to } of moves.filter((move) => !move.generated)) {
+		const root = `${dir}/${to}/`;
+		const stranger = files.find(
+			(file) => file.to.startsWith(root) && file.from !== `${from}/${file.to.slice(root.length)}`
+		);
+		if (stranger)
+			throw new Error(`${stranger.from} would also be served in ${from}: move it beside.`);
+	}
+}
+
+/**
  * The mounts that serve the old folders: one per moved folder, the parts of a
  * split folder merged in rule order.
  * @param {{from: string, to: string, generated?: boolean, files?: string[]}[]} moves
@@ -137,8 +157,20 @@ function rewriteProse(text, files, folders, appDir) {
 	names.sort((a, b) => b.length - a.length);
 	const alternatives = names.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
 	// Whole paths only: neither the tail of a longer path nor the head of a longer name.
-	const pattern = new RegExp(`(?<![\\w@$.\\-/])(?:${alternatives})(?![\\w-]|\\.\\w)`, 'g');
+	const pattern = new RegExp(`(?<![\\w@$.\\-/\\\\])(?:${alternatives})(?![\\w-]|\\.\\w)`, 'g');
 	return text.replace(pattern, (name) => map.get(name));
+}
+
+/**
+ * Repoints a list that names whole files in quotes, a manifest for instance.
+ * @param {string} text The list.
+ * @param {Map<string, string>} moved Old path to new path.
+ * @returns {string} The new text.
+ */
+function repointQuoted(text, moved) {
+	return text.replace(/"([^"\n]+)"/g, (quoted, name) =>
+		moved.has(name) ? `"${moved.get(name)}"` : quoted
+	);
 }
 
 /**
@@ -205,14 +237,33 @@ function declareInternal(text, name, reason) {
 	return text.replace(head, () => head + entry);
 }
 
+/**
+ * Applies the prepared replacements to one file that stays: text, not a patch, so
+ * they still hold once a branch has moved the lines around them.
+ * @param {string} text The file.
+ * @param {[string, string][]} replace The old and new texts; every place counts.
+ * @param {string} file Its name, for the error.
+ * @returns {string} The new text.
+ * @throws {Error} When an old text is gone.
+ */
+function editText(text, replace, file) {
+	return replace.reduce((current, [from, to]) => {
+		if (!current.includes(from)) throw new Error(`${file}: « ${from} » is not there any more.`);
+		return current.replaceAll(from, () => to);
+	}, text);
+}
+
 module.exports = Object.freeze({
 	declareInternal,
+	editText,
 	assignFiles,
 	mountsOf,
 	takenBy,
 	ignoreMounts,
 	rewriteProse,
+	repointQuoted,
 	rekey,
 	refuseIgnored,
+	refuseStrangers,
 	withoutMounted
 });

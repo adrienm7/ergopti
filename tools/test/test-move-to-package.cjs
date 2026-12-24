@@ -27,12 +27,15 @@ const { readMove } = require('../maintainer/move-to-package.cjs');
 const {
 	assignFiles,
 	declareInternal,
+	editText,
 	mountsOf,
 	takenBy,
 	ignoreMounts,
 	rewriteProse,
+	repointQuoted,
 	rekey,
 	refuseIgnored,
+	refuseStrangers,
 	withoutMounted
 } = require('../lib/package-move.cjs');
 
@@ -118,6 +121,16 @@ assert.equal(
 );
 assert.throws(() => declareInternal('nothing', 'x', 'y'), /no INTERNAL_MODULES/);
 
+// A prepared replacement holds wherever its lines moved, and stops when they are gone.
+assert.equal(
+	editText('// new\nout(a); out(a);', [['out(a)', 'out(b)']], 'g'),
+	'// new\nout(b); out(b);'
+);
+assert.throws(
+	() => editText('out(b);', [['out(a)', 'out(b)']], 'g'),
+	/g: « out\(a\) » is not there/
+);
+
 // The French page prepared before its package takes the prints of the README.
 const english = readmeParts('# p\n\nWhat it is.\n\n## Purpose\n\nWhy.\n', 'README.md');
 const page =
@@ -127,6 +140,15 @@ assert.ok(
 	pairReadme(english, stamped, 'p').every((p) => p.translated.print === printOf(p.english))
 );
 assert.throws(() => stampReadme(english, page.replace(/<!-- .* -->/, ''), 'p'), /1 prints/);
+
+// A mount copies its whole source folder: nothing else may land there.
+const LONE = [
+	{ from: 'app/x', to: 'code' },
+	{ from: 'app/y/b.lua', to: 'code/b.lua' }
+];
+const landed = assignFiles(LONE, 'pkg/f', ['app/x/a.lua', 'app/y/b.lua']);
+assert.throws(() => refuseStrangers(LONE, 'pkg/f', landed), /app\/y\/b.lua would also be served/);
+refuseStrangers(SPLIT, 'pkg/f', files);
 
 const IGNORE =
 	'# Package mounts: copies\n# of a package.\n**/_shared/a/\n# Owned elsewhere.\nb.md\n';
@@ -150,6 +172,11 @@ for (const kept of [
 	assert.equal(prose(kept), kept, 'only whole moved paths are rewritten');
 
 const moved = new Map(files.map(({ from, to }) => [from, to]));
+assert.equal(
+	repointQuoted('["app/win/f/engine/x.ahk", "app/win/f/engine/x.ahk2"]', moved),
+	'["pkg/f/code/windows/engine/x.ahk", "app/win/f/engine/x.ahk2"]'
+);
+assert.equal(prose('`src/\\win/f/engine/x.ahk`'), '`src/\\win/f/engine/x.ahk`');
 const baseline = { note: 'n', files: { 'app/_shared/f/data/b.ahk': { slash: 2 }, 'app/z': 1 } };
 assert.deepEqual(rekey(baseline, moved), {
 	note: 'n',
