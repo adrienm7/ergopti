@@ -39,7 +39,9 @@ function sorting() {
 		['kla.custom', 'acb', 'descending'],
 		['kla.custom', 'bca', 'ascending'],
 		['carpalx.custom', 'bca', 'ascending'],
-		['kla.custom', 'acb', 'descending']
+		['kla.custom', 'acb', 'descending'],
+		// The same analyser's other fingering is another column.
+		['kla.official', 'bca', 'descending']
 	]) {
 		const button = view.sortButton(key);
 		button.focus();
@@ -152,14 +154,19 @@ function summaries() {
 		layout('d', [20, 99], 6),
 		layout('e', [90, 0], 1)
 	]);
-	assert.deepEqual(view.tab.summary(), {
+	const expected = {
 		count: 2,
 		firsts: [
 			{ name: 'Name e', value: 2 },
 			{ name: 'Name b', value: 1 },
 			{ name: 'Name c', value: 1 }
 		]
-	});
+	};
+	assert.deepEqual(view.tab.summary(), expected);
+	// Sorting the table leaves the ranking's order to the ties.
+	view.sortButton('kla.official').click();
+	assert.deepEqual(view.names(), ['Name c', 'Name e', 'Name d', 'Name b']);
+	assert.deepEqual(view.tab.summary(), expected);
 }
 
 run('analysers ranking', [sorting, rankView, rankShades, summaries]);
