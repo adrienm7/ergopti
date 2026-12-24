@@ -3571,7 +3571,9 @@ var KEYVIZ = (function(exports) {
 	* 3. What a key does while held is a filled band at its bottom, so the short and
 	*    the long press read apart without colour. The short one keeps one line.
 	* 4. A key less than a unit high shows its sign alone, or one line of words.
-	* 5. renderSvg takes this drawing as an option (actionLegend), so a page whose
+	* 5. Widths are estimated from the kind of each letter, or measured by the page in
+	*    the font it draws with (ems): some system fonts are a fifth wider.
+	* 6. renderSvg takes this drawing as an option (actionLegend), so a page whose
 	*    keys run no action does not load it (drawing.js).
 	* ==============================================================================
 	*/
@@ -3605,7 +3607,7 @@ var KEYVIZ = (function(exports) {
 		bandInset: .05,
 		bandRadius: .06,
 		cornerRoom: .2,
-		padding: .05
+		padding: .07
 	});
 	const IDEOGRAPH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u;
 	const WORD_WIDTHS = Object.freeze([
@@ -3636,7 +3638,7 @@ var KEYVIZ = (function(exports) {
 	}
 	const n$1 = (value) => Number(value.toFixed(3));
 	/** Whether a text, without its break points, fits a width in ems. */
-	const fits = (text, room) => wordEms(wholeWords(text)) <= room;
+	const fits = (text, room, ems) => ems(wholeWords(text)) <= room;
 	/** The places a word may break: at a hyphen, seen or soft, and between ideographs, which take no hyphen. */
 	function breaks(word) {
 		const chars = Array.from(word);
@@ -3649,30 +3651,30 @@ var KEYVIZ = (function(exports) {
 		});
 	}
 	/** The longest start of a word that fits, with its hyphen, and what follows; null when none does. */
-	function breakWord(word, room) {
-		return breaks(word).reverse().find(([start]) => wordEms(start) <= room) || null;
+	function breakWord(word, room, ems) {
+		return breaks(word).reverse().find(([start]) => ems(start) <= room) || null;
 	}
 	/**
 	* The words on lines of a width, in ems.
 	* @returns {string[]|null} The lines, null when a part that cannot break is too wide.
 	*/
-	function wrap(words, room) {
+	function wrap(words, room, ems) {
 		const lines = [];
 		let line = "";
 		const queue = words.split(/\s+/).filter(Boolean);
 		while (queue.length) {
 			const word = queue.shift();
 			const joined = line ? `${line} ${word}` : word;
-			if (fits(joined, room)) {
+			if (fits(joined, room, ems)) {
 				line = joined;
 				continue;
 			}
-			if (line && fits(word, room)) {
+			if (line && fits(word, room, ems)) {
 				lines.push(line);
 				line = word;
 				continue;
 			}
-			const broken = breakWord(joined, room);
+			const broken = breakWord(joined, room, ems);
 			if (broken) {
 				lines.push(broken[0]);
 				line = "";
@@ -3687,9 +3689,9 @@ var KEYVIZ = (function(exports) {
 		return lines.map(wholeWords);
 	}
 	/** A line cut with an ellipsis, so that it fits a width in ems. */
-	function cut(text, room) {
+	function cut(text, room, ems) {
 		const chars = Array.from(text);
-		while (chars.length > 1 && wordEms(chars.join("").trimEnd() + ELLIPSIS) > room) chars.pop();
+		while (chars.length > 1 && ems(chars.join("").trimEnd() + ELLIPSIS) > room) chars.pop();
 		return chars.join("").trimEnd() + ELLIPSIS;
 	}
 	/**
@@ -3698,30 +3700,31 @@ var KEYVIZ = (function(exports) {
 	* @param {string} words - May hold soft hyphens.
 	* @param {number} room - The width, in key units.
 	* @param {number} most - How many lines fit.
+	* @param {function(string): number} [ems] - A text's width in ems.
 	* @returns {{size: number, lines: string[]}}
 	*/
-	function fitWords(words, room, most) {
+	function fitWords(words, room, most, ems = wordEms) {
 		const steps = Math.round((ACTION.word - ACTION.wordMinimum) / ACTION.wordShrink);
 		for (let step = 0; step <= steps; step++) {
 			const size = ACTION.word - step * ACTION.wordShrink;
-			const lines = wrap(words, room / size);
+			const lines = wrap(words, room / size, ems);
 			if (lines && lines.length <= most) return {
 				size,
 				lines
 			};
 		}
 		const size = ACTION.wordMinimum;
-		const ems = room / size;
+		const width = room / size;
 		const lines = [];
 		let rest = wholeWords(words).split(/\s+/).filter(Boolean);
 		while (rest.length && lines.length < most) {
 			const last = lines.length === most - 1;
 			let count = rest.length;
-			while (count > 1 && wordEms(rest.slice(0, count).join(" ")) > ems) count--;
+			while (count > 1 && ems(rest.slice(0, count).join(" ")) > width) count--;
 			const text = rest.slice(0, count).join(" ");
-			const whole = wordEms(text) <= ems;
-			if (last && (count < rest.length || !whole)) lines.push(cut(rest.join(" "), ems));
-			else lines.push(whole ? text : cut(text, ems));
+			const whole = ems(text) <= width;
+			if (last && (count < rest.length || !whole)) lines.push(cut(rest.join(" "), width, ems));
+			else lines.push(whole ? text : cut(text, width, ems));
 			rest = rest.slice(count);
 		}
 		return {
@@ -3730,10 +3733,10 @@ var KEYVIZ = (function(exports) {
 		};
 	}
 	/** The sign, centred between the corner and its mirror. */
-	function signText({ sign, corner, held }, { box, short, room, words }, measure) {
+	function signText({ sign, corner, held }, { box, short, room, words, ems }, measure) {
 		if (!sign) return [];
 		const signRoom = corner && !short ? room - 2 * ACTION.cornerRoom : room;
-		const size = Math.min(ACTION.sign, Math.max(signRoom, 0) / Math.max(measure(sign), wordEms(sign)));
+		const size = Math.min(ACTION.sign, Math.max(signRoom, 0) / Math.max(measure(sign), ems(sign)));
 		const alone = short ? box.h / 2 : ACTION.signAloneY;
 		return [{
 			part: "sign",
@@ -3744,8 +3747,8 @@ var KEYVIZ = (function(exports) {
 		}];
 	}
 	/** One line of words at a height. */
-	function oneLine(part, words, box, room, y) {
-		const { size, lines } = fitWords(words, room, 1);
+	function oneLine(part, words, box, room, y, ems) {
+		const { size, lines } = fitWords(words, room, 1, ems);
 		return [{
 			part,
 			text: lines[0],
@@ -3755,11 +3758,11 @@ var KEYVIZ = (function(exports) {
 		}];
 	}
 	/** The words' lines, centred in the space the sign leaves. */
-	function wordTexts({ sign, held }, { box, short, room, words }) {
+	function wordTexts({ sign, held }, { box, short, room, words, ems }) {
 		if (!words) return [];
-		if (held && !short) return oneLine("words", words, box, room, sign ? ACTION.wordsBandY : ACTION.wordsBandAloneY);
+		if (held && !short) return oneLine("words", words, box, room, sign ? ACTION.wordsBandY : ACTION.wordsBandAloneY, ems);
 		const [most, centre] = sign ? [ACTION.lines, ACTION.wordsY] : [ACTION.linesAlone, ACTION.wordsAloneY];
-		const { size, lines } = fitWords(words, room, short ? 1 : most);
+		const { size, lines } = fitWords(words, room, short ? 1 : most, ems);
 		const middle = short ? box.h / 2 : centre;
 		return lines.map((text, index) => ({
 			part: "words",
@@ -3770,7 +3773,7 @@ var KEYVIZ = (function(exports) {
 		}));
 	}
 	/** The band that says what the key does while held, and its words. */
-	function bandOf(held, box, unit, lower) {
+	function bandOf(held, box, unit, lower, ems) {
 		const y = ACTION.bandY + lower;
 		const width = box.w - 2 * ACTION.bandInset;
 		const at = {
@@ -3782,7 +3785,7 @@ var KEYVIZ = (function(exports) {
 		};
 		return {
 			rect: `<rect class="keyviz-action-band" ${Object.entries(at).map(([name, value]) => `${name}="${n$1(value * unit)}"`).join(" ")}/>`,
-			texts: oneLine("held", held, box, width - ACTION.bandInset, y + ACTION.bandHeight / 2)
+			texts: oneLine("held", held, box, width - ACTION.bandInset, y + ACTION.bandHeight / 2, ems)
 		};
 	}
 	/**
@@ -3792,15 +3795,17 @@ var KEYVIZ = (function(exports) {
 	*   key units (its first row, for an ISO Enter), and its rotation.
 	* @param {number} unit - Pixels per key unit.
 	* @param {function(string): number} measure - A sign's width in ems.
+	* @param {function(string): number} [ems] - The words' width in ems.
 	* @returns {string} The markup.
 	*/
-	function renderActionLegend(action, box, unit, measure) {
+	function renderActionLegend(action, box, unit, measure, ems = wordEms) {
 		const short = box.h < SHORT_KEY;
 		const place = {
 			box,
 			short,
 			room: box.w - 2 * ACTION.padding,
-			words: short && action.sign ? "" : action.words
+			words: short && action.sign ? "" : action.words,
+			ems
 		};
 		const lower = Math.max(box.h - 1, 0) / 2;
 		const texts = [...signText(action, place, measure), ...wordTexts(action, place)].map((text) => ({
@@ -3814,7 +3819,7 @@ var KEYVIZ = (function(exports) {
 			y: ACTION.cornerY,
 			size: ACTION.corner
 		});
-		const band = action.held && !short ? bandOf(action.held, box, unit, lower) : null;
+		const band = action.held && !short ? bandOf(action.held, box, unit, lower, ems) : null;
 		if (band) texts.push(...band.texts);
 		const markup = texts.map(({ part, text, x, y, size }) => `<text class="keyviz-legend keyviz-kind-action keyviz-action-${part}" x="${n$1(x * unit)}" y="${n$1(y * unit)}" font-size="${n$1(size * unit)}" text-anchor="middle" dominant-baseline="central">${escapeXml(text)}</text>`);
 		return `<g class="keyviz-action"${box.r ? ` transform="rotate(${n$1(-box.r)} ${n$1(box.w / 2 * unit)} ${n$1(box.h / 2 * unit)})"` : ""}>${band ? band.rect : ""}${markup.join("")}</g>`;
@@ -4753,14 +4758,14 @@ var KEYVIZ = (function(exports) {
 	/**
 	* The font size of a legend, shrunk until it fits the room it has, and the
 	* forced length when even the smallest size would overflow. The scale is
-	* TYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look.
+	* TYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look; `width` measures it.
 	* @returns {{size: number, length: number|null, step: string}} Sizes in pixels.
 	*/
-	function fitLegend(entry, room, unit, scale = TYPE_SCALE) {
+	function fitLegend(entry, room, unit, scale = TYPE_SCALE, width) {
 		const step = scaleStep(entry, scale);
 		const wanted = (scale.legends?.[entry.legend] ?? scale[step]) * unit;
 		const minimum = scale.minimum * unit;
-		const ems = textEms(entry.text);
+		const ems = width?.(entry) ?? textEms(entry.text);
 		const size = Math.max(minimum, Math.min(wanted, room / ems));
 		return {
 			size,
@@ -5032,7 +5037,7 @@ var KEYVIZ = (function(exports) {
 			const tx = boxX + position.x * boxW;
 			let ty = boxY + position.y * boxH;
 			const half = entry.slot === "single" || entry.slot === "tap" || entry.slot === "hold";
-			const fit = fitLegend(entry, entry.corner ? boxW * .4 - pad / 2 : half ? boxW - 2 * pad : boxW / 2 - pad, unit, scale);
+			const fit = fitLegend(entry, entry.corner ? boxW * .4 - pad / 2 : half ? boxW - 2 * pad : boxW / 2 - pad, unit, scale, drawing.width);
 			if (whole && key.h < 1) fit.size = Math.min(fit.size, boxH * SHORT_KEY_LEGEND);
 			const place = entry.stack ? stackPlaces?.get(entry.stack) : void 0;
 			if (place) {
@@ -5104,12 +5109,13 @@ var KEYVIZ = (function(exports) {
 	/**
 	* The keyboard as one SVG element.
 	* @param {object} view - From buildViewModel.
-	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, actionLegend?: Function}} [options] -
+	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, width?: Function, actionLegend?: Function}} [options] -
 	*   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
 	*   the role of the keys (`button` by default, `img` for a board that only shows),
 	*   and, in a browser, `ink(text,
 	*   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
-	*   em box's middle, which places the classic look's stacked marks on their ink; and
+	*   em box's middle, which places the classic look's stacked marks on their ink;
+	*   `width(legend)`, a legend's width in em, null to estimate it; and
 	*   `actionLegend`, renderActionLegend, for a view whose keys run actions.
 	* @returns {string} The SVG markup.
 	*/
@@ -5577,12 +5583,13 @@ var KEYVIZ = (function(exports) {
 		}));
 		select.value = value;
 	}
+	const WORDS_WEIGHT = 600;
 	/**
-	* Measures a glyph's ink in the legends' font, for the renderer's stacked
-	* marks: in em, its centre above the em box's middle and its height. The
+	* Measures a text in the legends' font: in em, its ink's centre above the em
+	* box's middle and its height, for the renderer's stacked marks, and its width. The
 	* legends' font is the root's --keyviz-font, read at each measure.
 	* @param {Element} root - The keyviz root.
-	* @returns {(text: string, weight: number) => {centre: number, height: number}}
+	* @returns {(text: string, weight: number) => {centre: number, height: number, width: number}}
 	*/
 	function inkMeter(root) {
 		const context = document.createElement("canvas").getContext("2d");
@@ -5598,7 +5605,8 @@ var KEYVIZ = (function(exports) {
 				const descent = metrics.actualBoundingBoxDescent;
 				cache.set(key, {
 					centre: (ascent - descent) / 200,
-					height: (ascent + descent) / 100
+					height: (ascent + descent) / 100,
+					width: metrics.width / 100
 				});
 			}
 			return cache.get(key);
@@ -5712,6 +5720,11 @@ var KEYVIZ = (function(exports) {
 		const keyElement = (keyId) => board.querySelector(`[data-key-id="${CSS.escape(keyId)}"] > .keyviz-button`);
 		const controlled = () => typeof state.onLayerState === "function";
 		const ink = inkMeter(root);
+		const measured = (estimate) => (text) => Math.max(estimate(text), ink(text, WORDS_WEIGHT).width);
+		const wordsWidth = measured(wordEms);
+		const captionWidth = measured(textEms);
+		const actionLegend = (action, box, unit, signWidth) => renderActionLegend(action, box, unit, signWidth, wordsWidth);
+		const width = ({ kind, text }) => kind === "caption" ? captionWidth(text) : null;
 		const currentLook = () => checkLook(state.look ?? LOOKS[0]);
 		const overlays = () => state.overlays ?? {};
 		/** The options the board is drawn with. */
@@ -5775,7 +5788,8 @@ var KEYVIZ = (function(exports) {
 				id,
 				look,
 				ink,
-				actionLegend: renderActionLegend
+				width,
+				actionLegend
 			}));
 			renderToolbar();
 			deadText.textContent = deadPanelText(view);

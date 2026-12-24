@@ -32,8 +32,8 @@
  */
 
 import { buildViewModel, format } from '../common/view_model.js';
-import { renderSvgParts, renderTable } from '../common/render.js';
-import { renderActionLegend } from '../common/action_legend.js';
+import { renderSvgParts, renderTable, textEms } from '../common/render.js';
+import { renderActionLegend, wordEms } from '../common/action_legend.js';
 import { deadKeyText } from '../common/text.js';
 import { LOOKS, checkLook } from '../common/legends.js';
 import { getGeometry } from '../common/geometries/index.js';
@@ -106,12 +106,15 @@ function fillSelect(select, choices, value) {
 	select.value = value;
 }
 
+// The weight keyviz.css draws a key's words with.
+const WORDS_WEIGHT = 600;
+
 /**
- * Measures a glyph's ink in the legends' font, for the renderer's stacked
- * marks: in em, its centre above the em box's middle and its height. The
+ * Measures a text in the legends' font: in em, its ink's centre above the em
+ * box's middle and its height, for the renderer's stacked marks, and its width. The
  * legends' font is the root's --keyviz-font, read at each measure.
  * @param {Element} root - The keyviz root.
- * @returns {(text: string, weight: number) => {centre: number, height: number}}
+ * @returns {(text: string, weight: number) => {centre: number, height: number, width: number}}
  */
 function inkMeter(root) {
 	const context = document.createElement('canvas').getContext('2d');
@@ -126,7 +129,11 @@ function inkMeter(root) {
 			const metrics = context.measureText(text);
 			const ascent = metrics.actualBoundingBoxAscent;
 			const descent = metrics.actualBoundingBoxDescent;
-			cache.set(key, { centre: (ascent - descent) / 200, height: (ascent + descent) / 100 });
+			cache.set(key, {
+				centre: (ascent - descent) / 200,
+				height: (ascent + descent) / 100,
+				width: metrics.width / 100
+			});
 		}
 		return cache.get(key);
 	};
@@ -248,6 +255,15 @@ export function mountKeyviz(container, config) {
 		board.querySelector(`[data-key-id="${CSS.escape(keyId)}"] > .keyviz-button`);
 	const controlled = () => typeof state.onLayerState === 'function';
 	const ink = inkMeter(root);
+	// The words of the keys fit in the reader's own font: DejaVu Sans, which many
+	// Linux desktops show, is a fifth wider than the estimate, and ran over the
+	// key's edge. The estimate stays the least, so a narrow font changes nothing.
+	const measured = (estimate) => (text) => Math.max(estimate(text), ink(text, WORDS_WEIGHT).width);
+	const wordsWidth = measured(wordEms);
+	const captionWidth = measured(textEms);
+	const actionLegend = (action, box, unit, signWidth) =>
+		renderActionLegend(action, box, unit, signWidth, wordsWidth);
+	const width = ({ kind, text }) => (kind === 'caption' ? captionWidth(text) : null);
 	const currentLook = () => checkLook(state.look ?? LOOKS[0]);
 	const overlays = () => state.overlays ?? {};
 
@@ -314,7 +330,7 @@ export function mountKeyviz(container, config) {
 		// A page may let the reader move keys only while it edits (update({onMove})).
 		if (typeof state.onMove === 'function') root.dataset.movable = 'true';
 		else delete root.dataset.movable;
-		drawKeys(renderSvgParts(view, { focusId, id, look, ink, actionLegend: renderActionLegend }));
+		drawKeys(renderSvgParts(view, { focusId, id, look, ink, width, actionLegend }));
 		renderToolbar();
 		deadText.textContent = deadPanelText(view);
 		deadClose.textContent = view.labels.deadPanelClose;

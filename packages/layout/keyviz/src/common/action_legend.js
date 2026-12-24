@@ -16,7 +16,9 @@
  * 3. What a key does while held is a filled band at its bottom, so the short and
  *    the long press read apart without colour. The short one keeps one line.
  * 4. A key less than a unit high shows its sign alone, or one line of words.
- * 5. renderSvg takes this drawing as an option (actionLegend), so a page whose
+ * 5. Widths are estimated from the kind of each letter, or measured by the page in
+ *    the font it draws with (ems): some system fonts are a fifth wider.
+ * 6. renderSvg takes this drawing as an option (actionLegend), so a page whose
  *    keys run no action does not load it (drawing.js).
  * ==============================================================================
  */
@@ -58,7 +60,8 @@ const ACTION = Object.freeze({
 	bandRadius: 0.06,
 	// The room the corner takes on each side of a centred sign.
 	cornerRoom: 0.2,
-	padding: 0.05
+	// Past the rim round the key's top (render.js, TOP_INSET), whose hue may be any.
+	padding: 0.07
 });
 
 // Scripts written without spaces, whose words break between any two characters.
@@ -99,7 +102,7 @@ export function wordEms(text) {
 const n = (value) => Number(value.toFixed(3));
 
 /** Whether a text, without its break points, fits a width in ems. */
-const fits = (text, room) => wordEms(wholeWords(text)) <= room;
+const fits = (text, room, ems) => ems(wholeWords(text)) <= room;
 
 /** The places a word may break: at a hyphen, seen or soft, and between ideographs, which take no hyphen. */
 function breaks(word) {
@@ -114,11 +117,11 @@ function breaks(word) {
 }
 
 /** The longest start of a word that fits, with its hyphen, and what follows; null when none does. */
-function breakWord(word, room) {
+function breakWord(word, room, ems) {
 	return (
 		breaks(word)
 			.reverse()
-			.find(([start]) => wordEms(start) <= room) || null
+			.find(([start]) => ems(start) <= room) || null
 	);
 }
 
@@ -126,24 +129,24 @@ function breakWord(word, room) {
  * The words on lines of a width, in ems.
  * @returns {string[]|null} The lines, null when a part that cannot break is too wide.
  */
-function wrap(words, room) {
+function wrap(words, room, ems) {
 	const lines = [];
 	let line = '';
 	const queue = words.split(/\s+/).filter(Boolean);
 	while (queue.length) {
 		const word = queue.shift();
 		const joined = line ? `${line} ${word}` : word;
-		if (fits(joined, room)) {
+		if (fits(joined, room, ems)) {
 			line = joined;
 			continue;
 		}
 		// A word that fits whole on the next line is not broken.
-		if (line && fits(word, room)) {
+		if (line && fits(word, room, ems)) {
 			lines.push(line);
 			line = word;
 			continue;
 		}
-		const broken = breakWord(joined, room);
+		const broken = breakWord(joined, room, ems);
 		if (broken) {
 			lines.push(broken[0]);
 			line = '';
@@ -159,9 +162,9 @@ function wrap(words, room) {
 }
 
 /** A line cut with an ellipsis, so that it fits a width in ems. */
-function cut(text, room) {
+function cut(text, room, ems) {
 	const chars = Array.from(text);
-	while (chars.length > 1 && wordEms(chars.join('').trimEnd() + ELLIPSIS) > room) chars.pop();
+	while (chars.length > 1 && ems(chars.join('').trimEnd() + ELLIPSIS) > room) chars.pop();
 	return chars.join('').trimEnd() + ELLIPSIS;
 }
 
@@ -171,41 +174,39 @@ function cut(text, room) {
  * @param {string} words - May hold soft hyphens.
  * @param {number} room - The width, in key units.
  * @param {number} most - How many lines fit.
+ * @param {function(string): number} [ems] - A text's width in ems.
  * @returns {{size: number, lines: string[]}}
  */
-export function fitWords(words, room, most) {
+export function fitWords(words, room, most, ems = wordEms) {
 	const steps = Math.round((ACTION.word - ACTION.wordMinimum) / ACTION.wordShrink);
 	for (let step = 0; step <= steps; step++) {
 		const size = ACTION.word - step * ACTION.wordShrink;
-		const lines = wrap(words, room / size);
+		const lines = wrap(words, room / size, ems);
 		if (lines && lines.length <= most) return { size, lines };
 	}
 	const size = ACTION.wordMinimum;
-	const ems = room / size;
+	const width = room / size;
 	// Line by line: what does not fit on the last one ends with an ellipsis.
 	const lines = [];
 	let rest = wholeWords(words).split(/\s+/).filter(Boolean);
 	while (rest.length && lines.length < most) {
 		const last = lines.length === most - 1;
 		let count = rest.length;
-		while (count > 1 && wordEms(rest.slice(0, count).join(' ')) > ems) count--;
+		while (count > 1 && ems(rest.slice(0, count).join(' ')) > width) count--;
 		const text = rest.slice(0, count).join(' ');
-		const whole = wordEms(text) <= ems;
-		if (last && (count < rest.length || !whole)) lines.push(cut(rest.join(' '), ems));
-		else lines.push(whole ? text : cut(text, ems));
+		const whole = ems(text) <= width;
+		if (last && (count < rest.length || !whole)) lines.push(cut(rest.join(' '), width, ems));
+		else lines.push(whole ? text : cut(text, width, ems));
 		rest = rest.slice(count);
 	}
 	return { size, lines };
 }
 
 /** The sign, centred between the corner and its mirror. */
-function signText({ sign, corner, held }, { box, short, room, words }, measure) {
+function signText({ sign, corner, held }, { box, short, room, words, ems }, measure) {
 	if (!sign) return [];
 	const signRoom = corner && !short ? room - 2 * ACTION.cornerRoom : room;
-	const size = Math.min(
-		ACTION.sign,
-		Math.max(signRoom, 0) / Math.max(measure(sign), wordEms(sign))
-	);
+	const size = Math.min(ACTION.sign, Math.max(signRoom, 0) / Math.max(measure(sign), ems(sign)));
 	const alone = short ? box.h / 2 : ACTION.signAloneY;
 	return [
 		{
@@ -219,20 +220,27 @@ function signText({ sign, corner, held }, { box, short, room, words }, measure) 
 }
 
 /** One line of words at a height. */
-function oneLine(part, words, box, room, y) {
-	const { size, lines } = fitWords(words, room, 1);
+function oneLine(part, words, box, room, y, ems) {
+	const { size, lines } = fitWords(words, room, 1, ems);
 	return [{ part, text: lines[0], x: box.w / 2, y, size }];
 }
 
 /** The words' lines, centred in the space the sign leaves. */
-function wordTexts({ sign, held }, { box, short, room, words }) {
+function wordTexts({ sign, held }, { box, short, room, words, ems }) {
 	if (!words) return [];
 	if (held && !short)
-		return oneLine('words', words, box, room, sign ? ACTION.wordsBandY : ACTION.wordsBandAloneY);
+		return oneLine(
+			'words',
+			words,
+			box,
+			room,
+			sign ? ACTION.wordsBandY : ACTION.wordsBandAloneY,
+			ems
+		);
 	const [most, centre] = sign
 		? [ACTION.lines, ACTION.wordsY]
 		: [ACTION.linesAlone, ACTION.wordsAloneY];
-	const { size, lines } = fitWords(words, room, short ? 1 : most);
+	const { size, lines } = fitWords(words, room, short ? 1 : most, ems);
 	const middle = short ? box.h / 2 : centre;
 	return lines.map((text, index) => ({
 		part: 'words',
@@ -244,14 +252,14 @@ function wordTexts({ sign, held }, { box, short, room, words }) {
 }
 
 /** The band that says what the key does while held, and its words. */
-function bandOf(held, box, unit, lower) {
+function bandOf(held, box, unit, lower, ems) {
 	const y = ACTION.bandY + lower;
 	const width = box.w - 2 * ACTION.bandInset;
 	const at = { x: ACTION.bandInset, y, width, height: ACTION.bandHeight, rx: ACTION.bandRadius };
 	const attributes = Object.entries(at).map(([name, value]) => `${name}="${n(value * unit)}"`);
 	return {
 		rect: `<rect class="keyviz-action-band" ${attributes.join(' ')}/>`,
-		texts: oneLine('held', held, box, width - ACTION.bandInset, y + ACTION.bandHeight / 2)
+		texts: oneLine('held', held, box, width - ACTION.bandInset, y + ACTION.bandHeight / 2, ems)
 	};
 }
 
@@ -262,15 +270,17 @@ function bandOf(held, box, unit, lower) {
  *   key units (its first row, for an ISO Enter), and its rotation.
  * @param {number} unit - Pixels per key unit.
  * @param {function(string): number} measure - A sign's width in ems.
+ * @param {function(string): number} [ems] - The words' width in ems.
  * @returns {string} The markup.
  */
-export function renderActionLegend(action, box, unit, measure) {
+export function renderActionLegend(action, box, unit, measure, ems = wordEms) {
 	const short = box.h < SHORT_KEY;
 	const place = {
 		box,
 		short,
 		room: box.w - 2 * ACTION.padding,
-		words: short && action.sign ? '' : action.words
+		words: short && action.sign ? '' : action.words,
+		ems
 	};
 	// On a key more than a unit high (a thumb key) the legend stays in the middle.
 	const lower = Math.max(box.h - 1, 0) / 2;
@@ -286,7 +296,7 @@ export function renderActionLegend(action, box, unit, measure) {
 			y: ACTION.cornerY,
 			size: ACTION.corner
 		});
-	const band = action.held && !short ? bandOf(action.held, box, unit, lower) : null;
+	const band = action.held && !short ? bandOf(action.held, box, unit, lower, ems) : null;
 	if (band) texts.push(...band.texts);
 	const markup = texts.map(
 		({ part, text, x, y, size }) =>

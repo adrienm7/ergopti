@@ -16,6 +16,7 @@ import {
 	parseKeylayout,
 	renderMagnifier,
 	renderSvg as drawSvg,
+	fitLegend,
 	textEms
 } from '../../../src/common/index.js';
 import { fitWords, renderActionLegend, wordEms } from '../../../src/common/action_legend.js';
@@ -145,4 +146,28 @@ test('a short key keeps its sign, or one line of words', () => {
 test('an action with nothing to draw or say is refused', () => {
 	for (const action of [null, {}, { sign: '↑' }, { name: 'Up' }, { words: '' }, { word: 'Up' }])
 		assert.throws(() => viewWith(action), /keys\.KeyQ\.action/, JSON.stringify(action));
+});
+
+test('words measured in a wider font keep inside the key', () => {
+	// DejaVu Sans, a Linux desktop's own font, is a fifth wider than the estimate.
+	const wide = (text) => wordEms(text) * 1.2;
+	const action = { words: 'Navigation', held: 'Navigation' };
+	const markup = renderActionLegend(action, { w: 0.92, h: 0.92 }, 100, textEms, wide);
+	const texts = [...markup.matchAll(/font-size="([\d.]+)"[^>]*>([^<]+)</g)];
+	assert.equal(texts.length, 2);
+	for (const [, size, text] of texts) assert.ok((wide(text) * size) / 100 <= 0.78, text);
+	assert.equal(fitWords('Navigation', 0.82, 1).lines[0], 'Navigation');
+	assert.ok(wide('Navigation') * 0.15 > 0.82, 'too wide whole, the word is cut');
+});
+
+test('a caption measured by the page shrinks until it fits', () => {
+	const caption = { slot: 'single', kind: 'caption', text: 'Verr. Maj' };
+	const fit = (width) => fitLegend(caption, 108, 100, undefined, width);
+	assert.ok(fit(undefined).size > 18);
+	assert.equal(fit(() => 6).size, 18);
+	assert.deepEqual(
+		fit(() => null),
+		fit(undefined),
+		'no measure keeps the estimate'
+	);
 });

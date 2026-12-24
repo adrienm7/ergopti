@@ -8340,7 +8340,7 @@
 					{
 						"name": "renderActionLegend",
 						"kind": "function",
-						"signature": "renderActionLegend(action, box, unit, measure)",
+						"signature": "renderActionLegend(action, box, unit, measure, ems = wordEms)",
 						"description": "The SVG texts of an action legend.",
 						"params": [
 							{
@@ -8366,6 +8366,12 @@
 								"type": "function(string): number",
 								"optional": false,
 								"description": "A sign's width in ems."
+							},
+							{
+								"name": "ems",
+								"type": "function(string): number",
+								"optional": true,
+								"description": "The words' width in ems."
 							}
 						],
 						"returns": {
@@ -8702,8 +8708,8 @@
 					{
 						"name": "fitLegend",
 						"kind": "function",
-						"signature": "fitLegend(entry, room, unit, scale = TYPE_SCALE)",
-						"description": "The font size of a legend, shrunk until it fits the room it has, and the\nforced length when even the smallest size would overflow. The scale is\nTYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look.",
+						"signature": "fitLegend(entry, room, unit, scale = TYPE_SCALE, width)",
+						"description": "The font size of a legend, shrunk until it fits the room it has, and the\nforced length when even the smallest size would overflow. The scale is\nTYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look; `width` measures it.",
 						"params": [],
 						"returns": {
 							"type": "{size: number, length: number|null, step: string}",
@@ -8727,9 +8733,9 @@
 							},
 							{
 								"name": "options",
-								"type": "{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, actionLegend?: Function}",
+								"type": "{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, width?: Function, actionLegend?: Function}",
 								"optional": true,
-								"description": "Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default), the role of the keys (`button` by default, `img` for a board that only shows), and, in a browser, `ink(text, weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the em box's middle, which places the classic look's stacked marks on their ink; and `actionLegend`, renderActionLegend, for a view whose keys run actions."
+								"description": "Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default), the role of the keys (`button` by default, `img` for a board that only shows), and, in a browser, `ink(text, weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the em box's middle, which places the classic look's stacked marks on their ink; `width(legend)`, a legend's width in em, null to estimate it; and `actionLegend`, renderActionLegend, for a view whose keys run actions."
 							}
 						],
 						"returns": {
