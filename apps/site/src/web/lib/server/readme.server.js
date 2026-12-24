@@ -20,6 +20,12 @@ const escape = (text) => text.replace(/[&<>"]/g, (char) => ESCAPES[char]);
 /** The page heads each README section with an h2, so what is inside starts at level three. */
 const FIRST_LEVEL = 3;
 
+/** A link that is a whole list item is a target of its own, not a link in a sentence. */
+function markLoneLink({ tokens: [text] }) {
+	const [first, ...others] = text?.tokens ?? [];
+	if (first?.type === 'link' && !others.length) first.alone = true;
+}
+
 /**
  * Render a Markdown passage.
  * @param {string} markdown The passage.
@@ -32,6 +38,7 @@ const FIRST_LEVEL = 3;
 export function renderReadme(markdown, link, language, table) {
 	const marked = new Marked({
 		walkTokens(token) {
+			if (token.type === 'list_item') markLoneLink(token);
 			if (language === 'fr' && token.type === 'text' && !token.tokens)
 				token.text = withFrenchSpaces(token.text);
 		},
@@ -42,8 +49,9 @@ export function renderReadme(markdown, link, language, table) {
 				const level = Math.max(FIRST_LEVEL, depth);
 				return `<h${level}>${this.parser.parseInline(tokens)}</h${level}>\n`;
 			},
-			link({ href, tokens }) {
-				return `<a href="${escape(link(href))}">${this.parser.parseInline(tokens)}</a>`;
+			link({ href, tokens, alone }) {
+				const look = alone ? ' class="title-link"' : '';
+				return `<a${look} href="${escape(link(href))}">${this.parser.parseInline(tokens)}</a>`;
 			}
 		}
 	});
