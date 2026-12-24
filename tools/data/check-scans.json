@@ -7,6 +7,8 @@
 		"*.md",
 		"*.mjs",
 		"*.toml",
+		".changeset/*.json",
+		".changeset/*.md",
 		".claude/*.json",
 		".signpath/*.xml",
 		".vscode/*.json",
@@ -149,6 +151,53 @@
 				"{ergoptia.windows}/updater/*.ahk"
 			]
 		},
+		"ahk-reload-prepared": {
+			"source": "d126440209f0de9f",
+			"scans": [
+				"apps/*.bmp",
+				"apps/*.cs",
+				"apps/*.csv",
+				"apps/*.go",
+				"apps/*.sql",
+				"apps/*.toml",
+				"apps/*.woff2",
+				"{ergoptia.shared}/*.ahk",
+				"{ergoptia.shared}/*.lua",
+				"{ergoptia.shared}/*.md",
+				"{ergoptia.shared}/*.py",
+				"{ergoptia.shared}/*.txt",
+				"{ergoptia.windows}/*.c",
+				"{ergoptia.windows}/*.h",
+				"{ergoptia.windows}/*.md",
+				"{ergoptia.windows}/_generated/*.ahk",
+				"{ergoptia.windows}/ai/*.ahk",
+				"{ergoptia.windows}/ai/*.ps1",
+				"{ergoptia.windows}/apps/*.ahk",
+				"{ergoptia.windows}/core/*.ahk",
+				"{ergoptia.windows}/diagnostics/*.ahk",
+				"{ergoptia.windows}/gestures/*.ahk",
+				"{ergoptia.windows}/hotstrings/*.ahk",
+				"{ergoptia.windows}/keyboard/*.ahk",
+				"{ergoptia.windows}/layouts/*.ahk",
+				"{ergoptia.windows}/menu/*.ahk",
+				"{ergoptia.windows}/metrics/*.ahk",
+				"{ergoptia.windows}/onboarding/*.ahk",
+				"{ergoptia.windows}/platform/*.ahk",
+				"{ergoptia.windows}/settings/*.ahk",
+				"{ergoptia.windows}/shortcuts/*.ahk",
+				"{ergoptia.windows}/tap_hold/*.ahk",
+				"{ergoptia.windows}/tray/*.ahk",
+				"{ergoptia.windows}/updater/*.ahk",
+				"{ergoptia.windows}/vendor/*.ahk",
+				"{ergoptia.windows}/vendor/*.ps1",
+				"{ergoptia}/*.css",
+				"{ergoptia}/*.html",
+				"{ergoptia}/*.js",
+				"{ergoptia}/*.json",
+				"{ergoptia}/*.png",
+				"{layouts.registry}/ergopti/hotstrings/*.toml"
+			]
+		},
 		"ahk-tray-rows-read-as-text": {
 			"source": "8e1af1352f56c9df",
 			"scans": []
@@ -246,15 +295,14 @@
 			"scans": []
 		},
 		"check-scans": {
-			"source": "345297a4c0443e94",
+			"source": "e2d3d7c5bab331b9",
 			"scans": [
 				"{ergoptia.linux}/tests/meta/*.lua",
 				"{ergoptia.linux}/tests/unit/*.lua",
 				"{ergoptia.macos}/tests/*.lua",
 				"{ergoptia.windows}/tests/meta/*.ahk",
 				"{ergoptia.windows}/tests/unit/*.ahk",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"chord-refused-actions-single-source": {
@@ -933,11 +981,11 @@
 			"scans": []
 		},
 		"js-0007": {
-			"source": "dd5270c385d5e1ef",
+			"source": "328f22b45dafeec9",
 			"scans": []
 		},
 		"js-0008": {
-			"source": "eac9c27abd445084",
+			"source": "7ee2032d5b14ded7",
 			"scans": []
 		},
 		"js-0009": {
@@ -2019,7 +2067,7 @@
 			]
 		},
 		"js-0093": {
-			"source": "3f68e1d2743bc596",
+			"source": "4734a7c95115a1fd",
 			"scans": [
 				"{ergoptia.macos}/launcher/Tests/*.swift",
 				"{github.workflows}/*.yml",
@@ -2228,13 +2276,12 @@
 			"scans": ["{ergoptia.macos}/tests/*.lua"]
 		},
 		"js-0112": {
-			"source": "199068ece2b173ec",
+			"source": "37b8da072abfcd58",
 			"scans": [
 				"apps/*.swift",
 				"{ergoptia.macos}/tests/*.lua",
 				"{ergoptia.macos}/tests/*.py",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0113": {
@@ -2242,177 +2289,166 @@
 			"scans": ["apps/*.ahk"]
 		},
 		"js-0114": {
-			"source": "1b256e664773a5be",
+			"source": "7e57f06a3f06440e",
 			"scans": []
 		},
 		"js-0115": {
-			"source": "9a734e6a4de279f1",
+			"source": "ee157a61f265e69d",
 			"scans": [
 				"{ergoptia.linux}/tests/meta/*.lua",
 				"{ergoptia.linux}/tests/unit/*.lua",
 				"{ergoptia.macos}/tests/*.lua",
 				"{ergoptia.windows}/tests/meta/*.ahk",
 				"{ergoptia.windows}/tests/unit/*.ahk",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0116": {
-			"source": "3a27130af9cf51b5",
+			"source": "d2ee7b9ba2f8c245",
 			"scans": []
 		},
 		"js-0117": {
-			"source": "4ce424151572f901",
+			"source": "36de65da2536a65f",
 			"scans": [
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
 				"{ergoptia.macos}/tests/*.lua",
 				"{ergoptia.macos}/tests/*.py",
 				"{ergoptia.windows}/tests/*.ahk",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0118": {
-			"source": "957fcd0620ebbbfd",
+			"source": "4d0f380747ff4583",
 			"scans": [
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
 				"{ergoptia.macos}/tests/*.lua",
 				"{ergoptia.macos}/tests/*.py",
 				"{ergoptia.windows}/tests/*.ahk",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0119": {
-			"source": "4ca1fd1ea18a0e33",
+			"source": "97a4cfdb16df72bf",
 			"scans": [
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
 				"{ergoptia.macos}/tests/*.lua",
 				"{ergoptia.macos}/tests/*.py",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0120": {
-			"source": "e036b67eff376e87",
+			"source": "893eeb0adbc97c36",
 			"scans": [
 				"apps/*.ahk",
 				"apps/*.bmp",
 				"apps/*.cs",
+				"apps/*.csv",
 				"apps/*.gif",
 				"apps/*.ico",
+				"apps/*.jpg",
 				"apps/*.lua",
-				"apps/*.msg",
 				"apps/*.sql",
-				"apps/*.woff2",
-				"apps/*.yml",
+				"apps/*.svg",
+				"apps/*.zip",
+				"apps/site/*.css",
 				"apps/site/*.png",
-				"{ai.package}/src/common/engine/api/*.lua",
-				"{ai.package}/src/common/engine/request_plan/*.lua",
-				"{ai.package}/src/macos/*.lua",
-				"{ai.package}/src/windows/engine/api/*.ahk",
+				"apps/site/src/*.json",
+				"{ai.package}/catalog/*.json",
+				"{ai.package}/src/common/engine/local_servers/*.lua",
+				"{ai.package}/src/common/engine/settings/*.lua",
+				"{ai.package}/src/linux/*.lua",
+				"{ai.package}/src/macos/adapters/*.py",
+				"{ai.package}/src/macos/engine/api/*.lua",
 				"{ai.package}/src/windows/engine/ollama/*.ahk",
-				"{analyzer}/docs/layout-analysers/benchmarks/0_old/optim7_v25/*.jpg",
-				"{corpus.languages}/*.txt",
-				"{editor}/src/common/*.js",
-				"{ergopti.linux}/v2_2_1/*.XCompose",
-				"{ergopti.linux}/v2_2_1/*.xkb",
+				"{ai.package}/src/windows/engine/prediction/*.ahk",
+				"{analyzer}/*.md",
+				"{analyzer}/_generated/*.js",
+				"{analyzer}/src/common/*.js",
+				"{corpus}/*.json",
 				"{ergoptia.linux}/*.json",
-				"{ergoptia.linux}/*.py",
+				"{ergoptia.linux}/*.md",
+				"{ergoptia.macos}/*.json",
 				"{ergoptia.macos}/*.plist",
-				"{ergoptia.macos}/ai/*.sh",
-				"{ergoptia.macos}/keyboard/*.json",
-				"{ergoptia.macos}/tests/*.py",
-				"{ergoptia.shared}/*.md",
-				"{ergoptia.shared}/core/*.toml",
-				"{ergoptia.shared}/diagnostics/*.json",
-				"{ergoptia.shared}/hotstrings/*.json",
-				"{ergoptia.shared}/hotstrings/*.toml",
-				"{ergoptia.shared}/settings/*.toml",
-				"{ergoptia.shared}/shortcuts/*.json",
-				"{ergoptia.shared}/tests/corpus/config_migration_registries/*.toml",
+				"{ergoptia.macos}/hotstrings/*.md",
+				"{ergoptia.shared}/core/*.md",
+				"{ergoptia.shared}/menu/*.png",
+				"{ergoptia.shared}/settings/data/config_schema/examples/*.toml",
+				"{ergoptia.shared}/tests/*.txt",
 				"{ergoptia.shared}/tests/corpus/config_migrations/copy_preserves_occupied_namespaces/*.toml",
-				"{ergoptia.shared}/tests/corpus/config_migrations/op_import_companion/*.toml",
 				"{ergoptia.shared}/tests/corpus/config_migrations/op_set_if_absent_when/*.toml",
+				"{ergoptia.shared}/tests/corpus/diagnostics/*.json",
 				"{ergoptia.shared}/tests/corpus/hotstring_import/autokey/*.json",
-				"{ergoptia.shared}/tests/corpus/layouts/*.json",
-				"{ergoptia.shared}/tests/corpus/layouts/*.toml",
-				"{ergoptia.shared}/tests/corpus/tap_hold_migrations/*.toml",
-				"{ergoptia.shared}/tests/corpus/updater/*.json",
-				"{ergoptia.windows}/shortcuts/*.c",
-				"{ergoptia.windows}/tests/*.json",
-				"{ergoptia.windows}/tests/*.ps1",
-				"{ergoptia}/*.html",
+				"{ergoptia.shared}/tests/corpus/layout_analysis/*.json",
+				"{ergoptia.shared}/tests/corpus/metrics/*.json",
+				"{ergoptia.shared}/tests/corpus/network/*.json",
+				"{ergoptia.shared}/tests/corpus/remap_import/*.json",
+				"{ergoptia.shared}/tests/corpus/shortcuts/*.json",
+				"{ergoptia.shared}/tests/corpus/tap_hold/*.json",
+				"{ergoptia.shared}/tests/corpus/tap_hold_shared_file/*.toml",
+				"{ergoptia.windows}/tests/fixtures/metrics/*.json",
+				"{ergoptia.windows}/tests/fixtures/updater/*.ps1",
+				"{ergoptia.windows}/tests/unit/*.ps1",
+				"{ergoptia.windows}/vendor/*.ps1",
+				"{ergoptia}/src/*.py",
 				"{ergotype.engine}/*.js",
-				"{generator}/src/linux/*.py",
-				"{generator}/src/macos/keylayout_generation/tests/*.py",
-				"{hotstrings.catalog}/*.json",
-				"{hotstrings}/src/common/dynamic/*.lua",
-				"{hotstrings}/src/linux/engine/dynamic/*.lua",
-				"{hotstrings}/src/linux/engine/expander/*.lua",
+				"{generator.kbd_dll}/*.cjs",
+				"{hotstrings}/_generated/*.json",
+				"{hotstrings}/src/linux/*.lua",
 				"{hotstrings}/src/macos/engine/catalogue/*.lua",
-				"{hotstrings}/src/macos/engine/dynamic/*.lua",
-				"{hotstrings}/src/macos/engine/expander/*.lua",
-				"{hotstrings}/src/windows/engine/catalogue/*.ahk",
+				"{i18n.package}/*.lua",
 				"{i18n}/*.json",
-				"{keyviz}/*.png",
-				"{lab.ui}/*.js",
-				"{lab.ui}/*.json",
-				"{layouts.kalamine}/*.json",
-				"{layouts.kalamine}/1dk/*.toml",
-				"{layouts.kbdedit}/*.keylayout",
-				"{layouts.macos_bundles}/Ergopti_v2.2.1.bundle/*.icns",
-				"{layouts.registry}/ergopti/*.toml",
-				"{layouts}/*.js",
-				"{layouts}/catalog/*.json",
-				"{layouts}/docs/history/0_old/ergodox/*.png",
-				"{metrics}/_generated/*.lua",
+				"{lab.ui}/_generated/*.js",
+				"{lab.ui}/hotstring_palette/search/*.js",
+				"{lab.ui}/layout_analysis/*.js",
+				"{lab.ui}/layout_composer/*.js",
+				"{lab.ui}/layout_editor/*.js",
+				"{layouts.macos_archive}/*.keylayout",
+				"{layouts.macos_bundles}/Ergopti_v2.2.0.bundle/*.icns",
+				"{layouts.macos_bundles}/Ergopti_v2.2.0.bundle/*.keylayout",
+				"{layouts}/docs/history/0_old/iso/*.json",
+				"{layouts}/docs/history/0_old/iso/*.png",
 				"{metrics}/catalog/*.json",
-				"{metrics}/src/*.js",
-				"{metrics}/src/linux/engine/privacy/*.lua",
-				"{metrics}/src/macos/adapters/*.lua",
-				"{metrics}/src/macos/engine/aggregator/*.lua",
-				"{metrics}/src/windows/engine/journal/*.ahk",
+				"{metrics}/src/linux/*.lua",
+				"{metrics}/src/macos/engine/capture/*.lua",
+				"{metrics}/src/macos/engine/journal/*.lua",
+				"{metrics}/src/macos/engine/privacy/*.lua",
 				"{metrics}/src/windows/engine/privacy/*.ahk",
 				"{metrics}/src/windows/engine/reader/*.ahk",
-				"{packages}/*.cjs",
-				"{packages}/*.css",
-				"{packages}/*.exe",
-				"{packages}/*.kbe",
-				"{packages}/*.klc",
+				"{metrics}/tests/*.js",
+				"{packages}/*.XCompose",
 				"{packages}/*.plist",
-				"{packages}/*.sh",
 				"{packages}/*.sql",
 				"{packages}/*.strings",
+				"{packages}/*.svg",
+				"{packages}/*.toml",
 				"{packages}/*.ts",
-				"{packages}/*.xkb_keymap",
-				"{packages}/analysis/*.js",
-				"{packages}/analysis/*.json",
-				"{packages}/features/*.md",
-				"{packages}/features/*.toml",
+				"{packages}/*.xkb",
+				"{packages}/*.xkb_symbols",
+				"{packages}/analysis/*.txt",
 				"{packages}/features/emulator/*.js",
 				"{packages}/features/keyboard-web/*.js",
 				"{packages}/layout/*.jpg",
-				"{site.assets}/*.jpg",
+				"{packages}/layout/*.js",
 				"{site.assets}/*.js",
-				"{site.learn}/*.json",
 				"{site.learn}/en/articles/*.md",
-				"{site.lib}/css/*.css",
-				"{site.lib}/design/*.css",
-				"{site.lib}/keyboard/*.svelte",
-				"{site.lib}/server/*.js",
-				"{site.routes}/ergoptia/*.svelte",
-				"{site}/content/legal/*.md",
+				"{site.lib}/keyboard/*.js",
+				"{site.routes}/ergopti-plus/*.js",
+				"{site.routes}/ergopti-plus/*.svelte",
+				"{site.routes}/ergopti/informations/*.svelte",
+				"{site.routes}/ergopti/presentation/*.svelte",
+				"{site.routes}/lab/*.svelte",
 				"{tools.test}/features/*.json",
 				"{tools}/*.cjs",
 				"{tools}/diagnostics/*.sh",
 				"{tools}/diagnostics/apple_shortcuts_installed_target/*.py",
 				"{tools}/diagnostics/apple_shortcuts_probe/*.py",
 				"{tools}/diagnostics/native_global_switcher/*.py",
-				"{updater.package}/src/macos/*.lua"
+				"{updater.package}/*.json",
+				"{updater.package}/src/linux/*.lua",
+				"{updater}/*.json"
 			]
 		},
 		"js-0121": {
@@ -3209,7 +3245,7 @@
 			"scans": ["{ergoptia.macos}/launcher/Sources/*.swift"]
 		},
 		"js-0177": {
-			"source": "7128bb0e0bdf77b3",
+			"source": "a78f0295496a8517",
 			"scans": [
 				"apps/*.woff2",
 				"{ai}/*.json",
@@ -3244,7 +3280,7 @@
 			"scans": []
 		},
 		"js-0180": {
-			"source": "1615b8a87c7779ee",
+			"source": "f454eb5dedfb7536",
 			"scans": ["apps/*.swift", "{github}/actions/*.yml"]
 		},
 		"js-0181": {
@@ -3268,7 +3304,7 @@
 			"scans": []
 		},
 		"js-0186": {
-			"source": "9d2d9cf4e20507e7",
+			"source": "46d571718e9e92d7",
 			"scans": [
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
@@ -3276,21 +3312,19 @@
 				"{ergoptia.macos}/tests/*.py",
 				"{ergoptia.windows}/tests/*.ahk",
 				"{github}/actions/*.yml",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0187": {
-			"source": "3b23bd6152307bca",
+			"source": "183182759a8ad2a6",
 			"scans": [
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
 				"{ergoptia.macos}/tests/*.lua",
-				"{ergoptia.windows}/tests/meta/*.ahk",
-				"{ergoptia.windows}/tests/unit/*.ahk",
+				"{ergoptia.macos}/tests/*.py",
+				"{ergoptia.windows}/tests/*.ahk",
 				"{github}/actions/*.yml",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0188": {
@@ -3427,7 +3461,7 @@
 			]
 		},
 		"js-0192": {
-			"source": "315df9839efd421a",
+			"source": "a35991cb8726707e",
 			"scans": [
 				"{ergoptia.macos}/launcher/Tests/*.swift",
 				"{github}/actions/*.yml",
@@ -3439,15 +3473,19 @@
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0194": {
-			"source": "cb84f3666da2e92c",
+			"source": "c02d835351661fff",
 			"scans": []
 		},
 		"js-0195": {
-			"source": "df5089b4f25e3526",
+			"source": "832247c2c0d72382",
 			"scans": [
+				"{ergoptia.linux}/tests/*.lua",
+				"{ergoptia.linux}/tests/*.py",
+				"{ergoptia.macos}/tests/*.lua",
+				"{ergoptia.macos}/tests/*.py",
+				"{ergoptia.windows}/tests/*.ahk",
 				"{github}/actions/*.yml",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0196": {
@@ -3504,7 +3542,7 @@
 			]
 		},
 		"js-0201": {
-			"source": "cc5aac2e5c16b3fb",
+			"source": "fd8472f4d89b1350",
 			"scans": ["{github.workflows}/*.yml", "{github}/actions/*.yml"]
 		},
 		"js-0202": {
@@ -3512,15 +3550,15 @@
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0203": {
-			"source": "924f9f45475a9761",
+			"source": "db565083d476a16f",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0204": {
-			"source": "032be5d8b4914928",
+			"source": "52839fefa854d6ce",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0205": {
-			"source": "043330d92295c887",
+			"source": "db4c406406e67e02",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0206": {
@@ -3532,15 +3570,14 @@
 			"scans": []
 		},
 		"js-0208": {
-			"source": "20da8d2e94f3743a",
+			"source": "70f426b0ec698507",
 			"scans": [
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
 				"{ergoptia.macos}/tests/*.lua",
 				"{ergoptia.macos}/tests/*.py",
 				"{ergoptia.windows}/tests/*.ahk",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0209": {
@@ -3548,11 +3585,15 @@
 			"scans": []
 		},
 		"js-0210": {
-			"source": "a83da43ef71362e3",
+			"source": "b2613ba3635df88f",
 			"scans": [
+				"{ergoptia.linux}/tests/*.lua",
+				"{ergoptia.linux}/tests/*.py",
+				"{ergoptia.macos}/tests/*.lua",
+				"{ergoptia.macos}/tests/*.py",
+				"{ergoptia.windows}/tests/*.ahk",
 				"{github}/actions/*.yml",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0211": {
@@ -3560,15 +3601,14 @@
 			"scans": []
 		},
 		"js-0212": {
-			"source": "469703847dc54235",
+			"source": "da9739808dc63b9f",
 			"scans": [
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
 				"{ergoptia.macos}/tests/*.lua",
-				"{ergoptia.windows}/tests/meta/*.ahk",
-				"{ergoptia.windows}/tests/unit/*.ahk",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{ergoptia.macos}/tests/*.py",
+				"{ergoptia.windows}/tests/*.ahk",
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0213": {
@@ -3576,15 +3616,14 @@
 			"scans": []
 		},
 		"js-0214": {
-			"source": "c5722562ad004d2e",
+			"source": "4f654f4edc6ab83a",
 			"scans": [
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
 				"{ergoptia.macos}/tests/*.lua",
-				"{ergoptia.windows}/tests/meta/*.ahk",
-				"{ergoptia.windows}/tests/unit/*.ahk",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{ergoptia.macos}/tests/*.py",
+				"{ergoptia.windows}/tests/*.ahk",
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0215": {
@@ -3796,6 +3835,80 @@
 		"js-0224": {
 			"source": "ca1326c68e9f7040",
 			"scans": ["{ergoptia.macos}/launcher/Sources/*.swift"]
+		},
+		"js-0225": {
+			"source": "54c60e6c380ba1e2",
+			"scans": [
+				"apps/*.csv",
+				"apps/*.go",
+				"apps/*.sql",
+				"apps/*.toml",
+				"apps/*.woff2",
+				"manifest/*.json",
+				"{ergoptia.linux}/_generated/*.lua",
+				"{ergoptia.linux}/ai/*.lua",
+				"{ergoptia.linux}/apps/*.lua",
+				"{ergoptia.linux}/clipboard/*.lua",
+				"{ergoptia.linux}/core/*.lua",
+				"{ergoptia.linux}/diagnostics/*.lua",
+				"{ergoptia.linux}/gestures/*.lua",
+				"{ergoptia.linux}/hotstrings/*.lua",
+				"{ergoptia.linux}/keyboard/*.lua",
+				"{ergoptia.linux}/layouts/*.lua",
+				"{ergoptia.linux}/menu/*.lua",
+				"{ergoptia.linux}/metrics/*.lua",
+				"{ergoptia.linux}/platform/*.lua",
+				"{ergoptia.linux}/settings/*.lua",
+				"{ergoptia.linux}/shortcuts/*.lua",
+				"{ergoptia.linux}/tap_hold/*.lua",
+				"{ergoptia.linux}/updater/*.lua",
+				"{ergoptia.macos}/_generated/*.lua",
+				"{ergoptia.macos}/ai/*.lua",
+				"{ergoptia.macos}/core/*.lua",
+				"{ergoptia.macos}/diagnostics/*.lua",
+				"{ergoptia.macos}/gestures/*.lua",
+				"{ergoptia.macos}/hotstrings/*.lua",
+				"{ergoptia.macos}/keyboard/*.lua",
+				"{ergoptia.macos}/layouts/*.lua",
+				"{ergoptia.macos}/menu/*.lua",
+				"{ergoptia.macos}/metrics/*.lua",
+				"{ergoptia.macos}/onboarding/*.lua",
+				"{ergoptia.macos}/platform/*.lua",
+				"{ergoptia.macos}/settings/*.lua",
+				"{ergoptia.macos}/shortcuts/*.lua",
+				"{ergoptia.macos}/tap_hold/*.lua",
+				"{ergoptia.macos}/updater/*.lua",
+				"{ergoptia.shared}/*.ahk",
+				"{ergoptia.shared}/*.lua",
+				"{ergoptia.shared}/*.md",
+				"{ergoptia.shared}/*.py",
+				"{ergoptia.shared}/*.txt",
+				"{ergoptia.windows}/_generated/*.ahk",
+				"{ergoptia.windows}/ai/*.ahk",
+				"{ergoptia.windows}/apps/*.ahk",
+				"{ergoptia.windows}/core/*.ahk",
+				"{ergoptia.windows}/diagnostics/*.ahk",
+				"{ergoptia.windows}/gestures/*.ahk",
+				"{ergoptia.windows}/hotstrings/*.ahk",
+				"{ergoptia.windows}/keyboard/*.ahk",
+				"{ergoptia.windows}/layouts/*.ahk",
+				"{ergoptia.windows}/menu/*.ahk",
+				"{ergoptia.windows}/metrics/*.ahk",
+				"{ergoptia.windows}/onboarding/*.ahk",
+				"{ergoptia.windows}/platform/*.ahk",
+				"{ergoptia.windows}/settings/*.ahk",
+				"{ergoptia.windows}/shortcuts/*.ahk",
+				"{ergoptia.windows}/tap_hold/*.ahk",
+				"{ergoptia.windows}/tray/*.ahk",
+				"{ergoptia.windows}/updater/*.ahk",
+				"{ergoptia.windows}/vendor/*.ahk",
+				"{ergoptia}/*.css",
+				"{ergoptia}/*.html",
+				"{ergoptia}/*.js",
+				"{ergoptia}/*.json",
+				"{ergoptia}/*.png",
+				"{tools.lib}/*.cjs"
+			]
 		},
 		"js-0226": {
 			"source": "592cdf6dbbbba346",
@@ -4953,7 +5066,7 @@
 			"scans": []
 		},
 		"js-0268": {
-			"source": "86d69ee8469cee80",
+			"source": "dc72fa01fe253575",
 			"scans": [
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
@@ -4962,8 +5075,7 @@
 				"{ergoptia.windows}/tests/*.ahk",
 				"{layouts.registry}/*.keylayout",
 				"{layouts}/catalog/*.toml",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-0269": {
@@ -5556,7 +5668,7 @@
 			]
 		},
 		"js-0321": {
-			"source": "e4faba635e090cbd",
+			"source": "11215eab245bc312",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0322": {
@@ -6386,7 +6498,7 @@
 			"scans": []
 		},
 		"js-0435": {
-			"source": "a7e07ef0a7094540",
+			"source": "f54c6ce1aa949754",
 			"scans": []
 		},
 		"js-0436": {
@@ -6406,7 +6518,7 @@
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0440": {
-			"source": "80ea8c8447e1672e",
+			"source": "cb33df54d718f956",
 			"scans": []
 		},
 		"js-0441": {
@@ -8218,38 +8330,43 @@
 			]
 		},
 		"js-0564": {
-			"source": "f76689269b243adf",
+			"source": "6e5e72e958db0595",
 			"scans": [
-				"{ai.package}/src/linux/engine/settings/*.lua",
-				"{ai}/engine/settings/*.lua",
-				"{analyzer}/*.json",
-				"{corpus.languages}/english/*.txt",
-				"{corpus.languages}/french/*.json",
-				"{ergoptia.linux}/*.md",
+				"apps/*.gif",
+				"apps/*.ico",
+				"{ai}/engine/policy/*.lua",
+				"{ai}/engine/request_plan/*.lua",
+				"{editor}/*.js",
+				"{ergopti.linux}/v2_2_1/*.XCompose",
+				"{ergopti.linux}/v2_2_1/*.xkb",
+				"{ergoptia.linux}/*.yml",
+				"{ergoptia.linux}/shortcuts/ui/*.lua",
+				"{ergoptia.linux}/tap_hold/engine/*.lua",
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
-				"{ergoptia.linux}/updater/ui/*.lua",
 				"{ergoptia.macos}/*.lua",
-				"{ergoptia.macos}/apps/*.sh",
+				"{ergoptia.macos}/tests/*.json",
 				"{ergoptia.macos}/tests/*.py",
-				"{ergoptia.shared}/core/network/data/*.json",
-				"{ergoptia.shared}/core/text/*.js",
-				"{ergoptia.windows}/core/logger/*.ahk",
-				"{ergoptia.windows}/tap_hold/*.ahk",
+				"{ergoptia.shared}/layouts/data/keycodes/*.json",
+				"{ergoptia.shared}/tests/corpus/config_migrations/op_import_companion/*.toml",
+				"{ergoptia.shared}/tests/corpus/config_migrations/op_move_chord_scalar_ancestor/*.toml",
+				"{ergoptia.shared}/tests/corpus/hotstring_import/*.txt",
+				"{ergoptia.shared}/tests/corpus/hotstring_import/alfred/*.json",
+				"{ergoptia.windows}/metrics/engine/view/*.ahk",
 				"{ergoptia.windows}/tests/*.ahk",
 				"{ergoptia.windows}/vendor/*.ps1",
-				"{ergotype.engine}/*.js",
-				"{metrics}/src/windows/engine/view/*.ahk",
-				"{packages}/*.kbe",
-				"{packages}/*.ps1",
-				"{packages}/*.ts",
-				"{packages}/features/emulator/*.js",
-				"{site.assets}/*.js",
-				"{site.learn}/en/posts/*.md",
-				"{site.lib}/components/site/*.svelte",
-				"{site.lib}/design/*.css",
-				"{site.lib}/server/*.js",
-				"{site.routes}/lab/*.svelte",
+				"{ergotype.engine}/src/common/engine/*.js",
+				"{generator}/src/macos/*.py",
+				"{hotstrings}/src/common/dynamic/typography/*.lua",
+				"{hotstrings}/src/common/matcher/*.lua",
+				"{hotstrings}/src/windows/engine/template/functions/*.ahk",
+				"{keyviz}/src/common/geometries/*.js",
+				"{metrics}/tests/*.js",
+				"{site.assets}/*.jpg",
+				"{site.learn}/en/articles/*.md",
+				"{site.lib}/js/*.js",
+				"{site.lib}/keyboard/*.js",
+				"{site.lib}/keyboard/controls/*.svelte",
 				"{tools.test}/browser/*.cjs",
 				"{tools.test}/features/*.json",
 				"{tools}/bench/*.cjs",
@@ -8292,7 +8409,7 @@
 			"scans": ["{ergoptia.windows}/tests/*.ahk"]
 		},
 		"js-ahk-wine-suite": {
-			"source": "bae026002b66fa1b",
+			"source": "a761e1250f63fcc2",
 			"scans": ["{ergoptia.windows}/tests/meta/*.ahk", "{ergoptia.windows}/tests/unit/*.ahk"]
 		},
 		"js-ai-keystroke-bench": {
@@ -8308,7 +8425,7 @@
 			"scans": []
 		},
 		"js-change-verdict": {
-			"source": "b0d4919ccda80de5",
+			"source": "4f31ab0f711e8ed9",
 			"scans": []
 		},
 		"js-compact-lua-payload": {
@@ -9347,6 +9464,10 @@
 				"{updater}/*.lua"
 			]
 		},
+		"js-macos-apple-verdict": {
+			"source": "6934cc118d6618f0",
+			"scans": []
+		},
 		"js-macos-build-scripts-bash32": {
 			"source": "e2b4e09c3c3b571b",
 			"scans": []
@@ -9380,11 +9501,15 @@
 			"scans": ["{ergoptia.macos}/ai/*.py", "{ergoptia.shared}/*.py"]
 		},
 		"js-macos-swiftpm-cache-scope": {
-			"source": "6494db8b06738c02",
+			"source": "6a629ce8b9819b0c",
 			"scans": ["{github.workflows}/*.yml"]
 		},
 		"js-macos-tsm-refusal": {
 			"source": "83acc2078c4e0a72",
+			"scans": []
+		},
+		"js-managed-ollama-reuse": {
+			"source": "7e564afb08e59385",
 			"scans": []
 		},
 		"js-managed-pyobjc": {
@@ -9693,7 +9818,7 @@
 			"scans": []
 		},
 		"js-rerun-unstarted": {
-			"source": "e3dfbf63cdba403e",
+			"source": "18cf069d4480a157",
 			"scans": []
 		},
 		"js-scratch-copies": {
@@ -9749,15 +9874,14 @@
 			"scans": []
 		},
 		"js-verify-change-features": {
-			"source": "0c3fd47282cd386c",
+			"source": "d13e607122447801",
 			"scans": [
 				"{ergoptia.linux}/tests/*.lua",
 				"{ergoptia.linux}/tests/*.py",
 				"{ergoptia.macos}/tests/*.lua",
 				"{ergoptia.macos}/tests/*.py",
 				"{ergoptia.windows}/tests/*.ahk",
-				"{tools.test}/features/*.json",
-				"{tools.test}/support/*.cjs"
+				"{tools.test}/features/*.json"
 			]
 		},
 		"js-windows-builder-boundaries": {
@@ -10642,7 +10766,7 @@
 			"scans": []
 		},
 		"prerelease-fast-workflow": {
-			"source": "2fe9f50a4c5fe619",
+			"source": "d20049c36af7833f",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"prompt-editor-raw-whitespace": {

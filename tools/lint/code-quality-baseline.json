@@ -1,12 +1,12 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4196,
-		"total": 18505,
+		"files": 4195,
+		"total": 18502,
 		"complex_function": 3173,
-		"long_function": 4944,
+		"long_function": 4943,
 		"dead_export": 888,
-		"duplicate_block": 3382,
+		"duplicate_block": 3380,
 		"long_file": 5800,
 		"import_cycle": 318
 	},
@@ -13359,7 +13359,6 @@
 		"tools/ci/macos-stage-roles.cjs": {
 			"complex_function": 1,
 			"dead_export": 1,
-			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 5,
 			"long_function": 1
@@ -13379,9 +13378,6 @@
 		},
 		"tools/ci/package-publication-plan.cjs": {
 			"complex_function": 1
-		},
-		"tools/ci/publication-plan.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/ci/rename-drill.cjs": {
 			"complex_function": 1,
@@ -14164,7 +14160,7 @@
 			"complex_function": 1,
 			"dead_export": 2,
 			"long_file": 4,
-			"long_function": 3
+			"long_function": 2
 		},
 		"tools/test/find-false-greens.cjs": {
 			"complex_function": 6,

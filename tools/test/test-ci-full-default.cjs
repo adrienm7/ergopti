@@ -344,7 +344,7 @@ check('every scoped full body remains owned; all other product scripts remain ex
 		],
 		'Common preserves every unit and integration lot and browser E2E before production Build and Testbuild'
 	);
-	assert.equal(jobs, 45);
+	assert.equal(jobs, 50);
 	assert.equal(
 		source
 			.flatMap((entry) => Raw.jobsOfText(entry.text, entry.rel))
@@ -570,9 +570,10 @@ for (const entry of source) {
 			assert.throws(() => Full.fromFiles(changed(entry.rel, job.body, body)), /full job condition/);
 		});
 		check(`${job.id} cannot forgive its failure`, () => {
+			const forgiven =
+				'    continue-on-error: true\n' + job.body.replace(/^ {4}continue-on-error: .*\n/m, '');
 			assert.throws(
-				() =>
-					Full.fromFiles(changed(entry.rel, job.body, '    continue-on-error: true\n' + job.body)),
+				() => Full.fromFiles(changed(entry.rel, job.body, forgiven)),
 				/failure must remain fatal/
 			);
 		});

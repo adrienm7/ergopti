@@ -536,9 +536,23 @@ setup) for a critical path about 7 to 10 minutes shorter.
 On a push E2E holds seven macOS cells for five runners, two builds then five
 cells, so neither of its jobs queues a macOS cell. The Intel
 managed native role still runs its XCTest cohorts in a second cell, and the
-test build runs four launch lots (scenarios in turn, a proved fresh runner
-between them via `macos_launch_reset.py`) beside the cold cell: five macOS
-jobs. The last Apple silicon lot runs on macOS 26 instead of macOS 15 and, after
+test build runs four launch lots, two for each processor (scenarios in turn, a
+proved fresh runner between them via `macos_launch_reset.py`), beside the cold
+cell: five macOS jobs.
+
+GitHub had no Apple silicon Mac for 41 of the 80 jobs that asked for one on
+2026-12-22 and 23, while `macos-26-intel` (same macOS, Xcode 26.6 and SDK 26.5)
+was served within 15 s in the four tries of a trial. A run that publishes nothing therefore builds
+and launches on Intel, and its Apple silicon cells stand beside the stages in the
+`apple-*` jobs (`applePlan` of `macos-stage-roles.cjs`), which run the stage jobs'
+own steps through a YAML anchor and which no stage needs. « Verdict (Apple
+silicon) » is red both for a cell that failed and for one GitHub never started,
+and names the second « not proven on Apple silicon ». Build packages the Apple
+silicon Ollama an earlier dev run qualified for the same sources
+(`managed-ollama-reuse.cjs`), and waits for its own only when there is none. A
+release keeps every cell in its stage, on Apple silicon, and reuses nothing.
+
+The last Apple silicon lot runs on macOS 26 instead of macOS 15 and, after
 its scenarios, receives the cold MLX bootstrap Build used to run before signing,
 from an application it builds itself (the receiver needs the build tree's pinned
 Hammerspoon archive): Install and launch covers macOS 15 and 26 without a sixth

@@ -427,26 +427,13 @@ for (const platform of ['windows', 'macos']) {
 						'e2e-hs',
 						'package-macos',
 						'launch',
-						'tooltip-canvas',
 						'managed-ollama-native',
-						'cold-bootstrap-native'
+						...(release ? ['tooltip-canvas', 'cold-bootstrap-native'] : [])
 					];
 		const scenarios =
 			platform === 'windows' ? ['startup'] : ['clean', 'karabiner_config', 'upgraded'];
-		// Independently authored launch layout: Apple silicon launches its last
-		// lot on macOS 26 (macos-latest), Intel every scenario on macOS 15.
-		const layout =
-			platform === 'windows'
-				? [['windows-latest', 'startup']]
-				: [
-						['macos-15', 'clean'],
-						['macos-15', 'karabiner_config'],
-						['macos-latest', 'upgraded'],
-						...(release ? scenarios.map((scenario) => ['macos-15-intel', scenario]) : [])
-					];
-		const coldOn = (runner) => ({ ...coldBootstrapRecord(), runner });
-		// Independently authored lots: four lots over one runner pair (CI), two
-		// per runner when Intel launches too (release).
+		// Independently authored lots: each processor launches its last
+		// lot on macOS 26, but a release's Intel one; an unpublished run judges Intel alone.
 		const lots = release
 			? [
 					['macos-15', 'clean__karabiner_config'],
@@ -455,17 +442,22 @@ for (const platform of ['windows', 'macos']) {
 					['macos-15-intel', 'upgraded']
 				]
 			: [
-					['macos-15', 'clean'],
-					['macos-15', 'karabiner_config'],
-					['macos-latest', 'upgraded']
+					['macos-15-intel', 'clean__karabiner_config'],
+					['macos-26-intel', 'upgraded']
 				];
+		const layout =
+			platform === 'windows'
+				? [['windows-latest', 'startup']]
+				: lots.flatMap(([runner, lot]) => lot.split('__').map((scenario) => [runner, scenario]));
+		const coldOn = (runner) => ({ ...coldBootstrapRecord(), runner });
 		const state = {
 			platform,
 			release,
 			scenarios,
 			sha: 'a'.repeat(40),
-			// The macOS 15 cold cell and the macOS 26 lot each record one receipt.
-			coldBootstrap: platform === 'macos' ? [coldOn('macos-15'), coldOn('macos-latest')] : [],
+			// A release's macOS 15 cold cell and macOS 26 lot each record one receipt.
+			coldBootstrap:
+				platform === 'macos' && release ? [coldOn('macos-15'), coldOn('macos-latest')] : [],
 			guardian:
 				platform === 'macos'
 					? lots.map(([runner, lot]) => ({ ...guardianRecord(), runner, lot }))
@@ -522,15 +514,25 @@ for (const platform of ['windows', 'macos']) {
 			rejects((value) => {
 				value.evidence[0].runner = 'macos-latest';
 			});
-			rejects((value) => value.coldBootstrap.pop());
-			rejects((value) => value.coldBootstrap.shift());
-			rejects((value) => value.coldBootstrap.push(structuredClone(value.coldBootstrap[0])));
-			rejects((value) => {
-				value.coldBootstrap[1].runner = 'macos-15';
-			});
-			rejects((value) => {
-				value.coldBootstrap[1].runner = 'macos-15-intel';
-			});
+			if (release) {
+				rejects((value) => value.coldBootstrap.pop());
+				rejects((value) => value.coldBootstrap.shift());
+				rejects((value) => value.coldBootstrap.push(structuredClone(value.coldBootstrap[0])));
+				rejects((value) => {
+					value.coldBootstrap[1].runner = 'macos-15';
+				});
+			} else {
+				// What the Apple silicon cells left is another verdict's, be it red.
+				const beside = { ...structuredClone(state), coldBootstrap: [coldOn('macos-latest')] };
+				beside.guardian.push({
+					...guardianRecord(),
+					runner: 'macos-15',
+					lot: 'clean__karabiner_config'
+				});
+				beside.evidence.push({ ...beside.evidence[0], runner: 'macos-15', failures: ['crash'] });
+				verify(beside);
+			}
+			rejects((value) => value.coldBootstrap.push(coldOn('macos-15-intel')));
 			// One guardian acceptance per lot: none missing, duplicated, moved to
 			// another runner, from another commit or with a failed step.
 			rejects((value) => value.guardian.pop());

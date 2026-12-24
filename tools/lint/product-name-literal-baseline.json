@@ -4542,9 +4542,6 @@
 			"app": 65,
 			"lab": 1
 		},
-		"tools/ci/macos-stage-roles.cjs": {
-			"app": 1
-		},
 		"tools/ci/native_http_clock_evidence.cjs": {
 			"app": 5
 		},

@@ -355,7 +355,7 @@ function admitItem36Selector(mac) {
 		pipeline.field(job, 'outputs') !== null
 	)
 		return null;
-	const roles = require('../ci/macos-stage-roles.cjs').plan('e2e', {
+	const roles = require('../ci/macos-stage-roles.cjs').applePlan('e2e', {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'workflow_dispatch',
