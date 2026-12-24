@@ -120,7 +120,10 @@ local function refusal_cases(helpers)
 		function(rows) rows[40] = nil end, function(rows) rows[41] = rows[40] end,
 		function(rows) rows[5] = nil end, function(rows) rows.extra = true end, function(rows) rows[0] = true end,
 		function(_, codes) codes[10] = nil end, function(_, codes) codes[11] = 12 end,
-		function(rows) rows[2] = "row" end, row_with(2, "code", 99), row_with(2, "caps", true),
+		-- A hole hidden behind a stray key keeps the length and the key count.
+		function(rows) rows[5], rows.extra = nil, true end, function(rows) rows[5], rows[0] = nil, true end,
+		function(rows) rows[5], rows[1.5] = nil, true end, function(_, codes) codes[5], codes.extra = nil, 6 end,
+		row_with(2, "text", "\0a"), function(rows) rows[2] = "row" end, row_with(2, "code", 99), row_with(2, "caps", true),
 		row_with(22, "caps", false), row_with(2, "shift", true), row_with(12, "shift", false),
 		row_with(2, "text", 4), row_with(2, "text", "a\0b"), row_with(2, "text", "\255"),
 		function(rows) rows[2].text = string.rep("a", Native.MAX_TEXT_BYTES + 1) end,
@@ -164,6 +167,14 @@ local function capable_cases(helpers)
 		helpers.assert_eq(Native.capable(nil, "digits"), false)
 	end)
 
+	helpers.it("reorders a key at the highest Linux key code", function()
+		local top = typed("linux", function(rows, codes)
+			codes[1] = 767
+			for index = 1, 40, 10 do rows[index].code = 767 end
+		end)
+		helpers.assert_eq(Native.capable(top, "digits"), true)
+	end)
+
 	helpers.it("refuses a row one of whose keys cannot be reordered", function()
 		local edits = {
 			function(_, levels) levels[false] = nil end,
@@ -172,7 +183,9 @@ local function capable_cases(helpers)
 			function(pair) pair.digit = "5" end,
 			function(pair) pair.code = 1.5 end,
 			function(pair) pair.code, pair.plain.code, pair.shift.code = 768, 768, 768 end,
-			function(pair) pair.plain = "p" end,
+			function(pair) pair.plain = 5 end,
+			-- A wrong digit stays wrong even when a level types it.
+			function(pair) pair.digit, pair.shift.text = "5", "5" end,
 			function(pair) pair.shift = false end,
 			function(pair) pair.plain.dead = nil end,
 			function(pair) pair.shift.dead = 0 end,
