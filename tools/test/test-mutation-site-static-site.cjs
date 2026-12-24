@@ -82,6 +82,17 @@ function themeStorage(kept, refuse) {
 	return { stored, localStorage, keep: (value) => (theme = value) };
 }
 
+/** The settings dialog, which counts its openings. */
+function settingsDialog(former, form, status) {
+	const dataset = { owner: OWNER, prefix: 'data-a11y-', refused: 'refused', missing: 'missing' };
+	if (former) dataset.former = former;
+	const dialog = new Element('dialog', { dataset, opened: 0 })
+		.on('form', form)
+		.on('[role=status]', status);
+	dialog.showModal = () => dialog.opened++;
+	return dialog;
+}
+
 /** The head, whose appended script gives the page the owner of the settings. */
 function settingsOwner(window, { settings, saves, load }) {
 	const scripts = [];
@@ -107,6 +118,15 @@ function settingsOwner(window, { settings, saves, load }) {
 	return { head, scripts, saved, applied };
 }
 
+/** The FormData of the settings form, which holds one chosen value. */
+const formDataOf = (form) =>
+	class {
+		constructor(target) {
+			assert.equal(target, form);
+			return [['size', 'large']][Symbol.iterator]();
+		}
+	};
+
 /** A page with site.js run on it. */
 function page({
 	kept = null,
@@ -126,12 +146,7 @@ function page({
 	if (motion !== undefined) root.dataset.a11yMotion = motion;
 	const { radios, themes } = themeChoice();
 	const { elements, form, status } = settingsForm();
-	const dataset = { owner: OWNER, prefix: 'data-a11y-', refused: 'refused', missing: 'missing' };
-	if (former) dataset.former = former;
-	const dialog = new Element('dialog', { dataset, opened: 0 })
-		.on('form', form)
-		.on('[role=status]', status);
-	dialog.showModal = () => dialog.opened++;
+	const dialog = settingsDialog(former, form, status);
 	const button = new Element('button');
 	const window = {};
 	const { head, scripts, saved, applied } = settingsOwner(window, { settings, saves, load });
@@ -151,18 +166,12 @@ function page({
 	const imports = [];
 	const queries = [];
 	if (idle) window.requestIdleCallback = (task) => scheduled.push(['idle', task]);
-	class FormData {
-		constructor(target) {
-			assert.equal(target, form);
-			return [['size', 'large']][Symbol.iterator]();
-		}
-	}
 	const script = run('site.js', {
 		window,
 		document,
 		localStorage,
 		location,
-		FormData,
+		FormData: formDataOf(form),
 		setTimeout: (task) => scheduled.push(['timeout', task]),
 		matchMedia: (query) => {
 			queries.push(query);

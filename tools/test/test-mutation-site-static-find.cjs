@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Entry Finder Test
  * DESCRIPTION:
- * Behaviour of static/js/find.js, over a page's own tables and over a file.
+ * Behaviour of the page script find.js, over a page's own tables and over a file.
  * ==============================================================================
  */
 
@@ -71,14 +71,17 @@ function page({ source, rows = [], value = '', fetch } = {}) {
 
 const answer = (rows) => ({ ok: true, json: async () => rows });
 
-check(async () => {
-	const rows = [
-		['xab', 'first written'],
-		['abc', 'second'],
-		['zz', 'holds ab inside'],
-		['Été’*', 'Summer'],
-		['other', 'Éléphant']
-	];
+/** The entries of the page's own tables. */
+const rows = [
+	['xab', 'first written'],
+	['abc', 'second'],
+	['zz', 'holds ab inside'],
+	['Été’*', 'Summer'],
+	['other', 'Éléphant']
+];
+
+/** The page's own tables: order, folding, counts and the limit. */
+async function searchesOwnTables() {
 	const own = page({ rows });
 	assert.equal(own.drawn().length, 0);
 	assert.equal(own.status.textContent, '', 'an empty field searches nothing');
@@ -133,7 +136,28 @@ check(async () => {
 	await settle();
 	assert.equal(own.field.value, 'zz');
 	assert.deepEqual(own.drawn(), [['zz', 'holds ab inside']]);
+}
 
+/** An answer that a newer search makes stale. */
+async function dropsAStaleAnswer() {
+	// The answer to an older search is dropped.
+	let release;
+	const slow = page({
+		source: '/all.json',
+		fetch: () => new Promise((resolve) => (release = resolve))
+	});
+	const older = slow.type('abc');
+	const newer = slow.type('');
+	await newer;
+	slow.status.textContent = 'kept';
+	release(answer([['abc', 'late']]));
+	await older;
+	assert.equal(slow.status.textContent, 'kept');
+	assert.deepEqual(plain(slow.drawn()), []);
+}
+
+/** How many results are shown, and a field the browser restored. */
+async function limitsAndRestores() {
 	// The limit of results, on both sides.
 	const many = (count) => Array.from({ length: count }, (_, at) => [`k${at}`, `v${at}`]);
 	for (const [count, said, lines] of [
@@ -151,7 +175,10 @@ check(async () => {
 	const restored = page({ rows, value: 'abc' });
 	await settle();
 	assert.deepEqual(restored.drawn(), [['abc', 'second']]);
+}
 
+/** A file of entries: asked once, again after a failure, and late. */
+async function searchesNamedFile() {
 	// A named file: asked for on focus, once, and the page's own lists stay.
 	const requests = [];
 	const named = page({
@@ -201,19 +228,11 @@ check(async () => {
 	await failing.type('a');
 	assert.equal(attempts, 3);
 	assert.equal(failing.status.textContent, 'one 1');
+}
 
-	// The answer to an older search is dropped.
-	let release;
-	const slow = page({
-		source: '/all.json',
-		fetch: () => new Promise((resolve) => (release = resolve))
-	});
-	const older = slow.type('abc');
-	const newer = slow.type('');
-	await newer;
-	slow.status.textContent = 'kept';
-	release(answer([['abc', 'late']]));
-	await older;
-	assert.equal(slow.status.textContent, 'kept');
-	assert.deepEqual(plain(slow.drawn()), []);
+check(async () => {
+	await searchesOwnTables();
+	await limitsAndRestores();
+	await searchesNamedFile();
+	await dropsAStaleAnswer();
 });

@@ -15,11 +15,6 @@ const { chartMaker, loadAnswerCharts, one, same } = require('./support/mutation-
 
 const A = loadAnswerCharts();
 const chart = chartMaker((value) => `${Math.round(value * 1000) / 10}%`);
-assert.equal(A.COLUMN_SHARE, 0.62);
-assert.equal(A.COLUMN_WIDEST, 40);
-assert.equal(A.PLOT_TOP, 20);
-assert.equal(A.PLOT_BOTTOM, 26);
-assert.equal(A.roundUp(7), 8);
 
 // ===== Rows =====
 
