@@ -27,7 +27,9 @@ def _get_config_files() -> list[Path]:
     deliberately excluded: their 2-char triggers (``c'``, ``a★``, …) would
     turn ordinary letters into dead keys and break normal typing.
     """
-    hotstrings_dir = Path(__file__).parent.parent / "hotstrings"
+    # packages/layout/, then the Ergopti rule files of the layouts package.
+    layout_package = Path(__file__).resolve().parent.parent.parent.parent.parent
+    hotstrings_dir = layout_package / "layouts" / "catalog" / "common" / "ergopti" / "hotstrings"
     filenames = [
         "rolls.toml",
         "distancesreduction.toml",
