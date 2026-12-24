@@ -194,7 +194,7 @@ class Logs(Base):
             ({}, {"a": 1}),
             (2, 1),
         ):
-            self.assertFalse(binding.exact(actual, wanted), (actual, wanted))
+            self.assertIs(binding.exact(actual, wanted), False, (actual, wanted))
 
 
 class Receipts(Base):
@@ -375,9 +375,10 @@ class Supervision(Base):
             clock = pool.Clock()
             readings = []
             clock.monotonic = lambda: (readings.append(clock.now), clock.now)[1]
-            clock.sleep = lambda _: setattr(clock, "now", clock.now + 30)
+            clock.sleep = lambda _: setattr(clock, "now", clock.now + 59.5)
             self.refused(messages["deadline"], lambda: run(function, clock=clock))
-            self.assertEqual(readings, [100.0, 100.0, 130.0, 160.0])
+            # The default deadline is 60 s: 59.5 s still waits, 119 s does not.
+            self.assertEqual(readings, [100.0, 100.0, 159.5, 219.0])
             self.publish(value)
             self.refused(messages["exited"], lambda: run(function, self.group([0])))
             self.refused(messages["after"], lambda: run(function, self.group([None, 0])))
@@ -408,6 +409,11 @@ class Supervision(Base):
             (self.root / "launch.stdout").write_text("error")
             with self.assertRaisesRegex(ValueError, "^" + messages["dirty"]):
                 run(function)
+            # A dirty log refuses on first sight, before the second interval.
+            clock = pool.Clock()
+            with self.assertRaisesRegex(ValueError, "^" + messages["dirty"]):
+                run(function, clock=clock)
+            self.assertEqual(clock.naps, [])
             path.unlink()
 
 

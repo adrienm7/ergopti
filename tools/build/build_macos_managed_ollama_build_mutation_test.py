@@ -222,6 +222,7 @@ class Build(Base):
         )
 
         def tests(options, candidate, env, contract, fingerprint, architecture):
+            self.temporary_made = Path(env["GOTMPDIR"]).is_dir()
             self.tested.append((dict(env), dict(fingerprint), architecture))
             self.during_tests(candidate)
 
@@ -311,6 +312,7 @@ class Build(Base):
             },
         )
         env, sources, architecture = self.tested[0]
+        self.assertTrue(self.temporary_made)
         self.assertNotIn("GOFLAGS", env)
         self.assertNotIn("GOEXPERIMENT", env)
         self.assertEqual((sources, architecture), (fingerprint, "arm64"))

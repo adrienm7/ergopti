@@ -97,7 +97,18 @@ class Fences(ReceivingRows):
 
     def test_a_second_child_is_never_accepted(self):
         preserved = "^Actual child exit78 was not preserved after native retirement$"
-        self.refused("zombie", preserved, wrapper=TWICE)
+        real = World.popen
+        spawned = []
+
+        def second_is_another(world, arguments, **options):
+            spawned.append(real(world, arguments, **options))
+            other = SimpleNamespace(pid=LEADER_PID, returncode=5)
+            return spawned[-1] if len(spawned) == 1 else other
+
+        with mock.patch.object(World, "popen", second_is_another):
+            self.refused("zombie", preserved, wrapper=TWICE)
+        # The retained exit is the first acquired child's, not the latest one's.
+        self.assertEqual(self.observations()["leader_exit"], 78)
         self.fresh()
         self.refused_early("zombie", wrapper=TWICE + "os.killpg(first.pid, 0)\n")
         self.assertEqual(self.message(), "Wrapper attempted to signal an unowned group")

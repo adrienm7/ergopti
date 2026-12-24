@@ -293,5 +293,12 @@ class Compile(Base):
             self.assertEqual(self.calls, [])
 
 
+class MissingSdk(Base):
+    def test_an_sdk_path_that_does_not_exist_is_refused(self):
+        with mock.patch.object(PRODUCER, "run", lambda argv: str(self.tmp / "absent")):
+            with self.assertRaises(FileNotFoundError):
+                PRODUCER.native_build_env({}, {}, "arm64", self.tmp)
+
+
 if __name__ == "__main__":
     unittest.main()

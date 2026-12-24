@@ -444,6 +444,19 @@ class Receive(unittest.TestCase):
             self.refused(world)
             self.assertEqual([e for e in world.events if e[0] == "receipt"], [])
 
+    def test_a_guardian_changed_between_phases_stops_the_run(self):
+        world = World(self)
+        real = world.phase
+
+        def phase(attempt, name, *rest):
+            if name == "version":
+                (world.repository / "guardian.py").write_text("h")
+            return real(attempt, name, *rest)
+
+        world.phase = phase
+        self.refused(world)
+        self.assertEqual(world.commands[-1][0], "version")
+
     def test_refused_settlement_withdraws_the_receipt(self):
         attempt = World(self).run(refuse_settle=True)
         self.assertIsNone(attempt.receipt)

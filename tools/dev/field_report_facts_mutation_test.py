@@ -59,11 +59,11 @@ class ParseTests(unittest.TestCase):
             ):
                 path = folder / name
                 path.parent.mkdir(exist_ok=True)
-                path.write_bytes(b"noise\n\xff\r\nfact\tenv\tn=" + path.stem.encode() + b"\r\n")
+                path.write_bytes(b"noise\n\xff\r\nfact\tenv\tn=" + path.stem.encode() + b"X\r\n")
             (folder / "f.log").write_text("fact\tenv\tn=f\n")
             self.assertEqual(
                 MODULE.read_facts(folder),
-                [("env", {"n": s}, s) for s in ("c", "a", "b")],
+                [("env", {"n": f"{s}X"}, s) for s in ("c", "a", "b")],
             )
 
     def test_number_and_instance_key(self) -> None:
@@ -132,6 +132,7 @@ class InstanceTests(unittest.TestCase):
             fact("sample", phase="sample", t=1),
             fact("sample", phase="sample", t=2),
             fact("sample", phase="start", t=3),
+            fact("sample", phase="start", t=4),
             fact("sample"),
             instance("sample", 1, "driver", 1),
             instance("sample", 2, "driver", 2),
@@ -143,11 +144,23 @@ class InstanceTests(unittest.TestCase):
         self.assertEqual(result["driver_restarts"], 1)
         self.assertEqual(len(result["drivers_seen"]), 2)
 
+    def test_as_many_engines_as_launchers_report_the_launchers(self) -> None:
+        launchers = [instance("a", 1, "driver", pid) for pid in (1, 2)]
+        engines = [instance("a", 1, "engine", pid) for pid in (3, 4)]
+        result = MODULE.summarise_instances(launchers + engines)
+        self.assertEqual(result["overlapping_drivers"], [row[1] for row in launchers])
+
+    def test_a_snapshot_without_phase_or_time(self) -> None:
+        rows = [fact("instance", role="driver", pid=pid, started=1) for pid in (1, 2)]
+        result = MODULE.summarise_instances(rows)
+        self.assertEqual(result["phases"], {"?": [rows[0][1], rows[1][1]]})
+        self.assertEqual(result["max_drivers_at"], {"phase": "?", "t": "?"})
+
 
 class CpuTests(unittest.TestCase):
     def test_samples_are_grouped_and_sorted(self) -> None:
         facts = [
-            instance("p", 20, "driver", 1, cpu_s=2),
+            instance("p", 20, "driver", 1, cpu_s=0.5),
             instance("p", 10, "driver", 1, cpu_s=1),
             instance("p", "x", "driver", 1, cpu_s=1),
             instance("p", 30, "driver", 1),
@@ -155,7 +168,7 @@ class CpuTests(unittest.TestCase):
         ]
         series = MODULE.cpu_samples(facts)
         self.assertEqual(list(series), ["1@s1"])
-        self.assertEqual([(t, c) for t, c, _ in series["1@s1"]], [(10.0, 1.0), (20.0, 2.0)])
+        self.assertEqual([(t, c) for t, c, _ in series["1@s1"]], [(10.0, 1.0), (20.0, 0.5)])
 
     def test_the_window_is_bounded_by_the_nearest_outer_samples(self) -> None:
         def row(name, *points):

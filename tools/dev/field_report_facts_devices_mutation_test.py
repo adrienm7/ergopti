@@ -49,7 +49,11 @@ class KarabinerTests(Files):
                         {
                             "manipulators": [
                                 {
-                                    "to": [{"shell_command": "secret"}, "text"],
+                                    "to": [
+                                        {"shell_command": "secret"},
+                                        "shell_command",
+                                        {"key_code": "a"},
+                                    ],
                                     "to_if_alone": [{"shell_command": "s"}],
                                 },
                                 {},

@@ -9,8 +9,14 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local RepoRoot = require("core.text.engine.repo_root")
 
-dofile(helpers.driver_root() .. "/../linux/tests/unit/core/fs/test_engine_storage_owned_gates.lua")
+local function linux_suite(name)
+	dofile(helpers.driver_root() .. "/" .. RepoRoot.id_from_tree("ergoptia.linux", "tests/unit/core/fs/" .. name))
+end
+
+linux_suite("test_engine_storage_owned_values.lua")
+linux_suite("test_engine_storage_owned_gates.lua")
 
 local Owned = require("core.fs.engine.storage_owned")
 
