@@ -448,12 +448,11 @@ tbody tr.unavailable {
 tbody tr.group .reason {
 	color: var(--text-dim);
 	font-weight: 400;
-	margin-inline-start: 0.5rem;
 }
 
 /* Alone on its line, it starts on the edge of the group's name. */
-tbody tr.group .group-tools > .reason:first-child {
-	margin-inline-start: 0;
+tr.group * + .reason {
+	margin-inline-start: 0.5rem;
 }
 
 tbody tr.unavailable,
