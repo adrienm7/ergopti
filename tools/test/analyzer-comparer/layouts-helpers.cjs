@@ -22,7 +22,7 @@ const EN = strings('en');
 const say = (key, values = {}) =>
 	EN[`layout_analysis.${key}`].replace(/\{(\w+)\}/g, (all, name) => String(values[name]));
 
-const KEPT = ['bepo', 'ergol', 'ergopti', 'qwerty', 'azerty', 'colemak'];
+const KEPT = ['bepo', 'ergol', 'qwerty', 'azerty', 'colemak'];
 const BUILTINS = ['fr_swann', 'en_subtitles_words', 'code_python', 'en_carroll_alice'];
 let whole = null;
 
