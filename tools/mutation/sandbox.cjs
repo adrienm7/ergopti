@@ -21,6 +21,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { bashExecutable } = require('../lib/git-bash.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
@@ -50,7 +51,7 @@ function openSandboxes(count, files) {
 		const root = path.join(base, `w${index}`);
 		fs.mkdirSync(root);
 		const copy = spawnSync(
-			'bash',
+			bashExecutable(),
 			[
 				'-c',
 				'set -o pipefail; tar -C "$1" --null -T "$2" -cf - | tar -C "$3" -xf -',

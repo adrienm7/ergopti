@@ -1,4 +1,4 @@
---- tools/mutation/coverage.lua
+-- tools/mutation/coverage.lua
 
 --- ==============================================================================
 --- MODULE: Mutation Line Coverage

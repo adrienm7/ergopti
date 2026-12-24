@@ -45,10 +45,11 @@ function definitions(source) {
 /** Prepares the lane: opens one desktop per worker. */
 async function openAhkLane({ tests, roots }) {
 	const root = rel('ergoptia.windows');
+	const suite = path.posix.join(root, 'tests');
 	const session = wine.openSession(roots.length);
 	const chosen = allFiles(path.join(REPO_ROOT, root))
 		.filter((file) => file.startsWith('unit/'))
-		.map((file) => `${root}/tests/${file}`)
+		.map((file) => path.posix.join(suite, file))
 		.filter(tests);
 	if (chosen.length === 0) throw new Error('the windows lane selects no unit test file');
 	const texts = new Map(
@@ -72,8 +73,8 @@ async function openAhkLane({ tests, roots }) {
 		const result = await runFiles(
 			session,
 			session.desktops[worker],
-			path.join(roots[worker], root, 'tests'),
-			files.map((file) => file.slice(root.length + '/tests/'.length)),
+			path.join(roots[worker], suite),
+			files.map((file) => path.posix.relative(suite, file)),
 			null,
 			Date.now() + DEADLINE_MS
 		);
@@ -83,7 +84,6 @@ async function openAhkLane({ tests, roots }) {
 		new Set(result.tests.filter((test) => test.status === 'pass').map((test) => test.test));
 
 	return {
-		red: [],
 		hashOf: (file) => hashes.get(file),
 		loads: (list) => list.map(() => true),
 		select(paths, mutant) {

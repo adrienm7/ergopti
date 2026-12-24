@@ -60,7 +60,6 @@ const LANGUAGES = {
 };
 const LOGGER = /^(?:logger|log|_?log(?:ger)?_?\w*)$/i;
 const CLOSING = { '(': ')', '[': ']', '{': '}' };
-const CONTINUES = new Set(['operator']);
 // A statement starts with a name and never with one of these.
 const KEYWORDS = new Set(
 	(
@@ -129,19 +128,21 @@ function rawLines(source, language) {
 	return raw;
 }
 
-/** The token index ending the condition an if, elseif, while or until opens. */
-function conditionEnd(tokens, start, language) {
-	if (language === 'lua') {
-		let depth = 0;
-		for (let index = start; index < tokens.length; index += 1) {
-			const { text, type } = tokens[index];
-			if (type === 'operator' && CLOSING[text]) depth += 1;
-			if (type === 'operator' && Object.values(CLOSING).includes(text)) depth -= 1;
-			if (type === 'name' && text === 'function') return -1;
-			if (depth === 0 && (text === 'then' || text === 'do')) return index;
-		}
-		return -1;
+/** The token index of the `then` or `do` ending a Lua condition, or -1. */
+function luaConditionEnd(tokens, start) {
+	for (let index = start; index < tokens.length; index += 1) {
+		const { text, type } = tokens[index];
+		if (type === 'operator' && CLOSING[text]) {
+			index = closing(tokens, index);
+			if (index === -1) return -1;
+		} else if (text === 'function') return -1;
+		else if (text === 'then' || text === 'do') return index;
 	}
+	return -1;
+}
+
+/** The token index after an AutoHotkey condition: its parentheses, else its line. */
+function ahkConditionEnd(tokens, start) {
 	if (tokens[start]?.text === '(') {
 		const close = closing(tokens, start);
 		const next = tokens[close + 1];
@@ -149,7 +150,7 @@ function conditionEnd(tokens, start, language) {
 			return close + 1;
 	}
 	let index = start;
-	while (index < tokens.length && tokens[index].line === tokens[start].line) {
+	while (tokens[index]?.line === tokens[start]?.line && index < tokens.length) {
 		if (tokens[index].text === '{') return index;
 		index += 1;
 	}
@@ -173,6 +174,91 @@ function returnEnd(tokens, start) {
 	return index;
 }
 
+/** Whether a token ends a value, so that a sign after it is binary. */
+function endsValue(token) {
+	if (!token) return false;
+	if (token.type === 'operator') return [')', ']', '}'].includes(token.text);
+	return !(token.type === 'name' && KEYWORDS.has(token.text));
+}
+
+/** Mutants of an operator: comparisons, arithmetic, a sign or a negation. */
+function operatorMutants({ tokens, rules, add }, index) {
+	const { text } = tokens[index];
+	for (const swap of rules.swaps[text] || []) add(index, index, swap, 'comparison');
+	const binary = endsValue(tokens[index - 1]);
+	if (ARITHMETIC[text] && binary) add(index, index, ARITHMETIC[text], 'arithmetic');
+	if (text === '-' && !binary) add(index, index, '', 'sign');
+	if (rules.negation.has(text)) add(index, index, '', 'negation');
+}
+
+/** Mutants of a number or a string. */
+function literalMutants({ tokens, kept, add }, index) {
+	const { type, text } = tokens[index];
+	if (type === 'number') {
+		const value = Number(text);
+		if (Number.isFinite(value)) add(index, index, String(value + 1), 'number');
+	} else if (!kept.has(index)) {
+		const empty = /^(?:""|''|\[=*\[\]=*\])$/.test(text);
+		add(index, index, empty ? '"mutated"' : '""', 'string');
+	}
+}
+
+/** Mutants of true, false, and, or, not. */
+function wordMutants({ tokens, rules, language, add }, index, word) {
+	const following = tokens[index + 1]?.text;
+	// A table key or a parameter label is a name, not a value.
+	const label = following === '=' || (language === 'ahk' && following === ':');
+	const swap = rules.words[word];
+	if (swap && !label) add(index, index, swap, /^(?:and|or)$/.test(word) ? 'logic' : 'boolean');
+	if (rules.negation.has(word)) add(index, index, '', 'negation');
+}
+
+/** A whole condition forced: a loop only to false, since true never ends. */
+function conditionMutants({ tokens, language, add }, index, word) {
+	if (!['if', 'elseif', 'while'].includes(word)) return;
+	const end = (language === 'lua' ? luaConditionEnd : ahkConditionEnd)(tokens, index + 1);
+	if (end <= index + 1) return;
+	for (const forced of word === 'while' ? ['false'] : ['true', 'false'])
+		add(index + 1, end - 1, language === 'ahk' ? `(${forced})` : forced, 'condition');
+}
+
+/** A returned value replaced by nothing. */
+function returnMutants({ tokens, rules, add }, index, word) {
+	const value = tokens[index + 1];
+	if (word !== 'return' || value?.line !== tokens[index].line) return;
+	const end = returnEnd(tokens, index + 1);
+	const plain = end === index + 2 && /^(?:nil|true|false|"")$/i.test(value.text);
+	if (end > index + 1 && !plain) add(index + 1, end - 1, rules.nothing, 'return');
+}
+
+/** Whether a statement can start at a token. */
+function opensStatement({ tokens, rules }, index) {
+	const before = tokens[index - 1];
+	if (!before || rules.openers.has(before.text)) return true;
+	return before.line < tokens[index].line && endsValue(before);
+}
+
+/** A call made for its effect, removed. */
+function statementMutants(context, index, word) {
+	const { tokens, language, add } = context;
+	if (KEYWORDS.has(word) || !opensStatement(context, index)) return;
+	const end = callEnd(tokens, index);
+	const next = tokens[end];
+	if (end !== -1 && (!next || next.line > tokens[end - 1].line || next.text === 'end'))
+		add(index, end - 1, language === 'lua' ? 'do end' : '', 'statement');
+}
+
+/** Builds the function that records one replaced run of tokens. */
+function recorder(source, tokens, raw, mutants) {
+	return (first, last, replacement, operator) => {
+		const [start, end] = [tokens[first].start, tokens[last].end];
+		const original = source.slice(start, end);
+		if (original === replacement || raw.has(tokens[first].line)) return;
+		const [line, endLine] = [tokens[first].line, tokens[last].line];
+		mutants.push({ start, end, line, endLine, original, replacement, operator });
+	};
+}
+
 /**
  * Lists the mutants of one source file, in source order.
  * @param {string} source File text.
@@ -183,78 +269,20 @@ function listMutants(source, language) {
 	const rules = LANGUAGES[language];
 	if (!rules) throw new Error(`no mutation operators for ${language}`);
 	const tokens = tokenize(source, language);
-	const kept = protectedStrings(tokens);
-	const raw = rawLines(source, language);
 	const mutants = [];
-	const add = (first, last, replacement, operator) => {
-		const [start, end] = [tokens[first].start, tokens[last].end];
-		const original = source.slice(start, end);
-		if (original === replacement || raw.has(tokens[first].line)) return;
-		mutants.push({
-			start,
-			end,
-			line: tokens[first].line,
-			endLine: tokens[last].line,
-			original,
-			replacement,
-			operator
-		});
-	};
-	tokens.forEach((token, index) => {
-		const before = tokens[index - 1];
-		const after = tokens[index + 1];
-		const word = rules.caseless ? token.text.toLowerCase() : token.text;
-		const member = before && /^[.:]$/.test(before.text) && before.type === 'operator';
-		if (token.type === 'operator') {
-			for (const swap of rules.swaps[token.text] || []) add(index, index, swap, 'comparison');
-			// A sign belongs to its number; only a subtraction or an addition is swapped.
-			const binary =
-				before &&
-				(before.type !== 'operator' || [')', ']', '}'].includes(before.text)) &&
-				!(before.type === 'name' && KEYWORDS.has(before.text));
-			if (ARITHMETIC[token.text] && binary) add(index, index, ARITHMETIC[token.text], 'arithmetic');
-			if (rules.negation.has(token.text)) add(index, index, '', 'negation');
-			return;
-		}
-		if (token.type === 'number') {
-			const value = Number(token.text);
-			if (Number.isFinite(value)) add(index, index, String(value + 1), 'number');
-			return;
-		}
-		if (token.type === 'string') {
-			if (kept.has(index)) return;
-			const empty = /^(?:""|''|\[=*\[\]=*\])$/.test(token.text);
-			add(index, index, empty ? '"mutated"' : '""', 'string');
-			return;
-		}
-		if (member) return;
-		// A table key or a parameter label is a name, not a value.
-		if (rules.words[word] && after?.text !== '=' && !(language === 'ahk' && after?.text === ':'))
-			add(index, index, rules.words[word], word === 'and' || word === 'or' ? 'logic' : 'boolean');
-		if (rules.negation.has(word)) add(index, index, '', 'negation');
-		if (['if', 'elseif', 'while'].includes(word)) {
-			const end = conditionEnd(tokens, index + 1, language);
-			if (end > index + 1)
-				for (const forced of word === 'while' ? ['false'] : ['true', 'false'])
-					add(index + 1, end - 1, language === 'ahk' ? `(${forced})` : forced, 'condition');
-		}
-		if (word === 'return' && after && after.line === token.line) {
-			const end = returnEnd(tokens, index + 1);
-			const only = end === index + 2 && /^(?:nil|true|false|""|"")$/i.test(after.text);
-			if (end > index + 1 && !only) add(index + 1, end - 1, rules.nothing, 'return');
-		}
-		const opens =
-			!before ||
-			rules.openers.has(before.text) ||
-			(before.line < token.line &&
-				!(CONTINUES.has(before.type) && ![')', ']', '}'].includes(before.text)) &&
-				!KEYWORDS.has(before.text));
-		if (opens && !KEYWORDS.has(word)) {
-			const end = callEnd(tokens, index);
-			const next = tokens[end];
-			if (end !== -1 && (!next || next.line > tokens[end - 1].line || next.text === 'end'))
-				add(index, end - 1, language === 'lua' ? 'do end' : '', 'statement');
-		}
+	const add = recorder(source, tokens, rawLines(source, language), mutants);
+	const context = { tokens, rules, language, add, kept: protectedStrings(tokens) };
+	tokens.forEach(({ type, text }, index) => {
+		if (type === 'operator') return operatorMutants(context, index);
+		if (type !== 'name') return literalMutants(context, index);
+		// A member's name is part of what is called or read.
+		if (/^[.:]$/.test(tokens[index - 1]?.text)) return undefined;
+		const word = rules.caseless ? text.toLowerCase() : text;
+		wordMutants(context, index, word);
+		conditionMutants(context, index, word);
+		returnMutants(context, index, word);
+		statementMutants(context, index, word);
+		return undefined;
 	});
 	return mutants;
 }
