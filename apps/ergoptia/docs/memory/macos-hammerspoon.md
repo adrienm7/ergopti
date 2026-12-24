@@ -1484,7 +1484,10 @@ every tap dance is ruled before the other tap-hold keys, because a key-down sett
 general dance stands in front of the keyboard's own plain key. Each keyboard's dance has variables of its own (`_k<n>`).
 A key combination consumes what its first key holds, so it is copied for a keyboard that holds something else there. With
 no keyboard set apart the graph is byte for byte the older one. Serial numbers need Karabiner 16.99.20, later than the
-runtime Ergopti ships: identify by vendor, product and `is_built_in_keyboard`. Action: whatever asks which actions a key
+runtime Ergopti ships: identify by vendor, product and `is_built_in_keyboard`. A key outside the tap-hold catalogue accepts Caps Lock alone, so Command+A
+stays itself when only A is set; a chord lists its modifiers as mandatory, which takes them from what its action types.
+A chord on a tap-hold key is ruled before every dance, or the key's dance would take the press. Karabiner keeps the last
+key of an action down and macOS repeats it: `once` marks it `repeat = false`. Action: whatever asks which actions a key
 can run reads `all_bindings` (`tap_hold/engine/keyboards_apart.lua`), never `tap_hold_config` alone.
 
 ### project-karabiner-unlisted-held-modifier-blocks-the-rule

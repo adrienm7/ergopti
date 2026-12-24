@@ -9,15 +9,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Model = require("tests.support.karabiner_model")
-local TOKEN = "0123456789abcdef0123456789abcdef"
 local CAPS, SPACE, ESCAPE = "caps_lock", "spacebar", "escape"
 
-local Generator
-helpers.with_fresh_modules({ "keyboard.engine.runtime.generator", "core.fs.adapters.file_system", "core.logger.engine.logger" }, function()
-	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-	Generator = helpers.load_with_stubs("keyboard.engine.runtime.generator")
-end)
+local Player = require("tests.support.keyboard.engine.keyboards_player")
+local Generator, play, TOKEN = Player.Generator, Player.play, Player.TOKEN
 local FIELDS = require("keyboard.engine.runtime.defaults").tap_dance_fields
 
 -- The keyboards the keys come from: any one, the pad set apart, the Mac's own.
@@ -43,7 +38,9 @@ local COMBO = { id = "caps_escape", label = "caps + escape",
 --- @param keyboards table|nil Keyboard id -> { key id -> binding }.
 --- @param extra table|nil Other state fields.
 local function rules_of(general, keyboards, extra)
-	local state = { tap_hold_config = general, keyboards_apart = keyboards, mod_combos_config = {},
+	local apart = keyboards and {}
+	for id, keys in pairs(keyboards or {}) do apart[id] = { keys = keys, definitions = {}, chords = {} } end
+	local state = { tap_hold_config = general, keyboards_apart = apart, mod_combos_config = {},
 		tap_hold_timeout_ms = 200, simultaneous_threshold_ms = 50, combo_symmetric = false, lone_modifier_tap_max_ms = 0 }
 	for field, value in pairs(extra or {}) do state[field] = value end
 	local built, err = Generator.build_karabiner_json(state, ACTIONS, KEYS, extra and extra.mod_combos_config and { COMBO } or {}, {},
@@ -53,29 +50,7 @@ local function rules_of(general, keyboards, extra)
 end
 
 local function engine_of(...)
-	return Model.new(rules_of(...), { variables = { [Generator.mode_variable_name(TOKEN)] = 1 } })
-end
-
---- Plays { at, "down"|"up", key, keyboard } and returns the digits and letters
---- an application reads, with their flags.
-local function play(engine, events)
-	local before, now = #engine:emissions(), events[1][1]
-	for _, event in ipairs(events) do
-		engine:advance(event[1] - now)
-		now, engine.device = event[1], event[4]
-		engine[event[2]](engine, event[3], event[2] == "up" or nil)
-	end
-	engine:advance(2000)
-	local out = {}
-	for index, event in ipairs(engine:emissions()) do
-		if index > before and event.key_code and event.phase ~= "release" and event.key_code:match("^[%da-z]$") then
-			local flags = {}
-			for flag in pairs(event.flags) do flags[#flags + 1] = flag end
-			table.sort(flags)
-			out[#out + 1] = event.key_code .. (#flags > 0 and "+" .. table.concat(flags, "+") or "")
-		end
-	end
-	return table.concat(out, " ")
+	return Player.engine(rules_of(...))
 end
 
 local function tap(key, keyboard) return { { 0, "down", key, keyboard }, { 80, "up", key, keyboard } } end

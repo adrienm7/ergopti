@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Reads the `[keyboards]` tables of tap_hold.toml into the bindings the
 --- Karabiner generator builds rules from (keyboard/engine/runtime/
---- keyboard_rules.lua): the tap-hold keys that do something else on one keyboard.
+--- keyboard_rules.lua): the keys and chords that do something else on one keyboard.
 ---
 --- FEATURES & RATIONALE:
 --- 1. A key is named by its physical code, never by position: Karabiner takes
@@ -21,21 +21,34 @@ local Keyboards = require("tap_hold.engine.keyboards")
 local LEAF = require("settings.engine.keys").LEAF
 local Logger = require("core.logger.engine.logger")
 local Outdated = require("settings.engine.migration.outdated")
+local TableUtil = require("core.text.engine.table_util")
 local TapHoldFile = require("tap_hold.engine.file")
 local ValueCheck = require("settings.engine.value_check")
 
 local LOG = "karabiner"
 local KEY_DELAY_KEY = ValueCheck.KEY.TAP_HOLD_KEYS_ANY_TIME_ACTIVATION_SECONDS
 
---- The macOS tap-hold keys by physical code: { CapsLock = "caps_lock" }.
+-- The modifier keys, by the chord modifier each is: a chord ends with none of them.
+local MODIFIER_KEYS = { ShiftLeft = true, ShiftRight = true, ControlLeft = true, ControlRight = true,
+	AltLeft = true, AltRight = true, MetaLeft = true, MetaRight = true }
+
+--- The Karabiner definition of each key by its physical code: the tap-hold
+--- catalogue's own, whose rules then apply, else one that types. The latter is
+--- itself while a modifier is held, so Command+A stays Command+A when only KeyA
+--- is set: its `from` accepts Caps Lock alone.
 --- @param key_defs table tap_hold_keys.json.
---- @return table
-local function key_ids_by_code(key_defs)
-	local ids, by_code = {}, {}
-	for _, key_def in ipairs(key_defs) do ids[key_def.from.key_code] = key_def.id end
+--- @return table by_code { CapsLock = its entry of key_defs, KeyA = { id = "KeyA",
+---   label, from, typing = true, added = true } }
+local function definitions_by_code(key_defs)
+	local catalogued, by_code = {}, {}
+	for _, key_def in ipairs(key_defs) do catalogued[key_def.from.key_code] = key_def end
 	for code, record in pairs(TapHoldFile.physical_keys()) do
-		local id = type(record.karabiner) == "table" and ids[record.karabiner.key_code]
-		if id then by_code[code] = id end
+		local named = type(record.karabiner) == "table" and (record.kind or "key") == "key" and record.karabiner or nil
+		if named then
+			by_code[code] = catalogued[named.key_code] or { id = code, label = code, added = true, typing = not MODIFIER_KEYS[code],
+				from = { key_code = named.key_code, consumer_key_code = named.consumer_key_code,
+					modifiers = { optional = { MODIFIER_KEYS[code] and "any" or "caps_lock" } } } }
+		end
 	end
 	return by_code
 end
@@ -57,34 +70,61 @@ local function binding_of(entry, segments, path, key_id)
 	return binding
 end
 
+--- One keyboard's keys.
+--- @return table keys key id -> binding
+--- @return table definitions Array of the definitions the catalogue lacks.
+local function keys_of(id, stored, by_code, path)
+	local keys, definitions = {}, {}
+	for _, code in ipairs(TableUtil.sorted_keys(stored)) do
+		local key_def = by_code[code]
+		if key_def then
+			keys[key_def.id] = binding_of(stored[code], { Keyboards.SECTION, id, "keys", code }, path, key_def.id)
+			if key_def.added then definitions[#definitions + 1] = key_def end
+		else
+			Logger.info(LOG, "Key '%s' set apart on '%s' is unknown to this build: it stays the keyboard's.", code, id)
+		end
+	end
+	return keys, definitions
+end
+
+--- One keyboard's chords.
+--- @return table Array of { name, mods, from, key_id = the tap-hold key it ends with, tap }.
+local function chords_of(id, stored, by_code, path)
+	local chords = {}
+	for _, name in ipairs(TableUtil.sorted_keys(stored)) do
+		local chord, segments = Keyboards.parse_chord(name), { Keyboards.SECTION, id, "chords", name }
+		local key_def = by_code[chord.code]
+		if MODIFIER_KEYS[chord.code] then
+			Outdated.report_in_file(path, segments, "a chord ends with a key that is no modifier", Logger)
+		elseif key_def then
+			local binding = TapHoldFile.key_binding({ tap_action = stored[name] }, table.concat(segments, "."), path, key_def.id)
+			chords[#chords + 1] = { name = name, mods = chord.mods, from = key_def.from,
+				key_id = not key_def.added and key_def.id or nil, tap = binding.tap or "none" }
+		else
+			Logger.info(LOG, "Chord '%s' set apart on '%s' is unknown to this build: it stays the keyboard's.", name, id)
+		end
+	end
+	return chords
+end
+
 --- Reads the keyboards set apart.
 --- @param document table The decoded file, or its model, which carries the
 ---   section as it is.
 --- @param shapes table|nil Its shape receipt.
 --- @param key_defs table tap_hold_keys.json.
 --- @param path string The file, named by warnings.
---- @return table|nil keyboards id -> { macOS key id -> binding }; nil when no key
----   is set apart.
+--- @return table|nil keyboards id -> { keys = { key id -> binding }, definitions, chords };
+---   nil when nothing is set apart.
 function M.read(document, shapes, key_defs, path)
 	local read = Keyboards.read(document,
 		function(value) return type(value) == "table" and not (shapes and shapes.arrays[value]) end,
 		function(segments, detail) Outdated.report_in_file(path, segments, detail, Logger) end)
 	if not read then return nil end
-	local key_ids, result = key_ids_by_code(key_defs), {}
+	local by_code, result = definitions_by_code(key_defs), {}
 	for id, keyboard in pairs(read) do
-		local bindings = {}
-		for code, entry in pairs(keyboard.keys) do
-			local key_id = key_ids[code]
-			if key_id then
-				bindings[key_id] = binding_of(entry, { Keyboards.SECTION, id, "keys", code }, path, key_id)
-			else
-				Logger.info(LOG, "Key '%s' set apart on '%s' is no tap-hold key: this build leaves it to the keyboard.", code, id)
-			end
-		end
-		if next(keyboard.chords) then
-			Logger.info(LOG, "The chords set apart on '%s' are kept in the file: this build does not run them.", id)
-		end
-		if next(bindings) then result[id] = bindings end
+		local keys, definitions = keys_of(id, keyboard.keys, by_code, path)
+		local chords = chords_of(id, keyboard.chords, by_code, path)
+		if next(keys) or #chords > 0 then result[id] = { keys = keys, definitions = definitions, chords = chords } end
 	end
 	return next(result) and result or nil
 end
@@ -98,8 +138,9 @@ function M.all_bindings(state)
 	if not state.keyboards_apart then return state.tap_hold_config end
 	local all = {}
 	for key_id, binding in pairs(state.tap_hold_config) do all[key_id] = binding end
-	for id, bindings in pairs(state.keyboards_apart) do
-		for key_id, binding in pairs(bindings) do all[Keyboards.binding(id, key_id)] = binding end
+	for id, keyboard in pairs(state.keyboards_apart) do
+		for key_id, binding in pairs(keyboard.keys) do all[Keyboards.binding(id, key_id)] = binding end
+		for _, chord in ipairs(keyboard.chords) do all[Keyboards.binding(id, chord.name)] = { tap = chord.tap, hold = "none" } end
 	end
 	return all
 end

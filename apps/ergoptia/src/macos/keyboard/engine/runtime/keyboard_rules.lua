@@ -81,33 +81,86 @@ local function combination_rules(ports, build, own, held)
 	return TableUtil.deep_equal(rules, build.rules) and {} or rules
 end
 
+--- An action that runs once a press. Karabiner keeps the last key of a list down,
+--- and macOS repeats it: a copy held on a pad would copy over and over. A tap that
+--- is one bare key (Backspace) repeats as that key.
+--- @param action table
+--- @return table
+function M.once(action)
+	local events = action.karabiner_to or {}
+	local last = events[#events]
+	if last == nil or last.key_code == nil and last.consumer_key_code == nil or #events == 1 and not last.modifiers then return action end
+	local copy = {}
+	for field, value in pairs(action) do copy[field] = value end
+	copy.karabiner_to = TableUtil.deep_copy_with_keys(events)
+	copy.karabiner_to[#events]["repeat"] = false
+	return copy
+end
+
+--- The catalogue's keys, then the ones a keyboard adds.
+local function all_definitions(key_defs, added)
+	local all = {}
+	for _, key_def in ipairs(key_defs) do all[#all + 1] = key_def end
+	for _, key_def in ipairs(added) do all[#all + 1] = key_def end
+	return all
+end
+
+-- What Karabiner calls a chord's modifiers, either side.
+local CHORD_MODIFIERS = { { "ctrl", "control" }, { "alt", "option" }, { "shift", "shift" }, { "super", "command" } }
+
+--- The rule of one chord: it takes its modifiers, so the action types without them.
+--- @return table rule
+local function chord_rule(ports, chord)
+	local mandatory, action = {}, M.once(ports.action(chord.tap, chord.name))
+	for _, names in ipairs(CHORD_MODIFIERS) do
+		if chord.mods[names[1]] then mandatory[#mandatory + 1] = names[2] end
+	end
+	local name = chord.from.key_code or chord.from.consumer_key_code
+	local to, after = { ports.ledger(name, false) }, { ports.ledger(name, true) }
+	for _, event in ipairs(ports.marked_tap(action.karabiner_to or {}, true)) do to[#to + 1] = event end
+	for _, event in ipairs(action.karabiner_to_after_key_up or {}) do after[#after + 1] = event end
+	return { description = chord.name .. ": " .. tostring(action.label), manipulators = { { type = "basic",
+		from = { key_code = chord.from.key_code, consumer_key_code = chord.from.consumer_key_code,
+			modifiers = { mandatory = mandatory, optional = { "caps_lock" } } },
+		to = to, to_after_key_up = after } } }
+end
+
 --- Builds the rules of every keyboard set apart, and makes the general rules of
 --- the same keys stand down there.
---- @param keyboards table|nil Keyboard id -> { key id -> binding }
+--- @param keyboards table|nil Keyboard id -> { keys, definitions, chords }
 ---   (tap_hold/engine/keyboards_apart.lua).
 --- @param key_defs table tap_hold_keys.json.
 --- @param general table { rules = key id -> the general rule, held = key code ->
 ---   held state, combinations = the generator's combo_builds }.
 --- @param ports table { build_key(key_def, binding, rank) -> { rule, dance, held },
----   build_combination(build, first_held, held) -> rules }.
---- @return table keys Array of { rule, key_id, dance, timeout_ms, wait_ms }.
+---   build_combination(build, first_held, held) -> rules, action(id), marked_tap(events),
+---   ledger(key_code, release) -> event }.
+--- @return table keys Array of { rule, key_id, dance, timeout_ms, wait_ms, chord, first }.
 --- @return table combinations Array of { rule, before = the general rule it goes in front of }.
 function M.build(keyboards, key_defs, general, ports)
 	local keys, combinations, apart_on = {}, {}, {}
 	for rank, id in ipairs(TableUtil.sorted_keys(keyboards or {})) do
 		local own, held = {}, {}
 		for code, state in pairs(general.held) do held[code] = state end
-		for _, key_def in ipairs(key_defs) do
-			local binding = keyboards[id][key_def.id]
+		for _, chord in ipairs(keyboards[id].chords) do
+			local rule = chord_rule(ports, chord)
+			rule.description = rule.description .. " [" .. id .. "]"
+			condition_on(rule, "device_if", { id })
+			keys[#keys + 1] = { rule = rule, chord = true, first = chord.key_id ~= nil }
+		end
+		for _, key_def in ipairs(all_definitions(key_defs, keyboards[id].definitions)) do
+			local binding = keyboards[id].keys[key_def.id]
 			if binding then
 				local built = ports.build_key(key_def, binding, rank)
 				built.rule.description = built.rule.description .. " [" .. id .. "]"
 				condition_on(built.rule, "device_if", { id })
 				keys[#keys + 1] = { rule = built.rule, key_id = key_def.id, dance = built.dance,
 					timeout_ms = built.timeout_ms, wait_ms = built.wait_ms }
-				own[key_def.from.key_code], held[key_def.from.key_code] = true, built.held
-				apart_on[key_def.id] = apart_on[key_def.id] or {}
-				table.insert(apart_on[key_def.id], id)
+				if general.rules[key_def.id] then
+					own[key_def.from.key_code], held[key_def.from.key_code] = true, built.held
+					apart_on[key_def.id] = apart_on[key_def.id] or {}
+					table.insert(apart_on[key_def.id], id)
+				end
 			end
 		end
 		for _, build in ipairs(general.combinations) do
@@ -165,6 +218,23 @@ function M.place_keys(rules, keys, tap_holds)
 			for _, key in ipairs(keys) do ordered[#ordered + 1] = key.rule end
 		end
 		ordered[#ordered + 1] = rule
+	end
+	return ordered
+end
+
+--- Puts the chords that end with a tap-hold key in front of every rule: a dance of
+--- that key, ruled first, would take the press.
+--- @param rules table Every rule of the build.
+--- @param keys table From M.build.
+--- @return table ordered
+function M.chords_first(rules, keys)
+	local first, ordered = {}, {}
+	for _, key in ipairs(keys) do
+		if key.first then first[key.rule], ordered[#ordered + 1] = true, key.rule end
+	end
+	if #ordered == 0 then return rules end
+	for _, rule in ipairs(rules) do
+		if not first[rule] then ordered[#ordered + 1] = rule end
 	end
 	return ordered
 end
