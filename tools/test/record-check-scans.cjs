@@ -17,7 +17,8 @@
  *    entry before held, so another OS can record a check it edits.
  *
  * USAGE:
- *     npm run record:check-scans                 the new and edited checks
+ *     npm run record:check-scans                 the new and edited checks, and those
+ *                                                a script of theirs loads one more file for
  *     npm run record:check-scans -- <id> [<id>]  these too, what the guard asks for
  *     npm run record:check-scans -- --all
  * ==============================================================================
@@ -35,6 +36,7 @@ const Scans = require('./lib/check-scans.cjs');
 const Guard = require('./lib/read-guard.cjs');
 const { loadInventory } = require('./lib/change-features.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
+const { createAddedModules, unrecordedModule } = require('./lib/module-reads.cjs');
 
 const { foldersAbove } = Scans;
 const ROOT = repoPaths.REPO_ROOT;
@@ -269,12 +271,16 @@ async function main() {
 	const entries = new Map();
 	const waiting = [];
 	const again = new Set(process.argv.slice(2));
+	const addedModules = createAddedModules();
 	for (const check of loadInventory(ROOT).checks) {
 		if (check.always === true) continue;
 		const sources = checkSources(check);
 		const source = Scans.sourceHash(sources);
 		const entry = old[check.id];
-		const isCurrent = entry?.source === source && !mayReadAdded(sources, added);
+		const isCurrent =
+			entry?.source === source &&
+			!mayReadAdded(sources, added) &&
+			unrecordedModule(entry.scans, sources, addedModules) === null;
 		if (isCurrent && !again.has('--all') && !again.has(check.id)) entries.set(check.id, entry);
 		else waiting.push({ check, source });
 	}
