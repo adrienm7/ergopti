@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/source_export_contract.lua
+--- _shared/tests/lua/layouts/sources/source_export_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Source Export Contract
@@ -13,10 +13,18 @@
 
 local M = {}
 
+local Converter = require("layouts.engine.composer.xkb_converter")
+
+-- A modifier on XKB's fifth level, and the names of the two types a conversion
+-- writes, without and with it.
+local LEVEL5 = { keys = { { xkb = "RCTL", keysym = "ISO_Level5_Shift" } } }
+local SEVEN_LEVELS = Converter.level_plan(nil).name
+local ELEVEN_LEVELS = Converter.level_plan(LEVEL5).name
+
 -- The seven-level type of xkb_types.txt, reduced to what the conversion reads.
-local TYPES = [[
+local TYPES = ([[
 xkb_types {
-    type "ERGOPTI_SEVEN_LEVEL" {
+    type "SEVEN_LEVELS" {
         modifiers = Shift + Lock + LevelThree + Control + Mod4;
         map[None] = Level1;
         map[Lock] = Level2;
@@ -29,7 +37,7 @@ xkb_types {
         level_name[Level1] = "Base";
     };
 };
-]]
+]]):gsub("SEVEN_LEVELS", SEVEN_LEVELS)
 
 local TEMPLATE = [[
 xkb_symbols "template" {
@@ -116,7 +124,7 @@ local function result_cases(helpers, Export, Json)
 		helpers.assert_eq(result.ok, true)
 		helpers.assert_contains(result.symbols, 'xkb_symbols "probe"')
 		helpers.assert_contains(result.symbols, "Probe Display")
-		helpers.assert_contains(result.symbols, 'key <AC01> { type[group1] = "ERGOPTI_SEVEN_LEVEL", [a,')
+		helpers.assert_contains(result.symbols, 'key <AC01> { type[group1] = "' .. SEVEN_LEVELS .. '", [a,')
 		helpers.assert_contains(result.compose, "<dead_acute>\t: \"´\"")
 		helpers.assert_eq(result.types, TYPES, "without a fifth level the shipped types go out unchanged")
 		-- Return keeps its own XKB key: it is listed, never converted or refused.
@@ -157,11 +165,11 @@ local function result_cases(helpers, Export, Json)
 
 	helpers.it("writes the fifth level when the layout holds a modifier on it", function()
 		local input = input_of(canonical())
-		input.level5 = { keys = { { xkb = "RCTL", keysym = "ISO_Level5_Shift" } } }
+		input.level5 = LEVEL5
 		local result = Export.xkb(input)
 		helpers.assert_eq(result.ok, true)
-		helpers.assert_contains(result.types, '"ERGOPTI_ELEVEN_LEVEL"')
-		helpers.assert_contains(result.symbols, 'type[group1] = "ERGOPTI_ELEVEN_LEVEL"')
+		helpers.assert_contains(result.types, '"' .. ELEVEN_LEVELS .. '"')
+		helpers.assert_contains(result.symbols, 'type[group1] = "' .. ELEVEN_LEVELS .. '"')
 		helpers.assert_contains(result.symbols, "<RCTL>")
 		helpers.assert_eq(#result.projection.source_levels, 11)
 	end)
@@ -203,8 +211,8 @@ local function asset_refusals(helpers, Export)
 	helpers.it("names the asset that cannot carry the conversion", function()
 		for _, case in ipairs({
 			{ "xkb_level5_plan", "the fifth level has no key", function(input) input.level5 = { keys = {} } end },
-			{ "xkb_types", "ERGOPTI_SEVEN_LEVEL", function(input)
-				input.level5, input.types = { keys = { { xkb = "RCTL", keysym = "ISO_Level5_Shift" } } }, "xkb_types {};"
+			{ "xkb_types", SEVEN_LEVELS, function(input)
+				input.level5, input.types = LEVEL5, "xkb_types {};"
 			end },
 			{ "unknown keycode convention 'jis'", nil, function(input) input.convention = "jis" end },
 			{ "xkb_conversion_failed", "bad id", function(input) input.layout_id = "bad id" end },
@@ -225,7 +233,7 @@ local function asset_refusals(helpers, Export)
 		helpers.assert_eq({ plan.ok, plan.reason }, { false, "xkb_level5_plan" })
 		helpers.assert_contains(plan.detail, "level5")
 		input = input_of(canonical())
-		input.level5, input.types = { keys = { { xkb = "RCTL", keysym = "ISO_Level5_Shift" } } }, nil
+		input.level5, input.types = LEVEL5, nil
 		local types = Export.xkb(input)
 		helpers.assert_eq({ types.ok, types.reason }, { false, "xkb_types" })
 		helpers.assert_contains(types.detail, "types")

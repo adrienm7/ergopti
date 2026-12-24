@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/export_step_contract.lua
+--- _shared/tests/lua/layouts/sources/export_step_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Editor Export Step Contract

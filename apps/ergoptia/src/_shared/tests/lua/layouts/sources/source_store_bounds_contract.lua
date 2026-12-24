@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/source_store_bounds_contract.lua
+--- _shared/tests/lua/layouts/sources/source_store_bounds_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Source Store Bounds Contract
@@ -11,7 +11,7 @@
 
 local M = {}
 
-local Fixture = require("tests.lua.layouts.source_store_fixture")
+local Fixture = require("tests.lua.layouts.sources.source_store_fixture")
 
 --- Checks that a call refuses with a detail holding a text.
 local function assert_refused(helpers, value, detail, expected, label)

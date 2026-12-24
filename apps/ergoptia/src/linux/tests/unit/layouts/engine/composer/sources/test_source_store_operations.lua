@@ -1,4 +1,4 @@
---- tests/unit/layouts/engine/composer/test_source_store_operations.lua
+--- tests/unit/layouts/engine/composer/sources/test_source_store_operations.lua
 
 --- ==============================================================================
 --- MODULE: Shared Layout Source Store Operations
@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.layouts.source_store_operations_contract").register(helpers)
+require("tests.lua.layouts.sources.source_store_operations_contract").register(helpers)

@@ -1,4 +1,4 @@
---- tests/unit/layouts/engine/composer/test_source_export.lua
+--- tests/unit/layouts/engine/composer/sources/test_source_export.lua
 
 --- ==============================================================================
 --- MODULE: Shared Layout Source Export
@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.layouts.source_export_contract").register(helpers)
+require("tests.lua.layouts.sources.source_export_contract").register(helpers)

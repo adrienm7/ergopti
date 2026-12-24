@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/source_emulation_table_contract.lua
+--- _shared/tests/lua/layouts/sources/source_emulation_table_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Source Emulation Table Contract
@@ -12,9 +12,12 @@
 
 local M = {}
 
+-- What the source compiler writes at the head of a table.
+local FORMAT = require("layouts.engine.composer.source_emulation").FORMAT
+
 --- A table with one native layer, after the given fields are set.
 local function table_of(fields)
-	local source = { format = "ergopti-layout-emulation", version = 1, layout = "probe",
+	local source = { format = FORMAT, version = 1, layout = "probe",
 		layers = { { id = "base", native = true, selectors = { { required = {}, optional = {} } }, keys = {} } } }
 	for field, value in pairs(fields or {}) do source[field] = value end
 	return source
@@ -179,11 +182,11 @@ local function record_cases(helpers, Engine)
 	end)
 
 	helpers.it("compiles a table that holds nothing", function()
-		local model = Engine.compile({ format = "ergopti-layout-emulation", version = 1 })
+		local model = Engine.compile({ format = FORMAT, version = 1 })
 		helpers.assert_eq({ model.layers, model.shortcuts, model.tap_holds, model.remaps, model.custom }, { {}, {}, {}, {}, {} })
 		helpers.assert_eq({ model.magic, model.dead_keys, model.modifier_keys }, { {}, {}, {} })
-		assert_refused(helpers, Engine, "x", "not an ergopti-layout-emulation version 1 table")
-		assert_refused(helpers, Engine, nil, "not an ergopti-layout-emulation version 1 table")
+		assert_refused(helpers, Engine, "x", "not an " .. FORMAT .. " version 1 table")
+		assert_refused(helpers, Engine, nil, "not an " .. FORMAT .. " version 1 table")
 	end)
 
 	helpers.it("knows both sides of the modifiers that have two, and no other", function()

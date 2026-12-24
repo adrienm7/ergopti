@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layout_extension_content_contract.lua
+--- _shared/tests/lua/layouts/sources/layout_extension_content_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Extension Content Contract
@@ -173,7 +173,7 @@ local function download_cases(helpers, Extension)
 		for index, request in ipairs(log.gets) do
 			urls[index] = request.url
 			helpers.assert_eq(request.timeout_ms, 50)
-			helpers.assert_eq(request.headers, { ["User-Agent"] = "ErgoptiPlus-Layouts/1.0" })
+			helpers.assert_eq(request.headers, { ["User-Agent"] = require("layouts.engine.registry.registry_core").USER_AGENT })
 		end
 		helpers.assert_eq(urls, { "https://example.test/dev/registry/sample/manifest.toml",
 			"https://example.test/dev/registry/sample/sample.keylayout",
@@ -346,10 +346,10 @@ local function root_cases(helpers, Extension)
 	end)
 
 	helpers.it("gives the shipped family's folder when the app ships its manifest", function()
-		local settings, asked = { ergopti_family = "ergopti" }, {}
+		local settings, asked = { ergopti_family = "family" }, {}
 		local function exists(path) asked[#asked + 1] = path; return true end
-		helpers.assert_eq(Extension.shipped_root("/app/registry/", settings, exists), { pack = "/app/registry/ergopti" })
-		helpers.assert_eq(asked, { "/app/registry/ergopti/manifest.toml" })
+		helpers.assert_eq(Extension.shipped_root("/app/registry/", settings, exists), { pack = "/app/registry/family" })
+		helpers.assert_eq(asked, { "/app/registry/family/manifest.toml" })
 		helpers.assert_eq(Extension.shipped_root("/app/registry/", settings, function() return false end), nil)
 		helpers.assert_eq(Extension.shipped_root(nil, settings, exists), nil)
 		helpers.assert_eq(Extension.shipped_root("", settings, exists), nil)
@@ -359,13 +359,13 @@ local function root_cases(helpers, Extension)
 	helpers.it("requires the registry settings and an exists function", function()
 		local exists = function() return true end
 		for label, arguments in pairs({ no_settings = { nil, exists }, bad_family = { { ergopti_family = "../x" }, exists },
-			no_exists = { { ergopti_family = "ergopti" }, nil } }) do
+			no_exists = { { ergopti_family = "family" }, nil } }) do
 			local ok, err = pcall(Extension.shipped_root, "/app/", arguments[1], arguments[2])
 			helpers.assert_eq(ok, false, label)
 			helpers.assert_eq(err, "shipped_root needs the registry settings and an exists function", label)
 		end
 		-- The caller's mistake is reported even where no registry is shipped.
-		helpers.assert_eq(pcall(Extension.shipped_root, nil, { ergopti_family = "ergopti" }, nil), false)
+		helpers.assert_eq(pcall(Extension.shipped_root, nil, { ergopti_family = "family" }, nil), false)
 	end)
 end
 
