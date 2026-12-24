@@ -51,7 +51,6 @@
 			"macos/tests/fixtures/toml_samples",
 			"macos/tests/stubs",
 			"macos/tests/support/apps",
-			"macos/tests/support/core/lifecycle",
 			"macos/tests/support/keymap",
 			"macos/tests/support/network",
 			"macos/tests/support/platform",
