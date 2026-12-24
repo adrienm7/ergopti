@@ -337,7 +337,8 @@ function measureReading(options) {
 		// stacks there: the lower line is under an overlay when an opaque box
 		// above it, outside its own ancestors, is or sits in a dialog, a sticky
 		// bar, or a fixed or absolute box covering half the window. Lines out of the
-		// window cannot be hit-tested and stay counted.
+		// window cannot be hit-tested: they stay counted, unless one is held by an
+		// open dialog with an opaque ground, which lies over the page it opens on.
 		const opaque = (element) => {
 			const style = getComputedStyle(element);
 			if (style.backgroundImage !== 'none') return true;
@@ -367,12 +368,17 @@ function measureReading(options) {
 			}
 			return null;
 		};
+		const openDialog = (element) => {
+			const dialog = element.closest('dialog[open]');
+			return dialog && opaque(dialog) ? dialog : null;
+		};
 		const underOverlay = (first, second) => {
 			const a = first.rect;
 			const b = second.rect;
 			const x = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2;
 			const y = (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2;
-			if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+			if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight)
+				return openDialog(first.element) !== openDialog(second.element);
 			const stack = document.elementsFromPoint(x, y);
 			const depth = (element) =>
 				stack.findIndex((node) => element.contains(node) || node === element);
