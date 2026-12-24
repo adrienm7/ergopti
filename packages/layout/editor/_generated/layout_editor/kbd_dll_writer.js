@@ -1655,7 +1655,9 @@ function fromSource(source, options) {
 		let capsCells;
 		if (capsLayers.size) {
 			const cellAt = (mask) => (columns.includes(mask) ? cells[columns.indexOf(mask)] : null);
-			const capsAt = (mask) => (capsLayers.has(mask) ? cellOf(capsLayers.get(mask)) : cellAt(mask));
+			// Read once: a mapping that is no character is listed once in `omitted`.
+			const capsCell = new Map([...capsLayers].map(([mask, layer]) => [mask, cellOf(layer)]));
+			const capsAt = (mask) => (capsCell.has(mask) ? capsCell.get(mask) : cellAt(mask));
 			// Each pair of a column and its Shift: unchanged, swapped (CAPLOK for the
 			// base pair, CAPLOKALTGR for the AltGr pair), or anything else, which only
 			// a Caps Lock row (SGCAPS) holds: Kana has no Caps Lock attribute of its own.

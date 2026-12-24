@@ -206,3 +206,15 @@ test('a Caps Lock row sits beside no dead key, but beside a ligature', () => {
 		}
 	]);
 });
+
+test('a Caps Lock mapping that types no character is listed once', () => {
+	const { omitted } = convert({
+		layers: [
+			base({ KeyA: 'a' }),
+			shift({ KeyA: 'A' }),
+			caps({ KeyA: { action: 'copy' } }),
+			capsShift({ KeyA: 'a' })
+		]
+	});
+	assert.deepEqual(omitted, [{ path: 'layers.caps.keys.KeyA', reason: 'not_a_character' }]);
+});
