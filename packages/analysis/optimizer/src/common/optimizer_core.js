@@ -152,13 +152,13 @@ var LAYOUT_OPTIMIZER = (function () {
 	const TABU_TENURE_MAX = 12;
 	// Genetic algorithm (steady state): the population, the tournament that
 	// picks each parent, the chance a child is a crossover of two parents
-	// (else a copy of the first), the chance of each further mutation swap
-	// after the first, and the most swaps that make a seed individual from
+	// (else a copy of the first), one chance in how many of each further
+	// mutation swap after the first, and the most swaps that make a seed individual from
 	// the start.
 	const GENETIC_POPULATION = 12;
 	const GENETIC_TOURNAMENT = 3;
 	const GENETIC_CROSSOVER = 0.7;
-	const GENETIC_MORE_MUTATION = 0.5;
+	const GENETIC_MORE_MUTATION_IN = 2;
 	const GENETIC_SEED_SWAPS = 8;
 	// Hill climbing: random valid swaps that kick a local optimum before the
 	// next climb (an iterated local search from the restart's best optimum).
@@ -372,7 +372,7 @@ var LAYOUT_OPTIMIZER = (function () {
 					continue;
 				const read = (typed) => (typeof rules[typed] === 'string' ? rules[typed] : null);
 				deadKeys.push(unit.index);
-				place({ kind: 'dead', state: deadState, typed: unit.cells.slice() }, [
+				place({ kind: 'dead', state: deadState, typed: unit.cells }, [
 					read(unit.cells[0]),
 					read(unit.cells[1])
 				]);
@@ -407,7 +407,8 @@ var LAYOUT_OPTIMIZER = (function () {
 		const fixed = movable.map((m) => !m);
 		for (const letter of opts.qwertyPins) {
 			const target = qwertyCode[letter];
-			const targetSlot = slots.find((slot) => slot.kind === 'key' && slot.code === target);
+			// The key places come before the AltGr ones: the first of a code is its key.
+			const targetSlot = slots.find((slot) => slot.code === target);
 			const unit = units.find((u) => u.cells[0] === letter);
 			if (!target || !unit)
 				throw new OptimizerError('pin_missing', { letter }, `${letter} cannot be pinned`);
@@ -453,7 +454,7 @@ var LAYOUT_OPTIMIZER = (function () {
 			const target = fixed[unit.index]
 				? undefined
 				: codes
-						.map((code) => slots.find((slot) => slot.kind === 'key' && slot.code === code))
+						.map((code) => slots.find((slot) => slot.code === code))
 						.find(
 							(slot) =>
 								slot &&
@@ -1265,7 +1266,7 @@ var LAYOUT_OPTIMIZER = (function () {
 					if (trial.value >= r.current || trial.value >= r.history[slot])
 						keepPair(r, pair[0], pair[1], trial.value, trial.engineScore);
 					else swap(r.assignment, r.slotOf, pair[0], pair[1]);
-					if (r.current > r.history[slot]) r.history[slot] = r.current;
+					r.history[slot] = Math.max(r.history[slot], r.current);
 				}
 			},
 
@@ -1318,13 +1319,13 @@ var LAYOUT_OPTIMIZER = (function () {
 			 * child per trial: two parents by tournament, cycle crossover
 			 * (cycleCrossover, which keeps every constraint) or a copy, one or
 			 * more mutation swaps; the child replaces the worst individual when
-			 * it beats it, never one of the GENETIC_ELITE best (elitism), and
-			 * never joins twice.
+			 * it beats it, never a better one (elitism), and never joins
+			 * twice.
 			 */
 			genetic: {
 				begin(r) {
 					r.population = [
-						{ assignment: r.assignment.slice(), value: r.current, key: r.assignment.join(',') }
+						{ assignment: r.assignment, value: r.current, key: r.assignment.join(',') }
 					];
 					r.keys = new Set([r.population[0].key]);
 				},
@@ -1348,6 +1349,7 @@ var LAYOUT_OPTIMIZER = (function () {
 						const first = pick();
 						const second = pick();
 						child =
+							// Stryker disable next-line EqualityOperator: a draw is a whole number over 2^32, never 0.7
 							r.next() < GENETIC_CROSSOVER
 								? cycleCrossover(first.assignment, second.assignment, r.next)
 								: first.assignment.slice();
@@ -1355,7 +1357,7 @@ var LAYOUT_OPTIMIZER = (function () {
 						if (limit !== null && changedUnits(p, child).length > limit)
 							child = first.assignment.slice();
 						let swaps = 1;
-						while (r.next() < GENETIC_MORE_MUTATION) swaps += 1;
+						while (Math.floor(r.next() * GENETIC_MORE_MUTATION_IN) === 0) swaps += 1;
 						kicked(child, swaps, r.next);
 					}
 					const key = child.join(',');
@@ -1375,11 +1377,7 @@ var LAYOUT_OPTIMIZER = (function () {
 						population[population.length - 1] = entry;
 					}
 					r.keys.add(key);
-					if (value > r.current) {
-						r.current = value;
-						r.assignment = child.slice();
-						r.slotOf = slotsOf(r.assignment);
-					}
+					r.current = Math.max(r.current, value);
 				}
 			},
 
@@ -1391,7 +1389,9 @@ var LAYOUT_OPTIMIZER = (function () {
 			 */
 			hill_climbing: {
 				begin(r) {
-					r.optimum = { value: r.current, assignment: r.assignment.slice() };
+					// A climb that leaves this arrangement ends on a better one, which
+					// takes its place; a kick starts from a copy.
+					r.optimum = { value: r.current, assignment: r.assignment };
 					r.scan = scanOf(r);
 				},
 				iterate(r) {
@@ -1416,7 +1416,7 @@ var LAYOUT_OPTIMIZER = (function () {
 						return;
 					}
 					if (r.current > r.optimum.value)
-						r.optimum = { value: r.current, assignment: r.assignment.slice() };
+						r.optimum = { value: r.current, assignment: r.assignment };
 					standOn(r, kicked(r.optimum.assignment.slice(), HILL_KICK_SWAPS, r.next));
 					r.scan = scanOf(r);
 				}
@@ -1434,10 +1434,8 @@ var LAYOUT_OPTIMIZER = (function () {
 			const limit = p.options.maxChanges;
 			const pairs = [];
 			const units = p.movable;
-			for (let i = 0; i < units.length; i++)
-				for (let j = i + 1; j < units.length; j++) {
-					const a = units[i];
-					const b = units[j];
+			for (const [i, a] of units.entries())
+				for (const b of units.slice(i + 1)) {
 					if (p.units[a].kind === 'empty' && p.units[b].kind === 'empty') continue;
 					if (!allowed(p, a, r.slotOf[b]) || !allowed(p, b, r.slotOf[a])) continue;
 					if (limit !== null && r.follow.unitsAfter(a, b) > limit) continue;
