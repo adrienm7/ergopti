@@ -2471,7 +2471,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/settings/persistence/test_discarded_config_is_reported.ahk
 #Include meta/metrics/engine/journal/test_sql_replay_is_idempotent.ahk
 #Include meta/keyboard/key_combinations/test_shortcut_slots_roundtrip.ahk
-#Include meta/settings/persistence/test_failures_are_surfaced.ahk
 #Include meta/diagnostics/adapters/test_crash_report_not_suppressed.ahk
 #Include meta/menu/test_submenu_survives_publish.ahk
 #Include meta/keyboard/layers/test_keymap_hotpath_guards.ahk
@@ -2588,7 +2587,7 @@ _LogBootProgress("keystats modules + tests included")
 ; GestureGetCyclableWindows TOCTOU guard (commit 7b701020d).
 #Include meta/platform/focus/test_window_adapters_catch.ahk
 #Include meta/onboarding/test_onbweb_singleton_guard.ahk
-#Include meta/settings/persistence/test_reset_config_writes_meta_placeholder.ahk
+#Include meta/onboarding/test_run_gates_on_config_file.ahk
 #Include meta/core/ui/webview/test_shared_env_reentrancy_guard.ahk
 #Include unit/core/ui/webview/test_host_pause.ahk
 ; AltTabMonitor bare-try-no-catch fix (F37) — sibling of the

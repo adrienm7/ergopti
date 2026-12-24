@@ -1940,7 +1940,6 @@
 	"dialog.reset_defaults.reason.acquire": "Konfigurationsövergången kunde inte få exklusivt ägarskap ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "Återställningstransaktionen kunde inte genomföras ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "Värdena tillämpades, men återställningen kunde inte slutföras ({1}/{2}). Starta om {@app} innan du återställer eller rensar konfigurationen igen.",
-	"dialog.reset_defaults.reason.reload_refused": "Omladdningen nekades, så återställningen rullades tillbaka säkert och inga inställningar ändrades.",
 	"dialog.reset_defaults.reason.rollback": "Återställningen nekades och den tidigare konfigurationen kunde inte återställas ({1}/{2}). Starta om {@app} när det rapporterade felet har lösts.",
 	"dialog.unused_keys.title": "Oanvända inställningar",
 	"dialog.unused_keys.none": "Alla inställningar i den här filen används:\n{1}\n\nDet finns inget att rensa.",

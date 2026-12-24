@@ -1940,7 +1940,6 @@
 	"dialog.reset_defaults.reason.acquire": "A transição da configuração não conseguiu obter acesso exclusivo ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "Não foi possível confirmar a transação de reposição ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "Os valores foram aplicados, mas não foi possível concluir a reposição ({1}/{2}). Reinicie o {@app} antes de voltar a restaurar ou limpar a configuração.",
-	"dialog.reset_defaults.reason.reload_refused": "O recarregamento foi recusado, por isso a reposição foi revertida em segurança e nenhuma definição foi alterada.",
 	"dialog.reset_defaults.reason.rollback": "A reposição foi recusada e não foi possível restaurar a configuração anterior ({1}/{2}). Reinicie o {@app} depois de resolver o erro indicado.",
 	"dialog.unused_keys.title": "Definições não utilizadas",
 	"dialog.unused_keys.none": "Todas as definições deste ficheiro estão em uso:\n{1}\n\nNão há nada para limpar.",

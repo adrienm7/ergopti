@@ -1940,7 +1940,6 @@
 	"dialog.reset_defaults.reason.acquire": "構成の移行で排他的な所有権を取得できませんでした（{1}/{2}）。",
 	"dialog.reset_defaults.reason.commit": "リセット処理を確定できませんでした（{1}/{2}）。",
 	"dialog.reset_defaults.reason.finalize": "値は適用されましたが、リセットを完了できませんでした（{1}/{2}）。構成を再び復元またはクリアする前に {@app} を再起動してください。",
-	"dialog.reset_defaults.reason.reload_refused": "再読み込みが拒否されたため、リセットは安全に取り消され、設定は変更されませんでした。",
 	"dialog.reset_defaults.reason.rollback": "リセットが拒否され、以前の構成を復元できませんでした（{1}/{2}）。報告されたエラーを解決してから {@app} を再起動してください。",
 	"dialog.unused_keys.title": "未使用の設定",
 	"dialog.unused_keys.none": "このファイルの設定はすべて使用中です：\n{1}\n\n整理するものはありません。",

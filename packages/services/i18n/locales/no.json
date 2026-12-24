@@ -1940,7 +1940,6 @@
 	"dialog.reset_defaults.reason.acquire": "Konfigurasjonsovergangen kunne ikke få eksklusivt eierskap ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "Tilbakestillingstransaksjonen kunne ikke fullføres ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "Verdiene ble tatt i bruk, men tilbakestillingen kunne ikke fullføres ({1}/{2}). Start {@app} på nytt før du gjenoppretter eller tømmer konfigurasjonen igjen.",
-	"dialog.reset_defaults.reason.reload_refused": "Ny innlasting ble avvist, så tilbakestillingen ble trygt rullet tilbake og ingen innstillinger ble endret.",
 	"dialog.reset_defaults.reason.rollback": "Tilbakestillingen ble avvist, og den forrige konfigurasjonen kunne ikke gjenopprettes ({1}/{2}). Start {@app} på nytt etter at den rapporterte feilen er løst.",
 	"dialog.unused_keys.title": "Ubrukte innstillinger",
 	"dialog.unused_keys.none": "Alle innstillingene i denne filen er i bruk:\n{1}\n\nDet er ingenting å rydde opp i.",

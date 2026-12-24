@@ -1940,7 +1940,6 @@
 	"dialog.reset_defaults.reason.acquire": "The configuration transition could not acquire exclusive ownership ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "The reset transaction could not be committed ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "The values were applied, but the reset could not be completed ({1}/{2}). Restart {@app} before restoring or clearing the configuration again.",
-	"dialog.reset_defaults.reason.reload_refused": "Reload was refused, so the reset was rolled back safely and no settings were changed.",
 	"dialog.reset_defaults.reason.rollback": "The reset was refused and the previous configuration could not be restored ({1}/{2}). Restart {@app} after resolving the reported error.",
 	"dialog.unused_keys.title": "Unused settings",
 	"dialog.unused_keys.none": "Every setting in this file is in use:\n{1}\n\nThere is nothing to clean up.",

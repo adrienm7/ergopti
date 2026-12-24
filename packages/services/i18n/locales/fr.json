@@ -1940,7 +1940,6 @@
 	"dialog.reset_defaults.reason.acquire": "La transition de configuration n’a pas pu obtenir l’accès exclusif ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "La transaction de réinitialisation n’a pas pu être validée ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "Les valeurs ont été appliquées, mais la réinitialisation n’a pas pu être finalisée ({1}/{2}). Redémarrer {@app} avant de restaurer ou d’effacer à nouveau la configuration.",
-	"dialog.reset_defaults.reason.reload_refused": "Le rechargement a été refusé ; la réinitialisation a donc été annulée de façon sûre et aucun réglage n’a été modifié.",
 	"dialog.reset_defaults.reason.rollback": "La réinitialisation a été refusée et la configuration précédente n’a pas pu être restaurée ({1}/{2}). Redémarrer {@app} après avoir résolu l’erreur signalée.",
 	"dialog.unused_keys.title": "Réglages inutilisés",
 	"dialog.unused_keys.none": "Tous les réglages de ce fichier sont utilisés :\n{1}\n\nIl n’y a rien à nettoyer.",
