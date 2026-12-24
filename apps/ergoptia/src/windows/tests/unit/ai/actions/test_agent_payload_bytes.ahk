@@ -60,17 +60,18 @@ _LAPB_WideFolds() {
 Test("LLM agent iCalendar: a fold counts octets and never splits a character", _LAPB_WideFolds)
 
 _LAPB_FileLines() {
+	Config := Map("ics", Map("prodid", "-//Acme//Agent//EN"))
 	Action := Map("type", "calendar", "title", "a\b;c,d", "start", "2027-01-31T09:05", "end", "2027-01-31T10:00",
 		"location", "L`r`n1", "notes", "N`r2`n3", "attendees", ["a@b.fr", "c@d.fr"])
-	Expected := "BEGIN:VCALENDAR|VERSION:2.0|PRODID:-//Ergopti+//Agent//EN|BEGIN:VEVENT|UID:u|DTSTAMP:s|"
+	Expected := "BEGIN:VCALENDAR|VERSION:2.0|PRODID:-//Acme//Agent//EN|BEGIN:VEVENT|UID:u|DTSTAMP:s|"
 		. "DTSTART:20270131T090500|DTEND:20270131T100000|SUMMARY:a\\b\;c\,d|LOCATION:L\n1|DESCRIPTION:N\n2\n3|"
 		. "ATTENDEE:mailto:a@b.fr|ATTENDEE:mailto:c@d.fr|END:VEVENT|END:VCALENDAR|"
-	AssertEqual(Expected, StrReplace(LLM_Agent_Ics(LLM_Agent_Config(), Action, "u", "s"), "`r`n", "|"),
+	AssertEqual(Expected, StrReplace(LLM_Agent_Ics(Config, Action, "u", "s"), "`r`n", "|"),
 		"an event, one line per field")
 	Task := Map("type", "reminder", "title", "T", "notes", "N")
-	Expected := "BEGIN:VCALENDAR|VERSION:2.0|PRODID:-//Ergopti+//Agent//EN|BEGIN:VTODO|UID:u|DTSTAMP:s|"
+	Expected := "BEGIN:VCALENDAR|VERSION:2.0|PRODID:-//Acme//Agent//EN|BEGIN:VTODO|UID:u|DTSTAMP:s|"
 		. "SUMMARY:T|DESCRIPTION:N|END:VTODO|END:VCALENDAR|"
-	AssertEqual(Expected, StrReplace(LLM_Agent_Ics(LLM_Agent_Config(), Task, "u", "s"), "`r`n", "|"),
+	AssertEqual(Expected, StrReplace(LLM_Agent_Ics(Config, Task, "u", "s"), "`r`n", "|"),
 		"a task without a due time")
 }
 Test("LLM agent iCalendar: an event and a task write their fields, escaped, one per line", _LAPB_FileLines)
