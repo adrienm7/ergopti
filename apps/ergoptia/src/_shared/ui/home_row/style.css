@@ -116,6 +116,9 @@ main > section {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--hr-space) 1.5rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
 }
 .field {
 	align-content: start;
@@ -128,16 +131,18 @@ main > section {
 	justify-items: stretch;
 }
 /* The field and what it heard, the three times: side by side when they fit. */
-.columns,
-.times {
+.columns {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 1rem 2rem;
 }
-.columns > *,
-.times > * {
+.columns > * {
 	flex: 1 1 16rem;
 	min-width: 0;
+}
+.columns > h2 {
+	flex-basis: 100%;
+	margin-bottom: -0.5rem;
 }
 footer {
 	display: flex;
@@ -193,6 +198,9 @@ footer {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.25rem 1.5rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
 }
 .hand::before {
 	border: var(--hr-control);
@@ -224,9 +232,10 @@ footer {
 .heard strong {
 	display: block;
 }
-.heard span,
+.heard small,
 .note {
 	color: var(--scale-muted);
+	font-size: inherit;
 }
 .reason {
 	font-weight: 600;

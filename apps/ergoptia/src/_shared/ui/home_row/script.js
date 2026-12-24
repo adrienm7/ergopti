@@ -174,7 +174,7 @@
 		if (order === null) options.push([OWN_ORDER, t(TEXT + 'own_order')]);
 		fill($('order'), options, order || OWN_ORDER);
 		const hands = state.fingering && HomeRowModel.handsOfProfile(state.fingering, board);
-		$('fingering').hidden = !hands || HomeRowModel.same(hands, settings.hands);
+		$('fingering-item').hidden = !hands || HomeRowModel.same(hands, settings.hands);
 	}
 
 	/** The three times, made once so that the focus stays on the one changed. */
@@ -190,7 +190,7 @@
 				[input.min, input.max] = state.board.bounds[name];
 				input.setAttribute('aria-describedby', `${name}-note`);
 				input.addEventListener('change', () => keepTime(name, input));
-				const note = document.createElement('span');
+				const note = document.createElement('small');
 				note.id = `${name}-note`;
 				note.className = 'note';
 				field.append(label, input, note);
@@ -249,7 +249,7 @@
 		const line = document.createElement('li');
 		const result = document.createElement('strong');
 		result.textContent = what;
-		const reason = document.createElement('span');
+		const reason = document.createElement('small');
 		reason.textContent = t(`${TEXT}why.${why}`, { ms: waited });
 		line.append(result, reason);
 		$('heard').prepend(line);

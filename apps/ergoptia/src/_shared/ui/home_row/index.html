@@ -51,44 +51,43 @@
 					<label for="opposite" data-i18n="home_row.opposite"></label>
 				</p>
 				<p id="opposite-note" class="note" data-i18n="home_row.opposite_note"></p>
-				<div class="tools">
-					<p class="field">
+				<menu class="tools">
+					<li class="field">
 						<label for="order" data-i18n="home_row.order"></label>
 						<select id="order"></select>
-					</p>
-					<p id="chosen-field" class="field" hidden>
+					</li>
+					<li id="chosen-field" class="field" hidden>
 						<label id="chosen-label" for="chosen"></label>
 						<select id="chosen"></select>
-					</p>
-					<button type="button" id="fingering" data-i18n="home_row.fingering" hidden></button>
-				</div>
+					</li>
+					<li id="fingering-item" hidden>
+						<button type="button" id="fingering" data-i18n="home_row.fingering"></button>
+					</li>
+				</menu>
 				<p id="pick-note" class="note" data-i18n="home_row.pick_note"></p>
 				<figure id="board" class="board"></figure>
-				<p class="hands" aria-hidden="true">
-					<span class="hand left" data-i18n="layout_analysis.details.hand_left"></span>
-					<span class="hand right" data-i18n="layout_analysis.details.hand_right"></span>
-				</p>
+				<ul class="hands" aria-hidden="true">
+					<li class="hand left" data-i18n="layout_analysis.details.hand_left"></li>
+					<li class="hand right" data-i18n="layout_analysis.details.hand_right"></li>
+				</ul>
 			</section>
-			<section aria-labelledby="test-title">
+			<section class="columns" aria-labelledby="test-title">
 				<h2 id="test-title" data-i18n="layout_editor.preview.title"></h2>
-				<div class="columns">
-					<div class="field">
-						<label for="test" data-i18n="layout_try.text_label"></label>
-						<input
-							type="text"
-							id="test"
-							autocomplete="off"
-							spellcheck="false"
-							aria-describedby="test-note"
-						/>
-						<p id="test-note" class="note" data-i18n="home_row.test_note"></p>
-					</div>
-					<ol id="heard" class="heard" aria-live="polite" aria-labelledby="test-title"></ol>
-				</div>
+				<p class="field">
+					<label for="test" data-i18n="layout_try.text_label"></label>
+					<input
+						type="text"
+						id="test"
+						autocomplete="off"
+						spellcheck="false"
+						aria-describedby="test-note"
+					/>
+					<small id="test-note" class="note" data-i18n="home_row.test_note"></small>
+				</p>
+				<ol id="heard" class="heard" aria-live="polite" aria-labelledby="test-title"></ol>
 			</section>
-			<section aria-labelledby="times-title">
+			<section id="times" class="columns" aria-labelledby="times-title">
 				<h2 id="times-title" data-i18n="home_row.times_title"></h2>
-				<div id="times" class="times"></div>
 			</section>
 			<section aria-labelledby="layer-title">
 				<h2 id="layer-title" data-i18n="home_row.layer_title"></h2>
