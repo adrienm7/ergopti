@@ -16,8 +16,8 @@ local M = {}
 local MODULE = "ai.engine.settings.api_key_migration"
 local LOGGER = "core.logger.engine.shim"
 
-M.KEYS = { { id = "a", token = "ka" }, { id = "b", token = "kb" } }
-M.TIMINGS = { probe_ms = 111, store_ms = 222, retry_ms = 60000, retry_max_ms = 150000 }
+local KEYS = { { id = "a", token = "ka" }, { id = "b", token = "kb" } }
+local TIMINGS = { probe_ms = 111, store_ms = 222, retry_ms = 60000, retry_max_ms = 150000 }
 
 --- An operation that counts its cancellations.
 --- @param world table
@@ -87,10 +87,10 @@ end
 --- A world whose ports answer nothing yet.
 --- @return table world
 local function new_world()
-	local world = { keys = M.KEYS, publication = { true }, listings = 0, cancel_answer = true, probes = {}, stores = {},
+	local world = { keys = KEYS, publication = { true }, listings = 0, cancel_answer = true, probes = {}, stores = {},
 		cleared = {}, clears = {}, published = {}, timers = {}, retired = {}, cancelled = {} }
 	world.ports = { entries = entries_port(world), store = store_port(world), scheduler = scheduler_port(world),
-		timings = M.TIMINGS }
+		timings = TIMINGS }
 
 	--- Fires the newest timer and leaves the attempt at its probe.
 	function world.attempt() world.timers[#world.timers].fire() end

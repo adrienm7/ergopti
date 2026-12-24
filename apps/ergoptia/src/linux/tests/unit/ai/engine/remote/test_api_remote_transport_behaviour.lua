@@ -18,19 +18,7 @@ local BACKBOARD = { id = "b", provider = "backboard", token = "bk" }
 local REPLY = '{"choices":[{"message":{"content":"Bonjour"}}],'
 	.. '"usage":{"prompt_tokens":1000000,"completion_tokens":2000000,"total_tokens":3000000}}'
 
---- A callback that records every call with its argument count.
---- @return function, table
-local function sink()
-	local calls = {}
-	return function(...) calls[#calls + 1] = { n = select("#", ...), ... } end, calls
-end
-
---- Answers one scripted request with a successful JSON body.
---- @param request table
---- @param body string|table
-local function answer(request, body)
-	request.callback({ ok = true, status = 200, body = type(body) == "table" and Json.encode(body) or body })
-end
+local sink, answer = World.sink, World.answer
 
 helpers.describe("api_remote chat: one request, one answer", function()
 
@@ -97,6 +85,10 @@ helpers.describe("api_remote chat: one request, one answer", function()
 			helpers.assert_eq(done[1][3], receipt)
 		end)
 	end)
+
+end)
+
+helpers.describe("api_remote chat: one request, one answer (2)", function()
 
 	helpers.it("refuses before dispatch and reports a client that cannot send", function()
 		World.run(function(remote, world)

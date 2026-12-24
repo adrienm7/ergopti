@@ -109,6 +109,10 @@ helpers.describe("api_remote catalogue: provider descriptors", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("api_remote catalogue: provider descriptors (2)", function()
+
 	helpers.it("admits nothing from a document missing its providers or order", function()
 		World.run(function(remote)
 			for _, text in ipairs({ "[1]", "nope", '{"providers":{}}', '{"provider_order":[]}',
