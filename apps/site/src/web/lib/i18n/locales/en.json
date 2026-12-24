@@ -2114,6 +2114,44 @@
 			}
 		}
 	},
+	"lab": {
+		"menu": "Tools of the Lab",
+		"open_menu": "{tool}: open the tools of the Lab",
+		"noscript": "The tools of the Lab need JavaScript. Everything they do stays in your browser.",
+		"tools": {
+			"lab": "Edit",
+			"labCompare": "Analyze",
+			"labTry": "Try",
+			"trainer": "{@trainer}"
+		},
+		"pages": {
+			"lab": {
+				"heading": "{@lab}: edit a layout",
+				"title": "{@lab}: a free keyboard layout editor in your browser",
+				"description": "Create a keyboard layout or change an existing one, see it scored as you go, and export it for Windows, macOS and Linux. Nothing leaves your browser."
+			},
+			"labCompare": {
+				"heading": "{@lab}: analyze and compare layouts",
+				"title": "Compare keyboard layouts side by side | {@lab}",
+				"description": "Compare QWERTY, AZERTY, Dvorak, Colemak, bépo and many more on French, English or code: same-finger pairs, rolls, distance and finger load."
+			},
+			"labOptimize": {
+				"heading": "{@lab}: optimize a layout",
+				"title": "Keyboard layout optimizer in your browser | {@lab}",
+				"description": "Let your browser search for the letter placement that scores best on the text of your choice, with the keys and shortcuts you want to keep."
+			},
+			"labTry": {
+				"heading": "{@lab}: try a layout",
+				"title": "Try a keyboard layout online without installing it | {@lab}",
+				"description": "Type with {@layout}, Colemak, Dvorak, bépo or any layout of the library on the keyboard you have, right in the page."
+			},
+			"trainer": {
+				"heading": "{@trainer}, the typing trainer",
+				"title": "{@trainer}: practice typing on any layout, free",
+				"description": "Learn to type on {@layout}, Colemak, bépo or any other layout with lessons that follow your weak keys. Free, no account, in your browser."
+			}
+		}
+	},
 	"playground": {
 		"name": "Playground",
 		"title": "Try {@app} and the {@layout_plus} layout in your browser",

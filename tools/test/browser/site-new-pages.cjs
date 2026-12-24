@@ -74,6 +74,7 @@ const PAGE_SCRIPTS = Object.freeze({
 	'/': ['find.js'],
 	'/search': ['search.js'],
 	[ROUTE.layout]: ['board.js'],
+	[ROUTE.lab]: ['lab.js'],
 	[ROUTE.app]: ['film.js', 'taphold.js', 'downloads.js']
 });
 const STILL_MS = 1500;
@@ -134,7 +135,8 @@ async function expectNewHeader(page, origin, basePath, t, current) {
 		})),
 		'New header: every section, the current one marked'
 	);
-	for (const place of ['#site-menu', '.foot'])
+	// A tool of the Lab fills the screen: its page has no footer.
+	for (const place of current === ROUTE.lab ? ['#site-menu'] : ['#site-menu', '.foot'])
 		assert.deepEqual(
 			await page
 				.locator(`${place} .community-links a`)

@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2373,
-		"total": 13998,
-		"app": 13360,
+		"files": 2368,
+		"total": 13957,
+		"app": 13352,
 		"reverse_dns": 224,
-		"lab": 414
+		"lab": 381
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -3472,7 +3472,7 @@
 		},
 		"apps/site/src/web/lib/js/siteNavigation.js": {
 			"app": 33,
-			"lab": 7
+			"lab": 6
 		},
 		"apps/site/src/web/lib/js/tryLink.js": {
 			"app": 1
@@ -3646,25 +3646,6 @@
 		},
 		"apps/site/src/web/routes/ergoptia/tabs.js": {
 			"app": 1
-		},
-		"apps/site/src/web/routes/lab/+layout.svelte": {
-			"lab": 6
-		},
-		"apps/site/src/web/routes/lab/+page.svelte": {
-			"app": 2,
-			"lab": 6
-		},
-		"apps/site/src/web/routes/lab/comparer/+page.svelte": {
-			"app": 2,
-			"lab": 5
-		},
-		"apps/site/src/web/routes/lab/essayer/+page.svelte": {
-			"app": 1,
-			"lab": 5
-		},
-		"apps/site/src/web/routes/lab/optimiser/+page.svelte": {
-			"app": 1,
-			"lab": 5
 		},
 		"apps/site/src/web/routes/studio/+page.svelte": {
 			"lab": 1
@@ -5196,8 +5177,7 @@
 			"lab": 1
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
-			"app": 62,
-			"lab": 4
+			"app": 62
 		},
 		"tools/test/browser/studio-controls.cjs": {
 			"app": 4
@@ -5576,8 +5556,7 @@
 			"app": 1
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"app": 118,
-			"lab": 1
+			"app": 118
 		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
 			"app": 1
@@ -6161,7 +6140,7 @@
 			"lab": 4
 		},
 		"tools/test/test-layout-optimizer-page.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/test-layout-source-compiler.cjs": {
 			"app": 4
@@ -7025,7 +7004,6 @@
 			"lab": 1
 		},
 		"tools/test/test-studio-try.cjs": {
-			"app": 1,
 			"lab": 1
 		},
 		"tools/test/test-swift-xctest-evidence.cjs": {

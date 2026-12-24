@@ -349,14 +349,14 @@ for (const file of locales) {
 // ======= 3/ Studio =======
 // =========================
 
-const navigation = read(path.join(repoPaths.abs('site'), 'lib', 'js', 'siteNavigation.js'));
-check(navigation.includes("route: '/lab/optimiser'"), 'the Studio lists « Optimiser »');
-const route = read(path.join(repoPaths.abs('site'), 'routes', 'lab', 'optimiser', '+page.svelte'));
+const site = (...parts) => read(path.join(repoPaths.abs('site'), ...parts));
 check(
-	route.includes("asset('ergopti_plus/_shared/ui/layout_optimizer/index.html')"),
-	'the tab frames the page'
+	site('lib', 'navigation.js').includes("labOptimize: '/lab/optimiser'"),
+	'the site knows the address of the optimizer'
 );
-const shell = read(path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'));
+const route = site('routes', '(site)', '[[lang=language]]', 'lab', 'optimiser', '+page.svelte');
+check(route.includes('folder="layout_optimizer"'), 'the tab frames the page');
+const shell = site('lib', 'islands', 'lab', 'index.js');
 const files = read(shared('ui', 'layout_analysis', 'corpus_files.js'));
 const openEditor = (files.match(/OPEN_EDITOR_MESSAGE = '([^']+)'/) || [])[1];
 check(

@@ -51,7 +51,7 @@ const framed = new Set(
 		Array.from(
 			fs
 				.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8')
-				.matchAll(/_shared\/ui\/([a-z_]+)\/index\.html'/g),
+				.matchAll(/<LabTool [^>]*folder="([a-z_]+)"/g),
 			(match) => match[1]
 		)
 	)

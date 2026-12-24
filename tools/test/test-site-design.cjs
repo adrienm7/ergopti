@@ -142,10 +142,11 @@ function checkScripts() {
 			'site/TapHold.svelte: <script type="module" src={asset(\'js/taphold.js\')}>',
 			'(site)/+layout.svelte: <script type="module" src={asset(\'js/site.js\')}>',
 			'variables/+page.svelte: <script type="module" src={asset(\'js/variables.js\')}>',
+			'lab/+layout.svelte: <script type="module" src={asset(\'js/lab.js\')}>',
 			'playground/+page.svelte: <script type="module" src={asset(\'js/playground.js\')}>',
 			'search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'
 		],
-		'the frame, the dashboards, the downloads, the abbreviations and their variables, the layered keyboard, the tap-hold keys, the keyboard package, the search page and the playground have the only scripts'
+		'the frame, the dashboards, the downloads, the abbreviations and their variables, the layered keyboard, the tap-hold keys, the keyboard package, the search page, the Lab and the playground have the only scripts'
 	);
 }
 

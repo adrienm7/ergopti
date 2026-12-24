@@ -53,18 +53,18 @@ const FORMER = Object.freeze({
 		)
 	),
 	[OLD_APP + '-old']: APP,
-	'/studio': '/lab',
-	'/studio/comparer': '/lab/comparer',
-	'/studio/optimiser': '/lab/optimiser',
-	'/studio/essayer': '/lab/essayer',
-	'/editeur': '/lab',
+	'/studio': '/fr/lab',
+	'/studio/comparer': '/fr/lab/comparer',
+	'/studio/optimiser': '/fr/lab/optimiser',
+	'/studio/essayer': '/fr/lab/essayer',
+	'/editeur': '/fr/lab',
 	'/benchmarks': '/fr/compare',
 	'/ergopti/benchmarks': '/fr/compare',
 	'/informations': '/fr/learn/layouts/ergopti',
 	'/ergopti/informations': '/fr/learn/layouts/ergopti',
 	'/utilisation': '/fr/download#layout',
 	'/ergopti/installation': '/fr/download#layout',
-	'/ergopti/utilisation': '/lab/essayer?layout=ergopti'
+	'/ergopti/utilisation': '/fr/lab/essayer?layout=ergopti'
 });
 
 // A link to one of the renamed sections, in a string, an attribute or a URL.
@@ -210,7 +210,7 @@ async function main() {
 	for (const from of ['/benchmarks', '/ergopti/benchmarks'])
 		assert.equal(
 			forward(from, `https://x/dev${from}?layouts=bepo,ergopti&corpus=en_news_1m#la-table`),
-			'/dev/lab/comparer?layouts=bepo,ergopti&corpus=en_news_1m&corpus=fr_nemolivier&keyboard=iso#la-table',
+			'/dev/fr/lab/comparer?layouts=bepo,ergopti&corpus=en_news_1m&corpus=fr_nemolivier&keyboard=iso#la-table',
 			`a comparison shared from ${from} opens in the Comparer, its own settings first`
 		);
 	assert.equal(
@@ -235,7 +235,7 @@ async function main() {
 	}
 	assert.equal(
 		forward('/studio/essayer', 'https://x/dev/studio/essayer?layout=ergopti#input-text'),
-		'/dev/lab/essayer?layout=ergopti#input-text',
+		'/dev/fr/lab/essayer?layout=ergopti#input-text',
 		'a former Lab address keeps its query and anchor'
 	);
 	assert.equal(
@@ -287,12 +287,7 @@ async function main() {
 		});
 	}
 	assert.deepEqual(offenders, [], 'links to a former app or Lab address');
-	for (const entry of [
-		...nav.PRODUCTS,
-		...nav.LAYOUT_PAGES,
-		...nav.ERGOPTIA_PAGES,
-		...nav.LAB_PAGES
-	])
+	for (const entry of [...nav.PRODUCTS, ...nav.LAYOUT_PAGES, ...nav.ERGOPTIA_PAGES])
 		assert.ok(isRealPage(entry.route), `navigation entry ${entry.route} is a real page`);
 
 	console.log(

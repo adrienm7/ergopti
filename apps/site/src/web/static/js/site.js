@@ -25,7 +25,14 @@ const dialog = document.querySelector('.settings');
 const form = dialog.querySelector('form');
 const status = dialog.querySelector('[role=status]');
 const { theme: THEME_KEY } = themes.dataset;
-const { owner: OWNER, prefix: PREFIX, refused, missing, former } = dialog.dataset;
+const {
+	owner: OWNER,
+	prefix: PREFIX,
+	storage: READING_KEY,
+	refused,
+	missing,
+	former
+} = dialog.dataset;
 
 // ========================
 // ========================
@@ -143,8 +150,9 @@ if (!leaving && !stillness.matches && !root.dataset.a11yMotion)
 	(window.requestIdleCallback ?? setTimeout)(() => import('./motion.js'));
 
 addEventListener('storage', ({ key }) => {
-	if (key === THEME_KEY) showTheme(keptTheme());
-	else preferences();
+	// A tool in the page keeps things of its own; no key says that all of them went.
+	if (key === THEME_KEY || key === null) showTheme(keptTheme());
+	if (key === READING_KEY || key === null) preferences();
 });
 // The browser's Back button brings a page back as it was left.
 addEventListener('pageshow', async ({ persisted }) => {

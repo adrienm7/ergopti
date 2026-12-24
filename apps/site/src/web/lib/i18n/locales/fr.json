@@ -2114,6 +2114,44 @@
 			}
 		}
 	},
+	"lab": {
+		"menu": "Outils du Lab",
+		"open_menu": "{tool} : ouvrir les outils du Lab",
+		"noscript": "Les outils du Lab demandent JavaScript. Tout ce qu’ils font reste dans le navigateur.",
+		"tools": {
+			"lab": "Éditer",
+			"labCompare": "Analyser",
+			"labTry": "Essayer",
+			"trainer": "{@trainer}"
+		},
+		"pages": {
+			"lab": {
+				"heading": "{@lab} : éditer une disposition",
+				"title": "{@lab} : un éditeur de dispositions de clavier gratuit, en ligne",
+				"description": "Créer une disposition de clavier ou en modifier une, voir sa note au fur et à mesure, et l’exporter pour Windows, macOS et Linux. Rien ne quitte le navigateur."
+			},
+			"labCompare": {
+				"heading": "{@lab} : analyser et comparer des dispositions",
+				"title": "Comparer des dispositions de clavier | {@lab}",
+				"description": "AZERTY, bépo, Dvorak, Colemak et bien d’autres, comparées sur du français, de l’anglais ou du code : paires d’un même doigt, roulements, distance, charge des doigts."
+			},
+			"labOptimize": {
+				"heading": "{@lab} : optimiser une disposition",
+				"title": "Optimiseur de disposition de clavier en ligne | {@lab}",
+				"description": "Le navigateur cherche la place des lettres la mieux notée sur un texte au choix, en gardant les touches et les raccourcis voulus."
+			},
+			"labTry": {
+				"heading": "{@lab} : essayer une disposition",
+				"title": "Essayer une disposition de clavier en ligne, sans l’installer | {@lab}",
+				"description": "Taper en {@layout}, bépo, Colemak, Dvorak ou toute autre disposition de la bibliothèque, dans la page, avec son propre clavier."
+			},
+			"trainer": {
+				"heading": "{@trainer}, l’entraînement à la frappe",
+				"title": "{@trainer} : s’entraîner à taper sur toutes les dispositions",
+				"description": "Apprendre à taper en {@layout}, en bépo, en AZERTY ou sur une autre disposition, avec des leçons qui suivent les touches difficiles. Gratuit, sans compte."
+			}
+		}
+	},
 	"playground": {
 		"name": "Essai en ligne",
 		"title": "Essayer {@app} et la disposition {@layout_plus} en ligne",

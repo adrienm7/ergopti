@@ -81,6 +81,10 @@ const TRANSLATED_ROUTES = Object.freeze([
 	'/accessibility',
 	'/search',
 	'/playground',
+	'/lab',
+	'/lab/comparer',
+	'/lab/essayer',
+	'/lab/ergotype',
 	...LEGAL_ROUTES
 ]);
 const SITE_ROUTES = Object.freeze([
@@ -89,10 +93,6 @@ const SITE_ROUTES = Object.freeze([
 	'/ergoptia/presentation',
 	'/ergoptia/fonctionnalites',
 	'/ergoptia/installation',
-	'/lab',
-	'/lab/comparer',
-	'/lab/essayer',
-	'/lab/ergotype',
 	'/docs',
 	'/docs/add-a-language',
 	...TRANSLATED_ROUTES.map((route) => (route === '/' ? '/fr' : `/fr${route}`))

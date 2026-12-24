@@ -16,11 +16,11 @@ const { SITE_ROUTES } = artifact;
 // 2026-11-21); each product's installation page carries its downloads.
 // The section's overview is a new page, with neither: its former sub-pages keep both.
 const LAYOUT_SECTION = '/ergopti';
-const NAVIGATION_FROM = '/ergopti/presentation';
+const NAVIGATION_FROM = '/ergopti';
 const EMULATION_ROUTE = '/lab/essayer';
 const EMULATION_TARGET = EMULATION_ROUTE + '?layout=ergopti';
-const EMULATION_FRAME = 'main iframe.studio-frame';
-const NAVIGATION_LINK = 'nav.subnav a[href$="lab/essayer?layout=ergopti"]';
+const EMULATION_FRAME = 'main iframe.lab-tool';
+const NAVIGATION_LINK = 'main a[href$="lab/essayer?layout=ergopti"]';
 /** Its links to the latest release need no answer of the release API; its printable files are local. */
 const LAYOUT_DOWNLOADS_ROUTE = '/download';
 const PLUS_DOWNLOADS_ROUTE = '/ergoptia/installation';
@@ -155,26 +155,14 @@ function githubFixture(url) {
 	return null;
 }
 
-/** Genuine client navigation must preserve the document and use this artifact's target prefix. */
+/** A followed link must use this artifact's target prefix and open a tool that works. */
 async function exerciseNavigation(page, origin, basePath) {
 	const target = origin + basePath + EMULATION_TARGET;
 	const link = page.locator(NAVIGATION_LINK).first();
 	await link.waitFor({ state: 'visible' });
 	assert.equal(new URL(await link.getAttribute('href'), page.url()).href, target);
-	// A marker on the window proves the document survived: Chromium derives
-	// performance.timeOrigin from the wall clock on each read, so a clock
-	// adjustment moved it by 1 ms on a hosted runner without any reload.
-	const documentMarker = await page.evaluate(() => {
-		window.__ergoptiSmokeDocument = crypto.randomUUID();
-		return window.__ergoptiSmokeDocument;
-	});
 	await Promise.all([page.waitForURL(target), link.click()]);
-	assert.equal(page.url(), target, 'Client navigation stays in its declared target');
-	assert.equal(
-		await page.evaluate(() => window.__ergoptiSmokeDocument),
-		documentMarker,
-		'Navigation must retain the hydrated document'
-	);
+	assert.equal(page.url(), target, 'Navigation stays in its declared target');
 	await exerciseEmulationReadiness(page);
 }
 

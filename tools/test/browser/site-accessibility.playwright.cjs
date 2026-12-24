@@ -488,15 +488,15 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
 		await page.keyboard.press('Tab');
 		assert.equal(
-			await page.evaluate(() => document.activeElement.classList.contains('skip-link')),
+			await page.evaluate(() => document.activeElement.classList.contains('skip')),
 			true,
 			'The skip link is the first keyboard stop'
 		);
 		await page.keyboard.press('Enter');
-		assert.equal(await page.evaluate(() => document.activeElement.id), 'contenu');
-		await openCleanDialog(page, axeSource, '#a11y-settings-button', '#a11y-settings');
+		assert.equal(await page.evaluate(() => document.activeElement.id), 'content');
+		await openCleanDialog(page, axeSource, '.settings-button', '.settings');
 		await noteRendered(walked, '/lab', page.mainFrame(), page, origin, basePath);
-		await page.check('#a11y-contrast');
+		await page.locator('.settings [name=contrast]').check();
 		assert.equal(await root(page), 'high', 'The setting applies to the page');
 		const editor = page.frames().find((frame) => frame.url().includes('/layout_editor/'));
 		assert.ok(editor, 'The Studio frames the editor');
@@ -505,9 +505,9 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		);
 		await page.reload({ waitUntil: 'networkidle' });
 		assert.equal(await root(page), 'high', 'The setting is remembered');
-		await page.click('#a11y-settings-button');
-		await page.getByRole('button', { name: 'Réinitialiser' }).click();
-		assert.equal(await root(page), null, 'Reset removes the setting');
+		await page.click('.settings-button');
+		await page.locator('.settings [type=reset]').click();
+		await page.waitForFunction(() => !document.documentElement.hasAttribute('data-a11y-contrast'));
 		await page.keyboard.press('Escape');
 		// A narrow screen: the menu opens from the keyboard and hides its links when closed.
 		await page.setViewportSize({ width: 390, height: 844 });
@@ -641,23 +641,18 @@ async function exerciseStudioBar(browser, origin, basePath) {
 					for (const width of STUDIO_BAR_WIDTHS) {
 						await page.setViewportSize({ width, height: PHONE_VIEWPORT.height });
 						await page.goto(origin + basePath + '/lab/comparer', { waitUntil: 'load' });
-						await page.locator('.studio-bar').waitFor();
+						await page.locator('.lab-bar').waitFor();
 						const where = [width + ' px', colorScheme, preferences ? '200 % text' : 'default text'];
 						const [bar, workspace] = await page.evaluate(() =>
-							['.studio-bar', 'main'].map((part) => document.querySelector(part).offsetHeight)
+							['.lab-bar', 'iframe'].map((part) => document.querySelector(part).offsetHeight)
 						);
 						assert.ok(
 							workspace > bar,
 							'The workspace outgrows the Studio bar at ' + where.join(', ')
 						);
-						const menu = page.locator('.studio-menu-button');
-						if (await menu.isVisible()) {
-							// Hydrated first: the button opens the menu from its handler.
-							await page.waitForLoadState('networkidle');
-							await menu.click();
-							await page.locator('.studio-menu.open').waitFor();
-						}
-						for (const tab of await page.locator('.studio-bar nav.subnav a').all())
+						const menu = page.locator('.lab-button');
+						if (await menu.isVisible()) await menu.click();
+						for (const tab of await page.locator('.lab-menu a').all())
 							await tab.waitFor({ state: 'visible' });
 						// The whole page's reflow at 200 % text also involves the site
 						// header, which is not the bar's; the bar's own parts are measured.
@@ -668,7 +663,7 @@ async function exerciseStudioBar(browser, origin, basePath) {
 								'The Studio page fits ' + where.join(', ')
 							);
 						const outside = await page.evaluate(() =>
-							[...document.querySelectorAll('.studio-bar, .studio-bar *')]
+							[...document.querySelectorAll('.lab-bar, .lab-bar *')]
 								.filter((part) => {
 									const box = part.getBoundingClientRect();
 									return box.left < 0 || box.right > document.documentElement.clientWidth;
@@ -699,7 +694,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 	const page = await context.newPage();
 	try {
 		await page.setViewportSize(PHONE_VIEWPORT);
-		await page.goto(origin + basePath + '/lab/comparer', { waitUntil: 'networkidle' });
+		await page.goto(origin + basePath + '/fr/lab/comparer', { waitUntil: 'networkidle' });
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
 		const comparer = await studioFrame(page, '/layout_analysis/');
 		assert.equal(await scrollsSideways(page), false, 'The Comparer page fits a phone');
@@ -771,7 +766,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		await undoBoth();
 
 		await page.setViewportSize({ ...VIEWPORT });
-		await page.goto(origin + basePath + '/lab', { waitUntil: 'networkidle' });
+		await page.goto(origin + basePath + '/fr/lab', { waitUntil: 'networkidle' });
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
 		const editor = await studioFrame(page, '/layout_editor/');
 		await editor.locator('#le-board [data-code="KeyA"]').waitFor();

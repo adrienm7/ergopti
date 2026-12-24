@@ -51,6 +51,20 @@
 		min-block-size: var(--target);
 	}
 
+	/* A tool under the header takes the rest of the screen and scrolls inside itself. */
+	body:has(.workspace) {
+		block-size: 100dvh;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.workspace {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-block-size: 0;
+	}
+
 	.top {
 		background: var(--surface);
 		font-size: var(--text-small);

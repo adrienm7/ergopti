@@ -21,8 +21,6 @@ export const LANGUAGES = Object.freeze([DEFAULT_LANGUAGE, ...TRANSLATIONS]);
  * contributors' documentation, which is the repository's own English files.
  */
 const ENGLISH_ONLY = Object.freeze(['/404', '/docs']);
-/** The tools, whose pages choose their language themselves. */
-const TOOLS = Object.freeze(['/lab']);
 
 /** Whether an address is in one of these sections. */
 function isIn(sections, route) {
@@ -33,10 +31,10 @@ function isIn(sections, route) {
 /**
  * Whether a page exists in every language.
  * @param {string} route An address without a language, with or without its anchor.
- * @returns {boolean} False for the sections in English only and for the tools.
+ * @returns {boolean} False for the sections in English only.
  */
 export function isTranslated(route) {
-	return !isIn(ENGLISH_ONLY, route) && !isIn(TOOLS, route);
+	return !isIn(ENGLISH_ONLY, route);
 }
 
 /**
@@ -46,7 +44,6 @@ export function isTranslated(route) {
  * @returns {{path: string, language: string}} The address and the language it is in.
  */
 export function inLanguage(language, route) {
-	if (isIn(TOOLS, route)) return { path: route, language };
 	if (language === DEFAULT_LANGUAGE || !isTranslated(route))
 		return { path: route, language: DEFAULT_LANGUAGE };
 	return { path: `/${language}${route}`.replace(/\/(?=$|[?#])/, ''), language };
