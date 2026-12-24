@@ -12,9 +12,9 @@
 --- every driver and in the tests against a fake server.
 ---
 --- FEATURES & RATIONALE:
---- 1. The app's request, not a copy: the context cap, the token budget and the
----    temperature come from prompt_builder_core.lua, the variant temperatures
----    from policy/temperature.lua, the prompt from profiles.json, the stops
+--- 1. The app's request, not a copy: the context cap and the token budget come
+---    from prompt_builder_core.lua, each candidate's temperature from
+---    policy/temperature.lua, the prompt from profiles.json, the stops
 ---    from inference.json and the local-server body fields from
 ---    local_servers.json (thinking off), as the drivers send them.
 --- 2. Realistic cache: before each measured request a 1-token primer sends the
@@ -87,7 +87,6 @@ function M.build_request(data, buffer, max_words, variants, language)
 	local min_words = math.min(defaults.llm_min_words, max_words)
 	local params = PromptBuilder.build_params(buffer, {
 		max_words = max_words, min_words = min_words, num_predictions = variants,
-		temperature = defaults.llm_temperature, auto_raise_temp = defaults.llm_auto_raise_temp,
 		language = language, context_window_chars = defaults.llm_context_length,
 	})
 	local profile = find_profile(data.profiles, M.PROFILE)
@@ -102,7 +101,8 @@ function M.build_request(data, buffer, max_words, variants, language)
 	user = user:sub(1, at - 1) .. params.context .. user:sub(at + #"{context}")
 	local temperatures = {}
 	for index = 1, variants do
-		temperatures[index] = Temperature.variant(data.inference.diversity_temperature, params.temperature, index)
+		temperatures[index] = Temperature.candidate(data.inference.diversity_temperature, defaults.llm_temperature, index,
+			defaults.llm_auto_raise_temp)
 	end
 	local extra = {}
 	for key, value in pairs(type(data.local_servers) == "table" and data.local_servers.request_fields or {}) do
