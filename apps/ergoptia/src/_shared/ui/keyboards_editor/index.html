@@ -31,7 +31,7 @@
 		<main>
 			<section class="bar" aria-labelledby="keyboards-title">
 				<p id="keyboards-empty" class="note" data-i18n="keyboards_editor.empty" hidden></p>
-				<div id="current" class="group">
+				<fieldset id="current" class="group" aria-labelledby="keyboards-title">
 					<p class="field">
 						<label id="keyboards-title" for="keyboard" data-i18n="keyviz.geometry_selector"></label>
 						<select id="keyboard"></select>
@@ -46,10 +46,10 @@
 						aria-describedby="keyboard"
 						data-i18n="keyboards_editor.forget"
 					></button>
-				</div>
-				<div id="adding" class="group">
+				</fieldset>
+				<fieldset id="adding" class="group" aria-labelledby="adding-title">
 					<p class="field">
-						<label for="connected" data-i18n="keyboards_editor.add"></label>
+						<label id="adding-title" for="connected" data-i18n="keyboards_editor.add"></label>
 						<select id="connected"></select>
 					</p>
 					<button
@@ -58,7 +58,7 @@
 						aria-describedby="connected"
 						data-i18n="keyboards_editor.add_button"
 					></button>
-				</div>
+				</fieldset>
 				<p id="none-connected" class="note" data-i18n="keyboards_editor.none_connected" hidden></p>
 			</section>
 			<section id="keys-section" aria-labelledby="keys-title" hidden>
@@ -70,9 +70,9 @@
 						aria-describedby="press-note"
 						data-i18n="keyboards_editor.press"
 					></button>
-					<div id="modifiers" class="modifiers" role="group" aria-labelledby="modifiers-title">
-						<span id="modifiers-title" data-i18n="keyboard_map.with"></span>
-					</div>
+					<fieldset id="modifiers" class="modifiers" aria-labelledby="modifiers-title">
+						<p id="modifiers-title" data-i18n="keyboard_map.with"></p>
+					</fieldset>
 					<p class="drawing">
 						<label for="form" data-i18n="keyboards_editor.drawing"></label>
 						<select id="form"></select>
@@ -80,8 +80,8 @@
 				</div>
 				<p id="press-note" class="note press-note" data-i18n="keyboards_editor.press_note"></p>
 				<details class="numbered">
-					<summary data-i18n="keyboards_editor.unnamed"></summary>
-					<div class="group">
+					<summary id="numbered-title" data-i18n="keyboards_editor.unnamed"></summary>
+					<fieldset class="group" aria-labelledby="numbered-title">
 						<p class="field">
 							<label for="number" data-i18n="keyboards_editor.number"></label>
 							<input
@@ -99,7 +99,7 @@
 							id="take-number"
 							data-i18n="keyboards_editor.take_number"
 						></button>
-					</div>
+					</fieldset>
 					<p
 						id="number-refused"
 						class="refused"
@@ -118,7 +118,7 @@
 							<label for="hold" data-i18n="keyboards_editor.hold"></label>
 							<select id="hold"></select>
 						</p>
-						<div class="group">
+						<p class="group">
 							<button
 								type="button"
 								id="choose"
@@ -138,18 +138,23 @@
 								aria-describedby="chosen-title"
 								data-i18n="keyboards_editor.clear"
 							></button>
-						</div>
+						</p>
 						<p id="modifier-note" class="note" data-i18n="keyboards_editor.modifier_note"></p>
 					</section>
 					<section aria-labelledby="list-title">
 						<h3 id="list-title" data-i18n="keyboards_editor.list_title"></h3>
 						<p id="list-empty" class="note" data-i18n="keyboard_map.empty" hidden></p>
-						<p id="columns" class="line heads" aria-hidden="true">
-							<span data-i18n="keyviz.key"></span>
-							<span data-i18n="keyviz.tap"></span>
-							<span data-i18n="keyviz.hold"></span>
-						</p>
-						<ul id="list" class="list" aria-labelledby="list-title"></ul>
+						<table id="columns" class="list" aria-labelledby="list-title">
+							<thead>
+								<tr>
+									<th scope="col" data-i18n="keyviz.key"></th>
+									<th scope="col" data-i18n="keyviz.tap"></th>
+									<th scope="col" data-i18n="keyviz.hold"></th>
+									<td class="remove"></td>
+								</tr>
+							</thead>
+							<tbody id="list"></tbody>
+						</table>
 					</section>
 				</div>
 			</section>

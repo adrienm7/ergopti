@@ -73,6 +73,11 @@ input[type='checkbox'] {
 
 /* Layout */
 
+fieldset {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
 header {
 	align-items: center;
 	display: flex;
@@ -132,16 +137,19 @@ main > section {
 .drawing select {
 	width: 10rem;
 }
-.modifiers,
 .drawing,
 .check {
 	align-items: center;
 	display: flex;
 	gap: 0.5rem;
 }
+/* The group's name is a paragraph: a legend cannot stand beside its boxes in WebKit. */
 .modifiers {
+	align-items: center;
+	display: flex;
 	flex-wrap: wrap;
 	gap: 0 0.75rem;
+	min-width: 0;
 }
 .check label {
 	align-content: center;
@@ -224,32 +232,42 @@ footer {
 	stroke: var(--scale-text);
 	stroke-width: 0.25rem;
 }
-/* A setting's line: its key, the tap, the hold and the button that takes it away. */
-.line {
-	align-items: center;
-	border-bottom: var(--ke-line);
-	display: grid;
-	gap: 0 0.5rem;
-	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) minmax(0, 5fr) var(--ke-target);
-	max-width: none;
+/* The settings, a line each: its key, the tap, the hold and the button that takes it away. */
+.list {
+	border-collapse: collapse;
 	overflow-wrap: break-word;
+	table-layout: fixed;
+	width: 100%;
 }
-.heads {
+.list tr {
+	border-bottom: var(--ke-line);
+}
+.list th,
+.list td {
+	font-weight: inherit;
+	padding: 0 0.5rem 0 0;
+	text-align: start;
+}
+.list thead {
 	color: var(--scale-muted);
+}
+.list thead th {
 	padding-block: 0.25rem;
 }
-.heads span::first-letter {
+.list thead th::first-letter {
 	text-transform: uppercase;
 }
-.list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
+.list thead :nth-child(2) {
+	width: 40%;
 }
-.list li {
+.list .remove {
+	padding: 0;
+	width: var(--ke-target);
+}
+.list tbody tr {
 	cursor: pointer;
 }
-.list li:hover {
+.list tbody tr:hover {
 	background: var(--scale-row-hover);
 }
 .list button {
@@ -260,8 +278,9 @@ footer {
 	padding: 0;
 	text-align: start;
 }
-.list .remove {
+.list .remove button {
 	text-align: center;
+	width: 100%;
 }
 .primary {
 	background: var(--scale-accent-fill);
@@ -307,15 +326,16 @@ button[aria-pressed='true'] {
 
 /* Too narrow for four columns: what the key does goes under its name. */
 @media (max-width: 34rem) {
-	.heads {
+	.list thead {
 		display: none;
 	}
-	.line {
+	.list tr {
+		display: grid;
 		grid-template-columns: minmax(0, 1fr) var(--ke-target);
 		padding-block-end: 0.5rem;
 	}
-	.tap,
-	.held {
+	.list .tap,
+	.list .held {
 		grid-column: 1;
 	}
 	.held:empty {
@@ -324,7 +344,7 @@ button[aria-pressed='true'] {
 	.held::before {
 		content: attr(data-label);
 	}
-	.remove {
+	.list .remove {
 		grid-column: 2;
 		grid-row: 1;
 	}

@@ -1,3 +1,18 @@
 {
-	"files": {}
+	"files": {
+		"index.html": [
+			{
+				"tag": "div",
+				"where": "class=\"tools\"",
+				"count": 1,
+				"reason": "Only puts the button that hears a key, the modifiers and the choice of drawing on one line; they share no name, and the section around them has it."
+			},
+			{
+				"tag": "div",
+				"where": "class=\"columns\"",
+				"count": 1,
+				"reason": "Only puts the section of the key chosen beside the section of what is set; each has its own heading."
+			}
+		]
+	}
 }

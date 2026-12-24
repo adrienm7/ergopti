@@ -44,7 +44,7 @@ async function open(browser, port) {
 		{ words: strings, host: fixture.host.toString(), bridge: fixture.bridge }
 	);
 	await page.goto(`http://127.0.0.1:${port}/${ID}/index.html`);
-	await page.waitForSelector('#list li');
+	await page.waitForSelector('#list tr');
 	return { page, failures, last: () => page.evaluate(() => window.messages.at(-1)) };
 }
 
@@ -57,7 +57,7 @@ const CASES = [
 		'lists what is set, as the keyboard’s layout names the keys',
 		async ({ page }) => {
 			const lines = await page
-				.locator('#list li > button:first-child')
+				.locator('#list th > button')
 				.evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')));
 			assert.equal(lines.length, 4);
 			assert.match(lines[0], /^A: Copy, Hold: Ctrl$/);
@@ -88,14 +88,9 @@ const CASES = [
 	[
 		'a line shows the key, its tap and its hold, and takes the setting away',
 		async ({ page, last }) => {
-			const line = page.locator('#list li').first();
-			assert.deepEqual(await line.locator('button, span').allTextContents(), [
-				'A',
-				'Copy',
-				'Ctrl',
-				'×'
-			]);
-			await line.locator('.remove').click();
+			const line = page.locator('#list tr').first();
+			assert.deepEqual(await line.locator('th, td').allTextContents(), ['A', 'Copy', 'Ctrl', '×']);
+			await line.locator('.remove button').click();
 			assert.deepEqual(await last(), asked('clear', { key: 'KeyA' }));
 			assert.equal(await page.isVisible('#chosen'), false, 'taking away is not choosing');
 			await page.focus('#remove-KeyA');

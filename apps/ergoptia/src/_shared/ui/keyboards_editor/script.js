@@ -231,12 +231,12 @@
 		);
 	}
 
-	/** What a line shows beside its key; the key's button already says it. */
-	function shownWords(kind, words) {
-		const node = document.createElement('span');
+	/** One cell of a setting's line; a line's header is its key. */
+	function cell(kind, content) {
+		const node = document.createElement(kind === 'key' ? 'th' : 'td');
+		if (kind === 'key') node.scope = 'row';
 		node.className = kind;
-		node.setAttribute('aria-hidden', 'true');
-		node.textContent = words;
+		node.append(content);
 		return node;
 	}
 
@@ -265,18 +265,16 @@
 			REMOVE_SIGN,
 			t('common.label_value', { 1: general, 2: name })
 		);
-		remove.className = 'remove';
 		remove.title = general;
 		remove.addEventListener('click', (event) => {
 			event.stopPropagation();
 			send({ action: 'clear', keyboard: chosen.keyboard, key: setting.name });
 		});
-		const held = shownWords('held', heldWords(setting));
+		const held = cell('held', heldWords(setting));
 		held.dataset.label = t('common.label_value', { 1: whole(holdWord()), 2: '' });
-		const line = document.createElement('li');
-		line.className = 'line';
+		const line = document.createElement('tr');
 		line.classList.toggle('picked', setting.name === chosen.name);
-		line.append(pick, shownWords('tap', tapWords(setting)), held, remove);
+		line.append(cell('key', pick), cell('tap', tapWords(setting)), held, cell('remove', remove));
 		// The whole line is the target of the pointer; the keyboard has the key's button.
 		line.addEventListener('click', () => {
 			const { code, held: modifiers } = Keys.parse(setting.name);
@@ -387,7 +385,7 @@
 		});
 		const label = document.createElement('label');
 		label.htmlFor = box.id;
-		const line = document.createElement('span');
+		const line = document.createElement('p');
 		line.className = 'check';
 		line.append(box, label);
 		$('modifiers').append(line);

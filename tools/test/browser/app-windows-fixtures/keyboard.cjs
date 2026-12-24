@@ -115,7 +115,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ SNAP
 			if (message === 'ready') window.receiveKeyboards(KEYBOARDS);
 		},
 		state: KEYBOARDS,
-		ready: '#list li',
+		ready: '#list tr',
 		states: [
 			{ name: 'chosen-key', enter: (page) => page.click('#board [data-key-id="KeyA"]') },
 			{
