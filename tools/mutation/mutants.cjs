@@ -76,6 +76,8 @@ const KEYWORDS = new Set(
 	).split(' ')
 );
 const CONSTANTS = /^(?:nil|true|false)$/i;
+const VALUE_WORDS = /^(?:and|or|not)$/i;
+const AHK_STATEMENT_SIGNS = new Set(['++', '--', '!', '{']);
 
 /** The entry of a rule table, blind to the names every JavaScript object has. */
 function rule(table, key) {
@@ -311,19 +313,27 @@ function assignmentSign(tokens, start, language) {
 	return -1;
 }
 
+/** Whether a token inside an assigned value starts the next statement instead. */
+function leavesValue({ tokens, language }, start, index) {
+	const { type, text, line } = tokens[index];
+	const before = tokens[index - 1];
+	if (text === ';' || text === '}') return true;
+	const below = line > before.line;
+	if (type === 'operator')
+		return language === 'ahk' && below && index > start && AHK_STATEMENT_SIGNS.has(text);
+	if (type !== 'name' || CONSTANTS.test(text) || VALUE_WORDS.test(text)) return false;
+	if (language === 'lua') return KEYWORDS.has(text) || (index > start && endsValue(before));
+	return below && index > start && endsValue(before);
+}
+
 /** The index after an assigned value, or -1 when it holds a function: every call of it would fail. */
-function valueEnd({ tokens, language }, start) {
+function valueEnd(context, start) {
+	const { tokens } = context;
 	let index = start;
 	while (index < tokens.length) {
-		const { type, text, line } = tokens[index];
+		const { type, text } = tokens[index];
 		if (text === 'function' || text === '=>') return -1;
-		if (text === ';' || text === '}') break;
-		const joins = type === 'operator' || /^(?:and|or|not|nil|true|false)$/i.test(text);
-		if (index > start && type === 'name' && !joins && endsValue(tokens[index - 1])) {
-			if (language === 'lua' || line > tokens[index - 1].line) break;
-		}
-		if (type === 'name' && KEYWORDS.has(text) && !joins && language === 'lua') break;
-		if (language === 'ahk' && line > tokens[start].line && /^(?:\+\+|--|!|\{)$/.test(text)) break;
+		if (leavesValue(context, start, index)) break;
 		if (type === 'operator' && CLOSING[text]) {
 			index = closing(tokens, index);
 			if (index === -1) return -1;
