@@ -278,9 +278,12 @@
 	}
 
 	/* A sentence in a cell keeps room for a few words a line: the table scrolls instead. */
-	.legal td,
-	.readme td {
+	.legal td {
 		min-inline-size: 10rem;
+	}
+
+	.readme td {
+		min-inline-size: 12rem;
 	}
 
 	/* A long list of addresses: as many columns as fit. */

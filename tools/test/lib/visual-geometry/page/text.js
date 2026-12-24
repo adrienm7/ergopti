@@ -121,6 +121,8 @@
 		texts()
 			.filter((element) => /block|list-item|flex|table-cell/.test(model.style(element).display))
 			.filter((element) => !element.closest(CODE))
+			// An example of code alone breaks where it can; a sentence is what is read.
+			.filter((element) => textNodes(element).some((node) => /\p{L}{2,}/u.test(node.data)))
 			.flatMap((element) => {
 				// A line shared with names in code holds their characters too.
 				const nodes = inlineTexts(element);
