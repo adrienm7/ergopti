@@ -940,6 +940,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/servers/test_local_server_menu.ahk
 #Include unit/ai/servers/test_local_servers.ahk
 #Include unit/ai/servers/test_local_server_ports.ahk
+#Include unit/ai/servers/test_local_server_ports_ipv6.ahk
 #Include unit/ai/servers/test_local_server_fingerprint.ahk
 #Include unit/ai/servers/test_local_server_fingerprint_repeat.ahk
 #Include unit/ai/servers/test_local_server_queue_timer.ahk
