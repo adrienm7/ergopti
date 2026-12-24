@@ -104,6 +104,16 @@ end
 
 local function register_answers(helpers, driver)
 	helpers.describe("keyboards editor, answers on " .. driver .. " (keyboards-editor)", function()
+		helpers.it("sends every list as a list, an empty one too (keyboards-editor-empty-lists)", function()
+			local encode = require("core.text.engine.json").encode
+			local none = encode(session_over({}).first)
+			helpers.assert_true(none:find('"keyboards":[]', 1, true) ~= nil, none)
+			local both = encode(session_over({ keyboards = { [PAD] = {}, [SPARE] = {} } }).first)
+			for _, list in ipairs({ "connected", "keys", "chords" }) do
+				helpers.assert_true(both:find('"' .. list .. '":[]', 1, true) ~= nil, both)
+			end
+		end)
+
 		helpers.it("lists what the file says and the keyboards it does not have yet", function()
 			local state = session_over(filled()).first
 			helpers.assert_eq({ state.layout, state.levels }, { "Test layout", { base = { KeyA = "a" } } })
