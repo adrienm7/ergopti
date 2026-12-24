@@ -116,6 +116,8 @@ end
 
 --- Closes a libuv handle once.
 --- @param handle any
+--- @param request table|nil Its owner, whose receipts prove the close.
+--- @return boolean closed Whether the close was accepted, now or before.
 local function close_handle(handle, request)
 	if not handle or not luv then return false end
 	if request and (request.operation or request.body_owner) then
@@ -165,7 +167,7 @@ local function close_handle(handle, request)
 		local ok, value = pcall(luv.is_closing, handle)
 		closing = ok and value == true
 	end
-	if not closing then pcall(luv.close, handle) end
+	return closing or (pcall(luv.close, handle))
 end
 
 --- Stops and closes a request timer.
