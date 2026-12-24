@@ -472,6 +472,15 @@ touching the pushed files, the hook rebases the clean current branch and
 pushes it itself (the nested hook reuses the verdict), then stops the stale
 push with exit 1: read its last line before treating that as a failure.
 
+A refused push keeps what passed (2026-12-24). Every JS check, driver test file and
+gate that passed is kept with its commit (`tools/test/lib/gate-evidence.cjs`); after
+the fix, one runs again only when a file changed since then selects it
+(`carried-evidence.cjs`), and the log names the commit it comes from. The checks of
+every change, those that read the history, and everything after a changed dependency
+or test runner run again. What only reads the tree (format, encoding, the checks of
+every change, the Lua `tests/meta`) runs first and stops the push by itself in about
+a minute.
+
 ### project-gate-speed-mechanisms
 
 Measured 2026-12-22 on four cores: all JS checks took 33.5 minutes in three
