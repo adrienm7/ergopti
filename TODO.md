@@ -309,11 +309,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 - **Ergopti+ ★ key (maintainer, 2026-12-09).** Fixed: the emulated Ergopti+ typed Ergopti's j on its ★ key since
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).
-- **SendInput to 0 in the compiled script (maintainer choice, 2026-11-25: after the v1.0.10 release).** The exe
-  AV surface counts 73 `SendInput` occurrences (`tools/ci/windows-exe-av-surface.json`). Rewrite the `SendInput()`
-  calls as `Send()` where no other `SendMode` is active, rename the internal wrappers (`_AHK_SendInput`,
-  `_TextSenderSendInput`, `SendInputFn`, `_LLM_TerminalOutputSendInput*`) and lower the ceiling to 0, in a dedicated
-  pass with Windows field checks. Cosmetic for antivirus engines (the AutoHotkey runtime imports the API anyway).
+- **SendInput to 0 in the compiled script (maintainer choice, 2026-11-25): 73 occurrences then, 1 on 2026-12-24.**
+  The one left is the Win32 call that types an accepted prediction in a terminal (`_LLM_TerminalOutputPacketNative`):
+  it counts the packets Windows really inserted, which AutoHotkey's `Send` does not report. Proposed: keep it and
+  close this line; hiding the name would look worse to an antivirus than the call itself.
 - **Tests.** Maintainer request (2026-12-16, « fais la conversion des tests Windows »): convert the Windows tests that
   read driver source into behaviour tests, highest value first, each converted test seen failing once against a
   deliberately broken production line; 3,672 source reads when the request was made.
@@ -367,7 +366,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `_shared/data/locales/en.json` and an empty `_shared/lua/` to the release tarball so pre-move updaters (v1.0.9
       … v1.0.10-dev.175) admit it. Remove that step, its call, `test-linux-legacy-update-probes.cjs` and the frozen
       helpers of `tools/test/fixtures/linux-pre-move-ownership` once the first release whose updater finds a staged
-      shared root by `build_stamp.txt` has been out for one full release cycle. The structure step that moves
+      shared root by `build_stamp.txt` has been out for one full release cycle. That release is v1.0.10 (2026-11-26) and
+      seven stable ones followed, so the condition is met; removing the step means that v1.0.9 and older can no longer
+      update themselves. Proposed: keep it in 2.0.0, whose `common` folder needs such a probe for v1.0.10 to v1.2.0
+      anyway, and remove both parts together in a later release. The structure step that moves
       `linux/updater/engine/version.lua` (also required by v1.0.9) must add that probe too.
 
 ## Ergopti's own fields: emulation and hotstrings everywhere, recording fields raw (maintainer decision, 2026-11-25)
