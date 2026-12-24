@@ -827,6 +827,7 @@ local MODULES = {
 	"tests.unit.ai.engine.remote.test_api_entries_retired_provider",
 	"tests.unit.ai.engine.remote.test_api_entries_secret_service",
 	"tests.unit.ai.engine.remote.test_api_key_migration",
+	"tests.unit.ai.engine.settings.test_api_token_store_clear",
 	"tests.unit.ai.engine.remote.test_local_server_auth_policy",
 	"tests.unit.ai.engine.remote.test_local_server_ports",
 	"tests.unit.ai.engine.remote.test_local_server_fingerprint",
