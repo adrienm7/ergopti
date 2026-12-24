@@ -107,7 +107,7 @@ own port 11435 and refuse 11434.
    (`linux/ai/engine/ollama/install_files.lua:277`), and no package lists
    `tar` or `zstd`. The assets are 1.4 to 1.6 GB.
 6. **macOS `/usr/bin/python3` is a shim.** The App Cloner runs it
-   (`macos/apps/App Cloner.app/Contents/Resources/clone_app.sh:552`); on a Mac
+   (`packages/features/apps/src/macos/App Cloner.app/Contents/Resources/clone_app.sh:552`); on a Mac
    without the Command Line Tools it pops the Xcode installer instead of
    running.
 7. **Linux distribution packages depend on the host for almost everything**

@@ -2370,7 +2370,7 @@ would turn on by default there.
 ## Yubico Authenticator is a secure application (2026-11-19)
 
 Decided by the maintainer on 2026-11-19 (SFC-04): the `yubikey_manager` row of
-`_shared/data/secure_apps.json` names Yubico Authenticator on Windows and
+`packages/features/apps/catalog/common/secure_apps.json` names Yubico Authenticator on Windows and
 macOS too, because it ships there and holds one-time codes. Windows lists its
 process images: `authenticator.exe` (the Flutter build 6 and later, in
 `C:\Program Files\Yubico\Yubico Authenticator\`) and `yubioath-desktop.exe`
@@ -2621,7 +2621,7 @@ repeat). Regression `hse-004-magic-key-case`.
 
 Decided by the maintainer on 2026-11-12 (BAP-004): a VSCodium or VS Code
 Insiders clone links its own settings and passes its own extensions folder,
-not VS Code's. `_shared/apps/data/app_cloner/families.json` vscode `user_folders`
+not VS Code's. `packages/features/apps/catalog/common/app_cloner/families.json` vscode `user_folders`
 names them per executable (`settings` under the platform's configuration
 folder, `extensions` under `{home}`) and marks the replaced argument
 `user_folder: "extensions"`; the change is additive, so the current AHK reader
@@ -2633,7 +2633,7 @@ Regressions `bap-004-vscode-variants`.
 
 Decided by the maintainer on 2026-11-12 (BAP-008): Linux writes two Encryptor
 desktop entries. The visible one opens the dedicated type of
-`_shared/apps/data/encryptor/format.json` `mime_type`
+`packages/features/apps/catalog/common/encryptor/format.json` `mime_type`
 (`application/x-ergopti-encrypted`, declared on `*.enc` by a shared-mime-info
 package) and is made its default opener with `xdg-mime`; a `NoDisplay=true`
 entry declares `application/octet-stream` and is never made a default, so «
@@ -2801,7 +2801,7 @@ xdotool route without the native transport); the kernel cuts it to 15 bytes
 `gnome-terminal-`. Saved lists (`metrics.disabled_apps`,
 `llm.trigger.disabled_apps`, `llm.agent_disabled_apps`) are converted once at
 boot by `core/lifecycle/engine/app_identity_migration.lua` through
-`_shared/data/linux_app_identities.json` (`aliases` comm to class, `same`
+`packages/features/apps/catalog/common/linux_app_identities.json` (`aliases` comm to class, `same`
 for names that do not change); an unknown entry is kept and logged at INFO,
 never dropped, and the `migrations.linux_app_identity` marker in
 storage.json is written only after every list is persisted. The conversion
@@ -2814,14 +2814,14 @@ Regressions `add3-app-identity`.
 ## A password manager is a secure field as a whole, from one list (2026-11-11)
 
 Decided by the maintainer on 2026-11-11 (ADD-1): every application of
-`_shared/data/secure_apps.json` (1Password, Bitwarden, KeePassXC, KeePass,
+`packages/features/apps/catalog/common/secure_apps.json` (1Password, Bitwarden, KeePassXC, KeePass,
 LastPass, Dashlane, RoboForm, Authy, the system keychains and authenticators)
 is a secure field as a whole on the three drivers, so hotstrings, keymap
 output, AI requests, clipboard borrowers and metrics stay inert there. The
 file holds one row per application with its `windows` process names (no case),
 `macos` display names (exact) and `linux` lowercase fragments of the WM class
 or Wayland app_id (substring, so `org.keepassxc.KeePassXC` matches); the rule
-is `_shared/apps/engine/secure_apps.lua`. macOS `adapters/secure_field_detector.lua`
+is `packages/features/apps/src/common/engine/secure_apps.lua`. macOS `adapters/secure_field_detector.lua`
 `isSecureApp` reads it; Linux reads it once in `infra/secure_apps.lua`, used by
 `secure_field_detector.isSecureApp` and the metrics' `_SECURE_APPS` (still
 behind the metrics secure filter for recording), and
@@ -4420,7 +4420,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   answered « Oui, comme Linux ». The probe
   (`hotstrings/engine/expander/utils.lua`) then keeps the window classified
   and concludes the mode `window` (reason `focus_unreadable`), unless the
-  application is a password manager (`_shared/data/secure_apps.json`), the
+  application is a password manager (`packages/features/apps/catalog/common/secure_apps.json`), the
   title marks a private window (`metrics/engine/view/private_window.lua`), an
   ignored-window rule matches, or a password field was the last field read
   (`password_field_latched`). `is_secure_field` still answers nil there, so

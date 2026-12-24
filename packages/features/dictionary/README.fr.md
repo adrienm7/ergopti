@@ -31,7 +31,7 @@ dans l’application, avec le menu.
 Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les
 langues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est
 `src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque
-pilote se trouve aussi dans `src/<os>/engine/` : elle décide quand interroger le moteur : après les hotstrings, et jamais dans les
+pilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les
 applications où l’utilisateur ne veut aucune correction.
 
 ## Données
