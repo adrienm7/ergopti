@@ -580,7 +580,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit
       tests, starting with `hotstrings`, `tapholds`, `updater` and `actions`.
 - [ ] **Engineering platform** (maintainer, 2026-12-18; restructure plan section 9.10). All eleven items validated.
-      First: 1, 2, 6 and 7; item 1 is the top priority right after the prerelease.
+      Item 1 is the top priority. Done and gated since 2026-12-21: 5, 6, 7 and 11.
   - [ ] 1. (first, URGENT) A monorepo task runner with a dependency graph and a cache (Turborepo or Nx), so local runs
        and CI run only the affected modules (maintainer: « 2 h of CI each time is untenable »). Plan: section 9.11.
     - [x] Step 1 (2026-12-18): `tools/ci/change-impact.cjs` runs only the native lanes a dev push or a pull request
@@ -621,16 +621,12 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        forces a major bump.
   - [ ] 4. Versioned formats (the Ergopti source format, the metrics journal, the catalogs) with written evolution and
        migration rules.
-  - [ ] 5. A generated dependency graph, `docs/architecture.svg`, and a gate that refuses cycles and forbidden edges.
-  - [ ] 6. (first) A reproducible toolchain pinned in one file (mise, for instance: Node, Python, Lua, LuaJIT) and
-       `npm run doctor`, which reports missing host prerequisites (the Microsoft Store `python3` stub, `pwsh`,
-       symlink rights).
-  - [ ] 7. (first) Shared lint, format and TypeScript configuration at the root, which every module extends.
   - [ ] 8. A generated documentation site (ergopti.fr/docs) built from the module READMEs and how-tos.
-  - [ ] 9. Supply chain: npm provenance, an SBOM per release, Dependabot grouped per module, the OpenSSF Scorecard
-       badge.
-  - [ ] 10. Contributor onboarding: issue and PR templates with module labels, good-first-issue, CODEOWNERS.
-  - [ ] 11. A deprecation policy (a warning for at least one major version before removal), checked by a gate.
+  - [ ] 9. Supply chain: built and gated (`test-supply-chain.cjs`: npm provenance, the release's SBOM, Dependabot
+       grouped per lockfile, the Scorecard badge). Check once 2.0.0 is on main: `ergoptia-sbom.cdx.json` is among the
+       release's files and the first Scorecard run fills the badge.
+  - [ ] 10. Contributor onboarding: CODEOWNERS and the pull request template are in place and gated. Left: a label
+        per module on issues and pull requests, and the first issues marked « good first issue ».
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
       Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
