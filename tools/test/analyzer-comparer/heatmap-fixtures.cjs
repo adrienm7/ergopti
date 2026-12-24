@@ -22,6 +22,20 @@ const say = (key, values = {}) =>
 		S[key]
 	);
 
+// A layout of four letter keys and two dead keys, one of them typing nothing alone.
+const MINI = {
+	id: 'mini',
+	name: 'Mini',
+	rows: {
+		KeyA: ['a', 'A', null, null],
+		KeyS: ['s', 'S', null, null],
+		KeyD: [{ dead: 'x' }, null, null, null],
+		KeyF: [{ dead: 'y' }, null, null, null],
+		AltRight: ['é', 'É', null, null]
+	},
+	dead: { x: { a: 'á' }, y: { ' ': '¨', a: 'ä' } }
+};
+
 /**
  * Mounts a Comparer and follows its results.
  * @returns {Promise<object>} {page, $, E, INFO, KEYS, library, result, results,
@@ -36,17 +50,25 @@ async function open(options) {
 		latest.context = context;
 	});
 	const all = (id, selector) => [...page.$(id).querySelectorAll(selector)];
+	const KEYS = read('window.LAYOUT_KEYVIZ');
+	const view = (node) => KEYS.controllerOf(node).view();
+	const cells = (tr) => [...tr.children].map((c) => c.textContent);
 	return {
 		page,
 		$: page.$,
 		E,
 		INFO: read('window.LAYOUT_ANALYSIS_INFO'),
-		KEYS: read('window.LAYOUT_KEYVIZ'),
+		KEYS,
+		view,
+		keyOf: (node, code) => view(node).keys.find((k) => k.id === code),
+		cells,
+		bodyRows: (id) => all(id, 'tbody tr'),
+		headCells: (id) => all(id, 'thead th'),
 		library: (id) => E.libraryLayouts().find((l) => l.id === id),
 		results: () => latest.results,
 		result: (id) => latest.results.find((r) => r.layout.id === id),
 		context: () => latest.context,
-		tableRows: (id) => all(id, 'tbody tr').map((tr) => [...tr.children].map((c) => c.textContent)),
+		tableRows: (id) => all(id, 'tbody tr').map(cells),
 		options: (id) => all(id, 'option').map((o) => o.value),
 		optionWords: (id) => all(id, 'option').map((o) => o.textContent)
 	};
@@ -61,4 +83,4 @@ async function run(name, options, scenarios) {
 	console.log(`${name}: OK`);
 }
 
-module.exports = { say, run };
+module.exports = { MINI, say, run };
