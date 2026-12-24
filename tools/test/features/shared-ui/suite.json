@@ -56,7 +56,8 @@
 			"name": "shared pages never show a raw locale key (keys in en.json, catalogue delivered and shipped)",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-pages-never-show-raw-keys.cjs"],
-			"repro": "npm run test:shared-pages-never-show-raw-keys"
+			"repro": "npm run test:shared-pages-never-show-raw-keys",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-0161",
@@ -144,7 +145,8 @@
 			"name": "App Cloner shortcuts preserve maximize intent",
 			"cmd": "node",
 			"args": ["tools/test/test-app-cloner-shortcut-maximize.cjs"],
-			"repro": "npm run test:app-cloner-shortcut-maximize"
+			"repro": "npm run test:app-cloner-shortcut-maximize",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0308",
@@ -152,7 +154,8 @@
 			"name": "App Cloner launchers isolate runtime arguments",
 			"cmd": "node",
 			"args": ["tools/test/test-app-cloner-run-isolation.cjs"],
-			"repro": "npm run test:app-cloner-run-isolation"
+			"repro": "npm run test:app-cloner-run-isolation",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0309",
@@ -160,7 +163,8 @@
 			"name": "App Cloner logging stays isolated from generated launchers",
 			"cmd": "node",
 			"args": ["tools/test/test-app-cloner-log-isolation.cjs"],
-			"repro": "npm run test:app-cloner-log-isolation"
+			"repro": "npm run test:app-cloner-log-isolation",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0310",
@@ -168,7 +172,8 @@
 			"name": "App Cloner generated literals survive hostile values",
 			"cmd": "node",
 			"args": ["tools/test/test-app-cloner-generated-literals.cjs"],
-			"repro": "npm run test:app-cloner-generated-literals"
+			"repro": "npm run test:app-cloner-generated-literals",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0311",
@@ -176,7 +181,8 @@
 			"name": "App Cloner Dock URLs remain canonical",
 			"cmd": "node",
 			"args": ["tools/test/test-app-cloner-dock-url.cjs"],
-			"repro": "npm run test:app-cloner-dock-url"
+			"repro": "npm run test:app-cloner-dock-url",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0353",
@@ -227,7 +233,8 @@
 			"name": "download actions retain their operation session across native reuse",
 			"cmd": "node",
 			"args": ["tools/test/test-download-window-session.cjs"],
-			"repro": "npm run test:download-window-session"
+			"repro": "npm run test:download-window-session",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-0381",
@@ -291,7 +298,8 @@
 			"name": "Encryptor startup preserves icon helper and process replacement without a fixed temporary log",
 			"cmd": "node",
 			"args": ["tools/test/test-encryptor-launch.cjs"],
-			"repro": "npm run test:encryptor-launch"
+			"repro": "npm run test:encryptor-launch",
+			"requires": ["python"]
 		},
 		{
 			"id": "paths-editor-initialization",
@@ -348,7 +356,8 @@
 			"name": "versioned layout source preserves imported keylayout and refuses unimplemented exports",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-source.cjs"],
-			"repro": "npm run test:layout-source"
+			"repro": "npm run test:layout-source",
+			"requires": ["lua"]
 		},
 		{
 			"id": "layout-source-compiler",
@@ -356,7 +365,8 @@
 			"name": "layout source compiler round-trips the registry and generates bundle, XKB and KLC",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-source-compiler.cjs"],
-			"repro": "npm run test:layout-source-compiler"
+			"repro": "npm run test:layout-source-compiler",
+			"requires": ["lua"]
 		},
 		{
 			"id": "layout-editor-model",
@@ -364,7 +374,8 @@
 			"name": "unified layout editor reads, edits and writes the layout source through one module",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-editor-model.cjs"],
-			"repro": "npm run test:layout-editor-model"
+			"repro": "npm run test:layout-editor-model",
+			"requires": ["python"]
 		},
 		{
 			"id": "layout-source-emulation",
@@ -372,7 +383,8 @@
 			"name": "layout source emulation table matches its golden file and types the shared vectors",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-source-emulation.cjs"],
-			"repro": "npm run test:layout-source-emulation"
+			"repro": "npm run test:layout-source-emulation",
+			"requires": ["lua"]
 		},
 		{
 			"id": "macos-layout-bundle-plan",
@@ -396,7 +408,8 @@
 			"name": "kept layout sources reproduce the layouts they were made from, Kana level included",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-sources.cjs"],
-			"repro": "npm run test:layout-sources"
+			"repro": "npm run test:layout-sources",
+			"requires": ["llvm"]
 		},
 		{
 			"id": "layout-editor-target-exports",
@@ -404,7 +417,8 @@
 			"name": "layout editor page writes the tool's XKB and KLC bytes through fengari and the shared adapters",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-editor-target-exports.cjs"],
-			"repro": "npm run test:layout-editor-target-exports"
+			"repro": "npm run test:layout-editor-target-exports",
+			"requires": ["lua"]
 		},
 		{
 			"id": "kbd-dll",
@@ -412,7 +426,8 @@
 			"name": "Windows layout DLLs build from a KLC and read back as their model on every architecture",
 			"cmd": "node",
 			"args": ["tools/test/test-kbd-dll.cjs"],
-			"repro": "npm run test:kbd-dll"
+			"repro": "npm run test:kbd-dll",
+			"requires": ["llvm", "lua", "makensis"]
 		},
 		{
 			"id": "kbd-installer",
@@ -420,7 +435,8 @@
 			"name": "keyboard layout installer holds the verified DLLs and registers and unregisters the layout",
 			"cmd": "node",
 			"args": ["tools/test/test-kbd-installer.cjs"],
-			"repro": "npm run test:kbd-installer"
+			"repro": "npm run test:kbd-installer",
+			"requires": ["7z", "llvm", "makensis"]
 		},
 		{
 			"id": "linux-pages-post-ready",
@@ -500,7 +516,8 @@
 			"name": "every published count table under the frequency folders of packages/analysis/corpus/catalog/languages passes the strict reader and traces to its pinned archive and register entry, and the importer's Leipzig, Lexique and pruning rules give hand-computed counts",
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-count-tables.cjs"],
-			"repro": "npm run test:corpus-count-tables"
+			"repro": "npm run test:corpus-count-tables",
+			"requires": ["bzip2"]
 		},
 		{
 			"id": "corpus-text-sources",
@@ -548,7 +565,8 @@
 			"name": "the JIS and ABNT keyboards: their boards in the editor and the analysis engine, and their keys through the .keylayout, KLC, XKB and keyboard DLL round trips, with Microsoft's own JIS and ABNT layouts read where present",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-jis-abnt.cjs"],
-			"repro": "npm run test:layout-jis-abnt"
+			"repro": "npm run test:layout-jis-abnt",
+			"requires": ["lua"]
 		},
 		{
 			"id": "app-colour-contrast",
@@ -660,7 +678,8 @@
 			"name": "every Studio page, on the site and in the app's windows, loads the shared reading preferences right after the theme, and the theme styles each of them",
 			"cmd": "node",
 			"args": ["tools/test/test-studio-reading-preferences.cjs"],
-			"repro": "npm run test:studio-reading-preferences"
+			"repro": "npm run test:studio-reading-preferences",
+			"requires": ["python"]
 		},
 		{
 			"id": "page-images",
