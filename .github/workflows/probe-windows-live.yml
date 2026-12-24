@@ -2,7 +2,7 @@
 #
 # A trial on the branch fix-ci-reds-b24 alone, never merged: which of the checks
 # of tools/maintainer/windows-live-checks.cjs, written for the maintainer's PC,
-# pass on a hosted Windows desktop. Third trial.
+# pass on a hosted Windows desktop. Fourth trial.
 
 name: Probe the Windows live checks
 
@@ -46,9 +46,50 @@ jobs:
           npm run build:manifest
           if ($LASTEXITCODE -ne 0) { throw 'The manifest was not generated.' }
 
-      - name: Run the new and the repaired checks
-        shell: pwsh
-        run: node tools/maintainer/windows-live-checks.cjs --keep --strict --only reload-command,hotstring-preview-boundaries,hotstring-switches-live,tap-holds-live,shortcuts-live,emulation-live,metrics-live,typography-while-typing,held-keys-stay-themselves,logs-export
+      - name: Look for the letters lost after the emulation goes off
+        shell: bash
+        run: |
+          cat > tools/maintainer/exp.cjs <<'EXPERIMENT'
+          const fs=require('fs'),os=require('os'),path=require('path');
+          const {LiveSession}=require('./windows-live-checks-session.cjs');
+          const {typeInto,ensureCategoryOn}=require('./windows-live-checks-steps.cjs');
+          const live=path.join(require('./windows-live-checks-session.cjs').WINDOWS,'tests','live','live_checks.ahk');
+          fs.appendFileSync(live,`
+          LiveCmdKeyHistory(Args) {
+          	DetectHiddenWindows(true)
+          	Front := WinExist("A") ? WinGetTitle("A") : "none"
+          	KeyHistory()
+          	LivePump(300)
+          	Text := ControlGetText("Edit1", "ahk_id " . A_ScriptHwnd)
+          	WinHide("ahk_id " . A_ScriptHwnd)
+          	LiveWrite(LiveDir() . "\\\\history-" . Args[1] . ".txt", Text)
+          	return "front=" . Front
+          }
+          LiveRegister("key_history", LiveCmdKeyHistory)
+          `);
+          const scratch=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'ergopti-live-')));
+          const keys=(l)=>l.map((c)=>['key',`{Blind}{SC0${c}}`]);
+          const Q=keys(['10','11','12','13']),A=keys(['1E','1F','20','21']);
+          async function scenario(name,toml,steps){
+            const s=new LiveSession(process.env.ERGOPTI_AHK_EXE,scratch,name);
+            s.seed('autohotkey/config.toml',"[script]\nlocale = 'en'\nlog_level = 'DEBUG'\n"+toml);
+            try{ let pid=await s.start(); pid=(await s.quiesce(pid,{quietMs:4000})).pid; let n=0;
+              for(const st of steps){
+                if(Array.isArray(st)){ await s.run('click_confirming',['.',...st],180000,{followReload:true}); await s.quiesce(pid); console.log(name,'click',st.at(-1)); }
+                else { const [label,k]=Object.entries(st)[0]; const t=await typeInto(s,k); const h=await s.run('key_history',[`${++n}-${label}`]); console.log(name,label,JSON.stringify(t),h);
+                  const f=path.join(s.live,`history-${n}-${label}.txt`); const x=fs.readFileSync(f,'utf8'); console.log(x.split(/\r?\n/).slice(-32).join('\n')); }
+              }
+            }catch(e){console.log(name,'ERROR',e.message)} await s.stop(); s.release(); }
+          const L='[category_enabled]\nlayout = true\n[layout]\nergopti_variant = "ergopti"\n';
+          const base=['t:menu.layout.title','re:^Emulate base and Shift'], cat=['t:menu.layout.title','re:^Enable the layout'];
+          (async()=>{
+            await scenario('typed-then-off',L,[{on:Q},base,{off1:Q},{off2:Q},{off3:A},base,{on2:Q}]);
+            await scenario('off-untyped',L,[base,{off1:Q},{off2:A}]);
+            await scenario('category-off',L,[cat,{off1:Q},{off2:A}]);
+            await scenario('none',L.replace('"ergopti"','"none"'),[{off1:Q},{off2:A}]);
+          })();
+          EXPERIMENT
+          node tools/maintainer/exp.cjs
 
       - name: Keep the report and the logs of the drivers
         if: always()
