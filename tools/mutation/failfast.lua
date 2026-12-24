@@ -1,4 +1,4 @@
---- tools/mutation/failfast.lua
+-- tools/mutation/failfast.lua
 
 --- ==============================================================================
 --- MODULE: First Red Ends A Mutant's Run
