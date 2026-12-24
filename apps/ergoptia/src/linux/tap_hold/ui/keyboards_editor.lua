@@ -66,6 +66,11 @@ local function holds()
 	return options
 end
 
+--- The text of a file of the shared tree.
+local function read_shared(path)
+	return assert(require("core.fs.adapters.file_system").read(require("core.fs.engine.paths").shared(path)), path)
+end
+
 --- The file as it is now, empty when there is none.
 local function read()
 	local path = require("tap_hold.engine.manager").user_path()
@@ -75,6 +80,30 @@ local function read()
 	return require("core.text.engine.toml_codec").decode(text)
 end
 
+-- The hook's receipt while the page waits for a key.
+local _listening = nil
+-- The order the file spells a chord's modifiers in.
+local MODIFIER_ORDER = { "ctrl", "alt", "shift", "super" }
+
+--- Hears the next key when it is one a browser has no name for: most of them never
+--- reach a window, their codes being above the ones a desktop reads.
+local function hear(on, heard)
+	local Hook = require("platform.input.keyboard_hook")
+	if _listening then Hook.cancel_position(_listening) end
+	_listening = nil
+	if not on then return end
+	_listening = Hook.capture_position(function() return true end, function(position)
+		_listening = nil
+		local name = require("tap_hold.engine.keyboards_apart").usage_of(position.native_code, read_shared)
+		if name == nil then return true end
+		local parts = {}
+		for _, modifier in ipairs(MODIFIER_ORDER) do if position.mods[modifier] then parts[#parts + 1] = modifier end end
+		parts[#parts + 1] = name
+		heard(table.concat(parts, "_"))
+		return true
+	end)
+end
+
 --- The ports of one editor session.
 local function ports(owner)
 	return {
@@ -82,6 +111,7 @@ local function ports(owner)
 		write = function(what, mutate) return require("tap_hold.engine.writer").edit_keyboards(what, mutate) end,
 		connected = function() return require("hotstrings.engine.device_finder").connected_keyboards() end,
 		layout = function() return require("keyboard.ui.typed_layout").now() end,
+		hear = hear,
 		push = function(state) window:send(owner, state) end,
 	}
 end

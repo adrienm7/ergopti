@@ -122,6 +122,10 @@ main > section {
 .group .field {
 	justify-items: stretch;
 }
+.numbered input {
+	min-width: 13rem;
+	width: 100%;
+}
 .name input {
 	width: 13rem;
 }
@@ -144,7 +148,25 @@ main > section {
 	min-height: var(--ke-target);
 }
 .press-note {
-	margin: 0.5rem 0 var(--ke-space);
+	margin-top: 0.5rem;
+}
+summary {
+	align-content: center;
+	cursor: pointer;
+	min-height: var(--ke-target);
+}
+.numbered {
+	margin-bottom: var(--ke-space);
+}
+.numbered[open] {
+	margin-bottom: 1rem;
+}
+.numbered .note,
+.refused {
+	margin-top: 0.5rem;
+}
+.refused {
+	font-weight: 600;
 }
 /* The key chosen beside what is set; the list alone takes the whole width. */
 .columns {

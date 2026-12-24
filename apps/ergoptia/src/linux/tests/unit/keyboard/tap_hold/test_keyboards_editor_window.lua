@@ -83,6 +83,29 @@ helpers.describe("the window of the keyboards editor (keyboards-editor-window)",
 		end)
 	end)
 
+	helpers.it("names a key no window hears, from the hook, with the modifiers held (keyboards-apart-usage)", function()
+		with_editor("[keyboards." .. PAD .. "]\nname = \"Pad\"\n", function(host)
+			local Hook = require("platform.input.keyboard_hook")
+			local capture, cancel, receive, cancelled = Hook.capture_position, Hook.cancel_position, nil, 0
+			Hook.capture_position = function(current, heard) helpers.assert_eq(current(), true); receive = heard; return {} end
+			Hook.cancel_position = function() cancelled = cancelled + 1 return true end
+			local ok, detail = pcall(function()
+				host.send({ action = "listen", on = true })
+				local before = #host.scripts
+				helpers.assert_eq(receive({ native_code = KEY_A, mods = {} }), true)
+				helpers.assert_eq(#host.scripts, before, "the page hears a letter itself")
+				host.send({ action = "listen", on = true })
+				helpers.assert_eq(receive({ native_code = 0x1a5, mods = { shift = true, ctrl = true } }), true)
+				helpers.assert_eq(host.state().heard, "ctrl_shift_usage_000c_0184")
+				host.send({ action = "listen", on = true })
+				host.send({ action = "listen", on = false })
+				helpers.assert_eq(cancelled, 1)
+			end)
+			Hook.capture_position, Hook.cancel_position = capture, cancel
+			if not ok then error(detail, 0) end
+		end)
+	end)
+
 	helpers.it("greys an action that needs a value, and refuses it", function()
 		with_editor("[keyboards." .. PAD .. "]\nname = \"Pad\"\n", function(host)
 			host.send({ action = "assign", keyboard = PAD, key = "ctrl_KeyA" })

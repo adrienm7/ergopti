@@ -120,7 +120,10 @@ delivered, so it cannot, and leaves the table as it is.
 - `<key>` is the physical key's W3C `KeyboardEvent.code` (`CapsLock`, `KeyA`),
   never a catalogue id: the entry is of one physical keyboard, whose keys keep
   their code on every OS, where catalogue ids follow positions. A key without a
-  code is its HID usage: `usage_0007_006a`.
+  code is its HID usage: `usage_000c_0184`, the page then the number, on the
+  keyboard page (`0007`) or the consumer page (`000c`). Karabiner takes the
+  number; Linux reads its evdev code in `hid_usage_keys.json`, and leaves the
+  usages the kernel reports as one unknown key.
 - A key named here is the whole key on that keyboard. Nothing of the general
   key or of the recommendation is laid under it; `enabled = false` gives the key
   back to the keyboard.
@@ -141,9 +144,9 @@ delivered, so it cannot, and leaves the table as it is.
   read only for a file that sets a keyboard apart. On Linux many keyboards report
   the media keys on a node of their own: it is read for a keyboard named here.
 - The table needs no new file version: a build that does not know it keeps it
-  through its own writes. Linux and macOS run every key those two registries
-  name for them, and the chords. What a build does not run, a key known only by
-  its HID usage included, stays in the file, and the log says so.
+  through its own writes. Linux and macOS run every key those registries name
+  for them, and the chords. What a build does not run stays in the file, and the
+  log says so.
 
 `_shared/tap_hold/engine/keyboards.lua` owns these names. The window that edits
 the table is `_shared/ui/keyboards_editor`, its session `keyboards_editor.lua`.

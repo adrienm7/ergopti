@@ -79,6 +79,36 @@
 					</p>
 				</div>
 				<p id="press-note" class="note press-note" data-i18n="keyboards_editor.press_note"></p>
+				<details class="numbered">
+					<summary data-i18n="keyboards_editor.unnamed"></summary>
+					<div class="group">
+						<p class="field">
+							<label for="number" data-i18n="keyboards_editor.number"></label>
+							<input
+								type="text"
+								id="number"
+								maxlength="16"
+								autocomplete="off"
+								spellcheck="false"
+								placeholder="0C:0184"
+								aria-describedby="number-note number-refused"
+							/>
+						</p>
+						<button
+							type="button"
+							id="take-number"
+							data-i18n="keyboards_editor.take_number"
+						></button>
+					</div>
+					<p
+						id="number-refused"
+						class="refused"
+						role="alert"
+						data-i18n="keyboards_editor.number_refused"
+						hidden
+					></p>
+					<p id="number-note" class="note" data-i18n="keyboards_editor.number_note"></p>
+				</details>
 				<figure id="board" class="board"></figure>
 				<div class="columns">
 					<section id="chosen" class="chosen" aria-labelledby="chosen-title" hidden>

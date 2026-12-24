@@ -167,6 +167,44 @@ const CASES = [
 		}
 	],
 	[
+		'a key with no name is chosen by its number, and a wrong number says so',
+		async ({ page, last }) => {
+			await page.click('.numbered summary');
+			await page.fill('#number', '01:0081');
+			await page.keyboard.press('Enter');
+			assert.equal(await page.getAttribute('#number', 'aria-invalid'), 'true');
+			assert.match(await text(page, '#number-refused'), /^No key has this number/);
+			assert.equal(await page.isVisible('#chosen'), false);
+			for (const written of ['0C:0184', '0x000c 0x0184', 'c:184', 'c0184']) {
+				await page.fill('#number', written);
+				await page.click('#take-number');
+				assert.equal(await text(page, '#chosen-title'), 'Key 0C:0184', written);
+			}
+			assert.equal(await page.isVisible('#number-refused'), false);
+			await page.click('#choose');
+			assert.deepEqual(await last(), asked('assign', { key: 'usage_000c_0184' }));
+			await page.check('#modifier-ctrl');
+			assert.equal(await text(page, '#chosen-title'), 'Ctrl + Key 0C:0184');
+			await page.click('#choose');
+			assert.deepEqual(await last(), asked('assign', { key: 'ctrl_usage_000c_0184' }));
+		}
+	],
+	[
+		'a key no window hears is named by the host, only while it is waited for',
+		async ({ page, last }) => {
+			const heard = (name) =>
+				page.evaluate((key) => window.receiveKeyboards({ ...window.lastState, heard: key }), name);
+			await heard('usage_000c_0184');
+			assert.equal(await page.isVisible('#chosen'), false);
+			await page.click('#press');
+			assert.deepEqual(await last(), { session: SESSION, action: 'listen', on: true });
+			await heard('ctrl_usage_000c_0184');
+			assert.equal(await text(page, '#chosen-title'), 'Ctrl + Key 0C:0184');
+			assert.equal(await page.getAttribute('#press', 'aria-pressed'), 'false');
+			assert.deepEqual(await last(), { session: SESSION, action: 'listen', on: false });
+		}
+	],
+	[
 		'a keyboard is added, renamed and forgotten, and one not connected says so',
 		async ({ page, last }) => {
 			assert.match(await text(page, '#keyboard'), /This computer’s keyboard \(not connected\)/);
