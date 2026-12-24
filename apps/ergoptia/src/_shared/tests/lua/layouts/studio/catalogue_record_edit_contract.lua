@@ -104,6 +104,11 @@ local function register_decode(helpers)
 			end
 		end)
 
+	end)
+end
+
+local function register_entries(helpers)
+	helpers.describe("installed record entries (catalogue-record-edit)", function()
 		helpers.it("requires extension files to be a complete array of objects", function()
 			local objects = "its extension files are not an array of objects"
 			local complete = "its extension files are not a complete array"
@@ -123,6 +128,18 @@ local function register_decode(helpers)
 				helpers.assert_eq(problem("a", with(case[1])), case[2])
 			end
 			helpers.assert_nil(problem("a", with(good)))
+		end)
+
+		helpers.it("lets a record nobody holds any longer be collected", function()
+			-- What a decode remembers about a record must not keep it alive: the
+			-- layout manager decodes one at every refresh of a long session.
+			local probe = setmetatable({}, { __mode = "v" })
+			probe[1] = assert(decode(record_text({ a = installed("a") })))
+			probe[2] = Catalogue.with_installed(probe[1], installed("b"))
+			collectgarbage("collect")
+			collectgarbage("collect")
+			helpers.assert_nil(probe[1])
+			helpers.assert_nil(probe[2])
 		end)
 
 		helpers.it("keeps the other layouts when one entry is unusable", function()
@@ -188,6 +205,11 @@ local function register_edit(helpers)
 			helpers.assert_eq(copy.layouts.a, { id = "a", custom = "kept" })
 		end)
 
+	end)
+end
+
+local function register_kept(helpers)
+	helpers.describe("installed record kept data (catalogue-record-edit)", function()
 		helpers.it("keeps a foreign root member named like the set-aside registry", function()
 			local record = assert(decode('{"schema_version":1,"outdated":"mine","layouts":{}}'))
 			local copy = Catalogue.with_installed(record, installed("b"))
@@ -244,7 +266,9 @@ end
 --- @param helpers table Driver assertion and registration API.
 function M.register(helpers)
 	register_decode(helpers)
+	register_entries(helpers)
 	register_edit(helpers)
+	register_kept(helpers)
 	register_built(helpers)
 end
 

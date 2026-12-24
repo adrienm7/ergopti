@@ -185,6 +185,16 @@ local function register_read(helpers)
 				helpers.assert_contains(tostring(err), "env.cache_dir must be a folder")
 			end
 			helpers.assert_eq(world().texts.path({ sha256 = SHA, ext = "tsv" }), FOLDER .. SHA .. ".tsv")
+			for _, field in ipairs({ "log", "cache_dir" }) do
+				local env = world().env
+				env[field] = false
+				local ok, err = pcall(function()
+					local built = CorpusText.new(env)
+					return built
+				end)
+				helpers.assert_eq(ok, false)
+				helpers.assert_contains(tostring(err), "studio_corpus_text_rules_contract.lua", "the wiring is blamed")
+			end
 		end)
 
 		helpers.it("answers a refused request without touching the disk", function()
