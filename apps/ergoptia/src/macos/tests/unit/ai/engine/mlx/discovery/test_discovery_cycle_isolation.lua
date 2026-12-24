@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_discovery_cycle_isolation.lua
+--- tests/unit/ai/engine/mlx/discovery/test_discovery_cycle_isolation.lua
 
 --- ==============================================================================
 --- MODULE: MLX discovery — a late curl beside a new cycle, and the chat fallback

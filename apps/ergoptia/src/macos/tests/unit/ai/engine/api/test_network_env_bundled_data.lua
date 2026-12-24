@@ -110,6 +110,10 @@ helpers.describe("network environment bundled data", function()
 			end)
 		end
 	end)
+end)
+
+helpers.describe("network environment route origins and relay", function()
+	if not POSIX then return end
 
 	helpers.it("names the client whose origins are missing", function()
 		for _, inventory in ipairs({ '{}', '{"clients":3}', '{"clients":{}}', '{"clients":{"uv":"https://a.example"}}',
@@ -165,6 +169,10 @@ helpers.describe("network environment bundled data", function()
 			end)
 		end
 	end)
+end)
+
+helpers.describe("network environment proxy policy and receiver", function()
+	if not POSIX then return end
 
 	helpers.it("builds the HTTPS expansion only from two or more valid variable names", function()
 		local function policy(list)

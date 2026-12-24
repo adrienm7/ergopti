@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_discovery_public_surface.lua
+--- tests/unit/ai/engine/mlx/discovery/test_discovery_public_surface.lua
 
 --- ==============================================================================
 --- MODULE: MLX discovery — state before wiring and log channel

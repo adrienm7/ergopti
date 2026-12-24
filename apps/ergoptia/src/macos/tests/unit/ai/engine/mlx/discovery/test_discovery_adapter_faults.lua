@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_discovery_adapter_faults.lua
+--- tests/unit/ai/engine/mlx/discovery/test_discovery_adapter_faults.lua
 
 --- ==============================================================================
 --- MODULE: MLX discovery — adapter faults that look like a success
@@ -93,7 +93,9 @@ helpers.describe("MLX discovery raised success values", function()
 			helpers.assert_eq(discovery.is_active(), false)
 		end)
 	end)
+end)
 
+helpers.describe("MLX discovery raised values without an owner", function()
 	helpers.it("never starts a task its raising spawn handed over", function()
 		World.discovery(function(world, discovery)
 			local starts, start = counter()
@@ -245,7 +247,9 @@ helpers.describe("MLX discovery combined cleanup debts", function()
 			helpers.assert_eq(world.tasks[1].terminate_calls, 2)
 		end)
 	end)
+end)
 
+helpers.describe("MLX discovery combined cooldown debts", function()
 	helpers.it("releases the cooldown it cancelled", function()
 		World.discovery(function(world, discovery)
 			discovery.discover()

@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_bug_discovery_stranded_by_refused_cooldown.lua
+--- tests/unit/ai/engine/mlx/discovery/test_discovery_stale_cooldown.lua
 
 --- ==============================================================================
 --- MODULE: MLX discovery — a waiter parked on a revoked cooldown (open bug)

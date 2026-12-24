@@ -87,7 +87,9 @@ helpers.describe("token_crypto settlement: stopping a read", function()
 			end
 		end)
 	end
+end)
 
+helpers.describe("token_crypto settlement: stop ordering", function()
 	helpers.it("is settled when the exit arrives inside the stop itself", function()
 		World.run({ on_terminate = function(task)
 			task.done(15, "", "terminated")
@@ -161,7 +163,9 @@ helpers.describe("token_crypto settlement: a refused deadline stop", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("token_crypto settlement: retrying a refused deadline stop", function()
 	helpers.it("publishes once when the retried stop settles its observers itself", function()
 		World.run({ on_cancel = function() return false end }, function(world)
 			local operation = world.crypto.decrypt_async("keychain:entry", world.receive)
@@ -209,7 +213,9 @@ helpers.describe("token_crypto settlement: a refused deadline stop", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("token_crypto settlement: cancelling behind a refused deadline stop", function()
 	helpers.it("settles a cancellation whose refused stop is proven settled at once", function()
 		World.run({
 			on_cancel = function() return false end, on_terminate = function() return true, "settled" end,

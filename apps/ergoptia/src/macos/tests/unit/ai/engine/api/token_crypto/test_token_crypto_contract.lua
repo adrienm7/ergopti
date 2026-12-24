@@ -156,7 +156,9 @@ helpers.describe("token_crypto contract: read", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("token_crypto contract: failed reads", function()
 	helpers.it("never publishes what a failed read printed", function()
 		World.run(nil, function(world)
 			world.crypto.decrypt_async("keychain:entry", world.receive)

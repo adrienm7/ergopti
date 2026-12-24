@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_bug_discovery_probe_after_stop.lua
+--- tests/unit/ai/engine/mlx/discovery/test_discovery_probe_after_stop.lua
 
 --- ==============================================================================
 --- MODULE: MLX discovery — a waiter that revokes discovery (open bug)

@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_discovery_callback_delivery.lua
+--- tests/unit/ai/engine/mlx/discovery/test_discovery_callback_delivery.lua
 
 --- ==============================================================================
 --- MODULE: MLX discovery — callback delivery and its diagnostics
@@ -117,7 +117,9 @@ helpers.describe("MLX discovery broken callbacks", function()
 			helpers.assert_eq({ kept, refused }, { 1, 0 })
 		end)
 	end)
+end)
 
+helpers.describe("MLX discovery retries and immediate callers", function()
 	helpers.it("retries at once after each separate infrastructure failure", function()
 		World.discovery(function(world, discovery)
 			local answered = 0
