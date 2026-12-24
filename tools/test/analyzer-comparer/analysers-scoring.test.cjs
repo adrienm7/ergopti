@@ -91,6 +91,13 @@ function pacing() {
 
 function restarts() {
 	const layouts = [layout('a', 80, 3), layout('b', 70, 2)];
+	// Compared while off screen: scored once it is shown.
+	const waiting = open();
+	waiting.compare(layouts);
+	waiting.show(true);
+	drain();
+	assert.equal(waiting.cells('a')[0].textContent, '80.0%');
+
 	const view = open();
 	// Shown before any comparison: nothing to score.
 	view.show(false, true);
