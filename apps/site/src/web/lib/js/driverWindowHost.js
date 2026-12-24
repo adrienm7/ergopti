@@ -93,10 +93,16 @@ function localeStrings(asset, locale) {
 	if (!stringsCache.has(key)) {
 		stringsCache.set(
 			key,
-			fetch(key).then((r) => {
-				if (!r.ok) throw new Error(`Locale ${locale} unavailable: HTTP ${r.status}`);
-				return r.json();
-			})
+			fetch(key)
+				.then((r) => {
+					if (!r.ok) throw new Error(`Locale ${locale} unavailable: HTTP ${r.status}`);
+					return r.json();
+				})
+				.catch((error) => {
+					// A failure is not the locale's strings: the next window asks again.
+					stringsCache.delete(key);
+					throw error;
+				})
 		);
 	}
 	return stringsCache.get(key);
