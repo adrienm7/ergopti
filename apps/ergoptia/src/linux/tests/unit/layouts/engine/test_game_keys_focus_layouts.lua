@@ -187,7 +187,9 @@ local function switch_cases()
 		helpers.assert_eq(world.take(), "game:false hide look:editor:none")
 		helpers.assert_eq(world.errors, 0)
 	end)
+end
 
+local function refusal_cases()
 	helpers.it("types through the emulation again when the desktop refuses the Ergopti layout", function()
 		local Focus, world = World.build({ choices = { choice("fr", true), choice("fr(ergopti)") } })
 		World.enter(Focus, world, "game")
@@ -291,4 +293,5 @@ end
 helpers.describe("game keys focus: the names of the session layouts", names_cases)
 helpers.describe("game keys focus: what the menu and the routes read", reason_cases)
 helpers.describe("game keys focus: the session layout over a game", switch_cases)
+helpers.describe("game keys focus: a layout the desktop refuses", refusal_cases)
 helpers.describe("game keys focus: sessions that say less", unknown_cases)
