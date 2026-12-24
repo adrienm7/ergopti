@@ -189,7 +189,7 @@ footer {
 	--keyviz-text: var(--scale-muted);
 }
 /* The key chosen: an outline of the text's own colour, whatever its hand. */
-.board .hr-chosen .keyviz-cap {
+.hr-chosen .keyviz-cap {
 	stroke: var(--scale-text);
 	stroke-width: 0.25rem;
 }

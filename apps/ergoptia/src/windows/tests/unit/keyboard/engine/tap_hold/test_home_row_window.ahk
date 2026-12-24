@@ -110,12 +110,13 @@ _THRW_Watch() {
 Test("home row window: the test field is told what each letter became (home-row-window)", _THRW_Watch)
 
 _THRW_DriverTells() {
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
 	Told := []
 	Body(World) {
 		_HomeRowWindowWatch((Decision*) => Told.Push(Decision))
 		_THR_Play(World, ["down", 0, "SC021"], ["down", 50, "SC024"], ["up", 90, "SC024"], ["up", 130, "SC021"])
 		AssertEqual(0, Told.Length, "a key never waits for the window")
-		Deadline := A_TickCount + 2000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while (Told.Length < 2 && A_TickCount < Deadline)
 			Sleep(10)
 		_HomeRowWindowWatch(0)
