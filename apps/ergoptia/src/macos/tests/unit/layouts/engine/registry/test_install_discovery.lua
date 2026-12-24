@@ -138,8 +138,8 @@ local function existence_cases()
 end
 
 --- An in-memory folder of bundles, each with its Info.plist unless listed in `bare`.
-local function folder(names, bare)
-	return { modes = { ["/L"] = "directory" }, entries = { ["/L"] = names },
+local function folder(names, bare, no_classifier)
+	return { no_classifier = no_classifier, modes = { ["/L"] = "directory" }, entries = { ["/L"] = names },
 		attributes = function(path)
 			local name = path:match("^/L/([^/]+)/Contents/Info%.plist$")
 			return name and name ~= bare and { mode = "file" } or nil
@@ -173,8 +173,7 @@ local function highest_cases()
 	end)
 
 	helpers.it("falls back to a completed shell listing only", function()
-		local world = folder(false)
-		world.no_classifier = true
+		local world = folder(false, nil, true)
 		world.shell = { { "Ergopti_v3.bundle\r", "Ergopti_v4.bundle\n", "Other.bundle" }, true }
 		with_world(world, function(install)
 			helpers.assert_eq({ install.highest_installed("/L") }, { { name = "Ergopti_v4.bundle", version = { 4 } }, true })

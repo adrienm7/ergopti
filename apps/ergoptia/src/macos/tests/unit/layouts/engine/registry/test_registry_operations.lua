@@ -77,7 +77,9 @@ local function install_cases()
 			end)
 		end
 	end)
+end
 
+local function interrupted_install_cases()
 	helpers.it("logs a Mac known to be offline as no fault", function()
 		for _, part in ipairs({ "index.json", "demo.keylayout" }) do
 			Fixture.run({}, function(registry, deps, mac, lines)
@@ -249,6 +251,7 @@ local function select_cases()
 end
 
 helpers.describe("layout registry (macOS): installing from the catalogue", install_cases)
+helpers.describe("layout registry (macOS): an interrupted installation", interrupted_install_cases)
 helpers.describe("layout registry (macOS): installing a composed layout", composed_cases)
 helpers.describe("layout registry (macOS): what enabling came to", enable_cases)
 helpers.describe("layout registry (macOS): selecting and adding back", select_cases)
