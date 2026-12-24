@@ -130,17 +130,13 @@ function M.report(deps, detail)
 		if ok_body and type(translated_body) == "string" then body = translated_body end
 		if ok_label and type(translated_label) == "string" then notification_label = translated_label end
 	end
-	if deps.program then
-		body = body:gsub("{1}", function() return deps.program end)
-	elseif body:find("{1}", 1, true) then
-		body = body:gsub("{1}", function() return M.setup_command(deps) end)
-	end
+	body = body:gsub("{1}", function() return deps.program or M.setup_command(deps) end)
 
 	local out = deps.print or print
 	out(title .. " — " .. tostring(detail))
 	out(body)
 
-	if deps.notifier and type(deps.notifier.send) == "function" then
+	if deps.notifier then
 		pcall(deps.notifier.send, body, { title = notification_label, level = "error", persistent = true })
 	end
 	if deps.tray then M.hold_tray(deps, { label = notification_label, title = title, body = body }) end
@@ -204,9 +200,8 @@ local DEFAULT_ACTIONS = {
 --- @param on_quit function
 local function install_degraded_menu(deps, texts, show_details, on_quit)
 	local actions = deps.actions or DEFAULT_ACTIONS
-	local quit_label = label_for(deps.i18n, "menu.global.quit")
 	-- The menu key carries the row's emoji, which this short menu does not need.
-	if quit_label ~= "menu.global.quit" then quit_label = quit_label:gsub("^%S+%s+", "") end
+	local quit_label = label_for(deps.i18n, "menu.global.quit"):gsub("^%S+%s+", "")
 	deps.tray.setFallbackMenu(texts.label, quit_label, on_quit, {
 		{ { label = texts.title, fn = show_details } },
 		{
