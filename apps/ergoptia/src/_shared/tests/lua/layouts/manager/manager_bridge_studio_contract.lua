@@ -1,9 +1,9 @@
---- _shared/tests/lua/layouts/manager_bridge_studio_contract.lua
+--- _shared/tests/lua/layouts/manager/manager_bridge_studio_contract.lua
 
 --- ==============================================================================
---- MODULE: Ergopti Studio Bridge Contract
+--- MODULE: Studio Bridge Contract
 --- DESCRIPTION:
---- The Ergopti Studio half of layouts/engine/manager_bridge.lua: the numbered
+--- The Studio half of layouts/engine/manager_bridge.lua: the numbered
 --- requests its page sends and the answer each one gets.
 ---
 --- FEATURES & RATIONALE:
@@ -15,7 +15,7 @@
 
 local M = {}
 
-local World = require("tests.lua.layouts.manager_bridge_world")
+local World = require("tests.lua.layouts.manager.manager_bridge_world")
 
 -- action: the page's message; fields: what it carries; asks: the collaborator
 -- called and its argument; answer: the page function; given and shown: a
@@ -79,7 +79,7 @@ end
 --- Registers what each request asks and answers.
 --- @param helpers table The driver's test helpers.
 local function register_requests(helpers)
-	helpers.describe("Ergopti Studio requests (shared contract)", function()
+	helpers.describe("Studio requests (shared contract)", function()
 		for _, request in ipairs(REQUESTS) do
 			helpers.it("answers " .. request.action .. " with its request number", function()
 				local world = World.new({ editor_window = true })
@@ -116,7 +116,7 @@ end
 --- Registers what only one request does.
 --- @param helpers table The driver's test helpers.
 local function register_particulars(helpers)
-	helpers.describe("Ergopti Studio particulars (shared contract)", function()
+	helpers.describe("Studio particulars (shared contract)", function()
 		helpers.it("reports a save that failed without a code", function()
 			local saves = {
 				{ "studio_layout_save", "studio_save", "studioLayoutResult" },

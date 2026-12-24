@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/manager_bridge_world.lua
+--- _shared/tests/lua/layouts/manager/manager_bridge_world.lua
 
 --- ==============================================================================
 --- MODULE: Layout Manager Bridge World

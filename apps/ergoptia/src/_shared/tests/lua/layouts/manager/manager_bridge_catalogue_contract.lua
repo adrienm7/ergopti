@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/manager_bridge_catalogue_contract.lua
+--- _shared/tests/lua/layouts/manager/manager_bridge_catalogue_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Manager Catalogue Contract
@@ -15,7 +15,7 @@
 
 local M = {}
 
-local World = require("tests.lua.layouts.manager_bridge_world")
+local World = require("tests.lua.layouts.manager.manager_bridge_world")
 
 local function Bridge() return require("layouts.engine.manager_bridge") end
 
