@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local Session = require("tests.support.layouts.adapters.keyboard_layout_scripted_fixture")
 
 local take = Session.take_trace
-local RENEWAL = { "inverse_current", "inverse_retarget", "inverse_current", "inverse_current true" }
+local RENEWAL = { "inverse_current", "inverse_retarget", "inverse_receipt_group", "inverse_current", "inverse_current true" }
 local REPUBLICATION = { "inverse_current", "inverse_republish true", "inverse_current", "inverse_current true" }
 
 --- Runs body over a resolved X11 session whose keymap has since been revoked.
@@ -133,8 +133,8 @@ local function renewal()
 		end, 2 }
 		cases[#cases + 1] = { "table: a text", function(state) state.answer.inverse_retarget = answers("rows", nil, {}) end, 2 }
 		for _, bad in ipairs(BAD_CHECKS) do
-			cases[#cases + 1] = { "check: " .. bad[1], function(state) nth_check(state, 2, bad[2]) end, 3 }
-			cases[#cases + 1] = { "last check: " .. bad[1], function(state) nth_check(state, 3, bad[2]) end, 4 }
+			cases[#cases + 1] = { "check: " .. bad[1], function(state) nth_check(state, 2, bad[2]) end, 4 }
+			cases[#cases + 1] = { "last check: " .. bad[1], function(state) nth_check(state, 3, bad[2]) end, 5 }
 		end
 		for _, case in ipairs(cases) do
 			with_revoked({}, function(layout, state)
@@ -214,7 +214,7 @@ local function renewal_overtaken()
 					return current
 				end
 				helpers.assert_eq(layout.resolve("A"), nil, "step " .. step)
-				helpers.assert_eq(#take(state), ({ 1, 3, 4 })[step], "nothing more is asked after step " .. step)
+				helpers.assert_eq(#take(state), ({ 1, 4, 5 })[step], "nothing more is asked after step " .. step)
 				helpers.assert_eq(layout.resolve("A").keycode, 265, "the newer selection stays")
 			end)
 		end
