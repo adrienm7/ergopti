@@ -251,3 +251,79 @@ _LNCO_PublishCase(State) {
 
 Test("LLM nav event owner: the visible offer becomes the current owner",
 	(*) => _LNAF_WithOwner(_LNCO_PublishCase))
+
+_LNCO_ProfileOwnerRaises(State) {
+	global _LLM_Menu_ProfileHotkeyOwner
+	Saved := _LLM_Menu_ProfileHotkeyOwner
+	Broken := Map()
+	Broken.DefineProp("Get", {Call: (*) => _LNAF_Give(Error("menu lost"))})
+	try {
+		_LLM_Menu_ProfileHotkeyOwner := Broken
+		AssertEqual(false, _LLM_NavEventOwnerPublishCurrentProfileSurface(),
+			"a profile owner that raises is not published")
+	} finally _LLM_Menu_ProfileHotkeyOwner := Saved
+	AssertEqual("Current profile hotkey owner publication raised an error: menu lost",
+		_LNAF_OnlyReport("the raised publication is named"))
+}
+
+Test("LLM nav event owner: a profile owner that raises is named and not published",
+	(*) => _LNAF_WithOwner(_LNCO_ProfileOwnerRaises))
+
+
+
+
+
+; ====================================================
+; ====================================================
+; ======= 3/ Before the adapter is initialized =======
+; ====================================================
+; ====================================================
+; A parse-time #HotIf can ask about a record before the adapter's globals exist.
+_LNCO_UnsetGlobals(State) {
+	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerQuarantined
+	global _LLM_NavEventOwnerPendingStopRecovery, _LLM_NavEventOwnerLifecycleQuiesced
+	global _LLM_NavEventOwnerCommittedPlan, _LLM_NavEventOwnerPort
+	Item := _LNST_Retain(1)
+	_LNAF_Answer(State, "get_owner", 1)
+	_LLM_NavEventOwnerCommittedPlan := _LNEO_Plan()
+	AssertEqual(true, LLM_NavEventOwner_SyncRecord(Item.Record))
+	AssertEqual(true, LLM_NavEventOwner_RoutesRecord(Item.Record))
+	Unknown(Name) {
+		AssertEqual(false, LLM_NavEventOwner_RoutesRecord(Item.Record),
+			"nothing is routed before " . Name . " exists")
+		if Name != "the committed plan"
+			AssertEqual(false, LLM_NavEventOwner_SyncRecord(Item.Record),
+				"nothing is certified before " . Name . " exists")
+	}
+	Plan := _LLM_NavEventOwnerCommittedPlan
+	Port := _LLM_NavEventOwnerPort
+	try {
+		_LLM_NavEventOwnerStarted := unset
+		Unknown("the started flag")
+		_LLM_NavEventOwnerStarted := true
+		_LLM_NavEventOwnerQuarantined := unset
+		Unknown("the quarantine flag")
+		_LLM_NavEventOwnerQuarantined := false
+		_LLM_NavEventOwnerPendingStopRecovery := unset
+		Unknown("the recovery flag")
+		_LLM_NavEventOwnerPendingStopRecovery := false
+		_LLM_NavEventOwnerLifecycleQuiesced := unset
+		Unknown("the pause flag")
+		_LLM_NavEventOwnerLifecycleQuiesced := false
+		_LLM_NavEventOwnerCommittedPlan := unset
+		Unknown("the committed plan")
+		_LLM_NavEventOwnerPort := unset
+		AssertEqual(0, _LLM_NavEventOwnerPortFn("get_owner"),
+			"no port entry exists before the port does")
+	} finally {
+		_LLM_NavEventOwnerStarted := true
+		_LLM_NavEventOwnerQuarantined := false
+		_LLM_NavEventOwnerPendingStopRecovery := false
+		_LLM_NavEventOwnerLifecycleQuiesced := false
+		_LLM_NavEventOwnerCommittedPlan := Plan
+		_LLM_NavEventOwnerPort := Port
+	}
+}
+
+Test("LLM nav event owner: a record is unknown before the adapter is initialized",
+	(*) => _LNAF_WithOwner(_LNCO_UnsetGlobals))
