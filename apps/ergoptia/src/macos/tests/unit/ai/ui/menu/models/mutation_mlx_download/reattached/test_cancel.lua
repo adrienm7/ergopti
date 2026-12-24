@@ -373,6 +373,7 @@ helpers.describe("MLX reattached session removal", function()
 			reattached(world)
 			world.on["read " .. SESSION] = function() return nil, "error" end
 			world.window.on_cancel()
+			world.fire(0.25)
 			eq(world.obj.has_reattached_download(), true)
 			world.on["read " .. SESSION] = nil
 			world.take()

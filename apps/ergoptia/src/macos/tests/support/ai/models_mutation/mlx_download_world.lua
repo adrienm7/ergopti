@@ -64,6 +64,22 @@ function M.exits(code)
 	return function() return nil, "exit", code end
 end
 
+--- Checks that a journal ends its caller once, for one reason, and tells the user
+--- that they cancelled only when they did.
+--- @param journal string Journal text.
+--- @param reason string
+--- @param label string|nil Case under test.
+function M.assert_ended(journal, reason, label)
+	local reasons = {}
+	for line in journal:gmatch("[^\n]+") do
+		reasons[#reasons + 1] = line:match("^cancelled (.*)$") or line:match("^terminal false | (.*)$")
+	end
+	helpers.assert_eq(table.concat(reasons, ", "), reason, label)
+	if reason ~= "user_cancelled" then
+		helpers.assert_nil(journal:match("notify <mlx.download_cancelled>"), label)
+	end
+end
+
 --- Makes a terminated task stop at once.
 --- @param world table
 --- @param kind string|nil launcher, or tail when absent.

@@ -147,6 +147,7 @@ helpers.describe("MLX download withdrawn request", function()
 						end
 					end
 					eq(cancels, 1, step .. " cancels its caller once")
+					helpers.assert_nil(table.concat(journal, "\n"):match("notify <mlx.download_cancelled>"), step)
 					for index = position + 1, #journal do
 						local event = journal[index]
 						eq(event:find("^window ") or event:find("^notify ") or event:find("^icon ")
@@ -263,7 +264,7 @@ helpers.describe("MLX download native re-entry", function()
 			end)
 			eq(world.pull(), false)
 			local journal = table.concat(world.take(), "\n")
-			helpers.assert_contains(journal, "cancelled launcher_stream_refused")
+			world_support.assert_ended(journal, "launcher_stream_refused")
 			eq(journal:find("two", 1, true), nil)
 		end)
 	end)
