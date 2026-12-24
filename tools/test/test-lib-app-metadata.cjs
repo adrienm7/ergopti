@@ -114,7 +114,7 @@ assert.equal(
 		''
 	].join('\n')
 );
-assert.ok(!metainfo().includes('Third.') && !metainfo().includes('undefined'));
+assert.equal(metainfo(), metainfo('Third.').replace('    <p>Third.</p>\n', ''));
 refused(() => metadata.appstreamMetainfo({ id: 'a' }, meta), '--id and --desktop-id');
 refused(() => metadata.appstreamMetainfo({ desktopId: 'a' }, meta), '--id and --desktop-id');
 
@@ -243,6 +243,9 @@ try {
 			planted.set(SOURCE, JSON.stringify({ ...data, [field]: value }));
 			refused(() => metadata.readMetadata(root), `"${field}" must be a non-empty list of strings`);
 		}
+
+	planted.set(path.join(paths.REPO_ROOT, 'LICENSE'), 'MIT License\r\n\r\na\r\n  \r\n  b\r\n');
+	assert.ok(metadata.debianCopyright(2025, meta).endsWith('License: MIT\n a\n .\n   b\n'));
 
 	// The year of a commit, in Paris time.
 	const git = (date, ...args) => {

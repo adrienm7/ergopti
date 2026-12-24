@@ -72,6 +72,7 @@ for (const [text, expected] of [
 	['reason = "x"++', ['reason:x@1']],
 	['reason = "x"   .. Y', ['reason:x@1']],
 	['reason = "" .. Y', ['reason:@1~']],
+	['reason = ""', ['reason:@1']],
 	['reason = "Not shaped"', ['reason:Not shaped@1~']],
 	['  -- reason = "x"\n// reason = "x"\n /* reason = "x"\n * reason = "x"\n;reason = "x"', []],
 	['x -- reason = "x"', ['reason:x@1']]
@@ -81,6 +82,9 @@ for (const [text, expected] of [
 // Tags: the first or the second text of a logger call, and only at its start.
 for (const [text, expected] of [
 	['\nLogger.warn("[AB-C_2] x")', ['log_tag:AB-C_2@2']],
+	['Logger.warn("[AB-CDE] x")', ['log_tag:AB-CDE@1']],
+	['run("echo [AB-CDE] x")', ['log_tag:AB-CDE@1']],
+	['f("[ONE] x") Logger.warn(it\'s, "[TAG] y"', ['log_tag:TAG@1']],
 	['Logger.done(LOG, "x", "[TAG] y")', ['log_tag:TAG@1']],
 	['Logger.done("x", "y", "[TAG] z")', []],
 	['Logger.done("[ONE] x", "[TWO] y")', ['log_tag:ONE@1']],
@@ -141,6 +145,8 @@ for (const [text, name, expected] of [
 	['local function fmt(r)\n\treturn "a=" .. r\nend\nlocal x = "b=1"', 'fmt', ['a']],
 	['x = 1\n  function M.fmt (r)\n\treturn "a=" .. r\n  end\nend\n"b=1"', 'M.fmt', ['a']],
 	['function Mxfmt(r)\n\treturn "a="\nend', 'M.fmt', null],
+	['function A()\n"z="\nend\nfunction B()\n"a="\nend', 'B', ['a']],
+	['function B()\nx(function()\nend)\n"a="\nend\n"z="', 'B', ['a']],
 	['x fmt(r) {\n"a="\n}', 'fmt', null],
 	['Fmt(a, b) {\n\tif x {\n\t\ty := "a="\n\t}\n\treturn "b="\n}\nz := "c="', 'Fmt', ['a', 'b']],
 	['Fmt(a) {\n\treturn "a="', 'Fmt', ['a']],
@@ -159,6 +165,10 @@ try {
 		[`${driver}/a.js`]: `phase = "a"\n${matcher}`,
 		[`${driver}/b.ahk`]: `Reason := "b"\n${matcher}`,
 		[`${driver}/c.py`]: 'reason = "c"',
+		[`${driver}/k.js.ahk`]: `Reason := "k"\n${matcher}`,
+		[`${driver}/z.lua.txt`]: 'reason = "text"',
+		'a-package/first.lua': 'reason = "first"',
+		'vendor/x.lua': 'reason = "vendored"',
 		[`${driver}/tests/d.lua`]: 'reason = "d"',
 		[`${driver}/x/test/d.lua`]: 'reason = "d"',
 		[`${driver}/vendor/d.lua`]: 'reason = "d"',
@@ -168,7 +178,7 @@ try {
 		'packages/ai/bridge.lua': 'reason = "mounted"',
 		'packages/ai/other.lua': 'reason = "elsewhere"',
 		'tools/e.lua': 'reason = "e"',
-		[`${driver}/fmt.lua`]: 'function Fmt()\n\treturn "a= b="\nend'
+		[`${driver}/fmt.lua`]: 'function Fmt()\n\treturn "a= b="\nend\nfunction Silent()\nend'
 	};
 	for (const [file, text] of Object.entries(sources)) {
 		fs.mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
@@ -179,6 +189,8 @@ try {
 	fs.rmSync(path.join(root, driver, 'gone.lua'));
 	fs.writeFileSync(path.join(root, driver, 'untracked.lua'), 'reason = "untracked"');
 	mounts = [
+		{ mount: `${driver}/ai/first.lua`, source: 'a-package/first.lua' },
+		{ mount: `${driver}/ai/x.lua`, source: 'vendor/x.lua' },
 		{ mount: `${driver}/ai/bridge.lua`, source: 'packages/ai/bridge.lua' },
 		{ mount: `${driver}/ai/bridge2.lua`, source: 'packages/ai/bridge.lua' },
 		{ mount: `${driver}/tests/other.lua`, source: 'packages/ai/other.lua' },
@@ -188,14 +200,17 @@ try {
 	const formatters = [
 		{ file: `${driver}/fmt.lua`, function: 'Fmt' },
 		{ file: `${driver}/fmt.lua`, function: 'Absent' },
-		{ file: `${driver}/absent.lua`, function: 'Fmt' }
+		{ file: `${driver}/absent.lua`, function: 'Fmt' },
+		{ file: `${driver}/fmt.lua`, function: 'Silent' }
 	];
 	const result = scan.scanTree(root, { generated: new Set([`${driver}/made.lua`]), formatters });
 	assert.deepEqual(
 		result.hits.map(({ file, kind, value, line, free }) => [file, kind, value, line, free]),
 		[
+			['a-package/first.lua', 'reason', 'first', 1, false],
 			[`${driver}/a.js`, 'phase', 'a', 1, false],
 			[`${driver}/b.ahk`, 'reason', 'b', 1, false],
+			[`${driver}/k.js.ahk`, 'reason', 'k', 1, false],
 			[`${driver}/z.lua`, 'reason', 'z', 1, false],
 			['packages/ai/bridge.lua', 'reason', 'mounted', 1, false],
 			[`${driver}/fmt.lua`, 'evidence_field', 'a', 0, false],
@@ -208,7 +223,8 @@ try {
 	]);
 	assert.deepEqual(result.missingFormatters, [
 		`${driver}/fmt.lua: Absent`,
-		`${driver}/absent.lua: Fmt`
+		`${driver}/absent.lua: Fmt`,
+		`${driver}/fmt.lua: Silent`
 	]);
 	assert.ok(scan.scanTree(root).hits.some(({ value }) => value === 'made'));
 	assert.deepEqual(scan.scanTree(root).missingFormatters, []);

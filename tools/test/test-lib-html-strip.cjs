@@ -62,6 +62,7 @@ for (const [html, expected] of [
 	['< pre>b', '< pre>b'],
 	['x<pre', 'x<pre'],
 	['a<<pre>b</pre>c', 'a<c'],
+	['abcd<div data-x="<pre>">b</div>', 'abcd<div data-x="<pre>">b</div>'],
 	['<scr<pre></pre>ipt>x', '<scr<pre></pre>ipt>x']
 ])
 	assert.equal(stripHtmlBlocks(html, names), expected, html);
@@ -71,6 +72,8 @@ assert.throws(
 );
 assert.throws(() => stripHtmlBlocks('a<pre x', names), /^Error: unclosed tag at offset 1$/);
 assert.throws(() => stripHtmlBlocks('<pre>x</pre x', names), /unclosed tag at offset 6/);
+
+assert.equal(stripHtmlBlocks('<style/>b</style>c', ['style']), 'c', 'a style has no short form');
 
 // A predicate is asked about each named element, with its raw start tag.
 const asked = [];
