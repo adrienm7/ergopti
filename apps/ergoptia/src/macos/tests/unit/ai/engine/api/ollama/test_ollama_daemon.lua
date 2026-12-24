@@ -276,6 +276,21 @@ helpers.describe("Ollama daemon start", function()
 		end
 	end)
 
+	helpers.it("leaves a daemon that exits during the authority read alone", function()
+		World.run(nil, function(world)
+			local react = false
+			local options = supervised({ is_authorized = function()
+				if react then react = false; world.daemons[1].exit() end
+				return true
+			end })
+			world.api.ensure_running(options)
+			react = true
+			world.logs = {}
+			world.daemons[1].ready()
+			helpers.assert_eq({ world.daemons[1].terminations, world.api.startup_idle(), #world.logs }, { 0, true, 1 })
+		end)
+	end)
+
 	helpers.it("refuses a stranger's receipts", function()
 		World.run(nil, function(world)
 			world.api.ensure_running()

@@ -413,4 +413,114 @@ helpers.describe("Ollama resume", function()
 			helpers.assert_eq(posts(world), 2)
 		end)
 	end)
+
+	helpers.it("releases a retained staging timer that settles after a stop", function()
+		World.run(nil, function(world)
+			stage(world)
+			world.timers[1].callback()
+			world.on_timer_cancel = function() return false end
+			helpers.assert_eq({ world.api.stop_warmup(), world.api.migration_idle() }, { false, false })
+			world.settle_timer(1)
+			helpers.assert_eq({ world.api.migration_idle(), #world.timers }, { true, 1 })
+		end)
+	end)
+
+	helpers.it("watches a retained timer only when its scheduler accepts the observer", function()
+		local scheduler
+		for _, register in ipairs({ function() return false end, function() error("x") end, false }) do
+			World.run(nil, function(world)
+				pause_warm(world)
+				scheduler = package.loaded["core.events.timer_scheduler"]
+				scheduler.onSettled = register or nil
+				world.on_after = function(handle) return handle, false end
+				helpers.assert_eq(world.api.resume_warmup(), false)
+				world.api.stop_warmup()
+				helpers.assert_eq(world.api.migration_idle(), true, "no observer is left waiting")
+			end)
+		end
+	end)
+
+	helpers.it("keeps a staging another owner made while the daemon start failed", function()
+		World.run(nil, function(world)
+			world.paused = true
+			world.api.ensure_running()
+			world.paused = false
+			world.command = nil
+			world.on_log = function() world.on_log = nil; world.api.is_ready() end
+			helpers.assert_eq({ world.api.resume_warmup(), #world.timers, world.timers[1].cancels }, { true, 1, 0 })
+		end)
+	end)
+
+	helpers.it("asks for no warmup when only the daemon was owed", function()
+		World.run(nil, function(world)
+			world.api.ensure_running()
+			world.api.pause_warmup()
+			world.api.resume_warmup()
+			world.daemons[2].ready()
+			helpers.assert_eq({ posts(world), #world.warmup.observers }, { 0, 0 })
+		end)
+	end)
+
+	helpers.it("starts no daemon while the interrupted acquisition is still running", function()
+		World.run(nil, function(world)
+			world.on_after = function() return nil, false end
+			world.on_prepare = function(daemon)
+				world.on_prepare = nil
+				world.api.pause_warmup()
+				world.logs = {}
+				world.api.is_ready()
+				world.expect_logs({ "error: staging failed", "error: staging failed" })
+				return daemon
+			end
+			world.api.ensure_running()
+			helpers.assert_eq(world.daemons[1].starts, 0)
+		end)
+	end)
+
+	helpers.it("owes the start of a daemon retained after its failure", function()
+		World.run(nil, function(world)
+			world.on_prepare = function(daemon)
+				daemon.on_start = function() return false end
+				daemon.on_terminate = function() return true, "pending" end
+				return daemon
+			end
+			world.api.ensure_running()
+			world.on_prepare = nil
+			helpers.assert_eq(world.api.pause_warmup(), false)
+			world.daemons[1].exit()
+			world.fire()
+			helpers.assert_eq({ #world.daemons, world.daemons[2].starts }, { 2, 1 })
+		end)
+	end)
+
+	helpers.it("reads an absent pause epoch as the epoch of an absent owner", function()
+		World.run(nil, function(world)
+			world.api.warmup("phi")
+			world.api.pause_warmup()
+			package.loaded["shortcuts.engine.script_control"] = nil
+			world.api.is_ready()
+			package.loaded["shortcuts.engine.script_control"] = { is_paused = function() return false end }
+			world.warmup.settle()
+			world.fire()
+			helpers.assert_eq(posts(world), 2)
+		end)
+	end)
+
+	helpers.it("falls back to one direct resume after a refused warmup", function()
+		for _, through in ipairs({ "resume", "timer" }) do
+			World.run(nil, function(world)
+				world.warmup.on_send = nil
+				if through == "timer" then stage(world) else pause_warm(world); world.paused = false end
+				world.warmup.on_send = function() return true, false end
+				if through == "timer" then world.fire() else world.api.resume_warmup() end
+				local armed = #world.timers
+				helpers.assert_eq(posts(world), 2)
+				world.on_after = function() return nil, false end
+				world.warmup.settle()
+				helpers.assert_eq({ posts(world), #world.timers - armed }, { 3, 2 }, through)
+				world.warmup.settle()
+				helpers.assert_eq({ posts(world), #world.timers - armed }, { 3, 4 }, "a refused direct resume is not repeated")
+			end)
+		end
+	end)
 end)
