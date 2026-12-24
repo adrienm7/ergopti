@@ -29,8 +29,9 @@ function M.register(helpers, shared)
 
 	-- The group only AutoHotkey reads, and the one that comes from the products.
 	local WINDOWS_GROUP, PRODUCTS_GROUP = "windows_vendor", "product_names"
-	-- The checkout root, seen from the shared tree (apps/ergoptia/src/_shared).
-	local PRODUCTS = "../../../../manifest/products.json"
+	-- The products manifest lies beside the paths manifest.
+	local PRODUCTS = require("core.text.engine.repo_root").from_tree(
+		(require("core.text.engine.repo_paths").manifest_rel:gsub("[^/]+$", "products.json")))
 
 	helpers.describe("generated identifiers", function()
 		helpers.it("hold every declared group, name for name", function()

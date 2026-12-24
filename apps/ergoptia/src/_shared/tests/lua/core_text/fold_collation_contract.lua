@@ -26,10 +26,8 @@ local function fresh_module()
 		or debug.getinfo(require(MODULE).load, "S").source:sub(2))))()
 end
 
---- Registers the contract on a driver's test helpers.
---- @param helpers table The driver's test helpers (describe/it/assert_*).
---- @param shared function Resolves a path under _shared.
-function M.register(helpers, shared)
+--- How the folding map is read.
+local function folding_map(helpers, shared)
 	local eq = helpers.assert_eq
 
 	helpers.describe("accent-folding collation: the folding map", function()
@@ -59,6 +57,11 @@ function M.register(helpers, shared)
 			eq(Collation.load(function() return '{"fold":{"é":"e"}}' end, shared), { ["é"] = "e" })
 		end)
 	end)
+end
+
+--- How names are ordered with it.
+local function order(helpers, shared)
+	local eq = helpers.assert_eq
 
 	helpers.describe("accent-folding collation: the order", function()
 		local Collation = fresh_module()
@@ -128,6 +131,14 @@ function M.register(helpers, shared)
 			helpers.assert_contains(failure, "The accent-folding collation needs the text_fold.json folding map.")
 		end)
 	end)
+end
+
+--- Registers the contract on a driver's test helpers.
+--- @param helpers table The driver's test helpers (describe/it/assert_*).
+--- @param shared function Resolves a path under _shared.
+function M.register(helpers, shared)
+	folding_map(helpers, shared)
+	order(helpers, shared)
 end
 
 return M

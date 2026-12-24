@@ -30,10 +30,8 @@ local function load_with_utf8(Json, native)
 	return codec
 end
 
---- Registers the contract on a driver's test helpers.
---- @param helpers table The driver's test helpers (describe/it/assert_*).
---- @param Json table The shared codec.
-function M.register(helpers, Json)
+--- The exact text of every encoded value.
+local function encoder(helpers, Json)
 	local eq = helpers.assert_eq
 
 	helpers.describe("shared JSON encoder: exact text", function()
@@ -108,6 +106,11 @@ function M.register(helpers, Json)
 			eq(Json.encode(keyed), nil)
 		end)
 	end)
+end
+
+--- Explicit arrays and the null token.
+local function identities(helpers, Json)
+	local eq = helpers.assert_eq
 
 	helpers.describe("shared JSON decoder: identities", function()
 		helpers.it("tells explicit arrays and null from everything else", function()
@@ -165,6 +168,11 @@ function M.register(helpers, Json)
 			eq(held, nil)
 		end)
 	end)
+end
+
+--- The documents both decoders accept, and those both refuse.
+local function accepted(helpers, Json)
+	local eq = helpers.assert_eq
 
 	helpers.describe("shared JSON decoder: accepted documents", function()
 		for name, decode in pairs({ default = Json.decode, lossless = Json.decode_lossless }) do
@@ -218,6 +226,11 @@ function M.register(helpers, Json)
 			end)
 		end
 	end)
+end
+
+--- What the default decoder reads and the lossless one refuses.
+local function tolerated(helpers, Json)
+	local eq = helpers.assert_eq
 
 	helpers.describe("shared JSON decoder: what only the default reading tolerates", function()
 		helpers.it("replaces each lone surrogate, the lossless decoder refuses it", function()
@@ -282,6 +295,11 @@ function M.register(helpers, Json)
 			eq(Json.is_array(Json.decode_lossless("{}")), false)
 		end)
 	end)
+end
+
+--- The root several readers of one document share.
+local function shared_document(helpers, Json)
+	local eq = helpers.assert_eq
 
 	helpers.describe("shared JSON decoder: a document several owners read", function()
 		helpers.it("shares one root while the text is unchanged, and reads an edited text again", function()
@@ -294,6 +312,11 @@ function M.register(helpers, Json)
 			eq(Json.decode_shared("contract/a.json", '{"v":1}'), { v = 1 })
 		end)
 	end)
+end
+
+--- Which utf8 library writes an escaped character.
+local function utf8_library(helpers, Json)
+	local eq = helpers.assert_eq
 
 	helpers.describe("shared JSON decoder: the utf8 library it writes escapes with", function()
 		helpers.it("uses the interpreter's own when it has one", function()
@@ -307,6 +330,18 @@ function M.register(helpers, Json)
 			end
 		end)
 	end)
+end
+
+--- Registers the contract on a driver's test helpers.
+--- @param helpers table The driver's test helpers (describe/it/assert_*).
+--- @param Json table The shared codec.
+function M.register(helpers, Json)
+	encoder(helpers, Json)
+	identities(helpers, Json)
+	accepted(helpers, Json)
+	tolerated(helpers, Json)
+	shared_document(helpers, Json)
+	utf8_library(helpers, Json)
 end
 
 return M
