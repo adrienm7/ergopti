@@ -73,6 +73,7 @@ _NBO_ManagedReader(Kind, Rig) {
 	global _LLM_ManagedBootstrap, _NBO_ORIGIN, _NBO_DURING
 	Rig.MakeReady()
 	_LLM_ManagedBootstrap := Rig.Flow
+	Rig.Runtime.Record["task"] := {}
 	Capture := () => LLM_OllamaCaptureOriginCustody((*) => (_NBO_Change(Rig, Kind), _NBO_ORIGIN))
 	if Kind == "none"
 		AssertEqual(true, Capture.Call().Call("current", _NBO_ORIGIN))
