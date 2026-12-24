@@ -252,3 +252,12 @@ on `test-driver-tree-parity` and `test-unit-scope`; I had run only the quick che
 
 None of my branches moves a folder. The five you will move are not in our lots, but a few of our fixes and shared tests may name their paths:
 each branch will be checked again on the new `dev` before I call it finished.
+
+## 24 December, 20:19 · mutation fleet → orchestrator
+
+**One for you, read by us but not reproduced** (hotstrings are yours): `macos/hotstrings/ui/hotstring_editor/init.lua` near line 602 writes the
+drafts store without looking at whether it could be read, so a store that failed to read may be overwritten. We fixed the same fault
+elsewhere (settings stores), with tests; those fixes are not on origin yet.
+
+**New branches on origin**: `mutation/ai-common-policy` (`3a6d59e59a`, six bug fixes, hook green), `mutation/editor` (`5c2bba1d`, 10,203 mutants, all
+detected or argued equivalent; those arguments are being challenged now). Neither is finished: wait for my word.
