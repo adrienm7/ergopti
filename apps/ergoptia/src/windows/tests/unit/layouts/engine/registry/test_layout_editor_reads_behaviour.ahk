@@ -135,6 +135,41 @@ _LEW_ReadHotstrings() {
 }
 Test("layout editor window: the Studio replays the enabled sections and every literal personal entry", _LEW_ReadHotstrings)
 
+; A hotstring turned off in the editor stays in its file and is never registered:
+; the Studio must not type a corpus with it.
+_LEW_DisabledEntries() {
+	global Features, HSE_CascadeMaxArrows, ScriptInformation, _ReadPersonalTomlCache
+	Saved := [Features, HSE_CascadeMaxArrows, ScriptInformation["PersonalTomlPath"], _ReadPersonalTomlCache,
+		PersonalFileControls.owners]
+	Dir := _LMH_TempDir()
+	try {
+		Features := Map("hotstrings", Map("personal", Map("mail", Map("enabled", true))))
+		HSE_CascadeMaxArrows := 4
+		Entry(Trigger, Output, Extra := "") => '"' . Trigger . '" = { output = "' . Output . '", is_word = true, '
+			. "auto_expand = false, is_case_sensitive = false, final_result = false" . Extra . " }`n"
+		Entries := Entry("a", "one") . Entry("b", "two", ", enabled = false") . Entry("c", "three", ", enabled = true")
+			. Entry("d", "enabled = false")
+		File := Dir . "personal_hotstrings.toml"
+		FileAppend("[[mail]]`n" . Entries, File, "UTF-8-RAW")
+		ScriptInformation["PersonalTomlPath"] := File
+		_ReadPersonalTomlCache := false
+		Owner := { counts: Map("snips", 1), parsedContent: "[[snips]]`n" . Entries }
+		Owner.DefineProp("Enabled", { Call: (Self, Section) => true })
+		Owner.DefineProp("Resolve", { Call: (Self, Section) => { Priority: 71 } })
+		PersonalFileControls.owners := Map("ext:pack", Owner)
+		Typed := []
+		for Row in LayoutEditorWindow_ReadHotstrings([])["personal"]
+			Typed.Push(Row["trigger"] . "=" . Row["output"])
+		AssertEqual("a=one|c=three|d=enabled = false|a=one|c=three|d=enabled = false", _GCVB_Join(Typed),
+			"the main file, then the adopted one")
+	} finally {
+		Features := Saved[1], HSE_CascadeMaxArrows := Saved[2], ScriptInformation["PersonalTomlPath"] := Saved[3]
+		_ReadPersonalTomlCache := Saved[4], PersonalFileControls.owners := Saved[5]
+		DirDelete(Dir, true)
+	}
+}
+Test("layout editor window: a hotstring turned off is not typed in the Studio (studio-disabled-entry-2026-12-24)", _LEW_DisabledEntries)
+
 _LEW_MaxSections() {
 	Dir := _LMH_TempDir()
 	Shared := RTrim(Dir, "\")

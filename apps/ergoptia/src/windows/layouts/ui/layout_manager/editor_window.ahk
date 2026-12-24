@@ -818,7 +818,7 @@ LayoutEditorWindow_ReadHotstrings(Sections) {
 			continue
 		Inherited := _LayEdWin_PersonalPriority(Section)
 		for Entry in Document["sections"][Section]["entries"] {
-			if !_LayEdWin_StudioLiteralEntry(Entry)
+			if !Entry.Get("enabled", true) || !_LayEdWin_StudioLiteralEntry(Entry)
 				continue
 			Personal.Push(_LayEdWin_StudioEntry(Entry["trigger"], Entry["output"], Entry["is_word"],
 				Entry["auto_expand"], Entry["is_case_sensitive"], Entry["is_case_sensitive_strict"],
@@ -840,6 +840,9 @@ LayoutEditorWindow_ReadHotstrings(Sections) {
 						UnescapeTomlString(M[3]), true, false, false, false, true, Inherited))
 					continue
 				}
+				; Turned off in the editor: the loader registers nothing for it.
+				if HS_EntryLineDisabled(Row.Line)
+					continue
 				; An action, a template or a private entry types no fixed text.
 				if RegExMatch(Row.Line, '\b(action|template|is_private)\s*=\s*(true|")')
 					continue
