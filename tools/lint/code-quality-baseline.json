@@ -531,7 +531,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/onboarding/engine/publication.lua": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/platform/input/keycodes/evdev.lua": {
@@ -562,7 +562,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/_shared/settings/engine/migration/legacy_folder_migration_core.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_file": 2
 		},
 		"apps/ergoptia/src/_shared/settings/engine/migration/migrate.lua": {
@@ -2207,8 +2207,7 @@
 		},
 		"apps/ergoptia/src/linux/settings/engine/migration/legacy_folder_migration.lua": {
 			"complex_function": 1,
-			"dead_export": 2,
-			"duplicate_block": 1
+			"dead_export": 2
 		},
 		"apps/ergoptia/src/linux/settings/engine/paths.lua": {
 			"import_cycle": 1
