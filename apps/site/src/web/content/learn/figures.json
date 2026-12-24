@@ -15,5 +15,9 @@
 	"vowels": {
 		"description": "A layout with its vowel keys colored, and the hand that types each one.",
 		"options": ["layout"]
+	},
+	"fingers": {
+		"description": "A layout with each key colored by the finger that types it, and a table of the keys of each finger.",
+		"options": ["layout"]
 	}
 }

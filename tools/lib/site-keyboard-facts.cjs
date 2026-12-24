@@ -22,7 +22,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('./repo-paths.cjs');
-const { letterPairs, oneHandWords, rolls } = require('./hand-use.cjs');
+const { letterPairs, oneHandWords, pinkyAtRest, rolls } = require('./hand-use.cjs');
 const { keyUse } = require('./key-use.cjs');
 const { loadComposer } = require('./layout-composer.cjs');
 const { ANALYZER_ENGINE } = require('./site-analyzer-data.cjs');
@@ -70,6 +70,8 @@ const ONE_HAND = Object.freeze({
 	fr_wikipedia_1m: { azerty: 4, bepo: 1, ergol: 4, ergopti: 1, optimot: 1 },
 	en_wikipedia_1m: { colemak: 4, dvorak: 1, ergopti: 1, qwerty: 4 }
 });
+/** The keys the pinkies rest on. */
+const PINKY_REST = Object.freeze({ left: 'KeyA', right: 'Semicolon' });
 /** The shortest word that says something about alternation. */
 const ONE_HAND_LETTERS = 4;
 /** The digits of each share: the words one hand types alone are rare on some layouts. */
@@ -137,7 +139,17 @@ function putExchanges(put, engine, tables) {
 	}
 }
 
-/** How a text's vowels and consonants meet, the common words one hand types alone, the rolls. */
+/** Whether a layout can type a character. */
+function layoutTypes(engine, layout, char) {
+	try {
+		return engine.traceText(layout, char, {}).keys.length > 0;
+	} catch (error) {
+		if (error instanceof engine.AnalysisError) return false;
+		throw error;
+	}
+}
+
+/** How a text's vowels and consonants meet, the common words one hand types alone, the rolls, the pinkies. */
 function putHands(put, engine, tables) {
 	const library = new Map(engine.libraryLayouts().map((layout) => [layout.id, layout]));
 	for (const [corpus, layouts] of Object.entries(ONE_HAND)) {
@@ -161,6 +173,17 @@ function putHands(put, engine, tables) {
 					ANALYZER_ENGINE,
 					'rolls'
 				);
+			const layout = library.get(id);
+			const resting = Object.values(PINKY_REST);
+			const keysOf = (char) =>
+				layoutTypes(engine, layout, char) ? engine.traceText(layout, char, {}).keys : [];
+			put(
+				`pinky.${id}.${corpus}.rest`,
+				Math.round(pinkyAtRest(keysOf, tables[corpus].chars, resting)),
+				'%',
+				ANALYZER_ENGINE,
+				'pinky'
+			);
 			const name = `one_hand.${id}.${corpus}`;
 			put(
 				`${name}.share`,

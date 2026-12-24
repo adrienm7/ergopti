@@ -211,7 +211,7 @@ function render(language, source, slug) {
 	});
 	const text = source
 		.replace(DATA_VALUE, (_, key) => printValue(language, key))
-		.replace(FIGURE_LINE, (line) => learnFigure(line, nextId(), { t, number }))
+		.replace(FIGURE_LINE, (line) => learnFigure(line, nextId(), { language, t, number }))
 		.replace(DEMO_LINE, (_, demo) => learnDemo(demo, slug, { id: nextId(), language, t, number }));
 	return { html: marked.parse(text), contents, quotes };
 }

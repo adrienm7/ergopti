@@ -57,6 +57,7 @@ const SHARE_DIGITS = Object.freeze({
 	key_use: 2,
 	letter_pairs: 1,
 	one_hand: 2,
+	pinky: 0,
 	rolls: 1,
 	same_finger: 2
 });

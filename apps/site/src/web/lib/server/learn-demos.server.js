@@ -238,8 +238,9 @@ function ngrams({ corpus, size, count }, { t, number }) {
 }
 
 /** The keys coloured by use, as an article's own figure draws them. */
-function heat({ layout: name, corpus }, { id, t, number }) {
+function heat({ layout: name, corpus }, { id, language, t, number }) {
 	return learnFigure(`::figure{name="key-use" layout="${name}" corpus="${corpus}"}`, id, {
+		language,
 		t,
 		number
 	});

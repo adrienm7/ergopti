@@ -71026,6 +71026,42 @@
 			"value": "states",
 			"unit": null
 		},
+		"pinky.azerty.fr_wikipedia_1m.rest": {
+			"value": 23,
+			"unit": "%"
+		},
+		"pinky.bepo.fr_wikipedia_1m.rest": {
+			"value": 70,
+			"unit": "%"
+		},
+		"pinky.colemak.en_wikipedia_1m.rest": {
+			"value": 90,
+			"unit": "%"
+		},
+		"pinky.dvorak.en_wikipedia_1m.rest": {
+			"value": 72,
+			"unit": "%"
+		},
+		"pinky.ergol.fr_wikipedia_1m.rest": {
+			"value": 82,
+			"unit": "%"
+		},
+		"pinky.ergopti.en_wikipedia_1m.rest": {
+			"value": 91,
+			"unit": "%"
+		},
+		"pinky.ergopti.fr_wikipedia_1m.rest": {
+			"value": 69,
+			"unit": "%"
+		},
+		"pinky.optimot.fr_wikipedia_1m.rest": {
+			"value": 76,
+			"unit": "%"
+		},
+		"pinky.qwerty.en_wikipedia_1m.rest": {
+			"value": 68,
+			"unit": "%"
+		},
 		"platforms.ergoptia.linux.badge": {
 			"value": "beta",
 			"unit": null
@@ -73580,6 +73616,7 @@
 		"layout": "packages/layout/layouts/catalog/common/index.json",
 		"letter_pairs": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"one_hand": "packages/analysis/analyzer/src/common/analysis_engine.js",
+		"pinky": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"platforms": "apps/site/src/web/content/data/_generated/site_content.json",
 		"rolls": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"same_finger": "packages/analysis/analyzer/src/common/analysis_engine.js",

@@ -458,6 +458,14 @@
 				"label": "Keyboard of {layout} with the vowels colored. Left hand: {left}. Right hand: {right}.",
 				"caption": "The vowels on {layout}. Left hand: {left}. Right hand: {right}.",
 				"none": "none"
+			},
+			"fingers": {
+				"label": "Keyboard of {layout}, each key colored by the finger that types it",
+				"caption": "{layout}. Each color is one finger; the thumbs share the space bar.",
+				"table": "The keys of each finger on {layout}",
+				"finger": "Finger",
+				"rest": "Rests on",
+				"others": "Also types"
 			}
 		},
 		"demos": {

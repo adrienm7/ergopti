@@ -19,6 +19,7 @@
 
 import { LAYOUT_CODES } from '@ergopti/keyviz';
 import { dataValue, requiredValue } from './data.server.js';
+import { readLocale } from './driver-files.server.js';
 import {
 	ARROW,
 	BETWEEN,
@@ -40,6 +41,11 @@ const LISTED = 10;
 /** One attribute of a figure's line. */
 const ATTRIBUTE = /(\w+)="([^"]*)"/g;
 
+/** The board the usual layouts are drawn on, as the analyzer names it. */
+const ISO = 'iso';
+/** The fingers, as the analyzer orders them. */
+const FINGERS = ['lp', 'lr', 'lm', 'li', 'lt', 'rt', 'ri', 'rm', 'rr', 'rp'];
+const THUMB = 't';
 /** A vowel, whatever its accent. */
 const VOWEL = /^[aeiouy]\p{M}?$/iu;
 /** The hands, as the analyzer's finger names begin. */
@@ -178,18 +184,53 @@ function vowels({ layout }, id, { t }) {
 	);
 }
 
+/** The keys of a layout by the finger that types them, the one it rests on first. */
+function fingers({ layout }, id, { language, t }) {
+	const { codes, finger, homeOf } = engine.layoutKeyboard(layoutOf(layout), ISO);
+	const app = readLocale(language);
+	const rows = FINGERS.map((name, i) => {
+		const own = codes.filter((_, key) => finger[key] === i);
+		const rest = codes[homeOf[i]];
+		const letters = own
+			.filter((code) => code !== rest)
+			.map((code) => keycap(layout, code))
+			.filter(Boolean);
+		return { name, rest: keycap(layout, rest), letters };
+	})
+		.filter(({ name }) => !name.endsWith(THUMB))
+		.map(({ name, rest, letters }) => [
+			app[`layout_analysis.finger.${name}`],
+			rest,
+			[...new Set(letters)].join(' ')
+		]);
+	const words = { layout: t(`learn.figures.layouts.${layout}`) };
+	return (
+		figure(
+			drawKeyboard({ id, layout }),
+			t('learn.figures.fingers.label', words),
+			t('learn.figures.fingers.caption', words)
+		) +
+		table(
+			t('learn.figures.fingers.table', words),
+			['finger', 'rest', 'others'].map((name) => t(`learn.figures.fingers.${name}`)),
+			rows
+		)
+	);
+}
+
 const FIGURES = Object.freeze({
 	'key-use': keyUse,
 	changes,
 	'same-finger': sameFinger,
-	vowels
+	vowels,
+	fingers
 });
 
 /**
  * The HTML of a figure's line.
  * @param {string} line Such as `::figure{name="key-use" layout="azerty" corpus="fr_wikipedia_1m"}`.
  * @param {string} id The drawing's own name on the page.
- * @param {{t: Function, number: Function}} words The page's translator.
+ * @param {{language: string, t: Function, number: Function}} words The page's translator.
  * @returns {string} A figure, and its table when it shows amounts.
  * @throws {Error} When no such figure exists.
  */

@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * What decides how often two hands take turns: how the vowels and consonants of
  * a text follow each other, and which of its common words a layout leaves to one
- * hand; and how many of a layout's rolls ask for no awkward move.
+ * hand; how many of a layout's rolls ask for no awkward move, and how often the
+ * pinkies find their letter under them.
  *
  * FEATURES & RATIONALE:
  * 1. Letters only, case and accents aside: « É » is a vowel like « e ». The same
@@ -97,4 +98,26 @@ function rolls(pairs) {
 	return { all: sum(rolled), flat: sum(rolled.filter((pair) => !has(AWKWARD)(pair))) };
 }
 
-module.exports = Object.freeze({ isVowel, letterPairs, oneHandWords, rolls });
+/**
+ * How often the pinkies type without leaving the key they rest on, for the characters
+ * themselves: the Shift they hold is counted with the modifiers, not here.
+ * @param {(char: string) => {finger: string, code: string}[]} trace The keys of a character,
+ *   none when the layout lacks it.
+ * @param {Record<string, number>} chars How often each character appears.
+ * @param {string[]} resting The keys the pinkies rest on.
+ * @returns {number} The share of their presses, in percent.
+ */
+function pinkyAtRest(trace, chars, resting) {
+	let total = 0;
+	let still = 0;
+	for (const [char, count] of Object.entries(chars))
+		for (const { finger, code } of trace(char)) {
+			if (!finger.endsWith('p')) continue;
+			total += count;
+			if (resting.includes(code)) still += count;
+		}
+	if (total === 0) throw new Error('hand use: the pinkies type nothing');
+	return (still / total) * PERCENT;
+}
+
+module.exports = Object.freeze({ isVowel, letterPairs, oneHandWords, pinkyAtRest, rolls });

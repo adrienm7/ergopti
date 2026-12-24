@@ -1432,6 +1432,82 @@
 		"analysis.ergol.redirect.fr_wikipedia_1m": {
 			"description": "Ergo-L `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
 			"status": "generated"
+		},
+		"pinky.azerty.fr_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters azerty gives the pinkies on fr_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.bepo.fr_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters bepo gives the pinkies on fr_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.colemak.en_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters colemak gives the pinkies on en_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.dvorak.en_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters dvorak gives the pinkies on en_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.ergol.fr_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters ergol gives the pinkies on fr_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.ergopti.en_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters ergopti gives the pinkies on en_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.ergopti.fr_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters ergopti gives the pinkies on fr_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.optimot.fr_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters optimot gives the pinkies on fr_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.qwerty.en_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters qwerty gives the pinkies on en_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"analysis.ergopti.pinky_load.en_wikipedia_1m": {
+			"description": "Ergopti `pinky_load` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.colemak.pinky_load.en_wikipedia_1m": {
+			"description": "Colemak `pinky_load` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.dvorak.pinky_load.en_wikipedia_1m": {
+			"description": "Dvorak `pinky_load` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Shift": {
+			"description": "Share (%) of the presses of en_wikipedia_1m on qwerty that go to Shift.",
+			"status": "generated"
+		},
+		"analysis.ergol.pinky_load.fr_wikipedia_1m": {
+			"description": "Ergo-L `pinky_load` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.azerty.pinky_load.fr_wikipedia_1m": {
+			"description": "AZERTY `pinky_load` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.pinky_load.fr_wikipedia_1m": {
+			"description": "Ergopti `pinky_load` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.optimot.pinky_load.fr_wikipedia_1m": {
+			"description": "Optimot `pinky_load` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.pinky_load.fr_wikipedia_1m": {
+			"description": "Bépo `pinky_load` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Shift": {
+			"description": "Share (%) of the presses of fr_wikipedia_1m on azerty that go to Shift.",
+			"status": "generated"
 		}
 	}
 }

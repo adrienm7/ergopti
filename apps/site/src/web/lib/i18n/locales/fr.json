@@ -458,6 +458,14 @@
 				"label": "Clavier de {layout}, avec les voyelles en couleur. Main gauche : {left}. Main droite : {right}.",
 				"caption": "Les voyelles avec {layout}. Main gauche : {left}. Main droite : {right}.",
 				"none": "aucune"
+			},
+			"fingers": {
+				"label": "Clavier de {layout}, chaque touche ayant la couleur du doigt qui la tape",
+				"caption": "Le doigté avec {layout}. Chaque couleur désigne un doigt ; les pouces se partagent la barre d’espace.",
+				"table": "Les touches de chaque doigt avec {layout}",
+				"finger": "Doigt",
+				"rest": "Touche de repos",
+				"others": "Tape aussi"
 			}
 		},
 		"demos": {
