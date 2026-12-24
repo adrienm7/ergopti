@@ -2946,6 +2946,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/servers/test_ollama_managed_custody.ahk
 #Include unit/ai/servers/test_ollama_managed_window.ahk
 #Include unit/ai/servers/test_ollama_managed_plan.ahk
+#Include unit/ai/servers/test_ollama_managed_consent.ahk
 #Include unit/ai/servers/test_ollama_runtime_uninstall.ahk
 #Include unit/ai/servers/test_ollama_uninstall_ports.ahk
 #Include unit/ai/servers/test_ollama_window_session.ahk
