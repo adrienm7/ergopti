@@ -182,9 +182,9 @@ local function switch_cases()
 		local Focus, world = World.build({ choices = { choice("fr", true), choice("fr(ergopti)") } })
 		World.enter(Focus, world, "game")
 		World.tap(Focus, "Enter")
-		world.choices = { choice("fr", true), choice("fr(ergopti_plus)") }
+		world.choices = { choice("fr", true), choice("fr(ergopti_v2)") }
 		Focus.refresh()
-		helpers.assert_eq(world.pending[2].id, "fr(ergopti_plus)")
+		helpers.assert_eq(world.pending[2].id, "fr(ergopti_v2)")
 		world.answer(false)
 		helpers.assert_eq(Focus.passes_through(), true, "the refusal is of the layout no longer wanted")
 	end)
