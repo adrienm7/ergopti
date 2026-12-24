@@ -169,6 +169,9 @@ _THTO_Reset() {
 	global _LLM_NavEventOwnerStartRollbackPending, _LLM_NavEventOwnerStopping
 	global _LLM_NavEventOwnerStopPending, _LLM_NavEventOwnerPendingStopRecovery
 	global _LLM_NavEventOwnerLifecycleQuiesced, _LLM_NavEventOwnerPort
+	; A committed expansion asks for a redraw, whose low-priority timer never runs
+	; while a test does: it would stay for the next one.
+	_PrefixInvalidateDeferredEffects()
 	HSE_Buffer := "xgboost"
 	_PrefixBuffer := "xgboost"
 	_HSE_TerminalOwner := 0
