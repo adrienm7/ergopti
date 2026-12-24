@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { mount, read, dom } = require('../lib/comparer-mount.cjs');
+const { open } = require('./settings-helpers.cjs');
 
 const THREE_ROWS = 'qwertyuiop\nasdfghjkl;\nzxcvbnm,./';
 const KLC =
@@ -31,55 +31,57 @@ const KEYLAYOUT =
 	'<key code="1" output="s"/></keyMap><keyMap index="1"><key code="0" output="A"/>' +
 	'<key code="1" output="S"/></keyMap></keyMapSet>\n</keyboard>\n';
 
-async function main() {
-	const page = await mount();
-	const { $, choose, press, settle } = page;
-	const document = page.document;
-	const E = read('LAYOUT_ANALYSIS');
-	const INFO = window.LAYOUT_ANALYSIS_INFO;
-	const FORMATS = window.LAYOUT_FORMATS;
-	const HOST = window.LAYOUT_ANALYSIS_HOST;
-	let runs = 0;
-	page.comparer.onResults(() => runs++);
-	const saved = () => page.saved();
-	const undoName = () => $('la-undo').getAttribute('aria-label');
-	const send = async (target, type, more) => {
-		const sent = new dom.Event(type, { bubbles: true, cancelable: true, ...(more || {}) });
-		(typeof target === 'string' ? $(target) : target).dispatchEvent(sent);
-		await settle();
-		return sent;
-	};
+// The page under test, set once by main().
+let $, choose, press, send, document, E, INFO, HOST, saved, runs, resetRuns, undoName;
 
+const paste = () => $('la-paste');
+const add = () => $('la-paste-add');
+const report = () => $('la-import-report');
+const imported = () => saved().imported;
+const ids = () => imported().map((layout) => layout.id);
+const tools = () => ({ analysis: E });
+const file = (name, text) => ({
+	name,
+	arrayBuffer: async () => new TextEncoder().encode(text).buffer
+});
+const lit = () => $('la-drop').classList.contains('la-drop-active');
+const transfer = (types, more) => ({ types, files: [], getData: () => '', ...(more || {}) });
+
+/** The line under the field and whether « Add » can be pressed. */
+const checkDetected = (text, yes, no, disabled) => {
+	assert.equal($('la-paste-detected').textContent, text);
+	assert.equal($('la-paste-detected').classList.contains('la-detected-yes'), yes);
+	assert.equal($('la-paste-detected').classList.contains('la-detected-no'), no);
+	assert.equal(add().disabled, disabled);
+};
+
+/** The paste field says which format its text is in. */
+async function detection() {
+	const FORMATS = window.LAYOUT_FORMATS;
 	// ====== Add a layout: paste ======
-	const paste = $('la-paste');
-	const detected = $('la-paste-detected');
-	const add = $('la-paste-add');
-	const report = $('la-import-report');
 	assert.equal($('la-import').accept, FORMATS.EXTENSIONS.map((ext) => `.${ext}`).join(','));
-	const checkDetected = (text, yes, no, disabled) => {
-		assert.equal(detected.textContent, text);
-		assert.equal(detected.classList.contains('la-detected-yes'), yes);
-		assert.equal(detected.classList.contains('la-detected-no'), no);
-		assert.equal(add.disabled, disabled);
-	};
 	checkDetected('', false, false, true);
-	assert.equal(report.hidden, true);
-	await choose(paste, 'hello');
+	assert.equal(report().hidden, true);
+	await choose(paste(), 'hello');
 	checkDetected(
 		'Format not recognised yet: paste a whole layout file, a cyanophage link or three rows of characters.',
 		false,
 		true,
 		true
 	);
-	await choose(paste, THREE_ROWS);
+	await choose(paste(), THREE_ROWS);
 	checkDetected('✓ Recognised format: rows of characters', true, false, false);
-	await choose(paste, '  \n ');
+	await choose(paste(), '  \n ');
 	checkDetected('', false, false, true);
+}
 
+/** A refused text stays in its field, the report says why. */
+async function refusedText() {
+	const FORMATS = window.LAYOUT_FORMATS;
 	// A refused text stays in its field; the report says why.
 	const damaged = '{"keys": ';
-	await choose(paste, damaged);
-	assert.equal(add.disabled, false);
+	await choose(paste(), damaged);
+	assert.equal(add().disabled, false);
 	const wordsOf = (run) => {
 		try {
 			run();
@@ -89,48 +91,52 @@ async function main() {
 		}
 		throw new Error('the reader accepts it');
 	};
-	const tools = { analysis: E };
-	const failedWords = wordsOf(() => FORMATS.readText(damaged, tools));
-	await press(add);
-	assert.equal(report.textContent, failedWords);
-	assert.equal(report.hidden, false);
-	assert.equal(report.className, 'la-import-report la-error');
-	assert.equal(paste.value, damaged);
+	const failedWords = wordsOf(() => FORMATS.readText(damaged, tools()));
+	await press(add());
+	assert.equal(report().textContent, failedWords);
+	assert.equal(report().hidden, false);
+	assert.equal(report().className, 'la-import-report la-error');
+	assert.equal(paste().value, damaged);
+}
 
-	const imported = () => saved().imported;
-	const ids = () => imported().map((layout) => layout.id);
-	await choose(paste, THREE_ROWS);
-	runs = 0;
-	await press(add);
-	assert.equal(paste.value, '');
+/** An accepted text is added, kept and ticked. */
+async function pastedText() {
+	await choose(paste(), THREE_ROWS);
+	resetRuns();
+	await press(add());
+	assert.equal(paste().value, '');
 	checkDetected('', false, false, true);
-	assert.equal(report.textContent, 'pasted added (rows of characters).');
-	assert.equal(report.className, 'la-import-report la-ok');
-	assert.equal(report.hidden, false);
+	assert.equal(report().textContent, 'pasted added (rows of characters).');
+	assert.equal(report().className, 'la-import-report la-ok');
+	assert.equal(report().hidden, false);
 	assert.deepEqual(ids(), ['user_pasted']);
 	assert.equal(imported()[0].origin, 'user');
 	assert.equal(imported()[0].source, 'rows of characters');
 	assert.ok(saved().selected.includes('user_pasted'));
-	assert.equal(runs, 1);
+	assert.equal(runs(), 1);
 	assert.equal(undoName(), 'Undo: import pasted');
 	assert.ok($('la-layout-list').querySelector('[data-layout="user_pasted"]'));
+}
 
+/** What could not be read is listed, eight items at most. */
+async function listedLosses() {
+	const FORMATS = window.LAYOUT_FORMATS;
 	// Its losses are listed: eight at most, then an ellipsis.
 	const wide = (extra) => `qwertyuiop-=${'[]{}()<>!?'.slice(0, extra)}\nasdfghjkl;\nzxcvbnm,./`;
 	for (const [count, id] of [
 		[8, 'user_pasted_2'],
 		[9, 'user_pasted_3']
 	]) {
-		const result = FORMATS.readText(wide(count), tools);
+		const result = FORMATS.readText(wide(count), tools());
 		assert.equal(result.unmapped.length, count);
 		const words = result.unmapped.slice(0, 8).map((entry) => {
 			const loss = FORMATS.lossMessage(entry);
 			return INFO.t(loss.key, loss.values);
 		});
-		await choose(paste, wide(count));
-		await press(add);
+		await choose(paste(), wide(count));
+		await press(add());
 		assert.equal(
-			report.textContent,
+			report().textContent,
 			INFO.t('layout_analysis.layouts.import_partial', {
 				name: 'pasted',
 				format: 'rows of characters',
@@ -138,15 +144,15 @@ async function main() {
 				list: `${words.join(', ')}${count > 8 ? '…' : ''}`
 			})
 		);
-		assert.match(report.textContent, new RegExp(`; ${count}.item`));
+		assert.match(report().textContent, new RegExp(`; ${count}.item`));
 		assert.equal(ids().at(-1), id);
 	}
+}
 
+/** A chosen file is read by the reader its name calls for. */
+async function chosenFiles() {
+	const FORMATS = window.LAYOUT_FORMATS;
 	// ====== Add a layout: files ======
-	const file = (name, text) => ({
-		name,
-		arrayBuffer: async () => new TextEncoder().encode(text).buffer
-	});
 	const picker = $('la-import');
 	const pick = async (chosen) => {
 		picker.files = chosen ? [chosen] : [];
@@ -155,7 +161,7 @@ async function main() {
 		assert.equal(picker.value, '');
 	};
 	const toml = FORMATS.toKalamineToml(
-		E.layoutFromRows(FORMATS.readText(THREE_ROWS, tools).layout)
+		E.layoutFromRows(FORMATS.readText(THREE_ROWS, tools()).layout)
 	).text;
 	for (const [name, text, shown] of [
 		['board.klc', KLC, 'Tiny board'],
@@ -164,29 +170,25 @@ async function main() {
 	]) {
 		const count = imported().length;
 		await pick(file(name, text));
-		assert.equal(report.className, 'la-import-report la-ok', report.textContent);
-		assert.ok(report.textContent.startsWith(`${shown} added (`), report.textContent);
+		assert.equal(report().className, 'la-import-report la-ok', report().textContent);
+		assert.ok(report().textContent.startsWith(`${shown} added (`), report().textContent);
 		assert.equal(imported().length, count + 1);
 		assert.equal(imported().at(-1).source, name);
 	}
-	const count = imported().length;
-	const lastWords = report.textContent;
+	const total = imported().length;
+	const lastWords = report().textContent;
 	await pick(null);
-	assert.equal(report.textContent, lastWords);
+	assert.equal(report().textContent, lastWords);
 	await pick({ name: 'gone.klc', arrayBuffer: () => Promise.reject(new Error('disk gone')) });
-	assert.equal(report.textContent, 'This file could not be read as a layout (disk gone).');
-	assert.equal(report.className, 'la-import-report la-error');
-	assert.equal(imported().length, count);
+	assert.equal(report().textContent, 'This file could not be read as a layout (disk gone).');
+	assert.equal(report().className, 'la-import-report la-error');
+	assert.equal(imported().length, total);
+}
 
+/** The card lights up only under something it can read. */
+async function dragOver() {
 	// ====== Add a layout: drag and drop ======
 	const dropCard = $('la-side-layouts');
-	const lit = () => $('la-drop').classList.contains('la-drop-active');
-	const transfer = (types, more) => ({
-		types,
-		files: [],
-		getData: () => '',
-		...(more || {})
-	});
 	for (const data of [undefined, transfer(undefined), transfer(['text/html'])]) {
 		const over = await send(dropCard, 'dragover', { dataTransfer: data });
 		assert.equal(over.defaultPrevented, false);
@@ -203,6 +205,12 @@ async function main() {
 		await send(dropCard, 'dragleave', { relatedTarget: document.body });
 		assert.equal(lit(), false);
 	}
+}
+
+/** Dropped files, else a dropped text, are added. */
+async function dropped() {
+	const dropCard = $('la-side-layouts');
+	const count = imported().length;
 	$('la-drop').classList.add('la-drop-active');
 	const ignored = await send(dropCard, 'drop', {
 		dataTransfer: transfer(['text/html'], { getData: () => THREE_ROWS })
@@ -237,27 +245,43 @@ async function main() {
 		assert.equal(imported().length, total + 1, kind);
 		assert.equal(imported().at(-1).source, 'rows of characters');
 	}
-	report.textContent = 'untouched';
+	report().textContent = 'untouched';
 	await send(dropCard, 'drop', { dataTransfer: transfer(['text/plain']) });
-	assert.equal(report.textContent, 'untouched');
+	assert.equal(report().textContent, 'untouched');
+}
 
+/** A host store keeps the layout in place of this browser. */
+async function hostStore() {
 	// ====== The host's layout store ======
 	const stored = [];
 	HOST.store = { save: async (layout) => stored.push(layout.id) };
 	const local = ids();
-	await choose(paste, THREE_ROWS);
-	await press(add);
+	await choose(paste(), THREE_ROWS);
+	await press(add());
 	assert.equal(stored.length, 1);
 	assert.deepEqual(ids(), local, 'kept by the host, not by this browser');
 	assert.ok(saved().selected.includes(stored[0]));
 	assert.ok($('la-layout-list').querySelector(`[data-layout="${stored[0]}"]`));
 	HOST.store = { save: () => Promise.reject(Object.assign(new Error('full'), { code: 'FULL' })) };
-	await choose(paste, THREE_ROWS);
-	await press(add);
-	assert.equal(report.textContent, 'This file could not be read as a layout (FULL).');
-	assert.equal(report.className, 'la-import-report la-error');
+	await choose(paste(), THREE_ROWS);
+	await press(add());
+	assert.equal(report().textContent, 'This file could not be read as a layout (FULL).');
+	assert.equal(report().className, 'la-import-report la-error');
 	delete HOST.store;
-	page.restoreConsole();
+}
+
+async function main() {
+	const opened = await open();
+	({ $, choose, press, send, document, E, INFO, HOST, saved, runs, resetRuns, undoName } = opened);
+	await detection();
+	await refusedText();
+	await pastedText();
+	await listedLosses();
+	await chosenFiles();
+	await dragOver();
+	await dropped();
+	await hostStore();
+	opened.restoreConsole();
 }
 
 main().catch((error) => {
