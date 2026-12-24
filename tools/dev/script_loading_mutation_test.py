@@ -55,7 +55,25 @@ def run_script(path, *arguments):
     return code, out.getvalue(), err.getvalue()
 
 
+def imports_alone(path):
+    """Loads a script in a fresh isolated interpreter, where only it extends sys.path."""
+    code = (
+        "import importlib.util, sys\n"
+        "spec = importlib.util.spec_from_file_location('alone', sys.argv[1])\n"
+        "spec.loader.exec_module(importlib.util.module_from_spec(spec))\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", code, str(path)], capture_output=True, text=True
+    )
+    return result.returncode, result.stderr
+
+
 class HelperTests(unittest.TestCase):
+    def test_a_script_that_cannot_import_says_why(self) -> None:
+        code, err = imports_alone(DEV / "no-such-script.py")
+        self.assertNotEqual(code, 0)
+        self.assertIn("no-such-script.py", err)
+
     def test_a_script_is_loaded_without_running_anything(self) -> None:
         module = load_script(DEV / "scrub-release-notes.py", "helper_probe")
         self.assertEqual(module.ROOT, ROOT)
