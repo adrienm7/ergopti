@@ -71034,6 +71034,78 @@
 			"value": 3,
 			"unit": null
 		},
+		"rolls.azerty.fr_wikipedia_1m.all": {
+			"value": 38.1,
+			"unit": "%"
+		},
+		"rolls.azerty.fr_wikipedia_1m.flat": {
+			"value": 10.1,
+			"unit": "%"
+		},
+		"rolls.bepo.fr_wikipedia_1m.all": {
+			"value": 24.4,
+			"unit": "%"
+		},
+		"rolls.bepo.fr_wikipedia_1m.flat": {
+			"value": 12.8,
+			"unit": "%"
+		},
+		"rolls.colemak.en_wikipedia_1m.all": {
+			"value": 37.2,
+			"unit": "%"
+		},
+		"rolls.colemak.en_wikipedia_1m.flat": {
+			"value": 16,
+			"unit": "%"
+		},
+		"rolls.dvorak.en_wikipedia_1m.all": {
+			"value": 23.7,
+			"unit": "%"
+		},
+		"rolls.dvorak.en_wikipedia_1m.flat": {
+			"value": 12.3,
+			"unit": "%"
+		},
+		"rolls.ergol.fr_wikipedia_1m.all": {
+			"value": 39.9,
+			"unit": "%"
+		},
+		"rolls.ergol.fr_wikipedia_1m.flat": {
+			"value": 21.7,
+			"unit": "%"
+		},
+		"rolls.ergopti.en_wikipedia_1m.all": {
+			"value": 25.9,
+			"unit": "%"
+		},
+		"rolls.ergopti.en_wikipedia_1m.flat": {
+			"value": 8,
+			"unit": "%"
+		},
+		"rolls.ergopti.fr_wikipedia_1m.all": {
+			"value": 23.9,
+			"unit": "%"
+		},
+		"rolls.ergopti.fr_wikipedia_1m.flat": {
+			"value": 11.3,
+			"unit": "%"
+		},
+		"rolls.optimot.fr_wikipedia_1m.all": {
+			"value": 24.1,
+			"unit": "%"
+		},
+		"rolls.optimot.fr_wikipedia_1m.flat": {
+			"value": 12.3,
+			"unit": "%"
+		},
+		"rolls.qwerty.en_wikipedia_1m.all": {
+			"value": 37.6,
+			"unit": "%"
+		},
+		"rolls.qwerty.en_wikipedia_1m.flat": {
+			"value": 8.4,
+			"unit": "%"
+		},
 		"same_finger.azerty.fr_wikipedia_1m.pair_1": {
 			"value": "de",
 			"unit": null
@@ -73509,6 +73581,7 @@
 		"letter_pairs": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"one_hand": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"platforms": "apps/site/src/web/content/data/_generated/site_content.json",
+		"rolls": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"same_finger": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"tap_hold": "apps/ergoptia/src/_shared/core/timing/data/constants.toml",
 		"typed.azerty": "packages/layout/editor/src/common/layout_composer/reference_layouts.js",

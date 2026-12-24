@@ -51,9 +51,15 @@ export function dataValue(key) {
 
 /** A measure of a layout on a text, as its data key names it. */
 const MEASURE_KEY = /^analysis\.[^.]+\.([^.]+)\.[^.]+$/;
-/** The key families whose shares are printed as the measures' percentages are. */
-const SHARE_KEY = /^(?:exchange|key_use|one_hand|same_finger)\./;
-const SHARE_DIGITS = 2;
+/** The key families that hold shares, with the decimals each is printed with. */
+const SHARE_DIGITS = Object.freeze({
+	exchange: 2,
+	key_use: 2,
+	letter_pairs: 1,
+	one_hand: 2,
+	rolls: 1,
+	same_finger: 2
+});
 
 /**
  * How many decimals a data key is printed with, so that a column of figures lines up.
@@ -64,7 +70,7 @@ export function dataDigits(key) {
 	const [, measure] = MEASURE_KEY.exec(key) ?? [];
 	return (
 		metrics.metrics.find((metric) => metric.id === measure)?.digits ??
-		(SHARE_KEY.test(key) ? SHARE_DIGITS : undefined)
+		SHARE_DIGITS[key.split('.')[0]]
 	);
 }
 

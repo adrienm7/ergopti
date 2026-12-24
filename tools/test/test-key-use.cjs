@@ -18,7 +18,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { letterPairs, oneHandWords } = require('../lib/hand-use.cjs');
+const { letterPairs, oneHandWords, rolls } = require('../lib/hand-use.cjs');
 const { keyUse } = require('../lib/key-use.cjs');
 
 {
@@ -56,6 +56,16 @@ const { keyUse } = require('../lib/key-use.cjs');
 	assert.equal(share, 75);
 	assert.deepEqual(words, ['baba', 'abéa']);
 	assert.throws(() => oneHandWords(trace, { ab: 1 }, 4), /no word/);
+}
+
+{
+	const pairs = [
+		{ share: 4, events: ['roll_in'] },
+		{ share: 2, events: ['roll_out', 'row_jump'] },
+		{ share: 1, events: ['roll_in', 'pinky_ring'] },
+		{ share: 9, events: ['hand_change'] }
+	];
+	assert.deepEqual(rolls(pairs), { all: 7, flat: 4 });
 }
 
 console.log('key use: Shift, dead keys, curly apostrophes and missing characters are counted');

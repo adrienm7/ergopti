@@ -1336,6 +1336,102 @@
 		"analysis.ergopti.hand_imbalance.fr_wikipedia_1m": {
 			"description": "Ergopti `hand_imbalance` (%) on the French Wikipedia corpus, ISO, default settings.",
 			"status": "generated"
+		},
+		"rolls.azerty.fr_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are rolls on azerty.",
+			"status": "generated"
+		},
+		"rolls.azerty.fr_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on azerty.",
+			"status": "generated"
+		},
+		"rolls.bepo.fr_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are rolls on bepo.",
+			"status": "generated"
+		},
+		"rolls.bepo.fr_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on bepo.",
+			"status": "generated"
+		},
+		"rolls.colemak.en_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are rolls on colemak.",
+			"status": "generated"
+		},
+		"rolls.colemak.en_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on colemak.",
+			"status": "generated"
+		},
+		"rolls.dvorak.en_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are rolls on dvorak.",
+			"status": "generated"
+		},
+		"rolls.dvorak.en_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on dvorak.",
+			"status": "generated"
+		},
+		"rolls.ergol.fr_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are rolls on ergol.",
+			"status": "generated"
+		},
+		"rolls.ergol.fr_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on ergol.",
+			"status": "generated"
+		},
+		"rolls.ergopti.en_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are rolls on ergopti.",
+			"status": "generated"
+		},
+		"rolls.ergopti.en_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on ergopti.",
+			"status": "generated"
+		},
+		"rolls.ergopti.fr_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are rolls on ergopti.",
+			"status": "generated"
+		},
+		"rolls.ergopti.fr_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on ergopti.",
+			"status": "generated"
+		},
+		"rolls.optimot.fr_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are rolls on optimot.",
+			"status": "generated"
+		},
+		"rolls.optimot.fr_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on optimot.",
+			"status": "generated"
+		},
+		"rolls.qwerty.en_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are rolls on qwerty.",
+			"status": "generated"
+		},
+		"rolls.qwerty.en_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on qwerty.",
+			"status": "generated"
+		},
+		"analysis.dvorak.redirect.en_wikipedia_1m": {
+			"description": "Dvorak `redirect` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.azerty.redirect.fr_wikipedia_1m": {
+			"description": "AZERTY `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.redirect.fr_wikipedia_1m": {
+			"description": "Bépo `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.optimot.redirect.fr_wikipedia_1m": {
+			"description": "Optimot `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.redirect.fr_wikipedia_1m": {
+			"description": "Ergopti `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergol.redirect.fr_wikipedia_1m": {
+			"description": "Ergo-L `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
 		}
 	}
 }

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * What decides how often two hands take turns: how the vowels and consonants of
  * a text follow each other, and which of its common words a layout leaves to one
- * hand.
+ * hand; and how many of a layout's rolls ask for no awkward move.
  *
  * FEATURES & RATIONALE:
  * 1. Letters only, case and accents aside: « É » is a vowel like « e ». The same
@@ -80,4 +80,21 @@ function oneHandWords(trace, words, minLength) {
 	};
 }
 
-module.exports = Object.freeze({ isVowel, letterPairs, oneHandWords });
+/** The moves that make a roll of two fingers awkward, as the analyzer names them. */
+const AWKWARD = Object.freeze(['row_jump', 'scissors', 'half_scissors', 'lsb', 'pinky_ring']);
+const ROLLS = Object.freeze(['roll_in', 'roll_out']);
+
+/**
+ * The rolls of a layout, and those that stay flat: on one row, without a stretch nor the
+ * pinky and ring fingers together.
+ * @param {{share: number, events: string[]}[]} pairs The pairs of keys, their share in percent.
+ * @returns {{all: number, flat: number}} Their shares of the pairs of keys.
+ */
+function rolls(pairs) {
+	const has = (names) => (pair) => pair.events.some((event) => names.includes(event));
+	const sum = (list) => list.reduce((total, { share }) => total + share, 0);
+	const rolled = pairs.filter(has(ROLLS));
+	return { all: sum(rolled), flat: sum(rolled.filter((pair) => !has(AWKWARD)(pair))) };
+}
+
+module.exports = Object.freeze({ isVowel, letterPairs, oneHandWords, rolls });

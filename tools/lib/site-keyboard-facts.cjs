@@ -22,7 +22,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('./repo-paths.cjs');
-const { letterPairs, oneHandWords } = require('./hand-use.cjs');
+const { letterPairs, oneHandWords, rolls } = require('./hand-use.cjs');
 const { keyUse } = require('./key-use.cjs');
 const { loadComposer } = require('./layout-composer.cjs');
 const { ANALYZER_ENGINE } = require('./site-analyzer-data.cjs');
@@ -137,7 +137,7 @@ function putExchanges(put, engine, tables) {
 	}
 }
 
-/** How a text's vowels and consonants meet, and the common words one hand types alone. */
+/** How a text's vowels and consonants meet, the common words one hand types alone, the rolls. */
 function putHands(put, engine, tables) {
 	const library = new Map(engine.libraryLayouts().map((layout) => [layout.id, layout]));
 	for (const [corpus, layouts] of Object.entries(ONE_HAND)) {
@@ -152,6 +152,15 @@ function putHands(put, engine, tables) {
 		for (const [id, count] of Object.entries(layouts)) {
 			const trace = (word) => engine.traceText(library.get(id), word, {}).keys;
 			const { share, words } = oneHandWords(trace, tables[corpus].words, ONE_HAND_LETTERS);
+			const { pairs } = engine.bigramMatrix(library.get(id), tables[corpus], {});
+			for (const [kind, value] of Object.entries(rolls(pairs)))
+				put(
+					`rolls.${id}.${corpus}.${kind}`,
+					Number(value.toFixed(PAIR_DIGITS)),
+					'%',
+					ANALYZER_ENGINE,
+					'rolls'
+				);
 			const name = `one_hand.${id}.${corpus}`;
 			put(
 				`${name}.share`,
