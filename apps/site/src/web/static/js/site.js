@@ -79,6 +79,12 @@ function preferences() {
 	return owner;
 }
 
+/** Say that the reading settings did not load. */
+function fail(error) {
+	console.error(error);
+	status.textContent = missing;
+}
+
 /** Show the settings in the form: a box is ticked by its own value, a list starts at its first. */
 function fill(settings) {
 	for (const field of form.elements) {
@@ -90,8 +96,12 @@ function fill(settings) {
 
 /** Apply and keep settings, and say when the browser refuses to keep them. */
 async function keep(settings) {
-	const prefs = await preferences();
-	status.textContent = prefs.save(settings) ? '' : refused;
+	try {
+		const prefs = await preferences();
+		status.textContent = prefs.save(settings) ? '' : refused;
+	} catch (error) {
+		fail(error);
+	}
 }
 
 document.querySelector('.settings-button').addEventListener('click', async () => {
@@ -101,8 +111,7 @@ document.querySelector('.settings-button').addEventListener('click', async () =>
 	try {
 		fill((await preferences()).read());
 	} catch (error) {
-		console.error(error);
-		status.textContent = missing;
+		fail(error);
 	}
 });
 form.addEventListener('change', () => keep(Object.fromEntries(new FormData(form))));
@@ -117,7 +126,7 @@ form.addEventListener('reset', () => keep({}));
 /** Read the kept look again: another page or tab may have changed it. */
 function restore() {
 	showTheme(keptTheme());
-	if (root.getAttributeNames().some((name) => name.startsWith(PREFIX))) return preferences();
+	if (root.getAttributeNames().some((name) => name.startsWith(PREFIX))) preferences().catch(fail);
 }
 
 /** The anchor of the address, or none when it is written in a way no anchor is (/#%). */
@@ -144,12 +153,16 @@ if (!leaving && !stillness.matches && !root.dataset.a11yMotion)
 
 addEventListener('storage', ({ key }) => {
 	if (key === THEME_KEY) showTheme(keptTheme());
-	else preferences();
+	else preferences().catch(fail);
 });
 // The browser's Back button brings a page back as it was left.
 addEventListener('pageshow', async ({ persisted }) => {
 	if (!persisted) return;
 	showTheme(keptTheme());
-	const prefs = await preferences();
-	prefs.apply(prefs.read());
+	try {
+		const prefs = await preferences();
+		prefs.apply(prefs.read());
+	} catch (error) {
+		fail(error);
+	}
 });
