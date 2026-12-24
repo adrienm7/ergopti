@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_x11_keymap_watch_worker.lua
+--- tests/unit/layouts/adapters/input_source/test_x11_keymap_watch_worker.lua
 
 --- ==============================================================================
 --- MODULE: X11 Keymap Watch Worker — what it reports and when it stops

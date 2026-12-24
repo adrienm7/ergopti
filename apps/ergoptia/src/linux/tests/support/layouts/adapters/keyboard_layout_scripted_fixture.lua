@@ -110,7 +110,11 @@ local function reader_double(state)
 		local text = state.files[path]
 		if text == nil then return nil, "source is absent", 2 end
 		return {
-			read = function() if text == false then return nil, "Input/output error" end return text end,
+			read = function(_, format)
+				if text == false then return nil, "Input/output error" end
+				-- Anything but « the whole file » answers what io's formats do: less.
+				return format == "*a" and text or ""
+			end,
 			close = function()
 				state.closed = state.closed + 1
 				if state.close_refused then return nil, "Input/output error" end
@@ -136,13 +140,19 @@ local function logger_double(state)
 	for level in pairs(state.logged) do
 		logger[level] = function() state.logged[level] = state.logged[level] + 1 end
 	end
+	logger.success = function()
+		local hook = state.on.logged_success
+		state.on.logged_success = nil
+		if hook then hook() end
+	end
 	return logger
 end
 
 --- Runs body(layout, state, capture) over a scripted session, then restores
 --- every module and global it replaced.
 --- @param options table Fields of the state the case overrides; `session` is
----   the display server and desktop, { "x11", "" } when absent.
+---   the display server and desktop, { "x11", "" } when absent; `missing` is a
+---   capture function the module does not have.
 --- @param body function
 function M.with_session(options, body)
 	local state = new_state(options)
@@ -153,6 +163,7 @@ function M.with_session(options, body)
 			if state.native then return state.native end
 			return nil, "no in-process dump"
 		end } }
+	if state.missing then doubles[CAPTURE][state.missing] = nil end
 	local old, old_getenv, old_home = { [MODULE] = package.loaded[MODULE] or false }, os.getenv, Paths.config_home
 	for name in pairs(doubles) do old[name] = package.loaded[name] or false end
 	local session = state.session or { "x11", "" }

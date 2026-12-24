@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_input_source_switch_refusals.lua
+--- tests/unit/layouts/adapters/input_source/test_input_source_switch_refusals.lua
 
 --- ==============================================================================
 --- MODULE: Input Source Switch — every way a reading or a switch fails

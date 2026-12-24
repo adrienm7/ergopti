@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_input_source_group_worker.lua
+--- tests/unit/layouts/adapters/input_source/test_input_source_group_worker.lua
 
 --- ==============================================================================
 --- MODULE: X11 Group Worker — what it asks the server and when it accepts

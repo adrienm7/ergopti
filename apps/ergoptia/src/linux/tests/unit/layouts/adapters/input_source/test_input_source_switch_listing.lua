@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_input_source_switch_listing.lua
+--- tests/unit/layouts/adapters/input_source/test_input_source_switch_listing.lua
 
 --- ==============================================================================
 --- MODULE: Input Source Switch — the listing, its order and its settlement

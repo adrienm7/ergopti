@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_input_source_switch_native_port.lua
+--- tests/unit/layouts/adapters/input_source/test_input_source_switch_native_port.lua
 
 --- ==============================================================================
 --- MODULE: Input Source Switch — the port over the session
