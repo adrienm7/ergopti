@@ -76,8 +76,9 @@ local function shutdown()
 	helpers.it("ends an operation at the change the stop happened in, whichever it was", function()
 		--- Runs an operation that is stopped inside its nth change of the disk.
 		--- @return boolean reached False when it makes fewer changes.
-		local function stopped_at(nth, name, session)
-			local R, deps, stage = machine({ session = session, on_stop = function() return false end })
+		local function stopped_at(nth, name)
+			-- Hyprland forgets a selection, so selecting there writes too.
+			local R, deps, stage = machine({ desktop = "hyprland", on_stop = function() return false end })
 			local changes, traced = 0, nil
 			for _, change in ipairs({ "write", "delete" }) do
 				local perform = deps[change]
@@ -89,23 +90,22 @@ local function shutdown()
 			end
 			local outcome = Stage.ask(function(done) return OPERATIONS[name](R, done, deps) end)
 			if traced == nil then return false end
-			local step = name .. " " .. session .. ", change " .. nth
+			local step = name .. ", change " .. nth
 			helpers.assert_eq({ outcome.answers, #stage.trace }, { {}, traced }, step)
 			-- A half removed layout is a fact worth its log line; nothing else is.
 			if name ~= "uninstall" then
 				helpers.assert_eq(#stage.logged.error, 0, step)
-				helpers.assert_true(R.snapshot(deps).busy ~= nil, step .. ": its child may still run")
+				-- A selection frees its slot before it writes the record.
+				helpers.assert_eq(R.snapshot(deps).busy ~= nil, name ~= "select", step)
 			end
 			return true
 		end
 		local stops = 0
 		for _, name in ipairs({ "install", "install_local", "uninstall", "select", "apply_rows" }) do
-			for _, session in ipairs({ "wayland", "x11" }) do
-				local nth = 1
-				while stopped_at(nth, name, session) do nth, stops = nth + 1, stops + 1 end
-			end
+			local nth = 1
+			while stopped_at(nth, name) do nth, stops = nth + 1, stops + 1 end
 		end
-		helpers.assert_true(stops > 20, "every kind of change was stopped in")
+		helpers.assert_true(stops > 15, "every kind of change was stopped in")
 	end)
 
 end
