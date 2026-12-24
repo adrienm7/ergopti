@@ -16,20 +16,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { mount } = require('../lib/comparer-mount.cjs');
+const { mount, read } = require('../lib/comparer-mount.cjs');
 const h = require('./analysis-helpers.cjs');
 
 const say = h.stringsOf('en');
-const LIBRARY = [
-	'qwerty',
-	'azerty',
-	'bepo',
-	'ergol',
-	'ergopti',
-	'aptv3',
-	'morgenstern',
-	'graphite'
-];
+const LIBRARY = ['qwerty', 'azerty', 'bepo', 'ergol', 'aptv3', 'morgenstern', 'graphite'];
 
 const names = (page, id) => Array.from(page.$(id).options, (option) => option.textContent);
 const row = (page, name) => {
@@ -58,9 +49,13 @@ async function mountLabels() {
 		host: { layouts: hosted },
 		before: (p) => {
 			// The library is read once the page's scripts are loaded, before the page runs.
-			h.harness(LIBRARY);
+			// The third registry layout is the engine's next one, found, not named.
+			const registry = read('LAYOUT_ANALYSIS')
+				.libraryLayouts()
+				.find((l) => l.origin === 'registry' && !LIBRARY.includes(l.id)).id;
+			h.harness([...LIBRARY, registry]);
 			hosted.push(
-				userLayout('mine_best', 'My best', 'ergopti'),
+				userLayout('mine_best', 'My best', registry),
 				userLayout('mine_short', 'My short', 'qwerty', ['KeyQ', 'Space'])
 			);
 			saved.imported.push(userLayout('mine_kept', 'My kept', 'azerty'));
