@@ -577,6 +577,7 @@ local function _apply()
 		if install(nil) == false then return false end
 	end
 	_installed_engine = _active() and _engine or nil
+	KeyboardsApart.read_every_node(_enabled and _loaded and _loaded.keyboards or nil)
 	for _,record in pairs(managed_options) do
 		if record.owner==_combinations and record.loaded==_loaded then
 			record.engine,record.generation=_installed_engine,_generation

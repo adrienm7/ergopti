@@ -183,6 +183,8 @@ content = [
 "shortcuts/engine/accented_shortcuts.lua" = ["shortcuts.a_grave.*", "shortcuts.e_acute.*", "shortcuts.e_circ.*", "shortcuts.e_grave.*", "shortcuts.star.*"]
 # Lists the connected keyboards, for the keys one of them sets apart.
 "tap_hold/ui/keyboards_editor.lua" = ["tap_holds.*"]
+# Has every key node of those keyboards read, their media keys' own one included.
+"tap_hold/engine/keyboards_apart.lua" = ["tap_holds.*"]
 "tap_hold/engine/manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "metrics/engine/" = ["metrics.**"]
 # Game mode and chat mode: the state machine reads the keys and the held modifiers behind the grab.

@@ -138,7 +138,8 @@ delivered, so it cannot, and leaves the table as it is.
   Hammerspoon runs it (`macos/keyboard/engine/runtime/relayed_actions.lua`). A
   general tap-hold key keeps the actions of `actions.json`.
 - The keys no layout types (F13, a media key) are in `keyboard_only_keys.json`,
-  read only for a file that sets a keyboard apart.
+  read only for a file that sets a keyboard apart. On Linux many keyboards report
+  the media keys on a node of their own: it is read for a keyboard named here.
 - The table needs no new file version: a build that does not know it keeps it
   through its own writes. Linux and macOS run every key those two registries
   name for them, and the chords. What a build does not run, a key known only by
