@@ -100,21 +100,6 @@ _LEST_Run(Body) {
 	}
 }
 
-; Runs Body with each [function, replacement] of Boundaries in place.
-_LEST_With(Boundaries, Body) {
-	for Boundary in Boundaries
-		AssertFalse(Boundary[1].HasOwnProp("Call"), "boundary " . A_Index . " must be the real one before the fixture")
-	try {
-		for Boundary in Boundaries
-			Boundary[1].DefineProp("Call", { Call: Boundary[2] })
-		Body()
-	} finally {
-		for Boundary in Boundaries
-			if Boundary[1].HasOwnProp("Call")
-				Boundary[1].DeleteProp("Call")
-	}
-}
-
 _LEST_SharedDefaults() {
 	_LEST_Run(_Body)
 	_Body() {
@@ -324,7 +309,7 @@ _LEST_Refresh() {
 	_Body() {
 		global _LLM_Engine
 		State := { Stops: 0, Critical: 0, Fail: false }
-		_LEST_With([[LLM_Engine_StopGeneration, _Stop]], _Refresh)
+		_LTSO_With([[LLM_Engine_StopGeneration, _Stop]], _Refresh)
 		_Stop(Self) {
 			State.Stops += 1
 			State.Critical := A_IsCritical
@@ -467,7 +452,7 @@ _LEST_Switch() {
 	_Body() {
 		global _LLM_Engine
 		State := { Timers: 0, Reasons: [] }
-		_LEST_With([
+		_LTSO_With([
 			[LLM_Engine_CancelTimer, (Self) => State.Timers += 1],
 			[LLM_Engine_LiveStop, (Self, Reason) => State.Reasons.Push(Reason)],
 		], _Switch)
