@@ -896,6 +896,10 @@ _LogBootProgress("loading LLM modules")
 #Include unit/ai/api/test_common.ahk
 #Include unit/ai/settings/test_inference_constants.ahk
 #Include unit/ai/settings/test_request_policies.ahk
+#Include unit/ai/settings/test_model_catalogue.ahk
+#Include unit/ai/settings/test_installed_models.ahk
+#Include unit/ai/settings/test_shared_defaults_file.ahk
+#Include unit/ai/settings/test_profile_registry.ahk
 #Include ../ai/engine/ollama/install_files_port.ahk
 #Include ../ai/engine/ollama/runtime_owner.ahk
 #Include ../ai/engine/ollama/deps_checker.ahk
