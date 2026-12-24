@@ -15,28 +15,15 @@
 
 const assert = require('node:assert/strict');
 const { dom, read } = require('../lib/comparer-mount.cjs');
-const { say, run } = require('./heatmap-fixtures.cjs');
+const { MINI, say, run } = require('./heatmap-fixtures.cjs');
 
 // The widest a key unit is drawn, in pixels.
 const UNIT_PX = 51;
 
-// A layout of four letter keys and two dead keys, one of them typing nothing alone.
-const MINI = {
-	id: 'mini',
-	name: 'Mini',
-	rows: {
-		KeyA: ['a', 'A', null, null],
-		KeyS: ['s', 'S', null, null],
-		KeyD: [{ dead: 'x' }, null, null, null],
-		KeyF: [{ dead: 'y' }, null, null, null],
-		AltRight: ['é', 'É', null, null]
-	},
-	dead: { x: { a: 'á' }, y: { ' ': '¨', a: 'ä' } }
-};
-
 /** The reader's own fingering, saved by another tab of the site. */
 async function ownFingering({ page }) {
-	const key = 'ergopti.layout_analysis.profiles.v2';
+	const settings = read('window.LAYOUT_ANALYSIS_FILES.SETTINGS_KEY');
+	const key = `${settings.split('.')[0]}.layout_analysis.profiles.v2`;
 	page.localStorage.setItem(
 		key,
 		JSON.stringify({ version: 2, profiles: { iso: { fingers: { KeyQ: 'lr' } } } })
@@ -49,11 +36,9 @@ async function ownFingering({ page }) {
 
 /** One layout's board: its size, its keys' colours and words. */
 async function oneBoard(t) {
-	const { page, E, INFO, KEYS, result } = t;
+	const { page, E, INFO, KEYS, result, view, keyOf } = t;
 	const $ = page.$;
 	const measure = (value, digits, unit) => INFO.measure(value, digits, unit);
-	const view = (node) => KEYS.controllerOf(node).view();
-	const keyOf = (node, code) => view(node).keys.find((k) => k.id === code);
 	// =================================
 	// ======= One layout's board ======
 	// =================================
@@ -90,11 +75,10 @@ async function oneBoard(t) {
 
 /** The board's table, its scale and its image. */
 async function tableAndScale(t) {
-	const { page, E, INFO, KEYS, result, tableRows } = t;
+	const { page, E, INFO, KEYS, result, tableRows, view } = t;
 	const $ = page.$;
 	const measure = (value, digits, unit) => INFO.measure(value, digits, unit);
 	const box = $('la-heatmap');
-	const view = (node) => KEYS.controllerOf(node).view();
 	const presses = E.keyValues(result('qwerty'), 'presses');
 	const largest = Math.max(...view(box).keys.map((k) => presses[k.id]));
 	// The table: every key of the board, its place, the finger the reader's
@@ -148,12 +132,10 @@ async function tableAndScale(t) {
 
 /** The difference with another layout. */
 async function difference(t) {
-	const { page, E, INFO, KEYS, result } = t;
+	const { page, E, INFO, KEYS, result, view, keyOf } = t;
 	const $ = page.$;
 	const measure = (value, digits, unit) => INFO.measure(value, digits, unit);
 	const box = $('la-heatmap');
-	const view = (node) => KEYS.controllerOf(node).view();
-	const keyOf = (node, code) => view(node).keys.find((k) => k.id === code);
 	// ================================
 	// ======= The difference =========
 	// ================================
@@ -213,11 +195,10 @@ async function difference(t) {
 
 /** The other measures, and no layout to compare with. */
 async function otherMeasures(t) {
-	const { page, E, INFO, KEYS, result } = t;
+	const { page, E, INFO, KEYS, result, view } = t;
 	const $ = page.$;
 	const measure = (value, digits, unit) => INFO.measure(value, digits, unit);
 	const box = $('la-heatmap');
-	const view = (node) => KEYS.controllerOf(node).view();
 	const heatChoices = ['presses', 'score'].concat(
 		E.KEY_COST_METRICS,
 		E.KEY_GAINS,
@@ -252,11 +233,9 @@ async function otherMeasures(t) {
 
 /** The boards side by side, on one scale. */
 async function sideBySide(t) {
-	const { page, E, KEYS, library, result, results, options } = t;
+	const { page, E, KEYS, library, result, results, options, view, keyOf } = t;
 	const $ = page.$;
 	const layout = (id) => (id === 'mini' ? MINI : library(id));
-	const view = (node) => KEYS.controllerOf(node).view();
-	const keyOf = (node, code) => view(node).keys.find((k) => k.id === code);
 	// ======================================
 	// ======= The boards side by side ======
 	// ======================================
@@ -297,12 +276,10 @@ async function sideBySide(t) {
 
 /** Keys that type nothing, dead keys and empty levels. */
 async function bareKeys(t) {
-	const { page, INFO, KEYS } = t;
+	const { page, INFO, KEYS, view, keyOf } = t;
 	const $ = page.$;
 	const measure = (value, digits, unit) => INFO.measure(value, digits, unit);
 	const box = $('la-heatmap');
-	const view = (node) => KEYS.controllerOf(node).view();
-	const keyOf = (node, code) => view(node).keys.find((k) => k.id === code);
 	await page.openView('details');
 	// ===================================
 	// ======= Keys without text =========
@@ -352,11 +329,9 @@ async function bareKeys(t) {
 
 /** A board where one place stands for two keys. */
 async function sharedPlaces(t) {
-	const { page, E, KEYS, tableRows } = t;
+	const { page, E, KEYS, tableRows, view, keyOf } = t;
 	const $ = page.$;
 	const box = $('la-heatmap');
-	const view = (node) => KEYS.controllerOf(node).view();
-	const keyOf = (node, code) => view(node).keys.find((k) => k.id === code);
 	// ============================================
 	// ======= A board with shared key places =====
 	// ============================================
