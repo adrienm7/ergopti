@@ -93,6 +93,9 @@ const CHECKED = [
 	'pKeyNamesDead[0]',
 	'pKeyNamesDead[1]',
 	'pKeyNamesExt',
+	'pKeyNamesExt[0]',
+	'pKeyNames[0]',
+	'pKeyNames[1]',
 	'pLigature',
 	'pVSCtoVK_E0',
 	'pVSCtoVK_E1',
@@ -121,11 +124,7 @@ for (const [arch, machine, pointer, wow64, bits] of [
 			ordinal: 6,
 			layout: FULL
 		});
-		// The pointers to the texts of key names are not part of this expectation.
-		assert.deepEqual(
-			checks.filter((name) => !/^pKeyNames(Ext)?\[/.test(name)),
-			CHECKED
-		);
+		assert.deepEqual(checks, CHECKED);
 	});
 
 test('a layout without any optional table gives empty lists', () => {
