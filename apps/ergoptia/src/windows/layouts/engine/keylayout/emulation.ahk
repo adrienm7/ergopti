@@ -295,7 +295,7 @@ _KLE_BaseCriterion(Sc, Shift, ForegroundFn := 0, *) {
 	; recording field's (platform/input/recording_field.ahk).
 	if GameChatMode_InGameMode() || RecordingFieldHeld()
 		return false
-	if KLE_State != KEYLAYOUT_NEUTRAL_STATE
+	if KLE_State !== KEYLAYOUT_NEUTRAL_STATE
 		return true
 	; A row switched off is the OS layout's (LayoutRowIsEmulated).
 	return KeylayoutEmulation_LayerIsActive(ConfigLeaf.ERGOPTI_BASE) && LayoutRowIsEmulated(Sc)
@@ -489,7 +489,7 @@ _KLE_BuildCompositions(Model, Reached) {
 				Result[State] := Map()
 			if Result[State].Has(Text) {
 				Previous := Result[State][Text]
-				if Previous["Output"] != Step["Output"] || Previous["Next"] != Step["Next"]
+				if Previous["Output"] !== Step["Output"] || Previous["Next"] !== Step["Next"]
 					throw ValueError("The layout has ambiguous native character composition.", -1, State . ": " . Text)
 			}
 			Result[State][Text] := Step

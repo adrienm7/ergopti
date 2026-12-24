@@ -227,9 +227,9 @@ LayoutComposer_Check(DeclarationText, Keylayout) {
 		Refuse("The keycode convention is neither iso nor ansi.")
 	try {
 		Model := Keylayout_Parse(Keylayout)
-		if Model["Name"] != Name
+		if Model["Name"] !== Name
 			Refuse("The compiled layout is not named after the composition.")
-		if Model["MapSet"] != Composer["id"]
+		if Model["MapSet"] !== Composer["id"]
 			Refuse("The compiled layout is not a composer product.")
 		; Every key of every keyMap must resolve: an undefined action throws here
 		; rather than at the first keystroke of the emulation.
@@ -316,7 +316,7 @@ LayoutComposer_CheckSource(SourceText, Keylayout) {
 	try Document := TOML_ParseDocument(SourceText)
 	catch
 		Refuse("The layout source is not valid TOML.")
-	if _LayoutComposer_TomlField(Document, "format") != LayoutRegistry_Composer()["source_format"]
+	if _LayoutComposer_TomlField(Document, "format") !== LayoutRegistry_Composer()["source_format"]
 			|| _LayoutComposer_TomlField(Document, "version", 0) != LayoutRegistry_Composer()["source_version"]
 		Refuse("The layout source has an unknown format or version.")
 	Name := _LayoutComposer_TomlField(Document, "layout.name")

@@ -713,7 +713,7 @@ StudioStore_Check(Settings, Payload) {
 		return "the layout is not a JSON object"
 	if !(Layout is Map)
 		return "the layout is not a JSON object"
-	if !(Layout.Get("id", 0) is String) || Layout["id"] != Payload["id"]
+	if !(Layout.Get("id", 0) is String) || Layout["id"] !== Payload["id"]
 		return "the layout names another id"
 	return ""
 }

@@ -353,7 +353,7 @@ _SrcEmu_List(Table, Name) {
  * @throws {Error} On any malformed or inconsistent record.
  */
 SourceEmulation_Compile(Table) {
-	if !(Table is Map) || Table.Get("format", "") != SourceEmulation_Contract("format")
+	if !(Table is Map) || Table.Get("format", "") !== SourceEmulation_Contract("format")
 			|| !(Table.Get("version", "") is Integer) || Table["version"] != SourceEmulation_Contract("version")
 		throw Error("The layout emulation table is not an " . SourceEmulation_Contract("format") . " version "
 			. SourceEmulation_Contract("version") . " table.")
@@ -362,7 +362,7 @@ SourceEmulation_Compile(Table) {
 		"dead_keys", _SrcEmu_DeadKeysOf(Table), "magic", _SrcEmu_MagicOf(Table))
 	for Modifier in _SrcEmu_List(Table, "modifiers") {
 		if !(Modifier is Map) || !(Modifier.Get("id", 0) is String)
-				|| (Modifier.Get("mode", "") != "held" && Modifier.Get("mode", "") != "locked")
+				|| (Modifier.Get("mode", "") !== "held" && Modifier.Get("mode", "") !== "locked")
 			throw Error("The emulation table holds a malformed custom modifier.")
 		Model["custom"][Modifier["id"]] := Modifier["mode"]
 		for Key in _SrcEmu_List(Modifier, "keys") {
