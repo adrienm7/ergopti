@@ -14,6 +14,7 @@
 #Include menu/menu_main_build.ahk
 #Include menu/menu_main_scope.ahk
 #Include actions/actions_fixture.ahk
+#Include actions/actions_bootstrap.ahk
 #Include actions/actions_toggle.ahk
 #Include actions/actions_save.ahk
 #Include actions/actions_setters.ahk

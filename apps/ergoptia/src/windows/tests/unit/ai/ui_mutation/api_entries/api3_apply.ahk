@@ -221,6 +221,16 @@ _API3_RefusedSaveIsTold(World) {
 }
 Test("api3 apply: a refused save is told and leaves the owner idle", (*) => _LSP_WithWorld(_API3_RefusedSaveIsTold))
 
+; What was asked is already what is stored, so reading it back proves nothing.
+_API3_RefusedSameFields(World) {
+	Receipt := World.Capture()
+	Fields := Map("base_url", "http://127.0.0.1:1235/v1", "token", "private-active-sentinel", "model", "independent-active")
+	World.ModelCurrent := false
+	AssertEqual(false, World.Owner.Apply("lmstudio", Fields, Receipt, ObjBindMethod(World, "Admission"), false))
+	World.AssertUnchanged()
+}
+Test("api3 apply: a refused save of unchanged fields is still refused", (*) => _LSP_WithWorld(_API3_RefusedSameFields))
+
 
 
 

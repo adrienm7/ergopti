@@ -539,6 +539,27 @@ _APIENT_OfferAnswers() {
 }
 Test("api_entries mutation: only a Yes tests the new entry", _APIENT_OfferAnswers)
 
+; Without any injected seam, both dialogs save through the production ones.
+_APIENT_ProductionSeams() {
+	_APIENT_WithForm("openai", _Body)
+	_Body(Form) {
+		global _LLM_Menu
+		for Key in Form.Calls
+			Form.Port["source_options"].Delete(Key)
+		AssertEqual(true, Form.Open())
+		AssertEqual(3, JsonParse(FSReadUtf8Exact(Form.World.ApiPath)).Length)
+		Saved := _LLM_Menu["api_entries"][3]["Id"]
+		AssertEqual(Saved, TOML_ParseFreshFileTyped(Form.World.ConfigPath)["llm"]["api_entry_id"])
+		Form.Port["confirm"] := (*) => "Yes"
+		AssertEqual(true, _LLM_Menu_RemoveActiveApiEntry(Form.Port))
+		AssertEqual("native-first,native-active", _APIENT_Ids(JsonParse(FSReadUtf8Exact(Form.World.ApiPath))))
+		AssertEqual("native-first", TOML_ParseFreshFileTyped(Form.World.ConfigPath)["llm"]["api_entry_id"])
+		for Key, Count in Form.Calls
+			AssertEqual(0, Count, Key)
+	}
+}
+Test("api_entries mutation: the dialogs save through the production seams", _APIENT_ProductionSeams)
+
 _APIENT_OfferFails() {
 	_APIENT_WithForm("openai", _Body)
 	_Body(Form) {
