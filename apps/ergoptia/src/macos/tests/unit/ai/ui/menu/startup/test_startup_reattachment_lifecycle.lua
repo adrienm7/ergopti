@@ -95,7 +95,7 @@ helpers.describe("startup reattachment: the AI switch (2 of 2)", function()
 			end
 			helpers.assert_eq(f.switch.arm(), false)
 			helpers.assert_eq(f.take_lines(), {
-				"error Startup timer 'reattach' could not be armed: nil.",
+				"error Startup timer 'reattach' could not be armed: false.",
 				"error Download reattachment timer could not be armed at the AI switch-on.",
 			})
 			f.answers["timer.after"] = nil

@@ -310,7 +310,7 @@ function M.new(ctx)
 				_timer_slots[slot] = nil
 			end
 			Logger.error(LOG, "Startup timer '%s' could not be armed: %s.",
-				slot, tostring(ok_timer and timer_committed or handle_or_error))
+				slot, ok_timer and tostring(timer_committed) or tostring(handle_or_error))
 			return false
 		end
 		if owner.authorized ~= true then

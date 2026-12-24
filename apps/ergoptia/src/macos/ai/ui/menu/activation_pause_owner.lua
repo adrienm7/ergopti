@@ -159,7 +159,7 @@ function M.new(options)
 		if not ok or committed ~= true or not timer_live(stage.handle)
 			or callback_during_acquisition == true then
 			Logger.error(LOG, "LLM activation resume-stage acquisition refused: %s.",
-				tostring(ok and committed or handle_or_err))
+				ok and tostring(committed) or tostring(handle_or_err))
 			if not timer_live(stage.handle) and resume_stage == stage then
 				resume_stage = nil
 			end

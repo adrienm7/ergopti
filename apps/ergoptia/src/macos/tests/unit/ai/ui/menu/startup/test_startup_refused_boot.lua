@@ -76,7 +76,7 @@ helpers.describe("startup controller: a refused boot step (1 of 3)", function()
 				end
 				helpers.assert_eq(released, 1)
 				helpers.assert_eq(f.take_lines("error"), {
-					"error Startup timer '" .. (delay == 1 and "primary" or "backup") .. "' could not be armed: nil.",
+					"error Startup timer '" .. (delay == 1 and "primary" or "backup") .. "' could not be armed: false.",
 					"error LLM startup requirements cycle could not be armed.",
 				})
 				helpers.assert_eq(f.idle(), true)
@@ -100,7 +100,7 @@ helpers.describe("startup controller: a refused boot step (2 of 3)", function()
 				f.build()
 				helpers.assert_eq(f.check(), false)
 				helpers.assert_eq(f.take_lines("error"), {
-					"error Startup timer '" .. case.slot .. "' could not be armed: nil.",
+					"error Startup timer '" .. case.slot .. "' could not be armed: false.",
 					"error Startup-cycle settlement remains unsettled after '" .. case.slot .. " timer'.",
 					"error LLM startup requirements cycle could not be armed.",
 					"error Startup-cycle settlement remains unsettled after 'requirements cycle'.",
