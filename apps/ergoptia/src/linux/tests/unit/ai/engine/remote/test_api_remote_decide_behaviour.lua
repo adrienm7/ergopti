@@ -16,19 +16,7 @@ local OPENAI = { id = "o", provider = "openai", model = "gpt-4o-mini", token = "
 local JEV = { id = "j", provider = "typesafe", token = "jk" }
 local QUESTIONS = { ok = { type = "noul", instructions = "?" } }
 
---- A callback that records every call with its argument count.
---- @return function, table
-local function sink()
-	local calls = {}
-	return function(...) calls[#calls + 1] = { n = select("#", ...), ... } end, calls
-end
-
---- Answers one scripted request with a successful JSON body.
---- @param request table
---- @param body string|table
-local function answer(request, body)
-	request.callback({ ok = true, status = 200, body = type(body) == "table" and Json.encode(body) or body })
-end
+local sink, answer = World.sink, World.answer
 
 helpers.describe("api_remote decide: typed questions", function()
 
@@ -89,6 +77,10 @@ helpers.describe("api_remote decide: typed questions", function()
 			helpers.assert_eq(done[5][2], "the API key is missing or invalid")
 		end)
 	end)
+
+end)
+
+helpers.describe("api_remote decide: typed questions (2)", function()
 
 	helpers.it("asks Jev through a Backboard message and reads its answers", function()
 		World.run(function(remote, world)

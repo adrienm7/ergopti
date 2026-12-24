@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Json = require("core.text.engine.json")
 
 local M = {}
 
@@ -84,6 +85,20 @@ function M.run(body)
 	for _, name in ipairs(REPLACED) do package.loaded[name] = previous[name] end
 	os.remove(world.refused_file)
 	if not ok then error(err, 0) end
+end
+
+--- A callback that records every call with its argument count.
+--- @return function, table
+function M.sink()
+	local calls = {}
+	return function(...) calls[#calls + 1] = { n = select("#", ...), ... } end, calls
+end
+
+--- Answers one scripted request with a successful JSON body.
+--- @param request table
+--- @param body string|table
+function M.answer(request, body)
+	request.callback({ ok = true, status = 200, body = type(body) == "table" and Json.encode(body) or body })
 end
 
 --- Whether a log line of one level holds a fragment.

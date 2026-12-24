@@ -100,6 +100,10 @@ helpers.describe("api_remote requests: address and headers", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("api_remote requests: address and headers (2)", function()
+
 	helpers.it("follows the running local server's scanned address only at the catalogue address", function()
 		World.run(function(remote)
 			local name = "ai.engine.local_servers.local_servers"
@@ -200,6 +204,10 @@ helpers.describe("api_remote requests: bodies", function()
 			helpers.assert_eq(key, "the API key is missing or invalid")
 		end)
 	end)
+
+end)
+
+helpers.describe("api_remote requests: bodies (2)", function()
 
 	helpers.it("merges the catalogue's per-model extras and drops a refused temperature", function()
 		World.run(function(remote)
