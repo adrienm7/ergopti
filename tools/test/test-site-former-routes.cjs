@@ -202,6 +202,18 @@ async function main() {
 		'/dev/fr/learn/blog/what-changed-in-each-ergopti-version#changelog',
 		'the versions of the layout have their own page'
 	);
+	for (const from of ['/benchmarks', '/ergopti/benchmarks'])
+		assert.equal(
+			forward(from, `https://x/dev${from}?layouts=bepo,ergopti&corpus=en_news_1m#la-table`),
+			'/dev/lab/comparer?layouts=bepo,ergopti&corpus=en_news_1m&corpus=fr_nemolivier&keyboard=iso#la-table',
+			`a comparison shared from ${from} opens in the Comparer, its own settings first`
+		);
+	assert.equal(
+		forward('/ergopti/benchmarks', 'https://x/ergopti/benchmarks?source=forum'),
+		'/fr/compare?source=forum',
+		'a query that sets nothing follows the bare address'
+	);
+	assert.ok(isRealPage(nav.LEGACY_PAGES['/benchmarks'].shared.target));
 	assert.equal(
 		forward('/studio/essayer', 'https://x/dev/studio/essayer?layout=ergopti#input-text'),
 		'/dev/lab/essayer?layout=ergopti#input-text',

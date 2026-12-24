@@ -12,6 +12,8 @@
  * ==============================================================================
  */
 
+import { COMPARER_LINK_PARAMS } from './comparerLink.js';
+
 /** The three products, in the header and home page order (maintainer, 2026-11-14). */
 export const PRODUCTS = Object.freeze([
 	Object.freeze({
@@ -165,7 +167,17 @@ const ERGOPTI_PLUS_ANCHORS = Object.freeze({
 });
 
 /** The former French pages about the layout, whose French pages of the new site say the same. */
-const FORMER_BENCHMARKS = Object.freeze({ target: '/fr/compare', anchors: Object.freeze({}) });
+const FORMER_BENCHMARKS = Object.freeze({
+	target: '/fr/compare',
+	anchors: Object.freeze({}),
+	// The page framed the Comparer, and a comparison was shared as its address: the settings of
+	// such a link still open the same comparison, on the text and the keyboard the page began with.
+	shared: Object.freeze({
+		target: '/lab/comparer',
+		settings: COMPARER_LINK_PARAMS,
+		defaults: 'corpus=fr_nemolivier&keyboard=iso'
+	})
+});
 const FORMER_INFORMATIONS = Object.freeze({
 	target: '/fr/learn/layouts/ergopti',
 	anchors: Object.freeze({
@@ -176,7 +188,8 @@ const FORMER_INFORMATIONS = Object.freeze({
 
 /**
  * Former top-level pages: the default target, then the anchors that moved to
- * another sub-page. An anchor not listed follows the default target.
+ * another sub-page. An anchor not listed follows the default target. `shared` is where an
+ * address with one of these settings goes instead, its own settings before the defaults.
  */
 export const LEGACY_PAGES = Object.freeze({
 	'/benchmarks': FORMER_BENCHMARKS,
@@ -239,6 +252,16 @@ export const LEGACY_PAGES = Object.freeze({
 export function legacyForwardScript(from) {
 	const legacy = LEGACY_PAGES[from];
 	if (!legacy) throw new Error('legacyForwardScript: unknown former page ' + from);
+	const { shared } = legacy;
+	const sharedForward = shared
+		? 'if(/[?&](?:' +
+			shared.settings.join('|') +
+			')=/.test(l.search)){window.__ergoptiLegacyRedirect=true;return l.replace(b+' +
+			JSON.stringify(shared.target) +
+			'+l.search+' +
+			JSON.stringify('&' + shared.defaults) +
+			'+l.hash)}'
+		: '';
 	return (
 		'<scr' +
 		'ipt>(function(){var p=' +
@@ -248,6 +271,7 @@ export function legacyForwardScript(from) {
 		',a=' +
 		JSON.stringify(legacy.anchors) +
 		',l=location,b=l.pathname.replace(/\\/+$/,"");b=b.slice(0,b.length-p.length);' +
+		sharedForward +
 		'var h=l.hash.slice(1),k=h;try{k=decodeURIComponent(h)}catch(e){}' +
 		'var d=h&&a[k]?a[k]:t,q=l.search;if(q&&d.indexOf("?")>=0)q="&"+q.slice(1);' +
 		'window.__ergoptiLegacyRedirect=true;l.replace(b+d+q+l.hash)})();</scr' +
