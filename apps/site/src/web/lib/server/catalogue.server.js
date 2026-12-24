@@ -17,6 +17,7 @@ import { translator } from '../i18n/index.js';
 import { DEFAULT_LANGUAGE } from '../i18n/languages.js';
 import { ROUTES } from '../navigation.js';
 import { content } from './data.server.js';
+import { card } from './learn.server.js';
 
 /** The module that compares the presentation of web sites, not products. */
 const PRESENTATION = 'site';
@@ -107,6 +108,18 @@ const OURS = {
 	hotstrings: { product: 'app', platforms: COMPUTERS },
 	[APP_MODULE]: { product: 'app', platforms: COMPUTERS }
 };
+/** The article on coming from a tool to ours, by the tool's id. */
+const MOVES = {
+	alfred: 'how-to-move-from-alfred-snippets',
+	autohotkey: 'how-to-move-from-autohotkey',
+	espanso: 'how-to-move-from-espanso',
+	kanata: 'how-to-move-from-kanata',
+	'karabiner-elements': 'how-to-move-from-karabiner-elements',
+	'macos-text-replacements': 'how-to-import-macos-text-replacements',
+	raycast: 'how-to-move-from-raycast-snippets',
+	'text-blaze': 'how-to-move-from-text-blaze',
+	textexpander: 'how-to-move-from-textexpander'
+};
 /** Every tool of ours is free and its source is public. */
 const OUR_TERMS = { licence: 'open-source', price: 'free' };
 
@@ -170,6 +183,7 @@ export function familyTools(lang, module, shown) {
 			licence: product.licence ?? null,
 			price: say(product.price),
 			activity: product.activity ?? null,
+			move: MOVES[product.id] ? card(language, 'articles', MOVES[product.id]) : null,
 			read: product.checked,
 			sources: sourcesOf(product, said.features)
 		};

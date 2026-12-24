@@ -83,24 +83,24 @@ settings into `tap_hold.toml` or set them from the Tap-Hold menu.
 
 ## Which keys and actions can be reproduced?
 
-Ergoptia's tap-hold settings work on a fixed set of keys: Escape, Tab, Caps
-Lock, Shift, Ctrl, Alt, AltGr, the Windows or Command keys, Space, Enter,
+Ergoptia's tap-hold settings work on a fixed set of keys. These are Escape, Tab,
+Caps Lock, Shift, Ctrl, Alt, AltGr, the Windows or Command keys, Space, Enter,
 Backspace, Delete and the menu key. A key can tap one of Ergoptia's actions, or
 itself, and can hold modifiers or the navigation [layer](term:layer).
 
 ## What can you expect from each tool?
 
-| Tool                       | System                | What can be reproduced                                        | What cannot                                                                           |
-| -------------------------- | --------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Karabiner-Elements         | macOS                 | Simple modifications, and tap-holds with a tap action         | Rules for one application or device, simultaneous keys, shell commands, mouse buttons |
-| Kanata                     | Windows, macOS, Linux | `tap-hold` variants and plain remaps on the first layer       | Remaps on letters, layers other than navigation, macros, `defchords`                  |
-| KMonad                     | Windows, macOS, Linux | `tap-hold` variants and plain remaps on the first layer       | Home-row mods, other layers, macros, sticky keys                                      |
-| keyd                       | Linux                 | `[main]` lines such as `overload`, `layer(nav)` and `oneshot` | Other layers, chords, macros, commands                                                |
-| xremap                     | Linux                 | `modmap` remaps, with `held` and `alone`                      | `keymap` shortcuts, entries limited to one application                                |
-| AutoHotkey                 | Windows               | One-key remaps such as `CapsLock::Esc`                        | Hotkeys with modifiers, hotkeys that run code                                         |
-| PowerToys Keyboard Manager | Windows               | Key-to-key remaps                                             | Remaps to a shortcut or to text, shortcut remaps                                      |
-| QMK                        | Firmware              | Mod-taps and layer-taps on keys in the list above             | Home-row mods, other layer keys, combos                                               |
-| ZMK                        | Firmware              | `&mt` and `&lt` on keys in the list above                     | Home-row mods, other layer behaviors, combos                                          |
+| Tool                                                              | System                | What can be reproduced                                        | What cannot                                                                           |
+| ----------------------------------------------------------------- | --------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [Karabiner-Elements](article:how-to-move-from-karabiner-elements) | macOS                 | Simple modifications, and tap-holds with a tap action         | Rules for one application or device, simultaneous keys, shell commands, mouse buttons |
+| [Kanata](article:how-to-move-from-kanata)                         | Windows, macOS, Linux | `tap-hold` variants and plain remaps on the first layer       | Remaps on letters, layers other than navigation, macros, `defchords`                  |
+| KMonad                                                            | Windows, macOS, Linux | `tap-hold` variants and plain remaps on the first layer       | Home-row mods, other layers, macros, sticky keys                                      |
+| keyd                                                              | Linux                 | `[main]` lines such as `overload`, `layer(nav)` and `oneshot` | Other layers, chords, macros, commands                                                |
+| xremap                                                            | Linux                 | `modmap` remaps, with `held` and `alone`                      | `keymap` shortcuts, entries limited to one application                                |
+| [AutoHotkey](article:how-to-move-from-autohotkey)                 | Windows               | One-key remaps such as `CapsLock::Esc`                        | Hotkeys with modifiers, hotkeys that run code                                         |
+| PowerToys Keyboard Manager                                        | Windows               | Key-to-key remaps                                             | Remaps to a shortcut or to text, shortcut remaps                                      |
+| QMK                                                               | Firmware              | Mod-taps and layer-taps on keys in the list above             | Home-row mods, other layer keys, combos                                               |
+| ZMK                                                               | Firmware              | `&mt` and `&lt` on keys in the list above                     | Home-row mods, other layer behaviors, combos                                          |
 
 ## Should you move firmware remaps at all?
 

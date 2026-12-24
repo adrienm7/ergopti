@@ -2,7 +2,7 @@
 type: article
 slug: how-to-import-snippets
 locale: fr
-translates: '086952fafd73'
+translates: 'dbd1ed8217cb'
 title: Comment importer ses extraits d’un autre logiciel ?
 summary: Ergoptia lit les exports d’autres logiciels d’abréviations et en fait des hotstrings personnels. Il suffit de déposer un fichier ou un dossier, de vérifier l’aperçu, puis de confirmer. Ce qui ne peut pas être repris, comme les formulaires et les scripts, est laissé de côté, avec la raison.
 description: 'Passer de TextExpander, Espanso, Alfred, Raycast, AutoHotkey et d’autres outils à Ergoptia : ce qui est importé et ce qui ne l’est pas.'
@@ -42,21 +42,21 @@ copie de sauvegarde du fichier de hotstrings.
 
 ## Depuis quels outils peut-on importer ?
 
-| Outil                                                  | Système                    | Ce qu’il faut donner à l’import                                             |
-| ------------------------------------------------------ | -------------------------- | --------------------------------------------------------------------------- |
-| Alfred                                                 | macOS                      | Un export `.alfredsnippets`, ou le dossier des extraits                     |
-| Raycast                                                | macOS, Windows             | Le fichier `.json` de <span lang="en">Export Snippets</span>                |
-| TextExpander                                           | macOS, Windows             | Un export `.textexpander`, un groupe en CSV, ou du HTML imprimé             |
-| Espanso                                                | Windows, macOS, Linux      | Le dossier `match`                                                          |
-| Text Blaze                                             | Navigateur, Windows, macOS | L’export `.json` des dossiers                                               |
-| Beeftext                                               | Windows                    | `comboList.json`                                                            |
-| AutoHotkey                                             | Windows                    | Le script `.ahk`                                                            |
-| Remplacements de texte de macOS                        | macOS                      | Le fichier « Text Substitutions.plist »                                     |
-| Correction automatique de LibreOffice et d’Office      | Windows, macOS, Linux      | Le fichier `acor_*.dat`, ou une liste exportée par une macro Word           |
-| AutoKey                                                | Linux                      | Le dossier `~/.config/autokey/data`                                         |
-| Circut                                                 | macOS                      | Le fichier `.circutprofile`                                                 |
-| N’importe quel tableur                                 | Tous                       | Un fichier CSV ou TSV, une colonne pour le déclencheur et une pour le texte |
-| aText, Typinator, PhraseExpress, Rocket Typist, Breevy | Voir plus bas              | Un tableau ou un fichier d’export                                           |
+| Outil                                                                            | Système                    | Ce qu’il faut donner à l’import                                             |
+| -------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------- |
+| [Alfred](article:how-to-move-from-alfred-snippets)                               | macOS                      | Un export `.alfredsnippets`, ou le dossier des extraits                     |
+| [Raycast](article:how-to-move-from-raycast-snippets)                             | macOS, Windows             | Le fichier `.json` de <span lang="en">Export Snippets</span>                |
+| [TextExpander](article:how-to-move-from-textexpander)                            | macOS, Windows             | Un export `.textexpander`, un groupe en CSV, ou du HTML imprimé             |
+| [Espanso](article:how-to-move-from-espanso)                                      | Windows, macOS, Linux      | Le dossier `match`                                                          |
+| [Text Blaze](article:how-to-move-from-text-blaze)                                | Navigateur, Windows, macOS | L’export `.json` des dossiers                                               |
+| Beeftext                                                                         | Windows                    | `comboList.json`                                                            |
+| [AutoHotkey](article:how-to-move-from-autohotkey)                                | Windows                    | Le script `.ahk`                                                            |
+| [Remplacements de texte de macOS](article:how-to-import-macos-text-replacements) | macOS                      | Le fichier « Text Substitutions.plist »                                     |
+| Correction automatique de LibreOffice et d’Office                                | Windows, macOS, Linux      | Le fichier `acor_*.dat`, ou une liste exportée par une macro Word           |
+| AutoKey                                                                          | Linux                      | Le dossier `~/.config/autokey/data`                                         |
+| Circut                                                                           | macOS                      | Le fichier `.circutprofile`                                                 |
+| N’importe quel tableur                                                           | Tous                       | Un fichier CSV ou TSV, une colonne pour le déclencheur et une pour le texte |
+| aText, Typinator, PhraseExpress, Rocket Typist, Breevy                           | Voir plus bas              | Un tableau ou un fichier d’export                                           |
 
 ## Que garde-t-on de l’ancien outil ?
 

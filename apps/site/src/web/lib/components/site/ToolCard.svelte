@@ -50,6 +50,9 @@
 	<ul>
 		{#each tool.weaknesses as line (line)}<li>{line}</li>{/each}
 	</ul>
+	{#if tool.move}
+		<p><a class="title-link" {...link(tool.move.href)}>{tool.move.title}</a></p>
+	{/if}
 	{#if tool.sources}
 		<details>
 			<summary>{t('compare.source')}</summary>

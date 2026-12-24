@@ -267,7 +267,35 @@
 		border-block-end: var(--hairline) solid var(--line);
 		padding: 0.625rem 1rem 0.625rem 0;
 		text-align: start;
-		vertical-align: top;
+		vertical-align: baseline;
+	}
+
+	/* An address or a file name in a table stays whole: the table scrolls instead. */
+	.prose td code,
+	.prose th code {
+		overflow-wrap: normal;
+		white-space: nowrap;
+	}
+
+	/* A sentence in a cell keeps room for a few words a line: the table scrolls instead. */
+	.legal td {
+		min-inline-size: 10rem;
+	}
+
+	/* A long list of addresses: as many columns as fit. */
+	.legal li > ul {
+		column-gap: var(--gap-large);
+		columns: 16rem;
+		margin-block-start: 0.5rem;
+		text-align: start;
+	}
+
+	/* A cell that is one link is a finger high, its words level with the row's. */
+	.prose :where(:is(th, td) > a:only-child) {
+		align-items: center;
+		display: inline-flex;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
 	}
 
 	.prose .steps :is(td, th) {
@@ -342,6 +370,10 @@
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		margin-block-start: 1rem;
+	}
+
+	.terms li {
+		max-inline-size: 100%;
 	}
 
 	.terms a {
