@@ -149,6 +149,7 @@
 		"menu",
 		"metrics",
 		"migrate",
+		"mutation",
 		"network",
 		"onboarding",
 		"optimizer",
