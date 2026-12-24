@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Driver Mutation Testing
  * DESCRIPTION:
- * Changes the Lua and AutoHotkey code of a module one small piece at a time and
- * requires the driver's unit tests to notice each change. JavaScript and
- * TypeScript modules use Stryker; this command covers the two languages it
- * does not know, with the same rule: 100 %.
+ * Changes the Lua and AutoHotkey code of a module, or a Node script of the
+ * tools, one small piece at a time and requires the unit tests to notice each
+ * change. The other JavaScript and TypeScript modules use Stryker; this command
+ * covers what it does not know or judges too slowly, with the same rule: 100 %.
  *
  * FEATURES & RATIONALE:
  * 1. Verdicts are kept in .mutation-cache/ and reused while the source file and
@@ -21,6 +21,7 @@
  *   node run.cjs modules/<name>.mutation.json
  *       [--file=<repository path or glob>] [--sample=<count>] [--shard=<i>/<n>]
  *       [--workers=<count>] [--budget=<seconds>] [--report=<json>] [--list]
+ *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
  */
@@ -36,13 +37,22 @@ const { readConfig } = require('./config.cjs');
 const { listMutants, applyMutant } = require('./mutants.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
 const { openLuaLane } = require('./lua-lane.cjs');
+const { openNodeLane } = require('./node-lane.cjs');
+const { listNodeMutants } = require('./node-mutants.cjs');
 
 const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
+const LISTERS = {
+	'.lua': (source) => listMutants(source, 'lua'),
+	'.ahk': (source) => listMutants(source, 'ahk'),
+	'.cjs': listNodeMutants,
+	'.mjs': listNodeMutants,
+	'.js': listNodeMutants
+};
 const PROGRESS_MS = 30000;
 const DEAD = ['killed', 'timeout'];
 const ALIVE = ['survived', 'uncovered'];
-const REPORTED = ['file', 'line', 'state', 'operator', 'original', 'replacement'];
+const REPORTED = ['file', 'line', 'state', 'operator', 'original', 'replacement', 'unrun'];
 const REPORTED_TESTS = 10;
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
@@ -53,7 +63,10 @@ function parseArguments(argv) {
 		const [name, value] = argument.split(/=(.*)/s);
 		if (!argument.startsWith('--') && !options.config) options.config = argument;
 		else if (['--file', '--report'].includes(name) && value) options[name.slice(2)] = value;
-		else if (['--sample', '--workers', '--budget'].includes(name) && /^[1-9]\d*$/.test(value))
+		else if (
+			['--sample', '--workers', '--budget', '--check-ceiling'].includes(name) &&
+			/^[1-9]\d*$/.test(value)
+		)
 			options[name.slice(2)] = Number(value);
 		else if (name === '--shard' && /^[1-9]\d*\/[1-9]\d*$/.test(value))
 			options.shard = value.split('/').map(Number);
@@ -109,12 +122,12 @@ function collect(config, files, options) {
 	let mutants = [];
 	for (const [file, lanes] of chosen) {
 		const source = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
-		const language = { '.lua': 'lua', '.ahk': 'ahk' }[path.extname(file)];
-		if (!language) throw new Error(`${file}: only Lua and AutoHotkey are mutated here`);
+		const list = LISTERS[path.extname(file)];
+		if (!list) throw new Error(`${file}: only Lua, AutoHotkey and Node scripts are mutated here`);
 		const lines = source.split('\n');
 		const paths = twins(file, files);
 		const hash = digest(source).slice(0, 16);
-		for (const mutant of listMutants(source, language))
+		for (const mutant of list(source))
 			mutants.push({
 				...mutant,
 				file,
@@ -159,6 +172,7 @@ function pending(name, lane, mutants, cache) {
 
 /** Runs one mutant in a worker's sandbox and restores the source. */
 async function judge(lane, { mutant, tests }, worker, root) {
+	if (lane.judgeMutant) return lane.judgeMutant(worker, mutant, tests);
 	const expected = lane.baseline && (await lane.baseline(worker, tests));
 	const write = (text) => {
 		for (const file of mutant.paths) fs.writeFileSync(path.join(root, file), text);
@@ -237,7 +251,8 @@ function printSurvivors(alive) {
 	for (const mutant of alive)
 		console.log(
 			`${mutant.state.toUpperCase().padEnd(9)} ${mutant.file}:${mutant.line} ${mutant.operator}: ` +
-				`${short(mutant.original)} -> ${short(mutant.replacement) || '(removed)'}`
+				`${short(mutant.original)} -> ${short(mutant.replacement) || '(removed)'}` +
+				(mutant.unrun?.length ? ` [${mutant.unrun.length} checks not run]` : '')
 		);
 }
 
@@ -261,6 +276,11 @@ function report(mutants, total, stale, options) {
 		`\nMutation score ${percent(value)} over ${mutants.length} of ${total} mutants ` +
 			`${JSON.stringify(states)}${left ? `; ${left} left out` : ''}`
 	);
+	const partly = alive.filter(({ unrun }) => unrun?.length);
+	if (partly.length > 0) {
+		console.log(`${partly.length} survivors were judged without these checks:`);
+		for (const check of new Set(partly.flatMap(({ unrun }) => unrun))) console.log(`  ${check}`);
+	}
 	if (options.report) {
 		const survivors = alive.map(({ text, tests, ...mutant }) => ({
 			...Object.fromEntries(REPORTED.map((key) => [key, mutant[key]])),
@@ -271,6 +291,22 @@ function report(mutants, total, stale, options) {
 		fs.writeFileSync(options.report, JSON.stringify(content, null, '\t'));
 	}
 	return alive.length === 0 && left === 0 && stale.length === 0 && value !== null ? 0 : 1;
+}
+
+/** Opens one lane over the sandboxes. */
+function openLane(name, { config, files, mutants, options, sandboxes, cache, each }) {
+	const own = config.targets.filter(({ lane }) => lane === name);
+	const tests = (file) => own.some((target) => target.tests(file));
+	const { roots } = sandboxes;
+	// Wine is asked for only by a module that mutates AutoHotkey.
+	if (name === 'windows') return require('./ahk-lane.cjs').openAhkLane({ tests, roots });
+	if (name !== 'node') return openLuaLane({ driver: name, tests, files, roots, cache, each });
+	const chosen = mutants.filter(({ lanes }) => lanes.includes(name));
+	const mutated = [...new Set(chosen.map(({ file }) => file))];
+	const ceiling = options['check-ceiling'];
+	// What a check executes is the same whichever configuration asks.
+	const coverage = openCache('node-coverage');
+	return openNodeLane({ tests, mutated, files, roots, coverage, each, ceiling });
 }
 
 async function main() {
@@ -296,15 +332,18 @@ async function main() {
 	};
 	try {
 		for (const name of new Set(mutants.flatMap(({ lanes }) => lanes))) {
-			const own = config.targets.filter(({ lane }) => lane === name);
-			const tests = (file) => own.some((target) => target.tests(file));
-			// Wine is asked for only by a module that mutates AutoHotkey.
-			const lane =
-				name === 'windows'
-					? await require('./ahk-lane.cjs').openAhkLane({ tests, roots: sandboxes.roots })
-					: await openLuaLane({ driver: name, tests, files, roots: sandboxes.roots, cache, each });
+			const lane = await openLane(name, {
+				config,
+				files,
+				mutants,
+				options,
+				sandboxes,
+				cache,
+				each
+			});
 			try {
 				await runLane(name, lane, mutants, context);
+				lane.annotate?.(mutants.filter(({ lanes }) => lanes.includes(name)));
 			} finally {
 				lane.dispose();
 			}
