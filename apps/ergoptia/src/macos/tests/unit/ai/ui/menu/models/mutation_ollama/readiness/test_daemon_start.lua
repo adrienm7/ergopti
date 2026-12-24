@@ -268,7 +268,9 @@ local function ignores_a_probe_that_ends_again_beside_the_daemon()
 		w.daemon.on_acquired({ onSettled = function() return true end })
 		w.skip()
 		w.returned(w.probe.done(7, ""))
-		w.expect({})
+		w.expect({
+			"=> false",
+		})
 	end)
 end
 

@@ -69,6 +69,10 @@ local function runs_one_cleanup_at_a_time()
 		w.returned(w.tasks[CLEANUP].done(0))
 		w.expect({
 			"=> false",
+			"receipt.finish_cleanup(<Ollama model pull>, <Ollama pending pull cleanup>, 0)",
+			"receipt.retire(<Ollama model pull>, 78)",
+			"settle pull owner: true",
+			"=> true",
 		})
 	end)
 end
