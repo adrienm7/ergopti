@@ -1,4 +1,5 @@
-# packages/services/ai/tests/common/unit/python/test_managed_ollama_hint_mutation.py
+# packages/services/ai/tests/common/python/unit/test_managed_ollama_hint_mutation.py
+
 """Pin retry budget parsing and the provisional installed-runtime selection."""
 
 import hashlib
@@ -7,7 +8,7 @@ import json
 from pathlib import Path
 import unittest
 
-SOURCE = Path(__file__).resolve().parents[4] / "src/common/adapters/python"
+SOURCE = Path(__file__).resolve().parents[4] / "src" / "common" / "adapters" / "python"
 
 
 def load(name, filename):

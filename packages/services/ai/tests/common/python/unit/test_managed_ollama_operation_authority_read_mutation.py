@@ -1,4 +1,5 @@
-# packages/services/ai/tests/common/unit/python/test_managed_ollama_operation_authority_read_mutation.py
+# packages/services/ai/tests/common/python/unit/test_managed_ollama_operation_authority_read_mutation.py
+
 """Reader side of the Ollama operation handoff, from one exact anchor.
 
 Each case writes a complete handoff with every reference and digest
@@ -18,7 +19,11 @@ from unittest.mock import patch
 
 SOURCE = (
     Path(__file__).resolve().parents[4]
-    / "src/common/adapters/python/managed_ollama_operation_authority.py"
+    / "src"
+    / "common"
+    / "adapters"
+    / "python"
+    / "managed_ollama_operation_authority.py"
 )
 SPEC = importlib.util.spec_from_file_location("operation_authority_read_under_test", SOURCE)
 AUTHORITY = importlib.util.module_from_spec(SPEC)

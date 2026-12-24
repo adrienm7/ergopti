@@ -1,4 +1,5 @@
-# packages/services/ai/tests/common/unit/python/test_managed_ollama_runtime_session_mutation.py
+# packages/services/ai/tests/common/python/unit/test_managed_ollama_runtime_session_mutation.py
+
 """Private daemon session, signed requests and signed receipts.
 
 The signatures are computed here from the wire format the Go daemon signs,
@@ -14,7 +15,12 @@ import re
 import unittest
 
 SOURCE = (
-    Path(__file__).resolve().parents[4] / "src/common/adapters/python/managed_ollama_runtime.py"
+    Path(__file__).resolve().parents[4]
+    / "src"
+    / "common"
+    / "adapters"
+    / "python"
+    / "managed_ollama_runtime.py"
 )
 SPEC = importlib.util.spec_from_file_location("ollama_runtime_session_under_test", SOURCE)
 RUNTIME = importlib.util.module_from_spec(SPEC)

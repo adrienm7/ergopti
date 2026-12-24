@@ -1,4 +1,5 @@
-# packages/services/ai/tests/common/unit/python/test_managed_operation_receipt_mutation.py
+# packages/services/ai/tests/common/python/unit/test_managed_operation_receipt_mutation.py
+
 """Pin admission and bounded publication of a caller-reserved receipt file."""
 
 import fcntl
@@ -12,7 +13,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-SOURCE = Path(__file__).resolve().parents[4] / "src/common/adapters/python"
+SOURCE = Path(__file__).resolve().parents[4] / "src" / "common" / "adapters" / "python"
 SPEC = importlib.util.spec_from_file_location(
     "receipt_mutation_subject", SOURCE / "managed_operation_receipt.py"
 )

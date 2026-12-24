@@ -1,3 +1,5 @@
+# packages/services/ai/tests/common/python/unit/test_managed_operation_receipt_fifo.py
+
 """A FIFO planted at the receipt path is refused at once.
 
 Root cause encoded: the receipt was opened write-only without O_NONBLOCK, so a

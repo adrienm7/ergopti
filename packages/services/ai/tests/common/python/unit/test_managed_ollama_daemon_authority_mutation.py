@@ -1,4 +1,5 @@
-# packages/services/ai/tests/common/unit/python/test_managed_ollama_daemon_authority_mutation.py
+# packages/services/ai/tests/common/python/unit/test_managed_ollama_daemon_authority_mutation.py
+
 """Pin the binding between a private session, its alias proof and its listener."""
 
 import importlib.util
@@ -6,7 +7,7 @@ import json
 from pathlib import Path
 import unittest
 
-SOURCE = Path(__file__).resolve().parents[4] / "src/common/adapters/python"
+SOURCE = Path(__file__).resolve().parents[4] / "src" / "common" / "adapters" / "python"
 SPEC = importlib.util.spec_from_file_location(
     "authority_mutation_subject", SOURCE / "managed_ollama_daemon_authority.py"
 )
