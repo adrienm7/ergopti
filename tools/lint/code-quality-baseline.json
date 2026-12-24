@@ -2,11 +2,11 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4196,
-		"total": 18498,
+		"total": 18488,
 		"complex_function": 3172,
 		"long_function": 4942,
-		"dead_export": 886,
-		"duplicate_block": 3382,
+		"dead_export": 885,
+		"duplicate_block": 3373,
 		"long_file": 5798,
 		"import_cycle": 318
 	},
@@ -14011,7 +14011,7 @@
 		},
 		"tools/test/browser/app-windows-accessibility.playwright.cjs": {
 			"complex_function": 2,
-			"duplicate_block": 4,
+			"duplicate_block": 3,
 			"long_file": 7,
 			"long_function": 5
 		},
@@ -14025,13 +14025,13 @@
 		},
 		"tools/test/browser/app-windows-reading.playwright.cjs": {
 			"complex_function": 1,
-			"duplicate_block": 4,
+			"duplicate_block": 3,
 			"long_file": 4,
 			"long_function": 2
 		},
 		"tools/test/browser/app-windows-zoom.playwright.cjs": {
 			"dead_export": 1,
-			"duplicate_block": 3
+			"duplicate_block": 2
 		},
 		"tools/test/browser/changelog-release-install.playwright.cjs": {
 			"long_function": 1
@@ -14045,8 +14045,8 @@
 		},
 		"tools/test/browser/keyboard-operability.playwright.cjs": {
 			"complex_function": 2,
-			"dead_export": 2,
-			"duplicate_block": 3,
+			"dead_export": 1,
+			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 2
 		},
@@ -14089,7 +14089,7 @@
 		"tools/test/browser/site-accessibility.playwright.cjs": {
 			"complex_function": 1,
 			"dead_export": 4,
-			"duplicate_block": 4,
+			"duplicate_block": 2,
 			"long_file": 11,
 			"long_function": 4
 		},
@@ -14110,7 +14110,6 @@
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
 			"dead_export": 8,
-			"duplicate_block": 1,
 			"long_file": 7,
 			"long_function": 1
 		},
@@ -14477,7 +14476,6 @@
 		},
 		"tools/test/screen-reader/run.cjs": {
 			"complex_function": 1,
-			"duplicate_block": 1,
 			"long_file": 3,
 			"long_function": 1
 		},
