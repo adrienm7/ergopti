@@ -13,26 +13,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { withMutant } = require('./support/mutant-sandbox.cjs');
-
-const context = vm.createContext(withMutant({}));
-for (const file of ['dom_utils.js', 'answer_drawing.js', 'answer_charts.js'])
-	vm.runInContext(fs.readFileSync(path.join(repoPaths.abs('lab.ui'), file), 'utf8'), context);
+const { AnswerCharts, chartOf } = require('./support/answer-charts.cjs');
 
 /** The first part's arcs: radius, sweep, both ends. */
 function arcsOf(values) {
-	const markup = context.AnswerCharts.donut({
-		label: 'L',
-		head: ['N', 'V'],
-		valuesLabel: 'T',
-		format: String,
-		share: String,
-		points: values.map((value, i) => ({ name: `d${i}`, value }))
-	});
+	const markup = AnswerCharts.donut(chartOf(values));
 	const outline = /class="part part-1" d="([^"]+)"/.exec(markup)[1];
 	const arcs = [];
 	let at = null;

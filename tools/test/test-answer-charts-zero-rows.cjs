@@ -12,31 +12,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { withMutant } = require('./support/mutant-sandbox.cjs');
-
-const context = vm.createContext(withMutant({}));
-for (const file of ['dom_utils.js', 'answer_drawing.js', 'answer_charts.js'])
-	vm.runInContext(fs.readFileSync(path.join(repoPaths.abs('lab.ui'), file), 'utf8'), context);
+const { AnswerCharts, chartOf } = require('./support/answer-charts.cjs');
 
 /** The rows of these values, with the marks of a target when one is given. */
-function rows(values, target) {
-	return context.AnswerCharts.columns(
-		{
-			label: 'L',
-			head: ['N', 'V'],
-			valuesLabel: 'T',
-			format: String,
-			rows: true,
-			target,
-			points: values.map((value, i) => ({ name: `d${i}`, value }))
-		},
-		{ width: 300, height: 200 }
-	);
-}
+const rows = (values, target) =>
+	AnswerCharts.columns(chartOf(values, { rows: true, target }), { width: 300, height: 200 });
 const widths = (markup) =>
 	[...markup.matchAll(/<rect class="mark"[^>]* width="([^"]*)"/g)].map((match) => match[1]);
 

@@ -141,7 +141,8 @@ var AnswerCharts = (function () {
 		var scale = size.letters || 1;
 		var values = valuesOf(chart);
 		var targets = chart.target ? chart.target.values : [];
-		var top = Math.max.apply(null, values.concat(targets));
+		// Rows of zeros are empty bars.
+		var top = Math.max.apply(null, values.concat(targets)) || 1;
 		var names = chart.points.map(function (point) {
 			return point.name;
 		});
@@ -154,9 +155,7 @@ var AnswerCharts = (function () {
 		var thick = ROW * scale;
 		var bar = 0;
 		var x = function (value) {
-			// Rows of zeros have no largest value to be in proportion to: their bars are empty.
-			var share = top > 0 ? value / top : 0;
-			return left + share * Math.max(0, right - left);
+			return left + (value / top) * Math.max(0, right - left);
 		};
 		var marks = '';
 		values.forEach(function (value, i) {
@@ -350,13 +349,6 @@ var AnswerCharts = (function () {
 				fixed(centre + Math.cos(angle) * radius) + ' ' + fixed(centre + Math.sin(angle) * radius)
 			);
 		};
-		// A whole circle takes two arcs: SVG draws nothing for one whose ends meet.
-		// The hole turns the other way, so it stays empty.
-		var circle = function (radius, sweep) {
-			var half = 'A' + [radius, radius, 0, 0, sweep, ''].join(' ');
-			var top = place(-Math.PI / 2, radius);
-			return 'M' + top + half + place(Math.PI / 2, radius) + half + top + 'Z';
-		};
 		var from = -Math.PI / 2;
 		var marks = '';
 		var parts = chart.points
@@ -366,23 +358,15 @@ var AnswerCharts = (function () {
 				var middle = (from + to) / 2;
 				var start = from + DONUT_GAP;
 				var end = Math.max(start + 1e-3, to - DONUT_GAP);
-				var arc = function (radius, sweep) {
-					var large = end - start > Math.PI ? 1 : 0;
-					return 'A' + [radius, radius, 0, large, sweep, ''].join(' ');
+				// A whole ring takes two halves: SVG draws no arc whose ends meet.
+				var stops = share < 1 ? [start, end] : [from, middle, from];
+				var arcs = function (radius, sweep) {
+					var arc = ['A' + radius, radius, 0, end - start > Math.PI ? 1 : 0, sweep, ''].join(' ');
+					return stops.map((angle) => place(angle, radius)).join(arc);
 				};
-				var outline =
-					share < 1
-						? 'M' +
-							place(start, DONUT_OUTER) +
-							arc(DONUT_OUTER, 1) +
-							place(end, DONUT_OUTER) +
-							'L' +
-							place(end, DONUT_INNER) +
-							arc(DONUT_INNER, 0) +
-							place(start, DONUT_INNER) +
-							'Z'
-						: circle(DONUT_OUTER, 1) + circle(DONUT_INNER, 0);
-				marks += '<path class="part part-' + (i + 1) + '" d="' + outline + '"/>';
+				marks += '<path class="part part-' + (i + 1) + '" d="M' + arcs(DONUT_OUTER, 1);
+				stops.reverse();
+				marks += (share < 1 ? 'L' : 'ZM') + arcs(DONUT_INNER, 0) + 'Z"/>';
 				if (share >= DONUT_LABEL_SHARE)
 					marks += text(
 						centre + Math.cos(middle) * DONUT_LABEL,
