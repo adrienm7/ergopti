@@ -7,12 +7,12 @@ layout: Halmak
 made_for: [en]
 summary: Halmak is an English keyboard layout generated in 2016 by a program of Nikolay Nemshilov. The program kept the layouts that typed the most text for a fixed amount of effort. The current version is Halmak 2.2.
 description: Where the Halmak layout comes from, how a program found it, what it does well, what it costs, and the figures its author published.
-related_terms: [layout-optimiser, effort-model, corpus, same-finger-bigram]
+related_terms: [layout-optimizer, effort-model, corpus, same-finger-bigram]
 related:
   [
     post:generated-or-hand-made-layouts,
     post:sfb-versus-effort,
-    article:what-is-keyboard-layout-optimisation
+    article:what-is-keyboard-layout-optimization
   ]
 sources:
   - title: Halmak

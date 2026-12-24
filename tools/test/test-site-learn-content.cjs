@@ -39,40 +39,10 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const repoPaths = require('../lib/repo-paths.cjs');
-const { measuredLayouts } = require('../codegen/codegen-site-layout-metrics.cjs');
 const { KINDS, checkFile, splitFrontMatter } = require('./lib/learn-content-check.cjs');
+const { ROOT, collect, knownFor, plannedSets, readJson } = require('./lib/learn-content-files.cjs');
 const { addressedWords } = require('../lib/french-voice.cjs');
 const { WRITTEN_ALONE, checkTranslation, printOf } = require('./lib/learn-translation-check.cjs');
-
-const ROOT = path.join(repoPaths.REPO_ROOT, repoPaths.rel('site.learn'));
-
-/** Reads one JSON registry of the content folder. */
-function readJson(name) {
-	return JSON.parse(fs.readFileSync(path.join(ROOT, name), 'utf8'));
-}
-
-/** Every content file of the folder, grouped for the checks. */
-function collect() {
-	const files = [];
-	for (const locale of fs.readdirSync(ROOT, { withFileTypes: true })) {
-		if (!locale.isDirectory()) continue;
-		for (const kind of Object.keys(KINDS)) {
-			const folder = path.join(ROOT, locale.name, kind);
-			if (!fs.existsSync(folder)) continue;
-			for (const name of fs.readdirSync(folder).sort()) {
-				const full = path.join(folder, name);
-				assert.ok(name.endsWith('.md'), `${full} is not a Markdown file`);
-				files.push({
-					kind,
-					locale: locale.name,
-					name,
-					text: fs.readFileSync(full, 'utf8').replace(/\r\n/g, '\n')
-				});
-			}
-		}
-	}
-	return files;
-}
 
 /** The locale the others are translated from. */
 const SOURCE_LOCALE = 'en';
@@ -98,55 +68,6 @@ function withEnglish(files, file) {
 	);
 	assert.ok(english, `${file.locale}/${file.kind}/${file.name} translates no English page`);
 	return { ...file, english: english.text };
-}
-
-/**
- * Reads a repository file by its repository-relative path.
- * @param {string} rel The path.
- * @returns {string|null} Its text, or null when it is not a file of the repository.
- */
-function readRepoFile(rel) {
-	const full = path.resolve(repoPaths.REPO_ROOT, rel);
-	if (
-		!full.startsWith(repoPaths.REPO_ROOT + path.sep) ||
-		!fs.existsSync(full) ||
-		!fs.statSync(full).isFile()
-	)
-		return null;
-	return fs.readFileSync(full, 'utf8');
-}
-
-/** The planned slugs of planned.json as sets, per content folder. */
-function plannedSets(planned) {
-	return Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, new Set(planned[kind] ?? [])]));
-}
-
-/** The registries and slugs one locale's files are checked against. */
-function knownFor(files, locale, today) {
-	const slugs = Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, new Set()]));
-	for (const file of files)
-		if (file.locale === locale) slugs[file.kind].add(file.name.replace(/\.md$/, ''));
-	const pages = new Set(Object.keys(readJson('pages.json')).filter((key) => !key.startsWith('$')));
-	const demos = new Set(Object.keys(readJson('demos.json')).filter((key) => !key.startsWith('$')));
-	const figures = new Map(
-		Object.entries(readJson('figures.json'))
-			.filter(([key]) => !key.startsWith('$'))
-			.map(([key, { options }]) => [key, options])
-	);
-	const dataKeys = new Set(Object.keys(readJson('data-keys.json').keys));
-	const planned = readJson('planned.json');
-	const selection = JSON.parse(
-		fs.readFileSync(
-			repoPaths.abs('site', 'content/data/catalog/layout_metrics_selection.json'),
-			'utf8'
-		)
-	);
-	const measured = {
-		measured: new Set(measuredLayouts(selection)),
-		languages: new Set(selection.corpora.map((id) => id.split('_')[0]))
-	};
-	const written = { slugs, planned: plannedSets(planned) };
-	return { ...written, ...measured, pages, demos, figures, dataKeys, today, readRepoFile };
 }
 
 /** The checker refuses each broken fixture and accepts a valid one. */

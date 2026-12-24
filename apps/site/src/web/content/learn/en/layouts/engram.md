@@ -7,7 +7,7 @@ layout: Engram
 made_for: [en]
 summary: Engram is a family of keyboard layouts by Arno Klein, for English and Spanish. The first version dates from 2021. The 2025 version was calculated from what more than 500 people said was comfortable to type.
 description: Where the Engram layouts come from, how typing preferences shaped them, what they do well, what they cost, and the figures published.
-related_terms: [bigram, inward-roll, layout-optimiser, ortholinear-keyboard]
+related_terms: [bigram, inward-roll, layout-optimizer, ortholinear-keyboard]
 related:
   [
     post:engram-measured-preferences,

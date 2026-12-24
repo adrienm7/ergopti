@@ -7,7 +7,7 @@ layout: Semimak
 made_for: [en]
 summary: Semimak is an English keyboard layout released by semilin in 2021. A program placed its letters so that fingers travel slowly, even when the same finger comes back after another letter.
 description: Where the Semimak layout comes from, what semilin asked a program to reduce, what the layout does well, and the limits its author described.
-related_terms: [same-finger-skipgram, same-finger-bigram, layout-analyser, redirect]
+related_terms: [same-finger-skipgram, same-finger-bigram, layout-analyzer, redirect]
 related:
   [
     post:same-finger-skipgrams-after-sfb,

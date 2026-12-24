@@ -7,7 +7,7 @@ layout: Sturdy
 made_for: [en]
 summary: Sturdy is an English keyboard layout made by Oxey in 2022 with a program of Oxey's own. It favors rolls, where fingers of one hand follow each other, and avoids awkward changes of direction.
 description: Where the Sturdy layout comes from, why Oxey wanted rolls and few changes of direction, what it does well, and what it asks of the left index.
-related_terms: [roll, bad-redirect, angle-mod, layout-optimiser]
+related_terms: [roll, bad-redirect, angle-mod, layout-optimizer]
 related:
   [
     post:redirects-and-bad-redirects-sturdy,
