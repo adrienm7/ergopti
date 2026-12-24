@@ -468,7 +468,7 @@
 				"others": "Tape aussi"
 			},
 			"letters": {
-				"table": "Présence de chaque lettre sous un doigt au repos, dans {layouts}",
+				"table": "Sur {layouts}, part de celles qui placent la lettre sous un doigt au repos",
 				"letter": "Lettre",
 				"resting": "Dispositions",
 				"sets": {

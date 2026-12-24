@@ -4,7 +4,7 @@ slug: best-keyboard-layout-for-programming
 locale: fr
 translates: none
 title: Quelle disposition de clavier choisir pour programmer ?
-summary: Mesurées sur du vrai code, les dispositions ne se classent pas comme sur du texte. Ergo-L a de loin le moins de suites d’un même doigt, et Optimot demande le moins de touches Maj et AltGr. L’AZERTY et le QWERTY arrivent derniers. Reste une question que ces chiffres ne tranchent pas, celle des raccourcis.
+summary: Sur du vrai code, Ergo-L a de loin le moins de suites d’un même doigt ; l’AZERTY et le QWERTY en ont le plus. Optimot demande le moins de touches Maj et AltGr, et Ergopti le plus. Reste une question que ces chiffres ne tranchent pas, celle des raccourcis.
 description: AZERTY, QWERTY, bépo, Ergo-L, Optimot et Ergopti mesurés sur du code JavaScript, Python et Rust, avec ce que ces chiffres ne disent pas.
 sources:
   - title: lodash 4.17.21
@@ -44,7 +44,7 @@ pages:
 Un programme n’est pas un texte français. Nos trois extraits de code le montrent. Les signes autres que les lettres et les chiffres y forment {{data:code_symbols.python}} des caractères en Python, {{data:code_symbols.javascript}} en
 JavaScript et {{data:code_symbols.rust}} en Rust. Une disposition réglée sur Wikipédia peut donc décevoir ici.
 
-Nous avons fait taper à six dispositions trois projets libres connus : lodash pour JavaScript, rich pour Python et ripgrep
+Nous avons mesuré six dispositions sur trois projets libres connus : lodash pour JavaScript, rich pour Python et ripgrep
 pour Rust.
 
 ## Laquelle fait le moins travailler un même doigt ?
@@ -77,7 +77,7 @@ Cette fois, il s’agit de la part des caractères tapés avec Maj ou AltGr. Opt
 souvent par des touches mortes. L’AZERTY s’en sort bien, car ses parenthèses et plusieurs signes courants se tapent
 directement. Ses accolades et ses crochets, eux, demandent AltGr.
 
-Ergopti ferme la marche : presque tous ses symboles sont en AltGr. Ce choix les rapproche de la rangée de repos, au
+Ergopti arrive dernière : presque tous ses symboles sont en AltGr. Ce choix les rapproche de la rangée de repos, au
 prix d’une touche à maintenir. Le billet [sur les symboles du code](post:symbol-layers-for-programmers) explique les
 façons de les placer.
 
@@ -93,7 +93,7 @@ Pour écrire du français et du code, une disposition qui sait faire les deux é
 
 - **Les raccourcis.** Une disposition qui déplace Z, X, C et V change aussi Ctrl + Z et les autres, sauf si elle ou
   un logiciel [les garde en place](post:keeping-shortcuts-on-the-left). Les éditeurs comme Vim en dépendent encore plus.
-- **L’éditeur.** Il ferme souvent les parenthèses et complète les noms. On tape donc moins de code qu’on n’en lit.
+- **L’éditeur.** Il ferme souvent les parenthèses et complète les noms. On tape donc moins de caractères que le fichier n’en contient.
 - **La vitesse.** Moins de mouvement ne veut pas dire davantage de lignes par heure.
 - **Le style.** Trois projets ne représentent pas tous les programmes.
 
@@ -103,7 +103,6 @@ Pour écrire du français et du code, une disposition qui sait faire les deux é
    que nos trois exemples.
 2. **Essayer avant d’installer**, dans la page [Essayer une disposition](page:lab-try), avec quelques lignes pleines de
    symboles.
-3. **Garder sa disposition et n’en changer que les symboles**, si les lettres conviennent. Une couche de symboles
-   s’apprend bien plus vite qu’un alphabet.
+3. **Garder sa disposition et n’en changer que les symboles**, si les lettres conviennent. Une couche de symboles compte bien moins de touches à réapprendre qu’un alphabet.
 4. **Compter le prix du changement**, que l’article [Changer de disposition en vaut-il la
    peine ?](article:is-it-worth-changing-your-keyboard-layout) détaille.

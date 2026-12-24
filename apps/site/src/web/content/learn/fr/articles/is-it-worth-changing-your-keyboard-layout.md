@@ -4,7 +4,7 @@ slug: is-it-worth-changing-your-keyboard-layout
 locale: fr
 translates: none
 title: Changer de disposition de clavier en vaut-il la peine ?
-summary: Pour taper plus vite, non, car rien ne le prouve. Pour bouger moins les doigts, oui, et cela se mesure, puisque la distance parcourue est presque divisée par deux par rapport à l’AZERTY. Il faut accepter quelques semaines de lenteur. Et pour beaucoup de gens, garder l’AZERTY reste le meilleur choix.
+summary: Pour taper plus vite, non, car rien ne le prouve. Pour moins bouger les doigts, oui, et cela se mesure, puisque la distance parcourue est presque divisée par deux par rapport à l’AZERTY. Il faut accepter quelques semaines de lenteur. Et pour beaucoup de gens, garder l’AZERTY reste le meilleur choix.
 description: Ce que l’on gagne vraiment à quitter l’AZERTY, ce que cela coûte, ce qu’aucune étude ne prouve, et les cas où il vaut mieux ne rien changer.
 sources:
   - title: Analysis of Alternative Keyboards Using Learning Curves (Anderson, Mirka, Joines et Kaber, Human Factors 51(1), 2009)
@@ -46,7 +46,7 @@ honnête dépend de ce que l’on espère. Voici ce qui est mesuré, ce qui ne l
 
 ## Que gagne-t-on à coup sûr ?
 
-Moins de mouvement.
+On y gagne des gestes plus courts, et moins de gestes gênants.
 
 | Disposition | Suites d’un même doigt                        | Distance par caractère, en mm                      | Frappes sur la rangée de repos                     |
 | ----------- | --------------------------------------------- | -------------------------------------------------- | -------------------------------------------------- |
@@ -56,8 +56,7 @@ Moins de mouvement.
 | Ergopti     | {{data:analysis.ergopti.sfb.fr_wikipedia_1m}} | {{data:analysis.ergopti.distance.fr_wikipedia_1m}} | {{data:analysis.ergopti.home_row.fr_wikipedia_1m}} |
 | Ergo-L      | {{data:analysis.ergol.sfb.fr_wikipedia_1m}}   | {{data:analysis.ergol.distance.fr_wikipedia_1m}}   | {{data:analysis.ergol.home_row.fr_wikipedia_1m}}   |
 
-Ces chiffres portent sur un million de phrases de Wikipédia en français. Les doigts parcourent environ deux fois moins de chemin. Un même doigt tape aussi bien moins souvent deux touches de suite, ce que l’on appelle un [bigramme de
-même doigt](term:same-finger-bigram). Entre les quatre dispositions conçues pour le français, l’écart est faible
+Ces chiffres portent sur un million de phrases de Wikipédia en français. Les doigts parcourent environ deux fois moins de chemin. Les suites d’un même doigt, ou [bigrammes de même doigt](term:same-finger-bigram), sont aussi bien plus rares. Entre les quatre dispositions conçues pour le français, l’écart est faible
 à côté de celui qui les sépare toutes de l’AZERTY.
 
 ## Tape-t-on plus vite ensuite ?
@@ -66,12 +65,11 @@ Rien ne le prouve. Les promesses les plus célèbres, celles du Dvorak, reposent
 fragiles](post:dvorak-claims-and-the-fable-of-the-keys). Et les personnes les plus rapides sur AZERTY ou QWERTY
 atteignent des vitesses que presque personne n’approche.
 
-Celui qui change pour gagner du temps risque donc d’être déçu, car les semaines perdues, elles, sont certaines.
+Changer pour gagner du temps, c’est donc risquer d’être déçu, car les semaines perdues, elles, sont certaines.
 
 ## Et le confort, ou la douleur ?
 
-Beaucoup de ceux qui ont changé disent taper plus agréablement, et la baisse des mouvements va dans ce sens. Ce
-sont toutefois des témoignages, de personnes qui ont fait l’effort et sont restées.
+Beaucoup de personnes qui ont changé disent taper plus agréablement, et la baisse des mouvements va dans ce sens. Ce sont toutefois des témoignages, venus de personnes qui ont fait l’effort et n’ont pas abandonné.
 
 Pour une douleur, c’est différent. Nous n’avons trouvé aucune étude montrant qu’une disposition la soigne ou la prévient.
 L’article [sur le mal au poignet et les TMS](article:typing-ergonomics-and-rsi) fait le point, et un médecin reste le

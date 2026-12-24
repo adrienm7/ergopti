@@ -3,7 +3,7 @@ type: article
 slug: best-keyboard-layout-for-programming
 locale: en
 title: What is the best keyboard layout for programming?
-summary: We made four layouts type real JavaScript, Python and Rust. Every alternative has clearly fewer same-finger pairs than QWERTY, and Colemak keeps nearly all symbols and shortcuts in place. None of them wins on everything, and for many programmers shortcuts and habits matter more than these numbers.
+summary: We made four layouts type real JavaScript, Python and Rust. Every alternative has clearly fewer same-finger pairs than QWERTY, and Colemak keeps nearly all symbols and shortcuts in place. Ergopti needs the most Shift and AltGr. For many programmers, shortcuts and habits matter more than these numbers.
 description: QWERTY, Dvorak, Colemak and Ergopti measured on real JavaScript, Python and Rust code, what the numbers leave out, and how to choose.
 sources:
   - title: lodash 4.17.21
@@ -83,7 +83,7 @@ For someone coming from QWERTY, that makes Colemak the easier choice. It does no
 
 ## What do these numbers leave out?
 
-- **Your editor.** It closes brackets and completes names, so you type less code than you read.
+- **Your editor.** It closes brackets and completes names, so you type fewer characters than the file holds.
 - **Editor shortcuts.** Vim users press letters as commands, and those letters move with the layout.
 - **Other people's machines.** Pairing or working on a server puts you back on QWERTY.
 - **Your code.** Three projects are not every program.
@@ -93,7 +93,6 @@ For someone coming from QWERTY, that makes Colemak the easier choice. It does no
 1. **Measure your own code.** Paste some into the [Comparer](page:lab-compare): the result is worth more than our
    three samples.
 2. **Try before you install.** [Try a layout](page:lab-try) with a few lines full of symbols.
-3. **Consider changing the symbols only.** If your letters suit you, a symbol layer is much quicker to learn than a
-   new alphabet.
+3. **Consider changing the symbols only.** If your letters suit you, a symbol layer has far fewer keys to learn again than a new alphabet.
 4. **Count the cost of switching.** [Is it worth changing your keyboard
    layout?](article:is-it-worth-changing-your-keyboard-layout) goes through it.

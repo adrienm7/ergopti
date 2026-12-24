@@ -4,7 +4,7 @@ slug: which-letters-belong-on-the-home-row
 locale: fr
 translates: none
 title: Quelles lettres placer sous les doigts au repos ?
-summary: Pour écrire en français, les concepteurs de dispositions sont presque tous d’accord sur huit lettres, A, E, I, N, R, S, T et U. Le L est pourtant plus fréquent que le U, et reste presque toujours dehors. En anglais, sept lettres font l’unanimité, et la huitième place fait débat depuis longtemps.
+summary: Pour écrire en français, les concepteurs de dispositions sont presque tous d’accord sur huit lettres, qui sont A, E, I, N, R, S, T et U. Le L est pourtant plus fréquent que le U, et reste presque toujours dehors. En anglais, sept lettres font presque l’unanimité, et la huitième place se dispute entre le H et le O.
 description: Les lettres que les dispositions de clavier placent sur la rangée de repos, comptées dans plusieurs centaines d’entre elles, et ce qui explique les absentes.
 sources:
   - title: Bibliothèque de dispositions de l’analyseur
@@ -41,7 +41,7 @@ Plutôt que de donner un avis de plus, nous avons compté ce qu’ont choisi les
 ::figure{name="letters" layouts="fr"}
 
 La coupure est nette. Huit lettres sont presque partout, et la neuvième n’apparaît que dans une disposition sur
-sept environ. L’AZERTY, lui, ne donne que le S à un doigt au repos, parmi ces huit.
+sept environ. L’AZERTY, lui, n’en place qu’une sous un doigt au repos : le S.
 
 Une réserve s’impose : beaucoup de ces dispositions descendent les unes des autres. Un tel accord vient donc en partie de
 l’héritage, et pas seulement de calculs refaits à chaque fois.
@@ -59,7 +59,7 @@ reste quatre places pour les consonnes. S, N, T et R passent devant le L.
 ## Et sous quel doigt ?
 
 L’accord est moins fort, sauf pour deux lettres. Le E va au majeur dans
-{{data:letters.fr.e.finger_share}} des cas, et le A à l’auriculaire dans {{data:letters.fr.a.finger_share}}. Le T revient
+{{data:letters.fr.e.finger_share}} des dispositions, et le A à l’auriculaire dans {{data:letters.fr.a.finger_share}} d’entre elles. Le T revient
 souvent à l’index, avec {{data:letters.fr.t.finger_share}} des dispositions.
 
 Pour le N, le R ou le S, tout dépend des voisins. Chaque lettre partage son doigt avec celles des autres rangées,
@@ -75,9 +75,9 @@ T.
 
 ## Que retenir pour sa propre disposition ?
 
-1. **Partir de ces huit lettres** fait gagner du temps : pour le français, il y a peu à inventer ici.
-2. **Se méfier de la seule fréquence.** Une lettre vaut aussi par celles qu’elle rencontre.
+1. **Partir de ces huit lettres** fait gagner du temps : pour le français, il reste peu à inventer de ce côté.
+2. **Ne pas se fier à la seule fréquence.** Une lettre vaut aussi par celles qu’elle rencontre.
 3. **Garder son énergie pour les autres rangées**, où les concepteurs ne sont presque jamais d’accord.
 
-L’[Optimiser](page:lab-optimise) part d’un clavier et cherche la suite, et le [Comparer](page:lab-compare) dit ce que
+L’[Optimiser](page:lab-optimise) part d’une disposition et cherche à l’améliorer, et le [Comparer](page:lab-compare) dit ce que
 vaut le résultat.

@@ -37,8 +37,7 @@ pages:
 ---
 
 La réponse courte tient en un repère : environ 52 [mots par minute](term:words-per-minute). C’est la
-moyenne de 168 000 personnes qui ont passé un test en ligne, dans une étude parue en 2018. Elle appelle
-pourtant deux précautions, l’une sur ces personnes et l’autre sur ce fameux « mot ».
+moyenne de 168 000 personnes qui ont passé un test en ligne, dans une étude parue en 2018. Elle demande pourtant deux précautions, l’une sur ces personnes et l’autre sur ce fameux « mot ».
 
 ## À quoi correspondent 30, 50 ou 80 mots par minute ?
 
@@ -49,7 +48,7 @@ pourtant deux précautions, l’une sur ces personnes et l’autre sur ce fameux
 | Plus de 78       | les 10 % les plus rapides                |
 | 120 et davantage | les vitesses les plus élevées de l’étude |
 
-L’écart entre les personnes est très grand, si bien que la moyenne décrit mal chacun. Et ces personnes sont venues
+L’écart entre les personnes est très grand, si bien que la moyenne en dit peu sur chaque personne. Et ces personnes sont venues
 d’elles-mêmes tester leur vitesse, avec un âge moyen de 24 ans et demi. La population entière tape sans
 doute moins vite.
 
@@ -74,10 +73,10 @@ réfléchir, et la frappe cesse vite d’être ce qui ralentit.
 
 ## Un cours de dactylographie fait-il une grande différence ?
 
-Moins qu’on le croit. Dans l’étude, les personnes qui avaient suivi un cours tapaient en moyenne 5 mots par
+Moins qu’on ne le croit. Dans l’étude, les personnes qui avaient suivi un cours tapaient en moyenne 5 mots par
 minute de plus que les autres. Les différences entre individus sont bien plus grandes que cela.
 
-Deux habitudes accompagnent davantage la vitesse. Les personnes rapides font moins de fautes, et appuient
+Deux habitudes sont davantage liées à la vitesse. Les personnes rapides font moins de fautes, et appuient
 souvent sur la touche suivante avant d’avoir relâché la précédente.
 
 ## Comment taper plus vite ?
