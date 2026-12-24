@@ -86,7 +86,9 @@ const SOURCES = {
 		commit: '03c6c7c8b3',
 		date: '2026-09-22',
 		licence:
-			'WTFPL 2 (repository, « Copyright © 2024 Léo Cazenave »); arrangements re-encoded; an earlier version names its commit in its source_path (« commit:path »)'
+			'WTFPL 2 (repository, « Copyright © 2024 Léo Cazenave »); arrangements re-encoded; an earlier version names its commit in its source_path (« commit:path »)',
+		licence_id: 'WTFPL',
+		reencoded: true
 	},
 	erglace_cmoinard: {
 		name: 'Erglace (cmoinard)',
@@ -94,7 +96,9 @@ const SOURCES = {
 		commit: '5ec95161ac',
 		date: '2026-05-28',
 		licence:
-			'no licence published; arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
+			'no licence published; arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40',
+		licence_id: null,
+		reencoded: true
 	},
 	erglace_lysquid: {
 		name: 'Erglace (Lysquid)',
@@ -102,7 +106,9 @@ const SOURCES = {
 		commit: '285a77409d',
 		date: '2024-02-17',
 		licence:
-			'no licence published; arrangement re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
+			'no licence published; arrangement re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40',
+		licence_id: null,
+		reencoded: true
 	},
 	erglace_ng_cyxae: {
 		name: 'Erglace-ng (cyxae)',
@@ -110,21 +116,27 @@ const SOURCES = {
 		commit: 'cda815539f',
 		date: '2025-11-04',
 		licence:
-			'no licence published (repository archived); arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
+			'no licence published (repository archived); arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40',
+		licence_id: null,
+		reencoded: true
 	},
 	ergaie_macdamien: {
 		name: 'Ergaie (MacDamien)',
 		url: `${GITHUB}/MacDamien/Ergaie/tree/4bb64d98eb7b9b5f1478810e03934e14908d77bb/layouts`,
 		commit: '4bb64d98eb',
 		date: '2024-12-08',
-		licence: 'no licence published; arrangement re-encoded'
+		licence: 'no licence published; arrangement re-encoded',
+		licence_id: null,
+		reencoded: true
 	},
 	colemak_french_touch: {
 		name: 'Colemak French Touch (Cédric Rossi)',
 		url: 'https://codeberg.org/cedricr/colemak-french-touch/src/commit/e3bfbd43853a1584ec9a24c619e22df8b36a4b33',
 		commit: 'e3bfbd4385',
 		date: '2024-06-02',
-		licence: 'MIT (repository, « Copyright (c) 2024 Cédric Rossi »); arrangement re-encoded'
+		licence: 'MIT (repository, « Copyright (c) 2024 Cédric Rossi »); arrangement re-encoded',
+		licence_id: 'MIT',
+		reencoded: true
 	},
 	x_keyboard: {
 		name: 'x-keyboard (OneDeadKey)',
@@ -132,14 +144,18 @@ const SOURCES = {
 		commit: '554fa347b5',
 		date: '2019-06-05',
 		licence:
-			'MIT (repository, « Copyright (c) 2019 Fabien Cazenave »); its layouts/ JSON, generated from xkeyboard-config by its make_layouts.sh; arrangements re-encoded'
+			'MIT (repository, « Copyright (c) 2019 Fabien Cazenave »); its layouts/ JSON, generated from xkeyboard-config by its make_layouts.sh; arrangements re-encoded',
+		licence_id: 'MIT',
+		reencoded: true
 	},
 	ergopti_kalamine: {
 		name: 'Ergopti (Kalamine files)',
 		commit: '98b663bfa3',
 		date: '2026-11-25',
 		licence:
-			"the repository's own Kalamine builds of earlier Ergopti versions (apps/ergoptia/old/kalamine); arrangements re-encoded"
+			"the repository's own Kalamine builds of earlier Ergopti versions (apps/ergoptia/old/kalamine); arrangements re-encoded",
+		licence_id: 'MIT',
+		reencoded: true
 	}
 };
 // The Ergo-L repository's current keymaps.
