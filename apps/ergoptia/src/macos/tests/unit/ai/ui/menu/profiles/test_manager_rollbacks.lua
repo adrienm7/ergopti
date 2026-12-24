@@ -291,3 +291,66 @@ helpers.describe("edit transaction rollback (2)", function()
 		end)
 	end)
 end)
+
+--- Opens the editor of the first stored profile and returns its save.
+local function edit_save(world)
+	local save
+	world.plan.editor_open = { function(_, given) save = given end }
+	world.child("Own", "t:menu.profiles.edit_profile").action()
+	world.fire()
+	return save
+end
+
+helpers.describe("edit refusals before the transaction", function()
+	helpers.it("refuses a new edit while the previous rollback cannot settle", function()
+		run({ state = state_with() }, function(world)
+			local save = edit_save(world)
+			world.plan.save_prefs = { "false", "false", "false" }
+			helpers.assert_eq(save({ id = "u1", label = "A" }), false)
+			world.journal = {}
+			helpers.assert_eq(save({ id = "u1", label = "B" }), false)
+			helpers.assert_eq(world.journal, { "set_user_profiles:2", "set_active_profile:basic",
+				"save_prefs", "set_user_profiles:2", "set_active_profile:basic" }, "only the owed rollback ran")
+			helpers.assert_eq(world.state.llm_user_profiles[1].label, "Own")
+		end)
+	end)
+
+	helpers.it("refuses an edit once the registry is gone", function()
+		run({ state = state_with() }, function(world)
+			local save = edit_save(world)
+			world.state.llm_user_profiles = nil
+			world.journal = {}
+			helpers.assert_eq(save({ id = "u1", label = "A" }), false)
+			helpers.assert_eq(world.journal, {})
+		end)
+	end)
+
+	helpers.it("names a preference boundary that has no owner", function()
+		run({ state = state_with() }, function(world)
+			local save = edit_save(world)
+			world.deps.save_prefs = nil
+			helpers.assert_eq(save({ id = "u1", label = "A" }), false)
+			helpers.assert_eq(world.messages("error")[1],
+				"Profile edit preference publication refused because its callback is unavailable.")
+		end)
+	end)
+end)
+
+helpers.describe("profile rows over unusual stored data", function()
+	helpers.it("refuses to delete a profile whose identity is empty", function()
+		local state = state_with()
+		state.llm_user_profiles = { { id = "", label = "Blank" } }
+		run({ state = state }, function(world)
+			helpers.assert_eq(world.child("Blank", "t:menu.profiles.delete_profile").action(), false)
+			helpers.assert_eq(world.journal, {})
+		end)
+	end)
+
+	helpers.it("draws the custom rows without a stored shortcut table", function()
+		local state = state_with()
+		state.llm_profile_shortcuts = nil
+		run({ state = state }, function(world)
+			helpers.assert_true(world.row(world.menu(), "Own") ~= nil)
+		end)
+	end)
+end)

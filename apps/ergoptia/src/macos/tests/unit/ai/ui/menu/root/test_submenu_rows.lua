@@ -161,11 +161,30 @@ helpers.describe("AI submenu guards and panels", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("AI submenu refusals", function()
 	helpers.it("draws no AI row when the generation panel is unavailable", function()
 		with_root({ answers = { ["temperature_panel.build"] = false } }, function(world)
 			helpers.assert_eq(world.build(), {})
 			helpers.assert_eq(world.count("stream_panel.build"), 0)
+		end)
+	end)
+
+	helpers.it("draws no AI row when the renderer refuses a declared section", function()
+		with_root({ state = { llm_enabled = true, llm_num_predictions = 5 },
+			answers = { ["models.get_model_info"] = { emojis = "🧠💭" } } }, function(world)
+			local renderer = package.loaded["menu.engine.manifest_menu"]
+			local template_rows = renderer.template_rows
+			for _, section in ipairs({ "llm_thinking_info", "llm_generation_count_control",
+				"llm_generation_count_reset_control", "llm_generation_word_controls",
+				"llm_generation_context_controls" }) do
+				renderer.template_rows = function(key, ...)
+					if key == section then return nil end
+					return template_rows(key, ...)
+				end
+				helpers.assert_eq(world.build(), {}, section)
+			end
 		end)
 	end)
 
@@ -259,6 +278,9 @@ helpers.describe("AI generation submenu: limits and greying", function()
 			rows = submenu(world, GENERATION)
 			helpers.assert_eq(rows[2].title, "menu.llm.min_words_label 1")
 			helpers.assert_eq(rows[4].title, "menu.llm.max_words_label 1")
+			world.engine.DEFAULT_STATE.llm_max_words = 1
+			world.state.llm_max_words = 2
+			helpers.assert_eq(submenu(world, GENERATION)[5].title, "menu.llm.reset_label 1")
 			for _, default in ipairs({ 0, false }) do
 				world.engine.DEFAULT_STATE.llm_max_words = default or nil
 				rows = submenu(world, GENERATION)
@@ -348,6 +370,21 @@ helpers.describe("AI navigation submenu", function()
 		helpers.assert_eq(captions({ llm_num_predictions = 1 }), {
 			"menu.llm.nav_label: ⌃ key_name.ctrl + menu.llm.arrows" .. OFF_REASON,
 			"menu.llm.val_label 1-1: ⌥ key_name.option + menu.llm.digits" .. OFF_REASON })
+	end)
+
+	helpers.it("draws only the declared shortcuts it knows, with a caption", function()
+		with_root({ state = { llm_enabled = true } }, function(world)
+			local renderer = package.loaded["menu.engine.manifest_menu"]
+			local get_array = renderer.get_array
+			renderer.get_array = function(key)
+				if key ~= "llm_navigation_rows" then return get_array(key) end
+				local id = "llm_nav_modifiers"
+				return { 5, { type = "check", id = id, i18n = "check" }, { type = "list", id = id },
+					{ type = "list", id = id, i18n = "" }, { type = "list", id = "other", i18n = "other" },
+					{ type = "list", id = id, i18n = "kept" } }
+			end
+			helpers.assert_eq(outline(submenu(world, NAVIGATION)), { "kept: ⌃ key_name.ctrl + menu.llm.arrows" })
+		end)
 	end)
 
 	helpers.it("greys both shortcuts and the profile while the AI is off", function()

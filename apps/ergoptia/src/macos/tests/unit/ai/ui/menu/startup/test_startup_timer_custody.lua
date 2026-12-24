@@ -217,3 +217,22 @@ helpers.describe("startup timers: exact custody (3 of 3)", function()
 		end
 	end)
 end)
+
+helpers.describe("startup timers: a delivery before the commit", function()
+	helpers.it("runs the callback once when the acquisition commits after it", function()
+		with_startup(function(f)
+			f.state.llm_model = nil
+			f.answers["timer.after"] = function(handle)
+				handle.callback()
+				handle.timer = nil
+				helpers.assert_eq(f.arguments.reattach, nil, "nothing runs before the commit")
+				return handle, true
+			end
+			f.build()
+			helpers.assert_eq(f.check(), true)
+			local runs = 0
+			for _, call in ipairs(f.take_calls()) do if call == "reattach" then runs = runs + 1 end end
+			helpers.assert_eq(runs, 1)
+		end)
+	end)
+end)
