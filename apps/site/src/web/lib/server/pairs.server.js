@@ -367,10 +367,14 @@ export function pairPage(lang, address) {
 		languages: LANGUAGES,
 		fingers: fingerShares(MAIN_TEXTS.fr, ids),
 		near: print.plain(NEAR_TIE * 100) + UNITS['%'][language],
-		sources: pair.sources.map(({ title, ...source }) => ({
-			...source,
-			title: typeof title === 'string' ? title : title[language]
-		})),
+		sources: pair.sources.map(({ title, ...source }) => {
+			const own = typeof title === 'string';
+			const shown = own ? title : title[language];
+			return {
+				...source,
+				title: (own ? source.language : language) === 'fr' ? withFrenchSpaces(shown) : shown
+			};
+		}),
 		lab: `${ROUTES.labCompare}?${new URLSearchParams({
 			corpus: MAIN_TEXTS.fr,
 			layouts: ids.join(','),
