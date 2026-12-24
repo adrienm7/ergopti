@@ -5,8 +5,7 @@
  * MODULE: Emulator Routing Tests
  * DESCRIPTION:
  * Where the composer sends each physical event: the layout, the tap-hold
- * engine and what it decides, the navigation layer, CapsWord and the recorder,
- * with the operations a page applies for each. One part at a time is put in the
+ * engine and what it decides, CapsWord and the recorder, with the operations a page applies for each. One part at a time is put in the
  * state under test (parts.js); the integration test wires the real ones.
  * ==============================================================================
  */
@@ -14,7 +13,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createEmulator } from '../../../src/web/index.js';
-import { chord, keyboard, matcher, recorder, typesAndPasses, typist, typography } from './parts.js';
+import {
+	chord,
+	engine,
+	keyboard,
+	matcher,
+	names,
+	recorder,
+	typesAndPasses,
+	typist,
+	typography
+} from './parts.js';
 
 const insert = (text) => ({ op: 'insert', text });
 const pass = (code) => ({ op: 'pass', code });
@@ -26,53 +35,6 @@ const NO_MODIFIER = {
 	alt: false,
 	win: false
 };
-
-// The engine's names of the keys used here, and the role of its modifiers.
-const names = {
-	keyOfCode: (code) => `k:${code}`,
-	codeOfKey: (key) => key.slice(2),
-	modifierRole: (key) => (key.startsWith('m:') ? key.slice(2) : null)
-};
-
-/**
- * A tap-hold engine that answers each call with the next list of events given.
- * @param {{process?: object[][], tick?: object[][]}} [answers]
- */
-function engine({ process = [], tick = [] } = {}) {
-	return {
-		processed: [],
-		ticks: [],
-		active: 0,
-		process(event) {
-			this.processed.push(event);
-			return process.shift() ?? [];
-		},
-		tick(at) {
-			this.ticks.push(at);
-			return tick.shift() ?? [];
-		},
-		activity() {
-			this.active += 1;
-		}
-	};
-}
-
-/** A navigation layer that answers for a code as a table lists it. */
-function navigation(table) {
-	return {
-		log: [],
-		enter() {
-			this.log.push('enter');
-		},
-		leave() {
-			this.log.push('leave');
-		},
-		press(code) {
-			this.log.push(code);
-			return table[code] ?? null;
-		}
-	};
-}
 
 // ============================
 // ======= 1/ Parts ===========
@@ -321,113 +283,7 @@ test('the CapsWord action switches the session, any other leaves it', () => {
 });
 
 // ============================
-// ======= 5/ Layer ===========
-// ============================
-
-const ENTER_LAYER = [{ type: 'layer', layer: 'nav', active: true }];
-const LEAVE_LAYER = [{ type: 'layer', layer: 'nav', active: false }];
-const WORD_LEFT = {
-	emulation: 'text',
-	chords: [{ key: 'ArrowLeft', mods: ['ctrl'] }, { key: 'Home' }]
-};
-
-test('a layer is entered and left with its hold, and the page is told', () => {
-	const nav = navigation({});
-	const tapHold = { engine: engine({ process: [ENTER_LAYER, LEAVE_LAYER] }), names };
-	const { emulator, press } = keyboard({ tapHold, nav });
-	assert.equal(emulator.layer, null);
-	assert.deepEqual(press('AltLeft'), [{ op: 'layer', layer: 'nav', active: true }]);
-	assert.equal(emulator.layer, 'nav');
-	assert.deepEqual(press('AltLeft'), [{ op: 'layer', layer: 'nav', active: false }]);
-	assert.equal(emulator.layer, null);
-	assert.deepEqual(nav.log, ['enter', 'leave']);
-});
-
-test('a layer without a navigation layer is only told, and the layout types on', () => {
-	const tapHold = {
-		engine: engine({
-			process: [
-				ENTER_LAYER,
-				[{ type: 'down', key: 'k:KeyA' }],
-				[{ type: 'layer_key', key: 'k:KeyA', edge: 'down' }],
-				LEAVE_LAYER
-			]
-		}),
-		names
-	};
-	const k = keyboard({ tapHold });
-	assert.deepEqual(k.press('AltLeft'), [{ op: 'layer', layer: 'nav', active: true }]);
-	assert.deepEqual(k.press('KeyA'), [insert('a')]);
-	assert.deepEqual(k.press('KeyA'), []);
-	assert.deepEqual(k.press('AltLeft'), [{ op: 'layer', layer: 'nav', active: false }]);
-});
-
-test('a key of the layer moves the caret, and the typed buffer is forgotten', () => {
-	const nav = navigation({ KeyJ: WORD_LEFT });
-	const letter = [{ type: 'down', key: 'k:KeyA' }];
-	const tapHold = {
-		engine: engine({
-			process: [letter, ENTER_LAYER, [{ type: 'down', key: 'k:KeyJ' }], letter]
-		}),
-		names
-	};
-	const { emulator, press } = keyboard({ tapHold, nav });
-	press('KeyA');
-	assert.equal(emulator.buffer, 'a');
-	press('AltLeft');
-	assert.deepEqual(press('KeyJ'), [
-		{ op: 'key', key: 'ArrowLeft', mods: ['ctrl'] },
-		{ op: 'key', key: 'Home', mods: [] }
-	]);
-	assert.equal(emulator.buffer, '');
-	assert.deepEqual(press('KeyA'), [insert('a')], 'a key the layer lacks types');
-	assert.deepEqual(nav.log, ['enter', 'KeyJ', 'KeyA']);
-});
-
-test('outside the layer the navigation layer is asked nothing', () => {
-	const nav = navigation({ KeyJ: WORD_LEFT });
-	assert.deepEqual(keyboard({ nav }).press('KeyJ'), [insert('j')]);
-	assert.deepEqual(nav.log, []);
-});
-
-test('a key the engine sends to the layer acts as it goes down only', () => {
-	const nav = navigation({ KeyJ: WORD_LEFT });
-	const key = (code, edge) => [{ type: 'layer_key', key: `k:${code}`, edge }];
-	const tapHold = {
-		engine: engine({ process: [key('KeyJ', 'down'), key('KeyJ', 'up'), key('KeyA', 'down')] }),
-		names
-	};
-	const k = keyboard({ tapHold, nav });
-	assert.equal(k.press('KeyJ').length, 2);
-	assert.deepEqual(k.press('KeyJ'), []);
-	assert.deepEqual(k.press('KeyA'), [], 'a key the layer lacks does nothing');
-	assert.deepEqual(nav.log, ['KeyJ', 'KeyA']);
-});
-
-test('what the layer cannot do in a page is announced, by its own name or its canonical one', () => {
-	const nav = navigation({
-		KeyV: { emulation: 'announce', action: 'volume_up', canonical: 'volume', labelKey: 'a.volume' },
-		KeyW: { emulation: 'announce', canonical: 'window', labelKey: 'a.window' },
-		KeyN: { emulation: 'none', action: 'nothing' }
-	});
-	const down = (code) => [{ type: 'down', key: `k:${code}` }];
-	const tapHold = {
-		engine: engine({
-			process: [down('KeyA'), ENTER_LAYER, down('KeyV'), down('KeyW'), down('KeyN')]
-		}),
-		names
-	};
-	const { emulator, press } = keyboard({ tapHold, nav });
-	press('KeyA');
-	press('AltLeft');
-	assert.deepEqual(press('KeyV'), [{ op: 'action', action: 'volume_up', labelKey: 'a.volume' }]);
-	assert.deepEqual(press('KeyW'), [{ op: 'action', action: 'window', labelKey: 'a.window' }]);
-	assert.deepEqual(press('KeyN'), []);
-	assert.equal(emulator.buffer, 'a', 'the caret did not move');
-});
-
-// ============================
-// ======= 6/ CapsWord ========
+// ======= 5/ CapsWord ========
 // ============================
 
 test('CapsWord is switched from a menu, and refused without a session', () => {
@@ -465,7 +321,7 @@ test('the timer reaches the recorder', () => {
 });
 
 // ============================
-// ======= 7/ Pointer, reset ==
+// ======= 6/ Pointer, reset ==
 // ============================
 
 test('a click forgets what was typed, tells the engine and may end CapsWord', () => {

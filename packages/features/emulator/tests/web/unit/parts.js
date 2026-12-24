@@ -138,3 +138,33 @@ export function keyboard(parts) {
 		}
 	};
 }
+
+// The engine's names of the keys used here, and the role of its modifiers.
+export const names = {
+	keyOfCode: (code) => `k:${code}`,
+	codeOfKey: (key) => key.slice(2),
+	modifierRole: (key) => (key.startsWith('m:') ? key.slice(2) : null)
+};
+
+/**
+ * A tap-hold engine that answers each call with the next list of events given.
+ * @param {{process?: object[][], tick?: object[][]}} [answers]
+ */
+export function engine({ process = [], tick = [] } = {}) {
+	return {
+		processed: [],
+		ticks: [],
+		active: 0,
+		process(event) {
+			this.processed.push(event);
+			return process.shift() ?? [];
+		},
+		tick(at) {
+			this.ticks.push(at);
+			return tick.shift() ?? [];
+		},
+		activity() {
+			this.active += 1;
+		}
+	};
+}
