@@ -56,6 +56,16 @@ function M.composed(table_name)
 	end
 end
 
+--- The held modifiers of a press as « ctrl+shift+ ».
+--- @param mods table
+--- @return string
+local function held_names(mods)
+	local names = {}
+	for name, held in pairs(mods) do if held then names[#names + 1] = name .. "+" end end
+	table.sort(names)
+	return table.concat(names)
+end
+
 --- The collaborators M.init takes, over a world.
 --- @param world table
 --- @return table deps
@@ -73,7 +83,7 @@ function M.deps(world)
 		type_text = function(text) world.log("type:" .. text); return world.typable end,
 		dispatch_char = function(char, code) world.log("char:" .. char .. "@" .. tostring(code)) end,
 		emit_shortcut = function(char, code, mods)
-			world.log("chord:" .. M.held_names(mods) .. char .. "@" .. code)
+			world.log("chord:" .. held_names(mods) .. char .. "@" .. code)
 			return world.pressable
 		end,
 		emit_key = function(code, modifiers)
@@ -83,16 +93,6 @@ function M.deps(world)
 		ergopti_family = function() return world.family() end,
 		resolve_key = function(char) return world.steps[char] end,
 	}
-end
-
---- The held modifiers of a press as « ctrl+shift+ ».
---- @param mods table
---- @return string
-function M.held_names(mods)
-	local names = {}
-	for name, held in pairs(mods) do if held then names[#names + 1] = name .. "+" end end
-	table.sort(names)
-	return table.concat(names)
 end
 
 --- A started module over a world, its layout loaded.
