@@ -244,7 +244,8 @@ _LBE_LiveAdmission() {
 		for RequestId in [1, -2]
 			AssertFalse(Current("request_id", RequestId), "an engine that never asked owns no request")
 		_LLM_Engine := 0
-		AssertFalse(Current("request_id", 10), "no engine"), AssertFalse(Current("request_id", 1))
+		for RequestId in [10, 1, -2]
+			AssertFalse(Current("request_id", RequestId), "no engine owns no request")
 		_LLM_Engine := Map("request_id", 10)
 		_PrefixInputContextGeneration := unset
 		for Generation in [1, -2]

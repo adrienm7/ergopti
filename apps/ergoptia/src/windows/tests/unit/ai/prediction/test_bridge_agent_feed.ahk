@@ -128,6 +128,8 @@ _LBG_ObserveRefusals() {
 		AssertEqual(0, _LLM_Bridge_ObserveAgentTyping(0, "a"), "a character typed nowhere"), AssertEqual(0, _LBF_Count(State, "SFD_IsSecureField"))
 		State.Focus["control"] := 102, _LLM_Bridge_ObserveAgentTyping(0, "a")
 		AssertEqual("a", _LLM_Bridge_AgentBuffer)
+		_LBF_Read("_LLM_Engine").Value["disable_password_fields"] := false, _LLM_Bridge_ObserveAgentTyping(1, "a")
+		AssertEqual("a", _LLM_Bridge_AgentBuffer, "the predictions' filter, on or off, is not the agent's"), State.Calls := [{Name: "LLM_Agent_OnTyping", Args: []}]
 		State.Answers["LLM_Agent_Setting"] := (*) => ["fixture"]
 		AssertEqual(0, _LLM_Bridge_ObserveAgentTyping(0, "b"), "an excluded application")
 		AssertEqual("", _LLM_Bridge_AgentBuffer, "ends the context"), AssertEqual(0, _LLM_Bridge_AgentBufferSource)

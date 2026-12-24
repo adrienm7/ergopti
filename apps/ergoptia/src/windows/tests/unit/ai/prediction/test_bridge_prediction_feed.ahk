@@ -357,6 +357,9 @@ _LBN_Backspace() {
 			AssertEqual(Filter ? 1 : 0, _LLM_Bridge_BufferAgentSafe, "and closes an unprotected one to the agent")
 			AssertEqual(11, _LLM_Engine["request_id"]), AssertEqual(1, _LLM_Bridge_PrefixObserver.CapturedSecure)
 		}
+		State.Focus := Map("hwnd", 101, "control", 102), _LLM_Bridge_BufferAgentSafe := true
+		LLM_Bridge_OnBackspace()
+		AssertEqual(1, _LLM_Bridge_BufferAgentSafe, "with the filter off an ordinary field stays open to the agent")
 	}
 }
 Test("LLM bridge Backspace: it takes one character and withdraws the older request", _LBN_Backspace)

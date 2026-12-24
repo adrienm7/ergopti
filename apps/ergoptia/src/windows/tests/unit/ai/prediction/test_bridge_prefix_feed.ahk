@@ -155,6 +155,17 @@ _LBP_PrivateCharacters() {
 }
 Test("LLM bridge prefix feed: a private character never enters a protected context", _LBP_PrivateCharacters)
 
+_LBP_FilterOffOrdinaryField() {
+	_LBF_Run(_Body)
+	_Body(State) {
+		global _LLM_Engine, _LLM_Bridge_Buffer, _LLM_Bridge_BufferAgentSafe, _LLM_Bridge_PrefixObserver
+		_LLM_Engine["disable_password_fields"] := false
+		AssertEqual(1, _LBP_Feed(State, "a")), AssertEqual("a", _LLM_Bridge_Buffer)
+		AssertEqual(1, _LLM_Bridge_BufferAgentSafe, "the agent may still read it"), AssertEqual(0, _LLM_Bridge_PrefixObserver.CapturedSecure)
+	}
+}
+Test("LLM bridge prefix feed: with the filter off an ordinary field stays open to the agent", _LBP_FilterOffOrdinaryField)
+
 _LBP_FocusNowhere() {
 	_LBF_Run(_Body)
 	_Body(State) {
