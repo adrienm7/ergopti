@@ -43,6 +43,7 @@ const path = require('node:path');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const newPages = require('./site-new-pages.cjs');
 const reading = require('./site-reading.cjs');
+const { checkLineCount } = require('./site-reading-check.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
 const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
 // WCAG 2.2 level AAA is the target: the tags axe runs (A, AA and AAA).
@@ -1103,6 +1104,7 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 			// checks count HTML_CodeSniffer errors of the states they walk too.
 			if (work.scans.length || work.exercise)
 				await htmlcs.checkPixelMeasure(browser, sources.htmlcs);
+			if (work.reading.length) await checkLineCount(browser);
 			const scanLocales = [...new Set(work.scans.map((scan) => scan.locale))];
 			for (const locale of scanLocales)
 				await withContext(browser, origin, locale, {}, async (context, inflight) => {
