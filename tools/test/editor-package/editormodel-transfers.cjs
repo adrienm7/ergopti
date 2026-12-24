@@ -69,10 +69,10 @@ test('the overrides of one OS swap without touching the shared mappings', () => 
 		edit('transferMapping', doc, 'base', 'KeyA', 'KeyB', 'linux', false),
 		linux({ KeyA: letter('2'), KeyB: letter('1') })
 	);
-	// Swapping with a key of no override leaves the shared mapping where it is.
+	// A key without an override gives the shared mapping it types there.
 	assert.deepEqual(
 		edit('transferMapping', linux({ KeyA: letter('1') }), 'base', 'KeyA', 'KeyB', 'linux', false),
-		linux({ KeyB: letter('1') })
+		linux({ KeyA: letter('b'), KeyB: letter('1') })
 	);
 });
 

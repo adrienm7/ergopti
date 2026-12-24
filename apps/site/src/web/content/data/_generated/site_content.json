@@ -7569,7 +7569,7 @@
 						"name": "transferMapping",
 						"kind": "function",
 						"signature": "transferMapping(doc, layerId, from, to, platform, keep)",
-						"description": "Moves or copies what a key does on a layer to another key, KbdEdit's drag\nand drop: a move swaps the two keys, a copy leaves the source as it was.",
+						"description": "Moves or copies what a key does on a layer to another key, KbdEdit's drag\nand drop: a move swaps the two keys, a copy leaves the source as it was.\nUnder one OS the keys change there alone: each takes, as an override, what\nthe other did on that OS, by its own override or the shared mapping.",
 						"params": [
 							{
 								"name": "keep",

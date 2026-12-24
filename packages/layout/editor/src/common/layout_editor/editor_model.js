@@ -432,18 +432,25 @@ var LayoutEditorModel = (function () {
 	/**
 	 * Moves or copies what a key does on a layer to another key, KbdEdit's drag
 	 * and drop: a move swaps the two keys, a copy leaves the source as it was.
+	 * Under one OS the keys change there alone: each takes, as an override, what
+	 * the other did on that OS, by its own override or the shared mapping.
 	 * @param {boolean} keep - True copies, false swaps.
 	 */
 	function transferMapping(doc, layerId, from, to, platform, keep) {
 		if (from === to) return doc;
-		const source = mappingAt(doc, layerId, from, platform);
-		const target = mappingAt(doc, layerId, to, platform);
-		const pick = (found) => (found && found.scope === (platform || 'all') ? found.mapping : null);
+		const shared = doc.layers[layerIndex(doc, layerId)].keys;
+		// What a key gives the other one; an override that types nothing hides the
+		// shared mapping of the key it goes to, which clearing would show again.
+		const given = (code, other) => {
+			const found = mappingAt(doc, layerId, code, platform);
+			if (found) return found.mapping;
+			return platform && own(shared, other) ? { disabled: true } : null;
+		};
 		// Both cells change before the magic tables are counted: swapping two
 		// magic keys keeps both tables and their rules.
 		const next = editable(doc);
-		place(next, layerId, to, pick(source), platform);
-		if (!keep) place(next, layerId, from, pick(target), platform);
+		place(next, layerId, to, given(from, to), platform);
+		if (!keep) place(next, layerId, from, given(to, from), platform);
 		return commit(withMagicTables(next));
 	}
 
