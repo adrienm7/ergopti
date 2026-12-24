@@ -2123,6 +2123,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/navigation/test_hotkey_identity.ahk
 #Include unit/ai/navigation/test_nav_event_owner.ahk
 #Include unit/ai/nav_event_owner/owner_admission_fixtures.ahk
+#Include unit/ai/nav_event_owner/test_failure_reports.ahk
 #Include unit/ai/nav_event_owner/test_current_owner_claims.ahk
 #Include unit/ai/nav_event_owner/test_receipt_drain.ahk
 #Include unit/ai/nav_event_owner/test_surface_token_ownership.ahk
