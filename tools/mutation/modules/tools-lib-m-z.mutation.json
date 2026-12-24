@@ -7,10 +7,6 @@
 				"{tools.lib}/manifest-label-keys.cjs",
 				"{tools.lib}/md4.cjs",
 				"{tools.lib}/menu-command-constant.cjs",
-				"{tools.lib}/menu-native-download-binding.cjs",
-				"{tools.lib}/menu-native-layout-binding.cjs",
-				"{tools.lib}/menu-native-personal-info-binding.cjs",
-				"{tools.lib}/menu-native-startup-binding.cjs",
 				"{tools.lib}/menu-parent-source-gate.cjs",
 				"{tools.lib}/menu-publication-readers.cjs",
 				"{tools.lib}/menu-row-availability.cjs",
@@ -53,7 +49,11 @@
 				"{tools.lib}/site-js-api.cjs",
 				"{tools.lib}/tap-dance-fields.cjs",
 				"{tools.lib}/text-escape.cjs",
-				"{tools.lib}/toml-values.cjs"
+				"{tools.lib}/toml-values.cjs",
+				"{tools.lib}/menu-native-download-binding.cjs",
+				"{tools.lib}/menu-native-personal-info-binding.cjs",
+				"{tools.lib}/menu-native-startup-binding.cjs",
+				"{tools.lib}/menu-native-layout-binding.cjs"
 			],
 			"tests": [
 				"{tools.test}/test-quality-js-facts.cjs",
