@@ -83,10 +83,30 @@ const stillness = (frame) =>
 		);
 	});
 
-/** Shows a page in a view; the frames of the page follow its text size. */
+/**
+ * Brings every box that scrolls sideways back to its start: one left scrolled
+ * by an earlier view shows its content beside its title.
+ */
+const unscroll = (frame) =>
+	frame.evaluate(() => {
+		for (const element of document.querySelectorAll('*'))
+			if (element.scrollLeft) element.scrollTo({ left: 0, behavior: 'instant' });
+	});
+
+/** Gives the window a size and waits until the page knows it. */
+async function resize(page, { width, height }) {
+	await page.setViewportSize({ width, height });
+	await page.waitForFunction((asked) => innerWidth === asked, width);
+}
+
+/**
+ * Shows a page in a view; the frames of the page follow its text size. The
+ * text size comes first, as a reader's own is set before a page draws: a chart
+ * drawn for its card on a resize was otherwise drawn before or after it, by
+ * chance.
+ */
 async function showView(page, view) {
 	const { viewport, scheme, text } = view;
-	await page.setViewportSize({ ...viewport });
 	await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
 	for (const frame of page.frames())
 		await inFrame(frame, () =>
@@ -96,6 +116,11 @@ async function showView(page, view) {
 				else root.removeAttribute('data-a11y-text');
 			}, text)
 		);
+	// A window that keeps its size tells its drawings nothing: it takes a detour.
+	if (page.viewportSize().width === viewport.width)
+		await resize(page, { ...viewport, width: viewport.width - 1 });
+	await resize(page, viewport);
+	for (const frame of page.frames()) await inFrame(frame, unscroll);
 	// Scripts that fit a drawing to its box answer a resize a frame later, and
 	// draw on the next one.
 	await page.evaluate(async () => {
