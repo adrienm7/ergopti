@@ -431,7 +431,9 @@ read the same physical key. On Windows the level is the real Kana (KBDKANA on Ri
 [layout-windows-dll.md](../../generator/docs/layout-windows-dll.md)), so Right Alt never doubles as AltGr there.
 
 When the source also selects a layer with `alt`, `alt_left` or `alt_right`, Kana cannot share the Option level: its
-layers are left out with `kana_level_taken_by_alt` (macOS, Linux, Windows KLC, emulation). `packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml`,
+layers are left out with `kana_level_taken_by_alt` (macOS, Linux, Windows KLC, emulation). Without such a layer, a
+layer asking for `kana` and a custom modifier together is left out with `modifier_not_in_keylayout`, by the
+`.keylayout` and the emulation alike: no driver reports Kana beside a modifier it emulates. `packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml`,
 imported from KbdEdit's macOS export of Ergopti v2.2.2 (Command renamed back to `kana`), compiles to that export with
 Kana on Option, every key, level and dead-key state (`tools/test/test-layout-sources.cjs`).
 
