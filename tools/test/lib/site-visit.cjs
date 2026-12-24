@@ -21,6 +21,10 @@ const smoke = require('../browser/site-artifact-smoke.playwright.cjs');
 // A frame that settles its scripts after load needs a quiet period.
 const FRAME_QUIET_MS = 500;
 const TIMEOUT_MS = 30000;
+// Longest a page may wait without one request starting or ending: a page that
+// still loads on a busy machine is slow, not stuck.
+const STALL_MS = 60000;
+const POLL_MS = 50;
 
 /**
  * Serves a site while a function uses it.
@@ -100,6 +104,46 @@ async function openSitePage(context, inflight, address) {
 	return { page, errors };
 }
 
+/** Whether a request no longer holds its page: its frame is gone, or shows what it asked for. */
+async function isAnswered(request) {
+	const frame = request.frame();
+	if (frame.isDetached()) return true;
+	if (!request.isNavigationRequest() || frame.url() !== request.url()) return false;
+	return frame.evaluate(() => document.readyState === 'complete').catch(() => false);
+}
+
+/**
+ * Waits until a page's own requests are answered and no script asks for more.
+ * The wait lasts as long as requests come and go: only a page where none moves
+ * for a whole STALL_MS fails, so the load of the machine cannot fail a walk.
+ * @param {object} page - The page.
+ * @param {Set} inflight - Its context's requests in flight.
+ * @param {{quietMs?: number, stallMs?: number}} [limits]
+ */
+async function settleRequests(
+	page,
+	inflight,
+	{ quietMs = FRAME_QUIET_MS, stallMs = STALL_MS } = {}
+) {
+	let known = null;
+	let movedAt = Date.now();
+	for (;;) {
+		const own = [];
+		for (const request of inflight)
+			if (request.frame().page() === page && !(await isAnswered(request))) own.push(request);
+		if (!known || own.length !== known.length || own.some((each, index) => each !== known[index]))
+			movedAt = Date.now();
+		known = own;
+		const still = Date.now() - movedAt;
+		if (!own.length && still >= quietMs) return;
+		assert.ok(
+			still < stallMs,
+			`No request moved for ${stallMs} ms: ` + own.map((request) => request.url()).join(', ')
+		);
+		await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+	}
+}
+
 /**
  * Loads an address in an open page and waits until its frames and requests
  * settle, the lazy frames included.
@@ -112,15 +156,20 @@ async function loadSitePage(page, inflight, address) {
 	assert.ok(response?.ok(), 'Address refused: ' + address);
 	await page.locator('main').first().waitFor({ state: 'visible' });
 	await smoke.settleFrames(page);
-	// settleNetwork drops the requests of the previous, closed page: the frames
-	// a walk scrolled into view there never finish.
-	await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+	await settleRequests(page, inflight);
 	// Lazy frames load when scrolled to: loaded later, they grow the page under
 	// what is being measured. They are all loaded first, from the bottom.
 	await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 	await smoke.settleFrames(page);
-	await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+	await settleRequests(page, inflight);
 	await page.evaluate(() => window.scrollTo(0, 0));
 }
 
-module.exports = { FRAME_QUIET_MS, loadSitePage, openSitePage, withSite, withSiteContext };
+module.exports = {
+	FRAME_QUIET_MS,
+	loadSitePage,
+	openSitePage,
+	settleRequests,
+	withSite,
+	withSiteContext
+};
