@@ -4,7 +4,7 @@
 --- MODULE: Layout Manager Window — What The Editor Reads
 --- DESCRIPTION:
 --- The files the layout editor opens through a native panel, and the reads of
---- Ergopti Studio: each one runs after the page's message returned and reaches
+--- the Studio: each one runs after the page's message returned and reaches
 --- the owner of the data with the request it was given.
 --- ==============================================================================
 
@@ -102,7 +102,7 @@ local function read_keystats(run)
 	end)
 end
 
-helpers.describe("layout manager page reads: Ergopti Studio", function()
+helpers.describe("layout manager page reads: the Studio", function()
 	helpers.it("reads the local keystats store through its owners", function()
 		read_keystats(function(options, _, world)
 			helpers.assert_eq(options.path, "/db")

@@ -62,6 +62,7 @@ helpers.describe("layout manager window: what is built", function()
 			helpers.assert_eq(host[window.open](), true)
 			helpers.assert_eq(#world.views, 1, window.name)
 			helpers.assert_true(rawequal(world.focused, world.views[1]))
+			helpers.assert_eq(world.focus_minimized, false)
 			helpers.assert_eq(world.focus_owner(), true)
 			world.focus_result = false
 			helpers.assert_eq(host[window.open](), false)
@@ -179,6 +180,9 @@ helpers.describe("layout manager window: pending and repeated retirements", func
 			helpers.assert_eq(host[window.close](), true)
 			helpers.assert_eq(world.views[1].deletions, 1, window.name)
 			helpers.assert_eq(world.leases[1].released, 1)
+			host[window.open]()
+			host[window.close]()
+			world.views, world.leases = { world.views[2] }, { world.leases[2] }
 			host[window.open]()
 			helpers.assert_eq(world.leases[1].released, 1, "a settled channel is not released again")
 			helpers.assert_eq(world.views[1].deletions, 1)
@@ -342,6 +346,14 @@ helpers.describe("layout manager window: unusual native answers", function()
 			hs.webview.windowMasks = {}
 			host[window.open]()
 			helpers.assert_eq(world.options.style_masks, 11, window.name)
+		end)
+	end)
+
+	helpers.it("never takes a relative page folder for an unresolved one", function()
+		each_window(function(window, host, world)
+			package.loaded["core.fs.engine.paths"].shared = function() end
+			host[window.open]()
+			helpers.assert_eq(world.options.assets_dir, "/", window.name)
 		end)
 	end)
 
