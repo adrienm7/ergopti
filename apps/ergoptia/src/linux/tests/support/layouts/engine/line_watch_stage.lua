@@ -9,7 +9,7 @@
 --- stream, so one contract can state what both promise.
 --- ==============================================================================
 
-local helpers = require("tests.helpers")
+local Logged = require("tests.support.layouts.engine.logged_module")
 
 local M = {}
 
@@ -31,32 +31,13 @@ function M.handle(name, events, overrides)
 	return handle
 end
 
---- Loads a fresh module whose log is kept.
---- @param name string Dotted module name.
---- @param doubles table|nil Other modules replaced while it loads.
---- @return table module
---- @return table logged { warn, error } -> the lines of that level, formatted.
-function M.load(name, doubles)
-	local logged, logger = { warn = {}, error = {} }, helpers.make_logger_stub()
-	for level, lines in pairs(logged) do
-		logger[level] = function(_, format, ...) lines[#lines + 1] = string.format(format, ...) end
-	end
-	local replaced, previous = { ["core.logger.engine.shim"] = logger }, {}
-	for key, double in pairs(doubles or {}) do replaced[key] = double end
-	for key, double in pairs(replaced) do previous[key], package.loaded[key] = package.loaded[key], double end
-	local ok, module = pcall(helpers.fresh_module, name)
-	for key in pairs(replaced) do package.loaded[key] = previous[key] end
-	if not ok then error(module, 0) end
-	return module, logged
-end
-
 --- The KDE watch over a fake gdbus monitor.
 M.KDE = {
 	event = "/Layouts: org.kde.KeyboardLayouts.layoutChanged (uint32 1,)",
 	other = "/Layouts: org.kde.KeyboardLayouts.longNameChanged ()",
 	bound = 1024,
 	open = function(events, stream_overrides)
-		local Watch, logged = M.load("layouts.engine.kde_layout_watch")
+		local Watch, logged = Logged.load("layouts.engine.kde_layout_watch")
 		local stream = M.handle("stdout", events, stream_overrides)
 		local process = M.handle("process", events)
 		local owner = Watch.new({ spawn = function() return { stdout = stream, process = process } end })
@@ -71,7 +52,7 @@ M.HYPRLAND = {
 	other = "activewindow>>kitty,~",
 	bound = 2048,
 	open = function(events, stream_overrides)
-		local Watch, logged = M.load("layouts.engine.hyprland_reload_watch")
+		local Watch, logged = Logged.load("layouts.engine.hyprland_reload_watch")
 		local pipe = M.handle("pipe", events, stream_overrides)
 		local owner = Watch.new({ getenv = function(name) return name == "XDG_RUNTIME_DIR" and "/run" or "abc" end,
 			new_pipe = function() return pipe end })
