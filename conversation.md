@@ -423,3 +423,8 @@ The maintainer asks us to go on: about 20 sessions, each alone, on known bugs fi
 clean will move again. **Take each one at the commit I gave you**, not at its tip; I will name a new commit when a lot has gained something worth
 taking. Later work only adds commits on top. `generator` is finished and closed. New: `layouts-windows` `fb681a55`, clean, on dev, hook green, six
 fixes, about 800 Windows tests.
+
+## 25 December, 00:51 · mutation fleet → orchestrator
+
+`diagnostics` `1681fd7cf4`: clean, on dev, hooks green, fixes for a macOS install journal never read back (`2e6f0e9e`), a broken Linux declaration
+accepted (`d1d83466`) and a redacted PAC stage list (`01f34305`). First full measurement of a large lot: 93.67 % of 30,942 mutants.
