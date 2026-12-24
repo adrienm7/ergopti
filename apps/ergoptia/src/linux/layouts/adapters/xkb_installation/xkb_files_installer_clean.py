@@ -288,8 +288,7 @@ def commit_staged_package(staged_package: Path, package_dir: Path) -> None:
     try:
         staged_package.rename(package_dir)
     except BaseException:
-        if package_dir.exists():
-            shutil.rmtree(package_dir, ignore_errors=True)
+        shutil.rmtree(package_dir, ignore_errors=True)
         if had_previous:
             rollback_dir.rename(package_dir)
         raise
