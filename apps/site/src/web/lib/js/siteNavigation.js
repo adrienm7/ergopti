@@ -244,7 +244,7 @@ export function legacyForwardScript(from) {
 		JSON.stringify(legacy.anchors) +
 		',l=location,b=l.pathname.replace(/\\/+$/,"");b=b.slice(0,b.length-p.length);' +
 		'var h=l.hash.slice(1),k=h;try{k=decodeURIComponent(h)}catch(e){}' +
-		'var d=h&&a[k]?a[k]:t,q=l.search;if(q&&d.indexOf("?")>=0)q="&"+q.slice(1);' +
+		'var d=h&&Object.prototype.hasOwnProperty.call(a,k)?a[k]:t,q=l.search;if(q&&d.indexOf("?")>=0)q="&"+q.slice(1);' +
 		'window.__ergoptiLegacyRedirect=true;l.replace(b+d+q+l.hash)})();</scr' +
 		'ipt>'
 	);
@@ -281,5 +281,6 @@ export function isInSection(pathname, sectionPath) {
 export function legacyTarget(legacy, hash) {
 	const anchor = decodeURIComponent(String(hash).replace(/^#/, ''));
 	if (!anchor) return legacy.target;
-	return (legacy.anchors[anchor] ?? legacy.target) + '#' + encodeURIComponent(anchor);
+	const moved = Object.hasOwn(legacy.anchors, anchor) ? legacy.anchors[anchor] : legacy.target;
+	return moved + '#' + encodeURIComponent(anchor);
 }
