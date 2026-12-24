@@ -204,6 +204,13 @@ end
 -- ================================
 -- ================================
 
+--- The first character of a text, whole: half of one is not valid JSON text.
+--- @param text string UTF-8 text.
+--- @return string character
+local function first_character(text)
+	return text:match("^[^\128-\191][\128-\191]*")
+end
+
 --- Runs the sweep against one ready session.
 --- @param ports table { post = function(url, body, on_result(status, body, elapsed_ms)), now_ms = function() }.
 --- @param session table { openai_base_url, model_id }.
@@ -247,7 +254,7 @@ function M.run_sweep(ports, session, data, hooks, on_done)
 		local cell = job.cell
 		local count = cell.strategy == "single" and 1 or variants
 		local request = M.build_request(data, sample.prefix, cell.words, count, sample.language)
-		local primer = M.build_request(data, sample.previous ~= "" and sample.previous or sample.prefix:sub(1, 1),
+		local primer = M.build_request(data, sample.previous ~= "" and sample.previous or first_character(sample.prefix),
 			cell.words, 1, sample.language)
 		post(M.body(primer, session.model_id, primer.temperatures[1], 1), function()
 			local result = { first_ms = nil, all_ms = 0, tokens = 0, error = nil }
