@@ -6936,7 +6936,7 @@
 						"params": [
 							{
 								"name": "defaults",
-								"type": "Readonly<Record<string, any>>",
+								"type": "import('../../_generated/web/tap_hold_data.js').TapHoldData",
 								"optional": false,
 								"description": "The generated TAP_HOLD_DATA."
 							},
@@ -6984,7 +6984,7 @@
 						"params": [
 							{
 								"name": "defaults",
-								"type": "Readonly<Record<string, any>>",
+								"type": "import('../../_generated/web/tap_hold_data.js').TapHoldData",
 								"optional": false,
 								"description": "The generated TAP_HOLD_DATA."
 							}
@@ -7005,7 +7005,7 @@
 						"params": [
 							{
 								"name": "defaults",
-								"type": "Readonly<Record<string, any>>",
+								"type": "import('../../_generated/web/tap_hold_data.js').TapHoldData",
 								"optional": false,
 								"description": "The generated TAP_HOLD_DATA."
 							}
@@ -7047,7 +7047,7 @@
 						"params": [
 							{
 								"name": "defaults",
-								"type": "Readonly<Record<string, any>>",
+								"type": "import('../../_generated/web/tap_hold_data.js').TapHoldData",
 								"optional": true,
 								"description": "The data; TAP_HOLD_DATA when absent."
 							}
