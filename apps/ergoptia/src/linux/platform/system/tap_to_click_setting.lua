@@ -251,7 +251,7 @@ function M.read(device)
 		if not node then return unknown("not an event node: " .. device.path) end
 		for _, binary in ipairs(require("gestures.adapters.workspace_switcher").QDBUS_BINARIES) do
 			if Shell.has_command(binary, true) then
-				local base = binary .. " org.kde.KWin /org/kde/KWin/InputDevice/" .. node .. " org.kde.KWin.InputDevice."
+				local base = SystemCommands.path(binary) .. " org.kde.KWin /org/kde/KWin/InputDevice/" .. node .. " org.kde.KWin.InputDevice."
 				return M.parse_kwin(query(base .. "tapToClick"), query(base .. "lmrTapButtonMap"), query(base .. "enabled"))
 			end
 		end
