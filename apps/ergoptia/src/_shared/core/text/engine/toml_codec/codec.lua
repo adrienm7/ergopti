@@ -871,9 +871,10 @@ local function decode_document(content, shapes)
 		mark_sealed_value(value)
 		return true
 	end
-	-- Active multi-line array accumulator (nil when not inside one). TOML permits
-	-- an array value to span several lines; the decoder collects the fragments
-	-- until the brackets balance, then coerces the joined text as one array.
+	-- Active multi-line container accumulator (nil when not inside one). An array
+	-- or an inline table may span several lines, as on Windows; the decoder
+	-- collects the fragments until the brackets balance, then coerces the joined
+	-- text as one value.
 	local pending = nil
 	if type(content) ~= "string" or content == "" then return root end
 	content = Bom.strip_prefix(content)
@@ -970,10 +971,11 @@ local function decode_document(content, shapes)
 			local target, parsed_key = assignment_owner(current, segments, dotted_tables,
 				sealed_values, declared_tables, aot_arrays)
 			if not target then return nil end
-			-- Arrays and multiline strings share one exact record boundary. Defer
-			-- coercion until neither a container nor a triple quote remains open.
+			-- Arrays, inline tables and multiline strings share one exact record
+			-- boundary. Defer coercion until neither a container nor a triple quote
+			-- remains open.
 			local depth, multiline_quote = scan_bracket_depth(raw_trimmed, 0, nil)
-			if multiline_quote ~= nil or (raw_trimmed:sub(1, 1) == "[" and depth > 0) then
+			if multiline_quote ~= nil or (raw_trimmed:find("^[%[{]") and depth > 0) then
 				pending = {
 					key = parsed_key,
 					target = target,
@@ -990,7 +992,7 @@ local function decode_document(content, shapes)
 		end
 		::continue_decode::
 	end
-	-- A multi-line array that never closes is malformed TOML.
+	-- A multi-line value that never closes is malformed TOML.
 	if pending then return nil end
 	return root
 end
