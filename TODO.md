@@ -348,13 +348,15 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   reloads, 2 presses doubled). The stalls left name nothing and use no processor: a blocking call or a pause of the
   hosted machine, which only a real PC can tell apart. The same key pressed again within 15 ms while the thread is busy
   can be dropped once: AutoHotkey runs one thread per hotkey. A press at the very instant of a Quit is lost: only a
-  reload waits for it. At a typing pace a reload loses none (0 in 1600, 2026-12-24, half of them with keys that took 100
-  ms; 224 in 1450 before), prepared or not. A driver run from its sources (never the executable) once reloaded again by
+  reload waits for it. At a typing pace a reload loses 1 press in 2800
+  (2026-12-24, half of them with keys that took 100 ms; 224 in 1450 before): the same key again while its first press was
+  still served, the case above. A driver run from its sources (never the executable) once reloaded again by
   itself 2 s after a start, its AI-off menu snapshot judged stale: seen once in 76 benches of 3 reloads under load, not
-  since; the log now names what differs. An ordinary reload took more than 2 s to end on a slow disk (4 of 800,
-  5.6 s at worst), and AutoHotkey then asked « Could not close the previous instance », which takes the focus. The exit
-  now waits for the disk 4 times instead of 15 (2026-12-24): with 150 ms added to each wait, 0.9 s instead of 2.6 s. To
-  count again on hosted Windows. Linux may open its error window while its daemon stops, as Windows did: not
+  since; the log now names what differs. An ordinary exit of more than 2 s makes
+  AutoHotkey ask « Could not close the previous instance », which takes the focus: 13 of 1550 before the exit waited for
+  the disk 4 times instead of 15, 8 of them on one machine, the window 8 times; 1 of 1600 since (2.3 s), the window never.
+  A compiled driver of dev died once at its first start, with no log line (0xC000041D, 2026-12-24): cause unknown, the
+  compiled job of bench.yml now keeps and reads the dump (`fresh_executables` starts as many as asked). Linux may open its error window while its daemon stops, as Windows did: not
   measured. Before `script.prepared_reload` can be on by default: the maintainer's own PC, with his log.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
