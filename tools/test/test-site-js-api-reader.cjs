@@ -62,6 +62,11 @@ const COMMENTS = [
 	['* @deprecated Use b.', { deprecated: true }],
 	['* @type {a}', { type: 'a' }],
 	['* @type a', { type: null }],
+	['* @param   {a}   b   -   C   d.  ', { params: [param('b', 'a', false, 'C d.')] }],
+	['* @param {a}b-C', { params: [param('b', 'a', false, 'C')] }],
+	['* @param {a} [ b = c ] D', { params: [param('b', 'a', true, 'D')] }],
+	['* @type{a}', { type: 'a' }],
+	['* @returns', { returns: { type: null, description: '' } }],
 	[text('* A.', '* @example', '* f();', '* @see b'), { description: 'A.' }]
 ];
 for (const [block, expected] of COMMENTS)
@@ -142,6 +147,54 @@ assert.throws(() => exportsOf('var LIB = (function () {\n\treturn a;\n})();', 'x
 	message: 'x.js: LIB returns no object literal'
 });
 
+/** A source at its tightest and at its loosest: « ~ » is a needed space, « ? » a free one. */
+const spacings = (source) => [
+	source.replaceAll('~', ' ').replaceAll('?', ''),
+	source.replaceAll('~', ' ').replaceAll('?', ' '),
+	source.replaceAll(/[~?]/g, ' \t ')
+];
+const LOOSE = [
+	["export?*?from?'./b.js'", 'esm', [], ['./b.js']],
+	[
+		"export~type~{?aa?,?type~bb?,?cc~as~dd?}?from?'x'",
+		'esm',
+		['aa type < x', 'bb type < x', 'dd=cc type < x']
+	],
+	['export~{?type~bb?,?type~cc~as~dd?}', 'esm', ['bb type', 'dd=cc type']],
+	['export~default~async~function~aa() {}', 'esm', ['aa']],
+	['export~declare~const~aa', 'esm', ['aa']],
+	['module.exports?=?{?aa?:?bb?,?async~cc?()?{}?,?dd?()?{}?}', 'commonjs', ['aa=bb', 'cc', 'dd']],
+	['module.exports?=?Object.freeze(?{?aa?}?)', 'commonjs', ['aa']],
+	['exports.aa?=?1', 'commonjs', ['aa']],
+	['var~LIB?=?(function?()?{\n\treturn { aa };\n})', 'global LIB', ['aa']]
+];
+for (const [pattern, style, names, whole = []] of LOOSE)
+	for (const source of spacings(pattern))
+		assert.deepEqual(read(source), [style, names, whole], source);
+const NEAR = [
+	['export { a, /* b,\n c */ d, // e, f\n g };', ['a', 'd', 'g']],
+	['export { a, prototype, b as type, type };', ['a', 'prototype', 'type=b', 'type']],
+	[
+		'module.exports = {\n\t// a, b\n\tc, d: e.f(g), h: "i, j, (k", // http\n\ti: "l//", ...k(l),\n\tm,\n};',
+		['c', 'd', 'h', 'i', 'm']
+	],
+	['module.exports = { ...(a), "b": (c) };', []],
+	["module.exports = { a: 'b\\', c', d: \"e\\\\\", f: `g,\n\\`h, i` };", ['a', 'd', 'f']],
+	['module.exports = { a: "\'b, c", d: \'"e, f\' };', ['a', 'd']],
+	['module.exports = { get a() { return 1; }, *b() {}, [c]() {} };', []],
+	[text('export {', '\ta', '};', "const b = 'c';", "import d from 'e';"), ['a']],
+	[
+		"export { a };\nexport const b = 1; export * from 'c'; export { d }; export type { e };",
+		['a', 'b']
+	],
+	['export { a, b };\nexport { c as d };', ['a', 'b', 'd=c']],
+	['var a = 1; exports.no = 1;\nexports.b = 2; var LIB = (function () {', ['b']]
+];
+for (const [source, names] of NEAR) assert.deepEqual(read(source)[1], names, source);
+assert.throws(() => exportsOf('let a; var LIB = (function () {\n\treturn { a };\n})();', 'x.js'), {
+	message: 'x.js: no export the reader knows'
+});
+
 // ==============================
 // ======= 3/ Items =======
 // ==============================
@@ -174,6 +227,21 @@ const DECLARATIONS = [
 ];
 for (const [source, names, expected] of DECLARATIONS)
 	assert.deepEqual(signatures(source, names), [expected], source);
+const LOOSE_DECLARATIONS = [
+	['/** A. */?export~function~aa?(?b,~c?)?{}', 'function aa(b, c)'],
+	['/** A. */?export~declare~function~aa?<T>?(?b?)', 'function aa(b)'],
+	['/** A. */?async~function~aa?()?{}', 'function aa()'],
+	['/** A. */?function?*?aa?()?{}', 'function aa()'],
+	['/** A. */?const~aa?=?1', 'value aa'],
+	['/** A. */?class~aa?{}', 'class aa'],
+	['/** A. */?interface~aa?{}', 'type aa'],
+	['({\n/** A. */?aa?:?async~function?()?{}?})', 'function aa()'],
+	['/** A. */?aa?=?async~(?b,~c?)?=>?1', 'function aa(b, c)'],
+	['/** A. */?aa?=?(?)?=>?1', 'function aa()']
+];
+for (const [pattern, expected] of LOOSE_DECLARATIONS)
+	for (const source of spacings(pattern))
+		assert.deepEqual(signatures(source, 'aa'), [`${expected}: A.`], source);
 for (const prefix of ['export ', 'export declare ', 'declare '])
 	assert.equal(
 		api({ 'x.ts': `/** A. */\n${prefix}function a(): b;\nexport { a };` }).items[0].signature,
@@ -262,6 +330,11 @@ assert.deepEqual(
 	places({ 'a/x.js': "export * from './y.js';", 'a/y.js': 'export const b = 1;', 'a/y.ts': '' }),
 	['b@a/y.js'],
 	'the file as named comes first'
+);
+assert.deepEqual(
+	places({ 'x.js': "export * from './y.jsx.js';", 'y.jsx.ts': 'export const b = 1;' }),
+	['b@y.jsx.ts'],
+	'only the extension changes'
 );
 assert.deepEqual(
 	places({

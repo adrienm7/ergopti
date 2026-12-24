@@ -168,9 +168,12 @@ function documentedDeclarations(text) {
 // ======= 2/ Exports =======
 // =========================
 
+/** A string, or a line comment: neither ends an item of a list at its commas or its brackets. */
+const OPAQUE = /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|\/\/[^\n]*/g;
+
 /**
  * Splits the names of an export or object literal list, nested braces skipped.
- * @param {string} list The text between the braces.
+ * @param {string} list The text between the braces, its block comments blanked.
  * @returns {{name: string, local: string, type: boolean}[]} Each exported name.
  */
 function listNames(list) {
@@ -178,7 +181,7 @@ function listNames(list) {
 	let depth = 0;
 	let item = '';
 	const flush = () => {
-		const text = item.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').trim();
+		const text = item.trim();
 		item = '';
 		if (!text || text.startsWith('...')) return;
 		const type = /^type\s+/.test(text);
@@ -195,7 +198,7 @@ function listNames(list) {
 			if (method) names.push({ name: method[1], local: method[1], type });
 		}
 	};
-	for (const char of list) {
+	for (const char of list.replace(OPAQUE, (found) => (found.startsWith('/') ? '' : "''"))) {
 		if ('({['.includes(char)) depth++;
 		else if (')}]'.includes(char)) depth--;
 		if (char === ',' && depth === 0) flush();
