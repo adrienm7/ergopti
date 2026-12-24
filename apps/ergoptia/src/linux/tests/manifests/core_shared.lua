@@ -7,7 +7,6 @@
 --- ==============================================================================
 
 return {
-	"tests.unit.core.i18n.test_engine_catalogue_missing_fallback",
 	"tests.unit.core.crypto.test_os_random_draws",
 	"tests.unit.core.crypto.test_rsa_pkcs1_edges",
 	"tests.unit.core.crypto.test_sha256_padding",
@@ -28,6 +27,7 @@ return {
 	"tests.unit.core.lifecycle.engine.test_engine_quit_admission",
 	"tests.unit.core.lifecycle.engine.test_engine_quit_confirmation",
 	"tests.unit.core.lifecycle.engine.test_engine_reload_gate",
+	"tests.unit.core.lifecycle.engine.worker_fixture",
 	"tests.unit.core.logger.test_engine_core_lines",
 	"tests.unit.core.logger.test_engine_core_suppression",
 	"tests.unit.core.logger.test_engine_level_setting",
