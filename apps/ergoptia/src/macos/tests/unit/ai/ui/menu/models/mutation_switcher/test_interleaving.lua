@@ -83,14 +83,14 @@ end)
 -- ==============================
 
 helpers.describe("switcher interleaving: late timers", function()
-	helpers.it("ignores the timer a refused cancellation left running", function()
+	helpers.it("still replays the restart whose timer a refused newcomer could not cancel", function()
 		local fx, seen = waiting_replay()
 		fx.script("timer.cancel", { false })
 		dispatch(fx)
-		fx.clear()
 		Resumable.deliver(fx.timers[1])
-		fx.expect_calls({})
-		helpers.assert_eq(seen, {})
+		helpers.assert_eq(#fx.probes, 2, "the replay dispatches its requirements again")
+		helpers.assert_eq(fx.probes[2].ok(), true)
+		helpers.assert_eq(seen, { "ok" })
 	end)
 
 	helpers.it("ignores a replaced timer and still owns the new one", function()
