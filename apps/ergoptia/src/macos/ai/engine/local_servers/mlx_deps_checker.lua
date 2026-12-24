@@ -1377,12 +1377,12 @@ function M.check_and_install_deps(on_complete, replay_token)
 		_bootstrap_state = "failed"
 		publish_failure_cause(cause)
 		_terminal_outcome = false
-		if fire_pending_callbacks(false, owner_is_current) ~= true then
-			discard_pending_callbacks()
-		else
+		-- A caller may pause the script from its own answer: the others stay queued
+		-- and the resume answers them, as after an ordinary failure.
+		if fire_pending_callbacks(false, owner_is_current) == true then
 			_terminal_outcome = nil
+			_pause_controller.complete(token)
 		end
-		_pause_controller.complete(token)
 		terminate_task_owner(owner, "MLX dependency bootstrap timeout")
 		return true
 	end, "MLX dependency bootstrap deadline")

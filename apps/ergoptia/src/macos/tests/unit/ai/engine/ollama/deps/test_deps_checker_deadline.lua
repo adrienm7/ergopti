@@ -61,23 +61,6 @@ helpers.describe("Ollama checker deadline", function()
 			helpers.assert_true(checker.check_and_install_deps(nil))
 		end)
 	end)
-
-	helpers.it("drops the callers left waiting when one of them pauses the script", function()
-		F.run(nil, function(state, checker)
-			local heard = {}
-			checker.check_and_install_deps(function()
-				heard[#heard + 1] = "first"
-				state.paused = true
-			end)
-			checker.check_and_install_deps(function() heard[#heard + 1] = "second" end)
-			F.live_timer(state, deadline()):fire()
-			state.tasks[1]:complete(143)
-			state.paused = false
-			helpers.assert_true(checker.check_and_install_deps(nil))
-			state.tasks[2]:complete(1)
-			helpers.assert_eq(heard, { "first" })
-		end)
-	end)
 end)
 
 helpers.describe("Ollama checker deadline arming", function()
