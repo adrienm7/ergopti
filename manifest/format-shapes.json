@@ -3264,6 +3264,7 @@
 				"device.copy_file": ["string"],
 				"device.entry_id": ["string"],
 				"device.key_name": ["string"],
+				"device.noted_file": ["string"],
 				"device.reference_file": ["string"],
 				"device.windows_copy_file": ["string"],
 				"device.windows_key_file": ["string"],
