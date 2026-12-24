@@ -14,7 +14,7 @@
  *    additions. A window of the app may show it alone, or in a catalogue entry
  *    that names the layout by its placeholder. The layouts' tools draw it from
  *    their data and the site writes it in its articles: there it is refused
- *    beside a word that says a program (« the Ergopti+ software »).
+ *    beside a word that says a program (« software », « driver »).
  * 2. A page writes data-figure-of on a computed figure: an operation, then the
  *    selectors of the figures it is made of (« same: » for one shown twice), looked up in the nearest
  *    [data-figures], or in the page. « data: <reason> » says of a figure that

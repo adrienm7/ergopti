@@ -2129,7 +2129,7 @@
 			]
 		},
 		"js-0095": {
-			"source": "048c319d247413ab",
+			"source": "e9636c2a2bfeb324",
 			"scans": []
 		},
 		"js-0096": {
@@ -7992,7 +7992,7 @@
 			"scans": []
 		},
 		"js-0544": {
-			"source": "113fd8ab6270ff7e",
+			"source": "99415ec2226199d3",
 			"scans": ["apps/*.svelte", "apps/site/*.css"]
 		},
 		"js-0546": {
@@ -11209,7 +11209,7 @@
 			]
 		},
 		"site-directory-redirect": {
-			"source": "cc7dbeec0bf8501d",
+			"source": "30fab82cc2772a3e",
 			"scans": []
 		},
 		"site-downloads": {
@@ -11484,16 +11484,20 @@
 			"scans": ["apps/*.mjs", "apps/*.ts", "apps/*.tsx", "{video}/*.json"]
 		},
 		"visual-geometry": {
-			"source": "debfd05246ef6ae0",
+			"source": "4b3ef9f638316381",
 			"scans": [
-				"{corpus.languages}/french/*.json",
+				"apps/*.bmp",
+				"{ergoptia.macos}/tests/unit/ai/engine/core/*.lua",
 				"{ergoptia.macos}/tests/unit/settings/scope/*.lua",
-				"{ergoptia.shared}/hotstrings/*.toml",
-				"{ergoptia.shared}/platform/*.lua",
-				"{ergoptia.windows}/diagnostics/engine/*.ahk",
-				"{ergoptia.windows}/tests/unit/hotstrings/engine/preview/*.ahk",
-				"{ergoptia.windows}/tests/unit/metrics/engine/privacy/*.ahk",
+				"{ergoptia.shared}/hotstrings/engine/catalogue/*.lua",
+				"{ergoptia.shared}/layouts/engine/emulation/*.lua",
+				"{ergoptia.windows}/tests/*.json",
+				"{i18n}/data/locales/*.json",
+				"{lab.ui}/hotstring_palette/search/*.js",
+				"{lab.ui}/layout_editor/_generated/*.js",
+				"{metrics}/catalog/*.json",
 				"{site.assets}/*.jpg",
+				"{site_img}/flags/*.png",
 				"{tools.test}/*.js",
 				"{tools.test}/browser/app-windows-fixtures/*.cjs",
 				"{tools.test}/lib/visual-geometry/*.cjs"

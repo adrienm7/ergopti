@@ -97,4 +97,4 @@ function wordsFor(languages) {
 	};
 }
 
-module.exports = { formerNames, layoutSentences, wordsFor };
+module.exports = { formerNames, wordsFor };
