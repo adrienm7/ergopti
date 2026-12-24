@@ -90,6 +90,39 @@ def foreign_stat(wanted, *, times=None):
         yield
 
 
+@contextlib.contextmanager
+def root_swapped_for_link(root, moved):
+    """Move ``root`` aside and leave a link to it just after it is first opened."""
+    actual = os.open
+
+    def fake(path, *arguments, **options):
+        descriptor = actual(path, *arguments, **options)
+        if str(path) == str(root) and not moved.exists():
+            root.rename(moved)
+            root.symlink_to(moved)
+        return descriptor
+
+    with patch.object(os, "open", fake):
+        yield
+
+
+def buried_runtime(anchor):
+    """Name a runtime below ``anchor`` through a link that hides one level too many.
+
+    The climb from the returned path to the anchor takes one step more than the
+    path has parts.
+    """
+    link = anchor / "link"
+    deep = anchor.joinpath(*(["d"] * len((link / "runtime").parts)))
+    deep.mkdir(mode=0o755, parents=True)
+    for directory in (deep, *deep.parents):
+        if directory == anchor:
+            break
+        directory.chmod(0o755)
+    link.symlink_to(deep)
+    return link / "runtime"
+
+
 class Refusals(unittest.TestCase):
     def assert_refusal(self, reason, operation, *arguments, **options):
         with self.assertRaises(ALIASES.AliasRefusal) as caught:

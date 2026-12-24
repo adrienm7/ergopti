@@ -157,6 +157,25 @@ class MainTests(unittest.TestCase):
         self.assertLess(time.monotonic() - started, 5)
         self.assertEqual(self.received, [])
 
+    def test_input_of_exactly_65536_bytes_is_read_to_its_end(self):
+        # The document bound then refuses it, but only one byte more is flooding.
+        def whole(descriptor):
+            os.write(descriptor, b" " * 65536)
+            time.sleep(0.3)
+            os.close(descriptor)
+
+        started = time.monotonic()
+        self.assertEqual(self.run_main(writer=whole), 78)
+        self.assertGreaterEqual(time.monotonic() - started, 0.3)
+
+    def test_budget_is_whole_whatever_the_origin_of_the_monotonic_clock(self):
+        # One billion seconds of uptime: an error of one part per billion in the
+        # nanosecond conversion costs a whole second of the budget.
+        clock = types.SimpleNamespace(monotonic=lambda: 1e9, monotonic_ns=lambda: 10**18)
+        with mock.patch.object(CLEANUP, "time", clock):
+            arguments = ["--mode", "explicit-cleanup", "--timeout", "0.5"]
+            self.assertEqual(self.run_main(arguments=arguments), 41)
+
     def test_silent_input_ends_at_the_deadline(self):
         def silent(descriptor):
             pass

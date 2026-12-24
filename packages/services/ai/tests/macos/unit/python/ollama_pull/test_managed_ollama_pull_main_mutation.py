@@ -169,7 +169,8 @@ class MainTests(unittest.TestCase):
             return 0
 
         self.scenario = scenario
-        self.run_main()
+        # A frame with neither bytes nor a status is ignored, never a refusal.
+        self.assertEqual(self.run_main(), 0)
         self.assertEqual(
             self.output.getvalue().splitlines(),
             [

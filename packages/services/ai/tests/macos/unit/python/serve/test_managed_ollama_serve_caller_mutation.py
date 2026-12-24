@@ -338,6 +338,15 @@ class CallerPipe(ServeCase):
             self.caller.attach(selectors.DefaultSelector())
         self.assertIs(self.caller.selector, selector)
 
+    def test_a_failed_attachment_cannot_be_tried_again(self):
+        with self.assertRaises(AttributeError):
+            self.caller.attach(None)
+        selector = selectors.DefaultSelector()
+        self.addCleanup(selector.close)
+        with self.refuses("state"):
+            self.caller.attach(selector)
+        self.assertEqual(len(selector.get_map()), 0)
+
     def test_detaching_waits_for_a_selector_then_runs_once(self):
         self.assertIsNone(self.caller.detach())
         selector = self.attached()
