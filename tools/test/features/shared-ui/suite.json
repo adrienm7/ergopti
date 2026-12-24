@@ -1289,6 +1289,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-analyzer-comparer-behaviour.cjs"],
 			"repro": "npm run test:analyzer-comparer-behaviour"
+		},
+		{
+			"id": "analyzer-package",
+			"ordinal": 1006,
+			"name": "@ergopti/analyzer measures, plans and scores small layouts as its documentation defines, metric by metric and analyser by analyser",
+			"cmd": "node",
+			"args": ["--test", "packages/analysis/analyzer/tests/common/unit/*/*.test.cjs"],
+			"repro": "node --test \"packages/analysis/analyzer/tests/common/unit/*/*.test.cjs\""
 		}
 	]
 }
