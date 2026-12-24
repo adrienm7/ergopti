@@ -95,6 +95,11 @@ function key(state, name, mods) {
 			: replace(state, start, ctrl ? wordRight(value, end) : end + 1, '');
 	}
 	if (name === 'Enter') return replace(state, start, end, '\n');
+	// A bare arrow leaves a selection at the edge it points to.
+	if (start !== end && !shift && !ctrl && (name === 'ArrowLeft' || name === 'ArrowRight')) {
+		const edge = name === 'ArrowLeft' ? start : end;
+		return { value, start: edge, end: edge, anchor: edge };
+	}
 	const moved = target(value, head, name, ctrl);
 	if (moved === null) return null;
 	if (!shift) return { value, start: moved, end: moved, anchor: moved };
