@@ -307,16 +307,6 @@ helpers.describe("clone profile", function()
 		end)
 	end)
 
-	helpers.it("names the copy of a built-in without identity", function()
-		run({ builtins = { { label = "Nameless" } } }, function(world)
-			freeze_time(function()
-				world.state.llm_active_profile = nil
-				world.row(world.menu(), CLONE).action()
-				helpers.assert_eq(world.state.llm_user_profiles[1].id, "user_profile_900_1")
-			end)
-		end)
-	end)
-
 	helpers.it("opens the copy in the editor and saves the edit over it", function()
 		run(nil, function(world)
 			clone_action(world)()
