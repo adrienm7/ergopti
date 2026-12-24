@@ -185,6 +185,11 @@ local function owner_cases(helpers)
 				helpers.assert_eq(world.start({}, case[2]).started, true)
 			end)
 		end
+		helpers.it("holds through the finite entry point, which is this same port", function()
+			local Finite = require("ai.engine.policy.finite_process_port")
+			helpers.assert_eq(type(Finite.new), "function")
+			helpers.assert_true(Finite == require("ai.engine.policy.process_port"), "one module under both names")
+		end)
 		helpers.it("holds while the first request's admission starts another", function()
 			local world, nested = new_world(), nil
 			local operation = world.start({ authorized = function()
