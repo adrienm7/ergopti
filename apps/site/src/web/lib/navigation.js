@@ -39,6 +39,7 @@ export const ROUTES = Object.freeze({
 	downloadMacos: '/download/macos',
 	downloadLinux: '/download/linux',
 	developers: '/developers',
+	docs: '/docs',
 	accessibility: '/accessibility',
 	notice: '/legal/notice',
 	privacy: '/legal/privacy',
@@ -102,6 +103,7 @@ export const FOOTER = Object.freeze([
 	'download',
 	...HEADER.slice(3),
 	'developers',
+	'docs',
 	'changelog'
 ]);
 

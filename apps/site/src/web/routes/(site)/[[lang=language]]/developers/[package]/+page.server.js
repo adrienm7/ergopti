@@ -40,6 +40,7 @@ export function load({ params }) {
 	if (!entry) error(404);
 	const link = (href) =>
 		/^https?:/.test(href) ? href : `${REPOSITORY}/blob/dev/${entry.dir}/${href}`;
+	const page = { tables: 0 };
 	return {
 		head: pageHead({
 			language: params.lang,
@@ -56,7 +57,7 @@ export function load({ params }) {
 		source: `${REPOSITORY}/tree/dev/${entry.dir}`,
 		sections: entry.sections.map(({ heading, markdown }) => ({
 			heading,
-			html: renderReadme(markdown, link, params.lang)
+			html: renderReadme(markdown, link, params.lang, page)
 		})),
 		items: entry.api.items.map((item) => ({
 			...item,

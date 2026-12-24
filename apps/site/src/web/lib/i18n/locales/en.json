@@ -171,7 +171,8 @@
 		"changelog": "Changelog",
 		"download": "Download",
 		"search": "Search",
-		"playground": "Playground"
+		"playground": "Playground",
+		"docs": "Documentation"
 	},
 	"home": {
 		"title": "{@layout}: ergonomic keyboard layout for French and English",
@@ -678,6 +679,33 @@
 			"lead": "None is on npm yet: clone the repository to use them."
 		}
 	},
+	"docs": {
+		"title": "Documentation: recipes and modules of {@layout} and {@app}",
+		"description": "How to add a language, a layout or a package to {@app}, and what each app and package of the repository does, from the files of the code itself.",
+		"heading": "Build it with us.",
+		"lead": "Written beside the code, and published from it.",
+		"search": {
+			"label": "Search the documentation",
+			"submit": "Search"
+		},
+		"recipes": {
+			"kicker": "Recipes",
+			"title": "One task, step by step.",
+			"lead": "The files to change and the checks to run."
+		},
+		"apps": {
+			"kicker": "Apps",
+			"title": "What the project ships."
+		},
+		"packages": {
+			"kicker": "Packages",
+			"title": "The parts, one by one.",
+			"lead": "Each one has its page, with its functions and its changes."
+		},
+		"start": "How to contribute",
+		"source": "This page on GitHub",
+		"app_title": "{name}: app of the {@layout} project"
+	},
 	"changelog": {
 		"title": "Changelog: every {@app} and {@layout} release",
 		"description": "The stable releases of {@app} and {@layout} with their dates, newest first, each linked to its notes and files.",
@@ -978,7 +1006,8 @@
 		"one": "1 page found.",
 		"other": "# pages found.",
 		"failed": "The search could not load. Check your connection, then try again.",
-		"noscript": "The search needs JavaScript. These lists do not:"
+		"noscript": "The search needs JavaScript. These lists do not:",
+		"docs": "Documentation only"
 	},
 	"expansion": {
 		"name": "Text expansion",

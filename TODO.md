@@ -684,7 +684,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        `npm run doctor`, which reports missing host prerequisites (the Microsoft Store `python3` stub, `pwsh`,
        symlink rights).
   - [ ] 7. (first) Shared lint, format and TypeScript configuration at the root, which every module extends.
-  - [ ] 8. A generated documentation site (ergopti.fr/docs) built from the module READMEs and how-tos.
   - [ ] 9. Supply chain: npm provenance, an SBOM per release, Dependabot grouped per module, the OpenSSF Scorecard
        badge.
   - [ ] 11. A deprecation policy (a warning for at least one major version before removal), checked by a gate.

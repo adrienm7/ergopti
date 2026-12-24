@@ -963,6 +963,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseNewPages(page, origin, basePath);
 	await newPages.exercisePlayground(page, origin, basePath);
 	await newPages.exerciseKeyboardPackage(page, origin, basePath);
+	await newPages.exerciseDocumentation(page, origin, basePath);
 	await exercisePreferences(page, origin, basePath);
 	await exerciseEntryFinder(page, origin, basePath);
 	await exerciseBoardLayers(page, origin, basePath, 'all');

@@ -89,6 +89,8 @@ const SITE_ROUTES = Object.freeze([
 	'/compare/trainers',
 	'/developers',
 	'/developers/keyviz',
+	'/docs',
+	'/docs/add-a-language',
 	'/learn',
 	'/learn/blog',
 	'/learn/glossary',
