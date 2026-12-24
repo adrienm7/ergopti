@@ -102,6 +102,14 @@ function check(model) {
 			fail('kbd_text_invalid', field);
 	if (typeof model.lcid !== 'string' || !/^[0-9a-f]{4}$/.test(model.lcid) || model.lcid === '0000')
 		fail('kbd_lcid', 'lcid');
+	// Each part fills one 16-bit half of VERSIONINFO's FILEVERSION.
+	if (
+		model.version_string &&
+		(!/^\d+(\.\d+){0,3}$/.test(model.version_string) ||
+			typeof model.version_string !== 'string' ||
+			model.version_string.split('.').some((part) => Number(part) > 0xffff))
+	)
+		fail('kbd_version_string', 'version_string');
 	const flags = model.flags || [];
 	if (
 		!Array.isArray(flags) ||
@@ -256,6 +264,12 @@ function scanTable(model) {
 	return scan;
 }
 
+/** The four version numbers of a checked model, 1.0 when it names none. */
+function versionParts(model) {
+	const parts = (model.version_string || '1.0').split('.').map(Number);
+	return [...parts, 0, 0, 0].slice(0, 4);
+}
+
 /** The locale flags word: KLLF bits low, KBD_VERSION high. */
 function localeFlags(model) {
 	const bits = Object.entries(C.LOCALE_FLAGS).reduce(
@@ -277,5 +291,6 @@ module.exports = {
 	e0Table,
 	scanTable,
 	keyboardType,
+	versionParts,
 	localeFlags
 };

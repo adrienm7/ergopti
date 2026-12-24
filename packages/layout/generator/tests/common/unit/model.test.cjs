@@ -119,6 +119,33 @@ test('only the three locale flags are known', () => {
 		refuses(baseModel({ flags }), 'kbd_flag_unknown', 'flags');
 });
 
+test('a version is one to four decimal parts of 16 bits, completed with zeros', () => {
+	const parts = (version_string) => {
+		const model = baseModel({ version_string });
+		accepts(model);
+		return Model.versionParts(model);
+	};
+	assert.deepEqual(parts(undefined), [1, 0, 0, 0]);
+	assert.deepEqual(parts(''), [1, 0, 0, 0]);
+	assert.deepEqual(parts('3'), [3, 0, 0, 0]);
+	assert.deepEqual(parts('2.05.65535.7'), [2, 5, 65535, 7]);
+	const refused = [
+		'1.2.3.4.5',
+		'1..2',
+		'1.',
+		'.1',
+		'0x10',
+		' 1',
+		'1e3',
+		'-1',
+		'1.65536',
+		'x1',
+		'1x'
+	];
+	for (const version of [...refused, 1, ['1.0']])
+		refuses(baseModel({ version_string: version }), 'kbd_version_string', 'version_string');
+});
+
 test('keyboard_type is absent or jis', () => {
 	accepts(baseModel({ keyboard_type: 'jis' }));
 	for (const type of ['generic', 'abnt', '', null])
