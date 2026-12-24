@@ -1014,6 +1014,8 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 
 #Include privacy/vault.ahk
 #Include privacy/text_cipher.ahk
+#Include privacy/text_migration_sql.ahk
+#Include privacy/text_migration_check.ahk
 #Include privacy/text_migration.ahk
 #Include ../adapters/transfer_files.ahk
 #Include transfer/transfer.ahk
