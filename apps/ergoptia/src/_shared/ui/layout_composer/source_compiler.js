@@ -1607,6 +1607,7 @@ var LayoutSourceCompiler = (function () {
 		compileCanonical,
 		compileEmulation,
 		driverOmissions,
+		composeIdentity,
 		usesAlt,
 		importStructured,
 		exportMacos,
