@@ -101,6 +101,7 @@ local MODULES = {
 	"tests.unit.diagnostics.engine.control.test_reload_outcome",
 	"tests.unit.diagnostics.engine.control.test_reload_restart",
 	"tests.unit.updater.engine.install.test_production_dispatch_refusal",
+	"tests.unit.updater.engine.install.test_download_stage",
 	"tests.unit.updater.engine.install.test_production_manager_owners",
 	"tests.unit.core.lifecycle.native_artifacts.test_ollama_pinned_artifact",
 	"tests.unit.core.lifecycle.native_artifacts.test_ollama_zstd_feed",
