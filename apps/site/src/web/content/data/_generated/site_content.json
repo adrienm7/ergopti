@@ -50506,10 +50506,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 988,
+			"js_checks": 989,
 			"windows_ahk_files": 2112,
-			"macos_lua_files": 2501,
-			"linux_lua_files": 1156,
+			"macos_lua_files": 2503,
+			"linux_lua_files": 1157,
 			"shared_lua_files": 2
 		}
 	},

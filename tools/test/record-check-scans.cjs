@@ -36,7 +36,7 @@ const Scans = require('./lib/check-scans.cjs');
 const Guard = require('./lib/read-guard.cjs');
 const { loadInventory } = require('./lib/change-features.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
-const { createAddedModules, unrecordedModules } = require('./lib/module-reads.cjs');
+const Modules = require('./lib/module-reads.cjs');
 
 const { foldersAbove } = Scans;
 const ROOT = repoPaths.REPO_ROOT;
@@ -317,7 +317,8 @@ async function main() {
 	const entries = new Map();
 	const waiting = [];
 	const again = new Set(process.argv.slice(2));
-	const addedModules = createAddedModules();
+	const addedModules = Modules.createAddedModules();
+	const beside = Modules.addedBeside();
 	for (const check of loadInventory(ROOT).checks) {
 		if (check.always === true) continue;
 		const sources = checkSources(check);
@@ -345,7 +346,10 @@ async function main() {
 		loadInventory(ROOT).checks.map((check) => [check.id, checkSources(check)])
 	);
 	const complete = (id, { source, scans }) => {
-		const missing = unrecordedModules({ scans }, sourcesOf[id], addedModules).map(fromPlace);
+		const missing = [
+			...Modules.unrecordedModules({ scans }, sourcesOf[id], addedModules),
+			...Modules.unrecordedNeighbours({ scans }, beside)
+		].map(fromPlace);
 		return { source, scans: withNames([...scans, ...missing], named) };
 	};
 	const checks = Object.fromEntries(
