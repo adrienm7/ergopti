@@ -1,0 +1,60 @@
+{
+	"id": "workflows",
+	"dir": "{packages}/features/workflows",
+	"moves": [
+		{
+			"from": "{ergoptia.shared}/shortcuts/data/workflows",
+			"to": "catalog/common"
+		},
+		{
+			"from": "{ergoptia.shared}/shortcuts/engine/workflows",
+			"to": "{src}/common/engine"
+		},
+		{
+			"from": "{ergoptia.shared}/tests/corpus/workflows",
+			"to": "tests/common/unit"
+		},
+		{
+			"from": "{ergoptia.windows}/shortcuts/engine/workflows",
+			"to": "{src}/windows/engine"
+		},
+		{
+			"from": "{ergoptia.macos}/shortcuts/engine/workflows.lua",
+			"to": "{src}/macos/engine/workflows.lua"
+		},
+		{
+			"from": "{ergoptia.linux}/shortcuts/engine/workflows.lua",
+			"to": "{src}/linux/engine/workflows.lua"
+		}
+	],
+	"changelog": "Moved out of the application: the model of a workflow, the rules that run it and each driver's side; its editor window stays in the application.",
+	"module": {
+		"description": "Runs the sequences of steps a user builds: keys, text, clicks, waits, screen checks and commands, with one model and one interpreter for the three systems.",
+		"entry": "{src}/common/engine/model.lua",
+		"test": "npm run test:workflow-model-vectors",
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true,
+			"web": "A browser page may neither press keys in another application nor read the screen."
+		},
+		"where": [
+			{
+				"task": "Add a kind of step to the workflows",
+				"path": "catalog/common/steps.json"
+			},
+			{
+				"task": "Change how a workflow runs",
+				"path": "{src}/common/engine/interpreter.lua"
+			},
+			{
+				"task": "Change how a workflow runs on Windows",
+				"path": "{src}/windows/engine/interpreter.ahk"
+			},
+			{
+				"task": "Add a workflow case every driver must replay",
+				"path": "tests/common/unit"
+			}
+		]
+	}
+}

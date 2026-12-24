@@ -54,6 +54,22 @@ function assignFiles(moves, dir, tracked) {
 }
 
 /**
+ * Refuses to move a generated file as a hand-written one: its generator would go on
+ * writing the old place, which the mount also writes.
+ * @param {{from: string}[]} files The planned file moves.
+ * @param {string[]} moved The files a `generated` rule took.
+ * @param {string[]} outputs Every output of the generators.
+ * @returns {void}
+ * @throws {Error} When such a file needs a `generated` rule.
+ */
+function refuseWritten(files, moved, outputs) {
+	const written = files.map(({ from }) => from).filter((file) => outputs.includes(file));
+	const plain = written.filter((file) => !moved.includes(file));
+	if (plain.length)
+		throw new Error(`a generator writes ${plain.join(', ')}: use a generated rule.`);
+}
+
+/**
  * Refuses a moved folder whose new place also receives files from elsewhere: its
  * mount copies the whole folder, so they would appear in the old one.
  * @param {{from: string, to: string}[]} moves The expanded rules.
@@ -162,6 +178,25 @@ function rewriteProse(text, files, folders, appDir) {
 }
 
 /**
+ * Points the relative links of a moved page at the web: the page is read both in
+ * the package and in the application's copy, and no relative link leads out of both.
+ * @param {string} text A Markdown text.
+ * @param {string} from The page's old place.
+ * @param {string} to Its new place.
+ * @param {(file: string) => boolean} holds Whether the moved tree holds a path.
+ * @param {string} web The address a repository path is appended to.
+ * @returns {string} The new text.
+ */
+function repointLinks(text, from, to, holds, web) {
+	const at = (page, target) => path.posix.join(path.posix.dirname(page), target);
+	return text.replace(/(\]\()([^)\s#:]+)((?:#[^)\s]*)?\))/g, (link, open, target, end) =>
+		target.startsWith('/') || holds(at(to, target)) || !holds(at(from, target))
+			? link
+			: `${open}${web}${at(from, target)}${end}`
+	);
+}
+
+/**
  * Repoints a list that names whole files in quotes, a manifest for instance.
  * @param {string} text The list.
  * @param {Map<string, string>} moved Old path to new path.
@@ -261,9 +296,11 @@ module.exports = Object.freeze({
 	takenBy,
 	ignoreMounts,
 	rewriteProse,
+	repointLinks,
 	repointQuoted,
 	rekey,
 	refuseIgnored,
 	refuseStrangers,
+	refuseWritten,
 	withoutMounted
 });

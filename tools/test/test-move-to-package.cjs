@@ -23,7 +23,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { readmeParts } = require('../lib/site-content.cjs');
 const { pairReadme, printOf, stampReadme } = require('../lib/readme-translation.cjs');
-const { readMove } = require('../maintainer/move-to-package.cjs');
+const { checkReady, isReady, readMove } = require('../maintainer/move-to-package.cjs');
 const {
 	assignFiles,
 	declareInternal,
@@ -32,10 +32,12 @@ const {
 	takenBy,
 	ignoreMounts,
 	rewriteProse,
+	repointLinks,
 	repointQuoted,
 	rekey,
 	refuseIgnored,
 	refuseStrangers,
+	refuseWritten,
 	withoutMounted
 } = require('../lib/package-move.cjs');
 
@@ -150,6 +152,10 @@ const landed = assignFiles(LONE, 'pkg/f', ['app/x/a.lua', 'app/y/b.lua']);
 assert.throws(() => refuseStrangers(LONE, 'pkg/f', landed), /app\/y\/b.lua would also be served/);
 refuseStrangers(SPLIT, 'pkg/f', files);
 
+// A generated file needs its own rule, or two writers fight over the old place.
+assert.throws(() => refuseWritten(files, [], ['app/win/f/engine/x.ahk']), /a generator writes app/);
+refuseWritten(files, ['app/win/f/engine/x.ahk'], ['app/win/f/engine/x.ahk']);
+
 const IGNORE =
 	'# Package mounts: copies\n# of a package.\n**/_shared/a/\n# Owned elsewhere.\nb.md\n';
 assert.equal(
@@ -177,6 +183,18 @@ assert.equal(
 	'["pkg/f/code/windows/engine/x.ahk", "app/win/f/engine/x.ahk2"]'
 );
 assert.equal(prose('`src/\\win/f/engine/x.ahk`'), '`src/\\win/f/engine/x.ahk`');
+// A link that led out of the moved folder leads to the web, any other stays.
+const onDisk = new Set(['app/docs/a.md', 'pkg/f/near.md', 'app/win/near.md']);
+assert.equal(
+	repointLinks(
+		'[a](../docs/a.md#x) [n](near.md) [w](https://x.org) [lost](gone.md)',
+		'app/win/README.md',
+		'pkg/f/README.md',
+		(file) => onDisk.has(file),
+		'https://host/'
+	),
+	'[a](https://host/app/docs/a.md#x) [n](near.md) [w](https://x.org) [lost](gone.md)'
+);
 const baseline = { note: 'n', files: { 'app/_shared/f/data/b.ahk': { slash: 2 }, 'app/z': 1 } };
 assert.deepEqual(rekey(baseline, moved), {
 	note: 'n',
@@ -200,9 +218,20 @@ assert.doesNotThrow(() => refuseIgnored(['old.md'], files));
 // Every prepared move still plans on today's tree.
 const prepared = repoPaths.abs('tools.maintainer', 'package-moves');
 const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
-const waiting = fs.existsSync(prepared) ? fs.readdirSync(prepared) : [];
-for (const name of waiting) {
+const waiting = fs.existsSync(prepared)
+	? fs.readdirSync(prepared, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+	: [];
+const order = waiting.length ? fs.readFileSync(path.join(prepared, 'README.md'), 'utf8') : '';
+const later = [];
+for (const { name } of waiting) {
+	assert.ok(order.includes(`\`${name}\``), `${name}: its README gives no order for this move`);
 	const move = readMove(path.join(prepared, name));
+	// A move that needs a package still on its branch is planned once it is here.
+	if (!isReady(move)) {
+		later.push(`${name} waits for ${move.needs}`);
+		assert.throws(() => checkReady(move, []), /apply it once the tree holds/);
+		continue;
+	}
 	const mounts = repoPaths.manifest.mounts.map(({ to }) => repoPaths.expand(to));
 	const planned = assignFiles(move.rules, move.dir, withoutMounted(tracked, mounts));
 	if (move.module)
@@ -212,4 +241,4 @@ for (const name of waiting) {
 		);
 }
 
-console.log(`move-to-package: OK (${waiting.length} prepared move(s))`);
+console.log(`move-to-package: OK (${[`${waiting.length} prepared move(s)`, ...later].join('; ')})`);
