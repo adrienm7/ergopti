@@ -10220,7 +10220,7 @@
 			"parent": null,
 			"dir": "packages/services/metrics",
 			"description": "Typing and app-use metrics: the shared engine, the keystats store's SQL and queries, privacy, WPM, the dashboard helpers and each driver's capture and store.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -10270,7 +10270,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/metrics",
-				"summary": "Typing and app-use metrics: the shared engine, the keystats store's SQL and\nqueries, privacy, WPM, the dashboard helpers and each driver's capture and\nstore.",
+				"summary": "Measures typing in the browser: the live speed, the sessions and the counts per key.\n\n- **Live words per minute** over a sliding window, which falls back to 0 after a pause.\n- **Typing sessions**: when one starts, idles and ends, as a time tracker needs them.\n- **A recorder** that joins both with the presses per key and finger, the corrections and the letter pairs typed. It\n  takes the n-gram counter of `@ergopti/analyzer` and a keyboard of `@ergopti/keyviz`.\n\nEvery call takes the time of its event: there is no clock, no storage, no network and no dependency, so nothing typed\nleaves the page.\n\n```sh\nnpm install @ergopti/metrics\n```\n\n<!-- example -->\n\n```js\nimport {\n\tMETRICS_WPM,\n\tRECORDER_TIMINGS,\n\tcreateLiveWpm,\n\tcreateSessionTracker\n} from '@ergopti/metrics';\n\nconst speed = createLiveWpm(\n\t{\n\t\twindow_ms: RECORDER_TIMINGS.wpm_window_ms,\n\t\tmin_duration_ms: RECORDER_TIMINGS.wpm_min_duration_ms,\n\t\tidle_reset_ms: RECORDER_TIMINGS.wpm_idle_reset_ms\n\t},\n\tMETRICS_WPM\n);\nconst session = createSessionTracker({ micro_idle_ms: 30_000, session_timeout_ms: 300_000 });\n\n// One character every 150 ms, for six seconds.\nfor (let at = 0; at <= 6000; at += 150) {\n\tspeed.record(1, at);\n\tfor (const event of session.input(at, true)) console.log(event.kind);\n}\nconsole.log(`${speed.wpm(6000)} words per minute`);\nconsole.log(`${speed.wpm(20_000)} after a pause`);\nfor (const event of session.tick(400_000)) console.log(event.kind, event.duration_ms);\n```\n\nIt prints:\n\n```text\nsession_start\n82 words per minute\n0 after a pause\nsession_end 6000\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -10278,7 +10278,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/metrics.lua` (`metrics.engine.metrics`), the\npure typing-speed and n-gram functions. The other modules of `src/common/`\nare required by name the same way (`metrics.engine.capture.*`,\n`metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). None of them makes an\nOS call: a driver hands its file reader, path resolver and time zone in\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`,\n`maintenance`), which `npm run test:metrics-shared-purity` enforces. The\nscripts of `src/web/` define the dashboard helpers' globals\n(`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` ranks hotstrings and families and measures the habit of\nusing them. The typing dashboard draws the habit from the daily totals it\nalready holds. The rankings name triggers, which are user text, so the page\nasks for them apart: action `hotstring_usage` with `request_id`, `start_date`,\n`end_date` and `apps`, sent only while the card is on screen. The host answers\n`window.receive_hotstring_usage(usage, request_id)`, with `null` when it could\nnot read its store:\n\n```json\n{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}\n```\n\n`unreadable` counts the uses whose trigger the vault could not open, `locked`\nsays the vault is locked on this computer, `incomplete` that a query failed.\nThe answer never joins the range payload, which macOS and Windows save in clear\nso the next window opens at once. The rules live in\n`src/common/view/hotstring_usage.lua` (open each row, count, page by page) and\n`src/common/privacy/hotstring_family.lua`: `events_hotstring.h_type` stays in\nclear, so it holds a shipped family's name and nothing else, `personal` for a\ngroup the user made and `extensions` for a pack's. Windows runs twins of both\nand replays the same vectors (`corpus/metrics/hotstring_usage_vectors.json`).\n\nThe engine still requires these modules of the app's shared tree, an explicit\ndependency until they get a home of their own (the services and core\nbatches):\n\n- `core.fs.engine.native_path` (path text)\n- `core.fs.engine.sqlite.literal` and `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`,\n  `core.text.engine.table_util` and `core.text.engine.unicode_case`\n- `settings.engine.keys` and `settings.engine.value_check`"
+						"markdown": "A page imports `src/web/index.js` (the live speed, the sessions, the recorder);\nit is what npm receives. For the drivers the entry is `src/common/metrics.lua` (`metrics.engine.metrics`), the\npure typing-speed and n-gram functions. The other modules of `src/common/`\nare required by name the same way (`metrics.engine.capture.*`,\n`metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). None of them makes an\nOS call: a driver hands its file reader, path resolver and time zone in\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`,\n`maintenance`), which `npm run test:metrics-shared-purity` enforces. The\nscripts of `src/web/` define the dashboard helpers' globals\n(`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` ranks hotstrings and families and measures the habit of\nusing them. The typing dashboard draws the habit from the daily totals it\nalready holds. The rankings name triggers, which are user text, so the page\nasks for them apart: action `hotstring_usage` with `request_id`, `start_date`,\n`end_date` and `apps`, sent only while the card is on screen. The host answers\n`window.receive_hotstring_usage(usage, request_id)`, with `null` when it could\nnot read its store:\n\n```json\n{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}\n```\n\n`unreadable` counts the uses whose trigger the vault could not open, `locked`\nsays the vault is locked on this computer, `incomplete` that a query failed.\nThe answer never joins the range payload, which macOS and Windows save in clear\nso the next window opens at once. The rules live in\n`src/common/view/hotstring_usage.lua` (open each row, count, page by page) and\n`src/common/privacy/hotstring_family.lua`: `events_hotstring.h_type` stays in\nclear, so it holds a shipped family's name and nothing else, `personal` for a\ngroup the user made and `extensions` for a pack's. Windows runs twins of both\nand replays the same vectors (`corpus/metrics/hotstring_usage_vectors.json`).\n\nThe engine still requires these modules of the app's shared tree, an explicit\ndependency until they get a home of their own (the services and core\nbatches):\n\n- `core.fs.engine.native_path` (path text)\n- `core.fs.engine.sqlite.literal` and `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`,\n  `core.text.engine.table_util` and `core.text.engine.unicode_case`\n- `settings.engine.keys` and `settings.engine.value_check`"
 					},
 					{
 						"heading": "Data",
@@ -10303,6 +10303,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/metrics"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import {\n\tMETRICS_WPM,\n\tRECORDER_TIMINGS,\n\tcreateLiveWpm,\n\tcreateSessionTracker\n} from '@ergopti/metrics';\n\nconst speed = createLiveWpm(\n\t{\n\t\twindow_ms: RECORDER_TIMINGS.wpm_window_ms,\n\t\tmin_duration_ms: RECORDER_TIMINGS.wpm_min_duration_ms,\n\t\tidle_reset_ms: RECORDER_TIMINGS.wpm_idle_reset_ms\n\t},\n\tMETRICS_WPM\n);\nconst session = createSessionTracker({ micro_idle_ms: 30_000, session_timeout_ms: 300_000 });\n\n// One character every 150 ms, for six seconds.\nfor (let at = 0; at <= 6000; at += 150) {\n\tspeed.record(1, at);\n\tfor (const event of session.input(at, true)) console.log(event.kind);\n}\nconsole.log(`${speed.wpm(6000)} words per minute`);\nconsole.log(`${speed.wpm(20_000)} after a pause`);\nfor (const event of session.tick(400_000)) console.log(event.kind, event.duration_ms);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "session_start\n82 words per minute\n0 after a pause\nsession_end 6000"
+					},
+					{
 						"section": "Public API",
 						"language": "json",
 						"code": "{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}"
@@ -10321,7 +10336,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Statistiques de frappe et d’utilisation des applications. Le paquet réunit le moteur partagé, le SQL et les requêtes de la base keystats, la vie privée et la vitesse en mots par minute (WPM). Il contient aussi les scripts des tableaux de bord, ainsi que la capture et le stockage de chaque pilote.",
+					"description": "Statistiques de frappe et d’utilisation des applications. Le paquet réunit le moteur partagé, le SQL et les requêtes de la base keystats, la vie privée et la vitesse en mots par minute (WPM). Il contient aussi les scripts des tableaux de bord, ainsi que la capture et le stockage de chaque pilote. Installé depuis npm, il mesure la frappe dans une page : la vitesse en direct, les sessions et les pauses, les appuis par touche et par doigt. Rien n’y est enregistré ni envoyé.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -10329,7 +10344,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/metrics.lua` (`metrics.engine.metrics`), les fonctions pures de vitesse\nde frappe et de n-grammes. Les autres modules de `src/common/` se chargent par leur nom de la même façon\n(`metrics.engine.capture.*`, `metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). Aucun n’appelle le système :\nc’est le pilote qui leur fournit son lecteur de fichiers, sa résolution des chemins et son fuseau horaire\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`, `maintenance`). La commande\n`npm run test:metrics-shared-purity` fait respecter cette règle. Les scripts de `src/web/` définissent les variables globales dont se\nservent les tableaux de bord (`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` classe les hotstrings et leurs familles, et mesure l’habitude de s’en servir. Le tableau\nde bord de la frappe dessine cette habitude à partir des totaux quotidiens qu’il possède déjà. Les classements,\neux, citent les abréviations, qui sont du texte de l’utilisateur. La page les demande donc à part, avec l’action\n`hotstring_usage` et ses champs `request_id`, `start_date`, `end_date` et `apps`, envoyée seulement tant que la\ncarte est à l’écran. L’hôte répond par `window.receive_hotstring_usage(usage, request_id)`, avec `null` s’il n’a pas\npu lire sa base :\n\n```json\n{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}\n```\n\n`unreadable` compte les utilisations dont le coffre n’a pas pu déchiffrer l’abréviation, `locked` indique que le\ncoffre est verrouillé sur cet ordinateur, et `incomplete` qu’une requête a échoué. La réponse n’est jamais jointe\naux données de la période, que macOS et Windows enregistrent en clair pour que la fenêtre suivante s’ouvre tout de\nsuite. Les règles se trouvent dans `src/common/view/hotstring_usage.lua` (déchiffrer chaque ligne, compter, page par\npage) et dans `src/common/privacy/hotstring_family.lua`. Comme `events_hotstring.h_type` reste en clair, il ne\ncontient que le nom d’une famille livrée avec l’application. Un groupe créé par l’utilisateur y devient `personal`,\net celui d’un pack d’extension `extensions`. Windows a son propre équivalent des deux modules et rejoue les mêmes\nvecteurs (`corpus/metrics/hotstring_usage_vectors.json`).\n\nLe moteur dépend encore de quelques modules de l’arborescence partagée de l’application. Cette dépendance reste\nexplicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacrés aux services et au cœur :\n\n- `core.fs.engine.native_path` (texte des chemins)\n- `core.fs.engine.sqlite.literal` et `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`, `core.text.engine.table_util` et\n  `core.text.engine.unicode_case`\n- `settings.engine.keys` et `settings.engine.value_check`"
+							"markdown": "Une page importe `src/web/index.js` (la vitesse en direct, les sessions, l’enregistreur) : c’est aussi ce que reçoit\nnpm. Pour les pilotes, le point d’entrée est `src/common/metrics.lua` (`metrics.engine.metrics`), les fonctions pures de vitesse\nde frappe et de n-grammes. Les autres modules de `src/common/` se chargent par leur nom de la même façon\n(`metrics.engine.capture.*`, `metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). Aucun n’appelle le système :\nc’est le pilote qui leur fournit son lecteur de fichiers, sa résolution des chemins et son fuseau horaire\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`, `maintenance`). La commande\n`npm run test:metrics-shared-purity` fait respecter cette règle. Les scripts de `src/web/` définissent les variables globales dont se\nservent les tableaux de bord (`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` classe les hotstrings et leurs familles, et mesure l’habitude de s’en servir. Le tableau\nde bord de la frappe dessine cette habitude à partir des totaux quotidiens qu’il possède déjà. Les classements,\neux, citent les abréviations, qui sont du texte de l’utilisateur. La page les demande donc à part, avec l’action\n`hotstring_usage` et ses champs `request_id`, `start_date`, `end_date` et `apps`, envoyée seulement tant que la\ncarte est à l’écran. L’hôte répond par `window.receive_hotstring_usage(usage, request_id)`, avec `null` s’il n’a pas\npu lire sa base :\n\n```json\n{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}\n```\n\n`unreadable` compte les utilisations dont le coffre n’a pas pu déchiffrer l’abréviation, `locked` indique que le\ncoffre est verrouillé sur cet ordinateur, et `incomplete` qu’une requête a échoué. La réponse n’est jamais jointe\naux données de la période, que macOS et Windows enregistrent en clair pour que la fenêtre suivante s’ouvre tout de\nsuite. Les règles se trouvent dans `src/common/view/hotstring_usage.lua` (déchiffrer chaque ligne, compter, page par\npage) et dans `src/common/privacy/hotstring_family.lua`. Comme `events_hotstring.h_type` reste en clair, il ne\ncontient que le nom d’une famille livrée avec l’application. Un groupe créé par l’utilisateur y devient `personal`,\net celui d’un pack d’extension `extensions`. Windows a son propre équivalent des deux modules et rejoue les mêmes\nvecteurs (`corpus/metrics/hotstring_usage_vectors.json`).\n\nLe moteur dépend encore de quelques modules de l’arborescence partagée de l’application. Cette dépendance reste\nexplicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacrés aux services et au cœur :\n\n- `core.fs.engine.native_path` (texte des chemins)\n- `core.fs.engine.sqlite.literal` et `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`, `core.text.engine.table_util` et\n  `core.text.engine.unicode_case`\n- `settings.engine.keys` et `settings.engine.value_check`"
 						},
 						{
 							"heading": "Données",
@@ -10356,16 +10371,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Added the ledger row format 2 (`catalog/common/ledger_rows.json`, `src/common/journal/row_format.lua`): one rule cuts the typing ledger into rows on Windows, macOS and Linux, and each keystroke keeps only the metadata a reader uses. A row is dated by its first keystroke and never holds keys of two local days.",
-						"Added the pure codec of the metrics vault (`src/common/privacy/vault_codec.lua`): the version 2 envelope that names its key and carries an HMAC, key ids, and the recovery code. No driver writes version 2 envelopes yet.",
-						"Added the metrics vault keyring (`src/common/privacy/vault_keyring.lua`): a random folder key wrapped in `vault.key` by the recovery code and by each device's own key. Once a keyring is attached, the shared typed-text cipher seals version 2, refuses a value whose MAC fails, and refuses to store typed text while the vault is locked on the device.",
-						"Added the vault pass of the typed-text migration: clear and version 1 values are sealed row by row, each new envelope is opened again before the old form is dropped, and a value of another machine is kept. `journal/ledger_rewrite.lua` seals a stored `data.sql` the same way, resumably, while rows are appended.",
-						"Hardened the metrics vault before any driver creates one: values are sealed under random IVs, a write of `vault.key` counts only once it reads back, each device heals a lost file or line from its own copy, two vaults created before a sync keep both keys, a cut line refuses the file, and a file cannot ask for an unbounded derivation. `text_crypto.lua` no longer composes commands that carry a key.",
-						"Created from the shared metrics engine, its data and its dashboard helpers, served to the app at their old paths by generated mounts.",
-						"`src/web/metrics_hotstrings.js`: rank hotstrings and families by uses or time saved, and compare the habit of using them with the previous period."
+						"First version: the live speed, the session tracker and the typing recorder, with type declarations."
 					]
 				}
 			],
@@ -10539,7 +10548,7 @@
 			"parent": null,
 			"dir": "packages/services/updater",
 			"description": "Finds, checks and installs the app's new releases on each update channel, with the signed assets and the version ordering every driver shares.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -10589,7 +10598,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/updater",
-				"summary": "Finds, checks and installs the app's new releases on each update channel,\nwith the signed assets and the version ordering every driver shares.",
+				"summary": "Decides whether a release is newer than the installed one, and when to look for one.\n\n- **Version ordering**: the SemVer order, prereleases included, exact even for numbers above 2^53. A tag that is not\n  a version is never « newer », so an odd tag cannot start an update.\n- **Check schedule** (`@ergopti/updater/schedule`): when the next check is due, from the last success, the failures\n  since and the time the app started.\n\nBoth are pure functions: no network, no timer, no dependency. Downloading and installing stay yours.\n\n```sh\nnpm install @ergopti/updater\n```\n\n<!-- example -->\n\n```js\nimport { compareVersions, isNewerVersion } from '@ergopti/updater';\n\nconsole.log(isNewerVersion('v2.5.0', '2.5.0-dev.4'));\nconsole.log(isNewerVersion('nightly', '2.5.0'));\nconsole.log(['2.5.0', '2.5.0-dev.10', '2.4.9', '2.5.0-dev.9'].sort(compareVersions).join(' < '));\n```\n\nIt prints:\n\n```text\ntrue\nfalse\n2.4.9 < 2.5.0-dev.9 < 2.5.0-dev.10 < 2.5.0\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -10597,7 +10606,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/data/version.js`, the canonical version\nordering every driver replays (`catalog/common/version_vectors.json`);\n`src/common/data/schedule.js` is the check schedule. `src/common/engine/` is\nthe shared Lua engine, and `src/<os>/engine/` and `src/<os>/adapters/` hold\neach driver's side (`src/linux/native/` the archive publication helper in C)."
+						"markdown": "The public entry is `src/common/data/version.js`, the canonical version\nordering every driver replays (`catalog/common/version_vectors.json`);\n`src/common/data/schedule.js` is the check schedule. `src/common/engine/` is\nthe shared Lua engine, and `src/<os>/engine/` and `src/<os>/adapters/` hold\neach driver's side (`src/linux/native/` the archive publication helper in C).\n\nnpm receives the two JavaScript files alone."
 					},
 					{
 						"heading": "Data",
@@ -10618,6 +10627,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/updater"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { compareVersions, isNewerVersion } from '@ergopti/updater';\n\nconsole.log(isNewerVersion('v2.5.0', '2.5.0-dev.4'));\nconsole.log(isNewerVersion('nightly', '2.5.0'));\nconsole.log(['2.5.0', '2.5.0-dev.10', '2.4.9', '2.5.0-dev.9'].sort(compareVersions).join(' < '));"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "true\nfalse\n2.4.9 < 2.5.0-dev.9 < 2.5.0-dev.10 < 2.5.0"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:version-compare-contract"
@@ -10626,7 +10650,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Trouve, vérifie et installe les nouvelles versions de l’application sur chaque canal de mise à jour, avec les fichiers signés et l’ordre des versions que partagent tous les pilotes.",
+					"description": "Trouve, vérifie et installe les nouvelles versions de l’application sur chaque canal de mise à jour, avec les fichiers signés et l’ordre des versions que partagent tous les pilotes. Installé depuis npm, il dit si une version est plus récente qu’une autre et quand chercher la suivante ; le téléchargement et l’installation restent à l’application qui s’en sert.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -10634,7 +10658,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/data/version.js`, l’ordre des versions qui fait référence et que tous\nles pilotes rejouent (`catalog/common/version_vectors.json`). Le calendrier des recherches de mises à jour est\ndéfini dans `src/common/data/schedule.js`. Le moteur Lua partagé se trouve dans `src/common/engine/`, et la\npartie propre à chaque pilote dans `src/<os>/engine/` et `src/<os>/adapters/`. L’utilitaire en C qui publie les\narchives est dans `src/linux/native/`."
+							"markdown": "Le point d’entrée public est `src/common/data/version.js`, l’ordre des versions qui fait référence et que tous\nles pilotes rejouent (`catalog/common/version_vectors.json`). Le calendrier des recherches de mises à jour est\ndéfini dans `src/common/data/schedule.js`. Le moteur Lua partagé se trouve dans `src/common/engine/`, et la\npartie propre à chaque pilote dans `src/<os>/engine/` et `src/<os>/adapters/`. L’utilitaire en C qui publie les\narchives est dans `src/linux/native/`.\n\nnpm ne reçoit que les deux fichiers JavaScript."
 						},
 						{
 							"heading": "Données",
@@ -10657,10 +10681,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the updater folders of the app tree; the update windows and menus stay in the app."
+						"First version: the version ordering and the update-check schedule, with type declarations."
 					]
 				}
 			],

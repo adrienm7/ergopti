@@ -107,9 +107,9 @@ try {
 		if (pkg.publishConfig)
 			fs.writeFileSync(path.join(copy, dir, 'package.json'), JSON.stringify(pkg, null, '\t'));
 	}
-	const [keyviz, layouts, metrics] = ['keyviz', 'layouts', 'metrics'].map((name) =>
-		byName.get(`@ergopti/${name}`)
-	);
+	const [keyviz, layouts] = ['keyviz', 'layouts'].map((name) => byName.get(`@ergopti/${name}`));
+	const internal = dirs.find((dir) => json(dir).private);
+	const internalVersion = json(internal).version;
 	const before = json(keyviz).version;
 	fs.writeFileSync(path.join(waiting, 'z.md'), GOOD.replace('zz', 'keyviz'));
 	const env = isolatedGitEnv();
@@ -122,7 +122,7 @@ try {
 	const after = `${major}.${minor + 1}.0`;
 	assert.equal(json(keyviz).version, after, 'a minor change bumps the minor version');
 	assert.equal(json(layouts).dependencies['@ergopti/keyviz'], after, 'its dependents follow');
-	assert.equal(json(metrics).version, '0.0.0', 'a private package keeps its version');
+	assert.equal(json(internal).version, internalVersion, 'a private package keeps its version');
 	const changelog = fs.readFileSync(path.join(copy, keyviz, 'CHANGELOG.md'), 'utf8');
 	assert.ok(
 		changelog.startsWith(`<!-- ${keyviz}/CHANGELOG.md -->\n\n# @ergopti/keyviz\n\n## ${after}\n`),

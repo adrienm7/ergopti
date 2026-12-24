@@ -224,11 +224,9 @@ async function compile(stage, entries) {
 function publishedManifest(pkg) {
 	const { exports: publicExports, classicScripts, include, ...publishConfig } = pkg.publishConfig;
 	const published = { ...pkg, exports: publicExports, publishConfig };
-	// The repository's entry is one of the scripts the module was joined from.
-	if (classicScripts) {
-		delete published.main;
-		published.type = 'module';
-	}
+	// The repository's entry may be a driver's; an installer reads "exports" alone.
+	delete published.main;
+	if (classicScripts) published.type = 'module';
 	for (const field of REPOSITORY_FIELDS) delete published[field];
 	return published;
 }
