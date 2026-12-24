@@ -1414,6 +1414,14 @@
 			"args": ["tools/test/test-stress-conditions.cjs"],
 			"repro": "npm run test:stress-conditions",
 			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "corpus-replayed",
+			"ordinal": 1003,
+			"name": "shared tables: each is read by a check and replayed on every OS, or the ledger says why not",
+			"cmd": "node",
+			"args": ["tools/test/test-corpus-replayed.cjs"],
+			"repro": "npm run test:corpus-replayed"
 		}
 	]
 }
