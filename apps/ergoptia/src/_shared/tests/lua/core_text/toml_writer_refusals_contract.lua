@@ -215,6 +215,11 @@ local function register_case_twins(helpers)
 						eq(pack(writer.take_case_twin_notice()), { count = 1, nil }, "a notice is taken once")
 					end)
 			end
+			-- A TOML key may spell a placeholder: it is part of the name, not of the text.
+			with_twins({}, function(_, _, refuse, shown)
+				refuse("a{2}b"); refuse("a{1}b")
+				eq({ shown[1][1], shown[2][1] }, { "menu.A{2}B has a twin: Clean!", "menu.A{1}B has a twin: Clean!" })
+			end)
 			with_twins({ text = { ["dialog.config_save.case_twin"] = "A twin exists" } }, function(writer, env, refuse, shown)
 				refuse("key")
 				eq(shown, {}, "a notice that cannot name the setting is not shown"); eq(env.take_levels(), "error")

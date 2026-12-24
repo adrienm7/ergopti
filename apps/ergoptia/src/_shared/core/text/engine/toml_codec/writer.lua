@@ -83,17 +83,15 @@ local function report_case_twin(setting, admission, legacy_notice)
 		if legacy_notice then case_twin_shown, case_twin_shown_at = setting, now end
 		return true
 	end
-	-- Literal replacement: a setting name may hold characters gsub would interpret.
 	local message = i18n.get("dialog.config_save.case_twin")
-	local first, last = message:find("{1}", 1, true)
 	-- A notice that cannot name the setting leaves the user no way to find it.
-	if not first then
+	if not message:find("{1}", 1, true) then
 		Logger.error(LOG, "The case-twin notice has no {1} placeholder for setting '%s'.", setting)
 		return false
 	end
-	message = message:sub(1, first - 1) .. setting .. message:sub(last + 1)
-	first, last = message:find("{2}", 1, true)
-	if first then message = message:sub(1, first - 1) .. i18n.get("menu.global.clean_unused_keys") .. message:sub(last + 1) end
+	-- One pass over the text: a setting name may itself hold "{2}" or "%1", and
+	-- gsub inserts a table's values literally.
+	message = message:gsub("{([12])}", { ["1"] = setting, ["2"] = i18n.get("menu.global.clean_unused_keys") })
 	if not notice_admitted(admission) then return false end
 	local shown, detail = pcall(case_twin_reporter, message, admission)
 	if not shown or detail == false then
