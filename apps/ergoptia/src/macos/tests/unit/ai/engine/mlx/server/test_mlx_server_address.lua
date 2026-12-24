@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_server_address.lua
+--- tests/unit/ai/engine/mlx/server/test_mlx_server_address.lua
 
 --- ==============================================================================
 --- MODULE: MLX controller — server address resolution and port change

@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_discovery_active_model.lua
+--- tests/unit/ai/engine/mlx/discovery/test_mlx_discovery_active_model.lua
 
 --- ==============================================================================
 --- MODULE: MLX discovery — model identifiers
@@ -21,7 +21,13 @@ local World = require("tests.support.ai.engine.mlx_adapter_world")
 -- ====================================
 -- ====================================
 
-helpers.describe("MLX active-model argument", function()
+local rejected = {
+	{ name = "an absent file", set = function(file) file.status = "absent" end },
+	{ name = "an unreadable identity", set = function(file) file.identity = "file" end },
+	{ name = "a directory", set = function(file) file.identity.mode = "directory" end },
+}
+
+helpers.describe("MLX active-model argument, part 1", function()
 	helpers.it("returns the trimmed content and reuses it while the file is unchanged", function()
 		World.discovery(function(world, discovery)
 			world.publish_model("  /models/a b\n")
@@ -55,11 +61,6 @@ helpers.describe("MLX active-model argument", function()
 		end)
 	end
 
-	local rejected = {
-		{ name = "an absent file", set = function(file) file.status = "absent" end },
-		{ name = "an unreadable identity", set = function(file) file.identity = "file" end },
-		{ name = "a directory", set = function(file) file.identity.mode = "directory" end },
-	}
 	for _, case in ipairs(rejected) do
 		helpers.it("refuses " .. case.name .. " and forgets the cached value", function()
 			World.discovery(function(world, discovery)
@@ -94,7 +95,9 @@ helpers.describe("MLX active-model argument", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("MLX active-model argument, part 2", function()
 	for _, path in ipairs({ "", false }) do
 		helpers.it("asks the file system nothing for a " .. type(path) .. " path", function()
 			World.discovery(function(world, discovery)

@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_process_group_guard.lua
+--- tests/unit/ai/engine/mlx/server/test_mlx_process_group_guard.lua
 
 --- ==============================================================================
 --- MODULE: MLX controller — process-group guard and stray-server sweep
@@ -60,21 +60,21 @@ local function run_sweep(script, processes)
 	return (output:gsub("%s+$", ""):gsub("\n", " ")), (killed:gsub("%s+$", ""))
 end
 
-helpers.describe("MLX stray-server sweep", function()
-	--- Captures the sweep one PGID report spawns and runs it.
-	local function sweep(processes)
-		local output, killed
-		World.run(nil, function(world, api)
-			api.set_active_server_pgid("400")
-			local task = world.tasks[1]
-			helpers.assert_eq({ task.executable, task.args[1], #task.args, task.start_calls },
-				{ "/bin/bash", "-c", 2, 1 })
-			helpers.assert_nil(task.on_chunk, "the sweep streams nothing")
-			output, killed = run_sweep(task.args[2], processes)
-		end)
-		return output, killed
-	end
+--- Captures the sweep one PGID report spawns and runs it.
+local function sweep(processes)
+	local output, killed
+	World.run(nil, function(world, api)
+		api.set_active_server_pgid("400")
+		local task = world.tasks[1]
+		helpers.assert_eq({ task.executable, task.args[1], #task.args, task.start_calls },
+			{ "/bin/bash", "-c", 2, 1 })
+		helpers.assert_nil(task.on_chunk, "the sweep streams nothing")
+		output, killed = run_sweep(task.args[2], processes)
+	end)
+	return output, killed
+end
 
+helpers.describe("MLX stray-server sweep", function()
 	helpers.it("kills servers and port holders of other groups, never its own", function()
 		local output, killed = sweep({
 			{ pid = 401, pgid = 400, comm = "python3.11", args = "python -m mlx_lm server", listens = true },
@@ -169,9 +169,9 @@ end)
 -- ================================
 -- ================================
 
-helpers.describe("MLX cold-launch window", function()
-	local AWAITING = { awaiting_pgid = true }
+local AWAITING = { awaiting_pgid = true }
 
+helpers.describe("MLX cold-launch window, part 1", function()
 	helpers.it("opens only for an explicit true and refuses other options", function()
 		World.run(nil, function(world, api)
 			helpers.assert_eq(api.reset_endpoints(), true)
@@ -243,7 +243,9 @@ helpers.describe("MLX cold-launch window", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("MLX cold-launch window, part 2", function()
 	helpers.it("closes at the PGID report", function()
 		World.run(nil, function(world, api)
 			api.reset_endpoints(AWAITING)
@@ -292,6 +294,8 @@ helpers.describe("MLX cold-launch window", function()
 				helpers.assert_eq(api.reset_endpoints(AWAITING), false)
 				helpers.assert_eq(world.logged("error", "PGID pending timeout did not commit"), 1)
 				helpers.assert_eq(world.logged("error", "SCRIPTED_AFTER"), outcome == "throw" and 1 or 0)
+				local answered = outcome == "refuse" or outcome == "debt"
+				helpers.assert_eq(world.logged("error", "fail-closed: table"), answered and 1 or 0)
 				helpers.assert_eq(api.is_load_failed(), true, "a refused launch gives no fresh verdict")
 				helpers.assert_eq(#world.live(15), outcome == "debt" and 1 or 0)
 				helpers.assert_eq(api.reset_endpoints(), true)
@@ -312,14 +316,14 @@ end)
 -- =================================
 -- =================================
 
-helpers.describe("MLX endpoint reset", function()
-	local refusals = {
-		["false"] = function() return false end,
-		["nil"] = function() return nil end,
-		["throw"] = function() error("SCRIPTED") end,
-		["missing"] = false,
-	}
+local refusals = {
+	["false"] = function() return false end,
+	["nil"] = function() return nil end,
+	["throw"] = function() error("SCRIPTED") end,
+	["missing"] = false,
+}
 
+helpers.describe("MLX endpoint reset", function()
 	for name, refusal in pairs(refusals) do
 		helpers.it("is false while the discovery reset answers " .. name, function()
 			local double = World.known_discovery()

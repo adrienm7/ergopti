@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_discovery_settlement.lua
+--- tests/unit/ai/engine/mlx/discovery/test_mlx_discovery_settlement.lua
 
 --- ==============================================================================
 --- MODULE: MLX discovery — activity, revocation and settlement
@@ -165,7 +165,7 @@ end)
 -- ==================================
 -- ==================================
 
-helpers.describe("MLX discovery refused cleanup", function()
+helpers.describe("MLX discovery refused cleanup, part 1", function()
 	for _, operation in ipairs({ "stop", "reset", "resume" }) do
 		for _, outcome in ipairs({ "false", "nil", "throw" }) do
 			helpers.it(operation .. " is false after a poll timer cancellation answering " .. outcome, function()
@@ -237,7 +237,9 @@ helpers.describe("MLX discovery refused cleanup", function()
 			helpers.assert_eq(discovery.discover(), true)
 		end)
 	end)
+end)
 
+helpers.describe("MLX discovery refused cleanup, part 2", function()
 	helpers.it("refuses a task that cannot be terminated and a client that cannot be cancelled", function()
 		World.discovery(function(world, discovery)
 			world.spawn_outcomes = { "no_terminate" }
@@ -279,7 +281,7 @@ end)
 -- ======================================
 -- ======================================
 
-helpers.describe("MLX discovery settlement observer", function()
+helpers.describe("MLX discovery settlement observer, part 1", function()
 	helpers.it("refuses a non-callable observer and answers an idle owner at once", function()
 		World.discovery(function(world, discovery)
 			helpers.assert_eq(discovery.onSettled("later"), false)
@@ -350,7 +352,9 @@ helpers.describe("MLX discovery settlement observer", function()
 			helpers.assert_eq({ first.n, second.n }, { 1, 1 })
 		end)
 	end)
+end)
 
+helpers.describe("MLX discovery settlement observer, part 2", function()
 	helpers.it("waits for the POST probe the client could not cancel", function()
 		World.discovery(function(world, discovery)
 			world.probe.cancel_outcomes = { "false" }
@@ -421,7 +425,9 @@ helpers.describe("MLX discovery settlement observer", function()
 			helpers.assert_eq(world.logged("error", "Discovery retained non-observable cleanup debt"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("MLX discovery settlement observer, part 3", function()
 	for _, outcome in ipairs({ "false", "nil", "throw" }) do
 		helpers.it("reports a timer observation answering " .. outcome .. " and can retry it", function()
 			World.discovery(function(world, discovery)

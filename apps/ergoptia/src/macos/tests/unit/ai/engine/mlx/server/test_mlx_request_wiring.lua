@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_request_wiring.lua
+--- tests/unit/ai/engine/mlx/server/test_mlx_request_wiring.lua
 
 --- ==============================================================================
 --- MODULE: MLX controller — availability, delegation and stream cancellation
@@ -20,26 +20,26 @@ local World = require("tests.support.ai.engine.mlx_adapter_world")
 -- ===============================
 -- ===============================
 
-helpers.describe("MLX server availability", function()
-	--- Answers one availability check and returns what the callbacks received.
-	local function check(status)
-		local received = {}
-		World.run(nil, function(world, api)
-			api.check_availability("m", function(...) received = { "available", select("#", ...) } end,
-				function(...) received = { "missing", select("#", ...), ... } end)
-			helpers.assert_eq(#world.requests, 1)
-			local request = world.check_client.requests[1]
-			helpers.assert_eq({ request.method, request.url, request.headers },
-				{ "GET", World.BASE_URL .. "/v1/models", {} })
-			helpers.assert_eq(world.logged("debug", "Checking MLX server availability"), 1)
-			request.answer(status)
-			local available = status == 200
-			helpers.assert_eq(world.logged("info", "MLX server is available."), available and 1 or 0)
-			helpers.assert_eq(world.logged("warn", "MLX server is missing or unreachable."), available and 0 or 1)
-		end)
-		return received
-	end
+--- Answers one availability check and returns what the callbacks received.
+local function check(status)
+	local received = {}
+	World.run(nil, function(world, api)
+		api.check_availability("m", function(...) received = { "available", select("#", ...) } end,
+			function(...) received = { "missing", select("#", ...), ... } end)
+		helpers.assert_eq(#world.requests, 1)
+		local request = world.check_client.requests[1]
+		helpers.assert_eq({ request.method, request.url, request.headers },
+			{ "GET", World.BASE_URL .. "/v1/models", {} })
+		helpers.assert_eq(world.logged("debug", "Checking MLX server availability"), 1)
+		request.answer(status)
+		local available = status == 200
+		helpers.assert_eq(world.logged("info", "MLX server is available."), available and 1 or 0)
+		helpers.assert_eq(world.logged("warn", "MLX server is missing or unreachable."), available and 0 or 1)
+	end)
+	return received
+end
 
+helpers.describe("MLX server availability", function()
 	helpers.it("is available only on a 200", function()
 		helpers.assert_eq(check(200), { "available", 0 })
 		helpers.assert_eq(check(404), { "missing", 1, false })
@@ -70,7 +70,7 @@ end)
 -- =============================
 -- =============================
 
-helpers.describe("MLX request delegation", function()
+helpers.describe("MLX request delegation, part 1", function()
 	helpers.it("feeds the request engine with the live discovery getters", function()
 		World.run(nil, function(world, api, discovery)
 			local ctx = world.inference.ctx
@@ -136,7 +136,9 @@ helpers.describe("MLX request delegation", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("MLX request delegation, part 2", function()
 	helpers.it("refuses a raw request without a receiver", function()
 		World.run(nil, function(world, api)
 			local ok, detail = pcall(api.request_raw, "m", "", "f", "t", 0, 1, nil)
@@ -164,25 +166,25 @@ end)
 -- ======================================
 -- ======================================
 
-helpers.describe("MLX stream cancellation", function()
-	--- Puts one curl handle in the stream state the engine shares.
-	local function stream_task(world, mode)
-		local task = { settled = false }
-		function task.isSettled() return task.settled end
-		function task.onSettled(observer) task.observer = observer; return true end
-		function task.terminate()
-			if mode == "refuse" then return false, "refused" end
-			if mode == "settle" then
-				task.settled = true
-				task.observer()
-				return true, "settled"
-			end
-			return true, "pending"
+--- Puts one curl handle in the stream state the engine shares.
+local function stream_task(world, mode)
+	local task = { settled = false }
+	function task.isSettled() return task.settled end
+	function task.onSettled(observer) task.observer = observer; return true end
+	function task.terminate()
+		if mode == "refuse" then return false, "refused" end
+		if mode == "settle" then
+			task.settled = true
+			task.observer()
+			return true, "settled"
 		end
-		world.inference.ctx.stream.task = task
-		return task
+		return true, "pending"
 	end
+	world.inference.ctx.stream.task = task
+	return task
+end
 
+helpers.describe("MLX stream cancellation", function()
 	helpers.it("retires the callbacks of the superseded stream even when idle", function()
 		World.run(nil, function(world, api)
 			helpers.assert_eq(api.cancel_streaming(), true)

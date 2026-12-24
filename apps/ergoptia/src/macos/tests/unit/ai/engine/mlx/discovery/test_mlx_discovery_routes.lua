@@ -1,4 +1,4 @@
---- tests/unit/ai/engine/mlx/test_mlx_discovery_routes.lua
+--- tests/unit/ai/engine/mlx/discovery/test_mlx_discovery_routes.lua
 
 --- ==============================================================================
 --- MODULE: MLX discovery — route probing and publication
@@ -119,7 +119,7 @@ end)
 -- ==============================
 -- ==============================
 
-helpers.describe("MLX discovery probe sequence", function()
+helpers.describe("MLX discovery probe sequence, part 1", function()
 	helpers.it("sends each kind its own one-token JSON payload", function()
 		World.discovery(function(world, discovery)
 			discovery.discover()
@@ -185,7 +185,9 @@ helpers.describe("MLX discovery probe sequence", function()
 			helpers.assert_eq(#world.probe.requests, 4)
 		end)
 	end)
+end)
 
+helpers.describe("MLX discovery probe sequence, part 2", function()
 	helpers.it("answers its waiters but stays undiscovered when every route is 404", function()
 		World.discovery(function(world, discovery)
 			local answered = 0
