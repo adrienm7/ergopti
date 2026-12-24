@@ -200,13 +200,7 @@ helpers.describe("Ollama checker journal of what a run left behind", function()
 
 	helpers.it("records a retained native bootstrap", function()
 		F.run(nil, function(state, checker)
-			state.managed_prepare = function()
-				return { executable = "/fixture/guardian", arguments = {},
-					rollback = function() return true end, bind_input = function() return true end,
-					mark_start_attempted = function() return true end, settle = function() return false end },
-					true, { is_current = function() return true end,
-						bind_environment = function() return true end }
-			end
+			F.managed_preparation(state, { settle = false })
 			checker.install_native_for_selection("decision", F.RESOLVED_BIN, "native_managed",
 				F.NATIVE_DIR, "/models")
 			state.tasks[1]:complete(0)
@@ -325,14 +319,7 @@ helpers.describe("Ollama checker names of its task", function()
 
 	helpers.it("names the owner of a refused termination at commit", function()
 		F.run({ terminate_result = false }, function(state, checker)
-			local queries = 0
-			state.managed_prepare = function()
-				return { executable = "/fixture/guardian", arguments = {},
-					rollback = function() return true end, bind_input = function() return true end,
-					mark_start_attempted = function() return true end, settle = function() return true end },
-					true, { is_current = function() queries = queries + 1; return queries < 10 end,
-						bind_environment = function() return true end }
-			end
+			F.managed_preparation(state, { lapses_at = 10 })
 			checker.install_native_for_selection("decision", F.RESOLVED_BIN, "native_managed",
 				F.NATIVE_DIR, "/models")
 			lifecycle(state, "Ollama bootstrap commit rollback task termination was refused.")

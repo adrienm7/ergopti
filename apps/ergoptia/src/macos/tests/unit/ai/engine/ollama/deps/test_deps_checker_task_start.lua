@@ -87,7 +87,9 @@ helpers.describe("Ollama checker refused start", function()
 			helpers.assert_eq(heard, { "first" })
 		end)
 	end)
+end)
 
+helpers.describe("Ollama checker completion before the start", function()
 	helpers.it("treats a completion delivered at creation as a failed start", function()
 		run(nil, function(state, checker, check, verdicts)
 			local new = hs.task.new
@@ -101,6 +103,7 @@ helpers.describe("Ollama checker refused start", function()
 			helpers.assert_eq(checker.get_failure_message(), "ollama.deps_task_start_failed")
 			helpers.assert_eq(checker.is_task_running(), false)
 			helpers.assert_eq(verdicts, { false })
+			helpers.assert_eq(#state.daemon_requests, 0, "a task that never started provisioned nothing")
 		end)
 	end)
 end)
@@ -146,6 +149,9 @@ helpers.describe("Ollama checker output during the start", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Ollama checker pause inside the start", function()
 	helpers.it("rolls the start back when a pause revokes the intent inside it", function()
 		local state_ref
 		run({ start_hook = function() pause(state_ref) end }, function(state, checker, check, verdicts)
@@ -156,7 +162,8 @@ helpers.describe("Ollama checker output during the start", function()
 			state.tasks[1]:complete(143)
 			state.paused, state.start_hook = false, nil
 			helpers.assert_true(checker.check_and_install_deps(nil))
-			helpers.assert_eq(verdicts, {})
+			state.tasks[2]:complete(1)
+			helpers.assert_eq(verdicts, {}, "the dropped caller hears no later run")
 		end)
 	end)
 

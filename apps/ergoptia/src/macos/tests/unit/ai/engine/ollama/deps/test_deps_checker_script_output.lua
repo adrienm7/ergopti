@@ -192,6 +192,17 @@ helpers.describe("Ollama checker window identity", function()
 	local unreadable = {
 		{ name = "the window has no session identity",
 			arrange = function(window) window.session_id = nil end },
+		{ name = "the session query only answers after the window opened",
+			arrange = function(window)
+				local query, opened = window.session_id, false
+				window.session_id = function()
+					if not opened then
+						opened = true
+						error("not ready")
+					end
+					return query()
+				end
+			end },
 		{ name = "the session query raises",
 			arrange = function(window) window.session_id = function() error("no session") end end },
 	}

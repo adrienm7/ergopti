@@ -322,6 +322,24 @@ function M.wrote(state, level, message, tag)
 	return false
 end
 
+--- Makes the managed preparation answer a guardian that accepts every step.
+--- @param options table|nil `lapses_at` numbers the currency query from which
+---   the choice stops being current; `mark` and `settle` set to false refuse.
+function M.managed_preparation(state, options)
+	options = options or {}
+	local queries = 0
+	local function accept() return true end
+	local guardian = { executable = "/fixture/guardian", arguments = {}, rollback = accept,
+		bind_input = accept,
+		mark_start_attempted = function() return options.mark ~= false end,
+		settle = function() return options.settle ~= false end }
+	local context = { bind_environment = accept, is_current = function()
+		queries = queries + 1
+		return queries < (options.lapses_at or math.huge)
+	end }
+	state.managed_prepare = function() return guardian, true, context end
+end
+
 --- Returns the live timer of one delay, newest first.
 function M.live_timer(state, delay)
 	for index = #state.timers, 1, -1 do

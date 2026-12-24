@@ -221,6 +221,24 @@ helpers.describe("agent learned thresholds flush, failure and reset (macOS)", fu
 		end, { refuse_timer = true })
 	end)
 
+	helpers.it("cancels an earlier pending save once when the next timer is refused", function()
+		with_learning(function(Learning, world)
+			Learning.record(CONFIG, "Mail", "reply", true)
+			world.setup.refuse_timer = true
+			Learning.record(CONFIG, "Mail", "reply", true)
+			helpers.assert_eq(#world.writes, 1)
+			helpers.assert_eq(world.cancel_calls, 1, "the handle already cancelled is not cancelled again")
+		end)
+	end)
+
+	helpers.it("cancels nothing on a reset with no save pending", function()
+		with_learning(function(Learning, world)
+			Learning.threshold(CONFIG, "Mail", "reply")
+			Learning.reset()
+			helpers.assert_eq(world.cancel_calls, 0)
+		end)
+	end)
+
 	helpers.it("drops the memory map and its pending save on reset, and reads again afterwards", function()
 		with_learning(function(Learning, world)
 			Learning.record(CONFIG, "Mail", "reply", true)
