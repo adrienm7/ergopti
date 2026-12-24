@@ -18,40 +18,14 @@
 const { mount } = require('../lib/comparer-mount.cjs');
 require('./state-fast-ids.cjs');
 
-const QWERTY = {
-	KeyQ: 'q',
-	KeyW: 'w',
-	KeyE: 'e',
-	KeyR: 'r',
-	KeyT: 't',
-	KeyY: 'y',
-	KeyU: 'u',
-	KeyI: 'i',
-	KeyO: 'o',
-	KeyP: 'p',
-	KeyA: 'a',
-	KeyS: 's',
-	KeyD: 'd',
-	KeyF: 'f',
-	KeyG: 'g',
-	KeyH: 'h',
-	KeyJ: 'j',
-	KeyK: 'k',
-	KeyL: 'l',
-	KeyZ: 'z',
-	KeyX: 'x',
-	KeyC: 'c',
-	KeyV: 'v',
-	KeyB: 'b',
-	KeyN: 'n',
-	KeyM: 'm'
-};
-
-/** The letters of QWERTY, some moved, each with its capital. */
+/** The letters on the keys named after them (QWERTY), some moved, each with its capital. */
 function rowsOf(moved = {}) {
 	const rows = { Space: [' ', ' ', null, null] };
-	for (const [code, char] of Object.entries({ ...QWERTY, ...moved }))
+	for (const letter of 'abcdefghijklmnopqrstuvwxyz') {
+		const code = `Key${letter.toUpperCase()}`;
+		const char = moved[code] || letter;
 		rows[code] = [char, char.toUpperCase(), null, null];
+	}
 	return rows;
 }
 
@@ -127,6 +101,7 @@ const NOTHING = '0 (0.0%)';
 
 /** Every event's row: its cells here, else nothing counted and no difference. */
 const counts = (rows) => EVENTS.map((name) => [name, ...(rows[name] || [NOTHING, NOTHING, '0'])]);
+
 /** The page on its trace tab, with what a test reads of a trace. */
 async function openTrace() {
 	const layouts = [ALPHA, BETA, GAMMA];
