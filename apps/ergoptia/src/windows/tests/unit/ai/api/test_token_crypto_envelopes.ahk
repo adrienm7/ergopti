@@ -227,6 +227,9 @@ _LTCE_Codec() {
 	AssertEqual("", _LLM_Base64Decode(""))
 	AssertEqual("", _LLM_DPAPI_Unprotect(""), "nothing to open")
 	AssertEqual("", _LLM_DPAPI_Unprotect("not base64!"))
+	Hollow := _LLM_DPAPI_Protect("")
+	AssertTrue(LLM_ApiToken_IsEncrypted("dpapi:" . Hollow), "no text at all can be sealed too")
+	AssertEqual("", _LLM_DPAPI_Unprotect(Hollow), "and opens to none")
 }
 Test("api token crypto: the Base64 of an envelope", _LTCE_Codec)
 
