@@ -2861,13 +2861,13 @@ function commonSiteProblems(source) {
 
 /** Publication gets write permission only after receiving the exact tested artifact. */
 const SITE_PRODUCER_CONDITION =
-	"${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && (github.event.workflow_run.conclusion == 'success' || (github.event.workflow_run.head_branch == 'dev' && github.event.workflow_run.conclusion == 'failure'))) }}";
+	"${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}";
 
 const SITE_NOT_SUPERSEDED_STEP = "steps.admit.outputs.superseded == 'false'";
 const SITE_NOT_SUPERSEDED_JOB = "needs.preflight.outputs.superseded == 'false'";
 
 const SITE_RUN_NAME =
-	"Deploy site (${{ github.event_name == 'workflow_dispatch' && format('manual, run {0}', inputs.run_id) || github.event.workflow_run.head_branch }})";
+	"Deploy site (${{ github.event_name == 'workflow_dispatch' && format('run {0}', inputs.run_id) || github.event.workflow_run.head_branch }})";
 
 function siteDeploymentProblems(source) {
 	const errors = [];
@@ -2879,7 +2879,7 @@ function siteDeploymentProblems(source) {
 		same(
 			doc.on,
 			{
-				workflow_run: { workflows: ['CI'], types: ['completed'], branches: ['main', 'dev'] },
+				workflow_run: { workflows: ['CI'], types: ['completed'], branches: ['main'] },
 				workflow_dispatch: {
 					inputs: {
 						run_id: {
@@ -2890,9 +2890,9 @@ function siteDeploymentProblems(source) {
 					}
 				}
 			},
-			'all completed source changes and exact manual run'
+			'every completed run of main, and the exact run a dispatch names'
 		);
-		same(doc['run-name'], SITE_RUN_NAME, 'the run names its producer branch, not main');
+		same(doc['run-name'], SITE_RUN_NAME, 'the run names its producer');
 		same(doc.permissions, { contents: 'read', actions: 'read' }, 'read-only before preflight');
 		same(Object.keys(doc.jobs), ['preflight', 'deploy'], 'closed publication chain');
 		const pre = doc.jobs.preflight,
@@ -3345,30 +3345,25 @@ const SITE_DEPLOY_REFUSALS = [
 	],
 	[
 		'receiver switched off',
-		" || (github.event.workflow_run.event == 'push' && (github.event.workflow_run.conclusion == 'success' || (github.event.workflow_run.head_branch == 'dev' && github.event.workflow_run.conclusion == 'failure'))) }}\n",
+		" || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}\n",
 		' && false }}\n'
 	],
 	[
 		'receiver admits a failed main producer',
-		"github.event.workflow_run.head_branch == 'dev' && github.event.workflow_run.conclusion == 'failure'",
-		"github.event.workflow_run.conclusion == 'failure'"
+		" && github.event.workflow_run.conclusion == 'success') }}\n",
+		') }}\n'
 	],
 	[
-		'receiver admits a cancelled dev producer',
-		"github.event.workflow_run.head_branch == 'dev' && github.event.workflow_run.conclusion == 'failure'",
-		"github.event.workflow_run.head_branch == 'dev' && github.event.workflow_run.conclusion != 'success'"
-	],
-	[
-		'receiver refuses a red dev producer',
-		" || (github.event.workflow_run.head_branch == 'dev' && github.event.workflow_run.conclusion == 'failure')",
-		''
+		"dev's runs published by the tools of main",
+		'    branches: [main]\n',
+		'    branches: [main, dev]\n'
 	],
 	[
 		'publication job skipped on its own',
 		'    needs: [preflight]\n',
 		'    needs: [preflight]\n    if: false\n'
 	],
-	['domain-only changes excluded', '    branches: [main, dev]\n', '    branches: [dev]\n'],
+	['domain-only changes excluded', '    branches: [main]\n', '    branches: [dev]\n'],
 	['missing exact manual identity', '      run_id:\n', '      latest:\n'],
 	[
 		'wrong source checkout',

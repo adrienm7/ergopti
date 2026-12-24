@@ -17,6 +17,7 @@ const fs = require('node:fs');
 const YAML = require('yaml');
 const { rel, abs } = require('../lib/repo-paths.cjs');
 const { API_PAGE_SIZE } = require('../ci/github-api-page.cjs');
+const { SITE_TEST_JOBS } = require('../ci/site-deploy-admission.cjs');
 const { FOLLOWED, rerunUnstarted, followRun, followAll } = require('../ci/rerun-unstarted.cjs');
 
 const PREFIX = '/repos/o/r';
@@ -242,6 +243,7 @@ async function follow(
 			},
 			post: (endpoint) => {
 				posts.push(endpoint);
+				if (endpoint.endsWith('/dispatches')) return;
 				waits.push(pauses);
 				attempt += 1;
 			},
@@ -339,9 +341,14 @@ async function publication() {
 	assert.equal(stuck.count, 1);
 	assert.equal(stuck.waits[0], 30);
 	assert.match(stuck.text, /deploy-site\.yml has not ended/);
-	// The workflow followed is the one that listens to CI.
-	const deploy = YAML.parse(fs.readFileSync(abs('github.workflows', 'deploy-site.yml'), 'utf8'));
-	assert.deepEqual(deploy.on.workflow_run.workflows, ['CI']);
+	// The tested site is sent before the first re-run, and only once: the later
+	// attempt lists its jobs as copies.
+	const site = [...SITE_TEST_JOBS, 'Common / Build (Dev site)'].map((name) => job(name, 'success'));
+	const both = await follow(attempts.map((jobs) => [...site, ...jobs]));
+	assert.deepEqual(
+		both.posts.map((endpoint) => endpoint.split('/').at(-1)),
+		['dispatches', 'rerun-failed-jobs']
+	);
 }
 
 async function waits() {

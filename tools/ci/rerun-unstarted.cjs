@@ -34,9 +34,9 @@
  *    and the macOS update proof. They start only when their files change, so
  *    their newest run on dev is followed, whichever push started it, by the wait
  *    of the newest push alone: two waits would each count their own tries.
- * 10. The Deploy site run of the ended attempt goes first. It publishes from a
- *    completed run only, and a re-run puts the run back to queued: on 2026-12-24
- *    one Mac nobody had held a tested site for the whole re-run.
+ * 10. The site of the ended attempt goes first (dev-site-publication.cjs). It is
+ *    published from a completed run only, and a re-run puts the run back to
+ *    queued: on 2026-12-24 one Mac nobody had held a tested site that way.
  *
  * USAGE (rerun-unstarted.yml): SOURCE_SHA=<pushed commit> node <this file>
  * ==============================================================================
@@ -48,6 +48,7 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { API_PAGE_SIZE } = require('./github-api-page.cjs');
 const { readGitHubApi } = require('./github-api-read.cjs');
+const { DEPLOY, isPublishing, publishDevSite } = require('./dev-site-publication.cjs');
 const Handoff = require('./managed-ollama-handoff.cjs');
 
 const NOT_ACQUIRED = /not acquired by Runner of type hosted/;
@@ -70,11 +71,7 @@ const POLL_MILLISECONDS = 120000;
 const APPEAR_POLLS = 10;
 // Enough to see every push newer than the one followed.
 const RECENT_RUNS = 30;
-// The workflow that publishes the site of each CI attempt once it ended.
-const DEPLOY = 'deploy-site.yml';
-// GitHub starts it within seconds of that end: past this, there is none.
-const DEPLOY_APPEAR_POLLS = 2;
-// Its two jobs may take 20 minutes each, and wait for another publication.
+// The two jobs of a publication may take 20 minutes each, and wait for another publication.
 const DEPLOY_POLLS = 30;
 // GitHub ends a hosted job after six hours; this stops before, with its reason.
 const WAIT_POLLS = 165;
@@ -200,27 +197,6 @@ function jobsOf(prefix, id, read) {
 	}
 }
 
-/**
- * Whether the site of an ended attempt may still be on its way out. GitHub
- * labels a Deploy site run with main and names no CI run in it, so every one
- * created since the attempt ended counts.
- * @param {string} prefix API prefix of the repository.
- * @param {object[]} jobs Jobs of the ended attempt.
- * @param {number} poll Polls already waited.
- * @param {(endpoint: string) => object} read
- * @returns {boolean}
- */
-function isPublishing(prefix, jobs, poll, read) {
-	const ended = Math.max(...jobs.map((job) => Date.parse(job.completed_at)));
-	if (!Number.isFinite(ended)) throw new Error('A job of the ended run has no end time.');
-	const since = read(
-		`${prefix}/actions/workflows/${DEPLOY}/runs?event=workflow_run&per_page=${RECENT_RUNS}`
-	).workflow_runs.filter((one) => Date.parse(one.created_at) >= ended);
-	return since.length === 0
-		? poll < DEPLOY_APPEAR_POLLS
-		: since.some((one) => one.status !== 'completed');
-}
-
 /** The newest runs of a workflow on dev, the newest first. */
 const newestRuns = (prefix, workflow, read) =>
 	read(`${prefix}/actions/workflows/${workflow}/runs?branch=dev&event=push&per_page=${RECENT_RUNS}`)
@@ -276,7 +252,7 @@ async function planInTurn(attempt, { read, summary, pause }) {
  * Reads the run, decides and asks GitHub for the re-run.
  * @param {{repository: string, runId: string, workflow?: string, sha?: string}} target
  *   sha is the push this wait belongs to; CI's run belongs to it already.
- * @param {{read: (endpoint: string) => object, post: (endpoint: string) => void,
+ * @param {{read: (endpoint: string) => object, post: (endpoint: string, fields?: object) => void,
  *   summary: (text: string) => void, pause: () => Promise<void>}} io
  * @param {Map<string, Set<string>>} [refusals] What the earlier attempts told.
  * @returns {Promise<string>} The kind of re-run asked for.
@@ -333,10 +309,10 @@ async function completedRun({ repository, sha, workflow, judged }, { read, pause
 }
 
 /**
- * Follows one workflow's run: judges each attempt once it ended, and asks for
- * the next one while only missing machines keep it red.
+ * Follows one workflow's run: publishes the site each attempt tested, judges it
+ * once it ended, and asks for the next one while only missing machines keep it red.
  * @param {{repository: string, sha: string, workflow?: string}} target
- * @param {{read: (endpoint: string) => object, post: (endpoint: string) => void,
+ * @param {{read: (endpoint: string) => object, post: (endpoint: string, fields?: object) => void,
  *   summary: (text: string) => void, sleep: () => Promise<void>}} io
  * @returns {Promise<number>} How many times it was run again.
  */
@@ -348,6 +324,7 @@ async function followRun({ repository, sha, workflow = CI }, io) {
 	};
 	const refusals = new Map();
 	let judged = null;
+	let sent = null;
 	for (let count = 0; ; count += 1) {
 		const run = await completedRun({ repository, sha, workflow, judged }, { read: io.read, pause });
 		if (run === null) {
@@ -355,6 +332,11 @@ async function followRun({ repository, sha, workflow = CI }, io) {
 			return count;
 		}
 		judged = run;
+		if (workflow === CI && FINISHED.has(run.conclusion)) {
+			const prefix = `/repos/${repository}`;
+			const jobs = jobsOf(prefix, run.id, io.read);
+			sent = publishDevSite({ prefix, run, jobs, sent }, io);
+		}
 		const target = { repository, runId: String(run.id), workflow, sha };
 		if ((await rerunUnstarted(target, { ...io, pause }, refusals)) === 'none') return count;
 	}
@@ -376,8 +358,10 @@ if (require.main === module)
 		{ repository: process.env.GITHUB_REPOSITORY, sha: process.env.SOURCE_SHA },
 		{
 			read: readGitHubApi,
-			post: (endpoint) =>
-				execFileSync('gh', ['api', '--method', 'POST', endpoint], { stdio: 'inherit' }),
+			post: (endpoint, fields = {}) => {
+				const values = Object.entries(fields).flatMap(([key, value]) => ['-f', `${key}=${value}`]);
+				execFileSync('gh', ['api', '--method', 'POST', endpoint, ...values], { stdio: 'inherit' });
+			},
 			summary: (text) => {
 				console.log(text);
 				if (process.env.GITHUB_STEP_SUMMARY)
