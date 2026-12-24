@@ -43,7 +43,7 @@ local function success()
 			helpers.assert_eq(layout.refresh(), true)
 			helpers.assert_eq(layout.layout_name(), "English (US)")
 			helpers.assert_eq(layout.base_symbol(16), { text = "q", dead = false })
-			helpers.assert_eq(state.logged, { warn = 0, error = 0 })
+			helpers.assert_eq({ state.logged.warn, state.logged.error }, { 0, 0 })
 		end)
 	end)
 
