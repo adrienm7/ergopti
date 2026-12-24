@@ -209,6 +209,9 @@ helpers.describe("how long a document proof lasts (Linux)", function()
 			helpers.assert_nil(manager.current_epoch(APP))
 		end)
 	end)
+end)
+
+helpers.describe("how a document proof ends and starts again (Linux)", function()
 
 	helpers.it("ends as its window starts to close, and an old window ends no newer proof", function()
 		Double.with(nil, function(manager, native)
