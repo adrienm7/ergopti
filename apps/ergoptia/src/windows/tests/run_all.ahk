@@ -547,6 +547,8 @@ InstallSendNoOps()
 #Include unit/core/ui/windows/test_native_folder_orchestration.ahk
 #Include unit/core/ui/windows/test_native_file_filter_diagnostics.ahk
 #Include unit/diagnostics/adapters/test_console_window.ahk
+#Include unit/diagnostics/adapters/test_console_window_behaviour.ahk
+#Include unit/diagnostics/adapters/test_diagnostics_control_behaviour.ahk
 #Include unit/layouts/test_keyboard_layout_switch.ahk
 #Include unit/apps/test_launcher_native_targets.ahk
 #Include unit/core/ui/windows/test_spotlight_ownership.ahk
@@ -587,6 +589,7 @@ InstallSendNoOps()
 #Include ../diagnostics/adapters/log_export_files.ahk
 #Include ../diagnostics/ui/log_export.ahk
 #Include unit/diagnostics/ui/test_log_export.ahk
+#Include unit/diagnostics/ui/test_log_export_behaviour.ahk
 #Include unit/core/logger/test_logs_dir_resolver.ahk
 #Include meta/core/logger/test_logs_dir_single_resolver.ahk
 ; The folders editor host: definitions only until a window is opened; its
@@ -600,6 +603,8 @@ InstallSendNoOps()
 #Include unit/diagnostics/ui/healthcheck/test_window_control.ahk
 #Include unit/diagnostics/ui/healthcheck/test_owner_snapshots.ahk
 #Include unit/diagnostics/engine/input_probe/test_input_probe.ahk
+#Include unit/diagnostics/engine/input_probe/test_input_probe_pure_behaviour.ahk
+#Include unit/diagnostics/engine/input_probe/test_input_probe_runs_behaviour.ahk
 #Include unit/diagnostics/engine/test_test_progress.ahk
 #Include unit/core/ui/tooltip/test_tint_contract.ahk
 #Include unit/core/ui/tooltip/test_border_alpha.ahk
@@ -1028,11 +1033,15 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/composer/test_keylayout_emulation.ahk
 #Include unit/layouts/engine/registry/test_emulation_hotkeys.ahk
 #Include unit/layouts/engine/test_shortcut_layout.ahk
+#Include unit/layouts/engine/registry/test_emulation_hotkeys_behaviour.ahk
 #Include unit/layouts/engine/test_game_keys.ahk
+#Include unit/layouts/engine/test_game_keys_behaviour.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_vision.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_mode.ahk
+#Include unit/layouts/engine/test_game_chat_behaviour.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_vision_loop.ahk
+#Include unit/layouts/engine/test_game_chat_vision_behaviour.ahk
 #Include unit/layouts/engine/composer/test_keylayout_altgr_characterization.ahk
 #Include unit/layouts/engine/composer/test_keylayout_canonical_source.ahk
 #Include unit/hotstrings/engine/magic_key/test_source_hotkeys.ahk
@@ -1073,12 +1082,43 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_composer_check.ahk
 #Include unit/layouts/engine/registry/test_source_store.ahk
 #Include unit/layouts/engine/registry/test_composer_source.ahk
+#Include unit/layouts/layout_manager/test_composer_behaviour.ahk
+#Include unit/layouts/layout_manager/test_composer_source_checks_behaviour.ahk
+#Include unit/layouts/layout_manager/test_composer_actions_behaviour.ahk
+#Include unit/layouts/layout_manager/test_composer_check_behaviour.ahk
+#Include unit/layouts/layout_manager/test_source_store_behaviour.ahk
+#Include unit/layouts/layout_manager/test_source_store_operations_behaviour.ahk
+#Include unit/layouts/layout_manager/test_kbd_register_core_behaviour.ahk
+#Include unit/layouts/layout_manager/test_layout_manager_behaviour.ahk
+#Include unit/layouts/layout_manager/test_layout_manager_pages_behaviour.ahk
+#Include unit/layouts/test_layout_manager_opening_behaviour.ahk
+#Include unit/layouts/test_layout_manager_closing_behaviour.ahk
+#Include unit/layouts/test_layout_manager_requests_behaviour.ahk
+#Include unit/layouts/engine/registry/test_layout_editor_window_behaviour.ahk
+#Include unit/layouts/engine/registry/test_layout_editor_reads_behaviour.ahk
+#Include unit/layouts/test_layout_menu_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_keylayout_model_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_keylayout_typing_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_keylayout_criteria_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_keylayout_output_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_keylayout_source_driver_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_keylayout_replay_graph_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_catalogue_index_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_catalogue_install_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_registry_transfer_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_layout_extension_behaviour.ahk
+#Include unit/layouts/test_layout_adapters_behaviour.ahk
 #Include unit/layouts/test_typing_trainer_window.ahk
 #Include unit/keyboard/engine/test_keyboard_map.ahk
 #Include unit/hotstrings/engine/expander/test_kbd_register.ahk
 #Include unit/layouts/engine/registry/test_source_emulation.ahk
+#Include unit/layouts/engine/registry/test_source_emulation_behaviour.ahk
 #Include unit/diagnostics/ui/test_network_check.ahk
+#Include unit/diagnostics/ui/healthcheck/test_probe_lifecycle_behaviour.ahk
 #Include unit/diagnostics/ui/test_field_report.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_protocol_behaviour.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_session_behaviour.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_leftover_behaviour.ahk
 #Include unit/hotstrings/engine/expander/test_ergopti_keylayout_tables.ahk
 #Include unit/layouts/engine/registry/test_supersession.ahk
 ; parser.ahk (the AHK semantic-diff parser) was previously exercised by no suite,
@@ -1293,6 +1333,8 @@ _LogBootProgress("loading gestures modules")
 #Include unit/menu/test_deferred_children.ahk
 #Include unit/keyboard/engine/tap_hold/test_hold_picker_options.ahk
 #Include unit/menu/test_command_deferral.ahk
+#Include unit/tray/test_dispatcher_registry_behaviour.ahk
+#Include unit/tray/test_dispatcher_delivery_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay.ahk
 #Include unit/keyboard/engine/tap_hold/test_roll.ahk
 #Include unit/settings/engine/persistence/test_recovery_transactions.ahk
@@ -1908,6 +1950,27 @@ _LogBootProgress("keystats modules + tests included")
 ; The Applications stage the root builder table names.
 #Include ../apps/ui/menu/apps.ahk
 #Include ../menu/ui/builder/menu_init.ahk
+#Include ../menu/ui/tray_menu.ahk
+#Include unit/tray/test_tray_menu_behaviour.ahk
+; The generic tray engine: definitions and one private cache only.
+#Include ../menu/ui/builder/engine.ahk
+#Include unit/menu/builder/test_menu_engine_behaviour.ahk
+#Include unit/menu/builder/test_item_ref_grammar_behaviour.ahk
+#Include unit/menu/builder/test_hotstring_app_rows_behaviour.ahk
+#Include unit/menu/engine/test_manifest_descriptions_behaviour.ahk
+#Include unit/menu/engine/test_manifest_loader_behaviour.ahk
+#Include unit/menu/engine/test_menu_formatting_behaviour.ahk
+#Include unit/menu/engine/test_population_pure_behaviour.ahk
+#Include unit/menu/engine/test_manifest_menu_primitives_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_row_data_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_caption_rules_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_template_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_build_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_frames_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_data_frames_behaviour.ahk
+#Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
+#Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
+#Include unit/menu/builder/test_item_ref_tray_behaviour.ahk
 #Include unit/apps/test_bundled_apps.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
@@ -2274,6 +2337,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/logger/test_error_net_dedup_throttle.ahk
 #Include meta/core/logger/test_error_net_smoke_fatal_stderr.ahk
 #Include unit/core/logger/test_error_report_dedup_ownership.ahk
+#Include unit/diagnostics/engine/test_issue_link_behaviour.ahk
+#Include unit/diagnostics/engine/test_issue_report_behaviour.ahk
+#Include unit/diagnostics/engine/test_error_report_behaviour.ahk
+#Include unit/diagnostics/engine/test_error_policy_behaviour.ahk
+#Include unit/diagnostics/engine/test_redact_behaviour.ahk
+#Include unit/diagnostics/engine/test_diag_snapshot_behaviour.ahk
+#Include unit/diagnostics/engine/test_error_net_behaviour.ahk
+#Include unit/diagnostics/engine/test_crash_reporter_behaviour.ahk
 #Include meta/core/logger/test_error_net_uia_orphan_suppress.ahk
 #Include meta/diagnostics/adapters/test_deferred_crash_report_catch.ahk
 #Include meta/metrics/engine/view/test_webview_bridge_and_i18n.ahk
@@ -2418,10 +2489,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/keyboard/engine/altgr/test_probe_real_layouts.ahk
 #Include unit/layouts/engine/registry/test_digit_row_probe.ahk
 #Include unit/layouts/engine/emulation/test_number_row_symbols.ahk
+#Include unit/layouts/engine/emulation/test_number_row_send_behaviour.ahk
 #Include unit/layouts/engine/registry/test_rows_policy.ahk
 #Include unit/hotstrings/engine/expander/test_pause_switch_policy.ahk
 #Include unit/layouts/engine/emulation/test_pause_layout_switch.ahk
+#Include unit/layouts/engine/emulation/test_pause_layout_switch_behaviour.ahk
 #Include unit/layouts/engine/registry/test_watch.ahk
+#Include unit/layouts/engine/registry/test_watch_behaviour.ahk
+#Include unit/layouts/engine/registry/test_poll_behaviour.ahk
 #Include unit/platform/input/test_keyboard_hook_guard.ahk
 #Include unit/layouts/engine/test_system_layout_install.ahk
 #Include unit/layouts/engine/emulation/test_number_row_native_hkl.ahk
@@ -2564,6 +2639,13 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/test_os_name_windows11.ahk
 #Include unit/diagnostics/ui/healthcheck/test_issues_from_errors_file.ahk
 #Include unit/diagnostics/ui/healthcheck/test_report_issue.ahk
+#Include unit/diagnostics/ui/healthcheck/test_healthcheck_delivery_behaviour.ahk
+#Include unit/diagnostics/ui/healthcheck/test_page_action_limits_behaviour.ahk
+#Include unit/diagnostics/ui/healthcheck/test_diagnostics_page_messages_behaviour.ahk
+#Include unit/diagnostics/ui/healthcheck/test_diagnostics_page_window_behaviour.ahk
+#Include unit/diagnostics/ui/healthcheck/test_diagnostics_snapshot_behaviour.ahk
+#Include unit/diagnostics/ui/healthcheck/test_collection_session_behaviour.ahk
+#Include unit/diagnostics/ui/healthcheck/test_collection_completion_behaviour.ahk
 #Include meta/corpus/test_corpus_diagnostics.ahk
 
 ; Guards the _HsEdWeb_Reset() idempotency fix for the live-log access-violation
