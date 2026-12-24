@@ -229,8 +229,19 @@ local function shipped_files()
 			helpers.assert_eq(stage.deps({ ["updater.engine.installer"] = installer }).install_kind, "unknown")
 			helpers.assert_eq(stage.deps().install_kind, "unknown")
 			helpers.assert_eq(#stage.logged.error, 1)
+			helpers.assert_contains(stage.logged.error[1], "resolve", "what the module lacks is named")
 		end
 		local _, stage = Stage.new()
+		local preload, name = package.preload, "updater.engine.installer"
+		local missing = preload[name]
+		preload[name] = function() error("controlled absence", 0) end
+		stage.with(nil, function()
+			package.loaded[name] = nil
+			stage.deps({ [name] = false })
+		end)
+		preload[name] = missing
+		helpers.assert_contains(tostring(stage.logged.error[1]), "controlled absence")
+		_, stage = Stage.new()
 		stage.deps()
 		stage.resolved = nil
 		stage.deps()
