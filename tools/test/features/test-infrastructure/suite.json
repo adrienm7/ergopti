@@ -896,6 +896,32 @@
 			"cmd": "node",
 			"args": ["tools/test/test-driver-mutation.cjs"],
 			"repro": "npm run test:driver-mutation-tool"
+		},
+		{
+			"id": "js-node-mutation",
+			"ordinal": 994,
+			"name": "the Node mutation lane lists every mutant and gives the right verdict on a small repository",
+			"cmd": "node",
+			"args": ["tools/test/test-node-mutation.cjs"],
+			"repro": "node tools/test/test-node-mutation.cjs"
+		},
+		{
+			"id": "js-go-mutation",
+			"ordinal": 995,
+			"name": "a Go mutant woven behind the switch is listed, reached and judged as its own build would be",
+			"cmd": "node",
+			"args": ["tools/test/test-go-mutation.cjs"],
+			"repro": "node tools/test/test-go-mutation.cjs"
+		},
+		{
+			"id": "js-python-mutation",
+			"ordinal": 996,
+			"name": "the Python mutation lane lists every mutant and gives the exact verdict of each kind of test",
+			"cmd": "node",
+			"args": ["tools/test/test-python-mutation.cjs"],
+			"repro": "node tools/test/test-python-mutation.cjs",
+			"platforms": ["linux"],
+			"requires": ["python3"]
 		}
 	]
 }
