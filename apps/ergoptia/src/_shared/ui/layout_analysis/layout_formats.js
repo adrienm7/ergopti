@@ -3373,5 +3373,7 @@ var LAYOUT_FORMATS = (function () {
 	};
 })();
 
-// Node (tests, tools) reads the module through a vm context or require().
+// Node (tests, tools) runs this script in a vm context. The repository is an ES
+// module package, so require() gets nothing from it: the line below only serves
+// a host that provides a CommonJS `module`.
 if (typeof module !== 'undefined' && module.exports) module.exports = LAYOUT_FORMATS;
