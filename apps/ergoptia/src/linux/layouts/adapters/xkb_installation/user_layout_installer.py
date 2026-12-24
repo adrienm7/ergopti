@@ -95,7 +95,7 @@ ENV_USER_ROOT = "ERGOPTI_XKB_USER_ROOT"
 ENV_USER_HOME = "ERGOPTI_XKB_USER_HOME"
 
 # A registry id: the rule of tools/build/build-layouts-index.cjs.
-LAYOUT_ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+LAYOUT_ID_RE = re.compile(r"^[a-z][a-z0-9_]*\Z")
 
 MANIFEST_NAME = ".ergopti_plus_layouts.json"
 # The Compose input method state the daemon's layout menu reads
@@ -413,6 +413,10 @@ def install(
         raise InstallError(
             EXIT_VALIDATION, "the converted layout is inconsistent: " + "; ".join(problems)
         )
+    try:
+        patched_symbols = patch_symbols_default(symbols)
+    except ValueError as error:
+        raise InstallError(EXIT_VALIDATION, "the converted layout is inconsistent: %s" % error)
     installed = read_manifest(root)
     check_conflicts(root, layout_id, installed)
     paths = layout_paths(root, layout_id)
@@ -421,7 +425,7 @@ def install(
         name: path.read_text(encoding="utf-8") for name, path in paths.items() if path.exists()
     }
     try:
-        write_text(paths["symbols"], with_file_marker(patch_symbols_default(symbols), layout_id))
+        write_text(paths["symbols"], with_file_marker(patched_symbols, layout_id))
         write_text(paths["types"], with_file_marker(types, layout_id))
         if compose_source.exists():
             write_text(paths["compose"], compose_source.read_text(encoding="utf-8"))
