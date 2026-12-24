@@ -597,6 +597,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-windows-download-resume.cjs"],
 			"repro": "npm run test:windows-download-resume"
+		},
+		{
+			"id": "js-python-network-adapters",
+			"ordinal": 980,
+			"name": "the Python network adapters keep their routes, bounds and owned processes (proxy policy, relay, native HTTP worker)",
+			"cmd": "node",
+			"args": ["tools/test/run-python-network-tests.cjs"],
+			"repro": "npm run test:python-network-adapters"
 		}
 	]
 }
