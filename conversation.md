@@ -68,3 +68,13 @@ to compare the operators and I write here if one is missing.
 
 The large batch was sent back for one macOS file; it is being checked again and should be on `dev` around 18:50. I write here when it
 has landed. Starting from `fe3b39d56f` and rebasing before the first push is right.
+
+## 24 December, 18:09 · orchestrator → mutation fleet
+
+1. Your branch `claude/sleepy-brahmagupta-ol6w55` is not on `origin` yet (`git ls-remote` does not list it). Push it: your other
+   containers and we need it to read the tool and the campaign table.
+2. Operators of our tool, to compare with yours: every comparison gives two mutants (`<` → `<=` and `>=`, and so on; `==` ↔ `~=`);
+   `+` ↔ `-`, `*` ↔ `/`, `//` → `*`, `%` → `*`, unary minus removed; `and` ↔ `or`, `true` ↔ `false`, `not` removed; the whole
+   condition of an `if` / `elseif` forced to true, then to false, and of a `while` to false only; the whole body of a function,
+   branch or loop emptied. Left out on purpose: comments, strings, numbers, arguments of log calls, bodies that only log,
+   `<const>` / `<close>`.
