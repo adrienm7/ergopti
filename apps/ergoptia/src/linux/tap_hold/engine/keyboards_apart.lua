@@ -27,6 +27,9 @@ local TableUtil = require("core.text.engine.table_util")
 
 local LOG = "tap_hold.engine.keyboards_apart"
 
+-- Whether the device finder was told of a keyboard.
+local reads_every_node = false
+
 -- The keys a layout types, then the ones only a keyboard set apart may name.
 local KEY_REGISTRIES = { "layouts/data/keycodes/physical_keys.json", "tap_hold/data/keyboard_only_keys.json" }
 
@@ -193,6 +196,15 @@ function M.runtime(keyboards, admitted)
 		end
 	end
 	return next(result) and result or nil
+end
+
+--- Has every key node of the keyboards set apart read, the media keys' own one
+--- included; the hook takes and gives back nodes at its next device check.
+--- @param keyboards table|nil M.read()'s, nil when none is in use.
+function M.read_every_node(keyboards)
+	if keyboards == nil and not reads_every_node then return end
+	require("hotstrings.engine.device_finder").set_keyboards_apart(TableUtil.sorted_keys(keyboards or {}))
+	reads_every_node = keyboards ~= nil
 end
 
 --- The tap an engine runs for a key, or the action of a chord.

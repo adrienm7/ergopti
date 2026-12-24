@@ -482,6 +482,15 @@ Someone who sets no keyboard apart pays nothing, measured (627 and 628 ns an eve
 `false`, since an absent field is also looked up in the class table, and the path of an ordinary key compares its code
 with `FIRST_OWN_CODE` instead of calling `native`. Without these two it cost 25 ns an event.
 
+### project-linux-media-keys-have-a-node-of-their-own
+
+Most USB keyboards report their media keys on a second evdev node (« … Consumer Control », `EV=1f`: keys, a tilt axis
+and a volume axis). The finder leaves it to the desktop: a node with axes cannot be relayed whole, and its name may not
+say « keyboard ». So a media key set for one keyboard did nothing. A model in `[keyboards]` has all its key nodes
+read: `device_finder.set_keyboards_apart` names it, the hook takes or returns the nodes at its next device check, a tilt
+is relayed and the volume axis, which no desktop reads, is dropped. A node with a `mouseN` or `jsN` handler is never
+taken: a receiver gives a mouse and a keyboard one identity.
+
 ### project-linux-script-chords-decide-in-the-consumption-callback
 
 The Linux script chords (`shortcuts/engine/script_chords.lua`) decide in the

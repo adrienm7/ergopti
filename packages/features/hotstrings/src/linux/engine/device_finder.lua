@@ -44,6 +44,7 @@ local Logger = require("core.logger.engine.shim")
 local DeviceNames = require("platform.input.device_names")
 local NativePath = require("core.fs.engine.native_path")
 local KeyboardIdentity = require("platform.input.keyboard_identity")
+local ApartNodes = require("platform.input.apart_nodes")
 
 local LOG = "hotstrings.engine.device_finder"
 
@@ -249,14 +250,18 @@ end
 
 --- Whether the keyboard-only output can preserve an event-type bitmap.
 --- Shared by proc discovery and the acquired fd check before EVIOCGRAB.
+--- A node read for a keyboard set apart may have axes too: the media keys of most
+--- keyboards share theirs with a volume and a tilt axis. The hook relays a tilt;
+--- nothing on a desktop reads that volume axis, the volume keys being keys.
 --- @param mask number Event-type bitmap, not a key-code bitmap.
+--- @param path string|nil The node, nil when the caller has no more than a bitmap.
 --- @return boolean ok, string|nil reason
-function M.is_interceptable_event_mask(mask)
+function M.is_interceptable_event_mask(mask, path)
 	if type(mask) ~= "number" or mask < 0 or mask > 0xffffffff or mask % 1 ~= 0 then
 		return false, "invalid event capability bitmap"
 	end
 	if not has_bit(mask, EV_KEY_BIT) then return false, "reports no EV_KEY capability" end
-	if has_bit(mask, EV_REL_BIT) or has_bit(mask, EV_ABS_BIT) then
+	if not ApartNodes.holds(path) and (has_bit(mask, EV_REL_BIT) or has_bit(mask, EV_ABS_BIT)) then
 		return false, "reports EV_REL/EV_ABS axes that the keyboard output cannot forward"
 	end
 	if has_bit(mask, EV_SW_BIT) then
@@ -279,7 +284,7 @@ function M.is_interceptable_key_device(path, devices)
 	for _, dev in ipairs(snapshot) do
 		for _, handler in ipairs(dev.handlers) do
 			if handler == basename then
-				local allowed, reason = M.is_interceptable_event_mask(dev.ev_mask)
+				local allowed, reason = M.is_interceptable_event_mask(dev.ev_mask, path)
 				return allowed, reason and path .. " " .. reason or nil
 			end
 		end
@@ -389,6 +394,9 @@ end
 -- =========================================
 -- =========================================
 
+--- Names the keyboards whose every key node is read (platform/input/apart_nodes.lua).
+M.set_keyboards_apart = ApartNodes.set_keyboards
+
 --- Chooses every keyboard stream to read from a parsed descriptor list.
 ---
 --- Selection rules, in order:
@@ -471,7 +479,7 @@ function M.select_pointers(devices)
 		-- rocker has EV_KEY alone; only a pointer has both. A virtual pointer is
 		-- watched only when the user named its node (--pointer).
 		local path = event_path(dev)
-		if has_bit(dev.ev_mask, EV_KEY_BIT)
+		if has_bit(dev.ev_mask, EV_KEY_BIT) and not ApartNodes.holds(path)
 			and (has_bit(dev.ev_mask, EV_REL_BIT) or has_bit(dev.ev_mask, EV_ABS_BIT))
 			and (not is_synthetic(dev) or (path ~= nil and path == _pinned_pointer))
 		then
@@ -520,6 +528,9 @@ function M.find_devices()
 		return {}, {}, nil
 	end
 	local keyboards, reason = M.select_keyboards(devices, probe_typing_keys)
+	ApartNodes.add(keyboards, devices, function(dev)
+		return has_bit(dev.ev_mask, EV_KEY_BIT) and not has_bit(dev.ev_mask, EV_SW_BIT) and not is_synthetic(dev) and event_path(dev) or nil
+	end)
 	local pointers = M.select_pointers(devices)
 	Logger.info(LOG, "Input snapshot: %d keyboard source(s), %d pointer source(s).",
 		#keyboards, #pointers)
@@ -532,7 +543,8 @@ end
 function M.connected_keyboards()
 	local by_id, listed = {}, {}
 	for _, origin in ipairs(M.physical_sources((M.find_devices()))) do
-		if origin.physical and origin.keyboard and not by_id[origin.keyboard] then
+		-- A keyboard is named by the node of its letters, not by its media keys' one.
+		if not ApartNodes.holds(origin.path) and origin.physical and origin.keyboard and not by_id[origin.keyboard] then
 			by_id[origin.keyboard] = true
 			listed[#listed + 1] = { id = origin.keyboard, name = origin.name }
 		end

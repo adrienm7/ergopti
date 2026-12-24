@@ -77,6 +77,7 @@ helpers.describe("the window of the keyboards editor (keyboards-editor-window)",
 			helpers.assert_eq(state.keyboards[1].keys[1].code, "KeyA")
 			local _, actions = drive({ { KEY_A, 1, 100, "b" }, { KEY_A, 0, 140, "b" } })
 			helpers.assert_eq(actions, "copy")
+			helpers.assert_eq(package.loaded["hotstrings.engine.device_finder"].apart, { PAD }, "every key node of the pad is read")
 			host.send({ action = "clear", keyboard = PAD, key = "KeyA" })
 			helpers.assert_eq((drive({ { KEY_A, 1, 1000, "b" }, { KEY_A, 0, 1040, "b" } })), "30:1 30:0")
 		end)

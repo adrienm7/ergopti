@@ -701,6 +701,7 @@ local MODULES = {
 	"tests.unit.hotstrings.engine.catalogue.test_common_autocorrection_reference",
 	"tests.unit.hotstrings.engine.engine.test_delay_resolver",
 	"tests.unit.hotstrings.engine.engine.test_device_finder_selection",
+	"tests.unit.hotstrings.engine.engine.test_device_finder_apart",
 	"tests.unit.hotstrings.engine.dynamic.test_destination",
 	"tests.unit.hotstrings.engine.dynamic.test_expansion_log_privacy",
 	"tests.unit.hotstrings.engine.dynamic.test_multibyte_trigger",
