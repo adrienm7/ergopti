@@ -1729,9 +1729,7 @@ local function publish_download(callback, path, err, stage, release, failure_sta
 	_download_dest = nil
 	if err then Logger.error(LOG, "Update download failed (%s): %s.", tostring(stage), tostring(err)) end
 	if type(callback) ~= "function" then return end
-	-- The stage names where a failure happened; a verified archive has none.
-	if path then stage = nil end
-	local ok, callback_error = pcall(callback, path, err, stage, failure_receipt)
+	local ok, callback_error = pcall(callback, path, err, not path and stage or nil, failure_receipt)
 	if not ok then Logger.error(LOG, "Update download callback raised: %s.", tostring(callback_error)) end
 end
 
