@@ -380,7 +380,11 @@ input[type='date']::-webkit-datetime-edit-year-field {
 .hs-ranking-note {
 	color: var(--text-muted);
 	font-size: 0.8125rem;
-	margin-block: 1rem 0;
+	margin: 0;
+}
+
+.hs-ranking-note:not(:empty) {
+	margin-top: 1rem;
 }
 
 .hs-ranking .num {

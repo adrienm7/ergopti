@@ -10613,7 +10613,7 @@
 			"scans": ["{i18n}/*.json", "{lab.ui}/metrics_typing/*.js"]
 		},
 		"metrics-hotstrings": {
-			"source": "206fcf37af920767",
+			"source": "f4bf7c97e4e96760",
 			"scans": ["{lab.ui}/metrics_typing/*.js"]
 		},
 		"metrics-number-locale": {

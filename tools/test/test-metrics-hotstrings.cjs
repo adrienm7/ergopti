@@ -201,11 +201,12 @@ for (const host of ['macos', 'windows', 'linux']) {
 		return (ranking.innerHTML + note.innerHTML).includes(run('escape_html')(known.split('{1}')[0]));
 	};
 	assert.equal(ranking.hidden, true, `${host}: nothing is asked while the card is off screen`);
+	assert.ok(!note.hidden, `${host}: the empty note stays in a reader's tree`);
 	assert.equal(asked(page).length, 0);
 
 	// On screen: one request of its own, never the range's.
 	show();
-	assert.equal(note.hidden, false);
+	assert.ok(!note.hidden, `${host}: a region hidden while empty is never announced`);
 	assert.ok(shows('ui_typing.hs_usage_loading'), `${host}: the wait is said`);
 	assert.deepEqual(asked(page), [
 		{
@@ -239,7 +240,7 @@ for (const host of ['macos', 'windows', 'linux']) {
 	assert.ok(!ranking.innerHTML.includes('<b>x</b>'));
 	assert.ok(shows('ui_typing.hs_unclassified'), `${host}: an old row's family`);
 	assert.match(ranking.innerHTML, /\(français\)/, `${host}: a pack names its language`);
-	assert.equal(note.hidden, true, `${host}: a whole ranking has no note`);
+	assert.equal(note.innerHTML, '', `${host}: a whole ranking has no note`);
 	const order = () => [
 		ranking.innerHTML.indexOf('>ct<') < ranking.innerHTML.indexOf('&lt;b&gt;'),
 		ranking.innerHTML.match(/aria-sort="descending"/g).length
