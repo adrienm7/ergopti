@@ -1,4 +1,4 @@
---- _shared/tests/lua/menu/renderer_malformed_entry_contract.lua
+--- _shared/tests/lua/menu_renderer/renderer_malformed_entry_contract.lua
 
 --- ==============================================================================
 --- MODULE: Renderer Malformed Entry Contract
@@ -8,7 +8,7 @@
 --- number and raised, so every valid row was lost with it.
 --- ==============================================================================
 
-local Fixture = require("tests.lua.menu.renderer_mut_a_fixture")
+local Fixture = require("tests.lua.menu_renderer.renderer_mut_a_fixture")
 
 local M = {}
 
