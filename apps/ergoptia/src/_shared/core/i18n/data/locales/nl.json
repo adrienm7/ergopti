@@ -1946,7 +1946,6 @@
 	"dialog.reset_defaults.reason.acquire": "De configuratieovergang kon geen exclusief eigendom verkrijgen ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "De resettransactie kon niet worden vastgelegd ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "De waarden zijn toegepast, maar de reset kon niet worden voltooid ({1}/{2}). Start {@app} opnieuw voordat u de configuratie opnieuw herstelt of wist.",
-	"dialog.reset_defaults.reason.reload_refused": "Herladen is geweigerd. De reset is daarom veilig teruggedraaid en er zijn geen instellingen gewijzigd.",
 	"dialog.reset_defaults.reason.rollback": "De reset is geweigerd en de vorige configuratie kon niet worden hersteld ({1}/{2}). Start {@app} opnieuw nadat de gemelde fout is opgelost.",
 	"dialog.unused_keys.title": "Ongebruikte instellingen",
 	"dialog.unused_keys.none": "Alle instellingen in dit bestand zijn in gebruik:\n{1}\n\nEr valt niets op te ruimen.",

@@ -1946,7 +1946,6 @@
 	"dialog.reset_defaults.reason.acquire": "La transizione della configurazione non ha potuto ottenere l’accesso esclusivo ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "Non è stato possibile confermare la transazione di ripristino ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "I valori sono stati applicati, ma la reimpostazione non è stata completata ({1}/{2}). Riavvia {@app} prima di ripristinare o cancellare di nuovo la configurazione.",
-	"dialog.reset_defaults.reason.reload_refused": "Il ricaricamento è stato rifiutato, quindi il ripristino è stato annullato in sicurezza e nessuna impostazione è stata modificata.",
 	"dialog.reset_defaults.reason.rollback": "La reimpostazione è stata rifiutata e non è stato possibile ripristinare la configurazione precedente ({1}/{2}). Riavvia {@app} dopo aver risolto l’errore segnalato.",
 	"dialog.unused_keys.title": "Impostazioni inutilizzate",
 	"dialog.unused_keys.none": "Tutte le impostazioni di questo file sono in uso:\n{1}\n\nNon c’è nulla da pulire.",

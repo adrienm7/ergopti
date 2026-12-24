@@ -1946,7 +1946,6 @@
 	"dialog.reset_defaults.reason.acquire": "Přechodu konfigurace se nepodařilo získat výhradní přístup ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "Transakci obnovení se nepodařilo potvrdit ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "Hodnoty byly použity, ale resetování se nepodařilo dokončit ({1}/{2}). Před dalším obnovením nebo vymazáním konfigurace restartujte {@app}.",
-	"dialog.reset_defaults.reason.reload_refused": "Opětovné načtení bylo odmítnuto, proto bylo obnovení bezpečně vráceno zpět a žádné nastavení se nezměnilo.",
 	"dialog.reset_defaults.reason.rollback": "Resetování bylo odmítnuto a předchozí konfiguraci se nepodařilo obnovit ({1}/{2}). Po vyřešení nahlášené chyby restartujte {@app}.",
 	"dialog.unused_keys.title": "Nepoužívaná nastavení",
 	"dialog.unused_keys.none": "Všechna nastavení v tomto souboru se používají:\n{1}\n\nNení co čistit.",

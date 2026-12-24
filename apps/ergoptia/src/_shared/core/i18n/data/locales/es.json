@@ -1946,7 +1946,6 @@
 	"dialog.reset_defaults.reason.acquire": "La transición de configuración no pudo obtener acceso exclusivo ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "No se pudo confirmar la transacción de restablecimiento ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "Los valores se aplicaron, pero el restablecimiento no pudo finalizarse ({1}/{2}). Reinicie {@app} antes de volver a restaurar o borrar la configuración.",
-	"dialog.reset_defaults.reason.reload_refused": "Se rechazó la recarga, por lo que el restablecimiento se revirtió de forma segura y no se cambió ningún ajuste.",
 	"dialog.reset_defaults.reason.rollback": "Se rechazó el restablecimiento y no se pudo restaurar la configuración anterior ({1}/{2}). Reinicie {@app} después de resolver el error indicado.",
 	"dialog.unused_keys.title": "Ajustes sin uso",
 	"dialog.unused_keys.none": "Todos los ajustes de este archivo están en uso:\n{1}\n\nNo hay nada que limpiar.",

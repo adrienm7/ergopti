@@ -1946,7 +1946,6 @@
 	"dialog.reset_defaults.reason.acquire": "تعذر على انتقال الإعدادات الحصول على ملكية حصرية ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "تعذر تثبيت معاملة إعادة التعيين ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "تم تطبيق القيم، لكن تعذر إكمال إعادة التعيين ({1}/{2}). أعد تشغيل {@app} قبل استعادة الإعدادات أو مسحها مرة أخرى.",
-	"dialog.reset_defaults.reason.reload_refused": "تم رفض إعادة التحميل، لذلك أُلغيت إعادة التعيين بأمان ولم تتغير أي إعدادات.",
 	"dialog.reset_defaults.reason.rollback": "تم رفض إعادة التعيين وتعذرت استعادة الإعدادات السابقة ({1}/{2}). أعد تشغيل {@app} بعد حل الخطأ المُبلغ عنه.",
 	"dialog.unused_keys.title": "الإعدادات غير المستخدمة",
 	"dialog.unused_keys.none": "كل الإعدادات في هذا الملف مستخدمة:\n{1}\n\nلا يوجد ما يحتاج إلى تنظيف.",

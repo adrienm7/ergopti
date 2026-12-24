@@ -1946,7 +1946,6 @@
 	"dialog.reset_defaults.reason.acquire": "Przejście konfiguracji nie mogło uzyskać wyłącznego dostępu ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "Nie udało się zatwierdzić transakcji resetowania ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "Wartości zostały zastosowane, ale nie udało się dokończyć resetowania ({1}/{2}). Uruchom ponownie {@app}, zanim ponownie przywrócisz lub wyczyścisz konfigurację.",
-	"dialog.reset_defaults.reason.reload_refused": "Ponowne wczytanie zostało odrzucone, dlatego resetowanie bezpiecznie wycofano i nie zmieniono żadnych ustawień.",
 	"dialog.reset_defaults.reason.rollback": "Resetowanie zostało odrzucone i nie udało się przywrócić poprzedniej konfiguracji ({1}/{2}). Uruchom ponownie {@app} po rozwiązaniu zgłoszonego błędu.",
 	"dialog.unused_keys.title": "Nieużywane ustawienia",
 	"dialog.unused_keys.none": "Wszystkie ustawienia w tym pliku są używane:\n{1}\n\nNie ma czego czyścić.",

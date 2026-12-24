@@ -4,7 +4,7 @@
 ; MODULE: Config I/O — feature toggles, persistence & shortcut config
 ; DESCRIPTION:
 ; Reading/writing the user config: the bulk feature/hotstring/category toggles,
-; SaveFullConfig + _CollectFeatureUpdates, ReloadWithDefaultConfig, and the
+; SaveFullConfig + _CollectFeatureUpdates, and the
 ; script/keyboard shortcut slot configuration (read/run/set/menu). Extracted
 ; verbatim from Ergoptia.ahk (the entry-point decomposition) and #Include'd in
 ; place; functions are hoisted so their boot-time call sites (SaveFullConfig
@@ -1491,7 +1491,7 @@ _ConfigCommitHotstringIntent(Kind, Selector, Enable, Context, Options := unset) 
 		Plan := _ConfigBuildHotstringIntentPlan(Kind, Selector, Enable)
 		return Plan
 	}
-	if !ConfigCommitBuilt(ConfigurationFile, Context, Build)
+	if !ConfigCommitBuilt(ConfigurationFile, Context, Build, Options.Get("writer", 0), Options.Get("notify", 0))
 		return false
 	if !Plan.live
 		return Options.Get("reload", ReloadPreservingSuspend).Call()
@@ -2194,103 +2194,6 @@ _CollectFeatureUpdates(Updates, SectionPath, Node) {
 				else
 						Updates.Push({ Section: SectionPath, Key: Key, Value: Value })
 		}
-}
-
-; Presents one localized reset refusal without exposing a stale, deletion-only
-; explanation. Typed transition results retain their exact stable status/kind
-; pair so the user can identify the refused transaction in the error log.
-_ConfigResetShowFailure(ReasonKey, Result := 0) {
-	Reason := t(ReasonKey)
-	if Result is Map {
-		Status := Result.Has("status") && (Result["status"] is String)
-			? Result["status"] : "malformed"
-		Kind := Result.Has("kind") && (Result["kind"] is String)
-			? Result["kind"] : "malformed_result"
-		Reason := Format(Reason, Status, Kind)
-	}
-	try Ui_MsgBox(Format(t("dialog.reset_defaults.failed"), Reason),
-		t("dialog.reset_defaults.failed_title"), "Iconx")
-}
-
-ReloadWithDefaultConfig(*) {
-		global _ConfigDir, _AhkSubDir, ConfigurationFile, _PathsFile
-		PreviousCritical := Critical("Off")
-		try {
-		AhkDir := _ConfigDir . _AhkSubDir
-		TapHoldPath := AhkDir . "tap_hold.toml"
-		ApiEntriesPath := AhkDir . "api_entries.json"
-		TransitionPaths := [ConfigurationFile, TapHoldPath, ApiEntriesPath]
-		AcquireResult := ConfigTransitionAcquireLifecycleBundle(_PathsFile,
-			TransitionPaths)
-		if !ConfigTransitionResultIs(AcquireResult, "bundle_acquired") {
-			ConfigTransitionLogFailure("ConfigReset", AcquireResult)
-				try LoggerError("Config", "Reset to defaults refused because another configuration transaction owns config.toml.")
-				_ConfigResetShowFailure(
-					"dialog.reset_defaults.reason.acquire", AcquireResult)
-				return false
-		}
-		OwnerBundle := AcquireResult["bundle"]
-		ReleaseBundle := true
-		try {
-		; Write a minimal config so Onboarding_Run() skips the wizard on reload.
-		; The user chose "reset defaults" — there is a separate "Setup wizard"
-		; menu item for re-running the first-run flow. Without this placeholder
-		; the deleted config.toml triggers Onboarding_Run unconditionally.
-		; All three intentions share one WAL: the placeholder is target 1, then the
-		; two deletions. A failed/colliding apply rolls every file back before this
-		; function can report success or invoke Reload.
-		TargetSpecs := _ConfigResetTransitionTargets(ConfigurationFile,
-			TapHoldPath, ApiEntriesPath)
-		CommitResult := ConfigTransitionCommitOwned(_PathsFile, TargetSpecs,
-			OwnerBundle)
-		if !ConfigTransitionResultIs(CommitResult, "committed_new") {
-			ConfigTransitionLogFailure("ConfigReset", CommitResult)
-			if CommitResult.Has("barrier_retained")
-					&& (CommitResult["barrier_retained"] is Integer)
-					&& CommitResult["barrier_retained"] == 1
-				ReleaseBundle := false
-			_ConfigResetShowFailure(
-				"dialog.reset_defaults.reason.commit", CommitResult)
-			return false
-		}
-		; Keep the destructive owner through Reload. Releasing here lets an
-		; interrupting menu edit repopulate the reset file or leave a fresh WAL
-		; that makes Reload refuse after the user's files were already removed. A
-		; launched reload owns the bundle until OnExit; a later refusal hands it
-		; back to the same rollback a refused launch runs here.
-		Reloaded := ReloadPreservingSuspend(0, OwnerBundle,
-			ConfigTransitionSettleRefusedReload.Bind(
-				_ConfigResetRollbackRefusedReload, OwnerBundle))
-		if (Reloaded is Integer) && Reloaded == 1 {
-			ReleaseBundle := false
-			return true
-		}
-		if _ConfigResetRollbackRefusedReload(OwnerBundle)
-			ReleaseBundle := false
-		return false
-		} finally {
-			if ReleaseBundle
-				_ConfigWriteTerminalRelease(OwnerBundle)
-		}
-		} finally Critical(PreviousCritical)
-}
-
-; Restores the files a reset removed after its reload was refused.
-; @returns {Boolean} True when the rollback failed and the barrier stays
-;   retained around the unresolved transition, so the bundle must not be released.
-_ConfigResetRollbackRefusedReload(OwnerBundle) {
-	global _PathsFile
-	RollbackResult := ConfigTransitionRollbackOwned(_PathsFile, OwnerBundle)
-	if ConfigTransitionResultIs(RollbackResult, "recovered_old")
-			|| ConfigTransitionResultIs(RollbackResult, "absent") {
-		_ConfigResetShowFailure("dialog.reset_defaults.reason.reload_refused")
-		return false
-	}
-	ConfigTransitionLogFailure("ConfigResetRollback", RollbackResult)
-	Retained := ConfigTransitionRetainBarrier(OwnerBundle)
-	_ConfigResetShowFailure("dialog.reset_defaults.reason.rollback",
-		RollbackResult)
-	return Retained
 }
 
 ReadScriptShortcutsConfig() {

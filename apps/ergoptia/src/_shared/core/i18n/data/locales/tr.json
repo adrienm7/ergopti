@@ -1946,7 +1946,6 @@
 	"dialog.reset_defaults.reason.acquire": "Yapılandırma geçişi özel sahiplik alamadı ({1}/{2}).",
 	"dialog.reset_defaults.reason.commit": "Sıfırlama işlemi kaydedilemedi ({1}/{2}).",
 	"dialog.reset_defaults.reason.finalize": "Değerler uygulandı ancak sıfırlama tamamlanamadı ({1}/{2}). Yapılandırmayı yeniden geri yüklemeden veya temizlemeden önce {@app}’yı yeniden başlatın.",
-	"dialog.reset_defaults.reason.reload_refused": "Yeniden yükleme reddedildi; sıfırlama güvenle geri alındı ve hiçbir ayar değiştirilmedi.",
 	"dialog.reset_defaults.reason.rollback": "Sıfırlama reddedildi ve önceki yapılandırma geri yüklenemedi ({1}/{2}). Bildirilen hatayı çözdükten sonra {@app}’yı yeniden başlatın.",
 	"dialog.unused_keys.title": "Kullanılmayan ayarlar",
 	"dialog.unused_keys.none": "Bu dosyadaki tüm ayarlar kullanılıyor:\n{1}\n\nTemizlenecek bir şey yok.",
