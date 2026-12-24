@@ -588,6 +588,18 @@ var LayoutEditorModel = (function () {
 	}
 
 	/**
+	 * The rule of a pending dead key a mapping answers: by the dead key it types,
+	 * or by the compose identity of its text, as the emulation engines do.
+	 */
+	function deadRule(pending, mapping) {
+		if (own(mapping, 'dead_key'))
+			return pending.rules.find((rule) => rule.input_dead_key === mapping.dead_key);
+		if (!own(mapping, 'text')) return undefined;
+		const identity = LayoutSourceCompiler.composeIdentity(mapping);
+		return pending.rules.find((rule) => rule.input === identity);
+	}
+
+	/**
 	 * Types a sequence of key presses through the source.
 	 * @param {object} doc
 	 * @param {{code: string, held: string[]}[]} presses
@@ -612,29 +624,16 @@ var LayoutEditorModel = (function () {
 			const found = layerId ? mappingAt(doc, layerId, press.code, platform) : null;
 			if (!found) continue;
 			const mapping = found.mapping;
-			if (own(mapping, 'dead_key')) {
-				// Chains go through a rule's `next`; another dead key ends the pending one.
-				if (pending) text += pending.terminator;
-				pending = deadKeys.get(mapping.dead_key);
+			const rule = pending ? deadRule(pending, mapping) : undefined;
+			if (rule) {
+				if (own(rule, 'text')) text += rule.text;
+				pending = own(rule, 'next') ? deadKeys.get(rule.next) : null;
 				continue;
 			}
-			if (!own(mapping, 'text')) {
-				if (pending) text += pending.terminator;
-				pending = null;
-				continue;
-			}
-			if (pending) {
-				const rule = pending.rules.find((candidate) => candidate.input === mapping.text);
-				if (rule && own(rule, 'next')) {
-					if (own(rule, 'text')) text += rule.text;
-					pending = deadKeys.get(rule.next);
-					continue;
-				}
-				text += rule ? rule.text : pending.terminator + mapping.text;
-				pending = null;
-				continue;
-			}
-			text += mapping.text;
+			// A key no rule answers ends the pending dead key, then types as it would.
+			if (pending) text += pending.terminator;
+			pending = own(mapping, 'dead_key') ? deadKeys.get(mapping.dead_key) : null;
+			if (own(mapping, 'text')) text += mapping.text;
 		}
 		return { text, pending: pending ? pending.id : null };
 	}
