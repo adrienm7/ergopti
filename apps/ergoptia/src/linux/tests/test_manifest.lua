@@ -10,6 +10,14 @@
 --- ==============================================================================
 
 local MODULES = {
+	"tests.unit.core.lifecycle.test_bytecode_short_shared_path",
+	"tests.unit.core.lifecycle.test_bytecode_compile_reason",
+	"tests.unit.core.ui.tooltip.test_llm_overlay_failed_draw",
+	"tests.unit.core.text.engine.test_gvariant_typed_text",
+	"tests.unit.core.network.engine.test_managed_http_etag_receipt_text",
+	"tests.unit.core.network.engine.policy.test_malformed_declaration_reason",
+	"tests.unit.core.network.adapters.test_curl_client_plain_get_handle_leak",
+	"tests.unit.core.fs.adapters.test_read_bounded_io_error",
 	"tests.unit.core.ui.webview.test_contextual_page_title",
 	"tests.unit.core.network.engine.test_openssl_command",
 	"tests.unit.core.network.engine.test_managed_http_publication",
