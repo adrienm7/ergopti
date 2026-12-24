@@ -38,14 +38,14 @@ const RECORD = repoPaths.abs('tools', 'data', 'check-scans.json');
 const LISTS = /readdirSync|readdir\(|ls-files|'grep'|globSync|opendirSync|os\.walk|rglob|\.glob\(/;
 
 /**
- * The hash an entry is recorded under: the check's own scripts and those of its
- * modules that list folders. A change to another helper moves no scan.
+ * The hash an entry is recorded under: the check's own scripts. An edited helper keeps
+ * the entries of the checks that load it, up to 24 for one file: they are picked by
+ * name for that very push, where the guard refuses any read their entry leaves out.
  * @param {{source: string, depth: number}[]} sources Sources of a check.
  */
 function sourceHash(sources) {
 	const hash = createHash('sha256');
-	for (const { source, depth } of sources)
-		if (depth === 0 || LISTS.test(source)) hash.update(source);
+	for (const { source, depth } of sources) if (depth === 0) hash.update(source);
 	return hash.digest('hex').slice(0, 16);
 }
 
