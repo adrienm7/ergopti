@@ -114,6 +114,10 @@ local function assert_retained(world, owner)
 	helpers.assert_eq(world.engine_claims, 1)
 end
 
+local function refused_reload(world)
+	world.reload = function() return false end
+end
+
 helpers.describe("Linux AI scope application", function()
 	for _, enabled in ipairs({ true, false }) do
 		helpers.it("reloads every reader on the candidate, then applies enabled=" .. tostring(enabled), function()
@@ -175,11 +179,9 @@ helpers.describe("Linux AI scope application", function()
 			end)
 		end)
 	end
+end)
 
-	local function refused_reload(world)
-		world.reload = function() return false end
-	end
-
+helpers.describe("Linux AI scope application: retained claims", function()
 	for _, vector in ipairs({
 		{ name = "cancellation is refused during the restore", after_calls = "reload.settings",
 			set = function(world) world.quiesce = function(count) return count == 1 end end,

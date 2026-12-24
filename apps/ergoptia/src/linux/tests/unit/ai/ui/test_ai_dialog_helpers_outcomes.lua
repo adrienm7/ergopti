@@ -24,21 +24,102 @@ local function with_modules(fakes, fresh, body)
 	if not ok then error(err, 0) end
 end
 
-helpers.describe("AI configuration guard binding", function()
-	local function guard_world(body)
-		local world = { asked = {}, warnings = {} }
-		local logger = helpers.make_logger_stub()
-		logger.warn = function(_, template, value) world.warnings[#world.warnings + 1] = { template, value } end
-		with_modules({
-			["core.logger.engine.shim"] = logger,
-			["settings.engine.paths"] = { config = function(name) world.named = name; return "/cfg/" .. name end },
-			["settings.engine.migration.migrate"] = {
-				read_only_reason = function(path) world.asked[#world.asked + 1] = path; return world.status end,
-				read_only_status = function() return world.status end,
-			},
-		}, "ai.ui.menu.config_guard", function(Guard) body(Guard, world) end)
-	end
+local function guard_world(body)
+	local world = { asked = {}, warnings = {} }
+	local logger = helpers.make_logger_stub()
+	logger.warn = function(_, template, value) world.warnings[#world.warnings + 1] = { template, value } end
+	with_modules({
+		["core.logger.engine.shim"] = logger,
+		["settings.engine.paths"] = { config = function(name) world.named = name; return "/cfg/" .. name end },
+		["settings.engine.migration.migrate"] = {
+			read_only_reason = function(path) world.asked[#world.asked + 1] = path; return world.status end,
+			read_only_status = function() return world.status end,
+		},
+	}, "ai.ui.menu.config_guard", function(Guard) body(Guard, world) end)
+end
 
+local Shell = require("core.process.adapters.shell_runner")
+
+local function notice_world(body)
+	local world = { commands = {}, warnings = 0, stages = {}, command_ok = true, answer = "",
+		after = { ok = true } }
+	local logger = helpers.make_logger_stub()
+	logger.warn = function() world.warnings = world.warnings + 1 end
+	with_modules({
+		["core.logger.engine.shim"] = logger,
+		["core.i18n.engine.i18n"] = { get = function(key)
+			if key == "llm.unreachable.title" then return "{1} silent" end
+			if key == "llm.unreachable.body_unconfirmed" then return "{1} at {2}" end
+			return key
+		end },
+		["core.ui.engine.window_titles"] = { compose = function(caption) return "[" .. caption .. "]" end },
+		["core.ui.ui.native_dialog"] = { command = function() return "dialog-tool" end },
+		["core.process.adapters.shell_runner"] = { quote = Shell.quote, exec_checked = function(command)
+			world.commands[#world.commands + 1] = command
+			return world.command_ok, world.answer
+		end },
+		["core.ui.ui.modal"] = { run = function(fn, opts)
+			if world.first_stage then world.observed = opts.observer(world.first_stage, { ok = false }) end
+			local confirmed, answer = fn()
+			world.observed = opts.observer("after", world.after)
+			return confirmed, answer
+		end },
+	}, "ai.ui.enable_refusal", function(Notice) body(Notice, world) end)
+end
+
+local quote = Shell.quote
+
+local function prompt_world(body)
+	local world = {}
+	local ChoicePrompt = require("core.ui.ui.choice_prompt")
+	local TextPrompt = require("core.ui.ui.text_prompt")
+	local held_pick, held_await = ChoicePrompt.pick, TextPrompt.await
+	ChoicePrompt.pick = function(...) world.pick = { ... }; return world.backend end
+	TextPrompt.await = function(title, text, initial)
+		world.ask = { title = title, text = text, initial = initial }
+		return world.model
+	end
+	local ok, err = xpcall(function()
+		with_modules({
+			["ai.engine.prediction.vision_request"] = { backend_choices = function()
+				return { { value = "local", label = "Local", defaultModel = "llava<1>" },
+					{ value = "custom", label = "Custom" } }
+			end },
+			["core.i18n.engine.i18n"] = { get = function(key)
+				if key == "dialog.action_picker.vision_model_default" then return "default {1}" end
+				return key
+			end },
+		}, "ai.ui.vision_parameter_prompt", function(Prompt) body(Prompt, world) end)
+	end, debug.traceback)
+	ChoicePrompt.pick, TextPrompt.await = held_pick, held_await
+	if not ok then error(err, 0) end
+end
+
+local plain = require("core.ui.ui.native_dialog").plain_markup
+
+local function agent_world(manifest, body)
+	local world = { errors = {}, asked = {}, logged = 0 }
+	local logger = helpers.make_logger_stub()
+	logger.error = function() world.logged = world.logged + 1 end
+	with_modules({
+		["core.logger.engine.shim"] = logger,
+		["menu.engine.manifest_menu"] = manifest,
+		["core.ui.ui.text_prompt"] = { ask_async = function(...)
+			world.asked = { n = select("#", ...), ... }
+			return "opened"
+		end },
+		["menu.ui.builder.dialogs"] = {
+			show_error = function(text) world.errors[#world.errors + 1] = text end,
+			plain_markup = function(text) return "plain:" .. text end,
+		},
+		["ai.ui.menu.agent_rows"] = { build = function(ctx, dialogs)
+			world.ctx, world.dialogs = ctx, dialogs
+			return { label = "Agent" }
+		end },
+	}, "ai.ui.menu.agent", function(Agent) body(Agent, world) end)
+end
+
+helpers.describe("AI configuration guard binding", function()
 	helpers.it("reads config.toml's write state", function()
 		guard_world(function(Guard, world)
 			helpers.assert_nil(Guard.reason())
@@ -84,38 +165,7 @@ helpers.describe("AI configuration guard binding", function()
 	end)
 end)
 
-helpers.describe("local AI enable refusal notice", function()
-	local Shell = require("core.process.adapters.shell_runner")
-
-	local function notice_world(body)
-		local world = { commands = {}, warnings = 0, stages = {}, command_ok = true, answer = "",
-			after = { ok = true } }
-		local logger = helpers.make_logger_stub()
-		logger.warn = function() world.warnings = world.warnings + 1 end
-		with_modules({
-			["core.logger.engine.shim"] = logger,
-			["core.i18n.engine.i18n"] = { get = function(key)
-				if key == "llm.unreachable.title" then return "{1} silent" end
-				if key == "llm.unreachable.body_unconfirmed" then return "{1} at {2}" end
-				return key
-			end },
-			["core.ui.engine.window_titles"] = { compose = function(caption) return "[" .. caption .. "]" end },
-			["core.ui.ui.native_dialog"] = { command = function() return "dialog-tool" end },
-			["core.process.adapters.shell_runner"] = { quote = Shell.quote, exec_checked = function(command)
-				world.commands[#world.commands + 1] = command
-				return world.command_ok, world.answer
-			end },
-			["core.ui.ui.modal"] = { run = function(fn, opts)
-				if world.first_stage then world.observed = opts.observer(world.first_stage, { ok = false }) end
-				local confirmed, answer = fn()
-				world.observed = opts.observer("after", world.after)
-				return confirmed, answer
-			end },
-		}, "ai.ui.enable_refusal", function(Notice) body(Notice, world) end)
-	end
-
-	local quote = Shell.quote
-
+helpers.describe("local AI enable refusal notice (1/2)", function()
 	helpers.it("asks a plain question naming the origin", function()
 		for _, replacements in ipairs({ false, {}, "no" }) do
 			notice_world(function(Notice, world)
@@ -181,7 +231,9 @@ helpers.describe("local AI enable refusal notice", function()
 			helpers.assert_eq(world.warnings, 1)
 		end)
 	end)
+end)
 
+helpers.describe("local AI enable refusal notice (2/2)", function()
 	helpers.it("treats a failed restoration stage as unconfirmed", function()
 		notice_world(function(Notice, world)
 			world.after = { ok = "yes" }
@@ -216,34 +268,6 @@ helpers.describe("local AI enable refusal notice", function()
 end)
 
 helpers.describe("screen action vision parameter dialogs", function()
-	local function prompt_world(body)
-		local world = {}
-		local ChoicePrompt = require("core.ui.ui.choice_prompt")
-		local TextPrompt = require("core.ui.ui.text_prompt")
-		local held_pick, held_await = ChoicePrompt.pick, TextPrompt.await
-		ChoicePrompt.pick = function(...) world.pick = { ... }; return world.backend end
-		TextPrompt.await = function(title, text, initial)
-			world.ask = { title = title, text = text, initial = initial }
-			return world.model
-		end
-		local ok, err = xpcall(function()
-			with_modules({
-				["ai.engine.prediction.vision_request"] = { backend_choices = function()
-					return { { value = "local", label = "Local", defaultModel = "llava<1>" },
-						{ value = "custom", label = "Custom" } }
-				end },
-				["core.i18n.engine.i18n"] = { get = function(key)
-					if key == "dialog.action_picker.vision_model_default" then return "default {1}" end
-					return key
-				end },
-			}, "ai.ui.vision_parameter_prompt", function(Prompt) body(Prompt, world) end)
-		end, debug.traceback)
-		ChoicePrompt.pick, TextPrompt.await = held_pick, held_await
-		if not ok then error(err, 0) end
-	end
-
-	local plain = require("core.ui.ui.native_dialog").plain_markup
-
 	helpers.it("asks through the native list and prompt by default", function()
 		prompt_world(function(Prompt, world)
 			world.backend, world.model = "local", "m2"
@@ -292,28 +316,6 @@ helpers.describe("screen action vision parameter dialogs", function()
 end)
 
 helpers.describe("AI agent submenu dialogs", function()
-	local function agent_world(manifest, body)
-		local world = { errors = {}, asked = {}, logged = 0 }
-		local logger = helpers.make_logger_stub()
-		logger.error = function() world.logged = world.logged + 1 end
-		with_modules({
-			["core.logger.engine.shim"] = logger,
-			["menu.engine.manifest_menu"] = manifest,
-			["core.ui.ui.text_prompt"] = { ask_async = function(...)
-				world.asked = { n = select("#", ...), ... }
-				return "opened"
-			end },
-			["menu.ui.builder.dialogs"] = {
-				show_error = function(text) world.errors[#world.errors + 1] = text end,
-				plain_markup = function(text) return "plain:" .. text end,
-			},
-			["ai.ui.menu.agent_rows"] = { build = function(ctx, dialogs)
-				world.ctx, world.dialogs = ctx, dialogs
-				return { label = "Agent" }
-			end },
-		}, "ai.ui.menu.agent", function(Agent) body(Agent, world) end)
-	end
-
 	helpers.it("builds the rows with escaped asynchronous prompts and errors", function()
 		agent_world({}, function(Agent, world)
 			local ctx = {}

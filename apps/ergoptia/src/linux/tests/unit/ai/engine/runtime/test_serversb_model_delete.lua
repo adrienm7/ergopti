@@ -14,6 +14,30 @@ local Doubles = require("tests.support.ai.engine.module_doubles").new(MODULE)
 local replace, restore = Doubles.replace, Doubles.restore
 local ORIGIN = "http://127.0.0.1:11434"
 
+--- A transport operation whose closure the scenario scripts.
+--- @param transport table Scripted faults.
+--- @return table operation
+local function scripted_operation(transport)
+	local listeners = {}
+	local operation = { closed = false, cancels = 0, started = not transport.refuse_start }
+	function operation:settle()
+		self.closed = true
+		for _, heard in ipairs(listeners) do heard() end
+	end
+	function operation:cancel()
+		self.cancels = self.cancels + 1
+		if transport.cancel_raises then error("kill refused") end
+		if transport.silent_cancel then self.closed = true else self:settle() end
+		return self.closed
+	end
+	function operation:on_settled(heard)
+		if not self.closed then table.insert(listeners, heard) else heard() end
+		return true
+	end
+	operation.is_settled = function(self) return self.closed end
+	return operation
+end
+
 --- Runs one scenario over a scripted transport and a recording logger.
 --- @param scenario function Receives (Delete, transport).
 local function run(scenario)
@@ -29,22 +53,7 @@ local function run(scenario)
 	replace("core.network.adapters.http_client", {
 		delete_owned = function(url, headers, body, options, callback)
 			if transport.raise then error("native spawn refused") end
-			local operation = { started = not transport.refuse_start, closed = false, listeners = {}, cancels = 0 }
-			function operation:is_settled() return self.closed end
-			function operation:on_settled(listener)
-				if self.closed then listener() else self.listeners[#self.listeners + 1] = listener end
-				return true
-			end
-			function operation:settle()
-				self.closed = true
-				for _, listener in ipairs(self.listeners) do listener() end
-			end
-			function operation:cancel()
-				self.cancels = self.cancels + 1
-				if transport.cancel_raises then error("kill refused") end
-				if transport.silent_cancel then self.closed = true else self:settle() end
-				return self.closed
-			end
+			local operation = scripted_operation(transport)
 			transport.deletes[#transport.deletes + 1] = { url = url, body = body, options = options,
 				callback = callback, operation = operation }
 			if transport.during_create then transport.during_create(transport.deletes[#transport.deletes]) end
@@ -201,8 +210,10 @@ helpers.describe("Ollama model delete: cancel receipts", function()
 			helpers.assert_eq(Delete.cancel(), true)
 			helpers.assert_eq(Delete.is_active(), false)
 			helpers.assert_eq(transport.deletes[1].operation.cancels, 1)
+			local logged = #transport.logs.info
 			transport.deletes[1].callback({ ok = true, status = 200 })
 			helpers.assert_eq(outcomes, {})
+			helpers.assert_eq(#transport.logs.info, logged, "a late result of a cancelled removal says nothing")
 		end)
 	end)
 
