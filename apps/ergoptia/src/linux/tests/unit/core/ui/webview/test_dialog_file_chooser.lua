@@ -130,7 +130,9 @@ h.describe("owned file chooser", function()
 			h.assert_eq(seeded, case[2], "case " .. index)
 		end
 	end)
+end)
 
+h.describe("owned file chooser (2)", function()
 	h.it("offers only the files of the patterns, under their name", function()
 		local calls = run({ patterns = { "*.json", "*.toml" }, filter_name = "Presets" })
 		local filtered = {}

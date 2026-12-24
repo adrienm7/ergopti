@@ -124,7 +124,9 @@ h.describe("session window: opening", function()
 			h.assert_eq(world.sessions[2].epoch, 9)
 		end)
 	end)
+end)
 
+h.describe("session window: opening (2)", function()
 	h.it("closes the new session when the window cannot open", function()
 		local refusals = {
 			raises = function() error("no display") end,
@@ -174,16 +176,16 @@ h.describe("session window: opening", function()
 	end)
 end)
 
-h.describe("session window: messages", function()
-	--- Opens a window over epoch 7 and clears what opening recorded.
-	local function opened(body)
-		with_window(function(window, world)
-			window:open(world.create)
-			world.logs = {}
-			body(window, world, world.sessions[1])
-		end)
-	end
+--- Opens a window over epoch 7 and clears what opening recorded.
+local function opened(body)
+	with_window(function(window, world)
+		window:open(world.create)
+		world.logs = {}
+		body(window, world, world.sessions[1])
+	end)
+end
 
+h.describe("session window: messages", function()
 	h.it("ignores a message that is not from the owned current page", function()
 		opened(function(window, world, owner)
 			world.on_handle = function() return { a = 1 } end
@@ -254,7 +256,9 @@ h.describe("session window: messages", function()
 			h.assert_eq(world.logs[4], "info")
 		end)
 	end)
+end)
 
+h.describe("session window: messages (2)", function()
 	h.it("sends a later state only to the session that still owns the page", function()
 		opened(function(window, world, owner)
 			window:send({}, { a = 1 })

@@ -128,6 +128,10 @@ helpers.describe("page messages (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("page messages that fail or come late (Linux)", function()
+
 	helpers.it("survive an answer WebKit refuses", function()
 		Double.with(nil, function(_, native)
 			local bridge = open(native, { answer = function() return "word" end })
@@ -161,6 +165,10 @@ helpers.describe("page messages (Linux)", function()
 			end)
 		end
 	end)
+
+end)
+
+helpers.describe("the bridge a page message reaches (Linux)", function()
 
 	helpers.it("reach no bridge but the page's own", function()
 		Double.with(nil, function(manager, native)
@@ -287,6 +295,10 @@ helpers.describe("scripts pushed into a page (Linux)", function()
 			manager.show(APP, "fr")
 		end)
 	end)
+
+end)
+
+helpers.describe("scripts pushed as pages open and choices change (Linux)", function()
 
 	helpers.it("are pushed while the page is still opening", function()
 		Double.with(nil, function(manager, native)

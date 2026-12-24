@@ -107,6 +107,10 @@ helpers.describe("a document page's proof (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("what a document proof lets through (Linux)", function()
+
 	helpers.it("covers the answer and every write until the page loads again", function()
 		Double.with(nil, function(manager, native)
 			local bridge = open(manager, native)
@@ -138,6 +142,10 @@ helpers.describe("a document page's proof (Linux)", function()
 			helpers.assert_eq({ manager.document_owner_current(lease), manager.document_owner_retained(lease) }, { false, false })
 		end)
 	end)
+
+end)
+
+helpers.describe("how long a document proof lasts (Linux)", function()
 
 	helpers.it("is current while the page is, and retained while a load is only announced", function()
 		Double.with(nil, function(manager, native)
@@ -209,6 +217,10 @@ helpers.describe("a document page's proof (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("a proof that comes too late (Linux)", function()
+
 	helpers.it("ignores a nonce that comes after the window is gone", function()
 		Double.with(nil, function(manager, native)
 			open(manager, native)
@@ -224,14 +236,14 @@ helpers.describe("a document page's proof (Linux)", function()
 
 end)
 
-helpers.describe("a document page that never proves itself (Linux)", function()
+--- What the notice says, translated.
+--- @return table[]
+local function announced()
+	local I18n = require("core.i18n.engine.i18n")
+	return { { message = I18n.get("error_dialog.intro"), options = { title = I18n.get("error_dialog.heading"), level = "error" } } }
+end
 
-	--- What the notice says, translated.
-	--- @return table[]
-	local function announced()
-		local I18n = require("core.i18n.engine.i18n")
-		return { { message = I18n.get("error_dialog.intro"), options = { title = I18n.get("error_dialog.heading"), level = "error" } } }
-	end
+helpers.describe("a document page that never proves itself (Linux)", function()
 
 	helpers.it("is announced once, by its timer or by the windows' idle handler", function()
 		for label, expire in pairs({
@@ -260,6 +272,10 @@ helpers.describe("a document page that never proves itself (Linux)", function()
 			end)
 		end
 	end)
+
+end)
+
+helpers.describe("who hears of an unproven document (Linux)", function()
 
 	helpers.it("is announced only by a running daemon that is still the same", function()
 		local I18n = require("core.i18n.engine.i18n")
@@ -307,6 +323,10 @@ helpers.describe("a document page that never proves itself (Linux)", function()
 			end)
 		end
 	end)
+
+end)
+
+helpers.describe("a document page without its window (Linux)", function()
 
 	helpers.it("lost while its window opens is announced, unless a later window took over", function()
 		for _, later in ipairs({ false, true }) do

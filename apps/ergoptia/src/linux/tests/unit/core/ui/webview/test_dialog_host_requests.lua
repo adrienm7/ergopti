@@ -10,6 +10,8 @@
 
 local h = require("tests.helpers")
 local Host = h.load_module("core.ui.ui.dialog_host")
+--- The product's display name, as the app folders spell it.
+local PRODUCT = require("core.fs.engine.app_dirs").macos.folder_name
 
 --- A writer double that keeps what it received.
 local function sink()
@@ -112,11 +114,13 @@ h.describe("dialog host: command line", function()
 		h.assert_eq({ Host.file_filter("  Images | *.png  *.jpg  ") }, { "Images", { "*.png", "*.jpg" } })
 		h.assert_eq({ Host.file_filter("*.json") }, { "*.json", { "*.json" } })
 	end)
+end)
 
+h.describe("dialog host: command line (2)", function()
 	h.it("names its exit statuses, and a window after the product unless told", function()
 		h.assert_eq({ Host.EXIT_ACCEPTED, Host.EXIT_CANCELLED, Host.EXIT_USAGE, Host.EXIT_UNAVAILABLE,
 			Host.EXIT_IO_ERROR }, { 0, 1, 2, 69, 74 })
-		h.assert_eq(Host.window_title({ options = {} }), "Ergoptia")
+		h.assert_eq(Host.window_title({ options = {} }), PRODUCT)
 		h.assert_eq(Host.window_title({ options = { title = "" } }), "")
 		h.assert_eq(Host.window_title({ options = { title = "T" } }), "T")
 	end)
@@ -128,13 +132,13 @@ h.describe("dialog host: command line", function()
 	end)
 end)
 
-h.describe("dialog host: running a request", function()
-	--- Runs main with a binder that only reports it was reached.
-	local function main(argv, binder)
-		local out, err = sink(), sink()
-		return Host.main(argv, out, err, binder), out, err
-	end
+--- Runs main with a binder that only reports it was reached.
+local function main(argv, binder)
+	local out, err = sink(), sink()
+	return Host.main(argv, out, err, binder), out, err
+end
 
+h.describe("dialog host: running a request", function()
 	h.it("says why a command line or a display is refused", function()
 		local bound = 0
 		local status, out, err = main({ "--nope" }, function() bound = bound + 1 end)
@@ -180,7 +184,9 @@ h.describe("dialog host: running a request", function()
 			if not ok then error(failure, 0) end
 		end)
 	end)
+end)
 
+h.describe("dialog host: running a request (2)", function()
 	h.it("fails when the answer cannot be written out", function()
 		local answer_lib = function()
 			return { gtk = setmetatable({}, { __index = function(_, name)
@@ -239,28 +245,28 @@ h.describe("dialog host: guarded run", function()
 	end)
 end)
 
-h.describe("dialog host: GTK binding", function()
-	--- Binds over a scripted ffi.
-	--- @param present table Sonames that load.
-	--- @param display number gtk_init_check's answer.
-	local function bind_with(present, display)
-		local tried = {}
-		local ffi = {
-			cdef = function(text) tried.declared = text:find("gtk_init_check", 1, true) ~= nil end,
-			load = function(name)
-				tried[#tried + 1] = name
-				if not present[name] then error("absent") end
-				return { name = name, gtk_init_check = function() return display end }
-			end,
-		}
-		local held = package.loaded.ffi
-		package.loaded.ffi = ffi
-		local ok, lib, reason = pcall(Host.bind)
-		package.loaded.ffi = held
-		assert(ok, lib)
-		return lib, reason, tried, ffi
-	end
+--- Binds over a scripted ffi.
+--- @param present table Sonames that load.
+--- @param display number gtk_init_check's answer.
+local function bind_with(present, display)
+	local tried = {}
+	local ffi = {
+		cdef = function(text) tried.declared = text:find("gtk_init_check", 1, true) ~= nil end,
+		load = function(name)
+			tried[#tried + 1] = name
+			if not present[name] then error("absent") end
+			return { name = name, gtk_init_check = function() return display end }
+		end,
+	}
+	local held = package.loaded.ffi
+	package.loaded.ffi = ffi
+	local ok, lib, reason = pcall(Host.bind)
+	package.loaded.ffi = held
+	assert(ok, lib)
+	return lib, reason, tried, ffi
+end
 
+h.describe("dialog host: GTK binding", function()
 	h.it("loads the three libraries, newest soname first, and opens the display", function()
 		local present = { ["libgtk-3.so.0"] = true, ["libglib-2.0.so.0"] = true, ["libgobject-2.0.so.0"] = true }
 		local lib, _, tried, ffi = bind_with(present, 1)

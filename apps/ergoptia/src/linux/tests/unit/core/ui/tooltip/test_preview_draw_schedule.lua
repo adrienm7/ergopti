@@ -95,7 +95,9 @@ helpers.describe("preview request", function()
 			helpers.assert_eq(state.timers[2].delay, 0, "a draw that did not happen opens no window")
 		end)
 	end)
+end)
 
+helpers.describe("preview request that cannot be met", function()
 	helpers.it("hides the rows on screen when it cannot offer the new ones", function()
 		for name, change in pairs({
 			["a kind turned off"] = function(preview) preview.set_enabled("star", false) end,
@@ -204,7 +206,9 @@ helpers.describe("preview expiry", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("preview expiry: a timer that comes too late or not at all", function()
 	helpers.it("never lets an old timer hide the preview that replaced its own", function()
 		Fixture.run(nil, function(preview, state)
 			state.delay = 1

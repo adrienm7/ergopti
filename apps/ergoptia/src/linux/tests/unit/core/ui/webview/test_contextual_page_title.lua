@@ -118,6 +118,10 @@ helpers.describe("contextual page titles (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("a contextual title follows what it was prepared with (Linux)", function()
+
 	helpers.it("a receipt stops when any function it was prepared with is replaced", function()
 		Double.with(nil, function(manager)
 			local source = request()
@@ -171,6 +175,10 @@ helpers.describe("contextual page titles (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("a contextual title that cannot be prepared (Linux)", function()
+
 	helpers.it("hands out no receipt when the shared preparation answers anything but a live title", function()
 		local source = request()
 		local function live() return true end
@@ -204,6 +212,10 @@ helpers.describe("contextual page titles (Linux)", function()
 			end)
 		end
 	end)
+
+end)
+
+helpers.describe("a contextual title belongs to one request (Linux)", function()
 
 	helpers.it("a receipt stops when its request changes", function()
 		Double.with(nil, function(manager)
@@ -242,6 +254,10 @@ helpers.describe("contextual page titles (Linux)", function()
 			helpers.assert_eq(manager.contextual_title_current(receipt), true)
 		end)
 	end)
+
+end)
+
+helpers.describe("a window under a contextual title (Linux)", function()
 
 	helpers.it("opens only the action picker, and only while the receipt holds", function()
 		Double.with(nil, function(manager, native)

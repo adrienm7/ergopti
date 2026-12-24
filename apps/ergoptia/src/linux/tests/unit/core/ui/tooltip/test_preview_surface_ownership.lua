@@ -85,7 +85,9 @@ helpers.describe("preview surface: when it may be used", function()
 			helpers.assert_eq(show(preview, state, "two"), true, "the refused init kept the style")
 		end)
 	end)
+end)
 
+helpers.describe("preview surface: how a debt is settled", function()
 	helpers.it("settles a debt on an exact acknowledgement only", function()
 		for name, answer in pairs({ ["false"] = function() return false end, ["one"] = function() return 1 end,
 			raised = function() error(true, 0) end }) do
@@ -153,13 +155,13 @@ end)
 -- ==================================
 -- ==================================
 
-helpers.describe("preview surface: a draw that did not finish", function()
-	--- A first show and a redraw, the two calls that draw.
-	local DRAWS = {
-		show = function(preview, state) return show(preview, state, "two") end,
-		redraw = function(preview) return preview.redraw() end,
-	}
+--- A first show and a redraw, the two calls that draw.
+local DRAWS = {
+	show = function(preview, state) return show(preview, state, "two") end,
+	redraw = function(preview) return preview.redraw() end,
+}
 
+helpers.describe("preview surface: a draw that did not finish", function()
 	helpers.it("is hidden, forgotten and reported", function()
 		for name, draw in pairs(DRAWS) do
 			for _, answer in ipairs({ function() return false end, function() return 1 end, function() error(true, 0) end }) do
@@ -210,7 +212,9 @@ helpers.describe("preview surface: a draw that did not finish", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("preview surface: the native call itself", function()
 	helpers.it("does not settle again for a newer draw that failed while its timer was cancelled", function()
 		Fixture.run(nil, function(preview, state)
 			show(preview, state, "one")
@@ -338,7 +342,9 @@ helpers.describe("preview surface: how a preview leaves", function()
 			helpers.assert_eq({ preview.is_offered(), state.hides, #state.cancels }, { false, 1, 2 })
 		end)
 	end)
+end)
 
+helpers.describe("preview surface: an expiry reported late", function()
 	helpers.it("reports the expiry of a preview hidden late, for the same preview and observer only", function()
 		local others = 0
 		for name, case in pairs({

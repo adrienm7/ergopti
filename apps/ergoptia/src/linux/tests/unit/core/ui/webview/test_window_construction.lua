@@ -11,6 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Double = require("tests.support.core.ui.webview_double")
+local Titles = require("core.ui.engine.window_titles")
 
 --- The shared geometry of an app, read independently of the manager.
 --- @param app string
@@ -51,7 +52,7 @@ helpers.describe("the window of a page (Linux)", function()
 			helpers.assert_true(size.width ~= size.min_width and size.height ~= size.min_height, "the case tells the sizes apart")
 			local title = require("core.i18n.engine.i18n").get("metrics_apps.title")
 			helpers.assert_eq(window.properties, {
-				title = "Ergoptia — " .. title, default_width = size.width, default_height = size.height,
+				title = Titles.compose(title), default_width = size.width, default_height = size.height,
 				window_position = "CENTER", type = "TOPLEVEL", focus_on_map = true,
 			})
 			helpers.assert_eq(only_call(native, "window.set_size_request"), { size.min_width, size.min_height })
@@ -105,6 +106,10 @@ helpers.describe("the window of a page (Linux)", function()
 			helpers.assert_eq(#Double.calls(native, "window.move"), 1, "only the placed window was moved")
 		end)
 	end)
+
+end)
+
+helpers.describe("the window built around a page (Linux)", function()
 
 	helpers.it("opens in an ordinary size when the manifest cannot say", function()
 		local Reader = require("core.fs.engine.regular_file_reader")
@@ -175,6 +180,10 @@ helpers.describe("the window of a page (Linux)", function()
 		end
 	end)
 
+end)
+
+helpers.describe("the signals of a new window (Linux)", function()
+
 	helpers.it("hands its keys to the daemon's handler, when there is one", function()
 		Double.with(nil, function(manager, native)
 			local window = open(native, "metrics_typing")
@@ -203,6 +212,10 @@ helpers.describe("the window of a page (Linux)", function()
 			end
 		end)
 	end)
+
+end)
+
+helpers.describe("a window whose construction is refused (Linux)", function()
 
 	helpers.it("refuses a second window, a foreign bridge and a system without a toolkit", function()
 		Double.with(nil, function(manager, native)

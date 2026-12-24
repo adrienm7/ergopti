@@ -94,6 +94,10 @@ helpers.describe("a window that cannot open (Linux)", function()
 		end
 	end)
 
+end)
+
+helpers.describe("a refusal nobody can deliver (Linux)", function()
+
 	helpers.it("reports a notice that could not be shown", function()
 		for _, probe in ipairs({ function() return "lgi" end, function() return nil end }) do
 			Double.with(nil, function(manager, native)
@@ -150,18 +154,18 @@ helpers.describe("a window that cannot open (Linux)", function()
 
 end)
 
-helpers.describe("the reason a tray row is greyed (Linux)", function()
+--- Runs a check while the start check has recorded a missing component.
+--- @param component string|nil
+--- @param check function
+local function recorded(component, check)
+	GuiStack._reset_recorded_windows_missing_for_test()
+	if component then GuiStack.record_windows_missing(component) end
+	local ok, failure = pcall(Double.with, nil, check)
+	GuiStack._reset_recorded_windows_missing_for_test()
+	if not ok then error(failure, 0) end
+end
 
-	--- Runs a check while the start check has recorded a missing component.
-	--- @param component string|nil
-	--- @param check function
-	local function recorded(component, check)
-		GuiStack._reset_recorded_windows_missing_for_test()
-		if component then GuiStack.record_windows_missing(component) end
-		local ok, failure = pcall(Double.with, nil, check)
-		GuiStack._reset_recorded_windows_missing_for_test()
-		if not ok then error(failure, 0) end
-	end
+helpers.describe("the reason a tray row is greyed (Linux)", function()
 
 	helpers.it("is the component its page needs, and none for a page delivered without a window", function()
 		for component, reason in pairs({
@@ -222,6 +226,10 @@ helpers.describe("the page and the bridge a name opens (Linux)", function()
 			helpers.assert_eq(#native.windows, 0)
 		end)
 	end)
+
+end)
+
+helpers.describe("the document a window is given (Linux)", function()
 
 	helpers.it("refuses to build a page without a name or a locale, at the caller's line", function()
 		Double.with(nil, function(manager)

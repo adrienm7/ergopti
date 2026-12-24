@@ -11,6 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Double = require("tests.support.core.ui.webview_double")
+local Titles = require("core.ui.engine.window_titles")
 
 local APP, BRIDGE = "ergotype", "ergotype_bridge"
 
@@ -103,6 +104,10 @@ helpers.describe("a page's window (Linux)", function()
 		end
 	end)
 
+end)
+
+helpers.describe("closing a page's window (Linux)", function()
+
 	helpers.it("lets its bridge refuse before any window exists", function()
 		for label, answer in pairs({
 			["refused"] = function() return false end, ["said nothing"] = function() end, ["raised"] = function() error("no") end,
@@ -120,6 +125,10 @@ helpers.describe("a page's window (Linux)", function()
 			end)
 		end
 	end)
+
+end)
+
+helpers.describe("what a closed window gives back (Linux)", function()
 
 	helpers.it("gives back its parts in order, then its input, then tells its bridge", function()
 		Double.with(nil, function(manager, native)
@@ -154,6 +163,10 @@ helpers.describe("a page's window (Linux)", function()
 			end)
 		end
 	end)
+
+end)
+
+helpers.describe("a close that is refused (Linux)", function()
 
 	helpers.it("keeps the parts GTK refused to take back, and the next request finishes", function()
 		local function raise() error("private detail") end
@@ -206,6 +219,10 @@ helpers.describe("a page's window (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("the input of a closing window (Linux)", function()
+
 	helpers.it("waits for its input to be released before it is over", function()
 		Double.with(nil, function(manager, native)
 			local gate = install_gate(manager)
@@ -229,6 +246,10 @@ helpers.describe("a page's window (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("a window ended by its toolkit (Linux)", function()
+
 	helpers.it("closed while it opens is withdrawn, without a word to the user", function()
 		Double.with(nil, function(manager, native)
 			local bridge = Double.bridge(native, APP)
@@ -242,6 +263,10 @@ helpers.describe("a page's window (Linux)", function()
 			helpers.assert_eq(#native.notices, 0)
 		end)
 	end)
+
+end)
+
+helpers.describe("the end GTK gives a window (Linux)", function()
 
 	helpers.it("answers GTK's close button itself, once per window", function()
 		Double.with(nil, function(manager, native)
@@ -362,6 +387,10 @@ helpers.describe("raising and toggling a window (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("raising and naming a window (Linux)", function()
+
 	helpers.it("maps a covered window anew only on Wayland, and only to give it the keyboard", function()
 		local DisplayServer = require("core.ui.engine.display_server")
 		local cases = {
@@ -412,8 +441,8 @@ helpers.describe("raising and toggling a window (Linux)", function()
 			Double.bridge(native, APP)
 			manager.show(APP, "fr")
 			helpers.assert_eq(manager.set_title(APP, "Nouveau"), true)
-			helpers.assert_eq(Double.calls(native, "window.set_title")[1].args, { "Ergoptia — Nouveau" })
-			helpers.assert_eq(manager.window_title(nil), "Ergoptia")
+			helpers.assert_eq(Double.calls(native, "window.set_title")[1].args, { Titles.compose("Nouveau") })
+			helpers.assert_eq(manager.window_title(nil), Titles.compose(nil))
 			native.on["window.set_title"] = function() error("refused") end
 			helpers.assert_eq(manager.set_title(APP, "Nouveau"), false)
 			helpers.assert_eq(#Double.logged(native, "error"), 1)
