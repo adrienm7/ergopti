@@ -274,6 +274,10 @@ test('two slashes start a comment only at the start of a field', () => {
 	assert.equal(model.company, 'http://example.test');
 });
 
+test('a line of spaces and tabs is blank', () => {
+	assert.equal(read({ extra: ['  \t', '\t', ' '] }).dll_name, 'test');
+});
+
 test('two slashes inside a quoted value are part of it', () => {
 	const model = read({
 		extra: ['COMPANY\t"A // B"', 'COPYRIGHT\t"(c) A // B"\t// "trailing"', 'VERSION\t2.0 // "x" y']
