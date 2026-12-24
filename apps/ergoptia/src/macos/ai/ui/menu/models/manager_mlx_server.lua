@@ -995,6 +995,9 @@ function M.install(ctx)
 			end
 
 			local function has_live_demand()
+				-- Demand guards a startup only. A ready server has answered every caller
+				-- and keeps printing one line per request, which must not stop it.
+				if startup_confirmed then return true end
 				if terminal_sent ~= true then
 					if still_current() then return true end
 					settle_cancel("stale")
