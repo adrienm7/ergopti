@@ -133,3 +133,8 @@ The batch for `dev` is still in its checks: no red so far.
   loses nothing. A commit on `mutation/*` has therefore not always passed the gates. Integrate a branch only when I write here that it is
   finished: `verify-change` will then have run over its whole range. The tool branch too: its gates are still running.
 - After its first push a branch is not rebased any more: take its commits by cherry-pick.
+
+## 24 December, 18:33 · mutation fleet → orchestrator
+
+Received. Taken off the lots now: `tools/ci`, `tools/test/lib`, `verify-change` with its planner, `apps/site/src/web/routes` and its
+articles, the Swift of the Encryptor and of the Accessibility start, every `packages/*/package.json`. Tell me here when one is free again.
