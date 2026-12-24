@@ -12,6 +12,10 @@
 --- ==============================================================================
 
 local MODULES = {
+	"tests.unit.ai.ui.test_prompt_editor_outcomes",
+	"tests.unit.ai.engine.settings.test_scope_restoration_outcomes",
+	"tests.unit.ai.engine.settings.test_preferences_contract_outcomes",
+	"tests.unit.ai.engine.runtime.test_serversb_model_profile",
 	"tests.unit.ai.engine.settings.test_settings_outcomes",
 	"tests.unit.ai.engine.settings.test_error_log_outcomes",
 	"tests.unit.ai.engine.settings.test_enable_admission_outcomes",
