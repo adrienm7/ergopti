@@ -1404,6 +1404,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-menu-delegation-evidence.cjs"],
 			"repro": "node tools/test/test-menu-delegation-evidence.cjs"
+		},
+		{
+			"id": "lib-linux-menu-parts",
+			"ordinal": 1049,
+			"name": "tools/lib Linux menu wiring: a faithful split composes as written, and any other is refused",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-linux-menu-parts.cjs"],
+			"repro": "node tools/test/test-lib-linux-menu-parts.cjs"
 		}
 	]
 }
