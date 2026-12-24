@@ -70851,7 +70851,7 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 988,
+			"value": 989,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
@@ -70859,7 +70859,7 @@
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2501,
+			"value": 2579,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
