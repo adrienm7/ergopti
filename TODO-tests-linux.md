@@ -160,6 +160,12 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       MB/s on the shared WSL before the ancestry reuse and 82 MB/s after it in the cloud container, with 0.7 install
       ancestor walks per chunk instead of 14.2; a download far below the line rate points at the per-chunk fences
       again.
+- [ ] <!-- field-point: gnome_paste_wait --> **A pasted character releases the keyboard at once on GNOME's Wayland (2026-12-24):**
+      with a layout that lacks « é » (us), make the hotstring « e'★ » → « é » and type « re'★sume'★ » fast in Text
+      Editor (GTK 4), Firefox, Chromium and LibreOffice Writer: « résumé », no letter lost or moved, and no visible
+      pause after each « é ». The driver sees the paste from the caret of the field instead of waiting 120 ms; in a
+      field without accessibility (a terminal, a game) the pause stays and the text is still right. A Ctrl+V right
+      after gives what was copied before.
 - [ ] <!-- field-point: clipboard_manager_hint --> Pasted text kept out of clipboard managers (2026-11-24): on KDE
       Plasma with Klipper (X11, then Wayland) and on GNOME X11 with GPaste or CopyQ, expand a hotstring that pastes
       (a long one or one with emoji) and run an LLM paste: the manager's history does not list the payload, while a

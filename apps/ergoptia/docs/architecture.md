@@ -45,6 +45,7 @@ graph TD
         LINUX_desktop_opener_worker["DesktopOpenerWorker.lua"]
         LINUX_digest_probe["DigestProbe.lua"]
         LINUX_editor_selection["EditorSelection.lua"]
+        LINUX_field_report["FieldReport.lua"]
         LINUX_file_digest["FileDigest.lua"]
         LINUX_file_manager_folder["FileManagerFolder.lua"]
         LINUX_file_system["FileSystem.lua"]

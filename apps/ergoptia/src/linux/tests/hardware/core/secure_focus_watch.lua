@@ -36,6 +36,8 @@ local Watch = require("platform.focus.atspi_focus_watch").new({
 	end,
 })
 local uv = require("luv")
+-- Longest look for a paste: a loaded CI host is slower than the paste's delay.
+local PASTE_WATCH_MS = 1000
 local root = assert(arg[1], "private native fixture directory required")
 package.loaded["metrics.engine.preferences"] = require("tests.support.metrics.preferences_fixture").new({ initial = {
 	["metrics.enabled"] = true, ["metrics.secure_filter_enabled"] = true, ["metrics.encrypt"] = false,
@@ -50,6 +52,19 @@ local Guard = require("metrics.engine.focus_guard").new({
 	reset_text = function() resets = resets + 1; engine:reset(false) end,
 })
 Lifecycle.onFocusChange(function() focus_changes = focus_changes + 1; Guard.prime() end)
+
+--- Runs what a paste asks of the watcher: "announce <length>", then "taken".
+--- @param command string
+--- @return table|nil receipt nil for any other command.
+local function paste_command(command)
+	local length = tonumber(command:match("^announce (%d+)$"))
+	if length then return { announced = Watch.announce_paste(length) } end
+	if command ~= "taken" then return nil end
+	-- As a paste waits (paste_report.lua), over a longer delay than its own
+	local started = Clock.now_ms()
+	while not Watch.paste_taken() and Clock.now_ms() - started < PASTE_WATCH_MS do uv.sleep(1) end
+	return { taken = Watch.paste_taken(), after_ms = Clock.now_ms() - started }
+end
 
 --- Reports callback panics using a fixed marker, without disclosing native stderr.
 --- @param reason string Controlled fixture failure.
@@ -163,7 +178,7 @@ local ok, error_message = xpcall(function()
 			Watch.wait_ready()
 			await_role(61)
 			report({ restarted = Guard.prime() })
-		else error("unknown native focus fixture command") end
+		else report(assert(paste_command(command), "unknown native focus fixture command")) end
 	end
 end, function(reason) return tostring(reason) end)
 Lifecycle.stop()

@@ -411,13 +411,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Linux
 
-- [ ] **On GNOME's Wayland a character the layout lacks still holds the keyboard for the fixed paste delay** (2026-12-24).
-      Everywhere else the clipboard owner says when the application took the text (next key about 55 ms after instead
-      of 199 ms on X11, 123 instead of 253 ms on sway). Mutter offers no data-control, so the session's writer sets the
-      clipboard there and nothing tells when it was read: `wait_taken` in `clipboard/adapters/clipboard.lua` waits its
-      120 ms. The same holds where the owner is refused (seen once on KDE Plasma's Wayland). A lead: the accessibility
-      event of the text inserted in the focused field.
-
 - [ ] **[FIELD] A layout install keeps the layout manager open (maintainer decision, 2026-11-25).** Arch, KDE Plasma
       Wayland: installing Ergopti from the layout manager restarted the daemon and closed the window, and logged a
       spurious « WebKit process for 'layout_manager' terminated » ERROR. Linux now reloads the layout's hotstring
