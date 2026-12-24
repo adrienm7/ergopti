@@ -57,7 +57,7 @@ const REPO_ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const APP = Features.APP_ROOT;
 const SHARED_TREE = APP + '/_shared/';
-const { REPOSITORY_PATTERN, SHA_PATTERN } = Ledger;
+const { SHA_PATTERN } = Ledger;
 /**
  * The Common jobs of the site chain, in ci-common.yml order. Their success is
  * proven by the judge, which needs every one of them.
@@ -1139,7 +1139,8 @@ function narrowedPlan(env, io, repo, selected) {
  * Common and its site chain. Writes lane_<lane>, tail_<lane>, unit_scope_<lane>
  * (the JSON the lane receives), unit_rows_<lane> (its persisted summary),
  * common_site, common_scope (the JSON the Common jobs receive), common_checks
- * (its persisted summary), carried_reds (the older reds this run runs again)
+ * (its persisted summary), complete (whether the run is complete, which every
+ * run that does not narrow is), carried_reds (the older reds this run runs again)
  * and, when the site chain is skipped, site_source_run and site_source_sha: the
  * run whose tested site the deployment reuses, since its site inputs are the
  * same. A lane the manual selection left out stays out.
@@ -1191,6 +1192,7 @@ function main(env, io) {
 				'\n'
 		);
 	}
+	io.output('complete=' + String(!scope.narrow) + '\n');
 	io.output('common_site=' + String(site.runs) + '\n');
 	io.output('common_scope=' + JSON.stringify(common.scope) + '\n');
 	io.output('common_checks=' + CommonScope.summary(common.scope) + '\n');
@@ -1241,60 +1243,6 @@ function repositoryUnitScope(lane, plan, base) {
 	return UnitScope.unitScope(lane, plan, (files) => Verify.driverTestScope(files, changedText));
 }
 
-/**
- * The nightly backstop: dispatches a full CI run of dev unless a run on the
- * current dev head already passed every native lane verdict and the site judge.
- * @param {string} repository owner/name.
- * @param {object} io
- * @param {(endpoint: string) => object} io.readApi Parsed GitHub API read.
- * @param {() => void} io.dispatch Starts `ci.yml` on dev with every lane.
- * @param {(line: string) => void} io.log Annotation writer.
- * @returns {boolean} Whether a run was dispatched.
- */
-function nightly(repository, { readApi, dispatch, log }) {
-	if (!REPOSITORY_PATTERN.test(repository)) throw new Error('Invalid repository: ' + repository);
-	const prefix = '/repos/' + repository;
-	const head = readApi(prefix + '/commits/dev');
-	if (!head || !SHA_PATTERN.test(head.sha)) throw new Error('The dev head is malformed.');
-	const listing = readApi(
-		prefix + '/actions/workflows/ci.yml/runs?branch=dev&head_sha=' + head.sha + '&per_page=20'
-	);
-	if (!listing || !Array.isArray(listing.workflow_runs))
-		throw new Error('The CI run listing is malformed.');
-	const parts = PartPlan.runParts(lotsOf('refs/heads/dev'));
-	for (const run of listing.workflow_runs) {
-		if (run.status !== 'completed' && run.event === 'workflow_dispatch') {
-			log(
-				'A manual full run of ' +
-					head.sha.slice(0, 12) +
-					' is already in progress: nothing dispatched.'
-			);
-			return false;
-		}
-		if (run.status !== 'completed') continue;
-		const [jobs] = Ledger.readJobs(
-			[prefix + '/actions/runs/' + run.id + '/jobs?filter=latest'],
-			(endpoints) => endpoints.map(readApi)
-		);
-		const passed = new Set(
-			jobs.filter((job) => job.conclusion === 'success').map((job) => job.name)
-		);
-		if (Object.values(parts).every(({ proof }) => passed.has(proof))) {
-			log(
-				'Run ' +
-					run.id +
-					' already passed every lane and the site chain on ' +
-					head.sha.slice(0, 12) +
-					': nothing dispatched.'
-			);
-			return false;
-		}
-	}
-	dispatch();
-	log('Dispatched a full CI run of dev at ' + head.sha.slice(0, 12) + '.');
-	return true;
-}
-
 // Exported before the command line runs: verify-change, which a plan loads for its
 // test selection, requires this module back.
 module.exports = {
@@ -1318,7 +1266,6 @@ module.exports = {
 	npmScriptsOf,
 	planImpact,
 	narrowing,
-	nightly,
 	laneToolClosure,
 	quotedReadPort,
 	MAX_GUARDED_NAMES,
@@ -1342,24 +1289,13 @@ if (require.main === module) {
 				readApi: (endpoint) => readGitHubApi(endpoint),
 				readApis: readGitHubApis
 			});
-		} else if (command === 'nightly' && rest.length === 0) {
-			nightly(process.env.GITHUB_REPOSITORY, {
-				readApi: (endpoint) => readGitHubApi(endpoint),
-				dispatch: () =>
-					execFileSync('gh', ['workflow', 'run', 'ci.yml', '--ref', 'dev', '-f', 'os_lanes=all'], {
-						stdio: 'inherit'
-					}),
-				log: (line) => console.error('::notice::' + line)
-			});
 		} else if (command === 'plan' && rest.length === 1) {
 			const files = changedSince(rest[0]);
 			if (files === null) throw new Error('HEAD does not descend from ' + rest[0]);
 			const plan = planImpact(files, repositoryPorts(files));
 			process.stdout.write(JSON.stringify({ ...plan, files: undefined }, null, 2) + '\n');
 		} else {
-			throw new Error(
-				`Usage: node ${path.relative(REPO_ROOT, __filename)} ci | nightly | plan <base>`
-			);
+			throw new Error(`Usage: node ${path.relative(REPO_ROOT, __filename)} ci | plan <base>`);
 		}
 	} catch (error) {
 		console.error(error.message);

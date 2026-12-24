@@ -39,13 +39,15 @@ on:
       - 'apps/ergoptia/src/_shared/layouts/data/**'
       - '.github/workflows/linux-layout.yml'
       # END GENERATED path filter: layout-installer
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: linux-layout-${{ github.ref }}
+  # A complete run of CI has its own group: a dev push never cancels its checks.
+  group: linux-layout-${{ github.ref }}-${{ github.workflow == 'Linux layout installer' && 'automatic' || github.run_id }}
   cancel-in-progress: true
 
 jobs:

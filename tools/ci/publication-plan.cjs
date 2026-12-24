@@ -224,7 +224,8 @@ function receive(record, env, jobs) {
 		BigInt(record.context.producer_attempt) <= BigInt(current.producer_attempt),
 		'Publication plan comes from a future attempt.'
 	);
-	exactKeys(jobs, ['core', 'windows', 'macos', 'linux']);
+	exactKeys(jobs, ['core', 'windows', 'macos', 'linux', 'complete']);
+	const { complete, ...lanes } = jobs;
 	if (current.event === 'workflow_dispatch') {
 		const outputs = Object.fromEntries(
 			['windows', 'macos', 'linux'].map((os) => ['lane_' + os, record.plan['lane_' + os]])
@@ -232,11 +233,11 @@ function receive(record, env, jobs) {
 		// Common can succeed only after the validation producer succeeded. Its
 		// scheduler result and the persisted plan retain the old five-job verdict.
 		verifyManualJobs(current.event, current.selection, {
-			...jobs,
+			...lanes,
 			validate: { result: 'success', outputs }
 		});
 	} else {
-		for (const [name, job] of Object.entries(jobs))
+		for (const [name, job] of Object.entries(lanes))
 			if (name !== 'core' && laneLeftOut(record.context, record.plan, name))
 				assert.equal(job?.result, 'skipped', 'A native lane the plan left out ran.');
 			else
@@ -246,6 +247,13 @@ function receive(record, env, jobs) {
 					'A publication lane did not succeed: ' + name + carried(record.plan)
 				);
 	}
+	// A narrowed run and a manual run of some systems leave the complete checks out.
+	const isComplete = !narrows(record.context, record.plan) && record.context.selection === 'all';
+	assert.equal(
+		complete?.result,
+		isComplete ? 'success' : 'skipped',
+		'The complete checks did not reach their required result.'
+	);
 	return record.plan;
 }
 

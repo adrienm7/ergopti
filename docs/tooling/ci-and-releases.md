@@ -47,7 +47,7 @@ every pull request into them, and on manual dispatch:
    ([`macos-update-proof.yml`](../../.github/workflows/macos-update-proof.yml)):
    on a Mac, v1.1.5, the last stable release and the last prerelease each update
    to this source with their own launcher and Sparkle, and one intact
-   application must be left running. It also runs every night, and on dev pushes
+   application must be left running. It also runs in every complete run, and on dev pushes
    that change the updater, the launcher or the bundle. The release build itself
    refuses an update key or a signing certificate other than the published ones
    (`tools/build/macos-update-identity.json`).
@@ -89,6 +89,24 @@ stable tag):
 
 ---
 
+## Two levels: a fast run and a complete one
+
+| Run                                                      | Level    | What it runs                                                   |
+| -------------------------------------------------------- | -------- | -------------------------------------------------------------- |
+| push to `dev`, pull request                              | fast     | the parts its changed files reach, on machines served at once  |
+| push to `main`, requested prerelease, manual run of `CI` | complete | everything, and `ci-complete.yml`: Publish waits for all of it |
+
+A fast run names in its summary what it leaves to the complete one
+(`tools/ci/complete-only.cjs`). No timer starts a complete run: it runs when its
+answer is needed, before anything is published. To ask for one, start `CI` by
+hand on `dev`. GitHub may have no Mac for one of its jobs; the run then starts
+`rerun-unstarted.yml`, which asks for that job again three times at most.
+The unstable tests run beside a release and do not hold it: their red names a
+test to repair, not a fault of the commit.
+
+One timer is left, `dependency-advisories.yml` on Mondays: a flaw of a pinned
+dependency is published while nothing changes here.
+
 ## A red test never hides whether the application starts
 
 In a run that publishes nothing, Build and Install and launch run even when an
@@ -112,9 +130,9 @@ GitHub Pages (branch mode, `gh-pages`) whenever site-relevant paths change:
 
 Each push rebuilds only the pushed branch's subdirectory, so the two stay
 independent. A run of `main` starts the workflow by itself when it ends. GitHub
-reads that trigger from `main` alone, so a run of `dev` is sent by
-`rerun-unstarted.yml`, which follows it: it dispatches the workflow of `dev` as
-soon as every site job has passed, before it runs any missing job again.
+reads that trigger from `main` alone, so a run of `dev` dispatches the workflow
+of `dev` itself, as soon as its Common lane is green: a red or a slow job in
+another lane holds no page back.
 
 ## Package publication
 

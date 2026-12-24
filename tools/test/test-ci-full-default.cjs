@@ -345,7 +345,7 @@ check('every scoped full body remains owned; all other product scripts remain ex
 		],
 		'Common preserves every unit and integration lot and browser E2E before production Build and Testbuild'
 	);
-	assert.equal(jobs, 50);
+	assert.equal(jobs, 54);
 	assert.equal(
 		source
 			.flatMap((entry) => Raw.jobsOfText(entry.text, entry.rel))
@@ -764,14 +764,14 @@ check('release keeps real full predicates and implicit successful dependency adm
 	assert.equal(Raw.field(preflight, 'if'), null);
 	assert.deepEqual(Raw.needsOf(preflight), []);
 	assert.equal(Raw.field(publication, 'if'), 'always() && !cancelled()');
-	assert.deepEqual(Raw.needsOf(publication), ['macos', 'windows', 'linux', 'core']);
+	assert.deepEqual(Raw.needsOf(publication), ['macos', 'windows', 'linux', 'core', 'complete']);
 	assert.equal(Raw.field(publication, 'uses'), './.github/workflows/ci-release.yml');
 	assert.deepEqual(Raw.needsOf(Raw.job('release')), [
 		'publication-plan',
 		'promo-film',
 		'macos-update'
 	]);
-	const names = ['validate', 'core', 'macos', 'windows', 'linux'];
+	const names = ['validate', 'core', 'macos', 'windows', 'linux', 'complete'];
 	let cases = 0;
 	for (const failure of names)
 		for (const status of ['success', 'failure', 'cancelled', 'skipped', 'unknown', null])
@@ -821,7 +821,7 @@ check('release keeps real full predicates and implicit successful dependency adm
 						);
 						cases++;
 					}
-	assert.equal(cases, 240);
+	assert.equal(cases, 288);
 });
 check('a released Linux package keeps the strict chain and no manual receiving allowance', () => {
 	const seam = require('./fixtures/lane-start-conditions.cjs')['package-linux'];

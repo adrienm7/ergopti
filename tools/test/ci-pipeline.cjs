@@ -22,7 +22,7 @@
  * FEATURES & RATIONALE:
  * 1. files() follows every `uses: ./.github/workflows/<file>.yml`, recursively,
  *    so a test reads what CI runs rather than a fixed list of paths. A called
- *    file that is missing or empty throws.
+ *    file that is missing or empty throws. BESIDE_THE_LANES is left out.
  * 2. job(id) returns the unique job body across the whole pipeline and throws
  *    on zero or several matches; locate(id) also names its file and line.
  * 3. step(body, name) returns the unique step of a job and throws when it is
@@ -56,6 +56,13 @@ const { deepFreeze, memoizeBySource } = require('../lib/script-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ENTRY_REL = '.github/workflows/ci.yml';
+// What ci.yml calls beside its lanes and the release, in a complete run alone:
+// workflows that also run by themselves, each with a test of its own. They hold no
+// stage of a lane, so the lookups below leave them out.
+const BESIDE_THE_LANES = Object.freeze([
+	'.github/workflows/ci-complete.yml',
+	'.github/workflows/unstable-tests.yml'
+]);
 
 // A local reusable-workflow call; remote `owner/repo/...@ref` calls are not
 // part of this repository's pipeline.
@@ -549,7 +556,8 @@ function open(root) {
 			seen.add(rel);
 			const text = inlineActions(readWorkflow(rel, caller), rel, readAction);
 			loaded.push({ rel, text });
-			for (const match of text.matchAll(LOCAL_CALL)) visit(match[1], rel);
+			for (const match of text.matchAll(LOCAL_CALL))
+				if (!BESIDE_THE_LANES.includes(match[1])) visit(match[1], rel);
 		};
 		visit(ENTRY_REL, 'the repository');
 		if (loaded.length < 2)

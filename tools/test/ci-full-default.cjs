@@ -19,6 +19,7 @@ const macPlans = require('../ci/macos-stage-roles.cjs');
 const { projectScopedSteps } = require('./fixtures/ci-scoped-full-branches.cjs');
 const ROOT = raw.ROOT;
 const ENTRY_REL = raw.ENTRY_REL;
+const COMPLETE = "needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'";
 const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'validate', null],
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'core', null],
@@ -54,6 +55,12 @@ const JOBS = [
 		'linux',
 		"needs.validate.outputs.lane_linux == 'true'"
 	],
+	// Beside the lanes: what a complete run adds, and the site a dev push sends.
+	...['complete', 'unstable', 'follow', 'dev-site'].map((id) => [
+		`${repoPaths.rel('github.workflows')}/ci.yml`,
+		id,
+		START[id]
+	]),
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'publication', 'always() && !cancelled()'],
 	[`${repoPaths.rel('github.workflows')}/ci-release.yml`, 'publication-plan', null],
 	[
