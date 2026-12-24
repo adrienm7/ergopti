@@ -415,9 +415,11 @@ test('located failures are compared whole, on their real shapes', () => {
 	const located = (line) => full() + line + '\n';
 	for (const line of [`${h.TOOLS}/x.swift:1: error: m`, '/outside/x.swift:0: error: m'])
 		assert.equal(judge(located(line)).reason, 'own-receipts-complete', line);
-	// An unrepresentable line number or an empty message is not evidence.
-	for (const line of ['/outside/x.swift:99999999999999999999: error: m', 'error: '])
-		assert.equal(judge(located(line)).reason, 'invalid-evidence', line);
+	// An unrepresentable line number is not evidence.
+	const unrepresentable = '/outside/x.swift:99999999999999999999: error: m';
+	assert.equal(judge(located(unrepresentable)).reason, 'invalid-evidence');
+	// An error line with no text is still an error: the receipts are judged
+	assert.equal(judge(located('error: ')).reason, judge(located('error: late')).reason);
 });
 
 test('a spelling with anything around an owned name is never its receipt', () => {
