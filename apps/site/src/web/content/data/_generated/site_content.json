@@ -7277,7 +7277,7 @@
 						"name": "removeDeadKey",
 						"kind": "function",
 						"signature": "removeDeadKey(doc, id)",
-						"description": "",
+						"description": "Removes a dead key nothing refers to.",
 						"params": [
 							{
 								"name": "doc",
@@ -7287,7 +7287,9 @@
 							}
 						],
 						"returns": null,
-						"throws": [],
+						"throws": [
+							"dead_key_in_use naming the first use, or"
+						],
 						"deprecated": false,
 						"source": "packages/layout/editor/src/common/layout_editor/editor_model.js"
 					},
@@ -7628,7 +7630,7 @@
 						"name": "removeNls",
 						"kind": "function",
 						"signature": "removeNls(doc, key, modifiers)",
-						"description": "",
+						"description": "Removes a chord's NLS function, if it has one, as removeShortcut does.",
 						"params": [
 							{
 								"name": "doc",

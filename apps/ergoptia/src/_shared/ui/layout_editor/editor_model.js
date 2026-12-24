@@ -250,6 +250,12 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
+	function deadKey(doc, id) {
+		const entry = (doc.dead_keys || []).find((candidate) => candidate.id === id);
+		if (!entry) throw new EditError('dead_key_unknown', `dead_keys.${id}`);
+		return entry;
+	}
+
 	/**
 	 * Sets one composition of a dead key.
 	 * @param {object} doc @param {string} id @param {string} input @returns {object}
@@ -257,8 +263,7 @@ var LayoutEditorModel = (function () {
 	 */
 	function setDeadRule(doc, id, input, result) {
 		const next = editable(doc);
-		const entry = (next.dead_keys || []).find((candidate) => candidate.id === id);
-		if (!entry) throw new EditError('dead_key_unknown', `dead_keys.${id}`);
+		const entry = deadKey(next, id);
 		entry.rules = entry.rules.filter((rule) => rule.input !== input);
 		if (result !== null) entry.rules.push(Object.assign({ input }, copy(result)));
 		return commit(next);
@@ -328,11 +333,16 @@ var LayoutEditorModel = (function () {
 		return entry;
 	}
 
-	/** @param {object} doc @param {string} id @returns {object} */
+	/**
+	 * Removes a dead key nothing refers to.
+	 * @param {object} doc @param {string} id @returns {object}
+	 * @throws {EditError} dead_key_in_use naming the first use, or
+	 */
 	function removeDeadKey(doc, id) {
 		const used = references(doc, 'dead_key', id);
 		if (used.length) throw new EditError('dead_key_in_use', used[0]);
 		const next = editable(doc);
+		deadKey(next, id);
 		next.dead_keys = next.dead_keys.filter((entry) => entry.id !== id);
 		if (next.dead_keys.length === 0) delete next.dead_keys;
 		return commit(next);
@@ -548,9 +558,13 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
-	/** @param {object} doc @param {string} key @param {string[]} modifiers @returns {object} */
+	/**
+	 * Removes a chord's NLS function, if it has one, as removeShortcut does.
+	 * @param {object} doc @param {string} key @param {string[]} modifiers @returns {object}
+	 */
 	function removeNls(doc, key, modifiers) {
 		const next = editable(doc);
+		if (!next.windows) return commit(next);
 		const id = nlsId({ key, modifiers });
 		next.windows.nls = (next.windows.nls || []).filter((e) => nlsId(e) !== id);
 		if (next.windows.nls.length === 0) delete next.windows.nls;
