@@ -33,8 +33,10 @@ const path = require('node:path');
 const repoPaths = require('#paths');
 const { repositoryFiles } = require('../lib/modules.cjs');
 const { mountFiles } = require('../build/build-module-mounts.cjs');
-const LEDGER = require('./corpus-replay-ledger.json');
 
+const LEDGER = JSON.parse(
+	fs.readFileSync(path.join(__dirname, 'corpus-replay-ledger.json'), 'utf8')
+);
 const ROOTS = {
 	windows: repoPaths.rel('ergoptia.windows'),
 	macos: repoPaths.rel('ergoptia.macos'),
