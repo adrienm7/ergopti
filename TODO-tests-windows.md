@@ -9,7 +9,9 @@ The Windows checks only a real PC can answer; code work stays in [TODO.md](TODO.
 Run by the PC agent from a fresh `dev` on a `fix/windows-pc-<date>` branch; push the branch, the coordinator
 integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater source and passes the Windows lane
 (`gh workflow run ci.yml --ref <branch> -f os_lanes=windows`). Rules and ported work:
-[PC handoff](apps/ergoptia/docs/tooling/windows-pc-agent-handoff.md). Order:
+[PC handoff](apps/ergoptia/docs/tooling/windows-pc-agent-handoff.md). A container or CI run
+closes a point when it covers the whole of it; a run that covers a part only shortens its text
+([decision](docs/memory/maintainer-decisions.md), 2026-12-24). Order:
 
 1. The full AHK suite on 2026-11-23 (`node tools/test/ahk-parallel.cjs --fresh`, four workers, 3.3 GB free):
    19,549 of 19,561, 9 skipped; the 11 failures under load (full-snapshot-obsolete-parent, config-personal-file-
