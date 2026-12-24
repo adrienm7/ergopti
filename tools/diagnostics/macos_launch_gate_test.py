@@ -1599,6 +1599,15 @@ class RelocationTests(unittest.TestCase):
             # The bundle as downloaded is not a translocation.
             plain = f"  12 {downloaded}/Contents/MacOS/Ergoptia\n"
             self.assertIsNone(moved.find_running(opened, plain))
+            # The launcher hands over to its own copy (run 51520535953): that one is
+            # followed once the read-only one has ended, and leaves with the scenario.
+            own = home / "Applications" / app.name
+            copied = f"  15 {own / relocation.LAUNCHER_RELATIVE}\n"
+            self.assertIsNone(moved.find_own_copy(table))
+            self.assertIsNone(moved.find_own_copy(table + copied), "both still run")
+            self.assertEqual(moved.find_own_copy(copied), own)
+            self.assertIsNone(moved.find_own_copy(plain), "another place is not the copy")
+            (own / "Contents").mkdir(parents=True)
             moved.leave()
             self.assertIn(["umount", mount], mounts.commands)
             self.assertIn(
@@ -1606,6 +1615,7 @@ class RelocationTests(unittest.TestCase):
             )
             self.assertTrue(app.is_dir())
             self.assertFalse((home / "gitcfg/Downloads").exists())
+            self.assertFalse((home / "Applications").exists())
 
     def test_linked_folder_follows_the_resolved_bundle_that_runs(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -1632,6 +1642,18 @@ class RelocationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "already exists"):
                 moved.enter()
             self.assertTrue(app.is_dir())
+
+    def test_a_copy_the_user_already_has_is_never_taken_for_the_launchers_own(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            app, home = self.installed(root), root / "home"
+            own = home / "Applications" / app.name
+            own.mkdir(parents=True)
+            moved = relocation.Relocation("translocated", app, home, runner=FakeMounts())
+            with self.assertRaisesRegex(RuntimeError, "already has a copy"):
+                moved.enter()
+            self.assertTrue(app.is_dir())
+            self.assertTrue(own.is_dir())
 
     def test_failed_unmount_is_reported_after_the_bundle_returns(self):
         with tempfile.TemporaryDirectory() as folder:
