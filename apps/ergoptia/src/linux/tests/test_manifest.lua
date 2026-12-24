@@ -874,6 +874,7 @@ local MODULES = {
 	"tests.unit.ai.engine.remote.test_api_test_admission",
 	"tests.unit.ai.engine.remote.test_providers",
 	"tests.unit.ai.engine.remote.test_api_access_token",
+	"tests.unit.ai.engine.local_servers.test_fingerprint_repeated_rule",
 	"tests.unit.ai.engine.agent.test_flow",
 	"tests.unit.ai.engine.agent.test_connectors",
 	"tests.unit.ai.engine.agent.test_connector_lifecycle",
