@@ -26,7 +26,7 @@ end
 
 helpers.describe("layout rows build: the probe's cells against the build's", function()
 	helpers.it("accepts a key the layout leaves empty when it types nothing (rows-readback-empty-key)", function()
-		local cells = { digits = { { plain = A } }, edges = { {}, { plain = A }, {} } }
+		local cells = { digits = { { plain = A }, {} }, edges = { { plain = A }, {} } }
 		helpers.assert_eq({ Build.compare_readback(cells, receipt({ "a" }, { "" }, { "a" }, { "" })) }, { true, "4 keys" })
 		for _, typed in ipairs({ { "x" }, { "", true } }) do
 			local matches, detail = Build.compare_readback(cells, receipt({ "a" }, typed, { "a" }, { "" }))
@@ -49,6 +49,7 @@ helpers.describe("layout rows build: the probe's cells against the build's", fun
 		local cells = { digits = { { plain = A }, { plain = DEAD } }, edges = { {} } }
 		local _, text = Build.compare_readback(cells, receipt({ "a" }, { "é" }, { "x" }))
 		for _, part in ipairs({ "key 11", "'é'", "dead '^'" }) do helpers.assert_contains(text, part) end
+		helpers.assert_eq(text, "key 11 types 'é', the build holds dead '^'")
 		local _, dead = Build.compare_readback(cells, receipt({ "q", true }, { "é" }, { "x" }))
 		for _, part in ipairs({ "key 10", "'q' (dead)", "text 'a'" }) do helpers.assert_contains(dead, part) end
 		local _, empty = Build.compare_readback(cells, receipt({ "a" }, { "", true }, { "x" }))
@@ -61,7 +62,7 @@ helpers.describe("layout rows build: the probe's cells against the build's", fun
 			{ receipt({ "a" }), "1" }, { receipt({ "a" }, { "a" }, { "a" }), "3" } }) do
 			local matches, detail = Build.compare_readback(cells, case[1])
 			helpers.assert_eq(matches, false)
-			helpers.assert_eq({ detail:match("(%d+) keys, (%d+) expected") }, { case[2], "2" })
+			helpers.assert_eq(detail, "the probe read " .. case[2] .. " keys, 2 expected")
 		end
 	end)
 end)

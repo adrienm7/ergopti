@@ -59,12 +59,13 @@ end
 local function record_cases()
 	helpers.it("builds nothing over a record it cannot read", function()
 		for _, text in ipairs({ "{", '"text"', '{"schema":2,"n":1}', '{"schema":1}', false }) do
+			local reason = text and "malformed" or "unreadable"
 			Build._reset()
 			local mac, deps = FakeMac.new()
 			mac.files[RECORD] = text
 			local answer, dispatched = replace(deps)
 			helpers.assert_eq({ answer[1], answer[2], dispatched }, { false, "record_failed", false }, tostring(text))
-			helpers.assert_type(answer[3], "string")
+			helpers.assert_contains(answer[3], reason)
 			helpers.assert_eq(#mac.calls, 0)
 			helpers.assert_eq(mac.files[RECORD], text, "the record is left for a person to read")
 			helpers.assert_nil(Build.current(deps))
@@ -76,10 +77,12 @@ local function record_cases()
 	end)
 
 	helpers.it("goes on from a record that lists no retirement", function()
-		Build._reset()
-		local mac, deps = FakeMac.new()
-		mac.files[RECORD] = '{"schema":1,"n":4,"pending_removal":"none"}'
-		helpers.assert_eq(replace(deps)[2].build.name, "Ergo-L 5")
+		for _, pending in ipairs({ "", ',"pending_removal":0' }) do
+			Build._reset()
+			local mac, deps = FakeMac.new()
+			mac.files[RECORD] = '{"schema":1,"n":4' .. pending .. "}"
+			helpers.assert_eq(replace(deps)[2].build.name, "Ergo-L 5")
+		end
 	end)
 
 	helpers.it("writes no build it could not record first", function()
@@ -120,6 +123,12 @@ local function retirement_cases()
 		helpers.assert_eq({ answer[1], answer[2].ghosts }, { true, 0 })
 		helpers.assert_eq({ mac.calls[1], mac.calls[2], mac.calls[3] }, { "disable Ergo-L 3", "disable Ergo-L 4", "enable Ergo-L 10" })
 		helpers.assert_eq(pending_names(mac), {})
+	end)
+
+	helpers.it("lists nothing left once the previous build is gone", function()
+		local mac, deps = recorded(5, {})
+		helpers.assert_eq(replace(deps)[2].ghosts, 0)
+		helpers.assert_eq({ pending_names(mac), mac.enabled["Ergo-L 5"] }, { {} })
 	end)
 
 	helpers.it("builds with one retirement outstanding and refuses with two", function()
