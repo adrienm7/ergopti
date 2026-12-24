@@ -98,6 +98,11 @@ try {
 	assert.equal(rich.forms, forms);
 	assert.deepEqual([...rich.common.keys()], ['the', 'of'], 'the most frequent ones, up to the top');
 	assert.equal(rich.frequency, undefined);
+	const first = lists.readWordList({
+		...words,
+		forms: { ...forms, common: { ...counted, top: 1 } }
+	});
+	assert.deepEqual([...first.common.keys()], ['the']);
 	const wide = lists.readWordList({
 		...words,
 		forms: { ...forms, common: { ...counted, top: 9 } }

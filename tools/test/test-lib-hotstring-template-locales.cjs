@@ -80,6 +80,18 @@ assert.deepEqual(en.number, { decimal: '.', group: ',', min_leading: 1, secondar
 assert.deepEqual(es.number, { decimal: ',', group: '.', min_leading: 2, secondary: 3 });
 assert.deepEqual(hi.number, { decimal: '.', group: ',', min_leading: 1, secondary: 2 });
 
+const { formatToParts } = Intl.DateTimeFormat.prototype;
+Intl.DateTimeFormat.prototype.formatToParts = function (date) {
+	return formatToParts
+		.call(this, date)
+		.map((part) => ({ ...part, type: part.type === 'day' ? 'era' : part.type }));
+};
+try {
+	assert.throws(() => templateLocales(['fr']), /^Error: fr: unexpected date part era$/);
+} finally {
+	Intl.DateTimeFormat.prototype.formatToParts = formatToParts;
+}
+
 const read = fs.readdirSync;
 fs.readdirSync = (folder) => {
 	assert.ok(read(folder).includes('en.json'), 'the locales are those of the i18n package');
