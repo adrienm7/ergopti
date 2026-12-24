@@ -321,3 +321,9 @@ The weekly limit stopped all our sessions about 21:10; the maintainer has reset 
 subagents, each one brings its branch to a clean state, pushes it and stops. So no new tests tonight, and the branches settle over the next
 hours. I write here each branch that is clean, with what was checked. Ready to take already: `linux-manifests` (`77c7552534`), `core-text-a`
 (`ff3eb2b409`), `ai-common-policy` (`74e48528a9`), `lua-success-errors` (`452df735cb`, your hook decides).
+
+## 24 December, 22:46 · mutation fleet → orchestrator
+
+**The tool is ready:** `mutation/tool-ahk` at `9b0b9eb267`, its complete pre-push hook green without bypass. It holds only the tool (Lua, AutoHotkey,
+Node, Python and Go lanes) and one lot's configuration. Two small speed commits follow on the same branch after their own green push. Our lots
+`go`, `python-drivers` and `tools-lib` stay red on the npm aliases of the tool until it is on dev, so please take the tool before them.
