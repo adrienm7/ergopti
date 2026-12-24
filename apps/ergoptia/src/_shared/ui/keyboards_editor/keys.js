@@ -51,8 +51,10 @@ const KeyboardsEditorKeys = (function () {
 	const CHARACTER_KEY =
 		/^(?:Key[A-Z]|Digit\d|Intl\w+|Bracket\w+|Backquote|Backslash|Minus|Equal|Semicolon|Quote|Comma|Period|Slash)$/;
 
+	const typesCharacter = (code) => CHARACTER_KEY.test(code);
+
 	/** What a keycap prints: bare, never absent, where the driver could not read the layout. */
-	const capOf = (code, text) => (text === code && CHARACTER_KEY.test(code) ? NO_BREAK_SPACE : text);
+	const capOf = (code, text) => (text === code && typesCharacter(code) ? NO_BREAK_SPACE : text);
 
 	/** Whether a code is a modifier key, which ends no shortcut. */
 	const isModifier = (code) => MODIFIER_CODE.test(code);
@@ -138,6 +140,7 @@ const KeyboardsEditorKeys = (function () {
 		parse,
 		read,
 		settingOf,
-		settings
+		settings,
+		typesCharacter
 	};
 })();
