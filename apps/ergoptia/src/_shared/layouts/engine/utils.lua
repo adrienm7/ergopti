@@ -241,22 +241,6 @@ function M.resolve_prediction_overlap(buffer, pred_deletes, pred_to_type)
 	if best_normalized_overlap > 0 and not declares_new_word then
 		deletes = best_physical_overlap
 		to_type = tt_trim
-
-		-- When the original prediction started with a space and we trimmed it,
-		-- restore that space only if the context before the overlap has no space —
-		-- otherwise we would produce a double space.
-		-- Also skip restoration when the entire buffer is consumed by the overlap
-		-- (buffer_before_overlap would be empty, meaning there's no preceding context
-		-- that could need a separator).
-		local orig_starts_with_space = is_spacing_character(text_utils.utf8_sub(visible_to_type, 1, 1))
-		if orig_starts_with_space then
-			local buffer_before_overlap = strip_markers(
-				text_utils.utf8_sub(buf_str, 1, raw_len - best_physical_overlap))
-			local ends_with_space = is_spacing_character(text_utils.utf8_sub(buffer_before_overlap, -1))
-			if not ends_with_space and buffer_before_overlap ~= "" then
-				to_type = " " .. to_type
-			end
-		end
 	else
 		-- Either no overlap, or the prediction declared a new word. Both mean the
 		-- parser's own instruction is the truth -- and it is also exactly what the
