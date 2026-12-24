@@ -205,6 +205,17 @@ function M.with_keymap(body, options)
 	end, options)
 end
 
+--- Compiles a second keymap for the time of body(keymap), beside the live session.
+function M.with_compiled(text, body)
+	local lib = require("ffi").load("libxkbcommon.so.0")
+	local context = lib.xkb_context_new(0)
+	local keymap = lib.xkb_keymap_new_from_string(context, text, 1, 0)
+	local called, failure = pcall(body, keymap)
+	lib.xkb_keymap_unref(keymap)
+	lib.xkb_context_unref(context)
+	if not called then error(failure, 0) end
+end
+
 M.helpers = helpers
 M.PROBE = PROBE
 
