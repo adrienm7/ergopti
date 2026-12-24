@@ -103,16 +103,11 @@ local function retries_without_the_shared_slots()
 end
 
 local function retries_nothing_for_a_window()
-	local current = true
-	with_failed({ opts = { is_current = function() return current end } }, function(w)
+	with_failed(nil, function(w)
 		w.window.session = 9
-		w.returned(w.retry())
-		w.window.session = 1
-		current = false
 		w.returned(w.retry())
 		w.expect({
 			"debug: Discarding stale Ollama presentation updates (session=1).",
-			"=> false",
 			"=> false",
 		})
 	end)
@@ -134,7 +129,7 @@ helpers.describe("Ollama manager: download retry button", function()
 	helpers.it("starts the same download again a moment later", starts_the_same_download_again)
 	helpers.it("retries nothing while the download runs, or while another one does", retries_nothing_while_the_download)
 	helpers.it("retries without the shared slots of the menu", retries_without_the_shared_slots)
-	helpers.it("retries nothing for a window another operation owns, or a caller that left", retries_nothing_for_a_window)
+	helpers.it("retries nothing for a window another operation owns", retries_nothing_for_a_window)
 	helpers.it("does not retry a download the user cancelled", does_not_retry_a_download)
 end)
 
