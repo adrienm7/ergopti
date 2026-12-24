@@ -2295,7 +2295,7 @@
 					);
 				if (traced.length === 2) {
 					const delta = traced[1].trace.counts[event] - traced[0].trace.counts[event];
-					row.append(el('td', 'la-num', `${delta > 0 ? '+' : ''}${format(delta, 0)}`));
+					row.append(INFO.differenceCell(row, delta, 0, [3, 2]));
 				}
 				body.append(row);
 			}
@@ -5192,7 +5192,6 @@
 			thead.append(head);
 			const body = el('tbody');
 			const pct = (v) => measure(v, 2, '%');
-			const signed = (v) => `${v > 0 ? '+' : ''}${format(v, 2)}`;
 			// The movement table's own classes have their words; the others are metrics.
 			const className = (id) =>
 				E.MOVEMENT_EXTRA.includes(id) ? t(`layout_analysis.movement.${id}`) : metricName(id);
@@ -5229,8 +5228,8 @@
 				if (versus) {
 					const [a, b] = shown.map(({ m }) => m);
 					row.append(
-						el('td', 'la-num', signed(b.bigram[id] - a.bigram[id])),
-						el('td', 'la-num', signed(b.skipgram[id] - a.skipgram[id]))
+						INFO.differenceCell(row, b.bigram[id] - a.bigram[id], 2, [4, 2]),
+						INFO.differenceCell(row, b.skipgram[id] - a.skipgram[id], 2, [5, 3])
 					);
 				}
 				body.append(row);
@@ -5297,7 +5296,7 @@
 					);
 				if (shown.length === 2) {
 					const delta = shown[1].m.rhythm.all[id] - shown[0].m.rhythm.all[id];
-					row.append(el('td', 'la-num', `${delta > 0 ? '+' : ''}${format(delta, 2)}`));
+					row.append(INFO.differenceCell(row, delta, 2, [4, 2]));
 				}
 				body.append(row);
 			}

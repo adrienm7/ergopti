@@ -64,7 +64,7 @@ var AnswerPage = (function () {
 	 * Takes over a page's views.
 	 * @param {object} options
 	 * @param {function(string, object): (object|null)} options.answer - Gives a
-	 *     view's {title, note?, figure?, unit?, draw?} for {width, height,
+	 *     view's {title, note?, figure?, from?, unit?, draw?} for {width, height,
 	 *     letters}; `draw(size)` returns markup.
 	 * @param {function(string): void} [options.onShow] - Told once a view is on screen.
 	 * @param {Element} [options.root] - The page, in a window of two.
@@ -163,6 +163,7 @@ var AnswerPage = (function () {
 		block.querySelector('.answer-note').textContent = answer.note || '';
 		var figure = block.querySelector('.answer-figure');
 		figure.hidden = !answer.figure;
+		figure.dataset.figureOf = answer.from || '';
 		figure.querySelector('strong').textContent = answer.figure || '';
 		figure.lastElementChild.textContent = answer.unit || '';
 		var drawing = block.querySelector('.answer-drawing');
