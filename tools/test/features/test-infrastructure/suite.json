@@ -1412,6 +1412,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-lib-linux-menu-parts.cjs"],
 			"repro": "node tools/test/test-lib-linux-menu-parts.cjs"
+		},
+		{
+			"id": "menu-template-ports",
+			"ordinal": 1050,
+			"name": "Menu template ports: which call and table bind a row to a real handler",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-template-ports.cjs"],
+			"repro": "node tools/test/test-menu-template-ports.cjs"
 		}
 	]
 }
