@@ -199,6 +199,7 @@ local function register_sources(helpers)
 			{ "a table inside an inline list", "a = { x = [1] }\n", { set("a.x", "y", 3) }, AMBIGUOUS_DOCUMENT },
 			{ "a missing table on the way", "a = { x = 1 }\n", { set("a.b", "y", 3) }, AMBIGUOUS_DOCUMENT },
 			{ "a dotted key inside an inline table", "a = { x = 1 }\n", { set("a", "y.z", "s") }, AMBIGUOUS_DOCUMENT },
+			{ "an empty part in a dotted key", "[a]\n", { set("a", "x..y", 2) }, AMBIGUOUS_DOCUMENT },
 			{ "a new table inside an inline table", "a = { x = 1 }\n", { set("a", "y", { 1 }) }, AMBIGUOUS_DOCUMENT },
 			{ "a new infinity inside an inline table", "a = { x = 1 }\n", { set("a", "y", math.huge) }, AMBIGUOUS_DOCUMENT },
 			{ "no number inside an inline table", "a = { x = 1 }\n", { set("a", "y", 0 / 0) }, AMBIGUOUS_DOCUMENT },

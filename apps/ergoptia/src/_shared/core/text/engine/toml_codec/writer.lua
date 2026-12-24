@@ -1272,6 +1272,17 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		if key:match(literal and "^[A-Za-z0-9_%-]+$" or "^[A-Za-z0-9_%-%.]+$") then return key end
 		return KeyPath.render({ key })
 	end
+	--- Where a number lands in the candidate: under the spelling of the header that
+	--- holds it, and one table deeper for each dot of a key written bare.
+	local function written_path(row)
+		local path = row_path({ segments = row.written_under or row.segments, key = row.key })
+		local text = key_text(row.key, row.literal_key or row.written_whole)
+		if text == row.key then
+			path[#path] = nil
+			for _, segment in ipairs(KeyPath.parse(text)) do path[#path + 1] = segment end
+		end
+		return path
+	end
 	--- Edits only selected scalar tokens inside one authentic inline value.
 	--- Canonical member spans retain all surviving fragments and delimiters;
 	--- deleting a leaf never prunes or serializes its explicit parent value.
@@ -1602,6 +1613,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 				local path = {}
 				for index = #base + 1, #target do path[#path + 1] = target[index] end
 				path[#path + 1] = u.key
+				u.written_whole = true
 				at[#at + 1] = KeyPath.render(path) .. " = " .. to_toml_value(u) .. "\n"
 			end
 			dotted_insertions[owner.last] = at
@@ -1688,8 +1700,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		if not exact then return false, "the root scalar candidate differs from the requested value" end
 	end
 	for _, owned in ipairs(finite_owned) do
-		-- A header of another case still holds the row, under its own spelling.
-		local path = row_path({ segments = owned.row.written_under or owned.row.segments, key = owned.row.key })
+		local path = written_path(owned.row)
 		local actual = content_value
 		for _, segment in ipairs(path) do
 			if type(actual) ~= "table" then actual = nil; break end
