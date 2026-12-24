@@ -201,7 +201,7 @@ _LTES_AssertFailure(Expected, Status, KeyRefused, Failure) {
 }
 
 _LTES_AssertPaused(Slot, Message) {
-	Left := Slot["retry_at"] - _LLM_TokenExchange_Now()
+	Left := Round(Slot["retry_at"] - _LLM_TokenExchange_Now(), 3)
 	AssertTrue(Left > 50 && Left <= 60, Message . ": the next attempt waits a minute (" . Left . " s)")
 }
 
