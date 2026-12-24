@@ -478,6 +478,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 			close
 		);
 		document.body.append(popover);
+		window.addEventListener('resize', seat);
 	}
 
 	/**
@@ -631,6 +632,24 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 		);
 	}
 
+	/** Sets the open popover under its trigger, inside the page. */
+	function seat() {
+		if (!owner || !owner.isConnected || popover.hidden) return;
+		// The page's larger text zooms the popover: a rectangle is measured on
+		// screen, a style is written before the zoom.
+		const zoom = popover.getBoundingClientRect().width / popover.offsetWidth || 1;
+		const box = owner.getBoundingClientRect();
+		const page = document.documentElement.clientWidth / zoom;
+		const width = Math.min(POPOVER_WIDTH_PX, page - 2 * POPOVER_GUTTER_PX);
+		popover.style.width = `${width}px`;
+		const left = Math.min(
+			Math.max(POPOVER_GUTTER_PX, box.left / zoom),
+			page - width - POPOVER_GUTTER_PX
+		);
+		popover.style.left = `${left + window.scrollX / zoom}px`;
+		popover.style.top = `${(box.bottom + window.scrollY) / zoom + POPOVER_GUTTER_PX / 2}px`;
+	}
+
 	/** Shows the filled popover under its trigger and moves the focus into it. */
 	function open(trigger) {
 		owner = trigger;
@@ -643,13 +662,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 		trigger.setAttribute('aria-expanded', 'true');
 		popover.hidden = false;
 		popover.setAttribute('open', '');
-		const box = trigger.getBoundingClientRect();
-		const page = document.documentElement.clientWidth;
-		const width = Math.min(POPOVER_WIDTH_PX, page - 2 * POPOVER_GUTTER_PX);
-		popover.style.width = `${width}px`;
-		const left = Math.min(Math.max(POPOVER_GUTTER_PX, box.left), page - width - POPOVER_GUTTER_PX);
-		popover.style.left = `${left + window.scrollX}px`;
-		popover.style.top = `${box.bottom + window.scrollY + POPOVER_GUTTER_PX / 2}px`;
+		seat();
 		popover.querySelector('.la-popover-close').focus();
 	}
 
@@ -726,8 +739,18 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 		else start();
 	}
 
+	// A button names a text in this many letters at most.
+	const SHORT_TITLE = 28;
+
+	/** A long title cut after a whole word, so its button never cuts a letter. */
+	function shortTitle(title) {
+		if (title.length <= SHORT_TITLE) return title;
+		return `${title.slice(0, SHORT_TITLE).replace(/[\s,;:]+\S*$/, '')}…`;
+	}
+
 	return {
 		t,
+		shortTitle,
 		refusal,
 		button,
 		percentile,
