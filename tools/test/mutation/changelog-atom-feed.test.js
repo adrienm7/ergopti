@@ -277,7 +277,9 @@ test('only web links and in-page fragments keep their destination', () => {
 		['<a href="  HTTPS://h  "> l </a>', '[l](HTTPS://h)'],
 		['<a href=" #down_loads-1 ">l</a>', '[l](#down_loads-1)'],
 		['<a href="https://h/(a) <b>\\&#10;c">l</a>', '[l](https://h/%28a%29%20%3Cb%3E%5C%0Ac)'],
-		['<a href="https://h/a_b"></a>', '[https://h/a\\_b](https://h/a_b)']
+		['<a href="https://h/a_b"></a>', '[https://h/a\\_b](https://h/a_b)'],
+		// Spaces beyond ASCII are escaped as the UTF-8 bytes they stand for
+		['<a href="https://h/a&#x3000;b&#xA0;c">l</a>', '[l](https://h/a%E3%80%80b%C2%A0c)']
 	]);
 	for (const href of [
 		'',
