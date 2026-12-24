@@ -2,7 +2,7 @@
 type: post
 slug: magic-keys-adaptive-keys-and-combos
 locale: fr
-translates: 'dedd0355e6f8'
+translates: '4271ea5e837f'
 title: Touches magiques, adaptatives et combinaisons contre les SFB
 summary: Dans toute disposition, il reste quelques paires tapées d’un même doigt qu’aucun échange de lettres ne supprime. Certains concepteurs les corrigent par la logique du clavier, avec une touche qui change selon la lettre d’avant ou deux touches pressées ensemble. Hands Down, Focal et Ergopti+ comparées, coûts compris.
 description: Comment les touches adaptatives de Hands Down, la combinaison TH de Focal et la touche ★ d’Ergopti suppriment les derniers SFB, et à quel prix.
@@ -28,7 +28,7 @@ et ce qu’elles coûtent.
 
 Tout auteur sérieux publie la liste des paires qu’il n’a pas pu supprimer. Celui
 d’Ergopti cite `CT` et `PT` en français, `EO` et `OE` en anglais
-([toute l’histoire](post:ergopti-remaining-same-finger-bigrams)). Celui de Hands
+([toute l’histoire](post:ergopti-known-compromises-in-key-placement)). Celui de Hands
 Down, Alan Reiser, impute aux paires de voyelles `AU` et `EO` environ un tiers des bigrammes de même doigt dans la famille Hands Down Neu. S’il les a gardées,
 c’est exprès : les défaire ferait perdre de confortables roulements vers l’intérieur
 pour un faible gain.

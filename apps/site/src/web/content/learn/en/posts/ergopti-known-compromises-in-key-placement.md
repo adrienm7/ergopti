@@ -2,11 +2,14 @@
 type: post
 slug: ergopti-known-compromises-in-key-placement
 locale: en
-title: "Ergopti's known compromises in key placement"
-summary: No layout can win on every measure at once, and Ergopti's author lists its weak spots himself. K sits far away on ISO keyboards, Q and Z need a pinky stretch, and J and W get spots some would give to other letters. Swapping À and È made two AltGr symbols less logical.
-description: The key placements the Ergopti author openly lists as compromises, K, Q, Z, J, W, À and È, and the reasons given for each one.
+title: "Ergopti's known compromises: key placement and same-finger pairs"
+summary: No layout wins on every measure, and Ergopti's author lists its weak spots himself. K sits far away on ISO keyboards, Q and Z stretch the pinky, J and W have spots some would give to other letters. One finger still types CT, PT and, in English, EO and OE. Ergopti+ solves those pairs.
+description: The key placements the Ergopti author openly lists as compromises, K, Q, Z, J, W, À and È, the same-finger bigrams it keeps, and the reasons given.
 related_terms:
   - lateral-stretch-bigram
+  - same-finger-bigram
+  - bigram
+  - home-row
   - alternation
   - pinky-load
   - iso-keyboard
@@ -14,13 +17,15 @@ related_terms:
   - repeat-key
 related:
   - post:why-ergopti-puts-e-where-it-is
-  - post:ergopti-remaining-same-finger-bigrams
+  - post:how-we-measure-sfb
   - post:what-ergopti-is-not-built-for
   - post:what-ergopti-plus-adds
   - post:how-the-ergopti-layout-was-built
 keywords:
   - ergopti flaws
   - ergopti review
+  - ergopti sfb
+  - same finger bigrams ergopti
   - keyboard layout compromises
 pages:
   - ergopti
@@ -32,6 +37,8 @@ history:
     text: 'Alternance des mains non maximale'
   - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     text: 'Manque de logique pour certains placements'
+  - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
+    text: 'Quelques <SFB />s restants'
 sources:
   - title: Autocritiques (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
@@ -48,11 +55,9 @@ each criterion up without hurting the others too much.
 
 Sometimes every possible spot for a key is bad, and you have to pick the least
 bad one. So Ergopti has flaws, and the page lists the main ones. This post
-gathers those about **where keys sit**. The most visible one, E on the middle
+gathers those about **where keys sit** and the pairs one finger still types. The most visible one, E on the middle
 finger, has its own post:
 [Why Ergopti puts E on the middle finger](post:why-ergopti-puts-e-where-it-is).
-The same-finger pairs that remain are in
-[The same-finger bigrams Ergopti still has](post:ergopti-remaining-same-finger-bigrams).
 
 ## Distances that are not ideal
 
@@ -110,6 +115,37 @@ under a strong finger instead of the pinky. The [AltGr](term:altgr) symbols,
 however, stayed where they were, because `\` is used more often than `` ` ``,
 in particular in LaTeX. The result is a less logical placement of the AltGr
 characters on these two keys.
+
+## The same-finger bigrams that remain
+
+Every layout has [same-finger bigrams](term:same-finger-bigram); the question
+is which ones. The author lists those plain Ergopti keeps. Their measured share
+is {{data:analysis.ergopti.sfb.fr_wikipedia_1m}} on the French Wikipedia
+sample and {{data:analysis.ergopti.sfb.en_wikipedia_1m}} on the English one, and
+[How we measure SFB](post:how-we-measure-sfb) explains the count.
+
+### CT, the least bad choice for C
+
+CT causes many SFBs. But C has to make an SFB with one of the four consonants
+of the right [home row](term:home-row) anyway: there is no way around it. CT
+is one of the least bad options. By how often they appear, the four pairs rank
+**NC > CR > CT > SC**.
+
+### PT, in the word "optimised"
+
+PT is also typed with one finger. As the author puts it, it is sad to think
+that for someone using an o**pt**imised layout, typing that very word is not.
+
+### EO and OE in English
+
+EO and OE do not exist in French. They are fairly common in English, though,
+as in _people_ and _does_.
+
+### Ergopti+ removes them
+
+All of these SFBs are solved by [Ergopti+](post:what-ergopti-plus-adds),
+including rarer ones not listed here. Its ★ repeat key and its comma key are
+what make that possible.
 
 ## Check the trade-offs yourself
 

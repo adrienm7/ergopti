@@ -2,9 +2,9 @@
 type: post
 slug: how-ergopti-began
 locale: en
-title: How Ergopti began, from BÉPO and Optimot to a layout of its own
-summary: Ergopti started in early 2022. Its author, a long-time BÉPO user, found Optimot and chose to build his own layout instead of learning one more. It began as Optim7, a set of Optimot variants, then grew apart, mainly to get more rolls on the home row.
-description: The origins of the Ergopti keyboard layout, in its author's words, from BÉPO and Optimot to the Optim7 variants and the final layout.
+title: How Ergopti began, and how it got its name
+summary: Ergopti started in early 2022, when its author chose to build a layout of his own instead of learning one more. First a set of Optimot variants called Optim7, it grew apart to get more rolls. After a time as HyperTexte, too common a word to find, it took its name from ergonomics and optimization.
+description: The origins of the Ergopti keyboard layout, in its author's words, from BÉPO and Optimot to Optim7, then HyperTexte, and what the name Ergopti means.
 related_terms:
   - bepo
   - optimot
@@ -14,7 +14,6 @@ related_terms:
   - home-row
   - same-finger-bigram
 related:
-  - post:how-ergopti-got-its-name
   - post:how-the-ergopti-layout-was-built
   - post:why-ergopti-puts-e-where-it-is
   - post:ergopti-altgr-symbols-and-direct-numbers
@@ -22,6 +21,8 @@ keywords:
   - ergopti history
   - ergopti optimot
   - optim7 layout
+  - ergopti name meaning
+  - hypertexte keyboard layout
   - ergopti vs bepo
   - who made ergopti
 pages:
@@ -30,6 +31,8 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     text: 'Genèse et inspirations'
+  - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    text: 'HyperTexte'
 sources:
   - title: Genèse et inspirations (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
@@ -130,9 +133,33 @@ Optim7 versions and the final Ergopti.
 
 The first version shown to the public was Ergopti 1.1, in October 2024. It
 froze the few letters that had kept moving across the 1.0.x test versions.
-Later versions are listed in the layout's version history. The Optim7 name
-did not last either: [How Ergopti got its name](post:how-ergopti-got-its-name)
-tells that part.
+Later versions are listed in the layout's version history.
+
+## Two names before Ergopti
+
+The Optim7 name did not last. At some point it became clear that the layout
+was no longer a simple variant of Optimot, and it needed a name of its own.
+
+A user called **Zigmund** on Discord spent a long time with me
+looking for a name as well found as Optimot's. Thanks to his suggestion,
+**HyperTexte** was chosen first.
+
+It later proved a poor choice, because the word was already used on many
+websites. That is no surprise, given how often French pages mention a "lien
+hypertexte" (a hyperlink). Finding the layout, for example through a search
+engine, became hard. The presentation site did not even show up on the first
+page of results.
+
+About a month after the layout's public release (version 1.1, in October 2024,
+according to the version history), HyperTexte was renamed **Ergopti**, its
+final name.
+
+The name reflects both the ergonomics and the optimisation of the layout, with
+the letter O joining the two: ergo[nomie] and opti[misation] in French, the
+same roots as "ergonomics" and "optimisation" in English. It is also
+short, at an ideal length of 7 letters, and rare online. Once the new name was
+found, the domain [ergopti.fr](https://ergopti.fr) was registered at the same
+time.
 
 ## See for yourself
 

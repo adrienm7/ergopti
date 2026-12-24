@@ -14,7 +14,7 @@ related_terms:
   - keyboard-firmware
 related:
   - post:what-ergopti-plus-adds
-  - post:ergopti-remaining-same-finger-bigrams
+  - post:ergopti-known-compromises-in-key-placement
   - post:how-we-measure-sfb
   - post:thumbs-that-type-letters
   - article:what-are-keyboard-layers
@@ -87,7 +87,7 @@ versions of that idea and at what they cost.
 
 Every serious layout author publishes a list of the pairs they could not
 remove. Ergopti's author names `CT` and `PT` in French and `EO`/`OE` in English
-([the full story](post:ergopti-remaining-same-finger-bigrams)). Hands Down's
+([the full story](post:ergopti-known-compromises-in-key-placement)). Hands Down's
 author, Alan Reiser, writes that the `AU` and `EO` vowel pairings cause around
 a third of all same-finger bigrams in the Hands Down Neu family, and that he
 kept them on purpose: swapping them would lose comfortable inward rolls for a

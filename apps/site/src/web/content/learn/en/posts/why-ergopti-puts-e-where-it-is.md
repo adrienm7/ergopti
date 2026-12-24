@@ -20,7 +20,6 @@ related:
   - post:how-the-ergopti-layout-was-built
   - post:ergopti-known-compromises-in-key-placement
   - post:how-ergopti-began
-  - post:ergopti-remaining-same-finger-bigrams
 keywords:
   - ergopti layout design
   - where to put e on a keyboard layout
@@ -264,7 +263,7 @@ the old SC on the index. The author kept the swap anyway. C became easier to
 reach, CH became an inward roll, and `cd` lost its SFB. In daily use, the
 changelog says, CT turned out less annoying than SC. The other pairs Ergopti
 still has are listed in
-[Ergopti's remaining same-finger bigrams](post:ergopti-remaining-same-finger-bigrams).
+[Ergopti's known compromises](post:ergopti-known-compromises-in-key-placement).
 
 ## What the record does not say
 

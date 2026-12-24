@@ -96,7 +96,7 @@ where the gain is: in deciding who shares a finger with E.
 5. **Count the period and the comma.** They follow common letters, and a tool that ignores them hides
    real pairs.
 6. **Accept the least bad pair.** On Ergopti, C had to share a finger with one of four common
-   consonants. Its author kept [CT](post:ergopti-remaining-same-finger-bigrams), knowingly.
+   consonants. Its author kept [CT](post:ergopti-known-compromises-in-key-placement), knowingly.
 
 The [Optimizer](page:lab-optimise) of the Lab runs this search by itself, and the
 [Comparer](page:lab-compare) lists the remaining pairs of any layout.

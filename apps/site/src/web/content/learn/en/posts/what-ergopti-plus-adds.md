@@ -13,7 +13,6 @@ related_terms:
   - roll
   - autohotkey
 related:
-  - post:ergopti-remaining-same-finger-bigrams
   - post:ergopti-known-compromises-in-key-placement
   - post:how-ergopti-began
   - post:how-we-measure-sfb
@@ -74,7 +73,7 @@ Two keys make this possible:
 The ★ key sits under the left index, in a spot chosen with Ergopti+ in mind;
 [Ergopti's known compromises in key placement](post:ergopti-known-compromises-in-key-placement)
 explains why. The SFBs that Ergopti+ removes are listed in
-[The same-finger bigrams Ergopti still has](post:ergopti-remaining-same-finger-bigrams).
+[Ergopti's known compromises](post:ergopti-known-compromises-in-key-placement).
 
 ## Ideas borrowed from other layouts
 
