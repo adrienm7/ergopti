@@ -102,7 +102,7 @@ local function requests()
 			local hole = codes()
 			hole[5] = nil
 			helpers.assert_eq(#hole, 10, "a hole the length does not show")
-			for _, stray in ipairs({ 0, 1.5 }) do
+			for _, stray in ipairs({ 0, 1.5, 12 }) do
 				local shifted = codes({ [stray] = 12 })
 				shifted[5] = nil
 				helpers.assert_eq(#shifted, 10)

@@ -117,7 +117,7 @@ local function requests()
 				{ request()[1], [9] = request()[1] }, { request()[1], nil, request()[1] } }) do
 				assert_refused(capture, list, INVALID, helpers.inspect(list))
 			end
-			for _, stray in ipairs({ 0, 1.5 }) do
+			for _, stray in ipairs({ 0, 1.5, 12 }) do
 				local list = { request()[1], request()[1], request()[1], request()[1] }
 				list[2], list[stray] = nil, request()[1]
 				helpers.assert_eq(#list, 4)
