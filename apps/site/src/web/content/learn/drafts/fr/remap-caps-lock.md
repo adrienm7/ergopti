@@ -68,7 +68,7 @@ l’outil est déconseillé pendant les jeux.
 
 1. Ouvrir **Réglages Système > Clavier**.
 2. Cliquer sur **Raccourcis clavier**, puis sur **Touches de modification**.
-3. En face de Verrouillage des majuscules, choisir Contrôle, Échap ou Commande.
+3. En face de Verrouillage Majuscule, choisir Contrôle, Échap ou Commande.
 
 Rien n’est à installer. La liste ne contient que les touches de modification et Échap : pour Retour arrière, il faut un autre outil.
 

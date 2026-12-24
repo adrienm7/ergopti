@@ -4,10 +4,10 @@ slug: use-the-mouse-from-the-keyboard
 locale: fr
 translates: none
 title: 'Utiliser la souris avec le clavier : déplacer, cliquer, défiler'
-summary: 'Windows, macOS et GNOME ont tous un réglage discret, les touches souris : le pavé numérique déplace le pointeur, et le 5 clique. C’est lent, mais précieux quand la souris ne répond plus. Pour tous les jours, Maj + F10 remplace le clic droit sous Windows, et un outil peut poser un clic ou un défilement sur une touche.'
+summary: 'Windows, macOS et GNOME ont tous un réglage discret, les touches de la souris : le pavé numérique déplace le pointeur, et le 5 clique. C’est lent, mais précieux quand la souris ne répond plus. Pour tous les jours, Maj + F10 remplace le clic droit sous Windows, et un outil peut poser un clic ou un défilement sur une touche.'
 description: 'Déplacer le pointeur, cliquer, faire un clic droit ou défiler avec le clavier seul, sous Windows, sur Mac et sous Linux : les réglages et les raccourcis.'
 sources:
-  - title: Utiliser les touches souris pour déplacer le pointeur
+  - title: Utiliser les touches de la souris pour déplacer le pointeur
     url: https://support.microsoft.com/en-us/windows/use-mouse-keys-to-move-the-mouse-pointer-9e0c72c8-b882-7918-8e7b-391fd62adf33
     publisher: Support Microsoft
     accessed: 2026-12-24
@@ -44,11 +44,11 @@ Les piles de la souris sont vides, le pavé tactile s’est figé, ou le poignet
 
 ## Comment déplacer le pointeur sans souris ?
 
-Avec les **touches souris**, un réglage d’accessibilité présent sur chaque système.
+Avec les **touches de la souris**, un réglage d’accessibilité présent sur chaque système.
 
-- **Windows 11** : Paramètres > Accessibilité > Souris, puis l’interrupteur des touches souris.
-- **Mac** : Réglages Système > Accessibilité > Contrôle du pointeur, puis Touches souris.
-- **GNOME** : Paramètres > Accessibilité > Pointage et clic, puis Touches souris, avec Verr. Num. éteint.
+- **Windows 11** : Paramètres > Accessibilité > Souris, puis l’interrupteur des touches de la souris.
+- **Mac** : Réglages Système > Accessibilité > Contrôle du pointeur, puis Touches de la souris.
+- **GNOME** : Paramètres > Accessibilité > Pointage et clic de souris, puis Touches de la souris, avec Verr. Num. éteint.
 
 | Pour                 | Pavé numérique, partout   | Mac sans pavé numérique |
 | -------------------- | ------------------------- | ----------------------- |
@@ -66,7 +66,7 @@ ce réglage est actif : il faut penser à le couper.
 Sous Windows, **Maj + F10** ouvre le menu de l’élément sélectionné. Beaucoup de claviers ont aussi une touche Menu qui fait la même chose, y compris
 avec GNOME. Une différence avec le vrai clic droit : le menu s’ouvre là où se trouve **la sélection**, et non sous le pointeur.
 
-Avec les touches souris de Windows, le signe moins choisit le bouton droit, et le 5 clique.
+Avec les touches de la souris de Windows, le signe moins choisit le bouton droit, et le 5 clique.
 
 ## Comment faire défiler une page ?
 
