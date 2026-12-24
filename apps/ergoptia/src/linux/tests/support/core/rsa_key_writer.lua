@@ -19,12 +19,7 @@ M.TINY_PRIME = {
 	p = "03",
 	q = "0080" .. string.rep("00", 253) .. "077f",
 	dp = "01",
-	dq = "44fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb03"
-		.. "44fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb03"
-		.. "44fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb03"
-		.. "44fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb03"
-		.. "44fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb03"
-		.. "44fcbb0344fcbb0344fcbb0344fcbf0d",
+	dq = "44fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbb0344fcbf0d",
 	qinv = "01",
 }
 
