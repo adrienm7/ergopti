@@ -12,6 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { read } = require('../lib/comparer-mount.cjs');
 const { S, nameOf, names, rowOf, mountRanking } = require('./table-helpers.cjs');
 
 /** The families of the ranking, and what the table shows folded. */
@@ -19,12 +20,17 @@ function familiesOf({ byName, all }) {
 	const family = ['=Mine', 'a;b', 'q"uote'].sort((a, b) => byName(a).rank - byName(b).rank);
 	const [best, ...others] = family;
 	const without = all.filter((n) => !others.includes(n));
-	// Ergopti and Ergopti+ are the library's family of two.
-	const ergopti = all.filter((n) => byName(n).layout.id.startsWith('ergopti'));
-	assert.equal(ergopti.length, 2);
-	const folded = without.filter((n) => n !== ergopti[1]);
-	const [ergoptiLast] = ergopti.slice(1);
-	return { best, others, ergopti, folded, ergoptiLast };
+	// The library's own family among the compared layouts: two of them, one per variant.
+	const library = read('LAYOUT_ANALYSIS').libraryLayouts();
+	const familyOf = (name) =>
+		(library.find((l) => l.id === byName(name).layout.id) || {}).family || '';
+	const pair = all.filter(
+		(n) => familyOf(n) && all.filter((other) => familyOf(other) === familyOf(n)).length === 2
+	);
+	assert.equal(pair.length, 2);
+	const folded = without.filter((n) => n !== pair[1]);
+	const [pairLast] = pair.slice(1);
+	return { best, others, pair, folded, pairLast };
 }
 
 /** Checks the fold button of the best member, open or closed. */
@@ -59,7 +65,7 @@ async function foldOn(page, { best, folded }) {
 }
 
 /** Its button opens the family and closes it again. */
-async function foldButtonOpens(page, { all, best, others, ergopti }) {
+async function foldButtonOpens(page, { all, best, others, pair }) {
 	const closedShape = shapeOf(foldButton(page, best));
 	// Its keys and clicks stay on the button.
 	const heard = [];
@@ -77,7 +83,7 @@ async function foldButtonOpens(page, { all, best, others, ergopti }) {
 	);
 	assert.deepEqual(
 		names(page),
-		all.filter((n) => n !== ergopti[1])
+		all.filter((n) => n !== pair[1])
 	);
 	assert.deepEqual(
 		page.all('.la-row-member').map(nameOf),
@@ -112,7 +118,7 @@ async function foldAgain(page, { best, folded }, closedShape) {
 }
 
 /** A pinned member leaves its family: the rest fold among themselves. */
-async function foldWithPins(page, all, { best, others, ergopti }) {
+async function foldWithPins(page, all, { best, others, pair }) {
 	// A pinned member leaves its family: it stays, and the rest fold among themselves.
 	await page.press(page.$('la-table-fold'));
 	await page.press(rowOf(page, best).querySelector('.la-pin'));
@@ -120,7 +126,7 @@ async function foldWithPins(page, all, { best, others, ergopti }) {
 	const [next, last] = others;
 	assert.deepEqual(
 		names(page),
-		[best].concat(all.filter((n) => n !== best && n !== last && n !== ergopti[1]))
+		[best].concat(all.filter((n) => n !== best && n !== last && n !== pair[1]))
 	);
 	assert.equal(rowOf(page, best).querySelector('.la-fold'), null);
 	const nextFold = foldButton(page, next);
