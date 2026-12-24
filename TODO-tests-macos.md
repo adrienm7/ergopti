@@ -505,6 +505,11 @@ Hands needed:
 - [ ] <!-- field-point: optimot_download --> **Optimot, a layout the app only downloads:** « Autres… » greys Optimot and says to install it first; the
       layout manager shows its author and licence, then downloads it; emulated, then installed as an input source, it
       types the same text, its dead keys and its locked modes included.
+- [ ] <!-- field-point: metrics_vault --> **Metrics vault from the 1.2 stable:** with statistics recorded by 1.2.0, update, type for two minutes, then
+      check that a notification asks to note the recovery code, that `metrics/vault.key` exists, and that no typed text
+      is readable in `data.sql` or `today.log` once the log says « Metrics ledger sealed ». Restart the Mac: the Keychain
+      asks nothing, the totals are the same. Deny the Keychain once (delete the item's access in Keychain Access): the
+      statistics go on, the menu says « not encrypted », no password question comes back by itself.
 
 ## Layout matrix plan (code work)
 

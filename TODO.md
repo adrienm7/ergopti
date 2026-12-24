@@ -136,18 +136,6 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
   - The start-up shortcut Windows retargets after the exe's rename (`legacy_exe_rename.ahk`) still gets the former
     description, « Ergopti login startup »; a new one has the application's name.
   - The site's Compare and Platforms pages keep naming AutoHotkey and Hammerspoon (maintainer decision, 2026-12-21).
-- **Metrics vault, always on:** see the section below.
-
-## Metrics vault, always on (maintainer decision, 2026-12-24)
-
-One rule for the ledger rows, the vault, the transfer to a new computer, the import and the daily copy exist on the
-three systems. The decisions are in [maintainer-decisions.md](docs/memory/maintainer-decisions.md) (« The metrics
-vault is always on »); what the vault protects is in
-[keystats_privacy.md](apps/ergoptia/docs/security/keystats_privacy.md).
-
-- [ ] **The vault is created for whoever has statistics on.** The menu line that turns encryption on or off goes, and
-      `metrics.encrypt` with it. An update seals what is already written, in clear or in version 1, then recording
-      goes on. A reminder stays until the recovery code has been noted.
 
 ## Full accessibility (maintainer request, 2026-11-16, very important)
 

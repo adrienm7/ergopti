@@ -505,8 +505,9 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       theirs), the administrator's hive is untouched, and the touchpad restart still reports success.
 - [ ] <!-- field-point: virtual_desktops --> Virtual desktops: on Windows 11 and Windows 10 switch desktops (Win+Ctrl+Left/Right) and confirm one
       `space_change` per switch in today.log and the dashboard's desktop-change KPI, and none from Alt+Tab.
-- [ ] <!-- field-point: encrypted_metrics --> Encrypted metrics: enable Metrics > « Encrypt logs on disk », type a unique marker in Notepad, wait for the
-      ingest and check that `by_device\<id>\today.log` holds no readable marker while the dashboard still counts it.
+- [ ] <!-- field-point: encrypted_metrics --> Encrypted metrics: update a PC that has a 1.2.0 history, type a unique marker in Notepad, wait two minutes: a
+      notification asks to note the recovery code, and neither `by_device\<id>\today.log` nor `data.sql` holds a readable
+      text once the log says « At-rest migration finished », while the dashboard keeps its totals and counts the marker.
 - [ ] <!-- field-point: metrics_linux_ledger --> Metrics ledgers: the Windows reader replays a Linux `by_device/` ledger.
 - [ ] <!-- field-point: metrics_export_purge --> Metrics export and purge (`KL_RunMetricsMaintenance`): only source contracts check that path.
 - [ ] <!-- field-point: wpm_tray_readout --> WPM notification-area readout: tick Metrics > « WPM in menu bar », type: a second icon shows the number (source
