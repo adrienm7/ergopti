@@ -107,7 +107,7 @@ test('the reader: one key = value per line, bare, basic or literal', () => {
 		'e"f': 3,
 		'': 4
 	});
-	for (const text of ['a b = 1', 'a.b = 1', '= 1', 'a', '"a = 1', 'a : 1', 'a = true\u2028'])
+	for (const text of ['a b = 1', 'a.b = 1', '= 1', 'a', '"a = 1', 'a : 1'])
 		refused(text, PROBLEM.pair);
 	refused('"\\q" = 1', /^line 1: "\\q" is not a TOML escape$/);
 });
@@ -189,7 +189,8 @@ test('the reader: booleans, integers of at most 15 digits, floats', () => {
 		'1.5 x',
 		'1e',
 		'[1]',
-		'"open'
+		'"open',
+		'true\u2028'
 	])
 		refused(`a = ${text}`, PROBLEM.value);
 });
