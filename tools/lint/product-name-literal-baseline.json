@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2414,
-		"total": 14419,
-		"app": 13778,
+		"files": 2412,
+		"total": 14398,
+		"app": 13757,
 		"reverse_dns": 226,
 		"lab": 415
 	},
@@ -3586,10 +3586,10 @@
 			"app": 2
 		},
 		"apps/site/src/web/routes/ergopti/installation/installation_linux.svelte": {
-			"app": 12
+			"app": 4
 		},
 		"apps/site/src/web/routes/ergopti/installation/installation_macos.svelte": {
-			"app": 19
+			"app": 13
 		},
 		"apps/site/src/web/routes/ergopti/installation/installation_windows.svelte": {
 			"app": 6
@@ -3919,9 +3919,6 @@
 			"app": 1,
 			"lab": 1
 		},
-		"packages/layout/generator/src/common/utilities/rolls_mappings.py": {
-			"app": 5
-		},
 		"packages/layout/generator/src/linux/xkb_generation/generate_xkb_files.py": {
 			"app": 4
 		},
@@ -3945,9 +3942,6 @@
 		},
 		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_creation.py": {
 			"app": 8
-		},
-		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_plus_creation.py": {
-			"app": 2
 		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"app": 1

@@ -13,7 +13,7 @@ The generator writes what an operating system installs from a layout:
   sources) and the DLL writer, which builds the x86, x64, ARM64 and WOW64
   images and their installer on any OS (`src/common/`);
 - macOS: the Python generator that turns a KbdEdit export into the corrected
-  ISO, ANSI, Plus and Plus Plus `.keylayout` files and their `.bundle`
+  ISO, ANSI and Plus `.keylayout` files and their `.bundle`
   (`src/macos/`), with its shared Python helpers (`src/common/utilities/`).
 - Linux: the Python converter from a `.keylayout` to the XKB symbols, types
   and XCompose files, with the conversion data the Linux app ships
