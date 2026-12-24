@@ -51,6 +51,7 @@ helpers.describe("storage publication: the stage", function()
 				fs_write = function(fd, bytes, offset)
 					if fd ~= stage_fd then return uv.fs_write(fd, bytes, offset) end
 					offsets[#offsets + 1] = offset
+					if #offsets > 20 then error("the stage is written for ever") end
 					return uv.fs_write(fd, bytes:sub(1, 3), offset)
 				end,
 			}, function() return storage.set("b", "xyz") end)
@@ -68,7 +69,11 @@ helpers.describe("storage publication: the stage", function()
 		}) do
 			with_store('{"a":1}', function(storage, _, path, _, _, read)
 				local calls = 0
-				local written = with_luv({ fs_write = function(_, bytes) calls = calls + 1; return answer(bytes) end },
+				local written = with_luv({ fs_write = function(_, bytes)
+					calls = calls + 1
+					if calls > 20 then error("the stage is written for ever") end
+					return answer(bytes)
+				end },
 					function() return storage.set("a", 2) end)
 				helpers.assert_eq({ written, calls }, { false, 1 }, name)
 				assert_unchanged(storage, path, read, name)
