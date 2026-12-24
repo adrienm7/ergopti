@@ -65,6 +65,10 @@ const COLOURS = {
 	'color: var(--red)': 0,
 	'color: x-red(1)': 0,
 	'color: light-dark(white, black)': 2,
+	'--angle: tan(1rad)': 0,
+	'color: golds(1)': 0,
+	'color: #ff"x"f': 0,
+	'color: #ffurl(a)f': 0,
 	'background: url(red.png)': 0,
 	'background: url("#fff") #000': 1,
 	"background: url('a)#fff') #000": 1,
@@ -134,6 +138,8 @@ const WEIGHTS = {
 	_a: [0, 0, 1],
 	é: [0, 0, 1],
 	'*': [0, 0, 0],
+	'\x7f': [0, 0, 0],
+	'.a\x7fb': [0, 1, 1],
 	'a b > c + d ~ e': [0, 0, 5],
 	'.a': [0, 1, 0],
 	'.a.b_c-d': [0, 2, 0],
@@ -149,6 +155,8 @@ const WEIGHTS = {
 	"[a='#b .c']": [0, 1, 0],
 	'[a="\\""] b': [0, 1, 1],
 	"[a='\\''] b": [0, 1, 1],
+	"[a='x]y'].b": [0, 2, 0],
+	'[a="x]y"].b': [0, 2, 0],
 	'[never closed .a': [0, 1, 0],
 	'a:hover': [0, 1, 1],
 	'a::before': [0, 0, 2],
@@ -192,6 +200,7 @@ const SELECTORS = {
 	'#a .b.c.d': { id_selector: 1 },
 	'.a, #b, .c.d.e, .f': { id_selector: 1, specificity: 1 },
 	':is(.a, .b), .c': {},
+	':is(#a, #b)': { id_selector: 1 },
 	'[a=","], .b': {}
 };
 for (const [text, expected] of Object.entries(SELECTORS))
@@ -239,6 +248,7 @@ for (const rel of ['a.html', 'a.htm', 'a.svelte'])
 		`${rel}: every style block, none of a comment`
 	);
 assert.deepEqual(scanFile('a.html', SHEET), {});
+assert.deepEqual(scanFile('a.md', `<style>${SHEET}</style>`), {}, 'an example in a text');
 assert.throws(
 	() => scanFile('x/a.css', 'a { '),
 	/^Error: x\/a\.css: stylesheet does not parse: \S/
