@@ -214,6 +214,13 @@ function carried(plan) {
 	return plan.carried_reds === '' ? '' : ' (older reds run again: ' + plan.carried_reds + ')';
 }
 
+/**
+ * How a lane ended. A Mac GitHub did not have gives its colour to the macOS lane
+ * although nothing requires that Mac, so its two verdicts decide (ci-macos.yml).
+ */
+const laneResult = (name, job) =>
+	name === 'macos' && job?.outputs?.verdict === 'success' ? 'success' : job?.result;
+
 /** Accepts retained earlier-attempt plans only within the same source and run. */
 function receive(record, env, jobs) {
 	validate(record);
@@ -242,7 +249,7 @@ function receive(record, env, jobs) {
 				assert.equal(job?.result, 'skipped', 'A native lane the plan left out ran.');
 			else
 				assert.equal(
-					job?.result,
+					laneResult(name, job),
 					'success',
 					'A publication lane did not succeed: ' + name + carried(record.plan)
 				);

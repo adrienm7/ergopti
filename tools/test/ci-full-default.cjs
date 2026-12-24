@@ -489,9 +489,9 @@ const FULL_STEPS = [
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
-		'package-macos',
+		'apple-ok',
 		'Admit the received native qualification receipts',
-		"${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
+		"${{ inputs.release && steps.judge.outputs.receipts == 'true' }}"
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
@@ -530,13 +530,13 @@ const FULL_STEPS = [
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Smoke test built Ergoptia.app (crash-on-launch guard)',
-		"${{ inputs.release == 'true' }}"
+		"${{ inputs.release == 'true' && inputs.launch_check == 'true' }}"
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Retain packaged application startup evidence',
-		"${{ always() && inputs.release == 'true' }}"
+		"${{ always() && inputs.release == 'true' && inputs.launch_check == 'true' }}"
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,

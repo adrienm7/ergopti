@@ -22,7 +22,8 @@
  *    real red beside them, the missing jobs of the lanes without one are run
  *    again one after the other; those of a red lane are named as left.
  * 5. A cell that failed only because the build it receives never started is not
- *    a red of its own: it runs again with that build.
+ *    a red of its own: it runs again with that build. So does the Build of the
+ *    application, which waits for the Ollama archive of a Mac GitHub never gave.
  * 6. A re-run never takes the place of a push that waits: GitHub keeps one waiting
  *    run a group, the newest to ask. ci.yml gives a re-run a group of its own,
  *    and this still waits until no push is queued before it asks.
@@ -70,6 +71,9 @@ const WAIT_POLLS = 165;
 // Runs GitHub has not started: they hold the one waiting place of their group.
 const QUEUED = new Set(['pending', 'queued', 'waiting', 'requested']);
 
+// The step of Build that waits for the archives of the Managed Ollama cells.
+const AWAITS_ARCHIVES = 'Await both source-qualified native producer inputs';
+
 /** The lane of a job, the part of its name before the first separator. */
 const laneOf = (job) => job.name.split(' / ')[0];
 
@@ -78,11 +82,17 @@ const laneOf = (job) => job.name.split(' / ')[0];
  * refuses the missing build, so its red says nothing of the code.
  */
 function receivesMissingBuild(job, unstarted) {
-	return ['arm64', 'amd64'].some(
-		(architecture) =>
-			job.name.endsWith(` / ${Handoff.qualifierJobSuffix(architecture)}`) &&
-			unstarted.some((o) => o.name.endsWith(` / ${Handoff.producerJobSuffix(architecture)}`))
+	const isMissing = (suffix) => unstarted.some((one) => one.name.endsWith(` / ${suffix}`));
+	const isAwaiting = job.steps.some(
+		({ name, conclusion }) => name === AWAITS_ARCHIVES && conclusion === 'failure'
 	);
+	return ['arm64', 'amd64'].some((architecture) => {
+		const qualifier = Handoff.qualifierJobSuffix(architecture);
+		const isBuildMissing = isMissing(Handoff.producerJobSuffix(architecture));
+		return isAwaiting
+			? isBuildMissing || isMissing(qualifier)
+			: isBuildMissing && job.name.endsWith(` / ${qualifier}`);
+	});
 }
 
 /** How often a job was refused after its first try, by this or another re-run. */

@@ -34,11 +34,12 @@ const JOB_NEEDS = Object.freeze({
 	'apple-e2e': Object.freeze(['apple-ollama-build'])
 });
 /**
- * The job that runs the Apple silicon cells of a stage job outside a release, with
- * its very steps. GitHub had no Apple silicon Mac for 41 of 80 jobs on 2026-12-22
- * and 23, and one missing Mac hid every later stage: these jobs hold no stage, and
- * have a verdict of their own, which names a cell that never ran (maintainer,
- * 2026-12-23). A release keeps every cell in its stage.
+ * The job that runs the Apple silicon cells of a stage job, with its very steps.
+ * GitHub had no Apple silicon Mac for 41 of 80 jobs on 2026-12-22 and 23, and one
+ * missing Mac hid every later stage: these jobs hold no stage, and have a verdict of
+ * their own, which names a cell that never ran (maintainer, 2026-12-23). So it is for
+ * a release too: that verdict then refuses to publish without macOS 15, and never
+ * waits for macOS 26 on Apple silicon (maintainer, 2026-12-24).
  */
 const APPLE_JOBS = Object.freeze({
 	'e2e-ollama-build': 'apple-ollama-build',
@@ -120,13 +121,13 @@ const HOSTS = Object.freeze({
 });
 
 /**
- * The build host of a run that publishes nothing: the same macOS, Xcode and SDK as
- * HOSTS.host, on Intel, which GitHub has when Apple silicon is missing; the
- * application is universal, so its processor does not matter. A release keeps Apple
- * silicon (maintainer, 2026-12-23). It only builds there: on that image Hammerspoon
- * and the system panels never answer (run 51506311593).
+ * The build host: the same macOS, Xcode and SDK as HOSTS.host, on Intel, which GitHub
+ * has when Apple silicon is missing; the application is universal, so its processor
+ * does not matter. It only builds there: on that image Hammerspoon and the system
+ * panels never answer (run 51506311593), so the package first starts in Install and
+ * launch.
  */
-const buildHost = (release) => (release ? 'host' : 'host_amd64');
+const BUILD_HOST = 'host_amd64';
 
 function cell(role, architecture, timeout, scenario = '') {
 	assert.ok(Object.hasOwn(HOSTS, architecture), 'Unknown cell host');
@@ -185,20 +186,18 @@ function plan(stage, context) {
 	// this order: the Intel build first, the longest of the two builds (about
 	// 12 min on run 44072500520); then the Intel cells, the launcher cell (the
 	// longest E2E cell, about 16 min), and the short tooltip cell and the
-	// dispatch-only cells last. Outside a release, the Apple silicon cells are
-	// those of applePlan.
+	// dispatch-only cells last. The Apple silicon cells are those of applePlan.
 	if (stage === 'e2e')
 		return [
 			cell('e2e-hs', 'stubbed', 360),
 			cell('managed-ollama-build', 'amd64', 60),
 			cell('managed-ollama-native', 'amd64', 45, 'xctest'),
 			cell('managed-ollama-native', 'amd64', 60, 'runtime'),
-			...(context.release ? appleE2eCells(context) : []),
 			...(isManualTrial(context) ? [cell('lease-silence-native', 'amd64', 20)] : [])
 		];
-	if (stage === 'build') return [cell('package-macos', buildHost(context.release), 45)];
+	if (stage === 'build') return [cell('package-macos', BUILD_HOST, 45)];
 	assert.equal(stage, 'testbuild');
-	return testbuildCells(context.scenarios, context.release);
+	return testbuildCells(context.scenarios);
 }
 
 /** Whether a person started a run that publishes nothing: it adds the slow native cells. */
@@ -217,16 +216,12 @@ function appleE2eCells(context) {
 	];
 }
 
-/**
- * The cells a run that publishes nothing gives to the Apple silicon jobs
- * (APPLE_JOBS), beside its stages; none for a release, whose stages hold them.
- */
+/** The cells the Apple silicon jobs (APPLE_JOBS) run, beside the stages. */
 function applePlan(stage, context) {
 	assert.ok(STAGES.includes(stage), 'Unknown stage');
 	validateContext(context);
-	if (context.release) return [];
 	if (stage === 'e2e') return appleE2eCells(context);
-	return stage === 'testbuild' ? appleLaunches(context.scenarios, context.release) : [];
+	return stage === 'testbuild' ? appleLaunches(context.scenarios) : [];
 }
 
 /**
@@ -244,18 +239,11 @@ const LOT_SEPARATOR = '__';
 const COLD_MLX_MINUTES = 45;
 
 /**
- * The Install and launch cells of one profile. Each processor launches every
- * scenario once across its lots. A release launches on Apple silicon and Intel;
- * any other run on Intel, and on Apple silicon beside (applePlan).
+ * The Install and launch cells of the stage. Each processor launches every
+ * scenario once across its lots: Intel here, Apple silicon beside (applePlan).
  */
-function testbuildCells(scenarios, release) {
-	assert.equal(typeof release, 'boolean', 'Invalid release profile');
-	const intel = launchLots(scenarios).map((lot) => launchCell('amd64', lot, 0));
-	if (!release) return intel;
-	const apple = appleLaunchCells(scenarios);
-	// The launches first, then the cold cell, which is the longest.
-	return [...apple.slice(0, -1), ...intel, ...apple.slice(-1)];
-}
+const testbuildCells = (scenarios) =>
+	launchLots(scenarios).map((lot) => launchCell('amd64', lot, 0));
 
 /**
  * The Apple silicon launches and the cold cell. The last lot runs on macOS 26 and,
@@ -263,7 +251,7 @@ function testbuildCells(scenarios, release) {
  * itself, the check Build used to run before signing: the stage covers macOS 15 and
  * 26 and still holds five macOS jobs, the account's runner budget.
  */
-function appleLaunchCells(scenarios) {
+function appleLaunches(scenarios) {
 	const lots = launchLots(scenarios);
 	assert.ok(lots.length >= 2, 'Apple silicon needs a macOS 15 and a macOS 26 lot');
 	const host = lots[lots.length - 1];
@@ -277,9 +265,6 @@ function appleLaunchCells(scenarios) {
 		cell('cold-bootstrap-native', 'arm64', 90)
 	];
 }
-
-/** The Install and launch cells beside the stage: every Apple silicon one of an unpublished run. */
-const appleLaunches = (scenarios, release) => (release ? [] : appleLaunchCells(scenarios));
 
 /** One launch lot on one host, bounded by its scenarios and any cold receiving. */
 function launchCell(architecture, lot, extraMinutes) {
@@ -463,14 +448,9 @@ function jobMatrices(stage, context) {
 			}
 		])
 	);
-	// GitHub refuses a matrix job without a row instead of skipping it; the Apple
-	// silicon jobs of a release do not run.
+	// GitHub refuses a matrix job without a row instead of skipping it.
 	for (const [job, matrix] of Object.entries(matrices))
-		assert.equal(
-			matrix.lot.length > 0,
-			STAGE_JOBS[stage].includes(job) || !context.release,
-			'Job ' + job + ' has no lot'
-		);
+		assert.ok(matrix.lot.length > 0, 'Job ' + job + ' has no lot');
 	return matrices;
 }
 
@@ -770,17 +750,11 @@ function legacyNeeds(proof, context) {
 		fields(row, ['stage', 'cells']);
 		assert.deepEqual(row.cells, validateCells(row.stage, row.cells, context));
 	}
-	// What only Apple silicon runs is no part of the stages of an unpublished run.
+	// What only Apple silicon runs is no part of the stages.
 	return Object.fromEntries(
-		[
-			'test-hs',
-			'integration-hs',
-			'e2e-hs',
-			'package-macos',
-			'launch',
-			'managed-ollama-native',
-			...(context.release ? ['tooltip-canvas', 'cold-bootstrap-native'] : [])
-		].map((id) => [id, { result: 'success' }])
+		['test-hs', 'integration-hs', 'e2e-hs', 'package-macos', 'launch', 'managed-ollama-native'].map(
+			(id) => [id, { result: 'success' }]
+		)
 	);
 }
 

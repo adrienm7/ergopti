@@ -6,7 +6,7 @@
  * MODULE: Qualified Managed Ollama Inputs Of The Application Build
  * DESCRIPTION:
  * Gives Build the managed Ollama archives it packages. The "Managed Ollama
- * (<architecture>)" cells of the run qualify them. Outside a release the Apple
+ * (<architecture>)" cells of the run qualify them. Outside a stable release the Apple
  * silicon one may instead be an archive an earlier run qualified for the very
  * same sources: GitHub had no Apple silicon Mac for half the jobs of 2026-12-22
  * and 23, and the application, which builds on Intel, waited for one.
@@ -133,15 +133,15 @@ function verifyReusable(directory, commit, root = ROOT) {
 }
 
 /**
- * Whether this run may package inputs an earlier one qualified: never a release,
- * nor what could become one (main), nor a pull request, whose code is not ours yet
- * (maintainer, 2026-12-23).
+ * Whether this run may package inputs an earlier one qualified: never a stable
+ * release, nor what could become one (main), nor a pull request, whose code is not
+ * ours yet (maintainer, 2026-12-23). A dev prerelease may (2026-12-24).
  */
 function mayReuse(environment = process.env) {
 	const release = environment.ERGOPTI_DEV_RELEASE_RELEASE;
 	assert.ok(['true', 'false'].includes(release), 'Unknown release profile');
 	return (
-		release === 'false' &&
+		(release === 'false' || environment.ERGOPTI_DEV_RELEASE_PRERELEASE === 'true') &&
 		environment.GITHUB_EVENT_NAME !== 'pull_request' &&
 		environment.GITHUB_REF_NAME !== 'main'
 	);

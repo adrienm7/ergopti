@@ -550,22 +550,25 @@ GitHub had no Apple silicon Mac for 41 of the 80 jobs that asked for one on
 2026-12-22 and 23, while `macos-26-intel` (same macOS, Xcode 26.6 and SDK 26.5)
 was served within 15 s in the four tries of a trial. That image only builds:
 Hammerspoon, `NSOpenPanel` and the application switcher never answer there (run
-51506311593). A run that publishes nothing therefore builds on it and launches on
+51506311593). Every run, a release included since 2026-12-24, therefore builds on it and launches on
 `macos-15-intel`, and its Apple silicon cells, the launcher XCTest of macOS 26 among them, stand beside the stages in the
 `apple-*` jobs (`applePlan` of `macos-stage-roles.cjs`), which run the stage jobs'
 own steps through a YAML anchor and which no stage needs. « Verdict (Apple
-silicon) » is red both for a cell that failed and for one GitHub never started,
-and names the second « not proven on Apple silicon ». Build packages the Apple
-silicon Ollama an earlier dev run qualified for the same sources
-(`managed-ollama-reuse.cjs`), and waits for its own only when there is none. A
-release keeps every cell in its stage, on Apple silicon, and reuses nothing.
+silicon) » is red for a cell that failed. One GitHub never started is « not proven
+on Apple silicon », with the last day it was proven: red for macOS 15 in a run that
+publishes and on main, never for macOS 26, which holds nothing back until GitHub
+serves it reliably. GitHub may still colour the lane « cancelled » for a Mac it did
+not have: Release reads the lane's `verdict` output, not that colour. Build packages
+the Apple silicon Ollama an earlier dev run qualified for the same sources
+(`managed-ollama-reuse.cjs`), a dev prerelease too, and waits for its own only when
+there is none; a stable release reuses nothing. The crash-on-launch guard of the
+release archive runs in each launch lot, since no panel answers on the build image.
 
 The last Apple silicon lot runs on macOS 26 instead of macOS 15 and, after
 its scenarios, receives the cold MLX bootstrap Build used to run before signing,
 from an application it builds itself (the receiver needs the build tree's pinned
 Hammerspoon archive): Install and launch covers macOS 15 and 26 without a sixth
-job, and Build keeps only the crash-on-launch smoke test that gates signing
-(measured in run 40192411091: the cold step took 17 s of Build, the cold cell
+job, and Build runs no test (measured in run 40192411091: the cold step took 17 s of Build, the cold cell
 3.5 minutes with its build). The verdict requires exactly one cold receipt per
 cold-receiving cell of the plan (`receivesColdBootstrap`), so two, from
 macos-15 and macos-latest. Action:
