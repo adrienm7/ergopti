@@ -62,6 +62,9 @@ helpers.describe("keyboard slot menu: group rows", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("keyboard slot menu: the group's controls", function()
 	helpers.it("narrows restore and clear to its own group and answers their result", function()
 		Ports.with_menu(function(ui, world)
 			local ctx = Ports.context(world)
