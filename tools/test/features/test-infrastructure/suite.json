@@ -1490,6 +1490,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-menu-template-ports.cjs"],
 			"repro": "node tools/test/test-menu-template-ports.cjs"
+		},
+		{
+			"id": "menu-parent-source-gate",
+			"ordinal": 1051,
+			"name": "Menu parent source gate: one line changed in the shared module, a driver or a reader is refused",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-parent-source-gate.cjs"],
+			"repro": "node tools/test/test-menu-parent-source-gate.cjs"
 		}
 	]
 }
