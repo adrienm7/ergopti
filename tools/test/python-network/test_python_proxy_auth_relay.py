@@ -13,10 +13,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools/lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from paths import shared  # noqa: E402
+from checkout import shared  # noqa: E402
 
 sys.path.insert(0, str(shared("core/network/adapters")))
 

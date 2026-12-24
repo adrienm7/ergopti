@@ -20,10 +20,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import native_wire  # noqa: E402
 from native_wire import frame, head, terminal  # noqa: E402
-from paths import shared  # noqa: E402
+from checkout import ROOT, repo, shared  # noqa: E402
 
 native = native_wire.adapter("native_http")
 URL = "https://host.example/é?q=1"
+IDENTIFIERS = native_wire.load("tested_identifiers", shared("core/text/data/identifiers.py"))
+BUNDLE = IDENTIFIERS.APP["bundle"]
+LAUNCHER = "Contents/MacOS/" + IDENTIFIERS.APP["name"]
+DRIVER = repo("ergoptia.macos").relative_to(ROOT)
 LONGEST = ((1 << 31) - 1) / 1000
 FLAG = "--managed-http-worker"
 
@@ -108,7 +112,7 @@ class WorkerIdentityTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
 
     def launcher(self, app):
-        path = self.folder / app / "Contents/MacOS/Ergoptia"
+        path = self.folder / app / LAUNCHER
         path.parent.mkdir(parents=True)
         path.write_text("#!/bin/sh\n", encoding="utf-8")
         path.chmod(0o700)
@@ -133,8 +137,8 @@ class WorkerIdentityTests(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "unavailable")
 
     def test_a_bundled_driver_starts_the_launcher_of_its_own_bundle(self):
-        launcher = self.launcher("Ergoptia.app")
-        self.place(self.folder / "Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos")
+        launcher = self.launcher(BUNDLE)
+        self.place(self.folder / BUNDLE / "Contents/Resources" / DRIVER)
         self.assertEqual(native._resolve_worker(), str(launcher))
         for name in list(os.environ):
             kept = os.environ.pop(name)
@@ -163,7 +167,7 @@ class WorkerIdentityTests(unittest.TestCase):
     def clone(self):
         """A developer app sealed for a clone, and that clone."""
         clone = self.folder / "clone"
-        root = clone / "apps/ergoptia/src/macos"
+        root = clone / DRIVER
         root.mkdir(parents=True)
         (root.parent / "_shared").symlink_to(shared())
         self.place(root)
@@ -200,7 +204,7 @@ class WorkerIdentityTests(unittest.TestCase):
     def test_a_developer_launcher_lives_in_a_bundle(self):
         clone, _ = self.clone()
         for app, launcher in (
-            ("Dev", "Contents/MacOS/Ergoptia"),
+            ("Dev", LAUNCHER),
             ("Dev.app", "Contents/MacOS/Other"),
         ):
             path = self.folder / app / launcher

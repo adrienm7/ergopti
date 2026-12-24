@@ -17,10 +17,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools/lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from paths import repo  # noqa: E402
+from checkout import repo  # noqa: E402
 
 WORKER = """#!/bin/sh
 cd "$(dirname "$0")" || exit 70
