@@ -21,6 +21,9 @@ local function write(path, bytes)
 	file:close()
 end
 
+-- Named from the module so a moved file moves the scratch bundle with it.
+local MODULE_FILE = ("ai.engine.api.network_env"):gsub("%.", "/") .. ".lua"
+
 local function source()
 	local path = assert(package.searchpath("ai.engine.api.network_env", package.path))
 	local file = assert(io.open(path, "rb"))
@@ -47,7 +50,7 @@ local function with_bundle(files, callback)
 		elseif name == "receiver" then write(root .. "/core/network/adapters/native_http.py", bytes)
 		else write(top .. DATA .. name, bytes) end
 	end
-	local ok, err = pcall(function() callback(load_at("@" .. root .. "/ai/engine/api/network_env.lua"), root) end)
+	local ok, err = pcall(function() callback(load_at("@" .. root .. "/" .. MODULE_FILE), root) end)
 	os.execute("rm -rf '" .. top .. "'")
 	if not ok then error(err, 0) end
 end
@@ -74,7 +77,7 @@ helpers.describe("network environment bundled data", function()
 	end)
 
 	helpers.it("refuses every bundled owner when loaded from another layout", function()
-		local env = load_at("@/elsewhere/network_env.lua")
+		local env = load_at("@/elsewhere/bundle")
 		helpers.assert_nil(env.policy_path())
 		refusal("the bundled route inventory owner is missing", env.route_origins("uv"))
 		refusal("the bundled route inventory owner is missing", env.route_lookup_budget_seconds())
