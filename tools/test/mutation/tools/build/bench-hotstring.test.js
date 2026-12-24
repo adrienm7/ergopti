@@ -269,3 +269,9 @@ test('an unchanged p95 keeps the baseline, a better one replaces it', () => {
 	]);
 	assert.equal(JSON.parse(better.fs.store.get(BASELINE)).p95, 3);
 });
+
+// triggerBytes is a UTF-8 length: « é » is two bytes and one string unit
+test('a scan matches a trigger with characters beyond ASCII', () => {
+	const registry = { byTail: new Map([['é', [{ trigger: 'é', triggerBytes: 2 }]]]) };
+	assert.equal(simulateScan(registry, '', 'é'), true);
+});
