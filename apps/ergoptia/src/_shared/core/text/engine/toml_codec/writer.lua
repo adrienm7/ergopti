@@ -1571,10 +1571,11 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 	-- after the last of them (field report 2026-12-08: enabling the dictionary
 	-- autocorrection was refused for every such file).
 	local dotted_insertions = {}
-	for section, entries in pairs(pending) do
-		local target = entries[1].segments
+	for _, section in ipairs(pending_sections) do
+		local entries = pending[section]
+		local target = entries and entries[1].segments
 		local owner, base = nil, nil
-		for _, record in ipairs(scanned.records) do
+		for _, record in ipairs(entries and scanned.records or {}) do
 			local record_base = nil
 			if record.addressable and not removed[record.first] then
 				record_base = record.header.segments

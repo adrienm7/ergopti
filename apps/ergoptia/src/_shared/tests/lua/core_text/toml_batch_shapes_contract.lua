@@ -210,12 +210,18 @@ local function register_dotted(helpers)
 			{ "a dotted line of an array element is no root path", "[[p]]\na.x = 1\n", { set("a", "n", 3) }, "[[p]]\na.x = 1\n\n[a]\nn = 3\n" },
 			{ "the table itself has a header", "[p]\nb.x = 1\n[p.a]\n", { set("p.a", "n", 3) }, "[p]\nb.x = 1\n[p.a]\nn = 3\n" },
 		})
-		-- Two tables may share the last sibling line; both keep their new key.
-		local document = prepare(Writer, "a.b.x = 1\n", { set("a", "n", 3), set("a.b", "m", 4) })[3]
-		local lines = {}
-		for line in document:gmatch("[^\n]+") do lines[#lines + 1] = line end
-		table.sort(lines)
-		helpers.assert_eq(lines, { "a.b.m = 4", "a.b.x = 1", "a.n = 3" }, "no table loses its key to the other")
+		-- Two tables may share the last sibling line. Their lines follow the batch,
+		-- so the same save always yields the same bytes.
+		local rows = { set("a", "n", 3), set("a.b", "m", 4), set("a.b.c", "l", 5) }
+		local written = { "a.n = 3\n", "a.b.m = 4\n", "a.b.c.l = 5\n" }
+		for _, order in ipairs({ { 1, 2, 3 }, { 1, 3, 2 }, { 2, 1, 3 }, { 2, 3, 1 }, { 3, 1, 2 }, { 3, 2, 1 } }) do
+			local batch, expected = {}, "a.b.c.x = 1\n"
+			for index, choice in ipairs(order) do
+				batch[index] = rows[choice]
+				expected = expected .. written[choice]
+			end
+			helpers.assert_eq(prepare(Writer, "a.b.c.x = 1\n", batch)[3], expected, "batch order " .. table.concat(order, " "))
+		end
 	end)
 end
 
