@@ -127,7 +127,8 @@ test('the problems keep one order, the recorded checks last', () => {
 	);
 	assert.deepEqual(
 		found.map((entry) => entry.key.split('.').pop()),
-		['paused', 'permission', 'network', 'ai', 'errors', 'modules', 'keymap', 'diagnostic_check']
+		// Problem keys in the order the page lists them, not a list of source trees
+		'paused permission network ai errors modules keymap diagnostic_check'.split(' ')
 	);
 });
 
