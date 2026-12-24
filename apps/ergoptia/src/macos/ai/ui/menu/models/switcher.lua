@@ -849,7 +849,13 @@ function M.new(ctx)
 	--- @param reason string Cancellation reason for the old caller.
 	--- @return boolean settled
 	supersede_requirement_intent = function(reason)
-		if cancel_requirement_replay() ~= true then return false end
+		local stage = requirement_replay_stage
+		local was_cancelled = stage ~= nil and stage.cancelled
+		if cancel_requirement_replay() ~= true then
+			-- The newcomer is refused, so the waiting restart keeps its replay
+			if stage ~= nil then stage.cancelled = was_cancelled end
+			return false
+		end
 		local intent = requirement_intent
 		if intent == nil or intent.pending ~= true then return true end
 		-- Fence the already-dispatched manager freshness closure before publishing
