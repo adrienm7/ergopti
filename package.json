@@ -1248,7 +1248,8 @@
 		"test:lib-logger-lifecycle-pairing": "node ./tools/test/test-lib-logger-lifecycle-pairing.cjs",
 		"test:lib-lua-manifest-view": "node ./tools/test/test-lib-lua-manifest-view.cjs",
 		"test:menu-delegation-evidence": "node ./tools/test/test-menu-delegation-evidence.cjs",
-		"test:menu-template-ports": "node ./tools/test/test-menu-template-ports.cjs"
+		"test:menu-template-ports": "node ./tools/test/test-menu-template-ports.cjs",
+		"test:menu-parent-source-gate": "node ./tools/test/test-menu-parent-source-gate.cjs"
 	},
 	"type": "module",
 	"imports": {
