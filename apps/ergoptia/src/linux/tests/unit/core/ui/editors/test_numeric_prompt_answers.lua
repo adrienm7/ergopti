@@ -254,6 +254,48 @@ h.describe("numeric prompt: answering", function()
 		end)
 	end)
 
+	h.it("treats a cancel for a page already gone as stale", function()
+		with_world(function(world)
+			world.ask()
+			local epoch = world.epoch_of()
+			world.epoch = 6
+			h.assert_eq(world.cancel(epoch), { closed = false, stale = true })
+		end)
+	end)
+
+	h.it("never reuses a request epoch after a reset", function()
+		with_world(function(world)
+			world.ask()
+			local epoch = world.epoch_of()
+			Prompt._reset()
+			world.ask()
+			h.assert_true(world.epoch_of() > epoch)
+		end)
+	end)
+
+	h.it("does not consult a page authority the manager replaced", function()
+		with_world(function(world)
+			local calls, original = 0, world.manager.current_epoch
+			world.manager.current_epoch = function(...)
+				calls = calls + 1
+				return original(...)
+			end
+			world.ask()
+			world.manager.current_epoch = original
+			calls = 0
+			h.assert_eq(Prompt.is_pending(), false)
+			h.assert_eq(calls, 0)
+		end)
+	end)
+
+	h.it("reports each refused entry", function()
+		with_world(function(world)
+			world.ask()
+			world.save("79")
+			h.assert_eq(world.logs.warn, 1)
+		end)
+	end)
+
 	h.it("answers nothing to a message it does not know", function()
 		with_world(function(world)
 			world.ask()

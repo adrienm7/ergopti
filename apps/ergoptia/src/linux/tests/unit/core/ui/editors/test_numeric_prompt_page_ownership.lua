@@ -91,6 +91,41 @@ h.describe("numeric prompt: asking", function()
 		end)
 	end)
 
+	h.it("counts no page when the manager knows no epoch at all", function()
+		with_world(function(world)
+			world.epoch = nil
+			h.assert_eq(world.ask(), false)
+			h.assert_eq(#world.scripts, 0)
+		end)
+	end)
+
+	h.it("sends nothing it cannot encode", function()
+		with_world(function(world)
+			h.assert_eq(world.ask({ title = function() end }), false)
+			h.assert_eq(#world.scripts, 0)
+		end)
+	end)
+
+	h.it("leaves alone a page that replaced its own during the push", function()
+		with_world(function(world)
+			world.on.eval = function()
+				world.epoch = 6
+				return false
+			end
+			h.assert_eq(world.ask(), false)
+			h.assert_eq(#world.hides, 0)
+		end)
+	end)
+
+	h.it("reports a replacement only when there was a request to replace", function()
+		with_world(function(world)
+			world.ask()
+			h.assert_eq(world.logs.info, 0)
+			world.ask()
+			h.assert_eq(world.logs.info, 1)
+		end)
+	end)
+
 	h.it("lets a request made during a native call win over the one making it", function()
 		--- Asks a second request from inside one native call of the first.
 		local function reenter(world, call, result)
