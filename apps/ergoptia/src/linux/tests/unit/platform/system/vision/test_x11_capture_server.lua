@@ -9,6 +9,9 @@
 --- released.
 --- ==============================================================================
 
+-- Only LuaJIT, which the driver runs on, has the native calls this file models.
+if not pcall(require, "ffi") then return end
+
 local helpers = require("tests.helpers")
 local Xcb = require("tests.support.platform.system_xcb")
 

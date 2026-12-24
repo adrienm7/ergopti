@@ -8,6 +8,9 @@
 --- and that every reply and error the library allocates is released once.
 --- ==============================================================================
 
+-- Only LuaJIT, which the driver runs on, has the native calls this file models.
+if not pcall(require, "ffi") then return end
+
 local helpers = require("tests.helpers")
 local Session = require("tests.support.platform.focus_windows.session")
 local XcbServer = require("tests.support.platform.focus_windows.xcb_server")

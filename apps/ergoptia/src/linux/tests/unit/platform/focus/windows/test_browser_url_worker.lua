@@ -8,6 +8,9 @@
 --- its parent gives and without keeping an object of another application.
 --- ==============================================================================
 
+-- Only LuaJIT, which the driver runs on, has the native calls this file models.
+if not pcall(require, "ffi") then return end
+
 local helpers = require("tests.helpers")
 local Desktop = require("tests.support.platform.focus_windows.accessible_desktop")
 

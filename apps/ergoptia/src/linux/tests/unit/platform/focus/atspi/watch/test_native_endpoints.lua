@@ -22,6 +22,7 @@ end
 
 local uv = require("luv")
 local Endpoints = require("tests.support.platform.atspi_watch.endpoints")
+local Files = require("tests.support.platform.module_files")
 local EINTR, EIO, EAGAIN = 4, 5, 11
 local READ_SIZE = 4096
 local PERMISSIONS = 4096
@@ -98,7 +99,7 @@ helpers.describe("native focus endpoints: a private pair", function()
 		Endpoints.with(function(transport)
 			local executable, arguments = transport.command()
 			helpers.assert_eq(executable, uv.exepath())
-			helpers.assert_eq(arguments, { Paths.driver_root() .. "/platform/focus/atspi_focus_watch_worker.lua",
+			helpers.assert_eq(arguments, { Paths.driver_root() .. Files.below_driver("platform.focus.atspi_focus_watch_worker"),
 				transport.events_path, tostring(uv.os_getpid()), tostring(Timings.ms("privacy", "focus_settle_ms")),
 				transport.control_path, Paths.shared_root() })
 		end)

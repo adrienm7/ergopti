@@ -12,7 +12,8 @@ local Entry = require("tests.support.platform.atspi_watch.entry")
 local Process = require("tests.support.platform.atspi_watch.worker")
 
 local MODULE = "platform.focus.atspi_focus_watch_worker"
-local LOADER_FILE = "/core/lifecycle/engine/literal_module_loader.lua"
+local Files = require("tests.support.platform.module_files")
+local LOADER_FILE = Files.below_driver("core.lifecycle.engine.literal_module_loader")
 
 --- Starts the worker's file with a scripted process.
 --- @return table seen What the file did.

@@ -205,8 +205,9 @@ helpers.describe("synthetic mouse: refused callback handoffs", function()
 				helpers.assert_true(tostring(err):find("invalid handoff owner", 1, true) ~= nil,
 					"commit " .. case[1] .. " says why, got: " .. tostring(err):sub(1, 120))
 			end
-			assert_eq(pcall(synthetic.commit_mouse_handoff, { active = true, owners = { prepare() }, events = {} }),
-				false, "a look-alike handoff")
+			local copied, why = pcall(synthetic.commit_mouse_handoff, { active = true, owners = { prepare() }, events = {} })
+			assert_eq({ copied, tostring(why):find("invalid handoff owner", 1, true) ~= nil }, { false, true },
+				"a look-alike handoff is refused for its owner")
 		end)
 	end)
 

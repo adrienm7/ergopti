@@ -9,6 +9,9 @@
 --- a reader that shares nothing with it.
 --- ==============================================================================
 
+-- The fixtures compute their checksums with LuaJIT's bit library; the driver runs on LuaJIT.
+if not pcall(require, "bit") then return end
+
 local helpers = require("tests.helpers")
 local bit = require("bit")
 local ffi = require("ffi")

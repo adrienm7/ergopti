@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Files = require("tests.support.platform.module_files")
 local Focus = require("platform.focus.atspi_focus")
 local Runner = require("core.process.adapters.shell_runner")
 local Timings = require("core.timing.engine.timings")
@@ -48,7 +49,7 @@ end
 --- @param body function Receives the folder.
 local function with_child(bodies, body)
 	local folder = assert(uv.fs_mkdtemp((os.getenv("TMPDIR") or "/tmp") .. "/focus-helper-XXXXXX"))
-	write(folder, "platform/focus/atspi_focus.lua", "assert(require('core.process.engine.system_commands').path('env'))\n"
+	write(folder, Files.below_driver("platform.focus.atspi_focus"), "assert(require('core.process.engine.system_commands').path('env'))\n"
 		.. "io.stderr:write('noise')\nreturn { _get_native_snapshot = function() " .. (bodies.plain or "return nil, false") .. " end,"
 		.. " _get_native_context_snapshot = function() " .. (bodies.context or "return nil, false") .. " end }\n")
 	local path, exec_checked, ms, inherited = package.path, Runner.exec_checked, Timings.ms, {}
@@ -121,7 +122,7 @@ helpers.describe("isolated focus helper of a literal installation", function()
 	local function given(settings)
 		local words
 		with_child({ plain = SNAPSHOT }, function(folder)
-			write(folder, "core/lifecycle/engine/literal_module_loader.lua", LOADER)
+			write(folder, Files.below_driver("core.lifecycle.engine.literal_module_loader"), LOADER)
 			uv.os_setenv("ERGOPTI_LITERAL_DRIVER_ROOT", folder)
 			uv.os_setenv("ERGOPTI_LITERAL_SHARED_ROOT", "/shared root")
 			uv.os_setenv("ERGOPTI_RUNTIME_PREFIX", "/runtime")
