@@ -165,6 +165,7 @@ helpers.describe("curl client: exact executable", function()
 		helpers.assert_eq({ h.operation.started, h.operation:is_settled(), #h.state.requests, #h.results }, { false, false, 0, 0 })
 		helpers.assert_eq(h.notices, { { ok = false, status = 0, body = "", error = "curl exact identity retirement unavailable" } })
 		helpers.assert_true(h.client.isActive())
+		helpers.assert_eq(h.state.timer.closing, false, "its cleanup is still polled")
 		helpers.assert_eq(h.client.isActive("other"), false)
 		helpers.assert_eq(h.client.cancel(), false)
 		local answer
