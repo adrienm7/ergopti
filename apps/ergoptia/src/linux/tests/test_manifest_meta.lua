@@ -1,13 +1,32 @@
 --- tests/test_manifest_meta.lua
 
 --- ==============================================================================
---- MODULE: Linux Meta Test Module Manifest
+--- MODULE: Linux Test Module Manifest, Last Part
 --- DESCRIPTION:
---- The source and harness checks of test_manifest.lua (tests/meta), which joins
---- them after the unit modules.
+--- The end of the list of test_manifest.lua, which joins it: the last unit
+--- modules (the pages), then the source and harness checks (tests/meta).
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.ui.update_check.test_bridge",
+	"tests.unit.updater.ui.downloads.test_managed_download_failure_callers",
+	"tests.unit.updater.ui.downloads.test_document_lease_contract",
+	"tests.unit.updater.ui.downloads.test_presentation_owner",
+	"tests.unit.updater.ui.downloads.test_transfer_progress",
+	"tests.unit.updater.ui.downloads.test_managed_document",
+	"tests.unit.updater.ui.downloads.test_managed_document_retirement",
+	"tests.unit.core.ui.editors.test_config_cleanup_bridge",
+	"tests.unit.core.ui.editors.test_config_cleanup_session",
+	"tests.unit.core.ui.editors.test_config_cleanup_session_closed",
+	"tests.unit.metrics.ui.test_flush_bridge",
+	"tests.unit.metrics.ui.test_hotstring_usage_bridge",
+	"tests.unit.metrics.ui.test_wpm_readouts",
+	"tests.unit.metrics.ui.test_menu_commands",
+	"tests.unit.core.ui.webview.test_windows_focused_not_topmost",
+	"tests.unit.core.ui.webview.test_toggle",
+	"tests.unit.diagnostics.engine.control.test_field_todo_coverage",
+	"tests.unit.diagnostics.engine.field_check.test_values_translated",
+	"tests.unit.diagnostics.ui.test_report_shortcut",
 	"tests.meta.harness.test_managed_http_fixture_import_isolation",
 	"tests.meta.harness.test_document_fixture_transactional",
 	"tests.meta.harness.test_runner_double_leak_guard",

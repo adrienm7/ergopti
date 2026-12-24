@@ -6,6 +6,7 @@
 --- Exact checked inventory of every test module the Linux runner must discover:
 --- those of test_manifest_network.lua, the unit modules here, those of
 --- tests/manifests/, where a new test goes in the list of its area, then those of
+--- the unit modules here, then the last ones and the meta modules of
 --- test_manifest_meta.lua.
 --- Adding, removing or renaming a test requires updating this list in the same
 --- change so partial discovery can never masquerade as a green suite.
