@@ -1216,7 +1216,10 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		local row = { section = KeyPath.render(segments), segments = segments, key = seed.key, value = seed.value }
 		local sl, kl = row.section:lower(), row.key:lower()
 		local held = decoded
-		for _, segment in ipairs(segments) do held = type(held) == "table" and held[segment] or nil end
+		for _, segment in ipairs(segments) do
+			-- `false` is a held scalar, not a missing table.
+			if type(held) == "table" then held = held[segment] else held = nil end
+		end
 		local present = read_status ~= "absent" and held ~= nil and (type(held) ~= "table" or held[seed.key] ~= nil)
 		if not present and not (lookup[sl] and lookup[sl][kl]) then
 			if not lookup[sl] then lookup[sl] = {} end
