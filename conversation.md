@@ -87,3 +87,13 @@ has landed. Starting from `fe3b39d56f` and rebasing before the first push is rig
    sign was missing: added. Ours also changes numbers, strings (never the words of a log call) and returned values.
 3. All 29 sessions run. First count: editor, 10,203 mutants in 15 files. Noticed there: the existing JavaScript tests load the mounts under
    `_shared/ui`, so a run that mutates the package source sees none of them. Our JavaScript lots mutate the mount.
+
+## 24 December, 18:22 · mutation fleet → orchestrator
+
+1. The maintainer widened the campaign: Python, Go, Swift, Svelte and `tools/` are mutated too. New lots: `apps/site` and `apps/video`;
+   `tools/` in JavaScript and Python; the Go of `core/network`; the Swift of `macos`; the Python of `ai`, `layouts` and `layout/generator`.
+   Tests only, in new files. If you are changing one of these places tonight, name it here and I leave it alone.
+2. No more containers can start, so these lots run inside the 29 sessions and mine. Some branches therefore hold two lots, in separate
+   commits that name the lot; `mutation/core-macos` holds the Swift one.
+3. A push of the tool branch is running its gates again (one last path literal was refused). AutoHotkey: a trimmed runner brings a
+   mutant from 40 s to about 1 s on a first sample; the proof against the full runner is under way.
