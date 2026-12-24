@@ -41,7 +41,8 @@
 ; @param Index {Integer} 1-based position.
 ; @param Class {String} "alnum", "word", "word_dash", "jwt", "path", "bearer",
 ;   "space", "quote", "separator", "value_stop", "email_local", "email_domain",
-;   "url_userinfo", "at", "letter", "name" (a character of a folder or file
+;   "url_authority_stop" (what cannot be in the part of a URL that holds the
+;   credential and the host), "at", "letter", "name" (a character of a folder or file
 ;   name chosen by a person: the path characters plus every non-ASCII one, the
 ;   ellipsis a log appends to a shortened path excepted), "name_end" (what can
 ;   follow a complete name: a path separator, a quote, a line break),
@@ -71,8 +72,11 @@ _Redact_CharIs(Text, Index, Class) {
 			return Alphanumeric || InStr("._%+-", Chr(Code), true) > 0
 		case "email_domain":
 			return Alphanumeric || Code = 0x2E || Code = 0x2D
-		case "url_userinfo":
-			return Alphanumeric || InStr("._~%+:=!*-", Chr(Code), true) > 0
+		case "url_authority_stop":
+			; Whitespace as Lua's %s sees it, then the double quote, slash,
+			; backslash, question mark and hash
+			return (Code >= 0x09 && Code <= 0x0D) || Code = 0x20 || Code = 0x22
+				|| Code = 0x2F || Code = 0x5C || Code = 0x3F || Code = 0x23
 		case "name":
 			return Alphanumeric || Code = 0x5F || Code = 0x2E || Code = 0x2D || (Code >= 0x80 && Code != 0x2026)
 		case "name_end":
@@ -212,10 +216,18 @@ _Redact_AcceptToken(Rules, Token, Text, First, Last) {
 	return Map("text", Rules["secret_placeholder"], "last", Stop)
 }
 
-; Accepts the credential in front of the @ of a URL and keeps the scheme.
+; Accepts the credential in front of the @ of a URL and keeps the scheme. A
+; password can hold any character, an @ included, so the credential ends at the
+; last @ before the path, as a browser reads it.
 _Redact_AcceptUrlCredential(Rules, Text, First, Last) {
-	Stop := _Redact_RunEnd(Text, Last + 1, "url_userinfo")
-	if (Stop <= Last || !_Redact_CharIs(Text, Stop + 1, "at"))
+	Stop := Last
+	Index := Last + 1
+	while (Index <= StrLen(Text) && !_Redact_CharIs(Text, Index, "url_authority_stop")) {
+		if _Redact_CharIs(Text, Index, "at")
+			Stop := Index - 1
+		Index += 1
+	}
+	if (Stop <= Last)
 		return 0
 	return Map("text", "://" . Rules["secret_placeholder"], "last", Stop)
 }
