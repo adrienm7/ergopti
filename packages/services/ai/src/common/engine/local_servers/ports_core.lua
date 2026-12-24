@@ -494,26 +494,6 @@ local function key_from_configs(descriptor, context)
 	return nil
 end
 
---- Reads the API key the server's own settings file requires (key_key): a
---- server started with authentication answers 401 to a keyless probe, and
---- the user never typed a key the server already holds (oMLX auth.api_key).
---- The key is only returned, never put in the result's detail nor logged.
---- @param descriptor table From M.descriptor.
---- @param context table { os, home, read_file, decode_json }.
---- @return string|nil key
-local function key_from_configs(descriptor, context)
-	for _, config in ipairs(descriptor.config_files) do
-		local applies = false
-		for _, os_name in ipairs(config.os) do applies = applies or os_name == context.os end
-		if applies and config.key_key then
-			local root = read_config(config, context)
-			local key = root and dotted_value(root, config.key_key)
-			if type(key) == "string" and key ~= "" and not key:find("[%c%s]") then return key end
-		end
-	end
-	return nil
-end
-
 --- Resolves one server from the process list and its settings files.
 --- @param id string Server id.
 --- @param descriptor table From M.descriptor.
