@@ -101,8 +101,11 @@ function M.capture(source)
 		for _, record in ipairs(scan.records) do
 			local path = {}
 			for _, key in ipairs(record.header and record.header.segments or {}) do path[#path + 1] = key end
-			for _, key in ipairs(record.key_text and KeyPath.parse(record.key_text) or {}) do path[#path + 1] = key end
-			if #path > 0 and prefix(path, Models.PATH) then
+			-- The decoder ignores a line without a key and value. Such a line names
+			-- nothing; its header alone must not pass for a parent of the list.
+			local keys = record.key_text and KeyPath.parse(record.key_text)
+			for _, key in ipairs(keys or {}) do path[#path + 1] = key end
+			if keys and prefix(path, Models.PATH) then
 				local _, _, rhs = Scanner.split_assignment(scan.lines[record.first].text)
 				local first = starts[record.first] + #scan.lines[record.first].text - #rhs
 				local last = starts[record.last + 1] - 1

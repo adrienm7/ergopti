@@ -185,6 +185,17 @@ function M.register(helpers)
 				elements = { { before = "stray\n", raw = block("a", "stray\n"), valid = true, fields = tokens } } })
 		end)
 
+		it("passes over a line without a value under the headers that lead to the list", function()
+			for _, before in ipairs({ "[llm.models]\nstray\nuser_models = ", "[llm]\nstray\n[llm.models]\nuser_models = ",
+				"[llm]\nstray\nmodels.user_models = " }) do
+				local source = before .. "[" .. cell("a") .. "]\n"
+				captures(source, { kind = "array", before = before, list = "[" .. cell("a") .. "]", trailing = "", elements = {
+					{ before = before .. "[", raw = cell("a"), valid = true, fields = { backend = "'a'", name = "'A'" } } } })
+				eq(edit(source, renamed(rows_of(source), 1, "Z"), "reclist-stray"), (source:gsub("'A'", '"Z"')),
+					"the list stays editable and the line stays")
+			end
+		end)
+
 		it("refuses a list the decoder and the line scanner place differently", function()
 			-- A lone carriage return ends a line for the scanner only, so the bytes
 			-- it finds are not the bytes that were decoded: writing there would
