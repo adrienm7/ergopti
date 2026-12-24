@@ -105,6 +105,7 @@ const APP_MODULE = products.products.app.current.folder;
 const OURS = {
 	analyzer: IN_LAB,
 	optimizer: IN_LAB,
+	editor: IN_LAB,
 	hotstrings: { product: 'app', platforms: COMPUTERS },
 	[APP_MODULE]: { product: 'app', platforms: COMPUTERS }
 };

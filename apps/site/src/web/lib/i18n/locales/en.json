@@ -642,6 +642,7 @@
 			"layouts": "Layouts",
 			"analyzers": "Analyzers",
 			"optimizers": "Optimizers",
+			"editors": "Layout editors",
 			"expanders": "Text expansion",
 			"remappers": "Remapping",
 			"apps": "Apps",
@@ -653,6 +654,7 @@
 			"lead": "The programs around the keyboard, each with what it does well and what it lacks.",
 			"analyzers": "They measure a layout on a text.",
 			"optimizers": "They search for a better layout.",
+			"editors": "They make a layout and install it.",
 			"expanders": "They replace an abbreviation with a whole text.",
 			"remappers": "They change what a key does.",
 			"apps": "They expand text, remap keys or automate.",
@@ -710,6 +712,14 @@
 			"description": "Programs that search for a better keyboard layout: how each one searches, its strengths, its weaknesses, its last change and which to choose for which use.",
 			"heading": "Tools that search for a layout.",
 			"lead": "An optimizer moves keys, measures, and keeps what scores best. It finds what its measures reward, no more.",
+			"next": "Tools that measure a layout"
+		},
+		"editors": {
+			"title": "Keyboard layout editors compared: MSKLC, Ukelele and more",
+			"description": "Programs that make a keyboard layout for Windows, macOS and Linux: what each does well, what it lacks, its price, and which one suits which use.",
+			"heading": "Programs that make a layout.",
+			"lead": "A layout editor says what each key types, then writes the file the system needs.",
+			"ours": "Open {@lab}",
 			"next": "Tools that measure a layout"
 		},
 		"expanders": {
@@ -814,6 +824,10 @@
 			"share_link": "Link to share",
 			"desktop_app": "Desktop window",
 			"pinned_keys": "Pin keys",
+			"windows_layout": "Windows layout",
+			"macos_layout": "Mac layout",
+			"linux_layout": "Linux layout",
+			"phone_layout": "Phone layout",
 			"palette": "Search window",
 			"dynamic_variables": "Dates",
 			"fill_in_forms": "Forms",

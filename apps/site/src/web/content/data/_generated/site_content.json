@@ -7141,7 +7141,7 @@
 					},
 					{
 						"heading": "Competitors",
-						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Keyboard Layout Editor](https://www.keyboard-layout-editor.com/)**, compared with web, no version on 2026-12-21 (web; source-available, free).\n- **[Microsoft Keyboard Layout Creator](https://www.microsoft.com/en-us/download/details.aspx?id=102134)**, compared with MSKLC 1.4 on 2026-12-21 (Windows; proprietary, free download).\n  - Microsoft's official tool for real Windows layouts.\n  - Does better: Produces native, installable Windows layouts with an official tool.\n  - Deliberate difference: Ergopti Lab edits and analyses layouts in the browser and exports them for every system.\n- **[Ukelele](https://software.sil.org/ukelele/)**, compared with Ukelele 3.7.2 on 2026-12-21 (macOS; proprietary, free (freeware licence)).\n  - The reference editor for native macOS layouts.\n  - Does better: The most complete editor for macOS .keylayout files, dead keys included.\n  - Deliberate difference: Ergopti Lab works on every system and measures a layout as it is edited.\n- **[Kalamine](https://github.com/OneDeadKey/kalamine)**, compared with Kalamine 0.40 on 2026-12-21 (Windows, macOS, Linux; open-source, Free).\n  - A cross-platform layout generator from one text source.\n  - Does better: One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.\n  - Deliberate difference: Ergopti Lab adds visual editing, analysis on real corpora and optimisation.\n\n<!-- competitors:end -->"
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Keyboard Layout Editor](https://www.keyboard-layout-editor.com/)**, compared with web, no version on 2026-12-21 (web; source-available, free).\n- **[Microsoft Keyboard Layout Creator](https://www.microsoft.com/en-us/download/details.aspx?id=102134)**, compared with MSKLC 1.4 on 2026-12-21 (Windows; proprietary, free download).\n  - Microsoft's official tool for real Windows layouts.\n  - Does better: Produces native, installable Windows layouts with an official tool.\n  - Deliberate difference: Ergopti Lab edits and analyses layouts in the browser and exports them for every system.\n- **[Ukelele](https://software.sil.org/ukelele/)**, compared with Ukelele 3.7.2 on 2026-12-21 (macOS; proprietary, free (freeware licence)).\n  - The reference editor for native macOS layouts.\n  - Does better: The most complete editor for macOS .keylayout files, dead keys included.\n  - Deliberate difference: Ergopti Lab works on every system and measures a layout as it is edited.\n- **[Kalamine](https://github.com/OneDeadKey/kalamine)**, compared with Kalamine 0.40 on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  - A cross-platform layout generator from one text source.\n  - Does better: One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.\n  - Deliberate difference: Ergopti Lab adds visual editing, analysis on real corpora and optimisation.\n- **[Keyman Developer](https://keyman.com/developer/)**, compared with Keyman Developer 18.0 on 2026-12-24 (Windows; open-source, free).\n  - Does better: Makes keyboards for phones, tablets and web pages as well as for computers.\n  - Deliberate difference: Its keyboards run inside the Keyman app; Ergopti Lab writes layouts that the system runs by itself.\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -7178,7 +7178,7 @@
 						},
 						{
 							"heading": "Concurrents",
-							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Keyboard Layout Editor](https://www.keyboard-layout-editor.com/)**, comparé dans sa version site web, sans version, le 2026-12-21 (web ; code consultable, gratuit).\n- **[Microsoft Keyboard Layout Creator](https://www.microsoft.com/en-us/download/details.aspx?id=102134)**, comparé dans sa version MSKLC 1.4, le 2026-12-21 (Windows ; propriétaire, téléchargement gratuit).\n  - L’outil officiel de Microsoft pour créer de vraies dispositions Windows.\n  - Fait mieux : Produit des dispositions Windows natives, prêtes à installer, avec un outil officiel.\n  - Différence voulue : Ergopti Lab modifie et analyse les dispositions dans le navigateur, et les exporte pour tous les systèmes.\n- **[Ukelele](https://software.sil.org/ukelele/)**, comparé dans sa version Ukelele 3.7.2, le 2026-12-21 (macOS ; propriétaire, gratuit (licence de gratuiciel)).\n  - L’éditeur de référence des dispositions natives de macOS.\n  - Fait mieux : L’éditeur le plus complet des fichiers .keylayout de macOS, touches mortes comprises.\n  - Différence voulue : Ergopti Lab fonctionne sur tous les systèmes et mesure une disposition pendant qu’on la modifie.\n- **[Kalamine](https://github.com/OneDeadKey/kalamine)**, comparé dans sa version Kalamine 0.40, le 2026-12-21 (Windows, macOS, Linux ; libre, Gratuit).\n  - Un générateur de dispositions pour tous les systèmes, à partir d’un seul fichier texte.\n  - Fait mieux : Un simple fichier texte donne des dispositions natives pour Windows, macOS, Linux et le web ; licence MIT.\n  - Différence voulue : Ergopti Lab ajoute la modification visuelle, l’analyse sur de vrais corpus et l’optimisation."
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Keyboard Layout Editor](https://www.keyboard-layout-editor.com/)**, comparé dans sa version site web, sans version, le 2026-12-21 (web ; code consultable, gratuit).\n- **[Microsoft Keyboard Layout Creator](https://www.microsoft.com/en-us/download/details.aspx?id=102134)**, comparé dans sa version MSKLC 1.4, le 2026-12-21 (Windows ; propriétaire, téléchargement gratuit).\n  - L’outil officiel de Microsoft pour créer de vraies dispositions Windows.\n  - Fait mieux : Produit des dispositions Windows natives, prêtes à installer, avec un outil officiel.\n  - Différence voulue : Ergopti Lab modifie et analyse les dispositions dans le navigateur, et les exporte pour tous les systèmes.\n- **[Ukelele](https://software.sil.org/ukelele/)**, comparé dans sa version Ukelele 3.7.2, le 2026-12-21 (macOS ; propriétaire, gratuit (licence de gratuiciel)).\n  - L’éditeur de référence des dispositions natives de macOS.\n  - Fait mieux : L’éditeur le plus complet des fichiers .keylayout de macOS, touches mortes comprises.\n  - Différence voulue : Ergopti Lab fonctionne sur tous les systèmes et mesure une disposition pendant qu’on la modifie.\n- **[Kalamine](https://github.com/OneDeadKey/kalamine)**, comparé dans sa version Kalamine 0.40, le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit).\n  - Un générateur de dispositions pour tous les systèmes, à partir d’un seul fichier texte.\n  - Fait mieux : Un simple fichier texte donne des dispositions natives pour Windows, macOS, Linux et le web ; licence MIT.\n  - Différence voulue : Ergopti Lab ajoute la modification visuelle, l’analyse sur de vrais corpus et l’optimisation.\n- **[Keyman Developer](https://keyman.com/developer/)**, comparé dans sa version Keyman Developer 18.0, le 2026-12-24 (Windows ; libre, gratuit).\n  - Fait mieux : Fait des claviers pour les téléphones, les tablettes et les pages web autant que pour les ordinateurs.\n  - Différence voulue : Ses claviers tournent dans l’application Keyman ; Ergopti Lab écrit des dispositions que le système fait marcher tout seul."
 						}
 					]
 				}
@@ -42087,19 +42087,26 @@
 			],
 			"licence": "open-source",
 			"spdx": "MIT",
-			"price": "Free",
+			"price": "free",
 			"source": "https://github.com/OneDeadKey/kalamine",
 			"checked": "2026-12-21",
 			"category": "layout-editor",
 			"released": "2026-04-19",
 			"version_source": "https://pypi.org/pypi/kalamine/json",
 			"strengths": [
-				"One text source generates native layouts for Windows, macOS, Linux and the web.",
-				"Free and MIT-licensed, with a Linux installer command built in."
+				"One file gives layouts for Windows, macOS and Linux.",
+				"The keys are drawn in the text file, so it can be read at a glance.",
+				"Free and open source."
 			],
 			"notes": [
 				"Outputs .ahk, .klc, .keylayout, XKB keymap/symbols, JSON and SVG from one TOML file."
 			],
+			"description": "A tool that turns one text file into a layout for each system.",
+			"weaknesses": [
+				"No window: everything is written in a text file.",
+				"Its installers for Windows need Microsoft’s editor."
+			],
+			"best_for": "People at ease with text files, who want the same layout everywhere.",
 			"modules": [
 				{
 					"module": "editor",
@@ -42125,6 +42132,30 @@
 							"key": "keyboard-layout-install",
 							"support": "yes",
 							"fact": "xkalamine installs XKB layouts on Linux; on Windows wkalamine builds MSKLC setup packages (MSKLC required); macOS .keylayout output is installed by copying.",
+							"source": "https://raw.githubusercontent.com/OneDeadKey/kalamine/main/README.rst",
+							"version": "Kalamine 0.40",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "windows-layout",
+							"support": "yes",
+							"fact": "Generates native layouts for Windows, macOS and Linux from one TOML file.",
+							"source": "https://raw.githubusercontent.com/OneDeadKey/kalamine/main/README.rst",
+							"version": "Kalamine 0.40",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "macos-layout",
+							"support": "yes",
+							"fact": "Generates native layouts for Windows, macOS and Linux from one TOML file.",
+							"source": "https://raw.githubusercontent.com/OneDeadKey/kalamine/main/README.rst",
+							"version": "Kalamine 0.40",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "linux-layout",
+							"support": "yes",
+							"fact": "Generates native layouts for Windows, macOS and Linux from one TOML file.",
 							"source": "https://raw.githubusercontent.com/OneDeadKey/kalamine/main/README.rst",
 							"version": "Kalamine 0.40",
 							"checked": "2026-12-21"
@@ -42778,6 +42809,16 @@
 			"price": "free",
 			"source": "https://github.com/ijprest/keyboard-layout-editor",
 			"checked": "2026-12-21",
+			"description": "A web page that draws keyboards key by key.",
+			"strengths": [
+				"Draws any shape of keyboard, with its colors and legends.",
+				"Nothing to install."
+			],
+			"weaknesses": [
+				"Makes pictures and data, not a layout to type with."
+			],
+			"best_for": "Drawing a keyboard or a set of keycaps.",
+			"category": "layout-editor",
 			"modules": [
 				{
 					"module": "editor",
@@ -42802,6 +42843,38 @@
 							"key": "installable-output",
 							"support": "no",
 							"fact": "Produces layout pictures and JSON, not an installable keyboard driver.",
+							"source": "https://github.com/ijprest/keyboard-layout-editor",
+							"version": "web, no version",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "windows-layout",
+							"support": "no",
+							"fact": "Produces layout pictures and JSON, not an installable keyboard driver.",
+							"source": "https://github.com/ijprest/keyboard-layout-editor",
+							"version": "web, no version",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "macos-layout",
+							"support": "no",
+							"fact": "Produces layout pictures and JSON, not an installable keyboard driver.",
+							"source": "https://github.com/ijprest/keyboard-layout-editor",
+							"version": "web, no version",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "linux-layout",
+							"support": "no",
+							"fact": "Produces layout pictures and JSON, not an installable keyboard driver.",
+							"source": "https://github.com/ijprest/keyboard-layout-editor",
+							"version": "web, no version",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "gui-configuration",
+							"support": "yes",
+							"fact": "Edited in the browser.",
 							"source": "https://github.com/ijprest/keyboard-layout-editor",
 							"version": "web, no version",
 							"checked": "2026-12-21"
@@ -43511,6 +43584,94 @@
 					],
 					"they_do_better": [],
 					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "keyman-developer",
+			"name": "Keyman Developer",
+			"url": "https://keyman.com/developer/",
+			"version": "Keyman Developer 18.0",
+			"version_source": "https://keyman.com/developer/download",
+			"platforms": [
+				"windows"
+			],
+			"licence": "open-source",
+			"price": "free",
+			"source": "https://keyman.com/developer/features",
+			"checked": "2026-12-24",
+			"category": "layout-editor",
+			"released": "2026-11-06",
+			"description": "A tool that makes keyboards for the Keyman app.",
+			"strengths": [
+				"Makes keyboards for phones and web pages too.",
+				"Its rules can depend on the letters typed before.",
+				"Free and open source."
+			],
+			"weaknesses": [
+				"Each person who types needs the Keyman app.",
+				"Its window runs on Windows only."
+			],
+			"best_for": "Languages that the systems do not support well.",
+			"modules": [
+				{
+					"module": "editor",
+					"features": [
+						{
+							"key": "windows-layout",
+							"support": "partial",
+							"fact": "Its keyboards run on Windows through the Keyman app.",
+							"source": "https://keyman.com/developer/features",
+							"version": "Keyman Developer 18.0",
+							"checked": "2026-12-24"
+						},
+						{
+							"key": "macos-layout",
+							"support": "partial",
+							"fact": "Its keyboards run on Mac through the Keyman app.",
+							"source": "https://keyman.com/developer/features",
+							"version": "Keyman Developer 18.0",
+							"checked": "2026-12-24"
+						},
+						{
+							"key": "linux-layout",
+							"support": "partial",
+							"fact": "Its keyboards run on Linux through the Keyman app.",
+							"source": "https://keyman.com/developer/features",
+							"version": "Keyman Developer 18.0",
+							"checked": "2026-12-24"
+						},
+						{
+							"key": "dead-keys",
+							"support": "yes",
+							"fact": "Rules can define dead keys.",
+							"source": "https://keyman.com/developer/features",
+							"version": "Keyman Developer 18.0",
+							"checked": "2026-12-24"
+						},
+						{
+							"key": "gui-configuration",
+							"support": "yes",
+							"fact": "A layout page with drag and drop, beside the source.",
+							"source": "https://keyman.com/developer/features",
+							"version": "Keyman Developer 18.0",
+							"checked": "2026-12-24"
+						},
+						{
+							"key": "phone-layout",
+							"support": "yes",
+							"fact": "Creates touch layouts for iPhone, iPad and Android.",
+							"source": "https://keyman.com/developer/features",
+							"version": "Keyman Developer 18.0",
+							"checked": "2026-12-24"
+						}
+					],
+					"they_do_better": [
+						"Makes keyboards for phones, tablets and web pages as well as for computers."
+					],
+					"we_differ": [
+						"Its keyboards run inside the Keyman app; Ergopti Lab writes layouts that the system runs by itself."
+					]
 				}
 			]
 		},
@@ -45104,12 +45265,19 @@
 			"category": "layout-editor",
 			"released": "2024-07-15",
 			"strengths": [
-				"Produces real, installable Windows keyboard layouts.",
-				"Official Microsoft tool, used as the installer back end by Kalamine."
+				"Makes a layout that Windows runs by itself, with its installer.",
+				"Free, and made by Microsoft."
 			],
 			"notes": [
 				"System requirements still list .NET Framework 1.0/1.1 and old Windows versions alongside Windows 10."
 			],
+			"description": "Microsoft’s own editor of Windows layouts.",
+			"weaknesses": [
+				"Its page names Windows 10 and older, not Windows 11.",
+				"Needs a very old version of .NET.",
+				"Windows only."
+			],
+			"best_for": "A simple Windows layout, made for free.",
 			"modules": [
 				{
 					"module": "editor",
@@ -45151,6 +45319,30 @@
 							"key": "keyboard-layout-install",
 							"support": "yes",
 							"fact": "Packages layouts 'for subsequent deployment and installation'.",
+							"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134",
+							"version": "MSKLC 1.4",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "windows-layout",
+							"support": "yes",
+							"fact": "Creates layouts from scratch or from a .KLC file and packages them for installation.",
+							"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134",
+							"version": "MSKLC 1.4",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "macos-layout",
+							"support": "no",
+							"fact": "Its layouts are for Windows.",
+							"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134",
+							"version": "MSKLC 1.4",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "linux-layout",
+							"support": "no",
+							"fact": "Its layouts are for Windows.",
 							"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134",
 							"version": "MSKLC 1.4",
 							"checked": "2026-12-21"
@@ -48253,11 +48445,18 @@
 			"category": "layout-editor",
 			"released": "2026-12-01",
 			"strengths": [
-				"The reference GUI editor for native macOS .keylayout files, including dead keys."
+				"Characters are dropped onto the keys with the mouse.",
+				"Dead keys, and several characters on one key.",
+				"Free, and still updated."
 			],
 			"notes": [
 				"Developed by John Brownie at SIL; supports dead keys."
 			],
+			"description": "The best-known editor of Mac layouts.",
+			"weaknesses": [
+				"Runs on Mac only, for Mac layouts."
+			],
+			"best_for": "A layout for a Mac, made with the mouse.",
 			"modules": [
 				{
 					"module": "editor",
@@ -48299,6 +48498,30 @@
 							"key": "keyboard-layout-install",
 							"support": "yes",
 							"fact": "Can move layouts into and out of the installation folders (Keyboard Juggler functionality merged since 3.3).",
+							"source": "https://software.sil.org/ukelele/",
+							"version": "Ukelele 3.7.2",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "macos-layout",
+							"support": "yes",
+							"fact": "Produces .keylayout files.",
+							"source": "https://software.sil.org/ukelele/",
+							"version": "Ukelele 3.7.2",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "windows-layout",
+							"support": "no",
+							"fact": "Its layouts are for macOS.",
+							"source": "https://software.sil.org/ukelele/",
+							"version": "Ukelele 3.7.2",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "linux-layout",
+							"support": "no",
+							"fact": "Its layouts are for macOS.",
 							"source": "https://software.sil.org/ukelele/",
 							"version": "Ukelele 3.7.2",
 							"checked": "2026-12-21"
@@ -49207,6 +49430,47 @@
 					"support": "no"
 				}
 			]
+		},
+		{
+			"module": "editor",
+			"description": "The layout editor of Ergopti Lab, on this site and in our app.",
+			"strengths": [
+				"One layout is written for Windows, macOS and Linux.",
+				"The score changes while the keys are moved, with better swaps suggested.",
+				"Runs in the browser, with nothing to install."
+			],
+			"weaknesses": [
+				"The site gives files: only our app installs a layout by itself.",
+				"No layout for phones.",
+				"What a system cannot hold is left out of its file, and the page lists it."
+			],
+			"best_for": "Improving a layout and measuring it at the same time.",
+			"features": [
+				{
+					"key": "windows-layout",
+					"support": "yes"
+				},
+				{
+					"key": "macos-layout",
+					"support": "yes"
+				},
+				{
+					"key": "linux-layout",
+					"support": "yes"
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes"
+				},
+				{
+					"key": "phone-layout",
+					"support": "no"
+				}
+			]
 		}
 	],
 	"comparison_translations": {
@@ -49253,6 +49517,7 @@
 			"A large classroom-oriented platform.": "Une grande plateforme pensée pour la classe.",
 			"A larger version of the same analyzer, with twelve layouts and about 85 texts.": "Une version plus large du même analyseur, avec douze dispositions et environ 85 textes.",
 			"A launcher whose snippets come free with it.": "Un lanceur d’applications dont les extraits sont gratuits.",
+			"A layout for a Mac, made with the mouse.": "Une disposition pour Mac, faite à la souris.",
 			"A layout has to be described with all its layers, which takes longer.": "Une disposition se décrit avec toutes ses couches, ce qui prend plus de temps.",
 			"A library shared by a team, with the Business plan.": "Une bibliothèque partagée par toute une équipe, avec la formule Business.",
 			"A long-running community, standardised by AFNOR (1.1) and built into Linux and Windows 11.": "Une communauté de longue date, une norme AFNOR (1.1), et une présence d’origine dans Linux et Windows 11.",
@@ -49274,6 +49539,7 @@
 			"A shared package hub and plain YAML files that are easy to version and share.": "Une bibliothèque de paquets partagée et de simples fichiers YAML, faciles à versionner et à partager.",
 			"A short INI-like file is enough for layers, overloads and chords.": "Un court fichier de type INI suffit pour les couches, le tap-hold et les combinaisons.",
 			"A shortcut can be limited to one application.": "Un raccourci peut être limité à une application.",
+			"A simple Windows layout, made for free.": "Une disposition Windows simple, sans rien payer.",
 			"A simple effort model: how hard each key is, and which pairs are awkward.": "Un modèle d’effort simple : la difficulté de chaque touche, et les paires inconfortables.",
 			"A simple guided course for beginners.": "Un cours guidé simple pour les débutants.",
 			"A simple window to create abbreviations.": "Une fenêtre simple pour créer les abréviations.",
@@ -49291,12 +49557,15 @@
 			"A text expander for Mac, out of its private beta with version 1.0.": "Un logiciel d’abréviations pour Mac, sorti de sa bêta privée avec la version 1.0.",
 			"A text expander for the browser, with apps for Windows and Mac.": "Un logiciel d’abréviations pour le navigateur, avec des applications pour Windows et Mac.",
 			"A text library for people and companies, on Windows, Mac and iPhone.": "Une bibliothèque de textes pour particuliers et entreprises, sur Windows, Mac et iPhone.",
+			"A tool that makes keyboards for the Keyman app.": "Un outil qui fait des claviers pour l’application Keyman.",
+			"A tool that turns one text file into a layout for each system.": "Un outil qui transforme un fichier texte en une disposition pour chaque système.",
 			"A typing exercise shows what another layout feels like, without installing it.": "Un exercice de frappe fait découvrir une autre disposition, sans rien installer.",
 			"A very large character repertoire for scientific and literary text.": "Un très grand choix de caractères pour les textes scientifiques et littéraires.",
 			"A very large community and decades of examples.": "Une très grande communauté et des décennies d’exemples.",
 			"A very large library: more than four thousand layouts.": "Une très grande bibliothèque : plus de quatre mille dispositions.",
 			"A very low-cost text expander.": "Un logiciel d’abréviations à très petit prix.",
 			"A web analyzer with a heat map whose keys can be swapped.": "Un analyseur web avec une carte de chaleur dont les touches s’échangent.",
+			"A web page that draws keyboards key by key.": "Une page web qui dessine un clavier touche par touche.",
 			"A wide choice of texts, with their size shown.": "Un grand choix de textes, avec leur taille affichée.",
 			"A window is enough to swap simple keys.": "Une fenêtre suffit pour échanger de simples touches.",
 			"A workbench to browse hundreds of layouts and compare two of them.": "Un atelier pour parcourir des centaines de dispositions et en comparer deux.",
@@ -49375,6 +49644,7 @@
 			"Case matching modes (search extract)": "Modes de correspondance de la casse (extrait de recherche)",
 			"Case options": "Options de casse",
 			"Changelog": "Journal des versions",
+			"Characters are dropped onto the keys with the mouse.": "Les caractères se déposent sur les touches avec la souris.",
 			"Choosing an existing layout, then trying it.": "Choisir une disposition existante, puis l’essayer.",
 			"Chosen applications can be left out.": "Des applications peuvent être mises à l’écart.",
 			"Circut 1.0 (build 2000)": "Circut 1.0 (build 2000)",
@@ -49405,6 +49675,7 @@
 			"D/H centre-column criticism": "Critique des colonnes centrales de D et H",
 			"Dates, date calculations and the clipboard inside a text.": "Des dates, des calculs de date et le presse-papiers dans un texte.",
 			"Dead keys inside dead keys, on any text file.": "Les touches mortes imbriquées, sur n’importe quel fichier texte.",
+			"Dead keys, and several characters on one key.": "Des touches mortes, et plusieurs caractères sur une touche.",
 			"Defining a new measure.": "Définir une nouvelle mesure.",
 			"Design claims and conceded limits": "Objectifs annoncés et limites reconnues",
 			"Design philosophy and comments": "Philosophie de conception et commentaires",
@@ -49432,12 +49703,15 @@
 			"Distributed through Keyman; the research did not list the platforms, so none is listed.": "Distribuée par Keyman ; nos recherches n’ont pas relevé les systèmes : aucun n’est donc indiqué.",
 			"Does little alone: the pieces that change keys are added.": "Fait peu de choses seul : les pièces qui changent les touches s’ajoutent.",
 			"Download and requirements": "Téléchargement et configuration requise",
+			"Drawing a keyboard or a set of keycaps.": "Dessiner un clavier ou un jeu de touches.",
+			"Draws any shape of keyboard, with its colors and legends.": "Dessine toutes les formes de clavier, avec leurs couleurs et leurs inscriptions.",
 			"Dvorak buys high alternation at the cost of few rolls, while Ergopti maximises rolls without sacrificing alternation.": "Dvorak obtient beaucoup d’alternance au prix de peu de roulements, alors qu’Ergopti maximise les roulements sans sacrifier l’alternance.",
 			"Dvorak is English only, while Ergopti targets French and English.": "Dvorak ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Dynamic placeholders and per-app exclusions with no setup.": "Des variables et des exclusions par application, sans aucun réglage.",
 			"Each abbreviation can wait for the end of the word or expand at once.": "Chaque abréviation peut attendre la fin du mot ou agir aussitôt.",
 			"Each application can have its own settings.": "Chaque application peut avoir ses propres réglages.",
 			"Each measure has a threshold under which it costs nothing, so no single one takes over.": "Chaque mesure a un seuil sous lequel elle ne coûte rien : aucune ne prend le dessus.",
+			"Each person who types needs the Keyman app.": "Chaque personne qui tape a besoin de l’application Keyman.",
 			"Each piece does one thing, and others can be added.": "Chaque pièce fait une seule chose, et d’autres peuvent s’ajouter.",
 			"Each score is relative to QWERTY and to the preset chosen.": "Chaque note est relative à QWERTY et au préréglage choisi.",
 			"Editor details": "Détails de l’éditeur",
@@ -49546,10 +49820,13 @@
 			"Free and open source, on Windows, macOS and Linux.": "Libre et gratuit, sur Windows, macOS et Linux.",
 			"Free and open source, with a large community.": "Libre et gratuit, avec une grande communauté.",
 			"Free and open source, with a portable version.": "Libre et gratuit, avec une version portable.",
+			"Free and open source.": "Libre et gratuit.",
 			"Free for personal use with many integrations, including cloud and local AI models.": "Gratuit pour un usage personnel, avec beaucoup d’intégrations, dont des modèles d’IA en ligne et locaux.",
 			"Free for personal use.": "Gratuit pour un usage personnel.",
 			"Free plan; Premium paid (price not shown); Teams available": "Offre gratuite ; Premium payant (prix non affiché) ; Teams disponible",
 			"Free teacher portal and real-time reporting for schools.": "Un espace enseignant gratuit et des résultats en direct pour les écoles.",
+			"Free, and made by Microsoft.": "Gratuit, et fait par Microsoft.",
+			"Free, and still updated.": "Gratuit, et toujours mis à jour.",
 			"Free, with a paid PLUS tier": "Gratuit, avec une offre payante PLUS",
 			"Freemium: free with limits; paid unlimited access (Ratatype Plus) and paid ad removal": "Gratuit avec des limites ; accès illimité payant (Ratatype Plus) et retrait de la publicité payant",
 			"Freemium: free; Core $12/year (turns off ads); Premium $19/year": "Gratuit ; Core 12 $ par an (sans publicité) ; Premium 19 $ par an",
@@ -49598,6 +49875,7 @@
 			"Imports many formats and exports layouts for Windows, macOS and Linux.": "Importe de nombreux formats et exporte les dispositions pour Windows, macOS et Linux.",
 			"Imports snippets from aText and TextExpander.": "Importe les extraits d’aText et de TextExpander.",
 			"Imports snippets from several other expanders.": "Importe les extraits de plusieurs autres logiciels d’abréviations.",
+			"Improving a layout and measuring it at the same time.": "Améliorer une disposition et la mesurer en même temps.",
 			"Improving an existing layout with a few changes.": "Améliorer une disposition existante en quelques changements.",
 			"In maintenance mode: major fixes only, no new features.": "En simple entretien : corrections majeures seulement, aucune nouveauté.",
 			"Independent criticism of pinky and index load": "Critique indépendante de la charge de l’auriculaire et de l’index",
@@ -49670,6 +49948,8 @@
 			"Its code is visible but has no license.": "Son code est visible mais sans licence.",
 			"Its effort model was written by its own author, who acknowledges the bias.": "Son modèle d’effort a été écrit par son propre auteur, qui reconnaît ce biais.",
 			"Its hand-centred effort model with strong penalties on lateral index stretches is simple and reusable.": "Son modèle d’effort, centré sur la main et sévère avec les extensions latérales de l’index, est simple et réutilisable.",
+			"Its installers for Windows need Microsoft’s editor.": "Ses installateurs pour Windows demandent l’éditeur de Microsoft.",
+			"Its keyboards run inside the Keyman app; Ergopti Lab writes layouts that the system runs by itself.": "Ses claviers tournent dans l’application Keyman ; Ergopti Lab écrit des dispositions que le système fait marcher tout seul.",
 			"Its keys can change without writing the software again, with ZMK Studio.": "Les touches se changent sans réécrire le logiciel, avec ZMK Studio.",
 			"Its last version is from 2021.": "Sa dernière version date de 2021.",
 			"Its many panels and settings take time to learn.": "Ses nombreux panneaux et réglages demandent du temps.",
@@ -49678,6 +49958,8 @@
 			"Its model is described at length, with every parameter.": "Son modèle est décrit en détail, avec chaque paramètre.",
 			"Its open pipeline runs from measured human typing preferences to a layout, with a peer-reviewed method.": "Sa méthode ouverte va des préférences de frappe mesurées chez des personnes jusqu’à la disposition, avec une publication relue par des pairs.",
 			"Its opposite-hand variant taps on timeout by default, unlike the hold-on-timeout of most tools.": "Sa variante de la main opposée donne par défaut un appui bref une fois le délai passé, alors que la plupart des outils donnent un appui long.",
+			"Its page names Windows 10 and older, not Windows 11.": "Sa page cite Windows 10 et les versions plus anciennes, pas Windows 11.",
+			"Its rules can depend on the letters typed before.": "Ses règles peuvent dépendre des lettres déjà tapées.",
 			"Its rules for one application are experimental.": "Ses règles par application sont expérimentales.",
 			"Its score counts every key typed by the same hand as a cost, so comfortable rolls lower it.": "Sa note compte comme un coût chaque touche tapée par la même main : les roulements confortables la font baisser.",
 			"Its score is relative to its own set of layouts: adding one changes the others.": "Sa note est relative à son propre ensemble de dispositions : en ajouter une change les autres.",
@@ -49690,6 +49972,7 @@
 			"Its tutorial uses a compact press and release notation that maps directly to tests.": "Son tutoriel note les appuis et les relâchements sous une forme courte, qui se traduit directement en tests.",
 			"Its virtual device merges internal and external keyboards, which can break disable-touchpad-while-typing.": "Son clavier virtuel réunit le clavier intégré et les claviers externes, ce qui peut gêner la désactivation du pavé tactile pendant la frappe.",
 			"Its weights were set by hand by its author.": "Ses poids ont été réglés à la main par son auteur.",
+			"Its window runs on Windows only.": "Sa fenêtre fonctionne sur Windows seulement.",
 			"Its written placement rules (paired characters adjacent, capitals on Shift) give a durable, documented design method.": "Ses règles de placement écrites (caractères appariés côte à côte, majuscules avec Maj) donnent une méthode de conception durable et documentée.",
 			"Judging a French layout with dead keys, figure by figure.": "Juger une disposition française à touches mortes, chiffre par chiffre.",
 			"KLAnext v0.06": "KLAnext v0.06",
@@ -49705,11 +49988,13 @@
 			"Keyboard Maestro 11.1.1": "Keyboard Maestro 11.1.1",
 			"Keyboard firmware: the logic runs on the keyboard itself.": "Un micrologiciel de clavier : la logique tourne dans le clavier lui-même.",
 			"Keyboard, trackpad, mouse and Touch Bar customisation in one polished app, without code.": "Clavier, pavé tactile, souris et Touch Bar réglés dans une seule application soignée, sans code.",
+			"Keyman Developer 18.0": "Keyman Developer 18.0",
 			"Keys move with the mouse only, and there is no light theme.": "Les touches ne se déplacent qu’à la souris, et il n’y a pas de thème clair.",
 			"Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.": "Une touche tapée entre l’effacement automatique et l’envoi du texte peut tomber au milieu du résultat ; une bibliothèque de la communauté se charge d’effacer et d’envoyer pour l’éviter.",
 			"Keyviz v2.1.2-beta": "Keyviz v2.1.2-bêta",
 			"LM Studio 0.4.32": "LM Studio 0.4.32",
 			"LanguageTool 6.6 (offline package)": "LanguageTool 6.6 (paquet hors ligne)",
+			"Languages that the systems do not support well.": "Les langues mal prises en charge par les systèmes.",
 			"Launch article": "Article de lancement",
 			"Layouts Wiki entry": "Page du Layouts Wiki",
 			"Learning how such a search works.": "Apprendre comment fonctionne une telle recherche.",
@@ -49753,6 +50038,10 @@
 			"Made for wireless keyboards, those in two halves included.": "Conçu pour les claviers sans fil, même en deux moitiés.",
 			"Main critique of its evidence": "Principale critique de ses preuves",
 			"Maintenance mode notice": "Annonce du passage en maintenance",
+			"Makes a layout that Windows runs by itself, with its installer.": "Fait une disposition que Windows utilise toute seule, avec son installateur.",
+			"Makes keyboards for phones and web pages too.": "Fait aussi des claviers pour les téléphones et les pages web.",
+			"Makes keyboards for phones, tablets and web pages as well as for computers.": "Fait des claviers pour les téléphones, les tablettes et les pages web autant que pour les ordinateurs.",
+			"Makes pictures and data, not a layout to type with.": "Produit des images et des données, pas une disposition pour taper.",
 			"Malt 1977 paper, p. 6:7": "Article de Malt, 1977, p. 6:7",
 			"Maltron history": "Histoire de Maltron",
 			"Maltron needs a thumb E key, while Ergopti works on standard ISO keyboards.": "Maltron demande une touche E sous le pouce, alors qu’Ergopti fonctionne sur les claviers ISO ordinaires.",
@@ -49776,10 +50065,12 @@
 			"Microsoft advises against using it in games because it affects frame rate.": "Microsoft déconseille de l’utiliser dans les jeux, car il fait baisser le nombre d’images par seconde.",
 			"Microsoft's official tool for real Windows layouts.": "L’outil officiel de Microsoft pour créer de vraies dispositions Windows.",
 			"Microsoft's own, simple remapping tool.": "L’outil de remappage de Microsoft, tout simple.",
+			"Microsoft’s own editor of Windows layouts.": "L’éditeur de dispositions Windows de Microsoft.",
 			"More Variations": "Autres variantes",
 			"Mozilla bug": "Bogue Mozilla",
 			"Needs a keyboard that can be programmed.": "Demande un clavier programmable.",
 			"Needs a suitable graphics card and a command line.": "Demande une carte graphique compatible et la ligne de commande.",
+			"Needs a very old version of .NET.": "Demande une très ancienne version de .NET.",
 			"Neither Windows nor Linux.": "Ni Windows ni Linux.",
 			"Neo 2 2": "Neo 2 2",
 			"Never expands in password fields.": "N’agit jamais dans les champs de mot de passe.",
@@ -49790,6 +50081,7 @@
 			"No dead keys and no layers beyond the main one.": "Pas de touches mortes ni d’autre couche que la principale.",
 			"No form can ask for a value while the text expands.": "Aucun formulaire ne peut demander une valeur au moment du remplacement.",
 			"No layers, dead keys or text of one’s own.": "Ni couches, ni touches mortes, ni texte personnel.",
+			"No layout for phones.": "Pas de disposition pour téléphone.",
 			"No overall score, and no web version.": "Pas de note globale, ni de version web.",
 			"No overall score, and the search grows very fast with the number of keys.": "Pas de note globale, et la recherche s’allonge très vite avec le nombre de touches.",
 			"No price stated; some server features have daily usage limits": "Aucun prix indiqué ; certaines fonctions qui passent par un serveur ont une limite par jour",
@@ -49800,11 +50092,13 @@
 			"No text of one’s own.": "Pas de texte personnel.",
 			"No truncation in WhatsApp, Messages and Things (reported by users).": "Pas de texte coupé dans WhatsApp, Messages et Things (d’après des utilisateurs).",
 			"No version for phones.": "Aucune version pour téléphone.",
+			"No window: everything is written in a text file.": "Pas de fenêtre : tout s’écrit dans un fichier texte.",
 			"Non-US layouts must be declared in keyboard_layout on Linux.": "Sur Linux, une disposition autre que l’américaine doit être déclarée dans keyboard_layout.",
 			"Not available in all applications, as Apple says.": "Absentes de certaines applications, comme l’indique Apple.",
 			"Not free after the 14-day trial.": "Payant après 14 jours d’essai.",
 			"Not free after the 21-day trial.": "Payant après 21 jours d’essai.",
 			"Not free after the trial.": "Payant après l’essai.",
+			"Nothing to install.": "Rien à installer.",
 			"Obsidian forum": "Forum d’Obsidian",
 			"Offers a leader key, tap dance and a one-shot tap toggle.": "Propose une touche leader, le tap dance et la bascule d’une touche rémanente.",
 			"Offers fill-in fields inside snippets.": "Propose des champs à remplir dans les extraits.",
@@ -49825,9 +50119,11 @@
 			"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.": "Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.",
 			"One cross-platform config format for layers and tap-hold.": "Un seul format de configuration sur tous les systèmes, pour les couches et le tap-hold.",
 			"One file for Windows, macOS and Linux.": "Un seul fichier pour Windows, macOS et Linux.",
+			"One file gives layouts for Windows, macOS and Linux.": "Un seul fichier donne des dispositions pour Windows, macOS et Linux.",
 			"One key can hold two shortcuts, one tapped and one held.": "Une touche peut porter deux raccourcis : un appui bref, un appui long.",
 			"One language for Windows, macOS and Linux.": "Un seul langage pour Windows, macOS et Linux.",
 			"One layer, without dead keys.": "Une seule couche, sans touches mortes.",
+			"One layout is written for Windows, macOS and Linux.": "Une même disposition s’écrit pour Windows, macOS et Linux.",
 			"One navigation layer, where other tools allow as many as needed.": "Une seule couche de navigation, là où d’autres outils en acceptent autant que voulu.",
 			"One of the widest sets of measures, and an active project.": "L’un des ensembles de mesures les plus larges, et un projet actif.",
 			"One person who works on both Mac and Windows.": "Une personne qui travaille à la fois sur Mac et sur Windows.",
@@ -49861,6 +50157,7 @@
 			"Patorjk’s analyzer with every weight open to change.": "L’analyseur de Patorjk avec tous les poids modifiables.",
 			"People at ease with text files, on several systems.": "Les personnes à l’aise avec les fichiers texte, sur plusieurs systèmes.",
 			"People at ease with text files, who use several systems.": "Les adeptes des fichiers texte, sur plusieurs systèmes.",
+			"People at ease with text files, who want the same layout everywhere.": "Les adeptes des fichiers texte, avec la même disposition partout.",
 			"People who already have a KMonad file that suits them.": "Un fichier KMonad déjà écrit, et qui convient.",
 			"People who already use Alfred.": "Les personnes qui utilisent déjà Alfred.",
 			"People who already use Raycast.": "Les personnes qui utilisent déjà Raycast.",
@@ -49931,7 +50228,9 @@
 			"Runs as a Linux daemon below the display server, so it works under Wayland.": "C’est un service Linux placé sous le serveur d’affichage : il fonctionne donc sous Wayland.",
 			"Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.": "Il tourne dans le micrologiciel : chaque changement demande de reprogrammer le clavier, et il n’y a pas de règles par application.",
 			"Runs in keyboard firmware, wireless first, with runtime edits only through the alpha ZMK Studio.": "Il tourne dans le micrologiciel, d’abord pour le sans-fil, et ne se modifie à chaud que par ZMK Studio, encore en alpha.",
+			"Runs in the browser, with nothing to install.": "Fonctionne dans le navigateur, sans rien installer.",
 			"Runs leaderboards with server-side anti-cheat checks.": "Tient des classements, avec un contrôle contre la triche sur le serveur.",
+			"Runs on Mac only, for Mac layouts.": "Fonctionne sur Mac seulement, pour des dispositions Mac.",
 			"Runs on Mac, Windows, iPhone and Android.": "Fonctionne sur Mac, Windows, iPhone et Android.",
 			"Runs on the keyboard, so nothing is installed on the host; runtime keymap editing with ZMK Studio.": "Tourne dans le clavier : rien à installer sur l’ordinateur ; les touches se modifient à chaud avec ZMK Studio.",
 			"Runtime options such as EndChars and MouseReset": "Options réglables pendant l’exécution, comme EndChars et MouseReset",
@@ -50012,6 +50311,7 @@
 			"The analyzer used to design Ergo-L, in French; Kalamine includes the same one.": "L’analyseur qui a servi à concevoir Ergo-L, en français ; Kalamine contient le même.",
 			"The authors concede that dedicated English layouts do better at English.": "Ses auteurs reconnaissent que les dispositions faites pour l’anglais font mieux en anglais.",
 			"The best-known adaptive trainer.": "Le site d’entraînement adaptatif le plus connu.",
+			"The best-known editor of Mac layouts.": "L’éditeur de dispositions Mac le plus connu.",
 			"The best-known remapper on Mac.": "L’outil de remappage le plus connu sur Mac.",
 			"The closest cross-platform alternative for layers and tap-hold.": "Ce qui s’en rapproche le plus sur les trois systèmes, pour les couches et le tap-hold.",
 			"The effort of each key and each penalty can be changed on the page.": "L’effort de chaque touche et chaque pénalité se modifient sur la page.",
@@ -50022,6 +50322,8 @@
 			"The genetic program that produced the Halmak layout.": "Le programme génétique qui a produit la disposition Halmak.",
 			"The global reference.": "La référence mondiale.",
 			"The improved AZERTY of the French standard.": "L’AZERTY amélioré de la norme française.",
+			"The keys are drawn in the text file, so it can be read at a glance.": "Les touches sont dessinées dans le fichier texte, qui se lit donc d’un coup d’œil.",
+			"The layout editor of Ergopti Lab, on this site and in our app.": "Notre éditeur de dispositions, dans Ergopti Lab, sur ce site et dans notre application.",
 			"The leading open-source cross-platform text expander.": "La référence des logiciels d’abréviations libres sur les trois systèmes.",
 			"The lightweight Linux daemon many Linux users already run.": "Le service léger que beaucoup d’utilisateurs de Linux ont déjà.",
 			"The macOS driver is built on Hammerspoon; the comparison is with scripting it by hand.": "Le pilote macOS est construit sur Hammerspoon ; la comparaison porte sur le fait d’écrire ses scripts soi-même.",
@@ -50046,7 +50348,9 @@
 			"The same features run on Windows and Linux too.": "Les mêmes fonctions existent aussi sur Windows et Linux.",
 			"The same files on Windows, macOS and Linux, free and open source.": "Les mêmes fichiers sur Windows, macOS et Linux, dans un logiciel libre et gratuit.",
 			"The same settings on Windows, macOS and Linux, free and open source.": "Les mêmes réglages sur Windows, macOS et Linux, gratuits et libres.",
+			"The score changes while the keys are moved, with better swaps suggested.": "La note change pendant qu’on déplace les touches, avec de meilleurs échanges proposés.",
 			"The scripting bridge Ergoptia uses on macOS.": "Le pont de script qu’utilise Ergoptia sur macOS.",
+			"The site gives files: only our app installs a layout by itself.": "Le site donne des fichiers : seule notre application installe une disposition elle-même.",
 			"The weights of its score were chosen by the author of the Ergopti layout, which it also ranks.": "Les poids de sa note ont été choisis par l’auteur de la disposition Ergopti, qu’il classe aussi.",
 			"The whole result is visible beside the keyboard, with the worst pairs of each measure.": "Tout le résultat est visible à côté du clavier, avec les pires paires de chaque mesure.",
 			"Third-party listing": "Fiche d’un site tiers",
@@ -50078,6 +50382,7 @@
 			"Very simple GUI for a personal snippet list.": "Une interface très simple pour une liste d’extraits personnelle.",
 			"Visual macros with many triggers and actions, far beyond typing.": "Des macros visuelles avec beaucoup de déclencheurs et d’actions, bien au-delà de la frappe.",
 			"Weights, angles of the hands and effort of each finger on one page, with presets.": "Les poids, l’angle des mains et l’effort de chaque doigt sur une seule page, avec des préréglages.",
+			"What a system cannot hold is left out of its file, and the page lists it.": "Ce qu’un système ne sait pas faire est laissé hors de son fichier, et la page en donne la liste.",
 			"What users value: the missed-opportunity reminder that builds habits (« le coup de génie »), didactic onboarding, no truncation in WhatsApp, Messages and Things, keyboard-only UI, easy migration, local data.": "Ce qu’apprécient les utilisateurs : le rappel des occasions manquées, qui crée des habitudes (« le coup de génie »), et une prise en main qui explique. S’y ajoutent l’absence de texte coupé dans WhatsApp, Messages et Things, une interface au clavier seul, une migration facile et des données locales.",
 			"WhatPulse 7.0.2": "WhatPulse 7.0.2",
 			"Where replacements live and which apps apply them": "Où se trouvent les remplacements et quelles applications les appliquent",

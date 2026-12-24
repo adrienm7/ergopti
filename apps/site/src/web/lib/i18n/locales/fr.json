@@ -642,6 +642,7 @@
 			"layouts": "Dispositions",
 			"analyzers": "Analyseurs",
 			"optimizers": "Optimiseurs",
+			"editors": "Éditeurs",
 			"expanders": "Abréviations",
 			"remappers": "Remappage",
 			"apps": "Applications",
@@ -653,6 +654,7 @@
 			"lead": "Les programmes autour du clavier, avec ce que chacun fait bien et ce qui lui manque.",
 			"analyzers": "Ils mesurent une disposition sur un texte.",
 			"optimizers": "Ils cherchent une meilleure disposition.",
+			"editors": "Ils fabriquent une disposition et l’installent.",
 			"expanders": "Ils remplacent une abréviation par un texte entier.",
 			"remappers": "Ils changent ce que fait une touche.",
 			"apps": "Elles remplacent du texte, changent des touches ou automatisent.",
@@ -710,6 +712,14 @@
 			"description": "Les programmes qui cherchent une meilleure disposition de clavier : leur façon de chercher, leurs forces, leurs faiblesses et lequel choisir.",
 			"heading": "Les outils qui cherchent une disposition.",
 			"lead": "Un optimiseur déplace des touches, mesure, et garde ce qui obtient la meilleure note. Il trouve ce que ses mesures récompensent, rien de plus.",
+			"next": "Les outils qui mesurent une disposition"
+		},
+		"editors": {
+			"title": "Créer une disposition de clavier : les éditeurs comparés",
+			"description": "Les logiciels pour créer une disposition de clavier sur Windows, macOS et Linux : ce que chacun fait bien, ce qui lui manque, son prix et son usage.",
+			"heading": "Les logiciels qui créent une disposition.",
+			"lead": "Un éditeur de dispositions dit ce que tape chaque touche, puis écrit le fichier dont le système a besoin.",
+			"ours": "Ouvrir {@lab}",
 			"next": "Les outils qui mesurent une disposition"
 		},
 		"expanders": {
@@ -814,6 +824,10 @@
 			"share_link": "Lien de partage",
 			"desktop_app": "Fenêtre de bureau",
 			"pinned_keys": "Touches fixées",
+			"windows_layout": "Disposition Windows",
+			"macos_layout": "Disposition Mac",
+			"linux_layout": "Disposition Linux",
+			"phone_layout": "Disposition pour téléphone",
 			"palette": "Fenêtre de recherche",
 			"dynamic_variables": "Dates",
 			"fill_in_forms": "Formulaires",
