@@ -174,3 +174,29 @@ test('a language id is four upper-case hex digits', () => {
 			message: `language_id '${id}' must be four upper-case hex digits`
 		});
 });
+
+test('a text that would end its quoted string or its line is refused by name', () => {
+	const cases = {
+		meta: ['name', 'author', 'licence'],
+		spec: ['layout_text', 'layout_description', 'locale_name', 'language_name']
+	};
+	for (const [part, fields] of Object.entries(cases))
+		for (const field of fields) {
+			for (const text of ['My "best" one', 'two\nlines', 'a\u0000', 'a\u001fb'])
+				assert.throws(() => sources(MINIMAL, { [part]: { [field]: text } }), {
+					message: `${part}.${field} holds a quote or a control character`
+				});
+			assert.equal(sources(MINIMAL, { [part]: { [field]: "L'été !" } }).files.size, 4, field);
+		}
+});
+
+test('a part of a version fits the 16 bits VERSIONINFO gives it', () => {
+	assert.match(
+		sources(MINIMAL, { meta: { version: '65535.0.65535' } }).files.get('kbdtest.rc'),
+		/FILEVERSION +65535,0,65535,0\n/
+	);
+	for (const version of ['65536.0.0', '1.2.3.70000'])
+		assert.throws(() => sources(MINIMAL, { meta: { version } }), {
+			message: `layout version '${version}' must be a.b.c[.d]`
+		});
+});
