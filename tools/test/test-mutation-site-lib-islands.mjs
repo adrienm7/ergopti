@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 import { ROOT, load, mockImport, run, test } from './support/site-lib-loader.mjs';
 
@@ -125,8 +126,10 @@ test('abbreviations: recommended shared ones, and every one of the language', as
 			asked.push(file);
 			return read(file);
 		});
-		assert.deepEqual(result.index, index);
-		assert.deepEqual(result.list, await hotstrings.loadCatalogue(index, selection, read));
+		// Compared without a diff: printing one of the whole catalogue takes minutes.
+		const expected = await hotstrings.loadCatalogue(index, selection, read);
+		assert.ok(isDeepStrictEqual(result.index, index), `the catalogue of ${language}`);
+		assert.ok(isDeepStrictEqual(result.list, expected), `the abbreviations of ${language}`);
 		assert.equal(asked[0], 'index.json');
 		assert.ok(result.list.length > 0 || selection.length === 0);
 	}
@@ -141,8 +144,6 @@ test('only a family whose name ends in autocorrection or magic key suits any lay
 		'autocorrection_old',
 		'distances_reduction'
 	];
-	const real = pathToFileURL(path.join(ROOT, 'packages/features/hotstrings/src/web/index.js')).href;
-	assert.ok(real);
 	mockImport(
 		ENGINE,
 		'@ergopti/hotstrings/web',

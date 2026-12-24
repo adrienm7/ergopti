@@ -735,3 +735,13 @@ test('a row without a backend sends a message without one', () => {
 		['action', 'id', 'name']
 	]);
 });
+
+test('changing the filter under the same search is a new narrowing', () => {
+	const page = pageWith({ models: [{ name: 'ab', backend: 'mlx' }] });
+	page.search('a');
+	page.filterTo('mlx');
+	page.toggle('mlx').onclick();
+	assert.equal(open(page, 'mlx'), false);
+	page.filterTo('');
+	assert.equal(open(page, 'mlx'), true);
+});
