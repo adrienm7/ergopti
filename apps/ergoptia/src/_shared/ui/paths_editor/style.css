@@ -252,7 +252,7 @@ button:hover {
 	background: transparent;
 	border: 0.0625rem solid var(--scale-border);
 	color: var(--scale-muted);
-	font-size: 0.71875rem;
+	font-size: 0.78125rem;
 	padding: 0.375rem 0.75rem;
 }
 
