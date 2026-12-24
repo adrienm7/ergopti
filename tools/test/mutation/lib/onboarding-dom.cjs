@@ -16,8 +16,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const repoPaths = require('../../../lib/repo-paths.cjs');
 
-const PAGE = path.join(__dirname, '../../../../apps/ergoptia/src/_shared/ui/onboarding');
+const PAGE = repoPaths.abs('ergoptia.shared', 'ui/onboarding');
 const html = fs.readFileSync(path.join(PAGE, 'index.html'), 'utf8');
 const SCRIPTS = [
 	'import_step_view.js',

@@ -111,26 +111,9 @@ export function snapshot(fields) {
 	};
 }
 
-/**
- * Loads one page.
- * @param {object} [options]
- * @param {Function} [options.i18nApply] The page's earlier i18n_apply.
- * @returns {object} The page and its recorded effects.
- */
-export function loadPage({ i18nApply } = {}) {
-	const elements = Object.fromEntries(
-		[...TOOLBAR_BUTTONS, ...CHECKBOXES, ...TEXT_ELEMENTS].map((id) => [id, element(id)])
-	);
-	const calls = {
-		posts: [],
-		bridge: [],
-		renderHtml: [],
-		starts: [],
-		redact: [],
-		timers: [],
-		cleared: []
-	};
-	const model = {
+/** The model double: each answer names what it was asked about, renders into calls. */
+function fakeModel(calls) {
+	return {
 		renderHtml(shown) {
 			calls.renderHtml.push(shown);
 			return `HTML of ${shown.driver}`;
@@ -158,7 +141,17 @@ export function loadPage({ i18nApply } = {}) {
 			return copy;
 		}
 	};
-	const window = {
+}
+
+/**
+ * The page's window, its redaction, check owner and timers recording into calls.
+ * @param {object} model
+ * @param {object} calls
+ * @param {Function} [i18nApply] The page's earlier i18n_apply.
+ * @returns {object}
+ */
+function fakeWindow(model, calls, i18nApply) {
+	return {
 		ErgoptiDiagnostics: model,
 		ErgoptiRedact: {
 			apply(text, rules, context) {
@@ -198,6 +191,29 @@ export function loadPage({ i18nApply } = {}) {
 			calls.cleared.push(id);
 		}
 	};
+}
+
+/**
+ * Loads one page.
+ * @param {object} [options]
+ * @param {Function} [options.i18nApply] The page's earlier i18n_apply.
+ * @returns {object} The page and its recorded effects.
+ */
+export function loadPage({ i18nApply } = {}) {
+	const elements = Object.fromEntries(
+		[...TOOLBAR_BUTTONS, ...CHECKBOXES, ...TEXT_ELEMENTS].map((id) => [id, element(id)])
+	);
+	const calls = {
+		posts: [],
+		bridge: [],
+		renderHtml: [],
+		starts: [],
+		redact: [],
+		timers: [],
+		cleared: []
+	};
+	const model = fakeModel(calls);
+	const window = fakeWindow(model, calls, i18nApply);
 	const context = vm.createContext({
 		process,
 		window,
