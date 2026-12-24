@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/dead_key_chains_contract.lua
+--- _shared/tests/lua/layouts/xkb/dead_key_chains_contract.lua
 
 --- ==============================================================================
 --- MODULE: Dead-Key Chains Contract

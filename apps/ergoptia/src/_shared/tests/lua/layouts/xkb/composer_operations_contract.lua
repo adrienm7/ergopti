@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/composer_operations_contract.lua
+--- _shared/tests/lua/layouts/xkb/composer_operations_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Composer Operations Contract
@@ -10,7 +10,7 @@
 
 local M = {}
 
-local Fixture = require("tests.lua.layouts.composer_fixture")
+local Fixture = require("tests.lua.layouts.xkb.composer_fixture")
 
 local PATHS = Fixture.PATHS
 local COMPOSED = Fixture.keylayout("Mine", "composed")

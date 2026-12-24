@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/composer_checks_contract.lua
+--- _shared/tests/lua/layouts/xkb/composer_checks_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Composer Checks Contract
@@ -10,7 +10,7 @@
 
 local M = {}
 
-local Fixture = require("tests.lua.layouts.composer_fixture")
+local Fixture = require("tests.lua.layouts.xkb.composer_fixture")
 
 local function composer() return require("layouts.engine.composer.composer") end
 
@@ -27,7 +27,7 @@ end
 
 local function describe_settings(helpers)
 	helpers.it("returns the composer settings and nothing else of the defaults", function()
-		local settings, err = composer().settings({ composer = Fixture.composer_table({ source_format = "ergopti-layout" }) })
+		local settings, err = composer().settings({ composer = Fixture.composer_table({ source_format = "any" }) })
 		helpers.assert_eq(settings, Fixture.composer_table())
 		helpers.assert_nil(err)
 		helpers.assert_eq(settings_with({ max_target_bytes = 1 }).max_target_bytes, 1)
@@ -231,6 +231,11 @@ local function describe_target(helpers)
 		helpers.assert_eq(check(Fixture.target({ level5 = level5 }))[1].level5, level5)
 		assert_refused(helpers, check(text, settings_with({ max_target_bytes = #text - 1 })),
 			"the converter target is larger than " .. #text - 1 .. " bytes")
+	end)
+
+	-- The page writes these names (target_compiler.js): the target's extends the source's.
+	helpers.it("names the target's format after the source's", function()
+		helpers.assert_eq(composer().TARGET_FORMAT, composer().SOURCE_FORMAT .. "-target")
 	end)
 
 	helpers.it("refuses a target of another driver, source, name or form", function()

@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/xkb_converter_dead_keys_contract.lua
+--- _shared/tests/lua/layouts/xkb/xkb_converter_dead_keys_contract.lua
 
 --- ==============================================================================
 --- MODULE: XKB Dead-Key Triggers Contract
@@ -10,7 +10,7 @@
 
 local M = {}
 
-local Builder = require("tests.lua.layouts.xkb_layout_builder")
+local Builder = require("tests.lua.layouts.xkb.xkb_layout_builder")
 
 -- The dead keysyms a state may be named after, as XKB spells them.
 local STATE_NAMES = {

@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/composer_fixture.lua
+--- _shared/tests/lua/layouts/xkb/composer_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Composer Fixture
@@ -53,23 +53,23 @@ function M.declaration(changes)
 end
 
 function M.source(changes)
-	return encoded({ format = "ergopti-layout", version = 1, layout = { id = "mine", name = "My source" } }, changes)
+	return encoded({ format = require("layouts.engine.composer.composer").SOURCE_FORMAT, version = 1, layout = { id = "mine", name = "My source" } }, changes)
 end
 
 function M.emulation(changes)
-	return encoded({ format = "ergopti-layout-emulation", version = 1, layout = "mine", platform = "linux" }, changes)
+	return encoded({ format = require("layouts.engine.composer.source_emulation").FORMAT, version = 1, layout = "mine", platform = "linux" }, changes)
 end
 
 --- The canonical form of a one-key layout, as the target compiler writes it.
 function M.canonical(changes)
-	local canonical = require("tests.lua.layouts.xkb_layout_builder").layout({ maps = { [0] = { "a" } }, selects = {} })
+	local canonical = require("tests.lua.layouts.xkb.xkb_layout_builder").layout({ maps = { [0] = { "a" } }, selects = {} })
 	canonical.name = "mine"
 	for name, value in pairs(changes or {}) do canonical[name] = value end
 	return canonical
 end
 
 function M.target(changes)
-	return encoded({ format = "ergopti-layout-target", version = 1, platform = "linux", layout = "mine",
+	return encoded({ format = require("layouts.engine.composer.composer").TARGET_FORMAT, version = 1, platform = "linux", layout = "mine",
 		canonical = M.canonical() }, changes)
 end
 

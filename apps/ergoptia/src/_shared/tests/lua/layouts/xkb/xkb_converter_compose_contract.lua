@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/xkb_converter_compose_contract.lua
+--- _shared/tests/lua/layouts/xkb/xkb_converter_compose_contract.lua
 
 --- ==============================================================================
 --- MODULE: XCompose Contract
@@ -11,7 +11,7 @@
 
 local M = {}
 
-local Builder = require("tests.lua.layouts.xkb_layout_builder")
+local Builder = require("tests.lua.layouts.xkb.xkb_layout_builder")
 
 local HEADER = 'include "%L"\n\n'
 local E_CIRC = "\195\170"
@@ -121,7 +121,7 @@ local function describe_ending(helpers)
 		helpers.assert_eq(result.conflicts, {})
 	end)
 
-	-- Ergopti+'s magic key: the star it types at rest and the letter its other levels
+	-- A layout's magic key: the star it types at rest and the letter its other levels
 	-- type both reach what the action types in the dead state.
 	helpers.it("ends a sequence with both keysyms of a base-level-only key", function()
 		local star = "\226\152\133"

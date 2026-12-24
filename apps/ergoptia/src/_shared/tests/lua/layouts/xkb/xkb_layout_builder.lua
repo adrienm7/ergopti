@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/xkb_layout_builder.lua
+--- _shared/tests/lua/layouts/xkb/xkb_layout_builder.lua
 
 --- ==============================================================================
 --- MODULE: Small Layouts for the XKB Converter Contracts
@@ -110,6 +110,13 @@ function M.options(count, changes)
 	for name, value in pairs(changes or {}) do options[name] = value end
 	options.template = options.template or M.template(options.keycodes)
 	return options
+end
+
+--- Writes the key types' real names, which the converter owns, over SEVEN_TYPE and ELEVEN_TYPE.
+function M.named(text)
+	local plan = require("layouts.engine.composer.xkb_converter").level_plan
+	local eleven = plan({ keys = { { xkb = "RCTL", keysym = "ISO_Level5_Shift" } } }).name
+	return (text:gsub("ELEVEN_TYPE", eleven):gsub("SEVEN_TYPE", plan(nil).name))
 end
 
 --- The keysyms a converted symbols file gives a key, comma-joined.

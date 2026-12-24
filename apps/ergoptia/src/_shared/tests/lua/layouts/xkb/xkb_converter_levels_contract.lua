@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/xkb_converter_levels_contract.lua
+--- _shared/tests/lua/layouts/xkb/xkb_converter_levels_contract.lua
 
 --- ==============================================================================
 --- MODULE: XKB Levels Contract
@@ -11,14 +11,14 @@
 
 local M = {}
 
-local Builder = require("tests.lua.layouts.xkb_layout_builder")
+local Builder = require("tests.lua.layouts.xkb.xkb_layout_builder")
 
 local SEVEN = { {}, { "caps" }, { "shift" }, { "shift", "caps" }, { "command" }, { "option" }, { "shift", "option" } }
 local LEVEL5 = { keys = { { xkb = "RCTL", keysym = "ISO_Level5_Shift" } } }
 
-local SEVEN_BLOCK_HEAD = '    type "ERGOPTI_SEVEN_LEVEL" {\n        modifiers = Shift + LevelThree;\n'
+local SEVEN_BLOCK_HEAD = Builder.named('    type "SEVEN_TYPE" {\n        modifiers = Shift + LevelThree;\n')
 local TYPES = 'xkb_types {\n    type "OTHER" {\n        level_name[1] = "x";\n    };\n'
-	.. '    type "ERGOPTI_SEVEN_LEVEL_OLD" {\n        map[Shift] = Level2;\n    };\n' .. SEVEN_BLOCK_HEAD
+	.. Builder.named('    type "SEVEN_TYPE_OLD" {\n        map[Shift] = Level2;\n    };\n') .. SEVEN_BLOCK_HEAD
 	.. "        map[None] = Level1;\n        map[LevelThree] = 6;\n        preserve[Shift] = Shift;\n"
 	.. '        level_name[Level1] = "Base";\n        level_name[Level6] = "AltGr";\n    };\n    type "LAST" {\n    };\n};\n'
 
@@ -46,12 +46,16 @@ end
 
 local function describe_level_plan(helpers)
 	helpers.it("plans seven levels, or eleven with a fifth-level key", function()
-		helpers.assert_eq(converter().level_plan(nil), { name = "ERGOPTI_SEVEN_LEVEL", levels = SEVEN })
+		local seven = converter().level_plan(nil)
+		helpers.assert_eq(seven.levels, SEVEN)
+		helpers.assert_not_nil(seven.name:match("^[%w_]+$"), "a type name")
 		local eleven = { { "level5" }, { "shift", "level5" }, { "option", "level5" }, { "shift", "option", "level5" } }
 		for index = 7, 1, -1 do table.insert(eleven, 1, SEVEN[index]) end
 		for _, keysym in ipairs({ "ISO_Level5_Shift", "ISO_Level5_Lock" }) do
-			helpers.assert_eq(converter().level_plan({ keys = { { xkb = "R2D", keysym = keysym } } }),
-				{ name = "ERGOPTI_ELEVEN_LEVEL", levels = eleven })
+			local plan = converter().level_plan({ keys = { { xkb = "R2D", keysym = keysym } } })
+			helpers.assert_eq(plan.levels, eleven)
+			helpers.assert_not_nil(plan.name:match("^[%w_]+$"), "a type name")
+			helpers.assert_true(plan.name ~= seven.name, "the two types keep apart")
 		end
 		helpers.assert_eq(#converter().level_plan(nil).levels, 7, "a fifth level does not grow the shipped plan")
 	end)
@@ -77,7 +81,7 @@ local function describe_types(helpers)
 	end)
 
 	helpers.it("writes the eleven-level type after the seven-level one it is made from", function()
-		local eleven = '\n\n    type "ERGOPTI_ELEVEN_LEVEL" {\n        modifiers = Shift + LevelThree + LevelFive;\n'
+		local eleven = '\n\n    type "ELEVEN_TYPE" {\n        modifiers = Shift + LevelThree + LevelFive;\n'
 			.. "        map[None] = Level1;\n        map[LevelThree] = 6;\n"
 			.. "        map[LevelFive] = 8;\n        map[Lock + LevelFive] = 8;\n"
 			.. "        map[Shift + LevelFive] = 9;\n        map[Lock + Shift + LevelFive] = 9;\n"
@@ -87,17 +91,17 @@ local function describe_types(helpers)
 			.. '        level_name[8] = "Level5";\n        level_name[9] = "Shift + Level5";\n'
 			.. '        level_name[10] = "AltGr + Level5";\n        level_name[11] = "Shift + AltGr + Level5";\n    };'
 		local tail = '\n    type "LAST" {\n    };\n};\n'
-		helpers.assert_eq(converter().types_text(TYPES, LEVEL5), TYPES:sub(1, #TYPES - #tail) .. eleven .. tail)
+		helpers.assert_eq(converter().types_text(TYPES, LEVEL5), TYPES:sub(1, #TYPES - #tail) .. Builder.named(eleven) .. tail)
 	end)
 
 	helpers.it("refuses a types file it cannot extend", function()
 		for _, case in ipairs({
-			{ 'type "OTHER" {\n};', "the types file has no ERGOPTI_SEVEN_LEVEL type" },
-			{ SEVEN_BLOCK_HEAD, "the ERGOPTI_SEVEN_LEVEL type is not closed" },
-			{ (TYPES:gsub("modifiers = Shift %+ LevelThree;", "modifiers = Shift;")), "the ERGOPTI_SEVEN_LEVEL type has no LevelThree modifiers line" },
-			{ (TYPES:gsub("level_name%[Level%d%][^\n]*\n", "")), "the ERGOPTI_SEVEN_LEVEL type has no level names" },
+			{ 'type "OTHER" {\n};', "the types file has no SEVEN_TYPE type" },
+			{ SEVEN_BLOCK_HEAD, "the SEVEN_TYPE type is not closed" },
+			{ (TYPES:gsub("modifiers = Shift %+ LevelThree;", "modifiers = Shift;")), "the SEVEN_TYPE type has no LevelThree modifiers line" },
+			{ (TYPES:gsub("level_name%[Level%d%][^\n]*\n", "")), "the SEVEN_TYPE type has no level names" },
 		}) do
-			helpers.assert_contains(tostring(Builder.refusal(converter().types_text, case[1], LEVEL5)), case[2])
+			helpers.assert_contains(tostring(Builder.refusal(converter().types_text, case[1], LEVEL5)), Builder.named(case[2]))
 		end
 	end)
 end
@@ -108,7 +112,7 @@ local function shift_selects()
 end
 
 local function types_of(maps)
-	return 'type "ERGOPTI_SEVEN_LEVEL" {\n    ' .. maps .. "\n    };\n"
+	return Builder.named('type "SEVEN_TYPE" {\n    ') .. maps .. "\n    };\n"
 end
 
 local function describe_projection(helpers)
@@ -149,7 +153,8 @@ local function describe_projection(helpers)
 
 	helpers.it("reads the type of the plan alone, between its neighbours", function()
 		local canonical = Builder.layout({ maps = { [0] = { "a" }, [1] = { "b" } }, selects = shift_selects() })
-		local types = 'type "ERGOPTI_SEVEN_LEVEL_OLD" {\n map[Lock] = Level3;\n};\n' .. types_of("map[None] = Level1; map[Shift] = Level3;")
+		local types = Builder.named('type "SEVEN_TYPE_OLD" {\n map[Lock] = Level3;\n};\n'
+			.. 'type "OLD_SEVEN_TYPE" {\n map[LevelThree] = Level3;\n};\n') .. types_of("map[None] = Level1; map[Shift] = Level3;")
 			.. 'type "LATER" {\n map[LevelThree] = Level3;\n};\n'
 		local report = converter().projection_report(canonical, Builder.keycodes(1), types, nil)
 		for _, difference in ipairs(report.modifier_differences) do
@@ -174,7 +179,7 @@ local function describe_projection_reports(helpers)
 	helpers.it("compares the fifth level too when the source holds one", function()
 		local canonical = Builder.layout({ maps = { [0] = { "a" }, [1] = { "b" } },
 			selects = { { index = 1, modifiers = { { required = { "level5" }, optional = {} } } } } })
-		local types = 'type "ERGOPTI_ELEVEN_LEVEL" {\n map[None] = Level1; map[LevelFive] = 8;\n};\n'
+		local types = Builder.named('type "ELEVEN_TYPE" {\n map[None] = Level1; map[LevelFive] = 8;\n};\n')
 		local report = converter().projection_report(canonical, Builder.keycodes(1), types, LEVEL5)
 		helpers.assert_eq(report.modifier_differences, {})
 		helpers.assert_eq(report.empty_cells, {}, "every level types a or b")
@@ -212,7 +217,7 @@ local function describe_projection_reports(helpers)
 	helpers.it("stops on a types file that does not describe the plan", function()
 		local canonical = Builder.layout({ maps = { [0] = { "a" } } })
 		for _, case in ipairs({
-			{ 'type "OTHER" {\n};\n', "has no ERGOPTI_SEVEN_LEVEL type" },
+			{ 'type "OTHER" {\n};\n', "has no SEVEN_TYPE type" },
 			{ types_of("map[None] = Level1; map[Shift] = Level8;"), "unknown XKB projection level" },
 			{ types_of("map[Shift] = Level3;"), "no base mapping" },
 			{ types_of("map[None] = Level2;"), "no base mapping" },
@@ -220,7 +225,7 @@ local function describe_projection_reports(helpers)
 			local err = helpers.assert_throws(function()
 				converter().projection_report(canonical, Builder.keycodes(1), case[1], nil)
 			end)
-			helpers.assert_contains(tostring(err), case[2])
+			helpers.assert_contains(tostring(err), Builder.named(case[2]))
 		end
 	end)
 end
@@ -233,6 +238,7 @@ local function describe_convert(helpers)
 			{ canonical, { layout_id = "" }, "layout id ''" }, { canonical, { layout_id = "a-b" }, "layout id 'a-b'" },
 			{ canonical, { locale_extended_prefixes = "none" }, "locale-extended" },
 			{ canonical, { level5 = { keys = {} } }, "the fifth level has no key" },
+			{ canonical, { level5 = { keys = { { xkb = "AC01", keysym = "ISO_Level5_Lock" } } } }, "<AC01> types characters" },
 		}) do
 			local result, err = converter().convert(case[1], Builder.options(1, case[2]))
 			helpers.assert_nil(result)
@@ -245,6 +251,11 @@ local function describe_convert(helpers)
 		local options = Builder.options(1)
 		options.template = nil
 		helpers.assert_throws(function() converter().convert(Builder.layout({ maps = { [0] = { "a" } } }), options) end)
+		for _, raised in ipairs({ "a text without position", { code = 7 } }) do
+			options = Builder.options(1, { keysyms = setmetatable({}, { __index = function() error(raised, 0) end }) })
+			local err = helpers.assert_throws(function() converter().convert(Builder.layout({ maps = { [0] = { "a" } } }), options) end)
+			helpers.assert_eq(err, raised, "unchanged")
+		end
 	end)
 
 	helpers.it("holds the fifth level on its key, after every added key", function()
@@ -254,7 +265,7 @@ local function describe_convert(helpers)
 		})))
 		helpers.assert_contains(result.symbols_text, "// b       b b b b\n\tkey <RCTL> { [ ISO_Level5_Shift ] };\n"
 			.. "\tkey <MENU> { [ ISO_Level5_Lock ] };\n};\n")
-		helpers.assert_contains(result.symbols_text, '"ERGOPTI_ELEVEN_LEVEL"')
+		helpers.assert_contains(result.symbols_text, Builder.named('"ELEVEN_TYPE"'))
 	end)
 
 	-- The keypad keeps XKB's own keys: codes 65 to 92.
