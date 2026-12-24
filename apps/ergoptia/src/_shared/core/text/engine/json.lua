@@ -29,8 +29,10 @@ local function array_length(value)
 	if type(value) ~= "table" or value == LOSSLESS_NULL then return nil end
 	-- As many keys as the indexes 1 to count, all held: there is no other key.
 	local count = 0
-	for _ in pairs(value) do count = count + 1 end
-	for index = 1, count do if rawget(value, index) == nil then return nil end end
+	for _ in pairs(value) do
+		count = count + 1
+		if rawget(value, count) == nil then return nil end
+	end
 	return count
 end
 
