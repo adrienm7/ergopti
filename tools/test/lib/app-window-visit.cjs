@@ -5,7 +5,7 @@
  * MODULE: App Window Visit
  * DESCRIPTION:
  * Opens one WebView window of the app, filled by its fixture
- * (tools/test/browser/app-windows-fixtures.cjs), in a browser context of its
+ * (browser/app-windows-fixtures.cjs), in a browser context of its
  * own: the network refused, the fake host answering, the fixture's data drawn
  * and nothing left busy. The gates that measure a filled window (zoom and
  * reflow, visual geometry) share it, so they see the same window.

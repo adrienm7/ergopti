@@ -35,6 +35,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { name } = require('../../lib/products.cjs');
 const { proveFonts, withMeasuredFonts } = require('../lib/measured-fonts.cjs');
 const { LANGUAGES, measureDocument } = require('../lib/visual-geometry/views.cjs');
 const { proveRules } = require('../lib/visual-geometry/proofs.cjs');
@@ -48,6 +49,10 @@ const {
 const { shoot } = require('../lib/visual-geometry/shots.cjs');
 
 const LEFT_PATH = path.join(__dirname, 'visual-geometry-left.json');
+// The addresses of the app's pages hold its name: the list keeps a placeholder,
+// so renaming the app does not rewrite it.
+const APP_ROUTE = `/${name('app', 'route')}/`;
+const APP_ROUTE_IN_LIST = '/{app.route}/';
 // Each rendering waits little and lays out a lot: one worker per core of a
 // hosted runner.
 const WORKERS = 4;
@@ -125,13 +130,24 @@ function withBrowser(chromium, use) {
 const describeRow = (row) =>
 	`${nameOf(row)}\n      ${row.detail}${row.text ? ` « ${row.text} »` : ''}\n      in ${row.seen.slice(0, 4).join(', ')}${row.seen.length > 4 ? ` and ${row.seen.length - 4} more` : ''}`;
 
+/** The committed list of what is left to fix, with the app's name filled in. */
+const readLeft = () =>
+	JSON.parse(fs.readFileSync(LEFT_PATH, 'utf8').replaceAll(APP_ROUTE_IN_LIST, APP_ROUTE));
+
+/** Writes the list of what is left to fix, the app's name taken out. */
+const writeLeft = (left) =>
+	fs.writeFileSync(
+		LEFT_PATH,
+		JSON.stringify(left, null, '\t').replaceAll(APP_ROUTE, APP_ROUTE_IN_LIST) + '\n'
+	);
+
 /**
  * Compares with the committed list; with --shrink, rewrites it when nothing is
  * new. A walk that saw fewer renderings than the list was written from is
  * refused too: a tab it no longer reaches would read as a defect fixed.
  */
 function judge({ rows, stale, renderings }, { list, shrink }) {
-	const left = JSON.parse(fs.readFileSync(LEFT_PATH, 'utf8'));
+	const left = readLeft();
 	const { added, fixed } = compareWithList(rows, left.lists[list]);
 	for (const row of rows.filter((each) => added.includes(nameOf(each))))
 		console.error('  new: ' + describeRow(row));
@@ -145,7 +161,7 @@ function judge({ rows, stale, renderings }, { list, shrink }) {
 	if (shrink) {
 		left.lists[list] = listOf(rows);
 		left.renderings[list] = renderings;
-		fs.writeFileSync(LEFT_PATH, JSON.stringify(left, null, '\t') + '\n');
+		writeLeft(left);
 		return;
 	}
 	const least = left.renderings[list];
@@ -179,7 +195,7 @@ async function main(args = process.argv.slice(2)) {
 	judge({ rows, stale: defects.staleExcuses(), renderings }, options);
 }
 
-module.exports = { LEFT_PATH, main, readArguments };
+module.exports = { main, readArguments, readLeft };
 if (require.main === module)
 	main().catch((error) => {
 		console.error(error);
