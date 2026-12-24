@@ -215,6 +215,15 @@ assert.throws(
 	'a title runs nothing'
 );
 
+// The English caption of a counted row elsewhere in the menu still needs its slot.
+const counted = (caption) =>
+	after((p) => {
+		p.menu.other = [{ type: 'label', id: 'count', i18n: 'k.count', caption_getter: 'count' }];
+		p.locales.en['k.count'] = caption;
+	});
+assert.doesNotThrow(counted('Rows: %s'));
+assert.throws(counted('Rows'));
+
 const twice = { section: 'head', id: 'title' };
 assert.throws(() => tray.resolveRows(menu(), { rows: [twice, twice] }, 'label'), REFUSED);
 
