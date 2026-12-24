@@ -610,7 +610,7 @@ var LayoutEditorModel = (function () {
 		if (own(mapping, 'dead_key'))
 			return pending.rules.find((rule) => rule.input_dead_key === mapping.dead_key);
 		if (!own(mapping, 'text')) return undefined;
-		const identity = LayoutSourceCompiler.composeIdentity(mapping);
+		const identity = LayoutSource.composeIdentity(mapping);
 		return pending.rules.find((rule) => rule.input === identity);
 	}
 
