@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/registry_entries_stores_contract.lua
+--- _shared/tests/lua/layouts/registry/registry_entries_stores_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Registry Entries Stores Contract
@@ -8,7 +8,7 @@
 --- installed and shipped layouts, each with the refusal its caller receives.
 --- ==============================================================================
 
-local Fixture = require("tests.lua.layouts.registry_entries_fixture")
+local Fixture = require("tests.lua.layouts.registry.registry_entries_fixture")
 
 local M = {}
 

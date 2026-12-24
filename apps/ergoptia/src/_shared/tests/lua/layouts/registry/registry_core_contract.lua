@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/registry_core_contract.lua
+--- _shared/tests/lua/layouts/registry/registry_core_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Registry Client Contract
@@ -21,7 +21,7 @@ local function defaults(key, value)
 		raw_url_template = "https://raw/{owner}/{repo}/{branch}/{folder}/{path}",
 		folder = "layouts/registry", index_file = "index.json", branch = "main", local_folder = "layouts",
 		installed_file = "installed.json", etag_file = "index.etag", session_selection_file = "selection.json",
-		ergopti_family = "ergopti", download_timeout_sec = 7, max_file_bytes = 5,
+		ergopti_family = "sample_family", download_timeout_sec = 7, max_file_bytes = 5,
 	}
 	local github = { owner = "Own.er", repo = "re-po_1" }
 	if key == "owner" or key == "repo" then github[key] = value elseif key then registry[key] = value end
@@ -36,7 +36,7 @@ local function settings_cases(helpers)
 			owner = "Own.er", repo = "re-po_1", folder = "layouts/registry", index_file = "index.json",
 			branch = "main", url_template = "https://raw/{owner}/{repo}/{branch}/{folder}/{path}",
 			local_folder = "layouts", installed_file = "installed.json", etag_file = "index.etag",
-			session_selection_file = "selection.json", ergopti_family = "ergopti", timeout_ms = 7000,
+			session_selection_file = "selection.json", ergopti_family = "sample_family", timeout_ms = 7000,
 			max_file_bytes = 5,
 		}
 		for key, value in pairs(expected) do helpers.assert_eq(settings[key], value, key) end
@@ -60,7 +60,7 @@ local function settings_cases(helpers)
 		{ "raw_url_template", 4, "registry.raw_url_template is not an https URL template" },
 		{ "folder", "a b", "registry.folder is not a repository path" },
 		{ "folder", 4, "registry.folder is not a repository path" },
-		{ "ergopti_family", "Ergopti", "registry.ergopti_family is not a registry id" },
+		{ "ergopti_family", "Sample", "registry.ergopti_family is not a registry id" },
 		{ "download_timeout_sec", 0, "registry.download_timeout_sec is not a positive integer" },
 		{ "download_timeout_sec", 1.5, "registry.download_timeout_sec is not a positive integer" },
 		{ "download_timeout_sec", "7", "registry.download_timeout_sec is not a positive integer" },
@@ -179,7 +179,9 @@ local function download_cases(helpers)
 			{ status = 200, body = "abc", digest = SHA, times = 2 })
 		helpers.assert_eq(#requests, 1)
 		helpers.assert_eq(requests[1].url, "u/x/x.keylayout")
-		helpers.assert_eq(requests[1].headers["User-Agent"], "ErgoptiPlus-Layouts/1.0")
+		-- The agent names the product: read it where production declares it.
+		helpers.assert_eq(requests[1].headers["User-Agent"], Registry.USER_AGENT)
+		helpers.assert_true(Registry.USER_AGENT:match("%-Layouts/1%.0$") ~= nil)
 		helpers.assert_eq(requests[1].timeout_ms, 900)
 		helpers.assert_eq(digested[1], "abc")
 		helpers.assert_eq(#answers, 1)

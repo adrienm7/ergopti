@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/registry_entries_contract.lua
+--- _shared/tests/lua/layouts/registry/registry_entries_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Registry Entries Contract
@@ -9,7 +9,7 @@
 --- be read, and which level each install outcome is logged at.
 --- ==============================================================================
 
-local Fixture = require("tests.lua.layouts.registry_entries_fixture")
+local Fixture = require("tests.lua.layouts.registry.registry_entries_fixture")
 
 local M = {}
 
@@ -207,7 +207,7 @@ function M.register(helpers)
 		composer_cases(helpers, run)
 		composer_route_cases(helpers, run)
 	end)
-	require("tests.lua.layouts.registry_entries_stores_contract").register(helpers)
+	require("tests.lua.layouts.registry.registry_entries_stores_contract").register(helpers)
 end
 
 return M

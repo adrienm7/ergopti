@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/registry_entries_fixture.lua
+--- _shared/tests/lua/layouts/registry/registry_entries_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Layout Registry Entries Fixture

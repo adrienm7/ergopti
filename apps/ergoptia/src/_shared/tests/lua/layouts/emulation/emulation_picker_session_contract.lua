@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/emulation_picker_session_contract.lua
+--- _shared/tests/lua/layouts/emulation/emulation_picker_session_contract.lua
 
 --- ==============================================================================
 --- MODULE: Emulation Picker Session Contract

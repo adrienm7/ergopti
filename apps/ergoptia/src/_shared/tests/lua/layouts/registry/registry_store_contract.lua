@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/registry_store_contract.lua
+--- _shared/tests/lua/layouts/registry/registry_store_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Registry Store Contract
