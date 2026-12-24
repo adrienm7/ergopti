@@ -12,6 +12,7 @@
 --- ==============================================================================
 
 local MODULES = {
+	"tests.unit.core.fs.engine.test_private_file_declarations",
 	"tests.unit.core.ui.webview.test_window_unavailable_answers",
 	"tests.unit.core.ui.webview.test_window_lifecycle",
 	"tests.unit.core.ui.webview.test_window_construction",
