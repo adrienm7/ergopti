@@ -49,6 +49,7 @@ local LISTS = {
 	{ "another table ends the document", "[[a.list]]\n[z]\n", "[[a.list]]\n[z]\n\n" .. TABLES },
 	{ "a parent of the list ends the document", "[[a.list]]\n[a]\n", "[[a.list]]\n[a]\n\n" .. TABLES },
 	{ "a list of another case", "[[a.List]]\n", "[[a.List]]\n\n" .. TABLES },
+	{ "a header no path can be read from", "[[a.list]]\n[q\r]\n", "[[a.list]]\n[q\r]\n\n" .. TABLES },
 	{ "no header at all", "x = 1\n", "x = 1\n\n" .. TABLES },
 }
 
