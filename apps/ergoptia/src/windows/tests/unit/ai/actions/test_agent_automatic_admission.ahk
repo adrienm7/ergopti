@@ -23,6 +23,9 @@
 ; Twelve characters, the shortest sentence worth a triage.
 global LAAA_SENTENCE := "Réunion 14h?"
 
+; The automatic mode as the driver starts with it, read before any test runs.
+global LAAA_FRESH := LLM_Menu_DeepClone(_LLM_Agent_Auto)
+
 ; Runs Body(Fx, Lines, Sent) in the automatic mode, with no tooltip on screen.
 _LAAA_Run(Body) {
 	_LAG_Run(_LAG_Menu("auto", "cerebras", "cerebras"), _LTN_Screen(""), _Ready)
@@ -73,6 +76,13 @@ _LAAA_Watches() {
 	}
 }
 Test("LLM agent typing: only the live automatic mode watches", _LAAA_Watches)
+
+_LAAA_StartsIdle() {
+	global LAAA_FRESH
+	AssertEqual("", _LVS_DeepEqual(Map("timer", 0, "offer", "", "triaged", Map(), "order", []), LAAA_FRESH),
+		"no pause, no suggestion and no sentence")
+}
+Test("LLM agent typing: the driver starts with nothing armed or remembered", _LAAA_StartsIdle)
 
 _LAAA_KeystrokeArms() {
 	_LAAA_Run(_Body)

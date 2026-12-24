@@ -255,6 +255,11 @@ _LASB_ModeChanges() {
 		AssertEqual(t("llm.agent.auto_on"), _LPP_PendingNotice())
 		AssertTrue(_LLM_Agent_Auto["triaged"].Has("une phrase"), "turning it on forgets nothing")
 		AssertEqual(0, _LPP_LinesWith(Lines, "INFO", "automatic mode stopped"), "nor stops anything")
+		AssertTrue(LLM_Agent_ToggleAuto() == true, "and off")
+		AssertEqual("action", _LLM_Menu["agent_mode"], "back to on action")
+		AssertEqual(t("llm.agent.auto_off"), _LPP_PendingNotice())
+		_LLM_Menu["agent_mode"] := "auto"
+		Lines.Length := 0
 		Timer := (*) => 0
 		_LLM_Agent_Auto["timer"] := Timer
 		_LLM_Agent_Auto["offer"] := Map("app", "Word", "intent", "mail", "generation", 1)
