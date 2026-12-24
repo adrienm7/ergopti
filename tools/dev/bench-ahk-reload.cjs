@@ -92,6 +92,12 @@ const COMPILE_TIMEOUT_MS = 300_000;
 const BUNDLE_MODULE = 'core/lifecycle/engine/bundle.ahk';
 // The statement that reveals the driver's tray icon.
 const TRAY_ICON = '\n\t\tA_IconHidden := false';
+// A driver run from its sources may reload by itself to change its AI graph; the
+// executable users run never does. One such reload more made the count meaningless.
+const SELF_RELOAD = [
+	'\n\tif IsSet(AiOffVariant_ScheduleRefresh)\n\t\tAiOffVariant_ScheduleRefresh()',
+	'core/lifecycle/engine/lifecycle.ahk'
+];
 // Wine lacks what these call. Each would end in an error report, and a report
 // still being written refuses the reload.
 const WINE_REFUSES = [
@@ -176,6 +182,7 @@ function createDriver(scratch, { prepared = false, wine }) {
 			fs.mkdirSync(folder, { recursive: true });
 			fs.writeFileSync(path.join(folder, 'paths.toml'), `ConfigDirPath = "${config}"\n`);
 		}
+		removeStart(code.windows, ...SELF_RELOAD);
 		if (wine) for (const start of WINE_REFUSES) removeStart(code.windows, ...start);
 		return { code, fixture };
 	} catch (error) {
