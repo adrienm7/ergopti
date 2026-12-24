@@ -44,7 +44,10 @@ import {
 	TYPEMATRIX_2030
 } from './ergonomic.js';
 
-/** Every shipped geometry, by id. */
+/**
+ * Every shipped geometry, by id.
+ * @type {Readonly<Record<string, Readonly<import('../geometry.js').Geometry>>>}
+ */
 export const GEOMETRIES = Object.freeze(
 	Object.fromEntries(
 		[
@@ -126,7 +129,7 @@ export function hasFunctionRow(id) {
  * @param {string} id - A GEOMETRIES id.
  * @param {{functionRow?: boolean}} [options] - functionRow: with its Esc and F row
  *   above the number row.
- * @returns {object} The geometry.
+ * @returns {Readonly<import('../geometry.js').Geometry>} The geometry.
  * @throws {Error} On an unknown id, or a function row this board has none of.
  */
 export function getGeometry(id, { functionRow = false } = {}) {

@@ -98,7 +98,7 @@ export function mergeLabels(labels = {}) {
 	return out;
 }
 
-/** Replaces {name} placeholders. */
+/** Replaces {name} placeholders. @param {string} template @param {Record<string, string|number>} values @returns {string} */
 export function format(template, values) {
 	return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? values[name] : all));
 }
