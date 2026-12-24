@@ -67,6 +67,12 @@ assert.equal(lines.at(-1), '');
 assert.ok(lines.includes('#Requires AutoHotkey v2.0'));
 assert.ok(fs.statSync(path.join(REPO_ROOT, tray.SOURCE)).isFile());
 assert.ok(fs.statSync(path.join(REPO_ROOT, tray.OUTPUT)).isFile());
+const committed = fs.readFileSync(path.join(REPO_ROOT, tray.OUTPUT), 'utf8').slice(1).split('\n');
+assert.deepEqual(
+	lines.slice(0, 3),
+	committed.slice(0, 3),
+	'the header names the file and says it is generated'
+);
 const start = lines.indexOf('SharedStartupTrayProjection(Locale) {');
 assert.ok(lines.slice(0, start).every((line) => line === '' || /^[;#]/.test(line)));
 assert.deepEqual(lines.slice(start + 1, start + 5), [
@@ -223,6 +229,37 @@ const counted = (caption) =>
 	});
 assert.doesNotThrow(counted('Rows: %s'));
 assert.throws(counted('Rows'));
+
+for (const reference of [
+	{ section: ['a'], id: 'x' },
+	{ section: 'a', id: '' },
+	{ section: 'a', id: 5 }
+])
+	assert.throws(
+		() =>
+			tray.resolveRows(
+				{ a: ['x', '', 5].map((id) => command(id, { i18n: 'k', command: 'quit' })) },
+				{ rows: [reference] },
+				'command'
+			),
+		REFUSED,
+		`${JSON.stringify(reference)} is no name`
+	);
+assert.throws(
+	() =>
+		tray.resolveRows(
+			{ a: [command('x', { i18n: '' })] },
+			{ rows: [{ section: 'a', id: 'x' }] },
+			'command'
+		),
+	REFUSED,
+	'a row has a caption'
+);
+assert.throws(
+	after((p) => (p.menu.other = [{ type: 'dynamic', id: 'old', i18n: 'k.quit' }])),
+	/rows are retired/,
+	'the whole menu is checked, not only the rows of the tray'
+);
 
 const twice = { section: 'head', id: 'title' };
 assert.throws(() => tray.resolveRows(menu(), { rows: [twice, twice] }, 'label'), REFUSED);

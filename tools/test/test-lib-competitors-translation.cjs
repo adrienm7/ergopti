@@ -209,6 +209,13 @@ assert.deepEqual(
 	['apps/beta/competitors.fr.json: « 12 euros » says « 1 2 » where the English says « 12 »'],
 	'two figures are not one'
 );
+assert.deepEqual(
+	problems([file('apps/beta', entry('one', { product: product({ price: '12,000 euros' }) }))], {
+		'apps/beta': { '12,000 euros': '12 000 euros' }
+	}),
+	[],
+	'each language sets its thousands apart in its own way'
+);
 const both = [
 	file('apps/beta', entry('one', { product: product() })),
 	file('apps/gamma', entry('two', { product: product() }))

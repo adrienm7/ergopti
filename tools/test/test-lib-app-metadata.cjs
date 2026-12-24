@@ -284,6 +284,15 @@ const cli = (...args) =>
 		env: { ...process.env, SOURCE_DATE_EPOCH: '1900000000' }
 	});
 const shown = metadata.readMetadata();
+{
+	// A package built without a Git checkout still writes the fields that hold no year.
+	const { SOURCE_DATE_EPOCH: _epoch, ...env } = process.env;
+	const outside = { ...env, GIT_DIR: path.join(os.tmpdir(), 'ergopti-no-such-checkout') };
+	const run = (name) =>
+		spawnSync(process.execPath, [SCRIPT, 'field', name], { encoding: 'utf8', env: outside });
+	assert.equal(run('summary').stdout, `${shown.summary}\n`);
+	assert.notEqual(run('copyright').status, 0, 'the copyright needs the year');
+}
 for (const [args, expected] of [
 	[['build-year'], '2030\n'],
 	[['field', 'copyright'], `${metadata.copyrightNotice(2030, shown)}\n`],

@@ -44,6 +44,17 @@ const localAppData = process.env.LOCALAPPDATA;
 try {
 	assert.deepEqual(
 		merged({
+			'main.ahk': '#Include sub\\a.ahk',
+			'sub/a.ahk': '#Include %a_linefile%\\..\\b.ahk\n#Include %A_LineFile%\\..\\c.ahk',
+			'sub/b.ahk': 'b',
+			'sub/c.ahk': 'c'
+		}),
+		{ lines: ['b', 'c'], files: 4 },
+		'A_LineFile is the file the line is written in'
+	);
+
+	assert.deepEqual(
+		merged({
 			'main.ahk': `${BOM}one := 1\r\n  #Include   lib\\a.ahk   ; why\r\n#include <lib\\A.ahk>\r\nx := "#Include y"`,
 			'lib/a.ahk': `${BOM}a := 1\n#Include "b.ahk"\na := 2`,
 			'lib/b.ahk': 'b := 1'
