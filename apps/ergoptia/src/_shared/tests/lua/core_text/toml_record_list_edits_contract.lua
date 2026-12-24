@@ -637,6 +637,34 @@ function M.register(helpers)
 			refuses(moved, "returning behind the replacement", Records.prepare, replaced, { rows[1], n, rows[2] }, "reclist-replaced")
 		end)
 
+		it("anchors a removal made while another record returned", function()
+			local x, a, y, c = "{backend='x',name='X'}", cell("a"), "{backend='y',name='Y'}", cell("c")
+			local inline = function(...) return "llm.models.user_models = [" .. table.concat({ ... }, ",") .. "]\n" end
+			local aot = function(...)
+				local out = {}
+				for index, item in ipairs({ ... }) do out[index] = block(item:match("backend='(.)'")) end
+				return table.concat(out)
+			end
+			for spelling, list in pairs({ inline = inline, aot = aot }) do
+				local path = "reclist-anchor-" .. spelling
+				local source = list(x, a, y)
+				local rows = rows_of(source)
+				local returned = save(save(source, pick(rows, 2, 3), path), pick(rows, 1, 2), path)
+				eq(returned, list(x, a), spelling .. ": X returned while Y left")
+				refuses(reordered, spelling .. ": Y before X", Records.prepare, returned, pick(rows, 3, 1, 2), path)
+				refuses(reordered, spelling .. ": Y between X and A", Records.prepare, returned, pick(rows, 1, 3, 2), path)
+				eq(edit(returned, rows, path), source, spelling .. ": Y returns to its place")
+
+				-- The returning record can also stand right after the leaving one.
+				source, path = list(a, y, x, c), path .. "-after"
+				rows = rows_of(source)
+				returned = save(save(source, pick(rows, 1, 2, 4), path), pick(rows, 1, 3, 4), path)
+				eq(returned, list(a, x, c), spelling .. ": X returned while its predecessor left")
+				refuses(moved, spelling .. ": Y after X", Records.prepare, returned, pick(rows, 1, 3, 2, 4), path)
+				eq(edit(returned, rows, path), source, spelling .. ": Y returns before X")
+			end
+		end)
+
 		it("puts the whole list back where its first record stood", function()
 			local source = BOM .. block("a") .. "[zone]\nk = 1\n" .. block("b") .. "[tail]\n"
 			local rows = rows_of(source)

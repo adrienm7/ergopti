@@ -305,7 +305,8 @@ local function render(capture, desired, mapping, removed)
 	for position, index in ipairs(mapping) do
 		if type(index) == "table" then
 			restored[index.before] = restored[index.before] or {}
-			restored[index.before][#restored[index.before] + 1] = { row = desired[position], raw = index.raw, restored = true }
+			restored[index.before][#restored[index.before] + 1] = { row = desired[position], raw = index.raw,
+				restored = true, before = index.before }
 		elseif index then targets[index] = desired[position] else new_rows[#new_rows + 1] = desired[position] end
 	end
 	for index, element in ipairs(capture.elements) do
@@ -451,9 +452,11 @@ function M.acknowledge(row, encoded)
 	for index, element in ipairs(operation.capture.elements) do
 		if element.valid and not retained[index] then
 			local before = #operation.kept + 1
-			for position, kept in ipairs(operation.kept) do if not kept.original then before = position; break end end
+			-- A record returned by this same save stands before the source record
+			-- its anchor names; only a new record has no place in the source.
 			for position, kept in ipairs(operation.kept) do
-				if kept.original and kept.original > index then before = position; break end
+				local place = kept.original or kept.before
+				if not place or place > index then before = position; break end
 			end
 			local entry = { raw = element.raw, literal = LeafRows.value_literal(operation.capture.rows[index]), before = before, order = index }
 			local key = origin_key(operation.capture.rows[index])
