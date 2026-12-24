@@ -181,8 +181,8 @@ assert.strictEqual(
 );
 assert.strictEqual(unmeasuredReading(0, undefined), JSON.stringify({ value: '0', detail: '—' }));
 assert.ok(
-	/systemKpiReading\(\s*sys\.space_switches \|\| 0,\s*\(window\.metricsUnmeasured \|\| \{\}\)\.space_switches/.test(
-		read(repoPaths.rel('lab.ui', 'metrics_apps/main.js'))
+	/systemKpiReading\(\s*system\.space_switches,\s*\(window\.metricsUnmeasured \|\| \{\}\)\.space_switches/.test(
+		read(repoPaths.rel('lab.ui', 'metrics_apps/cards.js'))
 	),
 	'the desktop-change card must read through systemKpiReading and the host unmeasured map'
 );

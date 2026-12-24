@@ -637,6 +637,13 @@ const STEP_CONDITIONS = [
 		'Save the Ubuntu archive cache',
 		"${{ !cancelled() && steps.ubuntu-apt-used.outputs.count != '0' && steps.ubuntu-apt-used.outputs.key != steps.ubuntu-apt-cache.outputs.cache-matched-key }}"
 	],
+	// Wine's archives too; without Wine, the Windows lane loads the driver itself.
+	...Object.entries({
+		'Save the Ubuntu archive cache':
+			"${{ steps.used.outputs.count != '0' && steps.used.outputs.key != steps.cache.outputs.cache-matched-key }}",
+		'Load the driver and its test runners': "steps.wine.outputs.installed == 'true'",
+		'Say that the driver was not loaded here': "steps.wine.outputs.installed != 'true'"
+	}).map(([name, condition]) => [ENTRY, 'windows-load', name, condition]),
 	// The shared UI job keeps its browsers' Ubuntu archives the same way, also
 	// after a stopped install, so a slow mirror's next run resumes (2026-11-05).
 	[COMMON_BOX, 'common-e2e', 'Name the used Ubuntu archive set', '${{ !cancelled() }}'],
@@ -1287,23 +1294,55 @@ const STEP_CONDITIONS = [
 		'Upload mandatory Arch package smoke evidence (pkgbuild)',
 		"env.INSTALL_KIND == 'pkgbuild'"
 	],
-	...[
+	[
+		LINUX_BOX,
+		'install-linux',
 		'Download the Flatpak built above (flatpak)',
+		"env.INSTALL_KIND == 'flatpak'"
+	],
+	[
+		LINUX_BOX,
+		'install-linux',
 		'Read the Flatpak runtime version (flatpak)',
+		"env.INSTALL_KIND == 'flatpak'"
+	],
+	[
+		LINUX_BOX,
+		'install-linux',
 		'Restore the Flatpak runtimes (flatpak)',
+		"env.INSTALL_KIND == 'flatpak'"
+	],
+	[
+		LINUX_BOX,
+		'install-linux',
 		'Install the Flatpak toolchain (flatpak)',
+		"env.INSTALL_KIND == 'flatpak'"
+	],
+	[
+		LINUX_BOX,
+		'install-linux',
 		'Install the Flatpak the way a user would (flatpak)',
-		'Launch the Flatpak (flatpak)',
+		"env.INSTALL_KIND == 'flatpak'"
+	],
+	[LINUX_BOX, 'install-linux', 'Launch the Flatpak (flatpak)', "env.INSTALL_KIND == 'flatpak'"],
+	[
+		LINUX_BOX,
+		'install-linux',
 		'The sandboxed shared data tree resolves and opens (flatpak)',
+		"env.INSTALL_KIND == 'flatpak'"
+	],
+	[
+		LINUX_BOX,
+		'install-linux',
 		'Record mandatory Flatpak smoke evidence (flatpak)',
-		'Upload mandatory Flatpak smoke evidence (flatpak)'
-	].map((name) => [LINUX_BOX, 'install-linux', name, "env.INSTALL_KIND == 'flatpak'"]),
-	...[
-		'Download the package to update to (update)',
-		'Update every published release to it (update)',
-		'Record mandatory published update evidence (update)',
-		'Upload mandatory published update evidence (update)'
-	].map((name) => [LINUX_BOX, 'install-linux', name, "env.INSTALL_KIND == 'update'"])
+		"env.INSTALL_KIND == 'flatpak'"
+	],
+	[
+		LINUX_BOX,
+		'install-linux',
+		'Upload mandatory Flatpak smoke evidence (flatpak)',
+		"env.INSTALL_KIND == 'flatpak'"
+	]
 ].map(macConditionEntry);
 // e2e-linux runs each harness under !cancelled(), so a red one hides no other;
 // tools/test/test-linux-ci-evidence.cjs pins which of its steps those are. The
@@ -1874,7 +1913,7 @@ function lotTransport(source, rel) {
 				assert.deepEqual(receiving.steps[0], {
 					name: 'Require a declared installation lot',
 					shell: 'sh',
-					run: 'set -eu\ntest -n "$INSTALL_ID"\ncase "$INSTALL_KIND" in\n  install|first|deb|rpm|appimage|archive|flatpak|pkgbuild|update) ;;\n  *) exit 1 ;;\nesac\n'
+					run: 'set -eu\ntest -n "$INSTALL_ID"\ncase "$INSTALL_KIND" in\n  install|first|deb|rpm|appimage|archive|flatpak|pkgbuild) ;;\n  *) exit 1 ;;\nesac\n'
 				});
 				assert.equal(preceding.steps.at(-1).id, id, 'Plan only after mandatory packaging evidence');
 			}

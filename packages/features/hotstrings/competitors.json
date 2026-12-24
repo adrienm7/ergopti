@@ -17,7 +17,7 @@
 			"key": "autocorrection",
 			"support": "yes",
 			"fact": "A dictionary layer autocorrects and completes words as you type.",
-			"source": "{ergoptia.shared}/dictionary"
+			"source": "{dictionary.package}/module.json"
 		}
 	],
 	"competitors": [

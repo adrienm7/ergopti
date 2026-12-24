@@ -36,6 +36,7 @@ const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
 const { exerciseMotion } = require('./site-motion.cjs');
 const { exercisePreferences } = require('./site-preferences.cjs');
+const { compared, openSheet, openTable, shownView } = require('./comparer-frame.cjs');
 
 const { menuOf, siteLayoutModel, visit } = newPages;
 
@@ -228,11 +229,12 @@ async function exerciseBenchmarks(page) {
 	await page.waitForFunction(() => {
 		const doc = document.querySelector('iframe.benchmark-frame').contentDocument;
 		return Boolean(
-			doc && doc.querySelectorAll('#la-results[aria-busy="false"] #la-table tbody tr').length > 0
+			doc && doc.querySelectorAll('#la-results[aria-busy="false"] #la-chart tr').length > 0
 		);
 	});
 	assert.equal(await comparer.locator('#la-corpus').inputValue(), 'fr_nemolivier');
 	assert.equal(await comparer.locator('#la-keyboard').inputValue(), 'iso');
+	await openTable(comparer);
 	assert.ok(
 		await comparer.locator('#la-table tbody tr', { hasText: 'Ergopti' }).count(),
 		'Ergopti is ranked among the library layouts'
@@ -618,14 +620,10 @@ async function exerciseStudioHandoff(page, origin, basePath) {
 	await editor.locator('#la-panel-compare').click();
 	await page.waitForURL(origin + basePath + '/lab/comparer');
 	const comparer = page.frameLocator('iframe.studio-frame');
-	// (compare-shows-ranking) A fresh visit opens on « Home », but the handed
-	// layout asks for a comparison: its ranking is shown, not hidden behind it.
-	await comparer.locator('#la-results[aria-busy="false"] #la-table tbody tr').first().waitFor();
-	assert.equal(
-		await comparer.locator('#la-tab-overview').getAttribute('aria-selected'),
-		'true',
-		'the handoff shows the ranking'
-	);
+	// (compare-shows-ranking) The handed layout asks for a comparison: its ranking shows.
+	await compared(comparer);
+	assert.equal(await shownView(comparer), 'overview', 'the handoff shows the ranking');
+	await openTable(comparer);
 	assert.equal(
 		await comparer.locator('#la-format').inputValue(),
 		'65',
@@ -644,9 +642,8 @@ async function exerciseStudioHandoff(page, origin, basePath) {
 		1,
 		'the edited layout is listed once'
 	);
-	// The format chosen in the Comparer is the editor's next time; the choice
-	// sits in « Home », with the Comparer's other controls.
-	await comparer.locator('#la-tab-home').click();
+	// The format chosen in the Comparer is the editor's next time.
+	await openSheet(comparer, 'board');
 	await comparer.locator('#la-format').selectOption('tkl');
 	await visit(page, origin, basePath, '/lab');
 	await page.frameLocator('iframe.studio-frame').locator('#le-board').waitFor();
@@ -659,9 +656,9 @@ async function exerciseStudioHandoff(page, origin, basePath) {
 	// Comparer frame's list on a later visit, the handoff long taken.
 	await visit(page, origin, basePath, '/lab/comparer');
 	const later = page.frameLocator('iframe.studio-frame');
-	// The list sits folded in « Home », the tab the visitor chose last.
-	assert.equal(await later.locator('#la-tab-home').getAttribute('aria-selected'), 'true');
-	await later.locator('#la-layouts-box > summary').click();
+	await compared(later);
+	assert.equal(await shownView(later), 'table', 'the view the visitor chose last');
+	await openSheet(later, 'layouts');
 	await later
 		.locator('#la-layout-list .la-layout', { hasText: 'Ma disposition (d’après Ergopti)' })
 		.first()

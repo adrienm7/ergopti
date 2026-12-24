@@ -14,6 +14,7 @@ local Logger = require("core.logger.engine.shim")
 local HoldOptions = require("tap_hold.engine.hold_options")
 local Keys = require("settings.engine.keys")
 local ManifestMenu = require("menu.engine.manifest_menu")
+local SettingEditors = require("keyboard.engine.setting_editors")
 
 local LOG = "tap_hold.ui.dance_rows"
 
@@ -98,9 +99,9 @@ function M.build(view, catalog_entry, entry, active)
 	local rows = {}
 	local function add(command, field, is_hold, taps)
 		local value = active and type(entry[field]) == "string" and entry[field] or ""
-		rows[#rows + 1] = assert(ManifestMenu.command_row("tap_hold_dance_slot_rows", command, {
-			[command] = function() return pick(view, catalog_entry, field, is_hold, value) end,
-		}, {
+		local function open() return pick(view, catalog_entry, field, is_hold, value) end
+		SettingEditors.offer({ family = "tap_hold", key = catalog_entry.id, slot = field }, open)
+		rows[#rows + 1] = assert(ManifestMenu.command_row("tap_hold_dance_slot_rows", command, { [command] = open }, {
 			["tap_hold_dance_taps"] = function() return tostring(taps) end,
 			["tap_hold_dance_slot_caption"] = function() return slot_label(view, value, is_hold) end,
 		}), "the tap-dance slot rows are not declared")

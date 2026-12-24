@@ -59,3 +59,5 @@ EXPORTS
 	ErgoptiTrayIcon_Reset
 	ErgoptiTrayIcon_Stop
 	ErgoptiTrayIcon_GetStats
+	ErgoptiWlan_Begin
+	ErgoptiWlan_Collect

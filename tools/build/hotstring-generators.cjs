@@ -1,0 +1,51 @@
+// tools/build/hotstring-generators.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Hotstring Engine Generator Entries
+ * DESCRIPTION:
+ * The part of the generator registry that projects the hotstring catalogue's JSON
+ * files into native tables: the engines read them on a keystroke or before the
+ * files are at hand. generators.cjs splices this list into the registry at the
+ * place its order asks for; every consumer reads the registry, never this file.
+ * ==============================================================================
+ */
+
+'use strict';
+
+/**
+ * The entries, in the order they run; their shape is the registry's.
+ * @type {{script: string, outputs: string[]}[]}
+ */
+const HOTSTRING_GENERATORS = [
+	{
+		script: 'codegen/codegen-personal-file-descriptors.cjs',
+		outputs: [
+			'{hotstrings}/_generated/engine/catalogue/personal_files.lua',
+			'{ergoptia.windows}/_generated/personal_file_descriptors.ahk'
+		]
+	},
+	{
+		script: 'codegen/codegen-personal-info-defaults.cjs',
+		outputs: [
+			'{hotstrings}/_generated/engine/personal_info/defaults.lua',
+			'{ergoptia.windows}/_generated/personal_info_defaults.ahk'
+		]
+	},
+	{
+		script: 'codegen/codegen-insertion-policy.cjs',
+		outputs: [
+			'{hotstrings}/_generated/engine/matcher/insertion_policy_data.lua',
+			'{ergoptia.windows}/_generated/insertion_policy_data.ahk'
+		]
+	},
+	{
+		script: 'codegen/codegen-function-words.cjs',
+		outputs: [
+			'{hotstrings}/_generated/engine/matcher/function_words_data.lua',
+			'{ergoptia.windows}/_generated/function_words_data.ahk'
+		]
+	}
+];
+
+module.exports = { HOTSTRING_GENERATORS };

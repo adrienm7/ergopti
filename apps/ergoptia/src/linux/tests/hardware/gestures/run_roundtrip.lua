@@ -92,7 +92,7 @@ probe:close()
 -- =======================================
 
 ffi.cdef([[
-	int open(const char *pathname, int flags);
+	int open(const char *pathname, int flags, ...);
 	int close(int fd);
 	int ioctl(int fd, unsigned long request, ...);
 	long write(int fd, const void *buf, unsigned long count);

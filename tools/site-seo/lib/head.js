@@ -45,6 +45,7 @@ export function shareImagePath(config, sitePath) {
  * @param {Readonly<object>} config The validated configuration.
  * @param {{path: string, title: string, description: string,
  *   translations?: string[], image?: string, imageAlt?: string,
+ *   imageSize?: {width: number, height: number, type: string},
  *   type?: 'website' | 'article', modified?: string, noindex?: boolean,
  *   jsonld?: Array<object>}} page The page; `translations` lists the locale
  *   codes the page exists in (its own included), `jsonld` its schema.org nodes.
@@ -108,11 +109,15 @@ export function headTagList(config, page) {
 		'og:image': image,
 		'og:image:alt': page.imageAlt ?? page.title
 	};
-	if (!page.image) {
-		og['og:image:width'] = String(config.share_image.width);
-		og['og:image:height'] = String(config.share_image.height);
-		og['og:image:type'] = 'image/png';
-	}
+	const { width, height, type } = page.image
+		? (page.imageSize ?? {})
+		: { ...config.share_image, type: 'image/png' };
+	if (width && height && type)
+		Object.assign(og, {
+			'og:image:width': String(width),
+			'og:image:height': String(height),
+			'og:image:type': type
+		});
 	for (const code of translations) {
 		const other = config.locales.find((entry) => entry.code === code);
 		if (other && other.code !== locale.code)

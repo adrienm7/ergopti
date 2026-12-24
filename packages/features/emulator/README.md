@@ -2,7 +2,57 @@
 
 # @ergopti/emulator
 
-Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.
+Type in a web page as if a keyboard remapper ran: a layout with its dead keys, layers, CapsWord, tap-hold keys and text
+expansion, composed into plain edits of a text field.
+
+A visitor can try a layout or a setting without installing anything. You choose the parts: only a layout is needed, and
+each feature is a package of its own that you add ([`@ergopti/tap-hold`](https://www.npmjs.com/package/@ergopti/tap-hold),
+[`@ergopti/keyboard-web`](https://www.npmjs.com/package/@ergopti/keyboard-web),
+[`@ergopti/hotstrings-web`](https://www.npmjs.com/package/@ergopti/hotstrings-web)).
+
+```sh
+npm install @ergopti/emulator @ergopti/layouts
+```
+
+<!-- example -->
+
+```js
+import { readFile } from 'node:fs/promises';
+import { applyOps, createEmulator } from '@ergopti/emulator';
+import { CAPS_WORD_DEFAULTS, compilePolicy, createCapsWord } from '@ergopti/keyboard-web';
+import { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';
+
+const { file, keycode_convention } = catalogueEntry('ergopti');
+const url = new URL(import.meta.resolve(`@ergopti/layouts/registry/${file}`));
+const capsWord = compilePolicy(CAPS_WORD_DEFAULTS);
+if (!capsWord.ok) throw new Error(capsWord.reason);
+const emulator = createEmulator({
+	typist: createTypist(compileLayout(await readFile(url, 'utf8'), keycode_convention)),
+	capsWord: createCapsWord(capsWord.policy)
+});
+
+// The keys a QWERTY keyboard marks A, S and D, then Space, first with CapsWord on.
+let state = { value: '', start: 0, end: 0 };
+let at = 0;
+emulator.toggleCapsWord(at);
+for (const code of ['KeyA', 'KeyS', 'KeyD', 'Space', 'KeyA', 'KeyS', 'KeyD']) {
+	({ state } = applyOps(state, emulator.keydown({ code, at: (at += 100) })));
+	emulator.keyup({ code, at: (at += 50) });
+}
+console.log(state.value);
+```
+
+It prints:
+
+```text
+AIE aie
+```
+
+In a page, `fromKeyboardEvent(event)` turns a browser event into the emulator's; the full wiring is
+[below](#public-api).
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 

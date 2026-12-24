@@ -2,8 +2,6 @@
 
 # @ergopti/keyboard-web
 
-## Unreleased
+## 0.1.0
 
-- Created as an ES web package: CapsWord, the navigation layer, and the repeat
-  and magic keys, from generated projections of the shared data, replaying
-  the drivers' corpora.
+- First version: the CapsWord rules, the navigation layer and the repeat key, with type declarations.

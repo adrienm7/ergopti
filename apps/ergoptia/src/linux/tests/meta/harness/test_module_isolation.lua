@@ -50,6 +50,21 @@ helpers.describe("test module isolation", function()
 		end)
 	end)
 
+	helpers.it("(module-isolation) a test helper starts again for each file", function()
+		with_loaded_modules(function()
+			local name = "tests.lua.core.runner_files"
+			local kept = package.loaded[name]
+			local helper = "tests.support.core.await"
+			package.loaded[helper] = nil
+			local restore = Isolation.capture(driver, shared)
+			local first = require(helper)
+			restore()
+			helpers.assert_nil(package.loaded[helper], "the helper of the previous file is forgotten")
+			helpers.assert_true(not rawequal(require(helper), first), "the next file loads its own")
+			helpers.assert_true(rawequal(package.loaded[name], kept), "the runner's own module stays")
+		end)
+	end)
+
 	helpers.it("(module-isolation) a module that declares C types answers the same when it is loaded again", function()
 		with_loaded_modules(function()
 			local name = "core.network.engine.openssl_digest"

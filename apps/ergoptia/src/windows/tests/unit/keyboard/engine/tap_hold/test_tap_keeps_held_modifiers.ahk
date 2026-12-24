@@ -48,7 +48,9 @@ _THKM_Capture(HeldNames, Fn) {
 ; Fires KeyId's tap with ActionId configured, through the real dispatch gate.
 ; A copy tap starts its clipboard check (constants.ahk 2.1); its timer is held
 ; here, so no real Ctrl+C retry or notice reaches the desktop after the test.
-_THKM_FireTap(KeyId, ActionId, HeldNames) {
+; Copy and Paste are other keys in a terminal, so Exe states the focused program
+; ("" for a window nobody can name) instead of taking the machine's.
+_THKM_FireTap(KeyId, ActionId, HeldNames, Exe := "notepad.exe") {
 	global TapHold, _TH_TapHoldTrackState, _TapCopyTimerFn
 	PreviousTapHold := TapHold
 	PreviousCopyTimer := _TapCopyTimerFn
@@ -58,7 +60,8 @@ _THKM_FireTap(KeyId, ActionId, HeldNames) {
 	_TH_TapHoldTrackState := Map()
 	_TapCopyTimerFn := (*) => 0
 	try {
-		return _THKM_Capture(HeldNames, () => _TapHoldFireAction(KeyId))
+		return _Stub_WithOutputHost(Exe,
+			() => _THKM_Capture(HeldNames, () => _TapHoldFireAction(KeyId)))
 	} finally {
 		TapHold := PreviousTapHold
 		_TH_TapHoldTrackState := Map()
@@ -140,25 +143,49 @@ Test("tap-hold modifiers: nothing held keeps the bare payload (held-modifier-tap
 	_THKM_NothingHeldKeepsTheExactPayload)
 
 _THKM_TerminalGetsItsOwnCopyOnce() {
-	global _TapCopyCounterFn, _Stub_OutputHostExe, _Stub_OutputHostTitle
+	global _TapCopyCounterFn
 	PreviousCounter := _TapCopyCounterFn
-	PreviousExe := _Stub_OutputHostExe, PreviousTitle := _Stub_OutputHostTitle
 	Reads := [0]
 	_TapCopyCounterFn := () => (Reads[1] += 1, 41)
 	try {
-		_Stub_SetOutputHost("mintty.exe", "bash")
-		for Action, Payload in Map("copy", "^{Insert}", "cut", "^{Insert}", "paste", "+{Insert}")
-			AssertEqual(Payload, _THKM_Join(_THKM_FireTap("left_shift", Action, [])), Action . " in a terminal")
+		; The symbols after Blind are the modifiers lifted for the chord: a plain
+		; Send keeps the Shift a tap-hold holds, and the terminal reads
+		; Ctrl+Shift+Insert, no copy (measured, terminal-chord-alone).
+		Copy := "{Blind+!#}^{Insert}"
+		for Action, Payload in Map("copy", Copy, "cut", Copy, "paste", "{Blind^!#}+{Insert}") {
+			for _, Held in [[], ["RShift"], ["LCtrl"], ["LWin"]]
+				AssertEqual(Payload, _THKM_Join(_THKM_FireTap("left_shift", Action, Held, "mintty.exe")),
+					Action . " in a terminal, " . Held.Length . " held")
+		}
+		AssertEqual("{Blind!#}^+{c}", _THKM_Join(_THKM_FireTap("left_shift", "copy", ["LAlt"], "alacritty.exe")))
 		AssertEqual(0, Reads[1], "a terminal's copy is not checked, so it is never sent again")
-		AssertEqual("^{Insert}", _THKM_Join(_THKM_FireTap("left_shift", "copy", ["RShift"])),
-			"a held Shift would make it Paste, so it is lifted")
 	} finally {
-		_Stub_SetOutputHost(PreviousExe, PreviousTitle)
 		_TapCopyCounterFn := PreviousCounter
 	}
 }
 Test("tap-hold modifiers: a terminal gets its own copy, once (terminal-copy-never-interrupts)",
 	_THKM_TerminalGetsItsOwnCopyOnce)
+
+; The window nobody can name may be a terminal: its Copy is Ctrl+Insert, which a
+; held Shift spoils as it does in one. Its Paste is the ordinary one.
+_THKM_UnnamedWindowGetsTheLoneCopy() {
+	for _, Held in [[], ["LShift"], ["RCtrl", "LShift"]]
+		AssertEqual("{Blind+!#}^{Insert}", _THKM_Join(_THKM_FireTap("left_shift", "copy", Held, "")))
+	AssertEqual("{Blind}^{v}", _THKM_Join(_THKM_FireTap("left_ctrl", "paste", ["LShift"], "")))
+}
+Test("tap-hold modifiers: a window nobody can name gets a lone Ctrl+Insert (terminal-chord-alone)",
+	_THKM_UnnamedWindowGetsTheLoneCopy)
+
+; A tap of an ordinary program, on a machine whose focus is a terminal or a
+; window nobody can name, as on the CI runner (stated-focus).
+_THKM_TheMachineFocusChangesNothing() {
+	for _, Machine in ["mintty.exe", ""] {
+		Sent := _Stub_WithOutputHost(Machine, () => _THKM_FireTap("left_shift", "copy", ["RShift"]))
+		AssertEqual("{Blind}^{c}", _THKM_Join(Sent), "focus of the machine: '" . Machine . "'")
+	}
+}
+Test("tap-hold modifiers: these tests never read the machine's focus (stated-focus)",
+	_THKM_TheMachineFocusChangesNothing)
 
 _THKM_NativeTapsCombine() {
 	for _, Key in ["Tab", "Enter", "Escape", "BackSpace", "Delete"] {

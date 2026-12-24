@@ -72,6 +72,8 @@ const TRAY_ICON = [
 	'ErgoptiTrayIcon_Stop',
 	'ErgoptiTrayIcon_GetStats'
 ];
+// The Wi-Fi read too: core/network/adapters/wifi_probe.ahk resolves these.
+const WLAN_PROBE = ['ErgoptiWlan_Begin', 'ErgoptiWlan_Collect'];
 const OWNED_CAPTURE = [
 	'ErgoptiNav_BeginTerminalCaptureOwned',
 	'ErgoptiNav_GetTerminalCaptureOwned',
@@ -355,7 +357,8 @@ function check(source) {
 			...SERIALIZATION,
 			...OWNED_CAPTURE,
 			...HOOK_ORDER,
-			...TRAY_ICON
+			...TRAY_ICON,
+			...WLAN_PROBE
 		].sort(),
 		'The 37 original exports must survive the diagnostic ABI.'
 	);

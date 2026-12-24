@@ -29,6 +29,7 @@ function M.new(dependencies)
 	local next_output = type(dependencies.output) == "table" and rawget(dependencies.output, "next") or nil
 	local complete_output = type(dependencies.output) == "table" and rawget(dependencies.output, "complete") or nil
 	if dependencies.output ~= nil and type(next_output) ~= "function" then return nil, "managed-http-initialization-invalid" end
+	local resume = dependencies.resume
 	local owned, records = {}, {}
 	local stopping, cancelling_all = false, false
 	local coordinator = {}
@@ -479,7 +480,8 @@ function M.new(dependencies)
 				selection_mode = choice.mode, delivered_bytes = record.delivered_bytes,
 				proxy_used = result.proxy_used == true,
 			}) == true
-		if may_relay then return end
+		if may_relay or resume and resume:answer(record, result) then return end
+		if resume then resume:complete(record, result) end
 		publish_logical(record, result)
 	end
 
@@ -493,6 +495,7 @@ function M.new(dependencies)
 		if owned[record.owner] ~= record or record.operation._cancelled or record.operation._settled then return end
 		local choice = record.choices[record.choice]
 		if not choice then finish(record, refusal("proxy-selection-invalid")); return end
+		record.origin = record.origin or { url = record.url, headers = record.headers }
 		record.stage, record.child, record.result, record.done_received = "curl", nil, nil, false
 		record.construction_terminal = nil
 		record.native_terminal_result, record.native_terminal_snapshot = nil, nil
@@ -535,6 +538,7 @@ function M.new(dependencies)
 			local exact = ExactIdentity.copy(capabilities.executable_identity_exact)
 			if exact then options.curl_executable, options.curl_executable_identity_exact = executable, exact end
 		end
+		if resume then resume:bound(record, options) end
 		options.proxy_metrics_available = options.curl_executable ~= nil and capabilities.proxy_used == true
 		options.proxy_negotiate_available = type(capabilities) == "table" and capabilities.proxy_negotiate == true
 		options.authorized = nil
@@ -607,6 +611,54 @@ function M.new(dependencies)
 		observe(record, generation)
 	end
 
+	--- Looks the current URL's route up again and starts from it.
+	--- @param record table
+	local function reroute(record)
+		record.child, record.result, record.done_received = nil, nil, false
+		record.curl_capabilities, record.selection_metadata = nil, nil
+		record.choices, record.choice = nil, nil
+		local generation = record.generation
+		local fetched, environment = pcall(dependencies.environment)
+		local routed, route, route_error
+		if fetched then routed, route, route_error = pcall(dependencies.policy.route, record.url, environment) end
+		if owned[record.owner] ~= record or record.generation ~= generation
+			or record.operation._cancelled or record.operation._settled then return end
+		local budget = remaining(record)
+		if owned[record.owner] ~= record or record.generation ~= generation
+			or record.operation._cancelled or record.operation._settled then return end
+		if record.expired or budget <= 0 then expire(record); return end
+		if not routed or not route then finish(record, refusal(route_error or "proxy-environment-unavailable")); return end
+		record.route = route
+		dispatch_route(record, route)
+	end
+
+	--- Takes an interrupted file up again after the wait its policy grants.
+	--- The wait is a stage of the same operation: its child is a timer, so the
+	--- deadline and a cancellation end it as they end a transfer.
+	--- @param record table
+	--- @param result table The interrupted transfer's result.
+	--- @return boolean taken_up
+	local function take_up_again(record, result)
+		local answer = resume and not record.logical_done and resume:answer(record, result)
+		if not answer or remaining(record) <= answer.delay_ms then return false end
+		if record.options.output_target ~= nil then
+			if not output_successor(record, result, answer.disposition) then return false end
+		elseif not resume:place(record, answer) then return false end
+		record.url, record.headers, record.hops = record.origin.url, record.origin.headers, 0
+		record.visited = { [record.origin_key or record.url] = true }
+		record.delivered_bytes = 0
+		record.stage, record.constructing = "wait", true
+		record.generation = record.generation + 1
+		local generation = record.generation
+		record.result, record.done_received = nil, false
+		record.child = resume:wait(record, answer, function()
+			if owned[record.owner] == record and record.generation == generation then record.done_received = true end
+		end)
+		record.constructing = false
+		observe(record, generation)
+		return true
+	end
+
 	--- Advances one stage only after observing its actual native retirement.
 	--- @param record table
 	settle_stage = function(record)
@@ -622,6 +674,7 @@ function M.new(dependencies)
 			finish(record, refusal("managed-http-completion-missing"))
 			return
 		end
+		if record.stage == "wait" then reroute(record); return end
 		if record.stage == "proxy" then
 			local choices, err = dependencies.policy.selection(record.result)
 			if not choices then
@@ -658,22 +711,7 @@ function M.new(dependencies)
 			-- same parent/deadline while replacing only the retired hop's state.
 			record.url, record.headers, record.hops = decision.url, decision.headers, decision.hops
 			record.visited[decision.key] = true
-			record.child, record.result, record.done_received = nil, nil, false
-			record.curl_capabilities, record.selection_metadata = nil, nil
-			record.choices, record.choice = nil, nil
-			local generation = record.generation
-			local fetched, environment = pcall(dependencies.environment)
-			local routed, route, route_error
-			if fetched then routed, route, route_error = pcall(dependencies.policy.route, record.url, environment) end
-			if owned[record.owner] ~= record or record.generation ~= generation
-				or record.operation._cancelled or record.operation._settled then return end
-			local budget = remaining(record)
-			if owned[record.owner] ~= record or record.generation ~= generation
-				or record.operation._cancelled or record.operation._settled then return end
-			if record.expired or budget <= 0 then expire(record); return end
-			if not routed or not route then finish(record, refusal(route_error or "proxy-environment-unavailable")); return end
-			record.route = route
-			dispatch_route(record, route)
+			reroute(record)
 			return
 		end
 		local choice = record.choices[record.choice]
@@ -697,6 +735,8 @@ function M.new(dependencies)
 			end
 			record.choice = record.choice + 1; start_curl(record); return
 		end
+		if take_up_again(record, result) then return end
+		if resume then resume:complete(record, result) end
 		if record.options.output_target ~= nil and result.ok == true then
 			local completed, token = false, nil
 			if type(complete_output) == "function" then
@@ -955,6 +995,7 @@ function M.new(dependencies)
 				finish(record, refusal("HTTP redirect headers refused")); return release_start()
 			end
 			record.redirect_policy, record.hops, record.visited = redirect, 0, { [initial.key] = true }
+			record.origin_key = initial.key
 			record.https_floor = redirect_options.https_only == true or initial.scheme == "https"
 			record.headers = headers_copy
 		end

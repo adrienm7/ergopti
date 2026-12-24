@@ -153,6 +153,9 @@ global GESTURE_ACTIONS := Map(
 		"open_layer_editor", {
 				Fn: (*) => GestureToggleOrFocusUI("studio_nav"),
 		},
+		"open_keyboard_map", {
+				Fn: (*) => GestureToggleOrFocusUI(MenuCommand.KEYBOARD_MAP),
+		},
 		"open_model_browser", {
 				Fn: (*) => GestureToggleOrFocusUI("model_browser"),
 		},
@@ -1118,6 +1121,12 @@ _GestureToggleUIPage(which) {
 								Hwnd: () => WebViewHost._Instances.Has(TYPING_TRAINER_APP_ID)
 										? _GestureGuiHwnd(WebViewHost._Instances[TYPING_TRAINER_APP_ID].Gui) : 0,
 								Open: () => TypingTrainer_Open(),
+						}
+				case MenuCommand.KEYBOARD_MAP:
+						return {
+								Hwnd: () => WebViewHost._Instances.Has(KEYBOARD_MAP_APP_ID)
+										? _GestureGuiHwnd(WebViewHost._Instances[KEYBOARD_MAP_APP_ID].Gui) : 0,
+								Open: () => KeyboardMap_Open(),
 						}
 				case "model_browser":
 						return {

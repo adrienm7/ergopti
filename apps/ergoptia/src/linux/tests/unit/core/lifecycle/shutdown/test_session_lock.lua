@@ -28,6 +28,12 @@ helpers.describe("Graphical session lock ownership", function()
 		local second
 		local ok, failure = pcall(function()
 			helpers.assert_eq(first.acquire(), true)
+			-- open() is variadic: a mode passed as a plain Lua number arrives as a
+			-- double, and the file gets whatever bits the integer register held.
+			local uv = require("luv")
+			local folder = runtime .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+			helpers.assert_eq(uv.fs_stat(folder .. "/ergopti.lock").mode % 512, tonumber("600", 8), "the lock file is private")
+			helpers.assert_eq(uv.fs_stat(folder).mode % 512, tonumber("700", 8), "so is its folder")
 			-- The entry is loaded several times in one process by tests: the owner must not contend with itself.
 			helpers.assert_eq(first.acquire(), true)
 			-- A different module instance stands for a second daemon process: the held lock refuses it.

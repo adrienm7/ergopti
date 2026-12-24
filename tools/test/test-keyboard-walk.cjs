@@ -31,6 +31,16 @@ const good = () => {
 
 assert.deepEqual(walkProblems(good()), [], 'a clean walk passes');
 
+// A name that changes between the two walks: the element says whether it is one stop.
+const renamed = (node) => {
+	const walk = good();
+	walk.forward[1] = stop('b', 1, { node: 7 });
+	walk.backward[1] = stop('b, 12 points', 1, { node });
+	return walkProblems(walk);
+};
+assert.deepEqual(renamed(7), [], 'the same element under another name is the same stop');
+assert.match(renamed(8).join(), /does not retrace/, 'another element under another name is not');
+
 const cases = [
 	[
 		'a forward trap',

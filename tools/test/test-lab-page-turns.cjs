@@ -133,7 +133,7 @@ function panelSlices() {
 
 /** 4/ The other analysers' tab scores one analyser at a time, with the same scores. */
 function analyserTab() {
-	const tab = fs.readFileSync(path.join(PAGE_DIR, 'analyser_tab.js'), 'utf8');
+	const tab = fs.readFileSync(path.join(PAGE_DIR, 'comparer/analyser_tab.js'), 'utf8');
 	assert.ok(!tab.includes('scoreAll('), 'the tab never scores a whole layout in one go');
 	const page = {};
 	page.window = page;

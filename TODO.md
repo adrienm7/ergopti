@@ -20,9 +20,13 @@ This file lists features and fixes. The checks only real hardware can answer are
 - [ ] **[macOS] The first start on a work Mac whose user is no administrator is tried on a real Mac:** the app copies
       itself to `~/Applications` and opens that copy. It started it the way that left nothing running after an update,
       and now uses the same repaired handover (`CopyHandover.swift`), but no run covers this path.
-- [ ] **CI has installed and launched the built package on the three systems** since the move to `apps/ergoptia/src/`.
+- [ ] **[macOS, normal priority] A version picked by hand in the Versions window finds `boot_ready.lua`** at the path the
+      published swap scripts read, before the rename of 2026-12-20. Without it there is no health check, and the previous
+      app stays on disk, which refuses the next pick. Users who update through Sparkle are not concerned.
+- [ ] **CI has installed and launched the built package, and updated a published version, on the three systems** since the
+      move to `apps/ergoptia/src/`.
 
-## After 1.3: what works without the Accessibility permission (2026-12-23)
+## After 2.0: what works without the Accessibility permission (2026-12-23)
 
 - [ ] **[macOS] Start everything that does not need Accessibility before it is granted.** Since 2026-12-23 the app keeps
       a menu-bar icon that names the missing permission and never closes by itself, but the rest of the boot
@@ -46,9 +50,8 @@ This file lists features and fixes. The checks only real hardware can answer are
 
 ## Website still in English only (2026-12-22)
 
-- [ ] **Translate into French:** `/learn` (articles, blog, glossary), `/compare`, `/compare/apps`,
-      `/compare/trainers`, `/developers` with its package pages, and the 404 page. Their links on the French pages end
-      with « (en) » until then.
+- [ ] **Translate into French:** `/learn` (articles, blog, glossary), `/developers` with its package pages, and the
+      404 page. Their links on the French pages end with « (en) » until then.
 
 ## Handover 2026-12-08 (Windows session, read first; checked 2026-12-09 09:40 Paris)
 
@@ -98,18 +101,6 @@ lot (`tools/ci/mutation-rehearsal.cjs`) and the macOS release launch observer's 
       (Windows quotes its keys). The retired `hotstrings.modules.*` keys of that boot were reported by v1.1.2 (no v27
       step yet): v27 migrates the macOS header shape, no reload of v1.1.3 reported them.
 
-## Remap engine install loop (field report 2026-12-18, v1.2.1-dev.2, maintainer's Mac)
-
-Fixed on `dev` (2026-12-18): the reload every ~40 s after a capture refused before any session (the activation rule
-counted the admission as a spent capture), the restart after every install (it now admits in place), the install
-offered again at every launch (an attempt journal explains the last attempt with the log path and stops offering
-after 3), the empty log area of the install window (live step log), the fs_dir ERROR on a RemapRuntime folder not
-downloaded yet, the boot budget counting the Accessibility wait, start at login refused after an in-place update
-(`SMAppService` `.notFound`), and the managed HTTP worker killed by its own watchdog before naming its stage.
-
-- [ ] **Show the owner's admission in the install step log:** the log ends at the install's outcome; the in-place
-      admission that follows (or the driver approval it waits for) is only in the menu bar and the Tap-Holds title.
-
 ## Resume here
 
 Any agent can continue from this file alone. Follow [AGENTS.md](AGENTS.md) and the skills it routes; report to the
@@ -145,37 +136,6 @@ every maintainer request here.
 - **Delete what you finish** in the same commit, naming it and its proof in the commit message; real-machine checks
   live only in the TODO-tests files. Never commit a non-anonymized field report, never cancel a CI run you did not
   start, never use `git stash`, `reset` or `clean` as shortcuts.
-
-## Offline update checks and the install prompt (maintainer reports, 2026-12-18)
-
-Reported: with the Internet cut, « Rechercher les mises à jour » showed an error although no part of the app had failed.
-The two cases had to be told apart. Second report: after choosing to install, a second prompt still asked « Installer
-et relancer » or « Installer à la fermeture ».
-
-Done on the three OS: a failed check is now `offline` (a calm notice, no Report, no log line, nothing in the errors
-file), `unavailable` (HTTP 5xx, rate limit, timeout: try later) or `error` (the previous path). The network causes
-carry their kind in `_shared/core/network/data/managed_network.json` (new causes `unreachable` and `timeout`), read
-by `check_result.classify_failure` and `UpdateCheck_ClassifyFailure`. The Sparkle driver installs and relaunches
-once the user chose Install, with no ready-to-install prompt. Windows and Linux had no second prompt. Field checks:
-`offline_update_check` (three TODO-tests files), `install_without_reprompt` (macOS). Left:
-
-- [ ] **Sparkle installs after « Mettre à jour » without « Installer / Plus tard » (maintainer decision,
-      2026-12-21).** Every Sparkle check starts from a URL command, and the router refuses an `install` command on
-      purpose (`UpdaterCommandRouterTests`): another process could otherwise install without the user. Build the
-      consent token the launcher verifies (a nonce Lua gets from the launcher), not a new URL verb, and prove it in
-      macOS CI.
-- [ ] **The Versions window does not name an offline PC.** Its pages (`_shared/updater/engine/release_sources.lua`,
-      `windows/updater/ui/changelog/init.ahk`) already show an in-page network sentence without Report. But
-      `release_sources` logs WARNING « Release sources exhausted » for an offline PC, and the macOS and Linux
-      transports drop the receipt. Pass the receipt to `release_sources` and pick `changelog_window.error_network`
-      at INFO when its kind is offline.
-- [ ] **The macOS background check cannot classify its failure.** It runs over `hs.http`, which gives no native
-      receipt, and logs WARNING « Background check failed » offline. Move it to the launcher worker
-      (`managed_http_worker`), as the manual check does, then log offline at INFO.
-- [ ] **Other network features still log offline as an error:** the LLM model downloads and API tests (Windows
-      `ai/ui/menu/api_entries.ahk`, Linux `ai/engine/remote`), the layout catalogue update (`installed_update_manager`)
-      and the Ollama install. They show the managed-network page, which now names `unreachable` and `timeout`. Make
-      them pick their surface from the cause's kind.
 
 ## Requests of 2026-12-21 (cloud session, Windows 11 field tests; resume here)
 
@@ -273,21 +233,10 @@ The site's keyboard drawings read a hand-kept JSON that copies the layout badly 
 missing, no diaeresis on AltGr). Start again: the only input that fills a keyboard is a `.keylayout`.
 
 Done: `@ergopti/keyviz` (`packages/layout/keyviz`, an npm workspace, not published) reads any `.keylayout`, draws it on
-fifteen geometries as an accessible SVG with a table view, and the site's keyboards use it; the hand-kept
-`static/layouts/visualisation` JSON, its display patch and its codegen are retired. Left:
+fifteen geometries as an accessible SVG with a table view, and every keyboard of the site, the Lab and the app windows
+is drawn with it (`test-keyboards-use-keyviz.cjs`); the hand-kept `static/layouts/visualisation` JSON, its display patch
+and its codegen are retired, and the plus variant reads its hotstring layers and tap-hold keys from their data. Left:
 
-- [ ] **The Lab and the app WebViews on `@ergopti/keyviz`.** Serve the package to the shared web UI (a public
-      entry for `packages/layout/keyviz/src`) and ship it in the app bundles, then draw the Lab's and the WebViews'
-      keyboards with it; until then only the site uses it.
-- [ ] **The « Virgule » and « Suffixes (À) » layers of the plus variant.** The retired display patch typed their
-      contents by hand; read them from the hotstring catalogue (`suffixes_a_chaining`, the magic key rolls) and add
-      them back to the layer select as overlays.
-- [ ] **Generate our own AZERTY `.keylayout` (maintainer decision, 2026-12-21).** The AZERTY home row of
-      `distance_doigts_touches.svelte` is drawn by keyviz from the eight letters the page gives
-      (`KeyvizIllustration.svelte`): no AZERTY `.keylayout` ships. Generate one in the repository (no vendored
-      third-party file) and read the letters from it.
-- [ ] **Tap-hold legends from their data.** `apps/site/src/web/lib/keyboard/siteKeyboard.js` lists the plus variant's
-      tap-hold keys; derive them from `_shared/tap_hold/data/defaults.toml`.
 - [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
       once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
       of `packages/features/hotstrings`, which since 2026-12-20 holds the shared engine, its vectors and the
@@ -297,8 +246,10 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
       `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyviz` installs only that
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
       repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
-      Next candidates: `packages/features/hotstrings-web` (already `@ergopti/hotstrings-web`, not yet a
-      workspace), the layout parsers of the Lab, the corpus.
+      Prepared, still `private`: the first wave (keyviz, tap-hold, hotstrings-web, layouts, analyzer), then keyboard-web,
+      emulator and optimizer (2026-12-24), then layout-optimot. Left out on purpose: `ergotype-engine`, whose key reader
+      and measures its caller passes in, and `hotstrings-catalog` until the provenance of its derived sections is
+      settled. Next candidates: the layout parsers of the Lab, the format, the corpus texts whose licence allows it.
 
 ## Ergopti Studio
 
@@ -439,15 +390,19 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
-- [ ] **A line for the v1.3 release notes (Windows).** No file holds such lines: the workflow writes the notes from the
+- [ ] **A line for the v2.0 release notes (Windows).** No file holds such lines: the workflow writes the notes from the
       commits. To add by hand: « Quitting or reloading Ergoptia while one of its windows was opening could crash it. ». The
       crash was in the published code before the reload line too: 4 of 13 exits on hosted Windows, none in 65 since the fix.
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
-  served within 0.25 s, and no press gives two characters since the wait for the previous driver answers messages
-  (30 reloads). An ordinary reload still did it once in 60: the new driver had just installed its hook, and its boot
-  held the thread 470 ms (`KeyboardHookGuard_ServeHook` between the steps after « Keys served again » would answer it;
-  the step is not known). The same key pressed again within 15 ms while the thread is busy can be dropped once:
-  AutoHotkey runs one thread per hotkey. A press at the very instant of a Quit is lost: only a reload waits for it.
+  served within 0.3 s (66 compiled reloads, no press that gave two characters). The first ordinary reload after a cold
+  start takes 1.7 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was ending. A
+  press can still give two characters about 2 s after a boot (2 of 91 compiled reloads): the main thread is held longer
+  than the 300 ms Windows allows. One cause has a name: `KL.NetWifi`, the Wi-Fi read of the metrics, held it 0.33 and
+  1.42 s (`_NI_QueryWlan`, a blocking call repeated every 15 s): it needs a thread of its own. Another stall, right
+  after « Hotstring collisions », has none yet. An error window opened for a stall holds the thread again. Not
+  explained: two earlier prepared reloads whose previous driver took 2.0 and 4.4 s to release its keys. The same key
+  pressed again within 15 ms while the thread is busy can be dropped once: AutoHotkey runs one thread per hotkey. A
+  press at the very instant of a Quit is lost: only a reload waits for it.
   Before `script.prepared_reload` can be on by default: the maintainer's own PC, with his log.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
@@ -513,10 +468,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `_shared/core/network/data/owned_runtimes.json` to done. [BLOCKED] on that pass.
 
 ### All drivers
-
-- [ ] **Keep « même » corrected in a French sentence** (idea of 2026-12-23, no work now): English is protected by
-      default, which costs French writers « même », « plaît », « fête » and about seventy other rules. A tagged rule could
-      still fire when the words around it are French, so that protecting English no longer costs them.
 
 ### Linux
 
@@ -656,10 +607,12 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       test tables of `ai`, `updater` and `metrics` (2026-12-22). Left, in order: `gestures` (prepared in
       `tools/maintainer/package-moves/`), `actions` and `workflows`, `shortcuts`, the driver halves of `tap-hold`,
       the drivers' own tests, then part 2 of the app in a quiet window (plan 9.8 and 9.12).
-- [ ] **Rename `_shared` to `common`, after v1.3** (plan 9.8, decided on 2026-12-22). One atomic change of the name
-      everywhere, the packages included: a checkout-only rename would leave every resolver accepting two names for ever.
-      It waits for v1.3 because the Linux updaters already installed probe `_shared/build_stamp.txt` in what they
-      download. It then ends the one exception to the `src/common` of the module template.
+- [ ] **Rename `_shared` to `common`, before v2.0** (plan 9.8; the maintainer moved it before the release on 2026-12-23).
+      One atomic change of the name everywhere, the packages included: a checkout-only rename would leave every resolver
+      accepting two names for ever. It lands last, when no other branch is open. The Linux updaters already installed
+      probe `_shared/build_stamp.txt` in what they download: the 2.0.0 packages keep that one file at its old place, and
+      an update from each published version is proven on the real packages. It then ends the one exception to the
+      `src/common` of the module template.
 - [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
       `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
@@ -703,12 +656,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        touch code.
   - [ ] 9. `docs/howto/` short recipes: add a language, add a layout, publish a package, debug a Windows keyboard
        stall.
-- [ ] **Per-package changelogs for the published packages** (maintainer, 2026-12-17; restructure plan section 9.5).
-      Since 2026-12-20 `publish-packages.yml` releases every public package whose version npm or PyPI lacks, through
-      trusted publishing with provenance and the repository LICENSE inside each package
-      ([CI and releases](docs/tooling/ci-and-releases.md#package-publication)). Left: per-package changelogs
-      (Changesets, item 2 of the engineering platform below), then drop `private` from each package once the
-      maintainer has linked it on npm or PyPI (Maintainer's own tasks).
 - [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's actions
       data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): catalogue in the
       nested `catalog/` package, `src/common/` for the shared action ids and schema, `src/windows/`, `src/macos/`,
@@ -763,8 +710,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
     - [ ] Measure the first narrowed dev runs after step 2 (docs-only, driver-only, hotstrings-only) and record them
           in `docs/tooling/ci-timing.md`.
     - [ ] Step 3: Turborepo with a GitHub Actions cache once `keyviz`, `metrics` and `corpus` are packages.
-  - [ ] 2. (first) Per-package versions and changelogs with Changesets, published to npm and PyPI from CI; the
-       Conventional Commit scope is the module name, enforced.
+  - [x] 2. (first, done 2026-12-24: `.changeset/`, `npm run changeset` and `npm run version:packages`, gate
+       `test-package-changesets.cjs`) Per-package versions and changelogs with Changesets, published to npm and PyPI from
+       CI; the Conventional Commit scope is the module name, enforced.
   - [x] 2b. (first, with 2; done 2026-12-18: `manifest/commit-scopes.json` + `tools/lib/commit-scopes.cjs`, checked by the
         commit identity gate in commit-msg and CI and by verify-change over a pushed range; projected into
         `.commitlintrc.json`, `.vscode/settings.json` and `.zed/snippets/git-commit.json`. Until the areas are modules,
@@ -825,9 +773,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **Where a tray setting shows its help (2026-12-16).** Each of the 17 tray settings that needed a help text
       says its effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
       `npm run test:menu-settings-help-review`). Review that choice. Meanwhile: the labels carry the help.
-- [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout` (2026-12-17).** Their plus view is the
-      standard layout with the plus tap-hold keys. Decide whether to write their plus `.keylayout`. Meanwhile: that
-      view stays.
 - [ ] **Menu commands and workflow steps still unbound (2026-12-20).** The `menu_command` action and workflow step
       name a tray row by its manifest reference (`<menu_key>/<row>`, « Several actions on one binding are a
       workflow » in the decisions). Not bindable yet: rows drawn by `list` providers (each hotstring feature check,
@@ -838,9 +783,10 @@ Each names the default kept meanwhile; an answer moves into the item or into
       `llm_screen_full`, `llm_screen_error`, `llm_live_prompt_toggle`, `llm_translate_context`,
       `llm_translate_selection`. Decide whether these become steps (a `run_action` parameter, or one step each).
       Meanwhile: they stay unbindable.
-- [ ] **108. Per-device physical bindings.** Deferred until designed: the collision, source, modifier and output
-      joins of a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only
-      `native_code` and `mods`. Decide whether and how to design it. Meanwhile: bindings are not per device.
+- [ ] **108. Per-device physical bindings, for v2.0** (maintainer, 2026-12-23). The same key does different things on two
+      keyboards. Design first, shown to the maintainer before any code: the collision, source, modifier and output joins
+      of a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only `native_code` and
+      `mods`.
 - [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
       The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
       first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native
@@ -849,11 +795,12 @@ Each names the default kept meanwhile; an answer moves into the item or into
 
 ## Maintainer's own tasks
 
-- [ ] Create the `@ergopti` npm organisation and the PyPI projects of the packages, and link both to GitHub trusted
-      publishing (2026-12-17; restructure plan section 9.5).
-- [ ] With v1.3, once that organisation exists: publish the first wave together, `keyviz`, `tap-hold`, `hotstrings-web`,
-      `layouts` and `analyzer` (decided on 2026-12-23, in place of `keyviz` alone). They are prepared; their `private`
-      flags go in one last commit, just before the maintainer publishes each first version.
+- [ ] Create the PyPI projects of the packages and link them to GitHub trusted publishing (2026-12-17; restructure plan
+      section 9.5). The npm organisation `ergopti` exists since 2026-12-23.
+- [ ] With 2.0.0: publish the first wave together, `keyviz`, `tap-hold`, `hotstrings-web`, `layouts` and `analyzer`
+      (decided on 2026-12-23, in place of `keyviz` alone), with the steps of
+      [Publish a package](docs/howto/publish-a-package.md#the-first-version-of-a-package). They are prepared; their
+      `private` flags go in one last commit, just before the maintainer publishes each first version.
 
 ## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
 

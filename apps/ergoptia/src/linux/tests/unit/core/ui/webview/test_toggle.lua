@@ -91,7 +91,11 @@ helpers.describe("window actions reach the toggle (Linux)", function()
 		open_changelog = "changelog",
 		open_healthcheck = "healthcheck",
 		open_typing_trainer = "ergotype",
+		open_keyboard_map = "keyboard_map",
 	}
+
+	-- The diagnostics probes, the Studio's nav layer and the keyboard map's session.
+	local OWN_OPENER = { healthcheck = true, layout_editor_window = true, keyboard_map = true }
 
 	helpers.it("each catalogue window action toggles its own page", function()
 		local Catalogue = require("_generated.action_catalogue")
@@ -112,8 +116,8 @@ helpers.describe("window actions reach the toggle (Linux)", function()
 				Gestures.execute_action(action_id, "test__slot")
 				helpers.assert_eq(#toggled, 1, action_id .. " toggles exactly one window")
 				helpers.assert_eq(toggled[1].app, app_name, action_id .. " toggles its own page")
-				helpers.assert_eq(toggled[1].has_opener, app_name == "healthcheck" or app_name == "layout_editor_window",
-					action_id .. ": only the diagnostics page and the Studio on its nav layer open through a bridge")
+				helpers.assert_eq(toggled[1].has_opener, OWN_OPENER[app_name] == true,
+					action_id .. ": only a page whose bridge prepares it opens through that bridge")
 			end
 		end)
 		package.loaded["core.ui.ui.webview_manager"] = previous

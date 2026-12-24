@@ -53,7 +53,11 @@ var AnswerDrawing = (function () {
 		);
 	}
 
-	/** The figure around a drawing: its picture, then its values as a table. */
+	/**
+	 * The figure around a drawing: its picture, then its values as a table, one
+	 * column per entry of `chart.head`. A chart whose marks show their values on
+	 * hover names that table by `chart.id`, for the keyboard.
+	 */
 	function figure(kind, chart, width, height, marks) {
 		if (!chart.label || !chart.head || !chart.valuesLabel)
 			throw new Error(
@@ -65,7 +69,11 @@ var AnswerDrawing = (function () {
 					'<tr><th scope="row">' +
 					escapeHtml(point.name) +
 					'</th><td>' +
-					escapeHtml(chart.format(point.value)) +
+					(point.values || [point.value])
+						.map(function (value) {
+							return escapeHtml(chart.format(value));
+						})
+						.join('</td><td>') +
 					'</td></tr>'
 				);
 			})
@@ -79,14 +87,16 @@ var AnswerDrawing = (function () {
 			fixed(width) +
 			' ' +
 			fixed(height) +
-			'">' +
+			'"' +
+			(chart.id ? ' data-keyboard-equivalent="#' + chart.id + '"' : '') +
+			'>' +
 			marks +
-			'</svg><details><summary>' +
+			'</svg><details><summary' +
+			(chart.id ? ' id="' + chart.id + '"' : '') +
+			'>' +
 			escapeHtml(chart.valuesLabel) +
 			'</summary><table><thead><tr><th scope="col">' +
-			escapeHtml(chart.head[0]) +
-			'</th><th scope="col">' +
-			escapeHtml(chart.head[1]) +
+			chart.head.map(escapeHtml).join('</th><th scope="col">') +
 			'</th></tr></thead><tbody>' +
 			rows +
 			'</tbody></table></details>'
@@ -113,13 +123,13 @@ var AnswerDrawing = (function () {
 			.join('');
 	}
 
-	/** The room the longest of some words takes, letters as wide as the block writes them. */
+	/** The room the longest word takes; capitals are wider. */
 	function roomFor(words, scale) {
 		return (
 			Math.max.apply(
 				null,
 				words.map(function (word) {
-					return String(word).length;
+					return String(word).replace(/[A-Z]{2}/g, 'MMM').length;
 				})
 			) *
 			LETTER *

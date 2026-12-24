@@ -277,4 +277,26 @@ function loadMetricsTypingPage(host = 'macos', ports = {}) {
 	return page;
 }
 
-module.exports = { loadMetricsAppsPage, loadMetricsTypingPage };
+/**
+ * Keeps the chart each card of the apps window asks for, by the card's id, in
+ * place of its markup: the values drawn are read before any rounding.
+ * @param {object} context The page's own context.
+ * @returns {Object<string, object>} The last chart of each card.
+ */
+function recordCharts(context) {
+	const drawn = {};
+	let card = null;
+	context.drawCard = (id, draw) => {
+		card = id;
+		draw({ width: 600, height: 190 });
+	};
+	const record = (chart) => {
+		drawn[card] = chart;
+		return '';
+	};
+	Object.assign(context.AnswerCharts, { columns: record, donut: record });
+	Object.assign(context.CardCharts, { stacked: record, pairs: record, spans: record });
+	return drawn;
+}
+
+module.exports = { loadMetricsAppsPage, loadMetricsTypingPage, recordCharts };

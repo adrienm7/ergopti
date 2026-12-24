@@ -208,6 +208,6 @@ helpers.describe("window actions reach the toggle (macOS)", function()
 		end)
 		package.loaded["core.ui.ui.window_toggle"] = previous
 		if not ok then error(err, 0) end
-		helpers.assert_eq(count, 11, "the eleven window actions of the UI group")
+		helpers.assert_eq(count, 12, "the twelve window actions of the UI group")
 	end)
 end)

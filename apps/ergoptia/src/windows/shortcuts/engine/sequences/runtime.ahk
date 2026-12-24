@@ -330,7 +330,7 @@ _ShortcutSequencesApply(Runtime, Decision) {
 	if Decision.Has("fire") {
 		Binding := Decision["fire"]
 		LoggerDebug("Shortcuts", "Shortcut sequence fired its action {1}.", Binding["action"])
-		TimerArmOneShotMs(GestureInvokeAction.Bind(Binding["action"], "sequence__" . Binding["trigger"]), 1)
+		TimerArmOneShotMs(_ShortcutSequencesRun.Bind(Binding["action"], "sequence__" . Binding["trigger"]), 1)
 	}
 	if Decision.Get("cancelled", "") == "unknown" && Runtime["options"]["unknown"] == "report"
 		NotifierSend(_ShortcutSequencesFill(t("shortcut_sequences.unknown"),
@@ -338,6 +338,12 @@ _ShortcutSequencesApply(Runtime, Decision) {
 			Map("title", t("menu.shortcuts.sequences")))
 	_ShortcutSequencesArm(Runtime)
 	return Decision.Get("consume", false) == true
+}
+
+; Runs a sequence's action, which CapsWord hears of here: the sequence swallowed
+; its keys.
+_ShortcutSequencesRun(ActionId, BindingId) {
+	CapsWordAutoOffRunAction(ActionId, () => GestureInvokeAction(ActionId, BindingId))
 }
 
 _ShortcutSequencesLeader(Runtime) => Runtime["options"]["leader"]

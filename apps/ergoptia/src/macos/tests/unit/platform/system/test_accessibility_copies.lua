@@ -14,7 +14,7 @@
 local helpers = require("tests.helpers")
 local APP_NAME = require("core.text.engine.identifiers").app.name
 
-local MODULES = { "clipboard.adapters.accessibility_copies", "core.process.adapters.shell_runner" }
+local MODULES = { "onboarding.adapters.accessibility_copies", "core.process.adapters.shell_runner" }
 local OWN = "/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app"
 
 --- Runs body against a fresh adapter whose shell runner records each spawn.
@@ -29,7 +29,7 @@ local function with_probe(body)
 				return { start = function() return spawn.started end }
 			end,
 		}
-		body(require("clipboard.adapters.accessibility_copies"), spawns)
+		body(require("onboarding.adapters.accessibility_copies"), spawns)
 		package.loaded["core.process.adapters.shell_runner"] = nil
 	end)
 end

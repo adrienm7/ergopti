@@ -28,6 +28,7 @@
 
 local Conflicts = require("hotstrings.engine.language_conflicts")
 local AppScope = require("hotstrings.engine.catalogue.app_scope")
+local SentenceLanguage = require("hotstrings.engine.matcher.sentence_language")
 local KEY = require("settings.engine.keys").KEY
 local LEAF = require("settings.engine.keys").LEAF
 local Manifest = require("menu.engine.manifest_reader")
@@ -138,6 +139,16 @@ end
 function M.blocks(conflicts)
 	if _blocked == nil or conflicts == nil then return false end
 	return Conflicts.blocked(conflicts, _blocked)
+end
+
+--- Whether a mapping that matched is out for its languages: they are in force, and
+--- the sentence before it is not in another one (matcher/sentence_language.lua).
+--- @param conflicts table|nil The mapping's checked tag.
+--- @param buffer string The text that ends with the trigger.
+--- @param before_bytes number How many bytes of it stand before the trigger.
+--- @return boolean
+function M.refuses(conflicts, buffer, before_bytes)
+	return M.blocks(conflicts) and not SentenceLanguage.releases(buffer:sub(1, before_bytes), conflicts)
 end
 
 --- Whether a mapping stays quiet in the application in front (hot path).

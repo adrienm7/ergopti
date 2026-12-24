@@ -91,7 +91,32 @@ ExitKeysMustServeFirst(*) {
 	return false
 }
 ExitKeyRelease(*) {
+	Suspend(true)
 	return true
+}
+ExitKeyReleaseHoldsSuspend(*) {
+	return A_IsSuspended ? true : false
+}
+_LLM_NavEventOwnerApplyExternalSuspendTransition(*) {
+	return _EOF_Count("pauses")
+}
+_SuspendRestoreFromMarker(*) {
+	return false
+}
+_TrayRootServiceRetainedWork(*) {
+	return false
+}
+Ergopti_OnSuspendEnter(*) {
+	return true
+}
+Ergopti_OnSuspendResume(*) {
+	return true
+}
+UpdateTrayIcon(*) {
+	return true
+}
+LifecycleTransitionNeedsCompensation(*) {
+	return false
 }
 KeyboardHookGuard_AnswerUntilQuiet(*) {
 	return true
@@ -102,8 +127,22 @@ KL_BeginShutdown(*) {
 KL_CancelShutdown(*) {
 	return _EOF_Count("kl-cancel")
 }
+class Keystats {
+	static _flush_in_progress := false
+}
+_KL_JournalOwnerFor(*) {
+	return {_Token: 0}
+}
+KL_DataSqlAppendActive() {
+	global _EOF_Held, _EOF_Scenario
+	return _EOF_Scenario == "append" && _EOF_Held
+}
 KL_FlushShutdownReady(a := 0, b := 0, &Reason := "") {
-	return true
+	if !KL_DataSqlAppendActive()
+		return true
+	Reason := "sql_append_in_progress"
+	SetTimer(_EOF_Release, -30)
+	return false
 }
 KL_AppCat_PrepareShutdown(*) {
 	return true
@@ -149,6 +188,8 @@ _LifecycleForceReleaseHeldInput(*) {
 }
 ; The keep-awake stop that credits a running session at exit (SNU-11).
 StopActivitySimulation(*) {
+	; Any step of a teardown may let a timer run, and the suspend watchdog ticks for ever.
+	_SuspendStateWatchdog()
 	return true
 }
 KL_Stop(*) {
@@ -276,7 +317,7 @@ _EOF_Release() {
 LoggerPrepareShutdown(&Refusal := 0, *) {
 	global _EOF_Held, _EOF_Scenario
 	Refusal := 0
-	if !_EOF_Held
+	if !_EOF_Held || _EOF_Scenario == "append"
 		return true
 	Sink := _EOF_Scenario == "sink"
 	Refusal := Map("phase", "repair", "flush_active", Sink ? 0 : 1, "append_owners", Sink ? 0 : 1,
@@ -319,6 +360,7 @@ _EOF_Receipt(Exited) {
 		. " updater=" . _EOF_State.Get("updater-retry", 0)
 		. " quit_layout=" . _EOF_State.Get("quit-layout", 0)
 		. " focus_stops=" . _EOF_State.Get("focus-stop", 0)
+		. " pauses=" . _EOF_State.Get("pauses", 0)
 		. " hooks_gone=" . _EOF_State.Get("hooks-gone", 0)
 		. " hooks_back=" . _EOF_State.Get("hooks-back", 0)
 		. " error=" . _EOF_State.Get("last_error", "")

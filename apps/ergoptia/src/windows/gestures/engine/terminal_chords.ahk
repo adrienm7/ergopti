@@ -42,28 +42,38 @@ _TerminalChords() {
 ; @param ActionId {String} An action id.
 ; @param Ordinary {Object} Its { Key, Mods } of actions.toml.
 ; @param Host {Map} OutputHostResolve's receipt, read when omitted.
-; @returns {Object} { Key, Mods, Terminal }, Terminal whether a terminal takes it.
+; @returns {Object} { Key, Mods, Terminal, Own }: Terminal whether a terminal takes
+;          it, Own whether it replaces the ordinary chord. An own chord is pressed
+;          alone (TerminalChordEmit): under a held Shift, Ctrl+Insert copies nothing.
 TerminalChordFor(ActionId, Ordinary, Host := unset) {
 	global TERMINAL_CHORD_OF_ACTION
 	if !TERMINAL_CHORD_OF_ACTION.Has(ActionId)
-		return { Key: Ordinary.Key, Mods: Ordinary.Mods, Terminal: false }
+		return { Key: Ordinary.Key, Mods: Ordinary.Mods, Terminal: false, Own: false }
 	if !IsSet(Host)
 		Host := OutputHostResolve(false)
 	if !Host["Valid"] {
 		Chord := ActionId == "copy" ? _TerminalChords()["unnamed"] : Ordinary
-		return { Key: Chord.Key, Mods: Chord.Mods, Terminal: false }
+		return { Key: Chord.Key, Mods: Chord.Mods, Terminal: false, Own: ActionId == "copy" }
 	}
 	if !TerminalChordHost(Host)
-		return { Key: Ordinary.Key, Mods: Ordinary.Mods, Terminal: false }
+		return { Key: Ordinary.Key, Mods: Ordinary.Mods, Terminal: false, Own: false }
 	Exe := StrLower(Trim(Host["Exe"]))
 	Chords := _TerminalChords()["apps"].Get(Exe, _TerminalChords()["fallback"])
 	Chord := Chords[TERMINAL_CHORD_OF_ACTION[ActionId]]
-	return { Key: Chord.Key, Mods: Chord.Mods, Terminal: true }
+	return { Key: Chord.Key, Mods: Chord.Mods, Terminal: true, Own: true }
+}
+
+; Emits a chord of TerminalChordFor: an own one alone, an ordinary one through
+; OrdinaryFn, which decides what the held modifiers do to it.
+; @param Chord {Object} TerminalChordFor's answer.
+; @param OrdinaryFn {Func} OrdinaryFn(Key, Mods) -> the sender's verdict.
+; @returns {Boolean} The sender's verdict.
+TerminalChordEmit(Chord, OrdinaryFn) {
+	return Chord.Own ? TextPressChordAlone(Chord.Key, Chord.Mods) : OrdinaryFn.Call(Chord.Key, Chord.Mods)
 }
 
 ; Presses the chord of Copy, Cut or Paste for a gesture or a shortcut slot.
 ; @returns {Boolean} The sender's verdict.
 TerminalChordPress(ActionId, Key, Mods) {
-	Chord := TerminalChordFor(ActionId, { Key: Key, Mods: Mods })
-	return TextPressKey(Chord.Key, Chord.Mods)
+	return TerminalChordEmit(TerminalChordFor(ActionId, { Key: Key, Mods: Mods }), TextPressKey)
 }

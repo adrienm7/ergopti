@@ -110,7 +110,7 @@ if (windowsExtra.length || linux.extra.length) {
 	);
 }
 const macosSources = [
-	'macos/tap_hold/ui/menu_tap_holds.lua',
+	'macos/tap_hold/ui/slot_picker.lua',
 	'macos/keyboard/engine/init.lua',
 	'macos/keyboard/engine/runtime/generator.lua',
 	'macos/keyboard/engine/runtime/config.lua'

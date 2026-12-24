@@ -411,7 +411,7 @@ const Opened: React.FC<{ c: (typeof SMART_CASES)[number] }> = ({ c }) => {
 				</div>
 				{c.kind === 'site' ? (
 					<Img
-						src={staticFile('img/og_image.jpg')}
+						src={staticFile('picture/social-preview.png')}
 						style={{ width: '100%', height: 360, objectFit: 'cover', objectPosition: 'top' }}
 					/>
 				) : (

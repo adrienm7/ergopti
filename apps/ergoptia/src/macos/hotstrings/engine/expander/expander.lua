@@ -620,9 +620,6 @@ function M.would_fire(m, buffer)
 	-- « Applications sans hotstrings »: none fires in a listed application, or
 	-- only the user's own (hotstrings.personal_only_apps).
 	if LanguageFilter.silences(m) then return nil end
-	-- « Je tape aussi en »: a mapping whose tag meets the languages in force is
-	-- absent here, so a lower candidate can still win (language_filter.lua).
-	if m.conflicts ~= nil and LanguageFilter.blocks(m.conflicts) then return nil end
 
 	if type(m.tlen) ~= "number" or m.tlen < 1 then return nil end
 	local ok, start = pcall(utf8.offset, buffer, -m.tlen)
@@ -636,6 +633,10 @@ function M.would_fire(m, buffer)
 		prev_char_before(buffer, start),
 		_state and _state.start_is_word_boundary
 	)
+
+	-- « Je tape aussi en »: a mapping whose tag meets the languages in force is
+	-- absent here, so a lower candidate can still win (language_filter.lua).
+	if (eff_plain or is_noop) and LanguageFilter.refuses(m.conflicts, buffer, start - 1) then return nil end
 
 	-- Equal visible text is not an identity operation when the raw replacement
 	-- also carries key directives: `go -> go{Tab}` must still emit Tab even though

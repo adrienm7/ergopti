@@ -254,6 +254,48 @@ assert.equal(
 	'p1 C2 p10 c80 C81',
 	'one press that gave two characters is read from the times'
 );
+assert.deepEqual(
+	Report.slowestPress(
+		'p 0\nc 1 113\nr 1000 2026-12-23T10:00:00.500Z\np 1010\nc 1020 113\np 1100\nc 1500 232\n',
+		'2026-12-23 10:00:00:500 [INFO] before\n2026-12-23 10:00:00:800 [INFO] meanwhile\n  more\n',
+		0
+	),
+	{ wait_ms: 400, at_ms: 100, lines: ['2026-12-23 10:00:00:800 [INFO] meanwhile'] },
+	'a slow press is read beside what the driver logged'
+);
+assert.deepEqual(
+	Report.reloadSteps(
+		[
+			'2026-12-23 09:59:59:000 [INFO] earlier',
+			'2026-12-23 10:00:00:000 [INFO] [Lifecycle] Reload requested by A.',
+			'2026-12-23 10:00:00:090 [INFO] a quick step',
+			'2026-12-23 10:00:00:100 [INFO] launch',
+			'2026-12-23 10:00:03:000 [INFO] launched',
+			'2026-12-23 10:00:03:010 [INFO] [Lifecycle] Keys served again 3010 ms after.',
+			'2026-12-23 10:00:01:500 [INFO] the next driver, whose log opened late',
+			'2026-12-23 10:00:09:000 [INFO] later'
+		].join('\n')
+	).map((steps) => steps.map((line) => line.slice(17, 23))),
+	[['00:000', '00:100', '01:500', '03:000', '03:010']],
+	'a slow reload is read in the order of time, whoever wrote each line'
+);
+assert.deepEqual(
+	Report.beforeStalls(
+		[
+			'2026-12-23 10:00:00:000 [INFO] long before',
+			'2026-12-23 10:00:01:500 [INFO] what held it',
+			'2026-12-23 10:00:02:000 [ERROR] [HotPath] Keyboard hook stall: held.',
+			'2026-12-23 10:00:02:001 [INFO] after'
+		].join('\n')
+	),
+	[
+		[
+			'2026-12-23 10:00:01:500 [INFO] what held it',
+			'2026-12-23 10:00:02:000 [ERROR] [HotPath] Keyboard hook stall: held.'
+		]
+	],
+	'a stall is read beside what was logged before its alarm'
+);
 const at = (ms, text) => `2026-12-22 10:00:0${ms} [INFO] [Lifecycle] ${text}`;
 assert.deepEqual(
 	Report.readPhases(

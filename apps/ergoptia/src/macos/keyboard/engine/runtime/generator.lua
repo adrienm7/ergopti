@@ -129,6 +129,7 @@ M.REQUIREMENT_FACADE_FEATURES = {
 	["gestures/engine/actions.lua"]        = { "gestures.*" },
 	["shortcuts/engine/script_control.lua"] = { "shortcuts.script_control.*" },
 	["keyboard/engine/runtime/watchers.lua"]         = { "shortcuts.caps_word.**" },
+	["keyboard/engine/capsword_reports.lua"] = { "shortcuts.caps_word.**" },
 	["metrics/adapters/kc_bridge.lua"]      = { "metrics.**" },
 	["keyboard/engine/init.lua"]             = { why = "the remap engine that runs this generator; its feature inputs are the state fields above" },
 	["keyboard/engine/runtime/generator.lua"]        = { why = "this generator writes the physical key ledger rules; metrics reads them through kc_bridge" },

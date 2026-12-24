@@ -32,9 +32,37 @@ require("tests.lua.layouts.studio_corpus_text_contract").run(helpers, function(p
 			download = ports.download,
 		},
 	})
-end, Registry.raw_url(located, ""))
+end, Registry.raw_url(located, ""), "core.logger.engine.shim")
 
 helpers.describe("Studio corpus text ports (Linux)", function()
+	helpers.it("hands curl's classified receipt to the corpus reader (offline-corpus-text)", function()
+		local names = { "core.network.adapters.http_client", "layouts.engine.registry.registry" }
+		local saved = {}
+		for _, name in ipairs(names) do saved[name] = package.loaded[name] end
+		local seen_options, answer
+		package.loaded[names[1]] = setmetatable({
+			download = function(_, _, _, options, callback)
+				seen_options = options
+				callback({ ok = false, status = 0, error = "Could not resolve host", failure_receipt = {
+					stage = "connect", backend = "curl", failure_provenance = "verified", curl_exit = 6,
+					http_status = 0, proxy_mode = "direct", tls_verification = "enforced" } })
+				return true
+			end,
+		}, { __index = saved[names[1]] or require(names[1]) })
+		local ok, err = pcall(function()
+			package.loaded[names[2]] = nil
+			local Fresh = require(names[2])
+			Fresh._default_deps(assert(Fresh.settings())).studio_corpus_text.download("https://example.invalid/a.txt", "/tmp/a", 10,
+				function(...) answer = { ... } end)
+		end)
+		for _, name in ipairs(names) do package.loaded[name] = saved[name] end
+		if not ok then error(err, 0) end
+		helpers.assert_eq(seen_options.failure_log_level, "info", "the reader, not curl, names a missing network")
+		helpers.assert_eq(answer[1], false)
+		helpers.assert_eq(answer[2], "Could not resolve host")
+		helpers.assert_eq(type(answer[3]) == "table" and answer[3].kind, "offline")
+	end)
+
 	helpers.it("fills every port the shared read needs from the driver (studio-corpus-text)", function()
 		-- Found by what it declares, not by its path, so a move keeps the check.
 		local text = assert(helpers.read_driver_unit("studio_corpus_text = {"))

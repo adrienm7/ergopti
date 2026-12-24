@@ -49,7 +49,7 @@ local ScriptActions = require("shortcuts.engine.script_actions")
 local Json = require("core.text.engine.json")
 local Paths = require("core.fs.engine.paths")
 local NavLayer = require("keyboard.engine.layers.nav_layer")
-local Outdated = require("settings.engine.migration.outdated")
+local CatalogCheck = require("tap_hold.engine.catalog_check")
 local Codec = require("core.text.engine.toml_codec")
 
 local LOG = "tap_hold.engine.manager"
@@ -65,6 +65,7 @@ local MS_PER_SECOND = 1000
 -- Weak-key values never retain their engine key (including the bare engine).
 -- A source observation is configured-map provenance, not Hook installation.
 local nav_builds = setmetatable({}, { __mode = "k" })
+local nav_maps = setmetatable({}, { __mode = "k" })
 local original_nav_load, original_nav_capture = NavLayer.load, NavLayer.capture_source_observation
 local original_shared_root = Paths.shared_root
 local original_input_arm_state = Engine.input_arm_state
@@ -598,48 +599,6 @@ local function _tap_action_set()
 	return set
 end
 
---- Warns about every tap the configuration asks for that this driver cannot
---- run: the key would otherwise hold as configured and do nothing on a tap,
---- with the only trace a DEBUG line at each press. A tap the user's file
---- names is an outdated entry (a retired action, or one only another driver
---- runs): warned once, naming the file, not at every reload.
-local function _warn_unsupported_taps(loaded)
-	local supported = _tap_action_set()
-	for _, entry in ipairs(loaded.catalog) do
-		local key_id = entry.id
-		local key = loaded.keys[key_id]
-		local tap = key and key.enabled ~= false and key.tap_action
-		if type(tap) == "string" and tap ~= "" and tap ~= "none" and not supported[tap] then
-			if (loaded.user_fields[key_id] or {}).tap_action then
-				Outdated.report_in_file(loaded.user_path, { "tap_hold", "keys", key_id, "tap_action" },
-					"this driver runs no tap action '" .. tap .. "'; the tap does nothing")
-			else
-				Logger.warn(LOG, "Tap-hold key '%s': tap action '%s' has no Linux implementation — its tap does nothing.",
-					key_id, tap)
-			end
-		end
-	end
-end
-
---- Raises unless the catalogue's Linux column is exactly the keys the engine
---- has an evdev code for: a listed key the engine cannot remap would be a tray
---- row that does nothing, an unlisted one a key the tray cannot reach.
---- @param catalog table The loader's `catalog`, this driver's column.
-local function _check_catalog(catalog)
-	local listed = {}
-	for _, entry in ipairs(catalog) do
-		if not Engine.KEY_CODES[entry.id] then
-			error(string.format("[tap_hold.catalog] lists '%s', which the Linux engine cannot remap", entry.id), 0)
-		end
-		listed[entry.id] = true
-	end
-	for key_id in pairs(Engine.KEY_CODES) do
-		if not listed[key_id] then
-			error(string.format("[tap_hold.catalog] has no Linux entry for the engine's key '%s'", key_id), 0)
-		end
-	end
-end
-
 --- Builds a fresh engine from a loaded configuration; the old one stays until
 --- the caller publishes the result and calls _apply().
 --- @param loaded table Config.load() or Config.load_document() result.
@@ -647,7 +606,7 @@ end
 --- @return table loaded, table one_shot, table engine
 local function _build(loaded, boot)
  local issued={loaded=loaded,catalogue=copy_fields(loaded.catalog),keys=copy_fields(loaded.keys),holds=copy_fields(loaded.hold_picker)}
-	_check_catalog(loaded.catalog)
+	CatalogCheck.require_known_keys(loaded.catalog)
 	local one_shot = _read_one_shot()
 	local config_dir = assert(NativePath.dirname(_user_path), "tap-hold path needs a configuration folder")
 	local nav_eligible = nav_ports_current()
@@ -660,7 +619,7 @@ local function _build(loaded, boot)
 	if nav_eligible and nav_ports_current() then
 		nav_observation = original_nav_capture(nav_layer, nav_issuance, shared_root, config_dir)
 	end
-	_warn_unsupported_taps(loaded)
+	CatalogCheck.warn_unsupported_taps(loaded, _tap_action_set())
 	local count = 0
 	for _, key in pairs(loaded.keys) do
 		if key.enabled ~= false then count = count + 1 end
@@ -732,6 +691,7 @@ local function _build(loaded, boot)
 	-- A nonempty wrapped route remains explicitly unsupported. No record value
 	-- retains the engine key, so retirement works on LuaJIT's weak-key collector.
 	nav_builds[engine] = nav_record
+	nav_maps[engine] = nav_layer
 	Logger.info(LOG, "Tap-holds loaded: %d key(s), feature %s.", count, loaded.enabled and "on" or "off")
 	return loaded, one_shot, engine, combinations
 end
@@ -1025,6 +985,14 @@ end
 function M.keys()
 	_require_init()
 	return _loaded.keys
+end
+
+--- What the navigation layer in force puts on each key, as the user's file
+--- writes it, for the keyboard map window.
+--- @return table written key code -> binding value.
+function M.nav_layer()
+	local map = nav_maps[_engine]
+	return map and require("keyboard.engine.layers.nav_layer").written(map) or {}
 end
 
 --- The GLOBAL delay in seconds: what a key with no delay of its own waits before

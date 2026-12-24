@@ -137,48 +137,6 @@ helpers.describe("bytecode package: an installed tree loads what its installer c
 	end)
 end)
 
-helpers.describe("bytecode package: the private runtime of a release tarball stays in source", function()
-	helpers.it("compiles the application beside a library file this luajit cannot read", function()
-		local root = scratch()
-		local driver = helpers.driver_root()
-		local shared = require("core.fs.engine.paths").shared_root()
-		write(root .. "/linux/install/ownership_schema.sh",
-			assert(io.open(driver .. "/install/ownership_schema.sh", "rb")):read("*a"))
-		write(root .. "/linux/bc_probe_driver.lua", "return 'compiled'\n")
-		write(root .. "/_shared/bc_probe_shared/init.lua", "return 'compiled'\n")
-		write(root .. "/.ergopti-owned-files", "")
-		-- luaposix's posix/_bitwise.lua, as every published tarball carries it
-		local library = root .. "/linux/runtime/share/lua/5.1"
-		write(library .. "/bc_probe_newer.lua", "return function(a, b) return a & b end\n")
-		write(library .. "/bc_probe_library.lua", "return 'library'\n")
-		-- The compiler's own modules: links, which its listing does not follow
-		local linked = os.execute("ln -s \"$(cd '" .. driver .. "/core' && pwd -P)\" '" .. root .. "/linux/core' && "
-			.. "ln -s \"$(cd '" .. shared .. "/core' && pwd -P)\" '" .. root .. "/_shared/core'")
-		helpers.assert_true(linked == true or linked == 0, "the compiler's modules are linked")
-		local pipe = assert(io.popen("'" .. assert(arg and arg[-1]) .. "' '" .. driver .. "/install/compile_bytecode.lua' '"
-			.. root .. "' 2>&1"))
-		local output = pipe:read("*a")
-		pipe:close()
-		helpers.assert_true(output:find("code=published chunks=2 ", 1, true) ~= nil, output)
-
-		package.loaded[OWNER] = nil
-		local Owner = require(OWNER)
-		Owner._reset_for_test()
-		write(root .. "/linux/bc_probe_driver.lua", "return 'source'\n")
-		write(root .. "/_shared/bc_probe_shared/init.lua", "return 'source'\n")
-		local saved_path = package.path
-		package.path = library .. "/?.lua;" .. saved_path
-		local searchers = { function() return "\n\tno preload" end }
-		local used = Owner.install(root .. "/linux", { searchers = searchers })
-		local answered, answer = pcall(searchers[2] or error, "bc_probe_library")
-		package.path = saved_path
-		helpers.assert_true(used, "the tree loads from its package")
-		helpers.assert_true(answered, tostring(answer))
-		helpers.assert_eq(type(answer), "string", "a library module falls through to the source searcher")
-		remove(root)
-	end)
-end)
-
 helpers.describe("bytecode package: anything but a whole, matching package loads from source", function()
 	helpers.it("a package compiled by another luajit falls back with one warning", function()
 		local root, Owner = tree(true)

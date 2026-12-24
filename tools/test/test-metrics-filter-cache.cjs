@@ -21,11 +21,49 @@ const { installThemeTokens } = require('./support/theme-tokens.cjs');
 const root = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const { test, assertQueued, run } = createShardedTests(__filename);
+/** A day of the calendar as its tooltip writes it: « 31/12/2025 » is « mercredi 31 décembre 2025 ». */
+function calendarDay(day) {
+	const [date, month, year] = day.split('/').map(Number);
+	return new Intl.DateTimeFormat('fr', {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC'
+	}).format(new Date(Date.UTC(year, month - 1, date)));
+}
+
+/** What the pages of the apps window need beside the scripts a case loads itself. */
+const APPS_PARTS = [
+	'dom_utils.js',
+	'metrics_chart_values.js',
+	'metrics_numbers.js',
+	'view_drawings.js',
+	'activity_maps.js',
+	'answer_drawing.js',
+	'answer_charts.js',
+	'card_charts.js',
+	'metrics_answer_parts.js',
+	'metrics_apps/helpers.js',
+	'metrics_apps/state.js',
+	'metrics_apps/main.js',
+	'metrics_apps/cards.js'
+];
+
+function loadAppsParts(context, index) {
+	for (const name of APPS_PARTS) {
+		const src = name.startsWith('metrics_apps/') ? name.slice(13) : `../${name}`;
+		assert.ok(index.includes(`src="${src}"`), `${name} must be loaded by the actual page`);
+		vm.runInContext(read(name), context);
+	}
+}
+
 function appsFixture(realRender = false) {
 	const context = vm.createContext({
 		window: {},
 		document: {
 			addEventListener() {},
+			querySelectorAll: () => [],
 			getElementById() {
 				return null;
 			}
@@ -38,10 +76,7 @@ function appsFixture(realRender = false) {
 	vm.runInContext(read('_generated/metrics_general_category_aliases.js'), context);
 	vm.runInContext(read('metrics_calendar.js'), context);
 	vm.runInContext(read('metrics_manifest_keys.js'), context);
-	for (const name of ['helpers.js', 'state.js', 'main.js']) {
-		assert.ok(index.includes(`src="${name}"`), `${name} must be loaded by the actual page`);
-		vm.runInContext(read(`metrics_apps/${name}`), context);
-	}
+	loadAppsParts(context, index);
 	vm.runInContext(
 		realRender
 			? 'initDashboard = () => {};'
@@ -462,13 +497,11 @@ assertQueued(12, 'all original seven and five selection regressions must execute
 		});
 		installThemeTokens(context);
 		vm.runInContext(read('host_bridge.js'), context);
-		vm.runInContext(read('dom_utils.js'), context);
 		vm.runInContext(read('_generated/metrics_general_category_aliases.js'), context);
 		vm.runInContext(read('metrics_calendar.js'), context);
 		vm.runInContext(read('metrics_manifest_keys.js'), context);
-		// The page loads it before its charts, which write their values through it.
-		vm.runInContext(read('metrics_chart_values.js'), context);
-		for (const name of ['helpers.js', 'state.js', 'main.js', 'charts.js', 'modal.js']) {
+		loadAppsParts(context, read('metrics_apps/index.html'));
+		for (const name of ['charts.js', 'modal.js']) {
 			assert.ok(read('metrics_apps/index.html').includes(`src="${name}"`));
 			vm.runInContext(read(`metrics_apps/${name}`), context);
 		}
@@ -514,10 +547,8 @@ assertQueued(13, 'the twelve existing controls and the date sink chain must exec
 {
 	test('metrics top days escape actual aggregate switch labels', () => {
 		const context = appsFixture().context;
-		vm.runInContext(read('metrics_chart_values.js'), context);
 		vm.runInContext(read('metrics_apps/charts.js'), context);
 		vm.runInContext(read('metrics_apps/modal.js'), context);
-		vm.runInContext(read('dom_utils.js'), context);
 		const tbody = { innerHTML: '' };
 		context.document.getElementById = (id) => (id === 'top_days_tbody' ? tbody : null);
 		const hostile = '<img src=x onerror="window.pwned=true">';
@@ -574,7 +605,7 @@ test('every script of the metrics apps dashboard is loaded by its page', () => {
 assertQueued(15, 'the orphan script check must execute');
 
 // The actual page derives streaks from local calendar dates, not 24-hour buckets.
-const { loadMetricsAppsPage } = require('./support/metrics-apps-page.cjs');
+const { loadMetricsAppsPage, recordCharts } = require('./support/metrics-apps-page.cjs');
 
 /** Delivers through each actual host handler; it never computes metrics. */
 function publishLoadedAppsData(page, host, manifest, icons = {}, revision = 1, categories = {}) {
@@ -735,7 +766,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 				for (const id of ['kpi-streak-chars', 'kpi-streak-focus'])
 					assert.equal(
 						page.elements.get(id).textContent,
-						`${vector.expected} j`,
+						String(vector.expected),
 						'adjacent eligible local days must count once, including DST transitions'
 					);
 				assert.equal(
@@ -808,16 +839,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 				'app_modal_assist'
 			])
 				page.elements.set(id, page.context.document.createElement('div'));
-			const charts = [];
-			// Canvas drawing is an explicit browser boundary. The real modal
-			// owns every plotted value, selected date and rendered layout row.
-			page.context.Chart = class ModalChartPort {
-				constructor(port, config) {
-					charts.push(config);
-				}
-				destroy() {}
-			};
-			page.elements.get('app_modal_hourly').getContext = () => ({ kind: 'modal' });
+			const charts = recordCharts(page.context);
 			vm.runInContext(
 				`currentPeriod = ${JSON.stringify(vector.period)}; currentSelectedDate = ${JSON.stringify(vector.anchor || '2026-10-27')}; currentWeekdayFilter = ${vector.weekdays === null ? 'null' : `new Set(${JSON.stringify(vector.weekdays)})`};`,
 				page.context
@@ -849,19 +871,17 @@ for (const host of ['windows', 'macos', 'linux']) {
 				vector.chars,
 				'the actual aggregate must receive the selected date scope'
 			);
-			assert.equal(
-				charts.length,
-				0,
-				'the selected modal canvas must not be rendered by unrelated charts'
-			);
 			page.context.openAppDrilldown('Editor');
 			if (vector.chars === 0) {
-				assert.equal(charts.length, 0, 'a completely excluded app cannot acquire a modal chart');
+				assert.equal(
+					charts.app_modal_hourly,
+					undefined,
+					'a completely excluded app cannot acquire a modal chart'
+				);
 			} else {
 				assert.equal(page.elements.get('app_modal_title').textContent, 'Editor');
-				assert.equal(page.elements.get('app_drilldown_modal').style.display, 'flex');
-				assert.equal(charts.length, 1, 'the actual modal must publish one chart');
-				const series = Array.from(charts[0].data.datasets[0].data);
+				assert.equal(page.elements.get('app_drilldown_modal').hidden, false);
+				const series = Array.from(charts.app_modal_hourly.points, ({ value }) => value);
 				assert.equal(series.length, 24);
 				assert.equal(
 					series[12],
@@ -1045,7 +1065,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 			});
 			assert.equal(
 				goal.textContent,
-				'120 min',
+				'120\u00A0min',
 				'the existing daily-goal default remains unchanged'
 			);
 			assert.equal(
@@ -1063,10 +1083,13 @@ for (const host of ['windows', 'macos', 'linux']) {
 				);
 				assert.equal(
 					goal.textContent,
-					`${expectedGoal} min`,
+					`${expectedGoal}\u00A0min`,
 					'accepting the current proposal cannot reset the goal to its initial default'
 				);
-				assert.equal(page.elements.get('kpi-goal-progress').textContent, `1 / ${expectedGoal} min`);
+				assert.equal(
+					page.elements.get('kpi-goal-progress').textContent,
+					`1 / ${expectedGoal}\u00A0min`
+				);
 				assert.equal(
 					listeners.get('click').length,
 					1,
@@ -1194,16 +1217,16 @@ for (const host of ['windows', 'macos', 'linux']) {
 				const html = page.elements.get('activity_calendar_container').innerHTML;
 				assert.equal((html.match(/<title>/g) || []).length, 365);
 				assert.ok(
-					html.includes(`<title>${vector.today} — `),
+					html.includes(`<title>${calendarDay(vector.today)} — `),
 					'local today must remain in the rendered year'
 				);
 				assert.ok(
-					!html.includes(`<title>${vector.future} — `),
+					!html.includes(`<title>${calendarDay(vector.future)} — `),
 					'a UTC date change must not insert tomorrow'
 				);
 				if (vector.archived) {
 					const unit = page.context.escapeHtml(page.context._t('ui_apps.col_chars'));
-					assert.ok(html.includes(`<title>${vector.archived} — 2 ${unit}</title>`));
+					assert.ok(html.includes(`<title>${calendarDay(vector.archived)} — 2 ${unit}</title>`));
 				}
 				assert.equal(
 					page.diagnostics.some((entry) => entry.level === 'error'),
@@ -1287,32 +1310,21 @@ const timelineCases = [
 		name: 'same month/day across years',
 		period: 'all',
 		dates: ['2026-01-01', '2025-01-01'],
-		labels: ['01/01/2025', '01/01/2026']
+		labels: ['1 janv. 2025', '1 janv. 2026']
 	},
 	{
 		name: 'weekly year boundary',
 		period: 'week',
 		dates: ['2026-01-01', '2025-12-31'],
-		labels: ['31/12/2025', '01/01/2026']
+		labels: ['31 déc.', '1 janv.']
 	},
-	{ name: 'hourly day view', period: 'day', dates: ['2026-01-01'], labels: ['09h', '10h'] }
+	{ name: 'hourly day view', period: 'day', dates: ['2026-01-01'], labels: ['09 h', '10 h'] }
 ];
 for (const host of ['windows', 'macos', 'linux']) {
 	for (const vector of timelineCases) {
 		test(`${host} chart preserves distinct dates for ${vector.name}`, () => {
 			const page = loadMetricsAppsPage(host);
-			const charts = [];
-			page.elements.set('timeline_chart_title', page.context.document.createElement('div'));
-			const canvas = page.context.document.createElement('canvas');
-			canvas.getContext = () => ({ owner: 'timeline' });
-			page.elements.set('timeline_stacked_chart', canvas);
-			page.context.Chart = class ChartPort {
-				constructor(port, config) {
-					assert.equal(port.owner, 'timeline');
-					charts.push(config);
-				}
-				destroy() {}
-			};
+			const charts = recordCharts(page.context);
 			vm.runInContext(
 				`currentPeriod=${JSON.stringify(vector.period)};currentSelectedDate='2026-01-01';`,
 				page.context
@@ -1331,11 +1343,14 @@ for (const host of ['windows', 'macos', 'linux']) {
 				])
 			);
 			publishLoadedAppsData(page, host, manifest);
-			const chart = charts.at(-1);
-			assert.deepEqual(Array.from(chart.data.labels), vector.labels);
+			const { points } = charts.timeline_stacked_chart;
 			assert.deepEqual(
-				Array.from(chart.data.datasets[0].data),
-				vector.period === 'day' ? [600000 / 3600000, 1200000 / 3600000] : [2, 1]
+				Array.from(points, ({ name }) => name.replace(/\s/g, ' ')),
+				vector.labels
+			);
+			assert.deepEqual(
+				Array.from(points, ({ values }) => values[0]),
+				vector.period === 'day' ? [10, 20] : [2, 1]
 			);
 			assert.equal(page.context.getAggregatedData().rich.date_range.days, vector.dates.length);
 			assert.equal(
@@ -1392,9 +1407,9 @@ for (const host of ['windows', 'macos', 'linux']) {
 				'data keys must never mutate shared object prototypes'
 			);
 			const html = page.elements.get('top_windows_tbody').innerHTML;
-			assert.ok(html.includes(`title="${title}"`));
+			assert.ok(html.includes(`<td>${title}</td>`));
 			assert.ok(html.includes('>7</td>'));
-			assert.ok(html.includes('>3m</td>'));
+			assert.ok(html.includes('>3\u00A0min</td>'));
 			assert.equal(
 				page.diagnostics.some((entry) => entry.level === 'error'),
 				false
@@ -1654,7 +1669,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 					assert.notEqual(withOutlier.recentColour, baseline.recentColour);
 					assert.ok(
 						withOutlier.html.includes(
-							`2 ${withOutlier.page.context._t('ui_typing.calendar_active_days')} · ${withOutlier.page.context.format_number(100020)} ${withOutlier.page.context._t('ui_typing.calendar_chars')}`
+							`2 ${withOutlier.page.context._t('ui_typing.calendar_active_days')} · ${withOutlier.page.context.number_text(100020)} ${withOutlier.page.context._t('ui_typing.calendar_chars')}`
 						),
 						'included boundaries contribute to the actual annual summary'
 					);
@@ -2606,8 +2621,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	for (const vector of ribbonCategoryCases) {
 		test(`${host} native category remains literal ribbon text: ${vector.name}`, () => {
 			const page = loadMetricsAppsPage(host);
-			for (const id of ['ribbon_container', 'ribbon_legend'])
-				page.elements.set(id, page.context.document.createElement('div'));
+			page.elements.set('ribbon_container', page.context.document.createElement('div'));
 			const manifest = {
 				'2026-10-27': {
 					Editor: {
@@ -2631,7 +2645,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 				svg.includes(`09h — ${vector.escaped} (`),
 				'custom native categories remain escaped literal tooltip text'
 			);
-			assert.ok(page.elements.get('ribbon_legend').innerHTML.includes(vector.escaped));
+			assert.ok(svg.includes(`<p>1 ${vector.escaped}</p>`), 'and in the caption that numbers them');
 			assert.equal(
 				svg.includes('<rect data-category-marker='),
 				false,
@@ -3131,7 +3145,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 					(html.match(/class="shortcut-chip shortcut-key-control"/g) || []).length,
 					vector.controls
 				);
-				assert.equal((html.match(/>→<\/span>/g) || []).length, vector.arrows);
+				assert.equal((html.match(/>→<\/small>/g) || []).length, vector.arrows);
 				assert.equal(
 					page.diagnostics.some((entry) => entry.level === 'error'),
 					false
@@ -4180,10 +4194,6 @@ for (const host of ['windows', 'macos', 'linux']) {
 			'top_sessions_tbody'
 		])
 			page.elements.set(id, page.context.document.createElement('div'));
-		page.context.Chart = class {
-			destroy() {}
-		};
-		page.elements.get('app_modal_hourly').getContext = () => ({});
 		vm.runInContext("currentPeriod = 'all';", page.context);
 		publishLoadedAppsData(page, host, {
 			'2026-10-01': { Editor: { session_longest_ms: 120000, session_longest_chars: 10 } },
@@ -4323,14 +4333,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 			'app_modal_assist'
 		])
 			page.elements.set(id, page.context.document.createElement('div'));
-		const charts = [];
-		page.context.Chart = class {
-			constructor(_port, config) {
-				charts.push(config);
-			}
-			destroy() {}
-		};
-		page.elements.get('app_modal_hourly').getContext = () => ({});
+		const drawn = recordCharts(page.context);
 		publishLoadedAppsData(page, host, {
 			'2026-10-01': {
 				Editor: {
@@ -4357,7 +4360,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		assert.equal(agg.apps.Editor.chars, 2);
 		page.context.window._lastAggData = agg;
 		page.context.openAppDrilldown('Editor');
-		assert.equal(charts[0].data.datasets[0].data[12], 2);
+		assert.equal(drawn.app_modal_hourly.points[12].value, 2);
 		const layouts = page.elements.get('app_modal_layouts').innerHTML;
 		assert.match(layouts, /VisibleLayout/);
 		assert.doesNotMatch(layouts, /HiddenLayout/);
@@ -4376,7 +4379,8 @@ for (const host of ['windows', 'macos', 'linux']) {
 		const colour = () => {
 			page.context.renderActivityCalendar();
 			const html = page.elements.get('activity_calendar_container').innerHTML;
-			const match = html.match(/fill="([^"]+)"><title>6\/11\/2025 — 100 [^<]+<\/title>/);
+			const words = `${calendarDay('6/11/2025')} — 100 `;
+			const match = new RegExp(`class="([^"]+)"><title>${words}[^<]+</title>`).exec(html);
 			assert.ok(match, 'the visible day is rendered with its real count');
 			return match[1];
 		};
@@ -4407,16 +4411,18 @@ for (const host of ['windows', 'macos', 'linux']) {
 		});
 		vm.runInContext("currentPeriod = 'day'; currentSelectedDate = '2026-10-02';", page.context);
 		page.context.renderDayTimeline(page.context.getAggregatedData());
-		const html = page.elements.get('day_timeline_container').innerHTML;
-		const bar = html.match(
-			/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="18"[^>]*><title>Editor/
-		);
-		assert.ok(bar, 'the actual SVG includes the application contribution');
-		assert.ok(
-			Number(bar[1]) + Number(bar[2]) <= 38 + 720,
-			'the bar stays inside the one-hour track'
-		);
-		assert.match(html, /Editor · 3h/);
+		const bars = () =>
+			Array.from(
+				page.elements
+					.get('day_timeline_container')
+					.innerHTML.matchAll(
+						/<rect class="tint-\d" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"><title>(Editor|Other) · ([^(]+) \(/g
+					)
+			);
+		const one = bars();
+		assert.equal(one.length, 1, 'the actual SVG includes the application contribution');
+		assert.ok(Number(one[0][2]) >= 0, 'three estimated hours stay inside the plot');
+		assert.equal(one[0][6].replace(/\s/g, ' '), '3 h 00');
 		publishLoadedAppsData(
 			page,
 			host,
@@ -4430,207 +4436,119 @@ for (const host of ['windows', 'macos', 'linux']) {
 			2
 		);
 		page.context.renderDayTimeline(page.context.getAggregatedData());
-		const two = page.elements.get('day_timeline_container').innerHTML;
-		const bars = [
-			...two.matchAll(
-				/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="18"[^>]*><title>(?:Editor|Other)/g
-			)
-		];
-		assert.equal(bars.length, 2);
-		assert.ok(bars.every((m) => Number(m[1]) + Number(m[2]) <= 38 + 720));
-		assert.equal(Number(bars[0][2]) / Number(bars[1][2]), 2);
+		const two = bars();
+		assert.equal(two.length, 2);
+		assert.ok(two.every((bar) => Number(bar[2]) >= 0));
+		// A drawn unit is kept between two parts.
+		assert.ok(Math.abs((Number(two[0][4]) + 1) / (Number(two[1][4]) + 1) - 2) < 0.02);
 	});
 }
 
-test('apps daily charts retain sub-minute focus and category time', () => {
+/** The points of one recorded chart, as plain numbers. */
+const recorded = (chart) =>
+	Array.from(chart.points, (point) => (point.values ? Array.from(point.values) : point.value));
+
+/** The apps window with its real drawings, their charts kept instead of their markup. */
+function recordedApps(manifest) {
 	const fixture = appsFixture();
 	const context = fixture.context;
-	vm.runInContext(read('metrics_chart_values.js'), context);
 	vm.runInContext(read('metrics_apps/charts.js'), context);
-	const canvases = {
-		daily_trio_chart: { getContext: () => 'trio' },
-		daily_categories_chart: { getContext: () => 'categories' }
-	};
-	context.document.getElementById = (id) => canvases[id] || null;
-	const charts = {};
-	context.Chart = class {
-		constructor(owner, config) {
-			charts[owner] = config;
-		}
-		destroy() {}
-	};
-	context.window.bootstrapMetricsAppsData(
-		{
-			'2026-10-25': { Editor: { category: 'development', app_time_ms: 1000, chars: 1 } },
-			'2026-10-26': { Editor: { category: 'development', app_time_ms: 10000, chars: 1 } },
-			'2026-10-27': { Editor: { category: 'development', app_time_ms: 18000, chars: 1 } }
-		},
-		{},
-		{}
-	);
+	const charts = recordCharts(context);
+	context.window.bootstrapMetricsAppsData(manifest, {}, {});
 	fixture.set("currentPeriod = 'all';");
-	const aggregate = fixture.get();
-	context.renderDailyTrajectories(aggregate);
-	for (const [index, ms] of [1000, 10000, 18000].entries()) {
-		assert.equal(charts.trio.data.datasets[0].data[index], ms / 3600000);
-		assert.equal(charts.categories.data.datasets[0].data[index], ms / 3600000);
-	}
+	return { context, charts, aggregate: fixture.get() };
+}
+
+test('apps daily charts retain sub-minute focus and category time', () => {
+	const day = (ms) => ({ Editor: { category: 'development', app_time_ms: ms, chars: 1 } });
+	const { context, charts, aggregate } = recordedApps({
+		'2026-10-25': day(1000),
+		'2026-10-26': day(10000),
+		'2026-10-27': day(18000)
+	});
+	context.renderTypes(aggregate);
+	assert.deepEqual(
+		recorded(charts.timeline_stacked_chart),
+		[1000, 10000, 18000].map((ms) => [ms / 60000]),
+		'under an hour the days are drawn in minutes, unrounded'
+	);
 });
 test('apps overview charts retain sub-minute durations', () => {
-	const fixture = appsFixture();
-	const context = fixture.context;
-	const canvases = {
-		apps_bar_chart: { getContext: () => 'apps' },
-		category_pie_chart: { getContext: () => 'categories' },
-		timeline_stacked_chart: { getContext: () => 'timeline' },
-		timeline_chart_title: {}
-	};
-	context.document.getElementById = (id) => canvases[id] || null;
-	const charts = {};
-	context.Chart = class {
-		constructor(owner, config) {
-			charts[owner] = config;
-		}
-		destroy() {}
-	};
-	context.window.bootstrapMetricsAppsData(
-		{ '2026-10-27': { Editor: { category: 'development', app_time_ms: 10000 } } },
-		{},
-		{}
-	);
-	fixture.set("currentPeriod = 'all';");
-	const aggregate = fixture.get();
-	const apps = [
-		{ name: 'Editor', category: 'development', score: 0, timeMs: aggregate.apps.Editor.time_ms }
-	];
-	context.updateCharts(apps, aggregate);
-	assert.equal(charts.apps.data.datasets[0].data[0], 10000 / 3600000);
-	assert.equal(charts.categories.data.datasets[0].data[0], 10000 / 3600000);
-	assert.equal(charts.timeline.data.datasets[0].data[0], 10000 / 3600000);
+	const { context, charts, aggregate } = recordedApps({
+		'2026-10-27': { Editor: { category: 'development', app_time_ms: 10000 } }
+	});
+	context.renderTypes(aggregate);
+	assert.deepEqual(recorded(charts.types_chart), [10000]);
+	assert.deepEqual(recorded(charts.timeline_stacked_chart), [[10000 / 60000]]);
 });
 test('apps hourly speed chart retains slow observed typing', () => {
-	const fixture = appsFixture();
-	const context = fixture.context;
-	vm.runInContext(read('metrics_chart_values.js'), context);
-	vm.runInContext(read('metrics_apps/charts.js'), context);
-	context.document.getElementById = (id) =>
-		id === 'cpm_by_hour_chart' ? { getContext: () => 'hourly' } : null;
-	let chart;
-	context.Chart = class {
-		constructor(_owner, config) {
-			chart = config;
-		}
-		destroy() {}
-	};
-	const chartLibrary = vm.createContext({});
-	vm.runInContext(read('vendor/chart.umd.js'), chartLibrary);
-	context.Chart.defaults = chartLibrary.Chart.defaults;
-	context.window.bootstrapMetricsAppsData(
-		{
-			'2026-10-25': { Editor: { chars: 1, app_time_ms: 180000, hourly: { 12: { c: 1 } } } }
-		},
-		{},
-		{}
-	);
-	fixture.set("currentPeriod = 'all';");
-	context.renderCpmByHourChart(fixture.get());
-	assert.equal(chart.data.datasets[0].data[12], 1);
-	assert.equal(chart.data.datasets[1].data[12], 1 / 3);
-	const label = chart.options.plugins.tooltip.callbacks.label;
-	assert.equal(
-		label({ dataset: { label: 'CPM', yAxisID: 'y_cpm' }, parsed: { y: 1 / 3 } }),
-		'CPM: 0'
-	);
+	const { context, charts, aggregate } = recordedApps({
+		'2026-10-25': { Editor: { chars: 1, app_time_ms: 180000, hourly: { 12: { c: 1 } } } }
+	});
+	context.renderCpmByHourChart(aggregate);
+	assert.equal(recorded(charts.cpm_by_hour_chart)[12], 1 / 3);
+	assert.equal(charts.cpm_by_hour_chart.points.length, 24);
 });
 test('apps category speed chart retains slow observed typing', () => {
-	const fixture = appsFixture(true);
-	const context = fixture.context;
-	vm.runInContext(read('dom_utils.js'), context);
-	vm.runInContext(read('metrics_apps/modal.js'), context);
-	vm.runInContext(read('metrics_chart_values.js'), context);
-	vm.runInContext(read('metrics_apps/charts.js'), context);
-	const elements = {
-		'kpi-switches': {},
-		'kpi-unlocks': {},
-		'kpi-wifi': {},
-		cpm_by_category_chart: { getContext: () => 'categories' },
-		'render-error-banner': { remove() {} }
-	};
-	context.document.getElementById = (id) => elements[id] || null;
-	context.document.createElement = () => ({ style: {}, appendChild() {}, addEventListener() {} });
-	let chart;
-	context.Chart = class {
-		constructor(_owner, config) {
-			chart = config;
+	const { context, charts, aggregate } = recordedApps({
+		'2026-10-25': {
+			Editor: { category: 'development', chars: 1, app_time_ms: 180000, hourly: { 12: { c: 1 } } }
 		}
-		destroy() {}
-	};
-	const chartLibrary = vm.createContext({});
-	vm.runInContext(read('vendor/chart.umd.js'), chartLibrary);
-	context.Chart.defaults = chartLibrary.Chart.defaults;
-	context.window.bootstrapMetricsAppsData(
-		{
-			'2026-10-25': {
-				Editor: { category: 'development', chars: 1, app_time_ms: 180000, hourly: { 12: { c: 1 } } }
-			}
-		},
-		{},
-		{}
-	);
-	fixture.set("currentPeriod = 'all';");
-	context.renderDashboard();
-	assert.ok(
-		!elements['render-error-banner'].textContent,
-		elements['render-error-banner'].textContent
-	);
-	assert.equal(chart.data.datasets[0].data[0], 1 / 3);
-	assert.equal(
-		chart.options.plugins.tooltip.callbacks.label({
-			dataset: { label: 'CPM' },
-			parsed: { y: 1 / 3 }
-		}),
-		'CPM: 0'
-	);
+	});
+	context.renderCpmByCategoryChart(aggregate);
+	assert.deepEqual(recorded(charts.cpm_by_category_chart), [1 / 3]);
 });
 test('apps daily active-ratio chart retains small observed ratios', () => {
-	const fixture = appsFixture();
-	const context = fixture.context;
-	vm.runInContext(read('metrics_chart_values.js'), context);
-	vm.runInContext(read('metrics_apps/charts.js'), context);
-	context.document.getElementById = (id) =>
-		id === 'daily_active_ratio_chart' ? { getContext: () => 'ratio' } : null;
-	let chart;
-	context.Chart = class {
-		constructor(_owner, config) {
-			chart = config;
+	const { context, charts, aggregate } = recordedApps({
+		'2026-10-25': { Editor: { chars: 2, time: 30, app_time_ms: 180000 } },
+		'2026-10-26': { Editor: { chars: 2, time: 5996, app_time_ms: 10000 } },
+		'2026-10-27': { Editor: { chars: 2, time: 6000, app_time_ms: 10000 } }
+	});
+	context.renderDailyTrajectories(aggregate);
+	assert.deepEqual(recorded(charts.daily_active_ratio_chart), [
+		(30 / 180000) * 100,
+		(5996 / 10000) * 100,
+		60
+	]);
+});
+
+test('apps keep-awake time leaves every rollup the headline leaves (apps-awake-2026-12-23)', () => {
+	const { context, charts, aggregate } = recordedApps({
+		'2026-10-25': {
+			Editor: {
+				category: 'development',
+				app_time_ms: 7200000,
+				awake_ms: 3600000,
+				chars: 10,
+				hourly: { 12: { c: 10, time_ms: 7200000 } }
+			}
 		}
-		destroy() {}
-	};
-	const chartLibrary = vm.createContext({});
-	vm.runInContext(read('vendor/chart.umd.js'), chartLibrary);
-	context.Chart.defaults = chartLibrary.Chart.defaults;
-	context.window.bootstrapMetricsAppsData(
-		{
-			'2026-10-25': { Editor: { chars: 2, time: 30, app_time_ms: 180000 } },
-			'2026-10-26': { Editor: { chars: 2, time: 5996, app_time_ms: 10000 } },
-			'2026-10-27': { Editor: { chars: 2, time: 6000, app_time_ms: 10000 } }
-		},
-		{},
-		{}
-	);
-	fixture.set("currentPeriod = 'all';");
-	context.renderDailyTrajectories(fixture.get());
-	assert.equal(chart.data.datasets[0].data[0], (30 / 180000) * 100);
-	assert.equal(
-		chart.data.datasets[0].backgroundColor[1],
-		chart.data.datasets[0].backgroundColor[2]
-	);
-	assert.equal(
-		chart.options.plugins.tooltip.callbacks.label({
-			dataset: { label: 'Actif' },
-			parsed: { y: (30 / 180000) * 100 }
-		}),
-		'Actif: 0'
+	});
+	const { rich } = aggregate;
+	assert.equal(rich.time.focus_ms, 3600000, 'the headline leaves the time kept awake');
+	assert.equal(rich.by_date['2026-10-25'].time_ms, 3600000, 'and the day');
+	assert.equal(Object.values(rich.by_category)[0].time_ms, 3600000, 'and the category');
+	assert.equal(rich.by_hour['12'].time_ms, 3600000, 'and the hour');
+	assert.equal(rich.prod_split.neutral_ms, 3600000, 'and the productivity');
+	assert.equal(rich.timeline_day.rows[0].ms, 3600000, 'and the strip of the day');
+	context.renderTypes(aggregate);
+	assert.deepEqual(recorded(charts.types_chart), [3600000]);
+	vm.runInContext('currentCountAwake = true;', context);
+	assert.equal(context.getAggregatedData().rich.by_date['2026-10-25'].time_ms, 7200000);
+});
+
+test('apps comparator survives a period without a previous one (apps-compare-2026-12-23)', () => {
+	const { context } = recordedApps({ '2026-10-25': { Editor: { app_time_ms: 60000, chars: 7 } } });
+	const elements = { 'compare-panel': {}, 'compare-window': {}, 'compare-rows': {} };
+	context.document.getElementById = (id) => elements[id] || null;
+	vm.runInContext("currentCompareEnabled = true; currentSelectedDate = '2026-10-25';", context);
+	context.renderComparator(context.getAggregatedData());
+	assert.equal(elements['compare-rows'].innerHTML.includes('>7<'), false);
+	vm.runInContext("currentPeriod = 'day';", context);
+	context.renderComparator(context.getAggregatedData());
+	assert.ok(
+		elements['compare-rows'].innerHTML.includes('>7<'),
+		'choosing « all » once must not leave the panel without its rows'
 	);
 });
 for (const host of ['windows', 'macos', 'linux']) {
@@ -4733,71 +4651,31 @@ for (const host of ['windows', 'macos', 'linux']) {
 	});
 }
 
-test('apps radial top eight use the same focus ranking as the top-app bars', () => {
-	const fixture = appsFixture(true);
-	const context = fixture.context;
-	for (const name of [
-		'dom_utils.js',
-		'metrics_chart_values.js',
-		'metrics_apps/modal.js',
-		'metrics_apps/charts.js'
-	])
-		vm.runInContext(read(name), context);
-	const elements = {
-		'kpi-switches': {},
-		'kpi-unlocks': {},
-		'kpi-wifi': {},
-		'render-error-banner': { remove() {} },
-		radial_top8_chart: { getContext: () => 'radial' },
-		apps_bar_chart: { getContext: () => 'bar' }
-	};
-	context.document.getElementById = (id) => elements[id] || null;
-	context.document.createElement = () => ({ style: {}, appendChild() {}, addEventListener() {} });
-	const charts = {};
-	context.Chart = class {
-		constructor(owner, config) {
-			charts[owner] = config;
-		}
-		destroy() {}
-	};
+test('apps time and text use the same ranking as the time per application', () => {
 	const apps = {};
 	for (let i = 1; i <= 9; i++) apps[`App${String(i).padStart(2, '0')}`] = { app_time_ms: i * 1000 };
-	context.window.bootstrapMetricsAppsData({ '2026-10-25': apps }, {}, {});
-	fixture.set("currentPeriod = 'all';");
-	context.renderDashboard();
-	assert.ok(
-		!elements['render-error-banner'].textContent,
-		elements['render-error-banner'].textContent
+	const { context, charts, aggregate } = recordedApps({ '2026-10-25': apps });
+	vm.runInContext(read('metrics_apps/answers.js'), context);
+	const ranked = context.rankApps(aggregate);
+	context.renderTimeAndText(aggregate, ranked);
+	const expected = ['App09', 'App08', 'App07', 'App06', 'App05', 'App04', 'App03', 'App02'];
+	assert.deepEqual(
+		Array.from(charts.time_and_text_chart.points, ({ name }) => name),
+		expected
 	);
-	assert.deepEqual(Array.from(charts.radial.data.labels), [
-		'App09',
-		'App08',
-		'App07',
-		'App06',
-		'App05',
-		'App04',
-		'App03',
-		'App02'
-	]);
-	assert.deepEqual(Array.from(charts.bar.data.labels), [
-		'App09',
-		'App08',
-		'App07',
-		'App06',
-		'App05',
-		'App04',
-		'App03'
-	]);
+	let answer;
+	context.AnswerCharts.columns = (chart) => (answer = chart);
+	context.window._lastAggData = aggregate;
+	context.screenAnswer('apps').draw({ width: 600, height: 180 });
+	assert.deepEqual(
+		Array.from(answer.points, ({ name }) => name),
+		expected
+	);
 });
 test('apps error ranking admits a qualifying application with no corrections', () => {
 	const fixture = appsFixture(true);
 	const context = fixture.context;
-	for (const name of [
-		'dom_utils.js',
-		'metrics_chart_values.js',
-		'metrics_apps/modal.js',
-		'metrics_apps/charts.js'
-	])
+	for (const name of ['metrics_apps/modal.js', 'metrics_apps/charts.js'])
 		vm.runInContext(read(name), context);
 	const elements = {
 		'kpi-switches': {},
@@ -4809,6 +4687,8 @@ test('apps error ranking admits a qualifying application with no corrections', (
 	};
 	context.document.getElementById = (id) => elements[id] || null;
 	context.document.createElement = () => ({ style: {}, appendChild() {}, addEventListener() {} });
+	context.window._i18n_locale = 'fr';
+	context.window._i18n_strings = { 'ui_apps.kpi_backspace_share': '{share} de retours arrière' };
 	context.window.bootstrapMetricsAppsData(
 		{
 			'2026-10-25': { Editor: { chars: 200, bs_total: 0, app_time_ms: 20000 } }
@@ -4823,17 +4703,12 @@ test('apps error ranking admits a qualifying application with no corrections', (
 		elements['render-error-banner'].textContent
 	);
 	assert.equal(elements['kpi-tx-error-app'].textContent, 'Editor');
-	assert.equal(elements['kpi-tx-error-app-detail'].textContent, '0.0 % de backspaces');
+	assert.equal(elements['kpi-tx-error-app-detail'].textContent, '0,0\u00A0% de retours arrière');
 });
 test('apps recovery ranking admits qualifying zero-delay corrections', () => {
 	const fixture = appsFixture(true);
 	const context = fixture.context;
-	for (const name of [
-		'dom_utils.js',
-		'metrics_chart_values.js',
-		'metrics_apps/modal.js',
-		'metrics_apps/charts.js'
-	])
+	for (const name of ['metrics_apps/modal.js', 'metrics_apps/charts.js'])
 		vm.runInContext(read(name), context);
 	const elements = {
 		'kpi-switches': {},
@@ -4845,6 +4720,8 @@ test('apps recovery ranking admits qualifying zero-delay corrections', () => {
 	};
 	context.document.getElementById = (id) => elements[id] || null;
 	context.document.createElement = () => ({ style: {}, appendChild() {}, addEventListener() {} });
+	context.window._i18n_locale = 'fr';
+	context.window._i18n_strings = { 'ui_apps.kpi_on_average': '{duration} en moyenne' };
 	context.window.bootstrapMetricsAppsData(
 		{
 			'2026-10-25': { Editor: { chars: 5, recovery_time_count: 5, recovery_time_sum_ms: 0 } }
@@ -4859,39 +4736,11 @@ test('apps recovery ranking admits qualifying zero-delay corrections', () => {
 		elements['render-error-banner'].textContent
 	);
 	assert.equal(elements['kpi-tx-recovery-app'].textContent, 'Editor');
-	assert.equal(elements['kpi-tx-recovery-app-detail'].textContent, '0 ms en moyenne');
-});
-test('apps burst histogram labels the open-ended class above 500', () => {
-	const fixture = appsFixture();
-	const context = fixture.context;
-	vm.runInContext(read('metrics_chart_values.js'), context);
-	vm.runInContext(read('metrics_apps/charts.js'), context);
-	context.document.getElementById = (id) =>
-		id === 'burst_histogram_chart' ? { getContext: () => 'bursts' } : null;
-	let chart;
-	context.Chart = class {
-		constructor(_owner, config) {
-			chart = config;
-		}
-		destroy() {}
-	};
-	context.window.bootstrapMetricsAppsData(
-		{
-			'2026-10-25': { Editor: { burst_length_buckets: { 500: 2, '500+': 1 } } }
-		},
-		{},
-		{}
-	);
-	fixture.set("currentPeriod = 'all';");
-	context.renderBurstHistogram(fixture.get());
-	assert.deepEqual(Array.from(chart.data.labels), ['≤ 500', '> 500']);
-	assert.deepEqual(Array.from(chart.data.datasets[0].data), [2, 1]);
+	assert.equal(elements['kpi-tx-recovery-app-detail'].textContent, '0\u00A0ms en moyenne');
 });
 test('apps transition diagram keeps prototype-named applications on both sides', () => {
 	const fixture = appsFixture();
 	const context = fixture.context;
-	vm.runInContext(read('dom_utils.js'), context);
-	vm.runInContext(read('metrics_chart_values.js'), context);
 	vm.runInContext(read('metrics_apps/charts.js'), context);
 	const container = {};
 	context.document.getElementById = (id) => (id === 'sankey_container' ? container : null);
@@ -4992,12 +4841,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 test('apps muted duration is not presented as a focus-time percentage', () => {
 	const fixture = appsFixture(true);
 	const context = fixture.context;
-	for (const name of [
-		'dom_utils.js',
-		'metrics_chart_values.js',
-		'metrics_apps/modal.js',
-		'metrics_apps/charts.js'
-	])
+	for (const name of ['metrics_apps/modal.js', 'metrics_apps/charts.js'])
 		vm.runInContext(read(name), context);
 	const elements = {
 		'kpi-switches': {},
@@ -5238,12 +5082,7 @@ test('linux rhythm displays a measured zero inter-key delay', () => {
 test('apps focus latency displays measured zero and distinguishes absence', () => {
 	const fixture = appsFixture(true);
 	const context = fixture.context;
-	for (const name of [
-		'dom_utils.js',
-		'metrics_chart_values.js',
-		'metrics_apps/modal.js',
-		'metrics_apps/charts.js'
-	])
+	for (const name of ['metrics_apps/modal.js', 'metrics_apps/charts.js'])
 		vm.runInContext(read(name), context);
 	const tbody = {
 		children: [],
@@ -5305,13 +5144,16 @@ test('apps focus latency displays measured zero and distinguishes absence', () =
 	fixture.set("currentPeriod = 'all';");
 	context.renderDashboard();
 	assert.ok(!elements['render-error-banner'].textContent);
-	assert.equal(elements['kpi-tx-focus-lat'].textContent, '0 ms');
-	assert.equal(tbody.children[0].children[6].textContent, '0 ms');
+	assert.equal(elements['kpi-tx-focus-lat'].textContent, '0\u00A0ms');
+	assert.equal(tbody.children[0].children[6].textContent, '0\u00A0ms');
 	assert.equal(tbody.children[1].children[6].textContent, '—');
 	context.openAppDrilldown('Editor');
-	assert.match(elements['app_modal_tiles'].innerHTML, />Focus<\/p>\s*<p[^>]*>0 ms<\/p>/);
+	assert.match(
+		elements['app_modal_tiles'].innerHTML,
+		/<dt>Focus<\/dt>\s*<dd><strong>0\u00A0ms<\/strong>/
+	);
 	context.openAppDrilldown('Other');
-	assert.match(elements['app_modal_tiles'].innerHTML, />Focus<\/p>\s*<p[^>]*>—<\/p>/);
+	assert.match(elements['app_modal_tiles'].innerHTML, /<dt>Focus<\/dt>\s*<dd><strong>—<\/strong>/);
 });
 for (const host of ['linux', 'macos', 'windows'])
 	test(`${host} dominant category preserves a colon in the fallback name`, () => {

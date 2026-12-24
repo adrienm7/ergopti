@@ -268,7 +268,8 @@ const MACOS_MODULES = {
 	update_check: 'updater/ui/update_check.lua',
 	user_workflows: 'shortcuts/ui/menu/user_workflows.lua',
 	keep_awake_library: 'menu/ui/keep_awake_library.lua',
-	ergotype: 'layouts/ui/ergotype.lua'
+	ergotype: 'layouts/ui/ergotype.lua',
+	keyboard_map: 'keyboard/ui/keyboard_map.lua'
 };
 
 // Apps deliberately not value-checked on macOS, each with the reason. A stale
@@ -291,6 +292,13 @@ const MACOS_EXCLUSIONS = {
 // literal `w<W> h<H>` (Show/placeholder) and `NAME_WIDTH := <W>` globals. The
 // value is always interpolated from the manifest so this cannot pass on drift.
 const WINDOWS_APPS = {
+	keyboard_map: {
+		file: 'keyboard/ui/keyboard_map_window.ahk',
+		checks: () => [
+			/KEYBOARD_MAP_APP_ID := WindowApp\.KEYBOARD_MAP\b/,
+			/WebViewHost\.TryOpen\(\s*KEYBOARD_MAP_APP_ID\b/
+		]
+	},
 	ergotype: {
 		file: 'layouts/ui/typing_trainer_window.ahk',
 		// The window passes the app id through its constant, read from the

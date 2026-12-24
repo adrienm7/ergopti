@@ -57,7 +57,7 @@ local function fakes(served)
 			local function answer()
 				for suffix, body in pairs(state.served) do
 					if url:sub(-#suffix) == suffix then
-						if body == false then return done(false, "HTTP 404") end
+						if body == false then return done(false, "HTTP 404", state.report) end
 						state.files[path] = body
 						return done(true, nil)
 					end
@@ -78,7 +78,8 @@ end
 ---   studio_corpus_text table).
 --- @param url_prefix string The download URL of the corpus folder's parent
 ---   on the driver's registry branch, with its trailing slash.
-function M.run(helpers, read, url_prefix)
+--- @param logger_name string Module name of the logger the driver's registry writes to.
+function M.run(helpers, read, url_prefix, logger_name)
 	local CorpusText = require("layouts.engine.composer.studio_corpus_text")
 
 	local function ask(state, overrides)
@@ -132,6 +133,30 @@ function M.run(helpers, read, url_prefix)
 			helpers.assert_true(state.files[FILE] == nil and state.files[FILE .. ".download"] == nil,
 				"a text of the wrong size is neither cached nor left behind")
 		end)
+
+		-- Maintainer report 2026-12-18: an offline machine wrote an ERROR.
+		for _, case in ipairs({ { kind = "offline", level = "info" }, { kind = "error", level = "error" },
+			{ kind = "unavailable", level = "error" }, { level = "error" } }) do
+			helpers.it("logs an unanswered download of kind " .. tostring(case.kind) .. " at " .. case.level
+				.. " (offline-corpus-text)", function()
+				CorpusText._reset()
+				local state = fakes({ [PATH] = false })
+				state.report = case.kind and { cause = "fixture", kind = case.kind } or nil
+				local Logger = require(logger_name)
+				local saved, levels = {}, {}
+				for _, level in ipairs({ "info", "warn", "error" }) do
+					saved[level] = Logger[level]
+					Logger[level] = function(_, message)
+						if message:find("was not downloaded", 1, true) then levels[#levels + 1] = level end
+					end
+				end
+				local ran, answer = pcall(ask, state)
+				for level, original in pairs(saved) do Logger[level] = original end
+				if not ran then error(answer, 0) end
+				helpers.assert_eq(answer[2], "corpus_text_unavailable", "the page still explains the missing text")
+				helpers.assert_eq(levels, { case.level })
+			end)
+		end
 
 		helpers.it("refuses a malformed request without a download", function()
 			CorpusText._reset()

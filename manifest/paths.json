@@ -34,6 +34,7 @@
 		"lab.ui": "{ergoptia.shared}/ui",
 		"layouts.registry": "{layouts}/catalog/common",
 		"layouts.web": "{layouts}/catalog/platforms/web",
+		"layouts.reference": "{layouts}/_generated/reference",
 		"layouts.kbdedit": "{layouts}/catalog/platforms/macos/raw_kbdedit_keylayouts",
 		"site.routes": "{site}/routes",
 		"site.lib": "{site}/lib",
@@ -76,7 +77,9 @@
 		"layouts.windows_installers": "{layouts}/catalog/platforms/windows",
 		"layouts.macos_bundles": "{layouts}/catalog/platforms/macos/bundles",
 		"layouts.macos_archive": "{layouts}/catalog/platforms/macos/archive",
-		"site.assets": "{site}/static"
+		"site.assets": "{site}/static",
+		"dictionary.package": "{packages}/features/dictionary",
+		"apps.package": "{packages}/features/apps"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -94,6 +97,11 @@
 			"url": "",
 			"from": "site.assets",
 			"generated": ["version.json"]
+		},
+		{
+			"url": "img",
+			"from": "tools",
+			"path": "social-preview/picture"
 		},
 		{
 			"url": "ergopti/linux",
@@ -164,6 +172,10 @@
 		{
 			"url": "layouts",
 			"from": "layouts.web"
+		},
+		{
+			"url": "layouts/reference",
+			"from": "layouts.reference"
 		},
 		{
 			"url": "ergopti/windows",
@@ -354,6 +366,11 @@
 		{
 			"to": "{ergoptia.shared}/hotstrings/engine/matcher/insertion_policy_data.lua",
 			"from": ["{hotstrings}/_generated/engine/matcher/insertion_policy_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/hotstrings/engine/matcher/function_words_data.lua",
+			"from": ["{hotstrings}/_generated/engine/matcher/function_words_data.lua"],
 			"generated": true
 		},
 		{
@@ -576,6 +593,136 @@
 		{
 			"to": "{ergoptia.windows}/hotstrings/hotstrings.ahk",
 			"from": ["{hotstrings}/src/windows/hotstrings.ahk"]
+		},
+		{
+			"to": "{ergoptia.shared}/dictionary/engine",
+			"from": ["{dictionary.package}/src/common/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/dictionary/data",
+			"from": ["{dictionary.package}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/dictionary",
+			"from": ["{dictionary.package}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.windows}/dictionary/engine",
+			"from": ["{dictionary.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/dictionary/engine",
+			"from": ["{dictionary.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/dictionary/engine",
+			"from": ["{dictionary.package}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/apps/engine",
+			"from": ["{apps.package}/src/common/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/apps/engine/secure_apps_data.lua",
+			"from": ["{apps.package}/_generated/engine/secure_apps_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/apps/engine/linux_app_identities_data.lua",
+			"from": ["{apps.package}/_generated/engine/linux_app_identities_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/apps/data/app_cloner",
+			"from": ["{apps.package}/catalog/common/app_cloner"]
+		},
+		{
+			"to": "{ergoptia.shared}/apps/data/encryptor",
+			"from": ["{apps.package}/catalog/common/encryptor"]
+		},
+		{
+			"to": "{ergoptia.shared}/data/secure_apps.json",
+			"from": ["{apps.package}/catalog/common/secure_apps.json"]
+		},
+		{
+			"to": "{ergoptia.shared}/data/linux_app_identities.json",
+			"from": ["{apps.package}/catalog/common/linux_app_identities.json"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/encryptor",
+			"from": ["{apps.package}/tests/common/unit/encryptor"]
+		},
+		{
+			"to": "{ergoptia.windows}/apps/adapters",
+			"from": ["{apps.package}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/apps/engine",
+			"from": ["{apps.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/apps/bundled_app_entry.ahk",
+			"from": ["{apps.package}/src/windows/bundled_app_entry.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/apps/bundled_apps.ahk",
+			"from": ["{apps.package}/src/windows/bundled_apps.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/apps/cloner_core.ahk",
+			"from": ["{apps.package}/src/windows/cloner_core.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/apps/encryptor_core.ahk",
+			"from": ["{apps.package}/src/windows/encryptor_core.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/apps/strings.ahk",
+			"from": ["{apps.package}/src/windows/strings.ahk"]
+		},
+		{
+			"to": "{ergoptia.macos}/apps/adapters",
+			"from": ["{apps.package}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/apps/engine",
+			"from": ["{apps.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/apps/App Cloner.app",
+			"from": ["{apps.package}/src/macos/App Cloner.app"]
+		},
+		{
+			"to": "{ergoptia.macos}/apps/Encryptor.app",
+			"from": ["{apps.package}/src/macos/Encryptor.app"]
+		},
+		{
+			"to": "{ergoptia.linux}/apps/adapters",
+			"from": ["{apps.package}/src/linux/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/apps/cloner.lua",
+			"from": ["{apps.package}/src/linux/cloner.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/apps/cloner_core.lua",
+			"from": ["{apps.package}/src/linux/cloner_core.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/apps/dialogs.lua",
+			"from": ["{apps.package}/src/linux/dialogs.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/apps/encryptor.lua",
+			"from": ["{apps.package}/src/linux/encryptor.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/apps/encryptor_core.lua",
+			"from": ["{apps.package}/src/linux/encryptor_core.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/apps/strings.lua",
+			"from": ["{apps.package}/src/linux/strings.lua"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
@@ -640,6 +787,10 @@
 		{
 			"task": "Change a CI workflow",
 			"path": "{github.workflows}"
+		},
+		{
+			"task": "Change the social preview picture",
+			"path": "{tools}/social-preview"
 		},
 		{
 			"task": "Change an agent skill",

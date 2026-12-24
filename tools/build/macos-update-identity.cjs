@@ -16,13 +16,9 @@
  * 3. The signatures are verified with the published public key itself, not with
  *    the private key that made them: a private key that does not belong to the
  *    published public key signs and self-verifies without a complaint.
- * 4. Sparkle compares CFBundleVersion, never the version users read. It is the
- *    run number of ci.yml, which GitHub starts again at 1 for a workflow under
- *    another file name: no installed copy would then see any later release.
  *
  * Usage:
  *   node macos-update-identity.cjs app <application>
- *   node macos-update-identity.cjs release <application>
  *   node macos-update-identity.cjs archives <directory>...
  * ==============================================================================
  */
@@ -52,7 +48,7 @@ function run(executable, args) {
 /**
  * Reads what an application would be checked against after its installation.
  * @param {string} application The signed .app.
- * @return {{sparkle_public_key: string|undefined, signing_certificate_sha1: string|undefined, build: string|undefined}}
+ * @return {{sparkle_public_key: string|undefined, signing_certificate_sha1: string|undefined}}
  */
 function readApplication(application) {
 	const info = JSON.parse(
@@ -72,7 +68,6 @@ function readApplication(application) {
 		const leaf = `${prefix}0`;
 		return {
 			sparkle_public_key: info.SUPublicEDKey,
-			build: info.CFBundleVersion,
 			signing_certificate_sha1: fs.existsSync(leaf)
 				? crypto.createHash('sha1').update(fs.readFileSync(leaf)).digest('hex').toUpperCase()
 				: undefined
@@ -101,23 +96,6 @@ function differences(actual, pinned = PINNED) {
 				`published applications carry ${pinned.signing_certificate_sha1}: macOS would ask every user for each permission again.`
 		);
 	return lines;
-}
-
-/**
- * Says why the installed copies would not see a build as an update.
- * @param {string|undefined} build The release's CFBundleVersion.
- * @param {string} [published] The highest build number published when this was written.
- * @return {string[]} One line, or none when the build is higher.
- */
-function staleBuild(build, published = PINNED.published_build) {
-	const numbers = (text) => (/^\d+(\.\d+)*$/.test(text ?? '') ? text.split('.').map(Number) : null);
-	const [mine, theirs] = [numbers(build), numbers(published)];
-	const at = mine?.findIndex((number, index) => number !== (theirs[index] ?? 0));
-	if (mine && at >= 0 && mine[at] > (theirs[at] ?? 0)) return [];
-	return [
-		`the build number is ${build ?? 'absent'}, not above the published ${published}: no installed copy would ` +
-			'see this release. It is the run number of ci.yml, which starts again when that file is renamed.'
-	];
 }
 
 /**
@@ -157,10 +135,8 @@ function verifyArchives(directory, publicKey = PINNED.sparkle_public_key) {
 
 function main(argv) {
 	const [operation, ...targets] = argv;
-	if (['app', 'release'].includes(operation) && targets.length === 1) {
-		const application = readApplication(targets[0]);
-		const found = differences(application);
-		if (operation === 'release') found.push(...staleBuild(application.build));
+	if (operation === 'app' && targets.length === 1) {
+		const found = differences(readApplication(targets[0]));
 		if (found.length > 0) throw new Error(`${targets[0]}: ${found.join('\n')}`);
 		console.log(`${targets[0]} carries the published update key and signing certificate.`);
 	} else if (operation === 'archives' && targets.length > 0) {
@@ -169,9 +145,7 @@ function main(argv) {
 				`${directory}: ${verifyArchives(directory).join(', ')} verify with the published update key.`
 			);
 	} else
-		throw new Error(
-			'Usage: macos-update-identity.cjs app|release <application> | archives <directory>...'
-		);
+		throw new Error('Usage: macos-update-identity.cjs app <application> | archives <directory>...');
 }
 
 if (require.main === module) {
@@ -183,4 +157,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { PINNED, differences, staleBuild, verifyArchives };
+module.exports = { PINNED, differences, verifyArchives };

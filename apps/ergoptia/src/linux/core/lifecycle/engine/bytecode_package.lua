@@ -41,11 +41,6 @@ local END_MARKER = Names.end_marker
 -- schema is their one source, shared with install.sh, uninstall.sh and the
 -- receipt verifier.
 local SCHEMA = "/linux/install/ownership_schema.sh"
--- The private runtime a release tarball adds to the driver tree
--- (network-runtime-env.sh). Its Lua files are other projects', written for
--- several Lua versions: luaposix ships one in Lua 5.3 syntax that it never
--- loads under LuaJIT. They are never compiled and always load from source.
-M.PRIVATE_RUNTIME = "linux/runtime"
 
 
 
@@ -271,9 +266,6 @@ function M.install(script_dir, options)
 		else
 			return "\n\tnot an application module: " .. name
 		end
-		if relative:sub(1, #M.PRIVATE_RUNTIME + 1) == M.PRIVATE_RUNTIME .. "/" then
-			return "\n\ta private runtime module: " .. name
-		end
 		local offset, length = plan.offsets[relative], plan.lengths[relative]
 		if not offset then
 			error("bytecode_package: " .. relative .. " is not in the installed tree's bytecode package;"
@@ -325,7 +317,7 @@ end
 --- Compiles an installed tree's application modules into <root>/.bytecode,
 --- replacing any previous package only once the new one is complete.
 --- @param root string Physical installation root.
---- @param sources table Dense { relative, digest } rows, every application .lua file under linux/ and _shared/.
+--- @param sources table Dense { relative, digest } rows, every .lua file under linux/ and _shared/.
 --- @return boolean ok
 --- @return string|nil failure
 function M.compile(root, sources)

@@ -41,7 +41,7 @@ _KSD_ChildSource(Network := false) {
 	; collection module owns.
 	Source .= _DriverFuncBody("KL_CaptureHeld") . "`n"
 	if Network {
-		for Symbol in ["CryptoSha256", "NI_GetWifiSnapshot"] {
+		for Symbol in ["CryptoSha256", "NI_GetWifiSnapshot", "NI_CollectWifiSnapshot"] {
 			Owner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 			AssertTrue(Owner != "")
 			Source .= "#Include " . Owner . "`n"

@@ -53,7 +53,7 @@ local Perf       = require("core.logger.engine.perf")
 local HotPath    = require("metrics.engine.perf.hotpath_profiler")
 local KeystrokeIntegrity = require("core.logger.engine.keystroke_integrity")
 local KeyEventHealth = require("core.logger.engine.key_event_health")
-local UnicodeCarrier = require("clipboard.adapters.unicode_carrier")
+local UnicodeCarrier = require("platform.input.unicode_carrier")
 local EventClock = require("core.events.clock")
 local CapsLockChordEvidence = require("keyboard.engine.keys.capslock_chord_evidence")
 local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox")
@@ -1904,8 +1904,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		if game_mode == GameChat.GAME then return false end
 		-- A double tap or a chord sequence (ADR 013) claims its steps before anything decodes them.
 		local sequences = package.loaded["shortcuts.engine.sequences"]
-		if sequences and sequences.on_key_down(keyCode, e:getFlags(),
-			e:getProperty(eventtap.event.properties.keyboardEventAutorepeat) ~= 0) then return true end
+		if sequences and sequences.on_event(e, keyCode) then return true end
 	end
 	-- An Ergopti field that records a trigger, a key or a shortcut has the
 	-- focus (M.set_recording_field): the key reaches it raw, with neither the
@@ -2340,7 +2339,7 @@ local AUTOREPEAT_PROPERTY = eventtap.event.properties.keyboardEventAutorepeat
 
 --- Feeds one physical key event to the session's pairing counters
 --- (core/logger/engine/key_event_health.lua) and to the held keys synthetic text avoids
---- (clipboard/adapters/unicode_carrier.lua). Never changes what the key does: every read
+--- (platform/input/unicode_carrier.lua). Never changes what the key does: every read
 --- is protected and both only write tables.
 --- @param e table Physical keyDown or keyUp event.
 --- @param phase string "down" or "up".

@@ -143,7 +143,7 @@ helpers.describe("real script-action catalogue projection", function()
 			local actions = require("gestures.engine.actions")
 			local script = require("shortcuts.engine.script_control")
 			helpers.assert_eq(script.ACTIONS, actions.SG_NAMES)
-			helpers.assert_eq(#script.ACTIONS, 848)
+			helpers.assert_eq(#script.ACTIONS, 849)
 			for index, row in ipairs(expected) do
 				helpers.assert_eq(script.ACTIONS[index], row[1], "genuine catalogue order " .. index)
 				helpers.assert_true(row[1] ~= "-" and row[1] ~= "--", "original catalogue has no retired token")
@@ -187,7 +187,7 @@ helpers.describe("real script-action catalogue projection", function()
 			package.loaded["shortcuts.ui.action_picker"] = {
 				open = function(options, on_pick) opened[#opened + 1] = { options = options, on_pick = on_pick } end,
 			}
-			package.loaded["shortcuts.ui.menu.shortcuts"] = nil
+			package.loaded["shortcuts.ui.menu.shortcuts"], package.loaded["shortcuts.ui.script_action_picker"] = nil, nil
 			local owner = require("shortcuts.ui.menu.shortcuts")
 			for _, paused in ipairs({ false, true }) do
 				context.paused = paused

@@ -263,7 +263,6 @@ end
 --- @return boolean|nil is_noop True when it matched but would replace text with itself.
 function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 	if type(mapping) ~= "table" or type(buf_cps) ~= "table" then return nil end
-	if AppGate.blocks(mapping) then return nil end
 	local tlen = mapping.tlen
 	if type(tlen) ~= "number" or type(body_len) ~= "number" or body_len < tlen then return nil end
 
@@ -273,6 +272,7 @@ function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 	local prev_char = body_len > tlen and buf_cps[body_len - tlen] or nil
 
 	local eff, is_noop = M.decide(mapping, mapping.replacement, typed, prev_char, start_is_boundary)
+	if (eff or is_noop) and not AppGate.allows(mapping, buf_cps, body_len - tlen) then return nil end
 	if not eff then return nil, nil, is_noop end
 	return eff, typed
 end
@@ -421,9 +421,9 @@ function M.candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)
 
 	for _, mapping in ipairs(bucket) do
 		if limit and #out >= limit then break end
-		-- A mapping blocked in this application is not offered at all, not even struck through.
-		if AppGate.blocks(mapping) then goto next_candidate end
 		local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
+		-- A mapping blocked in this application is not offered at all, not even struck through.
+		if not eff and not is_noop and AppGate.blocks(mapping) then goto next_candidate end
 		local fires = false
 		if eff and mapping.auto_expand and not winner_found then
 			fires = true

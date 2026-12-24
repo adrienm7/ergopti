@@ -80,7 +80,7 @@ const STUDIO_PAGES = Object.freeze([
 	{
 		id: 'studio/comparer',
 		path: UI + 'layout_analysis/index.html',
-		ready: '#la-panel-home #la-corpus'
+		ready: '#la-results[aria-busy="false"]'
 	},
 	{
 		id: 'studio/optimiser',

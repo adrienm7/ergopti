@@ -18,6 +18,7 @@
 	import { asset, resolve } from '$app/paths';
 	import { isInSection } from '#lib/js/siteNavigation.js';
 	import legacyHead from '#lib/legacy-head.html?raw';
+	import { shareImage } from '#lib/js/shareImage.js';
 	import products from '#manifest/products.json' with { type: 'json' };
 	import { fillProducts, productNames } from '#lib/i18n/core.js';
 	import repoPaths from '#manifest/paths.json';
@@ -46,6 +47,16 @@
 	import '#lib/css/accessibility.css';
 
 	import '#lib/icons/icomoon/style.css';
+
+	/** The names the former pages' head fills in: the products and the share image. */
+	const HEAD_NAMES = {
+		...productNames(products),
+		share_image_path: shareImage.path,
+		share_image_type: shareImage.type,
+		share_image_width: String(shareImage.width),
+		share_image_height: String(shareImage.height),
+		share_image_alt: shareImage.alt.replaceAll('&', '&amp;')
+	};
 
 	const A11Y_PREFS = `${publicRoot(repoPaths, 'lab.ui')}/a11y_prefs.js`;
 
@@ -162,7 +173,7 @@
 <svelte:head>
 	<!-- Accessibility settings, applied before the tools draw. -->
 	<script src={asset(A11Y_PREFS)}></script>
-	{@html fillProducts(legacyHead, productNames(products))}
+	{@html fillProducts(legacyHead, HEAD_NAMES)}
 	<!-- A build under a base path is a copy of the site: its HTML says so before any script runs. -->
 	{#if isDev || resolve('/') !== '/'}
 		<meta name="robots" content="noindex, nofollow" />

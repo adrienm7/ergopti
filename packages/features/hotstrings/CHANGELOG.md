@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+- `matcher/sentence_language.lua`: a rule kept out because a word of another
+  language fires it (`même`, kept out for English) fires again where the words
+  before it show that the sentence is not in that language.
 - Typography while typing follows the rules of each of the 21 interface languages.
 - Typography while typing: the rules in `src/common/dynamic/typography/`, their data in
   `catalog/common/typography.json` and `tests/common/unit/typography_vectors.json`.

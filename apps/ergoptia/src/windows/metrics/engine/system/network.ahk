@@ -73,7 +73,9 @@ class KLNet {
 		static last_ssid_hash   := ""
 		static last_signal      := ""
 		static wifi_poll_active := false
-		static wifi_snapshot_fn := NI_GetWifiSnapshot
+		static wifi_begin_fn    := NI_BeginWifiRead
+		static wifi_read_begun  := false
+		static wifi_snapshot_fn := NI_CollectWifiSnapshot
 		static reach_status_fn  := NI_GetInternetStatus
 		static vpn_status_fn    := NI_GetVpnStatus
 		static internet_up      := true   ; assume up until first check
@@ -81,6 +83,7 @@ class KLNet {
 		static vpn_adapter_name := ""
 
 		static wifi_fn          := unset
+		static wifi_collect_fn  := unset
 		static reach_fn         := unset
 		static vpn_fn           := unset
 }
@@ -181,6 +184,29 @@ KL_Net_ReduceWifiSample(previous_status, previous_hash, previous_signal, sample)
 }
 
 
+; One turn of the Wi-Fi poll. The WLAN service answers on another thread: this turn
+; takes what a slow service left behind, starts the next read, and collects it soon.
+KL_Net_WifiPoll(ArmFn := _KL_Net_ArmOwnedRecurring) {
+		static Reported := false
+		if !Keystats.initialized || A_IsSuspended
+				return
+		if KLNet.wifi_read_begun
+				KL_Net_WifiTick()
+		begin_fn := KLNet.wifi_begin_fn
+		try begin_fn.Call()
+		catch as Err {
+				; The same cause comes back at each turn; its first line is enough.
+				if !Reported
+						try LoggerError("KL_Net", "Wi-Fi reads cannot start; network changes are not recorded: {1}.", Err.Message)
+				Reported := true
+				return
+		}
+		KLNet.wifi_read_begun := true
+		if KLNet.HasOwnProp("wifi_collect_fn")
+				ArmFn.Call("wifi_collect_fn", KLNet.wifi_collect_fn, -RegistryEarlyGet("keystats", "wifi_collect_delay_ms"))
+}
+
+; Applies the last observation, if there is a new one.
 KL_Net_WifiTick() {
 		if !Keystats.initialized
 				return
@@ -331,9 +357,8 @@ KL_Net_VpnTick() {
 
 KL_Net_Start(TimerFn := SetTimer) {
 		; The recurring probes are native calls on the thread that answers the
-		; keyboard hook (WlanOpenHandle is an RPC to the WLAN service): stall spans
-		; name them when one holds it. The field log of 2026-12-17 had stalls 15 s
-		; apart, the Wi-Fi cadence, with no segment to blame.
+		; keyboard hook: stall spans name them when one holds it. The Wi-Fi read, a
+		; round trip to the WLAN service, is the one that did: it has its own thread.
 		; Stagger initial fires to avoid a simultaneous WMI + netsh + WinHTTP burst.
 		; Starters are named global functions (not arrow lambdas) because AHK v2
 		; parses (f(), g()) as calling f with g() as an argument, not as a comma
@@ -342,7 +367,9 @@ KL_Net_Start(TimerFn := SetTimer) {
 		; Publish recurring identities in the same transaction as their starters.
 		; The recurring callbacks remain unarmed until their staggered starter fires.
 		return KL_TimerGroupStart(KLNet, [
-				Map("property", "wifi_fn", "callback", HotPath_TimerSpan("KL.NetWifi", KL_Net_WifiTick.Bind()),
+				Map("property", "wifi_fn", "callback", HotPath_TimerSpan("KL.NetWifi", KL_Net_WifiPoll.Bind()),
+						"period", 0, "arm", false),
+				Map("property", "wifi_collect_fn", "callback", HotPath_TimerSpan("KL.NetWifiCollect", KL_Net_WifiTick.Bind()),
 						"period", 0, "arm", false),
 				Map("property", "reach_fn", "callback", HotPath_TimerSpan("KL.NetReach", KL_Net_ReachTick.Bind()),
 						"period", 0, "arm", false),
@@ -400,7 +427,7 @@ _KL_Net_ArmOwnedRecurring(PropertyName, Callback, Period, TimerFn := SetTimer) {
 KL_Net_Stop(TimerFn := SetTimer) {
 		TimersStopped := KL_TimerGroupStop(KLNet,
 				["wifi_start_fn", "reach_start_fn", "vpn_start_fn",
-						"wifi_fn", "reach_fn", "vpn_fn"], TimerFn, "network")
+						"wifi_fn", "wifi_collect_fn", "reach_fn", "vpn_fn"], TimerFn, "network")
 		IntervalClosed := _KL_StopObservedInterval(KLNet, "vpn_active",
 				"vpn_adapter_name", "vpn_disconnected", "adapter")
 		return TimersStopped && IntervalClosed

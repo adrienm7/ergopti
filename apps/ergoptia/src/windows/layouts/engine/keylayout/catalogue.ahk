@@ -584,7 +584,10 @@ LayoutCatalogue_Install(Id, LocalDir, OnDone, Transport := 0, Bundled := unset, 
 		BundledDir, Finish), Transport, Bundled, LocalSource?)
 }
 
-_LayoutCatalogueFinishInstall(Id, OnDone, Ok, CodeOrDetail, Detail := "") {
+; NetworkKind is the presentation kind of an unanswered download's managed-network
+; report: a missing network is no fault, so it is logged at INFO (maintainer
+; report 2026-12-18). It is never read from the failure code or from status 0.
+_LayoutCatalogueFinishInstall(Id, OnDone, Ok, CodeOrDetail, Detail := "", NetworkKind := "") {
 	_LayoutCatalogueRelease()
 	if Ok {
 		LoggerSuccess("LayoutCatalogue", "Installed the '{1}' layout, version {2}, from the {3} copy.", Id,
@@ -592,7 +595,8 @@ _LayoutCatalogueFinishInstall(Id, OnDone, Ok, CodeOrDetail, Detail := "") {
 		OnDone.Call(true, CodeOrDetail)
 		return
 	}
-	LoggerError("LayoutCatalogue", "The '{1}' layout was not installed ({2}): {3}", Id, CodeOrDetail, Detail)
+	LogFailure := NetworkKind == "offline" ? LoggerInfo : LoggerError
+	LogFailure("LayoutCatalogue", "The '{1}' layout was not installed ({2}): {3}", Id, CodeOrDetail, Detail)
 	OnDone.Call(false, CodeOrDetail, Detail)
 }
 
@@ -602,7 +606,8 @@ _LayoutCatalogueOnInstallIndex(Id, LocalDir, Transport, Bundled, BundledDir, Fin
 	global LAYOUT_CATALOGUE_SOURCE_NETWORK, LAYOUT_REGISTRY_PARTIAL_SUFFIX, LAYOUT_REGISTRY_USER_AGENT
 	if !(Outcome["index"] is Map) {
 		Finish.Call(false, LAYOUT_CATALOGUE_FAILURE_DOWNLOAD,
-			(Outcome["error"] is Map) ? Outcome["error"]["detail"] : "no registry index")
+			(Outcome["error"] is Map) ? Outcome["error"]["detail"] : "no registry index",
+			(Outcome["error"] is Map) ? Outcome["error"].Get("kind", "") : "")
 		return
 	}
 	Entry := LayoutCatalogue_Entry(Outcome["index"], Id)
@@ -658,7 +663,9 @@ _LayoutCatalogueOnLayout(Id, LocalDir, Entry, Url, Finish, Transport, BundledDir
 		if !OutputOwner.Remove()
 			throw Error("Cannot retire the owned registry layout response.")
 	} catch as Failure {
-		Finish.Call(false, LAYOUT_CATALOGUE_FAILURE_DOWNLOAD, Failure.Message)
+		; The operation slot is held until Finish, so this install is still the current one
+		Finish.Call(false, LAYOUT_CATALOGUE_FAILURE_DOWNLOAD, Failure.Message,
+			LayoutRegistry_NetworkKind(OutputOwner, () => true))
 		return
 	}
 	_LayoutCatalogueFinishPublish(Id, LocalDir, Entry, Text, LAYOUT_CATALOGUE_SOURCE_NETWORK, Finish, Transport, BundledDir)
@@ -674,10 +681,10 @@ _LayoutCatalogueFinishPublish(Id, LocalDir, Entry, Text, Source, Finish, Transpo
 		_LayoutCatalogueOnExtension.Bind(Id, LocalDir, Entry, Text, Source, Finish))
 }
 
-_LayoutCatalogueOnExtension(Id, LocalDir, Entry, Text, Source, Finish, Ok, Detail := "") {
+_LayoutCatalogueOnExtension(Id, LocalDir, Entry, Text, Source, Finish, Ok, Detail := "", NetworkKind := "") {
 	global LAYOUT_CATALOGUE_FAILURE_DOWNLOAD
 	if !Ok {
-		Finish.Call(false, LAYOUT_CATALOGUE_FAILURE_DOWNLOAD, Detail)
+		Finish.Call(false, LAYOUT_CATALOGUE_FAILURE_DOWNLOAD, Detail, NetworkKind)
 		return
 	}
 	_LayoutCataloguePublishVerified(Id, LocalDir, Entry, Text, Source, Finish)

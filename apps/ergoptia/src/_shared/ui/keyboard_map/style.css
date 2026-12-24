@@ -1,0 +1,530 @@
+/* _shared/ui/keyboard_map/style.css */
+
+/* ===========================================================================
+ * MODULE: Keyboard Map Styles
+ * DESCRIPTION:
+ * « My keyboard »: the drawing in a card on the page's grey, the list in
+ * another beside it, under it on a narrow window. Each kind of behaviour has
+ * one hue, the same on the keys, the filters, the list and the links, always
+ * with a shape of its own.
+ * =========================================================================== */
+
+:root {
+	--km-layer: var(--theme-hue-af52de);
+	--km-remap: var(--theme-mark-4);
+	--km-press: var(--theme-mark-1);
+	--km-repeat: var(--theme-mark-5);
+	--km-combination: var(--theme-mark-2);
+	--km-shortcut: var(--theme-mark-3);
+	--km-line: 0.0625rem solid var(--scale-card-edge);
+	--km-radius: 0.75rem;
+	--km-target: 2.75rem;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--scale-page);
+	color: var(--scale-text);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	line-height: 1.5;
+	margin: 0;
+	padding: 1rem 1.25rem;
+}
+
+button,
+input,
+select {
+	color: inherit;
+	font: inherit;
+}
+
+:focus-visible {
+	outline: 0.1875rem solid var(--scale-accent);
+	outline-offset: 0.125rem;
+}
+
+/* ---------- The header ---------- */
+
+body > header {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+}
+
+h1 {
+	font-size: 1.5rem;
+	line-height: 1.25;
+	margin: 0;
+}
+
+.layout {
+	color: var(--scale-muted);
+	flex: 1;
+	margin: 0;
+}
+
+.form {
+	align-items: center;
+	display: flex;
+	gap: 0.75rem;
+	margin: 0;
+}
+
+.drawing [hidden] {
+	display: none;
+}
+
+select {
+	background: var(--scale-raised);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.5rem;
+	min-height: var(--km-target);
+	padding: 0.25rem 0.75rem;
+}
+
+.message {
+	font-weight: 600;
+	margin: 0.5rem 0 0;
+}
+
+.message:empty,
+.missing:empty,
+.found:empty {
+	display: none;
+}
+
+/* ---------- The choices, radio buttons drawn as bars ---------- */
+
+.views {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	margin: 0.75rem 0;
+}
+
+fieldset {
+	background: var(--scale-raised);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.5rem;
+	margin: 0;
+	min-width: 0;
+	padding: 0.125rem;
+}
+
+fieldset[hidden] {
+	display: none;
+}
+
+/* The bar's name is read, not drawn: the choices say what they are. */
+.view legend {
+	clip-path: inset(50%);
+	height: 0.0625rem;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	width: 0.0625rem;
+}
+
+.narrow legend {
+	float: inline-start;
+	font-weight: 600;
+	line-height: var(--km-target);
+	padding: 0 0.75rem;
+}
+
+/* The button itself lies unseen under its label, which is what is drawn and pressed. In
+ * a block, not a flex row, whose absolute children would all lie at its start; no wider
+ * than a line, or the one whose label wraps would hang out of a narrow window. */
+fieldset input {
+	height: var(--km-target);
+	margin: 0;
+	min-inline-size: 0;
+	opacity: 0;
+	position: absolute;
+	width: 0.0625rem;
+}
+
+fieldset label {
+	align-items: center;
+	border-radius: 0.375rem;
+	cursor: pointer;
+	display: inline-flex;
+	min-height: var(--km-target);
+	padding: 0.25rem 0.875rem;
+	position: relative;
+}
+
+fieldset label:hover {
+	background: var(--scale-row-hover);
+}
+
+fieldset input:checked + label {
+	background: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
+	font-weight: 600;
+}
+
+fieldset input:focus-visible + label {
+	outline: 0.1875rem solid var(--scale-accent);
+	outline-offset: 0.125rem;
+}
+
+/* ---------- The two cards ---------- */
+
+.map {
+	align-items: start;
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: minmax(0, 1fr) 22rem;
+}
+
+.map[hidden] {
+	display: none;
+}
+
+.views {
+	grid-column: 1 / -1;
+	margin: 0.75rem 0 0;
+}
+
+.drawing,
+.list {
+	background: var(--scale-card);
+	border: var(--km-line);
+	border-radius: var(--km-radius);
+	padding: 1rem;
+}
+
+.board {
+	margin: 0.75rem 0;
+}
+
+.drawing p {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.5rem;
+	margin: 0;
+}
+
+.drawing label {
+	align-items: center;
+	cursor: pointer;
+	display: flex;
+	min-height: var(--km-target);
+}
+
+[type='checkbox'] {
+	accent-color: var(--scale-accent-fill);
+	height: 1.25rem;
+	margin: 0;
+	width: 1.25rem;
+}
+
+small {
+	color: var(--scale-muted);
+	font-size: 0.9375rem;
+}
+
+/* ---------- The kinds ---------- */
+
+.km-layer {
+	--km-kind: var(--km-layer);
+}
+
+.km-remap {
+	--km-kind: var(--km-remap);
+}
+
+.km-press {
+	--km-kind: var(--km-press);
+}
+
+.km-repeat {
+	--km-kind: var(--km-repeat);
+}
+
+.km-combination {
+	--km-kind: var(--km-combination);
+}
+
+.km-shortcut {
+	--km-kind: var(--km-shortcut);
+}
+
+.kinds {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	list-style: none;
+	margin: 0 0 0.75rem;
+	padding: 0;
+}
+
+.kinds[hidden] {
+	display: none;
+}
+
+.kinds button {
+	background: var(--scale-raised);
+	border: 0.125rem solid var(--km-kind);
+	border-radius: 0.5rem;
+	cursor: pointer;
+	min-height: var(--km-target);
+	padding: 0.25rem 0.75rem;
+}
+
+.kinds button:hover,
+.entries button:hover {
+	background: var(--scale-row-hover);
+}
+
+.kinds [aria-pressed='true'] {
+	box-shadow:
+		0 0 0 0.125rem var(--scale-card),
+		0 0 0 0.25rem var(--km-kind);
+	font-weight: 600;
+}
+
+svg.km-mark {
+	fill: none;
+	height: 1.125rem;
+	stroke: var(--km-kind);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.75;
+	vertical-align: -0.1875rem;
+	width: 1.125rem;
+}
+
+/* ---------- What is drawn on the keys ---------- */
+
+.board .keyviz-key {
+	--keyviz-key-hover: var(--scale-row-hover);
+	--keyviz-key-top: var(--scale-raised);
+}
+
+/* A key with a kind: the kind's hue all around, its top plain, so its texts and marks read. */
+.km-marked .keyviz-cap {
+	fill: var(--km-kind);
+	stroke: var(--km-edge, var(--km-kind));
+}
+
+/* The ISO Enter is one outline, with no top of its own. */
+.km-marked path.keyviz-cap {
+	fill: var(--km-top, var(--scale-raised));
+	stroke-width: 0.25rem;
+	vector-effect: non-scaling-stroke;
+}
+
+.board .km-quiet {
+	--keyviz-text: var(--scale-muted);
+}
+
+.board .km-held {
+	--keyviz-key-bg: var(--scale-text);
+	--keyviz-key-border: var(--scale-text);
+	--keyviz-key-hover: var(--scale-text);
+	--keyviz-key-top: var(--scale-text);
+	--keyviz-key-top-border: var(--scale-text);
+	--keyviz-text: var(--scale-card);
+	--km-kind: var(--scale-text);
+	--km-top: var(--scale-text);
+}
+
+/* The key chosen: a dark outline instead of its kind's hue. */
+.board .km-chosen {
+	--km-edge: var(--scale-text);
+}
+
+.km-chosen .keyviz-cap {
+	stroke-width: 0.25rem;
+}
+
+.km-over {
+	pointer-events: none;
+}
+
+.km-marks path {
+	fill: none;
+	stroke: var(--km-kind);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.75;
+}
+
+.km-warning path {
+	fill: var(--scale-fail);
+}
+
+.km-warning text {
+	fill: var(--scale-card);
+	font-weight: 700;
+}
+
+.km-links path {
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.km-links .km-halo {
+	stroke: var(--scale-card);
+	stroke-width: 5.5;
+}
+
+.km-links .km-line {
+	stroke: var(--km-combination);
+	stroke-width: 3.5;
+}
+
+.km-links .km-gap {
+	stroke: var(--scale-card);
+	stroke-width: 1.25;
+}
+
+.km-links .km-head {
+	fill: var(--scale-text);
+}
+
+.km-numbers circle {
+	fill: var(--scale-text);
+}
+
+.km-numbers text {
+	fill: var(--scale-card);
+	font-weight: 700;
+}
+
+/* ---------- The list ---------- */
+
+.list {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100vh - 2rem);
+	position: sticky;
+	top: 1rem;
+}
+
+h2 {
+	font-size: 1.25rem;
+	margin: 0 0 0.5rem;
+}
+
+.entries {
+	margin-block-start: 0.5rem;
+	overflow-y: auto;
+}
+
+.entries h3 {
+	font-size: 1rem;
+	margin: 1rem 0 0.25rem;
+}
+
+.entries ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.entries li {
+	align-items: center;
+	border-block-end: var(--km-line);
+	display: flex;
+	gap: 0.5rem;
+}
+
+.entries button {
+	background: none;
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.5rem;
+	cursor: pointer;
+	min-height: var(--km-target);
+	padding: 0.25rem 0.75rem;
+}
+
+.entries [aria-pressed] {
+	border-color: transparent;
+	flex: 1;
+	min-width: 0;
+	padding: 0.5rem 0.25rem;
+	text-align: start;
+}
+
+.entries [aria-pressed='true'] {
+	border-color: var(--scale-text);
+}
+
+.entries strong {
+	font-weight: 600;
+	margin-inline-start: 0.375rem;
+}
+
+.entries b {
+	font-weight: 700;
+}
+
+.entries em {
+	font-style: normal;
+	margin-inline-start: 0.375rem;
+	text-decoration: underline dotted;
+}
+
+kbd {
+	color: var(--scale-muted);
+	display: block;
+	font: inherit;
+	font-size: 0.9375rem;
+}
+
+.entries .km-conflict strong {
+	margin: 0;
+}
+
+.km-conflict {
+	border: 0.125rem solid var(--scale-fail);
+	border-radius: 0.5rem;
+	margin: 0.5rem 0;
+	padding: 0.5rem 0.75rem;
+}
+
+dl {
+	display: grid;
+	gap: 0.25rem 0.75rem;
+	grid-template-columns: auto 1fr;
+	margin: 0.75rem 0;
+}
+
+dt {
+	color: var(--scale-muted);
+}
+
+dd {
+	margin: 0;
+}
+
+@media (max-width: 64rem) {
+	.map {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.list {
+		max-height: none;
+		position: static;
+	}
+}
+
+@media (forced-colors: active) {
+	.board .keyviz-cap {
+		stroke: CanvasText;
+	}
+
+	.km-marks path,
+	svg.km-mark {
+		stroke: CanvasText;
+	}
+}

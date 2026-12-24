@@ -79,6 +79,7 @@ const { fillCatalogue } = require('../../lib/products.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../../lib/paths.cjs');
+const { openSheet, openTable, openView, shownView } = require('./comparer-frame.cjs');
 
 const studioUx = require('./layout-editor-studio-ux.cjs');
 
@@ -95,7 +96,7 @@ async function openComparer(browser, origin, query) {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto(`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier&${query}`);
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
+	await openTable(page);
 	return { context, page, errors };
 }
 
@@ -108,7 +109,7 @@ function tableRows(page, selector) {
 
 async function exercisePareto(browser, origin) {
 	const { context, page, errors } = await openComparer(browser, origin, `layouts=${LAYOUTS}`);
-	await page.click('#la-tab-pareto');
+	await openView(page, 'pareto');
 	await page.waitForSelector('#la-pareto-table tbody tr');
 	const rows = await tableRows(page, '#la-pareto-table');
 	assert.equal(rows.length, 5, `pareto: every compared layout is a row (${rows.length})`);
@@ -170,7 +171,7 @@ async function exerciseTrace(browser, origin) {
 		origin,
 		`layouts=${LAYOUTS}&details=azerty`
 	);
-	await page.click('#la-tab-trace');
+	await openView(page, 'trace');
 	await page.fill('#la-trace-text', 'Ça va ?');
 	await page.waitForSelector('#la-trace-events tbody tr');
 	assert.equal(await page.inputValue('#la-frame-main'), 'azerty', 'trace: the detailed layout');
@@ -221,7 +222,7 @@ async function exerciseViewLinks(browser, origin) {
 		await page.waitForFunction(() => !document.getElementById('la-share-status').hidden);
 		return new URL(await page.evaluate(() => navigator.clipboard.readText()));
 	};
-	await page.click('#la-tab-pareto');
+	await openView(page, 'pareto');
 	await page.selectOption('#la-pareto-x', 'mark');
 	await page.selectOption('#la-pareto-y', 'sfs');
 	const pareto = await copy();
@@ -230,7 +231,7 @@ async function exerciseViewLinks(browser, origin) {
 		['pareto', 'mark', 'sfs'],
 		`links: a Pareto link carries its values (${pareto.search})`
 	);
-	await page.click('#la-tab-trace');
+	await openView(page, 'trace');
 	await page.fill('#la-trace-text', 'Noël à Zoé');
 	await page.selectOption('#la-frame-main', 'bepo');
 	await page.selectOption('#la-frame-comp', 'qwerty');
@@ -246,7 +247,7 @@ async function exerciseViewLinks(browser, origin) {
 	reader.on('pageerror', (error) => errors.push(error.message));
 	await reader.goto(`${origin}${pareto.pathname}${pareto.search}`);
 	await reader.waitForSelector('#la-pareto-table tbody tr');
-	assert.equal(await reader.getAttribute('#la-tab-pareto', 'aria-selected'), 'true');
+	assert.equal(await shownView(reader), 'pareto');
 	assert.deepEqual(
 		[await reader.inputValue('#la-pareto-x'), await reader.inputValue('#la-pareto-y')],
 		['mark', 'sfs'],
@@ -274,6 +275,7 @@ async function exerciseMovement(browser, origin) {
 		origin,
 		`layouts=${LAYOUTS}&details=azerty&versus=ergopti`
 	);
+	await openView(page, 'chains');
 	await page.waitForSelector('#la-movement tbody tr', { state: 'attached' });
 	const header = await page.$$eval('#la-movement thead th', (ths) => ths.length);
 	assert.equal(header, 7, 'movement: class, two columns per layout, two differences');
@@ -289,6 +291,7 @@ async function exerciseMovement(browser, origin) {
 	assert.equal(rhythmHeader, 6, 'rhythm: class, all and no thumbs per layout, one difference');
 	assert.equal((await tableRows(page, '#la-rhythm')).length, 8, 'rhythm: eight classes');
 	// The words' mean effort names the Comparison's beside it, with the gap.
+	await openView(page, 'trace');
 	await page.waitForFunction(() => document.querySelector('#la-words-mean').textContent !== '');
 	const mean = await page.textContent('#la-words-mean');
 	assert.match(mean, /Ergopti: [\d.]+ points per word \(Principal − Comparison: [+−-]?[\d.]+\)/);
@@ -298,6 +301,7 @@ async function exerciseMovement(browser, origin) {
 
 async function exerciseWorstWords(browser, origin) {
 	const { context, page, errors } = await openComparer(browser, origin, `layouts=${LAYOUTS}`);
+	await openView(page, 'chains');
 	const button = page.locator('#la-ngrams-list .la-ngram-words').first();
 	await button.waitFor();
 	const name = await button.getAttribute('aria-label');
@@ -318,7 +322,7 @@ async function exerciseWorstWords(browser, origin) {
 
 async function exerciseBlend(browser, origin) {
 	const { context, page, errors } = await openComparer(browser, origin, `layouts=${LAYOUTS}`);
-	await page.click('#la-tab-home');
+	await openSheet(page, 'text');
 	await page.locator('#la-blend > summary').click();
 	await page.selectOption('#la-blend-corpus-0', 'fr_nemolivier');
 	await page.selectOption('#la-blend-corpus-1', 'en_carroll_alice');
@@ -334,7 +338,7 @@ async function exerciseBlend(browser, origin) {
 			title.includes('30'),
 		`blend: the corpus list names the blend (${title})`
 	);
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
+	await openTable(page);
 	await page.fill('#la-blend-weight-0', '-5');
 	await page.click('#la-blend-use');
 	assert.equal(
@@ -366,7 +370,7 @@ async function exerciseBlend(browser, origin) {
 
 async function exerciseBlendOwnText(browser, origin) {
 	const { context, page, errors } = await openComparer(browser, origin, `layouts=${LAYOUTS}`);
-	await page.click('#la-tab-home');
+	await openSheet(page, 'text');
 	await page.selectOption('#la-corpus', 'custom');
 	await page.fill(
 		'#la-text',
@@ -395,7 +399,7 @@ async function exerciseBlendOwnText(browser, origin) {
 		),
 		'own blend: it stays on this device, said in words'
 	);
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
+	await openTable(page);
 	await page.click('#la-share');
 	await page.waitForFunction(() => !document.getElementById('la-share-status').hidden);
 	const link = new URL(await page.evaluate(() => navigator.clipboard.readText()));
@@ -418,9 +422,8 @@ async function exerciseBlendOwnText(browser, origin) {
 
 async function exerciseValuesQuery(browser, origin) {
 	const { context, page, errors } = await openComparer(browser, origin, `layouts=${LAYOUTS}`);
-	await page.click('#la-tab-overview');
-	const filters = page.locator('#la-filters-box > summary');
-	if (!(await page.$eval('#la-filters-box', (box) => box.open))) await filters.click();
+	await openSheet(page, 'layouts');
+	await page.locator('#la-filters-box > summary').click();
 	const names = () =>
 		page.$$eval('#la-table tbody tr', (trs) => trs.map((tr) => tr.dataset.id || tr.textContent));
 	const all = (await names()).length;
@@ -478,7 +481,7 @@ async function exercisePanelWords(browser, origin) {
 
 async function exerciseFrameEverywhere(browser, origin) {
 	const { context, page, errors } = await openComparer(browser, origin, `layouts=${LAYOUTS}`);
-	await page.click('#la-tab-bigrams');
+	await openView(page, 'bigrams');
 	assert.ok(await page.isVisible('#la-frame'), 'frame: shown on a themed tab');
 	await page.selectOption('#la-frame-main', 'qwerty');
 	await page.selectOption('#la-frame-comp', 'ergopti');
@@ -490,18 +493,18 @@ async function exerciseFrameEverywhere(browser, origin) {
 		marked.main > 0 && marked.comp > 0,
 		`frame: both layouts marked (${JSON.stringify(marked)})`
 	);
-	await page.click('#la-tab-details');
-	assert.ok(await page.isHidden('#la-frame'), 'frame: « One layout » keeps its own pickers');
-	assert.equal(await page.inputValue('#la-details-layout'), 'qwerty', 'frame: the same Principal');
-	assert.equal(await page.inputValue('#la-versus'), 'ergopti', 'frame: the same Comparison');
+	await openView(page, 'details');
+	assert.equal(await page.inputValue('#la-frame-main'), 'qwerty', 'frame: the same Principal');
+	assert.equal(await page.inputValue('#la-frame-comp'), 'ergopti', 'frame: the same Comparison');
+	assert.match(await page.textContent('#la-details-title'), /QWERTY/, 'frame: in detail');
 	assert.deepEqual(errors, []);
 	await context.close();
 }
 
 async function exerciseHelp(browser, origin) {
 	const { context, page, errors } = await openComparer(browser, origin, `layouts=${LAYOUTS}`);
-	await page.click('#la-tab-help');
-	const titles = await page.$$eval('#la-panel-help h3', (hs) => hs.map((h) => h.textContent));
+	await openSheet(page, 'help');
+	const titles = await page.$$eval('#la-side-help h3', (hs) => hs.map((h) => h.textContent));
 	assert.deepEqual(
 		titles,
 		['compare', 'rank', 'pareto', 'trace', 'words', 'blend', 'share', 'metrics'].map(
@@ -509,8 +512,7 @@ async function exerciseHelp(browser, origin) {
 		),
 		'help: one titled section per task'
 	);
-	assert.ok(await page.isHidden('#la-filters-box'), 'help: no filter applies to it');
-	assert.ok(await page.isHidden('#la-frame'), 'help: no layout frame');
+	assert.ok(await page.isVisible('#la-results'), 'help: beside the results it explains');
 	assert.deepEqual(errors, []);
 	await context.close();
 }
@@ -565,7 +567,7 @@ async function exerciseEditorOptimizerHelp(browser, origin) {
 
 async function exerciseMovementPercentiles(browser, origin) {
 	const few = await openComparer(browser, origin, `layouts=${LAYOUTS}&details=azerty`);
-	await few.page.click('#la-movement-name');
+	await openView(few.page, 'chains');
 	await few.page.click('#la-movement-rank');
 	assert.match(
 		await few.page.textContent('#la-movement-rank-status'),
@@ -575,7 +577,7 @@ async function exerciseMovementPercentiles(browser, origin) {
 	assert.deepEqual(few.errors, []);
 	await few.context.close();
 	const { context, page, errors } = await openComparer(browser, origin, 'details=azerty');
-	await page.click('#la-movement-name');
+	await openView(page, 'chains');
 	assert.equal(
 		await page.locator('#la-movement .la-pct').count(),
 		0,
@@ -613,7 +615,7 @@ async function exerciseMovementPercentiles(browser, origin) {
 
 async function exerciseQuantiles(browser, origin) {
 	const { context, page, errors } = await openComparer(browser, origin, `layouts=${LAYOUTS}`);
-	await page.click('#la-tab-pareto');
+	await openView(page, 'pareto');
 	await page.waitForSelector('#la-pareto-quantiles tbody tr');
 	const rows = await tableRows(page, '#la-pareto-quantiles');
 	assert.deepEqual(
@@ -650,7 +652,7 @@ async function exerciseQuantiles(browser, origin) {
 
 async function exerciseDensity(browser, origin) {
 	const { context, page, errors } = await openComparer(browser, origin, `layouts=${LAYOUTS}`);
-	await page.click('#la-tab-pareto');
+	await openView(page, 'pareto');
 	await page.waitForSelector('#la-pareto-spread .la-pareto-density');
 	const curve = await page.$eval('#la-pareto-spread svg', (svg) => {
 		const path = svg.querySelector('.la-pareto-density');
@@ -690,14 +692,12 @@ async function exerciseDensity(browser, origin) {
 
 async function exerciseFrameDiff(browser, origin) {
 	const { context, page, errors } = await openComparer(browser, origin, `layouts=${LAYOUTS}`);
-	await page.click('#la-tab-bigrams');
+	await openView(page, 'duel');
 	await page.selectOption('#la-frame-main', 'ergopti');
-	await page.selectOption('#la-frame-comp', '');
-	assert.ok(await page.isVisible('#la-frame-diff-none'), 'frame diff: says how to choose one');
-	assert.ok(
-		await page.isHidden('#la-frame-diff-wrap'),
-		'frame diff: no table without a Comparison'
-	);
+	// Nobody comes to a face to face to compare a layout with none: another one
+	// is taken until the visitor chooses.
+	assert.notEqual(await page.inputValue('#la-frame-comp'), '', 'frame diff: a Comparison');
+	assert.ok(await page.isVisible('#la-frame-diff-wrap'), 'frame diff: its table at once');
 	await page.selectOption('#la-frame-comp', 'bepo');
 	assert.equal(
 		await page.textContent('#la-frame-diff-label'),
@@ -714,7 +714,19 @@ async function exerciseFrameDiff(browser, origin) {
 	});
 	const number = (text) => Number(text.replace(/[^0-9.−+-]/g, '').replace('−', '-'));
 	const rows = await tableRows(page, '#la-frame-diff-table');
-	assert.equal(rows.length, 12, `frame diff: one row per bigram metric (${rows.length})`);
+	const compared = await page.evaluate(() =>
+		Object.values(window.LAYOUT_ANALYSIS_COMPARER.tabMetrics()).flat()
+	);
+	for (const id of compared)
+		assert.ok(
+			rows.some((cells) => cells[0].startsWith(EN[`layout_analysis.metric.${id}`])),
+			`frame diff: a row for ${id}`
+		);
+	assert.equal(
+		new Set(rows.map((cells) => cells[0])).size,
+		rows.length,
+		'frame diff: each measure once'
+	);
 	const sfb = rows.find((cells) => cells[0].startsWith(EN['layout_analysis.metric.sfb']));
 	assert.ok(sfb, 'frame diff: the SFB row');
 	assert.ok(
@@ -725,18 +737,7 @@ async function exerciseFrameDiff(browser, origin) {
 	assert.ok(Math.abs(delta - (engine.a - engine.b)) < 0.006, `frame diff: a − b (${sfb[3]})`);
 	const verdict = EN[`layout_analysis.details.verdict_${engine.a < engine.b ? 'better' : 'worse'}`];
 	assert.ok(sfb[3].endsWith(verdict), `frame diff: the verdict in words (${sfb[3]})`);
-	// Every frame tab but the trace has it, each with its own values.
-	const counts = {};
-	for (const tab of ['overview', 'fingers', 'trigrams', 'rows', 'heatmaps', 'misc', 'pareto']) {
-		await page.click(`#la-tab-${tab}`);
-		assert.ok(await page.isVisible('#la-frame-diff-table'), `frame diff: shown on ${tab}`);
-		counts[tab] = (await tableRows(page, '#la-frame-diff-table')).length;
-	}
-	assert.equal(counts.pareto, 2, 'frame diff: the Pareto tab compares its two values');
-	assert.ok(counts.fingers > counts.heatmaps, 'frame diff: fingers adds its metrics to the loads');
-	await page.click('#la-tab-trace');
-	assert.ok(await page.isHidden('#la-frame-diff'), 'frame diff: the trace counts its own');
-	await page.click('#la-tab-pareto');
+	await openView(page, 'pareto');
 	assert.equal(
 		await page.locator('#la-pareto-chart .la-pareto-versus').count(),
 		1,
@@ -761,8 +762,7 @@ async function exerciseUserMetrics(browser, origin) {
 		origin,
 		`layouts=${LAYOUTS}&details=ergopti&versus=bepo`
 	);
-	await page.click('#la-tab-details');
-	await page.click('#la-user-metrics-name');
+	await openView(page, 'custom');
 	await page.waitForSelector('#la-user-metrics tbody tr');
 	const rows = await tableRows(page, '#la-user-metrics');
 	assert.deepEqual(
@@ -823,8 +823,8 @@ async function exerciseUserMetrics(browser, origin) {
 	);
 	const again = await context.newPage();
 	await again.goto(page.url());
-	await again.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
-	await again.click('#la-tab-details');
+	await openTable(again);
+	await openView(again, 'custom');
 	await again.waitForSelector('#la-user-metrics-list .la-user-metric', { state: 'attached' });
 	assert.equal(
 		await again.locator('#la-user-metrics-list .la-user-metric').count(),

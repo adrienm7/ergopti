@@ -62,6 +62,8 @@ const LINUX_TRAY_CHECK = ROOT + 'linux/diagnostics/adapters/tray_check_ports.lua
 const LINUX_LAYOUTS_MENU = ROOT + 'linux/layouts/ui/menu/layouts.lua';
 
 const MACOS_GESTURE_ACTIONS = ROOT + 'macos/gestures/engine/actions.lua';
+const MACOS_KEYBOARD_MAP = ROOT + 'macos/keyboard/ui/keyboard_map.lua';
+const WIN_KEYBOARD_MAP = ROOT + 'windows/keyboard/ui/keyboard_map_window.ahk';
 const MACOS_GESTURES_MENU = ROOT + 'macos/gestures/ui/menu/gestures.lua';
 const MACOS_PROFILES = ROOT + 'macos/ai/engine/settings/profiles.lua';
 const MACOS_API_PANEL = ROOT + 'macos/ai/ui/menu/panels/api_panel.lua';
@@ -345,7 +347,9 @@ module.exports = [
 			MACOS_GESTURES_MENU,
 			WIN_GESTURE_CONFIG,
 			WIN_GESTURE_INIT,
-			WIN_GESTURES_MENU
+			WIN_GESTURES_MENU,
+			MACOS_KEYBOARD_MAP,
+			WIN_KEYBOARD_MAP
 		],
 		source: 'the slot key-space of actions.toml [slots] and the Windows GestureSlotIds() table',
 		keys: () => {

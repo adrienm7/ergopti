@@ -297,6 +297,88 @@ _KLAV_UnknownCaptureSamplesAreIgnored() {
 	}
 }
 
+; The WLAN service held the keyboard's thread 0.33 to 1.42 s: the poll starts a read,
+; and what it found is applied by a later turn.
+_KLNet_PollNeverReadsItself() {
+	global _Stub_AppendLogRows
+	Saved := _KLNet_SaveState()
+	SavedBegin := KLNet.wifi_begin_fn, SavedBegun := KLNet.wifi_read_begun
+	HadCollector := KLNet.HasOwnProp("wifi_collect_fn")
+	if HadCollector
+		SavedCollector := KLNet.wifi_collect_fn
+	Steps := [], Armed := []
+	Collector := (*) => 0
+	try {
+		_KLNet_PrepareSequence([Map("status", NI_WIFI_STATUS_CONNECTED, "ssid_hash", "hash-a", "signal_pct", 65)])
+		KLNet.wifi_read_begun := false
+		KLNet.wifi_begin_fn := () => Steps.Push("begin")
+		KLNet.wifi_collect_fn := Collector
+		KL_Net_WifiPoll((Property, Callback, Period) => Armed.Push([Callback, Period]))
+		AssertEqual(1, Steps.Length, "the first turn starts a read")
+		AssertEqual(0, _Stub_AppendLogRows.Length, "and waits for no answer")
+		AssertEqual(1, Armed.Length)
+		AssertEqual(ObjPtr(Collector), ObjPtr(Armed[1][1]), "its answer is collected soon")
+		AssertEqual(-RegistryEarlyGet("keystats", "wifi_collect_delay_ms"), Armed[1][2])
+		KL_Net_WifiPoll((*) => 0)
+		AssertEqual(1, _Stub_AppendLogRows.Length, "an answer that came late is taken by the next turn")
+		AssertEqual(2, Steps.Length, "which starts the next read")
+		KLNet.wifi_read_begun := false
+		KLNet.wifi_begin_fn := _KLNet_RefuseRead
+		KL_Net_WifiPoll((*) => Steps.Push("armed"))
+		AssertEqual(2, Steps.Length, "a read that cannot start leaves nothing to collect")
+		AssertEqual(1, _Stub_AppendLogRows.Length)
+	} finally {
+		KLNet.wifi_begin_fn := SavedBegin
+		KLNet.wifi_read_begun := SavedBegun
+		if HadCollector
+			KLNet.wifi_collect_fn := SavedCollector
+		else
+			KLNet.DeleteProp("wifi_collect_fn")
+		_KLNet_RestoreState(Saved)
+	}
+}
+_KLNet_RefuseRead() {
+	throw Error("no thread")
+}
+Test("keystats network: the Wi-Fi poll never waits for the WLAN service (wifi-off-thread)", _KLNet_PollNeverReadsItself)
+
+_KLNet_ProbeSample(Status, Signal, Age, Octets) {
+	Sample := _NI_NewWifiProbeSample()
+	for Index, Value in [Status, Signal, Age, Octets.Length]
+		NumPut("UInt", Value, Sample, (Index - 1) * 4)
+	for Index, Octet in Octets
+		if Index <= NI_WLAN_MAX_SSID_LEN
+			NumPut("UChar", Octet, Sample, NI_WIFI_PROBE_SSID_OFFSET + Index - 1)
+	return _NI_WifiSnapshotOf(Sample)
+}
+_KLNet_ProbeSamplesAreTyped() {
+	Known := _KLNet_ProbeSample(NI_WIFI_PROBE_CONNECTED, 65, 10, [0xC3, 0x28])
+	AssertEqual(NI_WIFI_STATUS_CONNECTED, Known["status"])
+	AssertEqual(CryptoSha256("c328"), Known["ssid_hash"], "a network keeps the digest it had in the stored metrics")
+	AssertEqual(65, Known["signal_pct"])
+	AssertEqual(NI_WIFI_STATUS_DISCONNECTED, _KLNet_ProbeSample(NI_WIFI_PROBE_DISCONNECTED, 0, 10, [])["status"])
+	AssertEqual(NI_WIFI_STATUS_UNKNOWN, _KLNet_ProbeSample(0, 0, 10, [])["status"], "a failed read is no disconnect")
+	AssertEqual(NI_WIFI_STATUS_UNKNOWN,
+		_KLNet_ProbeSample(NI_WIFI_PROBE_DISCONNECTED, 0, NI_WIFI_PROBE_MAX_AGE_MS + 1, [])["status"],
+		"an answer from before a pause says nothing of now")
+	AssertEqual(NI_WIFI_STATUS_UNKNOWN, _KLNet_ProbeSample(NI_WIFI_PROBE_CONNECTED, 65, 10, [])["status"])
+	TooLong := []
+	loop NI_WLAN_MAX_SSID_LEN + 1
+		TooLong.Push(0x61)
+	AssertEqual(NI_WIFI_STATUS_UNKNOWN, _KLNet_ProbeSample(NI_WIFI_PROBE_CONNECTED, 65, 10, TooLong)["status"])
+}
+Test("network info: a probe sample reads as the snapshot it replaces (wifi-off-thread)", _KLNet_ProbeSamplesAreTyped)
+
+; The tracked DLL itself, with or without a WLAN service on this machine.
+_KLNet_TrackedProbeAnswers() {
+	NI_BeginWifiRead()
+	Status := NI_CollectWifiSnapshot()["status"]
+	AssertTrue(Status == NI_WIFI_STATUS_UNKNOWN || Status == NI_WIFI_STATUS_CONNECTED
+		|| Status == NI_WIFI_STATUS_DISCONNECTED, "a read under way is an unknown one")
+	NI_BeginWifiRead()
+}
+Test("network info: the tracked DLL reads the Wi-Fi on its own thread (wifi-off-thread)", _KLNet_TrackedProbeAnswers)
+
 Test("keystats network: unknown internet and VPN samples preserve both baselines (probe-unknown-preserves-state)",
 	_KLNet_UnknownInternetAndVpnSamplesAreIgnored)
 Test("keystats AV: unknown capture samples preserve both baselines (probe-unknown-preserves-state)",
@@ -315,7 +397,7 @@ _KLNet_StopClosesOnce(StopFn, Owner, ActiveProperty, NameProperty, EventType) {
 	SavedActive := Owner.%ActiveProperty%
 	SavedName := Owner.%NameProperty%
 	TimerProperties := ["wifi_start_fn", "reach_start_fn", "vpn_start_fn",
-		"wifi_fn", "reach_fn", "vpn_fn", "warmup_fn", "fast_fn", "slow_fn"]
+		"wifi_fn", "wifi_collect_fn", "reach_fn", "vpn_fn", "warmup_fn", "fast_fn", "slow_fn"]
 	SavedTimers := Map()
 	for PropertyName in TimerProperties
 		if Owner.HasOwnProp(PropertyName)

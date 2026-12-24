@@ -162,6 +162,12 @@ const DISPLAYS = Object.freeze([
 		]
 	},
 	{
+		id: 'app-keyboard-map',
+		file: `${LAB_UI}/keyboard_map/board.js`,
+		mounts: LAB_DRAW,
+		pages: [`${LAB_UI}/keyboard_map/index.html`]
+	},
+	{
 		id: 'site-keyboard',
 		file: `${SITE}/lib/keyboard/SiteKeyboard.svelte`,
 		mounts: /import \{ mountKeyviz \} from '@ergopti\/keyviz';[\s\S]*\bmountKeyviz\(/,

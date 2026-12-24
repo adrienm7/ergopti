@@ -386,6 +386,22 @@ LayoutRegistry_Request(Url, Partial, Headers, TimeoutMs, MaxBytes, Transport, On
 	return Job
 }
 
+/**
+ * The presentation kind of an unanswered managed download's network report,
+ * read once from its download owner.
+ * @param {Object|Integer} OutputOwner - The owner OnSettled received.
+ * @param {Func} IsCurrentFn - Whether the caller still owns the operation.
+ * @returns {string} "offline", "unavailable" or "error"; "" when the request was
+ *   answered or left no native receipt.
+ */
+LayoutRegistry_NetworkKind(OutputOwner, IsCurrentFn) {
+	if !(IsObject(OutputOwner) && OutputOwner.HasProp("UnansweredRequest") && IsObject(OutputOwner.UnansweredRequest))
+		return ""
+	Request := OutputOwner.UnansweredRequest
+	OutputOwner.UnansweredRequest := 0
+	return ManagedNetworkFailureWindows_Kind(ManagedNetworkFailureWindows_FromTransport(Request, IsCurrentFn))
+}
+
 _LayoutRegistrySettle(Job, Status, Etag, Err) {
 	if Job.Settled
 		return

@@ -1657,21 +1657,26 @@ library collection by its `layout_library.json` `name`) and « Language »
 shown » and « Deselect all shown » follow the search and filters, « Tick every
 layout » and « Untick every layout » the whole list.
 
-**Filters.** « Layouts shown » (`#la-filters-box`, open from 720 px and
-whenever a filter is set, folded on a phone, its summary counting the layouts
-kept) holds the filters every sub-tab draws from: name, family, origin,
-language, completeness (complete, incomplete or both) and a score range, with
-« Show every row and the default columns »; saved in `table`.
+**Filters.** A bar under the tabs says what is compared (the text, the
+keyboard, how many layouts, the score's preset); each of its buttons opens one
+sheet beside the results (`#la-side-<name>`, alone on a narrow page), so a
+change is seen at work. In the layouts' sheet, « Layouts shown »
+(`#la-filters-box`, its summary counting the layouts kept) holds the filters
+every view draws from: name, family, origin, language, completeness
+(complete, incomplete or both) and a score range, with « Show every row and
+the default columns »; saved in `table`.
 
-**Tabs** (`#la-tabs`, named by the page title, the ARIA tabs pattern: arrows,
-Home and End move; one panel at a time; the last one the visitor chose is saved
-as `tab`, a link naming `details` opens « One layout »). Each tab carries a
-decorative icon (`TAB_ICONS`, the settings sections' 24 × 24 stroke set,
-`aria-hidden`) in its mark (`TAB_SLOT`, theme.css `--theme-mark-<n>`: the six
-chart hues darkened in light so an icon holds 3:1 on the surfaces, white in
-high contrast); the chosen tab stands on the surface with a bar in its mark
-and heavier text, so colour is never its only cue. The overview is drawn after every
-analysis, another tab when it is shown.
+**Tabs** (`#la-tabs`, in `comparer/markup.js`): the ranking, one layout, two
+layouts face to face, the metrics. Each has one hue
+(`_generated/subject_hues.css`) and one or more views (`#view_<name>`, in
+`comparer/views_markup.js`); the chosen tab and view carry `aria-current`, a
+bar and heavier text, so colour is never the only cue. The last view the
+visitor chose is saved as `tab`; a link naming `details` opens « One layout ».
+A view opens on its answer: one sentence, one figure and one chart computed
+from the comparison on screen (`comparer/answers.js`), with the chart's values
+as a table. Two values within 1 % of each other are said to be level. Only the
+view on screen is drawn, after each analysis and when it is shown. The search
+field finds a metric and opens the view that holds it.
 
 - **Overview**: the mark chart (QWERTY reads 100, so each value says its
   gap to QWERTY by itself; bars from 0, a layout costing twice QWERTY's,
@@ -1693,9 +1698,8 @@ analysis, another tab when it is shown.
   mark is already an index on QWERTY ([Mark](#mark)), so its difference is
   in % of QWERTY's cost.
 - **Fingers and hands**: the finger load against the ideal as a heat table
-  (each finger's share, its signed gap to the ideal under it, the cell orange
-  above and blue below the ideal, into the neutral surface; the ideal load is
-  the first row), the hand balance (both hands in one bar, the middle marked,
+  (each finger's share, its signed gap to the ideal under it, the cell the
+  stronger the wider the gap; the ideal load is the first row), the hand balance (both hands in one bar, the middle marked,
   the most balanced first), and a chart per metric.
 - **Bigrams**, **Trigrams**, **Rows and distance**, **Coverage and more**: one
   bar chart per metric of `TAB_METRICS` (every engine metric is in exactly one
@@ -1709,9 +1713,9 @@ analysis, another tab when it is shown.
   score or any per-key metric (`#la-heats-metric`), on one scale for all
   (`#la-heats-shared`, the default) or each its own. The space bar's share of
   the presses dwarfs every letter, so the scale is the other keys' and the
-  legend's red end reads « ≥ »; the space bar is drawn at the red end. Each
+  legend's strong end reads « ≥ »; the space bar is drawn at that end. Each
   board has its values as a folded table and opens the layout's details.
-- **Other analysers**: `analyser_tab.js`, below.
+- **Other analysers**: `comparer/analyser_tab.js`, below.
 - **One layout**: the details, a list of the compared layouts on top
   (`#la-details-layout`).
 
@@ -1719,17 +1723,13 @@ Every chart is read as a table by assistive technology (rows of row header and
 cell, named by its heading), and every figure has a table: the themed tabs'
 sortable tables, the stacked figures' and boards' folded tables. The user's
 own layouts take the accent colour in the bars and an accent edge in the tables
-and tiles. A stacked figure's parts take the categorical slots of theme.css
-« Chart look » in a fixed order (six slots, validated adjacent-pair in light
-and dark with the dataviz palette validator); the ramps and the diverging pair
-are the heatmap's. The heat scale (theme.css `--theme-chart-heat-*`, the
-maintainer's request of 2026-11-18) runs from blue for the least through
-green, yellow and orange to red for the most; every count figure (the heat
-maps, the heat tables, the key pair matrix by count, the editor's key colours)
-reads that one gradient at its share, prints in the dark heat ink (4.5:1 on
-every point of the scale in both themes), and keeps its legend, tooltips and
-table (`tools/test/test-heat-scale.cjs`); the analysers' ranks keep the
-one-hue blue ramp, the first rank darkest. At phone width a bar takes the whole width under its label
+and tiles. In the Comparer every figure is drawn in its tab's hue: a heat
+scale runs from the card's colour to that hue (`--la-heat-1` to `5`), the parts
+of a stacked figure are shades of it, each named by its legend, and a loss is
+grey with its sign. The editor's key colours keep the heat scale of theme.css
+(`--theme-chart-heat-*`, the maintainer's request of 2026-11-18), from blue for
+the least through green, yellow and orange to red for the most. Each scale
+keeps its legend, tooltips and table (`tools/test/test-heat-scale.cjs`). At phone width a bar takes the whole width under its label
 and the page never scrolls sideways (`layout-editor.playwright.cjs`
 `exerciseComparerPicker`, every tab in light and dark).
 
@@ -1757,7 +1757,7 @@ lacks … » beside its name (in words, not by colour alone; its bar is faded),
 and its details say why it ranks there. The chart colours are tokens of
 `style.css` checked with the dataviz palette validator in light and dark.
 
-The other analysers' view (`analyser_tab.js`) shows each analyser's score, or
+The other analysers' view (`comparer/analyser_tab.js`) shows each analyser's score, or
 its rank of the layouts scored so far (`#la-analysers-view`: 1 for its best,
 ties shared, the cell on the blue ramp with the rank written); every column
 sorts from a header button that says its order in `aria-sort`.

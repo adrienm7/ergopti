@@ -25,10 +25,9 @@
  * ==============================================================================
  */
 
-import { wholeWords } from './action_legend.js';
 import { LOOKS, checkLook, legendEntry } from './legends.js';
 import { MODIFIER_LEGENDS, layerModifiers } from './layers.js';
-import { deadKeyText, visibleText } from './text.js';
+import { deadKeyText, visibleText, wholeWords } from './text.js';
 import { geometryBounds, validateGeometry } from './geometry.js';
 
 /** The four slots of a key, in reading order of their legends. */
@@ -152,14 +151,14 @@ function slotLayers(model, options) {
  *   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
  *   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
  *   text such as the layout's name, as large as fits, or with `captionSize: 'word'` the
- *   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner}: a
- *   sign over short words (soft hyphens say where one breaks), its whole name when the words
- *   shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom
- *   properties (`--name` to a string or number: a heat value the page's stylesheet
- *   turns into a colour); `name` and `description` replace the key's accessible
- *   name and description (what the key means on the page, such as its value on a
- *   heat map); `pressed` makes the key a toggle button pressed or not (a key the
- *   page selects); `badge` is a short mark drawn in the key's top left corner (the
+ *   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner, held}: a
+ *   sign over short words (soft hyphens say where one breaks), its whole name when they
+ *   shorten it, the key's usual character in its corner and what it does while held on a
+ *   filled band; `style` gives the key's group CSS custom properties (`--name` to a string
+ *   or number: a heat value the page's stylesheet turns into a colour); `name` and
+ *   `description` replace the key's accessible name and description (what the key means on
+ *   the page, such as its value on a heat map); `pressed` makes the key a toggle button
+ *   pressed or not (a key the page selects); `badge` is a short mark drawn in the key's top left corner (the
  *   order a key is typed in), hidden from assistive technology: the page says it;
  *   `figure` draws the key as an image and not as a control, out of the board's
  *   arrow path: a key too small to aim at that does nothing on the page;
@@ -355,17 +354,17 @@ const CUSTOM_PROPERTY = /^--[a-z][a-z0-9-]*$/;
 const CUSTOM_VALUE = /^[^;{}<>"\\]*$/;
 
 // The texts of a key's action.
-const ACTION_FIELDS = ['sign', 'words', 'name', 'corner'];
+const ACTION_FIELDS = ['sign', 'words', 'name', 'corner', 'held'];
 
 /** The one legend of a key that runs an action. */
 function actionLegend(action) {
-	const words = action.words ?? '';
+	const { sign = '', words = '', corner = '', held = '' } = action;
 	return {
 		slot: 'single',
 		kind: 'action',
-		text: action.sign || wholeWords(words),
+		text: sign || wholeWords(words),
 		name: action.name ?? wholeWords(words),
-		action: { sign: action.sign ?? '', words, corner: action.corner ?? '' }
+		action: { sign, words, corner, held }
 	};
 }
 

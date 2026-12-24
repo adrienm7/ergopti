@@ -22,7 +22,7 @@ const page = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui/metr
 const table_scripts = [
 	...fs
 		.readFileSync(path.join(page, 'index.html'), 'utf8')
-		.matchAll(/<script src="((?:table(?:_[a-z_]+)?|answers\/view_drawings)\.js)">/g)
+		.matchAll(/<script src="((?:table(?:_[a-z_]+)?|\.\.\/view_drawings)\.js)">/g)
 ].map((match) => path.join(page, match[1]));
 assert.ok(table_scripts.length > 1, 'the page must load its table scripts');
 const specs =
@@ -36,7 +36,6 @@ const specs =
 const issues = [];
 for (const [kind, token] of specs) {
 	const f = bootstrapFrontend('windows');
-	f.state.shown_view = null; // No view is chosen: each is drawn at once.
 	f.context.get_local_date_string = () => day;
 	f.elements.date_start.value = f.elements.date_end.value = day;
 	f.context.document.querySelectorAll = () => [];

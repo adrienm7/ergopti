@@ -733,7 +733,7 @@ fit, not a formula; it waits for a released, documented score.
 
 ## In the Studio
 
-`packages/analysis/analyzer/src/web/analyser_tab.js` (global `LAYOUT_ANALYSER_TAB`)
+`packages/analysis/analyzer/src/web/comparer/analyser_tab.js` (global `LAYOUT_ANALYSER_TAB`)
 draws the « Autres analyseurs » view of the Comparer, on the site
 (`layout_analysis/index.html`) and in the app's Studio window
 (`layout_editor_window/index.html`), which load it after

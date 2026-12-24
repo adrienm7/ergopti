@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2418,
-		"total": 14426,
-		"app": 13784,
+		"files": 2415,
+		"total": 14422,
+		"app": 13780,
 		"reverse_dns": 226,
 		"lab": 416
 	},
@@ -147,9 +147,6 @@
 		},
 		"apps/ergoptia/src/_shared/diagnostics/data/recent_issues.json": {
 			"app": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/sources.json": {
-			"app": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/data/defaults.json": {
 			"app": 2,
@@ -1226,25 +1223,6 @@
 			"app": 2
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Info.plist": {
-			"app": 1,
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/MacOS/AppCloner": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh": {
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/tint_icon.py": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/apps/Encryptor.app/Contents/Info.plist": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/apps/adapters/launcher.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
@@ -2570,9 +2548,6 @@
 		"apps/ergoptia/src/windows/ai/ui/menu/init.ahk": {
 			"app": 2
 		},
-		"apps/ergoptia/src/windows/apps/bundled_app_entry.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"app": 1
 		},
@@ -3853,6 +3828,28 @@
 			"lab": 1
 		},
 		"packages/analysis/optimizer/src/web/style.css": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Info.plist": {
+			"app": 1,
+			"reverse_dns": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/MacOS/AppCloner": {
+			"app": 2
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/reserve_bundle.sh": {
+			"reverse_dns": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/tint_icon.py": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/Encryptor.app/Contents/Info.plist": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/adapters/launcher.lua": {
+			"app": 1
+		},
+		"packages/features/apps/src/windows/bundled_app_entry.ahk": {
 			"app": 1
 		},
 		"packages/features/hotstrings-web/src/web/matcher.ts": {
@@ -5993,9 +5990,6 @@
 		"tools/test/test-diagnostics-redaction-vectors.cjs": {
 			"app": 3
 		},
-		"tools/test/test-dictionaries.cjs": {
-			"app": 1
-		},
 		"tools/test/test-doc-paths.cjs": {
 			"app": 5
 		},
@@ -6270,9 +6264,6 @@
 		"tools/test/test-layout-capability-contract.cjs": {
 			"app": 1,
 			"lab": 1
-		},
-		"tools/test/test-layout-comparer-page.cjs": {
-			"app": 1
 		},
 		"tools/test/test-layout-composer-model.cjs": {
 			"app": 1

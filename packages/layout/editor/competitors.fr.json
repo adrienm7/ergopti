@@ -1,0 +1,14 @@
+{
+	"free download": "téléchargement gratuit",
+	"Microsoft's official tool for real Windows layouts.": "L’outil officiel de Microsoft pour créer de vraies dispositions Windows.",
+	"Produces native, installable Windows layouts with an official tool.": "Produit des dispositions Windows natives, prêtes à installer, avec un outil officiel.",
+	"{@lab} edits and analyses layouts in the browser and exports them for every system.": "{@lab} modifie et analyse les dispositions dans le navigateur, et les exporte pour tous les systèmes.",
+	"free (freeware licence)": "gratuit (licence de gratuiciel)",
+	"The reference editor for native macOS layouts.": "L’éditeur de référence des dispositions natives de macOS.",
+	"The most complete editor for macOS .keylayout files, dead keys included.": "L’éditeur le plus complet des fichiers .keylayout de macOS, touches mortes comprises.",
+	"{@lab} works on every system and measures a layout as it is edited.": "{@lab} fonctionne sur tous les systèmes et mesure une disposition pendant qu’on la modifie.",
+	"Free": "Gratuit",
+	"A cross-platform layout generator from one text source.": "Un générateur de dispositions pour tous les systèmes, à partir d’un seul fichier texte.",
+	"One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.": "Un simple fichier texte donne des dispositions natives pour Windows, macOS, Linux et le web ; licence MIT.",
+	"{@lab} adds visual editing, analysis on real corpora and optimisation.": "{@lab} ajoute la modification visuelle, l’analyse sur de vrais corpus et l’optimisation."
+}

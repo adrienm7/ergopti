@@ -300,7 +300,7 @@ TestGestures_EveryWindowActionHasATogglePage() {
 		"open_hotstrings_editor", "hotstrings_editor", "open_paths_editor", "paths_editor",
 		"open_hotstrings_settings", "hotstrings_settings", "open_layout_manager", "layout_manager",
 		"open_typing_trainer", "typing_trainer",
-		"open_layer_editor", "studio_nav", "open_model_browser", "model_browser",
+		"open_layer_editor", "studio_nav", "open_keyboard_map", "keyboard_map", "open_model_browser", "model_browser",
 		"open_changelog", "changelog", "open_healthcheck", "healthcheck")
 	Listed := Map()
 	for ActionName in GestureActionPickerIds()

@@ -247,7 +247,7 @@ local function _build_gestures(ctx)
 					ctx.on_menu_changed()
 				end
 				return assigned
-			end)
+			end, { family = "gesture", slot = slot })
 			for _, row in ipairs(slot_mode_rows(slot)) do choices[#choices + 1] = row end
 			out[#out + 1] = {
 				label = slot_label .. " → " .. label,

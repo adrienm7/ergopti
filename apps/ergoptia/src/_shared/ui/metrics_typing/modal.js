@@ -8,10 +8,7 @@
  * handling search/select/deselect, and syncing the filter button label.
  *
  * FEATURES & RATIONALE:
- * 1. Bug Fix — get_app_color: The original code called get_app_color() which
- *    was never defined, causing a ReferenceError that silently prevented the
- *    modal from opening. This module implements the missing function.
- * 2. Deterministic Colors: App icon fallback colors are seeded from the app
+ * 1. Deterministic Colors: App icon fallback colors are seeded from the app
  *    name so the same app always gets the same color across sessions.
  * ==============================================================================
  */

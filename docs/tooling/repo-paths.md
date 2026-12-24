@@ -112,6 +112,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `lab.ui`                         | `apps/ergoptia/src/_shared/ui`                                           | `{ergoptia.shared}/ui`                                     |
 | `layouts.registry`               | `packages/layout/layouts/catalog/common`                                 | `{layouts}/catalog/common`                                 |
 | `layouts.web`                    | `packages/layout/layouts/catalog/platforms/web`                          | `{layouts}/catalog/platforms/web`                          |
+| `layouts.reference`              | `packages/layout/layouts/_generated/reference`                           | `{layouts}/_generated/reference`                           |
 | `layouts.kbdedit`                | `packages/layout/layouts/catalog/platforms/macos/raw_kbdedit_keylayouts` | `{layouts}/catalog/platforms/macos/raw_kbdedit_keylayouts` |
 | `site.routes`                    | `apps/site/src/web/routes`                                               | `{site}/routes`                                            |
 | `site.lib`                       | `apps/site/src/web/lib`                                                  | `{site}/lib`                                               |
@@ -154,5 +155,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `layouts.windows_installers`     | `packages/layout/layouts/catalog/platforms/windows`                      | `{layouts}/catalog/platforms/windows`                      |
 | `layouts.macos_bundles`          | `packages/layout/layouts/catalog/platforms/macos/bundles`                | `{layouts}/catalog/platforms/macos/bundles`                |
 | `layouts.macos_archive`          | `packages/layout/layouts/catalog/platforms/macos/archive`                | `{layouts}/catalog/platforms/macos/archive`                |
+| `dictionary.package`             | `packages/features/dictionary`                                           | `{packages}/features/dictionary`                           |
+| `apps.package`                   | `packages/features/apps`                                                 | `{packages}/features/apps`                                 |
 
 <!-- END GENERATED: repo-paths table -->

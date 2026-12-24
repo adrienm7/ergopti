@@ -336,9 +336,11 @@ _TQA_ExitOverFlush(Scenario) {
 		for Name in ["Ergopti_OnShutdown", "_LifecycleRefuseShutdown", "LifecycleShutdownVetoHonored",
 				"_LifecycleArmFlushExitRetry", "_LifecycleUpdaterRetriesExit", "_LifecycleRetryExitNow",
 				"_LifecycleAbandonExitRetry", "_LifecycleReloadRetry", "_LifecycleRetrySupersededExit", "_LifecycleAnswerVetoedQuit",
+				"_SuspendStateWatchdog",
 				"ActivateExitApp", "_LifecycleQuitFacts", "_LifecycleQuitSchedule", "_LifecycleQuitRetryOwned",
 				"LifecycleNoteExitRequester", "_LifecycleExitRequesterText", "_LifecycleLogExitRequest",
-				"KL_AwaitFlushHandoff", "KL_FlushHandoffSettled", "LoggerShutdownRefusalSettles"] {
+				"KL_AwaitFlushHandoff", "KL_FlushHandoffSettled", "KL_FlushRefusalSettles",
+				"LoggerShutdownRefusalSettles"] {
 			Body := _DriverFuncBody(Name)
 			Assert(Body != "", "the production function is extracted: " . Name)
 			Source .= Body . "`n"
@@ -353,7 +355,7 @@ _TQA_ExitOverFlush(Scenario) {
 				'_LifecycleAiShutdownAttempt := 0', '_LifecycleReloadExitRetrying := false',
 				'_LifecycleExitRetryReason := ""', '_LifecycleExitRetryStarted := 0', '_LifecycleExitRequester := ""',
 				'_LifecycleFlushExitRetryArmed := false', '_UpdaterRecoveryExitInvocation := 0',
-				'_EOF_State := Map()', '_EOF_Scenario := ""', '_EOF_Held := false', '_EOF_ReadBusy := false',
+				'_LastSuspendState := 0', '_EOF_State := Map()', '_EOF_Scenario := ""', '_EOF_Held := false', '_EOF_ReadBusy := false',
 				'_EOF_ReceiptPath := ""']
 			Source .= "global " . Line . "`n"
 		Source .= "#Include " . _DriverDir . "\core\lifecycle\engine\shutdown\quit_admission.ahk`n"
@@ -411,6 +413,16 @@ _TQA_ExitRetiresFocusHook() {
 Test("quit: the accepted exit retires the metrics focus hook before AutoHotkey frees its statics (issue-114-quit-static-owner)",
 	_TQA_ExitRetiresFocusHook)
 
+; An accepted exit suspends the hotkeys to let the keys through. The watchdog took it for
+; a pause: the driver that ended opened an error window and rebuilt its menu, for 3 to
+; 8 s without a served key (hosted Windows, 2026-12-23).
+_TQA_ExitIsNoPause() {
+	Receipt := _TQA_ExitOverFlush("quit")
+	AssertContains(Receipt, "exited=1", "the exit is accepted, its hotkeys suspended")
+	AssertContains(Receipt, "pauses=0", "the suspension of an exit starts no pause")
+}
+Test("quit: the watchdog does not pause a driver that ends (exit-taken-for-a-pause)", _TQA_ExitIsNoPause)
+
 ; A silent quit on 2026-11-01 left a clean teardown and nothing saying what asked for it.
 _TQA_EveryExitSaysWhoAsked() {
 	Quit := _TQA_ExitOverFlush("quit")
@@ -440,6 +452,15 @@ _TQA_ReadOverQuit() {
 		"an interrupted file read settles like a flush")
 }
 Test("quit: a Quit that interrupted a file read retries itself (quit-over-log-flush)", _TQA_ReadOverQuit)
+
+_TQA_QuitOverSqlAppend() {
+	Receipt := _TQA_ExitOverFlush("append")
+	AssertContains(Receipt, "exited=1 reason=Exit vetoes=1 armed=0 errors=0 notices=0",
+		"one Quit is enough while the statistics are being written")
+	AssertContains(Receipt, "Shutdown deferred while a keystats flush settles (sql_append_in_progress)",
+		"the deferral names what it waits for")
+}
+Test("quit: a Quit that interrupted a statistics append retries itself (quit-over-sql-append)", _TQA_QuitOverSqlAppend)
 
 _TQA_SinkStillRefuses() {
 	Receipt := _TQA_ExitOverFlush("sink")

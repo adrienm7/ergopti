@@ -531,6 +531,7 @@ end
 
 --- Validates the sections of one layer and resolves its effective bindings.
 --- @return table bindings key code -> resolution, for the OS.
+--- @return table written key code -> the value the file binds it to, of those bindings.
 local function load_layer(layer_id, layer, os, ctx, report)
 	local sections = { SECTION_ALL }
 	for _, platform in ipairs(ctx.platforms) do sections[#sections + 1] = platform end
@@ -562,21 +563,22 @@ local function load_layer(layer_id, layer, os, ctx, report)
 	for _, section in ipairs({ SECTION_ALL, os }) do
 		if is_table(layer[section]) then
 			for code in pairs(layer[section]) do
-				effective[code] = { section = section, binding = parsed[section] and parsed[section][code] }
+				effective[code] = { section = section, binding = parsed[section] and parsed[section][code],
+					value = layer[section][code] }
 			end
 		end
 	end
-	local out = {}
+	local out, written = {}, {}
 	for _, code in ipairs(sorted_keys(effective)) do
 		local entry = effective[code]
 		if entry.binding then
 			local resolved, unavailable = nil, source_unavailable(code, os, ctx)
 			if not unavailable then resolved, unavailable = resolve_binding(entry.binding, os, ctx) end
-			if resolved then out[code] = resolved
+			if resolved then out[code], written[code] = resolved, entry.value
 			else report(new_error("unavailable_on_os", layer_id, entry.section, code, unavailable.detail, unavailable.reason_key)) end
 		end
 	end
-	return out
+	return out, written
 end
 
 --- Loads a layer file for one OS.
@@ -584,7 +586,8 @@ end
 --- @param os string windows | macos | linux.
 --- @param ctx table From new_context() or load_context().
 --- @param toml_decode function Returns the decoded table, or nil/raises on invalid TOML.
---- @return table result { ok = boolean, errors = {…}, layers = { layer id -> { key code -> resolution } } }
+--- @return table result { ok = boolean, errors = {…}, layers = { layer id -> { key code -> resolution } },
+---   written = { layer id -> { key code -> the file's own value } } }
 function M.load(text, os, ctx, toml_decode)
 	if not list_has(ctx.platforms, os) then error("layouts.engine.layers.layers: unknown OS " .. tostring(os), 2) end
 	-- nil is the absent file; anything else that is not text is a caller bug,
@@ -592,11 +595,11 @@ function M.load(text, os, ctx, toml_decode)
 	if text ~= nil and type(text) ~= "string" then
 		error("layouts.engine.layers.layers: the layer file text must be a string, or nil when the file is absent, not a " .. type(text), 2)
 	end
-	local result = { ok = true, errors = {}, layers = {} }
+	local result = { ok = true, errors = {}, layers = {}, written = {} }
 	local function reject(err)
 		result.errors[#result.errors + 1] = err
 		result.ok = false
-		result.layers = {}
+		result.layers, result.written = {}, {}
 		return result
 	end
 	local function report(err)
@@ -639,7 +642,7 @@ function M.load(text, os, ctx, toml_decode)
 		elseif not is_table(layer) then
 			report(new_error("invalid_value_type", layer_id, nil, nil, "a layer must be a table"))
 		else
-			result.layers[layer_id] = load_layer(layer_id, layer, os, ctx, report)
+			result.layers[layer_id], result.written[layer_id] = load_layer(layer_id, layer, os, ctx, report)
 		end
 	end
 	return result
@@ -655,7 +658,7 @@ function M.load_user_file(opts)
 	local path = M.user_file_path(opts.config_dir, opts.ctx)
 	local read_ok, text = pcall(opts.read_file, path)
 	if not read_ok then
-		local result = { ok = false, layers = {}, path = path,
+		local result = { ok = false, layers = {}, written = {}, path = path,
 			errors = { new_error("file_unreadable", nil, nil, nil, tostring(text)) } }
 		return result
 	end

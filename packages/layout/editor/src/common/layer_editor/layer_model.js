@@ -158,7 +158,7 @@ var LayerModel = (function () {
 	const CHORD_JOINERS = { windows: '+', macos: '', linux: '+' };
 
 	// A caption token with fewer letters than this is part of a label's leading
-	// icon (✎, ⤒, the W of "W ← word") rather than of its words.
+	// icon (⬚, ⤒, the ↞ of "↞ word") rather than of its words.
 	const MIN_WORD_LETTERS = 2;
 	const LETTER = /\p{L}/gu;
 	const SOFT_HYPHEN = /\u00AD/g;
@@ -687,7 +687,7 @@ var LayerModel = (function () {
 
 	/**
 	 * Splits a label into its leading icon (the catalogue labels start with one:
-	 * "✎ ⤒ Select to document start", "W ← Previous word") and its words. A
+	 * "⬚ ⤒ Select to document start", "↞ Previous word") and its words. A
 	 * token belongs to the icon when it has no letter, or is a single letter
 	 * followed by a letterless token (the W of "W ←").
 	 * @param {string} label - A translated label.

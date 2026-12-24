@@ -74,15 +74,16 @@ end
 --- @param settings table Registry settings.
 --- @param entry table Registry entry.
 --- @param deps table Injected read_bundled and transport collaborators.
---- @param on_done function Receives (ok, files_or_reason).
+--- @param on_done function Receives (ok, files_or_reason, report), report being
+---   the managed-network report of an unanswered download, nil otherwise.
 function M.acquire(settings, entry, deps, on_done)
 	local valid, reason = M.validate(entry, settings.max_file_bytes)
 	if not valid then on_done(false, reason) return end
 	local output, position, finished = {}, 0, false
-	local function finish(ok, detail)
+	local function finish(ok, detail, report)
 		if finished then return end
 		finished = true
-		on_done(ok, detail)
+		on_done(ok, detail, report)
 	end
 	local next_file
 	next_file = function()
@@ -105,10 +106,10 @@ function M.acquire(settings, entry, deps, on_done)
 		local function download()
 			local received = false
 			deps.transport.get(Registry.raw_url(settings, file.file), { ["User-Agent"] = Registry.USER_AGENT },
-				settings.timeout_ms, function(status, body, err)
+				settings.timeout_ms, function(status, body, err, _headers, report)
 					if received or finished then return end
 					received = true
-					if tonumber(status) ~= 200 then finish(false, tostring(err or status)) else verify(body) end
+					if tonumber(status) ~= 200 then finish(false, tostring(err or status), report) else verify(body) end
 				end)
 		end
 		local bundled = type(deps.read_bundled) == "function" and deps.read_bundled(file.file) or nil

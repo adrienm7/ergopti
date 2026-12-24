@@ -44,6 +44,7 @@ return {
 		["lab.ui"] = "apps/ergoptia/src/_shared/ui",
 		["layouts.registry"] = "packages/layout/layouts/catalog/common",
 		["layouts.web"] = "packages/layout/layouts/catalog/platforms/web",
+		["layouts.reference"] = "packages/layout/layouts/_generated/reference",
 		["layouts.kbdedit"] = "packages/layout/layouts/catalog/platforms/macos/raw_kbdedit_keylayouts",
 		["site.routes"] = "apps/site/src/web/routes",
 		["site.lib"] = "apps/site/src/web/lib",
@@ -86,6 +87,8 @@ return {
 		["layouts.windows_installers"] = "packages/layout/layouts/catalog/platforms/windows",
 		["layouts.macos_bundles"] = "packages/layout/layouts/catalog/platforms/macos/bundles",
 		["layouts.macos_archive"] = "packages/layout/layouts/catalog/platforms/macos/archive",
+		["dictionary.package"] = "packages/features/dictionary",
+		["apps.package"] = "packages/features/apps",
 	},
 	products = {
 		["reverse_dns"] = "fr.ergopti",

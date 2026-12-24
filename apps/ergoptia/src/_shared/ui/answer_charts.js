@@ -211,6 +211,8 @@ var AnswerCharts = (function () {
 		var scale = size.letters || 1;
 		var axis = chart.axis || chart.format;
 		var top = roundUp(Math.max.apply(null, values.concat(targets)));
+		// Whole counts have whole ticks: the middle of 0 to 25 was written 13.
+		while (values.every(Number.isInteger) && top % 2 !== 0) top = roundUp(top * 1.01);
 		var ticks = [0, top / 2, top];
 		var left = roomFor(ticks.map(axis), scale) + AXIS_GAP * 2;
 		var step = (size.width - left) / values.length;
@@ -255,9 +257,10 @@ var AnswerCharts = (function () {
 			var written = chart.format(value);
 			var room = roomFor([written], scale);
 			if (i === highest || (chart.every && step > room)) {
-				// Above the column; above its target too, which would cross it.
+				// Above the column; above its target too where the target would cross it.
 				var aim = targets[i] || 0;
-				var foot = y(Math.max(value, aim)) - FIGURE_GAP;
+				var clear = y(value) - y(aim) >= FIGURE_GAP + LINE * scale;
+				var foot = y(clear ? value : Math.max(value, aim)) - FIGURE_GAP;
 				var at = held(middle, written);
 				marks +=
 					'<rect class="ground" x="' +
@@ -425,5 +428,15 @@ var AnswerCharts = (function () {
 		);
 	}
 
-	return { columns: columns, line: line, donut: donut, roundUp: roundUp };
+	return {
+		columns: columns,
+		line: line,
+		donut: donut,
+		roundUp: roundUp,
+		thinned: thinned,
+		COLUMN_SHARE: COLUMN_SHARE,
+		COLUMN_WIDEST: COLUMN_WIDEST,
+		PLOT_TOP: PLOT_TOP,
+		PLOT_BOTTOM: PLOT_BOTTOM
+	};
 })();

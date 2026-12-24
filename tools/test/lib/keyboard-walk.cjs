@@ -20,10 +20,19 @@
  * @typedef {object} Stop
  * @property {string} id - The element: tag, id, place in the document and name.
  * @property {string} key - The same without the place, which a re-render above shifts.
+ * @property {number} [node] - The element itself, numbered by the page: the same element
+ *   whose name changed between the two walks (a score just computed) is the same stop.
  * @property {number} order - Its index among the elements of the document, in document order.
  * @property {boolean} visible - It has a box on screen and is not hidden.
  * @property {number} tabindex - Its tabIndex.
  */
+
+/**
+ * Whether two walks met one stop: the same element, or one of the same name
+ * where a render replaced it.
+ */
+const sameStop = (a, b) =>
+	Boolean(a && b) && (a.key === b.key || (a.node !== undefined && a.node === b.node));
 
 /**
  * The problems of a walk, in words a failing assertion can print.
@@ -68,14 +77,14 @@ function walkProblems(walk) {
 				'the focus goes back up the page from ' + forward[i - 1].id + ' to ' + forward[i].id
 			);
 	if (walk.forwardLeft && walk.backwardLeft) {
-		const there = forward.map((stop) => stop.key);
-		const back = backward.map((stop) => stop.key).reverse();
+		const there = forward;
+		const back = [...backward].reverse();
 		const length = Math.max(there.length, back.length);
 		for (let i = 0; i < length; i++)
-			if (there[i] !== back[i]) {
+			if (!sameStop(there[i], back[i])) {
 				problems.push(
-					`Shift+Tab does not retrace the Tab order: stop ${i + 1} is ${there[i]} going forward, ` +
-						`${back[i]} coming back (${there.length} and ${back.length} stops)`
+					`Shift+Tab does not retrace the Tab order: stop ${i + 1} is ${there[i]?.key} going forward, ` +
+						`${back[i]?.key} coming back (${there.length} and ${back.length} stops)`
 				);
 				break;
 			}

@@ -11,35 +11,37 @@
 // 'open_link', …) travel as-is.
 //
 // Handler name contract — every host MUST register a message handler for the
-// bridge name used by its webview app. These names are stable API:
+// bridge name used by its webview app, a folder of _shared/ui. These names are
+// stable API:
 //
-//   action_picker_bridge      — _shared/ui/action_picker
-//   changelog_bridge          — _shared/ui/changelog
-//   config_cleanup_bridge     — _shared/ui/config_cleanup
-//   dl_bridge                 — _shared/ui/download_window
-//   emulation_picker_bridge   — _shared/ui/emulation_picker
-//   ergotype_bridge           — _shared/ui/ergotype
-//   error_dialog              — _shared/ui/error_dialog
-//   hsEditor                  — _shared/ui/hotstring_editor
-//   hotstring_palette_bridge  — _shared/ui/hotstring_palette
-//   hotstrings_config_bridge  — _shared/ui/hotstrings_config_window
-//   hsOnboarding              — _shared/ui/onboarding
-//   layout_editor_window_bridge — _shared/ui/layout_editor_window
-//   hsPaths                   — _shared/ui/paths_editor
-//   hsWorkflows               — _shared/ui/user_workflows
-//   hsKeepAwake               — _shared/ui/keep_awake_library
-//   hsPersonalInfo            — _shared/ui/personal_info_editor
-//   layout_manager_bridge     — _shared/ui/layout_manager
-//   metrics_apps_bridge       — _shared/ui/metrics_apps
-//   metrics_typing_bridge     — _shared/ui/metrics_typing
-//   model_browser_bridge      — _shared/ui/model_browser
-//   numeric_prompt_bridge     — _shared/ui/numeric_prompt
-//   prompt_bridge             — _shared/ui/prompt_editor
-//   release_notes_bridge      — _shared/ui/release_notes (Windows update prompt)
-//   shortcut_sequences_bridge — _shared/ui/shortcut_sequences_editor
-//   token_bridge              — _shared/ui/token_prompt
-//   update_check_bridge       — _shared/ui/update_check
-//   healthcheck               — _shared/ui/healthcheck
+//   action_picker_bridge      — action_picker
+//   changelog_bridge          — changelog
+//   config_cleanup_bridge     — config_cleanup
+//   dl_bridge                 — download_window
+//   emulation_picker_bridge   — emulation_picker
+//   ergotype_bridge           — ergotype
+//   error_dialog              — error_dialog
+//   hsEditor                  — hotstring_editor
+//   hotstring_palette_bridge  — hotstring_palette
+//   hotstrings_config_bridge  — hotstrings_config_window
+//   hsOnboarding              — onboarding
+//   keyboard_map_bridge       — keyboard_map
+//   layout_editor_window_bridge — layout_editor_window
+//   hsPaths                   — paths_editor
+//   hsWorkflows               — user_workflows
+//   hsKeepAwake               — keep_awake_library
+//   hsPersonalInfo            — personal_info_editor
+//   layout_manager_bridge     — layout_manager
+//   metrics_apps_bridge       — metrics_apps
+//   metrics_typing_bridge     — metrics_typing
+//   model_browser_bridge      — model_browser
+//   numeric_prompt_bridge     — numeric_prompt
+//   prompt_bridge             — prompt_editor
+//   release_notes_bridge      — release_notes (Windows update prompt)
+//   shortcut_sequences_bridge — shortcut_sequences_editor
+//   token_bridge              — token_prompt
+//   update_check_bridge       — update_check
+//   healthcheck               — healthcheck
 //
 // The Linux host (WebKit2GTK) MUST register only the current page's handler via
 // webkit_user_content_manager_register_script_message_handler() for the

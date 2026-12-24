@@ -603,7 +603,7 @@ function compute_manifest_metrics() {
 function write_speed_card(cpm, tips, typed, obtained) {
 	const speed = (value, unit, tip, style) =>
 		`<span class="stat-value-line"${style}><span>${value} <span class="stat-unit">${_t(unit)}</span></span>` +
-		`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}<small class="tooltiptext">${tip}</small></button></span>`;
+		`${info_mark(tip)}</span>`;
 	const characters = (count, unit) =>
 		`<li><strong>${format_number(count)}</strong> <span class="stat-unit">${_t(unit)}</span></li>`;
 	set_html(
@@ -1098,10 +1098,7 @@ function render_repetitions_kpi() {
 		val_el.innerHTML =
 			(total_count > 0
 				? `<span>${format_number(rep_pct.toFixed(1))}<span class="stat-unit">%</span></span>`
-				: '—') +
-			`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}` +
-			`<small class="tooltiptext">${_t('ui_typing.tooltip_rep_pct')}</small>` +
-			`</button>`;
+				: '—') + info_mark(_t('ui_typing.tooltip_rep_pct'));
 	}
 
 	// Raw count as secondary detail
@@ -1176,7 +1173,7 @@ function render_rep_table() {
 
 	let rows_html;
 	if (sorted.length === 0) {
-		rows_html = `<tr><td colspan="4" style="text-align:center;padding:12px;color:var(--text-muted);">${_t('ui_typing.rep_no_data')}</td></tr>`;
+		rows_html = `<tr><td colspan="4" class="table-none">${_t('ui_typing.rep_no_data')}</td></tr>`;
 	} else {
 		rows_html = sorted
 			.map((d) => {
@@ -1187,9 +1184,9 @@ function render_rep_table() {
 						: `<span style="color:var(--text-muted)">\u2014</span>`;
 				return `<tr>
 				<td>${key_html}</td>
-				<td style="text-align:end;font-variant-numeric:tabular-nums;">${format_number(d.total)}</td>
-				<td style="text-align:end;font-variant-numeric:tabular-nums;">${format_number(d.manual)}</td>
-				<td style="text-align:end;font-variant-numeric:tabular-nums;">${star_html}</td>
+				<td class="num">${format_number(d.total)}</td>
+				<td class="num">${format_number(d.manual)}</td>
+				<td class="num">${star_html}</td>
 			</tr>`;
 			})
 			.join('');
@@ -1439,10 +1436,7 @@ function render_sfb_kpi() {
 		val_el.innerHTML =
 			(bigram_total > 0
 				? `<span>${format_number(sfb_pct.toFixed(1))}<span class="stat-unit">%</span></span>`
-				: '—') +
-			`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}` +
-			`<small class="tooltiptext">${_t('ui_typing.tooltip_sfb_pct')}</small>` +
-			`</button>`;
+				: '—') + info_mark(_t('ui_typing.tooltip_sfb_pct'));
 	}
 
 	// Raw count + avoided count as secondary detail
@@ -1531,7 +1525,7 @@ function render_sfb_table() {
 
 	let rows_html;
 	if (sorted.length === 0) {
-		rows_html = `<tr><td colspan="4" style="text-align:center;padding:12px;color:var(--text-muted);">${_t('ui_typing.sfb_no_data')}</td></tr>`;
+		rows_html = `<tr><td colspan="4" class="table-none">${_t('ui_typing.sfb_no_data')}</td></tr>`;
 	} else {
 		rows_html = sorted
 			.slice(0, 200)
@@ -1542,9 +1536,9 @@ function render_sfb_table() {
 				const pair_html = `<kbd class="seq-chips">${format_seq_chips(d.pair)}</kbd>`;
 				return `<tr>
 				<td>${pair_html}</td>
-				<td style="text-align:end;font-variant-numeric:tabular-nums;">${format_number(d.count)}</td>
-				<td style="color:var(--text-muted);">${escape_html(doigt_str)}</td>
-				<td style="text-align:center;">${escape_html(main_str)}</td>
+				<td class="num">${format_number(d.count)}</td>
+				<td class="muted">${escape_html(doigt_str)}</td>
+				<td class="middle">${escape_html(main_str)}</td>
 			</tr>`;
 			})
 			.join('');
@@ -1767,11 +1761,7 @@ function render_distance_kpi() {
 		// Always display in km with 3 decimal places — avoids unit switching on small values
 		// and keeps the display consistent across sessions regardless of distance magnitude.
 		const unit_str = `${format_number(total_km.toFixed(3))} <span class="stat-unit">km</span>`;
-		dist_val_el.innerHTML =
-			`<span>${unit_str}</span>` +
-			`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}` +
-			`<small class="tooltiptext" style="text-align:start;">${FINGER_DISTANCE_TOOLTIP_HTML}</small>` +
-			`</button>`;
+		dist_val_el.innerHTML = `<span>${unit_str}</span>` + info_mark(FINGER_DISTANCE_TOOLTIP_HTML);
 	}
 
 	// Identify the most-active finger
@@ -1816,7 +1806,7 @@ function render_dist_table() {
 
 	let rows_html;
 	if (sorted.length === 0) {
-		rows_html = `<tr><td colspan="4" style="text-align:center;padding:12px;color:var(--text-muted);">${_t('ui_typing.no_data')}</td></tr>`;
+		rows_html = `<tr><td colspan="4" class="table-none">${_t('ui_typing.no_data')}</td></tr>`;
 	} else {
 		// Inline horizontal bar showing finger usage % so the table doubles as a
 		// visualization of the workload distribution.
@@ -1830,11 +1820,11 @@ function render_dist_table() {
 				const bar_color = d.left ? 'var(--subject-mark)' : 'var(--subject-second)';
 				return `<tr>
 				<td>${d.label}</td>
-				<td style="text-align:center;">${d.hand}</td>
+				<td class="middle">${d.hand}</td>
 				<td style="font-variant-numeric:tabular-nums;">
 					${bar_with_words(bar_width, bar_color, pct_str)}
 				</td>
-				<td style="text-align:end;font-variant-numeric:tabular-nums;">${km_str}</td>
+				<td class="num">${km_str}</td>
 			</tr>`;
 			})
 			.join('');
@@ -2098,8 +2088,8 @@ function render_ergo_bigram_table() {
 		.map(
 			(d) =>
 				`<tr><td>${escape_html(d.pair)}</td>` +
-				`<td style="text-align:end;">${format_number(d.count)}</td>` +
-				`<td style="text-align:center;color:var(--text-muted);">${escape_html(d.kind)}</td></tr>`
+				`<td class="num">${format_number(d.count)}</td>` +
+				`<td class="middle muted">${escape_html(d.kind)}</td></tr>`
 		)
 		.join('');
 
@@ -2277,8 +2267,8 @@ function render_ergo_trigram_table() {
 		.map(
 			(d) =>
 				`<tr><td>${escape_html(d.seq)}</td>` +
-				`<td style="text-align:end;">${format_number(d.count)}</td>` +
-				`<td style="text-align:center;color:var(--text-muted);">${escape_html(d.kind)}</td></tr>`
+				`<td class="num">${format_number(d.count)}</td>` +
+				`<td class="middle muted">${escape_html(d.kind)}</td></tr>`
 		)
 		.join('');
 
@@ -2409,9 +2399,9 @@ function render_errors_table() {
 		.map(
 			(d) =>
 				`<tr><td>${escape_html(d.pair)}</td>` +
-				`<td style="text-align:end;">${format_number(d.count)}</td>` +
-				`<td style="text-align:end;">${format_number(d.errors)}</td>` +
-				`<td style="text-align:end;font-variant-numeric:tabular-nums;"><b>${percent_text(d.rate * 100, 1)}</b></td>` +
+				`<td class="num">${format_number(d.count)}</td>` +
+				`<td class="num">${format_number(d.errors)}</td>` +
+				`<td class="num"><b>${percent_text(d.rate * 100, 1)}</b></td>` +
 				`</tr>`
 		)
 		.join('');
@@ -2623,7 +2613,7 @@ function render_lexical_kpi() {
 		);
 	}
 	container.innerHTML =
-		`<p style="font-size:11px;color:var(--text-muted);margin:8px 0 4px 0;">${_t('ui_typing.label_word_length_dist')}</p>` +
+		`<p class="table-note">${_t('ui_typing.label_word_length_dist')}</p>` +
 		`<table style="width:100%;border-collapse:collapse;font-size:12px;"><tbody>${bars_html.join('')}</tbody></table>`;
 }
 
@@ -2750,7 +2740,7 @@ function render_rhythm_kpi() {
 		})
 		.join('');
 	container.innerHTML =
-		`<p style="font-size:11px;color:var(--text-muted);margin:8px 0 4px 0;">${_t('ui_typing.label_burst_length_dist')}</p>` +
+		`<p class="table-note">${_t('ui_typing.label_burst_length_dist')}</p>` +
 		`<table style="width:100%;border-collapse:collapse;font-size:12px;"><tbody>${bars}</tbody></table>`;
 }
 
@@ -2993,7 +2983,7 @@ function render_charmix_kpi() {
 		.map((s) => `<div title="${s.tooltip}" ` + `style="flex-basis:${s.pct}%">${s.label}</div>`)
 		.join('');
 	container.innerHTML =
-		`<p style="font-size:11px;color:var(--text-muted);margin:8px 0 4px 0;">${_t('ui_typing.label_charmix_dist').replace('%s', format_number(grand))}</p>` +
+		`<p class="table-note">${_t('ui_typing.label_charmix_dist').replace('%s', format_number(grand))}</p>` +
 		`<div role="img" class="char-mix" aria-label="${segments.map((s) => s.tooltip).join(', ')}">${bar_html}</div>`;
 }
 
@@ -3180,8 +3170,8 @@ function render_apps_table() {
 				`<td style="font-variant-numeric:tabular-nums;">` +
 				bar_with_words(bar_pct, 'var(--subject-mark)', format_number(d.chars)) +
 				`</td>` +
-				`<td style="text-align:end;font-variant-numeric:tabular-nums;">${d.cpm > 0 ? number_text(d.cpm) : '—'}</td>` +
-				`<td style="text-align:end;font-variant-numeric:tabular-nums;color:var(--text-muted);">${duration_text(d.time_ms)}</td>` +
+				`<td class="num">${d.cpm > 0 ? number_text(d.cpm) : '—'}</td>` +
+				`<td class="num muted">${duration_text(d.time_ms)}</td>` +
 				`</tr>`
 			);
 		})
@@ -3377,7 +3367,7 @@ function render_wellness_kpi() {
 		);
 	}).join('');
 	container.innerHTML =
-		`<p style="font-size:11px;color:var(--text-muted);margin:8px 0 4px 0;">${_t('ui_typing.label_finger_load_dist')}</p>` +
+		`<p class="table-note">${_t('ui_typing.label_finger_load_dist')}</p>` +
 		`<table style="width:100%;border-collapse:collapse;font-size:12px;"><tbody>${rows}</tbody></table>`;
 }
 

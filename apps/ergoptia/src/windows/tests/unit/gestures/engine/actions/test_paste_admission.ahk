@@ -29,7 +29,9 @@ _GPA_Invoke(Route) {
 	}
 }
 
-_GPA_WithFixture(Fn, Held := false) {
+; Exe is the focused program: a terminal pastes by other keys, so no case takes
+; the machine's window.
+_GPA_WithFixture(Fn, Held := false, Exe := "notepad.exe") {
 	global _AHK_SendBatch, _TapHoldModifierIsHeld, TapHold, _TH_TapHoldTrackState
 	global _TH_PressesTakenByCombination, _TH_LastTapHoldCancelReason, _TapHoldTapInDispatch
 	global GestureAssignments, KeyboardShortcutAssignments, Features
@@ -64,7 +66,7 @@ _GPA_WithFixture(Fn, Held := false) {
 	try {
 		Suspend(false)
 		Critical("Off")
-		Fn.Call(State)
+		_Stub_WithOutputHost(Exe, Fn.Bind(State))
 	} finally {
 		if State.Token
 			CB_EndOwnedTransaction(State.Token)
@@ -136,6 +138,26 @@ _GPA_HeldTap(State) {
 }
 Test("paste admission: tap preserves Blind and provenance (catalogue-paste-admission)",
 	_GPA_WithFixture.Bind(_GPA_HeldTap, true))
+
+; Every route pastes into a terminal by the terminal's keys, under the same lease.
+_GPA_Terminal(Route, State) {
+	_GPA_Invoke(Route)
+	AssertEqual(1, State.Sent.Length)
+	AssertEqual("{Blind^!#}+{Insert}", State.Sent[1], Route . ": a held Ctrl must not reach the terminal's paste")
+	AssertEqual(1, State.Owners[1].Count, "admission remains live through the actual send")
+	AssertEqual(0, CBClipboardOwner.active.Count)
+}
+for _GPA_TerminalRoute in ["catalogue", "gesture", "keyboard", "tap"]
+	Test("paste admission: " . _GPA_TerminalRoute . " pastes into a terminal by its own keys (terminal-chord-alone)",
+		_GPA_WithFixture.Bind(_GPA_Terminal.Bind(_GPA_TerminalRoute), true, "mintty.exe"))
+
+; The machine's own focus, a terminal on the CI runner, changes no case (stated-focus).
+_GPA_TheMachineFocusChangesNothing() {
+	for _, Machine in ["mintty.exe", ""]
+		_Stub_WithOutputHost(Machine, _GPA_WithFixture.Bind(_GPA_HeldTap, true))
+	_Stub_WithOutputHost("mintty.exe", _GPA_WithFixture.Bind(_GPA_Normal.Bind("gesture")))
+}
+Test("paste admission: these tests never read the machine's focus (stated-focus)", _GPA_TheMachineFocusChangesNothing)
 
 _GPA_TimerDispatch(State, Route) {
 	try {

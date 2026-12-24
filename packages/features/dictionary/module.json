@@ -1,0 +1,40 @@
+{
+	"schema": 1,
+	"name": "dictionary",
+	"kind": "package",
+	"description": "Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares.",
+	"entry": "src/common/engine/init.lua",
+	"test": "npm run test:dictionaries",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "The site has no typing engine that corrects words; its hotstring pages show the catalogue only."
+	},
+	"where": [
+		{
+			"task": "Tune a threshold or an edit cost",
+			"path": "catalog/common/constants.toml"
+		},
+		{
+			"task": "Change where the layer stays silent",
+			"path": "catalog/common/excluded_apps.json"
+		},
+		{
+			"task": "Read a word list's source and licence",
+			"path": "catalog/common/dictionaries/sources.json"
+		},
+		{
+			"task": "Change how a word is corrected or completed (macOS and Linux)",
+			"path": "src/common/engine"
+		},
+		{
+			"task": "Change how a word is corrected or completed (Windows)",
+			"path": "src/windows/engine"
+		},
+		{
+			"task": "Add a case every driver replays",
+			"path": "tests/common/unit/dictionary_vectors.json"
+		}
+	]
+}

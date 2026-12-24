@@ -16,7 +16,7 @@
 ; 3. Shown and hidden through NIS_HIDDEN once added, so the icon keeps its place
 ;    in the notification area instead of being re-added on every burst.
 ; 4. Shell_NotifyIconW waits for Explorer, so a worker thread in the driver's
-;    native DLL (platform/native/tray_icon/tray_icon_worker.c) makes every call; the
+;    native DLL (platform/native/workers/tray_icon/tray_icon_worker.c) makes every call; the
 ;    script hands it the newest frame and never waits.
 ; 5. Explorer forgets every icon when it restarts and broadcasts the
 ;    registered "TaskbarCreated" message; the owner re-adds its icon on it.
@@ -27,7 +27,7 @@
 
 #Requires AutoHotkey v2.0
 
-; ErgoptiTrayIcon_* statuses (platform/native/tray_icon/tray_icon_worker.h).
+; ErgoptiTrayIcon_* statuses (platform/native/workers/tray_icon/tray_icon_worker.h).
 global NOTIFY_ICON_WORKER_OK := 1
 global NOTIFY_ICON_WORKER_ALREADY_STARTED := -3
 global NOTIFY_ICON_WORKER_STOP_TIMED_OUT := -5

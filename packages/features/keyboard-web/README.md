@@ -2,7 +2,63 @@
 
 # @ergopti/keyboard-web
 
-The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora.
+CapsWord, a navigation layer and a repeat key for the browser, decided from plain key events.
+
+- **CapsWord** types one word in capitals, then ends by itself: no Caps Lock to forget.
+- A **navigation layer** turns letters into arrows, Home, End or Delete while a key is held.
+- The **repeat key** doubles the letter before it, so a double letter needs no double press.
+
+You give the events and their times, it returns what applications would receive. It has no DOM, no timer and no
+dependency, so it runs in a demo, a typing trainer or a test. It sees the page's own events only: it cannot remap the
+keyboard of the system.
+
+```sh
+npm install @ergopti/keyboard-web
+```
+
+<!-- example -->
+
+```js
+import {
+	CAPS_WORD_DEFAULTS,
+	compilePolicy,
+	createCapsWord,
+	createNavLayer,
+	defaultDelimiterChars,
+	repeatKey
+} from '@ergopti/keyboard-web';
+
+// CapsWord: capitals until the word ends.
+const compiled = compilePolicy(CAPS_WORD_DEFAULTS);
+if (!compiled.ok) throw new Error(compiled.reason);
+const capsWord = createCapsWord(compiled.policy);
+capsWord.activate(0);
+let typed = '';
+for (const [index, char] of [...'nasa is'].entries())
+	typed += capsWord.typeText(char, index * 100).text;
+console.log(typed);
+
+// The navigation layer: 3 then K moves the caret three times.
+const nav = createNavLayer({ os: 'windows', layer: 'nav' });
+nav.enter();
+nav.press('Digit3');
+console.log(nav.press('KeyK')?.chords.length, 'arrow presses');
+
+// The repeat key: « po » then the key gives « poo ».
+const repeat = repeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });
+console.log(repeat.fires && repeat.replacement);
+```
+
+It prints:
+
+```text
+NASA is
+3 arrow presses
+o
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 

@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="apps/site/src/web/static/img/logo/logo_simple.svg" alt="Ergopti logo" width="90" />
+<!-- social-preview:begin (npm run render:social-preview) -->
 
-# Ergopti
+<img src="tools/social-preview/picture/social-preview.png" alt="Ergopti. Type like magic. Ergopti. French &amp; English layout. Comfort: Hand alternation, Max rolls, Minimal travel, Almost no same-finger bigrams. Code: Direct digits, AltGr symbols, Ctrl+ZXCV on left. Ergoptia. Type less, in any app, with any layout. Write: Hotstrings, Autocorrection, AI predictions, Form filling. Control: Tap-holds, Layers, Shortcuts, Gestures. Track: Typing speed, Words you type, Daily progress, Time per app. Layout Lab. Build your own layout. Design &amp; learn: Create &amp; modify, Analyze &amp; compare, Optimize, Practice. Free, open source, no telemetry. Windows, macOS, Linux. ergopti.fr" width="100%" />
+
+<!-- social-preview:end -->
 
 **An ergonomic keyboard layout for French, English and code, and Ergoptia,
 the free, local-first typing-automation suite that works on any layout.**
@@ -24,11 +26,12 @@ the free, local-first typing-automation suite that works on any layout.**
 - **Ergopti** is an open-source layout that cuts finger travel and same-finger
   bigrams while keeping the numbers on the top row and the common shortcuts
   (<kbd>Ctrl</kbd>+<kbd>A/C/V/X/Z</kbd>) on the left hand.
-- **Ergoptia** adds hotstrings (about 3,000 corrections and expansions with a
-  magic <kbd>★</kbd> key), local AI predictions, tap-holds, trackpad gestures
-  and typing metrics to any layout (AZERTY, QWERTY, Bépo…), on Windows, macOS
-  and Linux. No account, no telemetry: typing data never leaves the
-  machine unless you set up a remote AI ([every host contacted](docs/network-connections.md)).
+- **Ergoptia** adds hotstrings that expand abbreviations (with a magic
+  <kbd>★</kbd> key) and fix typos as you type, AI that predicts what comes
+  next, tap-holds, trackpad gestures and typing metrics to any layout (AZERTY,
+  QWERTY, Bépo…), on Windows, macOS and Linux. No account, no telemetry: the AI
+  can run on your machine, and what you type leaves it only if you choose an
+  online AI ([every host contacted](docs/network-connections.md)).
   The [gallery](docs/gallery.md) shows every feature in action.
 
 ## Install

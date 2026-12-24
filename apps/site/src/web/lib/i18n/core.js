@@ -68,8 +68,9 @@ export function fillProducts(text, names) {
 	});
 }
 
-/** French sets its double signs, % and the units of a number apart by a space that never breaks. */
-const FRENCH_SIGNS = / (?=[:;!?»%])|(?<=«) |(?<=[\d}]) (?=(?:ms|mm|h|pixels)(?![\p{L}]))/gu;
+/** French sets its double signs, the signs and units of a number and its thousands apart by a space that never breaks. */
+const FRENCH_SIGNS =
+	/ (?=[:;!?»])|(?<=«) | (?=%)|(?<=\d) (?=[$€£]|\d{3}(?!\d))|(?<=[\d}]) (?=(?:ms|mm|h|pixels)(?![\p{L}]))/gu;
 const NO_BREAK_SPACE = '\u00a0';
 
 /**

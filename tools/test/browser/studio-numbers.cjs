@@ -41,19 +41,9 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
+const { compared, openView, viewNames } = require('./comparer-frame.cjs');
 
 // The Comparer's tabs that show results (comparer_page.js TABS, « Home » aside).
-const RESULT_TABS = [
-	'overview',
-	'fingers',
-	'bigrams',
-	'trigrams',
-	'rows',
-	'heatmaps',
-	'misc',
-	'analysers',
-	'details'
-];
 const LANGS = ['fr', 'en'];
 // Where a text names the characters of keys: a lone digit there is a key's
 // character, not a number (a board's key, a key column, an n-gram, a pair,
@@ -61,7 +51,8 @@ const LANGS = ['fr', 'en'];
 const KEY_CONTEXT = '.keyviz-key, .la-keys, .la-ngram, .la-ngram-words, .la-cell-count';
 // The cells read whole, and the ranks among them, written without a unit.
 const CELLS = 'td, [role="cell"]';
-const RANKS = '.la-rank, .la-cell-rank, .la-cell-mark';
+// In a drawing's table, the head of the column says what is counted.
+const RANKS = '.la-rank, .la-cell-rank, .la-cell-mark, .answer-drawing td';
 const TYPES = {
 	'.html': 'text/html',
 	'.js': 'text/javascript',
@@ -86,15 +77,32 @@ function arabicDigits() {
 }
 
 /**
+ * Runs in the page: the lines a drawing may break a layout's name into
+ * (« Navarre 2023 »), whose digits are the name's.
+ * @returns {string[]}
+ */
+function brokenNames() {
+	const lines = new Set();
+	for (const { name } of window.LAYOUT_ANALYSIS ? window.LAYOUT_ANALYSIS.libraryLayouts() : []) {
+		const words = name.split(' ');
+		for (let at = 1; at < words.length; at++) {
+			lines.add(words.slice(0, at).join(' '));
+			lines.add(words.slice(at).join(' '));
+		}
+	}
+	return [...lines];
+}
+
+/**
  * Runs in the page: every text node and every tooltip or accessible name
  * under the roots, each with where it was read and whether it names keys.
  * Each table cell is read whole too, marked as a cell (a rank apart).
- * @param {{selectors: string[], keyContext: string, cells: string, ranks: string}} options
+ * @param {{selectors: string[], keyContext: string, cells: string, ranks: string, nameLines: string[]}} options
  *   The roots, read whole (hidden parts too), and the selectors of the key
  *   contexts, the cells and the ranks.
  * @returns {{where: string, text: string, keys: boolean, cell?: boolean}[]}
  */
-function readTexts({ selectors, keyContext, cells, ranks }) {
+function readTexts({ selectors, keyContext, cells, ranks, nameLines }) {
 	const out = [];
 	const where = (node) => {
 		const parts = [];
@@ -112,6 +120,8 @@ function readTexts({ selectors, keyContext, cells, ranks }) {
 				const element = node.nodeType === 3 ? node.parentElement : node;
 				// Scripts, styles, a list's choices (names) and typed text.
 				if (element.closest('script, style, option, textarea, code, kbd')) continue;
+				if (element.closest('.answer-drawing text') && nameLines.includes(element.textContent))
+					continue;
 				const keys = Boolean(element.closest(keyContext));
 				if (node.nodeType === 3) {
 					if (node.data.trim()) out.push({ where: where(element), text: node.data, keys });
@@ -135,7 +145,11 @@ function readTexts({ selectors, keyContext, cells, ranks }) {
 function ownTexts() {
 	const texts = new Set();
 	if (window.LAYOUT_ANALYSIS)
-		for (const layout of window.LAYOUT_ANALYSIS.libraryLayouts()) texts.add(layout.name);
+		for (const layout of window.LAYOUT_ANALYSIS.libraryLayouts()) {
+			texts.add(layout.name);
+			// A drawing writes a long name on two lines (« Erglace (JF) / 0.6.13 »).
+			for (const word of layout.name.split(' ')) if (/\d\D/.test(word)) texts.add(word);
+		}
 	for (const node of document.querySelectorAll(
 		'option, .la-layout, .la-leader-name, .la-chart-label, .le-layout-name, #le-name'
 	))
@@ -212,7 +226,8 @@ async function readView(page, label, selectors) {
 		selectors,
 		keyContext: KEY_CONTEXT,
 		cells: CELLS,
-		ranks: RANKS
+		ranks: RANKS,
+		nameLines: await page.evaluate(brokenNames)
 	});
 	assert.ok(texts.length > 0, `${label}: nothing to read`);
 	return bypasses(texts, own).map((problem) => `${label}: ${problem}`);
@@ -224,18 +239,15 @@ async function comparerBypasses(browser, origin, lang) {
 		browser,
 		`${origin}/ui/layout_analysis/index.html?lang=${lang}&corpus=fr_nemolivier`
 	);
-	await page.waitForSelector('#la-table tbody tr', { timeout: 120000 });
+	await compared(page);
 	const problems = [];
-	for (const id of RESULT_TABS) {
-		await page.click(`#la-tab-${id}`);
-		await page.waitForSelector(`#la-panel-${id}:not([hidden])`);
-		if (id === 'details')
-			await page.evaluate(() => {
-				for (const node of document.querySelectorAll('#la-panel-details details')) node.open = true;
-			});
+	for (const id of await viewNames(page)) {
+		await openView(page, id);
 		// The other analysers score one layout per idle slice.
 		await page.waitForTimeout(id === 'analysers' ? 3000 : 300);
-		problems.push(...(await readView(page, `${lang} ${id}`, [`#la-panel-${id}`, '#la-status'])));
+		problems.push(
+			...(await readView(page, `${lang} ${id}`, ['.answer', `#view_${id}`, '#la-status']))
+		);
 	}
 	assert.deepEqual(errors, [], `${lang}: no page error in the Comparer`);
 	await context.close();

@@ -149,7 +149,13 @@ function bootstrapFrontend(host) {
 	f.elements.pause_threshold.value = '5000';
 	f.context.get_source_mode_flags = f.sourceFlags;
 	// The page's own heatmap script: the first-paint pipeline names the keycode layout through it.
-	for (const file of ['../dom_utils.js', 'format.js', 'modal.js', 'heatmap_win.js']) {
+	for (const file of [
+		'../dom_utils.js',
+		'../metrics_numbers.js',
+		'format.js',
+		'modal.js',
+		'heatmap_win.js'
+	]) {
 		vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), f.context, { filename: file });
 	}
 	f.context.get_local_date_string = () => '2026-09-07';

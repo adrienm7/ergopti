@@ -94,7 +94,8 @@ while !FileExist(End) {
 	; The driver's script adds one character for each reload it asks for.
 	if FileExist(Ledger) && FileGetSize(Ledger) > Asked {
 		Asked := FileGetSize(Ledger)
-		Lines.Push("r " . A_TickCount)
+		; The time of day too: the driver's log knows no tick.
+		Lines.Push("r " . A_TickCount . " " . FormatTime(, "yyyy-MM-dd'T'HH:mm:ss.") . A_MSec . "Z")
 		if "${held}" != "" {
 			SendEvent("{${held} down}")
 			Sleep(${HOLD_MS})

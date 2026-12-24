@@ -1,23 +1,20 @@
 // apps/video/src/common/scenes/ScreenTime.tsx
 //
-// The real screen-time dashboard with the site's demo data, scrolled down to
-// what matters most: the time spent in each app over the period, then the
-// day's timeline.
+// The real screen-time dashboard with the site's demo data, one view after the
+// other: the days, the time spent in each application, then the hours.
 
 import React, { useCallback } from 'react';
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Caption } from '../components/Caption';
 import { DriverWindow } from '../components/DriverWindow';
 import { progress } from '../lib/motion';
 
-/** Scroll stops of the dashboard's .main-content, from its own layout. */
-const STOPS: Array<{ at: number; scroll: number; label: string }> = [
-	{ at: 0, scroll: 0, label: '⏱ Screen time and productivity' },
-	{ at: 50, scroll: 410, label: '📊 Time per app, per category' },
-	{ at: 160, scroll: 740, label: '🕘 How the day went' }
+/** Stops of the tour: the view of the dashboard on screen from each frame on. */
+const STOPS: Array<{ at: number; view: string; label: string }> = [
+	{ at: 0, view: 'days', label: '⏱ Screen time, day by day' },
+	{ at: 50, view: 'apps', label: '📊 Time per application' },
+	{ at: 160, view: 'hours', label: '🕘 How the day went' }
 ];
-const SCROLL_FRAMES = 40;
-const SCROLL_EASING = Easing.inOut(Easing.cubic);
 
 const stopAt = (frame: number) => STOPS.reduce((found, s, i) => (frame >= s.at ? i : found), 0);
 
@@ -25,21 +22,11 @@ export const ScreenTime: React.FC = () => {
 	const frame = useCurrentFrame();
 	const enter = progress(frame, 0, 24);
 	const script = useCallback((win: Window, f: number) => {
-		const main = win.document.querySelector<HTMLElement>('.main-content');
-		if (!main) throw new Error('The screen-time dashboard has no .main-content');
-		const i = stopAt(f);
-		const from = STOPS[Math.max(0, i - 1)].scroll;
-		main.scrollTop = interpolate(
-			f,
-			[STOPS[i].at, STOPS[i].at + SCROLL_FRAMES],
-			[from, STOPS[i].scroll],
-			{
-				// Eased at both ends: long jumps glide instead of flashing past.
-				easing: SCROLL_EASING,
-				extrapolateLeft: 'clamp',
-				extrapolateRight: 'clamp'
-			}
-		);
+		const { view } = STOPS[stopAt(f)];
+		if (win.document.querySelector(`#view_${view}:not([hidden])`)) return;
+		const button = win.document.querySelector<HTMLElement>(`[data-view="${view}"]`);
+		if (!button) throw new Error(`The screen-time dashboard has no view ${view}`);
+		button.click();
 	}, []);
 	const current = stopAt(frame);
 	return (

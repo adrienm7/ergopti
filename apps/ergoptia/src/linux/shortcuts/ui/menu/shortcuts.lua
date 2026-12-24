@@ -498,7 +498,8 @@ local function _build_shortcuts(ctx)
 				end
 				local slot_label = Keyboard.get_slot_label(slot, reason)
 				local choices = slot_binding_rows(slot_label, bound, Keyboard.binding_id(slot),
-					function(option, picked) return assign_slot(slot, option, picked) end)
+					function(option, picked) return assign_slot(slot, option, picked) end,
+					{ family = "shortcut", slot = slot })
 				rows[#rows + 1] = {
 					label = slot_label
 						.. " → " .. binding_label(Gestures.get_action_label(bound),
@@ -555,7 +556,8 @@ local function _build_shortcuts(ctx)
 				label = name .. " → " .. (bound ~= "none" and binding_label(
 					Gestures.get_action_label(bound), Gestures, TapKeys.binding_id(key.id), bound)
 					or i18n_safe("menu.shortcuts.tap_keys.unassigned")),
-				items = slot_binding_rows(name, bound, TapKeys.binding_id(key.id), assign),
+				items = slot_binding_rows(name, bound, TapKeys.binding_id(key.id), assign,
+					{ family = "tap_key", id = key.id }),
 			}
 		end
 		return rows
@@ -659,7 +661,8 @@ local function _build_shortcuts(ctx)
 				rows[#rows + 1] = {
 					label = name .. " → " .. binding_label(Gestures.get_action_label(bound),
 						Gestures, Chords.binding_id(slot.id), bound),
-					items = slot_binding_rows(name, bound, Chords.binding_id(slot.id), assign),
+					items = slot_binding_rows(name, bound, Chords.binding_id(slot.id), assign,
+						{ family = "script", slot = slot.id }),
 				}
 			end
 			return rows

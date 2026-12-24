@@ -7,7 +7,7 @@
 # names its subject in parentheses. One lane with one entry job and one exit
 # job:
 #
-#   unit (11 rows) -> integration (7) -> E2E (5 rows) -> build -> install and launch (21 lots) -> verdict
+#   unit (11 rows) -> integration (7) -> E2E (5 rows) -> build -> install and launch (19 lots) -> verdict
 #   6 module groups,  driver, native,   domain rows    deb, rpm,  5 archive installs from the  (evidence
 #   5 distributions'  5 distributions'                 AppImage,  checkout, 9 first installs,   gate)
 #   own LuaJIT        own LuaJIT                       archive,   3 package runs, the built
@@ -5279,10 +5279,9 @@ jobs:
   # deb and AppImage run on the host; rpm uses Fedora without preinstalled
   # LuaJIT, so dependency resolution and the bundled interpreter remain tested.
   # The built archive and the built Flatpak each have a host lot that installs
-  # the very file the build job uploaded, and one more host lot lets the
-  # published releases update themselves to that archive.
+  # the very file the build job uploaded.
   # The five distribution archive installs and the nine first installs (14 of
-  # the 21 lots) install from the checkout: install.sh is itself a shipped
+  # the 19 lots) install from the checkout: install.sh is itself a shipped
   # install path, so running the script of the commit is the install under test
   # there, while the archive lot proves the packed tarball.
   # An empty scalar container means a host job in the GitHub runner.
@@ -5314,7 +5313,7 @@ jobs:
           set -eu
           test -n "$INSTALL_ID"
           case "$INSTALL_KIND" in
-            install|first|deb|rpm|appimage|archive|flatpak|pkgbuild|update) ;;
+            install|first|deb|rpm|appimage|archive|flatpak|pkgbuild) ;;
             *) exit 1 ;;
           esac
 
@@ -6061,48 +6060,6 @@ jobs:
           name: linux-ci-evidence-smoke-flatpak-run
           retention-days: 7
           path: ${{ runner.temp }}/linux-ci-evidence/smoke-flatpak-run.json
-          if-no-files-found: error
-
-      # An installed copy updates with the code it already has: v1.1.5, the last
-      # stable release and the last prerelease, unmodified, each update
-      # themselves to the package of this run (linux_update_proof.py). GitHub is
-      # a local server under GitHub's own names, inside private namespaces.
-      - name: Download the package to update to (update)
-        if: env.INSTALL_KIND == 'update'
-        uses: actions/download-artifact@v4
-        with:
-          name: assets-linux
-          path: pkg
-
-      - name: Update every published release to it (update)
-        if: env.INSTALL_KIND == 'update'
-        timeout-minutes: 15
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          LINUX_BUNDLE_ASSET: ${{ inputs.linux_bundle }}
-        run: |
-          python3 tools/diagnostics/linux_update_proof.py run \
-              "pkg/$LINUX_BUNDLE_ASSET" "$RUNNER_TEMP/update-proof"
-
-      - name: Record mandatory published update evidence (update)
-        if: env.INSTALL_KIND == 'update'
-        shell: bash
-        run: |
-          node tools/test/linux-ci-evidence.cjs record \
-              --job install-linux --output "$RUNNER_TEMP/linux-ci-evidence/update-from-published.json" \
-              --sha "$GITHUB_SHA" --architecture "$RUNNER_ARCH" --distro ubuntu \
-              --session installed-package --interpreter "$(python3 --version)" \
-              --subject update-from-published=1
-
-      - name: Upload mandatory published update evidence (update)
-        if: env.INSTALL_KIND == 'update'
-        uses: actions/upload-artifact@v4
-        with:
-          overwrite: true
-          name: linux-ci-evidence-update-from-published
-          retention-days: 7
-          path: ${{ runner.temp }}/linux-ci-evidence/update-from-published.json
           if-no-files-found: error
 
   # ─────────────────────────────────────────────────

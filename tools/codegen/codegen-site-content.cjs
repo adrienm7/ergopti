@@ -42,6 +42,7 @@ const { writeOrCheck } = require('../lib/generated-file.cjs');
 const products = require('../lib/products.cjs');
 const competitors = require('../lib/competitors.cjs');
 const { siteProducts } = require('../lib/competitors-site.cjs');
+const { loadTranslations } = require('../lib/competitors-translation.cjs');
 const { loadModules } = require('../lib/modules.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
@@ -403,6 +404,7 @@ function buildModel() {
 	const actionRows = actions();
 	const hotstringSummary = hotstrings();
 	const layoutRows = layouts();
+	const compared = competitors.loadCompetitors();
 	const productNames = Object.fromEntries(
 		Object.entries(readJson(products.MANIFEST_REL).products).map(([id, product]) => [
 			id,
@@ -421,7 +423,8 @@ function buildModel() {
 		hotstrings: hotstringSummary,
 		layouts: layoutRows,
 		platforms: platformStatus(en),
-		comparisons: siteProducts(competitors.loadCompetitors()),
+		comparisons: siteProducts(compared),
+		comparison_translations: loadTranslations(compared),
 		counts: counts({ modules, actionRows, hotstringSummary, layoutRows }),
 		gaps: {
 			missing_english_labels: [...new Set(missingLabels)].sort(),

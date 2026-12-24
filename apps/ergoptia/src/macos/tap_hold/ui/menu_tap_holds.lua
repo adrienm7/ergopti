@@ -51,6 +51,8 @@ local ValueCheck = require("settings.engine.value_check")
 local TitleStatus = require("menu.ui.title_status")
 local TapHoldsStatus = require("tap_hold.ui.tap_holds_status")
 local Timings = require("core.timing.engine.timings")
+local SettingEditors = require("keyboard.engine.setting_editors")
+local SlotPicker = require("tap_hold.ui.slot_picker")
 
 -- The title's status dot outlives the build that painted it: the runtime turns
 -- ready or fails later, so the shared watch repaints it (menu/ui/title_status.lua).
@@ -393,85 +395,17 @@ end
 -- =========================================
 -- =========================================
 
--- The id of the remap catalogue's "no action" entry. The shared picker draws
--- its own row for it, so the catalogue's entry is not listed twice.
-local NONE_ACTION_ID = "none"
+local NONE_ACTION_ID = SlotPicker.NONE_ACTION_ID
 
---- Whether one catalogue action may fill a slot.
----   "tap"   — excludes actions with tappable == false (modifiers, combos, layer-hold).
----   "hold"  — only actions with holdable == true (modifiers, combos, layer-hold).
----   "combo" — every action but those no chord runs on any OS (the one-shot
----             Shift, maintainer decision of 2026-11-06), as Windows and Linux.
---- @param action table Catalogue entry.
---- @param slot string "tap", "hold" or "combo".
---- @return boolean
-local function slot_accepts(action, slot)
-	if slot == "hold" then return action.holdable == true end
-	if slot == "tap" then return action.tappable ~= false end
-	return require("tap_hold.engine.key_combinations").CHORD_REFUSED_EVERYWHERE[action.id] ~= true
-end
-
---- Builds the shared picker's items for one slot: the remap catalogue in its
---- order, one heading per category, and the set of ids the slot accepts.
+--- Opens a slot's picker; a pick is saved, then deployed.
 --- @param karabiner table Remap facade.
---- @param slot string "tap", "hold" or "combo".
---- @return table items, table admitted id → true, "none" included.
-local function slot_picker_items(karabiner, slot)
-	local items, admitted = {}, { [NONE_ACTION_ID] = true }
-	local category = nil
-	for _, action in ipairs(karabiner.AVAILABLE_ACTIONS or {}) do
-		if action.id ~= NONE_ACTION_ID and slot_accepts(action, slot) then
-			if action.category ~= category then
-				category = action.category
-				if type(category) == "string" and category ~= "" then
-					items[#items + 1] = { type = "heading", level = 1, text = category }
-				end
-			end
-			items[#items + 1] = { type = "action", id = action.id, label = action.label }
-			admitted[action.id] = true
-		end
-	end
-	return items, admitted
-end
-
---- Opens the shared action picker, the window gestures and keyboard shortcuts
---- use, for one remap slot: a key's tap or hold, or one of a key pair's three
---- slots. A pick goes through the slot's own setter, then the exact
---- regeneration and the menu refresh; an id the slot does not offer, or a
---- refused setter, keeps the picker open.
---- @param karabiner table Remap facade.
---- @param target table { slot = "tap"|"hold"|"combo", id = remap key or pair id,
----   presentation_id, suffix = translated title suffix, getter, setter = facade
----   method names, field = the tap-dance slot both take after the id, or nil }.
+--- @param target table The slot, as SlotPicker.open() takes it.
 --- @param update_menu function|nil Menu refresh callback.
 --- @return boolean opened
 local function open_slot_picker(karabiner, target, update_menu)
-	local read_ok, current = pcall(karabiner[target.getter], target.id, target.field)
-	if not read_ok or type(current) ~= "string" then current = NONE_ACTION_ID end
-	local items, admitted = slot_picker_items(karabiner, target.slot)
-	Logger.debug(LOG, "Opening the %s action picker for '%s' (current='%s').",
-		target.setter, target.id, current)
-	local opened = require("shortcuts.ui.action_picker").open({
-		presentation_id     = target.presentation_id,
-		presentation_suffix = target.suffix,
-		current             = current,
-		items               = items,
-	}, function(action_id)
-		if type(action_id) ~= "string" or not admitted[action_id] then
-			Logger.error(LOG, "The %s slot of '%s' does not offer the picked action '%s'.",
-				target.slot, target.id, tostring(action_id))
-			return false
-		end
-		return commit_menu_setting(karabiner, "Action picker (" .. target.setter .. ")", function()
-			if target.field then return karabiner[target.setter](target.id, target.field, action_id) end
-			return karabiner[target.setter](target.id, action_id)
-		end, update_menu)
+	return SlotPicker.open(karabiner, target, function(mutate)
+		return commit_menu_setting(karabiner, "Action picker (" .. target.setter .. ")", mutate, update_menu)
 	end)
-	if opened ~= true then
-		Logger.error(LOG, "The %s action picker of '%s' did not open.", target.setter, target.id)
-		return false
-	end
-	return true
 end
 
 
@@ -537,15 +471,19 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 	-- Show "—" when nothing is configured on this key
 	local combo_label = is_bare and NONE_DISPLAY or (tap_slbl .. "  /  " .. hold_slbl)
 
+	local function pick_tap()
+		return open_slot_picker(karabiner, { slot = "tap", id = kid, presentation_id = "tap_hold_action",
+			suffix = key_label, getter = "get_tap_action", setter = "set_tap_action" }, update_menu)
+	end
+	local function pick_hold()
+		return open_slot_picker(karabiner, { slot = "hold", id = kid, presentation_id = "tap_hold_hold_action",
+			suffix = key_label, getter = "get_hold_action", setter = "set_hold_action" }, update_menu)
+	end
+	SettingEditors.offer({ family = "tap_hold", key = kid, slot = "tap" }, pick_tap)
+	SettingEditors.offer({ family = "tap_hold", key = kid, slot = "hold" }, pick_hold)
 	local key_submenu = ManifestMenu.template_rows("tap_hold_key_rows", {
-		[ConfigKeys.COMMAND.TAP_HOLD_KEY_TAP] = function()
-			return open_slot_picker(karabiner, { slot = "tap", id = kid, presentation_id = "tap_hold_action",
-				suffix = key_label, getter = "get_tap_action", setter = "set_tap_action" }, update_menu)
-		end,
-		[ConfigKeys.COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function()
-			return open_slot_picker(karabiner, { slot = "hold", id = kid, presentation_id = "tap_hold_hold_action",
-				suffix = key_label, getter = "get_hold_action", setter = "set_hold_action" }, update_menu)
-		end,
+		[ConfigKeys.COMMAND.TAP_HOLD_KEY_TAP] = function() return pick_tap() end,
+		[ConfigKeys.COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return pick_hold() end,
 		-- The delay row opens the native dialog itself; persistence keeps its owner.
 		[ConfigKeys.COMMAND.TAP_HOLD_KEY_DELAY] = function()
 			hs.focus()
@@ -740,13 +678,13 @@ local function build_one_combo_item(karabiner, action_index, update_menu, combo_
 	local slots = {}
 	for _, slot in ipairs(CombinationLabels.SLOT_ORDER) do
 		local spec = slot_rows[slot]
-		slots[#slots + 1] = {
-			label  = string.format(i18n.get(spec.caption), labels[slot]),
-			action = function()
-				return open_slot_picker(karabiner, { slot = spec.slot, id = spec.id, presentation_id = spec.presentation_id,
-					suffix = pair_label, getter = spec.getter, setter = spec.setter }, update_menu)
-			end,
-		}
+		local function pick()
+			return open_slot_picker(karabiner, { slot = spec.slot, id = spec.id, presentation_id = spec.presentation_id,
+				suffix = pair_label, getter = spec.getter, setter = spec.setter }, update_menu)
+		end
+		local keys = combo_def.from.simultaneous
+		SettingEditors.offer({ family = "pair", first = keys[1].key_code, second = keys[2].key_code, slot = slot }, pick)
+		slots[#slots + 1] = { label = string.format(i18n.get(spec.caption), labels[slot]), action = pick }
 	end
 
 	local render_ctx = {

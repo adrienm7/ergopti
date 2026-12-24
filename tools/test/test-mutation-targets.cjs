@@ -2201,10 +2201,6 @@ suite('14/ Update Channel Registry', () => {
 		assert.deepEqual(
 			vectors.offer.map((vector) => vector.id),
 			[
-				'major_to_oldest_supported',
-				'major_to_last_stable',
-				'major_to_dev_of_former_series',
-				'former_stable_never_to_major',
 				'same_channel_newer',
 				'same_channel_equal',
 				'same_channel_older',
@@ -2227,7 +2223,6 @@ suite('14/ Update Channel Registry', () => {
 		assert.deepEqual(
 			vectors.pick.map((vector) => vector.id),
 			[
-				'dev_major_stable_over_former_series',
 				'main_highest_semver',
 				'dev_counter_not_text',
 				'dev_release_core_after_legacy',
@@ -3138,6 +3133,8 @@ suite('18/ Metrics Chart Values', () => {
 			readyState: options.readyState || 'complete',
 			body: make_node('body'),
 			createElement: make_node,
+			querySelector: (selector) =>
+				selector === 'canvas' && options.canvas !== false ? make_node('canvas') : null,
 			addEventListener(name, callback) {
 				listeners.push({ name, callback });
 			}
@@ -3463,6 +3460,13 @@ suite('18/ Metrics Chart Values', () => {
 			() => page.fire('DOMContentLoaded'),
 			/metrics_chart_values\.js: Chart\.js is not loaded on this page/
 		);
+	});
+
+	test('asks for no Chart.js on a page of drawings alone', () => {
+		const page = load_plugin({ chart: false, canvas: false });
+		page.fire('DOMContentLoaded');
+		assert.equal(page.registered.length, 0);
+		assert.match(page.window.ErgoptiChartValues.markup('values', ['a']).html, /<li>a<\/li>/);
 	});
 });
 

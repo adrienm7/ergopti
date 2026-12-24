@@ -32,7 +32,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
 					"symbol": "function M.try_repeat_feature",
-					"sha256": "7defd91aa1827a9499152a90a2578b6083a99842d642e8fdbcd9b128d8418888"
+					"sha256": "fae22ad275afaa4b3985d70518570b6a6aca9595e95b08795ddd75ffd69e881b"
 				}
 			],
 			"linux": [
@@ -87,12 +87,12 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "0afa37092544e804cd0e6d764fc972cc239824123f59edaa1febbfee0fa9ac54"
+					"sha256": "83356b3d114b46b481380b8f715015efa0f35288591d94efc6608d6e3ad7014a"
 				},
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
 					"symbol": "function M.undo_on_backspace",
-					"sha256": "7defd91aa1827a9499152a90a2578b6083a99842d642e8fdbcd9b128d8418888"
+					"sha256": "fae22ad275afaa4b3985d70518570b6a6aca9595e95b08795ddd75ffd69e881b"
 				}
 			],
 			"linux": [
@@ -137,12 +137,12 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
 					"symbol": "function M.try_repeat_feature",
-					"sha256": "7defd91aa1827a9499152a90a2578b6083a99842d642e8fdbcd9b128d8418888"
+					"sha256": "fae22ad275afaa4b3985d70518570b6a6aca9595e95b08795ddd75ffd69e881b"
 				},
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "0afa37092544e804cd0e6d764fc972cc239824123f59edaa1febbfee0fa9ac54"
+					"sha256": "83356b3d114b46b481380b8f715015efa0f35288591d94efc6608d6e3ad7014a"
 				}
 			],
 			"linux": [
@@ -194,7 +194,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "0afa37092544e804cd0e6d764fc972cc239824123f59edaa1febbfee0fa9ac54"
+					"sha256": "83356b3d114b46b481380b8f715015efa0f35288591d94efc6608d6e3ad7014a"
 				}
 			],
 			"linux": [
@@ -249,7 +249,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "0afa37092544e804cd0e6d764fc972cc239824123f59edaa1febbfee0fa9ac54"
+					"sha256": "83356b3d114b46b481380b8f715015efa0f35288591d94efc6608d6e3ad7014a"
 				}
 			],
 			"linux": [
@@ -296,7 +296,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "0afa37092544e804cd0e6d764fc972cc239824123f59edaa1febbfee0fa9ac54"
+					"sha256": "83356b3d114b46b481380b8f715015efa0f35288591d94efc6608d6e3ad7014a"
 				}
 			],
 			"linux": [
@@ -343,19 +343,19 @@
 				{
 					"file": "apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua",
 					"symbol": "function M.key_down(e, key_code)",
-					"sha256": "b0abd4469cfbce76d12bd4e1eab3677aabced828c52414de34943c30ff6e7673"
+					"sha256": "6c53cd7e03d432ce94250d5fc7a2e212f0d81765abc29448912c3fe088cc6a89"
 				},
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "0afa37092544e804cd0e6d764fc972cc239824123f59edaa1febbfee0fa9ac54"
+					"sha256": "83356b3d114b46b481380b8f715015efa0f35288591d94efc6608d6e3ad7014a"
 				}
 			],
 			"linux": [
 				{
 					"file": "apps/ergoptia/src/linux/layouts/engine/registry/emulation.lua",
 					"symbol": "function M.on_key(detail)",
-					"sha256": "3d24990e1ad9f5b3606a431d072bfed5f1666d1d55573433f15bc0a7960c0743"
+					"sha256": "dc397e3b2fb25278a6ee91d3230b3913c6eebfd6498877d36bd6c7d854f2b69f"
 				},
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",

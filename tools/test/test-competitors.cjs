@@ -21,6 +21,8 @@
  *    names its version;
  * 6. our own « we differ » notes hold no typed figure, and the layouts and
  *    corpora the site's metrics cover follow their JSON Schema.
+ * 7. the French of the sentences the site shows follows them: a missing, an
+ *    unused, a diverging or an empty translation and another figure are refused.
  * The repository's files also name only measured analyzer layouts.
  * Links are checked for their form only, because CI has no network; the
  * opt-in {tools.maintainer}/check-competitor-links.cjs fetches them.
@@ -36,6 +38,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const competitors = require('../lib/competitors.cjs');
 const modules = require('../lib/modules.cjs');
 const { siteProducts } = require('../lib/competitors-site.cjs');
+const { translate } = require('../lib/competitors-translation.cjs');
+const { figuresOf } = require('../lib/figures.cjs');
 const productNames = require('../lib/products.cjs');
 const { expectedReadmes } = require('../codegen/codegen-competitors-readme.cjs');
 
@@ -355,6 +359,62 @@ run([
 		])
 	}
 ]);
+
+// 7. The translations of the sentences the site shows.
+{
+	assert.deepEqual(figuresOf('2,500 keys, 69.2 m, $6 and $6'), ['2500', '6', '69.2']);
+	assert.deepEqual(figuresOf('2 500 touches, 69,2 m et 6 $'), ['2500', '6', '69.2']);
+	const shown = entry({
+		product: { ...PRODUCT, category: 'remapper', version: 'Planted 2.1 (git tag)' },
+		summary: '{@app} moves 17 keys.',
+		better: ['Small.']
+	});
+	const french = {
+		free: 'gratuit',
+		'git tag': 'tag git',
+		'{@app} moves 17 keys.': '{@app} déplace 17 touches.',
+		'Small.': 'Petit.'
+	};
+	const [loaded] = run([{ dir: 'apps/beta', text: file([shown]) }]);
+	const app = productNames.name('app', 'display');
+	const translated = (texts) => translate([loaded], new Map([['apps/beta', texts]]), 'fr');
+	assert.deepEqual(translated(french), {
+		[`${app} moves 17 keys.`]: `${app} déplace 17 touches.`,
+		'Planted 2.1 (git tag)': 'Planted 2.1 (tag git)',
+		'Small.': 'Petit.',
+		free: 'gratuit',
+		'git tag': 'tag git'
+	});
+	for (const [label, texts, pattern] of [
+		['no file', {}, /« Small\. » is missing/u],
+		['a changed sentence', { ...french, 'Tiny.': 'Minuscule.' }, /« Tiny\. » translates nothing/u],
+		[
+			'another figure',
+			{ ...french, '{@app} moves 17 keys.': '{@app} déplace 18 touches.' },
+			/says « 18 » where the English says « 17 »/u
+		],
+		['an empty text', { ...french, 'Small.': ' ' }, /« Small\. » is empty/u]
+	])
+		assert.throws(() => translated(texts), pattern, label);
+	const [other] = run([{ dir: 'apps/gamma', text: file([shown]) }]);
+	assert.throws(
+		() =>
+			translate(
+				[loaded, other],
+				new Map([
+					['apps/beta', french],
+					['apps/gamma', { ...french, 'Small.': 'Menu.' }]
+				]),
+				'fr'
+			),
+		/« Small\. » is translated otherwise by another module/u
+	);
+	// The site groups its comparisons by category: a product without one is not shown.
+	const [hidden] = run([
+		{ dir: 'apps/beta', text: file([entry({ product: PRODUCT, better: ['Small.'] })]) }
+	]);
+	assert.deepEqual(translate([hidden], new Map(), 'fr'), {});
+}
 
 // The metrics selection names its schema and follows it; every layout the
 // site's metrics measure is named by the analyzer's id.

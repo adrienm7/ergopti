@@ -1443,7 +1443,7 @@ function emit_apps_app(app, present_names) {
 		const win_titles = {};
 		app.spec.titles.forEach((title) => {
 			win_titles[title] = {
-				c: Math.max(1, Math.round(app.focus_count * rand_between(0.2, 0.6))),
+				c: Math.max(1, Math.round(app.chars * rand_between(0.2, 0.5))),
 				ms: Math.round(app.app_time_ms * rand_between(0.2, 0.5))
 			};
 		});

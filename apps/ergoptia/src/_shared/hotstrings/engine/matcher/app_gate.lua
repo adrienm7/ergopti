@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local AppScope = require("hotstrings.engine.catalogue.app_scope")
+local SentenceLanguage = require("hotstrings.engine.matcher.sentence_language")
 
 local M = {}
 
@@ -25,9 +26,7 @@ function M.set_blocked_languages(set)
 	_blocked_languages = (type(set) == "table" and next(set) ~= nil) and set or nil
 end
 
---- Whether a mapping's `conflicts` tag meets the languages in force. Every
---- candidate of firing, cascade and preview passes through mapping_fires, so a
---- blocked mapping is absent there and a lower one can still win; an untagged
+--- Whether a mapping's `conflicts` tag meets the languages in force. An untagged
 --- mapping or no typed language answers on the first test.
 --- @param mapping table
 --- @return boolean
@@ -57,6 +56,20 @@ end
 function M.blocks(mapping)
 	if _personal_only and not AppScope.is_personal(mapping) then return true end
 	return language_blocked(mapping)
+end
+
+--- Whether a mapping that matched may act on this text. Every candidate of firing,
+--- cascade and preview passes here (mapping_fires), so a blocked mapping is absent
+--- there and a lower one can still win. One kept out for its languages alone acts
+--- where the sentence is in another one (matcher/sentence_language.lua).
+--- @param mapping table A loaded mapping.
+--- @param buf_cps table Array of UTF-8 codepoint strings.
+--- @param before_len number How many of them stand before the trigger.
+--- @return boolean
+function M.allows(mapping, buf_cps, before_len)
+	if _personal_only and not AppScope.is_personal(mapping) then return false end
+	if not language_blocked(mapping) then return true end
+	return SentenceLanguage.releases(table.concat(buf_cps, "", 1, before_len), mapping.conflicts)
 end
 
 return M

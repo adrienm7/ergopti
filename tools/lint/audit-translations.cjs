@@ -255,11 +255,12 @@ function manifestLabelKeys() {
 /**
  * Lists the key families a source builds at run time.
  * @param {string} content The source.
- * @returns {string[]} Their prefixes, each ending in a dot.
+ * @returns {string[]} Their prefixes, each ending in a dot or, below one, an underscore.
  */
 function builtPrefixes(content) {
-	// A template literal that builds a key (`keyviz.${key}`) names its family.
-	const template = /`([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.)\$\{/g;
+	// A template literal that builds a key (`keyviz.${key}`, `ui.day_${name}`)
+	// names its family.
+	const template = /`([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:[A-Za-z0-9_-]*_)?)\$\{/g;
 	// i18n.js names each option of such a select `<prefix>.<value>`.
 	const options = /data-i18n-option-prefix="([A-Za-z0-9_.-]+)"/g;
 	return [

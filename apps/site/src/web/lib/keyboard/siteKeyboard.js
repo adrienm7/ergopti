@@ -50,6 +50,7 @@ import { publicRoot as manifestPublicRoot } from '#lib/publicRoot.js';
 import * as stores_infos from '#lib/stores_infos.js';
 import productsManifest from '#manifest/products.json';
 import { SITE_GEOMETRY } from '#lib/keyboard/siteGeometry.js';
+import { REFERENCE_CONVENTION, referenceFile } from '#lib/keyboard/referenceLayouts.js';
 import { tapHoldKeys } from '#lib/keyboard/tapHoldLegends.js';
 import {
 	HOTSTRING_OVERLAYS,
@@ -445,6 +446,15 @@ function loadHotstringOverlays(entry, model) {
 	return hotstringCache.get(folder);
 }
 
+/**
+ * The model of a usual layout the site compares Ergopti with (referenceLayouts.js).
+ * @param {string} id - Its id in the layout editor's reference table.
+ * @returns {Promise<object>} A layout model.
+ */
+export function loadReferenceModel(id) {
+	return loadModel(`${publicRoot('layouts.reference')}/${referenceFile(id)}`, REFERENCE_CONVENTION);
+}
+
 /** The model of a registry entry. */
 function registryModel(entry) {
 	return loadModel(`${REGISTRY_URL}/${entry.file}`, entry.keycode_convention);
@@ -757,39 +767,6 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 		overlays,
 		colorLegend
 	};
-}
-
-/**
- * The keyviz configuration of an illustration: a few keys of the site's
- * board printing what a page gives them, for a layout no .keylayout of the
- * site holds (the AZERTY home row the presentation compares Ergopti's with).
- * @param {{name: string, keys: Object<string,string>, labels: object}} illustration -
- *   keys: geometry key id → the text the key shows.
- * @returns {{model: object, geometry: object, options: object}}
- * @throws {Error} On no key, a key the board lacks or an empty text.
- */
-export function illustrationOptions({ name, keys, labels }) {
-	const geometry = GEOMETRIES[SITE_GEOMETRY];
-	const ids = Object.keys(keys);
-	if (ids.length === 0) throw new Error(`The illustration ${name} has no key`);
-	const known = new Set(geometry.keys.map((key) => key.id));
-	const cells = {};
-	for (const id of ids) {
-		if (!known.has(id)) throw new Error(`The illustration ${name} names the unknown key ${id}`);
-		if (typeof keys[id] !== 'string' || keys[id] === '')
-			throw new Error(`The illustration ${name} gives ${id} no text`);
-		cells[id] = { base: { kind: 'text', text: keys[id] } };
-	}
-	const model = {
-		name,
-		convention: 'iso',
-		layers: [{ id: 'base', index: 0, modifiers: [] }],
-		combinations: { base: 'base' },
-		keys: cells,
-		deadKeys: {},
-		unmappedCodes: []
-	};
-	return { model, geometry, options: { name, labels, single: 'base', only: ids } };
 }
 
 // ===============================

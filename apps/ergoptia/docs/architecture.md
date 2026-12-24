@@ -185,6 +185,7 @@ graph TD
         MACOS_styled_title["StyledTitle.lua"]
         MACOS_system_accessibility["SystemAccessibility.lua"]
         MACOS_system_curl["SystemCurl.lua"]
+        MACOS_system_layout["SystemLayout.lua"]
         MACOS_system_switcher_input["SystemSwitcherInput.lua"]
         MACOS_system_switcher_runtime["SystemSwitcherRuntime.lua"]
         MACOS_system_switcher_sampler["SystemSwitcherSampler.lua"]
@@ -197,7 +198,6 @@ graph TD
         MACOS_tooltip_renderer["TooltipRenderer.lua"]
         MACOS_topology_watcher["TopologyWatcher.lua"]
         MACOS_transfer_host["TransferHost.lua"]
-        MACOS_unicode_carrier["UnicodeCarrier.lua"]
         MACOS_update_launcher["UpdateLauncher.lua"]
         MACOS_volumes["Volumes.lua"]
         MACOS_webview_channel["WebviewChannel.lua"]
@@ -268,6 +268,7 @@ graph TD
         WINDOWS_user_hotstrings_native["UserHotstringsNative.ahk"]
         WINDOWS_virtual_desktops["VirtualDesktops.ahk"]
         WINDOWS_webview_profiles["WebviewProfiles.ahk"]
+        WINDOWS_wifi_probe["WifiProbe.ahk"]
         WINDOWS_window_cycle["WindowCycle.ahk"]
     end
 

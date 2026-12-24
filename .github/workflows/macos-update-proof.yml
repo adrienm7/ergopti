@@ -32,7 +32,6 @@ on:
       - 'tools/build/macos-release-*.cjs'
       - 'tools/build/macos-update-identity.*'
       - 'tools/diagnostics/macos_update_proof*'
-      - 'tools/diagnostics/published_releases.py'
       - '.github/workflows/macos-update-proof.yml'
       # END GENERATED path filter: macos-update-proof
   workflow_dispatch:

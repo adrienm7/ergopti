@@ -1253,7 +1253,7 @@
 	{
 		"path": "selection_helper_commands.selection_paste_plain",
 		"visibility": "hide",
-		"labels": { "fr": "⎘ Coller sans mise en forme", "en": "⎘ Paste without formatting" },
+		"labels": { "fr": "⎀ Coller sans mise en forme", "en": "⎀ Paste without formatting" },
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {

@@ -77,18 +77,29 @@ const TYPING_VIEWS = {
 	data: ['tables', 'words', 'store']
 };
 
+// The screen-time dashboard's views, in the same shape.
+const SCREEN_VIEWS = {
+	days: ['days', 'hours', 'focus', 'records'],
+	apps: ['apps', 'typing', 'windows'],
+	switches: ['switches'],
+	computer: ['computer']
+};
+
 /**
- * Reaches a view of the typing dashboard from the keyboard: its tab, then its
- * own button. It alone is on screen, its buttons read as current, and its
+ * Reaches a view of a dashboard from the keyboard: its tab, then its own button
+ * where the tab has several. It alone is on screen, its buttons read as current, and its
  * answer block says something.
- * @param {string} view - One of TYPING_VIEWS.
+ * @param {Object<string, string[]>} views - TYPING_VIEWS or SCREEN_VIEWS.
+ * @param {string} view - One of them.
  */
-async function showsTypingView(page, view) {
-	const [tab] = Object.entries(TYPING_VIEWS).find(([, views]) => views.includes(view));
+async function showsView(page, views, view) {
+	const [tab, steps] = Object.entries(views).find(([, names]) => names.includes(view));
 	await page.focus(`.page-tabs [data-tab-of="${tab}"]`);
 	await page.keyboard.press('Enter');
-	await page.focus(`.page-steps [data-view="${view}"]`);
-	await page.keyboard.press('Enter');
+	if (steps.length > 1) {
+		await page.focus(`.page-steps [data-view="${view}"]`);
+		await page.keyboard.press('Enter');
+	}
 	const state = await page.evaluate(() => ({
 		shown: [...document.querySelectorAll('[id^="view_"]')]
 			.filter((v) => !v.hidden)
@@ -100,39 +111,13 @@ async function showsTypingView(page, view) {
 	}));
 	assert.deepEqual(
 		state,
-		{ shown: ['view_' + view], current: [tab, view], answer: true },
+		{ shown: ['view_' + view], current: steps.length > 1 ? [tab, view] : [tab], answer: true },
 		'the view is alone on screen, under its answer'
 	);
 }
 
-/**
- * Moves through the apps dashboard's tabs with the keyboard, as a user does:
- * the focus on the selected tab, ArrowRight as many times as the target's
- * place, then checks the tab pattern (one selected tab, the only Tab stop,
- * its panel alone shown and named by it).
- * @param {import('playwright').Page} page
- * @param {string} tab - The target tab's data-tab-target.
- * @param {number} presses - ArrowRight presses from the first tab.
- */
-async function showsAppsTab(page, tab, presses) {
-	await page.focus('[role="tab"][aria-selected="true"]');
-	for (let press = 0; press < presses; press++) await page.keyboard.press('ArrowRight');
-	const state = await page.evaluate(() => ({
-		focused: document.activeElement.getAttribute('data-tab-target'),
-		selected: [...document.querySelectorAll('[role="tab"][aria-selected="true"]')].map((t) =>
-			t.getAttribute('data-tab-target')
-		),
-		stops: [...document.querySelectorAll('[role="tab"]')].filter((t) => t.tabIndex === 0).length,
-		shown: [...document.querySelectorAll('[role="tabpanel"]')]
-			.filter((panel) => !panel.hidden)
-			.map((panel) => [panel.id, panel.getAttribute('aria-labelledby')])
-	}));
-	assert.deepEqual(
-		state,
-		{ focused: tab, selected: [tab], stops: 1, shown: [['panel-' + tab, 'tab-' + tab]] },
-		'the arrow keys select the tab and show its panel alone'
-	);
-}
+const showsTypingView = (page, view) => showsView(page, TYPING_VIEWS, view);
+const showsScreenView = (page, view) => showsView(page, SCREEN_VIEWS, view);
 
 /**
  * Fourteen recorded days of six applications, in the shape the keystats
@@ -373,36 +358,56 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 				(source) => window.bootstrapMetricsAppsData((0, eval)('(' + source + ')')(), {}, {}),
 				appsManifest.toString()
 			),
-		ready: '#apps_bar_chart',
-		// The overview tab is the filled state; each other tab is its own,
-		// reached with the arrow keys from the selected tab (WAI-ARIA tabs).
+		ready: '#types_chart svg',
+		// The first view is the filled state; each other view is its own.
 		states: [
-			...['time', 'apps', 'typing', 'system'].map((tab, index) => ({
-				name: 'tab-' + tab,
-				enter: (page) => showsAppsTab(page, tab, index + 1)
-			})),
+			...Object.values(SCREEN_VIEWS)
+				.flat()
+				.slice(1)
+				.map((view) => ({ name: 'view-' + view, enter: (page) => showsScreenView(page, view) })),
 			{
-				// A card's explanation opens on keyboard focus, not on hover only,
-				// Escape hides it, and the next card's opens (WCAG 1.4.13).
+				// A figure's explanation opens on keyboard focus, not on hover only,
+				// Escape hides it, and the next figure's opens (WCAG 1.4.13).
 				name: 'card-tip',
 				enter: async (page) => {
-					// Reached with the keyboard alone: a click leaves the pointer where
-					// the page scrolls a card under it, and Escape also dismisses the
-					// hovered card's explanation, so the next card's stayed hidden
-					// depending on the window's size.
-					await showsAppsTab(page, 'apps', 2);
-					const shown = (id) =>
-						page.evaluate((tip) => {
-							const node = document.getElementById(tip);
-							const card = document.querySelector(`[aria-describedby="${tip}"]`);
-							return Boolean(node && card && node.checkVisibility());
-						}, id);
-					await page.focus('[aria-describedby="tip-app-hopping"]');
-					assert.ok(await shown('tip-app-hopping'), 'the focused card shows its explanation');
+					await showsScreenView(page, 'switches');
+					const marks = page.locator('#view_switches .tooltip');
+					const shown = (at) =>
+						marks
+							.nth(at)
+							.locator('.tooltiptext')
+							.evaluate((text) =>
+								Promise.all(text.getAnimations().map((each) => each.finished)).then(
+									() => getComputedStyle(text).opacity === '1'
+								)
+							);
+					await marks.nth(0).focus();
+					assert.ok(await shown(0), 'the focused mark shows its explanation');
 					await page.keyboard.press('Escape');
-					assert.ok(!(await shown('tip-app-hopping')), 'Escape hides the explanation');
+					assert.ok(!(await shown(0)), 'Escape hides the explanation');
 					await page.keyboard.press('Tab');
-					assert.ok(await shown('tip-depth'), 'the next card shows its own');
+					assert.ok(await shown(1), 'the next mark shows its own');
+				}
+			},
+			{
+				// The two lists of filters and the comparison, all open.
+				name: 'filters',
+				enter: async (page) => {
+					const folded = page.locator('#page_filters_toggle');
+					if (await folded.isVisible()) await folded.press('Enter');
+					await page.locator('#btn-compare-prev').press('Enter');
+					assert.ok(await page.locator('#compare-rows tr').nth(5).isVisible());
+					await page.locator('#category-filter-label').press('Enter');
+					const pill = page.locator('#category-filter-buttons button').first();
+					await pill.press('Enter');
+					assert.equal(
+						await page
+							.locator('#category-filter-buttons button')
+							.first()
+							.getAttribute('aria-pressed'),
+						'false',
+						'the first category is left out'
+					);
 				}
 			},
 			{
@@ -410,7 +415,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 				// page behind it is inert, Escape closes it and gives the focus back.
 				name: 'drilldown',
 				enter: async (page) => {
-					await page.click('.tab-btn[data-tab-target="apps"]');
+					await showsScreenView(page, 'apps');
 					const opener = page.locator('#apps-table .app-name-btn', { hasText: 'Code' });
 					await opener.focus();
 					await page.keyboard.press('Enter');

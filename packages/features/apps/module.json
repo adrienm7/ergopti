@@ -1,0 +1,44 @@
+{
+	"schema": 1,
+	"name": "apps",
+	"kind": "package",
+	"description": "App Cloner and Encryptor, and the way the application lists, chooses, opens and excludes the other applications of the computer.",
+	"entry": "catalog/common/app_cloner/families.json",
+	"test": "npm run test:app-cloner-families && npm run test:encryptor-shared-vectors && npm run test:secure-apps-single-source",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "A web page neither sees nor starts the applications of the computer."
+	},
+	"where": [
+		{
+			"task": "Teach App Cloner a new family of applications",
+			"path": "catalog/common/app_cloner/families.json"
+		},
+		{
+			"task": "Read the encrypted file's format",
+			"path": "catalog/common/encryptor/format.json"
+		},
+		{
+			"task": "Add an application whose text is never read",
+			"path": "catalog/common/secure_apps.json"
+		},
+		{
+			"task": "Give a Linux application another name",
+			"path": "catalog/common/linux_app_identities.json"
+		},
+		{
+			"task": "Change App Cloner or Encryptor on macOS",
+			"path": "src/macos"
+		},
+		{
+			"task": "Change App Cloner or Encryptor on Windows",
+			"path": "src/windows"
+		},
+		{
+			"task": "Change App Cloner or Encryptor on Linux",
+			"path": "src/linux"
+		}
+	]
+}

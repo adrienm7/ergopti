@@ -65,7 +65,7 @@ function helpWrittenInto(scripts, id) {
 			line.includes(`getElementById('${id}')`) || line.includes(`['${id}', 'ui_typing.tooltip_`);
 		if (!fetched) return;
 		const near = lines.slice(index, index + WINDOW_LINES).join('\n');
-		if (!near.includes('tooltiptext')) return;
+		if (!/tooltiptext|info_(?:help|mark)\(/.test(near)) return;
 		const named = [...near.matchAll(/'(ui_typing\.tooltip_[a-z_]+)'/g)].map((m) => m[1]);
 		// A help built from a constant of the page (the finger distance's).
 		keys.push(...(named.length ? named : ['']));

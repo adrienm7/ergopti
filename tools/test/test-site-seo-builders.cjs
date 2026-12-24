@@ -239,6 +239,21 @@ async function main() {
 	assert.equal(og['og:locale'], 'fr_FR');
 	assert.equal(og['og:locale:alternate'], 'en_GB');
 	assert.equal(shareImagePath(config, '/'), '/og/home.png');
+	// A page's own image says its size, its type and its words, as a drawn card does.
+	const own = Object.fromEntries(
+		headTagList(config, {
+			path: '/',
+			title: 'T',
+			description: 'D',
+			image: '/img/own.jpg',
+			imageAlt: 'Its words',
+			imageSize: { width: 1200, height: 630, type: 'image/jpeg' }
+		}).map(({ attrs }) => [attrs?.property, attrs?.content])
+	);
+	assert.deepEqual(
+		['', ':width', ':height', ':type', ':alt'].map((part) => own[`og:image${part}`]),
+		['https://ergopti.fr/img/own.jpg', '1200', '630', 'image/jpeg', 'Its words']
+	);
 	assert.throws(
 		() => headTagList(config, { path: '/a', title: 'T', description: 'D', translations: ['fr'] }),
 		/must include en/

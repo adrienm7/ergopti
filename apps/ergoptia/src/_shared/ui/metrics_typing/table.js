@@ -8,30 +8,24 @@
  * search, and row rendering.
  *
  * FEATURES & RATIONALE:
- * 1. KPI Bug Fix: render_current_tab() no longer overwrites the global WPM
- *    KPI card. The KPI is set exclusively by compute_manifest_metrics() in
- *    data.js, ensuring it always reflects the full manifest period regardless
- *    of which table section is active.
- * 2. Repetition Filter: Same-character sequences (e.g. "aaa") can be hidden
+ * 1. Repetition Filter: Same-character sequences (e.g. "aaa") can be hidden
  *    via app_state.show_repetitions to declutter n-gram views.
- * 3. requestAnimationFrame Batching: render_table() defers DOM writes to the
+ * 2. requestAnimationFrame Batching: render_table() defers DOM writes to the
  *    next animation frame to avoid blocking the main thread during live typing.
- * 4. Column Rename: "Vitesse Moy. (ms)" is now "Temps moyen (ms)" — ms is a
- *    duration unit, not a speed unit.
- * 5. Control-Char Filtering: ASCII control characters (codes 0–31, 127, BOM)
+ * 3. Control-Char Filtering: ASCII control characters (codes 0–31, 127, BOM)
  *    are stripped from all text-based tabs so OS artifacts never appear in
  *    the table, totals, or column KPIs.
- * 9. Word Repetitions: for the words tab, consecutive identical words (separated
+ * 4. Word Repetitions: for the words tab, consecutive identical words (separated
  *    by space, tab, or enter as normalised by merge_dict) are detected by looking
  *    up word+sep+word patterns directly in the word dict.
- * 6. Characters-Tab Expansion: The "c" tab decomposes multi-token keys into
+ * 5. Characters-Tab Expansion: The "c" tab decomposes multi-token keys into
  *    individual characters so that NBSP, NNBSP, and chars only found in combos
  *    (e.g. NBSP+?) are surfaced as standalone entries. Bracket markers such as
  *    [TAB] or [F1] count as single tokens and are shown with red chip styling.
- * 7. Rich Search: build_searchable_key() augments raw keys with human-readable
+ * 6. Rich Search: build_searchable_key() augments raw keys with human-readable
  *    aliases (nbsp, nnbsp, backspace, control-char names) so searching those
  *    terms finds the corresponding entries.
- * 8. Shift Modifier Inference: derive_modifier_usage() counts uppercase A–Z
+ * 7. Shift Modifier Inference: derive_modifier_usage() counts uppercase A–Z
  *    presses from the raw cache to surface Shift usage in the Modifiers tab
  *    even when case-insensitive mode folds them into lowercase.
  * ==============================================================================
@@ -1744,9 +1738,7 @@ function render_table() {
 					`<kbd class="shortcut-seq">` +
 					sc_parts
 						.map(
-							(p, i) =>
-								(i > 0 ? ` <span style="color:var(--text-muted);">→</span> ` : '') +
-								format_shortcut_key(p)
+							(p, i) => (i > 0 ? ` <small class="muted">→</small> ` : '') + format_shortcut_key(p)
 						)
 						.join('') +
 					`</kbd>`;
@@ -1758,7 +1750,7 @@ function render_table() {
 					w_parts
 						.map(
 							(p, i) =>
-								(i > 0 ? ` <span style="color:var(--text-muted);">→</span> ` : '') +
+								(i > 0 ? ` <small class="muted">→</small> ` : '') +
 								`<kbd class="mono-space">${escape_html(p)}</kbd>`
 						)
 						.join('') +
@@ -1810,7 +1802,7 @@ function render_table() {
 			//       no-data tabs, so the user knows it was truly zero repetitions found.
 			let rep_html;
 			if (!rep_available || item.rep === null) {
-				rep_html = `<span style="color:var(--text-muted);">—</span>`;
+				rep_html = `<small class="muted">—</small>`;
 			} else if (item.rep === 0) {
 				rep_html = `0`;
 			} else {
@@ -1828,7 +1820,7 @@ function render_table() {
 			// 0 for keys at rest, « — » when no key of the sequence has a known place.
 			let km_html;
 			if (item.km === null || item.km === undefined) {
-				km_html = `<span style="color:var(--text-muted);">—</span>`;
+				km_html = `<small class="muted">—</small>`;
 			} else {
 				km_html = `${format_number(item.km.toFixed(item.km < 1 ? 3 : 2))} km`;
 			}
@@ -1870,7 +1862,7 @@ function render_table() {
 		);
 		tbody.innerHTML =
 			rows_html(0, shown) ||
-			`<tr><td colspan="8" style="text-align:center;">${_t('ui_typing.no_data')}</td></tr>`;
+			`<tr><td colspan="8" class="middle">${_t('ui_typing.no_data')}</td></tr>`;
 		show_more_rows_button();
 	});
 }

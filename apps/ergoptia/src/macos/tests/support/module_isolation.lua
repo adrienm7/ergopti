@@ -12,6 +12,8 @@ local M = {}
 
 local Isolation = require("tests.lua.core_lifecycle.module_isolation")
 
+M.capture_test_library = Isolation.capture_test_library
+
 --- Cold-starts every production module for the next test file.
 --- The bare shared logger core retains its process-lifetime identity, but its
 --- cross-test diagnostic state is cleared below.

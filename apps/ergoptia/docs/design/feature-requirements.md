@@ -142,6 +142,7 @@ two disagree in either direction.
 | `hotstrings.french_magickey.places`                           | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.text_expansion_emojis`            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.english_autocorrection.contractions`              | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.english_autocorrection.misspellings`              | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.english_magickey.abbreviations`                   | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dynamic.date`                                     | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dynamic.date_fr`                                  | —               | `evdev`, `uinput`                      | —                    |

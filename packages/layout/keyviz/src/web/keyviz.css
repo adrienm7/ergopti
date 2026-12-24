@@ -269,6 +269,14 @@
 	font-weight: 600;
 }
 
+.keyviz-action-band {
+	fill: var(--keyviz-text);
+}
+
+.keyviz-kind-action.keyviz-action-held {
+	fill: var(--keyviz-key-bg);
+}
+
 .keyviz-action-corner {
 	font-weight: 500;
 }

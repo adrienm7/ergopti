@@ -205,12 +205,12 @@ assert.deepEqual(
 );
 assert.deepEqual(
 	[...selectGates(['apps/ergoptia/src/macos/tests/unit/test_probe.lua']).keys()],
-	['hs', 'cross-cutting'],
+	['hs', 'cross-cutting', 'feature-js'],
 	'a focused Hammerspoon test change must not select unrelated platform suites'
 );
 assert.deepEqual(
 	[...selectGates(['docs/audits/performance/ahk/2026_09_13/probe/report.md']).keys()],
-	['format', 'report-style', 'cross-cutting'],
+	['format', 'report-style', 'cross-cutting', 'feature-js'],
 	'a historical performance report must not rebuild every driver or run the complete JS suite'
 );
 assert.deepEqual(

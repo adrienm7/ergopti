@@ -175,7 +175,7 @@
 	},
 	"home": {
 		"title": "{@layout}: ergonomic keyboard layout for French and English",
-		"description": "{@layout} is a free keyboard layout for French, English and code. {@app} installs it and adds text expansion, tap-hold keys and local AI to any layout.",
+		"description": "{@layout} is a free keyboard layout for French, English and code. {@app} installs it and adds text expansion, tap-hold keys and AI predictions to any layout.",
 		"hero": {
 			"title": "Let your fingers rest.",
 			"lead": "A free keyboard layout for French, English and code, and an app that speeds up any layout.",
@@ -425,7 +425,7 @@
 		"download": "Install the layout",
 		"try": "Try it in your browser",
 		"board": "The {@layout} keyboard",
-		"version": "Version {version}.",
+		"version": "{@layout} layout, version {version}.",
 		"numbers": {
 			"title": "What changes under your fingers.",
 			"lead": "Measured on one million French Wikipedia sentences, next to AZERTY.",
@@ -509,6 +509,10 @@
 			"how": "How we score a layout",
 			"facts": "What each one does better.",
 			"first": "First released {year}",
+			"corpora": {
+				"fr_wikipedia_1m": "Wikipedia — 1,000,000 sentences (counts)",
+				"en_wikipedia_1m": "Wikipedia — 1,000,000 sentences (counts)"
+			},
 			"languages": {
 				"fr": "French",
 				"en": "English"
@@ -656,6 +660,7 @@
 		"description": "The stable releases of {@app} and {@layout} with their dates, newest first, each linked to its notes and files.",
 		"heading": "Changelog",
 		"lead": "Every stable release, newest first. Dates are in Paris time.",
+		"release": "{@app} {version}",
 		"notes": "Notes and files of {version}",
 		"prereleases": {
 			"one": "{count} test version before it",
@@ -674,7 +679,7 @@
 			"kicker": "The layout alone",
 			"lead": "Step by step on each system. Skip this if you install {@app}."
 		},
-		"release": "Version {version}, {date}",
+		"release": "{@app} {version}, {date}",
 		"steps": {
 			"windows": [
 				"Download the installer and open it.",

@@ -211,9 +211,10 @@ local function load()
 	local ok, err = xpcall(function()
 		local text = _deps.read_file(data_dir .. "/constants.toml")
 		if type(text) ~= "string" then error("constants.toml unreadable under " .. data_dir) end
-		local available = Dictionary.available_languages(data_dir)
-		local engine = Dictionary.new({ data_dir = data_dir, languages = available, constants = Codec.decode(text) })
-		_excluded = Dictionary.excluded_app_matcher(data_dir, PLATFORM)
+		local available = Dictionary.available_languages(data_dir, _deps.read_file)
+		local engine = Dictionary.new({ data_dir = data_dir, languages = available, constants = Codec.decode(text),
+			read_file = _deps.read_file })
+		_excluded = Dictionary.excluded_app_matcher(data_dir, PLATFORM, _deps.read_file)
 		_engine, _available = engine, available
 	end, debug.traceback)
 	if not ok then
@@ -301,7 +302,7 @@ end
 --- @return table
 function M.available_languages()
 	if _deps == nil then error("dictionary layer: available_languages before init", 2) end
-	return Dictionary.available_languages(_deps.data_dir)
+	return Dictionary.available_languages(_deps.data_dir, _deps.read_file)
 end
 
 --- Whether the dictionaries are loaded.

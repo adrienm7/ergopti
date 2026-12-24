@@ -22,7 +22,7 @@ It reads the working tree (or a range), maps each file to the gates that can
 catch a regression in it, prints that reasoning, then runs them and exits
 non-zero on failure. Prefer it over remembering the table below.
 
-Two selections are added to the file rules:
+Three selections are added to the file rules:
 
 - **Always-run cross-cutting checks** (`cross-cutting`, `npm run test:js:always`):
   every check marked `"always": true` in `tools/test/features/*/suite.json` —
@@ -30,6 +30,8 @@ Two selections are added to the file rules:
   literals, the architecture diagram, the format gate. They run for every
   change because a change anywhere can move them; keep each one fast, and mark
   a new repository-wide ratchet `"always": true` in its manifest entry.
+- **Checks that scan the folder of a changed file**, from `tools/data/check-scans.json`
+  (what each was seen reading) or, without a valid entry, from their source.
 - **Feature tests on every OS**: a source under a feature folder (a folder such
   as `tap_hold/` present in at least two of `_shared/`, `windows/`, `macos/`,
   `linux/`), its shared corpus, or a `menu/data/` line naming the feature,
@@ -205,7 +207,8 @@ Every JS check is one entry of a `tools/test/features/<feature>/suite.json`;
    (global ordinals are contiguous from 1 and increase within each file),
    `name`, `cmd`, `args`, `repro`; `"always": true` for a repository-wide
    ratchet, `"requires"` for a host tool.
-4. Run `node tools/test/test-js-feature-inventory.cjs`.
+4. Run `node tools/test/test-js-feature-inventory.cjs`, then
+   `npm run record:check-scans` (Linux, strace) if it reads whole folders.
 
 Two branches that each took the next ordinal collide when integrated; the
 integrator keeps both and runs

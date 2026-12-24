@@ -39,6 +39,24 @@ helpers.describe("tests/run.lua isolates shared and platform modules", function(
 			"the next file must receive the real shared terminator catalogue")
 	end)
 
+	helpers.it("(module-isolation) a test helper starts again for each file, the runner's own stays", function()
+		-- A helper that stayed loaded kept the production modules it had required:
+		-- the next file no longer loaded them before it installed its doubles.
+		local name = "tests.support.settings.script_chord_sequence"
+		local previous = package.loaded[name]
+		package.loaded[name] = nil
+		local drop = Isolation.capture_test_library(driver_root, shared_lua)
+		local first = require(name)
+		drop()
+		local dropped = package.loaded[name] == nil
+		local second = require(name)
+		local kept = package.loaded["tests.helpers"]
+		package.loaded[name] = previous
+		helpers.assert_true(dropped, "the helper of the previous file is forgotten")
+		helpers.assert_true(not rawequal(first, second), "the next file loads its own")
+		helpers.assert_true(rawequal(kept, helpers), "the assertion counters stay")
+	end)
+
 	helpers.it("points every hs.* entry at the fresh stub, never a previous file's double", function()
 		local double = { new = function() return "previous file's double" end }
 		package.loaded["hs.task"] = double

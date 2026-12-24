@@ -248,7 +248,7 @@
 			{
 				"tag": "span",
 				"where": "color:",
-				"count": 5,
+				"count": 1,
 				"reason": "Muted secondary words, a separator arrow or the dash of a missing value inside a cell; only their colour differs from the text around."
 			},
 			{

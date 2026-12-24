@@ -16,8 +16,8 @@ export const DEFAULT_LANGUAGE = 'en';
 export const TRANSLATIONS = Object.freeze(['fr']);
 export const LANGUAGES = Object.freeze([DEFAULT_LANGUAGE, ...TRANSLATIONS]);
 
-/** The sections in English only: long texts and references. */
-const ENGLISH_ONLY = Object.freeze(['/learn', '/developers', '/compare', '/404']);
+/** The sections in English only. */
+const ENGLISH_ONLY = Object.freeze(['/learn', '/developers', '/404']);
 /** The tools, whose pages choose their language themselves. */
 const TOOLS = Object.freeze(['/lab']);
 

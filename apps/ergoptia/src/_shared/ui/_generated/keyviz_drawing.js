@@ -605,6 +605,43 @@ var KEYVIZ = (function(exports) {
 			notchY
 		};
 	}
+	Object.freeze([
+		"caps",
+		"shift",
+		"option",
+		"command",
+		"layer"
+	]);
+	/** The modifier each functional legend id latches. */
+	const MODIFIER_LEGENDS = Object.freeze({
+		caps_lock: "caps",
+		shift: "shift",
+		alt_graph: "option",
+		option: "option",
+		command: "command",
+		control: "command",
+		layer: "layer"
+	});
+	Object.freeze({
+		layer: "all",
+		deadKey: null
+	});
+	const COMBINING = Object.freeze([
+		"caps",
+		"shift",
+		"option"
+	]);
+	const VIEWS = Object.freeze(["all", "base"]);
+	/**
+	* The modifiers latched in a layer.
+	* @param {string} layer - A layer of a layer state.
+	* @returns {string[]} MODIFIERS members.
+	*/
+	function layerModifiers(layer) {
+		if (VIEWS.includes(layer)) return [];
+		if (layer === "command" || layer === "layer") return [layer];
+		return layer.split("_").filter((part) => COMBINING.includes(part));
+	}
 	// packages/layout/keyviz/src/common/text.js
 	/**
 	* ==============================================================================
@@ -680,279 +717,17 @@ var KEYVIZ = (function(exports) {
 		}).join("").trim();
 		return out === "" ? DOTTED_CIRCLE : out;
 	}
-	/** Escapes text for an XML attribute or element. */
-	function escapeXml(text) {
-		return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;");
-	}
-	// packages/layout/keyviz/src/common/action_legend.js
 	/**
-	* ==============================================================================
-	* MODULE: Action Legend
-	* DESCRIPTION:
-	* What a key that runs an action shows (keys[id].action): a sign over one or
-	* two lines of words, and the character the key usually types in its corner.
-	* Words wrap at a size a reader can read; they are never squeezed.
-	*
-	* FEATURES & RATIONALE:
-	* 1. A word breaks at its soft hyphens (U+00AD), which the page's translations
-	*    place, and shows a hyphen there; Chinese and Japanese break anywhere.
-	* 2. Words that do not fit at the smallest size end with an ellipsis: the
-	*    key's name, tooltip and magnifier keep the whole text.
-	* 3. A key less than a unit high shows its sign alone, or one line of words.
-	* ==============================================================================
-	*/
-	const SOFT_HYPHEN = "­";
-	const ELLIPSIS = "…";
-	const SHORT_KEY = .7;
-	/**
-	* Sizes and places, in key units from the key's top left corner. The words'
-	* lines are centred in the space the sign leaves above them.
-	*/
-	const ACTION = Object.freeze({
-		sign: .28,
-		signMinimum: .17,
-		signY: .24,
-		signAloneY: .4,
-		word: .19,
-		wordMinimum: .15,
-		wordShrink: .01,
-		lineHeight: 1,
-		wordsY: .6,
-		wordsAloneY: .42,
-		lines: 2,
-		linesAlone: 3,
-		corner: .16,
-		cornerX: .14,
-		cornerY: .15,
-		cornerRoom: .2,
-		padding: .05
-	});
-	const IDEOGRAPH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u;
-	const WORD_WIDTHS = Object.freeze([
-		[IDEOGRAPH, 1],
-		[/\p{Script=Hangul}/u, .92],
-		[/\p{Script=Arabic}/u, .5],
-		[/[ijlI.,:;'’|!·]/u, .29],
-		[/[ftr\-() ]/u, .4],
-		[/[mwMW@%…]/u, .93],
-		[/\p{Lu}/u, .72],
-		[/[\p{Ll}\p{N}\p{Script=Hebrew}]/u, .6]
-	]);
-	const OTHER_WIDTH = .7;
-	/**
-	* The width of words in ems, a letter's accents left out.
-	* @param {string} text
-	* @returns {number}
-	*/
-	function wordEms(text) {
-		let ems = 0;
-		for (const composed of Array.from(text.normalize("NFC"))) {
-			if (/\p{M}/u.test(composed)) continue;
-			const char = /\p{Script=Hangul}/u.test(composed) ? composed : composed.normalize("NFD")[0];
-			const known = WORD_WIDTHS.find(([letters]) => letters.test(char));
-			ems += known ? known[1] : OTHER_WIDTH;
-		}
-		return ems;
-	}
-	const n$1 = (value) => Number(value.toFixed(3));
-	/**
-	* The action legend's text without its break points.
+	* The words of an action's legend without their break points.
 	* @param {string} words
 	* @returns {string}
 	*/
 	function wholeWords(words) {
-		return words.replaceAll(SOFT_HYPHEN, "");
+		return words.replaceAll("­", "");
 	}
-	/** Whether a text, without its break points, fits a width in ems. */
-	const fits = (text, room) => wordEms(wholeWords(text)) <= room;
-	/** The places a word may break: at a hyphen, seen or soft, and between ideographs, which take no hyphen. */
-	function breaks(word) {
-		const chars = Array.from(word);
-		return chars.flatMap((char, index) => {
-			if (index === 0) return [];
-			const [start, rest] = [chars.slice(0, index).join(""), chars.slice(index).join("")];
-			if (char === SOFT_HYPHEN) return [[`${wholeWords(start)}-`, rest.slice(1)]];
-			if (chars[index - 1] === "-") return [[start, rest]];
-			return IDEOGRAPH.test(char) && IDEOGRAPH.test(chars[index - 1]) ? [[start, rest]] : [];
-		});
-	}
-	/** The longest start of a word that fits, with its hyphen, and what follows; null when none does. */
-	function breakWord(word, room) {
-		return breaks(word).reverse().find(([start]) => wordEms(start) <= room) || null;
-	}
-	/**
-	* The words on lines of a width, in ems.
-	* @returns {string[]|null} The lines, null when a part that cannot break is too wide.
-	*/
-	function wrap(words, room) {
-		const lines = [];
-		let line = "";
-		const queue = words.split(/\s+/).filter(Boolean);
-		while (queue.length) {
-			const word = queue.shift();
-			const joined = line ? `${line} ${word}` : word;
-			if (fits(joined, room)) {
-				line = joined;
-				continue;
-			}
-			if (line && fits(word, room)) {
-				lines.push(line);
-				line = word;
-				continue;
-			}
-			const broken = breakWord(joined, room);
-			if (broken) {
-				lines.push(broken[0]);
-				line = "";
-				queue.unshift(broken[1]);
-			} else if (line) {
-				lines.push(line);
-				line = "";
-				queue.unshift(word);
-			} else return null;
-		}
-		if (line) lines.push(line);
-		return lines.map(wholeWords);
-	}
-	/** A line cut with an ellipsis, so that it fits a width in ems. */
-	function cut(text, room) {
-		const chars = Array.from(text);
-		while (chars.length > 1 && wordEms(chars.join("").trimEnd() + ELLIPSIS) > room) chars.pop();
-		return chars.join("").trimEnd() + ELLIPSIS;
-	}
-	/**
-	* The words' lines and size, in key units: the largest size they fit at, else
-	* the smallest with an ellipsis.
-	* @param {string} words - May hold soft hyphens.
-	* @param {number} room - The width, in key units.
-	* @param {number} most - How many lines fit.
-	* @returns {{size: number, lines: string[]}}
-	*/
-	function fitWords(words, room, most) {
-		const steps = Math.round((ACTION.word - ACTION.wordMinimum) / ACTION.wordShrink);
-		for (let step = 0; step <= steps; step++) {
-			const size = ACTION.word - step * ACTION.wordShrink;
-			const lines = wrap(words, room / size);
-			if (lines && lines.length <= most) return {
-				size,
-				lines
-			};
-		}
-		const size = ACTION.wordMinimum;
-		const ems = room / size;
-		const lines = [];
-		let rest = wholeWords(words).split(/\s+/).filter(Boolean);
-		while (rest.length && lines.length < most) {
-			const last = lines.length === most - 1;
-			let count = rest.length;
-			while (count > 1 && wordEms(rest.slice(0, count).join(" ")) > ems) count--;
-			const text = rest.slice(0, count).join(" ");
-			const whole = wordEms(text) <= ems;
-			if (last && (count < rest.length || !whole)) lines.push(cut(rest.join(" "), ems));
-			else lines.push(whole ? text : cut(text, ems));
-			rest = rest.slice(count);
-		}
-		return {
-			size,
-			lines
-		};
-	}
-	/** The sign, centred between the corner and its mirror. */
-	function signText({ sign, corner }, { box, short, room, words }, measure) {
-		if (!sign) return [];
-		const signRoom = corner && !short ? room - 2 * ACTION.cornerRoom : room;
-		const size = Math.min(ACTION.sign, Math.max(signRoom, 0) / Math.max(measure(sign), wordEms(sign)));
-		const alone = short ? box.h / 2 : ACTION.signAloneY;
-		return [{
-			part: "sign",
-			text: sign,
-			x: box.w / 2,
-			y: words ? ACTION.signY : alone,
-			size: Math.max(ACTION.signMinimum, size)
-		}];
-	}
-	/** The words' lines, centred in the space the sign leaves. */
-	function wordTexts({ sign }, { box, short, room, words }) {
-		if (!words) return [];
-		const [most, centre] = sign ? [ACTION.lines, ACTION.wordsY] : [ACTION.linesAlone, ACTION.wordsAloneY];
-		const { size, lines } = fitWords(words, room, short ? 1 : most);
-		const middle = short ? box.h / 2 : centre;
-		return lines.map((text, index) => ({
-			part: "words",
-			text,
-			x: box.w / 2,
-			y: middle + (index - (lines.length - 1) / 2) * size * ACTION.lineHeight,
-			size
-		}));
-	}
-	/**
-	* The SVG texts of an action legend.
-	* @param {{sign: string, words: string, corner: string}} action
-	* @param {{w: number, h: number, r?: number}} box - The key's drawn size, in
-	*   key units (its first row, for an ISO Enter), and its rotation.
-	* @param {number} unit - Pixels per key unit.
-	* @param {function(string): number} measure - A sign's width in ems.
-	* @returns {string} The markup.
-	*/
-	function renderActionLegend(action, box, unit, measure) {
-		const short = box.h < SHORT_KEY;
-		const place = {
-			box,
-			short,
-			room: box.w - 2 * ACTION.padding,
-			words: short && action.sign ? "" : action.words
-		};
-		const lower = Math.max(box.h - 1, 0) / 2;
-		const texts = [...signText(action, place, measure), ...wordTexts(action, place)].map((text) => ({
-			...text,
-			y: text.y + lower
-		}));
-		if (action.corner && !short) texts.push({
-			part: "corner",
-			text: action.corner,
-			x: ACTION.cornerX,
-			y: ACTION.cornerY,
-			size: ACTION.corner
-		});
-		const markup = texts.map(({ part, text, x, y, size }) => `<text class="keyviz-legend keyviz-kind-action keyviz-action-${part}" x="${n$1(x * unit)}" y="${n$1(y * unit)}" font-size="${n$1(size * unit)}" text-anchor="middle" dominant-baseline="central">${escapeXml(text)}</text>`);
-		return `<g class="keyviz-action"${box.r ? ` transform="rotate(${n$1(-box.r)} ${n$1(box.w / 2 * unit)} ${n$1(box.h / 2 * unit)})"` : ""}>${markup.join("")}</g>`;
-	}
-	Object.freeze([
-		"caps",
-		"shift",
-		"option",
-		"command",
-		"layer"
-	]);
-	/** The modifier each functional legend id latches. */
-	const MODIFIER_LEGENDS = Object.freeze({
-		caps_lock: "caps",
-		shift: "shift",
-		alt_graph: "option",
-		option: "option",
-		command: "command",
-		control: "command",
-		layer: "layer"
-	});
-	Object.freeze({
-		layer: "all",
-		deadKey: null
-	});
-	const COMBINING = Object.freeze([
-		"caps",
-		"shift",
-		"option"
-	]);
-	const VIEWS = Object.freeze(["all", "base"]);
-	/**
-	* The modifiers latched in a layer.
-	* @param {string} layer - A layer of a layer state.
-	* @returns {string[]} MODIFIERS members.
-	*/
-	function layerModifiers(layer) {
-		if (VIEWS.includes(layer)) return [];
-		if (layer === "command" || layer === "layer") return [layer];
-		return layer.split("_").filter((part) => COMBINING.includes(part));
+	/** Escapes text for an XML attribute or element. */
+	function escapeXml(text) {
+		return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;");
 	}
 	// packages/layout/keyviz/src/common/view_model.js
 	/**
@@ -1118,14 +893,14 @@ var KEYVIZ = (function(exports) {
 	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
 	*   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
 	*   text such as the layout's name, as large as fits, or with `captionSize: 'word'` the
-	*   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner}: a
-	*   sign over short words (soft hyphens say where one breaks), its whole name when the words
-	*   shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom
-	*   properties (`--name` to a string or number: a heat value the page's stylesheet
-	*   turns into a colour); `name` and `description` replace the key's accessible
-	*   name and description (what the key means on the page, such as its value on a
-	*   heat map); `pressed` makes the key a toggle button pressed or not (a key the
-	*   page selects); `badge` is a short mark drawn in the key's top left corner (the
+	*   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner, held}: a
+	*   sign over short words (soft hyphens say where one breaks), its whole name when they
+	*   shorten it, the key's usual character in its corner and what it does while held on a
+	*   filled band; `style` gives the key's group CSS custom properties (`--name` to a string
+	*   or number: a heat value the page's stylesheet turns into a colour); `name` and
+	*   `description` replace the key's accessible name and description (what the key means on
+	*   the page, such as its value on a heat map); `pressed` makes the key a toggle button
+	*   pressed or not (a key the page selects); `badge` is a short mark drawn in the key's top left corner (the
 	*   order a key is typed in), hidden from assistive technology: the page says it;
 	*   `figure` draws the key as an image and not as a control, out of the board's
 	*   arrow path: a key too small to aim at that does nothing on the page;
@@ -1298,20 +1073,22 @@ var KEYVIZ = (function(exports) {
 		"sign",
 		"words",
 		"name",
-		"corner"
+		"corner",
+		"held"
 	];
 	/** The one legend of a key that runs an action. */
 	function actionLegend(action) {
-		const words = action.words ?? "";
+		const { sign = "", words = "", corner = "", held = "" } = action;
 		return {
 			slot: "single",
 			kind: "action",
-			text: action.sign || wholeWords(words),
+			text: sign || wholeWords(words),
 			name: action.name ?? wholeWords(words),
 			action: {
-				sign: action.sign ?? "",
+				sign,
 				words,
-				corner: action.corner ?? ""
+				corner,
+				held
 			}
 		};
 	}
@@ -1918,11 +1695,14 @@ var KEYVIZ = (function(exports) {
 			}, room, unit, scale).size, scale.minimum * unit);
 		}
 		const texts = arranged.map((entry) => {
-			if (entry.kind === "action") return renderActionLegend(entry.action, {
-				w: key.w - gap,
-				h: (key.bottom ? 1 : key.h) - gap,
-				r: key.r
-			}, unit, textEms);
+			if (entry.kind === "action") {
+				if (!drawing.actionLegend) throw new Error("keyviz: drawing a key that runs an action needs the actionLegend option");
+				return drawing.actionLegend(entry.action, {
+					w: key.w - gap,
+					h: (key.bottom ? 1 : key.h) - gap,
+					r: key.r
+				}, unit, textEms);
+			}
 			const whole = entry.slot === "single";
 			const position = entry.stack ? STACK_POSITIONS[entry.stack] : entry.corner ? CORNER_POSITIONS[entry.corner] : entry.span ? SPAN_POSITIONS[entry.span] : SLOT_POSITIONS[entry.slot];
 			const boxX = whole ? surfaceX : slotX;
@@ -2004,12 +1784,13 @@ var KEYVIZ = (function(exports) {
 	/**
 	* The keyboard as one SVG element.
 	* @param {object} view - From buildViewModel.
-	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function}} [options] -
+	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, actionLegend?: Function}} [options] -
 	*   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
 	*   the role of the keys (`button` by default, `img` for a board that only shows),
 	*   and, in a browser, `ink(text,
 	*   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
-	*   em box's middle, which places the classic look's stacked marks on their ink.
+	*   em box's middle, which places the classic look's stacked marks on their ink; and
+	*   `actionLegend`, renderActionLegend, for a view whose keys run actions.
 	* @returns {string} The SVG markup.
 	*/
 	function renderSvg(view, options = {}) {

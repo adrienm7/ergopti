@@ -483,8 +483,11 @@ LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports := 0) {
 				Callback.Call(false, Settings["failure"], DataOrDetail)
 		}
 	}
-	Fail(Detail) {
-		LoggerError("LayoutEditorWindow", "The built-in corpus text {1} was not downloaded: {2}.", Text["path"], Detail)
+	; A missing network is no fault (maintainer report 2026-12-18): INFO, proven
+	; only by the request's managed-network report.
+	Fail(Detail, NetworkKind := "") {
+		LogFailure := NetworkKind == "offline" ? LoggerInfo : LoggerError
+		LogFailure("LayoutEditorWindow", "The built-in corpus text {1} was not downloaded: {2}.", Text["path"], Detail)
 		Settle(false, Detail)
 	}
 	Url := Defaults["url"].Call(Settings["folder"], Text["path"])
@@ -500,7 +503,8 @@ LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports := 0) {
 	}
 	Downloaded(Status, Etag, Err, OutputOwner) {
 		if (Status != 200)
-			return Fail((Status == 0 ? Err : "HTTP " . Status) . " (" . Url . ")")
+			return Fail((Status == 0 ? Err : "HTTP " . Status) . " (" . Url . ")",
+				LayoutRegistry_NetworkKind(OutputOwner, () => _LayEdWin_CorpusWaiting.Has(CachePath)))
 		Size := FSSize(OutputOwner.Path)
 		if (Size != Text["bytes"])
 			return Fail(Format("{1} has {2} bytes instead of {3}", Url, Size, Text["bytes"]))

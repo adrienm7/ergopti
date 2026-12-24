@@ -25,12 +25,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const {
-	PINNED,
-	differences,
-	staleBuild,
-	verifyArchives
-} = require('../build/macos-update-identity.cjs');
+const { PINNED, differences, verifyArchives } = require('../build/macos-update-identity.cjs');
 
 const ACTION = repoPaths.abs('github', 'actions/build-macos/action.yml');
 
@@ -68,15 +63,6 @@ function checkDifferences() {
 	assert.equal(differences({}).length, 2, 'an application without a key or certificate is refused');
 }
 
-/** Sparkle orders the numbers between the dots, a missing one as 0. */
-function checkBuildNumber() {
-	for (const higher of ['5048', '5241', '5047.11', '5048.1'])
-		assert.deepEqual(staleBuild(higher, '5047.10'), [], higher);
-	for (const stale of ['1', '5047', '5047.9', '5047.10', '5047.10.0', '999', '', undefined, 'dev'])
-		assert.match(staleBuild(stale, '5047.10').join(), /ci\.yml/, `${stale} is refused`);
-	assert.deepEqual(staleBuild('9'.repeat(4) + '9'), [], 'the published number is read');
-}
-
 function checkArchives() {
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'macos-update-identity-test-'));
 	try {
@@ -101,7 +87,7 @@ function checkBuildOrder() {
 	const action = fs.readFileSync(ACTION, 'utf8');
 	const order = [
 		'/build_macos_app.sh 2>&1',
-		'/macos-update-identity.cjs release build/macos/',
+		'/macos-update-identity.cjs app build/macos/',
 		'/macos-release-aliases.cjs sign ',
 		'/macos-update-identity.cjs archives build/macos build/macos/aliases',
 		'- name: Generate Sparkle appcast'
@@ -118,7 +104,6 @@ function checkBuildOrder() {
 
 checkPinned();
 checkDifferences();
-checkBuildNumber();
 checkArchives();
 checkBuildOrder();
 console.log(

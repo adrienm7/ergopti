@@ -130,6 +130,9 @@ assert.deepEqual(
 	check(['tsconfig.json', 'vitest.config.ts', 'stryker.config.mjs'].map((f) => `${FEATURE}/${f}`)),
 	[]
 );
+// What the site shows of a module may have its translation beside it.
+assert.deepEqual(check(['competitors.fr.json', 'README.fr.md'].map((f) => `${FEATURE}/${f}`)), []);
+refuses([`${FEATURE}/CHANGELOG.fr.md`], /zz\/CHANGELOG.fr.md: unknown file/);
 assert.deepEqual(check([`${FEATURE}/package-lock.json`], undefined, [], [FEATURE]), []);
 refuses([`${FEATURE}/package-lock.json`], /zz\/package-lock.json: unknown file/);
 refuses([`${FEATURE}/tsconfig.base.json`], /zz\/tsconfig.base.json: unknown file/);

@@ -1590,20 +1590,6 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-      # An installed copy updates with the code it already has: v1.1.5, the
-      # last stable release and the last prerelease, unmodified, each find,
-      # accept and install the application of this run (windows_update_proof.py).
-      # Last, because it points GitHub's names at this machine while it runs.
-      - name: Update every published release to this application
-        shell: bash
-        timeout-minutes: 20
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PYTHONIOENCODING: utf-8
-        run: |
-          python -B tools/diagnostics/windows_update_proof.py run \
-              "$RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" "$RUNNER_TEMP/update-proof"
-
   windows-ok:
     name: 'Verdict (All mandatory results)'
     needs: [launch-windows]

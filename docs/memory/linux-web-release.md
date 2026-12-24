@@ -756,6 +756,22 @@ Action: to find what withdraws a field, log each AT-SPI event with the process
 of its source; to reproduce a race with the identification, delay
 `atspi_context_worker` by less than its deadline instead of repeating runs.
 
+### project-interrupted-download-is-taken-up-again
+
+GitHub reset one stream three seconds into Ollama's archive (curl exit 92, CI run
+51380628741, 2026-12-23) and that ended the installation. Every managed download
+now asks `_shared/core/network/data/download_retry.json`: it continues at the
+bytes it holds, after a wait that doubles, while the deadline lasts; a download
+that never got an answer (offline, a refused proxy) still fails at once. Twins:
+Linux `core/network/engine/download_retry.lua`, Windows
+`vendor/ergopti_updater_download.ps1` (Ollama and the app's update), macOS
+`ai/engine/managed_bootstrap_http.py`. Each attempt starts from the first URL,
+because a release link is signed for minutes, and looks the proxy up again; a
+proxy that drops `Range` sends the whole file, and curl then exits 33.
+Not covered: the first Python of a Mac without one (the Swift spool, which the
+shell runs again from the start), and a model pull, which Ollama itself resumes.
+Action: a new download path goes through one of these; never add a second policy.
+
 ### project-linux-focus-confirmation-round-trips
 
 An expansion confirms its field with the application before the erase and again
@@ -822,10 +838,6 @@ moves the start is the precompiled-bytecode package, decided and implemented on
 maintainer-decisions): in an installed tree the load phase went 200 → 90 ms
 and spawn to ready 488 → 355 ms (`tests/hardware/run_bytecode_installed_tree.py`).
 A dev checkout still compiles from source.
-The release tarball's private runtime (`linux/runtime`) is never compiled: its
-luaposix carries one file in Lua 5.3 syntax, and until 2026-12-24 that file made
-every packaged installation start from source. A tree built from a checkout has
-no runtime, so only a real package shows such a fault.
 
 ### project-linux-layout-proof-reuses-the-keymap-between-notifications
 
@@ -1559,34 +1571,3 @@ it as an override. The binary is only the per-user pinned runtime of
 Ollama as available. Linux has no saved port setting, so no key migrates. Never
 point a test at 11434 to stand for Ergopti's own daemon:
 `test_owned_ollama_coexistence.lua` holds a fake system daemon there.
-
-### project-linux-published-updaters-run-against-today-s-package
-
-An installed copy updates with the code it already has, so only running that
-code shows that it still can. The install stage's lot « Update from the
-published releases » (`tools/diagnostics/linux_update_proof.py`) installs
-v1.1.5, the last stable release and the last prerelease as published, and each
-one updates itself to the package of the run. GitHub is a local HTTPS server
-under GitHub's own names, inside private network and mount namespaces, so not a
-byte of the published code changes. It needs root for the namespaces only.
-
-What the three accept, read in their `installer.lua`: the archive holds
-`linux`, `_shared`, `bin` and `install.sh`, all of them and nothing else, and
-`_shared/build_stamp.txt` names the release's version. A fifth top-level entry,
-or `_shared` under another name, blocks every installed Linux copy. They ask
-for a page of 20 releases and refuse a longer answer, look their package up by
-the name of their own time (`linux-release-aliases.cjs`), and need its
-`.sha256`. The signature is reported, never required.
-
-### project-windows-published-updaters-run-against-today-s-application
-
-The Windows launch job ends with the same proof (`windows_update_proof.py`):
-v1.1.5, the last stable release and the last prerelease run unmodified, their
-own background check finds the release, and the proof posts the notification
-click (0x404 with 0x405) and presses the update window's first button. It reads
-nothing inside the new application, but the replacement keeps it only when it
-reports a finished start. Two traps met on 2026-12-24: the date of the last
-check lives in `HKCU\Software\<application>\Storage`, whatever LOCALAPPDATA
-says, so a second version on the same machine never checks unless the key is
-removed; and port 80 is taken on the runners, so the certificate's revocation
-list needs another one. The macOS proof is `macos_update_proof.py`.

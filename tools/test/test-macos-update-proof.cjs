@@ -76,5 +76,5 @@ const run = spawnSync('python3', [path.join(DIAGNOSTICS, 'macos_update_proof_tes
 	encoding: 'utf8'
 });
 assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
-assert.match(run.stderr, /Ran \d+ tests/, 'the decisions ran');
+assert.match(run.stderr, /Ran \d\d tests/, 'the decisions ran');
 console.log('test-macos-update-proof: Publish waits for a proof whose decisions hold.');

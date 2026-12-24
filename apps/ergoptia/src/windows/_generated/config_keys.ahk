@@ -529,6 +529,7 @@ class MenuCommand {
 	static KEYBOARD_GROUP_ADD_CTRL := "keyboard_group_add_ctrl"
 	static KEYBOARD_GROUP_ADD_CTRL_SHIFT := "keyboard_group_add_ctrl_shift"
 	static KEYBOARD_GROUP_ADD_OPTION := "keyboard_group_add_option"
+	static KEYBOARD_MAP := "keyboard_map"
 	static KEY_COMBINATIONS_TOGGLE := "key_combinations_toggle"
 	static KEY_COMBINATION_CLEAR := "key_combination_clear"
 	static KEY_HISTORY := "key_history"

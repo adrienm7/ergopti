@@ -40,7 +40,6 @@ CALLER = "apps/ergoptia/src/macos/metrics/ui/metrics_apps/init.lua"
 # The page's own declarations are the script census: each one is hashed below,
 # so any script a page change adds, drops, renames or reorders moves the digest.
 # A copied list fell behind the page when page_locale.js joined every head.
-CHART_VENDOR = "../vendor/chart.umd.js"
 
 
 class PageAssets(HTMLParser):
@@ -68,8 +67,6 @@ def source_identity(repo):
     parser.feed(page.read_text(encoding="utf-8"))
     scripts = parser.scripts
     require(len(scripts) == len(set(scripts)), "page declares a script twice")
-    # page_contract reads the Chart.js version from this file: the page must load it
-    require(CHART_VENDOR in scripts, "page does not load the measured Chart.js")
     require("script.js" not in scripts, "legacy dashboard cannot qualify the loaded page")
     paths = {repo / name for name in (*DEPENDENCIES, PAGE)}
     for name in parser.paths:
@@ -92,17 +89,19 @@ def source_identity(repo):
 
 
 def page_contract(repo):
-    """Use the actual caller's expression and the actually declared vendor version."""
+    """Use the actual caller's expression."""
     source = (repo / CALLER).read_text(encoding="utf-8")
     queries = re.findall(
         r'return submit_javascript\(generation, webview, "(typeof window\.[A-Za-z_$][A-Za-z0-9_$]*)"',
         source,
     )
     require(queries == ["typeof window.publishMetricsAppsData"], "native readiness query differs")
-    vendor = (repo / PAGE).parent / CHART_VENDOR
-    versions = re.findall(r"Chart\.js v([0-9.]+)", vendor.read_text(encoding="utf-8"))
-    require(len(versions) == 1, "actual Chart version unavailable")
-    return queries[0], versions[0]
+    return queries[0]
+
+
+def minutes(ms):
+    """A duration under an hour as the page writes it, its unit never cut from its figure."""
+    return f"{ms // 60000}\u00a0min"
 
 
 def expected_snapshot(
@@ -110,7 +109,6 @@ def expected_snapshot(
     browser_ms,
     edited=False,
     filtered=False,
-    chart_version="4.4.9",
     *,
     empty=False,
     selection=None,
@@ -123,8 +121,7 @@ def expected_snapshot(
     return {
         "row_count": len(times),
         "rows": {
-            name: {"category": labels[name], "duration": str(ms // 60000) + "m"}
-            for name, ms in times.items()
+            name: {"category": labels[name], "duration": minutes(ms)} for name, ms in times.items()
         },
         "times": times,
         "categories": {
@@ -132,16 +129,14 @@ def expected_snapshot(
             "Browser": {"type": "toString", "score": 0},
         },
         "by_category": {labels[name]: ms for name, ms in times.items()},
-        "pie_labels": []
-        if empty
-        else ([labels["Editor"]] if filtered else ["toString", labels["Editor"]]),
-        # The page plots exact hours (formatDurationDecimal, ms / 3600000): the
-        # charts keep their precision and only the tooltips round.
-        "pie_hours": (
+        # The donut of the categories, the longest first, read in its table.
+        "types": (
             []
             if empty
             else (
-                [editor_ms / 3600000] if filtered else [browser_ms / 3600000, editor_ms / 3600000]
+                [[labels["Editor"], minutes(editor_ms)]]
+                if filtered
+                else [["toString", minutes(browser_ms)], [labels["Editor"], minutes(editor_ms)]]
             )
         ),
         "filter_buttons": {
@@ -151,13 +146,10 @@ def expected_snapshot(
         "render_error": False,
         "script_errors": 0,
         "same_publishers": True,
-        "chart_version": chart_version,
     }
 
 
-def validate(
-    result, pid, version, nonce, source_revision, architecture, source_digest, chart_version
-):
+def validate(result, pid, version, nonce, source_revision, architecture, source_digest):
     """Refuse absent capabilities, DOM/projection facts, native provenance or cleanup."""
     require(
         type(result) is dict and result.get("status") == "ok", "native page failed: " + str(result)
@@ -186,7 +178,6 @@ def validate(
             "ready_state": "complete",
             "dependencies": ["function"] * 4,
             "private_owner_exposed": False,
-            "chart_version": chart_version,
         },
         "native_message": {
             "name": "metrics_apps_bridge",
@@ -202,11 +193,11 @@ def validate(
     )
     for key, wanted in fixed.items():
         require(exact(result[key], wanted), "native page identity or observation differs: " + key)
-    initial = expected_snapshot(60000, 120000, chart_version=chart_version)
-    filtered = expected_snapshot(60000, 120000, filtered=True, chart_version=chart_version)
-    edited = expected_snapshot(60000, 120000, edited=True, chart_version=chart_version)
-    fresh = expected_snapshot(120000, 240000, edited=True, chart_version=chart_version)
-    latest = expected_snapshot(120000, 240000, chart_version=chart_version)
+    initial = expected_snapshot(60000, 120000)
+    filtered = expected_snapshot(60000, 120000, filtered=True)
+    edited = expected_snapshot(60000, 120000, edited=True)
+    fresh = expected_snapshot(120000, 240000, edited=True)
+    latest = expected_snapshot(120000, 240000)
     expected = {
         "initial": {"applied": True, "snapshot": initial},
         "filter": {"applied": True, "snapshot": filtered},
@@ -217,9 +208,7 @@ def validate(
         "newer_categories": {"applied": True, "snapshot": latest},
         "select_before_rename": {
             "applied": True,
-            "snapshot": expected_snapshot(
-                120000, 240000, filtered=True, chart_version=chart_version
-            ),
+            "snapshot": expected_snapshot(120000, 240000, filtered=True),
         },
         "rename_selected": {
             "applied": True,
@@ -229,7 +218,6 @@ def validate(
                 edited=True,
                 empty=True,
                 selection=["constructor"],
-                chart_version=chart_version,
             ),
         },
         "include_renamed": {
@@ -240,7 +228,6 @@ def validate(
                 edited=True,
                 filtered=True,
                 selection=["Mon équipe", "constructor"],
-                chart_version=chart_version,
             ),
         },
         "include_remaining": {"applied": True, "snapshot": fresh},
@@ -308,7 +295,6 @@ def supervise(
     source_revision,
     architecture,
     source_digest,
-    chart_version,
     unchanged,
     timeout=50,
 ):
@@ -332,7 +318,6 @@ def supervise(
                 source_revision,
                 architecture,
                 source_digest,
-                chart_version,
             )
             check_logs(output)
             unchanged()
@@ -385,7 +370,7 @@ def qualify(repo, executable, scratch, output, version, unchanged, observe_owned
     source_revision, architecture = revision(repo), platform.machine()
     require(architecture in ("arm64", "x86_64"), "native page architecture unavailable")
     sources, source_digest = source_identity(repo)
-    query, chart_version = page_contract(repo)
+    query = page_contract(repo)
     work, destination = scratch / "metrics-apps-page", output / "metrics-apps-page"
     work.mkdir(mode=0o700)
     destination.mkdir(mode=0o700)
@@ -452,7 +437,6 @@ def qualify(repo, executable, scratch, output, version, unchanged, observe_owned
                 source_revision,
                 architecture,
                 source_digest,
-                chart_version,
                 frozen,
             ),
             native,
@@ -466,7 +450,6 @@ def qualify(repo, executable, scratch, output, version, unchanged, observe_owned
             source_revision,
             architecture,
             source_digest,
-            chart_version,
         )
         check_logs(destination)
         frozen()

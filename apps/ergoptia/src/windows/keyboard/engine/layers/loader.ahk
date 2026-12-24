@@ -224,13 +224,14 @@ KeymapLayers_UserFilePath(Ctx, ConfigDir) {
  * @param {string} Os - windows | macos | linux.
  * @param {Map} Ctx - From KeymapLayers_LoadContext / KeymapLayers_NewContext.
  * @param {string} Text - The file content; omit it when the file is absent.
- * @returns {Map} ok (Boolean), errors (Array of error Maps), layers (layer id -> key code -> resolution Map).
+ * @returns {Map} ok (Boolean), errors (Array of error Maps), layers (layer id -> key code -> resolution Map),
+ *   written (layer id -> key code -> the file's own value, of the keys in layers).
  */
 KeymapLayers_Load(Os, Ctx, Text?) {
 	global KEYMAP_LAYERS_ID_PATTERN
 	if !_KL_ListHas(Ctx["platforms"], Os)
 		throw ValueError("Unknown OS '" . Os . "' for a keymap layer.", -1)
-	Result := Map("ok", true, "errors", [], "layers", Map())
+	Result := Map("ok", true, "errors", [], "layers", Map(), "written", Map())
 	if !IsSet(Text)
 		return Result
 	try {
@@ -283,7 +284,7 @@ KeymapLayers_LoadUserFile(Ctx, ConfigDir, Os := "windows") {
 		try {
 			Text := FSReadStrict(Path)
 		} catch as Err {
-			Result := _KL_Reject(Map("ok", true, "errors", [], "layers", Map()),
+			Result := _KL_Reject(Map("ok", true, "errors", [], "layers", Map(), "written", Map()),
 				_KL_Error("file_unreadable", "", "", "", Err.Message))
 			Result["path"] := Path
 			return Result
@@ -333,21 +334,22 @@ _KL_LoadLayer(Result, LayerId, Layer, Os, Ctx) {
 			continue
 		for Code in Layer[Section] {
 			Binding := (Parsed.Has(Section) && Parsed[Section].Has(Code)) ? Parsed[Section][Code] : ""
-			Effective[Code] := Map("section", Section, "binding", Binding)
+			Effective[Code] := Map("section", Section, "binding", Binding, "value", Layer[Section][Code])
 		}
 	}
-	Out := Map()
+	Out := Map(), Written := Map()
 	for Code, Entry in Effective {
 		if !(Entry["binding"] is Map)
 			continue
 		Unavailable := _KL_SourceUnavailable(Code, Os, Ctx)
 		Resolved := (Unavailable is Map) ? "" : _KL_ResolveBinding(Entry["binding"], Os, Ctx, &Unavailable)
 		if (Resolved is Map)
-			Out[Code] := Resolved
+			Out[Code] := Resolved, Written[Code] := Entry["value"]
 		else
 			_KL_Report(Result, _KL_Error("unavailable_on_os", LayerId, Entry["section"], Code,
 				Unavailable["detail"], Unavailable["reason_key"]))
 	}
+	Result["written"][LayerId] := Written
 	return Out
 }
 

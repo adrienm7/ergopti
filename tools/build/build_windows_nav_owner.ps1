@@ -692,10 +692,14 @@ $editorSourcePath = Join-Path $sourceDir "editor_replace.c"
 $replaySourcePath = Join-Path $sourceDir "replay_route_core.c"
 $outputSourcePath = Join-Path $sourceDir "terminal_output_plan.c"
 $traceSourcePath = Join-Path $sourceDir "hook_trace.c"
-# The notification icon worker is its own component folder (Rule B folder bounds).
-$traySourceDir = Join-Path $sourceDir "tray_icon"
+# Each worker thread is its own component folder (Rule B folder bounds).
+$workersDir = Join-Path $sourceDir "workers"
+$traySourceDir = Join-Path $workersDir "tray_icon"
 $traySourcePath = Join-Path $traySourceDir "tray_icon_worker.c"
 $trayTestSourcePath = Join-Path $traySourceDir "tray_icon_worker_test.c"
+$wlanSourceDir = Join-Path $workersDir "wlan_probe"
+$wlanSourcePath = Join-Path $wlanSourceDir "wlan_probe.c"
+$wlanTestSourcePath = Join-Path $wlanSourceDir "wlan_probe_test.c"
 $traceTestSourcePath = Join-Path $sourceDir "hook_trace_test.c"
 $outputTestSourcePath = Join-Path $sourceDir "terminal_output_plan_test.c"
 $replayTestSourcePath = Join-Path $sourceDir "replay_route_core_test.c"
@@ -710,6 +714,7 @@ $captureTestExePath = Join-Path $buildDir "ergopti_terminal_capture_owned_test.e
 $outputTestExePath = Join-Path $buildDir "ergopti_terminal_output_plan_test.exe"
 $traceTestExePath = Join-Path $buildDir "ergopti_hook_trace_test.exe"
 $trayTestExePath = Join-Path $buildDir "ergopti_tray_icon_worker_test.exe"
+$wlanTestExePath = Join-Path $buildDir "ergopti_wlan_probe_test.exe"
 $replayTestExePath = Join-Path $buildDir "ergopti_replay_route_core_test.exe"
 $buildDllPath = Join-Path $buildDir "ergopti_nav_owner.dll"
 $vendorDllPath = Join-Path $vendorDir "ergopti_nav_owner.dll"
@@ -721,13 +726,13 @@ $buildScriptRelativePath = "tools/build/build_windows_nav_owner.ps1"
 $pinnedMsvcToolset = "14.29.30133"
 $pinnedWindowsSdk = "10.0.19041.0"
 
-foreach ($requiredSource in @($sourcePath, $editorSourcePath, $traceSourcePath, $traceTestSourcePath, $traySourcePath, $trayTestSourcePath, $replaySourcePath, $replayTestSourcePath, $outputSourcePath, $outputTestSourcePath, $headerPath, $definitionPath, $testSourcePath, $captureTestSourcePath, $cmakePath)) {
+foreach ($requiredSource in @($sourcePath, $editorSourcePath, $traceSourcePath, $traceTestSourcePath, $traySourcePath, $trayTestSourcePath, $wlanSourcePath, $wlanTestSourcePath, $replaySourcePath, $replayTestSourcePath, $outputSourcePath, $outputTestSourcePath, $headerPath, $definitionPath, $testSourcePath, $captureTestSourcePath, $cmakePath)) {
 	if (-not (Test-Path -LiteralPath $requiredSource -PathType Leaf)) {
 		throw "Required native source is missing: $requiredSource"
 	}
 }
 [string[]]$fingerprintFiles = @(
-	# Recursive: a component folder (tray_icon/) is a build input like the rest.
+	# Recursive: a component folder (workers/tray_icon/) is a build input like the rest.
 	Get-ChildItem -LiteralPath $sourceDir -File -Recurse |
 		Where-Object {
 			$_.Extension -cin @(".c", ".h", ".def") -or
@@ -771,7 +776,8 @@ $dllRecipeArguments = $commonCompilerRecipeFlags + @(
 	"{source_dir}\replay_route_core.c",
 	"{source_dir}\terminal_output_plan.c",
 	"{source_dir}\hook_trace.c",
-	"{source_dir}\tray_icon\tray_icon_worker.c",
+	"{source_dir}\workers\tray_icon\tray_icon_worker.c",
+	"{source_dir}\workers\wlan_probe\wlan_probe.c",
 	"/link",
 	"/DEF:{source_dir}\nav_event_owner.def",
 	"/OUT:{build_dir}\ergopti_nav_owner.dll",
@@ -844,6 +850,16 @@ try {
 	) + $commonLinkerFlags + @("shell32.lib")
 	Invoke-CheckedNative -Label "Compiling the notification icon worker test" -Executable "cl.exe" -Arguments $trayTestArguments
 	Invoke-CheckedNative -Label "Running the notification icon worker test" -Executable $trayTestExePath -Arguments @()
+
+	$wlanTestArguments = $commonCompilerFlags + @(
+		"/DERGOPTI_NAV_TESTING=1",
+		$wlanSourcePath,
+		$wlanTestSourcePath,
+		"/Fe:$wlanTestExePath",
+		"/link"
+	) + $commonLinkerFlags
+	Invoke-CheckedNative -Label "Compiling the Wi-Fi read test" -Executable "cl.exe" -Arguments $wlanTestArguments
+	Invoke-CheckedNative -Label "Running the Wi-Fi read test" -Executable $wlanTestExePath -Arguments @()
 
 	$testArguments = $commonCompilerFlags + @(
 		"/DERGOPTI_NAV_TESTING=1",

@@ -623,6 +623,12 @@ local function curl_args(url, headers, body, options)
 		args[#args + 1] = "--output"
 		args[#args + 1] = options.output_path
 	end
+	-- curl asks for the rest of the file and exits 33, before any byte, when the
+	-- server answers with the whole one (a proxy may drop the Range header).
+	if options.resume_from and options.resume_from > 0 then
+		args[#args + 1] = "--continue-at"
+		args[#args + 1] = string.format("%d", options.resume_from)
+	end
 	if options.max_download_bytes then
 		args[#args + 1] = "--max-filesize"
 		args[#args + 1] = tostring(options.max_download_bytes)
@@ -1033,6 +1039,10 @@ local function admit_metadata(url, headers, body, options)
 			return nil, "native archive output target is invalid"
 		end
 	end
+	if options.resume_from ~= nil and (options.output_path == nil or type(options.resume_from) ~= "number"
+		or options.resume_from < 0 or options.resume_from % 1 ~= 0 or options.resume_from > MAX_SAFE_INTEGER) then
+		return nil, "native download offset is invalid"
+	end
 	for _, key in ipairs({ "etag_compare", "etag_save", "etag_expected_url", "etag_expected_value" }) do
 		local value = options[key]
 		-- These paths become native argv; retain the safe byte-boundary diagnostic.
@@ -1080,6 +1090,7 @@ local function admit_metadata(url, headers, body, options)
 		output_target = output_target,
 		-- Told the bytes an owned archive output received, for its progress (UPD-07)
 		on_progress = output_target ~= nil and type(options.on_progress) == "function" and options.on_progress or nil,
+		resume_from = output_target ~= nil and OutputTarget.base(output_target) or options.resume_from,
 		max_download_bytes = options.max_download_bytes,
 		receive_idle_timeout_ms = options.receive_idle_timeout_ms,
 		proxy_selection = options.proxy_selection,
@@ -1334,7 +1345,7 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 		return false
 	end
 	if request_options.output_target then
-		request.output_bytes, request.max_download_bytes = 0, request_options.max_download_bytes
+		request.output_bytes, request.max_download_bytes = request_options.resume_from or 0, request_options.max_download_bytes
 		request.on_progress = request_options.on_progress
 		if not bind_output_target(request, request_options.output_target) then
 			finish(request, { ok = false, status = 0, body = "", error = "archive output binding refused" })

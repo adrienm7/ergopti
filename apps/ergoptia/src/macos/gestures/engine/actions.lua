@@ -1639,6 +1639,7 @@ local WINDOW_ACTIONS = {
 	open_layout_manager      = ConfigKeys.COMMAND.LAYOUT_MANAGER,
 	open_typing_trainer      = ConfigKeys.COMMAND.TYPING_TRAINER,
 	open_layer_editor        = "studio_nav",
+	open_keyboard_map        = ConfigKeys.COMMAND.KEYBOARD_MAP,
 	open_model_browser       = "model_browser",
 	open_changelog           = "changelog",
 	open_healthcheck         = ConfigKeys.COMMAND.HEALTHCHECK,

@@ -24,6 +24,7 @@ this file is current and that every path below exists.
 - Add or register a JavaScript gate: [`tools/test/features`](../tools/test/features)
 - Add a generator or declare its outputs: [`tools/build/generators.cjs`](../tools/build/generators.cjs)
 - Change a CI workflow: [`.github/workflows`](../.github/workflows)
+- Change the social preview picture: [`tools/social-preview`](../tools/social-preview)
 - Change an agent skill: [`.agents/skills`](../.agents/skills)
 - Record a maintainer decision or durable knowledge: [`docs/memory`](memory)
 - Write or update a plan: [`docs/plans`](plans)
@@ -50,6 +51,19 @@ Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, di
 - Add a layout to the analyzer's library: [`packages/analysis/analyzer/catalog/common/layout_library.json`](../packages/analysis/analyzer/catalog/common/layout_library.json)
 - Change the layout comparer page: [`packages/analysis/analyzer/src/web`](../packages/analysis/analyzer/src/web)
 
+### apps
+
+App Cloner and Encryptor, and the way the application lists, chooses, opens and excludes the other applications of the computer. (package, `@ergopti/apps`)
+
+- The module: [`packages/features/apps`](../packages/features/apps)
+- Teach App Cloner a new family of applications: [`packages/features/apps/catalog/common/app_cloner/families.json`](../packages/features/apps/catalog/common/app_cloner/families.json)
+- Read the encrypted file's format: [`packages/features/apps/catalog/common/encryptor/format.json`](../packages/features/apps/catalog/common/encryptor/format.json)
+- Add an application whose text is never read: [`packages/features/apps/catalog/common/secure_apps.json`](../packages/features/apps/catalog/common/secure_apps.json)
+- Give a Linux application another name: [`packages/features/apps/catalog/common/linux_app_identities.json`](../packages/features/apps/catalog/common/linux_app_identities.json)
+- Change App Cloner or Encryptor on macOS: [`packages/features/apps/src/macos`](../packages/features/apps/src/macos)
+- Change App Cloner or Encryptor on Windows: [`packages/features/apps/src/windows`](../packages/features/apps/src/windows)
+- Change App Cloner or Encryptor on Linux: [`packages/features/apps/src/linux`](../packages/features/apps/src/linux)
+
 ### corpus
 
 The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register. (package, `@ergopti/corpus`)
@@ -59,6 +73,18 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 - Add a corpus text in a language: [`packages/analysis/corpus/catalog/languages`](../packages/analysis/corpus/catalog/languages)
 - Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
 - Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
+
+### dictionary
+
+Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares. (package, `@ergopti/dictionary`)
+
+- The module: [`packages/features/dictionary`](../packages/features/dictionary)
+- Tune a threshold or an edit cost: [`packages/features/dictionary/catalog/common/constants.toml`](../packages/features/dictionary/catalog/common/constants.toml)
+- Change where the layer stays silent: [`packages/features/dictionary/catalog/common/excluded_apps.json`](../packages/features/dictionary/catalog/common/excluded_apps.json)
+- Read a word list's source and licence: [`packages/features/dictionary/catalog/common/dictionaries/sources.json`](../packages/features/dictionary/catalog/common/dictionaries/sources.json)
+- Change how a word is corrected or completed (macOS and Linux): [`packages/features/dictionary/src/common/engine`](../packages/features/dictionary/src/common/engine)
+- Change how a word is corrected or completed (Windows): [`packages/features/dictionary/src/windows/engine`](../packages/features/dictionary/src/windows/engine)
+- Add a case every driver replays: [`packages/features/dictionary/tests/common/unit/dictionary_vectors.json`](../packages/features/dictionary/tests/common/unit/dictionary_vectors.json)
 
 ### editor
 

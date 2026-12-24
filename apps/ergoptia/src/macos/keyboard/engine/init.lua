@@ -29,6 +29,7 @@ local M = {}
 local hs          = hs
 local Logger      = require("core.logger.engine.logger")
 local Defaults    = require("keyboard.engine.runtime.defaults")
+local RecommendedKeys = require("keyboard.engine.runtime.recommended_keys")
 local Config      = require("keyboard.engine.runtime.config")
 local Generator   = require("keyboard.engine.runtime.generator")
 local NavLayer    = require("keyboard.engine.layers.nav_layer")
@@ -4950,6 +4951,14 @@ function M.claims_tap(key_id)
 	return require("keyboard.engine.runtime.key_binding").claims_tap(_state.tap_hold_config[key_id])
 end
 
+--- What the navigation layer of the last build puts on each key, as the
+--- user's file writes it, for the keyboard map window.
+--- @return table written key code -> binding value.
+function M.get_nav_layer()
+	if not require_state("get_nav_layer") then return {} end
+	return _state.nav_layer and _state.nav_layer.written or {}
+end
+
 --- Returns the current hold action id for a key.
 --- @param key_id string Key id as defined in tap_hold_keys.json.
 --- @return string action_id
@@ -5546,66 +5555,6 @@ function M.has_pending_settings_save()
 	return _bulk_settings_transaction ~= nil or _enabled_transition ~= nil or _enabled_preflight ~= nil
 end
 
---- A key's binding as the first-run wizard sees it: nil when it holds nothing,
---- "recommended" when it is exactly the shipped preset (with no per-key delay,
---- as the preset has none), "customised" for any other setting.
---- @param key_id string Key id of tap_hold_keys.json.
---- @param cfg table|nil The key's binding (key_binding.lua).
---- @return string|nil state
-local function binding_state(key_id, cfg)
-	local Binding = require("keyboard.engine.runtime.key_binding")
-	local timeout_ms = type(cfg) == "table" and cfg.timeout_ms or nil
-	if not Binding.is_bound(cfg) and timeout_ms == nil then return nil end
-	if type(Defaults.tap_hold[key_id]) == "table" and timeout_ms == nil
-		and Binding.same_actions(cfg, Binding.recommended(key_id)) then
-		return "recommended"
-	end
-	return "customised"
-end
-
---- The shipped recommendation of each key the first-run wizard imports. The
---- wizard only adds keys: one holding the user's own setting refuses the whole
---- import, whatever the page sent.
---- @param key_ids any The wizard's key ids.
---- @param key_defs table Available key definitions (tap_hold_keys.json).
---- @param config table The settings' tap_hold_config the import would change.
---- @return table|nil bindings key id -> binding (key_binding.lua).
---- @return string|nil err Why the keys were refused.
-local function recommended_bindings(key_ids, key_defs, config)
-	if type(key_ids) ~= "table" or #key_ids == 0 then return nil, "no key to import" end
-	local known = {}
-	for _, key_def in ipairs(key_defs or {}) do known[key_def.id] = true end
-	local bindings = {}
-	for _, key_id in ipairs(key_ids) do
-		if type(key_id) ~= "string" or not known[key_id] then
-			return nil, "unknown tap-hold key '" .. tostring(key_id) .. "'"
-		end
-		if bindings[key_id] then return nil, "'" .. key_id .. "' is imported twice" end
-		local Binding = require("keyboard.engine.runtime.key_binding")
-		local preset = Binding.recommended(key_id)
-		if not Binding.is_bound(preset) then
-			return nil, "the shipped defaults recommend nothing for '" .. key_id .. "'"
-		end
-		if binding_state(key_id, config[key_id]) == "customised" then
-			return nil, "'" .. key_id .. "' holds the user's own setting"
-		end
-		bindings[key_id] = preset
-	end
-	return bindings
-end
-
---- Writes the imported keys into a detached settings candidate: each key
---- becomes exactly its recommendation and the Tap-Holds switch turns on; every
---- other key keeps its binding.
---- @param candidate table Detached settings state.
---- @param bindings table From recommended_bindings().
-local function apply_recommended_bindings(candidate, bindings)
-	candidate.tap_holds_enabled = true
-	for key_id, binding in pairs(bindings) do
-		candidate.tap_hold_config[key_id] = require("keyboard.engine.runtime.key_binding").copy(binding)
-	end
-end
-
 --- The first-run wizard's view of a tap_hold.toml: the Tap-Holds switch
 --- in force and each key it configures, as the recommendation or as the user's
 --- own setting. A key it leaves unbound is absent, so the wizard may import it;
@@ -5622,7 +5571,7 @@ function M.recommended_key_report(path)
 	if type(state) ~= "table" or status == "error" then return nil, "'" .. path .. "' is unsafe" end
 	local keys = {}
 	for _, key_def in ipairs(key_defs) do
-		keys[key_def.id] = binding_state(key_def.id, state.tap_hold_config[key_def.id])
+		keys[key_def.id] = RecommendedKeys.state(key_def.id, state.tap_hold_config[key_def.id])
 	end
 	return { enabled = state.tap_holds_enabled == true, keys = keys }
 end
@@ -5642,7 +5591,7 @@ function M.import_recommended_keys(request, on_done)
 		return false
 	end
 	local keys = type(request) == "table" and request.keys or nil
-	local bindings, refusal = recommended_bindings(keys, M.TAP_HOLD_KEYS, _state.tap_hold_config)
+	local bindings, refusal = RecommendedKeys.bindings(keys, M.TAP_HOLD_KEYS, _state.tap_hold_config)
 	if bindings and (type(request.backup_path) ~= "string" or request.backup_path == "") then
 		bindings, refusal = nil, "no backup path"
 	end
@@ -5653,7 +5602,7 @@ function M.import_recommended_keys(request, on_done)
 	end
 	Logger.debug(LOG, "%s transaction requested for %d key(s).", label, #keys)
 	return apply_bulk_settings_transaction(label, function(candidate)
-		apply_recommended_bindings(candidate, bindings)
+		RecommendedKeys.apply(candidate, bindings)
 		return #keys
 	end, on_done, nil, request.backup_path)
 end
@@ -5694,7 +5643,7 @@ function M.save_recommended_keys(request)
 		Logger.error(LOG, "%s refused: '%s' is unsafe.", label, path)
 		return false, "'" .. path .. "' is unsafe"
 	end
-	local bindings, refusal = recommended_bindings(request.keys, key_defs, state.tap_hold_config)
+	local bindings, refusal = RecommendedKeys.bindings(request.keys, key_defs, state.tap_hold_config)
 	if not bindings then
 		Logger.error(LOG, "%s refused: %s.", label, tostring(refusal))
 		return false, refusal
@@ -5709,7 +5658,7 @@ function M.save_recommended_keys(request)
 		Logger.error(LOG, "%s refused before any write: %s.", label, tostring(backup_detail))
 		return false, backup_detail
 	end
-	apply_recommended_bindings(state, bindings)
+	RecommendedKeys.apply(state, bindings)
 	-- A settings-only save carries no integration decision.
 	state.enabled = nil
 	local saved, _, file = Config.save_user_config(state, path, nil, expected)

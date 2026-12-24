@@ -926,6 +926,11 @@ SuspendWatchdogStart() {
 
 _SuspendStateWatchdog() {
 		global _LastSuspendState
+		; An accepted exit suspends the hotkeys to let every key through. That is no
+		; pause: its teardown, error window and menu rebuild would hold the exit for
+		; seconds, and the keys of the next driver with it.
+		if ExitKeyReleaseHoldsSuspend()
+				return
 		; Serialize the transition. This runs both from a 500 ms repeating timer and
 		; directly on each toggle; AHK pseudo-threads are interruptible, so a rapid
 		; double-toggle could otherwise interrupt Ergopti_OnSuspendEnter's teardown with
@@ -1416,7 +1421,7 @@ Ergopti_OnShutdown(reason, code) {
 			; same exit is retried once it ends instead of asking the user again.
 			; Braces: a one-line try would claim this else as its own clause.
 			KeystatsRetry := 0
-			if (KeystatsFlushReason == "flush_in_progress" || KeystatsFlushReason == "journal_busy") {
+			if KL_FlushRefusalSettles(KeystatsFlushReason) {
 				try LoggerInfo("Lifecycle",
 					"Shutdown deferred while a keystats flush settles ({1}).", KeystatsFlushReason)
 				_LifecycleArmFlushExitRetry(reason, code)

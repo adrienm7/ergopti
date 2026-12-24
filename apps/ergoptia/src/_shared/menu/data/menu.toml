@@ -284,6 +284,15 @@ reason_key = "platform_reason.tray_top_level_rows_are_each_drivers"
 # the Karabiner runtime the tap-holds depend on (maintainer, 2026-11-23).
 # Windows and Linux draw none: their tap-holds run inside the driver's own
 # process, which has no separate runtime that can wait, fail or be missing.
+# What every key does now, drawn on the user's keyboard, above the three groups
+# that set it (maintainer, 2026-12-23). Its open_keyboard_map action binds it to
+# a shortcut.
+[[menu.top_level]]
+type = "command"
+id = "keyboard_map"
+i18n = "menu.keyboard_map.title"
+boot_deferred = true
+
 [[menu.top_level]]
 type = "group"
 id = "tap_holds"
