@@ -419,7 +419,7 @@ var LAYOUT_KEYVIZ = (function () {
 		const current = drawn.get(container);
 		if (!current) throw new Error('layout keyboards: mark on a container draw() never filled');
 		const ids = new Set(current.controller.view().keys.map((key) => key.id));
-		const keys = { ...(current.config.options.keys || {}) };
+		const keys = { ...(current.config.options?.keys || {}) };
 		for (const [code, extra] of Object.entries(marks || {})) {
 			if (!ids.has(code)) continue;
 			const base = keys[code] || {};
