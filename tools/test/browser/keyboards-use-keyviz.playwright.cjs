@@ -109,9 +109,9 @@ function openStudioOnNav({ data, platform }) {
 // The Comparer's own tabs: most of its boards sit in one of them.
 const COMPARER_TABS = '.page-steps button';
 
-/** Opens one of the Studio's tabs. */
-const showTab = (tab, ready) => async (page) => {
-	await page.click(`#studio-tab-${tab}`);
+/** Clicks its way to a page of the Studio, and waits for what it shows. */
+const open = (clicks, ready) => async (page) => {
+	for (const target of clicks) await page.click(target);
 	await page.locator(ready).first().waitFor({ state: 'visible' });
 };
 
@@ -126,16 +126,22 @@ function boardPages() {
 		seed: { script: openStudioOnNav, arg: { data, platform } },
 		ready: '.le-tab.active[data-layer="nav"]',
 		board: true,
-		// The hosts differ in what they push, never in these two tabs: one host walks them.
+		// The hosts differ in what they push, never in these two pages: one host walks them.
 		states:
 			platform === 'windows'
 				? [
 						{
 							name: 'compare',
-							enter: showTab('compare', '#la-tabs button'),
+							enter: open(['#studio-tab-compare'], '#la-tabs button'),
 							tour: COMPARER_TABS
 						},
-						{ name: 'optimize', enter: showTab('optimize', `#studio-optimizer ${BOARD}`) }
+						{
+							name: 'optimize',
+							enter: open(
+								['#studio-tab-compare', '#la-group-optimize'],
+								`#studio-optimizer ${BOARD}`
+							)
+						}
 					]
 				: []
 	}));
