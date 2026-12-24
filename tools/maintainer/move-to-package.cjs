@@ -8,14 +8,14 @@
  * a module mount at each old folder (restructure plan section 9.12), from a
  * prepared folder that holds the move as data:
  *   move.json   the path id and the folders to move; for a new package also its
- *               folder and the module.json fields it declares, and `internal`,
- *               the reason of a module nothing compares with;
+ *               folder and the module.json fields it declares, `internal`,
+ *               the reason of a module nothing compares with, and `edits`, the
+ *               replacements in the files that name a moved one by its place in
+ *               the repository (a generator, a test), applied after the move;
  *   README.md   a new package's README;
  *   README.fr.md  its French page, whose prints are written here;
  *   competitors.json  for a user-facing package (manifest/competitors.schema.json),
  *               and competitors.fr.json;
- *   changes.patch  the edits of the files that name a moved one by its place in
- *               the repository (a generator, a test), applied after the move.
  * The move is prepared while branches still edit the feature, then applied to
  * the dev of the day in minutes. move-folder.cjs moves a folder whose readers
  * follow; this tool moves code whose readers keep the old path.
@@ -55,16 +55,20 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const modules = require('../lib/modules.cjs');
 const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
+const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/products.cjs');
 const { mountList } = require('../build/build-module-mounts.cjs');
 const {
 	assignFiles,
 	declareInternal,
+	editText,
 	mountsOf,
 	takenBy,
 	ignoreMounts,
 	rewriteProse,
+	repointQuoted,
 	rekey,
 	refuseIgnored,
+	refuseStrangers,
 	withoutMounted
 } = require('../lib/package-move.cjs');
 const { readmeParts } = require('../lib/site-content.cjs');
@@ -77,7 +81,6 @@ const IGNORE_FILE = '.prettierignore';
 const README_FILE = 'README.md';
 const FRENCH_README = 'README.fr.md';
 const COMPETITORS_FILE = 'competitors.json';
-const CHANGES_FILE = 'changes.patch';
 /** The ratchets that count paths and names: a move lowers them, never raises them. */
 const RATCHETS = Object.freeze(['test-repo-path-literals.cjs', 'test-product-name-literals.cjs']);
 /** The package's code folder, written {src} in move.json. */
@@ -98,13 +101,13 @@ function readMove(folder) {
 	for (const key of ['id', 'moves'])
 		if (!move[key]) throw new Error(`${MOVE_FILE}: missing "${key}".`);
 	const known = repoPaths.resolveIds(repoPaths.manifest)[move.id];
-	if (Boolean(move.module) !== Boolean(move.dir))
-		throw new Error(`${MOVE_FILE}: "dir" and "module" describe a new package together.`);
-	if (move.module && known) throw new Error(`"${move.id}" is a path id already.`);
-	if (!move.module && !known)
-		throw new Error(`"${move.id}" is no path id: give "dir" and "module".`);
+	if (move.module && !move.dir) throw new Error(`${MOVE_FILE}: a new module needs its "dir".`);
+	if (move.dir && known) throw new Error(`"${move.id}" is a path id already.`);
+	if (!move.dir && !known) throw new Error(`"${move.id}" is no path id: give its "dir".`);
 	const dir = known ?? repoPaths.expand(move.dir);
 	const rules = move.moves.map((rule) => ({ ...rule, from: repoPaths.expand(rule.from) }));
+	if (move.dir && !move.module && !fs.existsSync(path.join(ROOT, dir)))
+		throw new Error(`${dir} does not exist: describe its "module".`);
 	return { ...move, dirTemplate: move.dir, dir, rules };
 }
 
@@ -214,6 +217,13 @@ function followReferences(move, files, tracked) {
 	);
 	fs.writeFileSync(path.join(ROOT, IGNORE_FILE), ignoreMounts(ignored, mounts, appDir));
 	const byFile = new Map(files.map(({ from, to }) => [from, to]));
+	// The files that must spell the product's name are listed one by one.
+	const products = fs.readFileSync(path.join(ROOT, PRODUCTS_REL), 'utf8');
+	const followed = repointQuoted(products, byFile);
+	if (followed !== products) {
+		fs.writeFileSync(path.join(ROOT, PRODUCTS_REL), followed);
+		written.push(PRODUCTS_REL);
+	}
 	const lint = repoPaths.rel('tools.lint');
 	const counted = (f) =>
 		f.startsWith(`${lint}/`) && f.endsWith('.json') && f !== `${lint}/${MOUNT_BASELINE}`;
@@ -228,9 +238,14 @@ function followReferences(move, files, tracked) {
 		.map(({ from, to }) => ({ from, to: `${move.dir}/${to}` }));
 	const { history } = repoPaths.manifest;
 	// History, plans and changelogs tell the past; the skill mirror follows its source.
-	const kept = [...history, '{docs.plans}/**', '**/CHANGELOG.md', '.claude/**'].map((glob) =>
-		globToRegExp(repoPaths.expand(glob))
-	);
+	const kept = [
+		...history,
+		'{docs.plans}/**',
+		'**/CHANGELOG.md',
+		'.claude/**',
+		// Tables written from a coverage file that names the application's place.
+		'{docs.tooling}/*-field-report-coverage.md'
+	].map((glob) => globToRegExp(repoPaths.expand(glob)));
 	// A new path changes no sentence: a French page in step with its README stays so.
 	const inStep = tracked
 		.filter((file) => path.posix.basename(file) === FRENCH_README && !byFile.has(file))
@@ -251,26 +266,24 @@ function followReferences(move, files, tracked) {
  * Applies the prepared edits of the files that stay, and the reason of a module
  * that has no comparison file.
  * @param {object} move The move.
- * @param {string} prepared The prepared folder.
  * @returns {string[]} The files edited.
  */
-function applyChanges(move, prepared) {
-	const declared = [];
-	if (move.internal) {
-		const list = repoPaths.rel('tools.lib', 'competitors.cjs');
-		const text = fs.readFileSync(path.join(ROOT, list), 'utf8');
-		const name = path.posix.basename(move.dir);
-		fs.writeFileSync(path.join(ROOT, list), declareInternal(text, name, move.internal));
-		declared.push(list);
+function applyChanges(move) {
+	const edited = [];
+	const edit = (file, change) => {
+		const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+		fs.writeFileSync(path.join(ROOT, file), change(text));
+		edited.push(file);
+	};
+	if (move.internal)
+		edit(repoPaths.rel('tools.lib', 'competitors.cjs'), (text) =>
+			declareInternal(text, path.posix.basename(move.dir), move.internal)
+		);
+	for (const { file, replace } of move.edits ?? []) {
+		const target = repoPaths.expand(file);
+		edit(target, (text) => editText(text, replace, target));
 	}
-	const patch = path.join(prepared, CHANGES_FILE);
-	if (!fs.existsSync(patch)) return declared;
-	const edited = run('git', ['apply', '--numstat', patch])
-		.split('\n')
-		.filter(Boolean)
-		.map((line) => line.split('\t')[2]);
-	run('git', ['apply', patch]);
-	return [...declared, ...edited];
+	return edited;
 }
 
 /**
@@ -349,20 +362,30 @@ function main(argv) {
 		)
 	);
 	checkReady(move, files);
+	refuseStrangers(move.rules, move.dir, files);
 	refuseIgnored(gitPaths(ROOT, ['ls-files', '-z', '-i', '-c', '--exclude-standard']), files);
 	console.log(`${files.length} files into ${move.dir}:`);
 	for (const { from, to } of move.rules) console.log(`  ${from} -> ${to}`);
 	if (!argv.includes('--apply')) return console.log('Dry run (add --apply to act).');
 
-	for (const { from, to } of files) {
-		fs.mkdirSync(path.dirname(path.join(ROOT, to)), { recursive: true });
-		fs.renameSync(path.join(ROOT, from), path.join(ROOT, to));
-	}
-	const manifest = structuredClone(repoPaths.manifest);
-	if (move.module) manifest.anchors[move.id] = move.dirTemplate;
 	const rules = move.moves.map((rule, index) =>
 		rule.generated ? { ...rule, files: takenBy(move.rules[index], move.dir, files) } : rule
 	);
+	// The mount of a generated file is written after the generators, and one of
+	// them may read it there: the old copy stays until then.
+	const stays = new Set(
+		rules.flatMap((rule, index) =>
+			(rule.files ?? []).map((file) => [move.rules[index].from, file].filter(Boolean).join('/'))
+		)
+	);
+	for (const { from, to } of files) {
+		const [source, target] = [path.join(ROOT, from), path.join(ROOT, to)];
+		fs.mkdirSync(path.dirname(target), { recursive: true });
+		if (stays.has(from)) fs.copyFileSync(source, target);
+		else fs.renameSync(source, target);
+	}
+	const manifest = structuredClone(repoPaths.manifest);
+	if (move.dir) manifest.anchors[move.id] = move.dirTemplate;
 	manifest.mounts.push(...mountsOf(rules, move.id));
 	writeJson(repoPaths.MANIFEST_REL, manifest);
 	// Never the moved files: they stay byte-identical, so only these are formatted.
@@ -370,7 +393,7 @@ function main(argv) {
 		repoPaths.MANIFEST_REL,
 		...(move.module ? writeModuleFiles(move, prepared) : []),
 		...followReferences(move, files, tracked),
-		...applyChanges(move, prepared)
+		...applyChanges(move)
 	];
 	const prettier = require.resolve('prettier/bin/prettier.cjs');
 	run(process.execPath, [
@@ -380,8 +403,8 @@ function main(argv) {
 		'warn',
 		...written.filter((file) => /\.(json|md|cjs)$/.test(file))
 	]);
-	if (move.module && fs.existsSync(path.join(ROOT, move.dir, FRENCH_README)))
-		tieFrenchPage(move.dir);
+	// A new page, or one whose two languages the prepared edits changed together.
+	if (written.includes(`${move.dir}/${FRENCH_README}`)) tieFrenchPage(move.dir);
 	const outputs = regenerate();
 	const preparedRel = path.relative(ROOT, prepared).split(path.sep).join('/');
 	fs.rmSync(prepared, { recursive: true });
