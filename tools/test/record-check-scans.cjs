@@ -268,17 +268,16 @@ const observeNode = (check) =>
  * @param {string} source Hash of its sources.
  * @param {string[]} before What its last entry holds.
  * @param {(files: string[]) => string[]} entriesOf What says the tracked ones briefly.
- * @returns {Promise<{source: string|null, scans: string[]}>}
+ * @returns {Promise<{isTraced: boolean, entry: {source: string|null, scans: string[]}}>}
+ *   isTraced says that every read was seen, whatever program made it.
  */
 async function entryOf(check, source, before, entriesOf) {
 	const seen = process.platform === 'linux' ? await observe(check) : null;
-	if (seen !== null) return { source, scans: entriesOf(seen) };
+	if (seen !== null) return { isTraced: true, entry: { source, scans: entriesOf(seen) } };
 	const { passed, files } = await observeNode(check);
 	if (!passed) console.log(`  it did not pass here: ${check.id}`);
-	return {
-		source: passed ? source : null,
-		scans: [...new Set([...entriesOf(files), ...before])].sort()
-	};
+	const scans = [...new Set([...entriesOf(files), ...before])].sort();
+	return { isTraced: false, entry: { source: passed ? source : null, scans } };
 }
 
 /** The record with one line for each check, so that two branches meet on a check alone. */
@@ -335,8 +334,12 @@ async function main() {
 	const worker = async () => {
 		for (let next = waiting.shift(); next; next = waiting.shift()) {
 			const { id } = next.check;
-			const entry = await entryOf(next.check, next.source, old[id]?.scans ?? [], entriesOf);
-			const unread = unrecordedModules(entry, checkSources(next.check), addedModules);
+			const heldBefore = old[id]?.scans ?? [];
+			const { isTraced, entry } = await entryOf(next.check, next.source, heldBefore, entriesOf);
+			// Only a whole trace shows that a module was not loaded.
+			const unread = isTraced
+				? unrecordedModules(entry, checkSources(next.check), addedModules)
+				: [];
 			entries.set(id, unread.length > 0 ? { ...entry, unread: unread.map(fromPlace) } : entry);
 		}
 	};

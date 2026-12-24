@@ -83,10 +83,14 @@ function unrecordedModules({ scans, unread = [] }, sources, addedModules) {
 	for (const scan of scans) held.add(scan);
 	const isNamed = (file) =>
 		sources.some(({ source }) => source.includes(path.posix.basename(file, '.cjs')));
-	const added = scans
-		.filter((scan) => !isPattern(scan) && !isName(scan) && SCRIPT.test(scan))
-		.flatMap((scan) => addedModules(expand(scan)));
-	return [...new Set(added)].filter(
+	// A module this branch wrote loads its own: a check names the first and reads both.
+	const added = new Set(
+		scans
+			.filter((scan) => !isPattern(scan) && !isName(scan) && SCRIPT.test(scan))
+			.flatMap((scan) => addedModules(expand(scan)))
+	);
+	for (const file of added) for (const module of addedModules(file)) added.add(module);
+	return [...added].filter(
 		(file) =>
 			held.ownersOf(file) === null && !isNamed(file) && !unread.some((one) => expand(one) === file)
 	);
