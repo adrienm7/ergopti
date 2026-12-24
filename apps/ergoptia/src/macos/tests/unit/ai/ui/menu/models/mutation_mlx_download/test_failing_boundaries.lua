@@ -52,7 +52,7 @@ helpers.describe("MLX download raising caller", function()
 			world.on["window focus"] = "raise"
 			world.take()
 			eq(world.pull(), false)
-			helpers.assert_contains(assert_named(world, "MLX active download focus"), "cancelled busy")
+			world_support.assert_ended(assert_named(world, "MLX active download focus"), "busy")
 		end)
 	end)
 
@@ -179,7 +179,7 @@ helpers.describe("MLX download slot after a partial cleanup", function()
 			eq(world.pause(), true)
 			world.take()
 			eq(world.pull(), false)
-			helpers.assert_contains(table.concat(world.take(), "\n"), "cancelled busy")
+			world_support.assert_ended(table.concat(world.take(), "\n"), "busy")
 		end)
 	end)
 

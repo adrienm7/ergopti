@@ -319,7 +319,7 @@ helpers.describe("MLX reattached download refused resume, part 2", function()
 				return true
 			end }), false)
 			eq(settled, false, "the freshness check is still on the stack")
-			world.take()
+			world.expect({}, "a superseded resume arms nothing")
 			local seen = pause_inside(world, "timer arm 3")
 			eq(world.obj.resume_reattached_download(), false)
 			eq(seen.settled, false, "a timer is being armed")

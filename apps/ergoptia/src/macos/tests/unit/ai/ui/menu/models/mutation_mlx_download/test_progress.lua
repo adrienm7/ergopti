@@ -334,7 +334,7 @@ helpers.describe("MLX gated download, part 2", function()
 				world.window.on_resolve()
 				world.on["login prompt"] = refusal
 				world.fire(0.08)
-				helpers.assert_contains(table.concat(world.take(), "\n"), "cancelled login_prompt_refused\n", refusal)
+				world_support.assert_ended(table.concat(world.take(), "\n"), "login_prompt_refused", refusal)
 			end)
 		end
 	end)

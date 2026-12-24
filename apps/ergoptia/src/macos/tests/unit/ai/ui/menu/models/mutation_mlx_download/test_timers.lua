@@ -198,7 +198,7 @@ helpers.describe("MLX download timer start", function()
 				eq(world.task("launcher").finish(0, "", ""), false)
 				local journal = table.concat(world.take(), "\n")
 				helpers.assert_contains(journal, "log error: MLX download 'poll' timer acquisition was refused.\n")
-				helpers.assert_contains(journal, "cancelled poll_timer_refused")
+				world_support.assert_ended(journal, "poll_timer_refused")
 				eq(journal:find("timer cancel 3", 1, true), nil)
 			end)
 		end

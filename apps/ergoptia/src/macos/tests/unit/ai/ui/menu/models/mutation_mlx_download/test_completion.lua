@@ -104,7 +104,7 @@ helpers.describe("MLX download exit file", function()
 	helpers.it("reads an unreadable code as a failure", function()
 		run({}, function(world)
 			eq(finish(world, "garbage"), false)
-			helpers.assert_contains(table.concat(world.take(), "\n"), "cancelled process_failed")
+			world_support.assert_ended(table.concat(world.take(), "\n"), "process_failed")
 		end)
 		run({}, function(world)
 			eq(finish(world, "0\n1"), true, "the first line is the code")
@@ -200,7 +200,7 @@ helpers.describe("MLX download exit file, part 3", function()
 					world.take()
 					eq(world.fire(delay), true)
 					local journal = table.concat(world.take(), "\n")
-					helpers.assert_contains(journal, "cancelled exit_file_probe_failed\n")
+					world_support.assert_ended(journal, "exit_file_probe_failed")
 					eq(journal:find("server start", 1, true), nil, refusal)
 				end)
 			end
@@ -246,8 +246,7 @@ helpers.describe("MLX download exit file, part 3", function()
 						return nil
 					end
 					eq(world.fire(3), false)
-					helpers.assert_contains(table.concat(world.take(), "\n"),
-						"cancelled exit_file_read_failed", hook .. " " .. refusal)
+					world_support.assert_ended(table.concat(world.take(), "\n"), "exit_file_read_failed", hook .. " " .. refusal)
 				end)
 			end
 		end

@@ -90,7 +90,7 @@ helpers.describe("MLX reattached completion", function()
 			tail_stops(world)
 			world.files[EXIT] = "garbage"
 			eq(world.fire(3), false)
-			helpers.assert_contains(table.concat(world.take(), "\n"), "terminal false | process_failed")
+			world_support.assert_ended(table.concat(world.take(), "\n"), "process_failed")
 		end)
 	end)
 end)
@@ -187,7 +187,8 @@ helpers.describe("MLX reattached completion, part 3", function()
 			world.on["timer arm 3"] = TIMER_REFUSED
 			eq(world.reattach(), false)
 			local journal = table.concat(world.take(), "\n")
-			helpers.assert_contains(journal, "terminal false | poll_timer_refused")
+			world_support.assert_ended(journal, "poll_timer_refused")
+			helpers.assert_contains(journal, "notify <mlx.download_failed> | ")
 			eq(journal:find("window show", 1, true), nil)
 		end)
 	end)
@@ -216,8 +217,7 @@ helpers.describe("MLX reattached completion, part 4", function()
 						return nil
 					end
 					eq(world.fire(3), false)
-					helpers.assert_contains(table.concat(world.take(), "\n"),
-						"terminal false | exit_file_read_failed", hook .. " " .. refusal)
+					world_support.assert_ended(table.concat(world.take(), "\n"), "exit_file_read_failed", hook .. " " .. refusal)
 				end)
 			end
 		end

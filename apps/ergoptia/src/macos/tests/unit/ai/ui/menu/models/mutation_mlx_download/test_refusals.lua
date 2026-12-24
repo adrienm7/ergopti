@@ -29,9 +29,7 @@ local function refused(hook, refusal, reason)
 		local label = hook .. " " .. tostring(refusal)
 		eq(world.pull(), false, label)
 		journal = table.concat(world.take(), "\n")
-		local cancels = {}
-		for found in journal:gmatch("cancelled ([^\n]*)") do cancels[#cancels + 1] = found end
-		eq(table.concat(cancels, ","), reason, label)
+		world_support.assert_ended(journal, reason, label)
 		eq(world.slots(), "download=free tail=free", label)
 		eq(world.armed(), "", label)
 		world.on[hook] = nil
@@ -79,7 +77,7 @@ helpers.describe("MLX download preparation refusals", function()
 	helpers.it("says when the Python script cannot be opened or written", function()
 		run({}, function(world)
 			world.on["open " .. PY .. " w"] = "nil"
-			world.pull()
+			eq(world.pull(), false)
 			world.expect({
 				"open /tmp/hs_mlx_dl_4321.py w",
 				"log error: MLX Python downloader open was refused: nil.",
@@ -103,7 +101,7 @@ helpers.describe("MLX download preparation refusals", function()
 	helpers.it("says when the launcher script cannot be opened or written", function()
 		run({}, function(world)
 			world.on["open " .. SH .. " w"] = "nil"
-			world.pull()
+			eq(world.pull(), false)
 			world.expect({
 				"open /tmp/hs_mlx_dl_4321.py w",
 				"open /tmp/hs_mlx_dl_4321.sh w",
@@ -252,7 +250,7 @@ helpers.describe("MLX download launcher task refusals", function()
 			}, "\n"))
 			eq(world.slots(), "download=free tail=free")
 			eq(world.pull(), false, "the slot was released, the second start is refused too")
-			helpers.assert_contains(table.concat(world.take(), "\n"), "cancelled launcher_start_refused")
+			world_support.assert_ended(table.concat(world.take(), "\n"), "launcher_start_refused")
 		end)
 	end)
 
@@ -262,7 +260,7 @@ helpers.describe("MLX download launcher task refusals", function()
 			eq(world.pull(), false)
 			local journal = table.concat(world.take(), "\n")
 			eq(journal:find("terminate", 1, true), nil, "a stopped task needs no signal")
-			helpers.assert_contains(journal, "cancelled launcher_start_refused")
+			world_support.assert_ended(journal, "launcher_start_refused")
 			eq(world.slots(), "download=free tail=free")
 		end)
 		run({}, function(world)
@@ -272,7 +270,7 @@ helpers.describe("MLX download launcher task refusals", function()
 			helpers.assert_contains(journal, "log error: MLX detached download launcher post-start "
 				.. "running-state probe was inconclusive: injected refusal at running launcher.\n"
 				.. "task terminate launcher\n")
-			helpers.assert_contains(journal, "cancelled launcher_start_refused")
+			world_support.assert_ended(journal, "launcher_start_refused")
 			eq(world.slots(), "download=launcher tail=free", "an unproven stop keeps the slot")
 			world.task("launcher").finish(15, "", "")
 			eq(world.slots(), "download=free tail=free")
@@ -311,12 +309,12 @@ helpers.describe("MLX download launcher task refusals, part 2", function()
 	helpers.it("reports a launcher that failed while it was being started", function()
 		run({}, function(world)
 			world.on["task start launcher | MLX detached download launcher"] = function()
-				world.task("launcher").finish(10, "no python\n", "")
+				world.task("launcher").finish(10, "no python\n", "warned\n")
 				return true
 			end
 			eq(world.pull(), false)
 			helpers.assert_contains(table.concat(world.take(), "\n"),
-				"(exit=10, step=interpreter_missing, cause=exit, pid=missing, sentinel in final output=no): no python.")
+				"(exit=10, step=interpreter_missing, cause=exit, pid=missing, sentinel in final output=no): no python | warned.")
 			eq(world.slots(), "download=free tail=free")
 		end)
 		run({}, function(world)
@@ -327,7 +325,7 @@ helpers.describe("MLX download launcher task refusals, part 2", function()
 			eq(world.pull(), false, "a refused start stays refused after an early end")
 			local journal = table.concat(world.take(), "\n")
 			eq(journal:find("terminate", 1, true), nil, "an ended task needs no signal")
-			helpers.assert_contains(journal, "cancelled launcher_start_refused")
+			world_support.assert_ended(journal, "launcher_start_refused")
 			eq(world.slots(), "download=free tail=free")
 		end)
 	end)
@@ -342,7 +340,7 @@ helpers.describe("MLX download launcher task refusals, part 2", function()
 			world.on["window update 0 | 0 | 1000000000 | one\n | nil"] = function() world.current = false end
 			eq(world.pull(), false)
 			local journal = table.concat(world.take(), "\n")
-			helpers.assert_contains(journal, "cancelled stale")
+			world_support.assert_ended(journal, "stale")
 			eq(journal:find("two", 1, true), nil)
 		end)
 	end)
@@ -393,7 +391,7 @@ helpers.describe("MLX download PID record", function()
 					local label = case[1] .. " " .. tostring(refusal)
 					eq(world.task("launcher").emit("__DLPID__:4242\n", ""), false, label)
 					local journal = table.concat(world.take(), "\n")
-					helpers.assert_contains(journal, "cancelled session_pid_write_failed\n", label)
+					world_support.assert_ended(journal, "session_pid_write_failed", label)
 					helpers.assert_contains(journal, "signal TERM pid=4242", label)
 				end)
 			end
