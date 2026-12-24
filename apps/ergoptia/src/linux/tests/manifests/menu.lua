@@ -6,4 +6,6 @@
 --- Test modules added for the menu and the tray.
 --- ==============================================================================
 
-return {}
+return {
+	"tests.unit.menu.renderer.test_renderer_malformed_entry",
+}
