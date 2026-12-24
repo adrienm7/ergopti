@@ -51,7 +51,8 @@ const MENU = Object.freeze([
 const STUDIO_TABS = Object.freeze([
 	['/lab', 'Éditer'],
 	['/lab/comparer', 'Analyser'],
-	['/lab/optimiser', 'Optimiser'],
+	// A tab of the analyser's own bar: the Lab's bar shows the analyser there.
+	['/lab/optimiser', 'Analyser'],
 	['/lab/essayer', 'Essayer'],
 	// The typing trainer's tab shows its product name (manifest/products.json).
 	['/lab/ergotype', products.name('trainer', 'display')]
@@ -319,7 +320,10 @@ async function exerciseSections(page, origin, basePath) {
 			);
 		assert.deepEqual(
 			tabs,
-			STUDIO_TABS.map(([, label]) => [label, label === current]),
+			[...new Set(STUDIO_TABS.map(([, label]) => label))].map((label) => [
+				label,
+				label === current
+			]),
 			'Studio tabs on ' + route
 		);
 	}
