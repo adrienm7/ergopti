@@ -89,6 +89,11 @@ assert.deepEqual(
 	{},
 	'only a run that starts a line is compared'
 );
+assert.deepEqual(
+	cloneCounts({ 'a.lua': `x ${RUN}`, 'b.lua': `z\n${RUN}` }),
+	{},
+	'nor from its second word'
+);
 assert.deepEqual(cloneCounts({ 'a.lua': `x y\n${RUN}\nz`, 'b.lua': `w\n${RUN}` }), {
 	'a.lua': 1,
 	'b.lua': 1
@@ -169,6 +174,11 @@ assert.deepEqual(
 	})['d/a.js'],
 	['d/b.js', 'd/c.js', 'd/e.cjs', 'd/f.mjs', 'd/g.ts', 'd/h/index.js', 'k.js', 'd/typed.ts'],
 	'each form a JavaScript import takes, without itself nor an unknown file'
+);
+assert.deepEqual(
+	graphOf({ 'a.lua': imports('lua', 'b'), 'b.lua': imports('lua') })['a.lua'],
+	['b.lua'],
+	'a file at the root'
 );
 assert.deepEqual(graphOf({ 'a.js': imports('js', './b.js.js'), 'b.js.ts': imports('js') }), {
 	'a.js': ['b.js.ts'],

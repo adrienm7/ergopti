@@ -249,6 +249,21 @@ for (const prefix of ['export ', 'export declare ', 'declare '])
 		prefix
 	);
 
+assert.deepEqual(
+	api({ 'x.ts': 'export type { a };\nexport { b };' }).items.map(({ name, kind }) => [name, kind]),
+	[
+		['a', 'type'],
+		['b', 'value']
+	],
+	'a type exported without a comment is still a type'
+);
+assert.deepEqual(read('export/* a */const a = 1;')[1], ['a'], 'a comment parts two words');
+assert.deepEqual(
+	read(`// ${'x'.repeat(500)}\nexport { a } from './y.js';`)[1],
+	['a < ./y.js'],
+	'far from the start of the file'
+);
+
 const undocumented = api({ 'x.js': 'export const a = 1;' });
 assert.deepEqual(undocumented, {
 	style: 'esm',

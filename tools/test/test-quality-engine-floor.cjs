@@ -86,6 +86,7 @@ for (const source of Object.keys(LATE))
 const onPage = (html) => scanPage(html).map((late) => `${late.line} ${late.name}`);
 const PAGES = {
 	'<p>\n<script>\na.at(0);\n</script>': ['3 .at()'],
+	'\n<script>a.at(0);</script>': ['2 .at()'],
 	'<script>a.at(0);</script>\n<SCRIPT>\nb.toSorted();</script>': ['1 .at()', '3 .toSorted()'],
 	'<script type="module">a.at(0);</script>': ['1 .at()'],
 	'<script type="text/javascript">a.at(0);</script>': ['1 .at()'],

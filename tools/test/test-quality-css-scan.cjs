@@ -185,6 +185,9 @@ const WEIGHTS = {
 	':local(#a)': [1, 0, 0],
 	':nth-child(2n of #a) b': [0, 1, 1],
 	':is(.a': [0, 1, 0],
+	'.a\\:.b': [0, 2, 0],
+	'.\\:a': [0, 1, 0],
+	'#\\:a': [1, 0, 0],
 	':is': [0, 1, 0]
 };
 for (const [selector, expected] of Object.entries(WEIGHTS))
