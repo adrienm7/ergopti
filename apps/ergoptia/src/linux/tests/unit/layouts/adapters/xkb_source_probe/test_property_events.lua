@@ -145,6 +145,12 @@ local function custody_cases()
 		for _, acquire in ipairs({ function() error("native failure") end, function() return 2 end }) do
 			retire_during(function(x) x.on.XGetEventData = acquire end,
 				"native-cookie-acquisition-unresolved", "context,display")
+			connected(function(probe, x)
+				x.send({ cookie = true })
+				x.on.XGetEventData = acquire
+				probe.read(MAP, 2)
+				helpers.assert_eq(select(2, probe.read(MAP, 2)), "native-cookie-retirement-pending", "it closed itself")
+			end)
 		end
 	end)
 

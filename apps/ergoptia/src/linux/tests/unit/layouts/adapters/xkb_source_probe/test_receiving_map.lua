@@ -54,7 +54,7 @@ local function scope_cases()
 	end)
 
 	helpers.it("reads Caps Lock from the bit the map gives it", function()
-		for _, case in ipairs({ { 1, 0, false }, { 1, 2, true }, { 1, 1, false }, { 1, 4, false }, { 0, 1, true }, { 3, 15, true },
+		for _, case in ipairs({ { 1, 0, false }, { 1, 2, true }, { 1, 1, false }, { 1, 4, false }, { 1, 8, false }, { 1, 6, true }, { 0, 1, true }, { 3, 15, true },
 			{ 3, 7, false }, { 31, 2147483648, true }, { 31, 2147483647, false } }) do
 			Receiving.settled(function(ports, x)
 				x.mod_indexes.Lock, x.state = case[1], { group = 0, base_mods = 0, latched_mods = 0, locked_mods = case[2] }
@@ -164,7 +164,7 @@ local function refusal_cases()
 			end), "component " .. component)
 		end
 		for _, name in ipairs({ "Shift", "Lock" }) do
-			helpers.assert_nil(inspected(function(x) x.mod_indexes[name] = 4294967295 end), name)
+			helpers.assert_nil(inspected(function(x) x.mod_indexes[name] = 32 end), name)
 		end
 	end)
 end
@@ -252,6 +252,14 @@ local function custody_cases()
 				helpers.assert_eq(x.count.XCloseDisplay, nil, label)
 			end)
 		end
+	end)
+
+	helpers.it("lets the display close after its inspections", function()
+		Receiving.settled(function(ports, x, probe)
+			for _ = 1, 2 do ports.inspect(MAP, 2, function() return "value" end) end
+			probe.close()
+			helpers.assert_eq(x:leaks(), "")
+		end)
 	end)
 
 	helpers.it("still releases the rest when one release fails", function()
