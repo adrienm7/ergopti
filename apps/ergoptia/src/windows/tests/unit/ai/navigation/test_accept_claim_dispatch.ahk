@@ -234,6 +234,10 @@ _LACD_FireTab() {
 		State.Calls := [], State.Answers["LLM_Menu_NavShiftTabTap"] := false, State.Answers["LLM_Tooltip_TryAcceptTab"] := true
 		AssertEqual(1, LLM_Tooltip_FireTabOrAccept([], Tap))
 		AssertEqual("LLM_Menu_NavShiftTabTap,LLM_Tooltip_TryAcceptTab", _LBF_Order(State), "an accepted Tab types nothing")
+		AssertEqual(0, _LBF_Args(State, "LLM_Menu_NavShiftTabTap")[1], "the chord reads the keyboard itself")
+		State.Calls := [], LLM_Tooltip_FireTabOrAccept()
+		AssertEqual(0, _LBF_Args(State, "LLM_Tooltip_TryAcceptTab")[1], "a Tab nobody vouches for is not the user's")
+		AssertEqual(0, _LBF_Args(State, "LLM_Tooltip_TryAcceptTab")[2].Length, "and declares no modifier")
 	}
 }
 Test("LLM accept Tab: a Tab navigates, accepts or is typed, never two of them", _LACD_FireTab)
