@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
+		"files": 4188,
+		"total": 18423,
 		"complex_function": 3172,
-		"dead_export": 873,
+		"dead_export": 825,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -292,15 +292,14 @@
 			"complex_function": 4
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/field_check/field_report.lua": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/field_check/report.lua": {
 			"dead_export": 3
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/field_run/in_app.lua": {
 			"complex_function": 1,
-			"dead_export": 3
+			"dead_export": 2
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/field_run/session_core.lua": {
 			"complex_function": 1,
@@ -314,13 +313,11 @@
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/healthcheck/share.lua": {
 			"complex_function": 5,
-			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/healthcheck/snapshot.lua": {
-			"complex_function": 1,
-			"dead_export": 3
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/reports/issue_link.lua": {
 			"complex_function": 2
@@ -329,12 +326,6 @@
 			"complex_function": 1,
 			"duplicate_block": 2,
 			"long_file": 1
-		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/runtime_log.lua": {
-			"dead_export": 2
-		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/gestures/engine/contact_join.lua": {
 			"complex_function": 1
@@ -537,9 +528,6 @@
 		"apps/ergoptia/src/_shared/platform/input/keycodes/evdev.lua": {
 			"complex_function": 1,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/platform/input/keycodes/evdev_abs.lua": {
-			"dead_export": 4
 		},
 		"apps/ergoptia/src/_shared/platform/input/keycodes/key_names.lua": {
 			"complex_function": 1
@@ -1742,27 +1730,16 @@
 			"long_file": 13,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/linux/diagnostics/adapters/session_check_ports.lua": {
-			"dead_export": 3
-		},
-		"apps/ergoptia/src/linux/diagnostics/adapters/tray_check_ports.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/linux/diagnostics/engine/field_check/session_check.lua": {
 			"complex_function": 4,
-			"dead_export": 7
-		},
-		"apps/ergoptia/src/linux/diagnostics/engine/field_check/setup_check.lua": {
-			"dead_export": 1
+			"dead_export": 6
 		},
 		"apps/ergoptia/src/linux/diagnostics/engine/field_check/tray_check.lua": {
 			"complex_function": 3,
-			"dead_export": 4,
 			"long_file": 3
 		},
 		"apps/ergoptia/src/linux/diagnostics/engine/field_run/field_run.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"duplicate_block": 2,
 			"long_file": 4,
 			"long_function": 1
@@ -5709,7 +5686,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/diagnostics/adapters/runtime_capture_port.lua": {
-			"dead_export": 2,
+			"dead_export": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -5718,7 +5695,7 @@
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/checks.lua": {
 			"complex_function": 2,
-			"dead_export": 8,
+			"dead_export": 2,
 			"import_cycle": 1,
 			"long_file": 5,
 			"long_function": 2
@@ -5736,15 +5713,12 @@
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/local_servers.lua": {
 			"dead_export": 1
 		},
-		"apps/ergoptia/src/macos/diagnostics/engine/field_check/log_signals.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/owned_activation.lua": {
 			"dead_export": 1
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/probes.lua": {
 			"complex_function": 5,
-			"dead_export": 21,
+			"dead_export": 10,
 			"import_cycle": 1,
 			"long_file": 10,
 			"long_function": 1
@@ -5754,7 +5728,7 @@
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/session.lua": {
 			"complex_function": 4,
-			"dead_export": 10
+			"dead_export": 6
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_check/tap_copy.lua": {
 			"complex_function": 1
@@ -12222,7 +12196,7 @@
 		},
 		"packages/services/ai/src/common/engine/local_servers/ports_core.lua": {
 			"complex_function": 2,
-			"dead_export": 7,
+			"dead_export": 6,
 			"duplicate_block": 2,
 			"long_file": 3
 		},
