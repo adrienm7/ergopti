@@ -40,6 +40,7 @@ var LayoutEditorModel = (function () {
 
 	/** A refused edit: a stable code and the path that refuses it. */
 	class EditError extends Error {
+		/** @param {string} code @param {string} path */
 		constructor(code, path) {
 			super(`${code}: ${path}`);
 			this.name = 'EditError';
@@ -72,7 +73,7 @@ var LayoutEditorModel = (function () {
 	// ======= 2/ Layers ========
 	// ==========================
 
-	/** The layers in declaration order. */
+	/** The layers in declaration order. @param {object} doc @returns {{id: string, required: string[], optional: string[]}[]} */
 	function layers(doc) {
 		return (doc.layers || []).map((layer) => ({
 			id: layer.id,
@@ -84,6 +85,7 @@ var LayoutEditorModel = (function () {
 	/**
 	 * What a key does on a layer: the platform override when one is given and
 	 * present, else the shared mapping.
+	 * @param {object} doc @param {string} layerId @param {string} code @param {'windows'|'macos'|'linux'|null} [platform]
 	 * @returns {{mapping: object, scope: string}|null}
 	 */
 	function mappingAt(doc, layerId, code, platform) {
@@ -96,8 +98,9 @@ var LayoutEditorModel = (function () {
 
 	/**
 	 * Sets or clears what a key does on a layer.
+	 * @param {object} doc @param {string} layerId @param {string} code @returns {object}
 	 * @param {object|null} mapping - A format mapping, or null to clear.
-	 * @param {string|null} platform - Null for every OS, else one OS.
+	 * @param {'windows'|'macos'|'linux'|null} [platform] - Null for every OS, else one OS.
 	 */
 	function setMapping(doc, layerId, code, mapping, platform) {
 		const next = editable(doc);
@@ -154,7 +157,7 @@ var LayoutEditorModel = (function () {
 		return used;
 	}
 
-	/** Adds a layer reached by holding its required modifiers. */
+	/** Adds a layer reached by holding its required modifiers. @param {object} doc @param {string} id @param {string[]} required @param {string[]} optional @returns {object} */
 	function addLayer(doc, id, required, optional) {
 		const next = editable(doc);
 		next.layers = next.layers || [];
@@ -162,7 +165,7 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
-	/** Every path naming a layer, a modifier or a dead key, for refusals. */
+	/** Every path naming a layer, a modifier or a dead key, for refusals. @param {object} doc @param {string} kind @param {string} id @returns {string[]} */
 	function references(doc, kind, id) {
 		const found = [];
 		(doc.layers || []).forEach((layer, index) => {
@@ -202,7 +205,7 @@ var LayoutEditorModel = (function () {
 		return found;
 	}
 
-	/** Removes a layer nothing refers to; the base layer stays. */
+	/** Removes a layer nothing refers to; the base layer stays. @param {object} doc @param {string} id @returns {object} */
 	function removeLayer(doc, id) {
 		if (id === 'base') throw new EditError('layer_base_required', 'layers.base');
 		const used = references(doc, 'layer', id);
@@ -216,7 +219,7 @@ var LayoutEditorModel = (function () {
 	// ======= 3/ Modifiers and dead keys =========
 	// ============================================
 
-	/** Adds or replaces a user-defined modifier (Kana, Roya, Loya...). */
+	/** Adds or replaces a user-defined modifier (Kana, Roya, Loya...). @param {object} doc @param {string} id @param {string} mode @param {string[]} keys @returns {object} */
 	function setModifier(doc, id, mode, keys) {
 		const next = editable(doc);
 		next.modifiers = (next.modifiers || []).filter((entry) => entry.id !== id);
@@ -224,6 +227,7 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
+	/** @param {object} doc @param {string} id @returns {object} */
 	function removeModifier(doc, id) {
 		const used = references(doc, 'modifier', id);
 		if (used.length) throw new EditError('modifier_in_use', used[0]);
@@ -233,7 +237,7 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
-	/** Adds a dead key, or changes its name and terminator, keeping its rules. */
+	/** Adds a dead key, or changes its name and terminator, keeping its rules. @param {object} doc @param {string} id @param {string} name @param {string} terminator @returns {object} */
 	function setDeadKey(doc, id, name, terminator) {
 		const next = editable(doc);
 		next.dead_keys = next.dead_keys || [];
@@ -248,6 +252,7 @@ var LayoutEditorModel = (function () {
 
 	/**
 	 * Sets one composition of a dead key.
+	 * @param {object} doc @param {string} id @param {string} input @returns {object}
 	 * @param {{text?: string, next?: string}|null} result - Null removes it.
 	 */
 	function setDeadRule(doc, id, input, result) {
@@ -262,6 +267,7 @@ var LayoutEditorModel = (function () {
 	/**
 	 * Sets one rule of a magic key's table: after this context, the key types
 	 * that text.
+	 * @param {object} doc @param {string} id @returns {object}
 	 * @param {string} after - One or two characters of text typed before.
 	 * @param {string|null} types - A text of one to context_keys.types_max
 	 *   characters; null removes the rule.
@@ -274,14 +280,14 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
-	/** Replaces every rule of a magic key's table at once (an imported table). */
+	/** Replaces every rule of a magic key's table at once (an imported table). @param {object} doc @param {string} id @param {{after: string, types: string}[]} rules @returns {object} */
 	function setMagicRules(doc, id, rules) {
 		const next = editable(doc);
 		magicTable(next, id).rules = rules.map((rule) => ({ after: rule.after, types: rule.types }));
 		return commit(next);
 	}
 
-	/** What a magic key types when no rule's context ends the text typed. */
+	/** What a magic key types when no rule's context ends the text typed. @param {object} doc @param {string} id @param {string} fallback @returns {object} */
 	function setMagicFallback(doc, id, fallback) {
 		const next = editable(doc);
 		magicTable(next, id).fallback = fallback;
@@ -290,6 +296,7 @@ var LayoutEditorModel = (function () {
 
 	/**
 	 * Adds an empty magic table, which no key need name.
+	 * @param {object} doc @param {string} id @returns {object}
 	 * @throws {EditError} magic_exists for an id the layout already has.
 	 */
 	function addMagicTable(doc, id) {
@@ -302,6 +309,7 @@ var LayoutEditorModel = (function () {
 
 	/**
 	 * Removes a magic table no key names.
+	 * @param {object} doc @param {string} id @returns {object}
 	 * @throws {EditError} magic_in_use naming the first key that types it.
 	 */
 	function removeMagicTable(doc, id) {
@@ -320,6 +328,7 @@ var LayoutEditorModel = (function () {
 		return entry;
 	}
 
+	/** @param {object} doc @param {string} id @returns {object} */
 	function removeDeadKey(doc, id) {
 		const used = references(doc, 'dead_key', id);
 		if (used.length) throw new EditError('dead_key_in_use', used[0]);
@@ -333,7 +342,7 @@ var LayoutEditorModel = (function () {
 	// ======= 4/ Keys, remap, shortcuts, holds =====
 	// ==============================================
 
-	/** Sets a key's properties (name, Caps Lock mode...), or clears them with null. */
+	/** Sets a key's properties (name, Caps Lock mode...), or clears them with null. @param {object} doc @param {string} code @param {object|null} properties @returns {object} */
 	function setKeyProperties(doc, code, properties) {
 		const next = editable(doc);
 		next.keys = next.keys || {};
@@ -346,6 +355,7 @@ var LayoutEditorModel = (function () {
 	/**
 	 * Makes every modifier combination of a key but the text levels act as another
 	 * physical key (keys.<code>.shortcut_key), or clears it with null.
+	 * @param {object} doc @param {string} code @param {string|null} target @returns {object}
 	 */
 	function setShortcutKey(doc, code, target) {
 		const properties = Object.assign({}, (doc.keys || {})[code]);
@@ -354,7 +364,7 @@ var LayoutEditorModel = (function () {
 		return setKeyProperties(doc, code, properties);
 	}
 
-	/** Makes a physical key act as another one ('' disables it), or clears it. */
+	/** Makes a physical key act as another one ('' disables it), or clears it. @param {object} doc @param {string} code @param {string|null} target @returns {object} */
 	function setRemap(doc, code, target) {
 		const next = editable(doc);
 		next.remap = next.remap || {};
@@ -366,7 +376,7 @@ var LayoutEditorModel = (function () {
 
 	const chordId = (key, modifiers) => `${key}:${modifiers.slice().sort().join(',')}`;
 
-	/** Adds or replaces a shortcut that sends another chord than the typed text. */
+	/** Adds or replaces a shortcut that sends another chord than the typed text. @param {object} doc @param {object} shortcut @returns {object} */
 	function setShortcut(doc, shortcut) {
 		const next = editable(doc);
 		const id = chordId(shortcut.key, shortcut.modifiers);
@@ -375,6 +385,7 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
+	/** @param {object} doc @param {string} key @param {string[]} modifiers @returns {object} */
 	function removeShortcut(doc, key, modifiers) {
 		const next = editable(doc);
 		const id = chordId(key, modifiers);
@@ -383,7 +394,7 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
-	/** Adds or replaces a key's tap-hold (tap mapping, hold layer or modifier). */
+	/** Adds or replaces a key's tap-hold (tap mapping, hold layer or modifier). @param {object} doc @param {object} entry @returns {object} */
 	function setTapHold(doc, entry) {
 		const next = editable(doc);
 		next.tap_holds = (next.tap_holds || []).filter((e) => e.key !== entry.key);
@@ -391,6 +402,7 @@ var LayoutEditorModel = (function () {
 		return commit(withMagicTables(next));
 	}
 
+	/** @param {object} doc @param {string} key @returns {object} */
 	function removeTapHold(doc, key) {
 		const next = editable(doc);
 		next.tap_holds = (next.tap_holds || []).filter((e) => e.key !== key);
@@ -398,7 +410,7 @@ var LayoutEditorModel = (function () {
 		return commit(withMagicTables(next));
 	}
 
-	/** Changes the layout metadata (name, description, author). */
+	/** Changes the layout metadata (name, description, author). @param {object} doc @param {object} fields @returns {object} */
 	function setLayout(doc, fields) {
 		const next = copy(doc);
 		for (const [field, value] of Object.entries(fields)) {
@@ -411,6 +423,7 @@ var LayoutEditorModel = (function () {
 	/**
 	 * Sets the keyboard the layout is for beyond ISO (physical.keyboard: 'jis'
 	 * or 'abnt'), or clears it with '' (an ISO keyboard).
+	 * @param {object} doc @param {string} keyboard @returns {object}
 	 */
 	function setKeyboard(doc, keyboard) {
 		const next = copy(doc);
@@ -419,7 +432,7 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
-	/** Changes one target's export settings, or clears them with null. */
+	/** Changes one target's export settings, or clears them with null. @param {object} doc @param {string|null} target @param {object|null} settings @returns {object} */
 	function setExport(doc, target, settings) {
 		const next = copy(doc);
 		next.exports = next.exports || {};
@@ -432,7 +445,8 @@ var LayoutEditorModel = (function () {
 	/**
 	 * Moves or copies what a key does on a layer to another key, KbdEdit's drag
 	 * and drop: a move swaps the two keys, a copy leaves the source as it was.
-	 * @param {boolean} keep - True copies, false swaps.
+	 * @param {object} doc @param {string} layerId @param {string} from @param {string} to @param {'windows'|'macos'|'linux'|null} [platform] @returns {object}
+	 * @param {boolean} [keep] - True copies, false swaps.
 	 */
 	function transferMapping(doc, layerId, from, to, platform, keep) {
 		if (from === to) return doc;
@@ -450,6 +464,7 @@ var LayoutEditorModel = (function () {
 	/**
 	 * The layer holding the other case of a layer: the same selector with Shift
 	 * added or removed, or null when the source has none.
+	 * @param {object} doc @param {string} layerId @returns {{id: string, upper: boolean}|null}
 	 */
 	function caseLayer(doc, layerId) {
 		const layer = doc.layers[layerIndex(doc, layerId)];
@@ -474,6 +489,7 @@ var LayoutEditorModel = (function () {
 	 * KbdEdit's automatic case mapping: sets a mapping and, when it types one
 	 * letter with a one-letter other case, fills that case on the case layer.
 	 * A non-empty partner cell is kept unless `overwrite` is set.
+	 * @param {object} doc @param {string} layerId @param {string} code @param {object|null} mapping @param {'windows'|'macos'|'linux'|null} [platform] @param {boolean} [overwrite]
 	 * @returns {object} The edited document.
 	 */
 	function setMappingWithCase(doc, layerId, code, mapping, platform, overwrite) {
@@ -492,6 +508,7 @@ var LayoutEditorModel = (function () {
 	/**
 	 * KbdEdit's « move all keys »: every shared mapping of a layer goes to
 	 * another layer, replacing its cells; `keep` copies instead of moving.
+	 * @param {object} doc @param {string} from @param {string} to @param {boolean} [keep] @returns {object}
 	 */
 	function transferLayer(doc, from, to, keep) {
 		if (from === to) return doc;
@@ -503,7 +520,7 @@ var LayoutEditorModel = (function () {
 		return commit(withMagicTables(next));
 	}
 
-	/** Replaces the Windows layout flags (KLLF and similar identifiers). */
+	/** Replaces the Windows layout flags (KLLF and similar identifiers). @param {object} doc @param {string[]} flags @returns {object} */
 	function setWindowsFlags(doc, flags) {
 		const next = editable(doc);
 		next.windows = next.windows || {};
@@ -515,7 +532,7 @@ var LayoutEditorModel = (function () {
 
 	const nlsId = (entry) => `${entry.key}:${entry.modifiers.slice().sort().join(',')}`;
 
-	/** Adds or replaces a Windows NLS special function on a key chord. */
+	/** Adds or replaces a Windows NLS special function on a key chord. @param {object} doc @param {object} entry @returns {object} */
 	function setNls(doc, entry) {
 		const next = editable(doc);
 		next.windows = next.windows || {};
@@ -524,6 +541,7 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
+	/** @param {object} doc @param {string} key @param {string[]} modifiers @returns {object} */
 	function removeNls(doc, key, modifiers) {
 		const next = editable(doc);
 		const id = nlsId({ key, modifiers });
@@ -553,6 +571,7 @@ var LayoutEditorModel = (function () {
 	 * one of its alternatives) whose required modifiers are all held, with
 	 * nothing held outside required and optional; the most specific wins. Held
 	 * modifiers may be sided (shift_left) or either-side (shift).
+	 * @param {object} doc
 	 * @param {string[]} held - Modifier ids.
 	 * @returns {string|null}
 	 */
@@ -570,8 +589,9 @@ var LayoutEditorModel = (function () {
 
 	/**
 	 * Types a sequence of key presses through the source.
+	 * @param {object} doc
 	 * @param {{code: string, held: string[]}[]} presses
-	 * @param {string|null} platform - The OS whose overrides apply.
+	 * @param {'windows'|'macos'|'linux'|null} [platform] - The OS whose overrides apply.
 	 * @returns {{text: string, pending: string|null}} The typed text and the dead
 	 *   key still waiting for its next key.
 	 */
@@ -638,6 +658,8 @@ var LayoutEditorModel = (function () {
 	// Modifiers a sent key keeps as a shortcut chord rather than typing a character.
 	const CHORD_MODIFIERS = new Set(['control', 'alt', 'meta']);
 
+	/** @typedef {{code?: string, held?: string[], text?: string, label?: string}} TypedEntry */
+
 	/**
 	 * The preview's typist: the source's emulation table for one OS, performed
 	 * by the shared web engine (LayoutSourceEmulation) on top of the native
@@ -646,6 +668,10 @@ var LayoutEditorModel = (function () {
 	 * a native press `{code, held}`, an emulated `{text}`, or a shortcut `{label}`.
 	 * @param {object} doc - A structured source.
 	 * @param {'macos'|'linux'|'windows'} platform
+	 * @returns {{owns: (code: string) => boolean,
+	 *   down: (code: string, held: string[], now: number) => TypedEntry[],
+	 *   up: (code: string, now: number) => TypedEntry[], tick: (now: number) => TypedEntry[],
+	 *   pendingThreshold: () => (number|null)}}
 	 */
 	function previewTypist(doc, platform) {
 		const session = LayoutSourceEmulation.newSession(
@@ -687,7 +713,7 @@ var LayoutEditorModel = (function () {
 		};
 	}
 
-	/** The kind of a mapping (text, dead_key, action, key, disabled, repeat or magic). */
+	/** The kind of a mapping (text, dead_key, action, key, disabled, repeat or magic). @param {object|null} mapping @returns {string|undefined} */
 	function kindOf(mapping) {
 		// A magic key with a text of its own (the ★ key) is a magic key first.
 		if (own(mapping, 'magic')) return 'magic';
@@ -750,6 +776,11 @@ var LayoutEditorModel = (function () {
 	/**
 	 * Undo and redo over document snapshots, each step named (the Studio's
 	 * one history, _shared/ui/edit_history.js, bounded by its HISTORY_LIMIT).
+	 * @param {object} doc
+	 * @returns {{current: () => object, reset: (next: object) => object, undo: () => object,
+	 *   redo: () => object, canUndo: () => boolean, canRedo: () => boolean,
+	 *   push: (next: object, label: {key: string, values?: object}) => object}} push: records the
+	 *   document an edit returned, under the name of that edit.
 	 */
 	function createHistory(doc) {
 		return ERGOPTI_EDIT_HISTORY.create(doc);

@@ -319,6 +319,14 @@ async function selfTestClassicScripts(work) {
 		pkg.publishConfig = { exports: { '.': target }, classicScripts };
 		fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
 		fs.writeFileSync(
+			path.join(dir, 'library.js'),
+			"function helper() { return 'library'; }\nexports.name = helper();\n"
+		);
+		fs.writeFileSync(
+			path.join(dir, 'user.js'),
+			'var ENGINE = { ids: () => [LIBRARY.name], keys: () => [typeof helper] };\n'
+		);
+		fs.writeFileSync(
 			path.join(dir, 'data.js'),
 			"var DATA = { list: [{ id: 'ours' }, { id: 'theirs' }], secret: 1, unit: 2 };\n"
 		);
@@ -339,6 +347,10 @@ async function selfTestClassicScripts(work) {
 	};
 	assert.equal(await pack({ unit: true, list: ['ours'] }), 'ours unit,list\n');
 	assert.equal(await pack({ list: ['ours'] }, { globals: { engine: 'ENGINE' } }), 'ours\n');
+	// A CommonJS library's exports become a global; a name of its own stays its own.
+	const commonjs = { 'library.js': 'LIBRARY' };
+	const library = { scripts: ['library.js', 'user.js'], global: 'ENGINE', commonjs };
+	assert.equal(await pack({ list: ['ours'] }, library), 'library undefined\n');
 	await assert.rejects(
 		pack({ list: ['ours'] }, { globals: { engine: 'GONE' } }),
 		/the scripts define no GONE/
