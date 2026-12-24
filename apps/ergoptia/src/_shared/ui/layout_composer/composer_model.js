@@ -287,6 +287,24 @@ var LayoutComposer = (function () {
 	}
 
 	/**
+	 * The line of the file a position of its comment-free text comes from.
+	 * @param {string} text - The file content stripComments accepted.
+	 * @param {number} offset - A position in what stripComments returned.
+	 * @returns {number} The 1-based line.
+	 */
+	function sourceLine(text, offset) {
+		let position = 0;
+		let left = offset;
+		for (;;) {
+			const start = text.indexOf('<!--', position);
+			if (start === -1 || start - position > left) break;
+			left -= start - position;
+			position = text.indexOf('-->', start + 4) + 3;
+		}
+		return text.slice(0, position + left).split('\n').length;
+	}
+
+	/**
 	 * Reads the text of a .keylayout into the maps the readers walk.
 	 * @param {string} text - The file content.
 	 * @returns {object} Name, layouts, mapSet, defaultIndex, selects, keyMapSets,
@@ -321,10 +339,11 @@ var LayoutComposer = (function () {
 		while ((match = TAG_PATTERN.exec(body)) !== null) readStarts.add(match.index);
 		KNOWN_TAG_START_PATTERN.lastIndex = 0;
 		while ((match = KNOWN_TAG_START_PATTERN.exec(body)) !== null) {
-			if (!readStarts.has(match.index)) {
-				const line = body.slice(0, match.index).split('\n').length;
-				throw new ComposerError('keylayout_malformed_tag', `line ${line}`);
-			}
+			if (!readStarts.has(match.index))
+				throw new ComposerError(
+					'keylayout_malformed_tag',
+					`line ${sourceLine(text, match.index)}`
+				);
 		}
 		TAG_PATTERN.lastIndex = 0;
 		while ((match = TAG_PATTERN.exec(body)) !== null) {
@@ -926,8 +945,7 @@ var LayoutComposer = (function () {
 	 * or by the end, is written "_-", so the first separator always ends the id
 	 * and two sources never share a name.
 	 */
-	const renamed = (source, name) =>
-		source.replace(/_(?=[_-]|$)/g, '_-') + STATE_SEPARATOR + name;
+	const renamed = (source, name) => source.replace(/_(?=[_-]|$)/g, '_-') + STATE_SEPARATOR + name;
 
 	const renameState = (source, state) =>
 		state === NEUTRAL_STATE ? NEUTRAL_STATE : renamed(source, state);
