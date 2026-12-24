@@ -27,9 +27,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const { REPO_ROOT } = require('../lib/paths.cjs');
 const { scriptTokens } = require('../lib/script-source.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const FALSY = new Set(['nil', 'false']);
 const TEST_PATH = /(^|\/)tests?\//;
 
@@ -88,16 +88,16 @@ for (const [source, lines] of samples) {
 }
 
 const files = execFileSync('git', ['ls-files', '-z', '--', '*.lua'], {
-	cwd: ROOT,
+	cwd: REPO_ROOT,
 	encoding: 'utf8',
 	maxBuffer: 64 * 1024 * 1024
 })
 	.split('\0')
-	.filter((file) => file && !TEST_PATH.test(file) && fs.existsSync(path.join(ROOT, file)));
+	.filter((file) => file && !TEST_PATH.test(file) && fs.existsSync(path.join(REPO_ROOT, file)));
 assert.ok(files.length >= 200, `scanned only ${files.length} Lua file(s): the selection is broken`);
 
 const errors = files.flatMap((file) =>
-	falsyTernaries(fs.readFileSync(path.join(ROOT, file), 'utf8')).map(
+	falsyTernaries(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')).map(
 		({ line, value }) =>
 			`${file}:${line}: \`x and ${value} or y\` always gives y, because \`x and ${value}\` is never ` +
 			'true. Write an if: `local reason = nil; if not ok then reason = y end`, or return from ' +
