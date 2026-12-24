@@ -94,9 +94,9 @@ When adding new domain logic, add corresponding tests to
 `scripts/test-mutation-targets.cjs` that assert the boundary conditions of the
 new code. The goal is to keep the score in the green band (≥ 80%).
 
-## The Lua and AutoHotkey drivers
+## The Lua, AutoHotkey and Python code
 
-Stryker knows neither language, so `tools/mutation/` covers them with the same
+Stryker knows none of these languages, so `tools/mutation/` covers them with the same
 rule: every mutant is killed by a unit test, or named one by one as equivalent
 with the reason nothing can observe it.
 
@@ -105,7 +105,7 @@ npm run test:mutation-drivers -- tools/mutation/modules/shared-dictionary.mutati
 ```
 
 - One `tools/mutation/modules/<name>.mutation.json` per module names the lanes
-  (`linux`, `macos`, `windows`), the files to mutate and, to go faster, the unit
+  (`linux`, `macos`, `windows`, `python`), the files to mutate and, to go faster, the unit
   tests that may kill them. A shared file mutated in two lanes is killed by
   either one.
 - Name a module's package source, never its mount: both receive the mutant.
@@ -118,3 +118,10 @@ npm run test:mutation-drivers -- tools/mutation/modules/shared-dictionary.mutati
   without running the code.
 - The AutoHotkey lane runs under Wine (skill `verify-change`, section 1b) and
   takes several seconds per mutant.
+- The Python lane needs CPython 3.12+ on Linux or macOS, and its target names
+  its `tests`: unittest files, plain scripts, and the Node or Bash checks
+  (`test-*.cjs`, `test_*.sh`) that run Python code. A file whose name does not
+  start with `test_` or `test-`, or end with `_test`, is a helper and is skipped.
+- It runs only the test cases that reach the mutated statement, each in its own
+  process, and leaves out, with a message, a test that turns red when only a
+  comment of the source changes.
