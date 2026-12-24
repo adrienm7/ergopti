@@ -3,7 +3,7 @@
 The "To confirm on the Windows PC" lines of `TODO-tests-windows.md` ask for
 things only a real driver shows: a tray row clicked, a dialog opened, a window
 titled, a reload followed. `tools/maintainer/windows-live-checks.cjs` runs the
-ones that can be automated against a real `ErgoptiPlus.ahk` booted from the
+ones that can be automated against a real `Ergoptia.ahk` booted from the
 working tree in an isolated profile, and reports one verdict per check. What it
 cannot do is the short manual list at the end of this page.
 
@@ -36,6 +36,7 @@ node tools/maintainer/windows-live-checks.cjs --list
 node tools/maintainer/windows-live-checks.cjs --only tap-delay-row,reload-command
 node tools/maintainer/windows-live-checks.cjs                  # every check
 node tools/maintainer/windows-live-checks.cjs --keep           # keep the scratch tree
+node tools/maintainer/windows-live-checks.cjs --strict         # « not executed » is red too
 node tools/maintainer/windows-live-checks.cjs --without-fix-of <commit[,commit]>
 ```
 
@@ -47,9 +48,13 @@ Run it when the machine is not busy: one driver needs about 400 MB, and under
 memory pressure the Versions window falls back to its native form, which is
 reported as "not executed".
 
+The complete CI runs every check with `--strict` on a hosted Windows Server
+desktop (job « Windows live checks » of `unstable-tests.yml`). A PC run still
+says more: Windows 11, a real keyboard, the user's own layout and scale.
+
 ## Real keys and a driver already running
 
-A check that types real keys refuses to run while another ErgoptiPlus driver
+A check that types real keys refuses to run while another driver of the application
 (the maintainer's own, a build under test) is on the desktop: close it first.
 Two drivers each act on the same keys, so the session's typing comes out
 doubled. A session started beside one boots paused and owns no input, and the
@@ -103,7 +108,7 @@ single-owner mutex.
 ## What stays manual
 
 Press, look for, and bring back the lines named. The driver logs are in
-`%LOCALAPPDATA%\Ergoptia\logs` (`ErgoptiPlus_<date>.log`; `today.log` holds
+`%LOCALAPPDATA%\Ergoptia\logs` (`Ergoptia_<date>.log`; `today.log` holds
 the typed-keys ledger).
 
 1. **Win+S, what leaves the driver.** In Notepad type each text, select it,
