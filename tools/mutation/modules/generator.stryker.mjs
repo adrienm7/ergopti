@@ -4,10 +4,8 @@
  * ==============================================================================
  * MODULE: Layout Generator Mutation Configuration
  * DESCRIPTION:
- * Runs Stryker on the JavaScript of packages/layout/generator with the
- * package's own unit tests (generator.harness.cjs):
- *
- *   npx stryker run tools/mutation/modules/generator.stryker.mjs
+ * Runs Stryker on the JavaScript of @ergopti/generator with the package's own
+ * unit tests (generator.harness.cjs): npx stryker run <this file>.
  *
  * FEATURES & RATIONALE:
  * 1. GENERATOR_SOURCE=klc.cjs mutates that one file and runs its own tests
@@ -22,19 +20,22 @@ import os from 'node:os';
 import paths from '../../lib/repo-paths.cjs';
 
 const SOURCE = process.env.GENERATOR_SOURCE || '';
+const modules = paths.rel('tools', 'mutation', 'modules');
 const common = paths.rel('generator', 'src', 'common');
 const mutate = SOURCE ? [`${common}/**/${SOURCE}`] : [`${common}/**/*.cjs`, `${common}/**/*.js`];
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 export default {
 	testRunner: 'command',
-	commandRunner: { command: `node tools/mutation/modules/generator.harness.cjs ${SOURCE}`.trim() },
+	commandRunner: { command: `node ${modules}/generator.harness.cjs ${SOURCE}`.trim() },
 	mutate,
-	// The package needs nothing of the repository: the sandbox holds it alone.
+	// The sandbox holds the package, this harness and what resolves its paths.
 	ignorePatterns: [
 		'**',
 		`!${paths.rel('generator')}/**`,
-		'!tools/mutation/modules/**',
+		`!${modules}/**`,
+		`!${paths.rel('tools.lib')}/repo-paths.cjs`,
+		'!manifest/paths.json',
 		'!package.json'
 	],
 	reporters: ['clear-text', 'json'],

@@ -20,7 +20,7 @@ const { test } = require('node:test');
 const Build = require('../../../src/common/kbd-dll/build.cjs');
 const { NO_FAKE_TOOLS, withFakeTools } = require('./lib/build-fixtures.cjs');
 const { MINIMAL_C } = require('./lib/emit-c-expected.cjs');
-const { emptyModel } = require('./lib/emit-c-fixtures.cjs');
+const { bannerFile, emptyModel } = require('./lib/emit-c-fixtures.cjs');
 
 const skip = NO_FAKE_TOOLS;
 
@@ -100,7 +100,7 @@ test('the build writes the three sources, and returns them with the images', { s
 	withFakeTools({}, ({ seen }) => {
 		const { sources, dlls } = Build.buildDlls(emptyModel());
 		assert.deepEqual(Object.keys(sources).sort(), ['c', 'def', 'rc']);
-		assert.equal(sources.c, MINIMAL_C);
+		assert.equal(bannerFile(sources.c), MINIMAL_C);
 		assert.match(sources.rc, /^\/\/ ergopti\.rc: .*\nSTRINGTABLE\n/);
 		assert.equal(sources.def, 'LIBRARY ergopti\nEXPORTS\n\tKbdLayerDescriptor @1\n');
 		assert.deepEqual(seen(), {
