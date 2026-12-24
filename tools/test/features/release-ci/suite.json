@@ -471,6 +471,7 @@
 		},
 		{
 			"id": "check-scans",
+			"always": true,
 			"ordinal": 973,
 			"name": "a new file runs every JS check that reads its whole folder, though none names it",
 			"cmd": "node",
