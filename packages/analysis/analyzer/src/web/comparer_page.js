@@ -577,6 +577,8 @@
 		const own = new Set(imported.map((layout) => layout.id));
 		// Whether the host's store has yet to hand over the layouts it keeps.
 		let storePending = Boolean(HOST.store);
+		// Said after each comparison too, whose own status would hide it.
+		let storeFailure = '';
 		// Whether the presets' lists are drawn (wirePresets), so a save can mark the one in use.
 		let presetsReady = false;
 		const layouts = E.libraryLayouts()
@@ -1440,13 +1442,12 @@
 					layouts: compared,
 					tablesOf
 				});
-			showStatus(
-				t('layout_analysis.status.ready', {
-					count: state.results.length,
-					chars: format(tables.totalChars, 0),
-					ms
-				})
-			);
+			const ready = t('layout_analysis.status.ready', {
+				count: state.results.length,
+				chars: format(tables.totalChars, 0),
+				ms
+			});
+			showStatus([ready, storeFailure].filter(Boolean).join(' '));
 			render();
 		}
 
@@ -8177,7 +8178,8 @@
 						storePending = false;
 						fillTableOptions();
 						render();
-						showStatus(t('layout_analysis.status.store_failed'));
+						storeFailure = t('layout_analysis.status.store_failed');
+						showStatus(storeFailure);
 					}
 				);
 		}
