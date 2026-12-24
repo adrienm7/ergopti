@@ -311,8 +311,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   with its Accessibility rights. Comparing the sources does not detect altered bytecode. It needs an authenticated
   cache, for example signed with a key kept in the Keychain; whether that is feasible and keeps the gain is not known.
   Linux's package (docs/memory/maintainer-decisions.md, 2026-11-11) is a different case: it belongs to the installed
-  tree. (3) Independent of the cache: `core/fs/adapters/toml_cache.lua` already runs Lua files from that same folder
-  (the parsed hotstring files). Load them as data, or authenticate them.
+  tree.
 - **Owned runtime reinstall over a complete install (field log 2026-12-16, 1.2.0).** Fixed: the install's stale step
   now retires the VirtualHIDDevice job, its plist and its ledger too (the first-install helper refused a loaded job
   after publishing, so every reinstall ended `install_cleanup_pending`); the shell relays the helper's trail after a
@@ -324,9 +323,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build. The
   application name placeholder is done (`{@app}`, filled by `_shared/core/i18n/engine/product_names.lua`).
 - **Localized-reason leftovers (2026-12-16).** The sweep moved every raw reason it found into the log
-  (tools/test/test-i18n-no-raw-reasons.cjs guards the call sites). Left: the AI benchmark's progress banner still
-  shows English labels (`%dw sequential`, `start`, `stop`, \_shared/ai/engine/benchmark_runner.lua); a
-  `layout.game_chat_vision` map split by 1.1.3 on macOS is not rebuilt (its members are tables, which a nested path
+  (tools/test/test-i18n-no-raw-reasons.cjs guards the call sites). Left: a `layout.game_chat_vision` map split by 1.1.3 on macOS is not rebuilt (its members are tables, which a nested path
   cannot tell from the bundle identifier) and keeps its outdated-entry warning.
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
   authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
