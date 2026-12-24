@@ -22,9 +22,14 @@ const rules = (essential, optional) => {
 	return json;
 };
 const rule = (keys, text, extra) => ({ keys, text, ...extra });
+const long = 'x'.repeat(256);
 
-module.exports = async () => {
-	const long = 'x'.repeat(256);
+// ====================================
+// ======= 1/ Magic rules =============
+// ====================================
+
+/** The rules a magic table holds. */
+function magicRules() {
 	const read = F.fromKawalyzerRules(
 		JSON.stringify(
 			rules(
@@ -49,7 +54,14 @@ module.exports = async () => {
 		{ after: 'e', types: 'st' }
 	]);
 	assert.deepStrictEqual(read.unmapped, []);
+}
 
+// ====================================
+// ======= 2/ Left out ================
+// ====================================
+
+/** Why the other rules stay out. */
+function leftOut() {
 	// Every other rule stays out, with its reason.
 	const cases = [
 		['kawalyzer_not_magic', rule('ab', 'abc')],
@@ -92,7 +104,14 @@ module.exports = async () => {
 			['be', 'kawalyzer_duplicate']
 		]
 	);
+}
 
+// ====================================
+// ======= 3/ Refusals ================
+// ====================================
+
+/** Documents and rules that are refused. */
+function damaged() {
 	// A document that is not a replacements file.
 	const array = Object.assign([], { essentialCorrections: [] });
 	const callable = Object.assign(() => {}, { essentialCorrections: [] });
@@ -129,4 +148,10 @@ module.exports = async () => {
 	const two = F.fromKawalyzerRules(rules([rule('qu#', 'que'), rule('qu#', 'qui')]));
 	assert.deepStrictEqual(two.rules, [{ after: 'qu', types: 'e' }]);
 	assert.equal(two.unmapped[0]?.reason, 'kawalyzer_duplicate');
+}
+
+module.exports = async () => {
+	magicRules();
+	leftOut();
+	damaged();
 };

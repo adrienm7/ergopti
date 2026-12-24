@@ -170,29 +170,17 @@ function accentComposition() {
 
 /** Kalamine json. */
 function kalamineJson() {
-	const names = {
-		'**': 'odk',
-		'*`': 'grave',
-		'*‟': 'doublegrave',
-		'*´': 'acute',
-		'*”': 'doubleacute',
-		'*^': 'circumflex',
-		'*ˇ': 'caron',
-		'*˘': 'breve',
-		'*⁻': 'invertedbreve',
-		'*~': 'tilde',
-		'*¯': 'macron',
-		'*¨': 'diaeresis',
-		'*˚': 'abovering',
-		'*¸': 'cedilla',
-		'*,': 'belowcomma',
-		'*˛': 'ogonek',
-		'*/': 'stroke',
-		'*˙': 'abovedot',
-		'*.': 'belowdot',
-		'*µ': 'greek',
-		'*¤': 'currency'
-	};
+	// Kalamine's dead keys, « id:name ».
+	const names = Object.fromEntries(
+		[
+			'**:odk *`:grave *‟:doublegrave *´:acute *”:doubleacute *^:circumflex *ˇ:caron',
+			'*˘:breve *⁻:invertedbreve *~:tilde *¯:macron *¨:diaeresis *˚:abovering *¸:cedilla',
+			'*,:belowcomma *˛:ogonek */:stroke *˙:abovedot *.:belowdot *µ:greek *¤:currency'
+		]
+			.join(' ')
+			.split(' ')
+			.map((word) => word.split(':'))
+	);
 	for (const [id, name] of Object.entries(names)) {
 		const out = F.fromKalamineJson({ keymap: { KeyA: [id] }, deadkeys: { [id]: { z: 'Z' } } });
 		assert.deepStrictEqual(out.layout.rows.KeyA, row({ dead: name }), id);

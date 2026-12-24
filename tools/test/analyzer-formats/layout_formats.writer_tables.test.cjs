@@ -147,11 +147,15 @@ function klaErgodox() {
 		74: 9,
 		75: 13
 	};
-	const ergodoxFingers = [
-		1, 1, 2, 3, 4, 4, 4, 7, 7, 7, 8, 9, 10, 10, 1, 1, 2, 3, 4, 4, 4, 7, 7, 7, 8, 9, 10, 10, 1, 1, 2,
-		3, 4, 4, 7, 7, 8, 9, 10, 10, 1, 1, 2, 3, 4, 4, 4, 7, 7, 7, 8, 9, 10, 10, 1, 1, 2, 3, 4, 7, 8, 9,
-		10, 10, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6
-	];
+	// The finger of each index, fourteen indexes a line.
+	const ergodoxFingers = `1 1 2 3 4 4 4 7 7 7 8 9 10 10
+		1 1 2 3 4 4 4 7 7 7 8 9 10 10
+		1 1 2 3 4 4 7 7 8 9 10 10 1 1
+		2 3 4 4 4 7 7 7 8 9 10 10 1 1
+		2 3 4 7 8 9 10 10 5 5 5 5 5 5
+		6 6 6 6 6 6`
+		.split(/\s+/)
+		.map(Number);
 	const all = Object.keys(ergodox);
 	const full = layout(
 		Object.fromEntries(all.map((code, i) => [code, row(String.fromCodePoint(0x4e00 + i))]))
