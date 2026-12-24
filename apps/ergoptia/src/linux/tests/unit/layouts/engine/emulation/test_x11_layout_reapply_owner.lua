@@ -149,6 +149,12 @@ local function collaborators()
 			assert_stopped(stage, case[2], name)
 			helpers.assert_eq(stage.owner.arm("bepo"), false, name .. ": a stopped owner never starts again")
 		end
+		local ended = stage_of({ start_process = function(_, _, _, on_done)
+			on_done({ stderr = "no display" })
+			return { started = true, is_settled = function() return true end }
+		end })
+		helpers.assert_eq(ended.owner.arm("bepo"), false, "a worker that ended while it started watches nothing")
+		assert_stopped(ended, "no display")
 		local operation = { started = false, cancels = 0 }
 		function operation:is_settled() return false end
 		function operation:cancel() self.cancels = self.cancels + 1 end
@@ -171,6 +177,9 @@ local function worker_lines()
 		assert_stopped(burst)
 		burst.feed("keymap\n")
 		helpers.assert_eq(#burst.timers, 0, "nothing is read after the end")
+		local blank = watching()
+		blank.feed("\n")
+		assert_stopped(blank, nil, "an empty line is no event")
 	end)
 
 	helpers.it("takes one readiness", function()
@@ -186,7 +195,9 @@ local function worker_lines()
 			stage.settled = true
 			stage.spawned[1].exit(case[1])
 			assert_stopped(stage, case[2], name)
-			helpers.assert_eq(stage.logged.warn[1]:find("%s%)"), nil, "no trailing blank from the worker")
+			local reason = stage.logged.warn[1]:match("%((.*)%)%.$")
+			if case[2] then helpers.assert_eq(reason:sub(-#case[2]), case[2], "the worker's words, without their last blank")
+			else helpers.assert_nil(reason:find(":", 1, true), name .. ": a silent worker is given no words") end
 			stage.spawned[1].exit(case[1])
 			helpers.assert_eq({ #stage.logged.warn, stage.cancels }, { 1, 0 }, name)
 		end
