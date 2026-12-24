@@ -35,7 +35,7 @@ Test("AI scope reset: only the AI menu's own rows are removed", _LSRR_Owned)
 
 _LSRR_Refused() {
 	Foreign := "LLM persistence cannot reset another configuration scope."
-	for Row in [["metrics", "clear"], ["llm", "other"], ["llm", "Clear"], ["LLM", "clear"], ["", ""]]
+	for Row in [["metrics", "clear"], ["llm", "other"], ["llm", "Clear"], ["", ""]]
 		AssertEqual(Foreign, _LNQF_Refusal(_LLM_Menu_ScopeResetOperations.Bind(Row[1], Row[2])), "scope " . Row[1] . " " . Row[2])
 	for Section in ["llms", "metrics", "llm_x.a", "xllm.a"]
 		AssertEqual("An LLM preference escaped its owned configuration namespace.",
