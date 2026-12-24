@@ -4,7 +4,7 @@
 --- MODULE: Linux Unit Test Module Manifest
 --- DESCRIPTION:
 --- Exact checked inventory of every test module the Linux runner must discover:
---- the unit modules here, then those of test_manifest_network.lua and
+--- those of test_manifest_network.lua, the unit modules here, then those of
 --- test_manifest_meta.lua.
 --- Adding, removing or renaming a test requires updating this list in the same
 --- change so partial discovery can never masquerade as a green suite.
@@ -1049,8 +1049,11 @@ local MODULES = {
 	"tests.unit.diagnostics.engine.field_check.test_values_translated",
 	"tests.unit.diagnostics.ui.test_report_shortcut",
 }
-for _, part in ipairs({ require("tests.test_manifest_network"), require("tests.test_manifest_meta") }) do
-	for _, module_name in ipairs(part) do MODULES[#MODULES + 1] = module_name end
+-- The network checks count what the logger reports: they run before any module that
+-- may already have reported the same failure.
+local ALL = {}
+for _, part in ipairs({ require("tests.test_manifest_network"), MODULES, require("tests.test_manifest_meta") }) do
+	for _, module_name in ipairs(part) do ALL[#ALL + 1] = module_name end
 end
 
-return MODULES
+return ALL
