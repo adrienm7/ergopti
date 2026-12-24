@@ -44,7 +44,7 @@ test('a click fixes a key, a second one frees it, and the choice is kept', () =>
 	press(page, 'lo-pin-board', 'KeyQ');
 	press(page, 'lo-pin-board', 'KeyE');
 	assert.deepEqual(pressedOn(page, 'lo-pin-board'), ['KeyE', 'KeyQ']);
-	assert.deepEqual(page.local.json(SAVED).pinnedCodes, ['KeyQ', 'KeyE']);
+	assert.deepEqual(page.local.json(SAVED).pinnedCodes, ['KeyE', 'KeyQ']);
 	press(page, 'lo-pin-board', 'KeyQ');
 	assert.deepEqual(pressedOn(page, 'lo-pin-board'), ['KeyE']);
 	assert.deepEqual(page.local.json(SAVED).pinnedCodes, ['KeyE']);
@@ -97,7 +97,7 @@ test('the QWERTY board names its letters only and keeps the ones clicked', () =>
 	press(page, 'lo-qwerty-board', 'KeyZ');
 	press(page, 'lo-qwerty-board', 'KeyA');
 	assert.deepEqual(pressedOn(page, 'lo-qwerty-board'), ['KeyA', 'KeyZ']);
-	assert.deepEqual(page.local.json(SAVED).qwertyPins, ['z', 'a']);
+	assert.deepEqual(page.local.json(SAVED).qwertyPins, ['a', 'z']);
 	press(page, 'lo-qwerty-board', 'KeyZ');
 	assert.deepEqual(pressedOn(page, 'lo-qwerty-board'), ['KeyA']);
 	assert.deepEqual(page.local.json(SAVED).qwertyPins, ['a']);

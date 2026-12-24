@@ -211,6 +211,15 @@
 	const VERDICT_MARKS = { small_gap: '≈', optimized_ahead: '▲', existing_better: '★' };
 	const GAP_MARKS = { behind: '▼', ahead: '▲', same: '=' };
 
+	/** Makes a document's elements: a tag, its classes (null for none) and its text. */
+	const elementsOf = (doc) => (tag, className, text) => {
+		const node = doc.createElement(tag);
+		if (className) node.className = className;
+		// No text given leaves the node empty.
+		node.textContent = text;
+		return node;
+	};
+
 	/**
 	 * The card that compares the optimized layout with the library: the
 	 * verdict in words, the best-scoring existing layout with its score, and the most alike layouts as bars, each with its score
@@ -227,13 +236,7 @@
 	 */
 	function libraryCard(doc, summary, deps) {
 		const { t, number, onOpen } = deps;
-		const el = (tag, className, text) => {
-			const node = doc.createElement(tag);
-			if (className) node.className = className;
-			// No text given leaves the node empty.
-			node.textContent = text;
-			return node;
-		};
+		const el = elementsOf(doc);
 		const percent = (value) => t('layout_optimizer.library.percent', { value: number(value, 1) });
 		// The verdict's gap and threshold are fractions of a %: two digits.
 		const finePercent = (value) =>
@@ -427,13 +430,7 @@
 		/** Translates a locale key (info_popover.js t(): numbers as every number shown). */
 		const t = (key, values) => window.LAYOUT_ANALYSIS_INFO.t(key, values);
 
-		function el(tag, className, text) {
-			const node = document.createElement(tag);
-			if (className) node.className = className;
-			// No text given leaves the node empty.
-			node.textContent = text;
-			return node;
-		}
+		const el = elementsOf(document);
 
 		const number = formatNumber;
 		// A number and its unit, tied by a no-break space (info_popover.js).
@@ -738,6 +735,25 @@
 				select.focus({ preventScroll: true });
 				select.scrollIntoView({ block: 'nearest' });
 			}
+		}
+
+		/**
+		 * Takes the layout « Optimize this layout » handed over (its id waits in
+		 * this tab's storage) and follows the editor's list, before the first
+		 * board and the history: both begin on the start chosen.
+		 */
+		function followEditor() {
+			const handed = FILES.takeOptimizerHandoff();
+			if (handed) {
+				if (handed !== (state.savedStart || $('lo-start').value)) state.pinnedCodes.clear();
+				state.savedStart = handed;
+				state.handedStart = handed;
+			}
+			FILES.onEditorLayouts((layouts) => {
+				state.editorLayouts = Array.isArray(layouts) ? layouts : [];
+				fillStarts();
+				if (restored) drawPinBoards();
+			});
 		}
 
 		/** Whether an id is one « Éditer » publishes its layouts under. */
@@ -2347,7 +2363,7 @@
 			if (!state.preparedMark) measureStart();
 		}
 
-		/** Another start or corpus: the swaps found and the start's score are stale. */
+		/** Another start or corpus: the swaps and the score found are stale. */
 		function staleAnswers() {
 			foundSwaps = null;
 			swapsView.stale();
@@ -2396,19 +2412,32 @@
 			else location.href = new URL(`${page}${location.search}`, BASE).href;
 		}
 
+		const openComparerPage = () =>
+			openTab(FILES.OPEN_COMPARER_MESSAGE, '../layout_analysis/index.html');
+
+		/** Leaves a layout in this tab's storage, then opens the tool that takes it. */
+		function handOver(leave, open) {
+			try {
+				leave();
+			} catch (error) {
+				setStatus(errorText(error.code, error.message), true);
+				return;
+			}
+			open();
+		}
+		const handToEditor = (layout, intent) =>
+			handOver(
+				() => FILES.handOffToEditor(layout, intent),
+				() => openTab(FILES.OPEN_EDITOR_MESSAGE, '../layout_editor/index.html')
+			);
+
 		/** Opens a layout in « Éditer »: the app's own tab, or the site's page. */
 		function openInEditor(layout) {
 			if (typeof HOST.openEditor === 'function') {
 				HOST.openEditor(layout);
 				return;
 			}
-			try {
-				FILES.handOffToEditor(layout);
-			} catch (error) {
-				setStatus(errorText(error.code, error.message), true);
-				return;
-			}
-			openTab(FILES.OPEN_EDITOR_MESSAGE, '../layout_editor/index.html');
+			handToEditor(layout);
 		}
 
 		/**
@@ -2420,13 +2449,7 @@
 				HOST.openComparer(layout);
 				return;
 			}
-			try {
-				FILES.handOff(layout);
-			} catch (error) {
-				setStatus(errorText(error.code, error.message), true);
-				return;
-			}
-			openTab(FILES.OPEN_COMPARER_MESSAGE, '../layout_analysis/index.html');
+			handOver(() => FILES.handOff(layout), openComparerPage);
 		}
 
 		function openEditor() {
@@ -2507,13 +2530,7 @@
 				return;
 			}
 			// The site only downloads: the other two are off there (drawGet).
-			try {
-				FILES.handOffToEditor(layout, intent);
-			} catch (error) {
-				setStatus(errorText(error.code, error.message), true);
-				return;
-			}
-			openTab(FILES.OPEN_EDITOR_MESSAGE, '../layout_editor/index.html');
+			handToEditor(layout, intent);
 		}
 
 		function openComparer() {
@@ -2530,7 +2547,7 @@
 				HOST.openScoreSettings();
 				return;
 			}
-			openTab(FILES.OPEN_COMPARER_MESSAGE, '../layout_analysis/index.html');
+			openComparerPage();
 		}
 
 		// ============================
@@ -2560,31 +2577,11 @@
 		/** The reader's choices, kept for their next visit (this browser only). */
 		function save() {
 			if (!restored) return;
-			const switches = {};
-			for (const id of SWITCHES.concat(THUMB_SWITCH)) switches[id] = $(`lo-switch-${id}`).checked;
 			writeStored(STORAGE_KEY, {
-				corpus: $('lo-corpus').value,
+				...historyState(),
 				// A layout of « Éditer » not listed yet stays the reader's choice.
 				start: state.savedStart || $('lo-start').value,
-				startMode: root.querySelector('input[name="lo-start-mode"]:checked').value,
-				keyboard: $('lo-keyboard').value,
-				switches,
-				pinnedCodes: [...state.pinnedCodes],
-				qwertyPins: [...state.qwertyPins],
-				shortcutMode: state.shortcutMode,
 				placeTab: state.placeTab,
-				zones: problemOptions().zones,
-				seconds: $('lo-seconds').value,
-				iterations: $('lo-iterations').value,
-				restarts: $('lo-restarts').value,
-				seed: $('lo-seed').value,
-				accuracy: $('lo-accuracy').value,
-				method: $('lo-method').value,
-				changeWeight: $('lo-change-weight').value,
-				changeLimit: $('lo-change-limit').checked,
-				changeMax: $('lo-change-max').value,
-				plusTyping: state.plusTyping,
-				plusSections: state.plusSections,
 				exportFormat: $('lo-get-format').value
 			});
 			// Every change of a setting passes here (the fields, the switches, the boards).
@@ -2632,7 +2629,7 @@
 		let historyStarted = false;
 		let historyControls = null;
 
-		/** The settings a step of the history holds. */
+		/** The settings a step of the history holds, and those kept for the next visit. */
 		function historyState() {
 			const switches = {};
 			for (const id of SWITCHES.concat(THUMB_SWITCH)) switches[id] = $(`lo-switch-${id}`).checked;
@@ -2722,7 +2719,6 @@
 			}
 		}
 
-		/** Puts the saved choices back, field by field. */
 		function restoreChoices(saved) {
 			const choose = (id, value) => {
 				const select = $(id);
@@ -2738,7 +2734,6 @@
 				state.plusSections = SHORTCUT_OPTION.knownSections(saved.plusSections);
 			shortcutView.label();
 			showShortcuts(null);
-			// A layout open in « Éditer » may arrive after the mount: it is chosen then.
 			state.savedStart = isEditorLayout(saved.start) ? saved.start : null;
 			choose('lo-start', saved.start);
 			if (saved.startMode === 'layout' || saved.startMode === 'random')
@@ -2913,19 +2908,7 @@
 		$('lo-seed').value = String(DEFAULT_SEED);
 		bind();
 		restore();
-		// « Optimize this layout » of the site's editor: its id waits in this tab's storage.
-		const handed = FILES.takeOptimizerHandoff();
-		if (handed) {
-			if (handed !== (state.savedStart || $('lo-start').value)) state.pinnedCodes.clear();
-			state.savedStart = handed;
-			state.handedStart = handed;
-		}
-		// Before the first board and the history: both begin on the start chosen.
-		FILES.onEditorLayouts((layouts) => {
-			state.editorLayouts = Array.isArray(layouts) ? layouts : [];
-			fillStarts();
-			if (restored) drawPinBoards();
-		});
+		followEditor();
 		showPlaceTab(state.placeTab);
 		restored = true;
 		// Every field and switch saves on change; the boards save as they redraw.
