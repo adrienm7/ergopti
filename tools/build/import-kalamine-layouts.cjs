@@ -682,10 +682,7 @@ function entryFrom(json, spec, F, codes) {
 		}
 		if (Object.keys(rules).length > 0) deadRules[state] = rules;
 	}
-	// A state entered by a rule needs rules of its own.
-	for (const rules of Object.values(deadRules))
-		for (const [typed, output] of Object.entries(rules))
-			if (output && typeof output === 'object' && !deadRules[output.dead]) delete rules[typed];
+	pruneStatelessRules(deadRules);
 	const entry = {
 		id: spec.id,
 		name: spec.name,
@@ -698,6 +695,26 @@ function entryFrom(json, spec, F, codes) {
 	};
 	if (Object.keys(deadRules).length > 0) entry.dead_rules = sortedRules(deadRules);
 	return entry;
+}
+
+/**
+ * Drops the rules entering a state without rules of its own, and the tables
+ * this empties, until no rule enters a missing state.
+ * @param {object} deadRules - state → typed → output, changed in place.
+ */
+function pruneStatelessRules(deadRules) {
+	for (let shrank = true; shrank; ) {
+		shrank = false;
+		for (const [state, rules] of Object.entries(deadRules)) {
+			for (const [typed, output] of Object.entries(rules))
+				if (output && typeof output === 'object' && !Object.hasOwn(deadRules, output.dead))
+					delete rules[typed];
+			if (Object.keys(rules).length === 0) {
+				delete deadRules[state];
+				shrank = true;
+			}
+		}
+	}
 }
 
 /**
