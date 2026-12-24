@@ -965,28 +965,25 @@ function M.check_and_install_deps(on_complete, replay_token)
 		_terminal_outcome = nil
 		return true
 	end
-	local function settle_preflight_failure(message, cause)
-		local current = _pause_controller.is_current(token, authorization)
-		if current then
-			_bootstrap_state = "failed"
-			if cause ~= nil then
-				publish_failure_cause(cause)
-			else
-				_last_failure_message = message
-				_failure_revision = _failure_revision + 1
-				_last_failure_cause = { kind = "exit", line = message, repairable = true }
-			end
-			_pause_controller.complete(token)
-		elseif not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
-		end
+	--- Ends a launch a pause took over. A committed intent is a replay: the next
+	--- resume launches it, so its waiters stay queued for that verdict.
+	local function settle_stale_intent()
+		if _pause_controller.is_committed(token) then return false end
+		_pause_controller.complete(token)
 		settle_registered_callbacks()
 		return false
 	end
-	local function settle_stale_intent()
-		if not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
+	local function settle_preflight_failure(message, cause)
+		if not _pause_controller.is_current(token, authorization) then return settle_stale_intent() end
+		_bootstrap_state = "failed"
+		if cause ~= nil then
+			publish_failure_cause(cause)
+		else
+			_last_failure_message = message
+			_failure_revision = _failure_revision + 1
+			_last_failure_cause = { kind = "exit", line = message, repairable = true }
 		end
+		_pause_controller.complete(token)
 		settle_registered_callbacks()
 		return false
 	end

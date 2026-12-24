@@ -583,22 +583,19 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		_terminal_outcome = nil
 		return true
 	end
-	local function settle_preflight_failure(message)
-		local current = _pause_controller.is_current(token, authorization)
-		if current then
-			_bootstrap_state = "failed"
-			_last_failure_message = message
-			_pause_controller.complete(token)
-		elseif not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
-		end
+	--- Ends a launch a pause took over. A committed intent is a replay: the next
+	--- resume launches it, so its waiters stay queued for that verdict.
+	local function settle_stale_intent()
+		if _pause_controller.is_committed(token) then return false end
+		_pause_controller.complete(token)
 		settle_registered_callbacks()
 		return false
 	end
-	local function settle_stale_intent()
-		if not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
-		end
+	local function settle_preflight_failure(message)
+		if not _pause_controller.is_current(token, authorization) then return settle_stale_intent() end
+		_bootstrap_state = "failed"
+		_last_failure_message = message
+		_pause_controller.complete(token)
 		settle_registered_callbacks()
 		return false
 	end
@@ -635,13 +632,13 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		-- Only install_native_for_selection() installs, under its issued choice.
 		Logger.warn(LOG, "Ergopti's own Ollama is not installed (%s); nothing is downloaded without the offer.",
 			tostring(resolve_err))
-		if _pause_controller.is_current(token, authorization) then
-			_bootstrap_state = "missing"
-			_last_failure_message = i18n.get("ollama.runtime_missing_body")
-			_pause_controller.complete(token)
-		elseif not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
+		if not _pause_controller.is_current(token, authorization) then
+			settle_stale_intent()
+			return true
 		end
+		_bootstrap_state = "missing"
+		_last_failure_message = i18n.get("ollama.runtime_missing_body")
+		_pause_controller.complete(token)
 		settle_registered_callbacks()
 		Logger.success(LOG, "Ollama bootstrap settled without an install (not installed).")
 		return true
