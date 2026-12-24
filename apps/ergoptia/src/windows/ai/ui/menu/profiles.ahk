@@ -843,7 +843,9 @@ _LLM_Menu_SerializeAppProfileOverrides(Overrides) {
 		return ""
 	Rows := []
 	for AppName, ProfileId in Overrides {
-		if LLM_AppIdentity_Normalize(AppName) !== AppName || !(ProfileId is String) || ProfileId == ""
+		; An unusable name normalises to "", so "" alone would pass the comparison.
+		if AppName == "" || LLM_AppIdentity_Normalize(AppName) !== AppName
+				|| !(ProfileId is String) || ProfileId == ""
 			return false
 		Rows.Push('{"app":"' . _LLM_MenuApiJsonEscape(AppName)
 			. '","profile":"' . _LLM_MenuApiJsonEscape(ProfileId) . '"}')
@@ -869,7 +871,7 @@ _LLM_Menu_DeserializeAppProfileOverrides(Payload) {
 	Decoded := Map()
 	for Row in Parsed {
 		if !(Row is Map) || !Row.Has("app") || !Row.Has("profile")
-				|| LLM_AppIdentity_Normalize(Row["app"]) !== Row["app"]
+				|| Row["app"] == "" || LLM_AppIdentity_Normalize(Row["app"]) !== Row["app"]
 				|| !(Row["profile"] is String) || Row["profile"] == ""
 				|| StrLen(Row["profile"]) > 256 || Decoded.Has(Row["app"])
 			return false
