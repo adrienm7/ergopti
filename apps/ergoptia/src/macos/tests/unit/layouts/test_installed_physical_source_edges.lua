@@ -11,118 +11,10 @@
 
 local helpers = require("tests.helpers")
 
-local NAME = "layouts.adapters.installed_physical_source"
-local APP = require("core.text.engine.repo_paths").products["app.file_stem"]
-local LAUNCHER = "/Apps/E.app/Contents/MacOS/" .. APP
-
---- Loads a fresh port module with a logger that counts its errors.
---- @return table Source
---- @return table errors List of error log calls.
-local function fresh_source()
-	local errors = {}
-	local logger = helpers.make_logger_stub()
-	logger.error = function(...) errors[#errors + 1] = { ... } end
-	package.loaded["core.logger.engine.logger"] = logger
-	package.loaded[NAME] = nil
-	return require(NAME), errors
-end
-
---- Builds a recording world: a timer whose callbacks are run by hand and a
---- native owner whose answers are fields of the world.
---- @return table world
-local function new_world()
-	local world = { log = {}, armed = {}, cancelled = {}, delays = {}, commits = true,
-		chunk = "", accept = math.huge, code = nil, retired = false, acquisitions = 0 }
-	local function note(entry) world.log[#world.log + 1] = entry end
-	local function arm(delay, callback)
-		local entry = { delay = delay, run = callback }
-		world.delays[#world.delays + 1] = delay
-		if world.commits then world.armed[#world.armed + 1] = entry end
-		return entry, world.commits
-	end
-	world.timer = {
-		after = arm,
-		every = arm,
-		cancel = function(entry) world.cancelled[#world.cancelled + 1] = entry or "nil" end,
-	}
-	function world.tick()
-		for _, entry in ipairs(world.armed) do entry.run() end
-	end
-	function world.count(name)
-		local total = 0
-		for _, entry in ipairs(world.log) do
-			if entry == name then total = total + 1 end
-		end
-		return total
-	end
-	world.owner = {
-		start = function() note("start"); return world.start_refused ~= true end,
-		read = function()
-			note("read")
-			if world.read_raises then error("native read") end
-			return world.chunk
-		end,
-		write = function(_, bytes)
-			note("write:" .. bytes)
-			if world.write_answer ~= nil then return world.write_answer end
-			local taken = math.min(world.accept, #bytes)
-			world.accept = world.accept - taken
-			return taken
-		end,
-		request_stop = function()
-			note("request_stop")
-			if world.stop_raises then error("native stop") end
-		end,
-		retired = function() note("retired"); return world.retired end,
-		completion = function() note("completion"); return world.code end,
-		clock = function() return { numer = 1 } end,
-		shutdown = function() note("shutdown") end,
-		closed = function() return true end,
-	}
-	world.native = { acquire = function()
-		world.acquisitions = world.acquisitions + 1
-		if world.refusal then return nil, world.refusal, world.check end
-		return world.owner
-	end }
-	return world
-end
-
---- Builds a port over a fresh module and world.
---- @return table port
---- @return table world
---- @return table Source
---- @return table errors
-local function open_port()
-	local Source, errors = fresh_source()
-	local world = new_world()
-	world.resolutions = 0
-	local port = Source.new({
-		timer = world.timer,
-		shell = { spawn = function() return { shell = true } end },
-		codec = { encode = function() return "{}" end },
-		resolve = function()
-			world.resolutions = world.resolutions + 1
-			return { launcher = LAUNCHER, native = world.native }
-		end,
-	})
-	return port, world, Source, errors
-end
-
---- Opens a stream handle over a fresh port.
---- @param settings table|nil World fields to set first.
---- @param on_chunk function|nil Consumer.
---- @param on_done function|nil Exit observer; defaults to recording the codes.
---- @return table stream { handle, world, errors, exits }
-local function open_stream(settings, on_chunk, on_done)
-	local port, world, _, errors = open_port()
-	for key, value in pairs(settings or {}) do world[key] = value end
-	local stream = { world = world, errors = errors, exits = {} }
-	if on_done == nil then on_done = function(code) stream.exits[#stream.exits + 1] = code end end
-	stream.handle = port.spawn(LAUNCHER, { "--installed-physical-source" }, on_done or nil, on_chunk)
-	return stream
-end
-
-
+local Fixture = require("tests.support.layouts.installed_source_fixture")
+local LAUNCHER = Fixture.APP_LAUNCHER
+local fresh_source, new_world = Fixture.fresh_source, Fixture.new_world
+local open_port, open_stream = Fixture.open_port, Fixture.open_stream
 
 
 
@@ -480,5 +372,62 @@ helpers.describe("installed source port: re-entry and native failures", function
 		helpers.assert_eq(stream.handle.isSettled(), false)
 		helpers.assert_eq(stream.world.count("request_stop"), 1)
 		helpers.assert_eq(stream.handle.wasStartAttempted(), true)
+	end)
+end)
+
+helpers.describe("installed source port: what callers and the log receive", function()
+	helpers.it("hands the consumer and the exit observer an empty error stream", function()
+		local got = {}
+		local stream
+		stream = open_stream({ chunk = "c\n" }, function(handle, out, err) got[#got + 1] = { handle == stream.handle, out, err } end,
+			function(code, out, err) got[#got + 1] = { code, out, err } end)
+		stream.handle.start()
+		stream.world.tick()
+		stream.world.chunk, stream.world.code = "", 7
+		stream.world.tick()
+		helpers.assert_eq(got, { { true, "c\n", "" }, { 7, "", "" } })
+		stream = open_stream(nil, nil, function(code, out, err) got = { code, out, err } end)
+		stream.handle.start()
+		stream.handle.terminate()
+		stream.world.code = 9
+		stream.world.tick()
+		helpers.assert_eq(got, { 9, "", "" })
+	end)
+
+	helpers.it("answers the clock with empty streams and records the attempt", function()
+		for _, clock in ipairs({ { numer = 1 }, false }) do
+			local port, world, _, errors = open_port()
+			world.owner.clock = function() return clock or nil end
+			local got
+			local handle = port.spawn(LAUNCHER, { "--hs274-clock" }, function(code, out, err) got = { code, out, err } end)
+			helpers.assert_eq(handle.wasStartAttempted(), false)
+			handle.start()
+			helpers.assert_eq(handle.wasStartAttempted(), true)
+			world.tick()
+			helpers.assert_eq(got, clock and { 0, "{}\n", "" } or { 1, "", "" })
+			helpers.assert_eq(#errors, clock and 0 or 1)
+		end
+	end)
+
+	helpers.it("logs one error for each refusal or revocation", function()
+		local port, _, _, errors = open_port()
+		port.spawn("/bin/sh", {})
+		helpers.assert_eq(#errors, 1)
+		for _, settings in ipairs({ { write_answer = false }, { read_raises = true }, { commits = false } }) do
+			local stream = open_stream(settings)
+			stream.handle.start()
+			stream.handle.set_input("a\n")
+			stream.world.tick()
+			helpers.assert_eq(#stream.errors, 1)
+		end
+		local silent = open_stream()
+		silent.world.owner.read = function() return nil end
+		silent.handle.start()
+		silent.world.tick()
+		helpers.assert_eq(#silent.errors, 1)
+		local raising = open_stream({ chunk = "c" }, function() error("consumer") end)
+		raising.handle.start()
+		raising.world.tick()
+		helpers.assert_eq(#raising.errors, 1)
 	end)
 end)
