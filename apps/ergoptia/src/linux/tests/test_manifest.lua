@@ -4,7 +4,8 @@
 --- MODULE: Linux Unit Test Module Manifest
 --- DESCRIPTION:
 --- Exact checked inventory of every test module the Linux runner must discover:
---- the unit modules here, then those of test_manifest_meta.lua.
+--- the unit modules here, then the last ones and the meta modules of
+--- test_manifest_meta.lua.
 --- Adding, removing or renaming a test requires updating this list in the same
 --- change so partial discovery can never masquerade as a green suite.
 --- ==============================================================================
@@ -1079,25 +1080,6 @@ local MODULES = {
 	"tests.unit.menu.about.test_start_at_login",
 	"tests.unit.core.ui.editors.test_paths_editor_logs_dir",
 	"tests.unit.menu.hotstrings.test_unused_keys_cleanup",
-	"tests.unit.updater.ui.update_check.test_bridge",
-	"tests.unit.updater.ui.downloads.test_managed_download_failure_callers",
-	"tests.unit.updater.ui.downloads.test_document_lease_contract",
-	"tests.unit.updater.ui.downloads.test_presentation_owner",
-	"tests.unit.updater.ui.downloads.test_transfer_progress",
-	"tests.unit.updater.ui.downloads.test_managed_document",
-	"tests.unit.updater.ui.downloads.test_managed_document_retirement",
-	"tests.unit.core.ui.editors.test_config_cleanup_bridge",
-	"tests.unit.core.ui.editors.test_config_cleanup_session",
-	"tests.unit.core.ui.editors.test_config_cleanup_session_closed",
-	"tests.unit.metrics.ui.test_flush_bridge",
-	"tests.unit.metrics.ui.test_hotstring_usage_bridge",
-	"tests.unit.metrics.ui.test_wpm_readouts",
-	"tests.unit.metrics.ui.test_menu_commands",
-	"tests.unit.core.ui.webview.test_windows_focused_not_topmost",
-	"tests.unit.core.ui.webview.test_toggle",
-	"tests.unit.diagnostics.engine.control.test_field_todo_coverage",
-	"tests.unit.diagnostics.engine.field_check.test_values_translated",
-	"tests.unit.diagnostics.ui.test_report_shortcut",
 }
 for _, module_name in ipairs(require("tests.test_manifest_meta")) do MODULES[#MODULES + 1] = module_name end
 
