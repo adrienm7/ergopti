@@ -68,6 +68,8 @@ try {
 		'z.js',
 		'b/skip/x.js',
 		'a.PNG',
+		'b.KLC',
+		'c.heic',
 		'a.js',
 		'no-extension',
 		'b/one.js',
@@ -88,6 +90,7 @@ try {
 
 	assert.equal(ratchet.readText(plant('text.txt', 'é\n')), 'é\n');
 	assert.equal(ratchet.readText(plant('nul.txt', `${'a'.repeat(8191)}\0`)), null);
+	assert.equal(ratchet.readText(plant('first.txt', '\0a')), null);
 	assert.equal(ratchet.readText(plant('late.txt', `${'a'.repeat(8192)}\0`)).length, 8193);
 	assert.equal(ratchet.readText(rel('absent')), null);
 	assert.equal(ratchet.readText(rel('.')), null);
@@ -264,6 +267,12 @@ try {
 	run(['--shrink']);
 	assert.deepEqual(Object.keys(stored().files), [one, two]);
 	plant('two.txt', 'none');
+
+	// A kind the baseline never saw starts at zero, and nothing is no rise.
+	write({ [one]: { x: 2 } });
+	assert.match(run(['--totals']).text, /totals rose for total, y/);
+	write({});
+	assert.equal(run(['--totals'], { count: () => ({ x: 0 }) }).code, 0);
 
 	// A scoped check reads and compares the changed files only.
 	const scope = path.join(folder, 'scope');
