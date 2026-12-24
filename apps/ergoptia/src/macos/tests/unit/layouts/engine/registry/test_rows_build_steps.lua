@@ -34,11 +34,11 @@ local function record_of(mac) return Json.decode(mac.files[RECORD]) end
 local STEPS = {
 	{ "enable_source", function(_, _, done) done(false, "", "not listed") end, "enable_failed", "not listed" },
 	{ "confirm_enabled", function(_, _, done) done(false, nil, "no fresh read") end, "enable_failed", "no fresh read" },
-	{ "confirm_enabled", function(_, _, done) done(true, { enabled = false }) end, "requires_logout", nil },
+	{ "confirm_enabled", function(_, _, done) done(true, { enabled = false }) end, "requires_logout", "reads the build off" },
 	{ "confirm_source", function(_, _, done) done(false, nil, "unreadable") end, "select_refused", "unreadable" },
-	{ "confirm_source", function(_, _, done) done(true, { selected = false, id = "ABC" }) end, "select_refused", "ABC" },
+	{ "confirm_source", function(_, _, done) done(true, { selected = false, id = "ABC" }) end, "select_refused", "does not see the build selected (ABC)" },
 	{ "confirm_source", function(_, _, done) done(true, { selected = true }) end, "select_refused", nil },
-	{ "probe", function(_, done) done(nil, "source_changed") end, "readback_mismatch", "source_changed" },
+	{ "probe", function(_, done) done(nil, "source_changed") end, "readback_mismatch", "the keyboard probe answered source_changed" },
 }
 
 local function refusal_cases()
@@ -90,17 +90,17 @@ local function early_refusal_cases()
 	helpers.it("touches no input source for a layout or a file it refuses", function()
 		local function with(changes) return setmetatable(changes, { __index = SOURCE }) end
 		for _, case in ipairs({
-			{ with({ convention = "jis" }), "layout_refused", false },
-			{ with({ text = "not a layout" }), "layout_refused", false },
-			{ with({ keyboard_name = "Bad\1" }), "layout_refused", true },
-			{ SOURCE, "foreign_file", true },
+			{ with({ convention = "jis" }), "layout_refused", false, "jis" },
+			{ with({ text = "not a layout" }), "layout_refused", false, "" },
+			{ with({ keyboard_name = "Bad\1" }), "layout_refused", true, "not printable" },
+			{ SOURCE, "foreign_file", true, "ErgoptiRows-1.keylayout already exists" },
 		}) do
 			Build._reset()
 			local mac, deps = FakeMac.new()
 			if case[2] == "foreign_file" then mac.files[FILE:format(1)] = "the user's own" end
 			local answer, dispatched = replace(deps, SYMBOLS, case[1])
 			helpers.assert_eq({ answer[1], answer[2], dispatched }, { false, case[2], case[3] })
-			helpers.assert_type(answer[3], "string", "why " .. case[2])
+			helpers.assert_contains(answer[3], case[4], "why " .. case[2])
 			helpers.assert_eq(answer[4].report ~= nil, case[3], "the report is there once the options were read")
 			helpers.assert_eq(#mac.calls, 0)
 			helpers.assert_nil(mac.files[RECORD], "nothing is recorded")
@@ -130,11 +130,39 @@ local function early_refusal_cases()
 		helpers.assert_eq(Build.replace(SOURCE, SYMBOLS, function(...) first = { ... } end, deps), true)
 		local second, dispatched = replace(deps)
 		helpers.assert_eq({ second[1], second[2], second[4], dispatched }, { false, "busy", {}, false })
+		helpers.assert_contains(second[3], "still running")
 		helpers.assert_nil(first)
 		resume()
 		helpers.assert_eq(first[1], true)
+		Build.replace(SOURCE, SYMBOLS, function() end, deps)
 		deps.enable_source = enable
-		helpers.assert_eq(replace(deps)[1], true)
+		helpers.assert_eq(replace(deps)[2], "busy")
+		Build._reset()
+		helpers.assert_eq(replace(deps)[1], true, "a reset forgets the one in flight")
+	end)
+
+	helpers.it("logs each build and each retirement at the level of its outcome", function()
+		Scope.run("layouts.engine.registry.rows_build", {}, function(Fresh, lines)
+			local options = {}
+			local mac, deps = FakeMac.new(options)
+			replace(deps, SYMBOLS, SOURCE, Fresh)
+			helpers.assert_eq({ Scope.count(lines, "start"), Scope.count(lines, "success"), lines[1][2] },
+				{ 1, 1, "keymap.layout_rows_build" })
+			replace(deps, SYMBOLS, SOURCE, Fresh)
+			helpers.assert_eq({ Scope.count(lines, "info"), Scope.count(lines, "warn") }, { 1, 0 }, "one build retired")
+			options.unselectable = { ["Ergo-L 2"] = true, ["Ergo-L 3"] = true }
+			replace(deps, SYMBOLS, SOURCE, Fresh)
+			helpers.assert_eq({ Scope.count(lines, "error"), Scope.count(lines, "warn"), mac.selected }, { 1, 1, "Ergo-L" },
+				"neither the new build nor the previous one can be selected")
+			options.undeletable = true
+			replace(deps, SYMBOLS, SOURCE, Fresh)
+			local disable = deps.disable_source
+			deps.disable_source = function(_, _, done) done(false, "", "not listed") end
+			local before = Scope.count(lines, "warn")
+			replace(deps, SYMBOLS, SOURCE, Fresh)
+			deps.disable_source = disable
+			helpers.assert_true(Scope.count(lines, "warn") > before, "a retirement refused is a warning")
+		end)
 	end)
 end
 
@@ -164,6 +192,15 @@ local function success_cases()
 		helpers.assert_eq(dispatched, true)
 		helpers.assert_eq({ answer[1], answer[2].build, answer[2].readback, answer[2].ghosts }, { true, nil, nil, 0 })
 		helpers.assert_eq(#mac.calls, 0, "the source layout already types: nothing to select")
+	end)
+
+	helpers.it("goes back to the source layout and retires the build for a choice it already types", function()
+		Build._reset()
+		local mac, deps = FakeMac.new()
+		replace(deps)
+		local answer = replace(deps, { order = "digits", edges = false })
+		helpers.assert_eq({ answer[1], answer[2].build, answer[2].ghosts, mac.selected }, { true, nil, 0, "Ergo-L" })
+		helpers.assert_eq({ Build.current(deps), mac.files[FILE:format(1)] }, {})
 	end)
 
 	helpers.it("keeps the build typing when the source layout cannot be selected back", function()
