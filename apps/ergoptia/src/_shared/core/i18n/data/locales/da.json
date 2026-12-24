@@ -669,6 +669,7 @@
 	"field_check.value.valid": "gyldig",
 	"field_check.value.invalid_direct": "ugyldig, direkte forbindelse bruges",
 	"field_check.value.http_n": "HTTP {1}",
+	"field_check.value.more_n": "{1} mere",
 	"field_check.value.past_n": "{1} efter vinduet",
 	"field_check.value.within_n": "{1} inden for vinduet",
 	"field_check.value.held_n": "holdt {1} ms",

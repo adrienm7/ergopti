@@ -669,6 +669,7 @@
 	"field_check.value.valid": "मान्य",
 	"field_check.value.invalid_direct": "अमान्य, सीधा कनेक्शन उपयोग किया",
 	"field_check.value.http_n": "HTTP {1}",
+	"field_check.value.more_n": "{1} और",
 	"field_check.value.past_n": "विंडो के बाद {1}",
 	"field_check.value.within_n": "विंडो के भीतर {1}",
 	"field_check.value.held_n": "{1} ms दबाकर रखा",

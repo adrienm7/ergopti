@@ -669,6 +669,7 @@
 	"field_check.value.valid": "صالح",
 	"field_check.value.invalid_direct": "غير صالح، استُخدم الاتصال المباشر",
 	"field_check.value.http_n": "HTTP {1}",
+	"field_check.value.more_n": "{1} أخرى",
 	"field_check.value.past_n": "{1} بعد النافذة",
 	"field_check.value.within_n": "{1} داخل النافذة",
 	"field_check.value.held_n": "ضغط مطوّل {1} مللي ثانية",

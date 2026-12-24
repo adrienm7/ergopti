@@ -669,6 +669,7 @@
 	"field_check.value.valid": "geldig",
 	"field_check.value.invalid_direct": "ongeldig, directe verbinding gebruikt",
 	"field_check.value.http_n": "HTTP {1}",
+	"field_check.value.more_n": "nog {1}",
 	"field_check.value.past_n": "{1} na het venster",
 	"field_check.value.within_n": "{1} binnen het venster",
 	"field_check.value.held_n": "{1} ms vastgehouden",
