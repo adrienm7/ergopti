@@ -77,5 +77,5 @@ and one more key makes them move the window.
 
 ## Which ones are worth learning?
 
-Two are enough to begin with: the half screen, and the next screen. They are the ones you would use dozens of times a day. Learn a third
+Two are enough to begin with: the half screen, and the next screen. They are the ones you would use most. Learn a third
 only when you catch yourself reaching for the mouse.

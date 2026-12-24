@@ -50,7 +50,7 @@ comment lui en donner un autre.
 | **Ctrl** (Commande sur Mac) | qui copie, colle et enregistre toute la journée                                                      |
 | **Échap**                   | qui utilise Vim, ou ferme sans cesse des menus                                                       |
 | **Retour arrière**          | qui écrit beaucoup : c’est [l’une des touches les plus tapées](article:most-used-keys-on-a-keyboard) |
-| **Deux touches en une**     | Ctrl sur un appui long, Échap ou Entrée sur un appui bref                                            |
+| **Deux touches en une**     | qui veut Ctrl sur un appui long, et Échap ou Entrée sur un appui bref                                |
 
 En cas d’hésitation, Ctrl est un bon début : il sert dans tous les logiciels, et la différence se sent dès le premier jour.
 

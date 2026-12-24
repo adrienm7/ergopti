@@ -78,5 +78,5 @@ les flèches y déplacent le curseur, et une touche de plus leur fait déplacer 
 
 ## Lesquels retenir en premier ?
 
-Deux suffisent pour commencer : la moitié d’écran et l’écran d’à côté. Ce sont ceux qui servent des dizaines de fois par jour. Le
+Deux suffisent pour commencer : la moitié d’écran et l’écran d’à côté. Ce sont ceux qui servent le plus souvent. Le
 troisième attendra le moment où la main repart vers la souris.

@@ -300,7 +300,7 @@ add delay. It also only works on computers where you installed it.
 
 [Ergoptia](page:ergoptia), the free companion app of the
 [Ergopti](term:ergopti) layout, includes its own tap-hold engine on Windows,
-macOS and Linux. It is worth being precise about what it does:
+macOS and Linux {{data:platforms.ergoptia.linux.badge}}. It is worth being precise about what it does:
 
 - **Home row mods, if you turn them on.** They are off by default, because a letter that waits
   should be your choice. A window sets them: GACS on Windows and Linux and CAGS on macOS to

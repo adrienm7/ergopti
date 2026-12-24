@@ -2,7 +2,7 @@
 type: article
 slug: what-are-home-row-mods
 locale: fr
-translates: '0e678e675d27'
+translates: '92c6ff6d564d'
 title: Que sont les modificateurs sur la rangée de repos ?
 summary: 'Les modificateurs sur la rangée de repos (home-row mods) donnent un second rôle aux lettres sous les doigts. Un appui bref sur A tape « a », un appui long donne Ctrl, Maj, Alt ou la touche système. Les mains ne bougent plus, mais taper vite peut déclencher un modificateur par erreur : les délais comptent donc.'
 description: 'Les home-row mods expliqués : touches tap-hold, mod-tap, ordres GACS et CAGS, déclenchements par erreur, et réglages dans QMK, ZMK, kanata et Karabiner.'
@@ -258,15 +258,17 @@ retard. De plus, il ne fonctionne que sur les ordinateurs où il est installé.
 ### Que fait Ergoptia ?
 
 [Ergoptia](page:ergoptia), l’application gratuite qui accompagne la disposition
-[Ergopti](term:ergopti), a son propre moteur de tap-hold sur Windows, macOS et Linux. Voici
+[Ergopti](term:ergopti), a son propre moteur de tap-hold sur Windows, macOS et
+Linux {{data:platforms.ergoptia.linux.badge}}. Voici
 précisément ce qu’il fait :
 
-- **Des modificateurs sur la rangée de repos, à activer.** Ils sont éteints d’origine, car une lettre qui
-  attend doit être un choix. Une fenêtre les règle : l’ordre est d’abord GACS sur Windows et Linux, et CAGS
-  sur macOS. GASC et d’autres sont tout prêts, et chaque touche peut aussi recevoir le modificateur voulu.
-- **Des protections contre les erreurs.** D’origine, un modificateur n’agit que sur les touches de l’autre main.
-  Une lettre tapée juste après une autre reste toujours une lettre, comme une touche tapée puis pressée de
-  nouveau. Sinon, la lettre attend. Elle devient un modificateur si une touche de l’autre main est tapée
+- **Des modificateurs sur la rangée de repos, à activer.** Ils sont désactivés par défaut, car faire
+  attendre une lettre doit rester un choix. Une fenêtre les règle : l’ordre est d’abord GACS sur Windows et Linux, et CAGS
+  sur macOS. D’autres ordres, comme GASC, sont prêts à l’emploi, et chaque touche peut aussi recevoir un
+  modificateur au choix.
+- **Des protections contre les erreurs.** Par défaut, un modificateur n’agit que sur les touches de l’autre main.
+  Une lettre tapée juste après une autre reste toujours une lettre, de même qu’une touche tapée puis aussitôt
+  pressée de nouveau. Sinon, la lettre attend. Elle devient un modificateur si une touche de l’autre main est tapée
   pendant ce temps, ou si l’appui dure assez longtemps. Chaque délai se change.
 - **Les Callum mods, pour ne jamais attendre.** Les lettres restent de simples lettres, et la rangée de repos donne
   des [modificateurs rémanents](term:callum-mods) tant qu’une touche de couche est maintenue.
@@ -329,5 +331,5 @@ sur chaque ordinateur.
   (kanata, Karabiner-Elements) fonctionne avec n’importe quel clavier, sur l’ordinateur où il est
   installé.
 - [Ergoptia](page:ergoptia) propose ces modificateurs sur Windows, macOS et Linux
-  {{data:platforms.ergoptia.linux.badge}}, éteints d’origine, et les [Callum mods](term:callum-mods) pour ne
+  {{data:platforms.ergoptia.linux.badge}}, désactivés par défaut, et les [Callum mods](term:callum-mods) pour ne
   jamais attendre.

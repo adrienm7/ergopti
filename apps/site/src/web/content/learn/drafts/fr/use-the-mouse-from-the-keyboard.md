@@ -57,7 +57,8 @@ Avec les **touches souris**, un réglage d’accessibilité présent sur chaque 
 | Maintenir le bouton  | 0 (Windows et Mac)        | M                       |
 | Le relâcher          | le point (Windows et Mac) | le point                |
 
-Les lettres de la dernière colonne sont celles d’un clavier QWERTY, comme sur la page d’Apple. Sur Mac, le clavier n’écrit plus de texte tant que
+Les lettres de la dernière colonne sont celles d’un clavier QWERTY, comme sur la page d’Apple. Un AZERTY les a aux mêmes places,
+sauf deux : la touche M du QWERTY y écrit une virgule, et celle du point y écrit deux-points. Sur Mac, le clavier n’écrit plus de texte tant que
 ce réglage est actif : il faut penser à le couper.
 
 ## Comment faire un clic droit au clavier ?

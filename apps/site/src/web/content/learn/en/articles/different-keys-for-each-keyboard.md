@@ -83,7 +83,7 @@ Three limits are worth knowing:
 
 - **Not on Windows**, for the reason above.
 - **Two keyboards of the same model share their settings.** They are recognized by model, not one by one.
-- While you hold Ctrl or Alt, a key you changed is itself again, so your usual shortcuts still work.
+- **While you hold Ctrl or Alt, a key you changed is itself again**, so your usual shortcuts still work.
 
 ## What should you put on a second keyboard?
 

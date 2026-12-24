@@ -86,7 +86,8 @@ Trois limites sont à connaître :
 
 - **Pas sous Windows**, pour la raison donnée plus haut.
 - **Deux claviers du même modèle partagent leurs réglages.** Ils sont reconnus par leur modèle, et non un par un.
-- Quand Ctrl ou Alt est maintenu, une touche modifiée redevient elle-même. Les raccourcis habituels marchent donc toujours.
+- **Avec Ctrl ou Alt maintenu, une touche modifiée redevient elle-même.** Les raccourcis habituels marchent donc
+  toujours.
 
 ## Que mettre sur un deuxième clavier ?
 
