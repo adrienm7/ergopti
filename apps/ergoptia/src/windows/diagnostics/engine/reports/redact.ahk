@@ -69,7 +69,8 @@ _Redact_CharIs(Text, Index, Class) {
 		case "bearer":
 			return Alphanumeric || InStr("._~+/=-", Chr(Code), true) > 0
 		case "email_local":
-			return Alphanumeric || InStr("._%+-", Chr(Code), true) > 0
+			; Every non-ASCII character included, so josé@ is one local part
+			return Alphanumeric || Code >= 0x80 || InStr("._%+-", Chr(Code), true) > 0
 		case "email_domain":
 			return Alphanumeric || Code = 0x2E || Code = 0x2D
 		case "url_authority_stop":

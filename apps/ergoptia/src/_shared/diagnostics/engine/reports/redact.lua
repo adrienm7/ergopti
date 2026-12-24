@@ -64,8 +64,9 @@ local ELLIPSIS = "\226\128\166"
 -- What can follow a complete name: a path separator, a quote, a line break
 local NAME_END_BYTE = "[\\/\"'\r\n]"
 
--- The bytes of an e-mail local part and of a domain
-local EMAIL_LOCAL = "[A-Za-z0-9%._%%%+%-]"
+-- The bytes of an e-mail local part, every byte of a non-ASCII character
+-- included (josé@), and of a domain
+local EMAIL_LOCAL = "[A-Za-z0-9%._%%%+%-\128-\255]"
 local EMAIL_DOMAIN = "[A-Za-z0-9%.%-]"
 
 -- The bytes that cannot be in the part of a URL that holds the credential and
