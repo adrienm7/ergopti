@@ -965,8 +965,11 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 
 	to_type := nw
 	deletes := 0
-	if (to_type != "" and tail_text != "") {
-		t_last := SubStr(tail_text, -1)
+	; Spaced against the character before the caret, from the full text: the tail
+	; is rebuilt from words and never keeps the space the user just typed.
+	before_caret := full_text != "" ? full_text : tail_text
+	if (to_type != "" and before_caret != "") {
+		t_last := SubStr(before_caret, -1)
 		is_space := (t_last ~= "\s" or t_last = " " or t_last = " ")
 		is_apos := (t_last ~= "['’]")
 		type_start := SubStr(to_type, 1, 1)
