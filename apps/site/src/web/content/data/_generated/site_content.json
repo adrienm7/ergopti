@@ -7202,8 +7202,15 @@
 						"name": "references",
 						"kind": "function",
 						"signature": "references(doc, kind, id)",
-						"description": "Every path naming a layer, a modifier or a dead key, for refusals. @param {object} doc @param {string} kind @param {string} id @returns {string[]}",
-						"params": [],
+						"description": "Every path naming a layer, a modifier, a dead key or a magic table, for refusals.",
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} kind @param {string} id @returns {string[]}"
+							}
+						],
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
@@ -7288,7 +7295,7 @@
 						],
 						"returns": null,
 						"throws": [
-							"dead_key_in_use naming the first use, or"
+							"dead_key_in_use naming the first use, or dead_key_unknown for one the layout does not have."
 						],
 						"deprecated": false,
 						"source": "packages/layout/editor/src/common/layout_editor/editor_model.js"
