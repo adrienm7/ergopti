@@ -1912,7 +1912,9 @@ local function create_menu(deps)
 													repair_pending = false
 													attempt.repair_result = committed
 													if dispatching then return end
-													if not preflight_is_current(authorization, true) then retire_stale_admission() return end
+													-- Captured now: a pause and resume since the start revoked its authorization
+													local current = activation_controller.capture(token)
+													if current == nil or not preflight_is_current(current, true) then retire_stale_admission() return end
 													if committed then request_admission() else refuse_admission("service repair refused") end
 												end,
 											})
