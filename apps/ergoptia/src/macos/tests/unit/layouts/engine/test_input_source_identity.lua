@@ -17,6 +17,9 @@
 
 local helpers = require("tests.helpers")
 
+-- The shown name of the « plus » layout, from the products manifest.
+local PLUS = require("core.text.engine.repo_paths").products["layout.display_plus"]
+
 local MODULE, INSTALL = "layouts.engine.input_sources", "layouts.engine.registry.install"
 local USER, SYSTEM = "/u/Library/Keyboard Layouts/", "/Library/Keyboard Layouts/"
 
@@ -67,7 +70,7 @@ local function register_ergopti_names()
 			["Ergopti_v2_4"] = { 2, 4, 0 },
 			["ergopti.v3"] = { 3, 0, 0 },
 			["Ergopti_v3_plus"] = { 3, 0, 0 },
-			["Ergopti+"] = { 0, 0, 0 },
+			[PLUS] = { 0, 0, 0 },
 		}) do
 			helpers.assert_eq(IS.extract_ergopti_version(id), version, id)
 		end
@@ -79,13 +82,13 @@ local function register_ergopti_names()
 	case("names each Ergopti variant the way macOS shows it", function(IS)
 		for id, display in pairs({
 			["com.apple.keyboardlayout.ergopti"] = "Ergopti",
-			["com.apple.keyboardlayout.ergopti.plus"] = "Ergopti+",
-			["com.apple.keyboardlayout.ergopti.v2_2_0.plus_plus.ansi"] = "Ergopti++ ANSI v2.2.0",
-			["com.apple.keyboardlayout.ergopti.plus.plus"] = "Ergopti++",
-			["Ergopti_v2_2_1_plus_ansi"] = "Ergopti+ ANSI v2.2.1",
+			["com.apple.keyboardlayout.ergopti.plus"] = PLUS,
+			["com.apple.keyboardlayout.ergopti.v2_2_0.plus_plus.ansi"] = PLUS .. "+ ANSI v2.2.0",
+			["com.apple.keyboardlayout.ergopti.plus.plus"] = PLUS .. "+",
+			["Ergopti_v2_2_1_plus_ansi"] = PLUS .. " ANSI v2.2.1",
 			["ERGOPTI_ANSI"] = "Ergopti ANSI",
-			["Ergopti+"] = "Ergopti+",
-			["Ergopti++"] = "Ergopti++",
+			[PLUS] = PLUS,
+			[PLUS .. "+"] = PLUS .. "+",
 			["Ergopti_v0_0_1"] = "Ergopti v0.0.1",
 			["Ergopti_v0_1"] = "Ergopti v0.1.0",
 			["Ergopti_v3"] = "Ergopti v3.0.0",
@@ -123,7 +126,7 @@ local function register_native_list()
 			'{ InputSourceKind = "Keyboard Layout"; }', '{ "KeyboardLayout Name" = Bepo; }',
 		}, ",") .. ")", "Bepo")
 		helpers.assert_eq(records, {
-			{ id = "Ergopti_v2_2_2_plus", name = "Ergopti+ v2.2.2", selected = false },
+			{ id = "Ergopti_v2_2_2_plus", name = PLUS .. " v2.2.2", selected = false },
 			{ id = "US_Extended_v2_3", name = "US Extended", selected = false },
 			{ id = "French-PC", name = "French-PC", selected = false },
 			{ id = "Bepo", name = "Bepo", selected = true },
@@ -145,7 +148,7 @@ local function register_native_list()
 		local raw = "(" .. layout("Ergopti_v2_2_2_plus") .. "," .. layout("US_Extended_v2") .. ")"
 		for current, expected in pairs({
 			["Ergopti_v2_2_2_plus"] = "Ergopti_v2_2_2_plus",
-			["Ergopti+ v2.2.2"] = "Ergopti_v2_2_2_plus",
+			[PLUS .. " v2.2.2"] = "Ergopti_v2_2_2_plus",
 			["ERGOPTI+  V2.2.2"] = "Ergopti_v2_2_2_plus",
 			["USExtended"] = "US_Extended_v2",
 			["Extended"] = "",
@@ -165,7 +168,7 @@ local function register_fast_list()
 	helpers.it("lists the layouts Hammerspoon knows until the first probe answers", function()
 		with_sources({ keycodes = { layouts = function() return { "Ergopti_v2_2_2_plus", "French - PC" } end } }, function(IS)
 			helpers.assert_eq(IS.compute_active_layouts_fast("French - PC"), {
-				{ id = "Ergopti_v2_2_2_plus", name = "Ergopti+ v2.2.2", selected = false },
+				{ id = "Ergopti_v2_2_2_plus", name = PLUS .. " v2.2.2", selected = false },
 				{ id = "French - PC", name = "French - PC", selected = true },
 			})
 		end)
@@ -239,11 +242,11 @@ local function register_installed()
 
 	helpers.it("reports the active Ergopti layout with the version the user runs", function()
 		with_sources({ bundles = { [USER] = NEW } }, function(IS)
-			local stable = { id = "com.apple.keyboardlayout.ergopti.plus", name = "Ergopti+" }
+			local stable = { id = "com.apple.keyboardlayout.ergopti.plus", name = PLUS }
 			local versioned = { id = "Ergopti_v0_1", name = "Ergopti v0.1.0" }
 			local french = { id = "French", name = "French" }
 			helpers.assert_eq(IS.ergopti_in_active_layouts({ french, stable, versioned }),
-				{ present = true, name = "Ergopti+", id = stable.id, version = { 3, 0, 0 } })
+				{ present = true, name = PLUS, id = stable.id, version = { 3, 0, 0 } })
 			helpers.assert_eq(IS.ergopti_in_active_layouts({ versioned }).version, { 0, 1, 0 })
 			helpers.assert_eq(IS.ergopti_in_active_layouts({ { id = "Ergopti_v0_0_1" } }).version, { 0, 0, 1 })
 			helpers.assert_eq(IS.ergopti_in_active_layouts({ { id = "Ergopti_v1" } }).version, { 1, 0, 0 })
@@ -254,14 +257,14 @@ local function register_installed()
 	end)
 
 	helpers.it("maps the layouts of the system bundle first, then of the user's", function()
-		local PLUS = { { name = "Ergopti_v3_plus", tis_id = "com.apple.keyboardlayout.ergopti.plus" } }
-		local variants = { ["/Library/Keyboard Layouts/Ergopti_v2.bundle"] = PLUS, ["/u/Library/Keyboard Layouts/Ergopti_v3.bundle"] = {
+		local DECLARED = { { name = "Ergopti_v3_plus", tis_id = "com.apple.keyboardlayout.ergopti.plus" } }
+		local variants = { ["/Library/Keyboard Layouts/Ergopti_v2.bundle"] = DECLARED, ["/u/Library/Keyboard Layouts/Ergopti_v3.bundle"] = {
 			{ name = "Ergopti_v3", tis_id = "com.apple.keyboardlayout.ergopti" } } }
 		local bundles = { [SYSTEM] = OLD, [USER] = NEW }
 		with_sources({ bundles = bundles, variants = variants }, function(IS, world)
 			local map, listed = IS.build_kl_name_to_tis_id()
 			helpers.assert_eq(map, { Ergopti_v3_plus = "com.apple.keyboardlayout.ergopti.plus" })
-			helpers.assert_eq(listed, PLUS)
+			helpers.assert_eq(listed, DECLARED)
 			world.reads = 0
 			helpers.assert_eq(IS.build_kl_name_to_tis_id({ user = NEW }), { Ergopti_v3 = "com.apple.keyboardlayout.ergopti" })
 			helpers.assert_eq(IS.build_kl_name_to_tis_id({ system = OLD }), map)
@@ -277,7 +280,7 @@ local function register_live()
 	local PROBE = "layouts.adapters.keyboard_source_probe"
 
 	case("matches a layout turned on by its name, its display or the end of its identifier", function(IS)
-		local live = { names = { "French", "Ergopti+ v2.2.2" }, ids = { "Exact", "org.unknown.keylayout.Loose" } }
+		local live = { names = { "French", PLUS .. " v2.2.2" }, ids = { "Exact", "org.unknown.keylayout.Loose" } }
 		for name, on in pairs({
 			French = true, Ergopti_v2_2_2_plus = true, Exact = true, Loose = true,
 			oose = false, German = false, Ergopti_v2_2_2 = false, ["Frenc"] = false,
