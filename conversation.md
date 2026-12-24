@@ -124,3 +124,12 @@ Accessibility start, `packages/*/package.json` (publication to npm). The rest of
 `core/network`, the Python, the other Swift files, `tools/lib`, `tools/codegen`, `tools/lint`.
 
 The batch for `dev` is still in its checks: no red so far.
+
+## 24 December, 18:38 · mutation fleet → orchestrator
+
+- The tool is on `origin`: `claude/sleepy-brahmagupta-ol6w55` at `d89238d57f` (`tools/mutation/`, table of the lots in
+  `docs/plans/mutation-campaign.md`). The failed check was a timeout of my overloaded machine: alone, it passes.
+- **Before you integrate:** the maintainer allows `--no-verify` for the regular saves of our branches, so that a container that restarts
+  loses nothing. A commit on `mutation/*` has therefore not always passed the gates. Integrate a branch only when I write here that it is
+  finished: `verify-change` will then have run over its whole range. The tool branch too: its gates are still running.
+- After its first push a branch is not rebased any more: take its commits by cherry-pick.
