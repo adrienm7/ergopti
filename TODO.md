@@ -648,6 +648,40 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit
       tests, starting with `hotstrings`, `tapholds`, `updater` and `actions`.
+      Postponed after 2.0, the tool's speed included (maintainer, 2026-12-24). Results so far: 19 shared JavaScript
+      files at 100 % (5,686 mutants, last run on `main` on 2026-12-16), and a sixth of the hotstring matcher's Lua, 288 of
+      344 mutants caught (83.7 %, 2026-12-24). `hotstrings-web` asks for 100 %, but no CI job runs it. The Lua tool is on
+      the branch `mutation-tool`, not landed; AutoHotkey has none.
+      Mutants in the code that decides, by folder name, so the scope still has to be written file by file with a reason
+      for each file left out. Lua and JavaScript were counted, AutoHotkey is estimated from its operators:
+
+      | Module                            | Lua     | AutoHotkey | JavaScript |
+      | --------------------------------- | ------- | ---------- | ---------- |
+      | hotstrings                        | 39,200  | 20,500     | 0          |
+      | tap-hold                          | 8,900   | 3,300      | 0          |
+      | updater                           | 14,400  | 6,800      | 500        |
+      | shortcuts, with most actions      | 28,200  | 7,500      | 0          |
+      | ai                                | 58,600  | 20,600     | 0          |
+      | core                              | 42,700  | 12,200     | 1,000      |
+      | metrics                           | 36,000  | 16,600     | 0          |
+      | keyboard                          | 21,100  | 7,200      | 0          |
+      | layouts                           | 20,300  | 6,800      | 0          |
+      | settings                          | 14,900  | 11,600     | 400        |
+      | gestures                          | 14,600  | 2,600      | 0          |
+      | menu                              | 7,100   | 7,300      | 0          |
+      | diagnostics                       | 11,100  | 2,600      | 0          |
+      | analyzer, editor, keyviz          | 0       | 0          | 36,300     |
+      | generator, optimizer, ergotype    | 0       | 0          | 8,100      |
+      | all, the small modules included   | 326,000 | 128,000    | 47,000     |
+
+      Cost: 16 % of the matcher's mutants were caught by no test. At that rate about 80,000 have to be read one by one.
+      A Lua mutant took 7 s on a quiet 4-core machine and 24 s on a busy one, so all of them take about 160 hours.
+      Plan: - make the tool much faster first: load the tests once and fork per mutant, run only the test cases that reach
+      the line, choose the mutants of one compiled AutoHotkey program at run time, keep each result until the code or its
+      tests change; - then CI shards, and in every module a count of uncaught mutants that can only go down; - then
+      hotstrings, tap-hold, updater and the actions; - then the others by risk, the JavaScript modules at any time.
+      Open question: is 100 % required of every module, or of the first four with the falling count on the others?
+
 - [ ] **Engineering platform** (maintainer, 2026-12-18; restructure plan section 9.10). All eleven items validated.
       First: 1, 2, 6 and 7; item 1 is the top priority right after the prerelease.
   - [ ] 1. (first, URGENT) A monorepo task runner with a dependency graph and a cache (Turborepo or Nx), so local runs
