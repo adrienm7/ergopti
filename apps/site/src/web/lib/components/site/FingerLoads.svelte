@@ -59,10 +59,6 @@
 			container-type: inline-size;
 		}
 
-		.hands h4 {
-			font-size: 1rem;
-		}
-
 		.hands ul {
 			display: grid;
 			gap: 1rem;

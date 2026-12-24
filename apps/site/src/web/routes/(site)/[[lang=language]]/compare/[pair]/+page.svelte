@@ -241,6 +241,11 @@
 			text-align: start;
 		}
 
+		/* As the titles of the hands further down. */
+		.side {
+			font-size: 1.0625rem;
+		}
+
 		/* A frame inside the key, whatever its colour. */
 		:global(.same-key .keyviz-cap) {
 			stroke: var(--ink);

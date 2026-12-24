@@ -938,7 +938,7 @@
 	}
 
 	.matrix thead .amount {
-		min-inline-size: 7rem;
+		min-inline-size: 9rem;
 	}
 
 	.matrix tbody th {
