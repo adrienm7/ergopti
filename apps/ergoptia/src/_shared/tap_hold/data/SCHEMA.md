@@ -136,9 +136,9 @@ delivered, so it cannot, and leaves the table as it is.
 - The keys no layout types (F13, a media key) are in `keyboard_only_keys.json`,
   read only for a file that sets a keyboard apart.
 - The table needs no new file version: a build that does not know it keeps it
-  through its own writes. Linux runs every key those two registries name, and
-  the chords; macOS runs the keys of its tap-hold catalogue. What a build does
-  not run stays in the file, and the log says so.
+  through its own writes. Linux and macOS run every key those two registries
+  name for them, and the chords. What a build does not run, a key known only by
+  its HID usage included, stays in the file, and the log says so.
 
 `_shared/tap_hold/engine/keyboards.lua` owns these names.
 

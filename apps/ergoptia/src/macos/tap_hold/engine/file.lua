@@ -245,10 +245,15 @@ function M.key_binding(entry, where, path, key_id)
 	return binding
 end
 
---- The physical-key registry.
+--- Every key a keyboard set apart may name: the ones a layout types, then the
+--- ones of tap_hold/data/keyboard_only_keys.json.
 --- @return table keys W3C code -> record
 function M.physical_keys()
-	return shipped_json(Paths.shared("layouts/data/keycodes/physical_keys.json")).keys
+	local keys = {}
+	for _, registry in ipairs({ "layouts/data/keycodes/physical_keys.json", "tap_hold/data/keyboard_only_keys.json" }) do
+		for code, record in pairs(shipped_json(Paths.shared(registry)).keys) do keys[code] = record end
+	end
+	return keys
 end
 
 --- The config.toml that holds the manifest's tap-hold rows: the file beside

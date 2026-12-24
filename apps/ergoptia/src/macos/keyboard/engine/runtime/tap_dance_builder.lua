@@ -183,12 +183,12 @@ end
 ---   own_count = a suffix of the variables, for a dance counted apart (one keyboard's) }
 --- @return table rule Karabiner rule object.
 function M.build(ports, key_def, dance, timing)
-	local native = { key_code = key_def.from.key_code }
+	local native = ports.native_event(key_def.from)
 	local first_hold = first_hold_of(ports, native, timing.hold)
 	local key = { dance = dance, tap = timing.tap, native = native, first_hold = first_hold,
 		at_once = Defaults.tap_dance_at_once_keys[key_def.id] == true,
 		early = early_counts(ports, dance, timing.tap, first_hold),
-		names = TapDanceRules.names(ports.held_var_name(native.key_code) .. (timing.own_count or "")) }
+		names = TapDanceRules.names(ports.held_var_name(native.key_code or native.consumer_key_code) .. (timing.own_count or "")) }
 	local manipulators, description = {}, nil
 	for count = dance.last, 1, -1 do
 		description = append_press(ports, key, key_def, timing, count, manipulators)
