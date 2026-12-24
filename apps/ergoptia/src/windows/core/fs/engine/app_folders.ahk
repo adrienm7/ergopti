@@ -1,4 +1,4 @@
-﻿; apps/engine/folders.ahk
+﻿; core/fs/engine/app_folders.ahk
 
 ; ==============================================================================
 ; MODULE: Application Folders (Windows)

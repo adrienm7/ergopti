@@ -471,7 +471,7 @@ SendMode("Event") ; Mode of the calls that do not name a primitive: Send, Click 
 #Include _generated/log_export_data.ahk
 ; The Ergopti root and its purpose folders, and the one-time move of the folders
 ; of the builds before the single folder name (run by core/lifecycle/engine/boot.ahk).
-#Include apps/engine/folders.ahk
+#Include core/fs/engine/app_folders.ahk
 #Include settings/engine/migration/legacy_folder_migration.ahk
 #Include core/logger/engine/tick_count.ahk
 #Include core/logger/engine/wall_clock.ahk
