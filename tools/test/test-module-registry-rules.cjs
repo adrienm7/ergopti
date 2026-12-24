@@ -63,6 +63,7 @@ const SCHEMAS = [
 	[{ minLength: 2 }, [], []],
 	[{ pattern: 'a' }, 'a', []],
 	[{ minItems: 1 }, {}, []],
+	[{ minItems: 1 }, '', []],
 	[{ pattern: '^a$' }, 'a', []],
 	[{ pattern: '^\\p{L}$' }, 'é', []],
 	[{ pattern: '^a$' }, 'b', ['(root): must match ^a$']],
@@ -352,6 +353,7 @@ const IMPORTS = {
 	"require('m/b/x.js')": null,
 	"require('../bb/x.js')": null,
 	"require('./x.js')": null,
+	"require('x/../../b/x.js')": null,
 	"require('@ergopti/a')": null,
 	"xrequire('@ergopti/b')": null,
 	'require(name)': null
@@ -415,6 +417,18 @@ assert.deepEqual(cycles('dcba', 'dc cd ab ba db'), [
 assert.deepEqual(cycles('abcd', 'ab bc cb cd'), [['b', 'c']]);
 assert.deepEqual(cycles('abcd', 'ab bc bd cb da'), [['a', 'b', 'c', 'd']]);
 assert.deepEqual(cycles('abc', 'ab ba ca'), [['a', 'b']]);
+assert.deepEqual(cycles('bcde', 'bc cb de ed db'), [
+	['b', 'c'],
+	['d', 'e']
+]);
+assert.deepEqual(
+	cycles('dcba', 'ab ba cd dc'),
+	[
+		['a', 'b'],
+		['c', 'd']
+	],
+	'in the order of the names'
+);
 assert.deepEqual(cycles('abc', 'ab bc ca cb'), [['a', 'b', 'c']]);
 
 const kinds = [node('app', 'm/app', 'app'), node('pkg'), node('cat', 'm/cat', 'catalog')];
