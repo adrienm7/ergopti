@@ -1158,6 +1158,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-scroll-notches-single-source.cjs"],
 			"repro": "npm run test:scroll-notches-single-source"
+		},
+		{
+			"id": "home-row-single-source",
+			"ordinal": 991,
+			"name": "home row modifiers: one board of keys, hands, orders and bounds, and a schema that says the same",
+			"cmd": "node",
+			"args": ["tools/test/test-home-row-single-source.cjs"],
+			"repro": "node tools/test/test-home-row-single-source.cjs"
 		}
 	]
 }

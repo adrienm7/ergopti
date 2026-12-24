@@ -143,6 +143,7 @@ local _paused = false        -- The daemon's pause.
 local _game = false          -- A game has the focus: its keys skip every tap-hold (« Touches de jeu »).
 local _combinations = nil
 local _installed_engine = nil
+local _home_row_installed = false -- Whether the hook holds home row modifiers of ours.
 local _generation = 0        -- Revokes queued actions across runtime installations.
 local _tap_copy = nil        -- Checks each tap's copy (keyboard/engine/tap_copy.lua).
 
@@ -577,6 +578,9 @@ local function _apply()
 		if install(nil) == false then return false end
 	end
 	_installed_engine = _active() and _engine or nil
+	local home_row = _active() and _loaded.home_row_machine or nil
+	if home_row or _home_row_installed then _hook.set_home_row(home_row) end
+	_home_row_installed = home_row ~= nil
 	KeyboardsApart.read_every_node(_enabled and _loaded and _loaded.keyboards or nil)
 	for _,record in pairs(managed_options) do
 		if record.owner==_combinations and record.loaded==_loaded then
@@ -1257,6 +1261,8 @@ end
 --- Test seam: forgets the initialisation so a test can init again.
 function M._reset_for_test()
 	if _hook and _hook.set_remapper(nil) == false then return false end
+	if _home_row_installed then _hook.set_home_row(nil) end
+	_home_row_installed = false
 	_initialized, _hook, _execute_action, _action_names, _loaded, _engine = false, nil, nil, nil, nil, nil
 	_config_path = nil
 	_on_text_injected = nil
