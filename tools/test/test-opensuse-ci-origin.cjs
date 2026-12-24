@@ -392,6 +392,8 @@ try {
 	);
 	const runLayout = (script, args) => {
 		const result = spawnSync(bashExecutable(), [bashPath(script), ...args.map(bashPath)], {
+			// The refusal below is compared in English.
+			env: { ...process.env, LC_ALL: 'C.UTF-8' },
 			encoding: 'utf8',
 			timeout: HANG_BOUND_MS,
 			maxBuffer: 4096

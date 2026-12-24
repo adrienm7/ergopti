@@ -36,7 +36,7 @@ field_privacy_pane_urls() {
 	pgrep -xq "System Settings" && was_running=true
 	# The forms are the table's two keys; the panes are read from the table
 	forms="legacy extension"
-	panes="$(plutil -extract panes json -o - "${spec}" | grep -oE '"[a-z_]+":' | tr -d '":' | tr '\n' ' ')"
+	panes="$(plutil -extract panes json -o - "${spec}" | LC_ALL=C grep -oE '"[a-z_]+":' | tr -d '":' | tr '\n' ' ')"
 	[ -n "${panes}" ] || { printf 'check=privacy_pane_urls verdict=fail codes=panes_unreadable\n'; return 1; }
 	for pane in ${panes}; do
 		anchor="$(plutil -extract "panes.${pane}" raw -o - "${spec}")"

@@ -72,6 +72,11 @@ jobs:
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-luv lua-filesystem libxml2-utils luajit sqlite3 zstd
           sudo ln -sf "$(command -v lua5.4)" /usr/local/bin/lua
 
+      # The stress runs once in Turkish, where I and i are not the same letter. Without
+      # the locale it only says that the condition was not exercised.
+      - name: Install the Turkish locale
+        run: sudo locale-gen tr_TR.UTF-8
+
       - name: Install Wine and the pinned AutoHotkey
         id: wine
         if: matrix.suite == 'windows'
