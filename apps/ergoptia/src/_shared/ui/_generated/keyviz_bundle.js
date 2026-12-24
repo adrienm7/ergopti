@@ -12,21 +12,6 @@
 var KEYVIZ = (function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 	// packages/layout/keyviz/src/common/keycodes.js
-	/**
-	* ==============================================================================
-	* MODULE: macOS Key Codes
-	* DESCRIPTION:
-	* The macOS virtual key code a .keylayout uses for each character key, named
-	* by its W3C KeyboardEvent.code (the position id every geometry uses).
-	*
-	* FEATURES & RATIONALE:
-	* 1. Apple ISO and ANSI boards number the key left of 1 and the ISO key left
-	*    of Z the other way round, so those two depend on the file's convention:
-	*    `ansi` follows Apple's kVK names (50 is left of 1), `iso` the reverse.
-	* 2. JIS and ABNT keys (Yen, Ro, the keypad comma) keep Apple's kVK_JIS_*
-	*    codes; the Space bar is listed since layouts type on it.
-	* ==============================================================================
-	*/
 	const FIXED = Object.freeze([
 		["Space", 49],
 		["Digit1", 18],
@@ -83,48 +68,13 @@ var KEYVIZ = (function(exports) {
 		ansi: Object.freeze([["Backquote", 50], ["IntlBackslash", 10]]),
 		iso: Object.freeze([["Backquote", 10], ["IntlBackslash", 50]])
 	});
-	/** The conventions a .keylayout may number its keys with. */
 	const CONVENTIONS = Object.freeze(Object.keys(SWAPPED));
-	/** Every W3C code a .keylayout can type on. */
 	const LAYOUT_CODES = Object.freeze(FIXED.map(([code]) => code).concat(SWAPPED.ansi.map(([code]) => code)));
-	/**
-	* The macOS code → W3C code table of one convention.
-	* @param {string} convention - `ansi` or `iso`.
-	* @returns {Map<number,string>}
-	* @throws {Error} On an unknown convention.
-	*/
 	function macCodeTable(convention) {
 		if (!Object.prototype.hasOwnProperty.call(SWAPPED, convention)) throw new Error(`keyviz: unknown key code convention « ${convention} »`);
 		return new Map(FIXED.concat(SWAPPED[convention]).map(([code, mac]) => [mac, code]));
 	}
 	// packages/layout/keyviz/src/common/keylayout.js
-	/**
-	* ==============================================================================
-	* MODULE: Keylayout Reader
-	* DESCRIPTION:
-	* Reads the text of a macOS .keylayout (Apple TN2056 XML) in two steps:
-	* readKeylayout gives the schema-1 canonical form, the plain data every
-	* Ergopti reader agrees on; buildLayoutModel turns it into the model a
-	* keyboard view draws: per physical key, what each modifier layer types, and
-	* every dead-key state with its complete outputs.
-	*
-	* FEATURES & RATIONALE:
-	* 1. No hand-typed character anywhere: every output comes from the file.
-	* 2. The canonical form follows the shared contract (first <key> of a code,
-	*    first <when> of a state, first <action> of an id and first terminator win;
-	*    a repeated baseIndex replaces the previous one; modifier tokens fold onto
-	*    shift, option, control, command and caps), so this reader answers the same
-	*    as the other Ergopti readers on the same file.
-	* 3. Layers are the keyMaps the modifierMap selects, each named after the
-	*    simplest modifier combination that reaches it; a keyMap no usual
-	*    combination reaches keeps a layer of its own.
-	* 4. Fail fast: a malformed tag of an element the reader walks, a missing
-	*    default layout, keyMapSet or modifierMap, an unknown modifier token, an
-	*    undefined action or a cyclic base chain throws a KeylayoutError with a
-	*    stable code.
-	* 5. Pure: no DOM, no I/O; it runs unchanged in a browser and in Node.
-	* ==============================================================================
-	*/
 	const CANONICAL_SCHEMA = 1;
 	const MODIFIER_TOKENS = Object.freeze({
 		shift: "shift",
@@ -139,7 +89,7 @@ var KEYVIZ = (function(exports) {
 		command: "command",
 		caps: "caps"
 	});
-	const WALKED = /* @__PURE__ */ new Set([
+	const WALKED = new Set([
 		"keyboard",
 		"layouts",
 		"layout",
@@ -164,10 +114,6 @@ var KEYVIZ = (function(exports) {
 	const NEUTRAL_STATE = "none";
 	const MAX_SCALAR = 1114111;
 	const CONTROL = /[\u0000-\u001F\u007F-\u009F]/;
-	/**
-	* The usual modifier combinations, simplest first: the first one that reaches a
-	* keyMap names its layer.
-	*/
 	const MODIFIER_COMBINATIONS = Object.freeze([
 		Object.freeze({
 			id: "base",
@@ -214,19 +160,13 @@ var KEYVIZ = (function(exports) {
 			modifiers: Object.freeze(["control"])
 		})
 	]);
-	/** An error that carries a stable code next to its detail. */
 	var KeylayoutError = class extends Error {
-		/**
-		* @param {string} code - A stable identifier of the failure.
-		* @param {string} [detail] - What was found.
-		*/
 		constructor(code, detail) {
 			super(detail === void 0 ? code : `${code}: ${detail}`);
 			this.name = "KeylayoutError";
 			this.code = code;
 		}
 	};
-	/** Decodes the XML character references an attribute value can hold. */
 	function decodeEntities(value) {
 		return value.replace(/&(#x[0-9A-Fa-f]+|#[0-9]+|[A-Za-z]+);/g, (all, token) => {
 			let scalar;
@@ -237,7 +177,6 @@ var KEYVIZ = (function(exports) {
 			return String.fromCodePoint(scalar);
 		});
 	}
-	/** Removes every comment in one left-to-right scan; an unterminated one stays. */
 	function stripComments(text) {
 		const parts = [];
 		let position = 0;
@@ -257,15 +196,10 @@ var KEYVIZ = (function(exports) {
 	const ATTRIBUTE_NAME = /[A-Za-z_:][\w:.-]*/y;
 	const EQUALS = /\s*=\s*(["'])/y;
 	const OPTIONAL_SPACE = /\s*/y;
-	/** Applies a sticky pattern at a position, or null. */
 	function stickyMatch(pattern, text, at) {
 		pattern.lastIndex = at;
 		return pattern.exec(text);
 	}
-	/**
-	* Reads one tag at the position of a "<", the way `</?Name (attr="v")* /?>`
-	* reads; null when the text there is no such tag.
-	*/
 	function matchTag(text, at) {
 		let position = at + 1;
 		let closing = false;
@@ -307,20 +241,17 @@ var KEYVIZ = (function(exports) {
 			next: position + 1
 		};
 	}
-	/** Whether the text at a "<" opens a tag of a walked element. */
 	function walkedTagStart(text, at) {
 		const match = /^<\/?([A-Za-z][A-Za-z0-9]*)[\s/>]/.exec(text.slice(at, at + 64));
 		return match !== null && WALKED.has(match[1]);
 	}
-	/** A non-negative integer attribute, or a KeylayoutError. */
 	function integer(value, code) {
 		if (value === void 0 || !/^\s*\d+\s*$/.test(value)) throw new KeylayoutError(code, value);
 		return parseInt(value, 10);
 	}
-	/** Parses a modifier `keys` attribute into sorted required and optional tokens. */
 	function parseModifierKeys(keys) {
-		const required = /* @__PURE__ */ new Set();
-		const optional = /* @__PURE__ */ new Set();
+		const required = new Set();
+		const optional = new Set();
 		for (const token of keys.split(/\s+/)) {
 			if (token === "") continue;
 			const isOptional = token.endsWith("?");
@@ -333,22 +264,15 @@ var KEYVIZ = (function(exports) {
 			optional: [...optional].filter((token) => !required.has(token)).sort()
 		};
 	}
-	/**
-	* Reads the text of a .keylayout into the schema-1 canonical form.
-	* @param {string} text - The file's text.
-	* @returns {object} {schema, name, map_set, default_index, selects, key_map_sets,
-	*   actions, terminators}; absent fields are omitted, never null.
-	* @throws {KeylayoutError} When the file cannot be read.
-	*/
 	function readKeylayout(text) {
 		if (typeof text !== "string") throw new KeylayoutError("keylayout_text");
 		const body = stripComments(text);
 		let name = "";
 		const layouts = [];
-		const modifierMaps = /* @__PURE__ */ new Map();
-		const sets = /* @__PURE__ */ new Map();
-		const actions = /* @__PURE__ */ new Map();
-		const terminators = /* @__PURE__ */ new Map();
+		const modifierMaps = new Map();
+		const sets = new Map();
+		const actions = new Map();
+		const terminators = new Map();
 		let modifierMap = null;
 		let select = null;
 		let set = null;
@@ -407,7 +331,7 @@ var KEYVIZ = (function(exports) {
 					break;
 				case "keyMapSet":
 					if (attrs.id === void 0) throw new KeylayoutError("keylayout_key_map_set_id");
-					if (!sets.has(attrs.id)) sets.set(attrs.id, /* @__PURE__ */ new Map());
+					if (!sets.has(attrs.id)) sets.set(attrs.id, new Map());
 					set = {
 						id: attrs.id,
 						maps: sets.get(attrs.id)
@@ -419,7 +343,7 @@ var KEYVIZ = (function(exports) {
 						const index = integer(attrs.index, "keylayout_key_map_index");
 						if (!set.maps.has(index)) set.maps.set(index, {
 							index,
-							keys: /* @__PURE__ */ new Map()
+							keys: new Map()
 						});
 						map = set.maps.get(index);
 						if (attrs.baseIndex !== void 0) map.base = {
@@ -446,13 +370,13 @@ var KEYVIZ = (function(exports) {
 				case "action":
 					if (attrs.id === void 0) throw new KeylayoutError("keylayout_action_id");
 					if (actions.has(attrs.id)) action = {
-						whens: /* @__PURE__ */ new Map(),
+						whens: new Map(),
 						discarded: true
 					};
 					else {
 						action = {
 							id: attrs.id,
-							whens: /* @__PURE__ */ new Map()
+							whens: new Map()
 						};
 						actions.set(attrs.id, action);
 					}
@@ -504,24 +428,21 @@ var KEYVIZ = (function(exports) {
 			}))
 		};
 	}
-	/** Whether a modifier entry matches exactly the pressed set. */
 	function modifierMatches(entry, down) {
 		for (const name of entry.required) if (!down.has(name)) return false;
 		for (const name of down) if (!entry.required.includes(name) && !entry.optional.includes(name)) return false;
 		return true;
 	}
-	/** The keyMap index the modifierMap selects when exactly `pressed` are down. */
 	function selectIndex(canonical, pressed) {
 		const down = new Set(pressed);
 		for (const select of canonical.selects) for (const entry of select.modifiers) if (modifierMatches(entry, down)) return select.index;
 		return canonical.default_index;
 	}
-	/** Indexes the canonical form for lookups, checking every reference. */
 	function indexCanonical(canonical) {
 		if (!canonical || canonical.schema !== 1) throw new KeylayoutError("keylayout_schema", String(canonical && canonical.schema));
-		const sets = /* @__PURE__ */ new Map();
+		const sets = new Map();
 		for (const set of canonical.key_map_sets) {
-			const maps = /* @__PURE__ */ new Map();
+			const maps = new Map();
 			for (const map of set.key_maps) maps.set(map.index, {
 				base: map.base,
 				keys: new Map(map.keys.map((key) => [key.code, key]))
@@ -531,7 +452,7 @@ var KEYVIZ = (function(exports) {
 		const actions = new Map(canonical.actions.map((action) => [action.id, new Map(action.whens.map((when) => [when.state, when]))]));
 		const terminators = new Map(canonical.terminators.map((entry) => [entry.state, entry.output]));
 		for (const [, maps] of sets) for (const [, map] of maps) {
-			const seen = /* @__PURE__ */ new Set();
+			const seen = new Set();
 			let current = map;
 			while (current && current.base) {
 				if (seen.has(current)) throw new KeylayoutError("keylayout_base_cycle");
@@ -548,7 +469,6 @@ var KEYVIZ = (function(exports) {
 			terminators
 		};
 	}
-	/** The <key> of a code in a keyMap of the default set, following the base chain. */
 	function keyEntry(index, canonical, keyMapIndex, code) {
 		let maps = index.sets.get(canonical.map_set);
 		let map = maps.get(keyMapIndex);
@@ -560,7 +480,6 @@ var KEYVIZ = (function(exports) {
 		}
 		return null;
 	}
-	/** The output cell of a typed text: printable text, or a control character. */
 	function textCell(text) {
 		return CONTROL.test(text) || text === "" ? {
 			kind: "control",
@@ -570,7 +489,6 @@ var KEYVIZ = (function(exports) {
 			text
 		};
 	}
-	/** What a <when> gives: text, a dead key (its state and terminator), or nothing. */
 	function whenCell(index, when) {
 		if (when.next !== void 0 && when.next !== "" && when.next !== NEUTRAL_STATE) return {
 			kind: "dead",
@@ -580,33 +498,19 @@ var KEYVIZ = (function(exports) {
 		if (when.output !== void 0) return textCell(when.output);
 		return null;
 	}
-	/** What a key entry types from one state, or null when the state has no rule. */
 	function entryCell(index, entry, state) {
 		if (!entry) return null;
 		if (entry.output !== void 0) return state === NEUTRAL_STATE ? textCell(entry.output) : null;
 		const when = index.actions.get(entry.action).get(state);
 		return when ? whenCell(index, when) : null;
 	}
-	/**
-	* Builds the model a keyboard view draws from a canonical form.
-	* @param {object} canonical - From readKeylayout.
-	* @param {{convention?: 'ansi'|'iso'}} [options] - How the file numbers the two
-	*   keys Apple ISO and ANSI boards swap: `ansi` (Apple's kVK names, code 50 left
-	*   of 1, the default) or `iso` (code 10 left of 1).
-	* @returns {{name: string, convention: string, layers: {id: string, index: number, modifiers: object[]}[],
-	*   combinations: Object<string, string>, keys: Object<string, Object<string, {kind: string, text?: string,
-	*   state?: string, terminator?: string}>>, deadKeys: Object<string, {state: string, terminator: string,
-	*   keys: Object<string, Object<string, object>>}>, unmappedCodes: number[]}} keys: W3C code → layer id → cell,
-	*   {kind: 'text'|'control', text} or {kind: 'dead', state, terminator}; deadKeys: by dead-key state.
-	* @throws {KeylayoutError} On an unknown convention or a broken reference.
-	*/
 	function buildLayoutModel(canonical, options = {}) {
 		const convention = options.convention ?? "ansi";
 		const table = macCodeTable(convention);
 		const index = indexCanonical(canonical);
 		const layers = [];
 		const combinations = {};
-		const byIndex = /* @__PURE__ */ new Map();
+		const byIndex = new Map();
 		for (const combination of MODIFIER_COMBINATIONS) {
 			const keyMapIndex = selectIndex(canonical, combination.modifiers);
 			if (!byIndex.has(keyMapIndex)) {
@@ -629,7 +533,7 @@ var KEYVIZ = (function(exports) {
 			byIndex.set(select.index, layer);
 			layers.push(layer);
 		}
-		const codes = /* @__PURE__ */ new Set();
+		const codes = new Set();
 		for (const layer of layers) {
 			let maps = index.sets.get(canonical.map_set);
 			let map = maps.get(layer.index);
@@ -642,7 +546,7 @@ var KEYVIZ = (function(exports) {
 		}
 		const unmappedCodes = [...codes].filter((code) => !table.has(code)).sort((a, b) => a - b);
 		const mapped = [...codes].filter((code) => table.has(code)).sort((a, b) => a - b);
-		const states = /* @__PURE__ */ new Set();
+		const states = new Set();
 		for (const action of index.actions.values()) for (const state of action.keys()) if (state !== NEUTRAL_STATE) states.add(state);
 		for (const state of index.terminators.keys()) states.add(state);
 		const cellsFor = (state) => {
@@ -673,35 +577,10 @@ var KEYVIZ = (function(exports) {
 			unmappedCodes
 		};
 	}
-	/**
-	* Reads a .keylayout straight into the model a keyboard view draws.
-	* @param {string} text - The file's text.
-	* @param {{convention?: 'ansi'|'iso'}} [options] - See buildLayoutModel.
-	* @returns {ReturnType<typeof buildLayoutModel>} The layout model.
-	*/
 	function parseKeylayout(text, options = {}) {
 		return buildLayoutModel(readKeylayout(text), options);
 	}
 	// packages/layout/keyviz/src/common/legends.js
-	/**
-	* ==============================================================================
-	* MODULE: Functional Legends
-	* DESCRIPTION:
-	* The legends of keys that type no character (modifiers, editing and
-	* navigation keys), by id. Geometries and customizations name a legend by its
-	* id; only this table spells its symbol, and its accessible name comes from
-	* the labels a caller passes (English by default).
-	*
-	* FEATURES & RATIONALE:
-	* 1. One table: a geometry never spells a symbol, so the gate that refuses
-	*    hand-typed characters in keyboard data has a single admitted place.
-	* 2. Names are labels, overridable as a whole or one by one, so a French page
-	*    or a localized WebView passes its own words.
-	* 3. The classic look prints a few legends as words, as Ergopti's first site
-	*    drew them (Win, Option, a padlock): a `classic` spelling beside the symbol.
-	* ==============================================================================
-	*/
-	/** Symbol and default English name of each functional legend. */
 	const LEGENDS = Object.freeze({
 		escape: Object.freeze({
 			symbol: "Esc",
@@ -879,32 +758,12 @@ var KEYVIZ = (function(exports) {
 			name: key
 		})]))
 	});
-	/** Every legend id. */
 	const LEGEND_IDS = Object.freeze(Object.keys(LEGENDS));
-	/**
-	* The looks a board is drawn in: `contrast`, the default (7:1 legends on
-	* light or dark keys), and `classic`, the translucent finger colours, light
-	* type and black function keys of Ergopti's first site.
-	*/
 	const LOOKS = Object.freeze(["contrast", "classic"]);
-	/**
-	* Throws unless a look is one of LOOKS.
-	* @param {string} look - The look asked for.
-	* @returns {string} The same look.
-	* @throws {Error} On an unknown look.
-	*/
 	function checkLook(look) {
 		if (!LOOKS.includes(look)) throw new Error(`keyviz: unknown look « ${look} »`);
 		return look;
 	}
-	/**
-	* The symbol and name of a legend.
-	* @param {string} id - A LEGENDS id.
-	* @param {Object<string,string>} [names] - Accessible names by id, overriding English.
-	* @param {string} [look] - One of LOOKS; the classic look prints a legend's classic spelling.
-	* @returns {{symbol: string, name: string}}
-	* @throws {Error} On an unknown id or look.
-	*/
 	function legend(id, names = {}, look = LOOKS[0]) {
 		if (!Object.prototype.hasOwnProperty.call(LEGENDS, id)) throw new Error(`keyviz: unknown legend « ${id} »`);
 		const { symbol, classic, name } = LEGENDS[id];
@@ -913,15 +772,6 @@ var KEYVIZ = (function(exports) {
 			name: names[id] ?? name
 		};
 	}
-	/**
-	* A functional legend's symbol and name; a list of ids is a chord, its symbols
-	* and names one after another, which stands for no single modifier.
-	* @param {string|string[]} id - A LEGENDS id, or the ids of a chord.
-	* @param {{legends: Object<string,string>}} labels - The caller's words.
-	* @param {string} look - One of LOOKS.
-	* @returns {{text: string, name: string, legend: string|null}} What a key shows and says.
-	* @throws {Error} On an unknown id or look, or an empty chord.
-	*/
 	function legendEntry(id, labels, look) {
 		if (Array.isArray(id)) {
 			if (id.length === 0) throw new Error("keyviz: a chord names at least one legend");
@@ -940,26 +790,6 @@ var KEYVIZ = (function(exports) {
 		};
 	}
 	// packages/layout/keyviz/src/common/geometry.js
-	/**
-	* ==============================================================================
-	* MODULE: Geometry Schema
-	* DESCRIPTION:
-	* A geometry is pure data: where each physical key sits, its size, shape and
-	* rotation, in key units (u), with the W3C code it sends, the hand and finger
-	* that strike it and, for a key that types no character, a functional legend
-	* id. It carries no character of any layout: the layout model fills the keys.
-	*
-	* FEATURES & RATIONALE:
-	* 1. A closed schema: validateGeometry refuses an unknown field, so a geometry
-	*    cannot smuggle a label in; text lives in the layout and in legends.js.
-	* 2. The ISO Enter is one L-shaped outline: `bottom` gives the lower row's x
-	*    and width, and keyOutline draws it as one closed path (every Lab board,
-	*    the layout editor's included, draws it here).
-	* 3. Keys of one geometry never overlap and never share an id or a code;
-	*    rotated keys (thumb clusters) are exempt from the overlap check.
-	* ==============================================================================
-	*/
-	/** Codes of keys that type no character, which a geometry may also name. */
 	const FUNCTION_CODES = Object.freeze([
 		"Escape",
 		"Tab",
@@ -1002,7 +832,7 @@ var KEYVIZ = (function(exports) {
 		"index",
 		"thumb"
 	]);
-	const KEY_FIELDS = /* @__PURE__ */ new Set([
+	const KEY_FIELDS = new Set([
 		"id",
 		"code",
 		"legend",
@@ -1017,22 +847,21 @@ var KEYVIZ = (function(exports) {
 		"hand",
 		"finger"
 	]);
-	const GEOMETRY_FIELDS = /* @__PURE__ */ new Set([
+	const GEOMETRY_FIELDS = new Set([
 		"id",
 		"name",
 		"family",
 		"keys"
 	]);
-	const FAMILIES = /* @__PURE__ */ new Set([
+	const FAMILIES = new Set([
 		"row_staggered",
 		"ortholinear",
 		"columnar",
 		"split_columnar"
 	]);
-	const KNOWN_CODES = /* @__PURE__ */ new Set([...LAYOUT_CODES, ...FUNCTION_CODES]);
+	const KNOWN_CODES = new Set([...LAYOUT_CODES, ...FUNCTION_CODES]);
 	const EPSILON = 1e-6;
 	const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
-	/** The rectangles a non-rotated key covers: one, or two for the L. */
 	function rectangles(key) {
 		const w = key.w ?? 1;
 		const h = key.h ?? 1;
@@ -1054,15 +883,9 @@ var KEYVIZ = (function(exports) {
 			h: h - 1
 		}];
 	}
-	/** Whether two rectangles share more than an edge. */
 	function overlap(a, b) {
 		return a.x + a.w > b.x + EPSILON && b.x + b.w > a.x + EPSILON && a.y + a.h > b.y + EPSILON && b.y + b.h > a.y + EPSILON;
 	}
-	/**
-	* The problems of a geometry, empty when it is valid.
-	* @param {object} geometry - The data.
-	* @returns {string[]} One message per problem.
-	*/
 	function geometryProblems(geometry) {
 		const problems = [];
 		if (!geometry || typeof geometry !== "object") return ["geometry is not an object"];
@@ -1071,8 +894,8 @@ var KEYVIZ = (function(exports) {
 		if (typeof geometry.name !== "string" || geometry.name === "") problems.push("geometry has no name");
 		if (!FAMILIES.has(geometry.family)) problems.push(`unknown family « ${geometry.family} »`);
 		if (!Array.isArray(geometry.keys) || geometry.keys.length === 0) return problems.concat("geometry has no keys");
-		const ids = /* @__PURE__ */ new Set();
-		const codes = /* @__PURE__ */ new Set();
+		const ids = new Set();
+		const codes = new Set();
 		for (const key of geometry.keys) {
 			const where = `key ${key && key.id}`;
 			for (const field of Object.keys(key)) if (!KEY_FIELDS.has(field)) problems.push(`${where}: unknown field « ${field} »`);
@@ -1107,18 +930,11 @@ var KEYVIZ = (function(exports) {
 		for (let i = 0; i < flat.length; i++) for (let j = i + 1; j < flat.length; j++) for (const a of rectangles(flat[i])) for (const b of rectangles(flat[j])) if (overlap(a, b)) problems.push(`keys ${flat[i].id} and ${flat[j].id} overlap`);
 		return [...new Set(problems)];
 	}
-	/**
-	* Throws unless a geometry is valid.
-	* @param {object} geometry - The data.
-	* @returns {object} The same geometry.
-	* @throws {Error} Listing every problem.
-	*/
 	function validateGeometry(geometry) {
 		const problems = geometryProblems(geometry);
 		if (problems.length) throw new Error(`keyviz: invalid geometry ${geometry && geometry.id}: ${problems.join("; ")}`);
 		return geometry;
 	}
-	/** A corner of a key, rotated about its centre of rotation. */
 	function rotatePoint(x, y, key) {
 		if (!key.r) return [x, y];
 		const angle = key.r * Math.PI / 180;
@@ -1126,11 +942,6 @@ var KEYVIZ = (function(exports) {
 		const dy = y - key.ry;
 		return [key.rx + dx * Math.cos(angle) - dy * Math.sin(angle), key.ry + dx * Math.sin(angle) + dy * Math.cos(angle)];
 	}
-	/**
-	* The box every key of a geometry fits in, rotations included.
-	* @param {object} geometry - A valid geometry.
-	* @returns {{minX: number, minY: number, width: number, height: number}} In key units.
-	*/
 	function geometryBounds(geometry) {
 		let minX = 1e400;
 		let minY = 1e400;
@@ -1159,14 +970,6 @@ var KEYVIZ = (function(exports) {
 			height: maxY - minY
 		};
 	}
-	/**
-	* The L-shaped outline of a two-row key as one closed SVG path, its box from
-	* (0, 0) to its drawn width and height (both less the gap).
-	* @param {{x: number, w: number, h: number, bottom: {x: number, w: number}}} key - In key units.
-	* @param {{gap: number, radius: number}} drawing - Gap between keys and corner radius, in key units.
-	* @returns {{d: string, width: number, height: number, notchX: number, notchY: number}}
-	* @throws {Error} On a key that is not such an L.
-	*/
 	function lPath(key, drawing) {
 		if (!key.bottom || !((key.h ?? 1) > 1)) throw new Error("keyviz: the key is not a two-row L");
 		const { gap, radius } = drawing;
@@ -1201,14 +1004,6 @@ var KEYVIZ = (function(exports) {
 			notchY
 		};
 	}
-	/**
-	* The page's own marks, plus the keys less than one unit high as figures (the
-	* up and down arrows of an Apple board): a pointer cannot aim at them on a board
-	* whose keys are 44 pixels (WCAG 2.5.5), and they type nothing.
-	* @param {object} geometry - A geometry.
-	* @param {Object<string,object>} [keys] - The page's marks by key id, which win.
-	* @returns {Object<string,object>}
-	*/
 	function withFigures(geometry, keys = {}) {
 		const small = geometry.keys.filter((key) => key.h < 1).map((key) => [key.id, { figure: true }]);
 		return {
@@ -1217,20 +1012,6 @@ var KEYVIZ = (function(exports) {
 		};
 	}
 	// packages/layout/keyviz/src/common/geometries/build.js
-	/**
-	* ==============================================================================
-	* MODULE: Geometry Builders
-	* DESCRIPTION:
-	* Small helpers the geometry files use to write rows of keys without repeating
-	* every coordinate. They return plain data; nothing here holds a character.
-	*
-	* FEATURES & RATIONALE:
-	* 1. Touch-typing fingers by code: a row-staggered board assigns each key the
-	*    finger the usual touch-typing chart gives it, so the data stays short.
-	* 2. Mirroring: a split board's right half is its left half's columns read
-	*    from the other side, placed with the same widths.
-	* ==============================================================================
-	*/
 	const CHART = Object.freeze({
 		left: Object.freeze({
 			pinky: [
@@ -1328,16 +1109,11 @@ var KEYVIZ = (function(exports) {
 			]
 		})
 	});
-	const FINGER_OF = /* @__PURE__ */ new Map();
+	const FINGER_OF = new Map();
 	for (const [hand, fingers] of Object.entries(CHART)) for (const [finger, codes] of Object.entries(fingers)) for (const code of codes) FINGER_OF.set(code, {
 		hand,
 		finger
 	});
-	/**
-	* A key whose hand and finger follow the touch-typing chart.
-	* @param {object} key - id, code, legend, x, y, w, h, bottom.
-	* @returns {object} The key with hand and finger when its code is charted.
-	*/
 	function charted(key) {
 		const out = {
 			id: key.id ?? key.code,
@@ -1347,16 +1123,7 @@ var KEYVIZ = (function(exports) {
 		if (owner && out.hand === void 0) Object.assign(out, owner);
 		return out;
 	}
-	/** A position without the noise that adding tenths of a unit leaves. */
 	const tidy = (value) => Math.round(value * 1e6) / 1e6;
-	/**
-	* One row of keys laid side by side from x0.
-	* @param {number} y - Row position in key units.
-	* @param {number} x0 - Left edge of the first key.
-	* @param {Array<string|object>} specs - A code, or {code, legend, id, w, h, gap}
-	*   where gap is empty space before the key.
-	* @returns {object[]} The keys.
-	*/
 	function row(y, x0, specs) {
 		const keys = [];
 		let x = x0;
@@ -1373,12 +1140,6 @@ var KEYVIZ = (function(exports) {
 		}
 		return keys;
 	}
-	/**
-	* The keys of a columnar half: one entry per column, each with its vertical
-	* offset and the codes of its rows from the top (null for no key).
-	* @param {object} half - {hand, x0, y0, columns: [{dy, w, finger, keys: [code|object|null]}]}.
-	* @returns {object[]} The keys.
-	*/
 	function columns(half) {
 		const keys = [];
 		let x = half.x0;
@@ -1402,14 +1163,6 @@ var KEYVIZ = (function(exports) {
 		}
 		return keys;
 	}
-	/**
-	* Keys rotated about one centre, for a thumb cluster.
-	* @param {object[]} keys - Keys placed as if unrotated.
-	* @param {number} r - Degrees, clockwise.
-	* @param {number} rx - Centre x.
-	* @param {number} ry - Centre y.
-	* @returns {object[]} The keys with r, rx, ry.
-	*/
 	function rotated(keys, r, rx, ry) {
 		return keys.map((key) => ({
 			...key,
@@ -1418,7 +1171,6 @@ var KEYVIZ = (function(exports) {
 			ry
 		}));
 	}
-	/** Freezes a geometry and every key in it. */
 	function freezeGeometry(geometry) {
 		for (const key of geometry.keys) {
 			if (key.bottom) Object.freeze(key.bottom);
@@ -1428,15 +1180,6 @@ var KEYVIZ = (function(exports) {
 		return Object.freeze(geometry);
 	}
 	// packages/layout/keyviz/src/common/geometries/rows.js
-	/**
-	* ==============================================================================
-	* MODULE: Letter Rows
-	* DESCRIPTION:
-	* The one-unit keys every row-staggered board shares, row by row, by code. What
-	* differs between boards, the modifiers, Enter and the bottom row, is written
-	* in each board's own file.
-	* ==============================================================================
-	*/
 	const DIGITS = [
 		"Digit1",
 		"Digit2",
@@ -1485,33 +1228,13 @@ var KEYVIZ = (function(exports) {
 		"Period",
 		"Slash"
 	];
-	/** A key named by its function, of a width in key units. */
 	const fn$1 = (code, legend, w = 1) => ({
 		code,
 		legend,
 		w
 	});
-	/** F1 to F12. */
 	const FUNCTION_KEYS = Array.from({ length: 12 }, (_, index) => fn$1(`F${index + 1}`, `f${index + 1}`));
 	// packages/layout/keyviz/src/common/geometries/staggered.js
-	/**
-	* ==============================================================================
-	* MODULE: Row-Staggered Geometries
-	* DESCRIPTION:
-	* The usual staggered PC boards: the main block of the desktop ANSI, ISO, ABNT
-	* and JIS boards, the compact 75 % ones and a laptop's. Apple's are in apple.js.
-	*
-	* FEATURES & RATIONALE:
-	* 1. No width is written from memory: each follows a layout its maker or QMK
-	*    publishes, named in tests/common/unit/reference_widths.js, which pins it.
-	* 2. The desktop block is 15 units wide: Tab 1.5, Caps Lock 1.75, left Shift
-	*    2.25 (ANSI, JIS) or 1.25 (ISO, ABNT, with the extra key), a space bar of
-	*    6.25, the ISO Enter an L of 1.5 over 1.25 units.
-	* 3. A laptop squeezes the edges: Framework's is 14.8 units wide, with a space
-	*    bar of 5, half-height arrows and a shorter F row.
-	* ==============================================================================
-	*/
-	/** The desktop bottom row: Ctrl, Win, Alt, Space, AltGr, Win, Menu, Ctrl. */
 	function desktopBottom(y) {
 		return row(y, 0, [
 			fn$1("ControlLeft", "control", 1.25),
@@ -1524,7 +1247,6 @@ var KEYVIZ = (function(exports) {
 			fn$1("ControlRight", "control", 1.25)
 		]);
 	}
-	/** The compact bottom row: Ctrl, Win, Alt, Space, AltGr, Fn, Ctrl, arrows of one unit. */
 	function compactBottom$1(y) {
 		return row(y, 0, [
 			fn$1("ControlLeft", "control", 1.25),
@@ -1539,7 +1261,6 @@ var KEYVIZ = (function(exports) {
 			fn$1("ArrowRight", "arrow_right")
 		]);
 	}
-	/** The laptop bottom row: Ctrl, Fn, Win, Alt, Space, AltGr, Ctrl, half-height arrows. */
 	function laptopBottom(y) {
 		const w = 1.2;
 		return [
@@ -1572,7 +1293,6 @@ var KEYVIZ = (function(exports) {
 			})
 		];
 	}
-	/** ANSI: Backslash above a long Enter, a long left Shift. */
 	function ansiRows$1(bottom, lastRow = [fn$1("ShiftRight", "shift", 2.75)]) {
 		return [
 			...row(0, 0, [
@@ -1606,7 +1326,6 @@ var KEYVIZ = (function(exports) {
 			...bottom(4)
 		];
 	}
-	/** The ISO Enter: 1.5 units over the Tab row, 1.25 over the home row. */
 	const ISO_ENTER = Object.freeze({
 		code: "Enter",
 		legend: "enter",
@@ -1619,7 +1338,6 @@ var KEYVIZ = (function(exports) {
 			w: 1.25
 		}
 	});
-	/** ISO: the L Enter, Backslash on the home row, the extra key left of Z. */
 	function isoRows$1(bottom, lastRow = [fn$1("ShiftRight", "shift", 2.75)]) {
 		return [
 			...row(0, 0, [
@@ -1660,7 +1378,6 @@ var KEYVIZ = (function(exports) {
 		family: "row_staggered",
 		keys: ansiRows$1(desktopBottom)
 	});
-	/** A laptop's letter block: narrower edges than a desktop's, by row. */
 	function laptopRows(iso) {
 		const numbers = [
 			"Backquote",
@@ -1724,7 +1441,6 @@ var KEYVIZ = (function(exports) {
 		family: "row_staggered",
 		keys: laptopRows(false)
 	});
-	/** The right column of a 75 % board and its shorter right Shift, with the up arrow. */
 	const COMPACT_SHIFT = [fn$1("ShiftRight", "shift", 1.75), fn$1("ArrowUp", "arrow_up")];
 	const compactColumn = () => [
 		charted({
@@ -1827,7 +1543,6 @@ var KEYVIZ = (function(exports) {
 			])
 		]
 	});
-	/** Esc, a gap, then F1 to F12 in three groups, over a desktop block. */
 	const DESKTOP_FUNCTION_ROW = Object.freeze(row(-1.25, 0, [
 		fn$1("Escape", "escape"),
 		{
@@ -1846,7 +1561,6 @@ var KEYVIZ = (function(exports) {
 		},
 		...FUNCTION_KEYS.slice(9)
 	]).map(Object.freeze));
-	/** Sixteen keys of one unit over a 75 % board. */
 	const COMPACT_FUNCTION_ROW = Object.freeze(row(-1, 0, [
 		fn$1("Escape", "escape"),
 		...FUNCTION_KEYS,
@@ -1854,7 +1568,6 @@ var KEYVIZ = (function(exports) {
 		fn$1("Insert", "insert"),
 		fn$1("Delete", "delete")
 	]).map(Object.freeze));
-	/** A laptop's shorter F row, Delete at its end. */
 	const LAPTOP_FUNCTION_ROW = Object.freeze(row(-.6, 0, [
 		fn$1("Escape", "escape", 1.2),
 		...FUNCTION_KEYS,
@@ -1864,29 +1577,6 @@ var KEYVIZ = (function(exports) {
 		h: .6
 	}))).map(Object.freeze));
 	// packages/layout/keyviz/src/common/geometries/apple.js
-	/**
-	* ==============================================================================
-	* MODULE: Apple Geometries
-	* DESCRIPTION:
-	* The keyboards Apple ships: the compact one, which a MacBook and the Magic
-	* Keyboard share, and the main block of the Magic Keyboard with keypad, each in
-	* ISO and ANSI.
-	*
-	* FEATURES & RATIONALE:
-	* 1. Measured, not remembered: every width was read on Apple's own product
-	*    photographs taken from above (the French MXCL3F and MK2C3F, the American
-	*    MXCL3 and MK2C3) and agrees with a quarter of a unit within 0.02.
-	*    tests/common/unit/reference_widths.js holds them, row by row.
-	* 2. The board is 14.5 units wide, half a unit less than a PC's: Backspace is
-	*    1.5 units, the right Shift 2.25 and the ISO Enter 1 over 0.75.
-	* 3. The bottom row is where they differ. Compact: Fn, Control and Option of one
-	*    unit, Command 1.25, a space bar of 5. With keypad: no Fn, 1.5, 1.25 and
-	*    1.5, a space bar of 6.
-	* 4. The codes are the browser's: Option is Alt, Command is Meta. Command is
-	*    under the thumb, where a PC has Alt, and so is the right Option, which is
-	*    a PC's AltGr.
-	* ==============================================================================
-	*/
 	const thumb = (key, hand) => ({
 		...key,
 		hand,
@@ -1897,7 +1587,6 @@ var KEYVIZ = (function(exports) {
 		hand,
 		finger: "pinky"
 	});
-	/** Fn, Control, Option, Command, Space, Command, Option, arrows in half height. */
 	function compactBottom(y) {
 		return [
 			...row(y, 0, [
@@ -1929,7 +1618,6 @@ var KEYVIZ = (function(exports) {
 			})
 		];
 	}
-	/** Control, Option, Command, Space, Command, Option, Control. */
 	function keypadBottom(y) {
 		return row(y, 0, [
 			fn$1("ControlLeft", "control", 1.5),
@@ -1948,7 +1636,6 @@ var KEYVIZ = (function(exports) {
 		"Equal",
 		fn$1("Backspace", "backspace", 1.5)
 	]);
-	/** ISO: the L Enter of 1 unit over 0.75, the extra key left of Z. */
 	function isoRows(bottom) {
 		return [
 			...numberRow(),
@@ -1983,7 +1670,6 @@ var KEYVIZ = (function(exports) {
 			...bottom(4)
 		];
 	}
-	/** ANSI: Backslash of one unit above a flat Enter. */
 	function ansiRows(bottom) {
 		return [
 			...numberRow(),
@@ -2008,7 +1694,6 @@ var KEYVIZ = (function(exports) {
 			...bottom(4)
 		];
 	}
-	/** Esc of one unit and a half, F1 to F12 and Touch ID, above the number row. */
 	const APPLE_FUNCTION_ROW = Object.freeze(row(-1, 0, [
 		fn$1("Escape", "escape", 1.5),
 		...FUNCTION_KEYS,
@@ -2028,26 +1713,6 @@ var KEYVIZ = (function(exports) {
 	const APPLE_ISO_KEYPAD = apple("apple_iso_keypad", "Apple ISO (with keypad)", isoRows(keypadBottom));
 	const APPLE_ANSI_KEYPAD = apple("apple_ansi_keypad", "Apple ANSI (with keypad)", ansiRows(keypadBottom));
 	// packages/layout/keyviz/src/common/geometries/ergonomic.js
-	/**
-	* ==============================================================================
-	* MODULE: Ergonomic Geometries
-	* DESCRIPTION:
-	* Ortholinear, columnar and split boards: ErgoDox, Moonlander, TypeMatrix
-	* 2030, Planck (4×12), Preonic (5×12), Corne (3×6+3), the 58-key split
-	* columnar boards (Lily58, Sofle), Kinesis Advantage and the « ergo » board
-	* Ergo-L's site draws.
-	*
-	* FEATURES & RATIONALE:
-	* 1. Each key carries the W3C code the board's default firmware sends, so any
-	*    .keylayout fills it as it would on the real board; a page that moves
-	*    characters (Ergopti's own ErgoDox arrangement) does it in its
-	*    customization, not here.
-	* 2. Keys with no default code (the ErgoDox inner and bottom keys, layer keys)
-	*    have an id and, when they have a usual role, a functional legend.
-	* 3. Column stagger and thumb rotations approximate the physical boards; the
-	*    drawing is a guide, not a manufacturing plan.
-	* ==============================================================================
-	*/
 	const fn = (code, legend, extra = {}) => ({
 		code,
 		legend,
@@ -2831,7 +2496,6 @@ var KEYVIZ = (function(exports) {
 		"index",
 		"index"
 	];
-	/** A split half whose columns run from the outer one inwards (left) or the reverse (right). */
 	function splitHalf(hand, x0, columnKeys) {
 		return columns({
 			hand,
@@ -3363,18 +3027,6 @@ var KEYVIZ = (function(exports) {
 		]
 	});
 	// packages/layout/keyviz/src/common/geometries/index.js
-	/**
-	* ==============================================================================
-	* MODULE: Geometry Catalogue
-	* DESCRIPTION:
-	* Every geometry the package ships, by id, in the order a picker lists them.
-	*
-	* FEATURES & RATIONALE:
-	* 1. One catalogue: a page picks a geometry by id and never imports a
-	*    geometry file, so a new geometry needs only a line here.
-	* ==============================================================================
-	*/
-	/** Every shipped geometry, by id. */
 	const GEOMETRIES = Object.freeze(Object.fromEntries([
 		ISO,
 		ANSI,
@@ -3398,7 +3050,6 @@ var KEYVIZ = (function(exports) {
 		KINESIS_ADVANTAGE,
 		ERGO
 	].map((geometry) => [geometry.id, geometry])));
-	/** The keyboard a system's users most often have, by its Enter's form. */
 	const PLATFORM_GEOMETRIES = Object.freeze({
 		macos: Object.freeze({
 			iso: APPLE_ISO.id,
@@ -3413,20 +3064,11 @@ var KEYVIZ = (function(exports) {
 			ansi: ANSI.id
 		})
 	});
-	/**
-	* The geometry shown on a system until the user picks one: Apple's compact
-	* keyboard on macOS, a desktop one elsewhere.
-	* @param {string} platform - 'macos', 'windows' or 'linux'.
-	* @param {string} [form] - 'iso' (the default) or 'ansi'.
-	* @returns {string} A GEOMETRIES id.
-	* @throws {Error} On an unknown platform or form.
-	*/
 	function platformGeometry(platform, form = "iso") {
 		const id = Object.prototype.hasOwnProperty.call(PLATFORM_GEOMETRIES, platform) ? PLATFORM_GEOMETRIES[platform][form] : void 0;
 		if (!id) throw new Error(`keyviz: no default geometry for « ${platform} », « ${form} »`);
 		return id;
 	}
-	/** The Esc and F row of the geometries that have one, by geometry id. */
 	const FUNCTION_ROWS = Object.freeze({
 		iso: DESKTOP_FUNCTION_ROW,
 		ansi: DESKTOP_FUNCTION_ROW,
@@ -3441,22 +3083,9 @@ var KEYVIZ = (function(exports) {
 		apple_iso_keypad: APPLE_FUNCTION_ROW,
 		apple_ansi_keypad: APPLE_FUNCTION_ROW
 	});
-	/**
-	* Whether a shipped geometry has an Esc and F row of its own.
-	* @param {string} id - A GEOMETRIES id.
-	* @returns {boolean}
-	*/
 	function hasFunctionRow(id) {
 		return Object.prototype.hasOwnProperty.call(FUNCTION_ROWS, id);
 	}
-	/**
-	* A shipped geometry.
-	* @param {string} id - A GEOMETRIES id.
-	* @param {{functionRow?: boolean}} [options] - functionRow: with its Esc and F row
-	*   above the number row.
-	* @returns {object} The geometry.
-	* @throws {Error} On an unknown id, or a function row this board has none of.
-	*/
 	function getGeometry(id, { functionRow = false } = {}) {
 		if (!Object.prototype.hasOwnProperty.call(GEOMETRIES, id)) throw new Error(`keyviz: unknown geometry « ${id} »`);
 		const geometry = GEOMETRIES[id];
@@ -3468,23 +3097,6 @@ var KEYVIZ = (function(exports) {
 		});
 	}
 	// packages/layout/keyviz/src/common/text.js
-	/**
-	* ==============================================================================
-	* MODULE: Legend Text
-	* DESCRIPTION:
-	* Turns what a key types into the text its legend shows: a visible stand-in
-	* for spaces and control characters, and a dead key as its bare accent.
-	*
-	* FEATURES & RATIONALE:
-	* 1. A dead key reads as its spacing accent (« ^ », « ¨ »), centred like any
-	*    character, never as a combining mark on a dotted circle, which sits off
-	*    centre and reads as a broken glyph.
-	* 2. A lone combining mark typed as text keeps a dotted circle: it is a
-	*    character the key types, not an accent to come.
-	* 3. Spaces are told apart: the space, the no-break and the narrow no-break
-	*    space each have their own stand-in.
-	* ==============================================================================
-	*/
 	const DOTTED_CIRCLE = "◌";
 	const SPACING_ACCENTS = Object.freeze({
 		768: "`",
@@ -3506,16 +3118,9 @@ var KEYVIZ = (function(exports) {
 		160: "⍽",
 		8239: "␣̲"
 	});
-	/** The stand-in of a no-break space typed beside a character. */
 	const NO_BREAK_MARK = STAND_INS[160];
-	/** The stand-in of a narrow no-break space typed beside a character. */
 	const NARROW_NO_BREAK_MARK = STAND_INS[8239];
 	const isCombining = (code) => code >= 768 && code <= 879;
-	/**
-	* The visible form of a text a key types.
-	* @param {string} text - The characters.
-	* @returns {string} The text with stand-ins for spaces, controls and lone marks.
-	*/
 	function visibleText(text) {
 		if (text === "") return "∅";
 		const chars = Array.from(text);
@@ -3528,11 +3133,6 @@ var KEYVIZ = (function(exports) {
 			return char;
 		}).join("");
 	}
-	/**
-	* The bare accent a dead key shows.
-	* @param {string} terminator - What the dead key types alone.
-	* @returns {string} The spacing accent, or the terminator itself when it is no accent.
-	*/
 	function deadKeyText(terminator) {
 		const out = Array.from(String(terminator)).filter((char) => char !== DOTTED_CIRCLE).map((char) => {
 			const code = char.codePointAt(0);
@@ -3542,47 +3142,15 @@ var KEYVIZ = (function(exports) {
 		}).join("").trim();
 		return out === "" ? DOTTED_CIRCLE : out;
 	}
-	/**
-	* The words of an action's legend without their break points.
-	* @param {string} words
-	* @returns {string}
-	*/
 	function wholeWords(words) {
 		return words.replaceAll("­", "");
 	}
-	/** Escapes text for an XML attribute or element. */
 	function escapeXml(text) {
 		return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;");
 	}
 	// packages/layout/keyviz/src/common/action_legend.js
-	/**
-	* ==============================================================================
-	* MODULE: Action Legend
-	* DESCRIPTION:
-	* What a key that runs an action shows (keys[id].action): a sign over one or
-	* two lines of words, and the character the key usually types in its corner.
-	* Words wrap at a size a reader can read; they are never squeezed.
-	*
-	* FEATURES & RATIONALE:
-	* 1. A word breaks at its soft hyphens (U+00AD), which the page's translations
-	*    place, and shows a hyphen there; Chinese and Japanese break anywhere.
-	* 2. Words that do not fit at the smallest size end with an ellipsis: the
-	*    key's name, tooltip and magnifier keep the whole text.
-	* 3. What a key does while held is a filled band at its bottom, so the short and
-	*    the long press read apart without colour. The short one keeps one line.
-	* 4. A key less than a unit high shows its sign alone, or one line of words.
-	* 5. Widths are estimated from the kind of each letter, or measured by the page in
-	*    the font it draws with (ems): some system fonts are a fifth wider.
-	* 6. renderSvg takes this drawing as an option (actionLegend), so a page whose
-	*    keys run no action does not load it (drawing.js).
-	* ==============================================================================
-	*/
 	const ELLIPSIS = "…";
 	const SHORT_KEY = .7;
-	/**
-	* Sizes and places, in key units from the key's top left corner. The words'
-	* lines are centred in the space the sign leaves above them.
-	*/
 	const ACTION = Object.freeze({
 		sign: .28,
 		signMinimum: .17,
@@ -3621,11 +3189,6 @@ var KEYVIZ = (function(exports) {
 		[/[\p{Ll}\p{N}\p{Script=Hebrew}]/u, .6]
 	]);
 	const OTHER_WIDTH = .7;
-	/**
-	* The width of words in ems, a letter's accents left out.
-	* @param {string} text
-	* @returns {number}
-	*/
 	function wordEms(text) {
 		let ems = 0;
 		for (const composed of Array.from(text.normalize("NFC"))) {
@@ -3637,9 +3200,7 @@ var KEYVIZ = (function(exports) {
 		return ems;
 	}
 	const n$1 = (value) => Number(value.toFixed(3));
-	/** Whether a text, without its break points, fits a width in ems. */
 	const fits = (text, room, ems) => ems(wholeWords(text)) <= room;
-	/** The places a word may break: at a hyphen, seen or soft, and between ideographs, which take no hyphen. */
 	function breaks(word) {
 		const chars = Array.from(word);
 		return chars.flatMap((char, index) => {
@@ -3650,14 +3211,9 @@ var KEYVIZ = (function(exports) {
 			return IDEOGRAPH.test(char) && IDEOGRAPH.test(chars[index - 1]) ? [[start, rest]] : [];
 		});
 	}
-	/** The longest start of a word that fits, with its hyphen, and what follows; null when none does. */
 	function breakWord(word, room, ems) {
 		return breaks(word).reverse().find(([start]) => ems(start) <= room) || null;
 	}
-	/**
-	* The words on lines of a width, in ems.
-	* @returns {string[]|null} The lines, null when a part that cannot break is too wide.
-	*/
 	function wrap(words, room, ems) {
 		const lines = [];
 		let line = "";
@@ -3688,21 +3244,11 @@ var KEYVIZ = (function(exports) {
 		if (line) lines.push(line);
 		return lines.map(wholeWords);
 	}
-	/** A line cut with an ellipsis, so that it fits a width in ems. */
 	function cut(text, room, ems) {
 		const chars = Array.from(text);
 		while (chars.length > 1 && ems(chars.join("").trimEnd() + ELLIPSIS) > room) chars.pop();
 		return chars.join("").trimEnd() + ELLIPSIS;
 	}
-	/**
-	* The words' lines and size, in key units: the largest size they fit at, else
-	* the smallest with an ellipsis.
-	* @param {string} words - May hold soft hyphens.
-	* @param {number} room - The width, in key units.
-	* @param {number} most - How many lines fit.
-	* @param {function(string): number} [ems] - A text's width in ems.
-	* @returns {{size: number, lines: string[]}}
-	*/
 	function fitWords(words, room, most, ems = wordEms) {
 		const steps = Math.round((ACTION.word - ACTION.wordMinimum) / ACTION.wordShrink);
 		for (let step = 0; step <= steps; step++) {
@@ -3732,7 +3278,6 @@ var KEYVIZ = (function(exports) {
 			lines
 		};
 	}
-	/** The sign, centred between the corner and its mirror. */
 	function signText({ sign, corner, held }, { box, short, room, words, ems }, measure) {
 		if (!sign) return [];
 		const signRoom = corner && !short ? room - 2 * ACTION.cornerRoom : room;
@@ -3746,7 +3291,6 @@ var KEYVIZ = (function(exports) {
 			size: Math.max(ACTION.signMinimum, size)
 		}];
 	}
-	/** One line of words at a height. */
 	function oneLine(part, words, box, room, y, ems) {
 		const { size, lines } = fitWords(words, room, 1, ems);
 		return [{
@@ -3757,7 +3301,6 @@ var KEYVIZ = (function(exports) {
 			size
 		}];
 	}
-	/** The words' lines, centred in the space the sign leaves. */
 	function wordTexts({ sign, held }, { box, short, room, words, ems }) {
 		if (!words) return [];
 		if (held && !short) return oneLine("words", words, box, room, sign ? ACTION.wordsBandY : ACTION.wordsBandAloneY, ems);
@@ -3772,7 +3315,6 @@ var KEYVIZ = (function(exports) {
 			size
 		}));
 	}
-	/** The band that says what the key does while held, and its words. */
 	function bandOf(held, box, unit, lower, ems) {
 		const y = ACTION.bandY + lower;
 		const width = box.w - 2 * ACTION.bandInset;
@@ -3788,16 +3330,6 @@ var KEYVIZ = (function(exports) {
 			texts: oneLine("held", held, box, width - ACTION.bandInset, y + ACTION.bandHeight / 2, ems)
 		};
 	}
-	/**
-	* The SVG texts of an action legend.
-	* @param {{sign: string, words: string, corner: string, held: string}} action
-	* @param {{w: number, h: number, r?: number}} box - The key's drawn size, in
-	*   key units (its first row, for an ISO Enter), and its rotation.
-	* @param {number} unit - Pixels per key unit.
-	* @param {function(string): number} measure - A sign's width in ems.
-	* @param {function(string): number} [ems] - The words' width in ems.
-	* @returns {string} The markup.
-	*/
 	function renderActionLegend(action, box, unit, measure, ems = wordEms) {
 		const short = box.h < SHORT_KEY;
 		const place = {
@@ -3825,29 +3357,6 @@ var KEYVIZ = (function(exports) {
 		return `<g class="keyviz-action"${box.r ? ` transform="rotate(${n$1(-box.r)} ${n$1(box.w / 2 * unit)} ${n$1(box.h / 2 * unit)})"` : ""}>${band ? band.rect : ""}${markup.join("")}</g>`;
 	}
 	// packages/layout/keyviz/src/common/layers.js
-	/**
-	* ==============================================================================
-	* MODULE: Layer State
-	* DESCRIPTION:
-	* What the board shows, as a small state: a layer (every slot, the base alone,
-	* one modifier combination or an overlay such as a navigation layer) and an
-	* optional open dead key. Clicking a modifier key latches or releases it,
-	* clicking a dead key opens or closes it, and the built-in layer selector
-	* picks a state directly; all three go through nextLayerState, so a page that
-	* owns the state (its own controls) and the board always agree.
-	*
-	* FEATURES & RATIONALE:
-	* 1. Modifiers combine as on a keyboard: Shift and AltGr latch together
-	*    (Shift AltGr), Caps Lock joins them, Ctrl and an overlay layer stand
-	*    alone. A combination the layout does not define is refused, the state
-	*    stays as it was.
-	* 2. Shift keeps an open dead key (its Shift outputs); any other modifier
-	*    closes it, as a dead key followed by AltGr would on a real keyboard.
-	* 3. Pure functions over plain objects: the state round-trips through a
-	*    select value (layerStateId), so a page stores it as one string.
-	* ==============================================================================
-	*/
-	/** The modifiers a key can latch, in combination-id order. */
 	const MODIFIERS = Object.freeze([
 		"caps",
 		"shift",
@@ -3855,7 +3364,6 @@ var KEYVIZ = (function(exports) {
 		"command",
 		"layer"
 	]);
-	/** The modifier each functional legend id latches. */
 	const MODIFIER_LEGENDS = Object.freeze({
 		caps_lock: "caps",
 		shift: "shift",
@@ -3865,7 +3373,6 @@ var KEYVIZ = (function(exports) {
 		control: "command",
 		layer: "layer"
 	});
-	/** The state of a board that shows every slot of its layout. */
 	const INITIAL_LAYER_STATE = Object.freeze({
 		layer: "all",
 		deadKey: null
@@ -3877,44 +3384,21 @@ var KEYVIZ = (function(exports) {
 	]);
 	const VIEWS = Object.freeze(["all", "base"]);
 	const DEAD_PREFIX = "dead:";
-	/**
-	* The modifiers latched in a layer.
-	* @param {string} layer - A layer of a layer state.
-	* @returns {string[]} MODIFIERS members.
-	*/
 	function layerModifiers(layer) {
 		if (VIEWS.includes(layer)) return [];
 		if (layer === "command" || layer === "layer") return [layer];
 		return layer.split("_").filter((part) => COMBINING.includes(part));
 	}
-	/** The layer of a set of modifiers: their combination id, or every slot. */
 	function layerOf(modifiers) {
 		if (modifiers.length === 0) return "all";
 		return MODIFIERS.filter((modifier) => modifiers.includes(modifier)).join("_");
 	}
-	/**
-	* Whether a layer state can be drawn for a layout.
-	* @param {object} model - From parseKeylayout.
-	* @param {{layer: string, deadKey: string|null}} state
-	* @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
-	* @returns {boolean}
-	*/
 	function layerStateAvailable(model, state, overlays = {}) {
 		if (state.deadKey !== null && !Object.prototype.hasOwnProperty.call(model.deadKeys, state.deadKey)) return false;
 		if (VIEWS.includes(state.layer)) return true;
 		if (state.layer === "layer" || Object.prototype.hasOwnProperty.call(overlays, state.layer)) return state.deadKey === null && Object.prototype.hasOwnProperty.call(overlays, state.layer);
 		return Object.prototype.hasOwnProperty.call(model.combinations, state.layer);
 	}
-	/**
-	* The state after an action, or the same state when the action is refused.
-	* @param {object} model - From parseKeylayout.
-	* @param {{layer: string, deadKey: string|null}} state - The current state.
-	* @param {{modifier?: string, deadKey?: string, escape?: boolean, select?: object}} action -
-	*   A modifier key clicked, a dead key clicked, Escape, or a state picked.
-	* @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
-	* @returns {{layer: string, deadKey: string|null}}
-	* @throws {Error} On an unknown action or modifier.
-	*/
 	function nextLayerState(model, state, action, overlays = {}) {
 		let next;
 		if (action.select) next = action.select;
@@ -3946,12 +3430,6 @@ var KEYVIZ = (function(exports) {
 		} else throw new Error("keyviz: unknown layer action");
 		return layerStateAvailable(model, next, overlays) ? next : state;
 	}
-	/**
-	* The buildViewModel options that draw a layer state.
-	* @param {{layer: string, deadKey: string|null}} state
-	* @param {Object<string, object|null>} [overlays] - Overlay layers by layer id.
-	* @returns {object} single, slots, deadKey and overlay options (unset ones undefined).
-	*/
 	function layerStateOptions(state, overlays = {}) {
 		const options = {
 			single: void 0,
@@ -3966,20 +3444,10 @@ var KEYVIZ = (function(exports) {
 		else if (state.deadKey !== null) options.slots = ["base", "shift"];
 		return options;
 	}
-	/**
-	* A layer state as one string, for a select value or a page store.
-	* @param {{layer: string, deadKey: string|null}} state
-	* @returns {string}
-	*/
 	function layerStateId(state) {
 		if (state.deadKey === null) return state.layer;
 		return state.layer === "all" ? DEAD_PREFIX + state.deadKey : `${DEAD_PREFIX}${state.deadKey}+${state.layer}`;
 	}
-	/**
-	* The layer state a string names.
-	* @param {string} id - From layerStateId.
-	* @returns {{layer: string, deadKey: string|null}}
-	*/
 	function parseLayerStateId(id) {
 		if (!id.startsWith(DEAD_PREFIX)) return {
 			layer: id,
@@ -3991,16 +3459,6 @@ var KEYVIZ = (function(exports) {
 			deadKey
 		};
 	}
-	/**
-	* The states a layer selector offers: every slot, the base, each modifier
-	* combination the layout defines, the overlays, then each dead key a layer
-	* reaches directly.
-	* @param {object} model - From parseKeylayout.
-	* @param {object} labels - Merged labels (mergeLabels).
-	* @param {Object<string, object|null>|undefined} overlays - Overlay layers the board offers, by layer id.
-	* @param {(terminator: string) => string} deadLegend - The legend of a dead key.
-	* @returns {Array<{id: string, label: string, state: object}>}
-	*/
 	function layerStateChoices(model, labels, overlays, deadLegend) {
 		const choices = [{
 			id: "all",
@@ -4014,7 +3472,7 @@ var KEYVIZ = (function(exports) {
 				deadKey: null
 			}
 		}];
-		const seen = /* @__PURE__ */ new Set([model.combinations.base]);
+		const seen = new Set([model.combinations.base]);
 		for (const layer of [
 			"shift",
 			"option",
@@ -4042,7 +3500,7 @@ var KEYVIZ = (function(exports) {
 				deadKey: null
 			}
 		});
-		const states = /* @__PURE__ */ new Map();
+		const states = new Map();
 		for (const cells of Object.values(model.keys)) for (const cell of Object.values(cells)) if (cell.kind === "dead" && !states.has(cell.state)) states.set(cell.state, cell.terminator);
 		for (const [deadKey, terminator] of states) choices.push({
 			id: DEAD_PREFIX + deadKey,
@@ -4055,38 +3513,12 @@ var KEYVIZ = (function(exports) {
 		return choices;
 	}
 	// packages/layout/keyviz/src/common/view_model.js
-	/**
-	* ==============================================================================
-	* MODULE: View Model
-	* DESCRIPTION:
-	* The step between parsing and rendering: buildViewModel(model, geometry,
-	* options) says, for every key of a geometry, which legends it shows, how it
-	* is named for assistive technology and how it is styled. Site-specific
-	* tweaks live in its options and in its `customize` hook, never in the
-	* parser, the geometry or the renderer.
-	*
-	* FEATURES & RATIONALE:
-	* 1. Slots: a key shows up to four layers (base bottom left, Shift top left,
-	*    AltGr bottom right, Shift+AltGr top right) or a single layer, centred.
-	* 2. Dead keys: with `deadKey` set to a state, every key shows what it gives
-	*    after that dead key, from the layout's own rules; dead keys are marked
-	*    and say so in their name, and the key that starts the shown one has a
-	*    class of its own (keyviz-dead-open).
-	* 3. Customization without characters: `remap` makes a key show another
-	*    physical key's outputs (or one layer of it), `keys` sets functional
-	*    legends, tap-hold pairs, classes or hides a key, and `overlay` replaces
-	*    the legends with another layer's labels (a navigation layer), all given
-	*    by code and id; the labels come from the caller.
-	* ==============================================================================
-	*/
-	/** The four slots of a key, in reading order of their legends. */
 	const SLOTS = Object.freeze([
 		"base",
 		"shift",
 		"option",
 		"shift_option"
 	]);
-	/** English labels; a caller passes its own words for any of them. */
 	const DEFAULT_LABELS = Object.freeze({
 		layers: Object.freeze({
 			base: "Base",
@@ -4144,7 +3576,6 @@ var KEYVIZ = (function(exports) {
 		tableDeadCaption: "{name}: what each key gives after the dead key {key}",
 		terminator: "alone"
 	});
-	/** Merges caller labels over the defaults, one level deep. */
 	function mergeLabels(labels = {}) {
 		const out = {
 			...DEFAULT_LABELS,
@@ -4161,11 +3592,9 @@ var KEYVIZ = (function(exports) {
 		};
 		return out;
 	}
-	/** Replaces {name} placeholders. */
 	function format(template, values) {
 		return template.replace(/\{(\w+)\}/g, (all, name) => name in values ? values[name] : all);
 	}
-	/** The legend of one model cell, or null for a key that types nothing there. */
 	function cellLegend(cell, slot, layer) {
 		if (!cell || cell.kind === "control") return null;
 		if (cell.kind === "dead") return {
@@ -4184,13 +3613,12 @@ var KEYVIZ = (function(exports) {
 			value: cell.text
 		};
 	}
-	/** Which layer feeds each slot, read from the model's combinations. */
 	function slotLayers(model, options) {
 		if (options.single) return [{
 			slot: "single",
 			layer: model.combinations[options.single] ?? options.single
 		}];
-		const seen = /* @__PURE__ */ new Set();
+		const seen = new Set();
 		const out = [];
 		for (const slot of options.slots ?? SLOTS) {
 			const layer = model.combinations[slot] ?? slot;
@@ -4203,51 +3631,6 @@ var KEYVIZ = (function(exports) {
 		}
 		return out;
 	}
-	/**
-	* Builds the view model of a layout on a geometry.
-	* @param {object} model - From parseKeylayout.
-	* @param {object} geometry - A valid geometry.
-	* @param {object} [options]
-	* @param {string[]} [options.slots] - Combination ids shown, at most the four SLOTS.
-	* @param {string} [options.single] - One combination id shown alone, centred.
-	* @param {string|null} [options.deadKey] - A dead-key state to show the outputs of.
-	* @param {Object<string,string|{code: string, layer?: string}|null>} [options.remap] -
-	*   Key id to the code whose outputs it shows (with `layer`, that layer only, as
-	*   its base); null shows no output there.
-	* @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
-	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
-	*   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
-	*   text such as the layout's name, as large as fits, or with `captionSize: 'word'` the
-	*   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner, held}: a
-	*   sign over short words (soft hyphens say where one breaks), its whole name when they
-	*   shorten it, the key's usual character in its corner and what it does while held on a
-	*   filled band; `style` gives the key's group CSS custom properties (`--name` to a string
-	*   or number: a heat value the page's stylesheet turns into a colour); `name` and
-	*   `description` replace the key's accessible name and description (what the key means on
-	*   the page, such as its value on a heat map); `pressed` makes the key a toggle button
-	*   pressed or not (a key the page selects); `badge` is a short mark drawn in the key's top left corner (the
-	*   order a key is typed in), hidden from assistive technology: the page says it;
-	*   `figure` draws the key as an image and not as a control, out of the board's
-	*   arrow path: a key too small to aim at that does nothing on the page;
-	*   `tooltip` is the text a pointer hovering the key shows (its button's SVG title).
-	* @param {boolean} [options.keycap] - Print keys as keycaps do: a letter whose
-	*   Shift output is its capital shows the capital alone.
-	* @param {string[]} [options.hands] - Only the keys of these hands (and keys
-	*   no hand owns) are drawn.
-	* @param {string[]} [options.only] - Only these keys (geometry ids) are drawn.
-	* @param {{name: string, keys: Object<string,{symbol: string, name: string}>}|null} [options.overlay] -
-	*   Labels by code that replace the character legends.
-	* @param {string} [options.name] - The layout's display name.
-	* @param {object} [options.labels] - Words, see DEFAULT_LABELS.
-	* @param {string} [options.look] - One of LOOKS (`contrast` by default); the classic
-	*   look prints the classic spelling of a few functional legends.
-	* @param {Function} [options.customize] - (view, {model, geometry, options}) → view.
-	* @returns {object} {name, geometry: {id, name, minX, minY, width, height}, slots,
-	*   deadKey, keys: [{id, code, source, x, y, w, h, bottom, r, rx, ry, hand,
-	*   finger, legends, deadState, name, description, classes}]}.
-	* @throws {Error} On an invalid geometry, an unknown dead-key state or a
-	*   customization naming a key the geometry does not have.
-	*/
 	function buildViewModel(model, geometry, options = {}) {
 		validateGeometry(geometry);
 		const labels = mergeLabels(options.labels);
@@ -4401,7 +3784,6 @@ var KEYVIZ = (function(exports) {
 		"corner",
 		"held"
 	];
-	/** The one legend of a key that runs an action. */
 	function actionLegend(action) {
 		const { sign = "", words = "", corner = "", held = "" } = action;
 		return {
@@ -4417,26 +3799,12 @@ var KEYVIZ = (function(exports) {
 			}
 		};
 	}
-	/**
-	* Refuses an action keyviz could not draw or say.
-	* @param {string} where - The field, for the message.
-	* @param {object} action
-	* @throws {Error} On an unknown or empty text, or an action with nothing to say.
-	*/
 	function checkAction(where, action) {
 		if (!action || typeof action !== "object") throw new Error(`${where} must be an object`);
 		for (const [field, text] of Object.entries(action)) if (!ACTION_FIELDS.includes(field) || typeof text !== "string" || text === "") throw new Error(`${where}.${field} must be one of its non-empty texts`);
 		if (!action.words && !action.name) throw new Error(`${where} needs words or a name`);
 		if (!action.words && !action.sign) throw new Error(`${where} needs words or a sign`);
 	}
-	/**
-	* Refuses a key customization keyviz would draw wrong: a style that is not a
-	* map of CSS custom properties to plain values, a name or description that is
-	* not a text, a pressed state that is not a boolean.
-	* @param {string} id - The key id.
-	* @param {object} custom - Its customization.
-	* @throws {Error} On the first invalid field.
-	*/
 	function checkCustomKey(id, custom) {
 		const where = `keyviz: keys.${id}`;
 		if (custom.style !== void 0) {
@@ -4457,10 +3825,6 @@ var KEYVIZ = (function(exports) {
 		for (const field of ["pressed", "figure"]) if (custom[field] !== void 0 && typeof custom[field] !== "boolean") throw new Error(`${where}.${field} must be a boolean`);
 		if (custom.badge !== void 0 && (typeof custom.badge !== "string" || custom.badge === "" || Array.from(custom.badge).length > BADGE_MAX)) throw new Error(`${where}.badge must be a text of 1 to ${BADGE_MAX} characters`);
 	}
-	/**
-	* The legends a keycap prints: a letter whose Shift output is its capital shows it
-	* alone, centred; any other key keeps its slots. A Turkish İ lowers to i and a dot.
-	*/
 	function keycap(legends) {
 		const base = legends.find((entry) => entry.slot === "base");
 		const shift = legends.find((entry) => entry.slot === "shift");
@@ -4474,12 +3838,6 @@ var KEYVIZ = (function(exports) {
 			slot: "single"
 		}];
 	}
-	/**
-	* One legend for two slots that type the same: a Shift output equal to the
-	* base output (a digit on both levels) is drawn once, filling the left
-	* column, and likewise Shift AltGr equal to AltGr on the right; a key left
-	* with that one legend shows it centred, as a keycap does.
-	*/
 	function merge(legends) {
 		const pairs = [[
 			"base",
@@ -4510,17 +3868,11 @@ var KEYVIZ = (function(exports) {
 		return out;
 	}
 	const SAYABLE = /[\p{L}\p{N}]/u;
-	/**
-	* The accessible name of a key: each legend with its layer, dead keys said.
-	* A key that only shows symbols (« $ », « & ») is named « Key $ »: a glyph
-	* alone is skipped or mispronounced by some readers.
-	*/
 	function keyName(view, labels) {
 		if (view.legends.length === 0) return `${labels.key} ${labels.empty}`;
 		const name = legendNames(view, labels);
 		return SAYABLE.test(name) ? name : `${labels.key} ${name}`;
 	}
-	/** Each legend said with its layer, joined. */
 	function legendNames(view, labels) {
 		return view.legends.map((entry) => {
 			const value = entry.kind === "text" ? entry.text : entry.text;
@@ -4541,43 +3893,12 @@ var KEYVIZ = (function(exports) {
 		}).join(", ");
 	}
 	// packages/layout/keyviz/src/common/render.js
-	/**
-	* ==============================================================================
-	* MODULE: Renderers
-	* DESCRIPTION:
-	* Writes a view model as markup: renderSvg draws the keyboard, renderTable
-	* gives the same data as a table. Both return strings, so they run in Node
-	* (tests, server-side rendering) and in a browser alike.
-	*
-	* FEATURES & RATIONALE:
-	* 1. SVG in key units scaled by `unit`: crisp at any size. Each key is a
-	*    group holding a role="button" cap with an accessible name, and its
-	*    legends; the board has one tab stop (roving tabindex, mount.js moves it).
-	* 2. Legends sit where keycaps print them: base bottom left, Shift top left,
-	*    AltGr bottom right, Shift+AltGr top right; a single legend is centred.
-	*    Each key is a cap, a shadow and a top surface, and every legend has a
-	*    size from one type scale in key units, shrunk to the room it has so it
-	*    never overflows; legends of a rotated key stay upright.
-	* 3. Styling is classes only (finger, hand, kind of legend, dead key), so the
-	*    page's theme and keyviz.css decide colours and contrast.
-	* 4. The classic look (LOOKS) draws keys as Ergopti's first site did: one
-	*    large character centred on the key, a different Shift output stacked
-	*    over it, the old type sizes and a deeper key edge; layers other than
-	*    base and Shift go small in its corners.
-	* ==============================================================================
-	*/
-	/** Drawing constants, in key units unless named otherwise. */
 	const DRAWING = Object.freeze({
 		unit: 60,
 		gap: .1,
 		radius: .12,
 		margin: .08
 	});
-	/**
-	* The type scale, in key units: the font size of each kind of legend before
-	* it shrinks to fit. Characters alone on a key are the largest, the four
-	* slots of a key share one size, words (modifiers, captions) are smaller.
-	*/
 	const TYPE_SCALE = Object.freeze({
 		single: .44,
 		merged: .38,
@@ -4586,12 +3907,6 @@ var KEYVIZ = (function(exports) {
 		tapHold: .2,
 		minimum: .17
 	});
-	/**
-	* The classic look's type scale, in key units: Ergopti's first site set a
-	* key's character at 0.4 of a key, its words (Ctrl, Win, Alt) at 0.3 and the
-	* space bar's caption and AltGr at 0.28, a stacked pair at 0.28; layers
-	* other than base and Shift sit small in the corners.
-	*/
 	const CLASSIC_TYPE_SCALE = Object.freeze({
 		single: .4,
 		merged: .4,
@@ -4643,7 +3958,7 @@ var KEYVIZ = (function(exports) {
 		classic: .484,
 		contrast: .5
 	});
-	const UPPER_SLOTS = /* @__PURE__ */ new Set([
+	const UPPER_SLOTS = new Set([
 		"shift",
 		"shift_option",
 		"hold"
@@ -4731,7 +4046,6 @@ var KEYVIZ = (function(exports) {
 		}
 	});
 	const n = (value) => Number(value.toFixed(3));
-	/** The width of a text in ems, from the kind of each character. */
 	function textEms(text) {
 		let ems = 0;
 		for (const char of Array.from(text)) {
@@ -4748,7 +4062,6 @@ var KEYVIZ = (function(exports) {
 	}
 	const FUNCTION_NAME = /^\p{L}[\p{L}\p{N}]+$/u;
 	const functionText = (entry) => entry.kind === "function" ? entry.text : "";
-	/** The scale step of a legend. */
 	function scaleStep(entry, scale) {
 		if (entry.slot === "tap" || entry.slot === "hold") return "tapHold";
 		if (entry.corner) return "corner";
@@ -4759,12 +4072,6 @@ var KEYVIZ = (function(exports) {
 		if (entry.span) return "merged";
 		return "slot";
 	}
-	/**
-	* The font size of a legend, shrunk until it fits the room it has, and the
-	* forced length when even the smallest size would overflow. The scale is
-	* TYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look; `width` measures it.
-	* @returns {{size: number, length: number|null, step: string}} Sizes in pixels.
-	*/
 	function fitLegend(entry, room, unit, scale = TYPE_SCALE, width) {
 		const step = scaleStep(entry, scale);
 		const wanted = (scale.legends?.[entry.legend] ?? scale[step]) * unit;
@@ -4777,21 +4084,11 @@ var KEYVIZ = (function(exports) {
 			step
 		};
 	}
-	/** A legend's text, its space stand-ins in their own fainter spans. */
 	function legendContent(text) {
 		const chars = Array.from(text);
 		if (chars.length < 2) return escapeXml(text);
 		return chars.map((char) => char === NO_BREAK_MARK ? `<tspan class="keyviz-mark">${escapeXml(char)}</tspan>` : escapeXml(char)).join("");
 	}
-	/**
-	* The legends of a key as the look places them. The classic look centres the
-	* character of the key's first layer, as a keycap prints it; a Shift output
-	* that is not simply its capital stacks above it, as the first site printed
-	* its punctuation (« : » over « . »), the no-break space it may type unmarked;
-	* a Shift output that is the same character once that space is left out
-	* leaves the base alone. Other layers go to the corners, small. Any other
-	* look keeps the slots.
-	*/
 	function arrange(legends, classic) {
 		if (!classic) return legends;
 		const primary = legends.find((entry) => entry.slot === "base" && entry.span !== "right" || entry.span === "left");
@@ -4822,13 +4119,6 @@ var KEYVIZ = (function(exports) {
 			}];
 		});
 	}
-	/**
-	* Which part of a key its dead outputs hatch: the half of each dead output it
-	* shows (the upper half for Shift, the lower for the base, as the legends sit),
-	* the whole face when a dead output fills the key or both halves are dead.
-	* @param {object[]} arranged - The legends as arrange() places them.
-	* @returns {'whole'|'upper'|'lower'|null} Null when the key shows no dead output.
-	*/
 	function deadPart(arranged) {
 		let upper = false;
 		let lower = false;
@@ -4848,32 +4138,22 @@ var KEYVIZ = (function(exports) {
 		if (upper && lower) return "whole";
 		return upper ? "upper" : lower ? "lower" : null;
 	}
-	/** Diagonal lines across a box, as one path. */
 	function hatchLines(width, height, step) {
 		const parts = [];
 		for (let start = -height; start < width; start += step) parts.push(`M ${n(start)} ${n(height)} L ${n(start + height)} 0`);
 		return parts.join(" ");
 	}
-	/** A legend's text without its no-break space marks, unless it is nothing else. */
 	function unmarked(text) {
 		const kept = text.split(NARROW_NO_BREAK_MARK).join("").split(NO_BREAK_MARK).join("");
 		return kept === "" ? text : kept;
 	}
-	/** Whether a stacked text is a mark, from its ink measured in em. */
 	function isMark(text, ink) {
 		if (Array.from(text).length !== 1 || !MARK.test(text)) return false;
 		if (NOT_MARK.test(text) && !/\p{Lm}/u.test(text)) return false;
 		return ink.height < MARK_INK.height && Math.abs(ink.centre) > MARK_INK.offset;
 	}
-	/**
-	* Where a stacked pair goes when the page can measure ink (drawing.ink): a mark
-	* is drawn at a character's size with its ink centred in its slot, a text
-	* keeps the first site's line box; marks, then both, shrink until the inks
-	* keep their gap, and the pair stays inside the key.
-	* @returns {Map<string, {ty: number, size: number, mark: boolean}>} By stack (top, bottom).
-	*/
 	function placeStack(entries, ink, box, unit, singleSize, minimum) {
-		const placed = /* @__PURE__ */ new Map();
+		const placed = new Map();
 		const parts = entries.map((entry) => {
 			const metrics = ink(entry.text, STACK_MARK.weight);
 			const mark = isMark(entry.text, metrics);
@@ -4917,11 +4197,9 @@ var KEYVIZ = (function(exports) {
 		});
 		return placed;
 	}
-	/** A key's custom properties as a style declaration list (view_model checked them). */
 	function styleText(style) {
 		return Object.entries(style).map(([name, value]) => `${name}: ${value}`).join("; ");
 	}
-	/** One key's group. */
 	function renderKey(key, drawing, origin, focusId) {
 		const { unit, gap, radius } = drawing;
 		const inset = drawing.look === "classic" ? FLAT : TOP_INSET;
@@ -5069,14 +4347,6 @@ var KEYVIZ = (function(exports) {
 		return `<g ${attributes.join(" ")}><g ${button.join(" ")}>${tooltip}${shape}${top}${mark}</g><g class="keyviz-legends" aria-hidden="true">${texts.join("")}</g>${badge}</g>`;
 	}
 	const KEY_ROLES = Object.freeze(["button", "img"]);
-	/**
-	* The keyboard's SVG in parts, for a page that draws again only the keys that
-	* changed: what opens it (the element and its description), one element per
-	* key, in the view's order, and what closes it.
-	* @param {object} view - From buildViewModel.
-	* @param {object} [options] - As renderSvg.
-	* @returns {{open: string, keys: string[], close: string}} Markup.
-	*/
 	function renderSvgParts(view, options = {}) {
 		const drawing = {
 			...DRAWING,
@@ -5110,28 +4380,10 @@ var KEYVIZ = (function(exports) {
 			close: "</svg>"
 		};
 	}
-	/**
-	* The keyboard as one SVG element.
-	* @param {object} view - From buildViewModel.
-	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, width?: Function, actionLegend?: Function}} [options] -
-	*   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
-	*   the role of the keys (`button` by default, `img` for a board that only shows),
-	*   and, in a browser, `ink(text,
-	*   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
-	*   em box's middle, which places the classic look's stacked marks on their ink;
-	*   `width(legend)`, a legend's width in em, null to estimate it; and
-	*   `actionLegend`, renderActionLegend, for a view whose keys run actions.
-	* @returns {string} The SVG markup.
-	*/
 	function renderSvg(view, options = {}) {
 		const { open, keys, close } = renderSvgParts(view, options);
 		return open + keys.join("") + close;
 	}
-	/**
-	* The same data as a table: one row per key that shows something.
-	* @param {object} view - From buildViewModel.
-	* @returns {string} The table markup.
-	*/
 	function renderTable(view) {
 		const { labels } = view;
 		const caption = view.deadKey === null ? format(labels.tableCaption, { name: view.name }) : format(labels.tableDeadCaption, {
@@ -5159,41 +4411,15 @@ var KEYVIZ = (function(exports) {
 		return `<table class="keyviz-table"><caption>${escapeXml(caption)}</caption><thead><tr>${head}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
 	}
 	// packages/layout/keyviz/src/common/panels.js
-	/**
-	* ==============================================================================
-	* MODULE: Panels
-	* DESCRIPTION:
-	* The HTML around the board, as strings: the magnifier that shows one key's
-	* characters large with their code points and names, the legend that
-	* explains where each layer's character sits and what the colours mean, and
-	* the caption of an open dead key.
-	*
-	* FEATURES & RATIONALE:
-	* 1. Strings, like the renderers, so Node tests check them and a page may
-	*    render them server-side.
-	* 2. Character names come from the caller (a Unicode names table it already
-	*    has): this package carries no character table. The code point is
-	*    computed, so a key always says which characters it types.
-	* 3. Every colour swatch is a small cap drawn with the board's own classes,
-	*    so the legend follows whatever colours the page gives the keys.
-	* ==============================================================================
-	*/
-	/** Where each slot sits in the magnifier's two by two grid. */
 	const GRID = Object.freeze({
 		shift: "top-left",
 		shift_option: "top-right",
 		base: "bottom-left",
 		option: "bottom-right"
 	});
-	/**
-	* The code points of a text, as U+ notation.
-	* @param {string} text
-	* @returns {string} Such as « U+202F U+20AC ».
-	*/
 	function codePoints(text) {
 		return Array.from(text).map((char) => `U+${char.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`).join(" ");
 	}
-	/** The cell of one legend in the magnifier. */
 	function magnifierCell(entry, view, names) {
 		const { labels } = view;
 		const layer = entry.slot === "tap" || entry.slot === "hold" ? labels[entry.slot] : [
@@ -5211,30 +4437,14 @@ var KEYVIZ = (function(exports) {
 		} else if (entry.name && entry.name !== entry.text) detail = entry.name;
 		return `<div class="keyviz-mag-cell keyviz-mag-${GRID[entry.slot] ?? (entry.span ? `span-${entry.span}` : "wide")} keyviz-kind-${entry.kind}"><span class="keyviz-mag-char">${escapeXml(entry.text)}</span>` + (merged ? `<span class="keyviz-mag-layer">${escapeXml(merged)}</span>` : "") + (detail ? `<span class="keyviz-mag-name">${escapeXml(detail)}</span>` : "") + "</div>";
 	}
-	/**
-	* The magnifier of one key.
-	* @param {object} view - From buildViewModel.
-	* @param {object} key - One of view.keys.
-	* @param {(text: string) => string|null} names - The name of a text, or null.
-	* @returns {string} The magnifier's inner markup.
-	*/
 	function renderMagnifier(view, key, names) {
 		const cells = key.legends.map((entry) => magnifierCell(entry, view, names));
 		const empty = cells.length === 0 ? `<div class="keyviz-mag-cell keyviz-mag-wide"><span class="keyviz-mag-name">${escapeXml(view.labels.legendEmpty)}</span></div>` : "";
 		return `<div class="keyviz-mag-cap${key.legends.some((entry) => Object.prototype.hasOwnProperty.call(GRID, entry.slot) || entry.span) ? " keyviz-mag-grid" : ""}">${cells.join("")}${empty}</div>` + (key.description ? `<p class="keyviz-mag-finger">${escapeXml(key.description)}</p>` : "");
 	}
-	/** A small cap drawn with the board's classes, for a legend. */
 	function swatch(classes, inner = "") {
 		return `<span class="keyviz-swatch ${escapeXml(classes.join(" "))}" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect class="keyviz-cap" x="1" y="1" width="22" height="22" rx="4"/>${inner}</svg></span>`;
 	}
-	/**
-	* The legend under the board: where each shown layer's character sits on a
-	* key, the dead and empty keys, the space marks, and the colours.
-	* @param {object} view - From buildViewModel.
-	* @param {{colors?: 'fingers'|{title: string, items: Array<{classes: string[], label: string}>}|null,
-	*   open?: boolean}} [options] - The colours explained, and whether the legend shows unfolded.
-	* @returns {string} The legend markup.
-	*/
 	function renderKeyLegend(view, options = {}) {
 		const { labels } = view;
 		const parts = [];
@@ -5254,7 +4464,7 @@ var KEYVIZ = (function(exports) {
 		}
 		if (view.keys.some((key) => key.deadState)) parts.push(`<div class="keyviz-legend-item">${swatch(["keyviz-dead", "keyviz-dead-hatched"], "<path class=\"keyviz-dead-hatch\" d=\"M 1 13 L 13 1 M 1 23 L 23 1 M 11 23 L 23 11\"/>")}<span>${escapeXml(labels.legendDead)}</span></div>`);
 		if (view.keys.some((key) => key.classes.includes("keyviz-blank"))) parts.push(`<div class="keyviz-legend-item">${swatch(["keyviz-blank"])}<span>${escapeXml(labels.legendEmpty)}</span></div>`);
-		const marks = /* @__PURE__ */ new Set();
+		const marks = new Set();
 		for (const key of view.keys) for (const entry of key.legends) if (entry.kind === "text" && Array.from(entry.text).length > 1) {
 			for (const char of entry.text) if (char === "⍽" || char === "␣") marks.add(char);
 		}
@@ -5270,39 +4480,20 @@ var KEYVIZ = (function(exports) {
 		if (parts.length === 0 && !colors) return "";
 		return `<details class="keyviz-key-legend"${options.open ? " open" : ""}><summary>${escapeXml(labels.legendToggle)}</summary><p class="keyviz-legend-title">${escapeXml(labels.legendTitle)}</p><div class="keyviz-legend-items">${parts.join("")}</div>${colors}</details>`;
 	}
-	/** A titled list of colour swatches. */
 	function colorBlock(title, items) {
 		return `<p class="keyviz-legend-title">${escapeXml(title)}</p><ul class="keyviz-legend-colors">${items.join("")}</ul>`;
 	}
-	/**
-	* The caption of an open dead key: what the board now shows, and the way back.
-	* @param {object} view - From buildViewModel.
-	* @returns {string} The caption text, empty when no dead key is open.
-	*/
 	function deadPanelText(view) {
 		if (view.deadKey === null) return "";
 		return format(view.labels.deadPanel, { key: view.deadKeyLegend });
 	}
 	// packages/layout/keyviz/src/common/navigation.js
-	/**
-	* Where a board's one Tab stop goes next: the nearest key under an arrow, the
-	* end of the row under Home and End. Pure, so that a page drawing a board
-	* without mounting it moves inside it the same way.
-	*/
-	/** The centre of a key, for moving between keys with the arrows. */
 	function centre(key) {
 		return {
 			x: key.x + key.w / 2,
 			y: key.y + key.h / 2
 		};
 	}
-	/**
-	* The nearest key in one direction, or null.
-	* @param {object[]} keys - View keys.
-	* @param {object} from - The current key.
-	* @param {'left'|'right'|'up'|'down'} direction
-	* @returns {object|null}
-	*/
 	function nearestKey(keys, from, direction) {
 		const origin = centre(from);
 		let best = null;
@@ -5328,14 +4519,6 @@ var KEYVIZ = (function(exports) {
 		}
 		return best;
 	}
-	/**
-	* The first or the last key of a key's row: the keys whose centre sits within
-	* half the key's height of its own, the leftmost or the rightmost of them.
-	* @param {object[]} keys - View keys.
-	* @param {object} from - The current key.
-	* @param {'start'|'end'} edge
-	* @returns {object} The key itself when it is the row's edge.
-	*/
 	function rowEdge(keys, from, edge) {
 		if (edge !== "start" && edge !== "end") throw new Error(`keyviz: no row edge ${edge}`);
 		const origin = centre(from);
@@ -5348,23 +4531,6 @@ var KEYVIZ = (function(exports) {
 		return best;
 	}
 	// packages/layout/keyviz/src/web/exporter.js
-	/**
-	* ==============================================================================
-	* MODULE: Board Export
-	* DESCRIPTION:
-	* Turns the board a page shows into a standalone SVG file or a PNG image, as
-	* it looks: the colours, sizes and fonts the page's stylesheets give it are
-	* copied onto the copy, so the file needs no stylesheet.
-	*
-	* FEATURES & RATIONALE:
-	* 1. Computed styles, not the stylesheet: the page's theme, its own colour
-	*    classes (a frequency scale) and the accessibility settings all end up in
-	*    the file without this package knowing them.
-	* 2. The PNG is the same SVG drawn on a canvas at twice its size, so both
-	*    files show one drawing.
-	* 3. Browser only: it needs the live DOM's computed styles.
-	* ==============================================================================
-	*/
 	const SVG_NS = "http://www.w3.org/2000/svg";
 	const PROPERTIES = Object.freeze([
 		"fill",
@@ -5386,12 +4552,6 @@ var KEYVIZ = (function(exports) {
 		"aria-pressed",
 		"aria-describedby"
 	]);
-	/**
-	* A standalone copy of a board's SVG, every element carrying its computed look.
-	* @param {SVGSVGElement} svg - The live board.
-	* @param {{background?: string}} [options] - A colour painted under the keys.
-	* @returns {string} The SVG file's text.
-	*/
 	function boardSvgText(svg, options = {}) {
 		const copy = svg.cloneNode(true);
 		const live = [svg, ...svg.querySelectorAll("*")];
@@ -5421,12 +4581,6 @@ var KEYVIZ = (function(exports) {
 		}
 		return new XMLSerializer().serializeToString(copy);
 	}
-	/**
-	* The board as a PNG image, twice its drawn size.
-	* @param {string} svgText - From boardSvgText.
-	* @returns {Promise<Blob>} The PNG.
-	* @throws {Error} When the browser cannot draw the SVG.
-	*/
 	function boardPngBlob(svgText) {
 		const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml" }));
 		return new Promise((resolve, reject) => {
@@ -5441,21 +4595,16 @@ var KEYVIZ = (function(exports) {
 				URL.revokeObjectURL(url);
 				canvas.toBlob((blob) => {
 					if (blob) resolve(blob);
-					else reject(/* @__PURE__ */ new Error("keyviz: the browser could not encode the PNG"));
+					else reject(new Error("keyviz: the browser could not encode the PNG"));
 				}, "image/png");
 			};
 			image.onerror = () => {
 				URL.revokeObjectURL(url);
-				reject(/* @__PURE__ */ new Error("keyviz: the browser could not draw the board SVG"));
+				reject(new Error("keyviz: the browser could not draw the board SVG"));
 			};
 			image.src = url;
 		});
 	}
-	/**
-	* Offers a file to download.
-	* @param {Blob} blob - Its content.
-	* @param {string} name - Its file name.
-	*/
 	function download(blob, name) {
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
@@ -5466,23 +4615,11 @@ var KEYVIZ = (function(exports) {
 		link.remove();
 		setTimeout(() => URL.revokeObjectURL(url), 0);
 	}
-	/**
-	* A file name from a layout name: letters, digits and dashes.
-	* @param {string} name
-	* @returns {string}
-	*/
 	function fileStem(name) {
 		const stem = name.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase();
 		return stem === "" ? "keyboard" : stem;
 	}
 	// packages/layout/keyviz/src/web/press.js
-	/**
-	* Keeps a board still under a press: a drawing replaces the keys it changes, and
-	* a click whose key is replaced between the press and the release never comes.
-	* @param {Element} board - The element pressed.
-	* @returns {{run: (task: () => void) => void, stop: () => void}} `run` calls a task now, or
-	*   once the click of the press under way is over (the last task alone); `stop` drops it.
-	*/
 	function pressGuard(board) {
 		let pressed = false;
 		let waiting = null;
@@ -5512,37 +4649,7 @@ var KEYVIZ = (function(exports) {
 		};
 	}
 	// packages/layout/keyviz/src/web/mount.js
-	/**
-	* ==============================================================================
-	* MODULE: Interactive Keyboard
-	* DESCRIPTION:
-	* mountKeyviz puts a keyboard in a page: the SVG drawing, a status line for
-	* assistive technology, the legend and the table view, and on request a
-	* layer selector, a geometry selector and export buttons. Arrow keys move
-	* between keys; Enter, Space or a click on a dead key opens what it gives, on
-	* a modifier key (Shift, AltGr, Caps Lock, Ctrl, a layer key) latches or
-	* releases it; Escape goes back. Hovering or focusing a key shows it large in
-	* a magnifier with each character's code point and name.
-	*
-	* FEATURES & RATIONALE:
-	* 1. One tab stop for the board (roving tabindex): a keyboard user enters the
-	*    board once, walks it with the arrows and leaves with Tab.
-	* 2. One layer state (layers.js) behind the keys, the selector and Escape.
-	*    A page with its own controls owns that state: it passes `layerState`
-	*    and `onLayerState`, the board asks instead of changing itself, and the
-	*    page redraws it, so controls and board never disagree.
-	* 3. Explicit lifecycle: a controller is mounted once, updated with new
-	*    options and destroyed once; a second mount on the same container or a
-	*    call after destroy throws.
-	* 4. No framework: plain DOM, so the site, the Lab and the app WebViews use it
-	*    the same way.
-	* 5. Keys a page lets the reader move (`onMove`): a key dragged onto another
-	*    asks the page to move its outputs there, Ctrl or Alt held to copy them.
-	*    The drag follows pointer events, which every key of an SVG receives
-	*    (an SVG element is no HTML drag source).
-	* ==============================================================================
-	*/
-	const MOUNTED = /* @__PURE__ */ new WeakSet();
+	const MOUNTED = new WeakSet();
 	let instances = 0;
 	const ROW_EDGES = Object.freeze({
 		Home: "start",
@@ -5555,14 +4662,12 @@ var KEYVIZ = (function(exports) {
 		ArrowDown: "down"
 	});
 	const LEGEND_OPEN_KEY = "keyviz.legend.open";
-	/** Whether the reader unfolded the legend earlier in this session. */
 	function legendOpen() {
 		return typeof sessionStorage !== "undefined" && sessionStorage.getItem(LEGEND_OPEN_KEY) === "true";
 	}
 	const KEYS_AFTER = 1;
 	const MAGNIFIER_GAP = 8;
 	const DRAG_THRESHOLD = 6;
-	/** A labelled select of the toolbar. */
 	function labelledSelect(id, className) {
 		const wrapper = document.createElement("div");
 		wrapper.className = `keyviz-control ${className}`;
@@ -5577,7 +4682,6 @@ var KEYVIZ = (function(exports) {
 			select
 		};
 	}
-	/** Replaces a select's options, keeping the one with this value chosen. */
 	function fillSelect(select, choices, value) {
 		select.replaceChildren(...choices.map(([optionValue, text]) => {
 			const option = document.createElement("option");
@@ -5588,16 +4692,9 @@ var KEYVIZ = (function(exports) {
 		select.value = value;
 	}
 	const WORDS_WEIGHT = 600;
-	/**
-	* Measures a text in the legends' font: in em, its ink's centre above the em
-	* box's middle and its height, for the renderer's stacked marks, and its width. The
-	* legends' font is the root's --keyviz-font, read at each measure.
-	* @param {Element} root - The keyviz root.
-	* @returns {(text: string, weight: number) => {centre: number, height: number, width: number}}
-	*/
 	function inkMeter(root) {
 		const context = document.createElement("canvas").getContext("2d");
-		const cache = /* @__PURE__ */ new Map();
+		const cache = new Map();
 		const measure = (text, weight) => {
 			const font = `${weight} 100px ${getComputedStyle(root).getPropertyValue("--keyviz-font").trim()}`;
 			const key = `${font}|${text}`;
@@ -5618,45 +4715,6 @@ var KEYVIZ = (function(exports) {
 		measure.forget = () => cache.clear();
 		return measure;
 	}
-	/**
-	* Mounts an interactive keyboard in a container.
-	* @param {Element} container - Where the keyboard goes; its content is replaced.
-	* @param {object} config
-	* @param {object} config.model - From parseKeylayout.
-	* @param {object} config.geometry - A geometry.
-	* @param {object} [config.options] - buildViewModel options.
-	* @param {Function} [config.onKey] - Called with {key, view} for every activated key.
-	* @param {boolean} [config.layerKeys] - Whether activating a dead key or a modifier
-	*   changes the shown layer (true by default); false for a board whose keys the page
-	*   selects (an editor, a board of toggles), its onKey alone acting.
-	* @param {Function} [config.onMove] - With it the reader may drag a key onto another:
-	*   called with {from, to, copy} (key ids; copy when Ctrl or Alt is held at the drop).
-	* @param {string} [config.focusKey] - The key the board's tab stop starts on (and moves
-	*   to when an update gives another); the first key that shows something otherwise.
-	* @param {boolean} [config.table] - Whether the table view is shown (true by default).
-	* @param {{layer: string, deadKey: string|null}} [config.layerState] - What the board shows.
-	* @param {Function} [config.onLayerState] - With it the page owns the layer state: the
-	*   board calls it with the state a key, the selector or Escape asks for, and the page
-	*   redraws it through update({layerState, options}).
-	* @param {{layer?: object|null}} [config.overlays] - Overlay layers by layer id; null
-	*   when the page draws that layer itself (with onLayerState).
-	* @param {{layers?: boolean, geometries?: string[]}} [config.controls] - The built-in
-	*   layer selector and a geometry selector over these geometry ids.
-	* @param {Function} [config.onGeometry] - With it the page owns the geometry: called
-	*   with the id the geometry selector picks.
-	* @param {boolean} [config.exports] - Whether the SVG and PNG download buttons show.
-	* @param {string} [config.look] - How the keys look, one of LOOKS (`contrast` by default);
-	*   the root carries it as data-look for keyviz.css.
-	* @param {boolean} [config.magnifier] - Whether hovering a key magnifies it (true by default).
-	* @param {boolean} [config.legend] - Whether the legend shows (true by default).
-	* @param {'fingers'|object|null} [config.colorLegend] - The colours the legend explains.
-	* @param {(char: string) => string|null|Promise<string|null>} [config.characterName] -
-	*   The name of one character, for the magnifier.
-	* @returns {{update: (change: object) => void, element: HTMLElement, view: () => object,
-	*   layerState: () => {layer: string, deadKey: string|null}, exportSvg: () => string,
-	*   exportPng: () => Promise<Blob>, destroy: () => void}} The controller.
-	* @throws {Error} When the container already holds a keyboard.
-	*/
 	function mountKeyviz(container, config) {
 		if (MOUNTED.has(container)) throw new Error("keyviz: this container already holds a keyboard");
 		MOUNTED.add(container);
@@ -5672,7 +4730,7 @@ var KEYVIZ = (function(exports) {
 		let dropped = false;
 		let shownKeyId = null;
 		let destroyed = false;
-		const names = /* @__PURE__ */ new Map();
+		const names = new Map();
 		const root = document.createElement("div");
 		root.className = "keyviz-root";
 		const toolbar = document.createElement("div");
@@ -5713,7 +4771,7 @@ var KEYVIZ = (function(exports) {
 		if (config.table !== false) root.append(details);
 		container.replaceChildren(root);
 		let drawnParts = null;
-		const altered = /* @__PURE__ */ new Set();
+		const altered = new Set();
 		const alterations = new MutationObserver(noteAltered);
 		alterations.observe(board, {
 			attributes: true,
@@ -5731,7 +4789,6 @@ var KEYVIZ = (function(exports) {
 		const width = ({ kind, text }) => kind === "caption" ? captionWidth(text) : null;
 		const currentLook = () => checkLook(state.look ?? LOOKS[0]);
 		const overlays = () => state.overlays ?? {};
-		/** The options the board is drawn with. */
 		function drawOptions() {
 			const { layer, deadKey } = state.layerState;
 			const look = currentLook();
@@ -5808,20 +4865,11 @@ var KEYVIZ = (function(exports) {
 			hideMagnifier();
 			if (keepFocus && focusId) refocus(keyElement(focusId));
 		}
-		/** Gives the focus back to a key after a drawing, its magnifier with it. */
 		function refocus(button) {
 			if (!button) return;
 			if (document.activeElement === button) onFocusIn({ target: button });
 			else button.focus();
 		}
-		/**
-		* Draws the board, only the keys whose markup changed when it is the same
-		* board: a trainer's board marks one or two keys at each key typed, and
-		* drawing all of them made the browser style, lay out and paint sixty.
-		* A key altered since the last drawing, by this file (the tab stop, the
-		* magnifier) or by the page (its marks), is drawn again whatever its markup.
-		* @param {{open: string, keys: string[], close: string}} parts - From renderSvgParts.
-		*/
 		function drawKeys(parts) {
 			noteAltered(alterations.takeRecords());
 			const svg = board.firstElementChild;
@@ -5839,7 +4887,6 @@ var KEYVIZ = (function(exports) {
 			altered.clear();
 			alterations.takeRecords();
 		}
-		/** Remembers the keys these changes touched, so the next drawing draws them again. */
 		function noteAltered(records) {
 			for (const { target } of records) {
 				const key = (target.closest ? target : target.parentElement)?.closest("[data-key-id]");
@@ -5855,7 +4902,6 @@ var KEYVIZ = (function(exports) {
 			next.setAttribute("tabindex", "0");
 			next.focus();
 		}
-		/** What the status line says after the board moved to a state. */
 		function announce(previous, next) {
 			const { labels } = view;
 			if (next.deadKey !== null && next.deadKey !== previous.deadKey) return format(labels.deadKeyOpen, { key: deadKeyText(state.model.deadKeys[next.deadKey].terminator) });
@@ -5864,7 +4910,6 @@ var KEYVIZ = (function(exports) {
 			const layer = Object.prototype.hasOwnProperty.call(overlays(), next.layer) ? overlays()[next.layer]?.name ?? labels.layers[next.layer] ?? next.layer : labels.layers[next.layer] ?? next.layer;
 			return format(labels.layerShown, { layer });
 		}
-		/** Moves the board to a layer state, or asks the page that owns it to. */
 		function apply(next, keepFocus) {
 			const previous = state.layerState;
 			if (next === previous) return false;
@@ -5891,7 +4936,6 @@ var KEYVIZ = (function(exports) {
 				view
 			});
 		}
-		/** The name of a text: each character's name, joined. */
 		function textName(text) {
 			if (typeof state.characterName !== "function") return null;
 			const parts = [];
@@ -5919,7 +4963,6 @@ var KEYVIZ = (function(exports) {
 			if (!key) return hideMagnifier();
 			magnifier.innerHTML = renderMagnifier(view, key, textName);
 		}
-		/** Puts the magnifier above its key, or under it where there is no room. */
 		function placeMagnifier() {
 			const button = keyElement(shownKeyId);
 			if (!button) return;
@@ -6000,7 +5043,6 @@ var KEYVIZ = (function(exports) {
 		function onFocusOut(event) {
 			if (!board.contains(event.relatedTarget)) hideMagnifier();
 		}
-		/** The key group under a viewport point, or null. */
 		function keyAt(x, y) {
 			const hit = document.elementFromPoint(x, y)?.closest?.("[data-key-id]");
 			return hit && board.contains(hit) ? hit : null;
@@ -6165,7 +5207,6 @@ var KEYVIZ = (function(exports) {
 		const onFonts = () => press.run(remeasure);
 		document.fonts?.addEventListener("loadingdone", onFonts);
 		return {
-			/** Replaces options (merged), the model, the geometry or the layer state, and redraws. */
 			update(change) {
 				if (destroyed) throw new Error("keyviz: update after destroy");
 				state = {
@@ -6179,23 +5220,17 @@ var KEYVIZ = (function(exports) {
 				if (change.focusKey !== void 0) focusId = change.focusKey;
 				render(board.contains(document.activeElement));
 			},
-			/** The root element, for a page that marks keys (data-key-id) itself. */
 			element: root,
-			/** The current view model. */
 			view() {
 				return view;
 			},
-			/** The current layer state. */
 			layerState() {
 				return state.layerState;
 			},
-			/** The board as a standalone SVG file's text. */
 			exportSvg,
-			/** The board as a PNG image. */
 			exportPng() {
 				return boardPngBlob(exportSvg());
 			},
-			/** Removes the keyboard and its listeners. */
 			destroy() {
 				if (destroyed) throw new Error("keyviz: destroyed twice");
 				destroyed = true;
