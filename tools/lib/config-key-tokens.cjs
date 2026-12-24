@@ -53,15 +53,14 @@ function resolve(table, name) {
 }
 
 /**
- * Declared aliases of the config_keys module and of its tables in one token list.
+ * Declared aliases of the config_keys module in one token list.
  * @param {Array<{kind: string, value: string}>} code Code tokens of one Lua source.
- * @returns {{roots: Set<string>, tables: Map<string, string>}}
+ * @returns {Set<string>} The names that hold the module.
  */
 function declaredAliases(code) {
 	const roots = new Set(['ConfigKeys']);
-	const tables = new Map();
 	const at = (i, value) => code[i] && code[i].value === value && code[i].kind !== 'string';
-	/** Matches a reference to the module or one of its tables at i; returns [table|null, next]. */
+	/** Matches a reference to the module or one of its tables at i; returns [is a table, next]. */
 	const reference = (i) => {
 		let next = i;
 		if (code[next] && roots.has(code[next].value) && code[next].kind === 'identifier') next += 1;
@@ -76,8 +75,8 @@ function declaredAliases(code) {
 			next += 4;
 		else return null;
 		if (at(next, '.') && code[next + 1] && TABLES.includes(code[next + 1].value))
-			return [code[next + 1].value, next + 2];
-		return [null, next];
+			return [true, next + 2];
+		return [false, next];
 	};
 	for (let i = 0; i < code.length; i++) {
 		if (!at(i, 'local')) continue;
@@ -94,13 +93,12 @@ function declaredAliases(code) {
 		for (const name of names) {
 			const ref = reference(j);
 			if (!ref) break;
-			if (ref[0]) tables.set(name, ref[0]);
-			else roots.add(name);
+			if (!ref[0]) roots.add(name);
 			j = ref[1];
 			if (at(j, ',')) j += 1;
 		}
 	}
-	return { roots, tables };
+	return roots;
 }
 
 /**
@@ -109,7 +107,7 @@ function declaredAliases(code) {
  * @returns {Array} The same tokens, each reference replaced by one string token.
  */
 function collapseConfigKeys(code) {
-	const { roots, tables } = declaredAliases(code);
+	const roots = declaredAliases(code);
 	const at = (i, value) => code[i] && code[i].value === value && code[i].kind !== 'string';
 	const out = [];
 	for (let i = 0; i < code.length; i++) {
