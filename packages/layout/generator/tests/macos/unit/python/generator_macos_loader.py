@@ -7,6 +7,7 @@ a stand-in replaces it while the modules load.
 """
 
 import importlib
+import json
 import re
 import sys
 import types
@@ -20,6 +21,19 @@ SOURCE_PATHS = (
     MACOS_ROOT,
     GENERATOR_ROOT / "src" / "common",
 )
+PRODUCTS_MANIFEST = next(
+    path
+    for folder in Path(__file__).resolve().parents
+    if (path := folder / "manifest" / "products.json").is_file()
+)
+# The layout's names, which a product rename changes in the manifest alone.
+_LAYOUT_NAMES = json.loads(PRODUCTS_MANIFEST.read_text(encoding="utf-8"))["products"]["layout"][
+    "current"
+]
+LAYOUT_SLUG = _LAYOUT_NAMES["slug"]
+LAYOUT_NAME = _LAYOUT_NAMES["display"]
+LAYOUT_PLUS_NAME = _LAYOUT_NAMES["display_plus"]
+LAYOUT_PLUS_PLUS_NAME = f"{LAYOUT_PLUS_NAME}+"
 ISOLATED_PACKAGES = (
     "tests",
     "data",
