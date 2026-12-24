@@ -110,7 +110,7 @@ _LNQF_Route(Changes*) {
 
 ; Runs ``CaseFn(State)`` over the replay layout with a controlled registration port.
 _LNQF_Registered(CaseFn) {
-	_LNTR_WithState(Body)
+	_LNQF_WithState(Body)
 	Body() {
 		State := _LNTR_PortState()
 		AssertTrue(LLM_NavEventOwner_RefreshTerminalRoutes(State.Port), "setup: the routes register")
@@ -131,10 +131,42 @@ _LNQF_Loader(Request, Payload := 0) {
 	return _LLM_NavEventOwnerNativeEnsureLoaded(Request, Payload)
 }
 
+; Releases a frame the loader still retains, through the stop production uses. A
+; library an earlier case loaded stays resident, and only its own stop does it.
+_LNQF_ReleaseLoader() {
+	global _LLM_NavEventOwnerTerminalRouteRefreshing
+	PreviousCritical := Critical("On")
+	try {
+		_LLM_NavEventOwnerTerminalRouteRefreshing := true
+		try {
+			_LNQF_Loader("close_scope", _LNQF_Loader("begin_frame"))
+			return
+		} catch as Err
+			Retained := Err
+		_LLM_NavEventOwnerTerminalRouteRefreshing := false
+		if !_LNTR_StopFixtureState()
+			throw Retained
+	} finally {
+		_LLM_NavEventOwnerTerminalRouteRefreshing := false
+		Critical(PreviousCritical)
+	}
+}
+
+; The replay layout over a loader that is free before the case and after it.
+_LNQF_WithState(Body) {
+	_LNTR_WithState(Run)
+	Run() {
+		_LNQF_ReleaseLoader()
+		try Body.Call()
+		finally if !IsObject(_LLM_NavEventOwnerTerminalRouteUnknown)
+			_LNQF_ReleaseLoader()
+	}
+}
+
 ; Opens the registration scope the loader issues, runs ``Body(Scope, Frame)`` and
 ; closes it, whatever the case withdrew.
 _LNQF_InFrame(Body) {
-	_LNTR_WithState(Run)
+	_LNQF_WithState(Run)
 	Run() {
 		global _LLM_NavEventOwnerTerminalRouteRefreshing
 		PreviousCritical := Critical("On"), Scope := 0

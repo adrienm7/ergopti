@@ -71,7 +71,7 @@ _LNQY_MalformedCaptureCase() {
 	}
 }
 Test("terminal registration authority: a malformed owner registers nothing",
-	() => _LNTR_WithState(_LNQY_MalformedCaptureCase))
+	() => _LNQF_WithState(_LNQY_MalformedCaptureCase))
 
 
 
@@ -165,7 +165,7 @@ _LNQY_AdvanceCase() {
 	_LLM_NavEventOwnerTerminalRouteUnknown := 0
 }
 Test("terminal registration authority: only this build's identities advance",
-	() => _LNTR_WithState(_LNQY_AdvanceCase))
+	() => _LNQF_WithState(_LNQY_AdvanceCase))
 
 
 
@@ -204,4 +204,4 @@ _LNQY_IdentityCase() {
 	}
 }
 Test("terminal registration authority: recipe and layout identities never repeat",
-	() => _LNTR_WithState(_LNQY_IdentityCase))
+	() => _LNQF_WithState(_LNQY_IdentityCase))

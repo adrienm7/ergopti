@@ -215,7 +215,7 @@ _LNQH_PublishFenceCase() {
 	}
 }
 Test("terminal historical step: an epoch waits for a closed registration",
-	() => _LNTR_WithState(_LNQH_PublishFenceCase))
+	() => _LNQF_WithState(_LNQH_PublishFenceCase))
 
 _LNQH_OpenScopeCase(Scope, Frame) {
 	global _LLM_NavEventOwnerRuntimeEpoch, _LLM_NavEventOwnerTerminalRouteRefreshing

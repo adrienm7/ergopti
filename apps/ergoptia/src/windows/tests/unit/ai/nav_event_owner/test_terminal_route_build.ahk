@@ -51,7 +51,7 @@ _LNQB_OwnershipCase() {
 			["capture", 0], ["eligible", 0], ["capture", {}], ["eligible", {}]]
 		_LNQB_AssertBuild(Malformed, _LNQB_Source(Row*), Row[1] . " <" . Type(Row[2]) . ">")
 }
-Test("terminal route build: a source names its whole layout", () => _LNTR_WithState(_LNQB_OwnershipCase))
+Test("terminal route build: a source names its whole layout", () => _LNQF_WithState(_LNQB_OwnershipCase))
 
 _LNQB_ScanCase() {
 	Refused := "The authoritative KLE scan identity is malformed."
@@ -64,7 +64,7 @@ _LNQB_ScanCase() {
 		"sc00f:Shift:another owner", "SC1FF:base:another owner", "SC1FF:Shift:another owner"])
 	_LNQB_AssertReasons(_LNQB_Build(_LNQB_Source("keys", Map())), [])
 }
-Test("terminal route build: keys are read in scan order", () => _LNTR_WithState(_LNQB_ScanCase))
+Test("terminal route build: keys are read in scan order", () => _LNQF_WithState(_LNQB_ScanCase))
 
 ; The reasons a build adds to the cohorts no build ever converts.
 _LNQB_AssertReasons(Built, Added) {
@@ -139,7 +139,7 @@ _LNQB_InactiveCase() {
 	_LNQB_AssertReasons(Built, ["KLE composition active at registration"])
 }
 Test("terminal route build: a layout that cannot type keeps the natural modifiers",
-	() => _LNTR_WithState(_LNQB_InactiveCase))
+	() => _LNQF_WithState(_LNQB_InactiveCase))
 
 
 
@@ -178,7 +178,7 @@ _LNQB_LayoutCase() {
 	_LNQB_AssertReasons(Built, ["SC01C:base:another owner", "SC01C:Shift:another owner",
 		"SC01D:natural modifier identity", "SC15C:natural modifier identity"])
 }
-Test("terminal route build: a text key becomes one route a level", () => _LNTR_WithState(_LNQB_LayoutCase))
+Test("terminal route build: a text key becomes one route a level", () => _LNQF_WithState(_LNQB_LayoutCase))
 
 _LNQB_RecipeCase() {
 	Source := _LNQB_Source()
@@ -195,7 +195,7 @@ _LNQB_RecipeCase() {
 _LNQB_Answer(Value, *) {
 	return Value
 }
-Test("terminal route build: a captured recipe names the source layout and key", () => _LNTR_WithState(_LNQB_RecipeCase))
+Test("terminal route build: a captured recipe names the source layout and key", () => _LNQF_WithState(_LNQB_RecipeCase))
 
 ; The registration is checked before and after each callback the source owns.
 _LNQB_GuardOrderCase() {
@@ -226,7 +226,7 @@ _LNQB_GuardOrderCase() {
 			throw Error("withdrawn " . Left)
 	}
 }
-Test("terminal route build: a withdrawn registration stops the build", () => _LNTR_WithState(_LNQB_GuardOrderCase))
+Test("terminal route build: a withdrawn registration stops the build", () => _LNQF_WithState(_LNQB_GuardOrderCase))
 
 
 
@@ -282,7 +282,7 @@ _LNQB_DigitCase() {
 		"SC00B:base:direct-digit source, output unconverted", "SC00B:Shift:another owner",
 		"SC00C:base:another owner", "SC00C:Shift:another owner"])
 }
-Test("terminal route build: direct digits replace the unshifted number row", () => _LNTR_WithState(_LNQB_DigitCase))
+Test("terminal route build: direct digits replace the unshifted number row", () => _LNQF_WithState(_LNQB_DigitCase))
 
 _LNQB_FrameCase() {
 	global _LLM_NavEventOwnerTerminalRouteModels
@@ -301,4 +301,4 @@ _LNQB_FrameCase() {
 	_LLM_NavEventOwnerTerminalRouteModels[Key].DefineProp("Get", {Call: (*) => 0})
 	_LNQF_AssertRefused("The allocated terminal model identity is malformed.", _LNQB_Build.Bind(Source, 1, Map()))
 }
-Test("terminal route build: a frame keeps the model its build allocated", () => _LNTR_WithState(_LNQB_FrameCase))
+Test("terminal route build: a frame keeps the model its build allocated", () => _LNQF_WithState(_LNQB_FrameCase))

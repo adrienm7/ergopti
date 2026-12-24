@@ -61,7 +61,7 @@ _LNQC_AdmittedCase() {
 	Native := Map("mode", "native", "factory", 0, "rows", Map())
 	AssertEqual(1, _LLM_NavEventOwnerCaptureTerminalCandidate(Inactive, Native).Call(), "natural routes need no layout")
 }
-Test("terminal candidate witness: a complete build is witnessed", () => _LNTR_WithState(_LNQC_AdmittedCase))
+Test("terminal candidate witness: a complete build is witnessed", () => _LNQF_WithState(_LNQC_AdmittedCase))
 
 _LNQC_ShapeCase() {
 	Observed(Value) {
@@ -92,7 +92,7 @@ _LNQC_Rekey(Parts, Id) {
 	Parts.Recipes[Id] := Parts.Recipes[1], Parts.Recipes.Delete(1)
 	Parts.Routes[1]["recipe_id"] := Id
 }
-Test("terminal candidate witness: a candidate has one admission a route", () => _LNTR_WithState(_LNQC_ShapeCase))
+Test("terminal candidate witness: a candidate has one admission a route", () => _LNQF_WithState(_LNQC_ShapeCase))
 
 _LNQC_FamilyCase() {
 	Kinds := Map()
@@ -114,7 +114,7 @@ _LNQC_FamilyCase() {
 _LNQC_SetKind(Kind, Parts) {
 	_LNQC_SetRoute(Parts, 1, "kind", Kind)
 }
-Test("terminal candidate witness: each route family owns its own source", () => _LNTR_WithState(_LNQC_FamilyCase))
+Test("terminal candidate witness: each route family owns its own source", () => _LNQF_WithState(_LNQC_FamilyCase))
 
 
 
@@ -147,7 +147,7 @@ _LNQC_Drop(Parts, Position) {
 	Parts.Recipes.Delete(Parts.Routes[Position]["recipe_id"])
 	Parts.Routes.RemoveAt(Position)
 }
-Test("terminal candidate witness: ten digits keep their own bindings", () => _LNTR_WithState(_LNQC_DigitCase))
+Test("terminal candidate witness: ten digits keep their own bindings", () => _LNQF_WithState(_LNQC_DigitCase))
 
 
 
@@ -197,7 +197,7 @@ _LNQC_SetLayoutRoute(Name, Value, Parts) {
 	_LNQC_SetRoute(Parts, 17, Name, Value)
 }
 Test("terminal candidate witness: a layout route keeps its neutral recipe",
-	() => _LNTR_WithState(_LNQC_CanonicalCase))
+	() => _LNQF_WithState(_LNQC_CanonicalCase))
 
 ; Replaces the canonical reader by one that answers each row with one field changed.
 _LNQC_SetRow(Name, Value, Parts) {
@@ -233,7 +233,7 @@ _LNQC_RowCase() {
 		for Position, Value in ["find", "none", Row[1], Row[2]]
 			AssertEqual(Value, Asked[Index][Position], "row request " . Index)
 }
-Test("terminal candidate witness: a layout route is one exact canonical row", () => _LNTR_WithState(_LNQC_RowCase))
+Test("terminal candidate witness: a layout route is one exact canonical row", () => _LNQF_WithState(_LNQC_RowCase))
 
 
 
@@ -265,7 +265,7 @@ _LNQC_LaterCase() {
 		AssertEqual(0, Witness.Call(), Name)
 	}
 }
-Test("terminal candidate witness: a witnessed candidate cannot change", () => _LNTR_WithState(_LNQC_LaterCase))
+Test("terminal candidate witness: a witnessed candidate cannot change", () => _LNQF_WithState(_LNQC_LaterCase))
 
 _LNQC_WithdrawnCase() {
 	Parts := _LNQC_Parts(), Witness := (Parts.Capture)()
@@ -276,4 +276,4 @@ _LNQC_WithdrawnCase() {
 	}
 	AssertEqual(1, Witness.Call(), "the restored comparison")
 }
-Test("terminal candidate witness: a replaced comparison proves nothing", () => _LNTR_WithState(_LNQC_WithdrawnCase))
+Test("terminal candidate witness: a replaced comparison proves nothing", () => _LNQF_WithState(_LNQC_WithdrawnCase))
