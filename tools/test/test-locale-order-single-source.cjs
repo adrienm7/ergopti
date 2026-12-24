@@ -29,6 +29,7 @@
 'use strict';
 const fs = require('fs');
 const p = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = p.resolve(__dirname, '..', '..');
 const SHARED = p.join(ROOT, 'apps/ergoptia/src/_shared');
@@ -107,6 +108,23 @@ if (!/locale_order\.json/.test(linux)) {
 		'linux/core/i18n/engine/i18n.lua does not read locale_order.json — it must single-source the order.'
 	);
 }
+
+// ── 6. No generator or build tool counts the locales with a literal ──────────
+// Three refused to run once a language was added (« expected 21 locales, found
+// 22 »): a count comes from locale-set.cjs.
+const TYPED_COUNT = /\b(?:length|size)\s*[!=]==?\s*21\b/;
+if (!TYPED_COUNT.test('codes.length !== 21')) errors.push('the typed-count check matches nothing.');
+let toolsRead = 0;
+for (const folder of ['tools.lib', 'tools.build', 'tools.codegen']) {
+	const dir = repoPaths.abs(folder);
+	for (const name of fs.readdirSync(dir)) {
+		if (!/\.(?:cjs|js|mjs)$/.test(name)) continue;
+		toolsRead++;
+		if (TYPED_COUNT.test(read(p.join(dir, name))))
+			errors.push(`${name} types the number of locales; read locale-set.cjs.`);
+	}
+}
+if (toolsRead < 100) errors.push(`only ${toolsRead} generator and build tools were read.`);
 
 // ── Report ───────────────────────────────────────────────────────────────────
 if (errors.length) {

@@ -39,7 +39,7 @@
 
 const { fillCatalogue } = require('../lib/products.cjs');
 const { SCRIPTS, comparerMarkup } = require('./lib/comparer-page-files.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');

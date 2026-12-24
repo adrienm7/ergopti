@@ -4,6 +4,7 @@
 // The generated AHK is a shared immutable startup projection, never a native
 // fallback catalogue and never runtime admission of an unreadable live root.
 const crypto = require('node:crypto');
+const { LOCALE_COUNT } = require('./locale-set.cjs');
 const { fillText } = require('./products.cjs');
 const { validateChildTemplates, validateMenuAvailability } = require('./menu-row-availability.cjs');
 const SOURCE = 'apps/ergoptia/src/_shared/menu/data/startup_tray.toml';
@@ -101,7 +102,7 @@ function render(menu, policy, locales) {
 	const inert = resolveRows(menu, policy.inert, 'label');
 	if (inert.length !== 1) refuse();
 	const codes = Object.keys(locales).sort();
-	if (codes.length !== 21 || !codes.includes(policy.captions.fallback_locale)) refuse();
+	if (codes.length !== LOCALE_COUNT || !codes.includes(policy.captions.fallback_locale)) refuse();
 	const data = {};
 	for (const code of codes) {
 		if (!/^[a-z]{2}$/.test(code)) refuse();
