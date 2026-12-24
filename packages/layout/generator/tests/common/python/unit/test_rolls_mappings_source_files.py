@@ -1,4 +1,4 @@
-"""The Ergopti++ dead-key mappings come from the real Ergopti rule files.
+"""The plus-plus dead-key mappings come from the real Ergopti rule files.
 
 Root cause encoded: the module still read a hotstrings folder that had moved to
 the layouts package, logged the missing file and published an empty mapping.

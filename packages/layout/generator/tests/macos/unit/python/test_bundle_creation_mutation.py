@@ -6,7 +6,13 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from generator_macos_loader import ascii_default_encoding, load_modules
+from generator_macos_loader import (
+    LAYOUT_NAME,
+    LAYOUT_PLUS_NAME,
+    LAYOUT_PLUS_PLUS_NAME,
+    ascii_default_encoding,
+    load_modules,
+)
 
 (bundle_creation,) = load_modules("bundle_creation")
 
@@ -14,12 +20,12 @@ IDENTIFIER = "com.apple.keyboardlayout.ergopti"
 
 # Source stem -> (name suffix, input source suffix, localised product name).
 VARIANTS = {
-    "x": ("", "", "Ergopti"),
-    "x_plus_plus_ANSI": ("_plus_plus_ansi", ".plus_plus.ansi", "Ergopti++ ANSI"),
-    "x_PLUS_ansi": ("_plus_ansi", ".plus.ansi", "Ergopti+ ANSI"),
-    "x_plus_plus": ("_plus_plus", ".plus_plus", "Ergopti++"),
-    "x_ANSI": ("_ansi", ".ansi", "Ergopti ANSI"),
-    "x_plus": ("_plus", ".plus", "Ergopti+"),
+    "x": ("", "", LAYOUT_NAME),
+    "x_plus_plus_ANSI": ("_plus_plus_ansi", ".plus_plus.ansi", f"{LAYOUT_PLUS_PLUS_NAME} ANSI"),
+    "x_PLUS_ansi": ("_plus_ansi", ".plus.ansi", f"{LAYOUT_PLUS_NAME} ANSI"),
+    "x_plus_plus": ("_plus_plus", ".plus_plus", LAYOUT_PLUS_PLUS_NAME),
+    "x_ANSI": ("_ansi", ".ansi", f"{LAYOUT_NAME} ANSI"),
+    "x_plus": ("_plus", ".plus", LAYOUT_PLUS_NAME),
 }
 
 LAYOUT = (

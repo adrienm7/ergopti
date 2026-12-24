@@ -1,4 +1,4 @@
-"""Behaviour of the Ergopti++ variant: one new dead key per mapping."""
+"""Behaviour of the plus-plus variant: one new dead key per mapping."""
 
 import re
 import unittest
@@ -6,6 +6,7 @@ from collections import OrderedDict
 from unittest import mock
 
 from generator_macos_loader import (
+    LAYOUT_PLUS_PLUS_NAME,
     action_states,
     build_keylayout,
     key,
@@ -62,7 +63,7 @@ class CreateKeylayoutPlusPlusTest(unittest.TestCase):
         return action_states(self.result, action_id)
 
     def test_name_keeps_the_version(self):
-        self.assertIn('name="Ergopti++ v2.2.0"', self.result)
+        self.assertIn(f'name="{LAYOUT_PLUS_PLUS_NAME} v2.2.0"', self.result)
 
     def test_dead_keys_lead_to_numbered_layers(self):
         self.assertEqual(self.states(";"), [{"state": "none", "next": "s6_semicolon"}])

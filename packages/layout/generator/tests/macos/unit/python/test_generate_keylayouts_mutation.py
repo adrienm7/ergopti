@@ -227,7 +227,7 @@ class GenerateBundleTest(TemporaryDirectoryTest):
         self.generate()
         self.assertEqual(
             [p.name for p in self.seen["logo_paths"]],
-            ["logo_ergopti.icns"] * 2 + ["logo_ergopti_plus.icns"] * 2,
+            [f"logo_{loader.LAYOUT_SLUG}.icns"] * 2 + [f"logo_{loader.LAYOUT_SLUG}_plus.icns"] * 2,
         )
         self.assertTrue(all(p.is_file() for p in self.seen["logo_paths"]))
 

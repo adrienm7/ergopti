@@ -1,9 +1,11 @@
-"""Behaviour of the Ergopti+ variant: magic key and AltGr symbol changes."""
+"""Behaviour of the plus variant: magic key and AltGr symbol changes."""
 
 import unittest
 from unittest import mock
 
 from generator_macos_loader import (
+    LAYOUT_PLUS_NAME,
+    LAYOUT_SLUG,
     action_states,
     build_keylayout,
     key,
@@ -15,10 +17,16 @@ from generator_macos_loader import (
 
 SYMBOL_ACTIONS = ("!", "%")
 
+# The sources name these functions after the layout variant they build.
+magic_modifications, altgr_modifications, shiftaltgr_modifications = (
+    getattr(plus, f"{LAYOUT_SLUG}_plus_{layer}_modifications")
+    for layer in ("magic", "altgr", "shiftaltgr")
+)
+
 
 class MagicKeyTest(unittest.TestCase):
     def test_missing_action_is_created_with_the_star(self):
-        result = plus.ergopti_plus_magic_modifications(build_keylayout({}))
+        result = magic_modifications(build_keylayout({}))
         self.assertEqual(action_states(result, "j"), [{"state": "none", "output": "★"}])
 
     def test_only_the_default_state_of_action_j_changes(self):
@@ -26,7 +34,7 @@ class MagicKeyTest(unittest.TestCase):
             '<when state="none" output="j"/>',
             '<when state="none" next="s2"/>\n\t\t\t<when state="s1" output="J"/>',
         )
-        result = plus.ergopti_plus_magic_modifications(content)
+        result = magic_modifications(content)
         self.assertEqual(
             action_states(result, "j"),
             [{"state": "none", "output": "★"}, {"state": "s1", "output": "J"}],
@@ -39,20 +47,20 @@ class MagicKeyTest(unittest.TestCase):
         content = build_keylayout({0: layer, 1: layer, 6: layer})
         # A second, non self-closing spelling of the same key must go too.
         content = content.replace(key(30, "output", "old"), '<key code="30" output="old">', 1)
-        result = plus.ergopti_plus_magic_modifications(content)
+        result = magic_modifications(content)
         self.assertEqual(keymap(result, 0), {31: ("output", "kept"), 30: ("output", "j")})
         self.assertEqual(keymap(result, 6), {31: ("output", "kept"), 30: ("action", "¨")})
         self.assertEqual(keymap(result, 1), {30: ("output", "old"), 31: ("output", "kept")})
         self.assertEqual(result.count('code="30"'), 3)
 
     def test_each_layer_gets_exactly_one_appended_key(self):
-        result = plus.ergopti_plus_magic_modifications(build_keylayout({}))
+        result = magic_modifications(build_keylayout({}))
         self.assertIn('<keyMap index="0">\n\t\t\t<key code="30" output="j"/></keyMap>', result)
         self.assertIn('<keyMap index="6">\n\t\t\t<key code="30" action="¨"/></keyMap>', result)
 
     def test_replaced_keys_leave_nothing_behind(self):
         layer = [key(30, "output", "old")]
-        result = plus.ergopti_plus_magic_modifications(build_keylayout({0: layer, 6: layer}))
+        result = magic_modifications(build_keylayout({0: layer, 6: layer}))
         self.assertIn('<keyMap index="0">\n\t\t\t<key code="30" output="j"/></keyMap>', result)
         self.assertIn('<keyMap index="6">\n\t\t\t<key code="30" action="¨"/></keyMap>', result)
 
@@ -60,7 +68,7 @@ class MagicKeyTest(unittest.TestCase):
 class AltGrTest(unittest.TestCase):
     def modify(self, *elements: str, index: int = 5) -> str:
         content = build_keylayout({index: list(elements)})
-        return plus.ergopti_plus_altgr_modifications(content)
+        return altgr_modifications(content)
 
     def test_symbols_are_replaced_from_output_or_action(self):
         for attribute in ("output", "action"):
@@ -135,9 +143,7 @@ class ShiftAltGrTest(unittest.TestCase):
                         key(3, attribute, "Ù"),
                         key(4, attribute, "X"),
                     ]
-                    result = plus.ergopti_plus_shiftaltgr_modifications(
-                        build_keylayout({index: layer})
-                    )
+                    result = shiftaltgr_modifications(build_keylayout({index: layer}))
                     self.assertEqual(
                         keymap(result, index),
                         {
@@ -151,7 +157,7 @@ class ShiftAltGrTest(unittest.TestCase):
     def test_neighbouring_layers_are_left_alone(self):
         for index in (5, 8):
             content = build_keylayout({index: [key(1, "output", "Œ")]})
-            self.assertEqual(plus.ergopti_plus_shiftaltgr_modifications(content), content)
+            self.assertEqual(shiftaltgr_modifications(content), content)
 
 
 class CreateKeylayoutPlusTest(unittest.TestCase):
@@ -170,7 +176,7 @@ class CreateKeylayoutPlusTest(unittest.TestCase):
         self.validator = validator
 
     def test_name_keeps_the_version(self):
-        self.assertIn('name="Ergopti+ v2.2.0"', self.result)
+        self.assertIn(f'name="{LAYOUT_PLUS_NAME} v2.2.0"', self.result)
 
     def test_all_modifications_are_applied(self):
         self.assertEqual(keymap(self.result, 0)[30], ("output", "j"))

@@ -1,4 +1,4 @@
-"""Behavioural tests for utilities/rolls_mappings.py (Ergopti++ dead key mappings)."""
+"""Behavioural tests for utilities/rolls_mappings.py (plus-plus dead key mappings)."""
 
 import builtins
 import contextlib

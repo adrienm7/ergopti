@@ -27,7 +27,7 @@ def _get_config_files() -> list[Path]:
     deliberately excluded: their 2-char triggers (``c'``, ``a★``, …) would
     turn ordinary letters into dead keys and break normal typing.
     """
-    # packages/layout/, then the Ergopti rule files of the layouts package.
+    # Five parents up is the layout domain, whose layouts package owns the rule files.
     layout_package = Path(__file__).resolve().parent.parent.parent.parent.parent
     hotstrings_dir = layout_package / "layouts" / "catalog" / "common" / "ergopti" / "hotstrings"
     filenames = [
