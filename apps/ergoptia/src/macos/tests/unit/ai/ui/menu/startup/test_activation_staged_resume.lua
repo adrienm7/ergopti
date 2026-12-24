@@ -249,7 +249,7 @@ helpers.describe("activation pause owner: a committed resume (4 of 4)", function
 	helpers.it("refuses a resume whose timer was not acquired", function()
 		local cases = {
 			{ after = function(handle) handle.timer = nil; return handle, true end, detail = "true", owned = 0 },
-			{ after = function() return nil, false end, detail = "nil", owned = 0 },
+			{ after = function() return nil, false end, detail = "false", owned = 0 },
 			{ after = function(handle) return handle, false end, owned = 1 },
 			{ after = function(handle) return handle end, owned = 1 },
 			{ after = function(handle) handle.callback(); return handle, true end, detail = "true", owned = 1 },

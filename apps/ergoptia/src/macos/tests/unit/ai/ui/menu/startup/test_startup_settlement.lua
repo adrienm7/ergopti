@@ -288,7 +288,7 @@ helpers.describe("startup settlement: a requirement task that retires later (4 o
 			end
 			f.retired()
 			helpers.assert_eq(f.take_lines(), {
-				"error Startup timer 'settlement' could not be armed: nil.",
+				"error Startup timer 'settlement' could not be armed: false.",
 				"error Startup original settlement handoff was refused.",
 			})
 			helpers.assert_eq(f.idle(), false)
