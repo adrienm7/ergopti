@@ -16,7 +16,6 @@ const assert = require('node:assert/strict');
 const { mount, strings } = require('../lib/comparer-mount.cjs');
 
 const EN = strings('en');
-const ORIGIN = 'https://ergopti.test';
 
 // The tab, its hue, the view it opens and the key of its name.
 const TABS = [
@@ -149,15 +148,20 @@ function hostedHandover(page) {
 }
 
 /** A page alone, or in the site's frame: this tab's storage, then the other page. */
-function handover(page, [name, key, address, message]) {
+function handover(page, [name, key, path, message]) {
 	const shared = window.LAYOUT_ANALYSIS_SHARED_VIEW;
 	const root = document.createElement('div');
 	const store = page.sessionStorage;
 	const handed = { view: 'table', corpus: 'fr', keyboard: 'iso' };
+	const { origin } = page.location;
+	const address = `${origin}/studio/${path}/index.html?lang=fr`;
 	page.location.navigations.length = 0;
 	pressed(root, name);
 	assert.deepEqual(page.location.navigations, [address]);
-	assert.deepEqual(JSON.parse(store.getItem(key)), handed);
+	// Each page's own waiting place, under the Studio's prefix.
+	const stored = store.key(0);
+	assert.equal(stored.slice(stored.indexOf('.')), key);
+	assert.deepEqual(JSON.parse(store.getItem(stored)), handed);
 	// Taken once.
 	assert.deepEqual(shared.take(name), handed);
 	assert.equal(shared.take(name), null);
@@ -171,7 +175,7 @@ function handover(page, [name, key, address, message]) {
 	pressed(root, name);
 	window.parent = top;
 	assert.equal(typeof message, 'string');
-	assert.deepEqual(posted, [[{ type: message }, ORIGIN]]);
+	assert.deepEqual(posted, [[{ type: message }, origin]]);
 	assert.deepEqual(page.location.navigations, []);
 
 	// A refused storage still opens the other page.
@@ -181,6 +185,7 @@ function handover(page, [name, key, address, message]) {
 	assert.equal(shared.take(name), null);
 	store.closed = false;
 	store.clear();
+	return stored;
 }
 
 /** Both pages' handovers, and a damaged one read as none. */
@@ -189,17 +194,17 @@ function handovers(page) {
 	hostedHandover(page);
 	handover(page, [
 		'optimizer',
-		'ergopti.studio.optimizer_view.v1',
-		`${ORIGIN}/studio/layout_optimizer/index.html?lang=fr`,
+		'.studio.optimizer_view.v1',
+		'layout_optimizer',
 		files.OPEN_OPTIMIZER_MESSAGE
 	]);
-	handover(page, [
+	const comparerKey = handover(page, [
 		'comparer',
-		'ergopti.studio.comparer_view.v1',
-		`${ORIGIN}/studio/layout_analysis/index.html?lang=fr`,
+		'.studio.comparer_view.v1',
+		'layout_analysis',
 		files.OPEN_COMPARER_MESSAGE
 	]);
-	page.sessionStorage.setItem('ergopti.studio.comparer_view.v1', '{not json');
+	page.sessionStorage.setItem(comparerKey, '{not json');
 	assert.equal(window.LAYOUT_ANALYSIS_SHARED_VIEW.take('comparer'), null);
 }
 
