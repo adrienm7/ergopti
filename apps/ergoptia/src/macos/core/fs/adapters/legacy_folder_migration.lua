@@ -37,6 +37,8 @@
 --- 6. Custom Logs Stay: a LogsDirPath that is not an old default is the user's,
 ---    even when its last name is an old folder name (decided by the agent,
 ---    2026-12-16); the logs resolver uses it as it is.
+--- 7. Chosen Folders Follow: a key that names a former support, logs or cache
+---    folder, or a folder inside one, is rewritten to where the merge sent it.
 --- ==============================================================================
 
 local M = {}
@@ -230,6 +232,33 @@ function M.rewrites(home)
 	return { { key = AppDirs.override_key, old = old, new = home .. "/" .. AppDirs.macos.relative } }
 end
 
+--- The paths.toml rewrites of the folders that moved under a key naming them: a
+--- folder the user chose inside a former folder, or that former folder itself.
+--- The key follows the receipts of the report, so a folder that stayed keeps
+--- its key. An entry comes back when paths.toml cannot be rewritten; a whole
+--- former folder does not, because it holds paths.toml itself.
+--- @param home string Absolute home folder, without a trailing slash.
+--- @param report table Report of the plan.
+--- @param plan table The plan the report comes from.
+--- @param ports table Native ports (exists, read).
+--- @return table rewrites Empty when paths.toml is absent or unreadable; its
+---   publication reports the unreadable one.
+local function followed_rewrites(home, report, plan, ports)
+	local paths_file = home .. "/" .. AppDirs.config.macos_paths_file
+	local text = ports.exists(paths_file) and ports.read(paths_file)
+	if type(text) ~= "string" then return {} end
+	local rewrites = {}
+	for _, key in ipairs({ AppDirs.config.override_key, AppDirs.override_key }) do
+		local value = Core.paths_value(text, key) or ""
+		local path = value:sub(1, 2) == "~/" and home .. value:sub(2) or value
+		local target, holder = Core.relocated(report, path, plan)
+		if target then
+			rewrites[#rewrites + 1] = { key = key, old = { value }, new = target, source = holder.from, restorable = true }
+		end
+	end
+	return rewrites
+end
+
 --- Whether the old configuration folders move: only for a user who kept the
 --- default configuration folder.
 ---
@@ -317,10 +346,14 @@ function M.run(logger, options)
 	home = home:gsub("/+$", "")
 	local ports = options.ports or M.native_ports()
 	local move_config, skipped = M.config_decision(home, ports)
-	local report = Core.apply((M.plan(home, move_config)), ports)
+	local plan = M.plan(home, move_config)
+	local report = Core.apply(plan, ports)
 	if move_config then write_config_marker(home, report, ports) end
 	local paths_file = home .. "/" .. AppDirs.config.macos_paths_file
-	Core.publish_paths_file(paths_file, M.rewrites(home), AppDirs.migration.backup_suffix, report, ports)
+	-- What the receipts say comes before the default folders' rule.
+	local rewrites = followed_rewrites(home, report, plan, ports)
+	for _, rule in ipairs(M.rewrites(home)) do rewrites[#rewrites + 1] = rule end
+	Core.publish_paths_file(paths_file, rewrites, AppDirs.migration.backup_suffix, report, ports)
 	Core.log_report(logger, LOG, report)
 	if report.marker then
 		logger.info(LOG, "Wrote %s: the configuration folder moved to %s.", report.marker,

@@ -70855,11 +70855,11 @@
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1157,
+			"value": 1159,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2502,
+			"value": 2504,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
