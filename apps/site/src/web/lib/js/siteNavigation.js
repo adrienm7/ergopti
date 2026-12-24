@@ -276,7 +276,16 @@ export function isInSection(pathname, sectionPath) {
  * @returns {string} Route (without base path) followed by the anchor, if any.
  */
 export function legacyTarget(legacy, hash) {
-	const anchor = decodeURIComponent(String(hash).replace(/^#/, ''));
+	const raw = String(hash).replace(/^#/, '');
+	let anchor;
+	try {
+		anchor = decodeURIComponent(raw);
+	} catch (error) {
+		if (!(error instanceof URIError)) throw error;
+		// A badly escaped address is the visitor's own: keep it as written, as
+		// the inline script does.
+		anchor = raw;
+	}
 	if (!anchor) return legacy.target;
 	const moved = Object.hasOwn(legacy.anchors, anchor) ? legacy.anchors[anchor] : undefined;
 	if (moved?.includes('#')) return moved;
