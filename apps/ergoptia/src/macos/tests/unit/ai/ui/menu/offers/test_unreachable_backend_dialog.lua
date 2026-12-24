@@ -122,7 +122,9 @@ helpers.describe("Unreachable backend: dialog", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("Unreachable backend: dialog, part 2", function()
 	helpers.it("claims nothing about Ollama while its state is unconfirmed", function()
 		with_offer(function(Offer, world, request)
 			world.installed = true

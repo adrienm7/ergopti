@@ -99,7 +99,9 @@ helpers.describe("backend panel rows", function()
 			helpers.assert_eq(world.logs[1].module, "backend_panel")
 		end)
 	end)
+end)
 
+helpers.describe("backend panel rows, part 2", function()
 	helpers.it("appends local server rows, titles the last ticked one and collects the selections", function()
 		local collect, received = {}, nil
 		local extra = {
@@ -280,7 +282,9 @@ helpers.describe("backend panel committed selections", function()
 			helpers.assert_eq(world.logged("error"), { "API backend successor refused: false." })
 		end)
 	end)
+end)
 
+helpers.describe("backend panel committed selections, part 2", function()
 	helpers.it("leaves the runtimes alone while the AI is disabled", function()
 		for target, previous in pairs({ mlx = "api", ollama = "api", api = "ollama" }) do
 			World.run({ backend = previous, enabled = false,

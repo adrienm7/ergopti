@@ -107,7 +107,9 @@ helpers.describe("backend panel switch after a runtime install", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("backend panel switch after a runtime install, part 2", function()
 	helpers.it("yields to a reselected current MLX or a direct Ollama selection", function()
 		missing("ollama", function(world)
 			world.click("ollama")
@@ -247,7 +249,9 @@ helpers.describe("backend panel MLX departure", function()
 			helpers.assert_eq(world.state.llm_backend, "ollama")
 		end)
 	end)
+end)
 
+helpers.describe("backend panel MLX departure, part 2", function()
 	helpers.it("retries the rollback of a refused stop before the next selection", function()
 		from_mlx(function(world, panel)
 			world.results.stop_mlx = { false }

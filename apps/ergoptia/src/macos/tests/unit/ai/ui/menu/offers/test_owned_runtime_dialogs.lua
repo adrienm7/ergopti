@@ -183,7 +183,9 @@ helpers.describe("Owned runtime offer: a failed operation", function()
 			})
 		end)
 	end)
+end)
 
+helpers.describe("Owned runtime offer: a failed operation, part 2", function()
 	helpers.it("says what to do next instead of the reason when the offer has its own text for it", function()
 		for _, case in ipairs({
 			{ "install_cleanup_pending", "karabiner.owned_install.failed_cleanup_pending" },

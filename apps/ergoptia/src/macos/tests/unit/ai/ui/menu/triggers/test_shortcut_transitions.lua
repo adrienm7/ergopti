@@ -77,7 +77,9 @@ helpers.describe("profile shortcut transitions", function()
 			helpers.assert_eq(fixture.calls(), {}, "removing an absent shortcut writes nothing")
 		end)
 	end)
+end)
 
+helpers.describe("profile shortcut transitions, part 2", function()
 	helpers.it("releases a bound chord whose preference is already gone", function()
 		with_orchestrator({}, function(fixture)
 			fixture.seed("user_p", {"ctrl"}, "a")
@@ -133,7 +135,9 @@ helpers.describe("profile shortcut transitions", function()
 			helpers.assert_eq(fixture.press(handle), true)
 		end)
 	end)
+end)
 
+helpers.describe("profile shortcut transitions, part 3", function()
 	helpers.it("rebinds when the saved chord differs from the requested one in any part", function()
 		for index, saved in ipairs({
 			{mods = {"alt", "ctrl"}, key = "b"},
