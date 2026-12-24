@@ -11,6 +11,7 @@
 --- 2. A cancel stored the sample it interrupted, so a run stopped during the
 ---    primer reported a median of 0 ms over one request.
 --- 3. The first primer was the first byte of the text, half of an accented letter.
+--- 4. A malformed usage member raised inside the HTTP callback.
 --- ==============================================================================
 
 local M = {}
@@ -99,6 +100,13 @@ function M.run(helpers)
 		helpers.it("the first primer is a whole character", function()
 			helpers.assert_eq(sweep("Émile dort").sent[1], "É")
 			helpers.assert_eq(sweep("Il dort").sent[1], "I")
+		end)
+
+		helpers.it("a usage member that is no object counts no token", function()
+			for _, usage in ipairs({ "5", '"many"', "true" }) do
+				local run = sweep("a b", nil, '{"usage":' .. usage .. "}")
+				helpers.assert_eq(run.cells[1].samples, { { first_ms = 10, all_ms = 20, tokens = 0 } }, usage)
+			end
 		end)
 	end)
 end
