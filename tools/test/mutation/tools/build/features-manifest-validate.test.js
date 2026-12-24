@@ -61,7 +61,7 @@ test('two blocks of one path are refused, two paths are not', () => {
 	assert.equal(validate([row(), row({ id: 'other' })]), undefined);
 	assert.throws(
 		() => validate([row(), row({ id: 'other' }), row()]),
-		/^Error: duplicate feature "alpha\.toggle[^"]*" — declare one block and use default_per_platform if the drivers disagree on the default$/
+		/^Error: duplicate feature "alpha\.toggle" — declare one block and use default_per_platform if the drivers disagree on the default$/
 	);
 });
 
