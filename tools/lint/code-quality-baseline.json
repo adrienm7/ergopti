@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
+		"files": 4192,
+		"total": 18452,
 		"complex_function": 3172,
-		"dead_export": 873,
+		"dead_export": 854,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -12222,7 +12222,7 @@
 		},
 		"packages/services/ai/src/common/engine/local_servers/ports_core.lua": {
 			"complex_function": 2,
-			"dead_export": 7,
+			"dead_export": 6,
 			"duplicate_block": 2,
 			"long_file": 3
 		},
@@ -12523,11 +12523,7 @@
 			"complex_function": 1,
 			"dead_export": 3
 		},
-		"packages/services/ai/src/macos/engine/agent/connectors.lua": {
-			"dead_export": 3
-		},
 		"packages/services/ai/src/macos/engine/agent/runner.lua": {
-			"dead_export": 1,
 			"long_file": 7
 		},
 		"packages/services/ai/src/macos/engine/api/common.lua": {
@@ -12602,15 +12598,11 @@
 		"packages/services/ai/src/macos/engine/bootstrap/managed_native_python.lua": {
 			"complex_function": 1
 		},
-		"packages/services/ai/src/macos/engine/bootstrap/managed_pyobjc.lua": {
-			"dead_export": 1
-		},
 		"packages/services/ai/src/macos/engine/bootstrap/pty_process_group.lua": {
 			"complex_function": 1
 		},
 		"packages/services/ai/src/macos/engine/bridge.lua": {
 			"complex_function": 5,
-			"dead_export": 2,
 			"import_cycle": 1,
 			"long_file": 20,
 			"long_function": 3
@@ -12623,12 +12615,10 @@
 		},
 		"packages/services/ai/src/macos/engine/local_servers/local_servers.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"duplicate_block": 1
 		},
 		"packages/services/ai/src/macos/engine/local_servers/mlx_bootstrap_diagnosis.lua": {
-			"complex_function": 2,
-			"dead_export": 2
+			"complex_function": 2
 		},
 		"packages/services/ai/src/macos/engine/local_servers/mlx_deps_checker.lua": {
 			"complex_function": 4,
@@ -12646,9 +12636,6 @@
 			"long_file": 8,
 			"long_function": 2
 		},
-		"packages/services/ai/src/macos/engine/ollama/endpoint.lua": {
-			"dead_export": 1
-		},
 		"packages/services/ai/src/macos/engine/ollama/local_model_offer.lua": {
 			"complex_function": 3
 		},
@@ -12661,7 +12648,6 @@
 		},
 		"packages/services/ai/src/macos/engine/prediction/engine.lua": {
 			"complex_function": 9,
-			"dead_export": 2,
 			"duplicate_block": 2,
 			"long_file": 31,
 			"long_function": 7
@@ -12681,11 +12667,10 @@
 			"long_function": 1
 		},
 		"packages/services/ai/src/macos/engine/runtimes/control.lua": {
-			"complex_function": 1,
-			"dead_export": 3
+			"complex_function": 1
 		},
 		"packages/services/ai/src/macos/engine/runtimes/mtplx.lua": {
-			"dead_export": 3,
+			"dead_export": 1,
 			"long_file": 1
 		},
 		"packages/services/ai/src/macos/engine/settings/profiles.lua": {
