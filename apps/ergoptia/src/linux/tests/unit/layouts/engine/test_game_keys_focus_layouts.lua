@@ -178,6 +178,17 @@ local function switch_cases()
 		helpers.assert_eq(Focus.passes_through(), false)
 	end)
 
+	-- A refresh of the same game used to take the refused layout for the active
+	-- one: the chat then typed the user's own layout, with Ergopti off.
+	helpers.it("keeps typing through the emulation when the game is decided again after a refusal", function()
+		local Focus, world = World.build({ choices = { choice("fr", true), choice("fr(ergopti)") } })
+		World.enter(Focus, world, "game")
+		World.tap(Focus, "Enter")
+		world.answer(false)
+		Focus.refresh()
+		helpers.assert_eq(Focus.passes_through(), false)
+	end)
+
 	helpers.it("ignores a refusal that arrives after another layout was chosen", function()
 		local Focus, world = World.build({ choices = { choice("fr", true), choice("fr(ergopti)") } })
 		World.enter(Focus, world, "game")
