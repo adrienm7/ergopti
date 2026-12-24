@@ -301,7 +301,7 @@ test('Stop asks every worker to stop and their results end the search, unmoved',
 		error: false
 	});
 	assert.deepEqual(launch(page), DONE);
-	assert.deepEqual(page.document.scrollCalls, []);
+	assert.equal(page.document.scrollCalls.length, 0);
 });
 
 // ================================
@@ -327,7 +327,7 @@ test('a worker’s refusal ends the search in its words, with Try again', async 
 		['start', 'stop']
 	]);
 	assert.deepEqual(ended(page), [1, 1]);
-	assert.deepEqual(page.document.scrollCalls, []);
+	assert.equal(page.document.scrollCalls.length, 0);
 	assert.deepEqual(page.logs.error, [
 		['[layout_optimizer] a runner failed:', 'option_value', 'method is unknown']
 	]);
