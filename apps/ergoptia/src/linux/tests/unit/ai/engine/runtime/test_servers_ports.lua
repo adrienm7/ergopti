@@ -639,14 +639,20 @@ helpers.describe("Owned local server scan children", function()
 
 	helpers.it("the owner names of one scan never repeat, whatever the collector freed", function()
 		run(function(Ports, world)
-			local _, starts = begin("process", Ports, world, function() collectgarbage(); return child() end)
-			for _ = 1, 40 do world.ports.list_all_listeners(function() end) end
-			local seen = {}
-			for index, start in ipairs(starts) do
-				helpers.assert_nil(seen[start[3].owner], "child " .. index)
-				seen[start[3].owner] = true
+			local seen, count = {}, 0
+			local shared = child()
+			Ports._owned_process = function(_, _, options)
+				helpers.assert_nil(seen[options.owner], "child " .. (count + 1))
+				seen[options.owner], count = true, count + 1
+				return shared
 			end
-			helpers.assert_eq(#starts, 41)
+			local scope = Ports.scan_owned({}, function() end)
+			for _ = 1, 200 do
+				world.ports.list_all_listeners(function() end)
+				collectgarbage()
+			end
+			helpers.assert_eq(count, 200)
+			helpers.assert_nil(scope.failed)
 		end)
 	end)
 
