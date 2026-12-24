@@ -12,6 +12,9 @@
 --- 3. An owner lost inside any native call ends the commit as a refusal.
 --- ==============================================================================
 
+-- LuaJIT alone has ffi, which this file needs to reach libxkbcommon.
+if not pcall(require, "ffi") then return true end
+
 package.loaded["tests.support.layouts.adapters.xkb_receiving_fixture"] = nil
 local Receiving = require("tests.support.layouts.adapters.xkb_receiving_fixture")
 local Native, helpers, codes = Receiving.Native, Receiving.helpers, Receiving.codes

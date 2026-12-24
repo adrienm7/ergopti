@@ -14,6 +14,9 @@
 ---    modifiers the user is holding.
 --- ==============================================================================
 
+-- LuaJIT alone has ffi, which this file needs to reach libxkbcommon.
+if not pcall(require, "ffi") then return true end
+
 package.loaded["tests.support.layouts.adapters.xkb_native_fixture"] = nil
 local Native = require("tests.support.layouts.adapters.xkb_native_fixture")
 local helpers, CODE = Native.helpers, Native.CODE
