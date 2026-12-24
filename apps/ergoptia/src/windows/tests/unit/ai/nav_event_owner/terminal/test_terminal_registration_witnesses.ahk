@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/test_terminal_registration_witnesses.ahk
+﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_registration_witnesses.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Registration Witnesses

@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/terminal_registration_fixtures.ahk
+﻿; tests/unit/ai/nav_event_owner/terminal/terminal_registration_fixtures.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Registration — Fixtures

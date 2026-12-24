@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/test_terminal_route_descriptors.ahk
+﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_route_descriptors.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Route Descriptors
