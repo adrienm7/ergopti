@@ -9,13 +9,33 @@
 --- Private curl single-hop metadata on the existing bounded stderr owner.
 local M = {}
 local MARKER = "ERGOPTI_GET_REDIRECT_JSON:"
+local LOCATION_MARKER = "ERGOPTI_RESUMED_LOCATION:"
+-- curl's exit code for a server that ignored the range (man curl, EXIT CODES).
+local EXIT_RANGE_REFUSED = 33
+local HTTP_REDIRECT_FIRST, HTTP_REDIRECT_LAST = 300, 399
 
-function M.write_out()
+--- @param resumed boolean Whether the request asks for the rest of a file.
+--- @return string format The --write-out format of one hop.
+function M.write_out(resumed)
 	-- JSON is the final native field. Raw URLs precede it and must round-trip
 	-- exactly; older native JSON writers can lose non-ASCII/control bytes.
-	return "%{stderr}\n" .. MARKER .. "\n%{url_effective}\n%{redirect_url}\n%{json}\n"
+	return (resumed and "%{stderr}\n" .. LOCATION_MARKER .. "%header{location}" or "") .. "%{stderr}\n" .. MARKER .. "\n%{url_effective}\n%{redirect_url}\n%{json}\n"
 end
-function M.allowance(maximum, url_maximum) return maximum + 2 * url_maximum + #MARKER + 5 end
+function M.allowance(maximum, url_maximum) return maximum + 3 * url_maximum + #LOCATION_MARKER + #MARKER + 6 end
+
+--- Reads a redirect answered to a resumed request as the complete hop it is.
+--- From some release after 8.5 on, curl exits 33 there, since the answer names
+--- no range, and computes no target. The Location it printed is that target; a
+--- relative one is left refused, and the file then starts again.
+--- @param request table The exited native request; its exit code is settled here.
+function M.settle_exit(request)
+	if not request.single_hop_redirect or request.resumed ~= true or request.exit_code ~= EXIT_RANGE_REFUSED then return end
+	local status = tonumber(request.stderr_tail:match("\nERGOPTI_HTTP_STATUS:(%d%d%d)\n?$"))
+	if not status or status < HTTP_REDIRECT_FIRST or status > HTTP_REDIRECT_LAST then return end
+	local location = request.stderr_tail:match("\n" .. LOCATION_MARKER .. "(%a[%w+.-]*://[^\n]*)\n" .. MARKER .. "\n")
+	if not location or #location > request.single_hop_url_bytes then return end
+	request.native_exit_code, request.exit_code, request.resumed_location = request.exit_code, 0, location
+end
 
 --- Admits only the final complete JSON frame after actual process/pipe EOFs.
 --- Returned URLs are private; the managed parent removes this field at publish.
@@ -42,15 +62,19 @@ function M.attach(request, result)
 	end
 	if packet.http_code ~= result.status
 		or (packet.response_code ~= nil and packet.response_code ~= result.status)
-		or packet.exitcode ~= request.exit_code or packet.num_redirects ~= 0
+		or packet.exitcode ~= (request.native_exit_code or request.exit_code) or packet.num_redirects ~= 0
 		or type(packet.url_effective) ~= "string" or type(redirect_url) ~= "string"
 		or packet.url_effective ~= effective or redirect_url ~= redirected
 		or #packet.url_effective > request.single_hop_url_bytes or #redirect_url > request.single_hop_url_bytes then
 		return result
 	end
+	if request.resumed_location then
+		if redirect_url ~= "" then return result end
+		redirect_url = request.resumed_location
+	end
 	result.redirect_receipt = {
 		format = "curl-single-hop-v1", http_status = packet.http_code,
-		curl_exit = packet.exitcode, num_redirects = 0,
+		curl_exit = request.exit_code, num_redirects = 0,
 		effective_url = packet.url_effective, redirect_url = redirect_url,
 	}
 	return result
