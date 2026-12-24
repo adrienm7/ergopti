@@ -62,8 +62,11 @@ _HSE_LongerIndexCurrent() {
 ; @param Spec {Object}
 ; @returns {Array} {Spec, Before} records, Before being the units ahead of it.
 _HSE_LongerContaining(Spec) {
-	Index := _HSE_LongerIndexCurrent()
 	Trigger := StrLower(Spec.Trigger)
+	; A word the dictionary completes replaces no trigger: no hotstring is longer than it.
+	if Trigger == ""
+		return []
+	Index := _HSE_LongerIndexCurrent()
 	if Index.Found.Has(Trigger)
 		return Index.Found[Trigger]
 	Found := [], At := 1
