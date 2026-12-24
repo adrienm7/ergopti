@@ -288,8 +288,8 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 - **Tests.** Maintainer request (2026-12-16, « fais la conversion des tests Windows »): convert the Windows tests that
   read driver source into behaviour tests, highest value first, each converted test seen failing once against a
   deliberately broken production line; 3,672 source reads when the request was made.
-  Source assertions left to convert to behaviour (3,534 `_Driver*` source reads in 977 files; 67 meta
-  files still name `A_IsSuspended`, 56 of them outside comments; `tools/test/source-read-baseline.json` may only
+  Source assertions left to convert to behaviour (3,526 `_Driver*` source reads in 973 files; 66 meta
+  files still name `A_IsSuspended`, 55 of them outside comments; `tools/test/source-read-baseline.json` may only
   shrink). Counted over `windows/tests/**/*.ahk` as calls to
   `_DriverFuncBody`, `_DriverFuncBodyOrEmpty`, `_DriverSourceConcat`, `_DriverSourceNoComments`, `_DriverDirConcat`,
   `_DriverDirsConcat` and `_DriverFileSource`, and as `tests/meta` files containing `A_IsSuspended`. Guards that

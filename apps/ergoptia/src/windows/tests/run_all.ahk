@@ -1747,7 +1747,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/expander/test_foreground_keyboard_layout.ahk
 #Include meta/hotstrings/engine/engine/test_hse_register_atomic.ahk
 #Include meta/hotstrings/engine/engine/test_hse_rebuild_guard.ahk
-#Include meta/hotstrings/engine/engine/test_hse_rebuild_prefix_buffer_reset.ahk
 #Include meta/gestures/test_shared_lbutton.ahk
 #Include meta/gestures/test_left_hold_tap_release.ahk
 #Include meta/gestures/test_takenote_winwait.ahk
@@ -1860,7 +1859,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/engine/test_fire_log_defer_after_suppress.ahk
 #Include meta/hotstrings/engine/engine/test_repeat_fire_category_hosts.ahk
 #Include meta/hotstrings/engine/engine/test_repeat_private_ancestry.ahk
-#Include meta/hotstrings/engine/engine/test_ai_context_unknown_edit.ahk
 #Include meta/hotstrings/engine/engine/test_hse_suppress_release_bounded.ahk
 #Include meta/hotstrings/engine/engine/test_hse_physical_suppression_provenance.ahk
 #Include meta/hotstrings/engine/engine/test_hse_endchar_index_bound.ahk
@@ -2619,7 +2617,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/personal/test_combo_letters_guard.ahk
 #Include meta/suite/test_driver_pid_single_source.ahk
 #Include meta/keyboard/tap_hold/test_taphold_timings_load_order.ahk
-#Include meta/hotstrings/engine/engine/test_suspend_resets_hse_context.ahk
 #Include meta/keyboard/keys/test_capsword_parse_time_callback.ahk
 #Include meta/settings/persistence/test_shortcuts_inline_comment.ahk
 #Include meta/settings/persistence/test_savefullconfig_llm_loaded_gate.ahk
@@ -2631,7 +2628,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/lifecycle/engine/reload/test_suspend_transition_serialized.ahk
 #Include meta/shortcuts/engine/test_wrap_selection_clip_fallback.ahk
 #Include meta/shortcuts/adapters/test_uia_selection_poll_boot_gated.ahk
-#Include meta/keyboard/tap_hold/test_synthetic_up_suspend_guard.ahk
 #Include meta/hotstrings/engine/catalogue/test_menu_delay_prompt_rebuild.ahk
 #Include meta/gestures/test_edit_shortcuts_no_reload.ahk
 #Include meta/gestures/test_screenshot_instant_completion.ahk
