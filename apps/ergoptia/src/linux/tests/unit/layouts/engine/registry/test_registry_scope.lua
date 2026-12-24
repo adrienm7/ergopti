@@ -148,6 +148,15 @@ helpers.describe("layout registry pages: what each request runs", function()
 		end
 	end)
 
+	helpers.it("tells the composer which layout is active, and where things are kept", function()
+		local R, deps, stage = Stage.new({ installed = { "ergol" } })
+		local composer = stage.context.composer()
+		helpers.assert_eq({ composer.shortcuts, composer.active_id() }, { "single", "" })
+		R.select("ergol", function() end, deps)
+		helpers.assert_eq(composer.active_id(), "ergol")
+		helpers.assert_eq({ stage.context.config_dir(), stage.context.copies_dir(deps) }, { "/home/cfg/", Stage.DIR })
+	end)
+
 	helpers.it("says so when the composer's own settings are unusable", function()
 		local R, deps, stage = Stage.new({ operations = false })
 		local outcome = Stage.ask(function(done) return R.composer_remove(done, deps) end)

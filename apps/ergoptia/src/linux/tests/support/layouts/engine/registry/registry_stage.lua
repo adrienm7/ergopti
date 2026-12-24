@@ -83,6 +83,7 @@ local function doubles_of(stage)
 		["layouts.engine.registry.entries"] = over("layouts.engine.registry.entries", {
 			install = function(R, ctx)
 				local entries = Entries.install(R, ctx)
+				stage.context = ctx
 				local function scripted(run_with)
 					return function(deps, run, refuse)
 						if stage.operations == nil then return run_with(deps, run, refuse) end
