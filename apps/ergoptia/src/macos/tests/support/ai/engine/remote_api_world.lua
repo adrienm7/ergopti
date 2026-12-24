@@ -244,7 +244,8 @@ end
 --- @param callback function
 local function isolated(callback)
 	local driver_root = helpers.driver_root():gsub("/$", "")
-	local shared_root = helpers.shared()
+	-- The shared tree is the driver's sibling: a ".." left in its path would match no module
+	local shared_root = helpers.shared():gsub("/[^/]+/%.%./", "/")
 	local restore = Isolation.capture(driver_root, shared_root)
 	for _, name in ipairs(Isolation.production_modules(driver_root, shared_root)) do
 		if not KEPT[name] then package.loaded[name] = nil end

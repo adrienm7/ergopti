@@ -2201,6 +2201,9 @@ function M.resume_warmup()
 			tostring(cancel_result))
 		return false
 	end
+	-- Everything an earlier resume had started is cancelled, without a final
+	-- answer: it no longer counts as pending, or this resume would wait on it.
+	_warmup_resume_activation_pending = false
 	if _warmup_resume_pending ~= true or _warmup_explicitly_stopped == true then
 		_warmup_resume_pending = false
 		return true
