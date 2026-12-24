@@ -747,6 +747,19 @@ nothing slow before `ExitKeyRelease` once the exit is accepted, and code that sa
 during the exit asks `KL_CaptureHeld` or `ExitKeyReleaseHoldsSuspend`, never
 `A_IsSuspended` alone. Measure with `tools/dev/bench-ahk-reload.cjs`.
 
+### project-ahk-exit-loses-the-key-in-hand
+
+An exit asked by a successor interrupts whatever runs, the hotkey of a key included, and
+an accepted one ends that thread: the press comes out nowhere. A fast PC serves a key in
+2 ms and hides it. Three traps on the way (hosted Windows, 100 ms per key, 2026-12-24):
+that thread cannot be seen from OnExit, so only a retry from a timer lets it end; a cap
+on the retries loses the key taken by the last one unless the hooks then stay out; and
+`InstallMouseHook()` puts the keyboard hook back while hotkeys still ask for it
+(hotkey.cpp, `sWhichHookNeeded`), so a hook already out must not be removed again. Wine
+showed only the first. Action: after a change to the exit, start the benchmarks by hand
+with `reload_losses`, and read losses with `lostPresses`: a plain count lets a doubled
+character hide a lost press.
+
 ### project-webview-must-end-before-the-script-does
 
 A WebView2 controller still being created when the driver exits crashes it.

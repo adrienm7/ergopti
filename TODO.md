@@ -349,8 +349,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   hosted machine, which only a real PC can tell apart. Not explained: two earlier prepared reloads whose previous driver
   took 2.0 and 4.4 s to release its keys. The same key pressed again within 15 ms while the thread is busy can be
   dropped once: AutoHotkey runs one thread per hotkey. A press at the very instant of a Quit is lost: only a reload
-  waits for it. Linux may open its error window while its daemon stops, as Windows did: not measured.
-  Before `script.prepared_reload` can be on by default: the maintainer's own PC, with his log.
+  waits for it. At a typing pace a reload loses none (0 in 1600, 2026-12-24, half of them with keys that took 100 ms;
+  224 in 1450 before), prepared or not. Not explained: the bench once in a while finds one reload more than it asked (3
+  runs of 50 in about 100, and one prepared reload under Wine); its error now names that reload. Linux may open its
+  error window while its daemon stops, as Windows did: not measured. Before `script.prepared_reload` can be on by
+  default: the maintainer's own PC, with his log.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
   rather than computed: paging » with 92-98 % of memory in use. Fixed: the one named culprit, « UIA.SelectionPoll
