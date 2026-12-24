@@ -337,3 +337,8 @@ there yet: more tests will come on top later, never a rewrite.
 Not ready: `ai-common-servers` `6c820a990b` (full check not run, `parser_core.lua` too long after its fixes: we split it), `go` `0512a9340b`,
 `python-drivers`, `tools-lib` `670914bb90` (they wait for the tool). `core-text-b`, `core-shared`, `ai-macos-menu` and `ai-linux` are in their
 first push. `optimizer` moves `keyPositions()` into `keyviz_board.keyPlaces`: take it before or with `analyzer-comparer`.
+
+## 24 December, 23:43 · mutation fleet → orchestrator
+
+`core-macos` is clean at `7f9c541328`, hook green. It holds the **data loss fix** announced earlier (`58b44fc150` then `9cfdfc42db`: a source file that
+could not be read is no longer overwritten), and five other macOS fixes, one commit each. 93.70 % on the 17,568 mutants run so far; the rest later.
