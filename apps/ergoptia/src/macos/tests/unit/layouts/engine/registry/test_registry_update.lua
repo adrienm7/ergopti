@@ -99,11 +99,11 @@ local function changed_file_cases()
 			{ "record_failed", "changed", unread(Fixture.RECORD, '{"schema_version":1,"layouts":{}}', "ok") },
 			{ "record_failed", "encode", function(deps) deps.encode_json = function() error("no encoder") end end },
 			{ "record_failed", "encode", function(deps) deps.encode_json = function() return nil end end },
-			{ "foreign_file", LOCAL_COPY, inspected(LOCAL_COPY, { mode = "link" }, "ok") },
+			{ "foreign_file", "not an inspectable regular file: " .. LOCAL_COPY, inspected(LOCAL_COPY, { mode = "link" }, "ok") },
 			{ "foreign_file", COPY, inspected(COPY, nil, "ok") },
 			{ "foreign_file", COPY, inspected(COPY, { mode = "file" }, "error") },
 			{ "foreign_file", COPY, unread(COPY, "<keyboard/>", "error") },
-			{ "foreign_file", COPY, unread(COPY, nil, "ok") },
+			{ "foreign_file", "was changed or cannot be read: " .. COPY, unread(COPY, nil, "ok") },
 			{ "foreign_file", COPY, function(deps) deps.digest = function() return nil end end },
 			{ "foreign_file", LOCAL_COPY, function(_, mac) mac.files[LOCAL_COPY] = "edited" end },
 		}) do
@@ -117,7 +117,9 @@ local function changed_file_cases()
 			end)
 		end
 	end)
+end
 
+local function trusted_copy_cases()
 	helpers.it("refuses a record whose layout changed since the operation began", function()
 		for field, value in pairs({ version = "1.5.0", sha256 = string.rep("a", 64) }) do
 			with_installed(function(update, deps, mac)
@@ -335,6 +337,7 @@ end
 
 helpers.describe("layout registry (macOS): what an update may start over", precondition_cases)
 helpers.describe("layout registry (macOS): files changed since the installation", changed_file_cases)
+helpers.describe("layout registry (macOS): the copies an update trusts", trusted_copy_cases)
 helpers.describe("layout registry (macOS): the owner of an update's undo", owner_cases)
 helpers.describe("layout registry (macOS): undoing an update", rollback_cases)
 helpers.describe("layout registry (macOS): files changed during an update", late_change_cases)
