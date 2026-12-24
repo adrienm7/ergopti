@@ -133,4 +133,64 @@ helpers.describe("pause layout rows: unreadable settings and unknown choices", f
 	end)
 end)
 
+--- Counts the shim lines of each level a body emits.
+--- @param body function
+--- @return table counts
+local function levels(body)
+	local Logger = require("core.logger.engine.shim")
+	local counts, saved = {}, {}
+	for _, level in ipairs({ "start", "success", "warn", "error" }) do
+		saved[level] = Logger[level]
+		Logger[level] = function() counts[level] = (counts[level] or 0) + 1 end
+	end
+	local ok, err = pcall(body)
+	for level, real in pairs(saved) do Logger[level] = real end
+	assert(ok, err)
+	return counts
+end
+
+helpers.describe("layout rows: log lines and defaults", function()
+	helpers.it("logs why the keyboard settings did not open, and nothing when they did", function()
+		local absent = { has_command = function() return false end, run = function() return true end }
+		local failing = { has_command = function() return true end, run = function() return false end }
+		local working = { has_command = function() return true end, run = function() return true end }
+		for index, case in ipairs({ { nil, working, { warn = 1 } }, { "kde", absent, { error = 1 } },
+			{ "kde", failing, { error = 1 } }, { "kde", working, {} } }) do
+			helpers.assert_eq(levels(function() Active.open_settings(case[1], case[2]) end), case[3], "case " .. index)
+		end
+	end)
+
+	helpers.it("opens and closes a switch's lines", function()
+		for _, case in ipairs({ { false, { start = 1, success = 1 } }, { true, { start = 1, error = 1 } } }) do
+			local ctx = context({ refused = case[1] })
+			local row = Active.rows(ctx)[1]
+			helpers.assert_eq(levels(row.action), case[2])
+		end
+		local ctx = context({ saved = false })
+		helpers.assert_eq(levels(function() Pause.rows(ctx) end), { error = 1 })
+	end)
+
+	helpers.it("runs the settings through the daemon's shell when the menu gives none", function()
+		local name, ran = "core.process.adapters.shell_runner", {}
+		local saved = package.loaded[name]
+		package.loaded[name] = { has_command = function() return true end,
+			run = function(line) ran[#ran + 1] = line; return true end }
+		local ok, started = pcall(function()
+			return helpers.load_module("layouts.ui.menu.active_layout_rows").open_settings("kde")
+		end)
+		package.loaded[name] = saved
+		package.loaded["layouts.ui.menu.active_layout_rows"] = nil
+		helpers.assert_eq({ ok, started, #ran }, { true, true, 1 })
+	end)
+
+	helpers.it("shows a refused settings write under the error title", function()
+		local ctx, world = context()
+		ctx.preferences.set = function() return false end
+		Pause.rows(ctx)[1].action()
+		helpers.assert_eq(#world.shown, 1)
+		helpers.assert_eq(world.shown[1][2], "common.error_title")
+		helpers.assert_eq(world.changes, 0)
+	end)
+end)
+
 return true
