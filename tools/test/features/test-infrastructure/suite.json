@@ -852,6 +852,238 @@
 			"cmd": "node",
 			"args": ["tools/test/test-node-mutation.cjs"],
 			"repro": "node tools/test/test-node-mutation.cjs"
+		},
+		{
+			"id": "lib-ahk-include-merge",
+			"ordinal": 980,
+			"name": "tools/lib AutoHotkey include merge: every include is written once, in its place",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-ahk-include-merge.cjs"],
+			"repro": "node tools/test/test-lib-ahk-include-merge.cjs"
+		},
+		{
+			"id": "lib-app-metadata",
+			"ordinal": 981,
+			"name": "tools/lib application metadata: every rendered line, refusal and command",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-app-metadata.cjs"],
+			"repro": "node tools/test/test-lib-app-metadata.cjs"
+		},
+		{
+			"id": "lib-behavior-capabilities",
+			"ordinal": 982,
+			"name": "tools/lib reviewed behaviours: every invalid declaration or stale receipt is refused",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-behavior-capabilities.cjs"],
+			"repro": "node tools/test/test-lib-behavior-capabilities.cjs"
+		},
+		{
+			"id": "lib-cli-option",
+			"ordinal": 983,
+			"name": "tools/lib command line options: the last exact name wins, else the default",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-cli-option.cjs"],
+			"repro": "node tools/test/test-lib-cli-option.cjs"
+		},
+		{
+			"id": "lib-colour-vision",
+			"ordinal": 984,
+			"name": "tools/lib colour vision: the smallest distance and its reader match the references",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-colour-vision.cjs"],
+			"repro": "node tools/test/test-lib-colour-vision.cjs"
+		},
+		{
+			"id": "lib-commit-scopes",
+			"ordinal": 985,
+			"name": "tools/lib commit scope rules: sources, folders and histories are read as declared",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-commit-scopes.cjs"],
+			"repro": "node tools/test/test-lib-commit-scopes.cjs"
+		},
+		{
+			"id": "lib-competitors-readme",
+			"ordinal": 986,
+			"name": "tools/lib competitors README section: every line of it, in two languages",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-competitors-readme.cjs"],
+			"repro": "node tools/test/test-lib-competitors-readme.cjs"
+		},
+		{
+			"id": "lib-competitors-site",
+			"ordinal": 987,
+			"name": "tools/lib competitors site projection: each module speaks of its own products",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-competitors-site.cjs"],
+			"repro": "node tools/test/test-lib-competitors-site.cjs"
+		},
+		{
+			"id": "lib-competitors-translation",
+			"ordinal": 988,
+			"name": "tools/lib competitors translation: every shown sentence is translated, or named",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-competitors-translation.cjs"],
+			"repro": "node tools/test/test-lib-competitors-translation.cjs"
+		},
+		{
+			"id": "lib-competitors",
+			"ordinal": 989,
+			"name": "tools/lib competitors registry: every planted mistake is refused, every fact is placed",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-competitors.cjs"],
+			"repro": "node tools/test/test-lib-competitors.cjs"
+		},
+		{
+			"id": "lib-config-key-source-view",
+			"ordinal": 990,
+			"name": "tools/lib config-key source view: only the text of driver sources changes",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-config-key-source-view.cjs"],
+			"repro": "node tools/test/test-lib-config-key-source-view.cjs"
+		},
+		{
+			"id": "lib-config-key-tokens",
+			"ordinal": 991,
+			"name": "tools/lib config-key references: only a whole reference reads as its literal",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-config-key-tokens.cjs"],
+			"repro": "node tools/test/test-lib-config-key-tokens.cjs"
+		},
+		{
+			"id": "lib-configuration-scopes",
+			"ordinal": 992,
+			"name": "tools/lib configuration scope types: each default has one type, or is refused",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-configuration-scopes.cjs"],
+			"repro": "node tools/test/test-lib-configuration-scopes.cjs"
+		},
+		{
+			"id": "lib-corpus-table-pack",
+			"ordinal": 993,
+			"name": "tools/lib corpus table packing: every table shape reads back whole",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-corpus-table-pack.cjs"],
+			"repro": "node tools/test/test-lib-corpus-table-pack.cjs"
+		},
+		{
+			"id": "lib-deprecations",
+			"ordinal": 994,
+			"name": "tools/lib deprecation rules: every bound of the policy holds on planted entries",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-deprecations.cjs"],
+			"repro": "node tools/test/test-lib-deprecations.cjs"
+		},
+		{
+			"id": "lib-derived-cache",
+			"ordinal": 995,
+			"name": "tools/lib derived cache bound: the oldest entries beyond it, and only they, are dropped",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-derived-cache.cjs"],
+			"repro": "node tools/test/test-lib-derived-cache.cjs"
+		},
+		{
+			"id": "lib-download-only-layouts",
+			"ordinal": 996,
+			"name": "tools/lib download-only layouts: their files, and no other, are told apart",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-download-only-layouts.cjs"],
+			"repro": "node tools/test/test-lib-download-only-layouts.cjs"
+		},
+		{
+			"id": "lib-driver-roots",
+			"ordinal": 997,
+			"name": "tools/lib driver roots: a driver is a folder with its marker, the shared tree is none",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-driver-roots.cjs"],
+			"repro": "node tools/test/test-lib-driver-roots.cjs"
+		},
+		{
+			"id": "lib-driver-source-owner",
+			"ordinal": 998,
+			"name": "tools/lib driver source owner: one production file answers, or the lookup says which do",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-driver-source-owner.cjs"],
+			"repro": "node tools/test/test-lib-driver-source-owner.cjs"
+		},
+		{
+			"id": "lib-feature-family-rule",
+			"ordinal": 999,
+			"name": "tools/lib feature family rule: every value is judged on its own platform",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-feature-family-rule.cjs"],
+			"repro": "node tools/test/test-lib-feature-family-rule.cjs"
+		},
+		{
+			"id": "lib-feature-platform-reads",
+			"ordinal": 1000,
+			"name": "tools/lib feature platform reads: every spelling of an undeclared read is reported",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-feature-platform-reads.cjs"],
+			"repro": "node tools/test/test-lib-feature-platform-reads.cjs"
+		},
+		{
+			"id": "lib-figures",
+			"ordinal": 1001,
+			"name": "tools/lib figures: one number reads the same in both languages",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-figures.cjs"],
+			"repro": "node tools/test/test-lib-figures.cjs"
+		},
+		{
+			"id": "lib-french-voice",
+			"ordinal": 1002,
+			"name": "tools/lib French voice: only the words that address the reader are found",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-french-voice.cjs"],
+			"repro": "node tools/test/test-lib-french-voice.cjs"
+		},
+		{
+			"id": "lib-generated-file",
+			"ordinal": 1003,
+			"name": "tools/lib generated file command: it writes, or refuses a stale file untouched",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-generated-file.cjs"],
+			"repro": "node tools/test/test-lib-generated-file.cjs"
+		},
+		{
+			"id": "lib-generated-outputs",
+			"ordinal": 1004,
+			"name": "tools/lib generated outputs command: every output is written, or each stale one named",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-generated-outputs.cjs"],
+			"repro": "node tools/test/test-lib-generated-outputs.cjs"
+		},
+		{
+			"id": "lib-hotstring-import",
+			"ordinal": 1005,
+			"name": "tools/lib hotstring import entries: every file of a source, in one order, as bytes",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-hotstring-import.cjs"],
+			"repro": "node tools/test/test-lib-hotstring-import.cjs"
+		},
+		{
+			"id": "lib-html-strip",
+			"ordinal": 1006,
+			"name": "tools/lib HTML strip: each comment, element and tag ends where HTML ends it",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-html-strip.cjs"],
+			"repro": "node tools/test/test-lib-html-strip.cjs"
+		},
+		{
+			"id": "lib-log-vocabulary-scan",
+			"ordinal": 1007,
+			"name": "tools/lib log vocabulary scan: every shape stops where it should, on its own line",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-log-vocabulary-scan.cjs"],
+			"repro": "node tools/test/test-lib-log-vocabulary-scan.cjs"
+		},
+		{
+			"id": "lib-logger-lifecycle-pairing",
+			"ordinal": 1008,
+			"name": "tools/lib logger lifecycle census: every call shape is counted once",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-logger-lifecycle-pairing.cjs"],
+			"repro": "node tools/test/test-lib-logger-lifecycle-pairing.cjs"
 		}
 	]
 }
