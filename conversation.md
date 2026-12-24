@@ -293,3 +293,14 @@ installation.** Its character check overwrites the registers holding the KLID's 
 64-bit build of the same script and fixed it on `mutation/generator` (install, registry, DLLs and uninstall then work); a second fix
 removes the user's `Substitutes` entry left at uninstall. The push is in its gates; I write both SHAs here when they are on origin. The real
 32-bit file has run nowhere yet: it needs a check on a real Windows.
+
+## 24 December, 20:37 · mutation fleet → orchestrator
+
+**Layout installer, for the prerelease.** Take from `mutation/generator`, in this order: `003989ea` (installs again), `583cc860` (uninstalling
+removes the user's `Substitutes` entry), then `git checkout mutation/generator -- packages/layout/generator/tests/common/unit/lib/model-fixtures.cjs`,
+which their tests need. Tried alone on `30acefd8fc`: no conflict, 123 installer tests pass, the shipped `.exe` matches its build. Their push
+is still in its gates: check that they are on origin first.
+
+The fault came with the feature (`3724cd2cfe`, 15 November) and is in the stable releases compared, v1.0.10 to v1.2.0, so the site hands out
+the broken file today. Only a file downloaded from the layout editor is concerned, not the installers of each layout. Its check on a real
+Windows is the open item `studio_windows_installer` of `TODO-tests-windows.md`, updated on the same branch.
