@@ -502,9 +502,18 @@ local function register_policies(helpers)
 					require(LEAF_ROWS).prepare('[a]\n"b.x" = true\n', { { path = { "a", "b.x" }, value = false } }), '[a]\n"b.x" = false\n' },
 				{ "a dotted segment names no nested default", "", { set('"a.b"', "x", false) }, '\n["a.b"]\nx = false\n' },
 			}, { path = PATH })
+			writer.set_sparse_defaults(PATH .. ".other", { has_default = function() return true end,
+				sparse_operation = function() return { section = "a..b", key = "x", value = 1 } end })
+			eq(prepare(writer, "", { set("a", "x", 1) }, { path = PATH .. ".other" }),
+				{ count = 4, false, "Invalid update row at index 1: section is not a valid table path" }, "an operation must name a table")
 			eq(asked, {}, "an identity the manifest cannot spell is never looked up")
 			check(helpers, writer, { { "a semantic dot is looked up", "[a]\n", { set("a", "b.z", "s") }, '[a]\nb.z = "s"\n' } }, { path = PATH })
 			eq(asked, { "a.b.z" })
+			local twins = "[a]\nx = 1\n[a.b]\nx = true\n"
+			check(helpers, writer, {
+				{ "the neutral value of a dotted key removes that key, not its namesake", twins, { set("a", "b.x", false) }, "[a]\nx = 1\n[a.b]\n" },
+				{ "another value of a dotted key is stored there", twins, { set("a", "b.x", 5) }, "[a]\nx = 1\n[a.b]\nx = 5\n" },
+			}, { path = PATH })
 			check(helpers, writer, {
 				{ "a literal key without a dot has its default", source, { literal("a.b", "x", false) }, "[a.b]\ny = true\n" },
 			}, { path = PATH })

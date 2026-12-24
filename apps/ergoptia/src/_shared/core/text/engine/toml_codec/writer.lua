@@ -1133,6 +1133,9 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		intentional = intentional or personal_intent or model_intent
 		if defaults and manifest_path and not u.delete and not intentional and defaults.has_default(manifest_path) then
 			u = defaults.sparse_operation(manifest_path, u.value)
+			-- A dotted key names a deeper table: the operation carries its section.
+			segments = KeyPath.parse(u.section, true)
+			if not segments then return reject_row(index, "section is not a valid table path") end
 		end
 		u = { section = KeyPath.render(segments), segments = segments, key = u.key, value = u.value, delete = u.delete,
 			literal_key = literal_key, source_row = source_row }
