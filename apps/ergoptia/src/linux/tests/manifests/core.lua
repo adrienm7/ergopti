@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Linux Test Modules, core
 --- DESCRIPTION:
---- Test modules added for the Linux core. test_manifest.lua joins them after its own.
+--- Test modules added for the Linux core.
 --- ==============================================================================
 
 return {
