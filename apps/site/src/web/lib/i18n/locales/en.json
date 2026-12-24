@@ -1601,6 +1601,70 @@
 		"sliding": "Swipes that follow the finger",
 		"sticky": "Sticky modifier: Shift, Ctrl, Alt or several, for the next key"
 	},
+	"plus": {
+		"title": "{@layout_plus}: rolls, a comma key and code symbols on {@layout}",
+		"description": "What {@app} adds on the {@layout} layout: comfortable rolls for sk, ck and wh, a comma that writes J, one key for QU, short suffixes and arrows for code.",
+		"heading": "{@layout_plus}: type what is easy, get the right word.",
+		"lead": "{@app} knows where the letters of {@layout} are. It turns easy movements into the letters you meant. Each group can be switched off in the menu.",
+		"board": "The {@layout} keyboard, with {keys} numbered in the order they are pressed",
+		"caption": "Press {keys}: {@app} writes {written}.",
+		"caption_option": "Hold AltGr (Option on a Mac) and press {keys}: {@app} writes {written}.",
+		"examples": "Examples",
+		"groups": {
+			"rolls": {
+				"kicker": "Rolls",
+				"title": "Awkward pairs become rolls.",
+				"lead": "An easy movement of one hand replaces two keys that did not go well together."
+			},
+			"comma": {
+				"kicker": "The comma",
+				"title": "A comma that knows it is not one.",
+				"lead": "In a text, a comma is followed by a space. Followed by a letter, it becomes a way to type J, K, Z and the pairs one finger would type twice."
+			},
+			"qu": {
+				"kicker": "Q",
+				"title": "The U comes by itself.",
+				"lead": "Q is almost always followed by U. {@app} adds it when a vowel comes after Q."
+			},
+			"suffixes": {
+				"kicker": "Endings",
+				"title": "Two keys for a whole ending.",
+				"lead": "À never comes before these letters inside a word. That makes it a short way to write common endings."
+			},
+			"circumflex": {
+				"kicker": "Circumflex",
+				"title": "The accent before the vowel.",
+				"lead": "The Ê key followed by a vowel puts the circumflex on it, for French. Other letters give more symbols."
+			},
+			"vowels": {
+				"kicker": "Accented vowels",
+				"title": "The last pairs typed by one finger.",
+				"lead": "These keys follow each other easily, where the letters you want would take the same finger twice."
+			},
+			"code": {
+				"kicker": "Code",
+				"title": "Arrows and tags, rolled.",
+				"lead": "The symbols of code sit under your fingers with AltGr. Two of them in a row write the ones programs need."
+			}
+		},
+		"lists": {
+			"kicker": "In full",
+			"title": "Every replacement.",
+			"lead": "These lists are the app’s own files. The ★ key, which repeats a letter and expands abbreviations, works on any layout.",
+			"link": "See the abbreviations"
+		},
+		"find": {
+			"label": "Keys to press, or letters to get",
+			"results": "Entries found",
+			"none": "No entry has these characters.",
+			"one": "1 entry found.",
+			"other": "# entries found.",
+			"first": "# entries found. The first % are shown.",
+			"failed": "The list did not load. Check the connection and type again.",
+			"tries": ["qu", "tion", "=>"]
+		},
+		"then": " then "
+	},
 	"statistics": {
 		"name": "Statistics",
 		"title": "Typing statistics: speed, errors, fingers and time per app | {@app}",

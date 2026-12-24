@@ -346,14 +346,15 @@ export function board(layers, id = 'board') {
 }
 
 /**
- * What each key types alone and with Shift.
- * @returns {Object<string, {base?: string, shift?: string}>} The texts by key code; a dead key has none.
+ * What each key types alone, with Shift and with AltGr.
+ * @returns {Object<string, {base?: string, shift?: string, option?: string}>} The texts by key
+ *   code; a dead key has none.
  */
 export function keyTexts() {
 	return Object.fromEntries(
-		Object.entries(model.keys).map(([code, { base, shift }]) => [
+		Object.entries(model.keys).map(([code, { base, shift, option }]) => [
 			code,
-			{ base: base?.text, shift: shift?.text }
+			{ base: base?.text, shift: shift?.text, option: option?.text }
 		])
 	);
 }
@@ -395,12 +396,13 @@ export function layerBoard(id) {
 }
 
 /**
- * The keys alone, with marks of the page on some of them.
+ * One layer, the keys alone without a name, with marks of the page on some of them.
  * @param {string} id The drawing's own name.
  * @param {Object<string, object>} keys Keyviz's customization by key code.
+ * @param {string} [shown] The layer, an id of boardLayers.
  * @returns {string} SVG.
  */
-export function markedBoard(id, keys) {
-	const { state } = boardLayers().find((layer) => layer.id === 'base');
+export function markedBoard(id, keys, shown = 'base') {
+	const { state } = boardLayers().find((layer) => layer.id === shown);
 	return board({ ...layerStateOptions(state), keys }, `board-${id}`);
 }

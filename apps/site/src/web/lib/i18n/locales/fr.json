@@ -1601,6 +1601,70 @@
 		"sliding": "Glissements qui suivent le doigt",
 		"sticky": "Modificateur rémanent : Maj, Ctrl, Alt ou plusieurs, pour la touche suivante"
 	},
+	"plus": {
+		"title": "{@layout_plus} : roulements, touche virgule et symboles de code sur {@layout}",
+		"description": "Ce qu’{@app} ajoute à la disposition {@layout} : des roulements pour sk, ck et wh, une virgule qui écrit J, le U après Q, des suffixes courts et des flèches de code.",
+		"heading": "{@layout_plus} : un geste facile, le bon mot.",
+		"lead": "{@app} sait où sont les lettres d’{@layout}. Elle change des gestes faciles en lettres voulues. Chaque groupe peut se couper dans le menu.",
+		"board": "Le clavier {@layout}, avec {keys} : les touches sont numérotées dans l’ordre",
+		"caption": "Presser {keys} écrit {written}.",
+		"caption_option": "Presser {keys} en maintenant AltGr (Option sur Mac) écrit {written}.",
+		"examples": "Exemples",
+		"groups": {
+			"rolls": {
+				"kicker": "Roulements",
+				"title": "Les paires pénibles deviennent des roulements.",
+				"lead": "Un mouvement facile, d’une seule main, remplace deux touches qui s’enchaînaient mal."
+			},
+			"comma": {
+				"kicker": "La virgule",
+				"title": "Une virgule qui sait quand elle n’en est pas une.",
+				"lead": "Dans un texte, une espace suit la virgule. Suivie d’une lettre, elle sert à taper J, Ç, K, Z et les paires qu’un seul doigt taperait deux fois."
+			},
+			"qu": {
+				"kicker": "Le Q",
+				"title": "Le U arrive tout seul.",
+				"lead": "En français, U suit presque toujours Q. {@app} l’ajoute quand une voyelle vient après Q."
+			},
+			"suffixes": {
+				"kicker": "Terminaisons",
+				"title": "Deux touches pour toute une terminaison.",
+				"lead": "À ne vient jamais devant ces lettres dans un mot. C’est donc un moyen court d’écrire les terminaisons courantes."
+			},
+			"circumflex": {
+				"kicker": "Accent circonflexe",
+				"title": "L’accent d’abord, la voyelle ensuite.",
+				"lead": "La touche Ê suivie d’une voyelle lui donne son accent circonflexe. D’autres lettres donnent d’autres symboles."
+			},
+			"vowels": {
+				"kicker": "Voyelles accentuées",
+				"title": "Les dernières paires tapées d’un seul doigt.",
+				"lead": "Ces touches se suivent facilement, là où les lettres voulues demandaient deux fois le même doigt."
+			},
+			"code": {
+				"kicker": "Code",
+				"title": "Flèches et balises, en un roulement.",
+				"lead": "Les symboles du code sont sous les doigts avec AltGr. Deux d’entre eux à la suite écrivent ceux dont les programmes ont besoin."
+			}
+		},
+		"lists": {
+			"kicker": "En entier",
+			"title": "Tous les remplacements.",
+			"lead": "Ces listes sont les fichiers mêmes de l’application. La touche ★, qui répète une lettre et développe les abréviations, marche sur toutes les dispositions.",
+			"link": "Voir les abréviations"
+		},
+		"find": {
+			"label": "Des touches à presser, ou des lettres à obtenir",
+			"results": "Entrées trouvées",
+			"none": "Aucune entrée ne contient ces caractères.",
+			"one": "1 entrée trouvée.",
+			"other": "# entrées trouvées.",
+			"first": "# entrées trouvées. Les % premières sont affichées.",
+			"failed": "La liste n’a pas pu être chargée. Il faut vérifier la connexion, puis taper à nouveau.",
+			"tries": ["qu", "tion", "=>"]
+		},
+		"then": " puis "
+	},
 	"statistics": {
 		"name": "Statistiques",
 		"title": "Statistiques de frappe : vitesse, erreurs, doigts et temps par application | {@app}",

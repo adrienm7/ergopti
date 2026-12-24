@@ -52,6 +52,7 @@ const LEGAL_ROUTES = require(repoPaths.abs('site', 'content/legal/facts.json')).
 const TRANSLATED_ROUTES = Object.freeze([
 	'/',
 	`/${products.name('layout', 'route')}`,
+	`/${products.name('layout', 'route')}/plus`,
 	`/${products.name('app', 'route')}`,
 	...APP_PAGES,
 	'/compare',

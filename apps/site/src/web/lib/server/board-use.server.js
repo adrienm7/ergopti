@@ -123,14 +123,19 @@ function rolls() {
 	});
 }
 
-/** The keys of one roll, numbered. */
-function rollBoard({ id, codes }) {
+/**
+ * Keys numbered in the order they are pressed.
+ * @param {{id: string, codes: string[]}} pressed The drawing's own name and the keys.
+ * @param {string} [layer] The layer drawn, the keys alone without it.
+ * @returns {string} SVG.
+ */
+export function rollBoard({ id, codes }, layer) {
 	const marks = Object.fromEntries(
 		Object.keys(keyTexts()).map((code) => [code, { style: tinted(0) }])
 	);
 	for (const [i, code] of codes.entries())
 		marks[code] = { style: tinted(DEEPEST_TINT), badge: String(i + 1) };
-	return markedBoard(id, marks);
+	return markedBoard(id, marks, layer);
 }
 
 /** The words of one roll. */

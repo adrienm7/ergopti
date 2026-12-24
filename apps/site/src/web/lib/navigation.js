@@ -19,6 +19,7 @@ const APP = `/${products.products.app.current.route}`;
 export const ROUTES = Object.freeze({
 	home: '/',
 	layout: '/ergopti',
+	layoutPlus: '/ergopti/plus',
 	app: APP,
 	expansion: `${APP}/text-expansion`,
 	variables: `${APP}/text-expansion/variables`,
