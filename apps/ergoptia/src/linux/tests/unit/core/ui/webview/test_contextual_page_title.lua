@@ -326,6 +326,9 @@ helpers.describe("a window under a contextual title (Linux)", function()
 			end)
 		end
 	end)
+end)
+
+helpers.describe("a window whose contextual request changes (Linux)", function()
 
 	helpers.it("gives up the window at whichever step the request changes", function()
 		-- What changes the request, and how far the window had come
