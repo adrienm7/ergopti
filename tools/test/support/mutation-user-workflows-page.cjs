@@ -54,11 +54,22 @@ const plain = (value) => (value === undefined ? undefined : JSON.parse(JSON.stri
 // ==========================================
 
 /**
- * Compiles one compound selector (tag, #id, .class and [attribute] parts).
+ * Compiles a selector: compound ones (tag, #id, .class and [attribute] parts),
+ * separated by commas.
  * @param {string} selector
  * @returns {function(Element): boolean}
  */
 function compileSelector(selector) {
+	const matchers = selector.split(',').map((part) => compileCompound(part.trim()));
+	return (element) => matchers.some((matches) => matches(element));
+}
+
+/**
+ * Compiles one compound selector.
+ * @param {string} selector
+ * @returns {function(Element): boolean}
+ */
+function compileCompound(selector) {
 	if (!/^(?:[a-z][\w-]*)?(?:#[\w-]+|\.[\w-]+|\[[\w-]+\])*$/.test(selector) || selector === '')
 		throw new Error(`SyntaxError: '${selector}' is not a selector this document knows`);
 	const tag = /^[a-z][\w-]*/.exec(selector)?.[0];
