@@ -106,7 +106,8 @@ end
 --- The ports of the host built for a first message.
 local function ports_of(world)
 	Bridge.on_message({ action = "edit" }, world.state)
-	return world.hosts[1].ports
+	local first = world.hosts[1]
+	return first.ports
 end
 
 h.describe("anti-sleep library bridge: page messages", function()
@@ -225,7 +226,9 @@ h.describe("anti-sleep library bridge: host ports", function()
 			h.assert_eq(world.logs, { "info" })
 		end)
 	end)
+end)
 
+h.describe("anti-sleep library bridge: host ports (2)", function()
 	h.it("asks a save panel for an export and an open panel for an import", function()
 		with_world(function(world)
 			local ports = ports_of(world)

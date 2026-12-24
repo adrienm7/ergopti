@@ -269,6 +269,10 @@ helpers.describe("the head of a page (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("the whole document of a page (Linux)", function()
+
 	helpers.it("holds the font, the capability and the strings, and its order is fixed", function()
 		with_host(function(host)
 			local html = host.build_app_html(helpers.driver_root(), "ergotype", nil, { a = "b" })
@@ -365,6 +369,10 @@ helpers.describe("the host's own nonce and page channels (Linux)", function()
 			helpers.assert_eq(closed, 5, "a stream that opened is always closed")
 		end)
 	end)
+
+end)
+
+helpers.describe("the page builder without its helpers (Linux)", function()
 
 	helpers.it("a nonce needs its codec", function()
 		with_host(function(host)

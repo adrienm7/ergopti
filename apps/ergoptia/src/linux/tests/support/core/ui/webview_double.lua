@@ -100,6 +100,13 @@ local function content_manager_type(native)
 	end
 end
 
+--- A JavaScriptCore string value.
+--- @param text string
+--- @return table
+local function js_string(text)
+	return { is_string = function() return true end, to_string = function() return text end }
+end
+
 --- Builds the WebKit2.WebView constructor.
 --- @param native table The fixture.
 --- @return function
@@ -117,7 +124,7 @@ local function web_view_type(native)
 			if answered then return answer end
 		end
 		view.run_javascript_finish = function(_, result)
-			return { get_js_value = function() return M.js_string(result) end }
+			return { get_js_value = function() return js_string(result) end }
 		end
 		view.destroy = function(self)
 			local answered, answer = native_call(native, "view.destroy")
@@ -164,13 +171,6 @@ local function toolkit(native)
 			end }
 		end } },
 	}
-end
-
---- A JavaScriptCore string value.
---- @param text string
---- @return table
-function M.js_string(text)
-	return { is_string = function() return true end, to_string = function() return text end }
 end
 
 --- The recorded calls of one native method.
@@ -274,9 +274,125 @@ function M.admit(native, app)
 	return metadata
 end
 
+--- A logger that records every entry.
+--- @param native table The fixture.
+--- @return table
+local function recording_logger(native)
+	local logger = {}
+	for _, level in ipairs({ "debug", "trace", "done", "info", "start", "success", "warn", "error" }) do
+		logger[level] = function(source, format, ...)
+			native.log[#native.log + 1] = { level = level, source = source, text = string.format(format, ...) }
+		end
+	end
+	return logger
+end
+
+--- The page builder with its two native reads replaced: the page and the nonce.
+--- @param native table The fixture.
+--- @param html function|nil (app) -> the page's text.
+--- @return table
+local function page_builder(native, html)
+	local nonces = 0
+	return setmetatable({
+		native_nonce = function()
+			nonces = nonces + 1
+			return string.format("%024d", nonces)
+		end,
+		build_app_html = function(root, app, locale, strings)
+			native.pages[#native.pages + 1] = { root = root, app = app, locale = locale, strings = strings }
+			if html then return html(app) end
+			return "<html>" .. app .. "</html>"
+		end,
+	}, { __index = require(HOST) })
+end
+
+--- Starts a page's timer, whose close is acknowledged at once or on request.
+--- @param native table The fixture.
+--- @param deadline number When it expires, in monotonic milliseconds.
+--- @param expired function What it calls then.
+--- @return table timer
+local function start_timer(native, deadline, expired)
+	local timer = { started = true, settled = false, listeners = {}, deadline = deadline, expired = expired }
+	timer.cancel = function(self)
+		if not native.hold_timers then self:acknowledge() end
+		return true
+	end
+	timer.is_settled = function(self) return self.settled end
+	timer.on_settled = function(self, listener)
+		self.listeners[#self.listeners + 1] = listener
+		return true
+	end
+	-- The native close of the timer, which libuv acknowledges on a later turn
+	timer.acknowledge = function(self)
+		if self.settled then return end
+		self.settled = true
+		local listeners = self.listeners
+		self.listeners = {}
+		for _, listener in ipairs(listeners) do listener() end
+	end
+	native.timers[#native.timers + 1] = timer
+	return timer
+end
+
+--- The notifier, recording what it is asked to show.
+--- @param native table The fixture.
+--- @return table
+local function recording_notifier(native)
+	local function record(message, notice)
+		native.notices[#native.notices + 1] = { message = message, options = notice }
+		return true
+	end
+	return {
+		send = function(message, notice)
+			if native.refuse_notice then error("no notifier") end
+			return record(message, notice)
+		end,
+		send_owned = function(message, notice, admit)
+			if native.before_notice then native.before_notice() end
+			return admit() == true and record(message, notice)
+		end,
+	}
+end
+
+--- Puts the recording ports where the manager requires them.
+--- @param native table The fixture.
+--- @param options table As M.with takes them.
+local function install(native, options)
+	package.loaded["core.logger.engine.shim"] = recording_logger(native)
+	package.loaded["core.logger.engine.monotonic"] = {
+		now_ms = function() return native.now end,
+		has_hires = function() return native.no_hires ~= true end,
+	}
+	package.loaded["core.events.loop"] = { add_idle_handler = function(handler)
+		if native.refuse_pump then return false end
+		native.idles[#native.idles + 1] = handler
+	end }
+	package.loaded["core.ui.adapters.system_appearance"] = {
+		poll = function() native.appearance[#native.appearance + 1] = "poll" end,
+		paint_canvas = function(lgi, view)
+			native.appearance[#native.appearance + 1] = "paint"
+			native.painted = { lgi = lgi, view = view }
+		end,
+		ensure_started = function(...) native.started = { ... } end,
+	}
+	package.loaded["platform.focus.application_notifier"] = recording_notifier(native)
+	package.loaded["core.network.engine.managed_http_deadline"] = {
+		start = function(deadline, expired) return start_timer(native, deadline, expired) end,
+	}
+	package.loaded[HOST] = native.builder
+	if options.lgi == false then
+		package.loaded.lgi = nil
+		package.preload.lgi = function() error("lgi is not installed") end
+	else
+		package.loaded.lgi = options.lgi or toolkit(native)
+	end
+	native.lgi = package.loaded.lgi
+	package.loaded[MANAGER] = nil
+end
+
 --- Runs a case over a private manager and puts every module back.
 --- @param options table|nil { lgi = false for no toolkit, or a table to use as is;
----   prepare = function(native) run before the manager loads }.
+---   html = function(app) giving the page's text }.
 --- @param body function(manager, native)
 function M.with(options, body)
 	options = options or {}
@@ -284,94 +400,16 @@ function M.with(options, body)
 		calls = {}, on = {}, windows = {}, ucms = {}, views = {}, signals = 0, log = {}, now = 1000,
 		idles = {}, timers = {}, notices = {}, appearance = {}, bridges = {}, pages = {},
 	}
+	-- Built first: the real builder keeps the logger found outside the case
+	native.builder = page_builder(native, options.html)
 	local saved = {}
 	for _, name in ipairs(REPLACED) do saved[name] = { value = package.loaded[name] } end
 	local lgi_preload = package.preload.lgi
-
-	local logger = {}
-	for _, level in ipairs({ "debug", "trace", "done", "info", "start", "success", "warn", "error" }) do
-		logger[level] = function(source, format, ...)
-			native.log[#native.log + 1] = { level = level, source = source, text = string.format(format, ...) }
-		end
-	end
-	local real_host = require(HOST)
-	local nonces = 0
-	local host = setmetatable({ native_nonce = function()
-		nonces = nonces + 1
-		return string.format("%024d", nonces)
-	end, build_app_html = function(root, app, locale, strings)
-		native.pages[#native.pages + 1] = { root = root, app = app, locale = locale, strings = strings }
-		if options.html then return options.html(app) end
-		return "<html>" .. app .. "</html>"
-	end }, { __index = real_host })
-
 	local ok, failure = xpcall(function()
-		package.loaded["core.logger.engine.shim"] = logger
-		package.loaded["core.logger.engine.monotonic"] = {
-			now_ms = function() return native.now end,
-			has_hires = function() return native.no_hires ~= true end,
-		}
-		package.loaded["core.events.loop"] = { add_idle_handler = function(handler)
-			if native.refuse_pump then return false end
-			native.idles[#native.idles + 1] = handler
-		end }
-		package.loaded["core.ui.adapters.system_appearance"] = {
-			poll = function() native.appearance[#native.appearance + 1] = "poll" end,
-			paint_canvas = function(lgi, view)
-				native.appearance[#native.appearance + 1] = "paint"
-				native.painted = { lgi = lgi, view = view }
-			end,
-			ensure_started = function(...) native.started = { ... } end,
-		}
-		package.loaded["platform.focus.application_notifier"] = {
-			send = function(message, notice)
-				if native.refuse_notice then error("no notifier") end
-				native.notices[#native.notices + 1] = { message = message, options = notice }
-				return true
-			end,
-			send_owned = function(message, notice, admit)
-				if native.before_notice then native.before_notice() end
-				if admit() ~= true then return false end
-				native.notices[#native.notices + 1] = { message = message, options = notice }
-				return true
-			end,
-		}
-		package.loaded["core.network.engine.managed_http_deadline"] = { start = function(deadline, expired)
-			local timer = { started = true, settled = false, listeners = {}, deadline = deadline, expired = expired }
-			timer.cancel = function(self)
-				if not native.hold_timers then self:acknowledge() end
-				return true
-			end
-			timer.is_settled = function(self) return self.settled end
-			timer.on_settled = function(self, listener)
-				self.listeners[#self.listeners + 1] = listener
-				return true
-			end
-			-- The native close of the timer, which libuv acknowledges on a later turn
-			timer.acknowledge = function(self)
-				if self.settled then return end
-				self.settled = true
-				local listeners = self.listeners
-				self.listeners = {}
-				for _, listener in ipairs(listeners) do listener() end
-			end
-			native.timers[#native.timers + 1] = timer
-			return timer
-		end }
-		package.loaded[HOST] = host
-		if options.lgi == false then
-			package.loaded.lgi = nil
-			package.preload.lgi = function() error("lgi is not installed") end
-		else
-			package.loaded.lgi = options.lgi or toolkit(native)
-		end
-		native.lgi = package.loaded.lgi
-		if options.prepare then options.prepare(native) end
-		package.loaded[MANAGER] = nil
+		install(native, options)
 		native.manager = require(MANAGER)
 		body(native.manager, native)
 	end, debug.traceback)
-
 	for name, entry in pairs(native.bridges) do package.loaded[name] = entry.value end
 	package.preload.lgi = lgi_preload
 	for name, entry in pairs(saved) do package.loaded[name] = entry.value end

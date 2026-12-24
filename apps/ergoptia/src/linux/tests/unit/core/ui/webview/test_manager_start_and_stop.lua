@@ -126,22 +126,22 @@ helpers.describe("the windows' idle handler (Linux)", function()
 
 end)
 
-helpers.describe("the manager's stop (Linux)", function()
-
-	--- Installs an input gate that records its global release.
-	--- @param manager table
-	--- @return table gate
-	local function install_gate(manager)
-		local gate = { all = 0, answer = true }
-		gate.release = function() return gate.one ~= false end
-		gate.release_all = function()
-			gate.all = gate.all + 1
-			if gate.during then gate.during() end
-			return gate.answer
-		end
-		manager.set_daemon_state({ input_capture_gate = gate })
-		return gate
+--- Installs an input gate that records its global release.
+--- @param manager table
+--- @return table gate
+local function install_gate(manager)
+	local gate = { all = 0, answer = true }
+	gate.release = function() return gate.one ~= false end
+	gate.release_all = function()
+		gate.all = gate.all + 1
+		if gate.during then gate.during() end
+		return gate.answer
 	end
+	manager.set_daemon_state({ input_capture_gate = gate })
+	return gate
+end
+
+helpers.describe("the manager's stop (Linux)", function()
 
 	helpers.it("closes every window, with or without a page, then releases all input once", function()
 		Double.with(nil, function(manager, native)
@@ -203,6 +203,10 @@ helpers.describe("the manager's stop (Linux)", function()
 			end)
 		end
 	end)
+
+end)
+
+helpers.describe("the input released by the manager's stop (Linux)", function()
 
 	helpers.it("accepts a global release that answers nothing", function()
 		Double.with(nil, function(manager)

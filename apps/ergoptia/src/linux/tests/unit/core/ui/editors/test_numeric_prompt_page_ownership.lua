@@ -90,7 +90,9 @@ h.describe("numeric prompt: asking", function()
 			h.assert_eq(Prompt.is_pending(), false)
 		end)
 	end)
+end)
 
+h.describe("numeric prompt: asking (2)", function()
 	h.it("counts no page when the manager knows no epoch at all", function()
 		with_world(function(world)
 			world.epoch = nil
@@ -125,7 +127,9 @@ h.describe("numeric prompt: asking", function()
 			h.assert_eq(world.logs.info, 1)
 		end)
 	end)
+end)
 
+h.describe("numeric prompt: asking (3)", function()
 	h.it("lets a request made during a native call win over the one making it", function()
 		--- Asks a second request from inside one native call of the first.
 		local function reenter(world, call, result)
@@ -197,7 +201,9 @@ h.describe("numeric prompt: asking", function()
 			h.assert_eq(Prompt.is_pending(), false)
 		end)
 	end)
+end)
 
+h.describe("numeric prompt: asking (4)", function()
 	h.it("keeps the new request when its unreachable window will not close", function()
 		local refusals = {
 			hide_refuses = { "hide", function() return false end },

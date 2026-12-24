@@ -9,6 +9,8 @@
 
 local h = require("tests.helpers")
 local Host = h.load_module("core.ui.ui.dialog_host")
+--- The product's display name, as the app folders spell it.
+local PRODUCT = require("core.fs.engine.app_dirs").macos.folder_name
 
 local OK, CANCEL, EXTRA, DELETED = -5, -6, 1, -4
 
@@ -172,7 +174,7 @@ h.describe("dialog host: text entry", function()
 		h.assert_eq({ status, out }, { 0, "typed\n" })
 		h.assert_eq(world.calls, {
 			{ "gtk_dialog_new" },
-			{ "gtk_window_set_title", "dialog", "Ergoptia" },
+			{ "gtk_window_set_title", "dialog", PRODUCT },
 			{ "gtk_window_set_position", "dialog", 1 },
 			{ "gtk_dialog_get_content_area", "dialog" },
 			{ "gtk_container_set_border_width", "content", 12 },
@@ -335,7 +337,7 @@ h.describe("dialog host: file panel", function()
 		local status, out, world = run({ "--file-selection", "--directory" }, { response = CANCEL })
 		h.assert_eq({ status, out }, { 1, "" })
 		h.assert_eq(world.calls[1][4], 2)
-		h.assert_eq(world.calls[1][2], "Ergoptia")
+		h.assert_eq(world.calls[1][2], PRODUCT)
 		h.assert_eq(calls_of(world, "gtk_file_filter_new"), {})
 		h.assert_eq(calls_of(world, "gtk_file_chooser_set_do_overwrite_confirmation"), {})
 		_, _, world = run({ "--file-selection", "--save" }, { response = CANCEL })

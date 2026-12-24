@@ -112,7 +112,9 @@ h.describe("asynchronous dialogs: command line and answer", function()
 			end)
 		end
 	end)
+end)
 
+h.describe("asynchronous dialogs: command line and answer (2)", function()
 	h.it("answers only an accepted absolute path free of control characters", function()
 		local cases = {
 			{ true, "/a b/c\n", "/a b/c" },
@@ -137,23 +139,23 @@ h.describe("asynchronous dialogs: command line and answer", function()
 	end)
 end)
 
+--- The private file a secret question names among its arguments.
+local function secret_path(args)
+	h.assert_eq(args[#args - 3]:sub(1, 1), "-")
+	return assert(args[6]:match("^%-%-text%-file=(.*)$"), "the text travels in a file")
+end
+
+--- A folder of this case, removed afterwards.
+local function in_folder(body)
+	local made, folder = Shell.exec_checked(h.program("mktemp") .. " -d")
+	assert(made)
+	folder = folder:gsub("[\r\n]+$", "")
+	local ok, failure = pcall(body, folder)
+	Shell.run(h.program("rm") .. " -rf " .. Shell.quote(folder))
+	if not ok then error(failure, 0) end
+end
+
 h.describe("asynchronous dialogs: a secret question", function()
-	--- The private file a secret question names among its arguments.
-	local function secret_path(args)
-		h.assert_eq(args[#args - 3]:sub(1, 1), "-")
-		return assert(args[6]:match("^%-%-text%-file=(.*)$"), "the text travels in a file")
-	end
-
-	--- A folder of this case, removed afterwards.
-	local function in_folder(body)
-		local made, folder = Shell.exec_checked(h.program("mktemp") .. " -d")
-		assert(made)
-		folder = folder:gsub("[\r\n]+$", "")
-		local ok, failure = pcall(body, folder)
-		Shell.run(h.program("rm") .. " -rf " .. Shell.quote(folder))
-		if not ok then error(failure, 0) end
-	end
-
 	h.it("hands the text over in a fresh private file, removed once answered", function()
 		in_folder(function(folder)
 			with_runner(nil, function(world)
@@ -220,7 +222,9 @@ h.describe("asynchronous dialogs: a secret question", function()
 		PrivateFile.create = create
 		if not ok then error(failure, 0) end
 	end)
+end)
 
+h.describe("asynchronous dialogs: a secret question (2)", function()
 	h.it("uses the session's private folder, else the driver's state folder", function()
 		local cases = {
 			{ env = "/run/session", folder = "/run/session" },
