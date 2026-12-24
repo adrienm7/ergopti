@@ -57,7 +57,7 @@ const KNOWN_TAGS = new Set([
 
 /**
  * Reads one type in braces at the start of a tag body, braces nested.
- * @param {string} body The tag's text.
+ * @param {string} body The tag's text, its whitespace collapsed.
  * @returns {{type: string|null, rest: string}} The type and what follows it.
  */
 function leadingType(body) {
@@ -66,7 +66,7 @@ function leadingType(body) {
 	for (let i = 0; i < body.length; i++) {
 		if (body[i] === '{') depth++;
 		else if (body[i] === '}' && --depth === 0)
-			return { type: body.slice(1, i).replace(/\s+/g, ' ').trim(), rest: body.slice(i + 1).trim() };
+			return { type: body.slice(1, i).trim(), rest: body.slice(i + 1).trim() };
 	}
 	return { type: null, rest: body };
 }
@@ -183,7 +183,7 @@ function listNames(list) {
 	const flush = () => {
 		const text = item.trim();
 		item = '';
-		if (!text || text.startsWith('...')) return;
+		// An empty item or a spread matches no shape below and names nothing.
 		const type = /^type\s+/.test(text);
 		const bare = text.replace(/^type\s+/, '');
 		const alias = /^([\w$]+)\s+as\s+([\w$]+)$/.exec(bare);
