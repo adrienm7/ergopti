@@ -1265,7 +1265,8 @@ function M.new(ctx)
 						})
 					committed = ok == true and result == true
 				end
-			elseif committed and _pause_snapshot and _pause_snapshot.reattach_timer_pending then
+			elseif committed and _pause_snapshot and _pause_snapshot.reattach_timer_pending
+				and (state.llm_enabled == true or _reattach_awaits_enable ~= true) then
 				committed = type(_reattach_callback) == "function"
 					and arm_startup_timer("reattach", 0.5, _reattach_callback) == true
 			end
@@ -1354,8 +1355,9 @@ function M.new(ctx)
 	--- @return boolean settled True when no reattachment timer remains armed.
 	function runtime_switch.disarm()
 		if _timer_slots.reattach == nil then return true end
-		if cancel_startup_timer("reattach") ~= true then return false end
+		-- Even a refused stop fences the timer: only the next switch-on re-arms it
 		_reattach_awaits_enable = true
+		if cancel_startup_timer("reattach") ~= true then return false end
 		Logger.info(LOG, "AI switched off: the pending download reattachment is disarmed.")
 		return true
 	end
