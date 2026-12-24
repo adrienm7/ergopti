@@ -7374,6 +7374,7 @@ function M.init(file_system)
 		mod_combos_enabled        = user_cfg.mod_combos_enabled,
 		tap_hold_config           = user_cfg.tap_hold_config,
 		keyboards_apart           = user_cfg.keyboards_apart,
+		home_row                  = user_cfg.home_row,
 		mod_combos_config         = user_cfg.mod_combos_config,
 		tap_hold_timeout_ms       = user_cfg.tap_hold_timeout_ms,
 		lone_modifier_tap_max_ms  = user_cfg.lone_modifier_tap_max_ms,
