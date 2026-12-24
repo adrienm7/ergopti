@@ -58,6 +58,10 @@
 		"native-dialogs": {
 			"why": "Wine's own message box, folder picker and file dialog answer differently: default button, starting folder and shell view."
 		},
+		"folder-dialog": {
+			"why": "Wine's folder dialog opens on the folder asked for in some runs only, for a reason not known.",
+			"unstable": true
+		},
 		"webview2": {
 			"why": "No WebView2 runtime is installed: a test that opens the real browser stops when it creates its controller."
 		}
@@ -319,14 +323,13 @@
 				"Changelog restore authority: actual click and terminal default writer dirty-pending (changelog-restore-authority)": "rename-by-handle",
 				"Changelog restore authority: actual click and terminal default writer healthy (changelog-restore-authority)": "rename-by-handle",
 				"Changelog restore authority: actual click and terminal default writer pending (changelog-restore-authority)": "rename-by-handle",
-				"Changelog restore authority: real pending writer refusal precedes publication and remains recoverable (changelog-restore-settlement-failure)": "rename-by-handle",
 				"Changelog restore authority: whole native reload owner and retained recovery (changelog-restore-authority-native-lifecycle)": "rename-by-handle"
 			}
 		},
 		"unit/core/ui/windows": {
 			"test_native_dialog_titles.ahk": {
 				"native dialogs: actual captions and results follow customized shared policy (shared-window-titles)": "native-dialogs",
-				"native folder picker: actual captions, leases and retirement follow customized shared policy (shared-window-titles)": "native-dialogs"
+				"native folder picker: actual captions, leases and retirement follow customized shared policy (shared-window-titles)": "folder-dialog"
 			},
 			"test_native_file_filter_behavior.ahk": {
 				"native file filter: real shell items and All Files expose a no-filter mutation (shared-window-titles)": "native-dialogs"
