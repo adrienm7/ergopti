@@ -72,13 +72,19 @@ function M.deps(world)
 	}
 end
 
---- The driver's logger, each error counted in world.errors.
+--- The driver's logger, each error counted in world.errors and the level of
+--- each line kept in world.lines.
 local function counting_logger(world)
-	local real = require(LOGGER)
-	return setmetatable({ error = function(...)
-		world.errors = world.errors + 1
-		return real.error(...)
-	end }, { __index = real })
+	local real, double = require(LOGGER), {}
+	for _, level in ipairs({ "info", "start", "success", "error" }) do
+		double[level] = function(tag, ...)
+			assert(tag ~= "", "a log line names its module")
+			world.lines[#world.lines + 1] = level
+			if level == "error" then world.errors = world.errors + 1 end
+			return real[level](tag, ...)
+		end
+	end
+	return setmetatable(double, { __index = real })
 end
 
 --- A fresh module over a world: the game « game » (physical, chat on Enter),
@@ -87,7 +93,7 @@ end
 --- @return table Focus The module, initialised.
 --- @return table world
 function M.build(changes)
-	local world = { journal = {}, pending = {}, broken = {}, refused = {}, held = {}, held_reads = 0, errors = 0,
+	local world = { journal = {}, pending = {}, broken = {}, refused = {}, held = {}, held_reads = 0, errors = 0, lines = {},
 		settings = { choice = "physical", apps = { game = "physical" } },
 		chat_settings = { default_keys = { "Enter" }, apps = {}, resync_key = "Backquote" },
 		emulation = { active = true, ergopti = true },

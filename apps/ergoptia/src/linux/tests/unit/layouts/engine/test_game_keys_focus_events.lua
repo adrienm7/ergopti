@@ -20,7 +20,14 @@ local function quiet(changes)
 	return World.build(merged)
 end
 
---- The keys of the settings and the flat API of a module that never started.
+--- Calls a function that must raise at its caller, here; answers the error.
+local function raised(fn, argument)
+	local ok, err = pcall(function() local result = fn(argument); return result end)
+	helpers.assert_eq(ok, false)
+	helpers.assert_true(tostring(err):find("test_game_keys_focus_events.lua", 1, true) ~= nil, tostring(err))
+	return tostring(err)
+end
+
 local function start_cases()
 	helpers.it("names each collaborator it is missing", function()
 		local Focus, world = quiet()
@@ -28,9 +35,8 @@ local function start_cases()
 			Focus._reset_for_test()
 			local deps = World.deps(world)
 			deps[name] = value
-			local ok, err = pcall(Focus.init, deps)
-			helpers.assert_eq(ok, false, name)
-			helpers.assert_true(tostring(err):find("needs " .. name, 1, true) ~= nil, tostring(err))
+			local err = raised(Focus.init, deps)
+			helpers.assert_true(err:find("needs " .. name, 1, true) ~= nil, err)
 			helpers.assert_eq(Focus.is_initialised(), false, "a refused start leaves nothing behind")
 		end
 		for _, name in ipairs({ "settings", "chat_settings", "emulation", "switcher", "set_game", "registry",
@@ -50,18 +56,17 @@ local function start_cases()
 
 	helpers.it("refuses a missing table, a registry without keys and a second start", function()
 		local Focus, world = quiet()
-		helpers.assert_eq(pcall(Focus.init, World.deps(world)), false, "already started")
+		local twice = raised(Focus.init, World.deps(world))
+		helpers.assert_true(twice:find("already initialized", 1, true) ~= nil, twice)
 		Focus._reset_for_test()
-		local called, reason = pcall(Focus.init, nil)
-		helpers.assert_eq(called, false)
-		helpers.assert_true(tostring(reason):find("needs its collaborators", 1, true) ~= nil, tostring(reason))
+		local missing = raised(Focus.init, nil)
+		helpers.assert_true(missing:find("needs its collaborators", 1, true) ~= nil, missing)
 		Focus.on_physical(World.evdev("AltRight"), 1)
 		for _, registry in ipairs({ false, {}, { keys = "none" } }) do
 			local deps = World.deps(world)
 			deps.registry = function() return registry end
-			local ok, err = pcall(Focus.init, deps)
-			helpers.assert_eq(ok, false)
-			helpers.assert_true(tostring(err):find("physical-key registry", 1, true) ~= nil, tostring(err))
+			local err = raised(Focus.init, deps)
+			helpers.assert_true(err:find("physical-key registry", 1, true) ~= nil, err)
 		end
 		Focus.init(World.deps(world))
 		helpers.assert_eq(Focus.is_initialised(), true, "a refused start does not block the next one")
@@ -98,9 +103,8 @@ local function unstarted_cases()
 		helpers.assert_eq(Focus.current_app(), nil, "no focus is followed")
 		helpers.assert_eq(world.take(), "")
 		for _, name in ipairs({ "on_focus", "caps" }) do
-			local ok, err = pcall(Focus[name], "game")
-			helpers.assert_eq(ok, false, name)
-			helpers.assert_true(tostring(err):find("needs M.init first", 1, true) ~= nil, tostring(err))
+			local err = raised(Focus[name], "game")
+			helpers.assert_true(err:find("needs M.init first", 1, true) ~= nil, err)
 		end
 	end)
 end
@@ -230,7 +234,9 @@ local function resync_cases()
 		Focus.on_physical(ALT, 2)
 		helpers.assert_eq(Focus.consume_resync({ code = BACKQUOTE }), true)
 		helpers.assert_eq(world.take(), "hide key_changed look:game:game")
+		world.lines = {}
 		helpers.assert_eq(Focus.consume_resync({ code = BACKQUOTE }), true, "in game mode the chord is still taken")
+		helpers.assert_eq(world.lines, { "info" }, "a chord taken without effect is still told")
 		helpers.assert_eq(world.take(), "", "and changes nothing")
 		Focus.on_physical(ALT, 0)
 		helpers.assert_eq(Focus.consume_resync({ code = BACKQUOTE }), false, "AltGr is up again")

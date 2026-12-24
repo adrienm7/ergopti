@@ -141,6 +141,16 @@ local function switch_cases()
 		helpers.assert_eq(world.take(), "game:false look:other:none", "the layout is given back once")
 	end)
 
+	helpers.it("closes the log line of each switch it opens", function()
+		local Focus, world = World.build()
+		World.enter(Focus, world, "game")
+		world.answer(true)
+		Focus.on_focus("editor")
+		world.answer(true)
+		helpers.assert_eq(world.lines, { "info", "info", "start", "success", "info", "start", "success" },
+			"the start, then each change of mode with its switch")
+	end)
+
 	helpers.it("remembers the layout the user moved to between two games", function()
 		local Focus, world = World.build()
 		World.enter(Focus, world, "game")
