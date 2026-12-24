@@ -36,6 +36,8 @@ helpers.describe("GVariant string: GLib's grammar", function()
 	helpers.it("refuses anything but one complete string, without repeating it", function()
 		for _, text in ipairs({
 			"", "abc", "'open", "'a' 'b'", "'a'x", "1", "true", "['a']", "@as ['a']", "b'a'", "<'a'>",
+			-- GLib reads these as strings of the named type; a string setting prints none.
+			"objectpath '/a'", "@o '/a'", "signature 's'", "@g 's'", "@s 'x'",
 			"('a', 'b')", "'a\0b'", "'a'\0", "\0",
 		}) do
 			local value, reason = Decoder.decode(text)
