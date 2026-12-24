@@ -37,6 +37,10 @@ const shared = projection.renderSharedTemplate(views);
 const body = (text) => {
 	const lines = text.split('\n');
 	const first = lines.findIndex((line) => line.startsWith('['));
+	assert.ok(
+		lines[first - 1] === '' && lines[first - 2] !== '',
+		'the first table follows the banner'
+	);
 	assert.ok(first > 1 && lines.slice(0, first).every((line) => line === '' || line[0] === '#'));
 	return lines.slice(first);
 };
@@ -119,6 +123,20 @@ assert.deepEqual(
 	['[a]', '[m]', '[z]', '[q]']
 );
 
+const ordered = (ahk, hs = [], linux = []) =>
+	body(projection.renderSharedTemplate({ ahk, hs, linux })).filter((line) =>
+		/^\[[a-z]\]$/.test(line)
+	);
+for (const [sections, expected] of [
+	[[[table('q', [1, 0]), table('z', [1])]], ['[z]', '[q]']],
+	[[[table('m', [1]), table('z', [1]), table('a', [1])]], ['[a]', '[m]', '[z]']],
+	[
+		[[table('x', [3]), table('y', [2])], [table('x', [1])]],
+		['[x]', '[y]']
+	]
+])
+	assert.deepEqual(ordered(...sections), expected);
+
 const change = (driver, ...sections) => ({ ...views, [driver]: sections });
 for (const [planted, said] of [
 	[{ ...views, hs: undefined }, /no config template view for hs/],
@@ -133,9 +151,10 @@ for (const [planted, said] of [
 	assert.throws(() => projection.renderSharedTemplate(planted), said, String(said));
 assert.throws(() => projection.renderDriverTemplate('windows', []), /unknown driver windows/);
 assert.throws(() => projection.projectSections(shared, 'windows'), /unknown driver windows/);
-assert.ok(
-	projection.renderSharedTemplate(change('hs', table('platforms', [1]))).includes('[platforms]')
-);
+for (const header of ['platforms', 'ab.cd'])
+	assert.ok(
+		projection.renderSharedTemplate(change('hs', table(header, [1]))).includes(`\n[${header}]\n`)
+	);
 
 const lists = projection.DRIVERS.map((driver) => order(driver, 'a').join('\n')).join('\n');
 const parse = (text) => projection.parseSharedTemplate(`${text}\n${lists}\n`);
@@ -159,6 +178,9 @@ for (const [text, said] of [
 	['[a]\n"k" = 1', /line 2: "k" is not a bare key/],
 	['[a]\nplatform.ahk.b.c = 1', /line 2: b\.c is not a bare key/],
 	['[a]\nplatform.mac.k = 1', /line 2: unknown driver mac/],
+	['[a]\n[b]x', /line 2: expected key = value, got \[b\]x/],
+	['[a]\n[platform.hs]\nsections = [\nx\t"a",', /line 4: expected a quoted/],
+	['[a]\n[platform.hs]\nsections = [\n\t"a",x', /line 4: expected a quoted/],
 	['[a]\n[b]', /no driver lists \[b\]/],
 	['[platform.mac]', /line 1: unknown driver mac/],
 	['[a]\n[platform.hs]\nsections = []', /line 3: expected sections = \[/],
