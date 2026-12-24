@@ -4363,9 +4363,6 @@
 		"tools/test/lib/linux-private-runtime-fixture.cjs": {
 			"slash": 2
 		},
-		"tools/test/lib/locale-set.cjs": {
-			"hop": 1
-		},
 		"tools/test/lib/page-images.cjs": {
 			"slash": 1
 		},

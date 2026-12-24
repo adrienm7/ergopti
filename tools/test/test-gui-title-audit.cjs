@@ -5,7 +5,7 @@
  * The mutations cover raw windows, branded wrapper inputs and translated titles.
  */
 'use strict';
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

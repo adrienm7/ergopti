@@ -5463,9 +5463,6 @@
 		"tools/test/lib/i18n-key-sites.cjs": {
 			"app": 1
 		},
-		"tools/test/lib/locale-set.cjs": {
-			"app": 1
-		},
 		"tools/test/lib/script-assembly.cjs": {
 			"app": 3
 		},
