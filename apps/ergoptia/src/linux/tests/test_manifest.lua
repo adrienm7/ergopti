@@ -892,6 +892,7 @@ local MODULES = {
 	"tests.unit.shortcuts.keyboard.test_which_slots_exist",
 	"tests.unit.shortcuts.keyboard.test_late_contextual_delivery",
 	"tests.unit.shortcuts.keyboard.test_star_slot_policy",
+	"tests.unit.shortcuts.keyboard.test_star_key_source_reason",
 	"tests.unit.shortcuts.keyboard.test_master_state",
 	"tests.unit.shortcuts.actions.test_catalogue_parity",
 	"tests.unit.shortcuts.actions.test_handlers_declared_every_action",
