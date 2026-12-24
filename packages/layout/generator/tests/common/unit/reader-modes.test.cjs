@@ -17,19 +17,10 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const {
-	FLAGS,
-	build,
-	fullLayout,
-	read,
-	refused,
-	smallLayout
-} = require('./lib/reader-fixtures.cjs');
+const { FLAGS, build, fullLayout, read, refused, small } = require('./lib/reader-fixtures.cjs');
 
 const ENTRY_POINT = 0x80 + 24 + 16;
 const FOREIGN = { foreign: true };
-const small = (changes, options, arch = 'x64') =>
-	build(arch, { ...smallLayout(), ...changes }, options);
 
 // ===================================
 // ===== 1/ Foreign images
