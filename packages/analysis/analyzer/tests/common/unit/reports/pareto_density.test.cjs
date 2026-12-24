@@ -97,6 +97,10 @@ check('pareto: values are refused', () => {
 		assert.throws(() => engine.pareto([{ id: 'p', values }], ['lower']), {
 			message: 'layout_analysis: pareto point p needs 1 finite values'
 		});
+	// One finite value does not excuse the other.
+	assert.throws(() => engine.pareto([point('p', 1, Number.NaN)], ['lower', 'lower']), {
+		message: 'layout_analysis: pareto point p needs 2 finite values'
+	});
 });
 
 // ==================================
@@ -148,6 +152,8 @@ check('density: values nearly equal are smoothed over a share of their range', (
 check('density: 64 samples from three bandwidths below to three above', () => {
 	const values = [10, 9, 1];
 	const { bandwidth, points } = engine.densityCurve(values);
+	// The caller's values keep their order.
+	assert.deepEqual(values, [10, 9, 1]);
 	assert.equal(points.length, DEFAULT_POINTS);
 	const from = 1 - TAIL * bandwidth;
 	const to = 10 + TAIL * bandwidth;

@@ -192,8 +192,10 @@ check('no roll with Enter, or a character whose key breaks lines at the base', (
 	rolls({ 'a;\n': [0, 0] });
 	const rows = { ...ROWS, Enter: ['\n', 'N', null, null] };
 	rolls({ 'a;N': [0, 0], lNa: [0, 0], Nla: [0, 0] }, { rows });
-	// The same three keys roll when Enter types something else.
-	rolls({ 'l+a': [0, 1], '+la': [1, 0] }, { rows: { ...ROWS, Enter: ['+', null, null, null] } });
+	// The same three keys roll when Enter types something else, its Shift
+	// character included, though a line break is still typed there.
+	const other = { ...ROWS, Enter: ['+', 'N', null, null] };
+	rolls({ 'l+a': [0, 1], '+la': [1, 0], lNa: [0, 1], Nla: [1, 0] }, { rows: other });
 });
 
 check('rolls are per hundred trigrams, those not found included', () => {

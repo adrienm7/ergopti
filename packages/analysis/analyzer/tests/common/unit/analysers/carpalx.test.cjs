@@ -24,9 +24,12 @@ const check = createChecks('analysers: carpalx');
 
 // Distinct penalties per hand, so a key on the wrong hand shows.
 const HAND_PENALTY = { left: 3, right: 7 };
+// Shipped as 1, which would hide a division for a product.
+const K1 = 2;
 const { engine, scores, data } = loadAnalysis({
 	change: (d) => {
 		d.analysers.carpalx.model.hand_penalty = { ...HAND_PENALTY };
+		d.analysers.carpalx.model.k.k1 = K1;
 	}
 });
 const MODEL = data.analysers.carpalx.model;
@@ -114,7 +117,7 @@ function fingerFlag(fingers, letters) {
 }
 
 const { kb, kp, ks, k1, k2, k3 } = MODEL.k;
-assert.deepStrictEqual([kb, kp, ks, k1, k2, k3], [0.3555, 0.6423, 0.4268, 1, 0.367, 0.235]);
+assert.deepStrictEqual([kb, kp, ks, k1, k2, k3], [0.3555, 0.6423, 0.4268, K1, 0.367, 0.235]);
 
 /** The three parts of one triad's effort. */
 function effort(keys, letters) {
@@ -271,12 +274,24 @@ check('only a to z are letters', () => {
 });
 
 check('a line ending inside a run takes its share of the chain', () => {
-	const forward = lines('ab.c', 20) + lines('ab.', 20);
+	// The plain words beside them make the share of each shared triad count.
+	const forward = lines('ab.c', 20) + lines('ab.', 20) + lines('pqr', 30);
 	assert.equal(triadsOf(forward).get('abc'), 20);
 	matchesText(forward);
-	const backward = lines('c.ab', 30) + lines('.ab', 10);
+	const backward = lines('c.ab', 30) + lines('.ab', 10) + lines('pqr', 30);
 	assert.equal(triadsOf(backward).get('cab'), 30);
 	matchesText(backward);
+});
+
+check('a context with two continuations shares its triads between them', () => {
+	const triads = matchesText(lines('rs.c', 20) + lines('rs.d', 30));
+	assert.deepStrictEqual([triads.get('rsc'), triads.get('rsd')], [20, 30]);
+	matchesText(lines('c.rs', 20) + lines('d.rs', 30));
+});
+
+check('the letter a is reached across deleted characters, both ways', () => {
+	assert.equal(matchesText(lines('rs.a', 10) + lines('tuv', 10)).get('rsa'), 10);
+	assert.equal(matchesText(lines('a.rs', 10) + lines('tuv', 10)).get('ars'), 10);
 });
 
 check('a run of twelve deleted characters is crossed, thirteen are not', () => {

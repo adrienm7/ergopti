@@ -39,7 +39,8 @@ const REFERENCE = {
 
 const { engine: E } = loadAnalysis({
 	change(data) {
-		data.layouts = [REFERENCE];
+		// The reference is not the library's first layout: it is found by its id.
+		data.layouts = [{ id: 'other', rows: { KeyA: ['f', null, null, null] } }, REFERENCE];
 		data.model.substitutions = {};
 	}
 });

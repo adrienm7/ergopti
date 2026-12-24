@@ -254,6 +254,11 @@ check('a custom pinky on a key without a penalty costs none', () => {
 	near(got.F0, 100);
 });
 
+check('a penalty key given to another finger costs no penalty', () => {
+	near(parts({ KeyQ: 'q' }, { chars: { q: 1 } }).POH, 150);
+	near(parts({ KeyQ: 'q' }, { chars: { q: 1 } }, custom({ KeyQ: 'lr' })).POH, 0);
+});
+
 check('scissors and half scissors through keys the user re-fingers', () => {
 	// [keys, profile, FSB, HSB]: the first or second key of each pair block is
 	// one keycraft's own fingering never pairs.
