@@ -169,7 +169,9 @@ helpers.describe("signal handlers: admission", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("signal handlers: delivery", function()
 	helpers.it("delivers nothing before the whole set is watched, nor after the stop", function()
 		with_native(function(signals, native)
 			local rung = 0
@@ -190,7 +192,9 @@ helpers.describe("signal handlers: admission", function()
 			helpers.assert_eq(native.errors, 1)
 		end)
 	end)
+end)
 
+helpers.describe("signal handlers: refused installation", function()
 	helpers.it("retires what it acquired when a handle is refused", function()
 		for label, refusal in pairs({ ["nil"] = function() return nil end, ["false"] = function() return false end }) do
 			with_native(function(signals, native)
