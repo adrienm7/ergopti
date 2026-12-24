@@ -1,4 +1,4 @@
---- tests/unit/i18n/test_linux_locale_mutation.lua
+--- tests/unit/core/i18n/test_linux_locale_mutation.lua
 
 --- ==============================================================================
 --- MODULE: Linux Locale Wiring Tests
