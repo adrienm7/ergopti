@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/studio_store_settings_contract.lua
+--- _shared/tests/lua/layouts/studio/studio_store_settings_contract.lua
 
 --- ==============================================================================
 --- MODULE: Studio Store Settings Contract

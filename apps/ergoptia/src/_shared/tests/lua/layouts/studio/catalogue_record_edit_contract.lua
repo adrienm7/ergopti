@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/catalogue_record_edit_contract.lua
+--- _shared/tests/lua/layouts/studio/catalogue_record_edit_contract.lua
 
 --- ==============================================================================
 --- MODULE: Catalogue Installed Record Contract

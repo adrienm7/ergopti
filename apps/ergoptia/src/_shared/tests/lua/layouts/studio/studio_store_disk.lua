@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/studio_store_disk.lua
+--- _shared/tests/lua/layouts/studio/studio_store_disk.lua
 
 --- ==============================================================================
 --- MODULE: Studio Store Memory Disk

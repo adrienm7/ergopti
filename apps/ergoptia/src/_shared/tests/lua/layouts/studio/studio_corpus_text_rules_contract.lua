@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/studio_corpus_text_rules_contract.lua
+--- _shared/tests/lua/layouts/studio/studio_corpus_text_rules_contract.lua
 
 --- ==============================================================================
 --- MODULE: Studio Corpus Text Rules Contract
