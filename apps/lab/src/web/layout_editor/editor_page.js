@@ -4780,11 +4780,11 @@ var LayoutEditorPage = (function () {
 				}
 			});
 			const fill = (query) => {
-				const wanted = query.trim().toLocaleLowerCase();
+				const wanted = query.trim().toLowerCase();
 				const shown = groups.map((group) => ({
 					group,
 					layouts: group.layouts.filter(
-						(layout) => !wanted || layout.name.toLocaleLowerCase().includes(wanted)
+						(layout) => !wanted || layout.name.toLowerCase().includes(wanted)
 					)
 				}));
 				const options = (entry) =>
