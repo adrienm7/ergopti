@@ -347,6 +347,8 @@
 /* The smallest side of a pointer target, 44 px (WCAG 2.5.5). */
 :root {
 	--theme-target-min: 2.75rem;
+	/* The room that puts one line of text in the middle of a target. */
+	--theme-target-room: max(0rem, (var(--theme-target-min) - 1.5em) / 2);
 }
 
 /* Every pointer target is at least 44 by 44 px (WCAG 2.5.5, the maintainer's
@@ -394,6 +396,25 @@
 	display: inline-flex;
 	min-block-size: var(--theme-target-min);
 	min-inline-size: var(--theme-target-min);
+}
+
+/* A disclosure's title in the middle of its 44 px target: a minimum size leaves
+   the line at the top of the box, and a closed disclosure then seemed to keep a
+   blank line under it. The room fits a line of 1.5; a font with a shorter one is
+   centred by the engines that align a block's content. */
+:where(summary) {
+	align-content: center;
+	padding-block: var(--theme-target-room);
+}
+
+/* The browsers set a box to tick 3 or 4 px in from its line and a group's title
+   2 px in: both start on the edge of the texts above and below them. */
+:where(input[type='checkbox'], input[type='radio']) {
+	margin-inline-start: 0;
+}
+
+:where(legend) {
+	padding-inline: 0;
 }
 
 /* Text a screen reader reads and the eye does not see: the h1 of a window
