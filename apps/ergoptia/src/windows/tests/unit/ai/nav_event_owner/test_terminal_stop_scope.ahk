@@ -55,7 +55,7 @@ _LNQT_IssuanceCase() {
 		AssertEqual(1, _LNQF_Loader("close_scope", Begin()), "a released loader stops again")
 	}
 }
-Test("terminal stop scope: one uninterruptible stop at a time", () => _LNTR_WithState(_LNQT_IssuanceCase))
+Test("terminal stop scope: one uninterruptible stop at a time", () => _LNQF_WithState(_LNQT_IssuanceCase))
 
 _LNQT_OpenFrameCase(Scope, Frame) {
 	global _LLM_NavEventOwnerStopping, _LLM_NavEventOwnerTerminalRouteRefreshing
@@ -97,7 +97,7 @@ _LNQT_BoundaryCase() {
 		_LNQF_AssertRefused("", Scope["guard"], "the restored scope")
 	}
 }
-Test("terminal stop scope: a stop selects one boundary", () => _LNTR_WithState(_LNQT_BoundaryCase))
+Test("terminal stop scope: a stop selects one boundary", () => _LNQF_WithState(_LNQT_BoundaryCase))
 
 _LNQT_AcceptCase() {
 	global _LLM_NavEventOwnerStopping, _LLM_NavEventOwnerTerminalRouteRefreshing, _LLM_NavEventOwnerRuntimeEpoch
@@ -118,7 +118,7 @@ _LNQT_AcceptCase() {
 	_LNQT_InStop(Map(), (Scope) => _LNQF_With(&_LLM_NavEventOwnerTerminalRouteUnknown, 0,
 		() => AssertEqual(0, Scope["accept"].Call(), "a foreign frame is not the retained one")))
 }
-Test("terminal stop scope: an acknowledgement needs the same lifetime", () => _LNTR_WithState(_LNQT_AcceptCase))
+Test("terminal stop scope: an acknowledgement needs the same lifetime", () => _LNQF_WithState(_LNQT_AcceptCase))
 
 
 
@@ -181,6 +181,7 @@ Test("terminal stop scope: a settled stop leaves foreign owners alone", () => _L
 ; An uncertain frame, published or not, is released only by its own stop.
 _LNQT_RetainedCase(Published, Scope, Frame) {
 	global _LLM_NavEventOwnerTerminalRouteUnknown, _LLM_NavEventOwnerTerminalRouteRefreshing
+	global _LLM_NavEventOwnerModule
 	Refs := _LNQY_Globals(), Recipes := %Refs["recipes"]%, Models := %Refs["models"]%
 	_LNQF_Loader("retain_frame", Frame), _LNQF_Loader("close_scope", Scope)
 	_LLM_NavEventOwnerTerminalRouteRefreshing := false
@@ -194,6 +195,11 @@ _LNQT_RetainedCase(Published, Scope, Frame) {
 	Own(Stop) {
 		_LNQF_With(&_LLM_NavEventOwnerTerminalRouteUnknown, Map(),
 			() => AssertEqual(0, Stop["accept"].Call(), "the public frame was exchanged"))
+		; A library an earlier case loaded owns the frame until its own stop answers.
+		if _LLM_NavEventOwnerModule > 0 {
+			AssertEqual(0, Stop["accept"].Call(), "no native stop was received yet")
+			AssertEqual(0, Stop["native"].Call(), "the native stop is acknowledged")
+		}
 		AssertEqual(1, Stop["accept"].Call())
 		AssertEqual(1, Stop["settle"].Call())
 	}

@@ -99,7 +99,7 @@ _LNQO_LiveSourceCase() {
 		AssertEqual(Caps, Source["caps"])
 	}
 }
-Test("terminal refresh: the live source names the loaded layout", () => _LNTR_WithState(_LNQO_LiveSourceCase))
+Test("terminal refresh: the live source names the loaded layout", () => _LNQF_WithState(_LNQO_LiveSourceCase))
 
 
 
@@ -132,7 +132,7 @@ _LNQO_SourceShapeCase() {
 	AssertEqual(0, State.Calls.Length)
 	AssertTrue(_LNQO_Refresh(State), "a refused source leaves the owner free")
 }
-Test("terminal refresh: only a plain source registers", () => _LNTR_WithState(_LNQO_SourceShapeCase))
+Test("terminal refresh: only a plain source registers", () => _LNQF_WithState(_LNQO_SourceShapeCase))
 
 _LNQO_FenceCase() {
 	global _LLM_NavEventOwnerTerminalRouteRefreshing, _LLM_NavEventOwnerStopping, _LLM_NavEventOwnerStopPending
@@ -152,7 +152,7 @@ _LNQO_FenceCase() {
 		AssertEqual(0, A_IsCritical, "a refresh restores the caller's thread")
 	} finally Critical(PreviousCritical)
 }
-Test("terminal refresh: a fence refuses before the source is read", () => _LNTR_WithState(_LNQO_FenceCase))
+Test("terminal refresh: a fence refuses before the source is read", () => _LNQF_WithState(_LNQO_FenceCase))
 
 _LNQO_RegisteredCase(State) {
 	global _LLM_NavEventOwnerTerminalRouteOwner
