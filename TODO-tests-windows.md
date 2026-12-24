@@ -232,7 +232,10 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 - [ ] <!-- field-point: studio_windows_installer --> **Layout editor's Windows installer (2026-11-15):** from the Studio (site or app), « Format » « Windows
       installer (.zip) » then « Download » on Ergopti, unzip, run `kbdergop-setup.exe` as administrator: the layout is
       listed and types as with the tool's own installer; edit `layout.ini` (a space, an extra key or line) and run it
-      again: it refuses before writing anything; uninstall from Settings → Apps leaves no `a0nn040c` key. See
+      again: it refuses before writing anything; uninstall from Settings → Apps leaves no `a0nn040c` key, and
+      `HKCU\Keyboard Layout\Substitutes` and `Preload` no longer name it. Use a build after 2026-12-24: every
+      earlier one (v1.0.10 to v1.2.0) stopped with « The recorded keyboard layout identifier is out of range ». The
+      fix was run under Wine from a 64-bit build only, so this is the shipped 32-bit file's first run. See
       packages/layout/generator/docs/layout-windows-dll.md « Windows check », step 6.
 - [ ] <!-- field-point: layout_capabilities --> Layout capabilities (2026-11-19): with French AZERTY selected and no layout emulated, « Couches émulées »
       AltGr on types Ergopti's AltGr symbols over AZERTY, Ctrl+é sends the chosen letter's chord and the number
