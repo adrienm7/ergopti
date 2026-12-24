@@ -66,10 +66,11 @@ function decode(bytes) {
 	return new TextDecoder('utf-8', { fatal: true }).decode(view).replace(/^﻿/, '');
 }
 
-/** Strips a // comment that starts a field (a literal « / » cell is kept). */
+/** Strips a // comment that starts a field (a « / » cell and a quoted « // » are kept). */
 function stripComment(line) {
-	const match = /(^|\s)\/\//.exec(line);
-	return (match ? line.slice(0, match.index) : line).trim();
+	for (const match of line.matchAll(/(?:^|\s)(?:"[^"]*"(?=\s|$)|(\/\/))/g))
+		if (match[1]) return line.slice(0, match.index).trim();
+	return line.trim();
 }
 
 /** Splits fields, keeping a double-quoted value whole. */

@@ -291,6 +291,22 @@ test('two slashes start a comment only at the start of a field', () => {
 	assert.equal(model.company, 'http://example.test');
 });
 
+test('two slashes inside a quoted value are part of it', () => {
+	const model = read({
+		extra: ['COMPANY\t"A // B"', 'COPYRIGHT\t"(c) A // B"\t// "trailing"', 'VERSION\t2.0 // "x" y']
+	});
+	assert.equal(model.company, 'A // B');
+	assert.equal(model.copyright, '(c) A // B');
+	assert.equal(model.version_string, '2.0');
+});
+
+test('a lone quote cell does not hide the comment after it', () => {
+	assert.deepEqual(keysOf(['28\tOEM_7\t0\t\'\t"\t// a quote'])[0].cells, [
+		{ char: 39 },
+		{ char: 34 }
+	]);
+});
+
 test('a slash cell is a character', () => {
 	assert.deepEqual(keysOf(['35\tOEM_2\t0\t/\t? // cell'])[0].cells, [{ char: 47 }, { char: 63 }]);
 });
