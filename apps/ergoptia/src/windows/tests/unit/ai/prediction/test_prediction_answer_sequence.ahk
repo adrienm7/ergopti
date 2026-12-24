@@ -127,6 +127,20 @@ _LXD_ThreeAnswers() {
 }
 Test("LLM sequence: each answer is painted, then the next is asked", _LXD_ThreeAnswers)
 
+; The usage of every call is billed to the request, its rejected answers too.
+_LXD_SequenceUsage() {
+	_LXD_Run(Map("requested", 2, "max_attempts", 4), _Body)
+	_Body(World, State, Calls) {
+		global _Stub_LlmLogCalls
+		_LLM_Engine_DispatchVariant(State)
+		Calls[1]["ok"].Call("marché", Map("total_tokens", 5))
+		Calls[2]["ok"].Call("", Map("total_tokens", 2))
+		Calls[3]["ok"].Call("parc", Map("total_tokens", 4))
+		AssertEqual(11, _Stub_LlmLogCalls[1].evt["total_tokens"])
+	}
+}
+Test("LLM sequence: the usage of each call reaches the statistics", _LXD_SequenceUsage)
+
 ; Two predictions that differ by case are two; the same one is asked again.
 _LXD_DuplicateAnswers() {
 	_LXD_Run(Map("requested", 3, "max_attempts", 6), _Body)
