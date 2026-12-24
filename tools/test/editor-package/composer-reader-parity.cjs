@@ -17,11 +17,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { Composer, keylayout } = require('../lib/editor-mutation-composer.cjs');
+const { Composer, refuses, keylayout } = require('../lib/editor-mutation-composer.cjs');
 
-// ================================
-// ======= 1/ Repeated ids ========
-// ================================
+// ===============================
+// ======= 1/ Repeated ids =======
+// ===============================
 
 // A repeated action id keeps the first action whole: a state only the later one
 // declares is not merged into it, and a first action without states stays empty.
@@ -44,5 +44,25 @@ const { Composer, keylayout } = require('../lib/editor-mutation-composer.cjs');
 		])
 	);
 }
+
+// =================================
+// ======= 2/ Reported lines =======
+// =================================
+
+// The line is the file's own, whatever comments come before or around the tag.
+for (const [text, line] of [
+	['<!-- one\ntwo\nthree -->\n<key a>', 4],
+	['<!-- one\ntwo --><key a>', 2],
+	['<!-- a\n --><!-- b\n -->\n<!-- c\n -->\n\n<key a>\n<!-- d\n -->', 7],
+	['<k<!-- in\nside -->ey a>', 1],
+	['\n<key a>\n<!-- later\n -->', 2],
+	['<!-- one\ntwo -->\n<!-- never\nclosed', 3]
+])
+	refuses(
+		() => Composer.parseModel(text),
+		'keylayout_malformed_tag',
+		`keylayout_malformed_tag: line ${line}`,
+		text
+	);
 
 console.log('editor-package composer-reader-parity: OK');
