@@ -15,6 +15,7 @@ import path from 'node:path';
 import test from 'node:test';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { loadBuildTool, plain, tableFs } from './lib/load-build-tool.cjs';
+import { NEO_FIELDS } from './lib/xkb-encoding.cjs';
 
 const TOOL = 'import-xkb-layouts.cjs';
 const DIR = path.join(path.sep, 'sources');
@@ -314,29 +315,6 @@ test('an unknown escape in a Compose output is refused', () => {
 // ======= 4/ Command =======
 // ==========================
 
-const NEO_FIELDS = {
-	levels: [
-		{ id: 'base' },
-		{ id: 'shift', shift: true },
-		{ id: 'mod3', hold: ['mod3'] },
-		{ id: 'shift_mod3', shift: true, hold: ['mod3'] },
-		{ id: 'mod4', hold: ['mod4'] },
-		{ id: 'shift_mod4', shift: true, hold: ['mod4'] },
-		{ id: 'mod3_mod4', hold: ['mod3', 'mod4'] }
-	],
-	modifiers: {
-		mod3: {
-			label: 'Mod3',
-			for_left_hand: ['Backslash', 'CapsLock'],
-			for_right_hand: ['CapsLock', 'Backslash']
-		},
-		mod4: {
-			label: 'Mod4',
-			for_left_hand: ['AltRight', 'IntlBackslash'],
-			for_right_hand: ['IntlBackslash', 'AltRight']
-		}
-	}
-};
 const row = (length, ...cells) => [...cells, ...Array(length - cells.length).fill(null)];
 const DEAD = { dead: 'x' };
 
@@ -395,7 +373,7 @@ test('the command needs the folder of the sources', () => {
 		const { load, table } = setup();
 		assert.equal(
 			load(argv).failure.message,
-			'usage: node tools/build/import-xkb-layouts.cjs <folder of the sources> [--check]'
+			`usage: node ${repoPaths.rel('tools.build', 'import-xkb-layouts.cjs')} <folder of the sources> [--check]`
 		);
 		assert.deepEqual(table.writes, []);
 	}

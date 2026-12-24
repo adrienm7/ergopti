@@ -18,9 +18,10 @@ import path from 'node:path';
 import test from 'node:test';
 import zlib from 'node:zlib';
 import harness from './lib/linux-release-harness.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const require = createRequire(import.meta.url);
-const { BUILD, ROOT, load, tmp } = harness;
+const { BUILD, load, tmp } = harness;
 const pinTool = require(path.join(BUILD, 'pin-ollama-release.cjs'));
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -444,7 +445,7 @@ test('the archives folder is required and the two modes exclude each other', asy
 });
 
 test('the shared catalogue is read by default', async () => {
-	const catalogue = path.join(ROOT, 'apps/ergoptia/src/_shared/ai/data/ollama_release.json');
+	const catalogue = repoPaths.abs('ai', 'data', 'ollama_release.json');
 	const read = [];
 	const got = await cli(['--archives', 'd'], {
 		'node:fs': {

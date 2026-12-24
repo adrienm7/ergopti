@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Build Tool Test Harness
  * DESCRIPTION:
- * Loads a script of tools/build in this process with a fake process, console
+ * Loads a build script in this process with a fake process, console
  * and chosen modules, so its command line branch runs without touching the
  * repository or calling an external program. Also gives each test a temporary
  * directory that is removed afterwards.
@@ -18,15 +18,16 @@ const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
+const repoPaths = require('../../../../../lib/repo-paths.cjs');
 
-/** The directory of the sources, relative so a copy of the tree is tested. */
-const BUILD = path.resolve(__dirname, '../../../../../build');
+/** The directory of the sources, found from this file so a copy of the tree is tested. */
+const BUILD = repoPaths.abs('tools.build');
 /** The repository root of the tree under test. */
-const ROOT = path.resolve(BUILD, '../..');
+const ROOT = repoPaths.REPO_ROOT;
 
 /**
  * Evaluates one build script as Node would.
- * @param {string} name File name below tools/build.
+ * @param {string} name File name in the build tools folder.
  * @param {object} [options]
  * @param {string[]} [options.argv] Command line arguments.
  * @param {Record<string, object>} [options.fakes] Modules served instead of the real ones.

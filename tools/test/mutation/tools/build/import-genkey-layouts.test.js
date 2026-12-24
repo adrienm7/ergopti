@@ -257,13 +257,10 @@ test('the command replaces the genkey entries and keeps the others', () => {
 	const text = memory.store.get(LIBRARY);
 	const library = JSON.parse(text);
 	assert.equal(text, `${JSON.stringify(library, null, '\t')}\n`);
-	// The committed source, less the licence fields the library adds to it.
-	const { name, url, commit, licence } = JSON.parse(fs.readFileSync(LIBRARY, 'utf8')).sources
-		.genkey;
-	assert.deepEqual(library.sources, {
-		x: { name: 'X' },
-		genkey: { name, url, commit, licence }
-	});
+	// The committed source, licence fields included.
+	const { genkey } = JSON.parse(fs.readFileSync(LIBRARY, 'utf8')).sources;
+	assert.deepEqual([genkey.licence_id, genkey.reencoded], ['GPL-3.0', true]);
+	assert.deepEqual(library.sources, { x: { name: 'X' }, genkey });
 	assert.deepEqual(
 		library.layouts.map((entry) => entry.id),
 		['other', 'fresh']
@@ -289,7 +286,7 @@ test('nothing runs on require, and the command needs a checkout', () => {
 	const idle = load(CHECKOUT, { argv: [DIR] });
 	assert.deepEqual([idle.memory.written, idle.out], [[], []]);
 	const usage = {
-		message: 'usage: node tools/build/import-genkey-layouts.cjs <checkout of semilin/genkey>'
+		message: `usage: node ${repoPaths.rel('tools.build', 'import-genkey-layouts.cjs')} <checkout of semilin/genkey>`
 	};
 	assert.throws(() => load(CHECKOUT, { main: true }), usage);
 	assert.throws(() => load({}, { argv: [DIR], main: true }), usage);

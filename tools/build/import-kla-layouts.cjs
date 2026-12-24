@@ -62,8 +62,7 @@ const SOURCE = {
 	reencoded: true
 };
 const CREDIT_BASIS = 'collection';
-// The origin the codegen gives an imported layout (registry and reference
-// layouts take their credits from this repository).
+// Origin of an imported layout (registry and reference layouts are credited here).
 const LIBRARY_ORIGIN = 'library';
 const LEVELS = 4;
 const DIGITS = [

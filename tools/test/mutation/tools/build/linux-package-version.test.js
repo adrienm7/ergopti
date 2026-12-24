@@ -16,11 +16,12 @@ import path from 'node:path';
 import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
 import { createRequire } from 'node:module';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 
-const { BUILD, ROOT, load } = harness;
+const { BUILD, load } = harness;
 const require = createRequire(import.meta.url);
 
-const { bashExecutable } = require(path.join(ROOT, 'tools/lib/git-bash.cjs'));
+const { bashExecutable } = require(repoPaths.abs('tools.lib', 'git-bash.cjs'));
 const USAGE =
 	'[package-version] ERROR: usage: linux-package-version.cjs deb|rpm|appimage|flatpak <copied shared tree> <source package.json>';
 

@@ -4,114 +4,25 @@
  * ==============================================================================
  * MODULE: XKB Layout Encoding Tests
  * DESCRIPTION:
- * What encode() makes of small XKB files and Compose trees of the test's own:
- * the merge of includes and keys, the levels of each shape, the keys that hold
- * a modifier and the dead keys' rules.
+ * What encode() makes of small XKB files of the test's own: the merge of
+ * includes and keys, the levels of each shape and the keys that hold a modifier.
  * ==============================================================================
  */
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadBuildTool, tableFs } from './lib/load-build-tool.cjs';
-
-const { encode } = loadBuildTool('import-xkb-layouts.cjs', { fs: tableFs({}) }).exports;
-
-const DE = 'symbols/de';
-// Each hand holds Mod3 and Mod4 on one key.
-const NEO_MODIFIERS = `
-	key <CAPS> { [ ISO_Level3_Shift ] };
-	key <BKSL> { [ ISO_Level3_Shift ] };
-	key <LSGT> { [ ISO_Level5_Shift ] };
-	key <RALT> { [ ISO_Level5_Shift ] };`;
-const ALTGR = 'key <RALT> { [ ISO_Level3_Shift ] };';
-const VALUES = { plus: 0x2b, KP_Add: 0xffab, equal: 0x3d, space: 0x20, eacute: 0xe9, less: 0x3c };
-
-/** The keysyms the tests type: the letters, some signs and two function keys. */
-function keysyms() {
-	const table = new Map();
-	for (const letter of 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
-		table.set(letter, { value: letter.codePointAt(0), char: letter });
-	const chars = { plus: '+', KP_Add: '+', equal: '=', space: ' ', eacute: 'é', less: '<' };
-	for (const [name, char] of Object.entries(chars)) table.set(name, { value: VALUES[name], char });
-	table.set('Return', { value: 0xff0d, char: null });
-	table.set('schwa', { value: 0x1000259, char: 'ə' });
-	return table;
-}
-
-/**
- * An import context on the test's files.
- * @param {Object<string, string>} texts Source path → text.
- * @param {Array} [compose] The Compose sequences: [keysym names, output].
- * @returns {object} The context; `asked` holds the Compose files asked for.
- */
-function context(texts, compose = []) {
-	const tree = new Map();
-	for (const [names, output] of compose) {
-		let level = tree;
-		names.split(' ').forEach((name, at, all) => {
-			if (at === all.length - 1) level.set(name, { output });
-			else {
-				if (!level.has(name)) level.set(name, { next: new Map() });
-				level = level.get(name).next;
-			}
-		});
-	}
-	const standard = {
-		KeyQ: 'l5',
-		KeyW: 'l4',
-		KeyE: 'l3',
-		KeyU: 'r2',
-		KeyI: 'r3',
-		Space: 't',
-		CapsLock: 'l5',
-		IntlBackslash: 'l5',
-		Backslash: 'r5',
-		AltRight: 'r1'
-	};
-	const asked = [];
-	return {
-		asked,
-		texts: new Map(Object.entries(texts)),
-		model: { fingerings: { standard }, modifier_keys: { altgr: 'AltRight' } },
-		codes: {
-			AD01: 'KeyQ',
-			AD02: 'KeyW',
-			AD03: 'KeyE',
-			AD07: 'KeyU',
-			AD08: 'KeyI',
-			AC12: 'Backslash',
-			BKSL: 'Backslash',
-			LSGT: 'IntlBackslash',
-			SPCE: 'Space',
-			HNGL: 'Lang1'
-		},
-		typing: new Set(Object.keys(standard)),
-		keysyms: keysyms(),
-		tree: (file) => {
-			asked.push(file);
-			return tree;
-		},
-		accents: { acute: '\u0301', grave: '\u0300', 'acute>grave': '\u0301' },
-		alone: (accent) => ({ acute: '´', grave: '`' })[accent]
-	};
-}
-
-/** The layout of the section « demo » of symbols/de. */
-const LAYOUT = { id: 'demo', file: 'de', variant: 'demo', shape: 'altgr', compose: 'XCompose' };
-const section = (body, name = 'demo') => `xkb_symbols "${name}" {\n${body}\n};\n`;
-
-/**
- * The rows of a four-level layout, its AltGr key added.
- * @param {string} body The keys of its section.
- * @param {string} [others] Text after the section.
- * @param {object} [texts] Other source files.
- * @returns {object} Its rows.
- */
-const rowsOf = (body, others = '', texts = {}) =>
-	encode(LAYOUT, context({ [DE]: section(`${body}\n${ALTGR}`) + others, ...texts })).rows;
-
-/** Asserts the whole message encode() fails with. */
-const fails = (run, message) => assert.throws(run, { message: `import-xkb-layouts: ${message}` });
+import {
+	NEO_FIELDS,
+	encode,
+	DE,
+	NEO_MODIFIERS,
+	ALTGR,
+	context,
+	LAYOUT,
+	section,
+	rowsOf,
+	fails
+} from './lib/xkb-encoding.cjs';
 
 // ======================================
 // ======= 1/ Keys and statements =======
@@ -331,27 +242,7 @@ test('the neo shape keeps seven levels and states its modifiers', () => {
 			KeyW: ['a', null, 'c', null, 'e', 'f', 'g'],
 			KeyE: ['a', null, null, null, null, null, null]
 		},
-		levels: [
-			{ id: 'base' },
-			{ id: 'shift', shift: true },
-			{ id: 'mod3', hold: ['mod3'] },
-			{ id: 'shift_mod3', shift: true, hold: ['mod3'] },
-			{ id: 'mod4', hold: ['mod4'] },
-			{ id: 'shift_mod4', shift: true, hold: ['mod4'] },
-			{ id: 'mod3_mod4', hold: ['mod3', 'mod4'] }
-		],
-		modifiers: {
-			mod3: {
-				label: 'Mod3',
-				for_left_hand: ['Backslash', 'CapsLock'],
-				for_right_hand: ['CapsLock', 'Backslash']
-			},
-			mod4: {
-				label: 'Mod4',
-				for_left_hand: ['AltRight', 'IntlBackslash'],
-				for_right_hand: ['IntlBackslash', 'AltRight']
-			}
-		},
+		...NEO_FIELDS,
 		dead_rules: {}
 	});
 	assert.deepEqual(ctx.asked, ['XCompose']);
@@ -412,147 +303,4 @@ test('the national shape adds the space bar and refuses a fifth level', () => {
 	]);
 	fails(() => run('key <AD01> { [ a, b, c, d, e ] };'), 'demo AD01 types on level 5');
 	fails(() => run('key <SPCE> { [ space ] };'), 'demo states its own space bar');
-});
-
-// ============================
-// ======= 4/ Dead keys =======
-// ============================
-
-/** The dead-key rules of a four-level layout. */
-const rulesOf = (keys, compose) =>
-	encode(LAYOUT, context({ [DE]: section(`${keys}\n${ALTGR}`) }, compose)).dead_rules;
-
-test('a rule reads what the layout types, by its keysym', () => {
-	const keys = `
-		key <AD01> { [ dead_ogonek, x ] };
-		key <AD02> { [ a, U0259, plus, eacute ] };`;
-	assert.deepEqual(
-		rulesOf(keys, [
-			['dead_ogonek a', 'ą'],
-			['dead_ogonek x', ''],
-			['dead_ogonek schwa', '1'],
-			['dead_ogonek U00E9', '2'],
-			['dead_ogonek KP_Add', '3'],
-			['dead_ogonek b', 'not typed'],
-			['dead_ogonek nosuch', 'unknown'],
-			['dead_ogonek Return', 'types nothing'],
-			['dead_ogonek dead_acute', 'no such dead key'],
-			['dead_ogonek dead_ogonek', '˛'],
-			['dead_horn a', 'no such dead key'],
-			['a', 'no dead key']
-		]),
-		{ ogonek: { a: 'ą', ə: '1', 'dead:ogonek': '˛' } }
-	);
-	assert.deepEqual(rulesOf(keys, [['dead_ogonek', 'x']]), {}, 'a dead key alone has no rule');
-	assert.deepEqual(rulesOf(keys, []), {});
-});
-
-test('a character another key of the same code replaced has no rule', () => {
-	const keys = `
-		key <AD01> { [ dead_ogonek ] };
-		key <AC12> { [ a, e ] };
-		key <BKSL> { [ b ] };`;
-	assert.deepEqual(
-		rulesOf(keys, [
-			['dead_ogonek a', '1'],
-			['dead_ogonek b', '2']
-		]),
-		{ ogonek: { b: '2' } }
-	);
-});
-
-test('of two keysyms of one character, the one on the lower level decides', () => {
-	const both = [
-		['dead_ogonek plus', 'plus'],
-		['dead_ogonek KP_Add', 'keypad']
-	];
-	const swapped = both.toReversed();
-	const rule = (keys, compose) =>
-		rulesOf(`key <AD01> { [ dead_ogonek ] };\n${keys}`, compose).ogonek['+'];
-	const low = 'key <AD02> { [ plus, a, KP_Add ] };';
-	const high = 'key <AD02> { [ KP_Add, a, plus ] };';
-	assert.deepEqual([rule(low, both), rule(low, swapped)], ['plus', 'plus']);
-	assert.deepEqual([rule(high, both), rule(high, swapped)], ['keypad', 'keypad']);
-	const level = 'key <AD02> { [ plus ] };\nkey <AD03> { [ KP_Add ] };';
-	assert.deepEqual([rule(level, both), rule(level, swapped)], ['plus', 'keypad'], 'the first');
-	// The lowest level counts, whichever key comes first.
-	for (const keys of [
-		'key <AD02> { [ a, b, plus ] };\nkey <AD03> { [ plus, KP_Add ] };',
-		'key <AD03> { [ plus, KP_Add ] };\nkey <AD07> { [ a, b, plus ] };'
-	])
-		assert.deepEqual([rule(keys, both), rule(keys, swapped)], ['plus', 'plus']);
-});
-
-test('a longer sequence enters a state of its own, when it leads somewhere', () => {
-	const rules = rulesOf('key <AD01> { [ dead_ogonek, dead_acute, a, e ] };', [
-		['dead_ogonek a e', '1'],
-		['dead_ogonek dead_acute a', '2'],
-		['dead_ogonek dead_acute e a', '3'],
-		['dead_ogonek e b', 'not typed']
-	]);
-	assert.deepEqual(rules, {
-		'ogonek>a': { e: '1' },
-		'ogonek>acute>e': { a: '3' },
-		'ogonek>acute': { a: '2', e: { dead: 'ogonek>acute>e' } },
-		ogonek: { a: { dead: 'ogonek>a' }, 'dead:acute': { dead: 'ogonek>acute' } }
-	});
-	assert.deepEqual(Object.keys(rules), ['ogonek>a', 'ogonek>acute>e', 'ogonek>acute', 'ogonek']);
-	assert.deepEqual(
-		rulesOf('key <AD01> { [ dead_ogonek, e ] };', [['dead_ogonek e b', 'not typed']]),
-		{}
-	);
-});
-
-test('dead keys are listed by name', () => {
-	const compose = [
-		['dead_ogonek a', '1'],
-		['dead_horn a', '2']
-	];
-	assert.deepEqual(Object.keys(rulesOf('key <AD01> { [ dead_ogonek, dead_horn, a ] };', compose)), [
-		'horn',
-		'ogonek'
-	]);
-});
-
-test('what Unicode composes for a standard accent is left out', () => {
-	const keys = `
-		key <AD01> { [ dead_acute, dead_grave, space, a ] };
-		key <AD02> { [ e, x, U00B4 ] };`;
-	assert.deepEqual(
-		rulesOf(keys, [
-			['dead_acute a', 'á'],
-			['dead_acute e', 'ę'],
-			['dead_acute x', 'x\u0301'],
-			['dead_acute space', '´'],
-			['dead_acute U00B4', '´'],
-			['dead_acute dead_acute', '´'],
-			['dead_acute dead_grave a', 'á'],
-			['dead_acute dead_grave e', 'è'],
-			['dead_grave space', "'"],
-			['dead_grave a', 'à']
-		]),
-		{
-			'acute>grave': { a: 'á', e: 'è' },
-			acute: {
-				e: 'ę',
-				x: 'x\u0301',
-				'´': '´',
-				'dead:acute': '´',
-				'dead:grave': { dead: 'acute>grave' }
-			},
-			grave: { ' ': "'" }
-		}
-	);
-	assert.deepEqual(
-		rulesOf(keys, [
-			['dead_acute a', 'á'],
-			['dead_acute space', '´']
-		]),
-		{},
-		'an accent left with no rule is not stated'
-	);
-	// Of an accent the readers do not know, every rule is kept.
-	assert.deepEqual(rulesOf('key <AD01> { [ dead_horn, o ] };', [['dead_horn o', 'ơ']]), {
-		horn: { o: 'ơ' }
-	});
 });

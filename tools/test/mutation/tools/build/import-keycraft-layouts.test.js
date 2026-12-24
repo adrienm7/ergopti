@@ -176,7 +176,7 @@ test('the command writes the document, and only as the command', () => {
 
 test('the command needs a checkout holding data/layouts', () => {
 	const usage = {
-		message: 'usage: node tools/build/import-keycraft-layouts.cjs <checkout of rbscholtus/keycraft>'
+		message: `usage: node ${repoPaths.rel('tools.build', 'import-keycraft-layouts.cjs')} <checkout of rbscholtus/keycraft>`
 	};
 	for (const argv of [[], [DIR]]) {
 		const memory = memoryFs({ [path.join(DIR, 'LICENSE')]: 'x' });

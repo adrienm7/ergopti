@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Build Tool Loader For Tests
  * DESCRIPTION:
- * Compiles a script of tools/build with injected modules, process and console,
+ * Compiles a build script with injected modules, process and console,
  * so its private functions and its command line run without a network, a child
  * process or a write to the repository.
  * ==============================================================================
@@ -16,8 +16,9 @@ const fs = require('node:fs');
 const { createRequire } = require('node:module');
 const path = require('node:path');
 const vm = require('node:vm');
+const repoPaths = require('../../../../../lib/repo-paths.cjs');
 
-const BUILD_DIR = path.resolve(__dirname, '../../../../../build');
+const BUILD_DIR = repoPaths.abs('tools.build');
 
 /** What the fake process.exit throws: the script stops there, as it would. */
 class Exit extends Error {
@@ -35,7 +36,7 @@ class Exit extends Error {
 /**
  * Compiles one script. It runs in this realm, so its values compare strictly
  * and the real process stays the global one; the script itself sees the fake.
- * @param {string} name - The file name in tools/build.
+ * @param {string} name - The file name in the build tools folder.
  * @param {object} [options] - stubs (require id → module), expose (private
  *   names), argv (its arguments), env (over the real one), main (run as the command),
  *   exit (what process.exit does instead of throwing Exit).

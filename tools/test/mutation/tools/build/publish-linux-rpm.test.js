@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
+import products from '../../../../lib/products.cjs';
 import { createRequire } from 'node:module';
 
 const { BUILD, load, tmp } = harness;
@@ -22,7 +23,8 @@ const require = createRequire(import.meta.url);
 
 const rpm = require(path.join(BUILD, 'publish-linux-rpm.cjs'));
 
-const EXPECTED = { name: 'ergoptia', version: '1.2.3', arch: 'x86_64' };
+const SLUG = products.name('app', 'slug');
+const EXPECTED = { name: SLUG, version: '1.2.3', arch: 'x86_64' };
 const MAIN = 'z-main.rpm';
 
 /** A native output and an empty publication root. */
@@ -45,7 +47,7 @@ function identify(file) {
 	const text = fs.readFileSync(file, 'utf8');
 	if (text === 'main') return { ...EXPECTED };
 	if (text.startsWith('{')) return { ...EXPECTED, ...JSON.parse(text) };
-	return { ...EXPECTED, name: `ergoptia-${text}` };
+	return { ...EXPECTED, name: `${SLUG}-${text}` };
 }
 
 const publish = (roots, extra = {}) =>
@@ -173,10 +175,10 @@ test('the packages are read in name order', (t) => {
 
 test('a foreign identity is refused and nothing is published', (t) => {
 	for (const [change, label] of [
-		[{ version: '9' }, 'ergoptia/9/x86_64'],
-		[{ arch: 'arm64' }, 'ergoptia/1.2.3/arm64'],
+		[{ version: '9' }, `${SLUG}/9/x86_64`],
+		[{ arch: 'arm64' }, `${SLUG}/1.2.3/arm64`],
 		[{ name: 'other' }, 'other/1.2.3/x86_64'],
-		[{ name: 'ergoptia-devel' }, 'ergoptia-devel/1.2.3/x86_64'],
+		[{ name: `${SLUG}-devel` }, `${SLUG}-devel/1.2.3/x86_64`],
 		[{ name: 'x-debuginfo' }, 'x-debuginfo/1.2.3/x86_64']
 	]) {
 		const w = world(t, { [MAIN]: 'main', 'x.rpm': JSON.stringify(change) });
@@ -366,11 +368,11 @@ test('the command publishes and prints only the artifact on stdout', (t) => {
 	const w = world(t, { [MAIN]: 'main', 'd.rpm': 'debuginfo' });
 	const got = withRpm((file) => answer(`${Object.values(identify(file)).join('\n')}\n`), {
 		main: true,
-		argv: [w.nativeRoot, w.publishedRoot, 'ergoptia', '1.2.3', 'x86_64']
+		argv: [w.nativeRoot, w.publishedRoot, SLUG, '1.2.3', 'x86_64']
 	});
 	assert.equal(got.stdout(), `${path.join(w.publishedRoot, 'x86_64', MAIN)}\n`);
 	assert.deepEqual(got.err, [
-		`[rpm-publish] Retained 2 native packages under ${w.nativeRoot}; published one ergoptia/1.2.3/x86_64 main package.`
+		`[rpm-publish] Retained 2 native packages under ${w.nativeRoot}; published one ${SLUG}/1.2.3/x86_64 main package.`
 	]);
 	assert.equal(got.proc.exitCode, undefined);
 });

@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
+import products from '../../../../lib/products.cjs';
 import { createRequire } from 'node:module';
 
 const { BUILD, load, tmp } = harness;
@@ -22,10 +23,15 @@ const require = createRequire(import.meta.url);
 
 const aliases = require(path.join(BUILD, 'linux-release-aliases.cjs'));
 
-const APP = 'Ergoptia-x86_64.AppImage';
-const OLD_APP = 'ErgoptiPlus-x86_64.AppImage';
-const TAR = 'ergoptia-linux.tar.gz';
-const OLD_TAR = 'ergopti-plus-linux.tar.gz';
+const { current, former } = products.manifest.products.app;
+const STEM = current.asset_stem;
+const OLD_STEM = former[0].asset_stem;
+const APP = `${STEM}-x86_64.AppImage`;
+const OLD_APP = `${OLD_STEM}-x86_64.AppImage`;
+const TAR = `${current.tarball_stem}-linux.tar.gz`;
+const OLD_TAR = `${former[0].tarball_stem}-linux.tar.gz`;
+const DEB = `${STEM}-linux-amd64.deb`;
+const OLD_DEB = `${OLD_STEM}-linux-amd64.deb`;
 const ZSYNC = Buffer.concat([
 	Buffer.from(`zsync: 0.6.2\nFilename: ${APP}\nX-É: é\nURL: ${APP}\nLength: 3`, 'latin1'),
 	Buffer.from([10, 10, 0, 255, 10, 10, 7])
@@ -35,9 +41,9 @@ test('the alias table maps every Linux asset to its 1.1.x name', () => {
 	assert.deepEqual(aliases.ALIASES, {
 		[TAR]: OLD_TAR,
 		[APP]: OLD_APP,
-		'Ergoptia-linux-amd64.deb': 'ErgoptiPlus-linux-amd64.deb',
-		'Ergoptia-linux-x86_64.rpm': 'ErgoptiPlus-linux-x86_64.rpm',
-		'Ergoptia-linux-x86_64.flatpak': 'ErgoptiPlus-linux-x86_64.flatpak'
+		[DEB]: OLD_DEB,
+		[`${STEM}-linux-x86_64.rpm`]: `${OLD_STEM}-linux-x86_64.rpm`,
+		[`${STEM}-linux-x86_64.flatpak`]: `${OLD_STEM}-linux-x86_64.flatpak`
 	});
 	assert.ok(Object.isFrozen(aliases.ALIASES));
 	assert.equal(aliases.formerName(TAR), OLD_TAR);
@@ -47,13 +53,13 @@ test('the alias table maps every Linux asset to its 1.1.x name', () => {
 });
 
 test('each asset publishes its own set of files, in order', () => {
-	assert.deepEqual(aliases.aliasFiles([TAR, APP, 'Ergoptia-linux-amd64.deb']), [
+	assert.deepEqual(aliases.aliasFiles([TAR, APP, DEB]), [
 		OLD_TAR,
 		`${OLD_TAR}.sha256`,
 		OLD_APP,
 		`${OLD_APP}.sha256`,
 		`${OLD_APP}.zsync`,
-		'ErgoptiPlus-linux-amd64.deb'
+		OLD_DEB
 	]);
 	assert.deepEqual(aliases.aliasFiles([]), []);
 });
@@ -107,21 +113,16 @@ test('the alias files hold the same bytes, a record naming them and a renamed .z
 });
 
 test('an asset without checksum or .zsync is only copied', (t) => {
-	const dir = tmp(t, { 'Ergoptia-linux-amd64.deb': 'deb' });
-	assert.deepEqual(aliases.makeAliases(dir, ['Ergoptia-linux-amd64.deb']), [
-		path.join(dir, 'ErgoptiPlus-linux-amd64.deb')
-	]);
-	assert.deepEqual(fs.readdirSync(dir).sort(), [
-		'ErgoptiPlus-linux-amd64.deb',
-		'Ergoptia-linux-amd64.deb'
-	]);
+	const dir = tmp(t, { [DEB]: 'deb' });
+	assert.deepEqual(aliases.makeAliases(dir, [DEB]), [path.join(dir, OLD_DEB)]);
+	assert.deepEqual(fs.readdirSync(dir).sort(), [OLD_DEB, DEB]);
 });
 
 test('an empty, linked or directory asset is refused', (t) => {
 	const dir = tmp(t, { [TAR]: '', real: 'x' });
 	fs.symlinkSync(path.join(dir, 'real'), path.join(dir, APP));
-	fs.mkdirSync(path.join(dir, 'Ergoptia-linux-amd64.deb'));
-	for (const asset of [TAR, APP, 'Ergoptia-linux-amd64.deb'])
+	fs.mkdirSync(path.join(dir, DEB));
+	for (const asset of [TAR, APP, DEB])
 		assert.throws(() => aliases.makeAliases(dir, [asset]), {
 			message: `${path.join(dir, asset)} is not a nonempty file`
 		});

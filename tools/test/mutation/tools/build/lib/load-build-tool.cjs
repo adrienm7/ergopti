@@ -23,8 +23,9 @@ const fs = require('node:fs');
 const { createRequire } = require('node:module');
 const path = require('node:path');
 const vm = require('node:vm');
+const repoPaths = require('../../../../../lib/repo-paths.cjs');
 
-const BUILD_DIR = path.join(__dirname, '..', '..', '..', '..', '..', 'build');
+const BUILD_DIR = repoPaths.abs('tools.build');
 
 /** What a script's process.exit throws, so that nothing runs after it. */
 class ExitSignal extends Error {
