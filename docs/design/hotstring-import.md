@@ -64,8 +64,8 @@ a row the user edited since; the command line's undo refuses when the file
 changed after the import.
 
 The advice (`advice.js`) reads the plan before anything is written: duplicate
-texts, triggers that fire at the wrong time, and triggers another entry fires
-before (`shadowed`), judged by the editor's own rules
+texts, triggers that fire at the wrong time, and triggers another entry has
+already (`same_trigger`), judged by the editor's own rules
 (`hotstring_trigger_conflicts.js`) over what would be on after the import; its
 button turns the imported one of the two off.
 

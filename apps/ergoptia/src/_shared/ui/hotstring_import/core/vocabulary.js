@@ -60,7 +60,7 @@ var HOTSTRING_IMPORT_PARTS = (function () {
 		COMMON_WORD: 'common_word',
 		PREFIX_OF_WORD: 'prefix_of_word',
 		SHORT_INSTANT: 'short_instant',
-		SHADOWED: 'shadowed'
+		SAME_TRIGGER: 'same_trigger'
 	});
 
 	const STATUS = Object.freeze({ NEW: 'new', DUPLICATE: 'duplicate', CONFLICT: 'conflict' });
