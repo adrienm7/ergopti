@@ -44,7 +44,7 @@ const APP_PAGES = [
 // are redirects that site-structure.playwright.cjs exercises.
 /** The legal pages: in no build before their publisher approves them. */
 const LEGAL_ROUTES = require(repoPaths.abs('site', 'content/legal/facts.json')).reviewed
-	? ['/legal/notice', '/legal/privacy', '/legal/licences']
+	? ['/legal/notice', '/legal/privacy', '/legal/connections', '/legal/licences']
 	: [];
 /** The pages that exist in every language, in English. */
 const TRANSLATED_ROUTES = Object.freeze([

@@ -34,6 +34,7 @@ import { DEFAULT_LANGUAGE, inLanguage } from '../i18n/languages.js';
 import { dataDigits, dataValue, isPercentage } from './data.server.js';
 import { learnDemo } from './learn-demos.server.js';
 import { learnFigure } from './learn-figures.server.js';
+import { tableRenderer } from './markdown-table.server.js';
 
 const files = import.meta.glob('../../content/learn/*/*/*.md', {
 	query: '?raw',
@@ -170,9 +171,6 @@ function originalMarks(t, quotes) {
 	};
 }
 
-/** A cell that is a number, with its unit, or the dash of a missing one. */
-const AMOUNT = /^(?:[-+−~≈]?\d[\d\s.,]*(?:%|[a-z]{1,3})?|[–—-])$/i;
-
 /**
  * Render a body.
  * @param {string} language Its language.
@@ -187,7 +185,6 @@ function render(language, source, slug) {
 	const nextId = () => `learn-figure-${++drawings}`;
 	const contents = [];
 	const quotes = [];
-	let tables = 0;
 	const marked = new Marked({
 		extensions: [originalMarks(t, quotes)],
 		walkTokens(token) {
@@ -209,21 +206,7 @@ function render(language, source, slug) {
 					? `<a href="${address(inLanguage(language, page.href).path)}">${label}</a>`
 					: label;
 			},
-			table(token) {
-				const amounts = token.header.map(
-					(_, i) => i > 0 && token.rows.every((row) => AMOUNT.test(row[i].text))
-				);
-				const cells = (row, tag, scope) =>
-					row
-						.map((cell, i) => {
-							const side = amounts[i] ? ' class="amount"' : '';
-							const name = tag === 'td' && i === 0 ? 'th scope="row"' : `${tag}${side}${scope}`;
-							return `<${name}>${this.parser.parseInline(cell.tokens)}</${name.split(' ')[0]}>`;
-						})
-						.join('');
-				const body = token.rows.map((row) => `<tr>${cells(row, 'td', '')}</tr>`).join('');
-				return `<div class="scroll" role="region" tabindex="0" aria-label="${t('learn.table', { count: ++tables })}"><table><thead><tr>${cells(token.header, 'th', ' scope="col"')}</tr></thead><tbody>${body}</tbody></table></div>\n`;
-			}
+			table: tableRenderer((count) => t('learn.table', { count }))
 		}
 	});
 	const text = source
