@@ -27,7 +27,7 @@ const SHOWN_FIELDS = Object.freeze(['display', 'slug', 'file_stem', 'asset_stem'
 const COMPUTED = Object.freeze({
 	fr: '(?<![\\p{L}]|du )(écarts?|différences?|total|totale|totaux|totales|moyennes?)(?![\\p{L}])',
 	en: '(?<![\\p{L}]|of |of the )(gaps?|differences?|totals?|average|mean)(?![\\p{L}])',
-	de: '(?<![\\p{L}]|vom |der )(Abstand|Unterschiede?|Differenz|Summe|Gesamt\\p{L}*|insgesamt|Durchschnitt|Mittelwert)(?![\\p{L}])'
+	de: '(?<![\\p{L}]|vom |der )(Abstand|Unterschiede?|Differenz|Summe|Gesamt|Gesamtzahl|Gesamtsumme|insgesamt|Durchschnitt|Mittelwert)(?![\\p{L}])'
 });
 
 /** The tools whose data are the layouts, their names among them. */

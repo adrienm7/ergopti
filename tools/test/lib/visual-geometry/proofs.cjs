@@ -185,7 +185,7 @@ const PROOFS = Object.freeze({
 		bad: '4.2',
 		good: '4.0',
 		page: (gap) =>
-			`<dl data-figures><dt>Mine</dt><dd class="mine">12.3</dd><dt>Other</dt><dd class="other">8.3</dd><dt>Gap</dt><dd id="planted" data-figure-of="difference: .mine, .other">${gap}</dd></dl>`
+			`<dl data-figures><dt>Mine</dt><dd class="mine">12.3</dd><dt>Other</dt><dd><input class="other" value="8.3"></dd><dt>Gap</dt><dd id="planted" data-figure-of="difference: .mine, .other">${gap}</dd></dl>`
 	},
 	'figure-source': {
 		bad: '',

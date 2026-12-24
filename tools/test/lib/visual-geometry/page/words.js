@@ -114,6 +114,9 @@
 		return Number.isNaN(value) ? null : { value, unit: 10 ** -digits.length };
 	}
 
+	/** What an element shows: a field shows its value. */
+	const shownBy = (element) => element.value ?? model.textOf(element);
+
 	const sum = (figures) => figures.reduce((total, { value }) => total + value, 0);
 	/** Each operation: its result, and how much a rounded figure weighs in it. */
 	const OPERATIONS = {
@@ -135,8 +138,8 @@
 		const made = rest
 			.split(',')
 			.flatMap((selector) => Array.from(place.querySelectorAll(selector.trim())));
-		const figures = made.map((each) => numberOf(model.textOf(each)));
-		const shown = numberOf(model.textOf(element));
+		const figures = made.map((each) => numberOf(shownBy(each)));
+		const shown = numberOf(shownBy(element));
 		// A dash stands for a figure not known yet: there is nothing to compare.
 		if (shown === null || figures.includes(null)) return null;
 		const { of, weight, least = 2 } = OPERATIONS[operation];
