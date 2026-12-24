@@ -104,6 +104,9 @@ helpers.describe("keyboard slot menu: the group's controls", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("keyboard slot menu: every group and its editors", function()
 	helpers.it("gives every modifier group one Add row for its own slots", function()
 		for _, prefix in ipairs({ "alt_", "secondary_", "secondary_shift_", "primary_", "primary_shift_" }) do
 			Ports.with_menu(function(ui, world)
