@@ -169,7 +169,9 @@ function M.new(options)
 			["/data/xkb_symbols.txt"] = "template", ["/data/xkb_types.txt"] = "types" },
 	}
 	local record = { schema_version = 1, layouts = {} }
-	for _, id in ipairs(options.installed or {}) do record.layouts[id] = M.entry(id) end
+	for _, id in ipairs(options.installed or {}) do
+		record.layouts[id], stage.files[M.DIR .. id .. ".keylayout"] = M.entry(id), "text"
+	end
 	if options.installed then stage.files[M.RECORD] = Json.encode(record) end
 	for path, text in pairs(options.files or {}) do stage.files[path] = text end
 	for key, value in pairs(options) do if key ~= "files" and key ~= "installed" then stage[key] = value end end

@@ -210,6 +210,9 @@ local function participant_revert()
 			helpers.assert_eq({ stage.reloads, stage.loads }, { 1, 1 }, "the rows stand, so does the keyboard")
 			helpers.assert_eq(participant.pending(), true)
 			helpers.assert_eq(participant.release(), false)
+			stage.revert = { true }
+			participant.revert(done)
+			helpers.assert_eq({ answers[2], stage.loads }, { { true }, 1 }, "the retry owns the owed load")
 		end)
 	end)
 end
