@@ -78,11 +78,11 @@
 				"two-looks | div#controls_reference > div.keyboard-control-type > button",
 				"two-looks | select#keyboard-layer-reference"
 			],
-			"/ergoptia/ai": [
+			"/{app.route}/ai": [
 				"narrow-column | table.matrix > tbody > tr > td",
 				"table-column | table.matrix > tbody > tr > td"
 			],
-			"/ergoptia/fonctionnalites": [
+			"/{app.route}/fonctionnalites": [
 				"narrow-column | div#ep-dash-panel > div.frame-shell.ep-window.os-linux > div.chrome > span.chrome-title",
 				"narrow-column | div#ep-dash-panel > div.frame-shell.ep-window.os-linux.reveal > div.chrome > span.chrome-title",
 				"narrow-column | section.widget-live.ep-card.reveal > div.live > figure.live-widget > figcaption.live-hint",
@@ -91,16 +91,15 @@
 				"shared-edge | div.ep-wrap > div.tap-grid > article.ep-card.ep-card--hover.tap-card.reveal > p.tap-note",
 				"tight-text | article.ep-card.ep-card--hover.tap-card.reveal > dl.tap-rows > div.tap-row > dt.tap-pill",
 				"tight-text | article.ep-card.ep-card--hover.tap-card.reveal > dl.tap-rows > div.tap-row.tap-row--hold > dt.tap-pill.tap-pill--hold",
-				"tight-text | div.live > figure.live-widget > div.pill > div.pill-num",
 				"two-looks | h3#definition-du-mot",
 				"two-looks | h3#layer-navigation-maintenir-lalt"
 			],
-			"/ergoptia/installation": [
+			"/{app.route}/installation": [
 				"narrow-column | div.ep-wrap > ol.steps-grid > li.ep-card.step-card.reveal > p",
 				"narrow-column | tbody > tr > td > small.behavior-note",
 				"two-looks | h3#vous-utilisez-linux-on-vous-cherche"
 			],
-			"/ergoptia/presentation": [
+			"/{app.route}/presentation": [
 				"empty-room | details#ep-film-transcript",
 				"narrow-column | div.ep-wrap > div.bigram-grid > article.ep-card.bigram-card.reveal > p.bigram-lead",
 				"narrow-column | div.ep-wrap > div.super-grid > article.ep-card.super-card.reveal > p",
@@ -108,8 +107,8 @@
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
 				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg"
 			],
-			"/ergoptia/settings": ["table-column | table.matrix > tbody > tr > td"],
-			"/ergoptia/text-expansion/french-autocorrection": [
+			"/{app.route}/settings": ["table-column | table.matrix > tbody > tr > td"],
+			"/{app.route}/text-expansion/french-autocorrection": [
 				"empty-room | main#content > details.wrap.part",
 				"shared-edge | main#content > details.wrap.part > summary > small"
 			],
@@ -121,12 +120,12 @@
 			],
 			"/fr/compare/apps": ["narrow-column | table.matrix > thead > tr > th"],
 			"/fr/developers": ["orphan-card | section.band.alt > div.wrap > ul.bento > li.card"],
-			"/fr/ergoptia/ai": [
+			"/fr/{app.route}/ai": [
 				"narrow-column | table.matrix > tbody > tr > td",
 				"table-column | table.matrix > tbody > tr > td"
 			],
-			"/fr/ergoptia/settings": ["table-column | table.matrix > tbody > tr > td"],
-			"/fr/ergoptia/text-expansion/french-autocorrection": [
+			"/fr/{app.route}/settings": ["table-column | table.matrix > tbody > tr > td"],
+			"/fr/{app.route}/text-expansion/french-autocorrection": [
 				"empty-room | main#content > details.wrap.part",
 				"shared-edge | main#content > details.wrap.part > summary > small"
 			],
