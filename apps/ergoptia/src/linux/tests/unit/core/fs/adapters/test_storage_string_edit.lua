@@ -44,7 +44,9 @@ helpers.describe("storage string edit", function()
 			helpers.assert_eq(storage.commit_string_edit(later, "x"), false)
 		end)
 	end)
+end)
 
+helpers.describe("storage string edit: a setting that changed meanwhile", function()
 	helpers.it("refuses the answer once the setting changed, in the file or through the store", function()
 		for name, change in pairs({
 			file = function(_, path, write) write(path, '{"name":"theirs","free":1}') end,
@@ -91,7 +93,9 @@ helpers.describe("storage string edit", function()
 			helpers.assert_eq(storage.get("free"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("storage string edit: what it accepts", function()
 	helpers.it("accepts text alone, and only its own receipt", function()
 		with_store('{"name":"old"}', function(storage, _, path, _, _, read)
 			for _, answer in ipairs({ 12, false, {} }) do

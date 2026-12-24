@@ -10,38 +10,11 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local real_ffi = require("ffi")
 local MODULE = "core.fs.engine.private_file"
-
---- Writes a file whole.
---- @param path string
---- @param text string
-local function write(path, text)
-	local handle = assert(io.open(path, "wb"))
-	assert(handle:write(text))
-	assert(handle:close())
-end
-
---- Reads a file whole, nil when it does not exist.
---- @param path string
---- @return string|nil
-local function read(path)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
-
---- Runs a body in its own folder, then removes the folder.
---- @param body function Receives the folder.
-local function with_folder(body)
-	local dir = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-private-XXXXXX"))
-	local ok, err = pcall(body, dir)
-	assert(os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'"))
-	if not ok then error(err, 0) end
-end
+local write, read, with_folder = Native.write, Native.read, Native.with_folder
 
 --- Runs a body over the real C library with every call recorded and some failed.
 --- @param failing table Call name -> what it answers instead of the real result.
@@ -161,7 +134,9 @@ helpers.describe("private file: replacement", function()
 			helpers.assert_eq(record, { "open .", "fsync .", "close ." })
 		end)
 	end)
+end)
 
+helpers.describe("private file: a replacement that is refused", function()
 	helpers.it("keeps the old text and no stage when the write is refused", function()
 		with_folder(function(dir)
 			local path = dir .. "/keys.json"

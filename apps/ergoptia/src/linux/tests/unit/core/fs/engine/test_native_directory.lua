@@ -10,34 +10,21 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local MODULE = "core.fs.engine.native_directory"
 local Directory = require(MODULE)
-
---- Runs a body in its own folder, then removes the folder.
---- @param body function Receives the folder.
-local function with_folder(body)
-	local dir = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-dir-XXXXXX"))
-	local ok, err = pcall(body, dir)
-	assert(os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'"))
-	if not ok then error(err, 0) end
-end
+local with_folder = Native.with_folder
 
 --- Creates an empty file.
 --- @param path string
 local function touch(path) assert(assert(io.open(path, "wb")):close()) end
 
 --- Loads the listing over a replaced libuv.
---- @param value any What require("luv") answers, or nil to make it raise.
+--- @param luv any What require("luv") answers, or false to make it raise.
 --- @return table
-local function load_over(value)
-	local loaded, preload = package.loaded.luv, package.preload.luv
-	package.loaded.luv = value
-	if value == nil then package.preload.luv = function() error("no luv in this fixture") end end
-	local ok, result = pcall(helpers.fresh_module, MODULE)
-	package.loaded.luv, package.preload.luv = loaded, preload
-	if not ok then error(result, 0) end
-	return result
+local function load_over(luv)
+	return Native.with_fresh(MODULE, { luv = luv }, function(Loaded) return Loaded end)
 end
 
 --- A libuv that lists one folder in the given batches and records its close.
@@ -108,7 +95,9 @@ helpers.describe("native directory: what a path is", function()
 			end
 		end
 	end)
+end)
 
+helpers.describe("native directory: when and which a path is", function()
 	helpers.it("gives the modification time with its fraction", function()
 		with_folder(function(dir)
 			touch(dir .. "/file")
@@ -192,7 +181,9 @@ helpers.describe("native directory: a listing", function()
 		helpers.assert_eq(listing.entries("/x"), { { name = "a", kind = "directory" }, { name = "b", kind = "link" },
 			{ name = "gone", kind = "other" } })
 	end)
+end)
 
+helpers.describe("native directory: a refused listing", function()
 	helpers.it("refuses the whole listing on any refusal but an absent entry", function()
 		local entry = { { name = "a" } }
 		for name, case in pairs({
@@ -232,23 +223,23 @@ helpers.describe("native directory: a listing", function()
 	end)
 end)
 
-helpers.describe("native directory: a walk", function()
-	--- Walks a real tree and gives what was visited, sorted by path.
-	--- @param root string
-	--- @param max_depth number|nil
-	--- @return table visited Lines "depth kind relative path".
-	local function visited(root, max_depth)
-		local lines, seen = {}, {}
-		Directory.walk(root, max_depth, function(path, kind, depth)
-			local parent = path:match("^(.*)/[^/]*$")
-			helpers.assert_true(depth == 0 or seen[parent], "a folder comes before what it holds")
-			seen[path] = true
-			lines[#lines + 1] = depth .. " " .. kind .. " " .. path:sub(#root + 1)
-		end)
-		table.sort(lines)
-		return lines
-	end
+--- Walks a real tree and gives what was visited, sorted by path.
+--- @param root string
+--- @param max_depth number|nil
+--- @return table visited Lines "depth kind relative path".
+local function visited(root, max_depth)
+	local lines, seen = {}, {}
+	Directory.walk(root, max_depth, function(path, kind, depth)
+		local parent = path:match("^(.*)/[^/]*$")
+		helpers.assert_true(depth == 0 or seen[parent], "a folder comes before what it holds")
+		seen[path] = true
+		lines[#lines + 1] = depth .. " " .. kind .. " " .. path:sub(#root + 1)
+	end)
+	table.sort(lines)
+	return lines
+end
 
+helpers.describe("native directory: a walk", function()
 	helpers.it("visits a folder before its content, to the asked depth, and follows no link", function()
 		with_folder(function(dir)
 			assert(uv.fs_mkdir(dir .. "/a", 448))
@@ -263,7 +254,9 @@ helpers.describe("native directory: a walk", function()
 			helpers.assert_eq(visited(dir .. "/link"), { "0 link " }, "a root that is a link is not entered")
 		end)
 	end)
+end)
 
+helpers.describe("native directory: a walk that cannot go on", function()
 	helpers.it("reports a folder it cannot list and goes on with the next one", function()
 		local opened = {}
 		local listing = scripted({ { { name = "shut", type = "directory" }, { name = "last", type = "file" } } }, {
@@ -317,7 +310,7 @@ helpers.describe("native directory: a runtime without libuv", function()
 			backends[#backends + 1] = partial
 		end
 		for _, backend in ipairs(backends) do
-			local listing = load_over(backend or nil)
+			local listing = load_over(backend)
 			local ok, err = pcall(function() local stat = listing.stat("/"); return stat end)
 			helpers.assert_eq(ok, false)
 			helpers.assert_contains(err, "test_native_directory.lua")

@@ -10,75 +10,12 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local real_ffi = require("ffi")
 local Reader = require("core.fs.engine.regular_file_reader")
-
---- Runs a body with native modules and functions replaced, then restores them.
---- @param doubles table { luv, ffi = double or false for none, open = io.open, execute = os.execute }
---- @param body function
---- @return any ... What the body returned.
-local function with_doubles(doubles, body)
-	local saved, original_open, original_execute = {}, io.open, os.execute
-	for _, name in ipairs({ "luv", "ffi" }) do
-		saved[name] = { loaded = package.loaded[name], preload = package.preload[name] }
-		if doubles[name] ~= nil then
-			package.loaded[name] = doubles[name] or nil
-			if doubles[name] == false then package.preload[name] = function() error("absent in this fixture") end end
-		end
-	end
-	io.open, os.execute = doubles.open or original_open, doubles.execute or original_execute
-	local result = { pcall(body) }
-	io.open, os.execute = original_open, original_execute
-	for name, entry in pairs(saved) do package.loaded[name], package.preload[name] = entry.loaded, entry.preload end
-	if not result[1] then error(result[2], 0) end
-	return unpack(result, 2, table.maxn(result))
-end
-
---- The real libuv with some calls replaced; false removes one.
---- @param overrides table
---- @return table
-local function luv_with(overrides)
-	local port = {}
-	for _, name in ipairs({ "fs_open", "fs_fstat", "fs_close" }) do
-		if overrides[name] ~= false then port[name] = overrides[name] or uv[name] end
-	end
-	return port
-end
-
---- The real C interface with some library calls replaced.
---- @param overrides table
---- @return table
-local function ffi_with(overrides)
-	return setmetatable({ C = setmetatable(overrides, { __index = real_ffi.C }) }, { __index = real_ffi })
-end
-
---- Runs a body in its own folder, then removes the folder.
---- @param body function Receives the folder.
-local function with_folder(body)
-	local dir = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-reader-XXXXXX"))
-	local ok, err = pcall(body, dir)
-	assert(os.execute(helpers.program("chmod") .. " -R u+rwx '" .. dir .. "'"))
-	assert(os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'"))
-	if not ok then error(err, 0) end
-end
-
---- Writes a file whole.
---- @param path string
---- @param text string
-local function write(path, text)
-	local handle = assert(io.open(path, "wb"))
-	assert(handle:write(text))
-	assert(handle:close())
-end
-
---- How many descriptors this process holds.
---- @return number
-local function descriptors()
-	local count, scan = 0, assert(uv.fs_scandir("/proc/self/fd"))
-	while uv.fs_scandir_next(scan) do count = count + 1 end
-	return count
-end
+local with_doubles, luv_with, ffi_with, with_folder = Native.with, Native.luv_with, Native.ffi_with, Native.with_folder
+local write, descriptors, explained = Native.write, Native.descriptors, Native.explained
 
 --- Opens and reads a path: its text, or nil with the error number.
 --- @param open function Reader.open or Reader.open_source.
@@ -93,11 +30,6 @@ local function answer(open, path)
 	assert(stream:close())
 	return text
 end
-
---- Whether a refusal says why.
---- @param failure any
---- @return boolean
-local function explained(failure) return type(failure) == "string" and failure ~= "" end
 
 local ROUTES = { libuv = {}, ["C library"] = { luv = {} } }
 
@@ -167,34 +99,30 @@ for route, doubles in pairs(ROUTES) do
 	end)
 end
 
-helpers.describe("regular-file read: native refusals", function()
-	--- Opens a real file over doubles, with the stream io.open gave on the way.
-	--- @param doubles table
-	--- @return any stream
-	--- @return number|string|nil errno
-	--- @return file*|nil opened
-	--- @return string|nil failure
-	local function open_file(doubles)
-		local stream, errno, failure, opened
-		with_folder(function(dir)
-			write(dir .. "/file", "x")
-			local original = io.open
-			doubles.open = function(...)
-				local handle, detail, code = original(...)
-				opened = handle
-				return handle, detail, code
-			end
-			stream, failure, errno = with_doubles(doubles, function() return Reader.open(dir .. "/file") end)
-		end)
-		return stream, errno, opened, failure
-	end
+--- Opens a real file over doubles, with the stream io.open gave on the way.
+--- @param doubles table
+--- @return any stream
+--- @return number|string|nil errno
+--- @return file*|nil opened
+--- @return string|nil failure
+local function open_file(doubles)
+	local stream, errno, failure, opened
+	with_folder(function(dir)
+		write(dir .. "/file", "x")
+		local original = io.open
+		doubles.open = function(...)
+			local handle, detail, code = original(...)
+			opened = handle
+			return handle, detail, code
+		end
+		stream, failure, errno = with_doubles(doubles, function() return Reader.open(dir .. "/file") end)
+	end)
+	return stream, errno, opened, failure
+end
 
+helpers.describe("regular-file read: native refusals", function()
 	helpers.it("gives no stream when the descriptor did not close, and closes the stream", function()
-		for name, doubles in pairs({
-			["libuv refuses"] = { luv = luv_with({ fs_close = function(fd) uv.fs_close(fd); return nil, "EIO" end }) },
-			["libuv raises"] = { luv = luv_with({ fs_close = function(fd) uv.fs_close(fd); error("raised") end }) },
-			["C refuses"] = { luv = {}, ffi = ffi_with({ close = function(fd) real_ffi.C.close(fd); return -1 end }) },
-		}) do
+		for name, doubles in pairs(Native.unacknowledged_closes()) do
 			local stream, errno, opened, failure = open_file(doubles)
 			helpers.assert_eq({ stream, errno, explained(failure) }, { nil, 5, true }, name)
 			helpers.assert_eq(io.type(opened), "closed file", name)
@@ -227,7 +155,9 @@ helpers.describe("regular-file read: native refusals", function()
 		helpers.assert_not_nil(stream, "permission bits and other facts do not change the kind")
 		stream:close()
 	end)
+end)
 
+helpers.describe("regular-file read: how it asks the kernel", function()
 	helpers.it("asks the kernel about the descriptor alone, and for the kind", function()
 		local asked
 		local stream = open_file({ luv = {}, ffi = ffi_with({ statx = function(fd, path, flags, mask, record)
@@ -241,7 +171,7 @@ helpers.describe("regular-file read: native refusals", function()
 
 	helpers.it("refuses a statx record the C compiler laid out otherwise", function()
 		for _, call in ipairs({ "sizeof", "offsetof" }) do
-			local ffi = setmetatable({ [call] = function() return 27 end }, { __index = real_ffi })
+			local ffi = ffi_with({}, { [call] = function() return 27 end })
 			local stream, errno, opened = open_file({ luv = {}, ffi = ffi })
 			helpers.assert_eq({ stream, errno, opened }, { nil, 5, nil }, call)
 		end
@@ -255,7 +185,9 @@ helpers.describe("regular-file read: native refusals", function()
 			function() return Reader.open("/x") end)
 		helpers.assert_eq({ stream, opened }, { "stream", "/proc/self/fd/0" })
 	end)
+end)
 
+helpers.describe("regular-file read: a runtime or a path it cannot serve", function()
 	helpers.it("takes the C library when libuv lacks one call", function()
 		for _, missing in ipairs({ "fs_open", "fs_fstat", "fs_close" }) do
 			local doubles = { luv = luv_with({ [missing] = false }) }
@@ -268,10 +200,7 @@ helpers.describe("regular-file read: native refusals", function()
 	helpers.it("refuses with EIO on a runtime that can pin nothing", function()
 		for name, ffi in pairs({ absent = false,
 			["another system"] = setmetatable({ os = "OSX" }, { __index = real_ffi }),
-			["no statx"] = setmetatable({ C = setmetatable({}, { __index = function(_, symbol)
-				if symbol == "statx" then error("missing symbol") end
-				return real_ffi.C[symbol]
-			end }) }, { __index = real_ffi }) }) do
+			["no statx"] = ffi_with({ statx = false }) }) do
 			local before = descriptors()
 			local stream, errno, opened, failure = open_file({ luv = false, ffi = ffi })
 			helpers.assert_eq({ stream, errno, opened, explained(failure) }, { nil, 5, nil, true }, name)

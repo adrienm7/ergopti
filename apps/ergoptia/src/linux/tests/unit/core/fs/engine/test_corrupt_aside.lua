@@ -9,37 +9,15 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local uv = require("luv")
+local Native = require("tests.support.core.fs.native_doubles")
 local Aside = require("core.fs.engine.corrupt_aside")
 local Move = require("core.fs.engine.no_replace_move")
-
---- Writes a file whole.
---- @param path string
---- @param text string
-local function write(path, text)
-	local handle = assert(io.open(path, "wb"))
-	assert(handle:write(text))
-	assert(handle:close())
-end
-
---- Reads a file whole, nil when it does not exist.
---- @param path string
---- @return string|nil
-local function read(path)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
+local write, read = Native.write, Native.read
 
 --- Runs a body on a source path in its own folder, then removes the folder.
 --- @param body function Receives the source path.
 local function with_source(body)
-	local dir = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-aside-XXXXXX"))
-	local ok, err = pcall(body, dir .. "/store.json")
-	assert(os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'"))
-	if not ok then error(err, 0) end
+	Native.with_folder(function(dir) body(dir .. "/store.json") end)
 end
 
 --- Runs a body with a replaced move that records each candidate.

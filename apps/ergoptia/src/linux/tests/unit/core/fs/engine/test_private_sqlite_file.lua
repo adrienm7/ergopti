@@ -10,66 +10,25 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local real_ffi = require("ffi")
 local bit = require("bit")
 local MODULE = "core.fs.engine.private_sqlite_file"
+local luv_with, ffi_with, with_folder, descriptors = Native.luv_with, Native.ffi_with, Native.with_folder, Native.descriptors
 local NAMES = { "fs_open", "fs_fstat", "fs_lstat", "fs_stat", "fs_fchmod", "fs_close", "fs_realpath" }
 
 --- Runs a body over a fresh module with native modules replaced.
---- @param doubles table { luv, ffi = double or false for none }
+--- @param doubles table See Native.with.
 --- @param body function Receives the module.
---- @return any ... What the body returned.
-local function with_module(doubles, body)
-	local saved = {}
-	for _, name in ipairs({ "luv", "ffi" }) do
-		saved[name] = { loaded = package.loaded[name], preload = package.preload[name] }
-		if doubles[name] ~= nil then
-			package.loaded[name] = doubles[name] or nil
-			if doubles[name] == false then package.preload[name] = function() error("absent in this fixture") end end
-		end
-	end
-	local result = { pcall(function() return body(helpers.fresh_module(MODULE)) end) }
-	for name, entry in pairs(saved) do package.loaded[name], package.preload[name] = entry.loaded, entry.preload end
-	if not result[1] then error(result[2], 0) end
-	return unpack(result, 2, table.maxn(result))
-end
+local function with_module(doubles, body) Native.with_fresh(MODULE, doubles, body) end
 
---- The real libuv with some calls replaced; false removes one.
---- @param overrides table
---- @return table
-local function luv_with(overrides)
-	local port = {}
-	for _, name in ipairs(NAMES) do
-		if overrides[name] ~= false then port[name] = overrides[name] or uv[name] end
-	end
-	return port
-end
-
---- The real C interface with some of its functions replaced.
---- @param C table Library calls.
---- @param replaced table|nil Functions of the interface itself.
---- @return table
-local function interface(C, replaced)
-	local double = replaced or {}
-	double.C = C
-	return setmetatable(double, { __index = real_ffi })
-end
-
---- The real C interface with some library calls replaced.
---- @param overrides table
---- @return table
-local function ffi_with(overrides)
-	return interface(setmetatable(overrides, { __index = real_ffi.C }))
-end
-
---- Runs a body in its own folder, then removes the folder.
---- @param body function Receives the folder.
-local function with_folder(body)
-	local dir = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-private-db-XXXXXX"))
-	local ok, err = pcall(body, dir)
-	assert(os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'"))
-	if not ok then error(err, 0) end
+--- Asserts a refusal that says why.
+--- @param admitted any
+--- @param failure any
+--- @param name string|nil
+local function refused(admitted, failure, name)
+	helpers.assert_eq({ admitted, Native.explained(failure) }, { false, true }, name)
 end
 
 --- Writes a file with the given permissions.
@@ -77,9 +36,7 @@ end
 --- @param text string
 --- @param mode number
 local function write(path, text, mode)
-	local handle = assert(io.open(path, "wb"))
-	assert(handle:write(text))
-	assert(handle:close())
+	Native.write(path, text)
 	assert(uv.fs_chmod(path, mode))
 end
 
@@ -89,23 +46,6 @@ end
 local function mode_of(path)
 	local stat = uv.fs_lstat(path)
 	return stat and bit.band(stat.mode, 4095)
-end
-
---- How many descriptors this process holds.
---- @return number
-local function descriptors()
-	local count, scan = 0, assert(uv.fs_scandir("/proc/self/fd"))
-	while uv.fs_scandir_next(scan) do count = count + 1 end
-	return count
-end
-
---- Asserts a refusal that says why.
---- @param admitted any
---- @param failure any
---- @param name string|nil
-local function refused(admitted, failure, name)
-	helpers.assert_eq(admitted, false, name)
-	helpers.assert_true(type(failure) == "string" and failure ~= "", name)
 end
 
 for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {}, ffi = ffi_with({}) } }) do
@@ -133,9 +73,7 @@ for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {}, ffi = ffi_
 					with_module(doubles, function(Private) helpers.assert_eq({ Private.admit(dir .. "/db") }, { true }) end)
 					for _, suffix in ipairs({ "", "-journal", "-wal", "-shm" }) do
 						helpers.assert_eq(mode_of(dir .. "/db" .. suffix), 384, suffix)
-						local handle = assert(io.open(dir .. "/db" .. suffix, "rb"))
-						helpers.assert_eq(handle:read("*a"), "rows" .. suffix)
-						handle:close()
+						helpers.assert_eq(Native.read(dir .. "/db" .. suffix), "rows" .. suffix)
 					end
 				end
 			end)
@@ -151,7 +89,9 @@ for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {}, ffi = ffi_
 				helpers.assert_eq({ mode_of(dir .. "/real"), mode_of(dir .. "/real-wal"), mode_of(dir .. "/alias-wal") }, { 384, 384, 420 })
 			end)
 		end)
+	end)
 
+	helpers.describe("private SQLite file refusals through " .. route, function()
 		helpers.it("refuses what is not one regular file, without waiting on it", function()
 			with_folder(function(dir)
 				assert(uv.fs_mkdir(dir .. "/folder", 448))
@@ -182,49 +122,49 @@ for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {}, ffi = ffi_
 	end)
 end
 
-helpers.describe("private SQLite file: a file changed while it is checked", function()
-	--- Admits a scripted database whose native answers a case changes.
-	--- @param change function(name, index, answer) -> replaced answer; index counts the calls of one name.
-	--- @param path string|nil
-	--- @return boolean admitted
-	--- @return string|nil failure
-	--- @return table state { calls = names, closes = n, module }
-	local function scripted(change)
-		local state = { calls = {}, closes = 0, counts = {} }
-		local function call(name, answer)
-			return function(target, ...)
-				state.counts[name] = (state.counts[name] or 0) + 1
-				state.calls[#state.calls + 1] = name
-				state.arguments = state.arguments or {}
-				state.arguments[name] = { target, ... }
-				if name == "fs_open" and target ~= "/db" then return nil, "absent", "ENOENT" end
-				if name == "fs_close" then state.closes = state.closes + 1 end
-				local changed = change and change(name, state.counts[name], answer)
-				if changed ~= nil then return unpack(changed, 1, 3) end
-				return answer
-			end
+--- Admits a scripted database whose native answers a case changes.
+--- @param change function(name, index, answer) -> replaced answer; index counts the calls of one name.
+--- @param path string|nil
+--- @return boolean admitted
+--- @return string|nil failure
+--- @return table state { calls = names, closes = n, module }
+local function scripted(change)
+	local state = { calls = {}, closes = 0, counts = {} }
+	local function call(name, answer)
+		return function(target, ...)
+			state.counts[name] = (state.counts[name] or 0) + 1
+			state.calls[#state.calls + 1] = name
+			state.arguments = state.arguments or {}
+			state.arguments[name] = { target, ... }
+			if name == "fs_open" and target ~= "/db" then return nil, "absent", "ENOENT" end
+			if name == "fs_close" then state.closes = state.closes + 1 end
+			local changed = change and change(name, state.counts[name], answer)
+			if changed ~= nil then return unpack(changed, 1, 3) end
+			return answer
 		end
-		local function facts() return { type = "file", mode = 32768 + 384, dev = 5, ino = 6 } end
-		local port = { fs_open = call("fs_open", 0), fs_fstat = call("fs_fstat", facts()), fs_lstat = call("fs_lstat", facts()),
-			fs_stat = call("fs_stat", facts()), fs_fchmod = call("fs_fchmod", true), fs_close = call("fs_close", true),
-			fs_realpath = call("fs_realpath", "/db") }
-		local admitted, failure
-		with_module({ luv = port }, function(Private)
-			state.module = Private
-			admitted, failure = Private.admit("/db")
-		end)
-		return admitted, failure, state
 	end
+	local function facts() return { type = "file", mode = 32768 + 384, dev = 5, ino = 6 } end
+	local port = { fs_open = call("fs_open", 0), fs_fstat = call("fs_fstat", facts()), fs_lstat = call("fs_lstat", facts()),
+		fs_stat = call("fs_stat", facts()), fs_fchmod = call("fs_fchmod", true), fs_close = call("fs_close", true),
+		fs_realpath = call("fs_realpath", "/db") }
+	local admitted, failure
+	with_module({ luv = port }, function(Private)
+		state.module = Private
+		admitted, failure = Private.admit("/db")
+	end)
+	return admitted, failure, state
+end
 
-	--- The facts of a healthy file with some replaced.
-	--- @param changes table
-	--- @return table One answer.
-	local function facts(changes)
-		local result = { type = "file", mode = 32768 + 384, dev = 5, ino = 6 }
-		for key, value in pairs(changes) do result[key] = value end
-		return { result }
-	end
+--- The facts of a healthy file with some replaced.
+--- @param changes table
+--- @return table One answer.
+local function facts(changes)
+	local result = { type = "file", mode = 32768 + 384, dev = 5, ino = 6 }
+	for key, value in pairs(changes) do result[key] = value end
+	return { result }
+end
 
+helpers.describe("private SQLite file: a file changed while it is checked", function()
 	helpers.it("admits an already private file without changing it", function()
 		local admitted, failure, state = scripted()
 		helpers.assert_eq({ admitted, failure, state.closes, state.counts.fs_fchmod }, { true, nil, 1, nil })
@@ -255,7 +195,9 @@ helpers.describe("private SQLite file: a file changed while it is checked", func
 			helpers.assert_eq(state.module.is_settled(), true, name)
 		end
 	end)
+end)
 
+helpers.describe("private SQLite file: what it cannot vouch for", function()
 	helpers.it("refuses permissions it could not tighten", function()
 		local open_mode = facts({ mode = 32768 + 420 })
 		for name, answer in pairs({ refused = { nil, "EPERM" }, unacknowledged = { 1 } }) do
@@ -307,7 +249,9 @@ helpers.describe("private SQLite file: a file changed while it is checked", func
 			helpers.assert_eq(#state.calls, calls, "a descriptor that may be reused is never closed again")
 		end
 	end)
+end)
 
+helpers.describe("private SQLite file: how it opens", function()
 	helpers.it("refuses a companion it cannot open, unless it is absent", function()
 		local port = luv_with({ fs_open = function(path, flags, mode)
 			if path:match("%-wal$") then return nil, "denied", "EACCES" end
@@ -364,10 +308,7 @@ helpers.describe("private SQLite file: the C library's answers", function()
 	helpers.it("refuses on a runtime that can check nothing, and creates nothing", function()
 		for name, ffi in pairs({ absent = false,
 			["another system"] = setmetatable({ os = "OSX" }, { __index = real_ffi }),
-			["no statx"] = interface(setmetatable({}, { __index = function(_, symbol)
-				if symbol == "ergopti_private_statx_query" then error("missing symbol") end
-				return real_ffi.C[symbol]
-			end })) }) do
+			["no statx"] = ffi_with({ ergopti_private_statx_query = false }) }) do
 			with_folder(function(dir)
 				with_module({ luv = false, ffi = ffi }, function(Private)
 					local admitted, failure = Private.admit(dir .. "/db")
@@ -378,7 +319,9 @@ helpers.describe("private SQLite file: the C library's answers", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("private SQLite file: the facts of the kernel", function()
 	helpers.it("refuses facts the kernel did not report whole", function()
 		local function statx_with(change)
 			return ffi_with({ ergopti_private_statx_query = function(fd, path, flags, mask, record)
@@ -433,12 +376,13 @@ helpers.describe("private SQLite file: the C library's answers", function()
 			with_module({ luv = {}, ffi = ffi }, function(Private) refused(Private.admit(dir .. "/db")) end)
 		end)
 	end)
+end)
 
+helpers.describe("private SQLite file: the C library's own refusals", function()
 	helpers.it("refuses a record the C compiler laid out otherwise", function()
 		for _, call in ipairs({ "sizeof", "offsetof" }) do
 			with_folder(function(dir)
-				local C = setmetatable({}, { __index = real_ffi.C })
-				local ffi = interface(C, { [call] = function() return 27 end })
+				local ffi = ffi_with({}, { [call] = function() return 27 end })
 				with_module({ luv = {}, ffi = ffi }, function(Private) refused(Private.admit(dir .. "/db")) end)
 			end)
 		end

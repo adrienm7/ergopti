@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local Tree = require("core.fs.engine.source_tree")
 local Directory = require("core.fs.engine.native_directory")
@@ -16,18 +17,17 @@ local Directory = require("core.fs.engine.native_directory")
 --- Runs a body on a source tree of its own, then removes the tree.
 --- @param body function Receives the root.
 local function with_tree(body)
-	local root = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-tree-XXXXXX"))
-	for _, folder in ipairs({ "core", "core/fs", "core/tests", "tests", ".git", "latests" }) do
-		assert(uv.fs_mkdir(root .. "/" .. folder, 448))
-	end
-	assert(uv.fs_mkdir(root .. "/folder.lua", 448))
-	for _, file in ipairs({ "main.lua", "main.luac", "lua", ".hidden.lua", "core/a.lua", "core/fs/b.lua", "core/fs/c.toml",
-		"core/tests/d.lua", "tests/e.lua", ".git/f.lua", "latests/g.lua" }) do
-		assert(assert(io.open(root .. "/" .. file, "wb")):close())
-	end
-	local ok, err = pcall(body, root)
-	assert(os.execute(helpers.program("rm") .. " -rf '" .. root .. "'"))
-	if not ok then error(err, 0) end
+	Native.with_folder(function(root)
+		for _, folder in ipairs({ "core", "core/fs", "core/tests", "tests", ".git", "latests" }) do
+			assert(uv.fs_mkdir(root .. "/" .. folder, 448))
+		end
+		assert(uv.fs_mkdir(root .. "/folder.lua", 448))
+		for _, file in ipairs({ "main.lua", "main.luac", "lua", ".hidden.lua", "core/a.lua", "core/fs/b.lua", "core/fs/c.toml",
+			"core/tests/d.lua", "tests/e.lua", ".git/f.lua", "latests/g.lua" }) do
+			assert(assert(io.open(root .. "/" .. file, "wb")):close())
+		end
+		body(root)
+	end)
 end
 
 --- A listing relative to its root, sorted: the kernel's order is not promised.

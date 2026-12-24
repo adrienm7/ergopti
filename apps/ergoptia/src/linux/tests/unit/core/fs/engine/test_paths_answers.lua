@@ -10,29 +10,19 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local real_ffi = require("ffi")
 local MODULE = "core.fs.engine.paths"
 local Paths = require(MODULE)
 
---- Runs a body with some loaded modules and native functions replaced.
---- @param modules table Module name -> double, or false to make its require raise.
+--- Runs a body with some loaded modules and io.popen replaced.
+--- @param modules table See Native.with.
 --- @param popen function|nil Replaces io.popen.
 --- @param body function
 --- @return any What the body returned.
 local function with_doubles(modules, popen, body)
-	local saved, original_popen = {}, io.popen
-	for name, value in pairs(modules) do
-		saved[name] = { loaded = package.loaded[name], preload = package.preload[name] }
-		package.loaded[name] = value or nil
-		if value == false then package.preload[name] = function() error("absent in this fixture") end end
-	end
-	io.popen = popen or original_popen
-	local ok, result = pcall(body)
-	io.popen = original_popen
-	for name, entry in pairs(saved) do package.loaded[name], package.preload[name] = entry.loaded, entry.preload end
-	if not ok then error(result, 0) end
-	return result
+	return Native.with(modules, function() return Native.with({ popen = popen }, body) end)
 end
 
 --- An io.popen that no case may reach.
@@ -185,7 +175,9 @@ helpers.describe("paths: the shared tree", function()
 			helpers.assert_eq({ ok, root, closes }, { true, case[2], case[3] })
 		end
 	end)
+end)
 
+helpers.describe("paths: the shared tree of this driver", function()
 	helpers.it("is looked for once when found, and named in both places when it is not", function()
 		local Reader = require("core.fs.engine.regular_file_reader")
 		local original, probes, errors = Reader.open_source, 0, {}

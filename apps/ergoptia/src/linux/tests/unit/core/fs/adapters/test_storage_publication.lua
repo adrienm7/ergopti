@@ -11,6 +11,7 @@
 
 local Fixture = require("tests.support.core.fs.storage_adapter_fixture")
 local helpers, with_store = Fixture.helpers, Fixture.storage_cohort_fixture
+local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local Shell = require("core.process.adapters.shell_runner")
 
@@ -19,20 +20,7 @@ local Shell = require("core.process.adapters.shell_runner")
 --- @param body function
 --- @return any What the body returned.
 local function with_luv(overrides, body)
-	local loaded, preload = package.loaded.luv, package.preload.luv
-	if overrides then
-		local port = setmetatable({}, { __index = function(_, name)
-			if overrides[name] == false then return nil end
-			return overrides[name] or uv[name]
-		end })
-		package.loaded.luv = port
-	else
-		package.loaded.luv, package.preload.luv = nil, function() error("no luv in this fixture") end
-	end
-	local ok, result = pcall(body)
-	package.loaded.luv, package.preload.luv = loaded, preload
-	if not ok then error(result, 0) end
-	return result
+	return Native.with({ luv = overrides and Native.luv_with(overrides) }, body)
 end
 
 --- Asserts that a refused write left the store, its cache and no stage.
@@ -86,7 +74,9 @@ helpers.describe("storage publication: the stage", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("storage publication: the stage's descriptor", function()
 	helpers.it("is dropped when it did not close, and its descriptor is closed once", function()
 		for name, answer in pairs({ refused = function() return nil, "EIO" end, raising = function() error("raised") end,
 			unacknowledged = function() return 1 end }) do
@@ -127,7 +117,9 @@ helpers.describe("storage publication: the stage", function()
 			helpers.assert_eq(storage.path(), path)
 		end)
 	end)
+end)
 
+helpers.describe("storage publication: the stage without libuv", function()
 	helpers.it("uses the C library's exclusive creation when libuv lacks a call", function()
 		for _, overrides in ipairs({ false, { fs_open = false }, { fs_write = false }, { fs_close = false } }) do
 			with_store('{"a":1}', function(storage, _, path, _, write, read)

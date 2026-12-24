@@ -10,76 +10,42 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local real_ffi = require("ffi")
 local MODULE = "core.fs.engine.regular_file_writer"
+local luv_with, ffi_with, read, descriptors = Native.luv_with, Native.ffi_with, Native.read, Native.descriptors
 
 --- Runs a body over a fresh writer with native modules replaced.
---- @param doubles table { luv, ffi, open = io.open }
+--- @param doubles table See Native.with.
 --- @param body function Receives the writer and a folder of its own.
 local function with_writer(doubles, body)
-	local dir = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-identity-XXXXXX"))
-	local luv, ffi, original_open = package.loaded.luv, package.loaded.ffi, io.open
-	package.loaded.luv, package.loaded.ffi = doubles.luv or luv, doubles.ffi or ffi
-	io.open = doubles.open or original_open
-	local ok, err = pcall(function() body(helpers.fresh_module(MODULE), dir) end)
-	package.loaded.luv, package.loaded.ffi, io.open = luv, ffi, original_open
-	assert(os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'"))
-	if not ok then error(err, 0) end
-end
-
---- The real libuv with some calls replaced.
---- @param overrides table
---- @return table
-local function luv_with(overrides) return setmetatable(overrides, { __index = uv }) end
-
---- The real C interface with some library calls replaced.
---- @param overrides table
---- @return table
-local function ffi_with(overrides)
-	return setmetatable({ C = setmetatable(overrides, { __index = real_ffi.C }) }, { __index = real_ffi })
-end
-
---- Reads a file whole, nil when it does not exist.
---- @param path string
---- @return string|nil
-local function read(path)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
-
---- How many descriptors this process holds.
---- @return number
-local function descriptors()
-	local count, scan = 0, assert(uv.fs_scandir("/proc/self/fd"))
-	while uv.fs_scandir_next(scan) do count = count + 1 end
-	return count
+	Native.with_folder(function(dir)
+		Native.with_fresh(MODULE, doubles, function(Writer) body(Writer, dir) end)
+	end)
 end
 
 local ROUTES = { libuv = {}, ["C library"] = { luv = {} } }
 
-helpers.describe("exclusive write: what counts as an identity", function()
-	--- What a stage's owner answers when both reads report the given facts.
-	--- @param held table|nil Facts of the held descriptor.
-	--- @param current table|nil Facts at the name, the held ones by default.
-	--- @return table { same, removed, unlinks }
-	local function verdict(held, current)
-		local unlinks, answer = 0, nil
-		with_writer({ luv = luv_with({
-			fs_fstat = function() return held end,
-			fs_lstat = function() return current end,
-			fs_unlink = function() unlinks = unlinks + 1; return true end,
-		}) }, function(Writer, dir)
-			local stream, _, _, remove, _, same = Writer.open(dir .. "/stage", "wx")
-			answer = { same(), remove(), unlinks }
-			stream:close()
-		end)
-		return answer
-	end
+--- What a stage's owner answers when both reads report the given facts.
+--- @param held table|nil Facts of the held descriptor.
+--- @param current table|nil Facts at the name, the held ones by default.
+--- @return table { same, removed, unlinks }
+local function verdict(held, current)
+	local unlinks, answer = 0, nil
+	with_writer({ luv = luv_with({
+		fs_fstat = function() return held end,
+		fs_lstat = function() return current end,
+		fs_unlink = function() unlinks = unlinks + 1; return true end,
+	}) }, function(Writer, dir)
+		local stream, _, _, remove, _, same = Writer.open(dir .. "/stage", "wx")
+		answer = { same(), remove(), unlinks }
+		stream:close()
+	end)
+	return answer
+end
 
+helpers.describe("exclusive write: what counts as an identity", function()
 	helpers.it("is a pair of exact numbers, the same at the name", function()
 		local top = 2 ^ 53 - 1
 		for _, pair in ipairs({ { 7, 9 }, { 0, 0 }, { top, 1 }, { 1, top } }) do
@@ -104,7 +70,9 @@ helpers.describe("exclusive write: what counts as an identity", function()
 			end
 		end
 	end)
+end)
 
+helpers.describe("exclusive write: the identity the system reports", function()
 	helpers.it("is refused by a removal the system refuses", function()
 		for route, doubles in pairs({ libuv = { luv = luv_with({ fs_unlink = function() return nil, "EPERM" end }) },
 			["a raising libuv"] = { luv = luv_with({ fs_unlink = function() error("raised") end }) },
@@ -145,20 +113,20 @@ helpers.describe("exclusive write: what counts as an identity", function()
 	end)
 end)
 
-helpers.describe("exclusive write: the bytes at the name", function()
-	--- What the image proof answers once a stage holds "abc".
-	--- @param Writer table
-	--- @param dir string
-	--- @param keep boolean|nil
-	--- @return function image
-	local function staged(Writer, dir, keep)
-		local stream, _, _, _, image = Writer.open(dir .. "/stage", "wx", keep)
-		assert(stream:write("abc"))
-		assert(stream:close())
-		helpers.assert_eq(image("abc"), true)
-		return image
-	end
+--- What the image proof answers once a stage holds "abc".
+--- @param Writer table
+--- @param dir string
+--- @param keep boolean|nil
+--- @return function image
+local function staged(Writer, dir, keep)
+	local stream, _, _, _, image = Writer.open(dir .. "/stage", "wx", keep)
+	assert(stream:write("abc"))
+	assert(stream:close())
+	helpers.assert_eq(image("abc"), true)
+	return image
+end
 
+helpers.describe("exclusive write: the bytes at the name", function()
 	helpers.it("are proven by a complete read and an acknowledged close", function()
 		local Reader = require("core.fs.engine.regular_file_reader")
 		local original = Reader.open
@@ -193,7 +161,9 @@ helpers.describe("exclusive write: the bytes at the name", function()
 			if not ok then error(err, 0) end
 		end
 	end)
+end)
 
+helpers.describe("exclusive write: a name it cannot classify", function()
 	helpers.it("are refused when the name cannot be classified", function()
 		local broken = false
 		local function statx_with(answer)
@@ -259,11 +229,7 @@ end
 
 helpers.describe("diagnostic pin: refusals", function()
 	helpers.it("refuses every later pin once a close was not acknowledged", function()
-		for name, case in pairs({
-			["libuv refuses"] = { luv = luv_with({ fs_close = function(fd) uv.fs_close(fd); return nil, "EIO" end }) },
-			["libuv raises"] = { luv = luv_with({ fs_close = function(fd) uv.fs_close(fd); error("raised") end }) },
-			["C refuses"] = { luv = {}, ffi = ffi_with({ close = function(fd) real_ffi.C.close(fd); return -1 end }) },
-		}) do
+		for name, case in pairs(Native.unacknowledged_closes()) do
 			with_writer(case, function(Writer, dir)
 				local answer = { Writer.open(dir .. "/report", "wx", true) }
 				answer[1]:close()
@@ -293,7 +259,9 @@ helpers.describe("diagnostic pin: refusals", function()
 				end
 			end)
 	end)
+end)
 
+helpers.describe("diagnostic pin: a stream or a descriptor that fails", function()
 	helpers.it("keeps the file it created when no stream opens, and owes nothing once closed", function()
 		for name, case in pairs({
 			refused = { function() return nil, "too many files", 24 end, 24, true },
