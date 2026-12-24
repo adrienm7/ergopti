@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Recorders = require("tests.support.layouts.keyboard_slot_ports")
 
 local M = {}
 
@@ -59,13 +60,7 @@ local function port(world, name)
 end
 
 local function install_platform(world)
-	local logger = helpers.make_logger_stub()
-	logger.error = function() world.errors = world.errors + 1 end
-	package.loaded["core.logger.engine.logger"] = logger
-	package.loaded["core.timing.engine.deferred_work"] = { after = function(delay, run, name)
-		world.deferred[#world.deferred + 1] = { delay = delay, run = run, name = name }
-		return true
-	end }
+	Recorders.install_recorders(world)
 	local timings = require("core.timing.engine.timings")
 	package.loaded["core.timing.engine.timings"] = setmetatable({ sec = function(_, key)
 		return ({ post_install_refresh_ms = 5, tis_call_delay_ms = 3 })[key] or 0
