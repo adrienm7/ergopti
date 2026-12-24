@@ -35,7 +35,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { withMeasuredFonts } = require('../lib/measured-fonts.cjs');
+const { proveFonts, withMeasuredFonts } = require('../lib/measured-fonts.cjs');
 const { LANGUAGES, measureDocument } = require('../lib/visual-geometry/views.cjs');
 const { proveRules } = require('../lib/visual-geometry/proofs.cjs');
 const { walkApp, walkSite } = require('../lib/visual-geometry/walks.cjs');
@@ -98,6 +98,7 @@ function readArguments(args) {
 async function measure(options, browser) {
 	const defects = collector();
 	let renderings = 0;
+	await proveFonts(browser);
 	await proveRules(browser);
 	const walk = options.part === 'app' ? walkApp : walkSite;
 	const times = await walk({ ...options, browser, workers: WORKERS }, async (rendering) => {
