@@ -213,9 +213,12 @@ func OpenTunnel(ctx context.Context, upstream Upstream, authority string, auth A
 	// this one, because NTLM binds the sign-in to the TCP connection.
 	if response.Close {
 		current.conn.Close()
-		if current, err = dial(ctx, upstream, timings); err != nil {
-			return nil, err
+		// current stays set on failure: the deferred close still reads it.
+		next, dialErr := dial(ctx, upstream, timings)
+		if dialErr != nil {
+			return nil, dialErr
 		}
+		current = next
 		current.conn.SetDeadline(deadline)
 	}
 	security, err := auth.NewContext(scheme, upstream.host)
