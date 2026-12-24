@@ -216,6 +216,10 @@
 				"reason": "A gesture recognises PowerShell as a terminal foreground.",
 				"sites": ["_GestureIsTerminalForeground"]
 			},
+			"gestures/engine/radio_actions.ahk": {
+				"reason": "The Wi-Fi and Bluetooth switches reach the Windows radio API from a PowerShell worker, and log one that did not start.",
+				"sites": ["GestureSysRadioToggle"]
+			},
 			"gestures/engine/system_actions.ahk": {
 				"reason": "Emptying the Recycle Bin runs a PowerShell worker and logs its failure.",
 				"sites": ["GestureSysEmptyTrash", "_GestureSysEmptyTrashDone"]

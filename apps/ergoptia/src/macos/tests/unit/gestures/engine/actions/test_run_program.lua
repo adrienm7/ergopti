@@ -126,6 +126,41 @@ helpers.describe("private run_program real action/preferences chain", function()
 		end)
 	end)
 
+	--- Runs one workflow step through the real registry, as the workflow owner does.
+	local function run_step(actions, action, parameter)
+		return require("shortcuts.engine.workflows.step_value").run(action, parameter, {
+			parameter_spec = actions.get_action_parameter_spec, validate = actions.validate_action_parameter,
+			execute = function(id, binding) return actions.execute_single(id, binding) ~= false end })
+	end
+
+	helpers.it("runs the program a workflow step carries, not a stored one (workflow-parameters)", function()
+		with_program(function(actions, _, _, _, tasks)
+			local program = '{"version":1,"executable":"/private/step","arguments":["a b"]}'
+			helpers.assert_eq(run_step(actions, "run_program", program), true)
+			helpers.assert_eq(tasks[1].request.executable, "/private/step")
+			helpers.assert_eq(tasks[1].request.arguments, { "a b" })
+			helpers.assert_eq(tasks[1].activations, 1, "the program is still admitted once its step has ended")
+			tasks[1]:complete()
+			helpers.assert_eq(actions.get_action_parameter("workflow_step", "run_program"), "")
+			helpers.assert_eq(run_step(actions, "run_program", "not a program"), false)
+			helpers.assert_eq(run_step(actions, "run_program", nil), false)
+			helpers.assert_eq(run_step(actions, "lock_screen", "a value"), false)
+			helpers.assert_eq(#tasks, 1)
+		end)
+	end)
+
+	helpers.it("a workflow step asks before log out, restart and shut down (workflow-parameters)", function()
+		with_program(function(actions, _, _, _, tasks)
+			local asked = 0
+			package.loaded["gestures.engine.action_confirm"] = { ask = function() asked = asked + 1 end }
+			for index, action in ipairs({ "log_out", "restart_computer", "shut_down" }) do
+				helpers.assert_eq(run_step(actions, action, nil), true)
+				helpers.assert_eq(asked, index, action)
+			end
+			helpers.assert_eq(#tasks, 0, "nothing runs before the answer")
+		end)
+	end)
+
 	helpers.it("retains running child debt before accepting parameter replacement", function()
 		with_program(function(actions, auxiliary, _, _, tasks, _, scalar)
 			helpers.assert_eq(actions.run_program("tap_3"), true)

@@ -11,6 +11,7 @@
  * ==============================================================================
  */
 
+/* global hostCatalogue -- declared in every host function by bindHostGlobals */
 'use strict';
 
 const assert = require('node:assert/strict');
@@ -85,11 +86,11 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 	{
 		id: 'paths_editor',
 		bridge: 'hsPaths',
-		// The hosts send the strings with the data; the fake host reads the
-		// French catalogue the page is served beside.
+		// The hosts send the strings with the data; the fake host reads
+		// them as a native host does (hostCatalogue).
 		host: async function (message) {
 			if (!message || message.action !== 'ready') return;
-			const strings = await (await fetch('../../core/i18n/data/locales/fr.json')).json();
+			const strings = await hostCatalogue();
 			window.initData({
 				configDir: 'D:\\Ergopti\\config\\',
 				defaultConfigDir: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\`,
@@ -105,7 +106,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 		bridge: 'hsPersonalInfo',
 		host: async function (message) {
 			if (!message || message.action !== 'ready') return;
-			const strings = await (await fetch('../../core/i18n/data/locales/fr.json')).json();
+			const strings = await hostCatalogue();
 			window.initData({
 				strings,
 				fields: [
@@ -520,7 +521,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 			if (!message || message.action !== 'ready') return;
 			const read = async (rel) => (await fetch('../../' + rel)).json();
 			window.initData({
-				strings: await read('core/i18n/data/locales/fr.json'),
+				strings: await hostCatalogue(),
 				catalogue: await read('shortcuts/data/workflows/steps.json'),
 				vocabulary: await read('shortcuts/data/actions/send_keys.json'),
 				timings: { wait_max_ms: 600000 },
@@ -566,7 +567,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 			const presets = starters.presets;
 			presets[1].images = [{ id: 'button', file: 'button.png', enabled: true, threshold: 0.92 }];
 			window.initData({
-				strings: await read('core/i18n/data/locales/fr.json'),
+				strings: await hostCatalogue(),
 				os: 'linux',
 				defaults: await read('shortcuts/data/auto_click_defaults.json'),
 				doc: { version: starters.version, active: 'vscode', presets: presets },

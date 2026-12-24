@@ -6,6 +6,7 @@
 # the other workflows a release depends on, then runs those jobs again,
 # three times at most each and half an hour apart, never one that ran and failed
 # (tools/ci/rerun-unstarted.cjs decides and names them in the summary).
+# Before that, it publishes the site the run tested (tools/ci/dev-site-publication.cjs).
 # It starts with the push, not on workflow_run: GitHub reads that kind from the
 # default branch alone, and main only moves with a release, so it never ran.
 # Each push has its own wait and no concurrency group: when a newer push replaced
@@ -28,7 +29,7 @@ jobs:
     timeout-minutes: 355
     permissions:
       contents: read
-      # Reads the jobs and asks for their re-run.
+      # Reads the jobs, publishes the tested site and asks for a re-run.
       actions: write
       # Reads why GitHub cancelled a job.
       checks: read

@@ -78,6 +78,8 @@ GestureActionParameterKey(BindingId, ActionName) {
 
 GestureGetActionParameter(BindingId, ActionName) {
 		global GestureActionParameters, ConfigurationFile
+		if WorkflowStepIsBinding(BindingId)
+				return WorkflowStepValueOf(BindingId, ActionName)
 		Key := GestureActionParameterKey(BindingId, ActionName)
 		; Nothing stored reads "" whether or not the binding is retired, and only a
 		; stored value is reported: the retirement judgement (a slot catalogue

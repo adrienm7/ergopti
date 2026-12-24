@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const { ownPhase, requestActiveCancellation } = require('./run-linux-managed-http-native.cjs');
 const { payloadInventory, refusalSite } = require('./run-linux-updater-archive-native.cjs');
 const { endUpdaterRun } = require('./lib/updater-run-end.cjs');
+const { failedCases } = require('./lib/linux-updater-fixture-cases.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const NATIVE_TEMP_PARENT = '/var/tmp/ergopti-cloud-validation';
 const ABIS = ['luajit', 'lua5.4'];
@@ -678,7 +679,8 @@ async function run({
 							selected +
 							' ' +
 							abi +
-							': native prerequisites or original assertions failed; private evidence retained.'
+							': native prerequisites or original assertions failed; private evidence retained. ' +
+							failedCases(LABELS[selected], result)
 					);
 				}
 			}

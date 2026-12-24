@@ -107,6 +107,7 @@ global _BundleBootSweep := ""
 #Include ../../fs/adapters/file_system.ahk
 #Include ../../process/adapters/lifecycle.ahk
 #Include *i ../../../build/bundle_inventory.ahk
+#Include bundle_receipt.ahk
 
 
 
@@ -178,6 +179,17 @@ _Bundle_WriteMarker(BundleDir) {
 	return true
 }
 
+; Whether one extracted file holds the bytes its inventory row names.
+; @param Dir {String} The tree it belongs to.
+; @param Row {Array} Its path, size and digest.
+; @return {Boolean} False as well when it cannot be read.
+_Bundle_AssetIsShipped(Dir, Row) {
+	try Bytes := FSReadBytesStrict(Dir . "\" . StrReplace(Row[1], "/", "\"))
+	catch
+		return false
+	return Bytes.Size == Row[2] and _CryptoSha256Cng(Bytes) == Row[3]
+}
+
 ; The compiled inventory comes from the same selected bytes as the embedded ZIP.
 ; Additional runtime caches are allowed; every shipped asset remains immutable.
 _Bundle_VerifyStaging(StagingDir, Inventory := unset) {
@@ -204,8 +216,7 @@ _Bundle_VerifyStaging(StagingDir, Inventory := unset) {
 			if Seen.Has(Key)
 				return false
 			Seen[Key] := true
-			Bytes := FSReadBytesStrict(StagingDir . "\" . StrReplace(Row[1], "/", "\"))
-			if Bytes.Size != Row[2] or _CryptoSha256Cng(Bytes) != Row[3]
+			if !_Bundle_AssetIsShipped(StagingDir, Row)
 				return false
 		}
 		return true
@@ -234,7 +245,12 @@ _Bundle_LiveTreeCanSkip(BundleDir, ExistingMarker, Inventory := unset) {
 		or !_Bundle_IsStamped(BUNDLE_COMMIT, "BUNDLE_COMMIT")
 		or ExistingMarker != _Bundle_BuildMarker())
 		return false
-	return _Bundle_VerifyStaging(BundleDir, Inventory?)
+	if !IsSet(Inventory) {
+		if !IsSet(_Bundle_CompiledAssetInventory)
+			return false
+		Inventory := _Bundle_CompiledAssetInventory()
+	}
+	return _Bundle_Admit(BundleDir, Inventory)
 }
 
 ; Atomically reserve a sibling on the bundle volume. Naming identifies an
@@ -571,8 +587,9 @@ Bundle_Init() {
 		try DirCreate(ParentDir)
 	}
 	; A matching marker is metadata, not proof that the prior extraction is
-	; complete. Verify the live tree before accepting the fast path so a partial
-	; or externally damaged bundle repairs itself on the next compiled boot.
+	; complete. The live tree must be the one a complete verification accepted
+	; (bundle_receipt.ahk) or pass one now, so a partial or externally damaged
+	; bundle repairs itself on the next compiled boot.
 	if _Bundle_LiveTreeCanSkip(BundleDir, Existing) {
 		OutputDebug("[bundle] Marker matches '" . BUNDLE_VERSION . "' — skipping extraction.")
 		ReloadTakeOver_Own(_Bundle_SweepAtBoot.Bind(BundleDir))
@@ -600,5 +617,6 @@ Bundle_Init() {
 	if (Failure != "")
 		_Bundle_Fail("installation", Failure)
 	OutputDebug("[bundle] Extracted bundle version '" . BUNDLE_VERSION . "' to " . BundleDir)
+	_Bundle_WriteReceipt(BundleDir, _Bundle_CompiledAssetInventory())
 	ReloadTakeOver_Own(_Bundle_SweepAtBoot.Bind(BundleDir))
 }

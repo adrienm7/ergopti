@@ -94,6 +94,7 @@
 		"editor.formatOnSaveMode": "file"
 	},
 	"conventionalCommits.scopes": [
+		"actions-catalog",
 		"agents",
 		"ai",
 		"analysis",

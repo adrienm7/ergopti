@@ -34,7 +34,7 @@ same finger for a given letter every time, preparing the next keystroke
 early, and keeping the hands still.
 
 So the habit that matters most is consistency, which touch typing builds on
-purpose. It is also the method every optimised layout assumes: a layout's
+purpose. It is also the method every optimized layout assumes: a layout's
 finger assignments only help if you follow them. Learning it, or relearning
 on a new layout, means a slow start, often a
 [plateau](term:learning-plateau), then steady progress you can track with a

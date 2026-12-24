@@ -30,7 +30,7 @@ Caps Lock is easy to leave on by mistake. Caps Word solves that: you turn it
 on, type a word such as `NASA` or `MAX_SIZE`, and it turns off by itself at the
 end of the word.
 
-In QMK, Caps Word capitalises letters and turns `-` into `_`, which helps when
+In QMK, Caps Word capitalizes letters and turns `-` into `_`, which helps when
 typing constant names in code. It stops at a space or any key other than
 letters, digits, `-`, `_`, Delete or Backspace, and after five seconds of
 idle time. You can turn it on with its own key or by pressing both Shift keys
@@ -44,7 +44,7 @@ reads the typed text does not have that problem.
 
 [Ergoptia](page:ergoptia-features) offers CapsWord on Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}
 as an action you can put on a key or a tap-hold. It ends on a word delimiter of
-the hotstring catalogue, after an idle delay, or on a mouse or touchpad click,
+the hotstring catalog, after an idle delay, or on a mouse or touchpad click,
 each of which you can configure.
 
 ::demo{name="caps-word-demo"}

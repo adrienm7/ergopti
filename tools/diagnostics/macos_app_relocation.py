@@ -18,9 +18,13 @@ for one launch-gate scenario and left exactly as it was found:
    runner cannot answer that prompt, so the gate writes the approved
    quarantine flags itself; LaunchServices then mounts and runs the bundle
    exactly as for a user (probe run 43189848716). The private
-   SecTranslocateCreateSecureDirectoryForURL is refused there with EPERM.
+   SecTranslocateCreateSecureDirectoryForURL is refused there with EPERM. The
+   mount is read-only, so the account could never update that copy: the
+   launcher copies itself to ~/Applications and hands over to the copy
+   (UserOwnedLocationRelocation.swift), which is the one that must then live.
 
-Every location lives under ~/gitcfg, which the runner reset owns.
+Every location lives under ~/gitcfg, which the runner reset owns, but the copy
+the launcher makes of itself; leave() removes that one.
 
 macOS reports a bundle path in its decomposed file-system spelling (NFD): the
 precomposed "Léa" the gate opens runs as "e" plus U+0301 in ps(1) and in the
@@ -65,6 +69,12 @@ def same_path_text(left, right):
     return unicodedata.normalize("NFC", str(left)) == unicodedata.normalize("NFC", str(right))
 
 
+def commands_of(process_table):
+    """The commands of a `ps -axo pid=,command=` table."""
+    rows = (line.strip().split(None, 1) for line in process_table.splitlines())
+    return [row[1] for row in rows if len(row) == 2]
+
+
 def quarantine_stamp(flags=APPROVED_QUARANTINE_FLAGS, now=time.time, identifier=uuid.uuid4):
     """A browser-download quarantine value carrying the given flags."""
     return f"{flags};{int(now()):x};Safari;{str(identifier()).upper()}"
@@ -85,11 +95,21 @@ class Relocation:
         self.folder = self.home / folder
         self.link = self.home / link if link else None
         self.moved = self.folder / self.installed.name
+        # Where the launcher puts itself when the account cannot update it in place.
+        self.own_copy = (
+            self.home / "Applications" / self.installed.name if scenario == "translocated" else None
+        )
+        self.own_folder_existed = True
 
     def enter(self):
         """Return the bundle path to open; the installed path is empty until leave()."""
         if self.folder.exists() or self.folder.is_symlink():
             raise RuntimeError(f"The relocation folder already exists: {self.folder}")
+        if self.own_copy is not None:
+            # The launcher would start that copy instead of making its own.
+            if self.own_copy.exists() or self.own_copy.is_symlink():
+                raise RuntimeError(f"The user already has a copy: {self.own_copy}")
+            self.own_folder_existed = self.own_copy.parent.is_dir()
         self.folder.mkdir(parents=True)
         shutil.move(str(self.installed), str(self.moved))
         if self.link is not None:
@@ -116,11 +136,7 @@ class Relocation:
         A translocated launch runs from a mount whose name macOS chooses, so it
         is found by shape; it must be a translocation of this bundle's name.
         """
-        commands = [
-            parts[1]
-            for parts in (line.strip().split(None, 1) for line in process_table.splitlines())
-            if len(parts) == 2
-        ]
+        commands = commands_of(process_table)
         if self.scenario == "translocated":
             suffix = f"/d/{self.installed.name}/{LAUNCHER_RELATIVE}"
             for command in commands:
@@ -132,6 +148,17 @@ class Relocation:
             for command in commands:
                 if same_path_text(command, bundle / LAUNCHER_RELATIVE):
                     return Path(command[: -len("/" + LAUNCHER_RELATIVE)])
+        return None
+
+    def find_own_copy(self, process_table):
+        """The copy the launcher made of itself, once it alone runs, or None."""
+        launchers = [
+            command
+            for command in commands_of(process_table)
+            if command.endswith(f"/{self.installed.name}/{LAUNCHER_RELATIVE}")
+        ]
+        if len(launchers) == 1 and same_path_text(launchers[0], self.own_copy / LAUNCHER_RELATIVE):
+            return self.own_copy
         return None
 
     def translocation_mounts(self):
@@ -163,6 +190,11 @@ class Relocation:
                     )
             if self.moved.exists():
                 self.runner(["xattr", "-dr", "com.apple.quarantine", str(self.moved)], check=True)
+        if self.own_copy is not None:
+            if self.own_copy.exists():
+                shutil.rmtree(self.own_copy)
+            if not self.own_folder_existed and self.own_copy.parent.is_dir():
+                self.own_copy.parent.rmdir()
         if self.moved.exists():
             shutil.move(str(self.moved), str(self.installed))
         if self.link is not None and self.link.is_symlink():

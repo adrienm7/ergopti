@@ -2,7 +2,7 @@
 #
 # The single source of truth for every bindable action (gestures, keyboard
 # slots, tap-holds). No driver reads this file at runtime:
-# tools/codegen/codegen-action-catalogue.cjs turns it into one generated
+# codegen-action-catalogue.cjs turns it into one generated
 # catalogue per driver (macos/_generated/action_catalogue.lua and
 # linux/_generated/action_catalogue.lua, which filter the data they share in
 # _shared/shortcuts/engine/actions/catalogue_data.lua, and
@@ -297,6 +297,50 @@ requires_linux = ["session:x11", "tool:xdotool"]
 platform = "all"
 requires_linux = ["session:x11", "tool:xdotool"]
 
+# One click, or a turn of the wheel, where the pointer is. Linux sends both
+# through xdotool, which only reaches an X11 session. The Windows sequences
+# release the held modifiers first (Send without {Blind}), as the other two do;
+# each wheel turn is [gestures] scroll_action_notches of the timing constants.
+[sg_actions.left_click]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{Click}"
+
+[sg_actions.right_click]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{Click Right}"
+
+[sg_actions.middle_click]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{Click Middle}"
+
+[sg_actions.double_click]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{Click 2}"
+
+[sg_actions.scroll_up]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{WheelUp 3}"
+
+[sg_actions.scroll_down]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{WheelDown 3}"
+
+[sg_actions.scroll_left]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{WheelLeft 3}"
+
+[sg_actions.scroll_right]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{WheelRight 3}"
+
 [sg_actions.lookup]
 platform = "hs"
 reason_ahk = "platform_reason.action_lookup_is_macos_dictionary"
@@ -586,6 +630,61 @@ platform = "all"
 emit_ahk_key = "Up"
 emit_ahk_mods = ["super"]
 emit_linux = "super+Up"
+
+# The windows without a shortcut of their own on every system. macOS and Windows
+# move them through their own window API, Linux through wmctrl on X11 only: no
+# Wayland protocol lets one application move another one's window. The zones are
+# _shared/shortcuts/engine/actions/window_zones.lua.
+[sg_actions.minimize_window]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool", "tool:xprop"]
+
+[sg_actions.snap_top]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.snap_bottom]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.snap_top_left]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.snap_top_right]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.snap_bottom_left]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.snap_bottom_right]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.center_window]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+# Win+Shift+Arrow and Super+Shift+Arrow (GNOME, KDE Plasma) are the desktops'
+# own shortcuts, so they work under Wayland too.
+[sg_actions.window_screen_left]
+platform = "all"
+emit_ahk_key = "Left"
+emit_ahk_mods = ["super", "shift"]
+emit_linux = "super+shift+Left"
+
+[sg_actions.window_screen_right]
+platform = "all"
+emit_ahk_key = "Right"
+emit_ahk_mods = ["super", "shift"]
+emit_linux = "super+shift+Right"
+
+[sg_actions.always_on_top_toggle]
+platform = "ahk,linux"
+reason_hs = "platform_reason.action_window_level_is_its_applications_on_macos"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop"]
 
 # --- Espaces / bureaux virtuels ---
 
@@ -893,6 +992,13 @@ platform = "all"
 emit_ahk_key = "Media_Prev"
 emit_ahk_mods = []
 
+[sg_actions.track_stop]
+platform = "ahk,linux"
+emit_ahk_key = "Media_Stop"
+emit_ahk_mods = []
+reason_hs = "platform_reason.action_media_stop_key_is_not_on_macos"
+equivalent_hs = ["track_play"]
+
 # --- Captures d'écran ---
 
 [sg_actions.screenshot_window_clipboard]
@@ -966,6 +1072,45 @@ emit_ahk_mods = ["super"]
 # macOS pmset displaysleepnow, Windows SC_MONITORPOWER, Linux DPMS off (X11).
 platform = "all"
 requires_linux = ["session:x11", "tool:xset"]
+
+# macOS pmset and System Events, Windows SetSuspendState and shutdown.exe,
+# Linux logind and the desktop's session manager. None needs administrator
+# rights, and none forces an application with an unsaved document to close.
+[sg_actions.sleep_computer]
+platform = "all"
+requires_linux = ["tool:systemctl"]
+
+[sg_actions.log_out]
+platform = "all"
+requires_linux = ["tool:gdbus", "tool:loginctl"]
+confirm = true
+
+[sg_actions.restart_computer]
+platform = "all"
+requires_linux = ["tool:gdbus", "tool:systemctl"]
+confirm = true
+
+[sg_actions.shut_down]
+platform = "all"
+requires_linux = ["tool:gdbus", "tool:systemctl"]
+confirm = true
+
+# networksetup on macOS, the Windows.Devices.Radios API on Windows (netsh needs
+# administrator rights), NetworkManager on Linux.
+[sg_actions.wifi_toggle]
+platform = "all"
+requires_linux = ["tool:nmcli"]
+
+[sg_actions.bluetooth_toggle]
+platform = "ahk,linux"
+reason_hs = "platform_reason.action_bluetooth_power_is_not_public_on_macos"
+requires_linux = ["tool:bluetoothctl"]
+
+# Linux opens the first process viewer installed (gestures/engine/system_actions.lua).
+[sg_actions.open_task_manager]
+platform = "all"
+emit_ahk_key = "Escape"
+emit_ahk_mods = ["ctrl", "shift"]
 
 [sg_actions.toggle_dark_mode]
 # macOS System Events appearance, Windows the Personalize registry values plus
@@ -1093,6 +1238,16 @@ confirm = true
 # system is mounted from.
 platform = "all"
 requires_linux = ["tool:lsblk", "tool:udisksctl"]
+
+# Linux switches the setting of the running desktop (GNOME, Cinnamon, KDE Plasma,
+# Xfce) or of the notification daemon (dunst, SwayNC); mako is left out, because
+# its mode does nothing unless the user configured it.
+[sg_actions.do_not_disturb_toggle]
+platform = "linux"
+reason_ahk = "platform_reason.action_do_not_disturb_is_not_public"
+reason_hs = "platform_reason.action_do_not_disturb_is_not_public"
+equivalent_ahk = ["notification_center"]
+equivalent_hs = ["notification_center", "run_apple_shortcut"]
 
 [sg_actions.clear_notifications]
 # Best effort: the notification daemons that expose a command (dunst, mako,
@@ -1367,6 +1522,18 @@ platform = "all"
 platform = "all"
 requires_linux = ["tool:xclip", "tool:xdg-open"]
 
+# The system voice reads the selected text; the same action stops it. The text
+# never leaves the computer. Linux speaks through Speech Dispatcher, which
+# GNOME and KDE Plasma install.
+[sg_actions.speak_selection]
+platform = "all"
+requires_linux = ["tool:xclip", "tool:spd-say"]
+
+# Explorer's setting on Windows, for every window; the file manager's own
+# shortcut on macOS (it works in an open or save dialog too) and Linux.
+[sg_actions.hidden_files_toggle]
+platform = "all"
+
 [sg_actions.search_web]
 platform = "all"
 # Linux reads the query from the X11 primary selection and opens the result.
@@ -1428,7 +1595,7 @@ parameter = "llm_prompt"
 
 [sg_actions.llm_predict_raw]
 # One ready-made action per built-in prompt profile of
-# _shared/ai/data/profiles.json (tools/test/test-llm-prompt-actions-single-source.cjs
+# _shared/ai/data/profiles.json (test-llm-prompt-actions-single-source.cjs
 # pins the set): llm_prompt_prediction with that profile and the AI menu's
 # prediction count, so an official prompt needs no parameter to bind.
 platform = "all"
@@ -1931,8 +2098,16 @@ items = [
     "--",
     "#grp_input",
     "##mouse_nav",
+    "left_click",
+    "right_click",
+    "middle_click",
+    "double_click",
     "left_click_toggle",
     "right_click_toggle",
+    "scroll_up",
+    "scroll_down",
+    "scroll_left",
+    "scroll_right",
     "lookup",
     "app_switcher",
     "system_app_switcher",
@@ -1991,7 +2166,18 @@ items = [
     "fullscreen",
     "snap_left",
     "snap_right",
+    "snap_top",
+    "snap_bottom",
+    "snap_top_left",
+    "snap_top_right",
+    "snap_bottom_left",
+    "snap_bottom_right",
+    "center_window",
     "maximize",
+    "minimize_window",
+    "window_screen_left",
+    "window_screen_right",
+    "always_on_top_toggle",
     "--",
     "##spaces",
     "space_prev",
@@ -2090,6 +2276,7 @@ items = [
     "track_play",
     "track_next",
     "track_prev",
+    "track_stop",
     "--",
     "##screenshot",
     "screenshot_window_clipboard",
@@ -2108,8 +2295,15 @@ items = [
     "spotlight",
     "show_desktop",
     "sleep_displays",
+    "sleep_computer",
+    "log_out",
+    "restart_computer",
+    "shut_down",
     "toggle_dark_mode",
     "mic_mute_toggle",
+    "wifi_toggle",
+    "bluetooth_toggle",
+    "open_task_manager",
     "clear_clipboard",
     "center_mouse",
     "open_app",
@@ -2124,6 +2318,7 @@ items = [
     "empty_trash",
     "eject_all_disks",
     "clear_notifications",
+    "do_not_disturb_toggle",
     "--",
     "##file_actions",
     "remove_quarantine_selection",
@@ -2131,6 +2326,7 @@ items = [
     "make_executable_selection",
     "open_terminal_here",
     "new_text_file_here",
+    "hidden_files_toggle",
     "--",
     "##system_actions",
     "screen_capture",
@@ -2148,6 +2344,7 @@ items = [
     "activity_simulation",
     "display_mirror_toggle",
     "search_web",
+    "speak_selection",
     "copy_selected_path",
     "teleport_mouse",
     "spotlight_mouse",

@@ -7,9 +7,10 @@ term: Colemak-DH
 aliases: [Colemak Mod-DH, Colemak-DHm, Mod-DH]
 category: layouts
 demo: keyboard-geometry-switcher
-summary: Colemak-DH is a variant of Colemak that moves the D and H keys, and a few others, out of the hard-to-reach centre columns. Each letter keeps its finger.
+summary: Colemak-DH is a variant of Colemak that moves the D and H keys, and a few others, out of the hard-to-reach center columns. Each letter keeps its finger.
 description: What Colemak Mod-DH is, what it changes from Colemak, and why it has versions for ISO, ANSI and matrix keyboards.
 related_terms: [colemak, angle-mod, wide-mod, ortholinear-keyboard, lateral-stretch-bigram]
+related: ['layout:colemak-dh']
 sources:
   - title: Colemak Mod-DH
     url: https://colemakmods.github.io/mod-dh/
@@ -23,11 +24,11 @@ last_reviewed: 2026-12-22
 ---
 
 The name says what it does: it moves the `D` and `H` keys. On standard
-[Colemak](term:colemak) these frequent letters sit in the centre columns,
+[Colemak](term:colemak) these frequent letters sit in the center columns,
 which the index fingers reach with a sideways stretch. Colemak-DH places them
 on easier keys and puts `G` back where it is on QWERTY.
 
-The project says this cuts use of the centre columns by about half. On the
+The project says this cuts use of the center columns by about half. On the
 left hand it also applies the [angle mod](term:angle-mod) to `Z`, `X` and
 `C`. Because no letter changes finger, current Colemak users can switch
 without relearning everything.
@@ -37,3 +38,6 @@ May 2017 that was undone in October 2020. There are separate versions for [ISO](
 [ANSI](term:ansi-keyboard) and matrix-like boards such as
 [ortholinear keyboards](term:ortholinear-keyboard). The matrix one was once
 called Colemak-DHm. Colemak's own site calls Mod-DH an unofficial variant.
+
+[Why Colemak-DH moved D and H](post:why-colemak-dh-moved-d-and-h) tells the criticism it
+answers and the effort model behind it.

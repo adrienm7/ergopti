@@ -7,8 +7,26 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 
-// Host prerequisites a check may declare; host-prerequisites.cjs probes each.
-const HOST_PREREQUISITES = Object.freeze(['python3', 'pwsh', 'symlink', 'git-long-paths']);
+// Host prerequisites a check may declare; host-prerequisites.cjs probes each. The
+// names stay here: most checks load this inventory, and none needs the probes.
+const HOST_PREREQUISITES = Object.freeze([
+	'7z',
+	'bzip2',
+	'cc',
+	'dpkg-deb',
+	'git-long-paths',
+	'go',
+	'llvm',
+	'lua',
+	'lua5.4',
+	'luajit',
+	'makensis',
+	'pwsh',
+	'python',
+	'python3',
+	'symlink',
+	'xmllint'
+]);
 
 function requireInventory(condition, message) {
 	if (!condition) throw new Error(`Invalid JS feature inventory: ${message}`);

@@ -2,7 +2,7 @@
 type: term
 slug: qmk
 locale: fr
-translates: '9f83528f7d7e'
+translates: 'a940be6ce981'
 title: QMK
 term: QMK
 aliases: [micrologiciel QMK, QMK Firmware, Quantum Mechanical Keyboard Firmware]

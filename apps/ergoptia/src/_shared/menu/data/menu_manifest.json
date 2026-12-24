@@ -4256,6 +4256,17 @@
 				"hs",
 				"linux"
 			]
+		},
+		{
+			"type": "command",
+			"id": "keyboards_editor_open",
+			"i18n": "menu.tapholds.keyboards",
+			"platforms": [
+				"hs",
+				"linux"
+			],
+			"unavailable": "grey",
+			"reason_key": "platform_reason.keyboards_apart_need_the_key_source"
 		}
 	],
 	"about_source_menu": [

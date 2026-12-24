@@ -2,7 +2,7 @@
 type: term
 slug: snippet
 locale: fr
-translates: '9a3c5aa22db7'
+translates: '81107cf40c5f'
 title: Extrait
 term: Extrait
 aliases: [extrait de texte, extrait de code, modèle de texte, snippet, boilerplate]
@@ -32,3 +32,6 @@ Les éditeurs de code proposent les extraits dans un menu ou pendant la complét
 [abréviation](term:abbreviation), dans toutes les applications. Les hotstrings
 personnels d’Ergoptia peuvent servir d’extraits : une entrée de type modèle peut placer
 le curseur avec `{cursor}` et insérer le presse-papiers ou la date.
+
+Des extraits rangés dans un autre logiciel peuvent aussi y être repris : c’est le sujet
+de l’article [sur l’import des extraits](article:how-to-import-snippets).

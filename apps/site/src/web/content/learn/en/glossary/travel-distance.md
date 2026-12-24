@@ -35,7 +35,7 @@ the home row, needs one. A more exact model tracks where each finger was
 before. genkey squares its distances instead of taking the root, and makes
 sideways moves cost more, so long moves count more than short ones.
 
-In Ergopti's analyser, `distance` is the mean distance per typed character from
+In Ergopti's analyzer, `distance` is the mean distance per typed character from
 each pressed key's finger home key to that key, with held modifiers included
 and 19.05 mm per key unit (the usual key spacing). A wide modifier is pressed
 at its end nearest the hand. Each finger's part can be weighted differently in

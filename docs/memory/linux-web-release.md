@@ -474,6 +474,23 @@ are common to every keyboard, but the first key's hold lives under the code of t
 lookup by code in the engine goes through `native`, and a new read of the base engine's state from outside through
 `key_code`; `keyboards-apart` plays both keyboards through the real hook.
 
+A chord of such a keyboard is one more entry, and `event_code` gives a press its entry from the modifiers held at that
+instant, then keeps it in `pressed_as` until the release: Ctrl may come up first, and a letter struck before Ctrl must
+still be released as the letter. The other keys follow Ctrl+Tab's rule, themselves while a modifier is held.
+
+Someone who sets no keyboard apart pays nothing, measured (627 and 628 ns an event, before and after): `keyboards` is
+`false`, since an absent field is also looked up in the class table, and the path of an ordinary key compares its code
+with `FIRST_OWN_CODE` instead of calling `native`. Without these two it cost 25 ns an event.
+
+### project-linux-media-keys-have-a-node-of-their-own
+
+Most USB keyboards report their media keys on a second evdev node (« … Consumer Control », `EV=1f`: keys, a tilt axis
+and a volume axis). The finder leaves it to the desktop: a node with axes cannot be relayed whole, and its name may not
+say « keyboard ». So a media key set for one keyboard did nothing. A model in `[keyboards]` has all its key nodes
+read: `device_finder.set_keyboards_apart` names it, the hook takes or returns the nodes at its next device check, a tilt
+is relayed and the volume axis, which no desktop reads, is dropped. A node with a `mouseN` or `jsN` handler is never
+taken: a receiver gives a mouse and a keyboard one identity.
+
 ### project-linux-script-chords-decide-in-the-consumption-callback
 
 The Linux script chords (`shortcuts/engine/script_chords.lua`) decide in the
@@ -1119,9 +1136,19 @@ GitHub Pages deployment source can be branch-based or workflow-based. Verify the
 repository setting before changing CI; workflow files alone do not prove the
 active deployment mode.
 
+### project-dev-site-is-published-by-dispatch
+
+GitHub reads a `workflow_run` workflow from the default branch alone. The
+publication of ergopti.fr/dev therefore ran the tools of `main`, weeks older,
+which looked for `static/CNAME` where dev had moved it: the site stood still from
+18 to 24 December 2026 behind runs that looked like ordinary reds. A dev run is
+now sent by dispatch with dev's own workflow (`tools/ci/dev-site-publication.cjs`).
+Action: never give a dev task to a `workflow_run` or `schedule` trigger; start it
+from a workflow of the push.
+
 ### project-deploy-site-runs-on-every-ci-completion
 
-`deploy-site.yml` listens to `workflow_run` completions of CI on main and dev,
+`deploy-site.yml` listened to `workflow_run` completions of CI on main and dev,
 and GitHub labels every such run with the default branch (main) whatever the
 producer's branch. A failed or cancelled dev push therefore looked like a red
 "site deployment on main" at the admission step ("event must be a completed

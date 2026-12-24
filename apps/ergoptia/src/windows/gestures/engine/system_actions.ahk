@@ -57,6 +57,14 @@ global GESTURE_SYS_COLOR_SETTING_AREA := "ImmersiveColorSet"
 ; refused deletion into a nonzero exit, which the completion observer reports.
 global GESTURE_SYS_EMPTY_TRASH_SCRIPT := "Clear-RecycleBin -Force -ErrorAction Stop"
 
+; Explorer's « show hidden files » setting: 1 shows them, 2 hides them.
+global GESTURE_SYS_EXPLORER_KEY := "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
+global GESTURE_SYS_HIDDEN_SHOWN := 1
+global GESTURE_SYS_HIDDEN_MASKED := 2
+
+; The settings area Explorer re-reads its view options on.
+global GESTURE_SYS_SHELL_STATE_AREA := "ShellState"
+
 ; The shell namespace of "This PC", whose drive items carry the Eject verb.
 global GESTURE_SYS_CSIDL_DRIVES := 17
 
@@ -167,6 +175,7 @@ _GestureInvokeConfirmedSystemAction(ActionId, ActionFn, Target, Sys, Transition)
 for _SysActionId, _SysActionFn in Map(
 	"sleep_displays", GestureSysSleepDisplays,
 	"toggle_dark_mode", GestureSysToggleDarkMode,
+	"hidden_files_toggle", GestureSysToggleHiddenFiles,
 	"mic_mute_toggle", GestureSysMicMuteToggle,
 	"clear_clipboard", GestureSysClearClipboard,
 	"center_mouse", GestureSysCenterMouse,
@@ -244,6 +253,30 @@ GestureSysToggleDarkMode(Sys := 0) {
 	} catch as Err {
 		LoggerError("gestures", "The theme could not be switched: {1}", Err.Message)
 	}
+}
+
+; Shows the hidden files in Explorer, or hides them again, as its View menu does.
+; Each open window is refreshed: Explorer keeps the old list until then.
+GestureSysToggleHiddenFiles(Sys := 0) {
+	global GESTURE_SYS_EXPLORER_KEY, GESTURE_SYS_HIDDEN_SHOWN, GESTURE_SYS_HIDDEN_MASKED, GESTURE_SYS_SHELL_STATE_AREA
+	Sys := _GestureSys(Sys)
+	try {
+		Shown := Sys.ReadDword(GESTURE_SYS_EXPLORER_KEY, "Hidden") = GESTURE_SYS_HIDDEN_SHOWN
+		Sys.WriteDword(GESTURE_SYS_EXPLORER_KEY, "Hidden", Shown ? GESTURE_SYS_HIDDEN_MASKED : GESTURE_SYS_HIDDEN_SHOWN)
+		if !Sys.BroadcastSettingChange(GESTURE_SYS_SHELL_STATE_AREA)
+			LoggerWarn("gestures", "hidden_files_toggle: the open windows were not all told.")
+		LoggerInfo("gestures", Shown ? "Hidden files are hidden." : "Hidden files are shown.")
+	} catch as Err {
+		LoggerError("gestures", "The hidden files could not be shown or hidden: {1}", Err.Message)
+		return false
+	}
+	; One window that closes meanwhile must not keep the next from refreshing.
+	for Window in Sys.ShellApplication().Windows() {
+		try Window.Refresh()
+		catch as Err
+			LoggerWarn("gestures", "hidden_files_toggle: one Explorer window was not refreshed: {1}", Err.Message)
+	}
+	return true
 }
 
 ; Mutes the default microphone, or unmutes it.

@@ -40,7 +40,7 @@ notes that most people find the ring finger lower than the pinky more
 uncomfortable than the reverse. Cyanophage's playground shows "Pinky/Ring
 Scissors", the pairs of those two fingers on different rows.
 
-In Ergopti's analyser, `pinky_ring` counts every bigram on one hand between the
+In Ergopti's analyzer, `pinky_ring` counts every bigram on one hand between the
 pinky and the ring finger, on any rows, the same row included. A
 [half scissor](term:half-scissor) between them is counted in both metrics.
 Together with [pinky load](term:pinky-load), it helps keep the weakest fingers

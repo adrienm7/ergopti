@@ -1123,6 +1123,18 @@
 		}
 	},
 	{
+		"path": "tap_holds_menu.keyboards_editor_open",
+		"visibility": "grey",
+		"labels": { "fr": "Touches d’un seul clavier…", "en": "Keys of one keyboard…" },
+		"platforms": { "windows": false, "macos": true, "linux": true },
+		"reasons": {
+			"windows": {
+				"en": "Windows names the keyboard too late: once the key is delivered, what it does can no longer change.",
+				"fr": "Windows nomme le clavier trop tard : une fois la touche transmise, ce qu’elle fait ne peut plus changer."
+			}
+		}
+	},
+	{
 		"path": "llm_api_add_provider_group.api_add_entry",
 		"visibility": "hide",
 		"labels": { "fr": "+ Ajouter une API", "en": "+ Add an API" },

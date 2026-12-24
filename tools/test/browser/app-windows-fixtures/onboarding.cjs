@@ -8,6 +8,7 @@
  * ==============================================================================
  */
 
+/* global hostCatalogue -- declared in every host function by bindHostGlobals */
 'use strict';
 
 const { folderName } = require('../../lib/app-dirs.cjs');
@@ -38,9 +39,9 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 			if (!message || typeof message !== 'object') return;
 			const root = `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\`;
 			if (message.action === 'ready') {
-				const strings = await (await fetch('../../core/i18n/data/locales/fr.json')).json();
+				const strings = await hostCatalogue();
 				window.initData({
-					locale: 'fr',
+					locale: window._i18n_locale,
 					strings,
 					default_config_dir: root,
 					empty_config_dir: root,

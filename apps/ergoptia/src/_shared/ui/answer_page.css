@@ -291,10 +291,6 @@
 	background: var(--scale-head);
 }
 
-.page-filters .active:where(:not([aria-haspopup])) {
-	font-weight: 600;
-}
-
 .page-filters .active:where(:not([aria-haspopup]))::before {
 	content: '✓ ';
 }

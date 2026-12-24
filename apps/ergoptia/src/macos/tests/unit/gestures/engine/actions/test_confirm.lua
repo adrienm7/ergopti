@@ -215,7 +215,8 @@ helpers.describe("the macOS dispatcher confirms before destructive actions", fun
 			if meta.confirm == true then confirmed[#confirmed + 1] = id end
 		end
 		table.sort(confirmed)
-		helpers.assert_eq(confirmed, { "empty_trash", "force_quit_frontmost", "remove_quarantine_selection" })
+		helpers.assert_eq(confirmed, { "empty_trash", "force_quit_frontmost", "log_out",
+			"remove_quarantine_selection", "restart_computer", "shut_down" })
 	end)
 
 	helpers.it("every confirm action asks, and runs only from the answer, under its parent", function()

@@ -2486,7 +2486,8 @@ local function _dispatch_event(ev, source)
 		end
 		return
 	end
-	if _sync_dropped[source] or ev.type ~= EVDEV_TYPE_KEY then return end
+	if _sync_dropped[source] then return end
+	if ev.type ~= EVDEV_TYPE_KEY then return LayerPointer.relay_tilt(ev, source) end
 
 	-- Tap-holds first: what the engine hands back is dispatched as if the user
 	-- had pressed it, so the modifier state, the hotstring buffer and the
@@ -2849,6 +2850,14 @@ LayerPointer.EV_REL_BIT = 0x02
 --- Whether bit `bit` of an event-type mask is set (no bit operators under LuaJIT).
 function LayerPointer.has_type(mask, bit)
 	return math.floor(mask / 2 ^ bit) % 2 == 1
+end
+
+--- Relays the tilt of a node grabbed for its media keys (device_finder's
+--- set_keyboards_apart): no other keyboard node grabbed has an axis.
+function LayerPointer.relay_tilt(ev, source)
+	if ev.type ~= InputEvent.EV_REL or not _intercept or LayerPointer.emit_relative == nil then return end
+	local called, accepted = pcall(LayerPointer.emit_relative, ev.code, ev.value)
+	if not called or accepted ~= true then Logger.warn(LOG, "A tilt of %s was not relayed.", tostring(source)) end
 end
 
 function LayerPointer.forwardable(mask)
@@ -4039,7 +4048,7 @@ local function _acquire(paths, force_path, tx)
 					called, mask = pcall(query, slot)
 				end
 				local checked, allowed = false, false
-				if called and mask ~= nil and type(policy) == "function" then checked, allowed = pcall(policy, mask) end
+				if called and mask ~= nil and type(policy) == "function" then checked, allowed = pcall(policy, mask, path) end
 				if not checked or allowed ~= true or rawget(EvdevReader, "event_capabilities") ~= query
 					or package.loaded["hotstrings.engine.device_finder"] ~= finder
 					or rawget(finder, "is_interceptable_event_mask") ~= policy

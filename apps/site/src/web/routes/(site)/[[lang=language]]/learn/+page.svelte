@@ -30,6 +30,16 @@
 </Section>
 
 <Section
+	kicker={t('learn.layouts.name')}
+	title={t('learn.layouts.heading')}
+	lead={t('learn.layouts.lead')}
+>
+	<p class="next-page">
+		<a class="more" {...link(ROUTES.layouts)}>{t('learn.layouts.all', { count: data.layouts })}</a>
+	</p>
+</Section>
+
+<Section
 	tone="alt"
 	kicker={t('learn.glossary')}
 	title={t('learn.glossary_title')}

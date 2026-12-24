@@ -23,7 +23,10 @@ FEATURES & RATIONALE:
         key or a shipped path under a not_shipped entry aborts the build instead of
         producing an exe that breaks on a user's machine.
 5. --list prints the resolved selection as JSON without writing the zip.
-6. Build outputs: a required asset may name the Windows builder that writes
+6. Comments stay home: the sources the manifest's compact globs name lose
+        their comments on the way (compact-bundle-sources.cjs), each line keeping its
+        number.
+7. Build outputs: a required asset may name the Windows builder that writes
         it (built_by), such as the precompiled screen vision assembly. Writing
         the zip refuses it missing; --list, which Linux gates read, reports it
         with its builder instead, since only a Windows job can produce it.
@@ -36,6 +39,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import zipfile
 from dataclasses import dataclass
@@ -62,6 +66,9 @@ DEFAULT_OUTPUT_REL = "apps/ergoptia/src/windows/build/static_bundle.zip"
 
 MANIFEST_SCHEMA_VERSION = 1
 
+# Takes comments out of the sources the manifest's compact rule names.
+COMPACTOR = Path(__file__).resolve().parent / "compact-bundle-sources.cjs"
+
 # Maximum deflate effort: the zip is built once per release and embedded in the
 # exe, so a smaller archive is worth the extra build time.
 ZIP_COMPRESS_LEVEL = 9
@@ -78,6 +85,11 @@ class BundleError(Exception):
     """A manifest or source-tree state that must stop the build."""
 
 
+def _matches_any(repo_path: str, patterns: tuple[re.Pattern[str], ...]) -> bool:
+    """True when one of the compiled globs covers the whole path."""
+    return any(p.fullmatch(repo_path) for p in patterns)
+
+
 @dataclass(frozen=True)
 class Include:
     """A file or directory copied to ``dest`` inside the zip."""
@@ -85,6 +97,20 @@ class Include:
     source: str
     dest: str
     built_by: str | None = None
+
+
+@dataclass(frozen=True)
+class CompactRule:
+    """The shipped sources that lose their comments on the way into the zip."""
+
+    patterns: tuple[re.Pattern[str], ...]
+    exceptions: tuple[re.Pattern[str], ...]
+
+    def matches(self, repo_path: str) -> bool:
+        """Returns True when ``repo_path`` ships without its comments."""
+        return _matches_any(repo_path, self.patterns) and not _matches_any(
+            repo_path, self.exceptions
+        )
 
 
 @dataclass(frozen=True)
@@ -98,9 +124,9 @@ class ExcludeGroup:
 
     def matches(self, repo_path: str) -> bool:
         """Returns True when ``repo_path`` is excluded by this group."""
-        if not any(p.fullmatch(repo_path) for p in self.patterns):
-            return False
-        return not any(p.fullmatch(repo_path) for p in self.exceptions)
+        return _matches_any(repo_path, self.patterns) and not _matches_any(
+            repo_path, self.exceptions
+        )
 
 
 @dataclass(frozen=True)
@@ -111,6 +137,7 @@ class Manifest:
     excludes: tuple[ExcludeGroup, ...]
     not_shipped: tuple[str, ...]
     required: tuple[Include, ...]
+    compact: CompactRule | None
 
 
 def glob_to_regex(pattern: str) -> re.Pattern[str]:
@@ -195,7 +222,7 @@ def load_manifest(path: Path) -> Manifest:
         data,
         "manifest",
         {"schema_version", "include", "exclude", "not_shipped", "required"},
-        {"$comment"},
+        {"$comment", "compact"},
     )
     if data["schema_version"] != MANIFEST_SCHEMA_VERSION:
         raise BundleError(
@@ -242,7 +269,17 @@ def load_manifest(path: Path) -> Manifest:
         _parse_include(entry, f"required[{i}]", may_be_built=True)
         for i, entry in enumerate(data["required"])
     )
-    return Manifest(includes, tuple(excludes), tuple(not_shipped), required)
+    compact = None
+    if "compact" in data:
+        fields = _require_keys(data["compact"], "compact", {"globs", "why"}, {"except"})
+        _require_text(fields["why"], "compact.why")
+        compact = CompactRule(
+            patterns=_require_patterns(fields["globs"], "compact.globs"),
+            exceptions=(
+                _require_patterns(fields["except"], "compact.except") if "except" in fields else ()
+            ),
+        )
+    return Manifest(includes, tuple(excludes), tuple(not_shipped), required, compact)
 
 
 # ==================================
@@ -351,7 +388,39 @@ def resolve(repo_root: Path, manifest: Manifest, *, require_built: bool = True) 
     return Selection(tuple(files), excluded, tuple(unbuilt))
 
 
-def write_bundle(selection: Selection, output: Path) -> None:
+def compactable(selection: Selection, rule: CompactRule | None, repo_root: Path) -> list[Path]:
+    """Returns the selected sources the rule covers, refusing a rule that covers none."""
+    if rule is None:
+        return []
+    paths = [
+        path for path, _ in selection.files if rule.matches(path.relative_to(repo_root).as_posix())
+    ]
+    if not paths:
+        raise BundleError("the compact rule matches no shipped file")
+    return paths
+
+
+def compact_sources(paths: list[Path]) -> dict[Path, bytes]:
+    """Returns the comment-free bytes of every path.
+
+    Raises:
+        BundleError: When the compactor refuses a source.
+    """
+    if not paths:
+        return {}
+    run = subprocess.run(
+        ["node", str(COMPACTOR)],
+        input=json.dumps([str(path) for path in paths]).encode("utf-8"),
+        capture_output=True,
+        check=False,
+    )
+    if run.returncode != 0:
+        raise BundleError(f"the compactor failed: {run.stderr.decode('utf-8', 'replace')}")
+    texts = json.loads(run.stdout)
+    return {path: texts[str(path)].encode("utf-8") for path in paths}
+
+
+def write_bundle(selection: Selection, output: Path, compacted: dict[Path, bytes]) -> None:
     """Writes the archive and compiled inventory from the same immutable bytes."""
     output.parent.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -359,7 +428,7 @@ def write_bundle(selection: Selection, output: Path) -> None:
         output, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=ZIP_COMPRESS_LEVEL
     ) as archive:
         for path, arcname in selection.files:
-            data = path.read_bytes()
+            data = compacted[path] if path in compacted else path.read_bytes()
             archive.writestr(
                 zipfile.ZipInfo.from_file(path, arcname),
                 data,
@@ -420,9 +489,9 @@ def main() -> int:
 
     repo_root = args.repo_root.resolve()
     try:
-        selection = resolve(
-            repo_root, load_manifest(repo_root / MANIFEST_REL), require_built=not args.list
-        )
+        manifest = load_manifest(repo_root / MANIFEST_REL)
+        selection = resolve(repo_root, manifest, require_built=not args.list)
+        paths = compactable(selection, manifest.compact, repo_root)
     except BundleError as exc:
         print(f"[bundle] ERROR: {exc}", file=sys.stderr)
         return 1
@@ -432,7 +501,7 @@ def main() -> int:
         # checkout that ran the builder lists the same rows as one that did not.
         builders = {
             required.source: required.built_by
-            for required in load_manifest(repo_root / MANIFEST_REL).required
+            for required in manifest.required
             if required.built_by is not None
         }
         listing = {
@@ -453,6 +522,7 @@ def main() -> int:
                 for asset in selection.unbuilt
             ],
             "excluded": selection.excluded,
+            "compacted": [path.relative_to(repo_root).as_posix() for path in paths],
         }
         json.dump(listing, sys.stdout, indent=1)
         sys.stdout.write("\n")
@@ -464,14 +534,15 @@ def main() -> int:
     for name, count in selection.excluded.items():
         print(f"[bundle] Excluded   : {count:4d} file(s) by {name}")
     try:
-        write_bundle(selection, output)
+        compacted = compact_sources(paths)
+        write_bundle(selection, output, compacted)
     except (OSError, BundleError) as exc:
         # A partial archive or a stale inventory must never be embedded.
         output.unlink(missing_ok=True)
         output.with_name("bundle_inventory.ahk").unlink(missing_ok=True)
         print(f"[bundle] ERROR: cannot write {output}: {exc}", file=sys.stderr)
         return 1
-    print(f"[bundle] Files      : {len(selection.files)}")
+    print(f"[bundle] Files      : {len(selection.files)} ({len(compacted)} without comments)")
     print(f"[bundle] Size       : {output.stat().st_size / 1024:.1f} KB")
     return 0
 

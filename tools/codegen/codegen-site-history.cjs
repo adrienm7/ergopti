@@ -148,10 +148,11 @@ function readChangelogLine(line, changelog, where) {
 	changelog.push(frontMatterScalar(item[1]));
 }
 
-/** Reads one line of a `history` block: a new entry, or a field of the last one. */
+/** Reads one line of a `history` block: a new entry, or a field of the last one. `removed` is for
+ *  the content's check: Git dates a file that is gone like any other. */
 function readHistoryLine(line, history, where) {
 	const item = /^\s+-\s+(path|text):\s*(.+)$/.exec(line);
-	const field = /^\s+(path|text):\s*(.+)$/.exec(line);
+	const field = /^\s+(path|text|removed):\s*(.+)$/.exec(line);
 	if (item) history.push({ [item[1]]: frontMatterScalar(item[2]) });
 	else if (field && history.length)
 		history[history.length - 1][field[1]] = frontMatterScalar(field[2]);

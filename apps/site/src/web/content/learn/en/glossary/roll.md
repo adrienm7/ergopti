@@ -45,7 +45,7 @@ Tools do not all count rolls the same way:
   key on the other hand, or the reverse. QWERTY `our` is the doc's example.
 - The Ergo-L glossary calls two or more keys chained on one hand a roll
   ("roulement").
-- Ergopti's analyser counts two-key rolls on [bigrams](term:bigram): one hand,
+- Ergopti's analyzer counts two-key rolls on [bigrams](term:bigram): one hand,
   different fingers. Three keys in one direction are a
   [three-key roll](term:three-key-roll).
 

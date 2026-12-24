@@ -43,7 +43,7 @@ know which one you mean. It waits for one of these signals:
   sooner.
 
 QMK calls these "dual-role keys" and offers [mod-tap](term:mod-tap) and
-[layer-tap](term:layer-tap). ZMK names the behaviour "hold-tap" and lets you pick
+[layer-tap](term:layer-tap). ZMK names the behavior "hold-tap" and lets you pick
 a "flavor" for the decision. [Kanata](term:kanata) does the same in software
 with `tap-hold`, `tap-hold-press` and `tap-hold-release`.
 

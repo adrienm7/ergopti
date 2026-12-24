@@ -8,10 +8,14 @@
 	import Scroller from '#lib/components/site/Scroller.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
-	import { ROUTES } from '#lib/navigation.js';
+	import { COMPARISONS, ROUTES } from '#lib/navigation.js';
+
+	/** Past this many letters, a column's title needs more room to stay under five lines. */
+	const LONG_TITLE = 30;
 
 	let { data } = $props();
 	const { t, number, link } = pageTranslator();
+	const families = Object.entries(COMPARISONS).filter(([, route]) => route !== ROUTES.compare);
 	const language = (table) => t(`compare.layouts.languages.${table.language}`);
 </script>
 
@@ -58,9 +62,11 @@
 				<thead>
 					<tr>
 						<th scope="col">{t('compare.layouts.layout')}</th>
-						<th scope="col">{t('compare.layouts.score')}</th>
+						<th class="amount" scope="col">{t('compare.layouts.score')}</th>
 						{#each table.metrics as metric (metric.id)}
-							<th scope="col">{metric.name} ({metric.unit})</th>
+							<th class="amount" class:long={metric.name.length > LONG_TITLE} scope="col"
+								>{metric.name} ({metric.unit})</th
+							>
 						{/each}
 					</tr>
 				</thead>
@@ -69,7 +75,7 @@
 						<tr class:ours={row.ours}>
 							<th scope="row">{row.name}</th>
 							{#each row.values as { value, best, digits }, i (i)}
-								<td>
+								<td class="amount">
 									{#if best}<strong>{number(value, { minimumFractionDigits: digits })}</strong
 										>{:else}{number(value, { minimumFractionDigits: digits })}{/if}
 								</td>
@@ -89,6 +95,19 @@
 </Section>
 
 <Section
+	kicker={t('compare.pair.index.kicker')}
+	title={t('compare.pair.index.title')}
+	lead={t('compare.pair.index.lead')}
+>
+	<ul class="actions pairs">
+		{#each data.pairs as { path, heading } (path)}
+			<li><a class="more" {...link(path)}>{heading}</a></li>
+		{/each}
+	</ul>
+</Section>
+
+<Section
+	tone="alt"
 	kicker={t('compare.honest.kicker')}
 	title={t('compare.layouts.facts')}
 	lead={t('compare.layouts.facts_lead')}
@@ -96,13 +115,45 @@
 	<Catalogue entries={data.entries} />
 </Section>
 
+<Section
+	tone="alt"
+	kicker={t('compare.families.kicker')}
+	title={t('compare.families.title')}
+	lead={t('compare.families.lead')}
+>
+	<ul class="families">
+		{#each families as [id, route] (id)}
+			<li>
+				<a class="more" {...link(route)}>{t(`compare.subnav.${id}`)}</a>
+				<p>{t(`compare.families.${id}`)}</p>
+			</li>
+		{/each}
+	</ul>
+</Section>
+
 <style>
 	@layer page {
+		.families {
+			display: grid;
+			gap: var(--gap-large);
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+			margin-block-start: var(--gap);
+		}
+
 		.rankings {
 			display: grid;
 			gap: var(--gap-large);
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
 			margin-block-start: var(--gap-large);
+		}
+
+		.pairs {
+			margin-block-start: 2rem;
+		}
+
+		/* Two short lines in a narrow column: justified, their words would drift apart. */
+		.families p {
+			text-align: start;
 		}
 
 		h3 {

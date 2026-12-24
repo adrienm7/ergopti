@@ -77,6 +77,11 @@ _OTO_RefusalKeepsGestureHookLive() {
 	Assert(AnswerPos > KeysPos && AnswerPos < InStr(ShutdownBody, "LLM_NavEventOwner_Stop(", true),
 		"the keyboard hook must be answered before its thread is joined")
 	LetThroughPos := InStr(ShutdownBody, "ExitKeysLetThrough()", true)
+	DeferPos := InStr(ShutdownBody, "_LifecycleReloadMayInterruptKey(reason)", true)
+	Assert(DeferPos > 0 && DeferPos < LetThroughPos,
+		"a reload that may interrupt a key is asked again before the hooks go, so the keys stay in order")
+	Assert(DeferPos < InStr(ShutdownBody, "if _LifecycleReloadExitRetrying", true),
+		"the retry, a plain exit until it is named, must not be put off again")
 	Assert(LetThroughPos > 0 && LetThroughPos < InStr(ShutdownBody, "_LifecycleLogExitRequest(", true)
 			&& LetThroughPos < LeftPos,
 		"no hook may take a key once the exit has begun (exit-key-release)")

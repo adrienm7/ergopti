@@ -4,7 +4,7 @@
 ; restore click, default full-state collection, native disk writes and terminal
 ; generation settlement all execute their genuine production implementations.
 _CRAW_Restore(Mode, Path) {
-	global LOGGER_MIN_LEVEL, LOGGER_DEFAULT_LEVEL, _ConfigDir
+	global LOGGER_MIN_LEVEL, LOGGER_DEFAULT_LEVEL, _ConfigDir, _ConfigTransitionRetainedBarrier
 	SavedLevel := LOGGER_MIN_LEVEL, SavedDir := _ConfigDir
 	SplitPath(Path, , &Cfg)
 	BackupLevel := LOGGER_DEFAULT_LEVEL == "DEBUG" ? "INFO" : "DEBUG"
@@ -84,8 +84,12 @@ _CRAW_Restore(Mode, Path) {
 		; failure in between left it held, and every later writer was refused.
 		if MayTransition && !(Bundle is Object)
 			Bundle := _ConfigWriteLeaseState().terminal
-		if Bundle is Object
+		if Bundle is Object {
 			_ConfigWriteTerminalRelease(Bundle)
+			; A refused settlement keeps the barrier until a restart, which no test makes.
+			if _ConfigTransitionRetainedBarrier == Bundle
+				_ConfigTransitionRetainedBarrier := false
+		}
 		if Generation > 0
 			_ConfigFullSaveRejectExact(Generation)
 		LOGGER_MIN_LEVEL := SavedLevel

@@ -2,7 +2,7 @@
 type: term
 slug: same-key-repeat
 locale: fr
-translates: 'cc206403f1d4'
+translates: '1552999f4ab5'
 title: Répétition d’une même touche
 term: Répétition d’une même touche
 aliases: [lettre double, bigramme de même touche, same-key repeat, same-key bigram, SKB]

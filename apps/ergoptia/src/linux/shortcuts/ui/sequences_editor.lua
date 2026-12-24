@@ -55,11 +55,7 @@ end
 --- The picker's items, an action that needs a value greyed with the reason.
 local function picker_items(Gestures)
 	local items = Gestures.get_picker_items()
-	for _, item in ipairs(items) do
-		if item.type == "action" and Gestures.get_action_parameter_spec(item.id) then
-			item.disabled, item.hint = true, I18n.get("shortcut_sequences.editor.needs_value")
-		end
-	end
+	require("shortcuts.engine.actions.every_action").grey_valued(items, Gestures.get_action_parameter_spec, I18n.get)
 	return items
 end
 

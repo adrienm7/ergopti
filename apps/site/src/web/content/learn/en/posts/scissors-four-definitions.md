@@ -3,20 +3,20 @@ type: post
 slug: scissors-four-definitions
 locale: en
 title: 'Scissors: one word, four definitions'
-summary: Analysers all report "scissors", but they do not count the same finger moves. Some count only the longer finger reaching lower, some count every two-row jump, and some add pinky and ring moves of one row. The same layout can score several times higher in one tool than another, and none of them is wrong.
-description: Why the scissor share of one layout varies so much between analysers, from the AKL doc and Oxeylyzer to Ergo-L and Ergopti.
+summary: Analyzers all report "scissors", but they do not count the same finger moves. Some count only the longer finger reaching lower, some count every two-row jump, and some add pinky and ring moves of one row. The same layout can score several times higher in one tool than another, and none of them is wrong.
+description: Why the scissor share of one layout varies so much between analyzers, from the AKL doc and Oxeylyzer to Ergo-L and Ergopti.
 related_terms:
   - scissor
   - half-scissor
   - pinky-ring-bigram
   - row-jump
   - lateral-stretch-bigram
-  - layout-analyser
+  - layout-analyzer
 related:
   - post:how-we-measure-sfb
   - post:redirects-and-bad-redirects-sturdy
   - post:row-stagger-canary-apt-angle-mod
-  - post:testing-a-layout-analyser
+  - post:testing-a-layout-analyzer
   - article:typing-metrics-explained
 keywords:
   - keyboard layout scissors definition
@@ -66,7 +66,7 @@ last_reviewed: 2026-12-22
 
 Your fingers are not the same length. When a short finger reaches up while a
 long one curls down on the same hand, the move feels cramped. Typists call it
-a [scissor](term:scissor). Every serious analyser has a number for it, and
+a [scissor](term:scissor). Every serious analyzer has a number for it, and
 here is the catch: they do not agree on which moves count. This post lines
 up four definitions and shows why one layout's figure can change several
 times over between tools.
@@ -78,7 +78,7 @@ keyboard layouts) community, says it outright. Unlike a plain
 [row jump](term:row-jump), where any finger goes up while another goes down,
 scissors "are intrinsically subjective as not everyone will agree on which
 up-down motions are comfortable or not". A row-jump count is easy to agree
-on. It also punishes many moves that feel fine. So most designers penalise
+on. It also punishes many moves that feel fine. So most designers penalize
 only _some_ up-down moves, and that "some" is where tools part ways.
 
 Four questions decide a definition:
@@ -86,7 +86,7 @@ Four questions decide a definition:
 1. **How many rows apart?** Two rows only, or one row too?
 2. **Which way round?** Only when the longer finger is the lower one, or both
    ways?
-3. **Which finger pairs?** Neighbours only, or also fingers with one finger
+3. **Which finger pairs?** Neighbors only, or also fingers with one finger
    between them?
 4. **Special cases?** Pinky and ring are often treated apart.
 
@@ -95,7 +95,7 @@ Four questions decide a definition:
 The doc's **full scissor bigram** has two keys two rows apart, where "the
 finger that prefers being higher is not". It lists the cases: the middle
 finger lower than any other finger, or the ring finger lower than the pinky
-or the index. Non-neighbour pairs count, but the doc says neighbours matter
+or the index. Non-neighbor pairs count, but the doc says neighbors matter
 most. A one-row version is a [half scissor](term:half-scissor), "much less
 problematic".
 
@@ -104,7 +104,7 @@ lower than the ring finger, or the ring lower than the middle. It also notes
 that the angle matters: a steep scissor feels like a scissor, a shallow one
 more like a [lateral stretch](term:lateral-stretch-bigram).
 
-## Definition 2: every two-row jump of neighbours (Oxeylyzer)
+## Definition 2: every two-row jump of neighbors (Oxeylyzer)
 
 Oxeylyzer's README calls scissors "kind of a loosey goosey pattern": adjacent
 keys "jumping up or down 2 rows". Its examples are QWERTY `u,`, `ex` and `qx`.
@@ -125,10 +125,10 @@ doc's description.
 
 The Ergo-L glossary defines a scissor ("ciseau") as a bigram "needing an
 uncomfortable row change", with QWERTY or AZERTY `cr` as the example. Its
-analyser's code is wider than the doc's:
+analyzer's code is wider than the doc's:
 
 - any two keys of one hand, on different fingers, two or more rows apart,
-  whether the fingers are neighbours or not;
+  whether the fingers are neighbors or not;
 - for the pinky and the ring finger, any row change at all, except pinky on
   the home row with the ring finger on the top row (a code comment says
   QWERTY `aw` "is fine");
@@ -138,12 +138,12 @@ analyser's code is wider than the doc's:
 So on Ergo-L's page, QWERTY `qs` (pinky top, ring home) is a scissor, while
 `aw` is not.
 
-## Definition 4: longer finger lower, neighbours only (Ergopti)
+## Definition 4: longer finger lower, neighbors only (Ergopti)
 
-Ergopti's analyser follows the AKL doc's order rule but splits the cases into
+Ergopti's analyzer follows the AKL doc's order rule but splits the cases into
 three metrics:
 
-- `scissors`: one hand, neighbouring fingers, the longer finger two or more
+- `scissors`: one hand, neighboring fingers, the longer finger two or more
   rows below the shorter one (lengths: middle, then ring, index, pinky);
 - `half_scissors`: the same, one row apart;
 - `pinky_ring`: any pinky–ring pair on one hand, same row included, like
@@ -173,7 +173,7 @@ moves looks fine under one rule and poor under another.
 ## Why one figure can change several times over
 
 Put those rules on a whole text and the gaps add up. A rule that counts both
-directions roughly doubles the candidate pairs. A rule that adds non-neighbour
+directions roughly doubles the candidate pairs. A rule that adds non-neighbor
 fingers adds more. A rule that counts one-row pinky–ring moves adds a frequent
 class on its own. On top of that, each tool divides by a different total and
 reads a different corpus, as

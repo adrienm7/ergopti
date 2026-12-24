@@ -3,14 +3,14 @@ type: post
 slug: same-finger-skipgrams-after-sfb
 locale: en
 title: 'Same-finger skipgrams: the metric that came after SFB'
-summary: Layout designers once looked only at two keys in a row on one finger. In 2021 the Semimak layout also punished the same finger used again one key later. This post explains why, how genkey and Oxeylyzer weigh longer gaps, and what our analyser measures and cannot yet measure.
-description: Why Semimak added same-finger skipgrams to layout scoring, how genkey and Oxeylyzer weigh longer gaps, and what Ergopti's analyser counts.
+summary: Layout designers once looked only at two keys in a row on one finger. In 2021 the Semimak layout also punished the same finger used again one key later. This post explains why, how genkey and Oxeylyzer weigh longer gaps, and what our analyzer measures and cannot yet measure.
+description: Why Semimak added same-finger skipgrams to layout scoring, how genkey and Oxeylyzer weigh longer gaps, and what Ergopti's analyzer counts.
 related_terms:
   - same-finger-skipgram
   - same-finger-bigram
   - same-finger-travel
   - skipgram
-  - layout-optimiser
+  - layout-optimizer
   - corpus
 related:
   - post:how-we-measure-sfb
@@ -80,7 +80,7 @@ For years, layout designers chased one number: the share of
 [same-finger bigrams](term:same-finger-bigram). But your finger also suffers
 when it is needed again just one key later. In 2021 the author of the Semimak
 layout made that second problem a target of its own. Today almost every
-analyser reports [same-finger skipgrams](term:same-finger-skipgram) next to
+analyzer reports [same-finger skipgrams](term:same-finger-skipgram) next to
 SFB. Here is where the idea came from, and how far the tools disagree.
 
 ## Why Semimak's author looked past SFB
@@ -100,7 +100,7 @@ to the top row, with only one other keystroke to get there. The Keyboard
 Layouts Doc gives the same example and adds `burn`, which QWERTY types by
 switching between the two index fingers, so each index makes a long skip.
 
-To test the idea, semi wrote an analyser and generator called **genkey**. The
+To test the idea, semi wrote an analyzer and generator called **genkey**. The
 post says Semimak "was the pioneer of DSFB" (disjointed same-finger bigrams,
 the name genkey uses) "and weighted finger dexterity". The Recurva README, by
 another designer, later describes Semimak as having held the lowest SFS of
@@ -118,8 +118,8 @@ or on how long a gap still counts.
 | genkey (current)     | up to `MaxSkipgramSize = 10`      | `DSFB = 0.5` beside `SFB = 1.0` in its finger speed                        |
 | Oxeylyzer (README)   | up to three characters in between | a `dsfb_ratio`, 0.11 by default, against SFB                               |
 | Keyboard Layouts Doc | describes skip-1, skip-2, skip-3  | suggests 1, 0.5, 0.25, 0.125 as one possible scheme                        |
-| Ergo-L analyser      | one key in between                | a share of trigrams; a same-key case (SKS) is counted apart                |
-| Ergopti's analyser   | one key in between                | `sfs`, a share of key trigrams without the space                           |
+| Ergo-L analyzer      | one key in between                | a share of trigrams; a same-key case (SKS) is counted apart                |
+| Ergopti's analyzer   | one key in between                | `sfs`, a share of key trigrams without the space                           |
 
 Two remarks on that table.
 
@@ -138,13 +138,13 @@ study.
 ## Distance and finger strength join in
 
 Semimak did not just count skipgrams. Its score, which genkey calls **finger
-speed**, multiplies each same-finger event by the distance travelled and by
+speed**, multiplies each same-finger event by the distance traveled and by
 how slow that finger is. The author timed their own fingers with a small
 script, for example by typing `eded` on QWERTY again and again and reading the
 keys per second. genkey's current defaults still hold four per-finger speeds,
 from pinky to index.
 
-Ergopti's analyser borrows this idea through
+Ergopti's analyzer borrows this idea through
 [same-finger travel](term:same-finger-travel): each SFB and SFS is weighted by
 the distance between its keys and a finger factor. The full counting rules,
 and why a gap of one is the only one we count, are in
@@ -174,7 +174,7 @@ the bigger same-finger cost. In Ergopti's global score, `sfs` weighs
 {{data:analysis.weights.sfs}} points per percentage point, against
 {{data:analysis.weights.sfb}} for `sfb`.
 
-Semimak and Sturdy are in the analyser's library; add them in the
+Semimak and Sturdy are in the analyzer's library; add them in the
 [Lab](page:lab-compare). These values are ours: one tool, one corpus, one ISO board. A skipgram
 percentage from genkey or Oxeylyzer counts other gaps on another text, so do
 not put it in the same column. To see the pairs behind the numbers, open
@@ -195,8 +195,8 @@ finger?", the subject of
 semi's later reflections are worth reading for their honesty. After three
 months, the author called heavy ring-finger columns the layout's "biggest
 oversight". The weights had been fitted to the author's own strong ring
-fingers. In 2022 the final reflection warned that an analyser will always
-favour a layout optimised for its own metrics: "What matters is not how well
+fingers. In 2022 the final reflection warned that an analyzer will always
+favor a layout optimized for its own metrics: "What matters is not how well
 the layout fits the metrics, it's how well the metrics fit you."
 
 That applies to SFS too. It is a real cost, and a useful number. But the gap
@@ -211,5 +211,5 @@ The finger weights raise the same question, covered in
   at each extra gap.
 - genkey, Oxeylyzer and the AKL doc weigh gaps differently; their SFS values
   are not interchangeable.
-- Ergopti's analyser counts a gap of one only, and says so.
+- Ergopti's analyzer counts a gap of one only, and says so.
 - Once SFBs are low, skipgrams are often the larger same-finger cost.

@@ -3,7 +3,7 @@ type: post
 slug: ergopti-altgr-symbols-and-direct-numbers
 locale: en
 title: "Ergopti's symbols on AltGr and digits without Shift"
-summary: Ergopti puts all its symbols on the AltGr layer, on the three main letter rows, so brackets, quotes and maths signs sit under your fingers. It dropped most of the rare characters and dead keys of BÉPO and Optimot to make room, and its digits are typed without Shift.
+summary: Ergopti puts all its symbols on the AltGr layer, on the three main letter rows, so brackets, quotes and math signs sit under your fingers. It dropped most of the rare characters and dead keys of BÉPO and Optimot to make room, and its digits are typed without Shift.
 description: Why the Ergopti layout keeps few dead keys, puts every symbol on the AltGr layer and types digits without Shift, unlike BÉPO and Optimot.
 related_terms:
   - altgr
@@ -29,9 +29,10 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     text: 'Simplification et utilisation de la couche'
+    removed: true
 sources:
   - title: Genèse et inspirations (Ergopti information page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Disposition de clavier bépo
@@ -70,7 +71,7 @@ add an accent. Most of them were removed, keeping only the essentials.
 
 That simplification freed many excellent spots on the AltGr layer, with
 enough room for every symbol. You no longer stretch to the digit row to type
-brackets, quotes or maths operators. All these symbols now sit under your
+brackets, quotes or math operators. All these symbols now sit under your
 fingers, on the three main rows of the keyboard. This is a
 [symbol layer](term:symbol-layer) built into the layout itself.
 
@@ -83,11 +84,11 @@ author first moved away from Optimot (see
 
 Once the digits are typed without Shift, you notice the huge gain in comfort,
 and you wonder why you did not have it sooner. Yet even BÉPO, already far more
-optimised than AZERTY, does not offer it, and neither does Optimot.
+optimized than AZERTY, does not offer it, and neither does Optimot.
 
 Outside French layouts, most alternative layouts type digits without Shift,
 such as Dvorak, Colemak and Neo. Even US QWERTY does, which the author finds
-ironic for one of the least optimised layouts in the world.
+ironic for one of the least optimized layouts in the world.
 
 ## The trade-off
 

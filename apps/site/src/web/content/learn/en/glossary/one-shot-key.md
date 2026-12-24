@@ -47,7 +47,7 @@ them together.
 
 [Ergoptia](page:ergoptia-features) has a one-shot Shift on Windows, macOS and
 Linux. By default on Windows and Linux it is the tap of the right Ctrl key. It
-capitalises the next character, gives a few special results for some
+capitalizes the next character, gives a few special results for some
 punctuation (a one-shot Shift then a comma types " ;"), and cancels itself
 after a short delay if no key follows. See also
 [Caps Word](term:caps-word) for whole words.

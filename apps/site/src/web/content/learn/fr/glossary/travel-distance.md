@@ -2,7 +2,7 @@
 type: term
 slug: travel-distance
 locale: fr
-translates: 'e04c5f2fc360'
+translates: 'efa1995fedee'
 title: Distance parcourue
 term: Distance parcourue
 aliases: [distance des doigts, trajet des doigts, travel distance, finger travel]

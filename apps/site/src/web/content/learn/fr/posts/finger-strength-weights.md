@@ -2,7 +2,7 @@
 type: post
 slug: finger-strength-weights
 locale: fr
-translates: '11018c70c61c'
+translates: 'a19afcf34ffc'
 title: 'La force des doigts : les mains de qui dans le modèle ?'
 summary: Beaucoup de notes pondèrent chaque doigt selon sa force ou sa vitesse, et ces poids viennent des mains de quelqu’un. Ceux de Semimak venaient de son auteur, et beaucoup ont ensuite peiné sur l’annulaire. Workman, BEAKL et Ergopti procèdent autrement, et les cibles se règlent dans Ergopti Lab.
 description: Comment Semimak, Workman, BEAKL et Ergopti pondèrent les doigts, ce qui arrive quand les poids viennent d’une seule personne, et comment régler ses cibles.

@@ -1,0 +1,199 @@
+{
+	"title": "Optimot vs {@layout}: which keyboard layout to choose?",
+	"description": "Optimot and {@layout} on the same French and English texts: comfort, code, shortcuts, learning and systems, and what each layout does better.",
+	"heading": "Optimot or {@layout}: which layout to choose?",
+	"lead": "Optimot for rare characters and column keyboards, {@layout} for English and an open-source license.",
+	"choose": {
+		"title": "The short answer.",
+		"lead": "By our own score, the two are close in French: the rest often decides.",
+		"items": {
+			"optimot": [
+				"For rare characters: sciences, phonetics, Greek, Cyrillic, or other languages of Europe.",
+				"On a column keyboard, split or not: its drivers have a version for them.",
+				"For code symbols without AltGr: of the {keys.symbols} we counted, it types {keys.optimot.base} with one key, against {keys.ergopti.base} for {@layout}.",
+				"For a larger community: {quoted.optimot_members} members on its Discord server."
+			],
+			"ergopti": [
+				"For English: {average.ergopti.en} on average against {average.optimot.en}, and the higher score on {ahead.ergopti.en} of {ahead.texts.en} texts.",
+				"For an open-source license: MIT, with all the code published. Optimot’s license forbids selling it without an agreement.",
+				"For digits without Shift, and for copy and paste with the left hand while the right one holds the mouse.",
+				"For {@app}, the app that goes with it."
+			]
+		}
+	},
+	"facts": {
+		"english": {
+			"name": "Score in English, average of {ahead.texts.en} texts",
+			"optimot": "{average.optimot.en}",
+			"ergopti": "{average.ergopti.en}"
+		},
+		"english_sfb": {
+			"name": "Two letters in a row with one finger, in English",
+			"optimot": "{en.sfb.optimot}",
+			"ergopti": "{en.sfb.ergopti}"
+		},
+		"french": {
+			"name": "Score in French, average of {ahead.texts.fr} texts",
+			"optimot": "{average.optimot.fr}",
+			"ergopti": "{average.ergopti.fr}"
+		},
+		"license": {
+			"name": "License",
+			"optimot": "{license.optimot}",
+			"ergopti": "{license.ergopti}"
+		},
+		"open_source": {
+			"name": "Open source",
+			"optimot": "No",
+			"ergopti": "Yes"
+		},
+		"commercial": {
+			"name": "Selling the layout",
+			"optimot": "With its author’s agreement",
+			"ergopti": "Allowed"
+		},
+		"digits": {
+			"name": "Digits without Shift",
+			"optimot": "No",
+			"ergopti": "Yes"
+		},
+		"pinky_ring": {
+			"name": "Little finger then ring finger, or the reverse, in French",
+			"optimot": "{fr.pinky_ring.optimot}",
+			"ergopti": "{fr.pinky_ring.ergopti}"
+		},
+		"characters": {
+			"name": "Characters",
+			"optimot": "{fr.distinct_chars.optimot}",
+			"ergopti": "{fr.distinct_chars.ergopti}"
+		},
+		"columns": {
+			"name": "Version for column keyboards",
+			"optimot": "Yes",
+			"ergopti": "No"
+		},
+		"community": {
+			"name": "Community",
+			"optimot": "{quoted.optimot_members} members on Discord",
+			"ergopti": "A few dozen users"
+		}
+	},
+	"uses": {
+		"title": "One answer for each use.",
+		"lead": "What we measured, what we read, and what nobody knows yet.",
+		"items": {
+			"french": {
+				"verdict": "{@layout}, by a little",
+				"text": "Our score puts {@layout} first on {ahead.ergopti.fr} of {ahead.texts.fr} French texts. Optimot wins on film subtitles, and the two are level on books. With {@layout}, one finger types {fr.sfb.ergopti} of the pairs of letters, against {fr.sfb.optimot}. Optimot answers with fewer stretches between the top and bottom rows, and with more rolls toward the inside of the hand."
+			},
+			"english": {
+				"verdict": "{@layout}, by a wide margin",
+				"text": "It averages {average.ergopti.en}, against {average.optimot.en} for Optimot. It even passes Dvorak ({average.dvorak.en}), a layout made for English. On Wikipedia, one finger types two letters in a row {fewer.en.sfb.ergopti} less often, and the little fingers type {en.pinky_load.ergopti} of the keys, against {en.pinky_load.optimot}. Optimot’s author says it plainly: French comes first, English second. Optimot keeps one advantage: fewer stretches between rows."
+			},
+			"license": {
+				"verdict": "{@layout}, open source throughout",
+				"text": "{@layout}, {@app} and {@lab} are under the MIT license, and all their code is on GitHub: everyone may use it, change it and sell it. Optimot is under {license.optimot}. It may be used at work, changed, and shared under the same license, but selling it needs its author’s written agreement. A license that forbids sale is not open source. Its author provides the script of the AutoHotkey version; we found no public repository."
+			},
+			"code": {
+				"verdict": "Two opposite choices",
+				"text": "We have no score here, because we measured no text of code. The files show two ideas. Optimot gives {keys.optimot.base} of {keys.symbols} symbols with one key, such as ( ) / = and \", and puts the digits on Shift. {@layout} gives the digits with one key and puts {keys.ergopti.option} symbols on AltGr, all on the three letter rows, close to the resting fingers. Optimot’s author measured an English text full of symbols and finds Optimot ahead of English layouts; {@layout} is not in that comparison."
+			},
+			"learning": {
+				"verdict": "No answer yet",
+				"text": "We found no study of either one. From AZERTY, no letter keeps its place on either one. From bépo, Optimot leaves {kept.bepo.optimot} of {kept.letters} letters in place, and {@layout} {kept.bepo.ergopti}. For someone who types bépo, Optimot is the shorter road. Bépoète gives lessons for Optimot, and {@trainer} teaches both in the browser."
+			},
+			"shortcuts": {
+				"verdict": "It depends on the habit",
+				"text": "On both, C, V, X and Z are under the right hand. {@layout} repeats copy, paste, cut and undo on its accented keys, under the left hand: they are new places to learn. Keeping the shortcuts of QWERTY or AZERTY is possible with both. Optimot’s drivers for Windows and macOS offer it in their settings. For {@layout}, the layout has to be composed in {@lab}, then emulated with {@app}."
+			},
+			"systems": {
+				"verdict": "Level on systems, Optimot for keyboards",
+				"text": "Both have drivers for Windows, macOS and Linux. Linux includes neither, but the MIT license would let {@layout} be added one day. Optimot’s license rules that out unless it changes, because what Linux includes must be free to sell. Optimot has a version for column keyboards; {@layout} needs all the keys of a full keyboard. On Windows, Optimot’s author warns that the standard driver can clash with programs such as Firefox, and offers two others. {@app}, our app, is not signed yet: Windows may ask to confirm its first start."
+			},
+			"community": {
+				"verdict": "Optimot, much larger",
+				"text": "Optimot’s Discord server has {quoted.optimot_members} members. {@layout} has only a few dozen users, and its channel is on a server shared with bépo. Optimot is older too: its site opened on {quoted.optimot_site}, while {@layout} became public in {quoted.ergopti_public}. Optimot’s list of updates stops on {quoted.optimot_last}; {@layout} is at version {version.ergopti}."
+			}
+		}
+	},
+	"sides": {
+		"title": "What each does well, and less well.",
+		"lead": "The figures are for French, unless the line says otherwise.",
+		"items": {
+			"optimot": {
+				"strong": [
+					"A very large set: we count {fr.distinct_chars.optimot} characters in its file, against {fr.distinct_chars.ergopti}. It mostly helps beyond French and English.",
+					"Fewer stretches between the top and bottom rows: {fr.scissors.optimot} of pairs against {fr.scissors.ergopti}. The movement is rare on both.",
+					"Half as many pairs for the little finger and the ring finger: {fr.pinky_ring.optimot} against {fr.pinky_ring.ergopti}.",
+					"A larger community, with {quoted.optimot_members} members on Discord.",
+					"Small extras: a second Backspace in the middle of the keyboard, and the shortcuts of QWERTY or AZERTY in the settings."
+				],
+				"weak": [
+					"In English, it averages {average.optimot.en}, against {average.ergopti.en} for {@layout}.",
+					"It is not open source: selling it, or something made from it, needs its author’s agreement. Using it at work is free.",
+					"The right little finger types {finger.fr.rp.optimot} of the keys, against {finger.fr.rp.ergopti}. The team of Ergo‑L finds {quoted.pinky_ergol}%, Optimot’s author {quoted.pinky_author}%.",
+					"Digits need Shift. Its author chose it: by that count, French uses the symbols of this row more than most digits."
+				]
+			},
+			"ergopti": {
+				"strong": [
+					"A clear lead in English: {average.ergopti.en} on average against {average.optimot.en}, and {en.sfb.ergopti} of pairs on one finger against {en.sfb.optimot}.",
+					"An open-source license, MIT: all the code is public, and everyone may use it, change it and sell it.",
+					"In French too, fewer pairs typed by one finger: {fr.sfb.ergopti} against {fr.sfb.optimot}.",
+					"Digits with one key, and copy, paste, cut and undo under the left hand."
+				],
+				"weak": [
+					"More stretches between rows, and more pairs for the little finger and the ring finger, in both languages.",
+					"The left little finger types more: {finger.fr.lp.ergopti} of the keys against {finger.fr.lp.optimot}.",
+					"K is far away in the middle of the keyboard, and Q and Z make the right little finger reach out.",
+					"Few characters beyond French and English, and no version for a compact keyboard.",
+					"A small community: a few dozen users."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Ten texts, one method.",
+		"lead": "QWERTY scores {reference.fr} on each text; higher is better. We chose the weights of this score, so the measures matter more than the total."
+	},
+	"boards": {
+		"title": "Nearly the same left hand, another right hand.",
+		"lead": "A frame marks the {kept.each_other} letters that have the same key on both.",
+		"note": "The resting fingers find A I E U on the left of both. On the right, Optimot has T S R N and {@layout} S N T R. That order lets N T, very frequent in French, roll from one finger to the next."
+	},
+	"story": {
+		"title": "One comes from the other.",
+		"text": [
+			"{@layout} exists because of Optimot. In {quoted.ergopti_start}, its author typed on bépo and discovered Optimot: far fewer pairs on one finger, and a better place for English letters. The first versions of {@layout} were called Optim7 and were variants of Optimot.",
+			"Then the two went different ways. Optimot kept the many dead keys and the symbols on the top row. {@layout} dropped most of them, gave that row back to the digits and moved the consonants to get more rolls."
+		]
+	},
+	"questions": {
+		"title": "Questions people ask.",
+		"items": [
+			{
+				"question": "Is it worth leaving Optimot for {@layout}?",
+				"answer": "For French alone, hardly. On French Wikipedia, QWERTY scores {reference.fr}, Optimot {fr.mark.optimot} and {@layout} {fr.mark.ergopti}: Optimot already brings most of the gain. Much English, or many digits, are better reasons."
+			},
+			{
+				"question": "Which one is faster?",
+				"answer": "Nobody has measured it. Our figures describe the movements of the fingers, not a speed. Practice counts far more than the difference between these two layouts."
+			},
+			{
+				"question": "Which one suits a split keyboard?",
+				"answer": "Optimot has drivers made for column keyboards, split or not. {@layout} also works on a large split keyboard, but it uses more keys on the right side."
+			},
+			{
+				"question": "Is Optimot free?",
+				"answer": "Yes, at home and at work. Its license, CC BY-NC-SA, asks to name its author, to share changes under the same license, and to ask before any commercial use."
+			},
+			{
+				"question": "Can both be tried without installing anything?",
+				"answer": "Yes. {@trainer} emulates both in the browser, and Bépoète emulates Optimot."
+			}
+		]
+	},
+	"sources": {
+		"title": "Where this comes from."
+	}
+}

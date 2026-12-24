@@ -72,6 +72,8 @@ return {
 	["undo"] = "ctrl+z",
 	["win_next"] = "alt+Tab",
 	["win_prev"] = "alt+shift+Tab",
+	["window_screen_left"] = "super+shift+Left",
+	["window_screen_right"] = "super+shift+Right",
 	["word_next"] = "ctrl+Right",
 	["word_prev"] = "ctrl+Left",
 }

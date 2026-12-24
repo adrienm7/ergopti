@@ -3,13 +3,13 @@ type: post
 slug: corpora-decide-layouts
 locale: en
 title: 'Corpora decide layouts: how the text moves a ranking'
-summary: Every layout score is measured on some text, called a corpus. Change the text and the numbers change, sometimes the ranking too. Many published layout figures name no corpus, or one nobody can download. Ergopti Lab ships its corpora with their licences and shows one ranking on several of them.
+summary: Every layout score is measured on some text, called a corpus. Change the text and the numbers change, sometimes the ranking too. Many published layout figures name no corpus, or one nobody can download. Ergopti Lab ships its corpora with their licenses and shows one ranking on several of them.
 description: Why the text a layout is measured on changes its scores, which published corpora can be downloaded, and one ranking measured on four corpora.
 related_terms:
   - corpus
   - n-gram
   - character-frequency
-  - layout-analyser
+  - layout-analyzer
   - same-finger-bigram
   - weighted-score
 related:
@@ -86,7 +86,7 @@ one ranking measured on four corpora.
 
 ## Why the text matters so much
 
-An analyser does not watch you type. It counts letters, pairs and triples in a
+An analyzer does not watch you type. It counts letters, pairs and triples in a
 text, the [n-grams](term:n-gram), and then asks how a layout would type them.
 The post on [how we measure SFB](post:how-we-measure-sfb) shows the steps.
 
@@ -127,7 +127,7 @@ much more complex words such as Monkeytype's 450k wordlist setting but still
 does fine at 10k and below". The reason is same-finger pairs: `HY`, `PY`, `PH`
 and `PF` "occur much more commonly in that wordlist". In other words, a list of
 the 10,000 most common words and a list of 450,000 words reward different
-layouts. If you write technical or specialised text, the long list may be
+layouts. If you write technical or specialized text, the long list may be
 closer to your reality.
 
 **Recurva and other corpora.** In Recurva's README, the same designer notes
@@ -145,7 +145,7 @@ everywhere in French, and the apostrophe has to be in the counts.
 ## What Ergopti Lab ships
 
 The [Comparer in Ergopti Lab](page:lab-compare) runs on built-in corpora whose
-licence, source and attribution are recorded in a register. The build refuses a
+license, source and attribution are recorded in a register. The build refuses a
 text with no register entry. The families include:
 
 - **Encyclopedia and news:** a million sentences each of Wikipedia and of news,
@@ -171,7 +171,7 @@ Wiki playground's corpus blends.
 ## One ranking on four corpora
 
 Here are five French-capable layouts measured on four French corpora by our
-analyser, with its default settings on an ISO board. The value is the **mark**,
+analyzer, with its default settings on an ISO board. The value is the **mark**,
 an index where QWERTY reads 100 on every corpus, so higher is better. The post
 on [how Ergopti scores a layout](post:how-ergopti-scores-a-layout) explains it.
 
@@ -204,7 +204,7 @@ How to read these tables:
 4. **Remember the word-list caveat.** The subtitles column counts pairs inside
    words only, so it is not running text.
 
-These marks are ours. They are not comparable with another analyser's figures,
+These marks are ours. They are not comparable with another analyzer's figures,
 even on a corpus with the same name, because tools divide by different totals
 and model different keys.
 

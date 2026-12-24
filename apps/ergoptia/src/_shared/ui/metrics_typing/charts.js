@@ -1047,6 +1047,7 @@ function _render_hour_weekday_heatmap() {
 			id: 'hour_weekday',
 			title: _t('ui_typing.heatmap_hour_title'),
 			subtitle: _t('ui_typing.heatmap_hour_subtitle'),
+			from: ' data-figure-of="data: sum of the cells"',
 			note: `${number_text(total)} ${_t('ui_typing.heatmap_hour_total')}`
 		},
 		draw_week_hours(matrix, (count) =>

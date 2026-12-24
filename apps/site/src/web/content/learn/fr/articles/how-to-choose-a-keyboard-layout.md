@@ -2,7 +2,7 @@
 type: article
 slug: how-to-choose-a-keyboard-layout
 locale: fr
-translates: '0765e3d90e03'
+translates: '043aef18fd30'
 title: Quelle disposition de clavier choisir ?
 summary: 'Tout part de ce que l’on tape : du français, de l’anglais, les deux ou du code. Il faut aussi penser aux ordinateurs utilisés, aux raccourcis et au clavier. Il reste alors à comparer quelques candidates sur le même texte et avec les mêmes réglages, puis à garder celle dont les compromis conviennent.'
 description: 'Un guide neutre pour choisir une disposition de clavier : langues, raccourcis, systèmes, ordinateurs partagés, matériel et comparaison équitable.'

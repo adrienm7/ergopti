@@ -32,7 +32,7 @@ compares each finger with an intended load, pinkies less than index fingers.
 genkey only checks the two index fingers: its "index balance" is the gap
 between left and right index usage.
 
-In Ergopti's analyser, `finger_imbalance` is half the sum, over the eight
+In Ergopti's analyzer, `finger_imbalance` is half the sum, over the eight
 fingers, of the gap between each finger's share of the non-thumb presses and
 the ideal load. Halving it means a value reads as the share of presses that
 would have to move to another finger. The ideal load can be edited in Ergopti

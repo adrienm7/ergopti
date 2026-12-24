@@ -48,7 +48,8 @@
 			"name": "metrics apps revision-aware publication ordering",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-apps-publication-order.cjs"],
-			"repro": "npm run test:metrics-apps-publication-order"
+			"repro": "npm run test:metrics-apps-publication-order",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-0044",
@@ -64,7 +65,8 @@
 			"name": "typing metrics mailbox ownership",
 			"cmd": "node",
 			"args": ["tools/test/test-typing-metrics-mailbox-ownership.cjs"],
-			"repro": "npm run test:typing-metrics-mailbox"
+			"repro": "npm run test:typing-metrics-mailbox",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-0047",
@@ -72,7 +74,8 @@
 			"name": "typing metrics revision-aware publication ordering",
 			"cmd": "node",
 			"args": ["tools/test/test-typing-metrics-publication-ordering.cjs"],
-			"repro": "npm run test:typing-metrics-publication-order"
+			"repro": "npm run test:typing-metrics-publication-order",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-0048",
@@ -88,7 +91,8 @@
 			"name": "typing metrics reset transaction ownership",
 			"cmd": "node",
 			"args": ["tools/test/test-typing-metrics-reset-transaction.cjs"],
-			"repro": "npm run test:typing-metrics-reset"
+			"repro": "npm run test:typing-metrics-reset",
+			"requires": ["lua"]
 		},
 		{
 			"id": "js-0090",
@@ -369,7 +373,8 @@
 			"name": "SQL compaction retains captured markers and refuses partial projections",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-data-sql.cjs"],
-			"repro": "npm run test:compact-data-sql"
+			"repro": "npm run test:compact-data-sql",
+			"requires": ["python"]
 		},
 		{
 			"id": "compact-data-sql-protocol",
@@ -433,7 +438,8 @@
 			"name": "macOS default configuration folder (the lower-case application folder under ~/.config declared once, generated outputs current, Windows and Linux unchanged)",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-config-folder.cjs"],
-			"repro": "npm run test:macos-config-folder"
+			"repro": "npm run test:macos-config-folder",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-metrics-app-unicode-search",
@@ -465,7 +471,8 @@
 			"name": "Windows crash workers publish only complete reports after a refused write",
 			"cmd": "node",
 			"args": ["tools/test/test-crash-worker-partial-write.cjs"],
-			"repro": "node tools/test/test-crash-worker-partial-write.cjs"
+			"repro": "node tools/test/test-crash-worker-partial-write.cjs",
+			"requires": ["pwsh"]
 		},
 		{
 			"id": "js-metrics-key-names",
