@@ -183,8 +183,8 @@ function fromKlc(bytes, options = {}) {
 			}
 			case 'LAYOUT': {
 				if (sgFor && head === '-1' && parts[1] === '-1') {
-					// The SGCap row: the Caps Lock characters of the key above.
-					sgFor.caps_cells = parts.slice(2).map((t) => cellOf(t, number));
+					// The SGCap row (-1, -1, a Cap column): the Caps Lock characters of the key above.
+					sgFor.caps_cells = parts.slice(3).map((t) => cellOf(t, number));
 					while (sgFor.caps_cells.length < model.columns.length) sgFor.caps_cells.push(null);
 					sgFor = null;
 					return;
