@@ -247,6 +247,190 @@
 			"original": "text !== undefined",
 			"replacement": "true",
 			"reason": "Nodes made without text are new and empty, and assigning undefined to textContent leaves them empty."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 126,
+			"source": "if (parts === undefined) templates.set(text, (parts = text.split(PLACEHOLDER)));",
+			"original": "parts === undefined",
+			"replacement": "true",
+			"reason": "A memo only: computing again gives the same parts."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 167,
+			"source": "if (label !== null && typeof strings[label] === 'string') values[name] = strings[label];",
+			"original": "label !== null",
+			"replacement": "true",
+			"reason": "strings[null] reads the key 'null', which no catalogue has."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 177,
+			"source": "if (className) node.className = className;",
+			"original": "className",
+			"replacement": "true",
+			"reason": "Only adds an empty or 'undefined' class that nothing selects."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 178,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "textContent = undefined leaves a new node empty."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 204,
+			"source": "if (typeof tag === 'string' && tag !== '' && isLanguageTag(tag)) return tag;",
+			"original": "tag !== ''",
+			"replacement": "true",
+			"reason": "isLanguageTag('') is false."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 204,
+			"source": "if (typeof tag === 'string' && tag !== '' && isLanguageTag(tag)) return tag;",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "Both strings are invalid language tags."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 586,
+			"source": "el('strong', '', `${t('layout_analysis.formula.label')} `),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "A class nothing styles or selects."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 596,
+			"source": "const a = el('a', '', ref.title);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "A class nothing styles or selects."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 683,
+			"source": "popover.setAttribute('open', '');",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "A boolean attribute: only its presence counts."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 694,
+			"source": "if (!popover || popover.hidden) return;",
+			"original": "!popover || popover.hidden",
+			"replacement": "false",
+			"reason": "The popover exists once the listeners do; hiding a closed one changes nothing."
+		},
+		{
+			"file": "info_popover.js",
+			"line": 694,
+			"source": "if (!popover || popover.hidden) return;",
+			"original": "!popover || popover.hidden",
+			"replacement": "!popover && popover.hidden",
+			"reason": "The popover exists once the listeners do; hiding a closed one changes nothing."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 64,
+			"source": "if (className) node.className = className;",
+			"original": "className",
+			"replacement": "true",
+			"reason": "Only adds an 'undefined' class that nothing selects."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 65,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "textContent = undefined leaves a new node empty."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 84,
+			"source": "typeof stored !== 'object' ||",
+			"original": "typeof stored !== 'object'",
+			"replacement": "false",
+			"reason": "A stored non-object has no version 2, so it is refused anyway."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 106,
+			"source": "} catch {",
+			"original": "{ return null; }",
+			"replacement": "{}",
+			"reason": "checkedSet treats undefined like null."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 206,
+			"source": "return true;",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what edit() returns."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 209,
+			"source": "return false;",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what edit() returns."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 229,
+			"source": "const baseText = document.createTextNode('');",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "draw() overwrites it before mount returns."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 247,
+			"source": "const fingerText = document.createTextNode('');",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "draw() overwrites it before mount returns."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 282,
+			"source": "const option = el('option', '', t(`layout_analysis.fingering.base_${id}`));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "A class nothing selects."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 302,
+			"source": "cells[code] = { base: { kind: 'text', text: finger } };",
+			"original": "'text'",
+			"replacement": "\"\"",
+			"reason": "keyviz's view model still reports the legend as text."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 332,
+			"source": "if (selected) {",
+			"original": "selected",
+			"replacement": "true",
+			"reason": "With no selection the line is hidden, and it is rebuilt on selection."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 337,
+			"source": "const option = el('option', '', t(`layout_analysis.finger.${id}`));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "A class nothing selects."
 		}
 	]
 }
