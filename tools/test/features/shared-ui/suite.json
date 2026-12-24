@@ -1202,6 +1202,190 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-reference-layouts.cjs"],
 			"repro": "npm run test:site-reference-layouts"
+		},
+		{
+			"id": "key-names-inherited-ids",
+			"ordinal": 979,
+			"name": "Key Names Inherited Identifier Test",
+			"cmd": "node",
+			"args": ["tools/test/test-key-names-inherited-ids.cjs"],
+			"repro": "node tools/test/test-key-names-inherited-ids.cjs"
+		},
+		{
+			"id": "mutation-a11y-prefs-behaviour",
+			"ordinal": 980,
+			"name": "Accessibility Preferences Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-a11y-prefs-behaviour.cjs"],
+			"repro": "node tools/test/test-mutation-a11y-prefs-behaviour.cjs"
+		},
+		{
+			"id": "mutation-activity-maps-drawings",
+			"ordinal": 981,
+			"name": "Activity Maps Drawings",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-activity_maps-drawings.cjs"],
+			"repro": "node tools/test/test-mutation-activity_maps-drawings.cjs"
+		},
+		{
+			"id": "mutation-answer-charts-geometry",
+			"ordinal": 982,
+			"name": "Answer Charts Geometry",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-answer_charts-geometry.cjs"],
+			"repro": "node tools/test/test-mutation-answer_charts-geometry.cjs"
+		},
+		{
+			"id": "mutation-answer-drawing-geometry",
+			"ordinal": 983,
+			"name": "Answer Drawing Contract",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-answer_drawing-geometry.cjs"],
+			"repro": "node tools/test/test-mutation-answer_drawing-geometry.cjs"
+		},
+		{
+			"id": "mutation-answer-page-frame",
+			"ordinal": 984,
+			"name": "Answer Page Frame",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-answer_page-frame.cjs"],
+			"repro": "node tools/test/test-mutation-answer_page-frame.cjs"
+		},
+		{
+			"id": "mutation-card-charts-geometry",
+			"ordinal": 985,
+			"name": "Card Charts Geometry",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-card_charts-geometry.cjs"],
+			"repro": "node tools/test/test-mutation-card_charts-geometry.cjs"
+		},
+		{
+			"id": "mutation-dom-utils",
+			"ordinal": 986,
+			"name": "DOM Utilities Behaviour Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-dom-utils.cjs"],
+			"repro": "node tools/test/test-mutation-dom-utils.cjs"
+		},
+		{
+			"id": "mutation-edit-history-behaviour",
+			"ordinal": 987,
+			"name": "Studio Edit History Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-edit-history-behaviour.cjs"],
+			"repro": "node tools/test/test-mutation-edit-history-behaviour.cjs"
+		},
+		{
+			"id": "mutation-host-bridge-behaviour",
+			"ordinal": 988,
+			"name": "Host Bridge Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-host-bridge-behaviour.cjs"],
+			"repro": "node tools/test/test-mutation-host-bridge-behaviour.cjs"
+		},
+		{
+			"id": "mutation-i18n",
+			"ordinal": 989,
+			"name": "HTML i18n Loader Behaviour Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-i18n.cjs"],
+			"repro": "node tools/test/test-mutation-i18n.cjs"
+		},
+		{
+			"id": "mutation-key-names",
+			"ordinal": 990,
+			"name": "Web Page Key Names Behaviour Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-key-names.cjs"],
+			"repro": "node tools/test/test-mutation-key-names.cjs"
+		},
+		{
+			"id": "mutation-layout-editor-window-host",
+			"ordinal": 991,
+			"name": "Layout Editor Window — Page Load And Host Actions",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-layout-editor-window-host.cjs"],
+			"repro": "node tools/test/test-mutation-layout-editor-window-host.cjs"
+		},
+		{
+			"id": "mutation-layout-editor-window-studio",
+			"ordinal": 992,
+			"name": "Layout Editor Window — Studio Data",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-layout-editor-window-studio.cjs"],
+			"repro": "node tools/test/test-mutation-layout-editor-window-studio.cjs"
+		},
+		{
+			"id": "mutation-layout-editor-window-tabs",
+			"ordinal": 993,
+			"name": "Layout Editor Window — Editor Mount And Tabs",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-layout-editor-window-tabs.cjs"],
+			"repro": "node tools/test/test-mutation-layout-editor-window-tabs.cjs"
+		},
+		{
+			"id": "mutation-minimum-system",
+			"ordinal": 994,
+			"name": "Release Minimum System Behaviour Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-minimum-system.cjs"],
+			"repro": "node tools/test/test-mutation-minimum-system.cjs"
+		},
+		{
+			"id": "mutation-page-locale",
+			"ordinal": 995,
+			"name": "Page Locale Behaviour Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-page-locale.cjs"],
+			"repro": "node tools/test/test-mutation-page-locale.cjs"
+		},
+		{
+			"id": "mutation-page-turn-behaviour",
+			"ordinal": 996,
+			"name": "Page Turns Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-page-turn-behaviour.cjs"],
+			"repro": "node tools/test/test-mutation-page-turn-behaviour.cjs"
+		},
+		{
+			"id": "mutation-repository-links",
+			"ordinal": 997,
+			"name": "Repository Link Policy Behaviour Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-repository-links.cjs"],
+			"repro": "node tools/test/test-mutation-repository-links.cjs"
+		},
+		{
+			"id": "mutation-theme-choice",
+			"ordinal": 998,
+			"name": "Chosen Theme Behaviour Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-theme-choice.cjs"],
+			"repro": "node tools/test/test-mutation-theme-choice.cjs"
+		},
+		{
+			"id": "mutation-theme-tokens",
+			"ordinal": 999,
+			"name": "Theme Tokens Behaviour Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-theme-tokens.cjs"],
+			"repro": "node tools/test/test-mutation-theme-tokens.cjs"
+		},
+		{
+			"id": "mutation-transfer-progress-behaviour",
+			"ordinal": 1000,
+			"name": "Transfer Progress Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-transfer-progress-behaviour.cjs"],
+			"repro": "node tools/test/test-mutation-transfer-progress-behaviour.cjs"
+		},
+		{
+			"id": "mutation-view-drawings-behaviour",
+			"ordinal": 1001,
+			"name": "Drawings of the Views Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-view_drawings-behaviour.cjs"],
+			"repro": "node tools/test/test-mutation-view_drawings-behaviour.cjs"
 		}
 	]
 }

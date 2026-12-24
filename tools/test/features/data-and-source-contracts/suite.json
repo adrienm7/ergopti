@@ -1353,6 +1353,206 @@
 			"cmd": "node",
 			"args": ["tools/test/test-social-preview.cjs"],
 			"repro": "npm run test:social-preview"
+		},
+		{
+			"id": "mutation-site-routes-data",
+			"ordinal": 1002,
+			"name": "Site Build Data Readers",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-routes-data.mjs"],
+			"repro": "node tools/test/test-mutation-site-routes-data.mjs"
+		},
+		{
+			"id": "mutation-site-routes-documents",
+			"ordinal": 1003,
+			"name": "Site Legal and README Rendering",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-routes-documents.mjs"],
+			"repro": "node tools/test/test-mutation-site-routes-documents.mjs"
+		},
+		{
+			"id": "mutation-site-routes-downloads",
+			"ordinal": 1004,
+			"name": "Site Downloads and Page Head",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-routes-downloads.mjs"],
+			"repro": "node tools/test/test-mutation-site-routes-downloads.mjs"
+		},
+		{
+			"id": "mutation-site-routes-endpoints",
+			"ordinal": 1005,
+			"name": "Site Endpoints, Layouts and Page Options",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-routes-endpoints.mjs"],
+			"repro": "node tools/test/test-mutation-site-routes-endpoints.mjs"
+		},
+		{
+			"id": "mutation-site-routes-hooks",
+			"ordinal": 1006,
+			"name": "Site Server Hooks",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-routes-hooks.mjs"],
+			"repro": "node tools/test/test-mutation-site-routes-hooks.mjs"
+		},
+		{
+			"id": "mutation-site-routes-pages",
+			"ordinal": 1007,
+			"name": "Site Page Loads",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-routes-pages.mjs"],
+			"repro": "node tools/test/test-mutation-site-routes-pages.mjs"
+		},
+		{
+			"id": "mutation-site-routes-reading",
+			"ordinal": 1008,
+			"name": "Site Reading Pages",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-routes-reading.mjs"],
+			"repro": "node tools/test/test-mutation-site-routes-reading.mjs"
+		},
+		{
+			"id": "mutation-site-routes-variables",
+			"ordinal": 1009,
+			"name": "Site Template Variables",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-routes-variables.mjs"],
+			"repro": "node tools/test/test-mutation-site-routes-variables.mjs"
+		},
+		{
+			"id": "mutation-site-server-board-use",
+			"ordinal": 1010,
+			"name": "Board Use And Board Layers Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-server-board-use.mjs"],
+			"repro": "node tools/test/test-mutation-site-server-board-use.mjs"
+		},
+		{
+			"id": "mutation-site-server-catalogue",
+			"ordinal": 1011,
+			"name": "Comparison Catalogue Reader Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-server-catalogue.mjs"],
+			"repro": "node tools/test/test-mutation-site-server-catalogue.mjs"
+		},
+		{
+			"id": "mutation-site-server-data",
+			"ordinal": 1012,
+			"name": "Site Data Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-server-data.mjs"],
+			"repro": "node tools/test/test-mutation-site-server-data.mjs"
+		},
+		{
+			"id": "mutation-site-server-files",
+			"ordinal": 1013,
+			"name": "Driver Files And Hotstring Catalogue Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-server-files.mjs"],
+			"repro": "node tools/test/test-mutation-site-server-files.mjs"
+		},
+		{
+			"id": "mutation-site-server-learn",
+			"ordinal": 1014,
+			"name": "Learn Content Reader Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-server-learn.mjs"],
+			"repro": "node tools/test/test-mutation-site-server-learn.mjs"
+		},
+		{
+			"id": "mutation-site-static-board",
+			"ordinal": 1015,
+			"name": "Site Keyboard Layers Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-board.cjs"],
+			"repro": "node tools/test/test-mutation-site-static-board.cjs"
+		},
+		{
+			"id": "mutation-site-static-data",
+			"ordinal": 1016,
+			"name": "Ergoptia Pages Data Loader Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-data.mjs"],
+			"repro": "node tools/test/test-mutation-site-static-data.mjs"
+		},
+		{
+			"id": "mutation-site-static-distribution-downloads",
+			"ordinal": 1017,
+			"name": "Site Linux Distribution And Download Sizes Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-distribution-downloads.cjs"],
+			"repro": "node tools/test/test-mutation-site-static-distribution-downloads.cjs"
+		},
+		{
+			"id": "mutation-site-static-find",
+			"ordinal": 1018,
+			"name": "Site Entry Finder Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-find.cjs"],
+			"repro": "node tools/test/test-mutation-site-static-find.cjs"
+		},
+		{
+			"id": "mutation-site-static-routes",
+			"ordinal": 1019,
+			"name": "Ergoptia Page Actions Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-routes.mjs"],
+			"repro": "node tools/test/test-mutation-site-static-routes.mjs"
+		},
+		{
+			"id": "mutation-site-static-search",
+			"ordinal": 1020,
+			"name": "Site Search Page Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-search.cjs"],
+			"repro": "node tools/test/test-mutation-site-static-search.cjs"
+		},
+		{
+			"id": "mutation-site-static-site",
+			"ordinal": 1021,
+			"name": "Site Preferences Script Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-site.cjs"],
+			"repro": "node tools/test/test-mutation-site-static-site.cjs"
+		},
+		{
+			"id": "mutation-site-static-starters",
+			"ordinal": 1022,
+			"name": "Site Starters Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-starters.cjs"],
+			"repro": "node tools/test/test-mutation-site-static-starters.cjs"
+		},
+		{
+			"id": "mutation-site-static-state",
+			"ordinal": 1023,
+			"name": "Ergoptia Page State Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-state.mjs"],
+			"repro": "node tools/test/test-mutation-site-static-state.mjs"
+		},
+		{
+			"id": "mutation-site-static-statistics",
+			"ordinal": 1024,
+			"name": "Site Visit Counter Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-statistics.cjs"],
+			"repro": "node tools/test/test-mutation-site-static-statistics.cjs"
+		},
+		{
+			"id": "mutation-site-static-taphold",
+			"ordinal": 1025,
+			"name": "Site Tap-hold Try-out Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-taphold.cjs"],
+			"repro": "node tools/test/test-mutation-site-static-taphold.cjs"
+		},
+		{
+			"id": "mutation-site-static-variables",
+			"ordinal": 1026,
+			"name": "Site Template Try-out Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-site-static-variables.cjs"],
+			"repro": "node tools/test/test-mutation-site-static-variables.cjs"
 		}
 	]
 }
