@@ -162,42 +162,52 @@ var LayoutEditorModel = (function () {
 		return commit(next);
 	}
 
-	/** Every path naming a layer, a modifier or a dead key, for refusals. */
+	/** Whether a mapping names the dead key, the magic table or the modifier. */
+	const names = (mapping, kind, id) =>
+		kind === 'modifier'
+			? (mapping.modifiers || []).includes(id)
+			: own(mapping, kind) && mapping[kind] === id;
+
+	/** Whether a layer is selected by a modifier, in any of its combinations. */
+	const selectedBy = (layer, id) =>
+		[layer, ...(layer.alternatives || [])].some((selector) =>
+			[...selector.required, ...selector.optional].includes(id)
+		);
+
+	/** Every path naming a layer, a modifier, a dead key or a magic table, for refusals. */
 	function references(doc, kind, id) {
 		const found = [];
 		(doc.layers || []).forEach((layer, index) => {
-			if (kind === 'modifier' && [...layer.required, ...layer.optional].includes(id))
-				found.push(`layers[${index}]`);
+			if (kind === 'modifier' && selectedBy(layer, id)) found.push(`layers[${index}]`);
 			const tables = [
 				layer.keys,
 				layer.ansi_keys || {},
 				...Object.values(layer.platform_keys || {})
 			];
 			for (const table of tables)
-				for (const [code, mapping] of Object.entries(table)) {
-					if (kind === 'dead_key' && mapping.dead_key === id)
-						found.push(`layers.${layer.id}.${code}`);
-					if (kind === 'magic' && mapping.magic === id) found.push(`layers.${layer.id}.${code}`);
-					if (kind === 'modifier' && (mapping.modifiers || []).includes(id))
-						found.push(`layers.${layer.id}.${code}`);
-				}
+				for (const [code, mapping] of Object.entries(table))
+					if (names(mapping, kind, id)) found.push(`layers.${layer.id}.${code}`);
 		});
 		for (const [code, entry] of Object.entries(doc.keys || {}))
 			if (kind === 'layer' && (entry.caps_layer === id || entry.caps_shift_layer === id))
 				found.push(`keys.${code}`);
 		(doc.tap_holds || []).forEach((entry, index) => {
-			if (kind === 'layer' && entry.hold_layer === id) found.push(`tap_holds[${index}]`);
-			if (kind === 'magic' && entry.tap && entry.tap.magic === id)
-				found.push(`tap_holds[${index}]`);
-			if (kind === 'modifier' && entry.hold_modifier === id) found.push(`tap_holds[${index}]`);
+			const held =
+				(kind === 'layer' && entry.hold_layer === id) ||
+				(kind === 'modifier' && entry.hold_modifier === id);
+			if (held || (entry.tap && names(entry.tap, kind, id))) found.push(`tap_holds[${index}]`);
 		});
 		(doc.shortcuts || []).forEach((entry, index) => {
 			if (kind === 'modifier' && [...entry.modifiers, ...entry.send_modifiers].includes(id))
 				found.push(`shortcuts[${index}]`);
 		});
 		(doc.dead_keys || []).forEach((entry, index) => {
-			if (kind === 'dead_key' && entry.id !== id && entry.rules.some((rule) => rule.next === id))
+			const uses = (rule) => rule.next === id || rule.input_dead_key === id;
+			if (kind === 'dead_key' && entry.id !== id && entry.rules.some(uses))
 				found.push(`dead_keys[${index}]`);
+		});
+		((doc.windows || {}).nls || []).forEach((entry, index) => {
+			if (kind === 'modifier' && entry.modifiers.includes(id)) found.push(`windows.nls[${index}]`);
 		});
 		return found;
 	}

@@ -7314,7 +7314,7 @@
 						"name": "references",
 						"kind": "function",
 						"signature": "references(doc, kind, id)",
-						"description": "Every path naming a layer, a modifier or a dead key, for refusals.",
+						"description": "Every path naming a layer, a modifier, a dead key or a magic table, for refusals.",
 						"params": [],
 						"returns": null,
 						"throws": [],
