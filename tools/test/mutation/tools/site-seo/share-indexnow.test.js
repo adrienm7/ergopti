@@ -29,6 +29,7 @@ test('wrapText fills lines up to the limit, inclusive', () => {
 	assert.deepEqual(wrapText('ab cd', 4, 3), ['ab', 'cd']);
 	assert.deepEqual(wrapText('ab cd ef gh', 5, 2), ['ab cd', 'ef gh']);
 	assert.deepEqual(wrapText('', 5, 3), []);
+	assert.deepEqual(wrapText(' ab ', 5, 3), ['ab']);
 });
 
 test('wrapText cuts a long word and marks what it left out', () => {

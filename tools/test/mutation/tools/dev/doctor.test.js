@@ -236,7 +236,8 @@ test('Windows probes python and the Store stub, not Lua or Wine', () => {
 		platform: 'win32',
 		wine: 'why',
 		outputs: {
-			'where python3': 'C:\\py\\python3.exe\r\n C:\\x\\Microsoft\\WindowsApps\\python3.exe \r\n',
+			'where python3':
+				'C:\\py\\python3.exe\n C:\\x\\Microsoft\\WindowsApps\\python3.exe \nC:\\z\\python3.exe',
 			'python --version': 'Python 3.12.1'
 		}
 	});
@@ -290,4 +291,16 @@ test('requiring the module probes nothing', () => {
 	const run = doctor();
 	assert.deepEqual(run.spawns, []);
 	assert.deepEqual(run.console.lines, []);
+});
+
+test('versions keep every digit and a silent command gives an empty answer', () => {
+	const run = doctor({
+		outputs: {
+			'lua -v': 'Lua 15.4',
+			'git config --get core.hooksPath': { status: 0, stdout: '' }
+		}
+	});
+	const facts = run.exports.probe();
+	assert.equal(facts.versions.lua, '15.4');
+	assert.equal(facts.hooksPath, '');
 });

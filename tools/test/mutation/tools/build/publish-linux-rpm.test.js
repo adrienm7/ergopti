@@ -320,12 +320,12 @@ function withRpm(query, options = {}) {
 
 const answer = (stdout, stderr = '') => ({ status: 0, stdout, stderr });
 
-test('the identity comes from a bounded native query', (t) => {
+test('the identity comes from a bounded native query', () => {
 	const got = withRpm(answer('n\nv\na\n'));
-	const warned = t.mock.method(process.stderr, 'write', () => true);
+	let warnings = 0;
+	got.proc.stderr.write = () => warnings++;
 	assert.deepEqual(got.exports.readRpmIdentity('/p.rpm'), { name: 'n', version: 'v', arch: 'a' });
-	assert.equal(warned.mock.callCount(), 0);
-	assert.equal(got.stderr(), '');
+	assert.equal(warnings, 0);
 	assert.deepEqual(got.calls, [
 		[
 			'rpm',

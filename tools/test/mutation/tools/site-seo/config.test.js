@@ -281,6 +281,7 @@ test('the content security policy', () => {
 	refuses([
 		[(c) => delete c.csp, 'csp must be an object'],
 		[(c) => (c.csp = 'x'), 'csp must be an object'],
+		[(c) => (c.csp = null), 'csp must be an object'],
 		...['Script-src', 'a_b', 'a1', ''].map((name) => [
 			(c) => (c.csp = { [name]: [] }),
 			`csp directive "${name}" is invalid`

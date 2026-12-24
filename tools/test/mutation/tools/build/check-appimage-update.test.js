@@ -380,7 +380,8 @@ test('hash lengths are bounded on each side', () => {
 		['1,1,3', 1, 3],
 		['2,4,16', 4, 16],
 		['  2  ,  2  ,  8  ', 2, 8],
-		['1,4,16', 4, 16]
+		['1,4,16', 4, 16],
+		['01,04,016', 4, 16]
 	])
 		assert.deepEqual(
 			problemsOf({ 'Hash-Lengths': value }, check.zsyncBlockSums(IMAGE, 256, weak, strong)),

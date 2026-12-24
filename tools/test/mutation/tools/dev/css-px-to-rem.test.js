@@ -142,6 +142,8 @@ test('px left outside values is reported, not px in strings or comments', () => 
 	for (const quiet of ['a{c:"16px"}', '/* 16px\n 2px */', 'a{}/*1px*/b{}/*2px*/', '.pxl{}'])
 		assert.deepEqual(run(['a'], { a: quiet }).out, ['a: 0 length(s) to convert'], quiet);
 	assert.equal(run(['a'], { a: '/*x*/ .h-2px{} /*y*/' }).out[0], left);
+	assert.equal(run(['a'], { a: '.h-2px/*c*/{}' }).out[0], left);
+	assert.equal(run(['a'], { a: '.h-2px"c"{}' }).out[0], left);
 });
 
 test('no file or a CRLF file is refused', () => {

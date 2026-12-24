@@ -40,7 +40,7 @@ const SCOPE =
 	'[[scopes.hotstrings.dynamic_defaults]]\nprefix = "hotstrings.groups"\ndefault = false\nrecommended = true\n';
 
 const MANIFEST_TEXT =
-	'\uFEFF\uFEFF[[features.hotstrings]]\nid = "intro"\nlabel = "x"\n' +
+	'\uFEFF\uFEFF[[features.hotstrings]]\nid = "intro"\nlabel = "x"\norder = 5\n' +
 	row('alpha', 'one', true, false) +
 	row('alpha', 'two', false, true) +
 	'[[features.hotstrings]]\nid = "second"\ntags = [1, "s", { id = 3 }]\n' +
@@ -241,6 +241,14 @@ test('the typing flags must all be whole numbers', () => {
 		refuses({ typing: typing(flags) }, `shortcut_typing FLAGS has no ${name}`);
 		refuses({ typing: typing({ ...FLAGS, [name]: 1.5 }) }, `shortcut_typing FLAGS has no ${name}`);
 	}
+});
+
+test('a typing script that throws is reported by its own path', () => {
+	const { api } = generator({ typing: 'throw new Error("boom");' });
+	assert.throws(
+		() => api.build(),
+		(error) => error.message === 'boom' && error.stack.includes(TYPING)
+	);
 });
 
 test('the family dynamic default is required, both halves boolean', () => {

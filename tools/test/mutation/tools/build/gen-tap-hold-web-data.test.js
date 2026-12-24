@@ -191,6 +191,22 @@ test('the engine table is required and must not be empty', () => {
 	refuses({ engine: 'M.KEY_CODES = {}' }, 'M.KEY_CODES is empty');
 });
 
+test('keys without an evdev number claim no position', () => {
+	const registry = {
+		...JSON.parse(sources()[P.keys]).keys,
+		Fn: { kind: 'key' },
+		Lang: { kind: 'key' }
+	};
+	assert.deepEqual(generator({ registry }).api.collect(), EXPECTED);
+});
+
+test('only the first braces after M.KEY_CODES are the table', () => {
+	refuses(
+		{ engine: 'M.KEY_CODES = { space = 57 }\nM.OTHER = { caps_lock = 58 }' },
+		"catalogue key caps: KEY_CODES has no 'caps_lock'"
+	);
+});
+
 test('an evdev position names one key', () => {
 	refuses(
 		{ registry: { A: { kind: 'key', evdev: 30 }, B: { kind: 'key', evdev: 30 } } },

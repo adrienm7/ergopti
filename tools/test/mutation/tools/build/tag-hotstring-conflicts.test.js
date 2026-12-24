@@ -491,12 +491,41 @@ test('the word lists must be exactly the languages the setting offers', () => {
 	});
 });
 
+test('a manifest without the setting offers nothing', () => {
+	const tool = tagger({
+		files: {
+			[WORD_SOURCES]: sourcesOf('en'),
+			[MANIFEST]: '[[features.hotstrings]]\nid = "other"'
+		},
+		lists: { en: 'E' }
+	});
+	assert.throws(() => tool.internals.loadWordLists(LANGS), {
+		message: 'hotstrings.typed_languages offers  but the word lists are en'
+	});
+	assert.throws(() => loadLists(['en'], ['de', 'fr']), {
+		message: 'hotstrings.typed_languages offers de, fr but the word lists are en'
+	});
+});
+
+test('a section header is a whole line holding the whole name', () => {
+	const source = [
+		'[[long_name]]',
+		'# see [[other]]',
+		'"diner" = { output = "x", is_word = true }'
+	].join('\n');
+	const seen = [];
+	const result = api.tagText(source, 'fr', EN, LANGS, 'f', (name) => seen.push(name) && false);
+	assert.deepEqual(seen, ['long_name']);
+	assert.equal(result.problems.length, 1);
+});
+
 test('the recommended sections are those enabled by the manifest', () => {
 	const manifest = [
 		'[[features.hotstrings]]',
 		'id = "typed_languages"',
 		'enum_values = ["en"]',
 		'[[features.hotstrings]]',
+		'default = 5',
 		'grp = [',
 		'  { id = "on", recommended = { enabled = true } },',
 		'  { id = "off", recommended = { enabled = false } },',

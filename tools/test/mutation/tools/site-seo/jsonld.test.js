@@ -409,9 +409,12 @@ test('validate: context and roots', () => {
 		'a JSON-LD root is not an object',
 		'$: node has no @type'
 	]);
-	assert.deepEqual(problems({ '@graph': [{ '@type': 'X' }, { name: 'n' }, null, 'text'] }), [
-		'$: node has no @type'
-	]);
+	assert.deepEqual(
+		problems({ '@graph': [{ '@type': 'X' }, { name: 'n' }, null, 'text', { name: 'm' }] }),
+		['$: node has no @type', '$: node has no @type']
+	);
+	// Only the nodes of the graph need a type, not the values of an array
+	assert.deepEqual(problems({ '@type': 'X', a: [{ name: 'n' }] }), []);
 	assert.deepEqual(problems({ '@graph': 'x' }), ['$: node has no @type']);
 });
 

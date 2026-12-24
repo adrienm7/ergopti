@@ -275,3 +275,14 @@ test('the command line reports an error and exits 1', () => {
 	assert.equal(exitCode(idle.load_), -1);
 	assert.deepEqual(idle.console_.lines, []);
 });
+
+test('exactly one batch adds once, and reported paths use forward slashes', () => {
+	const names = Array.from({ length: 100 }, (_, i) => `f${i}.ahk`);
+	const r = run(['--staged', '--root', ROOT], {
+		files: Object.fromEntries(names.map((n) => [n, ''])),
+		git: (args) => args[1] === '--cached' && { status: 0, stdout: `${names.join('\0')}\0` }
+	});
+	assert.equal(r.calls.filter((c) => c[1][0] === 'add').length, 1);
+	const w = world({ files: { 'a\\b.ahk': '' } });
+	assert.equal(w.load_().exports.resolveSafeAhkFile(ROOT, 'a\\b.ahk').relative, 'a/b.ahk');
+});

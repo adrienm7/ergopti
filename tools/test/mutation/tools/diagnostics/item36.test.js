@@ -276,9 +276,70 @@ test('stray frames, counts and diagnostics are refused', () => {
 		`x ${started(A)}`,
 		`${started(A)} x`,
 		`x ${passed(A)}`,
-		`x ${closing(ROOT)}`
+		`x ${closing(ROOT)}`,
+		'note Executed 3 tests',
+		`${passed(A)} x`,
+		'xerror: not a diagnostic'
 	])
-		assert(!errorsOf([...PASSING(), line]).includes('root'), line);
+		assert.deepEqual(
+			errorsOf([...PASSING(), line]),
+			/^Test (Suite|Case) /.test(line) ? ['unadmitted-test-frame'] : [],
+			line
+		);
+});
+
+test('singular durations are terminal frames', () => {
+	assert.deepEqual(
+		edit(`${A}' passed`, () => `Test Case '${A}' passed (1 second).`),
+		[]
+	);
+});
+
+test('nothing may be opened over an open suite or case', () => {
+	const has = (lines, label) => assert(errorsOf(lines).includes(label), label + ' ' + lines);
+	has([opening(STAGING), opening(ROOT)], 'root');
+	has([started(A), opening(ROOT)], 'root');
+	has([opening(ROOT), opening(STAGING), opening(BUNDLE)], 'bundle');
+	has([opening(ROOT), started(A), opening(BUNDLE)], 'bundle');
+	has([opening(ROOT), opening(BUNDLE), opening(STAGING), opening(HOMEBREW)], 'suite');
+});
+
+test('nothing is admitted once the root closed early', () => {
+	const early = [opening(ROOT), opening(BUNDLE), opening(STAGING)];
+	const after = (running, line) =>
+		errorsOf([...early, ...running, closing(ROOT), h.COUNT_LINE(24), line]);
+	assert(after([], closing(BUNDLE)).includes('bundle'));
+	assert(
+		errorsOf([
+			opening(ROOT),
+			opening(BUNDLE),
+			closing(ROOT),
+			h.COUNT_LINE(24),
+			closing(BUNDLE)
+		]).includes('bundle')
+	);
+	assert(after([], closing(STAGING)).includes('suite'));
+	assert(after([], started(A)).includes('start'));
+	assert(after([started(A)], passed(A)).includes('terminal'));
+});
+
+test('each unfinished envelope alone makes the run incomplete', () => {
+	assert.deepEqual(errorsOf(PASSING().slice(0, -2)), ['incomplete']);
+	const noBundle = PASSING();
+	noBundle.splice(index(noBundle, `'${BUNDLE}' passed`), 2);
+	assert.deepEqual(errorsOf(noBundle), ['root', 'incomplete']);
+	assert.deepEqual(errorsOf([...PASSING(), opening(STAGING)]), ['suite', 'incomplete']);
+	assert.deepEqual(errorsOf([...PASSING(), started(A)]), ['start', 'incomplete']);
+	assert.deepEqual(errorsOf([...PASSING(), closing(ROOT)]), ['root', 'incomplete']);
+	assert.deepEqual(errorsOf([...PASSING(), opening(STAGING), closing(STAGING)]), [
+		'suite',
+		'incomplete'
+	]);
+});
+
+test('only frozen names are reported as completed', () => {
+	const result = evidence.evaluate(h.text([...PASSING(), passed('foreign')]), 0, 0);
+	assert.deepEqual(result.completed_methods, NAMES);
 });
 
 test('every dropped, repeated or swapped frame is refused', () => {
@@ -502,8 +563,12 @@ test('the begin receipt is read under its own smaller bound', (t) => {
 	assert.equal(judge(padded(1048577), 'b'), 1);
 });
 
-test('the command line exits with the verdict of main', () => {
-	const result = h.cli('item36_xctest_evidence.cjs', []);
+test('the command line hands its arguments to main and exits with the verdict', () => {
+	const probe = require.resolve('./lib/git-probe.cjs');
+	const result = h.cli('item36_xctest_evidence.cjs', ['begin', r.CANDIDATE, 'never'], {
+		preload: [probe]
+	});
 	assert.equal(result.status, 1);
+	assert.equal(result.stdout, `PROBE git rev-parse in ${path.resolve(h.TOOLS, '..')}\n`);
 	assert.equal(result.stderr, REFUSED + '\n');
 });

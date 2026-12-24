@@ -135,6 +135,47 @@ test('French words keep the highest frequency of each known form', () => {
 	}
 });
 
+test('the Lexique columns may come first', () => {
+	for (const [header, row] of [
+		['1_Mot\t11_FreqOrtho', 'ab\t1'],
+		['11_FreqOrtho\t1_Mot', '1\tab']
+	]) {
+		const tool = builder({ '/lex': `${header}\n${row}\n` });
+		assert.deepEqual([...tool.internals.frenchWords('/lex', charsetOf(tool))], [['ab', 30]]);
+	}
+});
+
+test('a marker inside an English word does not rescue it', () => {
+	const tool = builder({ '/words': 'c%d\n', '/counts': 'cd 1\n' });
+	assert.deepEqual([...tool.internals.englishWords('/words', '/counts', charsetOf(tool))], []);
+});
+
+test('words of equal frequency are ordered by code point', () => {
+	const text = render([
+		['cab', 40],
+		['bab', 40],
+		['dab', 40]
+	]);
+	assert.deepEqual(section(text, 'frequent'), ['40\tbab cab dab']);
+});
+
+test('neighbours follow the charset order, whatever the key order', () => {
+	const lines = neighbourLines({
+		K1: ['c', iso(2, 0)],
+		K2: ['a', iso(2, 1)],
+		K3: ['b', iso(2, 2)],
+		K4: ['d', iso(3, 1)]
+	});
+	assert.deepEqual(lines, ['b a', 'a bcd', 'c a', 'd a']);
+});
+
+test('a word matching any forbidden pattern is dropped', () => {
+	const av = JSON.stringify({ bundle: { forbidden: { a: '^ca', b: '^ba' } } });
+	const tool = builder(tree([english()], { [AV]: av }));
+	tool.internals.main([]);
+	assert.deepEqual(section(tool.fs.store.get(EN_TXT), 'lexicon'), ['ab\tab']);
+});
+
 test('a Lexique table without either column is refused', () => {
 	for (const header of ['1_Mot\tother', 'other\t11_FreqOrtho']) {
 		const tool = builder({ '/lex': `${header}\n` });

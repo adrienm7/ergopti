@@ -54,7 +54,11 @@ function host(over = {}) {
 	fs.existsSync = ((exists) => (p) => (p === '/out' ? over.outExists === true : exists(p)))(
 		fs.existsSync
 	);
-	fs.readdirSync = (p) => (p === '/out' ? over.outEntries || [] : readdir(p));
+	fs.readdirSync = (p) => {
+		if (p !== '/out') return readdir(p);
+		if (over.outExists !== true) throw new Error('ENOENT /out');
+		return over.outEntries || [];
+	};
 	const calls = [];
 	const spawn = (command, args, options) => {
 		calls.push([command, args, options]);

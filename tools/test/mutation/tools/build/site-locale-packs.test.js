@@ -35,7 +35,8 @@ const CATALOGUE = Object.fromEntries(
 		'corpus',
 		'quoted',
 		'unnamed',
-		'absent'
+		'absent',
+		'lookalike'
 	].map((family) => [`${family}.title`, family.toUpperCase()])
 );
 
@@ -46,7 +47,8 @@ const ERGOTYPE = {
 		LOADER,
 		'<script type="module" src="a.js"></script>',
 		'<script defer src="gone.js"></script>',
-		'<script src="data/corpus_fr_2.js"></script>'
+		'<script src="data/corpus_fr_2.js"></script>',
+		'<script src="corpus_a.json.js"></script>'
 	].join('\n'),
 	[`${UI}/i18n.js`]: '"unnamed" + "unnamed_x." + unnamed.title',
 	[`${UI}/ergotype/a.js`]:
@@ -56,7 +58,8 @@ const ERGOTYPE = {
 	[`${UI}/ergotype/c-1.js`]: 't("double.title"); load("../shared_x/d.js")',
 	[`${UI}/shared_x/d.js`]: 't("tick.title"); load("mycorpus_a.js")',
 	[`${UI}/ergotype/mycorpus_a.js`]: 't("deep.title")',
-	[`${UI}/ergotype/data/corpus_fr_2.js`]: 't("corpus.title")'
+	[`${UI}/ergotype/data/corpus_fr_2.js`]: 't("corpus.title")',
+	[`${UI}/ergotype/corpus_a.json.js`]: 't("lookalike.title")'
 };
 
 /**
@@ -112,7 +115,8 @@ test('each page keeps the families its markup and scripts name', () => {
 		'double.title': 'DOUBLE!',
 		'tick.title': 'TICK!',
 		'deep.title': 'DEEP!',
-		'quoted.title': 'QUOTED!'
+		'quoted.title': 'QUOTED!',
+		'lookalike.title': 'LOOKALIKE!'
 	});
 	assert.equal(out.get(pack('ergotype', 'fr.json')), '{"direct.title":"D!"}');
 	assert.equal(out.get(pack('layout_try', 'en.json')), '{"direct.title":"DIRECT!"}');

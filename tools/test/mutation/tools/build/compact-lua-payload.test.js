@@ -66,6 +66,7 @@ test('a comment leaves only its line breaks', () => {
 		['a--[[x]]', 'a'],
 		['--[[x]] b', 'b'],
 		['a\n--[[x]] b', 'a\nb'],
+		['a\n--[[x]]b', 'a\nb'],
 		['a --[[\n\n]] b', 'a\n\nb'],
 		['a --[[1\n2]]b', 'a\nb'],
 		['a--[==[ ]] \n ]=] ]==]b\nc', 'a\nb\nc'],
@@ -82,10 +83,18 @@ test('strings keep every character', () => {
 		"'a\\'  b'",
 		'"a\\\n   b"',
 		'"\\\\"  ..  "x"',
+		"'a\\\n   b'",
 		'[[\n  -- in\n  ]]',
 		'[==[ ]] ]=]  ]==]'
 	];
 	compacts(kept.map((text) => [`x = ${text}`, `x = ${text.replace('  ..  ', ' .. ')}`]));
+});
+
+test('code between two long strings and a power stay code', () => {
+	compacts([
+		['a = [[x]]  -- c\nb = [[y]]', 'a = [[x]]\nb = [[y]]'],
+		['x  =  2^8', 'x = 2^8']
+	]);
 });
 
 test('a copyright or licence notice stays', () => {

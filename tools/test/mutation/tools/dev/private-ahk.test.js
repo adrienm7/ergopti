@@ -504,3 +504,21 @@ test('a ping or delete that no candidate can run is tolerated, a start is not', 
 	assert.equal(all.calls.length, 6);
 	assert.deepEqual(all.lines, [WARN, WARN]);
 });
+
+test('a change between the banners is seen even after an earlier #InputLevel', () => {
+	const head = 'x\n#InputLevel 1\n';
+	const file = (note) => `${head}${PERSONAL}; ${note}\n#InputLevel 2\n${LAYOUT}`;
+	const run = sync({ [LOCAL]: '/p', '/p': file('new'), [PUBLIC]: `\uFEFF${file('old')}` });
+	assert.equal(run.code, -1);
+});
+
+test('a long date line, trailing blank lines and an inner BOM are handled exactly', () => {
+	const dated = sync({
+		[LOCAL]: '/p',
+		'/p': `; Created on 2026-01-01 at 10:00\n${STRIPPED}\n\n`,
+		[PUBLIC]: `\uFEFF${STRIPPED}`
+	});
+	assert.equal(dated.code, 0);
+	const inner = sync({ [LOCAL]: '/p', '/p': 'a\uFEFFb' });
+	assert.equal(inner.fs.files.get(PUBLIC), `\uFEFF${DATE}\na\uFEFFb`);
+});

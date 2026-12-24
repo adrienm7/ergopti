@@ -112,6 +112,26 @@ test('the folder is matched literally, whatever characters it holds', () => {
 		assert.equal(odd.inner(file), null, file);
 });
 
+test('every pattern character of a folder is literal', () => {
+	const { entryFiles } = site().api;
+	for (const folder of [
+		'a*b',
+		'a?b',
+		'a+b',
+		'a.b',
+		'a^b',
+		'a$b',
+		'a{2}',
+		'a(b)',
+		'a|b',
+		'a[b]',
+		'a\\d'
+	]) {
+		const { inner } = entryFiles({ from: 'x' }, { x: folder });
+		assert.equal(inner(`${folder}/f`), 'f', folder);
+	}
+});
+
 test('unknown ids and unsafe paths are refused', () => {
 	const { entryFiles } = site().api;
 	assert.throws(() => entryFiles({ from: 'toString' }, IDS), {
@@ -233,10 +253,11 @@ test('a script that does not parse is refused with the first error', async () =>
 
 /** The in-memory repository the assembly reads. */
 function assembly(over = {}) {
-	const long = 'x'.repeat(1001);
+	// Two bytes a character: the saving is counted in characters.
+	const long = 'é'.repeat(1001);
 	const files = {
 		'/repo/lab/ui/i18n.js': long,
-		'/repo/lab/ui/p/page.js': 'y'.repeat(601),
+		'/repo/lab/ui/p/page.js': 'é'.repeat(601),
 		'/repo/lab/ui/vendor/v.js': '// licence',
 		'/repo/site/web/index.html': '<p>',
 		'/repo/.out/stale': 'old',
@@ -260,7 +281,9 @@ function assembly(over = {}) {
 			seen.push(['ranking', read('p'), read('q')]);
 			return new Map([['ui/p/index.html', 'RANKED']]);
 		},
-		importer: async () => ({ minify: async () => ({ code: 'c', errors: [] }) })
+		importer: async () => ({
+			minify: async () => ({ code: 'c'.repeat(500), errors: [] })
+		})
 	};
 }
 
@@ -285,8 +308,8 @@ test('the assembly copies, compacts and adds the made files', async () => {
 	);
 	assert.deepEqual(out, {
 		'/repo/.out/index.html': '<p>',
-		'/repo/.out/lab/shared/i18n.js': 'c',
-		'/repo/.out/lab/shared/p/page.js': 'c',
+		'/repo/.out/lab/shared/i18n.js': 'c'.repeat(500),
+		'/repo/.out/lab/shared/p/page.js': 'c'.repeat(500),
 		'/repo/.out/lab/shared/vendor/v.js': '// licence',
 		'/repo/.out/lab/ui/p/index.html': 'RANKED',
 		'/repo/.out/lab/ui/lib.json': 'L'
@@ -306,7 +329,7 @@ test('the assembly copies, compacts and adds the made files', async () => {
 		)
 	);
 	assert.deepEqual(log.logs, [
-		'build-site-static: 4 files in .out/, 2 KB of comments and spacing left out'
+		'build-site-static: 4 files in .out/, 1 KB of comments and spacing left out'
 	]);
 });
 

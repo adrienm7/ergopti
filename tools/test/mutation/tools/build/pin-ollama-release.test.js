@@ -229,6 +229,18 @@ test('a pax size zero and a record without size', () => {
 	assert.equal(count([pax('x', record('comment', 'a=b')), file(3), END]), 3);
 });
 
+test('a record ends before the next one, and an empty key is a record', () => {
+	const big = [header('0', 0), data(Buffer.alloc(1000, 1))];
+	const records = pax('x', record('size', 1000), record('path', 'p'));
+	assert.equal(count([records, big, END]), 1000);
+	assert.equal(count([pax('x', record('', 'v')), file(3), END]), 3);
+});
+
+test('an empty extended header cancels the previous one before the next file', () => {
+	const blocks = [pax('x', record('size', 9)), header('x', 0), file(4), END];
+	assert.equal(count(blocks), 4);
+});
+
 test('a global size holds for every later file, an extended one wins', () => {
 	const two = [header('0', 0), data(Buffer.alloc(2, 1))];
 	const nine = [header('0', 0), data(Buffer.alloc(9, 1))];
@@ -288,6 +300,7 @@ test('malformed pax records are refused', () => {
 	const body = (text) => [...pax('x', text), END];
 	for (const [text, message] of [
 		['11', 'A pax record has no length.'],
+		[' a=b\n', 'A pax record length is malformed.'],
 		['z a=b\n', 'A pax record length is malformed.'],
 		['1.5 a=b\n', 'A pax record length is malformed.'],
 		['0 a=b\n', 'A pax record length is malformed.'],
