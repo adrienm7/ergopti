@@ -22,7 +22,8 @@ const { formerFolders } = require('../lib/products.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const {
 	createStartupCodeFixture,
-	prepareStartupPersonalInclude
+	prepareStartupPersonalInclude,
+	STARTUP_SCRATCH_REMOVAL
 } = require('../test/lib/ahk-startup-fixture.cjs');
 
 const WINDOWS = repoPaths.abs('ergoptia.windows');
@@ -461,4 +462,10 @@ class LiveSession {
 	}
 }
 
-module.exports = { LiveSession, WINDOWS, otherDriverPids, sleep };
+/**
+ * Removes the scratch folder of a run, once its sessions are stopped and released.
+ * @param {string} scratch The folder.
+ */
+const removeScratch = (scratch) => fs.rmSync(scratch, STARTUP_SCRATCH_REMOVAL);
+
+module.exports = { LiveSession, WINDOWS, otherDriverPids, removeScratch, sleep };
