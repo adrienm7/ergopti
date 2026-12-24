@@ -4982,19 +4982,21 @@ function M.set_tap_action(key_id, action_id)
 	return committed
 end
 
---- Changes the `[keyboards]` tables of tap_hold.toml, for their editor
---- (tap_hold/ui/keyboards_editor.lua), and holds what they then say.
+--- Changes the tables of tap_hold.toml a window of their own edits: `[keyboards]`
+--- (tap_hold/ui/keyboards_editor.lua) and `[home_row]` (tap_hold/ui/home_row.lua),
+--- and holds what they then say.
 --- Does NOT regenerate — call M.regenerate() explicitly when ready.
 --- @param mutate function (document) Edits the decoded file in place.
 --- @return boolean committed
-function M.edit_keyboards(mutate)
-	if not require_state("edit_keyboards") then return false end
+function M.edit_document(mutate)
+	if not require_state("edit_document") then return false end
 	local edited
 	local committed = commit_state_mutation(function(candidate)
-		candidate.edit_keyboards = function(document) mutate(document); edited = document end
+		candidate.edit_document = function(document) mutate(document); edited = document end
 	end)
 	if committed then
 		_state.keyboards_apart = require("tap_hold.engine.keyboards_apart").read(edited, nil, M.TAP_HOLD_KEYS, resolve_user_config())
+		_state.home_row = require("tap_hold.engine.home_row_keys").read(edited, nil, resolve_user_config())
 	end
 	return committed
 end

@@ -4259,6 +4259,16 @@
 		},
 		{
 			"type": "command",
+			"id": "home_row_open",
+			"i18n": "menu.tapholds.home_row",
+			"platforms": [
+				"ahk",
+				"hs",
+				"linux"
+			]
+		},
+		{
+			"type": "command",
 			"id": "keyboards_editor_open",
 			"i18n": "menu.tapholds.keyboards",
 			"platforms": [

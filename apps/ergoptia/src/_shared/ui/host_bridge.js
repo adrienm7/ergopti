@@ -21,6 +21,7 @@
 //   ergotype_bridge           — ergotype
 //   error_dialog              — error_dialog
 //   hsEditor                  — hotstring_editor
+//   home_row_bridge           — home_row
 //   hotstring_palette_bridge  — hotstring_palette
 //   hotstrings_config_bridge  — hotstrings_config_window
 //   hsOnboarding              — onboarding

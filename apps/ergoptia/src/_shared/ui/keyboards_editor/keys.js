@@ -30,6 +30,7 @@ const KeyboardsEditorKeys = (function () {
 	// What each system calls them, by the shared key names (key_names.json).
 	const NAMES = Object.freeze({
 		linux: Object.freeze({ ctrl: 'ctrl', alt: 'alt', shift: 'shift', super: 'super' }),
+		windows: Object.freeze({ ctrl: 'ctrl', alt: 'alt', shift: 'shift', super: 'win' }),
 		macos: Object.freeze({ ctrl: 'ctrl', alt: 'option', shift: 'shift', super: 'cmd' })
 	});
 	const MODIFIER_CODE = /^(?:Shift|Control|Alt|Meta)(?:Left|Right)$/;
@@ -46,10 +47,12 @@ const KeyboardsEditorKeys = (function () {
 	const KEY_PAGES = Object.freeze([0x07, 0x0c]);
 
 	// The keys that type a character, which only the layout names.
+	const NO_BREAK_SPACE = '\u00A0';
 	const CHARACTER_KEY =
 		/^(?:Key[A-Z]|Digit\d|Intl\w+|Bracket\w+|Backquote|Backslash|Minus|Equal|Semicolon|Quote|Comma|Period|Slash)$/;
 
-	const typesCharacter = (code) => CHARACTER_KEY.test(code);
+	/** What a keycap prints: bare, never absent, where the driver could not read the layout. */
+	const capOf = (code, text) => (text === code && CHARACTER_KEY.test(code) ? NO_BREAK_SPACE : text);
 
 	/** Whether a code is a modifier key, which ends no shortcut. */
 	const isModifier = (code) => MODIFIER_CODE.test(code);
@@ -125,6 +128,7 @@ const KeyboardsEditorKeys = (function () {
 		);
 
 	return {
+		capOf,
 		MODIFIERS,
 		NAMES,
 		fromNumber,
@@ -134,7 +138,6 @@ const KeyboardsEditorKeys = (function () {
 		parse,
 		read,
 		settingOf,
-		settings,
-		typesCharacter
+		settings
 	};
 })();

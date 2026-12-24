@@ -62,7 +62,7 @@ local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
 local CapsWordRule = require("keyboard.engine.runtime.capsword_rule")
 local HomeRowKeys = require("tap_hold.engine.home_row_keys")
-local HomeRowRules = require("keyboard.engine.runtime.home_row_rules")
+local HomeRowRules = require("tap_hold.engine.home_row_rules")
 
 local LOG = "karabiner"
 
@@ -136,6 +136,7 @@ M.REQUIREMENT_FACADE_FEATURES = {
 	["keyboard/engine/runtime/watchers.lua"]         = { "shortcuts.caps_word.**" },
 	["keyboard/engine/capsword_reports.lua"] = { "shortcuts.caps_word.**" },
 	["metrics/adapters/kc_bridge.lua"]      = { "metrics.**" },
+	["tap_hold/ui/home_row.lua"]            = { why = "the window of the home row modifiers, which this generator reads from the home_row state field above" },
 	["keyboard/engine/init.lua"]             = { why = "the remap engine that runs this generator; its feature inputs are the state fields above" },
 	["keyboard/engine/runtime/generator.lua"]        = { why = "this generator writes the physical key ledger rules; metrics reads them through kc_bridge" },
 }

@@ -3891,6 +3891,14 @@ id = "edit_nav_layer"
 i18n = "menu.tapholds.edit_nav_layer"
 platforms = ["ahk", "hs", "linux"]
 
+# The home row modifiers (tap_hold.toml [home_row]), set and tried in their own
+# window (_shared/ui/home_row).
+[[menu.tap_holds_menu]]
+type = "command"
+id = "home_row_open"
+i18n = "menu.tapholds.home_row"
+platforms = ["ahk", "hs", "linux"]
+
 # The keys one keyboard sets apart (tap_hold.toml [keyboards]), edited in their
 # own window (_shared/ui/keyboards_editor). Windows names a key's keyboard only
 # once the key is delivered, so its row is greyed with that reason.

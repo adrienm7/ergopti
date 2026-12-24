@@ -1147,8 +1147,8 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 				-- The save edits these bytes line by line: comments and other drivers' text stay.
 				shared_file.source_text = source
 				-- The keyboards editor's change: a section the model hands on as it is.
-				if state.edit_keyboards then
-					state.edit_keyboards(shared_file.document)
+				if state.edit_document then
+					state.edit_document(shared_file.document)
 					shared_file.model[Keyboards.SECTION] = shared_file.document[Keyboards.SECTION]
 				end
 				if not shared_file.writable then
@@ -1180,7 +1180,7 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 		end
 	end
 
-	if state.edit_keyboards and source_status == "absent" and not overwrite_corrupt then state.edit_keyboards(document) end
+	if state.edit_document and source_status == "absent" and not overwrite_corrupt then state.edit_document(document) end
 
 	-- An ordinary save keeps every config.toml row it does not change, outdated
 	-- spellings included; a reset replaces what macOS owns there too.

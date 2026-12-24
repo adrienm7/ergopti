@@ -5,11 +5,16 @@
  * MODULE: App Windows Fixtures — My Keyboard
  * DESCRIPTION:
  * « My keyboard » (../app-windows-fixtures.cjs), filled with one setting of
- * every family, a setting switched off and a conflict, in every view.
+ * every family, a setting switched off and a conflict, in every view; the keys of
+ * one keyboard; and the home row modifiers, tried and set.
  * ==============================================================================
  */
 
 'use strict';
+
+const fs = require('node:fs');
+const { parse } = require('smol-toml');
+const { shared } = require('../../../lib/paths.cjs');
 
 const row = (family, keys, rest) => ({ family, keys, on: true, ...rest });
 const ROWS = [
@@ -107,67 +112,144 @@ const KEYBOARDS = {
 	]
 };
 
-module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ SNAPSHOT, KEYBOARDS }, [
-	{
-		id: 'keyboards_editor',
-		bridge: 'keyboards_editor_bridge',
-		host: function (message) {
-			if (message === 'ready') window.receiveKeyboards(KEYBOARDS);
-		},
-		state: KEYBOARDS,
-		ready: '#list li',
-		states: [
-			{ name: 'chosen-key', enter: (page) => page.click('#board [data-key-id="KeyA"]') },
-			{
-				name: 'listening',
-				enter: (page) => page.click('#press')
-			},
-			{ name: 'nothing-set', enter: (page) => page.selectOption('#keyboard', 'built_in') },
-			{
-				name: 'no-keyboard',
-				enter: (page) =>
-					page.evaluate((state) => window.receiveKeyboards(state), {
-						...KEYBOARDS,
-						keyboards: [],
-						connected: []
-					})
-			}
-		]
-	},
-	{
-		id: 'keyboard_map',
-		bridge: 'keyboard_map_bridge',
-		host: function (message) {
-			if (message === 'ready') window.receiveKeyboardMap(SNAPSHOT);
-		},
-		ready: '#entries li',
-		states: [
-			view('presses'),
-			view('layers'),
-			view('combinations'),
-			view('shortcuts'),
-			{
-				name: 'chosen-key',
-				enter: async (page) => {
-					await page.check('#function-row');
-					await page.check('#off');
-					await page.click('#board [data-key-id="CapsLock"]');
-				}
-			},
-			{ name: 'searched', enter: (page) => page.fill('#search', 'copy') },
-			{ name: 'no-match', enter: (page) => page.fill('#search', 'zzz') },
-			{
-				name: 'paused',
-				enter: (page) =>
-					page.evaluate((snapshot) => window.receiveKeyboardMap(snapshot), {
-						...SNAPSHOT,
-						paused: true
-					})
-			},
-			{
-				name: 'refused',
-				enter: (page) => page.evaluate(() => window.receiveKeyboardMap({}))
-			}
-		]
+// What the home row window's host answers: Linux, the shared order, all on.
+const BOARD = parse(fs.readFileSync(shared('tap_hold', 'data', 'home_row.toml'), 'utf8'));
+const TYPED = Object.fromEntries(
+	[...BOARD.hands.left, ...BOARD.hands.right]
+		.filter((code) => code.startsWith('Key'))
+		.map((code) => [code, code.slice('Key'.length).toLowerCase()])
+);
+const HOME_ROW = {
+	session: 'home-row-1',
+	platform: 'linux',
+	layout: 'Ergopti',
+	levels: { base: { ...TYPED, Semicolon: ';' } },
+	board: BOARD,
+	fingering: JSON.stringify({ version: 2, profiles: { iso: { fingers: { KeyB: 'r2' } } } }),
+	settings: {
+		...BOARD.defaults,
+		enabled: true,
+		layer_one_shots: true,
+		preset: 'gacs',
+		keys: Object.fromEntries(
+			['left', 'right'].flatMap((hand) =>
+				BOARD.fingers[hand].map((code, finger) => [code, BOARD.presets.gacs[finger]])
+			)
+		),
+		hands: Object.fromEntries(
+			['left', 'right'].flatMap((hand) => BOARD.hands[hand].map((code) => [code, hand]))
+		)
 	}
-]);
+};
+const HEARD = [
+	{ code: 'KeyA', became: 'letter', why: 'typing', waited: 0, modifier: 'super' },
+	{ code: 'KeyF', became: 'modifier', why: 'nested', waited: 92, modifier: 'shift' },
+	{ code: 'KeyJ', became: 'modifier', why: 'delay', waited: 250, modifier: 'shift' }
+];
+
+/** A state of the home row window that differs from HOME_ROW. */
+const homeRow = (name, changes) => ({
+	name,
+	enter: (page) =>
+		page.evaluate((state) => window.receiveHomeRow(state), { ...HOME_ROW, ...changes })
+});
+
+module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals(
+	{ SNAPSHOT, KEYBOARDS, HOME_ROW },
+	[
+		{
+			id: 'home_row',
+			bridge: 'home_row_bridge',
+			host: function (message) {
+				if (message === 'ready') window.receiveHomeRow(HOME_ROW);
+			},
+			state: HOME_ROW,
+			ready: '#board [data-key-id="KeyA"]',
+			states: [
+				{ name: 'chosen-key', enter: (page) => page.click('#board [data-key-id="KeyF"]') },
+				{ name: 'chosen-hand', enter: (page) => page.click('#board [data-key-id="KeyB"]') },
+				{
+					name: 'tried',
+					enter: (page) =>
+						page.evaluate(
+							({ session, heard }) =>
+								heard.forEach((decision) => window.receiveHomeRow({ session, decision })),
+							{ session: HOME_ROW.session, heard: HEARD }
+						)
+				},
+				homeRow('mac', { platform: 'macos', reason: 'home_row.off_reason' }),
+				homeRow('to-restart', { platform: 'windows', needs_restart: true, notice: 'saved' }),
+				homeRow('own-order', {
+					settings: {
+						...HOME_ROW.settings,
+						layer_one_shots: false,
+						preset: undefined,
+						keys: { KeyA: 'ctrl' }
+					}
+				})
+			]
+		},
+		{
+			id: 'keyboards_editor',
+			bridge: 'keyboards_editor_bridge',
+			host: function (message) {
+				if (message === 'ready') window.receiveKeyboards(KEYBOARDS);
+			},
+			state: KEYBOARDS,
+			ready: '#list li',
+			states: [
+				{ name: 'chosen-key', enter: (page) => page.click('#board [data-key-id="KeyA"]') },
+				{
+					name: 'listening',
+					enter: (page) => page.click('#press')
+				},
+				{ name: 'nothing-set', enter: (page) => page.selectOption('#keyboard', 'built_in') },
+				{
+					name: 'no-keyboard',
+					enter: (page) =>
+						page.evaluate((state) => window.receiveKeyboards(state), {
+							...KEYBOARDS,
+							keyboards: [],
+							connected: []
+						})
+				}
+			]
+		},
+		{
+			id: 'keyboard_map',
+			bridge: 'keyboard_map_bridge',
+			host: function (message) {
+				if (message === 'ready') window.receiveKeyboardMap(SNAPSHOT);
+			},
+			ready: '#entries li',
+			states: [
+				view('presses'),
+				view('layers'),
+				view('combinations'),
+				view('shortcuts'),
+				{
+					name: 'chosen-key',
+					enter: async (page) => {
+						await page.check('#function-row');
+						await page.check('#off');
+						await page.click('#board [data-key-id="CapsLock"]');
+					}
+				},
+				{ name: 'searched', enter: (page) => page.fill('#search', 'copy') },
+				{ name: 'no-match', enter: (page) => page.fill('#search', 'zzz') },
+				{
+					name: 'paused',
+					enter: (page) =>
+						page.evaluate((snapshot) => window.receiveKeyboardMap(snapshot), {
+							...SNAPSHOT,
+							paused: true
+						})
+				},
+				{
+					name: 'refused',
+					enter: (page) => page.evaluate(() => window.receiveKeyboardMap({}))
+				}
+			]
+		}
+	]
+);

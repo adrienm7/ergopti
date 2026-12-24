@@ -1,4 +1,4 @@
---- keyboard/engine/runtime/home_row_rules.lua
+--- tap_hold/engine/home_row_rules.lua
 
 --- ==============================================================================
 --- MODULE: Home Row Modifiers (Karabiner rules)
@@ -22,7 +22,7 @@
 ---    event never sees what an earlier one of its list set.
 --- ==============================================================================
 
-local Events = require("keyboard.engine.runtime.home_row_events")
+local Events = require("tap_hold.engine.home_row_events")
 local TableUtil = require("core.text.engine.table_util")
 local Timings = require("core.timing.engine.timings")
 
@@ -243,7 +243,7 @@ local function waiting(ctx, key, joins)
 			{ any_of("waiting", "nested", "held"), is("hand", HAND_NUMBER[hand]), is("under", 0) })
 	else
 		manipulator = basic(key.code, { optional = { "caps_lock" } },
-			{ ctx.no_layer(), past("typing_until"), past("again_until_" .. key.code) })
+			{ ctx.no_layer(), is("test_field", 0), past("typing_until"), past("again_until_" .. key.code) })
 	end
 	manipulator.to = { add("count", 1), add("waiting", 1), add("wanted", key.bit),
 		copy_of("rank_" .. key.code, "count"), set("down_" .. key.code, 1),

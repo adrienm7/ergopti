@@ -35,7 +35,6 @@
 	const BUILT_IN = 'built_in';
 	const NO_HOLD = 'none';
 	const HOLD_SEPARATOR = ':';
-	const NO_BREAK_SPACE = '\u00A0';
 	const REMOVE_SIGN = '\u00D7';
 	// The keyboards drawn, the most common first.
 	const FORMS = Object.freeze([
@@ -160,17 +159,11 @@
 		}
 	}
 
-	/** What a keycap prints: bare, never absent, where the driver could not read the layout. */
-	function capOf(code) {
-		const text = say.shortName(code);
-		return text === code && Keys.typesCharacter(code) ? NO_BREAK_SPACE : text;
-	}
-
 	/** One key as keyviz draws it: what it does with the modifiers held, or its name. */
 	function drawnKey(keyboard, code, held) {
 		const setting = Keys.settingOf(keyboard, Keys.nameOf(code, Keys.isModifier(code) ? [] : held));
 		const picked = chosen.name && Keys.parse(chosen.name).code === code;
-		const short = capOf(code);
+		const short = Keys.capOf(code, say.shortName(code));
 		const words = setting && (setting.native ? short : setting.label || short);
 		const option = setting && setting.hold && holdOf(setting.hold);
 		return {

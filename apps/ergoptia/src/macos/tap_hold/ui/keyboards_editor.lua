@@ -74,7 +74,7 @@ local function ports(karabiner, commit, connected)
 	return function(owner)
 		return {
 			platform = PLATFORM, read = read, pick = picker(karabiner), label = label_of(karabiner),
-			write = function(_, mutate) return commit(function() return karabiner.edit_keyboards(mutate) end) end,
+			write = function(_, mutate) return commit(function() return karabiner.edit_document(mutate) end) end,
 			connected = function() return connected end,
 			holds = function() return holds_of(karabiner) end,
 			layout = function() return require("keyboard.ui.typed_layout").now() end,

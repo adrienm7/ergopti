@@ -1623,6 +1623,7 @@ global _AhkSubDir := ""
 #Include ../tap_hold/engine/home_row.ahk
 #Include ../tap_hold/engine/home_row_settings.ahk
 #Include ../tap_hold/engine/home_row_input.ahk
+#Include ../tap_hold/ui/home_row_window.ahk
 #Include ../keyboard/engine/keys/altgr_criteria.ahk
 #Include ../keyboard/engine/keys/copilot/copilot_chord.ahk
 #Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
@@ -2760,6 +2761,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/keyboard/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
 #Include unit/keyboard/engine/tap_hold/test_global_transaction.ahk
 #Include unit/keyboard/engine/tap_hold/test_duration_transaction.ahk
+#Include unit/keyboard/engine/tap_hold/test_home_row_window.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk

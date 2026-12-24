@@ -1,4 +1,4 @@
---- keyboard/engine/runtime/home_row_events.lua
+--- tap_hold/engine/home_row_events.lua
 
 --- ==============================================================================
 --- MODULE: Home Row Events (Karabiner)
@@ -31,6 +31,12 @@ M.COMBINATIONS = 15
 local function variable(name)
 	return "ke_held_hr_" .. name
 end
+
+--- The variable's name for ke_variables.set, for one the driver sets and no rule:
+--- `test_field`, 1 while the window's test field reads the keys.
+--- @param name string
+--- @return string
+function M.name(name) return variable(name) end
 
 --- Sets a variable.
 --- @param name string

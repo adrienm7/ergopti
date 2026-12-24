@@ -14,39 +14,13 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
-const { englishStrings, serve, text } = require('./shared-page-server.cjs');
+const { runWindowCases, text } = require('./shared-page-server.cjs');
 
 const ID = 'keyboards_editor';
 const PAD = '046d_c31c';
 const SESSION = 'keyboards-1';
-const strings = englishStrings();
 const fixture = WINDOWS.find((one) => one.id === ID);
-
-/** Opens the page with the fixture's host, its messages recorded. */
-async function open(browser, port) {
-	const page = await browser.newPage();
-	const failures = [];
-	page.on('pageerror', (error) => failures.push(error.message));
-	await page.addInitScript(
-		({ words, host, bridge }) => {
-			window._i18n_strings = words;
-			window._i18n_locale = 'en';
-			window.messages = [];
-			const answer = new Function('return ' + host)();
-			const postMessage = (message) => {
-				window.messages.push(JSON.parse(JSON.stringify(message)));
-				answer(message);
-			};
-			window.webkit = { messageHandlers: { [bridge]: { postMessage } } };
-		},
-		{ words: strings, host: fixture.host.toString(), bridge: fixture.bridge }
-	);
-	await page.goto(`http://127.0.0.1:${port}/${ID}/index.html`);
-	await page.waitForSelector('#list li');
-	return { page, failures, last: () => page.evaluate(() => window.messages.at(-1)) };
-}
 
 const asked = (action, rest) => ({ session: SESSION, action, keyboard: PAD, ...rest });
 const key = (page, code) => page.locator(`#board [data-key-id="${code}"]`);
@@ -232,27 +206,4 @@ const CASES = [
 	]
 ];
 
-async function main() {
-	const server = await serve();
-	const browser = await chromium.launch();
-	try {
-		for (const [name, run] of CASES) {
-			const opened = await open(browser, server.address().port);
-			await opened.page.evaluate((state) => {
-				window.lastState = state;
-			}, fixture.state);
-			await run(opened);
-			assert.deepEqual(opened.failures, [], name);
-			await opened.page.close();
-			console.log(`[OK] ${name}`);
-		}
-	} finally {
-		await browser.close();
-		server.close();
-	}
-}
-
-main().catch((error) => {
-	console.error(error);
-	process.exit(1);
-});
+runWindowCases(fixture, CASES);

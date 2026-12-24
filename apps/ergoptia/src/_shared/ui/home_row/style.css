@@ -1,0 +1,254 @@
+/* _shared/ui/home_row/style.css */
+
+/* ===========================================================================
+ * MODULE: Home Row Window Styles
+ * DESCRIPTION:
+ * The window of the home row modifiers: the drawing whose hands are told apart,
+ * the field to try them, the times and the one-shots. It has the look of the
+ * keyboards editor beside it in the menu. Every colour derives from the scale of
+ * theme_scale.css; every size is in rem, so it follows the user's text size.
+ * No @layer: the oldest supported WebViews would drop every rule inside one.
+ * =========================================================================== */
+
+/* Tokens */
+
+:root {
+	color-scheme: light dark;
+	--hr-space: 0.75rem;
+	--hr-line: 0.0625rem solid var(--scale-card-edge);
+	/* A control's edge is told from its panel at 3:1 (WCAG 1.4.11). */
+	--hr-control: 0.0625rem solid var(--scale-muted);
+	/* 2.75 rem: every control is a target of its own (WCAG 2.5.5). */
+	--hr-target: 2.75rem;
+	/* Each hand's shade, laid over the key, and the right hand's thicker edge. */
+	--hr-left: rgba(var(--scale-blue-series-rgb), 0.16);
+	--hr-right: rgba(var(--scale-orange-series-rgb), 0.24);
+	--hr-edge: 0.1875rem;
+}
+
+/* Base */
+
+body {
+	background: var(--scale-page);
+	color: var(--scale-text);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	line-height: 1.5;
+	margin: 0;
+	padding: 1rem 1.25rem;
+}
+h1 {
+	font-size: 1.5rem;
+	line-height: 1.25;
+	margin: 0;
+}
+h2 {
+	font-size: 1.1rem;
+	margin: 0 0 0.5rem;
+}
+p {
+	margin: 0;
+	max-width: 72ch;
+}
+button,
+select,
+input:not([type='checkbox']) {
+	background: var(--scale-raised);
+	border: var(--hr-control);
+	border-radius: 0.5rem;
+	box-sizing: border-box;
+	color: var(--scale-text);
+	font: inherit;
+	max-width: 100%;
+	min-height: var(--hr-target);
+	padding: 0.25rem 0.75rem;
+}
+input[type='checkbox'] {
+	accent-color: var(--scale-accent-fill);
+	flex: none;
+	height: 1.5rem;
+	margin: 0;
+	width: 1.5rem;
+}
+input[type='number'] {
+	width: 7rem;
+}
+input[type='text'] {
+	width: 100%;
+}
+
+/* Layout */
+
+header {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem var(--hr-space);
+	justify-content: space-between;
+}
+.intro {
+	flex-basis: 100%;
+}
+main > section {
+	background: var(--scale-card);
+	border: var(--hr-line);
+	border-radius: 0.75rem;
+	margin-top: var(--hr-space);
+	padding: 1rem;
+}
+.check {
+	align-items: center;
+	display: flex;
+	gap: 0.5rem;
+}
+.check label {
+	align-content: center;
+	min-height: var(--hr-target);
+}
+.check + .note,
+.note + .field {
+	margin-bottom: var(--hr-space);
+}
+.tools + .note {
+	margin-top: 0.5rem;
+}
+.tools {
+	align-items: end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--hr-space) 1.5rem;
+}
+.field {
+	align-content: start;
+	display: grid;
+	gap: 0.25rem;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
+}
+.tools .field {
+	justify-items: stretch;
+}
+/* The field and what it heard, the three times: side by side when they fit. */
+.columns,
+.times {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 2rem;
+}
+.columns > *,
+.times > * {
+	flex: 1 1 16rem;
+	min-width: 0;
+}
+footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--hr-space);
+	justify-content: flex-end;
+	margin-top: var(--hr-space);
+}
+
+/* Components */
+
+.board {
+	margin: var(--hr-space) 0;
+}
+.board .keyviz-key {
+	--keyviz-key-hover: var(--scale-row-hover);
+	--keyviz-key-top: var(--scale-raised);
+}
+.board .hr-left {
+	--keyviz-key-top: var(--hr-left);
+}
+.board .hr-right {
+	--keyviz-key-top: var(--hr-right);
+}
+.board .keyviz-cap {
+	fill: var(--scale-raised);
+}
+.hr-right .keyviz-cap {
+	stroke: var(--scale-muted);
+	stroke-width: var(--hr-edge);
+}
+/* The ISO Enter is one outline, with no top of its own: its shade lies on a plain
+   key, not on the shadow. */
+.board path.keyviz-shadow {
+	fill: var(--scale-raised);
+}
+.hr-left path.keyviz-cap {
+	fill: var(--hr-left);
+}
+.hr-right path.keyviz-cap {
+	fill: var(--hr-right);
+}
+.board .hr-both {
+	--keyviz-text: var(--scale-muted);
+}
+/* The key chosen: an outline of the text's own colour, whatever its hand. */
+.board .hr-chosen .keyviz-cap {
+	stroke: var(--scale-text);
+	stroke-width: 0.25rem;
+}
+/* What the two looks of a key mean. */
+.hands {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+}
+.hand::before {
+	border: var(--hr-control);
+	border-radius: 0.25rem;
+	content: '';
+	display: inline-block;
+	height: 1rem;
+	margin-inline-end: 0.5rem;
+	vertical-align: middle;
+	width: 1rem;
+}
+.hand.left::before {
+	background: var(--hr-left);
+}
+.hand.right::before {
+	background: var(--hr-right);
+	border-width: var(--hr-edge);
+}
+.heard {
+	list-style: none;
+	margin: 0;
+	min-height: 9rem;
+	padding: 0;
+}
+.heard li {
+	border-bottom: var(--hr-line);
+	overflow-wrap: break-word;
+	padding-block: 0.25rem;
+}
+.heard strong {
+	display: block;
+}
+.heard span,
+.note {
+	color: var(--scale-muted);
+}
+.reason {
+	font-weight: 600;
+}
+.primary {
+	background: var(--scale-accent-fill);
+	border-color: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
+	margin-top: 0.5rem;
+}
+.status:empty {
+	position: absolute;
+}
+
+/* States, last so that they win */
+
+[hidden],
+.field[hidden] {
+	display: none;
+}
+:focus-visible {
+	outline: 0.1875rem solid var(--scale-text);
+	outline-offset: 0.125rem;
+}

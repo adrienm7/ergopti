@@ -184,6 +184,8 @@ page; `home_row_settings.lua` reads the table and `home_row.lua` decides.
   types its letter.
 - A key a keyboard sets apart (`[keyboards]`) is that keyboard's own there.
 - The table needs no new file version: a build that does not know it keeps it.
+- The window that sets and tries it is `_shared/ui/home_row`, its session
+  `home_row_editor.lua`. It writes only what differs from the defaults.
 
 `_shared/tests/corpus/home_row/` holds the streams every driver must decide alike
 (`vectors.json`) and what each table must be read as (`settings.json`).
