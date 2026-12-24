@@ -38,8 +38,13 @@ const DRAWN_CASE = /^[Aa]{2}$/;
 
 const catalogue = parse(readFileSync(FILE, 'utf8').replace(BYTE_ORDER_MARKS, ''));
 
-/** A name without the signs and pictures before its first word. */
-function plainName(label) {
+/**
+ * A name without the signs and pictures before its first word.
+ * @param {string} label The name as the app's menus write it.
+ * @returns {string} Its words.
+ * @throws {Error} When it holds none.
+ */
+export function plainName(label) {
 	const words = label.replace(TO_SET, '').split(/\s+/);
 	const first = words.findIndex(
 		(word) => (word.match(/\p{L}/gu) ?? []).length > 1 && !DRAWN_CASE.test(word)
