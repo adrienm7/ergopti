@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layer_file_format_contract.lua
+--- _shared/tests/lua/layouts/layers/layer_file_format_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layer File Format Contract
@@ -11,7 +11,7 @@
 
 local M = {}
 
-local Fixture = require("tests.lua.layouts.layer_fixture")
+local Fixture = require("tests.lua.layouts.layers.layer_fixture")
 
 local NOT_A_VALUE = "a value is a one-line string, true, false, a decimal integer or a decimal float"
 local NOT_A_PAIR = "expected a table header or one key = value pair (dotted keys are not part of the format)"

@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/layer_preset_contract.lua
+--- _shared/tests/lua/layouts/layers/layer_preset_contract.lua
 
 --- ==============================================================================
 --- MODULE: Recommended Layer Import Contract
@@ -10,8 +10,8 @@
 
 local M = {}
 
-local Store = require("tests.lua.layouts.layer_store_fixture")
-local assert_blames = require("tests.lua.layouts.layer_fixture").assert_blames
+local Store = require("tests.lua.layouts.layers.layer_store_fixture")
+local assert_blames = require("tests.lua.layouts.layers.layer_fixture").assert_blames
 
 local THIS_FILE = "layer_preset_contract"
 local VOCABULARY = "/shipped/layouts/data/layer_actions.toml"
