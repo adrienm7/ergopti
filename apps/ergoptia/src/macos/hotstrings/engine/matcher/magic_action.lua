@@ -62,13 +62,23 @@ end
 --- ones whose suffix merely equals the configured key. update_trigger_char leaves
 --- the latter untouched: they fire through the ordinary auto path, its timing gate
 --- included. Both come from narrow indexes, the bare key's bucket apart, so the
---- actions are merged by registry rank.
---- @param auto_buffer string The buffer with the key as the trigger spells it: its
----   uppercase completes an uppercase trigger (HSE-004).
+--- actions are merged by registry rank. The preview asks at each keystroke and most
+--- find no bucket: the buffer with the key is built only for one that has.
+--- @param spelled string The key as the trigger spells it: its uppercase completes
+---   an uppercase trigger (HSE-004).
 --- @return table actions
-local function auto_actions(engine, buffer, auto_buffer, ordinary_auto_allowed)
+local function auto_actions(engine, buffer, spelled, ordinary_auto_allowed)
 	local registry, tail = engine.registry, last_char(buffer)
+	local star_bucket = tail and registry.mappings_for_star_tail(tail, buffer) or nil
+	local bare_star_bucket = registry.mappings_for_star_tail("")
+	local literal_of = registry.mappings_for_literal_magic_tail
+	if type(literal_of) ~= "function" then literal_of = function() return nil end end
+	local literal_bucket = tail and literal_of(tail, buffer) or nil
+	local bare_literal_bucket = literal_of("")
 	local actions = {}
+	local wanted = star_bucket or bare_star_bucket or literal_bucket or bare_literal_bucket
+	if not wanted then return actions end
+	local auto_buffer = buffer .. spelled
 	local function star(bucket)
 		for _, mapping in ipairs(bucket or NO_BUCKET) do
 			if mapping.auto and mapping.has_magic and engine.group_active(mapping) then
@@ -85,12 +95,10 @@ local function auto_actions(engine, buffer, auto_buffer, ordinary_auto_allowed)
 			end
 		end
 	end
-	star(tail and registry.mappings_for_star_tail(tail, buffer))
-	star(registry.mappings_for_star_tail(""))
-	if type(registry.mappings_for_literal_magic_tail) == "function" then
-		literal(tail and registry.mappings_for_literal_magic_tail(tail, buffer))
-		literal(registry.mappings_for_literal_magic_tail(""))
-	end
+	star(star_bucket)
+	star(bare_star_bucket)
+	literal(literal_bucket)
+	literal(bare_literal_bucket)
 	return by_rank(actions)
 end
 
@@ -205,7 +213,7 @@ function M.resolve(engine, buffer, ordinary_auto_allowed, event_chars)
 	local spelled = as_trigger_spells(magic, event_chars)
 	if not spelled then return nil end
 
-	local autos = auto_actions(engine, buffer, buffer .. spelled, ordinary_auto_allowed)
+	local autos = auto_actions(engine, buffer, spelled, ordinary_auto_allowed)
 	local ends = end_actions(engine, buffer, magic, event_chars or magic)
 	local attempts = in_order(ends, autos)
 	if #attempts == 0 then return nil end
