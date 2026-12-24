@@ -99,6 +99,7 @@ for (const [source, expected] of [
 	['local X, CK = other, ConfigKeys f(CK.KEY.LLM_ENABLED)', []],
 	['local X, CK = ConfigKeys f(CK.KEY.LLM_ENABLED)', []],
 	['CK = ConfigKeys f(CK.KEY.LLM_ENABLED)', []],
+	['local CK; ConfigKeys.load() f(CK.KEY.LLM_ENABLED)', []],
 	['local CK f(CK.KEY.LLM_ENABLED)', []],
 	['local function CK() end f(CK.KEY.LLM_ENABLED)', []],
 	['x.ConfigKeys.KEY.LLM_ENABLED', []],
@@ -112,6 +113,11 @@ for (const [source, expected] of [
 	[`f(${REQUIRE}.LEAF.MAX_WORDS, ${REQUIRE}.KEY.LLM_ENABLED)`, ['max_words', 'llm.enabled']]
 ])
 	assert.deepEqual(strings(tokens(source)), expected, source);
+
+for (const reference of ['ConfigKeys', REQUIRE]) {
+	const unknown = tokens(`f(${reference}.KEY.NOT_A_KEY)`);
+	assert.deepEqual(collapseConfigKeys(unknown), unknown, 'an unknown constant stays as written');
+}
 
 // What follows a reference is still there, at its own place.
 for (const source of ['f(ConfigKeys.KEY.LLM_ENABLED, y)', `f(${REQUIRE}.KEY.LLM_ENABLED, y)`]) {
@@ -130,6 +136,8 @@ for (const [source, expected] of [
 	["f('a', [[b]], ConfigKeys.KEY.LLM_ENABLED) -- end", 'f(\'a\', [[b]], "llm.enabled") -- end'],
 	[`${REQUIRE}.LEAF.MAX_WORDS`, '"max_words"'],
 	['no reference', 'no reference'],
+	['f("a\\065", \'b\')', 'f("a\\065", \'b\')'],
+	["-- it's\nf(ConfigKeys.KEY.LLM_ENABLED)", '-- it\'s\nf("llm.enabled")'],
 	['', '']
 ])
 	assert.equal(expandConfigKeys(source), expected);
@@ -145,6 +153,8 @@ for (const [source, expected] of [
 	["'`'' ConfigLeaf.MAX_WORDS ''", "'`'' \"max_words\" ''"],
 	['"unclosed\nConfigLeaf.MAX_WORDS "', '"unclosed\n"max_words" "'],
 	["'unclosed\nConfigLeaf.MAX_WORDS '", '\'unclosed\n"max_words" \''],
+	["x := 'ConfigLeaf.MAX_WORDS'", "x := 'ConfigLeaf.MAX_WORDS'"],
+	[';ConfigLeaf.MAX_WORDS', ';ConfigLeaf.MAX_WORDS'],
 	['x;ConfigLeaf.MAX_WORDS', 'x;"max_words"'],
 	['; one\nConfigLeaf.MAX_WORDS', '; one\n"max_words"'],
 	['MyConfigLeaf.MAX_WORDS', 'MyConfigLeaf.MAX_WORDS'],
