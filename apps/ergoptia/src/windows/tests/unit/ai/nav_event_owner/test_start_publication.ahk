@@ -147,6 +147,7 @@ _LNSP_PublicationCase(State) {
 	global _LLM_NavEventOwnerStartCancelled, _LLM_NavEventOwnerRuntimeEpoch
 	global _LLM_NavEventOwnerLastStartFailure, _LLM_NavEventOwnerPort
 	global _LLM_NavEventOwnerServiceArmed, _LLM_NavEventOwnerReportTimes
+	global _LLM_NavEventOwnerQuarantined
 	Seen := []
 	State.Port["start"] := (Hwnd, WakeMessage) => (Seen.Push([Hwnd, WakeMessage,
 		_LLM_NavEventOwnerStarting, _LLM_NavEventOwnerActiveStartTicket,
@@ -169,6 +170,7 @@ _LNSP_PublicationCase(State) {
 	AssertEqual(0, _LLM_NavEventOwnerActiveStartTicket)
 	AssertEqual(Epoch + 1, _LLM_NavEventOwnerRuntimeEpoch, "a start is one new epoch")
 	AssertEqual("", _LLM_NavEventOwnerLastStartFailure, "a success clears the failure")
+	AssertEqual(false, _LLM_NavEventOwnerQuarantined, "a proved start is trusted")
 	AssertEqual(true, _LLM_NavEventOwnerServiceArmed, "the receipt service runs")
 	AssertEqual(0, _LLM_NavEventOwnerReportTimes.Count, "a clean start reports nothing")
 	AssertEqual(1, State.BeginCalls.Length, "the current surface is published once")
@@ -185,6 +187,18 @@ _LNSP_PublicationCase(State) {
 
 Test("LLM nav event owner: an acknowledged start publishes one clean epoch",
 	(*) => _LNAF_WithoutOwner(_LNSP_PublicationCase))
+
+_LNSP_InstalledPortCase(State) {
+	global _LLM_NavEventOwnerPort
+	_LLM_NavEventOwnerPort := State.Port
+	AssertEqual(true, LLM_NavEventOwner_EnsureStarted(),
+		"a start without a port uses the installed one")
+	AssertEqual(1, State.StartCalls.Length)
+	AssertEqual(ObjPtr(State.Port), ObjPtr(_LLM_NavEventOwnerPort))
+}
+
+Test("LLM nav event owner: a start without a port keeps the installed one",
+	(*) => _LNAF_WithoutOwner(_LNSP_InstalledPortCase))
 
 _LNSP_TicketCase(State) {
 	global _LLM_NavEventOwnerNextStartTicket
@@ -373,7 +387,7 @@ _LNSP_RefusedRollbackCase(State) {
 	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerQuarantined
 	global _LLM_NavEventOwnerStarting, _LLM_NavEventOwnerStartRollbackPending
 	global _LLM_NavEventOwnerActiveStartTicket, _LLM_NavEventOwnerServiceArmed
-	global _LLM_NavEventOwnerServiceFn, _LLM_NavEventOwnerWakeFn
+	global _LLM_NavEventOwnerServiceFn, _LLM_NavEventOwnerStartCancelled
 	State.StartMode := "refuse"
 	State.StopMode := "refuse"
 	AssertEqual(false, LLM_NavEventOwner_EnsureStarted(State.Port))
@@ -383,6 +397,7 @@ _LNSP_RefusedRollbackCase(State) {
 		AssertEqual(true, _LLM_NavEventOwnerStarted, "the hook may still be there")
 		AssertEqual(true, _LLM_NavEventOwnerQuarantined, "and it is no longer trusted")
 		AssertEqual(false, _LLM_NavEventOwnerStarting)
+		AssertEqual(false, _LLM_NavEventOwnerStartCancelled, "nothing cancelled this start")
 		AssertEqual(0, _LLM_NavEventOwnerActiveStartTicket)
 		AssertEqual(true, _LLM_NavEventOwnerServiceArmed,
 			"the service that retries the rollback runs")

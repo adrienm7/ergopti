@@ -66,6 +66,7 @@ _LNLR_PauseCase(State) {
 	AssertEqual(false, _LLM_NavEventOwnerLifecycleResuming)
 	AssertEqual(true, _LLM_NavEventOwnerServiceArmed, "receipts are served again")
 	AssertEqual(0, _LLM_NavEventOwnerLifecycleResumePort, "no intent survives a resume")
+	AssertEqual(0, _LLM_NavEventOwnerLifecycleResumePlan)
 	AssertEqual(0, State.StopCalls)
 	AssertEqual(1, State.StartCalls.Length)
 	AssertEqual(0, _LLM_NavEventOwnerReportTimes.Count)
@@ -77,8 +78,9 @@ Test("LLM nav event owner: a pause fences the owner and a resume lifts the fence
 
 _LNLR_StoppedCase(State) {
 	global _LLM_NavEventOwnerLifecycleQuiesced, _LLM_NavEventOwnerReportTimes
-	AssertEqual(true, LLM_NavEventOwner_QuiesceForLifecycle(true),
-		"a stopped owner is safe to pause")
+	_LNAF_EachFence(["suspended"], (Name) => AssertEqual(true,
+		LLM_NavEventOwner_QuiesceForLifecycle(true),
+		"a stopped owner is safe to pause, even once AutoHotkey is suspended"))
 	AssertEqual(true, _LLM_NavEventOwnerLifecycleQuiesced)
 	AssertEqual(false, LLM_NavEventOwner_EnsureStarted(State.Port),
 		"nothing starts during the pause")
@@ -86,6 +88,9 @@ _LNLR_StoppedCase(State) {
 	AssertEqual(false, _LLM_NavEventOwnerLifecycleQuiesced)
 	AssertEqual(0, State.StartCalls.Length + State.StopCalls + State.SuspendCalls.Length)
 	AssertEqual(0, _LLM_NavEventOwnerReportTimes.Count)
+	_LNAF_EachFence(["suspended"], (Name) => LLM_NavEventOwner_QuiesceForLifecycle(false))
+	AssertEqual("Suspend transition could not be proved; stopping the hook",
+		_LNAF_OnlyReport("a resume under a raw suspend proves nothing"))
 }
 
 Test("LLM nav event owner: a stopped owner pauses and resumes without a hook",
@@ -176,6 +181,69 @@ _LNLR_FallbackCase(Row, State) {
 Test("LLM nav event owner: a refused suspension falls back on one proved stop",
 	_LNLR_FallbackTable)
 
+; A pause that falls back on a stop owes the plan of the running owner, not one
+; an earlier transition left behind, unless no plan is running.
+_LNLR_StaleIntentTable() {
+	for Row in [["accept", true, "running"], ["accept", false, "stale"],
+		["pending", true, "running"], ["pending", false, "stale"],
+		["refuse", true, "stale"]]
+		_LNAF_WithOwner(_LNLR_StaleIntent.Bind(Row))
+}
+
+_LNLR_StaleIntent(Row, State) {
+	global _LLM_NavEventOwnerLifecycleResumePlan, _LLM_NavEventOwnerLifecycleResumePort
+	Running := Row[2] ? _LNAF_CommitPlan(State) : 0
+	Stale := _LNEO_Plan()
+	StalePort := Map("stale", true)
+	_LLM_NavEventOwnerLifecycleResumePlan := Stale
+	_LLM_NavEventOwnerLifecycleResumePort := StalePort
+	State.SuspendMode := "refuse"
+	State.StopMode := Row[1]
+	AssertEqual(Row[1] == "accept", LLM_NavEventOwner_QuiesceForLifecycle(true))
+	IsRunning := Row[3] == "running"
+	Label := "stop " . Row[1] . (Row[2] ? " with" : " without") . " a running plan"
+	AssertEqual(ObjPtr(IsRunning ? Running : Stale),
+		ObjPtr(_LLM_NavEventOwnerLifecycleResumePlan), Label)
+	AssertEqual(ObjPtr(IsRunning ? State.Port : StalePort),
+		ObjPtr(_LLM_NavEventOwnerLifecycleResumePort), Label)
+}
+
+Test("LLM nav event owner: a stopped pause owes the plan that was running",
+	_LNLR_StaleIntentTable)
+
+; A receipt service that is no function makes its timer calls raise.
+_LNLR_BrokenServiceTable() {
+	for Row in [["quarantined", false, 0,
+		"Quarantined navigation-owner service could not resume: "],
+		["", true, 1, "Receipt service timer transition failed: "],
+		["plan", false, 1, ""]]
+		_LNAF_WithOwner(_LNLR_BrokenService.Bind(Row))
+}
+
+_LNLR_BrokenService(Row, State) {
+	global _LLM_NavEventOwnerServiceFn, _LLM_NavEventOwnerLifecycleResumePlan
+	global _LLM_NavEventOwnerReportTimes
+	Service := _LLM_NavEventOwnerServiceFn
+	if Row[1] == "plan"
+		_LLM_NavEventOwnerLifecycleResumePlan := _LNEO_Plan()
+	else if Row[1] != ""
+		_LNAF_Raise(Row[1])
+	_LLM_NavEventOwnerServiceFn := {}
+	try AssertEqual(false, LLM_NavEventOwner_QuiesceForLifecycle(Row[2]),
+		"a transition whose service raises is not proved")
+	finally _LLM_NavEventOwnerServiceFn := Service
+	AssertEqual(Row[3], State.StopCalls)
+	AssertEqual(1, State.StartCalls.Length, "nothing restarts over a broken service")
+	Named := 0
+	for Detail in _LLM_NavEventOwnerReportTimes
+		if Row[4] != "" && InStr(Detail, Row[4], true) == 1
+			Named += 1
+	AssertEqual(Row[4] == "" ? 0 : 1, Named, "the broken service is named")
+}
+
+Test("LLM nav event owner: a transition over a broken receipt service is refused",
+	_LNLR_BrokenServiceTable)
+
 _LNLR_NoServiceCase(State) {
 	global _LLM_NavEventOwnerServiceFn
 	AssertTrue(LLM_NavEventOwner_QuiesceForLifecycle(true))
@@ -260,6 +328,7 @@ _LNLR_OwedPlanCase(State) {
 	AssertTrue(LLM_NavEventOwner_Stop(false, true))
 	_LLM_NavEventOwnerLifecycleResumePlan := Plan
 	_LLM_NavEventOwnerLifecycleResumePort := Next.Port
+	_LLM_NavEventOwnerPort := Next.Port
 	_LNAF_Raise("quiesced")
 	Stops := Next.StopCalls
 	AssertEqual(true, LLM_NavEventOwner_QuiesceForLifecycle(false))
@@ -281,7 +350,10 @@ Test("LLM nav event owner: a resume replays its retained plan after a proved sto
 ; ===================================
 _LNLR_ReplayAdmission(State) {
 	global _LLM_NavEventOwnerPendingStopRecovery, _LLM_NavEventOwnerLifecycleResumePlan
+	global _LLM_NavEventOwnerLifecycleResumePort
 	Plan := _LNEO_Plan()
+	; One is the first generation a plan can be prepared under.
+	_LNAF_Answer(State, "prepare_plan", 1)
 	Refused(Owned, Name) {
 		Recovery := _LLM_NavEventOwnerPendingStopRecovery
 		AssertEqual(false, _LLM_NavEventOwnerRestartLifecyclePlan(Plan, State.Port, Owned),
@@ -314,6 +386,7 @@ _LNLR_ReplayAdmission(State) {
 	}
 	AssertEqual(2, Seen.Length)
 	AssertEqual(0, _LLM_NavEventOwnerLifecycleResumePlan)
+	AssertEqual(0, _LLM_NavEventOwnerLifecycleResumePort)
 }
 
 Test("LLM nav event owner: a replay runs inside exactly one recovery",

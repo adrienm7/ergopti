@@ -130,6 +130,8 @@ _LPSR_FenceCase(State) {
 		"stopping", "stop_pending", "recovery", "quiesced"], Begin.Bind(false))
 	_LNAF_EachFence(["suspended", "quarantined", "starting", "rollback",
 		"stopping", "stop_pending"], Begin.Bind(true))
+	_LNAF_EachFence(["quiesced"], (Name) => AssertFalse(LLM_NavEventOwner_BeginProfileSwap(
+		Plan, ["a"], 1, ["a"], State.Port), "a swap is no replay unless it says so"))
 	Replayed := 0
 	Replay(Name) {
 		Swap := LLM_NavEventOwner_BeginProfileSwap(
