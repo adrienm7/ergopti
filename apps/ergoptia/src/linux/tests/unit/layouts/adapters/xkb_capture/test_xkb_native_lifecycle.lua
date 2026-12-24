@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_native_lifecycle.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_native_lifecycle.lua
 
 --- ==============================================================================
 --- MODULE: Native XKB Capture Lifecycle Tests

@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_capture_key_events.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_capture_key_events.lua
 
 --- ==============================================================================
 --- MODULE: XKB Capture Key Event Tests

@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_capture_source_requests.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_capture_source_requests.lua
 
 --- ==============================================================================
 --- MODULE: XKB Capture Source Request Tests
@@ -173,6 +173,14 @@ local function plain_requests()
 		end)
 	end)
 
+	helpers.it("answers the native qualification only with a reconstructed group", function()
+		Session.with_backend(function(capture)
+			assert_refused("no reconstructed native capture group", nil, capture._capture_direct_sources_for_test({ 30 }))
+			capture.load("keymap", "C")
+			helpers.assert_eq(capture._capture_direct_sources_for_test({ 30 }), {})
+		end)
+	end)
+
 	helpers.it("passes on the desktop's and the enumeration's own refusals", function()
 		Session.with_session(function(capture, state, backend)
 			for _, case in ipairs({
@@ -241,6 +249,7 @@ local function unsteady_requests()
 					end
 					local requested = { 30, 40 }
 					assert_refused("direct-source-invalid-response", what, capture.direct_sources(requested))
+					helpers.assert_eq(Session.count(state, "source_group"), later and 2 or 1)
 					helpers.assert_eq(requested, { 30, 40 }, "the caller's list is its own")
 				end)
 			end

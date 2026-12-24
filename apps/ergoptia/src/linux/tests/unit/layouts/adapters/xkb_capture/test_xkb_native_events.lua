@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_native_events.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_native_events.lua
 
 --- ==============================================================================
 --- MODULE: Native XKB Event and Chord Tests

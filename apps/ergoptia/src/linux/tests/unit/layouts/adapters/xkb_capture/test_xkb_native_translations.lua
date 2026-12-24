@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_native_translations.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_native_translations.lua
 
 --- ==============================================================================
 --- MODULE: Native XKB Translation Tests
@@ -297,7 +297,11 @@ local function number_row()
 			end, { extra = case[2] })
 		end)
 	end
+end
 
+helpers.describe("xkb_capture native: the number row", number_row)
+
+local function number_row_refusals()
 	helpers.it("refuses a layout whose Shift key also changes the group", function()
 		Native.with_keymap(function(capture, state)
 			-- libxkbcommon gained several actions per level after the oldest version
@@ -351,4 +355,4 @@ local function number_row()
 	end)
 end
 
-helpers.describe("xkb_capture native: the number row", number_row)
+helpers.describe("xkb_capture native: number row refusals", number_row_refusals)

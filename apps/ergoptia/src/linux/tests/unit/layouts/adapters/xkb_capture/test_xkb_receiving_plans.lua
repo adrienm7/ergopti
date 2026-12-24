@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_receiving_plans.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_receiving_plans.lua
 
 --- ==============================================================================
 --- MODULE: XKB Receiving Number Row Plan Tests
@@ -229,7 +229,11 @@ local function preparing()
 			helpers.assert_true(ports.prepare(codes(), "digits", 1, false) ~= nil)
 		end)
 	end)
+end
 
+helpers.describe("xkb_capture receiving: preparing", preparing)
+
+local function guarded_plans()
 	helpers.it("refuses a plan made inside another one", function()
 		Receiving.with_ports(function(ports, state)
 			local nested = "not asked"
@@ -255,7 +259,7 @@ local function preparing()
 	end)
 end
 
-helpers.describe("xkb_capture receiving: preparing", preparing)
+helpers.describe("xkb_capture receiving: guarded plans", guarded_plans)
 
 
 
@@ -309,7 +313,11 @@ local function observing()
 			end)
 		end
 	end)
+end
 
+helpers.describe("xkb_capture receiving: observing", observing)
+
+local function kept_plans()
 	helpers.it("hands out copies and keeps its own request", function()
 		Receiving.with_ports(function(ports)
 			local requested = codes()
@@ -356,4 +364,4 @@ local function observing()
 	end)
 end
 
-helpers.describe("xkb_capture receiving: observing", observing)
+helpers.describe("xkb_capture receiving: kept plans", kept_plans)
