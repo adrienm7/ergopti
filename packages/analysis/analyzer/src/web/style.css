@@ -259,16 +259,6 @@ body:has(> main.layout-analysis) {
 	font-weight: 600;
 }
 
-/* A text may have a long title: its button keeps to one line. */
-.la-open strong {
-	display: inline-block;
-	max-width: 13rem;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	vertical-align: bottom;
-	white-space: nowrap;
-}
-
 .la-open small {
 	color: var(--la-sub);
 	font-size: inherit;

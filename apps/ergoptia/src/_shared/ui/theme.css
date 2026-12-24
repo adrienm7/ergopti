@@ -52,9 +52,8 @@
 	--theme-grey-ddd: #dddddd;
 	--theme-grey-444: #444444;
 
-	/* More Apple system colours, then the hues the metrics dashboards and the
-	   colour pickers spell more than once. The hue-* names carry their value:
-	   no system colour holds them. */
+	/* More Apple system colours, then the hues of the metrics dashboards and the
+	   colour pickers, named after their value: no system colour holds them. */
 	--theme-yellow: #ffcc00;
 	--theme-yellow-dark: #ffd60a;
 	--theme-purple-dark: #bf5af2;
