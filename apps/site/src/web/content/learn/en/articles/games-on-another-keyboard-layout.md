@@ -3,7 +3,7 @@ type: article
 slug: games-on-another-keyboard-layout
 locale: en
 title: How do you play games on AZERTY, Dvorak or Colemak?
-summary: 'Many games need no change at all, because they read the position of a key and not its letter: the four keys under your left hand move you on any layout. When a game reads letters instead, change its controls once, or switch the computer to QWERTY while you play. Your layout is rarely a reason to give up a game.'
+summary: 'Many games need no change at all, because they read the position of a key and not its letter. The four keys under your left hand then move you on any layout. When a game reads letters instead, change its controls once, or switch the computer to QWERTY while you play. Your layout is rarely a reason to give up a game.'
 description: 'Playing PC games with AZERTY, Dvorak, Colemak or another layout: why WASD works in some games and not in others, and three ways to fix it.'
 sources:
   - title: Best keyboard practices in SDL3

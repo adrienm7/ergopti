@@ -3,7 +3,7 @@ type: article
 slug: best-keyboard-layout-for-vim
 locale: en
 title: Which keyboard layout works well with Vim?
-summary: 'QWERTY keeps H, J, K and L side by side under one hand, and almost no other layout does. You do not need to go back to it for that: Vim has faster ways to move than one step at a time, and one line of its settings can put the four moves back under your fingers. We tried that line for Dvorak and Colemak.'
+summary: 'QWERTY keeps H, J, K and L side by side under one hand, and almost no other layout does. You do not need to go back to it for that. Vim has faster ways to move than one step at a time. One line of its settings can also put the four moves back under your fingers. We tried that line for Dvorak and Colemak.'
 description: 'Vim on QWERTY, Colemak, Dvorak or Ergopti: where H, J, K and L end up, whether it matters, and a tested langmap line that puts them back in place.'
 sources:
   - title: 'Vim help: motion.txt'

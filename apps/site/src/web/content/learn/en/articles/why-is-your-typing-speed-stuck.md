@@ -3,7 +3,7 @@ type: article
 slug: why-is-your-typing-speed-stuck
 locale: en
 title: Why is your typing speed stuck, and what helps?
-summary: 'Typing every day helps, until your speed is good enough and nothing asks for more. In the studies, faster typists share a few habits: they make fewer mistakes, always use the same finger for a key, and press the next key before releasing the last. Work on one of them at a time, on common words first.'
+summary: 'Typing every day helps, until your speed is good enough and nothing asks for more. In the studies, faster typists share a few habits. They make fewer mistakes, always use the same finger for a key, and press the next key before releasing the last. Work on one of them at a time, on common words first.'
 description: Stuck at 40, 60 or 80 WPM? What studies say about typing plateaus, the habits that separate fast typists from slow ones, and a simple way to practice.
 sources:
   - title: A Deliberate Practice Account of Typing Proficiency in Everyday Typists (Keith and Ericsson, 2007)

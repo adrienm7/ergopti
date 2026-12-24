@@ -177,7 +177,6 @@
 		margin: 1.25rem auto 0;
 		max-inline-size: 32rem;
 		text-align: center;
-		text-wrap: pretty;
 	}
 
 	@media (max-width: 47.99rem) {
