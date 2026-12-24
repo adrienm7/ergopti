@@ -17,7 +17,7 @@
 		<thead>
 			<tr>
 				<th scope="col">{corner}</th>
-				{#each columns as column (column)}<th scope="col">{column}</th>{/each}
+				{#each columns as column (column)}<th class="amount" scope="col">{column}</th>{/each}
 			</tr>
 		</thead>
 		<tbody>
@@ -28,7 +28,7 @@
 						{#if note}<small>{note}</small>{/if}
 					</th>
 					{#each cells as { slug, value, best } (slug)}
-						<td
+						<td class="amount"
 							>{#if best}<strong>{value}</strong>{:else}{value}{/if}</td
 						>
 					{/each}
@@ -48,7 +48,6 @@
 		}
 
 		td {
-			font-variant-numeric: tabular-nums;
 			white-space: nowrap;
 		}
 	}

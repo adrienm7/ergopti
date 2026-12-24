@@ -38,9 +38,14 @@
 	const least = (cell) => Math.max(limits.EDGE_PX, model.em(cell) / 8);
 	const spread = (sizes) => Math.max(...sizes) - Math.min(...sizes);
 
-	/** Which side of its cell a text stands on. */
+	/** Which side of its cell a text stands on, the cell's own padding left out. */
 	function sideOf(cell) {
-		const box = model.rect(cell);
+		const whole = model.rect(cell);
+		const { paddingLeft, paddingRight } = model.style(cell);
+		const box = {
+			left: whole.left + parseFloat(paddingLeft),
+			right: whole.right - parseFloat(paddingRight)
+		};
 		// With what it holds beside its text: an « i » at its end is its end.
 		const text = model.content(cell);
 		const [left, right] = [text.left - box.left, box.right - text.right];

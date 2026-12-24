@@ -937,6 +937,11 @@
 		min-inline-size: 5.75rem;
 	}
 
+	/* A name of a few words keeps to three lines or so, in any language. */
+	.matrix :is(thead .amount, tbody th) {
+		min-inline-size: 9rem;
+	}
+
 	/* Units under units, tenths under tenths, whatever the length of the number. */
 	:is(.matrix, .prose) .amount {
 		font-variant-numeric: tabular-nums;
