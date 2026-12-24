@@ -16,8 +16,10 @@
  * 3. A private copy only. A marked boot is slower than a real one: read the order
  *    of the functions here, and the gain of a change on unmarked boots.
  *
- * NOTES: a function that declares every variable global is left alone,
- * since the mark would become a global nothing releases.
+ * NOTES: the driver starts helpers that load some of the same files without the
+ * marks' own class; there a mark does nothing. A function that declares every
+ * variable global is left alone, since the mark would become a global nothing
+ * releases.
  * ==============================================================================
  */
 
@@ -58,7 +60,7 @@ function markSource(source, busy) {
 			const length = lines.slice(index).indexOf(method ? '\t}' : '}');
 			const body = lines.slice(index + 1, index + length);
 			if (busy.has(id) || body.some((next) => ASSUME_GLOBAL.test(next))) return line;
-			return `${line}\n${MARK}Local := ${MARK}("${id}")`;
+			return `${line}\n${MARK}Local := IsSet(${MARK}) ? ${MARK}("${id}") : 0`;
 		})
 		.join('\n');
 }
@@ -72,6 +74,8 @@ function createProfile(windows) {
 	const sources = fs
 		.readdirSync(windows, { recursive: true })
 		.filter((file) => file.endsWith('.ahk') && !SKIPPED_FOLDERS.has(file.split(path.sep)[0]))
+		// A benchmark's own wrapper holds the marks: marked, they would call themselves.
+		.filter((file) => !path.basename(file).startsWith('.'))
 		.map((file) => path.join(windows, file))
 		.map((file) => [file, fs.readFileSync(file, 'utf8')]);
 	return {

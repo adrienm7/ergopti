@@ -266,6 +266,22 @@ assert.deepEqual(
 	marked.filter((line) => !marks.includes(line)),
 	unmarked
 );
+const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-profile-'));
+try {
+	const files = ['driver.ahk', '.wrapper.ahk', path.join('vendor', 'library.ahk')].map((name) =>
+		path.join(copy, name)
+	);
+	fs.mkdirSync(path.join(copy, 'vendor'));
+	for (const file of files) fs.writeFileSync(file, 'Alone() {\n}\n');
+	Profile.createProfile(copy).mark(new Set());
+	assert.deepEqual(
+		files.map((file) => fs.readFileSync(file, 'utf8').includes(Profile.MARK)),
+		[true, false, false],
+		'the wrapper that holds the marks is never marked: they would call themselves without end'
+	);
+} finally {
+	fs.rmSync(copy, { recursive: true, force: true });
+}
 const profiled = [30, 10, 20].map((total) =>
 	Profile.readProfile(`Slow\t${total}\t5\t2\nBusy\t1\t1\t9999\n`)
 );
