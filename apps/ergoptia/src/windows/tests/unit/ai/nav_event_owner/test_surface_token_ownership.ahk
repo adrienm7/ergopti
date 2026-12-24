@@ -40,6 +40,10 @@ _LNST_Retain(Token, Active := true, Retired := false, Detached := false) {
 _LNST_TokenTable() {
 	AssertEqual(0, _LLM_NavEventOwnerRecordFromSurface(0), "no surface has no record")
 	AssertEqual(0, _LLM_NavEventOwnerRecordFromSurface({}), "a plain surface has no record")
+	Broken := {}
+	Broken.DefineProp("LlmPresented", {Get: (*) => _LNAF_Give(Error("destroyed"))})
+	AssertEqual(0, _LLM_NavEventOwnerRecordFromSurface(Broken),
+		"a surface that cannot be read has no record")
 	Item := _LNST_Prediction()
 	AssertEqual(ObjPtr(Item.Record), ObjPtr(_LLM_NavEventOwnerRecordFromSurface(Item.Surface)))
 	AssertEqual(0, _LLM_NavEventOwnerTokenFromSurface(0))
