@@ -79,6 +79,15 @@ for (const { name, image, refusal } of LIBERTIES)
 		]);
 	});
 
+test('a foreign image keeps the marker of a dead cell in its Caps row', () => {
+	const rows = [
+		[0x32, 2, 0x32],
+		[0xff, 0, 0xf001]
+	];
+	const { keys } = read(small({ tables: [{ columns: 1, rows }] }), FOREIGN).layout;
+	assert.deepEqual(keys[0].caps_cells, [{ char: 0xf001 }]);
+});
+
 test('foreign is the boolean true, no other value', () => {
 	const image = small().put(ENTRY_POINT, 4, 0x1010);
 	for (const foreign of [1, 'true', {}]) refused(image, NO_ENTRY, undefined, { foreign });
