@@ -2,8 +2,8 @@
 
 Document de référence pour porter le keystats Hammerspoon sur AutoHotkey
 avec **parité byte-for-byte** des données persistées, permettre la
-synchronisation entre plusieurs machines (mac + pc + autre mac…) avec
-**diff-friendly Git out-of-the-box**, et garantir une **UI quasi-instantanée**
+synchronisation entre plusieurs machines (mac + pc + autre mac…) par un
+simple dossier synchronisé, et garantir une **UI quasi-instantanée**
 via du caching en base.
 
 Toutes les références à des numéros de ligne renvoient à
@@ -42,10 +42,12 @@ artefact de configuration.
 
 **Conséquences directes** :
 
-- Aucun script `.sh` / `.bat` à lancer pour rendre le format Git-friendly.
-  Le format natif sur disque EST déjà du SQL texte.
-- `.gitignore` minimal (`today.log` seulement) — plus de question
-  « faut-il sync le binaire ».
+- Le format natif sur disque est du SQL texte, qu'un dossier synchronisé
+  (OneDrive, iCloud, Dropbox) transporte sans conflit : un appareil n'écrit
+  que dans son propre dossier.
+- Git n'est pas un bon transport : `data.sql` grossit de plusieurs mégaoctets
+  par jour de frappe soutenue (§1.6) et, une fois scellé, ses valeurs ne se
+  comparent plus. `.gitignore` écarte `today.log` pour qui s'en sert quand même.
 - Dossier `metrics/` lisible : l'utilisateur voit `device.json` et
   `data.sql`, c'est tout.
 - Si le cache disparaît (nettoyage du dossier temporaire sous Windows,
@@ -99,9 +101,16 @@ batch (cf. §15). Au day rollover, le fichier est draîné puis supprimé.
 Texte append-only, encoding UTF-8. Le keystats n'y écrit que des
 batches de `INSERT OR IGNORE` statements wrappés dans
 `BEGIN TRANSACTION` / `COMMIT`. Aucune mise à jour, aucun DELETE — c'est
-un journal append-only par construction.
+un journal append-only par construction. Seule exception : une passe de
+chiffrement le réécrit en entier à côté, le relit, puis le remplace (§15.6).
 
-Format détaillé en §15.5.
+Une même règle coupe les lignes sur les trois systèmes et borne ce qu'une
+frappe peut coûter :
+`packages/services/metrics/catalog/common/ledger_rows.json`. Les tailles sont
+en §18.5.
+
+Format détaillé en §15.5. Les textes sont scellés par le coffre :
+`security/keystats_privacy.md`, §3.1.
 
 ### 1.7 `db.sqlite` (cache local, jamais syncé)
 
@@ -350,7 +359,7 @@ réécriture d’UI, juste un launcher différent par OS.
 | 4   | Schema version                              | Démarre à 1, incrément à chaque breaking change.                                                                                                                  |
 | 6   | Filtre password Windows                     | **Pas de best-effort** : séance dédiée pour faire le top — UIA `IsPasswordPattern` proprement combiné avec heuristiques control type / class names / app focused. |
 | 8   | Migration depuis l'historique HS            | **Skip** — phase de tests, aucun utilisateur. On part vierge.                                                                                                     |
-| 9   | Format Git diff-friendly                    | Le format natif sur disque EST déjà du SQL texte (`data.sql`). **Aucun script externe**, ni `.sh` ni `.bat`. Le `db.sqlite` vit dans tmpdir, jamais syncé.        |
+| 9   | Format du registre                          | Du SQL texte (`data.sql`), transporté par un dossier synchronisé. **Aucun script externe**, ni `.sh` ni `.bat`. Le `db.sqlite` est un cache, jamais syncé.        |
 | 10  | `device_info.name` éditable                 | Oui — modal « Renommer cet appareil » dans l'UI.                                                                                                                  |
 | 11  | `view_cache` budget                         | 50 MB par défaut, ajustable (`VIEW_CACHE_MAX_BYTES`).                                                                                                             |
 | 12  | Pré-warm post-ingest                        | `dashboard:today:default`, `dashboard:last_7d:default`, `top10_apps:today`, `hourly_heatmap:today`.                                                               |
@@ -856,11 +865,29 @@ COMMIT;
 Règles de format strictes :
 
 - Une instruction SQL par ligne (pas de retour à la ligne au milieu d’un
-  INSERT). Permet à un grep / blame / diff Git de cibler une frappe.
+  INSERT), pour qu'un lecteur puisse avancer sans tout analyser.
 - Tous les strings sont single-quoted, échappement `'` → `''`.
 - Tous les JSON embeddés (events_json, esrc_json…) sont serialisés sans
   retour à la ligne ni espacement décoratif (encoding compact).
 - L'ordre des colonnes est figé par la version du schema.
+
+### 15.6 Réécriture de `data.sql`
+
+Sceller ce qui était déjà écrit réécrit le registre. La nouvelle version est
+construite à côté (`data.sql.migrating`, `data.sql.rebuild` sous Linux) et ne
+prend la place de l'ancienne qu'après trois preuves :
+
+1. Ses octets sont sur le disque. Un vidage refusé, ou fait avant les
+   dernières lignes ajoutées, ne vaut rien.
+2. Elle est relue du premier au dernier octet. Sous macOS et Windows, chaque
+   instruction est comparée à celle de l'ancien fichier : les mêmes octets, ou
+   une enveloppe qui s'ouvre sur exactement le texte remplacé. Sous Linux, où
+   la base SQLite fait foi, l'empreinte du fichier est comparée à celle du
+   texte exporté.
+3. Les lignes arrivées pendant la copie y sont aussi.
+
+Tout refus laisse l'ancien fichier en place, et la passe recommence. Un arrêt à
+n'importe quelle étape laisse l'ancien fichier entier ou le nouveau entier.
 
 ---
 
@@ -874,7 +901,7 @@ Inchangé. UUID v4 + host_signature ; fork-on-mismatch au démarrage.
 
 | Chemin                       | Syncé ? | Raison                                                  |
 | ---------------------------- | ------- | ------------------------------------------------------- |
-| `by_device/<id>/device.json` | OUI     | tiny, JSON, git-friendly.                               |
+| `by_device/<id>/device.json` | OUI     | petit fichier JSON.                                     |
 | `by_device/<id>/data.sql`    | OUI     | source de vérité, append-only texte.                    |
 | `by_device/<id>/today.log`   | NON     | hot path local-only. Listé dans `.gitignore`.           |
 | `metrics/.gitignore`         | OUI     | shipped out-of-the-box.                                 |
@@ -888,7 +915,7 @@ Inchangé. UUID v4 + host_signature ; fork-on-mismatch au démarrage.
 | Device A appende un batch dans `data.sql`, sync engine copie le fichier mid-append | Le sync embarque jusqu'à où l'append est arrivé. Si le `COMMIT;` final manque, le batch incomplet est ignoré au replay (les lignes apparaîtront à la prochaine sync). |
 | Device A et B typent en même temps offline                                         | Chacun écrit dans son propre `<device_id>/data.sql`. À la reconnection, sync transmet les deux fichiers, aucun conflit.                                               |
 | Le user clone le dossier metrics d’un Mac vers un PC                               | Démarrage PC : host_signature mismatch → fork automatique. L'ancien `<id>/data.sql` reste comme « historique du Mac », le PC crée son propre `<new_id>/data.sql`.     |
-| Le tmpdir du device est wipé (cleanup OS, reboot Windows en mode wipe-temp)        | Au prochain démarrage du keystats, le sqlite est reconstruit depuis tous les `data.sql`. Coût : ~secondes pour une année de données.                                  |
+| Le tmpdir du device est wipé (cleanup OS, reboot Windows en mode wipe-temp)        | Au prochain démarrage du keystats, le sqlite est reconstruit depuis tous les `data.sql`. Coût : 138 s pour 320 Mo (macOS, 2026-10-28), par étapes.                    |
 
 ### 16.4 Boot sur un device avec data.sql d’autres devices
 

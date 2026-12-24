@@ -5061,3 +5061,28 @@ word per idea; `tools/lib/french-voice.cjs` is the check.
 - Out of 2.0: a whole layout, hotstrings and gestures per keyboard.
 
 Action: never promise it on Windows without a new system interface, and never key an entry on a port or a serial number.
+
+## The metrics vault is always on (2026-12-24)
+
+- Whoever has statistics on has a vault: no option turns encryption on or off, and no menu line speaks of it. The menu
+  keeps what a person can use: a new recovery code, the transfer to a new computer, the import, the copy folder, and a
+  reminder until the code has been noted.
+- An update from any former version seals what is already written, in clear or in version 1, and recording goes on.
+- Linux without a system key store goes on recording in clear behind a visible warning, and seals as soon as a store is
+  there: losing statistics is the one thing that is never acceptable.
+- One rule cuts the ledger's rows on the three systems (`packages/services/metrics/catalog/common/ledger_rows.json`),
+  with a bound on the bytes a keystroke may cost.
+
+Action: add no switch for encryption, and never drop, stop or refuse a recording because it cannot be sealed yet.
+
+## A rewritten ledger replaces nothing before it is read back whole (2026-12-24)
+
+`data.sql` is the only copy of the statistics on macOS and Windows; on Linux it is a projection of the SQLite store. A
+rewrite builds the new file beside it and moves it only after three proofs: the bytes to publish are flushed to disk, a
+flush made before a late write counts for nothing, and the whole file compared with the old one statement by statement
+gives the same bytes or an envelope that opens to exactly the text it replaces. Any refusal leaves the old file and the
+pass runs again. The check is never persisted: a power cut is what it guards against.
+
+Action: a new conversion goes through `packages/services/metrics/src/common/journal/ledger_rewrite.lua` (macOS),
+`src/windows/engine/privacy/text_migration.ahk` or `src/linux/engine/journal/ledger_publication.lua`, and its test cuts the
+pass after every step.

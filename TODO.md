@@ -168,36 +168,18 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
     part starts off.
   - More submenus could show a count: CapsWord auto-off, Anti-veille, the per-extension submenus and each
     wrap-symbol family.
-- **Metrics vault, ledger parity, backup:** deferred, see the section below.
+- **Metrics vault, always on:** see the section below.
 
-## Metrics vault, ledger parity and backup (maintainer decisions, 2026-12-21; deferred for quota)
+## Metrics vault, always on (maintainer decision, 2026-12-24)
 
-Research of 2026-12-21. Nothing is implemented. The maintainer chose all three items and deferred them.
+One rule for the ledger rows, the vault, the transfer to a new computer, the import and the daily copy exist on the
+three systems. The decisions are in [maintainer-decisions.md](docs/memory/maintainer-decisions.md) (« The metrics
+vault is always on »); what the vault protects is in
+[keystats_privacy.md](apps/ergoptia/docs/security/keystats_privacy.md).
 
-- **Ledger row parity first.** The typing ledger (`by_device/<id>/data.sql`) is written differently on each OS.
-  The maintainer requires total parity, and says it should already hold.
-  - Windows writes a row every 200 ms (`hook_flush_period_ms`): about 400 bytes a keystroke, 10 GB a year at
-    100k keys a day.
-  - macOS cuts rows on Enter, Tab, Esc or navigation, but writes about 95 bytes of meta per key. `r` and `d` repeat
-    the char and the delay, and false booleans are written.
-  - Linux cuts rows on the 5 s tick.
-  - The fix: define one segmentation rule and one compact meta schema in `packages/services/metrics`, used by all
-    three drivers. Readers keep reading old rows as an explicit format version.
-  - Add a cross-driver parity test and a bytes-per-keystroke bound.
-  - Update the sizes in `keystats_spec.md`; its "5-10 MB/month, Git-friendly" claim is obsolete.
-- **Always-on encryption vault** (option « Coffre + code »), replacing `features.metrics.encrypt`. Today's key is
-  derived from the machine id, so it does not protect a stolen disk and is lost on a reinstall.
-  - Keys: one random folder key wrapped by a recovery code shown once, plus a random key per device. Both are held
-    in the OS secure store: DPAPI, Keychain, secret-tool.
-  - Envelope: a v2 envelope with a key id and an HMAC.
-  - Menu: « Afficher un nouveau code de secours… », « Transférer mes statistiques vers un nouvel ordinateur… »
-    (compressed, then encrypted) and « Importer… ».
-  - Word candidates and hotstring history are encrypted too, and still collected.
-  - Migration: a v1 or plaintext → v2 migration. macOS must also rewrite its `data.sql`.
-  - macOS needs native AES in the launcher, in place of one `openssl` process per value with the key in argv.
-  - Effort: about 5 to 8 weeks.
-- **Backup:** « Garder une copie de mes statistiques dans… », pointing at a synced folder (OneDrive, iCloud,
-  Dropbox). Today, metrics are excluded from every backup.
+- [ ] **The vault is created for whoever has statistics on.** The menu line that turns encryption on or off goes, and
+      `metrics.encrypt` with it. An update seals what is already written, in clear or in version 1, then recording
+      goes on. A reminder stays until the recovery code has been noted.
 
 ## Open since the 2026-11-17 pass
 
