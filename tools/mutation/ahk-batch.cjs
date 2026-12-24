@@ -1,0 +1,305 @@
+// tools/mutation/ahk-batch.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Batch Judge
+ * DESCRIPTION:
+ * Judges the woven mutants of one script in one AutoHotkey process: for each
+ * one it switches the mutant on and runs the tests that can see it.
+ *
+ * FEATURES & RATIONALE:
+ * 1. A kill is believed only when the same test fails with the mutant, passes
+ *    at once without it and fails again with it: what an earlier mutant left in
+ *    memory cannot make that pattern.
+ * 2. A test that stays red without the mutant shows damaged memory: the process
+ *    ends there and the mutants left get another one.
+ * 3. A mutant no test kills here keeps a doubt, since a value remembered from
+ *    before can hide it. The lane gives it a process of its own.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const wine = require('../test/lib/wine-host.cjs');
+const { runScript } = require('./ahk-process.cjs');
+const { SWITCH, VARIABLE, weave } = require('./ahk-weave.cjs');
+
+const START = '\nRunTests()';
+// A mutant silent for this long, beyond its tests' own time, runs for ever.
+const SILENCE_MS = 12000;
+const PATIENCE = 6;
+const LOADING_MS = 120000;
+// Mutants judged by one process, and the test time each may take there.
+const BATCH = 250;
+const BATCH_TEST_MS = 4000;
+const QUOTED_OUTPUT = 300;
+
+/** The runner's own code; it reads « number, test ordinals » lines and writes « number, state » lines. */
+const JUDGE = `
+MutationTell(Line) {
+	FileAppend(Line . "\`n", EnvGet("ERGOPTI_MUTATION_STEPS"), "UTF-8-RAW")
+}
+MutationSet(Number) {
+	EnvSet("${VARIABLE}", Number)
+	${SWITCH}.On := Number
+}
+; The verdict of one test, by the rules of RunTests.
+MutationPasses(Entry) {
+	AuxMark := _TestLlmAuxMark()
+	if TEST_STATE_PUT_BACK
+		TEST_STATE_PUT_BACK.Call()
+	ResidueMark := _TestResidueHeld()
+	Passed := true
+	try {
+		try Entry.callback.Call()
+		finally {
+			LeakedCritical := A_IsCritical != 0
+			if LeakedCritical
+				Critical("Off")
+		}
+		if LeakedCritical || _TestLlmAuxLeaked(AuxMark) != ""
+			Passed := false
+	} catch Any
+		Passed := false
+	return Passed && _TestResidueLeft(ResidueMark, _TestResidueHeld()) == ""
+}
+MutationJudge() {
+	global _TEST_RUN_STARTED
+	_TEST_RUN_STARTED := true
+	ByName := Map()
+	ByName.CaseSense := "On"
+	for Entry in TEST_REGISTRY
+		ByName[_TestFileKey(Entry.file) . "\`t" . Entry.name] := Entry
+	Tests := []
+	for Line in StrSplit(FileRead(EnvGet("ERGOPTI_MUTATION_TESTS"), "UTF-8"), "\`n")
+		if Line != ""
+			Tests.Push(ByName.Get(Line, 0))
+	Usable := []
+	; Twice: a test that passes only once cannot judge several mutants.
+	for Entry in Tests
+		Usable.Push(IsObject(Entry) && MutationPasses(Entry) && MutationPasses(Entry))
+	MutationTell("ready")
+	for Index, Good in Usable
+		if !Good
+			MutationTell("unusable\`t" . Index)
+	for Line in StrSplit(FileRead(EnvGet("ERGOPTI_MUTATION_PLAN"), "UTF-8"), "\`n") {
+		if Line == ""
+			continue
+		Fields := StrSplit(Line, "\`t"), Number := Integer(Fields[1]), State := "survived"
+		MutationTell(Number . "\`tstarted")
+		for Ordinal in StrSplit(Fields[2], ",") {
+			if !Usable[Integer(Ordinal)]
+				continue
+			Entry := Tests[Integer(Ordinal)]
+			MutationSet(Number)
+			Red := !MutationPasses(Entry)
+			MutationSet(0)
+			if !Red
+				continue
+			if !MutationPasses(Entry) {
+				MutationTell(Number . "\`tdamaged")
+				ExitApp(3)
+			}
+			MutationSet(Number)
+			Red := !MutationPasses(Entry)
+			MutationSet(0)
+			if !MutationPasses(Entry) {
+				MutationTell(Number . "\`tdamaged")
+				ExitApp(3)
+			}
+			if Red {
+				State := "killed"
+				break
+			}
+		}
+		MutationTell(Number . "\`t" . State)
+	}
+	MutationTell("done")
+	ExitApp(0)
+}
+`;
+
+/** Turns a runner into one that judges a batch. */
+function judging(runner) {
+	const parts = runner.split(START);
+	if (parts.length !== 2) throw new Error('run_all.ahk no longer starts its tests with RunTests()');
+	return `${parts[0]}\nMutationJudge()${parts[1]}${JUDGE}`;
+}
+
+/**
+ * Judges some mutants in one process.
+ * @param {object} session Open wine-host session.
+ * @param {object} desktop One of its desktops.
+ * @param {string} runner Absolute path of a judging runner.
+ * @param {{file: string, test: string, ms: number}[]} tests Every test the batch needs; file is below tests/.
+ * @param {{number: number, tests: number[]}[]} mutants Their switch numbers and the
+ *   indexes of their tests, in the order to run them.
+ * @returns {Promise<{states: Map<number, string>, stopped: number|null, refusedLine: number|null, output: string}>}
+ *   states holds the settled mutants; stopped is the one the process ended on.
+ */
+async function judgeBatch(session, desktop, runner, tests, mutants) {
+	const dir = fs.mkdtempSync(path.join(session.root, 'batch-'));
+	const at = (name) => path.join(dir, name);
+	// The suite's own key of a test file (_TestFileKey).
+	const key = (file) => file.toLowerCase();
+	fs.writeFileSync(
+		at('tests.txt'),
+		tests.map(({ file, test }) => `${key(file)}\t${test}\n`).join('')
+	);
+	fs.writeFileSync(
+		at('plan.txt'),
+		mutants
+			.map((mutant) => `${mutant.number}\t${mutant.tests.map((index) => index + 1)}\n`)
+			.join('')
+	);
+	const patience =
+		SILENCE_MS + PATIENCE * Math.max(0, ...mutants.map((mutant) => costOf(mutant, tests)));
+	let size = -1;
+	let progress = Date.now();
+	const { output } = await runScript(session, desktop, runner, {
+		dir,
+		env: {
+			ERGOPTI_MUTATION_TESTS: wine.windowsPath(at('tests.txt')),
+			ERGOPTI_MUTATION_PLAN: wine.windowsPath(at('plan.txt')),
+			ERGOPTI_MUTATION_STEPS: wine.windowsPath(at('steps.txt')),
+			ERGOPTI_AHK_RESULTS_FILE: wine.windowsPath(at('results.tap'))
+		},
+		stop: () => {
+			const now = fs.existsSync(at('steps.txt')) ? fs.statSync(at('steps.txt')).size : 0;
+			if (now !== size) [size, progress] = [now, Date.now()];
+			// Before its first line the script loads, then runs every test twice.
+			const limit = size > 0 ? patience : LOADING_MS;
+			return Date.now() - progress > limit ? 'silence' : null;
+		}
+	});
+	const steps = fs.existsSync(at('steps.txt')) ? fs.readFileSync(at('steps.txt'), 'utf8') : '';
+	fs.rmSync(dir, { recursive: true, force: true });
+	return { ...readSteps(steps), refusedLine: refusedLine(output), output };
+}
+
+/** The time the tests of one mutant take together. */
+function costOf(mutant, tests) {
+	return mutant.tests.reduce((total, index) => total + tests[index].ms, 0);
+}
+
+/** Reads the lines a judging runner wrote. */
+function readSteps(steps) {
+	const states = new Map();
+	let stopped = null;
+	for (const line of steps.split('\n').filter(Boolean)) {
+		const [number, state] = line.split('\t');
+		if (!state || number === 'unusable') continue;
+		if (state === 'started') stopped = Number(number);
+		else if (state === 'killed' || state === 'survived') {
+			states.set(Number(number), state);
+			stopped = null;
+		}
+	}
+	return { states, stopped };
+}
+
+/** The line AutoHotkey refused to load the script for, or null. */
+function refusedLine(output) {
+	const refusal = /\((\d+)\) : ==> /.exec(output);
+	return refusal ? Number(refusal[1]) : null;
+}
+
+/** Judges the mutants of a lane, many in each process. */
+class BatchJudge {
+	/** @param {object} parts session, roots, suite, runner, reaching and each of the lane. */
+	constructor(parts) {
+		Object.assign(this, parts);
+	}
+
+	/**
+	 * Judges most of some mutants.
+	 * @param {{mutant: object}[]} jobs The mutants.
+	 * @param {(job: object, state: string) => void} record Told « killed » or
+	 *   « survived »; a mutant it is told nothing of needs its own process.
+	 * @param {number|null} deadline Epoch milliseconds after which no batch starts.
+	 */
+	async settle(jobs, record, deadline) {
+		const files = new Map();
+		for (const job of jobs)
+			if (this.quickest(job.mutant).length > 0)
+				files.set(job.mutant.file, [...(files.get(job.mutant.file) || []), job]);
+		const batches = [...files.values()].flatMap((list) =>
+			Array.from({ length: Math.ceil(list.length / BATCH) }, (_, index) =>
+				list.slice(index * BATCH, (index + 1) * BATCH)
+			)
+		);
+		await this.each(batches, async (batch, worker) => {
+			let left = batch;
+			while (left.length > 0 && !(deadline && Date.now() > deadline))
+				left = await this.settleOnce(worker, left, record);
+		});
+	}
+
+	/** The tests entering a mutant's function, quickest first, within a batch's time. */
+	quickest(mutant) {
+		let spent = 0;
+		return [...this.reaching(mutant)[0]]
+			.sort((left, right) => left.ms - right.ms)
+			.filter(({ ms }, index) => (spent += ms) <= BATCH_TEST_MS || index === 0);
+	}
+
+	/**
+	 * Runs one process. The mutant that ends it is left out and the ones after it
+	 * are returned for another process, as are those one script cannot hold.
+	 */
+	async settleOnce(worker, jobs, record) {
+		const cloth = weave(
+			jobs[0].mutant.source,
+			jobs.map(({ mutant }) => mutant)
+		);
+		const result = await this.run(worker, jobs, cloth);
+		for (const [number, state] of result.states) record(jobs[number - 1], state);
+		const again = [...cloth.full, ...openMutants(cloth, result)];
+		return again.length < jobs.length ? again.map((index) => jobs[index]) : [];
+	}
+
+	/** Writes the woven source and its runner, and runs them once. */
+	async run(worker, jobs, { text, woven }) {
+		const [{ mutant }] = jobs;
+		const tests = new Map();
+		const mutants = woven.map((index) => {
+			const list = this.quickest(jobs[index].mutant);
+			for (const test of list) if (!tests.has(test)) tests.set(test, tests.size);
+			return { number: index + 1, tests: list.map((test) => tests.get(test)) };
+		});
+		const listed = [...tests.keys()].map(({ file, test, ms }) => ({
+			file: path.posix.relative(this.suite, file),
+			test,
+			ms
+		}));
+		const at = (file) => path.join(this.roots[worker], file);
+		const runner = at(path.posix.join(this.suite, `mutation_batch_${worker}.ahk`));
+		const files = [...new Set(listed.map(({ file }) => file))].sort();
+		fs.writeFileSync(runner, judging(this.runner.write(files)));
+		for (const file of mutant.paths) fs.writeFileSync(at(file), text);
+		try {
+			return await judgeBatch(this.session, this.session.desktops[worker], runner, listed, mutants);
+		} finally {
+			for (const file of mutant.paths) fs.writeFileSync(at(file), mutant.source);
+			fs.rmSync(runner);
+		}
+	}
+}
+
+/** The woven mutants another process can still judge after one ended. */
+function openMutants({ woven, owners }, { states, stopped, refusedLine: line, output }) {
+	if (line !== null) {
+		const guilty = new Set(owners[line - 1] || woven);
+		return woven.filter((index) => !guilty.has(index));
+	}
+	if (woven.length > 0 && states.size === 0 && stopped === null) {
+		const said = output.trim().slice(-QUOTED_OUTPUT);
+		console.log(`  windows: a batch of ${woven.length} mutants judged none: ${said}`);
+		return [];
+	}
+	return woven.filter((index) => !states.has(index + 1) && index + 1 !== stopped);
+}
+
+module.exports = { BatchJudge, judging, readSteps, refusedLine };
