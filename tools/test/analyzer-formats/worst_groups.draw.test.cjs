@@ -95,12 +95,15 @@ const groupsOf = (n, top = 4) =>
 		share: top / (i + 1)
 	}));
 
-module.exports = async () => {
-	const { document, worst, box, marked, controllers } = setup();
+/** The events, the limit and what a key reads. */
+function assertKeyLabels(worst) {
 	assert.deepStrictEqual(worst.EVENTS, ['sfb', 'sfs', 'lsb', 'scissors', 'redirect_bad']);
 	assert.equal(worst.DEFAULT_LIMIT, 8);
 	assert.equal(worst.KEY_CLASS, 'la-ngram-key');
+}
 
+/** One card per event, titled, and what an empty one says. */
+function drawCards({ worst, box }) {
 	// =================================
 	// ======= 1/ A key's label ========
 	// =================================
@@ -158,6 +161,11 @@ module.exports = async () => {
 		assert.equal(card.lastElementChild.className, 'la-muted');
 		assert.equal(card.lastElementChild.textContent, word('worst.none'));
 	}
+	return { cards, groups, highlighted };
+}
+
+/** A card's rows: their names, chips, bars and shares. */
+function assertRows(box, cards) {
 	const list = cards[0].children[1];
 	assert.equal(list.localName, 'ol');
 	assert.equal(list.className, 'la-ngram-list');
@@ -195,7 +203,11 @@ module.exports = async () => {
 	assert.equal(value.textContent, '0.50 %');
 	const flat = cards[1].querySelector('.la-ngram-bar');
 	assert.equal(flat.style.getPropertyValue('--la-ngram-share'), '0%');
+	return button;
+}
 
+/** Hover, focus and Escape. */
+function assertHighlighting(button, groups, highlighted) {
 	// Hover and focus show the keys; leaving, blur and Escape hide them.
 	const after = (act) => {
 		highlighted.length = 0;
@@ -233,14 +245,20 @@ module.exports = async () => {
 		after(() => button.fire('keydown', { key: 'Escape' })),
 		[null]
 	);
+}
 
+/** A box with an id and its own limit. */
+function assertOwnLimit({ document, worst }) {
 	// A box with an id names its cards by it; its own limit cuts the rows.
 	const second = document.createElement('div');
 	second.id = 'mine';
 	worst.draw(second, { groups: { sfb: groupsOf(3) }, layout: LAYOUT, highlight() {}, limit: 2 });
 	assert.equal(second.querySelector('h4').id, 'mine-sfb');
 	assert.equal(second.querySelectorAll('.la-ngram').length, 2);
+}
 
+/** « Show more » unfolds a card and remembers it. */
+function assertShowMore({ document, worst, box }) {
 	// ===================================
 	// ======= 3/ « Show more » ==========
 	// ===================================
@@ -280,7 +298,10 @@ module.exports = async () => {
 	assert.equal(more()[0].getAttribute('aria-expanded'), 'false');
 	worst.draw(box, options);
 	assert.equal(rows('sfb').length, 8);
+}
 
+/** Focus stays on the unfolded card. */
+function assertFocusOwnCard({ document, worst }) {
 	// The focus goes to the unfolded card's own rows, whichever card it is.
 	const lower = document.createElement('div');
 	worst.draw(lower, {
@@ -290,7 +311,10 @@ module.exports = async () => {
 	});
 	lower.querySelector('.la-ngram-more').click();
 	assert.equal(document.activeElement, lower.querySelectorAll('.la-ngram-sfs .la-ngram')[8]);
+}
 
+/** « Corpus words » looks a row up once, on opening. */
+function assertCorpusWords({ worst, box }) {
 	// ====================================
 	// ======= 4/ « Corpus words » ========
 	// ====================================
@@ -343,7 +367,10 @@ module.exports = async () => {
 	only.setAttribute('aria-expanded', 'true');
 	only.click();
 	assert.equal(asked.length, 0);
+}
 
+/** The board's keys numbered in the group's order. */
+function assertBoardKeys({ document, worst, marked, controllers }) {
 	// =====================================
 	// ======= 5/ The board's keys =========
 	// =====================================
@@ -373,4 +400,18 @@ module.exports = async () => {
 	board = null;
 	highlight(['KeyA']);
 	assert.equal(marked.length, 2);
+}
+
+module.exports = async () => {
+	const page = setup();
+	const { worst, box } = page;
+	assertKeyLabels(worst);
+	const { cards, groups, highlighted } = drawCards(page);
+	const button = assertRows(box, cards);
+	assertHighlighting(button, groups, highlighted);
+	assertOwnLimit(page);
+	assertShowMore(page);
+	assertFocusOwnCard(page);
+	assertCorpusWords(page);
+	assertBoardKeys(page);
 };

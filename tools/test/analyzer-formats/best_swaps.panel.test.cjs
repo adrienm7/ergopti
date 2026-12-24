@@ -16,161 +16,19 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { load } = require('./load.cjs');
-const { createDocument } = require('./dom.cjs');
-
-/** createElement refuses a tag that is no name, as a browser's does. */
-function strict(document) {
-	const create = document.createElement;
-	document.createElement = (tag) => {
-		assert.match(tag, /^[a-z][a-z0-9]*$/, 'InvalidCharacterError');
-		return create(tag);
-	};
-	return document;
-}
-
-/** A document whose <progress> and <data> reflect value and max, as a browser's do. */
-function page() {
-	const document = strict(createDocument());
-	const create = document.createElement;
-	document.createElement = (tag) => {
-		const node = create(tag);
-		if (tag === 'progress' || tag === 'data')
-			for (const name of ['value', 'max'])
-				Object.defineProperty(node, name, {
-					get: () => node.getAttribute(name),
-					set: (value) => node.setAttribute(name, value)
-				});
-		return node;
-	};
-	return document;
-}
-
-const say = (key, values) => (values ? `${key} ${JSON.stringify(values)}` : key);
-const word = (name, values) => say(`layout_analysis.${name}`, values);
-const codeOf = (u) => `Key${u}`;
-
-/**
- * A mounted block over one key per character. gainOf receives a move as
- * « a>b,b>a » (a now on b's key); each scoring costs `cost` ms of the clock.
- */
-function setup({
-	chars = ['a', 'b', 'c', 'd'],
-	gainOf = () => -1,
-	cost = 0,
-	context,
-	prefix,
-	onFound = true
-} = {}) {
-	const document = page();
-	const timers = [];
-	const clock = { now: 1000, reads: 0 };
-	const log = { problems: [], analyses: [], applied: [], found: [], asked: 0 };
-	const units = chars.map((c) => ({ cells: [c, 'S'], kind: 'letter' }));
-	const rows = () =>
-		Object.fromEntries(units.map((unit, u) => [codeOf(u), [...unit.cells, null, null]]));
-	const before = rows();
-	const optimizer = {
-		problem(engine, layout) {
-			if (optimizer.refusal !== undefined) throw optimizer.refusal;
-			log.problems.push({ engine, layout });
-			const start = units.map((_, u) => u);
-			return {
-				units,
-				slots: start.map((u) => ({ kind: 'key', code: codeOf(u) })),
-				start,
-				movable: start
-			};
-		},
-		layoutOf: () => ({ rows: rows() }),
-		incrementalObjective() {
-			const objective = (layout) => {
-				clock.now += cost;
-				const moves = Object.keys(before)
-					.filter((code) => layout.rows[code][0] !== before[code][0])
-					.map((code) => `${layout.rows[code][0]}>${before[code][0]}`)
-					.sort();
-				return moves.length ? gainOf(moves.join(',')) : 0;
-			};
-			objective.accept = () => {};
-			return objective;
-		},
-		allowed: () => true
-	};
-	const engine = {
-		analyse(layout, tables, analysis) {
-			log.analyses.push({ layout, tables, analysis });
-			return { score: { reference: 2 } };
-		},
-		// A mark linear in the score, offset so that a gain is mark(g) - mark(0).
-		markIndex: (total, reference) => 40 + total * reference
-	};
-	const window = {
-		LAYOUT_ANALYSIS_INFO: { t: say, format: (value, digits) => value.toFixed(digits) },
-		LAYOUT_OPTIMIZER: optimizer,
-		LAYOUT_ANALYSIS: engine
-	};
-	const swaps = load('board/best_swaps.js', 'LAYOUT_ANALYSIS_SWAPS', {
-		window,
-		document,
-		KEY_LEGEND: load('../_generated/key_legend.js', 'KEY_LEGEND', {}),
-		setTimeout: (callback) => timers.push(callback),
-		performance: {
-			now() {
-				// A search that never ends fails here rather than hang the run.
-				if (++clock.reads > 10000) throw new Error('the search does not end');
-				return clock.now;
-			}
-		}
-	});
-	const box = document.createElement('section');
-	document.body.append(box);
-	box.append('old content');
-	const given = { layout: 'layout', tables: 'tables', analysis: 'analysis' };
-	const options = {
-		context: () => {
-			log.asked += 1;
-			return context === undefined ? given : context(log.asked);
-		},
-		onApply: (codes) => log.applied.push(codes)
-	};
-	if (prefix) options.prefix = prefix;
-	if (onFound) options.onFound = (found) => log.found.push(found);
-	const block = swaps.mount(box, options);
-	const $ = (selector) => box.querySelector(selector);
-	const view = {
-		run: $('.la-swaps-run'),
-		stop: $('.la-swaps-stop'),
-		bar: $('progress'),
-		status: $('.la-swaps-status'),
-		list: box.querySelectorAll('ol')[0],
-		cycles: box.querySelectorAll('ol')[1],
-		titles: box.querySelectorAll('h4')
-	};
-	/** Runs the next timer. */
-	const tick = async () => {
-		assert.ok(timers.length > 0, 'a timer is pending');
-		await timers.shift()();
-	};
-	const flush = async () => {
-		for (let n = 0; timers.length > 0; n++) {
-			assert.ok(n < 500, 'the search ends');
-			await tick();
-		}
-	};
-	return { document, box, block, view, log, timers, tick, flush, optimizer, window, given, $ };
-}
-
-/** Which of the run button, stop button and bar are shown. */
-const controls = ({ view }) => [!view.run.hidden, !view.stop.hidden, !view.bar.hidden];
-const IDLE = [true, false, false];
-const BUSY = [false, true, true];
+const { setup, word, controls, IDLE, BUSY } = require('./best_swaps.page.cjs');
 
 // Gains for a, b, c, d: two swaps and two cycles worth listing.
 const GAINS = { 'a>b,b>a': 1, 'c>d,d>c': 2, 'a>b,b>c,c>a': 3, 'a>c,b>a,c>b': 0.5 };
 const gainOf = (move) => GAINS[move] ?? -1;
 
-module.exports = async () => {
+const texts = (node) => node.children.map((c) => [c.localName, c.className, c.textContent]);
+
+// Six keys: 15 swaps, so a search of several slices.
+const chars = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+/** The block as built: its parts, names and hidden controls. */
+function assertBlockAsBuilt() {
 	// =====================================
 	// ======= 1/ The block as built =======
 	// =====================================
@@ -217,6 +75,13 @@ module.exports = async () => {
 		assert.equal(list.parentNode.className, 'la-swaps-kind');
 		assert.equal(list.parentNode.firstElementChild, view.titles[at]);
 	}
+	return fresh;
+}
+
+/** label() writes the words again; a prefix names the parts; nothing analysed. */
+function assertRelabelling(fresh) {
+	const { view } = fresh;
+	const title = fresh.$('h3');
 	// label() writes the words again, in the language of the day.
 	title.textContent = '';
 	view.run.textContent = '';
@@ -238,13 +103,15 @@ module.exports = async () => {
 	assert.equal(empty.view.status.textContent, '');
 	empty.block.stale();
 	assert.equal(empty.view.status.textContent, '');
+}
 
+/** A search seen slice by slice, then a layout with a single key. */
+async function assertWholeSearch() {
 	// ====================================
 	// ======= 2/ A whole search ==========
 	// ====================================
 
 	// Each scoring costs 1 ms: a slice of 12 ms scores 12 moves, 4 at a time.
-	const chars = ['a', 'b', 'c', 'd', 'e', 'f'];
 	const long = setup({ chars, cost: 1 });
 	long.view.run.click();
 	assert.deepStrictEqual(controls(long), BUSY);
@@ -290,7 +157,10 @@ module.exports = async () => {
 	await lone.tick();
 	assert.equal(lone.view.bar.max, '1');
 	await lone.flush();
+}
 
+/** A finished search with two swaps and two cycles worth listing. */
+async function searchMoves() {
 	// ====================================
 	// ======= 3/ The moves found =========
 	// ====================================
@@ -323,12 +193,16 @@ module.exports = async () => {
 			total: 6
 		}
 	]);
+	return found;
+}
+
+/** One listed swap: its keys, its gain and its button. */
+function assertSwapItem(found) {
 	const [swap, second] = found.view.list.children;
 	assert.equal(found.view.list.children.length, 2);
 	assert.equal(found.view.cycles.children.length, 2);
 	assert.equal(swap.localName, 'li');
 	assert.equal(swap.className, 'la-swap');
-	const texts = (node) => node.children.map((c) => [c.localName, c.className, c.textContent]);
 	const [keys, score, apply] = swap.children;
 	assert.equal(swap.children.length, 3);
 	assert.equal(keys.localName, 'p');
@@ -360,7 +234,11 @@ module.exports = async () => {
 		word('swaps.apply_named', { a: 'c', b: 'd', gain: '+4.00' })
 	);
 	assert.equal(second.children[2].dataset.codes, 'Key0 Key1');
+	return apply;
+}
 
+/** One listed cycle, and « Apply » on both kinds. */
+function assertCycleAndApply(found, apply) {
 	const cycle = found.view.cycles.children[0];
 	assert.equal(cycle.className, 'la-swap la-cycle');
 	const values = { a: 'a', b: 'b', c: 'c', gain: '+6.00' };
@@ -388,7 +266,10 @@ module.exports = async () => {
 		['Key2', 'Key3'],
 		['Key0', 'Key1', 'Key2']
 	]);
+}
 
+/** Another analysis, or a new search, clears the lists. */
+async function assertStaleLists(found) {
 	// Another analysis: the list goes and the page says why.
 	found.block.stale();
 	assert.equal(found.view.status.textContent, word('swaps.stale'));
@@ -407,7 +288,10 @@ module.exports = async () => {
 		found.view.titles.map((h) => h.hidden),
 		[true, true]
 	);
+}
 
+/** Only swaps or only cycles, and a key without a base character. */
+async function assertOneKindOnly() {
 	// Only swaps, or only cycles: each said and each able to go stale. A page
 	// without onFound, and a key without a base character, read « ∅ ».
 	for (const [only, expected, list] of [
@@ -444,7 +328,10 @@ module.exports = async () => {
 	blank.view.run.click();
 	await blank.flush();
 	assert.equal(blank.view.list.querySelector('kbd').textContent, '∅');
+}
 
+/** Stop in the middle of each phase. */
+async function assertStop() {
 	// ======================================
 	// ======= 4/ Stop and staleness ========
 	// ======================================
@@ -464,7 +351,10 @@ module.exports = async () => {
 		assert.equal(stopped.view.status.textContent, word('swaps.stopped'));
 		assert.equal(stopped.view.list.children.length, 0);
 	}
+}
 
+/** A search given up never runs or comes back. */
+async function assertGivenUpSearches() {
 	// A search under way goes stale even with nothing listed yet.
 	const running = setup({ gainOf });
 	running.view.run.click();
@@ -484,7 +374,10 @@ module.exports = async () => {
 		assert.equal(again.log.problems.length, 1);
 		assert.equal(again.log.found.length, 1);
 	}
+}
 
+/** A search given up while its context is pending. */
+async function assertGivenUpContexts() {
 	// Stopped before the first paint: the context is not waited for at all.
 	const lazy = setup({
 		context: () => ({ then: (resolve, reject) => reject(new Error('gone')) })
@@ -517,7 +410,10 @@ module.exports = async () => {
 	await first;
 	assert.equal(late.view.status.textContent, word('swaps.preparing'));
 	assert.equal(late.view.stop.hidden, false);
+}
 
+/** A refused layout is said, with its reason. */
+async function assertFailures() {
 	// ===============================
 	// ======= 5/ Failures ===========
 	// ===============================
@@ -534,4 +430,19 @@ module.exports = async () => {
 		assert.equal(failing.view.status.textContent, word('swaps.failed', { reason }));
 		assert.deepStrictEqual(controls(failing), IDLE);
 	}
+}
+
+module.exports = async () => {
+	const fresh = assertBlockAsBuilt();
+	assertRelabelling(fresh);
+	await assertWholeSearch();
+	const found = await searchMoves();
+	const apply = assertSwapItem(found);
+	assertCycleAndApply(found, apply);
+	await assertStaleLists(found);
+	await assertOneKindOnly();
+	await assertStop();
+	await assertGivenUpSearches();
+	await assertGivenUpContexts();
+	await assertFailures();
 };

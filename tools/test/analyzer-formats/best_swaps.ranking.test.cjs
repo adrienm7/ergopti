@@ -96,8 +96,8 @@ const drain = (phase) => {
 };
 const shown = (moves) => moves.map((m) => m.chars.join(''));
 
-module.exports = async () => {
-	const swaps = swapsModule();
+/** The list limits, and the layout a move gives. */
+function assertConstantsAndMove(swaps) {
 	assert.equal(swaps.LIMIT, 10);
 	assert.equal(swaps.CYCLE_KEYS, 15);
 	assert.equal(swaps.CYCLE_LIMIT, 10);
@@ -134,7 +134,10 @@ module.exports = async () => {
 		'a4'
 	]);
 	assert.deepStrictEqual(layout, copy, 'the layout given is left alone');
+}
 
+/** Swaps scored in slices and ranked by gain. */
+function assertSwapRanking() {
 	// ==========================
 	// ======= 2/ Swaps =========
 	// ==========================
@@ -182,7 +185,10 @@ module.exports = async () => {
 	assert.ok(Math.abs(best[0].gain - 3) < 1e-9);
 	assert.deepStrictEqual(shown(four.ranking.best(2)), ['bd', 'bc']);
 	four.ranking.cycles();
+}
 
+/** The smallest gain, ties, the cut and the keys never swapped. */
+function assertSwapBounds(swaps) {
 	// A gain of exactly the smallest one worth listing is listed.
 	const fake = fakeOptimizer({ chars: letters(2), gainOf: () => 0 });
 	fake.optimizer.incrementalObjective = () => {
@@ -231,7 +237,10 @@ module.exports = async () => {
 	assert.equal(limited.ranking.total, 4);
 	drain(limited.ranking);
 	assert.deepStrictEqual(shown(limited.ranking.best()).sort(), ['ac', 'ad', 'bc', 'bd']);
+}
 
+/** Cycles of three keys, both ways round, and the forbidden ones. */
+function assertCycleRanking() {
 	// ===========================
 	// ======= 3/ Cycles =========
 	// ===========================
@@ -277,7 +286,10 @@ module.exports = async () => {
 	assert.equal(barred.total, 1);
 	drain(barred);
 	assert.deepStrictEqual(shown(barred.best()), ['acb']);
+}
 
+/** The cut and the smallest gain of the cycle list. */
+function assertCycleBounds(swaps) {
 	// Cut at ten, gains of exactly MIN_GAIN kept.
 	const wide = drain(rank({ chars: letters(5), gainOf: () => 1 }).ranking).cycles();
 	assert.equal(wide.total, 20);
@@ -296,7 +308,10 @@ module.exports = async () => {
 	const edge = drain(swaps.createRanking(exact.optimizer, 'engine', {}, 'tables', {})).cycles();
 	drain(edge);
 	assert.equal(edge.best().length, 2);
+}
 
+/** Which keys the cycles are drawn from. */
+function assertCycledKeys() {
 	// The keys cycled: the fifteen whose best swap gains the most (gaining or
 	// not), ties to the first ones, taken in the layout's order.
 	const chars = letters(18);
@@ -347,7 +362,10 @@ module.exports = async () => {
 		assert.equal(kept.length, 15);
 		assert.ok(kept.includes(great[0]) && kept.includes(great[2]), `${great} is kept: ${kept}`);
 	}
+}
 
+/** The moves asked of the real engine and optimiser. */
+function assertRealOptimizer(swaps) {
 	// =======================================
 	// ======= 4/ The real optimiser =========
 	// =======================================
@@ -376,4 +394,15 @@ module.exports = async () => {
 	);
 	// Two letters and the comma: punctuation moves, the digit and Space stay.
 	assert.equal(real.total, 3);
+}
+
+module.exports = async () => {
+	const swaps = swapsModule();
+	assertConstantsAndMove(swaps);
+	assertSwapRanking();
+	assertSwapBounds(swaps);
+	assertCycleRanking();
+	assertCycleBounds(swaps);
+	assertCycledKeys();
+	assertRealOptimizer(swaps);
 };
