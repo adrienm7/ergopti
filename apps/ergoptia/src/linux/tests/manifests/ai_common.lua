@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.local_servers.test_ports_core_ipv6_authority",
 	"tests.unit.ai.engine.prediction.test_parser_correction_start",
 	"tests.unit.ai.engine.local_servers.test_auth_keys_mutation",
 	"tests.unit.ai.engine.local_servers.test_auth_mutation",
