@@ -9,18 +9,22 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.ai.policy.remote_response_classifier_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.thinking_off_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.app_profile_overrides_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.temperature_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.process_limits_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.context_buffer_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.failure_class_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.trigger_policy_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.process_port_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.process_port_lifetime_contract").run(helpers)
-require("tests.lua.ai.policy.config_guard_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.app_identity_behaviour_contract").run(helpers)
-require("tests.lua.ai.policy.provider_config_policy_behaviour_contract").run(helpers)
+for _, name in ipairs({
+	"remote_response_classifier_behaviour",
+	"thinking_off_behaviour",
+	"app_profile_overrides_behaviour",
+	"temperature_behaviour",
+	"process_limits_behaviour",
+	"context_buffer_behaviour",
+	"failure_class_behaviour",
+	"trigger_policy_behaviour",
+	"process_port_behaviour",
+	"process_port_lifetime",
+	"config_guard_behaviour",
+	"app_identity_behaviour",
+	"provider_config_policy_behaviour",
+}) do
+	require("tests.lua.ai.policy." .. name .. "_contract").run(helpers)
+end
 
 return true
