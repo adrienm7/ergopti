@@ -42,6 +42,7 @@ local function open(settings)
 		registry = {
 			snapshot = function()
 				if world.snapshot_raises then error("unreadable record") end
+				if world.snapshot_missing then return nil end
 				return { busy = world.busy, record_error = world.record_error, installed = world.installed,
 					active = world.active, index = { layouts = { { id = ID, extension = world.extension } } } }
 			end,
@@ -234,7 +235,55 @@ helpers.describe("window-less failure rows", function()
 			helpers.assert_eq(active(), false, case.step .. " met")
 			world.snapshot_raises = true
 			helpers.assert_eq(active(), true, case.step .. " unreadable keeps the problem")
+			world.snapshot_raises, world.snapshot_missing = false, true
+			helpers.assert_eq(active(), true, case.step .. " missing keeps the problem")
 		end
+	end)
+end)
+
+--- Counts the shim lines of each level a body emits.
+--- @param body function
+--- @return table counts Level to number of lines.
+local function levels(body)
+	local Logger = require("core.logger.engine.shim")
+	local counts, saved = {}, {}
+	for _, level in ipairs({ "start", "success", "info", "warn", "error" }) do
+		saved[level] = Logger[level]
+		Logger[level] = function() counts[level] = (counts[level] or 0) + 1 end
+	end
+	local ok, err = pcall(body)
+	for level, real in pairs(saved) do Logger[level] = real end
+	assert(ok, err)
+	return counts
+end
+
+helpers.describe("window-less layout log lines", function()
+	helpers.it("opens and closes each step's lines", function()
+		for _, step in ipairs({ "activate", "install_and_activate", "uninstall" }) do
+			local Actions, world, deps = open({ recorded = false })
+			local counts
+			observed(world, function() counts = levels(function() Actions[step](deps) end) end)
+			helpers.assert_eq(counts, { start = 1, success = 1 }, step)
+		end
+	end)
+
+	helpers.it("warns about the missing window and notes only a declined offer", function()
+		local cases = {
+			{ settings = { answer = false }, counts = { warn = 1, info = 1 } },
+			{ settings = { installed = { [ID] = {} }, choice = "cancel" }, counts = { warn = 1, info = 1 } },
+			{ settings = { installed = { [ID] = {} }, choice = "other" }, counts = { warn = 1 } },
+			{ settings = { busy = true }, counts = { warn = 1 } },
+		}
+		for index, case in ipairs(cases) do
+			local Actions, _, deps = open(case.settings)
+			local counts = levels(function() Actions.offer_without_window(7, deps) end)
+			helpers.assert_eq(counts, case.counts, "case " .. index)
+		end
+	end)
+
+	helpers.it("adds no error for a failure notice that was posted", function()
+		local world = run("activate", { recorded = false, answers = { select = { false } } })
+		helpers.assert_eq(#world.errors, 1)
 	end)
 end)
 
@@ -275,7 +324,7 @@ helpers.describe("window-less layout collaborators", function()
 			'{"registry":{"ergopti_layout_id":4}}', '{"registry":"x"}' }) do
 			local ok, err = resolve_over(raw)
 			helpers.assert_eq(ok, false, "case " .. index)
-			helpers.assert_contains(tostring(err), "ergopti_layout_id")
+			helpers.assert_eq(err, "_shared/layouts/data/defaults.json declares no registry.ergopti_layout_id")
 		end
 	end)
 end)
