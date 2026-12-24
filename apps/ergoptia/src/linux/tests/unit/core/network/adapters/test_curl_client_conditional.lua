@@ -23,7 +23,7 @@ local READER, WRITER = 5, 6
 local function status(code) return "\nERGOPTI_HTTP_STATUS:" .. code .. "\n" end
 
 --- Admits one conditional request and dispatches it.
---- @param case table { files, options, config, authorized, hop }
+--- @param case table { files, options, config, authorized, hop, plain }
 --- @return table operation
 --- @return table state
 --- @return table results
@@ -40,7 +40,15 @@ local function start(case)
 	-- One observed hop is only admitted with the snapshot of its preflight.
 	for key, value in pairs(case.hop or {}) do options[key] = value end
 	options.prepared_headers, options.authorized = token, case.authorized and case.authorized(state) or nil
-	local results = {}
+	local results, notices = {}, {}
+	options.on_native_terminal = function(result) notices[#notices + 1] = result end
+	state.notices = notices
+	-- The plain form answers a boolean: give it the shape of an operation.
+	local function plain()
+		local started = client.get(URL, view, options, function(result) results[#results + 1] = result end)
+		return { started = started, is_settled = function() return not client.isActive() end }
+	end
+	if case.plain then return plain(), state, results, plain, client end
 	local function again() return client.dispatch_owned(URL, view, nil, options, nil, function(result) results[#results + 1] = result end) end
 	return again(), state, results, again, client
 end
@@ -281,9 +289,15 @@ helpers.describe("curl client: refused conditional pipes", function()
 			reason = "conditional header reader activation refused" }
 	end
 	table.sort(cases, function(left, right) return left.name < right.name end)
+	local rows = {}
 	for _, case in ipairs(cases) do
-		helpers.it("curl-conditional-pipes: " .. case.name, function()
-			local operation, state, results = start({ config = { hook = case.hook } })
+		rows[#rows + 1] = { case, false }
+		if not case.spawned then rows[#rows + 1] = { case, true } end
+	end
+	for _, row in ipairs(rows) do
+		local case, plain = row[1], row[2]
+		helpers.it("curl-conditional-pipes: " .. case.name .. " (plain=" .. tostring(plain) .. ")", function()
+			local operation, state, results = start({ plain = plain, config = { hook = case.hook } })
 			helpers.assert_eq(operation.started, false)
 			helpers.assert_eq(#state.requests, case.spawned and 1 or 0)
 			if case.spawned then
@@ -316,11 +330,56 @@ helpers.describe("curl client: refused conditional pipes", function()
 		helpers.assert_eq(results, { { ok = false, status = 0, body = "", error = "conditional header writer retirement refused" } })
 	end)
 
+	for _, plain in ipairs({ true, false }) do
+		helpers.it("curl-conditional-pipes: a deadline during the snapshot stops the reading (plain=" .. tostring(plain) .. ")", function()
+			local reads = 0
+			local operation, state, results = start({ plain = plain, config = { hook = function(fake, state)
+				local read = fake.fs_read
+				fake.fs_read = function(...)
+					reads = reads + 1
+					if reads == 1 then state.timer.callback() end
+					return read(...)
+				end
+			end } })
+			helpers.assert_eq({ operation.started, reads, #state.requests }, { false, 1, 0 })
+			helpers.assert_eq(results, { { ok = false, status = 0, body = "", error = "timeout" } })
+			helpers.assert_eq(state.open_files, {})
+			helpers.assert_true(operation:is_settled())
+			for index, handle in ipairs(state.handles) do helpers.assert_true(handle.closing, "handle " .. index) end
+		end)
+	end
+
+	helpers.it("curl-conditional-pipes: a deadline before the snapshot opens no file", function()
+		local operation, state, results = start({ config = { hook = function(fake)
+			local arm = fake.timer_start
+			fake.timer_start = function(timer, delay, every, callback)
+				local accepted = arm(timer, delay, every, callback)
+				if every == 0 then callback() end
+				return accepted
+			end
+		end } })
+		helpers.assert_eq({ operation.started, #state.file_opens, #state.requests }, { false, 0, 0 })
+		helpers.assert_eq(results, { { ok = false, status = 0, body = "", error = "timeout" } })
+	end)
+
+	helpers.it("curl-conditional-pipes: a snapshot that may still be open keeps its owner", function()
+		local operation, state, results = start({ config = { hook = function(fake)
+			local close = fake.fs_close
+			fake.fs_close = function(descriptor)
+				if descriptor >= 500 then return nil, "EIO", "EIO" end
+				return close(descriptor)
+			end
+		end } })
+		helpers.assert_eq({ operation.started, operation:is_settled(), #results, state.timer.closing }, { false, false, 0, false })
+		helpers.assert_eq(state.notices[1].error, "conditional validator snapshot refused")
+	end)
+
 	helpers.it("curl-conditional-pipes: a caller that withdraws before the snapshot reads nothing", function()
 		local asked = 0
 		local operation, state, results = start({ authorized = function() return function() asked = asked + 1; return asked == 1 end end })
 		helpers.assert_eq(operation.started, false)
 		helpers.assert_eq({ asked, #results, #state.file_opens, #state.requests }, { 2, 0, 0, 0 })
+		helpers.assert_eq(state.notices, { { ok = false, status = 0, body = "", error = "request authorization withdrawn" } })
 		helpers.assert_true(operation:is_settled())
 	end)
 end)

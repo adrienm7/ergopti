@@ -160,6 +160,31 @@ helpers.describe("curl client: owned cancellation", function()
 		helpers.assert_eq(#h.state.kills - before, 5, "an empty group is only probed")
 	end)
 
+	helpers.it("curl-owned-cancel: an empty group gets no more signals while curl's own exit is awaited", function()
+		local h = start()
+		h.state.groups[4321] = false
+		helpers.assert_true(h.operation:request_cancel())
+		local kills = #h.state.kills
+		helpers.assert_true(h.operation:request_cancel())
+		helpers.assert_eq({ #h.state.kills, h.operation:is_settled() }, { kills, false }, "the number may be reused")
+		h.state.exit(0, 15)
+		helpers.assert_true(h.operation:is_settled())
+	end)
+
+	helpers.it("curl-owned-cancel: a cancellation during the deadline's signal is the only ending", function()
+		local h
+		h = start({ hook = function(fake)
+			local kill = fake.kill
+			fake.kill = function(...)
+				if h and not h.reentered then h.reentered = true; h.operation:request_cancel() end
+				return kill(...)
+			end
+		end })
+		h.state.timer.callback()
+		h.state.exit(0, 15)
+		helpers.assert_eq({ h.reentered, h.notices, #h.results }, { true, { failed("cancelled") }, 0 })
+	end)
+
 	helpers.it("curl-owned-cancel: a refused poll timer is armed again by the next attempt", function()
 		local h = start({ descendants_alive = true })
 		h.state.monitor_refused = true
@@ -259,6 +284,17 @@ helpers.describe("curl client: terminal observer and settlement", function()
 		helpers.assert_eq({ settled_inside, h.operation:is_settled(), #h.results }, { false, true, 0 })
 	end)
 
+	helpers.it("curl-terminal: nothing is released while the observer runs", function()
+		local h
+		local closing
+		h = start({ defer_close = true }, nil, { on_native_terminal = function()
+			h.state.ack_closes()
+			closing = h.state.handles[2].closing
+		end })
+		h.state.complete_request(1, OK_TEXT)
+		helpers.assert_eq({ closing, h.state.handles[2].closing }, { false, true })
+	end)
+
 	helpers.it("curl-terminal: listeners run once, after the result, in order", function()
 		local h = start()
 		local order = {}
@@ -288,6 +324,37 @@ helpers.describe("curl client: terminal observer and settlement", function()
 		client.get(URL, {}, nil, nil)
 		state.complete_request(2, OK_TEXT)
 		helpers.assert_eq({ operation:is_settled(), client.isActive(), state.levels.error }, { true, false, 0 })
+	end)
+end)
+
+helpers.describe("curl client: host without the native loop", function()
+	helpers.it("curl-no-loop: it says so and refuses every request", function()
+		local names = { "luv", "core.network.adapters.curl_http_client" }
+		local restore, preload = helpers.keep_loaded(names), package.preload.luv
+		package.loaded.luv, package.loaded[names[2]] = nil, nil
+		package.preload.luv = function() error("no native loop here") end
+		local ok, client = pcall(require, names[2])
+		package.preload.luv = preload
+		restore()
+		assert(ok, client)
+		local answer
+		helpers.assert_eq(client.HAS_ASYNC, false)
+		helpers.assert_eq(client.get(URL, {}, {}, function(result) answer = result end), false)
+		helpers.assert_eq(answer, failed("asynchronous HTTP unavailable"))
+		helpers.assert_true(Ports.client().HAS_ASYNC)
+	end)
+
+	helpers.it("curl-prepared-memory: headers of an admitted request nobody keeps are freed", function()
+		local client = Ports.client()
+		local size, rounds = 200000, 40
+		collectgarbage(); collectgarbage()
+		local before = collectgarbage("count")
+		for round = 1, rounds do
+			helpers.assert_true(client.preflight(URL, { ["X-A"] = tostring(round) .. ("a"):rep(size) }, nil, { method = "GET", buffered = true }))
+		end
+		collectgarbage(); collectgarbage()
+		local kept = (collectgarbage("count") - before) * 1024
+		helpers.assert_true(kept < size * rounds / 4, "kept " .. kept .. " bytes of " .. size * rounds)
 	end)
 end)
 

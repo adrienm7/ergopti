@@ -19,14 +19,18 @@ local URL = "https://api.example/archive"
 local SAFE = 9007199254740991
 
 --- Starts one archive transfer over an in-memory lease.
---- @param config table|nil { options, native, base, admit, bind }
+--- @param config table|nil { options, native, base, admit, bind, bound, on_cancel }
 --- @return table h { client, state, lease, target, ticket, operation, results, notices, input, writes, cancels, eofs }
 local function start(config)
 	config = config or {}
 	local h = { results = {}, notices = {}, writes = {}, cancels = 0, eofs = 0, ticket = {}, admitted = true }
 	h.client, h.state = Ports.client(config.native)
 	local lease = {}
-	function lease:bind_input(_, producer, input) h.producer, h.input = producer, input; return config.bind ~= false end
+	function lease:bind_input(_, producer, input)
+		h.producer, h.input = producer, input
+		if config.bound then config.bound(producer) end
+		return config.bind ~= false
+	end
 	function lease:write(_, chunk, acknowledge) h.writes[#h.writes + 1] = { chunk = chunk, ack = acknowledge }; return true end
 	function lease:write_pending() return false end
 	function lease:resume_admit(_, final)
@@ -34,7 +38,10 @@ local function start(config)
 		return h.admitted and (final == nil or final() == true)
 	end
 	function lease:eof() h.eofs = h.eofs + 1; return true end
-	function lease:cancel() h.cancels = h.cancels + 1 end
+	function lease:cancel()
+		h.cancels = h.cancels + 1
+		if config.on_cancel and h.cancels == 1 then config.on_cancel(h) end
+	end
 	function lease:failure() return h.failure end
 	function lease:bytes() return 0 end
 	function lease:on_settled() return true end
@@ -189,6 +196,39 @@ helpers.describe("curl client: archive transfer", function()
 		helpers.assert_true(h.cancels > 0)
 	end)
 
+	helpers.it("curl-archive: a pending write keeps the cancelled request and its poll", function()
+		local h = start()
+		h.state.stdout("ab")
+		h.operation:request_cancel(); h.state.exit(0, 15)
+		helpers.assert_eq({ h.operation:is_settled(), h.state.timer.closing }, { false, false })
+		h.writes[1].ack(true)
+		helpers.assert_eq({ h.operation:is_settled(), h.state.timer.closing }, { true, true })
+	end)
+
+	for _, method in ipairs({ "operation", "owner" }) do
+		helpers.it("curl-archive: an answer after a refused cancellation (" .. method .. ") is not kept", function()
+			local h = start({ native = { kill_failure = true } })
+			if method == "operation" then helpers.assert_eq(h.operation:request_cancel(), false)
+			else helpers.assert_eq(h.client.cancel(), false) end
+			finish(h)
+			helpers.assert_true(h.operation:is_settled())
+			helpers.assert_true(h.cancels > 0, "the caller no longer wants this file")
+			local kept = h.input:continuation_receipt(h.ticket, h.producer, h.results[1])
+			if method == "owner" then helpers.assert_eq(kept.cancelled, true) else helpers.assert_eq(#h.results, 0) end
+		end)
+	end
+
+	helpers.it("curl-archive: a file that gives up during the refusal is observed before it is released", function()
+		local observed
+		local h = start({ on_cancel = function(h)
+			h.operation:on_settled(function() observed = #h.notices end)
+			h.operation:request_cancel()
+		end })
+		h.state.exit(0)
+		h.state.stdout("abcdefghijk")
+		helpers.assert_eq({ observed, h.operation:is_settled() }, { 1, true })
+	end)
+
 	helpers.it("curl-archive: a lease that refuses the start sends nothing", function()
 		local h = start({ admit = function(h) h.admitted = false end })
 		helpers.assert_eq({ h.operation.started, #h.state.requests, #h.results }, { false, 0, 0 })
@@ -228,6 +268,33 @@ helpers.describe("curl client: archive reader", function()
 		helpers.assert_eq({ h.input:reader_closed({}, h.producer), h.input:reader_closed(h.ticket, {}) }, { false, false })
 		helpers.assert_true(h.input:on_reader_closed(h.ticket, h.producer, listener), "a late listener is answered at once")
 		helpers.assert_eq(seen, 2)
+	end)
+
+	helpers.it("curl-archive-reader: cancelling inside a listener settles only after it returned", function()
+		local h = start({ native = { defer_close = true } })
+		local inside
+		h.input:on_reader_closed(h.ticket, h.producer, function()
+			h.operation:request_cancel()
+			inside = h.operation:is_settled()
+		end)
+		finish(h)
+		-- The reader answers last, so nothing else holds the request back.
+		for _ = 1, 2 do
+			for _, close in ipairs(h.state.closes) do
+				if close.handle ~= h.state.handles[2] and not close.acknowledged then close.acknowledged = true; close.callback() end
+			end
+		end
+		h.state.ack_closes()
+		h.state.ack_closes()
+		helpers.assert_eq({ inside, h.operation:is_settled(), #h.results }, { false, true, 0 })
+	end)
+
+	helpers.it("curl-archive-reader: a close answered at once is heard too", function()
+		local h = start()
+		local seen = 0
+		h.input:on_reader_closed(h.ticket, h.producer, function() seen = seen + 1 end)
+		finish(h)
+		helpers.assert_eq({ seen, h.input:reader_closed(h.ticket, h.producer) }, { 1, true })
 	end)
 
 	helpers.it("curl-archive-reader: a continuation needs the exact finished result", function()
@@ -285,5 +352,49 @@ helpers.describe("curl client: archive reader", function()
 		h.writes[1].ack(true)
 		helpers.assert_eq(Ports.count(h.state, "read_start", h.state.handles[2]), 1)
 		helpers.assert_true(h.cancels > 0)
+	end)
+end)
+
+helpers.describe("curl client: permission of an archive transfer", function()
+	helpers.it("curl-archive-permission: once refused it is not asked again", function()
+		local answer, asked = true, 0
+		local h = start({ options = { authorized = function() asked = asked + 1; return answer end } })
+		helpers.assert_true(h.input:live())
+		answer = false
+		helpers.assert_eq(h.input:live(), false)
+		answer = true
+		local before = asked
+		helpers.assert_eq({ h.input:live(), asked }, { false, before })
+	end)
+
+	helpers.it("curl-archive-permission: a question inside the question is refused, not asked", function()
+		local asked, inside, h = 0, nil, nil
+		h = start({ options = { authorized = function()
+			asked = asked + 1
+			if h then inside = h.input:live() end
+			return true
+		end } })
+		local before = asked
+		helpers.assert_true(h.input:live())
+		helpers.assert_eq({ inside, asked }, { false, before + 1 })
+	end)
+
+	helpers.it("curl-archive-permission: a transfer cancelled while it is set up asks nothing more and starts nothing", function()
+		for _, deferred in ipairs({ true, false }) do
+			local asked, before, bound = 0, nil, nil
+			local native = { defer_close = deferred, hook = function(fake)
+				local arm = fake.timer_start
+				fake.timer_start = function(...)
+					local accepted = arm(...)
+					if not before then before = asked; bound:request_cancel() end
+					return accepted
+				end
+			end }
+			local h = start({ native = native, bound = function(producer) bound = producer end,
+				options = { authorized = function() asked = asked + 1; return true end } })
+			helpers.assert_eq({ h.operation.started, #h.state.requests, #h.results, asked - before }, { false, 0, 0, 0 })
+			h.state.ack_closes(); h.state.ack_closes()
+			helpers.assert_true(h.operation:is_settled())
+		end
 	end)
 end)

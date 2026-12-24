@@ -133,6 +133,35 @@ helpers.describe("curl client: level of a failed request", function()
 		end
 	end)
 
+	helpers.it("curl-failure-level: an ending without failure still leaves its line for support", function()
+		local lines = {}
+		local previous = package.loaded[LOGGER]
+		package.loaded[LOGGER] = setmetatable({ debug = function(_, format, ...) lines[#lines + 1] = string.format(format, ...) end },
+			{ __index = function() return function() end end })
+		local ok, client, state = pcall(Fixture.fresh_client)
+		package.loaded[LOGGER] = previous
+		assert(ok, client)
+		for index, code in ipairs({ "204", "304" }) do
+			client.get(URL, { ["If-None-Match"] = '"a"' }, {}, function() end)
+			local before = #lines
+			state.complete_request(index, status(code))
+			helpers.assert_eq(#lines, before + 1)
+			helpers.assert_contains(lines[#lines], code)
+			helpers.assert_contains(lines[before], tostring(4320 + index), "the dispatch names its process")
+		end
+	end)
+
+	helpers.it("curl-failure-level: a failure names the HTTP client as its source", function()
+		local source
+		local previous = package.loaded[LOGGER]
+		package.loaded[LOGGER] = setmetatable({ error = function(name) source = name end }, { __index = function() return function() end end })
+		local ok, client = pcall(Fixture.fresh_client)
+		package.loaded[LOGGER] = previous
+		assert(ok, client)
+		client.get("", {}, {}, function() error("caller defect") end)
+		helpers.assert_eq(source, "core.network.adapters.http_client")
+	end)
+
 	helpers.it("curl-failure-level: a refused cancellation is reported once", function()
 		local client, _, levels = counted_client({ kill_failure = true })
 		client.get(URL, {}, {}, function() end)

@@ -16,6 +16,9 @@ local Ports = require("tests.support.core.network.curl_client_ports")
 local URL = "https://api.example/v1"
 local TERM = { pid = -4321, signal = "sigterm" }
 
+-- The calls that name one handle or one raw descriptor.
+local HANDLE_PORTS = { close = true, is_closing = true, read_stop = true, timer_stop = true, fs_fstat = true, fs_close = true }
+
 --- @param message string
 --- @return table
 local function failed(message) return { ok = false, status = 0, body = "", error = message } end
@@ -25,6 +28,15 @@ local function failed(message) return { ok = false, status = 0, body = "", error
 local function assert_all_closed_once(state)
 	for index, handle in ipairs(state.handles) do
 		helpers.assert_eq(Ports.count(state, "close", handle), 1, "handle " .. index .. " (" .. handle.kind .. ")")
+	end
+	-- libuv frees a closed handle: any later call on it reads freed memory.
+	local closed = {}
+	for index, call in ipairs(state.calls) do
+		if HANDLE_PORTS[call[1]] then
+			helpers.assert_true(call[2] ~= nil, "call " .. index .. " (" .. call[1] .. ") names a handle or a descriptor")
+			helpers.assert_true(not closed[call[2]], "call " .. index .. " (" .. call[1] .. ") comes after the close of its handle")
+			if call[1] == "close" then closed[call[2]] = true end
+		end
 	end
 end
 
@@ -175,6 +187,23 @@ helpers.describe("curl client: refused closes", function()
 		end)
 	end
 
+	for shape in pairs(Ports.REFUSALS) do
+		helpers.it("curl-refused-close: a poll refused with " .. shape .. " is armed again by the next attempt", function()
+			local client, state = Ports.client({ descendants_alive = true, hook = replace("timer_start", function(port, state, timer, delay, every, callback)
+				if every > 0 and not state.allow_all then return Ports.REFUSALS[shape]() end
+				return port(timer, delay, every, callback)
+			end) })
+			local operation = send(client, "get_owned", {})
+			state.complete_request(1, "ok\nERGOPTI_HTTP_STATUS:200\n")
+			state.allow_all = true
+			local attempts = Ports.count(state, "timer_start")
+			operation:request_cancel()
+			helpers.assert_eq(Ports.count(state, "timer_start"), attempts + 1, "the refused poll")
+			operation:request_cancel()
+			helpers.assert_eq(Ports.count(state, "timer_start"), attempts + 1, "a running poll is left alone")
+		end)
+	end
+
 	helpers.it("curl-refused-close: cancelling again retries a plain body and drops its answer", function()
 		local client, state = Ports.client({ hook = replace("close", function(port, state, handle, callback)
 			if handle == state.handles[2] and not state.allow_all then return nil, "EIO" end
@@ -205,6 +234,48 @@ helpers.describe("curl client: refused closes", function()
 		helpers.assert_true(operation:is_settled())
 	end)
 
+	helpers.it("curl-refused-close: a close that schedules nothing is refused, whatever it answered", function()
+		-- Handle 4 is the timer that polls the cleanup: it must stay usable.
+		for index = 1, 4 do
+			local client, state = Ports.client({ hook = replace("close", function(port, state, handle, callback)
+				if handle == state.handles[index] and not state.allow_all then return 0 end
+				return port(handle, callback)
+			end) })
+			local results = {}
+			local operation = send(client, "post_stream_owned", results)
+			state.stderr("\nERGOPTI_HTTP_STATUS:200\n"); state.complete()
+			helpers.assert_eq({ operation:is_settled(), #results }, { false, 0 }, "handle " .. index)
+			local monitor = state.timer_starts[#state.timer_starts]
+			helpers.assert_eq({ monitor.timeout, monitor.repeat_ms }, { 50, 50 }, "handle " .. index .. " is polled")
+			state.allow_all = true
+			monitor.callback()
+			helpers.assert_eq({ operation:is_settled(), #results }, { true, 1 }, "handle " .. index)
+		end
+	end)
+
+	helpers.it("curl-refused-close: cancelling while a stream closes does not close it twice", function()
+		local operation
+		local client, state = Ports.client({ hook = replace("close", function(port, state, handle, callback)
+			if handle == state.handles[1] and operation == nil then
+				operation = state.operation
+				operation:request_cancel()
+			end
+			return port(handle, callback)
+		end) })
+		-- Stdin closes inside the config write, before the operation is returned.
+		local written
+		local write = state.fake.write
+		state.fake.write = function(pipe, data, callback)
+			if pipe == state.handles[1] then written = callback; return true end
+			return write(pipe, data, callback)
+		end
+		state.operation = send(client, "get_owned", {})
+		written(nil)
+		state.exit(0, 15)
+		helpers.assert_true(state.operation:is_settled())
+		for index, handle in ipairs(state.handles) do helpers.assert_eq(Ports.count(state, "close", handle), 1, "handle " .. index) end
+	end)
+
 	helpers.it("curl-refused-close: the answer of a refused attempt does not count for the next one", function()
 		local late
 		local client, state = Ports.client({ defer_close = true, hook = replace("close", function(port, state, handle, callback)
@@ -229,11 +300,8 @@ helpers.describe("curl client: refused allocations", function()
 	for _, form in ipairs(FORMS) do
 		local cases = {}
 		for _, shape in ipairs({ "throw", "nil", "false" }) do
-			-- A plain GET allocates its four handles in one expression: only its first
-			-- call can raise there without an earlier handle to give back.
-			local last = form == "get" and shape == "throw" and 1 or 3
-			for nth = 1, last do cases[#cases + 1] = { name = "pipe " .. nth .. " " .. shape, hook = Ports.refuse("new_pipe", shape, nth), reason = allocation } end
-			if last == 3 then cases[#cases + 1] = { name = "timer " .. shape, hook = Ports.refuse("new_timer", shape), reason = allocation } end
+			for nth = 1, 3 do cases[#cases + 1] = { name = "pipe " .. nth .. " " .. shape, hook = Ports.refuse("new_pipe", shape, nth), reason = allocation } end
+			cases[#cases + 1] = { name = "timer " .. shape, hook = Ports.refuse("new_timer", shape), reason = allocation }
 			cases[#cases + 1] = { name = "deadline " .. shape, hook = Ports.refuse("timer_start", shape, 1), reason = "timeout activation failed" }
 			cases[#cases + 1] = { name = "config write " .. shape, hook = Ports.refuse("write", shape, 1), reason = "curl config write failed", spawned = true }
 			cases[#cases + 1] = { name = "stdout reading " .. shape, hook = Ports.refuse("read_start", shape, 1), reason = "pipe activation failed", spawned = true }
@@ -393,6 +461,43 @@ helpers.describe("curl client: raw body descriptors", function()
 				helpers.assert_true(send(client, "get", {}), "the owner is free again")
 			end)
 		end
+	end
+
+	for _, kept in ipairs({ 100, 101 }) do
+		helpers.it("curl-descriptor: one end that stays open (" .. kept .. ") still holds a plain body", function()
+			local client, state = Ports.client({ body_attach_failure = true, hook = replace("fs_close", function(port, state, descriptor)
+				if descriptor == kept and not state.allow_all then return nil, "EIO" end
+				return port(descriptor)
+			end) })
+			local results = {}
+			helpers.assert_eq(send(client, "post", results), false)
+			helpers.assert_eq({ client.cancel(), #results, #state.descriptor_closes }, { false, 0, 1 })
+			state.allow_all = true
+			helpers.assert_true(client.cancel())
+			table.sort(state.descriptor_closes)
+			helpers.assert_eq(state.descriptor_closes, { 100, 101 })
+		end)
+	end
+
+	for _, shape in ipairs({ "nil", "throw" }) do
+		helpers.it("curl-descriptor: a number that cannot be checked again is not closed (" .. shape .. ")", function()
+			local client, state = Ports.client({ body_attach_failure = true, hook = replace("fs_fstat", function(port, state, descriptor)
+				state.checks = (state.checks or 0) + 1
+				-- Both ends are identified first; every later look fails.
+				if state.checks > 2 and not state.allow_all then
+					if shape == "throw" then error("EIO") end
+					return nil, "EIO", "EIO"
+				end
+				return port(descriptor)
+			end) })
+			local results = {}
+			helpers.assert_eq(send(client, "post", results), false)
+			helpers.assert_eq({ state.descriptor_closes, #results }, { {}, 0 })
+			helpers.assert_eq(client.cancel(), false)
+			state.allow_all = true
+			helpers.assert_true(client.cancel())
+			helpers.assert_eq(state.descriptor_closes, { 100, 101 })
+		end)
 	end
 
 	helpers.it("curl-descriptor: a number whose file was never known is not closed", function()
