@@ -384,7 +384,7 @@ end
 
 --- Whether a port is taken by a server this module started.
 local function port_owned(port)
-	for _, entry in pairs(_servers) do if entry.port == port then return true end end
+	for entry in pairs(_servers) do if entry.port == port then return true end end
 	return false
 end
 
