@@ -40,10 +40,10 @@ M.FAULTS = {
 		model = value_fault(M.MODEL, "other:model"),
 		image_status = image_fault("status", "absent"),
 		image_content = image_fault("content", "foreign bytes"),
-		-- A file really moved: the preference owner calls the new revision current.
+		-- The same bytes saved once more: only the revision tells, from then on.
 		revision = function(answer, world)
 			answer.revision = answer.revision + 1
-			world.moved_revision = answer.revision
+			world.revision = answer.revision
 		end,
 		unreadable = function(answer) answer.values, answer.image = nil, nil end,
 	},
@@ -96,7 +96,7 @@ local function preference_ports(world)
 	function ports.generation() return observe(world, "generation", world.revision) end
 	function ports.admit() return observe(world, "admit", world.allowed) end
 	function ports.is_current_revision(revision)
-		return observe(world, "is_current", revision == world.revision or revision == world.moved_revision)
+		return observe(world, "is_current", revision == world.revision)
 	end
 	return ports
 end
@@ -160,8 +160,8 @@ function M.deps(world)
 	return {
 		backend_key = M.BACKEND, path = "/fixture/config.toml",
 		preferences = preference_ports(world), profiles = profile_ports(world), engine = engine_ports(world),
-		writer = { prepare_batch = function(path, rows, _, preimage)
-			world.prepared = { path = path, rows = rows, preimage = preimage }
+		writer = { prepare_batch = function(path, rows, adapter, preimage)
+			world.prepared = { path = path, rows = rows, adapter = adapter, preimage = preimage }
 			if world.on_prepare then world.on_prepare() end
 			return world.prepare_answer, nil, world.candidate, world.preimage or copy(preimage)
 		end },
@@ -204,8 +204,8 @@ end
 --- Runs one operation again and again, falsifying one single answer each time.
 --- @param prepare function Brings a fresh world to the state under test.
 --- @param act function The operation; answers whether it admitted.
---- @param ignored table Fault names the operation must tolerate, "last <port> <name>"
----   for a fact that only the operation's final answer of a port may contradict.
+--- @param ignored table Fault names the operation must tolerate, "first <port> <name>"
+---   or "last <port> <name>" for a fact only that answer of the port may contradict.
 --- @return table mismatches Named observations whose effect was not the declared one.
 --- @return number tried
 function M.sweep(prepare, act, ignored)
@@ -225,6 +225,7 @@ function M.sweep(prepare, act, ignored)
 				local admitted, world = start({ port = port, index = index, alter = alter })
 				tried = tried + 1
 				local tolerated = ignored[name] or world.retried
+					or index == 1 and ignored["first " .. port .. " " .. name]
 					or index == reference.calls[port] and ignored["last " .. port .. " " .. name]
 				if admitted ~= (tolerated == true) then
 					mismatches[#mismatches + 1] = port .. "#" .. index .. " " .. name

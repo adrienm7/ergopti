@@ -33,7 +33,9 @@ local function sweeps(name, prepare, act, ignored)
 end
 
 helpers.describe("runtime source: one contradicting answer", function()
-	sweeps("refuses a capture", none, function(world) return world.source.capture() ~= nil end)
+	-- A file saved just before the first read is simply the one captured.
+	sweeps("refuses a capture", none, function(world) return world.source.capture() ~= nil end,
+		{ ["first read revision"] = true })
 	sweeps("ends a captured ticket", capture, function(world) return world.source.current(world.handle) end)
 	-- The application proof is taken last, on the exact saved bytes and revision:
 	-- those already carry the backend and the model.

@@ -343,7 +343,7 @@ end
 --- Runs a case in a fresh world.
 --- @param opts table { preferences?, disabled?, ports?, world?, modules?, no_init? }
 --- @param body function Receives the world.
-function M.run(opts, body)
+local function run(opts, body)
 	local stored = { ["llm.models.selected"] = "ollama", ["llm.profiles.active"] = "raw",
 		["llm.profiles.auto_profile_for_model"] = false, ["llm.profiles.num_predictions"] = 1,
 		["llm.trigger.min_request_interval_ms"] = 0 }
@@ -375,10 +375,10 @@ end
 
 --- Registers one case in a fresh world.
 --- @param name string The case.
---- @param opts table M.run() options.
+--- @param opts table run() options.
 --- @param body function Receives the world.
 function M.it(name, opts, body)
-	helpers.it(name, function() M.run(opts, body) end)
+	helpers.it(name, function() run(opts, body) end)
 end
 
 return M
