@@ -185,9 +185,7 @@ function menuItemControl(owner, id) {
 		if (!row) return;
 		applyMenuItem(owner, row);
 		// The switch and value controls follow the row just picked.
-		renderEditor();
-		const again = document.getElementById(id);
-		if (again) again.focus();
+		renderEditorFrom(id);
 	});
 	return control;
 }
@@ -280,6 +278,17 @@ function select(index) {
 	_selected = index;
 	renderList();
 	renderEditor();
+}
+
+/**
+ * Redraws the editor after a control changed which fields show, and gives the
+ * focus back to that control: the redraw replaced the element that held it.
+ * @param {string} id The control's id.
+ */
+function renderEditorFrom(id) {
+	renderEditor();
+	const again = document.getElementById(id);
+	if (again) again.focus();
 }
 
 /** Draws the editor of the selected workflow. */
@@ -629,7 +638,7 @@ function typedControl(owner, name, spec, path) {
 			if (fieldSpec.required) fresh[field] = defaultValue(fieldSpec, field);
 		}
 		owner[name] = fresh;
-		renderEditor();
+		renderEditorFrom(id);
 	});
 	row.append(label, choose);
 	box.append(legend, row);
