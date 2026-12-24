@@ -139,6 +139,7 @@ def fork_session(body: Callable[[], None]) -> int:
     if pid:
         return pid
     try:
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
         os.setsid()
         body()
         sys.stdout.flush()
@@ -344,6 +345,8 @@ def serve() -> None:
     """Answers the requests until the lane closes the input."""
     if sys.platform == "linux":
         resource.setrlimit(resource.RLIMIT_DATA, (MEMORY_BYTES, MEMORY_BYTES))
+    # Leaves through the running session's cleanup, which ends its test.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     judge = Judge()
     for line in sys.stdin:
         request = json.loads(line)
