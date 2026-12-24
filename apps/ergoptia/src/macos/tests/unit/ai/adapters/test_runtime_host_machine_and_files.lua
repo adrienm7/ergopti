@@ -85,7 +85,9 @@ helpers.describe("runtime host machine facts", function()
 			helpers.assert_nil(host.memory_gb())
 		end)
 	end)
+end)
 
+helpers.describe("runtime host disk, logs and root", function()
 	helpers.it("takes the free space of the longest mount holding the folder", function()
 		with_host(function(host)
 			local function volume(gb) return { NSURLVolumeAvailableCapacityKey = gb * 1e9 } end
@@ -158,7 +160,7 @@ helpers.describe("runtime host files", function()
 
 	helpers.it("writes a whole file and refuses an unwritable path", function()
 		with_host(function(host)
-			local path = helpers.temp_dir() .. "/ergopti-runtime-host-" .. tostring(math.random(1, 1e9))
+			local path = helpers.temp_dir() .. "/runtime-host-" .. tostring(math.random(1, 1e9))
 			helpers.assert_eq(host.write_file(path, "a\0b"), true)
 			local file = assert(io.open(path, "rb"))
 			helpers.assert_eq(file:read("a"), "a\0b")

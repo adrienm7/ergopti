@@ -9,77 +9,11 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-
-local NAMESPACE = "/home/me/python/cpython/"
-local CANDIDATE = NAMESPACE .. "bin/python3.12"
-local ARM_HEADER = "cf fa ed fe 0c 00 00 01 00 00 00 00 02 00 00 00"
-
-local SCOPE = { "ai.adapters.native_python_probe", "ai.adapters.python_interpreter", "core.fs.adapters.file_system",
-	"core.process.adapters.shell_runner", "core.process.adapters.task_lifecycle", "core.events.timer_scheduler",
-	"ai.engine.bootstrap.retry_generated", "core.logger.engine.logger" }
-
---- Runs body over a probe whose native ports are scripted by `world`.
-local function with_probe(body, options)
-	helpers.with_stub_scope(SCOPE, function()
-		local world = { clock = 100, spawns = {}, started = 0, terminated = 0, timers = {}, resolved = {} }
-		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-		if options and options.budget then
-			package.loaded["ai.engine.bootstrap.retry_generated"] = { admission_seconds = options.budget }
-		end
-		package.loaded["core.fs.adapters.file_system"] = { classify_no_follow = function()
-			if world.vanished then return nil, "absent" end
-			return { mode = "file", permissions = "rwxr-xr-x", dev = 1, ino = 2, size = 100,
-				modification = 3, change = 4 }, "ok"
-		end }
-		package.loaded["core.process.adapters.shell_runner"] = { spawn = function(_, _, done)
-			local handle = { done = done, settled = world.born_settled == true }
-			handle.isSettled = function() return handle.settled end
-			handle.onSettled = function(observer)
-				handle.observer = observer
-				if world.observe_at_once then observer() end
-				return true
-			end
-			world.spawns[#world.spawns + 1] = handle
-			if world.spawn_hook then world.spawn_hook() end
-			return handle
-		end }
-		package.loaded["core.process.adapters.task_lifecycle"] = {
-			start = function()
-				world.started = world.started + 1
-				return true
-			end,
-			terminate = function()
-				world.terminated = world.terminated + 1
-				return true
-			end,
-		}
-		package.loaded["core.events.timer_scheduler"] = {
-			now_ns = function() return world.clock and world.clock * 1e9 end,
-			after = function(delay, fn)
-				local timer = { delay = delay, fn = fn, cancels = 0 }
-				world.timers[#world.timers + 1] = timer
-				if world.after_hook then world.after_hook() end
-				return timer, true
-			end,
-			onSettled = function(timer, observer)
-				timer.observer = observer
-				return true
-			end,
-			cancel = function(timer)
-				timer.cancels = timer.cancels + 1
-				if world.cancel_notifies and timer.cancels < 3 then timer.observer() end
-				return true
-			end,
-		}
-		package.loaded["ai.adapters.native_python_probe"] = nil
-		helpers.load_with_stubs("ai.adapters.native_python_probe")
-		hs.fs.pathToAbsolute = function(path)
-			if world.resolve_hook then world.resolve_hook() end
-			return world.resolved[path] or path
-		end
-		body(require("ai.adapters.native_python_probe"), world)
-	end)
-end
+local Probe = require("tests.support.ai.native_probe_fixture")
+local NAMESPACE = Probe.NAMESPACE
+local CANDIDATE = Probe.CANDIDATE
+local ARM_HEADER = Probe.ARM_HEADER
+local with_probe = Probe.with_hooked_probe
 
 local function get(probe, candidate, namespace, architecture)
 	return probe.get(candidate or CANDIDATE, namespace or NAMESPACE, architecture or "arm64")
@@ -89,6 +23,36 @@ local function finish(world, index)
 	local handle = world.spawns[index or #world.spawns]
 	handle.settled = true
 	handle.done(0, ARM_HEADER, "")
+end
+
+--- Settles a pending probe whose clock moves during the settlement re-read.
+local function settle_with(change)
+	local path, spawns
+	with_probe(function(probe, world)
+		get(probe)
+		world.resolve_hook = function() change(world) end
+		finish(world)
+		world.resolve_hook, world.clock = nil, 101
+		path = get(probe)
+		spawns = #world.spawns
+	end)
+	return path, spawns
+end
+
+local OTHER = NAMESPACE .. "bin/python3"
+
+--- Proves the default request, then expects `request` to start a new probe.
+local function reprobes(request, label)
+	with_probe(function(probe, world)
+		world.resolved[CANDIDATE], world.resolved[OTHER] = CANDIDATE, CANDIDATE
+		get(probe)
+		finish(world)
+		helpers.assert_eq(get(probe), CANDIDATE)
+		local path, state = request(probe, world)
+		helpers.assert_nil(path, label)
+		helpers.assert_eq(state, "pending", label)
+		helpers.assert_eq(#world.spawns, 2, label)
+	end)
 end
 
 helpers.describe("native header probe synchronous observers", function()
@@ -134,20 +98,6 @@ helpers.describe("native header probe synchronous observers", function()
 end)
 
 helpers.describe("native header probe late deadline", function()
-	--- Settles a pending probe whose clock moves during the settlement re-read.
-	local function settle_with(change)
-		local path, spawns
-		with_probe(function(probe, world)
-			get(probe)
-			world.resolve_hook = function() change(world) end
-			finish(world)
-			world.resolve_hook, world.clock = nil, 101
-			path = get(probe)
-			spawns = #world.spawns
-		end)
-		return path, spawns
-	end
-
 	helpers.it("caches nothing when the deadline is reached during the settlement re-read", function()
 		for _, clock in ipairs({ 130, 131, false }) do
 			local path, spawns = settle_with(function(world) world.clock = clock end)
@@ -191,7 +141,9 @@ helpers.describe("native header probe late deadline", function()
 			helpers.assert_nil(get(probe))
 		end)
 	end)
+end)
 
+helpers.describe("native header probe deadline before start", function()
 	helpers.it("arms no timer and starts nothing when no time is left after construction", function()
 		for _, clock in ipairs({ 130, 140, false }) do
 			with_probe(function(probe, world)
@@ -226,22 +178,6 @@ helpers.describe("native header probe late deadline", function()
 end)
 
 helpers.describe("native header probe cache identity", function()
-	local OTHER = NAMESPACE .. "bin/python3"
-
-	--- Proves the default request, then expects `request` to start a new probe.
-	local function reprobes(request, label)
-		with_probe(function(probe, world)
-			world.resolved[CANDIDATE], world.resolved[OTHER] = CANDIDATE, CANDIDATE
-			get(probe)
-			finish(world)
-			helpers.assert_eq(get(probe), CANDIDATE)
-			local path, state = request(probe, world)
-			helpers.assert_nil(path, label)
-			helpers.assert_eq(state, "pending", label)
-			helpers.assert_eq(#world.spawns, 2, label)
-		end)
-	end
-
 	helpers.it("never reuses a proof for another architecture, candidate, root or target", function()
 		reprobes(function(probe) return get(probe, nil, nil, "x86_64") end, "architecture")
 		reprobes(function(probe) return get(probe, OTHER) end, "candidate")

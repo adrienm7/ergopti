@@ -78,6 +78,24 @@ local function archs_of(resolver, head)
 	return archs and table.concat(archs, ",") or nil, reason
 end
 
+local VERSION = "/Library/Frameworks/Python.framework/Versions/3.9"
+
+local APP = VERSION .. "/Resources/Python.app/Contents/MacOS/Python"
+
+local function temporary(body)
+	local root = helpers.temp_dir() .. "/python-edges-" .. tostring(os.time()) .. tostring(math.random(1, 1e9))
+	assert(os.execute("mkdir -p '" .. root .. "'"))
+	local ok, err = xpcall(function() body(root) end, debug.traceback)
+	os.execute("rm -rf '" .. root .. "'")
+	if not ok then error(err, 0) end
+end
+
+local function put(path, bytes)
+	local file = assert(io.open(path, "wb"))
+	file:write(bytes)
+	file:close()
+end
+
 helpers.describe("Mach-O header formats", function()
 	helpers.it("names every known CPU type and formats an unknown one", function()
 		with_mac({}, nil, function(resolver)
@@ -230,9 +248,6 @@ helpers.describe("developer folder and candidates", function()
 end)
 
 helpers.describe("interpreter inspection", function()
-	local VERSION = "/Library/Frameworks/Python.framework/Versions/3.9"
-	local APP = VERSION .. "/Resources/Python.app/Contents/MacOS/Python"
-
 	helpers.it("uses the required processor over the native one", function()
 		with_mac({ ["/x"] = thin(X86) }, nil, function(resolver)
 			local ok, detail = resolver.inspect("/x", "x86_64")
@@ -328,19 +343,6 @@ helpers.describe("resolution state and log lines", function()
 end)
 
 helpers.describe("default native edges", function()
-	local function temporary(body)
-		local root = helpers.temp_dir() .. "/ergopti-python-edges-" .. tostring(os.time()) .. tostring(math.random(1, 1e9))
-		assert(os.execute("mkdir -p '" .. root .. "'"))
-		local ok, err = xpcall(function() body(root) end, debug.traceback)
-		os.execute("rm -rf '" .. root .. "'")
-		if not ok then error(err, 0) end
-	end
-	local function put(path, bytes)
-		local file = assert(io.open(path, "wb"))
-		file:write(bytes)
-		file:close()
-	end
-
 	helpers.it("reads the head of a real file up to 4096 bytes", function()
 		temporary(function(root)
 			helpers.with_stub_scope(SCOPE, function()
@@ -379,7 +381,9 @@ helpers.describe("default native edges", function()
 			end)
 		end)
 	end)
+end)
 
+helpers.describe("default developer folder and processor edges", function()
 	helpers.it("takes the developer folder from the xcode-select link only when it is a link", function()
 		helpers.with_stub_scope(SCOPE, function()
 			local resolver = load_resolver()

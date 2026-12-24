@@ -69,6 +69,10 @@ end
 
 local function pinned(host, task) return host._active_tasks[task] == true end
 
+local function answer(world, result)
+	world.clients[#world.clients].callback(result)
+end
+
 helpers.describe("runtime host child processes", function()
 	helpers.it("builds one exec line: prelude, sorted exports, quoted program and arguments", function()
 		with_host(function(host, world)
@@ -132,7 +136,9 @@ helpers.describe("runtime host child processes", function()
 			helpers.assert_eq(world.tasks[1].chunk(nil, "a\n", "b\n"), true)
 		end)
 	end)
+end)
 
+helpers.describe("runtime host child retirement", function()
 	helpers.it("unpins on completion and reports the exit status once, even if the receiver raises", function()
 		with_host(function(host, world)
 			local exits = {}
@@ -211,10 +217,6 @@ helpers.describe("runtime host child processes", function()
 end)
 
 helpers.describe("runtime host loopback and timers", function()
-	local function answer(world, result)
-		world.clients[#world.clients].callback(result)
-	end
-
 	for _, method in ipairs({ "probe", "post" }) do
 		helpers.it("maps every unusable " .. method .. " answer to status 0", function()
 			with_host(function(host, world)

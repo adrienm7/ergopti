@@ -11,95 +11,15 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local APP_DIRS = require("core.fs.engine.app_dirs").macos
-local Receipt = require("core.lifecycle.engine.core.managed_ollama_pull_receipt")
-
-local PYTHON = "/native/python3"
-local RETRY = "CURL_CONNECT_TIMEOUT_SEC=30\nCURL_STALL_SEC=60\nCURL_MAX_TIME_SEC=600\n"
-
-local SCOPE = { "ai.adapters.managed_ollama_pull", "core.fs.adapters.file_system", "core.logger.engine.logger" }
-
---- Runs body over an in-memory file system; `world` scripts native answers.
-local function with_pull(body)
-	helpers.with_stub_scope(SCOPE, function()
-		local world = { files = {}, temps = 0, nonces = 0, exists = {}, errors = 0, removals = {},
-			policy = '{"max_proxy_bytes":4096}', retry = RETRY }
-		local logger = helpers.make_logger_stub()
-		logger.error = function() world.errors = world.errors + 1 end
-		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["core.fs.adapters.file_system"] = {
-			exists = function(path) world.exists[#world.exists + 1] = path; return world.missing ~= path:match("[^/]+$") end,
-			read_with_status = function(path, failure)
-				world.failure = failure
-				local name = path:match("[^/]+$")
-				if world.read_raise == name then error("refused") end
-				if name == "proxy_policy.json" then world.policy_path = path; return world.policy, world.policy_status or "ok" end
-				if name == "network-retry.sh" then return world.retry, world.retry_status or "ok" end
-				if world.on_read then world.on_read(path) end
-				local file = world.files[path]
-				if not file then return nil, "absent" end
-				return file.bytes, world.receipt_status or "ok"
-			end,
-			create_secure_temp_file = function()
-				if world.temp_raise then error("refused") end
-				if world.temp_value then return world.temp_value end
-				world.temps = world.temps + 1
-				local path = "/private/r" .. world.temps
-				world.files[path] = { bytes = "", ino = 100 + world.temps, dev = 1, mode = "file" }
-				if world.on_temp then world.on_temp(world.files[path]) end
-				return path
-			end,
-			classify_no_follow = function(path)
-				if world.classify_raise then error("refused") end
-				if world.answer then return world.answer[1], world.answer[2] end
-				local file = world.files[path]
-				if not file then return nil, "absent" end
-				return { mode = file.mode, dev = file.dev, ino = file.ino, size = file.size or #file.bytes },
-					world.classification or "ok"
-			end,
-			remove_if_unchanged = function(path, expected, failure, fence)
-				world.removals[#world.removals + 1] = { path = path, expected = expected, fence = fence() }
-				if world.remove then return world.remove(path) end
-				world.files[path] = nil
-				return true
-			end,
-		}
-		package.loaded["ai.adapters.managed_ollama_pull"] = nil
-		local adapter = helpers.load_with_stubs("ai.adapters.managed_ollama_pull", { host = { uuid = function()
-			if world.uuid_raise then error("refused") end
-			if world.uuid_value then return world.uuid_value end
-			world.nonces = world.nonces + 1
-			return string.format("%08d-abcd-4321-abcd-123456789abc", world.nonces)
-		end } })
-		body(adapter, world)
-	end)
-end
-
-local function prepare(adapter, model, port, python)
-	return adapter.prepare(model or "owned/model:tiny", port or 11434, python or PYTHON)
-end
-
-local function proof(nonce, changes)
-	local value = { version = 1, nonce = nonce, state = "retired", worker_status = 0, source_admitted = true,
-		listener_bound = true, request_reaped = true, daemon_operation_retired = true,
-		operation = string.rep("a", 32), source_commit = string.rep("b", 40),
-		binary_sha256 = string.rep("c", 64), asset_sha256 = string.rep("d", 64) }
-	for key, change in pairs(changes or {}) do value[key] = change end
-	return Json.encode(value)
-end
-
-local function task(accept)
-	local value = {}
-	function value:setInput(input)
-		self.input = input
-		if accept == "raise" then error("refused") end
-		if accept == false then return false end
-		return self
-	end
-	return value
-end
-
-local function nonce_of(handle) return Json.decode(handle.input).nonce end
-local function receipt_path(handle) return Json.decode(handle.input).receipt_path end
+local Pull = require("tests.support.ai.managed_pull_receipt_fixture")
+local PYTHON = Pull.PYTHON
+local RETRY = Pull.RETRY
+local with_pull = Pull.with_pull
+local prepare = Pull.prepare
+local proof = Pull.proof
+local task = Pull.task
+local nonce_of = Pull.nonce_of
+local receipt_path = Pull.receipt_path
 
 helpers.describe("managed runtime path", function()
 	helpers.it("accepts only the separately installed runtime under an absolute HOME", function()
@@ -189,7 +109,9 @@ helpers.describe("managed pull preparation", function()
 			helpers.assert_eq(handle.arguments[8], "2")
 		end)
 	end)
+end)
 
+helpers.describe("managed pull command and private input", function()
 	helpers.it("builds the isolated command line, sources and private input", function()
 		with_pull(function(adapter, world)
 			world.policy = '{"max_proxy_bytes":8192}'
@@ -387,7 +309,9 @@ helpers.describe("managed pull exactness", function()
 			helpers.assert_eq(prepare(adapter).bind_input(exact), true)
 		end)
 	end)
+end)
 
+helpers.describe("managed pull removal proof", function()
 	helpers.it("stays clean once removal is proven, whatever takes the path later", function()
 		for _, capability in ipairs({ true, false }) do
 			with_pull(function(adapter, world)
@@ -429,151 +353,6 @@ helpers.describe("managed pull exactness", function()
 				helpers.assert_eq(handle.rollback(), true)
 			end)
 		end
-	end)
-end)
-
-helpers.describe("managed pull retirement", function()
-	--- Prepares, binds and dispatches one handle.
-	local function dispatched(body)
-		with_pull(function(adapter, world)
-			local handle = prepare(adapter)
-			local exact = task()
-			handle.bind_input(exact)
-			adapter.mark_start_attempted(exact)
-			body(adapter, world, exact, handle, world.files[receipt_path(handle)], nonce_of(handle))
-		end)
-	end
-
-	local function retires_with(expected, arrange, status)
-		dispatched(function(adapter, world, exact, _, file, nonce)
-			arrange(file, nonce, world)
-			local settled, reason = adapter.retire(exact, status or 0)
-			helpers.assert_eq(settled, false, expected)
-			helpers.assert_eq(reason, expected)
-			helpers.assert_eq(#world.removals, 0)
-		end)
-	end
-
-	helpers.it("refuses an undispatched task", function()
-		with_pull(function(adapter)
-			local handle = prepare(adapter)
-			local exact = task()
-			handle.bind_input(exact)
-			local settled, reason = adapter.retire(exact, 0)
-			helpers.assert_eq(settled, false)
-			helpers.assert_eq(reason, "not_dispatched")
-		end)
-	end)
-
-	helpers.it("names why a receipt cannot be read", function()
-		retires_with("receipt_replaced", function(file) file.ino = 999 end)
-		retires_with("receipt_oversize", function(file) file.bytes = string.rep(" ", Receipt.maximum_bytes + 1) end)
-		retires_with("receipt_oversize", function(file, _, world)
-			file.bytes = "x"
-			file.size = "big"
-		end)
-		retires_with("receipt_unreadable", function(_, _, world) world.receipt_status = "other" end)
-		retires_with("receipt_unreadable", function(file, _, world)
-			file.bytes = "x"
-			world.on_read = function() file.ino = 999 end
-		end)
-		retires_with("receipt_empty", function() end)
-		retires_with("receipt_empty", function(file) file.bytes = "" end, 78)
-		retires_with("receipt_malformed", function(file) file.bytes = "nonsense" end)
-		retires_with("receipt_malformed", function(file) file.bytes = "5" end)
-	end)
-
-	helpers.it("names the closed fields of a receipt that does not prove retirement", function()
-		retires_with("receipt_not_retired(state=pending, worker_status=78, callback=78, admitted=true, retired=false)",
-			function(file, nonce) file.bytes = proof(nonce, { state = "pending", worker_status = 78,
-				daemon_operation_retired = false }) end, 78)
-		retires_with("receipt_not_retired(state=unknown, worker_status=invalid, callback=1, admitted=false, retired=true)",
-			function(file, nonce) file.bytes = proof(nonce, { state = "/private/path", worker_status = 1.5,
-				source_admitted = false }) end, 1)
-		retires_with("receipt_not_retired(state=retired, worker_status=invalid, callback=0, admitted=true, retired=true)",
-			function(file, nonce) file.bytes = proof(nonce, { worker_status = "x" }) end)
-		retires_with("receipt_not_retired(state=retired, worker_status=1, callback=0, admitted=true, retired=true)",
-			function(file, nonce) file.bytes = proof(nonce, { worker_status = 1 }) end)
-		retires_with("receipt_not_retired(state=retired, worker_status=0, callback=0, admitted=true, retired=true)",
-			function(file) file.bytes = proof("ffffffff-abcd-4321-abcd-123456789abc") end)
-	end)
-
-	helpers.it("accepts a receipt of exactly the maximum size, removes it and forgets the task", function()
-		dispatched(function(adapter, world, exact, _, file, nonce)
-			local bytes = proof(nonce)
-			file.bytes = bytes .. string.rep(" ", Receipt.maximum_bytes - #bytes)
-			helpers.assert_eq(adapter.retire(exact, 0), true)
-			helpers.assert_eq(world.removals[1].expected, { status = "ok", content = file.bytes })
-			helpers.assert_eq(adapter.retire(exact, 5), true, "an unknown task passes")
-			helpers.assert_eq(#world.removals, 1)
-		end)
-	end)
-
-	helpers.it("keeps the accepted proof while removal is refused", function()
-		dispatched(function(adapter, world, exact, _, file, nonce)
-			file.bytes = proof(nonce)
-			world.remove = function() return false end
-			local settled, reason = adapter.retire(exact, 0)
-			helpers.assert_eq(settled, false)
-			helpers.assert_eq(reason, "receipt_not_removed")
-			world.receipt_status = "other"
-			world.remove = function(path) world.files[path] = nil; return true end
-			helpers.assert_eq(adapter.retire(exact, 0), true)
-		end)
-	end)
-
-	helpers.it("retries the returned removal capability, then proves absence", function()
-		for _, variant in ipairs({ "receipt", "owner" }) do
-			dispatched(function(adapter, world, exact, _, file, nonce)
-				file.bytes = proof(nonce)
-				local answers, retries = { "raise", false, true }, 0
-				world.remove = function()
-					local receipt = variant == "receipt" and { removed = true } or { removed = false }
-					return false, "pending", receipt, function()
-						retries = retries + 1
-						if answers[retries] == "raise" then error("refused") end
-						return answers[retries], nil, variant == "owner"
-					end
-				end
-				for _ = 1, 3 do helpers.assert_eq(adapter.retire(exact, 0), false) end
-				helpers.assert_eq(adapter.retire(exact, 0), false, "the path still exists")
-				world.files = {}
-				helpers.assert_eq(adapter.retire(exact, 0), true)
-				helpers.assert_eq(retries, 3)
-				helpers.assert_eq(#world.removals, 1)
-			end)
-		end
-	end)
-
-	helpers.it("removes again after a release that did not unlink", function()
-		dispatched(function(adapter, world, exact, _, file, nonce)
-			file.bytes = proof(nonce)
-			world.remove = function() return false, "pending", { removed = false }, function() return true end end
-			helpers.assert_eq(adapter.retire(exact, 0), false)
-			world.remove = function(path) world.files[path] = nil; return true end
-			helpers.assert_eq(adapter.retire(exact, 0), true)
-			helpers.assert_eq(#world.removals, 2)
-		end)
-		dispatched(function(adapter, world, exact, _, file, nonce)
-			file.bytes = proof(nonce)
-			world.remove = function() return false, "pending", nil, function() return true end end
-			helpers.assert_eq(adapter.retire(exact, 0), false)
-			file.ino = 999
-			helpers.assert_eq(adapter.retire(exact, 0), false, "the replaced inode is left alone")
-			helpers.assert_eq(#world.removals, 1)
-		end)
-	end)
-
-	helpers.it("records an unlink reported by the refusing receipt without a capability", function()
-		dispatched(function(adapter, world, exact, _, file, nonce)
-			file.bytes = proof(nonce)
-			world.remove = function() return false, "release", { removed = true } end
-			helpers.assert_eq(adapter.retire(exact, 0), false)
-			helpers.assert_eq(adapter.retire(exact, 0), false, "the path still exists")
-			world.files = {}
-			helpers.assert_eq(adapter.retire(exact, 0), true)
-			helpers.assert_eq(#world.removals, 1)
-		end)
 	end)
 end)
 

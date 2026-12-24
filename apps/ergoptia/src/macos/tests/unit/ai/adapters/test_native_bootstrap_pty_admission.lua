@@ -160,7 +160,9 @@ helpers.describe("native PTY preparation input", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("native PTY preparation refusals", function()
 	helpers.it("keeps the owner unprepared when the private input cannot be encoded", function()
 		helpers.with_stub_scope({ "core.text.engine.json" }, function()
 			package.loaded["core.text.engine.json"] = { array = Json.array, decode = Json.decode,
@@ -234,7 +236,9 @@ helpers.describe("native PTY preparation input", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("native PTY private input", function()
 	helpers.it("keeps the owner unprepared when the private input exceeds 65535 bytes", function()
 		with_pty(function(adapter)
 			local _, ready = prepare(adapter, { { "A", "" } })
@@ -336,7 +340,9 @@ helpers.describe("native PTY ownership", function()
 			helpers.assert_eq(world.removals[1].expected.content, world.bytes)
 		end)
 	end)
+end)
 
+helpers.describe("native PTY receipt removal", function()
 	helpers.it("settles no receipt before dispatch and reads no replaced one", function()
 		with_pty(function(adapter, world)
 			local handle = prepare(adapter)

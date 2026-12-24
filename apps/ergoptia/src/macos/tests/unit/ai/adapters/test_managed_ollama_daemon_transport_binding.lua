@@ -59,6 +59,13 @@ local function prepare(daemon, world)
 	return daemon.prepare("exec serve", "nonce", world.callbacks)
 end
 
+local function session(body)
+	with_daemon(function(daemon, world)
+		prepare(daemon, world)
+		body(world.spawn[3], function(stderr) world.spawn[4](nil, "", stderr) end, world)
+	end)
+end
+
 helpers.describe("managed daemon preparation", function()
 	helpers.it("spawns one owned private streaming shell", function()
 		with_daemon(function(daemon, world)
@@ -104,7 +111,9 @@ helpers.describe("managed daemon preparation", function()
 				.. "(dead_unpublished); released from the pause without a retirement receipt." })
 		end)
 	end)
+end)
 
+helpers.describe("managed daemon partial preparation", function()
 	helpers.it("returns the partial task when a transport method is missing", function()
 		for _, name in ipairs({ "start", "terminate", "isSettled", "wasStartAttempted", "onSettled" }) do
 			with_daemon(function(daemon, world)
@@ -179,13 +188,6 @@ helpers.describe("managed daemon preparation", function()
 end)
 
 helpers.describe("managed daemon stderr diagnostics", function()
-	local function session(body)
-		with_daemon(function(daemon, world)
-			prepare(daemon, world)
-			body(world.spawn[3], function(stderr) world.spawn[4](nil, "", stderr) end, world)
-		end)
-	end
-
 	helpers.it("logs a refusal split across chunks and completion only on a nonzero exit", function()
 		session(function(done, stderr, world)
 			stderr("Managed Ollama daemon admission ")
@@ -226,7 +228,9 @@ helpers.describe("managed daemon stderr diagnostics", function()
 			helpers.assert_eq(world.logs, {}, "a refusal past byte 4096 is cut")
 		end)
 	end)
+end)
 
+helpers.describe("managed daemon relay lines", function()
 	helpers.it("logs each relay event at its level, with its word", function()
 		session(function(_, stderr, world)
 			stderr("Managed Ollama proxy sign-in relay: started.\nManaged Ollama proxy sign-in relay: receipt_failed.\n"

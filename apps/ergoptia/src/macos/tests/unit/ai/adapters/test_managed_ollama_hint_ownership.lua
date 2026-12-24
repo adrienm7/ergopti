@@ -9,124 +9,25 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Json = require("core.text.engine.json")
 local Settings = require("ai.engine.bootstrap.retry_generated")
+local Hint = require("tests.support.ai.managed_hint_fixture")
+local DIR = Hint.DIR
+local DRIVER = Hint.DRIVER
+local answer = Hint.answer
+local with_hint = Hint.with_hint
+local get = Hint.get
+local finish = Hint.finish
 
-local DIR, DRIVER = "/opt/managed", "/app/driver"
-
-local SCOPE = { "ai.adapters.managed_ollama_hint", "core.fs.adapters.file_system",
-	"ai.engine.bootstrap.managed_native_python", "core.events.timer_scheduler", "core.process.adapters.shell_runner",
-	"core.process.adapters.task_lifecycle", "core.logger.engine.logger" }
-
-local function answer(changes)
-	local value = { version = 1, candidate = DIR .. "/ollama", budgets = { admission = 5, idle = 6, retirement = 7 } }
-	for key, change in pairs(changes or {}) do
-		if change == "nil" then value[key] = nil else value[key] = change end
-	end
-	return Json.encode(value)
-end
-
---- Runs body over a hint whose every native port is scripted by `world`.
-local function with_hint(body)
-	helpers.with_stub_scope(SCOPE, function()
-		local world = { clock = 1000, spawns = {}, timers = {}, started = {}, terminated = {}, warnings = {},
-			resolves = {}, cancels = 0, files = {}, directory = "directory", start_result = true, terminate_result = true,
-			committed = true, cancel_result = true, observed = true, python = "/native/python3", cancel_preflight = true,
-			preflight_registered = true, attributes = { mode = "file", size = 1, modification = 2, change = 3, ino = 4,
-				dev = 5, permissions = "rw-------" } }
-		local logger = helpers.make_logger_stub()
-		logger.warn = function(_, format, ...) world.warnings[#world.warnings + 1] = string.format(format, ...) end
-		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["core.fs.adapters.file_system"] = { classify_no_follow = function(path)
-			world.files[#world.files + 1] = path
-			if world.file_raise then error("refused") end
-			local attributes = {}
-			for key, value in pairs(world.attributes) do attributes[key] = value end
-			if world.missing == path then return nil, "absent" end
-			return attributes, world.file_status or "ok"
-		end }
-		package.loaded["ai.engine.bootstrap.managed_native_python"] = {
-			resolve = function(budget)
-				world.resolves[#world.resolves + 1] = budget
-				if world.resolve_hook then return world.resolve_hook() end
-				return world.python, world.python_state
-			end,
-			onSettled = function(callback)
-				world.preflight_callback = callback
-				world.preflight_registrations = (world.preflight_registrations or 0) + 1
-				if world.preflight_now then callback() end
-				return world.preflight_registered
-			end,
-			cancel = function() world.cancels = world.cancels + 1; return world.cancel_preflight end,
-		}
-		package.loaded["core.events.timer_scheduler"] = {
-			awake_time = function()
-				local value = world.clock
-				if world.clock_sequence then value = table.remove(world.clock_sequence, 1) or world.clock end
-				if value == "raise" then error("refused") end
-				return value
-			end,
-			after = function(delay, fn)
-				if world.after_raise then error("refused") end
-				local timer = { delay = delay, fn = fn, cancels = 0 }
-				world.timers[#world.timers + 1] = timer
-				if world.fire_at_once then fn() end
-				return timer, world.committed
-			end,
-			cancel = function(timer)
-				timer.cancels = timer.cancels + 1
-				if world.cancel_raise then error("refused") end
-				return world.cancel_result
-			end,
-		}
-		package.loaded["core.process.adapters.shell_runner"] = { spawn = function(python, args, done, chunk, env, private)
-			if world.spawn_raise then error("refused") end
-			if world.spawn_result then return world.spawn_result end
-			local handle = { python = python, args = args, done = done, private = private, settled = false }
-			handle.isSettled = function()
-				if world.settled_raise then error("refused") end
-				return handle.settled
-			end
-			handle.onSettled = function(observer)
-				if world.register_raise then error("refused") end
-				handle.observer = observer
-				return world.observed
-			end
-			world.spawns[#world.spawns + 1] = handle
-			if world.spawn_hook then world.spawn_hook(handle) end
-			return handle
-		end }
-		package.loaded["core.process.adapters.task_lifecycle"] = {
-			start = function(handle, label)
-				world.started[#world.started + 1] = { handle, label }
-				if world.start_hook then world.start_hook(handle) end
-				return world.start_result
-			end,
-			terminate = function(handle, label)
-				world.terminated[#world.terminated + 1] = { handle, label }
-				return world.terminate_result
-			end,
-		}
-		package.loaded["ai.adapters.managed_ollama_hint"] = nil
-		helpers.load_with_stubs("ai.adapters.managed_ollama_hint")
-		hs.fs.symlinkAttributes = function(path)
-			if world.directory == "raise" then error("refused") end
-			if world.directory == "none" then return nil end
-			world.queried = path
-			return { mode = world.directory }
-		end
-		hs.processInfo = { arch = "arm64" }
-		body(require("ai.adapters.managed_ollama_hint"), world)
+local function outcome(status, stdout, stderr)
+	local first, warnings, spawns
+	with_hint(function(hint, world)
+		get(hint)
+		finish(world, status, stdout, stderr)
+		first = get(hint)
+		get(hint)
+		warnings, spawns = world.warnings, #world.spawns
 	end)
-end
-
-local function get(hint) return hint.get(DIR, DRIVER) end
-
---- Completes the latest task physically.
-local function finish(world, status, stdout, stderr)
-	local handle = world.spawns[#world.spawns]
-	handle.settled = true
-	handle.done(status or 0, stdout or answer(), stderr or "")
+	return first, warnings, spawns
 end
 
 helpers.describe("metadata snapshot admission", function()
@@ -252,7 +153,9 @@ helpers.describe("metadata task dispatch", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("metadata task start refusals", function()
 	helpers.it("never starts a task that cannot be observed or already ended", function()
 		local cases = {
 			function(w) w.register_raise = true end,
@@ -310,18 +213,6 @@ helpers.describe("metadata task dispatch", function()
 end)
 
 helpers.describe("metadata result admission", function()
-	local function outcome(status, stdout, stderr)
-		local first, warnings, spawns
-		with_hint(function(hint, world)
-			get(hint)
-			finish(world, status, stdout, stderr)
-			first = get(hint)
-			get(hint)
-			warnings, spawns = world.warnings, #world.spawns
-		end)
-		return first, warnings, spawns
-	end
-
 	helpers.it("admits and caches the exact public shape", function()
 		local value, warnings, spawns = outcome(0, answer(), "")
 		helpers.assert_eq(value, { version = 1, candidate = DIR .. "/ollama",
@@ -352,7 +243,9 @@ helpers.describe("metadata result admission", function()
 			helpers.assert_eq(#warnings, 1, "case " .. index)
 		end
 	end)
+end)
 
+helpers.describe("metadata result refusals", function()
 	helpers.it("requires a zero exit, empty stderr and a string result, and names the refusal", function()
 		local value, warnings = outcome(1, answer(), "")
 		helpers.assert_nil(value)
@@ -433,7 +326,9 @@ helpers.describe("metadata cancellation and retirement", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("metadata cancellation on clock failure", function()
 	helpers.it("cancels a pending transaction and reports it when the clock cannot be read", function()
 		for _, clock in ipairs({ "raise", -1, math.huge, "nan", false }) do
 			with_hint(function(hint, world)
@@ -472,234 +367,6 @@ helpers.describe("metadata cancellation and retirement", function()
 			get(hint)
 			helpers.assert_eq(#world.spawns, 0)
 		end)
-	end)
-end)
-
-helpers.describe("metadata interpreter preflight", function()
-	local function preflight(world)
-		world.python, world.python_state = nil, "pending"
-	end
-
-	helpers.it("waits for the preflight and registers one observer", function()
-		with_hint(function(hint, world)
-			preflight(world)
-			helpers.assert_eq(select(2, get(hint)), "pending")
-			get(hint)
-			helpers.assert_eq(world.preflight_registrations, 1)
-			helpers.assert_eq(#world.spawns, 0)
-			world.python, world.python_state = "/native/python3", nil
-			world.preflight_callback()
-			helpers.assert_eq(#world.spawns, 1)
-		end)
-	end)
-
-	helpers.it("continues after an observer that settles during registration", function()
-		with_hint(function(hint, world)
-			preflight(world)
-			world.preflight_now = true
-			local answers = 0
-			world.resolve_hook = function()
-				answers = answers + 1
-				if answers == 1 then return nil, "pending" end
-				return "/native/python3"
-			end
-			get(hint)
-			helpers.assert_eq(answers, 2)
-			helpers.assert_eq(#world.spawns, 1)
-		end)
-	end)
-
-	helpers.it("cancels an unobservable preflight", function()
-		with_hint(function(hint, world)
-			preflight(world)
-			world.preflight_registered = false
-			local result, state = get(hint)
-			helpers.assert_nil(result)
-			helpers.assert_nil(state)
-			helpers.assert_eq(world.cancels, 1)
-		end)
-	end)
-
-	helpers.it("keeps the transaction until the preflight cancels", function()
-		with_hint(function(hint, world)
-			preflight(world)
-			get(hint)
-			world.cancel_preflight = false
-			helpers.assert_eq(hint.cancel(), false)
-			helpers.assert_eq(world.cancels, 1)
-			world.cancel_preflight = true
-			helpers.assert_eq(hint.cancel(), true)
-			helpers.assert_eq(world.cancels, 2)
-			helpers.assert_eq(#world.spawns, 0)
-			helpers.assert_eq(world.timers[1].cancels, 1)
-		end)
-	end)
-end)
-
-helpers.describe("metadata reentrancy and clock edges", function()
-	helpers.it("needs a native file system", function()
-		for _, arrange in ipairs({ function() hs.fs = nil end, function() hs.fs.symlinkAttributes = nil end }) do
-			with_hint(function(hint, world)
-				arrange()
-				helpers.assert_nil(get(hint))
-				helpers.assert_eq(#world.files, 0)
-			end)
-		end
-	end)
-
-	helpers.it("probes nothing on an infinite clock", function()
-		with_hint(function(hint, world)
-			world.clock = math.huge
-			helpers.assert_nil(get(hint))
-			helpers.assert_eq(#world.files, 0)
-			helpers.assert_eq(#world.resolves, 0)
-		end)
-	end)
-
-	helpers.it("cancels from a clock failure observed while the start dispatches", function()
-		with_hint(function(hint, world)
-			world.start_hook = function()
-				world.clock = -1
-				get(hint)
-				world.clock = 1000
-			end
-			get(hint)
-			helpers.assert_eq(#world.terminated, 1)
-		end)
-	end)
-
-	helpers.it("ignores a late observer of a retired task", function()
-		with_hint(function(hint, world)
-			get(hint)
-			local first = world.spawns[1]
-			finish(world)
-			world.attributes.size = 2
-			get(hint)
-			first.observer()
-			helpers.assert_eq(hint.cancel(), false, "the successor is still owned")
-		end)
-	end)
-
-	helpers.it("waits for the timer handle when it fires while being armed", function()
-		with_hint(function(hint, world)
-			world.fire_at_once = true
-			get(hint)
-			helpers.assert_eq(#world.resolves, 0)
-			helpers.assert_eq(world.timers[1].cancels, 1)
-		end)
-	end)
-
-	helpers.it("does not advance again from inside its own preflight", function()
-		with_hint(function(hint, world)
-			local nested = false
-			world.resolve_hook = function()
-				if not nested then nested = true; get(hint) end
-				return "/native/python3"
-			end
-			get(hint)
-			helpers.assert_eq(#world.resolves, 1)
-			helpers.assert_eq(#world.spawns, 1)
-		end)
-	end)
-
-	helpers.it("consumes each preflight settlement once and cancels none while waiting", function()
-		with_hint(function(hint, world)
-			world.preflight_now = true
-			world.resolve_hook = function()
-				if #world.resolves < 4 then return nil, "pending" end
-				return "/native/python3"
-			end
-			get(hint)
-			helpers.assert_eq(#world.resolves, 2)
-			get(hint)
-			helpers.assert_eq(#world.resolves, 3)
-			helpers.assert_eq(world.cancels, 0)
-		end)
-	end)
-
-	helpers.it("cancels the preflight once, and only when one is pending", function()
-		with_hint(function(hint, world)
-			world.python, world.python_state = nil, "pending"
-			get(hint)
-			world.cancel_result = false
-			helpers.assert_eq(hint.cancel(), false)
-			world.cancel_result = true
-			helpers.assert_eq(hint.cancel(), true)
-			helpers.assert_eq(world.cancels, 1)
-		end)
-		with_hint(function(hint, world)
-			get(hint)
-			hint.cancel()
-			helpers.assert_eq(world.cancels, 0)
-		end)
-	end)
-
-	helpers.it("settles a task that was never started", function()
-		with_hint(function(hint, world)
-			world.observed = false
-			get(hint)
-			world.spawns[1].settled = true
-			helpers.assert_eq(hint.cancel(), true)
-		end)
-	end)
-
-	helpers.it("terminates at once when the deadline passes during the start", function()
-		with_hint(function(hint, world)
-			world.start_hook = function() world.clock = 1000 + Settings.admission_seconds end
-			get(hint)
-			helpers.assert_eq(#world.terminated, 1)
-		end)
-	end)
-
-	helpers.it("arms the timer with the exact remainder", function()
-		with_hint(function(hint, world)
-			world.clock_sequence = { 1000, 1000 + Settings.admission_seconds - 0.5 }
-			get(hint)
-			helpers.assert_eq(world.timers[1].delay, 0.5)
-		end)
-	end)
-
-	helpers.it("asks for an interpreter only while budget remains", function()
-		for _, last in ipairs({ 1000 + Settings.admission_seconds, "raise" }) do
-			with_hint(function(hint, world)
-				-- admission, timer, expiry check, then the interpreter budget.
-				world.clock_sequence = { 1000, 1000, 1000, last }
-				get(hint)
-				helpers.assert_eq(#world.resolves, 0, tostring(last))
-			end)
-		end
-		with_hint(function(hint, world)
-			world.clock_sequence = { 1000, 1000, 1000, 1000 + Settings.admission_seconds - 0.5 }
-			get(hint)
-			helpers.assert_eq(world.resolves, { 0.5 })
-		end)
-	end)
-
-	helpers.it("launches only while budget remains after the preflight", function()
-		with_hint(function(hint, world)
-			world.resolve_hook = function() world.clock = 1000 + Settings.admission_seconds; return "/native/python3" end
-			get(hint)
-			helpers.assert_eq(#world.spawns, 0)
-		end)
-		with_hint(function(hint, world)
-			world.resolve_hook = function() world.clock = 1000 + Settings.admission_seconds - 0.5; return "/native/python3" end
-			get(hint)
-			helpers.assert_eq(world.spawns[1].args[4], "0.5")
-		end)
-	end)
-
-	helpers.it("retries after a refused processor or construction once the refusal was served", function()
-		for _, arrange in ipairs({ function() hs.processInfo = { arch = "i386" } end,
-			function(w) w.spawn_result = 5 end }) do
-			with_hint(function(hint, world)
-				arrange(world)
-				get(hint)
-				get(hint)
-				helpers.assert_eq(#world.resolves, 1)
-				get(hint)
-				helpers.assert_eq(#world.resolves, 2)
-			end)
-		end
 	end)
 end)
 

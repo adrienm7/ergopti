@@ -9,106 +9,13 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-
-local HOME = "/owned/home"
-local TARGET = HOME .. "/target"
-local SOURCE = "/Applications/Ollama.app/Contents/Resources/ollama"
-
-local SCOPE = { "ai.adapters.managed_ollama_bootstrap", "ai.engine.ollama.binary", "ai.adapters.python_interpreter",
-	"ai.adapters.native_bootstrap_pty", "core.lifecycle.engine.core.ollama_runtime_choice" }
-
---- Runs body over modelled native ports; `world` scripts each of them.
-local function receiving(body)
-	helpers.with_stub_scope(SCOPE, function()
-		local world = { target = TARGET, home = HOME, current = true, calls = {}, candidates = { "/usr/bin/python3" },
-			arch = "arm64", native = {} }
-		local getenv, getinfo = os.getenv, debug.getinfo
-		local function reader(task)
-			local stored = world.native[task]
-			if stored == nil then error("unknown modelled task") end
-			if world.native_read then return world.native_read(task, stored) end
-			local copy = {}
-			for key, value in pairs(stored.env) do copy[key] = value end
-			return copy
-		end
-		local meta = { environment = reader }
-		meta.__index = meta
-		world.meta, world.reader = meta, reader
-		package.loaded["ai.engine.ollama.binary"] = { native_managed_install_dir = function() return world.target end }
-		local interpreter = {
-			native_arch = function() return world.arch end,
-			native_candidates = function()
-				if world.on_candidates then world.on_candidates() end
-				return world.candidates
-			end,
-		}
-		package.loaded["ai.adapters.native_bootstrap_pty"] = { prepare = function(script, environment, budget)
-			world.calls[#world.calls + 1] = { script = script, environment = environment, budget = budget }
-			if world.on_prepare then world.on_prepare() end
-			return "owner", true
-		end }
-		package.loaded["core.lifecycle.engine.core.ollama_runtime_choice"] = nil
-		package.loaded["ai.adapters.managed_ollama_bootstrap"] = nil
-		-- load_with_stubs installs its own interpreter, so the adapter is required again over this one.
-		helpers.load_with_stubs("ai.adapters.managed_ollama_bootstrap")
-		package.loaded["ai.adapters.python_interpreter"] = interpreter
-		package.loaded["ai.adapters.managed_ollama_bootstrap"] = nil
-		local adapter = require("ai.adapters.managed_ollama_bootstrap")
-		hs.task = world.library == nil and hs.task or world.library
-		hs.getObjectMetatable = function() return meta end
-		local choice = require("core.lifecycle.engine.core.ollama_runtime_choice")
-		function world.decision()
-			local decision = choice.new_migration(SOURCE, "app", TARGET, world.models, function()
-				if world.on_current then world.on_current() end
-				return world.current
-			end)
-			helpers.assert_true(choice.choose(decision, "install_native"))
-			return decision
-		end
-		function world.prepare(timeout, target, models)
-			return adapter.prepare(world.decision(), SOURCE, "app", target or TARGET, models, timeout or 1000)
-		end
-		function world.task(environment)
-			local stored = { env = environment or { HOME = HOME } }
-			local task = {}
-			function task:environment()
-				if world.task_read then return world.task_read(stored) end
-				local copy = {}
-				for key, value in pairs(stored.env) do copy[key] = value end
-				return copy
-			end
-			function task:setEnvironment(values)
-				stored.env = {}
-				for key, value in pairs(values) do stored.env[key] = value end
-				return self
-			end
-			world.native[task] = stored
-			return task, stored
-		end
-		local ok, err = xpcall(function()
-			os.getenv = function(name)
-				if name == "HOME" then return world.home end
-				if name == "OLLAMA_MODELS" then return world.models end
-				return getenv(name)
-			end
-			debug.getinfo = function(subject, options)
-				if rawequal(subject, reader) then return world.proof or { what = "C" } end
-				if type(subject) == "number" then subject = subject + 1 end
-				local observed = getinfo(subject, options)
-				return observed
-			end
-			body(adapter, world)
-		end, debug.traceback)
-		os.getenv, debug.getinfo = getenv, getinfo
-		assert(ok, err)
-	end)
-end
-
-local function refused(owner, prepared, context)
-	helpers.assert_nil(owner)
-	helpers.assert_eq(prepared, false)
-	helpers.assert_nil(context)
-end
+local Bootstrap = require("tests.support.ai.managed_bootstrap_fixture")
+local HOME = Bootstrap.HOME
+local TARGET = Bootstrap.TARGET
+local SOURCE = Bootstrap.SOURCE
+local receiving = Bootstrap.receiving
+local refused = Bootstrap.refused
+local continuation = Bootstrap.continuation
 
 helpers.describe("native bootstrap preparation edges", function()
 	helpers.it("admits the one millisecond and the Int32 maximum budgets", function()
@@ -150,7 +57,9 @@ helpers.describe("native bootstrap preparation edges", function()
 			helpers.assert_eq(#world.calls, 0)
 		end)
 	end)
+end)
 
+helpers.describe("native bootstrap preparation drift", function()
 	helpers.it("refuses a missing native task getter", function()
 		local cases = {
 			function() hs.task = nil end,
@@ -196,14 +105,6 @@ helpers.describe("native bootstrap preparation edges", function()
 end)
 
 helpers.describe("native bootstrap continuation edges", function()
-	--- Prepares once and hands the continuation to the body.
-	local function continuation(body)
-		receiving(function(_, world)
-			local _, _, context = world.prepare()
-			body(context, world)
-		end)
-	end
-
 	helpers.it("refuses a nil task and spoils the context", function()
 		continuation(function(context)
 			helpers.assert_eq(context.bind_environment(nil), false)
@@ -250,7 +151,9 @@ helpers.describe("native bootstrap continuation edges", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("native bootstrap readback edges", function()
 	helpers.it("refuses a readback that differs after the write", function()
 		local function after_write(answer)
 			continuation(function(context, world)
@@ -347,15 +250,9 @@ helpers.describe("native bootstrap refusal ordering", function()
 			helpers.assert_eq(#world.calls, 0)
 		end)
 	end)
+end)
 
-	--- Prepares once and hands the continuation to the body.
-	local function continuation(body)
-		receiving(function(_, world)
-			local _, _, context = world.prepare()
-			body(context, world)
-		end)
-	end
-
+helpers.describe("native bootstrap context reentry", function()
 	helpers.it("poisons the context on reentry from the task getter", function()
 		for _, bound in ipairs({ false, true }) do
 			continuation(function(context, world)
@@ -400,7 +297,9 @@ helpers.describe("native bootstrap refusal ordering", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("native bootstrap interrupted binds", function()
 	helpers.it("writes nothing once the setter is replaced during the read", function()
 		continuation(function(context, world)
 			local task, stored = world.task({ HOME = "/x" })

@@ -8,91 +8,11 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-
-local NAMESPACE = "/home/me/python/cpython/"
-local CANDIDATE = NAMESPACE .. "bin/python3.12"
-local ARM_HEADER = "cf fa ed fe 0c 00 00 01 00 00 00 00 02 00 00 00"
-
-local SCOPE = { "ai.adapters.native_python_probe", "ai.adapters.python_interpreter", "core.fs.adapters.file_system",
-	"core.process.adapters.shell_runner", "core.process.adapters.task_lifecycle", "core.events.timer_scheduler",
-	"ai.engine.bootstrap.retry_generated", "core.logger.engine.logger" }
-
---- Runs body over a probe whose native ports are scripted by `world`.
-local function with_probe(body, options)
-	helpers.with_stub_scope(SCOPE, function()
-		local world = { clock = 100, spawns = {}, started = 0, terminated = 0, timers = {}, resolved = {},
-			resolutions = 0, errors = 0 }
-		local logger = helpers.make_logger_stub()
-		logger.error = function() world.errors = world.errors + 1 end
-		package.loaded["core.logger.engine.logger"] = logger
-		if options and options.budget then
-			package.loaded["ai.engine.bootstrap.retry_generated"] = { admission_seconds = options.budget }
-		end
-		package.loaded["core.fs.adapters.file_system"] = { classify_no_follow = function()
-			if world.vanished then return nil, "absent" end
-			return { mode = "file", permissions = "rwxr-xr-x", dev = 1, ino = world.ino or 2,
-				size = world.size or 100, modification = 3, change = 4 }, "ok"
-		end }
-		package.loaded["core.process.adapters.shell_runner"] = { spawn = function(_, _, done)
-			local handle = { done = done, settled = world.born_settled == true }
-			handle.isSettled = function() return handle.settled end
-			handle.onSettled = function(observer)
-				handle.observer = observer
-				if world.observe_at_once then observer() end
-				return true
-			end
-			world.spawns[#world.spawns + 1] = handle
-			if world.spawn_hook then world.spawn_hook() end
-			return handle
-		end }
-		package.loaded["core.process.adapters.task_lifecycle"] = {
-			start = function()
-				world.started = world.started + 1
-				if world.start_hook then world.start_hook() end
-				return true
-			end,
-			terminate = function()
-				world.terminated = world.terminated + 1
-				return true
-			end,
-		}
-		package.loaded["core.events.timer_scheduler"] = {
-			now_ns = function()
-				if world.first_reading then
-					local reading = world.first_reading
-					world.first_reading = nil
-					return reading
-				end
-				return world.clock and world.clock * 1e9
-			end,
-			after = function(delay, fn)
-				local timer = { delay = delay, fn = fn, cancels = 0 }
-				world.timers[#world.timers + 1] = timer
-				if world.after_hook then world.after_hook() end
-				if world.after_result then return world.after_result, true end
-				return timer, true
-			end,
-			onSettled = function(timer, observer)
-				timer.observer = observer
-				return true
-			end,
-			cancel = function(timer)
-				if world.cancel_refused then return false end
-				timer.cancels = timer.cancels + 1
-				if world.cancel_notifies and timer.cancels < 3 then timer.observer() end
-				return true
-			end,
-		}
-		package.loaded["ai.adapters.native_python_probe"] = nil
-		helpers.load_with_stubs("ai.adapters.native_python_probe")
-		hs.fs.pathToAbsolute = function(path)
-			world.resolutions = world.resolutions + 1
-			if world.resolve_hook then world.resolve_hook() end
-			return world.resolved[path] or path
-		end
-		body(require("ai.adapters.native_python_probe"), world)
-	end)
-end
+local Probe = require("tests.support.ai.native_probe_fixture")
+local NAMESPACE = Probe.NAMESPACE
+local CANDIDATE = Probe.CANDIDATE
+local ARM_HEADER = Probe.ARM_HEADER
+local with_probe = Probe.with_hooked_probe
 
 local function get(probe, remaining, deadline)
 	return probe.get(CANDIDATE, NAMESPACE, "arm64", remaining, deadline)

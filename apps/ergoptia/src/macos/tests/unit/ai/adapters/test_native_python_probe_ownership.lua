@@ -9,94 +9,11 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-
-local NAMESPACE = "/home/me/python/cpython/"
-local CANDIDATE = NAMESPACE .. "bin/python3.12"
-local ARM_HEADER = "cf fa ed fe 0c 00 00 01 00 00 00 00 02 00 00 00"
-
-local SCOPE = { "ai.adapters.native_python_probe", "ai.adapters.python_interpreter", "core.fs.adapters.file_system",
-	"core.process.adapters.shell_runner", "core.process.adapters.task_lifecycle", "core.events.timer_scheduler",
-	"core.logger.engine.logger" }
-
---- Runs body over a probe whose every native port is scripted by `world`.
-local function with_probe(body)
-	helpers.with_stub_scope(SCOPE, function()
-		local world = { clock = 100, spawns = {}, started = {}, terminated = {}, timers = {}, errors = 0,
-			attributes = { mode = "file", permissions = "rwxr-xr-x", dev = 1, ino = 2, size = 100,
-				modification = 3, change = 4 }, status = "ok", absolute = CANDIDATE,
-			start_result = true, terminate_result = true, committed = true, cancel_result = true,
-			handle_observed = true, timer_observed = true }
-		local logger = helpers.make_logger_stub()
-		logger.error = function() world.errors = world.errors + 1 end
-		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["core.fs.adapters.file_system"] = { classify_no_follow = function(path)
-			if world.classify_raise then error("refused") end
-			world.classified = path
-			local copy = {}
-			for key, value in pairs(world.attributes) do copy[key] = value end
-			return copy, world.status
-		end }
-		package.loaded["core.process.adapters.shell_runner"] = { spawn = function(path, args, done, chunk, env, private)
-			if world.spawn_raise then error("refused") end
-			if world.spawn_result then return world.spawn_result end
-			local handle = { path = path, args = args, done = done, private = private, settled = false,
-				observers = {} }
-			handle.isSettled = function()
-				if world.settled_raise then error("refused") end
-				return handle.settled
-			end
-			handle.onSettled = function(observer)
-				if world.handle_register_raise then error("refused") end
-				handle.observers[#handle.observers + 1] = observer
-				return world.handle_observed
-			end
-			world.spawns[#world.spawns + 1] = handle
-			return handle
-		end }
-		package.loaded["core.process.adapters.task_lifecycle"] = {
-			start = function(handle, label)
-				world.started[#world.started + 1] = { handle, label }
-				if world.start_hook then world.start_hook(handle) end
-				if world.start_raise then error("refused") end
-				return world.start_result
-			end,
-			terminate = function(handle, label)
-				world.terminated[#world.terminated + 1] = { handle, label }
-				if world.terminate_raise then error("refused") end
-				return world.terminate_result
-			end,
-		}
-		package.loaded["core.events.timer_scheduler"] = {
-			now_ns = function()
-				if world.clock_raise then error("refused") end
-				return world.clock and world.clock * 1e9
-			end,
-			after = function(delay, fn)
-				if world.after_raise then error("refused") end
-				if world.after_result ~= nil then return world.after_result, world.committed end
-				local timer = { delay = delay, fn = fn, cancels = 0 }
-				world.timers[#world.timers + 1] = timer
-				return timer, world.committed
-			end,
-			onSettled = function(timer, observer)
-				timer.observer = observer
-				return world.timer_observed
-			end,
-			cancel = function(timer)
-				timer.cancels = timer.cancels + 1
-				if world.cancel_raise then error("refused") end
-				return world.cancel_result
-			end,
-		}
-		package.loaded["ai.adapters.native_python_probe"] = nil
-		helpers.load_with_stubs("ai.adapters.native_python_probe")
-		hs.fs.pathToAbsolute = function()
-			if world.absolute_raise then error("refused") end
-			return world.absolute
-		end
-		body(require("ai.adapters.native_python_probe"), world)
-	end)
-end
+local Probe = require("tests.support.ai.native_probe_fixture")
+local NAMESPACE = Probe.NAMESPACE
+local CANDIDATE = Probe.CANDIDATE
+local ARM_HEADER = Probe.ARM_HEADER
+local with_probe = Probe.with_scripted_probe
 
 local function get(probe, remaining, deadline)
 	return probe.get(CANDIDATE, NAMESPACE, "arm64", remaining, deadline)
@@ -107,6 +24,17 @@ local function finish(world, status, stdout, stderr)
 	local handle = world.spawns[#world.spawns]
 	handle.settled = true
 	handle.done(status or 0, stdout or ARM_HEADER, stderr or "")
+end
+
+local function outcome(status, stdout, stderr)
+	local result
+	with_probe(function(probe, world)
+		helpers.assert_eq(select(2, get(probe)), "pending")
+		finish(world, status, stdout, stderr)
+		result = get(probe)
+		helpers.assert_eq(#world.spawns, 1, "a settled outcome is cached, not probed again")
+	end)
+	return result
 end
 
 helpers.describe("native header probe admission", function()
@@ -168,7 +96,9 @@ helpers.describe("native header probe admission", function()
 			helpers.assert_eq(#world.spawns, 1, "a zero clock is a valid origin")
 		end)
 	end)
+end)
 
+helpers.describe("native header probe snapshot", function()
 	helpers.it("refuses a snapshot that is not an exact private executable file", function()
 		local cases = {
 			function(w) w.absolute_raise = true end,
@@ -223,17 +153,6 @@ helpers.describe("native header probe admission", function()
 end)
 
 helpers.describe("native header probe result", function()
-	local function outcome(status, stdout, stderr)
-		local result
-		with_probe(function(probe, world)
-			helpers.assert_eq(select(2, get(probe)), "pending")
-			finish(world, status, stdout, stderr)
-			result = get(probe)
-			helpers.assert_eq(#world.spawns, 1, "a settled outcome is cached, not probed again")
-		end)
-		return result
-	end
-
 	helpers.it("admits only a clean native header", function()
 		helpers.assert_eq(outcome(0, ARM_HEADER, ""), CANDIDATE)
 		helpers.assert_nil(outcome(1, ARM_HEADER, ""))
@@ -267,7 +186,9 @@ helpers.describe("native header probe result", function()
 			helpers.assert_nil(get(probe))
 		end)
 	end)
+end)
 
+helpers.describe("native header probe cache", function()
 	helpers.it("probes again only when the file identity changes", function()
 		for _, field in ipairs({ "dev", "ino", "size", "modification", "change" }) do
 			with_probe(function(probe, world)
@@ -365,7 +286,9 @@ helpers.describe("native header probe retirement", function()
 			helpers.assert_eq(#world.spawns, 2)
 		end)
 	end)
+end)
 
+helpers.describe("native header probe termination", function()
 	helpers.it("terminates on the deadline timer and accepts no result afterwards", function()
 		with_probe(function(probe, world)
 			get(probe)
@@ -431,7 +354,9 @@ helpers.describe("native header probe retirement", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("native header probe unstartable attempts", function()
 	helpers.it("abandons an unstartable attempt without launching", function()
 		local cases = {
 			function(w) w.handle_observed = false end,
