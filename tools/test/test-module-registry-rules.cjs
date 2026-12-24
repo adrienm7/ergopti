@@ -29,6 +29,8 @@ const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
 const PACKAGES = repoPaths.rel('packages');
 const { SCHEMA_REL } = modules;
+assert.equal(modules.DEFAULT_ENTRY, 'src/common/index.js');
+assert.equal(SCHEMA_REL, 'manifest/module.schema.json');
 const text = (...lines) => lines.join('\n');
 
 // ==============================
@@ -57,6 +59,10 @@ const SCHEMAS = [
 	[{ minLength: 2 }, 'ab', []],
 	[{ minLength: 2 }, 'a', ['(root): must hold at least 2 characters']],
 	[{ minLength: 2 }, 3, []],
+	[{ pattern: '^a$' }, 3, []],
+	[{ minLength: 2 }, [], []],
+	[{ pattern: 'a' }, 'a', []],
+	[{ minItems: 1 }, {}, []],
 	[{ pattern: '^a$' }, 'a', []],
 	[{ pattern: '^\\p{L}$' }, 'é', []],
 	[{ pattern: '^a$' }, 'b', ['(root): must match ^a$']],
