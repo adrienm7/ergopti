@@ -261,6 +261,7 @@ _LORT_RetireCallbacks() {
 		AssertEqual(0, W.Owner.Options["on_error"])
 		W.Take()
 		AssertEqual(false, W.Run(), "a retired owner launches nothing")
+		AssertEqual(false, W.Owner.Start(0, 0), "and does not even read what it is asked")
 		AssertEqual("", W.Take())
 		AssertEqual(true, W.Owner.RetireCallbacks(), "the receiver is optional")
 	} finally {
