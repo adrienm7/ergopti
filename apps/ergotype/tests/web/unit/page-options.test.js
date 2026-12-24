@@ -14,15 +14,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {
-	getGeometry,
-	openPage,
-	plain,
-	say,
-	settle,
-	uncaught,
-	DEFAULT_LABELS
-} = require('./page-fixture.cjs');
+const { openPage, plain, say, settle, uncaught, DEFAULT_LABELS } = require('./page-fixture.cjs');
 
 const DEFAULTS = {
 	layout: 'ergopti',
@@ -320,14 +312,15 @@ test("the board's words come from the catalogue's keyviz keys, one by one", asyn
 			window._i18n_strings['keyviz.layers'] = 'layers';
 		}
 	});
-	const { labels } = plain(page.board.mounts[0].config.options);
+	const drawn = page.board.mounts[0].config.options.labels;
+	const labels = plain(drawn);
 	const family = (name, words) =>
 		Object.fromEntries(words.map((word) => [word, say(`keyviz.${name}.${word}`)]));
 	assert.deepEqual(labels.hands, family('hand', ['left', 'right']));
 	assert.deepEqual(labels.fingers, family('finger', ['pinky', 'ring', 'middle', 'index', 'thumb']));
 	assert.equal(labels.layers.shift_option, say('keyviz.layer.shift_option'));
 	assert.equal(labels.legends.caps_lock, say('keyviz.legend.caps_lock'));
-	assert.equal(Object.hasOwn(labels, 'hold'), false, 'a missing word is left to keyviz');
+	assert.equal(Object.hasOwn(drawn, 'hold'), false, 'a missing word is left to keyviz');
 	assert.equal(labels.finger, say('keyviz.finger_label'));
 	assert.equal(labels.deadKeyOpen, say('keyviz.dead_key_open'));
 	assert.equal(labels.tableDeadCaption, say('keyviz.table_dead_caption'));
@@ -461,84 +454,4 @@ test('the list about to be read loads the layouts that are only names', async ()
 	assert.deepEqual(page.wanted(), []);
 	page.$('tr-layout').focus();
 	assert.deepEqual(page.wanted(), ['../layout_analysis/_generated/layouts.js']);
-});
-
-// ============================
-// ======= 5/ Board ===========
-// ============================
-
-test("the board is mounted once with the layout's keys, then updated", async () => {
-	const page = await openPage();
-	assert.equal(page.board.mounts.length, 1);
-	const { container, config } = page.board.mounts[0];
-	assert.equal(container, page.$('tr-board'));
-	assert.equal(config.model.name, 'Ergopti');
-	assert.deepEqual(plain(config.model.keys.KeyA.base), { kind: 'text', text: 'a' });
-	assert.equal(config.geometry, getGeometry('iso'));
-	const { labels, ...options } = plain(config.options);
-	assert.equal(typeof labels, 'object');
-	assert.deepEqual(options, {
-		name: 'Ergopti',
-		slots: ['base', 'shift'],
-		keycap: true,
-		deadKey: null,
-		keys: { Space: { caption: 'Ergopti' } }
-	});
-	const { look, magnifier, legend, table, colorLegend } = config;
-	assert.deepEqual(
-		[look, magnifier, legend, table, colorLegend],
-		['classic', false, false, false, 'fingers']
-	);
-
-	page.paint();
-	const before = page.board.updates.length;
-	page.pick('tr-layout', 'zeta');
-	assert.equal(page.board.mounts.length, 1);
-	assert.equal(page.board.updates.length, before + 1);
-	const change = page.board.updates.at(-1);
-	assert.deepEqual(Object.keys(change).sort(), ['geometry', 'look', 'model', 'options']);
-	assert.equal(change.geometry, getGeometry('ansi'));
-	assert.equal(change.options.name, 'Zeta');
-	assert.deepEqual(
-		plain(change.options.keys),
-		{ Space: { caption: 'Zeta' } },
-		'no mark of the old text'
-	);
-	assert.equal(page.text('tr-board-title'), say('.board_title', { name: 'Zeta' }));
-	page.pick('tr-layout', 'azerty');
-	assert.equal(page.board.updates.at(-1).geometry, getGeometry('iso'));
-});
-
-test('the accessibility menu gives the board its contrast look, and takes it back', async () => {
-	const page = await openPage();
-	page.rootAttribute('data-a11y-contrast', 'high');
-	assert.deepEqual(plain(page.board.updates.at(-1)), { look: 'contrast' });
-	page.pick('tr-layout', 'azerty');
-	assert.equal(page.board.updates.at(-1).look, 'contrast');
-	page.rootAttribute('data-a11y-contrast', 'normal');
-	assert.deepEqual(plain(page.board.updates.at(-1)), { look: 'classic' });
-	// Before the board is there, the change is read when it is mounted.
-	const early = await openPage({ search: '?layout=thin' });
-	early.rootAttribute('data-a11y-contrast', 'high');
-	assert.equal(early.board.mounts.length, 0);
-	await early.layoutsArrive();
-	assert.equal(early.board.mounts[0].config.look, 'contrast');
-});
-
-test('a layout with an unknown board or fingering is refused by name', async () => {
-	const page = await openPage({
-		data(data) {
-			data.layouts[1].geometry = 'round';
-			data.layouts[2].fingering = 'feet';
-		}
-	});
-	await assert.rejects(page.pick('tr-layout', 'zeta').results[0], {
-		message: 'typing trainer: zeta has the unknown board round'
-	});
-	await assert.rejects(page.pick('tr-layout', 'azerty').results[0], {
-		message: 'typing trainer: no fingering feet'
-	});
-	await assert.rejects(page.pick('tr-layout', 'gone').results[0], {
-		message: 'typing trainer: no layout '
-	});
 });

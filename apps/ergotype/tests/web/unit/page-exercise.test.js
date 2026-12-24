@@ -15,7 +15,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
-	framingDocument,
+	fakeDocument,
 	openPage,
 	plain,
 	say,
@@ -131,6 +131,39 @@ test('a whole text is read from the site and named with its source and licence',
 	assert.equal(page.$('tr-source').hidden, true);
 	await settle();
 	assert.equal(page.$('tr-source').hidden, true);
+});
+
+test('a text still loading names no source under the drill picked meanwhile', async () => {
+	const page = await openPage({ text: 'ab.' });
+	page.click('tr-new');
+	page.pick('tr-drill', 'words_100');
+	await settle();
+	assert.equal(page.$('tr-source').hidden, true);
+});
+
+test('a word table that cannot be loaded is said', async () => {
+	// The script of the table fails to load, or loads and defines no table.
+	for (const end of ['onerror', 'onload']) {
+		let page;
+		const reasons = await uncaught(async () => {
+			page = await openPage({ tables: null });
+			page.script('fr_books_words.js')[end]();
+		});
+		assert.deepEqual(reasons, []);
+		assert.equal(refusal(page), say('.error.corpus_unavailable'));
+		assert.equal(page.field().disabled, true);
+	}
+	// The app's host answers but ran no table.
+	const messageHandlers = { ergotype_bridge: { postMessage() {} } };
+	const mute = await openPage({
+		tables: null,
+		before: (window) => (window.webkit = { messageHandlers })
+	});
+	mute.window.initData({});
+	await settle();
+	mute.window.studioCorpus({ request: 1, ok: true });
+	await settle();
+	assert.equal(refusal(mute), say('.error.corpus_unavailable'));
 });
 
 test('a text that cannot be read or typed says so', async () => {
@@ -319,16 +352,16 @@ test('a layout chosen while another loads is the one trained', async () => {
 
 test('the field takes the keyboard on open, unless a control holds it', async () => {
 	const page = await openPage({ text: 'ab.' });
-	assert.equal(page.document.activeElement, page.field());
+	assert.equal(page.holder(), 'tr-input');
 	const busy = await openPage({ wait: false });
 	busy.$('tr-layout').focus();
 	await settle();
 	assert.equal(busy.field().disabled, false);
-	assert.equal(busy.document.activeElement, busy.$('tr-layout'));
+	assert.equal(busy.holder(), 'tr-layout');
 	const nobody = await openPage({ wait: false });
 	nobody.document.activeElement = null;
 	await settle();
-	assert.equal(nobody.document.activeElement, nobody.field());
+	assert.equal(nobody.holder(), 'tr-input');
 });
 
 test('a button gives the keyboard to the field once, not for good', async () => {
@@ -338,21 +371,21 @@ test('a button gives the keyboard to the field once, not for good', async () => 
 	page.$('tr-restart').focus();
 	page.click('tr-restart');
 	assert.deepEqual(page.progress(), ['', '', 'a', 'b.']);
-	assert.equal(page.document.activeElement, page.field());
+	assert.equal(page.holder(), 'tr-input');
 	page.$('tr-new').focus();
 	page.click('tr-new');
 	await settle();
-	assert.equal(page.document.activeElement, page.field());
+	assert.equal(page.holder(), 'tr-input');
 	drill.focus();
 	page.windowEvent('focus');
-	assert.equal(page.document.activeElement, drill, 'a control in use keeps the keyboard');
+	assert.equal(page.holder(), 'tr-drill', 'a control in use keeps the keyboard');
 	page.pick('tr-drill', 'words_100');
 	await settle();
-	assert.equal(page.document.activeElement, drill);
+	assert.equal(page.holder(), 'tr-drill');
 	// The window back in front gives it back when nobody holds it.
 	page.document.activeElement = page.document.body;
 	page.windowEvent('focus');
-	assert.equal(page.document.activeElement, page.field());
+	assert.equal(page.holder(), 'tr-input');
 });
 
 test('a restart asked for while a text is written waits for that text', async () => {
@@ -362,7 +395,7 @@ test('a restart asked for while a text is written waits for that text', async ()
 	assert.equal(page.field().disabled, true);
 	page.$('tr-drill').focus();
 	await settle();
-	assert.equal(page.document.activeElement, page.field());
+	assert.equal(page.holder(), 'tr-input');
 });
 
 test('the keyboard is not taken before the page around is loaded', async () => {
@@ -374,14 +407,14 @@ test('the keyboard is not taken before the page around is loaded', async () => {
 		}
 	});
 	assert.equal(page.field().disabled, false);
-	assert.equal(page.document.activeElement, page.document.body);
+	assert.equal(page.holder(), 'body');
 	page.document.readyState = 'complete';
 	page.windowEvent('load');
-	assert.equal(page.document.activeElement, page.field());
+	assert.equal(page.holder(), 'tr-input');
 	// That wait is over with the first load.
 	page.document.activeElement = page.document.body;
 	page.windowEvent('load');
-	assert.equal(page.document.activeElement, page.document.body);
+	assert.equal(page.holder(), 'body');
 });
 
 test('a load that ends while the field is disabled keeps the wish for the keyboard', async () => {
@@ -403,19 +436,19 @@ test('a load that ends while the field is disabled keeps the wish for the keyboa
 	page.script('layouts.js').onload();
 	await settle();
 	assert.equal(page.field().disabled, false);
-	assert.equal(page.document.activeElement, page.field());
+	assert.equal(page.holder(), 'tr-input');
 });
 
 test('framed, the page around has its say on the keyboard', async () => {
 	const open = async (hold) => {
-		const host = framingDocument();
+		const host = fakeDocument();
 		const frame = host.createElement('iframe');
 		const search = host.createElement('input');
 		host.body.append(frame, search);
 		hold(host, frame, search);
 		return openPage({ text: 'ab.', before: (window) => (window.frameElement = frame) });
 	};
-	const focused = (page) => page.document.activeElement === page.field();
+	const focused = (page) => page.holder() === 'tr-input';
 	assert.equal(focused(await open(() => {})), true, 'nobody holds it');
 	assert.equal(focused(await open((host, frame) => frame.focus())), true, 'this frame holds it');
 	const busy = await open((host, frame, search) => search.focus());
