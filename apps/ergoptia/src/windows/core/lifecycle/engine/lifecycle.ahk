@@ -1693,6 +1693,7 @@ Ergopti_OnShutdown(reason, code) {
 		catch as Err
 			try LoggerError("Lifecycle", "Keep-awake shutdown stop failed: {1}.", Err.Message)
 		KeystatsStopped := false
+		try KL_LetNextDriverIngest(TerminalHandoff is Map)
 		try KeystatsStopped := KL_Stop()
 		catch as Err
 			try LoggerError("Lifecycle", "Terminal keystats stop failed: {1}.", Err.Message)
