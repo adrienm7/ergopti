@@ -935,9 +935,6 @@
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/core/crypto/crypto.lua": {
 			"slash": 1
 		},
@@ -2383,6 +2380,9 @@
 			"slash": 1
 		},
 		"packages/services/ai/tests/common/unit/prompt_editor_save_vectors.json": {
+			"slash": 1
+		},
+		"packages/services/clipboard/src/macos/adapters/clipboard.lua": {
 			"slash": 1
 		},
 		"packages/services/i18n/catalog/common/locale_order.json": {

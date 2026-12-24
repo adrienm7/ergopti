@@ -10348,6 +10348,494 @@
 			}
 		},
 		{
+			"name": "clipboard",
+			"package_name": "@ergopti/clipboard",
+			"kind": "package",
+			"group": "services",
+			"parent": null,
+			"dir": "packages/services/clipboard",
+			"description": "Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A web page reaches the clipboard through the browser, and only on a user's gesture."
+				}
+			},
+			"entry": "packages/services/clipboard/src/linux/adapters/clipboard.lua",
+			"test": "npm run test:port-compliance",
+			"where": [
+				{
+					"task": "Change how the clipboard is read or given back on Windows",
+					"path": "src/windows/adapters/clipboard.ahk"
+				},
+				{
+					"task": "Change how the clipboard is read or given back on macOS",
+					"path": "src/macos/adapters/clipboard.lua"
+				},
+				{
+					"task": "Change how the clipboard is read or given back on Linux",
+					"path": "src/linux/adapters/clipboard.lua"
+				},
+				{
+					"task": "Let another macOS function borrow the clipboard",
+					"path": "src/macos/borrowers.lua"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/clipboard",
+				"summary": "Reads, writes and gives back the clipboard on each system, so a function can\nborrow it without losing what the user had copied.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "Several functions of the application use the clipboard for a moment: copying the\nselected text, pasting a text the layout cannot type, searching a selection. Each\none saves what the user had copied, uses the clipboard, then puts it back, images\nand files included where the system allows it. This package holds that access for\nthe three systems. It decides nothing about when to copy or paste: the functions\nthat borrow it do.\n\nThe drivers still load these files from the app tree, under their `clipboard/`\nfolder: each is a generated mount of this package (manifest/paths.json `mounts`,\nrestructure plan section 9.12), byte-identical, so the Lua module names, the\nAutoHotkey includes and the bundles are unchanged. Edit the files here, never a\nmount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "Each driver's `adapters/clipboard` implements the `Clipboard` port\n(`{ergoptia.shared}/core/ports/Clipboard.spec.js`): read, write, save, restore.\n`src/macos/borrowers.lua` says which function holds the clipboard, so that none\nsaves another's temporary text as the user's."
+					},
+					{
+						"heading": "Data",
+						"markdown": "None."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:port-compliance\n```\n\nIt holds the three drivers to the same port. The behaviour is tested on each\nsystem, in the driver's own `tests/` folder."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A function that borrows the clipboard: save, use, restore through\n  `adapters/clipboard`; on macOS also register it in `src/macos/borrowers.lua`.\n- A format to give back: change that system's adapter, and test it with a real\n  application on that system."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:port-compliance"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Lit, écrit et restitue le presse-papiers sur chaque système, pour qu’une fonction puisse l’emprunter sans perdre ce que l’utilisateur avait copié.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Plusieurs fonctions de l’application utilisent le presse-papiers un instant : copier le texte sélectionné, coller\nun texte que la disposition ne peut pas taper, chercher une sélection. Chacune garde ce que l’utilisateur avait\ncopié, se sert du presse-papiers, puis le remet en place, images et fichiers compris quand le système le permet.\nCe paquet réunit cet accès pour les trois systèmes. Il ne décide pas quand copier ou coller : c’est le rôle des\nfonctions qui l’empruntent.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans leur dossier `clipboard/`.\nChacun de ces dossiers est un montage généré à partir de ce paquet (`mounts` dans manifest/paths.json, plan de\nrestructuration, section 9.12). Comme il est identique à l’octet près, les noms des modules Lua, les inclusions\nAutoHotkey et les bundles n’ont pas changé. Les modifications se font ici, jamais dans un montage, que\n`npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Dans chaque pilote, `adapters/clipboard` réalise le port `Clipboard` : lire, écrire, garder, remettre. Ce port est\ndéfini dans `{ergoptia.shared}/core/ports/Clipboard.spec.js`.\n\nSur macOS, `src/macos/borrowers.lua` dit quelle fonction tient le presse-papiers. Aucune ne prend ainsi le texte\nprovisoire d’une autre pour celui de l’utilisateur."
+						},
+						{
+							"heading": "Données",
+							"markdown": "Aucune."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:port-compliance\n```\n\nIl tient les trois pilotes au même port. Le comportement se teste sur chaque système, dans le dossier `tests/` du\npilote."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Une fonction qui emprunte le presse-papiers : garder, utiliser, puis remettre avec `adapters/clipboard` ; sur\n  macOS, la déclarer aussi dans `src/macos/borrowers.lua`.\n- Un format à restituer : modifier l’adaptateur du système concerné, et l’essayer avec une vraie application sur ce\n  système."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: each driver's clipboard access."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "is_available",
+						"kind": "function",
+						"signature": "is_available()",
+						"description": "Whether a clipboard route exists on this session.",
+						"params": [],
+						"returns": {
+							"type": "boolean",
+							"description": "available, string|nil reason"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "read",
+						"kind": "function",
+						"signature": "read()",
+						"description": "Reads the clipboard.",
+						"params": [],
+						"returns": {
+							"type": "string",
+							"description": "The contents, or \"\" when empty or unreadable."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "restore_failures",
+						"kind": "function",
+						"signature": "restore_failures()",
+						"description": "How many previous clipboard contents could not be put back since the start.",
+						"params": [],
+						"returns": {
+							"type": "integer",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "arm_transient_hint",
+						"kind": "function",
+						"signature": "arm_transient_hint()",
+						"description": "Lets the payloads the driver pastes and then restores carry the hint.\nThe owner is probed at the first such write, not here, so boot spawns\nnothing. Raises when armed twice: one boot owns it.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "_reset_transient_hint_for_tests",
+						"kind": "function",
+						"signature": "_reset_transient_hint_for_tests()",
+						"description": "Restores the unarmed state (test seam).",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "read_checked",
+						"kind": "function",
+						"signature": "read_checked()",
+						"description": "Reads one trustworthy clipboard snapshot.",
+						"params": [],
+						"returns": {
+							"type": "string|nil",
+							"description": "error_message"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "read_for_display",
+						"kind": "function",
+						"signature": "read_for_display()",
+						"description": "Reads the clipboard to show it to the user, never a password manager's.\nThe types are checked before the text, so a secret is never read, and again\nafter it, since another owner may have taken the clipboard in between. A\nsession whose tool cannot list the types (xsel) answers nothing: it cannot\ntell a secret from a text.",
+						"params": [],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason \"empty\", \"concealed\" or \"unreadable\"."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "change_counter",
+						"kind": "function",
+						"signature": "change_counter()",
+						"description": "The clipboard's change counter, for the tap-hold copy check: the X11\nCLIPBOARD owner's TIMESTAMP (ICCCM), which a toolkit renews each time it\ntakes the selection, so copying the same text again still moves it; xclip\nreads it, and libX11 directly when xclip is absent\n(clipboard/adapters/x11_selection_stamp.lua). Wayland gives clients no timestamp:\nthere the count of selection changes a `wl-paste --watch` child saw\n(clipboard/adapters/wayland_selection_counter.lua) stands in, and a compositor with\nno data-control (GNOME) leaves it nil with its reason, the copy unchecked.\n  can never have one, \"unreadable\" when this read failed.",
+						"params": [],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Why there is none: \"unsupported\" when the session"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "has_primary_reader",
+						"kind": "function",
+						"signature": "has_primary_reader()",
+						"description": "Whether this session has a tool that can read the PRIMARY selection.",
+						"params": [],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "read_primary",
+						"kind": "function",
+						"signature": "read_primary()",
+						"description": "Reads the PRIMARY selection.",
+						"params": [],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Why the read failed."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "write",
+						"kind": "function",
+						"signature": "write(text)",
+						"description": "Writes the clipboard.\n\nThrough a heredoc rather than an argument: a replacement can contain\nnewlines, quotes and anything else a user typed into a TOML file, and an\nargument list is the wrong shape for arbitrary bytes.",
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "write_transient",
+						"kind": "function",
+						"signature": "write_transient(text)",
+						"description": "Writes a private text the user asked for: clipboard managers are asked not to\nkeep it, where the session's clipboard can carry that request.",
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "paste_keycode",
+						"kind": "function",
+						"signature": "paste_keycode()",
+						"description": "Resolves the paste shortcut before a caller's final native range observation.",
+						"params": [],
+						"returns": {
+							"type": "integer",
+							"description": "code Exact layout key or the adapter's canonical US fallback."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "new_paste_stage",
+						"kind": "function",
+						"signature": "new_paste_stage(text, sleep_ms, key_v, admission)",
+						"description": "Reserves reversible clipboard preparation before any desktop I/O starts.\nThe caller retains this owner across its final native range observation.",
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": "Private replacement bytes."
+							},
+							{
+								"name": "sleep_ms",
+								"type": "function",
+								"optional": false,
+								"description": "Existing blocking wait implementation."
+							},
+							{
+								"name": "key_v",
+								"type": "integer",
+								"optional": false,
+								"description": "Previously resolved paste shortcut."
+							},
+							{
+								"name": "admission",
+								"type": "function",
+								"optional": false,
+								"description": "Original write admission."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "stage Explicit prepare, paste and close lifetime."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "paste_text",
+						"kind": "function",
+						"signature": "paste_text(text, uinput, sleep_ms, admission)",
+						"description": "Delivers text by clipboard: save, set, paste, restore.\n\nThe restore is not optional. An expansion that eats whatever the user had\ncopied is a worse failure than one that does not fire, because the user does\nnot find out until they paste something else.",
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": "Text to deliver."
+							},
+							{
+								"name": "uinput",
+								"type": "table",
+								"optional": false,
+								"description": "Channel exposing emit(code, value)."
+							},
+							{
+								"name": "sleep_ms",
+								"type": "function",
+								"optional": false,
+								"description": "Blocking sleep, injected so this module owns no timer."
+							},
+							{
+								"name": "admission",
+								"type": "function|nil",
+								"optional": false,
+								"description": "Rechecks the retained destination after blocking phases."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "Fixed failure reason when clipboard restoration was refused."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "read_selection",
+						"kind": "function",
+						"signature": "read_selection(emit_combo, sleep_ms)",
+						"description": "Reads the focused selection by copying it, then puts the clipboard back.\nThe selection is left as it was, for a caller that replaces it later.",
+						"params": [
+							{
+								"name": "emit_combo",
+								"type": "function",
+								"optional": false,
+								"description": "combo -> boolean"
+							},
+							{
+								"name": "sleep_ms",
+								"type": "function",
+								"optional": false,
+								"description": "Blocking millisecond wait."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason \"no_selection\", or why the read failed."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "read_selection_uri_list",
+						"kind": "function",
+						"signature": "read_selection_uri_list(emit_combo, sleep_ms)",
+						"description": "Reads the file manager's selection by copying it: the text/uri-list it\npublishes on Ctrl+C, then puts the clipboard's text back. xsel cannot ask\nfor a target, so it has no route; the caller parses the list\n(_shared/core/fs/engine).",
+						"params": [
+							{
+								"name": "emit_combo",
+								"type": "function",
+								"optional": false,
+								"description": "combo -> boolean"
+							},
+							{
+								"name": "sleep_ms",
+								"type": "function",
+								"optional": false,
+								"description": "Blocking millisecond wait."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason \"no_file_selection\", or why the read failed."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "transform_selection",
+						"kind": "function",
+						"signature": "transform_selection(transform, emit_combo, sleep_ms, publication)",
+						"description": "Copies and replaces the focused selection while preserving the clipboard.",
+						"params": [
+							{
+								"name": "transform",
+								"type": "function",
+								"optional": false,
+								"description": "selected_text -> replacement_text"
+							},
+							{
+								"name": "emit_combo",
+								"type": "function",
+								"optional": false,
+								"description": "combo -> boolean"
+							},
+							{
+								"name": "sleep_ms",
+								"type": "function",
+								"optional": false,
+								"description": "Blocking millisecond wait."
+							},
+							{
+								"name": "publication",
+								"type": "table|nil",
+								"optional": false,
+								"description": "Original destination admission, retained through cleanup."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "i18n",
 			"package_name": "@ergopti/i18n",
 			"kind": "package",

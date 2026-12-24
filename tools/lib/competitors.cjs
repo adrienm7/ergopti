@@ -67,6 +67,7 @@ const INTERNAL_MODULES = Object.freeze({
 	corpus: 'Internal text corpora the analyzer and optimizer read; the analysis modules compare.',
 	format: 'The internal layout file format; the layouts and editor modules compare.',
 	generator: 'The build step that emits driver layout files; the layouts module compares.',
+	clipboard: 'The clipboard access the functions of the app share; nothing to choose instead.',
 	i18n: 'The internal translation tables of every surface; nothing to choose instead.',
 	'hotstrings-web': 'The browser adapter of the hotstrings engine; {hotstrings} compares.',
 	emulator:

@@ -141,6 +141,9 @@ apps/ergoptia/src/macos/ai/engine/managed-python-downloads.json
 **/linux/apps/encryptor.lua
 **/linux/apps/encryptor_core.lua
 **/linux/apps/strings.lua
+**/windows/clipboard/
+**/macos/clipboard/
+**/linux/clipboard/
 # Owned by codegen-where.cjs and codegen-glossary.cjs.
 docs/WHERE.md
 docs/glossary.md
