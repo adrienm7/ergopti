@@ -55,6 +55,7 @@ local function start_cases()
 		local called, reason = pcall(Focus.init, nil)
 		helpers.assert_eq(called, false)
 		helpers.assert_true(tostring(reason):find("needs its collaborators", 1, true) ~= nil, tostring(reason))
+		Focus.on_physical(World.evdev("AltRight"), 1)
 		for _, registry in ipairs({ false, {}, { keys = "none" } }) do
 			local deps = World.deps(world)
 			deps.registry = function() return registry end
@@ -68,7 +69,8 @@ local function start_cases()
 		Focus.on_focus("game")
 		helpers.assert_eq(world.take(), "refresh", "a new owner lists the layouts itself")
 		Focus.on_focus("game")
-		helpers.assert_eq(Focus.consume_resync({ code = World.evdev("Backquote") }), false, "no AltGr was pressed")
+		helpers.assert_eq(Focus.consume_resync({ code = World.evdev("Backquote") }), false,
+			"an AltGr pressed before the start is not followed")
 	end)
 
 	helpers.it("answers for no game and does nothing until it is started", function()
