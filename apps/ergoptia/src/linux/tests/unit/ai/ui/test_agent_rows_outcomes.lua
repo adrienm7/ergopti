@@ -10,7 +10,6 @@
 
 local helpers = require("tests.helpers")
 local i18n = require("core.i18n.engine.i18n")
-
 local SWAPPED = { "ai.engine.settings.agent_settings", "ai.ui.menu.agent_rows", "platform.focus.window_info" }
 
 --- Builds a fake settings owner and runs a body against a private rows module.
@@ -76,12 +75,11 @@ end
 local function model_row(system)
 	return system.menu[#system.menu]
 end
-
 local function ends_with(text, suffix)
 	return text:sub(-#suffix) == suffix
 end
 
-helpers.describe("agent rows: the systems", function()
+helpers.describe("agent rows: the systems (1/2)", function()
 	helpers.it("names each system's current backend and checks it", function()
 		with_world(function(w)
 			w.build()
@@ -147,7 +145,9 @@ helpers.describe("agent rows: the systems", function()
 			helpers.assert_eq(#w.prompts, 0)
 		end)
 	end)
+end)
 
+helpers.describe("agent rows: the systems (2/2)", function()
 	helpers.it("asks for another model showing the stored one", function()
 		with_world(function(w)
 			w.build()
@@ -202,7 +202,7 @@ helpers.describe("agent rows: the systems", function()
 	end)
 end)
 
-helpers.describe("agent rows: excluded applications", function()
+helpers.describe("agent rows: excluded applications (1/2)", function()
 	helpers.it("counts them and removes only the clicked one from the live list", function()
 		with_world(function(w)
 			w.apps = { "editor", "mail" }
@@ -269,7 +269,9 @@ helpers.describe("agent rows: excluded applications", function()
 			helpers.assert_eq(w.prompts[1].choices, {})
 		end)
 	end)
+end)
 
+helpers.describe("agent rows: excluded applications (2/2)", function()
 	helpers.it("adds the typed application trimmed and ignores nothing typed", function()
 		with_world(function(w)
 			w.build()
@@ -322,6 +324,109 @@ helpers.describe("agent rows: the mode and the parent", function()
 	helpers.it("builds nothing from a context the parent refuses", function()
 		with_world(function(w)
 			helpers.assert_nil(w.build(setmetatable({}, {})))
+		end)
+	end)
+end)
+
+helpers.describe("agent rows: a renderer that refuses a part", function()
+	--- Builds the menu with one declared part withheld by the renderer.
+	local function without(part, body)
+		with_world(function(w)
+			local ManifestMenu = require("menu.engine.manifest_menu")
+			local held = ManifestMenu.template_rows
+			ManifestMenu.template_rows = function(id, ...)
+				if id == part then return nil end
+				return held(id, ...)
+			end
+			local ok, err = pcall(function()
+				local row = w.build()
+				body(w, row)
+			end)
+			ManifestMenu.template_rows = held
+			helpers.assert_true(ok, tostring(err))
+		end)
+	end
+
+	local function titles(menu)
+		local out = {}
+		for index, row in ipairs(menu) do out[index] = row.title end
+		return table.concat(out, "|")
+	end
+
+	for _, part in ipairs({ "agent_linux_system_backend_record", "agent_system_model_controls",
+		"agent_linux_system_children", "agent_linux_system1_frame" }) do
+		helpers.it("leaves the system out rather than half built without " .. part, function()
+			without(part, function(w)
+				for _, row in ipairs(w.menu) do
+					helpers.assert_true(not row.title:find("Cloud", 1, true), titles(w.menu))
+				end
+			end)
+		end)
+	end
+
+	for _, part in ipairs({ "agent_linux_disabled_app_remove", "agent_linux_disabled_apps_children",
+		"agent_linux_disabled_apps_frame" }) do
+		helpers.it("leaves the excluded applications out without " .. part, function()
+			without(part, function(w)
+				helpers.assert_true(not titles(w.menu):find("(1)", 1, true), titles(w.menu))
+				helpers.assert_true(w.system1 ~= nil)
+			end)
+		end)
+	end
+end)
+
+helpers.describe("agent rows: small frames", function()
+	helpers.it("heads each system's frame with its own number", function()
+		with_world(function(w)
+			w.build()
+			helpers.assert_true(w.system1.title:find("1", 1, true) ~= nil, w.system1.title)
+			helpers.assert_true(w.system2.title:find("2", 1, true) ~= nil, w.system2.title)
+			helpers.assert_eq(w.mode_row.disabled == true, false)
+		end)
+	end)
+
+	helpers.it("leaves a system out without its Off row", function()
+		with_world(function(w)
+			local ManifestMenu = require("menu.engine.manifest_menu")
+			local held = ManifestMenu.check_row
+			ManifestMenu.check_row = function() return nil end
+			local ok, err = pcall(function()
+				w.build()
+				for _, row in ipairs(w.menu) do helpers.assert_true(not row.title:find("Cloud", 1, true), row.title) end
+			end)
+			ManifestMenu.check_row = held
+			helpers.assert_true(ok, tostring(err))
+		end)
+	end)
+
+	helpers.it("captions no model for an off system", function()
+		with_world(function(w)
+			w.build()
+			local title = model_row(w.system2).title
+			helpers.assert_true(ends_with(title, "()"), title)
+		end)
+	end)
+
+	helpers.it("draws no separator when nothing is excluded", function()
+		with_world(function(w)
+			w.apps, w.last = {}, nil
+			w.build()
+			helpers.assert_eq(#w.excluded.menu, 1)
+		end)
+	end)
+
+	helpers.it("ignores a typed identifier no window could have", function()
+		with_world(function(w)
+			w.build()
+			model_row(w.excluded).fn()
+			w.prompts[1].answer("a\1b")
+			helpers.assert_eq(#w.stored_apps, 0)
+		end)
+	end)
+
+	helpers.it("builds nothing without a context", function()
+		with_world(function(w)
+			helpers.assert_nil(w.module.build(nil, w.dialogs))
 		end)
 	end)
 end)

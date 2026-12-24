@@ -182,6 +182,16 @@ local SPEC = {
 	finish = add_refusals,
 }
 
+--- A change that rewrites what every later read of the preferences answers.
+--- @param rewrite function (values, source) -> values, source
+--- @return function change Applies it to a world.
+function M.rewriting(rewrite)
+	return function(world)
+		local many = world.preferences.get_many
+		world.preferences.get_many = function(paths) return rewrite(many(paths)) end
+	end
+end
+
 --- Runs body with a fresh engine over scripted runtime owners.
 --- @param opts table|nil { enabled?, prefs?, collision_frame?, init? (extra or false init options) }
 --- @param body function Receives the world.
