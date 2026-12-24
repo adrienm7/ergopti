@@ -1561,6 +1561,8 @@ body:has(> main.layout-analysis) {
 .la-leader dt {
 	color: var(--la-sub);
 	font-size: 0.9em;
+	hyphens: auto;
+	overflow-wrap: anywhere;
 }
 
 .la-leader dd {

@@ -701,8 +701,7 @@ button.tooltip {
 	text-align: start;
 	transform: none;
 	transition: opacity 0.2s;
-	/* Hidden by its opacity, not its visibility: the text stays the name of
-	   the mark that holds it, which the keyboard reaches. */
+	/* Hidden by its opacity: the text stays the name of the mark that holds it. */
 	white-space: normal;
 	width: max-content;
 	/* Above the sticky top bar (z-index 100) and any other overlay */
@@ -735,9 +734,7 @@ th .tooltip .tooltiptext {
 	opacity: 0.8;
 }
 
-/* An information mark takes the colour of the title or value it sits in, so
-   each card's mark wears that card's colour; every mark was the speed card's
-   orange, the hotstring and AI cards' included. */
+/* An information mark takes the colour of the title or value it sits in. */
 .stat-inline-tooltip {
 	color: inherit;
 }
@@ -803,7 +800,13 @@ h2 > .stat-inline-tooltip {
 }
 
 .is-narrow > .answer-figure {
+	container-type: inline-size;
 	margin-top: 0.75rem;
+}
+
+/* A doubled text on a phone: the number keeps to its card. */
+.is-narrow > .answer-figure strong {
+	font-size: min(2rem, 20cqi);
 }
 
 .is-narrow svg.is-donut {
