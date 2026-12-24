@@ -1,0 +1,14 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "macos",
+			"mutate": [
+				"packages/services/ai/src/macos/engine/api/**/*.lua",
+				"packages/services/ai/src/macos/adapters/**/*.lua"
+			],
+			"tests": ["{ergoptia.macos}/tests/unit/ai/**/*.lua"]
+		}
+	],
+	"equivalents": []
+}
