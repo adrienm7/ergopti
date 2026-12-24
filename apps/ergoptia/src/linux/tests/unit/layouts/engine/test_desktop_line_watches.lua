@@ -58,6 +58,11 @@ local function reading(name, kind)
 		helpers.assert_eq(watch.calls, 1, "neither half of a dropped line is an event")
 		watch.feed(kind.event .. "\n")
 		helpers.assert_eq(watch.calls, 2, "the next line is read again")
+		-- The newline that ends a dropped line may come alone.
+		watch.feed(string.rep("x", kind.bound + 1))
+		watch.feed("\n")
+		watch.feed(kind.event .. "\n")
+		helpers.assert_eq(watch.calls, 3)
 	end)
 
 	helpers.it(name .. ": keeps watching when its owner fails, and stops inside a burst when it says so", function()
@@ -79,6 +84,7 @@ local function ending(name, kind)
 		watch.owner.shutdown()
 		watch.owner.shutdown()
 		helpers.assert_eq(watch.events, kind.closed)
+		helpers.assert_eq(#watch.logged.info, 1, "the end is noted once")
 		watch.feed(kind.event .. "\n")
 		watch.stream.feed("late error")
 		helpers.assert_eq(watch.calls, 0)
@@ -137,21 +143,26 @@ local function kde()
 	helpers.it("follows a changed list of layouts too", function()
 		local watch = Stage.watching(Stage.KDE)
 		watch.feed("/Layouts: org.kde.KeyboardLayouts.layoutListChanged ()\n")
+		-- What gdbus prints around the signal is not part of it.
+		watch.feed("org.kde.KeyboardLayouts.layoutChanged\norg.kde.KeyboardLayouts.layoutChanged\n")
+		helpers.assert_eq(watch.calls, 3)
 		-- A signal of another interface that only resembles it is not one.
 		watch.feed("/Layouts: org.kde.KeyboardLayouts-layoutChanged ()\n")
-		helpers.assert_eq(watch.calls, 1)
+		helpers.assert_eq(watch.calls, 3)
 	end)
 
 	helpers.it("reports a monitor that raised, did not start or ended", function()
-		for level_cause, spawn in pairs({
-			["error EMFILE"] = function() error("EMFILE", 0) end,
-			["error ENOENT"] = function() return nil, "ENOENT" end,
+		for cause, spawn in pairs({
+			["EMFILE"] = function() error("EMFILE", 0) end,
+			["ENOENT"] = function() return nil, "ENOENT" end,
+			-- The first cause is the one named.
+			["code 127, signal 0"] = function(on_exit) on_exit(127, 0); return nil, "gone" end,
 		}) do
 			local Watch, logged = Logged.load(NAME)
 			local owner = Watch.new({ spawn = spawn })
 			helpers.assert_eq(owner.start(function() end), false)
 			helpers.assert_eq(owner.status(), "stopped")
-			assert_logged(logged, "error", level_cause:match("%S+$"))
+			assert_logged(logged, "error", cause)
 		end
 		local Watch, logged = Logged.load(NAME)
 		local events, exit, during = {}, nil, nil
