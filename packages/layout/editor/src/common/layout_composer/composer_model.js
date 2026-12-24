@@ -920,8 +920,16 @@ var LayoutComposer = (function () {
 	// ======= 5/ Compose =======
 	// ==========================
 
+	/**
+	 * The name of a source's action or state in the composed layout. A source id
+	 * may hold the separator, or end in half of it: an underscore followed by one,
+	 * or by the end, is written "_-", so the first separator always ends the id
+	 * and two sources never share a name.
+	 */
+	const renamed = (source, name) => source.replace(/_(?=[_-]|$)/g, '_-') + STATE_SEPARATOR + name;
+
 	const renameState = (source, state) =>
-		state === NEUTRAL_STATE ? NEUTRAL_STATE : source + STATE_SEPARATOR + state;
+		state === NEUTRAL_STATE ? NEUTRAL_STATE : renamed(source, state);
 
 	const textActionId = (text) =>
 		'c_' +
@@ -1009,7 +1017,7 @@ var LayoutComposer = (function () {
 			queue.push([sourceId, state]);
 		};
 		const copyAction = (sourceId, actionId) => {
-			const name = sourceId + STATE_SEPARATOR + actionId;
+			const name = renamed(sourceId, actionId);
 			if (hasOwn(actions, name)) return name;
 			actions[name] = {};
 			for (const [state, when] of Object.entries(sources[sourceId].actions[actionId])) {
@@ -1037,8 +1045,8 @@ var LayoutComposer = (function () {
 		for (let index = 0; index < queue.length; index++) {
 			const [sourceId, state] = queue[index];
 			const source = sources[sourceId];
-			const renamed = renameState(sourceId, state);
-			if (hasOwn(source.terminators, state)) terminators[renamed] = source.terminators[state];
+			const pending = renameState(sourceId, state);
+			if (hasOwn(source.terminators, state)) terminators[pending] = source.terminators[state];
 			const entries = hasOwn(source.compositions, state) ? source.compositions[state] : {};
 			for (const text of typed) {
 				if (!hasOwn(entries, text)) continue;
@@ -1050,7 +1058,7 @@ var LayoutComposer = (function () {
 				}
 				const made = entries[text];
 				if (!hasOwn(compositionsOf, text)) compositionsOf[text] = {};
-				compositionsOf[text][renamed] = {
+				compositionsOf[text][pending] = {
 					output: made.output,
 					next: made.next === '' ? '' : renameState(sourceId, made.next)
 				};
