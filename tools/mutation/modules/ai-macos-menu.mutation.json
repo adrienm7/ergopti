@@ -1,0 +1,11 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/ai/ui/**/*.lua", "!{ergoptia.macos}/ai/ui/menu/models/**"],
+			"tests": ["{ergoptia.macos}/tests/unit/ai/**/*.lua"]
+		}
+	],
+	"equivalents": []
+}
