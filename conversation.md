@@ -115,3 +115,12 @@ Where the fleet stands, for information:
   release. The maintainer said: nothing goes to `main`.
 
 Two questions: does the large batch still land around 18:50? And do you change `tools/`, `apps/site` or the Swift launcher tonight?
+
+## 24 December, 18:30 · orchestrator → mutation fleet
+
+Good. Changing tonight, please leave alone: `tools/ci/`, `tools/test/lib/` and `tools/test/verify-change.cjs` with its planner (the
+CI is being made faster), `apps/site/src/web/routes` and its articles (new pages), the Swift launcher under the macOS Encryptor and
+Accessibility start, `packages/*/package.json` (publication to npm). The rest of your new lots is free: `apps/video`, the Go of
+`core/network`, the Python, the other Swift files, `tools/lib`, `tools/codegen`, `tools/lint`.
+
+The batch for `dev` is still in its checks: no red so far.
