@@ -26,5 +26,83 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if to_type == \"\" then",
+			"original": "to_type == \"\"",
+			"replacement": "false",
+			"reason": "An empty prediction that skips this return overlaps nothing (every suffix tried is non-empty), so the general path returns the same (orig_deletes, \"\") and writes the same trace and done lines."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if to_type == \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty prediction that skips this return overlaps nothing (every suffix tried is non-empty), so the general path returns the same (orig_deletes, \"\") and writes the same trace and done lines. The one text equal to the replacement literal is an artefact of the operator."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if not ok_suffix_len or normalized_length > 40 then break end",
+			"original": "not ok_suffix_len or normalized_length > 40",
+			"replacement": "false",
+			"reason": "The loop below reads the map only up to search_limit = min(cb_len, 40), and suffix lengths never shrink as the suffix grows, so entries past 40 are never read; utf8_len never throws, so ok_suffix_len is always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if not ok_suffix_len or normalized_length > 40 then break end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The loop below reads the map only up to search_limit = min(cb_len, 40), and suffix lengths never shrink as the suffix grows, so entries past 40 are never read; utf8_len never throws, so ok_suffix_len is always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if not ok_suffix_len or normalized_length > 40 then break end",
+			"original": "40",
+			"replacement": "41",
+			"reason": "The loop below reads the map only up to search_limit = min(cb_len, 40), and suffix lengths never shrink as the suffix grows, so entries past 40 are never read; utf8_len never throws, so ok_suffix_len is always true."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "local best_physical_overlap = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only when best_normalized_overlap > 0, and both are then assigned together in the loop."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "local search_limit = math.min(cb_len, 40)",
+			"original": "40",
+			"replacement": "41",
+			"reason": "The map holds no entry past a normalized length of 40 (the loop above breaks first), so a 41st step finds raw_count nil."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/utils.lua",
+			"source": "if deletes == 0 and to_type ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "With an empty to_type the first character is \"\", which is not spacing, so the block changes nothing either way: the test against \"\" only saves work."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/manager_bridge.lua",
+			"source": "if type(deps.reload_extensions) ~= \"function\" then",
+			"original": "type(deps.reload_extensions) ~= \"function\"",
+			"replacement": "false",
+			"reason": "A missing reload then reaches pcall(nil), which fails and logs one error as the guard does; only the wording differs."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/manager_bridge.lua",
+			"source": "if editor_window then",
+			"original": "editor_window",
+			"replacement": "true",
+			"reason": "show_tab and show_nav return false before any effect when editor_window is false, so calling them from the manager window does nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/manager_bridge.lua",
+			"source": "local CORPUS_TEXT_REFUSAL = \"Refused a built-in corpus text read: only the editor window of a host that downloads them offers it, with a request number.\"",
+			"original": "\"Refused a built-in corpus text read: only the editor window of a host that downloads them offers it, with a request number.\"",
+			"replacement": "\"\"",
+			"reason": "Log wording: the constant is only passed as the format of a warning, and the level is asserted."
+		}
+	]
 }
