@@ -103,6 +103,7 @@ local function read_quoted(text, pos)
 					parts[#parts + 1] = utf8_bytes(code)
 				end
 			elseif escape:match("^[0-7]$") then
+				if pending_high then return nil, "unpaired surrogate at " .. index end
 				local octal = text:match("^[0-7][0-7]?[0-7]?", index + 1)
 				local code = tonumber(octal, 8)
 				-- Above 127 an octal escape is a NeXTSTEP-encoded byte, not Unicode.
