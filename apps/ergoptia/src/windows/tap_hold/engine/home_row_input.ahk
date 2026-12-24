@@ -102,10 +102,9 @@ _HomeRowReport(Path, Name, Detail) {
 _HomeRowScanCode(Code) {
 	static Codes := ""
 	if (Codes == "") {
-		global _SharedDir
 		Codes := Map()
-		for Name, Record in JsonParse(FileRead(_SharedDir . "\layouts\data\keycodes\physical_keys.json", "UTF-8"))["keys"]
-			if RegExMatch(Record.Get("ahk", ""), "^SC([0-9A-F]{3})$", &Found)
+		for Name, Native in PhysicalSlots.Load().Native
+			if RegExMatch(Native, "^SC([0-9A-F]{3})$", &Found)
 				Codes[Name] := Integer("0x" . Found[1])
 	}
 	return Codes.Get(Code, "")
@@ -392,10 +391,17 @@ _HomeRowLetTheKeysOut() {
 }
 
 ; Globals holding a function, so tests need neither wait nor press a key.
-global _HomeRowYield := () => Sleep(1)
+global _HomeRowYield := () => Sleep(TimingsGet("tap_hold", "home_row_yield_ms"))
 global _HomeRowTickNow := _TapHoldModifierTickNow
-global _HomeRowPressKey := (Key, Owner) => TapHoldSyntheticKeyDown(Key, Owner)
+global _HomeRowPressKey := _HomeRowPressOwned
 global _HomeRowReleaseKey := (Key, Owner, Unused) => _HomeRowReleaseOwned(Key, Owner, Unused)
+
+; Presses a modifier; the machine holds it only when its press is proven.
+_HomeRowPressOwned(Key, Owner) {
+	if !TapHoldSyntheticKeyDown(Key, Owner)
+		return false
+	return true
+}
 
 ; A lone Alt or Win release opens a menu, so it is masked first.
 _HomeRowReleaseOwned(Key, Owner, Unused) {
