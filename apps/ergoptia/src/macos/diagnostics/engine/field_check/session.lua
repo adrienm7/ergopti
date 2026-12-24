@@ -228,7 +228,7 @@ function M.fifo_safety(ports, report, finish)
 	local fifo = dir .. "/pipe"
 	local function cleanup()
 		ports.exec(RM, { "-rf", dir }, TOOL_SECONDS, function(code)
-			report.step("fifo_cleanup", code == 0 and PASS or FAIL, code == 0 and nil or "left_behind")
+			report.step("fifo_cleanup", code == 0 and PASS or FAIL, code ~= 0 and "left_behind" or nil)
 			finish()
 		end)
 	end
@@ -253,8 +253,9 @@ function M.fifo_safety(ports, report, finish)
 				report.step("fifo_append_refused", fs.append(fifo, "field run\n") == false and PASS or FAIL)
 				report.step("fifo_write_refused", fs.write(fifo, "field run\n") ~= true and PASS or FAIL)
 				local after_status, after_mode = fs.mode(fifo)
-				report.step("fifo_kept", after_status == "present" and after_mode == "named pipe" and PASS or FAIL,
-					after_status == "present" and nil or after_status)
+				local kept = after_status == "present" and after_mode == "named pipe"
+				-- A passing step carries no value; a replaced pipe still says what is there.
+				report.step("fifo_kept", kept and PASS or FAIL, not kept and after_status or nil)
 				-- A writer releases the reader, so nothing waits on the pipe.
 				ports.exec(SH, { "-c", ': > "$1"', "fifo_writer", fifo }, TOOL_SECONDS, function() cleanup() end)
 			end)
