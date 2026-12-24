@@ -378,9 +378,8 @@ Linux holds the capture gate, macOS the keymap's per-field claim (`set_recording
 `publish_focus`), Windows `platform/input/recording_field.ahk` (read by the layout rows, the dead keys, the number
 row and the hotstring watcher, next to the game mode gate). The Linux magic key prompt is asynchronous
 (`text_prompt.ask_async`), and so is every other tray text prompt since 2026-12-09 (`text_prompt.run` and
-`await` for the multi-dialog ones), so the emulation and the hotstrings type in them. Still blocking, outside the
-tray: the application dashboard's category and score prompts (`metrics/ui/metrics_apps/bridge.lua`, answered inside the
-flush-guarded request) and the AI agent's command dialog (`ergopti_hotstrings.lua` `ask_text`). Left: make those two prompts asynchronous too. The macOS check of a
+`await` for the multi-dialog ones). The application dashboard's category edit and the AI agent's command dialog follow
+since 2026-12-24: no text prompt blocks the daemon any more, so the emulation and the hotstrings type in all of them. The macOS check of a
 Karabiner-driven layout in the trigger field is `recording_field_karabiner` in TODO-tests-macos.md.
 
 ## CI acceptance

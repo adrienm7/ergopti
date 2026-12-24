@@ -139,6 +139,8 @@ local _live_config = nil
 -- clock and the system time zone.
 local _focused_window = nil
 local _ask_text = nil
+-- The llm_agent_command dialog waiting for its answer, one at a time.
+local _agent_command = nil
 local function SYSTEM_CLOCK() return os.time() end
 local _now = SYSTEM_CLOCK
 local _timezone = AgentSettings.timezone
@@ -719,6 +721,7 @@ function M.init(opts)
 	_capture_screen = type(options.capture_screen) == "function" and options.capture_screen or nil
 	_focused_window = type(options.focused_window) == "function" and options.focused_window or nil
 	_ask_text = type(options.ask_text) == "function" and options.ask_text or nil
+	_agent_command = nil
 	_now = type(options.now) == "function" and options.now or SYSTEM_CLOCK
 	_timezone = type(options.timezone) == "function" and options.timezone or AgentSettings.timezone
 	-- Live mode is a session state: every start begins with it off.
@@ -2908,7 +2911,8 @@ end
 --- typing or Escape supersede it; a stale answer is dropped.
 --- @param source string "selection" or "command".
 --- @param text string The source text.
---- @param opts table { chat, config, window? }
+--- @param opts table { chat, config, window?, focus? } focus is the field the
+---   request was made from, when a dialog of ours took the focus since.
 --- @return boolean requested
 local function run_agent(source, text, opts)
 	local config, chat = opts.config, opts.chat
@@ -2920,7 +2924,7 @@ local function run_agent(source, text, opts)
 	-- replace or rewrite what the actions are made from.
 	M.drop_vision("superseded")
 	M.drop_tone("superseded")
-	local epoch, meta = open_offer(action, i18n.get("sg_actions." .. action), chat.model, current_focus(), true)
+	local epoch, meta = open_offer(action, i18n.get("sg_actions." .. action), chat.model, opts.focus or current_focus(), true)
 	_suggestion_context.agent = { source = source, config = config }
 	-- The text, the window and the answer are the user's: only sizes are logged.
 	Logger.info(LOG, "Sending agent request (source=%s, backend=%s, model=%s, %d byte(s), %d tool(s)).",
@@ -2972,8 +2976,9 @@ function M.agent_selection()
 end
 
 --- The llm_agent_command action: System 2 reads a command the user types in a
---- dialog. Cancelling it, or confirming nothing, does nothing.
---- @return boolean requested True when the request was started.
+--- dialog. Cancelling it, or confirming nothing, does nothing. The dialog never
+--- blocks the daemon: the emulation and the hotstrings type in its field.
+--- @return boolean opened True when the dialog opened; the request follows its answer.
 function M.agent_command()
 	if _runtime_closed or _scope_owner then return false end
 	if not _ask_text then
@@ -2981,24 +2986,38 @@ function M.agent_command()
 		return false
 	end
 	if agent_refused("Agent command") then return false end
-	local chat, config = system2_chat("Agent command")
-	if not chat then return false end
+	if not system2_chat("Agent command") then return false end
 	if _is_secure_context() then
 		Logger.debug(LOG, "Agent command suppressed: secure field or excluded context.")
 		return false
 	end
+	if _agent_command then
+		Logger.info(LOG, "Agent command ignored: its dialog is already open.")
+		return false
+	end
 	-- Read before the dialog takes the focus: the context is where the user was.
-	local window = focused_window()
-	local ok, text = pcall(_ask_text, i18n.get("dialog.agent.command_title"), i18n.get("dialog.agent.command_prompt"))
-	if not ok then
-		Logger.error(LOG, "Agent command dialog failed: %s", tostring(text))
-		return false
-	end
-	if type(text) ~= "string" or not text:find("%S") then
-		Logger.info(LOG, "Agent command cancelled: nothing was typed.")
-		return false
-	end
-	return run_agent("command", text, { chat = chat, config = config, window = window })
+	local dialog = { window = focused_window(), focus = current_focus() }
+	_agent_command = dialog
+	local ok, opened = pcall(_ask_text, i18n.get("dialog.agent.command_title"), i18n.get("dialog.agent.command_prompt"),
+		function(text)
+			if _agent_command ~= dialog then return end
+			_agent_command = nil
+			if _runtime_closed or _scope_owner then return end
+			if type(text) ~= "string" or not text:find("%S") then
+				Logger.info(LOG, "Agent command cancelled: nothing was typed.")
+				return
+			end
+			-- The pause, the AI menu and System 2 may have changed while the user typed.
+			if agent_refused("Agent command") then return end
+			local current_chat, current_config = system2_chat("Agent command")
+			if not current_chat then return end
+			run_agent("command", text, { chat = current_chat, config = current_config,
+				window = dialog.window, focus = dialog.focus })
+		end)
+	if ok and opened == true then return true end
+	if _agent_command == dialog then _agent_command = nil end
+	if not ok then Logger.error(LOG, "Agent command dialog failed: %s", tostring(opened)) end
+	return false
 end
 
 --- Changes the agent's mode, from the menu or the toggle action. The automatic
