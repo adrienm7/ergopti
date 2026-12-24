@@ -110,21 +110,7 @@ local is_word_char = text_utils.is_hotstring_word_char
 --- @param s string UTF-8 string.
 --- @return table, number
 local function utf8_codepoints(s)
-	local cps = {}
-	local i = 1
-	while i <= #s do
-		local b = s:byte(i)
-		local len
-		if     b < 0x80 then len = 1
-		elseif b < 0xC0 then len = 1  -- Bare continuation byte — treat as single byte.
-		elseif b < 0xE0 then len = 2
-		elseif b < 0xF0 then len = 3
-		else                  len = 4
-		end
-		len = math.min(len, #s - i + 1)
-		cps[#cps + 1] = s:sub(i, i + len - 1)
-		i = i + len
-	end
+	local cps = Cascade.codepoints(s)
 	return cps, #cps
 end
 
@@ -135,7 +121,6 @@ end
 local function is_single_codepoint(s)
 	local size = #s
 	if size == 1 then return true end
-	if size > 4 then return false end
 	local first = s:byte(1)
 	if first < 0xC0 then return false end
 	return size <= (first < 0xE0 and 2 or first < 0xF0 and 3 or 4)
@@ -1071,10 +1056,9 @@ function M.new()
 		if first.final_result or first.is_private or first.has_key_tokens or first.action or first.template then return first end
 
 		local gate = options.cascade_gate
-		local consumed = options.terminator_consumed == true
 		local original_len = #_buf_cps
-		-- Carried even when its delimiter is consumed: the consumption is applied
-		-- once, at the end (see the tail of this function).
+		-- Carried even when its delimiter is consumed: on_char swallows it once, at
+		-- the end. No link ever takes it, so what on_char reported still holds.
 		local terminator = first.end_char and first.terminator or nil
 
 		-- The registry question of one step; the loop itself is the shared Cascade.
@@ -1159,12 +1143,6 @@ function M.new()
 		first.trigger = net_trigger
 		first.replacement = net_replacement
 		first.backspace_count = net_bc
-		-- A consumed terminator stays what on_char reported; a replayed one is
-		-- whatever the chain left at its tail.
-		if not consumed then
-			first.terminator = terminator
-			first.end_char = terminator ~= nil
-		end
 		first.final_result = net.final_result
 		first.cascade_steps = net.steps
 		return first
