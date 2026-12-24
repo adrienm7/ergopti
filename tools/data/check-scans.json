@@ -10311,6 +10311,10 @@
 			"source": "8d41a1bccfcf5d6e",
 			"scans": []
 		},
+		"layout-letters-type-alone": {
+			"source": "493b83bcabc55f83",
+			"scans": ["{layouts}/catalog/*.keylayout", "{packages}/*.XCompose", "{packages}/*.xkb"]
+		},
 		"layout-licences": {
 			"source": "5ad425149b153823",
 			"scans": []

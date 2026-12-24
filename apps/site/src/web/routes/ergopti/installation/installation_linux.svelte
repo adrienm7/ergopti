@@ -103,9 +103,7 @@
 	la copie des fichiers, l'installeur compile la disposition, seule puis à côté d'une autre (comme
 	<code>us</code>). Il ne déclare l'installation réussie que si ce type personnalisé est bien
 	présent. La réinstallation par-dessus une version précédente (y compris l'ancienne méthode)
-	nettoie automatiquement les restes de l'installation antérieure. Enfin, la variante « Ergopti++ »
-	n'est plus proposée à l'installation : elle sature la table XCompose ; utilisez Ergopti ou
-	Ergopti+.
+	nettoie automatiquement les restes de l'installation antérieure.
 </p>
 <p>
 	L'activation dans la session se fait toujours <strong>sans</strong> <code>sudo</code>. Sur GNOME
@@ -235,21 +233,5 @@
 		applications Electron comme VSCode. Ce problème implique que les touches mortes ne vont pas
 		fonctionner, de même pour les sorties de plusieurs caractères comme les ponctuations avec
 		espaces insécables automatiques. Il existe peut-être des workarounds.
-	</li>
-	<li>
-		Avec la version <ErgoptiPlus></ErgoptiPlus> directement intégrée au driver clavier (« Ergopti++ »),
-		il y a les mêmes problèmes que sur cette même version sur macOS. Cela inclut le fait qu'un appui
-		sur
-		<kbd>Entrée</kbd>
-		en état de touche morte envoie la touche morte, mais pas directement
-		<samp class="kbd-output">Entrée</samp>. Pour cela, il est nécessaire d'appuyer une deuxième fois
-		sur la touche. Ce problème peut probablement être résolu en utilisant un autre logiciel de
-		remappage de clavier, comme cela a été corrigé sur macOS. <br /> Un autre problème plus embêtant
-		est que la répétition de deux lettres ne fonctionne pas, notamment pour la lettre
-		<kbd>P</kbd>. Pour taper <samp class="kbd-output">PP</samp>, il faut appuyer quatre fois sur la
-		touche
-		<kbd>P</kbd>. Par conséquent, il est plutôt recommandé d'utiliser la version standard d'<Ergopti
-		></Ergopti> ou « Ergopti+ » (un seul +) avec le driver
-		<a href={resolve('/ergoptia')} class="link"><Ergoptia /></a>.
 	</li>
 </ul>

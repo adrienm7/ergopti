@@ -1202,6 +1202,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-reference-layouts.cjs"],
 			"repro": "npm run test:site-reference-layouts"
+		},
+		{
+			"id": "layout-letters-type-alone",
+			"ordinal": 978,
+			"name": "in every published layout of the three systems, a letter types itself at once and is never a dead key",
+			"cmd": "node",
+			"args": ["tools/test/test-layout-letters-type-alone.cjs"],
+			"repro": "npm run test:layout-letters-type-alone"
 		}
 	]
 }

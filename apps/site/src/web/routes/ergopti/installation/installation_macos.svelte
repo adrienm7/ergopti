@@ -116,26 +116,9 @@ brew install --cask ergoptiplus@dev   # versions de développement</code
 		ainsi que les petites modifications en
 		<kbd>AltGr</kbd> (<samp class="kbd-output">%</samp> à la place de <kbd>œ</kbd>,
 		<samp class="kbd-output">!</samp>
-		à la place de <kbd>ç</kbd>, etc.) ;
-	</li>
-	<li>
-		<strong>Ergopti++</strong> : Ergopti+ avec l'ajout de nombreuses touches mortes pour avoir directement
-		les roulements personnalisés dans le keylayout ;
+		à la place de <kbd>ç</kbd>, etc.).
 	</li>
 </ul>
-<p>
-	<strong>Ergopti++</strong> permet de rapidement tester les roulements personnalisés comme
-	<kbd>hc</kbd>
-	donnant <samp class="kbd-output">wh</samp> ou encore <kbd>(#</kbd> donnant
-	<samp class="kbd-output">("</samp>. Toutefois, elle entraîne certains petits problèmes. Parmi
-	ceux-ci, il y a le fait qu'il faut appuyer 2 fois sur <kbd>Entrée</kbd> pour valider la touche
-	morte et envoyer
-	<samp class="kbd-output">Entrée</samp>. Les touches mortes ne fonctionnent pas non plus sur
-	l'écran de verrouillage, ce qui peut carrément empêcher la saisie de son mot de passe. Enfin, la
-	fermeture automatique des parenthèses ne fonctionne pas dans les éditeurs de code. Pour toutes ces
-	raisons, il est donc conseillé de plutôt utiliser <strong>Ergopti+</strong> avec le driver
-	<a href={resolve('/ergoptia')} class="link"><Ergoptia /></a> pour y définir ces roulements.
-</p>
 <p>
 	Des <strong>variantes ANSI</strong> de ces dispositions sont également disponibles. En effet, sur
 	macOS, un clavier ANSI entraîne de petites différences dans l'arrangement des codes de touches. Si
