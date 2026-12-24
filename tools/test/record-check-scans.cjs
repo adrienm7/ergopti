@@ -36,7 +36,7 @@ const Scans = require('./lib/check-scans.cjs');
 const Guard = require('./lib/read-guard.cjs');
 const { loadInventory } = require('./lib/change-features.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
-const { createAddedModules, unrecordedModule } = require('./lib/module-reads.cjs');
+const { createAddedModules, unrecordedModules } = require('./lib/module-reads.cjs');
 
 const { foldersAbove } = Scans;
 const ROOT = repoPaths.REPO_ROOT;
@@ -45,6 +45,8 @@ const COPIES = new Set(['cp', 'tar', 'rsync', 'install', 'git']);
 // Measured over 863 checks: at 0.9 the record is twice as large for the same
 // selection, at 0.5 a push runs a sixth more seconds of checks.
 const MIN_SHARE = 0.75;
+// Fewer files of one name than this may share it by chance.
+const MIN_SAME_NAME = 3;
 // A check that runs longer is judged by its source beside what it read.
 // The installer sandboxes need ten minutes under strace.
 const TIMEOUT_MS = 20 * 60 * 1000;
@@ -90,6 +92,43 @@ function readEntries(read, all) {
 	);
 	const files = read.filter((file) => !isCovered(file, `*${path.posix.extname(file)}`));
 	return [...folders, ...files].map(fromPlace).sort();
+}
+
+/**
+ * The same entries, with the files of one name said once when the check reads nearly
+ * all there are. Each module.json was listed by its path: a new module left the entry
+ * incomplete, and a push of 45 minutes was refused for it (2026-12-24).
+ * @param {string[]} scans Entries of a check.
+ * @param {Map<string, string[]>} named Tracked files by name.
+ * @returns {string[]}
+ */
+function withNames(scans, named) {
+	const held = new Scans.Coverage();
+	for (const scan of scans) held.add(scan);
+	const listed = new Map();
+	for (const scan of scans.filter((entry) => !Scans.isPattern(entry) && !Scans.isName(entry))) {
+		const name = path.posix.basename(scan);
+		listed.set(name, (listed.get(name) ?? 0) + 1);
+	}
+	const isWhole = (name) => {
+		const files = named.get(name) ?? [];
+		return files.filter((file) => held.ownersOf(file)).length >= MIN_SHARE * files.length;
+	};
+	const names = [...listed]
+		.filter(([name, count]) => count >= MIN_SAME_NAME && isWhole(name))
+		.map(([name]) => name);
+	const isSaid = (scan) => !Scans.isPattern(scan) && names.includes(path.posix.basename(scan));
+	return [...scans.filter((scan) => !isSaid(scan)), ...names.map(Scans.everywhere)].sort();
+}
+
+/** The files of each name. */
+function byName(files) {
+	const named = new Map();
+	for (const file of files) {
+		const name = path.posix.basename(file);
+		named.set(name, [...(named.get(name) ?? []), file]);
+	}
+	return named;
 }
 
 /**
@@ -262,8 +301,11 @@ function recordText({ description, known, checks }) {
 }
 
 async function main() {
-	const known = Guard.trackedFiles();
+	// A file just written counts before it is staged: left out, the record made then
+	// missed the very module it was made for.
+	const known = Guard.trackedFiles(['--cached', '--others', '--exclude-standard']);
 	const tracked = [...known];
+	const named = byName(tracked);
 	const all = census(tracked);
 	const { checks: old, known: before } = Scans.readRecord();
 	const places = knownPlaces(tracked);
@@ -280,7 +322,7 @@ async function main() {
 		const isCurrent =
 			entry?.source === source &&
 			!mayReadAdded(sources, added) &&
-			unrecordedModule(entry.scans, sources, addedModules) === null;
+			unrecordedModules(entry, sources, addedModules).length === 0;
 		if (isCurrent && !again.has('--all') && !again.has(check.id)) entries.set(check.id, entry);
 		else waiting.push({ check, source });
 	}
@@ -293,18 +335,33 @@ async function main() {
 	const worker = async () => {
 		for (let next = waiting.shift(); next; next = waiting.shift()) {
 			const { id } = next.check;
-			entries.set(id, await entryOf(next.check, next.source, old[id]?.scans ?? [], entriesOf));
+			const entry = await entryOf(next.check, next.source, old[id]?.scans ?? [], entriesOf);
+			const unread = unrecordedModules(entry, checkSources(next.check), addedModules);
+			entries.set(id, unread.length > 0 ? { ...entry, unread } : entry);
 		}
 	};
 	await Promise.all(Array.from({ length: os.availableParallelism() }, worker));
-	const checks = Object.fromEntries([...entries].sort(([one], [other]) => (one < other ? -1 : 1)));
+	const checks = Object.fromEntries(
+		[...entries]
+			.map(([id, entry]) => [id, { ...entry, scans: withNames(entry.scans, named) }])
+			.sort(([one], [other]) => (one < other ? -1 : 1))
+	);
 	const description =
 		'Written by record-check-scans.cjs: the files and folders each JS check reads, observed by running it. Do not edit by hand.';
 	fs.writeFileSync(Scans.RECORD, recordText({ description, known: places, checks }));
 	console.log(`${entries.size} check(s) recorded.`);
 }
 
-module.exports = { census, filesRead, knownPlaces, mayReadAdded, readEntries, recordText };
+module.exports = {
+	byName,
+	census,
+	filesRead,
+	knownPlaces,
+	mayReadAdded,
+	readEntries,
+	recordText,
+	withNames
+};
 
 if (require.main === module)
 	main().catch((error) => {

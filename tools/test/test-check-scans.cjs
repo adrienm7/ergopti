@@ -47,13 +47,17 @@ for (const [driver, extension] of [
 			`a new ${driver} file in ${folder} runs the timer inventory`
 		);
 
-// 2/ Every check, for a new file of every folder it was seen scanning.
+// 2/ Every check, for a new file of every folder it was seen scanning, and for one of
+// every name it reads wherever it is.
+const plantedFor = (scan) => {
+	if (Scans.isName(scan)) return `planted/${path.posix.basename(scan)}`;
+	if (!Scans.isPattern(scan)) return expand(scan);
+	return `${expand(path.posix.dirname(scan))}/planted/new${path.posix.basename(scan).slice(1)}`;
+};
 let planted = 0;
 for (const { id } of checks)
 	for (const scan of record.checks[id]?.scans ?? []) {
-		const file = Scans.isPattern(scan)
-			? `${expand(path.posix.dirname(scan))}/planted/new${path.posix.basename(scan).slice(1)}`
-			: expand(scan);
+		const file = plantedFor(scan);
 		const [check] = checks.filter((one) => one.id === id);
 		const picked = Scans.checksScanning([check], [file], checkSources);
 		assert.equal(picked.length, 1, `${file} runs ${id}`);
@@ -67,6 +71,13 @@ assert.ok(
 	chosen(expand('{lab.ui}/layout_optimizer/optimizer_markup.js')).has(
 		idOf('test-studio-semantic-html.cjs')
 	)
+);
+
+// The registration file of a module that does not exist yet: the check that reads each
+// of them listed them one by one, and a push of 45 minutes was refused for the next.
+assert.ok(
+	chosen(`${rel('packages')}/planted/module.json`).has(idOf('test-commit-identity.cjs')),
+	'a new module runs the check that reads every module.json'
 );
 
 // 3/ A stale entry, a missing one, a folder that moved and a new place are judged by
@@ -162,6 +173,22 @@ assert.deepEqual(knownPlaces([...tree, 'top.ahk']), [
 assert.ok(mayReadAdded(sources, ['planted/three/*.ahk']), 'a folder added since is looked at');
 assert.ok(!mayReadAdded(sources, ['planted/three/*.toml']) && !mayReadAdded(sources, []));
 
+// 6a/ The files of one name are said once when nearly all of them were read.
+const modules = ['a', 'b', 'c', 'd'].map((name) => `planted/${name}/module.json`);
+const others = ['planted/a/x.json', 'planted/b/x.json', 'planted/c/y.json'];
+const namesOf = (scans, tracked = [...modules, ...others]) =>
+	Recorder.withNames(scans, Recorder.byName(tracked));
+assert.deepEqual(namesOf([...modules, others[0]]), ['**/module.json', others[0]]);
+assert.deepEqual(namesOf(modules.slice(1)), ['**/module.json'], 'most of them');
+assert.deepEqual(namesOf(modules.slice(2)), modules.slice(2), 'half of them');
+assert.deepEqual(namesOf(others.slice(0, 2)), others.slice(0, 2), 'two may share a name by chance');
+assert.deepEqual(
+	namesOf(['planted/a/*.json', ...modules.slice(1)]),
+	['**/module.json', 'planted/a/*.json'],
+	'those of a whole folder count, and the folder stays'
+);
+assert.deepEqual(namesOf(['**/module.json', others[0]]), ['**/module.json', others[0]]);
+
 // 6b/ An entry is incomplete once a script it holds loads a module it leaves out: the
 // check that runs the script did not change, so its own source says nothing.
 const program = rel('tools.ci', 'program.cjs');
@@ -170,13 +197,26 @@ const loaded = Modules.modulesOf(
 	"const a = require('./added.cjs');\nconst b = require('node:fs');\n\tconst c = require('./late.cjs');"
 );
 assert.deepEqual(loaded, [rel('tools.ci', 'added.cjs')], 'what it loads as it starts');
-const incomplete = (scans, source = '') =>
-	Modules.unrecordedModule(scans, [{ source }], (name) => (name === program ? loaded : []));
-assert.equal(incomplete([program]), loaded[0]);
-assert.equal(incomplete([program, loaded[0]]), null, 'recorded by its path');
-assert.equal(incomplete([program, rel('tools.ci', '*.cjs')]), null, 'recorded by its folder');
-assert.equal(incomplete([program], 'runs added.cjs'), null, 'named by the check');
-assert.equal(incomplete([rel('tools.ci', 'other.cjs')]), null, 'a script the check never opened');
+const lacks = (scans, source = '', unread = []) =>
+	Modules.unrecordedModules({ scans, unread }, [{ source }], (name) =>
+		name === program ? loaded : []
+	);
+assert.deepEqual(lacks([program]), loaded);
+assert.deepEqual(lacks([program, loaded[0]]), [], 'recorded by its path');
+assert.deepEqual(lacks([program, rel('tools.ci', '*.cjs')]), [], 'recorded by its folder');
+assert.deepEqual(lacks([program], 'runs added.cjs'), [], 'named by the check');
+assert.deepEqual(lacks([program], '', loaded), [], 'seen not to load it');
+assert.deepEqual(lacks([rel('tools.ci', 'other.cjs')]), [], 'a script the check never opened');
+// So is no entry of this branch, or the guard of the whole suite says it much later.
+const addedModules = Modules.createAddedModules();
+const lacking = checks.flatMap((check) =>
+	Modules.unrecordedModules(
+		record.checks[check.id] ?? { scans: [] },
+		checkSources(check),
+		addedModules
+	).map((module) => `${check.id} reads ${module}`)
+);
+assert.deepEqual(lacking, [], 'run npm run record:check-scans');
 
 // 7/ The record is JSON with one line for each check.
 const text = Recorder.recordText({ description: 'd', known: ['./*.md'], checks: { a: fresh } });
