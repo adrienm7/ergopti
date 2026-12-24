@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 
+/* global hostCatalogue -- declared in every host function by bindHostGlobals */
 'use strict';
 
 const assert = require('node:assert/strict');
@@ -437,10 +438,10 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 		id: 'layout_manager',
 		bridge: 'layout_manager_bridge',
 		// The hosts send the strings with the first state; the fake host reads
-		// the French catalogue the page is served beside.
+		// them as a native host does (hostCatalogue).
 		host: async function (message) {
 			if (!message || message.action !== 'ready') return;
-			const strings = await (await fetch('../../core/i18n/data/locales/fr.json')).json();
+			const strings = await hostCatalogue();
 			const layout = (id, name, version, sha256, author) => ({
 				id,
 				name,
