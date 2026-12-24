@@ -161,6 +161,16 @@ function M.new(options)
 		return true
 	end
 
+	--- Reports whether a pause published during a replay took its intent over.
+	--- @param token table Replayed intent.
+	--- @param replay_authorization integer Authorization the replay ran under.
+	--- @param epoch integer Epoch the replay was staged for.
+	--- @return boolean owned
+	local function newer_pause_owns(token, replay_authorization, epoch)
+		if current ~= token or token.cancelled == true then return false end
+		return token.authorization ~= replay_authorization or admission_epoch() ~= epoch
+	end
+
 	--- Re-authorizes and replays one committed intent after exact RESUMED.
 	--- @param stage table Settled staging descriptor.
 	--- @return boolean replayed
@@ -179,9 +189,16 @@ function M.new(options)
 			return replay(token, stage.epoch)
 		end, debug.traceback)
 		if not ok or replayed_or_error ~= true then
+			local superseded = newer_pause_owns(token, replay_authorization, stage.epoch)
 			token.authorization = token.authorization + 1
 			token.authorized = false
 			token.paused = true
+			-- A pause that landed inside the replay refused it: nothing failed, and
+			-- that pause's own resume replays the intent, still in debt.
+			if ok and superseded then
+				Logger.debug(LOG, "%s bootstrap replay left to the newer pause.", label)
+				return false
+			end
 			Logger.error(LOG, "%s bootstrap replay refused: %s.",
 				label, tostring(replayed_or_error))
 			consume_replay_failure(token, "replay refused")
