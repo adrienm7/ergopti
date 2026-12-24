@@ -1,4 +1,4 @@
---- tests/unit/i18n/test_macos_locale_mutation.lua
+--- tests/unit/core/i18n/test_macos_locale_mutation.lua
 
 --- ==============================================================================
 --- MODULE: macOS Locale Wiring Tests

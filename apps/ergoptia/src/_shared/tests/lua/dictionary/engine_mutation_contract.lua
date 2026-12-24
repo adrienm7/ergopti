@@ -88,6 +88,9 @@ local function construction_cases()
 		end)
 	end)
 
+end
+
+local function constant_cases()
 	helpers.it("names each missing or mistyped constant", function()
 		local function unread() error("a broken install reads no file") end
 		local function refused(change, message)
@@ -241,6 +244,7 @@ return function(shared_helpers)
 	raises = F.raises
 	engine_with = F.engine_with
 	construction_cases()
+	constant_cases()
 	shipped_data_cases()
 	language_policy_cases()
 	edit_cost_cases()

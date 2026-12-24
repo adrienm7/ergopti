@@ -1,4 +1,4 @@
---- tests/unit/i18n/test_macos_i18n_mutation.lua
+--- tests/unit/core/i18n/test_macos_i18n_mutation.lua
 
 --- ==============================================================================
 --- MODULE: macOS i18n Module Tests
