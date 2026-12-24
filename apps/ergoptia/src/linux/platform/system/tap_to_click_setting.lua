@@ -150,6 +150,10 @@ function M.parse_sway(text, name)
 			local config = input.libinput
 			if config.tap ~= "enabled" and config.tap ~= "disabled" then return unknown("sway reports no tap state") end
 			local map = config.tap_button_map == TapDetector.MAP_LMR and TapDetector.MAP_LMR or TapDetector.MAP_LRM
+			if config.send_events == "disabled_on_external_mouse" then
+				-- Whether sway counts a plugged mouse as external is its own decision.
+				return unknown("sway disables the touchpad when an external mouse is plugged in")
+			end
 			local sending = config.send_events == nil or config.send_events == "enabled"
 			return known(config.tap == "enabled" and sending, map, "sway")
 		end
