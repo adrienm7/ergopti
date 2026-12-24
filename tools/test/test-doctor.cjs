@@ -82,6 +82,10 @@ assert.match(
 	/Windows suite is deferred on this host: Wine is not installed; install it/
 );
 assert.match(problems({ hooksPath: null }), /npx husky install/);
+// The doctor names what the checks of its own platform declare, and nothing else.
+assert.ok(doctor.checkPrerequisites('linux').includes('dpkg-deb'));
+assert.ok(!doctor.checkPrerequisites('win32').includes('dpkg-deb'));
+assert.ok(doctor.checkPrerequisites('win32').includes('lua'));
 assert.match(problems({ dependencies: false }), /npm ci/);
 // The Windows driver runs no Lua: a Windows probe has no Lua versions to judge.
 const { lua, luajit, ...windowsVersions } = ready.versions;
