@@ -162,8 +162,9 @@ class PathTests(TreeTestCase):
     def test_layout_ids(self):
         for accepted in ("a", "ergol", "e_9"):
             self.assertIsNotNone(installer.LAYOUT_ID_RE.match(accepted))
-        for refused in ("", "9a", "_a", "Ergol", "a-b", "../a", "a b"):
-            self.assertIsNone(installer.LAYOUT_ID_RE.match(refused))
+        for refused in ("", "9a", "_a", "Ergol", "a-b", "../a", "a b", "ergol\n"):
+            with self.subTest(refused):
+                self.assertIsNone(installer.LAYOUT_ID_RE.match(refused))
 
 
 # ============================
@@ -220,6 +221,20 @@ class SharedFilesTests(TreeTestCase):
             "</description>\n        <languageList><iso639Id>fra</iso639Id>"
             "<iso639Id>eng</iso639Id></languageList>\n      </configItem>",
             text,
+        )
+
+    def test_the_registry_of_one_layout_without_language(self):
+        self.assertEqual(
+            installer.build_registry({"beta": {"name": "Beta"}}).split("  <layoutList>\n")[1],
+            "    <layout>\n"
+            "      <configItem>\n"
+            "        <name>beta</name>\n"
+            "        <shortDescription>bet</shortDescription>\n"
+            "        <description>Beta</description>\n"
+            "      </configItem>\n"
+            "    </layout>\n"
+            "  </layoutList>\n"
+            "</xkbConfigRegistry>\n",
         )
 
     def test_the_language_codes(self):
@@ -425,6 +440,15 @@ class InstallTests(TreeTestCase):
         )
         self.assertEqual(self.files(), {})
 
+    def test_symbols_without_a_section_are_refused(self):
+        self.convert()
+        (self.source / "ergol.xkb").write_text("// empty\n", encoding="utf-8")
+        self.assertEqual(
+            self.refused(3, "", self.install),
+            "the converted layout is inconsistent: symbols file declares no xkb_symbols section",
+        )
+        self.assertEqual(self.files(), {})
+
     def test_the_users_own_files_are_conflicts(self):
         self.convert()
         for name in ("symbols/ergol", "types/ergol", "compose/ergol.XCompose"):
@@ -466,6 +490,21 @@ class InstallTests(TreeTestCase):
         self.convert()
         self.replace(write_manifest={"side_effect": OSError("disk full")})
         self.refused(4, "", self.install)
+        self.assertEqual(self.files(), {})
+
+    def test_a_write_error_on_the_second_file_removes_the_first(self):
+        self.convert()
+        real = installer.write_text
+
+        def refuse_types(path, content):
+            if path.parent.name == "types":
+                raise OSError("disk full")
+            real(path, content)
+
+        self.replace(write_text={"side_effect": refuse_types})
+        self.assertEqual(
+            self.refused(4, "", self.install), "cannot write the user XKB tree: disk full"
+        )
         self.assertEqual(self.files(), {})
 
     def test_a_restoration_that_fails_says_so(self):
@@ -558,6 +597,14 @@ class UninstallTests(TreeTestCase):
             [owned(LayoutSpec(name)) for name in ("ergol", "ergol_live", "other")],
             [True, True, False],
         )
+
+    def test_a_file_of_the_user_named_like_the_live_slot_stays(self):
+        self.convert()
+        self.install()
+        own = self.root / "symbols/ergol_live"
+        installer.write_text(own, "mine")
+        installer.uninstall("ergol", self.root, self.home, deactivate=False)
+        self.assertEqual(self.files(), {"config/xkb/symbols/ergol_live": "mine"})
 
     def test_without_the_desktop(self):
         desktop = self.replace(deactivate_layouts={"return_value": CleanupStatus.CHANGED})
