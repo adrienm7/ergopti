@@ -78,8 +78,8 @@ _LXI_WarmupNoticeIsNotRepeated() {
 		Notice := "Ollama warmup in progress — prediction deferred (retry shortly)."
 		; Another test may have had the notice just now: it comes back within five
 		; seconds, and at once when none had it.
-		Deadline := A_TickCount + 10000
-		while (!World.Logged(Notice) && A_TickCount < Deadline) {
+		Started := A_TickCount
+		while (!World.Logged(Notice) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			World.Clear()
 			_LXF_Fire()
 		}

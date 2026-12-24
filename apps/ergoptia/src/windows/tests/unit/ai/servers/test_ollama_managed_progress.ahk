@@ -219,7 +219,7 @@ _NBW_RearmOnce(Rig, Native) {
 	Started := A_TickCount
 	while !Seen.Length && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(5)
-	Sleep(60)
+	Sleep(60)  ; host-bound: a run that must not come has no event to wait for
 	AssertEqual(1, Seen.Length, "each poll arms one more, never a repeating one")
 	_NFP_AssertList(["a", 2], Seen[1], "poll arguments")
 }

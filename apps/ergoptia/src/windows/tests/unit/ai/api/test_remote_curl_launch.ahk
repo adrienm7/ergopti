@@ -32,7 +32,7 @@ _LRC_Run(Body) {
 	}
 }
 
-_LRC_Reserve(Fx, Id := 201, TimeoutMs := 1500) {
+_LRC_Reserve(Fx, Id := 201, TimeoutMs := 1500) {  ; host-bound: the budget given to the code under test, nothing here waits for it
 	return _LLMRemote_ReserveRequest(Id, _LRL_Heard.Bind(Fx, "on_success"), _LRL_Heard.Bind(Fx, "on_fail"),
 		TimeoutMs, Fx.Tick, _LRL_Resolved())
 }

@@ -247,7 +247,7 @@ _LSSC_NativeDeadline(Answered) {
 		WaitingSince := A_TickCount
 		while Fired == 0 && A_TickCount - WaitingSince < (Answered ? 150 : TEST_NATIVE_SETTLE_TIMEOUT_MS)
 			Sleep(10)
-		Sleep(120)
+		Sleep(120)  ; host-bound: a run that must not come has no event to wait for
 		AssertEqual(Answered ? 0 : 1, Fired, "a deadline is a one-shot, and an answer retires it")
 	} finally {
 		Limits["local_server_port_scan_timeout_ms"] := Saved
