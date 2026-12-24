@@ -65,6 +65,16 @@ _TMIG_Values() {
 }
 Test("menu item reference: a manifest scalar is spelled as the reference writes it", _TMIG_Values)
 
+_TMIG_WholeFloats() {
+	for Row in [[100.0, "100"], [10.0, "10"], [-20.0, "-20"], [1.0, "1"], [102.5, "102.5"]]
+		AssertEqual(Row[2], MenuItemRef_ValueText(Row[1]), "the zeros of a whole number are digits, not decimals")
+	Root := Map("m", [Map("type", "choice", "id", "size", "choices", [Map("value", 1.0), Map("value", 100.0)])])
+	Resolved := MenuItemRef_Resolve(Root, "ahk", "m/size=100", &Code)
+	AssertEqual(100.0, Resolved is Map ? Resolved["choice_value"] : Code, "the reference names its own choice")
+	AssertEqual(1.0, MenuItemRef_Resolve(Root, "ahk", "m/size=1")["choice_value"], "and not its hundredfold")
+}
+Test("menu item reference: a whole float keeps its zeros (whole-float-2026-12-24)", _TMIG_WholeFloats)
+
 _TMIG_Rows() {
 	AssertEqual("a", MenuItemRef_RowName(Map("type", "command", "id", "a", "path", "p")))
 	AssertEqual("p", MenuItemRef_RowName(Map("type", "feature", "id", "a", "path", "p")))
