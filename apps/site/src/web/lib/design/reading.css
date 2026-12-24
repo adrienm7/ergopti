@@ -351,7 +351,9 @@
 		color: var(--ink);
 		display: flex;
 		font-size: var(--text-small);
+		hyphens: auto;
 		min-block-size: var(--target);
+		overflow-wrap: anywhere;
 		padding-inline: 1rem;
 		text-decoration: none;
 	}
