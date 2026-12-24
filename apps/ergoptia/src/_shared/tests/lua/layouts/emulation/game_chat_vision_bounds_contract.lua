@@ -35,7 +35,7 @@ end
 local function ref_cases(helpers)
 	helpers.it("accepts a reference inside its window only", function()
 		for _, over in ipairs({ {}, { x = 0, y = 0, width = 1, height = 1 }, { x = 0.5 }, { y = 0.75 },
-			{ threshold = 0.5 }, { threshold = 1 }, { detector = "template" }, { image = "A_1.-.png" } }) do
+			{ threshold = 0.5 }, { threshold = 1 }, { x = 1e-9, width = 1 }, { y = 1e-9, height = 1 }, { detector = "template" }, { image = "A_1.-.png" } }) do
 			helpers.assert_eq(Vision.valid_ref(ref(over)), true)
 		end
 		for index, over in ipairs({ { image = 3 }, { image = "a.jpg" }, { image = "a/b.png" }, { image = ".png" },
@@ -45,6 +45,7 @@ local function ref_cases(helpers)
 			helpers.assert_eq(Vision.valid_ref(ref(over)), false, "case " .. index)
 		end
 		helpers.assert_eq(Vision.valid_ref("ref"), false)
+		helpers.assert_eq(Vision.valid_ref(4), false)
 	end)
 
 	helpers.it("reads the five limits from the timings", function()
@@ -94,8 +95,21 @@ local function resolve_cases(helpers)
 			helpers.assert_nil(next(settings.apps))
 			helpers.assert_nil(next(Vision.resolve({ layout = { game_chat_vision = apps } }, default_for).apps))
 		end
-		helpers.assert_eq(pcall(Vision.resolve, nil, default_for), false)
-		helpers.assert_eq(pcall(Vision.resolve, {}, nil), false)
+		for _, case in ipairs({ { nil, default_for }, { {}, nil } }) do
+			local ok, failure = pcall(Vision.resolve, case[1], case[2])
+			helpers.assert_eq(ok, false)
+			helpers.assert_true(tostring(failure):find("parsed configuration", 1, true) ~= nil, tostring(failure))
+		end
+	end)
+
+	helpers.it("refuses a manifest that declares no interval", function()
+		local name = "settings.engine.features.manifest_data"
+		local saved = package.loaded[name]
+		package.loaded[name] = { features = {} }
+		local ok, failure = pcall(Vision.resolve, {}, default_for)
+		package.loaded[name] = saved
+		helpers.assert_eq(ok, false)
+		helpers.assert_true(tostring(failure):find("declares no " .. INTERVAL_KEY, 1, true) ~= nil, tostring(failure))
 	end)
 end
 
@@ -169,6 +183,19 @@ local function screen_cases(helpers)
 end
 
 local function region_cases(helpers)
+	helpers.it("accepts a one-pixel window and refuses a look narrower than one", function()
+		local pixel = { x = 0, y = 0, width = 1, height = 1 }
+		helpers.assert_eq(Vision.ref_of_selection(pixel, pixel, "i.png").width, 1)
+		local rect = assert(Vision.region(ref({ x = 0, y = 0, width = 1, height = 1 }), pixel, { max_region_px = 1 }))
+		helpers.assert_eq(rect.width, 1)
+		helpers.assert_eq(rect.height, 1)
+		for _, over in ipairs({ { x = 0.1, width = 0.1, y = 0, height = 1 }, { x = 0, width = 1, y = 0.1, height = 0.1 } }) do
+			local value, reason = Vision.region(ref(over), pixel, { max_region_px = 1 })
+			helpers.assert_nil(value)
+			helpers.assert_eq(reason, Vision.REASON_OUTSIDE_WINDOW)
+		end
+	end)
+
 	helpers.it("looks a quarter around the reference, inside the window", function()
 		local function expect(over, x, y, width, height)
 			local rect = assert(Vision.region(ref(over), FRAME, { max_region_px = 20000 }))
@@ -244,6 +271,18 @@ local function tracker_cases(helpers)
 		helpers.assert_eq(observe(tracker, Chat.GAME, true, 1050).visible, true)
 		Vision.key_changed(tracker, 2000, LIMITS)
 		helpers.assert_nil(observe(tracker, Chat.GAME, true, 3000).visible, "a chat key restarts the count")
+	end)
+
+	helpers.it("starts each count from nothing", function()
+		local one = { grace_ms = 50, confirmations = 1, budget_ms = 10, max_interval_ms = 500 }
+		helpers.assert_eq(Vision.observe(Vision.new(100), Chat.GAME, { visible = true }, 0, one).visible, true)
+		helpers.assert_nil(observe(Vision.new(100), Chat.CHAT, false).visible)
+		local tracker = Vision.new(100)
+		observe(tracker, Chat.GAME, false)
+		observe(tracker, Chat.GAME, true)
+		helpers.assert_eq(observe(tracker, Chat.GAME, true).visible, true)
+		Vision.key_changed(tracker, 1000, LIMITS)
+		helpers.assert_nil(observe(tracker, Chat.CHAT, false, 2000).visible)
 	end)
 
 	helpers.it("stops on a refused look and needs an outcome and an interval", function()

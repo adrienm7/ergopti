@@ -119,8 +119,11 @@ local function selection_cases(helpers)
 	end)
 
 	helpers.it("refuses to resolve without a configuration, defaults or a valid default", function()
-		helpers.assert_eq(pcall(Settings.resolve, nil, default_for), false)
-		helpers.assert_eq(pcall(Settings.resolve, {}, nil), false)
+		for _, case in ipairs({ { nil, default_for, "parsed configuration" }, { {}, nil, "manifest defaults" } }) do
+			local refused, reason = pcall(Settings.resolve, case[1], case[2])
+			helpers.assert_eq(refused, false)
+			helpers.assert_true(tostring(reason):find(case[3], 1, true) ~= nil, tostring(reason))
+		end
 		local ok, failure = pcall(Settings.resolve, {}, function(path)
 			if path == KEY.LAYOUT_ERGOPTI_BASE then return "yes" end
 			return DEFAULTS[path]

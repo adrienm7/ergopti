@@ -95,6 +95,19 @@ local SAVED = {
 }
 
 local function saved_cases(helpers)
+	helpers.it("names the second built-in as the settings do", function()
+		local variants = require("layouts.engine.emulation.settings").VARIANT_LAYOUTS
+		helpers.assert_eq(variants[PLUS.value], PLUS.value)
+		helpers.assert_eq(PLUS.label_key, "onboarding.layout.emulated_" .. PLUS.value)
+	end)
+
+	helpers.it("orders saved sources of one name by their file", function()
+		local opts, env = options({ snapshot = {} })
+		env.saved_list = { { file = "b", name = "Same", emulable = true }, { file = "a", name = "Same", emulable = true },
+			{ file = "c", name = "Same", emulable = true } }
+		helpers.assert_eq(field(Menu.picker_choices(opts), "id"), BUILT_INS .. " saved:a saved:b saved:c")
+	end)
+
 	helpers.it("lists saved sources after the built-ins, greyed with their reason", function()
 		local opts, env = options({ snapshot = {} })
 		env.saved_list = SAVED
