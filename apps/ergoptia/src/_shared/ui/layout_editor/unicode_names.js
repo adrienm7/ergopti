@@ -250,9 +250,9 @@ var UnicodeNames = (function () {
 		return /[*?]/.test(term) ? new RegExp(`(^|[ -])${body}($|[ -])`) : new RegExp(body);
 	}
 
-	/** The single code point a query names, if it is U+XXXX, 0xXXXX or one character. */
+	/** The single code point a query names: U+XXXX or 0xXXXX in any case, or one character. */
 	function queryPoint(query) {
-		const form = /^(?:U\+|0x)([0-9A-Fa-f]{1,6})$/.exec(query);
+		const form = /^(?:U\+|0x)([0-9A-F]{1,6})$/i.exec(query);
 		if (form) {
 			const point = parseInt(form[1], 16);
 			return point <= 0x10ffff ? point : null;
