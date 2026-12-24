@@ -55,8 +55,8 @@ local function stub_native(world)
 	package.loaded["core.ui.ui.builder"] = {
 		get_app_geometry = function() if not world.no_geometry then return { width = 1, height = 1 } end end,
 		get_app_frame = function(geometry) return { from = geometry } end,
-		force_focus = function(view, _, lifecycle)
-			world.focused_view, world.focus_owner = view, lifecycle.is_current
+		force_focus = function(view, minimized, lifecycle)
+			world.focused_view, world.seen.minimized, world.focus_owner = view, minimized, lifecycle.is_current
 			return world.focus_result
 		end,
 		show_webview = function(opts)
@@ -182,6 +182,7 @@ helpers.describe("typing trainer window (macOS): the open window", function()
 			window.open()
 			helpers.assert_eq(window.open(), true)
 			helpers.assert_true(rawequal(world.focused_view, world.views[1]))
+			helpers.assert_eq(world.seen.minimized, false)
 			local owner = world.focus_owner
 			helpers.assert_eq(owner(), true)
 			world.focus_result = false
