@@ -319,6 +319,17 @@
 			"context": {},
 			"input": "profile C:\\Users\\John Smith",
 			"expected": "profile C:\\Users\\<user>"
+		},
+		{
+			"id": "config_dir_names_like_object_members_are_masked",
+			"context": {
+				"home": "/home/jdoe",
+				"user": "jdoe",
+				"config_dir": "/home/jdoe/.config/ergoptia",
+				"case_insensitive": false
+			},
+			"input": "Read /home/jdoe/.config/ergoptia/hotstrings/constructor/__proto__ and ~/.config/ergoptia/toString/valueOf/hasOwnProperty",
+			"expected": "Read <config>/hotstrings/<name>/<name> and <config>/<name>/<name>/<name>"
 		}
 	]
 }
