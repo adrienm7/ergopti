@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Generator Mutation Harness
  * DESCRIPTION:
- * Runs every unit test of packages/layout/generator in this one process and
+ * Runs every unit test of @ergopti/generator in this one process and
  * stops at the first failure: Stryker starts it once per mutant. An argument,
  * the mutated file's name, puts the tests named after that file first.
  * ==============================================================================
@@ -15,9 +15,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { run } = require('node:test');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 // Below the repository root, or Stryker's copy of it.
-const TESTS = path.resolve(__dirname, '../../../packages/layout/generator/tests/common/unit');
+const TESTS = repoPaths.abs('generator', 'tests', 'common', 'unit');
 // The test files whose name does not start with the source's own.
 const TEST_PREFIX = Object.freeze({
 	'index.js': 'entry',

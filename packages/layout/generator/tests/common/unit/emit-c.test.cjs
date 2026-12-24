@@ -21,7 +21,13 @@ const { test } = require('node:test');
 const Emit = require('../../../src/common/kbd-dll/emit-c.cjs');
 const { baseKey } = require('./lib/model-fixtures.cjs');
 const { FULL_C, MINIMAL_C } = require('./lib/emit-c-expected.cjs');
-const { emptyModel, fullModel, readKbdTables, readTables } = require('./lib/emit-c-fixtures.cjs');
+const {
+	bannerFile,
+	emptyModel,
+	fullModel,
+	readKbdTables,
+	readTables
+} = require('./lib/emit-c-fixtures.cjs');
 
 // kbd.h's WCH_NONE.
 const NONE = 0xf000;
@@ -154,11 +160,11 @@ test('Loya without Roya leaves the Roya combinations out', () => {
 // =====================================
 
 test('the smallest model gives the expected C text', () => {
-	assert.equal(Emit.emitC(emptyModel()), MINIMAL_C);
+	assert.equal(bannerFile(Emit.emitC(emptyModel())), MINIMAL_C);
 });
 
 test('a model using every table gives the expected C text', () => {
-	assert.equal(Emit.emitC(fullModel()), FULL_C);
+	assert.equal(bannerFile(Emit.emitC(fullModel())), FULL_C);
 });
 
 test('the emitter names the four images it writes for', () => {

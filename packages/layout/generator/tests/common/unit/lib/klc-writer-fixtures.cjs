@@ -47,8 +47,12 @@ const named = (ahk) => ({ kind: 'key', ahk, ahk_send: 'Name' });
 
 const PHYSICAL_KEYS = { keys: { Escape: named('SC001'), ArrowUp: named('SC148') } };
 
+/** A banner names its generator by its path, whose folder is the repository's business. */
+const bannerFile = (text) => text.replace(/\S+\/(codegen-windows-keyboard-layout\.cjs)/g, '$1');
+
 /**
- * Everything generate() returns for a few keys.
+ * Everything generate() returns for a few keys, each banner naming the
+ * generator's file without its folder.
  * @param {object} rows - Code -> layer -> cell, as layoutFixture.
  * @param {object} [parts]
  * @param {object} [parts.layout] - layoutFixture's options.
@@ -59,7 +63,7 @@ const PHYSICAL_KEYS = { keys: { Escape: named('SC001'), ArrowUp: named('SC148') 
  */
 function sources(rows, { layout, meta, spec, context } = {}) {
 	const { canonical, keycodes } = layoutFixture(rows, layout);
-	return generate(canonical, {
+	const generated = generate(canonical, {
 		meta: { ...META, ...meta },
 		spec: { ...SPEC, ...spec },
 		keycodes,
@@ -67,6 +71,8 @@ function sources(rows, { layout, meta, spec, context } = {}) {
 		sourceRel: SOURCE_REL,
 		...context
 	});
+	const files = [...generated.files].map(([name, text]) => [name, bannerFile(text)]);
+	return { ...generated, files: new Map(files), klc: bannerFile(generated.klc) };
 }
 
 /** The C source of a few keys. */

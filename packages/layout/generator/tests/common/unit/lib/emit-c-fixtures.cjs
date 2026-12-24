@@ -193,4 +193,7 @@ function fullModel(over = {}) {
 	});
 }
 
-module.exports = { emptyModel, fullModel, readKbdTables, readTables };
+/** A banner names its tool by its path, whose folder is the repository's business. */
+const bannerFile = (text) => text.replace(/\S+\/(kbd-dll\.cjs)/, '$1');
+
+module.exports = { bannerFile, emptyModel, fullModel, readKbdTables, readTables };
