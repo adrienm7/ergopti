@@ -654,6 +654,7 @@
 				state.custom = null;
 				status.textContent = problem || '';
 				status.classList.toggle('lo-error', Boolean(problem));
+				save();
 				return;
 			}
 			const hash = E.hashText(trimmed);
@@ -664,6 +665,7 @@
 			}
 			status.textContent = t(`${PREFIX}corpus.text_ready`, { chars: number(chars, 0) });
 			status.classList.remove('lo-error');
+			save();
 		}
 
 		/** Reads an opened file into the text box, or says why it cannot. */
@@ -673,6 +675,7 @@
 				state.custom = null;
 				status.textContent = text;
 				status.classList.add('lo-error');
+				save();
 			};
 			const megabytes = file.size / (1024 * 1024);
 			if (megabytes > MAX_FILE_MB) {
@@ -1539,6 +1542,7 @@
 				true
 			);
 			showLaunch('lo-retry');
+			measureHeldBack();
 		}
 
 		/** A runner's message; one the page cannot show ends the run (failRun). */
@@ -1557,6 +1561,7 @@
 				console.error('[layout_optimizer] a runner failed:', message.code, message.message);
 				stop();
 				finish(running, began, errorText(message.code, message.message, message.values));
+				measureHeldBack();
 				return;
 			}
 			if (message.type === 'progress') {
@@ -1585,6 +1590,7 @@
 				showBest(winner.layout, winner.engineScore, true, true, winner.change);
 				finish(running, began, null);
 				scanLibrary(winner.layout, winner.engineScore);
+				measureHeldBack();
 			}
 		}
 
@@ -2333,6 +2339,11 @@
 			return { layout, tables, analysis: analysisOptions() };
 		}
 
+		/** Scores the start once a run is over, when the run held its measure back. */
+		function measureHeldBack() {
+			if (!state.preparedMark) measureStart();
+		}
+
 		/** Another start or corpus: the swaps found and the start's score are stale. */
 		function staleAnswers() {
 			foundSwaps = null;
@@ -2360,7 +2371,6 @@
 					state.preparedMark = { name: layout.name, mark: score.mark };
 				} catch (error) {
 					console.warn('[layout_optimizer] the start layout has no score yet:', error.message);
-					return;
 				}
 				frame.refresh();
 			}, MEASURE_MS);
