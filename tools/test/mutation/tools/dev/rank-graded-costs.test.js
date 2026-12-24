@@ -156,9 +156,9 @@ Ergopti's layouts:
 | N-ergopti | 1 | 99.0 | 5 | 94.8 | +4 |
 | N-ergopti_b | 2 | 98.0 | 1 | 98.8 | −1 |
 
-Largest moves up: N-ergopti (+4), N-j (+1), N-xergopti (+1), N-f (−0), N-g (−0), N-c (−1), N-d (−1), N-e (−1).
+Largest moves up: N-ergopti (+4), N-j (+1), N-xergopti (+1), N-f (=), N-g (=), N-c (−1), N-d (−1), N-e (−1).
 
-Largest moves down: N-i (−2), N-ergopti_b (−1), N-e (−1), N-d (−1), N-c (−1), N-g (−0), N-f (−0), N-xergopti (+1).
+Largest moves down: N-i (−2), N-ergopti_b (−1), N-e (−1), N-d (−1), N-c (−1), N-g (=), N-f (=), N-xergopti (+1).
 
 `;
 
