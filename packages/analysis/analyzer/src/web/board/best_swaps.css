@@ -27,6 +27,11 @@
 	grid-column: 1 / -1;
 }
 
+.la-swaps-list:empty,
+.la-swaps-status:empty {
+	margin: 0;
+}
+
 .la-swaps-list {
 	display: flex;
 	flex-direction: column;

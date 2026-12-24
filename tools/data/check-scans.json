@@ -10172,7 +10172,7 @@
 			"scans": ["{i18n}/*.json"]
 		},
 		"layout-comparer-page": {
-			"source": "3e319f698c4d103b",
+			"source": "749d4cfe7f15678a",
 			"scans": [
 				"{i18n}/*.json",
 				"{lab.ui}/layout_analysis/comparer/*.js",
