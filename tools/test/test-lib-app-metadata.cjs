@@ -316,6 +316,7 @@ for (const [args, said] of [
 	[['desktop-entry', 'x'], 'unexpected argument "x"'],
 	[['desktop-entry', '--Exec', 'x'], 'unexpected argument "--Exec"'],
 	[['desktop-entry', 'x--exec', 'x'], 'unexpected argument "x--exec"'],
+	[['desktop-entry', '--exec=x', 'y'], 'unexpected argument "--exec=x"'],
 	[['desktop-entry', '--exec'], '--exec needs a value']
 ]) {
 	const run = cli(...args);
