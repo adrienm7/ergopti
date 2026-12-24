@@ -424,26 +424,35 @@ local function port_from_config(config, context)
 	return port, path, nil
 end
 
+--- Splits a base URL after its host. A bracketed IPv6 literal is one host: its
+--- own colons never separate a port.
+--- @param base_url string
+--- @return string|nil scheme "http://" or "https://", nil without a host.
+--- @return string|nil host
+--- @return string|nil rest Port, path and query, as written.
+local function split_host(base_url)
+	local scheme, host, rest = base_url:match("^(https?://)(%[[^%]]+%])(.*)$")
+	if scheme then return scheme, host, rest end
+	return base_url:match("^(https?://)([^/:%[]+)(.*)$")
+end
+
 --- Replaces the port, and when asked the host, of a catalogue base URL.
 --- @param base_url string "http://127.0.0.1:8000/v1".
 --- @param port number
 --- @param host string|nil Host literal, nil to keep the catalogue's.
 --- @return string
 function M.with_port(base_url, port, host)
-	local scheme, old_host, rest = base_url:match("^(https?://)(%[[^%]]+%]):%d+(.*)$")
-	if not scheme then scheme, old_host, rest = base_url:match("^(https?://)([^/:]+):%d+(.*)$") end
-	if not scheme then
-		scheme, old_host, rest = base_url:match("^(https?://)([^/:]+)(.*)$")
-		assert(scheme, "catalogue base_url has no host: " .. tostring(base_url))
-	end
-	return scheme .. (host or old_host) .. ":" .. tostring(port) .. rest
+	local scheme, old_host, rest = split_host(base_url)
+	assert(scheme, "catalogue base_url has no host: " .. tostring(base_url))
+	return scheme .. (host or old_host) .. ":" .. tostring(port) .. (rest:match("^:%d+(.*)$") or rest)
 end
 
 --- Reads the catalogue default port of a base URL.
 --- @param base_url string
 --- @return number
 function M.default_port(base_url)
-	local port = valid_port(base_url:match("^https?://[^/]-:(%d+)"))
+	local _, _, rest = split_host(base_url)
+	local port = valid_port(rest and rest:match("^:(%d+)"))
 	assert(port, "catalogue base_url names no port: " .. tostring(base_url))
 	return port
 end
