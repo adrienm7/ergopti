@@ -67,31 +67,25 @@ function M.utf8_chars(s)
 end
 
 --- Calculates the length of a common prefix between two UTF-8 strings.
---- Walks both `utf8_lib.codes` iterators in lockstep, so no intermediate character
---- arrays are materialised — critical because this is called per expansion.
+--- Walks both iterators in lockstep, so no intermediate character arrays are
+--- materialised — critical because this is called per expansion.
 --- @param s1 string First string.
 --- @param s2 string Second string.
 --- @return number The length of the common prefix in characters.
 function M.get_common_prefix_utf8(s1, s2)
 	if type(s1) ~= "string" or type(s2) ~= "string" then return 0 end
-	if s1 == "" or s2 == "" then return 0 end
 
-	-- pcall the whole walk so malformed UTF-8 cannot surface as an error;
-	-- worst case we stop early and report whatever prefix was already agreed.
-	local ok, count = pcall(function()
-		local iter1, inv1, ctrl1 = utf8_lib.codes(s1)
-		local iter2, inv2, ctrl2 = utf8_lib.codes(s2)
-		local matched = 0
-		while true do
-			local p1, c1 = iter1(inv1, ctrl1)
-			local p2, c2 = iter2(inv2, ctrl2)
-			if not p1 or not p2 or c1 ~= c2 then break end
-			ctrl1, ctrl2 = p1, p2
-			matched = matched + 1
-		end
-		return matched
-	end)
-	return (ok and count) and count or 0
+	-- The strict decoder ends at a malformed byte where the native iterator
+	-- raises, sometimes one character early: every runtime reports the same
+	-- prefix, the one agreed before that byte.
+	local next1, next2 = strict_utf8_lib.codes(s1), strict_utf8_lib.codes(s2)
+	local matched = 0
+	while true do
+		local _, c1 = next1()
+		local _, c2 = next2()
+		if c1 == nil or c1 ~= c2 then return matched end
+		matched = matched + 1
+	end
 end
 
 --- Safely extracts a substring using UTF-8 character indexing.
