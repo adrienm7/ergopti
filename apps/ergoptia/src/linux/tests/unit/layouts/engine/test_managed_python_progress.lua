@@ -52,9 +52,10 @@ local function ownership()
 		end
 		for name, download in pairs(cases) do
 			local stopped = 0
-			local trace = Trace.install({ download = download, progress = function() return window({}) end,
+			local trace, _, _, logged = Trace.install({ download = download, progress = function() return window({}) end,
 				watch_size = function() return function() stopped = stopped + 1 end end })
 			helpers.assert_eq(trace, STARTED, name)
+			helpers.assert_eq(#logged.error, 1, name .. ": a folder kept for ever is reported")
 			local proved = name ~= "raised" and name ~= "no_status" and name ~= "vague_status"
 			helpers.assert_eq(stopped, proved and 1 or 0, name .. ": a watch that started is stopped")
 		end
@@ -65,11 +66,11 @@ local function ownership()
 			vague = function() return "yes" end }) do
 			local stopped = 0
 			local operation = Trace.operation(SETTLED, { closed = true, on_settled = subscribe })
-			local trace = Trace.install({ download = function() return true, operation end,
+			local trace, _, _, logged = Trace.install({ download = function() return true, operation end,
 				progress = function() return window({}) end,
 				watch_size = function() return function() stopped = stopped + 1 end end })
 			helpers.assert_eq(trace, STARTED, name)
-			helpers.assert_eq(stopped, 1, name)
+			helpers.assert_eq({ stopped, #logged.error }, { 1, 1 }, name)
 		end
 	end)
 
@@ -115,7 +116,7 @@ local function progress()
 		helpers.assert_eq(seen, { "open 100", "step download", "transfer 0 100", "watch /stage/archive.tar.gz",
 			"transfer 0 100", "transfer 40 100", "transfer 100 100", "transfer 100 100",
 			"step verify", "step unpack", "finished true " .. Trace.INTERPRETER .. " nil" })
-		helpers.assert_eq(logged.error, 0, "a watch that stops is no fault")
+		helpers.assert_eq(#logged.error, 0, "a watch that stops is no fault")
 	end)
 
 	helpers.it("tells the window why the install failed", function()
@@ -138,7 +139,7 @@ local function progress()
 			case[1].progress = case[1].progress or function() return window({}) end
 			local trace, _, _, logged = Trace.install(case[1])
 			helpers.assert_eq(Trace.from(trace, "done"), { DONE }, name)
-			helpers.assert_eq(logged.error, case[2], name)
+			helpers.assert_eq(#logged.error, case[2], name)
 		end
 	end)
 
@@ -147,8 +148,21 @@ local function progress()
 		for name, watch_size in pairs({ raised = raises, vague = function() return "no stop" end }) do
 			local _, _, _, logged = Trace.install({ download = function() return true, operation end,
 				progress = function() return window({}) end, watch_size = watch_size })
-			helpers.assert_eq(logged.error, 1, name)
+			helpers.assert_eq(#logged.error, 1, name)
 		end
+	end)
+
+	helpers.it("forgets the install in flight with its waiters and window on a reset", function()
+		local seen, operation = {}, Trace.operation(SETTLED)
+		local trace, Managed, deps = Trace.install({ download = function() return true, operation end,
+			progress = function() return window(seen) end })
+		Managed._reset_for_test()
+		local told, second = #seen, {}
+		deps.progress = nil
+		deps.download = function() return true, Trace.operation(SETTLED, { closed = true }) end
+		Managed.ensure(deps, Trace.recorder(second))
+		helpers.assert_eq({ second, #seen }, { { DONE }, told })
+		helpers.assert_eq(Trace.from(trace, "done"), {})
 	end)
 
 	helpers.it("logs a waiting caller that fails and still answers the next one", function()
@@ -159,7 +173,7 @@ local function progress()
 		Managed.ensure(deps, Trace.recorder(last))
 		operation.retire()
 		helpers.assert_eq({ trace[#trace], last[1] }, { DONE, DONE })
-		helpers.assert_eq(logged.error, 1)
+		helpers.assert_eq(#logged.error, 1)
 	end)
 end
 

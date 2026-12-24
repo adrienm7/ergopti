@@ -131,7 +131,10 @@ local function shutdown_owners()
 		stage.on_stop = function() return true end
 		R.shutdown()
 		helpers.assert_nil(R.snapshot(deps).busy)
-		helpers.assert_true(not pcall(R._reset), "a stopped registry is not reused")
+		local called, problem = pcall(function() R._reset() end)
+		helpers.assert_eq(called, false, "a stopped registry is not reused")
+		helpers.assert_contains(tostring(problem), "still owns")
+		helpers.assert_contains(tostring(problem), "test_registry_lifetime.lua", "the caller's line is named")
 		local other, other_deps, other_stage = machine({ children_settled = false })
 		helpers.assert_true(not pcall(other._reset), "nor one whose child still runs")
 		other_stage.children_settled = true
@@ -165,6 +168,18 @@ local function slot()
 		end
 	end)
 
+	helpers.it("reports why nothing was installed for all users", function()
+		for name, case in pairs({
+			unlisted = { "ergol", {}, function() end, "warn" }, no_pkexec = { "ergopti", {}, function(deps) deps.has_program = function() return false end end, "error" },
+			failed = { "ergopti", { answers = { { exit_code = 1 } } }, function() end, "error" },
+		}) do
+			local R, deps, stage = machine(case[2])
+			case[3](deps)
+			local outcome = Stage.ask(function(done) return R.install_system(case[1], done, deps) end)
+			helpers.assert_eq({ #outcome.answers, outcome.answers[1][1], #stage.logged[case[4]] }, { 1, false, 1 }, name)
+		end
+	end)
+
 	helpers.it("names the operation under way", function()
 		for name, call in pairs(OPERATIONS) do
 			local R, deps = machine({ hold = true })
@@ -180,6 +195,8 @@ local function slot()
 			if name ~= "install_system" then stage.answers = {} end
 			helpers.assert_eq(call(R, nil, deps), true, name)
 			helpers.assert_nil(R.snapshot(deps).busy, name)
+			helpers.assert_true(#stage.logged.start > 0, name)
+			helpers.assert_eq(#stage.logged.success, #stage.logged.start, name .. ": what started ended")
 		end
 	end)
 end
@@ -216,7 +233,7 @@ local function next_start()
 		for errors, answer in pairs({ [0] = Stage.OK, [2] = Stage.report({ ok = false, detail = "refused" }) }) do
 			local R, deps, stage = machine({ session = "x11", files = { [Stage.SELECTION] = "ergol" }, answers = { answer } })
 			helpers.assert_eq(R.restore_session_selection(nil, deps), true)
-			helpers.assert_eq(#stage.logged.error, errors)
+			helpers.assert_eq({ #stage.logged.info, #stage.logged.error }, { 1, errors })
 		end
 	end)
 
@@ -314,7 +331,7 @@ local function unusable()
 	end)
 
 	helpers.it("refuses each page request in the shape its page reads", function()
-		local R = machine({})
+		local R, _, stage = machine({})
 		R.settings = function() return nil, "unreadable" end
 		local WRITE = { false, "write_failed", "unreadable" }
 		local function call(name, ...)
@@ -335,6 +352,7 @@ local function unusable()
 		helpers.assert_eq(call("composer_save", {}).answers, { { false, "write_failed", "unreadable", false } }, "and nothing is used")
 		helpers.assert_eq(call("source_open").answers, { { {} } })
 		helpers.assert_eq(call("composer_open").answers, {})
+		helpers.assert_contains(stage.logged.error[1], "unreadable")
 	end)
 end
 

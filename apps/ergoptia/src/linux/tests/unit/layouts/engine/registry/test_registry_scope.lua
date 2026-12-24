@@ -152,6 +152,7 @@ helpers.describe("layout registry pages: what each request runs", function()
 		local outcome = Stage.ask(function(done) return R.composer_remove(done, deps) end)
 		helpers.assert_eq({ outcome.dispatched, outcome.answers }, { false, { { false, "write_failed", "no composer table" } } })
 		helpers.assert_eq(#stage.logged.error, 1)
+		helpers.assert_contains(stage.logged.error[1], "no composer table")
 	end)
 
 	helpers.it("reads the layout stored for the emulation from the configuration folder", function()
