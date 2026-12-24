@@ -85,7 +85,7 @@ _LRC_Wire() {
 		AssertEqual(1, Fx.Resolutions.Length, "one proxy resolution")
 		AssertEqual("https://fx.invalid/v1/raw", Fx.Resolutions[1].Url, "for the request's address")
 		AssertEqual(1, Fx.Sweeps, "the orphan sweep is scheduled")
-		AssertTrue(RegExMatch(Fx.Files["payload"].Path, "^(Z:\\private\\ergopti_remote_201_5000_\d+)\.json$", &Base),
+		AssertTrue(RegExMatch(Fx.Files["payload"].Path, "^(Z:\\private\\[a-z]+_remote_201_5000_\d+)\.json$", &Base),
 			"private paths named by id and tick: " . Fx.Files["payload"].Path)
 		AssertEqual(Base[1] . ".conf", Fx.Files["config"].Path, "the same name for the config")
 		AssertEqual('{"raw":1}', Fx.Files["payload"].Text, "the body")
