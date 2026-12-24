@@ -92,7 +92,7 @@
 					"Nearly no dead key: {fr.dead_key_usage.ergopti} of characters, against {fr.dead_key_usage.ergo-l}."
 				],
 				"weak": [
-					"Less at ease with code, because its symbols need AltGr.",
+					"Less at ease with code: more pairs on one finger, and nearly all its symbols on AltGr.",
 					"More pairs on one finger, in French and in English.",
 					"Heavier little fingers: {fr.pinky_load.ergopti} of the keys, against {fr.pinky_load.ergo-l}.",
 					"No version for small keyboards, and nothing included in Linux yet."
