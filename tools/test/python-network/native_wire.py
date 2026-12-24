@@ -97,7 +97,7 @@ class WireTestCase(unittest.TestCase):
         """What the next worker answers."""
         (self.folder / "answer").write_bytes(b"".join(frames))
         (self.folder / "status").write_text(str(status), encoding="ascii")
-        (self.folder / "errors").write_text(errors, encoding="ascii")
+        (self.folder / "errors").write_bytes(errors.encode("latin-1"))
         flag = self.folder / "waits"
         if waits:
             flag.touch()
