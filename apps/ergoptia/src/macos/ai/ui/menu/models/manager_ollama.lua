@@ -1738,7 +1738,11 @@ function M.new(deps, presets, ram_getter)
 				return finish_result(false)
 			end
 			if not authorized then return finish_result(true) end
-			if not current_or_cancel() then return finish_result(false) end
+			local function abandon()
+				complete_progress_ui(owner, code == 0, target_model)
+				return finish_result(false)
+			end
+			if not current_or_cancel() then return abandon() end
 			network_admission.push(stderr or "")
 			scan_pac_fallback(stderr)
 			local pac_fallback = NetworkAdmission.pac_fallback_stage(pac_fallback_scan)
@@ -1749,7 +1753,7 @@ function M.new(deps, presets, ram_getter)
 					NetworkAdmission.report, network_receipt, {})
 				if reported then network_report = report end
 			end
-			if not current_or_cancel() then return finish_result(false) end
+			if not current_or_cancel() then return abandon() end
 			if code == 0 then
 				if pac_fallback then
 					Logger.info(LOG, "The direct connection worked after the automatic network configuration failed (%s).",
@@ -1837,6 +1841,7 @@ function M.new(deps, presets, ram_getter)
 				elseif requires_upgrade then
 					pcall(notifications.notify, i18n.get("ollama.upgrade_required_title"),
 						i18n.get("ollama.upgrade_required_body"), "warning")
+					complete_progress_ui(owner, false, target_model)
 				elseif connection_error then
 					pcall(notifications.notify, i18n.get("ollama.fail_title"), i18n.get("ollama.service_disconnected"), "error")
 					complete_progress_ui(owner, false, target_model)
