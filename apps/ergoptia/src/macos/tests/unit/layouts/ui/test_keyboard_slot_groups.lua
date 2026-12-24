@@ -94,12 +94,35 @@ helpers.describe("keyboard slot menu: the group's controls", function()
 			helpers.assert_eq(group.disabled, true)
 			for _, row in ipairs(group.items) do
 				if row.action then
-					row.action()
+					local answer = row.action()
 					helpers.assert_eq(row.disabled, true, row.label)
+					if not row.label:find("Slot ", 1, true) then helpers.assert_eq(answer, false, row.label) end
 				end
 			end
 			helpers.assert_eq(applied, 0)
 			helpers.assert_eq(#world.pickers, 1, "only the assigned row still opens its editor")
+		end)
+	end)
+
+	helpers.it("gives every modifier group one Add row for its own slots", function()
+		for _, prefix in ipairs({ "alt_", "secondary_", "secondary_shift_", "primary_", "primary_shift_" }) do
+			Ports.with_menu(function(ui, world)
+				world.groups = { { prefix = prefix } }
+				local rows = ui.provide_rows(Ports.context(world), nil)
+				helpers.assert_eq(#rows, 1, prefix)
+				rows[1].items[#rows[1].items].action()
+				helpers.assert_eq(world.pickers[1].options.items[1].id, prefix .. "a")
+			end)
+		end
+	end)
+
+	helpers.it("lets another window open the editor of a bound slot", function()
+		Ports.with_menu(function(ui, world)
+			world.bound.secondary_b = "lookup"
+			ui.provide_rows(Ports.context(world), nil)
+			local editors = require("keyboard.engine.setting_editors")
+			helpers.assert_eq(editors.open({ family = "shortcut", slot = "secondary_b" }), true)
+			helpers.assert_eq(world.pickers[1].options.presentation_suffix, "Slot secondary_b")
 		end)
 	end)
 
