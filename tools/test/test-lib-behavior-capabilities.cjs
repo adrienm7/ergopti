@@ -151,6 +151,7 @@ try {
 	refuses(/Invalid behavior entry/, [(c) => (entry(c).more = 1), (c) => (c.behaviors[0] = null)]);
 	refuses(/Invalid or duplicate behavior id/, [
 		(c) => (entry(c).id = 5),
+		(c) => (entry(c).id = ['clipboard.paste']),
 		(c) => (entry(c).id = 'a'),
 		(c) => (entry(c).id = 'Paste'),
 		(c) => (entry(c).id = '2paste'),
@@ -188,6 +189,15 @@ try {
 			/Missing behavior translation: note/,
 			'one locale without the text is enough'
 		);
+	assert.throws(
+		() =>
+			project((c) => (entry(c).label_key = 5), {
+				en: { ...locales.en, 5: 'x' },
+				fr: { ...locales.fr, 5: 'x' }
+			}),
+		/Missing behavior translation: 5/,
+		'a key is a text, even when a locale holds its number'
+	);
 	assert.throws(() => project(undefined, { ...locales, de: null }), /Missing behavior translation/);
 	assert.throws(
 		() =>

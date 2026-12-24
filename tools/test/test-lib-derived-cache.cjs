@@ -79,7 +79,7 @@ try {
 	const entry = entries().find((name) => !/^\d{3}\.json$/.test(name));
 	fs.rmSync(path.join(folder, entry));
 	fs.mkdirSync(path.join(folder, entry));
-	assert.throws(() => ask('a'), { code: 'EISDIR' });
+	assert.throws(() => ask('a'), { code: 'EISDIR', syscall: 'read' });
 
 	const asked = [];
 	fs.existsSync = (file) => {
