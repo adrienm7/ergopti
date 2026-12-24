@@ -318,12 +318,17 @@ var LAYOUT_ANALYSER_TAB = (function () {
 			// The header stays while it says the same: the scoring draws the table
 			// again every RENDER_MS, and a new header took the focus from its « i »
 			// and sort buttons, so Enter on them opened nothing.
+			// Each score that lands may widen its column: the button that holds the
+			// focus keeps its place on screen instead of leaving by the edge.
+			const held = table.contains(document.activeElement) ? document.activeElement : null;
+			const place = held && held.getBoundingClientRect().left;
 			const thead = header();
 			const head = JSON.stringify([state.sort, thead.textContent]);
 			if (head !== state.head || !table.tHead) {
 				table.replaceChildren(thead, tbody);
 				state.head = head;
 			} else table.tBodies[0].replaceWith(tbody);
+			if (held && held.isConnected) wrap.scrollLeft += held.getBoundingClientRect().left - place;
 			const done = state.results.filter((r) => state.scores.has(r.layout.id)).length;
 			status.textContent =
 				done < state.results.length

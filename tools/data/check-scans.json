@@ -10172,8 +10172,12 @@
 			"scans": ["{i18n}/*.json"]
 		},
 		"layout-comparer-page": {
-			"source": "926e2ec9998969eb",
-			"scans": ["{i18n}/*.json", "{lab.ui}/layout_analysis/comparer/*.js"]
+			"source": "3e319f698c4d103b",
+			"scans": [
+				"{i18n}/*.json",
+				"{lab.ui}/layout_analysis/comparer/*.js",
+				"{lab.ui}/layout_optimizer/*.js"
+			]
 		},
 		"layout-context-keys": {
 			"source": "7f222c0465740b04",
