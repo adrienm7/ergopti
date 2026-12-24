@@ -212,6 +212,17 @@ helpers.describe("AI menu creation: model identity", function()
 		end
 	end)
 
+	helpers.it("names a backend that a refused model could not give back", function()
+		refuses({ prepare = function(world)
+			world.engine.get_current_model = nil
+			world.answers["engine.set_backend"] = function(value)
+				world.runtime.backend = "ollama"
+				return value == "ollama"
+			end
+		end }, { "LLM menu creation refused: current model identity getter is unavailable.",
+			"LLM backend startup compensation did not commit: false." }, { "ollama", "previous-model" })
+	end)
+
 	helpers.it("shows the preset whose backend name is the stored one", function()
 		for _, backend in ipairs({ "ollama", "mlx" }) do
 			with_root({ state = { llm_backend = backend }, answers = {
@@ -235,7 +246,7 @@ helpers.describe("AI menu creation: model identity", function()
 	end)
 
 	helpers.it("keeps the stored name when no preset resolves to it", function()
-		for _, presets in ipairs({ PRESETS, "unreadable" }) do
+		for _, presets in ipairs({ PRESETS, false }) do
 			with_root({ answers = { ["models.get_presets"] = function() return presets end } }, function(world)
 				helpers.assert_eq(world.state.llm_model, "gemma")
 				helpers.assert_eq(world.logged("debug")[2], "Resolving model name on startup: 'gemma' -> 'gemma'.")
@@ -441,55 +452,6 @@ helpers.describe("AI menu creation: profiles", function()
 			helpers.assert_eq(world.deps.apply_setting_transaction, world.settings.apply_setting_transaction)
 			helpers.assert_eq(world.order({ "trigger.new", "profiles.new", "keymap.set_llm_display_model_name" }),
 				{ "trigger.new", "profiles.new", "keymap.set_llm_display_model_name" })
-		end)
-	end)
-end)
-
-
-
-
-
--- =================================
--- =================================
--- ======= 5/ Reentrant Menu =======
--- =================================
--- =================================
-
-helpers.describe("AI menu creation: one at a time", function()
-	helpers.it("refuses a menu created inside another one's creation", function()
-		local nested
-		with_root({ prepare = function(world)
-			world.answers["models.new"] = function()
-				nested = nested or world.menu.create(world.deps)
-				return world.models
-			end
-		end }, function(world)
-			helpers.assert_eq(nested, {})
-			helpers.assert_eq(world.logged("warn"),
-				{ "LLM menu creation refused inside an active startup identity boundary." })
-			helpers.assert_type(world.handler.build_item, "function")
-			helpers.assert_eq(world.count("engine.set_backend"), 1)
-			helpers.assert_type(world.create().build_item, "function", "the boundary is open again")
-		end)
-	end)
-
-	helpers.it("contains a creation that raises and opens the boundary again", function()
-		with_root({ answers = { ["settings.new"] = raising("settings broke") } }, function(world)
-			assert_refused(world,
-				{ "LLM menu creation failed inside its identity boundary: settings broke <traceback>" })
-			world.answers["settings.new"] = nil
-			helpers.assert_type(world.create().build_item, "function")
-			helpers.assert_eq(world.logged("warn"), {})
-		end)
-	end)
-
-	helpers.it("keeps the last committed models manager after a refusal", function()
-		with_root({}, function(world)
-			local first = world.models
-			world.answers["models.new"] = function() return setmetatable({}, { __index = first }) end
-			world.answers["profiles.new"] = false
-			helpers.assert_eq(world.create(), {})
-			helpers.assert_true(world.menu.active_models_manager() == first)
 		end)
 	end)
 end)

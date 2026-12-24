@@ -281,6 +281,7 @@ helpers.describe("AI menu helper sweeps", function()
 			local cases = {
 				{ function() error("no task", 0) end, "could not be created: no task <traceback>" },
 				{ "handle", "could not be created: handle." },
+				{ function() return nil end, "could not be created: nil." },
 				{ function() return { start = true } end, nil },
 				{ function() return { start = function() return "started" end } end, "could not be started: started." },
 				{ function() return { start = function() error("denied", 0) end } end,

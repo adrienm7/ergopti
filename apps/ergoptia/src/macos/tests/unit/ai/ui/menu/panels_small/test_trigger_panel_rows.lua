@@ -60,6 +60,18 @@ helpers.describe("trigger panel timing rows", function()
 		end)
 	end)
 
+	helpers.it("converts seconds to milliseconds exactly, on delays of several seconds", function()
+		Fixture.run(function(world)
+			world.set("llm_debounce", 2)
+			world.set("llm_min_request_interval", 3)
+			world.defaults.llm_debounce = 4
+			world.defaults.llm_min_request_interval = 5
+			local titles = Fixture.titles(build(world))
+			helpers.assert_eq({ titles[1], titles[2], titles[3], titles[4] },
+				{ "debounce=2000 ms…", "reset=4000 ms", "interval=3000 ms…", "reset=5000 ms" })
+		end)
+	end)
+
 	helpers.it("says never only for a negative debounce", function()
 		Fixture.run(function(world)
 			world.set("llm_debounce", -1)
@@ -122,7 +134,7 @@ helpers.describe("trigger panel app exclusions", function()
 			world.settings.apply_setting_transaction = nil
 			helpers.assert_eq(world.picker.on_change({ "Two" }), false)
 			helpers.assert_eq(world.log, {
-				"error: Trigger setting 'llm_disabled_apps' refused because the transaction owner is unavailable.",
+				"error menu_llm.trigger_panel: Trigger setting 'llm_disabled_apps' refused because the transaction owner is unavailable.",
 			})
 		end)
 	end)
@@ -180,7 +192,7 @@ helpers.describe("trigger panel tooltip policy", function()
 			helpers.assert_eq(parent.disabled, nil)
 			helpers.assert_eq(wait.checked, true)
 			helpers.assert_eq(both.checked, false)
-			wait.fn()
+			helpers.assert_eq(wait.fn(), false)
 			helpers.assert_eq(world.transactions, {})
 			both.fn()
 			helpers.assert_eq(world.transactions, { {
@@ -211,7 +223,7 @@ helpers.describe("trigger panel tooltip policy", function()
 		Fixture.run(function(world)
 			local both = tooltip_choice(build(world), "both")
 			world.state.llm_enabled = false
-			both.fn()
+			helpers.assert_eq(both.fn(), false)
 			helpers.assert_eq(world.transactions, {})
 		end)
 	end)

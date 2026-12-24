@@ -119,7 +119,7 @@ helpers.describe("trigger panel unprovable filters", function()
 			helpers.assert_eq(greyed(row_of(rows, URL)), true)
 			helpers.assert_eq(greyed(row_of(rows, SECURE)), true)
 			helpers.assert_eq(#world.log, 2)
-			helpers.assert_true(world.log[1]:find("warn: Privacy row source is unavailable: ", 1, true) == 1)
+			helpers.assert_true(world.log[1]:find("warn menu_llm.trigger_panel: Privacy row source is unavailable: ", 1, true) == 1)
 		end)
 	end)
 

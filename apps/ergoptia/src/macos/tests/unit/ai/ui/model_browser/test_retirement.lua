@@ -166,3 +166,63 @@ helpers.describe("model browser retirement during a page action", function()
 		end)
 	end)
 end)
+
+helpers.describe("model browser same-context re-entry and stale bridges", function()
+	helpers.it("drops a build that re-opened its own context", function()
+		with_browser(function(browser, h)
+			local context, reopen = nil, false
+			context = { build_payload = function()
+				if reopen then
+					reopen = false
+					browser.open(context)
+					return { backend = "stale", models = {} }
+				end
+				return { backend = "fresh", models = {} }
+			end }
+			ready(browser, h, context)
+			reopen = true
+			helpers.assert_eq(browser.refresh(), false)
+			for _, payload in ipairs(h.encoded) do helpers.assert_eq(payload.backend, "fresh") end
+		end)
+	end)
+
+	helpers.it("reports an open superseded while focusing the same context", function()
+		with_browser(function(browser, h)
+			local context = h.context("a")
+			ready(browser, h, context)
+			h.on_focus = function()
+				h.on_focus = nil
+				browser.open(context)
+			end
+			helpers.assert_eq(browser.open(context), false)
+		end)
+	end)
+
+	helpers.it("ignores a retired controller's readiness", function()
+		with_browser(function(browser, h)
+			browser.open(h.context("a"))
+			local stale = h.controllers[1].receive
+			browser.close()
+			local successor = h.context("b")
+			browser.open(successor)
+			browser.inject_progress({ percent = 1 })
+			stale({ body = "ready" })
+			helpers.assert_eq(successor.builds, 0)
+			helpers.assert_eq(h.views[2].scripts, {})
+		end)
+	end)
+
+	helpers.it("obeys no page message after a refused close", function()
+		with_browser(function(browser, h)
+			local acted = 0
+			ready(browser, h, h.context("a", { on_action = function() acted = acted + 1 end }))
+			refused_close(browser, h)
+			h.post({ action = "row_action", session = 1 })
+			h.post({ action = "open_url", url = "https://x.test", session = 1 })
+			h.post({ action = "close", session = 1 })
+			helpers.assert_eq(acted, 0)
+			helpers.assert_eq(h.urls, {})
+			helpers.assert_eq(h.views[1].deletes, 1)
+		end)
+	end)
+end)

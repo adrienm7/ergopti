@@ -125,8 +125,8 @@ end
 local function install_renderer(world)
 	local logger = helpers.make_logger_stub()
 	for _, level in ipairs({ "warn", "error" }) do
-		logger[level] = function(_, format, ...)
-			world.log[#world.log + 1] = level .. ": " .. string.format(format, ...)
+		logger[level] = function(module, format, ...)
+			world.log[#world.log + 1] = level .. " " .. tostring(module) .. ": " .. string.format(format, ...)
 		end
 	end
 	package.loaded["core.logger.engine.logger"] = logger
