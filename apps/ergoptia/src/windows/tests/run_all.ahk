@@ -917,6 +917,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/api/test_ollama_chat_body.ahk
 #Include unit/ai/api/test_ollama_reply_verdicts.ahk
 #Include unit/ai/api/test_ollama_async_admission.ahk
+#Include unit/ai/api/test_ollama_async_queue.ahk
 #Include unit/ai/api/test_ollama_async_dispatch.ahk
 #Include unit/ai/api/test_ollama_async_spawn.ahk
 #Include unit/ai/api/test_ollama_async_poll.ahk
@@ -931,6 +932,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/api/test_local_model_policy_boundaries.ahk
 #Include unit/ai/api/test_ollama_warmup.ahk
 #Include unit/ai/api/test_ollama_warmup_request.ahk
+#Include unit/ai/api/test_ollama_warmup_retries.ahk
 #Include unit/ai/api/test_ollama_warmup_pause.ahk
 #Include unit/ai/prediction/test_engine_read_guarded_in_timer.ahk
 #Include unit/ai/api/test_remote.ahk
@@ -1007,8 +1009,11 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/api/test_aux_request_ownership.ahk
 #Include unit/ai/api/test_curl_cleanup_debts.ahk
 #Include unit/ai/api/test_curl_process_custody.ahk
+#Include unit/ai/api/test_curl_process_release.ahk
 #Include unit/ai/api/test_curl_terminal_receipts.ahk
 #Include unit/ai/api/test_ollama_aux_requests.ahk
+#Include unit/ai/api/test_ollama_request_addresses.ahk
+#Include unit/ai/api/test_ollama_delete_requests.ahk
 #Include unit/ai/api/test_ollama_ping_delivery.ahk
 #Include unit/ai/api/test_aux_cleanup_debts.ahk
 #Include unit/ai/api/test_aux_owner_slots.ahk
@@ -1052,6 +1057,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/prediction/test_prediction_concurrent_rows.ahk
 #Include unit/ai/prediction/test_engine_state.ahk
 #Include unit/ai/prediction/test_engine_keystroke_timing.ahk
+#Include unit/ai/prediction/test_engine_chain_and_cancellation.ahk
 #Include unit/ai/prediction/test_engine_settings_ownership.ahk
 #Include unit/ai/prediction/test_concurrent_candidates.ahk
 #Include unit/ai/prediction/test_prediction_summary_counts.ahk
@@ -1079,11 +1085,15 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/engine/test_backspace_word_start.ahk
 #Include unit/hotstrings/engine/engine/test_inline_completion_erase.ahk
 #Include unit/ai/prediction/test_bridge_buffer_cap.ahk
+#Include unit/ai/prediction/test_bridge_initial_state.ahk
 #Include unit/ai/prediction/test_bridge_typing_source.ahk
+#Include unit/ai/prediction/test_bridge_typing_privacy.ahk
 #Include unit/ai/prediction/test_bridge_buffer_edits.ahk
 #Include unit/ai/prediction/test_bridge_injection_commit.ahk
 #Include unit/ai/prediction/test_bridge_lifecycle.ahk
 #Include unit/ai/prediction/test_bridge_prefix_feed.ahk
+#Include unit/ai/prediction/test_bridge_prefix_observer.ahk
+#Include unit/ai/prediction/test_bridge_hotstring_chain.ahk
 #Include unit/ai/prediction/test_bridge_prediction_feed.ahk
 #Include unit/ai/prediction/test_bridge_agent_feed.ahk
 #Include unit/ai/prediction/test_output_wpm_privacy.ahk
@@ -1341,6 +1351,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/actions/test_tone.ahk
 #Include unit/ai/actions/test_tone_steps_and_answers.ahk
 #Include unit/ai/actions/test_tone_step_outcomes.ahk
+#Include unit/ai/actions/test_tone_answer_outcomes.ahk
 #Include unit/ai/actions/test_vision.ahk
 #Include unit/ai/actions/test_translate.ahk
 #Include unit/ai/actions/test_translate_language_boundaries.ahk
