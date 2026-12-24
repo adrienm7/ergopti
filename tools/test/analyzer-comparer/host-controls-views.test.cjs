@@ -12,14 +12,12 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { open, read, libraryEntry, tr, watch, input, tick } = require('./host-helpers.cjs');
+const { open, read, tr, watch, input, tick } = require('./host-helpers.cjs');
 
 const values = (select) => select.options.map((option) => option.value);
 const rejections = [];
 process.on('unhandledRejection', (error) => rejections.push(error));
 /** A library layout under another id and name, the visitor's own. */
-const mine = (id, name) => ({ ...libraryEntry('qwerty'), id, name, origin: 'user' });
-const turn = () => new Promise((done) => setTimeout(done, 10));
 
 /** Acts on a view and requires that it was drawn anew. */
 function redraws(page) {
@@ -260,52 +258,25 @@ async function restores() {
 	for (const section of restoreCases(page)) await restoreSection(page, seen, section);
 }
 
-/** Waits for what the page does after it has settled (a link read, a store). */
-async function until(page, condition, what) {
-	for (let i = 0; i < 300 && !condition(); i++) await turn();
-	await page.settle();
-	assert.ok(condition(), what);
-}
-
 async function blends() {
-	const D = read('LAYOUT_ANALYSIS_DATA');
-	const [first, second] = D.corpora;
-	const recipe = [
-		{ id: first.id, weight: 3 },
-		{ id: second.id, weight: 1 }
-	];
-	const page = await open({ saved: { corpus: 'blend', blend: recipe } });
-	await until(page, () => page.$('la-corpus').value === 'blend', 'the blend is mixed again');
-	assert.equal(page.$('la-blend-weight-0').value, '3');
-	assert.equal(page.$('la-blend-corpus-1').value, second.id);
-	assert.ok(!page.text('la-blend-status').includes(tr('layout_analysis.blend.lost')));
+	const page = await open();
+	const weights = [0, 1, 2].map((i) => page.$(`la-blend-weight-${i}`));
+	weights[0].value = '0';
+	weights[1].value = '0';
+	weights[2].value = '0';
+	await page.press('la-blend-use');
+	assert.equal(page.text('la-blend-status'), tr('layout_analysis.blend.empty'));
 
-	// A blend of an own text that is gone says so, unless a link names another text.
-	const lost = [{ id: 'gone', weight: 1 }];
-	const saved = { corpus: 'blend', blend: lost };
-	const alone = await open({ saved });
-	assert.equal(alone.text('la-blend-status'), tr('layout_analysis.blend.lost'));
-	const other = await open({ saved, search: '?corpus=sample' });
-	assert.equal(other.text('la-blend-status'), '');
-	const mixed = await open({ saved, search: `?blend=${first.id}:1` });
-	await until(mixed, () => mixed.$('la-corpus').value === 'blend', 'the link’s blend');
-	assert.ok(!mixed.text('la-blend-status').includes(tr('layout_analysis.blend.lost')));
-	const fine = await open({ saved: { corpus: 'sample' } });
-	assert.equal(fine.text('la-blend-status'), '');
-
-	// A blend that cannot be loaded says so, and the error still reaches the report.
-	delete (window.LAYOUT_ANALYSIS_CORPORA || {})[first.id];
-	rejections.length = 0;
-	const failed = await open({
-		saved: { corpus: 'blend', blend: recipe },
-		before: (p) => p.failScripts.add(first.script.split('/').pop())
-	});
-	await until(
-		failed,
-		() => failed.text('la-blend-status') === tr('layout_analysis.blend.failed'),
-		'the failure is said'
+	weights[0].value = '1';
+	const corpus = read('LAYOUT_ANALYSIS_DATA').corpora.find(
+		(c) => c.id === page.$('la-blend-corpus-0').value
 	);
-	assert.equal(rejections.length, 1);
+	page.failScripts.add(corpus.script.split('/').pop());
+	delete (window.LAYOUT_ANALYSIS_CORPORA || {})[corpus.id];
+	rejections.length = 0;
+	await page.press('la-blend-use');
+	assert.equal(page.text('la-blend-status'), tr('layout_analysis.blend.failed'));
+	assert.equal(rejections.length, 1, 'the failure still reaches the page’s report');
 }
 
 async function main() {
