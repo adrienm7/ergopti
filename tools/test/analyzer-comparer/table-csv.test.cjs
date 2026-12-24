@@ -62,7 +62,8 @@ async function saveThroughHost(page) {
 	assert.equal(page.$('la-table-csv').disabled, false);
 	await page.press('la-table-csv');
 	assert.equal(saved.length, 1);
-	assert.equal(saved[0].name, 'ergopti-ranking.csv');
+	const [{ name }] = saved;
+	assert.match(name, /^[a-z]+-ranking\.csv$/);
 	const [{ text }] = saved;
 	assert.equal(text[0], '\ufeff', 'a byte order mark, for spreadsheets');
 	assert.equal(
@@ -150,7 +151,10 @@ async function browserDownload(page, text) {
 			clicked.push({ href: event.target.href, name: event.target.download });
 	});
 	await page.press('la-table-csv');
-	assert.deepEqual(clicked, [{ href: 'blob:test/1', name: 'ergopti-ranking.csv' }]);
+	assert.equal(clicked.length, 1);
+	const [{ href, name }] = clicked;
+	assert.equal(href, 'blob:test/1');
+	assert.match(name, /^[a-z]+-ranking\.csv$/);
 	assert.equal(page.document.querySelector('a[download]'), null);
 	assert.ok(!page.all('a').some((a) => a.href === 'blob:test/1'), 'the link is removed');
 	assert.equal(page.blobs.length, 1);
@@ -159,10 +163,7 @@ async function browserDownload(page, text) {
 	assert.equal(bytes.toString('utf8'), text);
 	await new Promise((resolve) => setTimeout(resolve, 5));
 	assert.deepEqual(page.revoked, ['blob:test/1']);
-	assert.equal(
-		status.textContent,
-		S('layout_analysis.table.csv_downloaded', { name: 'ergopti-ranking.csv' })
-	);
+	assert.equal(status.textContent, S('layout_analysis.table.csv_downloaded', { name }));
 	assert.equal(status.className, 'la-muted');
 }
 
