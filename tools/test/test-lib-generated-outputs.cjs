@@ -78,6 +78,9 @@ try {
 		`Stale planted tables: ${rel('a/one.txt')}, ${rel('three.txt')}.`
 	]);
 	run(outputs);
+	fs.writeFileSync(path.join(folder, 'three.txt'), 'edited');
+	assert.equal(run(outputs, '--check').status, 1, 'one stale output is enough');
+	run(outputs);
 	assert.equal(run(outputs, '--check').status, 0, 'writing repairs every stale output');
 } finally {
 	fs.rmSync(folder, { recursive: true, force: true });

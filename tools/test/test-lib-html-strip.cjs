@@ -94,6 +94,10 @@ for (const select of [() => true, undefined])
 	assert.throws(() => stripHtmlBlocks('x', select), TypeError, 'the names are required');
 assert.throws(() => stripHtmlBlocks('x', () => true, { names: 'pre' }), /element names/);
 
+// An empty element ends at once, and an end tag may follow half of another.
+assert.equal(stripHtmlBlocks('a<pre></pre>b', ['pre']), 'ab');
+assert.equal(stripHtmlBlocks('a<pre>x</</pre>b', ['pre']), 'ab');
+
 // Blanked, every character keeps its offset and every line its number.
 assert.equal(
 	stripHtmlBlocks('a<pre>\nxy</pre>b<!--\n-->c', names, { blank: true }),
