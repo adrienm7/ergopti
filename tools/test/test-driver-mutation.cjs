@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Driver Mutation Tool Contract
  * DESCRIPTION:
- * Pins the mutants tools/mutation lists for Lua and AutoHotkey, and the rules
+ * Pins the mutants the driver mutation tool lists for Lua and AutoHotkey, and the rules
  * of a module's <name>.mutation.json.
  *
  * FEATURES & RATIONALE:
@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { gitPaths } = require('../lib/git-paths.cjs');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { CONFIG_SUFFIX, readConfig } = require('../mutation/config.cjs');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
 
@@ -60,6 +60,7 @@ assert.deepEqual(swaps(lua, 'lua'), [
 	'1 -> 2',
 	'"k\\"" -> ""',
 	'[[]] -> "mutated"',
+	'- -> ',
 	'3 -> 4',
 	't:run(true) -> do end',
 	'true -> false',
@@ -104,7 +105,7 @@ try {
 	};
 	const target = { lane: 'linux', mutate: ['{ergoptia.shared}/tap_hold/**/*.lua', '!**/data/**'] };
 	const [parsed] = read({ schema: 1, targets: [target] }).targets;
-	const shared = 'apps/ergoptia/src/_shared/tap_hold';
+	const shared = `${rel('ergoptia.shared')}/tap_hold`;
 	assert.equal(parsed.mutate(`${shared}/engine/a.lua`), true);
 	assert.equal(parsed.mutate(`${shared}/data/a.lua`), false);
 	assert.throws(() => read({ schema: 1, targets: [target], threshold: 90 }), /unknown key/);
