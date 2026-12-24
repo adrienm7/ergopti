@@ -404,7 +404,8 @@ function M.diff_strings(old_str, new_str)
 		-- Backtrack ONLY to the start of the current word so the first displayed word contains the diff
 		while start_idx > 1 do
 			local prev_char = out[start_idx - 1].char
-			if prev_char:match("[%s'']") then break end
+			-- Whole characters: a byte class would also match parts of others.
+			if prev_char:match("%s") or prev_char == "'" or prev_char == "’" then break end
 			start_idx = start_idx - 1
 		end
 

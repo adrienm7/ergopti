@@ -81,6 +81,9 @@ function M.register(helpers)
 			check({
 				{ "le chat", "le chats", "the earlier word is hidden", { kept("chat"), added("s") } },
 				{ "l'ami", "l'amie", "an apostrophe starts a word", { kept("ami"), added("e") } },
+				{ "l’ami", "l’amie", "a typographic apostrophe starts a word", { kept("ami"), added("e") } },
+				-- … shares its first two bytes with ’ and starts no word.
+				{ "l…ami", "l…amie", "only whole characters are compared", { kept("l…ami"), added("e") } },
 				{ "un chat", "un beau chat", "the change starts a word", { changed("beau "), kept("chat") } },
 				{ "a b", "a bc d", "only the last boundary counts", { kept("b"), added("c d") } },
 			})
