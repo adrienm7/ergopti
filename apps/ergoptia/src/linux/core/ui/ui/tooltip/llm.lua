@@ -228,7 +228,8 @@ settle_cleanup = function()
 		if companion and type(companion.showing) == "function" then
 			showing = companion.showing() == true
 		end
-		local callback = showing and companion.redraw or renderer and renderer.hide
+		local callback
+		if showing then callback = companion.redraw elseif renderer then callback = renderer.hide end
 		return type(callback) == "function" and callback() == true
 	end)
 	_cleanup_busy = false
@@ -306,9 +307,10 @@ end
 
 local function attempt_draw(generation)
 	local called, result = pcall(draw, generation)
+	-- A draw that raised is over even when a newer call replaced it meanwhile.
+	if not called and _presenting == generation then _presenting = nil end
 	if not called and generation == _generation then
 		_candidates, _active_index, _meta = {}, 1, {}
-		if _presenting == generation then _presenting = nil end
 		if _renderer ~= nil then
 			_cleanup_pending = { renderer = _renderer, companion = _companion }
 			settle_cleanup()
