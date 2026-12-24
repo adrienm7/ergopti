@@ -80,6 +80,7 @@ return {
 	"tests.unit.ai.engine.runtime.servers.test_servers_pull_repeats",
 	"tests.unit.ai.engine.runtime.servers.test_servers_pull_teardown",
 	"tests.unit.ai.engine.runtime.servers.test_servers_scan_ownership",
+	"tests.unit.ai.engine.runtime.servers.test_servers_stored_entry_stopped",
 	"tests.unit.ai.engine.runtime.servers.test_servers_warmup",
 	"tests.unit.ai.engine.runtime.serving.test_api_ollama_admission_outcomes",
 	"tests.unit.ai.engine.runtime.serving.test_api_ollama_authority_outcomes",
