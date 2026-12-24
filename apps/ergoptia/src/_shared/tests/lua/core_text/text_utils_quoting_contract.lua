@@ -51,9 +51,6 @@ function M.register(helpers)
 		end)
 
 		helpers.it("applescript_format escapes each string and leaves numbers to their placeholder", function()
-			-- table.pack is absent from LuaJIT, where the formatter cannot run; only the
-			-- macOS driver, on Lua 5.4, speaks AppleScript.
-			if not table.pack then return end
 			helpers.assert_eq(TextUtils.applescript_format('say "%s" %d "%s"', 'a"b', 3, "c\\"),
 				'say "a\\"b" 3 "c\\\\"')
 			helpers.assert_eq(TextUtils.applescript_format("beep"), "beep", "no value to interpolate")

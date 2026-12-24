@@ -17,6 +17,8 @@ local strict_utf8_lib = require("core.lifecycle.engine.compat.utf8")
 -- daemon run does not. Resolved once here rather than at each call site, and
 -- table-first so a 5.4 interpreter keeps using the modern spelling.
 local table_unpack = table.unpack or unpack
+-- table.pack is absent from the same builds; the count keeps nil arguments.
+local table_pack = table.pack or function(...) return { n = select("#", ...), ... } end
 --- MODULE: Text Utilities (Shared)
 --- DESCRIPTION:
 --- Platform-neutral UTF-8 string manipulation, advanced surgical diffing
@@ -771,7 +773,7 @@ end
 --- @param ... any Values to interpolate; every string one is escaped.
 --- @return string The formatted AppleScript source.
 function M.applescript_format(fmt, ...)
-	local args = table.pack(...)
+	local args = table_pack(...)
 	for i = 1, args.n do
 		if type(args[i]) == "string" then
 			args[i] = M.applescript_escape(args[i])
