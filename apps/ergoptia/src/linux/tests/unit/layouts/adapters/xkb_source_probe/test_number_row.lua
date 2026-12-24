@@ -9,6 +9,10 @@
 --- X11 or libxkbcommon outlives the call.
 --- ==============================================================================
 
+-- LuaJIT alone has ffi, and the daemon runs on it. The runner check that loads
+-- every module under Lua 5.4 has nothing to drive here.
+if not pcall(require, "ffi") then return true end
+
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.layouts.adapters.xkb_source_probe_fixture")
 
