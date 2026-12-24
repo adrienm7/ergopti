@@ -302,7 +302,8 @@
 		if (typeof dir !== 'string') return text;
 		var trimmed = dir.replace(/[\/\\]+$/, '');
 		if (trimmed === '') return text;
-		var known = {};
+		// No prototype: a folder named "constructor" is not a name the product ships
+		var known = Object.create(null);
 		rules.config_known_names.forEach(function (name) {
 			known[asciiLower(name)] = true;
 		});
