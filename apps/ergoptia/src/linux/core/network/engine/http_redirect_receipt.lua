@@ -9,7 +9,7 @@
 --- Private curl single-hop metadata on the existing bounded stderr owner.
 local M = {}
 local MARKER = "ERGOPTI_GET_REDIRECT_JSON:"
-local LOCATION_MARKER = "ERGOPTI_RESUMED_LOCATION:"
+local RESUMED_MARKER = "ERGOPTI_RESUMED_LOCATION:"
 -- curl's exit code for a server that ignored the range (man curl, EXIT CODES).
 local EXIT_RANGE_REFUSED = 33
 local HTTP_REDIRECT_FIRST, HTTP_REDIRECT_LAST = 300, 399
@@ -19,9 +19,9 @@ local HTTP_REDIRECT_FIRST, HTTP_REDIRECT_LAST = 300, 399
 function M.write_out(resumed)
 	-- JSON is the final native field. Raw URLs precede it and must round-trip
 	-- exactly; older native JSON writers can lose non-ASCII/control bytes.
-	return (resumed and "%{stderr}\n" .. LOCATION_MARKER .. "%header{location}" or "") .. "%{stderr}\n" .. MARKER .. "\n%{url_effective}\n%{redirect_url}\n%{json}\n"
+	return (resumed and "%{stderr}\n" .. RESUMED_MARKER .. "%header{location}" or "") .. "%{stderr}\n" .. MARKER .. "\n%{url_effective}\n%{redirect_url}\n%{json}\n"
 end
-function M.allowance(maximum, url_maximum) return maximum + 3 * url_maximum + #LOCATION_MARKER + #MARKER + 6 end
+function M.allowance(maximum, url_maximum) return maximum + 3 * url_maximum + #RESUMED_MARKER + #MARKER + 6 end
 
 --- Reads a redirect answered to a resumed request as the complete hop it is.
 --- From some release after 8.5 on, curl exits 33 there, since the answer names
@@ -32,7 +32,7 @@ function M.settle_exit(request)
 	if not request.single_hop_redirect or request.resumed ~= true or request.exit_code ~= EXIT_RANGE_REFUSED then return end
 	local status = tonumber(request.stderr_tail:match("\nERGOPTI_HTTP_STATUS:(%d%d%d)\n?$"))
 	if not status or status < HTTP_REDIRECT_FIRST or status > HTTP_REDIRECT_LAST then return end
-	local location = request.stderr_tail:match("\n" .. LOCATION_MARKER .. "(%a[%w+.-]*://[^\n]*)\n" .. MARKER .. "\n")
+	local location = request.stderr_tail:match("\n" .. RESUMED_MARKER .. "(%a[%w+.-]*://[^\n]*)\n" .. MARKER .. "\n")
 	if not location or #location > request.single_hop_url_bytes then return end
 	request.native_exit_code, request.exit_code, request.resumed_location = request.exit_code, 0, location
 end
