@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/emulation_recents_contract.lua
+--- _shared/tests/lua/layouts/emulation/emulation_recents_contract.lua
 
 --- ==============================================================================
 --- MODULE: Recently Emulated Layouts Contract

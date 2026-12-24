@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/emulation_settings_contract.lua
+--- _shared/tests/lua/layouts/emulation/emulation_settings_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Emulation Settings Contract
@@ -13,6 +13,12 @@ local Settings = require("layouts.engine.emulation.settings")
 local KEY = require("settings.engine.keys").KEY
 
 local M = {}
+
+-- The second built-in variant, named by production (it carries the product name).
+local PLUS
+for variant, layout in pairs(Settings.VARIANT_LAYOUTS) do
+	if layout and variant ~= "ergopti" then PLUS = variant end
+end
 
 local DEFAULTS = {
 	[KEY.LAYOUT_EMULATED_LAYOUT] = "", [KEY.LAYOUT_EMULATED_LAYOUT_RECENTS] = {},
@@ -91,9 +97,9 @@ local function read_cases(helpers)
 	end)
 
 	helpers.it("admits an enum value written in another case", function()
-		local settings, reports = resolve({ ergopti_variant = "Ergopti_Plus" })
+		local settings, reports = resolve({ ergopti_variant = PLUS:upper() })
 		helpers.assert_eq(#reports, 0)
-		helpers.assert_eq(settings.id, "ergopti_plus")
+		helpers.assert_eq(settings.id, PLUS)
 	end)
 
 end
@@ -103,7 +109,7 @@ local function selection_cases(helpers)
 		for _, case in ipairs({
 			{ {}, nil },
 			{ { ergopti_variant = "ergopti" }, "ergopti" },
-			{ { ergopti_variant = "ergopti_plus" }, "ergopti_plus" },
+			{ { ergopti_variant = PLUS }, PLUS },
 			{ { ergopti_variant = "none" }, nil },
 			{ { ergopti_variant = "ergopti", emulated_layout = "a_2" }, "a_2" },
 			{ { ergopti_variant = "ergopti", emulated_layout = "" }, "ergopti" },
@@ -153,7 +159,7 @@ local function write_cases(helpers)
 
 	helpers.it("writes the selection leaves of a choice and its place among the recent ones", function()
 		for _, case in ipairs({
-			{ "none", "", "none" }, { "ergopti", "", "ergopti" }, { "ergopti_plus", "", "ergopti_plus" },
+			{ "none", "", "none" }, { "ergopti", "", "ergopti" }, { PLUS, "", PLUS },
 			{ "bepo", "bepo", nil },
 		}) do
 			local values = Settings.choice_values(case[1])

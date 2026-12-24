@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/number_row_native_contract.lua
+--- _shared/tests/lua/layouts/emulation/number_row_native_contract.lua
 
 --- ==============================================================================
 --- MODULE: Native Number Row Levels Contract

@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/emulation_reload_contract.lua
+--- _shared/tests/lua/layouts/emulation/emulation_reload_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Emulation Session Build Contract
