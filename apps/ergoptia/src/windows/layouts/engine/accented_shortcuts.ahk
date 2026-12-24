@@ -177,7 +177,7 @@ AccentedShortcutTargetLetter(Id) {
 		return ""
 	Entry := Features["shortcuts"][Id]
 	Letter := (Entry is Map) ? Entry.Get("letter", "") : ""
-	return (Letter is String) && RegExMatch(Letter, "^[a-z]$") ? Letter : ""
+	return (Letter is String) && RegExMatch(Letter, "D)^[a-z]$") ? Letter : ""
 }
 
 /**
@@ -222,7 +222,7 @@ _AccentedShortcutLayoutLetters() {
 	Read := Map()
 	for Id in ACCENTED_SHORTCUT_LETTERS {
 		Letter := Root["letters"].Get(Id, "")
-		if !(Letter is String) || !RegExMatch(Letter, "^[a-z]$")
+		if !(Letter is String) || !RegExMatch(Letter, "D)^[a-z]$")
 			throw Error("The Ergopti shortcut letter of " . Id . " is not one letter a-z: " . Path)
 		Read[Id] := Letter
 	}

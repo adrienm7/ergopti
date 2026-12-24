@@ -408,7 +408,7 @@ LayoutComposer_CheckNative(Payload, Document) {
 	if Dll !== _LayoutComposer_TomlField(Document, "exports.windows.dll_name")
 		Refuse("The DLL is not the one the source's exports.windows names.")
 	LayoutId := _LayoutComposer_TomlField(Document, "exports.windows.layout_id")
-	if !RegExMatch(LayoutId, "^[0-9A-Fa-f]{8}$")
+	if !RegExMatch(LayoutId, "D)^[0-9A-Fa-f]{8}$")
 		Refuse("The source's exports.windows.layout_id is not eight hexadecimal digits.")
 	Company := _LayoutComposer_TomlField(Document, "exports.windows.company")
 	if RegExMatch(Company, "[\x00-\x1F]")

@@ -1103,6 +1103,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/keylayout/test_catalogue_install_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_registry_transfer_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_layout_extension_behaviour.ahk
+#Include unit/layouts/layout_manager/test_exact_names_behaviour.ahk
 #Include unit/layouts/test_layout_adapters_behaviour.ahk
 #Include unit/layouts/test_typing_trainer_window.ahk
 #Include unit/keyboard/engine/test_keyboard_map.ahk
@@ -2635,6 +2636,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/test_diagnostics_snapshot_behaviour.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection_session_behaviour.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection_completion_behaviour.ahk
+#Include unit/diagnostics/ui/healthcheck/test_exact_report_values_behaviour.ahk
 #Include meta/corpus/test_corpus_diagnostics.ahk
 
 ; Guards the _HsEdWeb_Reset() idempotency fix for the live-log access-violation
