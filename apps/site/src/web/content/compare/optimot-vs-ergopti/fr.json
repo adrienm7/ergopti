@@ -77,7 +77,7 @@
 			},
 			"shortcuts": {
 				"verdict": "Selon l’habitude",
-				"text": "Sur les deux, C, V, X et Z sont sous la main droite. {@layout} répète copier, coller, couper et annuler sur ses touches accentuées, sous la main gauche : ce sont de nouvelles places à apprendre. Garder les raccourcis de l’AZERTY ou du QWERTY est possible avec les deux. Les pilotes d’Optimot pour Windows et macOS le proposent dans leurs réglages. Pour {@layout}, il faut composer la disposition dans {@lab}, puis l’émuler avec {@app}."
+				"text": "Sur les deux, C, V, X et Z sont sous la main droite. {@layout} répète copier, coller, couper et annuler sur ses touches accentuées, sous la main gauche : ce sont de nouvelles places à apprendre. Garder les raccourcis de l’AZERTY ou du QWERTY est possible avec les deux. Les pilotes d’Optimot pour Windows et macOS le proposent dans leurs réglages. {@app} le propose dans son menu, sur Windows, macOS et Linux, pour {@layout} comme pour toute autre disposition qu’elle émule."
 			},
 			"systems": {
 				"verdict": "Égalité sur les systèmes, Optimot pour les claviers",

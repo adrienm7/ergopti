@@ -22877,6 +22877,44 @@
 					}
 				},
 				{
+					"path": "layout.shortcut_layout",
+					"id": "shortcut_layout",
+					"family": "setting",
+					"type": "enum",
+					"default": "own",
+					"recommended": "own",
+					"enum_values": [
+						"own",
+						"azerty",
+						"qwerty"
+					],
+					"active_by_default": false,
+					"label": "Shortcut layout",
+					"label_key": "menu.layout.shortcut_layout",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
 					"path": "layout.ergopti_variant",
 					"id": "ergopti_variant",
 					"family": "feature",
@@ -50680,11 +50718,11 @@
 			"macos": 299,
 			"linux": 280
 		},
-		"settings": 406,
+		"settings": 407,
 		"settings_per_os": {
-			"windows": 293,
-			"macos": 369,
-			"linux": 349
+			"windows": 294,
+			"macos": 370,
+			"linux": 350
 		},
 		"settings_modules": 42,
 		"layouts": 7,
@@ -50716,9 +50754,9 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 999,
-			"windows_ahk_files": 2116,
-			"macos_lua_files": 2512,
+			"js_checks": 1000,
+			"windows_ahk_files": 2117,
+			"macos_lua_files": 2513,
 			"linux_lua_files": 1164,
 			"shared_lua_files": 2
 		}

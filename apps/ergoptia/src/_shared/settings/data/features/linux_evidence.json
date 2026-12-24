@@ -1317,6 +1317,20 @@
 				"apps/ergoptia/src/linux/menu/ui/builder/builder.lua"
 			]
 		},
+		"layout.shortcut_layout": {
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "no",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"{ergoptia.linux}/tests/unit/menu/structure/test_layout_emulation_choice.lua",
+				"{ergoptia.linux}/tests/unit/layouts/engine/registry/test_emulation.lua",
+				"{ergoptia.linux}/layouts/ui/menu/layouts.lua"
+			]
+		},
 		"layout.number_row_reorder_edges": {
 			"registered": "yes",
 			"production_caller": "yes",

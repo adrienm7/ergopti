@@ -77,7 +77,7 @@
 			},
 			"shortcuts": {
 				"verdict": "It depends on the habit",
-				"text": "On both, C, V, X and Z are under the right hand. {@layout} repeats copy, paste, cut and undo on its accented keys, under the left hand: they are new places to learn. Keeping the shortcuts of QWERTY or AZERTY is possible with both. Optimot’s drivers for Windows and macOS offer it in their settings. For {@layout}, the layout has to be composed in {@lab}, then emulated with {@app}."
+				"text": "On both, C, V, X and Z are under the right hand. {@layout} repeats copy, paste, cut and undo on its accented keys, under the left hand: they are new places to learn. Keeping the shortcuts of QWERTY or AZERTY is possible with both. Optimot’s drivers for Windows and macOS offer it in their settings. {@app} offers it in its menu, on Windows, macOS and Linux, for {@layout} and any other layout it emulates."
 			},
 			"systems": {
 				"verdict": "Level on systems, Optimot for keyboards",

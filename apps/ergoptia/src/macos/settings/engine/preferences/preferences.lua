@@ -226,6 +226,8 @@ local KEY_MAP = {
 	-- The layouts chosen last, most recent first (layouts/engine/emulation/recents.lua).
 	layout_emulated_layout_recents       = { sec = "layout", key = LEAF.EMULATED_LAYOUT_RECENTS  },
 	layout_ergopti_variant               = { sec = "layout", key = LEAF.ERGOPTI_VARIANT, enum = true },
+	-- Whose Ctrl, Alt and Cmd shortcuts it sends (layouts/engine/emulation/shortcut_layout.lua).
+	layout_shortcut_layout               = { sec = "layout", key = LEAF.SHORTCUT_LAYOUT, enum = true },
 	layout_ergopti_base                  = { sec = "layout", key = LEAF.ERGOPTI_BASE             },
 	layout_ergopti_alt_gr                = { sec = "layout", key = LEAF.ERGOPTI_ALT_GR           },
 	layout_emulate_number_row            = { sec = "layout", key = LEAF.EMULATE_NUMBER_ROW       },

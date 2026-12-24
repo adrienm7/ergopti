@@ -574,6 +574,7 @@ if UIASW_IsWorkerInvocation()
 #Include core/timing/engine/reload_timing.ahk
 #Include layouts/engine/registry/ergopti.ahk
 #Include layouts/engine/accented_shortcuts.ahk
+#Include layouts/engine/shortcut_layout.ahk
 
 ; Active-app cache must come before hotstring_engine.ahk because both
 ; ``HotstringHandler`` and ``MicrosoftApps``.

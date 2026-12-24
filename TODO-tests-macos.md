@@ -192,6 +192,9 @@ Hands needed:
       right Option + Caps Lock still turns it on (light on), Caps Lock ends it, and Caps Lock then holds Mod3
       again. Choosing another layout, a listed game in front, a pause, or turning the integration off gives
       Caps Lock back to macOS's lock (`platform_reason.caps_lock_level_needs_karabiner_on_macos`).
+      « Disposition des raccourcis » (2026-12-24), on AZERTY then on QWERTY, Ergopti emulated: Cmd+C,
+      V, X, Z and Ctrl+A are on the keys of that keyboard, Cmd+Shift+4 is unchanged; the keys type Ergopti;
+      « Cette disposition » gives its own shortcuts back.
 - [ ] <!-- field-point: hotstrings_asa --> Hotstrings (asa): the carrier types the whole `ASA` while the trigger's `a` is held (`test_text_carrier_avoids_held_key`); on the Mac: field report: `field_log_signals` `log_held_key_moves` after a person types `asa` + Space fast twenty times, also holding `a`, and `hotstring_roundtrip`; ordinary hotstrings in Edge, VS Code and a terminal stay hands.
 - [ ] <!-- field-point: omlx_8181 --> oMLX on port 8181: field report: `field_local_servers` names it in API mode (`server_<id>` `up:...`), with no `ps` deadlock.
 - [ ] <!-- field-point: l46_gestures --> L46 with no explicit `[gestures.sensitivities]` swipe_3 value (6d3aa65273): field report: `field_gesture_frames`, and `field_log_signals` `log_capture_stamp_errors` (no `has no capture timestamp` ERROR after a reload) and `log_three_finger_rejections` (`<n>:<gate>`). The swipes themselves (minutes of two-finger scrolls switch no tab; deliberate vertical three-finger swipes — slow, flick, staggered, after a scroll, finger resting, ten half a second apart — each switch exactly one tab, past 29 units two) stay hands.

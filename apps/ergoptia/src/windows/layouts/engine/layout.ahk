@@ -937,6 +937,9 @@ LayoutEmulationHotkeysBegin(Features["layout"][ConfigLeaf.ERGOPTI_BASE])
 ; A row switched off types what the OS layout types there: its keys pass
 ; through, through variants created before every built-in layer below.
 RegisterLayoutRowPassthrough(LayoutEmulationHotkey, LayoutEmulationHotIf)
+; The shortcuts of another layout, before the remaps whose chords they take.
+ShortcutLayout_RegisterBuiltin(LayoutEmulationHotkey, LayoutEmulationHotIf, _RemapEmit, _LockWorkstationEmit,
+	StarSlotRecordLayoutFallback)
 ; Script-level loop variables are globals: distinctive names keep them from
 ; shadowing the locals of functions loaded beside this file under #Warn.
 for _BaseRemapScInt, _BaseRemapEntry in ErgoptiBaseMapping() {
@@ -954,6 +957,7 @@ for _BaseRemapScInt, _BaseRemapEntry in ErgoptiBaseMapping() {
 ; positions are also in ErgoptiBaseLabels() so the heatmap can label them.
 for DeadSc, DeadKeyEntry in ErgoptiBaseDeadKeys()
 	LayoutEmulationHotkey(DeadSc, _DeadKeyDispatch.Bind(DeadKeyEntry["chain"], DeadKeyEntry["table"]), "I2")
+ShortcutLayout_BootRemapped(RemappedList)
 LayoutEmulationHotkeysSeal(RemappedList)
 ; Without the emulation, the accented-letter shortcuts follow the user's own
 ; layout (AZERTY, BÉPO, the installed Ergopti driver…) instead of Ergopti's

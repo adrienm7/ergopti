@@ -357,6 +357,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../keyboard/engine/script_altgr_hotkeys.ahk
 #Include ../layouts/engine/registry/ergopti.ahk
 #Include ../layouts/engine/accented_shortcuts.ahk
+#Include ../layouts/engine/shortcut_layout.ahk
 #Include ../../_shared/settings/data/features/number_row_policy.ahk
 #Include ../../_shared/settings/data/features/layout_rows_policy.ahk
 #Include ../../_shared/settings/data/features/caps_word_auto_off_policy.ahk
@@ -1026,6 +1027,7 @@ _LLM_Deps_State := "ready"
 #Include unit/shortcuts/engine/test_accented_shortcuts.ahk
 #Include unit/layouts/engine/composer/test_keylayout_emulation.ahk
 #Include unit/layouts/engine/registry/test_emulation_hotkeys.ahk
+#Include unit/layouts/engine/test_shortcut_layout.ahk
 #Include unit/layouts/engine/test_game_keys.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_vision.ahk

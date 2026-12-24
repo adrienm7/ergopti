@@ -3135,6 +3135,28 @@
 			"id": "layout_features_altgr"
 		},
 		{
+			"type": "choice",
+			"id": "shortcut_layout",
+			"path": "layout.shortcut_layout",
+			"i18n": "menu.layout.shortcut_layout",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": "own",
+					"i18n": "menu.layout.shortcut_layout_own"
+				},
+				{
+					"value": "azerty",
+					"i18n": "menu.layout.shortcut_layout_azerty"
+				},
+				{
+					"value": "qwerty",
+					"i18n": "menu.layout.shortcut_layout_qwerty"
+				}
+			]
+		},
+		{
 			"type": "group",
 			"id": "layout_emulated_rows",
 			"i18n": "menu.layout.emulated_rows"

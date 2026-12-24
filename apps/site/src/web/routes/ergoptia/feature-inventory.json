@@ -6279,6 +6279,21 @@
 		"reason": null
 	},
 	{
+		"path": "layout.shortcut_layout",
+		"family": "setting",
+		"labels": {
+			"fr": "Disposition des raccourcis",
+			"en": "Shortcut layout"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "layout.ergopti_variant",
 		"family": "feature",
 		"labels": {

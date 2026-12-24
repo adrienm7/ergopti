@@ -419,6 +419,7 @@ two disagree in either direction.
 | `layout.virtual_keyboard`                                     | `karabiner`     | n/a                                    | n/a                  |
 | `layout.number_row_reorder_edges`                             | —               | —                                      | —                    |
 | `layout.ergopti_alt_gr`                                       | —               | `evdev`, `uinput`                      | —                    |
+| `layout.shortcut_layout`                                      | —               | `evdev`, `uinput`                      | —                    |
 | `layout.ergopti_variant`                                      | —               | `evdev`, `uinput`                      | —                    |
 | `layout.emulate_number_row`                                   | —               | `evdev`, `uinput`                      | —                    |
 | `layout.emulate_top_row`                                      | —               | `evdev`, `uinput`                      | —                    |

@@ -35,11 +35,6 @@ This file lists features and fixes. The checks only real hardware can answer are
 
 ## Requests of 2026-12-24 (comparison pages)
 
-- [ ] **Shortcuts of another layout in one choice.** An emulated layout can already keep the Ctrl, Alt and Win or Cmd
-      shortcuts of AZERTY or QWERTY: the layout editor fills those levels from another layout, and Base, Shift, AltGr and
-      Shift+AltGr stay (`shortcuts` of the composition, `packages/layout/editor/docs/layout-composer.md`). It takes a
-      composed layout. Offer it directly in the « Layouts and emulation » menu, on the three systems: « Shortcuts of: this
-      layout / AZERTY / QWERTY », which changes no typing layer. Then say so on `/compare/optimot-vs-ergopti`.
 - [ ] **What the « Ergopti or Bépo » page must say:** Bépo's strength is to be a French standard (NF Z71-300, April 2019)
       and to come with Windows 11. Neither Ergopti nor Optimot has either, and they probably never will: the process is
       long. The improved AZERTY is in the same standard. Sources: `packages/layout/layouts/competitors.json`.

@@ -172,6 +172,7 @@ content = [
 	"layout.ergopti_base",
 	"layout.ergopti_alt_gr",
 	"layout.ergopti_variant",
+	"layout.shortcut_layout",
 	"layout.emulate_number_row",
 	"layout.emulate_top_row",
 	"layout.emulate_home_row",
@@ -205,7 +206,7 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 
 [detection.linux.uinput.owners]
 # The layout emulation types its characters through the injector.
-"hotstrings/engine/injector.lua" = ["hotstrings.**", "llm.**", "layout.emulated_layout", "layout.ergopti_base", "layout.ergopti_alt_gr", "layout.ergopti_variant", "layout.emulate_number_row", "layout.emulate_top_row", "layout.emulate_home_row", "layout.emulate_bottom_row"]
+"hotstrings/engine/injector.lua" = ["hotstrings.**", "llm.**", "layout.emulated_layout", "layout.ergopti_base", "layout.ergopti_alt_gr", "layout.ergopti_variant", "layout.shortcut_layout", "layout.emulate_number_row", "layout.emulate_top_row", "layout.emulate_home_row", "layout.emulate_bottom_row"]
 # The template executor presses its keys and types its text through the injector.
 "hotstrings/engine/template/runner.lua" = ["hotstrings.**"]
 # The palette presses the keys of a hotstring chosen in its window.

@@ -239,6 +239,10 @@
 			"verdict": "self_explained",
 			"why": "its values name the icons"
 		},
+		"layout_menu.shortcut_layout": {
+			"verdict": "self_explained",
+			"why": "its values name the keyboard whose shortcuts are sent"
+		},
 		"layout_menu.virtual_keyboard": {
 			"verdict": "needs_help",
 			"why": "does not say why a virtual keyboard is chosen (the shape of keyboard macOS believes is plugged in)",

@@ -5067,6 +5067,22 @@ type = "boolean"
 description_key = "menu.layout.ergopti_alt_gr"
 superseded_reason_key = "menu.layout.superseded_ergopti_only"
 
+# Whose Ctrl, Alt, Win or Cmd shortcuts an emulated layout sends: its own, or
+# those of AZERTY or QWERTY on the three letter rows
+# (_shared/layouts/data/shortcut_layouts.json). No typing layer changes, and a
+# letter picked for an accented key still wins. Not a feature on its own: it
+# only decides which key a chord names.
+[[features.layout]]
+id = "shortcut_layout"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "own"
+recommended = "own"
+family = "setting"
+type = "enum"
+enum_values = ["own", "azerty", "qwerty"]
+description_key = "menu.layout.shortcut_layout"
+
 [[features.layout]]
 id = "ergopti_variant"
 platforms = ["ahk", "hs", "linux"]

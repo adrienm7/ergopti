@@ -182,12 +182,12 @@
 				{
 					"file": "apps/ergoptia/src/windows/layouts/engine/layout.ahk",
 					"symbol": "DeadKey(Mapping)",
-					"sha256": "9e2e5de90df1996c0e33956fa3babe7503dc09a2522ee7c594e894d79eb0e7a7"
+					"sha256": "c7dc4e77c2b3ac3902e886aefab436826a2bf07b923fef9d4a5d4c9af5b92d88"
 				},
 				{
 					"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
 					"symbol": "KeylayoutEmulation_PressNative",
-					"sha256": "76027bd1314640a80cc1670460f1a1710d5b8ff43817aa9fd6ef08c21ad9053a"
+					"sha256": "082fdef7cef524bd0739dbb4a66fc77e21ef810a45ee22ceb2a7ebdd6d33fcb0"
 				}
 			],
 			"macos": [
@@ -237,12 +237,12 @@
 				{
 					"file": "apps/ergoptia/src/windows/layouts/engine/layout.ahk",
 					"symbol": "DeadKey(Mapping)",
-					"sha256": "9e2e5de90df1996c0e33956fa3babe7503dc09a2522ee7c594e894d79eb0e7a7"
+					"sha256": "c7dc4e77c2b3ac3902e886aefab436826a2bf07b923fef9d4a5d4c9af5b92d88"
 				},
 				{
 					"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
 					"symbol": "KeylayoutEmulation_PressNative",
-					"sha256": "76027bd1314640a80cc1670460f1a1710d5b8ff43817aa9fd6ef08c21ad9053a"
+					"sha256": "082fdef7cef524bd0739dbb4a66fc77e21ef810a45ee22ceb2a7ebdd6d33fcb0"
 				}
 			],
 			"macos": [
@@ -284,12 +284,12 @@
 				{
 					"file": "apps/ergoptia/src/windows/layouts/engine/layout.ahk",
 					"symbol": "DeadKey(Mapping)",
-					"sha256": "9e2e5de90df1996c0e33956fa3babe7503dc09a2522ee7c594e894d79eb0e7a7"
+					"sha256": "c7dc4e77c2b3ac3902e886aefab436826a2bf07b923fef9d4a5d4c9af5b92d88"
 				},
 				{
 					"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
 					"symbol": "KeylayoutEmulation_PressNative",
-					"sha256": "76027bd1314640a80cc1670460f1a1710d5b8ff43817aa9fd6ef08c21ad9053a"
+					"sha256": "082fdef7cef524bd0739dbb4a66fc77e21ef810a45ee22ceb2a7ebdd6d33fcb0"
 				}
 			],
 			"macos": [
@@ -336,14 +336,14 @@
 				{
 					"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
 					"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-					"sha256": "76027bd1314640a80cc1670460f1a1710d5b8ff43817aa9fd6ef08c21ad9053a"
+					"sha256": "082fdef7cef524bd0739dbb4a66fc77e21ef810a45ee22ceb2a7ebdd6d33fcb0"
 				}
 			],
 			"macos": [
 				{
 					"file": "apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua",
 					"symbol": "function M.key_down(e, key_code)",
-					"sha256": "6c53cd7e03d432ce94250d5fc7a2e212f0d81765abc29448912c3fe088cc6a89"
+					"sha256": "e564bb416bf7a135eca2099de272899222c5a0671b2df2ca11b37f88b3886e6d"
 				},
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
@@ -355,7 +355,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/layouts/engine/registry/emulation.lua",
 					"symbol": "function M.on_key(detail)",
-					"sha256": "dc397e3b2fb25278a6ee91d3230b3913c6eebfd6498877d36bd6c7d854f2b69f"
+					"sha256": "d445c166023c30d38ed85f87377ee5b4aee57eb722235fc8a1b29c9775efccf0"
 				},
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
