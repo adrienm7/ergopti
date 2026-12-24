@@ -17,7 +17,7 @@
 
 local M = {}
 
-local ConnectedKeyboards = require("keyboard.engine.runtime.connected_keyboards")
+local ConnectedKeyboards = require("keyboard.adapters.connected_keyboards")
 local Editor = require("tap_hold.engine.keyboards_editor")
 local SessionWindow = require("core.ui.ui.session_window")
 local TapHoldFile = require("tap_hold.engine.file")

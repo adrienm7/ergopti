@@ -17,7 +17,7 @@ end
 
 helpers.describe("the keyboards connected to a Mac (keyboards-connected)", function()
 	helpers.it("names each model once, the computer's own apart, and no virtual one", function()
-		local listed = helpers.load_with_stubs("keyboard.engine.runtime.connected_keyboards").of({
+		local listed = helpers.load_with_stubs("keyboard.adapters.connected_keyboards").of({
 			device(0x046d, 0xc31c, "USB Keyboard"), device(0x046d, 0xc31c, "USB Keyboard"),
 			device(0x05ac, 0x0342, "Apple Internal Keyboard / Trackpad", { ["Built-In"] = true }),
 			device(0x16c0, 0x27db, "Karabiner DriverKit VirtualHIDKeyboard 1.8.0"),
@@ -28,7 +28,7 @@ helpers.describe("the keyboards connected to a Mac (keyboards-connected)", funct
 	end)
 
 	helpers.it("answers an empty list when the registry cannot be read", function()
-		local List = helpers.load_with_stubs("keyboard.engine.runtime.connected_keyboards")
+		local List = helpers.load_with_stubs("keyboard.adapters.connected_keyboards")
 		local runner = package.loaded["core.process.adapters.shell_runner"]
 		package.loaded["core.process.adapters.shell_runner"] = { run = function(path, args, done)
 			helpers.assert_eq(path, "/usr/sbin/ioreg")

@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local PAD = "046d_c31c"
-local MODULES = { "tap_hold.ui.keyboards_editor", "keyboard.engine.runtime.connected_keyboards", "core.ui.ui.session_window",
+local MODULES = { "tap_hold.ui.keyboards_editor", "keyboard.adapters.connected_keyboards", "core.ui.ui.session_window",
 	"shortcuts.ui.action_picker", "keyboard.ui.typed_layout", "core.fs.adapters.file_system", "settings.engine.paths",
 	"tap_hold.ui.slot_picker", "gestures.engine", "layouts.ui.menu.keyboard_slots", "shortcuts.ui.menu.utils" }
 
@@ -24,7 +24,7 @@ local function with_editor(document, body)
 	helpers.with_stub_scope(MODULES, function()
 		local host = { document = document, commits = 0 }
 		local toml = require("core.text.engine.toml_codec")
-		package.loaded["keyboard.engine.runtime.connected_keyboards"] = { list = function(done) done({ { id = PAD, name = "Pad" } }) end }
+		package.loaded["keyboard.adapters.connected_keyboards"] = { list = function(done) done({ { id = PAD, name = "Pad" } }) end }
 		package.loaded["keyboard.ui.typed_layout"] = { now = function() return "Test", { base = {} } end }
 		package.loaded["settings.engine.paths"] = { get = function() return "/tap_hold.toml" end }
 		package.loaded["core.fs.adapters.file_system"] = { read_with_status = function() return toml.encode(host.document), "ok" end }

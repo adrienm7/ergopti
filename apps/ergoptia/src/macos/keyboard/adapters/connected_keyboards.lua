@@ -1,4 +1,4 @@
---- keyboard/engine/runtime/connected_keyboards.lua
+--- keyboard/adapters/connected_keyboards.lua
 
 --- ==============================================================================
 --- MODULE: Connected Keyboards (macOS)
