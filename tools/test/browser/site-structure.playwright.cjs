@@ -614,6 +614,8 @@ async function exerciseDeadKeyLegends(page, origin, basePath) {
  */
 async function exerciseStudioHandoff(page, origin, basePath) {
 	await visit(page, origin, basePath, '/lab');
+	// A visitor without a tab of their own yet: the views they last chose stay shown.
+	await page.evaluate(() => window.localStorage.removeItem('ergopti.layout_analysis.v1'));
 	const editor = page.frameLocator('iframe.studio-frame');
 	await editor.locator('#le-board .keyviz-legend.keyviz-kind-dead').first().waitFor();
 	await editor.locator('#le-board-format').selectOption('65');
