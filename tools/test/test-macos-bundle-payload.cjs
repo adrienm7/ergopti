@@ -161,8 +161,9 @@ const CURATED_READS = [
 			'DRIVER_ROOT / "core/network/adapters/native_http.py"'
 		],
 		targets: [
-			'ergoptia/src/_shared/core/network/data/http/redirect_policy.json',
-			'ergoptia/src/_shared/core/network/data/download_retry.json',
+			...['http/redirect_policy.json', 'download_retry.json'].map(
+				(file) => 'ergoptia/src/_shared/core/network/data/' + file
+			),
 			'ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py',
 			'ergoptia/src/_shared/ai/data/managed_python_release.json',
 			'ergoptia/src/macos/core/network/adapters/native_http.py'

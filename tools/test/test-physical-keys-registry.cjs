@@ -417,13 +417,21 @@ const find = (pred) => codes.filter((c) => pred(keys[c]));
 		UP: 'ArrowUp',
 		DOWN: 'ArrowDown',
 		LEFT: 'ArrowLeft',
-		RIGHT: 'ArrowRight'
+		RIGHT: 'ArrowRight',
+		INSERT: 'Insert'
 	};
 	const consts = {};
 	for (const m of src.matchAll(/^M\.KEY_([A-Z]+)\s*=\s*(\d+)/gm)) consts[m[1]] = Number(m[2]);
 	// ScrollLock is deliberately not a bindable registry position: HID names it
-	// as an unregistered PC key. Its Linux input-event-codes.h ABI is still 70.
-	const KERNEL_ONLY = { SCROLLLOCK: { code: 'ScrollLock', evdev: 70, usage: 0x47 } };
+	// as an unregistered PC key. The clipboard keys are none either, and macOS
+	// has no keycode for them, so the HID table must not hold them (no usage
+	// here). The codes are the ones of Linux's input-event-codes.h.
+	const KERNEL_ONLY = {
+		SCROLLLOCK: { code: 'ScrollLock', evdev: 70, usage: 0x47 },
+		CUT: { code: 'Cut', evdev: 137 },
+		COPY: { code: 'Copy', evdev: 133 },
+		PASTE: { code: 'Paste', evdev: 135 }
+	};
 	const unregisteredHid = JSON.parse(
 		read('_shared/layouts/data/keycodes/hid_usages.json')
 	).unregistered;
@@ -441,7 +449,11 @@ const find = (pred) => codes.filter((c) => pred(keys[c]));
 					);
 			} else if (kernel) {
 				const hid = unregisteredHid[kernel.code];
-				if (keys[kernel.code] !== undefined || !hid || hid.page !== 7 || hid.usage !== kernel.usage)
+				const declared =
+					kernel.usage === undefined
+						? hid === undefined
+						: hid && hid.page === 7 && hid.usage === kernel.usage;
+				if (keys[kernel.code] !== undefined || !declared)
 					failures.push(`evdev_codes.lua: KEY_${name} is not its declared unregistered HID key`);
 				if (num !== kernel.evdev)
 					failures.push(
